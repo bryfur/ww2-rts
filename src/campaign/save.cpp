@@ -197,6 +197,15 @@ template <class A> void Campaign::visit(A& a) {
             hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
+    // Part 6: what armies remember of blows that gained nothing, restraint.cpp.
+    bool bled_ = false;
+    for (auto& h : hqs) bled_ |= h.bled != 0;
+    if constexpr (A::reading) { bled_ = a.ok && a.p != a.end && *a.p == 6; for (auto& h : hqs) h.bled = 0; }
+    if (bled_) {
+        uint8_t mark = 6;
+        a.number(mark);
+        for (Hq& h : hqs) all(h.bled);
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) his = a.ok && a.p != a.end;
@@ -236,7 +245,7 @@ bool Campaign::sound() const {
         const Hq& h = hqs[i];
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants;
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
-        ok &= option(h.chosen);
+        ok &= option(h.chosen) && h.bled >= 0;
         ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));
         for (const Directive* d : {&h.order, &h.running, &h.plan_}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && cells(d->after) && cell(d->from) && cell(d->to) && d->price < Directive::kPrices && d->stance < Stance::kStances;
         int above = 0;                                          // no circle of staffs above one another

@@ -261,6 +261,7 @@ struct Hq {
     bool prepared = false;
     Directive plan_;
     int32_t planSince = -1;                                     // the hour that war came
+    int32_t bled = 0;                                           // men lost in counter-attacks that gained nothing, as far as it remembers: restraint.cpp
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -859,6 +860,10 @@ private:
     void passed(int hq);                                        // places of its staff's plan that are ours already are no news
     void tally();                                               // men lost, hourly
     bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
+    void remember();                                            // hourly: restraint.cpp
+    int64_t menOf(int hq) const;
+    float wary(int hq) const;                                   // times the usual odds it asks for before it strikes back
+    bool shown(int hq) const;                                   // its demonstration has cost enough
     void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him
     bool faces(int hq) const;                                   // the enemy, or whoever will be one today, within some days' march
     void onward(int hq);                                        // a task of his: done, out of time, stuck, or a better chance beside the way

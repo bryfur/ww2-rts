@@ -371,18 +371,22 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     const Nation& nation = nations[me];
     int to = -1;
     for (auto& l : q.legs) if (to < 0 && enemies(me, law[size_t(l.cell)])) to = l.cell;
-    // It is made to help an ally, and lasts as long as he fights: they go home when he has fallen.
+    // It is made to help an ally, and lasts as long as he fights for his land: they go home when he has fallen. One who only declared war before we did needs no relief.
+    uint64_t pressed = 0;
+    for (int c : g.landCells) if (const uint8_t n = law[size_t(c)]; !(pressed >> n & 1) && enemies(n, owner[size_t(c)])) pressed |= 1ull << n;
     bool ally = false;
-    for (int n : at_war_) ally |= n != me && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
+    for (int n : at_war_) ally |= n != me && (pressed >> n & 1) && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
     const bool now = to >= 0 && ally && hour > nation.warSince + 72;
     if (!now && to >= 0) for (int c : g.landCells) if (g.apart(c, to) <= 5 && friends(me, owner[size_t(c)]) && enemies(me, law[size_t(c)]) && at(c).empty()) take(c, law[size_t(c)]);      // what they leave goes back to its owner
+    const bool dear = shown(index);                             // what it has taken it keeps while the ally fights, but it goes no further
     q.plan = now ? Hq::Broad : Hq::Line, q.objective = now ? to : -1;
+    std::map<int, int> come;                                    // whom we have sent home, by square
     for (int i : mine) {
         Unit& u = units[size_t(i)];
-        if (now && g.apart(u.cell, to) <= 4) send(u, u.cell == to ? Mission::Hold : Mission::Attack, to, nation.planHours);
+        if (now && g.apart(u.cell, to) <= 4) send(u, u.cell == to || dear ? Mission::Hold : Mission::Attack, dear ? u.cell : to, nation.planHours);
         else if (u.mission != Mission::Hold || enemies(me, law[size_t(u.cell)])) {
-            int back = u.cell;
-            for (int d = 0; d < 8 && enemies(me, law[size_t(back)]); ++d) if (int c = g.step(u.cell, d); c >= 0 && friends(me, law[size_t(c)]) && g.land[size_t(c)]) back = c;
+            int back = u.cell;                                  // to the nearest square of our own with room on it, however deep it stands
+            if (enemies(me, law[size_t(back)])) { double near = 1e18; for (int c : g.landCells) if (friends(me, law[size_t(c)]) && friends(me, owner[size_t(c)]) && int(at(c).size()) + come[c] < 3) if (const double d = g.metres(c, u.cell); d < near) near = d, back = c; ++come[back]; }
             send(u, Mission::Withdraw, back, nation.planHours);
         }
     }
@@ -596,7 +600,7 @@ void Campaign::defend(int index) {
     // A nation attacking elsewhere holds its other fronts with as little as it can: no blows there.
     bool elsewhere = false;
     for (auto& h : hqs) elsewhere |= h.nation == me && h.level == 2 && h.stance == Stance::Attack;
-    const float bold = float(nation.boldness) / 100;
+    const float bold = float(nation.boldness) / 100 * wary(index);                     // and more after a blow that gained nothing
     auto fit = [&](const Unit& u) { return types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && stores(u) > 250; };
     float best = 0, with = 0;
     int at_ = -1;
@@ -632,6 +636,7 @@ void Campaign::defend(int index) {
         if (hour > q.hold + 12 || q.plan == Hq::None) say(Event::Asks, me, q.cell, 2, q.name + " asks for a decision: " + q.options.front().name, true).hq = index, q.hold = hour;
         wish = Hq::Line;
     }
+    if (q.plan == Hq::Strike && q.objective >= 0 && expected(me, q.objective, 1) <= 0 && friends(me, owner[size_t(q.objective)])) q.bled = 0;      // that one was worth it
     if (q.plan == Hq::Strike && hour < q.hold + 72 && q.objective >= 0 && wish != Hq::FallBack) {      // under way: follow the enemy it was aimed at
         if (expected(me, q.objective, 2) > 0 && !enemies(me, law[size_t(q.objective)]) && turned * 2 < field && shaken * 2 < field) {
             float near = 0; int to = q.objective;
@@ -655,10 +660,10 @@ void Campaign::defend(int index) {
         say(Event::FallsBack, me, q.cell, 1, q.name + " falls back to " + l.name, true).hq = index;
         return;
     }
-    if (q.plan == Hq::None || q.plan == Hq::Strike) {
-        q.plan = Hq::Line, q.objective = -1;
-        for (int i : mine) if (Unit& u = units[size_t(i)]; u.mission == Mission::Attack || u.mission == Mission::Stand) send(u, Mission::Hold, u.cell, 3);
-    }
+    const bool anew = q.plan == Hq::None || q.plan == Hq::Strike;
+    if (anew) q.plan = Hq::Line, q.objective = -1;
+    // The blow is over for those too whom its order had not reached yet: they went on with it for months. Who breaks out of a pocket goes on.
+    if (q.plan == Hq::Line) for (int i : mine) if (Unit& u = units[size_t(i)]; (u.mission == Mission::Attack && u.nextTarget < 0 && u.cut < 24) || (u.nextTarget >= 0 && u.nextMission == Mission::Attack) || (anew && u.mission == Mission::Stand)) send(u, Mission::Hold, u.cell, 3);
     // A new arrival joins the line the others hold.
     if (q.leg > 0 && q.plan == Hq::FallBack && hour > q.hold + 48 && (hour - q.hold) % 24 < 6) {
         const Leg& l = q.legs[size_t(q.leg - 1)];
@@ -739,6 +744,8 @@ void Campaign::drill(int i) {
             if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
             return;
         }
+        const int staff = ends(u.hq);
+        const bool limited = attacking && !told && !u.cut && staff >= 0 && hqs[size_t(staff)].stance == Stance::Hold;
         // Enemies next to it: attack one if the odds are right, counting every neighbour under the same orders.
         int best = -1;
         float reason = 0;
@@ -750,7 +757,7 @@ void Campaign::drill(int i) {
             int c = g.step(u.cell, d);
             if (c < 0 || fear_[u.nation][size_t(c)] <= 0 || cost(u, u.cell, d) < 0) continue;
             if (!attacking && u.post >= 0) continue;            // at a post it holds; the counter-attack is for others
-            if (!attacking && enemies(u.nation, law[size_t(c)])) continue;                 // holding does not mean crossing the border
+            if ((!attacking || limited) && enemies(u.nation, law[size_t(c)])) continue;    // holding does not mean crossing the border, nor does a blow of an army that holds
             if (attacking && u.target >= 0 && g.apart(c, u.target) > g.apart(u.cell, u.target) + 1 && c != u.assault) continue;       // behind it: somebody else's
             float with = 0;
             for (int e = 0; e < 8; ++e) if (int q = g.step(c, e); q >= 0) for (int j : at(q)) {
@@ -764,7 +771,7 @@ void Campaign::drill(int i) {
             // Supporting aircraft count, and a town is not stormed when it can be starved.
             if (int s = side(u.nation); s >= 0) odds *= 1 + float(zones_[size_t(zoneOf(c))].support[s]) / 150;
             float need = float(nation.boldness) / 100;
-            if (!attacking) need *= u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f;
+            if (!attacking) need *= wary(u.hq) * (u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f);
             if (u.cut) need *= 0.6f;
             if (stronghold(c)) {
                 // A town with a garrison and stores is starved before it is stormed: the besieger wants nearly three times the usual odds for the first week,

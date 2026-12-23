@@ -477,18 +477,20 @@ It is the same for every war of a government, from 1936 too, and for every act t
 
 A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
 
-**Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16 to 26 August 1940):
+**Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16, joined with strike, armies and quiet fronts; to 1 August 1940, those that had not ended to 26 August):
 
 | | 16 wars |
 |---|---|
-| It comes | in 15; 12 April, 23 and 30 April, 3, 3, 7, 8, 15, 18, 18, 26, 27, 27 May, 3 June, 4 July 1940; in one not at all that summer |
+| It comes | in 15; 30 April, 3, 7, 8, 10, 18, 18, 20, 26 May, 3, 6, 17, 23 June, 4, 4 July 1940; in one not at all that summer, though every week in May and June had one chance in five |
 | Which way | always through Belgium |
-| Paris taken | after 6 to 33 days, 8 in the middle (history: 35) |
-| Armistice | in all 15, after 31 to 50 days, 38 in the middle (history: 43) |
-| French dead and wounded; prisoners | 310,000; 390,000 (history: some 340,000; 1.8 million with those of the armistice) |
-| German dead and wounded, less what Poland cost | some 410,000 (history: 156,000) |
+| Paris taken | after 7 to 10 days, 8 in the middle (history: 35) |
+| Armistice | in all 15, after 26 to 51 days, 33 in the middle (history: 43) |
+| French dead and wounded; prisoners | 272,000; 315,000 (history: some 340,000; 1.8 million with those of the armistice) |
+| German dead and wounded, less what Poland cost | some 350,000 (history: 156,000) |
 
-**Read closely** (seed 1): resolved on 19 April 1940, attack on 18 May. The fast 6th Army goes through the gap by Givet, two to three divisions on 40 km, and is in Paris on the eighth day, with nobody at its side; Belgium lays down its arms after seven days; the Dutch hold out for seventeen. There is no pocket on the Channel. Instead 68 divisions attack Lorraine and Alsace from the third
+**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+
+**Read closely** (seed 1, before the join; in the war of today Belgium lasts thirteen days and the armistice comes on 24 June): resolved on 19 April 1940, attack on 18 May. The fast 6th Army goes through the gap by Givet, two to three divisions on 40 km, and is in Paris on the eighth day, with nobody at its side; Belgium lays down its arms after seven days; the Dutch hold out for seventeen. There is no pocket on the Channel. Instead 68 divisions attack Lorraine and Alsace from the third
 day on, where most of the losses on both sides are, and half the French army is gone when the armistice comes on 21 June. So the end is near history's, the course is not: the capital falls too soon and too easily, and the Germans pay twice and a half times too much. Not fitted.
 
 **What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.

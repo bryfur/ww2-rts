@@ -184,7 +184,7 @@ void Campaign::stationed() {
         }
         // War: nobody moves house. Whoever is on the way gets off where he is wanted, and those who are due come to him there.
         const bool stands = u.train == Rail::None && u.inField() && u.state != State::Away;
-        if (u.afoot && stands && hour >= u.ready && (u.post >= 0 || u.spare || u.exercise == Unit::AtIt || war(u.nation))) { u.exercise = Unit::NoExercise, u.men = std::max(u.men, std::min(u.start, u.men + std::max(0, u.start - u.peace))), u.afoot = false, u.leaves = 0; continue; }
+        if (u.afoot && stands && hour >= u.ready && (u.post >= 0 || u.spare || u.exercise == Unit::AtIt || war(u.nation))) { u.exercise = Unit::NoExercise, u.men = war(u.nation) ? std::max(u.men, std::min(u.start, u.men + std::max(0, u.start - u.peace))) : u.start, u.afoot = false, u.leaves = 0; continue; }
         if (war(u.nation)) { u.bound = -1, u.exercise = Unit::NoExercise, u.leaves = u.afoot ? u.leaves : 0; continue; }
         if (u.bound >= 0 && hour < u.leaves) continue;
         if (!stands || u.nextTarget >= 0) continue;
@@ -339,7 +339,11 @@ void Campaign::begins() {
     for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; q.prepared) {
         const uint8_t o = owner[size_t(q.plan_.objective)];
         if (!war(q.nation)) continue;
-        if (friends(q.nation, o) || nations[o].fallen) { q.prepared = false; continue; }       // somebody else has been quicker
+        if (friends(q.nation, o) || nations[o].fallen) {          // its covering troops, or somebody else, have been quicker
+            q.prepared = false;
+            say(Event::Front, q.nation, q.plan_.objective, 1, place(q.plan_.objective) + " is ours already: the attack that " + q.name + " had prepared is not needed", true).hq = int32_t(h);
+            continue;
+        }
         if (!enemies(q.nation, o)) { q.planSince = -1; continue; }                // another war
         if (q.planSince < 0) q.planSince = hour;
         if (waits && q.asked < 0) q.asked = hour;               // it knows what to do: no question

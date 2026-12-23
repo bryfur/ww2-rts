@@ -84,7 +84,7 @@ wait 0.2
 click @decide:yes
 expect paper order:rhineland
 wait 0.3
-days 1980:00
+days 1850:00
 try @read:away
 look 6.6:48.9 620000
 click @army:2nd_Field_Army

@@ -14,6 +14,7 @@ constexpr int kBefore = 3, kGap = 12;                           // minutes befor
 constexpr float kWideStrip = 640;
 bool line(const Company& c) { const Branch k = types[c.type].branch; return k != Branch::Artillery && k != Branch::Train && k != Branch::AntiAir; }
 std::string some(int n, const char* one, const char* more) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return (n >= 0 && n <= 12 ? std::string(w[n]) : std::to_string(n)) + " " + (n == 1 ? one : more); }
+std::string word(int n) { std::string s = some(n, "", ""); s.pop_back(); return s; }
 std::string companies(int n) { return some(n, "company", "companies"); }
 std::string battalions(int n) { return some(n, "battalion", "battalions"); }
 std::string batteries(int n) { return some(n, "battery", "batteries"); }
@@ -173,6 +174,21 @@ Ui::Reach Ui::reach(const app::Game& g, int32_t x, int32_t y) const {
     r.ours = b.tooNear(g.player, x, y);                         // the battle's own rule: runners and batteries too
     return r;
 }
+std::string Ui::shoots(const app::Game& g, int minutes) const {
+    const int more = minutes / 20 - 1;
+    std::string s = more > 0 ? "Shells for " + some(more, "more such shoot", "more such shoots") + " after this" : "These are their last shells";
+    // A battery of the division he speaks to: what its columns bring once the fight is over, by the road it has. While a battle he has opened goes on nothing comes up.
+    const int h = staffHere(g);
+    if (!g.war || g.war->companies || h < 0 || g.stands.empty()) return s + ". ";
+    for (int n : g.now()->headquarters[size_t(h)].battalions) for (int i : g.now()->battalions[size_t(n)].companies) if (size_t(i) < g.stands[0].ids.size() && g.stands[0].ids[size_t(i)] >= 0) {
+        const int unit = g.stands[0].ids[size_t(i)] / app::Stand::kIds;
+        if (size_t(unit) >= g.war->units.size()) continue;
+        const auto& u = g.war->units[size_t(unit)];
+        const int brought = g.war->shellsIn(u, std::clamp(minutes * 10 - 200, 0, int(u.ammo)), 12) / 10;       // of its hundred minutes in the column
+        return s + (brought < 10 ? "; the columns bring next to nothing in a night. " : brought < 20 ? "; the columns bring half of one in a night, when the fight is over. " : "; the columns bring " + word(brought / 20) + " in a night, when the fight is over. ");
+    }
+    return s + ". ";
+}
 bool Ui::gunsOn(app::Game& g, int32_t x, int32_t y) {
     const Reach r = reach(g, x, y);
     const Spot at{g.scene.x + x, g.scene.y + y};
@@ -183,7 +199,7 @@ bool Ui::gunsOn(app::Game& g, int32_t x, int32_t y) {
     l.push_back({g.player, from, to, x, y, false, -1, true}), g.guns(std::move(l));
     std::string who;                                            // whose attack goes in meanwhile, and has no guns
     for (const Moment& m : watching_.all) if (m.kind == Moment::Next && m.at < to && m.at + 30 > from && std::hypot(double(m.x - x), double(m.y - y)) > 900 && who.empty()) who = m.text.substr(0, m.text.find(" attacks")) + " goes in at " + clock(m.at) + " without them.";
-    call(g, capital(batteries(r.batteries)) + " on " + words_.goal(g, x, y) + ", " + clock(from) + " to " + clock(to) + ".", say("They have shells for about %d minutes of fire each. ", r.minutes / 10 * 10) + who, at);
+    call(g, capital(batteries(r.batteries)) + " on " + words_.goal(g, x, y) + ", " + clock(from) + " to " + clock(to) + ".", shoots(g, r.minutes) + who, at);
     g.report("guns on: " + wire_ + " " + wireSays_);
     return true;
 }
@@ -305,7 +321,7 @@ void Ui::fightAsk(app::Game& g) {
         const Reach r = reach(g, m.x, m.y);
         Quest z;
         z.say = m.text + (m.more ? " with " + battalions(m.more) + " more," : "") + " " + place(g, m.x, m.y) + " at " + clock(m.at) + ": " + (there ? companies(there) + " known there" + (dug * 2 > there ? ", most of them dug in" : "") : "nobody known there now") + ".";
-        z.below = r.batteries ? say("%d %s reach the place and have shells for about %d minutes each.", r.batteries, r.batteries == 1 ? "battery can" : "batteries can", r.minutes / 10 * 10) : "No battery reaches the place.";
+        z.below = r.batteries ? capital(batteries(r.batteries)) + " can reach the place, with shells for " + (r.minutes < 20 ? "less than one shoot" : some(r.minutes / 20, "shoot", "shoots")) + " of twenty minutes." : "No battery reaches the place.";
         z.at = {g.scene.x + m.x, g.scene.y + m.y}, z.company = m.company, z.until = std::min(m.at - 5, b.tick + 25), z.lapse = "No word from you: the attack goes in as planned.";
         z.holds = [ordered, n](const Battle& t) { return ordered(t, n, true); };
         z.choices.push_back({"As planned", "fight:yes", [] {}});
@@ -463,7 +479,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     if (button(p, at(0), on.c_str(), 0, onFrom_ >= 0, [this, &g] { runOn(g); }, kBlue, "fight:next")) hint_ = "The clock runs on to just before the next thing here, and the map goes there (N)";
     const bool leads = h >= 0 && b.headquarters[size_t(h)].automatic && b.headquarters[size_t(h)].step != Headquarters::Leaving;
     const bool any = std::any_of(b.companies.begin(), b.companies.end(), [&](const Company& c) { return c.side == g.player && !c.gone() && types[c.type].branch == Branch::Artillery && c.arms[0] > 0; });
-    if (button(p, at(1), "Guns on...", 0, tool_ == Tool::GunsOn, any ? std::function<void()>([this] { tool_ = tool_ == Tool::GunsOn ? Tool::None : Tool::GunsOn; }) : std::function<void()>{}, kBlue, "fight:shells")) hint_ = std::string("Every battery in reach, for twenty minutes, in ten.") + (b.keen ? " Meanwhile they answer nobody else, and who fires on from one place is found" : "");
+    if (button(p, at(1), "Guns on...", 0, tool_ == Tool::GunsOn, any ? std::function<void()>([this] { tool_ = tool_ == Tool::GunsOn ? Tool::None : Tool::GunsOn; }) : std::function<void()>{}, kBlue, "fight:shells")) hint_ = std::string("Every battery in reach, for twenty minutes, in ten. What they fire today is missing tomorrow.") + (b.keen ? " Meanwhile they answer nobody else, and who fires on from one place is found" : "");
     const auto& hand = w.hand;
     if (button(p, at(2), hand.empty() ? "Nobody in hand" : say("Send in (%zu)", hand.size()).c_str(), 0, tool_ == Tool::SendIn, hand.empty() ? std::function<void()>{} : [this] { tool_ = tool_ == Tool::SendIn ? Tool::None : Tool::SendIn; }, kBlue, "fight:reserve")) hint_ = "The nearest battalion in hand goes where you point: at them, if they are there, else to hold the place";
     if (!leads) return;

@@ -16,9 +16,9 @@ struct Fare { int held = 0, runs = 0, begun = 0, decided = 0; double own = 0, hi
 // What he may do about it, each as the interface offers it. Staff: nothing. Hand: scenario::Hand, who leads everybody himself. AllIn, Beside: whoever has not been in goes at once, twice at most, at the first or
 // the second place. Keep: half of those who have not been in stay in hand. Half: the nearer half goes in at once, the rest stays in his hand and goes when the line breaks or they lie stopped. Guns: every battery in reach on the nearest of the enemy, twenty minutes, once in two hours. Always: one place after another, as long as there are shells. Timed: before an attack
 // of ours, on the place it goes against, and on three companies or more that come within a kilometre; else they are silent. Stand: at any cost. Back: to the next line,
-// when two of his companies have run within the hour. Early: when four of theirs are seen within 1,500 m, before anybody has run. Off: broken off for three hours, when the first attack has been thrown back.
-enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, Off, kWays };
-static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "guns all the time", "guns at the hour", "held at any cost", "back a line", "back before it", "broken off"};
+// when two of his companies have run within the hour. Early: when four of theirs are seen within 1,500 m, before anybody has run. The last two with the guns once in two hours. Off: broken off for three hours, when the first attack has been thrown back.
+enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, GunsStand, GunsEarly, Off, kWays };
+static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "guns all the time", "guns at the hour", "held at any cost", "back a line", "back before it", "guns and stand", "guns and back", "broken off"};
 static int hours_ = 7, up_ = 300;                               // up_: thousandths of what a company's column carries that come up in a night, for both sides: Campaign::feed() brings 400 on the best roads in twelve hours, and nothing while a battle he has opened goes on
 static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum) {
     for (int k = 0; k < seeds; ++k) {
@@ -52,7 +52,7 @@ static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum
                 last = b.tick;
             }
             if (led == Half && !(b.tick % 5) && !h.kept.empty()) if (const auto c = b.chance(hq, h.kept); c.kind) b.seize(hq, c);
-            if ((led == Guns || led == Always) && b.tick - last >= (led == Guns ? 120 : 20)) {
+            if ((led == Guns || led == Always || led == GunsStand || led == GunsEarly) && b.tick - last >= (led == Always ? 20 : 120)) {
                 const sim::Company* mark = nullptr;
                 float near = 1e9f;
                 for (auto& e : b.companies) if (e.side != h.side && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 60) for (int n : h.battalions) for (int i : b.battalions[size_t(n)].companies) if (const float d = std::hypot(float(b.companies[size_t(i)].x - e.x), float(b.companies[size_t(i)].y - e.y)); !b.companies[size_t(i)].gone() && d > 4000 && d < near) near = d, mark = &e;
@@ -73,12 +73,12 @@ static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum
                 }
                 if (any) b.fires.push_back({h.side, b.tick + 10, b.tick + 30, x, y}), last = b.tick;
             }
-            if (led == Early && !thrown && !(b.tick % 5)) {
+            if ((led == Early || led == GunsEarly) && !thrown && !(b.tick % 5)) {
                 int near = 0;
                 for (auto& e : b.companies) if (e.side != h.side && !e.gone() && e.seen >= 600) { bool at_ = false; for (int n : h.battalions) for (int i : b.battalions[size_t(n)].companies) at_ |= !b.companies[size_t(i)].gone() && std::hypot(float(b.companies[size_t(i)].x - e.x), float(b.companies[size_t(i)].y - e.y)) < 15000; near += at_; }
                 if (near >= 4) if (auto o = b.nextLine(hq); !o.tasks.empty()) { int first = INT32_MAX; for (auto& [n, q] : o.tasks) first = std::min(first, q.start); for (auto& [n, q] : o.tasks) q.start -= std::max(0, first - b.tick - 20); ++thrown, b.adopt(hq, o); }
             }
-            if (led == Stand && !t) b.stand(hq, true);
+            if ((led == Stand || led == GunsStand) && !t) b.stand(hq, true);
             for (; heard < b.events.size(); ++heard) if (const auto& e = b.events[heard]; e.battalion >= 0 && b.battalions[size_t(e.battalion)].hq == hq) {
                 if (e.text.ends_with(" breaks and runs")) ran.push_back(e.tick);
                 if (led == Off && !thrown && e.company < 0 && (e.text.ends_with(" pulls back") || e.text.ends_with(" breaks off"))) ++thrown, b.breakOff(hq, 180);
@@ -147,8 +147,8 @@ int main(int n, char** a) {
                     for (auto& q : f->tie.shares) if (q.unit == m->unit && q.troop < 0) hq = q.hq;
                     if (hq >= 0) {
                         const bool attacks = f->battle->headquarters[size_t(hq)].mission == sim::Mission::Attack;
-                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, Off}) {
-                            if (attacks ? w == Stand || w == Back || w == Early : w == Beside || w == Off) continue;
+                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, GunsStand, GunsEarly, Off}) {
+                            if (attacks ? w == Stand || w == Back || w == Early || w == GunsStand || w == GunsEarly : w == Beside || w == Off) continue;
                             Fare q;
                             fare(*f->battle, hq, led, w, q);
                             printf("       %-18s place ours in %2d of %d, the foremost %.1f km off at first, %.1f at last; %5.0f lost, the others %5.0f; worth %5.0f; first attack after %.0f min\n", wayName[w], q.held, q.runs, q.from / q.runs, q.to / q.runs, q.own / q.runs, q.his / q.runs, q.worth / q.runs, q.first / std::max(1, q.begun));

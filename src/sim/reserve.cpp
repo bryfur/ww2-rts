@@ -222,6 +222,12 @@ void Battle::reserves(int index) {
 void Battle::barrage(int index) {
     const Headquarters& h = headquarters[size_t(index)];
     if (h.step == Headquarters::Leaving) return;
+    // A battery that they have found and hit goes somewhere else: limbering up, the way, and laying anew cost it the better part of an hour. So nobody fires all day from one place at an enemy who has guns.
+    for (int n : h.battalions) if (!battalions[size_t(n)].held) {
+        bool goes = false;
+        for (int i : battalions[size_t(n)].companies) if (Company& c = companies[size_t(i)]; types[c.type].branch == Branch::Artillery && c.state == State::Ready && !c.held && c.path.empty() && c.loud >= 15 && c.suppression > 350) backToCover(i), c.loud = 0, goes = true;
+        if (goes) say(battalions[size_t(n)].name + " changes position under their fire", n);
+    }
     struct Man { float x, y; uint32_t id; };
     std::vector<Man> all;
     for (const Company& e : companies) if (e.side != h.side && effective(e) && !armoured(e) && e.seen >= 600 && e.knownTick >= 0 && tick - e.knownTick <= 5 && e.dug < 300 && !e.works) all.push_back({float(e.knownX) / 10, float(e.knownY) / 10, e.id});
@@ -364,7 +370,7 @@ int Battle::postpone(int index, int minutes, const std::vector<int>& who) {
     auto near = [&](int32_t x, int32_t y, float m) { return std::any_of(marks.begin(), marks.end(), [&](auto& k) { return std::hypot(float(x - k.first), float(y - k.second)) < m; }); };
     for (int n : who) if (Battalion& b = battalions[size_t(n)]; !b.held) if (const int from = next(b); from >= 0) for (size_t q = size_t(from); q < b.plan.size(); ++q) if (b.plan[q].by == index) {
         Task& t = b.plan[q];
-        t.start += minutes, t.his |= t.mission == Mission::Attack;           // the hour is his now
+        t.start += minutes, t.his |= t.mission == Mission::Attack, std::erase(h.kept, n);           // the hour is his now
         if (t.end) t.end += minutes;
     }
     for (FireTask& f : fires) if (f.by == index && !f.his && f.start > tick && f.start < first + 60 && near(f.x, f.y, 2500)) f.start += minutes, f.end += minutes;

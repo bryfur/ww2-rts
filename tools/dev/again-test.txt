@@ -1,0 +1,38 @@
+# start: WW2_LED=1 --front
+# A question lies on the strip; he saves, plays on, and opens what he has saved: the strip knows nothing of what has not happened yet, and the question of the other hour is gone. He keeps a battalion in his hand, and gives it back.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+pace 300
+meet @fight:keep
+key Escape
+click @menu:Save
+wait 0.5
+click @menu:Carry_on
+click @fight:keep
+expect called back
+key space
+meet @fight:give
+wait 0.5
+shot again1
+click @fight:give
+expect given back to the staff
+wait 8
+key Escape
+clear
+click @menu:Open
+wait 0.5
+click @save:1
+wait 1
+no @fight:look
+no @fight:give
+shot again2

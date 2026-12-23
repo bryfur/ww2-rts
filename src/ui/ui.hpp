@@ -602,6 +602,7 @@ private:
     void fightReset(const app::Game&);                          // another battle, another war, or this one as it was before: nothing of what the strip knows holds
     std::string place(const app::Game&, int32_t x, int32_t y) const, name_(const app::Game&, int battalion) const;
     struct Reach { int batteries = 0, minutes = 0, ours = -1; };
+    std::string shoots(const app::Game&, int minutes) const;   // what is left after this shoot, and what a night brings
     Reach reach(const app::Game&, int32_t x, int32_t y) const;
     bool gunsOn(app::Game&, int32_t x, int32_t y), sendReserve(app::Game&, int32_t x, int32_t y);
     // calls.cpp

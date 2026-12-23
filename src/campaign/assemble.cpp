@@ -215,7 +215,7 @@ void Campaign::outbreak(uint8_t by, uint8_t against, bool attacks) {
     std::vector<int32_t> go = spare(by, 1ull << against, border);
     std::erase_if(deployments, [&](const Deployment& d) { if (d.nation != by || !(d.against >> against & 1)) return false; go.insert(go.end(), d.hqs.begin(), d.hqs.end()); return true; });
     for (int32_t h : go) for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held)
-        q.stance = Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
+        q.stance = Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour, q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.asked = -1;       // another war for this army: it asks anew
 }
 
 // Armies for the field. In peace some countries have one staff over all their divisions; in a war every general staff forms armies of those that stand

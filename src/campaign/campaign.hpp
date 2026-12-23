@@ -165,6 +165,7 @@ struct Unit {                                                   // a division, o
     int16_t formation = -1;                                     // in the economy that raised it
     int32_t toll = 0;                                           // men lost since the economy last counted
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
+    int32_t fresh = -1;                                         // the hour it was ready, while it waits for the player to give it to somebody: waits.cpp
     std::vector<int32_t> path;                                  // squares, next last
     std::vector<Post> been;                                     // the last at the back; empty only before the first record()
     std::vector<Place> stood;                                   // at the end of its last battle, until it has settled down after it or marched away
@@ -218,6 +219,13 @@ struct Hq {
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
     std::vector<Leg> ownLegs;
+    // Only in a war where the player's armies wait for him (Campaign::waits, waits.cpp): what he has said to this one, what it wants of him, and its task so far.
+    enum Leave : uint8_t { Unsaid, Stays, ByStaff, ByCourse, kLeaves } leave = Unsaid;      // nothing yet; wait here; go by your staff's plan; one course, `chosen`, to its end
+    enum Wants : uint8_t { Nothing, Begins, Reached, HeldUp, Chance, Pressed, Rested, kWants } wants = Nothing;
+    int32_t asked = -1;                                         // the hour it last came to him; -1: never in this war
+    int32_t since = -1, due = -1, cost = 0;                     // of the task: the hour it began, the hour its staff promised, men lost since
+    int32_t near = 999, nearAt = -1;                            // the closest it has come to its goal, in squares, and when
+    std::string said;                                           // what it has to say to him, one or two sentences
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -589,6 +597,20 @@ public:
     Reply approve(int hq, const Hq::Option& o);                 // one of Hq::options, as it is or with other squares in it
     void releaseHq(int hq);                                     // back to its staff and what that had in mind
     std::vector<Hq::Option> weigh(int hq) const;                // the options as they are now
+    // The player's armies wait for him (waits.cpp): without a word of his an army of his country holds what it has, and asks once when it has something to ask. Only a
+    // game with a player sets it; wars without one are what they were, and so are everybody else's armies. Orders of his (direct, approve) count as ever.
+    bool waits = false;                                         // set by setWaits() alone
+    void setWaits(bool on);                                     // off: everybody goes back to his staff at once
+    bool asks(int hq) const { return hqs[size_t(hq)].wants != Hq::Nothing || (idles(hq) && ends(hq) == hq && hqs[size_t(hq)].asked < 0 && !war(player) && size_t(player) < eve_.size() && eve_[player] && faces(hq)); }        // it has something to ask him; before the first shot it has not said so yet
+    bool front(int hq) const { return faces(hq); }              // somebody stands before it
+    static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
+    bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
+    bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
+    void trust(int hq);                                         // go by your staff's plan, until that is carried out
+    void stay(int hq);                                          // wait here
+    std::vector<int> pool() const;                              // new divisions that wait to be given to somebody
+    int give(const std::vector<int>& units, int hq);            // to an army; to an army group, which shares them out; -1: where the staffs want them. How many went
+    std::map<int, std::vector<Hq::Option>> propose(const std::vector<int>& hqs) const;     // two or three courses for each, best first; what a staff would do itself is the first
     // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
@@ -739,6 +761,16 @@ private:
     void command();
     void attack(int hq);
     struct Task { int unit; Mission mission; int target; };
+    void await(int hq);                                         // waits.cpp
+    void come(int hq, Hq::Wants why, std::string said);         // it comes to him
+    void begun(Hq& q, int days);
+    std::string aim(const Hq& q, int cell) const;               // the place as its plan has it: "Radomsko", and not "north-east of Czestochowa"
+    void tally();                                               // men lost, hourly
+    bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
+    void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him
+    bool faces(int hq) const;                                   // the enemy, or whoever will be one today, within some days' march
+    int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
+    void onward(int hq);                                        // a task of his: done, out of time, stuck, or a better chance beside the way
     struct Force { std::vector<int> units; int cell = -1; float strength = 0, fast = 0, supply = 0, cohesion = 0; };      // the troops of an army and what they are worth
     Force gather(int hq) const;
     std::vector<Hq::Option> options(int hq, const Force& f) const;

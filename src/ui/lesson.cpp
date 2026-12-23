@@ -39,12 +39,13 @@ bool Ui::learnt(const app::Game& g) const {
 
 void Ui::lessonSlip(Paint& p, app::Game& g) {
     if (!taught_ && step_ < 0 && g.front && begun_ && g.war && idOf(*g.war, g.nation) == "DE" && g.war->since() >= 4 && !decided_.empty() && !modal()) teach(g, 0);         // the war has been ordered: now is the time
+    if (step_ == 0 && g.war && g.war->since() > 8) step_ = -1;  // the war has begun without it
     if (step_ < 0 || modal()) return;
     if (step_ > 0 && time_ - stepAt_ > 0.8 && learnt(g)) teach(g, step_ + 1);
     if (step_ < 0) return;
     std::string say_, ring;
     switch (step_) {
-    case 0: say_ = "The armies move at 04:45. Shall I show you round the table while there is time?"; break;
+    case 0: say_ = std::string(g.war->waits ? "It is war at 04:45, and your armies wait for your orders." : "The armies move at 04:45.") + " Shall I show you round the table while there is time?"; break;
     case 1: say_ = "Hold the right button and draw the map along, or use " + named(g, K::Forward) + " " + named(g, K::Left) + " " + named(g, K::Backward) + " " + named(g, K::Right) + "."; break;
     case 2: say_ = "Now down to one division. Put the pointer on the blue ring and turn the wheel until you see its companies."; break;
     case 3: say_ = "4th Panzer Division, battalion by battalion. Click one, here or on the map."; ring = "row:II./Panzer_36"; break;

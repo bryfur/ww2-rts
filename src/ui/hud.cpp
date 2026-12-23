@@ -94,6 +94,8 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         const campaign::Campaign& c = *g.war;
         const bool wings = std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; });
         add(Sign::Troops, "Army", "The armies, and who leads them", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { if (waters_) chooseSea(g, -1); skies_ = waters_ = countries_ = false, tool_ = Tool::None; });
+        const int waits = c.waits ? waitingFor(g) : 0;
+        add(Sign::Arrow, "Orders", "Your orders, and who waits for one", "hud:orders", 0, true, "", ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0, sound::play(sound::Cue::Paper); }, waits ? std::to_string(waits) : "");
         add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "it has none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
         add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }

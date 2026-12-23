@@ -38,6 +38,8 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> river, great;                          // bit d: a river, a large one, lies between here and the neighbour d
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
     std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
+    std::vector<uint16_t> mass;                                 // which squares of land hang together: an island is one of its own. Empty: everything does
+    bool byLand(int a, int b) const { return mass.empty() || mass[size_t(a)] == mass[size_t(b)]; }
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works, 0..100, when all of them are built. What stands today: Campaign::fort()
     struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
@@ -566,6 +568,17 @@ public:
     // Hours since midnight of the day somebody first went to war; 0 in peace. What armies do in their first days hangs on that, not on the start.
     int warAge() const { int first = -1; for (auto& n : nations) if (n.foes) { const int h = std::max(n.warSince, start); if (first < 0 || h < first) first = h; } return first < 0 ? 0 : hour - first / 24 * 24; }
     uint64_t hash() const;                                      // of everything that is saved
+    // What a staff thinks of an offensive over a front that has gone quiet, against whom its government would like to beat: resolve.cpp. foe 0: there is none.
+    struct Prospect {
+        uint8_t foe = 0;
+        bool on = false;                                        // it has begun: an army of its own attacks him already
+        uint64_t neutrals = 0;                                  // through whom it could go round
+        int16_t through = -900, around = -900;                  // 100 times the logarithm to the base of two of what it would bring against what it would meet: straight at him, or through them
+        int16_t ready = 0, time = 0;                            // thousandths of what its divisions would be when whole; how much better the odds are in five months, as those two
+        int gate = -1, gap = -1;                                // the squares of his border where he is weakest, on either way
+        int32_t own = 0, theirs = 0, atGate = 0, atGap = 0, between = 0;       // strength points, for us
+    };
+    Prospect prospect(uint8_t nation) const;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);               // onto the same ground, types and start
 
@@ -860,6 +873,9 @@ private:
     void passed(int hq);                                        // places of its staff's plan that are ours already are no news
     void tally();                                               // men lost, hourly
     bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
+    double potential(const Unit& u) const;
+    void release(uint8_t nation, uint64_t against);             // its armies that stand assembled at that border attack: assemble.cpp
+    void goes(int hq, const Prospect& p);                       // one of them, and what it sets out to do: resolve.cpp
     void remember();                                            // hourly: restraint.cpp
     int64_t menOf(int hq) const;
     float wary(int hq) const;                                   // times the usual odds it asks for before it strikes back

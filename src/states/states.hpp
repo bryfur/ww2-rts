@@ -63,7 +63,7 @@ struct Effect {
 struct Row {                                                    // an act a power may come to by itself: acts.tsv
     std::string id, text;
     int power = -1;
-    enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
+    enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose, Strike } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers; goes over to the attack on somebody it is at war with
     std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
     int size = 0;                                               // Vouch: points of the word
     int against = -1;                                           // and against whom it holds; -1: anybody
@@ -139,16 +139,24 @@ struct Side {                                                   // of one power,
     bool beaten = false;                                        // no army in the field
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
 };
+struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet
+    int8_t foe = -1;                                            // -1: there is none it could reach
+    int16_t around = 0, through = 0;                            // by way of the neutral countries beside him, and straight over the border
+    int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
+    int16_t time = 0;                                           // by how much both will be better in five months
+};
 struct View {
     int32_t day = 0;                                            // of the calendar
     Side side[kPowers];
     int32_t seen[kPowers][kPowers] = {};                        // [by][of]: day30 as by's reports have it; 0: from Side, by the eyes of Power::sees
     int16_t border[kPowers] = {};                               // tenths of divisions the player's state shows at each power's border
+    Outlook outlook[kPowers];
     uint64_t held = 0;                                          // questions whose land the claimant holds, by number
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Offensive };
+// Offensive: the armies of `by` go over to the attack on `about`, with whom it is at war already.
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
 // LayDown: the army of `by` goes into captivity; its government has gone abroad or gives way.
@@ -160,7 +168,7 @@ struct Sum {                                                    // tenths of poi
     int will = 0, stake = 0, word = 0, alarm = 0, deed = 0, company = 0, fear = 0, trouble = 0, temper = 0;
     int firm() const { return will + stake + word + alarm + deed + company - fear - trouble + temper; }
 };
-struct Urge { int aim = 0, want = 0, chance = 0, fear = 0, unready = 0, burden = 0, leaning = 0; int all() const { return aim + want + chance - fear - unready - burden + leaning; } };
+struct Urge { int aim = 0, want = 0, chance = 0, fear = 0, unready = 0, burden = 0, leaning = 0, ground = 0, time = 0; int all() const { return aim + want + chance - fear - unready - burden + leaning + ground + time; } };        // ground: whether an army can march, and for how long; time: whether it works for it
 constexpr int kProtest = 100, kCover = 250, kPartial = 420, kGeneral = 550, kFight = 600, kWar = 750;       // firm at which it does so
 
 class States {
@@ -180,6 +188,7 @@ public:
     int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int would(int row) const;
     void choose(int row, int offer);
+    std::vector<Paper> prepares(int power) const;               // what any government has resolved and is getting ready for, and the day: its own staff knows it, nobody else
     std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
     // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
     void set(int question, int32_t day);                        // not before three days from now

@@ -40,6 +40,15 @@ int log2of(int64_t a, int64_t b) {
 }
 // The day a great claim sets is one on which an army can march: not between October and April. It is brought forward to the end of the
 // harvest when there is still time to get ready, and else put off to May.
+// Whether an army can march and has summer enough before it, tenths: 10 points when the ground is dry and fourteen weeks are left to the autumn mud, 15 off in winter.
+// The ground dries from the middle of February to the end of April, in the middle of Europe. Ours.
+int summer(int day) {
+    const calendar::Date d = calendar::dateOf(day);
+    const int now = day - calendar::dayOf(d.year, 1, 1), thaw = 45, dry = 115, mud = 280;
+    if (now < thaw || now > mud) return -150;
+    if (now < dry) return -150 + 250 * (now - thaw) / (dry - thaw);
+    return std::min(100, 250 * (mud - now) / 98 - 150);
+}
 int campaigning(int today, int days) {
     const int due = today + days;
     if (days < 60) return due;
@@ -491,8 +500,10 @@ Urge States::urge(int r) const {
     const int n = int(data->powers.size());
     Urge u;
     u.aim = a.aim * 10;
-    if (a.what == Row::Claim) {
-        const int q = a.about[0], t = data->questions[size_t(q)].target;
+    const Outlook& o = last_.outlook[a.power];
+    bool open_ = false;                                         // an offensive its staff has weighed
+    if (a.what == Row::Claim || a.what == Row::Strike) {
+        const int q = a.what == Row::Claim ? a.about[0] : data->on(a.about[0]), t = data->questions[size_t(q)].target;
         // Its want: the thing itself, half as strong when it is only reasoned about; what it has claimed aloud before; currency running out; and the others catching up.
         u.want = data->questions[size_t(q)].want * 5 + (crises_[size_t(q)].stage == Dropped ? 80 : 0) + std::clamp((8 - int(me.purse)) * 12, 0, 80);
         int catching = 0;
@@ -510,6 +521,14 @@ Urge States::urge(int r) const {
         Bits whole = 0;                                         // the war without which nobody would do this
         for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int p : {int(f.a), int(f.b)}) if (p >= 0 && p != a.power && (f.a == a.power || f.b == a.power)) whole |= bit(p);
         u.unready = unready(a.power, q, whole);
+        if (a.what == Row::Strike) whole = bit(t);
+        if (o.foe >= 0 && (whole & bit(o.foe))) {
+            // Against somebody it is at war with there is no calendar but the seasons. What counts is what its staff says: the odds that way, and that the other way is not better;
+            // the state of its own divisions; the summer that is left; and whether the odds will be better or worse in five months.
+            const int odds = a.what == Row::Claim ? o.around : o.through, other = a.what == Row::Claim ? o.through : o.around;
+            open_ = true;
+            u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day);
+        }
         // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
         // still fights: whoever took Norway in April could go west in May.
         for (size_t o = 0; o < crises_.size(); ++o) if (const Crisis& c = crises_[o]; c.claimant == a.power && std::find(a.about.begin(), a.about.end(), int(o)) == a.about.end()) {
@@ -523,6 +542,7 @@ Urge States::urge(int r) const {
         for (int o = 0; o < n; ++o) if (o != a.power && o != a.about[0] && !last_.side[o].beaten) u.want = std::max(u.want, int(alarm_[a.power][o]) * 12 / 10);
         for (size_t q = 0; q < crises_.size(); ++q) if (data->questions[q].target == a.about[0] && crises_[q].stage >= Talks && crises_[q].stage < Settled) u.chance = 80;
     }
+    if (open_) return u;
     // A leaning towards history: twelve points at most, near its month, and only while the world looks as it did then.
     int hold = 0;
     for (auto& f : a.like) hold += holds(f, last_) != f.no;
@@ -538,6 +558,7 @@ void States::row(int r) {
     }
     int& asked = asked_[size_t(r)];
     if (last_.side[a.power].beaten || last_.day < wait_[size_t(r)]) return;
+    if (a.what == Row::Strike && (a.power == player || last_.outlook[a.power].foe != a.about[0])) return;       // the player gives his armies their orders himself; and only where a staff has weighed it
     if (asked >= 0) {                                           // it is being prepared; if nobody says no, it is done
         if (!holds(a.needs, last_)) {                           // the world has gone on; who has begun it himself is told so
             if (a.power == player && signed_for_[size_t(r)] == 2) act(What::Told, player, -1, -1, -1, "Overtaken by events, nothing comes of it: " + a.text);
@@ -609,6 +630,7 @@ void States::carry(int r) {
         for (int p = 0; p < int(data->powers.size()); ++p) if (p != a.power && p != x && (last_.side[p].foes & last_.side[x].foes & ~bit(a.power)) && promised(p, x, -1) >= 12) war(a.power, p, -1, who + " is at war with " + the(p) + " as well");
         break;
     }
+    case Row::Strike: act(What::Offensive, a.power, a.about[0], -1, r, a.text); break;
     case Row::Choose:
         if (const int o = picks_[size_t(r)] >= 0 ? picks_[size_t(r)] : would(r); o >= 0) {
             const Offer& f = data->offers[size_t(o)];
@@ -724,6 +746,11 @@ void States::answer(int r, Reply reply, int days) {
     if (reply == Reply::Go) signed_for_[size_t(r)] = 1;         // it is done on its own day: signing early does not make the preparation shorter
     if (reply == Reply::Later) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + std::max(7, days), again_[size_t(r)] = 1;
     if (reply == Reply::No) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + 120 + int(roll(data->acts[size_t(r)].power, 10, r * 4096 + (last_.day & 4095)) % 150);
+}
+std::vector<States::Paper> States::prepares(int p) const {
+    std::vector<Paper> out;
+    for (size_t i = 0; i < asked_.size(); ++i) if (asked_[i] >= 0 && data->acts[i].power == p && (data->acts[i].what == Row::Claim || data->acts[i].what == Row::Strike)) out.push_back({int(i), asked_[i]});
+    return out;
 }
 std::vector<States::Paper> States::asks() const {
     std::vector<Paper> out;
@@ -1018,7 +1045,7 @@ std::string States::why(int p, int q) const {
 }
 std::string States::whyRow(int r) const {
     const Urge u = urge(r);
-    std::string t = data->acts[size_t(r)].id + ": aim " + points(u.aim) + ", want " + points(u.want) + ", chance " + points(u.chance) + ", fear " + points(-u.fear) + ", unready " + points(-u.unready) + ", burden " + points(-u.burden) + ", leaning " + points(u.leaning) + " = " + points(u.all())
+    std::string t = data->acts[size_t(r)].id + ": aim " + points(u.aim) + ", want " + points(u.want) + ", chance " + points(u.chance) + ", fear " + points(-u.fear) + ", unready " + points(-u.unready) + ", burden " + points(-u.burden) + (u.ground || u.time ? ", summer " + points(u.ground) + ", time " + points(u.time) : "") + ", leaning " + points(u.leaning) + " = " + points(u.all())
         + (holds(data->acts[size_t(r)].needs, last_) ? ", in a week " + std::to_string(chance(u.all()) / 10000) + " %" : ", not possible yet");
     if (data->acts[size_t(r)].what == Row::Claim) {
         const int q = data->acts[size_t(r)].about[0], by = data->acts[size_t(r)].power;
@@ -1122,7 +1149,7 @@ template <class A> void States::visit(A& a) {
         if (length > 10000) { a.ok = false; return; }
         x.text.resize(length), a.raw(x.text.data(), length);
         x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
-        a.ok &= x.what <= What::Decree && (x.what == What::Decree || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
+        a.ok &= x.what <= What::Offensive && (x.what == What::Decree || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);

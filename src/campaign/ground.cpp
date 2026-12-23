@@ -261,6 +261,15 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     for (int c = 0; c < int(n); ++c) if (g->land[size_t(c)]) g->landCells.push_back(c);
 
     layRails(world, *g, bx, by);
+    g->mass.assign(n, 0);
+    {
+        uint16_t next = 0;
+        std::vector<int> queue;
+        for (int c0 : g->landCells) if (!g->mass[size_t(c0)] && next < 65535) {
+            g->mass[size_t(c0)] = ++next, queue.assign(1, c0);
+            for (size_t i = 0; i < queue.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g->step(queue[i], d); q >= 0 && g->land[size_t(q)] && !g->mass[size_t(q)]) g->mass[size_t(q)] = next, queue.push_back(q);
+        }
+    }
 
     // Roads: per cent of western Europe's. Invented, but in the order contemporaries gave them.
     std::map<std::string, int> roads = {{"Soviet Union", 50}, {"Poland", 72}, {"Romania", 60}, {"Lithuania", 65}, {"Latvia", 68}, {"Estonia", 68}, {"Finland", 60}, {"Slovakia", 72},

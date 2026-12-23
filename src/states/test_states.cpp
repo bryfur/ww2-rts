@@ -551,9 +551,7 @@ int main(int argc, char** argv) {
         Rough w = world(d39, 3, calendar::dayOf(1939, 9, 1));
         while (w.view.day < calendar::dayOf(1940, 4, 20)) w.day();
         const int row = d39->row("west"), equal = w.states.urge(row).all();
-        const int32_t was = w.view.side[p("FR")].day30;
-        View v = w.view;
-        v.side[p("FR")].day30 = was * 2, w.states.show(v);
+        w.strength[size_t(p("FR"))] *= 2, w.show(), w.states.show(w.view);
         check(equal - w.states.urge(row).all() >= 40, "a France twice as strong takes tenths of points off the attack in the west", equal - w.states.urge(row).all());
     }
     printf("%d failures\n", failures);

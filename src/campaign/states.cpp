@@ -79,7 +79,12 @@ void Campaign::govern() {
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player);
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
-    const std::vector<states::Act> today = k.states.morning(view());
+    states::View v = view();
+    for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe && !q.on) {
+        states::Outlook& o = v.outlook[p];
+        o.foe = k.power[q.foe], o.around = q.around, o.through = q.through, o.ready = q.ready, o.time = q.time;
+    }
+    const std::vector<states::Act> today = k.states.morning(v);
     for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
@@ -107,6 +112,9 @@ void Campaign::govern() {
             break;
         case states::What::March:                               // where the other fights it is one deed, and the war tells it
             if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
+            break;
+        case states::What::Offensive:                           // over the border they share: the armies that have gathered for it go
+            note(ours ? 3 : 2), release(by, 1ull << about);
             break;
         case states::What::Protest: note(ours ? 1 : 0); break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;

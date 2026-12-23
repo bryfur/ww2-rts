@@ -176,7 +176,7 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
         float best = -1e9f;
         for (size_t k = 0; k < g.cities.size(); ++k) {
             const City& t = g.cities[k];
-            if (t.people < 30 || !enemies(me, owner[size_t(t.cell)]) || beyond(me, t.cell) || provided(index, t.cell)) continue;
+            if (t.people < 30 || !enemies(me, owner[size_t(t.cell)]) || beyond(me, t.cell) || !g.byLand(f.cell, t.cell) || provided(index, t.cell)) continue;      // over the sea nobody marches: whole army groups stood at Calais on their way to London
             float v = std::min(70.0f, 10 + float(t.people) / 12) + (t.capital ? 25.0f : 0.0f) - 1.6f * float(g.apart(f.cell, t.cell));
             if (v > best) best = v, goal = t.cell;
         }
@@ -193,7 +193,7 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     add(Hq::Halt, f.cell, f.supply < 260 || f.cohesion < 560 ? 82 - f.supply / 20 - f.cohesion / 40 : 8, 0.99f, 1, "Halt, rest and refill");
     // Pockets to close: for the strongest groups of enemies it knows of, the square on their way home.
     std::vector<std::pair<float, int>> groups;
-    for (auto& s : seen_[me]) if (g.apart(s.first, f.cell) <= 20 && !beyond(me, s.first) && within(q.runs ? q.running : Directive{}, s.first)) groups.push_back({-expected(me, s.first, 3), s.first});
+    for (auto& s : seen_[me]) if (g.apart(s.first, f.cell) <= 20 && !beyond(me, s.first) && g.byLand(s.first, f.cell) && within(q.runs ? q.running : Directive{}, s.first)) groups.push_back({-expected(me, s.first, 3), s.first});
     std::sort(groups.begin(), groups.end());
     std::vector<int> used;
     if (!(q.runs && q.running.objective >= 0)) for (auto& [w, c] : groups) {              // the player named an objective: no detours
@@ -277,7 +277,7 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
     std::vector<float> sent(seen_[me].size());
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !ours[i] && friends(me, u.nation) && u.inField() && u.mission == Mission::Attack && u.target >= 0)
         for (size_t k = 0; k < sent.size(); ++k) if (g.apart(u.target, seen_[me][k].first) <= 1) sent[k] += power(u, true);
-    auto free = [&](size_t j) { const auto& s = seen_[me][j]; return !beyond(me, s.first) && within(bounds, s.first) && sent[j] < 3 * worth(me, s.first) + 10; };
+    auto free = [&](size_t j) { const auto& s = seen_[me][j]; return !beyond(me, s.first) && g.byLand(s.first, f.cell) && within(bounds, s.first) && sent[j] < 3 * worth(me, s.first) + 10; };
     if (o.plan == Hq::Broad) {                                  // everybody against what is in front of him
         for (auto& k : groups) {
             double tx = 0, ty = 0; int n = 0;

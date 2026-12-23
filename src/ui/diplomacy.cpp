@@ -132,7 +132,7 @@ void Ui::landsHear(app::Game& g) {
     for (auto& h : heard(*g.war)) if (landHeard_.insert(h.id).second) {
         call(g, h.text + ".", h.why, {}, LandPage), wireLand_ = h.nation, landsAt_ = -1;
         if (h.nation == land_) deedSaid_.clear();
-        news_.push_back({g.war->hour, h.text + ". " + h.why, h.yes ? 1 : 2, 2, false, {}, h.nation}), g.report("answer: " + h.text), sound::play(sound::Cue::Telephone);
+        news_.push_back({g.war->hour, h.text + ". " + h.why, h.yes ? 1 : 2, 2, false, {}, false, h.nation}), g.report("answer: " + h.text), sound::play(sound::Cue::Telephone);
     }
 }
 

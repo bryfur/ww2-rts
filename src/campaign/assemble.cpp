@@ -104,7 +104,12 @@ void Campaign::posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8
     for (auto& u : units) if (!u.gone_()) strong[u.nation] += power(u, false);
     for (size_t k = 0; k < all.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(all[k], e); q >= 0) if (const uint8_t o = owner[size_t(q)]; g.land[size_t(q)] && ((d.against | foes) >> o & 1) && (!whose[k] || (d.against >> o & 1))) whose[k] = o;
     for (uint8_t o : whose) ++wide[o];
-    for (size_t k = 0; k < all.size(); ++k) need[k] = (d.against >> whose[k] & 1 ? 3.0f : 1.0f) * (strong[whose[k]] + 5) / float(std::max(6, wide[whose[k]]));
+    // Through somebody at another: that one's armies come to meet him there, so they count as well.
+    float beyond_ = 0;
+    if (thrust >= 0) for (int o = 1; o < kNations; ++o) if (foes >> o & 1 && !(d.against >> o & 1)) beyond_ += strong[size_t(o)];
+    int gap_ = 0;
+    for (uint8_t o : whose) gap_ += d.against >> o & 1;
+    for (size_t k = 0; k < all.size(); ++k) need[k] = d.against >> whose[k] & 1 ? 3 * ((strong[whose[k]] + 5) / float(std::max(6, wide[whose[k]])) + beyond_ / float(std::max(6, gap_))) : (strong[whose[k]] + 5) / float(std::max(6, wide[whose[k]]));
     auto put = [&](int cell, float strength) { for (size_t k = 0; k < all.size(); ++k) if (g.apart(all[k], cell) <= 6) stands[k] += strength; };
     std::vector<uint8_t> goes(units.size());
     for (int32_t h : d.hqs) for (int i : under_[size_t(h)]) goes[size_t(i)] = 1;
@@ -235,6 +240,8 @@ void Campaign::outbreak(uint8_t by, uint8_t against, bool attacks) {
     for (uint8_t n : {by, against}) if (!nations[n].fallen) if (const auto all = std::count_if(waves.begin(), waves.end(), [&](const Wave& w) { return w.nation == n; }); all && called(n) + 1 < all) callUp(n, int(all) - 1);
     for (uint8_t n : {by, against}) if (!nations[n].plans) for (Hq& q : hqs) if (q.nation == n && q.stance == Stance::Stand && !q.held) q.stance = Stance::Hold, q.until = hour;
     if (!attacks || nations[by].plans || nations[against].fallen) return;
+    // Resolved and gathered for: those go, by the way that was resolved, and nobody else (resolve.cpp). The first of several countries lets them all go.
+    for (Resolve& r : resolves) if (r.nation == by && (r.against >> against & 1)) { if (r.begun < 0) r.begun = hour, release(Resolve(r)); return; }
     std::vector<int16_t> behind;
     const std::vector<int> border = borderWith(by, 1ull << against, behind);
     if (border.empty()) return;                                 // over the sea nobody marches

@@ -216,6 +216,7 @@ Reply Campaign::direct(int h, const Directive& given) {
         hqs[size_t(h)].held = true, hqs[size_t(h)].order = d;
         return r;
     }
+    underWay(h);                                                // his word reaches those too whom the general staff has just sent there
     Hq& q = hqs[size_t(h)];
     if (d.stance == Stance::Attack && d.objective >= 0 && !war(q.nation) && q.nation == player && !against(q.nation, owner[size_t(d.objective)]) && !friends(q.nation, owner[size_t(d.objective)])) {
         q.prepared = true, q.planSince = -1, q.plan_ = d;                         // what it does until then stays as it is: a front it holds, above all
@@ -324,6 +325,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
         if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !against(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
+    underWay(h);
     Hq& q = hqs[size_t(h)];
     if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up

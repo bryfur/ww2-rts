@@ -1,0 +1,5 @@
+# Towns that came out on the wrong side of a border of 1939 because the border is drawn to a kilometre or so. Found by tools/map/border_towns.py: 52 places stand near a border and in
+# another country today than they are given to; read one by one, two of them are wrong, the others are the land that has changed hands since. World::open() puts these right.
+on_map	lon	lat	name	country	note
+Bâle	7.573	47.558	Basel	Switzerland	The French border is 2 km from the middle of the town
+Sestroretsk	29.964	60.098	Sestroretsk	Soviet Union	The border of 1939 was the little river Sestra (Rajajoki), 5 km to the west

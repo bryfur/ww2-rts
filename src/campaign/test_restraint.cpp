@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <set>
 #include <string>
 #include <thread>
 using namespace campaign;
@@ -36,6 +37,7 @@ int main(int argc, char** argv) {
         War& w = wars[k];
         c.seed = k * 3 + 2;
         int32_t dead = 0;
+        std::set<std::string> was;
         auto over = [&] { int n = 0; for (auto& u : c.units) n += u.nation == fr && u.inField() && c.law[size_t(u.cell)] == de; return n; };
         while (c.since() < 60 * 24) {
             c.step();
@@ -43,8 +45,8 @@ int main(int argc, char** argv) {
             for (auto& h : c.hqs) w.bled += h.bled > 0;
             if (w.fell < 0 && c.nations[pl].fallen) w.fell = c.since();
             if (w.fell > 0 && c.since() == w.fell + 5 * 24) w.left = over(), dead = c.nations[fr].dead + c.nations[de].dead;
-            // A staff that holds its line has nobody on the attack, but who breaks out of a pocket, or is under the player's order.
-            if (c.hour % 24 == 4 && c.since() > 48) for (auto& u : c.units) if (u.mission == Mission::Attack && u.inField() && !u.told && !u.held && u.cut < 24 && c.hour >= u.detached && u.state == State::Ready && u.hq >= 0 && c.war(u.nation) && c.hqs[size_t(u.hq)].level == 2 && c.hqs[size_t(u.hq)].stance == Stance::Hold && c.hqs[size_t(u.hq)].plan == Hq::Line && c.hour > c.hqs[size_t(u.hq)].hold + 96) ++w.astray;
+            // A staff that holds its line has nobody on the attack, but who breaks out of a pocket, or is under the player's order; or who has come to it today from one that does, and hears within hours: so at two looks a day apart.
+            if (std::set<std::string> now; c.hour % 24 == 4 && c.since() > 48) { for (auto& u : c.units) if (u.mission == Mission::Attack && u.inField() && !u.told && !u.held && u.cut < 24 && c.hour >= u.detached + 6 && u.state == State::Ready && u.hq >= 0 && c.war(u.nation) && c.hqs[size_t(u.hq)].level == 2 && c.hqs[size_t(u.hq)].stance == Stance::Hold && c.hqs[size_t(u.hq)].plan == Hq::Line && c.hour > c.hqs[size_t(u.hq)].hold + 96) now.insert(u.id), w.astray += was.count(u.id); was = std::move(now); }
             if (c.since() == 20 * 24) { Campaign a = c, b = c; w.same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); w.same &= a.hash() == b.hash(); }
         }
         w.after = c.nations[fr].dead + c.nations[de].dead - dead;

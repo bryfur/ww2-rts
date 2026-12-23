@@ -298,8 +298,10 @@ int main() {
                 ++counted, sunk += std::popcount(last.sunk);
                 // Of a division that is no more Unit::toll holds the last hour already, and Unit::lost says once more what it was; none of it left: the economy has just counted it.
                 const int books = u.gone_() ? (u.toll ? u.toll - toll : before) : u.toll + u.lost - toll;
-                const bool off_ = before - u.men != books || books != said;
-                if (off_) printf("      seed %d: %d men before, %d after, %d in the books, %d in the news, state %d, %d hours after the start\n", seed, before, u.men, books, said, int(u.state), g_.hour - g_.start);
+                const bool closed = g_.hour % 24 == 0 && !u.gone_();        // landed in the hour in which the economy closes its day: toll has just begun anew
+                const int kept = closed ? u.toll + u.lost : books;
+                const bool off_ = before - u.men != said || kept != said;
+                if (off_) printf("      seed %d: %d men before, %d after, %d in the books (toll %d, last hour %d, before it %d), %d in the news, state %d, %d hours after the start\n", seed, before, u.men, kept, u.toll, u.lost, toll, said, int(u.state), g_.hour - g_.start);
                 u.gone_() ? void(++gone_) : void(told += said);
                 wrong += off_;
             }

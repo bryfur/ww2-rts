@@ -91,6 +91,7 @@ struct Troop {                                                  // a battalion o
 struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, men = 0; int count = 0; };       // what troops add to a division
 
 constexpr int kNations = 64;
+constexpr int kDry = 30;                                        // Unit::fuel below which a division on wheels goes no further forward. Ours
 constexpr int kStalled = 600;                                   // Unit::cohesion below which an attack stalls. Ours                                    // country ids on the map are below this
 struct Nation {
     std::string name;
@@ -172,6 +173,8 @@ struct Unit {                                                   // a division, o
     int16_t ammo = 1000, fuel = 1000;                           // as `supply`, which is food and fodder: 1000 is all its columns carry
     int16_t formation = -1;                                     // in the economy that raised it
     int32_t toll = 0;                                           // men lost since the economy last counted
+    int16_t spent = 0;                                          // what weeks of battle have left in its men, horses and engines, thousandths: half of it is off the most cohesion it can have. Fatigue is a matter of a night, this of weeks out of the line
+    int16_t lay = 0;                                            // hours it has lain out of the line
     int32_t stand = -1;                                         // its place on a line he has drawn for its army, until it has got there: on foot, in a train, or put off one early
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
     int32_t fresh = -1;                                         // the hour it was ready, while it waits for the player to give it to somebody: waits.cpp
@@ -190,6 +193,7 @@ struct Unit {                                                   // a division, o
     int16_t away = 0;                                           // of its men, thousandths: behind the line, at school or on leave; back within a day when it is attacked
     int16_t nose = 0;                                           // how well its patrols know what lies opposite, thousandths; ask knows(), for it is worth something only near the place where they learnt it
     int32_t nosed = -1;                                         // that place: where the division lay
+    int32_t sent = -1;                                          // the hour its general staff last sent it to another part of the border: general.cpp
     int32_t raided = -1, foray = -1;                            // the hour somebody last raided it; the hour of its own last raid
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
@@ -292,6 +296,7 @@ struct Hq : Account {
     bool prepared = false;
     Directive plan_;
     int32_t planSince = -1;                                     // the hour that war came
+    uint64_t only = 0;                                          // countries it has been sent against, and nobody else: resolve.cpp. 0: whoever is its enemy
     int32_t bled = 0;                                           // men lost in counter-attacks that gained nothing, as far as it remembers: restraint.cpp
     // While its front is quiet: quiet.cpp. Only where Campaign::calms is set.
     Duty duty = Duty::Usual;
@@ -483,6 +488,7 @@ struct Resolve {
     uint8_t nation = 0, foe = 0;                                // foe: whom it is made to get at; 0: only those it goes against
     bool around = false;                                        // through neutral countries, not straight at him
     uint64_t against = 0;                                       // on whom it is on that day
+    bool rests = false;                                         // begun, and stopped by its staff: they are too strong. It goes on when they are not
     int32_t row = -1, hour = -1, place = -1, begun = -1;        // of data/states/acts.tsv; the hour of the attack; the thinnest place of his border on that way; the hour it began
 };
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
@@ -747,6 +753,22 @@ public:
     std::vector<Guest> guests;
     std::vector<Resolve> resolves;                              // of nations the computer leads, in the order in which they came
     std::vector<Deployment> deployments;
+    // His general staff (general.cpp), where his armies wait for him: it moves nobody it has not been left. It says what it sees and names whom it would send; his yes is for those, once.
+    struct Counsel {
+        struct Named { int32_t hq = -1, to = -1; std::vector<int32_t> units; };         // a corps, or a division without one, and the place
+        int32_t said = -1, cell = -1;                           // the hour it last spoke, and about which place
+        int32_t looked = -1;                                    // the hour it last worked out what it would say
+        int32_t agreed = -1;                                    // the hour of his yes; -1: he has not said it
+        bool relief = false;                                    // the front is broken, and nobody stands before him
+        std::vector<Named> moves;                               // whom it has named, and who has not gone yet
+    } counsel;
+    bool asksLeave() const { return waits && counsel.said >= 0 && counsel.agreed < 0 && !counsel.moves.empty() && hour < counsel.said + kSpeaks; }       // what it has said can still be answered
+    bool sends() const { return waits && counsel.agreed >= 0 && !counsel.moves.empty(); }       // he has said yes, and not all have gone
+    void heed();                                                // send them
+    // Which stretches of a country's border are thin, as its general staff reckons them: the thinnest first. Friends who stand there count. Whoever wants to help asks here.
+    struct Thin { int32_t cell = -1; double holds = 0; int divisions = 0; };       // the middle of 90 km; strength against how likely the enemy is to come there; field divisions there, friends' too
+    std::vector<Thin> thin(uint8_t nation) const;
+    static constexpr int kSpeaks = 6 * 24;                      // hours
     uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
     void callUp(uint8_t nation, int upTo);
@@ -1054,7 +1076,34 @@ private:
     void resolved();                                            // daily: what governments have resolved, its armies, its day, and its end: resolve.cpp
     bool gather(const Resolve& r);                              // its armies are told off and sent to the border
     void release(const Resolve& r);                             // they attack
+    bool driesOut(const Unit& u) const { return types[size_t(u.type)].motorised && u.fuel < kDry && !(u.target >= 0 && friends(u.nation, owner[size_t(u.target)])); }        // on wheels, without petrol, and not on its way home
+    bool meant(const Hq& q, int cell) const { return !q.only || (q.only >> law[size_t(cell)] & 1) || (q.only >> owner[size_t(cell)] & 1); }       // whether it goes for that place
+    double means(const Resolve& r) const;                       // of an attack on nobody but those it goes against: what its armies are worth against all that stands there
     void setsOut(int hq, const Resolve& r, int first);          // one of them, and what it sets out to do; first: the place where it breaks through
+    double opposite(int hq, uint8_t foe) const;                 // resolve.cpp
+    bool invaded(uint8_t nation, uint8_t but) const;            // an enemy, other than that one and its friends, holds more of its own land than a corner: general.cpp
+    void generals();                                            // daily: general.cpp, what a general staff does with those it can miss
+    struct Piece { int hq = -1; std::vector<int> units; int cell = -1; float strength = 0; };       // a corps, or one division that has none
+    std::vector<Piece> loosePieces(uint8_t nation, bool all) const;         // all: of the player's too, whom he has told nothing
+    struct Survey {
+        struct Place { int32_t cell = -1; double add = 0; bool wet = false; double near = 1; };         // add: for a neutral he has to come through first; wet: behind a great river; near: how much of him is known within reach of it, against the place where most is
+        std::vector<Place> line;
+        std::vector<float> stand;                               // [square]
+    };
+    Survey survey(uint8_t nation) const;
+    double holds(const Survey& v, const Survey::Place& p, int from = -1, double less = 0) const;
+    struct Move { Piece who; int32_t to = -1; bool urgent = false; };                // to -1: none
+    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut) const, relief(uint8_t nation, bool all) const;
+    int carry(uint8_t nation, bool broken, bool all, std::vector<Counsel::Named>* named = nullptr);       // divisions that went; named: who, and where to
+    void dispatch();                                            // of those he has said yes to, as many as the trains take today
+    void counsels(bool broken);
+    // Whether the general staff may take it from where it is: not whoever goes by the player's word, given to itself, its corps or its army. asked: he is asked about it, or has said yes at that
+    // hour (since): then those too to whom he has said nothing, or told to wait before that.
+    bool mayTake(const Unit& u, bool asked, int32_t since) const;
+    void underWay(Unit& u) { if (u.sent >= 0 && u.detached == u.sent + kUnderWay) u.detached = hour; }        // it is there, or has another word now: its staff has it
+    void underWay(int hq) { if (hq >= 0 && size_t(hq) < under_.size()) for (int i : under_[size_t(hq)]) if (units[size_t(i)].train == Rail::None) underWay(units[size_t(i)]); }
+    static constexpr int kUnderWay = 6 * 24;                    // hours for which no staff gives it anything else to do
+    int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went
     void posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8_t>& faces) const;       // where each of its armies goes, and whom it has before it there: assemble.cpp
     void remember();                                            // hourly: restraint.cpp
     int64_t menOf(int hq) const;

@@ -52,14 +52,15 @@ Watch watch(Campaign& c, const std::vector<int>& armies, int days, const Directi
     auto note = [&](std::map<int, std::pair<int32_t, bool>>& m) { m.clear(); for (int h : armies) for (int i : under(c, h)) if (moves(c, i)) m[i] = {c.units[size_t(i)].post, c.units[size_t(i)].spare}; };
     note(was);
     std::set<int> stood;
-    for (auto& [i, p] : was) { cell[i] = c.units[size_t(i)].cell; if (cell[i] == p.first) stood.insert(i); }
+    for (auto& [i, p] : was) { cell[i] = c.units[size_t(i)].cell; if (const Unit& u = c.units[size_t(i)]; cell[i] == p.first && u.state == State::Ready && u.cohesion >= 600) stood.insert(i); }
     for (int hour = 0; hour < days * 24; ++hour) {
         const size_t said = c.events.size();
         const std::vector<uint8_t> held = c.owner;              // the staff looks at the front as the hour before has left it
         std::vector<int32_t> old;
         for (auto& p : c.front(armies[0]).pieces) old.insert(old.end(), p.begin(), p.end());
         c.step();
-        for (auto& [i, q] : cell) if (const Unit& u = c.units[size_t(i)]; !u.gone_() && u.cell != q) { const double km = g.metres(q, u.cell) / 1000; w.marched += km, w.left += stood.count(i) ? km : 0, q = u.cell; }
+        std::erase_if(stood, [&](int i) { const Unit& u = c.units[size_t(i)]; return u.state != State::Ready || u.cohesion < 600; });         // thrown out of it: he gathers himself a march behind and comes again
+        for (auto& [i, q] : cell) if (const Unit& u = c.units[size_t(i)]; !u.gone_() && u.cell != q) { const double km = g.metres(q, u.cell) / 1000; w.marched += km, w.left += stood.count(i) ? km : 0; q = u.cell; }
         std::map<int, std::pair<int32_t, bool>> now;
         note(now);
         for (auto& [i, p] : now) if (!cell.count(i)) cell[i] = c.units[size_t(i)].cell;
@@ -94,6 +95,7 @@ Watch watch(Campaign& c, const std::vector<int>& armies, int days, const Directi
             for (auto& [i, p] : now) if (const auto o = was.find(i); o != was.end() && o->second != p && p.first >= 0 && !p.second && o->second.first >= 0 && !o->second.second) for (auto& [j, r] : now) if (const auto s = was.find(j); j != i && s != was.end() && r.first >= 0 && !r.second && s->second.first >= 0 && !s->second.second) {
                 if (g.apart(o->second.first, p.first) <= 3) continue;           // where the front has bent a step to the side is a long way along it, and he has passed nobody
                 const long a = long(before(o->second.first)) - long(before(s->second.first)), b = long(near(p.first)) - long(near(r.first));
+                if (g.apart(old[before(o->second.first)], o->second.first) > 1 || g.apart(old[before(s->second.first)], s->second.first) > 1) continue;          // it had been lost already: it lies at no place of that front
                 if ((a > 1 && b < -1) || (a < -1 && b > 1)) { ++w.crossed; if (talk) printf("      day %d hour %d crossed: %s %zu to %zu (%d squares), %s %zu to %zu (%d squares)\n", hour / 24 + 1, c.hour % 24, c.units[size_t(i)].name.c_str(), before(o->second.first), near(p.first), g.apart(o->second.first, p.first), c.units[size_t(j)].name.c_str(), before(s->second.first), near(r.first), g.apart(s->second.first, r.first)); }
             }
         }

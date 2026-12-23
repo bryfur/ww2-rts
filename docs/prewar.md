@@ -376,7 +376,7 @@ If London and Paris drop their sanctions early, Rome may still cover the Brenner
 ### 5.6 What the library does, and what it is worth
 
 `src/states/` runs these rules (`out/states`, `out/test_states`). Without a map it looks at rough armies (`src/states/rough.hpp`, `data/states/rough.tsv`): Germany's growth is set after what nation's economy of 1936 gives, the others' is ours times the pace the
-governments vote. The Chancellery decides for Germany. 2,000 worlds (seeds 20001 on; the aims were fitted on others):
+governments vote. The Chancellery decides for Germany. 2,000 worlds (commit 88adecd4, seeds 20001 to 22000; the aims were fitted on others):
 
 | Event | Happens in | 10 % | Middle | 90 % | History |
 |---|---|---|---|---|---|
@@ -392,7 +392,7 @@ governments vote. The Chancellery decides for Germany. 2,000 worlds (seeds 20001
 
 The three dates are those of the worlds in which it happens. That war begins over Poland in 75 %, over Czechoslovakia in 14 %, over Memel in 5 %. Before 1939: 8 %. Between April 1939 and May 1940: 61 %, August to October 1939: 24.9 %, a hair under its mark of 25. None by the end of 1941: 4.6 %.
 
-**From 1 September 1939 on the real map** (`out/govern`; 40 wars from seed 2000, 150 days, the governments deciding, the player's Germany doing only what it began with):
+**From 1 September 1939 on the real map** (`out/govern`, commit 96610797; 40 wars, seeds 2000 to 2039, 150 days, the governments deciding, the player's Germany doing only what it began with):
 
 | Event | By the timeline, as before | Governments, leaning 100 % | Governments, leaning 0 | History |
 |---|---|---|---|---|
@@ -416,7 +416,7 @@ since the Soviet Union comes a day later in the middle. The leaning moves the So
 - *The leaning dies, and by chance, not by a rule.* Settlement kept and no new claim: a British guarantee by June 1939 in 15 % of 161 worlds. It was none of 161 as long as the act named a broken settlement as its condition, which was a script in disguise. Now it asks only for peace between Britain and Germany, and Britain gives its word out of alarm: what alarms it, a broken signature most of all, does the rest.
 - *Weak.* The pact comes too seldom, since Moscow often has not made up its mind when the war begins. Yugoslavia is attacked in 15 % only: rough.hpp ends the Greek war in weeks. The pogrom of November 1938 and all of the record stay outside, as decided.
 
-**How much of the 95 % comes from the fitted aims?** The aims were made worse on purpose (`--shake`, every aim of every act moved at random by up to so many points, anew in each world) or thrown away (`--even`, one and the same aim for every claim of the Chancellery; 1,000 worlds each):
+**How much of the 95 % comes from the fitted aims?** The aims were made worse on purpose (`--shake`, every aim of every act moved at random by up to so many points, anew in each world) or thrown away (`--even`, one and the same aim for every claim of the Chancellery; commit ec560ced, 1,000 worlds each; their seeds were not written down):
 
 | Aims | War with a Western power by the end of 1941 | of it over Poland | before 1939 | Middle |
 |---|---|---|---|---|
@@ -435,10 +435,9 @@ who comes in, and that a state which goes on claiming meets it sooner or later. 
 **And about these armies.** On the real map of 1936, with nation's economy and the others' armies growing out of their causes (`out/peace`, nation's 12 runs to 1 July 1940, in its branch), France could put 88 divisions into the field in thirty days in January 1936 and Poland 50, where rough.hpp has 72 and 37; Germany 30 against 38.
 The order of things is the same (the Rhineland in March 1936 in most, Austria in 11 of 12, the Czech border lands by agreement in 9), but war with the West had come in 4 of 12 by July 1940, where rough.hpp has it in seven worlds of ten by May 1940. Nation's next 24 runs, to the end of 1940: war with the West in 14, over Poland 8, over Czechoslovakia 5, over the Rhineland 1. Small numbers; but that the 95 % does not carry over is plain. The marks
 of section 8 belong to the rough armies until they have been run on the map, and no aim is to be fitted before that.
-**Moscow on that map.** It was reported that Moscow hardly ever makes its pact there. That was a reading of logs in which its choices were not printed. 22 worlds run again with them (seeds 1 to 22, to the end of 1940): Berlin claimed Danzig in 9; Moscow had made up its mind before any shot in 5 of these, and took the pact in 3. The rough armies give 57 in 100. So the pact is not the fault.
+**Moscow on that map.** It was reported that Moscow hardly ever makes its pact there. That was a reading of logs in which its choices were not printed. 22 worlds run again with them (commit ddbc8fef, seeds 1 to 22, to the end of 1940): Berlin claimed Danzig in 9; Moscow had made up its mind before any shot in 5 of these, and took the pact in 3. The rough armies give 57 in 100. So the pact is not the fault.
 What was wrong is what Moscow does without one: it declared war on Germany days after France in 46 of 100 worlds, on the rough armies too, where no mark counted it. Section 5.5 says that Moscow acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with
 Germany (`troubles.tsv`; the size is ours, not fitted to a date), and it joins in 21 of 100. All that hangs on the size is this one number: 44 without it, 36 at 10, 21 at 20, 1 at 40 (1,000 worlds each); the pact stays at 45, and no mark of section 8 moves by more than half a point. The marks of section 8 hold and no aim was touched.
-acts only if Poland or Romania let its troops through, "which is rare", and no rule said so. Now that weighs 20 points against it until it has a border with Germany (`troubles.tsv`), and it joins in 20 of 100. All marks of section 8 stay where they were; no aim was touched.
 
 **What building changed in 5.1 and 5.2**
 
@@ -461,41 +460,75 @@ every morning (`src/campaign/resolve.cpp`, `Campaign::prospect()`; `States::urge
 
 | Term | What it is | Size |
 |---|---|---|
-| odds | Two ways: through Belgium, the Netherlands and Luxembourg, or straight over the border. Two thirds of its strength as it is today against the **thinnest place** of the French border on that way (eleven squares wide), counted six times, a fifth of all the others, and on the first way six tenths of the neutral armies. What stands there counts with ground, trenches, training and works; works also by themselves; a great river two and a half times | 20 points for each time it is twice as strong; the worse way gets 40 off |
+| odds | Two ways: through Belgium, the Netherlands and Luxembourg, or straight over the border. Four fifths of its strength, with those at school or on leave, against the **thinnest place** of the French border on that way (eleven squares wide), counted three times, three tenths of all the others, and on the first way six tenths of the neutral armies. What stands at the place counts with ground, trenches, training and works, and works also by themselves; the others have left theirs when they come; a great river two and a half times | 20 points for each time it is twice as strong; the worse way gets 40 off |
 | its own divisions | Men, tanks, shells, rest, against what they would be when whole | half a point for every hundredth missing |
 | summer | Whether the ground is dry and how much of it is left | from 15 off in winter to 10 more; it thaws from the middle of February to the end of April, and from August on there is too little left |
-| time | Whether the odds will be better or worse in five months, by who is being raised on both sides | up to 8 either way |
-| aim and want | As for every act | 18, and some 21 |
+| time | Whether the odds will be better or worse in five months, by who is being raised on both sides; and how long nothing has happened: from the 300th day after its last gain on a point for every twenty days, for a war that stands still is one that the blockade wins | up to 8 either way; up to 20 more |
+| aim and want | As for every act | 21, and some 21 |
 
-All sizes are ours. **What the date was used for:** the aim is chosen so that in our own wars the middle falls into May 1940. The spread, the two wars in which it comes late, and the one in which it never comes in that year are not. No month is in it, and no leaning towards history (`month` in `acts.tsv` counts only in worlds without a map).
+All sizes are ours. **What the date was used for:** the aim is chosen so that in our own wars the middle falls into May 1940, as it does in the table below. The spread is not. (Between f1439cf1 and f21d1708 the middle was 25 April, and this said May all the same.) No month is in it, and no leaning towards history (`month` in `acts.tsv` counts only in worlds without a map).
 
 **One resolve, one build-up, one way** (`struct Resolve`, saved). When it is resolved the armies have 28 days: they are shared out along the border of those who will be attacked, 80 divisions and more, by rail, in a `Deployment` of their own with the day; those that only guard stand in another, without one, so nobody takes an attack on Denmark for one on France. The way, the place and the
-day stay what they were, whatever the odds say later, until it has begun and is over, or what it rests on has gone; while one is prepared or under way there is no second against the same enemy. Fast armies go to the thinnest place and then make for the capital; the armies before the works join in when the odds are even there too. A staff that has nobody to send says so, and the matter rests for two months.
+day stay what they were, whatever the odds say later, until it has begun and is over, or what it rests on has gone; while one is prepared or under way there is no second against the same enemy. Fast armies go to the thinnest place and then make for the capital; an army before the works joins in when it has by itself one and a half times what lies before it, works and all (`opposite()`): sixty divisions used to storm Lorraine because the whole German army was stronger than the French. Where the attack goes through somebody at another, the other's armies count on that border too when the armies are shared out, so more of them go there. An army sent against a small country goes at nobody else (`Hq::only`): those who had taken Denmark used to march into France, with no war council asked. A staff that has nobody to send says so, and the matter rests for two months.
 It is the same for every war of a government, from 1936 too, and for every act that is an attack: Norway and Denmark, the Balkans, the Soviet Union.
 
 **What the staff can spare.** Armies with another enemy before them (within 320 km by land, and no friend of the first) do not count for the west, nor half of what that enemy has if fewer stand there. A Soviet Union that goes to war with Germany in the winter takes nine points off.
 
 A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
 
-**Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16, joined with strike, armies and quiet fronts; to 1 August 1940, those that had not ended to 26 August):
+**With nobody at the table** (France led by its staffs, governments and general staffs everywhere; commit 83a0f3ec, seeds 201 to 208, 340 days, to 5 August 1940):
 
-| | 16 wars |
-|---|---|
-| It comes | in 15; 30 April, 3, 7, 8, 10, 18, 18, 20, 26 May, 3, 6, 17, 23 June, 4, 4 July 1940; in one not at all that summer, though every week in May and June had one chance in five |
-| Which way | always through Belgium |
-| Paris taken | after 7 to 10 days, 8 in the middle (history: 35) |
-| Armistice | in all 15, after 26 to 51 days, 33 in the middle (history: 43) |
-| French dead and wounded; prisoners | 272,000; 315,000 (history: some 340,000; 1.8 million with those of the armistice) |
-| German dead and wounded, less what Poland cost | some 350,000 (history: 156,000) |
+| | our wars, 8 | before weeks of battle tired anybody: f21d1708, seeds 201 to 216, to the end of 1940 | history |
+|---|---|---|---|
+| It comes | in 8 of 8; 10 April to 16 May 1940, 7 May in the middle | in 16 of 16; 4 April to 9 June | 10 May |
+| Which way | through Belgium, the Netherlands and Luxembourg | the same | the same |
+| Paris taken before the armistice | in 2 of 8, on days 18 and 23 | in 7 of 16, days 11 to 47 | on day 35 |
+| Armistice | in 7 of 8, after 44 to 87 days, 75 in the middle | in 16 of 16, after 38 to 65, 50 in the middle | after 43 |
+| French dead and wounded | 306,000 (149,000 to 361,000) | 459,000 | some 340,000 (PLAN-strategy.md: 205,000) |
+| French prisoners | 447,000 (237,000 to 950,000) | not written down | 1.9 million, most of them after the armistice was asked for |
+| German dead and wounded, less what Poland cost | 335,000 (196,000 to 437,000) | 385,000 | 156,000 |
+| Poland in the same rules: Warsaw; its end; German dead and wounded | day 26; day 31; 43,000 (4 wars, seeds 1 to 4) | | day 28; day 36; 46,600 |
 
-**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+Eight wars are few: 7 of 8 may be anything from half to all. The yardstick wants France out in 35 to 65 of a hundred within 90 days; that is not reached. The Germans still pay twice what they paid, and Paris seldom falls before France asks: it asks when a third of its army is gone, for then
+Italy comes in, and another war takes 20 points off its firmness.
+Not fitted to it: the day of Paris, the armistice, the losses in France. Fitted: the aim (21, so that it comes in the spring); `kMass`, `kHere`, `kComes` of resolve.cpp so that round Belgium comes out a little better than even in May; and what an hour of battle leaves behind (`kSpends`), which was looked at with
+4, 5, 6 and 8 on these same seeds, with Poland beside it. No new seeds have been looked at since. With 5 France was out within 90 days in 15 wars of 16, seeds 201 to 216, and in the last after 129.
 
-**Read closely** (seed 1, before the join; in the war of today Belgium lasts thirteen days and the armistice comes on 24 June): resolved on 19 April 1940, attack on 18 May. The fast 6th Army goes through the gap by Givet, two to three divisions on 40 km, and is in Paris on the eighth day, with nobody at its side; Belgium lays down its arms after seven days; the Dutch hold out for seventeen. There is no pocket on the Channel. Instead 68 divisions attack Lorraine and Alsace from the third
-day on, where most of the losses on both sides are, and half the French army is gone when the armistice comes on 21 June. So the end is near history's, the course is not: the capital falls too soon and too easily, and the Germans pay twice and a half times too much. Not fitted.
+**What a player of France can do** (orders given by a program, no window; to 5 August 1940, the row of the old state to 26 August):
 
-**What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.
+| He | Commit, seeds | Paris | Armistice | French dead and wounded / German |
+|---|---|---|---|---|
+| leaves them to their staffs | 83a0f3ec, 201 to 208 | in 2 of 8 | in 7 of 8, day 75 | 306,000 / 335,000 |
+| sends 26 divisions to the Belgian border in January, says yes to his general staff, keeps twelve in reserve that go at whoever has come through, and signs no armistice | 83a0f3ec, 201, 203, 205, 207 | never lost | none | 262,000 / 328,000, and 216,000 prisoners; 90 to 100 divisions stand on 5 August |
+| does nothing: his armies wait for him | 300600f6, 201 to 208; not measured since | in 8 of 8, day 18 | in 8 of 8, day 32 | 336,000 / 226,000 |
+
+So whoever leads France well holds it now, four times of four. Until f21d1708 the same orders, with digging all winter, ended with five or six divisions left in August.
+
+**Why a France that did everything well still lost** (f21d1708, seeds 201 and 203, every division followed day by day):
+
+1. *Nobody got tired.* The German army stood at 97 to 98 % of its men through the whole summer: some 225,000 of 232,000 lost were made good in the line, by the next evening, and a division that had fought for weeks was as good as a fresh one. A defender wears an attacker down, so that he can hold him; here that was impossible.
+   Now an hour of battle leaves something behind that only weeks out of the line give back, and men from the depots join a division there. It is the same for every country, and Poland, which is over in a month, hardly changes by it.
+2. *Trenches were paid for twice.* The depth of a trench lowered the defender's losses and raised the attacker's as well, so the Germans lost too many before works and too few in the open, where 70 to 86 % of the French fell. Now what a defence costs is what it can shoot with (`kFire`).
+3. *Few of them fought.* 5 to 20 of 97 French divisions touched the enemy on a day, 40 to 70 had none within 64 km, and 70 to 88 ended shut in. That is only partly better.
+
+*Tried and left out:* a line that is turned and falls back in time by its staff's own judgement, on a line it finds for itself 50 to 100 km behind. In 5 wars in which the attack came (seeds 201, 204, 206 to 208, kSpends 5) France lost more men, 444,000 against 377,000 in the middle, since whoever goes back has no trench, and was out after 53 days against 64. In three
+more the attack did not come at all, and why is not known.
+
+**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling; commit f1439cf1, before the general staffs were there; seeds 1 to 16, and it had come by 27 July in 12 of them): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+
+**What was wrong until 23 December 2026, and why it is another war now.** Two divisions stood in Paris on the eighth day, in 15 wars of 15. The causes, one by one:
+
+1. *Nobody covered the border with Belgium.* Seventy French divisions stood behind the works all winter, eleven on 300 km beside them, and nobody was sent when it broke. Now every general staff does both (campaign.md, "What a general staff does with the armies it can miss").
+2. *Sixty-two German divisions stormed the works from the fourth day on*, because the whole army was stronger than the French one. Now each army before the works asks for its own odds, and more armies go to the border the attack goes over.
+3. *What had broken through lived on nothing.* Cut off from its petrol a division on wheels went on at a third of its pace for weeks. Now it stands still, and those near by deal with it.
+4. *Those sent against Denmark went on to France.* Now they go for whom they were sent against.
+5. With the border covered the old reckoning said "never". It counted the trenches of all France against whoever comes at one place of it; those who come to meet him there leave theirs at home. And men on leave counted as gone.
+
+**What changes it** (`out/test_resolve`, one winter as it stood in February, one seed; run on the work that became d675a129): fourteen divisions into the gap: 2.6 points less, and another place; a French army a quarter better trained: 1.7 less; without its trenches: 1.1 more; nobody in the line at all: 8.9 more; a war in the east: 5.3 less. Points: at 50 a week has one chance in eight, at 40 one in fifty.
 
 **Why it used to stop in France** (see 5.7): army groups stood at Calais because the nearest great town left to take was London. Goals over the sea are none now.
+
+**Wars that never were** (`test_general`, and by hand): the Soviet Union goes to war with Germany in March 1940. The attack in the west is dropped, and after six weeks 45 divisions stand in the east where 18 did on the first day (one war, on the work that became 83a0f3ec, with kSpends still at 5); without the general staff five did, and the Red Army walked to Berlin. It is not enough all the same, for a hundred stay before a France that does nothing: how much each front gets is for the command above. Poland that does not fall soon, and a France that attacks over the Saar in April: Germany attacks in the west all the same, in the spring.
 
 **Whole years** (`out/test_years`, 7 minutes on six threads): France, Germany, the United Kingdom and the Soviet Union, from January 1936 and from September 1939, a player who signs nothing. At every month's end nothing is resolved without its armies, no paper lies on the desk past its day, no army is in a stance whose reason is gone. In the worlds from 1936 war comes over Poland in May 1939 or in September 1940, and the west follows in July 1940, May 1940 and April 1941.
 
@@ -555,7 +588,7 @@ A province costs less pride than a country, so for that one asks sooner. A count
 
 On rough armies, 1 September 1939 onwards: the Netherlands and Belgium lay down their arms three to four weeks after the attack, France signs three weeks after that. Finland is mostly overrun there within a month, before Moscow is content with less: rough.hpp has no winter and no forest.
 
-On the real map (`out/govern --west 252`: 12 wars of 350 days, the attack in the west on 10 May 1940; Germany's staff leads, and nobody answers the pleas, so they are granted on the third day):
+On the real map (`out/govern --west 252`, commit 14be8e44; 12 wars of 350 days, their seeds were not written down, the attack in the west on 10 May 1940; Germany's staff leads, and nobody answers the pleas, so they are granted on the third day):
 
 | Event | In | 10 % / middle / 90 % | History |
 |---|---|---|---|

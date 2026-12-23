@@ -1,11 +1,13 @@
 #!/bin/bash
 # Build, then run every test at the same time (started half a second apart: ssh turns away many logins at once). Prints one line each, and the end of whatever failed.
+# While others work on fpga: AT=4 CPUS=2 tools/dev/check runs four at a time, on two threads each; takes half an hour.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
 D=/home/bryan/ww2-data/${MAPS:-$(cat tools/dev/map)}   # the set of map files that belongs to this state of the code; MAPS=other tries another
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
-run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
-for t in out/test_*; do LIMIT=$(case $t in */test_station|*/test_resolve|*/test_years|*/test_reload) echo 1500;; *) echo 300;; esac) run "$(basename "$t")" "$t"; done      # test_station: 168 s alone, over 300 beside the others on a busy night
+run() { local n=$1; shift; sleep 0.5; while [ "$(jobs -rp | wc -l)" -ge "${AT:-99}" ]; do sleep 1; done; { local s=$SECONDS; $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; echo $((SECONDS - s)) > "$L/$n.took"; } & }
+# Seconds on 23 December, on one or two threads: general 600, waits 390, still 155, line 80, beside some others (load 20); years 1530, resolve 1320, groups 590, front 540 on a night with load 50; station 168 alone.
+for t in out/test_*; do LIMIT=$(case $t in */test_station|*/test_resolve|*/test_years|*/test_general|*/test_reload|*/test_waits|*/test_front|*/test_groups) echo 1800;; *) echo 300;; esac) run "$(basename "$t")" "$t"; done
 run battle out/battle --runs 200
 run maptest out/maptest $D/europe.map $D/europe.vec
 LIMIT=900 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # draws in software: slow when the machine is busy
@@ -21,7 +23,7 @@ for e in "$L"/*.exit; do
   n=$(basename "$e" .exit); r=$(cat "$e")
   # Models that nobody has made yet are no fault of the build: it passes if nothing else was wrong, and says so.
   [ "$r" != 0 ] && grep -qE "FAILED, ([0-9]+) faults, \1 of them missing models" "$L/$n" && r=0 && echo "NOTE: only models are missing, $(grep -oE "[0-9]+ of them missing" "$L/$n" | cut -d" " -f1) of them" >> "$L/$n"
-  [ "$r" = 0 ] && echo "ok    $n$(grep -m1 -h '^NOTE' "$L/$n" | sed 's/^NOTE:/   NOTE:/')" || { bad=1; echo "FAIL  $n ($r)"; tail -8 "$L/$n" | cut -c1-200 | sed 's/^/      /'; }
+  [ "$r" = 0 ] && echo "ok    $n, $(cat "$L/$n.took") s$(grep -m1 -h '^NOTE' "$L/$n" | sed 's/^NOTE:/   NOTE:/')" || { bad=1; echo "FAIL  $n ($r), $(cat "$L/$n.took") s"; tail -8 "$L/$n" | cut -c1-200 | sed 's/^/      /'; }
 done
 rm -r "$L"
 exit $bad

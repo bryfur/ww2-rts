@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <string>
 using namespace campaign;
 
@@ -32,6 +33,9 @@ int main(int argc, char** argv) {
     for (auto& t : c.timeline) rows += t.nation == de && t.hour > c.hour + 48 && (t.what == Turn::Enter || t.what == Turn::War);
     check(!rows, "with a player of France no row of the calendar sends Germany to war after the first days", rows);
     check(!c.prospect(de).foe, "on the first day its staff has nothing to say of France: it is not at war with it", c.prospect(de).foe);
+    while (c.since() < 60 * 24) c.step();
+    const Campaign early = c;                                   // Poland has fallen, and the winter is quiet
+    std::unique_ptr<Campaign> preparing;                        // some days after the attack in the west was resolved
     while (c.since() < 150 * 24) c.step();
 
     auto said = [&](const char* what, const Campaign::Prospect& p) { if (talk) printf("      %s: round %d by %s (%d), straight %d by %s (%d), ready %d, time %d\n", what, p.around, p.gap >= 0 ? c.place(p.gap).c_str() : "-", p.atGap, p.through, p.gate >= 0 ? c.place(p.gate).c_str() : "-", p.atGate, p.ready, p.time); };
@@ -87,6 +91,7 @@ int main(int argc, char** argv) {
         for (auto& d : c.deployments) if (d.nation == de && d.hour > c.hour && (d.against >> be & 1)) {
             if (planned < 0) { planned = c.hour; Campaign a = c, b = c; same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); same &= a.hash() == b.hash(); }
             day = d.hour;
+            if (!preparing && c.hour > planned + 3 * 24) preparing = std::make_unique<Campaign>(c);
             if (!stripped && c.hour > planned + 10 * 24) {      // the east is emptied while it prepares: it keeps its way. Finding 368
                 stripped = true;
                 for (Unit& u : c.units) if (c.friends(fr, u.nation) && u.inField() && g.apart(u.cell, was.gate) <= 25 && g.apart(u.cell, was.gap) > 12 && c.types[size_t(u.type)].kind != Type::Fortress) u.cell = u.target = was.gap, u.next = -1, u.path.clear();
@@ -111,6 +116,57 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 30 * 24; ++i) { c.step(); if (c.hour % 24 == 12) for (auto& h : c.hqs) if (h.nation == de && h.level == 2 && h.stance == Stance::Attack && h.cell >= 0 && h.objective >= 0) ++looked, over += !g.byLand(h.cell, h.objective); }
         check(looked > 50 && !over, "and none of its armies wants to go where only ships go: army-days", over);
     }
+    // An attack on nobody but those it goes against: it ends when they have fallen, it stops when they are too strong and goes on when they are not, and no count of days ends it (finding 376).
+    // From 1936, where outbreak() lets the armies go, as from 1939 (finding 387).
+    for (const bool planned : {true, false}) {
+        Campaign a = early;
+        const uint8_t su = id(a, "Soviet Union");
+        a.nations[de].plans = planned;
+        Resolve r;
+        r.nation = de, r.against = 1ull << su, r.row = a.cabinets.data->row("soviet"), r.hour = a.hour + 24;
+        a.resolves.push_back(r);
+        for (int h = 0; h < 25; ++h) a.step();
+        a.declare(de, su);
+        auto look = [&](int& all, int& on) { all = on = 0; for (auto& q : a.hqs) if (q.nation == de && q.level == 2 && q.only == r.against) ++all, on += q.stance == Stance::Attack; };
+        for (int h = 0; h < 48; ++h) a.step();
+        int all = 0, on = 0;
+        look(all, on);
+        const std::string whence = planned ? "" : ", without plans of peace";
+        check(all > 0, "an attack on the Soviet Union alone" + whence + ": armies that have set out for nobody else", all);
+        if (!all) continue;
+        for (auto& u : a.units) if (u.nation == su) u.men /= 6, u.tanks /= 6, u.guns = int16_t(u.guns / 6);
+        for (int h = 0; h < 45 * 24; ++h) a.step();
+        look(all, on);
+        const bool stands = !a.nations[su].fallen;
+        check(!stands || (on == all && all > 0), "after seven weeks, the enemy weak and unbeaten, they still attack: armies of " + std::to_string(all), on);
+        if (!planned || !stands) continue;
+        for (auto& u : a.units) if (u.nation == su) u.men = u.start, u.cohesion = 1000; else if (u.nation == de) u.men /= 20, u.guns = 0, u.tanks = 0;
+        for (int h = 0; h < 72; ++h) a.step();
+        look(all, on);
+        check(all > 0 && !on, "against one that is much too strong they stop: armies that go on", on);
+        for (auto& u : a.units) if (u.nation == su) u.men /= 20, u.guns = 0, u.tanks = 0; else if (u.nation == de) u.men = u.start;
+        for (int h = 0; h < 72; ++h) a.step();
+        look(all, on);
+        check(all > 0 && on == all, "and go on when he is not: armies of " + std::to_string(all), on);
+    }
+    // Somebody else stands in its own house while it prepares: the attack rests, once and not every morning, and the war on the neutral does not come. Finding 377.
+    if (preparing) {
+        Campaign a = *preparing;
+        const uint8_t su = id(a, "Soviet Union");
+        a.declare(su, de);
+        std::vector<std::pair<double, int>> east;
+        for (int q : g.landCells) if (a.law[size_t(q)] == de && a.owner[size_t(q)] == de) { double lon, lat; map::unproject(g.mapX(q), g.mapY(q), lon, lat); east.push_back({-lon, q}); }
+        std::sort(east.begin(), east.end());
+        for (size_t k = 0; k < 60 && k < east.size(); ++k) a.owner[size_t(east[k].second)] = su;
+        const size_t heard = a.events.size();
+        for (int h = 0; h < 40 * 24; ++h) { a.step(); if (h < 10 * 24) for (size_t k = 0; k < 60 && k < east.size(); ++k) a.owner[size_t(east[k].second)] = su; }
+        int trains = 0, left = 0;
+        for (size_t k = heard; k < a.events.size(); ++k) trains += a.events[k].nation == de && a.events[k].text.find("goes by rail to the border of Belgium") != std::string::npos;
+        for (auto& r : a.resolves) left += r.nation == de && r.foe == fr && r.begun < 0;
+        check(!left, "with the Soviet Union in East Prussia the attack in the west is not prepared any more: resolves", left);
+        check(trains <= 3, "and armies are not told every morning to go to the border of Belgium: times", trains);
+        check(!a.enemies(de, be), "and Belgium is not attacked in the forty days after it", a.enemies(de, be));
+    } else check(false, "an attack in the west was prepared", 0);
     printf(failures ? "%d failed\n" : "all good\n", failures);
     return failures != 0;
 }

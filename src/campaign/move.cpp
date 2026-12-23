@@ -154,6 +154,7 @@ void Campaign::move() {
         // A day's march is made in fifteen hours of light. At night only those march who have to.
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
         if (night() && !must) continue;
+        if (u.mission == Mission::Attack && driesOut(u)) { u.path.clear(); u.next = -1, u.gone = 0; continue; }      // it stands where its tanks have run dry
         h *= (night() ? 1.3f : must ? 0.8f : 0.65f) * (1 + float(std::max(0, u.fatigue - 400)) / 1500);
         if (const int go = t.motorised ? u.fuel : u.supply; go < 200) h *= t.motorised ? 2.6f - float(go) * 0.008f : 1.25f;                      // out of fuel; horses can graze
         h *= 1 + float(harried(u.cell, u.nation)) / 100;        // columns scatter when aircraft come over
@@ -309,6 +310,7 @@ void Campaign::ride(Unit& u) {
         case Rail::Unloading:
             if (--u.wait > 0) return;
             u.train = Rail::None, u.state = State::Ready, u.wait = 0, u.path.clear();
+            underWay(u);                                        // its general staff has sent it, and it is there
             if (int c = room(u.cell, u.nation); c >= 0) u.cell = c;
             put(i, u.cell);
             u.mission = Mission::Reserve, u.target = u.cell;

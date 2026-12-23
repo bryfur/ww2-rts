@@ -42,6 +42,7 @@ int log2of(int64_t a, int64_t b) {
 // harvest when there is still time to get ready, and else put off to May.
 // Whether an army can march and has summer enough before it, tenths: 10 points when the ground is dry and fourteen weeks are left to the autumn mud, 15 off in winter.
 // The ground dries from the middle of February to the end of April, in the middle of Europe. Ours.
+constexpr int kStands = 300;                                    // days from its last gain on, after which a war that stands still presses its government: a point for each twenty days, twenty at most. Ours
 int summer(int day) {
     const calendar::Date d = calendar::dateOf(day);
     const int now = day - calendar::dayOf(d.year, 1, 1), thaw = 45, dry = 115, mud = 280;
@@ -528,6 +529,7 @@ Urge States::urge(int r) const {
             const int odds = a.what == Row::Claim ? o.around : o.through, other = a.what == Row::Claim ? o.through : o.around;
             open_ = true;
             u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day);
+            u.time += std::clamp((last_.day - last - kStands) / 2, 0, 200);          // a war in which nothing happens is one that the blockade wins
         }
         // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
         // still fights: whoever took Norway in April could go west in May.

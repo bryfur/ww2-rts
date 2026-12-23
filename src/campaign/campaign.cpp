@@ -145,7 +145,7 @@ void Campaign::step() {
     if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
-    if (hour % 24 == 7) resolved(), assemblies();
+    if (hour % 24 == 7) resolved(), assemblies(), generals();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
@@ -322,8 +322,14 @@ bool Campaign::behindWalls(const Unit& u) const {
     const int k = ground->city[size_t(u.cell)];
     return fort(u.cell) > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
 }
-int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - u.weary / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
+int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - u.weary / 2 - u.spent / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
 
+// What weeks of battle take [all ours; tried on Poland and on the west of 1940 together, docs/prewar.md 5.6a].
+constexpr int kSpends = 6;                                      // thousandths an hour of battle leaves behind: half of it is off the most cohesion a division can have
+constexpr int kSpent = 900;                                     // and no more than this
+constexpr int kMends = 1;                                       // an hour out of the line gives back, from the second day on; twice that where its army rests
+constexpr int kLay = 72;                                        // hours out of the line until men from the depots join it
+constexpr int kGreen = 350;                                     // what those know, as in economy.cpp
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
 void Campaign::rest() {
     for (size_t i = 0; i < units.size(); ++i) {
@@ -356,6 +362,9 @@ void Campaign::rest() {
         if (moving && u.inField()) u.fatigue = int16_t(std::min(1000, u.fatigue + (t.motorised ? 6 : 10) + (night() ? 5 : 0)));
         else u.fatigue = int16_t(std::max(0, u.fatigue - (fighting ? 0 : touched ? 12 : 22)));
         if (fighting) u.fatigue = int16_t(std::min(1000, u.fatigue + 8));
+        // A night brings back wind and order, and not what weeks of battle take: the best men, horses, engines, nerves. That comes back out of the line, in as many weeks.
+        u.lay = int16_t(!at_war || (!touched && !moving && !fighting && u.inField() && u.cut == 0) ? std::min(1000, u.lay + 1) : 0);
+        if (fighting) u.spent = int16_t(std::min(kSpent, u.spent + kSpends)); else if (u.lay > 24) u.spent = int16_t(std::max(0, u.spent - kMends * (dutyOf(u) == Duty::Rest ? 2 : 1)));
         // Cohesion comes back with rest and food, faster in good troops, and leaks away without supply.
         // Shut in, it loses heart day by day: slowly behind walls with stores, soon in the open.
         const bool walls = behindWalls(u);
@@ -371,12 +380,14 @@ void Campaign::rest() {
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
-        if (hour % 24 == 23 && at_war && !touched && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
+        // Men from the depots join a division that has lain out of the line for some days, not far from a railway; they know less than those they replace.
+        if (hour % 24 == 23 && at_war && u.lay >= kLay && haul[size_t(u.cell)] >= 0 && haul[size_t(u.cell)] <= 100 && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
             int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
             if (Country* k = books(u.nation)) {                 // those the depots of his front have sent
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
+            if (n > 0) u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(u.experience, kGreen)) * n) / (u.men + n));
             u.men += n;
         }
         if (u.state == State::Withdrawing || u.state == State::Routed) if (u.cohesion > 520 && !touched) u.state = State::Ready;

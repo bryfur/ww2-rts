@@ -138,7 +138,7 @@ them only transport limits supply. Every evening at eleven `account()` tells it 
 fell, which weapons are gone and what the depots of each front lack, and gets back what left the works' depots some days before:
 
 - *Shells and fuel* go to a depot for each front, which feeds the divisions there. A missing class of shell counts for more than its share.
-- *Men* sent to a front fill its resting divisions, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
+- *Men* sent to a front fill its divisions that have lain out of the line for three days within 100 km of a railway, at most `replace` a day. *Tanks, guns and aircraft* go where they are missing.
   Squadrons without spirit stay on the ground; the shares of the sheet's page Air weigh their tasks.
 - *Divisions* the economy has formed take the names of `units_later.tsv` in turn, whatever date stands there, then new ones. One
   given up in history or on the sheet leaves the map, and its men and weapons go back to the depots; one sent home on leave gives its men to the works until they are called again; neither counts as losses. The light
@@ -156,6 +156,13 @@ economy's books by month. `WW2_NO_ECONOMY=1` leaves it out.
 digging, works and towns multiply the defender. Three divisions fill a square; attacks from several sides count more.
 Losses follow the other side's strength; cohesion falls much faster than men. An attack stalls below 600, a division gives
 way below 400 and runs below 200: the company battle's thresholds. With no way out it holds until it lays down its arms.
+What a defence costs whoever comes at it is what it has to shoot with (`kFire`), and more the better it is dug in and laid; how deep it sits is in its own losses and in how long it stands, and
+not a second time in the attacker's.
+
+**What weeks of battle take.** Fatigue goes in a night. What `Unit::spent` counts does not: each hour of battle, on either side, leaves six thousandths, and half of the sum is off the most cohesion a division can have
+(`heart()`). It comes back out of the line only, one an hour from the second day on, two where its army has been told to rest. So a week of hard fighting wants some five weeks behind the front, whoever wins: a staff that puts
+the same divisions at every town arrives with nothing, and a defender who relieves his gets more out of them than one who does not. Men from the depots join a division after three days out of the line, not
+farther than 100 km from a railway, and are worth less than those they replace: a division that has been filled up twice is not the one of the first day. It is the same for every country. All sizes are ours ([prewar.md](prewar.md) 5.6a says on what they were tried).
 
 **Sieges.** Towns with a garrison, stores or the government in them are starved before they are stormed (`City::strong`). The siege counts from the hour enemy
 troops stand on six of the eight sides, not from when the land around changes hands. The besieger wants nearly three times his usual odds for the first week, and a
@@ -215,6 +222,20 @@ ground is its own again. A demonstration that has cost one man in 200 goes no fu
 
 France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. Such an order still opens a campaign, and since no army has a goal over the sea any more it goes on to its end. When Germany comes by itself: prewar.md, 5.6a.
 
+### What a general staff does with the armies it can miss (`general.cpp`, `test_general`)
+
+France began with seventy divisions behind the works of Lorraine and eleven on the 300 km from Montmédy to the sea, and there they stayed all winter: no staff covered a border with a neutral country, and nobody sent a reserve when a front was broken.
+Every morning at seven, two weeks after its war began, for every country with armies that hold:
+
+- **While its front is quiet** (fewer than twelve squares of its land or of a friend's next door are the enemy's) it looks along the border of what it holds as the enemy's staff would: the border with him, and that with every neutral country he could come through (a tenth of the neutral's army counts for each place on it), where a railway leads within three squares; a place that nobody of his is known within 240 km of counts a quarter. The thinnest eleven squares get a corps or a division: from behind the
+  front, as long as a fifth of all stays there, or from where the most is left without it. One corps or division a day, up to four divisions where a place is three times thinner than the one that gives; nobody a second time within three weeks; an army gathered for an attack with a day gives nobody, and what is on wheels lines no border: it is kept for the day on which one breaks. Works count only with the men in them, so the works are not emptied.
+- **When it is broken** it looks for whoever has nobody before him on his way to the capital (30 km to either side), and sends up to four divisions a day by rail to a place 88 km before him on its own land, or to the capital when he is as near as that, until they are 1.2 times as strong as he is. They come from those whose neighbours are enough for the enemy before them, the nearest first; whoever was sent somewhere in the last three weeks only when nobody else can go.
+- **Whoever has come through and is alone** on land that is ours all round him is dealt with by the divisions near by (`reserves()`), as an attacking army always did with those it had left behind. A division on wheels without petrol goes no further (`driesOut()`), except home.
+- **The player's word** (`mayTake()`). Where his armies wait for him, nobody moves who goes by his word: a division in his hand, one of a corps or an army that he leads, has told to wait or given a course, or of an army of his own. The staff whose word a division goes by is `leads()`: a corps with a word of its own is not its army's. What he has left to its staff moves by itself, and stays with staffs.
+  Of the others it says what it would do, with names (`counsels()`, `Campaign::Counsel`; slip "From the line"): "our border is thin south of Charleroi: 1 field division on 90 km. 12 divisions could go there and to other thin places by rail". *Send them* (`heed()`) is for those it has named, each once, within three weeks (on a broken front five days); whoever gets another word of his meanwhile stays (`dispatch()`). A word he gives to the army there reaches them as soon as they are off the train. Unanswered it is said again after three weeks, about a broken front after three days.
+- **Allies**: divisions of a friend count where they stand, and nobody but their own staff moves them. `Campaign::thin(nation)` says which stretches of a border are thin, the thinnest first: whoever has divisions to send asks there.
+- All numbers are ours, at the head of the file. In the save its part begins with a 9.
+
 ### What an army does while its front is quiet (`quiet.cpp`, `src/ui/lull.cpp`)
 
 Runs only where `Campaign::calms` is set (`setCalm()`), which a game with a player does; every other war has the bytes it had. Then it holds for all countries at war: the player says it for his armies (`tell(army, Duty)`), the others' staffs by `judge()`, once a week, from what they know of themselves.
@@ -243,7 +264,7 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
 - **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
 - **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
   that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
-- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, waits 1, in this order; any other byte there refuses the file.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, (8: allies), the general staffs 9, waits 1, in this order; any other byte there refuses the file.
 
 ## Agreement with the company battle
 
@@ -373,7 +394,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQt.
+- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQv.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## An attack out of a front (`strike.cpp`, `src/ui/strike.cpp`; steps 2 and 3 of docs/orders.md)

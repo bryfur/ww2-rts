@@ -387,6 +387,7 @@ private:
     mutable std::vector<Dated> dated_;                                      // the roads with an opening day that any tile can have shown: those of the squares read. Under netMutex_
     mutable std::vector<uint64_t> datedOf_;                                 // from these squares
     void openLandmarks(const std::string& path);
+    void openBorderTowns(const std::string& path);              // towns the map has put on the wrong side of a border
     mutable std::mutex yardMutex_;
     mutable std::unordered_map<std::string, std::vector<WorkYard>> yards_;  // by Work::id
     std::shared_ptr<const Chunk> chunk(int level, int64_t x, int64_t y) const;     // never null

@@ -85,6 +85,7 @@ void Campaign::goOn(int h) {
     if (q.wants == Hq::Pressed) q.asked = hour + 72;            // he knows: not every second day
     else q.asked = std::max(q.asked, hour);
     q.wants = Hq::Nothing, q.said.clear();
+    if (q.ended && striking(q)) again(h); else if (q.ended) answer(h, After::Hold);        // its attack has stopped, or is where he sent it: strike.cpp
 }
 void Campaign::trust(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;

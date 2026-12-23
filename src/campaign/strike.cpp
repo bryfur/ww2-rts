@@ -9,10 +9,10 @@ namespace campaign {
 namespace {
 // All ours.
 constexpr float kMost[] = {2.5f, 3.5f, 6.0f};                   // km a battalion of those who stay, as shared() counts them: until then divisions of the line go too, by price
-constexpr int kLeast[] = {25, 33, 50}, kTop[] = {50, 67, 75};    // of a hundred divisions so many go in any case, and at most
+constexpr int kLeast[] = {30, 40, 50}, kTop[] = {50, 67, 75};    // of a hundred divisions so many go in any case, and at most
 constexpr float kFurther = 6.0f;                                // the same when he asks for more
 constexpr int kLook = 3;                                        // hours between two looks of its staff
-constexpr int kStep = 3;                                        // squares ahead of a division its next task lies
+constexpr int kStep = 3;                                        // squares ahead of a division its next task lies; of one on wheels twice that
 constexpr int kLeash[] = {3, 5, 99};                            // squares nobody goes further than the last quarter of them, by price
 constexpr int kStuckFor[] = {24, 48, 96};                       // hours without coming nearer after which it is held up, by price
 constexpr float kWants = 2.5f;                                  // times what an enemy is worth where he stands: so much goes at him, the others go on
@@ -42,13 +42,15 @@ float Campaign::dares(const Unit& u) const {
 }
 
 // ---- Who goes ----------------------------------------------------------------------------------------------------------
-// Of the line, one after another the one whose neighbours have least to take over, until a battalion there would have more than `most` kilometres; `least` in any case, `top` at most.
-std::vector<int> Campaign::spared(int h, std::vector<FrontView::Part>& parts, float most, int least, int top) const {
+// Of the line, one after another the one whose neighbours have least to take over and who has not far to the goal, until a battalion there would have more than `most` kilometres; `least` in any case, `top` at most.
+std::vector<int> Campaign::spared(int h, std::vector<FrontView::Part>& parts, int32_t goal, float most, int least, int top) const {
     std::vector<int> out;
     const auto& own = under_[size_t(h)];
+    double nearest = 1e18;
+    for (auto& p : parts) if (p.unit >= 0 && goal >= 0 && std::find(own.begin(), own.end(), p.unit) != own.end()) nearest = std::min(nearest, ground->metres(units[size_t(p.unit)].cell, goal));
     while (int(out.size()) < top) {
         size_t best = parts.size();
-        float low = 1e18f;
+        float low = 1e18f, load = 0;
         for (size_t k = 0; k < parts.size(); ++k) if (const auto& p = parts[k]; p.unit >= 0 && std::find(own.begin(), own.end(), p.unit) != own.end()) {
             const Unit& u = units[size_t(p.unit)];
             const Type& t = types[size_t(u.type)];
@@ -56,9 +58,10 @@ std::vector<int> Campaign::spared(int h, std::vector<FrontView::Part>& parts, fl
             float km = p.load * p.men, men = 0;
             for (size_t o : {k - 1, k + 1}) if (o < parts.size() && parts[o].piece == p.piece && parts[o].unit >= 0) km += parts[o].load * parts[o].men, men += parts[o].men;
             if (men <= 0) continue;                             // nobody beside him: he stays
-            if (const float v = km / men * (t.motorised ? 0.7f : 1.0f); v < low) low = v, best = k;       // fast ones sooner
+            const float far = goal >= 0 ? float((ground->metres(u.cell, goal) - nearest) / 60e3) : 0;
+            if (const float v = km / men * (t.motorised ? 0.7f : 1.0f) * (1 + far); v < low) low = v, load = km / men, best = k;       // fast ones sooner
         }
-        if (best == parts.size() || (low > most && int(out.size()) >= least)) break;
+        if (best == parts.size() || (load > most && int(out.size()) >= least)) break;
         const auto p = parts[best];                             // what he held falls to his neighbours, to each by his strength
         float men = 0;
         for (size_t o : {best - 1, best + 1}) if (o < parts.size() && parts[o].piece == p.piece && parts[o].unit >= 0) men += parts[o].men;
@@ -68,12 +71,13 @@ std::vector<int> Campaign::spared(int h, std::vector<FrontView::Part>& parts, fl
     return out;
 }
 
-std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, const std::vector<Directive::Price>& prices) const {
+std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, const std::vector<Directive>& orders) const {
     std::map<int, Sending> out;
     struct Shared { std::vector<int> staffs; std::vector<FrontView::Part> parts; float km = 0, men = 0; };
     std::vector<Shared> fronts_;                                // several armies of one front draw on it one after the other
     for (size_t turn = 0; turn < who.size(); ++turn) if (const int h = who[turn]; h >= 0 && size_t(h) < hqs.size() && painted(hqs[size_t(h)]) && hqs[size_t(h)].running.against && !out.count(h)) {
-        const int price = turn < prices.size() ? prices[turn] : hqs[size_t(h)].running.price;
+        const Directive& order = turn < orders.size() ? orders[turn] : hqs[size_t(h)].running;
+        const int price = order.price;
         Shared* f = nullptr;
         for (auto& k : fronts_) if (std::find(k.staffs.begin(), k.staffs.end(), h) != k.staffs.end()) f = &k;
         if (!f) {
@@ -97,7 +101,7 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
         const int back = int(s.go.size());
         int all = back;
         for (auto& p : f->parts) all += mine(p.unit) && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress;
-        if (!under) for (int i : spared(h, f->parts, kMost[price], (all * kLeast[price] + 99) / 100 - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
+        if (!under) for (int i : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
         for (auto& p : f->parts) if (mine(p.unit)) s.stay.push_back(p.unit);
         s.after = f->km / std::max(0.5f, f->men);
         out[h] = std::move(s);
@@ -122,7 +126,7 @@ void Campaign::sendOut(const std::vector<int>& who) {
         const Reckoning r = reckon(h, q.running, s.go);
         for (int i : s.go) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true, q.menThen += u.men; }
         q.began = -1, q.spent = q.total = 0, q.reckoned = r.men, q.by = std::max(hour, q.running.begins) + r.days * 24, q.best = -1, q.dryAt = -1, q.until = hour;
-        say(Event::Note, q.nation, q.running.objective, 1, q.name + " sends " + std::to_string(s.go.size()) + " of its " + std::to_string(s.go.size() + s.stay.size()) + " divisions towards " + place(q.running.objective) + "; the others hold the front", true).hq = h;
+        say(Event::Note, q.nation, q.running.objective, 1, q.name + " sends " + std::to_string(s.go.size()) + " division" + (s.go.size() == 1 ? "" : "s") + " towards " + place(q.running.objective) + "; " + std::to_string(s.stay.size()) + " hold the front", true).hq = h;
     }
 }
 
@@ -176,7 +180,8 @@ void Campaign::strikes() {
         const auto go = goers(int(h));
         if (go.empty()) { endStrike(int(h), Hq::Held); continue; }
         if (q.running.begins <= hour && (q.began < 0 || q.running.begins >= 0)) {
-            q.began = hour, q.running.begins = -1, q.best = -1, q.dryAt = -1;
+            if (q.began < 0) q.began = hour;
+            q.running.begins = -1, q.best = -1, q.dryAt = -1;
             if (q.orderIn < 0) q.order.begins = -1;
         }
         advance(int(h));
@@ -266,7 +271,7 @@ void Campaign::advance(int h) {
     for (size_t k = 0; k < order.size(); ++k) {
         Man& m = men[order[k]];
         if (m.target < 0) {
-            const double lane = ((double(k) + 0.5) / double(order.size()) - 0.5) * wide * std::clamp((l - m.lon) / 6, 0.25, 1.0), lon = std::min(l, std::max(m.lon, std::min(m.lon + kStep, ahead))), lat = m.lat + std::clamp(lane - m.lat, -2.0, 2.0);
+            const double lane = ((double(k) + 0.5) / double(order.size()) - 0.5) * wide * std::clamp((l - m.lon) / 6, 0.25, 1.0), step = units[size_t(m.unit)].type >= 0 && types[size_t(units[size_t(m.unit)].type)].motorised ? 2 * kStep : kStep, lon = std::min(l, std::max(m.lon, std::min(m.lon + step, ahead))), lat = m.lat + std::clamp(lane - m.lat, -2.0, 2.0);
             if (l - m.lon <= 1.5) m.target = to;                // before it: into it
             for (double off = 1; off > 0.05 && m.target < 0; off -= 0.25) {
                 const int x = std::clamp(int(std::lround(cx + ax * lon - ay * lat * off)), 0, g.w - 1), y = std::clamp(int(std::lround(cy + ay * lon + ax * lat * off)), 0, g.h - 1);
@@ -274,6 +279,8 @@ void Campaign::advance(int h) {
                 if (m.target >= 0 && (!within(d, m.target) || beyond(me, m.target))) m.target = -1;
             }
             if (m.target < 0) m.target = to;
+            // As good as where he is going already: he keeps his road.
+            if (const Unit& u = units[size_t(m.unit)]; u.mission == Mission::Attack && u.told && u.nextTarget < 0 && u.target >= 0 && g.apart(u.target, m.target) <= 1 && g.apart(u.cell, u.target) >= 2) m.target = u.target;
         }
         tasks.push_back({m.unit, Mission::Attack, m.target});
     }
@@ -326,7 +333,7 @@ void Campaign::endStrike(int h, Hq::End why) {
             for (int k = 1; k < 9; ++k) if (by[k] > by[most] || !most) most = k;
             const std::string w = by[most] ? words(Reason(most)) : "", since = "no nearer for " + days(kStuckFor[q.running.price] / 24);
             if (!all) s += "nobody is left to go on.";
-            else s += since + (w.empty() ? "." : "; " + w + ", say " + std::to_string(by[most]) + " of " + std::to_string(all) + " divisions.");
+            else s += since + (w.empty() ? "." : ": " + w + (all == 1 ? "." : ", say " + (by[most] < all ? std::to_string(by[most]) + " of its " + std::to_string(all) + " divisions." : all == 2 ? "both its divisions." : "all its " + std::to_string(all) + " divisions.")));
         }
     }
     if (why == Hq::AtGoal || why == Hq::Nobody) {               // the front has come with them: they hold it
@@ -389,7 +396,7 @@ int Campaign::more(int h) const {
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.spare && !u.held && mans(h, u) && u.state == State::Ready && u.cohesion >= kStalled) ++n;
     auto parts = front(h).parts;
     const int want = std::max(1, int(goers(h).size()) / 3);
-    return std::min(want, n + int(spared(h, parts, kFurther, 0, std::max(0, want - n)).size()));
+    return std::min(want, n + int(spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, std::max(0, want - n)).size()));
 }
 
 void Campaign::answer(int h, After what) {
@@ -414,10 +421,11 @@ void Campaign::answer(int h, After what) {
         const int want = more(h);
         for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(with.size()) < want && u.spare && !u.held && mans(h, u) && u.state == State::Ready && u.cohesion >= kStalled) with.push_back(i);
         auto parts = front(h).parts;
-        for (int i : spared(h, parts, kFurther, 0, want - int(with.size()))) with.push_back(i);
+        for (int i : spared(h, parts, q.running.objective, kFurther, 0, want - int(with.size()))) with.push_back(i);
         for (int i : with) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true, men += u.men; }
     }
     if (what == After::GoOn) q.running.price = Directive::Any;
+    if (what == After::Harder && q.running.price < Directive::Any) q.running.price = Directive::Price(q.running.price + 1);
     q.running.begins = what == After::Rest ? hour + kRestFor : -1;
     if (q.orderIn < 0) q.order.price = q.running.price, q.order.begins = q.running.begins;
     q.ended = Hq::Under, q.stopped = false, q.menThen = int32_t(men), q.spent = 0, q.until = hour, q.best = -1, q.dryAt = -1, q.began = std::max(q.began, 0);

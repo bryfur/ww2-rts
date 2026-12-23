@@ -89,6 +89,12 @@ std::string Ui::doing(const app::Game& g, int hq) const {
         if (c.painted(q)) return std::string("Covers its front in peace.") + (q.prepared ? " An attack is prepared." : "");
         return q.prepared ? "At peace, with an attack prepared." : "At peace.";
     }
+    if (c.striking(q)) {                                        // his attack, strike.cpp: it may stand still
+        const std::string there = to(c.place(q.running.objective));
+        if (q.stopped) return "Halted by your order, on its way to " + there + ".";
+        if (q.ended) return "Its attack on " + there + " has stopped.";
+        if (q.running.begins > c.hour) return (q.began < 0 ? "Attacks " + there + " on " : "Rests, and goes on to " + there + " on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + say(", %02d:00.", q.running.begins % 24);
+    }
     switch (q.plan) {
     case Hq::Drive: return goal.empty() ? "Advancing." : "Driving on " + goal + ".";
     case Hq::Trap: return goal.empty() ? "Closing a pocket." : "Closing a pocket behind " + goal + ".";

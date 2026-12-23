@@ -315,9 +315,9 @@ int main(int argc, char** argv) {
             int64_t theirs = 0;                                 // men lost by enemies within 16 km of those who go: everywhere else there is a war as well
             std::vector<int> went;
             if (k >= 0) {
-                const auto s = c.sending({h}, {Directive::Price(k)})[h];
                 Directive a = c.hqs[size_t(h)].order;
                 a.stance = Stance::Attack, a.objective = at(p.x, p.y), a.price = Directive::Price(k);
+                const auto s = c.sending({h}, {a})[h];
                 const auto r = c.reckon(h, a, s.go);
                 printf("      %zu go, %zu stay; %.0f km, %.1f km a battalion and then %.1f; reckoned %d days, %d men, %d divisions known, %.0f km to go\n", s.go.size(), s.stay.size(), s.km, s.before, s.after, r.days, r.men, r.foe, r.km);
                 attack(c, h, p, Directive::Price(k), -1);
@@ -340,6 +340,36 @@ int main(int argc, char** argv) {
             printf("      %-8s %-13s %-22s after %4.1f days, %3d km from it, they had lost %5d (12 days: %5d, %6d left), enemies near them in 12 days %6lld; the country's squares %+5d\n", p.country, k < 0 ? "only holds" : prices[k], k < 0 ? "" : ends[ended], at_ / 24.0, near * 8, spent, cost, men, (long long)theirs, squares(c, me) - before);
         }
     }
+    if (only == "answers") for (auto& p : places) {             // it has stopped, or been stopped by the price: the same moment with each answer
+        std::vector<int> armies;
+        Campaign first = hold(p, armies);
+        const int h = armies[0], goal = at(p.x, p.y);
+        const uint8_t me = id(first, p.country);
+        attack(first, h, p, Directive::Careful, -1);
+        for (int i = 0; i < 20 * 24 && !first.hqs[size_t(h)].ended; ++i) first.step();
+        printf("      %s\n", first.events.back().text.c_str());
+        if (first.hqs[size_t(h)].ended == Hq::AtGoal || !first.hqs[size_t(h)].ended) continue;
+        static const char* const words_[] = {"hold this line", "go on at any price", "rest two days", "more divisions"};
+        for (int k = 0; k < 4; ++k) {
+            Campaign c = first;
+            const int with = c.more(h), had = c.hqs[size_t(h)].total, squares0 = squares(c, me), then = c.hour;
+            int64_t theirs = 0;
+            c.answer(h, Campaign::After(k));
+            const auto went = first.goers(h);
+            int ended = 0, at_ = 0, near = 999;
+            for (int i = 0; i < 8 * 24; ++i) {
+                std::vector<std::pair<size_t, int>> faced;
+                for (size_t e = 0; e < c.units.size(); ++e) if (const Unit& u = c.units[e]; u.inField() && c.enemies(me, u.nation)) for (int w : went) if (g.apart(c.units[size_t(w)].cell, u.cell) <= 2) { faced.push_back({e, u.men}); break; }
+                c.step();
+                for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
+                for (int w : went) if (c.units[size_t(w)].inField()) near = std::min(near, g.apart(c.units[size_t(w)].cell, goal));
+                if (c.hqs[size_t(h)].ended && !ended) ended = c.hqs[size_t(h)].ended, at_ = c.hour - then;
+            }
+            int shaken = 0;
+            for (int w : went) shaken += c.units[size_t(w)].cohesion;
+            printf("      %-8s %-20s %-22s after %4.1f days, nearest %3d km; lost since %5d, enemies near them %5lld, the country's squares %+5d, order of those who went %d %%%s\n", p.country, words_[k], k ? ends[ended] : "", at_ / 24.0, near * 8, c.hqs[size_t(h)].total - had, (long long)theirs, squares(c, me) - squares0, shaken / std::max(1, int(went.size())) / 10, k == 3 ? (", with " + std::to_string(with) + " more").c_str() : "");
+        }
+    }
     if (only.empty() || only == "strike") {
         std::vector<int> armies;
         const Place& p = places[0];
@@ -347,7 +377,9 @@ int main(int argc, char** argv) {
         const int h = armies[0], goal = at(p.x, p.y);
         const uint8_t me = id(first, p.country);
         Campaign c = first;
-        const auto plan = c.sending({h}, {Directive::Steady})[h];
+        Directive wish = c.hqs[size_t(h)].order;
+        wish.stance = Stance::Attack, wish.objective = goal, wish.price = Directive::Steady;
+        const auto plan = c.sending({h}, {wish})[h];
         check(!plan.go.empty() && !plan.stay.empty() && plan.after > plan.before, "who would go is said beforehand, and how thin it gets: km a battalion", plan.after);
         check(bool(attack(c, h, p, Directive::Steady, -1)), "one of them is sent to Kielce", 1);
         for (int i = 0; i < 18; ++i) c.step();

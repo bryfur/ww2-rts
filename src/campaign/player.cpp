@@ -291,7 +291,7 @@ void Campaign::releaseHq(int h) {
     }
     for (Unit& u : units) if (u.post >= 0 || u.goes) {
         bool holds = false;
-        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]);
+        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]) || striking(hqs[size_t(k)]);
         if (!holds) u.post = -1, u.spare = u.goes = false;
     }
 }

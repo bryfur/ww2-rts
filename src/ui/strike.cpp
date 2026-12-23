@@ -42,9 +42,9 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     if (key == strikeFor_) return strikeWords_;
     strikeFor_ = std::move(key), strikeWords_ = {};
     auto add = [&](const std::string& t, bool red = false) { for (auto& l : p.wrap(t, 12.5f, width)) strikeWords_.facts.push_back(l), strikeWords_.red.push_back(red); };
-    std::vector<Directive::Price> prices;
-    for (int h : list) prices.push_back(directive(g, h).price);
-    const auto sent = c.sending(list, prices);
+    std::vector<Directive> orders;
+    for (int h : list) orders.push_back(directive(g, h));
+    const auto sent = c.sending(list, orders);
     int go = 0, stay = 0, foe = 0, longest = 0, lose = 0, ready = 0, open = 0;
     float before = 0, after = 0, km = 0;
     double shells = 0, rest = 0;
@@ -78,7 +78,9 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     }
     if (!go) return strikeWords_;
     const bool war = c.war(g.nation);
-    if (stay) add(say("%d of %d divisions go, %d hold the front: a battalion for %.1f km now, then for %.1f.", go, go + stay, stay, before, after), after > 6);
+    int rest_ = -go - stay;                                     // new ones, some on a train, some he has sent elsewhere himself
+    for (int h : list) for (int i : under(g, h)) rest_ += !c.types[size_t(c.units[size_t(i)].type)].local;
+    if (stay) add((go == 1 ? "One division goes, " : say("%d divisions go, ", go)) + say("%d hold the front: a battalion for %.1f km now, then for %.1f.", stay, before, after) + (rest_ > 0 && open == 0 ? say(" %d more are not with it yet, or elsewhere.", rest_) : ""), after > 6);
     else if (open && war) add(go == 1 ? "Its one division goes, nobody stays." : say("All %d divisions go, nobody stays. With Z they hold a front first, and part of them keeps it.", go));
     if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. Its staff thinks of " + days(longest) + " and " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + "." : "nobody known on the way: about " + days(longest) + "."));
     if (war) add((ready < go ? say("%d of the %d are near by. ", ready, go) : std::string("They are near by. ")) + say("Shells and bread %d %%, order %d %%.", int(shells / go / 10), int(rest / go / 10)));
@@ -163,7 +165,7 @@ void Ui::strikeAnswer(app::Game& g, int h, Campaign::After what) {
     const std::string name = c.hqs[size_t(h)].name;
     const int with = what == Campaign::After::Reserve ? c.more(h) : 0;
     c.answer(h, what);
-    const std::string said = name + (what == Campaign::After::Hold ? " holds this line." : what == Campaign::After::GoOn ? " goes on, at any price." : what == Campaign::After::Rest ? " rests until " + day(c.hqs[size_t(h)].running.begins) + ", and goes on." : " goes on, with " + many(with, "more division") + ".");
+    const std::string said = name + (what == Campaign::After::Harder ? std::string(" goes on, ") + kHard[c.hqs[size_t(h)].running.price] + "." : what == Campaign::After::Hold ? " holds this line." : what == Campaign::After::GoOn ? " goes on, at any price." : what == Campaign::After::Rest ? " rests until " + day(c.hqs[size_t(h)].running.begins) + ", and goes on." : " goes on, with " + many(with, "more division") + ".");
     news_.push_back({c.hour, said, 0, 1, true, base(g, h).at}), sound::play(sound::Cue::Stamp), g.report("answer: " + said);
 }
 
@@ -185,6 +187,12 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     std::string cost = "In " + days(took) + " " + (q.total < 50 ? "hardly a man" : thousands(about(q.total)) + " men") + " lost.";
     if (q.by >= 0) cost += " Its staff had thought of " + (q.reckoned < 100 ? std::string("few") : thousands(about(q.reckoned)) + " to " + thousands(about(q.reckoned * 5 / 2))) + ", and of " + day(q.by).substr(0, day(q.by).find(',')) + ".";
     cost += say(" Shells and bread %d %%, order %d %%.", int(shells / n / 10), int(rest / n / 10));
+    if (!there) {                                               // who stands before them, as far as anybody has told him
+        int foe = 0;
+        bool works = false;
+        for (auto& [i, k] : seen_) if (c.enemies(g.nation, k.nation) && k.cell >= 0 && !k.brigade) for (int w : who) if (const Unit& u = c.units[size_t(w)]; u.inField() && c.ground->apart(u.cell, k.cell) <= 2) { ++foe, works |= c.enemies(g.nation, c.law[size_t(k.cell)]) && c.fort(k.cell) > 20; break; }
+        cost += foe ? " " + capital(many(foe, "enemy division")) + (foe == 1 ? " is" : " are") + " known close before them" + (works ? ", with works" : "") + "." : " Nobody is known close before them.";
+    }
     const auto facts = p.wrap(cost, 12.5f, inner);
     struct Choice { std::string word, price, name; std::function<void()> click; };
     std::vector<Choice> all;
@@ -195,7 +203,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
         for (auto& [cell, km] : c.beyondGoal(a)) {
             Directive d = q.running;
             d.stance = Stance::Attack, d.objective = cell, d.price = price_, d.axis.clear(), d.begins = -1;
-            const auto sent = c.sending({a}, {price_});
+            const auto sent = c.sending({a}, {d});
             const auto it = sent.find(a);
             const auto k = c.reckon(a, d, it == sent.end() ? std::vector<int>{} : it->second.go);
             all.push_back({"On to " + c.place(cell), say("%d km, ", km) + (k.foe ? many(k.foe, "division") + " known on the way" : "nobody known on the way") + ". " + (it == sent.end() ? "" : say("%zu divisions go, %zu hold.", it->second.go.size(), it->second.stay.size())), "strike:on:" + c.place(cell), [this, &g, a, d] {
@@ -210,8 +218,10 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     } else {
         int64_t men = 0;
         for (int i : who) men += c.units[size_t(i)].inField() ? c.units[size_t(i)].men : 0;
-        all.push_back({"Go on at any price", say("%d divisions, ", n) + thousands(about(men)) + " men. They attack at any odds, and nothing stops them but themselves.", "strike:on", say_(Campaign::After::GoOn)});
-        all.push_back({"Rest two days, then go on", "Shells, bread and order come back as far as the railway lets them. He digs in meanwhile.", "strike:rest", say_(Campaign::After::Rest)});
+        const int price = q.running.price;
+        if (price == Directive::Careful) all.push_back({"Go on, steady", say("They attack at worse odds, and stop when %s men more are lost.", thousands(about(int64_t(Campaign::share(Directive::Steady) * float(men)))).c_str()), "strike:harder", say_(Campaign::After::Harder)});
+        all.push_back({price == Directive::Any ? "Go on all the same" : "Go on at any price", many(n, "division") + ", " + thousands(about(men)) + " men. They attack at any odds, and nothing stops them but themselves.", "strike:on", say_(Campaign::After::GoOn)});
+        if (rest / n < 850 || shells / n < 700) all.push_back({"Rest two days, then go on", "Shells, bread and order come back as far as the railway lets them. He digs in meanwhile.", "strike:rest", say_(Campaign::After::Rest)});
         if (const int m = c.more(a)) all.push_back({"Send " + many(m, "more division"), q.running.price == Directive::Any ? "From those who hold the front behind them, which gets thinner." : "From those who hold the front behind them, which gets thinner. The price counts anew.", "strike:more", say_(Campaign::After::Reserve)});
         all.push_back({"Hold this line", q.running.against ? "The front runs here now. All have posts on it, and the attack is over." : "They dig in where they are, and the attack is over.", "strike:hold", say_(Campaign::After::Hold)});
     }

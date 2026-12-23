@@ -602,14 +602,14 @@ public:
     // strike.cpp: an attack out of such a front.
     bool striking(const Hq& q) const;
     struct Sending { std::vector<int> go, stay; float km = 0, before = 0, after = 0; };         // divisions; of the front: how long it is, kilometres a battalion before they have gone and after
-    std::map<int, Sending> sending(const std::vector<int>& hqs, const std::vector<Directive::Price>& prices = {}) const;         // who would go with each if all of these attacked: the reserve, and who can be missed: the more, the higher the price. None given: at their own
+    std::map<int, Sending> sending(const std::vector<int>& hqs, const std::vector<Directive>& orders = {}) const;                // who would go with each if all of these attacked: the reserve, and who can be missed: the more, the higher the price. None given: by what they have
     struct Reckoning { int days = 0, men = 0, foe = 0, limit = 0; float km = 0; };              // what its staff thinks: days to the goal, men lost on the way (0: it knows of nobody there), divisions known there; men after which that price breaks it off, 0: never
     Reckoning reckon(int hq, const Directive& d, const std::vector<int>& go) const;
     std::vector<int> goers(int hq) const;
     static float share(Directive::Price p) { return p == Directive::Careful ? 0.05f : p == Directive::Steady ? 0.1f : 0.0f; }       // of those who go: lost, it stops. 0: never
     void pause(int hq);                                         // Stop: they halt where they are, and the plan is kept
     void resume(int hq);                                        // Start again
-    enum class After : uint8_t { Hold, GoOn, Rest, Reserve };   // his answer when it has stopped: this is the line now; at any price; two days, then on; with more of those who hold the front
+    enum class After : uint8_t { Hold, GoOn, Rest, Reserve, Harder };         // his answer when it has stopped: this is the line now; at any price; two days, then on; with more of those who hold the front; at the next price
     void answer(int hq, After what);
     void again(int hq);                                         // it has stopped by itself, and he says go on as before: at the same price, counted anew
     std::vector<std::pair<int32_t, int>> beyondGoal(int hq) const;                              // two towns it could go on to from where it is, with the kilometres
@@ -794,7 +794,7 @@ private:
     void endStrike(int hq, Hq::End why);
     void reach(int hq);                                         // the front they hold goes as far as the goal
     float dares(const Unit& u) const;                           // the share of its country's odds it wants before it attacks; 0: none
-    std::vector<int> spared(int hq, std::vector<FrontView::Part>& parts, float most, int least, int top) const;
+    std::vector<int> spared(int hq, std::vector<FrontView::Part>& parts, int32_t goal, float most, int least, int top) const;
     void drop(Hq& q);                                           // no attack any more
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp

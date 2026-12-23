@@ -67,7 +67,7 @@ void Campaign::command() {
     }
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
-        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && (hour + int(i)) % 3 == 0) drill(int(i));
+        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && ((hour + int(i)) % 3 == 0 || (u.goes && u.mission == Mission::Attack && u.reason != Reason::Neighbours && u.path.empty() && u.next < 0 && u.assault < 0 && u.target != u.cell))) drill(int(i));       // who goes with an attack is given his next place every few hours, and does not stand about before he looks for the road
     }
 }
 

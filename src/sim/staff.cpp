@@ -632,10 +632,13 @@ void Battle::holdOptions(int index) {
         if (effective(c) && std::hypot(float(c.x) / 10 - px, float(c.y) / 10 - py) < 1500) mine += worthOf(c.type, share(c), c.cohesion) * (1 + float(c.dug) / 700);
     }
     const float need = most / mine;
+    // Who has just come into a position has no holes, has lost its breath and does not know who is beside him: what stands within 700 m counts for two thirds then. Ours.
+    float close = 0;
+    for (const Spot& e : enemy) if (std::hypot(e.x - bx, e.y - by) < 700) close += e.weight * (gap < 300 ? 0.65f : 1.0f);
     auto helps = [&](std::initializer_list<int> who, bool forward) {
         float w = 0;
         for (int n : who) for (int i : battalions[size_t(n)].companies) if (effective(companies[size_t(i)])) w += worthOf(companies[size_t(i)].type, share(companies[size_t(i)]), companies[size_t(i)].cohesion);
-        return forward ? 250 * std::clamp(w / (most + 0.3f) - 0.8f, -1.0f, 1.0f) : 200 * std::clamp(need - 1, -1.0f, 1.0f) * std::min(1.0f, 2 * w / (most + 0.3f));
+        return forward ? 250 * std::clamp(w / (close + 0.3f) - 0.8f, -1.0f, 1.0f) : 200 * std::clamp(need - 1, -1.0f, 1.0f) * std::min(1.0f, 2 * w / (most + 0.3f));
     };
     // Nearest first.
     auto away = [&](int n) { const Company& c = companies[size_t(battalions[size_t(n)].companies[0])]; return std::hypot(float(c.x) / 10 - bx, float(c.y) / 10 - by); };
@@ -807,6 +810,43 @@ bool Battle::follow(int index) {
     return true;
 }
 
+// Told to hold a line it does not stand in: a division that was still on the march when the enemy came for the place. Who is not in touch with him goes there,
+// three battalions of four into the line and the rest behind it. Whoever has dug himself in or sits in works stays: he has been put where he is.
+bool Battle::occupy(int index) {
+    Headquarters& h = headquarters[size_t(index)];
+    const Line& l = h.lines[size_t(std::min<int>(h.line, int(h.lines.size()) - 1))];
+    const float dx = float(l.x1 - l.x0), dy = float(l.y1 - l.y0), len2 = dx * dx + dy * dy + 1;
+    std::vector<std::pair<float, int>> all;                     // where along the line, battalion
+    for (int n : h.battalions) {
+        const Battalion& b = battalions[size_t(n)];
+        const Branch k = branchOf(*this, b);
+        if (b.held || !(foot(k) || k == Branch::AntiTank || k == Branch::Engineer)) continue;
+        float x = 0, y = 0;
+        int fit = 0, dug = 0;
+        for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c)) x += float(c.x) / 10, y += float(c.y) / 10, ++fit, dug += c.dug > 300 || c.works;
+        if (!fit || dug * 2 > fit) continue;
+        x /= float(fit), y /= float(fit);
+        const float k_ = std::clamp(((x - float(l.x0)) * dx + (y - float(l.y0)) * dy) / len2, 0.0f, 1.0f), off = std::hypot(x - float(l.x0) - dx * k_, y - float(l.y0) - dy * k_);
+        if (off < 2500 || off > 14000 || known(h.side, int32_t(x), int32_t(y), 2500)) continue;
+        all.push_back({((x - float(l.x0)) * dx + (y - float(l.y0)) * dy) / len2, n});
+    }
+    if (all.empty()) return false;
+    std::sort(all.begin(), all.end());
+    const size_t front = all.size() < 4 ? all.size() : all.size() * 3 / 4;
+    size_t in = 0;
+    for (size_t k = 0; k < all.size(); ++k) {
+        Battalion& b = battalions[size_t(all[k].second)];
+        const bool spare = (k + 1) * front / all.size() == k * front / all.size();
+        const float u = spare ? 0.5f : (float(in++) + 0.5f) / float(front);
+        Task t{tick + h.delay / 3, spare ? Mission::Reserve : Mission::Hold, l.x0 + int32_t(dx * u), l.y0 + int32_t(dy * u), 0, 0, spare ? 1200 : int(std::sqrt(len2) / float(front)), 0, true, index};
+        if (spare) t.x = h.goalX, t.y = h.goalY;
+        b.plan.resize(size_t(std::max(0, std::min(b.task + 1, int(b.plan.size()))))), b.plan.push_back(t), b.wake = tick;
+    }
+    h.decided = tick, ++h.rounds, h.look = tick + 30;
+    events.push_back({tick, h.name + " marches into its line", -1, -1, int(h.side), h.goalX, h.goalY});
+    return true;
+}
+
 // Ninety minutes before dusk, while an answer can still come in time. A tenth of the men lost in one day, or nearly half of the
 // companies in front no longer fit to fight: another day in the same place would finish them. The two limits are ours.
 void Battle::evening(int index) {
@@ -971,6 +1011,7 @@ void Battle::staff(int index) {
         attackOptions(index, stay);
         h.goalX = gx, h.goalY = gy;
     } else {
+        if (h.decided < 0 && !h.rounds && !h.lines.empty() && occupy(index)) return;
         // Think again when he is close to the line and something has changed since the last time.
         if (h.decided >= 0 && tick - h.decided < 30) return;
         bool threat = false;

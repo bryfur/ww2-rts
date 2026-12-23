@@ -659,6 +659,7 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    bool occupy(int index);
     bool expected(const Battalion& b, int32_t x, int32_t y) const;      // is anybody believed within an attack's reach of this place?
     const char* against(Side side) const;                       // the army it is at war with here
     std::vector<Spot> picture(const Headquarters& h) const;

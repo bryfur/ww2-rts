@@ -24,6 +24,7 @@ namespace campaign {
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
 constexpr int kCell = 8000;                                     // metres
 enum class Land : uint8_t { Sea, Plain, Wood, Marsh, Hills, Mountain };
+constexpr float kField = 0.7f;                                  // what field works that are finished add to a defender's ground, beside 0.5 for men dug in and 2 for concrete of peace. Ours
 // Directions, anticlockwise from east. The opposite of d is d ^ 4.
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 
@@ -180,6 +181,11 @@ struct Unit {                                                   // a division, o
     int32_t bound = -1, leaves = 0;                             // the garrison it is to have, and the hour it sets out
     enum Exercise : uint8_t { NoExercise, Going, AtIt, kExercises } exercise = NoExercise;         // the autumn manoeuvre: on its way there (`bound`); there until the hour `leaves`
     int16_t drilled = 0;                                        // the year of its last
+    // On a front on which nothing moves: quiet.cpp. Saved in a part of their own, and only where Campaign::calms is set.
+    int16_t weary = 0;                                          // of the line, the waiting and the work, thousandths: half of it is off the most cohesion it can have
+    int16_t away = 0;                                           // of its men, thousandths: behind the line, at school or on leave; back within a day when it is attacked
+    int16_t nose = 0;                                           // how well its patrols know what lies opposite, thousandths
+    int32_t raided = -1, foray = -1;                            // the hour somebody last raided it; the hour of its own last raid
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
 };
@@ -212,6 +218,8 @@ struct FrontView {
     float need = 0, men = 0;                                    // of all: kilometres, and battalions fit to fight
     std::vector<int32_t> reserve;                               // divisions
 };
+// What an army does while nothing moves before it: quiet.cpp. Usual: nobody has said anything, and it does a little of everything.
+enum class Duty : uint8_t { Usual, Dig, Train, Patrol, Rest, kDuties };
 struct Hq {
     std::string id, name, commander;
     uint8_t nation = 0, level = 0;                              // 1 corps, 2 army, 3 army group or front
@@ -262,6 +270,13 @@ struct Hq {
     bool prepared = false;
     Directive plan_;
     int32_t planSince = -1;                                     // the hour that war came
+    // While its front is quiet: quiet.cpp. Only where Campaign::calms is set.
+    Duty duty = Duty::Usual;
+    bool ordered = false;                                       // by the player; else its staff has chosen
+    enum Wish : uint8_t { Content, Idle, Finished, Worn, kWishes } wish = Content;          // it asks what to do: nobody has told it; there is no more to be had from that; its men have had enough
+    int32_t dutySince = -1, stirred = -1, wished = -1, warned = -1, shown = -1;             // hours: when that began; it last moved or fought; it asked last; it reported an attack being prepared; a weak place
+    struct Week { int32_t hour = -1, lost = 0; int16_t made = 0, skill = 0, heart = 0, named = 0; } week;       // as it was when it last reported; lost: men on patrols and raids since
+    std::string word;                                           // what came of the last week, one sentence
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -341,7 +356,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -378,6 +393,7 @@ struct Progress {                                               // how a divisio
 };
 const char* words(Reason r);                                    // "the enemy ahead is too strong"
 const char* words(Progress::Doing d);
+const char* words(Duty d);                                      // "digs and builds"
 struct Decision { int turn; int hour; std::string text; bool taken, refused; };         // a step of the player's own country in the timeline
 
 
@@ -691,6 +707,25 @@ public:
     std::vector<int> pool() const;                              // new divisions that wait to be given to somebody
     int give(const std::vector<int>& units, int hq);            // to an army; to an army group, which shares them out; -1: where the staffs want them. How many went
     std::map<int, std::vector<Hq::Option>> propose(const std::vector<int>& hqs) const;     // two or three courses for each, best first; what a staff would do itself is the first
+    // ---- A front on which nothing moves (quiet.cpp). Only a game with a player sets it; then all countries at war live by it, the others by their staffs' judgement.
+    bool calms = false;
+    void setCalm(bool on);
+    void tell(int hq, Duty d);                                  // the player's word to an army, or to all under an army group; Usual: as its staff thinks right
+    struct Earth { int32_t cell = -1; uint8_t nation = 0; int16_t made = 0; };      // field works: wire, mines, posts of logs and concrete, thousandths of what men can build there in some months. They stay with the place, and are nothing to whoever takes it
+    std::vector<Earth> earth;                                   // by cell
+    void nod(int hq) { if (hq >= 0 && size_t(hq) < hqs.size()) hqs[size_t(hq)].wish = Hq::Content; }       // heard, and it goes on as it is
+    int made(int cell, uint8_t nation) const;                   // for whoever defends that square; 0 where they are not his or his friend's
+    struct Calm { int divisions = 0, touched = 0, away = 0, made = 0, skill = 0, heart = 0, weary = 0, nose = 0, foes = 0, named = 0; bool quiet = false; };        // means of its divisions, thousandths; foes: divisions known within 24 km of them; named: of these known by name
+    Calm calm(int hq) const;
+    bool still(const Unit& u) const;                            // it lies where it is, and nobody attacks
+    Duty dutyOf(const Unit& u) const;
+    // A raid by night at an enemy square beside one of ours: a company, or a battalion with guns (big). The result comes the next morning.
+    struct Foray { int32_t unit = -1, cell = -1, hour = 0; bool big = false; };
+    std::vector<Foray> forays;                                  // ordered, not yet gone
+    struct Venture { Answer answer = Answer::NoForces; int32_t unit = -1, cell = -1, hour = 0; int odds = 0, men = 0, lose = 0; bool nobody = false; explicit operator bool() const { return answer == Answer::Yes; } };      // odds per cent; men who go; whom it may cost; nobody: none is known there
+    Venture considerForay(int cell, bool big, uint8_t nation = 0) const;
+    Venture foray(int cell, bool big);
+    bool stopForay(int cell);
     // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
@@ -818,6 +853,16 @@ private:
     // combat.cpp
     void fight();
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
+    // quiet.cpp
+    void calmly();                                              // hourly
+    void school(int unit, bool winter);
+    void judge(int hq);
+    void week(int hq);
+    void finds(int hq);
+    void raid(const Foray& f);
+    int looming(int cell, uint8_t nation, int* whom = nullptr) const;       // days until an attack that is being prepared against it near there, the truth; -1: none
+    float chances(const Unit& u, int cell, const Unit* foe, bool big) const;
+    bool dim(int by, const Unit& u, int look, Report& r, const std::vector<int16_t>& nose, int unit);        // what is seen of a division that lies still; false: the usual rules hold
     void retreat(int index, int from);
     // bridges.cpp
     void demolitions();

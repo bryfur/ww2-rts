@@ -53,6 +53,7 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.frame(x - 8 * s, y - 6 * s, x + 8 * s, y + 6 * s, 1.4f * s, ink), box(-7, -5, -0.6f, 5, alpha(ink, 0.45f)), box(-0.8f, -6, 0.8f, 6, ink);
         break;
     case Sign::Arrow: line(-7.5f, 5, 4, -3, 2.6f), line(5.6f, -4.2f, -0.6f, -5, 2), line(5.6f, -4.2f, 3.6f, 1.8f, 2); break;
+    case Sign::Spade: line(0, -8, 0, 1, 1.8f), line(-3, -8, 3, -8, 1.8f), box(-4, 1, 4, 5, ink), line(-3.4f, 5, 0, 8, 2), line(3.4f, 5, 0, 8, 2); break;
     case Sign::Papers: p.t.frame(x - 7 * s, y - 7 * s, x + 3 * s, y + 4 * s, 1.4f * s, ink), box(-3, -3, 7.4f, 7.4f, ground), p.t.frame(x - 3 * s, y - 3 * s, x + 7 * s, y + 7 * s, 1.4f * s, ink); break;
     }
 }
@@ -96,6 +97,11 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         add(Sign::Troops, "Army", "The armies, and who leads them", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { if (waters_) chooseSea(g, -1); skies_ = waters_ = countries_ = false, tool_ = Tool::None; });
         const int waits = c.waits ? waitingFor(g) : 0;
         add(Sign::Arrow, "Orders", "Your orders, and who waits for one", "hud:orders", 0, true, "", ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0, sound::play(sound::Cue::Paper); }, waits ? std::to_string(waits) : "");
+        if (c.calms) {                                          // not before there is one
+            const auto quiet = lulls(g);
+            const auto ask = std::count_if(quiet.begin(), quiet.end(), [&](int h) { return c.hqs[size_t(h)].wish != campaign::Hq::Content; });
+            if (!quiet.empty()) add(Sign::Spade, "Lull", "Quiet fronts: dig, train, patrol, rest, and raids", "hud:lull", 0, true, "", lull_, [this, &g] { if (lull_) lullClose(g); else lull_ = true, lullTop_ = 0, raidAt_ = -1, g.formations.clear(); sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
+        }
         add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "it has none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
         add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }

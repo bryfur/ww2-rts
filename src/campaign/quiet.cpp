@@ -1,0 +1,378 @@
+// A front on which nothing moves (docs/campaign.md, "A quiet front"). What an army does with the weeks: dig and build, train behind the line in turns, patrol and raid, or rest. Men
+// cannot do all of it at once. Everything here is a number the war already fights with: experience, cohesion, men, shells, reports of the enemy; new are only the field works of a
+// square, how tired of the line a division is, and how well its patrols know what lies opposite. Runs only where Campaign::calms is set, which a game with a player does; then for
+// every country at war, the others by judge(). All rates are ours: they are set so that some two months of one thing make a difference that is felt, and never decide by themselves.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+namespace {
+constexpr int kDay = 24, kStill = 100;                          // Unit::dug from which a division counts as settled: ten hours in a place
+constexpr int kQuietDays = 5;                                   // so long nobody has moved or fought before an army calls its front quiet
+constexpr int kMost[] = {300, 1000, 200, 200, 200};             // by Duty: field works beyond which it does not build
+constexpr float kBuild[] = {3.0f, 11.0f, 1.5f, 1.5f, 1.0f};     // thousandths a day, of a division of 15,000
+constexpr int kTiresIn[] = {2, 4, -3, 6, -12}, kTiresOut[] = {1, 3, -2, 1, -20};        // in the line, and behind it
+constexpr int kTeaches = 700, kTeachesPatrol = 560;             // experience beyond which there is nothing to learn so
+constexpr int kSchool = 333, kLeave = 100;                      // of a division in the line, thousandths of its men that are away
+constexpr int kCompany = 120, kBattalion = 700;                 // who goes on a raid
+constexpr int kAgain = 5 * kDay;                                // before a division raids again
+constexpr int kAwake = 14 * kDay;                               // so long whoever was raided is on his guard
+constexpr int kStale = 21 * kDay;                               // a report of somebody who lies still is kept so long without being confirmed
+
+std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
+std::string count(int n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
+std::string divisions(int n) { static const char* w[] = {"no division", "one division", "two divisions", "three divisions", "four divisions", "five divisions", "six divisions"}; return n >= 0 && n < 7 ? w[n] : std::to_string(n) + " divisions"; }
+std::string about(const std::string& place) { return place.empty() ? "there" : place[0] >= 'a' && place[0] <= 'z' ? place : "at " + place; }        // "north of Radom", "at Radom"
+std::string roughly(int days) { return days <= 4 ? "within days" : days <= 10 ? "in a week or so" : days <= 18 ? "in two weeks or so" : "in three or four weeks"; }
+}  // namespace
+
+const char* words(Duty d) {
+    static const char* const w[] = {"a little of everything", "digs and builds", "trains in turns", "patrols", "rests"};
+    return d < Duty::kDuties ? w[int(d)] : "";
+}
+
+void Campaign::setCalm(bool on) {
+    if (on == calms) return;
+    calms = on;
+    if (on) return;
+    earth.clear(), forays.clear();
+    for (Unit& u : units) u.weary = u.away = u.nose = 0, u.raided = u.foray = -1;
+    for (Hq& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = -1, h.week = {}, h.word.clear();
+}
+
+void Campaign::tell(int h, Duty d) {
+    if (!calms || h < 0 || size_t(h) >= hqs.size() || d >= Duty::kDuties) return;
+    Hq& q = hqs[size_t(h)];
+    if (q.level > 2) { for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h && hqs[k].level >= 2) tell(int(k), d); return; }
+    if (q.duty != d || q.dutySince < 0) q.dutySince = hour, q.week.hour = -1, week(h), q.word.clear();       // its week begins anew
+    q.duty = d, q.ordered = d != Duty::Usual, q.wish = Hq::Content, q.wished = hour;
+}
+
+int Campaign::made(int cell, uint8_t nation) const {
+    if (cell < 0) return 0;
+    const auto it = std::lower_bound(earth.begin(), earth.end(), cell, [](const Earth& e, int c) { return e.cell < c; });
+    return it != earth.end() && it->cell == cell && friends(nation, it->nation) ? it->made : 0;
+}
+bool Campaign::still(const Unit& u) const { return u.inField() && u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.assault < 0 && u.lost == 0 && u.cut == 0 && u.dug >= kStill; }
+Duty Campaign::dutyOf(const Unit& u) const { const int h = calms ? ends(u.hq) : -1; return h < 0 ? Duty::Usual : hqs[size_t(h)].duty; }
+
+Campaign::Calm Campaign::calm(int h) const {
+    Calm r;
+    if (h < 0 || size_t(h) >= under_.size()) return r;
+    const uint8_t me = hqs[size_t(h)].nation;
+    std::vector<int32_t> near;
+    int64_t made_ = 0, skill = 0, heart = 0, weary = 0, nose = 0, away = 0;
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.fresh < 0) {
+        ++r.divisions, made_ += made(u.cell, me), skill += u.experience, heart += u.cohesion, weary += u.weary, away += u.away;
+        if (hostileNear(u.cell, me) > 0) ++r.touched, nose += u.nose, near.push_back(u.cell);
+    }
+    if (!r.divisions) return r;
+    r.made = int(made_ / r.divisions), r.skill = int(skill / r.divisions), r.heart = int(heart / r.divisions), r.weary = int(weary / r.divisions), r.away = int(away / r.divisions), r.nose = r.touched ? int(nose / r.touched) : 0;
+    if (me < known.size()) for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.cell >= 0 && !(k.flags & Report::Peace) && enemies(me, units[i].nation) && std::any_of(near.begin(), near.end(), [&](int32_t c) { return ground->apart(c, k.cell) <= 3; })) ++r.foes, r.named += (k.flags & Report::Named) != 0;
+    r.quiet = war(me) && !quiet_[me] && hqs[size_t(h)].stirred >= 0 && hour - hqs[size_t(h)].stirred >= kQuietDays * kDay;
+    return r;
+}
+
+// ---- What the weeks do ---------------------------------------------------------------------------------------------
+void Campaign::school(int i, bool winter) {
+    Unit& u = units[size_t(i)];
+    const Duty d = dutyOf(u);
+    const bool touched = hostileNear(u.cell, u.nation) > 0, crew = types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local;
+    const int k = int(d);
+    // Works belong to the square. Before concrete of peace there is less to do, and in January and February the ground is frozen: half.
+    if (friends(u.nation, owner[size_t(u.cell)])) {
+        const float rate = kBuild[k] * float(u.men) / 15000 * (fort(u.cell) >= 60 ? 0.5f : 1.0f) * (winter ? 0.5f : 1.0f);
+        auto it = std::lower_bound(earth.begin(), earth.end(), u.cell, [](const Earth& e, int c) { return e.cell < c; });
+        const int now = it != earth.end() && it->cell == u.cell ? it->made : 0;
+        if (const int n = now < kMost[k] ? std::min(kMost[k] - now, draw(rate, i, 220)) : 0; n > 0) {
+            if (it == earth.end() || it->cell != u.cell) it = earth.insert(it, {u.cell, owner[size_t(u.cell)], 0});
+            it->made = int16_t(it->made + n);
+        }
+    }
+    u.weary = int16_t(std::clamp(u.weary + (touched ? kTiresIn : kTiresOut)[k] + (winter && touched && d != Duty::Rest ? 2 : 0), 0, 900));
+    const float learns = d == Duty::Train ? float(kTeaches - u.experience) / 100 * (touched ? 1.0f : 1.6f) * (crew ? 0.5f : 1.0f) : d == Duty::Patrol && touched && u.experience < kTeachesPatrol ? 0.5f : 0.0f;
+    if (learns > 0) u.experience = int16_t(u.experience + draw(learns, i, 221));
+    if (d == Duty::Train && u.ammo > 400) u.ammo = int16_t(std::max(400, u.ammo - 12));       // live firing; the depots make it up as they can
+    const int nose = !touched ? 0 : d == Duty::Patrol ? 1000 : 200;
+    u.nose = int16_t(u.nose < nose ? std::min(nose, u.nose + (d == Duty::Patrol ? 70 : 30)) : std::max(nose, u.nose - 30));
+    if (d == Duty::Rest && touched && u.men < u.start && u.supply > 400) {                       // out of the line in turns, it is filled up a little even there
+        int n = std::min<int>(u.start - u.men, nations[u.nation].replace / 2);
+        if (Country* b = books(u.nation)) { auto& depot = b->depot[b->frontOf(u.cell)]; n = int(std::min<int64_t>(n, depot.men)), depot.men -= n; }
+        u.men += n;
+    }
+}
+
+void Campaign::calmly() {
+    const int month = calendar::dateOf(hour / kDay).month;
+    const bool winter = month <= 2, noon = hour % kDay == 12;
+    std::erase_if(earth, [&](const Earth& e) { return !friends(e.nation, owner[size_t(e.cell)]); });          // taken: they face the wrong way
+    for (size_t i = 0; i < units.size(); ++i) {
+        Unit& u = units[i];
+        if (u.gone_()) continue;
+        const bool lies = war(u.nation) && !quiet_[u.nation] && still(u);
+        if (!lies) {
+            // Attacked, or on the march: whoever is at school or on leave comes up within a day; a front that moves again ends the waiting.
+            u.away = int16_t(std::max(0, u.away - 28));
+            if (noon) u.weary = int16_t(std::max(0, u.weary - 4)), u.nose = int16_t(std::max(0, u.nose - 60));
+            if (u.state != State::Mobilising && u.inField() && (u.lost > 0 || u.assault >= 0 || u.state == State::Away || (u.next >= 0 && hostileNear(u.cell, u.nation) > 0))) if (const int h = ends(u.hq); h >= 0) hqs[size_t(h)].stirred = hour;
+            continue;
+        }
+        if (!noon) continue;
+        school(int(i), winter);
+        const Duty d = dutyOf(u);
+        const bool crew = types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local;
+        u.away = int16_t(hostileNear(u.cell, u.nation) <= 0 || crew ? 0 : d == Duty::Train ? kSchool : d == Duty::Rest ? kLeave : 0);
+    }
+    if (hour % kDay == 4 && !forays.empty()) {
+        const std::vector<Foray> go = std::move(forays);
+        forays.clear();
+        for (const Foray& f : go) if (hour >= f.hour) raid(f); else forays.push_back(f);
+    }
+    if (hour % kDay != 6) return;
+    for (size_t h = 0; h < hqs.size(); ++h) {
+        Hq& q = hqs[h];
+        if (q.nation == 0 || q.level > 2 || !war(q.nation) || ends(int(h)) != int(h) || under_[h].empty()) continue;
+        if (q.stirred < 0) q.stirred = std::max(nations[q.nation].warSince, start);
+        if (q.runs && q.running.stance == Stance::Attack) q.stirred = hour;                   // an attack out of it runs, wherever it has got to
+        const Calm k = calm(int(h));
+        if (!k.divisions) continue;
+        if (!k.quiet) {                                         // his word was for quiet weeks; when they are over he is asked anew
+            if (q.duty != Duty::Usual || q.wish != Hq::Content || q.week.hour >= 0) q.duty = Duty::Usual, q.ordered = false, q.wish = Hq::Content, q.wished = -1, q.word.clear(), q.week = {};
+            continue;
+        }
+        if (q.week.hour < 0) week(int(h));
+        const bool his = q.nation == player && waits && q.leave != Hq::ByStaff;                 // his to say; the others by their staffs
+        if (!q.ordered && !his) judge(int(h));
+        if (q.nation != player) continue;
+        if (hour - q.week.hour >= 7 * kDay) week(int(h));
+        finds(int(h));
+        // It asks when nobody has told it, when there is no more to be had from what it does, and when its men have had enough.
+        if (q.wish != Hq::Content || (q.wished >= 0 && hour < q.wished + 10 * kDay)) continue;
+        if (!q.ordered) { if (q.wished < 0 && his) q.wish = Hq::Idle; }
+        else if (q.duty != Duty::Rest && k.weary >= 400) q.wish = Hq::Worn;
+        else if ((q.duty == Duty::Dig && k.made >= 900) || (q.duty == Duty::Train && k.skill >= kTeaches - 25) || (q.duty == Duty::Rest && k.weary < 15)) q.wish = Hq::Finished;
+        if (q.wish == Hq::Content) continue;
+        q.wished = hour;
+        // Without a place: the interface lays the sheet before him, and nothing else tells of it.
+        say(Event::Line, q.nation, -1, 0, q.name + (q.wish == Hq::Idle ? ": its front is quiet, and nobody has told it what to do" : q.wish == Hq::Worn ? ": its men have had enough of the line" : ": there is no more to be had from what it does"), true).hq = int32_t(h);
+    }
+}
+
+// The staffs of everybody else, and his own that he lets go by their judgement. They look at what they can know of themselves, and never at the calendar.
+void Campaign::judge(int h) {
+    Hq& q = hqs[size_t(h)];
+    if ((hour / kDay + h) % 7) return;
+    const Calm k = calm(h);
+    bool soon = q.stance == Stance::Attack, woken = false;
+    for (auto& d : deployments) if (d.nation == q.nation && d.hour > hour && d.hour < hour + 40 * kDay) soon |= std::find(d.hqs.begin(), d.hqs.end(), h) != d.hqs.end();
+    for (int i : under_[size_t(h)]) woken |= units[size_t(i)].raided >= 0 && hour - units[size_t(i)].raided < kAwake;
+    Duty d;
+    if (k.weary > 350 || (q.duty == Duty::Rest && k.weary > 60)) d = Duty::Rest;
+    else if (soon) d = k.touched && k.nose < 600 ? Duty::Patrol : Duty::Train;
+    else if (woken && k.nose < 500) d = Duty::Patrol;
+    else if (k.touched && k.made < 450) d = Duty::Dig;
+    else if (k.skill < 600) d = Duty::Train;
+    else d = k.made < 900 ? Duty::Dig : Duty::Rest;
+    if (d != q.duty) q.duty = d, q.dutySince = hour;
+}
+
+// Once a week, for the player's: one sentence with what has changed.
+void Campaign::week(int h) {
+    Hq& q = hqs[size_t(h)];
+    const Calm k = calm(h);
+    if (q.week.hour >= 0 && hour > q.week.hour && q.nation == player && k.divisions) {
+        auto change = [](int now, int was) { const int d = (now + 5) / 10 - (was + 5) / 10; return d > 0 ? ", " + std::to_string(d) + " more than a week ago" : d < 0 ? ", " + std::to_string(-d) + " less than a week ago" : ", as a week ago"; };
+        const std::string works = "field works " + std::to_string((k.made + 5) / 10) + " %" + change(k.made, q.week.made), heart = "heart " + std::to_string((k.heart + 5) / 10) + " %" + change(k.heart, q.week.heart);
+        const int better = int(std::lround((float(500 + k.skill) / float(500 + q.week.skill) - 1) * 1000));
+        std::string s = q.name + " ";
+        if (q.duty == Duty::Dig) s += "digs: " + works;
+        else if (q.duty == Duty::Train) s += "trains: " + (better > 0 ? "its divisions fight " + std::to_string(better / 10) + "." + std::to_string(better % 10) + " % better than a week ago" : std::string("nothing more learnt this week")) + (k.away > 150 ? ", and up to a third of its men are out of the line" : "");
+        else if (q.duty == Duty::Patrol) s += "patrols: " + (k.foes ? "it has seen " + divisions(k.foes) + " opposite and knows " + std::to_string(k.named) + " by name" : std::string("nobody found opposite"));
+        else if (q.duty == Duty::Rest) s += "rests: " + heart;
+        else s += "waits: " + heart + ", " + works;
+        if (q.week.lost > 0) s += "; " + count(q.week.lost) + (q.week.lost == 1 ? " man" : " men") + " lost on patrol and under fire";
+        q.word = s + ".";
+        say(Event::Line, q.nation, q.cell, 0, q.word, true).hq = h;
+    }
+    q.week = {hour, 0, int16_t(k.made), int16_t(k.skill), int16_t(k.heart), int16_t(k.named)};
+}
+
+// ---- What is known of him ------------------------------------------------------------------------------------------
+// An attack somebody at war with us is getting ready near there: the days until it begins, as it really is.
+int Campaign::looming(int cell, uint8_t me, int* whom) const {
+    int best = -1;
+    for (auto& d : deployments) if (enemies(me, d.nation) && d.hour > hour && d.hour < hour + 35 * kDay) for (int32_t p : d.place) if (ground->apart(p, cell) <= 12) {
+        const int in = (d.hour - hour) / kDay;
+        if (best < 0 || in < best) { best = in; if (whom) { *whom = 0; for (int n = 1; n < kNations; ++n) if ((d.against >> n & 1) && (!*whom || n == me)) *whom = n; } }
+    }
+    for (auto& u : units) if (u.inField() && enemies(me, u.nation) && ground->apart(u.cell, cell) <= 5 && ((u.mission == Mission::Attack && u.target >= 0 && friends(me, owner[size_t(u.target)])) || (u.nextTarget >= 0 && u.nextMission == Mission::Attack && friends(me, owner[size_t(u.nextTarget)])))) { best = 0; if (whom) *whom = me; }
+    return best;
+}
+
+// Of a division that lies still opposite troops that lie still, nobody sees more than some wire and smoke: what stands there is known from patrols and prisoners. One that has
+// marched off at night is missed only after a while. look: the hour's watch on the square in question, as look() has it.
+bool Campaign::dim(int by, const Unit& u, int look, Report& r, const std::vector<int16_t>& nose, int i) {
+    const bool lies = still(u), away = r.cell >= 0 && (r.cell != u.cell || !u.inField());
+    if (!look) return false;
+    const int n = nose[size_t(away ? r.cell : u.cell)];
+    if (n < 0 || n > 1000) return false;                        // nobody there, or somebody who marches or fights and sees what he meets
+    if (away) {
+        if (u.inField() && !lies && nose[size_t(u.cell)] >= 0 && ground->apart(u.cell, r.cell) <= 2) return false;             // on the march beside us: seen
+        const float notice = look == 2 ? 0.01f + 0.12f * float(n) / 1000 : 0.005f + 0.04f * float(n) / 1000;
+        if (hour - r.hour > kStale || unit(i, 55, by) < notice) {
+            if (by == player && look == 2 && (r.flags & Report::Named) && !(r.flags & Report::Peace) && hour - r.hour < kStale) say(Event::Line, player, r.cell, 2, "The " + bare(u.name) + " is no longer in its place, " + about(place(r.cell)) + ". Nobody knows yet who has taken it over.", true).other = u.nation;
+            r = {};
+        }
+        return true;
+    }
+    if (!lies) return false;
+    const float see = look == 2 ? 0.02f + 0.30f * float(n) / 1000 : 0.04f * float(n) / 1000, name = look == 2 ? 0.002f + 0.03f * float(n) * float(n) / 1e6f : 0.0f;
+    if (r.cell >= 0 && hour - r.hour > kStale) r = {};
+    if (unit(i, 56, by) >= see) return true;
+    const auto guess = [&](float v, int p) { return int16_t(std::min(30000.0f, v * (n > 600 ? 0.8f + 0.4f * unit(i, p, by) : 0.6f + 0.8f * unit(i, p, by)))); };
+    const uint8_t flags = uint8_t((r.flags & (Report::Named | Report::Kind)) | (look == 2 ? Report::Kind : 0) | (unit(i, 53, by) < name ? Report::Named : 0));
+    r = {u.cell, hour, guess(power(u, false) * 10, 52), guess(float(u.men) / 100, 54), -1, flags};
+    return true;
+}
+
+// What the patrols of one of his armies bring home without being asked.
+void Campaign::finds(int h) {
+    Hq& q = hqs[size_t(h)];
+    const uint8_t me = q.nation;
+    const Calm k = calm(h);
+    if (!k.touched) return;
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; still(u) && hostileNear(u.cell, me) > 0 && (q.warned < 0 || hour > q.warned + 10 * kDay)) {
+        int whom = 0;
+        const int days = looming(u.cell, me, &whom);
+        const bool real = days >= 0 && unit(i, 230) < 0.10f * float(u.nose) / 1000, ghost = days < 0 && unit(i, 231) < 0.0006f;       // men in a trench hear engines that are not there, too
+        if (!real && !ghost) continue;
+        q.warned = hour;
+        const int said = real ? std::max(0, int(std::lround(float(days) * (0.6f + 0.8f * unit(i, 232))))) : 14;
+        auto& e = say(Event::Line, me, u.cell, 2, q.name + ": patrols " + about(place(u.cell)) + " hear lorries and guns by night, more than in all these weeks. An attack " + (real && whom && whom != me ? "on " + nations[size_t(whom)].name : std::string("here")) + " may come " + roughly(said) + ".", true);
+        e.hq = h, e.unit = i;
+        return;
+    }
+    if (k.nose < 450 || (q.shown >= 0 && hour < q.shown + 14 * kDay)) return;
+    // The place where least is believed to stand, if it is much less than elsewhere before this army.
+    float all = 0, least = 1e9f;
+    int n = 0, weak = -1;
+    std::vector<int> asked;
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; still(u) && u.nose > 450) for (int d = 0; d < 8; ++d) {
+        const int c = ground->step(u.cell, d);
+        if (c < 0 || !ground->land[size_t(c)] || !enemies(me, owner[size_t(c)]) || std::find(asked.begin(), asked.end(), c) != asked.end()) continue;
+        asked.push_back(c);
+        const float s = expected(me, c, 1);
+        all += s, ++n;
+        if (const float v = s + 6.0f * float(fort(c)) / 100 + ((ground->great[size_t(u.cell)] >> d & 1) ? 6.0f : 0.0f); v < least) least = v, weak = c;
+    }
+    if (n < 4 || weak < 0 || expected(me, weak, 1) > 0.35f * all / float(n)) return;
+    q.shown = hour;
+    int near = 0;
+    for (auto& s : seen_[me]) near += ground->apart(s.first, weak) <= 1;
+    say(Event::Line, me, weak, 2, q.name + ": a thin place in their line, " + about(place(weak)) + ". Our patrols know of " + (near ? divisions(near) : std::string("nobody")) + " within 12 km of it, much less than elsewhere before this army.", true).hq = h;
+}
+
+// ---- A raid --------------------------------------------------------------------------------------------------------
+float Campaign::chances(const Unit& u, int cell, const Unit* foe, bool big) const {
+    float p = 0.50f + 0.25f * float(u.nose) / 1000 + float(u.experience - 500) / 1000 + (big ? 0.12f : 0.0f) + 0.2f * float(u.cohesion - 900) / 1000 - 0.15f * float(fort(cell)) / 100;
+    const int d = ground->direction(u.cell, cell);
+    if (ground->great[size_t(u.cell)] >> d & 1) p -= 0.15f; else if (ground->river[size_t(u.cell)] >> d & 1) p -= 0.05f;
+    if (foe) p -= 0.20f * float(made(foe->cell, foe->nation)) / 1000 + (foe->raided >= 0 && hour - foe->raided < kAwake ? 0.25f : 0.0f) + 0.12f * float(foe->nose) / 1000 + float(foe->experience - 500) / 2000;
+    return std::clamp(p, 0.08f, 0.92f);
+}
+Campaign::Venture Campaign::considerForay(int cell, bool big, uint8_t nation) const {
+    const uint8_t me = nation ? nation : player;
+    Venture r;
+    if (!calms || cell < 0 || !ground->land[size_t(cell)]) return r;
+    if (!war(me)) { r.answer = Answer::NotNow; return r; }
+    // A finger on a map is 8 km wide: the nearest square of his that one of ours lies beside.
+    int best = -1;
+    double far = 1e18;
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == me && still(u) && u.fresh < 0 && ground->apart(u.cell, cell) <= 3) {
+        const bool tired = u.foray >= 0 && hour < u.foray + kAgain, goes = std::any_of(forays.begin(), forays.end(), [&](auto& f) { return f.unit == int(i); });
+        for (int d = 0; d < 8; ++d) if (const int c = ground->step(u.cell, d); c >= 0 && ground->land[size_t(c)] && enemies(me, owner[size_t(c)]) && ground->apart(c, cell) <= 1) {
+            const double m = ground->metres(c, cell) + (tired || goes ? 5e5 : 0) - float(u.nose + u.experience) * 2;
+            if (m < far) far = m, best = int(i), r.cell = c, r.answer = goes || tired ? Answer::Worn : Answer::Yes;
+        }
+    }
+    if (best < 0) return r;
+    const Unit& u = units[size_t(best)];
+    const Unit* foe = nullptr;                                  // as far as we know
+    for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.cell >= 0 && enemies(me, units[i].nation) && ground->apart(k.cell, r.cell) <= 1 && (!foe || k.cell == r.cell)) foe = &units[i];
+    Unit like;                                                  // what our staff takes him for: of what he is really worth it knows nothing
+    if (foe) like.nation = foe->nation, like.cell = r.cell, like.raided = foe->raided;
+    r.unit = best, r.nobody = !foe, r.men = big ? kBattalion : kCompany, r.odds = int(100 * chances(u, r.cell, foe ? &like : nullptr, big));
+    r.lose = int(float(r.men) * (0.13f * float(r.odds) + 0.33f * float(100 - r.odds)) / 100);
+    r.hour = hour + (28 - hour % kDay) % kDay;
+    if (r.hour - hour < 3) r.hour += kDay;
+    return r;
+}
+Campaign::Venture Campaign::foray(int cell, bool big) {
+    const Venture v = considerForay(cell, big);
+    if (v) forays.push_back({v.unit, v.cell, v.hour, big});
+    return v;
+}
+bool Campaign::stopForay(int cell) { return std::erase_if(forays, [&](const Foray& f) { return f.cell == cell; }) > 0; }
+
+void Campaign::raid(const Foray& f) {
+    Unit& u = units[size_t(f.unit)];
+    const uint8_t me = u.nation;
+    const std::string who = bare(u.name), where = about(place(f.cell));
+    if (!still(u) || !enemies(me, owner[size_t(f.cell)]) || ground->apart(u.cell, f.cell) != 1) {
+        say(Event::Line, me, f.cell, 2, "The raid " + where + " was called off: " + who + (u.gone_() ? " is no more." : " no longer lies quietly before it."), true).unit = f.unit;
+        return;
+    }
+    const int size = std::min(f.big ? kBattalion : kCompany, u.men / 4), i = f.unit;
+    int foe = -1;
+    for (int d = -1; d < 8 && foe < 0; ++d) if (const int c = d < 0 ? f.cell : ground->step(f.cell, d); c >= 0) for (int j : at(c)) if (foe < 0 && enemies(me, units[size_t(j)].nation) && units[size_t(j)].state != State::Away) foe = j;
+    u.foray = hour, u.ammo = int16_t(std::max(0, u.ammo - (f.big ? 80 : 15)));
+    auto& mine = known[me];
+    mine.resize(units.size());
+    const int h = ends(u.hq);
+    auto pay = [&](Unit& v, int men) { men = std::min(men, v.men); v.men -= men, v.toll += men, nations[v.nation].dead += men; if (&v == &u && h >= 0) hqs[size_t(h)].week.lost += men; return men; };
+    std::string what;
+    if (foe < 0) {
+        for (size_t k = 0; k < mine.size(); ++k) if (mine[k].cell >= 0 && ground->apart(mine[k].cell, f.cell) <= 1 && enemies(me, units[k].nation)) mine[k] = {};
+        const int lost = pay(u, draw(float(size) * 0.03f, i, 240));
+        what = who + " has gone over " + where + " and met nobody: no troops of theirs lie there or in the squares about it. " + (lost ? count(lost) + (lost == 1 ? " man" : " men") + " lost, by mines." : "No losses.");
+        u.nose = int16_t(std::min(1000, u.nose + 150));
+    } else {
+        Unit& v = units[size_t(foe)];
+        const bool won = unit(i, 241) < chances(u, f.cell, &v, f.big);
+        const int lost = pay(u, std::max(1, draw(float(size) * (won ? 0.08f + 0.10f * unit(i, 242) : 0.22f + 0.22f * unit(i, 242)), i, 243)));
+        const int taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0, hurt = pay(v, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.05f), i, 246));
+        v.men -= taken, v.toll += taken, nations[v.nation].prisoners += taken, v.raided = hour;
+        u.nose = int16_t(std::min(1000, u.nose + 150)), u.weary = int16_t(std::clamp(u.weary + (won ? -15 : 30), 0, 900));
+        if (won && u.experience < kTeaches) u.experience = int16_t(u.experience + (f.big ? 3 : 1));
+        std::string wrecked;
+        if (f.big && won) {
+            for (auto& e : earth) if (e.cell == v.cell && e.made >= 50) e.made = int16_t(e.made - std::min<int>(e.made, 60 + int(unit(i, 247) * 120))), wrecked = " Posts and wire of theirs were blown up.";
+            v.cohesion = int16_t(std::max(300, v.cohesion - 60)), v.weary = int16_t(std::min(900, v.weary + 40)), v.dug = int16_t(std::max(kStill, v.dug - 150));
+        }
+        Report& r = mine[size_t(foe)];
+        const float rough = won ? 0.95f + 0.1f * unit(i, 248) : 0.7f + 0.6f * unit(i, 248);
+        r = {v.cell, hour, int16_t(std::min(30000.0f, power(v, false) * 10 * rough)), int16_t(std::min(30000.0f, float(v.men) / 100 * rough)), -1, uint8_t(Report::Kind | (won ? Report::Named : r.flags & Report::Named))};
+        if (!won) what = "The raid " + where + " was seen in the wire and beaten off. " + count(lost) + " of " + count(size) + " men lost, no prisoner taken, and whoever lies there is awake now.";
+        else {
+            what = who + " has brought in " + count(taken) + " prisoners, taken " + where + ": " + bare(v.name) + ", some " + count((v.men + 500) / 1000 * 1000) + " men, " + (v.experience < 430 ? "older reservists, little trained" : v.experience < 580 ? "ordinary troops" : "well trained troops") + (v.weary > 300 ? ", tired of the line" : "") + ". ";
+            // What men in a cage have heard of who lies behind them, not all of it, and some of it wrong.
+            int told = 0;
+            for (size_t k = 0; k < units.size(); ++k) if (const Unit& o = units[k]; int(k) != foe && o.inField() && enemies(me, o.nation) && ground->apart(o.cell, f.cell) <= 6 && ground->apart(o.cell, f.cell) > 1 && unit(int(k), 249, i) < (f.big ? 0.7f : 0.5f)) {
+                ++told;
+                if (mine[k].cell < 0 || mine[k].hour < hour - 3 * kDay) mine[k] = {o.cell, hour, int16_t(std::min(30000.0f, power(o, false) * 10 * (0.7f + 0.6f * unit(int(k), 250, i)))), int16_t(std::min(30000.0f, float(o.men) / 100 * (0.7f + 0.6f * unit(int(k), 251, i)))), -1, uint8_t(Report::Kind | (unit(int(k), 252, i) < 0.6f ? Report::Named : 0))};
+            }
+            what += told ? "They speak of " + divisions(told) + " more within 50 km. " : "Of anybody behind them they know nothing. ";
+            int whom = 0;
+            const int days = looming(f.cell, me, &whom);
+            if (days >= 0 && unit(i, 253) < (f.big ? 0.8f : 0.6f)) {
+                what += "They expect to attack" + (whom && whom != me ? ", on " + nations[size_t(whom)].name + "," : std::string()) + " " + roughly(int(std::lround(float(days) * (0.7f + 0.6f * unit(i, 254))))) + ". ";
+                if (h >= 0) hqs[size_t(h)].warned = hour;
+            } else what += "They know of no attack. ";
+            what += count(lost) + " of " + count(size) + " men lost, " + count(hurt) + " of theirs." + wrecked;
+        }
+    }
+    auto& e = say(Event::Line, me, f.cell, 2, what, true);
+    e.unit = i, e.hq = h, e.other = foe >= 0 ? units[size_t(foe)].nation : 0;
+}
+}  // namespace campaign

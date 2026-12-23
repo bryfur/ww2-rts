@@ -189,6 +189,10 @@ void Ui::hear(app::Game& g, const Event& e) {
         n.mark = 1, kind = OrderDone;
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
+    case Event::Line:                                           // lull.cpp: what patrols and raids bring has a slip of its own; the week of each army stands on the sheet of quiet fronts
+        if (e.cell < 0) return;
+        n.weight = std::max<int>(e.weight, 1);
+        break;
     case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more
     case Event::Asks:
         if (c.waits && (e.weight == 0 || (e.hq >= 0 && c.hqs[size_t(e.hq)].wants != Hq::Nothing))) {      // orders.cpp lays it before him; whatever else asks does so as ever
@@ -252,6 +256,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);
+    if (e.what == Event::Line && c.hour - e.hour < 24) lullHear(g, e);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && fresh) typed();
@@ -290,7 +295,7 @@ void Ui::warUpdate(app::Game& g) {
     decisions(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
     weeksTell(g);
-    staffsAsk(g);
+    staffsAsk(g), lullHour(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
@@ -334,6 +339,7 @@ bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
     if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
     Spot at;
     const bool land = v.pick(x, y, at.x, at.y);
+    if (tool_ == Tool::Raid) { if (land) raidPoint(g, at); tool_ = Tool::None, onPaper_ = true; return true; }
     if (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) {
         if (land) sendDivisions(g, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, at, tool_ == Tool::Rail);
         tool_ = Tool::None, onPaper_ = true;
@@ -472,6 +478,8 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
         else if (!g.formations.empty()) g.formations.clear();
+        else if (raidAt_ >= 0) raidAt_ = -1;
+        else if (lull_) lullClose(g);
         else if (aims_) aims_ = aimsCame_ = false;
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
@@ -542,7 +550,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         else if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
-        brushStrip(p, g), askSheet(p, g), poolSheet(p, g);
+        brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
         if (aims_) aimsSheet(p, g);

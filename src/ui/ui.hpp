@@ -30,7 +30,7 @@ std::string people(const std::string& nation);                 // "German", "Fre
 std::string thousands(int64_t n);                               // 12,345
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers };
+enum class Sign { Flag, Aircraft, Anchor, Works, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kHud = 46;
 
@@ -46,7 +46,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -281,6 +281,16 @@ private:
     std::set<std::pair<int, int>> askLater_;                    // [army, the hour it asked]: seen, and put off
     std::map<int, std::vector<campaign::Hq::Option>> courses_;
     int coursesAt_ = -1;
+
+    // lull.cpp: fronts on which nothing moves: what each army does with the weeks, and raids
+    std::vector<int> lulls(const app::Game&) const;             // his armies whose front is quiet, those with the enemy before them first
+    void lullHour(app::Game&), lullHear(app::Game&, const campaign::Event&), lullClose(app::Game&), lullTell(app::Game&, int hq, campaign::Duty);          // hq -1: all of them
+    void lullSheet(Paint&, app::Game&), raidSheet(Paint&, app::Game&), foundSheet(Paint&, app::Game&), drawLull(Paint&, app::Game&);
+    void raidPoint(app::Game&, Spot), raidSign(app::Game&, bool big);
+    struct Found { int hour = 0, cell = -1, hq = -1; bool warned = false; std::string text; };
+    std::vector<Found> found_;                                  // what patrols and raids have brought, until he has read it; the newest last
+    bool lull_ = false, lullRan_ = false;                       // the sheet lies there; the clock ran when it came by itself
+    int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1;             // the square a raid is weighed for; the last hour looked at
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);

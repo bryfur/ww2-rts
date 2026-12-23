@@ -908,7 +908,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
                 if (b.rail.empty()) type = "horse artillery battery";
                 else { size_t near = 0; for (size_t q = 0; q + 1 < b.rail.size(); q += 2) if (std::hypot(b.rail[q] - x, b.rail[q + 1] - y) < std::hypot(b.rail[near] - x, b.rail[near + 1] - y)) near = q; x = b.rail[near], y = b.rail[near + 1]; }
             }
-            const bool dug = at.settled && !at.moving;
+            const bool dug = at.settled && !at.moving && !(u.away > 200 && e.troop < 0 && i % 3 == 2);       // quiet.cpp: a third of its battalions were at school, and come up into the open
             const int id = b.add(type, e.name, bn, x, y, e.troop >= 0 ? 540 : u.experience, !dug ? 0 : r.garrison && r.origin == u.cell && r.stations[i].line ? std::max<int>(u.dug, 800) : task.mission == sim::Mission::Hold ? u.dug : u.dug / 3);
             if (id < 0) continue;
             sim::Company& m = b.companies[size_t(id)];
@@ -920,6 +920,8 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             running(e, m.running);
             m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.fatigue = u.fatigue;
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
+            // What it has built in quiet months: posts of logs and earth that stand a field gun's shell, for as many of its companies as there are, and wire before them.
+            if (const int made = c.earth.empty() || !dug || aim.attacks || e.troop >= 0 || o.job != Group::Line || m.works ? 0 : c.made(u.cell, u.nation); made > 150 && (k * 617 + 300) % 1000 < made) sim::shelter(m, 80, 4), m.wire = int16_t(made);
             if (dug && !aim.attacks && e.troop < 0 && t.kind == Type::Fortress) casemates(b, id, r, o, at.at, c, scene);
             for (auto& a : m.ammo) a = int16_t(int(a) * std::clamp(u.ammo + 200, 200, 1000) / 1000);
             m.reserve = int16_t(int(m.reserve) * std::clamp<int>(u.ammo, 0, 1000) / 1000);

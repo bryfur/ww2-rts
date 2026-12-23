@@ -386,7 +386,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         }
     }
     for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
-    drawCourses(p, g), drawDivisions(p, g), drawLodge(p, g);
+    drawCourses(p, g), drawDivisions(p, g), drawLodge(p, g), drawLull(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));
         if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));

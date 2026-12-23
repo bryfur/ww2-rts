@@ -22,7 +22,8 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-    if (!o.file) { if (g.front && g.war && !std::getenv("WW2_LED")) g.war->setWaits(waitOn_); return; }       // WW2_LED: for scripts about something else
+    found_.clear(), lull_ = false, raidAt_ = lullSeen_ = -1;
+    if (!o.file) { if (g.front && g.war) { g.war->setCalm(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
         for (std::string line; std::getline(in, line);) {

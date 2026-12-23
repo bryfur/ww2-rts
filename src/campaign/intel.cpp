@@ -61,11 +61,20 @@ void Campaign::look() {
         }
         std::vector<float> eyes(zones_.size());
         for (auto& w : wings) if (w.zone >= 0 && friends(uint8_t(n), w.nation)) eyes[size_t(w.zone)] += w.sortie == Sortie::Scout ? float(w.ready) / 12 : float(w.ready) / 120;
+        std::vector<int16_t> nose;                              // quiet.cpp: [square]: the best patrols of ours that reach it
+        if (calms && war(uint8_t(n))) {
+            nose.assign(g.size(), -1);
+            for (const Unit& u : units) if (friends(uint8_t(n), u.nation) && u.inField() && u.state != State::Mobilising) for (int y = -3; y <= 3; ++y) for (int x = -3; x <= 3; ++x) {
+                const int qx = g.x(u.cell) + x, qy = g.y(u.cell) + y;
+                if (qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) nose[size_t(qy * g.w + qx)] = std::max(nose[size_t(qy * g.w + qx)], still(u) ? u.nose : int16_t(2000));       // whoever marches or fights sees what he meets
+            }
+        }
         for (size_t i = 0; i < units.size(); ++i) {
             const Unit& u = units[i];
             Report& r = mine[i];
             const bool foe = enemies(uint8_t(n), u.nation);
             if (friends(uint8_t(n), u.nation) || (!foe && n != player)) continue;
+            if (foe && !nose.empty() && dim(n, u, r.cell >= 0 && r.cell != u.cell ? watch[size_t(r.cell)] : watch[size_t(u.cell)], r, nose, int(i))) continue;
             bool ground_ = false, air = false;
             if (u.inField()) {
                 if (watch[size_t(u.cell)]) ground_ = g.land[size_t(u.cell)] == uint8_t(Land::Wood) ? unit(int(i), 50, n) < 0.7f : true;
@@ -141,6 +150,7 @@ float Campaign::worth(uint8_t n, int cell) const {
     static const float land[] = {1, 1, 1.3f, 1.3f, 1.3f, 1.8f};
     float s = 1.2f * land[g.land[size_t(cell)]], more = 1.12f;
     if (!friends(n, law[size_t(cell)])) more += float(fort(cell)) / 100 * 2.0f;
+    if (!earth.empty() && !friends(n, owner[size_t(cell)])) more += kField * float(made(cell, owner[size_t(cell)])) / 1000;
     if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return float(fear_[n][size_t(cell)]) / 10 * s * more;
 }

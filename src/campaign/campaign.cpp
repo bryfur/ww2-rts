@@ -156,6 +156,7 @@ void Campaign::step() {
     command();
     fight();
     patrols();
+    if (calms) calmly();
     move();
     hold();
     if (waits) tally();
@@ -316,7 +317,7 @@ bool Campaign::behindWalls(const Unit& u) const {
     const int k = ground->city[size_t(u.cell)];
     return fort(u.cell) > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
 }
-int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
+int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - u.weary / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
 
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
 void Campaign::rest() {

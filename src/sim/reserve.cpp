@@ -358,7 +358,7 @@ bool Battle::breakOff(int index, int minutes) {
         for (size_t q = b.plan.size(); q-- > size_t(b.task + 1);) if (Task& t = b.plan[q]; t.by == index) {
             any |= t.mission == Mission::Attack;
             if (t.home && b.task >= 0 && b.plan[size_t(b.task)].mission == Mission::Attack) t.start = std::min(t.start, tick + (b.phase < Holding ? b.phase == Attacking ? 45 : 0 : INT32_MAX / 2));       // out of where it has got to at its own hour
-            else if (t.mission == Mission::Attack || !(t.his || t.home || t.mission == Mission::Withdraw)) b.plan.erase(b.plan.begin() + long(q));        // whom he has sent to hold a place goes on
+            else if (t.mission == Mission::Attack || !(t.his || t.home || t.mission == Mission::Withdraw || t.mission == Mission::Hold)) b.plan.erase(b.plan.begin() + long(q));        // whom he has sent to hold a place goes on
         }
         if (!on) continue;
         any = true;

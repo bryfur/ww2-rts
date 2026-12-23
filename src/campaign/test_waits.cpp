@@ -1,12 +1,15 @@
 // The player's armies wait for him (waits.cpp): who does nothing wins nothing; who goes by his staffs' plans does about as well as they did alone; an army asks when it has
 // something to ask, and not every day; new divisions wait to be given to somebody. Without the switch nothing of it is there. Needs the map: WW2_DATA.
 //   test_waits [--talk [COUNTRY DAYS [START]]]        what was asked, and what the staffs proposed; of one country's war, answered with the first course each time
+//   test_waits --seeds N                              the day on which Warsaw falls in N wars, under the staffs alone and where he trusts them
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <thread>
 using namespace campaign;
 
 namespace {
@@ -14,7 +17,7 @@ int failures = 0;
 bool talk = false;
 void check(bool ok, const std::string& what, double got) { printf("%s  %-110s %.0f\n", ok ? "ok  " : "FAIL", what.c_str(), got), fflush(stdout), failures += !ok; }
 enum class He { Sleeps, Trusts, Chooses };
-struct Came { int warsaw = -1, fallen = -1, asked = 0, days = 0, decisions = 0, dead = 0, taken = 0, pool = 0; };
+struct Came { int warsaw = -1 /* taken by him: where Germany stands still the Red Army may come to it */, fallen = -1, asked = 0, days = 0, decisions = 0, dead = 0, taken = 0, pool = 0; };
 
 uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return 0; }
 std::vector<int> armies(const Campaign& c) { std::vector<int> out; for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2) out.push_back(int(h)); return out; }
@@ -46,13 +49,33 @@ Came play(Campaign& c, He he, int days) {
             ++r.decisions;
         }
         r.pool = std::max(r.pool, int(c.pool().size()));
-        if (r.warsaw < 0 && capital >= 0 && c.owner[size_t(capital)] != foe) r.warsaw = c.since() / 24 + 1;
+        if (he == He::Trusts) {                                 // an army that has carried out its plan asks what next: go on by your staff. And its new divisions go to it, as the button on their paper says
+            for (int h : armies(c)) if (c.idles(h)) c.trust(h), ++r.decisions;
+            c.give(c.pool(), -1);
+        }
+        if (r.warsaw < 0 && capital >= 0 && c.owner[size_t(capital)] == c.player) r.warsaw = c.since() / 24 + 1;
         if (r.fallen < 0 && c.nations[foe].fallen) r.fallen = c.since() / 24 + 1;
     }
     for (int q : c.ground->landCells) r.taken += c.law[size_t(q)] == foe && c.owner[size_t(q)] == c.player;
     r.dead = c.nations[c.player].dead;
     if (talk) printf("    Warsaw on day %d, Poland's end on day %d; %d squares taken, %d dead and wounded; asked %d times on %d days, %d answers, most divisions in the pool %d\n", r.warsaw, r.fallen, r.taken, r.dead, r.asked, r.days, r.decisions, r.pool);
     return r;
+}
+// The day on which Warsaw falls, a staff alone and one that he trusts, seed by seed; 36 for not in five weeks.
+std::vector<std::pair<int, int>> seeds(const Campaign& start, int n) {
+    std::vector<std::pair<int, int>> out(static_cast<size_t>(n));
+    std::atomic<int> next{0};
+    std::vector<std::thread> pool;
+    for (int t = 0; t < 4; ++t) pool.emplace_back([&] {
+        for (int k; (k = next++) < 2 * n;) {
+            Campaign c = start;
+            c.seed = uint64_t(k / 2 + 1), c.waits = k % 2;
+            const int day = play(c, k % 2 ? He::Trusts : He::Sleeps, 35).warsaw;
+            (k % 2 ? out[size_t(k / 2)].second : out[size_t(k / 2)].first) = day < 0 ? 36 : day;
+        }
+    });
+    for (auto& t : pool) t.join();
+    return out;
 }
 }  // namespace
 
@@ -70,6 +93,10 @@ int main(int argc, char** argv) {
         if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, start, country)) printf("FAIL  %s\n", error.c_str()), exit(1);
         return c;
     };
+    if (argc > 2 && std::string(argv[1]) == "--seeds") {        // how far apart wars are that differ in nothing else
+        for (auto& [a, b] : seeds(begin("Germany"), atoi(argv[2]))) printf("Warsaw falls on day %d under the staffs alone, on day %d where he trusts them\n", a, b);
+        return 0;
+    }
     if (argc > 3) {
         Campaign c;
         std::vector<std::string> notes;
@@ -99,8 +126,11 @@ int main(int argc, char** argv) {
         Campaign c = germany;
         c.waits = true;
         const Came r = play(c, He::Trusts, 35);
-        check(r.warsaw > 0 && std::abs(r.warsaw - was.warsaw) <= 5, "who lets all his staffs go by their plans is before Warsaw as they were alone: days apart", std::abs(r.warsaw - was.warsaw));
-        check(r.taken * 10 > was.taken * 7, "and has as much of Poland: squares in a hundred of theirs", r.taken * 100 / std::max(1, was.taken));
+        check(r.taken * 10 > was.taken * 7, "who lets all his staffs go by their plans has as much of Poland as they had alone: squares in a hundred of theirs", r.taken * 100 / std::max(1, was.taken));
+        // The day Warsaw falls is another in every war, 17 to 31 with nothing changed but the seed: one war beside one other says nothing. So the mean of several of each.
+        double alone_ = 0, trusted = 0;
+        for (auto& [a, b] : seeds(germany, 6)) alone_ += a / 6.0, trusted += b / 6.0;
+        check(std::abs(trusted - alone_) <= 5, "and takes Warsaw as they did: days apart in the mean of six wars each", std::abs(trusted - alone_));
     }
     {
         Campaign c = germany;

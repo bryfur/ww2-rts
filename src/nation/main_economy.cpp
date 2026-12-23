@@ -17,6 +17,8 @@
 #include "nation/papers.hpp"
 #include <cstdio>
 #include <cstring>
+#include "nation/build.hpp"
+#include <chrono>
 #include <fstream>
 
 using namespace nation;
@@ -46,7 +48,7 @@ void shopTable(const Economy& e) {
 
 int main(int argc, char** argv) {
     std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
-    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false;
+    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false, wanted = false;
     int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0, reply = 0;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
@@ -62,6 +64,7 @@ int main(int argc, char** argv) {
         else if (a == "--keys") keys = true;
         else if (a == "--plan") plan = true;
         else if (a == "--papers") papers = true;
+        else if (a == "--wants") wanted = true;              // on the day of --until: what a player could begin, when it is finished, and what it takes
         else if (a == "--answer") reply = std::atoi(next().c_str());
         else if (a == "--data") folder = next();
         else if (a == "--start") start = next();
@@ -88,6 +91,25 @@ int main(int argc, char** argv) {
         for (int y = dateOf(wait).year; orders > 0 && infantry >= 0 && y < 1946; ++y) if (const int d = dayOf({y, 8, 1}); d >= wait) f.choices.push_back({d, "raise." + f.data->types[size_t(infantry)].id, orders, "ours", ""});
     }
 
+    if (wanted) {
+        Economy x;
+        x.policy = f.start, x.begin(f.data);
+        Replay r(f);
+        Demand last;
+        while (x.today() < until) last = r.day(x), x.day(last);
+        const auto t0 = std::chrono::steady_clock::now();
+        const Outlook as = foresee(f, x, true, 365, last);
+        std::printf("a year ahead in %.1f ms; %zu divisions come by themselves\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1e3, as.ready.size());
+        for (auto& w : wants(x)) for (auto& k : w.of) {
+            Economy y = x;
+            const int id = y.start(k);
+            const Outlook o = foresee(f, y, true, 365, last);
+            const int day = o.day(id);
+            const int alone = itself(x, as, k);
+            std::printf("%-18s %-38s %-18s %-22s takes: %s\n", w.group.c_str(), title(*f.data, k).c_str(), day < 0 ? "not in a year" : dayWords(day).c_str(), alone < 0 ? "" : ("alone " + dayWords(alone)).c_str(), takes(y, as, o, id).c_str());
+        }
+        return 0;
+    }
     Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second);
         if (papers || reply) for (auto& q : open(x)) if (q.came == x.today() || x.today() == q.due - 1) {
             const bool first = q.came == x.today();

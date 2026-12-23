@@ -217,6 +217,7 @@ struct Policy {
     int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
     bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
     bool half = false;                          // send divisions to the front before training is finished
+    int first[kUses] = {};                      // thousandths more for his programmes (Work), by the use of their steel: Economy::arrange() says it every morning, list() does not know it
 };
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value);        // by name, as in choices_history.tsv; brought into bounds
 std::vector<std::pair<std::string, int64_t>> list(const Policy& p, const Data& d);      // every key set() knows and its value
@@ -307,10 +308,33 @@ struct Formation {
     int32_t plan = -1;                          // the division of Data::plan that it is
 };
 
+// A programme of the player's: something he has begun and wants to see finished (build.hpp). They stand in the order in which they are served. Nobody else
+// has any, and an economy without them is what it was before there were any.
+constexpr int kPlaces = 5;                      // so many at a time: ours. More would only mean that none goes before the others
+struct Work {
+    enum Kind : int32_t { Raise, Turn, Pieces, Store, Floor, kWorks };       // a new division; one that becomes another kind; weapons of a model; shells laid by; more floor for a shop
+    int32_t id = 0, kind = Raise;
+    int32_t what = 0;                           // the type of division; of the last two nothing and the shop; else the model
+    int32_t place = -1, number = 0;             // of a division: the square of its town, and its number in the army. The campaign's
+    int32_t formation = -1;
+    int32_t begun = 0, done = -1;               // days
+    int32_t promised = -1, spare = 0;           // the day the staff reckoned with when he began it
+    int64_t amount = 0, made = 0;               // thousandths of a piece; kilograms; thousands of RM of work a month. made: of that
+    int64_t from = 0;                           // what lay in store when it began
+};
+
 class Economy {
 public:
     std::shared_ptr<const Data> data;
     Policy policy;
+
+    const std::vector<Work>& works() const { return works_; }    // those that are finished too
+    int running() const { int n = 0; for (auto& w : works_) n += w.done < 0; return n; }
+    int start(Work w);                          // at the end of the row; its id, -1: no room, or it cannot be
+    void stop(int id);                          // a division hands back its men and weapons; what was made is there
+    void promise(int id, int day) { for (auto& w : works_) if (w.id == id) w.promised = day; }
+    void rank(int id, int by);                  // so many places up (negative) or down among those that run
+    const Work* workOf(int formation) const { for (auto& w : works_) if (w.formation == formation) return &w; return nullptr; }
 
     void begin(std::shared_ptr<const Data> d);
     Supply day(const Demand& demand);
@@ -402,6 +426,11 @@ public:
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
 
 private:
+    std::vector<Work> works_;
+    void arrange();                             // what the programmes weigh, out of their order
+    void built(int design, int64_t n);          // and what is counted for them
+    void worked();                              // the evening: what is finished
+    int64_t weight(size_t design) const;        // of a model in its shop, with what a programme adds
     void monthBegins();
     void monthEnds();
     void materials(int dim);

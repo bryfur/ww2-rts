@@ -297,6 +297,12 @@ void Economy::monthBegins() {
         use_[ForBuilding] -= s, now_.steelTo[ForBuilding] = s;
         if (s < upkeep) for (int p = 0; p < kPlants; ++p) capacity_[p] -= mul(capacity_[p] / 250, upkeep - s, upkeep);
         s = std::max<int64_t>(0, s - upkeep);
+        // New works he has asked for come before the rest of what is built: ours, half of the steel that is left over from repairs for the first of them, half of the rest for the next.
+        for (auto& k : works_) if (k.kind == Work::Floor && k.done < 0 && k.made < k.amount) {
+            const int64_t cost = std::max<int64_t>(1, D.get("cost_floor")), n = std::min(k.amount - k.made, s / 2 / cost);
+            s -= n * cost, k.made += n, floorComing_[std::clamp<int64_t>(D.get("lead_floor"), 1, kAhead) - 1][k.what] += n;
+            if (k.made >= k.amount) k.from = dayOf(dateOfMonth(month + int(D.get("lead_floor"))));        // the day the last of it is up
+        }
         const int64_t w = std::max<int64_t>(1, sum(policy.invest, kPlants + 1));
         for (int p = 0; p < kPlants; ++p) {
             const std::string id = std::string(p == 0 ? "mines" : p == 1 ? "oremines" : p == 2 ? "steelworks" : p == 3 ? "synthetic" : p == 4 ? "refinery" : p == 5 ? "buna" : p == 6 ? "smelters" : "powder");
@@ -317,12 +323,14 @@ void Economy::monthBegins() {
     // Floor moves between shops: what is moved stands idle for months, and some of it does not fit the new work. A branch
     // can only take in as much as its foremen, tools and buildings allow.
     {
-        const int64_t all = sum(floor_, kShops), w = std::max<int64_t>(1, sum(policy.floor, kShops));
+        int64_t own[kShops] = {};                               // what he has had built for one shop stays there
+        for (auto& k : works_) if (k.kind == Work::Floor) own[k.what] += k.made;
+        const int64_t all = std::max<int64_t>(0, sum(floor_, kShops) - sum(own, kShops)), w = std::max<int64_t>(1, sum(policy.floor, kShops));
         int64_t gap[kShops], shed[kShops], free = 0, lack = 0;
         for (int s = 0; s < kShops; ++s) {
             int64_t coming = 0;
             for (auto& m : floorComing_) coming += m[s];
-            gap[s] = mul(all, int64_t(policy.floor[s]) * (1000 + urgency(policy, D, s)) / 1000, w) - floor_[s];
+            gap[s] = mul(all, int64_t(policy.floor[s]) * (1000 + urgency(policy, D, s)) / 1000, w) + own[s] - floor_[s];
             free += shed[s] = gap[s] < 0 ? std::min(-gap[s], part(floor_[s], D.get("floor_move_most"))) : 0;
             const int64_t room = std::max<int64_t>(0, part(part(floor_[s], D.get("floor_grow_most")) + D.get("floor_grow_least"), 1000 + 2 * urgency(policy, D, s)));
             lack += gap[s] = std::clamp<int64_t>(gap[s] - coming, 0, s == CivilShop ? all : room);
@@ -337,12 +345,12 @@ void Economy::monthBegins() {
     // New models: the shop is laid out again, and the first pieces come slowly.
     for (int s = 0; s < kShops; ++s) {
         int64_t w = 0, freed = 0, lack = 0, gap[kDesigns] = {};
-        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= day_) w += policy.mix[i];
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= day_) w += weight(i);
         for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s) {
             tooled_[i] += tooling_[i][0];
             for (int k = 0; k < 5; ++k) tooling_[i][k] = tooling_[i][k + 1];
             tooling_[i][5] = 0;
-            int64_t target = w > 0 && D.designs[i].from <= day_ ? mul(1000, policy.mix[i], w) : 0, on = tooled_[i] + sum(tooling_[i], 6);
+            int64_t target = w > 0 && D.designs[i].from <= day_ ? mul(1000, weight(i), w) : 0, on = tooled_[i] + sum(tooling_[i], 6);
             if (tooled_[i] > target) { int32_t cut = int32_t(std::min<int64_t>(tooled_[i] - target, 250)); tooled_[i] -= cut, freed += cut; }
             else gap[i] = std::max<int64_t>(0, target - on), lack += gap[i];
         }
@@ -656,7 +664,7 @@ void Economy::shops(int dim) {
             use(Copper, part(n, copper)), use(Aluminium, part(n, g.aluminium)), use(Rubber, part(n, g.rubber));
             made_[i] += n;
             if (g.build) { building_[i][std::min(13, g.build)] += n, now_.begun[i] += n; continue; }
-            now_.built[i] += n;
+            now_.built[i] += n, built(int(i), n);
             if (g.kind == Locomotive || g.kind == Wagon) ;      // counted into the railway at the end of the month
             else if (g.kind != CivilGoods) depot_[i] += n;
         }
@@ -666,7 +674,7 @@ void Economy::shops(int dim) {
     int left = dim - dateOf(day_).day + 1;                      // ships are handed over through the month
     for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].build) {
         int64_t n = building_[i][0] / left;
-        building_[i][0] -= n, depot_[i] += n, now_.built[i] += n;
+        building_[i][0] -= n, depot_[i] += n, now_.built[i] += n, built(int(i), n);
     }
 }
 
@@ -808,21 +816,27 @@ void Economy::troops(const Demand&, Supply& s, int) {
         for (int64_t& k : kept) k = part(std::max<int64_t>(0, k), policy.olds);
     }
     const int64_t pace = peace_.on ? std::clamp<int64_t>(led() * 10 / 7, 500, 1000) : 1000;
-    for (size_t n = 0; n < formations_.size(); ++n) {
+    std::vector<int> row;                                       // his own first, as he has ranked them: they need not wait for what is kept back
+    for (auto& k : works_) if (k.done < 0 && k.formation >= 0) row.push_back(k.formation);
+    const size_t his = row.size();
+    for (size_t n = 0; n < formations_.size(); ++n) if (!his || std::find(row.begin(), row.begin() + long(his), int(n)) == row.begin() + long(his)) row.push_back(int(n));
+    for (size_t at = 0; at < row.size(); ++at) {
+        const size_t n = size_t(row[at]);
+        const int64_t held = at < his ? 0 : 1;
         Formation& f = formations_[n];
         const Type& t = D.types[size_t(f.type)];
         const Pattern& w = D.patterns[size_t(f.pattern)];
         if (f.stage == Formation::Field && (day_ - D.begins) % 5 == 0 && f.trained < t.weeks * 7) ++f.trained;    // what the front teaches, at a price: see Replay
         if (f.stage != Formation::Forming && f.stage != Formation::Refit) continue;
         const bool stored = peace_.on && t.wave;
-        int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({full(w) - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept) / 3, std::max(1, w.men / 10)}));
+        int64_t men = stored ? 0 : std::max<int64_t>(0, std::min<int64_t>({full(w) - f.men, t.air ? w.men : std::max<int64_t>(0, ready_ - menKept * held) / 3, std::max(1, w.men / 10)}));
         f.men += int32_t(men);
         if (!t.air) ready_ -= men;
         int64_t need = 0, have = 0;                             // counted in marks, so that a tank weighs more than a rifle
         for (int k = 0; k < kKinds; ++k) if (w.need[k]) {
             int64_t full = int64_t(w.need[k]) * 1000, lack = full - f.have[k], depot = 0, worth = 0;
             for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].kind == k) depot += depot_[i], worth = D.designs[i].price;
-            depot = std::max<int64_t>(0, depot - kept[k]);
+            depot = std::max<int64_t>(0, depot - kept[k] * held);
             int64_t by[kDesigns] = {}, g = lack > 0 ? issue(Kind(k), std::min({lack, full / 10 + 1000, depot / 4}), by) : 0;
             for (size_t i = 0; i < D.designs.size(); ++i) fielded_[i] += by[i];
             f.have[k] += g;
@@ -915,6 +929,7 @@ int Economy::daysLeft(int n) const {
 Supply Economy::day(const Demand& demand) {
     const Date date = dateOf(day_);
     const int dim = daysIn(date.year, date.month);
+    if (!works_.empty()) arrange();
     if (date.day == 1) monthBegins();
     Supply s;
     railway(demand, dim);
@@ -922,6 +937,7 @@ Supply Economy::day(const Demand& demand) {
     shops(dim);
     fronts(demand, s, dim);
     troops(demand, s, dim);
+    if (!works_.empty()) worked();
     // Bread: the grain in the barns is spread over the days to the next harvest.
     // Foreign workers and prisoners are given less than Germans, the forces more: both on top of the people of 1939.
     int64_t need = part(data->get("grain_need"), peace_.people) / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
@@ -1053,7 +1069,7 @@ int64_t urgency(const Policy& policy, const Data& D, int use) {
     int n = 0;
     bool this_ = false;
     for (int i = 0; i < kProgrammes; ++i) if (policy.urgent >> i & 1) ++n, this_ |= of[i] == use;
-    return this_ ? D.get("urgent_share") / n / n : 0;
+    return (this_ ? D.get("urgent_share") / n / n : 0) + policy.first[use];
 }
 int64_t Economy::appetite(Shop s) const {
     const Data& D = *data;
@@ -1224,6 +1240,7 @@ uint64_t Economy::hash() const {
     Hasher h;
     Economy c = *this;
     c.visit(h);
+    if (!c.works_.empty()) h.list(c.works_);
     return h.h;
 }
 // Models, divisions, regions and decisions are kept by their place in the tables: a save made with other tables means something else.
@@ -1248,6 +1265,7 @@ std::vector<uint8_t> Economy::save() const {
     w.raw(&key, 1);
     Economy c = *this;
     c.visit(w), w.list(c.months_), w.raw(&c.now_, 1);           // the books last: they are for reading, not for reckoning
+    if (!c.works_.empty()) w.list(c.works_);                    // only a player has any, and files from before there were any have none
     return w.out;
 }
 bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d) {
@@ -1257,7 +1275,10 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     uint64_t key = 0;
     if (r.raw(&key, 1); !r.ok || key != tables(*e.data)) return false;
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
+    if (r.ok && r.at < bytes.size()) r.list(e.works_);
     if (!e.peace_.on && e.data->war) e.data = e.data->war;
+    for (auto& w : e.works_) r.ok = r.ok && w.kind >= 0 && w.kind < Work::kWorks && w.what >= 0 && size_t(w.what) < (w.kind <= Work::Turn ? e.data->types.size() : w.kind == Work::Pieces ? e.data->designs.size() : size_t(kShops)) && w.formation < int(e.formations_.size());
+    e.arrange();
     if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.flow_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
     *this = std::move(e);
     return true;

@@ -207,6 +207,30 @@ std::vector<int> Battle::seize(int index, const Chance& c, bool his) {
     return go;
 }
 
+// And where he does not stand thick the guns are not silent for all that: on whoever has been seen nearest to our men, one place after another, as long as they have two thirds of their shells. The rest is for when he comes.
+// Whoever calls for them meanwhile gets them; only what is firm, or what the player has ordered, holds them to one place.
+void Battle::busy(int index) {
+    const Headquarters& h = headquarters[size_t(index)];
+    if (std::any_of(fires.begin(), fires.end(), [&](const FireTask& f) { return f.side == h.side && f.by == index && !f.smoke && f.end > tick; })) return;
+    int full = 0, left = 0;
+    std::vector<const Company*> guns, men;
+    for (int n : h.battalions) for (int i : battalions[size_t(n)].companies) if (const Company& c = companies[size_t(i)]; effective(c)) {
+        if (types[c.type].branch != Branch::Artillery) { men.push_back(&c); continue; }
+        if (c.arms[0] <= 0 || !laid(c)) continue;
+        full += capacity(c, 0) + 1000, left += c.ammo[0] + c.reserve, guns.push_back(&c);
+    }
+    if (guns.empty() || left * 3 < full * 2) return;
+    const Company* mark = nullptr;
+    float least = 40000;                                        // decimetres
+    for (int j : work_.known) if (const Company& e = companies[size_t(j)]; e.side != h.side && !e.gone() && !(e.knownAs >= 0 && armoured(e)) && e.seen >= 600 && tick - e.knownTick <= 15 && tooNear(h.side, e.knownX / 10, e.knownY / 10) < 0) {
+        float d = 1e9f;
+        for (const Company* c : men) d = std::min(d, std::hypot(float(c->x - e.knownX), float(c->y - e.knownY)));
+        if (d < least || (d == least && mark && e.id < mark->id)) least = d, mark = &e;
+    }
+    if (!mark || std::none_of(guns.begin(), guns.end(), [&](const Company* c) { return std::hypot(float(c->x - mark->knownX), float(c->y - mark->knownY)) < 10 * float(weapons[types[c->type].group[0].weapon].range); })) return;
+    fires.push_back({h.side, tick + 8, tick + 23, mark->knownX / 10, mark->knownY / 10, false, index});
+}
+
 // Every five minutes, for a staff that leads. What the player keeps in his own hand it leaves there: he is asked.
 void Battle::reserves(int index) {
     Headquarters& h = headquarters[size_t(index)];
@@ -231,7 +255,7 @@ void Battle::barrage(int index) {
     struct Man { float x, y; uint32_t id; };
     std::vector<Man> all;
     for (const Company& e : companies) if (e.side != h.side && effective(e) && !armoured(e) && e.seen >= 600 && e.knownTick >= 0 && tick - e.knownTick <= 5 && e.dug < 300 && !e.works) all.push_back({float(e.knownX) / 10, float(e.knownY) / 10, e.id});
-    if (int(all.size()) < kThick) return;
+    if (int(all.size()) < kThick) return busy(index);
     std::sort(all.begin(), all.end(), [](const Man& a, const Man& b) { return a.id < b.id; });
     int most = 0;
     float bx = 0, by = 0;
@@ -241,13 +265,14 @@ void Battle::barrage(int index) {
         for (const Man& f : all) if (std::hypot(f.x - e.x, f.y - e.y) < kClose) ++n, x += f.x, y += f.y;
         if (n > most) most = n, bx = x / float(n), by = y / float(n);
     }
-    if (most < kThick || std::hypot(bx - float(h.goalX), by - float(h.goalY)) > 8000) return;
+    if (most < kThick) return busy(index);
+    if (std::hypot(bx - float(h.goalX), by - float(h.goalY)) > 8000) return;
     for (const FireTask& f : fires) if (f.side == h.side && !f.smoke && f.end > tick && std::hypot(float(f.x) - bx, float(f.y) - by) < 900) return;       // somebody has asked for it
     if (nearby(int32_t(bx * 10), int32_t(by * 10), 3300, 3300, [&](int, const Quick& q) { return q.side == uint8_t(h.side) && !(q.flags & fGone); })) return;
     int guns = 0;
     for (int n : h.battalions) for (int i : battalions[size_t(n)].companies) if (const Company& c = companies[size_t(i)]; types[c.type].branch == Branch::Artillery && effective(c) && laid(c) && c.arms[0] > 0 && c.ammo[0] > 100) guns += std::hypot(float(c.x) / 10 - bx, float(c.y) / 10 - by) < float(weapons[types[c.type].group[0].weapon].range);
     if (!guns) return;
-    fires.push_back({h.side, tick + 8, tick + 23, int32_t(bx), int32_t(by), false, index});
+    fires.push_back({h.side, tick + 8, tick + 23, int32_t(bx), int32_t(by), false, index, false, true});
     events.push_back({tick, h.name + ": all guns where they stand thick", -1, -1, int(h.side), int32_t(bx), int32_t(by)});
 }
 

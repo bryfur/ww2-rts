@@ -284,7 +284,7 @@ void Battle::aim(int i, float share, int only) {
         // A battery that has been laid on a place by name fires there, in the battles a player has asked for, and answers nobody else who calls: whoever comes at another battalion meanwhile comes without its shells.
         // Only what it sees itself, near by, it still fires at.
         bool laidOn = false;
-        if (keen && serving && !a.moving && a.ammo[0] > 0) for (size_t k = size_t(asked_); k < wanted_.size() && !laidOn; ++k) if (const Fire& f = wanted_[k]; f.side == a.side) laidOn = std::hypot(float(f.x - a.x / 10), float(f.y - a.y / 10)) < float(weapons[ty.group[0].weapon].range) && (!f.smoke || weapons[ty.group[0].weapon].smoke);
+        if (keen && serving && !a.moving && a.ammo[0] > 0) for (size_t k = size_t(asked_); k < wanted_.size() && !laidOn; ++k) if (const Fire& f = wanted_[k]; f.side == a.side && f.firm) laidOn = std::hypot(float(f.x - a.x / 10), float(f.y - a.y / 10)) < float(weapons[ty.group[0].weapon].range) && (!f.smoke || weapons[ty.group[0].weapon].smoke);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
             const Weapon& wp = weapons[arms[g].weapon];

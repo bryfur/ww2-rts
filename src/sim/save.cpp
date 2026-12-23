@@ -47,7 +47,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); if (a.version >= 17) all(t.his, t.home); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
-    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); if (a.version >= 17) all(f.by, f.his); }); };
+    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); if (a.version >= 17) all(f.by, f.his, f.firm); }); };
     auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); if (a.version >= 10) all(s.picked, s.sentX, s.sentY); }); };
 
     a.text(scene), all(tick, seed, without);
@@ -117,7 +117,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
     a.list(events, [&](Event& e) { all(e.tick, e.battalion, e.company, e.side, e.x, e.y), a.text(e.text); });
     if (a.version >= 2) {
         all(beat, beats, asked_);
-        a.list(wanted_, [&](Fire& f) { all(f.side, f.x, f.y, f.spread, f.smoke, f.share); });
+        a.list(wanted_, [&](Fire& f) { all(f.side, f.x, f.y, f.spread, f.smoke, f.share); if (a.version >= 17) a.number(f.firm); });
         a.list(volleys, [&](Volley& v) { all(v.shooter, v.target, v.weapon, v.men, v.noise, v.flank, v.left, v.x, v.y, v.spread); });
         a.list(landing, [&](Hit& t) { all(t.shooter, t.target, t.weapon, t.kind, t.wrecked, t.crew, t.in); });
     }

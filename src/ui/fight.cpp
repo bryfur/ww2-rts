@@ -106,7 +106,7 @@ void Ui::moments(const app::Game& g) {
     }
     for (const Strike& s : plans.strikes) if (s.side == g.player && s.tick > b.tick && !s.picked) { put({Moment::Raid, s.tick, "Dive bombers", {g.scene.x + s.x, g.scene.y + s.y}, -1, s.x, s.y, 0, size_t(s.tick) * 8 + 7}); break; }
     const FireTask* fire = nullptr;
-    for (const FireTask& f : plans.fires) if (f.side == g.player && !f.smoke && f.start > b.tick && (!fire || f.start < fire->start)) fire = &f;
+    for (const FireTask& f : plans.fires) if (f.side == g.player && !f.smoke && (f.his || f.firm) && f.start > b.tick && (!fire || f.start < fire->start)) fire = &f;
     if (fire) put({Moment::Fire, fire->start, "Our guns open", {g.scene.x + fire->x, g.scene.y + fire->y}, -1, fire->x, fire->y, 0, size_t(fire->start) * 8});
     std::stable_sort(w.all.begin(), w.all.end(), [](const Moment& a, const Moment& c) { return (a.at >= 0) != (c.at >= 0) ? a.at < 0 : a.at < 0 ? a.weight > c.weight : a.at < c.at; });
     // A thing that has been gone for ten minutes is a new one when it comes again.
@@ -184,8 +184,8 @@ std::string Ui::shoots(const app::Game& g, int minutes) const {
         const int unit = g.stands[0].ids[size_t(i)] / app::Stand::kIds;
         if (size_t(unit) >= g.war->units.size()) continue;
         const auto& u = g.war->units[size_t(unit)];
-        const int brought = g.war->shellsIn(u, std::clamp(minutes * 10 - 200, 0, int(u.ammo)), 12) / 10;       // of its hundred minutes in the column
-        return s + (brought < 10 ? "; the columns bring next to nothing in a night. " : brought < 20 ? "; the columns bring half of one in a night, when the fight is over. " : "; the columns bring " + word(brought / 20) + " in a night, when the fight is over. ");
+        const int brought = g.war->shellsIn(u, std::min<int>(u.ammo, 500), 12) / 10;       // of its hundred minutes in the column, once half of that is gone
+        return s + (brought < 10 ? "; the columns can bring next to nothing in a night. " : brought < 20 ? "; the columns can bring half of one in a night, when the fight is over. " : "; the columns can bring " + word(brought / 20) + " in a night, when the fight is over. ");
     }
     return s + ". ";
 }

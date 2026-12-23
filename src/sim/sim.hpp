@@ -202,7 +202,7 @@ struct Battalion {                                              // or a regiment
 };
 
 // Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
-struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; int by = -1; bool his = false; };       // by: the headquarters that asked for it; his: the player did, and nobody but he takes it away
+struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; int by = -1; bool his = false, firm = false; };       // by: the headquarters that asked for it; his: the player did, and nobody but he takes it away; firm, or his: the batteries fire there and answer nobody else
 // Dive bombers over a point at a certain minute.
 struct Strike {                                                  // a raid of dive bombers
     Side side; int tick; int32_t x, y; int aircraft;            // where they were sent; once they have picked their mark, that
@@ -598,7 +598,7 @@ private:
     enum : uint8_t { fGone = 1, fEffective = 2, fHard = 4, fGuns = 8, fFired = 16, fMoving = 32, fRouted = 64 };
     struct Quick { int32_t x, y; int16_t seen, suppression; uint8_t side, flags, reach, heed; };        // heed: 1 it is held, or orders or a word are on their way; 2 it attacks
     // Where shells are wanted this minute; from `asked_` on, by order. Worked out as the minute begins, and kept until it ends.
-    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; };       // share: attacking companies, hundredths
+    struct Fire { Side side; int32_t x, y; int spread; bool smoke; int share; bool firm = false; };       // share: attacking companies, hundredths
     std::vector<Fire> wanted_;
     int asked_ = 0;
     // Scratch space, worked out from the state above. Copies of a battle start without it.
@@ -712,7 +712,7 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
-    void reserves(int index), barrage(int index);               // reserve.cpp
+    void reserves(int index), barrage(int index), busy(int index);               // reserve.cpp
     void byHand(int battalion);
     Option everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only, int32_t* place) const;
     bool occupy(int index);

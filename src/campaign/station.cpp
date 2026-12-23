@@ -138,7 +138,7 @@ void Campaign::settle(int i) {
         const bool walls = barracksAt(u.cell) || u.cell == u.district;
         u.camp = u.cell, u.bound = -1, u.tents = !walls;
         if (u.camp == u.district) u.district = -1, u.tents = false;
-        if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " has its garrison " + (walls ? "in " : "in tents and requisitioned houses at ") + place(u.cell) + " now", true).unit = i;
+        if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " has its garrison " + (walls ? "" : "in tents and requisitioned houses ") + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + " now", true).unit = i;
     } else if (u.camp >= 0 && ground->apart(u.cell, u.camp) <= 1 && u.cell != u.camp) put(i, u.camp);
     u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0;
     if (u.afoot) u.afoot = false, u.state = State::Mobilising, u.home = true, u.mission = Mission::Stand, u.dug = 0;         // and if they have been called meanwhile, they are waiting there

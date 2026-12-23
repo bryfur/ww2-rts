@@ -14,9 +14,9 @@ static std::string plural(int n, const char* one) { return say("%d %s%s", n, one
 static std::string kilometresEach(float km, float battalions) { return battalions < 0.5f ? "hardly anybody" : km / battalions >= 9.5f ? say("%.0f km", km / battalions) : say("%.1f km", km / battalions); }
 
 // Whoever sees it, by their capitals: "Berlin and Rome will see it."
-static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>& all) {
+static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>& all, bool already = false) {
     std::vector<std::string> who, answers;
-    for (auto& w : all) if (w.then > w.now) {
+    for (auto& w : all) if (already ? w.now >= 30 : w.then > w.now) {
         std::string name = c.nations[w.nation].name;
         for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = t.name;
         who.push_back(name);
@@ -24,6 +24,7 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
     }
     if (who.empty()) return "";
     auto list = [](const std::vector<std::string>& v) { std::string s; for (size_t i = 0; i < v.size(); ++i) s += (i ? i + 1 == v.size() ? " and " : ", " : "") + v[i]; return s; };
+    if (already) return list(who) + (who.size() == 1 ? " sees it." : " see it.");
     return list(who) + " will see it" + (answers.empty() ? "." : answers.size() == who.size() ? ", and may call up covering troops too." : "; " + list(answers) + " may call up covering troops too.");
 }
 
@@ -98,12 +99,12 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     const int n = int(lodge_.units.size());
     auto day = [](int hour) { std::string d = dateOf(hour / 24); return d.substr(0, d.rfind(' ')); };
     const std::string who = n == 1 ? bare(c.units[size_t(lodge_.units[0])].name) : plural(n, "division");
-    const auto words = p.wrap(who + " to " + c.place(lodge_.to) + (n > 1 ? " and the towns about it." : ".") , 14, inner);
+    const auto words = p.wrap(who + " to " + (c.place(lodge_.to)[0] >= 'a' ? "a place " : "") + c.place(lodge_.to) + (n > 1 ? " and the towns about it." : ".") , 14, inner);
     std::vector<std::pair<std::string, std::string>> rows;
     rows.push_back({"There", lodge_.first / 24 == lodge_.last / 24 ? day(lodge_.first) : day(lodge_.first) + " to " + day(lodge_.last)});
     if (lodge_.trains) rows.push_back({"Trains", say("%d", lodge_.trains) + (c.books(g.nation) ? say(", %d wagon-days", lodge_.wagons) : std::string())});
     rows.push_back({"Roof", lodge_.barracks == n ? "barracks" : !lodge_.barracks ? "tents, requisitioned houses" : say("%d in barracks, %d in tents", lodge_.barracks, n - lodge_.barracks)});
-    rows.push_back({"Its reservists, if called", lodge_.later < 12 ? "as soon as before" : lodge_.later < 36 ? "up to a day later" : say("up to %d days later", (lodge_.later + 12) / 24)});
+    rows.push_back({n == 1 ? "Its reservists, if called" : "Reservists, if called", lodge_.later < 12 ? "as soon as before" : lodge_.later < 36 ? "up to a day later" : say("up to %d days later", (lodge_.later + 12) / 24)});
     if (!lodge_.stay.empty()) rows.push_back({"Stay behind", lodge_.stay.size() == 1 ? bare(c.units[size_t(lodge_.stay[0])].name) : say("%zu, works and frontier troops", lodge_.stay.size())});
     const auto seen = lodge_.seen.empty() ? std::vector<std::string>{} : p.wrap(lodge_.seen, 13.5f, inner);
     const float h = (46 + float(words.size()) * 17 + 6 + float(rows.size()) * 22 + (seen.empty() ? 0 : 8 + float(seen.size()) * 16) + 48) * s;
@@ -139,7 +140,7 @@ const std::vector<std::string>& Ui::thinness(const app::Game& g, const std::vect
     const Campaign& c = *g.war;
     static const std::vector<std::string> none;
     if (c.war(g.nation) || d.stance != Stance::Hold || (!d.against && d.line.empty())) return none;
-    std::vector<int64_t> key{c.hour, c.version, int64_t(d.against), d.from, d.to};
+    std::vector<int64_t> key{c.hour, int64_t(pencils_.size()), c.version, int64_t(d.against), d.from, d.to};
     key.insert(key.end(), d.line.begin(), d.line.end()), key.insert(key.end(), staffs.begin(), staffs.end());
     if (key == thinFor_) return thin_;
     thinFor_ = std::move(key), thin_.clear();
@@ -154,9 +155,11 @@ const std::vector<std::string>& Ui::thinness(const app::Game& g, const std::vect
     if (called < 1 && waves > 2) s += ", " + kilometresEach(float(km), c.battalions(staffs, 1)) + " after a partial call-up";
     if (called + 1 < waves) s += ", " + kilometresEach(float(km), c.battalions(staffs, waves - 1)) + " after a full one";
     thin_.push_back(s + ".");
-    std::vector<std::pair<int, int32_t>> there;
-    for (int h : staffs) for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) there.push_back({i, line[line.size() / 2]});
-    if (const std::string seen = seers(c, c.witnesses(there)); !seen.empty()) thin_.push_back(seen);
+    std::vector<std::pair<int, int32_t>> there;                 // each to the nearest place of it, as they will be told
+    const bool held = std::all_of(staffs.begin(), staffs.end(), [&](int h) { const Hq& q = c.hqs[size_t(h)]; return !pencils_.count(h) && c.painted(q) && q.running.against == d.against && q.running.line == d.line; });
+    auto near = [&](int32_t cell) { int32_t best = line[0]; for (int32_t q : line) if (c.ground->metres(q, cell) < c.ground->metres(best, cell)) best = q; return best; };
+    if (!held) for (int h : staffs) for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) there.push_back({i, near(u.cell)});
+    if (const std::string seen = seers(c, c.witnesses(there), held); !seen.empty()) thin_.push_back(seen);
     return thin_;
 }
 }  // namespace ui

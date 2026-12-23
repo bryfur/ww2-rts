@@ -1,6 +1,6 @@
 # start: --front
-# An army in peace (docs/campaign.md, "His army in peace"). France, January 1936: a division gets another garrison, an army goes to the German border and lies there thin, an
-# attack is prepared; months go by; called up in a crisis the front thickens. For ww2 --front --play with WW2_SAVES naming an empty folder.
+# An army in peace (docs/campaign.md, "His army in peace"). France, January 1936: an army gets other garrisons, and is let be; it goes to the German border and lies there
+# thin, an attack is prepared; March comes, and what is called up joins it there. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:Before_the_war
 click @choose:FR
@@ -11,38 +11,70 @@ try @read:away
 wait 0.3
 try @tonight:away
 wait 0.3
-key Escape
-# One division: from Rennes to Nancy, with the right button.
+# Another garrison: about Nancy.
 look 3.0:48.3 900000
 wait 0.5
-shot peace0
-click @army:2nd_Field_Army
+click @army:4th_Field_Army
 wait 0.4
-shot peace1
 key m
 wait 0.2
-click 760 330
-expect garrison: [0-9]+ divisions to
+click 800 370
+expect garrison: [0-9]+ divisions? to
 meet @button:Garrison
-shot peace2
+wait 0.3
+shot peace1
 click @button:Drop
 no @button:Garrison
-# The army along the German border.
-key z
-wait 0.2
-look 6.8:48.9 620000
+# The army of the east along the German border.
+click @army:2nd_Field_Army
+wait 0.3
+look 6.6:48.9 620000
 wait 0.5
+meet @brush:front
+click @brush:front
+wait 0.2
 stroke 6.2:49.45 7.4:49.15 8.1:48.95 held
 wait 0.3
-shot peace3
+shot peace2
 lift
 expect painted: front, [0-9]+ km, a battalion for [0-9.]+ km
-meet @button:Start
-shot peace4
-click @button:Start
+meet @button:Approve
+wait 0.2
+shot peace2b
+click @button:Approve
 expect directive
 # And what it is to do when the war comes.
-key x
-click 760 250
+click @brush:attack
+wait 0.2
+stroke 6.75:49.55 7.3:49.4 7.9:49.25
+expect painted:
 wait 0.3
+shot peace3
+meet @button:Approve
+click @button:Approve
+expect directive
+# The other army changes its garrisons after all.
+click @army:4th_Field_Army
+wait 0.3
+key m
+wait 0.2
+click 560 420
+meet @button:Garrison
+click @button:Garrison
+expect garrison signed
+key 4
+key space
+until 200:00 later
+wait 0.5
+shot peace4
+click @army:2nd_Field_Army
+wait 0.5
 shot peace5
+key Home
+wait 0.5
+days 1900:00
+try @read:away
+click @army:2nd_Field_Army
+look 6.6:48.9 620000
+wait 1
+shot peace6

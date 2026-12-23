@@ -593,6 +593,12 @@ public:
     Reply considerRest(int unit) const;
     Reply rest(int unit);
     bool resting(int unit) const;                               // at that, or being turned into another kind
+    // His programmes (nation::Work): the economy knows what they need, the map where they stand. A new division gets a number nobody has or will have.
+    int build(uint8_t nation, nation::Work w);                  // its id, -1: it cannot be begun
+    std::vector<int> depots(uint8_t nation) const;              // squares of the towns where a division can be raised, the best first
+    int number(uint8_t nation, int type) const;                 // the next free one
+    std::vector<nation::Work> turnable(uint8_t nation) const;   // his divisions that could become another kind today, each with the type
+    std::string townAt(int cell) const;                         // the name of the town on that square, "" without one
     Progress progress(int unit) const;
     // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
     // This country fights no more: its men go home (`home`) or into captivity, and what each side holds it keeps.

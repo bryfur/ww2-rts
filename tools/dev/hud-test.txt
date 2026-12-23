@@ -36,9 +36,12 @@ shot hud5
 key Escape
 wait 0.3
 click @hud:books
+expect what we are building
+wait 1.5
+shot hud6
+click @build:books
 expect books of
 wait 0.5
-shot hud6
 key Escape
 wait 0.5
 click @view:supply

@@ -88,6 +88,7 @@ std::vector<Question> open(const Economy& e) {
 }
 
 void write(Question& q, const Economy& e, const Demand& daily) {
+    if (q.kind >= Question::Trains) return writeWinter(q, e, daily);
     const Data& d = *e.data;
     const Month& m = e.months().back();
     auto thousand = [](int64_t kg) { const int64_t u = kg < 100000000 ? 1000000 : 10000000; return number((kg + u / 2) / u * (u / 1000)); };       // tonnes, rounded
@@ -179,6 +180,11 @@ void answer(Economy& e, const Question& q, int which) {
     if (which < 0 || size_t(which) >= q.answers.size()) return;
     const auto& a = q.answers[size_t(which)];
     e.settle(q.code);
+    if (q.kind >= Question::Trains) {                           // so much more or less of what would hold: his programmes and history's plan go on under it
+        for (auto& k : a.keys) tilt(e, k.first, int(k.second), a.until);
+        for (auto k : a.echoes) k.code = q.code, k.answer = which, e.expect(k);
+        return;
+    }
     for (auto& k : a.keys) {
         if (which > 0) decree(e, k.first, k.second, a.until);   // history's decision for it does not count so long
         else e.rule(k.first, k.second);

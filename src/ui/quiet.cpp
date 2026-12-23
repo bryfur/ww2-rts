@@ -18,7 +18,7 @@ void Ui::runDays(app::Game& g) {
         g.paused = true, sound::play(sound::Cue::Telephone), g.report("next: first " + q.title);
         return;
     }
-    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = false;       // what he was reading is read
+    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = works_.open = false;       // what he was reading is read
     run_ = {}, run_.on = true, run_.from = run_.seen = c.hour, run_.news = news_.size(), run_.shown = g.minutes() / 1440;
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) run_.asked.insert(q.id);
     if (quiet_.war() != &c || quiet_.at() != c.hour) quiet_.begin(c, g.nation);
@@ -108,7 +108,7 @@ bool Ui::daysSlip(Paint& p, app::Game& g) {
     if (!run_.on) return false;
     const double now = g.minutes() / 1440;
     run_.shown += (now - run_.shown) * (1 - std::exp(-9.0 * std::max(double(p.v.dt), 1e-3)));
-    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s;
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s + under_;
     std::vector<const News*> last;                              // the newest below
     for (size_t i = news_.size(); i-- > run_.news && last.size() < 3;) if (news_[i].weight > 0) last.insert(last.begin(), &news_[i]);
     run_.lines = std::max(run_.lines, last.size());

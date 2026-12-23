@@ -1,4 +1,5 @@
 // Checks of the war economy. Returns 0 when all is well.
+#include "nation/build.hpp"
 #include "nation/compare.hpp"
 #include "nation/papers.hpp"
 #include <algorithm>
@@ -801,6 +802,104 @@ int main(int, char** argv) {
         for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "powers.tsv", "events_history.tsv", "choices_history.tsv"})
             rows(n, [&](const std::string& h, const std::string& v, const std::string& s) { if (h == "source") ++figures, check(v == "fit" || v == "history.tsv" || keys.count(v), std::string(n) + " names no known source: " + s); });
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
+    }
+
+    // Programmes of the player: the day they are promised for is the day they are finished, the order counts, nothing comes from nowhere, and without one nothing is different.
+    for (const char* land : {"DE", "FR", "GB", "DE36", "FR36"}) {
+        const std::string id = land;
+        const bool early = id.size() > 2;
+        Files g;
+        check(load(id.starts_with("DE") ? folder : folder + "/../countries/" + id.substr(0, 2) + "/economy", g, error, early ? "1936-01-01" : "1939-09-01"), id + ": files for the programmes");
+        Economy e;
+        e.policy = g.start, e.begin(g.data);
+        Replay replay(g);
+        Demand last;
+        const int day = early ? dayOf({1936, 10, 3}) : dayOf({1939, 10, 3});
+        while (e.today() < day) last = replay.day(e), e.day(last);
+        const auto all = wants(e);
+        check(all.size() >= 7, id + ": there is something to want");
+        for (auto& w : all) for (auto& k : w.of) {
+            const std::string t = title(*g.data, k);
+            check(!t.empty() && (k.kind > Work::Turn || (g.data->types[size_t(k.what)].id != "garrison" && g.data->types[size_t(k.what)].id != "static")), id + ": " + t + " may be asked for");
+        }
+        auto pick = [&](const char* group) { for (auto& w : all) if (w.group == group) return w.of[0]; check(false, id + " has " + group); return Work{}; };
+        // What is foreseen is what comes, as long as the fronts ask for what they asked for.
+        Economy a = e;
+        const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shells laid by"));
+        check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
+        const Outlook o = foresee(g, a, true, 365, last);
+        check(o.day(tanks) > day && o.day(division) > day && (early || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
+        Economy run = a, half;
+        for (int i = 0; i < 365; ++i) {
+            decide(g, run), run.day(usual(run, last));
+            if (i == 40) { check(half.load(run.save(), run.data) && half.hash() == run.hash() && half.works().size() == run.works().size(), id + ": programmes are saved"); run = half; }
+        }
+        for (auto& w : run.works()) check(w.done == o.day(w.id), id + ": " + title(*g.data, w) + " comes on the day it was promised for");
+        for (auto& w : run.works()) if (w.kind == Work::Raise) check(run.formations()[size_t(w.formation)].stage == Formation::Field && run.formations()[size_t(w.formation)].men > 0, id + ": the division stands");
+        // The first is served first. With steel in short supply each pays for the other.
+        Economy b = e;
+        Work first = pick("Tanks"), second = pick("Aircraft");
+        first.amount *= 2, second.amount *= 2;
+        const int one = b.start(first), two = b.start(second);
+        const Outlook before = foresee(g, b, true, 365, last);
+        b.rank(two, -1);
+        const Outlook after = foresee(g, b, true, 365, last);
+        check(b.works()[0].id == two && after.day(two) >= 0 && (before.day(two) < 0 || after.day(two) <= before.day(two)) && (after.day(one) < 0 || after.day(one) >= before.day(one) - 3), id + say(": who is first is not later: %.0f and %.0f days", after.day(two) - day, before.day(two) - day) + say(", the other %.0f and %.0f", after.day(one) - day, before.day(one) - day));
+        const Outlook none = foresee(g, e, true, 365, last);
+        const int alone = itself(e, none, first);
+        check(alone < 0 || (before.day(one) >= 0 && before.day(one) <= alone + (early ? 15 : 2)), id + say(": put first it is not later than by itself: %.0f and %.0f days", before.day(one) - day, alone - day));
+        // Stopped, all is as if it had never been begun, but for what was moved.
+        Economy c2 = e;
+        const int64_t men = c2.trained() + c2.field();
+        const int x = c2.start(pick("Infantry division"));
+        c2.stop(x);
+        check(c2.works().empty() && c2.trained() + c2.field() == men, id + ": a division stopped at once costs nobody");
+        Economy d2 = e;
+        for (int i = 0; i < kPlaces; ++i) check(d2.start(pick("Infantry division")) > 0, id + ": five at a time");
+        check(d2.start(pick("Shells laid by")) < 0, id + ": and no sixth");
+        const Outlook five = foresee(g, d2, true, 365, last);
+        check(five.day(1) > 0 && (five.day(2) < 0 || five.day(2) >= five.day(1) + 14) && (five.day(5) < 0 || five.day(5) >= five.day(1) + 60), id + say(": five divisions are not taught in the time of one: %.0f, %.0f, %.0f", five.day(1) - day, five.day(2) - day, five.day(5) - day));
+        // None begun: byte for byte what it was.
+        Economy q = e, r = e;
+        for (int i = 0; i < 60; ++i) q.day(last), r.day(last);
+        check(q.hash() == r.hash() && q.save() == r.save(), id + ": without programmes nothing changes");
+    }
+
+    // The quiet months: every question has a price for every answer that is offered, the standing one changes nothing, the others do, and what came of them is told once their day has come.
+    for (const char* land : {"DE", "FR", "GB"}) {
+        const std::string id = land;
+        Files g;
+        check(load(id == "DE" ? folder : folder + "/../countries/" + id + "/economy", g, error), id + ": files for the winter");
+        const int spring = dayOf({1940, 6, 20});
+        Economy silent, spoken;
+        int put = 0;
+        for (Economy* e : {&silent, &spoken}) {
+            e->policy = g.start, e->begin(g.data);
+            Replay replay(g);
+            while (e->today() < spring) {
+                const Demand asks = replay.day(*e);
+                e->day(asks);
+                for (auto q : winter(*e)) {
+                    write(q, *e, asks);
+                    if (q.answers.size() < 2) { e->settle(q.code); continue; }
+                    std::string all = q.title + q.text;
+                    for (auto& a : q.answers) check(!a.price.empty() && (&a == &q.answers[0] || (a.price.find("More: ") != std::string::npos && a.price.find("Less: ") != std::string::npos)), id + ": " + q.title + ": " + a.word + " has a gain and a price"), all += a.word + a.price;
+                    check(all.find("oreign") == std::string::npos && all.find("risoner") == std::string::npos && all.find("Jew") == std::string::npos, id + ": a question about what nobody may choose");
+                    const auto before = list(e->policy, *g.data);
+                    answer(*e, q, e == &silent ? 0 : 1), ++put;
+                    check((list(e->policy, *g.data) == before) == (e == &silent), id + ": the standing answer changes nothing, the others do");
+                }
+            }
+        }
+        Economy as = silent;                                    // the same without any question
+        as = run(g, spring);
+        check(as.now().stock[Steel] == silent.now().stock[Steel] && as.now().shellStock[0] == silent.now().shellStock[0], id + ": silence is history");
+        int came = 0;
+        for (auto& k : spoken.echoes()) if (k.came >= 0) ++came, check(!echoWords(*g.data, k).empty() && !echoTitle(k.code).empty() && k.day <= spring, id + ": what came of it is said");
+        check(put >= 12 && came >= 1, id + say(": questions put from October to June: %.0f, told what came of them: %.0f", put / 2, came));
+        Economy back;
+        check(back.load(spoken.save(), spoken.data) && back.hash() == spoken.hash() && back.echoes().size() == spoken.echoes().size(), id + ": his answers and what was reckoned are saved");
+        std::printf("%s: %d questions of the quiet months to June 1940, %d echoes.\n", land, put / 2, came);
     }
 
     int far = 0;

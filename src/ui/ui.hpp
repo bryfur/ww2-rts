@@ -11,6 +11,7 @@
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
 #include "navy/layer/sea.hpp"
+#include "nation/build.hpp"
 #include <unordered_map>
 #include <functional>
 #include <map>
@@ -25,6 +26,7 @@ std::string countries();
 std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
 std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
 std::string the(const std::string& name);                       // "the Netherlands"
+std::string people(const std::string& nation);                 // "German", "French": whose army it is
 std::string thousands(int64_t n);                               // 12,345
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
@@ -211,7 +213,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     Account account_;                                          // of the war he fights, or the last one he fought
@@ -281,6 +283,31 @@ private:
     std::string couldSaid_;                                    // what was begun last, while nothing is looked at
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
+
+    // programmes.cpp: what we are building: the front page of the economy, E. The books themselves lie behind it (src/nation/layer)
+    struct Offer { nation::Work work; int day = -1, alone = -1; std::string takes; bool known = false; };
+    struct Programmes {
+        bool open = false;
+        int day = -1, war = -1;                                 // what the rest was reckoned for
+        nation::Outlook as;                                     // a year ahead as things stand
+        std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
+        std::vector<nation::Want> wants;
+        std::vector<Offer> offers;                              // one for each of these
+        std::vector<int> at;                                    // which of its kinds
+        std::vector<int> towns;
+        std::string said;
+        int top = 0;
+    } works_;
+    campaign::Country* booksOf(const app::Game&) const;         // his country's; null while nobody keeps them
+    nation::Outlook ahead(const campaign::Country&, const nation::Economy&, int days) const;
+    void worksOpen(app::Game&), worksSheet(Paint&, app::Game&), worksAnew(app::Game&), worksReckon(app::Game&);
+    // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
+    struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
+    std::vector<Date_> weeks_;                                  // of this day, by date
+    int weeksAt_ = -1, weeksWar_ = -1, weekShown_ = -1;
+    std::map<int, int> finished_;                               // [Work::id]: the day it was finished, as far as he has been told
+    void weeks(app::Game&), weeksSlip(Paint&, app::Game&), weeksTell(app::Game&);
+    float under_ = 0;                                           // height of that strip: what else hangs under the clock hangs below it
 
     // sea.cpp: the navy: its harbours and squadrons, and their orders
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
@@ -555,7 +582,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

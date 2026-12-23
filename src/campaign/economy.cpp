@@ -3,6 +3,7 @@
 // the economy's sheet reaches the front this way, and a lost battle or province reaches the works.
 #include "campaign.hpp"
 #include "map/world.hpp"
+#include "nation/build.hpp"
 #include <algorithm>
 #include <deque>
 
@@ -369,6 +370,13 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
         say(Event::Arrives, home.nation, u.cell, 1, u.name + " is ready for the field" + (quality < 800 ? ", weak in weapons or training" : ""), true).unit = i;
     };
     for (auto& u : units) if (u.nation == home.nation && u.formation == formation) {       // rebuilt at home, or a division turned into another kind; every country counts its own from 0
+        const Work* his = home.economy.workOf(formation);
+        if (!fits(u) && his && his->kind == Work::Turn && his->what == f.type) {          // he has turned it into another kind himself: the name of the day
+            const std::string was = u.name;
+            for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == u.nation && std::find(home.kinds[i].begin(), home.kinds[i].end(), f.type) != home.kinds[i].end()) { u.type = int16_t(i); break; }
+            u.name = nation::unitName(*home.files->data, f.type, his->number);
+            say(Event::Done, u.nation, u.cell, 1, was + " is the " + u.name + " now", true).unit = int(&u - units.data());
+        }
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
         const int32_t old = u.men, before = u.start;
         equip(home, u, f);
@@ -382,7 +390,8 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     int best = -1;
     joined.resize(later.size());
     const nation::Planned* known = f.plan >= 0 ? &home.files->data->plan[size_t(f.plan)] : nullptr;
-    for (size_t i = 0; home.raises && !known && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
+    const Work* his = home.economy.workOf(formation);           // his own: it takes nobody's place
+    for (size_t i = 0; home.raises && !known && !his && i < later.size(); ++i) if (fits(later[i]) && !joined[i] && (best < 0 || later[i].ready < later[size_t(best)].ready)) best = int(i);
     Unit u;
     if (best >= 0) u = later[size_t(best)];
     else {
@@ -390,6 +399,10 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
         if (!fits(u)) return true;                              // flak, corps troops: the map does not show them
         u.id = "raised:" + std::to_string(formation), u.name = home.files->data->types[size_t(f.type)].name + " (new " + std::to_string(f.number) + ")", u.dug = 0;
         for (auto& c : ground->cities) if (c.country == home.nation && (u.cell < 0 || c.capital)) u.cell = c.cell;
+        if (his) {
+            u.name = nation::unitName(*home.files->data, his->what, his->number);
+            if (his->place >= 0) u.cell = his->place;
+        }
         if (known) {                                            // it has a name and a garrison town
             u.id = known->id, u.name = known->name;
             double x, y;
@@ -423,6 +436,69 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     if (waits && units.back().state == State::Ready) newly(units.back());
     report(int(units.size()) - 1);
     return true;
+}
+
+// ---- His programmes ------------------------------------------------------------------------------------------
+std::string Campaign::townAt(int cell) const { for (auto& c : ground->cities) if (c.cell == cell) return c.name; return ""; }
+std::vector<int> Campaign::depots(uint8_t nation) const {
+    std::vector<const City*> all;
+    std::vector<int32_t> taken;                                 // land of others: nobody there is asked to serve in a new division of ours
+    if (const Country* k = books(nation)) for (size_t r = 0; r < k->regions.size(); ++r) if (!k->files->data->regions[r].taken.empty()) taken.insert(taken.end(), k->regions[r].begin(), k->regions[r].end());
+    auto foreign = [&](int cell) { return std::any_of(taken.begin(), taken.end(), [&](int t) { return std::abs(ground->x(t) - ground->x(cell)) <= 8 && std::abs(ground->y(t) - ground->y(cell)) <= 8; }); };
+    int capital = -1;
+    for (auto& c : ground->cities) if (c.country == nation && c.capital) capital = c.cell;
+    auto far = [&](int cell) { return capital >= 0 && std::hypot(ground->mapX(cell) - ground->mapX(capital), ground->mapY(cell) - ground->mapY(capital)) > 900e3; };          // the mother country, not Algeria
+    for (auto& c : ground->cities) if (c.country == nation && !c.capital && c.people >= 60 && !foreign(c.cell) && !far(c.cell) && friends(nation, owner[size_t(c.cell)]) && !hostileNear(c.cell, nation)) all.push_back(&c);
+    std::stable_sort(all.begin(), all.end(), [](auto* a, auto* b) { return a->people > b->people; });
+    if (all.size() > 24) all.resize(24);
+    std::vector<int> out, used;
+    if (const Country* k = books(nation)) for (auto& w : k->economy.works()) if (w.kind == nation::Work::Raise) used.push_back(w.place);
+    for (auto* c : all) if (std::find(used.begin(), used.end(), c->cell) == used.end()) out.push_back(c->cell);
+    for (auto* c : all) if (std::find(used.begin(), used.end(), c->cell) != used.end()) out.push_back(c->cell);
+    return out;
+}
+int Campaign::number(uint8_t nation, int type) const {
+    const Country* k = books(nation);
+    if (!k) return 0;
+    const std::string noun = nation::noun(*k->files->data, type);
+    std::vector<int> used;
+    auto look = [&](const std::string& name, uint8_t of) { if (of == nation && name.find(noun) != std::string::npos) if (const int n = std::atoi(name.c_str())) used.push_back(n); };
+    for (auto& u : units) look(u.name, u.nation);
+    for (auto& u : later) look(u.name, u.nation);
+    for (auto& p : k->files->data->plan) look(p.name, nation);      // those the plan of the peace years has yet to raise
+    for (auto& w : k->economy.works()) if (w.kind <= nation::Work::Turn && nation::noun(*k->files->data, w.what) == noun) used.push_back(w.number);
+    int n = 1;
+    while (std::find(used.begin(), used.end(), n) != used.end()) ++n;
+    return n;
+}
+std::vector<nation::Work> Campaign::turnable(uint8_t nation) const {
+    std::vector<nation::Work> out;
+    const Country* k = books(nation);
+    if (!k) return out;
+    const auto& e = k->economy;
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == nation && !u.gone_() && u.formation >= 0 && considerRest(int(i))) {
+        bool own = false;                                       // what the calendar has in mind for it comes on its day
+        for (size_t c = 0; c < changes.size() && !own; ++c) own = changes[c].id == u.id && (c >= changed.size() || !changed[c]) && changes[c].what >= Change::Into;
+        if (own) continue;
+        for (int t : nation::turnsInto(*k->files->data, e.formations()[size_t(u.formation)].type, e.today())) {
+            nation::Work w;
+            w.kind = nation::Work::Turn, w.what = t, w.formation = u.formation, w.place = u.cell;
+            out.push_back(w);
+        }
+    }
+    return out;
+}
+int Campaign::build(uint8_t nation, nation::Work w) {
+    Country* k = books(nation);
+    if (!k || (w.kind != nation::Work::Pieces && k->economy.running() >= nation::kPlaces)) return -1;
+    if (w.kind <= nation::Work::Turn && w.number <= 0) w.number = number(nation, w.what);
+    if (w.kind == nation::Work::Raise && w.place < 0) if (const auto d = depots(nation); !d.empty()) w.place = d[0];
+    if (w.kind == nation::Work::Turn) {
+        int unit = -1;
+        for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == nation && !units[i].gone_() && units[i].formation == w.formation) unit = int(i);
+        if (unit < 0 || !rest(unit)) return -1;
+    }
+    return k->economy.start(w);
 }
 
 // What the economy does when a division ends by its own side's order. Its men and weapons go back to the depots, unless it

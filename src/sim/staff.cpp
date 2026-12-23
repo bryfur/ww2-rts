@@ -14,6 +14,8 @@ constexpr int kThink = 25, kPrepare = 60;                      // minutes a staf
 constexpr int kRear = 30;                                       // minutes a rearguard stays when a line is given up. Ours
 constexpr int kHasty = 12, kWord = 15;                          // the head of a column needs so long to see what it has met, and to pass the word
 constexpr int kLead = 40;                                       // minutes the forward detachment has before the others set out. Ours
+constexpr float kBound = 2500;                                  // metres: so far one goes on in one attack, at the pace of an attack; and so near one comes marching before it is one. Ours
+constexpr float kMeet = 900;                                    // metres: an attack goes at somebody who is believed so near to its objective; else it is a march. Ours
 constexpr int kWork = 1800;                                     // companies looked after on the staffs' maps in one minute
 
 Branch branchOf(const Battle& b, const Battalion& n) {          // of most of its companies
@@ -299,7 +301,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             if (effective(c) && c.cohesion > 640 && share(c) > 0.4f && c.fatigue < 500) ++fit, x += c.x / 10, y += c.y / 10;
         }
         const Branch k = branchOf(*this, b);
-        if (fit < 2 || !(k == Branch::Tank || foot(k))) continue;
+        if (fit < std::min(2, int(b.companies.size())) || !fit || !(k == Branch::Tank || foot(k))) continue;      // a company sent by itself is its own battalion
         (k == Branch::Tank ? tanks : men).push_back(n), stand.push_back({n, float(x) / float(fit), float(y) / float(fit), k == Branch::Tank ? 140.0f : 75.0f});
         cx += float(x) / float(fit), cy += float(y) / float(fit);
     }
@@ -321,11 +323,29 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
     if (!able) return;
     cx /= float(able), cy /= float(able);
     const std::vector<Spot> enemy = picture(h);
+    // Whom somebody has reported, and whom the orders say to expect: only they are worth an attack. The batteries and second lines the staff adds to its
+    // picture by rule are to be reckoned with, and nobody marches out to storm a guess of his own.
+    std::vector<std::pair<float, float>> real;
+    for (int j : work_.known) if (const Company& c = companies[size_t(j)]; c.side != h.side && c.knownTick >= 0) real.push_back({float(c.knownX) / 10, float(c.knownY) / 10});
+    for (const Guess& g : h.guesses) if (!g.dropped) real.push_back({float(g.x), float(g.y)});
+    std::sort(real.begin(), real.end());
+    auto held = [&](float x, float y) { return std::any_of(real.begin(), real.end(), [&](auto& e) { return std::hypot(e.first - x, e.second - y) < kMeet; }); };
+    // What a place is worth beside whoever sits there: a way over the water or the bank, houses, a height that looks down on the land around it. Ours.
+    auto matters = [&](float x, float y) {
+        float v = 0;
+        for (auto [wx, wy] : ground.ways()) if (std::hypot(float(wx) - x, float(wy) - y) < 500) { v += 60; break; }
+        int houses = 0, sum = 0, n = 0;
+        for (int k = 0; k < 9; ++k) houses += ground.coverAt(int32_t(x) + (k % 3 - 1) * 150, int32_t(y) + (k / 3 - 1) * 150) == Buildings;
+        auto up = [&](float px, float py) { const int gx = int(px) / ground.cell, gy = int(py) / ground.cell; if (px < 0 || py < 0 || !ground.inside(gx, gy)) return false; sum += ground.height[ground.at(gx, gy)], ++n; return true; };
+        if (houses >= 2) v += 50;
+        if (up(x, y)) { const int here = sum; sum = n = 0; for (int k = 0; k < 8; ++k) up(x + 900 * std::cos(float(k) * 0.7854f), y + 900 * std::sin(float(k) * 0.7854f)); if (n && here - sum / n > 100) v += 50; }      // ten metres
+        return v;
+    };
     float ux = float(h.goalX) - cx, uy = float(h.goalY) - cy, len = std::hypot(ux, uy) + 1;
     ux /= len, uy /= len;
 
     // Where the way to the goal meets the enemy, straight on and to both sides.
-    struct Axis { float x, y, fromX, fromY; const char* name; bool round; };
+    struct Axis { float x, y, fromX, fromY; const char* name; bool round; float way = 1; };      // way: how much longer it is than the straight line; -1: there is none
     std::vector<Axis> axes;
     auto form = [&](Axis& x, float dx, float dy) {
         // Form up as near as one can without being seen from what we know of, and not beside one of them behind a hedge.
@@ -336,6 +356,23 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             for (const Spot& e : enemy) seen = seen || std::hypot(e.x - x.fromX, e.y - x.fromY) < 1000 || (std::hypot(e.x - x.fromX, e.y - x.fromY) < 2200 && ground.view(int32_t(e.x), int32_t(e.y), int32_t(x.fromX), int32_t(x.fromY)) > 0);
             if (!seen || back > 3000) break;
         }
+        // Water between: then one forms up on the way that leads there, thirteen hundred metres before it, and not on the wrong bank.
+        std::vector<int32_t> way;
+        x.way = 1;
+        const auto length = [&](float fx, float fy) {
+            float m = 0, px = fx, py = fy;
+            if (!ground.path(int32_t(fx), int32_t(fy), int32_t(x.x), int32_t(x.y), Mover::Men, way)) return -1.0f;
+            for (size_t q = way.size(); q >= 2; q -= 2) m += std::hypot(float(way[q - 2]) - px, float(way[q - 1]) - py), px = float(way[q - 2]), py = float(way[q - 1]);
+            return m;
+        };
+        const float line = std::hypot(x.x - x.fromX, x.y - x.fromY), walk = length(x.fromX, x.fromY);
+        if (walk >= 0 && walk < 1.6f * line + 400) return;
+        const float whole = length(cx, cy);
+        if (whole < 0) { x.way = -1; return; }                  // nobody comes there on foot
+        x.way = std::max(1.0f, whole / (std::hypot(x.x - cx, x.y - cy) + 1));
+        float left = whole, px = cx, py = cy;
+        for (size_t q = way.size(); q >= 2 && left > 1300; q -= 2) left -= std::hypot(float(way[q - 2]) - px, float(way[q - 1]) - py), px = float(way[q - 2]), py = float(way[q - 1]);
+        x.fromX = px, x.fromY = py;
     };
     const float sides[] = {0, -1300, 1300, -2600, 2600};
     const char* names[] = {"straight on", "on the right", "on the left", "wide right", "wide left"};
@@ -346,20 +383,51 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             const float ex = e.x - cx, ey = e.y - cy, a = ex * ux + ey * uy, off = -ex * uy + ey * ux;
             if (std::fabs(off - s * std::clamp((len - a) / 1500, 0.0f, 1.0f)) < 750 && a > 300 && a < best) best = a;
         }
+        if (best > len) continue;                               // nobody on this way: that is a march, and follow() does it
         along = std::min(best + 150, len);
         const float bend = s * std::clamp((len - along) / 1500, 0.0f, 1.0f);
         if (k && std::fabs(bend) < 600) continue;               // so near the goal that it is the same place
         Axis x{cx + ux * along - uy * bend, cy + uy * along + ux * bend, 0, 0, names[k], false};
+        if (!held(x.x, x.y)) {                                  // beside the way: at him, and not past him
+            float near = 1e9f;
+            for (auto [ex, ey] : real) if (const float d = std::hypot(ex - x.x, ey - x.y); d < near) near = d, x.x = ex, x.y = ey;
+            if (near > 2 * kMeet) continue;
+        }
         form(x, x.x - cx + uy * bend * 0.5f, x.y - cy - ux * bend * 0.5f);
-        axes.push_back(x);
+        if (x.way > 0) axes.push_back(x);
+    }
+    // And wherever else he has been seen near the front, first where it matters: a village, a crossing, a height, his guns.
+    {
+        struct Mark { float worth, x, y; };
+        std::vector<Mark> marks;
+        float first = 1e9f;
+        for (auto [ex, ey] : real) if (const float a = (ex - cx) * ux + (ey - cy) * uy; a > -500) first = std::min(first, a);
+        for (auto [ex, ey] : real) {
+            const float a = (ex - cx) * ux + (ey - cy) * uy, off = std::fabs((ey - cy) * ux - (ex - cx) * uy);
+            if (a < -500 || a > std::min(first + 2500, len + 1500) || off > 4500) continue;
+            float worth = matters(ex, ey) - (a - first) / 25 - off / 60;
+            for (const Spot& e : enemy) if (types[e.type].branch == Branch::Artillery && std::hypot(e.x - ex, e.y - ey) < 200) { worth += 80; break; }
+            marks.push_back({worth, ex, ey});
+        }
+        std::stable_sort(marks.begin(), marks.end(), [](const Mark& a, const Mark& b) { return a.worth > b.worth; });
+        int more = 0;
+        for (const Mark& m : marks) {
+            if (more >= 4) break;
+            if (std::any_of(axes.begin(), axes.end(), [&](const Axis& a) { return std::hypot(a.x - m.x, a.y - m.y) < kMeet; })) continue;
+            const Cover c = ground.coverAt(int32_t(m.x), int32_t(m.y));
+            Axis x{m.x, m.y, 0, 0, c == Buildings ? "at the village" : c == Wood ? "at the wood" : ground.gap(int32_t(m.x), int32_t(m.y)) ? "at the crossing" : "at the men in the open", false};
+            form(x, m.x - cx, m.y - cy);
+            if (x.way > 0) axes.push_back(x), ++more;
+        }
     }
     // And round about: over another bridge or crossing first, and from there to the goal.
     for (auto [wx, wy] : ground.ways()) {
         const float r = std::hypot(float(wx) - float(h.goalX), float(wy) - float(h.goalY)), ex = float(wx) - cx, ey = float(wy) - cy;
         if (r < 1200 || r > 6000 || ex * ux + ey * uy < 500) continue;
         Axis x{float(wx) + ux * 400, float(wy) + uy * 400, 0, 0, -ex * uy + ey * ux > 0 ? "round by the crossing on the left" : "round by the crossing on the right", true};
+        if (!held(x.x, x.y)) continue;                          // free to walk over: nothing to storm there
         form(x, ux, uy);
-        axes.push_back(x);
+        if (x.way > 0) axes.push_back(x);
     }
     auto attack = [&](const Axis& a, int start, int width) { return Task{start, Mission::Attack, int32_t(a.x), int32_t(a.y), int32_t(a.fromX), int32_t(a.fromY), width, std::min(h.end, start + 150), false, index}; };
     auto reserve = [&](const Axis& a, int T, int width) {       // behind the start line, not on it
@@ -385,7 +453,10 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
         const Company& c = companies[size_t(i)];
         if (effective(c)) strong[size_t(p.battalion)] += worthOf(c.type, share(c), c.cohesion);
     }
-    for (const Axis& x : axes) defence.push_back(against(x.x, x.y));
+    if (axes.empty()) return;
+    std::vector<float> value;
+    for (const Axis& x : axes) defence.push_back(against(x.x, x.y)), value.push_back(matters(x.x, x.y));
+    const bool goalHeld = held(float(h.goalX), float(h.goalY));
     const float atGoal = against(float(h.goalX), float(h.goalY));
     // Room at the front: two rifle battalions, a regiment's, side by side on one axis, some 700 m each, and no more; two tank battalions.
     // Who finds no room stands behind them and goes on to the goal. Left and right as they stand now, so that nobody crosses.
@@ -422,10 +493,10 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
         float score = 0;
         for (int k = 0; k < 3; ++k) {
             const float tanks = at[k][0], foot = at[k][1], w = tanks + foot;
-            if (w <= 0) continue;
+            if (w <= 0 || (k == 2 && !goalHeld)) continue;      // to walk on where nobody is promises nothing
             const size_t x = k == 1 ? size_t(second) : a;
             const float far = k == 2 ? 0 : std::hypot(axes[x].x - float(h.goalX), axes[x].y - float(h.goalY));
-            score += (std::min(3.0f, (w + 0.5f * std::min(tanks, foot)) / (k == 2 ? atGoal : defence[x])) - 1) * 300 * w / all - far * 0.03f;
+            score += (std::min(3.0f, (w + 0.5f * std::min(tanks, foot)) / (k == 2 ? atGoal : defence[x])) - 1) * 300 * w / all - far * 0.03f + (k == 2 ? 0 : value[x] * w / all);
         }
         return score;
     };
@@ -433,12 +504,14 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
     std::vector<Idea> all;
     for (size_t a = 0; a < axes.size(); ++a) for (int m = 0; m < kManners; ++m) for (int second = -1; second < int(axes.size()); ++second) for (int on = 0; on < 2; ++on) {
         // On: when the first place is taken, straight on to the goal without waiting for new orders.
-        const bool there = std::hypot(axes[a].x - float(h.goalX), axes[a].y - float(h.goalY)) < 700;
+        const float further = std::hypot(axes[a].x - float(h.goalX), axes[a].y - float(h.goalY));
+        const bool there = further < 700, march = further > kBound;     // what lies farther is a march, and follow() does that
         const bool round = axes[a].round || (second >= 0 && axes[size_t(second)].round);
-        if (on != int(round) && (round || second >= 0 || there || m == MenAlone)) continue;
+        if (on && march) continue;
+        if (on != int(round) && !(round && march) && (round || second >= 0 || there || m == MenAlone)) continue;
         // Time to think, to tell, to pass on, and to come up.
         float way = 0;
-        for (const Place& p : stand) way = std::max(way, std::hypot(p.x - axes[a].fromX, p.y - axes[a].fromY) / p.pace);
+        for (const Place& p : stand) way = std::max(way, axes[a].way * std::hypot(p.x - axes[a].fromX, p.y - axes[a].fromY) / p.pace);
         int T = (tick + (hasty ? kHasty + std::min(h.delay, kWord) : (h.rounds ? kThink : kPrepare) + h.delay) + 25 + int(way) + 4) / 5 * 5;
         // Too late in the day, or in the night: at first light, with all night to prepare it.
         if (const int hour = T % 1440; hour > weather.dusk - 60 || hour < weather.dawn - 10) T += (weather.dawn - 10 - hour + 1440) % 1440;
@@ -496,6 +569,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
             t.fromX = t.x - int32_t(ux * back), t.fromY = t.y - int32_t(uy * back);
             t.mission = Mission::Attack, t.x = h.goalX, t.y = h.goalY;
             t.start = T + (foot ? 80 : spare ? 95 : 100), t.end = std::min(h.end, t.start + 120), t.width = 1200, t.limit = foot ? dear(*this, battalions[size_t(o.tasks[k].first)]) : 0;
+            if (!goalHeld) t = {T + (foot ? 80 : 100), Mission::Reserve, h.goalX - int32_t(ux * (spare ? 700.0f : 0.0f)), h.goalY - int32_t(uy * (spare ? 700.0f : 0.0f)), 0, 0, 1200, 0, true, index};
             if (t.start < h.end - 20) o.tasks.push_back({o.tasks[k].first, t});
         }
         if (called) for (auto& [n, t] : o.tasks) t.called = t.mission == Mission::Attack;
@@ -651,19 +725,31 @@ bool Battle::follow(int index) {
         float x = 0, y = 0;
         int fit = 0;
         for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && c.cohesion > 640 && c.fatigue < 600) x += float(c.x) / 10, y += float(c.y) / 10, ++fit;
-        if (fit < 2) continue;
+        if (fit < std::min(2, int(b.companies.size())) || !fit) continue;
         all.push_back({n, x / float(fit), y / float(fit), 0}), cx += all.back().x, cy += all.back().y;
     }
     if (all.empty()) return false;
     cx /= float(all.size()), cy /= float(all.size());
-    const float gx = float(h.goalX), gy = float(h.goalY), len = std::hypot(gx - cx, gy - cy), ux = (gx - cx) / (len + 1), uy = (gy - cy) / (len + 1);
-    if (len < 1500 || tick + h.delay / 2 < h.start - 60) return false;             // there, or before the hour
-    auto between = [&](float x, float y) { x -= cx, y -= cy; const float along = x * ux + y * uy; return along > -500 && along < len + 1000 && std::fabs(x * uy - y * ux) < 2500; };
+    float gx = float(h.goalX), gy = float(h.goalY), len = std::hypot(gx - cx, gy - cy);
+    const float ux = (gx - cx) / (len + 1), uy = (gy - cy) / (len + 1);
+    int there = 0;
+    for (const Man& m : all) for (int i : battalions[size_t(m.n)].companies) if (const Company& c = companies[size_t(i)]; effective(c)) there += std::hypot(float(c.x) / 10 - gx, float(c.y) / 10 - gy) < 700;
+    if ((len < 1500 && there >= 3) || tick + h.delay / 2 < h.start - 60) return false;             // there, or before the hour
+    // How far is it free? Whoever is known or expected within two and a half kilometres to either side ends the march, and an attack begins there; not ten kilometres before him.
+    float free = len + 1000;
+    auto meets = [&](float x, float y) { x -= cx, y -= cy; if (const float along = x * ux + y * uy; along > -500 && std::fabs(x * uy - y * ux) < 2500) free = std::min(free, along); };
     for (int j : work_.known) {
         const Company& e = companies[size_t(j)];
-        if (e.side != h.side && effective(e) && e.knownTick >= 0 && tick - e.knownTick <= 120 && between(float(e.knownX) / 10, float(e.knownY) / 10)) return false;
+        if (e.side != h.side && effective(e) && e.knownTick >= 0 && tick - e.knownTick <= 120) meets(float(e.knownX) / 10, float(e.knownY) / 10);
     }
-    for (const Guess& g : h.guesses) if (!g.dropped && between(float(g.x), float(g.y))) return false;      // expected there, and nobody has looked yet
+    for (const Guess& g : h.guesses) if (!g.dropped) meets(float(g.x), float(g.y));      // expected there, and nobody has looked yet
+    const bool all_ = free > len;                               // nobody in the way
+    if (!all_) {
+        float front = -1e9f;
+        for (const Man& m : all) front = std::max(front, (m.x - cx) * ux + (m.y - cy) * uy);
+        if (free - front < 2 * kBound) return false;
+        gx = cx + ux * (free - kBound), gy = cy + uy * (free - kBound), len = free - kBound;
+    }
     // Under way already: let them.
     for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; if (b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].go && b.plan[size_t(b.task)].by == index) for (int i : b.companies) if (companies[size_t(i)].moving) { h.look = tick + 10; return true; } }
     for (Man& m : all) m.ahead = (m.x - cx) * ux + (m.y - cy) * uy;
@@ -694,7 +780,7 @@ bool Battle::follow(int index) {
     if (!fore.empty()) {
         float tx = gx, ty = gy;
         std::vector<int32_t> way;                               // the last point first
-        ground.path(int32_t(cx), int32_t(cy), h.goalX, h.goalY, mobile ? Mover::Light : Mover::Men, way);
+        ground.path(int32_t(cx), int32_t(cy), int32_t(gx), int32_t(gy), mobile ? Mover::Light : Mover::Men, way);
         float px = cx, py = cy;
         for (size_t q = way.size(); q >= 2 && tx == gx && ty == gy; q -= 2) {
             const float nx = float(way[q - 2]), ny = float(way[q - 1]), dx = nx - px, dy = ny - py, l2 = dx * dx + dy * dy + 1;
@@ -717,7 +803,7 @@ bool Battle::follow(int index) {
         send(all[k].n, Task{tick + h.delay / 2 + wait + int(k / 2) * 15, Mission::Reserve, int32_t(gx - ux * back + uy * side), int32_t(gy - uy * back - ux * side), 0, 0, 800, 0, true, index});
     }
     h.look = tick + h.delay / 2 + wait + 30;
-    events.push_back({tick, h.name + (fore.empty() ? " follows, nobody in the way" : " follows, nobody in the way, a forward detachment ahead"), -1, -1, int(h.side), h.goalX, h.goalY});
+    events.push_back({tick, h.name + (all_ ? " follows, nobody in the way" : " closes up to the enemy") + (fore.empty() ? "" : ", a forward detachment ahead"), -1, -1, int(h.side), h.goalX, h.goalY});
     return true;
 }
 
@@ -830,7 +916,7 @@ void Battle::staff(int index) {
             if (b.held || std::none_of(b.companies.begin(), b.companies.end(), [&](int i) { return !companies[size_t(i)].gone(); })) continue;       // the player's, or nobody left
             for (size_t k = size_t(std::max(0, b.task)); k < b.plan.size(); ++k) {
                 const Task& t = b.plan[k];
-                if (t.by == index && t.mission == Mission::Attack && (int(k) > b.task || (b.phase < 2 && tick < t.end))) return;
+                if (t.by == index && t.mission == Mission::Attack && (int(k) > b.task || (b.phase < 2 && tick < (b.phase ? std::max(t.end, b.since + 110) : t.end)))) return;
             }
         }
         // Standing on the goal is not enough while the enemy sits all round it: then he is the goal, wherever he is thickest.

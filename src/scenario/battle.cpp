@@ -1,5 +1,6 @@
 // Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
 #include "mokra.hpp"
+#include "meter.hpp"
 #include <cmath>
 #include <algorithm>
 #include <atomic>
@@ -12,11 +13,11 @@
 using namespace scenario;
 
 static int median(std::vector<int> v);
-static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr) {
+static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr, Meter* meter = nullptr) {
     sim::Battle b = start;
     b.seed = seed;
     Result r{};
-    while (b.tick < kEnd) b.step(), watch(b, r);
+    while (b.tick < kEnd) { b.step(), watch(b, r); if (meter) meter->watch(b); }
     finish(b, r);
     if (keep) *keep = std::move(b);
     return r;
@@ -238,21 +239,27 @@ int main(int argc, char** argv) {
         prepare(k.o, b);
         auto t0 = std::chrono::steady_clock::now();
         std::vector<Result> r(size_t(runs), Result{});
+        std::vector<Meter> meters(size_t(runs), Meter{});
         std::atomic<int> next{0};
         std::vector<std::thread> pool;
         for (unsigned t = 0; t < std::max(1u, threads); ++t)
-            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
+            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i), nullptr, &meters[size_t(i)]); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::vector<int> pl, ge, tk, wr, gu, pw;
         int held = 0, crossed = 0, north = 0, bridge = 0;
         for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, bridge += q.across >= 3, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
+        Meter sum;
+        for (auto& m : meters) sum.add(m);
+        const char* const sides[] = {"German", "Polish"};
         if (brief) {
             printf("%-31s held %3d %%  bridgehead %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, bridge * 100 / runs, crossed * 100 / runs, north * 100 / runs,
                    median(pl), median(pw), median(gu), median(ge), median(tk), secs);
+            sum.print(sides);
             continue;
         }
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);
+        sum.print(sides);
         // One rule for every mark: it is missed when the result lies outside its band by more than one standard error of this many runs. For a
         // share that is the usual root; for a median half the way between the runs that lie half a root of their number to both sides of the middle.
         const double n = double(runs);

@@ -5,6 +5,7 @@
 #include "campaign/campaign.hpp"
 #include "campaign/deploy.hpp"
 #include "map/world.hpp"
+#include "meter.hpp"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -75,6 +76,7 @@ int main(int argc, char** argv) {
     struct Sum { std::vector<std::array<double, 2>> weapon; double hour[48][2] = {}, phase[6][2] = {}, spent[6][2] = {}, attacks = 0, taken = 0, stopped = 0, back = 0, broke[2] = {}, gone[2] = {}, companies[2] = {}; };
     std::vector<Sum> sums(cases.size() * size_t(seeds));
     for (auto& s : sums) s.weapon.assign(size_t(slots), {});
+    std::vector<scenario::Meter> meters(sums.size());
     std::atomic<size_t> next{0};
     std::vector<std::thread> pool;
     std::vector<std::vector<double>> lost(cases.size() * size_t(seeds), std::vector<double>(4, 0)), cpu(cases.size(), std::vector<double>(size_t(seeds), 0));
@@ -95,11 +97,12 @@ int main(int argc, char** argv) {
             }
             const auto t0 = std::chrono::steady_clock::now();
             double last[2] = {};
+            scenario::Meter& meter = meters[j];
             std::vector<int> men;
             for (auto& m : b.companies) men.push_back(m.men);
             for (int h = 0; h < hours; ++h) {
                 for (int m = 0; m < 60; ++m) {
-                    b.step();
+                    b.step(), meter.watch(b);
                     // Doing what were they hit?
                     for (size_t i = 0; i < b.companies.size(); ++i) {
                         auto& k = b.companies[i];
@@ -125,6 +128,8 @@ int main(int argc, char** argv) {
             auto o = battlefield::settle(c, q.f.tie, b);
             for (auto& l : o.lines) for (auto& u : q.f.tie.forces) if (u.unit == l.unit && u.cell == l.cell && std::find(q.k.defenders.begin(), q.k.defenders.end(), l.unit) != q.k.defenders.end()) stood[j] = 1;
             if (tell == int(j)) {
+                for (int s2 : {0, 1}) { double x[2] = {}, y[2] = {}, n = 0; const auto& z = *q.f.battle; for (size_t i = 0; i < b.companies.size() && i < z.companies.size(); ++i) if (int(z.companies[i].side) == s2 && !z.companies[i].gone()) x[0] += z.companies[i].x / 1e4, y[0] += z.companies[i].y / 1e4, x[1] += b.companies[i].x / 1e4, y[1] += b.companies[i].y / 1e4, ++n; printf("side %d: from %.1f %.1f to %.1f %.1f km\n", s2, x[0] / n, y[0] / n, x[1] / n, y[1] / n); }
+                for (auto& h : b.headquarters) printf("goal %.1f %.1f, start %02d:%02d, lines %zu, guesses %zu\n", h.goalX / 1e3, h.goalY / 1e3, h.start / 60 % 24, h.start % 60, h.lines.size(), h.guesses.size());
                 for (auto& e : b.events) printf("%02d:%02d  %s\n", e.tick / 60 % 24, e.tick % 60, e.text.c_str());
                 for (auto& h : b.headquarters) printf("%s: %s, %d rounds, line %d\n", h.name.c_str(), h.mission == sim::Mission::Attack ? "attack" : "hold", h.rounds, h.line);
             }
@@ -154,6 +159,15 @@ int main(int argc, char** argv) {
         for (int d : {0, 1}) a.gone[d] += s.gone[d] / seeds, a.broke[d] += s.broke[d] / seeds, a.companies[d] += s.companies[d] / seeds;
     }
     printf("battalion attacks %.0f: objective taken %.0f, stopped %.0f, broken off %.0f. Companies destroyed: attackers %.0f of %.0f, defenders %.0f of %.0f\n", a.attacks, a.taken, a.stopped, a.back, a.gone[0], a.companies[0], a.gone[1], a.companies[1]);
+    scenario::Meter all;
+    int shots = 0, over = 0, soon = 0;
+    for (size_t j = 0; j < meters.size(); ++j) {
+        const auto& m = meters[j];
+        all.add(m), shots += m.first >= 0, over += m.decided >= 0, soon += m.first >= 0 && m.decided >= 0 && m.decided - m.first <= 120;
+    }
+    const char* const sides[] = {"German", "other"};
+    all.print(sides);
+    printf("of %zu battles an attack fired in %d, one was decided in %d, within two hours of the first shot of an attack in %d\n", meters.size(), shots, over, soon);
     puts("hour        attackers  defenders");
     for (int h = 0; h < std::min(hours, 48); ++h) printf("  %2d %14.0f %10.0f\n", h + 1, a.hour[h][0], a.hour[h][1]);
     puts("doing what                   attackers lost, battalion-hours   defenders lost, battalion-hours");

@@ -46,6 +46,7 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
     for (size_t i = 1; i < c.nations.size(); ++i) if (i != nation && !c.nations[i].name.empty()) {
         const int p = me >= 0 ? c.cabinets.power[i] : -1;
         states::Tie& t = out[i];
+        if (c.nations[i].fallen) t.why = "Its army has laid down its arms";
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
         if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It keeps out of all this";
@@ -99,7 +100,8 @@ CountryPage country(const Campaign& c, uint8_t n) {
             const auto& q = d.questions[size_t(w.question)];
             const auto& k = s.crisis(w.question);
             const std::string of = q.target >= 0 ? " of " + s.us(q.target) : "";
-            if (w.aloud && k.stage < states::States::Settled) l.push_back({it + (own ? " demand" : " demands") + of + ": " + low(q.title) + (k.stage == states::States::Talks && k.due >= c.hour / 24 ? ", by " + shortDay(k.due) + "." : ".")});
+            if (w.aloud && (k.stage == states::States::Marched || k.stage == states::States::Fighting)) l.push_back({(own ? "We have" : "It has") + std::string(k.stage == states::States::Marched ? " marched: " : " gone to war over ") + low(q.title) + "."});
+            else if (w.aloud && k.stage < states::States::Settled) l.push_back({it + (own ? " demand" : " demands") + of + ": " + low(q.title) + (k.stage == states::States::Talks && k.due >= c.hour / 24 ? ", by " + shortDay(k.due) + "." : ".")});
             else if (w.aloud) l.push_back({it + (own ? " have let our" : " has let its") + " claim rest: " + low(q.title) + "."});
             else said.push_back(low(q.title));
         }
@@ -128,9 +130,12 @@ CountryPage country(const Campaign& c, uint8_t n) {
         part(own ? "Our word" : "Its word", l), l.clear();
         std::vector<std::string> fights;
         for (auto [t, by] : s.fightsFor(p)) fights.push_back(s.us(t) + " against " + s.us(by));
-        l.push_back({fights.empty() ? own ? "For nobody, if it went by our government." : "For nobody but itself, as our missions see it." : listed(fights) + (own ? ", if it went by our government." : ", as our missions see it.")});
-        l[0].text = upper(l[0].text);
-        part("Fights for", l);
+        std::vector<std::string> foes, beside;                  // the war it is in stands first
+        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { if (s.view().side[p].foes >> o & 1) foes.push_back(s.us(o)); else if (s.view().side[p].foes & s.view().side[o].foes) if (s.tie(p, o).bond == Bond::Allied) beside.push_back(s.us(o)); }
+        if (!foes.empty()) l.push_back({(own ? "We are" : "It is") + std::string(" at war with ") + listed(foes) + (beside.empty() ? "." : ", at the side of " + listed(beside) + ".")});
+        if (fights.empty() && !foes.empty()) {} else l.push_back({fights.empty() ? own ? "For nobody, if it went by our government." : "For nobody but itself, as our missions see it." : listed(fights) + (own ? ", if it went by our government." : ", as our missions see it.")});
+        l.back().text = upper(l.back().text);
+        part(foes.empty() ? "Fights for" : "At war", l);
     }
     part("Army", {{armyOf(c, s, n, p)}});
     return page;

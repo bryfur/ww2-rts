@@ -3,6 +3,7 @@
 // answered or lapsed; the list, the map and the page say the same of every pair; and what was called certain came so. Needs the map: WW2_DATA.
 //   test_dealings [SEED [STEPS [COUNTRY:START...]]]
 //   test_dealings --log COUNTRY START DAYS [SEED]        nobody at the table: what governments propose to one another, and what comes of it
+//   test_dealings --pages COUNTRY START DAYS             every page as he would read it, with what he can do
 //   test_dealings --table COUNTRY START DAYS [KIND]      how everybody would answer that country so many days after the start
 #include "campaign.hpp"
 #include "chancellery.hpp"
@@ -124,6 +125,18 @@ int main(int argc, char** argv) {
         auto ground = readGround(world, error);
         return ground && readStart(findFiles(argv[0]), world, ground, c, error, notes, start, who) && c.cabinets;
     };
+    if (argc > 4 && !std::strcmp(argv[1], "--pages")) {
+        Campaign c;
+        if (!read(c, argv[2], argv[3])) return printf("FAIL  %s\n", error.c_str()), 1;
+        while (c.since() < std::atoi(argv[4]) * 24 + 7) c.step();
+        for (size_t n = 1; n < c.nations.size(); ++n) if (!c.nations[n].name.empty() && c.nations[n].start > 0) {
+            const auto page = country(c, uint8_t(n));
+            printf("== %s, %s. %s.\n   %s.\n", page.name.c_str(), words(page.tie.bond), page.leader.c_str(), page.tie.why.c_str());
+            for (auto& q : page.parts) for (auto& l : q.lines) printf("   %-14s %s %s\n", &l == &q.lines[0] ? q.head.c_str() : "", l.tone > 0 ? "+" : l.tone < 0 ? "-" : " ", l.text.c_str());
+            for (auto& d : deeds(c, uint8_t(n))) { printf("   > %s: %s%s\n", d.title.c_str(), d.answer.c_str(), d.closed.empty() ? "" : (" [" + d.closed + "]").c_str()); for (auto& w : d.why) printf("        %s %s\n", w.tone > 0 ? "+" : "-", w.text.c_str()); printf("        price: %s\n", d.price.c_str()); }
+        }
+        return 0;
+    }
     if (argc > 4 && !std::strcmp(argv[1], "--table")) {
         Campaign c;
         if (!read(c, argv[2], argv[3])) return printf("FAIL  %s\n", error.c_str()), 1;

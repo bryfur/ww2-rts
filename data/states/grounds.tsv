@@ -5,7 +5,7 @@
 # text    {o}: he, as "Germany" or "we"; {it}, {its}: whose ground it is, as "it" or "us"; {s}: the end of his verb. No sentence says more than what happened
 # source  of the fact; empty: from memory, and all of it waits for a second reader
 kind	power	about	size	while	text	source
-ground	FR	DE			{o} invaded {it} in 1870 and in 1914	
+ground	FR	DE			{its} land was the battlefield of 1870 and of 1914	
 ground	BE	DE			{o} marched through {it} in 1914 and held {it} for four years	
 ground	LU	DE			{o} occupied {it} in 1914	
 ground	NL	DE			{o} threw off the limits set to an army in March 1935	Law of 16 March 1935
@@ -54,7 +54,7 @@ ground	AL	IT			{its} money, roads and officers come from Rome	Treaties of 1926 a
 ground	GB	IT	8		{o} attacked Ethiopia against the League of Nations	3 October 1935
 ground	IT	GB	8		{o} led the sanctions against {it} over Ethiopia	18 November 1935 to 15 July 1936
 ground	IT	FR	5		{o} joined the sanctions over Ethiopia	18 November 1935 to 15 July 1936
-wants	IT	FR		from:1938-11-30	Tunis, Corsica and Nice, called for in its Chamber	30 November 1938
+wants	IT	FR		from:1938-11-30	Tunis, Corsica and Nice	30 November 1938
 wants	SU	RO		!held:bessarabia	Bessarabia, which it never gave up	
 wants	LT	PL		!held:lithuania	Wilno	
 wants	HU	RO		!held:transylvania	Transylvania	

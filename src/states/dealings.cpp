@@ -56,8 +56,8 @@ std::vector<Wish> States::wishes(int p) const {
         if (k.claimant != p || (c.claimant >= 0 && c.claimant != p) || c.stage == Settled || c.stage == Taken || (last_.held >> q & 1) || (k.target >= 0 && last_.side[k.target].beaten)) continue;
         if (c.stage >= Talks) { out.push_back({int(q), true}); continue; }
         bool after = false;
-        for (auto& a : data->acts) if (a.what == Row::Claim && a.about[0] == int(q)) for (auto& f : a.needs)
-            after |= !f.no && !holds(f, last_) && (f.kind == Fact::Chosen || ((f.kind == Fact::Settled || f.kind == Fact::Held || f.kind == Fact::Tried) && data->questions[size_t(f.a)].target == k.target && data->questions[size_t(f.a)].claimant == p));
+        for (auto& a : data->acts) if (a.what == Row::Claim && std::find(a.about.begin(), a.about.end(), int(q)) != a.about.end()) for (auto& f : a.needs)
+            after |= !f.no && (f.kind == Fact::Chosen || (!holds(f, last_) && (f.kind == Fact::Settled || f.kind == Fact::Held || f.kind == Fact::Tried) && data->questions[size_t(f.a)].target == k.target && data->questions[size_t(f.a)].claimant == p));      // what was agreed in secret nobody knows
         if (!after && (k.target < 0 || alarm_[k.target][p] >= kWary)) out.push_back({int(q), false});
     }
     return out;
@@ -184,9 +184,16 @@ Tie States::tie(int a, int b) const {
         for (auto& c : regards(who, whom)) if (c.weight < 0) return t + ". " + c.text;
         return t;
     };
-    if (alarm >= kHostile) return {Bond::Hostile, why()};
     // One can be bound to somebody and fear him all the same: then the pact is what the others see, and the page says the rest.
     if (pact) return {Bond::Friendly, both(" are bound by a pact") + (alarm >= 2 * kWary ? (who == player ? ". Our government" : ". " + upper(the(who))) + " fears " + us(whom) + " all the same" : "")};
+    // Whoever only fears him is a frightened neighbour. An enemy he is who has bound himself to others against him, or stands with those who fight him, or has lost land to him.
+    if (alarm >= kHostile) {
+        bool against_ = false;
+        for (auto& p : pledges(who)) against_ |= p.size >= kAlly && (p.against == whom || (last_.side[whom].foes & bit(p.to)));
+        for (int o = 0; o < int(data->powers.size()); ++o) against_ |= o != who && o != whom && !last_.side[o].beaten && (last_.side[whom].foes & bit(o)) && pledged(o, who, whom) >= kAlly;
+        for (size_t q = 0; q < data->table; ++q) against_ |= crises_[q].claimant == whom && data->questions[q].target == who && (crises_[q].stage == Settled || crises_[q].stage == Taken);
+        if (against_) return {Bond::Hostile, why()};
+    }
     if (to.size >= kLoose || from.size >= kLoose) return {Bond::Friendly, both(" have a treaty, but not one of help in war")};
     if (alarm >= kWary) return {Bond::Wary, (this->pact(a, b) ? both(" have signed not to attack each other. ") : "") + why()};
     if (this->pact(a, b)) return {Bond::Friendly, both(" have signed not to attack each other")};
@@ -208,7 +215,7 @@ bool States::pact(int a, int b) const {
 }
 // Whose hand it is in: he has marched in, nobody fought, and he is much too strong for it. Such a government signs nothing of its own.
 int States::heldBy(int p) const {
-    for (size_t q = 0; q < data->table; ++q) if (const Crisis& c = crises_[q]; data->questions[q].target == p && c.stage == Taken && !c.fought && !last_.side[c.claimant].beaten && !(last_.side[p].foes & bit(c.claimant)) && last_.side[c.claimant].day30 > 2 * last_.side[p].day30) return c.claimant;
+    for (size_t q = 0; q < data->table; ++q) if (const Crisis& c = crises_[q]; data->questions[q].target == p && data->questions[q].form == Question::March && c.stage == Taken && !c.fought && !last_.side[c.claimant].beaten && !(last_.side[p].foes & bit(c.claimant)) && last_.side[c.claimant].day30 > 2 * last_.side[p].day30) return c.claimant;
     return -1;
 }
 bool States::bound(int p, int to) const { for (auto& w : pledges(p)) if (w.to == to && w.size < 0) return true; return false; }
@@ -302,7 +309,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         const int foe = d.about >= 0 ? d.about : dreads(me) == him ? dreads(me, 1) : dreads(me) >= 0 ? dreads(me) : dreads(him) == me ? dreads(him, 1) : dreads(him);
         const int reach = stake(me, data->on(him));
         add(reach, reach >= 250 ? (him == player ? "our land" : "the land of " + the(him)) + " covers its own border" : "what becomes of " + us(him) + " is no small thing to it");
-        add(std::min(self.abroad, 20) * 10, it + " would fight for others sooner than most");
+        add(self.abroad > 20 ? 0 : self.abroad * 10, it + " would fight for others sooner than most");
         add(-15 * std::max(0, 10 - self.abroad), it + " keeps out of other people's quarrels"), apart();
         like(33);
         if (foe >= 0) {

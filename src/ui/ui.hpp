@@ -161,7 +161,7 @@ private:
     void sendDivisions(app::Game&, campaign::Mission, Spot, bool rail);
     void haltDivisions(app::Game&);
     // station.cpp: another garrison in peace, and how thin a front of peace is
-    struct Lodge { bool open = false, ran = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
+    struct Lodge { bool open = false, ran = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
     void closeLodge(app::Game&);                                // and the clock runs on, if it ran before
     void lodgeSheet(Paint&, app::Game&), drawLodge(Paint&, app::Game&);

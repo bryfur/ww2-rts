@@ -206,6 +206,29 @@ void country(const Campaign& begun, const Who w) {
             check(!u.afoot && u.home && (g.apart(u.cell, was) <= 1 || g.apart(u.cell, to) <= 1), "sent off, then laid on a front, then let go: it has a roof", g.apart(u.cell, was));
         }
     }
+    {   // Garrison and front signed in one breath, the clock standing: the one he gave a garrison goes there. Finding 222.
+        Campaign a = quiet;
+        int who = -1;
+        for (int i : under(a, staffs[0])) if (field(a, i) && a.considerStation(i, to)) { who = i; break; }
+        if (who >= 0 && a.direct(staffs[0], hold)) {
+            a.station(who, to), hours(a, 14 * 24);
+            const Unit& u = a.units[size_t(who)];
+            check(u.lodged && u.post < 0 && u.home && g.apart(u.camp, to) <= 5 && a.painted(a.hqs[size_t(staffs[0])]), "a garrison signed while the front is on its way holds", g.apart(u.camp, to));
+        }
+    }
+    {   // One turned into another kind in a crisis that is over before that is done: one of peace, on the front or at home. Finding 221.
+        Campaign a = c;
+        a.callUp(me, 9), hours(a, 30 * 24);
+        const auto can = a.turnable(me);
+        int who = -1;
+        for (auto& w_ : can) for (int h : staffs) for (int i : under(a, h)) if (who < 0 && a.units[size_t(i)].formation == w_.formation && (a.units[size_t(i)].post >= 0 || a.units[size_t(i)].spare) && a.build(me, w_) >= 0) who = i;
+        if (who >= 0) {
+            hours(a, 48), a.standDown(me), hours(a, 100 * 24);
+            for (int d = 0; d < 60 && a.called(me) >= 0; ++d) hours(a, 24);
+            const Unit& u = a.units[size_t(who)];
+            check(a.called(me) < 0 && u.ready == Campaign::kNever && u.men <= u.peace, "turned in a crisis and done after it, a division counts as one of peace: men", u.men);
+        }
+    }
     {   // An attack without a place is no plan, and the front stays. Finding 190.
         Campaign a = c;
         Directive e;

@@ -64,11 +64,16 @@ int main() {
     const size_t n = c.companies.size();
     check(c.move(plain(512, 512), 0, 0) && d.move(c.ground, 8000, 8000), "two battles come onto one ground", 1);
     c.torn = {{130, 130, {2, 0, 0}, -1}}, d.torn = {{130, 130, {3, 1, 0}, 800}, {131, 130, {1, 0, 0}, -1}};
+    const std::string his = d.headquarters.empty() || d.headquarters[0].battalions.empty() ? "" : d.battalions[size_t(d.headquarters[0].battalions[0])].name;
+    const size_t staffs = c.headquarters.size();
+    if (!his.empty()) d.headquarters[0].kept = {d.headquarters[0].battalions[0]}, d.keen = true, d.fires.push_back({d.headquarters[0].side, d.tick + 5, d.tick + 9, 9000, 9000, false, 0, true});
     Battle e = d;
     e.step();
     check(!c.absorb(std::move(e)), "but not when their clocks differ", 1);
     check(c.absorb(std::move(d)) && c.companies.size() == 2 * n && men(c) == before, "and become one: men", men(c));
     check(c.torn.size() == 2 && c.torn[0].count[0] == 5 && c.torn[0].count[1] == 1 && c.torn[0].lit == 800, "and their shelled ground is one", (long long)c.torn.size());
+    if (!his.empty()) check(c.keen && c.headquarters[staffs].kept.size() == 1 && c.battalions[size_t(c.headquarters[staffs].kept[0])].hq == int(staffs) && c.fires.back().by == int(staffs), "whom he keeps in his hand is still the same battalion, and his fires are his", c.headquarters[staffs].kept[0]);
+    else check(false, "no staff in this battle: nothing tested");
     bool ids = true, sound = true;
     for (size_t i = 0; i < c.companies.size(); ++i) for (size_t j = 0; j < i; ++j) ids &= c.companies[i].id != c.companies[j].id;
     for (size_t i = 0; i < c.battalions.size(); ++i) for (int k : c.battalions[i].companies) sound &= c.companies[size_t(k)].battalion == int(i);

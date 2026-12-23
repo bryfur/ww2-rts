@@ -94,6 +94,7 @@ struct Walk {
             const Headquarters& q = b.headquarters[h];
             for (int n : q.kept) {
                 if (b.told(n)) { if (talk) for (auto& t : b.battalions[size_t(n)].plan) printf("       %02d:%02d mission %d by %d his %d home %d end %d, task %d phase %d\n", t.start / 60 % 24, t.start % 60, int(t.mission), t.by, t.his, t.home, t.end, b.battalions[size_t(n)].task, b.battalions[size_t(n)].phase); fault(b.battalions[size_t(n)].name + " is kept and sent at once"); }
+                for (const Task& t : b.battalions[size_t(n)].plan) if (t.by == int(h) && t.mission == Mission::Attack && t.start > b.tick) fault(b.battalions[size_t(n)].name + " is kept, and its staff has an attack for it");
                 if (b.battalions[size_t(n)].held) fault(b.battalions[size_t(n)].name + " is kept, and he leads it himself");
             }
             for (int n : b.inHand(int(h), true)) if (const auto d = b.duty(n); d != Battle::Duty::Free && d != Battle::Duty::Kept && d != Battle::Duty::Line) fault("in hand, and not free");

@@ -921,7 +921,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
-        bridgeSlip(p, g), telegram(p, g);
+        fightStrip(p, g), bridgeSlip(p, g), telegram(p, g);     // a slip he opens himself lies over the strip
         if (papers_) {
             forceSheet(p, g), diarySheet(p, g);
             if (briefing_) briefSheet(p, g);
@@ -930,7 +930,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        lessonSlip(p, g), leadSlip(p, g), fightStrip(p, g), tag(p, g);
+        lessonSlip(p, g), leadSlip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);

@@ -1532,6 +1532,24 @@ static void hands() {
     b.adopt(0, b.nextLine(0));
     for (int k = 0; k < 40; ++k) b.step();
     check(b.headquarters[0].line == 1, "back a line, once, whatever the staff was about to say");
+    // At any cost, while the staff weighs whether to go back: it does not, and what of the last step back has not begun is called off.
+    b = held(true, true);
+    b.headquarters[0].options = {b.nextLine(0)}, b.headquarters[0].options[0].score = 900, b.headquarters[0].step = Headquarters::Weighing, b.headquarters[0].look = b.tick + 3;
+    b.stand(0, true);
+    for (int k = 0; k < 90; ++k) b.step();
+    check(!b.headquarters[0].line && std::none_of(b.battalions.begin(), b.battalions.end(), [](const Battalion& m) { return !m.plan.empty() && m.plan.back().mission == Mission::Withdraw && !m.plan.back().home; }), "no step back that was being weighed when he said so");
+    b = held(true, true), b.adopt(0, b.nextLine(0)), b.stand(0, true);
+    check(!b.headquarters[0].line && b.battalions[1].plan.size() == 1, "nor one that was ordered and has not begun");
+    // His word stands against a plan of the staff's that is on its way down, and against his neighbour's fires.
+    b = held(true, true), shake(b);
+    Option other;
+    other.name = "behind counter-attacks", other.tasks = {{3, Task{b.tick + 30, Mission::Attack, 5400, 7000, 6500, 7000, 900, b.tick + 130, false, 0}}};
+    b.headquarters[0].options = {other}, b.headquarters[0].step = Headquarters::Telling, b.headquarters[0].look = b.tick + 2;
+    b.fires.push_back({Side::Poland, b.tick + 10, b.tick + 30, 5000, 8000, false, -1, true}), b.fires.push_back({Side::Poland, b.tick + 10, b.tick + 30, 5000, 9000, false, 0});
+    check(b.sendIn(0, 9000, 9000, 3).battalion == 3, "sent to a place where nobody is");
+    for (int k = 0; k < 5; ++k) b.step();
+    check(b.told(3) && std::none_of(b.battalions[3].plan.begin(), b.battalions[3].plan.end(), [](const Task& t) { return t.mission == Mission::Attack; }), "it goes there, and not where its staff was about to send it");
+    b.breakOff(0, 60), check(b.fires.size() == 1 && b.fires[0].his, "broken off: the fire he asked for falls all the same, the staff's does not");
     // Broken off, and put off.
     b = held(false, true);
     Headquarters g = b.headquarters[0];

@@ -1,5 +1,6 @@
 id	date	lat	lon	place	condition	source
 # Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force. date: in place and ready there.
+# Rows that cross the sea do not happen by themselves: src/campaign/allies.cpp decides who goes, and was fitted to them.
 fra_d12m	1939-09-08	49.420	6.480	Ritzing, towards Perl	at war with Germany	grca
 fra_d2na	1939-09-08	49.290	6.530	Bouzonville, VI Corps	at war with Germany	nafziger, grca
 fra_d15m	1939-09-08	49.120	7.380	Volmunster, VIII Corps	at war with Germany	nafziger

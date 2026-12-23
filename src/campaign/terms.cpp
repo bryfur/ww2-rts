@@ -77,6 +77,13 @@ void Campaign::goHome(Unit& u) {
     double far = 1e18;
     for (int c : g.landCells) if (law[size_t(c)] == u.nation && friends(u.nation, owner[size_t(c)]) && !crowded(c, u)) if (const double m = g.metres(c, u.cell); m < far) far = m, best = c;
     if (best < 0) return;
+    if (const int i = int(&u - units.data()); sea && !g.byLand(u.cell, best) && u.state != State::OnShip) {        // over the water by ship; if there is none today it asks again: shipping()
+        const Type& t = types[size_t(u.type)];
+        if (t.kind == Type::Fortress || t.local || (u.camp >= 0 && g.apart(u.cell, u.camp) <= 5)) return;       // the garrison of Malta is at home there
+        u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1;
+        orderVoyages({i}, best);
+        return;
+    }
     u.mission = Mission::Withdraw, u.target = best, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.detached = std::max(u.detached, hour + 24 * 20);
 }
 

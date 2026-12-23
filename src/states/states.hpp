@@ -10,6 +10,7 @@
 // Points are kept in tenths. A government that is asked something adds up nine terms (Sum); that is `firm`, and firm decides what it does.
 #pragma once
 #include "calendar.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -240,6 +241,7 @@ public:
     Sum endures(int p, int against) const;
     int worn(int p) const;
     bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
+    int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one

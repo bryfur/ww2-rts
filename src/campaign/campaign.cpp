@@ -155,6 +155,7 @@ void Campaign::step() {
     if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();
+    allies();
     begins();
     command();
     fight();
@@ -381,7 +382,7 @@ void Campaign::rest() {
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
         // Men from the depots join a division that has lain out of the line for some days, not far from a railway; they know less than those they replace.
-        if (hour % 24 == 23 && at_war && u.lay >= kLay && haul[size_t(u.cell)] >= 0 && haul[size_t(u.cell)] <= 100 && u.state != State::Mobilising && u.cut == 0 && u.supply > 400 && u.men < u.start) {
+        if (hour % 24 == 23 && at_war && u.lay >= kLay && haul[size_t(u.cell)] >= 0 && haul[size_t(u.cell)] <= 100 && u.state != State::Mobilising && u.state != State::OnShip && u.cut == 0 && u.supply > 400 && u.men < u.start) {
             int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
             if (Country* k = books(u.nation)) {                 // those the depots of his front have sent
                 auto& d = k->depot[k->frontOf(u.cell)];

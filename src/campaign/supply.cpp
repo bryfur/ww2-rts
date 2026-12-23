@@ -187,6 +187,9 @@ void Campaign::supplies() {
 
     for (auto& u : units) if (u.inField() && war(u.nation)) ++eaters[size_t(area[size_t(u.cell)])];
     std::vector<int> eaten(main.size());
+    std::vector<float> landed_;                                 // troops in an ally's land over the sea: allies.cpp
+    std::vector<std::vector<uint8_t>> whole;                    // the land that hangs together with the ally's capital: whoever stands there with a harbour is not cut off, however small it is
+    for (auto& f : overseas) landed_.push_back(landed(f)), whole.push_back(seat(f.host) >= 0 && friends(f.nation, owner[size_t(seat(f.host))]) && f.hq >= 0 ? landOf(f.nation, {seat(f.host)}) : std::vector<uint8_t>(g.size()));
     if (home) rations(home);
     for (auto& k : lands) rations(k);
     for (size_t i = 0; i < units.size(); ++i) {
@@ -198,8 +201,12 @@ void Campaign::supplies() {
         if (guest) u.cut = 0, u.supply = int16_t(std::min(1000, u.supply + 100));
         else if (a && main[size_t(a)]) {
             u.cut = 0;
-            feed(u, road(u));
+            const int over = landed_.empty() ? -1 : this->guest(u);
+            feed(u, over < 0 ? road(u) : road(u) * landed_[size_t(over)]);
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
+        } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
+            u.cut = 0;
+            feed(u, 60 * landed_[size_t(over)]);
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));
             if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60), eaten[size_t(a)] += 6;

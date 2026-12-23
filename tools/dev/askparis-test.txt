@@ -1,0 +1,27 @@
+# start: --front
+# The United Kingdom 1939: nothing goes to France without his word. Paris asks, he signs, and his divisions go by ship and stand there under a staff of their own.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+expect begins as .*, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 200:00
+expect chancellery: Paris asks for .*
+wait 0.5
+click @papers
+wait 1
+shot askparis1
+click @answer:1
+click @decide:yes
+wait 0.5
+expect paper ally:.*
+days 1000:00
+expect .*British Expeditionary Force.*
+look 2.2:50.0 420000
+wait 2
+shot askparis2

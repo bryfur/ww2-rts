@@ -253,6 +253,23 @@ private:
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with
 
+    // orders.cpp: his armies wait for him: what they ask, what he has ordered, and new divisions
+    std::vector<int> askers(const app::Game&) const;            // armies that want something of him, the most pressing first
+    void staffsAsk(app::Game&);                                 // lays a slip before him when there is something new
+    void askAnswer(app::Game&, int hq, int what, const campaign::Hq::Option* course = nullptr);         // 0 wait here, 1 by its staff's plan, 2 this course
+    void askClose(app::Game&), askLook(app::Game&);
+    const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
+    std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
+    std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
+    void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
+    int waitingFor(const app::Game&) const;                    // how many matters wait for his word
+    std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
+    bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false, askRan_ = false;         // the setting, for wars from now on; the slips; the clock ran when one came
+    int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
+    std::set<std::pair<int, int>> askLater_;                    // [army, the hour it asked]: seen, and put off
+    std::map<int, std::vector<campaign::Hq::Option>> courses_;
+    int coursesAt_ = -1;
+
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
     void couldSlip(Paint&, app::Game&);
@@ -562,7 +579,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || works_.open || tonight_ || couldOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

@@ -1,4 +1,4 @@
-# start: --front
+# start: WW2_LED=1 --front
 # "Take me there", and on the way down he thinks better of it: Z takes him back at once, nothing drags him on, and the clock is his again. Findings 113 and 114.
 wait 1
 click @menu:New_war

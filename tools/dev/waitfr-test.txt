@@ -1,0 +1,53 @@
+# start: --front
+# France 1939, his armies wait: when war is declared those before the enemy ask; new divisions come into his reserve and he gives them to an army.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 60:00
+key 3
+key space
+expect staffs ask: .*
+wait 1
+shot waitfr2
+click @ask:course:1
+wait 0.5
+meet @ask:all
+click @ask:wait
+expect answer: .* waits where it is\.
+wait 0.5
+click @ask:all
+no @ask:all
+# The first division that nobody has, and three days later several: three of them to one army, the others where the staffs want them.
+# The clock ran when they asked, and runs on.
+meet @pool:staffs
+click @pool:staffs
+expect given: .* to the staffs
+meet @pool:n:1
+wait 0.5
+click @pool:n:1
+wait 0.3
+shot waitfr3
+click @pool:to:4th_Army
+expect given: 3 divisions go to 4th Army\.
+wait 0.5
+click @pool:staffs
+wait 0.5
+orders 220:00 first
+click @hud:orders
+wait 0.4
+shot waitfr4

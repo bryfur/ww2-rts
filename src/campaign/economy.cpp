@@ -433,6 +433,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     if (home.economy.peace()) u.wave = 0, u.camp = u.cell, u.peace = u.men, u.state = State::Mobilising, u.ready = kNever, u.home = true;       // in peace: into its garrison
     else if (known && home.files->data->types[size_t(f.type)].wave) u.state = State::Mobilising, u.ready = hour + 24 * known->called;          // its men are on their way to it
     enlist(std::move(u));
+    if (waits && units.back().state == State::Ready) newly(units.back());
     report(int(units.size()) - 1);
     return true;
 }

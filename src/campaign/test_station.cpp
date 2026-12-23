@@ -327,7 +327,8 @@ void country(const Campaign& begun, const Who w) {
             any |= q.runs && q.running.stance == Stance::Attack;
             if (a.striking(q) && q.running.against && q.menThen) { out = true; for (int i : under(a, h)) hold += a.units[size_t(i)].post >= 0; }
         }
-        if (front) check(kept && out && hold > 0, "a front signed in the war stays manned when the prepared attack begins: divisions that hold it", hold);
+        if (front && !out && a.friends(me, a.owner[size_t(goal)])) tell("      %s was taken before the prepared attack could begin: nothing to see\n", a.place(goal).c_str());          // France 1936: its covering troops are in Saarbrücken on the third day
+        else if (front) check(kept && out && hold > 0, "a front signed in the war stays manned when the prepared attack begins: divisions that hold it", hold);
         else check(kept && !any && !a.hqs[size_t(h)].prepared, "told to wait after all, it does not begin what was prepared", any);
     }
 }

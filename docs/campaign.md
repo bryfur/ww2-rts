@@ -327,7 +327,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 He holds a front with Z and paints an attack out of it with X. Part of the army keeps the front manned, the others go, and the front comes after them. The slip says before he signs how many go and how many hold, how thin the front gets, and what its staff thinks it will take.
 
 **What is what**
-- `striking(hq)`: its order in force is an attack with a goal, out of a front (`Directive::against`, `from`, `to` as in the order to hold), and there is war. Such an army is `painted()` too: its front goes on as before. `direct()` fills in the front an army holds, or is about to hold, whatever it was given; so an attack prepared in peace also goes out of the front.
+- `striking(hq)`: its order in force is an attack with a goal, out of a front (`Directive::against`, `from`, `to` as in the order to hold), and there is war. Such an army is `painted()` too: its front goes on as before. `direct()` fills in the front an army holds, or is about to hold, whatever it was given; so an attack prepared in peace goes out of the front its army holds when it begins, also of one he has signed since the war came. A line, a course, "wait here" or its staff's plan signed after it ends the preparation (`test_station`).
 - Where his armies wait for him (`waits`) an attack painted by an army without a front runs by the same rules, but the whole army goes and nobody stays; at the goal it waits for the next word as ever (`onward()`). Without a player, and without a front, nothing of this file runs: `out/same` prints the same lines.
 - **Who goes** (`sending()`, `Unit::goes`): the reserve, then of the line those whose neighbours have least to take over and who are near the goal, fast ones sooner. The price says how many: a battalion of those who stay may get 2.5, 3.5 or 6 km (as `shared()` counts them, enemies known there as more), at least 30, 40 or 50 of a hundred divisions go, at most 50, 67 or 75. Told off when the order arrives, or a day before its hour.
 - **The way** (`advance()`, every three hours): side by side on a width of three quarters of a square for a division. An enemy they know of on that way is somebody's target, with two and a half times what he is worth where he stands; the others go on along their lanes, three squares at a time, six on wheels. That ends "the attackers walk round him". Nobody goes further than 3 squares (careful) or 5 (steady) ahead of the hindmost quarter.
@@ -361,8 +361,9 @@ No price is best everywhere: at any price is the most costly mistake before the 
 |---|---|---|---|---|
 | Kielce, price paid | stays 80 km off, nothing lost | there in 2.4 days, 740 lost | there in 4.3 days, 380 lost | there in 2.7 days, 690 lost |
 | Kaiserslautern, too strong | nothing lost | no nearer, 8,400 lost | no nearer, nothing lost | no nearer, nothing lost |
+| Poznań, held up in a country that is being overrun | nothing lost | cut off after 3 days, 24 km from it | cut off after 3 days, 32 km from it | no nearer (nobody to send) |
 
-**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 7.0 days, 1,600 lost. Waiting is worth little when all are at the front already.
+**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 7.0 days, 1,600 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
 
 **Not there yet:** the slip cannot say how many he wants to send, only at what price; one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
 

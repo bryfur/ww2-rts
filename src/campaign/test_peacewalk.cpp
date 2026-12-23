@@ -142,7 +142,7 @@ struct Walk {
                     a = c.direct(up, d), s = "army over corps";
                     std::vector<std::pair<int, int32_t>> posts;
                     auto of = [&] { posts.clear(); for (int q : all) if (const Unit& u = c.units[size_t(q)]; u.hq == k && !u.gone_() && u.post >= 0) posts.push_back({q, u.post}); };
-                    while (a && c.hqs[size_t(up)].orderIn > 0) c.step();
+                    while (a && c.hqs[size_t(up)].orderIn > 1) c.step();          // it arrives in the next hour
                     of();
                     const int hour = c.hour;
                     c.step();

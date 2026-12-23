@@ -153,7 +153,9 @@ void Campaign::step() {
     patrols();
     move();
     hold();
+    if (waits) tally();
     rest();
+    if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
     if (hour % 24 == 23) for (int n : at_war_) {
@@ -261,7 +263,7 @@ void Campaign::hold() {
     if (hour % 3 != 1) return;
     std::vector<std::pair<int, uint8_t>> change;
     uint64_t offensive = 0;
-    for (auto& h : hqs) if (h.stance == Stance::Attack) offensive |= 1ull << h.nation;
+    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive |= 1ull << hqs[h].nation;
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
         const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
@@ -322,9 +324,9 @@ void Campaign::rest() {
             if (u.cut > 72 && u.supply == 0 && u.cohesion < 130) leave(u, State::Captured, 85);
             continue;
         }
-        if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; if (u.home) u.home = false, u.men = u.start; }
+        if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; const bool back = u.home; if (back) u.home = false, u.men = u.start; if (waits && (!back || u.hq < 0)) newly(u); }
         // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
-        if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
+        if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held && !(waits && u.nation == player && rests(u.hq))) {
             int army = -1;
             for (int h = u.hq; h >= 0 && army < 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2 && hqs[size_t(h)].cell >= 0) army = h;
             if (army >= 0 && ground->apart(hqs[size_t(army)].cell, u.cell) > 10) { u.state = State::Ready; if (!entrain(int(i), hqs[size_t(army)].cell)) u.state = State::Mobilising; }

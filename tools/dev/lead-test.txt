@@ -1,4 +1,4 @@
-# start: --front
+# start: WW2_LED=1 --front
 # "Lead it?": a slip when a division of his is about to fight, yes down to its men before the attack, back again; and no.
 wait 1
 click @menu:New_war

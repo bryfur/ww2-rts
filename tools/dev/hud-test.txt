@@ -1,4 +1,4 @@
-# start: --front
+# start: WW2_LED=1 --front
 # The buttons of the table (src/ui/hud.cpp): each opens its page and closes it again, on the map of the war and at a battle; what the map shows; and the papers come back.
 wait 1
 click @menu:New_war

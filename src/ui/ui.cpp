@@ -691,7 +691,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
-        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine)) paintOn(v, g, at); else to_ = at; }
+        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine || tool_ == Tool::WarFront)) paintOn(v, g, at); else to_ = at; }
         return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
@@ -820,6 +820,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
     if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }
+    if (ordersOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { ordersOpen_ = false; return true; }
     if (k == SDLK_F8 && g.war && !modal() && begun_) { tonight_ = true, sound::play(sound::Cue::Paper); return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;

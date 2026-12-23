@@ -44,7 +44,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, Air };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -172,6 +172,14 @@ private:
     std::vector<Corps> inHand(const app::Game&) const;
     Field field(const app::Game&) const;
     Painted propose(const app::Game&, const std::vector<Spot>& raw, bool holds, double metresPerPixel) const;
+    // front.cpp: Z, a front that is theirs from then on, wherever it moves
+    Painted proposeFront(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;
+    Painted meaning(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;       // of the stroke with the tool in hand
+    const campaign::FrontView& frontOf(const app::Game&, int hq);
+    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&);
+    std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
+    int frontsAt_ = -1;
+    int32_t frontsOf_ = -1;
     void remember();                                            // before a pencil mark is made or rubbed out
     bool undo();
     void paintBegin(app::Game&, Spot), paintOn(app::View&, app::Game&, Spot), paintEnd(app::Game&);
@@ -242,6 +250,23 @@ private:
     std::set<std::string> aimsSeen_;                           // those he has had before him
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with
+
+    // orders.cpp: his armies wait for him: what they ask, what he has ordered, and new divisions
+    std::vector<int> askers(const app::Game&) const;            // armies that want something of him, the most pressing first
+    void staffsAsk(app::Game&);                                 // lays a slip before him when there is something new
+    void askAnswer(app::Game&, int hq, int what, const campaign::Hq::Option* course = nullptr);         // 0 wait here, 1 by its staff's plan, 2 this course
+    void askClose(app::Game&), askLook(app::Game&);
+    const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
+    std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
+    std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
+    void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
+    int waitingFor(const app::Game&) const;                    // how many matters wait for his word
+    std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
+    bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false, askRan_ = false;         // the setting, for wars from now on; the slips; the clock ran when one came
+    int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
+    std::set<std::pair<int, int>> askLater_;                    // [army, the hour it asked]: seen, and put off
+    std::map<int, std::vector<campaign::Hq::Option>> courses_;
+    int coursesAt_ = -1;
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
@@ -534,7 +559,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || tonight_ || couldOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

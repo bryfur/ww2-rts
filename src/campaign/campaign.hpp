@@ -153,6 +153,9 @@ struct Unit {                                                   // a division, o
     // Whose: the player's, given to the division itself or by the directive of a staff he leads. Then it is carried out at any odds, see drill().
     bool told = false, nextTold = false;                        // the mission it has; the order on its way
     int8_t waited = 0;                                          // hours beside the enemy for others under the same order
+    int32_t post = -1;                                          // its place on a front the player has told its army to hold: front.cpp
+    bool spare = false;                                         // in reserve there
+    int16_t origin = -1;                                        // the staff it came from, when he has put it under another
     Reason reason = Reason::None;
     State was = State::Ready;                                   // before its sector was opened
     int32_t sector = 0;                                         // Sector::id it is fighting in
@@ -165,6 +168,7 @@ struct Unit {                                                   // a division, o
     int16_t formation = -1;                                     // in the economy that raised it
     int32_t toll = 0;                                           // men lost since the economy last counted
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
+    int32_t fresh = -1;                                         // the hour it was ready, while it waits for the player to give it to somebody: waits.cpp
     std::vector<int32_t> path;                                  // squares, next last
     std::vector<Post> been;                                     // the last at the back; empty only before the first record()
     std::vector<Place> stood;                                   // at the end of its last battle, until it has settled down after it or marched away
@@ -182,6 +186,23 @@ struct Directive {
     std::vector<int32_t> axis;                                  // Attack: squares to pass on the way there, in order
     std::vector<int32_t> line;                                  // Hold, Delay, Withdraw: the line to stand on, from one end to the other
     std::vector<int32_t> left, right;                           // boundaries, in the direction of the attack: its divisions stay between them
+    // Hold: the border with these countries (bits), wherever it moves, in peace too: front.cpp. From one place of it to another, or all of it. 0: the line as it is drawn.
+    uint64_t against = 0;
+    int32_t from = -1, to = -1;
+    // Attack, docs/orders.md steps 2 and 5. Saved, and not looked at yet.
+    int32_t begins = -1;                                        // hour of the calendar; -1: as soon as it is there
+    enum Price : uint8_t { Careful, Steady, Any, kPrices } price = Any;
+    bool ahead = false, onward = false;                         // does not wait for its neighbours; goes on to `after` by itself
+    std::vector<int32_t> after;                                 // the goals that follow
+};
+// A front as it lies today. pieces: our squares from left to right as we look at the enemy.
+struct Border { std::vector<std::vector<int32_t>> pieces, rings; };
+struct FrontView {
+    std::vector<std::vector<int32_t>> pieces;
+    struct Part { int32_t unit; int piece, first, last; float load, men; };     // squares `first` to `last` of a piece are this division's, -1: nobody's; km a battalion, a river or works counted as less, enemies known there as more; battalions fit to fight
+    std::vector<Part> parts;
+    float need = 0, men = 0;                                    // of all: kilometres, and battalions fit to fight
+    std::vector<int32_t> reserve;                               // divisions
 };
 struct Hq {
     std::string id, name, commander;
@@ -214,10 +235,21 @@ struct Hq {
     // What it goes by. `order` is what he has signed last; until that arrives the one before it runs, or if there was none, its staff's own plan.
     bool runs = false;
     Directive running;
+    // docs/orders.md steps 2, 4 and 5. Saved, and not looked at yet.
+    bool stopped = false, own = false;                          // halted by the player with its plan kept; raised by him
+    uint8_t ended = 0;                                          // why its attack stopped
+    int32_t began = -1, menThen = 0, settled = 0;               // hour the attack began, its men then; until this hour a new staff is slow
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
     std::vector<Leg> ownLegs;
+    // Only in a war where the player's armies wait for him (Campaign::waits, waits.cpp): what he has said to this one, what it wants of him, and its task so far.
+    enum Leave : uint8_t { Unsaid, Stays, ByStaff, ByCourse, kLeaves } leave = Unsaid;      // nothing yet; wait here; go by your staff's plan; one course, `chosen`, to its end
+    enum Wants : uint8_t { Nothing, Begins, Reached, HeldUp, Chance, Pressed, Rested, kWants } wants = Nothing;
+    int32_t asked = -1;                                         // the hour it last came to him; -1: never in this war
+    int32_t since = -1, due = -1, cost = 0;                     // of the task: the hour it began, the hour its staff promised, men lost since
+    int32_t near = 999, nearAt = -1;                            // the closest it has come to its goal, in squares, and when
+    std::string said;                                           // what it has to say to him, one or two sentences
 };
 
 // What a nation knows of a foreign division. Only sightings() should be shown to a player: it hides what is not known.
@@ -541,6 +573,15 @@ public:
     // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
     const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
+    // front.cpp
+    Border border(uint8_t nation, uint64_t against) const;
+    std::vector<std::vector<int32_t>> stretch(uint8_t nation, const Directive& d) const;
+    FrontView front(int hq) const;                              // of all armies that hold the same one; empty if this one holds none
+    uint64_t whom(uint8_t nation, const Directive& d) const;    // before whom that front stands today: between two places of a border whoever is there, the enemy too
+    bool painted(const Hq& q) const;
+    // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
+    int raise(uint8_t nation, const std::string& name, int cell);
+    Answer assign(int unit, int hq);                            // a division under another staff of its country
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -589,6 +630,20 @@ public:
     Reply approve(int hq, const Hq::Option& o);                 // one of Hq::options, as it is or with other squares in it
     void releaseHq(int hq);                                     // back to its staff and what that had in mind
     std::vector<Hq::Option> weigh(int hq) const;                // the options as they are now
+    // The player's armies wait for him (waits.cpp): without a word of his an army of his country holds what it has, and asks once when it has something to ask. Only a
+    // game with a player sets it; wars without one are what they were, and so are everybody else's armies. Orders of his (direct, approve) count as ever.
+    bool waits = false;                                         // set by setWaits() alone
+    void setWaits(bool on);                                     // off: everybody goes back to his staff at once
+    bool asks(int hq) const { return hqs[size_t(hq)].wants != Hq::Nothing || (idles(hq) && ends(hq) == hq && hqs[size_t(hq)].orderIn < 0 && hqs[size_t(hq)].asked < 0 && !war(player) && size_t(player) < eve_.size() && eve_[player] && faces(hq)); }        // it has something to ask him; before the first shot it has not said so yet
+    bool nears(int hq) const { return faces(hq); }              // somebody stands before it
+    static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
+    bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
+    bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
+    void trust(int hq);                                         // go by your staff's plan, until that is carried out
+    void stay(int hq);                                          // wait here
+    std::vector<int> pool() const;                              // new divisions that wait to be given to somebody
+    int give(const std::vector<int>& units, int hq);            // to an army; to an army group, which shares them out; -1: where the staffs want them. How many went
+    std::map<int, std::vector<Hq::Option>> propose(const std::vector<int>& hqs) const;     // two or three courses for each, best first; what a staff would do itself is the first
     // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
@@ -740,6 +795,16 @@ private:
     void command();
     void attack(int hq);
     struct Task { int unit; Mission mission; int target; };
+    void await(int hq);                                         // waits.cpp
+    void come(int hq, Hq::Wants why, std::string said);         // it comes to him
+    void begun(Hq& q, int days);
+    std::string aim(const Hq& q, int cell) const;               // the place as its plan has it: "Radomsko", and not "north-east of Czestochowa"
+    void tally();                                               // men lost, hourly
+    bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
+    void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him
+    bool faces(int hq) const;                                   // the enemy, or whoever will be one today, within some days' march
+    int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
+    void onward(int hq);                                        // a task of his: done, out of time, stuck, or a better chance beside the way
     struct Force { std::vector<int> units; int cell = -1; float strength = 0, fast = 0, supply = 0, cohesion = 0; };      // the troops of an army and what they are worth
     Force gather(int hq) const;
     std::vector<Hq::Option> options(int hq, const Force& f) const;
@@ -757,6 +822,9 @@ private:
     void deploy(int hq, const std::vector<int32_t>& line, Mission m, int delay);
     void peacetime(uint8_t by, uint8_t of);
     void pact();
+    void fronts();
+    void man(const std::vector<int>& staffs);
+    FrontView shared(const std::vector<int>& staffs) const;
     void drill(int unit);
     bool companions(int unit) const;
     void reserves();

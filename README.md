@@ -23,6 +23,7 @@ Now: the map, and the Battle of Mokra on it.
 | Ctrl and Shift with 1 to 9 | Make a control group; select it |
 | Right click | Move there, or attack an enemy there; with Ctrl attack in any case |
 | M, T, H, B | Move and attack (then click the place), hold here, fall back |
+| Z | With armies in hand, on the map of the war: click a border or a front, or draw along it: they hold it from then on, wherever it moves, in peace too. Without armies: back to where one was; Shift+Z always |
 | X, C | With armies in hand, on the map of the war: paint a goal line or an arrow; paint a line to hold. Either button. Shift keeps the tool |
 | Ctrl+Z | Take back the last stroke | 
 | Return | Send what is in pencil, for all armies in hand (the button says Start) |

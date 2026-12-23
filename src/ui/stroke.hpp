@@ -11,7 +11,7 @@
 
 namespace ui {
 struct Stroke {
-    enum Kind { Goal, Arrow, Line };                            // where they shall stand in the end; the way one of them shall go; where they shall stand and hold
+    enum Kind { Goal, Arrow, Line, Front };                            // where they shall stand in the end; the way one of them shall go; where they shall stand and hold
     std::vector<Spot> points;
 
     // The hand goes on. Not every trembling is a point.

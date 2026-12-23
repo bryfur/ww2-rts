@@ -196,7 +196,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         break;
     case Event::Line:                                           // lull.cpp: what patrols and raids bring has a slip of its own; the week of each army stands on the sheet of quiet fronts
         if (e.cell < 0 || e.nation != me) return;               // an ally's patrols are his business
-        n.weight = std::max<int>(e.weight, 1);
+        n.weight = e.weight;                                    // the week of each army stands on the sheet of quiet fronts, and here for whoever looks closely
         break;
     case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more
     case Event::Asks:
@@ -258,7 +258,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     if (e.what == Event::Note && e.cell < 0 && e.nation != me && !whose.empty() && t.find(whose) == std::string::npos && t.find(people(whose)) == std::string::npos) t = whose + ": " + t;       // whose law it is
     n.text = why.empty() ? t : t + ". " + why;
-    n.text = plain(n.text), n.small = e.weight == 0 && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::FallsBack);
+    n.text = plain(n.text), n.small = e.weight == 0 && (e.what == Event::Line || e.what == Event::Sea || e.what == Event::Raid || e.what == Event::FallsBack);
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     news_.push_back(n);

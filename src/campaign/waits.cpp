@@ -107,7 +107,7 @@ void Campaign::await(int h) {
     const Ground& g = *ground;
     const uint8_t me = q.nation;
     std::vector<int> mine;
-    for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.train == Rail::None && !u.held && hour >= u.detached && u.cut < 24 && (u.hq == h || u.hq < 0 || !apart(u.hq))) mine.push_back(i);
+    for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.train == Rail::None && !u.held && hour >= u.detached && (u.cut < 24 || u.told || law[size_t(u.cell)] != me) && (u.hq == h || u.hq < 0 || !apart(u.hq))) mine.push_back(i);
     if (q.plan != Hq::Line) q.plan = Hq::Line, q.objective = -1, q.hold = hour;
     for (Hq& k : hqs) if (k.parent == h && !apart(int(&k - hqs.data()))) k.plan = Hq::Line, k.objective = -1;
     for (int i : mine) {

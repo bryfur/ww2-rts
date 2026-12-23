@@ -646,6 +646,7 @@ public:
     bool nears(int hq) const { return faces(hq); }              // somebody stands before it
     static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
     bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
+    int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
     bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
     void trust(int hq);                                         // go by your staff's plan, until that is carried out
     void stay(int hq);                                          // wait here
@@ -814,7 +815,6 @@ private:
     bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
     void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him
     bool faces(int hq) const;                                   // the enemy, or whoever will be one today, within some days' march
-    int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
     void onward(int hq);                                        // a task of his: done, out of time, stuck, or a better chance beside the way
     struct Force { std::vector<int> units; int cell = -1; float strength = 0, fast = 0, supply = 0, cohesion = 0; };      // the troops of an army and what they are worth
     Force gather(int hq) const;

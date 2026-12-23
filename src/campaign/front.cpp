@@ -123,7 +123,7 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
 bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && q.running.against; }
 
 bool Campaign::mans(int h, const Unit& u) const {
-    for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (hqs[size_t(k)].runs) return false;        // that corps has its own order, or counts for itself
+    for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return false;        // that corps has its own order, or a course, or is asking for one
     return !u.dismissed && !types[size_t(u.type)].local;
 }
 

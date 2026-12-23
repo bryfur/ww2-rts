@@ -191,7 +191,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     std::string plan;                                           // of its staff, as far as it goes
     for (size_t i = size_t(std::max<int>(0, q.leg)), k = 0; i < q.legs.size() && k < 4 && q.stance == Stance::Attack; ++i, ++k) plan += (plan.empty() ? "" : ", ") + q.legs[i].name;
     const bool runs = q.runs || q.leave == Hq::ByCourse;        // it is still about what he has told it
-    const bool corps = q.level == 1 && c.apart(askAt_);
+    const bool corps = q.level == 1 && c.apart(askAt_) && c.ends(askAt_) != askAt_;      // one without an army has none to go back to
     const size_t names = std::min<size_t>(list.size(), 9);
     const float chips = list.size() > 1 ? float((names + 2) / 3) * 21 + 4 : 0;
     const float h = (44 + chips + float(said.size()) * 17 + 22 + rows + (all.empty() ? 20 : 0) + (runs ? 27 : 0) + 62 + 40) * s;
@@ -349,8 +349,8 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     auto goTo = [this, &g](int h) { return [this, &g, h] { ordersOpen_ = false, g.formations = {kStaff + h}; if (const Base b = base(g, h); b.divisions) g.lookAt(b.at.x, b.at.y, 600e3); sound::play(sound::Cue::Paper); }; };
     const auto ask = askers(g), stand = forgotten(g), pool = c.pool();
     if (!ask.empty() || !stand.empty() || !pool.empty()) head("They wait for you");
-    for (int h : ask) rows.push_back({bare(c.hqs[size_t(h)].name), c.hqs[size_t(h)].said.empty() ? "It waits for your orders." : c.hqs[size_t(h)].said, "", "answer", false, false, [this, &g, h] { ordersOpen_ = false, ask_ = true, askAt_ = h, askRan_ = !g.paused, g.paused = true, g.formations.clear(), askLater_.clear(), askLook(g), sound::play(sound::Cue::Paper); }, "orders:ask:" + c.hqs[size_t(h)].name});
-    if (!pool.empty()) rows.push_back({say("%zu new divisions", pool.size()), "They are ready, and belong to nobody yet.", "", "give them", false, false, [this, &g] { ordersOpen_ = false, pool_ = true, askRan_ = !g.paused, g.paused = true, g.formations.clear(), poolMany_ = 0, sound::play(sound::Cue::Paper); }, "orders:pool"});
+    for (int h : ask) rows.push_back({bare(c.hqs[size_t(h)].name), c.hqs[size_t(h)].said.empty() ? "It waits for your orders." : c.hqs[size_t(h)].said, "", "answer", false, false, [this, &g, h] { ordersOpen_ = false, ask_ = true, askAt_ = h, askRan_ = !g.paused, g.paused = true, g.formations.clear(), papers_ = true, airHq_ = -1, chooseSea(g, -1), askLater_.clear(), askLook(g), sound::play(sound::Cue::Paper); }, "orders:ask:" + c.hqs[size_t(h)].name});
+    if (!pool.empty()) rows.push_back({say("%zu new divisions", pool.size()), "They are ready, and belong to nobody yet.", "", "give them", false, false, [this, &g] { ordersOpen_ = false, pool_ = true, askRan_ = !g.paused, g.paused = true, g.formations.clear(), papers_ = true, airHq_ = -1, chooseSea(g, -1), poolMany_ = 0, sound::play(sound::Cue::Paper); }, "orders:pool"});
     for (int i : stand) rows.push_back({bare(c.units[size_t(i)].name), doing(g, c.units[size_t(i)]), "", "still yours", false, false, [this, &g, i] { ordersOpen_ = false, g.formations = {i}; const Spot s = spot(g, g.war->units[size_t(i)].cell); g.lookAt(s.x, s.y, 300e3), sound::play(sound::Cue::Paper); }, "orders:division:" + c.units[size_t(i)].name});
     size_t at = rows.size();
     int idle = 0, led = 0;

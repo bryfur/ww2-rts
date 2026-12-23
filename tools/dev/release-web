@@ -1,0 +1,17 @@
+#!/bin/bash
+# Publish the browser build of what is committed here: https://ww2.bryteserve.net at home, https://ww2.brytesys.net behind a password (docs/webgpu.md). After tools/dev/release, so that both are the same.
+# Builds, makes the release on fpga beside the old one, tries it there before anybody else sees it, turns the page to it, and keeps the one before for whoever is still playing it.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+[ -z "$(git status --porcelain | grep -v '^??')" ] || { echo "commit first: a release is of a commit"; exit 1; }
+export WW2_BUILD_HOST=fpga
+M=$(cat tools/dev/map); W=/home/bryan/ww2-web; P=$(readlink -f out/assets/models.pack)
+JOBS=${JOBS:-10} tools/dev/build-web 2>&1 | grep -v warning | tail -1
+was=$(ssh fpga "sed -n 's/^redir . .\([^/]*\).*/\1/p' $W/current.caddy")
+ssh fpga "cd $PWD && [ -d ~/ww2-data/$M/less ] && python3 tools/webgpu/host ~/ww2-data/$M --models $P" || { echo "no release made (small tables missing? tools/webgpu/less)"; exit 1; }
+now=$(ssh fpga "sed -n 's/^redir . .\([^/]*\).*/\1/p' $W/current.caddy")
+T=$(mktemp -d); printf 'wait 2\nshot title\n' > "$T/s"
+if timeout 90 uv run -q --with playwright tools/webgpu/browse.py --url "https://ww2.bryteserve.net/$now/" --patience 60 --script "$T/s" --out "$T" > "$T/log" 2>&1; then
+  ssh fpga "docker restart ww2-web > /dev/null; cd $W && for d in *-map*; do [ \$d = $now ] || [ \$d = '$was' ] || rm -r --one-file-system ./\$d; done; ls -d *-map*"
+  echo "published $now, before it $was; the title page: $T/title.png"
+else ssh fpga "printf 'redir / /$was/ 302\n' > $W/current.caddy"; tail -5 "$T/log"; echo "$now does not start: $was stays"; exit 1; fi

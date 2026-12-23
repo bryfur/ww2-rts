@@ -102,10 +102,14 @@ wait 0.3
 shot desk7
 click @country:Netherlands
 wait 2
+click @land:war
+wait 0.3
 shot desk8
 click @button:Peace
 click @country:Belgium
 wait 2
+click @land:war
+wait 0.3
 click @button:Declare_war
 expect declare Belgium
 go

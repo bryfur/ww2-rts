@@ -1,0 +1,31 @@
+# start: --front
+# The same picture in the war: Britain, some days in. A click on a line of the diary opens the page of whoever it is about.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+expect begins as United Kingdom, 1939
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+until 150:00 later
+key space
+wait 0.3
+try @decide:later
+try @read:away
+wait 0.3
+click @news:1
+expect country
+wait 2
+click @country:Germany
+wait 1
+shot worldgb1
+click @country:Italy
+wait 1
+shot worldgb2
+mousemove 21.0:52.2
+wait 0.5
+shot worldgb3

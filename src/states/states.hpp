@@ -118,6 +118,10 @@ struct Data {
         int question = -1, after = 0, price = 0;                // Title: over which; days of war before he is content with it; points
     };
     std::vector<Ending> endings;                                // the first that fits counts
+    struct Ground { int power, about, size; bool wants; Facts needs; std::string text; };            // grounds.tsv: what lies between two countries from before
+    std::vector<Ground> grounds;
+    struct Leader { int power, from, until; std::string who; };  // leaders.tsv: for his page, and for nothing that is reckoned
+    std::vector<Leader> leaders;
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
@@ -154,11 +158,14 @@ struct View {
     int32_t seen[kPowers][kPowers] = {};                        // [by][of]: day30 as by's reports have it; 0: from Side, by the eyes of Power::sees
     int16_t border[kPowers] = {};                               // tenths of divisions the player's state shows at each power's border
     Outlook outlook[kPowers];
+    Bits near[kPowers] = {};                                    // who has a border with whom. Not saved: made anew with every view
     uint64_t held = 0;                                          // questions whose land the claimant holds, by number
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Offensive };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Offensive, Word, Peace, Pass, Shut, Side };
+// Word: something said between two governments, and no more. Peace: `by` and `about` fight no more, and each goes back behind its border. Pass, Shut: troops of `about` may cross the land of
+// `by`, or not any more. Side: the two fight the same enemy and are allies from now on.
 // Offensive: the armies of `by` go over to the attack on `about`, with whom it is at war already.
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
@@ -172,6 +179,26 @@ struct Sum {                                                    // tenths of poi
     int firm() const { return will + stake + word + alarm + deed + company - fear - trouble + temper; }
 };
 struct Urge { int aim = 0, want = 0, chance = 0, fear = 0, unready = 0, burden = 0, leaning = 0, ground = 0, time = 0; int all() const { return aim + want + chance - fear - unready - burden + leaning + ground + time; } };        // ground: whether an army can march, and for how long; time: whether it works for it
+// What there is between two governments, as everybody can see it, and what one thinks of another: dealings.cpp.
+enum class Bond : uint8_t { None, Allied, Guaranteed, Friendly, Wary, Hostile, War, Held, kBonds };       // Held: the one has taken the other
+struct Cause { int weight = 0; std::string text; bool common = false; };          // common: it holds for everybody in such a case, and stands last            // tenths of points: how much it draws the one to the other, below 0 how much it parts them
+// What one government can propose to another, or do to it, beside the crises. Vouch, Leave, Warn and Renounce are done and need no answer; the others are asked, and answered in some days.
+struct Deal {
+    enum Kind : uint8_t { Vouch, AskWord, Alliance, Pact, Passage, Join, Peace, Leave, Warn, Renounce, Terms, kKinds } kind = Vouch;
+    int8_t by = -1, to = -1;
+    int8_t about = -1;                                          // Vouch, AskWord: against whom, -1 anybody. Join: against whom. Warn: whose land. Leave: whom we leave to it
+    int16_t question = -1;                                      // Leave, Warn: over what, -1: an attack. Terms: the row of terms.tsv
+    bool operator==(const Deal& o) const { return kind == o.kind && by == o.by && to == o.to && about == o.about && question == o.question; }
+};
+struct Answered {                                               // how somebody weighs a deal
+    std::vector<Cause> terms;                                   // the heaviest first
+    int sum = 0;                                                // tenths; from 0 on it says yes
+    uint8_t sure = 0;                                           // of the forecast: as States::Report::Sure
+    bool yes() const { return sum >= 0; }
+};
+struct Tie { Bond bond = Bond::None; std::string why; };
+struct Pledge { int8_t to = -1, against = -1; int size = 0; };  // size below 0: bound not to act against `to`
+struct Wish { int question = -1; bool aloud = false; };         // aloud: it has asked for it before the world. Else it is said to want it
 constexpr int kProtest = 100, kCover = 250, kPartial = 420, kGeneral = 550, kFight = 600, kWar = 750;       // firm at which it does so
 
 class States {
@@ -234,6 +261,7 @@ public:
     void attacked(int by, int target);
     void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
     void show(const View& v) { last_ = v; }                     // for questions between two mornings
+    const View& view() const { return last_; }
     std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
     // Would it take up arms if it were attacked now, or give way within hours as Denmark did?
     bool resists(int p, int against) const;
@@ -286,6 +314,48 @@ public:
     const Crisis& crisis(int question) const { return crises_[size_t(question)]; }
     int since(const std::string& fact) const;                   // the day a row or an offer came true, -1
 
+    // ---- dealings.cpp: one government and another. All of it out of what is reckoned with, in words for whoever leads the player's state.
+    std::vector<Cause> regards(int by, int of) const;           // what `by` thinks of `of`, the heaviest cause first
+    int regard(int by, int of) const;                           // all of it together
+    Tie tie(int a, int b) const;                                // the same from both ends
+    std::vector<Pledge> pledges(int by) const;
+    std::vector<Wish> wishes(int p) const;
+    int dreads(int p, int next = 0) const;                      // whom it fears most, -1; next 1: and after that one
+    std::vector<std::pair<int, int>> fightsFor(int p) const;    // whom it would fight for, by what an outsider reckons, and against whom: each against the one he has most to fear from
+    bool pact(int a, int b) const;                              // they have signed not to attack each other, and it holds
+    const std::string& leader(int p) const;
+    // What can be done, how it would be answered, and doing it. The same rules for every government; `by` is the player's in what he does, and whoever has a mind to it else.
+    static constexpr int kAnswer = 3, kLies = 10, kOnce = 90;   // days until an answer; that a proposal lies on the player's desk; and in which the same question has the same answer. Ours
+    std::vector<Deal> deals(int by, int to) const;              // that would change anything today
+    Answered weigh(const Deal& d, bool quiet) const;            // how d.to weighs it; quiet: as whoever stands outside reckons it, without its temper
+    std::string asked(const Deal& d) const;                     // why it cannot be asked today: it lies there, or has been answered and nothing has changed. "": it can
+    bool propose(const Deal& d);                                // or do it, where it needs no answer
+    struct Talk { Deal deal; int32_t id = 0, day = 0, due = 0, sum = 0; uint8_t said = 0; };          // said: 0 it lies there, 1 yes, 2 no, 3 no word came, or what it was about is over
+    const std::vector<Talk>& talks() const { return talks_; }
+    struct Signed { int kind, a, b; };                          // of treaties: kind as in Treaty
+    std::vector<Signed> treaties() const { std::vector<Signed> l; for (auto& t : treaties_) l.push_back({t.kind, t.a, t.b}); return l; }
+    void sign(const Deal& d);                                   // it is agreed: what follows. Asks nobody
+    bool atPeace(int p, int with) const;                        // they have made peace alone within a year: p does not take up arms against him again over what others fight about
+    bool reply(int id, bool yes);                               // of the player to what was proposed to him
+    struct Mind { int wants = 0, hopes = 0; };                  // tenths: from 60 on d.by wants it enough to ask; what it expects d.to to think of it
+    Mind mind(const Deal& d) const;
+    bool mute = false;                                          // nobody but the player proposes anything: for measuring. Not saved
+    std::vector<Cause> reasons(const Deal& d) const;            // why d.by wants it: what it said when it asked
+    std::string asks(const Deal& d) const;                      // "offers us an alliance"
+    std::string titleOf(const Deal& d) const, costOf(const Deal& d) const;           // in words for the player, whoever proposes it
+    bool warned(int by, int to, int about) const;
+    int heldBy(int p) const;                                    // who has it in his hands, -1
+    bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
+    int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
+    int hollow(int p) const { return hollow_[p]; }              // warnings it did not follow
+    template <class A> void visitDealings(A& a);                // a part of its own in the save of the campaign, and only if there is something in it
+    bool dealt() const;
+    bool soundDealings() const;
+    void forgetDealings() { talks_.clear(), treaties_.clear(), warnings_.clear(), talked_ = 0, std::fill(std::begin(hollow_), std::end(hollow_), uint8_t(0)); }
+    std::string us(int p) const { return p == player ? "us" : the(p); }
+    std::string we(int p) const { return p == player ? "we" : the(p); }
+    std::string our(int p) const { return p == player ? "our" : "its"; }
+
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
     uint64_t hash() const;
@@ -329,6 +399,20 @@ private:
     int unready(int claimant, int question, Bits whole = 0) const;        // whole: whom it is made to get at
     int calm(int by, int of) const;
     struct Plea { int32_t due = 0; int8_t by = -1, to = -1; uint8_t ending = 0, order = 0; };
+    // dealings.cpp
+    struct Treaty { uint8_t kind = 0; int8_t a = -1, b = -1; int32_t day = 0; };         // kind: 0 a pact not to attack, 1 troops of b may cross the land of a, 2 an old pact between them is over, 3 they are allies, 4 they have made peace while others fought on
+    struct Warning { int8_t by = -1, to = -1, about = -1; uint8_t over = 0; int32_t day = 0, due = -1; };            // due: the day by which it has to be followed; over: 1 followed, 2 not, 3 nothing came of it
+    void dealing();                                             // once a day
+    void minds();
+    int endingOf(int loser, int victor) const;                  // the row of terms.tsv that counts between them, -1
+    void close(Talk& t, bool yes);                              // the answer, and what follows
+    void renounce(int by, int to);
+    void hush(int a, int b);                                    // what was signed between them is over: war, or one of them is gone
+    std::vector<Talk> talks_;                                   // those that lie open, and what was answered in the last year
+    std::vector<Treaty> treaties_;
+    std::vector<Warning> warnings_;
+    uint8_t hollow_[kPowers] = {};
+    int32_t talked_ = 0;                                        // numbers for them
     void ends();                                                // who can fight no longer asks for terms
     void conclude(int by, int to, const Data::Ending& e);
     std::string plight(int p, int against) const;
@@ -367,4 +451,14 @@ private:
     std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;
 };
+// A is a writer or a reader with number(): the campaign's, src/campaign/save.cpp.
+template <class A> void States::visitDealings(A& a) {
+    auto list = [&](auto& v, auto each) { auto n = uint32_t(v.size()); a.number(n); if (n > 100000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); };
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    all(talked_);
+    for (auto& h : hollow_) all(h);
+    list(talks_, [&](Talk& t) { all(t.deal.kind, t.deal.by, t.deal.to, t.deal.about, t.deal.question, t.id, t.day, t.due, t.sum, t.said); });
+    list(treaties_, [&](Treaty& t) { all(t.kind, t.a, t.b, t.day); });
+    list(warnings_, [&](Warning& w) { all(w.by, w.to, w.about, w.over, w.day, w.due); });
+}
 }  // namespace states

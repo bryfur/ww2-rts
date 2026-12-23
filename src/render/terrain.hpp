@@ -69,7 +69,9 @@ public:
     FrameData frame{};
     render::Trodden trodden;                        // what has been driven or dug over close to the eye
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
-    float tint = 1;
+    float tint = 0;                                 // 1: the colours of the countries lie on the land
+    // Other colours for the countries, by id as 0xAABBGGRR, and laid on thicker: a picture of something else than whose land it is. Empty: their own.
+    void lands(const std::vector<uint32_t>& colours);
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.
     map::Sky sky;
     bool fair = true;                               // ignore it and draw that afternoon
@@ -136,6 +138,7 @@ private:
     Pipeline dug_, dugShadow_;
     Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
+    std::vector<uint32_t> palette_;                 // as last given
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures land_, sunless_;

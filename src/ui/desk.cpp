@@ -652,39 +652,6 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
 }
 
 // ---- Other countries --------------------------------------------------------------------------------------------------------------
-void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
-    const Campaign& c = *g.war;
-    const float s = p.s, l = std::max(1.0f, s), x = r.x0 + 12 * s;
-    std::vector<std::pair<int, int>> rows;                      // order, country
-    for (size_t i = 1; i < c.nations.size(); ++i) {
-        if (int(i) == g.nation || c.nations[i].name.empty() || c.nations[i].start <= 0) continue;
-        rows.push_back({c.enemies(g.nation, uint8_t(i)) ? 0 : c.friends(g.nation, uint8_t(i)) ? 1 : 2, int(i)});
-    }
-    std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });
-    float y = r.y0 + 38 * s;
-    const int room = std::max(1, int((r.y1 - 4 * s - y) / (22 * s) + 0.01f));
-    countryTop_ = std::clamp(countryTop_, 0, std::max(0, int(rows.size()) - room));
-    hots_.push_back({r, {}, [this](int d) { countryTop_ -= d * 3; }});
-    if (int(rows.size()) > room) {                              // where in the list one is
-        const float a = r.y0 + 40 * s, b = r.y1 - 6 * s, k = (b - a) / float(rows.size());
-        p.t.box(r.x1 - 5 * s, a + k * float(countryTop_), r.x1 - 3 * s, a + k * float(countryTop_ + room), alpha(kInk, 0.35f));
-    }
-    rows.erase(rows.begin(), rows.begin() + countryTop_);
-    for (auto [kind, i] : rows) {
-        if (y + 22 * s > r.y1 - 3 * s) break;
-        const Nation& n = c.nations[size_t(i)];
-        const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
-        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        std::string state = kind == 1 ? "with us" : kind == 2 ? "neutral" : n.fallen ? "beaten" : "at war";
-        p.sign(x, y + 15.5f * s, n.name, 13.5f, kind == 0 ? kRed : kind == 1 ? kBlue : kInk), p.type(r.x1 - 12 * s, y + 15.5f * s, state, 12, kFaint, Right);
-        hots_.push_back({row, [this, &g, i = i, kind = kind] {
-            for (auto& t : g.war->ground->cities) if (t.capital && t.country == i) g.lookAt(g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell), 1.1e6);
-            if (kind == 2) attack_ = i;
-        }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
-        y += 22 * s;
-        p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
-    }
-}
 void Ui::attackSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const std::string victim = c.nations[size_t(attack_)].name;
@@ -700,6 +667,12 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     else for (auto& a : c.answers) if (a.war && a.victim == attack_ && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation))
         add(capital(the(c.nations[a.nation].name)) + say(" would be at war with us within %d day%s.", a.days, a.days == 1 ? "" : "s")), any = true;
     if (!any) add("Nobody has given his word to help it.");
+    if (c.cabinets && c.cabinets.power[g.nation] >= 0 && c.cabinets.power[size_t(attack_)] >= 0) {
+        const auto& s = c.cabinets.states;
+        const int me = c.cabinets.power[g.nation], him = c.cabinets.power[size_t(attack_)];
+        if (s.pledged(me, him, -1) >= 12) body.push_back(""), add("It has our word. Whoever has been promised something by us will draw his conclusion.");
+        else if (s.pact(me, him)) body.push_back(""), add("We have signed not to attack it. Nobody will rely on a signature of ours after that.");
+    }
     const float h = (156 + float(body.size()) * 18) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});

@@ -1,7 +1,7 @@
 # Whose word is given to whom, at a start and later by acts (acts.tsv, vouch). Sizes ours: an alliance or a guarantee 20, a looser pact 5 to 12.
 # start   the starts for which the row counts, separated by commas
 # against only if this power attacks; empty: whoever it is
-# size    below 0: a pact not to act against that power, whatever it does to others
+# size    below 0: a pact not to act against that power, whatever it does to others. 0: a pact not to attack each other, and no more; one row is enough for both
 # while   it counts as long as this holds (facts as in acts.tsv)
 start	by	to	against	size	while	source
 1936-01-01	FR	PL	DE	20		Alliance of 19 February 1921, and Locarno's treaty of guarantee, 16 October 1925
@@ -56,3 +56,20 @@ start	by	to	against	size	while	source
 1936-01-01,1939-09-01	YU	IT		-10	axis	Treaty of 25 March 1937
 1936-01-01,1939-09-01	RO	DE		-15	losing:FR	Nobody else is left to turn to
 1936-01-01,1939-09-01	BG	DE		-15	losing:FR	The same
+# Pacts not to attack each other: they were signed, and no more than that. They count for what governments think of one another (dealings.cpp). The crises were fitted without them, so there they do not count; a pact signed in play does
+1936-01-01	DE	PL		0		Declaration of 26 January 1934 not to use force, for ten years. Denounced by Berlin on 28 April 1939
+1936-01-01	SU	PL		0		Pact of 25 July 1932, prolonged on 5 May 1934 to the end of 1945
+1939-09-01	SU	PL		0	!pactberlin	The same; what the pact with Berlin left of it was seen on 17 September 1939
+1936-01-01,1939-09-01	SU	FI		0		Pact of 21 January 1932, prolonged in 1934 to the end of 1945
+1936-01-01,1939-09-01	SU	EE		0		Pact of 4 May 1932, prolonged in 1934
+1936-01-01,1939-09-01	SU	LV		0		Pact of 5 February 1932, prolonged in 1934
+1936-01-01,1939-09-01	SU	LT		0		Pact of 28 September 1926, prolonged in 1934
+1936-01-01	SU	IT		0		Pact of 2 September 1933
+1936-01-01	SU	FR		0		Pact of 29 November 1932
+1936-01-01,1939-09-01	SU	TR		0		Treaty of 17 December 1925, prolonged in 1935
+1936-01-01	GR	TR		0		Treaty of 30 October 1930
+1939-09-01	DE	DK		0		Pact of 31 May 1939
+1939-09-01	DE	EE		0		Pact of 7 June 1939
+1939-09-01	DE	LV		0		Pact of 7 June 1939
+1939-09-01	DE	LT		0		Treaty of 22 March 1939, article 4
+1939-09-01	IT	YU		0		Treaty of 25 March 1937

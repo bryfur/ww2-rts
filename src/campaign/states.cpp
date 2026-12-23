@@ -48,6 +48,8 @@ states::View Campaign::view() const {
     }
     if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
     for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
+    // Who has a border with whom, as the land is by right.
+    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
     // Limited wars: one asked for so much land and has it.
     for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
@@ -86,6 +88,7 @@ void Campaign::govern() {
         o.foe = k.power[q.foe], o.around = q.around, o.through = q.through, o.ready = q.ready, o.time = q.time;
     }
     const std::vector<states::Act> today = k.states.morning(v);
+    if (k.states.dealt()) strays();
     for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);
@@ -141,6 +144,17 @@ void Campaign::govern() {
             }
             break;
         case states::What::Plea: note(3); break;
+        case states::What::Word: note(ours ? 2 : 1); break;
+        case states::What::Pass: note(ours ? 3 : 2); if (about) std::erase_if(guests, [&](auto& q) { return (q.a == by && q.b == about) || (q.a == about && q.b == by); }), allow(by, about, true); break;
+        case states::What::Shut: note(ours ? 2 : 1); if (about) shut(by, about); break;
+        case states::What::Side: {                              // allies; and where they have an enemy together already, from this day on one side of the war
+            note(ours ? 3 : 2);
+            bool same = false;
+            for (int n : at_war_) same |= enemies(by, uint8_t(n)) && enemies(about, uint8_t(n)) && !nations[size_t(n)].fallen;
+            if (about && same) nations[by].friends |= 1ull << about, nations[about].friends |= 1ull << by, rebuild();
+            break;
+        }
+        case states::What::Peace: note(3); if (about) peaceAlone(by, about); break;
         case states::What::Truce: stops(by, true, true, a.text); break;
         case states::What::LayDown: stops(by, false, false, a.text); break;
         case states::What::Settle: {

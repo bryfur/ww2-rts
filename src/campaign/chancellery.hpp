@@ -13,6 +13,7 @@ struct Memo {
     struct Answer { std::string word, price; };
     bool quiet = false;                                         // he has begun it himself: it waits in the tray until its day, and stops no clock
     bool calm = false;                                          // it can wait a day: it is announced, and does not hold the clock
+    bool waits = false;                                         // it rings, and lies in the tray: it is not for him to stop everything for
     bool placed = false;                                        // whether it is about a place, and where: metres on the map
     double x = 0, y = 0;
     std::vector<Answer> answers;                                // none where the player is told and not asked: Campaign::playerDecides

@@ -1,0 +1,70 @@
+# What lies between two countries from before, as everybody knew it: why `power` is on its guard against `about` (ground), what it is known to want of it (wants), and who keeps out of other people's quarrels on principle (apart; `about` is itself). For the pages of countries and for what
+# governments answer one another there (src/states/dealings.cpp); the crises of questions.tsv do not reckon with it: how much a country is on its guard there stands in powers.tsv, alarm.
+# size    points against him where powers.tsv has no alarm for the pair; empty: that one is enough. Ours
+# while   as long as this holds (facts as in acts.tsv)
+# text    {o}: he, as "Germany" or "we"; {it}, {its}: whose ground it is, as "it" or "us"; {s}: the end of his verb. No sentence says more than what happened
+# source  of the fact; empty: from memory, and all of it waits for a second reader
+kind	power	about	size	while	text	source
+ground	FR	DE			{its} land was the battlefield of 1870 and of 1914	
+ground	BE	DE			{o} marched through {it} in 1914 and held {it} for four years	
+ground	LU	DE			{o} occupied {it} in 1914	
+ground	NL	DE			{o} threw off the limits set to an army in March 1935	Law of 16 March 1935
+ground	CH	DE			{o} threw off the limits set to an army in March 1935	Law of 16 March 1935
+ground	IT	DE		!held:austria	{o} wanted Austria in July 1934, up to the Brenner	Rising in Vienna, 25 July 1934; Italian divisions went to the Brenner
+ground	IT	DE		held:austria	{o} stand{s} on the Brenner	
+ground	SU	DE			Hitler has written that {o} must have land in the east	Mein Kampf, volume II, chapter 14
+ground	PL	DE			{o} never accepted the border of 1919	
+ground	CZ	DE		!held:prague	three million Germans live inside {its} border, and {o} speak{s} for them	Census of 1930
+ground	AT	DE			National Socialists shot {its} Chancellor in July 1934	Dollfuß, 25 July 1934
+ground	DK	DE			North Schleswig was German until 1920	Vote of 10 February 1920
+ground	LT	DE		!held:memel	the Memel land was German until 1919	
+ground	LT	DE		held:memel	{o} took the Memel land	
+ground	GB	DE			{o} build{s} an air force that can reach London	Hitler to Simon in Berlin, 25 March 1935
+ground	PL	SU			the Red Army stood before Warsaw in August 1920	
+ground	FI	SU			{it} was Russian until 1917, and Leningrad lies close to the border	
+ground	EE	SU			{it} won its independence in a war against the Red Army, in 1920	Peace of Tartu, 2 February 1920
+ground	LV	SU			{it} won its independence in a war against the Red Army, in 1920	Peace of Riga, 11 August 1920
+ground	LT	SU			{it} won its independence in a war against the Red Army, in 1920	Peace of Moscow, 12 July 1920
+ground	SE	SU			the Red Fleet lies across the Baltic	
+ground	RO	SU		!held:bessarabia	{o} never accepted that Bessarabia is Romanian	
+ground	RO	SU		held:bessarabia	{o} took Bessarabia and northern Bukovina	
+ground	HU	SU			Soviets ruled Budapest in 1919	21 March to 1 August 1919
+ground	TR	SU			Russia has wanted the Straits for two centuries	
+ground	LT	PL	14	!word:LT-PL	{o} took Wilno in October 1920	Żeligowski's troops, 9 October 1920
+ground	PL	LT	8	!held:lithuania	{o} speak{s} of Wilno as its capital	Constitution of 1928; relations taken up on 19 March 1938 only, under threat
+ground	PL	CZ	10	!held:teschen	{o} took Teschen beyond the Olza in 1919, where most speak Polish	January 1919; divided on 28 July 1920
+ground	CZ	PL	10	!held:teschen	{o} want{s} Teschen beyond the Olza	
+ground	CZ	PL	15	held:teschen	{o} took Teschen when {it} could not resist	1 October 1938
+ground	HU	CZ	15	!held:southslovakia	{o} got the south of Slovakia in 1920, with many Hungarians	Trianon, 4 June 1920
+ground	HU	RO	15	!held:transylvania	{o} got Transylvania in 1920, with many Hungarians	Trianon, 4 June 1920
+ground	HU	YU	10		{o} got the Bačka in 1920, with many Hungarians	Trianon, 4 June 1920
+ground	CZ	HU		!held:southslovakia	{o} want{s} back what it lost in 1920	
+ground	CZ	HU		held:southslovakia	{o} took the south of Slovakia	
+ground	RO	HU		!held:transylvania	{o} want{s} Transylvania back	
+ground	RO	HU		held:transylvania	{o} took northern Transylvania	
+ground	YU	HU			{o} want{s} back what it lost in 1920	
+ground	RO	BG	7	!held:dobruja	{o} want{s} the southern Dobruja back	
+ground	BG	RO	12	!held:dobruja	{o} hold{s} the southern Dobruja, Bulgarian until 1913	Treaty of Bucharest, 10 August 1913
+ground	BG	GR	10		{o} hold{s} the coast of Thrace, Bulgarian until 1919	Treaty of Neuilly, 27 November 1919
+ground	BG	YU	6		{o} rule{s} in Macedonia, which Sofia calls Bulgarian	
+ground	YU	IT			{o} hold{s} Istria and Zara, and sheltered those who murdered the king in 1934	Alexander, Marseille, 9 October 1934
+ground	GR	IT			{o} shelled Corfu in 1923, and holds the Dodecanese	31 August 1923
+ground	TR	IT			{o} hold{s} the islands before {its} coast	The Dodecanese, since 1912
+ground	AL	IT			{its} money, roads and officers come from Rome	Treaties of 1926 and 1927
+ground	GB	IT	8		{o} attacked Ethiopia against the League of Nations	3 October 1935
+ground	IT	GB	8		{o} led the sanctions against {it} over Ethiopia	18 November 1935 to 15 July 1936
+ground	IT	FR	5		{o} joined the sanctions over Ethiopia	18 November 1935 to 15 July 1936
+wants	IT	FR		from:1938-11-30	Tunis, Corsica and Nice	30 November 1938
+wants	SU	RO		!held:bessarabia	Bessarabia, which it never gave up	
+wants	LT	PL		!held:lithuania	Wilno	
+wants	HU	RO		!held:transylvania	Transylvania	
+wants	HU	CZ		!held:southslovakia	the south of Slovakia	
+wants	BG	GR			a coast on the Aegean	
+wants	BG	RO		!held:dobruja	the southern Dobruja	
+apart	BE	BE	25	neutrality	Belgium has chosen to be neutral	The King's speech of 14 October 1936
+apart	CH	CH	40		Switzerland has been neutral since 1815	Paris, 20 November 1815
+apart	SE	SE	20		Sweden has fought nobody since 1814	
+apart	NO	NO	15		Norway stayed out of the last war, and means to again	
+apart	DK	DK	20		Denmark stayed out of the last war, and means to again	
+apart	NL	NL	20		the Netherlands stayed out of the last war, and mean to again	
+apart	LU	LU	30		a treaty of 1867 makes Luxembourg neutral	Treaty of London, 11 May 1867

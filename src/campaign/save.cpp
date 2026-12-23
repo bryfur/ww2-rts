@@ -284,6 +284,14 @@ template <class A> void Campaign::visit(A& a) {
         a.number(mark);
         a.list(overseas, [&](Overseas& f) { all(f.nation, f.host, f.hq, f.since, f.saidAt, f.why, f.told, f.against, f.from, f.to, f.place, f.quay, f.chosen, f.many, f.asked, f.leaves, f.over, f.left, f.strikes, f.goal, f.corps, f.plea, f.due, f.first, f.last, f.promised, f.extra, f.by, f.wants, f.agreed, f.until, f.wantedAt, f.agreedAt, f.wantedBroken); for (int k = 0; k < Overseas::kPleas; ++k) all(f.heard[k], f.again[k], f.broken[k]); a.text(f.said), a.list(f.bound, [&](int32_t& i) { a.number(i); }), a.list(f.lands, [&](int32_t& i) { a.number(i); }), a.list(f.given, [&](uint8_t& i) { a.number(i); }); });
     }
+    // What governments have proposed to one another and signed, src/states/dealings.cpp: only if there is something. It begins with a 10; 8 is allies over the sea, 9 the general staffs.
+    bool dealt = cabinets && cabinets.states.dealt();
+    if constexpr (A::reading) { dealt = a.ok && a.p != a.end && *a.p == 10; if (dealt && !cabinets) a.ok = false; if (cabinets && !dealt) cabinets.states.forgetDealings(); }
+    if (dealt && a.ok) {
+        uint8_t mark = 10;
+        a.number(mark), cabinets.states.visitDealings(a);
+        if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundDealings();
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

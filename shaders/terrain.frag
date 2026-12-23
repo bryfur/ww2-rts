@@ -392,7 +392,7 @@ void main() {
     float far = smoothstep(180.0, 900.0, foot);
     float lum = dot(col, vec3(0.3, 0.6, 0.1));
     if (owned) {
-        vec3 wash = nation * (0.35 + 2.3 * lum);
+        vec3 wash = nation * (frame.tint > 1.0 ? 0.62 + 0.5 * min(lum, 0.6) : 0.35 + 2.3 * lum);       // over 1: a picture of who stands how to whom, and snow is no part of it
         col = mix(col, wash, frame.tint * 0.5 * far * smoothstep(0.7, 0.2, a.x));
         float band = (1.0 - smoothstep(1.0, 9.0, near.x / px)) * smoothstep(3.0, 30.0, foot);
         col = mix(col, nation * (0.3 + 1.6 * lum), band * 0.55 * frame.tint);

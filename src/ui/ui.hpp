@@ -11,6 +11,7 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
+#include "campaign/diplomacy.hpp"
 #include "navy/layer/sea.hpp"
 #include "nation/build.hpp"
 #include <unordered_map>
@@ -109,7 +110,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
     struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -244,7 +245,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage, LandPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     Account account_;                                          // of the war he fights, or the last one he fought
@@ -786,8 +787,26 @@ private:
     int wroteAt_ = -1;                                         // the hour
     int choice_ = -1;                                          // the answer pointed at
     static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
-    void countriesPage(Paint&, app::Game&, Rect);
     void attackSheet(Paint&, app::Game&);
+    // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
+    void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);
+    void openLand(app::Game&, int country);                     // his own: 0
+    bool landAt(app::View&, app::Game&, float x, float y, int& country) const;
+    bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why
+    int landOf(const app::Game&) const;                         // whose page lies there
+    double landBack_[3] = {};                                   // where the map was before all of Europe was shown
+    int landHands_ = -1, landRows_ = 12;                        // rows of the list
+    int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
+    campaign::CountryPage landPage_;
+    std::vector<campaign::Deed> deeds_;                         // what he can do with it
+    int deed_ = -1;                                             // the one he looks at
+    std::string deedSaid_;                                      // what came of the last
+    bool landAll_ = false;                                      // the list shows those too with whom it has nothing
+    int wireLand_ = 0;                                          // whose page the slip leads to
+    std::string couldWant_;                                     // which one lies open when "What we could do" is opened from a page
+    std::set<int> landHeard_;                                   // answers he has had a slip for
+    void landsHear(app::Game&);
+    std::vector<states::Tie> ties_;                             // [country]
     int menu_ = NoPage;
     bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries
     int attack_ = 0;                                           // the country asked about

@@ -345,7 +345,10 @@ void Ui::fightAsk(app::Game& g) {
         z.below = hand.empty() ? "Nobody is in hand behind the line." : capital(battalions(int(hand.size()))) + (hand.size() == 1 ? " is" : " are") + " in hand behind the line.";
         if (const Reach r = reach(g, m.x, m.y); r.batteries && r.ours < 0) z.choices.push_back({"Guns on them", "fight:guns", [this, &g, x = m.x, y = m.y] { gunsOn(g, x, y); }});
         z.choices.push_back({"Hold at any cost", "fight:stand", [this, &g, h] { fightStand(g, h, true); }});
-        if (w.behind) z.choices.push_back({"Back to the next line", "fight:back", [this, &g, h] { fightBack(g, h); }});
+        // Going back pays before they are at the line; once somebody has run it costs more than it saves (docs/design.md, section 6): then he is not offered it, though the button on the strip stays.
+        const Company& c = b.companies[size_t(m.company)];
+        const bool early = std::hypot(c.x / 10.0 - m.x, c.y / 10.0 - m.y) > 600 && std::none_of(w.ran.begin(), w.ran.end(), [&](const Watching::Ran& r) { return b.tick - r.tick < 60; });
+        if (w.behind && early) z.choices.push_back({"Back to the next line", "fight:back", [this, &g, h] { fightBack(g, h); }});
         z.choices.push_back({"The staff decides", "fight:staff", [] {}});
         return open(std::move(z));
     }
@@ -489,7 +492,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
         if (button(p, at(3), calm ? say("Quiet until %s", clock(s_.calm).c_str()).c_str() : "Break off", 0, calm, [this, &g, h, calm] { if (!calm) return fightOff(g, h); if (Battle* t = g.orders()) t->headquarters[size_t(h)].calm = 0, t->headquarters[size_t(h)].look = t->tick + 1; call(g, "The staff may attack again.", "", {}), g.report("on again"); }, kInk, "fight:break")) hint_ = calm ? "The staff may attack again" : "All attacks of the division: whoever is in comes back, and for three hours nobody goes";
     } else {
         if (button(p, at(3), "Hold at any cost", 0, s_.stands, [this, &g, h, yes = !s_.stands] { fightStand(g, h, yes); }, kInk, "fight:hold")) hint_ = s_.stands ? "They may give way again" : "No step back: who can still slip away does not, and whoever breaks there breaks for good";
-        if (button(p, at(4), "Back a line", 0, false, !w.behind ? std::function<void()>{} : [this, &g, h] { fightBack(g, h); }, kInk, "fight:line")) hint_ = "The next line behind; half of them stay half an hour longer";
+        if (button(p, at(4), "Back a line", 0, false, !w.behind ? std::function<void()>{} : [this, &g, h] { fightBack(g, h); }, kInk, "fight:line")) hint_ = "The next line behind; half of them stay half an hour longer. It saves men before they are at the line, hardly any after";
     }
 }
 // Whoever flies up to the map leaves the field to its staffs: nobody stands idle there because he is not to be asked.

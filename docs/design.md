@@ -346,34 +346,45 @@ New numbers, all ours: 900 m, the worth of places, 105 minutes, 960 minutes, two
 Played before: led to 1st Panzer Division on 2 September, twenty-eight quarters of an hour with a picture of each. One question in five hours, and it lay there for five hours of the battle; from the third minute on nobody in
 the picture. As Poland at a brigade that was attacked: nine squadrons ran, and nothing was said or asked until dusk. Now (`src/ui/fight.cpp`, `src/sim/reserve.cpp`):
 
-- **The strip at the foot of a battle**: up to four lines, what happens now and what has its hour (who is close to breaking, who has run, how many come at whom, our attacks, dive bombers, fire). A click takes the map there and it
-  goes with those men; until he moves it himself it goes on by itself when nothing happens there any more and something elsewhere. **N** runs on to three minutes before the next line with an hour, or to what comes sooner.
-- **At any time**: guns on a place (every battery in reach, twenty minutes, ten to lay them, from the shells they have; nobody fires within 300 m of our own; whose attack goes in meanwhile without them is said); a battalion in hand
-  sent in; broken off for three hours; held at any cost; back to the next line (the first go after twenty minutes, those with the enemy before them half an hour later).
-- **Questions**, one at a time and at most every twelve minutes: an attack goes in soon (as planned, forty minutes of guns first, not at all); one was thrown back; they come at one of ours; and the staff is about to spend its reserve (let it go,
-  keep it, guns instead). What he keeps is his: he is asked again when there is work for it. Unanswered they lapse, with what happens instead in the diary. The slip that asks for "all in at once" lapses after half an hour of the battle, and has a third answer: half of them.
-- **What stands in hand is used at once, by both sides** (`Battle::reserves()`, only with `Battle::keen`, set by `Fights::lead()`: a war nobody plays stays the same to the bit). In hand is a battalion that is whole, rested, out of touch and has
-  no attack before it; of a line where nobody has been seen for two hours one battalion of three. It goes at the enemy who is seen to lie stopped, within a quarter of an hour, if it is 1.4 times as strong, and into a gap where one of ours has run.
-- **Where he stands thick, every gun** (`barrage()`): five companies on foot seen within 380 m draw all batteries in reach for a quarter of an hour. This, and not the reserve, is what gives "all in at once" its price.
-- **A battery that has fired from one place for a quarter of an hour is found** (`Company::loud`), if they have guns that reach it, and they answer.
-- **At any cost**: no company slips back while it still could; it lies until it breaks, and then runs under fire.
+- **The strip at the foot of a battle**: up to four lines, what happens now and what has its hour. A click takes the map there and it goes with those men; until he moves it himself it goes on by itself when nothing happens there
+  any more and something elsewhere. **N** runs on to three minutes before the next line with an hour, or to what comes sooner. Whom he keeps in his own hand stands there too, with the way to give them back.
+- **At any time**: guns on a place, a battalion in hand sent in, broken off for three hours, held at any cost, back to the next line.
+- **Questions**, one at a time: an attack goes in soon; one was thrown back; they come at one of ours; the staff is about to spend its reserve; there is work for a battalion he keeps. Unanswered they lapse, with what happens instead in the diary; if the
+  matter settles itself they go without a word. With the papers put away the question alone is drawn.
+- **Whose is this battalion?** One answer, `Battle::duty()`: gone, led by him, told by him, fighting, sent, spent, kept, in the line, free. Staffs, rules and interface ask it. **What he has ordered (`Task::his`, `FireTask::his`) no plan of a staff touches** until it is done or
+  he takes it back; an order to hold a place lasts three hours. A battalion taken out of the line goes back to it, whatever came of its attack (`Task::home`). What he said about one order ends with that order, and with his taking or giving back the command.
+  `out/test_orderwalk` gives random orders to both sides of random battles, with saves in between, and asks after each minute whether they still stand.
 
-Twelve seeds, seven hours, worth to the staff that was asked (more is better) and men lost:
+**Rules for both sides, only in battles he plays** (`Battle::keen`: those he asked for, Mokra, and those he takes the command of; a war nobody plays stays the same to the bit). All numbers are ours.
 
-| | staff | all in | half in, half kept | guns once in two hours | guns without a pause | at any cost | back a line |
-|---|---|---|---|---|---|---|---|
-| 21st Division attacks, 4 Sept | 329, 114 lost | 359, 212 | 436, 116 | 446, 141 | **502**, 143 | | |
-| 5th Panzer attacks, 6 Sept | 165, 104 | **431**, 77 | 389, 85 | 387, 79 | 388, 87 | | |
-| 20th Division (motorised) attacks, 9 Sept | 61, 600 | 676, 518 | 443, 565 | 336, 561 | **817**, 568 | | |
-| Nowogródek Brigade is attacked, 4 Sept | -365, 233 | | | -209, 170 | **-182**, 215 | -275, 166 | -387, 262 |
-| Kraków Brigade is attacked, 6 Sept | -1427, 662 | | | -1245, 622 | **-1142**, 662 | -1459, 707 | -1408, 653 |
-| 36th Division is attacked, 8 Sept | -1493, 804 | | -1376, 790 | -1438, 795 | -1369, 825 | **-1280**, 641 | -1510, 908 |
+- What stands in hand goes at once at the enemy who is seen to lie stopped or pinned, if it is 1.4 times as strong; of a division that holds also into a gap where one of ours has run. Of a line where nobody has been seen for two hours one battalion of three can be spared.
+- Five companies on foot seen within 380 m draw every battery in reach for a quarter of an hour. This gives "all in at once" its price.
+- **The guns.** A battery laid on a place by his word, or on a crowd, answers nobody else for that time. One that has fired from one place for a quarter of an hour is found, if they have guns that reach it; if it is hit it changes position, which costs the better part of
+  an hour. And staffs do not leave their guns silent any more: on whoever is nearest, as long as they have two thirds of their shells. That limit was chosen looking at Mokra: with half the shells the railway is held in 56 % of 200 runs, with two thirds in 60, without the rule in 73.
+- At any cost: no company slips back while it still could; it lies until it breaks, and then runs under fire.
 
-Before these rules "all in" was worth 471 to the staff's 307 in the first of them and cost 58 men; it goes well against thin cavalry and badly against a division with its guns. **Not good enough: guns without a pause win too often.** Their price
-is the shells, which are gone from the division's stock tomorrow, and that seven hours do not show; the stock of a battery is some 200 minutes, about twice what a German one had by our memory of its issue, and cannot be changed without fitting the war anew.
-**Back a line is seldom the better answer** in seven hours; that it saves a division for the next day is not measured. Mokra, 200 runs: as it happened 80 %, both staffs 66 %; with the three rules 78 and 66 %.
-All numbers in `reserve.cpp` are ours. **The Westerplatte's garrison** has five loads of ammunition behind it in `out/westerplatte`, not two (ours, for want of a source, chosen because they fought to the 7th): in the middle of 40 runs 153 men still fight on the 7th
-(history 155 to 185), 60 are lost (54 to 70), and the Germans lose 213 (136 to 200: too many). In the war itself the garrison has what every company has.
+**Two days, twelve seeds**: seven hours or so of the first day, the night, in which 300 thousandths of the column's shells come up, and the next day until six. Worth to the staff that was asked, men lost, times of twelve in which it had the place at the end:
+
+| | staff | all in | half in, half kept | guns every 2 h | guns without a pause | at any cost | back before they are there | back when two have run |
+|---|---|---|---|---|---|---|---|---|
+| 21st Division attacks, 4 Sept | 513, 239, 1 | 431, 338, 0 | 615, 260, 0 | 594, 243, 1 | **773**, 209, 1 | | | |
+| 5th Panzer attacks, 6 Sept | **1135**, 144, 8 | 1004, 117, 8 | 899, 145, 10 | 1099, 137, 9 | 934, 130, 4 | | | |
+| 5th Panzer attacks, 8 Sept | 962, 93, 9 | **1155**, 125, 11 | 482, 84, 5 | 1012, 108, 9 | 1059, 98, 7 | | | |
+| Nowogródek Brigade is attacked, 4 Sept | -590, 468, 9 | | | -438, 404, 12 | -476, 352, 7 | **-378**, 352, 11 | -676, 485, 8 | -576, 437, 12 |
+| Kraków Brigade is attacked, 6 Sept | -2200, 1223, 0 | | | -2209, 1260, 0 | -2265, 1327, 0 | -2129, 1187, 0 | **-2056**, 1116, 1 | -2175, 1221, 0 |
+
+- **Guns without a pause** were best in four fights of six before the staffs used theirs and the batteries were bound to their task; now in one of five. In seven hours alone they still look better than they are: what they fire is missing the next day.
+- **Back a line** pays before they are at the line and when they are far too strong (some hundred men of 1,200 saved, and it is still lost); once somebody has run it hardly helps. So the question offers it only while they are more than 600 m off and nobody has run in the last hour.
+- Nowogródek with guns and "at any cost" together: -284, 288 men. That is the best we found for it.
+- Mokra, 200 runs: as it happened 80 %, both staffs 66 %; with the rules 78 and 60 %.
+
+**What the columns carry, and what we could not find.** While a battle he has opened goes on nothing comes up; afterwards a division gets up to 200 thousandths in six hours on the best road (`Campaign::feed`), horse columns less, so a night brings two shoots of twenty minutes for each battery. The slip says so, from
+`Campaign::shellsIn()`. A battery is reckoned at 2.5 rounds a minute for each gun, and 190 minutes of it lie with it and in the column: 475 rounds a gun. The rate is not the quick one: American manuals give the 105 mm howitzer 10 rounds a minute at most and 3 sustained, for the short M3 2 a minute
+over longer times (fas.org, TM 9-1326). The **stock** looks too large for all armies: the 61,000 t of shells of the whole campaign in Poland, from which our load of 12 t a gun was drawn, are for five weeks. We found no table of the German first issue of ammunition for a light howitzer
+(searched: the usual pages and TM-E 30-451); 225 rounds a gun is what we remember and could not confirm. Not changed: the war is fitted to it.
+
+**The Westerplatte's garrison** has five loads of ammunition behind it in `out/westerplatte`, not two. **This is fitted and has no source**: we looked for what lay in the depot and found nothing, neither that it ran short nor that it did not. It was fitted to two marks of history, that somebody still fought on the 7th at 10:15 and that 155 to 185 men
+then gave themselves up; with two loads 24 men are left in the middle of 40 runs, with five 153. The other marks then come to 60 Poles lost (history 54 to 70) and 213 Germans (136 to 200: too many), and were not fitted. In the war itself the garrison has what every company has.
 
 ### Does it matter who leads?
 

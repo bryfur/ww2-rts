@@ -308,7 +308,10 @@ void Battle::stand(int index, bool yes) {
 void Battle::keep(int index, std::vector<int> who) {
     Headquarters& h = headquarters[size_t(index)];
     std::erase_if(who, [&](int n) { return std::find(h.battalions.begin(), h.battalions.end(), n) == h.battalions.end() || told(n) || battalions[size_t(n)].held; });
-    for (int n : who) for (Option& o : h.options) std::erase_if(o.tasks, [&](auto& t) { return t.first == n; });
+    for (int n : who) {
+        for (Option& o : h.options) std::erase_if(o.tasks, [&](auto& t) { return t.first == n; });
+        for (Task& t : battalions[size_t(n)].plan) t.his = false;       // what he told it before is done
+    }
     h.kept = std::move(who);
 }
 

@@ -19,7 +19,7 @@ static std::string soon(int days) { return days < 14 ? days == 1 ? "a day" : say
 void Ui::worksOpen(app::Game& g) {
     if (!g.war || !g.front || !begun_ || (modal() && !works_.open)) return;
     if (works_.open) { works_.open = false, sound::play(sound::Cue::Slide); return; }
-    works_ = {}, works_.open = true, sound::play(sound::Cue::Paper);
+    works_ = {}, works_.open = true, g.paused = true, sound::play(sound::Cue::Paper);
     g.report("what we are building");
 }
 // The lists of today. What it all comes to is reckoned one line in a picture: a year takes some hundredths of a second.

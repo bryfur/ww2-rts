@@ -43,6 +43,25 @@ wait 1
 expect goes to:
 try @build:away
 wait 0.3
+# A saved war has them, in their order.
+key Escape
+wait 0.3
+try @hud:menu
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+key e
+wait 1
+meet @build:down:4
+no @build:up:6
+click @build:away
+wait 0.3
 # He waits, and it comes.
 clear
 days 5450:00

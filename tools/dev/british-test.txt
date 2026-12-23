@@ -1,0 +1,46 @@
+# start: --front
+# The first winter as Britain: what he begins comes, and months after an answer of the quiet months a slip lays beside one another what is and what was reckoned.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 60:00
+days 700:00
+wait 0.5
+shot gb1
+key e
+wait 2.5
+shot gb2
+click @offer:begin:1
+wait 1.5
+click @offer:begin:2
+wait 1.5
+click @offer:begin:4
+wait 1.5
+click @offer:begin:5
+wait 1.5
+click @offer:begin:6
+wait 2.5
+shot gb3
+click @build:away
+clear
+days 5800:00 no
+expect finished: .*Spitfire
+expect came of it:
+shot gb4
+key e
+wait 2.5
+shot gb5

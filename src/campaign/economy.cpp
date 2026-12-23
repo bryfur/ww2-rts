@@ -464,6 +464,7 @@ int Campaign::number(uint8_t nation, int type) const {
     auto look = [&](const std::string& name, uint8_t of) { if (of == nation && name.find(noun) != std::string::npos) if (const int n = std::atoi(name.c_str())) used.push_back(n); };
     for (auto& u : units) look(u.name, u.nation);
     for (auto& u : later) look(u.name, u.nation);
+    for (auto& p : k->files->data->plan) look(p.name, nation);      // those the plan of the peace years has yet to raise
     for (auto& w : k->economy.works()) if (w.kind <= nation::Work::Turn && nation::noun(*k->files->data, w.what) == noun) used.push_back(w.number);
     int n = 1;
     while (std::find(used.begin(), used.end(), n) != used.end()) ++n;

@@ -18,7 +18,8 @@ key space
 until 800:00
 key space
 until 800:00
-key Escape
+try @decide:later
+try @read:away
 wait 0.3
 key e
 wait 0.4

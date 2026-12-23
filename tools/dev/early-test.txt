@@ -1,0 +1,30 @@
+# start: --front
+# As Germany from January 1936, in peace: the same page before the war. He begins tanks and a division and sees them come.
+wait 1
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 1500:00
+key e
+wait 2.5
+shot early1
+click @offer:begin:1
+wait 1.5
+click @offer:begin:2
+wait 1.5
+click @offer:begin:3
+wait 2.5
+shot early2
+click @build:away
+refuse begun: 4th Panzer
+clear
+days 9000:00
+expect finished:
+key e
+wait 2.5
+shot early3

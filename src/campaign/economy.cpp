@@ -380,6 +380,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
         const int32_t old = u.men, before = u.start;
         equip(home, u, f);
+        if (his) u.men = std::min(u.men, u.start), u.guns = int16_t(std::min<int>(u.guns, types[size_t(u.type)].guns));
         // Those who came are fresh from the depots: the more of them, the less it has seen.
         if (u.men > old && old > 0) u.experience = int16_t((int64_t(u.experience) * old + int64_t(std::min<int>(u.experience, kFresh)) * (u.men - old)) / u.men);
         u.cohesion = 1000, u.fatigue = 0, nations[u.nation].start += u.start - before;
@@ -478,7 +479,7 @@ std::vector<nation::Work> Campaign::turnable(uint8_t nation) const {
     const auto& e = k->economy;
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == nation && !u.gone_() && u.formation >= 0 && considerRest(int(i))) {
         bool own = false;                                       // what the calendar has in mind for it comes on its day
-        for (size_t c = 0; c < changes.size() && !own; ++c) own = changes[c].id == u.id && (c >= changed.size() || !changed[c]) && changes[c].what >= Change::Into;
+        for (size_t c = 0; c < changes.size() && !own; ++c) own = changes[c].id == u.id && (c >= changed.size() || !changed[c]);
         if (own) continue;
         for (int t : nation::turnsInto(*k->files->data, e.formations()[size_t(u.formation)].type, e.today())) {
             nation::Work w;
@@ -490,7 +491,7 @@ std::vector<nation::Work> Campaign::turnable(uint8_t nation) const {
 }
 int Campaign::build(uint8_t nation, nation::Work w) {
     Country* k = books(nation);
-    if (!k || (w.kind != nation::Work::Pieces && k->economy.running() >= nation::kPlaces)) return -1;
+    if (!k || (w.kind != nation::Work::Pieces && w.kind != nation::Work::Store && k->economy.running() >= nation::kPlaces)) return -1;
     if (w.kind <= nation::Work::Turn && w.number <= 0) w.number = number(nation, w.what);
     if (w.kind == nation::Work::Raise && w.place < 0) if (const auto d = depots(nation); !d.empty()) w.place = d[0];
     if (w.kind == nation::Work::Turn) {

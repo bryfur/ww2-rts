@@ -25,19 +25,24 @@ std::string weeks(int days) { const int w = (days + 3) / 7; return w < 9 ? std::
 int Economy::start(Work w) {
     const Data& D = *data;
     if (w.kind == Work::Pieces) for (auto& k : works_) if (k.done < 0 && k.kind == w.kind && k.what == w.what) { k.amount += w.amount; return k.id; }      // more of the same is the same order made longer
+    if (w.kind == Work::Store) for (auto& k : works_) if (k.done < 0 && k.kind == Work::Store) { k.amount += w.amount; return k.id; }         // and the same tonnes are not counted twice
     if (running() >= kPlaces) return -1;
     w.id = works_.empty() ? 1 : 1 + std::max_element(works_.begin(), works_.end(), [](auto& a, auto& b) { return a.id < b.id; })->id;
     w.begun = day_, w.done = -1, w.made = 0, w.from = 0;
     if (w.kind == Work::Store) for (int64_t s : shells_) w.from += s;
     if (w.kind == Work::Raise) {
         Formation f;
-        f.type = int16_t(w.what), f.pattern = int16_t(D.pattern(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.since = day_;
+        f.type = int16_t(w.what), f.pattern = int16_t(D.coming(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.since = day_;
         w.formation = int(formations_.size()), formations_.push_back(f);
     } else if (w.kind == Work::Turn) {                          // it is at home already: refit() has been asked by whoever knows where it stands
         if (w.formation < 0 || size_t(w.formation) >= formations_.size()) return -1;
         Formation& f = formations_[size_t(w.formation)];
         if (f.stage != Formation::Refit) return -1;
-        f.type = int16_t(w.what), f.pattern = int16_t(D.pattern(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.trained = 0;
+        f.type = int16_t(w.what), f.pattern = int16_t(D.coming(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.trained = 0;
+        // What the new kind does not need goes back: men to those who wait for a division, weapons to the depots.
+        const Pattern& to = D.patterns[size_t(f.pattern)];
+        if (const int over = f.men - full(to); over > 0) f.men -= over, ready_ += over;
+        for (int k = 0; k < kKinds; ++k) handBack(f, k, f.have[k] - int64_t(to.need[k]) * 1000);
     } else w.formation = -1;
     works_.push_back(w), arrange();
     return w.id;
@@ -45,10 +50,25 @@ int Economy::start(Work w) {
 void Economy::stop(int id) {
     for (size_t i = 0; i < works_.size(); ++i) if (works_[i].id == id && works_[i].done < 0) {
         if (works_[i].kind == Work::Turn) return;               // its old weapons are handed in: it has to go through with it
-        if (works_[i].kind == Work::Raise) disband(works_[i].formation);
-        if (works_[i].kind == Work::Floor && works_[i].made > 0) works_[i].amount = works_[i].made, works_[i].from = dayOf(dateOfMonth(monthOf(day_) + int(data->get("lead_floor"))));      // what has been begun is finished
+        if (works_[i].kind == Work::Raise) {
+            Formation& f = formations_[size_t(works_[i].formation)];
+            for (int k = 0; k < kKinds; ++k) handBack(f, k, f.have[k]);
+            disband(works_[i].formation);
+        }
+        // Halls and machines that have their steel are built all the same, and stay with their shop; his place is free.
+        if (works_[i].kind == Work::Floor && works_[i].made > 0) works_[i].amount = works_[i].made, works_[i].done = day_, works_[i].promised = Work::kStruck;
         else works_.erase(works_.begin() + long(i));
         return arrange();
+    }
+}
+void Economy::handBack(Formation& f, int kind, int64_t n) {
+    n = std::min(n, f.have[kind]);
+    for (int pass = 1 << 30; n > 0;) {                          // the newest first, as they were given out
+        int best = -1, from = -(1 << 30);
+        for (size_t i = 0; i < data->designs.size(); ++i) if (auto& g = data->designs[i]; g.kind == kind && fielded_[i] > 0 && g.from < pass && g.from > from) from = g.from, best = int(i);
+        if (best < 0) break;
+        const int64_t m = std::min(n, fielded_[best]);
+        fielded_[best] -= m, depot_[best] += m, f.have[kind] -= m, n -= m, pass = from;
     }
 }
 void Economy::rank(int id, int by) {
@@ -101,14 +121,14 @@ void Economy::worked() {
 }
 
 // ---- What it will be ------------------------------------------------------------------------------------------
-Outlook foresee(const Files& f, const Economy& e, bool following, int days, const Demand& daily) {
+Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily) {
     Outlook o;
     Economy c = e;
     o.from = e.today(), o.until = e.today() + days, o.first = monthOf(e.today());
     const Month here = e.now();
     for (int i = 0; i < days; ++i) {
         if (following) decide(f, c); else lapse(f, c);
-        const Supply s = c.day(usual(c, daily));
+        const Supply s = c.day(usual(c, daily[std::min(size_t(i), daily.size() - 1)]));
         for (auto& a : s.ready) if (const Type& t = c.data->types[size_t(a.type)]; !t.air && t.division) {
             const Work* w = c.workOf(a.formation);
             o.ready.push_back({c.today(), a.formation, a.type, w ? w->id : 0, size_t(a.formation) < e.formations().size()});
@@ -125,6 +145,29 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
     }
     if (!c.months().empty()) o.comfort = c.months().back().comfort, o.armed = c.months().back().armed;
     return o;
+}
+std::vector<Demand> soon(const Files& f, const Economy& e, const Demand& lately, int days) {
+    if (e.peace() || days >= 45) return {lately};
+    Economy c = e;
+    Replay r(f);
+    std::vector<Demand> all;
+    const double part = std::pow(7.0 / 8, std::max(0, days));   // of the running mean of Campaign::account() so much is still nothing
+    auto add = [&](auto& x, auto y) { x = std::decay_t<decltype(x)>(std::llround(double(x) * part + double(y))); };
+    for (int i = 0; i < 180; ++i) {
+        Demand d = r.day(c);
+        c.day(d);
+        for (int k = 0; k < kFronts; ++k) {
+            auto& x = d.front[k];
+            auto& y = lately.front[k];
+            for (int j = 0; j < kShells; ++j) add(x.shells[j], y.shells[j]);
+            for (int j = 0; j < 3; ++j) add(x.fuel[j], y.fuel[j]);
+            for (int j = 0; j < kKinds; ++j) add(x.want[j], y.want[j]);
+            for (int j = 0; j < kDesigns; ++j) add(x.lost[j], y.lost[j]), add(x.broken[j], y.broken[j]);
+            add(x.men, y.men), add(x.dead, y.dead), add(x.hurt, y.hurt), add(x.trains, y.trains);
+        }
+        all.push_back(d);
+    }
+    return all;
 }
 int itself(const Economy&, const Outlook& a, const Work& w) {
     if (w.kind != Work::Pieces) return -1;
@@ -285,7 +328,7 @@ int share(const Economy& e, const Work& w) {
     return int(w.made * (w.kind == Work::Floor ? 500 : 1000) / std::max<int64_t>(1, w.amount));
 }
 std::string outfit(const Data& d, int type, int day) {
-    const Pattern& p = d.patterns[size_t(d.pattern(type, day))];
+    const Pattern& p = d.patterns[size_t(d.coming(type, day))];
     static const struct { Kind a, b; const char* many; } kinds[] = {{LightTank, TankHunter, " tanks"}, {FieldGun, SiegeGun, " guns"}, {AntiTank, AntiTank, " anti-tank guns"}, {Tractor, Truck, " lorries"}};
     std::string s;
     for (auto& k : kinds) { int64_t n = 0; for (int i = k.a; i <= k.b; ++i) n += p.need[i]; if (n) s += (s.empty() ? "" : ", ") + number(n) + k.many; }

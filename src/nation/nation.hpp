@@ -153,6 +153,7 @@ struct Data {
     std::vector<Type> types;
     std::vector<Pattern> patterns;              // every type has one at least
     int pattern(int type, int day) const;       // the newest of that day
+    int coming(int type, int day) const { return pattern(type, day + 30); }          // for a division begun today: its weapons come in the months after
     std::vector<Cause> causes;
     std::vector<Planned> plan;
     std::vector<Fact> facts;
@@ -318,9 +319,10 @@ struct Work {
     int32_t place = -1, number = 0;             // of a division: the square of its town, and its number in the army. The campaign's
     int32_t formation = -1;
     int32_t begun = 0, done = -1;               // days
-    int32_t promised = -1, part = 0;            // the day the staff reckoned with when he began it; thousandths of what is moved for all of them together: arrange()
+    int32_t promised = -1, part = 0;            // the day the staff reckoned with when he began it, kStruck: he has struck it off, and what has its steel is built all the same; thousandths of what is moved for all of them together: arrange()
     int64_t amount = 0, made = 0;               // thousandths of a piece; kilograms; thousands of RM of work a month. made: of that
     int64_t from = 0;                           // what lay in store when it began
+    static constexpr int32_t kStruck = -2;
 };
 
 // What came of an answer: one line of the books, as it was reckoned with it and without it when he signed, and as it is on that day.
@@ -339,7 +341,7 @@ public:
     void stop(int id);                          // a division hands back its men and weapons; what was made is there
     void promise(int id, int day) { for (auto& w : works_) if (w.id == id) w.promised = day; }
     void rank(int id, int by);                  // so many places up (negative) or down among those that run
-    const Work* workOf(int formation) const { for (auto& w : works_) if (w.formation == formation) return &w; return nullptr; }
+    const Work* workOf(int formation) const { const Work* k = nullptr; for (auto& w : works_) if (w.formation == formation && (!k || w.id > k->id)) k = &w; return k; }          // the last one: a division he raised may have been turned since
 
     void begin(std::shared_ptr<const Data> d);
     Supply day(const Demand& demand);
@@ -433,6 +435,7 @@ public:
 private:
     std::vector<Work> works_;
     std::vector<Echo> echoes_;
+    void handBack(Formation& f, int kind, int64_t n);          // weapons of a division at home, to the depots
     void arrange();                             // what the programmes weigh, out of their order
     void built(int design, int64_t n);          // and what is counted for them
     void echo();                                // winter.cpp

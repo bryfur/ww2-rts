@@ -263,6 +263,7 @@ private:
     void keepUp() {
         const auto was = list(seen_, *book().data), is = list(eco().policy, *book().data), drafted = list(draft_, *book().data);
         for (size_t i = 0; i < is.size(); ++i) if (drafted[i].second == was[i].second && drafted[i].second != is[i].second) set(draft_, *book().data, is[i].first, is[i].second), stale_ = true;
+        for (Policy* q : {&draft_, &held_}) std::copy(std::begin(eco().policy.first), std::end(eco().policy.first), q->first);        // his programmes go first on every page: list() does not know that
         seen_ = eco().policy;
         if (const int m = int(eco().months().size()); m != month_) month_ = m, stale_ = true;
     }

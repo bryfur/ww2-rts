@@ -12,7 +12,11 @@ namespace ui {
 using nation::Work;
 
 campaign::Country* Ui::booksOf(const app::Game& g) const { return g.war ? g.war->books(g.nation) : nullptr; }
-nation::Outlook Ui::ahead(const campaign::Country& k, const nation::Economy& e, int days) const { return nation::foresee(*k.files, e, k.following != 0, days, k.asked); }
+nation::Outlook Ui::ahead(const campaign::Country& k, const nation::Economy& e, int days) const {
+    if (const int today = k.economy.today(); earlyDay_ != today) earlyDay_ = today, early_ = nation::soon(*k.files, k.economy, k.asked, today - (k.economy.warSince() ? k.economy.warSince() : k.files->data->begins));
+    return nation::foresee(*k.files, e, k.following != 0, days, early_);
+}
+std::string Ui::townOf(const app::Game& g, const Work& w) { return w.place >= 0 && g.war->friends(g.nation, g.war->owner[size_t(w.place)]) ? g.war->townAt(w.place) : ""; }
 static std::string inWeeks(int days) { return days < 1 ? "today" : days == 1 ? "tomorrow" : days < 14 ? say("in %d days", days) : days < 100 ? say("in %d weeks", (days + 3) / 7) : say("in %d months", (days + 15) / 30); }
 static std::string soon(int days) { return days < 14 ? days == 1 ? "a day" : say("%d days", days) : days < 100 ? say("%d weeks", (days + 3) / 7) : say("%d months", (days + 15) / 30); }
 
@@ -136,7 +140,8 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
         if (r.kind == Work::Raise || r.kind == Work::Turn) {
             const nation::Lack lack = nation::lacks(eco, r.formation);
             const auto& f = eco.formations()[size_t(r.formation)];
-            how = g.war->townAt(r.place) + (g.war->townAt(r.place).empty() ? "" : ". ") + (f.men > 0 ? thousands(f.men) + " men. " : "") + (lack.text.empty() ? say("It has its weapons; %d weeks of drill to come", (eco.daysLeft(r.formation) + 6) / 7) : "Still short of " + lack.text);
+            const std::string town = townOf(g, r);
+            how = town + (town.empty() ? "" : ". ") + (f.men > 0 ? thousands(f.men) + " men. " : "") + (lack.text.empty() ? say(day < 0 ? "It has its weapons; the instructors are with those before it" : "It has its weapons; %d weeks of drill to come", std::max(1, (day < 0 ? 365 : day - today) + 6) / 7) : "Still short of " + lack.text);
         } else if (r.kind == Work::Pieces) {
             how = thousands(r.made / 1000) + " are made";
         } else if (r.kind == Work::Store) how = thousands(r.made / 1000000 * 1000) + " t laid by";
@@ -154,7 +159,7 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
         const int id = r.id;
         small({buttons, b0, right - 3 * s, b0 + bs}, -1, n ? std::function<void()>(change([k, id] { k->economy.rank(id, -1); })) : nullptr, say("build:up:%d", n + 1), "Before the one above it");
         small({buttons, b0 + bs, right - 3 * s, b0 + 2 * bs}, 1, n + 1 < eco.running() ? std::function<void()>(change([k, id] { k->economy.rank(id, 1); })) : nullptr, say("build:down:%d", n + 1), "After the one below it");
-        small({buttons, b0 + 2 * bs, right - 3 * s, b0 + 3 * bs}, 0, r.kind == Work::Turn ? nullptr : std::function<void()>(change([k, id, this, &g] { g.report("stopped: " + nation::title(*k->files->data, *std::find_if(k->economy.works().begin(), k->economy.works().end(), [&](auto& v) { return v.id == id; }))), k->economy.stop(id); })), say("build:stop:%d", n + 1), r.kind == Work::Turn ? "It has handed in its old weapons: it cannot go back" : r.kind == Work::Raise ? "Stop: its men and weapons go back to the depots" : "Stop: what is made is there");
+        small({buttons, b0 + 2 * bs, right - 3 * s, b0 + 3 * bs}, 0, r.kind == Work::Turn ? nullptr : std::function<void()>(change([k, id, this, &g] { g.report("stopped: " + nation::title(*k->files->data, *std::find_if(k->economy.works().begin(), k->economy.works().end(), [&](auto& v) { return v.id == id; }))), k->economy.stop(id); })), say("build:stop:%d", n + 1), r.kind == Work::Turn ? "It has handed in its old weapons: it cannot go back" : r.kind == Work::Raise ? "Stop: its men and weapons go back to the depots" : r.kind == Work::Floor && r.made > 0 ? "Strike it off: what has its steel is built all the same" : "Stop: what is made is there");
         ++n;
     }
     for (int i = n; i < nation::kPlaces; ++i) {
@@ -213,7 +218,7 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
         // What was reckoned before the last free place was taken is not true any more.
         std::string line = !o.known ? full ? "" : "..." : o.day < 0 ? "Not within a year" : nation::dayWords(o.day);
         if (o.known && o.day >= 0) {
-            if (o.work.kind == Work::Pieces && std::any_of(eco.works().begin(), eco.works().end(), [&](auto& r) { return r.done < 0 && r.kind == o.work.kind && r.what == o.work.what; })) line = "Added to the order that runs: " + line;
+            if ((o.work.kind == Work::Pieces || o.work.kind == Work::Store) && std::any_of(eco.works().begin(), eco.works().end(), [&](auto& r) { return r.done < 0 && r.kind == o.work.kind && (r.kind == Work::Store || r.what == o.work.what); })) line = "Added to the order that runs: " + line;
             else if (o.work.kind == Work::Pieces) line += o.alone < 0 ? ". Without your word not within a year" : o.alone - o.day >= 3 ? ". " + soon(o.alone - o.day) + " sooner than without your word" : ". It comes as soon without your word";
             else if (o.work.kind == Work::Raise) line += std::string(". ") + [&] { const std::string& t = d.types[size_t(o.work.what)].name; const size_t comma = t.find(", "); return comma == std::string::npos ? "" : char(std::toupper(t[comma + 2])) + t.substr(comma + 3) + ", "; }() + thousands(d.patterns[size_t(d.pattern(o.work.what, today))].men) + " men";
         }
@@ -227,7 +232,7 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     std::string done;
     int shown = 0;
     std::vector<Work> over_;
-    for (auto& r : eco.works()) if (r.done >= 0) over_.push_back(r);
+    for (auto& r : eco.works()) if (r.done >= 0 && r.promised != Work::kStruck) over_.push_back(r);
     std::stable_sort(over_.begin(), over_.end(), [](auto& a, auto& b) { return a.done > b.done; });
     for (size_t i = 0; i < over_.size() && shown < 3; ++i) if (const Work& r = over_[i]; true) done += (done.empty() ? "Finished: " : "; ") + nation::title(d, r) + ", " + nation::dayWords(r.done), ++shown;
     if (!done.empty()) p.sign(x + 130 * s, y0 + h - 27 * s, fits(done, 13, away.x0 - x - 160 * s), 13, kBlue);

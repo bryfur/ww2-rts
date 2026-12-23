@@ -932,7 +932,7 @@ int Economy::daysLeft(int n) const {
 Supply Economy::day(const Demand& demand) {
     const Date date = dateOf(day_);
     const int dim = daysIn(date.year, date.month);
-    if (!works_.empty()) arrange();
+    arrange();                                                  // also when there are none: what was moved for the last one is moved no more
     if (date.day == 1) monthBegins();
     Supply s;
     railway(demand, dim);
@@ -1410,10 +1410,10 @@ void Economy::expire() {
 void Economy::sign(const Policy& p) {
     const auto was = ::nation::list(policy, *data), now = ::nation::list(p, *data);
     std::erase_if(his_, [&](auto& a) { return was[size_t(a.dial)].second != now[size_t(a.dial)].second; });
-    policy = p;
+    policy = p, arrange();                                      // what goes first follows from his programmes alone
 }
 void Economy::resume(const Policy& p) {
-    policy = p;
+    policy = p, arrange();
     const auto now = ::nation::list(p, *data);
     for (auto& a : his_) a.without = now[size_t(a.dial)].second;
     for (auto& a : his_) weigh(a.dial);

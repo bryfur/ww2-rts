@@ -1038,6 +1038,24 @@ int main(int, char** argv) {
                 for (auto& u : b.units) there |= u.nation == 1 && u.formation == t.formation && u.name == nation::unitName(*files.data, t.what, t.number) && u.state == State::Ready;
                 check(there == (t.done >= 0) && t.done > 0, "a division has become another kind, and is called so: days", t.done - t.begun);
             } else check(false, "a division stands where it can be turned into another kind", double(turns.size()));
+            // The one he raised, turned when it is there: it is the new kind on the map as well, with no more men and guns than that has. And turned once more.
+            const int formation = mine.formation;
+            for (const char* kind : {"motor", "panzer"}) {
+                nation::Work again;
+                again.kind = nation::Work::Turn, again.what = files.data->type(kind), again.formation = formation;
+                const int turn = b.build(1, again);
+                check(turn > 0, "a division he raised is turned: programme", turn);
+                const nation::Work asked = *b.home.economy.workOf(formation);
+                const int from = b.since() / 24;
+                for (int day = from; day < from + 160 && b.home.economy.workOf(formation)->done < 0; day += 5) run(b, day);
+                run(b, b.since() / 24 + 2);
+                const Unit* now = nullptr;
+                for (auto& u : b.units) if (u.nation == 1 && u.formation == formation) now = &u;
+                const std::string called = nation::unitName(*files.data, asked.what, asked.number);
+                check(now && now->name == called && now->state == State::Ready, ("it is called " + called + " on the map: men").c_str(), now ? now->men : 0);
+                check(now && now->men <= now->start && now->men > now->start * 7 / 10 && now->guns <= b.types[size_t(now->type)].guns, "with the men and guns of its new kind: guns", now ? now->guns : 0);
+                if (again.what == files.data->type("panzer")) check(now && now->tanks > 50, "and with tanks", now ? now->tanks : 0);
+            }
             Campaign d = b;
             check(d.build(1, w) > 0 && d.home.economy.works().back().number != mine.number, "the next one has another number", d.home.economy.works().back().number);
         }

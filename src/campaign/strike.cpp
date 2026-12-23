@@ -21,24 +21,120 @@ constexpr int kRestFor = 48;
 std::string count(int64_t n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
 int64_t about(int64_t n) { return n < 100 ? n : n < 1000 ? (n + 5) / 10 * 10 : (n + 50) / 100 * 100; }
 std::string days(int n) { static const char* w[] = {"no days", "a day", "two days", "three days", "four days", "five days", "six days"}; return n >= 0 && n < 7 ? w[n] : std::to_string(n) + " days"; }
+std::string near_(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? place : "at " + place; }
 float fit(const Unit& u, const Type& t) { const float n = t.battalions > 0 ? float(t.battalions) : float(u.start) / 900; return std::max(0.5f, n * float(u.men) / float(std::max(1, u.start))); }
 }  // namespace
 
-// Out of a front, or, where his armies wait for him, any attack he has painted: then the whole army goes, and nobody stays.
-bool Campaign::striking(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Attack && q.running.objective >= 0 && (q.running.against || (waits && q.nation == player)) && war(q.nation); }
+// ---- The phase of an attack ----------------------------------------------------------------------------------------------
+// Everything that hangs on it is set here and nowhere else: who goes, the numbers, what those divisions are told. Signed: nobody is told off yet; the front is held, or the army
+// holds where it is. Gathers: those who go stand ready for the hour. Goes. Rests: until running.begins. Halted: by him, before its hour (then nobody is told off) or under way.
+// Stands: it has stopped by itself, `ended` says why, and he is asked.
+bool Campaign::striking(const Hq& q) const { return q.phase != Hq::NoAttack; }
+bool Campaign::toldOff(const Hq& q) const { return q.phase == Hq::Gathers || q.phase == Hq::Goes || q.phase == Hq::Rests || q.phase == Hq::Stands || (q.phase == Hq::Halted && q.began >= 0); }
+// An order that is an attack of this kind: out of a front, or, where his armies wait for him, any he has painted: then the whole army goes, and nobody stays.
+bool Campaign::assault(const Hq& q, const Directive& d) const { return q.level <= 2 && d.stance == Stance::Attack && d.objective >= 0 && (d.against || (waits && q.nation == player)); }
 
-void Campaign::drop(Hq& q) { q.stopped = false, q.ended = Hq::Under, q.began = -1, q.menThen = q.spent = q.total = q.reckoned = 0, q.by = q.best = q.bestAt = q.dryAt = -1; }
-
+// Who belongs to it, asked by everybody: told off for it, alive, not in his own hand, not on a train, and under no corps with a word of its own.
+bool Campaign::with(int h, const Unit& u) const { return u.goes && !u.gone_() && !u.held && u.fresh < 0 && u.train == Rail::None && mans(h, u); }
 std::vector<int> Campaign::goers(int h) const {
     std::vector<int> out;
-    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.goes && !u.gone_() && mans(h, u)) out.push_back(i);        // not of a corps he leads by itself since
+    for (int i : under_[size_t(h)]) if (with(h, units[size_t(i)])) out.push_back(i);
     return out;
 }
 
+// Whose attack it goes with, -1: none any more. Whoever has come under another staff meanwhile does not.
+int Campaign::whose(const Unit& u) const {
+    for (int h = u.hq, k = 0; u.goes && h >= 0 && k < 8; h = hqs[size_t(h)].parent, ++k) {
+        if (toldOff(hqs[size_t(h)])) return h;
+        if (apart(h)) return -1;
+    }
+    return -1;
+}
+
+// They hold where they are. all: also whoever is about something older, as one whose army has begun to attack elsewhere.
+void Campaign::stand(int h, bool all) {
+    const int delay = (nations[hqs[size_t(h)].nation].planHours + 1) / 4;
+    for (int i : under_[size_t(h)]) {
+        Unit& u = units[size_t(i)];
+        if (all ? u.held || u.train != Rail::None || u.fresh >= 0 || !mans(h, u) || types[size_t(u.type)].kind == Type::Fortress || u.post >= 0 || u.spare : !with(h, u)) continue;
+        if (!u.inField() || u.state == State::Mobilising) continue;
+        if (!all || u.mission == Mission::Attack || (u.nextTarget >= 0 && u.nextMission == Mission::Attack) || (u.mission == Mission::Hold && u.target != u.cell)) send(u, Mission::Hold, u.cell, delay, true);
+    }
+}
+
+void Campaign::turn(int h, Hq::Phase to, Hq::End why) {
+    Hq& q = hqs[size_t(h)];
+    const bool under = toldOff(q);
+    q.phase = to, q.ended = why, q.until = hour, q.best = -1, q.bestAt = hour, q.dryAt = -1;
+    if (waits) q.wants = Hq::Nothing, q.said.clear();           // whoever has something to ask says so after this
+    switch (to) {
+    case Hq::NoAttack: case Hq::Signed:
+        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.goes && !ownStrike(u, h)) u.goes = false;
+        if (to == Hq::NoAttack && (why == Hq::AtGoal || why == Hq::Nobody)) break;          // the slip still speaks of it
+        q.began = -1, q.spent = q.total = q.reckoned = 0, q.by = -1;
+        if (to == Hq::Signed && hour < q.running.begins - 24) stand(h, true);              // until then it holds
+        if (q.running.against) q.plan = Hq::None;               // and those who had gone get their posts
+        break;
+    case Hq::Gathers: q.spent = q.total = 0; break;
+    case Hq::Goes:
+        if (q.began < 0) q.began = hour;
+        q.running.begins = -1;
+        if (q.orderIn < 0) q.order.begins = -1;
+        break;
+    case Hq::Halted:
+        if (!under || q.began < 0) {                            // before its hour: to their posts, or where they are if they have none
+            stand(h, true);
+            for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.goes && !ownStrike(u, h)) u.goes = false;
+            q.began = -1, q.plan = Hq::None;
+        } else stand(h, false);
+        break;
+    case Hq::Rests: case Hq::Stands: stand(h, false); break;
+    default: break;
+    }
+}
+
+// This staff has another word now: neither its own attack nor the one its divisions went along with counts any more.
+void Campaign::quit(int h) {
+    if (hqs[size_t(h)].phase || hqs[size_t(h)].ended) turn(h, Hq::NoAttack, Hq::Under);
+    if (size_t(h) < under_.size()) for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.goes && !ownStrike(u, h)) u.goes = false;
+}
+
+// The same attack signed once more, at another price or hour: nobody turns round, and an hour he has not touched stays what it was.
+bool Campaign::same(const Hq& q) const { return q.phase && assault(q, q.order) && q.order.objective == q.running.objective && q.order.axis == q.running.axis && (q.order.against != 0) == (q.running.against != 0) && q.order.many == q.running.many; }
+void Campaign::amend(int h) {
+    Hq& q = hqs[size_t(h)];
+    const int was = q.running.begins;
+    q.orderIn = -1, q.running = q.order;
+    if (q.running.begins <= hour) q.running.begins = q.order.begins = -1;
+    const int now = q.running.begins;
+    switch (q.phase) {
+    case Hq::Signed: break;
+    case Hq::Gathers: if (now - 24 > hour) turn(h, Hq::Signed, Hq::Under); else q.by += std::max(now, hour) - std::max(was, hour); break;
+    case Hq::Goes: if (now > hour) turn(h, Hq::Rests, Hq::Under); break;
+    case Hq::Rests: if (now < 0) turn(h, Hq::Goes, Hq::Under); else q.by += now - was; break;
+    default: resume(h);                                         // it stood, and he has pressed Start
+    }
+    dueBy(q);
+}
+void Campaign::dueBy(Hq& q) { if (waits && q.nation == player && q.by >= 0) q.due = q.by; }
+
+int Campaign::limit(int h) const {
+    const Hq& q = hqs[size_t(h)];
+    const float part = share(q.running.price);
+    if (part <= 0 || !toldOff(q)) return 0;
+    int64_t men = q.spent;
+    for (int i : goers(h)) men += units[size_t(i)].men;
+    return std::max(1, q.total - q.spent + int(part * float(men)));
+}
+int Campaign::togo(int h) const {
+    int near = -1;
+    for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField()) { const int d = ground->apart(u.cell, hqs[size_t(h)].running.objective); near = near < 0 ? d : std::min(near, d); }
+    return near;
+}
+
 float Campaign::dares(const Unit& u) const {
-    if (!u.goes) return 0;
-    for (int h = u.hq, k = 0; h >= 0 && k < 8; h = hqs[size_t(h)].parent, ++k) if (const Hq& q = hqs[size_t(h)]; striking(q)) return q.running.price == Directive::Careful ? 1.0f : q.running.price == Directive::Steady ? 0.67f : 0.0f;
-    return 0;
+    const int h = whose(u);
+    return h < 0 ? 0.0f : hqs[size_t(h)].running.price == Directive::Careful ? 1.0f : hqs[size_t(h)].running.price == Directive::Steady ? 0.67f : 0.0f;
 }
 
 // ---- Who goes ----------------------------------------------------------------------------------------------------------
@@ -95,13 +191,19 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
         const auto& own = under_[size_t(h)];
         auto mine = [&](int i) { return i >= 0 && std::find(own.begin(), own.end(), i) != own.end(); };
         s.km = f->km, s.before = f->km / std::max(0.5f, f->men);
-        s.go = goers(h);
+        const Hq& q = hqs[size_t(h)];
+        if (toldOff(q)) s.go = goers(h);
         const bool under = !s.go.empty();                       // it is attacking already: they go on, to the new goal
         if (!under) for (int i : own) if (const Unit& u = units[size_t(i)]; u.spare && !u.held && mans(h, u) && (u.state == State::Ready || (companies && u.state == State::Away))) s.go.push_back(i), f->men -= fit(u, types[size_t(u.type)]);
+        if (!under && order.many > 0 && int(s.go.size()) > order.many) {                   // he wants fewer than lie in reserve: the nearest
+            std::stable_sort(s.go.begin(), s.go.end(), [&](int a, int b) { return order.objective >= 0 && ground->metres(units[size_t(a)].cell, order.objective) < ground->metres(units[size_t(b)].cell, order.objective); });
+            for (size_t k = size_t(order.many); k < s.go.size(); ++k) f->men += fit(units[size_t(s.go[k])], types[size_t(units[size_t(s.go[k])].type)]), s.stay.push_back(s.go[k]);
+            s.go.resize(size_t(order.many));
+        }
         const int back = int(s.go.size());
-        int all = back;
+        int all = back + int(s.stay.size());
         for (auto& p : f->parts) all += mine(p.unit) && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress;
-        if (!under) for (int i : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
+        if (!under) for (int i : order.many > 0 ? spared(h, f->parts, order.objective, 1e9f, order.many - back, order.many - back) : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
         for (auto& p : f->parts) if (mine(p.unit)) s.stay.push_back(p.unit);
         s.after = f->km / std::max(0.5f, f->men);
         out[h] = std::move(s);
@@ -109,25 +211,23 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
     return out;
 }
 
-void Campaign::sendAll(int h) {
-    Hq& q = hqs[size_t(h)];
-    const bool first = !q.menThen;
+// A whole army that goes, and nobody stays.
+std::vector<int> Campaign::everybody(int h) const {
     std::vector<int> go;
-    for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; !u.goes && u.inField() && !u.held && u.state != State::Mobilising && u.train == Rail::None && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && (u.hq == h || u.hq < 0 || !apart(u.hq))) u.goes = true, q.menThen += u.men, go.push_back(i);
-    if (!first) return;                                         // who has come since goes after them
-    if (go.empty()) { if (hour % 24 == 0) q.menThen = 0; return; }
-    const Reckoning r = reckon(h, q.running, go);
-    q.began = -1, q.spent = q.total = 0, q.reckoned = r.men, q.by = std::max(hour, q.running.begins) + r.days * 24, q.best = -1, q.dryAt = -1, q.until = hour;
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.fresh < 0 && u.state != State::Mobilising && u.train == Rail::None && mans(h, u) && types[size_t(u.type)].kind != Type::Fortress) go.push_back(i);
+    return go;
 }
-void Campaign::sendOut(const std::vector<int>& who) {
-    for (auto& [h, s] : sending(who)) {
-        Hq& q = hqs[size_t(h)];
-        if (s.go.empty()) { endStrike(h, Hq::Held); continue; }
-        const Reckoning r = reckon(h, q.running, s.go);
-        for (int i : s.go) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true, q.menThen += u.men; }
-        q.began = -1, q.spent = q.total = 0, q.reckoned = r.men, q.by = std::max(hour, q.running.begins) + r.days * 24, q.best = -1, q.dryAt = -1, q.until = hour;
-        say(Event::Note, q.nation, q.running.objective, 1, q.name + " sends " + std::to_string(s.go.size()) + " division" + (s.go.size() == 1 ? "" : "s") + " towards " + place(q.running.objective) + "; " + std::to_string(s.stay.size()) + " hold the front", true).hq = h;
-    }
+void Campaign::tellOff(int h, const std::vector<int>& go) {
+    Hq& q = hqs[size_t(h)];
+    if (go.empty()) return endStrike(h, Hq::Held);
+    const Reckoning r = reckon(h, q.running, go);
+    turn(h, Hq::Gathers, Hq::Under);
+    for (int i : go) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true; }
+    q.began = -1, q.reckoned = r.men, q.by = std::max(hour, q.running.begins) + r.days * 24, dueBy(q);
+    if (!q.running.against) return;
+    int stay = 0;
+    for (int i : under_[size_t(h)]) stay += units[size_t(i)].post >= 0 || units[size_t(i)].spare;
+    say(Event::Note, q.nation, q.running.objective, 1, q.name + " sends " + std::to_string(go.size()) + " division" + (go.size() == 1 ? "" : "s") + " towards " + place(q.running.objective) + "; " + std::to_string(stay) + " hold the front", true).hq = h;
 }
 
 // ---- What its staff thinks of it ---------------------------------------------------------------------------------------
@@ -149,7 +249,8 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
     for (size_t k = 1; k < way.size(); ++k) squares += std::hypot(way[k].first - way[k - 1].first, way[k].second - way[k - 1].second);
     r.km = float(squares * 8);
     const double wide = std::max(1.5, double(go.size()) * 0.375 + 1);          // as advance() spreads them
-    float hours = 0, lose = 0;
+    float hours = 0, lose = 0, hard = 0;
+    std::vector<int32_t> done;                                  // several reports may name one square: what stands there is fought once
     if (me < seen_.size()) for (auto& s : seen_[me]) {
         double off = 1e18;
         for (size_t k = 1; k < way.size(); ++k) {
@@ -157,56 +258,100 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
             off = std::min(off, std::hypot(g.x(s.first) - way[k - 1].first - t * dx, g.y(s.first) - way[k - 1].second - t * dy));
         }
         if (off > wide) continue;
+        ++r.foe;
+        if (std::find(done.begin(), done.end(), s.first) != done.end()) continue;
+        done.push_back(s.first), hard = std::max(hard, worth(me, s.first));
         const float there = worth(me, s.first), with = std::min(strength, kWants * there + 10), odds = std::clamp(with / std::max(1.0f, there), 0.3f, 12.0f), last = 43 / std::pow(odds, 0.8f);
-        ++r.foe, lose += 1.5f * 1.2f * std::min(there, with * 3) * last * 0.75f, hours += last * with / std::max(1.0f, strength);
+        lose += 1.5f * 1.2f * std::min(there, with * 3) * last * 0.75f, hours += last * with / std::max(1.0f, strength);
     }
+    if (hard > 1) r.odds = std::clamp(int(100 * strength / hard), 1, 999);      // all of them against the strongest place on the way
+    r.needs = int(float(nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
     r.men = std::min(int(lose), int(men / 4));                  // and up to two and a half times that: of 10th Army's attacks on Kielce it knew two to four divisions, met more, and lost one to three times this
     r.days = std::max(1, int(std::ceil(squares / (fast > strength * 0.3f ? 4.5 : 3.0) + double(hours) / 14)));
     return r;
 }
 
 // ---- Under way ---------------------------------------------------------------------------------------------------------
+// Every hour. What an attack waits for has come, or it is over.
 void Campaign::strikes() {
-    for (size_t h = 0; h < hqs.size(); ++h) {
-        Hq& q = hqs[h];
-        if (q.menThen && q.runs && q.running.stance == Stance::Attack && !war(q.nation)) {        // peace: they hold the front they came from, or are their staff's again
-            for (int i : goers(int(h))) units[size_t(i)].goes = false;
-            if (q.running.against) holds(q); else { releaseHq(int(h)); if (waits && q.nation == player) q.leave = Hq::Unsaid; }
-            drop(q), q.wants = Hq::Nothing, q.said.clear();
-            continue;
+    for (Unit& u : units) if (u.goes && whose(u) < 0) u.goes = false;
+    for (size_t k = 0; k < hqs.size(); ++k) {
+        const int h = int(k);
+        Hq& q = hqs[k];
+        const bool war_ = war(q.nation) && !nations[q.nation].fallen;
+        if (!q.phase) {
+            if (war_ && q.runs && assault(q, q.running)) turn(h, Hq::Signed, Hq::Under);                  // signed on the eve
+            else continue;
         }
-        if (!striking(q)) continue;
-        const uint8_t o = owner[size_t(q.running.objective)];
-        if (q.menThen || q.stopped) {                           // also while it stands still, or waits for his answer: then that is no question any more
-            if (friends(q.nation, o)) { endStrike(int(h), Hq::AtGoal); continue; }
-            if (!enemies(q.nation, o) || nations[o].fallen) { endStrike(int(h), Hq::Nobody); continue; }
+        if (!war_) { peaceful(h); continue; }
+        const uint8_t o = owner[size_t(q.running.objective)];   // also while it stands still, or waits for his answer: then that is no question any more
+        if (friends(q.nation, o)) { endStrike(h, Hq::AtGoal); continue; }
+        if (!enemies(q.nation, o) || nations[o].fallen) { endStrike(h, Hq::Nobody); continue; }
+        if (q.phase == Hq::Signed && hour >= q.running.begins - 24) {
+            if (q.running.against) { const auto all = sending({h}); const auto it = all.find(h); tellOff(h, it == all.end() ? std::vector<int>{} : it->second.go); }
+            else tellOff(h, everybody(h));
         }
-        if (q.ended || q.stopped) continue;
-        if (!q.running.against && hour >= q.running.begins - 24 && (!q.menThen || hour % 6 == 0)) sendAll(int(h));
-        if (!q.menThen) continue;
-        if (q.running.begins > hour && q.began >= 0) continue;  // rests, by his order
-        if (hour < q.until && !(q.running.begins >= 0 && q.running.begins <= hour)) continue;
+        if (q.phase == Hq::Signed || q.phase == Hq::Halted || q.phase == Hq::Stands) continue;
+        if (!q.running.against && hour % 6 == 0) for (int i : everybody(h)) units[size_t(i)].goes = true;          // who has come since goes after them
+        if (goers(h).empty()) { endStrike(h, Hq::Held); continue; }
+        if (q.phase == Hq::Rests && hour < q.running.begins) continue;
+        if (q.phase != Hq::Goes && q.running.begins <= hour) turn(h, Hq::Goes, Hq::Under);
+        if (hour < q.until) continue;
         q.until = hour + kLook;
-        const auto go = goers(int(h));
-        if (go.empty()) { endStrike(int(h), Hq::Held); continue; }
-        if (q.running.begins <= hour && (q.began < 0 || q.running.begins >= 0)) {
-            if (q.began < 0) q.began = hour;
-            q.running.begins = -1, q.best = -1, q.dryAt = -1;
-            if (q.orderIn < 0) q.order.begins = -1;
-        }
-        advance(int(h));
-        if (q.began < 0) continue;                              // on their way to where it begins
+        if (q.phase == Hq::Gathers) { gatherAt(h); continue; }
+        advance(h);
         int near = 0, n = 0, dry = 0, cut = 0;
-        for (int i : go) { const Unit& u = units[size_t(i)]; if (!u.inField()) continue; near += ground->apart(u.cell, q.running.objective), ++n, dry += stores(u) < 90, cut += u.cut >= 24; }
+        for (int i : goers(h)) { const Unit& u = units[size_t(i)]; if (!u.inField()) continue; near += ground->apart(u.cell, q.running.objective), ++n, dry += stores(u) < 90, cut += u.cut >= 24; }
         if (!n) continue;
         const int mean = near * 10 / n, price = q.running.price;
         if (q.best < 0 || mean <= q.best - 3) q.best = mean, q.bestAt = hour;
         if (dry * 2 < n) q.dryAt = -1; else if (q.dryAt < 0) q.dryAt = hour;
-        const float part = share(q.running.price);
-        if (part > 0 && float(q.spent) >= part * float(q.menThen)) endStrike(int(h), Hq::Paid);
-        else if (cut * (price == Directive::Any ? 2 : 4) >= n) endStrike(int(h), Hq::CutOff);
-        else if (q.dryAt >= 0 && hour >= q.dryAt + 24) endStrike(int(h), Hq::Dry);
-        else if (hour >= q.bestAt + kStuckFor[price]) endStrike(int(h), Hq::Held);
+        const int most = limit(h);
+        if (most && q.total >= most) endStrike(h, Hq::Paid);
+        else if (cut * (price == Directive::Any ? 2 : 4) >= n) endStrike(h, Hq::CutOff);
+        else if (q.dryAt >= 0 && hour >= q.dryAt + 24) endStrike(h, Hq::Dry);
+        else if (hour >= q.bestAt + kStuckFor[price]) endStrike(h, Hq::Held);
+    }
+}
+
+// Peace, or the country has laid down its arms: no attack is left over for a later war. What he has signed meanwhile stays on the wire.
+void Campaign::peaceful(int h) {
+    Hq& q = hqs[size_t(h)];
+    turn(h, Hq::NoAttack, Hq::Under);
+    if (q.running.against) return holds(q);
+    stand(h, true);
+    if (q.orderIn >= 0) { q.runs = false, q.running = {}; return; }
+    releaseHq(h);
+    if (waits && q.nation == player) q.leave = Hq::Unsaid;
+}
+
+// Before the hour: to the part of our front that lies nearest to the goal, two on a square, and there they rest.
+void Campaign::gatherAt(int h) {
+    const Directive& d = hqs[size_t(h)].running;
+    const Ground& g = *ground;
+    const uint8_t me = hqs[size_t(h)].nation;
+    std::vector<int> go;
+    for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField() && u.state == State::Ready && hour >= u.detached) go.push_back(i);
+    if (go.empty()) return;
+    std::vector<std::pair<double, int32_t>> door;
+    const int32_t first = d.axis.empty() ? d.objective : d.axis[0];
+    double x = 0, y = 0;
+    for (int i : go) x += g.x(units[size_t(i)].cell), y += g.y(units[size_t(i)].cell);
+    const int32_t middle = int(y / double(go.size())) * g.w + int(x / double(go.size()));
+    for (auto& p : d.against ? stretch(me, d) : border(me, nations[me].foes).pieces) for (int32_t c : p) if (within(d, c) && g.apart(c, middle) <= 20) door.push_back({g.metres(c, first) + 0.5 * g.metres(c, middle), c});
+    std::sort(door.begin(), door.end()), door.erase(std::unique(door.begin(), door.end()), door.end());
+    if (door.empty()) return;
+    std::vector<int32_t> to;
+    for (auto& k : door) if (to.size() < (go.size() + 1) / 2) to.push_back(k.second);
+    std::vector<int> room(to.size(), 2);
+    auto at_ = [&](const Unit& u) { const int32_t t = u.nextTarget >= 0 ? u.nextTarget : u.target; return (u.nextTarget >= 0 ? u.nextMission : u.mission) == Mission::Hold ? size_t(std::find(to.begin(), to.end(), t) - to.begin()) : to.size(); };
+    for (int i : go) if (const size_t k = at_(units[size_t(i)]); k < to.size()) --room[k];
+    for (int i : go) {
+        Unit& u = units[size_t(i)];
+        if (at_(u) < to.size()) continue;
+        size_t best = 0;
+        for (size_t k = 1; k < to.size(); ++k) if ((room[k] > 0) > (room[best] > 0) || ((room[k] > 0) == (room[best] > 0) && g.metres(u.cell, to[k]) < g.metres(u.cell, to[best]))) best = k;
+        --room[best], send(u, Mission::Hold, to[best], (nations[me].planHours + 1) / 4, true);
     }
 }
 
@@ -218,32 +363,9 @@ void Campaign::advance(int h) {
     const Ground& g = *ground;
     const uint8_t me = q.nation;
     std::vector<int> go;
-    for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.train == Rail::None && (u.state == State::Ready || (companies && u.state == State::Away)) && hour >= u.detached) go.push_back(i);
+    for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField() && (u.state == State::Ready || (companies && u.state == State::Away)) && hour >= u.detached) go.push_back(i);
     if (go.empty()) return;
-    const int delay = q.began < 0 || hour < q.began + 6 ? (nations[me].planHours + 1) / 4 : 1;
-    if (q.began < 0) {                                          // before the hour: to the part of our front that lies nearest to the goal, and there they rest
-        std::vector<std::pair<double, int32_t>> door;
-        const int32_t first = d.axis.empty() ? d.objective : d.axis[0];
-        double x = 0, y = 0;
-        for (int i : go) x += g.x(units[size_t(i)].cell), y += g.y(units[size_t(i)].cell);
-        const int32_t middle = int(y / double(go.size())) * g.w + int(x / double(go.size()));
-        for (auto& p : d.against ? stretch(me, d) : border(me, nations[me].foes).pieces) for (int32_t c : p) if (within(d, c) && g.apart(c, middle) <= 20) door.push_back({g.metres(c, first) + 0.5 * g.metres(c, middle), c});
-        std::sort(door.begin(), door.end()), door.erase(std::unique(door.begin(), door.end()), door.end());
-        if (door.empty()) return;
-        std::vector<int32_t> to;
-        for (auto& k : door) if (to.size() < (go.size() + 1) / 2) to.push_back(k.second);
-        std::vector<int> room(to.size(), 2);
-        auto place_ = [&](const Unit& u) { const int32_t t = u.nextTarget >= 0 ? u.nextTarget : u.target; return (u.nextTarget >= 0 ? u.nextMission : u.mission) == Mission::Hold ? size_t(std::find(to.begin(), to.end(), t) - to.begin()) : to.size(); };
-        for (int i : go) if (const size_t k = place_(units[size_t(i)]); k < to.size()) --room[k];
-        for (int i : go) {
-            Unit& u = units[size_t(i)];
-            if (place_(u) < to.size()) continue;
-            size_t best = 0;
-            for (size_t k = 1; k < to.size(); ++k) if ((room[k] > 0) > (room[best] > 0) || ((room[k] > 0) == (room[best] > 0) && g.metres(u.cell, to[k]) < g.metres(u.cell, to[best]))) best = k;
-            --room[best], send(u, Mission::Hold, to[best], delay, true);
-        }
-        return;
-    }
+    const int delay = hour < q.began + 6 ? (nations[me].planHours + 1) / 4 : 1;
     while (size_t(q.leg) + 1 < q.legs.size() && !enemies(me, owner[size_t(q.legs[size_t(q.leg)].cell)])) ++q.leg;
     const int32_t to = size_t(q.leg) < q.legs.size() ? q.legs[size_t(q.leg)].cell : d.objective;
     std::vector<int> xs, ys;
@@ -301,7 +423,8 @@ void Campaign::advance(int h) {
 
 // Men lost, every hour, before rest() puts them to the books.
 void Campaign::spend() {
-    for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; q.menThen && !q.ended && striking(q)) for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.goes && u.lost > 0 && (!u.gone_() || u.endHour == hour)) q.spent += u.lost, q.total += u.lost;
+    for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; toldOff(q)) for (int i : under_[h]) if (Unit& u = units[size_t(i)]; u.goes && !u.held && whose(u) == int(h) && u.lost > 0 && (!u.gone_() || u.endHour == hour)) q.spent += u.lost, q.total += u.lost;
+    for (Unit& u : units) if (u.goes && (u.gone_() || whose(u) < 0)) u.goes = false;
 }
 
 // ---- The end, and his word ------------------------------------------------------------------------------------------------
@@ -317,80 +440,87 @@ void Campaign::reach(int h) {
     for (Hq& q : hqs) if (q.nation == hqs[size_t(h)].nation) for (Directive* o : {&q.running, &q.order}) if (o->against == d.against && o->from == d.from && o->to == d.to) (left ? o->from : o->to) = tip;
 }
 
-// No attack any more: they hold the front. What he has signed meanwhile stays on the wire.
-void Campaign::holds(Hq& q) {
-    q.running.stance = q.stance = Stance::Hold, q.running.objective = -1, q.running.begins = -1, q.running.axis.clear(), q.running.left.clear(), q.running.right.clear();
-    q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
-    if (q.orderIn < 0) q.order = q.running;
-}
-
-void Campaign::endStrike(int h, Hq::End why) {
-    Hq& q = hqs[size_t(h)];
-    const int32_t goal = q.running.objective;
-    if (!q.running.against && (why == Hq::AtGoal || why == Hq::Nobody)) {          // the whole army was sent: it waits for the next word where it is, as ever. waits.cpp
-        if (why == Hq::AtGoal) { onward(h); if (!q.runs) for (int i : goers(h)) units[size_t(i)].goes = false; if (!q.runs) drop(q); return; }
-        const bool wire = q.orderIn >= 0;
-        if (wire) { q.runs = false, drop(q); return; }
-        releaseHq(h), q.leave = Hq::Unsaid, come(h, Hq::Reached, q.name + " has stopped: there is no enemy " + (place(goal)[0] >= 'a' ? "" : "at ") + place(goal) + " any more.");
-        return await(h);
-    }
-    q.ended = why, q.stopped = false;
-    const int delay = (nations[q.nation].planHours + 1) / 4;
-    int near = 999;
-    for (int i : goers(h)) if (Unit& u = units[size_t(i)]; u.inField() && !u.held) { near = std::min(near, ground->apart(u.cell, goal)); if (why != Hq::AtGoal) send(u, Mission::Hold, u.cell, delay, true); }
-    const std::string at_ = place(goal), where = near >= 999 || near <= 1 ? "before " + at_ : std::to_string(near * 8) + " km from " + at_;
+// Why it stands, in words.
+std::string Campaign::stopped(int h, Hq::End why) const {
+    const Hq& q = hqs[size_t(h)];
+    const bool never = q.began < 0;
+    const int near = togo(h);
+    const std::string at_ = place(q.running.objective), where = near <= 1 ? "before " + at_ : std::to_string(near * 8) + " km from " + at_;
     std::string s = q.name;
-    if (why == Hq::AtGoal && near > 3) s = at_ + " has been taken before " + q.name + " was there. It holds its front.";
-    else if (why == Hq::AtGoal) s += " has reached " + at_ + " and holds its front from there.";
+    if (goers(h).empty()) s += never ? " cannot attack " + at_ + ": all its divisions are needed on the front, or on their way." : " has stopped: nobody is left with the attack.";
     else {
         s += " has stopped " + where + ": ";
-        s += why == Hq::Paid ? "it has paid the price you set, " + count(about(q.spent)) + " men." : why == Hq::Dry ? "for a day most of its divisions have had nothing to shoot or drive with." : why == Hq::CutOff ? "its divisions are cut off." : why == Hq::Nobody ? "there is no enemy there any more." : "";
+        s += why == Hq::Paid ? "it has paid the price you set, " + count(about(q.spent)) + " men." : why == Hq::Dry ? "for a day most of its divisions have had nothing to shoot or drive with." : why == Hq::CutOff ? "its divisions are cut off." : "";
         if (why == Hq::Held) {
             int all = 0, by[9] = {}, most = 0;
             for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField()) ++all, ++by[u.cohesion < kStalled ? size_t(Reason::Worn) : size_t(u.reason)];
             for (int k = 1; k < 9; ++k) if (by[k] > by[most] || !most) most = k;
             const std::string w = by[most] ? words(Reason(most)) : "", since = "no nearer for " + days(kStuckFor[q.running.price] / 24);
-            if (!all) s += "nobody is left to go on.";
-            else s += since + (w.empty() ? "." : ": " + w + (all == 1 ? "." : ", say " + (by[most] < all ? std::to_string(by[most]) + " of its " + std::to_string(all) + " divisions." : all == 2 ? "both its divisions." : "all its " + std::to_string(all) + " divisions.")));
+            s += since + (w.empty() ? "." : ": " + w + (all == 1 ? "." : ", say " + (by[most] < all ? std::to_string(by[most]) + " of its " + std::to_string(all) + " divisions." : all == 2 ? "both its divisions." : "all its " + std::to_string(all) + " divisions.")));
         }
     }
-    if (why == Hq::AtGoal || why == Hq::Nobody) {               // the front has come with them: they hold it
-        if (near <= 3) reach(h);
+    return s;
+}
+
+// It is over, or it has stopped by itself.
+void Campaign::endStrike(int h, Hq::End why) {
+    Hq& q = hqs[size_t(h)];
+    const int32_t goal = q.running.objective;
+    const bool his = waits && q.nation == player, over = why == Hq::AtGoal || why == Hq::Nobody, never = q.began < 0;
+    const int near = togo(h);
+    const std::string at_ = place(goal), where = near <= 1 ? "before " + at_ : std::to_string(near * 8) + " km from " + at_;
+    std::string s = q.name;
+    if (over && !q.running.against) {                           // the whole army was sent: it waits for the next word where it is, as ever. waits.cpp
+        if (his && why == Hq::AtGoal) {
+            onward(h);
+            if (hqs[size_t(h)].phase) turn(h, Hq::NoAttack, Hq::Under);
+            return;
+        }
+        turn(h, Hq::NoAttack, Hq::Under);
+        const bool wire = q.orderIn >= 0;
+        s += why == Hq::AtGoal ? " has reached " + at_ : never ? " does not attack: there is no enemy " + near_(at_) + " any more" : " has stopped: there is no enemy " + near_(at_) + " any more";
+        if (his && !wire) { releaseHq(h), q.leave = Hq::Unsaid, come(h, Hq::Reached, s + "."); return await(h); }
+        if (wire) q.runs = false, q.running = {}; else q.running = {}, q.running.stance = q.order.stance = Stance::Halt, q.order.objective = -1;
+        q.stance = Stance::Halt, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
+        say(Event::Done, q.nation, goal, 2, s, true).hq = h;
+        return;
+    }
+    if (why == Hq::AtGoal) s = near < 0 || near > 3 ? at_ + " has been taken before " + q.name + " was there. It holds its front." : s + " has reached " + at_ + " and holds its front from there.";
+    else if (why == Hq::Nobody) s += (never ? std::string(" does not attack") : " has stopped " + where) + ": there is no enemy there any more. It holds its front.";
+    else s = stopped(h, why);
+    turn(h, over ? Hq::NoAttack : Hq::Stands, why);
+    if (over) {                                                 // the front has come with them: they hold it
+        if (near >= 0 && near <= 3) reach(h);
         holds(q);
-        for (int i : goers(h)) units[size_t(i)].goes = false;
         std::vector<int> all;                                   // and all have their posts at once: what he is asked now counts on them
         for (size_t k = 0; k < hqs.size(); ++k) if (const Directive &a = hqs[k].running, &b = q.running; hqs[k].nation == q.nation && painted(hqs[k]) && a.against == b.against && a.from == b.from && a.to == b.to) all.push_back(int(k));
         man(all);
-        if (!q.runs) return;                                    // there is no such front any more, and that has been said
+        if (!painted(q)) return;                                // there is no such front any more, and that has been said
     }
-    if (waits && q.nation == player && q.orderIn < 0) come(h, why == Hq::AtGoal ? Hq::Reached : Hq::HeldUp, s);
+    if (his && q.orderIn < 0) come(h, why == Hq::AtGoal ? Hq::Reached : Hq::HeldUp, s);
     else say(why == Hq::AtGoal ? Event::Done : Event::Front, q.nation, goal, 2, s, true).hq = h;
 }
 
-void Campaign::pause(int h) {
-    if (h < 0 || size_t(h) >= hqs.size()) return;
-    Hq& q = hqs[size_t(h)];
-    if (!striking(q) || q.stopped) return;
-    q.stopped = true, q.ended = Hq::Under, q.wants = Hq::Nothing, q.said.clear();
-    if (q.began < 0) {                                          // before its hour: back to their posts, and Start tells them off again
-        for (int i : goers(h)) units[size_t(i)].goes = false;
-        q.menThen = 0, q.plan = Hq::None;
-    } else for (int i : goers(h)) if (Unit& u = units[size_t(i)]; u.inField() && !u.held) send(u, Mission::Hold, u.cell, (nations[q.nation].planHours + 1) / 4, true);
+// No attack any more: they hold the front. What he has signed meanwhile stays on the wire.
+void Campaign::holds(Hq& q) {
+    q.running.stance = q.stance = Stance::Hold, q.running.objective = -1, q.running.begins = -1, q.running.many = 0, q.running.axis.clear(), q.running.left.clear(), q.running.right.clear();
+    q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
+    if (q.orderIn < 0) q.order = q.running;
 }
+
+void Campaign::pause(int h) {
+    if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].phase || hqs[size_t(h)].phase == Hq::Halted || hqs[size_t(h)].phase == Hq::Stands) return;
+    turn(h, Hq::Halted, Hq::Under);
+}
+// Start again: also when it has stopped by itself. Then the price is counted anew.
 void Campaign::resume(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     Hq& q = hqs[size_t(h)];
-    if (!striking(q) || !q.stopped) return;
-    q.stopped = false, q.until = hour, q.best = -1, q.dryAt = -1;
-    if (q.running.begins <= hour) q.running.begins = q.order.begins = -1;
-    if (!q.menThen) q.plan = Hq::None;
-}
-
-void Campaign::again(int h) {
-    if (h < 0 || size_t(h) >= hqs.size() || !striking(hqs[size_t(h)]) || !hqs[size_t(h)].ended) return;
-    const auto price = hqs[size_t(h)].running.price;
-    answer(h, After::GoOn);
-    if (Hq& q = hqs[size_t(h)]; striking(q)) { q.running.price = price; if (q.orderIn < 0) q.order.price = price; }
+    if (q.phase != Hq::Halted && q.phase != Hq::Stands) return;
+    if (q.phase == Hq::Stands) q.spent = 0;
+    if (q.running.begins <= hour) { q.running.begins = -1; if (q.orderIn < 0) q.order.begins = -1; }
+    if (waits) q.asked = std::max(q.asked, hour);
+    turn(h, q.began < 0 || goers(h).empty() ? Hq::Signed : q.running.begins > hour ? Hq::Rests : Hq::Goes, Hq::Under);
 }
 
 std::vector<std::pair<int32_t, int>> Campaign::beyondGoal(int h) const {
@@ -405,43 +535,35 @@ std::vector<std::pair<int32_t, int>> Campaign::beyondGoal(int h) const {
     return out;
 }
 
-int Campaign::more(int h) const {
-    if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)]) || !hqs[size_t(h)].running.against) return 0;
-    int n = 0;
-    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.spare && !u.held && mans(h, u) && u.state == State::Ready && u.cohesion >= kStalled) ++n;
-    auto parts = front(h).parts;
+// Who could still be sent after them: the reserve, then the line, a third of those who went.
+std::vector<int> Campaign::more(int h) const {
+    std::vector<int> out;
+    if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)]) || !hqs[size_t(h)].running.against) return out;
     const int want = std::max(1, int(goers(h).size()) / 3);
-    return std::min(want, n + int(spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, std::max(0, want - n)).size()));
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(out.size()) < want && u.spare && !u.held && !u.goes && mans(h, u) && u.train == Rail::None && u.state == State::Ready && u.cohesion >= kStalled) out.push_back(i);
+    auto parts = front(h).parts;
+    for (int i : spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, want - int(out.size()))) out.push_back(i);
+    return out;
 }
 
 void Campaign::answer(int h, After what) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     Hq& q = hqs[size_t(h)];
     q.wants = Hq::Nothing, q.said.clear(), q.asked = hour;
-    if (!striking(q)) { drop(q); return; }                      // it holds its front already
-    const auto go = goers(h);
-    int64_t men = 0;
-    for (int i : go) men += units[size_t(i)].men;
-    if (what == After::Hold && !q.running.against) return stay(h);
-    if (what == After::Hold || go.empty()) {
-        for (int i : go) units[size_t(i)].goes = false;
-        holds(q);
-        drop(q);
+    if (q.phase != Hq::Stands) { if (!q.phase && q.ended) turn(h, Hq::NoAttack, Hq::Under); return; }           // it holds its front already
+    if (what == After::Reserve) for (int i : more(h)) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true; }
+    if (what == After::Hold || goers(h).empty()) {
+        if (!q.running.against) return stay(h);
+        turn(h, Hq::NoAttack, Hq::Under), holds(q);
         return;
-    }
-    if (what == After::Reserve) {
-        std::vector<int> with;
-        const int want = more(h);
-        for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(with.size()) < want && u.spare && !u.held && mans(h, u) && u.state == State::Ready && u.cohesion >= kStalled) with.push_back(i);
-        auto parts = front(h).parts;
-        for (int i : spared(h, parts, q.running.objective, kFurther, 0, want - int(with.size()))) with.push_back(i);
-        for (int i : with) { Unit& u = units[size_t(i)]; u.post = -1, u.spare = false, u.goes = true, men += u.men; }
     }
     if (what == After::GoOn) q.running.price = Directive::Any;
     if (what == After::Harder && q.running.price < Directive::Any) q.running.price = Directive::Price(q.running.price + 1);
     q.running.begins = what == After::Rest ? hour + kRestFor : -1;
     if (q.orderIn < 0) q.order.price = q.running.price, q.order.begins = q.running.begins;
-    q.ended = Hq::Under, q.stopped = false, q.menThen = int32_t(men), q.spent = 0, q.until = hour, q.best = -1, q.dryAt = -1, q.began = std::max(q.began, 0);
-    q.by = std::max(hour, q.running.begins) + reckon(h, q.running, goers(h)).days * 24;
+    q.spent = 0;
+    if (q.began < 0) q.began = hour;
+    turn(h, what == After::Rest ? Hq::Rests : Hq::Goes, Hq::Under);
+    q.by = std::max(hour, q.running.begins) + reckon(h, q.running, goers(h)).days * 24, dueBy(q);
 }
 }  // namespace campaign

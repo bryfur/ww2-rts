@@ -35,7 +35,11 @@ void Campaign::command() {
         Hq& q = hqs[h];
         if (q.orderIn > 0) --q.orderIn;
         if (q.orderIn == 0) arriveOrder(int(h));
-        if (painted(q) || striking(q)) continue;                               // a front the player has given it: front.cpp, also in peace
+        if (painted(q)) continue;                               // a front the player has given it: front.cpp, also in peace
+        if (striking(q)) {                                      // its attack: strikes(). Until somebody is told off for it the army holds what it has
+            if (!toldOff(q) && hour >= q.until && size_t(h) < under_.size() && !under_[h].empty() && !nations[q.nation].fallen) await(int(h));
+            continue;
+        }
         if (!war(q.nation) || q.level > 2 || nations[q.nation].fallen) continue;
         if (q.level == 1 && !apart(int(h))) {                          // a corps under an army is that army's business, unless the player took it
             bool army = false;
@@ -101,7 +105,7 @@ Campaign::Force Campaign::gather(int index) const {
         const Unit& u = units[size_t(i)];
         if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
         if (u.hq != index && u.hq >= 0 && apart(u.hq)) continue;                        // the player leads that corps himself
-        if (q.menThen && !u.goes && striking(q)) continue;      // holds the front they have come from
+        if (toldOff(q) && !u.goes) continue;                    // holds the front they have come from
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
     }

@@ -375,7 +375,7 @@ int main(int argc, char** argv) {
         static const char* const words_[] = {"hold this line", "go on at any price", "rest two days", "more divisions"};
         for (int k = 0; k < 4; ++k) {
             Campaign c = first;
-            const int with = c.more(h), had = c.hqs[size_t(h)].total, squares0 = squares(c, me), then = c.hour;
+            const int with = int(c.more(h).size()), had = c.hqs[size_t(h)].total, squares0 = squares(c, me), then = c.hour;
             int64_t theirs = 0;
             c.answer(h, Campaign::After(k));
             const auto went = first.goers(h);
@@ -460,7 +460,7 @@ int main(int argc, char** argv) {
             const Hq& q = b.hqs[size_t(h)];
             int left = 0;
             for (auto& u : b.units) left += u.goes;
-            check(q.running.stance == Stance::Hold && !q.stopped && !left && (peace || (q.ended == Hq::AtGoal && b.events.size())), peace ? "peace, and no attack is left over: divisions that still go" : "the goal is taken by others while they stand: they hold their front", left);
+            check(q.running.stance == Stance::Hold && !q.phase && !left && (peace || (q.ended == Hq::AtGoal && b.events.size())), peace ? "peace, and no attack is left over: divisions that still go" : "the goal is taken by others while they stand: they hold their front", left);
         }
     }
     printf("%d failures\n", failures);

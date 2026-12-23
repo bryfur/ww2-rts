@@ -177,7 +177,7 @@ bool Ui::signHand(app::Game& g) {
         const Painted* one = nullptr;
         for (auto& p : painted_) if (p.parts.size() == sent.size() && p.kind != Stroke::Arrow && std::all_of(p.parts.begin(), p.parts.end(), [&](auto& k) { return std::any_of(orders.begin(), orders.end(), [&](auto& o) { return o.first == k.hq && same(o.second, k.order); }); })) one = &p;
         if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
-        const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
+        const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.stance == Stance::Hold && a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
         if (sent.size() > 1 && front) what = sentence(g, orders[0].second);
         const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return o.second.stance == Stance::Attack; }));        // a front is manned at once, in peace too
         if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with that war." : " The attack begins with the war.";
@@ -336,9 +336,10 @@ void Ui::handSheet(Paint& p, app::Game& g) {
         if (draft) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
+            else if (std::find(strikes.begin(), strikes.end(), who[i].hq) != strikes.end()) then = "with its staff in " + hours(a.arrives);         // days, men and odds of those who go are below
             else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
             if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "it begins with that war";
-        } else if (const std::string now_ = strikeState(g, who[i].hq); !now_.empty() && q.orderIn < 0) then = now_, bad = q.ended;
+        } else if (const std::string now_ = strikeState(g, who[i].hq); !now_.empty() && q.orderIn < 0) then = now_, bad = q.phase == Hq::Stands;
         else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
@@ -375,7 +376,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
 static void put(std::ostream& o, const Directive& d) {
     o << ' ' << int(d.stance) << ' ' << d.objective;
     for (auto* v : {&d.axis, &d.line, &d.left, &d.right}) { o << ' ' << v->size(); for (int32_t c : *v) o << ' ' << c; }
-    o << ' ' << d.against << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price);
+    o << ' ' << d.against << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
 }
 static bool get(std::istream& in, Directive& d) {
     int s = 0;
@@ -389,7 +390,7 @@ static bool get(std::istream& in, Directive& d) {
     }
     if (!(in >> d.against >> d.from >> d.to >> d.begins >> s) || s < 0 || s >= int(Directive::kPrices)) return false;
     d.price = Directive::Price(s);
-    return true;
+    return bool(in >> d.many);
 }
 void Ui::savePencils(std::ostream& o) const {
     for (auto& [h, d] : pencils_) { o << "pencil " << h; put(o, d); o << "\n"; }

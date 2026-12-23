@@ -89,8 +89,8 @@ std::string Ui::doing(const app::Game& g, int hq) const {
     }
     if (c.striking(q)) {                                        // his attack, strike.cpp: it may stand still
         const std::string there = to(c.place(q.running.objective));
-        if (q.stopped) return "Halted by your order, on its way to " + there + ".";
-        if (q.ended) return "Its attack on " + there + " has stopped.";
+        if (q.phase == Hq::Halted) return "Halted by your order, on its way to " + there + ".";
+        if (q.phase == Hq::Stands) return q.began < 0 ? "Cannot attack " + there + " as things are." : "Its attack on " + there + " has stopped.";
         if (q.running.begins > c.hour) return (q.began < 0 ? "Attacks " + there + " on " : "Rests, and goes on to " + there + " on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + say(", %02d:00.", q.running.begins % 24);
     }
     switch (q.plan) {

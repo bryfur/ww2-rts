@@ -129,7 +129,7 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
     return out;
 }
 
-bool Campaign::painted(const Hq& q) const { return (striking(q) && q.running.against) || (q.runs && q.level <= 2 && q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation)))); }
+bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && ((q.running.stance == Stance::Attack && q.running.against && q.running.objective >= 0) || (q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation))))); }         // an attack out of it leaves it manned: strike.cpp
 
 bool Campaign::ordered(const Hq& q) const { return painted(q) || (q.held && q.orderIn >= 0 && q.level <= 2 && q.order.stance == Stance::Hold && (q.order.against || (!q.order.line.empty() && !war(q.nation)))); }
 bool Campaign::ownFront(const Unit& u, int h) const {
@@ -225,7 +225,7 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
     std::string who;
     for (size_t k = 0; k < staffs.size(); ++k) {
         Hq& q = hqs[size_t(staffs[k])];
-        drop(q);
+        quit(staffs[k]);
         who += (!k ? "" : k + 1 == staffs.size() ? " and " : ", ") + q.name;
         for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare || u.goes) && !ownFront(u, staffs[k]) && !ownStrike(u, staffs[k])) {
             u.post = -1, u.spare = u.goes = false;
@@ -254,10 +254,9 @@ void Campaign::man(const std::vector<int>& staffs) {
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
     // Who speaks for them all: one that holds. An army that attacks out of it has a goal of its own.
     int speaks = -1;
-    std::vector<int> starts;                                    // whose divisions are to be told off now: a day before the hour he has set, or at once
     for (int h : staffs) {
         Hq& q = hqs[size_t(h)];
-        if (striking(q)) { if (!q.menThen && !q.ended && !q.stopped && hour >= q.running.begins - 24) starts.push_back(h); if (q.plan == Hq::None) q.until = hour; q.plan = Hq::Drive, q.objective = q.running.objective; continue; }
+        if (q.running.stance == Stance::Attack) { q.plan = Hq::Drive, q.objective = q.running.objective; continue; }
         if (speaks < 0) { speaks = h; if (q.plan == Hq::None) q.score = 0; if (q.plan == Hq::Drive) q.score = 0, q.objective = -1; }
         q.plan = Hq::Line, q.until = hour + 6;
     }
@@ -279,8 +278,7 @@ void Campaign::man(const std::vector<int>& staffs) {
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
-        if (u.goes && (striking(hqs[size_t(h)]) || ownStrike(u, h))) continue;         // he is with the attack
-        u.goes = false;
+        if (u.goes) continue;                                   // he is with an attack: turn() says when no more
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!mans(h, u)) {
             if (!ownFront(u, h) || u.dismissed) u.post = -1, u.spare = false;
@@ -480,7 +478,6 @@ void Campaign::man(const std::vector<int>& staffs) {
         }
         if (best >= 0) u.post = best, ++crowd[best];
     }
-    if (!starts.empty()) sendOut(starts);
     int going = 0;
     // Who is not where he belongs is told, by the player's order. Who fights or runs is not disturbed.
     for (auto& m : all) {

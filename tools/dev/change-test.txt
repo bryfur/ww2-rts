@@ -13,15 +13,22 @@ try @aims:away
 key e
 wait 2.5
 shot change1
-click @offer:begin:3
+click @eco:divisions
+wait 1
+click @kind:dcr
+wait 1.5
+click @order:begin:turn
 expect begun: [0-9]+th Armoured Division
 wait 1
 # Shells twice: one order, made longer.
-# The offers have moved up: no other division can be turned today.
-click @offer:begin:8
+click @eco:supplies
+wait 2
+click @order:begin:shells
 expect begun: 20,000 t of shells
 wait 1.5
-click @offer:begin:8
+click @order:begin:shells
+wait 1.5
+click @eco:overview
 wait 2
 no @build:stop:3
 shot change2

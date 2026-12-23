@@ -94,7 +94,8 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
             if (i >= kOwn ? !own || &d.patterns[size_t(f.pattern)] != &patternAt(i) : own || f.type != i) continue;
             field += f.stage == Formation::Field, home += (f.stage == Formation::Forming || f.stage == Formation::Refit) && !(eco.peace() && d.types[size_t(f.type)].wave);
         }
-        const std::string name = i >= kOwn ? c.designs[size_t(i - kOwn)].name : noun(d, i);
+        std::string name = i >= kOwn ? c.designs[size_t(i - kOwn)].name : noun(d, i);
+        if (i < kOwn) if (const std::string& all = d.types[size_t(i)].name; all.find(", ") != all.npos) if (std::any_of(kinds.begin(), kinds.end(), [&](int o) { return o < kOwn && o != i && noun(d, o) == name; })) name = name.substr(0, name.rfind(' ')) + all.substr(all.rfind(", "));     // "Infantry, series B"
         const float ty = y + row / 2 + 4 * s;
         // How hard it hits, on one scale for all.
         int is = i >= kOwn ? -1 : design::typeOf(c, *k, i, eco.today());
@@ -177,6 +178,8 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     const campaign::Type& was = c.types[size_t(q.from)];
     const design::Count had = design::count(q.yard, c, q.from), most = design::most(q.yard);
     const campaign::Design made = design::draw(q.yard, c, q.from, q.count, q.name);
+    int tanks = 0;
+    for (int i = LightTank; i <= TankHunter; ++i) tanks += made.need[i];
     // Its name.
     const Rect field{r.x0, r.y0 + 2 * s, wide, r.y0 + 30 * s};
     if (q.naming || over(field)) p.t.box(field.x0, field.y0, field.x1, field.y1, alpha(kBlue, q.naming ? 0.12f : 0.06f));
@@ -205,7 +208,7 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
             const Rect b{bx + 92 * s + room * float(i), y + 9 * s, bx + 92 * s + room * float(i + 1) - 2 * s, y + 22 * s};
             if (i < n) p.t.box(b.x0, b.y0, b.x1, b.y1, i < had[size_t(a)] ? alpha(kInk, 0.6f) : kBlue); else p.t.frame(b.x0, b.y0, b.x1, b.y1, l, alpha(kRed, 0.7f));
         }
-        const std::string all = a == design::Armour && made.tanks ? say("%d tanks", made.tanks) : a == design::Heavy && made.guns ? say("%d guns, field and heavy", made.guns) : a == design::AntiTank && made.antiTank ? say("%d guns with all its regiments have", made.antiTank) : "";
+        const std::string all = a == design::Armour && tanks ? say("%d tanks", tanks) : a == design::Heavy && made.guns ? say("%d guns, field and heavy", made.guns) : a == design::AntiTank && made.antiTank ? say("%d guns with all its regiments have", made.antiTank) : "";
         if (!all.empty()) p.sign(wide, y + 32 * s, all, 11.5f, kFaint, Right);
         y += 34 * s;
     }
@@ -221,7 +224,7 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     std::vector<std::string> notes;
     if (made.motorised != was.motorised) notes.push_back(made.motorised ? "All of it rides: it goes with the tanks." : "Part of it walks: the whole goes at the pace of men on foot.");
     notes.push_back(say("It is trained like %s: %d weeks.", an(noun(*k->files->data, made.what)).c_str(), k->files->data->types[size_t(made.what)].weeks));
-    if (made.tanks && !made.motorised) notes.push_back("Its tanks go no faster than its infantry.");
+    if (tanks && !made.motorised) notes.push_back("Its tanks go no faster than its infantry.");
     if (q.count[design::Engineers] != had[design::Engineers] || q.count[design::Scouts] != had[design::Scouts]) notes.push_back("Engineers and reconnaissance count in the battles you look into, company by company; the war at large reckons their men alone.");
     for (auto& n : notes) for (auto& w : p.wrap(n, 12.5f, e - x)) p.type(x, y + 12 * s, w, 12.5f, kInk), y += 16 * s;
     y += 16 * s;

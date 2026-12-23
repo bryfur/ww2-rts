@@ -212,6 +212,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
         years.keys = {{"oldest", {0, 0, 100, 0, 0}, {old + 6, old + 3, old, old - 3, old - 6}}, {"youngest", {0, 0, 100, 0, 0}, {young - 1, young, young, young, young + 1}}};
         static std::string ages[5];
         for (int i = 0; i < 5; ++i) ages[i] = say("%d to %d years old", std::max(17, t.year - int(years.keys[1].value[size_t(i)])), t.year - int(years.keys[0].value[size_t(i)])), years.words[size_t(i)] = ages[i].c_str();
+        years.idle = "There are men enough in these years: it matters when they run out.";
         can.push_back(years);
         Lever skilled;
         skilled.id = "protect", skilled.title = "Skilled men kept at work", skilled.aim = 16;
@@ -219,6 +220,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
         skilled.keys = {{"protect", {0, 0, 100, 0, 0}, {std::max<int64_t>(0, kept - 300), std::max<int64_t>(0, kept - 150), kept, std::min<int64_t>(1000, kept + 100), std::min<int64_t>(1000, kept + 200)}}};
         static std::string part[5];
         for (int i = 0; i < 5; ++i) part[i] = say("%d %%", int(skilled.keys[0].value[size_t(i)] / 10)), skilled.words[size_t(i)] = part[i].c_str();
+        skilled.idle = "As long as few are called up it changes little.";
         can.push_back(skilled);
         can.push_back(leverOf("comb", "From shops to the arms works", {"comb"}, 16));
     }

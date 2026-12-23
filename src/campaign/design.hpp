@@ -22,6 +22,7 @@ struct Yard {                                                   // what a countr
 bool open(const std::string& oob, const campaign::Campaign& c, uint8_t nation, Yard& y, std::string& error);
 int typeOf(const campaign::Campaign& c, const campaign::Country& k, int what, int day);           // the type of the war that a new division of the economy's kind `what` is; -1
 Count count(const Yard& y, const campaign::Campaign& c, int type);              // what one of that type has
+Count count(const Yard& y, const campaign::Design& d);
 Count most(const Yard& y);                                      // the bounds: nothing of what the country does not have
 campaign::Design draw(const Yard& y, const campaign::Campaign& c, int type, const Count& n, const std::string& name);         // from that type, with these numbers in place of its own
 std::string wrong(const Count& n);                              // why it is no division; "" if it is one

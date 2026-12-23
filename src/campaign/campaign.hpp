@@ -80,7 +80,7 @@ struct Design {                                                 // a kind of div
     int16_t what = 0;                                           // the economy's kind of division it counts as: how long it is trained
     std::string name, base;                                     // "Assault Division"; Type::id of the one it was made from: its staffs and columns are of that kind
     struct Row { std::string company, role; int16_t count = 0; bool operator==(const Row&) const = default; };
-    std::vector<Row> rows;                                      // what fights in it, as in data/oob/company_layout.tsv
+    std::vector<Row> rows;                                      // what fights in it, as in data/oob/company_layout.tsv; "rifle battalions#8": eight battalions
     int32_t men = 0, horses = 0, trucks = 0, tanks = 0, guns = 0, antiTank = 0, battalions = 0, speed = 0;
     bool motorised = false, armoured = false;
     int32_t need[nation::kKinds] = {};                          // pieces

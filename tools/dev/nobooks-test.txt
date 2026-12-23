@@ -12,7 +12,7 @@ wait 0.3
 click @hud:books
 wait 0.5
 expect what we are building
-no @offer:begin:1
+no @eco:equipment
 shot nobooks
 click @build:away
 no @build:away

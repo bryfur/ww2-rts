@@ -43,6 +43,7 @@ int armOf(const Kind& k, const std::string& role) {
 }
 // How many battalions the companies of one role make: as deploy::unfold() has it.
 int battalions(const std::vector<Design::Row>& rows, const std::string& role) {
+    if (const size_t at = role.find('#'); at != role.npos) return std::max(1, std::atoi(role.c_str() + at + 1));         // drawn up here: it says so itself
     int total = 0, least = 1 << 20;
     for (auto& r : rows) if (r.role == role) total += r.count, least = std::min<int>(least, r.count);
     int n = least >= 2 ? least : std::max(1, total / 4);
@@ -88,11 +89,36 @@ std::vector<Design::Row> loose(const Yard& y, const std::vector<Design::Row>& ro
     for (auto& r : rows) if (armOf(kindOf_(y, r.company), r.role) == kArms) out.push_back(r);
     return out;
 }
-void add(std::vector<Design::Row>& to, const std::vector<Design::Row>& rows, int n, int of) {
-    if (of > 0 && n > 0) for (auto r : rows) if ((r.count = int16_t(std::max(1, (r.count * n * 2 + of) / (of * 2)))) > 0) {
-        const auto same = std::find_if(to.begin(), to.end(), [&](auto& x) { return x.company == r.company && x.role == r.role; });
-        if (same != to.end()) same->count = int16_t(same->count + r.count); else to.push_back(r);
+void put(std::vector<Design::Row>& to, const Design::Row& r, int n) {
+    if (n <= 0) return;
+    const auto same = std::find_if(to.begin(), to.end(), [&](auto& x) { return x.company == r.company && x.role == r.role; });
+    if (same != to.end()) same->count = int16_t(same->count + n); else to.push_back({r.company, r.role, int16_t(n)});
+}
+void add(std::vector<Design::Row>& to, const std::vector<Design::Row>& rows, int n, int of) {       // in proportion
+    if (of > 0 && n > 0) for (auto& r : rows) put(to, r, std::max(1, (r.count * n * 2 + of) / (of * 2)));
+}
+// So many battalions, or companies, of one arm: battalions more or fewer are of the sort there is most of; companies divide as they do now, and there are exactly so many.
+void arm(std::vector<Design::Row>& to, const std::vector<Design::Row>& rows, int a, int n) {
+    if (n <= 0) return;
+    if (!line(Arm(a))) {
+        int all = 0, given = 0;
+        for (auto& r : rows) all += r.count;
+        std::vector<std::pair<int, size_t>> rest;
+        std::vector<int> get(rows.size());
+        for (size_t i = 0; i < rows.size() && all; ++i) given += get[i] = rows[i].count * n / all, rest.push_back({-(rows[i].count * n % all), i});
+        std::stable_sort(rest.begin(), rest.end());
+        for (size_t i = 0; given < n && !rest.empty(); ++i, ++given) ++get[rest[i % rest.size()].second];
+        for (size_t i = 0; i < rows.size(); ++i) put(to, rows[i], get[i]);
+        return;
     }
+    std::vector<std::pair<std::string, int>> roles;
+    int all = 0;
+    for (auto& r : rows) if (std::none_of(roles.begin(), roles.end(), [&](auto& x) { return x.first == r.role; })) roles.push_back({r.role, battalions(rows, r.role)}), all += roles.back().second;
+    const auto was = roles;
+    std::stable_sort(roles.begin(), roles.end(), [](auto& x, auto& y) { return x.second > y.second; });
+    if (n >= all) roles[0].second += n - all;
+    else for (int less = all - n; auto& r : roles) { const int k = std::min(less, r.second); r.second -= k, less -= k; }
+    for (auto& r : rows) for (auto& now : roles) if (now.first == r.role) for (auto& old : was) if (old.first == r.role && now.second > 0) put(to, {r.company, r.role.substr(0, r.role.find('#')) + "#" + std::to_string(now.second), 1}, std::max(1, (r.count * now.second * 2 + old.second) / (old.second * 2)));
 }
 struct Sum { double men = 0, horses = 0, lorries = 0, guns = 0, tanks = 0; int need[kKinds] = {}; };
 Sum total(const Yard& y, const std::vector<Design::Row>& rows) {
@@ -155,6 +181,7 @@ bool open(const std::string& oob, const Campaign& c, uint8_t nation, Yard& y, st
 }
 
 Count count(const Yard& y, const Campaign& c, int type) { return countRows(y, rowsOf(y, c, type)); }
+Count count(const Yard& y, const Design& d) { return countRows(y, d.rows); }
 Count most(const Yard& y) {
     static constexpr Count bound = {12, 12, 6, 18, 9, 9, 6, 6, 6};             // ours: more than any division of the war had
     Count n{};
@@ -179,10 +206,9 @@ Design draw(const Yard& y, const Campaign& c, int type, const Count& n, const st
     const bool before = t.motorised, wheels = !n[Foot] || (before && had[Foot]);         // Britain's infantry walks in the battle and has lorries for the way there
     for (int a = 0; a < kArms; ++a) {
         if (had[size_t(a)] && (wheels == before || a <= Armour || a == AntiTank || a == AntiAir)) {
-            add(out.rows, of(y, was, a), n[size_t(a)], had[size_t(a)]);
+            arm(out.rows, of(y, was, a), a, n[size_t(a)]);
         } else {
-            const Block& b = y.block[wheels][a];
-            add(out.rows, b.rows, n[size_t(a)], b.of);
+            arm(out.rows, y.block[wheels][a].rows, a, n[size_t(a)]);
         }
     }
     // What its regiments have for themselves, guns for the infantry most of all, goes with their battalions: those of a division that rides, if there is one that has any.
@@ -211,7 +237,7 @@ Design draw(const Yard& y, const Campaign& c, int type, const Count& n, const st
         r.horses += (q.horses - r.horses) * part, r.lorries += (q.lorries - r.lorries) * part;
     }
     out.men = int32_t(std::lround(b.men * (1 + r.men))), out.horses = int32_t(std::lround(b.horses + b.men * r.horses)), out.trucks = int32_t(std::lround(b.lorries + b.men * r.lorries));
-    if (out.rows == was) out.men = t.men, out.horses = t.horses, out.trucks = t.trucks;
+    if (n == had) out.men = t.men, out.horses = t.horses, out.trucks = t.trucks;
     if (wheels && !t.horses) out.horses = 0;                    // no horse keeps up with lorries
     if (wheels && !before) out.horses = 0;
     // Its weapons: those of the economy's own pattern, with what the companies more or fewer carry.
@@ -234,7 +260,9 @@ Design draw(const Yard& y, const Campaign& c, int type, const Count& n, const st
     out.speed = wheels == before ? t.speed : wheels ? riders >= 0 ? c.types[size_t(riders)].speed : 100 : walkers >= 0 ? c.types[size_t(walkers)].speed : 28;
     out.kind = out.armoured ? Type::Panzer : wheels ? Type::Motor : before ? Type::Infantry : t.kind == Type::Panzer ? Type::Infantry : t.kind;
     // Trained as those are whose trade it learns.
-    const int like = out.armoured ? y.block[1][Armour].type : wheels ? riders : before ? walkers : type;
+    int ride = t.motorised && !t.armoured ? type : -1;
+    for (size_t i = 0; i < c.types.size() && ride < 0; ++i) if (c.types[i].nation == y.nation && c.types[i].own < 0 && c.types[i].motorised && !c.types[i].armoured && c.types[i].men > 8000 && !k.kinds[i].empty()) ride = int(i);
+    const int like = out.armoured ? t.armoured ? type : y.block[1][Armour].type : wheels ? ride >= 0 ? ride : riders : before ? walkers : type;
     out.what = int16_t(what);
     if (like >= 0 && !k.kinds[size_t(like)].empty()) out.what = k.kinds[size_t(like)][0];
     return out;

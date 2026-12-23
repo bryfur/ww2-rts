@@ -16,19 +16,41 @@ click @hud:books
 wait 2.5
 expect what we are building
 shot build1
-click @offer:begin:1
+click @eco:divisions
+wait 1
+click @kind:panzer
 wait 1.5
-click @offer:begin:4
+click @order:begin:raise
 wait 1.5
-click @offer:begin:2
+click @eco:equipment
+wait 0.5
+click @equip:7
+wait 1.5
+click @order:begin:arms
+wait 1.5
+click @eco:divisions
+wait 1
+click @kind:infantry
+wait 1.5
+click @order:begin:raise
 expect begun: [0-9]+th Infantry Division, 
 wait 1.5
+click @eco:overview
+wait 2
 click @build:up:2
 wait 1.5
-click @offer:begin:6
+click @eco:supplies
+wait 2
+click @order:begin:lorries
 wait 1.5
-click @offer:begin:5
-wait 2.5
+click @eco:equipment
+wait 0.5
+click @equip:9
+wait 1.5
+click @order:begin:arms
+wait 1.5
+click @eco:overview
+wait 2
 shot build2
 # The books are one button away, and back.
 click @build:books

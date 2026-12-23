@@ -1,0 +1,80 @@
+# start: --front
+# The pages of the economy in a war, as France: every one opens; a division on lorries is drawn up with a name of his own; the war goes on with it, saved and opened.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+try @aims:away
+key 2
+go
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+go
+until 60:00
+days 700:00
+wait 0.5
+key e
+wait 2.5
+shot war1
+click @eco:equipment
+wait 3
+shot war2
+click @eco:manpower
+wait 4
+shot war3
+click @eco:divisions
+wait 1
+click @kind:motor
+wait 0.5
+click @design:new
+wait 0.3
+click @design:name
+key v
+key e
+key l
+key i
+key t
+key e
+key s
+key Return
+click @arm:more:3
+click @arm:more:6
+wait 0.3
+shot war4
+click @design:sign
+expect a new kind of division: Velites
+wait 2
+click @order:begin:raise
+expect begun: 1st Velites
+wait 2
+shot war5
+click @eco:supplies
+wait 4
+shot war6
+click @build:away
+key Escape
+wait 0.3
+try @hud:menu
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+key e
+wait 1
+click @eco:divisions
+wait 1
+meet @kind:own1
+click @build:away

@@ -136,6 +136,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
         if (many && total < n * 2) n = std::max(1, (total + 1) / 3);
         // The frontier guards are counted by companies alone: twenty-eight of them are seven battalions and not one that marches in fourteen rows.
         if (!guns && n == 1 && total > 8) n = (total + 2) / 4;
+        if (const size_t at = role.find('#'); at != role.npos) n = std::clamp(std::atoi(role.c_str() + at + 1), 1, 30);      // one that a player has drawn up says how many
         const size_t first = out.size();
         for (int i = 0; i < n; ++i) {
             Set s;

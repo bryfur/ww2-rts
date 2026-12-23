@@ -385,7 +385,7 @@ private:
     enum EcoPage : int { Overview, Equipment, Manpower, Divisions, Supplies, Works, kDesks };
     struct Trial { std::function<int(nation::Economy&)> what; bool known = false, seen = false; int id = -1, day = -1, alone = -1; std::string takes; nation::Outlook then; };       // what: does it to a copy, and gives the id of a Work or -1
     struct Lever {                                              // something he can have more or less of, in five steps; the middle one is what would hold without him
-        std::string id, title, note, idle = "It shows after more than a year.";       // idle: said when neither way changes anything within a year
+        std::string id, title, note, idle = "Within a year nothing changes that one could see.";       // idle: said when neither way changes anything within a year
         struct Key { std::string key; std::array<int, 5> per; std::array<int64_t, 5> value; };         // per: in a hundred of the plan; 0: `value` holds
         std::vector<Key> keys;
         std::array<const char*, 5> words = {"half as much", "a quarter less", "as the staff plans", "a third more", "three quarters more"};

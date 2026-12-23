@@ -211,8 +211,8 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
         const char* const word = way > 0 ? "More:" : "Less:";
         if (!t.known) { shown = true, p.sign(x, yy, word, 12.5f, kInk), p.sign(a, yy, "...", 12.5f, kFaint), yy += 16 * s; continue; }
         const Balance b = balance(d, works_.as, t.then, way > 0 ? v.aim : -1);
-        const std::string plus = b.more.empty() ? "" : "+ " + b.more, minus = b.less.empty() ? "" : "- " + b.less;
-        if (plus.empty() && minus.empty()) continue;
+        if (b.more.empty() && b.less.empty()) continue;
+        const std::string plus = "+ " + (b.more.empty() ? "nothing one could see" : b.more), minus = "- " + (b.less.empty() ? "nothing one could see" : b.less);
         shown = true, p.sign(x, yy, word, 12.5f, kInk);
         const float room = e - a, wide = p.t.width(plus + "   ", {12.5f * s, 0, 0, 0.012f, Text::Sign});
         const bool one = wide + p.t.width(minus, {12.5f * s, 0, 0, 0.012f, Text::Sign}) <= room;

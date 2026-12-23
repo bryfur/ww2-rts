@@ -53,6 +53,21 @@ int main(int, char** argv) {
         Design one = design::draw(y, c, first, n, "Assault Division");
         show(one);
         check(one.tanks > c.types[size_t(first)].tanks && one.antiTank > c.types[size_t(first)].antiTank && one.guns >= c.types[size_t(first)].guns + 4, "more guns, anti-tank guns and tanks");
+        // As many of everything as was asked for, whatever one starts from.
+        int odd = 0, tried = 0;
+        const design::Count most = design::most(y);
+        for (size_t t = 0; t < c.types.size(); ++t) if (c.types[t].nation == c.player && !b.kinds[t].empty() && c.types[t].kind != Type::Fortress) for (int a = 0; a < design::kArms; ++a) for (int by : {-2, -1, 1, 3}) {
+            design::Count q = design::count(y, c, int(t));
+            if (q == design::Count{} || !most[size_t(a)]) continue;
+            q[size_t(a)] = std::clamp(q[size_t(a)] + by, 0, most[size_t(a)]);
+            if (!design::wrong(q).empty()) continue;
+            const Design made = design::draw(y, c, int(t), q, "x");
+            const design::Count is = design::count(y, made);
+            ++tried;
+            if (is == q) continue;
+            if (++odd < 6) { printf("    %s, %s %+d:", c.types[t].id.c_str(), kArm[a], by); for (int i = 0; i < design::kArms; ++i) printf(" %d/%d", is[size_t(i)], q[size_t(i)]); printf("\n"); }
+        }
+        check(odd * 50 <= tried, "it has what was asked for, but for so many of " + std::to_string(tried), odd);
         design::Count m = design::count(y, c, first);
         m[design::Wheels] += m[design::Foot], m[design::Foot] = 0;
         const Design two = design::draw(y, c, first, m, "Division on Wheels");

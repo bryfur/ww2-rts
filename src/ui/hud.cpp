@@ -72,7 +72,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     else if (near && b.live) p.t.box(r.x0 + s, r.y0 + s, r.x1 - s, r.y1 - s, alpha(kBlue, 0.14f));
     const uint32_t ink = b.on ? kPaper : b.live ? near ? kBlue : kInk : alpha(kFaint, 0.45f);
     glyph(p, cx, r.y0 + 13 * s, b.sign, ink, b.on ? kBlue : kPaper);
-    p.sign(cx, r.y1 - 4 * s, b.word, kWord, ink, Centre);
+    p.sign(cx, r.y1 - 4 * s, b.word, b.size, ink, Centre);
     if (!b.count.empty()) p.t.disc(r.x1 - 7 * s, r.y0 + 7 * s, 5.5f * s, kBlue, 0), p.sign(r.x1 - 7 * s, r.y0 + 10.5f * s, b.count, 9.5f, kPaper, Centre);
     if (near) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
@@ -113,7 +113,11 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     const float s = p.s, y0 = 6 * s, y1 = kHud * s;
     std::vector<float> wide;
     float sum = 0;
-    for (auto& b : all) wide.push_back(std::max(24 * s, p.t.width(b.word, {kWord * s, 0, 0, 0.012f, Text::Sign}) + 5 * s)), sum += wide.back();
+    for (float size = kWord; size >= 8; size -= 0.25f) {        // smaller letters rather than under the clock's papers
+        wide.clear(), sum = 0;
+        for (auto& b : all) b.size = size, wide.push_back(std::max(22 * s, p.t.width(b.word, {size * s, 0, 0, 0.012f, Text::Sign}) + 0.45f * size * s)), sum += wide.back();
+        if (sum <= 306 * s) break;
+    }
     const float more = std::clamp((306 * s - sum) / float(all.size()), 0.0f, 6 * s);
     float x = kEdge * s;
     p.t.paper(x, y0, x + sum + more * float(all.size()), y1, kPaper, 7 * s, s, 41);

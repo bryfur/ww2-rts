@@ -50,10 +50,11 @@ std::string Ui::strikeState(const app::Game& g, int h) const {
 
 // ---- What it means ---------------------------------------------------------------------------------------------------
 // What stands in the way of a price, before he signs and when it has stopped. Empty: nothing the staff knows of.
-static std::string hopeless(const Campaign::Reckoning& r, Directive::Price price) {
+static std::string hopeless(const Campaign::Reckoning& r) {
     if (!r.odds || r.odds >= std::max(r.needs, 90)) return "";
+    const bool stops = r.odds < r.needs;
     const std::string he = "On the way there is a place where he is " + (r.odds >= 100 ? std::string("as strong as all who go") : say("%.1f to 1 against all who go", 100.0 / r.odds)) + ".";
-    return he + (price == Directive::Any ? " They would break on it." : " At this price they do not attack it: they would stop before it.");
+    return he + (stops ? " At this price they do not attack it: they would stop before it." : " They would hardly get through.");
 }
 
 // Worked out once for an hour and an order: the picture asks every time it is drawn.
@@ -90,7 +91,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         const auto r = c.reckon(h, orders[k], who);
         const std::string name = one ? "" : bare(q.name) + ": ";
         if (who.empty() && war && it != sent.end()) bad += (bad.empty() ? "" : " ") + name + "Nobody can be spared from its front now.";
-        else if (const std::string no = hopeless(r, orders[k].price); war && !no.empty()) bad += (bad.empty() ? "" : " ") + name + no;
+        else if (const std::string no = hopeless(r); war && !no.empty()) bad += (bad.empty() ? "" : " ") + name + no;
         w.go += int(who.size()), foe += r.foe, longest = std::max(longest, r.days), lose += r.men, km = std::max(km, r.km), going += told && (q.phase == Hq::Goes || q.phase == Hq::Rests);
         w.told |= told, w.fronts += it != sent.end() || holdsFront(g, h);
         w.limit += told ? std::max(0, q.total - q.spent + int(Campaign::share(orders[k].price) * float([&] { int64_t m = q.spent; for (int i : who) m += c.units[size_t(i)].men; return m; }()))) * (orders[k].price != Directive::Any) : r.limit;
@@ -130,9 +131,15 @@ static bool under_way(const app::Game& g, const std::vector<int>& list) { return
 float Ui::strikeHeight(Paint& p, const app::Game& g, const std::vector<int>& list, float width) {
     if (list.empty()) return 0;
     const bool war = g.war->war(g.nation) && !under_way(g, list);
-    return (float(strikeWords(p, g, list, width).facts.size()) * 15 + 8 + 27 + 15 + (war ? 27 : 0)) * p.s;
+    return (float(strikeWords(p, g, list, width).facts.size()) * 15 + 8 + 27 + 15 + (war ? 27 : 0) + (counts(g, list) ? 27 : 0)) * p.s;
 }
 
+// One army out of its front, and nobody told off yet: he may say how many go.
+bool Ui::counts(const app::Game& g, const std::vector<int>& list) const {
+    if (list.size() != 1 || !g.war->war(g.nation)) return false;
+    const Hq& q = g.war->hqs[size_t(list[0])];
+    return g.war->painted(q) && q.running.against && !g.war->toldOff(q) && (q.orderIn < 0 || pencils_.count(list[0]));
+}
 std::string Ui::priceWords(const std::vector<int>& list, const app::Game& g, const StrikeWords& w) const {
     const Directive::Price price = directive(g, list[0]).price;
     for (int h : list) if (directive(g, h).price != price) return "Each at its own price";
@@ -161,12 +168,22 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
         bool all = true;
         for (int h : list) all &= directive(g, h).price == Directive::Price(i);
         const Rect k{left + edge[i] * (r - left + 4 * s), y, left + edge[i + 1] * (r - left + 4 * s) - 4 * s, y + 21 * s};
-        const auto change = set([i](Directive& o) { o.price = Directive::Price(i); });
+        const auto change = set([i](Directive& o) { o.price = Directive::Price(i), o.many = 0; });
         button(p, k, kHard[i], 0, all, [this, change, i] { price_ = Directive::Price(i), change(); }, kBlue, say("hard:%d", i));
         if (over(k)) hint_ = (w.fronts && !w.told && !d.many ? std::string(many_[i]) : std::string()) + why[i];
     }
     y += 27 * s;
     p.sign(x, y + 6 * s, priceWords(list, g, w), 12, kFaint), y += 15 * s;
+    if (counts(g, list)) {
+        const auto sent = c.sending(list, {d});
+        const auto it = sent.find(list[0]);
+        const int now = it == sent.end() ? 0 : int(it->second.go.size()), all = now + (it == sent.end() ? 0 : int(it->second.stay.size()));
+        p.sign(x, y + 14.5f * s, "How many", 12.5f, kFaint);
+        p.type((left + r - 48 * s) / 2, y + 15 * s, say(d.many ? "%d of %d go" : "%d of %d, by the price", now, all), 13, kBlue, Centre);
+        button(p, {r - 44 * s, y, r - 24 * s, y + 21 * s}, "-", 0, false, now > 1 ? std::function<void()>(set([now](Directive& o) { o.many = int16_t(now - 1); })) : std::function<void()>{}, kBlue, "many:less");
+        button(p, {r - 20 * s, y, r, y + 21 * s}, "+", 0, false, now + 1 < all ? std::function<void()>(set([now](Directive& o) { o.many = int16_t(now + 1); })) : std::function<void()>{}, kBlue, "many:more");
+        y += 27 * s;
+    }
     if (!c.war(g.nation) || under_way(g, list)) return y;
     // When: at once, or at an hour for all of them.
     const int dawn = [&] { int h = c.hour + c.nations[g.nation].planHours / 2 + 4; while (h % 24 != 5) ++h; return h; }(), then = d.begins;
@@ -211,7 +228,7 @@ void Ui::strikeAnswer(app::Game& g, int h, Campaign::After what) {
     const Hq& q = c.hqs[size_t(h)];
     const int with = what == Campaign::After::Reserve ? int(c.more(h).size()) : 0;
     c.answer(h, what), pencils_.erase(h), course_ = -1;
-    const std::string said = q.name + (q.phase == Hq::Rests ? " rests until " + day(q.running.begins) + ", and goes on." : q.phase != Hq::Goes ? " holds this line." : with ? " goes on, with " + many(with, "more division") + "." : std::string(" goes on, ") + kHard[q.running.price] + ".");          // what has become of it, not what he pressed
+    const std::string said = what == Campaign::After::Through ? q.name + " sends those on wheels ahead." : what == Campaign::After::Cover ? q.name + " covers its flank, and goes on." : what == Campaign::After::Leave ? q.name + " goes on as before." : q.name + (q.phase == Hq::Rests ? " rests until " + day(q.running.begins) + ", and goes on." : q.phase != Hq::Goes ? " holds this line." : with ? " goes on, with " + many(with, "more division") + "." : std::string(" goes on, ") + kHard[q.running.price] + ".");          // what has become of it, not what he pressed
     news_.push_back({c.hour, said, 0, 1, true, base(g, h).at}), sound::play(sound::Cue::Stamp), g.report("answer: " + said);
 }
 
@@ -219,7 +236,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const int a = askAt_;
     const Hq& q = c.hqs[size_t(a)];
-    const bool there = q.phase != Hq::Stands;                   // over: it holds its front
+    const bool way = q.phase == Hq::Goes, there = !way && q.phase != Hq::Stands;           // a question on its way; over: it holds its front
     const auto list = askers(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;
     const auto said = p.wrap(q.said, 13.5f, inner);
@@ -235,19 +252,26 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     std::string cost = q.began < 0 ? "" : "In " + days(took) + " " + (q.total < 50 ? "hardly a man" : thousands(about(q.total)) + " men") + " lost.";
     if (q.by >= 0 && q.began >= 0) cost += " Its staff had thought of " + (q.reckoned < 100 ? std::string("few") : thousands(about(q.reckoned)) + " to " + thousands(about(q.reckoned * 5 / 2))) + ", and of " + day(q.by).substr(0, day(q.by).find(',')) + ".";
     if (some) cost += say(" Shells and bread %d %%, order %d %%.", int(shells / n / 10), int(rest / n / 10));
-    if (!there && some) {                                       // who stands before them, as far as anybody has told him
+    if (!there && !way && some) {                                       // who stands before them, as far as anybody has told him
         int foe = 0, small = 0;
         bool works = false;
         for (auto& [i, k] : seen_) if (c.enemies(g.nation, k.nation) && k.cell >= 0) for (int w : who) if (const Unit& u = c.units[size_t(w)]; u.inField() && c.ground->apart(u.cell, k.cell) <= 2) { ++(k.brigade ? small : foe), works |= c.enemies(g.nation, c.law[size_t(k.cell)]) && c.fort(k.cell) > 20; break; }
         const std::string they = (foe ? many(foe, "enemy division") : "") + (foe && small ? " and " : "") + (small ? many(small, foe ? "brigade" : "enemy brigade") : "");
         cost += foe + small ? " " + they + (foe + small == 1 ? " is" : " are") + " known close before them" + (works ? ", with works" : "") + "." : " Nobody is known close before them.";
-        if (const std::string no = hopeless(most, Directive::Any); !no.empty()) cost += " " + no;
+        if (const std::string no = hopeless(most); !no.empty()) cost += " " + no;
     }
     const auto facts = p.wrap(cost, 12.5f, inner);
     struct Choice { std::string word, price, name; std::function<void()> click; };
     std::vector<Choice> all;
     auto say_ = [this, &g, a](Campaign::After what) { return [this, &g, a, what] { strikeAnswer(g, a, what); }; };
-    if (there) {
+    if (way && q.wants == Hq::Chance) {
+        all.push_back({"The fast ones through it", "Those on wheels go ahead by themselves. Whoever is alone out there can be cut off.", "strike:through", say_(Campaign::After::Through)});
+        all.push_back({"They wait for the others", "Nobody goes far ahead. The enemy has time to close it.", "strike:leave", say_(Campaign::After::Leave)});
+    } else if (way) {
+        if (const int i = c.coverer(a); i >= 0) all.push_back({"Cover it", c.units[size_t(i)].name + " turns aside and holds there. The attack goes on without it.", "strike:cover", say_(Campaign::After::Cover)});
+        all.push_back({"Go on all the same", "Nobody turns aside. If he comes through there he stands behind them.", "strike:leave", say_(Campaign::After::Leave)});
+        all.push_back({"Halt", "They stop where they are until you say Start again.", "strike:halt", [this, &g, a] { g.war->pause(a), pencils_.erase(a); const std::string t = g.war->hqs[size_t(a)].name + " halts where it is. The plan is kept."; news_.push_back({g.war->hour, t, 0, 1, true, base(g, a).at}), sound::play(sound::Cue::Stamp), g.report("answer: " + t); }});
+    } else if (there) {
         all.push_back({"Hold this front", "All its divisions have posts on it, the reserve behind them.", "strike:hold", say_(Campaign::After::Hold)});
         const Spot at = spot(g, q.cell);
         for (auto& [cell, km] : c.beyondGoal(a)) {
@@ -283,13 +307,13 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const float h = (44 + 14 + float(said.size()) * 17 + float(facts.size()) * 15 + 6 + rows + 48) * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, y0 = std::max(8 * s, y1 - h);
     slip_ = {x1 - w, y0, x1, y0 + h};
     const Laid laid = lay(p, 36);
-    p.sheet(slip_, 36), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, there ? kBlue : kRed);
+    p.sheet(slip_, 36), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, there || q.wants == Hq::Chance ? kBlue : kRed);
     hots_.push_back({slip_, {}, {}, "ask"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.type(x, y0 + 26 * s, bare(q.name), 17), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies ask", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "is there" : there ? "its attack is over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
+    p.type(x, y0 + 26 * s, bare(q.name), 17), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies ask", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "is there" : way ? "on its way" : there ? "its attack is over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 54 * s;
-    for (auto& t : said) p.type(x, y, t, 13.5f, there ? kInk : kRed), y += 17 * s;
+    for (auto& t : said) p.type(x, y, t, 13.5f, there || q.wants == Hq::Chance ? kInk : kRed), y += 17 * s;
     for (auto& t : facts) p.sign(x, y, t, 12.5f, kInk), y += 15 * s;
     y -= 4 * s;
     for (size_t i = 0; i < all.size(); ++i) {

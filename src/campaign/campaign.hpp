@@ -201,8 +201,8 @@ struct Directive {
     int32_t begins = -1;                                        // hour of the calendar; -1: as soon as it is there
     enum Price : uint8_t { Careful, Steady, Any, kPrices } price = Any;
     int16_t many = 0;                                           // divisions that shall go; 0: as many as the price allows
-    // docs/orders.md step 5. Saved, and not looked at yet.
-    bool ahead = false, onward = false;                         // does not wait for its neighbours; goes on to `after` by itself
+    // docs/orders.md step 5.
+    bool ahead = false, onward = false;                         // those on wheels do not wait for the others; goes on to `after` by itself: that is not looked at yet
     std::vector<int32_t> after;                                 // the goals that follow
 };
 // A front as it lies today. pieces: our squares from left to right as we look at the enemy.
@@ -254,6 +254,8 @@ struct Hq {
     int32_t began = -1, settled = 0;                            // hour the attack began; `settled` is saved, and not looked at yet
     int32_t spent = 0, total = 0;                               // men lost by those who go since he last let it go on, and in all
     int32_t reckoned = 0, by = -1;                              // what its staff thought: men, and the hour it is there
+    uint8_t heard = 0;                                          // what he has been asked on the way already, bits: the way is open; a flank is bare
+    int32_t beside = -1;                                        // where that flank is, while the question lies there
     int32_t best = -1, bestAt = -1, dryAt = -1;                 // the nearest they have come on the average, in tenths of a square, and when; since when most of them have nothing left to shoot or drive with
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
@@ -622,9 +624,10 @@ public:
     int togo(int hq) const;                                     // squares from the foremost of them to the goal, -1: nobody
     void pause(int hq);                                         // Stop: they halt where they are, and the plan is kept
     void resume(int hq);                                        // Start again
-    enum class After : uint8_t { Hold, GoOn, Rest, Reserve, Harder };         // his answer when it has stopped: this is the line now; at any price; two days, then on; with more of those who hold the front; at the next price
+    enum class After : uint8_t { Hold, GoOn, Rest, Reserve, Harder, Through, Cover, Leave };        // his answer when it has stopped: this is the line now; at any price; two days, then on; with more of those who hold the front; at the next price. On the way: the fast ones do not wait; one of them turns aside and holds the flank; as before
     void answer(int hq, After what);
     std::vector<std::pair<int32_t, int>> beyondGoal(int hq) const;                              // two towns it could go on to from where it is, with the kilometres
+    int coverer(int hq) const;                                  // who would turn aside and hold the flank it asks about, -1: nobody
     std::vector<int> more(int hq) const;                        // whom the front could send after them
     bool mans(int hq, const Unit& u) const;                     // a division of that staff's front: not one of a corps he leads himself, nor one that is away from it
     // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
@@ -810,6 +813,7 @@ private:
     void strikes();
     void peaceful(int hq);
     void gatherAt(int hq);
+    void question(int hq);                                      // something has changed on its way, and only he can say what follows
     void advance(int hq);
     void spend();
     void endStrike(int hq, Hq::End why);

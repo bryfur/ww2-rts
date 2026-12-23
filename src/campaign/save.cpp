@@ -202,7 +202,7 @@ template <class A> void Campaign::visit(A& a) {
     if constexpr (!A::reading) { for (size_t i = 0; i < units.size(); ++i) if (units[i].goes) with.push_back(int32_t(i)); for (size_t i = 0; i < hqs.size(); ++i) if (const Hq& h = hqs[i]; h.phase || h.ended || h.order.many || h.running.many || h.plan_.many) theirs.push_back(int32_t(i)); }
     else {
         for (Unit& u : units) u.goes = false;
-        for (Hq& h : hqs) h.spent = h.total = h.reckoned = 0, h.by = h.best = h.bestAt = h.dryAt = -1, h.order.many = h.running.many = h.plan_.many = 0;       // of a war that is read into another
+        for (Hq& h : hqs) h.spent = h.total = h.reckoned = 0, h.by = h.best = h.bestAt = h.dryAt = h.beside = -1, h.heard = 0, h.order.many = h.running.many = h.plan_.many = 0;       // of a war that is read into another
     }
     bool out_ = !with.empty() || !theirs.empty();
     if constexpr (A::reading) out_ = a.ok && a.p != a.end && *a.p == 3;
@@ -210,7 +210,7 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 3;
         a.number(mark);
         a.list(with, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) a.ok = false; else units[size_t(i)].goes = true; });
-        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.spent, h.total, h.reckoned, h.by, h.best, h.bestAt, h.dryAt, h.order.many, h.running.many, h.plan_.many); });
+        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.spent, h.total, h.reckoned, h.by, h.best, h.bestAt, h.dryAt, h.heard, h.beside, h.order.many, h.running.many, h.plan_.many); });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -249,7 +249,7 @@ bool Campaign::sound() const {
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
-        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants && h.ended < Hq::kEnds && h.phase < Hq::kPhases && (!h.phase || (h.runs && h.running.stance == Stance::Attack && on(h.running.objective)));
+        ok &= cell(h.beside) && h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants && h.ended < Hq::kEnds && h.phase < Hq::kPhases && (!h.phase || (h.runs && h.running.stance == Stance::Attack && on(h.running.objective)));
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
         ok &= option(h.chosen);
         ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));

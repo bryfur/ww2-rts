@@ -363,6 +363,43 @@ int main(int argc, char** argv) {
             printf("      %-8s %-13s %-22s after %4.1f days, %3d km from it, they had lost %5d (12 days: %5d, %6d left), enemies near them in 12 days %6lld; the country's squares %+5d\n", p.country, k < 0 ? "only holds" : prices[k], k < 0 ? "" : ends[ended], at_ / 24.0, near * 8, spent, cost, men, (long long)theirs, squares(c, me) - before);
         }
     }
+    if (only == "way") {                                        // what he is asked on the way: the same moment with each answer, six days more
+        static const Place far[] = {{"Germany", "10th", "8th", "Radom", 17.9, 51.5, 18.6, 50.6, 21.15, 51.4, 1}, {"Germany", "14th", "10th", "Tarnów", 18.6, 50.6, 19.4, 49.4, 20.98, 50.01, 1}, {"Germany", "3rd", "4th", "Warszawa", 19.6, 53.6, 21.6, 53.5, 21.0, 52.23, 1}, {"Poland", "Łódź", "Kraków", "Oels", 18.2, 51.7, 18.8, 50.9, 17.4, 51.2, 1}};
+        for (auto& p : far) {
+            std::vector<int> armies;
+            Campaign c = hold(p, armies);
+            c.setWaits(true);
+            const int h = armies[0], goal = at(p.x, p.y);
+            attack(c, h, p, Directive::Steady, -1);
+            int asked = 0;
+            for (int i = 0; i < 14 * 24 && (c.hqs[size_t(h)].phase || c.hqs[size_t(h)].orderIn >= 0); ++i) {
+                c.step();
+                if (c.hqs[size_t(h)].phase != Hq::Goes || c.hqs[size_t(h)].wants == Hq::Nothing) continue;
+                ++asked;
+                const bool open = c.hqs[size_t(h)].wants == Hq::Chance;
+                printf("      after %d h: %s\n", i, c.hqs[size_t(h)].said.c_str());
+                for (const auto what : {open ? Campaign::After::Through : Campaign::After::Cover, Campaign::After::Leave}) {
+                    Campaign b = c;
+                    b.answer(h, what);
+                    const int had = b.hqs[size_t(h)].total, before = squares(b, b.player);
+                    int near = 999, hours = 0, cut = 0, broken = 0, stay = 0;
+                    std::vector<int> all = under(b, h);
+                    int64_t men = 0, left = 0;
+                    for (int u : all) men += b.units[size_t(u)].men;
+                    for (; hours < 6 * 24; ++hours) {
+                        b.step();
+                        if (b.hqs[size_t(h)].phase == Hq::Goes && b.hqs[size_t(h)].wants != Hq::Nothing) b.answer(h, Campaign::After::Leave);
+                        for (int u : b.goers(h)) near = std::min(near, g.apart(b.units[size_t(u)].cell, goal)), cut += b.units[size_t(u)].cut >= 24;
+                        if (b.hqs[size_t(h)].phase != Hq::Goes) break;
+                    }
+                    for (int u : all) left += b.units[size_t(u)].men, broken += b.units[size_t(u)].cohesion < 600, stay += b.units[size_t(u)].post >= 0;
+                    printf("        %-22s %-13s after %4.1f days, nearest %3d km, lost by those who go %5d, by the whole army %5lld, hours cut off %3d, shaken %d, squares %+d\n", what == Campaign::After::Through ? "the fast ones through" : what == Campaign::After::Cover ? "cover it" : "as before", b.hqs[size_t(h)].phase == Hq::Goes ? "goes on" : ends[b.hqs[size_t(h)].ended], hours / 24.0, near * 8, b.hqs[size_t(h)].total - had, (long long)(men - left), cut, broken, squares(b, b.player) - before);
+                }
+                c.answer(h, Campaign::After::Leave);
+            }
+            printf("      %s to %s: asked %d times, then %s\n", p.first, p.goal, asked, ends[c.hqs[size_t(h)].ended]);
+        }
+    }
     if (only == "answers") for (auto& p : places) {             // it has stopped, or been stopped by the price: the same moment with each answer
         std::vector<int> armies;
         Campaign first = hold(p, armies);

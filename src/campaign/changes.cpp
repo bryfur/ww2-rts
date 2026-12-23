@@ -76,7 +76,7 @@ void Campaign::arrivals() {
                 to.held = q.held, to.asks = q.asks, to.order = q.order, to.running = q.running, to.runs = q.runs, to.orderIn = q.orderIn, to.ownStance = q.ownStance, to.ownLegs = q.ownLegs;
                 if (q.prepared) to.prepared = true, to.plan_ = q.plan_, q.prepared = false;
                 to.leave = q.leave, to.wants = q.wants, to.asked = q.asked, to.since = q.since, to.due = q.due, to.cost = q.cost, to.near = q.near, to.nearAt = q.nearAt, to.said = q.said;
-                quit(n), to.phase = q.phase, to.ended = q.ended, to.began = q.began, to.spent = q.spent, to.total = q.total, to.reckoned = q.reckoned, to.by = q.by, to.best = q.best, to.bestAt = q.bestAt, to.dryAt = q.dryAt, q.phase = Hq::NoAttack, q.ended = Hq::Under;
+                quit(n), to.phase = q.phase, to.ended = q.ended, to.began = q.began, to.spent = q.spent, to.total = q.total, to.reckoned = q.reckoned, to.by = q.by, to.best = q.best, to.bestAt = q.bestAt, to.dryAt = q.dryAt, to.heard = q.heard, to.beside = q.beside, q.phase = Hq::NoAttack, q.ended = Hq::Under;
                 if (waits) to.chosen = q.chosen, to.chosenUntil = q.chosenUntil, q.wants = Hq::Nothing;
                 for (Unit& u : units) if (u.hq == h) u.hq = int16_t(n);
                 for (Hq& o : hqs) if (o.parent == h && &o != &to) o.parent = int16_t(n);

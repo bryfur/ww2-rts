@@ -326,18 +326,32 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 
 He holds a front with Z and paints an attack out of it with X. Part of the army keeps the front manned, the others go, and the front comes after them. The slip says before he signs how many go and how many hold, how thin the front gets, and what its staff thinks it will take.
 
+**One phase, said in one place** (`Hq::phase`). `turn()` alone changes it and sets everything that hangs on it: who goes (`Unit::goes`), the men counted, the hour, what those divisions are told, whether the front gives them posts again. Peace, a new order, another price or hour, Stop, an army let go, the setting "Your armies": all go through it.
+
+| Phase | Means | Next |
+|---|---|---|
+| Signed | nobody is told off yet; the front is held, an army without one holds where it is (`await()`) | Gathers, a day before the hour |
+| Gathers | those who go stand ready on the stretch of our front nearest to the goal, two on a square | Goes, at the hour |
+| Goes | `advance()` every three hours | goal, Stands, Halted |
+| Halted | by him, the plan is kept. Before its hour nobody is told off any more | Start again: Signed, Goes or Rests |
+| Rests | until `begins` | Goes |
+| Stands | stopped by itself, `ended` says why, and he is asked | his answer |
+
+After the goal the phase is none, and `ended` stays until he has answered.
+
 **What is what**
-- `striking(hq)`: its order in force is an attack with a goal, out of a front (`Directive::against`, `from`, `to` as in the order to hold), and there is war. Such an army is `painted()` too: its front goes on as before. `direct()` fills in the front an army holds, or is about to hold, whatever it was given; so an attack prepared in peace goes out of the front its army holds when it begins, also of one he has signed since the war came. A line, a course, "wait here" or its staff's plan signed after it ends the preparation (`test_station`).
-- Where his armies wait for him (`waits`) an attack painted by an army without a front runs by the same rules, but the whole army goes and nobody stays; at the goal it waits for the next word as ever (`onward()`). Without a player, and without a front, nothing of this file runs: `out/same` prints the same lines.
-- **Who goes** (`sending()`, `Unit::goes`): the reserve, then of the line those whose neighbours have least to take over and who are near the goal, fast ones sooner. The price says how many: a battalion of those who stay may get 2.5, 3.5 or 6 km (as `shared()` counts them, enemies known there as more), at least 30, 40 or 50 of a hundred divisions go, at most 50, 67 or 75. Told off when the order arrives, or a day before its hour.
-- **The way** (`advance()`, every three hours): side by side on a width of three quarters of a square for a division. An enemy they know of on that way is somebody's target, with two and a half times what he is worth where he stands; the others go on along their lanes, three squares at a time, six on wheels. That ends "the attackers walk round him". Nobody goes further than 3 squares (careful) or 5 (steady) ahead of the hindmost quarter.
-- **How hard** (`Directive::price`): careful attacks at the odds its country's staffs ask for and stops when a twentieth of the men who went are lost; steady at two thirds of those odds and a tenth; at any price at any odds, and never.
-- **The hour** (`begins`): the day before, those who go gather on the stretch of our front nearest to the goal, two on a square, and rest there. Nothing else is gained by waiting.
-- **Stop** (`pause()`): they halt where they are, the plan is kept; before its hour they go back to their posts. **Start again** (`resume()`). The same attack signed at another price or hour is the same attack: nobody turns round.
-- **It ends** (`endStrike()`, `Hq::ended`) for one reason: at its goal; the price is paid; most have had nothing to shoot or drive with for a day; no nearer for one, two or four days, by price; a quarter of them (at any price half) cut off; nobody there any more. (`Alone`, a spearhead without followers, is in the list and never given: the leash prevents it.) They hold where they stand and he is asked (`wants`), on a slip of its own.
-- **His answers** (`answer()`): go on at the next price, or at any; rest two days and go on (offered when there is something to recover); send more of those who hold the front, a third of those who went, up to 6 km a battalion; hold this line. At the goal: hold, or on to one of two towns.
-- What its staff thinks (`reckon()`) is worked out by the rules of `fight()` from whom its country knows of on the way. The slip gives that and two and a half times that. All numbers are ours.
-- In the save: the part that begins with a 3, only if there is an attack; `begins`, `price`, `stopped`, `ended`, `began`, `menThen` lie where they always did.
+- An attack of this kind (`assault()`) is one out of a front (`Directive::against`, `from`, `to` as in the order to hold), or, where his armies wait for him, any he has painted: then the whole army goes and nobody stays, and at the goal it waits for the next word as ever (`onward()`). `direct()` fills in the front an army holds, or is about to hold; so an attack prepared in peace goes out of the front its army holds when it begins, also of one he has signed since the war came. A line, a course, "wait here" or its staff's plan signed after it ends the preparation (`test_station`). Without a player, and without a front, nothing of this file runs: `out/same` prints the same lines.
+- **Who belongs to it** (`with()`, `whose()`): told off for it, and not in his own hand, not on a train, not under a corps with a word of its own. Everything counts them alone: distance, stores, losses, price.
+- **Who goes** (`sending()`): the reserve, then of the line those whose neighbours have least to take over and who are near the goal, fast ones sooner. The price says how many: a battalion of those who stay may get 2.5, 3.5 or 6 km (as `shared()` counts them, enemies known there as more), at least 30, 40 or 50 of a hundred divisions go, at most 50, 67 or 75. Or he says it himself with - and + (`Directive::many`).
+- **The way** (`advance()`): side by side on a width of three quarters of a square for a division. An enemy they know of on that way is somebody's target, with two and a half times what he is worth where he stands; the others go on along their lanes, three squares at a time, six on wheels. Nobody goes further than 3 squares (careful) or 5 (steady) ahead of the hindmost quarter, but those on wheels if he has said so (`ahead`).
+- **How hard** (`Directive::price`): careful attacks at the odds its country's staffs ask for and stops when a twentieth of the men who go are lost; steady at two thirds of those odds and a tenth; at any price at any odds, and never. `limit()` is the number the slip shows and the rule uses.
+- **The hour** (`begins`). Nothing but being there and rested is gained by waiting. The same attack signed at another price or hour is the same attack (`amend()`): nobody turns round, and a rest goes on.
+- **On the way he is asked** (`question()`), each once and only when it is so. The way is open: nobody known for up to 48 km before the foremost on wheels, and those on foot two squares or more behind: the fast ones through it, or all together. A flank is bare: beside the attack a stretch hardly anybody holds, and an enemy before it who is half as strong again: the nearest of those who go turns aside and holds it, or on all the same, or halt.
+- **It ends** (`endStrike()`, `Hq::ended`) for one reason: at its goal; the price is paid; most have had nothing to shoot or drive with for a day; no nearer for one, two or four days, by price; a quarter of them (at any price half) cut off; nobody there any more; or nobody could be told off, and it cannot begin. (`Alone`, a spearhead without followers, is in the list and never given.) They hold where they stand and he is asked (`wants`), on a slip of its own.
+- **His answers** (`answer()`): go on at the next price, or at any; rest two days and go on (offered when there is something to recover); send more of those who hold the front, a third of those who go, up to 6 km a battalion; hold this line. At the goal: hold, or on to one of two towns.
+- What its staff thinks (`reckon()`) is worked out by the rules of `fight()` from whom its country knows of on the way. The slip gives that and two and a half times that, and says before he signs, and when it has stopped, if there is a place on the way where the enemy is too strong for that price or for anybody. All numbers are ours.
+- In the save: the part that begins with a 3, only if there is an attack.
+- `test_strikewalk` gives any orders in any order for 45 days of war and asks after every hour whether phase, order, divisions and counted men fit together.
 
 **The three prices** (`test_line prices`; by the theatre's rules, one war each, twelve days):
 
@@ -363,9 +377,20 @@ No price is best everywhere: at any price is the most costly mistake before the 
 | Kaiserslautern, too strong | nothing lost | no nearer, 8,400 lost | no nearer, nothing lost | no nearer, nothing lost |
 | Poznań, held up in a country that is being overrun | nothing lost | cut off after 3 days, 24 km from it | cut off after 3 days, 32 km from it | no nearer (nobody to send) |
 
+**The questions on the way** (`test_line way`, steady, six days more):
+
+| Where | Answer | Goal | Lost by those who go |
+|---|---|---|---|
+| 10th Army to Radom, the way is open | the fast ones through | 16 km before it | 2,800 |
+| | as before | 64 km before it | 1,800 |
+| 10th Army to Radom, flank bare at Piotrków | covered | 56 km | 1,400 |
+| | as before | 56 km | 1,600 |
+| Army Łódź towards Oels, flank bare south of Łódź | covered | price paid | 1,000 |
+| | as before | price paid | 2,700 |
+
 **The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 7.0 days, 1,600 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
 
-**Not there yet:** the slip cannot say how many he wants to send, only at what price; one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
+**Not there yet:** one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
 
 ## Whose order it is
 

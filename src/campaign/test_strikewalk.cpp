@@ -127,7 +127,8 @@ struct Walk {
                 else if (foe && !c.nations[foe].fallen) c.declare(me, foe), s = "war again";
             } else s = "nothing";
             for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == me && c.hqs[k].wants != Hq::Nothing && !c.striking(c.hqs[k]) && !c.hqs[k].ended && roll(2)) c.trust(int(k));
-            for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == me && (c.hqs[k].phase == Hq::Stands || (c.hqs[k].ended && !c.hqs[k].phase)) && roll(3) == 0) { const int say = roll(5); c.answer(int(k), Campaign::After(say)), s += ", answer " + std::to_string(say), ++how["answer"]; }
+            for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].phase == Hq::Goes && c.hqs[k].wants != Hq::Nothing) ++how[c.hqs[k].wants == Hq::Chance ? "way open" : "flank bare"], c.answer(int(k), Campaign::After(5 + roll(3)));
+            for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == me && (c.hqs[k].phase == Hq::Stands || (c.hqs[k].ended && !c.hqs[k].phase)) && roll(3) == 0) { const int say = roll(8); c.answer(int(k), Campaign::After(say)), s += ", answer " + std::to_string(say), ++how["answer"]; }
             ++how[s.substr(0, s.find(' ', 6))];
             did.push_back(dateOf(c.hour / 24).substr(0, 6) + " " + std::to_string(c.hour % 24) + "h " + c.hqs[size_t(a)].name.substr(0, 9) + "/" + c.hqs[size_t(h)].name.substr(0, 9) + " " + s);
             if (did.size() > 9) did.erase(did.begin());
@@ -142,7 +143,7 @@ struct Walk {
         }
         int none = 0, all = 0;
         std::string who;
-        for (const Unit& u : c.units) if (u.nation == me && u.inField() && u.train == Rail::None && !u.held && u.cut < 24 && u.state != State::Mobilising && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) {
+        for (const Unit& u : c.units) if (u.nation == me && u.inField() && u.train == Rail::None && !u.held && !u.cut && u.state != State::Mobilising && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) {
             int h = -1;
             for (int k = u.hq, n = 0; k >= 0 && n < 8 && h < 0; k = c.hqs[size_t(k)].parent, ++n) if (c.painted(c.hqs[size_t(k)])) h = k; else if (c.apart(k)) break;
             all += h >= 0;

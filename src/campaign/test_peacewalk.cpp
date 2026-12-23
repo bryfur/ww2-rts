@@ -16,6 +16,7 @@ struct Walk {
     int bad = 0;
     std::vector<int> began, left;                               // [unit]: how often it has set out in this quiet stretch
     uint64_t r = 1;
+    bool groups = false;                                        // armies of his own too: groups.cpp
     int roll(int n) { r ^= r << 13, r ^= r >> 7, r ^= r << 17; return int(r % uint64_t(std::max(1, n))); }
     template <class... T> void tell(const char* f, T... v) { char b[6000]; std::snprintf(b, sizeof b, f, v...), out += b; }
 
@@ -93,7 +94,7 @@ struct Walk {
             std::vector<int> armies, all, painted;
             for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].cell >= 0) { if (c.hqs[h].level <= 2) armies.push_back(int(h)); if (c.painted(c.hqs[h])) painted.push_back(int(h)); }
             for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_()) all.push_back(int(i));
-            const int h = armies[size_t(roll(int(armies.size())))], i = all[size_t(roll(int(all.size())))], what = roll(20);
+            const int h = armies[size_t(roll(int(armies.size())))], i = all[size_t(roll(int(all.size())))], what = roll(groups ? 28 : 20);
             const int32_t town = towns[size_t(roll(int(towns.size())))];
             std::string s = "hq " + std::to_string(h) + " ";
             Directive d;
@@ -133,6 +134,23 @@ struct Walk {
                 Campaign b = c;
                 if (!b.load(c.save()) || b.hash() != c.hash()) ++bad, tell("FAIL  step %d: saved and read it is another\n", step);
                 c = std::move(b), ++saves, s = "saved and read";
+            } else if (what >= 20) {                            // some divisions, neighbours in the list, or a whole staff
+                std::vector<int> some, own;
+                if (roll(2)) for (int k = roll(8), n = roll(int(all.size())); k >= 0; --k) some.push_back(all[size_t(n + k) % all.size()]);
+                else for (int k : all) for (int q = c.units[size_t(k)].hq, n = 0; q >= 0 && n < 8; q = c.hqs[size_t(q)].parent, ++n) if (q == h) some.push_back(k);
+                for (size_t q = 0; q < c.hqs.size(); ++q) if (c.hqs[q].own && !c.empty(int(q))) own.push_back(int(q));
+                const int to = c.ends(h);
+                if (h != to && c.considerGroup(some, h)) ++bad, tell("FAIL  step %d: divisions may join a corps that has an army\n", step);
+                const auto before = c.considerGroup(some, to);
+                if (what < 23) s = c.found(some, "Group") >= 0 ? "a new army of " + std::to_string(some.size()) : "no new army";
+                else if (what < 26) { const int n = c.join(some, to); s += "joined by " + std::to_string(n); if (n != int(before.divisions.size() + before.whole.size())) ++bad, tell("FAIL  step %d: %d join and not as many as was said\n", step, n); }
+                else if (what < 27) s = std::to_string(c.sendBack(some)) + " sent back";
+                else if (!own.empty()) c.dissolve(own[size_t(roll(int(own.size())))]), s = "dissolved";
+                for (size_t k = 0; k < c.units.size(); ++k) if (const Unit& u = c.units[k]; u.nation == me && !u.gone_() && u.post >= 0) {          // nobody keeps a place in the front of an army he has left
+                    bool front = false;
+                    for (int q = u.hq, n = 0; q >= 0 && n < 8; q = c.hqs[size_t(q)].parent, ++n) front |= c.painted(c.hqs[size_t(q)]);
+                    if (!front) { ++bad, tell("FAIL  step %d: %s has a post and no front after: %s\n", step, u.name.c_str(), s.c_str()); break; }
+                }
             } else {                                            // an order to the army while its corps holds a front of its own: the corps keeps its posts
                 int k = -1;
                 for (int q : painted) if (c.hqs[size_t(q)].level == 1 && c.hqs[size_t(q)].parent >= 0 && c.hqs[size_t(c.hqs[size_t(q)].parent)].level == 2) k = q;
@@ -173,6 +191,19 @@ struct Walk {
             for (int k = 0; k < 45 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && !u.gone_() && (u.leaves || (u.afoot && u.post < 0 && !u.spare)); }); ++k) day(c);       // the longest anybody may be on his way
             if (c.war(me) || c.called(me) >= 0 || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && u.dismissed; })) continue;
             ++quiet, questions(c, step, last);
+            if (!groups) continue;
+            // All his armies dissolved and everybody sent back: it is the army that history gave him.
+            for (size_t q = 0; q < c.hqs.size(); ++q) if (c.hqs[q].own) c.dissolve(int(q));
+            std::vector<int> every;
+            for (size_t k = 0; k < c.units.size(); ++k) every.push_back(int(k));
+            c.sendBack(every);
+            int wrong = 0;
+            std::string whose;
+            auto name = [&](int q) { return q < 0 ? std::string("nobody") : c.hqs[size_t(q)].name; };
+            for (size_t k = 0; k < begun.units.size() && k < c.units.size(); ++k) if (const Unit &u = c.units[k], &b = begun.units[k]; u.nation == me && !u.gone_() && u.id == b.id && (u.origin >= 0 || u.hq != b.hq)) if (++wrong < 4) whose += " " + u.name + " under " + name(u.hq) + " and not " + name(b.hq) + ";";
+            for (size_t q = 0; q < begun.hqs.size(); ++q) if (c.hqs[q].nation == me && (c.hqs[q].was != Hq::kNever || c.hqs[q].parent != begun.hqs[q].parent)) if (++wrong < 4) whose += " " + c.hqs[q].name + " under " + name(c.hqs[q].parent) + " and not " + name(begun.hqs[q].parent) + ";";
+            for (size_t q = begun.hqs.size(); q < c.hqs.size(); ++q) if (c.hqs[q].own && (c.hqs[q].cell >= 0 || c.hqs[q].held || !c.empty(int(q)))) ++wrong, whose += " " + c.hqs[q].name + " is still there;";
+            if (wrong) ++bad, tell("FAIL  step %d: dissolved and sent back, %d are not where they were:%s\n      last orders: %s\n", step, wrong, whose.c_str(), last.c_str());
         }
         tell("%s  %s: %d orders, %d fronts, %d times saved, %d orders over a corps, %d wars, %d quiet stretches, until %s\n", bad || quiet < 3 ? "FAIL" : "ok  ", c.nations[me].name.c_str(), orders, fronts, saves, corps, wars, quiet, dateOf(c.hour / 24).c_str());
         bad += quiet < 3;
@@ -197,7 +228,10 @@ int main(int argc, char** argv) {
         if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, "1936-01-01", who)) return printf("FAIL  %s\n", error.c_str()), 1;
         starts.push_back(std::move(c));
     }
+    const size_t plain = starts.size();
+    for (size_t k = 0; k < plain; ++k) starts.push_back(starts[k]);              // and once more with armies of his own
     std::vector<Walk> walks(starts.size());
+    for (size_t k = plain; k < walks.size(); ++k) walks[k].groups = true;
     std::vector<std::thread> crew;
     for (size_t k = 0; k < walks.size(); ++k) crew.emplace_back([&, k] { walks[k].go(starts[k], seed + k, steps); });
     int bad = 0;

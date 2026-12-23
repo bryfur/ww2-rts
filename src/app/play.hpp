@@ -48,6 +48,7 @@ public:
                     printf("NOWHERE %s\n", a[at].c_str()), good_ = false;
                     return false;
                 }
+                if (double lon, lat, u, v; at < a.size() && a[at].find(':') != std::string::npos && std::sscanf(a[at].c_str(), "%lf:%lf", &lon, &lat) == 2) { map::project(lon, lat, u, v), ++at; return project(u, v, x, y); }
                 if (at + 1 >= a.size()) return false;
                 x = float(std::atof(a[at].c_str())), y = float(std::atof(a[at + 1].c_str())), at += 2;
                 return true;
@@ -76,7 +77,7 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
-            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them
+            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them. A third word, stopped: until one of his attacks has stopped, and that slip lies there; asked: or asks something on its way
                 int h = 0, m = 0, said = 0, slips = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 const std::string how = a.size() > 1 ? a[1] : "first";
@@ -84,7 +85,12 @@ public:
                 bool was = false;
                 for (int i = 0; i < 60 * 2400 && g.minutes() - g.begins < h * 60 + m; ++i) {
                     auto find = [&](std::initializer_list<const char*> names) { for (auto* n : names) for (auto& t : g.targets) if (t.name == n) return &t; return decltype(&g.targets[0])(nullptr); };
-                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "strike:leave", how == "wait" ? "strike:hold" : "strike:rest", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later", "found:read", "lull:done"});
+                    const bool weeks = a.size() > 2 && (a[2] == "Dig" || a[2] == "Train" || a[2] == "Patrol" || a[2] == "Rest");         // a third word: what all armies on quiet fronts are to do. Another one: stops at the slip of an attack
+                    if (a.size() > 2 && !weeks && (find({"strike:hold"}) || (a[2] == "asked" && find({"strike:leave"})))) break;
+                    const std::string name = t ? t->name : "";
+                    if (name == "lull:done" && weeks) for (auto& k : decltype(g.targets)(g.targets)) if (k.name == "lull:all:" + a[2]) { move(k.x, k.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    if (t = find({name.c_str()}); !t) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0), seconds += 1 / 60.0; continue; }
                     slips += t && !was, was = t, said += t && t->name.find(':') < 5 && t->name[0] != 'r' && t->name[0] != 'e';
                     if (t) { const float px = t->x, py = t->y; move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); continue; }
                     if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
@@ -114,7 +120,7 @@ public:
                         printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());
                     }
                     run(0.1);
-                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:on" || t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:on" || t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away" || t.name == "found:read" || t.name == "lull:done") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
                     look();
                     const double was = g.minutes();
                     tap("n", SDL_KMOD_NONE, true), tap("n", SDL_KMOD_NONE, false), ++presses;
@@ -172,6 +178,12 @@ public:
                 if (double lon, lat; std::sscanf(who.c_str(), "%lf:%lf", &lon, &lat) == 2) {       // or a place: LONGITUDE:LATITUDE DISTANCE
                     double x_, y_;
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
+                    continue;
+                }
+                if (who.rfind("division:", 0) == 0) {           // one of his by its name, wherever the war has taken it: division:4th_Panzer_Division DISTANCE
+                    const auto u = g.war ? std::find_if(g.war->units.begin(), g.war->units.end(), [&](const campaign::Unit& q) { return q.nation == g.nation && !q.gone_() && q.name == who.substr(9); }) : decltype(g.war->units.begin()){};
+                    if (!g.war || u == g.war->units.end()) { printf("NOWHERE %s\n", who.c_str()), good_ = false; continue; }
+                    at_[0] = g.war->ground->mapX(u->cell), at_[1] = g.war->ground->mapY(u->cell), look(at_[0], at_[1], opt(1), opt(2), opt(3)), printf("%s: %s\n", who.c_str(), g.war->place(u->cell).c_str());
                     continue;
                 }
                 if (who == "friends") {                         // the greatest battle that our friends fight without us: DISTANCE

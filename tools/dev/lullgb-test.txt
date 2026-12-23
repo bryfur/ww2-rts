@@ -1,0 +1,19 @@
+# start: --front
+# Britain 1939: its few divisions in France stand behind the line; they ask all the same, train, and nobody else's raids are laid before him.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+key space
+orders 1500:00 wait Train
+refuse found: .*brought in.*
+click @hud:lull
+wait 1
+shot lullgb
+click @lull:done

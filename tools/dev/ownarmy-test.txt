@@ -1,0 +1,140 @@
+# start: --front
+# An army of his own (J): Germany on the eve. Two corps come whole with their guns, a division alone; it has a name and a colour, an order, and goes; another division is put
+# under it by a right click; saved and opened; one division is sent somewhere by hand and stands idle; the army is dissolved. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+click @decide:yes
+expect staffs ask: 5
+try @ask:later
+wait 0.5
+# Nobody in hand: no button. An army is an army already.
+no @brush:group
+click @army:10th_Army
+wait 0.3
+meet @brush:front
+no @brush:group
+click @army:XVI_Corps*
+wait 0.3
+keydown shift
+click @army:XV_Corps*
+keyup shift
+wait 0.4
+meet @brush:group
+click @brush:group
+expect group: [0-9]+ divisions
+wait 0.4
+shot ownarmy1
+click @group:name
+wait 0.3
+shot ownarmy2
+clear
+click @button:Group
+expect grouped: .* is formed of [0-9]+ divisions
+wait 0.8
+shot ownarmy3
+meet @brush:attack
+meet @button:Dissolve
+# It gets an order like any other.
+look 19.3:51.2 520000
+wait 0.5
+key x
+stroke 18.9:51.0 19.9:51.6 20.9:52.1
+expect painted:
+wait 0.3
+shot ownarmy4
+clear
+key Return
+expect directive .*: Attack
+# A corps of another army is put under it, by a right click on the paper.
+click @army:14th_Army
+wait 0.3
+click @army:VIII_Corps
+wait 0.3
+click @army:Panzer_Group 3
+expect group: [0-9]+ divisions to
+wait 0.4
+shot ownarmy5
+clear
+click @button:Group
+expect grouped: [0-9]+ divisions join
+wait 0.5
+# Saved and opened again: it is still there, with its order.
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+click @army:Panzer_Group
+wait 0.4
+meet @button:Dissolve
+shot ownarmy6
+key 4
+key space
+through 60:00
+try @ask:later
+wait 0.3
+try @pool:staffs
+wait 0.3
+# One of them is sent somewhere by hand: a pin.
+look 19.3:51.0 620000
+wait 0.5
+click @army:Panzer_Group
+wait 0.4
+shot ownarmy7
+look division:4th_Panzer_Division 260000
+wait 0.5
+click @division:4th_Panzer_Division
+wait 0.3
+key h
+wait 0.4
+through 110:00
+try @ask:later
+wait 0.3
+meet @idle:1
+shot ownarmy10
+click @idle:1
+wait 1
+shot ownarmy11
+clear
+key j
+expect group: 1 division
+# It belongs to a corps that has moved as one, and does not go back without it.
+no @group:back
+click @button:Drop
+look 19.3:51.0 620000
+click @army:Panzer_Group
+wait 0.5
+# One corps with all it has goes back, the rest when the army is dissolved.
+click @army:XVI_Corps*
+wait 0.3
+key j
+click @group:back
+wait 0.3
+shot ownarmy12
+click @button:Group
+expect grouped: [0-9]+ divisions are back
+click @army:Panzer_Group
+wait 0.4
+# Dissolved: everybody is with his old corps.
+clear
+click @button:Dissolve
+wait 0.4
+shot ownarmy8
+click @button:Group
+expect grouped: .* is dissolved
+no @button:Dissolve
+click @army:10th_Army
+wait 0.4
+meet @army:XVI_Corps*
+meet @army:XV_Corps*
+shot ownarmy9

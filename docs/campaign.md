@@ -13,12 +13,14 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `supply.cpp` | Railheads, roads, pockets, repairing lines |
 | `war.cpp` | A whole war in one piece (`battlefield::War`): begun from the files of a start or opened from a save, aside and checked, then put in the place of the last one at once |
 | `command.cpp` | Plans of armies, orders of corps, drills of divisions, national reserves |
+| `front.cpp`, `strike.cpp` | Fronts the player paints, and attacks out of them |
 | `economy.cpp` | Germany's war economy behind the front: what goes there and what comes back |
 | `air.cpp` | Missions by zones of 128 km |
 | `intel.cpp` | What each nation knows of the others |
 | `player.cpp` | What a player can ask and order |
 | `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
+| `groups.cpp` | Armies of the player's own: raised, joined, left, dissolved |
 | `changes.cpp` | Formations that change, end and come on their dates |
 | `troops.cpp` | Troops of corps and armies, lent to divisions |
 | `sector.cpp` | Divisions handed to a company battle, booked and back |
@@ -190,6 +192,36 @@ Where enemies lie next to each other and nobody attacks, `patrols.cpp` takes a f
 times as many on the first day in a square of the enemy's zone. The first number is fitted to the Saar in September and October 1939 (about 2,000 French, 666 Germans with the missing); the others are ours. By
 18 October the French lose 1,400 to 1,960 and the Germans in the west 310 to 430 in three wars. It tires nobody and opens no battle.
 
+### What an army does while its front is quiet (`quiet.cpp`, `src/ui/lull.cpp`)
+
+Runs only where `Campaign::calms` is set (`setCalm()`), which a game with a player does; every other war has the bytes it had. Then it holds for all countries at war: the player says it for his armies (`tell(army, Duty)`), the others' staffs by `judge()`, once a week, from what they know of themselves.
+An army is quiet when nobody of it has fought or attacked for five days; when it is over so is the order, and he is asked anew. The order also ends with the war (`Hq::foes`), when a new enemy comes up before the army, when he lets the army go to its staff, and when he sends it to attack (`lapse()`); patrolling ends when nobody of theirs is within two squares any more. An army that he has told nothing asks again after four weeks.
+
+| `Duty` | Works a day, of 1000 | Tires a day, in the line / behind | What else |
+|---|---|---|---|
+| Usual: nobody has said anything | 3, up to 300 | 3 / 1 | |
+| Dig | 11, up to 1000 | 4 / 2 | |
+| Train | 1.5, up to 200 | -2 / -2 | (700 - experience) / 100 points a day, 0.8 of it in the line and 1.2 behind it; in the line a third of its men are away, back within a day of an attack; takes shells |
+| Patrol | 2.5, up to 200 | 5 / 1 | `Unit::nose` to 1000 in two weeks, half a point of experience a day up to 560; 0.006 of a thousand men an hour of daylight more, 0.003 for whoever is visited |
+| Rest | 1, up to 200 | -12 / -20 | a tenth away on leave; men from the depots also in the line |
+
+- **Works** (`earth`, `made(square, nation)`) belong to the square and to whoever holds it for the same side; the enemy who takes it has nothing of them. A division builds on its own square and, at half the pace, on two beside it where nobody lies. Finished they add 1.6 to a defender's ground (`kField`; men dug in 0.5, concrete of peace 2), hold up whoever enters for 25 hours,
+  and a division that comes into them is dug in as far as they are ready. January and February: half the pace. Where concrete stands: half. In a battle of companies some companies get posts that stand 80 mm, and wire.
+- **Weary**: half of it is off the most cohesion a division can have. Two more a day in the line in January and February.
+- **`nose`**: what its patrols know, worth something only within two squares of where they learnt it (`nosed`, `knows()`). Attacking they open up to half of what digging, works and concrete give the defender (`opened()`), half as much where the defender's own patrols are as good, and find the ways through wire and mines. In a battle of companies the same share comes off the defenders' digging, wire and new posts; concrete of peace stays as it is.
+- **What is seen** of a division that lies still opposite one that lies still (`dim()`): with patrols nearly all of it within two days and its name in a few; without, what stands next door in some days, a name in a month, and that somebody has marched off about a week late. Whoever marches, fights or faces somebody who does sees as before.
+- **A raid** (`considerForay()`, `foray()`): 120 men, or 700 with guns; goes at four in the morning from the best division within two squares; called off, with the reason, where the division has gone, the place is no longer theirs or there is fighting. Odds: 50 %, and by its patrols, experience and heart, his works, concrete, patrols and river, and a quarter less for two weeks where somebody has been before. Prisoners name their division, its strength and kind; of what lies within 50 km behind them they know half,
+  not all of it right; of an attack that is being prepared (`looming()`: deployments and orders as they really are) 6 or 8 in 10, the day within a third. The staff that weighs a raid knows only what we know.
+- **The others' staffs** send a raid of a company over by the same rules, one army on 5 to 20 days in a hundred, where they give it at least 45 in 100 (`sally()`); a third of those of an army that patrols are battalions. He is told what it cost and who they were. An army that is raided patrols more itself for some weeks.
+- **Unasked** patrols report a thin place in the line opposite (from our reports, so it may be wrong); a division that has gone; how many really lie opposite, when that has grown by half and by three divisions within three weeks, and that nobody knows what for; and engines at night. Those are true ones, three in ten a day for an attack that is about to come and one in ten for one that has a day (`looming()`), or
+  false ones, one in a hundred days for a hundred divisions, in the same words and never with a name: on whom, only prisoners say, and one in four of them is wrong.
+  Measured with every army patrolling (`out/test_still --alarms COUNTRY DAYS SEEDS`), 120 days from September 1939, three seeds each: France no warning and no attack; Germany two warnings, one of them true, and seven local attacks on fronts that had been quiet for two weeks (five of them one place near Luxembourg), none foretold: a blow by a division or two is ordered a few hours before. The first version warned 25 times in the same weeks and was right twice.
+- **An army with something to do, or told to wait, asks for an attack of its own again** only for another place, with chances better by 15 in 100, or after four weeks (`news()`).
+- **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
+- **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
+  that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, waits 1, in this order; any other byte there refuses the file.
+
 ## Agreement with the company battle
 
 The theatre's rules and the battle's share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division
@@ -289,7 +321,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `Unit::post` is a division's place, saved; `Unit::spare`: in reserve. `man()` runs every six hours and at once when an order arrives. A post changes only if it is no longer on the front, or lost; everything else moves limits.
 - First deal: armies, in them corps, in those divisions, by where they stand; one in four stays back; then on paper each to the middle of its stretch until those between fixed works have as much as the others. Fortress troops hold where they are.
 - Later: more in reserve than one in four, those go in; a stretch over four squares, thinner than 2.5 km a battalion and than twice the mean, gets one of the reserve; if there is none, `Event::Asks` once.
-- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`.
+- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`. What the interface calls is in groups.cpp, see "Armies of his own".
 
 **Fitted or ours:** all numbers at the head of `front.cpp`. "Twice the mean" was chosen looking at the two French armies of the test; 1.5 put the reserve in on the first day.
 
@@ -304,23 +336,157 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - What the staff has to say of a front is `Event::Front` and not `Asks`: there is nothing to answer.
 - The reserve comes from up to 250 km; nobody goes in who is not rested. A hole is told once a day at most. Whoever has no way there by land (Africa) is left alone.
 
-**Measured, one war each, no more:** Poland's two armies after ten days 108,000 men (own staffs 117,000), Germans dead 19,000 (24,000), Poland 4,101 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 423,000 men left (464,000), Germans dead 95,000 (60,000), the front manned as before.
+**Measured, one war each, no more:** Poland's two armies after ten days 108,000 men (own staffs 117,000), Germans dead 19,000 (24,000), Poland 4,101 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 423,000 men left (464,000), Germans dead 95,000 (60,000), the front manned as before. With trains to a front in war (23 December, 03:00, again one war each): Poland 92,000 and 4,038 squares, France 435,000. One war cannot tell whether the trains cost Poland those 16,000.
 
 **Not there yet**
 - Two groups with different stretches that overlap: both man the common part. A click on a front that is held joins that one.
 - A front whose flank is open is turned: nobody bends it back round the corner, and nobody says that a stretch beside it has been left empty by painting.
 - The counter-attack by the reserve (rule 13 only forbids it to the others) and relief. Once committed, the reserve is not formed again.
 - Divisions history moves by rail (`passages`) come back to the front on foot, if their army holds one.
-- An attack out of a front (X while armies hold one: some hold, the others go, the front follows) stands on the branch play-strike, 9247613c, with `test_line strike` and `plays strike`; here X still gives the whole front up.
 
 **Traps**
 - A staff added while the game runs: everybody knows a staff by its place in `hqs`, so never take one out, only empty it. `under_` and the like are made in `rebuild()`, once an hour; whoever adds a staff or moves a division has to call it at once, as `raise()` and `assign()` do. A trial without it crashed.
-- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; `assign()` does not move them. The slip should say so, or a whole corps brings them.
+- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; a whole corps brings them ("Armies of his own").
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. Save mark WW2CAMQj.
+- `ahead`, `onward`, `after` and `settled` are saved and nobody reads them. Save mark WW2CAMQm.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
+
+## An attack out of a front (`strike.cpp`, `src/ui/strike.cpp`; steps 2 and 3 of docs/orders.md)
+
+He holds a front with Z and paints an attack out of it with X. Part of the army keeps the front manned, the others go, and the front comes after them. The slip says before he signs how many go and how many hold, how thin the front gets, and what its staff thinks it will take.
+
+**One phase, said in one place** (`Hq::phase`). `turn()` alone changes it and sets everything that hangs on it: who goes (`Unit::goes`), the men counted, the hour, what those divisions are told, whether the front gives them posts again. Peace, a new order, another price or hour, Stop, an army let go, the setting "Your armies": all go through it.
+
+| Phase | Means | Next |
+|---|---|---|
+| Signed | nobody is told off yet; the front is held, an army without one holds where it is (`await()`) | Gathers, a day before the hour |
+| Gathers | those who go stand ready on the stretch of our front nearest to the goal, two on a square | Goes, at the hour |
+| Goes | `advance()` every three hours | goal, Stands, Halted |
+| Halted | by him, the plan is kept. Before its hour nobody is told off any more | Start again: Signed, Goes or Rests |
+| Rests | until `begins` | Goes |
+| Stands | stopped by itself, `ended` says why, and he is asked | his answer |
+
+After the goal the phase is none, and `ended` stays until he has answered.
+
+**What is what**
+- An attack of this kind (`assault()`) is one out of a front (`Directive::against`, `from`, `to` as in the order to hold), or, where his armies wait for him, any he has painted: then the whole army goes and nobody stays, and at the goal it waits for the next word as ever (`onward()`). `direct()` fills in the front an army holds, or is about to hold; so an attack prepared in peace goes out of the front its army holds when it begins, also of one he has signed since the war came. A line, a course, "wait here" or its staff's plan signed after it ends the preparation (`test_station`). Without a player, and without a front, nothing of this file runs: `out/same` prints the same lines.
+- **Who belongs to it** (`with()`, `whose()`): told off for it, and not in his own hand, not on a train, not under a corps with a word of its own. Everything counts them alone: distance, stores, losses, price.
+- **Who goes** (`sending()`): the reserve, then of the line those whose neighbours have least to take over and who are near the goal, fast ones sooner. The price says how many: a battalion of those who stay may get 2.5, 3.5 or 6 km (as `shared()` counts them, enemies known there as more), at least 30, 40 or 50 of a hundred divisions go, at most 50, 67 or 75. Or he says it himself with - and + (`Directive::many`).
+- **The way** (`advance()`): side by side on a width of three quarters of a square for a division. An enemy they know of on that way is somebody's target, with two and a half times what he is worth where he stands; the others go on along their lanes, three squares at a time, six on wheels. Nobody goes further than 3 squares (careful) or 5 (steady) ahead of the hindmost quarter, but those on wheels if he has said so (`ahead`).
+- **How hard** (`Directive::price`): careful attacks at the odds its country's staffs ask for and stops when a twentieth of the men who go are lost; steady at two thirds of those odds and a tenth; at any price at any odds, and never. `limit()` is the number the slip shows and the rule uses.
+- **The hour** (`begins`). Nothing but being there and rested is gained by waiting. The same attack signed at another price or hour is the same attack (`amend()`): nobody turns round, and a rest goes on.
+- **On the way he is asked** (`question()`), each once and only when it is so. The way is open: nobody known for up to 48 km before the foremost on wheels, and those on foot two squares or more behind: the fast ones through it, or all together. A flank is bare: beside the attack a stretch hardly anybody holds, and an enemy before it who is half as strong again: the nearest of those who go turns aside and holds it, or on all the same, or halt.
+- **It ends** (`endStrike()`, `Hq::ended`) for one reason: at its goal; the price is paid; most have had nothing to shoot or drive with for a day; no nearer for one, two or four days, by price; a quarter of them (at any price half) cut off; nobody there any more; or nobody could be told off, and it cannot begin. (`Alone`, a spearhead without followers, is in the list and never given.) They hold where they stand and he is asked (`wants`), on a slip of its own.
+- **His answers** (`answer()`): go on at the next price, or at any; rest two days and go on (offered when there is something to recover); send more of those who hold the front, a third of those who go, up to 6 km a battalion; hold this line. At the goal: hold, or on to one of two towns.
+- What its staff thinks (`reckon()`) is worked out by the rules of `fight()` from whom its country knows of on the way. The slip gives that and two and a half times that, and says before he signs, and when it has stopped, if there is a place on the way where the enemy is too strong for that price or for anybody. All numbers are ours.
+- In the save: the part that begins with a 3, only if there is an attack.
+- `test_strikewalk` gives any orders in any order for 45 days of war and asks after every hour whether phase, order, divisions and counted men fit together.
+
+**The three prices** (`test_line prices`; by the theatre's rules, one war each, twelve days):
+
+| Where | Price | Go / hold | Ended | Days | Lost by those who went | Enemies lost near them |
+|---|---|---|---|---|---|---|
+| Germany, 10th Army to Kielce, 3 September | careful | 5 / 10 | price paid, 80 km before it | 4.2 | 3,000 | 5,200 |
+| | steady | 8 / 7 | there | 4.5 | 1,900 | 10,200 |
+| | any | 10 / 5 | there | 4.4 | 3,700 | 25,900 |
+| France, 4th Army to Kaiserslautern, 11 September | careful | 2 / 8 | enemy too strong | 2.1 | 0 | 70 |
+| | steady | 3 / 7 | enemy too strong | 3.4 | 0 | 70 |
+| | any | 6 / 4 | worn out | 9.8 | 22,300 | 3,600 |
+| Poland, Army Poznań towards Landsberg, 4 September | careful | 2 / 5 | held up, 48 km before it | 3.6 | 140 | 1,800 |
+| | steady | 3 / 4 | there | 5.4 | 60 | 1,400 |
+| | any | 4 / 3 | there | 6.0 | 130 | 3,600 |
+
+No price is best everywhere: at any price is the most costly mistake before the Westwall, careful is too little against Poland. One war each is no measurement of small differences.
+
+**The four answers** (`test_line answers`: stopped after "careful", eight days more):
+
+| Where | Hold | At any price | Rest two days | More divisions |
+|---|---|---|---|---|
+| Kielce, price paid | stays 80 km off, nothing lost | there in 2.4 days, 740 lost | there in 4.3 days, 380 lost | there in 2.7 days, 690 lost |
+| Kaiserslautern, too strong | nothing lost | no nearer, 8,400 lost | no nearer, nothing lost | no nearer, nothing lost |
+| Poznań, held up in a country that is being overrun | nothing lost | cut off after 3 days, 24 km from it | cut off after 3 days, 32 km from it | no nearer (nobody to send) |
+
+**The questions on the way** (`test_line way`, steady, six days more):
+
+| Where | Answer | Goal | Lost by those who go |
+|---|---|---|---|
+| 10th Army to Radom, the way is open | the fast ones through | 16 km before it | 2,800 |
+| | as before | 64 km before it | 1,800 |
+| 10th Army to Radom, flank bare at Piotrków | covered | 56 km | 1,400 |
+| | as before | 56 km | 1,600 |
+| Army Łódź towards Oels, flank bare south of Łódź | covered | price paid | 1,000 |
+| | as before | price paid | 2,700 |
+
+**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 8.5 days, 1,300 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
+
+**Not there yet:** one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
+
+- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`) are saved and nobody reads them; `own` and `settled` belong to groups.cpp.
+- `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
+
+## Armies of his own (`groups.cpp`, `src/ui/groups.cpp`; step 4 of docs/orders.md)
+
+**In the window.** Divisions or corps in hand: **J**, or "Army" on the strip, lays a slip there: a new army with a name (a click gives another), one of the three nearest armies, or back to the old staff; what comes along, what stays, what the armies keep that they leave. The right button on an army's counter or its line on the paper opens the same slip for that army. Shift and a click in a list of divisions strikes one out. "Dissolve" stands on the paper of an army of his own. The clock stands while a slip lies there. On the map a bar in its colour under each of its counters; a pin on whoever he has sent somewhere himself; a hollow counter at the place in the front such a division has left, and L sends it back. On the paper of the armies: a ring for an army before the enemy (or one of his own) that has no word of his, and below the armies who stands idle where he was sent; a click flies there.
+
+**What is what**
+- `considerGroup(divisions, army)` says what would come of it and changes nothing; `found()`, `join()`, `sendBack()`, `dissolve()` do it. All go through `hand()`, and what ties a division to its army's task is cleared in one place, `loosen()`: its place on a front, the told order, his pin.
+- **A corps all of whose divisions go is one that goes**, with whatever corps is below it: `Hq::parent` changes, `Hq::was` remembers. Its staff, its battalions and its lane in the army's attack go with it; its own order ends, for it shares the army's now. Its places in the plan it began the war with wait in `ownLegs`, whatever he tells it meanwhile, and are there again when it goes back; if the calendar makes it into another corps, that one goes back in its stead. Otherwise the divisions go one by one (`Unit::origin`) and the battalions stay, also those that were with them. A single division of a corps that has moved as one does not go back without it.
+- **Whom one can join** is an army, or a corps with none above it: under a corps that has an army a corps could come to stand above itself, and every loop up the staffs would run for ever (the walk found it).
+- **Works and frontier troops** never go (`movable()`), and alone they are no army: `empty()`.
+- **An army that has lost its last division** has no order any more, asks nothing, and the general staff sends nobody to it (`emptied()`). One of history's keeps what its staff had in mind and begins afresh when somebody comes back; one of his own is an empty line in `hqs` for ever, without a place.
+- Battalions of a corps that has been emptied go to the divisions of the staff above it (`allot()`).
+- **A new staff** is slow: for five days its orders take twice as long (`Hq::settled`, `settling()`), 6 hours instead of 3 for Germany, 30 instead of 15 for France. Ours. It belongs to the army group they all come from. Led by its staff it attacks if the armies did it was taken from.
+- **Home** is the first staff that was not his own. If that is another country's by now, or the general staff had sent the division to his army, it goes to the nearest army.
+- **A front, or a line, days away** is reached by rail in war too (`longWay()`: 80 km on foot, 200 on wheels, no enemy near), as whoever joins an army far away. Before that a reserve army walked eight days and came when it was over.
+- **A place on a line** (`Unit::stand`): `deploy()` gives every division one, also those that sit in a train at that hour, and it is his until he stands there: on foot, by rail, or put off half way because the line was bombed. It is over when he has got there, has been beaten on the way, or the enemy has it. Before that all who came by rail gathered at the corners of the line he had drawn. Who rides to a *front* counts there already (`comes()`).
+- **An attack out of a front** (strike.cpp) and an army of his: whoever leaves an army that attacks goes no longer with it (`loosen()`), and the price is counted for those who stay (`hand()` takes the share of those who left out of `Hq::spent`); when the last who went is taken, the attack stands and asks. Whoever joins comes to the front it holds, or, if the whole army went, goes after it. A dissolved army leaves nothing of its attack. A division has one of three at a time: a post on a front, a place on a line (`stand`), or it `goes`; `astray()` takes away every hour what no staff above it gives any more. Whoever sits in a train is not told off for an attack.
+- Nothing is saved, and no war is another, before he has moved somebody; `Hq::was` and `Unit::stand` stand in an optional part of the save that begins with a 4.
+
+**Measured by the theatre's rules, a war each for seeds 0 to 3** (`test_groups --spear`). Germany 1939, the twelve motorised divisions of the south; everybody else by his staff's plan:
+
+| | Middle one of the twelve from Warsaw, evening of the 9th day | Warsaw falls on day | German dead and wounded |
+|---|---|---|---|
+| All by their staffs' plans | 104, 88, 72, 104 km | 30, not in 32, 23, 32 | 40,000, 36,000, 42,000, 37,000 |
+| Those twelve in one army, straight for Warsaw | 16, 16, 32, 16 | 17, 20, 27, 15 | 47,000, 35,000, 52,000, 31,000 |
+| 10th Army as it was, straight for Warsaw | 72, 88, 48, 56 | 23, 31, 22, 24 | 65,000, 72,000, 64,000, 68,000 |
+
+The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor; by the staffs' plans the front south-west of Warsaw has just reached Skierniewice, and a single division has slipped past to the east of the city.
+
+**A reserve army** (`--reserve`, `--west`; measured again after finding 285, a war each).
+
+Poland, five divisions of Army Poznań, seeds 0 to 3:
+
+| | Warsaw falls on day | Men left after a fortnight, thousands | German dead and wounded, thousands |
+|---|---|---|---|
+| All by their staffs' plans | 27, 24, 27, 24 | 533, 546, 550, 450 | 41, 46, 61, 39 |
+| His own, at the border where 10th Army comes | 29, 24, 27, 22 | 473, 506, 533, 528 | 49, 49, 54, 39 |
+| Army Poznań as it was, sent there | 29, 27, 26, 25 | 507, 527, 564, 490 | 51, 45, 53, 37 |
+| His own, on a line south-west of Warsaw | 25, 24, 29, 24 | 487, 529, 540, 485 | 50, 42, 49, 38 |
+
+No difference that can be told from chance, also with everybody at his place on the line. Five divisions of forty do not hold a front that is broken in four places, and half of them are there only on the fifth day.
+
+France, 23 divisions taken in March out of all armies; the Germans come on 20 June 1940 in both wars (seeds 0; 1):
+
+| | Paris | Squares of France lost two months later | French men left, thousands | German dead and wounded, thousands |
+|---|---|---|---|---|
+| No reserve, all by their staffs' plans | taken on the 37th day; never reached | 3,044; 279 | 1,793; 1,629 | 91; 343 |
+| The reserve lies at Reims and stays there | taken on the 29th; never reached | 3,299; 117 | 1,760; 1,658 | 92; 301 |
+| The reserve is sent across the way of the foremost German every second day | reached on the 7th and **not taken**; never reached | 2,737; 670 | 1,784; **1,196** | 117; 253 |
+
+So a reserve that is put somewhere and forgotten is worth nothing. Led to a real breach it held Paris in the one war that had a breach; thrown every second day at whoever was foremost in the war without one, it cost France 430,000 men more and gained nothing. Two wars prove no more than that both can happen.
+
+**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule; `test_strikewalk SEED DAYS COUNTRY` walks at random through attacks, armies, fronts, lines, trains, peace and the next war, `test_peacewalk` through peace (its last two walks with armies of his own); plays `ownarmy`, `ownpost`, `ownpeace`, `ownslips`.
+
+**Slips** (`src/ui/slips.hpp`, `test_slips`). Every slip that stops the clock lies on one table, `Ui::slips_`. How to move one there:
+1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid`).
+2. Where it comes: `slips_.lay({.which = kX, .his = true, .hand = g.formations, .about = [..] { is the matter still there }, .gone = [this] { x_ = {}; }}, around(g))`, and only then fill what is on it. No `g.paused`, no `ran`, no `papers_`. `his`: it is for those in hand, and goes when he takes others, a tool, or puts the papers away; without it, it waits below like a question of his armies.
+3. First line of its sheet: `if (!slips_.shows(kX, frame_)) return;`, and warOverlay() calls the sheet instead of the order slip while it is open.
+4. Signed, dropped, answered, Escape, L: `slips_.close(kX, around(g))`. Never start the clock yourself.
+5. Return: `if (!slips_.signs(kX, frame_)) return false;` at the head of its signing, which SDLK_RETURN calls in the branch `slips_.his()`.
+
+**Not there yet:** a name of his own by typing; two armies made one with one click; the reserve that counter-attacks by itself; the divisions of a whole army are not moved by rail for an attack, only for a front or a line.
 
 ## Whose order it is
 

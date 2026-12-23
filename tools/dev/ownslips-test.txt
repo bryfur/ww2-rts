@@ -1,0 +1,82 @@
+# start: --front
+# The slips that stop the clock lie on one table: France, January 1936. The slip of a new army goes when the papers are put away, when a tool is taken, when the garrison slip
+# comes and the other way round; Return signs only the one that is seen. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+click @army:4th_Field_Army
+wait 0.4
+click @army:8th_Military_Region
+wait 0.3
+# The papers put away: it goes, and Return signs nothing.
+key j
+meet @button:Group
+key Tab
+wait 0.3
+clear
+key Return
+refuse grouped
+key Tab
+wait 0.3
+no @button:Group
+# With the papers away J brings them back.
+key Tab
+wait 0.2
+key j
+meet @button:Group
+# A tool in hand: he wants something else.
+key x
+wait 0.3
+no @button:Group
+key Escape
+wait 0.2
+# The garrison slip takes its place, and it that of the garrison slip.
+key j
+meet @button:Group
+key Escape
+no @button:Group
+look 2.6:48.0 700000
+wait 0.5
+key m
+click 700 400
+meet @button:Garrison
+key j
+meet @button:Group
+no @button:Garrison
+clear
+key Return
+expect grouped: .* is formed of
+refuse garrison signed
+wait 0.3
+# An army of his own with the garrison slip open, and Dissolve.
+key m
+click 700 400
+meet @button:Garrison
+click @button:Dissolve
+wait 0.3
+no @button:Garrison
+meet @button:Group
+shot ownslips1
+clear
+key Return
+expect grouped: .* is dissolved
+refuse garrison signed
+# Others in hand while the garrison slip lies there: it goes.
+click @army:4th_Field_Army
+wait 0.3
+key m
+click 700 400
+meet @button:Garrison
+click @army:2nd_Field_Army
+wait 0.3
+no @button:Garrison
+clear
+key Return
+refuse garrison signed

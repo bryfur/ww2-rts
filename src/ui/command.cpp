@@ -387,7 +387,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         }
     }
     for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
-    drawCourses(p, g), drawDivisions(p, g), drawLodge(p, g);
+    drawCourses(p, g), drawDivisions(p, g), drawPosts(p, g), drawLodge(p, g), drawLull(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));
         if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));
@@ -443,7 +443,9 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     const Directive d = directive(g, h);
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     const auto& all = options(g, h);
-    const size_t show = d.against || q.order.against ? 0 : std::min<size_t>(all.size(), 5);       // who holds a front has nothing to propose
+    const auto strikes = attackers(g);
+    const bool his = !strikes.empty();                          // a painted attack: how hard and when, instead of what its staff would do
+    const size_t show = his || d.against || q.order.against ? 0 : std::min<size_t>(all.size(), 5);       // who holds a front has nothing to propose
     if (course_ >= int(show)) course_ = -1;
     const Painted* drawn = paintedFor(g, h);
     const auto words = p.wrap(drawn && drawn->kind == Stroke::Goal && drawn->parts.size() == 1 ? stretch(g, *drawn) : sentence(g, d), 13.5f, inner);
@@ -456,8 +458,8 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         if (!r) note = capital(campaign::words(r.answer)) + ".", bad = true;
         else {
             note = "With its staff in " + hours(r.arrives) + ".";
-            if (r.march > 0) note += " " + capital(hours(r.march)) + " on the march.";
-            if (r.odds > 0) note += " " + capital(odds(r.odds)) + ".";
+            if (r.march > 0 && !his) note += " " + capital(hours(r.march)) + " on the march.";
+            if (r.odds > 0 && !his) note += " " + capital(odds(r.odds)) + ".";
             if (!c.war(g.nation) && attack) note += " It begins with that war, once most of its men are there.";
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
@@ -465,9 +467,10 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     else note = q.prepared && !q.held ? "Prepared: it begins with that war." : q.held ? c.war(g.nation) || !attack ? "By your order." : "By your order, when the war comes." : c.rests(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
     for (auto& t : thinness(g, {h}, d)) note += " " + t;
     if (q.prepared && q.held && !changed) note += " Prepared for the war: " + sentence(g, q.plan_);
-    const auto notes = p.wrap(note, 12.5f, inner);
+    if (his && !changed && q.orderIn < 0) note.clear();
+    const auto notes = note.empty() ? std::vector<std::string>{} : p.wrap(note, 12.5f, inner);
     const bool lines = lined(d.stance);
-    const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;
+    const float h1 = strikeHeight(p, g, strikes, inner) + (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + (his ? 6 : 26) + 38) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - h1, x1, y1};
     const Laid laid = lay(p, 6);
@@ -512,7 +515,8 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         }
         y += 6 * s;
     }
-    {   // whether it asks
+    if (his) y = strikeRows(p, g, strikes, x, r, y) + 6 * s;
+    else {                                                      // whether it asks
         const Rect row{slip_.x0 + 5 * s, y, x1 - 5 * s, y + 22 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         p.t.frame(x, y + 5 * s, x + 11 * s, y + 16 * s, 1.3f * s, kInk);
@@ -529,6 +533,6 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, kRed, Centre);
         hots_.push_back({ok, [this, &g] { sign(g); }, {}, "button:Approve"});
         button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Drop", 0, false, [this, h] { if (pencils_.count(h)) remember(); pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
-    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, alpha(kFaint, 0.35f), Centre);
+    } else if (!strikeButton(p, g, strikes, ok)) p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, alpha(kFaint, 0.35f), Centre);
 }
 }  // namespace ui

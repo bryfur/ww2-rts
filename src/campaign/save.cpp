@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'l'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'q'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -118,7 +118,7 @@ template <class A> void Campaign::visit(A& a) {
         all(h.held, h.asks, h.orderIn, h.chosenUntil, h.ownStance), a.list(h.ownLegs, leg);
         all(h.runs);
         for (Directive* d : {&h.order, &h.running}) all(d->stance, d->objective), cells(d->axis), cells(d->line), cells(d->left), cells(d->right), all(d->against, d->from, d->to, d->begins, d->price, d->ahead, d->onward), cells(d->after);
-        all(h.stopped, h.own, h.ended, h.began, h.menThen, h.settled);
+        all(h.phase, h.own, h.ended, h.began, h.settled);
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
@@ -197,14 +197,71 @@ template <class A> void Campaign::visit(A& a) {
             hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
+    // Attacks out of a front, strike.cpp: only if there is one. It begins with a 3.
+    std::vector<int32_t> with, theirs;
+    if constexpr (!A::reading) { for (size_t i = 0; i < units.size(); ++i) if (units[i].goes) with.push_back(int32_t(i)); for (size_t i = 0; i < hqs.size(); ++i) if (const Hq& h = hqs[i]; h.phase || h.ended || h.order.many || h.running.many || h.plan_.many) theirs.push_back(int32_t(i)); }
+    else {
+        for (Unit& u : units) u.goes = false;
+        for (Hq& h : hqs) h.spent = h.total = h.reckoned = 0, h.by = h.best = h.bestAt = h.dryAt = h.beside = -1, h.heard = 0, h.order.many = h.running.many = h.plan_.many = 0;       // of a war that is read into another
+    }
+    bool out_ = !with.empty() || !theirs.empty();
+    if constexpr (A::reading) out_ = a.ok && a.p != a.end && *a.p == 3;
+    if (out_) {
+        uint8_t mark = 3;
+        a.number(mark);
+        a.list(with, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) a.ok = false; else units[size_t(i)].goes = true; });
+        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.spent, h.total, h.reckoned, h.by, h.best, h.bestAt, h.dryAt, h.heard, h.beside, h.order.many, h.running.many, h.plan_.many); });
+    }
+    // Corps he has put under another army, and places on a line for those who are not there yet, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
+    bool moved = false;
+    for (auto& h : hqs) moved |= h.was != Hq::kNever;
+    for (auto& u : units) moved |= u.stand >= 0;
+    if constexpr (A::reading) {
+        moved = a.ok && a.p != a.end && *a.p == 4;
+        for (auto& h : hqs) h.was = Hq::kNever;
+        for (auto& u : units) u.stand = -1;
+    }
+    if (moved) {
+        uint8_t mark = 4;
+        a.number(mark);
+        std::vector<int32_t> which;
+        for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].was != Hq::kNever) which.push_back(int32_t(i));
+        a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } all(hqs[size_t(i)].was); });
+        which.clear();                                          // and who is on his way to a place on a line
+        for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
+        a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
+    }
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, waits 1, in this order.
+    bool still_ = calms;
+    if constexpr (A::reading) {
+        still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
+        for (auto& u : units) u.weary = u.away = u.nose = 0, u.nosed = u.raided = u.foray = -1;
+        for (auto& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = 0, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
+    }
+    if (still_) {
+        uint8_t mark = 5;
+        a.number(mark);
+        a.list(earth, [&](Earth& e) { all(e.cell, e.nation, e.made); });
+        a.list(forays, [&](Foray& f) { all(f.unit, f.cell, f.hour, f.big); });
+        for (Unit& u : units) all(u.weary, u.away, u.nose, u.nosed, u.raided, u.foray);
+        for (Hq& h : hqs) all(h.duty, h.ordered, h.wish, h.dutySince, h.stirred, h.wished, h.warned, h.shown, h.thin, h.week.hour, h.week.lost, h.week.made, h.week.skill, h.week.heart, h.week.named, h.foes, h.chance, h.chanceAt, h.chanceIs, h.stood, h.stoodAt), a.text(h.word);
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
-    if constexpr (A::reading) his = a.ok && a.p != a.end;
+    if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part this program does not know
+    if constexpr (A::reading) if (his && *a.p != 1) a.ok = false;         // a part nobody here knows, or one out of its turn
     if (his) {
         all(waits);
         for (Hq& h : hqs) all(h.leave, h.wants, h.asked, h.since, h.due, h.cost, h.near, h.nearAt), a.text(h.said);
         for (Unit& u : units) all(u.fresh);
-    } else waits = false;
+    } else {
+        waits = false;
+        if constexpr (A::reading) {                             // what the war had that this one is read into
+            const Hq none;
+            for (Hq& h : hqs) h.leave = none.leave, h.wants = none.wants, h.asked = none.asked, h.since = none.since, h.due = none.due, h.cost = none.cost, h.near = none.near, h.nearAt = none.nearAt, h.said.clear();
+            for (Unit& u : units) u.fresh = -1;
+        }
+    }
 }
 
 std::vector<uint8_t> Campaign::save() const {
@@ -226,17 +283,22 @@ bool Campaign::sound() const {
     auto option = [&](const Hq::Option& o) { bool k = cell(o.objective) && o.plan < Hq::kPlans; for (auto& a : o.arrows) k &= staff(a.hq) && cell(a.from) && cell(a.to); return k; };
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
-        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && staff(u.origin) && cells(u.path);
+        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && cell(u.stand) && staff(u.origin) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
     for (auto& u : units) ok &= cell(u.district) && cell(u.bound);
+    for (auto& u : units) ok &= cell(u.nosed) && u.weary >= 0 && u.weary <= 1000 && u.away >= 0 && u.away <= 1000 && u.nose >= 0 && u.nose <= 1000;
+    for (auto& h : hqs) ok &= cell(h.thin) && cell(h.chance) && h.duty < Duty::kDuties && h.wish < Hq::kWishes;
+    for (size_t i = 0; i < earth.size(); ++i) ok &= on(earth[i].cell) && earth[i].nation < kNations && earth[i].made >= 0 && earth[i].made <= 1000 && (!i || earth[i - 1].cell < earth[i].cell);
+    for (auto& f : forays) ok &= f.unit >= 0 && size_t(f.unit) < units.size() && on(f.cell);
     for (auto& k : covers) ok &= k.nation > 0 && k.nation < kNations && k.size >= 0;
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
-        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants;
+        ok &= cell(h.beside) && h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants && h.ended < Hq::kEnds && h.phase < Hq::kPhases && (!h.phase || (h.runs && h.running.stance == Stance::Attack && on(h.running.objective)));
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
         ok &= option(h.chosen);
+        ok &= h.was == Hq::kNever || (staff(h.was) && h.was != int(i));
         ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));
         for (const Directive* d : {&h.order, &h.running, &h.plan_}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && cells(d->after) && cell(d->from) && cell(d->to) && d->price < Directive::kPrices && d->stance < Stance::kStances;
         int above = 0;                                          // no circle of staffs above one another

@@ -42,6 +42,7 @@ public:
             else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All you have moved have their new garrisons", e.cell);
             else if (e.what == Event::Lost || e.what == Event::Interned) say(Lost, e.text, e.cell);
             else if (e.what == Event::Asks) say(Asked, e.text, e.cell);
+            else if (e.what == Event::Line && (e.weight > 1 || e.cell < 0)) say(Asked, e.text, e.cell);          // quiet.cpp: a raid is back, patrols have found something, or an army asks what to do
             else if (e.what == Event::Stuck) say(Finished, e.text, e.cell);
             else if (e.what == Event::Done && ((e.hq >= 0 && c.hqs[size_t(e.hq)].held) || (e.unit >= 0 && c.units[size_t(e.unit)].held))) say(Finished, e.text, e.cell);
             else if ((e.what == Event::Arrives || e.what == Event::Done) && e.unit >= 0 && size_t(e.unit) >= ours_.size() && c.units[size_t(e.unit)].nation == me_) ready_.push_back(e.unit);

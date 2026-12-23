@@ -64,11 +64,11 @@ public:
                 const bool later = a.size() > 1 && a[1] == "later";
                 for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m; ++i) {
                     if (g.paused) {
-                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "decide:later" || t.name == "decide:no"; }); };
+                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "decide:later" || t.name == "decide:no" || t.name == "found:read"; }); };
                         for (int k = 0; later && k < 120 && shown() == g.targets.end(); ++k) run(1 / 60.0);        // it is laid on the table in the next pictures
                         const auto put = shown();
-                        // And that a capital or a country has fallen, which stops the clock and asks nothing.
-                        if (later && put == g.targets.end() && !g.log.empty() && g.log.back().find("war held: ") != std::string::npos && (g.log.back().find(" falls to ") != std::string::npos || g.log.back().find(" its arms") != std::string::npos || g.log.back().find(" armistice") != std::string::npos)) { tap("space", held_, true), tap("space", held_, false), run(0.1); continue; }
+                        // And news that stops the clock and asks nothing.
+                        if (later && put == g.targets.end() && !g.log.empty() && g.log.back().find("war held: ") != std::string::npos) { tap("space", held_, true), tap("space", held_, false), run(0.1); continue; }
                         if (!later || put == g.targets.end()) break;
                         const float px = put->x, py = put->y;
                         move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); if (g.paused) tap("space", held_, true), tap("space", held_, false); run(0.1);        // a paper put off lets the clock go on by itself, if it has stopped it

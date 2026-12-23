@@ -71,9 +71,8 @@ void Ui::askClose(app::Game& g) {
 }
 // The slip of the armies that ask, with this one first; or that of the new divisions. It stays until he has answered, below whatever he does meanwhile.
 void Ui::askOpen(app::Game& g, int h) {
-    const bool told = !wire_.empty() && nowAt_ == g.minutes();        // the news that has brought it: he reads both
     if (run_.on) g.paused = true;                               // the days that ran by themselves are over: they do not run on behind it
-    g.formations.clear(), told ? void() : wire_.clear(), airHq_ = -1;
+    g.formations.clear(), wireAside(g), airHq_ = -1;
     if (g.squadron >= 0) chooseSea(g, -1);                      // their slips would lie over this one
     // Each forgets only itself: the other may lie below it. The new divisions are over when they have all been given to somebody.
     const bool ran = !run_.on && newsAt_ == g.minutes();

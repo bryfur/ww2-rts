@@ -19,7 +19,7 @@ namespace ui {
 //   Noted   in the diary or under its button. It stops nothing, "run on" neither
 // Whether it holds is looked at in every game that a script plays: Ui::audit().
 enum class Heed : unsigned char { Noted, Told, Waits, Stops };
-enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, FrontGone, Gathering, FlankBare, WayOpen, AttackStands, ArmyAsks, HeldUp, PocketBeside, NewDivisions, QuietFront, FrontThin, OwnRaid, ThinPlace, Raid, PatrolNews, DivisionReady, StrangersArmy, AllyComes, AllyLeaves, kAll };
+enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, FrontGone, Gathering, FlankBare, WayOpen, AttackStands, ArmyAsks, HeldUp, PocketBeside, NewDivisions, QuietFront, FrontThin, OwnRaid, ThinPlace, Raid, PatrolNews, DivisionReady, StrangersArmy, AllyComes, AllyLeaves, DealAnswered, kAll };
 constexpr Heed kHeed[] = {
     Heed::Stops,        // WarOnUs        somebody declares war on us, or we on him; each of them. His own setting on the page of the clock goes before it
     Heed::Stops,        // StatePaper     a paper for his signature
@@ -46,6 +46,7 @@ constexpr Heed kHeed[] = {
     Heed::Noted,        // StrangersArmy  how a neighbour orders his army in peace
     Heed::Noted,        // AllyComes      what an ally sends, and each corps that has landed
     Heed::Stops,        // AllyLeaves     and that he takes them home: an event of weight 3
+    Heed::Told,         // DealAnswered   what a government says to something he has asked it
 };
 static_assert(sizeof kHeed == size_t(Matter::kAll));
 constexpr Heed heed(Matter m) { return kHeed[size_t(m)]; }

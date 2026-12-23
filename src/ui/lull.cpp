@@ -40,7 +40,7 @@ bool Ui::lullLies(const app::Game& g) const { return lull_ && slips_.top(kLull) 
 static bool someAsk(const Campaign& c, const std::vector<int>& all) { return std::any_of(all.begin(), all.end(), [&](int h) { return c.hqs[size_t(h)].wish != Hq::Content; }); }
 void Ui::lullLay(app::Game& g, bool came) {
     if (run_.on) g.paused = true;                               // the days that ran by themselves are over
-    g.formations.clear(), wire_.clear(), airHq_ = -1, tool_ = Tool::None;
+    g.formations.clear(), wireAside(g), airHq_ = -1, tool_ = Tool::None;
     if (g.squadron >= 0) chooseSea(g, -1);
     slips_.lay({.which = kLull, .his = false, .gone = [this] { lull_ = lullCame_ = false, lullShown_.clear(), lullTop_ = 0; }}, around(g));
     lull_ = true, lullCame_ = came;

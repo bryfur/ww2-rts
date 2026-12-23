@@ -7,4 +7,4 @@ click @choose:begin
 wait 3
 try @decide:yes
 try @read:away
-wander 12 500
+wander 22 700

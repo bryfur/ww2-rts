@@ -37,8 +37,6 @@ no @ask:later
 meet @pool:staffs
 click @pool:staffs
 expect given: .* to the staffs
-meet @ask:on
-click @ask:on
 meet @pool:n:1
 wait 0.5
 click @pool:n:1

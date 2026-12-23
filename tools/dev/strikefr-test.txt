@@ -56,6 +56,7 @@ shot strikefr4
 key 4
 key space
 orders 480:00 wait stopped
+expect staffs ask at once: 4th Army
 wait 0.5
 shot strikefr5
 meet @strike:hold

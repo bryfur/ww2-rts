@@ -8,6 +8,12 @@ namespace ui {
 using namespace sim;
 
 void Ui::call(app::Game& g, const std::string& what, const std::string& answer, Spot at, Open opens) {
+    // Something that has stopped the clock lies there since this very hour: what comes after it is written below it, and what it opens counts.
+    if (g.paused && nowAt_ == g.minutes() && !wire_.empty() && !what.starts_with(wire_)) {
+        wireSays_ += (wireSays_.empty() ? "" : " ") + what + (what.empty() || what.back() == '.' ? "" : ".") + (answer.empty() ? "" : " " + answer), ++rings_;
+        if (opens != Nothing) wireOpens_ = opens;
+        return;
+    }
     wire_ = what, wireSays_ = answer, wireAt_ = at, wiredAt_ = time_, wireTick_ = int(g.minutes()), wireOpens_ = opens, ++rings_;
     if (at.x != 0 || at.y != 0) callAt_ = at;
 }

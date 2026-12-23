@@ -300,7 +300,7 @@ void Ui::warHappens(app::Game& g, WarHappening k, const std::string& text, Spot 
 static const char* ending(int end);
 void Ui::warUpdate(app::Game& g) {
     // The account of his own war, when another sheet has been put away: the campaign in Poland may end in the same hour. The long one comes after it, and not over the front page.
-    if (accountDue_ && !end_ && !(wireOpens_ == EndPaper && !wire_.empty() && time_ - wiredAt_ < (g.paused ? 60 : 9))) accountDue_ = false, end_ = over_all_ = true, g.paused = true, wire_.clear(), sound::play(sound::Cue::Paper), g.report("the account");
+    if (accountDue_ && !end_ && !(wireOpens_ == EndPaper && !wire_.empty() && time_ - wiredAt_ < (g.paused ? 60 : 9))) accountDue_ = false, end_ = over_all_ = true, g.paused = true, wireAside(g), sound::play(sound::Cue::Paper), g.report("the account");
     g.reckoned = !account_.open && !accountDue_ && !end_ && !fronts();
     if (!g.war) return;
     Campaign& c = *g.war;
@@ -339,7 +339,7 @@ void Ui::warUpdate(app::Game& g) {
     if (capital >= 0 && reached_ < 0) for (auto& u : c.units) if (u.nation == g.nation && u.inField() && c.ground->apart(u.cell, capital) <= 2) { reached_ = c.hour; break; }
     if (capital >= 0 && fell_ < 0 && c.owner[size_t(capital)] != foe) fell_ = c.hour;
     if (!endShown_ && c.nations[size_t(foe)].fallen) {
-        endShown_ = true, over_all_ = false, g.paused = true, wire_.clear();
+        endShown_ = true, over_all_ = false, g.paused = true, wireAside(g);
         if (aloft_) end_ = true;
         else wireSays_.clear(), wire_ = "The campaign in Poland is over", wiredAt_ = time_, wireOpens_ = EndPaper;
         sound::play(sound::Cue::Paper);

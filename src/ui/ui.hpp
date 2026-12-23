@@ -322,6 +322,7 @@ private:
     double inputAt_ = -1e9;                                     // seconds of the program: his hand on the mouse or a key
     bool ranBefore_ = false;
     int warOldHour_ = -1;                                       // the hour this war was begun or opened
+    void wireAside(const app::Game& g) { if (nowAt_ != g.minutes()) wire_.clear(); }        // for a slip that comes: the news that has stopped the clock in this very hour stays, he reads both
     void newsDone(app::Game&);
     void hush(app::Game&);                                      // news stops the clock
     double leadRan_ = -1e9, leadWait_ = 0;                      // lead.cpp: seconds of the clock when a battle was last offered, and until the next may be

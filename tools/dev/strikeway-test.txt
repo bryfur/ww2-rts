@@ -43,6 +43,7 @@ wait 0.3
 key 4
 key space
 orders 400:00 wait asked
+expect staffs ask at once: 10th Army
 wait 0.5
 shot strikeway2
 meet @strike:leave

@@ -212,6 +212,7 @@ int main(int argc, char** argv) {
                 a.standDown(me), hours(a, wait * 24);
                 for (int h : staffs) a.releaseHq(h);
                 hours(a, 40 * 24);
+                if (a.called(me) >= 0) { for (int d = 0; d < 90 && a.called(me) >= 0; ++d) hours(a, 24); hours(a, 20 * 24); }        // a crisis of its own came between
                 int out = 0, whole = 0;
                 for (int i : all) if (const Unit& u = a.units[size_t(i)]; !u.gone_() && u.camp >= 0) out += u.afoot || g.apart(u.cell, u.camp) > 5, whole += u.men > u.peace;
                 check(!out && !whole && a.called(me) < 0, "let go " + std::to_string(wait) + " days after the stand-down, all are at home with the men of peace: not so", out + whole);

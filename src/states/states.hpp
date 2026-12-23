@@ -235,7 +235,7 @@ public:
     bool holds(const Facts& f) const { return holds(f, last_); }
     int will(int of) const { return will_[of]; }
     int alarm(int by, int of) const { return alarm_[by][of]; }
-    void sees(int by, int of, int size);                        // his troops at its border that were not there before, tenths of divisions: once a week
+    bool sees(int by, int of, int size);                        // his troops at its border that were not there before, tenths of divisions: once a week. Did its alarm rise?
     int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
     Sum sum(int power, int question) const;                     // as it stands today
     Urge urge(int row) const;

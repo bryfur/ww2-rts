@@ -56,11 +56,9 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
         bool border_ = false;                                   // or a line inside the country
         for (int h = u.hq, n = 0; h >= 0 && n < 8; h = c.hqs[size_t(h)].parent, ++n) border_ |= c.painted(c.hqs[size_t(h)]) && c.hqs[size_t(h)].running.against;
         const std::string home_ = u.district >= 0 && u.bound < 0 ? " Its own garrison is " + c.place(u.district) + "." : "", called = u.ready < Campaign::kNever ? " Its reservists come by " + dateOf(u.ready / 24) + "." : "";
-        if (u.exercise == Unit::Going && u.home) return "In garrison " + here + ". Leaves for its manoeuvre on " + dateOf(u.leaves / 24) + ".";
-        if (u.exercise != Unit::NoExercise) return u.exercise == Unit::AtIt ? "On manoeuvre " + here + " until " + dateOf(u.leaves / 24) + "." : "On its way to its manoeuvre, " + c.place(u.bound) + ".";
         if (u.bound >= 0 && u.home) return "In garrison " + here + ". Leaves for " + c.place(u.bound) + " on " + dateOf(u.leaves / 24) + "." + called;
         if (u.bound >= 0) return "On its way to a new garrison, " + c.place(u.bound) + "." + called;
-        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + ", with the men of peace." + home_ + called;
+        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + (u.parts && u.men > u.peace ? ", with its reservists until " + dateOf(u.parts / 24) + "." : std::string(", with the men of peace.")) + home_ + called;
     }
     if (u.state == State::Mobilising) return "Mobilising " + here + (u.ready > c.hour ? ", ready on " + dateOf(u.ready / 24) : "") + ".";
     if (u.state == State::Routed) s = "In flight " + here + ".";
@@ -447,7 +445,9 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
     }
     if (c.waits) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && waitsOrRuns(g, k - kStaff)) c.trust(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": to its staff");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
-        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released");
+        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) {
+            if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released");
+        }
     return any;
 }
 // Home: first to where the war is, and from there to all of Europe.

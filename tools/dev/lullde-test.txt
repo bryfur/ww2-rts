@@ -1,18 +1,26 @@
 # start: --front
-# Germany 1939, the armies in the west while Poland is fought: they ask on the tenth day of September, dig, and patrols and a raid tell who lies opposite.
+# Germany 1939, the armies in the west while Poland is fought: they ask what to do, are told by one click, and once a week each says what came of it.
 wait 1
 click @menu:New_war
 click @choose:DE
 click @choose:begin
 wait 1
-try @read:away
-wait 0.3
-try @tonight:away
-wait 0.3
+click @decide:yes
+wait 0.5
 key 4
 key space
-orders 290:00 plan
+orders 300:00 first
 key 3
 key space
-expect lull: .* arm
-wait 0.5
+meet @lull:done
+wait 1
+shot lullde1
+click @lull:all:Patrol
+expect lull: .*: Patrol
+click @lull:done
+key 4
+orders 700:00 first Patrol
+click @hud:lull
+wait 1
+shot lullde2
+expect found: .*

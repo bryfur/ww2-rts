@@ -127,6 +127,8 @@ bool Campaign::crowded(int cell, const Unit& u, int most) const {
 
 void Campaign::move() {
     const Ground& g = *ground;
+    // In peace a full town keeps nobody of his from its station: he will not stay there.
+    auto boards = [&](const Unit& u) { return u.train == Rail::Marching && u.nation == player && !war(u.nation); };
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (u.gone_() || u.state == State::Mobilising || u.state == State::Away) continue;
@@ -139,7 +141,7 @@ void Campaign::move() {
             if (!blocked) for (int j : at(to)) blocked |= enemies(u.nation, units[size_t(j)].nation);
             if (blocked) { u.path.clear(); continue; }          // the way has changed; its staff will find another
             // Three divisions fill a square; a fourth stops short of it, unless it only passes through.
-            if (u.path.size() == 1 && crowded(to, u) && u.mission != Mission::Refuge) { u.path.clear(), u.target = u.cell; continue; }
+            if (u.path.size() == 1 && crowded(to, u) && u.mission != Mission::Refuge && !boards(u)) { u.path.clear(), u.target = u.cell; continue; }
             u.next = to, u.gone = 0, u.path.pop_back();
         }
         int d = g.direction(u.cell, u.next);
@@ -160,7 +162,7 @@ void Campaign::move() {
         if (u.gone >= 1000) {
             // Roads and bridges take so many: behind five divisions the next one waits its turn, now and then one finds a gap.
             if (!must && crowded(u.next, u, 5) && unit(int(i), 9) > 0.1f) { u.gone = 999; continue; }
-            if (u.path.empty() && crowded(u.next, u) && u.mission != Mission::Refuge) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
+            if (u.path.empty() && crowded(u.next, u) && u.mission != Mission::Refuge && !boards(u)) { u.next = -1, u.gone = 0, u.target = u.cell; continue; }        // others were quicker
             arrive(u, int(i));
         }
     }

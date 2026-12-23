@@ -302,7 +302,7 @@ void Campaign::answerMass(Cover& k) {
         if (k.gone >= 0) { k.since = -1; return; }
         if (k.since < 0 || hour < k.since + kLooks) return;
         k.on = true, k.called = false;
-        say(Event::Note, n, -1, 2, nations[n].name + (called(n) < 0 ? " has seen our divisions at its border and calls up its covering troops" : " has seen our divisions at its border and moves troops up to it").other = player;
+        say(Event::Note, n, -1, 2, nations[n].name + (called(n) < 0 ? " has seen our divisions at its border and calls up its covering troops" : " has seen our divisions at its border and moves troops up to it")).other = player;
     } else if (k.gone >= 0 && hour > k.gone + kCalm) {
         k.on = false, k.since = -1;
         const bool mine = std::exchange(k.called, false);
@@ -311,7 +311,7 @@ void Campaign::answerMass(Cover& k) {
         say(Event::Note, n, -1, 1, nations[n].name + " sends the divisions at our border home again").other = player;
         return;
     }
-    if (called(n) < 0) callUp(n, 0), k.called = true;           // also when somebody else has sent them home while we still stand there
+    if (k.gone < 0 && called(n) < 0) callUp(n, 0), k.called = true;           // also when somebody else has sent them home while we still stand there
     // As many as he sees, spread along that border: those of his that are under arms, the nearest first.
     std::vector<int32_t> line;
     for (auto& p : border(n, 1ull << player).pieces) line.insert(line.end(), p.begin(), p.end());

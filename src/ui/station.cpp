@@ -30,11 +30,11 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
 }
 
 // ---- Another garrison ------------------------------------------------------------------------------------------------
-// All divisions in hand, one by one or by their staffs. False: none of them lies in peace, and the usual orders hold.
 void Ui::closeLodge(app::Game& g) {
     if (lodge_.open && lodge_.ran) g.paused = false;
     lodge_ = {};
 }
+// All divisions in hand, one by one or by their staffs. False: none of them lies in peace, and the usual orders hold.
 bool Ui::lodge(app::Game& g, Spot at, bool exercise, bool again) {
     const Campaign& c = *g.war;
     if (c.war(g.nation)) return false;

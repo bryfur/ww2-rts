@@ -145,10 +145,11 @@ void Campaign::onward(int h) {
     if (!order && hour >= q.chosenUntil && !faces(h)) return stay(h), await(h);                      // nobody left before it: nothing to ask
     if (!order && hour >= q.chosenUntil) return over(Hq::Rested, q.name + (q.chosen.plan == Hq::Halt ? " is rested and has filled up." : q.chosen.plan == Hq::Broad ? " has pressed on along its front for five days." + losses(q.cost) : " has not carried it through: " + q.chosen.name + "." + losses(q.cost)));
     if (goal < 0) return;
-    int near = 999, stuck[9] = {}, all = 0;
-    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising) near = std::min(near, ground->apart(u.cell, goal)), ++stuck[size_t(u.reason)], ++all;
+    int near = 999, stuck[9] = {}, all = 0, cut = 0;
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising) near = std::min(near, ground->apart(u.cell, goal)), ++stuck[size_t(u.reason)], ++all, cut += u.cut >= 24;
     if (near < q.near) q.near = near, q.nearAt = hour;
     if (!all) return;
+    if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has gone far ahead: " + count(cut) + " of its " + count(all) + " divisions " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
     if (hour - q.nearAt >= 72 && q.wants == Hq::Nothing) {
         size_t most = 0;
         for (size_t k = 1; k < std::size(stuck); ++k) if (stuck[k] && (!most || stuck[k] > stuck[most])) most = k;
@@ -212,7 +213,7 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
             if (o.plan != Hq::Drive || o.objective < 0) return;
             int near = 999;
             for (int i : f.units) near = std::min(near, g.apart(units[size_t(i)].cell, o.objective));
-            o.days = int16_t(std::max(1, int(std::ceil(float(near + g.apart(f.cell, o.objective)) / 2 / (f.fast > f.strength * 0.3f ? 4.5f : 3.0f)))));
+            o.days = int16_t(std::max(1, int(std::ceil(float(near + 3 * g.apart(f.cell, o.objective)) / 4 / (f.fast > f.strength * 0.3f ? 4.5f : 3.0f)))));
         };
         const bool tired = f.supply < 260 || f.cohesion < 560;
         for (auto& o : all) {

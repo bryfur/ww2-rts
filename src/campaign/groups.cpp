@@ -21,6 +21,7 @@ bool Campaign::entire(int h, const std::vector<uint8_t>& in) const { return hqs[
 Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) const {
     Group r;
     if (to >= 0 && (size_t(to) >= hqs.size() || hqs[size_t(to)].nation != player || hqs[size_t(to)].level > 2 || ends(to) != to)) return r.answer = Answer::Foreign, r;          // an army, or a corps that has none above it: under a corps of an army a corps could come to stand above itself
+    if (to >= 0 && hqs[size_t(to)].own && empty(to)) return r.answer = Answer::NoForces, r;             // dissolved: its line in the list is all that is left of it
     std::vector<uint8_t> in(units.size());
     std::vector<int> go;
     for (int i : list) if (i >= 0 && size_t(i) < units.size() && !in[size_t(i)]) {

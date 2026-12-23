@@ -218,7 +218,7 @@ template <class A> void Campaign::visit(A& a) {
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
-    if constexpr (A::reading) his = a.ok && a.p != a.end;
+    if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part this program does not know
     if (his) {
         all(waits);
         for (Hq& h : hqs) all(h.leave, h.wants, h.asked, h.since, h.due, h.cost, h.near, h.nearAt), a.text(h.said);

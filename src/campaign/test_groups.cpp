@@ -322,6 +322,7 @@ int main(int argc, char** argv) {
         int marked = 0;
         for (auto& u : c.units) marked += u.origin >= 0;
         for (auto& q : c.hqs) marked += q.was != Hq::kNever || (q.own && (q.held || q.cell >= 0));
+        check(!c.considerGroup(mine, army), "nobody can be put under it any more", 1);
         check(!marked && again(c, 3), "and nothing is left of it but an empty line in the list", marked);
     }
     {   // Given to its staff: divisions that were to attack go on attacking, and their army has no legs of history's to go by.

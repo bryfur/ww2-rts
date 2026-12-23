@@ -329,7 +329,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 
 **What is what**
 - `considerGroup(divisions, army)` says what would come of it and changes nothing; `found()`, `join()`, `sendBack()`, `dissolve()` do it. All go through `hand()`, and what ties a division to its army's task is cleared in one place, `loosen()`: its place on a front, the told order, his pin.
-- **A corps all of whose divisions go is one that goes**: `Hq::parent` changes, `Hq::was` remembers. Its staff, its battalions and its lane in the army's attack go with it; its own order ends, for it shares the army's now. Otherwise the divisions go one by one (`Unit::origin`) and the battalions stay, also those that were with them. A single division of a corps that has moved as one does not go back without it.
+- **A corps all of whose divisions go is one that goes**, with whatever corps is below it: `Hq::parent` changes, `Hq::was` remembers. Its staff, its battalions and its lane in the army's attack go with it; its own order ends, for it shares the army's now. Its places in the plan it began the war with wait in `ownLegs`, whatever he tells it meanwhile, and are there again when it goes back; if the calendar makes it into another corps, that one goes back in its stead. Otherwise the divisions go one by one (`Unit::origin`) and the battalions stay, also those that were with them. A single division of a corps that has moved as one does not go back without it.
 - **Whom one can join** is an army, or a corps with none above it: under a corps that has an army a corps could come to stand above itself, and every loop up the staffs would run for ever (the walk found it).
 - **Works and frontier troops** never go (`movable()`), and alone they are no army: `empty()`.
 - **An army that has lost its last division** has no order any more, asks nothing, and the general staff sends nobody to it (`emptied()`). One of history's keeps what its staff had in mind and begins afresh when somebody comes back; one of his own is an empty line in `hqs` for ever, without a place.
@@ -337,7 +337,8 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - **A new staff** is slow: for five days its orders take twice as long (`Hq::settled`, `settling()`), 6 hours instead of 3 for Germany, 30 instead of 15 for France. Ours. It belongs to the army group they all come from. Led by its staff it attacks if the armies did it was taken from.
 - **Home** is the first staff that was not his own. If that is another country's by now, or the general staff had sent the division to his army, it goes to the nearest army.
 - **A front, or a line, days away** is reached by rail in war too (`longWay()`: 80 km on foot, 200 on wheels, no enemy near), as whoever joins an army far away. Before that a reserve army walked eight days and came when it was over.
-- Nothing is saved, and no war is another, before he has moved somebody; `Hq::was` stands in an optional part of the save that begins with a 4.
+- **A place on a line** (`Unit::stand`): `deploy()` gives every division one, also those that sit in a train at that hour, and it is his until he stands there: on foot, by rail, or put off half way because the line was bombed. It is over when he has got there, has been beaten on the way, or the enemy has it. Before that all who came by rail gathered at the corners of the line he had drawn. Who rides to a *front* counts there already (`comes()`).
+- Nothing is saved, and no war is another, before he has moved somebody; `Hq::was` and `Unit::stand` stand in an optional part of the save that begins with a 4.
 
 **Measured by the theatre's rules, a war each for seeds 0 to 3** (`test_groups --spear`). Germany 1939, the twelve motorised divisions of the south; everybody else by his staff's plan:
 
@@ -349,19 +350,37 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 
 The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor; by the staffs' plans the front south-west of Warsaw has just reached Skierniewice, and a single division has slipped past to the east of the city.
 
-**A reserve army makes no difference that can be seen**, four wars: Poland, five divisions of Army Poznań in one army at the border where 10th Army comes, or south-west of Warsaw: Warsaw falls on day 23 to 28 with and without, men left after a fortnight 450,000 to 556,000 in both. Five divisions of forty do not hold a front that is broken in four places, and by rail half of them are there on the fifth day.
+**A reserve army** (`--reserve`, `--west`; measured again after finding 285, a war each).
 
-France until the summer of 1940, two wars: the Germans come on 20 June in both. 23 divisions taken in March out of all armies into one:
+Poland, five divisions of Army Poznań, seeds 0 to 3:
 
-| | Paris | Squares of France lost two months later | German dead and wounded |
+| | Warsaw falls on day | Men left after a fortnight, thousands | German dead and wounded, thousands |
 |---|---|---|---|
-| No reserve, all by their staffs' plans | reached on the 6th day and taken on the 37th; never reached | 3,044; 279 | 91,000; 343,000 |
-| The reserve lies at Reims and stays there | reached on the 6th, taken on the 29th; never reached | 3,409; 117 | 100,000; 301,000 |
-| The reserve is sent across the way of the foremost German every second day | reached on the 7th and **not taken**; reached on the 36th, not taken | 2,543; 539 | 151,000; 255,000 |
+| All by their staffs' plans | 27, 24, 27, 24 | 533, 546, 550, 450 | 41, 46, 61, 39 |
+| His own, at the border where 10th Army comes | 29, 24, 27, 22 | 473, 506, 533, 528 | 49, 49, 54, 39 |
+| Army Poznań as it was, sent there | 29, 27, 26, 25 | 507, 527, 564, 490 | 51, 45, 53, 37 |
+| His own, on a line south-west of Warsaw | 25, 24, 29, 24 | 487, 529, 540, 485 | 50, 42, 49, 38 |
 
-So a reserve that is put somewhere and forgotten is worth nothing, and one that is led can hold a capital. Two wars prove no more than that it is worth trying.
+No difference that can be told from chance, also with everybody at his place on the line. Five divisions of forty do not hold a front that is broken in four places, and half of them are there only on the fifth day.
+
+France, 23 divisions taken in March out of all armies; the Germans come on 20 June 1940 in both wars (seeds 0; 1):
+
+| | Paris | Squares of France lost two months later | French men left, thousands | German dead and wounded, thousands |
+|---|---|---|---|---|
+| No reserve, all by their staffs' plans | taken on the 37th day; never reached | 3,044; 279 | 1,793; 1,629 | 91; 343 |
+| The reserve lies at Reims and stays there | taken on the 29th; never reached | 3,299; 117 | 1,760; 1,658 | 92; 301 |
+| The reserve is sent across the way of the foremost German every second day | reached on the 7th and **not taken**; never reached | 2,737; 670 | 1,784; **1,196** | 117; 253 |
+
+So a reserve that is put somewhere and forgotten is worth nothing. Led to a real breach it held Paris in the one war that had a breach; thrown every second day at whoever was foremost in the war without one, it cost France 430,000 men more and gained nothing. Two wars prove no more than that both can happen.
 
 **Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule, `test_peacewalk` goes through all of it at random (its last two walks), plays `ownarmy`, `ownpost`, `ownpeace`.
+
+**Slips** (`src/ui/slips.hpp`, `test_slips`). Every slip that stops the clock lies on one table, `Ui::slips_`. How to move one there:
+1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions`).
+2. Where it comes: `slips_.lay({.which = kX, .his = true, .hand = g.formations, .about = [..] { is the matter still there }, .gone = [this] { x_ = {}; }}, around(g))`, and only then fill what is on it. No `g.paused`, no `ran`, no `papers_`. `his`: it is for those in hand, and goes when he takes others, a tool, or puts the papers away; without it, it waits below like a question of his armies.
+3. First line of its sheet: `if (!slips_.shows(kX, frame_)) return;`, and warOverlay() calls the sheet instead of the order slip while it is open.
+4. Signed, dropped, answered, Escape, L: `slips_.close(kX, around(g))`. Never start the clock yourself.
+5. Return: `if (!slips_.signs(kX, frame_)) return false;` at the head of its signing, which SDLK_RETURN calls in the branch `slips_.his()`.
 
 **Not there yet:** a name of his own by typing; two armies made one with one click; the reserve that counter-attacks by itself; the divisions of a whole army are not moved by rail for an attack, only for a front or a line.
 

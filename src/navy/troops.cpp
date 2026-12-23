@@ -51,7 +51,7 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage
         if (v.size() > 4) v.resize(4);
         return v;
     };
-    const auto from = near(l.from, 400000, false);
+    const auto from = near(l.from, 400000, l.careful);
     if (from.empty()) return r.no = "there is no harbour to sail from", r;
     Point beach{};
     std::vector<std::pair<double, int>> to;

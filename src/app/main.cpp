@@ -216,7 +216,7 @@ void App::move(double dt) {
         e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
         event(e, quit, true);
     }
-    game_.landsShown = terrain_.tint > 0;
+    game_.landsShown = terrain_.tint > 0, terrain_.lands(game_.lands);
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;

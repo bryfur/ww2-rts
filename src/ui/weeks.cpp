@@ -46,6 +46,7 @@ void Ui::weeks(app::Game& g) {
     for (size_t i = 0; i < c.later.size(); ++i) {
         const campaign::Unit& u = c.later[i];
         if ((i < c.joined.size() && c.joined[i]) || u.cell < 0 || !c.friends(g.nation, u.nation) || std::any_of(c.rebuilt.begin(), c.rebuilt.end(), [&](auto& r) { return r.id == u.id; })) continue;
+        if (u.nation != g.nation && c.seat(u.nation) >= 0 && !c.ground->byLand(u.cell, c.seat(u.nation))) continue;       // over the sea they come when their government sends them: below
         if (u.nation == g.nation ? mine && mine->raises : c.owner[size_t(u.cell)] != g.nation) continue;
         coming[{std::max(u.ready / 24, today), u.nation}].push_back(int(i));
     }
@@ -54,6 +55,17 @@ void Ui::weeks(app::Game& g) {
         const bool ours = key.second == g.nation;
         const std::string whose = ours ? "" : people(c.nations[size_t(key.second)].name) + " ";
         add({key.first, Sign::Troops, who.size() == 1 ? (ours ? u.name : "The " + whose + u.name) + (ours ? " is ready" : " is expected") : say("%zu %sdivisions are %s", who.size(), whose.c_str(), ours ? "ready" : "expected"), spotOf(u.cell)});
+    }
+    // Troops of an ally over the sea who are on their way to us, or ours to him; and what he has promised. campaign/allies.cpp
+    for (auto& f : c.overseas) if (f.host == g.nation || f.nation == g.nation) {
+        std::map<int, std::vector<int>> ashore;
+        for (size_t i = 0; i < f.bound.size() && i < f.lands.size(); ++i) ashore[std::max(f.lands[i] / 24, today)].push_back(f.bound[i]);
+        for (auto& [day, who] : ashore) {
+            const std::string whose = f.nation == g.nation ? "Our " : "The " + people(c.nations[f.nation].name) + " ";
+            add({day, Sign::Troops, who.size() == 1 ? whose + c.units[size_t(who[0])].name + " lands" + (f.quay >= 0 ? " at " + c.townAt(f.quay) : "") : say("%zu %sdivisions land", who.size(), f.nation == g.nation ? "of our " : (people(c.nations[f.nation].name) + " ").c_str()), spotOf(f.quay >= 0 ? f.quay : f.place)});
+        }
+        if (f.promised > 0 && f.host == g.nation) add({f.by / 24, Sign::Troops, say("%d more %s promised by %s", int(f.promised), f.promised == 1 ? "division" : "divisions", c.city(f.nation).c_str()), spotOf(f.quay >= 0 ? f.quay : f.place)});
+        if (f.plea && f.host == g.nation) add({f.due / 24, Sign::Page, c.city(f.nation) + " answers", {}});
     }
     // Answers. What he has begun himself lies there until it is done.
     for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.answers.size() > 1 && q.due > c.hour) add({q.due / 24, Sign::Papers, q.quiet ? q.title + ": done" : "Answer due: " + q.title, {}, q.id});
@@ -115,6 +127,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     size_t seen = size_t(g.war->hour) * 1000003;
     for (auto& q : g.papers) seen = (seen ^ std::hash<std::string>()(q.id)) * 1099511628211ull;
     for (size_t i = 0; i < g.war->hqs.size(); ++i) if (auto& q = g.war->hqs[i]; q.nation == g.nation && q.orderIn > 0) seen = (seen ^ (i * 512 + size_t(q.orderIn))) * 1099511628211ull;
+    for (auto& f : g.war->overseas) if (f.host == g.nation || f.nation == g.nation) seen = (seen ^ (f.bound.size() * 64 + size_t(f.plea) * 8 + size_t(std::max<int>(0, f.promised)))) * 1099511628211ull;       // campaign/allies.cpp
     if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars || seen != weeksSeen_) weeks(g), weeksSeen_ = seen;
     const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
     const Rect r{x, y, x + w, y + h};

@@ -605,6 +605,82 @@ In the other half of the wars France still holds in the middle of August. Why th
 
 **Not there yet.** Peace offered by the stronger side, as in October 1939, and Britain's answer. A line through France: the armistice leaves each where he stands, so the coast is Germany's only as far as its troops have come. The fleet and the empire of France. A player whose own state is beaten: it never asks for him.
 
+### 5.8 What governments have with one another
+
+`src/states/dealings.cpp`; in the interface the button World (`src/campaign/diplomacy.cpp`, `src/ui/diplomacy.cpp`). One pair of countries, one function: `States::tie()` gives the list, the map and the page the same bond (test: `out/test_dealings`, from both ends).
+
+| Bond | When | Reason shown |
+|---|---|---|
+| at war | they are | |
+| bound | the one marched into the other and nobody fought, or it has no government of its own here | |
+| allied | each has the other's word (12 points or more), or they fight the same enemy under a word | whose, against whom |
+| guaranteed | one has the other's word | the same |
+| hostile | an open claim of the one on the other, or alarm of 30 points | the claim, or the heaviest cause |
+| friendly | a pact, a looser treaty, or the one looks to the other when in need | |
+| wary | alarm of 8 points, or an old quarrel of 10 | the heaviest cause |
+
+**Causes** (`regards()`) are the terms the sums of 5.1 work with: deeds out of `shifts.tsv` as far as their alarm is still there, words given and broken, a common enemy, a claim. What lies between two countries from before is a fact with a source, `data/states/grounds.tsv`.
+Pacts not to attack each other that stood on the first day are in `promises.tsv` with size 0: they are told and weigh in 5.8, and not in the crises, which were fitted without them.
+
+**Deals** (`struct Deal`): a word for him, his word, an alliance, a pact not to attack, passage for troops, war at one's side, peace with each behind its border; and without an answer: staying out of a claim, a warning, taking back what was signed. `deals(by, to)` gives those that would change something today, `weigh(deal)` how the other side sees it: a list of terms with a sentence each,
+from 0 on it says yes. The page shows that list before anything is signed, without the temper that nobody outside knows; what it calls certain came so in every one of the answers of the walk (more than a hundred). The answer comes after three days. The same question has the same answer for ninety days unless the sum has moved by eight points, and every no makes the next asking four points heavier.
+
+| What follows | Where |
+|---|---|
+| A word counts in `promised()`: for whoever is attacked, for what others expect, for the paper "War for Poland?" | states.cpp |
+| A pact takes 6 points off its signer's will to go against the other over somebody else, unless that one has his word, and up to 6 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
+| Passage opens the land (`Campaign::allow`); in war the enemy of the guest declares war on whoever gave it | terms.cpp |
+| Peace alone: both go home; whoever leaves an ally to fight has broken his word, and troops of that ally leave his land | `Campaign::peaceAlone` |
+| Staying out: the claimant no longer reckons with him, the victim stands alone; if it had his word, that is broken | `sign()`, `risk()` |
+| A warning makes the claimant reckon with it: at 80 points of firmness if whoever warns has called up reservists, at 60 if they are only words, 7 less for each that was not followed; ten days after the attack it is followed or hollow | `risk()`, `dealing()` |
+| Taking back a word: nobody relies on another for half a year, 5 points of alarm with everybody who was promised something | `renounce()` |
+| Whoever attacks an ally of his ally is no ally any more | `dealing()` |
+
+All sizes are ours. **For a supreme command:** `mind(deal)` gives what it wants (`wants`, from 6 points on enough to ask) and what it expects to hear (`hopes`); `weigh()` what it answers; `propose()` and `reply()` do it. `minds()` is the present user: once a week each government that fears somebody or fights looks for the one thing it wants most, once a month at most.
+
+**Left out, because nothing in the game would carry it:** money, weapons, raw materials and trade (only the player's country and Germany have an economy that could give or take), and an order to an ally where to attack. Divisions for an ally and a stretch to hold are `Campaign::beg()` in allies.cpp.
+No deal gives land or people of a third country, and none is a gain for a crime of a state. The pact of August 1939 stays the act it was (`acts.tsv`, moscow).
+
+**What it does to wars without a player** (`out/govern --country Portugal`, seeds 3001 to 3016 for 330 days from 1939, 3101 to 3108 for 1,800 days from 1936; left `--mute`, when nobody proposes anything: then the war is what it was, bit for bit, `out/same --mute`). The middle day of the wars in which it happens:
+
+| From 1 September 1939, 16 wars | Mute | Governments talk | History |
+|---|---|---|---|
+| Britain and France at war with Germany | 100 %, 3 Sep | 100 %, 3 Sep | 3 Sep |
+| The Soviet Union attacks Poland | 100 %, 19 Sep | 100 %, 19 Sep | 17 Sep |
+| Poland falls | 100 %, 2 Oct (day 31) | 100 %, 2 Oct (day 31) | 6 Oct |
+| War between Moscow and Finland | 81 %, 24 Nov | 81 %, 24 Nov | 30 Nov |
+| Norway and Denmark | 31 %, 28 Apr | 31 %, 28 Apr | 9 Apr |
+| Attack in the west | 100 %, 19 May | 100 %, 22 May | 10 May |
+| Italy against France | 100 %, 4 Jun | 94 %, 6 Jun | 10 Jun |
+| Armistice with France | 100 %, 21 Jun | 94 %, 21 Jun | 22 Jun |
+| Italy attacks Greece by 26 July 1940 | 19 % | 6 % | 28 Oct |
+
+| From 1 January 1936, 8 wars, to 5 December 1940 | Mute | Governments talk | History |
+|---|---|---|---|
+| Rhineland, Austria | 8 of 8 | 8 of 8 | Mar 36, Mar 38 |
+| Border lands of Czechoslovakia given, fought for | 7, 1 | 7, 1 | Sep 38, no |
+| Prague | 7 | 7 | Mar 39 |
+| War between Germany and Poland; with Britain; with France | 5; 5; 3 | 5; 5; 5 | Sep 39 |
+| Attack in the west | 1 | 2 | May 40 |
+| Belgium in the war before it is attacked | 0 | 1 | no |
+
+What the talking adds: in the two worlds of five in which France stayed at home while Britain went to war over Poland it goes too, most likely because Britain has asked for its word by then (not looked into world by world); Belgium and France are often allies soon after Germany marches; after each step of Germany its neighbours ask Berlin for a pact and Paris for its word, as in the spring of 1938 and of 1939. The attack in the west comes three days later, for the pacts Belgium and the Netherlands ask for.
+**Not measured again.** After these two tables three rules were mended, and no long series was run on them: whoever took up arms himself for a third is not "attacked", so his ally is not bound to follow (Belgium had joined France unasked in 17 of 60 rough worlds, and France was beaten by New Year 1940 in 20 of them; now 0 and 0, with France at war in 25 instead of 29); whoever wants nothing of the enemy goes to war for the asking only at 20 points more; and nobody asks a country into a war that this one is deciding about by itself in the first ten days. The line on Belgium in the second table is therefore out of date.
+
+**Do the answers differ?** France from 1 January 1936, four worlds, 1,500 days, the same world led in four ways (`out/test_dealings --story France 1936-01-01 1500 4 6`; when a claim was given, taken or dropped):
+
+| World | Silent | Warns, in words | Warns, and calls up reservists | Stays out of everything |
+|---|---|---|---|---|
+| 5001 | border lands dropped 7/38; at war 6/39 | the same | the same | given 6/38, Prague 11/38, no war |
+| 5002 | given 8/39, Prague 12/39 | dropped 9/39 | dropped 9/39 | given 8/39, Prague 11/39 |
+| 5003 | given 7/38, Prague 12/38 | the same | the same | the same |
+| 5004 | given 7/38, Prague 12/38 | dropped 7/38, Danzig dropped 5/39 | the same as in words | given 6/38, Prague 12/38 |
+
+So a warning turns two worlds of four, and staying out gives the land away and keeps France out of one war. Nothing is best in all four. Whether men stand behind the warning (80 points of firmness in the claimant's eyes instead of 60) made no difference in these four; a fifth way, signing everything that is offered, was like silence. Four worlds show that something happens, not how often.
+
+What was wrong on the way, and why: France gave its word to a dozen countries (one army stood for all of them: each word now makes the next heavier), Lithuania went to war with a beaten Poland (whoever keeps out of others' quarrels does so then too), Italy made peace the day after it had declared war, and Berlin with a France it had all but beaten (a war that has just begun, and one that is being won, are reasons). No weight was set for one event.
+
+
 ## 6. What is needed as data
 
 Rules: new files dated 1936, every row with source and confidence, nothing marked [M] here entered as "high" before a proper source is read.

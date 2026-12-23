@@ -1,0 +1,56 @@
+# start: --front
+# France 1939: London says that it sends an Expeditionary Force, its first division lands, four are there by the middle of October. He asks for more, and points at another stretch of front for them.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 330:00
+expect slip: London sends an Expeditionary Force to France .*
+wait 0.5
+shot bef1
+days 760:00
+expect slip: The British Expeditionary Force is ashore in France.*
+look 2.8:50.4 330000
+wait 2
+shot bef2
+clear
+key u
+wait 0.8
+click @could:1
+wait 0.3
+shot bef3
+click @could:begin
+wait 0.5
+expect begun more:.*
+click @could:away
+days 1500:00
+expect slip: London says .*
+wait 0.5
+shot bef4
+clear
+key u
+wait 0.8
+click @could:1
+wait 0.3
+click @could:begin
+wait 0.3
+look 4.2:50.0 300000
+wait 1
+mousemove 4.2:49.97
+wait 0.5
+shot bef5
+click 4.2:49.97
+wait 0.5
+expect begun place:.*
+days 2000:00
+expect slip: London says .*
+days 2100:00
+look 3.9:50.0 330000
+wait 2
+shot bef6

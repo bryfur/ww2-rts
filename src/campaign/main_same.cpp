@@ -1,6 +1,6 @@
 // Is it the same war as before? Prints a sum of all that happened, day by day, with every hour counted from the day the war's files begin: so that
 // a change to the calendar, or to the order of fields, does not hide behind another hash. Compare the lines of two builds.
-//   same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N]
+//   same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N] [--mute]        mute: no government proposes anything to another
 #include "campaign.hpp"
 #include "battlefield.hpp"
 #include "fights.hpp"
@@ -88,12 +88,12 @@ uint64_t of(const Campaign& c) {
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     int seeds = 4, first = 1, days = 40, companies = 0, threads = 4;
-    bool mokra = false;
+    bool mokra = false, mute = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? std::atoi(argv[++i]) : 0; };
         if (a == "--seeds") seeds = value(); else if (a == "--first") first = value(); else if (a == "--days") days = value();
-        else if (a == "--companies") companies = value(); else if (a == "--threads") threads = std::max(1, value()); else if (a == "--mokra") mokra = true;
+        else if (a == "--companies") companies = value(); else if (a == "--threads") threads = std::max(1, value()); else if (a == "--mokra") mokra = true; else if (a == "--mute") mute = true;
         else return fprintf(stderr, "same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N]\n"), 2;
     }
     map::World world;
@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
     for (int t = 0; t < threads; ++t) crew.emplace_back([&] {
         for (int s; (s = next++) < seeds;) {
             Campaign c = start;
-            c.seed = uint64_t(first + s);
+            c.seed = uint64_t(first + s), c.cabinets.states.mute = mute;
             char line[200];
             for (int d = 0; d <= days; ++d) {
                 if (d) while (c.hour - z < d * 24) c.step();
@@ -137,7 +137,7 @@ int main(int argc, char** argv) {
     for (auto& o : out) for (auto& l : o) puts(l.c_str());
     if (companies) {
         Campaign c = start;
-        c.seed = uint64_t(first), c.companies = true;
+        c.seed = uint64_t(first), c.companies = true, c.cabinets.states.mute = mute;
         battlefield::Fights fights(world, layout);
         fights.threads = threads;
         while (c.hour - z < companies * 24) {

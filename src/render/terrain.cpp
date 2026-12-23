@@ -121,6 +121,15 @@ void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t*
     gpu_->write(owners_, {.x = x, .y = y, .width = w, .height = h}, cells, uint64_t(w) * h);
 }
 
+void Terrain::lands(const std::vector<uint32_t>& colours) {
+    if (colours == palette_) return;
+    palette_ = colours;
+    float pal[256][4] = {};
+    for (auto& c : world_->countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
+    for (size_t i = 0; i < colours.size() && i < 256; ++i) for (int k = 0; k < 3; ++k) pal[i][k] = float(colours[i] >> 8 * k & 255) / 255.0f;
+    gpu_->write(countries_, 0, pal, sizeof pal);
+}
+
 void Terrain::shutdown() {
     if (!gpu_) return;
     { std::lock_guard l(mutex_); stop_ = true; }
@@ -328,6 +337,7 @@ void Terrain::light(const Camera& cam, double dt) {
     const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
     frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
+    frame.tint = palette_.empty() ? tint : 1.7f;
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());

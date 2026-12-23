@@ -401,13 +401,13 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
     int8_t minute = 0;                                          // of the hour, where that is known
-    int32_t squadron = -1;                                      // of Sea: whose it is
+    int32_t squadron = -1;                                      // of Sea: whose it is. Word: what an ally answers to a request (nation: whose answer, other: who has asked)
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -505,6 +505,40 @@ struct Resolve {
     bool rests = false;                                         // begun, and stopped by its staff: they are too strong. It goes on when they are not
     int32_t row = -1, hour = -1, place = -1, begun = -1;        // of data/states/acts.tsv; the hour of the attack; the thinnest place of his border on that way; the hour it began
 };
+// Troops of a country in the land of an ally over the sea: allies.cpp.
+struct Overseas {
+    enum Why : uint8_t { Sends, Peace, ByLand, Enough, Harbours, Keeps, Untrained, Ships, Dangerous, Lost, Depots, Busy, kWhys };       // why nobody else goes just now
+    uint8_t nation = 0, host = 0;
+    int32_t hq = -1;                                            // its staff there; -1: nobody has landed yet
+    static constexpr int32_t kNot = -1000000;
+    int32_t since = kNot, saidAt = -100000;                     // hour it was resolved, kNot: nothing yet but words; when it last said why no more come
+    bool begun() const { return since > kNot; }
+    Why why = Sends, told = Sends;
+    uint64_t against = 0;                                       // the stretch they hold, as Directive has it
+    int32_t from = -1, to = -1, place = -1, quay = -1, chosen = -1000000;      // place: where they are wanted; the harbour they come by, and the hour it was chosen
+    int16_t many = 0;                                           // divisions it was measured for
+    bool asked = false;                                         // the ally has pointed at it
+    bool leaves = false, over = false;                          // on the way home, since `left`; nothing left to do
+    int32_t left = -1, strikes = -1, goal = -1;                 // the hour a blow of its staff's own began; the square an army of the ally attacks beside them, when they go with it
+    // What the ally has asked of it, and what it has said. One request at a time; the same one again within kAgain days has the same answer, unless his front has broken since.
+    enum Plea : uint8_t { Nothing, More, Place, kPleas };
+    uint8_t plea = Nothing;                                     // lies there, and is answered in the hour `due`
+    int32_t due = -1, first = -1, last = -1;                    // Place: the two ends he has pointed at
+    int32_t heard[kPleas] = {-100000, -100000, -100000};        // the hour it last answered that
+    int32_t again[kPleas] = {-100000, -100000, -100000};        // and from when on it may be asked anew
+    bool broken[kPleas] = {};                                   // and whether his front was broken then
+    std::string said;                                           // in what words
+    int16_t promised = 0, extra = 0;                            // divisions it has promised and not sent yet; tenths it keeps fewer at home for them
+    int32_t by = -1;                                            // the hour by which they are to sail
+    // Of the player's own country: nothing goes without his word. What the ally asks for, until when, when he last asked; and what the player has agreed to.
+    int16_t wants = 0, agreed = 0;
+    int32_t until = -1, wantedAt = -100000, agreedAt = -1;      // agreedAt: when he said so, or the last of them sailed
+    bool wantedBroken = false;
+    uint64_t corps = 0;                                         // whose arrival has been told, by bit
+    std::vector<int32_t> bound, lands;                          // divisions told off for it that have not landed; the hour each was reckoned to be ashore
+    std::vector<uint8_t> given;                                 // and whether it goes for a promise or for the player's yes: turned back, it is owed again
+};
+const char* words(Overseas::Why w);
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
 // A division that does not stand on the first day of a start in peace (growth.cpp). wave < 0: it is raised for good when `needs` hold; else it comes with that wave of the call-up.
 struct Growth {
@@ -762,6 +796,9 @@ public:
     void stops(uint8_t nation, bool home, bool truce, const std::string& text);
     void settle(const Terms& t);
     void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
+    void shut(uint8_t a, uint8_t b);                             // neither lets the other's troops through any more; whoever stands there goes home
+    void peaceAlone(uint8_t a, uint8_t b);                      // peace between these two while others fight on: whoever still fights the one is on no side with the other any more
+    void strays();
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
     int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100
@@ -788,6 +825,23 @@ public:
     struct Thin { int32_t cell = -1; double holds = 0; int divisions = 0; };       // the middle of 90 km; strength against how likely the enemy is to come there; field divisions there, friends' too
     std::vector<Thin> thin(uint8_t nation) const;
     static constexpr int kSpeaks = 6 * 24;                      // hours
+    // allies.cpp. What a government weighs, in tenths of divisions: its word to him in points, how strong the enemy is against him (per cent), what it would have there, has there and on the way, has trained at
+    // home and must keep, has untrained, has only called up; what harbours and depots there can feed. more: divisions that could go; fit: the best first.
+    std::vector<Overseas> overseas;
+    struct Weighed { int word = 0, need = 0; int16_t want = 0, there = 0, coming = 0, home = 0, keep = 0, raw = 0, forming = 0, harbours = 0, base = 0, more = 0; bool pressed = false, lost = false, coast = false; Overseas::Why why = Overseas::Peace; std::vector<int> fit; };
+    bool overSea = true;                                         // set by out/allies alone, to see what hangs on it: nobody sends anybody
+    Weighed weighAlly(uint8_t nation, uint8_t host) const;
+    static constexpr int kAgain = 60;                           // days
+    // The player asks an ally for troops, or to stand along that border. Answered in some days, Event::Word. False: not now, and why.
+    bool beg(uint8_t ally, Overseas::Plea what, int first = -1, int last = -1, std::string* why = nullptr);
+    bool mayBeg(uint8_t ally, Overseas::Plea what, std::string* why = nullptr) const;       // would it take the request today? Changes nothing
+    std::vector<int32_t> around(uint8_t ally, int cell) const;  // the stretch it would be if he points there: its two ends, or nothing
+    const Overseas* force(uint8_t nation, uint8_t host) const { for (auto& f : overseas) if (f.nation == nation && f.host == host) return &f; return nullptr; }
+    bool agree(uint8_t host, bool yes);                         // the player's own: to what the ally asks of him
+    std::string city(uint8_t nation) const;                     // the name of its capital
+    int seat(uint8_t nation) const;                             // the square of its capital, -1
+    int guest(const Unit& u) const;                             // in whose land over the sea it stands: which of `overseas`, -1
+    int expedition(int hq) const;                               // which of `overseas` this staff belongs to, -1
     uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
     void callUp(uint8_t nation, int upTo);
@@ -884,8 +938,8 @@ public:
     // A division over the sea, to a harbour of one's own or of a friend, or to an enemy's shore where nobody stands: navy::Voyage. It goes to its harbour by rail or on
     // foot, is OnShip from the quay on, and has a square again when it is landed; `cell` stays its target. ships, sails, lands, most as in navy::Navy::Passage_, with the
     // hours to the harbour in sails and lands.
-    navy::Navy::Passage_ considerVoyage(int unit, int cell) const;
-    navy::Navy::Passage_ orderVoyage(int unit, int cell);
+    navy::Navy::Passage_ considerVoyage(int unit, int cell, bool careful = false) const;         // careful: from a harbour where no bombers are near, though it be farther
+    navy::Navy::Passage_ orderVoyage(int unit, int cell, bool careful = false);
     // Many at once, as they are drawn over the sea: who can go goes, who finds no ships waits for those that come back. Asking changes nothing.
     struct Convoyage { int go = 0, wait = 0, refused = 0, ships = 0, first = 0, last = 0, risk = 0, men = 0; int from = -1, to = -1; std::string no; };      // first, last: hours until the first is ashore and, about, the last; risk, men: thousandths, of all that go; no: why the refused stay
     Convoyage considerVoyages(const std::vector<int>& units, int cell) const;
@@ -943,6 +997,21 @@ public:
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
 
 private:
+    // allies.cpp
+    void allies(), resolveAllies();
+    void sendMore(Overseas& f, const Weighed& w), answerAlly(Overseas& f), askPlayer(Overseas& f, const Weighed& w), ashoreThere(Overseas& f), leadThere(Overseas& f), goHomeOver(Overseas& f, const std::vector<int>& mine);
+    bool choosePlace(Overseas& f, int many) const;
+    void manStretch(Overseas& f), leaveStretch(Overseas& f);
+    int forceStaff(Overseas& f), corpsFor(const Overseas& f);
+    int quayOf(navy::Point p) const;
+    bool chooseQuay(Overseas& f, int unit);
+    int homeQuay(uint8_t nation, int unit) const;
+    void keepWord(Overseas& f), tidyPlayers(Overseas& f);
+    int depots(int days, bool pressed) const;
+    void sides(const Overseas& f, uint64_t& foes, uint64_t& open) const;
+    float landed(const Overseas& f) const;
+    int beside(const Overseas& f) const;
+    int32_t nextReady(uint8_t nation) const;
     // station.cpp
     void stationed();                                           // hourly, if anybody is out
     // The one place that says what a division of his is in peace, and where it belongs: nobody else sets afoot, lodged, tents, district, bound, leaves or parts.
@@ -1172,7 +1241,7 @@ private:
     void sail(bool first = false);
     void broadside();
     int offQuay(int quay, uint8_t nation) const;
-    navy::Navy::Passage_ askVoyage(int unit, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const;
+    navy::Navy::Passage_ askVoyage(int unit, int cell, navy::Shore& v, const navy::Navy::Passage_* like, bool careful = false) const;
     void lostAtSea(int unit, int dead, int taken);
     void shipping();                                            // troops that come to the quay, and those that are landed
     bool lift(int unit, int cell, navy::Lift& l, std::string& no) const;

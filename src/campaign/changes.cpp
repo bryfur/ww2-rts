@@ -146,6 +146,8 @@ void Campaign::arrivals() {
         if (from ? open > 0 || (hour < u.ready && have == 0) : hour < u.ready) continue;                 // with nothing left of them, on its day and at half strength
         // An army in exile is raised on a friend's land, never at home.
         if (nations[u.nation].fallen && (!owner[size_t(u.cell)] || owner[size_t(u.cell)] == u.nation || !friends(u.nation, owner[size_t(u.cell)]))) { joined[k] = 2; continue; }
+        // Nobody is raised in an ally's land over the sea: he is formed at home, and goes there if his government sends him.
+        if (const int at_home = seat(u.nation); at_home >= 0 && !nations[u.nation].fallen && owner[size_t(u.cell)] != u.nation && !ground->byLand(u.cell, at_home) && friends(u.nation, owner[size_t(at_home)])) u.cell = at_home;
         // On land its side holds on that day. An occupied depot moves: to the nearest place with room, or to the capital.
         int cell = room(u.cell, u.nation);
         if (cell < 0 || !friends(u.nation, owner[size_t(cell)])) {
@@ -163,21 +165,15 @@ void Campaign::arrivals() {
         if (war(u.nation) && now) say(Event::Arrives, u.nation, u.cell, 1, u.name + " is ready for the field", true).unit = int(units.size()) - 1;
     }
 
+    // Where its divisions went by rail when the war began, two days ahead. What went over the sea is no row of a table: allies.cpp decides that.
     for (auto& p : passages) {
         Unit& u = units[size_t(p.unit)];
         const uint8_t there = owner[size_t(p.cell)];
-        const bool sea = u.nation != there;                     // at home it goes by rail, two days ahead
-        if (hour / 24 != p.hour / 24 - (sea ? 0 : 2)) continue;
+        if (!passes(u.nation, there) || !ground->byLand(u.cell, p.cell) || hour / 24 != p.hour / 24 - 2) continue;
         if ((this->sea && this->sea.voyage(p.unit)) || waitsFor(p.unit) >= 0 || std::find(crossed_.begin(), crossed_.end(), p.unit) != crossed_.end()) continue;       // somebody sends it, or has sent it, by ship
-        if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || !friends(u.nation, there) || nations[there].fallen || (!sea && hostileNear(u.cell, u.nation))) continue;
-        if (!sea) {
-            if (u.state == State::Mobilising) { if (int c = room(p.cell, u.nation); c >= 0) put(p.unit, c), u.target = c; }         // it forms up where it is needed
-            else if (ground->apart(u.cell, p.cell) > 3 && !entrain(p.unit, p.cell)) send(u, Mission::Withdraw, p.cell, 0);
-            continue;
-        }
-        put(p.unit, p.cell);
-        u.target = p.cell, u.next = -1, u.path.clear(), u.mission = Mission::Hold, u.state = State::Ready, u.dug = 0;
-        say(Event::Arrives, u.nation, p.cell, 1, u.name + " has crossed to " + nations[there].name, true).unit = p.unit;
+        if (!u.inField() || u.state == State::Away || u.held || !war(u.nation) || nations[there].fallen || hostileNear(u.cell, u.nation)) continue;
+        if (u.state == State::Mobilising) { if (int c = room(p.cell, u.nation); c >= 0) put(p.unit, c), u.target = c; }         // it forms up where it is needed
+        else if (ground->apart(u.cell, p.cell) > 3 && !entrain(p.unit, p.cell)) send(u, Mission::Withdraw, p.cell, 0);
     }
 }
 }  // namespace campaign

@@ -30,7 +30,7 @@ ready on 1 September; outline: later).
 | `air_units_1940-05-10.tsv`, `air_units_1940-04-09.tsv` | The air forces of those two days, group by group with base, commander, aircraft on hand and the army each worked for; columns as in `air_units.tsv` |
 | `tanks_1940-05-10.tsv` | Tanks by model in every division and tank battalion of 10 May 1940 |
 | `measure.tsv` | What the war was on its great days: divisions, men, guns, tanks, aircraft, and what each campaign had cost by its end, with the span in the literature. For holding the campaign against, never a target it steers to |
-| `moves.tsv` | Where the French divisions went in September 1939, and the arrivals of the British Expeditionary Force |
+| `moves.tsv` | Where the French divisions went in September 1939. The arrivals of the British Expeditionary Force are history to compare with: nobody comes by them, src/campaign/allies.cpp decides |
 | `corps_troops.tsv` | Troops of corps, armies and army groups that belong to no division: heavy artillery, tank and machine gun battalions, armoured trains. Germany, Poland, the Soviet fronts, France, Britain, Italy, Spain; 401 rows |
 | `corps_troop_types.tsv` | What each kind of them holds: men, transport, guns, tanks |
 | `air_units.tsv` | Air forces of Germany, Poland, Slovakia, the Soviet Union, France, Britain, Italy and Spain: unit, base, aircraft, strength, serviceable |

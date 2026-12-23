@@ -2,6 +2,7 @@
 // diary with what matters at the height one looks from, the books of losses, the report every morning, and the end.
 #include "ui.hpp"
 #include "sound/cue.hpp"
+#include <cstdlib>
 #include <utility>
 #include <SDL3/SDL.h>
 
@@ -140,7 +141,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = couldOpen_ = false, works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = couldOpen_ = false, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
@@ -171,6 +172,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (!c.hears(me, e) || !concerns(c, me, e)) return;
     std::string t = e.text;
     News n{e.hour, "", 0, e.weight, e.cell >= 0, {}};
+    if (e.what == Event::War || e.what == Event::Note || e.what == Event::Fallen || e.what == Event::Demand) n.country = e.nation != me ? e.nation : e.other;
     if (n.placed) n.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)};
     if (size_t i = t.find(" at "); i != std::string::npos && i + 8 < t.size() + 1 && t[i + 6] == ':') t.erase(i, 9);          // it happens in the engine's own hour
     const std::string whose = c.nations[e.nation].name;
@@ -207,6 +209,8 @@ void Ui::hear(app::Game& g, const Event& e) {
         }
         kind = StaffAsks, asking_ = e.hq;
         break;
+    case Event::Arrives: told = e.other == me && e.nation != me && ours && e.weight >= 2; break;       // an ally's troops: that they come, the first ashore, and that they go. allies.cpp
+    case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
@@ -314,7 +318,7 @@ void Ui::warUpdate(app::Game& g) {
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
-    decisions(g);
+    decisions(g), landsHear(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
     weeksTell(g);
     slips_.tend(around(g));                                     // before anybody lays another
@@ -359,9 +363,11 @@ bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
         return true;
     }
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
+    if (int n; countries_ && papers_ && tool_ == Tool::None && landAt(v, g, x, y, n)) { openLand(g, n), onPaper_ = true; return true; }       // the map is a picture of countries now
     if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
     Spot at;
     const bool land = v.pick(x, y, at.x, at.y);
+    if (tool_ == Tool::Stretch) { if (land) stretchPoint(g, at); tool_ = Tool::None, onPaper_ = true; return true; }
     if (tool_ == Tool::Raid) { if (land) raidPoint(g, at); tool_ = Tool::None, onPaper_ = true; return true; }
     if (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) {
         if (land) sendDivisions(g, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, at, tool_ == Tool::Rail);
@@ -524,7 +530,8 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (raidAt_ >= 0) slips_.close(kRaid, around(g));
         else if (lull_) lullClose(g);
         else if (aims_) aims_ = aimsCame_ = false;
-        else if (skies_ || waters_) skies_ = waters_ = false;
+        else if (countries_ && land_) land_ = 0;
+        else if (skies_ || waters_ || countries_) skies_ = waters_ = countries_ = false;
         else openMenu();
         return true;
     case SDLK_RETURN: if (slips_.his()) { if (!signLodge(g)) bandSign(g); return true; }       // the slip that lies there, if he sees it, and nothing under it
@@ -582,12 +589,15 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y0, x1, y0, 1.6f * s, 1.6f * s, pen), p.t.line(x1, y0, x1, y1, 1.6f * s, 1.6f * s, pen);
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
+    landsTell(g);
     groupMarks(p, g), drawOthers(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
     clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), pencilSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
     if (papers_) {
-        armySheet(p, g), warDiary(p, g);
+        armySheet(p, g);
+        if (!landOf(g)) warDiary(p, g);
+        landSheet(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
         const auto hand = inHand(g);
         const int single = openHq(g);
@@ -666,8 +676,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     if (rows.size() > most) rows.resize(most);
     float tall = float(rows.size()) * step + line + below;
     if (countries_) {                                           // as long as the list, as far as there is room
-        int n = 0;
-        for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
+        const int n = std::max(4, landRows_);
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * step;
@@ -678,7 +687,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, [this](int d) { armyTop_ -= d; }});
     const float x = army_.x0 + 12 * s;
-    p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : waters_ ? "At sea" : c.nations[g.nation].name, 16);
+    p.type(x, army_.y0 + 26 * s, skies_ ? "In the air" : waters_ ? "At sea" : c.nations[size_t(countries_ && land_ ? land_ : int(g.nation))].name + (countries_ ? " and the others" : ""), 16);
     p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     if (!skies_ && !waters_) hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, x + 130 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     if (countries_) return countriesPage(p, g, army_);
@@ -927,10 +936,12 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         auto& lines = written[size_t(last - 1 - k)];
         const float h = float(lines.size()) * 15 * s + 4 * s;
         const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + h};
-        if (n.placed && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        const bool leads = !n.placed && n.country > 0 && g.front;             // to the page of whoever it is about
+        if ((n.placed || leads) && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         p.type(x, y + 13 * s, say("%02d:00", n.hour % 24), 12, kFaint);
         for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y + (13 + 15 * float(q)) * s, lines[q], 13, n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk);
         if (n.placed) hots_.push_back({row, [&g, at = n.at, far = dist > 400e3 ? 250e3 : 0.0] { g.lookAt(at.x, at.y, far); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
+        if (leads) hots_.push_back({row, [this, &g, who = n.country] { openLand(g, who); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
         y += h;
     }
 }
@@ -1220,6 +1231,17 @@ void Ui::warTag(Paint& p, app::Game& g) {
         }
     }
     else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
+    else if (tool_ == Tool::Stretch && inside_ && !hot(mx_, my_)) {
+        Spot at;
+        const int cell = p.v.pick(mx_, my_, at.x, at.y) ? g.war->ground->cellAt(at.x, at.y) : -1;
+        if (cell != stretchCell_) {
+            stretchCell_ = cell;
+            const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
+            stretchSays_ = ends.empty() ? "Point at our border or our front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
+        }
+        a = stretchSays_;
+    }
+    else if (countries_ && papers_ && landTag(p, g)) return;
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];

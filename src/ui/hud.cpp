@@ -107,7 +107,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     }
     if (war) add(Sign::Works, "Economy", "What holds us up, equipment, manpower, divisions, supplies and works; and the books", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
     if (aloft_) {
-        add(Sign::Flag, "World", "The other countries, and war or peace with them", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
+        add(Sign::Flag, "World", "The other countries: who stands how to whom", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
         add(Sign::Aim, "Aims", "What we are after: aims you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "none are written for this country yet", aims_, {}, fresh ? "!" : "");
         add(Sign::Ways, "Choices", "What we could do: things to begin by yourself", "hud:could", SDLK_U, front, "not in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));

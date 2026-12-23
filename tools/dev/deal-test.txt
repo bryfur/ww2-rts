@@ -1,0 +1,55 @@
+# start: --front
+# Dealings with another government. As France in 1936 he looks at what it would cost and how it would be answered, asks Yugoslavia for a pact, hears of it by a slip, gives a word and takes it
+# back, and the war out of a file has the same answers. Asking again gains nothing.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+click @countries
+wait 1
+click @country:Yugoslavia
+expect country Yugoslavia
+wait 0.8
+shot deal1
+click @land:deal:3:*
+wait 0.4
+shot deal2
+click @land:do
+expect deed deal:3
+wait 0.5
+key 4
+key space
+through 110:00 later
+expect answer: Yugoslavia says
+key space
+wait 0.5
+shot deal3
+# The word: given at once, and the page knows it.
+click @country:Greece
+expect country Greece
+wait 0.5
+click @land:deal:0:*
+wait 0.3
+click @land:do
+expect deed deal:0
+wait 0.5
+shot deal4
+click @land:deal:9:*
+wait 0.3
+shot deal5
+click @land:do
+expect deed deal:9
+wait 0.5
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war

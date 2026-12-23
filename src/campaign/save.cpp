@@ -277,6 +277,22 @@ template <class A> void Campaign::visit(A& a) {
         all(counsel.said, counsel.cell, counsel.looked, counsel.agreed, counsel.relief), a.list(counsel.moves, [&](Counsel::Named& m) { all(m.hq, m.to), a.list(m.units, [&](int32_t& i) { a.number(i); }); });
         for (Unit& u : units) all(u.sent);
     }
+    // Troops for allies over the sea, allies.cpp: only if there are any. It begins with an 8.
+    bool abroad = !overseas.empty();
+    if constexpr (A::reading) abroad = a.ok && a.p != a.end && *a.p == 8, overseas.clear();
+    if (abroad) {
+        uint8_t mark = 8;
+        a.number(mark);
+        a.list(overseas, [&](Overseas& f) { all(f.nation, f.host, f.hq, f.since, f.saidAt, f.why, f.told, f.against, f.from, f.to, f.place, f.quay, f.chosen, f.many, f.asked, f.leaves, f.over, f.left, f.strikes, f.goal, f.corps, f.plea, f.due, f.first, f.last, f.promised, f.extra, f.by, f.wants, f.agreed, f.until, f.wantedAt, f.agreedAt, f.wantedBroken); for (int k = 0; k < Overseas::kPleas; ++k) all(f.heard[k], f.again[k], f.broken[k]); a.text(f.said), a.list(f.bound, [&](int32_t& i) { a.number(i); }), a.list(f.lands, [&](int32_t& i) { a.number(i); }), a.list(f.given, [&](uint8_t& i) { a.number(i); }); });
+    }
+    // What governments have proposed to one another and signed, src/states/dealings.cpp: only if there is something. It begins with a 10; 8 is allies over the sea, 9 the general staffs.
+    bool dealt = cabinets && cabinets.states.dealt();
+    if constexpr (A::reading) { dealt = a.ok && a.p != a.end && *a.p == 10; if (dealt && !cabinets) a.ok = false; if (cabinets && !dealt) cabinets.states.forgetDealings(); }
+    if (dealt && a.ok) {
+        uint8_t mark = 10;
+        a.number(mark), cabinets.states.visitDealings(a);
+        if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundDealings();
+    }
     // The kinds of division he has drawn up, design.cpp: only if there are any. It begins with an 11.
     bool drew = !designs.empty();
     if constexpr (A::reading) drew = a.ok && a.p != a.end && *a.p == 11;
@@ -370,6 +386,11 @@ bool Campaign::sound() const {
     ok &= cell(counsel.cell);
     for (auto& m : counsel.moves) { ok &= staff(m.hq) && on(m.to) && !m.units.empty(); for (int32_t i : m.units) ok &= i >= 0 && size_t(i) < units.size(); }
     for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
+    for (auto& f : overseas) {
+        ok &= f.nation > 0 && f.nation < kNations && f.host > 0 && f.host < kNations && staff(f.hq) && cell(f.from) && cell(f.to) && cell(f.place) && cell(f.quay) && f.why < Overseas::kWhys && f.told < Overseas::kWhys && f.plea < Overseas::kPleas && cell(f.first) && cell(f.last) && cell(f.goal);
+        ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
+        for (int32_t i : f.bound) ok &= i >= 0 && size_t(i) < units.size();
+    }
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
         for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();

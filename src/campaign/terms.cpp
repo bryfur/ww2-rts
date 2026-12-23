@@ -49,6 +49,35 @@ void Campaign::peace(uint8_t a, uint8_t b) {
     rebuild();
 }
 
+// Troops of the one on the land of the other go home, and may cross it for a month to get there.
+void Campaign::shut(uint8_t a, uint8_t b) {
+    allow(a, b, true), allow(b, a, true), guests.push_back({hour + 24 * 30, a, b});
+    for (Unit& u : units) if ((u.nation == a || u.nation == b) && !u.gone_() && u.inField() && law[size_t(u.cell)] == (u.nation == a ? b : a)) u.assault = -1, u.path.clear(), u.nextTarget = -1, goHome(u);
+    rebuild();
+}
+// Whoever still stands in a country that lets him through no longer and is not his enemy, a month after it said so or because a ship landed him too late, has come home somehow.
+void Campaign::strays() {
+    for (size_t i = 0; i < units.size(); ++i) {
+        const Unit& u = units[i];
+        if (u.gone_() || !u.inField() || u.state == State::Away || u.train != Rail::None) continue;
+        const uint8_t land = law[size_t(u.cell)];
+        if (land == u.nation || !land || owner[size_t(u.cell)] != land || passes(u.nation, land) || enemies(u.nation, land) || cabinets.power[land] < 0) continue;
+        int home_ = u.camp >= 0 && owner[size_t(u.camp)] == u.nation ? room(u.camp, u.nation) : -1;
+        for (auto& q : ground->cities) if (home_ < 0 && q.capital && country(q) == u.nation && friends(u.nation, owner[size_t(q.cell)])) home_ = room(q.cell, u.nation);
+        if (home_ < 0) continue;
+        put(int(i), home_);
+        Unit& w = units[i];
+        w.target = home_, w.next = -1, w.path.clear(), w.assault = w.nextTarget = -1, w.mission = Mission::Hold;
+    }
+}
+void Campaign::peaceAlone(uint8_t a, uint8_t b) {
+    peace(a, b);
+    for (auto [me, him] : {std::pair{a, b}, {b, a}}) for (size_t o = 1; o < nations.size(); ++o) if (o != me && o != him && friends(me, uint8_t(o)) && enemies(him, uint8_t(o)) && !enemies(me, uint8_t(o)) && cabinets.power[o] >= 0 && !nations[o].fallen) {
+        nations[me].friends &= ~(1ull << o), nations[o].friends &= ~(1ull << me);
+        shut(me, uint8_t(o));
+    }
+}
+
 // Sent home: neither killed nor taken.
 void Campaign::disband(Unit& u) {
     u.men = 0, u.tanks = u.broken = u.guns = 0, u.lost = 0, u.assault = u.next = -1, u.path.clear(), u.endCell = u.cell, u.endHour = hour;
@@ -77,6 +106,13 @@ void Campaign::goHome(Unit& u) {
     double far = 1e18;
     for (int c : g.landCells) if (law[size_t(c)] == u.nation && friends(u.nation, owner[size_t(c)]) && !crowded(c, u)) if (const double m = g.metres(c, u.cell); m < far) far = m, best = c;
     if (best < 0) return;
+    if (const int i = int(&u - units.data()); sea && !g.byLand(u.cell, best) && u.state != State::OnShip) {        // over the water by ship; if there is none today it asks again: shipping()
+        const Type& t = types[size_t(u.type)];
+        if (t.kind == Type::Fortress || t.local || (u.camp >= 0 && g.apart(u.cell, u.camp) <= 5)) return;       // the garrison of Malta is at home there
+        u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1;
+        orderVoyages({i}, best);
+        return;
+    }
     u.mission = Mission::Withdraw, u.target = best, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.detached = std::max(u.detached, hour + 24 * 20);
 }
 

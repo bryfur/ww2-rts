@@ -192,28 +192,30 @@ int toQuay(const Ground& g, int from, navy::Point quay) {       // hours to the 
     return km < 24 ? 0 : km < 60 ? int(km / 2.5) : 36 + int(km * 1.3 / 25);
 }
 }  // namespace
-navy::Navy::Passage_ Campaign::askVoyage(int i, int cell, navy::Shore& v, const navy::Navy::Passage_* like) const {
+navy::Navy::Passage_ Campaign::askVoyage(int i, int cell, navy::Shore& v, const navy::Navy::Passage_* like, bool careful) const {
     navy::Navy::Passage_ r;
     navy::Lift l;
     if (!lift(i, cell, l, r.no)) return r;
+    l.careful = careful;
     // Not where an enemy is known to stand; for a held shore there is no rule yet. Whoever stands there unseen is met there.
     if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) return r.no = "the shore is held", r;
     r = sea.considerVoyage(l, v, like);
     if (r.ok) { const int more = toQuay(*ground, units[size_t(i)].cell, sea.book->ports[size_t(r.from)].at); r.sails += more, r.lands += more; }
     return r;
 }
-navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell) const {
+navy::Navy::Passage_ Campaign::considerVoyage(int i, int cell, bool careful) const {
     navy::Navy::Passage_ r;
     if (!sea) return r.no = "there are no ships", r;
-    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = askVoyage(i, cell, v, nullptr); });
+    const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { r = askVoyage(i, cell, v, nullptr, careful); });
     return r;
 }
-navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell) {
-    navy::Navy::Passage_ r = considerVoyage(i, cell);
+navy::Navy::Passage_ Campaign::orderVoyage(int i, int cell, bool careful) {
+    navy::Navy::Passage_ r = considerVoyage(i, cell, careful);
     if (!r.ok) return r;
     navy::Lift l;
     std::string no;
     lift(i, cell, l, no);
+    l.careful = careful;
     navy::Navy::Passage_ done;
     ashore([&](navy::Shore& v) { done = sea.orderVoyage(l, v); });
     if (!done.ok) return done;

@@ -34,6 +34,7 @@ void month(const Campaign& c, const Way& w, Came& r, std::string& last) {
         if (d.hour >= 0 && d.hour < c.hour - 48) bad(c.nations[d.nation].name + " still assembles for " + dateOf(d.hour / 24));
         if (d.nation != c.player && d.hour > c.hour && c.war(d.nation) && std::none_of(c.resolves.begin(), c.resolves.end(), [&](auto& x) { return x.nation == d.nation && x.hour == d.hour; }) && !d.against) bad("a deployment against nobody");
     }
+    for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0 && c.hour > f.until + 6) bad("the paper by which " + c.city(f.host) + " asks for divisions has lain there since " + dateOf(f.until / 24));
     if (c.cabinets) for (auto& a : c.cabinets.states.asks()) if (a.due < c.hour / 24 - 1) bad("the paper \"" + c.cabinets.data->acts[size_t(a.row)].text + "\" has lain there since " + dateOf(a.due));
     for (int row : c.cabinets ? c.cabinets.states.may() : std::vector<int>{}) if (c.cabinets.data->acts[size_t(row)].what == states::Row::Strike) bad("an attack is offered among the things he could do");
     for (auto& h : c.hqs) if (h.level == 2 && c.war(h.nation) && h.cell >= 0 && !c.nations[h.nation].fallen) {

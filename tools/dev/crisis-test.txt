@@ -25,7 +25,7 @@ key 4
 go
 until 200:00
 expect crisis danzig: The claim rests
-no @papers
+no @crisis:force
 # And as history went: who declares war on whom, and why, stands under the clock.
 key Escape
 wait 0.3

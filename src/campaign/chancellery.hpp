@@ -12,6 +12,8 @@ struct Memo {
     int standing = 0;                                           // what the Chancellery does without him
     struct Answer { std::string word, price; };
     bool quiet = false;                                         // he has begun it himself: it waits in the tray until its day, and stops no clock
+    bool calm = false;                                          // it can wait a day: it is announced, and does not hold the clock
+    bool waits = false;                                         // it rings, and lies in the tray: it is not for him to stop everything for
     bool placed = false;                                        // whether it is about a place, and where: metres on the map
     double x = 0, y = 0;
     std::vector<Answer> answers;                                // none where the player is told and not asked: Campaign::playerDecides
@@ -19,7 +21,7 @@ struct Memo {
 std::vector<Memo> memos(const Campaign& c);                     // all that lie open today. Reckons a quarter of a year ahead: once a day is enough
 // What he could begin himself today, without having been asked: acts of his state that are possible, and going further than his government in somebody else's
 // crisis. Finished words, prices as his staffs know them. What he has begun lies on the desk as a Memo until its day, and can be called off there.
-struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; };
+struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; bool point = false; };        // point: he has to point at a place first; its square goes behind the id, "place:4:12345"
 std::vector<Could> could(const Campaign& c);
 std::string outcome(const Campaign& c, int row);                // what an act he took up himself does, for the diary: ""
 bool undertake(Campaign& c, const std::string& id, std::string* why = nullptr);         // false: not any more, and why

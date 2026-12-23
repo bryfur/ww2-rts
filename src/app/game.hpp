@@ -170,6 +170,7 @@ public:
     // Buttons that do what a key does: main.cpp sends these as if they had been pressed, by their usual names (keys.hpp).
     std::vector<SDL_Keycode> press;
     bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
+    std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
     void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere

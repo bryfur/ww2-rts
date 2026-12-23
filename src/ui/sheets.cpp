@@ -518,6 +518,7 @@ void Ui::telegram(Paint& p, app::Game& g) {
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
         else if (wireOpens_ == BuildingPage) worksOpen(g);
+        else if (wireOpens_ == LandPage) openLand(g, wireLand_);
         else if (wireOpens_ == DeskPaper) open_ = wirePaper_, choice_ = -1;
         else if (wireOpens_ == StaffPaper && asking_ >= 0) {
             g.formations = {app::Game::kStaffKey + asking_};

@@ -244,7 +244,7 @@ struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to 
 constexpr Point kNowhere{-1000000000, -1000000000};             // of news that has no place on the map
 constexpr double kDeep = 250000;                                // ours: no bomber flies by day over more of an enemy's or a neutral's land than this to look for ships
 constexpr int kTroops = 127;                                    // as a route: a ship of a voyage
-struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false; };      // what is to go. shore: `to` is on an enemy's coast where nobody stands
+struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false, careful = false; };      // what is to go. careful: rather by a farther harbour than under bombers; shore: `to` is on an enemy's coast where nobody stands
 struct Voyage {
     enum Leg : uint8_t { Gathering, Loading, Sailing, Landing, kLegs } leg = Gathering;      // Gathering: ships are together, the troops still on their way to the quay
     int32_t id = 0;

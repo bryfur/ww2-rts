@@ -8,6 +8,7 @@
 #include "words.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 
 namespace ui {
 // Anew once a day, when something was begun, and when the page is opened: to write the papers takes some milliseconds.
@@ -15,6 +16,8 @@ void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
+    for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_) couldAt_ = int(i);
+    couldWant_.clear();
     couldAt_ = std::clamp(couldAt_, -1, std::max(0, int(could_.size()) - 1));
 }
 
@@ -82,11 +85,22 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         float ty = top;
         for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.type(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
-        button(p, {mid, y0 + h - 44 * s, mid + 108 * s, y0 + h - 18 * s}, "Begin", 0, false, [this, &g, id = k.id, title = k.title] {
+        button(p, {mid, y0 + h - 44 * s, mid + 108 * s, y0 + h - 18 * s}, k.point ? "Show where" : "Begin", 0, false, [this, &g, id = k.id, title = k.title, point = k.point] {
+            if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
             g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Begun: " + title + ".", sound::play(sound::Cue::Stamp);
         }, kRed, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 118 * s, y0 + h - 27 * s, g.refused, 13, kRed);
     }
     button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this, &g] { sound::play(sound::Cue::Slide), couldOpen_ = false, g.refused.clear(); }, kInk, "could:away");
+}
+
+// He has pointed at a place of our front for an ally's army: the request goes out, and the page tells what became of it.
+void Ui::stretchPoint(app::Game& g, Spot at) {
+    if (!g.war || pointing_.empty()) return;
+    const int cell = g.war->ground->cellAt(at.x, at.y);
+    const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
+    if (ends.empty()) g.refused = "Point at a place of our border or front.", couldOpen_ = true, couldDay_ = -1;
+    else g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, "Asked: to stand from " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]), "The answer comes in two days.", at);
+    pointing_.clear();
 }
 }  // namespace ui

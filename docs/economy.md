@@ -114,9 +114,37 @@ want of hands and not of ore; civilian life from 85 to 74 of 100, for want of fo
 
 The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
 
-## What we are building
+## The pages of the economy
 
-The first page of the economy (E, or the button Economy; `src/ui/programmes.cpp`), for whoever keeps books: `nation::Work`, at most five at a time, each something the economy reckons anyway: a new division, one turned into another kind, weapons of one model,
+E, or the button Economy, for whoever keeps books: six pages with tabs along the top, each to be read in five seconds and with something to do on it. The thirteen books (`src/nation/layer`) are behind the small button "All the books"; a country without books is told so in one sentence.
+
+| Page | What it shows | What he can do there |
+|---|---|---|
+| **Overview** (`src/ui/economy.cpp`) | steel, men, weapons, fuel and shells, a bar and a sentence each; what is being built with its day; what the plan brings by itself | a click goes to the page concerned; rank or stop what is being built; two or three things worth doing now |
+| **Equipment** (`economy_pages.cpp`) | ten sorts of weapons: what the troops have of what they are to have, in store, a month | more or less of one, out of its own works or with other branches' steel; an order that goes first; only one model instead of several |
+| **Manpower** | trained and free, in training, wounded, dead, coming of age; where everybody is | in peace the October class, months of service, short courses, cadets; in a war the call-up, the years called, skilled men kept, people moved to the works |
+| **Divisions** (`divisions.cpp`) | the kinds, by how hard they hit; of one its parts, attack, defence, anti-tank guns, speed, what it carries, what the depots lack for it | raise one, turn one, draw up a new kind |
+| **Supplies** | days of fuel, shells, the railway | shells laid by, wagons, lorries; petrol for home, oil from abroad, synthetic works |
+| **Works** | the shops, their size, what holds each back, what was bombed | a tenth more of one; its steel and halls |
+
+- **More or less** is `Economy::lean()`: so many per cent of what would hold without him (50, 75, 100, 133, 175: ours), or a value of its own, until he takes it back. History's decisions, or his own plan, go on under it, and so do all other dials: only a plan signed in the books ends them. It lies among the answers of the desk, so older files open and nothing changes where nobody leans.
+- **What it brings and costs** is the economy run on for a year with it and without it, laid side by side (`balance()` in `economy.cpp`): the line he is after first, then what moves most. Where there is only gain or only loss, the greatest change the other way is said too, however small.
+- **Whose men** the page Manpower counts it says itself: the country's own people and those of lands joined to it. Foreign and forced workers and prisoners are not among them and are nobody's to order; the button beside that sentence opens the report, which tells of them.
+
+### A kind of division of his own
+
+The drawing board (Divisions, "Make a new kind of it") changes how many battalions of infantry on foot or on lorries and of tanks, how many batteries, anti-tank and anti-aircraft companies, engineers and scouts a division has. `src/campaign/design.*` puts it together out of his country's own divisions (`data/oob/company_layout.tsv`,
+`company_types.tsv`): what is changed is taken from the kind he began with, what is new from the first kind that has it, on wheels for a division on wheels. So he can have nothing his country has not, and every company is one the battle knows.
+
+- **It is real.** `Campaign::draw()` makes a `Type` of the war, a `Pattern` of the economy and the rows of companies of a `Design`: its men, guns, tanks and speed are what the campaign's rule fights with, its weapons are what the depots must give, and `deploy::unfold()` puts its companies on the ground of a battle. Engineers and scouts count in battles of companies;
+  the rule for the war at large reckons their men alone, and the page says so.
+- **Its size.** Staffs, columns, their horses and lorries grow with the men who fight, as in the kind it came from; one that is put on lorries takes those of a motorised division. An unchanged one has the numbers of its model exactly (`test_design`). It is trained as long as the kind it is like. Bounds (three to fifteen battalions, at most six of tanks) are ours.
+- **Raised or turned.** `nation::Work::amount` of a division is one more than the pattern it is built after. In peace a division can be turned in its own barracks; in a war it must stand behind the front, by a railway, as before. It keeps its number if none of the new kind has it.
+- **In a file**: the optional part 11, whole, so that a saved war needs nothing else. A war without designs has the bytes it had.
+
+## What is being built
+
+`nation::Work`, at most five at a time, each something the economy reckons anyway: a new division, one turned into another kind, weapons of one model,
 shells laid by, a tenth more floor for one shop, goods wagons, lorries. The rules are in `src/nation/build.cpp`; `out/economy --until 1939-10-16 --wants [--data data/countries/FR/economy]` prints everything that can be begun on a day, when it is finished and what it takes.
 Nobody but a player has programmes, and an economy without them is byte for byte what it was (`test_economy`); in a file they come after everything else, so older files open.
 

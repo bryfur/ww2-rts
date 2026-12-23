@@ -160,7 +160,7 @@ void Theatre::update(View& v, Game& g) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:"); };        // chancellery.cpp
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
@@ -179,9 +179,11 @@ void Theatre::chancellery(Game& g) {
     if (war_->cabinets) {
         for (auto& a : war_->asks()) mix(a.row), mix(a.due);
         mix(war_->cabinets.states.before().matter), mix(war_->cabinets.states.before().due);
+        for (auto& t : war_->cabinets.states.talks()) if (!t.said) mix(t.id), mix(t.due);        // what others propose
         for (auto& a : war_->cabinets.states.choices()) mix(a.question), mix(a.kind), mix(a.with), mix(a.due);        // also what others begin: a war he may stand by
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }
+    for (auto& f : war_->overseas) if (f.nation == war_->player) mix(f.host), mix(f.wants), mix(f.until);
     if (desk_ == stamp) return;
     desk_ = stamp;
     const std::string desk = ui::office(g, "government", "The government");
@@ -194,7 +196,7 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        p.id = m.id, p.from = m.id.starts_with("deal:") ? ui::office(g, "foreign", "Foreign Office") : desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet && !m.calm && !m.waits, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
         for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away

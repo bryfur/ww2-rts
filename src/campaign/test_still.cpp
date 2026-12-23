@@ -64,11 +64,9 @@ int main(int argc, char** argv) {
             std::map<int, int> last;                            // [square of ours]: the hour it was last attacked
             size_t heard = 0;
             int great = -1;                                     // the hour in which an attack that armies had gathered for began: resolve.cpp
-            uint64_t whom = 0;
             for (int n = 0; n < days * 24; ++n) {
-                for (auto& d : c.deployments) if (c.enemies(c.player, d.nation) && d.hour >= c.hour && d.hour < c.hour + 48) whom |= d.against;
                 c.step();
-                if (great < 0) for (int o = 1; o < kNations; ++o) if ((whom >> o & 1) && o != c.player) for (auto& d : c.nations) if (great < 0 && c.enemies(c.player, uint8_t(&d - c.nations.data())) && c.enemies(uint8_t(&d - c.nations.data()), uint8_t(o))) great = c.hour;
+                for (auto& r : c.resolves) if (great < 0 && r.begun >= 0 && r.foe == c.player) great = r.begun;
                 if (std::getenv("FIGHTS")) for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == Event::War || c.events[k].what == Event::Fallen) printf("    %s: %s\n", dateOf(c.hour / 24).c_str(), c.events[k].text.substr(0, 100).c_str());
                 if (n % 360 == 7 && std::getenv("FIGHTS")) for (auto& d : c.deployments) { printf("    %s: %s for %s:", dateOf(c.hour / 24).c_str(), c.nations[d.nation].name.c_str(), dateOf(d.hour / 24).c_str()); for (size_t k = 0; k < d.hqs.size(); ++k) printf(" %s at %s,", c.hqs[size_t(d.hqs[k])].name.c_str(), c.place(d.place[k]).c_str()); printf("\n"); }
                 if (n % 24 == 7) for (int h : armies(c, c.player)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty::Patrol), c.nod(h);

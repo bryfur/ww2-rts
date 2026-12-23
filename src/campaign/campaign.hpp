@@ -198,7 +198,7 @@ struct Directive {
 struct Border { std::vector<std::vector<int32_t>> pieces, rings; };
 struct FrontView {
     std::vector<std::vector<int32_t>> pieces;
-    struct Part { int32_t unit; int piece, first, last; float load; };          // squares `first` to `last` of a piece are this division's, -1: nobody's; km a battalion, a river or works counted as less, enemies known there as more
+    struct Part { int32_t unit; int piece, first, last; float load, men; };     // squares `first` to `last` of a piece are this division's, -1: nobody's; km a battalion, a river or works counted as less, enemies known there as more; battalions fit to fight
     std::vector<Part> parts;
     float need = 0, men = 0;                                    // of all: kilometres, and battalions fit to fight
     std::vector<int32_t> reserve;                               // divisions
@@ -569,6 +569,7 @@ public:
     Border border(uint8_t nation, uint64_t against) const;
     std::vector<std::vector<int32_t>> stretch(uint8_t nation, const Directive& d) const;
     FrontView front(int hq) const;                              // of all armies that hold the same one; empty if this one holds none
+    uint64_t whom(uint8_t nation, const Directive& d) const;    // before whom that front stands today: between two places of a border whoever is there, the enemy too
     bool painted(const Hq& q) const;
     // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
     int raise(uint8_t nation, const std::string& name, int cell);

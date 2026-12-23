@@ -44,7 +44,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, Air };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -172,6 +172,14 @@ private:
     std::vector<Corps> inHand(const app::Game&) const;
     Field field(const app::Game&) const;
     Painted propose(const app::Game&, const std::vector<Spot>& raw, bool holds, double metresPerPixel) const;
+    // front.cpp: Z, a front that is theirs from then on, wherever it moves
+    Painted proposeFront(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;
+    Painted meaning(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;       // of the stroke with the tool in hand
+    const campaign::FrontView& frontOf(const app::Game&, int hq);
+    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&);
+    std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
+    int frontsAt_ = -1;
+    int32_t frontsOf_ = -1;
     void remember();                                            // before a pencil mark is made or rubbed out
     bool undo();
     void paintBegin(app::Game&, Spot), paintOn(app::View&, app::Game&, Spot), paintEnd(app::Game&);

@@ -86,7 +86,9 @@ int main(int, char** argv) {
     auto who = [&](const Campaign& a) { for (int i : men) if (const Unit& u = a.units[size_t(i)]; !u.gone_() && u.cell != u.post) printf("      not at its post: %s, state %d, mission %d, %s%d squares from it, target %s, held %d, detached %d h, told %d, train %d, path %zu, reason %s, battalions %d\n", u.name.c_str(), int(u.state), int(u.mission), u.spare ? "reserve, " : "", u.post >= 0 ? g.apart(u.cell, u.post) : -1, u.target == u.post ? "its post" : a.place(u.target).c_str(), u.held, std::max(0, u.detached - a.hour), u.told, int(u.train), u.path.size(), words(u.reason), a.types[size_t(u.type)].battalions); };
     if (std::getenv("WW2_FIGHTS")) who(c);
     if (std::getenv("WW2_FIGHTS")) for (auto& p : c.front(armies[0]).parts) if (p.unit >= 0) { const Unit& u = c.units[size_t(p.unit)]; printf("      squares %2d to %2d: %-46s %-10s %2d battalions, %.1f km each\n", p.first, p.last, u.name.c_str(), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "", c.types[size_t(u.type)].battalions, p.load); }
-    check(there >= int(men.size()) - 3 && back * 5 >= int(men.size()) && back * 3 <= int(men.size()) + 3, "twelve days later they are at their posts, one in four behind the front: in reserve", back);
+    int fourth = 0;                                             // one in four of each army, once it has four
+    for (int h : armies) { int n = 0; for (int i : under(c, h)) n += std::find(men.begin(), men.end(), i) != men.end(); fourth += n / 4; }
+    check(there >= int(men.size()) - 3 && back == fourth, "twelve days later they are at their posts, one in four behind the front: in reserve", back);
     {   // Corps together, armies side by side.
         const FrontView v = c.front(armies[0]);
         int changes = 0, corps = 0;
@@ -125,10 +127,17 @@ int main(int, char** argv) {
         const auto before = posts(a);
         std::set<int> spares;
         for (int i : men) if (a.units[size_t(i)].spare) spares.insert(i);
-        const int far = c.ground->cities[0].cell;
-        (void)far;
-        for (int i : {line[m], line[m - 3]}) a.order(i, Mission::Hold, a.units[size_t(*spares.begin())].cell);
-        Unit& dead = a.units[size_t(line[m + 2])];
+        // Out of the smaller army, until its reserve is more than one in four.
+        std::vector<int> small, taken;
+        for (int h : armies) { std::vector<int> v; for (int i : under(c, h)) if (std::find(men.begin(), men.end(), i) != men.end()) v.push_back(i); if (small.empty() || v.size() < small.size()) small = v; }
+        size_t back = 0;
+        for (int i : small) back += spares.count(i);
+        for (int i : line) if (std::find(small.begin(), small.end(), i) != small.end() && (small.size() - taken.size()) / 4 >= back) taken.push_back(i);
+        for (int i : taken) a.order(i, Mission::Hold, a.units[size_t(*spares.begin())].cell);
+        printf("      taken out: %zu of %zu\n", taken.size(), small.size());
+        size_t third = m;
+        while (std::find(small.begin(), small.end(), line[third]) != small.end() && third + 1 < line.size()) ++third;
+        Unit& dead = a.units[size_t(line[third])];
         dead.men = 0, dead.state = State::Destroyed, dead.next = -1, dead.path.clear();
         hours(a, 6 * 24);
         int moved = 0, used = 0, g2 = 0;
@@ -136,13 +145,13 @@ int main(int, char** argv) {
         const bool closed = covered(a, g2, thin);
         for (auto [i, q] : posts(a)) if (before.count(i) && before.at(i) != q) spares.count(i) ? ++used : ++moved;
         check(used > 0, "and of the reserve goes in what is more than one in four", used);
-        check(closed && !g2 && !moved, "two taken out and one destroyed: the line closes, and of those who stay nobody has moved but the reserve", moved);
+        check(closed && !g2 && !moved, "some taken out and one destroyed: the line closes, and of those who stay nobody has moved but the reserve", moved);
         printf("      %d of the reserve went in; %.1f km a battalion at the thinnest\n", used, thin);
         // Given back, they go to their posts again.
-        a.release(line[m]);
+        a.release(taken[0]);
         hours(a, 10 * 24);
-        printf("      %s: post %d, before %d, %d squares from it, mission %d, held %d, told %d\n", a.units[size_t(line[m])].name.c_str(), a.units[size_t(line[m])].post, before.at(line[m]), g.apart(a.units[size_t(line[m])].cell, before.at(line[m])), int(a.units[size_t(line[m])].mission), a.units[size_t(line[m])].held, a.units[size_t(line[m])].told);
-        check(a.units[size_t(line[m])].cell == before.at(line[m]), "one of them is given back: it goes to its old post", 1);
+        printf("      %s: post %d, before %d, %d squares from it, mission %d, held %d, told %d\n", a.units[size_t(taken[0])].name.c_str(), a.units[size_t(taken[0])].post, before.at(taken[0]), g.apart(a.units[size_t(taken[0])].cell, before.at(taken[0])), int(a.units[size_t(taken[0])].mission), a.units[size_t(taken[0])].held, a.units[size_t(taken[0])].told);
+        check(a.units[size_t(taken[0])].cell == before.at(taken[0]), "one of them is given back: it goes to its old post", 1);
     }
     {   // Pushed back forty kilometres in one place: nobody further than two divisions away moves.
         Campaign a = c;

@@ -34,7 +34,7 @@ struct Walk {
             if (c.hour % 24 == 7 && !c.war(q.nation)) { wrong(who + " is still about its quiet front in peace"); break; }
             if (c.hour % 24 == 7 && q.duty == Duty::Patrol && k.divisions && k.quiet && !k.faced) { wrong(who + " patrols with nobody before it"); break; }
             if (c.hour % 24 == 7 && q.wish != Hq::Content && (q.nation != c.player || !c.waits || q.leave == Hq::ByStaff)) { wrong(who + " asks, and it is not his to say"); break; }
-            if (q.wish != Hq::Content && ((q.runs && q.running.stance == Stance::Attack) || (q.orderIn >= 0 && q.order.stance == Stance::Attack))) { wrong(who + " asks what to do and has been told to attack"); break; }
+            if (q.wish != Hq::Content && (c.toldOff(q) || (q.runs && q.running.stance == Stance::Attack && !c.striking(q)))) { wrong(who + " asks what to do and has been told to attack"); break; }
             if (q.week.hour > c.hour || q.dutySince > c.hour) { wrong(who + " has done it since a day that is to come"); break; }
         }
         for (auto& f : c.forays) if (f.hour < c.hour - 24) { wrong("a raid that never went"); break; }

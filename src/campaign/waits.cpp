@@ -22,6 +22,7 @@ void Campaign::setWaits(bool on) {
         if (!on) lapse(int(&q - hqs.data()));                   // quiet.cpp: they are led by their staffs in quiet weeks too
         q.leave = Hq::Unsaid, q.asked = -1, begun(q, 0), q.since = -1, q.cost = 0, q.nearAt = -1;
         if (!q.held) q.until = std::min(q.until, hour);
+        if (on && q.phase == Hq::Stands) come(int(&q - hqs.data()), Hq::HeldUp, stopped(int(&q - hqs.data()), Hq::End(q.ended)));         // that is still to be answered
     }
 }
 int Campaign::ends(int h) const {
@@ -86,6 +87,7 @@ void Campaign::goOn(int h) {
     if (q.wants == Hq::Pressed) q.asked = hour + 72;            // he knows: not every second day
     else q.asked = std::max(q.asked, hour);
     q.wants = Hq::Nothing, q.said.clear();
+    if (q.phase == Hq::Stands) resume(h); else if (q.ended) answer(h, After::Hold);        // its attack has stopped, or is where he sent it: strike.cpp
 }
 void Campaign::trust(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
@@ -93,8 +95,10 @@ void Campaign::trust(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
     lapse(h);                                                   // what its men do in quiet weeks is its staff's to say as well: quiet.cpp
+    quit(h), q.prepared = false;                                // what he says last counts, also against an attack prepared in peace
     q.leave = Hq::ByStaff, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0), passed(h);
     if (q.level == 1) if (const int a = ends(h); a >= 0 && a != h) hqs[size_t(a)].until = std::min(hqs[size_t(a)].until, hour);        // a corps: its army has it again
+    astray();
 }
 void Campaign::stay(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
@@ -103,7 +107,9 @@ void Campaign::stay(int h) {
         const Hq was = q;
         releaseHq(h), q.duty = was.duty, q.ordered = was.ordered, q.wish = was.wish, q.wished = was.wished, q.dutySince = was.dutySince, q.word = was.word, q.week = was.week;
     }
+    quit(h), q.prepared = false;
     q.leave = Hq::Stays, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0);
+    astray();
 }
 
 // Without a word of his.
@@ -298,7 +304,7 @@ int Campaign::give(const std::vector<int>& list, int h) {
         int best = to[0];                                       // of an army group: the army with the most before it for what it has
         for (int k : to) if ((expected(player, hqs[size_t(k)].cell, 12) + 30) / own[k] > (expected(player, hqs[size_t(best)].cell, 12) + 30) / own[best]) best = k;
         own[best] += power(u, false);
-        if (ends(u.hq) != best) u.hq = int16_t(best);           // in its own army it keeps its corps
+        if (ends(u.hq) != best) u.hq = int16_t(best), loosen(u);           // in its own army it keeps its corps
         u.held = u.told = u.nextTold = false, u.fresh = -1, u.nextTarget = -1, ++sent;
         const int cell = hqs[size_t(best)].cell;
         if (cell >= 0 && ground->apart(u.cell, cell) > 6 && !entrain(i, cell)) send(u, Mission::Hold, cell, 3);

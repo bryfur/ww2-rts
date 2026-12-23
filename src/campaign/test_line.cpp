@@ -280,6 +280,276 @@ int main(int argc, char** argv) {
         for (auto& p : c.front(a).parts) if (p.unit >= 0) { const auto v = under(c, b); who.insert(std::find(v.begin(), v.end(), p.unit) != v.end() ? b : a); }
         check(moved > 0 && !apart && who.size() == 2, "who joins a front has the front as it is when his order arrives: hours in which they held two", apart);
     }
+    // ---- An attack out of a front, strike.cpp ----------------------------------------------------------------------------
+    // Two armies of a country hold a stretch for two days, then the first of them attacks.
+    struct Place { const char *country, *first, *second, *goal; double x0, y0, x1, y1, x, y; int wait; };
+    static const Place places[] = {{"Germany", "10th", "8th", "Kielce", 17.9, 51.5, 18.6, 50.6, 20.63, 50.87, 1}, {"France", "4th", "3rd", "Kaiserslautern", 6.4, 49.45, 7.9, 49.0, 7.77, 49.44, 8}, {"Poland", "Poznań", "Pomorze", "", 16.2, 52.3, 17.5, 53.4, 15.6, 52.4, 1}};
+    auto hold = [&](const Place& p, std::vector<int>& armies) {
+        Campaign c = begin(p.country);
+        const uint8_t me = id(c, p.country);
+        for (int i = 0; i < p.wait * 24; ++i) c.step();
+        auto own = [&](const char* name) { for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].level == 2 && c.hqs[h].nation == me && c.hqs[h].name.find(name) != std::string::npos) return int(h); return 0; };
+        armies = {own(p.first), own(p.second)};
+        Directive d;
+        d.stance = Stance::Hold, d.against = c.nations[me].foes, d.from = at(p.x0, p.y0), d.to = at(p.x1, p.y1);
+        for (auto& k : c.stretch(me, d)) d.from = k.front(), d.to = k.back();
+        check(line(c, armies, d), std::string(p.country) + ": two armies hold the front", 1);
+        for (int i = 0; i < 48; ++i) c.step();
+        return c;
+    };
+    auto attack = [&](Campaign& c, int h, const Place& p, Directive::Price price, int begins) {
+        Directive a = c.hqs[size_t(h)].order;
+        a.stance = Stance::Attack, a.objective = at(p.x, p.y), a.price = price, a.begins = begins;
+        return c.direct(h, a);
+    };
+    auto squares = [&](const Campaign& c, uint8_t n) { int k = 0; for (int q : g.landCells) k += c.owner[size_t(q)] == n; return k; };
+    static const char* const prices[] = {"careful", "steady", "at any price"};
+    static const char* const ends[] = {"goes on", "goal reached", "price paid", "nothing to shoot with", "held up", "alone", "cut off", "nobody there"};
+    if (only == "hours") {                                      // the same attack at once, at dawn, and three dawns later
+        std::vector<int> armies;
+        const Place& p = places[0];
+        const Campaign first = hold(p, armies);
+        const uint8_t me = id(first, p.country);
+        for (const int late : {-1, 0, 3}) {
+            Campaign c = first;
+            for (int i = 0; i < 15; ++i) c.step();              // it is the afternoon
+            const int h = armies[0], then = c.hour, begins = late < 0 ? -1 : (c.hour / 24 + 1 + late) * 24 + 5;
+            attack(c, h, p, Directive::Steady, begins);
+            int64_t theirs = 0;
+            std::vector<int> went;
+            for (int i = 0; i < 15 * 24 && !c.hqs[size_t(h)].ended; ++i) {
+                if (went.empty()) went = c.goers(h);
+                std::vector<std::pair<size_t, int>> faced;
+                for (size_t e = 0; e < c.units.size(); ++e) if (const Unit& u = c.units[e]; u.inField() && c.enemies(me, u.nation)) for (int w : went) if (g.apart(c.units[size_t(w)].cell, u.cell) <= 2) { faced.push_back({e, u.men}); break; }
+                c.step();
+                for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
+            }
+            const Hq& q = c.hqs[size_t(h)];
+            printf("      %-18s %-14s %.1f days after the order, %.1f after the first shot, %d men lost, enemies near them %lld\n", late < 0 ? "at once, at 15:00" : late ? "in four days" : "at dawn", ends[q.ended], (c.hour - then) / 24.0, (c.hour - q.began) / 24.0, q.total, (long long)theirs);
+        }
+    }
+    if (only == "prices") for (auto& p : places) {              // the same attack at each price: for the table in docs/campaign.md
+        std::vector<int> armies;
+        const Campaign first = hold(p, armies);
+        const uint8_t me = id(first, p.country);
+        for (int k = -1; k < 3; ++k) {
+            Campaign c = first;
+            const int h = armies[0], before = squares(c, me), then = c.hour;
+            int64_t theirs = 0;                                 // men lost by enemies within 16 km of those who go: everywhere else there is a war as well
+            std::vector<int> went;
+            if (k >= 0) {
+                Directive a = c.hqs[size_t(h)].order;
+                a.stance = Stance::Attack, a.objective = at(p.x, p.y), a.price = Directive::Price(k);
+                const auto s = c.sending({h}, {a})[h];
+                const auto r = c.reckon(h, a, s.go);
+                printf("      %zu go, %zu stay; %.0f km, %.1f km a battalion and then %.1f; reckoned %d days, %d men, %d divisions known, %.0f km to go\n", s.go.size(), s.stay.size(), s.km, s.before, s.after, r.days, r.men, r.foe, r.km);
+                attack(c, h, p, Directive::Price(k), -1);
+            }
+            int ended = 0, at_ = 0, spent = 0, near = 999;
+            for (int i = 0; i < 12 * 24; ++i) {
+                if (went.empty()) went = c.goers(h);
+                std::vector<std::pair<size_t, int>> faced;
+                for (size_t e = 0; e < c.units.size(); ++e) if (const Unit& u = c.units[e]; u.inField() && c.enemies(me, u.nation)) for (int w : went) if (g.apart(c.units[size_t(w)].cell, u.cell) <= 2) { faced.push_back({e, u.men}); break; }
+                c.step();
+                for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
+                for (int w : went) if (c.units[size_t(w)].inField() && !ended) near = std::min(near, g.apart(c.units[size_t(w)].cell, at(p.x, p.y)));
+                const Hq& q = c.hqs[size_t(h)];
+                if (talk && k >= 0 && i % 12 == 11 && !q.ended) { int near = 999; std::string s; for (int u : c.goers(h)) { const Unit& v = c.units[size_t(u)]; near = std::min(near, g.apart(v.cell, at(p.x, p.y))); s += " " + std::to_string(v.cohesion / 10) + (v.assault >= 0 ? "!" : v.reason != Reason::None ? std::string("(") + words(v.reason) + ")" : ""); } printf("        %3d h, nearest %d, spent %d:%s\n", i + 1, near, q.spent, s.c_str()); }
+                if (q.ended && !ended) { ended = q.ended, at_ = c.hour - then, spent = q.total; if (talk) printf("        %s\n", c.events.back().text.c_str()); }
+            }
+            int cost = 0, men = 0;
+            for (int w : went) men += c.units[size_t(w)].men;
+            cost = c.hqs[size_t(h)].total;
+            printf("      %-8s %-13s %-22s after %4.1f days, %3d km from it, they had lost %5d (12 days: %5d, %6d left), enemies near them in 12 days %6lld; the country's squares %+5d\n", p.country, k < 0 ? "only holds" : prices[k], k < 0 ? "" : ends[ended], at_ / 24.0, near * 8, spent, cost, men, (long long)theirs, squares(c, me) - before);
+        }
+    }
+    if (only == "way") {                                        // what he is asked on the way: the same moment with each answer, six days more
+        static const Place far[] = {{"Germany", "10th", "8th", "Radom", 17.9, 51.5, 18.6, 50.6, 21.15, 51.4, 1}, {"Germany", "14th", "10th", "Tarnów", 18.6, 50.6, 19.4, 49.4, 20.98, 50.01, 1}, {"Germany", "3rd", "4th", "Warszawa", 19.6, 53.6, 21.6, 53.5, 21.0, 52.23, 1}, {"Poland", "Łódź", "Kraków", "Oels", 18.2, 51.7, 18.8, 50.9, 17.4, 51.2, 1}};
+        for (auto& p : far) {
+            std::vector<int> armies;
+            Campaign c = hold(p, armies);
+            c.setWaits(true);
+            const int h = armies[0], goal = at(p.x, p.y);
+            attack(c, h, p, Directive::Steady, -1);
+            int asked = 0;
+            for (int i = 0; i < 14 * 24 && (c.hqs[size_t(h)].phase || c.hqs[size_t(h)].orderIn >= 0); ++i) {
+                c.step();
+                if (c.hqs[size_t(h)].phase != Hq::Goes || c.hqs[size_t(h)].wants == Hq::Nothing) continue;
+                ++asked;
+                const bool open = c.hqs[size_t(h)].wants == Hq::Chance;
+                printf("      after %d h: %s\n", i, c.hqs[size_t(h)].said.c_str());
+                for (const auto what : {open ? Campaign::After::Through : Campaign::After::Cover, Campaign::After::Leave}) {
+                    Campaign b = c;
+                    b.answer(h, what);
+                    const int had = b.hqs[size_t(h)].total, before = squares(b, b.player);
+                    int near = 999, hours = 0, cut = 0, broken = 0, stay = 0;
+                    std::vector<int> all = under(b, h);
+                    int64_t men = 0, left = 0;
+                    for (int u : all) men += b.units[size_t(u)].men;
+                    for (; hours < 6 * 24; ++hours) {
+                        b.step();
+                        if (b.hqs[size_t(h)].phase == Hq::Goes && b.hqs[size_t(h)].wants != Hq::Nothing) b.answer(h, Campaign::After::Leave);
+                        for (int u : b.goers(h)) near = std::min(near, g.apart(b.units[size_t(u)].cell, goal)), cut += b.units[size_t(u)].cut >= 24;
+                        if (b.hqs[size_t(h)].phase != Hq::Goes) break;
+                    }
+                    for (int u : all) left += b.units[size_t(u)].men, broken += b.units[size_t(u)].cohesion < 600, stay += b.units[size_t(u)].post >= 0;
+                    printf("        %-22s %-13s after %4.1f days, nearest %3d km, lost by those who go %5d, by the whole army %5lld, hours cut off %3d, shaken %d, squares %+d\n", what == Campaign::After::Through ? "the fast ones through" : what == Campaign::After::Cover ? "cover it" : "as before", b.hqs[size_t(h)].phase == Hq::Goes ? "goes on" : ends[b.hqs[size_t(h)].ended], hours / 24.0, near * 8, b.hqs[size_t(h)].total - had, (long long)(men - left), cut, broken, squares(b, b.player) - before);
+                }
+                c.answer(h, Campaign::After::Leave);
+            }
+            printf("      %s to %s: asked %d times, then %s\n", p.first, p.goal, asked, ends[c.hqs[size_t(h)].ended]);
+        }
+    }
+    if (only == "answers") for (auto& p : places) {             // it has stopped, or been stopped by the price: the same moment with each answer
+        std::vector<int> armies;
+        Campaign first = hold(p, armies);
+        const int h = armies[0], goal = at(p.x, p.y);
+        const uint8_t me = id(first, p.country);
+        attack(first, h, p, Directive::Careful, -1);
+        for (int i = 0; i < 20 * 24 && !first.hqs[size_t(h)].ended; ++i) first.step();
+        printf("      %s\n", first.events.back().text.c_str());
+        if (first.hqs[size_t(h)].ended == Hq::AtGoal || !first.hqs[size_t(h)].ended) continue;
+        static const char* const words_[] = {"hold this line", "go on at any price", "rest two days", "more divisions"};
+        for (int k = 0; k < 4; ++k) {
+            Campaign c = first;
+            const int with = int(c.more(h).size()), had = c.hqs[size_t(h)].total, squares0 = squares(c, me), then = c.hour;
+            int64_t theirs = 0;
+            c.answer(h, Campaign::After(k));
+            const auto went = first.goers(h);
+            int ended = 0, at_ = 0, near = 999;
+            for (int i = 0; i < 8 * 24; ++i) {
+                std::vector<std::pair<size_t, int>> faced;
+                for (size_t e = 0; e < c.units.size(); ++e) if (const Unit& u = c.units[e]; u.inField() && c.enemies(me, u.nation)) for (int w : went) if (g.apart(c.units[size_t(w)].cell, u.cell) <= 2) { faced.push_back({e, u.men}); break; }
+                c.step();
+                for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
+                for (int w : went) if (c.units[size_t(w)].inField()) near = std::min(near, g.apart(c.units[size_t(w)].cell, goal));
+                if (c.hqs[size_t(h)].ended && !ended) ended = c.hqs[size_t(h)].ended, at_ = c.hour - then;
+            }
+            int shaken = 0;
+            for (int w : went) shaken += c.units[size_t(w)].cohesion;
+            printf("      %-8s %-20s %-22s after %4.1f days, nearest %3d km; lost since %5d, enemies near them %5lld, the country's squares %+5d, order of those who went %d %%%s\n", p.country, words_[k], k ? ends[ended] : "", at_ / 24.0, near * 8, c.hqs[size_t(h)].total - had, (long long)theirs, squares(c, me) - squares0, shaken / std::max(1, int(went.size())) / 10, k == 3 ? (", with " + std::to_string(with) + " more").c_str() : "");
+        }
+    }
+    if (only.empty() || only == "strike") {
+        std::vector<int> armies;
+        const Place& p = places[0];
+        const Campaign first = hold(p, armies);
+        const int h = armies[0], goal = at(p.x, p.y);
+        const uint8_t me = id(first, p.country);
+        Campaign c = first;
+        Directive wish = c.hqs[size_t(h)].order;
+        wish.stance = Stance::Attack, wish.objective = goal, wish.price = Directive::Steady;
+        const auto plan = c.sending({h}, {wish})[h];
+        check(!plan.go.empty() && !plan.stay.empty() && plan.after > plan.before, "who would go is said beforehand, and how thin it gets: km a battalion", plan.after);
+        check(bool(attack(c, h, p, Directive::Steady, -1)), "one of them is sent to Kielce", 1);
+        for (int i = 0; i < 18; ++i) c.step();
+        auto went = c.goers(h);
+        auto said = plan.go;
+        std::sort(said.begin(), said.end()), std::sort(went.begin(), went.end());
+        int posts = 0;
+        for (int i : plan.stay) posts += c.units[size_t(i)].post >= 0;
+        check(went == said && posts * 10 >= int(plan.stay.size()) * 9, "and those go, the others have their posts", posts);
+        twice("an attack out of a front", c, 5);
+        int day = 0, unowned = 0, any = 0;
+        for (; day < 20 && !c.hqs[size_t(h)].ended; ++day) { unowned += watch(c, armies, 1).unowned; for (int i : went) any += c.units[size_t(i)].assault >= 0; }
+        check(!unowned, "nobody's squares on the front meanwhile", unowned);
+        check(c.hqs[size_t(h)].ended == Hq::AtGoal && c.painted(c.hqs[size_t(h)]) && !c.enemies(me, c.owner[size_t(goal)]), "Kielce is taken, and the army holds its front again: days", day);
+        double far = 1e18;
+        for (auto& k : c.front(armies[0]).pieces) for (int32_t q : k) far = std::min(far, g.metres(q, goal) / 1000);
+        check(far < 80, "the front has come with it: km from Kielce", far);
+        for (int i = 0; i < 48; ++i) c.step();
+        int none = 0;
+        for (int i : went) if (const Unit& u = c.units[size_t(i)]; u.inField() && u.train == Rail::None && u.cut < 24) none += u.post < 0 && !u.spare;
+        check(!none, "and those who went have posts there: without one", none);
+
+        c = first;                                              // the hour
+        const int begins = (c.hour / 24 + 2) * 24 + 5;
+        attack(c, h, p, Directive::Careful, begins);
+        bool early = false;
+        while (c.hour < begins) { c.step(); early |= c.hqs[size_t(h)].began >= 0 && c.hour <= begins; }
+        for (int i = 0; i < 4; ++i) c.step();
+        check(!early && c.hqs[size_t(h)].began == begins, "nobody attacks before the hour he has set, and then they do", c.hqs[size_t(h)].began - begins);
+        for (int i = 0; i < 24; ++i) c.step();                  // Stop, and Start
+        const auto where = c.goers(h);
+        c.pause(h);
+        for (int i = 0; i < 12; ++i) c.step();
+        std::map<int, int32_t> cell;
+        for (int i : where) cell[i] = c.units[size_t(i)].cell;
+        twice("stopped by him", c, 2);
+        for (int i = 0; i < 48; ++i) c.step();
+        int moved = 0;
+        for (int i : where) moved += c.units[size_t(i)].inField() && g.metres(c.units[size_t(i)].cell, goal) + 9000 < g.metres(cell[i], goal);
+        check(!moved && c.hqs[size_t(h)].running.objective == goal, "stopped, they stay where they are and keep the plan: divisions that went on", moved);
+        c.resume(h);
+        for (int i = 0; i < 60; ++i) c.step();
+        moved = 0;
+        for (int i : where) moved += c.units[size_t(i)].inField() && g.metres(c.units[size_t(i)].cell, goal) + 9000 < g.metres(cell[i], goal);
+        check(moved > 0 || c.hqs[size_t(h)].ended, "and started again, they go on", moved);
+        {   // He lets them rest, and changes the price meanwhile: they rest all the same. Findings 261 and 268.
+            Campaign b = first;
+            attack(b, h, p, Directive::Careful, -1);
+            for (int i = 0; i < 30 * 24 && b.hqs[size_t(h)].phase != Hq::Stands; ++i) b.step();
+            b.answer(h, Campaign::After::Rest);
+            const int then = b.hour;
+            b.step();
+            Directive o = b.hqs[size_t(h)].order;
+            o.price = Directive::Any, b.direct(h, o);
+            int soon = 0;
+            for (int i = 0; i < 44; ++i) { b.step(); if (b.hour > then + 12) for (int k : b.goers(h)) soon += b.units[size_t(k)].mission == Mission::Attack; }
+            check(!soon && b.hqs[size_t(h)].running.price == Directive::Any, "another price while they rest: they rest all the same", soon);
+            for (int i = 0; i < 10; ++i) b.step();
+            check(b.hqs[size_t(h)].phase == Hq::Goes, "and go on when the two days are over", b.hqs[size_t(h)].phase);
+        }
+        {   // Z and X signed together while the whole army is on its way. Finding 255.
+            Campaign b = begin(p.country);
+            b.setWaits(true);
+            const int k = armies[0];
+            for (int i = 0; i < 24; ++i) b.step();
+            Directive o;
+            o.stance = Stance::Attack, o.objective = goal, b.direct(k, o);
+            for (int i = 0; i < 24; ++i) b.step();
+            const size_t before = b.goers(k).size();
+            Directive z = first.hqs[size_t(k)].order;
+            b.direct(k, z), b.direct(k, o);
+            for (int i = 0; i < 12; ++i) b.step();
+            int stay = 0;
+            for (int i : under(b, k)) stay += b.units[size_t(i)].post >= 0;
+            check(before > 0 && b.toldOff(b.hqs[size_t(k)]) && stay > 0 && b.goers(k).size() < before, "a front and an attack out of it, signed by an army that was attacking as a whole: divisions that stay", stay);
+        }
+        {   // Signed for later, and stopped before its hour; then peace. Finding 260.
+            for (const bool stop : {false, true}) {
+                Campaign b = first;
+                attack(b, h, p, Directive::Steady, b.hour + 80);
+                for (int i = 0; i < 10; ++i) b.step();
+                if (stop) b.pause(h), b.step();
+                for (auto& n : b.nations) n.foes = 0;
+                for (int i = 0; i < 5; ++i) b.step();
+                const Hq& q = b.hqs[size_t(h)];
+                check(!q.phase && q.running.stance == Stance::Hold && b.painted(q), stop ? "stopped before its hour, then peace: it holds its front" : "signed for later, then peace: it holds its front", q.phase);
+            }
+        }
+        {   // An older war read into this one. Finding 264.
+            Campaign b = first;
+            const auto bytes = first.save();
+            attack(b, h, p, Directive::Steady, -1);
+            for (int i = 0; i < 60; ++i) b.step();
+            check(b.hqs[size_t(h)].total > 0 && b.load(bytes) && b.hash() == first.hash(), "a war from before the attack, read into the one that has it, is that war", 1);
+        }
+        // Stopped, and the goal is taken by others: that is no question any more. And when there is nobody left to fight, no attack is left over.
+        for (const bool peace : {false, true}) {
+            Campaign b = first;
+            attack(b, h, p, Directive::Steady, -1);
+            for (int i = 0; i < 30; ++i) b.step();
+            b.pause(h);
+            for (int i = 0; i < 6; ++i) b.step();
+            if (peace) { for (auto& n : b.nations) n.foes = 0; } else b.owner[size_t(goal)] = me;
+            for (int i = 0; i < 12; ++i) b.step();
+            const Hq& q = b.hqs[size_t(h)];
+            int left = 0;
+            for (auto& u : b.units) left += u.goes;
+            check(q.running.stance == Stance::Hold && !q.phase && !left && (peace || (q.ended == Hq::AtGoal && b.events.size())), peace ? "peace, and no attack is left over: divisions that still go" : "the goal is taken by others while they stand: they hold their front", left);
+        }
+    }
     printf("%d failures\n", failures);
     return failures != 0;
 }

@@ -1,0 +1,69 @@
+# start: --country Poland
+# One division pulled out of a front in war: a pin on it, a hollow counter at its post, a line on the paper of the armies when it stands idle, and L sends it back. And a
+# reserve army of his own out of Army Poznań, which stands before nobody. For ww2 --play.
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 19.0:50.6 520000
+wait 0.5
+click @army:Army_Łódź
+wait 0.4
+key z
+stroke 18.3:51.6 18.9:51.0 19.1:50.8
+expect painted: front
+key Return
+wait 0.3
+key 4
+key space
+through 60:00
+try @ask:later
+wait 0.3
+look 18.9:51.3 300000
+wait 0.6
+shot ownpost1
+click @division:28th_Infantry_Division
+wait 0.3
+key m
+click 900 300
+expect division .*: go to
+through 84:00
+try @ask:later
+wait 0.5
+shot ownpost2
+meet @post:28th_Infantry_Division
+key l
+expect division .*: released
+wait 0.3
+no @post:28th_Infantry_Division
+# The reserve army.
+click @army:Army_Poznań
+wait 0.3
+shot ownpost3
+# All its divisions but two that have the enemy before them; these go to a new army, and that behind Warsaw's south-west.
+keydown shift
+click @member:14th_Infantry_Division
+click @member:26th_Infantry_Division
+keyup shift
+wait 0.3
+key j
+expect group: [0-9]+ divisions
+wait 0.3
+shot ownpost4
+click @button:Group
+expect grouped: .* is formed of [0-9]+ divisions
+look 20.6:51.9 520000
+wait 0.4
+key c
+stroke 20.2:52.1 20.6:51.9 21.0:51.7
+expect painted:
+key Return
+expect directive
+wait 0.4
+shot ownpost5
+key 4
+key space
+through 180:00
+wait 0.4
+shot ownpost6

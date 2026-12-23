@@ -78,7 +78,7 @@ int Campaign::made(int cell, uint8_t nation) const {
     const auto it = std::lower_bound(earth.begin(), earth.end(), cell, [](const Earth& e, int c) { return e.cell < c; });
     return it != earth.end() && it->cell == cell && friends(nation, it->nation) ? it->made : 0;
 }
-bool Campaign::still(const Unit& u) const { return u.inField() && u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.assault < 0 && u.lost == 0 && u.cut == 0 && u.dug >= kStill; }
+bool Campaign::still(const Unit& u) const { return u.inField() && u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.assault < 0 && u.lost == 0 && u.cut == 0 && u.dug >= kStill && !u.goes && u.stand < 0; }       // nor whoever goes with an attack, or is on his way to a place on a line
 bool Campaign::faced(const Unit& u) const {
     const Ground& g = *ground;
     for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x) {
@@ -194,6 +194,10 @@ void Campaign::calmly() {
     for (size_t h = 0; h < hqs.size(); ++h) {
         Hq& q = hqs[h];
         if (!q.nation || q.level > 2) continue;
+        if (toldOff(q)) if (const int a = ends(int(h)); a >= 0) {      // an attack out of its front, strike.cpp: from the hour in which the first are told off to its end
+            if (Hq& o = hqs[size_t(a)]; o.duty != Duty::Usual || o.wish != Hq::Content || o.week.hour >= 0) lapse(a);
+            hqs[size_t(a)].stirred = hour;
+        }
         const uint64_t now = quiet_[q.nation] ? 0 : nations[q.nation].foes;
         if (now == q.foes) continue;
         const uint64_t fresh = now & ~q.foes;
@@ -219,7 +223,7 @@ void Campaign::calmly() {
         if (q.nation == 0 || q.level > 2 || !war(q.nation) || ends(int(h)) != int(h) || under_[h].empty()) continue;
         if (q.stirred < 0) q.stirred = hour;
         // An attack of it is on its way or runs, wherever it has got to.
-        if ((q.runs && q.running.stance == Stance::Attack) || (q.orderIn >= 0 && q.order.stance == Stance::Attack) || (q.leave == Hq::ByCourse && q.chosen.plan != Hq::Halt && q.chosen.plan != Hq::Line && q.chosen.plan != Hq::None)) q.stirred = hour;
+        if ((q.runs && q.running.stance == Stance::Attack && !striking(q)) || (q.orderIn >= 0 && q.order.stance == Stance::Attack && q.order.begins < hour + 2 * kDay) || (q.leave == Hq::ByCourse && q.chosen.plan != Hq::Halt && q.chosen.plan != Hq::Line && q.chosen.plan != Hq::None)) q.stirred = hour;
         const Calm k = calm(int(h));
         if (!k.divisions) continue;
         if (!k.quiet) {                                         // his word was for quiet weeks; when they are over he is asked anew

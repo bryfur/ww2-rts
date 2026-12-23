@@ -1,0 +1,51 @@
+# start: --front
+# An army of his own in peace: France, January 1936. Divisions in their barracks are put under a new staff, on a slip that stops the clock; it covers the German border; he
+# mobilises, and their reservists come to it. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+click @army:4th_Field_Army
+wait 0.5
+shot ownpeace1
+click @member:*
+wait 0.4
+meet @brush:group
+key j
+expect group: 1 division
+wait 0.4
+shot ownpeace2
+key Escape
+no @button:Group
+# Several, off the map.
+look 2.6:48.6 420000
+wait 0.6
+drag 330 120 960 640
+wait 0.4
+key j
+expect group: [0-9]+ divisions
+wait 0.4
+shot ownpeace3
+clear
+key Return
+expect grouped: .* is formed of [0-9]+ divisions
+wait 0.5
+shot ownpeace4
+look 6.6:48.9 620000
+wait 0.4
+key z
+stroke 6.2:49.45 7.4:49.15 8.1:48.95
+expect painted: front
+key Return
+expect directive
+key 4
+key space
+until 300:00 later
+wait 0.4
+shot ownpeace5

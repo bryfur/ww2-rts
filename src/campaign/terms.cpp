@@ -111,7 +111,7 @@ void Campaign::handOver() {
                 a.start -= u.start, b.start += u.start;
                 int hq = -1;                                    // the nearest staff of its new army
                 for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].nation == h.to && hqs[k].level <= 2 && hqs[k].cell >= 0 && (hq < 0 || ground->metres(hqs[k].cell, u.cell) < ground->metres(hqs[size_t(hq)].cell, u.cell))) hq = int(k);
-                u.nation = h.to, u.hq = int16_t(hq), u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.held = false;
+                u.nation = h.to, u.hq = int16_t(hq), u.origin = -1, u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1, u.held = false;
             } else if (h.army == Terms::Keeps && left) goHome(u);
             else {                                              // sent home: neither killed nor taken, and the weapons stay where the land is
                 a.start -= u.start, disband(u);

@@ -946,6 +946,7 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (k.key >= app::Game::kStaffKey) put("staff:" + g.war->hqs[size_t(k.key - app::Game::kStaffKey)].name, x, y);
         else for (int i : k.units) if (g.war->friends(g.nation, g.war->units[size_t(i)].nation)) put("division:" + g.war->units[size_t(i)].name, x, y); else put(say("foe:%d", ++foes), x, y);
     }
+    if (aloft_ && g.war) for (auto& k : posts_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; !hot(x, y)) put("post:" + g.war->units[size_t(k.unit)].name, x, y);
     if (aloft_ && g.war) for (auto& k : g.seaCounters) if (const float x = (k.x0 + k.x1) / 2, y = (k.y0 + k.y1) / 2; !hot(x, y)) put("sea:" + g.war->sea.squadrons[size_t(k.squadron)].name, x, y);
     for (auto& o : g.others) if (const app::Stand* s = stand(g, o.stand); s && s->before && size_t(o.mark.company) < s->before->companies.size()) {
         const float x = (o.mark.x0 + o.mark.x1) / 2, y = (o.mark.y0 + o.mark.y1) / 2;

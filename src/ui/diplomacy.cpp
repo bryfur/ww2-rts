@@ -160,7 +160,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
-            rows.push_back({"", d.title, 0, 21 * s, int(i), !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
+            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer it" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
         }
     }
     const auto tie = one ? p.wrap(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.wrap(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"So the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
@@ -197,9 +197,10 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             p.type(x, y + 14.5f * s, t, 13, kBlue);
             hots_.push_back({row, [this, k = r.deed] {
                 if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;
+                else if (deeds_[size_t(k)].paper) open_ = deeds_[size_t(k)].id, choice_ = -1, readTop_ = 0;
                 else deed_ = k, landTop_ = 0;
                 deedSaid_.clear(), sound::play(sound::Cue::Paper);
-            }, [this](int d) { landTop_ -= d * 2; }, "land:" + deeds_[size_t(r.deed)].id});
+            }, [this](int d) { landTop_ -= d * 2; }, deeds_[size_t(r.deed)].paper ? "land:paper" : "land:" + deeds_[size_t(r.deed)].id});
             continue;
         }
         if (!r.head.empty()) p.sign(x, y + 13 * s, r.head, 12, kFaint);

@@ -168,7 +168,9 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     if (!Campaign::playerDecides || !c.cabinets || !c.player || n == c.player || c.cabinets.power[c.player] < 0 || c.cabinets.power[n] < 0) return out;
     const states::States s = asSeen(c);
     const int me = c.cabinets.power[c.player], p = c.cabinets.power[n];
+    for (auto& t : s.talks()) if (!t.said && t.deal.by == p && t.deal.to == me) { Deed x; x.id = "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due), x.title = "It " + s.asks(t.deal), x.closed = "Answer by " + shortDay(t.due), x.paper = true; out.push_back(std::move(x)); }
     for (auto& d : s.deals(me, p)) {
+        if ((d.kind == states::Deal::Alliance || d.kind == states::Deal::Pact || d.kind == states::Deal::Peace) && std::any_of(s.talks().begin(), s.talks().end(), [&](auto& t) { return !t.said && t.deal.kind == d.kind && t.deal.by == p && t.deal.to == me; })) continue;       // it has offered that itself
         Deed x;
         x.id = idOf(d), x.title = titleOf(s, d), x.price = s.costOf(d), x.closed = s.asked(d);
         x.asks = !(d.kind == states::Deal::Vouch || d.kind >= states::Deal::Leave);

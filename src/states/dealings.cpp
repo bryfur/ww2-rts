@@ -711,7 +711,7 @@ std::string States::costOf(const Deal& d) const {
         const E& e = data->endings[size_t(d.question)];
         return "The war is over for us. " + (e.kind == E::Title ? "Peace, and " + him + " gets what it asked for: " + low(data->questions[size_t(e.question)].title) + "." : e.kind == E::Truce ? "Each stays where he stands, and our army goes home." : "Our army lays down its arms and goes into captivity, and the country is occupied.");
     }
-    case Deal::Renounce: return Him + " will trust us less" + (pledged(player, d.to, -1) >= kLoose ? ", and for half a year nobody will rely on our word" : "") + "." + (all.empty() ? "" : " So will " + all + ", to whom we have promised something.");
+    case Deal::Renounce: return Him + " will trust us less" + (all.empty() ? "" : ", and so will " + all + ", to whom we have promised something") + "." + (pledged(player, d.to, -1) >= kLoose ? " For half a year nobody will rely on our word." : "");
     default: return "";
     }
 }

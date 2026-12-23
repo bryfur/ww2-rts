@@ -21,7 +21,7 @@ struct Deed {
     std::string answer;                                         // "Probably no", and why, line by line; empty where nobody is asked
     std::vector<CountryPage::Line> why;
     std::string closed;                                         // why not today: "" it can be done
-    bool asks = false, could = false;                           // could: it is one of campaign::could()
+    bool asks = false, could = false, paper = false;            // could: it is one of campaign::could(). paper: it has proposed this itself; the id is that of the paper on his desk
 };
 std::vector<Deed> deeds(const Campaign& c, uint8_t nation);
 bool undertake(Campaign& c, uint8_t nation, const std::string& id, std::string* why = nullptr);

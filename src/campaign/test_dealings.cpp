@@ -74,7 +74,7 @@ struct Walk {
             last = "nothing";
             if (what < 62 && n != me && !c.nations[n].name.empty()) {
                 const auto l = deeds(c, n);
-                if (!l.empty()) if (const Deed& d = l[size_t(roll(int(l.size())))]; !d.could) {
+                if (!l.empty()) if (const Deed& d = l[size_t(roll(int(l.size())))]; !d.could && !d.paper) {
                     const auto& s = c.cabinets.states;
                     const size_t before = s.talks().size();
                     const bool ok = undertake(c, n, d.id);

@@ -18,26 +18,24 @@ wait 0.5
 try @read:away
 try @decide:later
 wait 0.3
-click @papers
-wait 0.4
-click @papers:next
-wait 0.6
-shot dealde1
-click @answer:1
-click @decide:yes
-expect answer 1: deal:
-wait 0.3
-try @decide:later
-try @read:away
-wait 0.3
 click @countries
 wait 1
 click @country:France
 expect country France
 wait 1
 shot dealde2
+click @land:paper
+wait 0.6
+shot dealde1
+click @answer:1
+wait 0.2
+click @decide:yes
+expect answer 1: deal:
+wait 1
+shot dealde3
 # A paper whose day is past does not lie there.
 key Escape
+wait 0.3
 key Escape
 wait 0.3
 key 4

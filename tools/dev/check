@@ -1,10 +1,11 @@
 #!/bin/bash
 # Build, then run every test at the same time (started half a second apart: ssh turns away many logins at once). Prints one line each, and the end of whatever failed.
+# While others work on fpga: AT=4 CPUS=2 tools/dev/check runs four at a time, on two threads each; takes half an hour.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1; }
 D=/home/bryan/ww2-data/${MAPS:-$(cat tools/dev/map)}   # the set of map files that belongs to this state of the code; MAPS=other tries another
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
-run() { local n=$1; shift; sleep 0.5; { local s=$SECONDS; $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; echo $((SECONDS - s)) > "$L/$n.took"; } & }
+run() { local n=$1; shift; sleep 0.5; while [ "$(jobs -rp | wc -l)" -ge "${AT:-99}" ]; do sleep 1; done; { local s=$SECONDS; $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; echo $((SECONDS - s)) > "$L/$n.took"; } & }
 for t in out/test_*; do LIMIT=$(case $t in */test_station|*/test_resolve|*/test_years|*/test_general|*/test_reload) echo 1500;; *) echo 600;; esac) run "$(basename "$t")" "$t"; done      # test_station: 168 s alone, over 300 beside the others on a busy night
 run battle out/battle --runs 200
 run maptest out/maptest $D/europe.map $D/europe.vec

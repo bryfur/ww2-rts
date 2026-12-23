@@ -123,7 +123,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
-        all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
+        all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll, u.spent, u.lay);
         all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.post, u.spare, u.origin, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
@@ -316,7 +316,7 @@ bool Campaign::sound() const {
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
     for (auto& u : units) ok &= cell(u.district) && cell(u.bound);
-    for (auto& u : units) ok &= cell(u.nosed) && u.weary >= 0 && u.weary <= 1000 && u.away >= 0 && u.away <= 1000 && u.nose >= 0 && u.nose <= 1000;
+    for (auto& u : units) ok &= cell(u.nosed) && u.spent >= 0 && u.spent <= 1000 && u.lay >= 0 && u.weary >= 0 && u.weary <= 1000 && u.away >= 0 && u.away <= 1000 && u.nose >= 0 && u.nose <= 1000;
     for (auto& h : hqs) ok &= cell(h.thin) && cell(h.chance) && h.duty < Duty::kDuties && h.wish < Hq::kWishes;
     for (size_t i = 0; i < earth.size(); ++i) ok &= on(earth[i].cell) && earth[i].nation < kNations && earth[i].made >= 0 && earth[i].made <= 1000 && (!i || earth[i - 1].cell < earth[i].cell);
     for (auto& f : forays) ok &= f.unit >= 0 && size_t(f.unit) < units.size() && on(f.cell);

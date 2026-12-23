@@ -7,6 +7,8 @@
 
 namespace campaign {
 
+constexpr float kFire = 1.6f;                                   // what a defence that can shoot costs whoever comes at it [ours, tried with kSpends in campaign.cpp]
+
 float Campaign::power(const Unit& u, bool attacking) const {
     const Type& t = types[size_t(u.type)];
     float f = float(u.men) / 1000 + float(u.guns) * 0.11f + float(u.tanks) * (attacking ? 0.045f : 0.025f);
@@ -135,7 +137,9 @@ void Campaign::fight() {
         for (size_t k = 0; k < defenders.size(); ++k) bombard(defenders[k], cell, units[size_t(attacks[a + k % (b - a)].second)].cell);
 
         // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
-        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(defence, attack * 3) * tempo;
+        // What the defence costs the attacker is what it has to shoot with, and how near the ground lets him come unseen by it. How deep it sits is in its own losses and in how long it holds, not once more in his.
+        const float fire = kFire * defence / std::max(1.0f, shield_) * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
+        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo;
         for (size_t k = 0; k < defenders.size(); ++k) {
             Unit& u = units[size_t(defenders[k])];
             float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());

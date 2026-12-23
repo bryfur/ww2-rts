@@ -99,6 +99,32 @@ int main(int, char** argv) {
         }
         check(median(days) >= 10 && median(days) <= 72, "three divisions against one, dug in: hours until it gives way", median(days));
     }
+    {   // What weeks of battle take a night does not give back; and men from the depots come to whoever lies out of the line by a railway.
+        Campaign c = land();
+        const int a = add(c, 1, 44, 20, 0), d = add(c, 2, 45, 20, 350), near = add(c, 1, 30, 26, 0), far = add(c, 1, 30, 43, 0);
+        c.seed = 5, c.begin();
+        for (int i : {near, far}) c.units[size_t(i)].men -= 3000, c.units[size_t(i)].held = true, c.units[size_t(i)].mission = Mission::Hold;
+        c.units[size_t(d)].mission = Mission::Hold;
+        const int fresh = c.heart(c.units[size_t(a)]);
+        int fought = 0;
+        while (c.hour < 24 * 10) { if (c.hour % 6 == 0 && fought < 60) c.order(a, Mission::Attack, 20 * 90 + 45), c.units[size_t(a)].nextIn = 0; c.step(); fought += c.units[size_t(a)].assault >= 0; if (fought >= 60) break; }
+        Unit& u = c.units[size_t(a)];
+        const int after = u.spent, men = u.men;
+        check(fought >= 40 && after >= fought * 3, "hours of attack leave something in a division: thousandths", after);
+        check(c.heart(u) <= fresh - after / 2 + 1, "and that much less is the most it can come back to", c.heart(u));
+        check(c.units[size_t(near)].men > 17700 - 3000 || c.hour < 72, "men from the depots come to one that lies by the railway", c.units[size_t(near)].men);
+        // Two days and a night in reach of the enemy: rested, and not whole.
+        for (int k = 0; k < 48; ++k) u.assault = -1, u.mission = Mission::Hold, u.held = true, c.step();
+        check(u.spent >= after - 24 && u.men <= men, "beside the enemy it stays as it is, and nobody joins it", u.spent);
+        // Taken out, thirty squares back.
+        u.cell = 26 * 90 + 20, u.path.clear(), u.next = u.target = -1;
+        const int skill = u.experience;
+        for (int k = 0; k < 24 * 14; ++k) c.step();
+        check(u.spent < std::max(1, after - 200), "two weeks out of the line give it back", u.spent);
+        check(u.men > men, "and its gaps are filled there", u.men - men);
+        check(u.experience < skill + 1, "by men who know less than those they replace", skill - u.experience);
+        check(c.units[size_t(far)].men <= 17700 - 3000, "nobody finds one that lies 140 km from any railway", c.units[size_t(far)].men);
+    }
     {   // Surrounded without stores: supply runs out and the division lays down its arms.
         Campaign c = land();
         int d = add(c, 2, 60, 12, 0);
@@ -945,9 +971,9 @@ int main(int, char** argv) {
             for (auto& v : bare->data->shells) v = 0;
             for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
             for (auto& v : bare->data->floor) v /= 1000;
-            // Against an enemy who stands. Three wars: in one of them chance weighs as much as the shells, and in the land they take it does in three.
+            // Against an enemy who stands. Six wars: in one of them chance weighs as much as the shells, and in the land they take it does in three.
             int full = 0, empty = 0, full2 = 0, empty2 = 0;
-            for (uint64_t seed = 1; seed <= 3; ++seed) {
+            for (uint64_t seed = 1; seed <= 6; ++seed) {
                 Campaign a = backed(shared, true), b = backed(bare, true);
                 a.seed = b.seed = seed;
                 for (auto& q : b.home.depot) q = {};

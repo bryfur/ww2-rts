@@ -173,6 +173,8 @@ struct Unit {                                                   // a division, o
     int16_t ammo = 1000, fuel = 1000;                           // as `supply`, which is food and fodder: 1000 is all its columns carry
     int16_t formation = -1;                                     // in the economy that raised it
     int32_t toll = 0;                                           // men lost since the economy last counted
+    int16_t spent = 0;                                          // what weeks of battle have left in its men, horses and engines, thousandths: half of it is off the most cohesion it can have. Fatigue is a matter of a night, this of weeks out of the line
+    int16_t lay = 0;                                            // hours it has lain out of the line
     int32_t stand = -1;                                         // its place on a line he has drawn for its army, until it has got there: on foot, in a train, or put off one early
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
     int32_t fresh = -1;                                         // the hour it was ready, while it waits for the player to give it to somebody: waits.cpp

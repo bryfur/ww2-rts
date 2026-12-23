@@ -220,6 +220,13 @@ void Campaign::allies() {
     std::erase_if(overseas, [&](const Overseas& f) { return f.over && f.bound.empty() && (f.hq < 0 || under_[size_t(f.hq)].empty()); });
 }
 
+// The hour in which the next of its divisions that could go is trained, -1: none is under way.
+int32_t Campaign::nextReady(uint8_t n) const {
+    int32_t next = -1;
+    for (auto& u : units) if (const Type& t = types[size_t(u.type)]; u.nation == n && u.state == State::Mobilising && u.ready > hour && u.ready < kNever && t.men >= 9000 && !t.local && t.kind != Type::Fortress && u.start * 100 >= t.men * kBar && u.experience >= kSchooled && (next < 0 || u.ready < next)) next = u.ready;
+    return next;
+}
+
 // Who begins, who sends more, and who is told why not.
 void Campaign::resolveAllies() {
     for (int i : at_war_) if (const auto n = uint8_t(i); !nations[n].fallen) {
@@ -258,7 +265,7 @@ void Campaign::resolveAllies() {
             if (n == player) { askPlayer(overseas[k], w); continue; }
             const bool told = std::any_of(events.begin(), events.end(), [&](const Event& e) { return e.what == Event::Arrives && e.nation == n && e.other == host && e.weight == 2; });
             const auto& port = sea.book->ports[size_t(r.to)];
-            if (!told) say(Event::Arrives, n, quayOf(port.at) >= 0 ? quayOf(port.at) : f.place, 2, city(n) + " sends an Expeditionary Force to " + the(nations[host].name) + " by " + port.name + (w.fit.empty() ? std::string(": first the depots, and the divisions as they are trained") : ": first the depots, and the first division about " + dateOf((hour + r.lands) / 24 + kFirst + kBase)), true).other = host;
+            if (!told) say(Event::Arrives, n, quayOf(port.at) >= 0 ? quayOf(port.at) : f.place, 2, city(n) + " sends an Expeditionary Force to " + the(nations[host].name) + " by " + port.name + (w.fit.empty() && nextReady(n) < 0 ? std::string(": first the depots, and the divisions as they are trained") : ": first the depots, and the first division about " + dateOf((std::max(hour + (kFirst + kBase) * 24, w.fit.empty() ? nextReady(n) : hour) + r.lands) / 24)), true).other = host;
             continue;
         }
         if (n == player) askPlayer(overseas[k], w);
@@ -373,8 +380,7 @@ void Campaign::answerAlly(Overseas& f) {
             const Type& k = types[size_t(u.type)];
             fit += !k.local && k.kind != Type::Fortress && k.men >= 9000 && u.men * 100 >= k.men * kBarPressed && u.experience >= kSchooled;
         }
-        int32_t next = -1;                                      // when the next of its divisions is trained
-        for (auto& u : units) if (u.nation == n && u.state == State::Mobilising && u.ready > hour && u.ready < kNever && u.start * 100 >= types[size_t(u.type)].men * kBar && u.experience >= kSchooled && types[size_t(u.type)].men >= 9000 && (next < 0 || u.ready < next)) next = u.ready;
+        const int32_t next = nextReady(n);
         const int spare_ = std::max(0, fit - std::max(0, w.keep - kKeepsPressed) / 10), room_ = std::max(0, (std::min(w.want, w.harbours) - w.there - w.coming) / 10), give = std::min({spare_, room_, 3});
         if (w.lost) t += " sends no more: the front is lost.";
         else if (w.word < 10) t += " sends nobody: it has promised us nothing.";

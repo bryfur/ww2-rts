@@ -962,6 +962,7 @@ private:
     void keepWord(Overseas& f);
     float landed(const Overseas& f) const;
     int beside(const Overseas& f) const;
+    int32_t nextReady(uint8_t nation) const;
     // station.cpp
     void stationed();                                           // hourly, if anybody is out
     // The one place that says what a division of his is in peace, and where it belongs: nobody else sets afoot, lodged, tents, district, bound, leaves or parts.

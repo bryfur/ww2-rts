@@ -10,7 +10,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 wait 0.3
-days 196:00
+days 198:00
 expect chancellery: Paris asks for .*
 wait 1
 shot askparis1

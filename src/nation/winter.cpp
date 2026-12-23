@@ -122,7 +122,7 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
             for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(kinds.begin(), kinds.end(), d.designs[i].kind) != kinds.end() && e.policy.mix[i] > 0) keys.push_back({"mix." + d.designs[i].id, 170});
             return keys;
         };
-        q.from = guns ? (own ? "Army Ordnance Office" : "Ordnance") : own ? "Air Ministry" : "Ministry of Air", q.title = guns ? "Guns for the front, or for the cities" : "Fighters or bombers";
+        q.from = guns ? (own ? "Army Ordnance Office" : "Ordnance") : "Air Ministry", q.title = guns ? "Guns for the front, or for the cities" : "Fighters or bombers";
         q.text = guns ? "The same works bore them. The army asks for field guns; the cities ask who will shoot at the bombers." : "The works can be laid out for more of the one. For two months they then make fewer of both.";
         offer("As planned", {});
         offer(guns ? "Field guns" : "Fighters", models(guns ? std::initializer_list<Kind>{FieldGun, HeavyHowitzer} : std::initializer_list<Kind>{Fighter, Heavyfighter}), guns ? "kind.field_gun" : "kind.fighter");

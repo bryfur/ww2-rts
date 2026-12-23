@@ -99,6 +99,7 @@ private:
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
     bool details_ = false, shown_ = false;
+    bool blind_ = false;                                        // a script goes on without a new picture of the land; the interface over it is drawn all the same
     Clock::time_point last_{};
     double told_ = 0;                                   // when `targets` was written
     void tell();
@@ -154,13 +155,15 @@ void App::render(float dt, bool text) {
     models_.begin(float(Camera::pixel(h)));
     for (auto& l : layers_) l->update(v, game_), part();
     models_.end();
-    terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
+    if (!blind_) terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows"), part();
 
     const bool many = opt_.samples > 1;
-    gpu_.pass({.colour = many ? &colour_ : &hdr_, .resolve = many ? &hdr_ : nullptr, .depth = &depth_, .far = 0});
-    terrain_.draw([&] { models_.draw(terrain_.land()); for (auto& l : layers_) l->draw(v, game_); });
-    gpu_.endPass();
+    if (!blind_) {
+        gpu_.pass({.colour = many ? &colour_ : &hdr_, .resolve = many ? &hdr_ : nullptr, .depth = &depth_, .far = 0});
+        terrain_.draw([&] { models_.draw(terrain_.land()); for (auto& l : layers_) l->draw(v, game_); });
+        gpu_.endPass();
+    }
     gpu_.stamp("land"), part();
 
     gpu_.pass({.colour = &gpu_.target, .clear = false});
@@ -308,7 +311,9 @@ int App::play() {                                       // sixty frames to the s
         else move(1 / 60.0);
         render(1 / 60.0f, true);
     };
-    p.run = [&](double s) { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) frame(true); };
+    // WW2_EVERY=10: while a script lets time go by, the land is drawn every tenth time only. For machines with a small graphics chip; every picture it takes is whole.
+    const int every_ = std::max(1, std::atoi(std::getenv("WW2_EVERY") ? std::getenv("WW2_EVERY") : "1"));
+    p.run = [&, every_, k = 0](double s) mutable { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) blind_ = k++ % every_ != 0, frame(true); blind_ = false; };
     p.send = [&](const SDL_Event& e) { event(e, quit); };
     p.shot = [&](const std::string& n) {
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in

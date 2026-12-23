@@ -1,6 +1,6 @@
 // His army in peace (station.cpp) under any orders in any order: garrisons, fronts, lines, plans, call-ups, stand-downs, letting go, saving and loading, and days that pass. After each
 // quiet stretch the same questions: with nobody called up every division has the men of peace and no more; whoever has no front and no garrison under way is at home; nobody is on his
-// way for ever; a post belongs to a front. Needs the map: WW2_DATA.   test_peacewalk [SEED [STEPS]]
+// way for ever; a post belongs to a front. Needs the map: WW2_DATA.   test_peacewalk [SEED [STEPS [COUNTRY...]]]
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -40,7 +40,7 @@ struct Walk {
         if (std::getenv("WW2_TRACE")) for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && u.peace > 0 && u.post < 0 && !u.spare && u.afoot) {        // where it goes in the next days
             Campaign t = c;
             tell("      %s, to %s:", u.name.c_str(), c.place(u.camp).c_str());
-            for (int h = 0; h < 60; ++h) { const Unit& v = t.units[i]; tell(" %d/%d/%d/%zu/%d/%d", v.cell, v.next, v.gone, v.path.size(), int(v.train), v.fatigue); t.step(); }
+            for (int h = 0; h < 60; ++h) { const Unit& v = t.units[i]; tell(" %d:%d/%d/%zu/t%d/p%d/s%d/a%d/l%d", t.hour % 24, v.cell, v.next, v.path.size(), int(v.train), v.post, v.spare, v.afoot, v.leaves ? t.hour - v.leaves : -1); t.step(); }
             out += "\n";
             break;
         }
@@ -117,7 +117,7 @@ struct Walk {
             if (c.war(me) || c.called(me) >= 0) continue;
             std::string last;
             for (auto& t : did) last += (last.empty() ? "" : "; ") + t;
-            for (int k = 0; k < 40 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && !u.gone_() && u.leaves; }); ++k) c.step();       // the longest anybody may be on his way
+            for (int k = 0; k < 45 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && !u.gone_() && (u.leaves || (u.afoot && u.post < 0 && !u.spare)); }); ++k) c.step();       // the longest anybody may be on his way
             if (c.war(me) || c.called(me) >= 0 || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && u.dismissed; })) continue;
             ++quiet, questions(c, step, last);
         }
@@ -136,7 +136,9 @@ int main(int argc, char** argv) {
     if (!data || !world.open(std::string(data) + "/europe.map", std::string(data) + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
     auto ground = readGround(world, error);
     std::vector<Campaign> starts;
-    for (const char* who : {"France", "Germany"}) {
+    std::vector<std::string> whose{"France", "Germany"};
+    if (argc > 3) whose.assign(argv + 3, argv + argc);
+    for (auto& who : whose) {
         Campaign c;
         std::vector<std::string> notes;
         if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, "1936-01-01", who)) return printf("FAIL  %s\n", error.c_str()), 1;

@@ -188,6 +188,7 @@ void Campaign::barracks() {
             continue;
         }
         if (!u.peace) { disperse(u); continue; }
+        if (u.nation == player && u.camp >= 0 && u.cell != u.camp && u.inField() && passes(u.nation, owner[size_t(u.camp)])) put(int(&u - units.data()), u.camp), u.target = u.camp;        // after six weeks everybody has come home somehow
         u.dismissed = 0, u.ready = kNever, u.state = State::Mobilising, u.home = true, u.men = std::min(u.men, u.peace), u.dug = 0, u.mission = Mission::Stand, u.path.clear();
     }
 }

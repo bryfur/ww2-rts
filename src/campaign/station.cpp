@@ -195,8 +195,12 @@ void Campaign::stationed() {
         if (!stands || u.nextTarget >= 0) continue;
         if (u.state == State::Mobilising) { if (u.home) live(i, Life::SetsOut), travel(i, u.bound); else live(i, Life::AtWar); continue; }
         const bool long_ = u.leaves && hour > u.leaves + 40 * 24;             // by then everybody has come home somehow, on lorries or by ordinary trains
-        if (posted || (!long_ && (u.next >= 0 || !u.path.empty()))) continue;
+        if (posted) continue;
         const int to = u.bound >= 0 ? u.bound : u.camp;
+        if (!long_ && (u.next >= 0 || !u.path.empty())) {       // on foot. With a long way before it, it asks for a train again every morning
+            if (hour % 24 == 6 && to >= 0 && ground->apart(u.cell, to) > 2 * kWalk) entrain(i, to);
+            continue;
+        }
         if (!u.leaves) u.leaves = hour;                         // the way home begins
         if (to < 0 || !passes(u.nation, owner[size_t(to)])) { u.bound = u.cell, live(i, Life::Settles, -1, 1); continue; }           // that town is another country's by now
         const int far = ground->apart(u.cell, to);

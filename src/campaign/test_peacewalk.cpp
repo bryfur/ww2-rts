@@ -14,10 +14,16 @@ namespace {
 struct Walk {
     std::string out;
     int bad = 0;
+    std::vector<int> began, left;                               // [unit]: how often it has set out in this quiet stretch
     uint64_t r = 1;
     int roll(int n) { r ^= r << 13, r ^= r >> 7, r ^= r << 17; return int(r % uint64_t(std::max(1, n))); }
     template <class... T> void tell(const char* f, T... v) { char b[6000]; std::snprintf(b, sizeof b, f, v...), out += b; }
 
+    void day(Campaign& c) {
+        c.step();
+        began.resize(c.units.size()), left.resize(c.units.size());
+        for (size_t i = 0; i < c.units.size(); ++i) if (const int now = c.units[i].leaves; now != left[i]) began[i] += now > 0, left[i] = now;
+    }
     void questions(const Campaign& c, int step, const std::string& did) {
         const uint8_t me = c.player;
         int fat = 0, astray = 0, way = 0, post = 0, thin = 0;
@@ -31,16 +37,18 @@ struct Walk {
             const int was = fat + astray + way + post + thin;
             fat += u.men > u.peace;                             // reservists nobody has called, whom the economy has back
             thin += u.men * 10 < u.peace * 7;
-            way += u.bound >= 0 || u.leaves > 0;
+            // On its way it may be when the quiet comes to an end, for whatever began late; but not for more than 41 days, and nobody sets out again and again.
+            const bool under = u.leaves > 0 && c.hour < u.leaves + 41 * 24, again = i < began.size() && began[i] > 2;
+            way += (u.leaves > 0 && !under) || (u.bound >= 0 && !u.leaves) || again;
             post += posted && !front;
-            astray += !posted && (u.afoot || !u.home || c.ground->apart(u.cell, u.camp) > 5);
+            astray += !posted && !under && (u.afoot || !u.home || c.ground->apart(u.cell, u.camp) > 5);
             if (fat + astray + way + post + thin > was && who.size() < 300) who += " [" + u.name + " at " + c.place(u.cell) + ", camp " + c.place(u.camp) + ", men " + std::to_string(u.men) + "/" + std::to_string(u.peace) + ", state " + std::to_string(int(u.state)) + " afoot " + std::to_string(u.afoot) + " home " + std::to_string(u.home) + " post " + std::to_string(u.post) + " bound " + std::to_string(u.bound) + " train " + std::to_string(int(u.train)) + " target " + c.place(u.target) + " path " + std::to_string(u.path.size()) + " lodged " + std::to_string(u.lodged) + " leaves " + std::to_string(u.leaves ? u.leaves - c.hour : 0) + " dismissed " + std::to_string(u.dismissed ? u.dismissed - c.hour : 0) + "]";
         }
         if (fat + astray + way + post + thin == 0) return;
         if (std::getenv("WW2_TRACE")) for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && u.peace > 0 && u.post < 0 && !u.spare && u.afoot) {        // where it goes in the next days
             Campaign t = c;
             tell("      %s, to %s:", u.name.c_str(), c.place(u.camp).c_str());
-            for (int h = 0; h < 60; ++h) { const Unit& v = t.units[i]; tell(" %d:%d/%d/%zu/t%d/p%d/s%d/a%d/l%d", t.hour % 24, v.cell, v.next, v.path.size(), int(v.train), v.post, v.spare, v.afoot, v.leaves ? t.hour - v.leaves : -1); t.step(); }
+            for (int h = 0; h < 240; ++h) { if (h > 40 && t.hour % 24 != 7 && t.hour % 24 != 12) { t.step(); continue; } const Unit& v = t.units[i]; tell(" %d:%d/%d/%zu/t%d/p%d/s%d/a%d/l%d", t.hour % 24, v.cell, v.next, v.path.size(), int(v.train), v.post, v.spare, v.afoot, v.leaves ? t.hour - v.leaves : -1); t.step(); }
             out += "\n";
             break;
         }
@@ -110,14 +118,15 @@ struct Walk {
             // A quiet stretch: everybody home, or the fronts stay.
             if (roll(3)) for (size_t q = 0; q < c.hqs.size(); ++q) if (c.hqs[q].nation == me && (c.painted(c.hqs[q]) || c.hqs[q].orderIn >= 0)) c.releaseHq(int(q));
             c.standDown(me);
-            for (int k = 0; k < 45 * 24 && !c.war(me); ++k) c.step();
+            began.clear(), left.clear();
+            for (int k = 0; k < 45 * 24 && !c.war(me); ++k) day(c);
             for (int k = 0; k < 6 && c.called(me) >= 0 && !c.war(me); ++k) { c.standDown(me); for (int e = 0; e < 22 * 24 && !c.war(me); ++e) c.step(); }          // his own government has called somebody meanwhile
             if (c.war(me) || c.called(me) >= 0) continue;
             for (int k = 0; k < 30 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && u.dismissed; }); ++k) c.step();
             if (c.war(me) || c.called(me) >= 0) continue;
             std::string last;
             for (auto& t : did) last += (last.empty() ? "" : "; ") + t;
-            for (int k = 0; k < 45 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && !u.gone_() && (u.leaves || (u.afoot && u.post < 0 && !u.spare)); }); ++k) c.step();       // the longest anybody may be on his way
+            for (int k = 0; k < 45 * 24 && !c.war(me) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && !u.gone_() && (u.leaves || (u.afoot && u.post < 0 && !u.spare)); }); ++k) day(c);       // the longest anybody may be on his way
             if (c.war(me) || c.called(me) >= 0 || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && u.dismissed; })) continue;
             ++quiet, questions(c, step, last);
         }

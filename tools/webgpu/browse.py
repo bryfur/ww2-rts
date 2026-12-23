@@ -19,12 +19,13 @@ a.add_argument("--map", default=os.environ.get("WW2_DATA", str(pathlib.Path.home
 a.add_argument("--quiet-first", action="store_true", help="no sound before a click or a key, as in a browser as delivered")
 a.add_argument("--nvidia", action="store_true", help="what an NVIDIA card on Linux needs without a screen")
 a.add_argument("--line", type=float, default=0, help="as if over the internet: megabits a second")
-a.add_argument("--url", help="a server that runs already, instead of one of our own: https://...")
+a.add_argument("--url", help="a server that runs already, instead of one of our own: https://... If it asks for a name and a password: WW2_WEB_USER and WW2_WEB_PASSWORD in the environment")
 a.add_argument("--patience", type=float, default=180)
 a = a.parse_args()
 a.out.mkdir(parents=True, exist_ok=True)
 w, h = map(int, a.size.split("x"))
 browser = os.environ.get("CHROMIUM") or sorted(glob.glob(str(pathlib.Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux64/chrome")))[-1]
+login = {"username": os.environ["WW2_WEB_USER"], "password": os.environ.get("WW2_WEB_PASSWORD", "")} if os.environ.get("WW2_WEB_USER") else None
 flags = ["--enable-unsafe-webgpu", "--mute-audio"] + ([] if a.quiet_first else ["--autoplay-policy=no-user-gesture-required"])
 flags += ["--use-webgpu-adapter=swiftshader"] if a.software else ["--use-angle=vulkan", "--ignore-gpu-blocklist"] + ([] if a.nvidia else ["--enable-features=Vulkan"])
 import signal; signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))         # so that the browser and the server end with us
@@ -55,7 +56,7 @@ def memory(cdp):
     return ", ".join(f"{k} {v[0]} resident ({v[1]} its share)" for k, v in out.items())
 try:
     with sync_playwright() as p, tempfile.TemporaryDirectory() as home:
-        c = p.chromium.launch_persistent_context(home, executable_path=browser, headless=True, args=flags, viewport={"width": w, "height": h}, device_scale_factor=a.density)
+        c = p.chromium.launch_persistent_context(home, executable_path=browser, headless=True, args=flags, viewport={"width": w, "height": h}, device_scale_factor=a.density, http_credentials=login)
         cdp = c.browser.new_browser_cdp_session() if c.browser else None
         page = c.pages[0]
         page.add_init_script(path=str(here / "hear.js"))

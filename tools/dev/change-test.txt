@@ -27,11 +27,13 @@ no @build:stop:3
 shot change2
 click @build:away
 clear
-days 1512:00
+days 1511:50
 expect finished: [0-9]+th Armoured Division is ready
 shot change3
 click @wire
 wait 2
+click @division:5th_Armoured_Division
+wait 0.5
 shot change4
 days 1700:00
 try @decide:later

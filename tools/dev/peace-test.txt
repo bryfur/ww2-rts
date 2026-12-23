@@ -73,8 +73,9 @@ shot peace5
 # March: Germany marches into the Rhineland. He mobilises, and the reservists come to their divisions on the border.
 key Escape
 try @menu:Carry_on
-days 1743:00
-until 1750:00 later
+days 1700:00
+until 1745:00 later
+until 1745:00 later
 try @papers
 wait 0.5
 meet @answer:3

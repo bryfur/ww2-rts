@@ -12,7 +12,7 @@ constexpr int kDay = 24, kStill = 100;                          // Unit::dug fro
 constexpr int kQuietDays = 5;                                   // so long nobody has moved or fought before an army calls its front quiet
 constexpr int kMost[] = {300, 1000, 200, 200, 200};             // by Duty: field works beyond which it does not build
 constexpr float kBuild[] = {2.5f, 8.0f, 1.2f, 1.2f, 0.8f};     // thousandths a day, of a division of 15,000
-constexpr int kTiresIn[] = {2, 4, -3, 6, -12}, kTiresOut[] = {1, 3, -2, 1, -20};        // in the line, and behind it
+constexpr int kTiresIn[] = {2, 3, -2, 5, -12}, kTiresOut[] = {1, 2, -2, 1, -20};        // in the line, and behind it
 constexpr int kTeaches = 700, kTeachesPatrol = 560;             // experience beyond which there is nothing to learn so
 constexpr int kSchool = 333, kLeave = 100;                      // of a division in the line, thousandths of its men that are away
 constexpr int kCompany = 120, kBattalion = 700;                 // who goes on a raid
@@ -90,17 +90,32 @@ void Campaign::school(int i, bool winter) {
     const bool touched = faced(u), crew = types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local;
     const int k = int(d);
     // Works belong to the square. Before concrete of peace there is less to do, and in January and February the ground is frozen: half.
+    auto build = [&](int cell, float part, int purpose) {
+        const float rate = kBuild[k] * part * float(u.men) / 15000 * (fort(cell) >= 60 ? 0.5f : 1.0f) * (winter ? 0.5f : 1.0f);
+        auto it = std::lower_bound(earth.begin(), earth.end(), cell, [](const Earth& e, int c) { return e.cell < c; });
+        const int now = it != earth.end() && it->cell == cell ? it->made : 0, n = now < kMost[k] ? std::min(kMost[k] - now, draw(rate, i, purpose)) : 0;
+        if (n <= 0) return;
+        if (it == earth.end() || it->cell != cell) it = earth.insert(it, {cell, owner[size_t(cell)], 0});
+        it->made = int16_t(it->made + n);
+    };
     if (friends(u.nation, owner[size_t(u.cell)])) {
-        const float rate = kBuild[k] * float(u.men) / 15000 * (fort(u.cell) >= 60 ? 0.5f : 1.0f) * (winter ? 0.5f : 1.0f);
-        auto it = std::lower_bound(earth.begin(), earth.end(), u.cell, [](const Earth& e, int c) { return e.cell < c; });
-        const int now = it != earth.end() && it->cell == u.cell ? it->made : 0;
-        if (const int n = now < kMost[k] ? std::min(kMost[k] - now, draw(rate, i, 220)) : 0; n > 0) {
-            if (it == earth.end() || it->cell != u.cell) it = earth.insert(it, {u.cell, owner[size_t(u.cell)], 0});
-            it->made = int16_t(it->made + n);
+        build(u.cell, 1, 220);
+        // Beside its own square two of those about it where nobody of ours lies, at half the pace: the ones that border on somebody else's land first, and when wire and mines are laid there,
+        // a second position behind. They hold up whoever comes that way, and are ready for whoever of ours is sent into them.
+        int next[2] = {-1, -1}, least[2] = {9999, 9999};
+        for (int d = 0; d < 8 && !crew; ++d) if (const int c = ground->step(u.cell, d); c >= 0 && ground->land[size_t(c)] && friends(u.nation, owner[size_t(c)])) {
+            bool edge = false, held = false;
+            for (int e = 0; e < 8 && !edge; ++e) if (const int o = ground->step(c, e); o >= 0) edge = ground->land[size_t(o)] && owner[size_t(o)] && !friends(u.nation, owner[size_t(o)]);
+            for (int j : at(c)) held |= friends(u.nation, units[size_t(j)].nation);
+            if (held) continue;
+            const int m = made(c, u.nation) + (edge ? 0 : 350);
+            if (m < least[0]) next[1] = next[0], least[1] = least[0], next[0] = c, least[0] = m;
+            else if (m < least[1]) next[1] = c, least[1] = m;
         }
+        for (int s = 0; s < 2; ++s) if (next[s] >= 0) build(next[s], 0.5f, 222 + s);
     }
     u.weary = int16_t(std::clamp(u.weary + (touched ? kTiresIn : kTiresOut)[k] + (winter && touched && d != Duty::Rest ? 2 : 0), 0, 900));
-    const float learns = d == Duty::Train ? float(kTeaches - u.experience) / 140 * (touched ? 1.0f : 1.4f) * (crew ? 0.5f : 1.0f) : d == Duty::Patrol && touched && u.experience < kTeachesPatrol ? 0.5f : 0.0f;
+    const float learns = d == Duty::Train ? float(kTeaches - u.experience) / 140 * (touched ? 0.6f : 1.3f) * (crew ? 0.5f : 1.0f) : d == Duty::Patrol && touched && u.experience < kTeachesPatrol ? 0.5f : 0.0f;
     if (learns > 0) u.experience = int16_t(u.experience + draw(learns, i, 221));
     if (d == Duty::Train && u.ammo > 400) u.ammo = int16_t(std::max(400, u.ammo - 12));       // live firing; the depots make it up as they can
     const int nose = !touched ? 0 : d == Duty::Patrol ? 1000 : 200;
@@ -120,6 +135,7 @@ void Campaign::calmly() {
         Unit& u = units[i];
         if (u.gone_()) continue;
         const bool lies = war(u.nation) && !quiet_[u.nation] && still(u);
+        if (!earth.empty() && u.inField() && u.next < 0 && u.assault < 0 && war(u.nation)) if (const int ready = made(u.cell, u.nation); u.dug < ready) u.dug = int16_t(std::min(ready, u.dug + 150));        // trenches that are there need only be manned
         if (!lies) {
             // Attacked, or on the march: whoever is at school or on leave comes up within a day; a front that moves again ends the waiting.
             u.away = int16_t(std::max(0, u.away - 28));

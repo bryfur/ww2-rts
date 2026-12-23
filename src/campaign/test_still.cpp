@@ -63,24 +63,40 @@ int main(int argc, char** argv) {
             Campaign::Calm k;
             for (int h : armies(c, fr)) if (const auto q = c.calm(h); q.faced) k.divisions += q.faced, k.made += q.made * q.faced, k.heart += q.heart * q.faced, k.skill += q.skill * q.faced, k.nose += q.nose * q.faced, k.named += q.named, k.foes += q.foes;
             printf("%-7s | %5d %5d %5d %4d %2d/%2d |", kName[d], k.made / k.divisions, k.heart / k.divisions, k.skill / k.divisions, k.nose / k.divisions, k.named, k.foes);
+            if (d && argc > 5) {                                // the same positions and the same Germans for all: what his men have become, laid upon the war in which they did nothing
+                Campaign same = base;
+                run(same, weeks * 7);
+                for (size_t i = 0; i < same.units.size() && i < c.units.size(); ++i) if (Unit &u = same.units[i], &v = c.units[i]; u.nation == fr && u.id == v.id && !u.gone_() && !v.gone_()) u.experience = v.experience, u.cohesion = v.cohesion, u.weary = v.weary, u.away = v.away, u.nose = v.nose, u.men = v.men, u.ammo = v.ammo;
+                std::erase_if(same.earth, [&](auto& e) { return e.nation == fr; });
+                for (auto& e : c.earth) if (e.nation == fr) same.earth.push_back(e);
+                std::sort(same.earth.begin(), same.earth.end(), [](auto& a, auto& b) { return a.cell < b.cell; });
+                c = std::move(same);
+            }
             for (int way = 0; way < 2; ++way) {
                 double own = 0, his = 0, land = 0;
                 std::string each;
                 for (uint64_t seed = 1; seed <= uint64_t(seeds); ++seed) {
                     const double was_ = land;
                     Campaign a = c;
-                    a.player = 0, a.seed = seed;                // nobody waits for anybody any more: the staffs, and one order
+                    a.player = 0, a.seed = seed;                // so that he can give the Germans an order
                     const uint8_t by = way ? fr : de, of = way ? de : fr;
                     std::vector<std::pair<int, int>> near;
                     auto town = [&](const char* name) { for (auto& t : a.ground->cities) if (t.name == name) return t.cell; printf("no town %s\n", name); return -1; };
                     const int goals[2] = {town(way ? "Saarbr\u00fccken" : "Metz"), town(way ? "Kaiserslautern" : "Strasbourg")};
                     const std::vector<uint8_t> was = a.owner;
                     const int own0 = a.nations[fr].dead + a.nations[fr].prisoners, his0 = a.nations[de].dead + a.nations[de].prisoners;
-                    std::vector<std::pair<int, int>> who;       // the armies of the attacker nearest to the two places
-                    for (int h : armies(a, by)) { const int m = std::min(a.ground->apart(a.hqs[size_t(h)].cell, goals[0]), a.ground->apart(a.hqs[size_t(h)].cell, goals[1])); who.push_back({m, h}); }
+                    std::vector<std::pair<int, int>> who;       // the armies of the attacker with the most divisions in the line
+                    for (int h : armies(a, by)) who.push_back({-a.calm(h).faced, h});
                     std::sort(who.begin(), who.end());
-                    for (size_t i = 0; i < 3 && i < who.size(); ++i) { Directive o; o.stance = Stance::Attack, o.objective = goals[i % 2]; const Reply r = a.direct(who[i].second, o); if (!r && seed == 1) printf(" [%s: %s]", a.hqs[size_t(who[i].second)].name.c_str(), words(r.answer)); }
-                    run(a, 10);
+                    const size_t many = argc > 6 ? size_t(atoi(argv[6])) : 3;
+                    for (size_t i = 0; i < many && i < who.size(); ++i) { Directive o; o.stance = Stance::Attack, o.objective = goals[i % 2]; const Reply r = a.direct(who[i].second, o); if (seed == 1 && (!r || !d)) printf(" [%s: %s, odds %d]", a.hqs[size_t(who[i].second)].name.c_str(), words(r.answer), r.odds); }
+                    const int left0 = a.hour;
+                    a.player = fr;                               // the others of his armies hold what they have, as if he were not there
+                    std::map<int, int> first;
+                    for (int n = 0; n < 240; ++n) {
+                        a.step();
+                        if (seed <= 2 && std::getenv("FIGHTS")) for (auto& u : a.units) if (u.inField() && u.assault >= 0 && !first[u.assault]++) for (int j : a.at(u.assault)) { const Unit& v = a.units[size_t(j)]; if (a.enemies(u.nation, v.nation)) printf("\n      +%3d h %s against %s, made %d fort %d dug %d skill %d heart %d men %d", a.hour - left0, u.name.c_str(), v.name.c_str(), a.made(v.cell, v.nation), a.fort(v.cell), v.dug, v.experience, v.cohesion, v.men); }
+                    }
                     own += a.nations[fr].dead + a.nations[fr].prisoners - own0, his += a.nations[de].dead + a.nations[de].prisoners - his0;
                     for (int q : a.ground->landCells) land += was[size_t(q)] == of && a.owner[size_t(q)] == by;
                     each += " " + std::to_string(int(land - was_));

@@ -24,7 +24,7 @@ namespace campaign {
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
 constexpr int kCell = 8000;                                     // metres
 enum class Land : uint8_t { Sea, Plain, Wood, Marsh, Hills, Mountain };
-constexpr float kField = 0.7f;                                  // what field works that are finished add to a defender's ground, beside 0.5 for men dug in and 2 for concrete of peace. Ours
+constexpr float kField = 1.0f;                                  // what field works that are finished add to a defender's ground, beside 0.5 for men dug in and 2 for concrete of peace. Ours
 // Directions, anticlockwise from east. The opposite of d is d ^ 4.
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 

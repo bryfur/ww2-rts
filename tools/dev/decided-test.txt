@@ -1,0 +1,32 @@
+# start: WW2_LED=1 --front
+# He is taken to a fight and leaves it to its staff: attacks go in, something is settled before the evening, and a slip says what, what it cost both sides and what decided it. He stays, hears the next, and leaves.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+clear
+shot decided1
+pace 300
+meet @lead:good
+expect lead: so far\. (They gave up their line|The place is|.* has taken the place|We stand on the place|The day is over).*of ours are lost, about .* of theirs\..*
+wait 1
+shot decided2
+click @lead:good
+wait 1
+no @lead:good
+meet @lead:good
+wait 1
+shot decided3
+click @lead:back
+wait 4
+shot decided4
+no @lead:good
+expect lead: so far\. .*

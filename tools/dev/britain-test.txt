@@ -25,6 +25,8 @@ key space
 until 760:00
 wait 0.3
 key e
+wait 0.4
+click @build:books
 wait 0.8
 expect books of the United Kingdom
 shot britain1
@@ -44,5 +46,7 @@ click @save:1
 expect loaded
 wait 1
 key e
+wait 0.4
+click @build:books
 wait 0.6
 shot britain3

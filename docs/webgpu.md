@@ -126,4 +126,6 @@ The rest, 125 MB of models and weather, comes in the 30 seconds after. A war by 
 - **Programs' options that wait for the graphics card**, `--shot`, `--bench` and `--play`, do not work in a page. `tools/webgpu/browse.py` stands in.
 - **Pictures**: drawn in software, Vulkan's and WebGPU's are equal to the last pixel (`tools/dev/webgpu-test`, part of `tools/dev/check`). On the Radeon 0.16 % of the pixels differ, by 2 steps of 255 at most.
 - **A lost connection** ends the game with a message; what was not saved is gone.
-- **Nothing of this has been put on a real server**, and the credits do not show in the page yet.
+- **It is hosted** since 22 December 2026: https://ww2.bryteserve.net, for the owner's own networks only. The container `ww2-web` (caddy:2) on fpga gives out `~/ww2-web`; Caddy on Tower has the certificate and passes
+  that name on. Behind a password it is open to the world at https://ww2.brytesys.net, through Caddy on the AWS box. A new release: `tools/dev/release-web`, which builds, tries it before anybody sees it, and keeps the one before. By hand: `tools/dev/build-web`, then on fpga `tools/webgpu/host ~/ww2-data/$(cat tools/dev/map) --models PACK && docker restart ww2-web`. After a new map `tools/webgpu/less DIR` first. Old releases stay
+  until somebody deletes their folder. `browse.py --url https://ww2.bryteserve.net/ --script FILE` plays it from another machine: the title 6 to 8 seconds after the first call, over the house's network.

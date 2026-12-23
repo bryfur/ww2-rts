@@ -32,6 +32,7 @@ Directive Ui::directive(const app::Game& g, int hq) const {
     if (auto it = pencils_.find(hq); it != pencils_.end()) return it->second;
     const Hq& q = g.war->hqs[size_t(hq)];
     if (q.held) return q.order;
+    if (q.prepared) return q.plan_;                             // of peace, for the war it waits for
     Directive d;
     d.stance = q.stance;
     if (q.plan == Hq::Drive || q.plan == Hq::Trap || q.plan == Hq::Broad || q.plan == Hq::Strike) d.stance = Stance::Attack, d.objective = q.objective;
@@ -43,6 +44,11 @@ Directive Ui::directive(const app::Game& g, int hq) const {
 }
 Directive& Ui::pencil(const app::Game& g, int hq) {
     course_ = -1;
+    for (auto it = pencils_.begin(); it != pencils_.end();) {   // for a whole group it takes the place of what its armies had in pencil
+        bool under = false;
+        for (int up = g.war->hqs[size_t(it->first)].parent, n = 0; up >= 0 && n < 8; up = g.war->hqs[size_t(up)].parent, ++n) under |= up == hq;
+        it = under && g.war->hqs[size_t(hq)].level > 2 ? pencils_.erase(it) : std::next(it);
+    }
     auto it = pencils_.find(hq);
     return it != pencils_.end() ? it->second : pencils_[hq] = directive(g, hq);
 }
@@ -86,10 +92,12 @@ void Ui::bounds(const app::Game& g, int hq, Directive& d, double wide) const {
 void Ui::setStance(app::Game& g, Stance s) {
     const int h = openHq(g);
     if (h < 0) return;
+    remember();
     Directive& d = pencil(g, h);
     d.stance = s;
     if (s != Stance::Attack) d.objective = -1, d.axis.clear(), d.left.clear(), d.right.clear();
     if (!lined(s)) d.line.clear();
+    if (s != Stance::Hold) d.against = 0, d.from = d.to = -1;
     tool_ = s == Stance::Attack && d.objective < 0 ? Tool::WarAttack : Tool::None;
 }
 std::string Ui::sentence(const app::Game& g, const Directive& d) const {
@@ -103,6 +111,10 @@ std::string Ui::sentence(const app::Game& g, const Directive& d) const {
         return s + ".";
     }
     case Stance::Hold: case Stance::Delay: case Stance::Withdraw: {
+        if (d.stance == Stance::Hold && d.against) {            // Z: front.cpp
+            const auto l = c.stretch(g.nation, d);
+            return l.empty() ? "Hold the front." : "Hold the front from " + point(c.place(l.front().front())) + " to " + point(c.place(l.back().back())) + ", wherever it moves.";
+        }
         const char* what = d.stance == Stance::Hold ? "Hold" : d.stance == Stance::Delay ? "Give ground slowly, back to" : "Go back at once to";
         if (d.line.empty()) return d.stance == Stance::Hold ? "Hold where it stands." : d.stance == Stance::Delay ? "Give ground slowly." : "Go back to its next line.";
         return std::string(what) + " the line from " + point(c.place(d.line.front())) + " to " + point(c.place(d.line.back())) + ".";
@@ -124,9 +136,13 @@ bool Ui::sign(app::Game& g) {
     Campaign& c = *g.war;
     Reply r;
     std::string what;
+    bool begins = false;                                        // with the war, and not before
     if (auto it = pencils_.find(h); it != pencils_.end()) {
+        const bool attack = it->second.stance == Stance::Attack;
+        catchUp(g, h, it->second);
         r = c.direct(h, it->second), what = sentence(g, it->second);
-        if (r) pencils_.erase(it);
+        if (r) pencils_.erase(it), undo_.clear();
+        begins = !c.war(g.nation) && attack;
     } else if (course_ >= 0 && courseOf_ == h) {
         r = c.approve(h, courseCopy_), what = courseCopy_.name + ".";
         if (r) course_ = -1;
@@ -134,7 +150,7 @@ bool Ui::sign(app::Game& g) {
     if (!r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return true; }
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
-    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what, 0, 1, true, b.at});
+    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins with that war." : ""), 0, 1, true, b.at});
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -142,6 +158,7 @@ bool Ui::sign(app::Game& g) {
 // ---- Divisions -----------------------------------------------------------------------------------------------------
 void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
     Campaign& c = *g.war;
+    if (m != Mission::Attack && lodge(g, at)) return;           // in peace: another garrison, on a slip of its own
     const int cell = c.ground->cellAt(at.x, at.y);
     int sent = 0, asked = 0;
     std::string sea;
@@ -153,7 +170,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         int to = cell;
         if (cell >= 0 && m != Mission::Attack && !rail) for (int d = asked / 3; d > 0 && to == cell; d = 0) if (const int n = c.ground->step(cell, (asked / 3 - 1) % 8); n >= 0 && c.ground->land[size_t(n)]) to = n;
         ++asked;
-        const Reply r = rail ? c.entrain(k, to) : c.order(k, m, to);
+        const Reply r = rail ? c.byRail(k, to) : c.order(k, m, to);
         if (!r && r.answer == Answer::NoWay && to >= 0) { over.push_back(k); continue; }       // over the sea, then, all together
         if (!r) { why = r.answer; continue; }
         if (c.sea) c.stopVoyage(k);                             // it was on its way to a harbour, or waited for ships: that is over with the new order
@@ -166,6 +183,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         why = Answer::NoWay, sea = x.no;
     }
     if (sent) sound::play(sound::Cue::Pencil);
+    if (!asked && m != Mission::Attack && !c.war(g.nation)) { refusal_ = "They have been called up: Z, X and C lead an army, M a division", refusedAt_ = -1; return; }
     if (asked > sent) refusal_ = capital(sea.empty() ? campaign::words(why) : sea) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
 }
 void Ui::haltDivisions(app::Game& g) {
@@ -261,7 +279,9 @@ void Ui::drawDirective(Paint& p, app::Game& g, int hq, const Directive& d, int w
         // Faintly drawn, an arrow goes no further than some days would take it.
         std::vector<Spot> way = course(from.at, o, via, hq % 2 ? 0.05 : -0.05);
         const double most = weight ? 1e9 : std::clamp(double(p.v.camera.dist) * 0.16, 40e3, 130e3);
-        const double lens = std::min(std::max(7e3, 15 * s * mpp), l * 0.4);
+        const Painted* on = paintedFor(g, hq);
+        const bool line = on && on->kind == Stroke::Goal;       // a goal line is its own mark: the arrow goes up to it, and needs no ring
+        const double lens = line ? 1500 : std::min(std::max(7e3, 15 * s * mpp), l * 0.4);
         if (weight) {                                           // end on the near side of the objective
             while (way.size() > 3 && std::hypot(way[way.size() - 2].x - o.x, way[way.size() - 2].y - o.y) < lens) way.pop_back();
             const Spot e = way[way.size() - 2];
@@ -273,11 +293,11 @@ void Ui::drawDirective(Paint& p, app::Game& g, int hq, const Directive& d, int w
         const double dx = (way[1].x - way[0].x), dy = (way[1].y - way[0].y), n = std::hypot(dx, dy) + 1, ux = dx / n, uy = dy / n;
         const Spot e0{from.at.x - uy * from.wide / 2, from.at.y + ux * from.wide / 2}, e1{from.at.x + uy * from.wide / 2, from.at.y - ux * from.wide / 2};
         const float w = (weight == 2 ? 3.2f : 2.2f) * s;
-        p.stroke(p.path({e0, e1}), w, w, solid);
+        if (!line) p.stroke(p.path({e0, e1}), w, w, solid);
         const double tick = std::min(from.wide * 0.10, 12 * s * mpp);
-        for (Spot e : {e0, e1}) p.stroke(p.path({e, {e.x - ux * tick, e.y - uy * tick}}), 2.4f * s, 2.4f * s, solid);
+        if (!line) for (Spot e : {e0, e1}) p.stroke(p.path({e, {e.x - ux * tick, e.y - uy * tick}}), 2.4f * s, 2.4f * s, solid);
         const double end = std::atan2(o.y - way[way.size() - 2].y, o.x - way[way.size() - 2].x);
-        p.stroke(p.ring(o, lens * 1.5, lens, end + 1.5707963), 2.0f * s, 2.0f * s, solid);
+        if (!line) p.stroke(p.ring(o, lens * 1.5, lens, end + 1.5707963), 2.0f * s, 2.0f * s, solid);
         for (auto* side : {&d.left, &d.right}) {                // boundaries: long and short dashes
             std::vector<Spot> b;
             for (int k : *side) b.push_back(spot(g, k));
@@ -286,7 +306,7 @@ void Ui::drawDirective(Paint& p, app::Game& g, int hq, const Directive& d, int w
             p.stroke(p.path(b), 1.8f * s, 1.8f * s, edge);
         }
         if (!when.empty()) label(p, {p.at({from.at.x - ux * 34 * s * mpp, from.at.y - uy * 34 * s * mpp})}, when, kBlue, weight == 2);
-    } else if (lined(d.stance) && !d.line.empty() && weight) {
+    } else if (const Painted* on = paintedFor(g, hq); lined(d.stance) && !d.line.empty() && weight && !(on && on->kind == Stroke::Line)) {        // a painted one is drawn as he drew it
         std::vector<Spot> line;
         for (int k : d.line) line.push_back(spot(g, k));
         if (line.size() == 1) line.push_back({line[0].x + 1, line[0].y});
@@ -316,7 +336,7 @@ void Ui::drawDivisions(Paint& p, app::Game& g) {
         const Unit& u = c.units[i];
         if (u.nation != g.nation || u.gone_() || u.cell < 0) continue;
         const bool chosen = std::find(g.formations.begin(), g.formations.end(), int(i)) != g.formations.end();
-        if (!chosen && !u.held) continue;
+        if (!chosen && !u.held && u.bound < 0) continue;
         const Spot from = spot(g, u.cell);
         auto way = [&](int to, Mission m, bool coming) {
             if (to < 0 || to == u.cell) return;
@@ -328,6 +348,7 @@ void Ui::drawDivisions(Paint& p, app::Game& g) {
             if (chosen && attack) p.stroke(p.ring(o, 6e3, 6e3), 1.6f * s, 1.6f * s, {alpha(kBlue, a), alpha(kHalo, 0.6f), 1.2f * s, 0, false});
             if (chosen && coming) { const Pixel q = p.at(o); label(p, {{q.x, q.y + 26 * s, q.ok}, {q.x, q.y - 18 * s, q.ok}}, clock((c.hour + u.nextIn) * 60.0), kBlue, true); }
         };
+        if (u.bound >= 0) { way(u.bound, Mission::Reserve, false); continue; }          // to another garrison
         way(u.target, u.mission, false), way(u.nextTarget, u.nextMission, true);
     }
 }
@@ -336,9 +357,14 @@ void Ui::drawWar(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const double dist = p.v.camera.dist;
     const int open = openHq(g);
+    const auto hand = inHand(g);
+    if (plans_ != 2 && !skies_) drawFronts(p, g);
+    if (plans_ != 2 && !skies_) for (auto& q : painted_) drawPainted(p, g, q, false);
     if (dist < 3.4e6 && plans_ != 2 && !skies_) {
         for (size_t h = 0; h < c.hqs.size(); ++h) {
             const Hq& q = c.hqs[h];
+            const bool mine = std::any_of(hand.begin(), hand.end(), [&](auto& k) { return k.hq == int(h); });
+            if (int(h) != open && (pencils_.count(int(h)) || (mine && hand.size() > 1 && q.held))) { drawDirective(p, g, int(h), directive(g, int(h)), mine ? 2 : 1, !pencils_.count(int(h)) && q.orderIn < 0); continue; }
             if (int(h) == open || !c.friends(g.nation, q.nation) || !c.war(q.nation) || c.nations[q.nation].fallen || q.level > 2) continue;
             if (dist > 1.3e6 && q.level != 2) continue;         // from high up, armies only; lower down the corps and what has none
             if (dist <= 1.3e6 && q.level == 2) { bool corps = false; for (auto& k : c.hqs) corps |= k.parent == int(h); if (corps && open != int(h)) continue; }
@@ -359,13 +385,13 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             p.drawn = 1;
         }
     }
-    drawDivisions(p, g);
+    for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
+    drawCourses(p, g), drawDivisions(p, g), drawLodge(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));
         if (q.ok) for (float w : {4.5f, 2.2f}) p.cross(q.x, q.y, 7 * p.s, w * p.s, alpha(w > 3 ? kHalo : kRed, k.hours > 0 ? 0.45f : 1));
     }
-    if (drawing_ && moved_ && tool_ == Tool::WarAttack && open >= 0) p.arrow(p.path({from_, to_}), 3 * p.s, 8 * p.s, 21 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});
-    if (drawing_ && moved_ && tool_ == Tool::WarLine) p.stroke(p.path({from_, to_}), 3 * p.s, 3 * p.s, {kBlue, kHalo, 1.6f * p.s, 0, true});
+    if (drawing_) drawPainted(p, g, live_, true);
     if (preview_ && previewCell_ >= 0 && (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) && previewUnit_ >= 0 && previewUnit_ < int(c.units.size())) {
         std::vector<Spot> way{spot(g, c.units[size_t(previewUnit_)].cell)};
         for (size_t i = 0; i < preview_.way.size(); ++i) if (i % 3 == 2 || i + 1 == preview_.way.size()) way.push_back(spot(g, preview_.way[i]));
@@ -416,11 +442,13 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     const Directive d = directive(g, h);
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     const auto& all = options(g, h);
-    const size_t show = std::min<size_t>(all.size(), 5);
+    const size_t show = d.against || q.order.against ? 0 : std::min<size_t>(all.size(), 5);       // who holds a front has nothing to propose
     if (course_ >= int(show)) course_ = -1;
-    const auto words = p.wrap(sentence(g, d), 13.5f, inner);
+    const Painted* drawn = paintedFor(g, h);
+    const auto words = p.wrap(drawn && drawn->kind == Stroke::Goal && drawn->parts.size() == 1 ? stretch(g, *drawn) : sentence(g, d), 13.5f, inner);
     // What the player should know before he signs, or while the order travels.
     std::string note;
+    const bool attack = d.stance == Stance::Attack;
     bool bad = false;
     if (changed) {
         const Reply r = c.consider(h, d);
@@ -429,12 +457,15 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
             note = "With its staff in " + hours(r.arrives) + ".";
             if (r.march > 0) note += " " + capital(hours(r.march)) + " on the march.";
             if (r.odds > 0) note += " " + capital(odds(r.odds)) + ".";
+            if (!c.war(g.nation) && attack) note += " It begins with that war, once most of its men are there.";
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
     else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
-    else note = q.held ? "By your order." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    else note = q.prepared && !q.held ? "Prepared: it begins with that war." : q.held ? c.war(g.nation) || !attack ? "By your order." : "By your order, when the war comes." : c.rests(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    for (auto& t : thinness(g, {h}, d)) note += " " + t;
+    if (q.prepared && q.held && !changed) note += " Prepared for the war: " + sentence(g, q.plan_);
     const auto notes = p.wrap(note, 12.5f, inner);
-    const bool attack = d.stance == Stance::Attack, lines = lined(d.stance);
+    const bool lines = lined(d.stance);
     const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - h1, x1, y1};
@@ -459,7 +490,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         if (attack) {
             button(p, {x, y, x + half, y + 22 * s}, "Objective", 0, tool_ == Tool::WarAttack, [this] { tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; }, kBlue);
             const bool has = !d.left.empty();
-            button(p, {r - half, y, r, y + 22 * s}, "Boundaries", 0, has, d.objective < 0 ? std::function<void()>{} : [this, &g, h, has] { Directive& k = pencil(g, h); bounds(g, h, k, has ? 0 : std::clamp(base(g, h).wide * 1.3, 24e3, 120e3)); }, kBlue);
+            button(p, {r - half, y, r, y + 22 * s}, "Boundaries", 0, has, d.objective < 0 ? std::function<void()>{} : [this, &g, h, has] { remember(); Directive& k = pencil(g, h); bounds(g, h, k, has ? 0 : std::clamp(base(g, h).wide * 1.3, 24e3, 120e3)); }, kBlue);
         } else button(p, {x, y, r, y + 22 * s}, d.line.empty() ? "Draw the line" : "Draw another line", 0, tool_ == Tool::WarLine, [this] { tool_ = tool_ == Tool::WarLine ? Tool::None : Tool::WarLine; }, kBlue, "button:Line");
         y += 30 * s;
     }
@@ -494,9 +525,9 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     if (signs) {
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
-        p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, kRed, Centre);
+        p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, kRed, Centre);
         hots_.push_back({ok, [this, &g] { sign(g); }, {}, "button:Approve"});
-        button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Drop", 0, false, [this, h] { pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
-    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
+        button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Drop", 0, false, [this, h] { if (pencils_.count(h)) remember(); pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
+    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, alpha(kFaint, 0.35f), Centre);
 }
 }  // namespace ui

@@ -19,6 +19,7 @@ public:
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<bool(double x, double y, float& sx, float& sy)> project;     // where a place of the map is in the picture
     std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
     std::function<void(const std::string&, int, int, double, double)> film;
@@ -75,6 +76,22 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them
+                int h = 0, m = 0, said = 0, slips = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                const std::string how = a.size() > 1 ? a[1] : "first";
+                double seconds = 0;
+                bool was = false;
+                for (int i = 0; i < 60 * 2400 && g.minutes() - g.begins < h * 60 + m; ++i) {
+                    auto find = [&](std::initializer_list<const char*> names) { for (auto* n : names) for (auto& t : g.targets) if (t.name == n) return &t; return decltype(&g.targets[0])(nullptr); };
+                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    slips += t && !was, was = t, said += t && t->name.find(':') < 5 && t->name[0] != 'r' && t->name[0] != 'e';
+                    if (t) { const float px = t->x, py = t->y; move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); continue; }
+                    if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                    run(1 / 60.0), seconds += 1 / 60.0;
+                }
+                if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                printf("orders: %d answers to %d slips while the clock ran for %.0f seconds\n", said, slips, seconds);
             } else if (what == "days") {                        // days H:M [no]: N again and again until then, as one who lets quiet times go by. What is asked he answers as late as he can, and as it would be without him; "no": with the second answer. Nothing may be decided while he is not asked.
                 int h = 0, m = 0, presses = 0, asked = 0, past = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
@@ -97,7 +114,7 @@ public:
                         printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());
                     }
                     run(0.1);
-                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:on" || t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
                     look();
                     const double was = g.minutes();
                     tap("n", SDL_KMOD_NONE, true), tap("n", SDL_KMOD_NONE, false), ++presses;
@@ -373,6 +390,30 @@ public:
                     move(x, y), run(0.05), press(b, true, 1);
                     for (int i = 1; i <= 8; ++i) move(x + (u - x) * float(i) / 8, y + (v - y) * float(i) / 8), run(0.03);
                     press(b, false, 1), run(0.1);
+                }
+            } else if (what == "stroke" || what == "lift") {    // stroke PLACE PLACE ... [3] [held]: the pencil through all of these without being lifted; a place is @NAME or LONGITUDE:LATITUDE. 3: with the right button. held: it stays down until `lift`
+                const bool lift = what == "lift";
+                int b = 1;
+                bool held = false;
+                std::vector<std::pair<float, float>> way;
+                for (; !lift && at < a.size();) {
+                    double lon, lat, u, v;
+                    if (a[at] == "3") b = 3, ++at;
+                    else if (a[at] == "held") held = true, ++at;
+                    else if (std::sscanf(a[at].c_str(), "%lf:%lf", &lon, &lat) == 2) { map::project(lon, lat, u, v); if (project(u, v, x, y)) way.push_back({x, y}); ++at; }
+                    else if (place(x, y)) way.push_back({x, y}); else break;
+                }
+                if (lift) press(buttons_ & SDL_BUTTON_RMASK ? 3 : 1, false, 1), run(0.1);
+                else if (way.size() < 2) printf("NOWHERE stroke %s\n", rest().c_str()), good_ = false;
+                else {
+                    move(way[0].first, way[0].second), run(0.05), press(b, true, 1);
+                    for (size_t k = 1; k < way.size(); ++k) {
+                        const float dx = way[k].first - way[k - 1].first, dy = way[k].second - way[k - 1].second;
+                        const int n = std::max(2, int(std::hypot(dx, dy) / 9));
+                        for (int i = 1; i <= n; ++i) move(way[k - 1].first + dx * float(i) / float(n), way[k - 1].second + dy * float(i) / float(n)), run(1 / 60.0);
+                    }
+                    if (!held) press(b, false, 1);
+                    run(0.1);
                 }
             } else if (what == "wheel") {                       // notches up
                 SDL_Event e{};

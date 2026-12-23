@@ -1,0 +1,31 @@
+# start: --country Poland
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 19.0:50.6 520000
+wait 0.5
+click @army:Army_Kraków
+keydown shift
+click @army:Army_Łódź
+keyup shift
+wait 0.4
+# With C, for a line along the front is the front.
+key c
+stroke 557 247 592 290 592 345 628 415 585 445 543 475 548 530 575 590 625 597
+expect painted: front, 2 armies
+wait 0.3
+shot frontwar0
+key Return
+wait 0.3
+key 4
+key space
+days 24:00
+shot frontwar1
+days 48:00
+shot frontwar2
+days 96:00
+shot frontwar3
+days 144:00
+shot frontwar4

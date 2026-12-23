@@ -1,0 +1,106 @@
+# start: --front
+# Orders painted over the map (docs/orders.md, step 1): one goal line for three armies, another for one of them, back and again, saved with its pencils and signed; then
+# an arrow with a corner, and a line to hold. For ww2 --front --play with WW2_SAVES naming an empty folder, and tools/dev/drive.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+click @decide:yes
+wait 0.5
+key Home
+wait 3
+# Nobody in hand: X is no tool.
+key Escape
+key x
+no @brush:attack
+key Escape
+wait 0.2
+look 19.6:50.9 900000
+wait 0.5
+# Three armies, one line, from Lodz by Kielce to Tarnow.
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+click @army:14th_Army
+keyup shift
+wait 0.4
+meet @brush:attack
+no @button:Start
+key x
+stroke 19.46:51.77 20.63:50.87 20.99:50.01 held
+wait 0.2
+shot paint1
+lift
+expect painted: goal line, 3 armies, [0-9]+ (to [0-9]+ )?km each
+wait 0.6
+shot paint2
+meet @button:Start
+# One stroke back, and one more by hand with the right button; then the first again.
+key ctrl+z
+no @button:Start
+key x
+stroke 19.46:51.77 21.15:51.40 3
+expect painted: goal line, 3 armies
+key ctrl+z
+key x
+stroke 19.46:51.77 20.63:50.87 20.99:50.01
+wait 0.3
+# Put out of hand the pencil stays on the map; saved and opened it is there again, and sent with one press.
+click 930 400
+wait 0.3
+no @brush:attack
+shot paint3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+look 19.6:50.9 900000
+wait 0.5
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+click @army:14th_Army
+keyup shift
+meet @button:Start
+clear
+click @button:Start
+expect directive 8th Army: Attack .*, on a front of [0-9]+ km
+expect directive 10th Army: Attack .*, on a front of [0-9]+ km
+expect directive 14th Army: Attack .*, on a front of [0-9]+ km
+no @button:Start
+wait 0.4
+shot paint4
+# One of them alone by an arrow round a corner; and a line to hold on our own ground.
+key Escape
+click @army:14th_Army
+key x
+stroke 18.2:50.2 19.94:50.06 22.00:50.04
+expect painted: arrow, 14th Army to Rzeszów
+wait 0.3
+shot paint5
+clear
+key Return
+expect directive 14th Army: Attack Rzeszów by way of .*
+key Escape
+click @army:8th_Army
+key c
+stroke 17.6:51.2 17.9:50.9 18.3:50.7
+expect painted: line to hold, [0-9]+ km
+wait 0.3
+shot paint6
+key ctrl+z
+no @button:Start
+# They set out, and one of them says when it is there.
+key Escape
+key 4
+key space
+through 200:00
+expect slip: .*Army has reached
+shot paint7

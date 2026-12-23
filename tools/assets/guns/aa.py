@@ -227,7 +227,7 @@ def flak18():
 def pl75(name='Flak75', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.9), (mats.POLISH_BROWN, .30, 1.9)])):
     return heavy(name, stuffs(*rgb), 1.42, 2.65, 3.75, [(-.85, .105), (-.82, .120), (.70, .116), (.75, .098), (2.52, .058), (2.54, .068), (2.63, .068), (2.65, .060)], .0375, 2.55, 2.30, .46, scale=.9, cylinders='up', tow=1.5).build('big')
 def k3():
-    return heavy('Flak76', stuffs(mats.SOVIET), 1.48, 3.05, 4.19, [(-.90, .110), (-.86, .126), (.80, .120), (.85, .100), (2.90, .058), (2.92, .070), (3.03, .070), (3.05, .062)], .038, 2.65, 2.40, .48, scale=.95, cylinders='up', tow=1.5).build('big')
+    return heavy('Flak76', stuffs(mats.SOVIET, grease=(-.80, 1.95, .75)), 1.48, 3.05, 4.19, [(-.90, .110), (-.86, .126), (.80, .120), (.85, .100), (2.90, .058), (2.92, .070), (3.03, .070), (3.05, .062)], .038, 2.65, 2.40, .48, scale=.95, cylinders='up', tow=1.5).build('big')
 
 
 def bofors40(name='Flak40', rgb=(mats.POLISH_SAND, [(mats.POLISH, .40, 1.6), (mats.POLISH_BROWN, .30, 1.6)])):

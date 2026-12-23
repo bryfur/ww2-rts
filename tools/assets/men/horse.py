@@ -61,8 +61,8 @@ def leg_w(z, front, s):
     return (b + 3, b + 3, 1)
 
 
-def coat(m, q, body, points, mane, heavy=0.0):
-    """points: the legs below the knee; heavy: 0 a riding horse, 1 a draught horse."""
+def coat(m, q, body, points, mane, heavy=0.0, mule=False):
+    """points: the legs below the knee; heavy: 0 a riding horse, 1 a draught horse. mule: long ears, a short standing mane, a thin tail with a tuft, narrower."""
     m.kind = 'horse'
     wide, deep = 1 + 0.20 * heavy, 1 + 0.10 * heavy
     ch = lambda n: C[n] if q <= 1 else C['plain']
@@ -89,10 +89,11 @@ def coat(m, q, body, points, mane, heavy=0.0):
         rows = [tuple(v * size for v in HEAD_R[k]) for k in {0: range(7), 1: [0, 2, 4, 6], 2: [1, 5]}[q]]
         r = [ring(HEAD_AT + HEAD_DIR * x + hu * off, hu, Y, a * (1 + 0.08 * heavy), b * (1 + 0.12 * heavy), n, power=2.3, start=math.pi) for x, a, b, off in rows]
         loft(m, r, ch('horsehead'), body * far, (HEAD, HEAD, 1), (True, True), vs=[(x / size + 0.05) / 0.63 for x, *_ in rows])
-        if q <= 1:
+        if q <= 1 or mule:
+            high, out, thick = (0.255, 0.050, 0.036) if mule else (0.135, 0.022, 0.030)
             for s in (1, -1):
                 e = HEAD_AT + V(-0.015, s * 0.048, 0.045)
-                loft(m, [ring(e, V(0.8, s * 0.6, 0), V(-0.6 * s, 0.8, 0), 0.030, 0.018, 4 if q == 0 else 3)], ch('cloth'), body * 0.8, (HEAD, HEAD, 1), (False, True), tips=(None, e + V(0.02, s * 0.022, 0.135)), close=False)
+                loft(m, [ring(e, V(0.8, s * 0.6, 0), V(-0.6 * s, 0.8, 0), thick, 0.018 if not mule else 0.022, 4 if q == 0 else 3)] + ([ring(e + V(-0.005, s * 0.022, 0.110), V(0.8, s * 0.6, 0), V(-0.6 * s, 0.8, 0), thick * 1.05, 0.020, 4)] if mule and q == 0 else []), ch('cloth'), body * 0.8, (HEAD, HEAD, 1), (False, True), tips=(None, e + V(0.02 if not mule else -0.010, s * out, high)), close=False)
                 f = m.f[-1]
                 p = np.concatenate(m.p)
                 t = f[0]
@@ -103,7 +104,18 @@ def coat(m, q, body, points, mane, heavy=0.0):
         m.b0[-1], m.b1[-1], m.w[-1] = HEAD, HEAD, 1
         loft(m, [ring(V(1.05, 0, 1.86), V(0.7, 0, 0.7), Y, 0.10, 0.08, 3)], C['plain'], body * far, (HEAD, HEAD, 1), (False, True), tips=(None, V(1.42, 0, 1.43)))
     # mane: a ridge falling to the right side, and a forelock
-    if q <= 1:
+    if mule and q <= 1:                         # clipped short, it stands
+        P, W = [], []
+        for k in ((0, 1, 2, 3, 4) if q == 0 else (0, 2, 4)):
+            c, h = NECK_L[k][0], 0.055 if 0 < k < 4 else 0.030
+            P += [c + V(0.010, 0.017, -0.012), c + V(-h * 0.7, 0, h), c + V(0.010, -0.017, -0.012)]
+            W += [ws[k]] * 3
+        F = [(3 * i + j, 3 * i + j + 1, 3 * i + j + 4, 3 * i + j + 3) for i in range(len(P) // 3 - 1) for j in range(2)]
+        p = np.array(P)
+        if np.cross(p[F[0][1]] - p[F[0][0]], p[F[0][2]] - p[F[0][0]])[1] < 0:
+            F = [f[::-1] for f in F]
+        m.add(P, C['mane'].at(np.tile((0.0, 0.5, 1.0), len(P) // 3), np.repeat(np.linspace(0, 1, len(P) // 3), 3)), F, mane, W, 60, close=False)
+    if q <= 1 and not mule:
         crest = [NECK_L[k][0] - V(0, 0, 0.012) for k in ((0, 1, 2, 3, 4) if q == 0 else (1, 4))]
         ww = [ws[k] for k in ((0, 1, 2, 3, 4) if q == 0 else (1, 4))]
         P, U, F, W = [], [], [], []
@@ -127,6 +139,8 @@ def coat(m, q, body, points, mane, heavy=0.0):
     # tail
     pts = [V(-0.785, 0, 1.435), V(-0.865, 0, 1.38), V(-0.915, 0, 1.20), V(-0.905, 0, 0.90), V(-0.880, 0, 0.62)]
     rr = [(0.035, 0.035), (0.045, 0.045), (0.072, 0.058), (0.080, 0.055), (0.030, 0.022)]
+    if mule:
+        rr = [(0.026, 0.026), (0.022, 0.022), (0.026, 0.024), (0.050, 0.038), (0.018, 0.014)]
     tw = [(BARREL, TAIL, 0.3), (TAIL, TAIL, 1), (TAIL, TIP, 0.6), (TIP, TIP, 1), (TIP, TIP, 1)]
     pick = {0: range(5), 1: [0, 2, 3, 4], 2: [0, 3], 3: []}[q]
     if len(pick):
@@ -298,6 +312,7 @@ def harness(m, q, leather, heavy=1.0, long=False):
 # ---- Colours ----  body, legs below the knee, mane and tail
 COATS = {'bay': (srgb('#6a5039'), srgb('#2b231e'), srgb('#231c18')), 'brown': (srgb('#54402f'), srgb('#28211c'), srgb('#211b17')), 'dark': (srgb('#43352a'), srgb('#241e1a'), srgb('#1f1a17')), 'black': (srgb('#332c27'), srgb('#25201d'), srgb('#1e1a18')),
          'light bay': (srgb('#7a5b3e'), srgb('#2f2620'), srgb('#261e19')), 'chestnut': (srgb('#6f5138'), srgb('#54402f'), srgb('#5a432f')), 'dun': (srgb('#85704f'), srgb('#40342a'), srgb('#33291f')), 'grey': (srgb('#8d8980'), srgb('#5a5651'), srgb('#8b877e'))}
+WOOL_F = srgb('#5f656b')
 LEATHER, WOOL_G, WOOL_P, WOOL_S = srgb('#5d4331'), srgb('#6e6f69'), srgb('#7a7050'), srgb('#6b6a55')
 
 
@@ -341,7 +356,8 @@ HEAVY = ('brown', 'bay', 'black', 'chestnut', 'dark', 'light bay', 'bay', 'dun')
 # Of a team: HorseLead for the pairs in front, HorseDraught at the pole; ...Near are the left horses, on which the drivers sit.
 LOOKS = {'Horse': [look(riding, c) for c in ORDER], 'HorseDraught': [look(draught, c) for c in HEAVY], 'HorseDraughtNear': [look(draught, c, ridden=True) for c in HEAVY[:6]],
          'HorseLead': [look(draught, c, long=True) for c in HEAVY[1:7]], 'HorseLeadNear': [look(draught, c, long=True, ridden=True) for c in HEAVY[:6]], 'HorseBare': [look(riding, c, tack=False) for c in ORDER[:6]],
-         'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER]}
+         'HorsePolish': [look(riding, c, WOOL_P, srgb('#6f6549'), blade=True) for c in ORDER], 'HorseSoviet': [look(riding, c, WOOL_S, srgb('#726a5c'), blade=True) for c in ORDER],
+         'HorseFrench': [look(riding, c, WOOL_F, srgb('#6e6348'), blade=True) for c in ORDER]}      # French saddles were not found described: the same with a blanket of blue gray and the rolled coat, sabre at the saddle: a guess
 
 
 # ---- Movements ----
@@ -575,5 +591,7 @@ add('HorseFall', [falling(i / (N - 1)) for i in range(N)], 1.6, loop=False)
 
 import cattle                                   # noqa: E402  cows, on the same skeleton
 LOOKS.update(cattle.LOOKS)
+import mule                                     # noqa: E402  mules, led and laden
+LOOKS.update(mule.LOOKS)
 import yard                                     # noqa: E402  a dog on the same skeleton; geese and hens on their own
-SIZE = {**cattle.SIZE, **yard.SIZE}
+SIZE = {**cattle.SIZE, **mule.SIZE, **yard.SIZE}

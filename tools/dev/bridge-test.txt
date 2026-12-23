@@ -9,14 +9,14 @@ until 32:05
 key space
 click @fights
 wait 0.4
-click @battle:1
+click @battle:Mokra
 wait 5
 click @takeover
 expect command taken
 wait 1
 click @row:Engineer_Battalion_79
 wait 0.5
-click 622 622
+click @span:1.5_km_SE_of_Walenczów
 wait 0.4
 shot bridge1
 click @bridge:charge
@@ -34,7 +34,7 @@ expect bridge spared
 wait 0.3
 # Two full hours of the war go by, and his word still holds: the slip says so, and he can take it back (92).
 key space
-until 36:10
+until 34:45
 key space
 wait 0.4
 shot bridge5
@@ -45,7 +45,7 @@ click @bridge:blow
 expect bridge fired
 wait 0.3
 key space
-until 36:25
+until 34:55
 key space
 wait 0.4
 expect bridge blown

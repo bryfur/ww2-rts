@@ -32,7 +32,7 @@ void Campaign::record() {
                 if (!hostileNear(u.cell, u.nation)) p.facing = int8_t(d);
             }
             // Whoever is to attack stays as close up between two attacks as he was.
-            if (!line && u.home && u.state == State::Mobilising) p.kind = Post::Garrison, p.facing = 0;
+            if (!line && u.home && u.state == State::Mobilising && !u.tents) p.kind = Post::Garrison, p.facing = 0;
             if (line) p.kind = u.mission == Mission::Attack && hostileNear(u.cell, u.nation) > 0 ? Post::Assault : Post::Line;
         }
         // In a pocket, or with the enemy past it, there is no rear: its services cannot lie where the enemy is.

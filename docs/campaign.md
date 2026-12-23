@@ -263,6 +263,65 @@ Not there yet: the crowds do not slow the armies down, who in truth stood in the
 list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
 program: refused, and what is running stays as it is.
 
+## His army in peace (`station.cpp`, `src/ui/station.cpp`)
+
+In a start before the war a division is a third or two thirds of itself and lies in its barracks (`State::Mobilising`, `Unit::home`, `ready` = `kNever`). Until 22 December 2026 every order to it was refused. Only the player moves anybody by these rules; a war in which he has moved nobody has the same bytes as before.
+
+- **Another garrison.** M or the right button with divisions or whole armies in hand: the slip says when they are there, how many trains, under what roof, how much later their reservists come, and who sees it. `station()` sets `bound`; the division leaves its barracks (`afoot`: State::Ready with the men of peace), rides or walks, and lives there from then on (`camp`; `district` remembers its old one). Four divisions a day begin to load. The trains and the wagon days are those of `ride()` and of the economy (600 wagons a day for a full division on the rails). Barracks if some division of peace has or had its garrison there, else tents and houses (`tents`): that decides only the picture. Works and frontier troops stay.
+- **Reservists** go to the division where it is, later than at home by a night and the way at 25 km/h (`behind()`). Called up on the way it arrives first. Stood down, it lives in its new garrison again. While it is out in peace it cannot be turned into another kind. The clock stands while the slip lies there. L sends it back to its old one.
+- **Covering troops.** Z along a border, C anywhere inside the country: front.cpp mans both in peace with the men there are, by rail beyond 64 km, two divisions every six hours. Who cannot walk there without crossing another country (East Prussia, Africa) stays at home. Reservists join them at their posts; stood down, the reservists go home after two weeks and the others stay.
+- **An attack prepared.** X in peace is kept (`Hq::prepared`, `plan_`) beside the front. `begins()` gives the order when that war has come and 55 of 100 of the army's divisions have their men, or 25 days into that war, whether they have or not. An army that waits for his word does not ask then: it has it.
+- **The neighbours.** `witnesses()` counts men within 80 km of a border who come from elsewhere: a garrison that has always been there provokes nobody. From three divisions on that government has noticed: its alarm rises by up to 25 points, a point and a half a week (`States::sees`), and `View::border` lets it arm the faster; alarm fades by half a point a month as ever. With six, and a fifth of what it could have in thirty days, it calls up its covering troops after a week and lays as many divisions along that border as it sees; three weeks after they are gone it sends its own home, but never whom it has called up for a crisis. Countries whose call-up has a single wave (Italy, Switzerland and others) only grow alarmed: for them it would be a general mobilisation. Counted is only whom the player has put there; what his general staff gathers for a claim is his government's doing.
+- **By treaty** Germany may have no garrison and no front in the Rhineland before somebody has marched in (`forbidden()`: the areas of a question of form `march` that has no target).
+- **Autumn manoeuvres.** From 10 August to the end of September the slip offers "Manoeuvre": once a year a division goes into the field, learns two points of experience a day, up to 650 of 1000, and goes home. On 10 August the clock's strip and a slip say so. Whoever holds them at a border is seen there.
+
+All numbers are ours. In the save they stand before the fields of `waits`, begin with a 2, and are written only if there is anything of it. Tests: `out/test_station [--talk] [COUNTRY...]`, plays `peace` and `autumn`.
+**Open:** the computer's own countries hold no manoeuvres and move no garrisons; a called-up division that is sent elsewhere in peace keeps to the same rules but cannot go on manoeuvre; nobody protests in words.
+
+## A front the player paints (`front.cpp`, branch `front`; step 3 of docs/orders.md)
+
+**State, 22 December 2026, 21:45.** The gate of the plan holds in peace (`test_front`, France on the Belgian border) and in war (`test_line`: Poland's two southern armies through ten days of September; two French armies between Moselle and Colmar with three German ones sent at them). In the window: **Z**, `src/ui/front.cpp`, `tools/dev/plays front frontwar`.
+
+**What is what**
+- `Directive` with `stance = Hold` and `against` (bits of countries) means "the border with these, wherever it moves"; `from` and `to` name two places of it, -1 all of it. `against = 0` is the old line that is manned once.
+- `border()` traces our squares along theirs, from left to right as one looks at the enemy: sides of squares with the enemy on the left, joined corner to corner. Pieces up to three squares apart are bridged; rings are returned apart and nobody mans them. Never saved.
+- `stretch()` cuts out what a directive means. `shared()` says who answers for which squares: the limit between two posts lies where each has as much for his battalions, a great river and works counted as less, known enemies as more. `front(hq)` is the same for the interface.
+- `Unit::post` is a division's place, saved; `Unit::spare`: in reserve. `man()` runs every six hours and at once when an order arrives. A post changes only if it is no longer on the front, or lost; everything else moves limits.
+- First deal: armies, in them corps, in those divisions, by where they stand; one in four stays back; then on paper each to the middle of its stretch until those between fixed works have as much as the others. Fortress troops hold where they are.
+- Later: more in reserve than one in four, those go in; a stretch over four squares, thinner than 2.5 km a battalion and than twice the mean, gets one of the reserve; if there is none, `Event::Asks` once.
+- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`.
+
+**Fitted or ours:** all numbers at the head of `front.cpp`. "Twice the mean" was chosen looking at the two French armies of the test; 1.5 put the reserve in on the first day.
+
+**In war**
+- A front between two places (`from`, `to`; what the interface always sets) runs before whoever is there: `whom()` adds everybody we fight to `against`. The Belgian border is held against Germans who have come through Belgium, and stays where it is when Belgium becomes an ally. The two places go with the front, in `running` and in every `order` that names the same one, also of an army that is still to join. They keep to their side: forward and back count a third (`aside()`), or a deep advance would pull both to one flank.
+- When both places would have to jump more than twenty squares (`kLost`), or there is no such border any more, the front is over: `leaveFront()` halts them and says so once; where the player's armies wait for him they ask for new orders. Without that an army marched from fallen Poland to the Rhine.
+- Who has lost his post takes the nearest free place, at most six squares along the front and never past a neighbour who has kept his; with no room he becomes a reserve there. Who was thrown out of it (cohesion under 600) gathers himself where he stopped before he goes back.
+- A finger of conquered land one square wide is no front (`finger` in `border()`): without that whole armies gave up their trenches on both sides of a column's road.
+- Whoever is shut in keeps his post for a day (`joined`), and is told of; then `drill()` has him, as everybody else. The line closes before him.
+- `mans()` says whose posts count: not those of a corps he gives an order of its own (it leaves the front), of a corps that holds the same front itself (it counts once), of divisions sent home, on a train, or told off elsewhere. `byRail()` is the player's own rail order: such a division stays where he sent it until he lets it go, and its post waits.
+- Drawn again, a front keeps everybody whose post lies on the new one (`arriveOrder()`).
+- What the staff has to say of a front is `Event::Front` and not `Asks`: there is nothing to answer.
+- The reserve comes from up to 250 km; nobody goes in who is not rested. A hole is told once a day at most. Whoever has no way there by land (Africa) is left alone.
+
+**Measured, one war each, no more:** Poland's two armies after ten days 108,000 men (own staffs 117,000), Germans dead 19,000 (24,000), Poland 4,101 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 423,000 men left (464,000), Germans dead 95,000 (60,000), the front manned as before.
+
+**Not there yet**
+- Two groups with different stretches that overlap: both man the common part. A click on a front that is held joins that one.
+- A front whose flank is open is turned: nobody bends it back round the corner, and nobody says that a stretch beside it has been left empty by painting.
+- The counter-attack by the reserve (rule 13 only forbids it to the others) and relief. Once committed, the reserve is not formed again.
+- Divisions history moves by rail (`passages`) come back to the front on foot, if their army holds one.
+- An attack out of a front (X while armies hold one: some hold, the others go, the front follows) stands on the branch play-strike, 9247613c, with `test_line strike` and `plays strike`; here X still gives the whole front up.
+
+**Traps**
+- A staff added while the game runs: everybody knows a staff by its place in `hqs`, so never take one out, only empty it. `under_` and the like are made in `rebuild()`, once an hour; whoever adds a staff or moves a division has to call it at once, as `raise()` and `assign()` do. A trial without it crashed.
+- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; `assign()` does not move them. The slip should say so, or a whole corps brings them.
+- `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
+- A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
+- `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
+- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. Save mark WW2CAMQj.
+- `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
+
 ## Whose order it is
 
 - **The player's order counts.** `boldness` and the other cautions of `nations.tsv` are for what a country's staffs decide themselves. `Unit::told` says that the mission a division has is the player's: set in `deliver()` when his order arrives, to the division itself (`order()`) or

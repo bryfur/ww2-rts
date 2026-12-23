@@ -248,3 +248,16 @@ From design A we dropped the four levels of boldness, divisions that return by t
 1. **May Z and C change their meaning while an army is in hand?** We recommend yes: these are the letters the hand knows from Hearts of Iron. "Back" and "to the units" move to Shift+Z and Shift+C.
 2. **Should a painted attack wait for Start?** Today a signed attack goes as soon as the order arrives. We recommend that Return only signs and Start attacks, so that several armies can go at one hour.
 3. **Should a division he has moved by hand go back by itself?** In Hearts of Iron it does. We recommend no: it stays where he put it, with a pin, until L, and the list reminds him when it stands idle.
+## 10. His armies wait (built, 22 December 2026)
+
+`Campaign::waits` (src/campaign/waits.cpp), set by the game for a war with a player, switched in the settings ("Your armies"). Without it nothing of this section is there: tests, headless programs and all other countries are what they were, to the bit; the fields lie at the very end of a save and only if it is set.
+
+- **Without a word of his** an army (`idles()`) holds, defends itself, closes gaps of its line with a division that has no enemy before it, and begins nothing: no drive, no blow, no way back, no division told off or sent to another front. Its guards at the border do not attack, and police do not walk into undefended land behind it.
+- **It asks once** (`Hq::wants`, `said`, Event::Asks): when the war begins and somebody stands before it; when it has reached its goal, with the days and the men; when it has come no nearer for three days, with the reason most of its divisions give; when it sees a pocket beside its way, or an enemy it could strike; when it is pressed and its staff would go back; when a course has run its time. Armies with nobody before them do not ask.
+- **He answers with one click** (src/ui/orders.cpp): one of two or three courses (`propose()`: the staff's own, a pocket or the whole front, the far goal, another town), "By its staff's plan to the end" (`trust()`: as before, it comes back when the plan is carried out), his own stroke, "Wait here" (`stay()`), or for all at once "Take the staff's plan for all". The slip stops the clock, comes at most every six hours, and N does not run past it. L gives an army to its staff.
+- **"Go on"** is the first answer of an army that is still about his order or a course (`goOn()`): it stays as it was. "For all" leaves such orders alone. A corps he leads himself asks for itself, waits apart from its army (`apart()`) until he has answered, and goes back to it with "Back to its army" or L. An army whose stance is to hold does not ask again when it has pressed on for five days: it holds.
+- A course is carried out by the staff's odds; only what he paints himself is attacked at any odds.
+- **New divisions** (`Unit::fresh`, `pool()`, `give()`) wait five days for him, and then go where the staffs want them; he is told. Those of an army led by its staff go to it at once.
+- **"Your orders"** (button Orders): who waits for him, his orders with the promised day and what is left, the armies led by their staffs.
+
+Scripts about something else begin with `WW2_LED=1`. `orders H:M first|plan|wait` plays on as one who answers.

@@ -162,12 +162,16 @@ void Campaign::callUp(uint8_t nation, int upTo) {
         for (Unit& u : units) if (u.nation == nation && u.wave == k) u.dismissed = 0;     // called back on the way home
         // One after another between the first day and the last: trains and weapons do not reach all of them at once.
         for (size_t j = 0; j < who.size(); ++j) units[size_t(who[j])].ready = hour + 12 * (mine[size_t(k)]->first + (mine[size_t(k)]->last - mine[size_t(k)]->first) * int(j) / std::max(1, int(who.size()) - 1));
+        // Whoever lies far from his district waits for them longer: station.cpp.
+        for (int i : who) if (Unit& u = units[size_t(i)]; u.district >= 0 || u.afoot || u.bound >= 0) u.ready += behind(u, u.post >= 0 ? u.post : u.bound >= 0 ? u.bound : u.cell);
     }
     muster(nation, std::min(upTo, int(mine.size()) - 1));
 }
 
 void Campaign::standDown(uint8_t nation) {
     for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.wave >= 0 && u.state != State::Away) {
+        if (u.afoot) { u.ready = kNever; continue; }            // covering troops of his, who stay
+        if (u.peace > 0 && (u.post >= 0 || u.spare)) { u.ready = kNever, u.afoot = true, u.leaves = hour + 24 * 14; continue; }        // on a front of his: the reservists go home, the others stay. station.cpp
         if (u.state == State::Mobilising) { if (!u.peace) disperse(u); else u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
         // It marches back to its garrison town; on the way its reservists go home.
         u.dismissed = hour + 24 * 14;

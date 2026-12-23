@@ -84,7 +84,9 @@ struct Desk {
         std::string t;
         auto time = [](const E& e) { return e.quarters == 4 ? std::string(" for a year") : e.quarters == 8 ? " for two years" : e.quarters == 12 ? " for three years" : e.quarters ? " for " + std::to_string(e.quarters * 3) + " months" : ""; };
         auto more = [](int n) { return std::to_string(std::abs(n)) + (n > 0 ? " parts in a hundred more" : " parts in a hundred less"); };
-        for (auto& e : effects) switch (e.kind) {
+        for (auto& e : effects) {
+        const size_t before = t.size();
+        switch (e.kind) {
         case E::Wait: t += " It comes back in " + std::to_string(e.value) + " days."; break;
         case E::Instead: t += " This, and not the other."; break;
         case E::Pace: t += " " + upper(the(e.a)) + " raises its divisions " + std::to_string(std::abs(e.value)) + " parts in a hundred " + (e.value > 0 ? "faster" : "more slowly") + time(e) + "."; break;
@@ -97,7 +99,7 @@ struct Desk {
         case E::Call: t += e.value >= 3 ? " Everybody is called up." : e.value == 2 ? " A part of the reservists is called up." : " The border is manned."; break;
         case E::Dial: {
             static const std::pair<const char*, const char*> names[] = {{"floor.tanks", "Works for tanks"}, {"floor.planes", "Works for aircraft"}, {"floor.guns", "Works for guns"}, {"floor.ammo", "Works for shells"}, {"floor.trucks", "Works for lorries"}, {"floor.ships", "Yards"},
-                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New workshops"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to the arms works"}, {"protect", "Skilled men kept from the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}, {"mix.leo45", "Modern bombers"}, {"mix.ms406", "Modern fighters"}};
+                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New workshops"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to the arms works"}, {"protect", "Skilled men kept from the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}, {"mix.leo45", "Modern bombers"}, {"mix.ms406", "Modern fighters"}, {"mix.b210", "Bloch 210 bombers"}, {"freeexport", "Exports sold for free currency"}, {"steel.civil", "Steel for civil trades"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
@@ -105,6 +107,8 @@ struct Desk {
             if (key == "money") { t += " Our money keeps " + (e.value >= 1000 ? std::string("its worth in gold") : std::to_string(e.value / 10) + " parts in a hundred of its worth in gold") + time(e) + "."; break; }
             t += " " + name + ": " + (e.key[0] == '=' ? "a share of the works of their own" : more(e.value - 100)) + time(e) + ".";
         }
+        }
+        if (e.in && t.size() > before) t += " That begins in " + std::to_string(e.in * 3) + " months.";
         }
         return t;
     }

@@ -18,21 +18,23 @@ Denmark	Danish,LowGerman,German	Denmark	7.9	54.4	15.3	57.9	-1000
 Low German plain	LowGerman,German	Germany	6.0	51.9	13.0	57.9	-1000
 south Germany and Austria	SouthGerman,German	Germany,Liechtenstein,Switzerland	5.9	46.0	17.2	49.4	-1000
 central Germany and Bohemia	German	Germany	5.8	48.5	19.2	52.5	-1000
-Ukraine	Ukrainian,Russian	Soviet Union	26.0	44.0	40.2	51.2	-1000
-White Russia	Log,Russian	Soviet Union	26.0	51.2	32.8	56.2	-1000
-Caucasus	Caucasian,Mediterranean	Soviet Union,Turkey,Iran	38.0	36.0	51.0	43.6	-1000
-Russia	Russian	Soviet Union	-180	-90	180	90	-1000
+Ukraine	Ukrainian,Russian,Polish	Soviet Union	26.0	44.0	40.2	51.2	-1000
+White Russia	Log,Russian,Polish	Soviet Union	26.0	51.2	32.8	56.2	-1000
+Caucasus	Caucasian,Mediterranean,Russian,Polish	Soviet Union,Turkey,Iran	38.0	36.0	51.0	43.6	-1000
+Russia	Russian,Polish	Soviet Union	-180	-90	180	90	-1000
 Hungarian and Romanian plain	Pannonian,Polish	Hungary,Romania,Slovakia	16.0	43.5	30.0	49.7	-1000
 Voivodina	Pannonian,Polish	Yugoslavia	15.8	44.8	21.6	46.3	-1000
-Balkans inland	Balkan,Pannonian,Mediterranean	Yugoslavia,Bulgaria,Albania,Turkey	16.4	40.5	45.0	46.3	-1000
-Greece and Dalmatia	Karst,Mediterranean	Greece,Yugoslavia,Albania,Dodecanese,Cyprus	13.0	34.0	35.0	46.0	-1000
+Balkans inland	Balkan,Pannonian,Mediterranean,French	Yugoslavia,Bulgaria,Albania,Turkey	16.4	40.5	45.0	46.3	-1000
+Greece and Dalmatia	Karst,Mediterranean,French	Greece,Yugoslavia,Albania,Dodecanese,Cyprus	13.0	34.0	35.0	46.0	-1000
 Normandy and Picardy	Norman,French	France	-2.0	48.4	3.3	51.2	-1000
 Brittany	Breton,Norman,French	France	-5.3	47.2	-1.0	49.0	-1000
 south France	Mediterranean,French	France,Monaco,Andorra	-2.0	41.0	9.7	44.8	-1000
 north France	French	France,Luxembourg	-6.0	44.8	8.4	51.2	-1000
 Belgium	Belgian,Dutch,French	Belgium	2.4	49.4	6.5	51.6	-1000
 Netherlands	Dutch,LowGerman,French	Netherlands	3.2	50.7	7.3	53.7	-1000
-Britain and Ireland	British	United Kingdom,Ireland,Isle of Man,Jersey,Guernsey	-11.0	49.0	2.0	61.0	-1000
+Britain and Ireland	British,Belgian	United Kingdom,Ireland,Isle of Man,Jersey,Guernsey	-11.0	49.0	2.0	61.0	-1000
 Scandinavia and Finland	Nordic,Russian	Sweden,Norway,Finland,Iceland	-25.0	54.0	33.0	72.0	-1000
-Mediterranean	Mediterranean	*	-180	-90	180	46.6	-1000
+Italy	Italian,Mediterranean,French	Italy	6.0	35.0	19.0	47.5	-1000
+Spain and Portugal	Spanish,Mediterranean,French	Spain,Portugal	-19.0	27.0	5.0	44.0	-1000
+Mediterranean	Mediterranean,French	*	-180	-90	180	46.6	-1000
 elsewhere	German	*	-180	-90	180	90	-1000

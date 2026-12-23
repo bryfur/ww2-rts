@@ -271,7 +271,7 @@ def paints(top, under, spots=None, line=None, engine=None, **k):
     m = mats.mat
     c = mats.coats(top)
     c.update(paint=lambda: skin(top, under, spots, line=line, **k), paint2=lambda: skin(top, under, None, 'plain', line), blade=lambda: m.paint((.20, .22, .20), 'blade', .3, .05, mud=0), black=lambda: m.marking((.09, .09, .09), 'black', .15), white=lambda: m.marking((.88, .88, .85), 'white', .15),
-             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), blue=lambda: m.marking((.13, .20, .38), 'blue', .15), paleblue=lambda: m.marking((.22, .36, .60), 'paleblue', .15), orange=lambda: m.marking((.82, .42, .12), 'orange', .15), wire=lambda: m.steel((.20, .20, .20), 'wire', .6, 0, 0, 0), star=lambda: m.marking((.70, .13, .10), 'star', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
+             yellow=lambda: m.marking((.78, .62, .16), 'yellow', .15), blue=lambda: m.marking((.13, .20, .38), 'blue', .15), paleblue=lambda: m.marking((.22, .36, .60), 'paleblue', .15), orange=lambda: m.marking((.82, .42, .12), 'orange', .15), wire=lambda: m.steel((.20, .20, .20), 'wire', .6, 0, 0, 0), star=lambda: m.marking((.70, .13, .10), 'star', .15), red=lambda: m.marking((.62, .14, .11), 'red', .15), canopy=lambda: m.glass((.30, .36, .40), 'canopy'), screen=lambda: m.glass((.155, .19, .21), 'screen'), steel=lambda: m.steel((.24, .24, .25), 'steel', .45, .1, .05, .1), engine=lambda: m.steel((.17, .165, .16), 'engine', .6, .05, .1, .1),
              soot=lambda: m.steel((.10, .095, .09), 'soot', .8, .1, 0, .1), rubber=lambda: m.rubber(dust=.3, mud=.1), bare=lambda: m.steel((.60, .61, .62), 'bare', .35, .02, .05, .1))
     return c
 
@@ -333,6 +333,33 @@ def loft_n(h, rings, n, M):
     f = [(i * n + k, (i + 1) * n + k, (i + 1) * n + (k + 1) % n, i * n + (k + 1) % n) for i in range(len(rings) - 1) for k in range(n)]
     f = [q[::-1] for q in f] + [tuple(range(n))[::-1], tuple(range((len(rings) - 1) * n, len(rings) * n))]
     h.shell(v, f, 'paint', M, False)
+
+
+def cabin(men, floor, name='canopy'):
+    """The glass of a cabin with few panes: dark, the sky on what looks up, and behind the side panes the shapes of seats and men. men: (x, height of the head) of each."""
+    from common import mat
+    if not hasattr(mat, 'Nodes') or type(mat.Nodes).__name__ == 'function': return (.17, .20, .22)
+    n = mat.Nodes(name); c = n.tone((.105, .125, .135), n.add(.85, n.mul(n.noise(3, 2), .3))); side = n.sub(1.0, n.step(n.math('ABSOLUTE', n.nz), .55, .85))
+    def blob(c, x, z, rx, rz, rgb):
+        d = n.math('SQRT', n.add(n.math('POWER', n.math('DIVIDE', n.sub(n.x, x), rx), 2.0), n.math('POWER', n.math('DIVIDE', n.sub(n.z, z), rz), 2.0)))
+        return n.mix(c, rgb, n.mul(n.mul(n.step(d, 1.12, .86), side), .85))
+    for x, z in men:
+        c = blob(c, x - .20, z - .22, .10, .42, (.045, .042, .038)); c = blob(c, x, z - .34, .22, .26, (.155, .165, .150)); c = blob(c, x + .02, z, .115, .135, (.215, .150, .105)); c = blob(c, x + .085, z - .02, .055, .075, (.43, .31, .24))
+    front = n.step(n.nx, .35, .6)
+    for ry, z, rz, rgb in ((.24, men[0][1] - .33, .24, (.155, .165, .150)), (.105, men[0][1], .135, (.215, .150, .105)), (.075, men[0][1] - .035, .080, (.43, .31, .24))):       # the pilot through the windscreen
+        d = n.math('SQRT', n.add(n.math('POWER', n.math('DIVIDE', n.y, ry), 2.0), n.math('POWER', n.math('DIVIDE', n.sub(n.z, z), rz), 2.0))); c = n.mix(c, rgb, n.mul(n.mul(n.step(d, 1.12, .86), front), .7))
+    c = n.mix(c, (.40, .47, .51), n.mul(n.mul(n.step(n.nz, .45, 1.0), n.step(n.noise(1.6, 2, .5, n.at((1, 1, 1), (5, 2, 8))), .30, .70)), .60)); c = n.mix(c, (.40, .47, .51), n.mul(n.mul(side, n.step(n.z, floor + .30, floor + .75)), .16))
+    return n.finish(c, .14)
+
+
+def rails(h, can, e=2.0, r=.016, sides=True):
+    """Along a canopy: the lower edge and the corner of the roof on each side, a line on top."""
+    k = .5 ** (1 / e)
+    with h.levels(0, 1):
+        for s in (-1, 1):
+            if sides: h.sweep([(q[0], s * q[2] * 1.008, q[1] + .01) for q in can], r, 'paint', 4)
+            h.sweep([(q[0], s * q[2] * k * 1.012, q[1] + q[3] * k * 1.012) for q in can], r, 'paint', 4)
+            a, b = can[-2:]; h.sweep([(q[0], s * q[2] * .36, q[1] + q[3] * (1 - .36 ** e) ** (1 / e) * 1.01) for q in (a, b)], r, 'paint', 4)           # posts of the windscreen
 
 
 def hoops(h, can, xs, r=.018, mat='paint', over=1.012):
@@ -445,8 +472,11 @@ def leg(h, x, y, r, w, top, rear=None, mat='paint2'):
 
 def windscreen(h, x, z, w=.20, t=.32):
     """Before an open cockpit, whose dark hole lies behind it."""
-    h.sheet([(x, -w, z), (x, w, z), (x - .22, w * .8, z + t), (x - .22, -w * .8, z + t)], [(0, 1, 2, 3)], .01, 'canopy'); h.lathe([(0, w * 1.45), (.012, w * 1.3)], 12, 'soot', at(x - .45, 0, z - .015, ry=-90))
-    for s in (-1, 1): h.sheet([(x, s * w, z), (x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], [(0, 1, 2) if s > 0 else (2, 1, 0)], .01, 'canopy')
+    h.sheet([(x, -w, z), (x, w, z), (x - .22, w * .8, z + t), (x - .22, -w * .8, z + t)], [(0, 1, 2, 3)], .01, 'screen'); h.lathe([(0, w * 1.45), (.012, w * 1.3)], 12, 'soot', at(x - .45, 0, z - .015, ry=-90))
+    for s in (-1, 1): h.sheet([(x, s * w, z), (x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], [(0, 1, 2) if s > 0 else (2, 1, 0)], .01, 'screen')
+    with h.levels(0, 1):                                        # its frame: round the edge, and a post on each side
+        h.sweep([(x + .004, -w, z), (x - .216, -w * .8, z + t), (x - .216, w * .8, z + t), (x + .004, w, z)], .010, 'paint', 4)
+        for s in (-1, 1): h.sweep([(x - .22, s * w * 1.15, z), (x - .22, s * w * .8, z + t)], .009, 'paint', 4)
 
 
 def turret(h, x, z, r, height, guns=1, back=True, y=0):

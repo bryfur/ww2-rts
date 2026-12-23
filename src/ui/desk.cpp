@@ -22,7 +22,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-    if (!o.file) return;
+    if (!o.file) { if (g.front && g.war && !std::getenv("WW2_LED")) g.war->setWaits(waitOn_); return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
         for (std::string line; std::getline(in, line);) {
@@ -34,6 +34,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "morning") w >> morningAt_;
             if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) { account_ = a, accountDue_ = due && !a.open && a.end; if (accountDue_ && g.war) account_.close(Account::cost(g.war->nations[g.nation])); } }
             if (what == "closed") { Account::Closed a; if (w >> a.end >> a.from >> a.until >> a.foes >> a.lost.dead >> a.lost.prisoners >> a.lost.tanks >> a.lost.planes && a.end > Account::None && a.end <= Account::Won) account_.closed = a, accountDue_ = true; }
+            if (what == "pencil" || what == "painted") readPencil(w, what == "painted");
             if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
             if (what == "west") w >> westFrom_;
             if (what == "aim" && g.war) book_.load(line, *g.war);
@@ -42,13 +43,16 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
     }
+    provePencils(g);
     begun_ = true, menu_ = NoPage, saidSaved_.clear(), arrived_ = g.battles;
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
     o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
     if (const Account::Closed& a = account_.closed; a.end && (accountDue_ || (end_ && over_all_))) o << "\nclosed " << a.end << ' ' << a.from << ' ' << a.until << ' ' << a.foes << ' ' << a.lost.dead << ' ' << a.lost.prisoners << ' ' << a.lost.tanks << ' ' << a.lost.planes;
-    o << "\ndecided";
+    o << "\n";
+    savePencils(o);
+    o << "decided";
     for (int i : decided_) o << ' ' << i;
     o << "\n";
     // When the paper on the west came, and what has been read and put away: papers that still lie there are written again, with their first date.
@@ -69,7 +73,7 @@ std::string Ui::summary(const app::Game& g) const {
 }
 bool Ui::autosave(app::Game& g, const std::string& name) {
     // While the days go by a week lies between two of them, and not a day: writing one takes as long as a quarter of a day of war.
-    if (run_.on && g.war && savedAt_ >= 0 && g.war->hour >= savedAt_ && g.war->hour - savedAt_ < 7 * 24) return true;
+    if (run_.on && name != "auto-left" && g.war && savedAt_ >= 0 && g.war->hour >= savedAt_ && g.war->hour - savedAt_ < 7 * 24) return true;
     savedAt_ = g.war ? g.war->hour : -1;
     std::string error;
     if (!begun_ || g.folder().empty() || g.save(name, summary(g), error)) return true;
@@ -110,6 +114,7 @@ void Ui::readSettings(app::Game& g) {
         if (what == "master") sound::master(v);
         for (int i = 0; i < int(sound::Bus::Count); ++i) if (what == say("volume%d", i)) sound::volume(sound::Bus(i), v);
         if (what == "moves" && !g.trace) moves_ = v > 0;
+        if (what == "armieswait" && !g.trace) waitOn_ = v > 0;
         if (what == "lead" && !g.trace) leadOn_ = v > 0;
         if (what == "taught" && !g.trace) taught_ = v > 0;
         if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
@@ -128,7 +133,7 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
-    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
+    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
     for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
     if (SDL_Window* w = window()) o << "screen " << ((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0) << "\n";
@@ -159,7 +164,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const bool menu = menu_ == Menu;
     const float s = p.s, l = std::max(1.0f, s), room = p.v.h - 32 * s;
     const float w = (menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 460) * s;
-    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (11 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : 380) * s);
+    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (12 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : 380) * s);
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
@@ -304,6 +309,8 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     if (fresh_) p.sign(r.x0 + 60 * s, y - 9 * s, "smooth edges from the next start", 12.5f, kFaint);
     rule();
     line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
+    const bool wait = begun_ && g.war ? g.war->waits : waitOn_;
+    line("Your armies", wait ? "wait for your orders" : "are led by their staffs", -1, [this, &g, wait](int) { waitOn_ = !wait; if (begun_ && g.war) g.war->setWaits(waitOn_), ask_ = pool_ = false; });
     line("Ask me to battles worth seeing", leadOn_ ? "yes" : "no", -1, [this](int) { leadOn_ = !leadOn_; });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
     button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");

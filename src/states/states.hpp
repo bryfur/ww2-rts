@@ -207,7 +207,7 @@ public:
     bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
     bool undertake(int row);
-    void stop(int row) { if (asked_[size_t(row)] >= 0 && own(row)) asked_[size_t(row)] = -1, wait_[size_t(row)] = 0; }        // what he has begun himself
+    void stop(int row) { if (asked_[size_t(row)] >= 0 && own(row)) asked_[size_t(row)] = -1, wait_[size_t(row)] = last_.day + 60; }        // what he has begun himself. He may begin it again any day; his government leaves it alone for two months
     bool asksFor(int row) const { return asked_[size_t(row)] >= 0 && !own(row); }                  // his government has asked for it
     bool own(int row) const { return signed_for_[size_t(row)] == 2; }        // he has taken it up himself, nobody has asked him
     std::vector<std::pair<int, uint8_t>> steps() const;         // question, rung
@@ -235,6 +235,7 @@ public:
     bool holds(const Facts& f) const { return holds(f, last_); }
     int will(int of) const { return will_[of]; }
     int alarm(int by, int of) const { return alarm_[by][of]; }
+    void sees(int by, int of, int size);                        // his troops at its border that were not there before, tenths of divisions: once a week
     int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
     Sum sum(int power, int question) const;                     // as it stands today
     Urge urge(int row) const;

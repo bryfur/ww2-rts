@@ -8,6 +8,7 @@
 namespace sim {
 namespace { 
 enum Phase { Forming, Attacking, PullingBack, Gathering, Holding };
+constexpr int kAttack = 105;                                    // an attack is not broken off for the hour alone before that. Ours
 constexpr int kFormUp = 45;                                     // minutes given to form up before an attack
 }
 
@@ -25,6 +26,13 @@ bool Battle::effective(const Company& c) const {
 // Is there an enemy we know of, still fit to fight, this close?
 bool Battle::known(Side side, int32_t x, int32_t y, int reach) const {
     return nearby(x * 10, y * 10, reach * 10 - 1, reach * 10 - 1, [&](int, const Quick& e) { return e.side != uint8_t(side) && e.flags & fEffective && e.seen >= 300; });
+}
+
+// Is anybody believed within an attack's reach of this place: reported, or expected by the staff above it?
+bool Battle::expected(const Battalion& b, int32_t x, int32_t y) const {
+    for (int j : work_.known) if (const Company& e = companies[size_t(j)]; e.side != b.side && e.knownTick >= 0 && std::hypot(float(e.knownX) / 10 - float(x), float(e.knownY) / 10 - float(y)) < 900) return true;
+    if (b.hq >= 0) for (const Guess& g : headquarters[size_t(b.hq)].guesses) if (!g.dropped && std::hypot(float(g.x - x), float(g.y - y)) < 900) return true;
+    return false;
 }
 
 // Lay the battalion out around a point: companies in line across the front, or two up and the rest behind.
@@ -55,6 +63,8 @@ void Battle::run(Battalion& b, int index) {
     int next = b.task;
     auto due = [&](const Task& k) { return k.start - (k.mission == Mission::Attack ? kFormUp : 0) <= tick; };     // time to form up
     while (next + 1 < int(b.plan.size()) && due(b.plan[size_t(next + 1)])) ++next;
+    // In the middle of an assault nobody turns to what comes after it: that is for when the place is taken. A staff's orders only; the player's come when he says.
+    if (next != b.task && b.task >= 0 && b.phase == Attacking) if (const Task &now = b.plan[size_t(b.task)], &then = b.plan[size_t(next)]; now.mission == Mission::Attack && now.by >= 0 && then.by == now.by && tick <= std::max(now.end, b.since + kAttack)) next = b.task;
     if (next != b.task) {
         b.task = next, b.heart = 0, b.phase = Forming, b.since = tick, b.tries = 0;
         const Task& t = b.plan[size_t(next)];
@@ -116,13 +126,20 @@ void Battle::run(Battalion& b, int index) {
         if (tick < t.start || fit * 2 < whole) break;
         if (tick < t.start + 45 && filled < 0.6f * float(whole)) break;     // nobody goes in again with half-empty racks
         if (arrived >= whole - 1 || tick - b.since > 60) {
+            // Nobody is believed there any more: he has gone, or never was. Then it is no assault, and one walks in, ready to meet him.
+            if (t.by >= 0 && !expected(b, t.x, t.y)) {
+                Task walk{tick, Mission::Reserve, t.x, t.y, 0, 0, t.width, 0, true, t.by};
+                b.plan[size_t(b.task)] = walk, b.phase = Holding, b.since = tick, b.tries = 1, b.heart = std::max(1, int(heart));
+                say(b.name + " finds the way free and marches", index), place(b, walk.x, walk.y, walk.width, Order::Move, 3, true);
+                break;
+            }
             b.phase = Attacking, b.since = tick, ++b.tries, b.began = men;
             say(b.name + (b.tries > 1 ? " attacks again" : " attacks"), index);
             place(b, t.x, t.y, t.width, Order::Assault, 3, true);
         }
         break;
     case Attacking: {
-        if (there >= 2 && tick - b.since > 5) {
+        if (there >= std::min(2, whole) && tick - b.since > 5) {
             if (!known(b.side, t.x, t.y, 400)) { b.phase = Holding, b.since = tick, b.heart = int(heart), say(b.name + " takes its objective", index); place(b, t.x, t.y, t.width, Order::Hold, 0, false); break; }
         }
         // The rest pass through those that stopped; a company that recovered goes on.
@@ -134,10 +151,13 @@ void Battle::run(Battalion& b, int index) {
             int side = (int(k) % 3 - 1) * t.width / 4;
             order(b.companies[k], Order::Assault, t.x + b.faceY * side / 1000, t.y - b.faceX * side / 1000, 2);
         }
+        // A staff's attack that set out late, or has far to go, is given its two hours all the same.
+        const int until = t.by >= 0 ? std::max(t.end, b.since + kAttack) : t.end;
         const bool dear = t.limit && (b.began - men) * 100 > b.began * t.limit;       // not worth more
-        if (fit * 2 < whole || tick > t.end || dear) {
+        if (fit * 2 < whole || tick > until || dear) {
             b.phase = PullingBack, b.since = tick;
-            say(b.name + (tick > t.end ? " breaks off" : " is stopped and pulls back"), index);
+            if (t.by >= 0) while (int(b.plan.size()) > b.task + 1 && b.plan.back().by == t.by) b.plan.pop_back();      // what was to follow had this place for its beginning
+            say(b.name + (tick > until ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }
         break;

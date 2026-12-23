@@ -570,6 +570,7 @@ void Ui::watch(app::Game& g) {
     for (; heard_ < b.events.size(); ++heard_) {
         const Event& e = b.events[heard_];
         heardTick_ = e.tick;
+        if (e.text == Battle::kByHand) continue;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
@@ -629,6 +630,7 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
+    if (g.books == 1) g.books = 0, worksOpen(g);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     const bool was = aloft_;
@@ -691,8 +693,8 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
-        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) to_ = at;
-        return mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0;
+        if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine || tool_ == Tool::WarFront)) paintOn(v, g, at); else to_ = at; }
+        return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
     case SDL_EVENT_MOUSE_BUTTON_DOWN: return mine_ = down(e.button.x * k, e.button.y * k, e.button.button, v, g);
     case SDL_EVENT_MOUSE_BUTTON_UP: return up(e.button.x * k, e.button.y * k, e.button.button, e.button.clicks, v, g);
@@ -818,8 +820,11 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
+    if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
+    if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
-    if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, sound::play(sound::Cue::Paper); return true; }
+    if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }
+    if (ordersOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { ordersOpen_ = false; return true; }
     if (k == SDLK_F8 && g.war && !modal() && begun_) { tonight_ = true, sound::play(sound::Cue::Paper); return true; }
     if (day_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { day_ = false; return true; }
     if (aloft_ && warKey(code, k, v, g)) return true;
@@ -890,6 +895,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
     view_ = &v;
     ++frame_;
+    under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
     if (!fronts()) scaleBar(p);
     layout(v, g);
@@ -906,7 +912,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     }
     drawOthers(p, g);
     if (g.now()) drawBridges(p, g), drawGrips(p, g), drawSelection(p, g);
-    clockSheet(p, g), traySheet(p, g);
+    clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;
         bridgeSlip(p, g), telegram(p, g);
@@ -966,7 +972,10 @@ void Ui::publish(app::View& v, app::Game& g) {
         if (q.ok && free(q.x, q.y)) put("unit:" + c.name, q.x, q.y);
     }
     for (auto& k : words_.places) if (Pixel q = p.at({k.x, k.y}); q.ok && free(q.x, q.y)) put("place:" + k.name, q.x, q.y);
-    for (auto& k : spans_) if (free((k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2)) put(say("span:%zu", k.bridge), (k.r.x0 + k.r.x1) / 2, (k.r.y0 + k.r.y1) / 2);
+    for (auto& k : spans_) if (const float x = (k.r.x0 + k.r.x1) / 2, y = (k.r.y0 + k.r.y1) / 2; free(x, y) && k.bridge < g.now()->bridges.size()) {
+        put(say("span:%zu", k.bridge), x, y);
+        put("span:" + words_.near(g, g.now()->bridges[k.bridge].x, g.now()->bridges[k.bridge].y), x, y);
+    }
     const auto fires = guns(g);
     if (artillery(g) && fire_ >= 0 && fire_ < int(fires.size()))
         if (Pixel q = p.at({g.scene.x + fires[size_t(fire_)].x, g.scene.y + fires[size_t(fire_)].y}); q.ok && free(q.x, q.y)) put("grip:fire", q.x, q.y);

@@ -1,0 +1,92 @@
+# start: --front
+# His armies wait for him: on the eve five of them ask, with courses drawn on the map; one course by a click, one army that waits, one painted by hand, the rest by the
+# staffs' plans; N does not run past them; the page of his orders; the first army that is there asks what next; new divisions are given to somebody.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+click @decide:yes
+expect staffs ask: 5, .*10th Army.*
+wait 1.5
+meet @ask:course:1
+shot wait1
+# N does not run past them.
+key n
+expect next: first the armies
+click @ask:army:10th_Army
+wait 1.2
+mousemove @ask:course:1
+wait 0.4
+shot wait2
+# The disc on the map is the same answer.
+click @ask:mark:1
+expect answer: 10th Army: Drive on Radomsko, in .*
+wait 1
+click @ask:army:3rd_Army
+click @ask:wait
+expect answer: 3rd Army waits where it is\.
+wait 0.5
+click @ask:army:8th_Army
+wait 1
+click @ask:paint
+wait 0.3
+stroke 17.9:51.2 19.46:51.77
+wait 0.4
+shot wait3
+click @button:Approve
+expect directive 8th Army: Attack .*
+wait 1
+click @ask:all
+expect answer: 14th Army goes by its staff's plan\.
+no @ask:all
+wait 0.5
+click @hud:orders
+wait 0.4
+meet @orders:10th_Army
+shot wait4
+click @orders:away
+# The papers are put away, and come back with the first slip. The army that waits is given to its staff with L.
+click @army:3rd_Army
+key l
+expect directive 3rd Army: to its staff
+key Escape
+key 3
+key Tab
+key space
+meet @pool:later
+shot wait8
+click @pool:later
+no @pool:later
+orders 96:00 first
+# Saved and opened they still wait, and what they were told runs on.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+orders 192:00 first
+expect slip: .*10th Army has reached Radomsko.*
+shot wait5
+click @hud:orders
+wait 0.4
+shot wait6
+click @orders:away
+# The switch of the game: led by their staffs from now on, and nobody asks.
+key Escape
+wait 0.3
+click @menu:Settings
+wait 0.3
+shot wait7
+click @set:Your_armies+
+key Escape
+key Escape
+wait 0.3
+through 216:00
+no @ask
+no @pool

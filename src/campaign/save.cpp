@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'h'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'l'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -117,13 +117,14 @@ template <class A> void Campaign::visit(A& a) {
         a.list(h.legs, leg), a.list(h.options, option), option(h.chosen);
         all(h.held, h.asks, h.orderIn, h.chosenUntil, h.ownStance), a.list(h.ownLegs, leg);
         all(h.runs);
-        for (Directive* d : {&h.order, &h.running}) all(d->stance, d->objective), cells(d->axis), cells(d->line), cells(d->left), cells(d->right);
+        for (Directive* d : {&h.order, &h.running}) all(d->stance, d->objective), cells(d->axis), cells(d->line), cells(d->left), cells(d->right), all(d->against, d->from, d->to, d->begins, d->price, d->ahead, d->onward), cells(d->after);
+        all(h.stopped, h.own, h.ended, h.began, h.menThen, h.settled);
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll);
-        all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.reason, u.was, u.sector, u.home);
+        all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.post, u.spare, u.origin, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
         a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
@@ -171,6 +172,39 @@ template <class A> void Campaign::visit(A& a) {
         if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
         a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); });
     }
+    // The player's army in peace, station.cpp: only if he has moved somebody or somebody has seen it. It begins with a 2, where what follows it begins with a 1.
+    bool peace_ = !covers.empty();
+    for (auto& u : units) peace_ |= u.afoot || u.drilled || u.lodged || u.tents || u.district >= 0 || u.bound >= 0;
+    for (auto& h : hqs) peace_ |= h.prepared;
+    if constexpr (A::reading) {
+        peace_ = a.ok && a.p != a.end && *a.p == 2, covers.clear();
+        for (auto& u : units) u.afoot = u.lodged = u.tents = false, u.district = u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise, u.drilled = 0;
+        for (auto& h : hqs) h.prepared = false, h.plan_ = {}, h.planSince = -1;
+    }
+    if (peace_) {
+        uint8_t mark = 2;
+        a.number(mark);
+        a.list(covers, [&](Cover& k) { all(k.nation, k.on, k.called, k.size, k.since, k.gone, k.seen); });
+        std::vector<int32_t> out, plans;
+        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.afoot || u.lodged || u.tents || u.leaves || u.drilled || u.exercise || u.district >= 0 || u.bound >= 0) out.push_back(int32_t(i));
+        for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].prepared) plans.push_back(int32_t(i));
+        a.list(out, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } Unit& u = units[size_t(i)]; all(u.afoot, u.lodged, u.tents, u.district, u.bound, u.leaves, u.exercise, u.drilled); });
+        a.list(plans, [&](int32_t& i) {
+            a.number(i);
+            if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; }
+            Directive& d = hqs[size_t(i)].plan_;
+            auto cells = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
+            hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
+        });
+    }
+    // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
+    bool his = waits;
+    if constexpr (A::reading) his = a.ok && a.p != a.end;
+    if (his) {
+        all(waits);
+        for (Hq& h : hqs) all(h.leave, h.wants, h.asked, h.since, h.due, h.cost, h.near, h.nearAt), a.text(h.said);
+        for (Unit& u : units) all(u.fresh);
+    } else waits = false;
 }
 
 std::vector<uint8_t> Campaign::save() const {
@@ -192,16 +226,22 @@ bool Campaign::sound() const {
     auto option = [&](const Hq::Option& o) { bool k = cell(o.objective) && o.plan < Hq::kPlans; for (auto& a : o.arrows) k &= staff(a.hq) && cell(a.from) && cell(a.to); return k; };
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
-        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cells(u.path);
+        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && staff(u.origin) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
+    for (auto& u : units) ok &= cell(u.district) && cell(u.bound) && u.exercise < Unit::kExercises;
+    for (auto& k : covers) ok &= k.nation > 0 && k.nation < kNations && k.size >= 0;
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
-        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans;
+        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants;
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
         ok &= option(h.chosen);
-        for (const Directive* d : {&h.order, &h.running}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && d->stance < Stance::kStances;
+        ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));
+        for (const Directive* d : {&h.order, &h.running, &h.plan_}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && cells(d->after) && cell(d->from) && cell(d->to) && d->price < Directive::kPrices && d->stance < Stance::kStances;
+        int above = 0;                                          // no circle of staffs above one another
+        for (int k = h.parent; k >= 0 && k < int(hqs.size()) && above < 9; k = hqs[size_t(k)].parent) ++above;
+        ok &= above < 9;
         for (auto& o : h.options) ok &= option(o);
     }
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }

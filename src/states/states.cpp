@@ -536,8 +536,10 @@ void States::row(int r) {
     int& asked = asked_[size_t(r)];
     if (last_.side[a.power].beaten || last_.day < wait_[size_t(r)]) return;
     if (asked >= 0) {                                           // it is being prepared; if nobody says no, it is done
-        if (!holds(a.needs, last_)) asked = -1;
-        else if (last_.day >= asked) asked = -1, carry(r);
+        if (!holds(a.needs, last_)) {                           // the world has gone on; who has begun it himself is told so
+            if (a.power == player && signed_for_[size_t(r)] == 2) act(What::Told, player, -1, -1, -1, "Overtaken by events, nothing comes of it: " + a.text);
+            asked = -1;
+        } else if (last_.day >= asked) asked = -1, carry(r);
         return;
     }
     if (a.what == Row::Claim) {
@@ -568,7 +570,7 @@ std::vector<int> States::may() const {
 bool States::undertake(int r) {
     const auto l = may();
     if (std::find(l.begin(), l.end(), r) == l.end()) return false;
-    asked_[size_t(r)] = last_.day + leadOf(r), wait_[size_t(r)] = 0, signed_for_[size_t(r)] = 2, picks_[size_t(r)] = -1;
+    asked_[size_t(r)] = last_.day + leadOf(r), wait_[size_t(r)] = 0, again_[size_t(r)] = 0, signed_for_[size_t(r)] = 2, picks_[size_t(r)] = -1;
     return true;
 }
 std::vector<std::pair<int, uint8_t>> States::steps() const {
@@ -642,6 +644,12 @@ int States::would(int r) const {
 int States::calm(int by, int of) const {                        // tenths: the alarm it began with, and never forgets
     for (auto& [o, size] : data->powers[size_t(by)].wary) if (o == of) return size * 10;
     return 50;
+}
+// As many of them as it could have itself in thirty days are worth 25 points, and it comes to believe that by a point and a half a week. Ours.
+void States::sees(int by, int of, int size) {
+    if (by < 0 || of < 0 || by == of) return;
+    const int most = std::min(800, calm(by, of) + std::min(250, 250 * size / std::max(10, last_.side[by].day30)));
+    if (alarm_[by][of] < most) alarm_[by][of] = int16_t(std::min(most, alarm_[by][of] + 15));
 }
 std::vector<Act> States::morning(const View& v) {
     last_ = v;

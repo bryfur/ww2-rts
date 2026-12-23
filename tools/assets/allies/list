@@ -85,3 +85,59 @@ wreck.py B1bis
 wreck.py Matilda2
 wreck.py Carrier
 pz39.py Pz39
+
+# Horse carts of France, on the carts of guns/
+horse_fr.py limber
+horse_fr.py wagon
+horse_fr.py wagon_1
+horse_fr.py kitchen
+horse_su.py wagon
+horse_su.py wagon_1
+horse_su.py wagon_2
+horse_su.py kitchen
+gaz_m1.py
+
+# Aircraft of 1936, on the shapes of guns/air.py
+planes36.py bloch200
+planes36.py potez25
+planes36.py ms225
+planes36.py hart
+planes36.py audax
+planes36.py demon
+planes36.py fury
+planes36.py gauntlet
+planes36b.py bulldog
+planes36b.py i5
+planes36b.py tb1
+planes36b.py r6
+planes36b.py heyford
+planes36b.py virginia
+planes36b.py overstrand
+planes36b.py leo20
+planes36b.py leo206
+planes36c.py vildebeest
+planes36c.py wallace
+planes36c.py mbr2
+ambulances.py French
+ambulances.py British
+ambulances.py Soviet
+moto_su.py
+planes36c.py harrow
+
+# France of 1940
+planes40.py breguet693
+planes40.py martin167
+planes40.py vought156
+planes40.py late298
+planes40.py leo257
+planes40.py breguet521
+
+# The British tank before the cruisers
+vickers_medium.py
+
+# The armoured cars and light tanks of 1936
+white_laffly.py
+p16.py
+light_mk.py MkII
+light_mk.py MkV
+bilbao.py

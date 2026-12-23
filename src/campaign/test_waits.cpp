@@ -1,0 +1,205 @@
+// The player's armies wait for him (waits.cpp): who does nothing wins nothing; who goes by his staffs' plans does about as well as they did alone; an army asks when it has
+// something to ask, and not every day; new divisions wait to be given to somebody. Without the switch nothing of it is there. Needs the map: WW2_DATA.
+//   test_waits [--talk [COUNTRY DAYS [START]]]        what was asked, and what the staffs proposed; of one country's war, answered with the first course each time
+#include "campaign.hpp"
+#include "map/world.hpp"
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+using namespace campaign;
+
+namespace {
+int failures = 0;
+bool talk = false;
+void check(bool ok, const std::string& what, double got) { printf("%s  %-110s %.0f\n", ok ? "ok  " : "FAIL", what.c_str(), got), fflush(stdout), failures += !ok; }
+enum class He { Sleeps, Trusts, Chooses };
+struct Came { int warsaw = -1, fallen = -1, asked = 0, days = 0, decisions = 0, dead = 0, taken = 0, pool = 0; };
+
+uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return 0; }
+std::vector<int> armies(const Campaign& c) { std::vector<int> out; for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2) out.push_back(int(h)); return out; }
+
+Came play(Campaign& c, He he, int days) {
+    Came r;
+    const uint8_t foe = id(c, "Poland");
+    int capital = -1, asked = 0;
+    for (auto& t : c.ground->cities) if (t.name == "Warszawa") capital = t.cell;
+    if (he == He::Trusts) for (int h : armies(c)) c.trust(h);
+    size_t heard = c.events.size();
+    for (int n = 0; n < days * 24; ++n) {
+        const int day = c.hour / 24;
+        c.step();
+        for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.nation == c.player && (e.what == Event::Asks || (e.what == Event::Note && e.hq >= 0))) {
+            r.asked += e.what == Event::Asks, asked += e.what == Event::Asks;
+            if (talk) printf("    %s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
+        }
+        if (c.hour / 24 != day) r.days += asked > 0, asked = 0;
+        if (he == He::Chooses) for (int h : armies(c)) if (c.hqs[size_t(h)].wants == Hq::Begins || c.hqs[size_t(h)].wants == Hq::Reached || c.hqs[size_t(h)].wants == Hq::Rested || c.hqs[size_t(h)].wants == Hq::Chance || c.hqs[size_t(h)].wants == Hq::Pressed) {
+            const auto all = c.propose({h});
+            if (all.empty()) { c.stay(h); continue; }
+            const auto& list = all.begin()->second;
+            if (talk) for (auto& o : list) printf("        %s: %d %%, %d days, %zu arrows\n", o.name.c_str(), o.chance, o.days, o.arrows.size());
+            size_t k = 0;
+            if (c.hqs[size_t(h)].wants == Hq::Chance) for (size_t i = 0; i < list.size(); ++i) if (list[i].plan == Hq::Trap) k = i;
+            const bool front = list[0].plan == Hq::Strike || list[0].plan == Hq::FallBack;
+            if (c.hqs[size_t(h)].stance == Stance::Hold && !front) c.stay(h); else c.approve(h, list[k]);
+            ++r.decisions;
+        }
+        r.pool = std::max(r.pool, int(c.pool().size()));
+        if (r.warsaw < 0 && capital >= 0 && c.owner[size_t(capital)] != foe) r.warsaw = c.since() / 24 + 1;
+        if (r.fallen < 0 && c.nations[foe].fallen) r.fallen = c.since() / 24 + 1;
+    }
+    for (int q : c.ground->landCells) r.taken += c.law[size_t(q)] == foe && c.owner[size_t(q)] == c.player;
+    r.dead = c.nations[c.player].dead;
+    if (talk) printf("    Warsaw on day %d, Poland's end on day %d; %d squares taken, %d dead and wounded; asked %d times on %d days, %d answers, most divisions in the pool %d\n", r.warsaw, r.fallen, r.taken, r.dead, r.asked, r.days, r.decisions, r.pool);
+    return r;
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    talk = argc > 1 && std::string(argv[1]) == "--talk";
+    const char *data = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
+    const std::string at = data ? data : std::string(home ? home : ".") + "/ww2-data";
+    map::World world;
+    std::string error;
+    if (!world.open(at + "/europe.map", at + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
+    auto begin = [&](const char* country, const char* start = "1939-09-01") {
+        Campaign c;
+        std::vector<std::string> notes;
+        auto ground = readGround(world, error);
+        if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, start, country)) printf("FAIL  %s\n", error.c_str()), exit(1);
+        return c;
+    };
+    if (argc > 3) {
+        Campaign c;
+        std::vector<std::string> notes;
+        auto ground = readGround(world, error);
+        if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, argc > 4 ? argv[4] : "1939-09-01", argv[2])) return printf("FAIL  %s\n", error.c_str()), 1;
+        c.waits = true, play(c, He::Chooses, atoi(argv[3]));
+        return 0;
+    }
+    const Campaign germany = begin("Germany");
+    Campaign alone = germany;
+    const Came was = play(alone, He::Sleeps, 35);
+    check(was.fallen > 0 && was.asked == 0, "without the switch the staffs of Germany win in Poland as they always did, and nobody asks: day", was.fallen);
+    {
+        Campaign c = germany;
+        c.waits = true;
+        const Came r = play(c, He::Sleeps, 35);
+        check(r.warsaw < 0 && r.fallen < 0 && r.taken < was.taken / 5, "who does nothing as Germany has not won in Poland on 5 October: squares taken", r.taken);
+        check(r.days <= 8, "and is not nagged: days with a question in five weeks", r.days);
+        check(r.pool > 0, "new divisions wait to be given to somebody: most at a time", r.pool);
+        Campaign d = germany;
+        const auto bytes = c.save();
+        check(d.load(bytes) && d.waits && d.hash() == c.hash(), "saved and read it is the same war", double(bytes.size()));
+        for (int i = 0; i < 30; ++i) c.step(), d.step();
+        check(c.hash() == d.hash(), "and goes on as the same", c.hour);
+    }
+    {
+        Campaign c = germany;
+        c.waits = true;
+        const Came r = play(c, He::Trusts, 35);
+        check(r.warsaw > 0 && std::abs(r.warsaw - was.warsaw) <= 5, "who lets all his staffs go by their plans is before Warsaw as they were alone: days apart", std::abs(r.warsaw - was.warsaw));
+        check(r.taken * 10 > was.taken * 7, "and has as much of Poland: squares in a hundred of theirs", r.taken * 100 / std::max(1, was.taken));
+    }
+    {
+        Campaign c = germany;
+        c.waits = true;
+        const Came r = play(c, He::Chooses, 35);
+        check(r.warsaw > 0 && r.decisions >= 12, "who takes one course after another gets there too, and has decided so many times", r.decisions);
+    }
+    {
+        Campaign c = begin("France");
+        c.waits = true;
+        const Came r = play(c, He::Sleeps, 30);
+        check(r.pool >= 5, "France has its new divisions to give: most at a time", r.pool);
+        check(r.asked >= 2 && r.days <= 8, "its armies on the German border ask when the war begins: times", r.asked);
+        Campaign d = begin("France");
+        d.waits = true;
+        while (d.pool().size() < 4 && d.since() < 30 * 24) d.step();
+        Campaign e = d;                                         // the switch turned off instead
+        int far = 0, moved = 0;
+        std::vector<int> away;
+        for (int i : e.pool()) if (const Unit& u = e.units[size_t(i)]; u.hq >= 0) { int a = u.hq; while (a >= 0 && e.hqs[size_t(a)].level < 2) a = e.hqs[size_t(a)].parent; if (a >= 0 && e.hqs[size_t(a)].level == 2 && e.hqs[size_t(a)].cell >= 0 && e.ground->apart(u.cell, e.hqs[size_t(a)].cell) > 10) away.push_back(i), ++far; }
+        e.setWaits(false);
+        for (int i : away) moved += e.units[size_t(i)].train != Rail::None || e.units[size_t(i)].nextTarget >= 0;
+        check(far == moved && e.pool().empty(), "the switch turned off, new divisions far from their army are sent to it", moved);
+        const auto list = d.pool();
+        int group = -1, army = -1;
+        for (size_t h = 0; h < d.hqs.size(); ++h) if (d.hqs[h].nation == d.player) { if (d.hqs[h].level == 3 && group < 0) for (auto& k : d.hqs) if (k.parent == int(h) && k.level == 2 && k.cell >= 0) group = int(h); if (d.hqs[h].level == 2 && d.hqs[h].cell >= 0 && army < 0) army = int(h); }
+        const int half = d.give({list.begin(), list.begin() + 2}, army), rest = group >= 0 ? d.give({list.begin() + 2, list.end()}, group) : 0;
+        check(half == 2 && d.pool().empty() == (rest == int(list.size()) - 2) && d.units[size_t(list[0])].hq == army && !d.units[size_t(list[0])].held, "divisions given to an army and to an army group are theirs", half + rest);
+    }
+    {   // An answer holds: a rest lasts three days, a corps that asks carries out what it is told, and a painted order that is held up can go on.
+        Campaign c = germany;
+        c.waits = true;
+        c.step(), c.step();
+        int tenth = -1, corps = -1, eighth = -1;
+        for (int h : armies(c)) if (c.hqs[size_t(h)].name.rfind("10th", 0) == 0) tenth = h; else if (c.hqs[size_t(h)].name.rfind("8th", 0) == 0) eighth = h;
+        Hq::Option rest;
+        rest.name = "Halt, rest and refill", rest.plan = Hq::Halt, rest.objective = c.hqs[size_t(eighth)].cell;
+        c.approve(eighth, rest);
+        int early = 0;
+        for (int i = 0; i < 70; ++i) c.step(), early += c.hqs[size_t(eighth)].wants != Hq::Nothing;
+        for (int i = 0; i < 20; ++i) c.step();
+        check(!early && c.hqs[size_t(eighth)].wants == Hq::Rested, "an army told to rest does so for three days before it asks again: hours it asked too early", early);
+        for (size_t h = 0; h < c.hqs.size() && corps < 0; ++h) if (c.hqs[h].parent == tenth && c.hqs[h].level == 1 && std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.hq == int(h) && u.inField(); }) >= 2) corps = int(h);
+        auto offer = c.propose({corps});
+        check(!offer[corps].empty(), "a corps has courses of its own", double(offer[corps].size()));
+        Directive d;                                            // an order for the corps alone, to a place it can reach
+        d.stance = Stance::Attack, d.objective = offer[corps][0].objective;
+        for (auto& o : offer[corps]) if (o.plan == Hq::Drive) d.objective = o.objective;
+        c.direct(corps, d);
+        int there = -1;
+        for (int i = 0; i < 24 * 12 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
+        check(there > 0 && c.apart(corps) && c.idles(tenth), "a corps he leads is there and asks; its army still waits: hour", there);
+        const auto next = c.propose({corps});
+        const bool any = !next.empty();
+        if (any) c.approve(corps, next.begin()->second[0]);
+        for (int i = 0; i < 30; ++i) c.step();
+        int marching = 0;
+        for (auto& u : c.units) marching += u.hq == corps && u.inField() && (u.mission == Mission::Attack || u.nextMission == Mission::Attack);
+        check(any && c.hqs[size_t(corps)].leave == Hq::ByCourse && marching > 0, "and carries out the course it is told next: divisions on their way", marching);
+        // Straight for Warsaw with one army alone, painted: it is held up, says so, and "go on" leaves the order what it was.
+        for (auto& t : c.ground->cities) if (t.name == "Warszawa") d.objective = t.cell;
+        d.left.clear(), d.right.clear(), d.axis.clear();
+        c.direct(eighth, d);
+        int asked = 0, kept = 0;
+        for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(eighth)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(eighth), c.step(); kept += c.hqs[size_t(eighth)].runs && c.hqs[size_t(eighth)].held && c.hqs[size_t(eighth)].running.objective == d.objective && c.hqs[size_t(eighth)].wants == Hq::Nothing; } }
+        check(asked > 0 && kept == asked && asked <= 6, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
+    }
+    {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.
+        Campaign c = begin("Germany", "1936-01-01");
+        c.waits = true;
+        c.step();
+        c.propose(c.player, id(c, "France"), c.hour / 24 + 12, "Attacks France");
+        for (auto& d : c.decisions()) c.decide(d.turn, true);
+        int told = 0, kept = 0, again = 0;
+        std::vector<int> all;
+        while (c.hour < (1 * 12 + 1) * 24 + 48 && !c.war(c.player)) {
+            for (int h : armies(c)) if (c.asks(h) && std::find(all.begin(), all.end(), h) == all.end()) c.trust(h), all.push_back(h), ++told;
+            c.step();
+        }
+        for (int i = 0; i < 12; ++i) { c.step(); for (int h : all) again += c.hqs[size_t(h)].wants != Hq::Nothing; }
+        for (int h : all) kept += c.hqs[size_t(h)].leave == Hq::ByStaff;
+        check(told > 0 && kept == told && !again, "1936: what armies are told on the eve holds when the war begins, and they do not ask twice", told);
+    }
+    for (const char* who : {"France", "Germany"}) {              // a war that nobody has written a plan for, out of the peace of 1936
+        Campaign c = begin(who, "1936-01-01");
+        c.waits = true;
+        for (int i = 0; i < 24 * 5; ++i) c.step();
+        check(std::none_of(c.hqs.begin(), c.hqs.end(), [](auto& q) { return q.wants != Hq::Nothing; }), std::string("1936: nobody asks as long as there is peace, ") + who, c.hour);
+        const uint8_t foe = id(c, std::string(who) == "France" ? "Germany" : "France");
+        c.declare(c.player, foe);
+        const Came r = play(c, He::Sleeps, 15);
+        int land = 0, asks = 0, offers = 0;
+        for (int q : c.ground->landCells) land += c.law[size_t(q)] == foe && c.owner[size_t(q)] == c.player;
+        std::vector<int> all;
+        for (int h : armies(c)) if (c.asks(h)) all.push_back(h), ++asks;
+        for (auto& [h, list] : c.propose(all)) offers += !list.empty();
+        check(asks > 0 && offers == asks && land < 4, std::string("1936: war is declared, and the armies at the border ask, with courses, and take nothing by themselves, ") + who, asks);
+        if (talk) for (int h : all) { printf("    %s at %s:", c.hqs[size_t(h)].name.c_str(), c.place(c.hqs[size_t(h)].cell).c_str()); for (auto& o : c.weigh(h)) printf(" [%s %d%% %d]", o.name.c_str(), o.chance, o.days); puts(""); }
+        if (talk) printf("    asked %d, land %d, offers %d, pool %d\n", r.asked, land, offers, r.pool);
+    }
+    return printf("%s\n", failures ? "FAILED" : "all right"), failures ? 1 : 0;
+}

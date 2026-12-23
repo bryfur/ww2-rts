@@ -43,32 +43,55 @@ def brimmed(m, q, tint, chart='cloth', kind='cloth', wide=0.055, band=None):
         loft(m, [ring(V(0.012, 0, z), X, Y, 0.110, 0.088, 12) for z in (1.706, 1.728)], C['cloth'], band, ON)
 
 
-def scarf(m, q, tint):
-    """A kerchief over the hair, tied under the chin."""
+def scarf(m, q, tint, chart='cloth', under='brown'):
+    """A kerchief over the hair, tied under the chin: it stands off the head, is drawn to the knot in folds, and its corner hangs down behind."""
     m.kind = 'cloth'
     if q >= 2:
-        return g.dome(m, q, tint, [(1.62, 0.095, 0.115, 0.092)], 1.80)
-    n = 9 if q == 0 else 5
-    rows = [(1.505, 0.070, 0.104, 0.072, 62), (1.575, 0.082, 0.104, 0.080, 66), (1.640, 0.096, 0.114, 0.090, 60), (1.700, 0.106, 0.114, 0.092, 34)]
-    rows = rows if q == 0 else rows[::3]
-    P, U, F = [], [], []
-    for i, (z, f, bk, w, gap) in enumerate(rows):       # open in front: the face looks out
-        a = np.radians(np.linspace(gap, 360 - gap, n))
-        P += list(ring(V(0.010, 0, z), X, Y, f, w, back=bk, phis=a))
-        U += list(C['cloth'].at(np.linspace(0, 1, n), np.full(n, i / (len(rows) - 1))))
-    for i in range(len(rows) - 1):
-        for j in range(n - 1):
-            k = i * n + j
-            F.append((k, k + 1, k + n + 1, k + n))
-    p = np.array(P)
-    c = p[n // 2]
-    t = F[n // 2]
-    if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]) @ (p[t[0]] - V(0.01, 0, p[t[0]][2])) < 0:
+        return g.dome(m, q, tint, [(1.62, 0.096, 0.122, 0.100)], 1.805)
+    nt, nf = (15, 6) if q == 0 else (7, 4)
+    P, U = [], []
+    for i, a in enumerate(np.linspace(-168, 168, nt)):                       # round the opening for the face, from the chin over the brow to the chin; there from the front to the back of the head
+        t, up = math.radians(a), math.cos(math.radians(a))
+        edge = float(np.interp(abs(a), (0, 45, 90, 135, 168), (15, 27, 57, 57, 50)))
+        for j in range(nf):
+            k = j / (nf - 1)
+            f = math.radians(edge + (180 - edge) * k ** 1.15)
+            off = 1.04 if j == 0 else 1.0                                    # the seam at the edge stands off a little
+            if q == 0 and 90 < abs(a) and 0 < j < nf - 1:                    # folds, from the knot up and back
+                off += 0.035 * (1 if (i + j) % 2 else -1)
+            c, d = math.cos(f), math.sin(f)
+            down = 0.190 - 0.075 * float(smooth(0.35, 1.0, k))
+            P.append(V(0.008 + (0.108 if c > 0 else 0.126) * c * off, (0.106 - 0.026 * float(smooth(0.45, 0.95, -up))) * d * math.sin(t) * off * (1 - 0.15 * float(smooth(95, 135, abs(a))) * (1 - k) ** 2), 1.690 + (0.116 if up > 0 else down) * d * up * off))
+            U.append(C[chart].at(i / (nt - 1), k))
+    F = [(i * nf + j, i * nf + j + 1, (i + 1) * nf + j + 1, (i + 1) * nf + j) for i in range(nt - 1) for j in range(nf - 1)]
+    p, t = np.array(P), F[(nt // 2) * (nf - 1) + 1]
+    if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]])[2] < 0:
         F = [f[::-1] for f in F]
     m.add(P, U, F, tint, ON, 60, close=False)
-    g.dome(m, q, tint, [(1.700, 0.107, 0.114, 0.091), (1.745, 0.094, 0.105, 0.081), (1.776, 0.054, 0.068, 0.050)], 1.787)
-    if q == 0:                                  # the knot
-        box(m, V(-0.010, -0.022, -0.030), V(0.014, 0.022, 0.014), C['cloth'], tint * 0.95, ON, t=V(0.082, 0, 1.530), taper=(0.7, 0.6))
+    n = 8 if q == 0 else 5                                                    # her hair at the brow, under it
+    w = np.radians(np.linspace(-84, 84, n))
+    P = np.concatenate([ring(V(0.008, 0, z), X, Y, f, r, phis=w) for z, f, r in ((1.691, 0.097, 0.086), (1.732 if q == 0 else 1.722, 0.076, 0.070))])
+    F = [(j, j + 1, n + j + 1, n + j) for j in range(n - 1)]
+    m.add(P, C['hair'].at(np.tile(np.linspace(0, 1, n), 2), np.repeat((0.0, 0.5), n)), F, HAIRS[under], ON, 60, close=False)
+    n = 5 if q == 0 else 3                                                    # the corner behind, over the collar
+    rows = ((1.690, 0.092, -0.121), (1.590, 0.094, -0.123), (1.485, 0.062, -0.136), (1.385, 0.006, -0.144)) if q == 0 else ((1.690, 0.092, -0.121), (1.560, 0.092, -0.126), (1.385, 0.008, -0.144))
+    P, U = [], []
+    for i, (z, w, x) in enumerate(rows):
+        for j, y in enumerate(np.linspace(-1, 1, n)):
+            P.append(V(x + (0.075, 0.075, 0.040, 0)[i] * y * y + (0.006 if j % 2 and 0 < i < len(rows) - 1 else 0), w * y, z))
+            U.append(C[chart].at(0.5 + 0.35 * y * w / 0.1, 1 - 0.9 * i / (len(rows) - 1)))
+    F = [(i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j) for i in range(len(rows) - 1) for j in range(n - 1)]
+    p, t = np.array(P), F[0]
+    if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]])[0] > 0:
+        F = [f[::-1] for f in F]
+    m.add(P, U, F, tint, (HEAD, CHEST, 0.6), 60, close=False)
+    if q == 0:                                  # the knot and its two ends
+        box(m, V(-0.012, -0.019, -0.018), V(0.014, 0.019, 0.016), C['cloth'], tint * 0.95, ON, t=V(0.088, 0, 1.532), taper=(0.7, 0.7))
+        for s, z in ((1, 1.455), (-1, 1.470)):
+            q0, q1 = V(0.094, 0.006 * s, 1.535), V(0.112, 0.034 * s, z)
+            e = V(0.0, 0.020, 0.010 * s)
+            f = [(0, 1, 2), (0, 2, 1)]
+            m.add([q0, q1 + e, q1 - e], C[chart].at(np.array([0.4, 0.6, 0.5]), np.array([0.6, 0.0, 0.1])), f, tint * 0.97, (HEAD, CHEST, 0.6), 60, close=False)
 
 
 def hair(m, q, tint, kind='bun'):
@@ -254,7 +277,7 @@ def woman(cover, top, skirt_, apron_=None, hem=0.36, chart='blouse_upper', low='
 
 
 cap, felt, straw = (lambda h: has(flat_cap, tone(h))), (lambda h, band='#2a2522': has(brimmed, tone(h), band=tone(band))), (lambda h='#b79a5c': has(brimmed, tone(h), 'straw', 'cloth', 0.085, tone('#4a3b2c')))
-kerchief, bun, plait, bob = (lambda h: has(scarf, tone(h))), (lambda c: has(hair, HAIRS[c], 'bun')), (lambda c: has(hair, HAIRS[c], 'plait')), (lambda c: has(hair, HAIRS[c], 'bob'))
+kerchief, bun, plait, bob = (lambda h, *more: has(scarf, tone(h), *more)), (lambda c: has(hair, HAIRS[c], 'bun')), (lambda c: has(hair, HAIRS[c], 'plait')), (lambda c: has(hair, HAIRS[c], 'bob'))
 whiskers = lambda c, long=0.0: has(beard, HAIRS[c], long)
 
 
@@ -266,17 +289,17 @@ def with_(d, *more, **k):
 PEOPLE = {
     'PolishFarmMan': [man(cap('#5b5344'), '#5a4f40', '#5d584b', tall=True, shirt='#bdb39a', face=0), man(cap('#4a463d'), None, '#6b6350', shirt='#c4baa1', tall=True, face=1, skin=1), man(straw(), None, '#756b55', shirt='#cbc1a8', face=2, skin=1),
                       man(cap('#554a3b'), '#5e5443', '#4e4a41', tall=True, face=3)],
-    'PolishFarmWoman': [woman(kerchief('#7f5346'), '#b3a68c', '#5d4a44', '#a9a08a'), woman(kerchief('#b8ab8e'), '#6f7a70', '#4d4f58', '#8b8f8d', face=1, skin=1), woman(kerchief('#565f69'), '#a08e78', '#6b5442', '#b5ab95', face=2), woman(bun('fair'), '#a79a83', '#54594d', '#9b7f63', face=3)],
+    'PolishFarmWoman': [woman(kerchief('#75564c', 'kerchief'), '#b3a68c', '#5d4a44', '#a9a08a'), woman(kerchief('#b8ab8e'), '#6f7a70', '#4d4f58', '#8b8f8d', face=1, skin=1), woman(kerchief('#5f6872', 'kerchief'), '#a08e78', '#6b5442', '#b5ab95', face=2), woman(bun('fair'), '#a79a83', '#54594d', '#9b7f63', face=3)],
     'PolishTownMan': [man(felt('#54504a'), '#57544e', '#504d48', face=0), man(felt('#4c453c'), '#6a5f50', '#5b5347', face=1), long_coat(cap('#2f2c2a'), '#35322f', '#37342f', KAPOTA, 'capote_upper', face=2, more=[whiskers('dark')]), man(cap('#57534a'), '#4d5157', '#4a4a48', face=3, skin=2),
                       long_coat(felt('#33302d'), '#4a4742', '#45423d', face=1, skin=2), man(None, '#625a4d', '#57524a', face=2)],
     'PolishTownWoman': [woman(bun('brown'), '#8f8476', '#5a5348', chart='dress_upper', low='dress_skirt', hem=0.42, flare=0.040), woman(felt('#5b4a45', '#3a2f2c'), '#6d5c55', '#6d5c55', chart='suit_upper', hem=0.44, flare=0.035, face=1), woman(bob('dark'), '#6e747b', '#6e747b', chart='dress_upper', low='dress_skirt', hem=0.44, flare=0.040, face=2),
                         woman(kerchief('#6b655c'), '#5a5650', '#48453f', face=3), woman(bob('fair'), '#a0795f', '#6a5f52', hem=0.43, flare=0.038, skin=2)],
     'PolishOldMan': [man(cap('#46423a'), '#544c40', '#4f4a40', tall=True, shape=OLD, more=[whiskers('grey', 0.02)]), man(felt('#4a4640'), '#4c4842', '#46433d', shape=OLD, face=2), long_coat(cap('#2f2c2a'), '#3a3733', '#37342f', KAPOTA, 'capote_upper', shape=OLD, face=1, more=[whiskers('white', 0.035)])],
-    'PolishOldWoman': [woman(kerchief('#4b4641'), '#514b46', '#403c39', '#6f6a62', shape=OLD * V(1, 1.04, 1.04, 0.96), more=[has(shawl, tone('#6a5f55'))]), woman(kerchief('#7a6f60'), '#5c564f', '#4a4541', shape=OLD * V(1, 1.04, 1.04, 0.96), face=1, more=[has(shawl, tone('#4f5359'))])],
+    'PolishOldWoman': [woman(kerchief('#4b4641', 'cloth', 'grey'), '#514b46', '#403c39', '#6f6a62', shape=OLD * V(1, 1.04, 1.04, 0.96), more=[has(shawl, tone('#6a5f55'))]), woman(kerchief('#6a6154', 'kerchief', 'grey'), '#5c564f', '#4a4541', shape=OLD * V(1, 1.04, 1.04, 0.96), face=1, more=[has(shawl, tone('#4f5359'))])],
     'PolishBoy': [man(cap('#5b5344'), '#5f5647', '#5a5346', leg=0.86, arm=0.88, head_size=1.20), man(None, None, '#6b6250', shirt='#b8ae96', leg=0.86, arm=0.88, head_size=1.22, face=1)],
     'PolishGirl': [woman(plait('fair'), '#a98f7c', '#a98f7c', chart='dress_upper', low='dress_skirt', hem=0.56, flare=0.045, head_size=1.20, stockings='#b08d74'), woman(plait('dark'), '#727a80', '#727a80', chart='dress_upper', low='dress_skirt', hem=0.56, flare=0.045, head_size=1.20, face=2, stockings='#6b5f55')],
     'GermanFarmMan': [man(cap('#4c4d48'), '#4d5148', '#5a5a52', tall=True, shirt='#c0b8a4'), man(felt('#4f5546', '#33372c'), '#5b5f50', '#56564e', tall=True, face=1), man(None, None, '#5d6368', shirt='#8d97a0', face=2, skin=1)],
-    'GermanFarmWoman': [woman(kerchief('#c2b9a3'), '#6f7f8c', '#4e5a68', '#c0b7a2'), woman(bun('fair'), '#93806c', '#5c5348', '#848f94', face=1, chart='dress_upper'), woman(kerchief('#7d8a94'), '#8a8375', '#54504a', '#a99f8b', face=3)],
+    'GermanFarmWoman': [woman(kerchief('#c2b9a3'), '#6f7f8c', '#4e5a68', '#c0b7a2'), woman(bun('fair'), '#93806c', '#5c5348', '#848f94', face=1, chart='dress_upper'), woman(kerchief('#7d8a94', 'kerchief'), '#8a8375', '#54504a', '#a99f8b', face=3)],
     'GermanTownMan': [man(felt('#5a5650'), '#5d5a55', '#53514d'), man(cap('#4b4a47'), '#5c6166', '#4c4c4a', face=1), long_coat(felt('#4a4844'), '#6b6558', '#4b4945', face=3), man(None, '#6b6457', '#5b574e', face=2)],
     'GermanTownWoman': [woman(bob('fair'), '#6d757e', '#6d757e', chart='dress_upper', low='dress_skirt', hem=0.45, flare=0.038), woman(felt('#4c505a', '#2c2f36'), '#5b5f68', '#5b5f68', chart='suit_upper', hem=0.45, flare=0.034, face=1), woman(bun('brown'), '#a58f78', '#5f574c', hem=0.43, face=2)],
     'GermanBoy': [man(None, None, '#4a4640', shirt='#8d8775', leg=0.86, arm=0.88, head_size=1.20), man(cap('#53524c'), '#5f6058', '#54534b', leg=0.86, arm=0.88, head_size=1.20, face=1)],
@@ -286,7 +309,7 @@ PEOPLE = {
     'FrenchTownMan': [man(has(g.beret, tone('#26272b'), False), '#55585e', '#4d4e50'), man(felt('#5b564d'), '#686254', '#57534a', face=1), long_coat(felt('#47443f'), '#5a564d', '#48453f', face=2)],
     'FrenchTownWoman': [woman(bob('dark'), '#775852', '#775852', chart='dress_upper', low='dress_skirt', hem=0.46, flare=0.038), woman(felt('#6a5a4a', '#3a3029'), '#7d7466', '#7d7466', chart='suit_upper', hem=0.46, flare=0.034, face=1)],
     'EasternFarmMan': [man(cap('#4c463b'), None, '#5b5648', tall=True, shirt='#c8bea6', skin=1), man(straw('#a98f5c'), None, '#6d6552', shirt='#d0c7b0', face=1, skin=1), man(cap('#3f3b34'), '#57503f', '#4f4a3f', tall=True, face=2, more=[whiskers('brown')])],
-    'EasternFarmWoman': [woman(kerchief('#c4b594'), '#cabfa6', '#5b3f3a', '#75503f', hem=0.34), woman(kerchief('#74463c'), '#c2b79d', '#464a55', '#a99c80', hem=0.34, face=1, skin=1), woman(kerchief('#e0d6bd'), '#8f8a78', '#54483c', face=2)],
+    'EasternFarmWoman': [woman(kerchief('#c4b594'), '#cabfa6', '#5b3f3a', '#75503f', hem=0.34), woman(kerchief('#6b4a40', 'kerchief'), '#c2b79d', '#464a55', '#a99c80', hem=0.34, face=1, skin=1), woman(kerchief('#e0d6bd'), '#8f8a78', '#54483c', face=2)],
 }
 # In the cold: a coat over it, a shawl over the kerchief. Made from the summer people.
 def wintry(d, colour):

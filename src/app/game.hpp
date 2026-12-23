@@ -157,6 +157,7 @@ public:
     bool plan(int battalion, std::vector<sim::Task> p, std::vector<sim::Cue> cues = {});
     int planDelay(int battalion, const std::vector<sim::Task>& p) const;       // p: all its lines, those with a cue last
     // The guns' plan, whole: every fire of ours that is still to come or going on. Nothing new starts for kGunDelay minutes.
+    std::vector<int> throwIn(int hq, int32_t x, int32_t y, const std::vector<int>& only);                                // everybody of this division who has not been in: sim::Battle::everybody()
     void guns(std::vector<sim::FireTask> fires);
     // The staff above the battalions. Off by default: its planning still makes the game stutter. With it on, before
     // startMokra(), it lays its options before the player (Headquarters::options), and adopt() takes one.
@@ -165,9 +166,12 @@ public:
     static constexpr int kGunDelay = 10;                        // minutes to lay the guns on something new. Invented
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
+    // Buttons that do what a key does: main.cpp sends these as if they had been pressed, by their usual names (keys.hpp).
+    std::vector<SDL_Keycode> press;
+    bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
-    void lookAt(double mapX, double mapY, double dist = 0) { look = {true, mapX, mapY, dist}; }
-    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
+    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
@@ -260,6 +264,7 @@ public:
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
     bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
+    int books = 0;                                              // asked for: 1 the front page of the economy, which the interface draws; 2 the books behind it, which are src/nation/layer's
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;

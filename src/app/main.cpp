@@ -57,7 +57,7 @@ private:
     void render(float dt, bool text);
     void hud(float w, float h);
     void events(bool& quit);
-    void event(const SDL_Event& e, bool& quit);
+    void event(const SDL_Event& e, bool& quit, bool usual = false);     // usual: the key is named as the program knows it, not as it lies on the player's board
     void move(double dt);
     void go(double dt);
     void zoom(double factor, double sx, double sy);
@@ -203,10 +203,17 @@ void App::hud(float w, float h) {
 }
 
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false;
+    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 void App::move(double dt) {
+    for (SDL_Keycode k : std::exchange(game_.press, {})) for (const bool down : {true, false}) {        // a button on the table that stands for a key
+        SDL_Event e{};
+        bool quit = false;                                      // none of them leaves the game
+        e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
+        event(e, quit, true);
+    }
+    game_.landsShown = terrain_.tint > 0;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;
@@ -231,7 +238,7 @@ void App::move(double dt) {
     // A tap of E opens the economy's sheet, so it turns the map only once it is held.
     turnHeld_ = down(K::TurnRight) ? turnHeld_ + dt : 0;
     double turn = (turnHeld_ > 0.25) - down(K::TurnLeft);
-    if (fwd != 0 || side != 0) game_.look.wanted = false;
+    if (fwd != 0 || side != 0) game_.look.wanted = false, ++game_.look.hands;
     double v = cam_.dist * 0.9 * game_.travel * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
     cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
     cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
@@ -249,20 +256,24 @@ void App::go(double dt) {
 void App::events(bool& quit) {
     for (SDL_Event e; SDL_PollEvent(&e);) event(e, quit);
 }
-void App::event(const SDL_Event& given, bool& quit) {
+void App::event(const SDL_Event& given, bool& quit, bool usual) {
     SDL_Event e = given;
-    if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !game_.asksKey) e.key.key = game_.keys.known(e.key.key);
+    if ((e.type == SDL_EVENT_KEY_DOWN || e.type == SDL_EVENT_KEY_UP) && !game_.asksKey && !usual) e.key.key = game_.keys.known(e.key.key);
     double aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
     int ww = int(gpu_.target.width), wh = int(gpu_.target.height);
     if (window_) SDL_GetWindowSize(window_, &ww, &wh);
     auto nx = [&](float x) { return 2.0 * x / std::max(1, ww) - 1; };
     auto ny = [&](float y) { return 2.0 * y / std::max(1, wh) - 1; };
     app::View v = view(0);
-    for (auto& l : layers_) if (l->event(e, v, game_)) return;
+    const auto was = game_.look;
+    bool taken = false;
+    for (auto& l : layers_) if ((taken = l->event(e, v, game_))) break;
+    if (game_.look.wanted && (!was.wanted || game_.look.x != was.x || game_.look.y != was.y)) ++game_.look.sent;
+    if (taken) return;
     if (e.type == SDL_EVENT_QUIT) quit = true;
     else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y * game_.travel), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
     else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
-        game_.look.wanted = false;
+        game_.look.wanted = false, ++game_.look.hands;
         double ax, ay, bx, by;                      // drag the land
         if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
             std::hypot(ax - bx, ay - by) < cam_.dist)
@@ -277,7 +288,7 @@ void App::event(const SDL_Event& given, bool& quit) {
         if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
 #endif
         if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
-        if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
+        if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false, ++game_.look.hands;
     }
 }
 
@@ -308,6 +319,7 @@ int App::play() {                                       // sixty frames to the s
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
         for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
     };
+    p.project = [&](double x, double y, float& sx, float& sy) { app::View v = view(0); return v.project(x, y, v.terrain.groundAt(x, y), sx, sy); };
     p.rooms = [&](int& a, int& b, int& c) { a = models_.stats.pieces, b = models_.stats.pages, c = models_.stats.starved; };
     p.zoom = [&](double dist) { goal_ = dist, anchorX_ = anchorY_ = 0; };
     p.film = [&](const std::string& name, int n, int every, double dx, double dy) {      // and flies so many metres east and north meanwhile

@@ -73,9 +73,10 @@ def seat(m, q, d):
         b.hang(m, g.side_bag(q, tone('#8a866f'), 0.36, 0.24, 0.13), 180, 0.955, 0.004, weight=(HIPS, HIPS, 1))
 
 
+linen = {'Italian': ('#aca694',)}               # suit and helmet of light white cotton for the summer (Smithsonian, gifts of Felice Figus); service dress of a medium blue gray (a dealer's description)
 suit = lambda c, helmet='#4a372a': belted(dressed(c, None, ('flying_helmet', tone(helmet)), 'mono_upper', None, ('tall', tone('#3a302a'), None), leather=tone('#5b4634'), sleeve=1.12, cut=dict(thick=0.008)))
 for land, air, ground, cap in (('German', '#8a8468', '#686f78', ('side_cap', tone('#686f78'))), ('Polish', '#847a5c', '#686e77', round_cap('#686e77')), ('Soviet', '#595e6a', '#87805a', ('side_cap', tone('#636978'))), ('French', '#6f5a43', '#4e535e', round_cap('#4e535e')),
-                               ('British', '#6d6f63', '#676d78', ('side_cap', tone('#676d78')))):
-    LOOKS[land + 'Airman'] = wear((suit(air), (seat,)), (suit(air), ()))
-    LOOKS[land + 'Groundman'] = wear((dressed({'German': '#3a3a3b', 'Polish': '#646970', 'Soviet': '#5a5f6a', 'French': '#585e6b', 'British': '#5d6470'}[land], None, cap, 'mono_upper', None), ()),
+                               ('British', '#6d6f63', '#676d78', ('side_cap', tone('#676d78'))), ('Italian', '#a7a292', '#6b7178', ('side_cap', tone('#6b7178')))):
+    LOOKS[land + 'Airman'] = wear((suit(air, *linen.get(land, ())), (seat,)), (suit(air, *linen.get(land, ())), ()))
+    LOOKS[land + 'Groundman'] = wear((dressed({'German': '#3a3a3b', 'Polish': '#646970', 'Soviet': '#5a5f6a', 'French': '#585e6b', 'British': '#5d6470', 'Italian': '#5c6167'}[land], None, cap, 'mono_upper', None), ()),
                                      (belted(dressed(ground, None, cap, 'german_upper', 'german_skirt', ('tall', BLACK_BOOT, None) if land in ('German', 'Soviet') else ('low', BLACK_BOOT, None))), ()))

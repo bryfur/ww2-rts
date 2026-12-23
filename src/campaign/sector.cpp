@@ -32,6 +32,15 @@ void Campaign::giveWay(int i) {
     if (u.inField() && u.state != State::Away) retreat(i, u.cell);
 }
 
+void Campaign::moveIn(int i, int cell) {
+    Unit& u = units[size_t(i)];
+    if (!u.inField() || u.state == State::Away || ground->apart(u.cell, cell) > 1) return;
+    for (int j : at(cell)) if (enemies(u.nation, units[size_t(j)].nation) && units[size_t(j)].inField()) return;
+    if (u.cell != cell) put(i, cell), u.path.clear();
+    rebuild();
+    if (enemies(u.nation, owner[size_t(cell)])) take(cell, u.nation);
+}
+
 void Campaign::close(const Outcome& o) {
     book(o, true);
     for (auto& u : units) if (u.state == State::Away && (!o.sector || u.sector == o.sector)) u.state = u.was;                     // not mentioned: nothing happened to it

@@ -95,3 +95,13 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 | allies | T-26, BT, T-28, T-35, T-34, KV-1, T-37/38, BA-10/20, lorries, tractors; France's and Britain's tanks and lorries | Italy, Hungary, Romania; wrecks |
 | guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |
 | build | farms, towns, churches by region; 60 trees; bridge parts, works, ruins, field works | undergrowth, more forms of crowns, stations; map places the new kinds |
+
+### Where the measurements of the guns come from
+
+Each script in `tools/assets/guns/` says it at its head: the written measures with their source, the photographs by their names on Wikimedia Commons, and what is guessed. In short for the pieces of 1936:
+
+| Model | Written measures | Photographs | Guessed |
+|---|---|---|---|
+| `Minenwerfer76` (7.58 cm, 1916) | English Wikipedia: barrel, shell | 111-SC-19295, 111-SC-30168 (US National Archives, 1918) | the scale of the pictures (barrel 0.105 m thick), so wheels and platform; that wheels and axle come off in one piece |
+| `Minenwerfer170` (17 cm, 1916) | English Wikipedia: barrel, weight | 111-SC-33707, 111-SC-33729 beside soldiers, Bundesarchiv 102-10891 (Reichswehr, 1930), Australian War Memorial, Hill 60 | the third recoil cylinder, the track, that wheels and axle come off in one piece |
+| `Flak3inch` (British 3-inch 20 cwt) | English Wikipedia: barrel, weight, platform of 1930 | Imperial War Museums: Hayes Common 1940, on the road in 1934, France in October 1939; Oulu | height of the deck, jacks, tow bar, width |

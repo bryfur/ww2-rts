@@ -102,6 +102,8 @@ void Campaign::rebuild() {
     }
     for (int i : at_war_) if (all[size_t(i)] > 0) spirit_[size_t(i)] = int16_t(1000 - 450 * gone[size_t(i)] / all[size_t(i)]);
     lend();
+    stirred_ = false;
+    for (auto& u : units) stirred_ |= !u.gone_() && (u.afoot || u.lodged || u.district >= 0 || u.bound >= 0 || (u.held && u.nation == player && !war(u.nation)));
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -136,6 +138,8 @@ void Campaign::step() {
     rebuild();
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
+    if (stirred_) stationed();
+    if (hour % 24 == 5 && (stirred_ || !covers.empty())) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (hour % 24 == 7) assemblies();
@@ -148,12 +152,15 @@ void Campaign::step() {
     if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();
+    begins();
     command();
     fight();
     patrols();
     move();
     hold();
+    if (waits) tally();
     rest();
+    if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
     if (hour % 24 == 23) for (int n : at_war_) {
@@ -261,7 +268,7 @@ void Campaign::hold() {
     if (hour % 3 != 1) return;
     std::vector<std::pair<int, uint8_t>> change;
     uint64_t offensive = 0;
-    for (auto& h : hqs) if (h.stance == Stance::Attack) offensive |= 1ull << h.nation;
+    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive |= 1ull << hqs[h].nation;
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
         const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
@@ -322,9 +329,9 @@ void Campaign::rest() {
             if (u.cut > 72 && u.supply == 0 && u.cohesion < 130) leave(u, State::Captured, 85);
             continue;
         }
-        if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; if (u.home) u.home = false, u.men = u.start; }
+        if (u.state == State::Mobilising && hour >= u.ready) { u.state = State::Ready; const bool back = u.home; if (back) u.home = false, u.men = u.start; if (waits && (!back || u.hq < 0)) newly(u); }
         // The date in the data is when it can fight, at the front: it leaves its garrison by rail some days before.
-        if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held) {
+        if (u.state == State::Mobilising && !u.home && hour >= u.ready - 60 && u.hq >= 0 && war(u.nation) && !u.held && !(waits && u.nation == player && rests(u.hq))) {
             int army = -1;
             for (int h = u.hq; h >= 0 && army < 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2 && hqs[size_t(h)].cell >= 0) army = h;
             if (army >= 0 && ground->apart(hqs[size_t(army)].cell, u.cell) > 10) { u.state = State::Ready; if (!entrain(int(i), hqs[size_t(army)].cell)) u.state = State::Mobilising; }

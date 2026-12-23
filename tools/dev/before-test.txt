@@ -48,5 +48,7 @@ until 4500:00 later
 expect paper: The army of October 1939
 wait 0.5
 key e
+wait 0.4
+click @build:books
 wait 1
 shot before4

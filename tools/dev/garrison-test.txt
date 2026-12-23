@@ -1,0 +1,44 @@
+# start: --front
+# The slip "Another garrison" while the clock runs: the clock stands while it lies there and runs on afterwards; it goes when another army is taken in hand, and Return does not sign
+# it then. Findings 191 and 192. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 3.0:48.3 900000
+wait 0.5
+key space
+wait 1
+click @army:4th_Field_Army
+wait 0.3
+key m
+wait 0.1
+click 800 370
+expect garrison: [0-9]+ divisions? to
+wait 3
+meet @button:Garrison
+shot garrison1
+click @army:2nd_Field_Army
+wait 0.3
+no @button:Garrison
+key Return
+refuse garrison signed
+click @army:4th_Field_Army
+wait 0.3
+key m
+wait 0.1
+click 800 370
+wait 2
+meet @button:Garrison
+clear
+click @button:Garrison
+expect garrison signed
+wait 3
+no @button:Garrison
+shot garrison2

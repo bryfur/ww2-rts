@@ -38,13 +38,14 @@ bool Ui::learnt(const app::Game& g) const {
 }
 
 void Ui::lessonSlip(Paint& p, app::Game& g) {
-    if (!taught_ && step_ < 0 && g.front && begun_ && g.war && idOf(*g.war, g.nation) == "DE" && g.war->since() >= 4 && !decided_.empty() && !modal()) teach(g, 0);         // the war has been ordered: now is the time
+    if (!taught_ && step_ < 0 && g.front && begun_ && g.war && idOf(*g.war, g.nation) == "DE" && g.war->since() >= 4 && g.war->since() < 12 && !decided_.empty() && !modal()) teach(g, 0);         // the war has been ordered: now is the time
+    if (step_ == 0 && g.war && (g.war->since() >= 12 || lead_.stage != Leading::Quiet)) step_ = -1;      // the armies have moved: the question is out of date, and may be asked in another war
     if (step_ < 0 || modal()) return;
     if (step_ > 0 && time_ - stepAt_ > 0.8 && learnt(g)) teach(g, step_ + 1);
     if (step_ < 0) return;
     std::string say_, ring;
     switch (step_) {
-    case 0: say_ = "The armies move at 04:45. Shall I show you round the table while there is time?"; break;
+    case 0: say_ = std::string(g.war->waits ? "It is war at 04:45, and your armies wait for your orders." : "The armies move at 04:45.") + " Shall I show you round the table while there is time?"; break;
     case 1: say_ = "Hold the right button and draw the map along, or use " + named(g, K::Forward) + " " + named(g, K::Left) + " " + named(g, K::Backward) + " " + named(g, K::Right) + "."; break;
     case 2: say_ = "Now down to one division. Put the pointer on the blue ring and turn the wheel until you see its companies."; break;
     case 3: say_ = "4th Panzer Division, battalion by battalion. Click one, here or on the map."; ring = "row:II./Panzer_36"; break;
@@ -55,7 +56,7 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     case 8: say_ = "Turn the wheel back until you see the armies, and click one. Its orders are written like those of a battalion."; ring = "army:10th_Army"; break;
     default: say_ = "That is all there is to it. The rest is your war."; break;
     }
-    const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 104 * s;
+    const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 104 * s + under_;
     const auto lines = p.wrap(say_, 14, w - 32 * s);
     const bool ask = step_ == 0, last = step_ == kSteps - 1;
     const float h = (22 + float(lines.size()) * 18 + 32) * s;

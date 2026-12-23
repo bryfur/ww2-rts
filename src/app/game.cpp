@@ -44,6 +44,13 @@ bool Game::adopt(int hq, size_t option) {
     now_->adopt(hq, now_->headquarters[size_t(hq)].options[option]);
     return true;
 }
+std::vector<int> Game::throwIn(int hq, int32_t x, int32_t y, const std::vector<int>& only) {
+    if (settle) settle();
+    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || now_->headquarters[size_t(hq)].side != player) return {};
+    auto go = now_->throwIn(hq, x, y, only);
+    report((go.empty() ? "nobody can go: " : "all in: ") + now_->headquarters[size_t(hq)].name);
+    return go;
+}
 void Game::guns(std::vector<sim::FireTask> fires) {
     if (settle) settle();
     if (!now_) return;

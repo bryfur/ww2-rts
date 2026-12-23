@@ -1,0 +1,36 @@
+# start: --front
+# The autumn manoeuvre (docs/campaign.md, "His army in peace"). France, 1936: on 10 August the harvest is in and the clock stops; an army goes into the field for two weeks near the
+# border, learns a little and goes home. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 5327:00
+until 5337:00 later
+expect harvest
+try @read:away
+look 3.0:48.3 900000
+wait 0.5
+click @army:1st_Field_Army
+wait 0.4
+key m
+wait 0.2
+click 700 420
+meet @lodge:exercise
+click @lodge:exercise
+expect manoeuvre: [0-9]+ divisions? to
+wait 0.3
+shot autumn1
+click @button:Garrison
+expect manoeuvre signed
+key 4
+key space
+until 5640:00 later
+wait 0.5
+shot autumn2

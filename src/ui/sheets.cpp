@@ -55,7 +55,8 @@ void Ui::layout(app::View& v, app::Game& g) {
         for (size_t b = 0; b < g.now()->battalions.size(); ++b) if (ownBattalion(g, int(b))) ++of[g.now()->battalions[b].hq];
         for (auto& [h, n] : of) tall += float((n + kAcross - 1) / kAcross) * kTile + (staffs > 1 ? kHead : 0);
     }
-    force_ = {e, e, e + w, e + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90))) * s};
+    const float top = (kHud + 6) * s;                           // under the buttons
+    force_ = {e, top, e + w, top + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90 - kHud))) * s};
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
 }
 
@@ -450,7 +451,7 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
         p.t.line(x, y, x, y - 4.5f * s, 1.4f * s, ink), p.t.line(x, y, x + 3.2f * s, y + 1.5f * s, 1.4f * s, ink);
     } else if (icon == 3) {
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
-        p.t.box(x - 5 * s, y - 7 * s, x - 3.4f * s, y + 7 * s, ink), p.t.box(x - 3.4f * s, y - 6.5f * s, x + 6 * s, y + 0.5f * s, alpha(ink, 0.8f));
+        glyph(p, x, y, Sign::Flag, ink, ground);
     } else if (icon == 5) {                                     // an anchor
         if (on) p.t.disc(x, y, 9 * s, ground, 0);
         p.t.line(x, y - 4 * s, x, y + 6.5f * s, 1.8f * s, ink), p.t.box(x - 3.5f * s, y - 3 * s, x + 3.5f * s, y - 1.4f * s, ink), p.t.disc(x, y - 5.5f * s, 2.2f * s, ground, ink);
@@ -501,21 +502,22 @@ void Ui::telegram(Paint& p, app::Game& g) {
     for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
     w += 44 * s;
     const float x = std::floor(p.v.w / 2 - w / 2);
-    const Rect r{x, 50 * s, x + w, (76 + 17 * float(head.size() + under.size() - 1)) * s};
+    const Rect r{x, 50 * s + under_, x + w, (76 + 17 * float(head.size() + under.size() - 1)) * s + under_};
     const Laid laid = lay(p, 11);
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kRed);
-    float ty = 68 * s;
+    float ty = 68 * s + under_;
     for (auto& q : head) p.type(x + 14 * s, ty, q, 14), ty += 17 * s;
     for (auto& q : under) p.sign(x + 14 * s, ty, q, 13, kBlue), ty += 17 * s;
-    const float ax = r.x1 - 20 * s, ay = 63 * s;
+    const float ax = r.x1 - 20 * s, ay = 63 * s + under_;
     p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
     hots_.push_back({r, [this, &g, far = aloft_ ? (p.v.camera.dist > 400e3 ? 250e3 : 0.0) : p.v.camera.dist > 9000 ? 6000.0 : 0.0] {
         wire_.clear();
         if (wireOpens_ == DayReport) day_ = true;
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
+        else if (wireOpens_ == BuildingPage) worksOpen(g);
         else if (wireOpens_ == DeskPaper) open_ = wirePaper_, choice_ = -1;
         else if (wireOpens_ == StaffPaper && asking_ >= 0) {
             g.formations = {app::Game::kStaffKey + asking_};

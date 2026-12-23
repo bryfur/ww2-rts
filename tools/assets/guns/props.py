@@ -10,7 +10,7 @@ import mats, check, random
 def stuff(rgb=mats.GREY):
     c, m = stuffs(rgb), mats.mat
     c.update(wicker=lambda: m.wood((.55, .45, .30), 'wicker', 'z'), zelt=lambda: m.camo((.52, .50, .36), [((.36, .40, .28), .36, .55), ((.42, .32, .22), .26, .4)], 'zelt', wear=.05, rough=.9),
-             olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: mats.garnish(), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
+             wood=lambda: m.wood((.40, .35, .265), dust=.75, mud=.55), olivecloth=lambda: m.cloth((.44, .43, .31), 'olivecloth', mask=.6), earth=lambda: m.earth(), net=lambda: mats.garnish(), linen=lambda: m.cloth((.70, .67, .58), 'linen'))
     return c
 
 
@@ -147,7 +147,8 @@ def net():
     h.item(cover, 'net', None, True)
     for a, b, c in poles: h.tube((a, b, 0), (a, b, c + .03), .03, 'oldwood', n=6)
     for x, y in ((X, Y), (X, 0), (X, -Y), (0, Y), (0, -Y), (-X, Y), (-X, 0), (-X, -Y)): h.tube((x * 1.02, y * 1.02, .16), (x * 1.0, y * 1.0, 0), .018, 'wood', n=4)
-    return g.build('gun')
+    r = g.build('gun'); getattr(g, 'collection', {})['net'] = True               # seen from both sides, and through: no check for the backs of faces
+    return r
 
 
 def bomb250():

@@ -213,6 +213,35 @@ def crew(g, *spots, clips=None):
         g.place(f'crew_{i + 1}', (x, y, 0), (cos(a), sin(a), 0), None, clip)
 
 
+def belt(h, pts, w=.054, step=.0155, brass='brass'):
+    """A cloth belt with its cartridges, from the box to the gun: pts lie in a plane across the gun, the cartridges along it."""
+    P = [V(p) for p in pts]; Q = []                              # rounded, for cloth has no corners
+    for i in range(len(P) - 1):
+        for k in range(4):
+            t = k / 4; a, b, c, d = P[max(0, i - 1)], P[i], P[i + 1], P[min(len(P) - 1, i + 2)]
+            Q.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    Q.append(P[-1]); n = len(Q)
+    h.sheet([(q.x + s * w / 2, q.y, q.z) for q in Q for s in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n - 1)], .004, 'beltcloth')
+    left = 0.0
+    with h.levels(0):
+        for a, b in zip(Q, Q[1:]):
+            l = (b - a).length; d = (b - a) / max(l, 1e-6); u = V((1, 0, 0)).cross(d)
+            while left < l:
+                c = a + d * left + u * .004
+                h.lathe([(-.040, .0062), (.012, .0060), (.016, .0042), (.034, .0036), (.041, .0008)], 5, brass, at(c.x, c.y, c.z), caps=(1, 1)); left += step
+            left -= l
+    with h.levels(1): h.sheet([(q.x + s * w * .42, q.y, q.z + .006) for q in Q for s in (-1, 1)], [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(n - 1)], .010, brass)
+
+
+def belt_chest(h, x, y, a, mat='paint2', l=.30, w=.115, t=.205):
+    """The box a belt comes from: lid with a rim folded back, a handle, a catch."""
+    M = at(x, y, 0, rz=a); h.box(-l / 2, l / 2, -w / 2, w / 2, 0, t, mat, .006, M); h.box(-l / 2 + .012, l / 2 - .012, -w / 2 + .012, w / 2 - .012, t - .004, t + .0015, 'shade', 0, M)
+    h.box(-l / 2 - .004, l / 2 + .004, w / 2 + .004, w / 2 + .016, t - .10, t + .012, mat, .003, M)                # the lid hangs open on the far side
+    h.sweep([M @ V(p) for p in ((-.05, w / 2 + .017, t - .035), (-.045, w / 2 + .034, t - .05), (.045, w / 2 + .034, t - .05), (.05, w / 2 + .017, t - .035))], .0045, 'steel', 4)
+    for q in (-l * .32, l * .32): h.box(q - .008, q + .008, -w / 2 - .006, w / 2 + .002, .01, t - .006, mat, 0, M)
+    h.box(-.012, .012, -w / 2 - .010, -w / 2, t - .05, t - .012, 'steel', 0, M)
+
+
 def wheels(g, draw, track, r, toe=0):
     """toe: degrees by which the front edges stand closer together in position; on the road they run straight."""
     o = V((0, track, r)); w = g.part('wheel_l1', o, 'hull', turn=-toe, **(dict(stow=[0, 0, 0, 0, 0, toe]) if toe else {}))

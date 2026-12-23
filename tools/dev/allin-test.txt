@@ -1,0 +1,31 @@
+# start: WW2_LED=1 --front
+# Led to an attack that goes in with two battalions of nine, he is asked whether all are to go in; he says yes, they go, and he hears what came of it and what it cost.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:no
+click @lead:no
+through 72:00
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: there
+wait 14
+pace 300
+meet @lead:allin
+wait 3
+shot allin1
+clear
+click @lead:allin
+expect all in: .*
+wait 2
+shot allin2
+meet @lead:good
+expect lead: .*(got through|thrown back|no word yet).*
+wait 3
+shot allin3

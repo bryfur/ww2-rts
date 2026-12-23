@@ -17,6 +17,8 @@
 #include "nation/papers.hpp"
 #include <cstdio>
 #include <cstring>
+#include "nation/build.hpp"
+#include <chrono>
 #include <fstream>
 
 using namespace nation;
@@ -46,7 +48,7 @@ void shopTable(const Economy& e) {
 
 int main(int argc, char** argv) {
     std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
-    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false;
+    bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false, wanted = false, winters = false;
     int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0, reply = 0;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
@@ -62,6 +64,8 @@ int main(int argc, char** argv) {
         else if (a == "--keys") keys = true;
         else if (a == "--plan") plan = true;
         else if (a == "--papers") papers = true;
+        else if (a == "--winter") winters = true;            // the questions of the quiet months until --until, with their prices; --answer N: he always gives the same, and what came of it
+        else if (a == "--wants") wanted = true;              // on the day of --until: what a player could begin, when it is finished, and what it takes
         else if (a == "--answer") reply = std::atoi(next().c_str());
         else if (a == "--data") folder = next();
         else if (a == "--start") start = next();
@@ -88,6 +92,64 @@ int main(int argc, char** argv) {
         for (int y = dateOf(wait).year; orders > 0 && infantry >= 0 && y < 1946; ++y) if (const int d = dayOf({y, 8, 1}); d >= wait) f.choices.push_back({d, "raise." + f.data->types[size_t(infantry)].id, orders, "ours", ""});
     }
 
+    if (winters) {
+        Economy x;
+        x.policy = f.start, x.begin(f.data);
+        Replay r(f);
+        while (x.today() < until) {
+            const Demand last = r.day(x);
+            x.day(last);
+            for (auto q : winter(x)) {
+                write(q, x, last);
+                if (q.answers.size() < 2) { x.settle(q.code), std::printf("%s  %s: not put\n", dayWords(x.today()).c_str(), q.title.c_str()); continue; }
+                std::printf("%s  %s: %s\n  %s\n", dayWords(x.today()).c_str(), q.from.c_str(), q.title.c_str(), q.text.c_str());
+                for (auto& a : q.answers) std::printf("  - %s: %s\n", a.word.c_str(), a.price.c_str());
+                answer(x, q, std::min(reply, int(q.answers.size()) - 1));
+            }
+            for (auto& k : x.echoes()) if (k.came >= 0 && k.day == x.today()) std::printf("%s  came of question %d: %s\n", dayWords(k.day).c_str(), k.code, echoWords(*f.data, k).c_str());
+        }
+        return 0;
+    }
+    if (wanted) {
+        Economy x;
+        x.policy = f.start, x.begin(f.data);
+        Replay r(f);
+        Demand last;
+        while (x.today() < until) last = r.day(x), x.day(last);
+        const auto t0 = std::chrono::steady_clock::now();
+        const Outlook as = foresee(f, x, true, 365, last);
+        for (int k : {LightTank, MediumTank, SupportTank, FieldGun, HeavyHowitzer, AntiTank, Truck, MachineGun}) {
+            int64_t depot = 0, out = 0;
+            for (size_t i = 0; i < f.data->designs.size(); ++i) if (f.data->designs[i].kind == k) depot += x.depot(int(i)), out += x.fielded(int(i));
+            std::printf("kind %d: %lld in the depots, %lld with the troops, %lld made in the last month\n", k, static_cast<long long>(depot / 1000), static_cast<long long>(out / 1000), static_cast<long long>([&] { int64_t n = 0; if (!x.months().empty()) for (size_t i = 0; i < f.data->designs.size(); ++i) if (f.data->designs[i].kind == k) n += x.months().back().built[i]; return n / 1000; }()));
+        }
+        std::printf("a year ahead in %.1f ms; %zu divisions come by themselves\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() * 1e3, as.ready.size());
+        for (auto& w : wants(x)) if (w.of[0].kind == Work::Raise) for (auto& k : w.of) {        // five of a kind side by side: does it hurt?
+            Economy y = x;
+            std::vector<int> ids;
+            for (int i = 0; i < kPlaces; ++i) ids.push_back(y.start(k));
+            const Outlook o = foresee(f, y, true, 365, last);
+            std::printf("five times %s:", title(*f.data, k).c_str());
+            for (int id : ids) std::printf(" %s;", o.day(id) < 0 ? "not in a year" : dayWords(o.day(id)).c_str());
+            std::printf(" armies' weapons %d against %d, trained men %lld\n", o.armed, as.armed, static_cast<long long>(x.trained()));
+        }
+        {                                                       // one of each, side by side, against each alone
+            Economy y = x;
+            std::vector<std::pair<int, Work>> ids;
+            for (auto& w : wants(x)) if (w.of[0].kind >= Work::Pieces && y.running() < kPlaces) ids.push_back({y.start(w.of[0]), w.of[0]});
+            const Outlook o = foresee(f, y, true, 365, last);
+            for (auto& [id, k] : ids) { Economy z = x; const int one = z.start(k); std::printf("side by side: %s %s, alone %s\n", title(*f.data, k).c_str(), dayWords(o.day(id)).c_str(), dayWords(foresee(f, z, true, 365, last).day(one)).c_str()); }
+        }
+        for (auto& w : wants(x)) for (auto& k : w.of) {
+            Economy y = x;
+            const int id = y.start(k);
+            const Outlook o = foresee(f, y, true, 365, last);
+            const int day = o.day(id);
+            const int alone = itself(x, as, k);
+            std::printf("%-18s %-38s %-18s %-22s takes: %s\n", w.group.c_str(), title(*f.data, k).c_str(), day < 0 ? "not in a year" : dayWords(day).c_str(), alone < 0 ? "" : ("alone " + dayWords(alone)).c_str(), takes(y, as, o, id).c_str());
+        }
+        return 0;
+    }
     Economy e = run(f, until, [&](Economy& x) { if (x.today() >= from) for (auto& h : held) set(x.policy, *f.data, h.first, h.second);
         if (papers || reply) for (auto& q : open(x)) if (q.came == x.today() || x.today() == q.due - 1) {
             const bool first = q.came == x.today();

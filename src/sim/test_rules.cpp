@@ -1,5 +1,6 @@
 // The rules of battle one by one, on small invented fields, and the promises about chance, order and copies.
 #include "sim.hpp"
+#include "decided.hpp"
 #include <fstream>
 #include <iterator>
 #include <cmath>
@@ -1376,8 +1377,100 @@ static void mended() {
     }
 }
 
+// Attacks go at somebody; a place where nobody is believed to be is marched to; and one that was begun is finished before the next line of the plan.
+static void meetings() {
+    auto division = [](bool enemy, bool reported) {
+        Battle b = field(384);
+        b.battalions.push_back(b.battalions[0]), b.battalions.push_back(b.battalions[0]);
+        for (int n : {0, 2, 3}) { b.battalions[size_t(n)].name = "b" + std::to_string(n); for (int k = 0; k < 3; ++k) b.add("motorised rifle company", "r", n, 1200 - n * 100, 4800 + 400 * k + 300 * n, 600, 0); }
+        if (enemy) for (int k = 0; k < 2; ++k) b.add("Polish rifle company", "p", 1, 5500, 5800 + 400 * k, 500, 500);
+        if (reported) for (Company& c : b.companies) if (c.side == Side::Poland) c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = c.type;
+        Headquarters h;
+        h.name = "division", h.side = Side::Germany, h.mission = Mission::Attack, h.goalX = 9000, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 400, h.delay = 20, h.battalions = {0, 2, 3};
+        b.headquarters.push_back(h);
+        return b;
+    };
+    auto attacks = [](const Battle& b, float& off) { int n = 0; off = 1e9f; for (auto& m : b.battalions) for (auto& t : m.plan) if (m.side == Side::Germany && t.mission == Mission::Attack) { ++n; for (auto& c : b.companies) if (c.side == Side::Poland) off = std::min(off, float(std::hypot(c.x / 10.0 - t.x, c.y / 10.0 - t.y))); } return n; };
+    float off = 0;
+    Battle b = division(false, false);
+    int most = 0, there = 0;
+    for (int k = 0; k < 300; ++k) b.step(), most = std::max(most, attacks(b, off));
+    for (auto& c : b.companies) there += std::hypot(c.x / 10.0 - 9000, c.y / 10.0 - 6000) < 1200;
+    check(!most, "nobody is there and nobody believes it: no attack is laid on");
+    check(there >= 3, "they march there all the same");
+    b = division(true, true), most = 0;
+    float near = 1e9f;
+    int shot = 0;
+    for (int k = 0; k < 300; ++k) { b.step(); if (const int n = attacks(b, off)) most = std::max(most, n), near = std::min(near, off); for (auto& c : b.companies) shot += c.fired && c.side == Side::Germany; }
+    check(most > 0 && near < 900, "somebody is reported on the way: the attack goes at him");
+    check(shot > 20, "and there is a fight");
+    // Told to hold a line eight kilometres off, it marches into it.
+    b = division(false, false);
+    b.headquarters[0].mission = Mission::Hold, b.headquarters[0].lines = {{8000, 4500, 8000, 7500}, {9500, 4500, 9500, 7500}};
+    for (int k = 0; k < 200; ++k) b.step();
+    int in = 0;
+    for (auto& c : b.companies) in += std::abs(c.x / 10 - 8000) < 700 || std::hypot(c.x / 10.0 - 9000, c.y / 10.0 - 6000) < 1200;
+    check(in >= 7, "a division told to hold a line it does not stand in goes there");
+
+    // What decided it is read from what happened.
+    b = division(true, true);
+    for (int k = 0; k < 3; ++k) b.add("horse artillery battery", "guns", 1, 7000, 5000 + 500 * k, 500, 0);
+    for (int k : {0, 1, 2}) { auto& c = b.companies[b.companies.size() - 3 + size_t(k)]; c.arms[0] = 0, c.men = 5; b.events.push_back({b.tick - 200 + k * 30, c.name + " breaks and runs", 1, int(b.companies.size()) - 3 + k}); }
+    check(decided(b, Side::Germany, true).say == "Their guns were silenced by 09:10.", "guns that fell silent are named, with the hour");
+    check(decided(b, Side::Poland, false).say == "Our guns were silenced by 09:10.", "and by the other side as its own");
+    check(decided(b, Side::Germany, false).say == "None of our battalions went in.", "who did not go in cannot win");
+    {   // Who leads the attack himself is not told that nobody went in, neither while he leads nor when he has let go.
+        Battle h = b;
+        h.tell(0, Order::Assault, 5500, 6000, 1);
+        check(decided(h, Side::Germany, false).say.find("went in") == std::string::npos, "whom he leads himself has gone in");
+        h.release({0});
+        h.battalions[0].held = false;
+        check(!h.companies[0].held && decided(h, Side::Germany, false).say.find("went in") == std::string::npos, "and it is remembered when he has given them back");
+    }
+    b.events.push_back({b.tick - 5, "x: fall back to the next line", -1, -1, int(Side::Poland)});
+    const Decided d = standing(b, Side::Germany, b.tick - 10);
+    check(d.turns == Decided::Line && d.lineTheirs && d.lineAt == b.tick - 5 && !d.placeOurs, "a line given up is said while the battle goes on");
+    {   // One rule for who has the place: who stands on it against one still strong has not won it.
+        Battle h = division(true, true);
+        for (auto& c : h.companies) if (c.side == Side::Germany) c.x = 90000, c.y = 60000;
+        for (int k = 0; k < 9; ++k) h.add("Polish rifle company", "far", 1, 2000, 2000 + 300 * k, 500, 0);
+        Decided at = standing(h, Side::Germany, h.tick - 1, 0);
+        check(stands(h, Side::Germany) && !won(h, h.headquarters[0]) && at.stands && !at.placeOurs && at.turns & Decided::Stand && !(at.turns & Decided::Place), "on the place, and he is still too strong: it is not said to be ours");
+        for (auto& c : h.companies) if (c.side == Side::Poland) c.cohesion = 200;
+        at = standing(h, Side::Germany, h.tick - 1, 0);
+        check(won(h, h.headquarters[0]) && at.placeOurs && at.his && !(at.turns & Decided::Stand), "he is broken: now it is");
+        // Two divisions, each its own place.
+        Headquarters o = h.headquarters[0];
+        o.name = "other", o.goalX = 2000, o.goalY = 9000, o.battalions = {};
+        h.headquarters.push_back(o);
+        check(!(standing(h, Side::Germany, h.tick - 1, 1).turns & (Decided::Place | Decided::Stand)), "the place of one division is not the other's");
+    }
+    check(!(standing(b, Side::Germany, b.tick - 1).turns & Decided::Line), "but not one from before he came");
+}
+
+// What he answers goes where the answer said.
+static void answers() {
+    Battle b = field(384);
+    b.tick = 9 * 60;
+    for (int n = 2; n < 5; ++n) { b.battalions.push_back(b.battalions[0]); for (int k = 0; k < 3; ++k) b.add("motorised rifle company", "r", n, 1500, 3000 + 1500 * (n - 2) + 300 * k, 600, 0); }
+    b.add("Polish rifle company", "p", 1, 5000, 4000, 500, 500), b.add("Polish rifle company", "q", 1, 5000, 7500, 500, 500);
+    for (Company& c : b.companies) if (c.side == Side::Poland) c.knownX = c.x, c.knownY = c.y, c.knownTick = b.tick, c.knownAs = c.type;
+    Headquarters h;
+    h.name = "division", h.side = Side::Germany, h.mission = Mission::Attack, h.goalX = 9000, h.goalY = 6000, h.start = b.tick, h.end = b.tick + 400, h.battalions = {2, 3, 4};
+    b.headquarters.push_back(h);
+    int32_t at[2] = {}, other[2] = {};
+    const Option one = b.everybody(0, 0, at), two = b.everybody(0, 1, other);
+    check(one.tasks.size() == 3 && two.tasks.size() == 3 && std::hypot(at[0] - other[0], at[1] - other[1]) > 1800, "three battalions, and two places to choose from");
+    for (Company& c : b.companies) if (c.side == Side::Poland) c.knownTick = -1;       // meanwhile the reports are gone
+    b.battalions[2].held = true;
+    const auto go = b.throwIn(0, other[0], other[1], {2, 3});
+    check(go == std::vector<int>{3} && !b.battalions[3].plan.empty() && std::hypot(b.battalions[3].plan.back().x - other[0], b.battalions[3].plan.back().y - other[1]) < 600, "who is still free goes to the place that was named, and nobody else goes");
+    b.battalions[3].held = true;
+    check(b.throwIn(0, other[0], other[1], {2, 3}).empty(), "and if nobody is, it says so");
+}
+
 int main() {
-    ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), gunners(), shelled(), saving(), staffs(), works(), places(), mended();
+    answers(), meetings(), ground(), bridges(), shooting(), suffering(), orders(), sky(), ships(), promises(), beats(), words(), gunners(), shelled(), saving(), staffs(), works(), places(), mended();
     printf("%d checks passed, %d failed\n", passed, failed);
     return failed != 0;
 }

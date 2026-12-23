@@ -11,13 +11,14 @@ static std::string days(int hours) { return hours < 24 ? hours < 2 ? "An hour ha
 
 void Ui::runDays(app::Game& g) {
     const Campaign& c = *g.war;
+    if (ask_ || pool_) { refusal_ = ask_ ? "First your armies: a course, or wait here" : "First the new divisions", refusedAt_ = -1, g.report("next: first " + std::string(ask_ ? "the armies" : "the divisions")); return; }
     // What must be answered within the hour comes first. Everything else that lies open he knows of, and it stops the clock a day before its time and once more in the last hour.
-    for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.due - c.hour <= 1) {
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question && !q.quiet && q.due - c.hour <= 1) {      // quiet: he has begun it himself, and it stops no clock
         call(g, q.from + ": " + q.title, "It waits for your answer before the clock can run on.", {}, DeskPaper), wirePaper_ = q.id;
         g.paused = true, sound::play(sound::Cue::Telephone), g.report("next: first " + q.title);
         return;
     }
-    morning_ = day_ = end_ = tonight_ = briefing_ = false;       // what he was reading is read
+    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = ordersOpen_ = works_.open = false;       // what he was reading is read
     run_ = {}, run_.on = true, run_.from = run_.seen = c.hour, run_.news = news_.size(), run_.shown = g.minutes() / 1440;
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) run_.asked.insert(q.id);
     if (quiet_.war() != &c || quiet_.at() != c.hour) quiet_.begin(c, g.nation);
@@ -46,6 +47,7 @@ void Ui::everyHour(app::Game& g) {
     run_.seen = c.hour;
     const size_t heard = news_.size();
     warUpdate(g);                                               // the news, and the desk
+    if (ask_ || pool_) return endDays(g, "", -1, true);          // orders.cpp has laid it before him
     const Quiet::Why why = quiet_.hour(c);
     int weight = 0;
     const News* great = nullptr;
@@ -54,7 +56,7 @@ void Ui::everyHour(app::Game& g) {
     if (menu_ || end_ || day_ || morning_) return endDays(g, end_ || day_ ? "The account of the campaign" : morning_ ? "The morning report" : "Stopped");
     // Papers that ask him: a new one, one that is due tomorrow, one that holds without him after this hour.
     const app::Paper* asks = nullptr;
-    for (auto& q : g.papers) if (q.kind == app::Paper::Question) {
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question && !q.quiet) {
         for (auto& a : q.answers) signed_.insert(q.title + ": " + a.word);
         const int left = q.due - c.hour, before = q.due - was;
         if (!run_.asked.count(q.id) || (left <= 24 && before > 24) || left <= 1) if (!asks || q.due < asks->due) asks = &q;
@@ -106,7 +108,7 @@ bool Ui::daysSlip(Paint& p, app::Game& g) {
     if (!run_.on) return false;
     const double now = g.minutes() / 1440;
     run_.shown += (now - run_.shown) * (1 - std::exp(-9.0 * std::max(double(p.v.dt), 1e-3)));
-    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s;
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s + under_;
     std::vector<const News*> last;                              // the newest below
     for (size_t i = news_.size(); i-- > run_.news && last.size() < 3;) if (news_[i].weight > 0) last.insert(last.begin(), &news_[i]);
     run_.lines = std::max(run_.lines, last.size());

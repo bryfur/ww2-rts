@@ -1,4 +1,5 @@
 #include "fights.hpp"
+#include "sim/decided.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <atomic>
@@ -265,7 +266,29 @@ void Fights::book(Campaign& c) {
         }
     }
     c.book(all);
+    won_.clear();
+    for (auto& f : list) if (c.hour - f.hour >= 5) decide(c, f);
     for (auto& m : marks) if (Unit& u = c.units[size_t(m.unit)]; !u.gone_()) u.dug = m.dug;
+}
+
+// A battle the player opened by hand is decided when he who came for the place has it, with twice what the other has left: five hours into it at the earliest, or when the player gives it back.
+// Then the other gives up the square, and the war goes by what was won on the field. Without this it ended where it had begun, whoever led. Wars without a player are fought as before.
+void Fights::decide(const Campaign& c, Fight& f) {
+    if (!c.player || c.companies) return;
+    for (auto& s : f.tie.shares) {
+        if (s.troop >= 0 || s.hq < 0) continue;
+        const Fight::Member* m = nullptr;
+        for (auto& q : f.members) if (q.unit == s.unit && q.here && !q.beaten) m = &q;
+        const sim::Headquarters& q = f.battle->headquarters[size_t(s.hq)];
+        const int place = c.ground->cellAt(f.scene.x + q.goalX, f.scene.y + q.goalY);
+        if (!m || place < 0 || !sim::won(*f.battle, q)) continue;                // the rule the slip goes by as well
+        for (auto& o : f.members) if (o.here && o.side != m->side && c.units[size_t(o.unit)].cell == place) o.beaten = true;
+        won_.push_back({m->unit, place});
+    }
+}
+void Fights::carry(Campaign& c) {
+    for (auto [unit, cell] : won_) if (!c.units[size_t(unit)].gone_()) c.moveIn(unit, cell);
+    won_.clear();
 }
 
 // ---- Who goes, and when it is over ------------------------------------------------------------------------------
@@ -284,6 +307,8 @@ void Fights::dismiss(Campaign& c, Fight& f, Fight::Member& m, Outcome& home) {
 
 void Fights::part(Campaign& c) {
     Outcome home;
+    struct End { size_t at; bool stood[2]; };
+    std::vector<End> ended;
     for (auto& f : list) {
         // Where everybody is, battalion by battalion: near enough to say who is in touch with whom.
         struct Spot { double x, y; int side; };
@@ -323,18 +348,21 @@ void Fights::part(Campaign& c) {
         bool foes = false;                                      // they may have made peace meanwhile
         for (auto& a : f.members) for (auto& b : f.members) foes |= a.here && b.here && a.side != b.side && c.enemies(c.units[size_t(a.unit)].nation, c.units[size_t(b.unit)].nation);
         if (sides[0] && sides[1] && on && foes) continue;
+        decide(c, f);                                           // it may be over because the other has run: then as well the place is his who holds it
+        ended.push_back({size_t(&f - list.data()), {sim::stands(*f.battle, sim::Side(0)), sim::stands(*f.battle, sim::Side(1))}});       // while they are still there
         for (auto& m : f.members) if (m.here) dismiss(c, f, m, home);
         c.shell(f.battle->torn, f.scene.x, f.scene.y), bridges(c, f, true);
         ++tally.closed;
-        journal.push_back(over(c, f, "quiet"));
     }
     c.book(home, true);
     for (auto& f : list) for (auto& m : f.members) if (!m.here && m.beaten) c.giveWay(m.unit), m.beaten = false;
+    carry(c);
+    for (auto& e : ended) journal.push_back(over(c, list[e.at], "quiet", e.stood));       // now that it is known whose the square is
     std::erase_if(list, [](const Fight& f) { return std::none_of(f.members.begin(), f.members.end(), [](const Fight::Member& m) { return m.here; }); });
     for (auto& f : list) recount(c, f);
 }
 
-std::string Fights::over(Campaign& c, Fight& f, const char* why) {
+std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stood[2]) {
     int any = 0;
     for (auto& m : f.members) any += m.men - m.menNow;
     for (int s = 0; s < 2 && any; ++s) {                    // each side hears of its own losses, if there were any
@@ -342,7 +370,14 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why) {
         for (auto& m : f.members) if (int(m.side) == s) { men += m.men, lost += m.men - m.menNow; if (first < 0) first = m.unit; }
         if (first < 0) continue;
         auto round = [](int n) { return std::to_string(n < 1000 ? n / 10 * 10 : n / 100 * 100); };
-        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + round(lost) + " of our " + round(men) + " men lost", true).unit = first;
+        std::string word = round(lost) + " of our " + round(men) + " men lost";
+        if (const uint8_t n = c.units[size_t(first)].nation; c.player && n == c.player) {        // the player is told more: whose the place is, what it cost them, and what decided it
+            const bool ours = c.friends(n, c.owner[size_t(f.cell)]);
+            const bool we = !ours && stood[s], they = ours && stood[1 - s];
+            const auto d = sim::decided(*f.battle, sim::Side(s), ours ? !they : we);
+            word = std::string(we ? kWeStand : they ? kTheyStand : ours ? "the place is ours" : "they hold the place") + ". " + (lost < 10 ? "Hardly a man" : round(lost)) + " of our " + round(men) + " lost" + (d.theirs >= 10 ? ", about " + round(d.theirs) + " of theirs" : "") + "." + (d.say.empty() ? "" : " " + d.say);
+        }
+        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + word, true).unit = first;
     }
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};
@@ -388,10 +423,16 @@ void Fights::give(Campaign& c, int id) {
     Fight* f = find(id);
     if (!f) return;
     book(c);
+    decide(c, *f);
+    const bool stood[2] = {sim::stands(*f->battle, sim::Side(0)), sim::stands(*f->battle, sim::Side(1))};
+    std::vector<int> out;
+    for (auto& m : f->members) if (m.here && m.beaten) out.push_back(m.unit);
     Outcome home;
     for (auto& m : f->members) if (m.here) dismiss(c, *f, m, home);
     c.shell(f->battle->torn, f->scene.x, f->scene.y), bridges(c, *f, true);
-    c.book(home, true), journal.push_back(over(c, *f, "handed over")), ++tally.closed;
+    c.book(home, true);
+    if (!won_.empty()) { for (int i : out) c.giveWay(i); carry(c); }
+    journal.push_back(over(c, *f, "handed over", stood)), ++tally.closed;
     std::erase_if(list, [&](const Fight& o) { return o.id == id; });
 }
 

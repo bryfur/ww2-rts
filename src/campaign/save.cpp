@@ -202,15 +202,15 @@ template <class A> void Campaign::visit(A& a) {
     if constexpr (!A::reading) { for (size_t i = 0; i < units.size(); ++i) if (units[i].goes) with.push_back(int32_t(i)); for (size_t i = 0; i < hqs.size(); ++i) if (const Hq& h = hqs[i]; h.phase || h.ended || h.order.many || h.running.many || h.plan_.many) theirs.push_back(int32_t(i)); }
     else {
         for (Unit& u : units) u.goes = false;
-        for (Hq& h : hqs) h.spent = h.total = h.reckoned = 0, h.by = h.best = h.bestAt = h.dryAt = h.beside = -1, h.heard = 0, h.order.many = h.running.many = h.plan_.many = 0;       // of a war that is read into another
+        for (Hq& h : hqs) { const int32_t began = h.began; static_cast<Account&>(h) = {}, h.began = began, h.order.many = h.running.many = h.plan_.many = 0; }       // of a war that is read into another
     }
     bool out_ = !with.empty() || !theirs.empty();
     if constexpr (A::reading) out_ = a.ok && a.p != a.end && *a.p == 3;
     if (out_) {
         uint8_t mark = 3;
         a.number(mark);
-        a.list(with, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) a.ok = false; else units[size_t(i)].goes = true; });
-        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.spent, h.total, h.reckoned, h.by, h.best, h.bestAt, h.dryAt, h.heard, h.beside, h.order.many, h.running.many, h.plan_.many); });
+        a.list(with, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) a.ok = false; else units[size_t(i)].goes = true, all(units[size_t(i)].paid, units[size_t(i)].left); });
+        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.total, h.fallen, h.reckoned, h.by, h.gain, h.best, h.bestAt, h.dryAt, h.heard, h.beside, h.lapsed, h.through, h.order.many, h.running.many, h.plan_.many); });
     }
     // Corps he has put under another army, and places on a line for those who are not there yet, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
     bool moved = false;

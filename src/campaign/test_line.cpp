@@ -354,7 +354,7 @@ int main(int argc, char** argv) {
                 for (auto [e, m] : faced) theirs += std::max(0, m - c.units[e].men);
                 for (int w : went) if (c.units[size_t(w)].inField() && !ended) near = std::min(near, g.apart(c.units[size_t(w)].cell, at(p.x, p.y)));
                 const Hq& q = c.hqs[size_t(h)];
-                if (talk && k >= 0 && i % 12 == 11 && !q.ended) { int near = 999; std::string s; for (int u : c.goers(h)) { const Unit& v = c.units[size_t(u)]; near = std::min(near, g.apart(v.cell, at(p.x, p.y))); s += " " + std::to_string(v.cohesion / 10) + (v.assault >= 0 ? "!" : v.reason != Reason::None ? std::string("(") + words(v.reason) + ")" : ""); } printf("        %3d h, nearest %d, spent %d:%s\n", i + 1, near, q.spent, s.c_str()); }
+                if (talk && k >= 0 && i % 12 == 11 && !q.ended) { int near = 999; std::string s; for (int u : c.goers(h)) { const Unit& v = c.units[size_t(u)]; near = std::min(near, g.apart(v.cell, at(p.x, p.y))); s += " " + std::to_string(v.cohesion / 10) + (v.assault >= 0 ? "!" : v.reason != Reason::None ? std::string("(") + words(v.reason) + ")" : ""); } printf("        %3d h, nearest %d, lost %d:%s\n", i + 1, near, q.total, s.c_str()); }
                 if (q.ended && !ended) { ended = q.ended, at_ = c.hour - then, spent = q.total; if (talk) printf("        %s\n", c.events.back().text.c_str()); }
             }
             int cost = 0, men = 0;
@@ -515,6 +515,60 @@ int main(int argc, char** argv) {
             int stay = 0;
             for (int i : under(b, k)) stay += b.units[size_t(i)].post >= 0;
             check(before > 0 && b.toldOff(b.hqs[size_t(k)]) && stay > 0 && b.goers(k).size() < before, "a front and an attack out of it, signed by an army that was attacking as a whole: divisions that stay", stay);
+        }
+        {   // A whole army on its way, and what happens to it. Findings 345 to 348, 350 and 354.
+            Campaign b = begin(p.country);
+            b.setWaits(true);
+            const int k = armies[0], far = at(21.0, 52.23);
+            for (int i = 0; i < 24; ++i) b.step();
+            Directive o;
+            o.stance = Stance::Attack, o.objective = far, o.price = Directive::Steady;
+            Campaign later = b;
+            b.direct(k, o);
+            for (int i = 0; i < 4 * 24; ++i) b.step();
+            const int before = b.togo(k);
+            // Two divisions from far behind come after it: they do not end it, and get off where it is.
+            std::vector<std::pair<double, int>> rear;
+            for (size_t i = 0; i < b.units.size(); ++i) if (const Unit& u = b.units[i]; b.movable(u) && u.inField() && u.state == State::Ready && u.train == Rail::None && !u.goes && u.men > 9000) if (const double m = g.metres(u.cell, b.hqs[size_t(k)].cell); m > 120e3 && m < 500e3) rear.push_back({m, int(i)});
+            std::sort(rear.begin(), rear.end());
+            std::vector<int> two;
+            for (auto& [m, i] : rear) if (two.size() < 2) two.push_back(i);
+            Campaign c2 = b;
+            const int came = c2.join(two, k);
+            int stood = -1;
+            for (int i = 0; i < 3 * 24 && stood < 0; ++i) { c2.step(); if (c2.hqs[size_t(k)].phase == Hq::Stands && c2.hqs[size_t(k)].ended == Hq::Held) stood = i; }
+            int with = 0;
+            for (int i : two) with += c2.units[size_t(i)].goes || c2.units[size_t(i)].train != Rail::None;
+            check(before > 0 && came == 2 && stood < 0 && c2.togo(k) < before && with == 2, "two divisions from the rear come after an army on its way: it goes on, squares to go", c2.togo(k));
+            int nearest = 999;
+            for (int i : c2.goers(k)) nearest = std::min(nearest, g.apart(c2.units[size_t(i)].cell, c2.hqs[size_t(k)].cell));
+            check(nearest <= 5, "and its staff is with them: squares", nearest);
+            // A corps with an order of its own takes its losses along.
+            std::map<int, int> corps;
+            for (int i : b.goers(k)) if (b.units[size_t(i)].hq != k) ++corps[b.units[size_t(i)].hq];
+            int most = -1;
+            for (auto& [h2, n] : corps) if (most < 0 || n > corps[most]) most = h2;
+            Campaign c3 = b;
+            c3.stay(most), c3.step();
+            int64_t men = 0, lost = 0;
+            for (int i : c3.goers(k)) men += c3.units[size_t(i)].men, lost += c3.units[size_t(i)].paid;
+            check(most >= 0 && men > 0 && std::llabs(c3.limit(k) - c3.hqs[size_t(k)].total - (men + lost) / 10 + lost) < 50 + c3.hqs[size_t(k)].fallen, "a corps told to wait takes its losses along: those who go may still lose", c3.limit(k) - c3.hqs[size_t(k)].total);
+            // Another price changes nothing else, also if he had said how many; and an answer given on the way is not for the next attack.
+            b.answer(k, Campaign::After::Through);
+            const int had = b.hqs[size_t(k)].total;
+            Directive n = b.hqs[size_t(k)].order;
+            n.price = Directive::Careful, n.many = 3, b.direct(k, n);
+            for (int i = 0; i < 6; ++i) b.step();
+            check(b.hqs[size_t(k)].total >= had && b.hqs[size_t(k)].through && b.hqs[size_t(k)].began < b.hour - 48, "at another price it is the same attack, with the same losses", b.hqs[size_t(k)].total);
+            n.objective = goal, b.direct(k, n);
+            for (int i = 0; i < 8; ++i) b.step();
+            check(b.striking(b.hqs[size_t(k)]) && !b.hqs[size_t(k)].through && b.hqs[size_t(k)].total < std::max(1, had), "another goal is another attack: nothing of the old one is left", b.hqs[size_t(k)].total);
+            // Others take the town before it has set out.
+            o.begins = later.hour + 80, later.direct(k, o);
+            for (int i = 0; i < 10; ++i) later.step();
+            later.owner[size_t(far)] = me;
+            for (int i = 0; i < 3; ++i) later.step();
+            check(!later.hqs[size_t(k)].phase && later.hqs[size_t(k)].said.find("before") != std::string::npos && later.hqs[size_t(k)].said.find("has reached") == std::string::npos, "others have taken the town: it does not say that it has reached it", 0);
         }
         {   // Signed for later, and stopped before its hour; then peace. Finding 260.
             for (const bool stop : {false, true}) {

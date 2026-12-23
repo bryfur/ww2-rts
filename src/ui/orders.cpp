@@ -70,13 +70,15 @@ void Ui::askOpen(app::Game& g, int h) {
     if (run_.on) g.paused = true;                               // the days that ran by themselves are over: they do not run on behind it
     g.formations.clear(), wire_.clear(), airHq_ = -1;
     if (g.squadron >= 0) chooseSea(g, -1);                      // their slips would lie over this one
-    slips_.lay({.which = h >= 0 ? kQuestion : kNewDivisions, .his = false, .gone = [this] { ask_ = pool_ = false; }}, around(g));
-    (h >= 0 ? ask_ : pool_) = true, askAt_ = h, poolMany_ = 0;
+    // Each forgets only itself: the other may lie below it. The new divisions are over when they have all been given to somebody.
+    if (h >= 0) slips_.lay({.which = kQuestion, .his = false, .gone = [this] { ask_ = false, askAt_ = askOver_ = -1; }}, around(g)), ask_ = true, askAt_ = h;
+    else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }}, around(g)), pool_ = true, poolMany_ = 0;
 }
 
 void Ui::staffsAsk(app::Game& g) {
     const Campaign& c = *g.war;
     if (!c.waits || !begun_ || fronts()) { if (ask_ || pool_) askClose(g); return; }
+    if (pool_) { if (c.pool().empty()) slips_.close(kNewDivisions, around(g)); return; }           // it lies over whatever the armies ask
     const auto list = askers(g);
     if (ask_) {
         if (drawing_ || tool_ != Tool::None || std::find(list.begin(), list.end(), askAt_) != list.end()) return;
@@ -86,7 +88,6 @@ void Ui::staffsAsk(app::Game& g) {
         askAt_ = *next, askLook(g);
         return;
     }
-    if (pool_) { if (c.pool().empty()) askClose(g); return; }
     if (!aloft_ || modal() || slips_.his() || drawing_ || tool_ != Tool::None || std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); }) || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full
     std::vector<int> fresh;
     for (int h : list) if (!askLater_.count(askKey(c, h))) fresh.push_back(h);
@@ -342,9 +343,9 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         const size_t n = c.pool().size();
         c.give(c.pool(), -1);
         news_.push_back({c.hour, (n == 1 ? std::string("A new division goes where the staffs want it.") : say("%zu new divisions go where the staffs want them.", n)), 0, 1, false, {}}), sound::play(sound::Cue::Pencil), g.report(say("given: %zu to the staffs", n));
-        askClose(g);
+        slips_.close(kNewDivisions, around(g));
     }, kBlue, "pool:staffs");
-    button(p, {r - 58 * s, y, r, y + 24 * s}, "Later", 0, false, [this, &g] { askClose(g), sound::play(sound::Cue::Slide); }, kInk, "pool:later");
+    button(p, {r - 58 * s, y, r, y + 24 * s}, "Later", 0, false, [this, &g] { slips_.close(kNewDivisions, around(g)), sound::play(sound::Cue::Slide); }, kInk, "pool:later");
 }
 
 // ---- Your orders --------------------------------------------------------------------------------------------------------------

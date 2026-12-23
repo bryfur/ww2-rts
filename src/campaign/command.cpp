@@ -37,8 +37,8 @@ void Campaign::command() {
         if (q.orderIn > 0) --q.orderIn;
         if (q.orderIn == 0) arriveOrder(int(h));
         if (painted(q)) continue;                               // a front the player has given it: front.cpp, also in peace
-        if (striking(q)) {                                      // its attack: strikes(). Until somebody is told off for it the army holds what it has
-            if (!toldOff(q) && hour >= q.until && size_t(h) < under_.size() && !under_[h].empty() && !nations[q.nation].fallen) await(int(h));
+        if (striking(q)) {                                      // its attack: strikes(). While it does not go the army holds what it has
+            if (q.phase != Hq::Gathers && q.phase != Hq::Goes && hour >= q.until && size_t(h) < under_.size() && !under_[h].empty() && !nations[q.nation].fallen) await(int(h));
             continue;
         }
         if (!war(q.nation) || q.level > 2 || nations[q.nation].fallen) continue;
@@ -941,7 +941,7 @@ void Campaign::reserves() {
         for (int h : quiet) for (int j : under_[size_t(h)]) own += power(units[size_t(j)], true);
         if (own < 4 * beaten || own < 60) continue;
         int sent = 0;
-        for (int h : quiet) if (!hqs[size_t(h)].held && !(rests(h) && faces(h)) && !(waits && me == player && hqs[size_t(h)].leave == Hq::ByCourse)) for (int j : under_[size_t(h)]) {        // from an army the player leads nobody is taken
+        for (int h : quiet) if (!hqs[size_t(h)].held && !(rests(h) && faces(h)) && !(waits && me == player && (hqs[size_t(h)].leave == Hq::ByCourse || hqs[size_t(h)].leave == Hq::Stays)) && !hqs[size_t(h)].own) for (int j : under_[size_t(h)]) {        // from an army the player leads nobody is taken
             Unit& u = units[size_t(j)];
             if (sent >= 3) break;
             if (u.post >= 0 || u.spare || u.goes || u.stand >= 0) continue;                // nor from a corps of it that he leads: whoever has a place by his order keeps it

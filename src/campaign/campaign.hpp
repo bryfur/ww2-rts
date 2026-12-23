@@ -641,6 +641,8 @@ public:
     bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
     void trust(int hq);                                         // go by your staff's plan, until that is carried out
     void stay(int hq);                                          // wait here
+    void goOn(int hq);                                          // what it is about, his own order or a course, stays as it is: heard, and carry on
+    bool apart(int hq) const;                                   // a corps he leads himself, or one that has done what he told it and waits for the next: its army leaves it alone
     std::vector<int> pool() const;                              // new divisions that wait to be given to somebody
     int give(const std::vector<int>& units, int hq);            // to an army; to an army group, which shares them out; -1: where the staffs want them. How many went
     std::map<int, std::vector<Hq::Option>> propose(const std::vector<int>& hqs) const;     // two or three courses for each, best first; what a staff would do itself is the first
@@ -798,6 +800,7 @@ private:
     void come(int hq, Hq::Wants why, std::string said);         // it comes to him
     void begun(Hq& q, int days);
     std::string aim(const Hq& q, int cell) const;               // the place as its plan has it: "Radomsko", and not "north-east of Czestochowa"
+    void passed(int hq);                                        // places of its staff's plan that are ours already are no news
     void tally();                                               // men lost, hourly
     bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
     void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him

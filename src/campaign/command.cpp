@@ -37,7 +37,7 @@ void Campaign::command() {
         if (q.orderIn == 0) arriveOrder(int(h));
         if (painted(q)) continue;                               // a front the player has given it: front.cpp, also in peace
         if (!war(q.nation) || q.level > 2 || nations[q.nation].fallen) continue;
-        if (q.level == 1 && !q.runs) {                          // a corps under an army is that army's business, unless the player took it
+        if (q.level == 1 && !apart(int(h))) {                          // a corps under an army is that army's business, unless the player took it
             bool army = false;
             for (int p = q.parent; p >= 0; p = hqs[size_t(p)].parent) army |= hqs[size_t(p)].level == 2;
             if (army) continue;
@@ -48,7 +48,7 @@ void Campaign::command() {
         if (!foe) {
             if (q.plan != Hq::Line) for (int i : under_[h]) if (Unit& u = units[size_t(i)]; !u.held && u.inField()) u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(), u.nextTarget = -1;
             q.plan = Hq::Line, q.objective = -1, q.until = hour + 24, q.options.clear();
-            if (waits && q.nation == player) q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.asked = -1, q.chosen = {};
+            if (waits && q.nation == player) q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.asked = q.since = -1, q.chosen = {};
             continue;
         }
         const bool course = waits && q.nation == player && !q.runs && q.leave == Hq::ByCourse;
@@ -100,7 +100,7 @@ Campaign::Force Campaign::gather(int index) const {
     for (int i : under_[size_t(index)]) {
         const Unit& u = units[size_t(i)];
         if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
-        if (u.hq != index && u.hq >= 0 && hqs[size_t(u.hq)].runs) continue;             // the player leads that corps himself
+        if (u.hq != index && u.hq >= 0 && apart(u.hq)) continue;                        // the player leads that corps himself
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
     }
@@ -521,7 +521,7 @@ void Campaign::defend(int index) {
     const uint8_t me = q.nation;
     const Nation& nation = nations[me];
     std::vector<int> mine;
-    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && (companies || u.state != State::Away) && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !hqs[size_t(u.hq)].runs)) mine.push_back(i);
+    for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && (companies || u.state != State::Away) && u.train == Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !apart(u.hq))) mine.push_back(i);
     q.until = hour + 6;
     if (waits && me == player && !q.runs && q.leave == Hq::ByCourse && q.chosen.plan == Hq::None && (q.plan == Hq::Strike || q.plan == Hq::FallBack ? hour > q.hold + 72 : true)) {      // its blow, or its way back, is over
         q.leave = Hq::Unsaid;
@@ -626,7 +626,7 @@ void Campaign::defend(int index) {
         if (wish != Hq::Line) q.chosen = {};                    // done once
     } else if (his || (waits && me == player && !q.runs && q.leave == Hq::ByCourse)) {      // or it is still about what he has told it
         const std::string name = q.options.front().name;
-        if (his && wish != Hq::Line && hour > q.asked + (wish == Hq::Strike ? 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
+        if (his && wish != Hq::Line && hour > q.asked + (wish == Hq::Strike ? q.stance == Stance::Hold ? 120 : 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
         wish = Hq::Line;
     } else if (q.asks && wish != Hq::Line) {
         if (hour > q.hold + 12 || q.plan == Hq::None) say(Event::Asks, me, q.cell, 2, q.name + " asks for a decision: " + q.options.front().name, true).hq = index, q.hold = hour;

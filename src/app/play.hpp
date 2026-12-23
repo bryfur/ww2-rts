@@ -84,7 +84,7 @@ public:
                 bool was = false;
                 for (int i = 0; i < 60 * 2400 && g.minutes() - g.begins < h * 60 + m; ++i) {
                     auto find = [&](std::initializer_list<const char*> names) { for (auto* n : names) for (auto& t : g.targets) if (t.name == n) return &t; return decltype(&g.targets[0])(nullptr); };
-                    auto* t = find({how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
                     slips += t && !was, was = t, said += t && t->name.find(':') < 5 && t->name[0] != 'r' && t->name[0] != 'e';
                     if (t) { const float px = t->x, py = t->y; move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); continue; }
                     if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
@@ -114,7 +114,7 @@ public:
                         printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());
                     }
                     run(0.1);
-                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:on" || t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
                     look();
                     const double was = g.minutes();
                     tap("n", SDL_KMOD_NONE, true), tap("n", SDL_KMOD_NONE, false), ++presses;

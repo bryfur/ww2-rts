@@ -598,6 +598,7 @@ private:
     void fightOff(app::Game&, int hq), fightStand(app::Game&, int hq, bool yes), fightBack(app::Game&, int hq);
     int staffHere(const app::Game&) const;
     void fightAway(app::Game&);
+    sim::Battle* tell(app::Game&);
     void fightReset(const app::Game&);                          // another battle, another war, or this one as it was before: nothing of what the strip knows holds
     std::string place(const app::Game&, int32_t x, int32_t y) const, name_(const app::Game&, int battalion) const;
     std::string shoots(const app::Game&, int minutes) const;   // what is left after this shoot, and what a night brings

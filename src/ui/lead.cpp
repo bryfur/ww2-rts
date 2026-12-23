@@ -357,7 +357,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
             const float wide = (p.t.width(l.where[k], {13 * s, 0, 0, 0.012f, Text::Sign}) + 28 * s) / s;
             button(p, at_(from, wide), l.where[k].c_str(), 0, !k, [this, &g, stay, k] {
                 Leading& q = lead_;
-                q.thrown = g.throwIn(q.hq, q.aim[k][0], q.aim[k][1], q.asks);        // that place and these battalions, however long he has thought
+                watching_.tick = -1, q.thrown = g.throwIn(q.hq, q.aim[k][0], q.aim[k][1], q.asks);        // that place and these battalions, however long he has thought
                 if (q.thrown.empty()) {
                     q.say = "None of them can go there any more.", q.below = "The staff goes on as it was.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
                     sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
@@ -385,7 +385,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
                     sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
                     return;
                 }
-                if (sim::Battle* t = g.orders()) t->keep(q.hq, rest);
+                if (sim::Battle* t = tell(g)) t->keep(q.hq, rest);
                 q.threwAt = b.tick, q.lost[0] = q.lost[1] = 0;
                 for (auto& c : b.companies) q.lost[c.side != g.player] += c.start - c.men;
                 sound::play(sound::Cue::Slide), g.report("half in, half kept"), stay();

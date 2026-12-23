@@ -85,7 +85,10 @@ void Campaign::astray() {
     for (Unit& u : units) if (u.nation == player && !u.gone_() && (u.stand >= 0 || u.post >= 0 || u.spare)) {
         const int h = leads(u);
         const bool line = h >= 0 && hqs[size_t(h)].runs && !hqs[size_t(h)].running.line.empty() && !painted(hqs[size_t(h)]);
-        if (line && (u.post >= 0 || u.spare) && war(u.nation) && !ownFront(u, -1)) u.stand = u.spare || u.held || u.cell == u.post ? -1 : u.post, u.post = -1, u.spare = false;
+        if ((u.post >= 0 || u.spare) && !ownFront(u, -1)) {     // no staff above him holds a front
+            if (line && war(u.nation) && !u.spare && !u.held && u.cell != u.post) u.stand = u.post;
+            u.post = -1, u.spare = false;
+        }
         if (!line) u.stand = -1;
     }
 }

@@ -299,7 +299,7 @@ int Campaign::give(const std::vector<int>& list, int h) {
         int best = to[0];                                       // of an army group: the army with the most before it for what it has
         for (int k : to) if ((expected(player, hqs[size_t(k)].cell, 12) + 30) / own[k] > (expected(player, hqs[size_t(best)].cell, 12) + 30) / own[best]) best = k;
         own[best] += power(u, false);
-        if (ends(u.hq) != best) u.hq = int16_t(best);           // in its own army it keeps its corps
+        if (ends(u.hq) != best) u.hq = int16_t(best), loosen(u);           // in its own army it keeps its corps
         u.held = u.told = u.nextTold = false, u.fresh = -1, u.nextTarget = -1, ++sent;
         const int cell = hqs[size_t(best)].cell;
         if (cell >= 0 && ground->apart(u.cell, cell) > 6 && !entrain(i, cell)) send(u, Mission::Hold, cell, 3);

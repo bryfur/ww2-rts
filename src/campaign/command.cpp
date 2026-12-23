@@ -944,6 +944,7 @@ void Campaign::reserves() {
         for (int h : quiet) if (!hqs[size_t(h)].held && !(rests(h) && faces(h)) && !(waits && me == player && hqs[size_t(h)].leave == Hq::ByCourse)) for (int j : under_[size_t(h)]) {        // from an army the player leads nobody is taken
             Unit& u = units[size_t(j)];
             if (sent >= 3) break;
+            if (u.post >= 0 || u.spare || u.goes || u.stand >= 0) continue;                // nor from a corps of it that he leads: whoever has a place by his order keeps it
             if (!u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].local || hostileNear(u.cell, me) || expected(me, u.cell, 5) > 5 || haul[size_t(u.cell)] < 0 || haul[size_t(u.cell)] > 60) continue;
             int to = -1;
             float worst = 1;                                    // whoever has the most before him for what he has, and no more than he needs

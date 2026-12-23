@@ -484,6 +484,11 @@ public:
     void release(const std::vector<int>& companies);
     void replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay);       // a whole new plan; what has not changed goes on
     void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
+    // Everybody who has not been in, at once, and the guns first: a division that attacks sends all that wait behind at the enemy it knows of on its way, one that holds its two nearest
+    // reserves at one who stands at the door. No tasks: nobody waits, or nobody is known. It is a choice laid before the player; throwIn() gives the orders, and the staff goes on from there.
+    // which: 0 the enemy nearest to the way, 1 the next one at least 1.8 km beside him, if there is one.
+    Option everybody(int headquarters, int which = 0) const;
+    bool throwIn(int headquarters, int which = 0);
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
     void take(int headquarters, bool player);
@@ -659,6 +664,8 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    bool occupy(int index);
+    bool expected(const Battalion& b, int32_t x, int32_t y) const;      // is anybody believed within an attack's reach of this place?
     const char* against(Side side) const;                       // the army it is at war with here
     std::vector<Spot> picture(const Headquarters& h) const;
     void attackOptions(int index, const std::vector<int>& stay);        // stay: battalions that keep what they have

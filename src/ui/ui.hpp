@@ -265,6 +265,7 @@ private:
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
     void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
+    bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word
     std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
     bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false, askRan_ = false;         // the setting, for wars from now on; the slips; the clock ran when one came
@@ -514,6 +515,14 @@ private:
         Flight flight;
         Spot eye{};
         int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
+        std::shared_ptr<sim::Battle> fought;                    // the battle as it was last seen: what decided it is read from it when it is over
+        int told = 0, asked = -1;                               // sim::Decided::Turn: what he has been told of already; the minute it was last looked at
+        int threw = 0, threwAt = -10000, hq = -1;               // times he was asked whether all are to go in, and the minute he was asked last; his division's staff in this battle
+        std::vector<int> thrown;                                // the battalions he sent, as long as he has not heard what became of them
+        int lost[2] = {};                                       // men of both sides, when he sent them
+        std::string where[2];                                   // the places he may send them to; the second empty if there is but one
+        bool offer = false;                                     // the slip asks that
+        bool open = false;                                      // the slip says how it stands, and the battle goes on
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
     void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);

@@ -3,6 +3,7 @@
 // The sign is the hour in which a division goes over to the attack. Marches say it earlier and are wrong three times in five (measured in eight wars of fourteen days):
 // a division stands for days before an enemy who is too strong for it.
 #pragma once
+#include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include <algorithm>
 #include <cmath>
@@ -48,6 +49,14 @@ inline std::vector<Meeting> foresee(const campaign::Campaign& c, uint8_t nation,
     }
     std::stable_sort(out.begin(), out.end(), [](const Meeting& a, const Meeting& b) { return a.worth > b.worth; });
     return out;
+}
+// Would a battle open if he went there now? A report may be old and the other gone: nobody is called to an empty field (one Polish call in three came to nothing).
+inline void dropIdle(std::vector<Meeting>& all, const campaign::Campaign& c, uint8_t nation) {
+    if (all.empty()) return;
+    const auto open = battlefield::clashes(c, nation);
+    std::erase_if(all, [&](const Meeting& m) {
+        return std::none_of(open.begin(), open.end(), [&](const battlefield::Clash& k) { return std::find(k.attackers.begin(), k.attackers.end(), m.unit) != k.attackers.end() || std::find(k.defenders.begin(), k.defenders.end(), m.unit) != k.defenders.end(); });
+    });
 }
 // Seldom: the longer nobody has called, the less it takes. `last`: the hour of the last slip; `gap`: hours that must lie between, more if he said no.
 inline const Meeting* worthACall(const std::vector<Meeting>& all, int hour, int last, int gap) {

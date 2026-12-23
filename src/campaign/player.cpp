@@ -109,6 +109,7 @@ Reply Campaign::byRail(int i, int cell) {
 void Campaign::release(int i) {
     if (i < 0 || size_t(i) >= units.size()) return;
     Unit& u = units[size_t(i)];
+    if (u.fresh >= 0 && ends(u.hq) >= 0) { give({i}, ends(u.hq)); return; }            // a new one: to its army, and by train
     u.fresh = -1, u.held = u.told = u.nextTold = false, u.nextTarget = -1;                          // its staff gives it something to do when it next looks round
     for (int h = u.hq; h >= 0; h = hqs[size_t(h)].parent) if (hqs[size_t(h)].level <= 2) hqs[size_t(h)].until = std::min(hqs[size_t(h)].until, hour + 1);
 }
@@ -237,7 +238,7 @@ void Campaign::releaseHq(int h) {
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
     q.held = q.asks = q.runs = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
-    if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0);        // whoever is given back to his staff is led by it
+    if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0), passed(h);       // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
     for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
         bool under = false, led = false;
@@ -264,6 +265,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
     Hq& q = hqs[size_t(h)];
+    if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up
         if (q.held) releaseHq(h);
         const int time = o.plan == Hq::Broad ? 5 : o.plan == Hq::Halt ? 3 : o.days;

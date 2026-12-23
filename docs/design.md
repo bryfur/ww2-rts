@@ -314,20 +314,54 @@ Compared seed by seed, eight wars of fourteen days each, unless said otherwise.
 - **Guns that go forward with an attack** are written and kept back (branch `combat-all`): 40 % more hours of fire, 5,100 ± 2,000 more Germans and 5,900 ± 1,700 more Poles lost. The effect
   of shells was fitted when most guns stood too far back; both come in together, fitted on single battles.
 
-### Attacks that hardly fire (found on 22 December 2026, not mended)
+### Attacks go at somebody (22 December 2026, evening)
 
-Eight wars of six days by companies, 7,700 attacks of German battalions: **30 % never fire a shot, 68 % go at a place where the staff itself believes nobody to be** (within 900 m of
-the objective; in 67 % nobody is there), 27 % run out of time. The staff uses an attack as a way to move. Where to look, all in `src/sim/staff.cpp`:
+Before, in eight wars, 30 % of 7,700 German attacks never fired and 68 % went at a place where the staff itself believed nobody to be: it used an attack as a way to move. Now, all in `src/sim/staff.cpp` and `command.cpp`:
 
-- `attackOptions()`, `promise()` and `against()`: a place without an enemy counts 0.3 in the defence, so it promises most and is chosen first. **This is the main cause and is not touched yet.** An attack
-  should need somebody believed within some 900 m of its objective; everything else is a march, `follow()`.
-- "then on to the goal" sends battalions up to ten kilometres at the pace of an assault, 55 m a minute; the hour of the task's end comes first.
-- `follow()` marches only when nobody is known anywhere along the whole way; an enemy ten kilometres off turns the march into an attack.
-- The start line is set by a straight line: at Danzig it lay across the harbour canal, twelve kilometres from the objective by road. Rare: 33 of 1,225 attacks.
-- A division of one company never attacks (`fit < 2`), and the frontier guards are ONE battalion of 28 companies, two abreast (`deploy::unfold`).
+- **An attack needs somebody** reported, or expected by its orders, within 900 m of its objective (`kMeet`). Batteries and second lines the staff adds to its picture by rule are reckoned with and never stormed. Objectives are
+  where he sits: on the way to the goal, beside it, or up to four other places near the front, first those that matter (`matters()`: a crossing, houses, a height of ten metres, his guns).
+- **Everything else is a march** (`follow()`): a forward detachment, the rest behind, up to 2.5 km before the first of the enemy; whoever marches stops before an enemy he sees. When a battalion is about to go in and nobody is believed
+  there any more it "finds the way free and marches"; that is neither a success nor a failure.
+- **An assault is finished** before the next line of the plan begins; a staff's attack has 105 minutes from when it goes in; what was to follow falls away if it is thrown back.
+- **The regiments that have not been in go through those that have**: the three hours of rest after a success are for those who attacked. After a failure four fresh battalions may go after an hour and a half; after the third failure
+  in a row 16 hours. Before, two battalions of nine attacked, and the division sat down for the afternoon.
+- **A division that was told to hold a line and is still on the march goes into it** (`occupy()`). Before, both sides stood eight kilometres apart, each with its orders, and nothing happened (4th Panzer and 7th Infantry Division, 2 September).
+- **A reserve counter-attacks** by what stands within 700 m of the place, two thirds of it if he has just come in. Before it weighed everybody about, and never went.
 
-Branch `combat-marches` (6aaa3457) mends all but the first. Eight pairs of six days against it: out of time 15 % and not 27, Germans −1,870 ± 800, Poles −3,650 ± 950, as many towns; but attacks on nobody rose
-to 76 %, and the free battle at Mokra is held in 38 % and not 64, because the German staff does better there. Hand it in only together with the main cause, and measure both again.
+| | before | now |
+|---|---|---|
+| Mokra as it happened, 200 runs: held | 79 % | 79 % (the same to the last bit: no staff in it) |
+| Mokra, both staffs, 200 runs: held | 61 % | 66 % |
+| the same, German attacks: never fired / out of time / called off to the next line | 6 / 5 / 24 % | 3 / 3 / 0 % |
+| 12 clashes of the first days, 4 seeds: attacks at nobody | 40 % | 0 % |
+| the same: never fired / out of time | 27 / 16 % | 15 / 8 % |
+| the same: German attacks; battles in which one fired | 601; 44 of 48 | 435; 47 of 48 |
+| Westerplatte, 40 runs: Germans lost; still somebody fighting on the 7th | 124; 40 | 176; 35 (we take 170 from history; **worse**: the garrison has fired its last round by the 5th in the middle of all, history the 7th) |
+| three wars of six days: Germans dead and wounded | 19,800 12,700 15,300 | 15,200 11,100 15,300 (towns as before; tanks lost about twice as many) |
+
+New numbers, all ours: 900 m, the worth of places, 105 minutes, 960 minutes, two thirds. Nothing was fitted to a mark but the two rules on failures, which were chosen looking at the Westerplatte. Not done: works taken one by one, guns going forward (below).
+
+### Does it matter who leads?
+
+`src/scenario/hand.hpp` is a plain player: he takes the command, brings everybody against the nearest enemy, lays the guns on him first, and does not rest. `out/battle --led`, and `out/test_lead --led SEEDS --log` for the fights that
+"Take me there" opens, seven hours of each. Mokra, 200 runs: led by him the Germans get over the railway in 54 % and not 34, the Poles lose it in 78 % and not 34: throwing the reserve in at once is wrong there.
+Written plans do more: round by Izbiska the railway falls in every run. Elsewhere, twelve seeds: 21st Division, foremost 1.2 km before the place and not 3.6; 4th Light Division, taken in 12 of 12 and not 3; the Polish 36th,
+place kept in 12 and not 4; but the 2nd Panzer Division took a place in 0 and not 12, because he stopped to fight everybody on the way. So it matters, both ways.
+
+**What is won on the field is won on the map** (`Fights::decide()`, only in a game with a player and only for battles he opened). Before, a battle by the theatre's rules ended where it had begun: of nine attacks looked at for ten
+hours the attacker had the place on the field in several and the square on the map in none. Now, when he who came for a place holds it (`sim::holds()`: five companies within two kilometres, the other at most one to four) with twice
+the other's strength, five hours into it at the earliest, or when the player gives the battle back, the other gives up the square and he moves in. Fifteen calls, staff alone: seven squares won. All these numbers are ours.
+
+**All in at once** (`Battle::everybody()`, `throwIn()`): a staff attacks with a regiment. When the first attack is over, or after 100 minutes, and three battalions or more have not been in, the player is asked whether they all go,
+the guns first, and against which of two places (with how many companies are known there); afterwards he hears how many got through and what it cost. Twelve seeds, seven hours, by the staff's own lights, staff alone / all at the first
+place / all at the second: 237 / 471 / 442, 174 / 426 / 412, 474 / 578 / 569, 476 / 1112 / 615 (place taken in 3, 11, 8), 1180 / 1170 / 1287. **It is mostly the better choice, so not yet a hard one:** nothing in seven hours makes him pay
+for having no reserve. For a division that holds it changed nothing in the two fights looked at.
+
+### What decided it
+
+`src/sim/decided.cpp` reads one true sentence out of what the battle has written down: guns silenced, companies that ran within an hour, a counter-attack, a battalion that came late, battalions that never went in, tanks and what
+hit them, numbers. The weights only choose between true sentences. `standing()` says while it goes on what is settled: a line given up, the place in one hand, the day over. The slip of "Take me there" shows both; the diary says it at
+the end of every battle of the player's side.
 
 ### Written and not in
 
@@ -341,7 +375,7 @@ to 76 %, and the free battle at Mokra is held in 38 % and not 64, because the Ge
 the question down first; 8 pairs show some 3,000 German losses, not less. The programs read `data/` from the tree while they run: whoever changes branch meanwhile compares two worlds (it happened once; `pairs.sh`
 stops now). A job in the background ends after two hours. campaign's 0cc43b80 and ground's works came after all war figures above but those of the attacks.
 
-Known to be wrong: the free battle at Mokra is held in 64 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
+Known to be wrong: the free battle at Mokra is held in 66 % of runs, too seldom; losses of the war are above history's (about 45,000 German for the whole campaign);
 batteries do not come forward with an attack (above); a staff does not take works
 one by one with engineers in front; `kBlood` is fitted to Mokra and not sourced.
 

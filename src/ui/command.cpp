@@ -452,7 +452,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
     else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
-    else note = q.held ? c.war(g.nation) || d.against ? "By your order." : "By your order, when the war comes." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    else note = q.held ? c.war(g.nation) || d.against ? "By your order." : "By your order, when the war comes." : c.idles(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
     const auto notes = p.wrap(note, 12.5f, inner);
     const bool attack = d.stance == Stance::Attack, lines = lined(d.stance);
     const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;

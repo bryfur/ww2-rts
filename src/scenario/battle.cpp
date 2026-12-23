@@ -1,5 +1,8 @@
-// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
+// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--led] [--log ...]
 #include "mokra.hpp"
+#include "meter.hpp"
+#include "hand.hpp"
+#include "sim/decided.hpp"
 #include <cmath>
 #include <algorithm>
 #include <atomic>
@@ -12,11 +15,13 @@
 using namespace scenario;
 
 static int median(std::vector<int> v);
-static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr) {
+static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr, Meter* meter = nullptr, int led = -1) {
     sim::Battle b = start;
     b.seed = seed;
     Result r{};
-    while (b.tick < kEnd) b.step(), watch(b, r);
+    Hand hand;
+    if (led >= 0) hand.begin(b, led);
+    while (b.tick < kEnd) { if (led >= 0) hand.play(b); b.step(), watch(b, r); if (meter) meter->watch(b); }
     finish(b, r);
     if (keep) *keep = std::move(b);
     return r;
@@ -126,7 +131,7 @@ int main(int argc, char** argv) {
     bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false, weighed = false;
     uint32_t without = 0;
     int look = 0, beats = 6;
-    bool games = false;
+    bool games = false, hands = false;
     Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -142,6 +147,7 @@ int main(int argc, char** argv) {
         else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
         else if (a == "--options") weighed = true;
         else if (a == "--games") games = true;
+        else if (a == "--led") hands = true;
         else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
@@ -190,6 +196,7 @@ int main(int argc, char** argv) {
         auto damage = [](const char* what, const sim::Battle::Tally& t) { if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", what, t.men[0], t.machines[0], t.men[1], t.machines[1]); };
         for (size_t w = 0; w < end.tally.size(); ++w) damage(sim::weapons[w].name, end.tally[w]);
         damage("bombs", end.besides[sim::Battle::byBombs]), damage("tanks over them", end.besides[sim::Battle::byTracks]), damage("at close quarters", end.besides[sim::Battle::byStorm]);
+        for (int k : {0, 1}) printf("for the %s it was decided so: %s\n", k ? "Poles" : "Germans", sim::decided(end, sim::Side(k), (k == 1) == r.held).say.c_str());
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }
@@ -227,32 +234,39 @@ int main(int argc, char** argv) {
         return 0;
     }
     // The marks are asked of two battles: the one written after history, which tests the rules, and the one both staffs fight as they see fit.
-    struct Case { const char* name; Options o; bool marks = false; };
+    struct Case { const char* name; Options o; bool marks = false; int led = -1; };
     std::vector<Case> cases = {{"as it happened", {}, true}};
     if (!brief) cases.push_back({"both staffs in command", {true, false, false, true, true}, true});
     if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}}), cases.push_back({"Germans go round by Izbiska", {true, false, false, false, false, true}}), cases.push_back({"round by Izbiska, no train", {false, false, false, false, false, true}});
     if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"round by Izbiska, Polish staff", {true, false, false, false, true, true}}), cases.push_back({"together, Polish staff", {true, false, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
+    if (hands) cases.push_back({"Germans led by a player", {true, false, false, true, true}, false, 0}), cases.push_back({"Poles led by a player", {true, false, false, true, true}, false, 1});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
         prepare(k.o, b);
         auto t0 = std::chrono::steady_clock::now();
         std::vector<Result> r(size_t(runs), Result{});
+        std::vector<Meter> meters(size_t(runs), Meter{});
         std::atomic<int> next{0};
         std::vector<std::thread> pool;
         for (unsigned t = 0; t < std::max(1u, threads); ++t)
-            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i)); });
+            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i), nullptr, &meters[size_t(i)], k.led); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::vector<int> pl, ge, tk, wr, gu, pw;
         int held = 0, crossed = 0, north = 0, bridge = 0;
         for (auto& q : r) held += q.held, crossed += q.crossed, north += q.north, bridge += q.across >= 3, pl.push_back(q.polishLost), ge.push_back(q.germanLost), tk.push_back(q.tanksOut), wr.push_back(q.tanksWrecked), gu.push_back(q.polishGuns), pw.push_back(q.prisoners);
+        Meter sum;
+        for (auto& m : meters) sum.add(m);
+        const char* const sides[] = {"German", "Polish"};
         if (brief) {
             printf("%-31s held %3d %%  bridgehead %3d %%  viaduct %3d %%  Izbiska %3d %%  Polish %5d (%d taken)  guns %2d  German %5d  tanks %4d  (%.1f s)\n", k.name, held * 100 / runs, bridge * 100 / runs, crossed * 100 / runs, north * 100 / runs,
                    median(pl), median(pw), median(gu), median(ge), median(tk), secs);
+            sum.print(sides);
             continue;
         }
         printf("%s: %d battles in %.1f s\n", k.name, runs, secs);
+        sum.print(sides);
         // One rule for every mark: it is missed when the result lies outside its band by more than one standard error of this many runs. For a
         // share that is the usual root; for a median half the way between the runs that lie half a root of their number to both sides of the middle.
         const double n = double(runs);

@@ -314,15 +314,17 @@ int App::play() {                                       // sixty frames to the s
     // WW2_EVERY=10: while a script lets time go by, the land is drawn every tenth time only. For machines with a small graphics chip; every picture it takes is whole.
     const int every_ = std::max(1, std::atoi(std::getenv("WW2_EVERY") ? std::getenv("WW2_EVERY") : "1"));
     p.run = [&, every_, k = 0](double s) mutable { for (int i = 0; i < std::max(1, int(s * 60 + 0.5)); ++i) blind_ = k++ % every_ != 0, frame(true); blind_ = false; };
+    auto come = [&, every_] { for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) blind_ = i % every_ != 0, frame(false); blind_ = false; };
     p.send = [&](const SDL_Event& e) { event(e, quit); };
     p.shot = [&](const std::string& n) {
-        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);      // the land may take a while to come in
+        come();                                         // the land may take a while to come in
+        for (int i = 0; i < 2; ++i) frame(false);
         save("shots/" + n + ".png");
     };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
-        for (int i = 0; i < 3000 && (i < 4 || !settled() || game_.loading); ++i) frame(false);
+        come();
     };
     p.project = [&](double x, double y, float& sx, float& sy) { app::View v = view(0); return v.project(x, y, v.terrain.groundAt(x, y), sx, sy); };
     p.rooms = [&](int& a, int& b, int& c) { a = models_.stats.pieces, b = models_.stats.pages, c = models_.stats.starved; };

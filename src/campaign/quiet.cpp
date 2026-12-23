@@ -176,7 +176,7 @@ void Campaign::calmly() {
         finds(int(h));
         // It asks when nobody has told it, when there is no more to be had from what it does, and when its men have had enough.
         if (q.wish != Hq::Content || (q.wished >= 0 && hour < q.wished + 10 * kDay)) continue;
-        if (!q.ordered) { if (q.wished < 0 && his && (k.faced || k.divisions >= 4)) q.wish = Hq::Idle; }
+        if (!q.ordered) { if (q.wished < 0 && his && (k.faced || k.divisions >= 4 || k.divisions * 8 >= std::count_if(units.begin(), units.end(), [&](const Unit& u) { return u.nation == player && u.inField() && u.state != State::Mobilising; }))) q.wish = Hq::Idle; }
         else if (q.duty != Duty::Rest && k.weary >= kWornOut) q.wish = Hq::Worn;
         else if ((q.duty == Duty::Dig && k.made >= 900) || (q.duty == Duty::Train && k.skill >= kTeaches - 25) || (q.duty == Duty::Rest && k.weary < 15)) q.wish = Hq::Finished;
         if (q.wish == Hq::Content) continue;

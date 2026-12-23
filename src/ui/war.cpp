@@ -188,7 +188,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
     case Event::Line:                                           // lull.cpp: what patrols and raids bring has a slip of its own; the week of each army stands on the sheet of quiet fronts
-        if (e.cell < 0) return;
+        if (e.cell < 0 || e.nation != me) return;               // an ally's patrols are his business
         n.weight = std::max<int>(e.weight, 1);
         break;
     case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more

@@ -104,7 +104,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     if (!pencil && one && q.phase && q.phase != Hq::Signed) {   // it has been signed: how it stands
         const std::string holds = stay ? say(" %d divisions hold the front, a battalion for %.1f km.", stay, after) : "";
         if (q.phase == Hq::Stands) return add(q.said.empty() ? strikeState(g, list[0]) + "." : q.said, true), w;
-        add(strikeState(g, list[0]) + (q.phase == Hq::Goes && !q.total ? ", nobody lost yet" : "") + (w.limit && q.phase != Hq::Gathers && q.began >= 0 ? "; it stops at " + thousands(about(w.limit)) : "") + "." + (q.phase == Hq::Gathers ? say(" %d divisions gather for it.", w.go) : "") + (q.phase == Hq::Halted && q.began < 0 ? q.running.against ? " Those who were to go return to their posts." : " It stays where it is." : ""));
+        add(strikeState(g, list[0]) + (q.phase == Hq::Goes && !q.total ? ", nobody lost yet" : "") + (w.limit && q.phase != Hq::Gathers && q.began >= 0 ? "; it stops at " + thousands(about(w.limit)) : "") + "." + (q.phase == Hq::Gathers ? say(" %d divisions gather for it.", w.go) : "") + (q.phase == Hq::Halted && q.began < 0 ? q.running.against ? " Nobody goes, and whoever had gathered returns to his post." : " It stays where it is." : ""));
         if (q.phase == Hq::Goes && q.by >= 0) add((c.hour > q.by + 12 ? "Its staff thought it would be there on " : "Its staff expects to be there on ") + day(q.by).substr(0, day(q.by).find(',')) + ".");
         if (!holds.empty()) add(holds.substr(1));
         return w;
@@ -126,7 +126,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
 }
 
 // It has begun: there is no hour to set any more.
-static bool under_way(const app::Game& g, const std::vector<int>& list) { return std::all_of(list.begin(), list.end(), [&](int h) { const Hq& q = g.war->hqs[size_t(h)]; return g.war->toldOff(q) && q.phase != Hq::Gathers; }); }
+static bool under_way(const app::Game& g, const std::vector<int>& list) { return std::all_of(list.begin(), list.end(), [&](int h) { const Hq& q = g.war->hqs[size_t(h)]; return g.war->toldOff(q) && q.began >= 0; }); }
 
 float Ui::strikeHeight(Paint& p, const app::Game& g, const std::vector<int>& list, float width) {
     if (list.empty()) return 0;

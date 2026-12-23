@@ -886,7 +886,7 @@ void Campaign::reserves() {
                 if (v > need) need = v, best = h;
             }
             if (best >= 0) {
-                u.hq = int16_t(best);
+                u.hq = int16_t(best); if (u.origin == u.hq) u.origin = -1;
                 int to = hqs[size_t(best)].cell;
                 if (g.apart(u.cell, to) > 14 && moved < 4 && entrain(int(i), to)) ++moved;
             }
@@ -955,6 +955,7 @@ void Campaign::reserves() {
             }
             if (to < 0 || !entrain(j, hqs[size_t(to)].cell)) continue;
             u.hq = int16_t(to), ++sent;
+            if (u.origin == u.hq) u.origin = -1;                // the general staff has sent it back itself: groups.cpp
             say(Event::Note, me, u.cell, 0, u.name + " leaves by rail for " + hqs[size_t(to)].name, true).unit = j;
         }
     }

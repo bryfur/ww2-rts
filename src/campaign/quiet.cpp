@@ -66,7 +66,7 @@ bool Campaign::news(int h, int cell, int percent) {
 void Campaign::tell(int h, Duty d) {
     if (!calms || h < 0 || size_t(h) >= hqs.size() || d >= Duty::kDuties) return;
     Hq& q = hqs[size_t(h)];
-    if (!war(q.nation) || quiet_[q.nation] || (q.level < 2 && ends(h) != h)) return;            // for the weeks of a war, and a corps does what its army does
+    if (!war(q.nation) || quiet_[q.nation] || (q.level < 2 && ends(h) != h) || (q.level <= 2 && empty(h))) return;            // for the weeks of a war, and a corps does what its army does
     if (q.level > 2) { for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h && hqs[k].level >= 2) tell(int(k), d); return; }
     if (d == Duty::Patrol && !calm(h).faced) return;            // nobody of theirs to look for
     if (q.duty != d || q.dutySince < 0) q.dutySince = hour, q.week.hour = -1, week(h), q.word.clear();       // its week begins anew

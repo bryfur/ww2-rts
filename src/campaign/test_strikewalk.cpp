@@ -230,7 +230,8 @@ struct Walk {
             all += h >= 0;
             double far = 1e18;                                  // in Africa he waits until a ship brings him
             if (h >= 0) for (auto& p : c.stretch(me, c.hqs[size_t(h)].running)) for (int32_t q : p) far = std::min(far, double(g.apart(q, u.cell)));
-            if (h >= 0 && c.war(me) && u.post < 0 && !u.spare && far <= 30) ++none, who += " " + u.name + " at " + c.place(u.cell) + " state " + std::to_string(int(u.state)) + " cohesion " + std::to_string(u.cohesion) + " cut " + std::to_string(u.cut) + " goes " + std::to_string(u.goes) + " lodged " + std::to_string(u.lodged) + " mission " + std::to_string(int(u.mission)) + " under " + c.hqs[size_t(h)].name + ";";
+            const bool off = u.been.size() > 1 && u.been[u.been.size() - 2].kind == Post::Unloading && c.hour - u.been.back().hour < 6;       // off its train this hour: posts are given every six
+            if (h >= 0 && c.war(me) && u.post < 0 && !u.spare && far <= 30 && !off) ++none, who += " " + u.name + " at " + c.place(u.cell) + " state " + std::to_string(int(u.state)) + " cohesion " + std::to_string(u.cohesion) + " cut " + std::to_string(u.cut) + " goes " + std::to_string(u.goes) + " lodged " + std::to_string(u.lodged) + " mission " + std::to_string(int(u.mission)) + " under " + c.hqs[size_t(h)].name + ";";
         }
         if (none && bad < 4) fault(c, -1, "at the end some have no post on their front: ", std::to_string(none) + who.substr(0, 400));
         // All his armies dissolved and everybody sent back: the corps are where they were, and nobody is with an army of his.

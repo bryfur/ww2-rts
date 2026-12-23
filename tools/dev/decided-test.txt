@@ -1,4 +1,4 @@
-# start: --front
+# start: WW2_LED=1 --front
 # He is taken to a fight and leaves it to its staff: attacks go in, something is settled before the evening, and a slip says what, what it cost both sides and what decided it. He stays, hears the next, and leaves.
 wait 1
 click @menu:New_war

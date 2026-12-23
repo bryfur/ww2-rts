@@ -348,6 +348,15 @@ New numbers, all ours: 900 m, the worth of places, 105 minutes, 960 minutes, two
 Written plans do more: round by Izbiska the railway falls in every run. Elsewhere, twelve seeds: 21st Division, foremost 1.2 km before the place and not 3.6; 4th Light Division, taken in 12 of 12 and not 3; the Polish 36th,
 place kept in 12 and not 4; but the 2nd Panzer Division took a place in 0 and not 12, because he stopped to fight everybody on the way. So it matters, both ways.
 
+**What is won on the field is won on the map** (`Fights::decide()`, only in a game with a player and only for battles he opened). Before, a battle by the theatre's rules ended where it had begun: of nine attacks looked at for ten
+hours the attacker had the place on the field in several and the square on the map in none. Now, when he who came for a place holds it (`sim::holds()`: five companies within two kilometres, the other at most one to four) with twice
+the other's strength, five hours into it at the earliest, or when the player gives the battle back, the other gives up the square and he moves in. Fifteen calls, staff alone: seven squares won. All these numbers are ours.
+
+**All in at once** (`Battle::everybody()`, `throwIn()`): a staff attacks with a regiment. When the first attack is over, or after 100 minutes, and three battalions or more have not been in, the player is asked whether they all go,
+the guns first, and against which of two places (with how many companies are known there); afterwards he hears how many got through and what it cost. Twelve seeds, seven hours, by the staff's own lights, staff alone / all at the first
+place / all at the second: 237 / 471 / 442, 174 / 426 / 412, 474 / 578 / 569, 476 / 1112 / 615 (place taken in 3, 11, 8), 1180 / 1170 / 1287. **It is mostly the better choice, so not yet a hard one:** nothing in seven hours makes him pay
+for having no reserve. For a division that holds it changed nothing in the two fights looked at.
+
 ### What decided it
 
 `src/sim/decided.cpp` reads one true sentence out of what the battle has written down: guns silenced, companies that ran within an hour, a counter-attack, a battalion that came late, battalions that never went in, tanks and what

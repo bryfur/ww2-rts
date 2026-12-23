@@ -1,4 +1,4 @@
-# start: --front
+# start: WW2_LED=1 --front
 # Led to an attack that goes in with two battalions of nine, he is asked whether all are to go in; he says yes, they go, and he hears what came of it and what it cost.
 wait 1
 click @menu:New_war
@@ -26,6 +26,6 @@ expect all in: .*
 wait 2
 shot allin2
 meet @lead:good
-expect lead: the blow\. .*(got through|thrown back|on the way).* It cost .*, and them about .*
+expect lead: .*(got through|thrown back|met nobody yet).*
 wait 3
 shot allin3

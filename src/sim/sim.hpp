@@ -486,8 +486,9 @@ public:
     void adopt(int headquarters, const Option& plan);           // carry out what the staff has proposed
     // Everybody who has not been in, at once, and the guns first: a division that attacks sends all that wait behind at the enemy it knows of on its way, one that holds its two nearest
     // reserves at one who stands at the door. No tasks: nobody waits, or nobody is known. It is a choice laid before the player; throwIn() gives the orders, and the staff goes on from there.
-    Option everybody(int headquarters) const;
-    bool throwIn(int headquarters);
+    // which: 0 the enemy nearest to the way, 1 the next one at least 1.8 km beside him, if there is one.
+    Option everybody(int headquarters, int which = 0) const;
+    bool throwIn(int headquarters, int which = 0);
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
     void take(int headquarters, bool player);

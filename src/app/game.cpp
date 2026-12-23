@@ -44,9 +44,9 @@ bool Game::adopt(int hq, size_t option) {
     now_->adopt(hq, now_->headquarters[size_t(hq)].options[option]);
     return true;
 }
-bool Game::throwIn(int hq) {
+bool Game::throwIn(int hq, int which) {
     if (settle) settle();
-    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || now_->headquarters[size_t(hq)].side != player || !now_->throwIn(hq)) return false;
+    if (!now_ || hq < 0 || size_t(hq) >= now_->headquarters.size() || now_->headquarters[size_t(hq)].side != player || !now_->throwIn(hq, which)) return false;
     report("all in: " + now_->headquarters[size_t(hq)].name);
     return true;
 }

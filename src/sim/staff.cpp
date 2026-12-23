@@ -706,7 +706,7 @@ void Battle::carryOut(int index, const Option& o) {
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
 
-Option Battle::everybody(int index) const {
+Option Battle::everybody(int index, int which) const {
     const Headquarters& h = headquarters[size_t(index)];
     const bool holds = h.mission == Mission::Hold;
     Option o;
@@ -718,7 +718,7 @@ Option Battle::everybody(int index) const {
         const Branch k = branchOf(*this, b);
         if (b.held || !(k == Branch::Tank || foot(k)) || (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300)) continue;
         bool busy = false;
-        for (size_t q = size_t(std::max(0, b.task)); q < b.plan.size(); ++q) busy |= b.plan[q].mission == Mission::Attack && (int(q) > b.task || b.phase < 3);
+        for (size_t q = size_t(std::max(0, b.task)); q < b.plan.size(); ++q) busy |= b.plan[q].mission == Mission::Attack && (int(q) > b.task ? b.plan[q].start < tick + 60 : b.phase < 3);       // one that is for later is no hindrance
         if (holds && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission != Mission::Reserve) busy = true;        // who is in the line stays in it
         if (busy) continue;
         float x = 0, y = 0;
@@ -732,10 +732,16 @@ Option Battle::everybody(int index) const {
     const float gx = float(h.goalX), gy = float(h.goalY);
     float tx = 0, ty = 0, least = holds ? 2200.0f : 9000.0f;
     std::vector<std::pair<float, float>> foes;
-    for (int j : work_.known) if (const Company& e = companies[size_t(j)]; e.side != h.side && e.knownTick >= 0 && tick - e.knownTick < 90 && !e.gone()) foes.push_back({float(e.knownX) / 10, float(e.knownY) / 10});
+    for (const Company& e : companies) if (e.side != h.side && e.knownTick >= 0 && tick - e.knownTick < 120 && !e.gone()) foes.push_back({float(e.knownX) / 10, float(e.knownY) / 10});
     std::sort(foes.begin(), foes.end());
     for (auto [x, y] : foes) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
     if (least >= (holds ? 2200.0f : 9000.0f)) return o;
+    if (which) {
+        const float ax = tx, ay = ty, most = holds ? 2200.0f : least + 4000;
+        least = most;
+        for (auto [x, y] : foes) if (std::hypot(x - ax, y - ay) >= 1800) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
+        if (least >= most) return o;
+    }
     std::erase_if(all, [&](const Man& m) { return std::hypot(m.x - tx, m.y - ty) > 6000; });
     if (holds && all.size() > 2) std::stable_sort(all.begin(), all.end(), [&](const Man& p, const Man& q) { return std::hypot(p.x - tx, p.y - ty) < std::hypot(q.x - tx, q.y - ty); }), all.resize(2);
     if (all.empty()) return o;
@@ -758,8 +764,8 @@ Option Battle::everybody(int index) const {
     o.name = holds ? "the reserve is thrown in" : "everybody goes in", o.start = T;
     return o;
 }
-bool Battle::throwIn(int index) {
-    const Option o = everybody(index);
+bool Battle::throwIn(int index, int which) {
+    const Option o = everybody(index, which);
     if (o.tasks.empty()) return false;
     Headquarters& h = headquarters[size_t(index)];
     h.study = {}, h.options.clear();

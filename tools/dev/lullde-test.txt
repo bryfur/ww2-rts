@@ -9,7 +9,7 @@ click @decide:yes
 wait 0.5
 key 4
 key space
-orders 300:00 first
+orders 300:00 wait
 key 3
 key space
 meet @lull:done
@@ -19,7 +19,7 @@ click @lull:all:Patrol
 expect lull: .*: Patrol
 click @lull:done
 key 4
-orders 700:00 first Patrol
+orders 700:00 wait Patrol
 click @hud:lull
 wait 1
 shot lullde2

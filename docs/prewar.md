@@ -477,7 +477,7 @@ It is the same for every war of a government, from 1936 too, and for every act t
 
 A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
 
-**With nobody at the table** (France led by its staffs, governments and general staffs everywhere; seeds 201 to 216, looked at only when everything was set; to 31 December 1940):
+**With nobody at the table** (France led by its staffs, governments and general staffs everywhere; seeds 201 to 216, looked at only when everything was set; to 31 December 1940): After it two more things changed: France covers its borders from the third week and does not wait for the end of Poland, and a broken front does not stop the staff from covering another. Measured with those on 201 to 208 alone: Paris in 5 of 8 after 19 to 57 days, 48 in the middle; the armistice in all 8, after 36 to 74 days, 55 in the middle; the attack between 10 April and 9 June; 473,000 French and 424,000 German dead and wounded.
 
 | | our wars | history |
 |---|---|---|
@@ -514,6 +514,8 @@ So he has seventeen days or more in his hands, and whether France goes on fighti
 **What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.
 
 **Why it used to stop in France** (see 5.7): army groups stood at Calais because the nearest great town left to take was London. Goals over the sea are none now.
+
+**Wars that never were** (`test_general`, and by hand): the Soviet Union goes to war with Germany in March 1940. The attack in the west is dropped, 64 divisions go east in six weeks, 32 stand there then; without the general staff five did, and the Red Army walked to Berlin. It is not enough all the same, for a hundred stay before a France that does nothing: how much each front gets is for the command above. Poland that does not fall soon, and a France that attacks over the Saar in April: Germany attacks in the west all the same, in the spring.
 
 **Whole years** (`out/test_years`, 7 minutes on six threads): France, Germany, the United Kingdom and the Soviet Union, from January 1936 and from September 1939, a player who signs nothing. At every month's end nothing is resolved without its armies, no paper lies on the desk past its day, no army is in a stance whose reason is gone. In the worlds from 1936 war comes over Poland in May 1939 or in September 1940, and the west follows in July 1940, May 1940 and April 1941.
 

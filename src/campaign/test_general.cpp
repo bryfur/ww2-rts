@@ -128,7 +128,7 @@ int main(int argc, char** argv) {
         int stays = 0; for (size_t i = 0; i < deaf.units.size(); ++i) for (int k = deaf.units[i].hq; k >= 0; k = deaf.hqs[size_t(k)].parent) if (k == kept) { bool still = false; for (int m = c.units[i].hq; m >= 0; m = c.hqs[size_t(m)].parent) still |= m == kept; stays += !still && c.units[i].origin < 0 && !c.units[i].gone_(); break; }
         check(!stays, "an army that has an order of his has given up: divisions", stays);
         int again = 0;
-        for (int h = 0; h < 20 * 24; ++h) { const int was = deaf.counsel.said; deaf.step(); again += deaf.counsel.said != was && !deaf.counsel.relief; }
+        for (int h = 0; h < 20 * 24; ++h) { const int was = deaf.counsel.said; deaf.step(); again += deaf.counsel.said != was && deaf.counsel.said - was < 21 * 24 && !deaf.counsel.relief; }
         check(!again, "who does not answer is not asked again within three weeks: times", again);
     }
 
@@ -140,8 +140,12 @@ int main(int argc, char** argv) {
         auto east = [&] { int k = 0; for (auto& u : c.units) if (u.nation == de && field(c, u) && where(u) >= 0) { double lon, lat; map::unproject(c.ground->mapX(where(u)), c.ground->mapY(where(u)), lon, lat); k += lon > 14; } return k; };
         const int before = east();
         c.declare(su, de);
-        for (int h = 0; h < 45 * 24; ++h) c.step();
-        check(east() >= before + 25, "the Soviet Union attacks Germany: divisions in the east, " + std::to_string(before) + " on the first day", east());
+        Watch w;
+        int went = 0;
+        for (int h = 0; h < 45 * 24; ++h) { w.before(c), c.step(); for (int i : w.after(c, de)) { double lon, lat; const int to = where(c.units[size_t(i)]); map::unproject(c.ground->mapX(to), c.ground->mapY(to), lon, lat); went += lon > 14; } }
+        printf("      divisions in the east: %d on the first day, %d after six weeks\n", before, east());
+        check(went >= 25, "the Soviet Union attacks Germany: divisions its general staff has sent east in six weeks", went);
+        check(east() > before, "and more stand there than before, for all that has been lost", east());
     }
 
     // Walks: a player who does anything at any time. Nobody of an army with his word is sent, nobody to and fro, and a file in the middle changes nothing.

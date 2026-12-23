@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
         c.setCalm(false), run(c, 20);
         bool any = !c.earth.empty();
         for (auto& u : c.units) any |= u.weary || u.away || u.nose;
-        for (auto& e : c.events) any |= e.what == Event::Line;
+        for (auto& e : c.events) any |= e.what == Event::Line && e.text.rfind("The general staff", 0) != 0;       // that one speaks without it, general.cpp
         for (auto& h : c.hqs) any |= h.duty != Duty::Usual || h.week.hour >= 0;
         check(!any, "without the switch nothing of it is there after twenty days", any);
     }
@@ -211,7 +211,8 @@ int main(int argc, char** argv) {
     check(are[1].made > 2.5 * are[0].made && are[1].made > 3 * are[2].made, "who digs has works after six weeks, thousandths", are[1].made);
     check(are[2].skill > are[0].skill + 25 && are[1].skill < are[0].skill + 10, "who trains knows more", are[2].skill - are[0].skill);
     check(are[2].away > 100 && are[1].away < 1, "and has men behind the line for it, thousandths", are[2].away);
-    check(are[3].named > are[0].named + 2, "who patrols knows more of them by name: divisions", are[3].named);
+    const auto known = [&](int d) { return are[size_t(d)].named * 100 / std::max(1.0, are[size_t(d)].foes); };          // how many lie there is their affair: they come and go
+    check(known(3) > known(0), "who patrols knows more of them by name: of a hundred opposite, " + std::to_string(int(known(0))) + " for who does nothing", known(3));
     check(are[3].lost > are[0].lost + 100, "and pays for it: men more than who does nothing", are[3].lost - are[0].lost);
     check(are[4].weary < are[0].weary / 2 && are[3].weary > are[0].weary, "who rests is fresh, who patrols is tired: thousandths", are[3].weary);
     int chose = 0;

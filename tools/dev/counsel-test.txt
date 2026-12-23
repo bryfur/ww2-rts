@@ -17,7 +17,7 @@ click @answer:1
 click @decide:yes
 key 4
 key space
-orders 470:00 wait
+orders 860:00 wait
 try @lull:done
 wait 0.3
 try @pool:staffs

@@ -30,7 +30,7 @@ constexpr int kLies = 14 * 24;                                  // hours of war 
 constexpr int kAhead = 11;                                      // squares, 88 km: so far before him the relief gets off its trains. It takes two days, and he makes 40 to 50 km a day
 constexpr int kSends = 45 * 24, kRelieves = 5 * 24;              // hours for which his yes holds
 constexpr int kAgain = 21 * 24;                                 // and after which it speaks again of a border that is still thin
-constexpr int kWorth = 5;                                       // divisions: fewer are not worth his time
+constexpr int kWorth = 8;                                       // divisions: fewer are not worth his time
 constexpr int kLain = 21 * 24;                                  // hours a division stays where it has been sent before it goes to another quiet place
 constexpr float kWheels = 0.25f;                                 // share of its strength
 constexpr float kHolds = 2;                                      // who holds in his trenches is a match for so many times his strength: those beside a division that leaves have to be
@@ -55,7 +55,7 @@ std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const 
         for (int h = u.hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) { const Hq& o = hqs[size_t(h)]; holds &= !o.held && !o.runs && !o.own && !waits_for[size_t(h)]; if (o.level == 2 && army < 0) army = h; }
         if (waits && n == player && army >= 0) holds &= hqs[size_t(army)].leave == Hq::ByStaff || (every && (hqs[size_t(army)].leave == Hq::Unsaid || hqs[size_t(army)].leave == Hq::Stays));       // his: only those he has left to their staffs; when he has said yes, those too that have no word of his or wait here
         holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand);
-        const bool fit = holds && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && u.mission != Mission::Attack && !hostileNear(u.cell, n);
+        const bool fit = holds && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && u.mission != Mission::Attack && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
         const int corps = q.level == 1 ? u.hq : -1;
         if (corps >= 0 && !fit) { no[size_t(corps)] = 1; continue; }
         if (!fit) continue;
@@ -133,7 +133,7 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
         stand[size_t(v.cell)] += float(potential(u) * shield(v));
     }
     auto& line = out.line;
-    for (int c : g.landCells) if (law[size_t(c)] == n && friends(n, owner[size_t(c)])) {
+    for (int c : g.landCells) if (owner[size_t(c)] == n) {        // what it holds, also of another's: Germany's border with the Soviet Union runs through Poland
         double add = 1e18;
         bool dry = false;
         for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) {
@@ -143,7 +143,7 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
         }
         // No army comes, or is fed, where no railway leads.
         bool leads_ = false;
-        for (int y = -kRail; y <= kRail && !leads_; ++y) for (int x = -kRail; x <= kRail && !leads_; ++x) if (const int qx = g.x(c) + x, qy = g.y(c) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const auto q = size_t(qy * g.w + qx); law[q] == n) leads_ = g.rail[q] && track[q] >= 100;
+        for (int y = -kRail; y <= kRail && !leads_; ++y) for (int x = -kRail; x <= kRail && !leads_; ++x) if (const int qx = g.x(c) + x, qy = g.y(c) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const auto q = size_t(qy * g.w + qx); owner[q] == n) leads_ = g.rail[q] && track[q] >= 100;
         if (add > 1e17 || !leads_) continue;
         line.push_back({c, add, !dry, double(expected(n, c, kReach))});
     }
@@ -225,7 +225,7 @@ Campaign::Move Campaign::relief(uint8_t n, bool every) const {
     float worst = 0;
     for (auto& s : seen_[n]) {
         const int home = g.apart(s.first, capital);
-        if (home > 60 || !(law[size_t(s.first)] == n || friends(n, law[size_t(s.first)])) || !g.byLand(s.first, capital)) continue;
+        if (home > 60 || !(law[size_t(s.first)] == n || friends(n, law[size_t(s.first)]) || nations[law[size_t(s.first)]].fallen) || !g.byLand(s.first, capital)) continue;
         const float lack = (kMatch * expected(n, s.first, 3) - barred(s.first)) * 20 / float(10 + home);
         if (lack <= worst) continue;
         // The place on his way where the relief can be before him, on its own land; the capital itself when he is as near as that.
@@ -288,9 +288,13 @@ void Campaign::generals() {
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold;
         const bool his = waits && n == player;
         if (!holds_) continue;                                  // those that attack have other cares: resolve.cpp. A country may do both, on two fronts
-        for (int c : ground->landCells) lost += (law[size_t(c)] == n || friends(n, law[size_t(c)])) && enemies(n, owner[size_t(c)]) && !nations[law[size_t(c)]].fallen;
+        // Its own land, and that of a friend next door: what happens to one at the other end of Europe breaks no front of its own.
+        uint64_t near = 1ull << n;
+        for (int c : ground->landCells) if (law[size_t(c)] == n) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && friends(n, law[size_t(q)]) && !nations[law[size_t(q)]].fallen) near |= 1ull << law[size_t(q)];
+        for (int c : ground->landCells) lost += (near >> law[size_t(c)] & 1) && enemies(n, owner[size_t(c)]);
         const bool broken = lost >= kLost;
-        carry(n, broken, his && heeds());
+        const int went = carry(n, broken, his && heeds());
+        if (broken && went < kLoads) carry(n, false, his && heeds());       // and elsewhere, on another front of its own, it may still be quiet
         if (his && !heeds()) counsels(broken);
     }
 }

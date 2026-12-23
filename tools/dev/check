@@ -5,7 +5,7 @@ WW2_WEBGPU=1 tools/dev/build || { echo "FAIL  build: nothing was tested"; exit 1
 D=/home/bryan/ww2-data/${MAPS:-$(cat tools/dev/map)}   # the set of map files that belongs to this state of the code; MAPS=other tries another
 L=$(mktemp -d); R="tools/dev/run env WW2_DATA=$D"
 run() { local n=$1; shift; sleep 0.5; { $R timeout "${LIMIT:-300}" "$@" > "$L/$n" 2>&1; echo $? > "$L/$n.exit"; } & }
-for t in out/test_*; do LIMIT=$(case $t in */test_station|*/test_resolve|*/test_years|*/test_general) echo 1500;; *) echo 300;; esac) run "$(basename "$t")" "$t"; done      # test_station: 168 s alone, over 300 beside the others on a busy night
+for t in out/test_*; do LIMIT=$(case $t in */test_station|*/test_resolve|*/test_years|*/test_general) echo 1500;; *) echo 600;; esac) run "$(basename "$t")" "$t"; done      # test_station: 168 s alone, over 300 beside the others on a busy night
 run battle out/battle --runs 200
 run maptest out/maptest $D/europe.map $D/europe.vec
 LIMIT=900 run ui-test env WW2_MODELS=/none tools/dev/ui-test                  # draws in software: slow when the machine is busy

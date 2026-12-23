@@ -143,6 +143,7 @@ private:
     int seenHour_ = -2;
     // command.cpp: orders to divisions, corps, armies and army groups; the same hands as a battalion's plan
     using Directive = campaign::Directive;
+    using Campaign = campaign::Campaign;
     int openHq(const app::Game&) const;                        // the one headquarters of ours that is selected, or -1
     Directive directive(const app::Game&, int hq) const;       // the player's pencil copy, else his order, else what its staff is about
     Directive& pencil(const app::Game&, int hq);
@@ -201,6 +202,19 @@ private:
     const Painted* paintedFor(const app::Game&, int hq) const;
     void drawPainted(Paint&, app::Game&, const Painted&, bool live);
     void brushStrip(Paint&, app::Game&), handSheet(Paint&, app::Game&);
+    // strike.cpp: how hard, when, Stop and Start, and the slip when it has stopped
+    bool holdsFront(const app::Game&, int hq) const;            // or is about to: an attack leaves it manned
+    std::vector<int> attackers(const app::Game&) const;         // of those in hand: with an attack, in pencil or signed
+    struct StrikeWords { std::vector<std::string> facts; std::vector<bool> red; int limit = 0, men = 0; };
+    const StrikeWords& strikeWords(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
+    float strikeHeight(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
+    float strikeRows(Paint&, app::Game&, const std::vector<int>& hqs, float x, float r, float y);           // where it ends
+    bool strikeButton(Paint&, app::Game&, const std::vector<int>& hqs, Rect);       // Stop, or Start again
+    void strikeSheet(Paint&, app::Game&);
+    void strikeAnswer(app::Game&, int hq, Campaign::After);
+    StrikeWords strikeWords_;
+    std::vector<int64_t> strikeFor_;
+    Directive::Price price_ = Directive::Steady;                // as he set it last
     void savePencils(std::ostream&) const, readPencil(std::istream&, bool stroke), provePencils(const app::Game&);
     Stroke stroke_;
     Painted live_;                                              // what it would be if he let go now

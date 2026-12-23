@@ -159,6 +159,7 @@ void Campaign::step() {
     move();
     hold();
     if (waits) tally();
+    spend();
     rest();
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);

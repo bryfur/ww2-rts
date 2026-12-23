@@ -141,6 +141,8 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
     if (pencils_.count(h)) return "in pencil, not signed";
     if (q.orderIn >= 0) return "on its way, there in " + hours(q.orderIn);
     if (!c.war(g.nation)) return "begins with the war";
+    if (c.striking(q) && (q.stopped || q.ended)) return q.stopped ? "halted by you" : "has stopped";
+    if (c.striking(q) && q.running.begins > c.hour) return std::string(q.began < 0 ? "begins " : "goes on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + ", " + clock(q.running.begins % 24 * 60);
     const int goal = q.runs ? q.running.objective : q.leave == Hq::ByCourse ? q.chosen.objective : -1;
     if (goal < 0) return q.runs ? "holds" : "under way";
     int near = 999, why[9] = {};
@@ -155,7 +157,7 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
 
 // ---- On the map ----------------------------------------------------------------------------------------------------------
 void Ui::drawCourses(Paint& p, app::Game& g) {
-    if (!ask_ || askAt_ < 0 || !g.formations.empty() || plans_ == 2) return;
+    if (!ask_ || askAt_ < 0 || !g.formations.empty() || plans_ == 2 || g.war->hqs[size_t(askAt_)].ended) return;
     const auto& all = coursesOf(g, askAt_);
     const float s = p.s;
     for (size_t i = 0; i < all.size(); ++i) {
@@ -177,6 +179,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     if (!ask_ || askAt_ < 0 || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0) return;
     const Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(askAt_)];
+    if (q.ended) return strikeSheet(p, g);                      // its attack has stopped: strike.cpp
     const auto list = askers(g);
     const auto all = coursesOf(g, askAt_);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;

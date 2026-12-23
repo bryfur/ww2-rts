@@ -189,7 +189,15 @@ Reply Campaign::consider(int h, const Directive& d) const {
     return r;
 }
 
-Reply Campaign::direct(int h, const Directive& d) {
+Reply Campaign::direct(int h, const Directive& given) {
+    Directive d = given;
+    // Out of the front it holds, or is about to hold: as that lies by now. Without one it is an attack of the whole army.
+    if (d.stance == Stance::Attack && h >= 0 && size_t(h) < hqs.size()) {
+        const Hq& q = hqs[size_t(h)];
+        const Directive none, &f = q.orderIn >= 0 && q.order.against ? q.order : painted(q) ? q.running : none;
+        const bool out = q.nation == player && d.objective >= 0 && f.against && f.from >= 0;
+        d.against = out ? f.against : 0, d.from = out ? f.from : -1, d.to = out ? f.to : -1;
+    }
     Reply r = consider(h, d);
     if (!r) return r;
     if (hqs[size_t(h)].level > 2) {                             // an army group has no divisions of its own to speak of: every army gets the directive
@@ -234,7 +242,7 @@ Answer Campaign::assign(int i, int h) {
     if (u.hq == h) return Answer::Yes;
     if (u.origin < 0) u.origin = u.hq;
     if (u.origin == h) u.origin = -1;
-    u.hq = int16_t(h), u.post = -1, u.spare = false;
+    u.hq = int16_t(h), u.post = -1, u.spare = u.goes = false;
     hqs[size_t(h)].until = hour;
     rebuild();
     return Answer::Yes;
@@ -242,10 +250,19 @@ Answer Campaign::assign(int i, int h) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
+    // The same attack at another price or hour: they go on as they are.
+    if (striking(q) && q.menThen && !q.ended && q.order.stance == Stance::Attack && q.order.objective == q.running.objective && q.order.axis == q.running.axis && q.order.against == q.running.against) {
+        q.orderIn = -1, q.running = q.order;
+        if (q.began >= 0 || q.running.begins <= hour) q.running.begins = q.order.begins = -1;
+        return;
+    }
+    const bool out = q.order.stance == Stance::Attack && q.order.against;
+    drop(q);
+    if (!out && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) units[size_t(i)].goes = false;
     // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
     if (size_t(h) < under_.size()) {
         std::vector<int32_t> line;
-        if (q.runs && painted(q) && q.order.stance == Stance::Hold && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
+        if (q.runs && painted(q) && (q.order.stance == Stance::Hold || out) && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.post >= 0 || u.spare) {
             const int most = u.spare ? 8 : 1;
             if (std::none_of(line.begin(), line.end(), [&](int32_t c) { return ground->apart(c, u.post) <= most; })) u.post = -1, u.spare = false;
@@ -264,6 +281,7 @@ void Campaign::releaseHq(int h) {
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
     q.held = q.asks = q.runs = q.prepared = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
+    drop(q);
     if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0), passed(h);       // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
     for (Unit& u : units) if (!u.held && (u.told || u.nextTold)) {
@@ -271,10 +289,10 @@ void Campaign::releaseHq(int h) {
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) under |= k == h, led |= hqs[size_t(k)].level <= 2 && hqs[size_t(k)].held;
         if (under && !led) u.told = u.nextTold = false;
     }
-    for (Unit& u : units) if (u.post >= 0) {
+    for (Unit& u : units) if (u.post >= 0 || u.goes) {
         bool holds = false;
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]);
-        if (!holds) u.post = -1, u.spare = false;
+        if (!holds) u.post = -1, u.spare = u.goes = false;
     }
 }
 

@@ -180,6 +180,12 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who.rfind("division:", 0) == 0) {           // one of his by its name, wherever the war has taken it: division:4th_Panzer_Division DISTANCE
+                    const auto u = g.war ? std::find_if(g.war->units.begin(), g.war->units.end(), [&](const campaign::Unit& q) { return q.nation == g.nation && !q.gone_() && q.name == who.substr(9); }) : decltype(g.war->units.begin()){};
+                    if (!g.war || u == g.war->units.end()) { printf("NOWHERE %s\n", who.c_str()), good_ = false; continue; }
+                    at_[0] = g.war->ground->mapX(u->cell), at_[1] = g.war->ground->mapY(u->cell), look(at_[0], at_[1], opt(1), opt(2), opt(3)), printf("%s: %s\n", who.c_str(), g.war->place(u->cell).c_str());
+                    continue;
+                }
                 if (who == "friends") {                         // the greatest battle that our friends fight without us: DISTANCE
                     bool found = false;
                     int key = -1;

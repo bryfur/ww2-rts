@@ -91,7 +91,7 @@ wait 0.5
 click @army:Panzer_Group
 wait 0.4
 shot ownarmy7
-look 19.0:50.9 260000
+look division:4th_Panzer_Division 260000
 wait 0.5
 click @division:4th_Panzer_Division
 wait 0.3

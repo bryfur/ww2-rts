@@ -1,5 +1,5 @@
 // "Lead it?": how often one is called, and whether they do meet. Whole wars by the theatre's rules; what is foreseen comes from marches and reports alone.
-//   test_lead [--runs N] [--days D] [--log] [--led SEEDS [--hours H]] [--country NAME]
+//   test_lead [--runs N] [--days D] [--log] [--led SEEDS [--hours H] [--up N]] [--country NAME]
 #include "foresee.hpp"
 #include "campaign/war.hpp"
 #include "map/world.hpp"
@@ -14,11 +14,12 @@ using namespace campaign;
 // The same fight a dozen times left to its staff, and a dozen times led by a plain man at the table: does his hand matter? Seven hours of each, the other side under its staff both times.
 struct Fare { int held = 0, runs = 0, begun = 0, decided = 0; double own = 0, his = 0, first = 0, worth = 0, from = 0, to = 0; };
 // What he may do about it, each as the interface offers it. Staff: nothing. Hand: scenario::Hand, who leads everybody himself. AllIn, Beside: whoever has not been in goes at once, twice at most, at the first or
-// the second place. Keep: half of those who have not been in stay in hand. Half: the nearer half goes in at once, the rest stays in his hand and goes when the line breaks or they lie stopped. Guns: every battery in reach on the nearest of the enemy, twenty minutes, once in two hours. Always: one place after another, as long as there are shells. Stand: at any cost. Back: to the next line,
-// when two of his companies have run within the hour. Off: broken off for three hours, when the first attack has been thrown back.
-enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Stand, Back, Off, kWays };
-static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "guns all the time", "held at any cost", "back a line", "broken off"};
-static int hours_ = 7;
+// the second place. Keep: half of those who have not been in stay in hand. Half: the nearer half goes in at once, the rest stays in his hand and goes when the line breaks or they lie stopped. Guns: every battery in reach on the nearest of the enemy, twenty minutes, once in two hours. Always: one place after another, as long as there are shells. Timed: before an attack
+// of ours, on the place it goes against, and on three companies or more that come within a kilometre; else they are silent. Stand: at any cost. Back: to the next line,
+// when two of his companies have run within the hour. Early: when four of theirs are seen within 1,500 m, before anybody has run. Off: broken off for three hours, when the first attack has been thrown back.
+enum Way { Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, Off, kWays };
+static const char* const wayName[] = {"left to the staff", "led by a player", "all thrown in", "all, beside him", "half kept back", "half in, half kept", "guns where he is", "guns all the time", "guns at the hour", "held at any cost", "back a line", "back before it", "broken off"};
+static int hours_ = 7, up_ = 300;                               // up_: thousandths of what a company's column carries that come up in a night, for both sides: Campaign::feed() brings 400 on the best roads in twelve hours, and nothing while a battle he has opened goes on
 static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum) {
     for (int k = 0; k < seeds; ++k) {
         sim::Battle b = start;
@@ -57,12 +58,33 @@ static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum
                 for (auto& e : b.companies) if (e.side != h.side && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 60) for (int n : h.battalions) for (int i : b.battalions[size_t(n)].companies) if (const float d = std::hypot(float(b.companies[size_t(i)].x - e.x), float(b.companies[size_t(i)].y - e.y)); !b.companies[size_t(i)].gone() && d > 4000 && d < near) near = d, mark = &e;
                 if (mark && near < 40000) b.fires.push_back({h.side, b.tick + 10, b.tick + 30, mark->knownX / 10, mark->knownY / 10}), last = b.tick;
             }
+            if (led == Timed && b.tick - last >= 20) {
+                int32_t x = 0, y = 0;
+                bool any = false;
+                for (int n : h.battalions) { const auto& m = b.battalions[size_t(n)]; for (size_t q = size_t(std::max(0, m.task)); q < m.plan.size() && !any; ++q) if (const auto& f = m.plan[q]; f.mission == sim::Mission::Attack && f.start > b.tick + 5 && f.start - b.tick <= 25) any = true, x = f.x, y = f.y; }
+                if (!any) for (auto& e : b.companies) if (!any && e.side != h.side && !e.gone() && e.seen >= 600 && e.moving) {
+                    int with = 0;
+                    bool near = false, ours = false;
+                    for (auto& f : b.companies) {
+                        const float d = std::hypot(float(f.x - e.x), float(f.y - e.y));
+                        if (f.side != h.side) with += !f.gone() && f.seen >= 600 && d < 4000; else if (!f.gone() && sim::types[f.type].branch != sim::Branch::Artillery) near |= d < 10000, ours |= d < 3300;
+                    }
+                    if (with >= 3 && near && !ours) any = true, x = e.x / 10, y = e.y / 10;
+                }
+                if (any) b.fires.push_back({h.side, b.tick + 10, b.tick + 30, x, y}), last = b.tick;
+            }
+            if (led == Early && !thrown && !(b.tick % 5)) {
+                int near = 0;
+                for (auto& e : b.companies) if (e.side != h.side && !e.gone() && e.seen >= 600) { bool at_ = false; for (int n : h.battalions) for (int i : b.battalions[size_t(n)].companies) at_ |= !b.companies[size_t(i)].gone() && std::hypot(float(b.companies[size_t(i)].x - e.x), float(b.companies[size_t(i)].y - e.y)) < 15000; near += at_; }
+                if (near >= 4) if (auto o = b.nextLine(hq); !o.tasks.empty()) { int first = INT32_MAX; for (auto& [n, q] : o.tasks) first = std::min(first, q.start); for (auto& [n, q] : o.tasks) q.start -= std::max(0, first - b.tick - 20); ++thrown, b.adopt(hq, o); }
+            }
             if (led == Stand && !t) b.stand(hq, true);
             for (; heard < b.events.size(); ++heard) if (const auto& e = b.events[heard]; e.battalion >= 0 && b.battalions[size_t(e.battalion)].hq == hq) {
                 if (e.text.ends_with(" breaks and runs")) ran.push_back(e.tick);
                 if (led == Off && !thrown && e.company < 0 && (e.text.ends_with(" pulls back") || e.text.ends_with(" breaks off"))) ++thrown, b.breakOff(hq, 180);
             }
             if (led == Back && !thrown && ran.size() >= 2 && ran[ran.size() - 1] - ran[ran.size() - 2] < 60) if (const auto o = b.nextLine(hq); !o.tasks.empty()) ++thrown, b.adopt(hq, o);
+            if (b.tick % 1440 == 300) for (auto& c : b.companies) if (!c.gone()) { const int full = sim::types[c.type].branch == sim::Branch::Artillery ? 1000 : 2000; c.reserve = int16_t(std::max<int>(c.reserve, std::min<int>(full, c.reserve + full * up_ / 1000))); }
             b.step(), meter.watch(b);
         }
         if (!k && std::getenv("WW2_EVENTS")) for (auto& e : b.events) printf("         %s %02d:%02d %s (%.1f km from the place)\n", wayName[led], e.tick / 60 % 24, e.tick % 60, e.text.c_str(), e.x || e.y ? std::hypot(e.x - h.goalX, e.y - h.goalY) / 1000.0 : -1.0);
@@ -84,7 +106,7 @@ int main(int n, char** a) {
     int runs = 1, days = 8, faults = 0, led = 0;
     bool log = false;
     std::string only;
-    for (int i = 1; i < n; ++i) if (!std::strcmp(a[i], "--runs") && i + 1 < n) runs = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--days") && i + 1 < n) days = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--led") && i + 1 < n) led = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--hours") && i + 1 < n) hours_ = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--country") && i + 1 < n) only = a[++i]; else log |= !std::strcmp(a[i], "--log");
+    for (int i = 1; i < n; ++i) if (!std::strcmp(a[i], "--runs") && i + 1 < n) runs = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--days") && i + 1 < n) days = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--led") && i + 1 < n) led = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--hours") && i + 1 < n) hours_ = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--up") && i + 1 < n) up_ = std::atoi(a[++i]); else if (!std::strcmp(a[i], "--country") && i + 1 < n) only = a[++i]; else log |= !std::strcmp(a[i], "--log");
     const char *data = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
     const std::string dir = data ? data : std::string(home ? home : ".") + "/ww2-data";
     map::World world;
@@ -125,8 +147,8 @@ int main(int n, char** a) {
                     for (auto& q : f->tie.shares) if (q.unit == m->unit && q.troop < 0) hq = q.hq;
                     if (hq >= 0) {
                         const bool attacks = f->battle->headquarters[size_t(hq)].mission == sim::Mission::Attack;
-                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Stand, Back, Off}) {
-                            if (attacks ? w == Stand || w == Back : w == Beside || w == Off) continue;
+                        for (int w : {Staff, Led, AllIn, Beside, Keep, Half, Guns, Always, Timed, Stand, Back, Early, Off}) {
+                            if (attacks ? w == Stand || w == Back || w == Early : w == Beside || w == Off) continue;
                             Fare q;
                             fare(*f->battle, hq, led, w, q);
                             printf("       %-18s place ours in %2d of %d, the foremost %.1f km off at first, %.1f at last; %5.0f lost, the others %5.0f; worth %5.0f; first attack after %.0f min\n", wayName[w], q.held, q.runs, q.from / q.runs, q.to / q.runs, q.own / q.runs, q.his / q.runs, q.worth / q.runs, q.first / std::max(1, q.begun));
@@ -143,6 +165,7 @@ int main(int n, char** a) {
                         for (auto& q : b.battalions) for (auto& k : q.plan) if (k.mission == sim::Mission::Attack && k.start <= t && goes < 0) goes = t - from;
                     }
                     c.step(), war->fights->hour(c);
+                    if (log) if (auto* z = war->fights->find(id)) { printf("       %02d:00 shells of the divisions here:", c.hour % 24); for (auto& m : z->members) if (m.here) printf(" %d (%d in this hour)", c.units[size_t(m.unit)].ammo, m.up); puts(""); }
                     was.clear();
                     for (auto& u : c.units) was.push_back(u.assault);
                 }

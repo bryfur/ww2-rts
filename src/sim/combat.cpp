@@ -281,6 +281,10 @@ void Battle::aim(int i, float share, int only) {
         const int shells = ty.branch == Branch::Artillery ? 0 : ty.branch == Branch::Train ? 1 : -1;       // their store
         const float left = shells >= 0 ? float(a.ammo[shells]) / float(sim::capacity(ty, shells)) : 1, thrift = 1 + 4 * (1 - left) * (1 - left);
         const bool ready = ty.branch != Branch::Artillery || laid(a), serving = ty.branch == Branch::Artillery && ready && serves(a);
+        // A battery that has been laid on a place by name fires there, in the battles a player has asked for, and answers nobody else who calls: whoever comes at another battalion meanwhile comes without its shells.
+        // Only what it sees itself, near by, it still fires at.
+        bool laidOn = false;
+        if (keen && serving && !a.moving && a.ammo[0] > 0) for (size_t k = size_t(asked_); k < wanted_.size() && !laidOn; ++k) if (const Fire& f = wanted_[k]; f.side == a.side) laidOn = std::hypot(float(f.x - a.x / 10), float(f.y - a.y / 10)) < float(weapons[ty.group[0].weapon].range) && (!f.smoke || weapons[ty.group[0].weapon].smoke);
         uint8_t spent = 0;                                      // stores fired from this minute
         for (int g = 0; g < n; ++g) {
             const Weapon& wp = weapons[arms[g].weapon];
@@ -293,6 +297,7 @@ void Battle::aim(int i, float share, int only) {
                 if (m.hard && wp.pierce100 < 9 && !wp.indirect) continue;
                 // Hidden anti-tank guns wait until they cannot miss.
                 if (m.hard && (ty.branch == Branch::AntiTank || ty.branch == Branch::AntiAir) && m.d > 750 && a.dug > 300 && !a.fired) continue;
+                if (laidOn && m.d > 1500) continue;
                 if (!m.asked) m.asked = true, m.sight = sight(i, m.j), m.indirect = m.sight <= 0;
                 float s = m.sight;
                 if (m.indirect) {

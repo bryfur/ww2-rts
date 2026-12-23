@@ -766,12 +766,12 @@ void Campaign::drill(int i) {
     if (attacking || leaving || (u.mission == Mission::Hold && hostileNear(u.cell, u.nation))) {
         // Too worn out: rest where it stands. It takes up the order again above 720.
         // An attack by the player's order goes on until it stalls, see fight(), and is taken up again as any other.
-        const bool spent = u.cohesion < (told ? kStalled : 560) || (!told && u.fatigue > 880) || (stores(u) < 90 && !u.cut) || (t.motorised && u.fuel < kDry);        // shut in it fights with what it has, but no lorry runs without petrol
+        const bool spent = u.cohesion < (told ? kStalled : 560) || (!told && u.fatigue > 880) || (stores(u) < 90 && !u.cut) || driesOut(u);        // shut in it fights with what it has, but no lorry runs without petrol
         const bool stopped = was == Reason::Worn || was == Reason::Tired || was == Reason::NoSupply;
         const bool resting = u.assault < 0 && u.path.empty() && u.next < 0 && (told ? was == Reason::Worn && u.cohesion < 700 : u.cohesion < 700 || u.fatigue > 650);
         if (!leaving && (spent || resting)) {
             u.assault = -1, u.path.clear();
-            u.reason = (stores(u) < 90 && !u.cut) || (t.motorised && u.fuel < kDry) ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
+            u.reason = (stores(u) < 90 && !u.cut) || driesOut(u) ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
             if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
             return;
         }
@@ -937,6 +937,7 @@ void Campaign::reserves() {
                         if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || hour < u.detached || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local || u.cohesion < 700) continue;
                         if (g.apart(u.cell, c) > 12) continue;
                         bool free = !rests(u.hq);               // not under a staff that holds, nor under the player
+                        if (waits && me == player) if (const int a = leads(u.hq); a >= 0) free &= hqs[size_t(a)].leave != Hq::ByCourse;        // nor on a course of his
                         for (int h = u.hq; h >= 0 && free; h = hqs[size_t(h)].parent) free = !hqs[size_t(h)].held && (hqs[size_t(h)].stance != Stance::Hold || within_) && hqs[size_t(h)].stance != Stance::Demonstrate;
                         if (!free) continue;
                         // Fast troops lead at the front; others who face an enemy of their own stay with him.

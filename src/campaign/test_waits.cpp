@@ -177,8 +177,9 @@ int main(int argc, char** argv) {
         auto offer = c.propose({corps});
         check(!offer[corps].empty(), "a corps has courses of its own", double(offer[corps].size()));
         Directive d;                                            // an order for the corps alone, to a place it can reach
-        d.stance = Stance::Attack, d.objective = offer[corps][0].objective;
-        for (auto& o : offer[corps]) if (o.plan == Hq::Drive) d.objective = o.objective;
+        d.stance = Stance::Attack;
+        double nearest = 1e18;                                  // the next town: far ahead a corps alone is cut off
+        for (auto& t : c.ground->cities) if (c.enemies(c.player, c.owner[size_t(t.cell)])) if (const double m = c.ground->metres(t.cell, c.hqs[size_t(corps)].cell); m < nearest) nearest = m, d.objective = t.cell;
         c.direct(corps, d);
         int there = -1;
         for (int i = 0; i < 24 * 20 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
@@ -206,13 +207,16 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 40 * 24; ++i) ready.step();         // until they have their men
         const uint8_t de = id(ready, "Germany");
         // Before two of them the enemy is few and tired: whether they may, not whether they could, is the question.
-        for (auto& u : ready.units) if (u.nation == de && u.inField() && ready.hostileNear(u.cell, de) > 0 && ready.law[size_t(u.cell)] == de) u.men /= 4, u.cohesion = 450, u.guns = 0;
+        for (auto& u : ready.units) if (u.nation == de && u.inField() && ready.law[size_t(u.cell)] == de && std::any_of(ready.units.begin(), ready.units.end(), [&](const Unit& v) { return v.nation == ready.player && v.inField() && ready.ground->apart(u.cell, v.cell) <= 3; })) u.men /= 4, u.cohesion = 450, u.guns = 0;
+        for (size_t i = 0; i < ready.units.size(); ++i) if (ready.units[i].cohesion == 450) if (Report& r = ready.known[ready.player][i]; r.cell >= 0) r.power /= 8;         // and he knows it
         for (const auto plan : {Hq::Broad, Hq::Drive}) {
-            Campaign c = ready;
             std::vector<int> who;
-            for (int h : armies(c)) if (c.hqs[size_t(h)].stance == Stance::Hold) for (auto& [at_, list] : c.propose({h})) for (auto& o : list) if (at_ == h && o.plan == plan && (who.empty() || who.back() != h)) c.approve(h, o), who.push_back(h);
             int over = 0;
-            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.nation == c.player && ((u.assault >= 0 && c.law[size_t(u.assault)] == de) || (u.inField() && c.law[size_t(u.cell)] == de)) && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
+            Campaign c = ready;
+            for (int h : armies(c)) if (c.hqs[size_t(h)].stance == Stance::Hold) for (auto& [at_, list] : c.propose({h})) for (auto& o : list) if (at_ == h && o.plan == plan && (who.empty() || who.back() != h)) c.approve(h, o), who.push_back(h);
+            std::vector<uint8_t> there(c.units.size());         // who stood over there when he said it has not crossed because of it
+            for (size_t k = 0; k < c.units.size(); ++k) there[k] = c.units[k].cell >= 0 && c.law[size_t(c.units[k].cell)] == de;
+            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.nation == c.player && ((u.assault >= 0 && c.law[size_t(u.assault)] == de) || (u.inField() && c.law[size_t(u.cell)] == de && !(size_t(&u - c.units.data()) < there.size() && there[size_t(&u - c.units.data())]))) && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
             if (talk) printf("      %zu armies that hold are told to %s\n", who.size(), plan == Hq::Broad ? "press on" : "drive on a town");
             check(!who.empty() && over > 0, std::string("armies that hold, told to ") + (plan == Hq::Broad ? "press on" : "drive on a town") + ", go over the border: division-hours", over);
         }

@@ -203,16 +203,18 @@ int main(int argc, char** argv) {
     auto look = [&](const Campaign& c) { Now r; double n = 0; for (int h : armies(c, fr)) { const auto k = c.calm(h); if (k.faced < 2) continue; ++n, r.made += k.made, r.skill += k.skill, r.weary += k.weary, r.away += k.away, r.named += k.named, r.foes += k.foes; } r.made /= n, r.skill /= n, r.weary /= n, r.away /= n, r.lost = c.nations[fr].dead; return r; };
     std::vector<Campaign> after;
     std::vector<Now> are;
+    double named_[5] = {}, foes_[5] = {};                       // of those who lie still in the next square, in the fifth and sixth week after all names have been forgotten. Farther than that no patrol gets
     for (int d = 0; d < 5; ++d) {
         Campaign c = base;
-        for (int n = 0; n < 42; ++n) { run(c, 1); for (int h : armies(c, fr)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty(d)), c.nod(h); }
+        for (auto& r : c.known[fr]) r.flags &= uint8_t(~Report::Named);
+        for (int n = 0; n < 42; ++n) { run(c, 1); for (int h : armies(c, fr)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty(d)), c.nod(h); if (n >= 28) for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == de && c.still(u) && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& v) { return v.nation == fr && c.still(v) && c.ground->apart(u.cell, v.cell) == 1; })) ++foes_[d], named_[d] += c.known[fr][i].cell == u.cell && (c.known[fr][i].flags & Report::Named); }
         are.push_back(look(c)), after.push_back(std::move(c));
     }
     check(are[1].made > 2.5 * are[0].made && are[1].made > 3 * are[2].made, "who digs has works after six weeks, thousandths", are[1].made);
     check(are[2].skill > are[0].skill + 25 && are[1].skill < are[0].skill + 10, "who trains knows more", are[2].skill - are[0].skill);
     check(are[2].away > 100 && are[1].away < 1, "and has men behind the line for it, thousandths", are[2].away);
-    const auto known = [&](int d) { return are[size_t(d)].named * 100 / std::max(1.0, are[size_t(d)].foes); };          // how many lie there is their affair: they come and go
-    check(known(3) > known(0), "who patrols knows more of them by name: of a hundred opposite, " + std::to_string(int(known(0))) + " for who does nothing", known(3));
+    const auto known = [&](int d) { return named_[d] * 100 / std::max(1.0, foes_[d]); };
+    check(foes_[3] >= 70 && known(3) > known(0) + 10, "who patrols knows more of them by name: of a hundred in the next square, " + std::to_string(int(known(0))) + " for who does nothing", known(3));
     check(are[3].lost > are[0].lost + 100, "and pays for it: men more than who does nothing", are[3].lost - are[0].lost);
     check(are[4].weary < are[0].weary / 2 && are[3].weary > are[0].weary, "who rests is fresh, who patrols is tired: thousandths", are[3].weary);
     int chose = 0;
@@ -227,14 +229,13 @@ int main(int argc, char** argv) {
         Campaign c = after[3];
         int won = 0, went = 0, named = 0, off = 0;
         const int32_t dead = c.nations[fr].dead;
+        size_t heard = c.events.size();
         for (int n = 0; n < 14; ++n) {
             for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; went < 12 && u.nation == de && c.still(u) && c.faced(u)) if (const auto v = c.foray(u.cell, went % 2)) {
                 ++went;
                 check(!c.considerForay(v.cell, false) || c.considerForay(v.cell, false).unit != v.unit, "whoever goes tonight is not sent twice, odds", v.odds);
             }
-            const size_t heard = c.events.size();
-            run(c, 1);
-            for (size_t k = heard; k < c.events.size(); ++k) if (const Event& e = c.events[k]; e.what == Event::Line && e.weight == 2) {
+            for (int hour = 0; hour < 24; ++hour) for (size_t k = (c.step(), heard); k < c.events.size(); ++k, ++heard) if (const Event& e = c.events[k]; e.what == Event::Line && e.weight == 2) {         // looked at in the same hour: a later report may take the place of this one
                 if (e.text.find("brought in") != std::string::npos) { ++won; for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].nation == de && c.known[fr][i].cell == c.units[i].cell && (c.known[fr][i].flags & Report::Named) && c.known[fr][i].hour == e.hour) { ++named; break; } }
                 off += e.text.find("called off") != std::string::npos;
                 if (won + off < 4) printf("      %s\n", e.text.c_str());

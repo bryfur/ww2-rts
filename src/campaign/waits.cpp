@@ -100,6 +100,7 @@ void Campaign::trust(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
     lapse(h);                                                   // what its men do in quiet weeks is its staff's to say as well: quiet.cpp
+    underWay(h);
     quit(h), q.prepared = false;                                // what he says last counts, also against an attack prepared in peace
     q.leave = Hq::ByStaff, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0), passed(h);
     if (q.level == 1) if (const int a = ends(h); a >= 0 && a != h) hqs[size_t(a)].until = std::min(hqs[size_t(a)].until, hour);        // a corps: its army has it again
@@ -107,6 +108,7 @@ void Campaign::trust(int h) {
 }
 void Campaign::stay(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
+    underWay(h);
     Hq& q = hqs[size_t(h)];
     if (q.held) {                                               // what it does in quiet weeks stays as he has said it
         const Hq was = q;

@@ -17,11 +17,12 @@ click @answer:1
 click @decide:yes
 key 4
 key space
-orders 418:00 wait
+orders 408:00 wait
+wait 1
 try @lull:done
-wait 0.3
+wait 0.5
 try @pool:staffs
-wait 0.3
+wait 0.5
 key 3
 key space
 meet @found:send

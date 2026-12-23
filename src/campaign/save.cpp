@@ -262,18 +262,18 @@ template <class A> void Campaign::visit(A& a) {
     if (has) {
         uint8_t mark = 7;
         a.number(mark);
-        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.against, r.row, r.hour, r.place, r.begun); });
+        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.rests, r.against, r.row, r.hour, r.place, r.begun); });
         for (Hq& h : hqs) all(h.only);
     }
     // Whom the general staffs have sent, and what his has said to him, general.cpp: only if there is any of it. It begins with a 9.
-    bool spoke = counsel.said >= 0;
+    bool spoke = counsel.said >= 0 || counsel.looked >= 0;
     for (auto& u : units) spoke |= u.sent >= 0;
     if constexpr (A::reading) for (auto& u : units) u.sent = -1;
     if constexpr (A::reading) spoke = a.ok && a.p != a.end && *a.p == 9, counsel = {};
     if (spoke) {
         uint8_t mark = 9;
         a.number(mark);
-        all(counsel.said, counsel.cell, counsel.until, counsel.relief);
+        all(counsel.said, counsel.cell, counsel.looked, counsel.agreed, counsel.relief), a.list(counsel.moves, [&](Counsel::Named& m) { all(m.hq, m.to), a.list(m.units, [&](int32_t& i) { a.number(i); }); });
         for (Unit& u : units) all(u.sent);
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
@@ -353,6 +353,7 @@ bool Campaign::sound() const {
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
     ok &= cell(counsel.cell);
+    for (auto& m : counsel.moves) { ok &= staff(m.hq) && on(m.to) && !m.units.empty(); for (int32_t i : m.units) ok &= i >= 0 && size_t(i) < units.size(); }
     for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();

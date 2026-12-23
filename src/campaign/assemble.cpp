@@ -240,6 +240,8 @@ void Campaign::outbreak(uint8_t by, uint8_t against, bool attacks) {
     for (uint8_t n : {by, against}) if (!nations[n].fallen) if (const auto all = std::count_if(waves.begin(), waves.end(), [&](const Wave& w) { return w.nation == n; }); all && called(n) + 1 < all) callUp(n, int(all) - 1);
     for (uint8_t n : {by, against}) if (!nations[n].plans) for (Hq& q : hqs) if (q.nation == n && q.stance == Stance::Stand && !q.held) q.stance = Stance::Hold, q.until = hour;
     if (!attacks || nations[by].plans || nations[against].fallen) return;
+    // Resolved and gathered for: those go, by the way that was resolved, and nobody else (resolve.cpp). The first of several countries lets them all go.
+    for (Resolve& r : resolves) if (r.nation == by && (r.against >> against & 1)) { if (r.begun < 0) r.begun = hour, release(Resolve(r)); return; }
     std::vector<int16_t> behind;
     const std::vector<int> border = borderWith(by, 1ull << against, behind);
     if (border.empty()) return;                                 // over the sea nobody marches

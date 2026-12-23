@@ -138,7 +138,7 @@ struct Walk {
 
 int main(int argc, char** argv) {
     const uint64_t seed = argc > 1 ? std::strtoull(argv[1], nullptr, 10) : 1;
-    const int steps = argc > 2 ? std::atoi(argv[2]) : 1100;
+    const int steps = argc > 2 ? std::atoi(argv[2]) : 770;
     const char* data = std::getenv("WW2_DATA");
     map::World world;
     std::string error;

@@ -211,6 +211,13 @@ void country(const Campaign& begun, const Who w) {
         Directive e;
         e.stance = Stance::Attack;
         const Reply r = a.direct(staffs[0], e);
+        // The same to the staff above the armies: it says what they say, and takes nothing. Finding 199.
+        for (int up = a.hqs[size_t(staffs[0])].parent; up >= 0; up = -1) if (a.hqs[size_t(up)].level > 2) {
+            const Reply all_ = a.direct(up, e);
+            Directive home_;
+            home_.stance = Stance::Hold;
+            check(!all_ && !a.hqs[size_t(up)].held && !a.direct(staffs[0], home_), "nor by the staff above it, nor to hold where it stands: a front is not lost by a word", int(all_.answer));
+        }
         hours(a, 48);
         check(r.answer == Answer::Where && a.painted(a.hqs[size_t(staffs[0])]) && a.hqs[size_t(staffs[0])].prepared, "an attack without a place is refused in peace; front and plan stay", 1);
         int turns = 0;

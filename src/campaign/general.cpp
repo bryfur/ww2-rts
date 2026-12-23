@@ -75,6 +75,7 @@ std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const 
 int Campaign::shift(const Piece& p, int to, uint8_t n) {
     const Ground& g = *ground;
     int army = -1, went = 0;
+    const int was = units[size_t(p.units[0])].hq;
     // Not under an army that is on wheels: it would be one no longer.
     auto wheels = [&](size_t h) { float all = 0, fast = 0; for (int i : under_[h]) { const float s = power(units[size_t(i)], true); all += s, fast += types[size_t(units[size_t(i)].type)].motorised ? s : 0; } return fast > kWheels * all; };
     // Nor under one that has its place at another border: assemble.cpp would fetch them back to it.
@@ -109,6 +110,8 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
         u.sent = hour, u.detached = hour + 6 * 24, ++full[size_t(best)], ++went;
         if (p.hq < 0 && army >= 0) u.hq = int16_t(army);
     }
+    // What an army of the others did with its quiet weeks was for the front it had: its staff looks again. What the player has told his stands.
+    if (went && calms && n != player) { if (const int from = ends(p.hq >= 0 ? p.hq : was); from >= 0) lapse(from, true); lapse(army, true); }
     if (went && p.hq >= 0 && army >= 0 && army != hqs[size_t(p.hq)].parent) hqs[size_t(p.hq)].parent = int16_t(army);
     return went;
 }

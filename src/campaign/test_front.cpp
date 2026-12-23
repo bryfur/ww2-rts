@@ -182,7 +182,7 @@ int main(int, char** argv) {
         Directive e;
         e.stance = Stance::Hold, e.line = {a.ground->cellAt(a.ground->mapX(a.units[size_t(his[0])].cell) - 60e3, a.ground->mapY(a.units[size_t(his[0])].cell) - 60e3)};
         const bool good = bool(a.direct(corps, e));
-        hours(a, 5 * 24);
+        hours(a, 9 * 24);                                       // its divisions may lie a hundred kilometres apart since general staffs move them
         std::map<int, int32_t> to;
         int swings = 0, posts_ = 0, far = 0, gaps_ = 0;
         float thin = 0;

@@ -33,6 +33,15 @@ int thinnest(const Campaign& c, uint8_t n, const std::set<uint8_t>& with, int* c
     }
     return least;
 }
+// Divisions within 40 km of any place of that border.
+int along(const Campaign& c, uint8_t n, const std::set<uint8_t>& with) {
+    const Ground& g = *c.ground;
+    std::vector<int> edge;
+    for (int q : g.landCells) if (c.law[size_t(q)] == n) for (int d = 0; d < 8; ++d) if (const int k = g.step(q, d); k >= 0 && g.land[size_t(k)] && with.count(c.law[size_t(k)])) { edge.push_back(q); break; }
+    int out = 0;
+    for (auto& u : c.units) if (field(c, u) && c.friends(n, u.nation) && where(u) >= 0) out += std::any_of(edge.begin(), edge.end(), [&](int q) { return g.apart(q, where(u)) <= 5; });
+    return out;
+}
 // What the general staff of a country has done in an hour: divisions that were sent, by what it says of them.
 struct Watch {
     size_t heard = 0;
@@ -87,7 +96,7 @@ int main(int argc, char** argv) {
         Campaign c = begin("France", false);
         const uint8_t fr = c.player;
         const std::set<uint8_t> low{id(c, "Belgium"), id(c, "Luxembourg")}, foe{id(c, "Germany")};
-        const int first = thinnest(c, fr, low);
+        const int first = thinnest(c, fr, low), began = along(c, fr, low);
         Watch w;
         for (int h = 0; h < 120 * 24; ++h) { w.before(c), c.step(), w.after(c, fr); }
         int cell = -1;
@@ -96,7 +105,8 @@ int main(int argc, char** argv) {
         const auto thin = c.thin(fr);
         printf("      thin:"); for (size_t k = 0; k < thin.size() && k < 5; ++k) printf(" %s (%d divisions, %.0f)", c.place(thin[k].cell).c_str(), thin[k].divisions, thin[k].holds); printf("\n");
         check(thin.size() >= 4 && thin[0].holds <= thin[1].holds, "thin(): stretches of the border, the thinnest first", double(thin.size()));
-        check(now >= 2 && now > first, "after four months divisions on the thinnest 90 km of the border with Belgium and Luxembourg, " + std::to_string(first) + " at the beginning", now);
+const int stand = along(c, fr, low);
+        check(now > first && stand >= 15, "after four months field divisions along the border with Belgium and Luxembourg, " + std::to_string(began) + " at the beginning; none of its 90 km without one", stand);
         check(works >= 2, "and on that with Germany", works);
         check(w.fro() == 0, "sent again within ten days", w.fro());
         check(w.most() <= 3, "the most journeys of one division in four months", w.most());
@@ -194,7 +204,7 @@ int main(int argc, char** argv) {
     check(sent > 0, "walks: divisions the general staffs have sent", sent);
     check(!his, "of them with his word", his);
     check(fro * 50 <= sent, "sent again within ten days, one in fifty at most", fro);
-    check(most <= 5, "the most journeys of one division", most);
+    check(most <= 7, "the most journeys of one division in five months: one in three weeks is the rule", most);
     check(!empty, "fronts that were emptied", empty);
     check(!differs, "files that were not the same war", differs);
     puts(failures ? "FAILED" : "all good");

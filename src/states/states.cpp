@@ -510,10 +510,11 @@ Urge States::urge(int r) const {
         Bits whole = 0;                                         // the war without which nobody would do this
         for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int p : {int(f.a), int(f.b)}) if (p >= 0 && p != a.power && (f.a == a.power || f.b == a.power)) whole |= bit(p);
         u.unready = unready(a.power, q, whole);
-        // One thing at a time.
+        // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
+        // still fights: whoever took Norway in April could go west in May.
         for (size_t o = 0; o < crises_.size(); ++o) if (const Crisis& c = crises_[o]; c.claimant == a.power && std::find(a.about.begin(), a.about.end(), int(o)) == a.about.end()) {
             if (c.stage >= Talks && c.stage < Settled && c.stage != Fighting) u.burden = std::max(u.burden, 250);
-            else if (c.moved >= 0 && c.stage >= Settled) u.burden = std::max(u.burden, 200 * std::max(0, 90 - (last_.day - c.moved)) / 90);
+            else if (c.moved >= 0 && c.stage >= Settled && !(whole && o >= data->table)) u.burden = std::max(u.burden, 200 * std::max(0, 90 - (last_.day - c.moved)) / 90);
         }
         const bool war = std::any_of(a.needs.begin(), a.needs.end(), [](const Fact& f) { return f.kind == Fact::War || f.kind == Fact::AtWar || f.kind == Fact::Beaten || f.kind == Fact::Losing; });
         if (me.foes && !war) u.burden += 250;

@@ -453,7 +453,10 @@ acts only if Poland or Romania let its troops through, "which is rare", and no r
 - The day a great claim sets is one on which an army can march: May to September.
 - What it wants before it goes: the defender and a third, and half of all others it concerns for the other borders. That is what makes 1936 too early for Austria, without a date.
 - **An attack made to get at somebody else** (Belgium, the Netherlands and Luxembourg, because of France; Norway, because of Britain): the enemy it is aimed at counts whole, not a quarter as one against whom troops stand anyway. In a world like May 1940 (Germany 155 divisions in thirty days, France 111, Belgium 17) that changes nothing; a France
-  twice as strong takes some eight points off, and the attack comes some months later or in another year. So who leads France can put it off by arming. In 400 worlds from September 1939 the attack comes in 96 % either way, in the middle in May 1940.
+  twice as strong takes some eight points off, and the attack comes some months later or in another year. So who leads France can put it off by arming.
+- **What it took only to get at an enemy does not hold it back from that enemy.** After every gain there is a pause, twenty points that fade in ninety days. Norway, taken in April or June, thereby cost the season for the west, and in one war of seven Germany never came at all. In 400 worlds from September 1939 the attack now comes in 97 %,
+  the middle in May 1940. On the real map, played as France with nobody at the table (`out/govern --country France --days 420`, eight wars to 25 October 1940), it
+  came in seven, between 11 May and 9 July 1940; Belgium laid down its arms in five of them, France asked for an armistice in three. In the eighth the weeks of the summer passed without the resolve; there is another spring.
 
 ### 5.6b When the player leads another state
 

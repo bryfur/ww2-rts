@@ -1,0 +1,29 @@
+# start: --country Poland
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 19.0:50.6 520000
+wait 0.5
+click @army:Army_Kraków
+keydown shift
+click @army:Army_Łódź
+keyup shift
+wait 0.4
+key z
+stroke 18.1:51.7 18.6:50.9 18.75:50.2 18.9:49.5
+wait 0.3
+shot war0
+key Return
+wait 0.3
+key 4
+key space
+days 24:00
+shot war1
+days 48:00
+shot war2
+days 96:00
+shot war3
+days 144:00
+shot war4

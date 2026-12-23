@@ -142,6 +142,7 @@ Reply Campaign::consider(int h, const Directive& d) const {
     std::vector<int32_t> all = d.axis;
     all.insert(all.end(), d.line.begin(), d.line.end());
     if (d.objective >= 0) all.push_back(d.objective);
+    if (d.stance == Stance::Hold && d.against && stretch(q.nation, d).empty()) return no(Answer::NoWay);        // no such border
     for (int32_t c : all) {
         if (c < 0 || size_t(c) >= ground->size() || !ground->land[size_t(c)]) return no(Answer::Water);
         if (uint8_t o = owner[size_t(c)]; !passes(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
@@ -175,8 +176,33 @@ Reply Campaign::direct(int h, const Directive& d) {
     return r;
 }
 
+int Campaign::raise(uint8_t nation, const std::string& name, int cell) {
+    if (!nation || nations[nation].name.empty() || hqs.size() > 30000 || cell < 0 || size_t(cell) >= ground->size()) return -1;
+    Hq q;
+    int n = 1;
+    for (auto& o : hqs) n += o.own;
+    q.id = "own:" + std::to_string(n), q.name = name, q.nation = nation, q.level = 2, q.stance = Stance::Hold, q.cell = cell, q.own = true, q.until = hour;
+    hqs.push_back(std::move(q));                                // never taken out again: everybody knows a staff by its place in the list
+    rebuild();
+    return int(hqs.size()) - 1;
+}
+Answer Campaign::assign(int i, int h) {
+    if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return Answer::Gone;
+    Unit& u = units[size_t(i)];
+    if (h < 0 || size_t(h) >= hqs.size() || hqs[size_t(h)].nation != u.nation || (player && !friends(player, u.nation))) return Answer::Foreign;
+    if (u.hq == h) return Answer::Yes;
+    if (u.origin < 0) u.origin = u.hq;
+    if (u.origin == h) u.origin = -1;
+    u.hq = int16_t(h), u.post = -1, u.spare = false;
+    hqs[size_t(h)].until = hour;
+    rebuild();
+    return Answer::Yes;
+}
+
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
+    // Another front, or none: the posts of the old one are given up.
+    if (const bool same = q.runs && q.running.against == q.order.against && q.running.from == q.order.from && q.running.to == q.order.to; !same && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) units[size_t(i)].post = -1, units[size_t(i)].spare = false;
     q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
@@ -195,6 +221,11 @@ void Campaign::releaseHq(int h) {
         bool under = false, led = false;
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) under |= k == h, led |= hqs[size_t(k)].level <= 2 && hqs[size_t(k)].held;
         if (under && !led) u.told = u.nextTold = false;
+    }
+    for (Unit& u : units) if (u.post >= 0) {
+        bool holds = false;
+        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]);
+        if (!holds) u.post = -1, u.spare = false;
     }
 }
 

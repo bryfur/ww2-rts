@@ -94,6 +94,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     if (!landAll_) rows.erase(none, rows.end());
     if (more) rows.push_back({8, 0});
     rows.insert(rows.begin(), {-1, who});
+    landRows_ = int(rows.size());
     float y = r.y0 + 38 * s;
     const int room = std::max(1, int((r.y1 - 4 * s - y) / (22 * s) + 0.01f));
     countryTop_ = std::clamp(countryTop_, 0, std::max(0, int(rows.size()) - room));
@@ -130,6 +131,7 @@ void Ui::landsHear(app::Game& g) {
     if (!g.war || !g.front) return;
     for (auto& h : heard(*g.war)) if (landHeard_.insert(h.id).second) {
         call(g, h.text + ".", h.why, {}, LandPage), wireLand_ = h.nation, landsAt_ = -1;
+        if (h.nation == land_) deedSaid_.clear();
         news_.push_back({g.war->hour, h.text + ". " + h.why, h.yes ? 1 : 2, 2, false, {}, h.nation}), g.report("answer: " + h.text), sound::play(sound::Cue::Telephone);
     }
 }

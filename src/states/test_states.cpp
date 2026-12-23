@@ -19,6 +19,13 @@ Rough world(std::shared_ptr<const Data> d, uint64_t seed, int from = 0, int lean
 }
 }  // namespace
 
+// What governments have proposed to one another is a part of its own in the campaign's save.
+struct Bytes {
+    std::vector<uint8_t> all;
+    size_t at = 0;
+    bool ok = true, reading = false;
+    template <class T> void number(T& v) { auto* p = reinterpret_cast<uint8_t*>(&v); if (!reading) all.insert(all.end(), p, p + sizeof v); else if (at + sizeof v > all.size()) ok = false; else std::copy_n(all.begin() + long(at), sizeof v, p), at += sizeof v; }
+};
 int main(int argc, char** argv) {
     std::string folder = argc > 1 ? argv[1] : "data/states", error;
     auto peace = std::make_shared<Data>(), war = std::make_shared<Data>();
@@ -81,7 +88,7 @@ int main(int argc, char** argv) {
                 b.day();
                 bool open = false;
                 for (size_t k = 0; k < x->questions.size(); ++k) open |= b.states.crisis(int(k)).stage >= States::Talks && b.states.crisis(int(k)).stage < States::Settled;
-                if (open || i % 50 == 0) { auto bytes = b.states.save(); States s; same &= s.load(bytes, x) && s.save() == bytes; bytes.resize(bytes.size() - 3), refused &= !s.load(bytes, x), b.states = s, ++crises; }
+                if (open || i % 50 == 0) { auto bytes = b.states.save(); States s; same &= s.load(bytes, x) && s.save() == bytes; bytes.resize(bytes.size() - 3), refused &= !s.load(bytes, x); Bytes w; b.states.visitDealings(w), w.reading = true, s.visitDealings(w), same &= w.ok && w.at == w.all.size() && s.soundDealings(), b.states = s, ++crises; }
                 same &= b.states.hash() == h[size_t(i)];
             }
             check(same && refused, "    and saved and opened again on every day of a crisis: days", crises);

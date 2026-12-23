@@ -218,18 +218,18 @@ std::vector<Memo> memos(const Campaign& c) {
     }
     for (auto& t : talks) if (!t.said && t.deal.to == k.me) {   // another government proposes something
         Memo m;
-        const std::string him = k.the(t.deal.by), what = k.s.titleOf(t.deal);
-        m.id = "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due), m.due = t.due * 24, m.standing = 1;
-        m.title = upper(him) + " asks: " + what;
+        const std::string him = k.the(t.deal.by);
+        m.id = "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due), m.due = t.due * 24, m.standing = 1, m.waits = t.deal.kind != states::Deal::Join && t.deal.kind != states::Deal::Peace;
+        m.title = upper(him) + " " + k.s.asks(t.deal);
         std::string why;
         int n = 0;
         for (auto& x : k.s.reasons(t.deal)) if (n++ < 3) why += " " + x.text + ".";
-        m.text = upper(him) + " asks us for " + what + "." + why;
+        m.text = "Its reasons:" + why;
         const auto own = k.s.weigh(t.deal, true);
         m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + (own.yes() ? " would agree." : " would not.");
         n = 0;
         for (auto& x : own.terms) if ((x.weight > 0) == own.yes() && n++ < 2) m.text += " " + x.text + ".";
-        m.answers = {{"Agree", k.s.costOf(t.deal)}, {"Say no", "Nothing is signed. It will not ask the same again for some months."}};
+        m.answers = {{"Agree", k.s.costOf(t.deal)}, {"Say no", "Nothing is signed. It will not ask the same again this year, unless the world changes."}};
         if (t.deal.kind == states::Deal::Alliance || t.deal.kind == states::Deal::AskWord) if (!k.s.pact(k.me, t.deal.by)) m.answers.push_back({"Offer a pact not to attack each other instead", "It answers within some days. We would not have to fight for it."});
         if (!Campaign::playerDecides) m.answers.clear();
         out.push_back(std::move(m));

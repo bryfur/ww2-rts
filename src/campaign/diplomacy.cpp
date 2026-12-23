@@ -50,10 +50,9 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It keeps out of all this";
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
-        if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed) continue;
+        if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed || t.bond == Bond::Held) continue;
         const std::string x = me >= 0 ? s.the(me) : c.nations[nation].name, y = p >= 0 ? s.the(p) : c.nations[i].name;
         if (p < 0) { const bool his = c.nations[i].start > c.nations[nation].start || (me < 0 && c.cabinets && c.cabinets.power[i] >= 0); t = {Bond::Held, upper(his ? x : y) + " goes with " + (his ? y : x)}; continue; }
-        for (size_t q = 0; q < c.cabinets.data->table; ++q) if (const auto& k = s.crisis(int(q)); k.stage >= states::States::Settled && k.stage <= states::States::Taken) for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (k.claimant == who && c.cabinets.data->questions[q].target == whom && c.cabinets.data->questions[q].gives.empty()) t = {Bond::Held, upper(s.the(who)) + " has taken " + s.the(whom)};
         for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (const auto& l = c.cabinets.data->powers[size_t(who)].leans; t.bond != Bond::Held && !l.empty() && l[0] == whom && s.view().side[whom].day30 > 5 * s.view().side[who].day30) t = {Bond::Held, upper(s.the(who)) + " goes with " + s.the(whom)};
     }
     return out;
@@ -124,7 +123,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (!pact.empty()) l.push_back({(own ? std::string("We are bound") : std::string("Bound")) + " by a pact not to act against " + listed(pact) + "."});
         std::vector<std::string> quiet;
         for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten && s.pact(p, o)) quiet.push_back(s.us(o));
-        if (!quiet.empty()) l.push_back({(own ? "We have signed" : "Has signed") + std::string(" not to attack ") + listed(quiet) + (quiet.size() == 1 ? ", nor " + std::string(own ? "it us." : "to be attacked by it.") : ", nor they " + std::string(own ? "us." : "it."))});
+        if (!quiet.empty()) l.push_back({std::string(own ? "We have pacts" : quiet.size() == 1 ? "A pact" : "Pacts") + " not to attack each other with " + listed(quiet) + "."});
         if (l.empty()) l.push_back({has + " promised nobody anything."});
         part(own ? "Our word" : "Its word", l), l.clear();
         std::vector<std::string> fights;
@@ -154,6 +153,7 @@ std::string titleOf(const states::States& s, const states::Deal& d) {
     case D::Leave: return "Stay out of it: " + low(s.data->questions[size_t(d.question)].title);
     case D::Warn: return "Warn it: hands off " + o;
     case D::Renounce: return "Take back what we have signed";
+    case D::Terms: return "Give up: ask for terms";
     default: return "";
     }
 }
@@ -205,7 +205,8 @@ std::vector<Heard> heard(const Campaign& c) {
     const auto& s = c.cabinets.states;
     for (auto& t : s.talks()) if (t.deal.by == s.player && (t.said == 1 || t.said == 2) && t.due == s.view().day && c.cabinets.nation[size_t(t.deal.to)]) {
         Heard h{t.id, c.cabinets.nation[size_t(t.deal.to)], t.said == 1, s.The(t.deal.to) + (t.said == 1 ? " says yes: " : " says no: ") + s.titleOf(t.deal), ""};
-        for (auto& x : s.weigh(t.deal, true).terms) if ((x.weight > 0) == (t.said == 1)) { h.why = x.text + "."; break; }
+        // The reason it gave, as it was told that morning: what has been signed since is no reason.
+        for (auto& a : c.acts) if (a.what == states::What::Word && a.by == t.deal.to && a.about == t.deal.by && a.day == t.due) if (const size_t at = a.text.find(s.titleOf(t.deal) + ". "); at != std::string::npos) h.why = a.text.substr(at + s.titleOf(t.deal).size() + 2) + ".";
         out.push_back(h);
     }
     return out;

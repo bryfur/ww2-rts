@@ -16,7 +16,7 @@ click @country:Yugoslavia
 expect country Yugoslavia
 wait 0.8
 shot deal1
-click @land:deal:3:.*
+click @land:deal:3:*
 wait 0.4
 shot deal2
 click @land:do
@@ -33,13 +33,13 @@ shot deal3
 click @country:Greece
 expect country Greece
 wait 0.5
-click @land:deal:0:.*
+click @land:deal:0:*
 wait 0.3
 click @land:do
 expect deed deal:0
 wait 0.5
 shot deal4
-click @land:deal:9:.*
+click @land:deal:9:*
 wait 0.3
 shot deal5
 click @land:do

@@ -651,6 +651,12 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     else for (auto& a : c.answers) if (a.war && a.victim == attack_ && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation))
         add(capital(the(c.nations[a.nation].name)) + say(" would be at war with us within %d day%s.", a.days, a.days == 1 ? "" : "s")), any = true;
     if (!any) add("Nobody has given his word to help it.");
+    if (c.cabinets && c.cabinets.power[g.nation] >= 0 && c.cabinets.power[size_t(attack_)] >= 0) {
+        const auto& s = c.cabinets.states;
+        const int me = c.cabinets.power[g.nation], him = c.cabinets.power[size_t(attack_)];
+        if (s.pledged(me, him, -1) >= 12) body.push_back(""), add("It has our word. Whoever has been promised something by us will draw his conclusion.");
+        else if (s.pact(me, him)) body.push_back(""), add("We have signed not to attack it. Nobody will rely on a signature of ours after that.");
+    }
     const float h = (156 + float(body.size()) * 18) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});

@@ -755,7 +755,7 @@ private:
     bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why
     int landOf(const app::Game&) const;                         // whose page lies there
     double landBack_[3] = {};                                   // where the map was before all of Europe was shown
-    int landHands_ = -1;
+    int landHands_ = -1, landRows_ = 12;                        // rows of the list
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it

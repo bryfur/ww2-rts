@@ -654,8 +654,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     if (rows.size() > most) rows.resize(most);
     float tall = float(rows.size()) * step + line + below;
     if (countries_) {                                           // as long as the list, as far as there is room
-        int n = 1;
-        for (size_t i = 1; i < c.nations.size(); ++i) n += int(i) != g.nation && !c.nations[i].name.empty() && c.nations[i].start > 0;
+        const int n = std::max(4, landRows_);
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * step;

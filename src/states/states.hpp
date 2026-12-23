@@ -183,10 +183,10 @@ enum class Bond : uint8_t { None, Allied, Guaranteed, Friendly, Wary, Hostile, W
 struct Cause { int weight = 0; std::string text; bool common = false; };          // common: it holds for everybody in such a case, and stands last            // tenths of points: how much it draws the one to the other, below 0 how much it parts them
 // What one government can propose to another, or do to it, beside the crises. Vouch, Leave, Warn and Renounce are done and need no answer; the others are asked, and answered in some days.
 struct Deal {
-    enum Kind : uint8_t { Vouch, AskWord, Alliance, Pact, Passage, Join, Peace, Leave, Warn, Renounce, kKinds } kind = Vouch;
+    enum Kind : uint8_t { Vouch, AskWord, Alliance, Pact, Passage, Join, Peace, Leave, Warn, Renounce, Terms, kKinds } kind = Vouch;
     int8_t by = -1, to = -1;
     int8_t about = -1;                                          // Vouch, AskWord: against whom, -1 anybody. Join: against whom. Warn: whose land. Leave: whom we leave to it
-    int16_t question = -1;                                      // Leave, Warn: over what, -1: an attack
+    int16_t question = -1;                                      // Leave, Warn: over what, -1: an attack. Terms: the row of terms.tsv
     bool operator==(const Deal& o) const { return kind == o.kind && by == o.by && to == o.to && about == o.about && question == o.question; }
 };
 struct Answered {                                               // how somebody weighs a deal
@@ -337,8 +337,10 @@ public:
     Mind mind(const Deal& d) const;
     bool mute = false;                                          // nobody but the player proposes anything: for measuring. Not saved
     std::vector<Cause> reasons(const Deal& d) const;            // why d.by wants it: what it said when it asked
+    std::string asks(const Deal& d) const;                      // "offers us an alliance"
     std::string titleOf(const Deal& d) const, costOf(const Deal& d) const;           // in words for the player, whoever proposes it
     bool warned(int by, int to, int about) const;
+    int heldBy(int p) const;                                    // who has it in his hands, -1
     bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
     int hollow(int p) const { return hollow_[p]; }              // warnings it did not follow
     template <class A> void visitDealings(A& a);                // a part of its own in the save of the campaign, and only if there is something in it
@@ -397,6 +399,7 @@ private:
     struct Warning { int8_t by = -1, to = -1, about = -1; uint8_t over = 0; int32_t day = 0, due = -1; };            // due: the day by which it has to be followed; over: 1 followed, 2 not, 3 nothing came of it
     void dealing();                                             // once a day
     void minds();
+    int endingOf(int loser, int victor) const;                  // the row of terms.tsv that counts between them, -1
     void close(Talk& t, bool yes);                              // the answer, and what follows
     void sign(const Deal& d);
     void renounce(int by, int to);

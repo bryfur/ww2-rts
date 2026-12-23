@@ -1,4 +1,4 @@
-# What lies between two countries from before, as everybody knew it: why `power` is on its guard against `about` (ground), and what it is known to want of it (wants). For the pages of countries and for what
+# What lies between two countries from before, as everybody knew it: why `power` is on its guard against `about` (ground), what it is known to want of it (wants), and who keeps out of other people's quarrels on principle (apart; `about` is itself). For the pages of countries and for what
 # governments answer one another there (src/states/dealings.cpp); the crises of questions.tsv do not reckon with it: how much a country is on its guard there stands in powers.tsv, alarm.
 # size    points against him where powers.tsv has no alarm for the pair; empty: that one is enough. Ours
 # while   as long as this holds (facts as in acts.tsv)
@@ -61,3 +61,10 @@ wants	HU	RO		!held:transylvania	Transylvania
 wants	HU	CZ		!held:southslovakia	the south of Slovakia	
 wants	BG	GR			a coast on the Aegean	
 wants	BG	RO		!held:dobruja	the southern Dobruja	
+apart	BE	BE	25	neutrality	Belgium has chosen to be neutral	The King's speech of 14 October 1936
+apart	CH	CH	40		Switzerland has been neutral since 1815	Paris, 20 November 1815
+apart	SE	SE	20		Sweden has fought nobody since 1814	
+apart	NO	NO	15		Norway stayed out of the last war, and means to again	
+apart	DK	DK	20		Denmark stayed out of the last war, and means to again	
+apart	NL	NL	20		the Netherlands stayed out of the last war, and mean to again	
+apart	LU	LU	30		a treaty of 1867 makes Luxembourg neutral	Treaty of London, 11 May 1867

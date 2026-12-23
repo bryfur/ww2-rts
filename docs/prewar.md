@@ -572,6 +572,44 @@ In the other half of the wars France still holds in the middle of August. Why th
 
 **Not there yet.** Peace offered by the stronger side, as in October 1939, and Britain's answer. A line through France: the armistice leaves each where he stands, so the coast is Germany's only as far as its troops have come. The fleet and the empire of France. A player whose own state is beaten: it never asks for him.
 
+### 5.8 What governments have with one another
+
+`src/states/dealings.cpp`; in the interface the button World (`src/campaign/diplomacy.cpp`, `src/ui/diplomacy.cpp`). One pair of countries, one function: `States::tie()` gives the list, the map and the page the same bond (test: `out/test_dealings`, from both ends).
+
+| Bond | When | Reason shown |
+|---|---|---|
+| at war | they are | |
+| bound | the one marched into the other and nobody fought, or it has no government of its own here | |
+| allied | each has the other's word (12 points or more), or they fight the same enemy under a word | whose, against whom |
+| guaranteed | one has the other's word | the same |
+| hostile | an open claim of the one on the other, or alarm of 30 points | the claim, or the heaviest cause |
+| friendly | a pact, a looser treaty, or the one looks to the other when in need | |
+| wary | alarm of 8 points, or an old quarrel of 10 | the heaviest cause |
+
+**Causes** (`regards()`) are the terms the sums of 5.1 work with: deeds out of `shifts.tsv` as far as their alarm is still there, words given and broken, a common enemy, a claim. What lies between two countries from before is a fact with a source, `data/states/grounds.tsv`.
+Pacts not to attack each other that stood on the first day are in `promises.tsv` with size 0: they are told and weigh in 5.8, and not in the crises, which were fitted without them.
+
+**Deals** (`struct Deal`): a word for him, his word, an alliance, a pact not to attack, passage for troops, war at one's side, peace with each behind its border; and without an answer: staying out of a claim, a warning, taking back what was signed. `deals(by, to)` gives those that would change something today, `weigh(deal)` how the other side sees it: a list of terms with a sentence each,
+from 0 on it says yes. The page shows that list before anything is signed, without the temper that nobody outside knows; what it calls certain came so in all of 80 answers of the walk. The answer comes after three days. The same question has the same answer for ninety days unless the sum has moved by eight points, and every no makes the next asking four points heavier.
+
+| What follows | Where |
+|---|---|
+| A word counts in `promised()`: for whoever is attacked, for what others expect, for the paper "War for Poland?" | states.cpp |
+| A pact takes 6 points off its signer's will to go against the other over somebody else, and up to 12 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
+| Passage opens the land (`Campaign::allow`); in war the enemy of the guest declares war on whoever gave it | terms.cpp |
+| Peace alone: both go home; whoever leaves an ally to fight has broken his word, and troops of that ally leave his land | `Campaign::peaceAlone` |
+| Staying out: the claimant no longer reckons with him, the victim stands alone; if it had his word, that is broken | `sign()`, `risk()` |
+| A warning makes the claimant reckon with a war, by 7 points less for each that was not followed; ten days after the attack it is followed or hollow | `risk()`, `dealing()` |
+| Taking back a word: nobody relies on another for half a year, 5 points of alarm with everybody who was promised something | `renounce()` |
+| Whoever attacks an ally of his ally is no ally any more | `dealing()` |
+
+All sizes are ours. **For a supreme command:** `mind(deal)` gives what it wants (`wants`, from 6 points on enough to ask) and what it expects to hear (`hopes`); `weigh()` what it answers; `propose()` and `reply()` do it. `minds()` is the present user: once a week each government that fears somebody or fights looks for the one thing it wants most, once a month at most.
+
+**Left out, because nothing in the game would carry it:** money, weapons, raw materials and trade (only the player's country and Germany have an economy that could give or take), and an order to an ally where to attack. Divisions for an ally and a stretch to hold are `Campaign::beg()` in allies.cpp.
+No deal gives land or people of a third country, and none is a gain for a crime of a state. The pact of August 1939 stays the act it was (`acts.tsv`, moscow).
+
+@TABLE@
+
 ## 6. What is needed as data
 
 Rules: new files dated 1936, every row with source and confidence, nothing marked [M] here entered as "high" before a proper source is read.

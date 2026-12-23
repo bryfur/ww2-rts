@@ -357,7 +357,8 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         const std::string kind = t.at(i, "kind");
         Data::Ground g{d.power(t.at(i, "power")), d.power(t.at(i, "about")), t.number(i, "size"), kind == "wants", {}, t.at(i, "text")};
-        if (g.power < 0 || g.about < 0 || g.text.empty() || (kind != "wants" && kind != "ground")) return fail(i, "kind, power, about whom or text");
+        if ((kind == "apart") != (g.power == g.about)) return fail(i, "who keeps apart names himself, and nobody else does");
+        if (g.power < 0 || g.about < 0 || g.text.empty() || (kind != "wants" && kind != "ground" && kind != "apart")) return fail(i, "kind, power, about whom or text");
         if (!t.at(i, "while").empty() && !facts(i, t.at(i, "while"), g.needs)) return false;
         d.grounds.push_back(g);
     }

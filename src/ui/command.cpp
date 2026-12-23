@@ -43,6 +43,11 @@ Directive Ui::directive(const app::Game& g, int hq) const {
 }
 Directive& Ui::pencil(const app::Game& g, int hq) {
     course_ = -1;
+    for (auto it = pencils_.begin(); it != pencils_.end();) {   // for a whole group it takes the place of what its armies had in pencil
+        bool under = false;
+        for (int up = g.war->hqs[size_t(it->first)].parent, n = 0; up >= 0 && n < 8; up = g.war->hqs[size_t(up)].parent, ++n) under |= up == hq;
+        it = under && g.war->hqs[size_t(hq)].level > 2 ? pencils_.erase(it) : std::next(it);
+    }
     auto it = pencils_.find(hq);
     return it != pencils_.end() ? it->second : pencils_[hq] = directive(g, hq);
 }
@@ -135,7 +140,7 @@ bool Ui::sign(app::Game& g) {
     if (!r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return true; }
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
-    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what, 0, 1, true, b.at});
+    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (c.war(g.nation) ? "" : " It begins with the war."), 0, 1, true, b.at});
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -436,10 +441,11 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
             note = "With its staff in " + hours(r.arrives) + ".";
             if (r.march > 0) note += " " + capital(hours(r.march)) + " on the march.";
             if (r.odds > 0) note += " " + capital(odds(r.odds)) + ".";
+            if (!c.war(g.nation)) note += " It begins with the war.";
         }
     } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
     else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
-    else note = q.held ? "By your order." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    else note = q.held ? c.war(g.nation) ? "By your order." : "By your order, when the war comes." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
     const auto notes = p.wrap(note, 12.5f, inner);
     const bool attack = d.stance == Stance::Attack, lines = lined(d.stance);
     const float h1 = (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + 26 + 38) * s;

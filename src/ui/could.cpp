@@ -15,7 +15,7 @@ void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
-    couldAt_ = std::clamp(couldAt_, 0, std::max(0, int(could_.size()) - 1));
+    couldAt_ = std::clamp(couldAt_, -1, std::max(0, int(could_.size()) - 1));
 }
 
 // The slip under the tray of papers, and in its place when there is none.
@@ -29,7 +29,7 @@ void Ui::couldSlip(Paint& p, app::Game& g) {
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 24);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
     p.sign(r.x0 + 9 * s, r.y0 + 16 * s, could_.size() == 1 ? "1 choice" : say("%zu choices", could_.size()), 13, kBlue);
-    hots_.push_back({r, [this] { couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, sound::play(sound::Cue::Paper); }, {}, "could"});
+    hots_.push_back({r, [this] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, {}, "could"});
 }
 
 void Ui::couldSheet(Paint& p, app::Game& g) {
@@ -42,9 +42,9 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 36 * s, e = x0 + w - 36 * s, mid = x + 236 * s, top = y0 + 88 * s, bottom = y0 + h - 58 * s;
     p.type(x, y0 + 46 * s, "What we could do", 22), p.type(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
-    p.sign(x, y0 + 64 * s, "Nobody has asked for it. What is begun lies on your desk until it is done.", 13, kFaint);
+    p.sign(x, y0 + 64 * s, "Nobody has asked for it. What takes its days lies on your desk until it is done.", 13, kFaint);
     p.t.box(x, y0 + 74 * s, e, y0 + 74 * s + l, alpha(kInk, 0.7f));
-    if (could_.empty()) p.type(x, top + 24 * s, "Nothing today that our state could begin by itself.", 14);
+    if (could_.empty()) p.type(x, top + 24 * s, g.war->since() < 7 ? "The offices open at six in the morning." : "Nothing today that our state could begin by itself.", 14);
     // The list.
     std::vector<std::vector<std::string>> titles;
     std::vector<float> high;
@@ -59,10 +59,14 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         if (int(i) == couldAt_) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
         for (size_t k = 0; k < titles[i].size(); ++k) p.type(x, y + (15 + 17 * float(k)) * s, titles[i][k], 13.5f, int(i) == couldAt_ ? kBlue : kInk);
         p.sign(r.x1 - 6 * s, y + 15 * s, could_[i].days == 1 ? "1 day" : say("%d days", could_[i].days), 12, kFaint, Right);
-        hots_.push_back({r, [this, i] { couldAt_ = int(i), couldRead_ = 0, sound::play(sound::Cue::Paper); }, [this](int d) { couldTop_ -= d; }, say("could:%zu", i + 1)});
+        hots_.push_back({r, [this, i] { couldAt_ = int(i), couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, [this](int d) { couldTop_ -= d; }, say("could:%zu", i + 1)});
     }
     // The one he looks at: first what it is, then what it costs and does.
-    if (!could_.empty()) {
+    if (couldAt_ < 0 || couldAt_ >= int(could_.size())) {          // he has just begun something: a second click must not begin the next in the list
+        float ty = top;
+        for (auto& t : p.wrap(couldSaid_, 14, e - mid)) p.type(mid, ty + 14 * s, t, 14, kBlue), ty += 18 * s;
+        if (!g.refused.empty()) p.sign(mid, ty + 14 * s, g.refused, 13, kRed);
+    } else {
         const campaign::Could& k = could_[size_t(couldAt_)];
         struct Row { std::string text; uint32_t colour; float high; };
         std::vector<Row> rows;
@@ -79,7 +83,7 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.type(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
         button(p, {mid, y0 + h - 44 * s, mid + 108 * s, y0 + h - 18 * s}, "Begin", 0, false, [this, &g, id = k.id, title = k.title] {
-            g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, sound::play(sound::Cue::Stamp);
+            g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Begun: " + title + ".", sound::play(sound::Cue::Stamp);
         }, kRed, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 118 * s, y0 + h - 27 * s, g.refused, 13, kRed);
     }

@@ -1,0 +1,21 @@
+# start: --front
+# "Take me there", and on the way down he thinks better of it: Z takes him back at once, nothing drags him on, and the clock is his again. Findings 113 and 114.
+wait 1
+click @menu:New_war
+click @choose:begin
+wait 3
+click @decide:yes
+wait 1
+key 4
+key space
+meet @lead:yes
+click @lead:yes
+expect lead: yes
+wait 0.3
+key z
+expect lead: turned back
+clear
+wait 6
+refuse lead: there
+refuse lead: .*First to go.*
+shot turn1

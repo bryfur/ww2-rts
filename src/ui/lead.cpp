@@ -81,7 +81,7 @@ bool Ui::leadYes(app::View& v, app::Game& g) {
     if (lead_.stage != Leading::Asked) return false;
     const Unit& u = g.war->units[size_t(lead_.meeting.unit)];
     if (backDist_ <= 0) back_ = {v.camera.x, v.camera.y}, backDist_ = v.camera.dist;       // Z brings him back from anywhere
-    lead_.stage = Leading::Called, lead_.since = time_, lead_.men = u.men, lead_.tanks = u.tanks + u.broken, lead_.table = table(g), leadGap_ = kAfterYes;
+    lead_.stage = Leading::Called, lead_.hands = g.look.hands, lead_.sent = g.look.sent, lead_.since = time_, lead_.men = u.men, lead_.tanks = u.tanks + u.broken, lead_.table = table(g), leadGap_ = kAfterYes;
     if (const auto* f = battle(g, lead_.meeting.unit)) g.focus = picked_ = f->key, pickedAt_ = spot(g, f->cell);
     else g.takeOver = lead_.meeting.unit;                       // by the theatre's rules there is a battle where he asks for one
     lead_.flight.go({v.camera.x, v.camera.y}, v.camera.dist, spot(g, u.cell), 26000, time_);
@@ -111,14 +111,25 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
             l.below = m->his ? "It is on the way you drew." : "The staff can manage it. Or you see for yourself.";
             if (onFrom_ >= 0) stopRun(g, "a battle to see");
+            if (run_.on) endDays(g, "", -1, true);              // or it would be gone in a blink, and count as a no
+            wire_.clear();                                      // one slip at a time; what comes later lies above it and stays
             g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead? " + l.say);
         }
     }
     if (l.stage == Leading::Quiet) return;
     const int unit = l.meeting.unit;
-    if (l.stage == Leading::Asked && (c.hour > leadHour_ + 2 || c.units[size_t(unit)].gone_())) { leadNo(g); return; }
+    if (l.stage == Leading::Asked && ((c.hour > leadHour_ + 2 && time_ - l.since > 15) || c.units[size_t(unit)].gone_())) { leadNo(g); return; }
     // The flight. The wheel or the keys end it: main.cpp takes the wish away then. So does whatever sends him elsewhere by hand: Z, a line of the diary.
-    if (l.stage == Leading::There && l.flown && g.look.wanted && std::hypot(g.look.x - l.eye.x, g.look.y - l.eye.y) > 1) l.free = true, l.flight.on = l.flown = false;
+    if (l.stage != Leading::Asked && l.stage != Leading::Over && (g.look.sent != l.sent || (l.stage == Leading::There && l.flown && g.look.wanted && std::hypot(g.look.x - l.eye.x, g.look.y - l.eye.y) > 1))) {      // a battle that opens moves the map as well: on the way only what he did himself counts
+        l.sent = g.look.sent;
+        l.free = true, l.flight.on = l.flown = false;
+        if (l.stage != Leading::There) {                        // on the way he has thought better of it
+            if (g.takeOver == unit) g.takeOver = -1;
+            g.pace.run = 0, l.stage = Leading::Quiet, g.report("lead: turned back");
+            return;
+        }
+    }
+    if (l.stage != Leading::Asked && l.stage != Leading::Over && !l.free && g.look.hands != l.hands) l.free = true, l.flight.on = l.flown = false;      // the wheel or the keys: the map is his
     if (l.flight.on) {
         if (l.flown && !g.look.wanted && (std::fabs(std::log(v.camera.dist / l.high)) > 0.6 || std::hypot(v.camera.x - l.eye.x, v.camera.y - l.eye.y) > 0.6 * v.camera.dist)) l.flight.on = l.flown = false, l.free = true;
         else {
@@ -193,7 +204,6 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     Leading& l = lead_;
     const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && time_ - l.since < 14;
     if (l.say.empty() || !(asks || there || (over_ && time_ - l.since < 60)) || modal()) { if (over_ && time_ - l.since >= 60) l.stage = Leading::Quiet; return; }
-    if (asks && !wire_.empty()) wire_.clear();                  // one slip at a time
     const float s = p.s, room = std::max(300 * s, p.v.w - 2 * (army_.x1 + 60 * s) - 44 * s);
     const auto head = p.wrap(l.say, 14, room), under = l.below.empty() ? std::vector<std::string>{} : p.wrap(l.below, 13, room);
     float w = asks ? 400 * s : over_ ? 330 * s : 0;

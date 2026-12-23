@@ -245,6 +245,7 @@ private:
     std::vector<campaign::Could> could_;
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
     bool couldOpen_ = false;
+    std::string couldSaid_;                                    // what was begun last, while nothing is looked at
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 
@@ -449,6 +450,7 @@ private:
         int table = -1, men = 0, tanks = 0, prisoners = 0, company = -1;        // company: the one the map goes with
         Flight flight;
         Spot eye{};
+        int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
     void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);

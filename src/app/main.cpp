@@ -203,7 +203,7 @@ void App::hud(float w, float h) {
 }
 
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false;
+    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 void App::move(double dt) {
@@ -231,7 +231,7 @@ void App::move(double dt) {
     // A tap of E opens the economy's sheet, so it turns the map only once it is held.
     turnHeld_ = down(K::TurnRight) ? turnHeld_ + dt : 0;
     double turn = (turnHeld_ > 0.25) - down(K::TurnLeft);
-    if (fwd != 0 || side != 0) game_.look.wanted = false;
+    if (fwd != 0 || side != 0) game_.look.wanted = false, ++game_.look.hands;
     double v = cam_.dist * 0.9 * game_.travel * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
     cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
     cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
@@ -258,11 +258,15 @@ void App::event(const SDL_Event& given, bool& quit) {
     auto nx = [&](float x) { return 2.0 * x / std::max(1, ww) - 1; };
     auto ny = [&](float y) { return 2.0 * y / std::max(1, wh) - 1; };
     app::View v = view(0);
-    for (auto& l : layers_) if (l->event(e, v, game_)) return;
+    const auto was = game_.look;
+    bool taken = false;
+    for (auto& l : layers_) if ((taken = l->event(e, v, game_))) break;
+    if (game_.look.wanted && (!was.wanted || game_.look.x != was.x || game_.look.y != was.y)) ++game_.look.sent;
+    if (taken) return;
     if (e.type == SDL_EVENT_QUIT) quit = true;
     else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y * game_.travel), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
     else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
-        game_.look.wanted = false;
+        game_.look.wanted = false, ++game_.look.hands;
         double ax, ay, bx, by;                      // drag the land
         if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
             std::hypot(ax - bx, ay - by) < cam_.dist)
@@ -277,7 +281,7 @@ void App::event(const SDL_Event& given, bool& quit) {
         if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
 #endif
         if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
-        if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
+        if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false, ++game_.look.hands;
     }
 }
 

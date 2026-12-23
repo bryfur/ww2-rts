@@ -134,6 +134,7 @@ void Ui::paintEnd(app::Game& g) {
         for (auto& k : live_.parts) {
             for (auto& p : painted_) std::erase_if(p.parts, [&](auto& o) { return o.hq == k.hq; });
             pencils_[k.hq] = k.order;
+            for (int up = g.war->hqs[size_t(k.hq)].parent, n = 0; up >= 0 && n < 8; up = g.war->hqs[size_t(up)].parent, ++n) pencils_.erase(up);      // what stood above them would go out later and wipe theirs
         }
         std::erase_if(painted_, [](auto& p) { return p.parts.empty(); });
         g.report("painted: " + live_.say);
@@ -147,6 +148,7 @@ void Ui::paintEnd(app::Game& g) {
 bool Ui::signHand(app::Game& g) {
     Campaign& c = *g.war;
     std::vector<std::string> sent;
+    std::vector<std::pair<int, Directive>> orders;
     std::string why, what;
     bool any = false;
     Spot at{};
@@ -157,7 +159,7 @@ bool Ui::signHand(app::Game& g) {
         const Reply r = c.direct(w.hq, it->second);
         if (!r) { why = bare(q.name) + ": " + campaign::words(r.answer); continue; }
         g.report("directive " + q.name + ": " + words + " in " + std::to_string(r.arrives));
-        sent.push_back(bare(q.name)), what = words, at.x += w.at.x, at.y += w.at.y, pencils_.erase(it);
+        orders.push_back({w.hq, it->second}), sent.push_back(bare(q.name)), what = words, at.x += w.at.x, at.y += w.at.y, pencils_.erase(it);
     }
     if (!any) return false;
     if (!sent.empty()) {
@@ -165,21 +167,25 @@ bool Ui::signHand(app::Game& g) {
         std::string who;
         for (size_t i = 0; i < sent.size(); ++i) who += (i ? i + 1 == sent.size() ? " and " : ", " : "") + sent[i];
         const Painted* one = nullptr;
-        for (auto& p : painted_) if (p.parts.size() == sent.size() && p.kind != Stroke::Arrow) one = &p;
+        for (auto& p : painted_) if (p.parts.size() == sent.size() && p.kind != Stroke::Arrow && std::all_of(p.parts.begin(), p.parts.end(), [&](auto& k) { return std::any_of(orders.begin(), orders.end(), [&](auto& o) { return o.first == k.hq && same(o.second, k.order); }); })) one = &p;
         if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
+        if (!c.war(g.nation)) what += " It begins with the war.";
         news_.push_back({c.hour, who + ": " + what, 0, 1, true, {at.x / double(sent.size()), at.y / double(sent.size())}});
     }
     if (!why.empty()) refusal_ = capital(why), refusedAt_ = -1;
     return true;
 }
 std::string Ui::stretch(const app::Game& g, const Painted& p) const {
-    const auto all = squares(p.line, field(g));
+    double from = 1e18, to = 0;                                 // of a stroke whose other pieces have been given something else, only what is left
+    for (auto& k : p.parts) from = std::min(from, k.from), to = std::max(to, k.to);
+    const auto all = squares(p.parts.empty() ? p.line : part(p.line, from, to), field(g));
     if (all.empty()) return "";
     return std::string(p.kind == Stroke::Line ? "Hold the line from " : "Attack to the line from ") + g.war->place(all.front()) + " to " + g.war->place(all.back()) + ".";
 }
 bool Ui::dropHand(const app::Game& g) {
     std::vector<int> all;
     for (auto& w : inHand(g)) if (pencils_.count(w.hq)) all.push_back(w.hq);
+    if (const int h = openHq(g); h >= 0 && pencils_.count(h) && std::find(all.begin(), all.end(), h) == all.end()) all.push_back(h);
     if (all.empty()) return false;
     remember();
     for (int h : all) pencils_.erase(h);
@@ -295,7 +301,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, say("%zu armies", who.size()), 13, kFaint, Right);
+    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, who.size() == 1 ? std::string("1 army") : say("%zu armies", who.size()), 13, kFaint, Right);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 52 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, pencil ? kBlue : kInk), y += 16 * s;
@@ -311,7 +317,8 @@ void Ui::handSheet(Paint& p, app::Game& g) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
             else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
-        } else then = q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? "by your order" : "its own staff's plan";
+            if (a && !c.war(g.nation)) then = "it begins with the war";
+        } else then = q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));

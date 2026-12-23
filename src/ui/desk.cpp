@@ -73,7 +73,7 @@ std::string Ui::summary(const app::Game& g) const {
 }
 bool Ui::autosave(app::Game& g, const std::string& name) {
     // While the days go by a week lies between two of them, and not a day: writing one takes as long as a quarter of a day of war.
-    if (run_.on && g.war && savedAt_ >= 0 && g.war->hour >= savedAt_ && g.war->hour - savedAt_ < 7 * 24) return true;
+    if (run_.on && name != "auto-left" && g.war && savedAt_ >= 0 && g.war->hour >= savedAt_ && g.war->hour - savedAt_ < 7 * 24) return true;
     savedAt_ = g.war ? g.war->hour : -1;
     std::string error;
     if (!begun_ || g.folder().empty() || g.save(name, summary(g), error)) return true;

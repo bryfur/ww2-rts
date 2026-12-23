@@ -166,8 +166,8 @@ public:
     void toMap(const sim::Company& c, double& x, double& y) const { x = scene.x + c.x / 10.0, y = scene.y + c.y / 10.0; }
 
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
-    void lookAt(double mapX, double mapY, double dist = 0) { look = {true, mapX, mapY, dist}; }
-    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; } look;
+    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page

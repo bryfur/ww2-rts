@@ -1,0 +1,30 @@
+# start: --front
+# A whole army group in hand: its own mark in pencil, then a goal line over it for its armies. Start sends the line; Return sends nothing more that would wipe it. And a corps
+# with a division beside it has its slip and its Start. Findings 97 and 98.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+click @decide:yes
+wait 0.5
+look 19.6:50.9 900000
+wait 0.5
+click @army:Army_Group_South
+wait 0.4
+click @stance:Attack
+wait 0.3
+stroke 19.46:51.77 20.63:50.87 20.99:50.01
+expect painted: goal line, 3 armies
+wait 0.4
+shot group1
+meet @button:Start
+click @button:Start
+expect directive 10th Army
+wait 0.3
+clear
+key Return
+wait 0.5
+refuse directive Army Group South
+no @button:Start
+shot group2

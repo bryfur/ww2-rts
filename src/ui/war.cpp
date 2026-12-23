@@ -444,7 +444,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
         return true;
-    case SDLK_RETURN: return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
+    case SDLK_RETURN: if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true; return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
     case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
@@ -502,8 +502,11 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         armySheet(p, g), warDiary(p, g);
         if (!g.formations.empty()) formationSheet(p, g);
         const auto hand = inHand(g);
-        if (hand.size() > 1 && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq); }))) handSheet(p, g);
-        else if (openHq(g) >= 0) orderSheet(p, g);
+        const int single = openHq(g);
+        // One slip for all in hand, also when it is one army with loose divisions beside it. A mark of the staff above them has the slip of that staff, or nothing could sign or drop it.
+        if (single < 0 && hand.size() == 1) handSheet(p, g);
+        else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq); }))) handSheet(p, g);
+        else if (single >= 0) orderSheet(p, g);
         brushStrip(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);

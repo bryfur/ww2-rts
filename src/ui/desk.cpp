@@ -636,39 +636,6 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
 }
 
 // ---- Other countries --------------------------------------------------------------------------------------------------------------
-void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
-    const Campaign& c = *g.war;
-    const float s = p.s, l = std::max(1.0f, s), x = r.x0 + 12 * s;
-    std::vector<std::pair<int, int>> rows;                      // order, country
-    for (size_t i = 1; i < c.nations.size(); ++i) {
-        if (int(i) == g.nation || c.nations[i].name.empty() || c.nations[i].start <= 0) continue;
-        rows.push_back({c.enemies(g.nation, uint8_t(i)) ? 0 : c.friends(g.nation, uint8_t(i)) ? 1 : 2, int(i)});
-    }
-    std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });
-    float y = r.y0 + 38 * s;
-    const int room = std::max(1, int((r.y1 - 4 * s - y) / (22 * s) + 0.01f));
-    countryTop_ = std::clamp(countryTop_, 0, std::max(0, int(rows.size()) - room));
-    hots_.push_back({r, {}, [this](int d) { countryTop_ -= d * 3; }});
-    if (int(rows.size()) > room) {                              // where in the list one is
-        const float a = r.y0 + 40 * s, b = r.y1 - 6 * s, k = (b - a) / float(rows.size());
-        p.t.box(r.x1 - 5 * s, a + k * float(countryTop_), r.x1 - 3 * s, a + k * float(countryTop_ + room), alpha(kInk, 0.35f));
-    }
-    rows.erase(rows.begin(), rows.begin() + countryTop_);
-    for (auto [kind, i] : rows) {
-        if (y + 22 * s > r.y1 - 3 * s) break;
-        const Nation& n = c.nations[size_t(i)];
-        const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
-        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        std::string state = kind == 1 ? "with us" : kind == 2 ? "neutral" : n.fallen ? "beaten" : "at war";
-        p.sign(x, y + 15.5f * s, n.name, 13.5f, kind == 0 ? kRed : kind == 1 ? kBlue : kInk), p.type(r.x1 - 12 * s, y + 15.5f * s, state, 12, kFaint, Right);
-        hots_.push_back({row, [this, &g, i = i, kind = kind] {
-            for (auto& t : g.war->ground->cities) if (t.capital && t.country == i) g.lookAt(g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell), 1.1e6);
-            if (kind == 2) attack_ = i;
-        }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
-        y += 22 * s;
-        p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
-    }
-}
 void Ui::attackSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const std::string victim = c.nations[size_t(attack_)].name;

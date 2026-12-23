@@ -353,6 +353,12 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (m.star >= 0 && !m.answers[size_t(m.star)].effects.empty()) { error = "effects.tsv: " + m.id + ": what history chose is in the world already, it has no effect"; return false; }
         if (m.answers.size() < 2 || real + 1 < int(m.answers.size())) { error = "effects.tsv: " + m.id + " has answers that change nothing"; return false; }        // one of them may be to leave things as they are
     }
+    if (!open("leaders.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Data::Leader l{d.power(t.at(i, "power")), 0, INT32_MAX, t.at(i, "who")};
+        if (l.power < 0 || (!t.at(i, "from").empty() && !calendar::read(t.at(i, "from").c_str(), l.from)) || (!t.at(i, "until").empty() && !calendar::read(t.at(i, "until").c_str(), l.until))) return fail(i, "power or dates");
+        d.leaders.push_back(l);
+    }
     if (!open("done.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) if (t.at(i, "start") == start) {
         Facts f;

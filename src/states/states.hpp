@@ -116,6 +116,8 @@ struct Data {
         int question = -1, after = 0, price = 0;                // Title: over which; days of war before he is content with it; points
     };
     std::vector<Ending> endings;                                // the first that fits counts
+    struct Leader { int power, from, until; std::string who; };  // leaders.tsv: for his page, and for nothing that is reckoned
+    std::vector<Leader> leaders;
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
@@ -170,6 +172,12 @@ struct Sum {                                                    // tenths of poi
     int firm() const { return will + stake + word + alarm + deed + company - fear - trouble + temper; }
 };
 struct Urge { int aim = 0, want = 0, chance = 0, fear = 0, unready = 0, burden = 0, leaning = 0, ground = 0, time = 0; int all() const { return aim + want + chance - fear - unready - burden + leaning + ground + time; } };        // ground: whether an army can march, and for how long; time: whether it works for it
+// What there is between two governments, as everybody can see it, and what one thinks of another: dealings.cpp.
+enum class Bond : uint8_t { None, Allied, Guaranteed, Friendly, Wary, Hostile, War, kBonds };
+struct Cause { int weight = 0; std::string text; };             // tenths of points: how much it draws the one to the other, below 0 how much it parts them
+struct Tie { Bond bond = Bond::None; std::string why; };
+struct Pledge { int8_t to = -1, against = -1; int size = 0; };  // size below 0: bound not to act against `to`
+struct Wish { int question = -1; bool aloud = false; };         // aloud: it has asked for it before the world. Else it is said to want it
 constexpr int kProtest = 100, kCover = 250, kPartial = 420, kGeneral = 550, kFight = 600, kWar = 750;       // firm at which it does so
 
 class States {
@@ -232,6 +240,7 @@ public:
     void attacked(int by, int target);
     void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
     void show(const View& v) { last_ = v; }                     // for questions between two mornings
+    const View& view() const { return last_; }
     std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
     // Would it take up arms if it were attacked now, or give way within hours as Denmark did?
     bool resists(int p, int against) const;
@@ -282,6 +291,19 @@ public:
     };
     const Crisis& crisis(int question) const { return crises_[size_t(question)]; }
     int since(const std::string& fact) const;                   // the day a row or an offer came true, -1
+
+    // ---- dealings.cpp: one government and another. All of it out of what is reckoned with, in words for whoever leads the player's state.
+    std::vector<Cause> regards(int by, int of) const;           // what `by` thinks of `of`, the heaviest cause first
+    int regard(int by, int of) const;                           // all of it together
+    Tie tie(int a, int b) const;                                // the same from both ends
+    std::vector<Pledge> pledges(int by) const;
+    std::vector<Wish> wishes(int p) const;
+    int dreads(int p, int next = 0) const;                      // whom it fears most, -1; next 1: and after that one
+    std::vector<std::pair<int, int>> fightsFor(int p) const;    // whom it would fight for, by what an outsider reckons, and against whom: each against the one he has most to fear from
+    const std::string& leader(int p) const;
+    std::string us(int p) const { return p == player ? "us" : the(p); }
+    std::string we(int p) const { return p == player ? "we" : the(p); }
+    std::string our(int p) const { return p == player ? "our" : "its"; }
 
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);

@@ -11,6 +11,7 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
+#include "campaign/diplomacy.hpp"
 #include "navy/layer/sea.hpp"
 #include "nation/build.hpp"
 #include <unordered_map>
@@ -109,7 +110,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; int country = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe
     struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -746,8 +747,18 @@ private:
     int wroteAt_ = -1;                                         // the hour
     int choice_ = -1;                                          // the answer pointed at
     static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
-    void countriesPage(Paint&, app::Game&, Rect);
     void attackSheet(Paint&, app::Game&);
+    // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
+    void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);
+    void openLand(app::Game&, int country);                     // his own: 0
+    bool landAt(app::View&, app::Game&, float x, float y, int& country) const;
+    bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why
+    int landOf(const app::Game&) const;                         // whose page lies there
+    double landBack_[3] = {};                                   // where the map was before all of Europe was shown
+    int landHands_ = -1;
+    int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
+    campaign::CountryPage landPage_;
+    std::vector<states::Tie> ties_;                             // [country]
     int menu_ = NoPage;
     bool begun_ = true, countries_ = false;                    // a war is under way behind the menu; the left paper shows countries
     int attack_ = 0;                                           // the country asked about

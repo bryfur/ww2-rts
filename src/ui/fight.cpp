@@ -232,7 +232,7 @@ void Ui::fightAsk(app::Game& g) {
         z.below = rest, z.at = {g.scene.x + x, g.scene.y + y}, z.company = b.battalions[size_t(n)].companies[0], z.until = b.tick + 14, z.lapse = "No word from you: " + name(n) + " goes.";
         z.choices.push_back({"Let it go", "fight:yes", [] {}});
         z.holds = [ordered, n](const Battle& t) { return ordered(t, n, false); };
-        auto back = [this, &g, h, n] { Battle* t = g.orders(); const bool ok = t && t->callBack(h, n); if (!ok) call(g, name_(g, n) + " cannot be called back any more.", "", {}); g.report(ok ? "called back" : "too late"); return ok; };
+        auto back = [this, &g, h, n] { Battle* t = g.orders(); const bool ok = t && t->callBack(h, n); if (!ok) call(g, name_(g, n) + " cannot be called back any more.", "", {}); else watching_.offered = t->tick; g.report(ok ? "called back" : "too late"); return ok; };
         z.choices.push_back({"Keep it in hand", "fight:keep", [back] { back(); }});
         if (!shut) z.choices.push_back({"Guns on them instead", "fight:guns", [this, &g, back, x, y] { if (back()) gunsOn(g, x, y); }});
         return open(std::move(z));
@@ -283,7 +283,7 @@ void Ui::fightAsk(app::Game& g) {
         for (const Company& e : b.companies) if (e.side != g.player && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 120 && std::hypot(e.knownX / 10.0 - m.x, e.knownY / 10.0 - m.y) < 900) ++there, dug += e.seen >= 600 && e.dug > 300;
         const Reach r = reach(g, m.x, m.y);
         Quest z;
-        z.say = m.text + (m.more ? " with " + battalions(m.more) + " more," : "") + " " + place(g, m.x, m.y) + " at " + clock(m.at) + ": " + (there ? companies(there) + " known there" + (dug ? ", dug in" : "") : "nobody known there now") + ".";
+        z.say = m.text + (m.more ? " with " + battalions(m.more) + " more," : "") + " " + place(g, m.x, m.y) + " at " + clock(m.at) + ": " + (there ? companies(there) + " known there" + (dug * 2 > there ? ", most of them dug in" : "") : "nobody known there now") + ".";
         z.below = r.batteries ? say("%d %s reach the place and have shells for about %d minutes each.", r.batteries, r.batteries == 1 ? "battery can" : "batteries can", r.minutes / 10 * 10) : "No battery reaches the place.";
         z.at = {g.scene.x + m.x, g.scene.y + m.y}, z.company = m.company, z.until = std::min(m.at - 5, b.tick + 25), z.lapse = "No word from you: the attack goes in as planned.";
         z.holds = [ordered, n](const Battle& t) { return ordered(t, n, true); };

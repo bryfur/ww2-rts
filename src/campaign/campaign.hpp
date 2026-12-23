@@ -274,7 +274,7 @@ struct Hq {
     Duty duty = Duty::Usual;
     bool ordered = false;                                       // by the player; else its staff has chosen
     enum Wish : uint8_t { Content, Idle, Finished, Worn, kWishes } wish = Content;          // it asks what to do: nobody has told it; there is no more to be had from that; its men have had enough
-    int32_t dutySince = -1, stirred = -1, wished = -1, warned = -1, shown = -1;             // hours: when that began; it last moved or fought; it asked last; it reported an attack being prepared; a weak place
+    int32_t dutySince = -1, stirred = -1, wished = -1, warned = -1, shown = -1, thin = -1;  // hours: when that began; it last moved or fought; it asked last; it reported an attack being prepared; a thin place in his line, and which square that was
     struct Week { int32_t hour = -1, lost = 0; int16_t made = 0, skill = 0, heart = 0, named = 0; } week;       // as it was when it last reported; lost: men on patrols and raids since
     std::string word;                                           // what came of the last week, one sentence
 };
@@ -715,9 +715,10 @@ public:
     std::vector<Earth> earth;                                   // by cell
     void nod(int hq) { if (hq >= 0 && size_t(hq) < hqs.size()) hqs[size_t(hq)].wish = Hq::Content; }       // heard, and it goes on as it is
     int made(int cell, uint8_t nation) const;                   // for whoever defends that square; 0 where they are not his or his friend's
-    struct Calm { int divisions = 0, touched = 0, away = 0, made = 0, skill = 0, heart = 0, weary = 0, nose = 0, foes = 0, named = 0; bool quiet = false; };        // means of its divisions, thousandths; foes: divisions known within 24 km of them; named: of these known by name
+    struct Calm { int divisions = 0, faced = 0, away = 0, made = 0, skill = 0, heart = 0, weary = 0, nose = 0, foes = 0, named = 0; bool quiet = false; };        // means of its divisions, thousandths; foes: divisions known within 24 km of them; named: of these known by name
     Calm calm(int hq) const;
     bool still(const Unit& u) const;                            // it lies where it is, and nobody attacks
+    bool faced(const Unit& u) const;                            // in the line: land of his within two squares of it
     Duty dutyOf(const Unit& u) const;
     // A raid by night at an enemy square beside one of ours: a company, or a battalion with guns (big). The result comes the next morning.
     struct Foray { int32_t unit = -1, cell = -1, hour = 0; bool big = false; };

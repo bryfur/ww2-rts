@@ -19,12 +19,18 @@ static const char* const kDoes[] = {
     "Rest: leave and quiet in turns; the men get their heart back, and nothing else is done"};
 static const char* const kDone[] = {"does a little of everything", "digs", "trains", "patrols", "rests"};
 
+// Asked by every picture, so it is worked out once an hour.
+const Campaign::Calm& Ui::calmOf(const app::Game& g, int h) const {
+    if (calmsAt_ != g.war->hour || calmsWar_ != g.wars) calms_.clear(), calmsAt_ = g.war->hour, calmsWar_ = g.wars;
+    const auto it = calms_.find(h);
+    return it != calms_.end() ? it->second : calms_[h] = g.war->calm(h);
+}
 std::vector<int> Ui::lulls(const app::Game& g) const {
     std::vector<int> out;
     const Campaign& c = *g.war;
     if (!c.calms || !c.war(g.nation)) return out;
     std::map<int, int> touched;
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.ends(int(h)) == int(h)) if (const auto k = c.calm(int(h)); k.divisions && k.quiet) out.push_back(int(h)), touched[int(h)] = k.touched;
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.ends(int(h)) == int(h)) if (const auto k = calmOf(g, int(h)); k.divisions && k.quiet) out.push_back(int(h)), touched[int(h)] = k.faced;
     std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return (c.hqs[size_t(a)].wish != Hq::Content) != (c.hqs[size_t(b)].wish != Hq::Content) ? c.hqs[size_t(a)].wish != Hq::Content : (touched[a] > 0) > (touched[b] > 0); });
     return out;
 }
@@ -38,7 +44,7 @@ void Ui::lullTell(app::Game& g, int hq, Duty d) {
     Campaign& c = *g.war;
     std::string who;
     int n = 0;
-    for (int h : lulls(g)) if (hq < 0 || h == hq) if (d != Duty::Patrol || c.calm(h).touched) c.tell(h, d), ++n, who = c.hqs[size_t(h)].name;
+    for (int h : lulls(g)) if (hq < 0 || h == hq) if (d != Duty::Patrol || calmOf(g, h).faced) c.tell(h, d), ++n, who = c.hqs[size_t(h)].name;
     if (!n) { refusal_ = "Nobody of theirs lies before it", refusedAt_ = -1; return; }
     sound::play(sound::Cue::Pencil);
     news_.push_back({c.hour, (n == 1 ? who + " " + kDone[int(d)] : say("%d armies: ", n) + kWord[int(d)]) + " while its front is quiet.", 0, 1, false, {}});
@@ -83,12 +89,12 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
     float h = (44 + 30 + 40) * s;
     for (int i = top; i < top + n; ++i) {
         const Hq& q = c.hqs[size_t(all[size_t(i)])];
-        const auto k = c.calm(all[size_t(i)]);
+        const auto k = calmOf(g, all[size_t(i)]);
         std::string t = q.word;
         if (q.wish == Hq::Idle) t = "Its front is quiet. Nobody has told it what to do.";
         else if (q.wish == Hq::Worn) t = "Its men have had enough of the line: rest, or they lose heart.";
         else if (q.wish == Hq::Finished) t = q.duty == Duty::Dig ? "There is hardly anything left to build here." : q.duty == Duty::Train ? "It knows what can be learnt behind a front." : "It is rested.";
-        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : "Since " + dateOf(q.dutySince / 24).substr(0, dateOf(q.dutySince / 24).rfind(' ')) + ".";
+        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? "Some 5 % more works each week, half of it in the frost of January and February." : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", 100 * float(std::max(0, 700 - k.skill)) / 20 / float(500 + k.skill)) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
         are.push_back(k), says.push_back(p.wrap(t, 12, inner));
         h += (20 + 14 + 24 + 14 * float(says.back().size()) + 9) * s;
     }
@@ -124,7 +130,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const Rect name{x, y, r, y + 30 * s};
         if (over(name)) p.t.box(name.x0 - 4 * s, name.y0 - 2 * s, name.x1, name.y1, alpha(kWash, 0.5f));
         p.type(x, y + 13 * s, bare(q.name), 14, q.wish != Hq::Content ? kRed : kBlue);
-        p.sign(r, y + 13 * s, say("%d division%s", k.divisions, k.divisions == 1 ? "" : "s") + (k.touched ? k.foes ? say(", %d opposite, %d by name", k.foes, k.named) : ", nobody seen opposite" : ", behind the line"), 11.5f, kFaint, Right);
+        p.sign(r, y + 13 * s, say("%d division%s", k.divisions, k.divisions == 1 ? "" : "s") + (k.faced ? k.foes ? say(", %d opposite, %d by name", k.foes, k.named) : ", nobody seen opposite" : ", behind the line"), 11.5f, kFaint, Right);
         // What it is worth, in what the war reckons with.
         const float quarter = (r - x) / 4;
         const std::pair<std::string, std::string> facts[] = {{"works ", say("%d %%", (k.made + 5) / 10)}, {"heart ", say("%d %%", (k.heart + 5) / 10)}, {"skill ", say("%d", (k.skill + 5) / 10)}, {"away ", say("%d %%", (k.away + 5) / 10)}};
@@ -132,12 +138,12 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         if (over(name)) hint_ = "Works: field works beside what the men dig anyway. Skill: 50 is an ordinary division. Away: at school or on leave. A click shows it";
         hots_.push_back({name, [this, &g, hq] { const Base b = base(g, hq); if (b.divisions) g.lookAt(b.at.x, b.at.y, std::clamp(b.wide * 3.2, 200e3, 500e3)); }, {}, "lull:show:" + q.name});
         y += 34 * s;
-        chips(x, y, hq, q.duty, k.touched > 0), y += 24 * s;
+        chips(x, y, hq, q.duty, k.faced > 0), y += 24 * s;
         for (auto& t : says[size_t(i)]) p.type(x, y + 10 * s, t, 12, kInk), y += 14 * s;
         y += 9 * s;
     }
     y = slip_.y1 - 33 * s;
-    const bool line = std::any_of(all.begin(), all.end(), [&](int q) { return c.calm(q).touched > 0; });
+    const bool line = std::any_of(all.begin(), all.end(), [&](int q) { return calmOf(g, q).faced > 0; });
     button(p, {x, y, x + 150 * s, y + 24 * s}, "Raid: show where", 0, false, line ? std::function<void()>([this] { tool_ = Tool::Raid, sound::play(sound::Cue::Pencil); }) : std::function<void()>{}, kRed, "lull:raid");
     button(p, {r - 70 * s, y, r, y + 24 * s}, "Done", 0, true, [this, &g] { lullClose(g), sound::play(sound::Cue::Slide); }, kInk, "lull:done");
 }
@@ -187,7 +193,7 @@ void Ui::raidSheet(Paint& p, app::Game& g) {
         p.t.box(b.x0, b.y0, b.x1, b.y1, over(b) ? alpha(kRed, 0.16f) : alpha(kRed, 0.05f)), p.t.frame(b.x0, b.y0, b.x1, b.y1, l, alpha(kRed, over(b) ? 1 : 0.55f));
         p.type(x + 8 * s, y + 17 * s, k ? "A battalion, with guns" : "A company, in silence", 14, kRed);
         p.sign(r - 8 * s, y + 17 * s, say("comes off %d times in 10", std::clamp((v.odds + 5) / 10, 1, 9)), 12, kInk, Right);
-        p.sign(x + 8 * s, y + 34 * s, say("%d men, some %d lost. ", v.men, std::max(5, v.lose / 5 * 5)) + (k ? "More prisoners; it wrecks their posts." : "Prisoners, if it comes off."), 12, kFaint);
+        p.sign(x + 8 * s, y + 34 * s, say("%d men, some %d lost. ", v.men, std::max(5, v.lose / 5 * 5)) + (k ? "Wrecks their posts too." : "Prisoners, if it comes off."), 12, kFaint);
         hots_.push_back({b, [this, &g, k] { raidSign(g, k); }, {}, k ? "raid:battalion" : "raid:company"});
         y += 50 * s;
     }
@@ -218,7 +224,7 @@ void Ui::foundSheet(Paint& p, app::Game& g) {
     y = y1 - 33 * s;
     float a = x;
     if (f.cell >= 0) button(p, {a, y, a + 62 * s, y + 24 * s}, "Show", 0, false, [&g, this, f] { const Spot at = spot(g, f.cell); g.lookAt(at.x, at.y, 260e3); }, kBlue, "found:show"), a += 66 * s;
-    if (f.warned && f.hq >= 0 && c.hqs[size_t(f.hq)].duty != Duty::Dig && c.calm(f.hq).quiet) button(p, {a, y, a + 122 * s, y + 24 * s}, "All into the line", 0, false, [this, &g, h = f.hq] { lullTell(g, h, Duty::Dig), found_.pop_back(); }, kRed, "found:line"), a += 126 * s;
+    if (f.warned && f.hq >= 0 && c.hqs[size_t(f.hq)].duty != Duty::Dig && calmOf(g, f.hq).quiet) button(p, {a, y, a + 122 * s, y + 24 * s}, "All into the line", 0, false, [this, &g, h = f.hq] { lullTell(g, h, Duty::Dig), found_.pop_back(); }, kRed, "found:line"), a += 126 * s;
     else if (f.cell >= 0 && c.considerForay(f.cell, false)) button(p, {a, y, a + 90 * s, y + 24 * s}, "Raid there", 0, false, [this, &g, f] { raidPoint(g, spot(g, f.cell)), found_.pop_back(); }, kRed, "found:raid");
     button(p, {r - 62 * s, y, r, y + 24 * s}, "Read", 0, true, [this] { found_.pop_back(), sound::play(sound::Cue::Slide); }, kInk, "found:read");
 }

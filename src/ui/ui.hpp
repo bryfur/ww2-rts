@@ -283,7 +283,10 @@ private:
     int coursesAt_ = -1;
 
     // lull.cpp: fronts on which nothing moves: what each army does with the weeks, and raids
-    std::vector<int> lulls(const app::Game&) const;             // his armies whose front is quiet, those with the enemy before them first
+    std::vector<int> lulls(const app::Game&) const;             // his armies whose front is quiet, those that ask first, then those with the enemy before them
+    const campaign::Campaign::Calm& calmOf(const app::Game&, int hq) const;
+    mutable std::map<int, campaign::Campaign::Calm> calms_;     // of this hour
+    mutable int calmsAt_ = -1, calmsWar_ = -1;
     void lullHour(app::Game&), lullHear(app::Game&, const campaign::Event&), lullClose(app::Game&), lullTell(app::Game&, int hq, campaign::Duty);          // hq -1: all of them
     void lullSheet(Paint&, app::Game&), raidSheet(Paint&, app::Game&), foundSheet(Paint&, app::Game&), drawLull(Paint&, app::Game&);
     void raidPoint(app::Game&, Spot), raidSign(app::Game&, bool big);

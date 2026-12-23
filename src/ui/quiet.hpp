@@ -46,7 +46,6 @@ public:
             else if (e.what == Event::Done && ((e.hq >= 0 && c.hqs[size_t(e.hq)].held) || (e.unit >= 0 && c.units[size_t(e.unit)].held))) say(Finished, e.text, e.cell);
             else if ((e.what == Event::Arrives || e.what == Event::Done) && e.unit >= 0 && size_t(e.unit) >= ours_.size() && c.units[size_t(e.unit)].nation == me_) ready_.push_back(e.unit);
         }
-        if (c.harvest(me_)) say(Asked, "The harvest is in: the army can hold its autumn manoeuvres", -1);
         // Orders of his that have reached those they are for, and divisions that can fight from now on.
         ours_.resize(c.units.size(), 0), staffs_.resize(c.hqs.size(), 0);
         for (size_t i = 0; i < c.hqs.size(); ++i) {

@@ -88,6 +88,7 @@ void Campaign::govern() {
         o.foe = k.power[q.foe], o.around = q.around, o.through = q.through, o.ready = q.ready, o.time = q.time;
     }
     const std::vector<states::Act> today = k.states.morning(v);
+    if (k.states.dealt()) strays();
     for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);

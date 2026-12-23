@@ -219,6 +219,7 @@ int States::heldBy(int p) const {
     return -1;
 }
 bool States::bound(int p, int to) const { for (auto& w : pledges(p)) if (w.to == to && w.size < 0) return true; return false; }
+bool States::atPeace(int p, int with) const { return std::any_of(treaties_.begin(), treaties_.end(), [&](auto& t) { return t.kind == 4 && last_.day - t.day < 365 && ((t.a == p && t.b == with) || (t.a == with && t.b == p)); }); }
 bool States::warned(int by, int to, int about) const { return std::any_of(warnings_.begin(), warnings_.end(), [&](auto& w) { return w.by == by && w.to == to && w.about == about && !w.over; }); }
 bool States::dealt() const { return !talks_.empty() || !treaties_.empty() || !warnings_.empty() || std::any_of(std::begin(hollow_), std::end(hollow_), [](uint8_t h) { return h > 0; }); }
 int States::trusts(int by, int of) const {
@@ -497,7 +498,7 @@ void States::sign(const Deal& d) {
             backed_[p] = last_.day, released_[p] |= bit(o), word_[p][o] = 0, alarm(o, p, 80);
             act(What::Refuse, p, o, -1, -1, The(p) + " makes peace alone. " + The(o) + " fights on");
         }
-        last_.side[by].foes &= ~bit(to), last_.side[to].foes &= ~bit(by);
+        last_.side[by].foes &= ~bit(to), last_.side[to].foes &= ~bit(by), treaties_.push_back({4, d.by, d.to, last_.day});
         act(What::Peace, by, to, -1, -1, The(by) + " and " + the(to) + " make peace. Each goes back behind its border");
         for (size_t q = 0; q < crises_.size(); ++q) if (Crisis& c = crises_[q]; c.stage == Fighting && ((c.claimant == by && data->questions[q].target == to) || (c.claimant == to && data->questions[q].target == by))) c.stage = Dropped, c.moved = last_.day, c.from = last_.day + 365;
         break;
@@ -597,7 +598,7 @@ void States::dealing() {
     if (!dealt()) return;
     const int today = last_.day, n = int(data->powers.size());
     // War, or the end of one of them, ends what was signed; who attacks a pact is known for it.
-    for (auto& t : std::vector<Treaty>(treaties_)) if (t.kind != 2) {
+    for (auto& t : std::vector<Treaty>(treaties_)) if (t.kind != 2 && !(t.kind == 4 && today - t.day <= 3)) {        // a peace takes a day to be carried out
         const bool war = last_.side[t.a].foes & bit(t.b), gone = last_.side[t.a].beaten || last_.side[t.b].beaten;
         if (!war && !gone) continue;
         if (war && (t.kind == 0 || t.kind == 3)) for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage == Fighting && c.moved >= today - 2) for (auto [who, whom] : {std::pair{t.a, t.b}, {t.b, t.a}}) if (c.claimant == who && data->questions[q].target == whom) {
@@ -650,7 +651,7 @@ bool States::soundDealings() const {
     const int n = data ? int(data->powers.size()) : 0;
     auto power = [&](int p) { return p >= 0 && p < n; };
     for (auto& t : talks_) if (!power(t.deal.by) || !power(t.deal.to) || t.deal.by == t.deal.to || t.deal.about < -1 || t.deal.about >= n || t.deal.question < -1 || t.deal.question >= int(std::max(crises_.size(), data->endings.size())) || t.deal.kind >= Deal::kKinds || t.said > 3 || ((t.deal.kind == Deal::Join || t.deal.kind == Deal::Warn) && t.deal.about < 0) || (t.deal.kind == Deal::Leave && t.deal.question < 0)) return false;
-    for (auto& t : treaties_) if (!power(t.a) || !power(t.b) || t.a == t.b || t.kind > 3) return false;
+    for (auto& t : treaties_) if (!power(t.a) || !power(t.b) || t.a == t.b || t.kind > 4) return false;
     for (auto& w : warnings_) if (!power(w.by) || !power(w.to) || !power(w.about) || w.over > 3) return false;
     return true;
 }

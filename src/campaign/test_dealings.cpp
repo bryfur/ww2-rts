@@ -113,6 +113,61 @@ struct Walk {
         tell("%s  %s from %s, seed %llu, to %s: %s; certain answers right %d, wrong %d\n", bad ? "FAIL" : "ok  ", c.nations[me].name.c_str(), dateOf(c.start / 24).c_str(), (unsigned long long)seed, dateOf(c.hour / 24).c_str(), all.c_str(), kept, broken);
     }
 };
+// One rule after the other, in the war of 1939 as the United Kingdom.
+int rules(const Campaign& begun) {
+    int bad = 0;
+    auto check = [&](bool ok, const char* what, double got) { printf("%s  %-96s %.0f\n", ok ? "ok  " : "FAIL", what, got), bad += !ok; };
+    Campaign c = begun;
+    auto id = [&](const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+    auto power = [&](uint8_t n) { return int(c.cabinets.power[n]); };
+    auto days = [&](int n) { for (int h = 0; h < n * 24; ++h) c.step(); };
+    auto deed = [&](uint8_t n, states::Deal::Kind kind) { for (auto& d : deeds(c, n)) if (d.id.starts_with("deal:" + std::to_string(int(kind)) + ":")) return d; return Deed{}; };
+    const uint8_t me = c.player, fr = id("France"), de = id("Germany"), fi = id("Finland"), se = id("Sweden"), su = id("Soviet Union"), gr = id("Greece");
+    auto& s = c.cabinets.states;
+    while (c.since() < 5 * 24 + 7) c.step();
+    // A word is given at once, and everybody knows it.
+    std::string why;
+    check(undertake(c, fi, deed(fi, states::Deal::Vouch).id, &why) && s.pledged(power(me), power(fi), -1) + s.pledged(power(me), power(fi), power(de)) >= 12 && ties(c, me)[fi].bond == Bond::Guaranteed && ties(c, fi)[me].bond == Bond::Guaranteed, "a word given: the list says guaranteed from both ends", s.pledged(power(me), power(fi), power(de)));
+    // Taken back: whoever was promised something trusts us less, and nobody relies on us.
+    const int before = s.alarm(power(gr), power(me));
+    check(undertake(c, fi, deed(fi, states::Deal::Renounce).id, &why) && s.alarm(power(gr), power(me)) == before + 50 && ties(c, me)[fi].bond != Bond::Guaranteed && s.trusts(power(gr), power(me)) <= -150, "taken back: the alarm of Greece, which has our word too, rises by", s.alarm(power(gr), power(me)) - before);
+    // The same question twice gains nothing.
+    const Deed pact = deed(se, states::Deal::Pact);
+    check(!pact.id.empty() && pact.closed.empty() && undertake(c, se, pact.id, &why), "Sweden is asked for a pact", 1);
+    check(!undertake(c, se, pact.id, &why) && !why.empty(), "asked again the same day: refused, and he hears why", 0);
+    days(4);
+    int said = 0;
+    for (auto& t : s.talks()) if (t.deal.by == power(me) && t.deal.to == power(se)) said = t.said;
+    check(said == 1 || said == 2, "answered within four days: 1 yes, 2 no", said);
+    if (said == 2) check(!undertake(c, se, pact.id, &why), "after a no it is not asked again while nothing changes", 0);
+    // Peace between two of three, while the third fights on: nobody stands on both sides, and nobody's troops stay where they may not be.
+    {
+        Campaign b = c;
+        b.cabinets.states.show(b.view()), b.cabinets.states.sign({states::Deal::Peace, int8_t(power(fr)), int8_t(power(de))});
+        for (int h = 0; h < 48; ++h) b.step();
+        c = b;                                                  // the war goes on from here
+        const auto bytes = b.save();
+        Campaign d = begun;
+        const bool there = d.load(bytes) && d.save() == bytes;
+        size_t heard_ = b.events.size();
+        for (int h = 0; h < 45 * 24; ++h) b.step();
+        if (std::getenv("WW2_TRACE")) for (; heard_ < b.events.size(); ++heard_) if (const auto& e = b.events[heard_]; e.nation == fr || e.other == fr) if (e.what == Event::War || e.what == Event::Note) printf("      %s %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
+        if (std::getenv("WW2_TRACE")) printf("      war %d, friends %d %d\n", b.enemies(fr, de), b.friends(fr, me), b.friends(me, fr));
+        int left = 0;
+        for (auto& u : b.units) if (!u.gone_() && u.inField()) for (auto [who, land] : {std::pair{me, fr}, std::pair{fr, de}, std::pair{de, fr}}) if (u.nation == who && b.law[size_t(u.cell)] == land) if (++left < 6) printf("      %s at %s, target %s, mission %d, state %d, detached %d, post %d\n", u.name.c_str(), b.place(u.cell).c_str(), u.target >= 0 ? b.place(u.target).c_str() : "-", int(u.mission), int(u.state), int(u.detached - b.hour), u.post);
+        check(there && !b.enemies(fr, de) && !b.friends(fr, me) && b.enemies(me, de) && !left, "France makes peace alone: on no side any more, and after 45 days divisions on another's land", left);
+    }
+    // A warning that is not followed is hollow.
+    while (c.since() < 200 * 24 && s.crisis(c.cabinets.data->question("karelia")).stage < states::States::Talks) days(1);
+    const Deed warn = deed(su, states::Deal::Warn);
+    if (!warn.id.empty() && undertake(c, su, warn.id)) {
+        while (c.since() < 260 * 24 && !c.enemies(su, fi) && s.crisis(c.cabinets.data->question("karelia")).stage < states::States::Settled) days(1);
+        const bool war = c.enemies(su, fi);
+        days(14);
+        check(!war || c.enemies(me, su) || s.hollow(power(me)) == 1, "Moscow warned over Finland, and nothing done when it attacks: hollow warnings", s.hollow(power(me)));
+    } else check(false, "Moscow can be warned while it presses Finland", 0);
+    return bad;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -172,6 +227,7 @@ int main(int argc, char** argv) {
     std::vector<std::thread> crew;
     for (size_t k = 0; k < walks.size(); ++k) crew.emplace_back([&, k] { walks[k].go(starts[k], seed + k, steps); });
     int bad = 0;
+    for (size_t k = 0; k < starts.size(); ++k) if (whose[k] == "United Kingdom:1939-09-01") bad += rules(starts[k]);
     for (size_t k = 0; k < walks.size(); ++k) crew[k].join(), printf("%s", walks[k].out.c_str()), bad += walks[k].bad;
     printf(bad ? "%d failed\n" : "all good\n", bad);
     return bad != 0;

@@ -595,7 +595,7 @@ from 0 on it says yes. The page shows that list before anything is signed, witho
 | What follows | Where |
 |---|---|
 | A word counts in `promised()`: for whoever is attacked, for what others expect, for the paper "War for Poland?" | states.cpp |
-| A pact takes 6 points off its signer's will to go against the other over somebody else, and up to 12 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
+| A pact takes 6 points off its signer's will to go against the other over somebody else, and up to 6 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
 | Passage opens the land (`Campaign::allow`); in war the enemy of the guest declares war on whoever gave it | terms.cpp |
 | Peace alone: both go home; whoever leaves an ally to fight has broken his word, and troops of that ally leave his land | `Campaign::peaceAlone` |
 | Staying out: the claimant no longer reckons with him, the victim stands alone; if it had his word, that is broken | `sign()`, `risk()` |

@@ -332,6 +332,8 @@ public:
     const std::vector<Talk>& talks() const { return talks_; }
     struct Signed { int kind, a, b; };                          // of treaties: kind as in Treaty
     std::vector<Signed> treaties() const { std::vector<Signed> l; for (auto& t : treaties_) l.push_back({t.kind, t.a, t.b}); return l; }
+    void sign(const Deal& d);                                   // it is agreed: what follows. Asks nobody
+    bool atPeace(int p, int with) const;                        // they have made peace alone within a year: p does not take up arms against him again over what others fight about
     bool reply(int id, bool yes);                               // of the player to what was proposed to him
     struct Mind { int wants = 0, hopes = 0; };                  // tenths: from 60 on d.by wants it enough to ask; what it expects d.to to think of it
     Mind mind(const Deal& d) const;
@@ -342,6 +344,7 @@ public:
     bool warned(int by, int to, int about) const;
     int heldBy(int p) const;                                    // who has it in his hands, -1
     bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
+    int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
     int hollow(int p) const { return hollow_[p]; }              // warnings it did not follow
     template <class A> void visitDealings(A& a);                // a part of its own in the save of the campaign, and only if there is something in it
     bool dealt() const;
@@ -395,15 +398,13 @@ private:
     int calm(int by, int of) const;
     struct Plea { int32_t due = 0; int8_t by = -1, to = -1; uint8_t ending = 0, order = 0; };
     // dealings.cpp
-    struct Treaty { uint8_t kind = 0; int8_t a = -1, b = -1; int32_t day = 0; };         // kind: 0 a pact not to attack, 1 troops of b may cross the land of a, 2 an old pact between them is over
+    struct Treaty { uint8_t kind = 0; int8_t a = -1, b = -1; int32_t day = 0; };         // kind: 0 a pact not to attack, 1 troops of b may cross the land of a, 2 an old pact between them is over, 3 they are allies, 4 they have made peace while others fought on
     struct Warning { int8_t by = -1, to = -1, about = -1; uint8_t over = 0; int32_t day = 0, due = -1; };            // due: the day by which it has to be followed; over: 1 followed, 2 not, 3 nothing came of it
     void dealing();                                             // once a day
     void minds();
     int endingOf(int loser, int victor) const;                  // the row of terms.tsv that counts between them, -1
     void close(Talk& t, bool yes);                              // the answer, and what follows
-    void sign(const Deal& d);
     void renounce(int by, int to);
-    int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
     void hush(int a, int b);                                    // what was signed between them is over: war, or one of them is gone
     std::vector<Talk> talks_;                                   // those that lie open, and what was answered in the last year
     std::vector<Treaty> treaties_;

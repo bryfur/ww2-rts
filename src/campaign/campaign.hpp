@@ -739,6 +739,7 @@ public:
     void peace(uint8_t a, uint8_t b);                           // no more; both go home behind the borders as they are by right
     void shut(uint8_t a, uint8_t b);                             // neither lets the other's troops through any more; whoever stands there goes home
     void peaceAlone(uint8_t a, uint8_t b);                      // peace between these two while others fight on: whoever still fights the one is on no side with the other any more
+    void strays();
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
     int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100

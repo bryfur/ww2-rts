@@ -24,12 +24,12 @@ stroke 2.55:51.0 3.15:50.75 3.6:50.4 4.1:49.98 4.85:49.95 5.4:49.6 5.8:49.52 hel
 wait 0.2
 shot border1
 lift
-expect painted: line to hold, 3 armies
+expect painted: front, 3 armies
 wait 0.3
 click @button:Start
-expect directive 1st Army: Hold the line
-expect directive Army Detachment of the Ardennes: Hold the line
-expect directive 2nd Army: Hold the line
+expect directive 1st Army: Hold the front
+expect directive Army Detachment of the Ardennes: Hold the front
+expect directive 2nd Army: Hold the front
 no @button:Start
 wait 0.3
 shot border2

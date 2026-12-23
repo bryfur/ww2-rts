@@ -97,7 +97,7 @@ void Ui::weeksTell(app::Game& g) {
 
 void Ui::weeksSlip(Paint& p, app::Game& g) {
     under_ = 0;
-    if (!papers_ || !g.front || !begun_ || modal() || !g.war) return;
+    if (!papers_ || !g.front || !begun_ || modal() || !g.war || tool_ != Tool::None || drawing_) return;       // with the pencil in hand the map is wanted, not one more paper on it
     if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars) weeks(g);
     const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
     const Rect r{x, y, x + w, y + h};

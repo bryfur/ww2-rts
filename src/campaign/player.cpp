@@ -269,7 +269,6 @@ void Campaign::arriveOrder(int h) {
     quit(h);
     // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
     if (size_t(h) < under_.size()) {
-        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.hq == h || u.hq < 0 || !apart(u.hq)) u.stand = -1;
         std::vector<int32_t> line;
         if (q.runs && painted(q) && (q.order.stance == Stance::Hold || out) && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, h)) {
@@ -278,6 +277,7 @@ void Campaign::arriveOrder(int h) {
         }
     }
     q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
+    if (size_t(h) < under_.size()) for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; leads(u) == h) u.stand = -1;          // places on the old line. deploy() deals new ones
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
         if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
@@ -307,11 +307,7 @@ void Campaign::releaseHq(int h) {
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]);
         if (!holds) u.post = -1, u.spare = false;
     }
-    for (Unit& u : units) if (u.stand >= 0) {
-        bool holds = false;
-        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= hqs[size_t(k)].runs && !hqs[size_t(k)].running.line.empty();
-        if (!holds) u.stand = -1;
-    }
+    astray();
 }
 
 void Campaign::ask(int h, bool yes) {

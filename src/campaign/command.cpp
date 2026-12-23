@@ -31,6 +31,7 @@ void Campaign::command() {
     };
     for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn > 0) --u.nextIn;
     deliver();
+    if (player) astray();
     for (size_t h = 0; h < hqs.size(); ++h) {
         Hq& q = hqs[h];
         if (q.orderIn > 0) --q.orderIn;
@@ -570,8 +571,6 @@ void Campaign::defend(int index) {
     // Under the player's directive: to the line he drew, or stop where they are. Only a delaying army goes back by itself.
     if (q.runs) {
         const int delay = settling(q, (nation.planHours + 1) / 2);
-        // A line manned in peace: with the war it is no front any more (painted()), and its places are those of any line.
-        if (me == player) for (int i : under_[size_t(index)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, -1)) u.stand = u.held || u.cell == u.post ? -1 : u.post, u.post = -1, u.spare = false;
         if (q.plan == Hq::None) {
             q.plan = q.stance == Stance::Withdraw ? Hq::FallBack : q.stance == Stance::Halt ? Hq::Halt : Hq::Line, q.hold = hour;
             if (!q.running.line.empty() && q.stance != Stance::Delay) deploy(index, q.running.line, Mission::Withdraw, delay);

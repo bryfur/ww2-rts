@@ -446,7 +446,7 @@ France, 23 divisions taken in March out of all armies; the Germans come on 20 Ju
 
 So a reserve that is put somewhere and forgotten is worth nothing. Led to a real breach it held Paris in the one war that had a breach; thrown every second day at whoever was foremost in the war without one, it cost France 430,000 men more and gained nothing. Two wars prove no more than that both can happen.
 
-**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule and walks at random through a war of three countries (`--walk SEED STEPS`), `test_peacewalk` does so in peace (its last two walks); plays `ownarmy`, `ownpost`, `ownpeace`, `ownslips`.
+**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule; `test_strikewalk SEED DAYS COUNTRY` walks at random through attacks, armies, fronts, lines, trains, peace and the next war, `test_peacewalk` through peace (its last two walks with armies of his own); plays `ownarmy`, `ownpost`, `ownpeace`, `ownslips`.
 
 **Slips** (`src/ui/slips.hpp`, `test_slips`). Every slip that stops the clock lies on one table, `Ui::slips_`. How to move one there:
 1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions`).

@@ -96,6 +96,7 @@ void Campaign::trust(int h) {
     quit(h), q.prepared = false;                                // what he says last counts, also against an attack prepared in peace
     q.leave = Hq::ByStaff, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0), passed(h);
     if (q.level == 1) if (const int a = ends(h); a >= 0 && a != h) hqs[size_t(a)].until = std::min(hqs[size_t(a)].until, hour);        // a corps: its army has it again
+    astray();
 }
 void Campaign::stay(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
@@ -103,6 +104,7 @@ void Campaign::stay(int h) {
     if (q.held) releaseHq(h);
     quit(h), q.prepared = false;
     q.leave = Hq::Stays, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0);
+    astray();
 }
 
 // Without a word of his.

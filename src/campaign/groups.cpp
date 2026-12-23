@@ -74,6 +74,22 @@ void Campaign::emptied(int h) {
 // task of its army is to be cleared here, and nowhere else.
 void Campaign::loosen(Unit& u) { u.post = u.stand = -1, u.spare = u.goes = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
 
+// The staff whose word it goes by: the first above it that is led by itself, else its army.
+int Campaign::leads(const Unit& u) const {
+    for (int h = u.hq, n = 0; h >= 0 && n < 8; h = hqs[size_t(h)].parent, ++n) if (hqs[size_t(h)].level == 2 || apart(h)) return h;
+    return ends(u.hq);
+}
+// A place on a line is given up when that staff has no line any more, or another staff leads him. And a line that was manned in peace is no front in a war (painted()): what were
+// posts are places on it, for those who have not got there yet.
+void Campaign::astray() {
+    for (Unit& u : units) if (u.nation == player && !u.gone_() && (u.stand >= 0 || u.post >= 0 || u.spare)) {
+        const int h = leads(u);
+        const bool line = h >= 0 && hqs[size_t(h)].runs && !hqs[size_t(h)].running.line.empty() && !painted(hqs[size_t(h)]);
+        if (line && (u.post >= 0 || u.spare) && war(u.nation) && !ownFront(u, -1)) u.stand = u.spare || u.held || u.cell == u.post ? -1 : u.post, u.post = -1, u.spare = false;
+        if (!line) u.stand = -1;
+    }
+}
+
 // So far that the railway is quicker, a day and more for loading and unloading included, and nobody has set out yet: three days on foot, a day and a half on wheels.
 bool Campaign::longWay(const Unit& u, int cell) const {
     return u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.path.empty() && u.assault < 0 && u.target != cell && !hostileNear(u.cell, u.nation) && ground->apart(u.cell, cell) * 8 > (types[size_t(u.type)].motorised ? 200 : 80);

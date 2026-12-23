@@ -827,6 +827,8 @@ private:
     void restore(const std::vector<int>& corps, const std::vector<int>& divisions);
     void emptied(int hq);
     void loosen(Unit& u);
+    int leads(const Unit& u) const;
+    void astray();
     bool longWay(const Unit& u, int cell) const;
     bool regrouped_ = false;                                    // he has put somebody under another staff: worked out by rebuild()
     // strike.cpp

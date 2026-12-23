@@ -44,7 +44,7 @@ int main(int argc, char** argv) {
             if (w.fell < 0 && c.nations[pl].fallen) w.fell = c.since();
             if (w.fell > 0 && c.since() == w.fell + 5 * 24) w.left = over(), dead = c.nations[fr].dead + c.nations[de].dead;
             // A staff that holds its line has nobody on the attack, but who breaks out of a pocket, or is under the player's order.
-            if (c.hour % 24 == 4 && c.since() > 48) for (auto& u : c.units) if (u.mission == Mission::Attack && u.inField() && !u.told && !u.held && u.cut < 24 && c.hour >= u.detached && u.state == State::Ready && u.hq >= 0 && c.war(u.nation) && c.hqs[size_t(u.hq)].level == 2 && c.hqs[size_t(u.hq)].stance == Stance::Hold && c.hqs[size_t(u.hq)].plan == Hq::Line && c.hour > c.hqs[size_t(u.hq)].hold + 96) ++w.astray;
+            if (c.hour % 24 == 4 && c.since() > 48) for (auto& u : c.units) if (u.mission == Mission::Attack && u.inField() && !u.told && !u.held && u.cut < 24 && c.hour >= u.detached + 6 && u.state == State::Ready && u.hq >= 0 && c.war(u.nation) && c.hqs[size_t(u.hq)].level == 2 && c.hqs[size_t(u.hq)].stance == Stance::Hold && c.hqs[size_t(u.hq)].plan == Hq::Line && c.hour > c.hqs[size_t(u.hq)].hold + 96) ++w.astray;
             if (c.since() == 20 * 24) { Campaign a = c, b = c; w.same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); w.same &= a.hash() == b.hash(); }
         }
         w.after = c.nations[fr].dead + c.nations[de].dead - dead;

@@ -1,0 +1,36 @@
+# start: --front
+# France 1939: his general staff sees that nobody stands on the border with Belgium, says so once, and sends divisions there when he says yes (general.cpp).
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+orders 470:00 wait
+try @lull:done
+wait 0.3
+try @pool:staffs
+wait 0.3
+key 3
+key space
+meet @found:send
+expect found: The general staff: .*
+wait 1
+shot counsel1
+click @found:send
+expect general staff: send them
+key space
+orders 72:00 wait
+wait 1
+shot counsel2

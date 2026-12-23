@@ -101,7 +101,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openBorderTowns("data/map/border_towns.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv");
     return true;
 }
 
@@ -180,6 +180,17 @@ void World::openRegions(const std::string& path) {
         if (c[2] != "*") for (auto& n : list(c[2])) for (auto& k : countries) if (k.name == n) r.countries.push_back(k.id);
         r.west = std::strtod(c[3].c_str(), nullptr), r.south = std::strtod(c[4].c_str(), nullptr), r.east = std::strtod(c[5].c_str(), nullptr), r.north = std::strtod(c[6].c_str(), nullptr), r.above = std::strtof(c[7].c_str(), nullptr);
         if (c[2] == "*" || !r.countries.empty()) regions.push_back(std::move(r));
+    }
+}
+
+void World::openBorderTowns(const std::string& path) {
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        const auto c = columns(l);
+        if (l.empty() || l[0] == '#' || c.size() < 5 || c[0] == "on_map") continue;
+        double x, y;
+        project(std::strtod(c[1].c_str(), nullptr), std::strtod(c[2].c_str(), nullptr), x, y);
+        for (auto& p : places) if (p.name == c[0] && std::hypot(double(p.x) - x, double(p.y) - y) < 5000) for (auto& k : countries) if (k.name == c[4]) p.owner = k.id, p.name = c[3];
     }
 }
 

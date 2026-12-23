@@ -154,6 +154,7 @@ void Campaign::move() {
         // A day's march is made in fifteen hours of light. At night only those march who have to.
         const bool must = u.state == State::Withdrawing || u.mission == Mission::Withdraw || u.mission == Mission::Refuge || u.cut > 0;
         if (night() && !must) continue;
+        if (t.motorised && u.fuel < kDry && u.mission == Mission::Attack && !(u.target >= 0 && friends(u.nation, owner[size_t(u.target)]))) { u.path.clear(); u.next = -1, u.gone = 0; continue; }      // it stands where its tanks have run dry
         h *= (night() ? 1.3f : must ? 0.8f : 0.65f) * (1 + float(std::max(0, u.fatigue - 400)) / 1500);
         if (const int go = t.motorised ? u.fuel : u.supply; go < 200) h *= t.motorised ? 2.6f - float(go) * 0.008f : 1.25f;                      // out of fuel; horses can graze
         h *= 1 + float(harried(u.cell, u.nation)) / 100;        // columns scatter when aircraft come over

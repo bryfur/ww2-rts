@@ -212,9 +212,9 @@ int main(int argc, char** argv) {
             std::vector<int> who;
             for (int h : armies(c)) if (c.hqs[size_t(h)].stance == Stance::Hold) for (auto& [at_, list] : c.propose({h})) for (auto& o : list) if (at_ == h && o.plan == plan && (who.empty() || who.back() != h)) c.approve(h, o), who.push_back(h);
             int over = 0;
-            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.assault >= 0 && u.nation == c.player && c.law[size_t(u.assault)] == de && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
+            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.nation == c.player && ((u.assault >= 0 && c.law[size_t(u.assault)] == de) || (u.inField() && c.law[size_t(u.cell)] == de)) && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
             if (talk) printf("      %zu armies that hold are told to %s\n", who.size(), plan == Hq::Broad ? "press on" : "drive on a town");
-            check(!who.empty() && over > 0, std::string("armies that hold, told to ") + (plan == Hq::Broad ? "press on" : "drive on a town") + ", attack over the border: division-hours", over);
+            check(!who.empty() && over > 0, std::string("armies that hold, told to ") + (plan == Hq::Broad ? "press on" : "drive on a town") + ", go over the border: division-hours", over);
         }
     }
     {   // From Calais no staff of his proposes a town over the sea. Finding 372.

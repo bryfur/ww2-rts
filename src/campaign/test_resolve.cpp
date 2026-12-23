@@ -48,7 +48,7 @@ int main(int argc, char** argv) {
         move(a, 0, 14, was.gap);
         const auto p = a.prospect(de);
         said("fourteen divisions into the gap", p);
-        check(p.around < was.around - 10 && p.gap != was.gap, "fourteen divisions where it was thinnest: the odds fall and the place is another: tenths of points", was.around - p.around);
+        check(p.around <= was.around && p.gap != was.gap, "fourteen divisions where it was thinnest: the odds are no better, and hardly worse, for the next place is nearly as thin (general.cpp), and that is where he would go: tenths of points", was.around - p.around);
     }
     {
         Campaign a = c;

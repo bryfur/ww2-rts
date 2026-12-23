@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 't'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'v'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -231,7 +231,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, (8: allies), the general staffs 9, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -258,10 +258,23 @@ template <class A> void Campaign::visit(A& a) {
     // What governments led by the computer have resolved, resolve.cpp: only if there is something. It begins with a 7.
     bool has = !resolves.empty();
     if constexpr (A::reading) has = a.ok && a.p != a.end && *a.p == 7, resolves.clear();
+    if constexpr (A::reading) for (Hq& h : hqs) h.only = 0;
     if (has) {
         uint8_t mark = 7;
         a.number(mark);
         a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.against, r.row, r.hour, r.place, r.begun); });
+        for (Hq& h : hqs) all(h.only);
+    }
+    // Whom the general staffs have sent, and what his has said to him, general.cpp: only if there is any of it. It begins with a 9.
+    bool spoke = counsel.said >= 0;
+    for (auto& u : units) spoke |= u.sent >= 0;
+    if constexpr (A::reading) for (auto& u : units) u.sent = -1;
+    if constexpr (A::reading) spoke = a.ok && a.p != a.end && *a.p == 9, counsel = {};
+    if (spoke) {
+        uint8_t mark = 9;
+        a.number(mark);
+        all(counsel.said, counsel.cell, counsel.until, counsel.relief);
+        for (Unit& u : units) all(u.sent);
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -339,6 +352,7 @@ bool Campaign::sound() const {
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
+    ok &= cell(counsel.cell);
     for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();

@@ -168,6 +168,22 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(eighth)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(eighth), c.step(); kept += c.hqs[size_t(eighth)].runs && c.hqs[size_t(eighth)].held && c.hqs[size_t(eighth)].running.objective == d.objective && c.hqs[size_t(eighth)].wants == Hq::Nothing; } }
         check(asked > 0 && kept == asked && asked <= 6, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
     }
+    {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.
+        Campaign c = begin("Germany", "1936-01-01");
+        c.waits = true;
+        c.step();
+        c.propose(c.player, id(c, "France"), c.hour / 24 + 12, "Attacks France");
+        for (auto& d : c.decisions()) c.decide(d.turn, true);
+        int told = 0, kept = 0, again = 0;
+        std::vector<int> all;
+        while (c.hour < (1 * 12 + 1) * 24 + 48 && !c.war(c.player)) {
+            for (int h : armies(c)) if (c.asks(h) && std::find(all.begin(), all.end(), h) == all.end()) c.trust(h), all.push_back(h), ++told;
+            c.step();
+        }
+        for (int i = 0; i < 12; ++i) { c.step(); for (int h : all) again += c.hqs[size_t(h)].wants != Hq::Nothing; }
+        for (int h : all) kept += c.hqs[size_t(h)].leave == Hq::ByStaff;
+        check(told > 0 && kept == told && !again, "1936: what armies are told on the eve holds when the war begins, and they do not ask twice", told);
+    }
     for (const char* who : {"France", "Germany"}) {              // a war that nobody has written a plan for, out of the peace of 1936
         Campaign c = begin(who, "1936-01-01");
         c.waits = true;

@@ -460,6 +460,8 @@ private:
         Spot eye{};
         int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
         std::shared_ptr<sim::Battle> fought;                    // the battle as it was last seen: what decided it is read from it when it is over
+        int told = 0, asked = -1;                               // sim::Decided::Turn: what he has been told of already; the minute it was last looked at
+        bool open = false;                                      // the slip says how it stands, and the battle goes on
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
     void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);

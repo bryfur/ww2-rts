@@ -132,4 +132,21 @@ Decided decided(const Battle& b, Side his, bool won) {
     }
     return d;
 }
+
+Decided standing(const Battle& b, Side his, int since) {
+    const Headquarters* h = nullptr;                            // the staff whose goal it is about: one that attacks before one that holds
+    for (const Headquarters& q : b.headquarters) if (q.side == his && (!h || (q.mission == Mission::Attack && h->mission != Mission::Attack))) h = &q;
+    if (!h) return {};
+    int at[2] = {};
+    for (const Company& c : b.companies) if (line(c) && c.men * 3 > c.start && (c.state == State::Ready || c.state == State::Stalled) && std::hypot(float(c.x) / 10 - float(h->goalX), float(c.y) / 10 - float(h->goalY)) < 900) ++at[c.side != his];
+    const bool attacks = h->mission == Mission::Attack, ours = attacks ? at[0] >= 3 && !at[1] : at[1] < 3 || at[0] > 0;
+    int turns = attacks == ours ? Decided::Place : 0, at_ = -1;                 // taken, or lost
+    bool theirs = false;
+    for (const Event& e : b.events) if (e.tick > since && e.battalion < 0 && e.side >= 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { turns |= Decided::Line, at_ = e.tick, theirs = e.side != int(his); break; }
+    if (b.tick % 1440 >= b.weather.dusk && b.tick - since > 60) turns |= Decided::Dusk;
+    Decided d = decided(b, his, attacks ? ours || theirs : ours && !(at_ >= 0 && !theirs));        // who made them give up their line is winning, with the place still before him
+    d.turns = turns, d.lineAt = at_, d.lineTheirs = theirs, d.placeOurs = ours;
+    if (theirs && d.say.starts_with("They drew off")) d.say.clear();             // that is said already
+    return d;
+}
 }  // namespace sim

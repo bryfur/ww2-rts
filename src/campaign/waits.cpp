@@ -96,7 +96,7 @@ void Campaign::await(int h) {
         if (u.nextTarget >= 0 && u.nextMission == Mission::Attack && !u.nextTold) u.nextTarget = -1;       // an order of its staff that was still on the wire
         if ((u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) send(u, Mission::Hold, u.cell, hour < nations[me].warSince + 8 ? 0 : 1);
     }
-    if (q.asked < 0 && q.orderIn < 0 && !mine.empty() && faces(h)) come(h, Hq::Begins, q.name + " waits for your orders.");
+    if (q.asked < 0 && q.orderIn < 0 && !mine.empty() && faces(h) && !propose({h}).empty()) come(h, Hq::Begins, q.name + " waits for your orders.");
     defend(h);
     if (mine.empty()) return;
     // Small gaps: a square of ours beside the enemy with nobody within reach of it. Whoever has no enemy before him, and is near, goes and stands there.
@@ -227,7 +227,7 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
         // Another town within reach.
         int to = -1;
         float most = -1e9f;
-        for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= 22 && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
+        for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= (best.empty() ? 60 : 22) && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
         if (to >= 0 && best.size() < 3) best.push_back(drive(to, "Drive on " + place(to)));
         for (auto& o : best) lasts(o);
         if (!best.empty()) out[h] = std::move(best);

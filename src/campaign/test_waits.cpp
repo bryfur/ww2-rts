@@ -63,11 +63,11 @@ int main(int argc, char** argv) {
     map::World world;
     std::string error;
     if (!world.open(at + "/europe.map", at + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
-    auto begin = [&](const char* country) {
+    auto begin = [&](const char* country, const char* start = "1939-09-01") {
         Campaign c;
         std::vector<std::string> notes;
         auto ground = readGround(world, error);
-        if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, "1939-09-01", country)) printf("FAIL  %s\n", error.c_str()), exit(1);
+        if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, start, country)) printf("FAIL  %s\n", error.c_str()), exit(1);
         return c;
     };
     if (argc > 3) {
@@ -122,6 +122,23 @@ int main(int argc, char** argv) {
         for (size_t h = 0; h < d.hqs.size(); ++h) if (d.hqs[h].nation == d.player) { if (d.hqs[h].level == 3 && group < 0) for (auto& k : d.hqs) if (k.parent == int(h) && k.level == 2 && k.cell >= 0) group = int(h); if (d.hqs[h].level == 2 && d.hqs[h].cell >= 0 && army < 0) army = int(h); }
         const int half = d.give({list.begin(), list.begin() + 2}, army), rest = group >= 0 ? d.give({list.begin() + 2, list.end()}, group) : 0;
         check(half == 2 && d.pool().empty() == (rest == int(list.size()) - 2) && d.units[size_t(list[0])].hq == army && !d.units[size_t(list[0])].held, "divisions given to an army and to an army group are theirs", half + rest);
+    }
+    for (const char* who : {"France", "Germany"}) {              // a war that nobody has written a plan for, out of the peace of 1936
+        Campaign c = begin(who, "1936-01-01");
+        c.waits = true;
+        for (int i = 0; i < 24 * 5; ++i) c.step();
+        check(std::none_of(c.hqs.begin(), c.hqs.end(), [](auto& q) { return q.wants != Hq::Nothing; }), std::string("1936: nobody asks as long as there is peace, ") + who, c.hour);
+        const uint8_t foe = id(c, std::string(who) == "France" ? "Germany" : "France");
+        c.declare(c.player, foe);
+        const Came r = play(c, He::Sleeps, 15);
+        int land = 0, asks = 0, offers = 0;
+        for (int q : c.ground->landCells) land += c.law[size_t(q)] == foe && c.owner[size_t(q)] == c.player;
+        std::vector<int> all;
+        for (int h : armies(c)) if (c.asks(h)) all.push_back(h), ++asks;
+        for (auto& [h, list] : c.propose(all)) offers += !list.empty();
+        check(asks > 0 && offers == asks && land < 4, std::string("1936: war is declared, and the armies at the border ask, with courses, and take nothing by themselves, ") + who, asks);
+        if (talk) for (int h : all) { printf("    %s at %s:", c.hqs[size_t(h)].name.c_str(), c.place(c.hqs[size_t(h)].cell).c_str()); for (auto& o : c.weigh(h)) printf(" [%s %d%% %d]", o.name.c_str(), o.chance, o.days); puts(""); }
+        if (talk) printf("    asked %d, land %d, offers %d, pool %d\n", r.asked, land, offers, r.pool);
     }
     return printf("%s\n", failures ? "FAILED" : "all right"), failures ? 1 : 0;
 }

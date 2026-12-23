@@ -162,7 +162,7 @@ public:
             g.papers.push_back(std::move(p)), asked_.push_back(std::move(q));
         }
     }
-    static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service", "trains", "levy", "petrol", "hands", "spring"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
+    static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service", "trains", "levy", "petrol", "hands", "spring", "cities", "wings"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
 
     bool event(const SDL_Event& e, app::View&, app::Game& g) override {
         if (!history_) return false;

@@ -29,6 +29,9 @@ expect paper: Steel for the first quarter
 wait 0.5
 click @papers
 wait 0.3
+# Another question of the quiet months may lie on top of it.
+try @papers:next
+wait 0.3
 shot steel1
 click @answer:2
 wait 0.3

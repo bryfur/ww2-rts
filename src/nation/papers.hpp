@@ -6,7 +6,7 @@
 
 namespace nation {
 struct Question {
-    enum Kind : uint8_t { Steel, Purse, Autumn, Programme, Service, Trains, Levy, Reserves, Hands, Tanks, kQuestions } kind = Steel;
+    enum Kind : uint8_t { Steel, Purse, Autumn, Programme, Service, Trains, Levy, Reserves, Hands, Tanks, Cities, Wings, kQuestions } kind = Steel;
     int code = 0;                                               // which one: once answered it does not come again
     std::string from, title, text;
     int came = 0, due = 0;                                      // days

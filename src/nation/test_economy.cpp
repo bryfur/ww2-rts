@@ -865,6 +865,43 @@ int main(int, char** argv) {
         check(q.hash() == r.hash() && q.save() == r.save(), id + ": without programmes nothing changes");
     }
 
+    // The quiet months: every question has a price for every answer that is offered, the standing one changes nothing, the others do, and what came of them is told once their day has come.
+    for (const char* land : {"DE", "FR", "GB"}) {
+        const std::string id = land;
+        Files g;
+        check(load(id == "DE" ? folder : folder + "/../countries/" + id + "/economy", g, error), id + ": files for the winter");
+        const int spring = dayOf({1940, 6, 20});
+        Economy silent, spoken;
+        int put = 0;
+        for (Economy* e : {&silent, &spoken}) {
+            e->policy = g.start, e->begin(g.data);
+            Replay replay(g);
+            while (e->today() < spring) {
+                const Demand asks = replay.day(*e);
+                e->day(asks);
+                for (auto q : winter(*e)) {
+                    write(q, *e, asks);
+                    if (q.answers.size() < 2) { e->settle(q.code); continue; }
+                    std::string all = q.title + q.text;
+                    for (auto& a : q.answers) check(!a.price.empty() && (&a == &q.answers[0] || (a.price.find("More: ") != std::string::npos && a.price.find("Less: ") != std::string::npos)), id + ": " + q.title + ": " + a.word + " has a gain and a price"), all += a.word + a.price;
+                    check(all.find("oreign") == std::string::npos && all.find("risoner") == std::string::npos && all.find("Jew") == std::string::npos, id + ": a question about what nobody may choose");
+                    const auto before = list(e->policy, *g.data);
+                    answer(*e, q, e == &silent ? 0 : 1), ++put;
+                    check((list(e->policy, *g.data) == before) == (e == &silent), id + ": the standing answer changes nothing, the others do");
+                }
+            }
+        }
+        Economy as = silent;                                    // the same without any question
+        as = run(g, spring);
+        check(as.now().stock[Steel] == silent.now().stock[Steel] && as.now().shellStock[0] == silent.now().shellStock[0], id + ": silence is history");
+        int came = 0;
+        for (auto& k : spoken.echoes()) if (k.came >= 0) ++came, check(!echoWords(*g.data, k).empty() && !echoTitle(k.code).empty() && k.day <= spring, id + ": what came of it is said");
+        check(put >= 12 && came >= 1, id + say(": questions put from October to June: %.0f, told what came of them: %.0f", put / 2, came));
+        Economy back;
+        check(back.load(spoken.save(), spoken.data) && back.hash() == spoken.hash() && back.echoes().size() == spoken.echoes().size(), id + ": his answers and what was reckoned are saved");
+        std::printf("%s: %d questions of the quiet months to June 1940, %d echoes.\n", land, put / 2, came);
+    }
+
     int far = 0;
     for (auto& r : c.rows) if (std::fabs(r.run / r.history - 1) > .20) { if (!far++) std::printf("More than 20 %% off the sources:"); std::printf(" %s %s %+.0f %%;", r.series.c_str(), monthName(r.from).c_str(), 100 * (r.run / r.history - 1)); }
     std::printf("\n%d checks passed, %d failed\n", passed, failed);

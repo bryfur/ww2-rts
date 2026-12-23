@@ -39,6 +39,14 @@ wait 2.5
 shot fr3
 click @build:away
 clear
+days 1972:00 no
+click @papers
+wait 0.4
+shot paper1
+key Escape
+wait 0.3
+days 5112:30 no
+shot came1
 days 5800:00 no
 expect came of it:
 expect finished: .*Division is ready

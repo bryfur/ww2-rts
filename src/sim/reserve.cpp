@@ -311,6 +311,8 @@ void Battle::keep(int index, std::vector<int> who) {
     for (int n : who) {
         for (Option& o : h.options) std::erase_if(o.tasks, [&](auto& t) { return t.first == n; });
         for (Task& t : battalions[size_t(n)].plan) t.his = false;       // what he told it before is done
+        Battalion& b = battalions[size_t(n)];                   // nor does it go to what its staff has laid on for tomorrow
+        for (size_t q = b.plan.size(); q-- > size_t(b.task + 1);) if (b.plan[q].by == index && !b.plan[q].home) b.plan.erase(b.plan.begin() + long(q));
     }
     h.kept = std::move(who);
 }

@@ -110,6 +110,7 @@ public:
     void update(app::View&, app::Game& g) override {
         front_ = g.front;
         if (back2_) back2_ = false, g.books = 1;
+        if (g.books == 3 && !tabs_.empty()) tab_ = tabs_.size() - 1, g.books = 2;               // the report is the last of them
         if (g.books == 2) g.books = 0, open_ = true, mine_ = false, grip_.clear(), stale_ = true;
         g.sheet = open_;
         if (!history_) return;
@@ -406,7 +407,7 @@ private:
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
-        if (war_ && front_) button(p, {r.x0 + 800 * s, y - 20 * s, r.x0 + 1010 * s, y + 10 * s}, "What we are building", true, kBlue, [this](float) { open_ = false, back2_ = true; });
+        if (war_ && front_) button(p, {r.x0 + 800 * s, y - 20 * s, r.x0 + 1010 * s, y + 10 * s}, "Back to the pages", true, kBlue, [this](float) { open_ = false, back2_ = true; });
     }
 
     void made(ui::Paint& p, Rect r) {

@@ -13,6 +13,7 @@
 #include "campaign/chancellery.hpp"
 #include "navy/layer/sea.hpp"
 #include "nation/build.hpp"
+#include <array>
 #include <unordered_map>
 #include <functional>
 #include <map>
@@ -378,23 +379,43 @@ private:
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 
-    // programmes.cpp: what we are building: the front page of the economy, E. The books themselves lie behind it (src/nation/layer)
-    struct Offer { nation::Work work; int day = -1, alone = -1; std::string takes; bool known = false; };
+    // economy.cpp: the economy in plain pages, E. What it lays before him is reckoned by the economy itself, a year run on with and without (nation::foresee), one matter in a
+    // picture. programmes.cpp: what he has begun, and what can be. The thirteen books lie behind it (src/nation/layer)
+    enum EcoPage : int { Overview, Equipment, Manpower, Divisions, Supplies, Works, kDesks };
+    struct Trial { std::function<int(nation::Economy&)> what; bool known = false, seen = false; int id = -1, day = -1, alone = -1; std::string takes; nation::Outlook then; };       // what: does it to a copy, and gives the id of a Work or -1
+    struct Lever {                                              // something he can have more or less of, in five steps; the middle one is what would hold without him
+        std::string id, title, note;
+        struct Key { std::string key; std::array<int, 5> per; std::array<int64_t, 5> value; };         // per: in a hundred of the plan; 0: `value` holds
+        std::vector<Key> keys;
+        std::array<const char*, 5> words = {"half as much", "a quarter less", "as the staff plans", "a third more", "three quarters more"};
+        int aim = -1;                                           // the line of kGains he is after: said first
+    };
     struct Programmes {
         bool open = false;
+        EcoPage page = Overview;
         int day = -1, war = -1;                                 // what the rest was reckoned for
         nation::Outlook as;                                     // a year ahead as things stand
         std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
-        std::vector<nation::Want> wants;
-        std::vector<Offer> offers;                              // one for each of these
-        std::vector<int> at;                                    // which of its kinds
+        std::map<std::string, Trial> trials;                    // what would come of one thing more
+        std::map<std::string, nation::Work> orders;             // on the table, not begun: with the number he has set
         std::vector<int> towns;
-        std::string said;
-        int top = 0;
+        int group = 6, kind = -1, shop = 2, top = 0;            // what is looked at on a page
+        std::map<int, int> model;                               // [group]: the design
     } works_;
     campaign::Country* booksOf(const app::Game&) const;         // his country's; null while nobody keeps them
     nation::Outlook ahead(const campaign::Country&, const nation::Economy&, int days) const;
     void worksOpen(app::Game&), worksSheet(Paint&, app::Game&), worksAnew(app::Game&), worksReckon(app::Game&);
+    bool worksKey(int key);
+    void turnTo(EcoPage page);
+    void changed() { works_.day = -1, weeksAt_ = -1; }          // something was ordered: all is reckoned anew
+    const Trial& trial(const std::string& id, std::function<int(nation::Economy&)> what);
+    void begunList(Paint&, app::Game&, Rect r);
+    void nib(Paint&, Rect r, int way, std::function<void()> click, const std::string& name, const char* hint);        // a small sign to press: -1 up, 1 down, 0 stop, 2 less, 3 more, 4 before, 5 next
+    std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
+    float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price
+    float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
+    static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
+    void overviewPage(Paint&, app::Game&, Rect), equipmentPage(Paint&, app::Game&, Rect), manpowerPage(Paint&, app::Game&, Rect), divisionsPage(Paint&, app::Game&, Rect), suppliesPage(Paint&, app::Game&, Rect), shopsPage(Paint&, app::Game&, Rect);
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date

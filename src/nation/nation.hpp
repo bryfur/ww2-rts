@@ -390,11 +390,15 @@ public:
     void settle(int code) { settled_.push_back(code); }
     // A dial has a value that would hold by itself, history's or that of his own plan, and what his answers from the desk make of it until a day: a value
     // of its own, or so many per cent, two answers one on top of the other. `policy` is what comes of both, today.
-    struct Answer { int32_t dial, until, percent, spare = 0; int64_t value, without; };        // percent 0: `value` holds. without: what would hold by itself; the same in all answers to one dial
+    struct Answer { int32_t dial, until, percent, step = 0; int64_t value, without; };        // percent 0: `value` holds. without: what would hold by itself; the same in all answers to one dial; step: of lean(), 0 for an answer from the desk
     void rule(const std::string& key, int64_t value);           // what would hold by itself is this from now on
     void sign(const Policy& p);                 // the plan he signs. What he changes in it is his from now on, and the answers to these dials are at an end
     void resume(const Policy& p);               // another plan altogether; the answers go on, on top of it
     void answer(const std::string& key, int percent, int64_t value, int until);
+    // His standing word on a page of the economy (src/ui/economy*.cpp): so many per cent of what would hold, or a value of its own (percent 0), until he takes it back
+    // (step 0). One for each dial; what the desk was answered goes on beside it. step: how he said it, for the page alone.
+    void lean(const std::string& key, int step, int percent, int64_t value = 0);
+    int leaning(const std::string& key) const;                  // that step; 0: he has said nothing
     void expire();                              // the answers whose day has come are at an end
     std::pair<int64_t, int64_t> dial(const std::string& key) const;                     // what holds today, and what would hold without his answers
     void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
@@ -424,6 +428,10 @@ public:
     bool running(int route) const { auto& r = data->routes[size_t(route)]; return (route_[size_t(route)] || (r.blockade && flow_[size_t(route)] > 0)) && day_ >= r.from && day_ < r.until; }
     int64_t builders() const { return workers(Build); }
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
+    int bombed(Shop s) const { return bombedShop_[s]; }         // thousandths of it out of action
+    int bombed(Plant p) const { return bombed_[p]; }
+    int64_t inTraining() const { int64_t n = 0; for (int64_t x : training_) n += x; return n; }          // called up in a war and not yet through their months; in peace recruits are with their divisions
+    int64_t inHospital() const { int64_t n = 0; for (int64_t x : hospital_) n += x; return n; }          // those who will come back
     int64_t moving() const;                     // floor being converted: earning nothing
     int64_t due(int design) const;              // pieces under construction, in thousandths
     int64_t civilians(int born) const;          // men of that year who could still be called up

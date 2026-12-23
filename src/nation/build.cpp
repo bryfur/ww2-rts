@@ -143,7 +143,9 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
         for (int i = 0; i < kDesigns; ++i) o.built[m][i] += k->built[i] - (m ? 0 : here.built[i]);
         for (int i = 0; i < kShells; ++i) o.shells[m] += k->shells[i] - (m ? 0 : here.shells[i]);
     }
-    if (!c.months().empty()) o.comfort = c.months().back().comfort, o.armed = c.months().back().armed;
+    if (!c.months().empty()) o.comfort = c.months().back().comfort, o.armed = c.months().back().armed, o.steel = c.months().back().made[Steel];
+    const Month end = c.now();
+    o.drilled = end.drilled, o.manned = end.manned, o.divisions = end.divisions, o.trained = c.trained(), o.soldiers = c.strength(Army), o.reserve = c.reserve(), o.officers = c.led(), o.petrol = c.stock(Petrol), o.arms = end.men[Arms] + end.women[Arms];
     return o;
 }
 std::vector<Demand> soon(const Files& f, const Economy& e, const Demand& lately, int days) {

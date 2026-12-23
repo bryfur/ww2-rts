@@ -1,0 +1,353 @@
+// Equipment, manpower, supplies and works: four pages of the economy (economy.cpp). Little of each: what there is, what is lacking, and what he can do about it with its price.
+#include "ui.hpp"
+#include "campaign/campaign.hpp"
+#include "sound/cue.hpp"
+#include "words.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace ui {
+using namespace nation;
+namespace {
+std::string about(int64_t n) { const int64_t u = n >= 20000 ? 1000 : n >= 2000 ? 100 : n >= 200 ? 10 : 1; return thousands((n + u / 2) / u * u); }
+std::string millions(int64_t n) { return n >= 1000000 ? say("%.1f million", double(n) / 1e6) : about(n); }
+int64_t nice(double v) { const double p = std::pow(10.0, std::floor(std::log10(std::max(v, 1.0)))), f = v / p; return int64_t(std::llround((f < 1.4 ? 1 : f < 3.2 ? 2 : f < 7 ? 5 : 10) * p)); }
+
+// The sorts of weapons as he looks at them. shop: whose steel; whole: they are all that shop makes, so there is nothing to shift within it. aim: the line of kGains (economy.cpp).
+struct Sort { const char* head; const char* name; const char* one; Kind a, b; Shop shop; bool whole; int aim; bool order; };
+const Sort kSorts[] = {
+    {"Infantry", "Rifles", "rifle", Rifle, Rifle, GunShop, false, 10, false}, {"", "Machine guns", "machine gun", MachineGun, MachineGun, GunShop, false, 9, false}, {"", "Mortars, infantry guns", "mortar", Mortar, InfantryGun, GunShop, false, 18, false},
+    {"Guns", "Field guns", "field gun", FieldGun, SiegeGun, GunShop, false, 1, true}, {"", "Anti-tank guns", "anti-tank gun", AntiTank, AntiTank, GunShop, false, 2, true}, {"", "Anti-aircraft guns", "anti-aircraft gun", FlakLight, FlakHeavy, GunShop, false, 3, true},
+    {"Vehicles", "Tanks", "tank", LightTank, TankHunter, TankShop, true, 0, true}, {"", "Lorries and tractors", "lorry", Tractor, Truck, TruckShop, true, 4, true},
+    {"Aircraft", "Fighters", "fighter", Fighter, Heavyfighter, PlaneShop, false, 5, true}, {"", "Bombers", "bomber", Bomber, DiveBomber, PlaneShop, false, 6, true}};
+constexpr int kSortCount = int(std::size(kSorts));
+bool of(const Sort& s, int kind) { return kind >= s.a && kind <= s.b; }
+const char* const kShopId[] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil"};
+}  // namespace
+
+// ---- Equipment ---------------------------------------------------------------------------------------------------
+void Ui::equipmentPage(Paint& p, app::Game& g, Rect r) {
+    campaign::Country* k = booksOf(g);
+    const Economy& eco = k->economy;
+    const Data& d = *k->files->data;
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.49f), wide = mid - 24 * s;
+    const Month* last = eco.months().empty() ? nullptr : &eco.months().back();
+    // Needed: what the divisions in the field are to have, those that are being made up, and the squadrons.
+    int64_t need[kKinds] = {}, have[kKinds] = {}, store[kKinds] = {}, made[kKinds] = {};
+    eco.establishment(need);
+    for (auto& f : eco.formations()) if (f.stage == Formation::Forming || f.stage == Formation::Refit) if (!(eco.peace() && d.types[size_t(f.type)].wave)) for (int i = 0; i < kKinds; ++i) need[i] += int64_t(d.patterns[size_t(f.pattern)].need[i]) * 1000;
+    need[Fighter] = d.get("squadrons_fighters") * 1000, need[Heavyfighter] = d.get("squadrons_heavy_fighters") * 1000, need[Bomber] = d.get("squadrons_bombers") * 1000, need[DiveBomber] = d.get("squadrons_dive_bombers") * 1000;
+    for (size_t i = 0; i < d.designs.size(); ++i) { const int q = d.designs[i].kind; have[q] += eco.fielded(int(i)), store[q] += eco.depot(int(i)), made[q] += last ? last->built[i] : 0; }
+    auto sum = [&](const int64_t* v, const Sort& q) { int64_t n = 0; for (int i = q.a; i <= q.b; ++i) n += v[i]; return n / 1000; };
+    works_.group = std::clamp(works_.group, 0, kSortCount - 1);
+
+    p.sign(r.x0 + 330 * s, r.y0 + 10 * s, "what the troops have", 12, kFaint, Right), p.sign(r.x0 + 420 * s, r.y0 + 10 * s, "in store", 12, kFaint, Right), p.sign(wide, r.y0 + 10 * s, "a month", 12, kFaint, Right);
+    float y = r.y0 + 16 * s;
+    for (int i = 0; i < kSortCount; ++i) {
+        const Sort& q = kSorts[i];
+        if (q.head[0]) y += 15 * s, p.sign(r.x0, y + 3 * s, q.head, 12, kFaint), p.t.box(r.x0 + 70 * s, y - 1 * s, wide, y - 1 * s + l, alpha(kRule, 0.8f)), y += 8 * s;
+        const Rect at{r.x0 - 8 * s, y, wide + 6 * s, y + 38 * s};
+        if (works_.group == i) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
+        const int64_t n = sum(need, q), h = sum(have, q);
+        const double share = n > 0 ? std::min(1.0, double(h) / double(n)) : 1;
+        const bool bad = share < 0.85;
+        p.type(r.x0, y + 24 * s, q.name, 15, works_.group == i ? kBlue : kInk);
+        const Rect bar{r.x0 + 210 * s, y + 13 * s, r.x0 + 330 * s, y + 25 * s};
+        p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f)), p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * float(share), bar.y1, bad ? kRed : alpha(kInk, 0.65f));
+        p.type(r.x0 + 420 * s, y + 24 * s, about(sum(store, q)), 14, kInk, Right), p.type(wide, y + 24 * s, last ? about(sum(made, q)) : "-", 14, kInk, Right);
+        hots_.push_back({at, [this, i] { works_.group = i, sound::play(sound::Cue::Paper); }, {}, say("equip:%d", i + 1)});
+        y += 39 * s;
+    }
+
+    // The one he looks at.
+    p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
+    const Sort& q = kSorts[works_.group];
+    const float x = mid + 6 * s, e = r.x1;
+    const int64_t n = sum(need, q), h = sum(have, q), st = sum(store, q), m = last ? sum(made, q) : 0;
+    y = r.y0 + 18 * s;
+    p.type(x, y, q.name, 20);
+    y += 20 * s;
+    const std::string say1 = n <= 0 ? "No division of ours is meant to have any." : h >= n ? "The troops have all they need." : "The troops have " + about(h) + " of " + about(n) + "." + (h + st >= n ? " The rest lies in store and is on its way." : m > 0 ? " At this rate the gap is closed in " + say("%d months.", int((n - h - st + m - 1) / m)) : "");
+    for (auto& t : p.wrap(say1, 13, e - x)) p.type(x, y, t, 13), y += 17 * s;
+    y += 6 * s;
+    std::vector<std::string> mix;
+    for (size_t i = 0; i < d.designs.size(); ++i) if (of(q, d.designs[i].kind) && !d.designs[i].abroad && eco.policy.mix[i] > 0) mix.push_back("mix." + d.designs[i].id);
+    const std::string shop = kShopId[q.shop];
+    if (!q.whole && !mix.empty()) y += leverRow(p, g, x, y, e, leverOf("mix:" + std::to_string(works_.group), q.shop == PlaneShop ? "Out of the aircraft works" : "Out of the gun works", mix, q.aim)) + 6 * s;
+    y += leverRow(p, g, x, y, e, leverOf("steel:" + shop, std::string("Steel and halls for the ") + (q.shop == GunShop ? "gun works" : q.shop == TankShop ? "tank works" : q.shop == TruckShop ? "lorry works" : "aircraft works"), {"steel." + shop, "floor." + shop}, q.aim)) + 8 * s;
+
+    // Its models: what is made of each, an order of one that goes before the others, and the change to it.
+    std::vector<int> models;
+    for (size_t i = 0; i < d.designs.size(); ++i) if (const Design& v = d.designs[i]; of(q, v.kind) && !v.abroad && v.from <= eco.today() && (eco.policy.mix[i] > 0 || (last && last->built[i] > 0) || v.from > eco.today() - 730)) models.push_back(int(i));
+    std::stable_sort(models.begin(), models.end(), [&](int a, int b) { return (last ? last->built[a] : 0) > (last ? last->built[b] : 0); });
+    if (models.size() > 5) models.resize(5);
+    if (models.empty()) { p.sign(x, y + 14 * s, "The works make none of them today.", 13, kFaint); return; }
+    p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 4 * s;
+    p.sign(e - 86 * s, y + 11 * s, "there are", 11.5f, kFaint, Right), p.sign(e, y + 11 * s, "a month", 11.5f, kFaint, Right), p.sign(x, y + 11 * s, models.size() > 1 ? "Models: choose one" : "Model", 11.5f, kFaint), y += 14 * s;
+    int& chosen = works_.model.try_emplace(works_.group, models[0]).first->second;
+    if (std::find(models.begin(), models.end(), chosen) == models.end()) chosen = models[0];
+    for (int i : models) {
+        const Rect at{x - 6 * s, y, e + 4 * s, y + 21 * s};
+        if (i == chosen) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.1f)); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.05f));
+        p.type(x, y + 15 * s, fits(p, d.designs[size_t(i)].name, 13.5f, e - 170 * s - x, true), 13.5f, i == chosen ? kBlue : kInk);
+        p.type(e - 86 * s, y + 15 * s, about((eco.depot(i) + eco.fielded(i)) / 1000), 13, kInk, Right), p.type(e, y + 15 * s, last ? about(last->built[i] / 1000) : "-", 13, kInk, Right);
+        hots_.push_back({at, [this, i, group = works_.group] { works_.model[group] = i, sound::play(sound::Cue::Paper); }, {}, "model:" + d.designs[size_t(i)].id});
+        y += 22 * s;
+    }
+    y += 6 * s;
+    if (q.order) {
+        Work w;
+        w.kind = Work::Pieces, w.what = chosen;
+        const int64_t month = std::max<int64_t>(last ? last->built[chosen] / 1000 : 0, m / 8);
+        w.amount = std::max<int64_t>(nice(double(month) * 4), q.shop == TruckShop ? 2000 : 100) * 1000;
+        y += orderRow(p, g, x, y, e, "arms", w, "Order") + 4 * s;
+    }
+    // To make this one instead of the others of its sort in the same works.
+    std::vector<std::pair<std::string, int>> others;
+    int64_t all = 0;
+    for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].shop == q.shop && d.designs[i].kind == d.designs[size_t(chosen)].kind && eco.policy.mix[i] > 0) { all += eco.policy.mix[i]; if (int(i) != chosen) others.push_back({"mix." + d.designs[i].id, 0}); }
+    if (!others.empty() && y < r.y1 - 40 * s) {
+        const std::string id = "mix." + d.designs[size_t(chosen)].id;
+        const Trial& t = trial("change:" + id, [others, id, all](Economy& c) { for (auto& o : others) c.lean(o.first, 1, 0, 0); c.lean(id, 5, 0, all); return -1; });
+        std::string text = "...";
+        if (t.known) {
+            int64_t mine = t.then.built[11][chosen] - works_.as.built[11][chosen], rest = 0;
+            for (size_t i = 0; i < d.designs.size(); ++i) if (int(i) != chosen && d.designs[i].kind == d.designs[size_t(chosen)].kind) rest += t.then.built[11][i] - works_.as.built[11][i];
+            text = "In a year " + about(std::llabs(mine / 1000)) + (mine >= 0 ? " more of it, " : " fewer of it, ") + about(std::llabs(rest / 1000)) + (rest <= 0 ? " fewer of the others. " : " more of the others. ") + "The works are laid out anew: two idle months.";
+        }
+        const Rect go{e - 104 * s, y, e, y + 22 * s};
+        button(p, go, "Make only this", 0, false, [this, k, others, id, all, &g] { for (auto& o : others) k->economy.lean(o.first, 1, 0, 0); k->economy.lean(id, 5, 0, all); changed(), g.report("economy: only " + id), sound::play(sound::Cue::Stamp); }, kRed, "change:go");
+        float ty = y + 14 * s;
+        for (auto& w : p.wrap(text, 12, go.x0 - x - 10 * s)) p.type(x, ty, w, 12, kInk), ty += 15 * s;
+        y = std::max(ty, go.y1 + 8 * s);
+    } else if (eco.leaning("mix." + d.designs[size_t(chosen)].id) == 5 && y < r.y1 - 26 * s) {
+        p.sign(x, y + 14 * s, "The works make only this one, by your word.", 12.5f, kBlue);
+        button(p, {e - 104 * s, y, e, y + 22 * s}, "As planned", 0, false, [this, k, &d, kind = d.designs[size_t(chosen)].kind] { for (auto& v : d.designs) if (v.kind == kind) k->economy.lean("mix." + v.id, 0, 0); changed(), sound::play(sound::Cue::Pencil); }, kInk, "change:back");
+    }
+}
+
+// ---- Manpower ----------------------------------------------------------------------------------------------------
+void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
+    campaign::Country* k = booksOf(g);
+    const Economy& eco = k->economy;
+    const Data& d = *k->files->data;
+    const float s = p.s, l = std::max(1.0f, s);
+    const Month now = eco.now();
+    const Date t = dateOf(eco.today());
+    const bool peace = eco.peace();
+    int64_t dead = now.dead, all[kPools] = {}, whole = 0, forces = 0;
+    for (auto& m : eco.months()) dead += m.dead;
+    for (int i = 0; i < kPools; ++i) whole += all[i] = now.men[i] + now.women[i];
+    for (int i = 0; i < kServices; ++i) forces += eco.strength(Service(i));
+    // Six figures he should know, in one row.
+    struct Box { std::string number, what; bool bad = false; };
+    std::vector<Box> top;
+    top.push_back({about(eco.trained()), now.lacking > eco.trained() ? "trained and free. The divisions lack " + about(now.lacking) : "trained and free", now.lacking > eco.trained()});
+    if (peace) top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), "are called up each October"});
+    else top.push_back({about(eco.inTraining()), "are being trained"});
+    if (peace) top.push_back({millions(eco.reserve()), "have served or were taught, and are at home"});
+    else top.push_back({about(eco.inHospital()), "wounded who will come back"});
+    if (dead > 0) top.push_back({about(dead), "dead, missing or taken prisoner", true});
+    const int turn = t.year - 20;                               // twenty this year
+    top.push_back({about(eco.civilians(turn)), "turn twenty this year and are not called up yet"});
+    top.push_back({millions(eco.strength(Army)), "with the army"});
+    const float bw = (r.x1 - r.x0) / float(top.size());
+    for (size_t i = 0; i < top.size(); ++i) {
+        const float x = r.x0 + bw * float(i);
+        if (i) p.t.box(x - 10 * s, r.y0 + 4 * s, x - 10 * s + l, r.y0 + 58 * s, alpha(kRule, 0.9f));
+        p.type(x, r.y0 + 26 * s, top[i].number, 23, top[i].bad ? kRed : kInk);
+        float y = r.y0 + 42 * s;
+        for (auto& w : p.wrap(top[i].what, 11.5f, bw - 20 * s)) p.type(x, y, w, 11.5f, kFaint), y += 13 * s;
+    }
+    // Where our people work, one bar.
+    float y = r.y0 + 84 * s;
+    p.type(r.x0, y, "Where they are", 15);
+    y += 9 * s;
+    struct Part { const char* name; int64_t n; uint32_t c; };
+    const Part parts[] = {{"Farms", all[Farm], rgb(0x8a9a5b)}, {"Mines, steel, chemicals", all[nation::Base], rgb(0x6d6a66)}, {"Arms and machines", all[Arms], rgb(0xa8743d)}, {"Building", all[Build], rgb(0xb7a27a)}, {"Railways", all[Transport], rgb(0x7f8fa3)}, {"Shops, offices, other trades", all[Civil], rgb(0xcbb98f)}, {"Forces", forces, kBlue}};
+    whole += forces;
+    float x = r.x0;
+    for (auto& q : parts) {
+        const float w = (r.x1 - r.x0) * float(double(q.n) / double(std::max<int64_t>(1, whole)));
+        const Rect at{x, y, x + w, y + 20 * s};
+        p.t.box(at.x0, at.y0, at.x1 - l, at.y1, q.c);
+        if (over(at)) hint_ = std::string(q.name) + ": " + millions(q.n);
+        hots_.push_back({at, {}, {}, ""});
+        const std::string name = fits(p, q.name, 11.5f, w - 6 * s);
+        if (w > 34 * s) p.sign(x + 2 * s, y + 33 * s, name, 11.5f, kInk), p.sign(x + 2 * s, y + 46 * s, fits(p, say("%.1f m", double(q.n) / 1e6), 11.5f, w), 11.5f, kFaint);
+        x += w;
+    }
+    y += 66 * s;
+
+    // What he can do.
+    p.type(r.x0, y + 6 * s, "What we can do about it", 18), y += 18 * s;
+    std::vector<Lever> can;
+    if (peace) {
+        can.push_back(leverOf("callup", "Called up each October", {"callup.army"}, 13));
+        Lever term;
+        term.id = "term", term.title = "Time with the colours", term.aim = 13;
+        const int64_t plan = eco.dial("term").second;
+        term.keys = {{"term", {0, 0, 100, 0, 0}, {std::max<int64_t>(6, plan - 6), std::max<int64_t>(6, plan - 3), plan, std::min<int64_t>(36, plan + 6), std::min<int64_t>(36, plan + 12)}}};
+        static std::string words[5];                            // the words of a lever are pointers: these live on
+        for (int i = 0; i < 5; ++i) words[i] = say("%d months", int(term.keys[0].value[size_t(i)])), term.words[size_t(i)] = words[i].c_str();
+        can.push_back(term);
+        Lever courses;
+        courses.id = "courses", courses.title = "Ten weeks' course for men who never served", courses.aim = 15;
+        const int64_t now_ = eco.dial("courses").second;
+        courses.keys = {{"courses", {0, 0, 100, 0, 0}, {std::max<int64_t>(0, now_ - 20000), std::max<int64_t>(0, now_ - 10000), now_, now_ + 10000, now_ + 20000}}};
+        static std::string many[5];
+        for (int i = 0; i < 5; ++i) many[i] = courses.keys[0].value[size_t(i)] ? thousands(courses.keys[0].value[size_t(i)]) + " a month" : "none", courses.words[size_t(i)] = many[i].c_str();
+        can.push_back(courses);
+        can.push_back(leverOf("cadets", "Cadets taken in, to be officers in two years", {"cadets"}, -1));
+    } else {
+        can.push_back(leverOf("callup", "Called up for the army each month", {"callup.army"}, 13));
+        Lever years;
+        years.id = "classes", years.title = "Who can be called up", years.aim = 13;
+        const int64_t old = eco.dial("oldest").second, young = eco.dial("youngest").second;
+        years.keys = {{"oldest", {0, 0, 100, 0, 0}, {old + 6, old + 3, old, old - 3, old - 6}}, {"youngest", {0, 0, 100, 0, 0}, {young - 1, young, young, young, young + 1}}};
+        static std::string ages[5];
+        for (int i = 0; i < 5; ++i) ages[i] = say("%d to %d years old", std::max(17, t.year - int(years.keys[1].value[size_t(i)])), t.year - int(years.keys[0].value[size_t(i)])), years.words[size_t(i)] = ages[i].c_str();
+        can.push_back(years);
+        Lever skilled;
+        skilled.id = "protect", skilled.title = "Skilled men kept at their work", skilled.aim = 16;
+        const int64_t kept = eco.dial("protect").second;
+        skilled.keys = {{"protect", {0, 0, 100, 0, 0}, {std::max<int64_t>(0, kept - 300), std::max<int64_t>(0, kept - 150), kept, std::min<int64_t>(1000, kept + 100), std::min<int64_t>(1000, kept + 200)}}};
+        static std::string part[5];
+        for (int i = 0; i < 5; ++i) part[i] = say("%d in a hundred", int(skilled.keys[0].value[size_t(i)] / 10)), skilled.words[size_t(i)] = part[i].c_str();
+        can.push_back(skilled);
+        can.push_back(leverOf("comb", "Moved from shops and offices to the works", {"comb"}, 16));
+    }
+    const float half = (r.x1 - r.x0) / 2;
+    for (size_t i = 0; i < can.size(); ++i) {
+        const float cx = r.x0 + (i % 2 ? half + 16 * s : 0), cy = y + float(i / 2) * 112 * s;
+        p.t.box(cx, cy, cx + half - 16 * s, cy + l, alpha(kRule, 0.9f));
+        leverRow(p, g, cx, cy + 6 * s, cx + half - 16 * s, can[i]);
+    }
+    // Whose men these are.
+    const std::string land = d.names.land;
+    float fy = r.y1 - 22 * s;
+    const std::string whose = "Counted are " + the(land) + "'s own people and those of lands joined to it, men and women. " + (d.names.german ? "Foreign workers, forced workers and prisoners are not among them and are nobody's to order here; the monthly report tells of them." : "Workers from other lands and the empire are not among them.");
+    for (auto& w : p.wrap(whose, 11.5f, r.x1 - r.x0 - 130 * s)) p.type(r.x0, fy, w, 11.5f, kFaint), fy += 14 * s;
+    button(p, {r.x1 - 110 * s, r.y1 - 32 * s, r.x1, r.y1 - 8 * s}, "The report", 0, false, [this, &g] { works_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "men:report");
+}
+
+// ---- Supplies -----------------------------------------------------------------------------------------------------
+void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
+    campaign::Country* k = booksOf(g);
+    const Economy& eco = k->economy;
+    const Data& d = *k->files->data;
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor((r.x0 + r.x1) / 2), left = mid - 22 * s, x2 = mid + 6 * s;
+    const Month* last = eco.months().empty() ? nullptr : &eco.months().back();
+    p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
+    auto store = [&](float x, float y, float e, const char* name, double share, const std::string& text) {
+        const bool bad = share >= 0 && share < 0.35;
+        p.type(x, y + 14 * s, name, 16, bad ? kRed : kInk);
+        const Rect bar{x + 150 * s, y + 4 * s, e, y + 16 * s};
+        p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f));
+        if (share > 0) p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * float(std::min(1.0, share)), bar.y1, bad ? kRed : alpha(kInk, 0.65f));
+        p.sign(x + 150 * s, y + 31 * s, fits(p, text, 12.5f, e - x - 150 * s), 12.5f, kInk);
+    };
+    float y = r.y0 + 16 * s;
+    p.type(r.x0, y, "Fuel", 18), p.sign(left, y, "bars: half a year of last month's use", 12, kFaint, Right), y += 12 * s;
+    for (Mat m : {Petrol, Diesel, Avgas, FuelOil}) {
+        static const char* const names[] = {"Aviation spirit", "Petrol", "Diesel oil", "Fuel oil"};
+        const double days = last && last->used[m] > 0 ? double(eco.stock(m)) * last->days / double(last->used[m]) : -1;
+        store(r.x0, y, left, names[m - Avgas], days < 0 ? -1 : days / 180, thousands(eco.stock(m) / 1000000 * 1000) + " t" + (days < 0 ? "" : days > 700 ? ", for years" : say(", for %d days", int(days))) + (last ? ". Made and bought " + about((last->made[m] + last->imported[m]) / 1000) + ", used " + about(last->used[m] / 1000) : ""));
+        y += 44 * s;
+    }
+    y += 6 * s;
+    Lever home = leverOf("petrol", "For farms and lorries at home", {"fuel.petrol.civil", "fuel.diesel.civil"}, -1);
+    y += leverRow(p, g, r.x0, y, left, home) + 8 * s;
+    if (last && last->made[Avgas] > 0 && eco.policy.avgas > 0) {
+        Lever spirit = leverOf("avgas", "Synthetic oil made as aviation spirit", {"avgas"}, -1);
+        spirit.note = "What is not made as spirit is petrol and diesel oil.";
+        y += leverRow(p, g, r.x0, y, left, spirit) + 8 * s;
+    }
+
+    y = r.y0 + 16 * s;
+    int64_t shells = 0, fired = 0, wanted = 0, made = 0, load = 0;
+    for (int i = 0; i < kShells; ++i) shells += eco.shells(Shell(i)), fired += last ? last->fired[i] : 0, wanted += last ? last->shellsAsked[i] : 0, made += last ? last->shells[i] : 0;
+    for (auto& u : g.war->units) if (u.nation == g.nation && !u.gone_()) load += campaign::shellLoad(g.war->types[size_t(u.type)]);
+    p.type(x2, y, "Shells", 18), y += 12 * s;
+    const double fills = double(shells) / double(std::max<int64_t>(1, load)), lasts = fired > 0 && last ? double(shells) * last->days / double(fired) : 1e9;
+    store(x2, y, r.x1, "In store", !eco.peace() && fired > 0 ? lasts / 120 : fills / 15, thousands(shells / 1000000 * 1000) + " t. " + (eco.peace() || !fired ? say("Fills every division's columns %d times", int(fills)) : lasts > 700 ? std::string("Enough for years like last month") : say("For %d days like last month's", int(lasts))) + (last ? ". Made " + about(made / 1000) + " a month" : ""));
+    y += 42 * s;
+    if (!eco.peace() && wanted > 0) p.sign(x2, y, say("The guns get %d in a hundred of what they ask for.", int(fired * 100 / wanted)), 12.5f, fired * 100 < wanted * 80 ? kRed : kInk), y += 8 * s;
+    auto order = [&](Work::Kind kind, int what, int64_t amount, const std::string& id) { Work w; w.kind = kind, w.what = what, w.amount = amount; y += orderRow(p, g, x2, y, r.x1, id, w, "Order") + 4 * s; };
+    order(Work::Store, 0, std::max<int64_t>(20, nice(double(made) * 1.5 / 1e6)) * 1000000, "shells");
+    y += leverRow(p, g, x2, y, r.x1, leverOf("steel:ammo", "Steel and halls for shells", {"steel.ammo", "floor.ammo"}, 11)) + 8 * s;
+    auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && d.designs[i].from <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
+    p.t.box(x2, y, r.x1, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+    p.type(x2, y, "Railway and lorries", 18), y += 12 * s;
+    const double carried = last && last->railWant > 0 ? double(last->railDone) / last->railWant : -1;
+    store(x2, y, r.x1, "The railway", carried, carried < 0 ? "Known when the first month is over." : carried > 0.995 ? "Carries all there is to carry." : say("Carries %d in a hundred of what waits for wagons.", int(carried * 100)));
+    y += 42 * s;
+    if (const int w = design(Wagon); w >= 0) order(Work::Pieces, w, std::max<int64_t>(1000, nice(double(last ? last->built[w] / 1000 : 0) * 5)) * 1000, "wagons");
+    if (const int w = design(Truck); w >= 0) order(Work::Pieces, w, std::max<int64_t>(2000, nice(double(last ? last->built[w] / 1000 : 0) * 5)) * 1000, "lorries");
+}
+
+// ---- Works ---------------------------------------------------------------------------------------------------------
+void Ui::shopsPage(Paint& p, app::Game& g, Rect r) {
+    campaign::Country* k = booksOf(g);
+    const Economy& eco = k->economy;
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.52f), wide = mid - 24 * s;
+    const Month* last = eco.months().empty() ? nullptr : &eco.months().back();
+    static const char* const names[kShops] = {"Shells", "Guns", "Tanks", "Lorries", "Aircraft", "Shipyards", "Railway works", "Goods for all"};
+    static const char* const full[kShops] = {"Ammunition works", "Gun works", "Tank works", "Lorry works", "Aircraft works", "Shipyards", "Railway works", "Works for civil goods"};
+    int64_t most = 1, all = 0;
+    for (int i = 0; i < kShops; ++i) most = std::max(most, eco.shopFloor(Shop(i))), all += eco.shopFloor(Shop(i));
+    p.sign(r.x0 + 330 * s, r.y0 + 10 * s, "how large they are", 12, kFaint, Right), p.sign(wide, r.y0 + 10 * s, "held back by", 12, kFaint, Right);
+    float y = r.y0 + 18 * s;
+    works_.shop = std::clamp(works_.shop, 0, kShops - 1);
+    for (int i = 0; i < kShops; ++i) {
+        const Rect at{r.x0 - 8 * s, y, wide + 6 * s, y + 46 * s};
+        if (works_.shop == i) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
+        p.type(r.x0, y + 28 * s, names[i], 15.5f, works_.shop == i ? kBlue : kInk);
+        const Rect bar{r.x0 + 150 * s, y + 15 * s, r.x0 + 330 * s, y + 31 * s};
+        const float len = (bar.x1 - bar.x0) * float(double(eco.shopFloor(Shop(i))) / double(most)), hurt = len * float(eco.bombed(Shop(i))) / 1000;
+        p.t.box(bar.x0, bar.y0, bar.x0 + len, bar.y1, alpha(kInk, 0.65f));
+        if (hurt > 0) p.t.box(bar.x0 + len - hurt, bar.y0, bar.x0 + len, bar.y1, kRed);
+        const Limit by = last ? last->tightest(Shop(i)) : ByFloor;
+        p.type(wide, y + 28 * s, !last ? "-" : by == ByFloor ? "their size" : by == ByOrders ? "nothing on order" : kLimitName[by], 13.5f, last && by == ByFloor ? kBlue : kInk, Right);
+        hots_.push_back({at, [this, i] { works_.shop = i, sound::play(sound::Cue::Paper); }, {}, say("shop:%d", i + 1)});
+        y += 48 * s;
+    }
+    y += 16 * s;
+    // What the bombers have done, to works and shops together.
+    std::string hurt;
+    static const char* const plant[kPlants] = {"the coal mines", "the ore mines", "the steelworks", "the synthetic oil works", "the refineries", "the rubber works", "the smelters", "the powder works"};
+    for (int i = 0; i < kShops; ++i) if (const int n = eco.bombed(Shop(i)) / 10) { std::string w = full[i]; w[0] = char(std::tolower(w[0])); hurt += (hurt.empty() ? "" : ", ") + ("the " + w) + say(" (%d in a hundred)", n); }
+    for (int i = 0; i < kPlants; ++i) if (const int n = eco.bombed(Plant(i)) / 10) hurt += (hurt.empty() ? "" : ", ") + std::string(plant[i]) + say(" (%d in a hundred)", n);
+    p.type(r.x0, y, "Bombed", 15, hurt.empty() ? kFaint : kRed), y += 18 * s;
+    for (auto& t : p.wrap(hurt.empty() ? "Nothing stands still because of bombs." : "Standing still: " + hurt + say(". They are repaired as they are hit, %d in a hundred of the damage every day.", std::max(1, int(eco.data->get("bomb_repair") / 10))), 12.5f, wide - r.x0)) p.type(r.x0, y, t, 12.5f, hurt.empty() ? kFaint : kInk), y += 16 * s;
+
+    p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
+    const float x = mid + 6 * s, e = r.x1;
+    const Shop shop = Shop(works_.shop);
+    y = r.y0 + 18 * s;
+    p.type(x, y, full[shop], 20), y += 20 * s;
+    const Limit by = last ? last->tightest(shop) : ByFloor;
+    std::string text = say("%d in a hundred of our metal works. ", int(eco.shopFloor(shop) * 100 / std::max<int64_t>(1, all)));
+    if (last) text += by == ByFloor ? "They work all they can: larger works would make more." : by == ByOrders ? "There is nothing more on order for them." : std::string("They could make more: they lack ") + kLimitName[by] + ". Larger works would not help.";
+    for (auto& t : p.wrap(text, 13, e - x)) p.type(x, y, t, 13), y += 17 * s;
+    y += 10 * s;
+    if (shop != CivilShop && shop != Shipyard && shop != RailShop && eco.shopFloor(shop) > 0) {
+        Work w;
+        w.kind = Work::Floor, w.what = shop, w.amount = eco.shopFloor(shop) / 10;
+        y += orderRow(p, g, x, y, e, "floor", w, "Build") + 14 * s;
+    }
+    static const int aim[kShops] = {11, 1, 0, 4, 5, 7, 8, -1};
+    y += leverRow(p, g, x, y, e, leverOf(std::string("steel:") + kShopId[shop], "Their share of the steel and the halls", {std::string("steel.") + kShopId[shop], std::string("floor.") + kShopId[shop]}, aim[shop])) + 16 * s;
+    p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+    p.type(x, y, "Where the steel goes", 15), y += 10 * s;
+    int64_t steel = 0, top = 1;
+    for (int i = 0; i < kUses; ++i) steel += eco.policy.steel[i], top = std::max<int64_t>(top, eco.policy.steel[i]);
+    for (int i = 0; i < kUses; ++i) {
+        p.sign(x, y + 12 * s, i < kShops ? names[i] : i == ForBuilding ? "Building" : "Exports", 12.5f, i == shop ? kBlue : kInk);
+        const Rect bar{x + 120 * s, y + 3 * s, e - 50 * s, y + 13 * s};
+        p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * float(double(eco.policy.steel[i]) / double(top)), bar.y1, i == shop ? kBlue : alpha(kInk, 0.5f));
+        p.sign(e, y + 12 * s, say("%d %%", int(std::lround(double(eco.policy.steel[i]) * 100 / double(std::max<int64_t>(1, steel))))), 12.5f, kInk, Right);
+        y += 18 * s;
+    }
+}
+}  // namespace ui

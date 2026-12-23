@@ -15,6 +15,8 @@ struct Outlook {
     int first = 0;                                              // the month of the first of these; each holds what was made to its end, from the day we looked
     int64_t built[kMonths][kDesigns] = {}, shells[kMonths] = {};       // thousandths of a piece and kilograms
     int comfort = 0, armed = 0;                                 // in the last month, thousandths
+    int drilled = 0, manned = 0, divisions = 0;                 // the same; and how many stand
+    int64_t trained = 0, soldiers = 0, reserve = 0, officers = 0, steel = 0, petrol = 0, arms = 0;      // on the last day: men waiting to be sent out, with the army, of the reserve; thousandths of the officers it needs; steel of the last month; petrol in store; hands in the arms works
     int day(int id) const { for (auto& w : works) if (w.id == id) return w.day; return -1; }
 };
 Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily);        // of each day; the last goes on

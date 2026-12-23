@@ -1395,8 +1395,22 @@ void Economy::answer(const std::string& key, int percent, int64_t value, int unt
     if (i < 0) return;
     int64_t without = ::nation::list(policy, *data)[size_t(i)].second;
     for (auto& a : his_) if (a.dial == i) without = a.without;
-    if (!percent) std::erase_if(his_, [&](auto& a) { return a.dial == i && !a.percent; });        // a second answer takes the place of the first
+    if (!percent) std::erase_if(his_, [&](auto& a) { return a.dial == i && !a.percent && !a.step; });        // a second answer takes the place of the first
     his_.push_back({i, until, percent, 0, value, without}), weigh(i);
+}
+void Economy::lean(const std::string& key, int step, int percent, int64_t value) {
+    const int i = placeOf(policy, *data, key);
+    if (i < 0) return;
+    int64_t without = ::nation::list(policy, *data)[size_t(i)].second;
+    for (auto& a : his_) if (a.dial == i) without = a.without;
+    std::erase_if(his_, [&](auto& a) { return a.dial == i && a.step; });
+    if (step) his_.push_back({i, 1 << 30, percent, step, value, without});
+    if (std::any_of(his_.begin(), his_.end(), [&](auto& a) { return a.dial == i; })) weigh(i); else set(policy, *data, key, without);
+}
+int Economy::leaning(const std::string& key) const {
+    const int i = his_.empty() ? -1 : placeOf(policy, *data, key);
+    for (auto& a : his_) if (a.dial == i && a.step) return a.step;
+    return 0;
 }
 void Economy::expire() {
     for (size_t k = 0; k < his_.size();) {

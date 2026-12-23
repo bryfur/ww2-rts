@@ -266,7 +266,7 @@ public:
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
     bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
-    int books = 0;                                              // asked for: 1 the front page of the economy, which the interface draws; 2 the books behind it, which are src/nation/layer's
+    int books = 0;                                              // asked for: 1 the pages of the economy, which the interface draws; 2 the books behind them, which are src/nation/layer's; 3 the same, open at the report
     bool sheet = false;                                         // a paper covers the map: the keys do not move it
     // The war above the battles. The campaign layer runs it and sets this; null without one. The player's orders go straight to it.
     campaign::Campaign* war = nullptr;

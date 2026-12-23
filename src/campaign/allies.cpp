@@ -361,7 +361,7 @@ std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if 
 // ---- What the ally asks ------------------------------------------------------------------------------------------------
 bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const {
     auto no = [&](const std::string& t) { if (why) *why = t; return false; };
-    if (!player || !sends || !sea || !ally || ally >= kNations || ally == player || !friends(player, ally) || !(nations[ally].foes & nations[player].foes) || nations[ally].fallen || nations[player].fallen || seat(ally) < 0) return no("There is nobody to ask.");
+    if (!player || !overSea || !sea || !ally || ally >= kNations || ally == player || !friends(player, ally) || !(nations[ally].foes & nations[player].foes) || nations[ally].fallen || nations[player].fallen || seat(ally) < 0) return no("There is nobody to ask.");
     if (what != Overseas::More && what != Overseas::Place) return no("There is no such request.");
     const Overseas* f = force(ally, player);
     if (what == Overseas::Place && (!f || f->hq < 0 || under_[size_t(f->hq)].empty())) return no("They have nobody here to stand there.");

@@ -131,6 +131,12 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
 
 bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation))); }
 
+bool Campaign::ordered(const Hq& q) const { return painted(q) || (q.held && q.orderIn >= 0 && q.level <= 2 && q.order.stance == Stance::Hold && (q.order.against || (!q.order.line.empty() && !war(q.nation)))); }
+bool Campaign::ownFront(const Unit& u, int h) const {
+    for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (painted(hqs[size_t(k)])) return true;
+    return false;
+}
+
 bool Campaign::mans(int h, const Unit& u) const {
     for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return false;        // that corps has its own order, or a course, or is asking for one
     return !u.dismissed && !types[size_t(u.type)].local;
@@ -215,7 +221,7 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
     for (size_t k = 0; k < staffs.size(); ++k) {
         Hq& q = hqs[size_t(staffs[k])];
         who += (!k ? "" : k + 1 == staffs.size() ? " and " : ", ") + q.name;
-        for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; u.post >= 0 || u.spare) {
+        for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, staffs[k])) {
             u.post = -1, u.spare = false;
             if (!u.held && u.inField() && u.train == Rail::None && u.state != State::Mobilising) send(u, Mission::Hold, u.cell, 2, true);
         }
@@ -262,12 +268,10 @@ void Campaign::man(const std::vector<int>& staffs) {
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!mans(h, u)) {
-            bool other = false;                                 // his corps holds a front of its own: that has given him his post, and it is not this one's to take
-            for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8 && !other; k = hqs[size_t(k)].parent, ++n) other = painted(hqs[size_t(k)]);
-            if (!other || u.dismissed) u.post = -1, u.spare = false;
+            if (!ownFront(u, h) || u.dismissed) u.post = -1, u.spare = false;
             continue;
         }
-        const bool cadre_ = me == player && !war(me) && u.home && u.peace > 0 && u.state == State::Mobilising;           // in its barracks, in peace: it goes as it is. station.cpp
+        const bool cadre_ = me == player && !war(me) && u.home && u.peace > 0 && u.state == State::Mobilising && !turning(u);           // in its barracks, in peace: it goes as it is. station.cpp
         if (!land.empty() && !land[size_t(u.cell)]) { u.post = -1, u.spare = false; continue; }
         if (!war(me) && u.lodged) { u.post = -1, u.spare = false; continue; }          // he has given it a garrison elsewhere
         if (!u.inField() || (u.state == State::Mobilising && !cadre_) || u.held || u.train != Rail::None) { if (comes(u)) all.push_back({i, h}); continue; }

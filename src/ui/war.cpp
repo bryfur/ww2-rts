@@ -58,7 +58,7 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
         const std::string home_ = u.district >= 0 && u.bound < 0 ? " Its own garrison is " + c.place(u.district) + "." : "", called = u.ready < Campaign::kNever ? " Its reservists come by " + dateOf(u.ready / 24) + "." : "";
         if (u.bound >= 0 && u.home) return "In garrison " + here + ". Leaves for " + c.place(u.bound) + " on " + dateOf(u.leaves / 24) + "." + called;
         if (u.bound >= 0) return "On its way to a new garrison, " + c.place(u.bound) + "." + called;
-        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + ", with the men of peace." + home_ + called;
+        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + (u.parts && u.men > u.peace ? ", with its reservists until " + dateOf(u.parts / 24) + "." : std::string(", with the men of peace.")) + home_ + called;
     }
     if (u.state == State::Mobilising) return "Mobilising " + here + (u.ready > c.hour ? ", ready on " + dateOf(u.ready / 24) : "") + ".";
     if (u.state == State::Routed) s = "In flight " + here + ".";

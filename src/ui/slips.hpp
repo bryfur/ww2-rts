@@ -11,24 +11,35 @@
 #include <vector>
 
 namespace ui {
-// What comes before him, and when. The one table for slips, news and "run on": whoever tells him something looks here how much it matters to him.
-//   Stops   at once, and the clock stands
-//   Waits   with the evening's reports, all that waits together: class Evening
+// What comes before him, and when. The one table for slips, news and "run on": whoever tells him something asks here how much it matters to him, by what has happened and not by the
+// kind of event it came as: matterOf() in quiet.hpp. The same at every speed of the clock and under "run on".
+//   Stops   within the hour it lies before him, and the clock stands
+//   Waits   with the evening's reports, all that waits together: class Evening. "Run on" stops when that slip comes, and not before
+//   Told    a slip, and the clock goes on; "run on" stops
 //   Noted   in the diary or under its button. It stops nothing, "run on" neither
-enum class Heed : unsigned char { Noted, Waits, Stops };
-enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, Gathering, ArmyAsks, HeldUp, NewDivisions, QuietFront, Raid, PatrolNews, DivisionReady, StrangersArmy, AllyComes, AllyLeaves, kAll };
+// Whether it holds is looked at in every game that a script plays: Ui::audit().
+enum class Heed : unsigned char { Noted, Told, Waits, Stops };
+enum class Matter : unsigned char { WarOnUs, StatePaper, CapitalFalls, CountryFalls, AimDecided, ShutIn, FrontGone, Gathering, FlankBare, WayOpen, AttackStands, ArmyAsks, HeldUp, PocketBeside, NewDivisions, QuietFront, FrontThin, OwnRaid, ThinPlace, Raid, PatrolNews, DivisionReady, StrangersArmy, AllyComes, AllyLeaves, kAll };
 constexpr Heed kHeed[] = {
-    Heed::Stops,        // WarOnUs        somebody declares war on us, or we on him
+    Heed::Stops,        // WarOnUs        somebody declares war on us, or we on him; each of them. His own setting on the page of the clock goes before it
     Heed::Stops,        // StatePaper     a paper for his signature
     Heed::Stops,        // CapitalFalls   of a country in this war
     Heed::Stops,        // CountryFalls   it gives up
     Heed::Stops,        // AimDecided     an aim he has signed is reached or missed
-    Heed::Stops,        // ShutIn         an army of his is cut off
+    Heed::Stops,        // ShutIn         divisions of his are cut off
+    Heed::Stops,        // FrontGone      the front an army of his held is no more
     Heed::Stops,        // Gathering      patrols: many of them have come up opposite, an attack may come
-    Heed::Waits,        // ArmyAsks       it is where he sent it, or has not carried it through, or sees a chance
-    Heed::Waits,        // HeldUp         and is not asked again while he has said "Go on": Ui::settle
-    Heed::Waits,        // NewDivisions   a week between two of these
+    Heed::Stops,        // FlankBare      of an attack on its way: he comes through there today
+    Heed::Stops,        // WayOpen        nobody before the fast ones: in the evening somebody is
+    Heed::Stops,        // AttackStands   an attack he has drawn has stopped: nobody moves until he has answered
+    Heed::Waits,        // ArmyAsks       it is where he sent it, or has not carried it through
+    Heed::Waits,        // HeldUp         on a course, and goes on trying. Not asked again while he has said "Go on": Ui::settle
+    Heed::Waits,        // PocketBeside   a chance beside the way of a course
+    Heed::Waits,        // NewDivisions   on every third evening, and before the oldest of them would go by itself
     Heed::Waits,        // QuietFront     what its men are to do with the weeks
+    Heed::Told,         // FrontThin      too few troops for it; and what became of an attack prepared in peace
+    Heed::Told,         // OwnRaid        the raid he has sent is back
+    Heed::Noted,        // ThinPlace      in their line: the sheet "From the line" has it, and offers a raid
     Heed::Noted,        // Raid           by night, a few men on either side
     Heed::Noted,        // PatrolNews     who lies opposite
     Heed::Noted,        // DivisionReady  "run on" goes past it; the slip of the new divisions tells it

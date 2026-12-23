@@ -303,18 +303,26 @@ private:
     bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false;         // the setting, for wars from now on; the slips; the page
     int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
     // What he has answered is not asked again until something has changed that he can name; and what waits comes in the evening, all of it together: slips.hpp
-    struct WentOn { int goal = -1, hour = 0, cost = 0; std::string said; bool chance = false; };
-    std::map<int, WentOn> wentOn_;                              // [army]: he has said "Go on" when it was held up before that place, or saw that chance
+    struct WentOn { int goal = -1, hour = 0, cost = 0; std::string said; };
+    std::map<std::pair<int, bool>, WentOn> wentOn_;            // [army, whether it was about a pocket beside its way]: he has said "Go on" when it was held up before that place, or saw that chance: one does not answer the other
     void settle(app::Game&);
     Evening evening_;
     double clockRan_ = 0;                                        // seconds the clock has run at this table
-    std::vector<std::pair<int, int>> told_;                     // [army, square]: what he has answered since the slip came
+    std::set<int> asked_;                                       // whoever has asked since the slip came
     void seeOrders(app::Game&);                                 // the map goes to where his arrows are
     bool toStaffs_ = false, always_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
-    int warStop_ = -1000;                                       // the hour a declaration of war last stopped the clock
-    int poolSince_ = -1;                                        // the hour the first of those that wait was ready
     void sendPencils(app::Game&), pencilSlip(Paint&, app::Game&);
     double newsAt_ = -1;                                        // the minute at which news stopped the clock that ran: a slip that comes with it may start it again
+    std::set<std::pair<int, int>> calledFor_;                   // [army, the hour it asked]: he was told so where he is, at a battle or behind a page
+    double nowAt_ = -1;
+    void tellNow(app::Game&, const std::string& text, const std::string& why, Spot at);
+    std::vector<std::pair<int, std::string>> owed_;             // hour, words: news that stops the clock and has not been seen on the screen yet
+    int stoodStill_ = -1;                                       // pictures since the clock was stopped, and not by his hand
+    void audit(app::Game&);                                     // whether kHeed holds, in every game that a script plays
+    double inputAt_ = -1e9;                                     // seconds of the program: his hand on the mouse or a key
+    bool ranBefore_ = false;
+    int warOldHour_ = -1;                                       // the hour this war was begun or opened
+    void newsDone(app::Game&);
     void hush(app::Game&);                                      // news stops the clock
     double leadRan_ = -1e9, leadWait_ = 0;                      // lead.cpp: seconds of the clock when a battle was last offered, and until the next may be
     std::map<int, campaign::Duty> dutyOf_;                      // lull.cpp: [army]: what he has last told it to do with quiet weeks
@@ -591,8 +599,11 @@ private:
     int pupil(const app::Game&) const;                         // the army it is shown with
     bool lessonDue(const app::Game&) const, teaching(const app::Game&) const;                                      // whoever asks waits until he has been shown how to answer
     bool strikes(const app::Game&) const;
+    void lessonSave(std::ostream&) const;                       // that the attack is still to come
+    int lessonWaits_ = -1;                                      // read from there
     void stripSlip(Paint&, app::Game&);                        // the strip of a battle, once
     int step_ = -1, pupil_ = -1;
+    bool lessonAsked_ = false;                                  // in this war
     bool taught_ = false, stripTaught_ = false, clockTaught_ = false, struck_ = false;
     double stripAt_ = -1;
     int approved_ = 0, ran_ = 0, seenOn_ = 0;      // plans signed, and N pressed, so far

@@ -4,6 +4,8 @@
 #include "ui.hpp"
 #include "sound/cue.hpp"
 #include <SDL3/SDL.h>
+#include <ostream>
+#include <utility>
 
 namespace ui {
 using namespace sim;
@@ -25,14 +27,15 @@ void Ui::teach(app::Game& g, int step) {
     if (step == Attack && !strikes(g)) step = Clock;
     if (step == Clock && clockTaught_) step = End;
     if (step == End && pupil_ >= 0 && !struck_) step = Wait;
+    if (step < 0 && step_ == Offered && g.paused && newsAt_ == g.minutes()) g.paused = false;           // it ran before he was asked
     step_ = step, stepAt_ = time_, seenMinute_ = g.minutes(), seenOn_ = ran_;
-    if (step == Offered) pupil_ = -1, clockTaught_ = struck_ = false;
+    if (step == Offered) pupil_ = -1, clockTaught_ = struck_ = false, lessonAsked_ = true;
     if (step == Clock) clockTaught_ = true;
     if (step == Attack) struck_ = true;
-    if (step == Attack && !g.paused) hush(g);
+    if (step == Attack || step == Offered) hush(g);             // it is read with the clock standing
     if (step >= 0 && step != Wait) sound::play(sound::Cue::Paper);
     if ((step == Pick || step == Attack) && pupil_ >= 0) if (const Base b = base(g, pupil_); b.divisions) { const double far = std::clamp(b.wide * 5, 450e3, 800e3); g.lookAt(b.at.x + far * 0.05, b.at.y + far * 0.07, far); }       // the slip lies above;
-    if (step < 0 || step == End) taught_ = true, writeSettings(g);
+    if (step < 0 || step == End || step == Wait) taught_ = true, writeSettings(g);
     g.report("lesson: " + std::to_string(step));
 }
 // The army it is shown with: of those that stand before a border the one that attacks, and of these the greatest.
@@ -42,8 +45,8 @@ int Ui::pupil(const app::Game& g) const {
     double most = 0;
     for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level == 2 && q.cell >= 0) {
         const auto all = under(g, int(h));
-        bool border = false;
-        for (int i : all) if (const auto& u = c.units[size_t(i)]; !border && u.cell >= 0) for (int y = -4; y <= 4 && !border; ++y) for (int x = -4; x <= 4; ++x) {
+        bool border = c.war(g.nation) && c.nears(int(h));       // in a war it is the enemy it must have before it
+        if (!c.war(g.nation)) for (int i : all) if (const auto& u = c.units[size_t(i)]; !border && u.cell >= 0) for (int y = -4; y <= 4 && !border; ++y) for (int x = -4; x <= 4; ++x) {
             const int qx = c.ground->x(u.cell) + x, qy = c.ground->y(u.cell) + y;
             if (qx < 0 || qy < 0 || qx >= c.ground->w || qy >= c.ground->h) continue;
             const uint8_t o = c.owner[size_t(qy * c.ground->w + qx)];
@@ -57,9 +60,9 @@ int Ui::pupil(const app::Game& g) const {
     return best;
 }
 // The staffs, the quiet fronts and the battles wait while he is shown how an order is given, and before he has said whether he wants it.
-bool Ui::teaching(const app::Game& g) const { return (step_ >= 0 && step_ <= Go) || lessonDue(g) || (step_ == Wait && pupil_ >= 0 && g.war->war(g.nation) && g.war->hour < g.war->nations[g.nation].warSince + 6); }
+bool Ui::teaching(const app::Game& g) const { return (step_ >= 0 && step_ <= Go) || lessonDue(g) || (step_ == Wait && g.war->war(g.nation) && g.war->hour < g.war->nations[g.nation].warSince + 6); }
 // It is offered when the war, or the years before it, have just begun.
-bool Ui::lessonDue(const app::Game& g) const { return !taught_ && step_ < 0 && g.front && begun_ && g.war && g.nation && g.war->hour - g.war->start < 6; }
+bool Ui::lessonDue(const app::Game& g) const { return !taught_ && !lessonAsked_ && step_ < 0 && g.front && begun_ && g.war && g.nation && g.war->hour - g.war->start < 6; }
 
 // Whether what the slip asks for has been done.
 bool Ui::learnt(const app::Game& g) const {
@@ -83,8 +86,15 @@ bool Ui::learnt(const app::Game& g) const {
 void Ui::lessonSlip(Paint& p, app::Game& g) {
     // Offered when the war, or the years before it, have just begun and nothing lies on the table.
     if (lessonDue(g) && aloft_ && open_.empty() && !modal() && !aims_ && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.state && !put_.count(q.id); })) teach(g, Offered);
-    if (step_ == Offered && g.war && g.war->hour - g.war->start >= 6) step_ = -1;          // days have gone by: it may be asked in another war
-    if (step_ == Wait && g.war && g.war->war(g.nation) && aloft_ && !modal() && !ask_ && lead_.stage == Leading::Quiet) { if (pupil_ >= 0 && !under(g, pupil_).empty()) teach(g, Attack); else teach(g, End); }
+    if (step_ == Offered && !g.paused) step_ = -1;              // he lets the clock run past it: not in this war
+    if (const int h = std::exchange(lessonWaits_, -1); h >= 0 && step_ < 0) pupil_ = h, step_ = Wait, clockTaught_ = lessonAsked_ = true, struck_ = false;       // from a saved war: the attack is still to come
+    // The war is there. With the army of the lesson, if it still holds a front and has the enemy before it; else with another one from the front on; and if none has him before it, that was all.
+    if (step_ == Wait && g.war && g.war->war(g.nation) && aloft_ && !modal() && !ask_ && lead_.stage == Leading::Quiet) {
+        const Hq* q = pupil_ >= 0 && !under(g, pupil_).empty() && g.war->nears(pupil_) ? &g.war->hqs[size_t(pupil_)] : nullptr;
+        if (q && q->held && q->order.stance == Stance::Hold && q->order.against) teach(g, Attack);
+        else if (pupil(g) >= 0) hush(g), teach(g, Pick);
+        else struck_ = true, teach(g, End);
+    }
     if (step_ >= Pick && step_ <= Go && g.war && g.minutes() > seenMinute_ + 6 * 60) teach(g, -1);         // he has let the clock run past it: nobody is kept waiting for a lesson
     stripSlip(p, g);
     if (step_ < 0 || step_ == Wait || modal() || !aloft_ || !g.war) return;
@@ -135,6 +145,8 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
         button(p, {x0 + w - 82 * s, by, x0 + w - 14 * s, by + 22 * s}, last ? "Good" : "Leave it", 0, false, [this, &g] { teach(g, -1); }, last ? kBlue : kInk, "lesson:no");
     }
 }
+
+void Ui::lessonSave(std::ostream& o) const { if (step_ == Wait && pupil_ >= 0) o << "lesson " << pupil_ << "\n"; }
 
 // Once, at the first battle he comes to: what the strip at its foot is for.
 void Ui::stripSlip(Paint& p, app::Game& g) {

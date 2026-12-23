@@ -24,7 +24,7 @@ key space
 expect staffs ask: .*
 wait 1
 shot waitfr2
-expect guards: .* hold their line, as planned
+expect guards: .* hold their line
 expect staffs ask: 2, 3rd Army, 4th Army
 click @ask:course:1
 wait 0.5
@@ -37,6 +37,8 @@ no @ask:later
 meet @pool:staffs
 click @pool:staffs
 expect given: .* to the staffs
+meet @ask:on
+click @ask:on
 meet @pool:n:1
 wait 0.5
 click @pool:n:1

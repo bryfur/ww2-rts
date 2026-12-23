@@ -645,6 +645,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     if (!was && aloft_) g.pace.release();                       // what slowed the clock down there is no reason up here
+    if (g.trace) audit(g);
     warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
     focus(v, g);
@@ -685,6 +686,7 @@ void Ui::update(app::View& v, app::Game& g) {
 // ---- Mouse and keys -----------------------------------------------------------------------------------------------
 bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     view_ = &v;
+    if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_KEY_DOWN) inputAt_ = time_;
     if (stayHand(g, e)) return true;
     SDL_Window* w = SDL_GetWindowFromEvent(&e);
     float k = w ? SDL_GetWindowPixelDensity(w) : 1;
@@ -820,7 +822,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (!open_.empty() || attack_ > 0) {
         if (k == SDLK_ESCAPE) {
             attack_ = 0;
-            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(); break; }                       // the others can wait in the tray; war cannot
+            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(), paperDone(g); break; }                       // the others can wait in the tray; war cannot
         }
         return k != SDLK_F11;
     }

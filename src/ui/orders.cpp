@@ -71,33 +71,38 @@ void Ui::askClose(app::Game& g) {
 }
 // The slip of the armies that ask, with this one first; or that of the new divisions. It stays until he has answered, below whatever he does meanwhile.
 void Ui::askOpen(app::Game& g, int h) {
+    const bool told = !wire_.empty() && nowAt_ == g.minutes();        // the news that has brought it: he reads both
     if (run_.on) g.paused = true;                               // the days that ran by themselves are over: they do not run on behind it
-    g.formations.clear(), wire_.clear(), airHq_ = -1;
+    g.formations.clear(), told ? void() : wire_.clear(), airHq_ = -1;
     if (g.squadron >= 0) chooseSea(g, -1);                      // their slips would lie over this one
     // Each forgets only itself: the other may lie below it. The new divisions are over when they have all been given to somebody.
-    const bool ran = newsAt_ == g.minutes();
-    if (h >= 0) slips_.lay({.which = kQuestion, .his = false, .gone = [this] { ask_ = false, askAt_ = askOver_ = -1; }, .ran = ran}, around(g)), ask_ = true, askAt_ = h, told_.clear();
+    const bool ran = !run_.on && newsAt_ == g.minutes();
+    if (h >= 0) slips_.lay({.which = kQuestion, .his = false, .gone = [this] { ask_ = false, askAt_ = askOver_ = -1; }, .ran = ran}, around(g)), ask_ = true, askAt_ = h, asked_.clear();
     else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }, .ran = ran}, around(g)), pool_ = true, always_ = false, poolMany_ = 0;
 }
 
 // Those he has answered already, and those that have nothing to ask, before anybody is laid before him.
 void Ui::settle(app::Game& g) {
     Campaign& c = *g.war;
-    if (!c.war(g.nation)) return;
+    if (!c.war(g.nation)) { wentOn_.clear(), dutyOf_.clear(); return; }        // another war is another front
     const auto list = askers(g);
-    bool attacks = false;                                       // somebody of his has another task than to stand guard
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && !under(g, int(h)).empty()) attacks |= q.runs || q.leave == Hq::ByCourse || q.stance == Stance::Attack || q.stance == Stance::Demonstrate;
     std::vector<std::string> guards;
     Spot at{};
+    int attacks = -1;                                           // whether somebody of his, with the enemy before him, has another task than to stand guard: worked out when it is asked for
+    auto others = [&] {
+        if (attacks < 0) { attacks = 0; for (size_t h = 0; h < c.hqs.size() && !attacks; ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && !under(g, int(h)).empty()) attacks = ((q.runs && q.running.stance != Stance::Hold) || q.leave == Hq::ByCourse || q.stance == Stance::Attack || q.stance == Stance::Demonstrate) && c.nears(int(h)); }
+        return attacks > 0;
+    };
     for (int h : list) {
         const Hq& q = c.hqs[size_t(h)];
-        if (const auto it = wentOn_.find(h); it != wentOn_.end()) {
+        const Matter m = matterOf(q);
+        if (const auto it = wentOn_.find({h, m == Matter::PocketBeside}); it != wentOn_.end() && (m == Matter::PocketBeside || m == Matter::HeldUp)) {
             const WentOn& w = it->second;
             int men = 0;
             for (int i : under(g, h)) if (c.units[size_t(i)].inField()) men += c.units[size_t(i)].men;
-            const bool same = q.wants == Hq::HeldUp ? !q.ended && !q.phase && w.goal >= 0 && w.goal == (q.runs ? q.running.objective : q.chosen.objective) : q.wants == Hq::Chance && !q.phase && (w.said == q.said || (w.chance && c.hour < w.hour + 5 * 24));       // a pocket beside the way: he has kept it to its goal, and for five days no other one either
-            // He has said it goes on. That holds for ten days, unless it has cost one man in thirty since then.
-            if (same && c.hour < w.hour + 10 * 24 && (q.cost - w.cost) * 30 < men) { g.report("goes on, as he said: " + q.name), c.goOn(h); continue; }
+            // He has kept it to its goal: that holds for ten days for the same goal, and against another pocket beside the way for five; unless it has cost one man in thirty since then.
+            const bool same = m == Matter::HeldUp ? !q.ended && w.goal >= 0 && w.goal == (q.runs ? q.running.objective : q.chosen.objective) && c.hour < w.hour + 10 * 24 : c.hour < w.hour + (w.said == q.said ? 10 : 5) * 24;
+            if (same && (q.cost - w.cost) * 30 < men) { g.report("goes on, as he said: " + q.name), c.goOn(h); continue; }
         }
         // Its task is done and nobody is left before it: nothing to ask. He is told that it waits.
         if ((q.wants == Hq::Reached || q.wants == Hq::Rested) && !q.phase && !q.ended && !c.nears(h) && coursesOf(g, h).empty()) {
@@ -105,29 +110,34 @@ void Ui::settle(app::Game& g) {
             news_.push_back({c.hour, t, 1, 1, true, base(g, h).at}), g.report("waits, for nobody is left: " + q.name), c.stay(h);
             continue;
         }
-        if (q.wants == Hq::Begins && q.stance == Stance::Hold && attacks) guards.push_back(bare(q.name)), at = base(g, h).at, c.stay(h);
+        if (q.wants == Hq::Begins && q.stance == Stance::Hold && others()) guards.push_back(bare(q.name)), at = base(g, h).at, c.stay(h);
     }
     if (guards.empty()) return;
     std::string who;
     for (size_t i = 0; i < guards.size(); ++i) who += (i ? i + 1 == guards.size() ? " and " : ", " : "") + guards[i];
-    const std::string t = who + (guards.size() == 1 ? " holds its line, as planned." : " hold their line, as planned.");
+    const std::string t = who + (guards.size() == 1 ? " holds its line." : " hold their line.");
     news_.push_back({c.hour, t, 0, 1, true, at}), g.report("guards: " + t);
 }
 
-// After every answer he sees his order. Of one army the map shows it already; of several it goes where all their arrows are; and if nobody goes anywhere, back to where he was.
+// After every answer he sees his order, however he has given it: the arrows of all who have asked. Of one army the map shows it already, or goes there; and if nobody goes anywhere, back
+// to where he was.
 void Ui::seeOrders(app::Game& g) {
+    const Campaign& c = *g.war;
     std::vector<Spot> all;
     int go = 0;
-    for (auto& [h, goal] : told_) if (goal >= 0 && base(g, h).divisions) all.push_back(base(g, h).at), all.push_back(spot(g, goal)), ++go;
-    const size_t many = told_.size();
-    told_.clear();
-    if (!go) { goBack(g); return; }
-    if (go > 1) {
-        Spot a = all[0], b = all[0];
-        for (auto& s : all) a = {std::min(a.x, s.x), std::min(a.y, s.y)}, b = {std::max(b.x, s.x), std::max(b.y, s.y)};
-        g.lookAt((a.x + b.x) / 2, (a.y + b.y) / 2, std::clamp(std::max(1.85 * (b.x - a.x), 2.3 * (b.y - a.y)), 450e3, 2.4e6));        // between the papers at the sides and those above
+    for (int h : asked_) {
+        const Hq& q = c.hqs[size_t(h)];
+        const Directive d = q.held ? directive(g, h) : Directive{};
+        const int goal = q.held ? d.stance == Stance::Attack && q.phase != Hq::Stands ? d.objective : -1 : q.leave == Hq::ByCourse ? q.chosen.objective : -1;
+        if (goal >= 0 && base(g, h).divisions) all.push_back(base(g, h).at), all.push_back(spot(g, goal)), ++go;
     }
-    if (g.paused && step_ < 0) call(g, many == 1 ? "It has its order." : say("%zu armies have their orders.", many), std::string(SDL_GetKeyName(g.keys.now[app::Keys::Pause])) + " lets the clock run.", {});
+    asked_.clear();
+    if (!go) { goBack(g); return; }
+    Spot a = all[0], b = all[0];
+    for (auto& s : all) a = {std::min(a.x, s.x), std::min(a.y, s.y)}, b = {std::max(b.x, s.x), std::max(b.y, s.y)};
+    const double x = (a.x + b.x) / 2, y = (a.y + b.y) / 2;
+    if (go > 1 || std::hypot(x - lookX_, y - lookY_) > 0.3 * lookDist_ || lookDist_ < b.y - a.y) g.lookAt(x, y, std::clamp(std::max(1.85 * (b.x - a.x), 2.3 * (b.y - a.y)), 450e3, 2.4e6));        // between the papers at the sides and those above
+    if (g.paused && step_ < 0) call(g, go == 1 ? "It has its order." : say("%d armies have their orders.", go), std::string(SDL_GetKeyName(g.keys.now[app::Keys::Pause])) + " lets the clock run.", {});
 }
 
 void Ui::staffsAsk(app::Game& g) {
@@ -135,38 +145,62 @@ void Ui::staffsAsk(app::Game& g) {
     if (!c.waits || !begun_ || fronts()) { if (ask_ || pool_) askClose(g); return; }
     if (!ask_) settle(g);
     const auto pool = c.pool();
-    if (pool.empty()) poolSince_ = -1; else if (poolSince_ < 0 || poolSince_ > c.hour) poolSince_ = c.hour;
     if (toStaffs_ && !pool.empty() && !pool_) {
-        c.give(pool, -1), poolSince_ = -1;
+        c.give(pool, -1);
         news_.push_back({c.hour, pool.size() == 1 ? "A new division goes where the staffs want it." : say("%zu new divisions go where the staffs want them.", pool.size()), 0, 1, false, {}}), g.report(say("given: %zu to the staffs, as he said", pool.size()));
         return;
     }
-    if (pool_) { if (pool.empty()) slips_.close(kNewDivisions, around(g)); return; }           // it lies over whatever the armies ask
     const auto list = askers(g);
+    // What must not wait for the evening, and has not been laid before him yet.
+    std::vector<int> fresh, urgent;
+    for (int h : list) if (!askLater_.count(askKey(c, h))) if (fresh.push_back(h); c.war(g.nation) && heed(matterOf(c.hqs[size_t(h)])) == Heed::Stops && !calledFor_.count(askKey(c, h))) urgent.push_back(h);
+    std::stable_partition(fresh.begin(), fresh.end(), [&](int h) { return std::find(urgent.begin(), urgent.end(), h) != urgent.end(); });
+    if (!urgent.empty() && lead_.stage != Leading::Called && !drawing_) {
+        const Hq& q = c.hqs[size_t(urgent[0])];
+        const auto key = askKey(c, urgent[0]);
+        if (!aloft_ || modal() || lead_.stage == Leading::Coming || lead_.stage == Leading::There) {                               // he is at a battle, or reads: the clock stands, and he is told where he is. The slip comes when he is back
+            calledFor_.insert(key), asking_ = urgent[0];
+            call(g, plain(q.said), aloft_ ? "" : "It asks for your orders, on the map.", base(g, urgent[0]).at, StaffPaper), hush(g), nowAt_ = g.minutes();
+            sound::play(sound::Cue::Telephone), g.report("staffs ask at once: " + q.name);
+            return;
+        }
+        if (g.paused && std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); })) return;       // he draws, and no time goes by
+        if (lead_.stage == Leading::Asked) leadNo(g);
+        tool_ = Tool::None, hush(g);
+        const bool open = ask_;
+        askHour_ = c.hour, askOpen(g, urgent[0]), evening_.came(clockRan_);
+        for (int h : list) calledFor_.insert(askKey(c, h));
+        if (backDist_ <= 0 && !open) back_ = {lookX_, lookY_}, backDist_ = lookDist_;
+        sound::play(sound::Cue::Telephone), g.report("staffs ask at once: " + q.name), askLook(g);
+        return;
+    }
+    if (pool_ && slips_.top(kNewDivisions)) { if (pool.empty()) slips_.close(kNewDivisions, around(g)); return; }           // it lies over whatever the armies ask
     if (ask_) {
+        for (int h : list) asked_.insert(h);
         if (drawing_ || tool_ != Tool::None || std::find(list.begin(), list.end(), askAt_) != list.end()) return;
         g.formations.clear();                                   // answered, by hand perhaps: the next one
-        const auto next = std::find_if(list.begin(), list.end(), [&](int h) { return !askLater_.count(askKey(c, h)); });
-        if (next == list.end()) { askClose(g), seeOrders(g); return; }
-        askAt_ = *next, askLook(g);
+        if (fresh.empty()) { const auto was = asked_; askClose(g), asked_ = was, seeOrders(g); return; }
+        askAt_ = fresh[0], askLook(g);
         return;
     }
     const bool pencil = std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); });
     if (!aloft_ || modal() || slips_.his() || drawing_ || tool_ != Tool::None || (pencil && g.paused) || teaching(g) || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full. A mark he has left lying is no reason, once he lets the clock run
-    std::vector<int> fresh;
     int oldest = c.hour, going = 0;
-    bool now = !c.war(g.nation);                                // before the first shot, at its first hour, or cut off: at once
-    for (int h : list) if (!askLater_.count(askKey(c, h))) {
-        const Hq& q = c.hqs[size_t(h)];
-        fresh.push_back(h), oldest = std::min<int>(oldest, q.asked), now |= q.wants == Hq::Begins || (q.wants == Hq::Pressed && heed(Matter::ShutIn) == Heed::Stops);
-    }
+    bool now = !c.war(g.nation), stands = false;                // before the first shot and at its first hour: at once
+    for (int h : fresh) { const Hq& q = c.hqs[size_t(h)]; oldest = std::min<int>(oldest, q.asked), stands |= heed(matterOf(q)) == Heed::Stops, now |= stands || q.wants == Hq::Begins; }
     // And if there is nobody left who still carries out an order of his.
     for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && std::find(list.begin(), list.end(), int(h)) == list.end()) going += q.orderIn >= 0 || q.leave == Hq::ByCourse || (q.runs && q.running.stance == Stance::Attack) || (q.leave == Hq::ByStaff && q.stance == Stance::Attack);
     now |= !going;
-    if (!fresh.empty() && c.hour >= askHour_ + 6 && (now || evening_.due(oldest, c.hour, clockRan_))) askHour_ = c.hour, askOpen(g, fresh[0]);
-    // New divisions, on the same evening: a week after the last ones, or when many wait.
-    else if (fresh.empty() && !pool.empty() && (askHour_ == c.hour || evening_.due(poolSince_, c.hour, clockRan_)) && c.hour >= poolHour_ + (pool.size() >= 8 ? 72 : 168) && (pool.size() >= 3 || c.hour >= poolSince_ + 72)) poolHour_ = c.hour, askOpen(g, -1);
+    // New divisions stand where they are until he has given them to somebody: on the first evening, then with the armies when these ask or on every third evening, and at the latest before
+    // the oldest of them would go where the staffs want it.
+    int first = c.hour;
+    for (int i : pool) first = std::min<int>(first, c.units[size_t(i)].fresh);
+    const int left = first + Campaign::kPool - c.hour, since = c.hour - poolHour_;
+    const bool divisions = !pool.empty() && since >= 24 && (left <= 8 || askHour_ == c.hour || (since >= 72 && evening_.due(first, c.hour, clockRan_)));
+    if (!fresh.empty() && (stands || c.hour >= askHour_ + 6) && (now || evening_.due(oldest, c.hour, clockRan_))) askHour_ = c.hour, askOpen(g, fresh[0]);
+    else if (divisions && (fresh.empty() || left <= 8)) poolHour_ = c.hour, askOpen(g, -1);
     else return;
+    for (int h : list) if (ask_) calledFor_.insert(askKey(c, h));
     evening_.came(clockRan_);
     if (c.hour > c.start) sound::play(sound::Cue::Telephone); else sound::play(sound::Cue::Paper);
     if (ask_) {
@@ -181,12 +215,13 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
     Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(h)];
     std::string said;
-    const bool on = what == 3 && (q.wants == Hq::HeldUp || q.wants == Hq::Chance);
-    if (on) wentOn_[h] = {q.runs ? q.running.objective : q.chosen.objective, c.hour, q.cost, q.said, q.wants == Hq::Chance}; else wentOn_.erase(h);
-    told_.push_back({h, what == 2 ? o->objective : -1});
+    // "Go on" is said to what it asked, and to nothing else; any other answer ends both.
+    if (const Matter m = matterOf(q); what == 3 && (m == Matter::HeldUp || m == Matter::PocketBeside)) wentOn_[{h, m == Matter::PocketBeside}] = {q.runs ? q.running.objective : q.chosen.objective, c.hour, q.cost, q.said};
+    else if (what != 3) wentOn_.erase({h, false}), wentOn_.erase({h, true});
+    if (what == 1) dutyOf_.erase(h);                            // its staff says from now on what it does in quiet weeks too
     if (what == 2) {
         const Hq::Option copy = *o;
-        if (const Reply r = c.approve(h, copy); !r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1, told_.pop_back(); return; }
+        if (const Reply r = c.approve(h, copy); !r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return; }
         said = q.name + ": " + copy.name + (copy.days ? ", in " + days(copy.days) : "") + ".";
     } else if (what == 3) c.goOn(h), said = q.name + (q.runs && !q.phase && c.painted(q) ? " holds its front." : " goes on.");
     else if (what == 1) c.trust(h), said = q.name + " goes by its staff's plan.";
@@ -318,8 +353,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     }
     if (mark != pencils_.end()) {
         const Rect go{x, y, r, y + 23 * s};
-        button(p, go, "Start what is in pencil", 0, false, [this, &g, a = askAt_, d = mark->second] {
-            told_.push_back({a, d.stance == Stance::Attack ? d.objective : -1});
+        button(p, go, "Start what is in pencil", 0, false, [this, &g, a = askAt_] {
             g.formations = {kStaff + a}, signHand(g), g.formations.clear();
         }, kRed, "ask:pencil");
         if (over(go)) hint_ = sentence(g, mark->second);

@@ -19,7 +19,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     for (auto& s : groups_) s.clear();
     battle_ = -2, lastTick_ = -1, arrived_ = -1, want_ = picked_ = landing_ = heardTick_ = -1, extent_ = {}, ids_.clear(), first_.clear(), tableName_.clear(), stood_ = over_ = {}, apart_ = briefed_ = briefing_ = false, brief_ = -1, span_ = 0, spanAt_ = -1, spanSent_ = -1, spans_.clear();
     wire_.clear(), wireSays_.clear(), callAt_ = {}, backDist_ = 0, onFrom_ = -1, run_ = {}, savedAt_ = -1, signed_.clear(), g.pace.run = 0;
-    g.selected.clear(), g.formations.clear(), step_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
+    g.selected.clear(), g.formations.clear(), step_ = pupil_ = lessonWaits_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
     slips_.clear(), found_.clear(), lullSeen_ = -1;
@@ -41,7 +41,8 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "tostaffs") toStaffs_ = true;
             if (what == "duty" && g.war) if (int h = -1, d = 0; w >> h >> d && h >= 0 && h < int(g.war->hqs.size()) && d >= 0 && d < int(Duty::kDuties)) dutyOf_[h] = Duty(d);
-            if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1; w >> h >> k.goal >> k.hour >> k.cost >> k.chance && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[h] = k;
+            if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1, beside = 0; w >> h >> k.goal >> k.hour >> k.cost >> beside && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[{h, beside != 0}] = k;
+            if (what == "lesson" && g.war) if (int h = -1; w >> h && h >= 0 && h < int(g.war->hqs.size())) lessonWaits_ = h;
             if (what == "aim" && g.war) book_.load(line, *g.war);
             if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -66,7 +67,8 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // What he has said once and holds: new divisions, quiet weeks, armies that go on.
     if (toStaffs_) o << "tostaffs\n";
     for (auto& [h, d] : dutyOf_) o << "duty " << h << ' ' << int(d) << "\n";
-    for (auto& [h, k] : wentOn_) o << "wenton " << h << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << k.chance << ' ' << k.said << "\n";
+    for (auto& [h, k] : wentOn_) o << "wenton " << h.first << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << h.second << ' ' << k.said << "\n";
+    lessonSave(o);
     for (auto& q : found_) o << "found " << q.hour << ' ' << q.cell << ' ' << q.hq << ' ' << q.warned << ' ' << q.thin << ' ' << q.text << "\n";         // from the line, and not read yet
     o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
     if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }

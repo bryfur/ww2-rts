@@ -10,13 +10,30 @@
 #include <string>
 
 namespace ui {
-// Of what patrols and raids bring home (src/campaign/quiet.cpp) by its words: a few men by night, who lies opposite, or an attack that gathers.
+// What has happened, for the table in slips.hpp. Of what patrols and raids bring home (src/campaign/quiet.cpp) by its words.
 inline Matter fromTheLine(const std::string& t) {
     auto has = [&](const char* w) { return t.find(w) != std::string::npos; };
     if (has("many of them have come up opposite") || has("An attack may come") || has("They expect to attack")) return Matter::Gathering;
     if (t.starts_with("A raid on the ") || t.starts_with("They came over by night")) return Matter::Raid;
-    if (has(" is no longer in its place") || has(": a thin place in their line")) return Matter::PatrolNews;
-    return Matter::QuietFront;                                  // his own raid is back, or an army asks what to do
+    if (has(": a thin place in their line")) return Matter::ThinPlace;
+    if (has(" is no longer in its place")) return Matter::PatrolNews;
+    if (has("nobody has told it what to do") || has("have had enough of the line") || has("are tired of the work") || has("there is no more to be had from what it does")) return Matter::QuietFront;       // an army asks what to do
+    return Matter::OwnRaid;
+}
+// An army of his that asks: an attack he has drawn (it has a phase) and a course of its staff are not the same.
+inline Matter matterOf(const campaign::Hq& q) {
+    using campaign::Hq;
+    if (q.ended == Hq::CutOff) return Matter::ShutIn;
+    if (q.phase == Hq::Stands) return Matter::AttackStands;
+    if (q.wants == Hq::Pressed) return q.phase == Hq::Goes ? Matter::FlankBare : Matter::ShutIn;
+    if (q.wants == Hq::Chance) return q.phase == Hq::Goes ? Matter::WayOpen : Matter::PocketBeside;
+    return q.wants == Hq::HeldUp ? Matter::HeldUp : Matter::ArmyAsks;
+}
+inline Matter matterOf(const campaign::Campaign& c, const campaign::Event& e) {
+    if (e.what == campaign::Event::Asks && c.waits && e.hq >= 0) return matterOf(c.hqs[size_t(e.hq)]);
+    if (e.what == campaign::Event::Line) return fromTheLine(e.text);
+    if (e.what == campaign::Event::Front) return e.text.find(" shut in ") != std::string::npos ? Matter::ShutIn : e.text.starts_with("There is no front any more") ? Matter::FrontGone : Matter::FrontThin;
+    return Matter::kAll;
 }
 
 class Quiet {
@@ -53,8 +70,10 @@ public:
             else if (!mine) continue;
             else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All you have moved have their new garrisons", e.cell);
             else if (e.what == Event::Lost || e.what == Event::Interned) say(Lost, e.text, e.cell);
-            else if (e.what == Event::Asks) say(Asked, e.text, e.cell);
-            else if (e.what == Event::Line && (e.weight > 1 || e.cell < 0) && heed(fromTheLine(e.text)) != Heed::Noted) say(Asked, e.text, e.cell);          // quiet.cpp: a raid is back, patrols have found something, or an army asks what to do
+            // What waits for the evening stops the days when its slip comes; and what has been answered for him already asks no more.
+            else if (e.what == Event::Asks && (!c.waits || (e.hq >= 0 && c.hqs[size_t(e.hq)].wants != Hq::Nothing && heed(matterOf(c, e)) > Heed::Waits))) say(Asked, e.text, e.cell);
+            else if (e.what == Event::Front && heed(matterOf(c, e)) != Heed::Noted) say(Asked, e.text, e.cell);
+            else if (const Heed k = heed(fromTheLine(e.text)); e.what == Event::Line && (e.weight > 1 || e.cell < 0) && (k == Heed::Stops || k == Heed::Told)) say(Asked, e.text, e.cell);          // quiet.cpp: patrols have found something, or his raid is back
             else if (e.what == Event::Stuck) say(Finished, e.text, e.cell);
             else if (e.what == Event::Done && ((e.hq >= 0 && c.hqs[size_t(e.hq)].held) || (e.unit >= 0 && c.units[size_t(e.unit)].held))) say(Finished, e.text, e.cell);
             else if ((e.what == Event::Arrives || e.what == Event::Done) && e.unit >= 0 && size_t(e.unit) >= ours_.size() && c.units[size_t(e.unit)].nation == me_) ready_.push_back(e.unit);

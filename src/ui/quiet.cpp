@@ -82,6 +82,33 @@ void Ui::everyHour(app::Game& g) {
     if (c.hour >= run_.until) return endDays(g, run_.byDay ? "A day has gone by" : "A month, and nothing that needed you");
 }
 
+// Whether the table in slips.hpp holds, looked at in every game that a script plays (Play::play fails on a line that begins with FAULT): what stops the clock is there to be read within
+// the hour, and the clock never stands without anything to read.
+void Ui::audit(app::Game& g) {
+    if (!g.war || !begun_ || fronts() || menu_) { owed_.clear(), stoodStill_ = -1, ranBefore_ = !g.paused; return; }
+    const Campaign& c = *g.war;
+    if (!owed_.empty()) {
+        std::string seen;                                       // the last picture
+        for (auto& t : g.said) seen += t.name + " ";
+        auto opening = [](const std::string& t) { size_t e = 0; for (int k = 0; k < 4 && e != t.npos; ++k) e = t.find(' ', e + 1); return t.substr(0, e); };
+        std::erase_if(owed_, [&](auto& o) {
+            if (seen.find(opening(o.second)) != seen.npos) return true;
+            if (c.hour <= o.first + 1) return false;
+            g.report("FAULT: nobody was told: " + o.second);
+            return true;
+        });
+    }
+    if (c.waits && c.war(g.nation)) for (int h : askers(g)) if (const Hq& q = c.hqs[size_t(h)]; heed(matterOf(q)) == Heed::Stops && !calledFor_.count({h, q.asked}) && !askLater_.count({h, q.asked}) && c.hour > q.asked + 1 && c.hour > warOldHour_ + 1) {
+        g.report("FAULT: " + q.name + " asks what cannot wait, and nobody has heard it: " + q.said), calledFor_.insert({h, q.asked});
+    }
+    if (ranBefore_ && g.paused && time_ - inputAt_ > 0.3) stoodStill_ = 0;
+    ranBefore_ = !g.paused;
+    if (!g.paused || time_ - inputAt_ < 0.3) stoodStill_ = -1;
+    if (stoodStill_ < 0 || ++stoodStill_ < 20) return;
+    stoodStill_ = -1;
+    if (aloft_ && wire_.empty() && !modal() && !ask_ && !pool_ && !lull_ && !slips_.his() && found_.empty() && lead_.stage == Leading::Quiet && step_ < 0) g.report("FAULT: the clock stands, and nothing says why");
+}
+
 // His hand stops it: whatever he does then, he does with the clock standing. A click does nothing else, for it was not aimed.
 bool Ui::stayHand(app::Game& g, const SDL_Event& e) {
     if (!run_.on) return false;

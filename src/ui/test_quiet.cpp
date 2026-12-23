@@ -40,6 +40,14 @@ int main() {
     check(heed(fromTheLine("A raid on the 25th Infantry Division, south-east of Pirmasens, was beaten off in the wire. 6 men lost, 40 of theirs. They are of the 43rd Infantry Division.")) == Heed::Noted, "a raid of a few men stops nothing", 0);
     check(heed(fromTheLine("The 11th Infantry Division is no longer in its place, at Saarbr\u00fccken. Nobody knows yet who has taken it over.")) == Heed::Noted, "nor does one division that has moved", 0);
     check(heed(fromTheLine("1st Army: many of them have come up opposite: 24 divisions lie within a day's march of our line, where on 9 September 1939 there were 7. What for, nobody knows.")) == Heed::Stops, "an army that gathers opposite does", 0);
+    // An army that asks, by what has happened to it.
+    auto of = [](Hq::Wants wants, Hq::Phase phase, Hq::End ended) { Hq q; q.wants = wants, q.phase = phase, q.ended = ended; return ui::matterOf(q); };
+    check(heed(of(Hq::HeldUp, Hq::Stands, Hq::CutOff)) == Heed::Stops && of(Hq::HeldUp, Hq::Stands, Hq::CutOff) == Matter::ShutIn, "392: an attack he has drawn whose divisions are cut off cannot wait", 0);
+    check(heed(of(Hq::HeldUp, Hq::Stands, Hq::Paid)) == Heed::Stops, "398: nor one that has stopped and stands until he answers", 0);
+    check(heed(of(Hq::Chance, Hq::Goes, Hq::Under)) == Heed::Stops, "399: nor a way that is open for the fast ones", 0);
+    check(heed(of(Hq::Chance, Hq::NoAttack, Hq::Under)) == Heed::Waits && of(Hq::HeldUp, Hq::NoAttack, Hq::Under) != of(Hq::Chance, Hq::NoAttack, Hq::Under), "a pocket beside the way of a course can, and it is another matter than being held up", 0);
+    check(heed(of(Hq::Pressed, Hq::NoAttack, Hq::Under)) == Heed::Stops && heed(of(Hq::Reached, Hq::NoAttack, Hq::Under)) == Heed::Waits, "a course that is cut off cannot, one that is there can", 0);
+    check(fromTheLine("6th Army: its front is quiet, and nobody has told it what to do") == Matter::QuietFront && heed(Matter::QuietFront) == Heed::Waits, "393: a quiet front that asks stops no days before its slip", 0);
     check(heed(fromTheLine("The raid at Pirmasens is back. They expect to attack here in two weeks. 9 of 120 men lost, 20 of theirs.")) == Heed::Stops, "and what prisoners say of an attack", 0);
     check(!extra, "a stop without a word", extra);
     check(fell >= 0, "Poland has fallen after days", (fell - c.start) / 24.0);

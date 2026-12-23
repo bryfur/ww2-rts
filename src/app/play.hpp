@@ -153,6 +153,39 @@ public:
                 const int now = int(g.minutes() - g.begins);
                 printf("sat %.0f s (%.1f min at the table), %d:%02d gone by, now day %d %02d:%02d;%s\n", sat_ - from, sat_ / 60, int(g.minutes() - began) / 60, int(g.minutes() - began) % 60, now / 1440, int(g.minutes()) / 60 % 24, int(g.minutes()) % 60, why.c_str());
                 say(g);
+            } else if (what == "wander") {                      // wander SEED STEPS: clicks at random on whatever is offered, draws, presses keys and lets the clock run at every speed; Ui::audit() looks on
+                uint64_t seed = std::strtoull(a.at(0).c_str(), nullptr, 10) * 2654435761u + 1;
+                auto dice = [&](int n) { seed ^= seed << 13, seed ^= seed >> 7, seed ^= seed << 17; return int(seed % uint64_t(std::max(1, n))); };
+                const double began = g.minutes();
+                for (int k = 0; k < std::atoi(a.at(1).c_str()); ++k) {
+                    std::vector<Game::Target> all;              // not what leaves the war, turns a question off for good, or sets how the clock behaves
+                    for (auto& t : g.targets) { bool no = false; for (const char* w : {"menu:", "hud:menu", "choose", "set:", "key", "clock:now", "over:anew", "lead:never", "save:", "warhold", "hold", "lock"}) no |= t.name.starts_with(w); if (!no) all.push_back(t); }
+                    std::vector<Game::Target> asked;
+                    const auto names = asks(g);
+                    for (auto& t : all) if (std::find(names.begin(), names.end(), t.name) != names.end()) asked.push_back(t);
+                    const int r = dice(100);
+                    if (std::any_of(g.targets.begin(), g.targets.end(), [](auto& t) { return t.name.starts_with("menu:"); })) tap("escape", SDL_KMOD_NONE, true), tap("escape", SDL_KMOD_NONE, false);
+                    else if (r < 45 && !asked.empty()) { const auto t = asked[size_t(dice(int(asked.size())))]; move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1); }
+                    else if (r < 60 && !all.empty()) { const auto t = all[size_t(dice(int(all.size())))]; move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1); }
+                    else if (r < 66) {
+                        static const char* const keys[] = {"x", "z", "c", "return", "escape", "l", "tab", "home", "i", "n", "n"};
+                        const char* w = keys[dice(11)];
+                        tap(w, SDL_KMOD_NONE, true), tap(w, SDL_KMOD_NONE, false);
+                    } else if (r < 71) {
+                        const float x0 = 300 + float(dice(600)), y0 = 180 + float(dice(440)), x1 = 300 + float(dice(600)), y1 = 180 + float(dice(440));
+                        move(x0, y0), run(0.05), press(1, true, 1);
+                        for (int i = 1; i <= 12; ++i) move(x0 + (x1 - x0) * float(i) / 12, y0 + (y1 - y0) * float(i) / 12), run(1 / 60.0);
+                        press(1, false, 1);
+                    } else {
+                        const char speed[] = {char('1' + dice(4)), 0};
+                        tap(speed, SDL_KMOD_NONE, true), tap(speed, SDL_KMOD_NONE, false);
+                        if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                        for (int i = 60 * (1 + dice(8)); i-- > 0 && !g.paused;) run(1 / 60.0);
+                    }
+                    run(0.2);
+                    if (g.now() && g.minutes() > began && dice(4) == 0) tap("home", SDL_KMOD_NONE, true), tap("home", SDL_KMOD_NONE, false), run(1);       // not for ever at one battle
+                }
+                printf("wandered: %.1f days\n", (g.minutes() - began) / 1440);
             } else if (what == "names") {                       // what can be clicked now
                 run(1 / 60.0);
                 for (auto& t : g.targets) puts(t.name.c_str());
@@ -479,6 +512,7 @@ public:
             fflush(stdout);
         }
         if (!lines) printf("NOWHERE a single line in %s: that tests nothing\n", file.c_str()), good_ = false;
+        for (auto& l : g.log) if (l.find("FAULT: ") != std::string::npos) printf("UNWANTED %s\n", l.c_str()), good_ = false;       // ui::Ui::audit
         return good_;
     }
 

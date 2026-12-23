@@ -1,0 +1,10 @@
+# start: --front
+# At random over all that is offered, as GB: what the table in src/ui/slips.hpp calls "at once" is on the screen within the hour, and the clock never stands without a word (Ui::audit).
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+wait 3
+try @decide:yes
+try @read:away
+wander 13 500

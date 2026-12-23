@@ -79,7 +79,11 @@ void Ui::lullHour(app::Game& g) {
     const auto all = lulls(g);
     if (all.empty()) { slips_.close(kLull, around(g)); return; }
     // An army he has told what to do with quiet weeks goes back to it when its front is quiet again: he is not asked twice.
-    for (int h : all) if (c.hqs[size_t(h)].wish == Hq::Idle) if (const auto it = dutyOf_.find(h); it != dutyOf_.end() && it->second != Duty::Usual) g.war->tell(h, it->second), calmsAt_ = -1, g.report("as he said: " + c.hqs[size_t(h)].name);
+    for (int h : all) if (c.hqs[size_t(h)].wish == Hq::Idle) if (const auto it = dutyOf_.find(h); it != dutyOf_.end() && it->second != Duty::Usual) {
+        g.war->tell(h, it->second), calmsAt_ = -1;
+        static const char* const again[] = {"", "digs again", "trains again", "patrols again", "rests again"};
+        news_.push_back({c.hour, bare(c.hqs[size_t(h)].name) + " " + again[int(it->second)] + ", as you said: its front is quiet.", 0, 1, true, base(g, h).at}), g.report("as he said: " + c.hqs[size_t(h)].name);
+    }
     if (lull_ || !aloft_ || !g.front || modal() || ask_ || pool_ || drawing_ || tool_ != Tool::None || slips_.his() || (!pencils_.empty() && g.paused) || teaching(g) || lead_.stage != Leading::Quiet) return;
     // Who has the enemy before him and does not know what to do, or can no more. While he attacks somewhere, not for two weeks: until then they do as ever.
     int n = 0, oldest = c.hour;
@@ -94,9 +98,14 @@ void Ui::lullHour(app::Game& g) {
 void Ui::lullHear(app::Game& g, const Event& e) {
     if (e.weight < 2) return;
     const Matter m = fromTheLine(e.text);
-    if (heed(m) == Heed::Noted && e.text.find(": a thin place in their line") == std::string::npos) return;       // it stands in the diary
+    if (heed(m) == Heed::Noted && m != Matter::ThinPlace) return;       // it stands in the diary
     const bool warned = e.hq >= 0 && g.war->hqs[size_t(e.hq)].warned == e.hour;
     found_.push_back({e.hour, e.cell, e.hq, warned, e.hq >= 0 && e.cell >= 0 && g.war->hqs[size_t(e.hq)].shown == e.hour && g.war->hqs[size_t(e.hq)].thin == e.cell, e.text}), sound::play(warned ? sound::Cue::Telephone : sound::Cue::Telegram), g.report("found: " + e.text);
+    if (heed(m) != Heed::Stops) return;
+    // The sheet "From the line" says it, if nothing lies over it; what he has in hand he lays down for it. Else the slip under the clock.
+    hush(g);
+    if (!drawing_ && !slips_.his()) g.formations.clear(), tool_ = Tool::None;
+    if (!aloft_ || modal() || ask_ || pool_ || lull_ || slips_.his() || drawing_ || !papers_ || openAir(g) >= 0 || openSea(g) >= 0) tellNow(g, plain(e.text), "", e.cell >= 0 ? spot(g, e.cell) : Spot{});
 }
 
 // ---- The sheet -------------------------------------------------------------------------------------------------------------
@@ -250,9 +259,9 @@ void Ui::foundSheet(Paint& p, app::Game& g) {
     y = y1 - 33 * s;
     float a = x;
     if (f.cell >= 0) button(p, {a, y, a + 62 * s, y + 24 * s}, "Show", 0, false, [&g, this, f] { const Spot at = spot(g, f.cell); g.lookAt(at.x, at.y, 260e3); }, kBlue, "found:show"), a += 66 * s;
-    if (f.warned && f.hq >= 0 && c.hqs[size_t(f.hq)].duty != Duty::Dig && calmOf(g, f.hq).quiet) button(p, {a, y, a + 122 * s, y + 24 * s}, "All into the line", 0, false, [this, &g, h = f.hq] { lullTell(g, h, Duty::Dig), found_.pop_back(); }, kRed, "found:line"), a += 126 * s;
+    if (f.warned && f.hq >= 0 && c.hqs[size_t(f.hq)].duty != Duty::Dig && calmOf(g, f.hq).quiet) button(p, {a, y, a + 122 * s, y + 24 * s}, "All into the line", 0, false, [this, &g, h = f.hq] { lullTell(g, h, Duty::Dig), found_.pop_back(), newsDone(g); }, kRed, "found:line"), a += 126 * s;
     else if (f.cell >= 0 && c.considerForay(f.cell, false)) button(p, {a, y, a + 90 * s, y + 24 * s}, "Raid there", 0, false, [this, &g, f] { raidPoint(g, spot(g, f.cell)), found_.pop_back(); }, kRed, "found:raid");
-    button(p, {r - 62 * s, y, r, y + 24 * s}, "Read", 0, true, [this] { found_.pop_back(), sound::play(sound::Cue::Slide); }, kInk, "found:read");
+    button(p, {r - 62 * s, y, r, y + 24 * s}, "Read", 0, true, [this, &g] { found_.pop_back(), sound::play(sound::Cue::Slide), newsDone(g); }, kInk, "found:read");
 }
 
 // ---- On the map -------------------------------------------------------------------------------------------------------------------

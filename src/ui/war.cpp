@@ -178,6 +178,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
     case Event::Asks:
+        if (c.waits && e.weight == 0) return;                   // it only waits: the slip says so
         if (c.waits) { if (t.find(" has reached ") != std::string::npos) n.mark = 1, g.report("slip: " + t); break; }        // orders.cpp lays it before him
         kind = StaffAsks, asking_ = e.hq;
         break;

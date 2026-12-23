@@ -622,9 +622,9 @@ void Campaign::defend(int index) {
         wish = q.chosen.plan;
         if (wish == Hq::Strike && q.chosen.objective >= 0) at_ = q.chosen.objective;
         if (wish != Hq::Line) q.chosen = {};                    // done once
-    } else if (his) {
+    } else if (his || (waits && me == player && !q.runs && q.leave == Hq::ByCourse)) {      // or it is still about what he has told it
         const std::string name = q.options.front().name;
-        if (wish != Hq::Line && hour > q.asked + (wish == Hq::Strike ? 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
+        if (his && wish != Hq::Line && hour > q.asked + (wish == Hq::Strike ? 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
         wish = Hq::Line;
     } else if (q.asks && wish != Hq::Line) {
         if (hour > q.hold + 12 || q.plan == Hq::None) say(Event::Asks, me, q.cell, 2, q.name + " asks for a decision: " + q.options.front().name, true).hq = index, q.hold = hour;

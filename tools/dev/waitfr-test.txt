@@ -1,0 +1,33 @@
+# start: --front
+# France 1939, his armies wait: when war is declared those before the enemy ask; new divisions come into his reserve and he gives them to an army.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 60:00
+key 3
+key space
+expect staffs ask: .*
+wait 1
+shot waitfr2
+click @ask:course:1
+wait 0.5
+orders 220:00 first
+shot waitfr3
+click @hud:orders
+wait 0.4
+shot waitfr4

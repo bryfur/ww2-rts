@@ -172,7 +172,7 @@ Reply Campaign::direct(int h, const Directive& d) {
     Hq& q = hqs[size_t(h)];
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
-    if (waits && q.nation == player) q.leave = Hq::Unsaid, begun(q, r.march ? (r.arrives + r.march + 23) / 24 : 0);
+    if (waits && q.nation == player) q.leave = Hq::Unsaid, q.asked = std::max(q.asked, hour), begun(q, r.march ? (r.arrives + r.march + 23) / 24 : 0);
     return r;
 }
 

@@ -16,7 +16,7 @@ key n
 expect next: first the armies
 click @ask:army:10th_Army
 wait 1.2
-move @ask:course:1
+mousemove @ask:course:1
 wait 0.4
 shot wait2
 click @ask:course:1
@@ -30,8 +30,6 @@ click @ask:army:8th_Army
 wait 1
 click @ask:paint
 wait 0.3
-key x
-key x
 stroke 17.9:51.2 19.46:51.77
 wait 0.4
 shot wait3
@@ -49,6 +47,9 @@ shot wait4
 click @orders:away
 key 3
 key space
-through 120:00
+orders 192:00 first
 expect slip: .*10th Army has reached Radomsko.*
 shot wait5
+click @hud:orders
+wait 0.4
+shot wait6

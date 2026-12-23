@@ -76,6 +76,22 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them
+                int h = 0, m = 0, said = 0, slips = 0;
+                sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
+                const std::string how = a.size() > 1 ? a[1] : "first";
+                double seconds = 0;
+                bool was = false;
+                for (int i = 0; i < 60 * 2400 && g.minutes() - g.begins < h * 60 + m; ++i) {
+                    auto find = [&](std::initializer_list<const char*> names) { for (auto* n : names) for (auto& t : g.targets) if (t.name == n) return &t; return decltype(&g.targets[0])(nullptr); };
+                    auto* t = find({how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    slips += t && !was, was = t, said += t && t->name.find(':') < 5 && t->name[0] != 'r' && t->name[0] != 'e';
+                    if (t) { const float px = t->x, py = t->y; move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); continue; }
+                    if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                    run(1 / 60.0), seconds += 1 / 60.0;
+                }
+                if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+                printf("orders: %d answers to %d slips while the clock ran for %.0f seconds\n", said, slips, seconds);
             } else if (what == "days") {                        // days H:M [no]: N again and again until then, as one who lets quiet times go by. What is asked he answers as late as he can, and as it would be without him; "no": with the second answer. Nothing may be decided while he is not asked.
                 int h = 0, m = 0, presses = 0, asked = 0, past = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);

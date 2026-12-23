@@ -9,6 +9,7 @@ using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 336, kEdge = 12;
 static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
+static std::pair<int, int> askKey(const Campaign& c, int h) { const Hq& q = c.hqs[size_t(h)]; return {h, q.wants == Hq::Nothing || q.wants == Hq::Begins ? -1 : q.asked}; }        // before the first shot and after it, it is the same question
 static std::string days(int n) { return n == 1 ? "a day" : say("%d days", n); }
 
 // ---- Who asks ---------------------------------------------------------------------------------------------------------
@@ -16,7 +17,7 @@ std::vector<int> Ui::askers(const app::Game& g) const {
     std::vector<int> out;
     if (!g.war || !g.war->waits) return out;
     const Campaign& c = *g.war;
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h)) && !pencils_.count(int(h))) out.push_back(int(h));
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h))) out.push_back(int(h));
     auto rank = [&](int h) { const Hq& q = c.hqs[size_t(h)]; return q.wants == Hq::Pressed ? 0 : q.wants == Hq::Nothing || q.wants == Hq::Begins ? q.stance == Stance::Attack ? 2 : q.stance == Stance::Demonstrate ? 3 : 4 : 1; };
     std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return rank(a) < rank(b); });
     return out;
@@ -63,17 +64,17 @@ void Ui::staffsAsk(app::Game& g) {
     if (!c.waits || !begun_ || fronts()) { ask_ = pool_ = false; return; }
     const auto list = askers(g);
     if (ask_) {
-        if (std::find(list.begin(), list.end(), askAt_) != list.end()) return;
+        if (drawing_ || tool_ != Tool::None || std::find(list.begin(), list.end(), askAt_) != list.end()) return;
         g.formations.clear();                                   // answered, by hand perhaps: the next one
-        const auto next = std::find_if(list.begin(), list.end(), [&](int h) { return !askLater_.count({h, c.hqs[size_t(h)].asked}); });
+        const auto next = std::find_if(list.begin(), list.end(), [&](int h) { return !askLater_.count(askKey(c, h)); });
         if (next == list.end()) return askClose(g);
         askAt_ = *next, askLook(g);
         return;
     }
     if (pool_) { if (c.pool().empty()) askClose(g); return; }
-    if (!aloft_ || modal() || drawing_ || tool_ != Tool::None || !pencils_.empty() || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full
+    if (!aloft_ || modal() || drawing_ || tool_ != Tool::None || std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); }) || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full
     std::vector<int> fresh;
-    for (int h : list) if (!askLater_.count({h, c.hqs[size_t(h)].asked})) fresh.push_back(h);
+    for (int h : list) if (!askLater_.count(askKey(c, h))) fresh.push_back(h);
     const auto pool = c.pool();
     if (!fresh.empty() && c.hour >= askHour_ + 6) ask_ = true, askHour_ = c.hour, askAt_ = fresh[0];
     else if (fresh.empty() && !pool.empty() && c.hour >= poolHour_ + 72 && c.hour > askHour_) pool_ = true, poolHour_ = c.hour, poolMany_ = 0;
@@ -111,15 +112,17 @@ std::string Ui::courseFacts(const app::Game& g, int h, const Hq::Option& o) cons
         const Spot b = spot(g, o.objective);
         const double dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy + 1;
         s += (s.empty() ? "" : ", ") + say("%d km", int(std::sqrt(l2) / 5000 + 0.5) * 5);
-        int seen = 0;
-        for (auto& [i, k] : seen_) if (c.against(g.nation, k.nation) && k.cell >= 0 && !k.brigade) {
+        int seen = 0, small = 0;
+        for (auto& [i, k] : seen_) if (c.against(g.nation, k.nation) && k.cell >= 0) {
             const Spot e = spot(g, k.cell);
             const double t = std::clamp(((e.x - a.x) * dx + (e.y - a.y) * dy) / l2, 0.0, 1.0);
-            seen += std::hypot(e.x - a.x - t * dx, e.y - a.y - t * dy) < 28e3;
+            if (std::hypot(e.x - a.x - t * dx, e.y - a.y - t * dy) < 28e3) ++(k.brigade ? small : seen);
         }
-        s += seen ? say(". %d division%s known on the way", seen, seen == 1 ? "" : "s") : ". Nobody known on the way";
-        if (seen && o.chance > 0 && o.chance < 97) s += ", " + odds(130 * o.chance / (100 - o.chance));
+        s += seen || small ? ". " + (seen ? say("%d division%s", seen, seen == 1 ? "" : "s") : std::string()) + (small ? say("%s%d brigade%s", seen ? " and " : "", small, small == 1 ? "" : "s") : std::string()) + " known on the way" : ". Nobody known on the way";
+        if ((seen || small) && o.chance > 0 && o.chance < 87) s += ", " + odds(130 * o.chance / (100 - o.chance));
     }
+    if (o.plan == Hq::Broad) return "Every division against whoever stands before it, for five days.";
+    if (o.plan == Hq::Halt) return "Three days, until shells, petrol and men are up.";
     return s.empty() ? "" : s + ".";
 }
 std::string Ui::stateOf(const app::Game& g, int h) const {
@@ -128,7 +131,6 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
     if (pencils_.count(h)) return "in pencil, not signed";
     if (q.orderIn >= 0) return "on its way, there in " + hours(q.orderIn);
     if (!c.war(g.nation)) return "begins with the war";
-    if (q.wants == Hq::HeldUp) return "held up";
     const int goal = q.runs ? q.running.objective : q.leave == Hq::ByCourse ? q.chosen.objective : -1;
     if (goal < 0) return q.runs ? "holds" : "under way";
     int near = 999, why[9] = {};
@@ -137,6 +139,7 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
     for (size_t k = 1; k < 9; ++k) if (why[k] > why[most] || !most) most = k;
     std::string s = near < 900 ? say("%d km to go", std::max(1, near) * 8) : "under way";
     if (why[most] * 3 > int(under(g, h).size())) s += std::string("; ") + campaign::words(Reason(most));
+    if (q.due >= 0 && c.hour > q.due + 12) s += ", " + days((c.hour - q.due + 12) / 24) + " late";
     return s;
 }
 
@@ -228,15 +231,15 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     button(p, by, plan.empty() ? "Its staff leads it" : "By its staff's plan to the end", 0, false, [this, &g, a = askAt_] { askAnswer(g, a, 1); }, kBlue, "ask:plan");
     if (over(by)) hint_ = plan.empty() ? "It does what its staff thinks right, as it goes" : plan;
     y += 27 * s;
-    button(p, {x, y, x + half, y + 23 * s}, "Paint it myself", 'x', false, [this, &g, a = askAt_] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, kBlue, "ask:paint");
-    button(p, {r - half, y, r, y + 23 * s}, "Wait here", 0, false, [this, &g, a = askAt_] { askAnswer(g, a, 0); }, kInk, "ask:wait");
+    button(p, {x, y, x + half, y + 23 * s}, "Paint it myself", 0, false, [this, &g, a = askAt_] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, kBlue, "ask:paint");
+    button(p, {r - half, y, r, y + 23 * s}, q.stance == Stance::Hold ? "Hold, as planned" : "Wait here", 0, q.stance == Stance::Hold && all.size() > 0 && q.wants != Hq::Chance && q.wants != Hq::Pressed, [this, &g, a = askAt_] { askAnswer(g, a, 0); }, kInk, "ask:wait");
     y += 31 * s;
     if (list.size() < 2) return;
     const Rect ok{x, y, r - 64 * s, y + 28 * s};
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed);
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Take the staff's plan for all", 13.5f, kRed, Centre);
     hots_.push_back({ok, [this, &g, list] { for (int a : list) askAnswer(g, a, 1); }, {}, "ask:all"});
-    button(p, {r - 58 * s, y + 3 * s, r, y + 25 * s}, "Later", 0, false, [this, &g, list] { for (int a : list) askLater_.insert({a, g.war->hqs[size_t(a)].asked}); askClose(g), sound::play(sound::Cue::Slide); }, kInk, "ask:later");
+    button(p, {r - 58 * s, y + 3 * s, r, y + 25 * s}, "Later", 0, false, [this, &g, list] { for (int a : list) askLater_.insert(askKey(*g.war, a)); askClose(g), sound::play(sound::Cue::Slide); }, kInk, "ask:later");
 }
 
 // ---- New divisions ----------------------------------------------------------------------------------------------------------
@@ -359,7 +362,7 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     p.t.box(x, y0 + 58 * s, e, y0 + 58 * s + l, alpha(kInk, 0.7f));
     if (rows.empty()) p.type(x, top + 18 * s, "None yet. Choose an army, and draw with X where it shall attack.", 14);
     float y = top;
-    auto fit = [&](std::string t, float size, float wide, Text::Face hand) { while (t.size() > 4 && p.t.width(t, {size * s, 0, 0, hand == Text::Sign ? 0.012f : 0.0f, hand}) > wide) chop(t); return t; };
+    auto fit = [&](std::string t, float size, float wide, Text::Face hand) { const size_t all = t.size(); while (t.size() > 4 && p.t.width(t, {size * s, 0, 0, hand == Text::Sign ? 0.012f : 0.0f, hand}) > wide - (t.size() < all ? 10 * s : 0)) chop(t); return t.size() < all ? t + "\u2026" : t; };
     for (int i = ordersTop_; i < std::min(int(rows.size()), ordersTop_ + room); ++i, y += step) {
         const Row& k = rows[size_t(i)];
         if (k.head) { p.sign(x, y + 18 * s, k.who, 13.5f, kFaint), p.t.box(x, y + 23 * s, e, y + 23 * s + l, kRule); continue; }

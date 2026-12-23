@@ -34,14 +34,15 @@ Came play(Campaign& c, He he, int days) {
             if (talk) printf("    %s %02d:00  %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
         }
         if (c.hour / 24 != day) r.days += asked > 0, asked = 0;
-        if (he == He::Chooses) for (int h : armies(c)) if (c.hqs[size_t(h)].wants == Hq::Begins || c.hqs[size_t(h)].wants == Hq::Reached || c.hqs[size_t(h)].wants == Hq::Rested || c.hqs[size_t(h)].wants == Hq::Chance) {
+        if (he == He::Chooses) for (int h : armies(c)) if (c.hqs[size_t(h)].wants == Hq::Begins || c.hqs[size_t(h)].wants == Hq::Reached || c.hqs[size_t(h)].wants == Hq::Rested || c.hqs[size_t(h)].wants == Hq::Chance || c.hqs[size_t(h)].wants == Hq::Pressed) {
             const auto all = c.propose({h});
             if (all.empty()) { c.stay(h); continue; }
             const auto& list = all.begin()->second;
             if (talk) for (auto& o : list) printf("        %s: %d %%, %d days, %zu arrows\n", o.name.c_str(), o.chance, o.days, o.arrows.size());
             size_t k = 0;
             if (c.hqs[size_t(h)].wants == Hq::Chance) for (size_t i = 0; i < list.size(); ++i) if (list[i].plan == Hq::Trap) k = i;
-            if (c.hqs[size_t(h)].stance == Stance::Hold) c.stay(h); else c.approve(h, list[k]);
+            const bool front = list[0].plan == Hq::Strike || list[0].plan == Hq::FallBack;
+            if (c.hqs[size_t(h)].stance == Stance::Hold && !front) c.stay(h); else c.approve(h, list[k]);
             ++r.decisions;
         }
         r.pool = std::max(r.pool, int(c.pool().size()));

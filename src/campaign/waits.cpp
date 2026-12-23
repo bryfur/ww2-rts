@@ -96,7 +96,7 @@ void Campaign::await(int h) {
         if (u.nextTarget >= 0 && u.nextMission == Mission::Attack && !u.nextTold) u.nextTarget = -1;       // an order of its staff that was still on the wire
         if ((u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) send(u, Mission::Hold, u.cell, hour < nations[me].warSince + 8 ? 0 : 1);
     }
-    if (q.asked < 0 && !mine.empty() && faces(h)) come(h, Hq::Begins, q.name + " waits for your orders.");
+    if (q.asked < 0 && q.orderIn < 0 && !mine.empty() && faces(h)) come(h, Hq::Begins, q.name + " waits for your orders.");
     defend(h);
     if (mine.empty()) return;
     // Small gaps: a square of ours beside the enemy with nobody within reach of it. Whoever has no enemy before him, and is near, goes and stands there.
@@ -207,10 +207,18 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
             share(h, f, o, false);
             return o;
         };
+        // From the middle of an army a place looks further off than it is for the corps that goes first.
+        auto lasts = [&](Hq::Option& o) {
+            if (o.plan != Hq::Drive || o.objective < 0) return;
+            int near = 999;
+            for (int i : f.units) near = std::min(near, g.apart(units[size_t(i)].cell, o.objective));
+            o.days = int16_t(std::max(1, int(std::ceil(float(near + g.apart(f.cell, o.objective)) / 2 / (f.fast > f.strength * 0.3f ? 4.5f : 3.0f)))));
+        };
         const bool tired = f.supply < 260 || f.cohesion < 560;
         for (auto& o : all) {
-            if (o.plan == Hq::Halt ? !tired : best.size() >= 2 || (o.objective >= 0 && (!open(o.objective) || g.apart(f.cell, o.objective) > 45 || twin(o.objective)))) continue;
+            if (o.plan == Hq::Halt ? !tired : best.size() >= 2 || (o.objective >= 0 && (!open(o.objective) || g.apart(f.cell, o.objective) > 32 || twin(o.objective)))) continue;
             if (o.plan == Hq::Broad && o.arrows.empty()) continue;
+            if (o.plan == Hq::Trap && !enemies(n, owner[size_t(o.objective)]) && expected(n, o.objective, 2) <= 0) continue;      // ours, and nobody there: old news
             if (std::none_of(best.begin(), best.end(), [&](auto& k) { return k.plan == o.plan; })) best.push_back(o);
             if (o.plan == Hq::Drive && best.back().plan == Hq::Drive) best.back().name = "Drive on " + aim(q, o.objective);
         }
@@ -221,6 +229,7 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
         float most = -1e9f;
         for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= 22 && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
         if (to >= 0 && best.size() < 3) best.push_back(drive(to, "Drive on " + place(to)));
+        for (auto& o : best) lasts(o);
         if (!best.empty()) out[h] = std::move(best);
     }
     return out;

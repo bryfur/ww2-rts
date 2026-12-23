@@ -238,7 +238,14 @@ template <class A> void Campaign::visit(A& a) {
         all(waits);
         for (Hq& h : hqs) all(h.leave, h.wants, h.asked, h.since, h.due, h.cost, h.near, h.nearAt), a.text(h.said);
         for (Unit& u : units) all(u.fresh);
-    } else waits = false;
+    } else {
+        waits = false;
+        if constexpr (A::reading) {                             // what the war had that this one is read into
+            const Hq none;
+            for (Hq& h : hqs) h.leave = none.leave, h.wants = none.wants, h.asked = none.asked, h.since = none.since, h.due = none.due, h.cost = none.cost, h.near = none.near, h.nearAt = none.nearAt, h.said.clear();
+            for (Unit& u : units) u.fresh = -1;
+        }
+    }
 }
 
 std::vector<uint8_t> Campaign::save() const {

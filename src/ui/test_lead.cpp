@@ -4,6 +4,7 @@
 #include "campaign/war.hpp"
 #include "map/world.hpp"
 #include "scenario/hand.hpp"
+#include "sim/decided.hpp"
 #include "scenario/meter.hpp"
 #include <cstdio>
 #include <cstdlib>
@@ -30,6 +31,7 @@ static void fare(const sim::Battle& start, int hq, int seeds, bool led, Fare& su
             (c.side == h.side ? sum.own : sum.his) += o.men - c.men;
             if (scenario::Hand::fights(c) && std::hypot(c.x / 10.0 - h.goalX, c.y / 10.0 - h.goalY) < 1200) ++(c.side == h.side ? ours : theirs);
         }
+        if (k < 4) { const bool won = ours >= 2 && ours > 2 * theirs; const auto d = sim::decided(b, h.side, won); printf("         %s, %s: %d of ours, %d of theirs, tanks %d and %d. %s\n", led ? "led" : "staff", won ? "ours" : "theirs", d.ours, d.theirs, d.tanks, d.theirTanks, d.say.c_str()); }
         ++sum.runs, sum.held += ours >= 2 && ours > 2 * theirs, sum.begun += meter.first >= 0, sum.decided += meter.decided >= 0 && meter.decided - start.tick < 300;
         if (meter.first >= 0) sum.first += meter.first - start.tick;
     }

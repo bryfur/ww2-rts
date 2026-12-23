@@ -1,4 +1,5 @@
 #include "fights.hpp"
+#include "sim/decided.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <atomic>
@@ -342,7 +343,13 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why) {
         for (auto& m : f.members) if (int(m.side) == s) { men += m.men, lost += m.men - m.menNow; if (first < 0) first = m.unit; }
         if (first < 0) continue;
         auto round = [](int n) { return std::to_string(n < 1000 ? n / 10 * 10 : n / 100 * 100); };
-        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + round(lost) + " of our " + round(men) + " men lost", true).unit = first;
+        std::string word = round(lost) + " of our " + round(men) + " men lost";
+        if (const uint8_t n = c.units[size_t(first)].nation; c.player && n == c.player) {        // the player is told more: whose the place is, what it cost them, and what decided it
+            const bool ours = c.friends(n, c.owner[size_t(f.cell)]);
+            const auto d = sim::decided(*f.battle, sim::Side(s), ours);
+            word = std::string(ours ? "the place is ours. " : "they hold the place. ") + (lost < 10 ? "Hardly a man" : round(lost)) + " of our " + round(men) + " lost" + (d.theirs >= 10 ? ", about " + round(d.theirs) + " of theirs" : "") + "." + (d.say.empty() ? "" : " " + d.say);
+        }
+        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + word, true).unit = first;
     }
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};

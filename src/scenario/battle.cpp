@@ -2,6 +2,7 @@
 #include "mokra.hpp"
 #include "meter.hpp"
 #include "hand.hpp"
+#include "sim/decided.hpp"
 #include <cmath>
 #include <algorithm>
 #include <atomic>
@@ -195,6 +196,7 @@ int main(int argc, char** argv) {
         auto damage = [](const char* what, const sim::Battle::Tally& t) { if (t.men[0] + t.men[1] + t.machines[0] + t.machines[1] > 0.5) printf("  %-28s %10.0f %9d %11.0f %9d\n", what, t.men[0], t.machines[0], t.men[1], t.machines[1]); };
         for (size_t w = 0; w < end.tally.size(); ++w) damage(sim::weapons[w].name, end.tally[w]);
         damage("bombs", end.besides[sim::Battle::byBombs]), damage("tanks over them", end.besides[sim::Battle::byTracks]), damage("at close quarters", end.besides[sim::Battle::byStorm]);
+        for (int k : {0, 1}) printf("for the %s it was decided so: %s\n", k ? "Poles" : "Germans", sim::decided(end, sim::Side(k), (k == 1) == r.held).say.c_str());
         printf("%s; crossed %d; Polish men %d guns %d; German men %d tanks out %d (wrecked %d)\n", r.held ? "railway held" : "railway LOST", r.crossed, r.polishLost, r.polishGuns, r.germanLost, r.tanksOut, r.tanksWrecked);
         return 0;
     }

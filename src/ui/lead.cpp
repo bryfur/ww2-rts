@@ -4,6 +4,7 @@
 #include "ui.hpp"
 #include "foresee.hpp"
 #include "sound/cue.hpp"
+#include "sim/decided.hpp"
 
 namespace ui {
 using namespace campaign;
@@ -165,14 +166,21 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
             if (l.handed) l.say = l.who + " goes on " + l.place + " under its staff.";
             else if (u.gone_()) l.say = l.who + " is no more: it was lost " + l.place + ".";
-            else l.say = "The fight " + l.place + " is over for " + l.who + ". The place is " + (ours ? "ours." : "still theirs.");
+            else l.say = "The fight " + l.place + " is over for " + l.who + ". The place is " + (ours ? "ours." : l.meeting.attacked ? "theirs." : "still theirs.");
+            sim::Decided d;
+            if (l.fought && !l.handed) d = sim::decided(*l.fought, g.player, ours);
             l.below = u.gone_() ? "" : men < 10 && !tanks ? "Hardly a man was lost." : "It has lost " + thousands(men) + " of " + thousands(l.men) + " men" + (tanks ? " and " + std::to_string(tanks) + (tanks == 1 ? " tank" : " tanks") : "") + ".";
+            if (!ours && !l.meeting.attacked && !u.gone_() && d.metres >= 700) { char far[16]; std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0); l.say += " Our foremost came to " + std::string(far) + " km from it."; }
+            if (d.theirs >= 10 && !u.gone_()) l.below += " They lost about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50) + (d.theirTanks ? " and " + std::to_string(d.theirTanks) + (d.theirTanks == 1 ? " tank." : " tanks.") : ".");
             if (l.prisoners >= 10) l.below += " " + thousands(l.prisoners) + " prisoners were brought in.";
+            if (!d.say.empty()) l.below += (l.below.empty() ? "" : " ") + d.say;
+            l.fought.reset();
             if (l.stage == Leading::Coming) g.pace.run = 0;
             l.stage = Leading::Over, l.since = time_, l.flight.on = false, sound::play(sound::Cue::Typewriter), g.report("lead: over. " + l.say + " " + l.below);
             return;
         }
         if (!lies) return;                                      // he looks at another one
+        l.fought = g.laid();
         const sim::Battle& b = *g.before();
         int taken = 0;
         bool touch = false;

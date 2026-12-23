@@ -64,7 +64,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         if (const auto it = sent.find(h); it != sent.end()) who = it->second.go, stay += int(it->second.stay.size()), before = std::max(before, it->second.before), after = std::max(after, it->second.after);
         else { ++open; for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) who.push_back(i); }
         const auto r = c.reckon(h, directive(g, h), who);
-        go += int(who.size()), foe += r.foe, longest = std::max(longest, r.days), lose += r.men, strikeWords_.limit += r.limit, km = std::max(km, r.km);
+        go += int(who.size()), foe += r.foe, longest = std::max(longest, r.days), lose += r.men, strikeWords_.limit += c.striking(c.hqs[size_t(h)]) && c.hqs[size_t(h)].menThen && c.hqs[size_t(h)].running.objective == directive(g, h).objective ? int(Campaign::share(directive(g, h).price) * float(c.hqs[size_t(h)].menThen)) : r.limit, km = std::max(km, r.km);
         const Spot at = base(g, h).at;
         for (int i : who) { const Unit& u = c.units[size_t(i)]; const Spot s = spot(g, u.cell); strikeWords_.men += u.men, shells += c.stores(u), rest += u.cohesion, ready += std::hypot(s.x - at.x, s.y - at.y) < 45e3; }
     }
@@ -88,6 +88,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         }
     }
     if (!go) return strikeWords_;
+    if (open) for (int h : list) if (!sent.count(h) && holdsFront(g, h)) return add("Its front is not manned yet. Who goes and who holds it is settled when it is."), strikeWords_;
     if (!pencil && list.size() > 1 && stay) return add(say("%d divisions attack, %d hold the front: a battalion for %.1f km.", go, stay, after), after > 6), strikeWords_;        // how each gets on is on its row
     const bool war = c.war(g.nation);
     int rest_ = -go - stay;                                     // new ones, some on a train, some he has sent elsewhere himself

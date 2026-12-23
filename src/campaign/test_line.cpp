@@ -448,6 +448,20 @@ int main(int argc, char** argv) {
         moved = 0;
         for (int i : where) moved += c.units[size_t(i)].inField() && g.metres(c.units[size_t(i)].cell, goal) + 9000 < g.metres(cell[i], goal);
         check(moved > 0 || c.hqs[size_t(h)].ended, "and started again, they go on", moved);
+        // Stopped, and the goal is taken by others: that is no question any more. And when there is nobody left to fight, no attack is left over.
+        for (const bool peace : {false, true}) {
+            Campaign b = first;
+            attack(b, h, p, Directive::Steady, -1);
+            for (int i = 0; i < 30; ++i) b.step();
+            b.pause(h);
+            for (int i = 0; i < 6; ++i) b.step();
+            if (peace) { for (auto& n : b.nations) n.foes = 0; } else b.owner[size_t(goal)] = me;
+            for (int i = 0; i < 12; ++i) b.step();
+            const Hq& q = b.hqs[size_t(h)];
+            int left = 0;
+            for (auto& u : b.units) left += u.goes;
+            check(q.running.stance == Stance::Hold && !q.stopped && !left && (peace || (q.ended == Hq::AtGoal && b.events.size())), peace ? "peace, and no attack is left over: divisions that still go" : "the goal is taken by others while they stand: they hold their front", left);
+        }
     }
     printf("%d failures\n", failures);
     return failures != 0;

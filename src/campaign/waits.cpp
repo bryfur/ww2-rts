@@ -92,6 +92,7 @@ void Campaign::trust(int h) {
     for (size_t k = 0; k < hqs.size(); ++k) if (hqs[size_t(h)].level > 2 && hqs[k].parent == h) trust(int(k));
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
+    q.prepared = false;                                         // what he says last counts, also against an attack prepared in peace
     q.leave = Hq::ByStaff, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0), passed(h);
     if (q.level == 1) if (const int a = ends(h); a >= 0 && a != h) hqs[size_t(a)].until = std::min(hqs[size_t(a)].until, hour);        // a corps: its army has it again
 }
@@ -99,6 +100,7 @@ void Campaign::stay(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
+    q.prepared = false;
     q.leave = Hq::Stays, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0);
 }
 

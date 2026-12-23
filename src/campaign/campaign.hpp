@@ -792,6 +792,7 @@ private:
     void reach(int hq);                                         // the front they hold goes as far as the goal
     float dares(const Unit& u) const;                           // the share of its country's odds it wants before it attacks; 0: none
     std::vector<int> spared(int hq, std::vector<FrontView::Part>& parts, int32_t goal, float most, int least, int top) const;
+    void holds(Hq& q);
     void drop(Hq& q);                                           // no attack any more
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp

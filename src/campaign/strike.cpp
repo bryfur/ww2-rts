@@ -31,7 +31,7 @@ void Campaign::drop(Hq& q) { q.stopped = false, q.ended = Hq::Under, q.began = -
 
 std::vector<int> Campaign::goers(int h) const {
     std::vector<int> out;
-    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.goes && !u.gone_()) out.push_back(i);
+    for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.goes && !u.gone_() && mans(h, u)) out.push_back(i);        // not of a corps he leads by itself since
     return out;
 }
 
@@ -167,13 +167,23 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
 
 // ---- Under way ---------------------------------------------------------------------------------------------------------
 void Campaign::strikes() {
-    for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; striking(q)) {
+    for (size_t h = 0; h < hqs.size(); ++h) {
+        Hq& q = hqs[h];
+        if (q.menThen && q.runs && q.running.stance == Stance::Attack && !war(q.nation)) {        // peace: they hold the front they came from, or are their staff's again
+            for (int i : goers(int(h))) units[size_t(i)].goes = false;
+            if (q.running.against) holds(q); else { releaseHq(int(h)); if (waits && q.nation == player) q.leave = Hq::Unsaid; }
+            drop(q), q.wants = Hq::Nothing, q.said.clear();
+            continue;
+        }
+        if (!striking(q)) continue;
+        const uint8_t o = owner[size_t(q.running.objective)];
+        if (q.menThen || q.stopped) {                           // also while it stands still, or waits for his answer: then that is no question any more
+            if (friends(q.nation, o)) { endStrike(int(h), Hq::AtGoal); continue; }
+            if (!enemies(q.nation, o) || nations[o].fallen) { endStrike(int(h), Hq::Nobody); continue; }
+        }
         if (q.ended || q.stopped) continue;
         if (!q.running.against && hour >= q.running.begins - 24 && (!q.menThen || hour % 6 == 0)) sendAll(int(h));
         if (!q.menThen) continue;
-        const uint8_t o = owner[size_t(q.running.objective)];
-        if (friends(q.nation, o)) { endStrike(int(h), Hq::AtGoal); continue; }
-        if (!enemies(q.nation, o) || nations[o].fallen) { endStrike(int(h), Hq::Nobody); continue; }
         if (q.running.begins > hour && q.began >= 0) continue;  // rests, by his order
         if (hour < q.until && !(q.running.begins >= 0 && q.running.begins <= hour)) continue;
         q.until = hour + kLook;
@@ -307,6 +317,13 @@ void Campaign::reach(int h) {
     for (Hq& q : hqs) if (q.nation == hqs[size_t(h)].nation) for (Directive* o : {&q.running, &q.order}) if (o->against == d.against && o->from == d.from && o->to == d.to) (left ? o->from : o->to) = tip;
 }
 
+// No attack any more: they hold the front. What he has signed meanwhile stays on the wire.
+void Campaign::holds(Hq& q) {
+    q.running.stance = q.stance = Stance::Hold, q.running.objective = -1, q.running.begins = -1, q.running.axis.clear(), q.running.left.clear(), q.running.right.clear();
+    q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
+    if (q.orderIn < 0) q.order = q.running;
+}
+
 void Campaign::endStrike(int h, Hq::End why) {
     Hq& q = hqs[size_t(h)];
     const int32_t goal = q.running.objective;
@@ -338,11 +355,8 @@ void Campaign::endStrike(int h, Hq::End why) {
         }
     }
     if (why == Hq::AtGoal || why == Hq::Nobody) {               // the front has come with them: they hold it
-        reach(h);
-        const bool same = q.orderIn < 0;
-        q.running.stance = q.stance = Stance::Hold, q.running.objective = -1, q.running.begins = -1, q.running.axis.clear(), q.running.left.clear(), q.running.right.clear();
-        q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
-        if (same) q.order = q.running;
+        if (near <= 3) reach(h);
+        holds(q);
         for (int i : goers(h)) units[size_t(i)].goes = false;
         std::vector<int> all;                                   // and all have their posts at once: what he is asked now counts on them
         for (size_t k = 0; k < hqs.size(); ++k) if (const Directive &a = hqs[k].running, &b = q.running; hqs[k].nation == q.nation && painted(hqs[k]) && a.against == b.against && a.from == b.from && a.to == b.to) all.push_back(int(k));
@@ -411,9 +425,7 @@ void Campaign::answer(int h, After what) {
     if (what == After::Hold && !q.running.against) return stay(h);
     if (what == After::Hold || go.empty()) {
         for (int i : go) units[size_t(i)].goes = false;
-        q.running.stance = q.stance = Stance::Hold, q.running.objective = -1, q.running.begins = -1, q.running.axis.clear(), q.running.left.clear(), q.running.right.clear();
-        q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
-        if (q.orderIn < 0) q.order = q.running;
+        holds(q);
         drop(q);
         return;
     }

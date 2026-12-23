@@ -323,6 +323,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
     if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up
         if (q.held) releaseHq(h);
+        q.prepared = false;                                     // what he says last counts, also against an attack prepared in peace
         const int time = o.plan == Hq::Broad ? 5 : o.plan == Hq::Halt ? 3 : o.days;
         q.leave = Hq::ByCourse, q.asked = std::max(q.asked, hour), q.chosen = o, q.until = hour, q.plan = Hq::None, begun(q, time);
         if (o.plan == Hq::Strike || o.plan == Hq::FallBack) q.hold = hour - 48;

@@ -271,7 +271,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 }
                 for (auto& e : b.events) if (e.battalion >= 0 && e.company < 0 && std::find(l.asks.begin(), l.asks.end(), e.battalion) != l.asks.end()) fresh &= e.text != sim::Battle::kByHand && !e.text.ends_with(" attacks");
                 l.say = attacks ? few + " battalions of " + l.who + (fresh ? " have not been in. " : " are ready to go in. ") + (two ? "Shall they all go in at once, and where?" : "Shall they all go in at once?") : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back?";
-                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + ". None of them is held back then.";
+                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + (attacks ? ". Nobody is left in hand then, and so many on one place draw every gun he has." : ". Nobody is left in hand then.");
                 ++l.threw, l.threwAt = b.tick, l.stage = Leading::Over, l.open = l.offer = true, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "a decision");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead: all in? " + l.say + " " + l.below);
@@ -286,7 +286,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             if (what == D::Place) l.say = !attacks ? "They have taken the place." : d.his ? l.who + " has taken the place." : "The place is taken.";
             else if (what == D::Stand) l.say = on;
             else if (what == 32) l.say = attacks ? "We do not hold the place any more." : "They do not hold the place any more.";
-            else if (what == D::Line) l.say = (!d.lineTheirs ? "Our staff gave up the line at " : d.foes > 1 ? "One of their divisions gave up its line at " : "They gave up their line at ") + clock(d.lineAt) + ".";
+            else if (what == D::Line) l.say = (!d.lineTheirs ? "We gave up our line at " : d.foes > 1 ? "One of their divisions gave up its line at " : "They gave up their line at ") + clock(d.lineAt) + ".";
             else l.say = "The day is over. " + (d.stands ? on : attacks ? d.placeOurs ? "The place is taken." : d.metres >= 700 ? "The place is still theirs, " + std::string(far) + " km before our foremost." : "Neither side has the place for itself." : d.placeOurs ? "The place is ours." : "They have the place.");
             l.below = "So far " + thousands(d.ours) + " of ours are lost, " + (d.theirs < 10 ? "hardly any" : "about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50)) + " of theirs." + (d.say.empty() ? "" : " " + d.say);
             l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
@@ -318,6 +318,12 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     leadWatch(p.v, g);
     Leading& l = lead_;
     const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && time_ - l.since < 14;
+    // While the battle goes on a slip lies there for half an hour of it, and a question no longer than it can be answered: then it lapses, and what comes next is not kept waiting.
+    if (over_ && l.open && g.now() && time_ - l.since > 12 && g.now()->tick > l.asked + 30) {
+        if (l.offer) note(g.now()->tick, "No word from you about the reserve: the staff goes on by its own plan.", 0, {}), g.report("lapsed: the reserve");
+        l.stage = Leading::There, l.open = l.offer = false, l.since = time_ - 14;
+        return;
+    }
     auto stay = [this] { lead_.stage = lead_.open ? Leading::There : Leading::Quiet, lead_.open = false, lead_.since = time_ - 14; };
     if (l.say.empty() || !(asks || there || (over_ && time_ - l.since < 60)) || modal()) { if (over_ && time_ - l.since >= 60) stay(); return; }
     const float s = p.s, room = std::max(300 * s, p.v.w - 2 * (army_.x1 + 60 * s) - 44 * s);
@@ -325,7 +331,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     float w = asks ? 400 * s : over_ ? 330 * s : 0;
     for (auto& q : head) w = std::max(w, p.t.width(q, {14 * s, 0, 0, 0, Text::Typewriter}));
     for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
-    if (l.open && l.offer) { float all = 138 * s; for (auto& q : l.where) if (!q.empty()) all += p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}) + 36 * s; w = std::max(w, all); }
+    if (l.open && l.offer) { float all = (l.asks.size() >= 4 ? 242 : 138) * s; for (auto& q : l.where) if (!q.empty()) all += p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}) + 36 * s; w = std::max(w, all); }
     w += 34 * s;
     const float x = std::floor(p.v.w / 2 - w / 2), top = (wire_.empty() ? 50 : 118) * s + under_;
     const Rect r{x, top, x + w, top + (18 + 17 * float(head.size() + under.size()) + (there ? 0 : 36)) * s};
@@ -360,6 +366,23 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
                 sound::play(sound::Cue::Slide), stay();
             }, kBlue, k ? "lead:allin2" : "lead:allin");
             from += wide + 8;
+        }
+        // The nearer half goes, and the rest stays in his own hand: whoever comes at them, or lies stopped before them, finds somebody there, and he is asked.
+        if (l.asks.size() >= 4) {
+            button(p, at_(from, 96), "Half of them", 0, false, [this, &g, stay] {
+                Leading& q = lead_;
+                const sim::Battle& b = *g.now();
+                std::vector<int> go = q.asks, rest;
+                auto away = [&](int n) { const auto& c = b.companies[size_t(b.battalions[size_t(n)].companies[0])]; return std::hypot(c.x / 10.0 - q.aim[0][0], c.y / 10.0 - q.aim[0][1]); };
+                std::stable_sort(go.begin(), go.end(), [&](int x, int y) { return away(x) < away(y); });
+                rest.assign(go.begin() + long((go.size() + 1) / 2), go.end()), go.resize((go.size() + 1) / 2);
+                q.thrown = g.throwIn(q.hq, q.aim[0][0], q.aim[0][1], go);
+                if (sim::Battle* t = g.orders(); t && !q.thrown.empty()) t->keep(q.hq, rest);
+                q.threwAt = b.tick, q.lost[0] = q.lost[1] = 0;
+                for (auto& c : b.companies) q.lost[c.side != g.player] += c.start - c.men;
+                sound::play(sound::Cue::Slide), g.report("half in, half kept"), stay();
+            }, kBlue, "lead:half");
+            from += 104;
         }
         button(p, at_(from, 130), "The staff decides", 0, false, stay, kInk, "lead:staff");
     } else {

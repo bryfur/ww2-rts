@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
     bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false, weighed = false;
     uint32_t without = 0;
     int look = 0, beats = 6;
-    bool games = false, hands = false;
+    bool games = false, hands = false, keen = false;
     Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -148,6 +148,7 @@ int main(int argc, char** argv) {
         else if (a == "--options") weighed = true;
         else if (a == "--games") games = true;
         else if (a == "--led") hands = true;
+        else if (a == "--keen") keen = true;                    // as in a battle that a player has asked for: src/sim/reserve.cpp
         else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
@@ -167,7 +168,7 @@ int main(int argc, char** argv) {
     auto prepare = [&](const Options& o, sim::Battle& b) {
         Scene s;
         if (!mokra(world, b, s, o)) { fprintf(stderr, "no railway at Mokra in the map data\n"); exit(1); }
-        b.without = without, b.beats = beats;
+        b.without = without, b.beats = beats, b.keen = keen;
         for (auto& h : b.headquarters) h.plays = games;
     };
     if (log) {

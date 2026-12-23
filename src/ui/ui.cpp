@@ -574,7 +574,7 @@ void Ui::watch(app::Game& g) {
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("stand thick") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -588,6 +588,7 @@ void Ui::watch(app::Game& g) {
                 if (laid) text += ", " + words_.near(g, e.x, e.y);
                 if (laid) note(e.tick, text, 0, {g.scene.x + e.x, g.scene.y + e.y});
                 else note(e.tick, text, 2, at), happens(g, CompanyBreaks, text, at, c.battalion);
+                if (!late_ && text.ends_with(" breaks and runs")) watching_.ran.push_back({e.tick, e.company, at});
             }
             // Of the enemy's only what one can see, and that begins with his name: not what he does at a bridge.
             else if (c.side != g.player && c.seen >= 600 && !late_ && e.text.starts_with(c.name) && e.text.find("at a bridge") == std::string::npos) note(e.tick, "Enemy: " + article(types[c.type].name) + e.text.substr(c.name.size()), 1, at);
@@ -763,6 +764,11 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (grip_) { grip_ = NoGrip; return true; }
     if (drawing_) {
         drawing_ = false;
+        if (tool_ == Tool::SendIn || (tool_ == Tool::Shells && !artillery(g))) {          // from the strip at the foot of the battle
+            const bool guns = tool_ == Tool::Shells;
+            tool_ = Tool::None, guns ? gunsOn(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y)) : sendReserve(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y));
+            return true;
+        }
         if (tool_ >= Tool::Shells) { addFire(g, to_, tool_ == Tool::Smoke), tool_ = Tool::None; return true; }
         Mission m = tool_ == Tool::PlanAttack ? Mission::Attack : tool_ == Tool::PlanHold ? Mission::Hold : Mission::Reserve;
         if (m == Mission::Attack && !moved_) {                  // only the objective: form up a little short of it, on our side
@@ -889,7 +895,7 @@ void Ui::under(app::View& v, app::Game& g) {
     if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g), drawGoals(p, g);
-    drawOrders(p, g);
+    drawOrders(p, g), drawMoments(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
@@ -924,7 +930,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
             if (artillery(g)) fireSheet(p, g);
             else if (openBattalion(g) >= 0) planSheet(p, g);
         }
-        lessonSlip(p, g), leadSlip(p, g), tag(p, g);
+        lessonSlip(p, g), leadSlip(p, g), fightStrip(p, g), tag(p, g);
         modals(p, g);
     }
     leaving(p);

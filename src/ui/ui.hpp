@@ -46,7 +46,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, SendIn };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -546,6 +546,55 @@ private:
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
     int leadHour_ = 0, leadGap_ = 0, leadSeen_ = -1, leadWar_ = -1;
     bool leadOn_ = true;                                        // he wants to be asked
+    // fight.cpp: the strip at the foot of a battle
+    struct Moment {                                             // something that happens, or is about to
+        enum Kind { Attack, Next, Shaking, Broken, Coming, Raid, Fire } kind;
+        int at = -1;                                            // the minute; -1: now
+        std::string text;
+        Spot place;                                             // where to look, on the map
+        int company = -1;                                       // whom the map goes with
+        int32_t x = 0, y = 0;                                   // where the enemy is, or the place it goes against: metres of the ground
+        int weight = 0;
+        uint64_t key = 0;                                       // the same matter from minute to minute
+        int more = 0, coming = 0;                               // battalions that go with it; companies of theirs that come
+    };
+    struct Choice { std::string word, name; std::function<void()> act; };
+    struct Quest {
+        bool on = false;
+        std::string say, below, lapse;                          // lapse: what is written in the diary if he says nothing; true then
+        Spot at;
+        int company = -1, until = 0;
+        double since = 0;
+        std::vector<Choice> choices;
+    };
+    struct Watching {
+        int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
+        std::vector<int> hand;                                  // who stands in hand there
+        bool behind = false;                                    // it has a line behind this one
+        std::vector<Moment> all;                                // those that go on first, then by the hour
+        struct Ran { int tick, company; Spot at; };
+        std::vector<Ran> ran;                                   // ours that have run, and where they stood
+        std::set<uint64_t> passed;                              // what N has stopped for
+        double ranAt = 0;                                       // when N was last pressed
+        // The map goes with a company, until he takes it.
+        bool follow = false, arm = false;
+        int company = -1, hands = 0, sent = 0, begun = -1;
+        uint64_t key = 0;
+        Spot eye;
+        double since = 0, quiet = 0, last = 0, high = 0;
+        Quest quest;
+        int asked = -1000, looked = -1, offered = -1000;        // minutes
+        std::set<std::pair<int, int>> told;
+        std::map<int, int> came;
+    } watching_;
+    void moments(const app::Game&), watchMoment(app::Game&, const Moment&, bool back), fightFollow(app::Game&), fightAsk(app::Game&), fightStrip(Paint&, app::Game&), drawMoments(Paint&, app::Game&);
+    bool fightRuns(app::Game&, double gone);
+    void fightOff(app::Game&, int hq), fightStand(app::Game&, int hq, bool yes), fightBack(app::Game&, int hq);
+    int staffHere(const app::Game&) const;
+    std::string place(const app::Game&, int32_t x, int32_t y) const, name_(const app::Game&, int battalion) const;
+    struct Reach { int batteries = 0, minutes = 0, ours = -1; };
+    Reach reach(const app::Game&, int32_t x, int32_t y) const;
+    bool gunsOn(app::Game&, int32_t x, int32_t y), sendReserve(app::Game&, int32_t x, int32_t y);
     // calls.cpp
     void call(app::Game&, const std::string& what, const std::string& answer, Spot at, Open opens = Nothing);
     std::string follows(const app::Game&, int battalion) const;                 // "It tries again at 10:20."

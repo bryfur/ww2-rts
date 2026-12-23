@@ -682,10 +682,12 @@ void Battle::waver(int i) {
     const int spur = c.under(Word::Push, tick) ? 80 : 0;         // and men who are shouted at, for a while
     const int stall = 600 + slack - spur, leave = 400 + slack - spur / 2, rout = 190 + slack / 2;
     const State was = c.state;
+    // Told to hold at any cost they lie until they run: nobody slips back in time, and whoever runs from there runs under his fire.
+    const bool told = c.order == Order::Hold && c.battalion >= 0 && battalions[size_t(c.battalion)].hq >= 0 && headquarters[size_t(battalions[size_t(c.battalion)].hq)].stands;
     if (c.men < c.start / 8 || (armoured(c) && !c.vehiclesRunning())) c.state = State::Gone;
     else if (c.cohesion < rout) c.state = State::Routed;
     else if (c.state == State::Routed) { if (c.cohesion > leave + 80) c.state = State::Withdrawing; }
-    else if (c.cohesion < (c.order == Order::Hold && c.dug > 400 ? leave - 90 : leave)) c.state = State::Withdrawing;
+    else if (c.cohesion < (told ? rout : c.order == Order::Hold && c.dug > 400 ? leave - 90 : leave)) c.state = State::Withdrawing;
     else if (c.state == State::Withdrawing) { if (c.cohesion > stall + 20 && c.path.empty()) c.state = State::Ready; }
     else if (c.order == Order::Assault && (c.cohesion < stall || c.suppression > 700 + spur)) c.state = State::Stalled;
     else if (c.state == State::Stalled) { if (c.cohesion > stall + 40 && c.suppression < 350 + spur) c.state = State::Ready; }

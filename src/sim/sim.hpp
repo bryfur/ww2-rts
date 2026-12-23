@@ -223,6 +223,14 @@ struct Option {                                                 // one plan the 
     int start = 0;                                              // when its first attack goes in
     float price = 0;                                            // of giving something up for it: a reserve, a prepared position
 };
+// What a battalion in hand could be used for this minute, and who would go: reserve.cpp.
+struct Chance {
+    enum Kind : uint8_t { None, Spent, Gap, Close } kind = None;       // at him while he lies stopped; at him where nobody of ours stands any more; there, to hold
+    int32_t x = 0, y = 0;                                       // metres
+    std::vector<int> who;                                       // battalions
+    int at = 0;                                                 // when they can be there
+};
+struct Sent { int battalion = -1; bool attacks = false; int at = 0; };         // -1: nobody could go
 class Battle;
 struct Study {                                                  // a plan being played through on the staff's map
     std::shared_ptr<const Battle> base, before;                 // what was believed when the staff sat down; as the game began
@@ -256,6 +264,11 @@ struct Headquarters {                                           // of a regiment
     // the night; he moves nobody without an answer, which is a Mission::Withdraw. Whoever answers, or says no, sets it to -1.
     int wish = -1;                                              // the minute he asked; -1: he will stay
     int counted = -1, morning = 0, judged = -1;                 // the day of the count, his men that morning, the day last judged
+    // What the player has said to it (reserve.cpp); a staff left alone never sets these.
+    bool stands = false;                                        // at any cost: no step back, neither by the staff nor by a company that could still slip away
+    int calm = 0;                                               // broken off: no attack before this minute, but for what reserves() does
+    std::vector<int> kept;                                      // battalions the player keeps in his own hand: neither plan nor reserves() uses them, he is asked
+    int quick = 0;                                              // when reserves() looks again
 };
 
 // ---- Weather, smoke, and what is left on the field --------------------------------------------------------------
@@ -455,6 +468,7 @@ public:
     std::vector<Hit> landing;
     uint64_t seed = 1;
     std::string scene;                                          // which ground this is fought on, for loading
+    bool keen = false;                                          // both sides use at once what stands behind their line: reserve.cpp. Set for the battles a player has asked for; without one the war is fought as before
 
     // Rules taken away, to learn what each does to a battle (battle --without NAME). Nothing in the game sets this.
     enum Rule : uint32_t { Gaps = 1, Digging = 2, Woods = 4, Stealth = 8, Fear = 16, Ammunition = 32, Weariness = 64, Recovery = 128, Shells = 256, Racks = 512, Patrols = 1024, Works = 2048, Wire = 4096, Gunnery = 8192 };
@@ -491,6 +505,17 @@ public:
     Option everybody(int headquarters, int which = 0, int32_t* at = nullptr) const;
     Option everybodyAt(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {}) const;
     std::vector<int> throwIn(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {});        // the battalions that go; none: nobody can
+    // reserve.cpp. Who still stands in hand: whole, rested, out of touch with the enemy, and with no attack before it; what there is for them to do; and the order for it.
+    std::vector<int> inHand(int headquarters) const;
+    Chance chance(int headquarters, const std::vector<int>& battalions) const;
+    void seize(int headquarters, const Chance& c);
+    Sent sendIn(int headquarters, int32_t x, int32_t y, int battalion = -1);       // the nearest in hand, or this one: at whoever is known near the place, else to hold it
+    bool callBack(int headquarters, int battalion);             // it stays in hand; false: it has gone in already
+    int postpone(int headquarters, int minutes);                // the attacks of the next hour go in so much later, with the guns on the place until then. When; -1: there are none
+    void stand(int headquarters, bool yes);                     // at any cost
+    void keep(int headquarters, std::vector<int> battalions);   // these he keeps in his own hand; none: the staff plans with all again
+    bool breakOff(int headquarters, int minutes);               // whoever attacks comes back to where he set out, and nobody attacks again for so long. False: nobody was about to
+    Option nextLine(int headquarters) const;                    // back to the next line; no tasks: there is none, or nobody to go. adopt() carries it out
     static constexpr const char* kByHand = "led by hand";       // an event of a battalion the player gave orders to: not for his diary
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
@@ -667,6 +692,7 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    void reserves(int index), barrage(int index);               // reserve.cpp
     void byHand(int battalion);
     Option everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only, int32_t* place) const;
     bool occupy(int index);

@@ -69,7 +69,7 @@ void Ui::runOn(app::Game& g) {
     onOrders_ = 0;
     if (g.now()) for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) onOrders_ += g.before()->companies[i].told.at >= 0, onLosses_ += g.before()->companies[i].men;
     onTable_ = table(g), onSize_ = g.now() ? g.now()->companies.size() : 0;
-    g.paused = false, g.pace.run = 600;
+    watching_.ranAt = time_, g.paused = false, g.pace.run = 600;
     g.report("on to the next");
 }
 void Ui::stopRun(app::Game& g, const std::string& why) {
@@ -85,17 +85,20 @@ void Ui::watchRun(app::Game& g) {
     const double gone = g.minutes() - onFrom_;
     if (g.papers.size() > onPapers_) return stopRun(g, "a paper");
     if (!g.now()) return stopRun(g, "the battle is over");
-    for (; onNotes_ < notes_.size(); ++onNotes_) if (const Note& n = notes_[onNotes_]; n.mark || n.text.find("attacks") != std::string::npos) {
+    if (fightRuns(g, gone)) return;
+    // What the strip does not say: a place taken, an attack thrown back.
+    for (; onNotes_ < notes_.size(); ++onNotes_) if (const Note& n = notes_[onNotes_]; (n.mark == 1 || n.mark == 2) && !n.text.starts_with("Enemy")) {
         if (wire_.empty() || wiredAt_ < time_ - 0.5) call(g, n.text, "", n.at);
-        return stopRun(g, n.text);
+        stopRun(g, n.text);
+        if (n.at.x != 0 || n.at.y != 0) watchMoment(g, {Moment::Coming, -1, n.text, n.at, -1, 0, 0, 0, 1}, true);
+        return;
     }
     int orders = 0, men = 0;
     for (size_t i = 0; i < g.before()->companies.size(); ++i) if (own(g, int(i))) orders += g.before()->companies[i].told.at >= 0, men += g.before()->companies[i].men;
     if (onTable_ != table(g) || onSize_ != g.now()->companies.size()) onTable_ = table(g), onSize_ = g.now()->companies.size(), onOrders_ = orders, onLosses_ = men, onNotes_ = std::min(onNotes_, notes_.size());        // somebody has joined, or it is another battle: count anew
     if (orders < onOrders_) return stopRun(g, "an order arrives");
-    if (onLosses_ - men >= 10) return stopRun(g, "losses");      // not for every man in a fight that is going on
     onOrders_ = orders;
     if (const int dusk = g.now()->weather.dusk, t = int(g.minutes()) % 1440; t >= dusk && t - gone < dusk) return stopRun(g, "dusk");
-    if (gone >= 60) stopRun(g, "an hour");
+    if (gone >= 90) stopRun(g, "nothing for an hour and a half");
 }
 }  // namespace ui

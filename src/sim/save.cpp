@@ -11,7 +11,7 @@ namespace sim {
 namespace {
 constexpr char kMagic[7] = {'W', 'W', '2', 'B', 'A', 'T', 'T'};      // and the version, a digit: 2 has beats, words and fire in the air, 3 any number of weapons, 4 the day the war began, 5 shelled ground, 6 guns from outside, 7 the evenings of staffs, 8 works, wire and mines, 9 bridges, 10 (a colon) bridges to be spared, raids that have picked their mark, aircraft lost; 11, a semicolon: the names of its types and weapons; 12, a smaller-than sign: how strong the enemy looked; 13, an equals sign: the bridge at which engineers were sent to lay charges; 14, a greater-than sign: each side's own wish that a bridge be spared, and what it has seen of the other's charges; 15, a question mark: works that belong to their place; 16, an at sign: when batteries halted and men were found, attacks without a fire plan
 
-constexpr int kVersion = 16;
+constexpr int kVersion = 17;
 
 struct Writer {
     std::vector<uint8_t> out;
@@ -52,6 +52,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
 
     a.text(scene), all(tick, seed, without);
     if (a.version >= 4) a.number(begins);
+    if (a.version >= 17) a.number(keen);
     a.list(companies, [&](Company& c) {
         a.text(c.name);
         all(c.id, c.type, c.battalion, c.side, c.x, c.y, c.faceX, c.faceY, c.men, c.start, c.reserve, c.captured, c.kills, c.suppression, c.cohesion, c.fatigue, c.experience, c.dug, c.seen);
@@ -85,6 +86,7 @@ template <class A> void Battle::visit(A& a, bool studies) {
         if (a.version >= 3) a.number(h.rest);
         if (a.version >= 16) a.number(h.gunners);
         if (a.version >= 7) all(h.wish, h.counted, h.morning, h.judged);
+        if (a.version >= 17) all(h.stands, h.calm, h.quick), indices(h.kept);
         if (!studies) return;
         // What the staff is in the middle of: whole battles, on the same ground.
         all(h.study.option, h.study.until);
@@ -159,6 +161,7 @@ bool Battle::sound() const {
         ok &= side(h.side) && task({0, h.mission, 0, 0, 0, 0, 0, 0}) && uint8_t(h.step) <= Headquarters::Leaving && h.line >= 0;
         ok &= !(h.step == Headquarters::Weighing && !h.study.base && (h.plays || h.asks)) && !(h.step == Headquarters::Telling && h.options.empty()) && !(h.study.map && (!h.study.before || !in(h.study.option, 0, int(h.options.size()))));
         for (int n : h.battalions) ok &= in(n, 0, nb);
+        for (int n : h.kept) ok &= in(n, 0, nb);
         for (const Guess& g : h.guesses) ok &= in(g.type, 0, nt);
         for (const Option& o : h.options) { for (auto& [n, t] : o.tasks) ok &= in(n, 0, nb) && task(t); for (auto& f : o.fires) ok &= fire(f); }
         for (auto* p : {h.study.before.get(), static_cast<const Battle*>(h.study.map.get())}) if (p) ok &= p->companies.size() >= companies.size() && p->battalions.size() >= battalions.size();

@@ -231,6 +231,7 @@ void Battle::command() {
     w.awake.assign(n, 0), wanted_.clear();
     for (int i : w.active) if (companies[size_t(i)].battalion >= 0) w.awake[size_t(companies[size_t(i)].battalion)] = 1;
     for (size_t i = 0; i < headquarters.size(); ++i) if (headquarters[i].automatic && tick >= headquarters[i].look) staff(int(i));
+    if (keen) for (size_t i = 0; i < headquarters.size(); ++i) if (headquarters[i].automatic) reserves(int(i));
     for (size_t i = 0; i < n; ++i) {
         if (!w.awake[i] && tick < battalions[i].wake) continue;
         Battalion& b = battalions[i];

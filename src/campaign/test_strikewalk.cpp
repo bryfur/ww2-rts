@@ -226,6 +226,7 @@ struct Walk {
             for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == me && (c.hqs[k].phase || c.hqs[k].ended)) { c.pause(int(k)); if (c.hqs[k].phase == Hq::Halted) { if (c.hqs[k].running.against) { Directive o = c.hqs[k].running; o.stance = Stance::Hold, o.objective = -1, o.axis.clear(), c.direct(int(k), o); } else c.stay(int(k)); } else c.answer(int(k), Campaign::After::Hold); }
             for (int k = 0; k < 24; ++k) hour(c);
         }
+        do hour(c); while (c.hour % 6 != 4);                    // the staff has just looked: whoever has got off a train since would have no post yet
         int none = 0, all = 0;
         std::string who;
         for (const Unit& u : c.units) if (u.nation == me && u.inField() && u.train == Rail::None && !u.held && !u.cut && u.state != State::Mobilising && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) {

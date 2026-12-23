@@ -487,8 +487,11 @@ public:
     // Everybody who has not been in, at once, and the guns first: a division that attacks sends all that wait behind at the enemy it knows of on its way, one that holds its two nearest
     // reserves at one who stands at the door. No tasks: nobody waits, or nobody is known. It is a choice laid before the player; throwIn() gives the orders, and the staff goes on from there.
     // which: 0 the enemy nearest to the way, 1 the next one at least 1.8 km beside him, if there is one.
-    Option everybody(int headquarters, int which = 0) const;
-    bool throwIn(int headquarters, int which = 0);
+    // everybodyAt(): against this place, whoever is known there; `only`: of these battalions, all if empty. at: where the option goes.
+    Option everybody(int headquarters, int which = 0, int32_t* at = nullptr) const;
+    Option everybodyAt(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {}) const;
+    std::vector<int> throwIn(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {});        // the battalions that go; none: nobody can
+    static constexpr const char* kByHand = "led by hand";       // an event of a battalion the player gave orders to: not for his diary
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.
     void take(int headquarters, bool player);
@@ -664,6 +667,8 @@ private:
     // The staff at work: staff.cpp
     struct Spot { float x, y, weight; int type, dug; bool hard; int works = 0; float size = 0.9f; };          // an enemy as the staff's map has it, metres
     void staff(int index);
+    void byHand(int battalion);
+    Option everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only, int32_t* place) const;
     bool occupy(int index);
     bool expected(const Battalion& b, int32_t x, int32_t y) const;      // is anybody believed within an attack's reach of this place?
     const char* against(Side side) const;                       // the army it is at war with here

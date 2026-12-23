@@ -350,7 +350,7 @@ place kept in 12 and not 4; but the 2nd Panzer Division took a place in 0 and no
 
 **What is won on the field is won on the map** (`Fights::decide()`, only in a game with a player and only for battles he opened). Before, a battle by the theatre's rules ended where it had begun: of nine attacks looked at for ten
 hours the attacker had the place on the field in several and the square on the map in none. Now, when he who came for a place holds it (`sim::holds()`: five companies within two kilometres, the other at most one to four) with twice
-the other's strength, five hours into it at the earliest, or when the player gives the battle back, the other gives up the square and he moves in. Fifteen calls, staff alone: seven squares won. All these numbers are ours.
+the other's strength, five hours into it at the earliest, or when the battle ends or the player gives it back, the other gives up the square and he moves in. Fifteen calls, staff alone: seven squares won. All these numbers are ours.
 
 **All in at once** (`Battle::everybody()`, `throwIn()`): a staff attacks with a regiment. When the first attack is over, or after 100 minutes, and three battalions or more have not been in, the player is asked whether they all go,
 the guns first, and against which of two places (with how many companies are known there); afterwards he hears how many got through and what it cost. Twelve seeds, seven hours, by the staff's own lights, staff alone / all at the first
@@ -360,7 +360,8 @@ for having no reserve. For a division that holds it changed nothing in the two f
 ### What decided it
 
 `src/sim/decided.cpp` reads one true sentence out of what the battle has written down: guns silenced, companies that ran within an hour, a counter-attack, a battalion that came late, battalions that never went in, tanks and what
-hit them, numbers. The weights only choose between true sentences. `standing()` says while it goes on what is settled: a line given up, the place in one hand, the day over. The slip of "Take me there" shows both; the diary says it at
+hit them, numbers. The weights only choose between true sentences. Rather no sentence than one that may be untrue: of a battalion the player led himself (`Battle::kByHand`, an event that no diary shows) nothing is said of whether or when it went in. Who has the
+place is one rule, `sim::won()`, for slip, map and diary; who only stands on it is said to stand there. `standing()` says while it goes on what is settled for the division he was called to: a line given up, the place in one hand, the day over. The slip of "Take me there" shows both; the diary says it at
 the end of every battle of the player's side.
 
 ### Written and not in

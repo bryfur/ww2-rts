@@ -49,6 +49,9 @@ struct Fight {
     int down[2] = {};                               // aircraft of each side shot down over it, as last booked
 };
 
+// How a battle ends that has moved nothing on the map though who came for the place is on it: in the diary, and read there by the slip.
+inline constexpr const char* kWeStand = "we stand on the place, but they have not given it up";
+inline constexpr const char* kTheyStand = "they stand on the place, but we have not given it up";
 class Fights {
 public:
     Fights(map::World& world, const Layout& layout) : world_(world), layout_(layout), chart_(world) {}
@@ -91,7 +94,7 @@ private:
     void serve(campaign::Campaign& c, Fight& f);    // orders, shells and aircraft for the next hour
     void recount(const campaign::Campaign& c, Fight& f);
     bool roomy(const Fight& f) const;
-    std::string over(campaign::Campaign& c, Fight& f, const char* why);          // tells both sides, and in one line what it was
+    std::string over(campaign::Campaign& c, Fight& f, const char* why, const bool stood[2]);          // stood: who came for the place held it at the end. Tells both sides, and in one line what it was
     bool stage(const campaign::Campaign& c, Fight& f, const std::vector<int>& cells, const std::vector<deploy::Extent>& troops);        // the ground under it, or a larger one
     struct Job {                                    // a field to be made or enlarged this hour
         Fight f;                                    // as it will be

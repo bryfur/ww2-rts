@@ -26,6 +26,6 @@ expect all in: .*
 wait 2
 shot allin2
 meet @lead:good
-expect lead: .*(got through|thrown back|met nobody yet).*
+expect lead: .*(got through|thrown back|no word yet).*
 wait 3
 shot allin3

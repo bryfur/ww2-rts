@@ -24,7 +24,13 @@ static void fare(const sim::Battle& start, int hq, int seeds, int led, Fare& sum
         if (led == 1) hand.begin(b, hq);
         for (int t = 0; t < 420; ++t) {
             if (led == 1) hand.play(b);
-            if (led >= 2 && thrown < 2 && b.tick - last > 150) if (const auto o = b.everybody(hq); int(o.tasks.size()) >= (h.mission == sim::Mission::Attack ? 3 : 1)) thrown += b.throwIn(hq, led == 3 && !b.everybody(hq, 1).tasks.empty()), last = b.tick;
+            if (led >= 2 && thrown < 2 && b.tick - last > 150) {
+                int32_t at[2], beside[2];
+                if (const auto o = b.everybody(hq, 0, at); int(o.tasks.size()) >= (h.mission == sim::Mission::Attack ? 3 : 1)) {
+                    if (led == 3 && !b.everybody(hq, 1, beside).tasks.empty()) at[0] = beside[0], at[1] = beside[1];
+                    thrown += !b.throwIn(hq, at[0], at[1]).empty(), last = b.tick;
+                }
+            }
             b.step(), meter.watch(b);
         }
         if (!k && std::getenv("WW2_EVENTS")) for (auto& e : b.events) printf("         %s %02d:%02d %s (%.1f km from the place)\n", led ? "led  " : "staff", e.tick / 60 % 24, e.tick % 60, e.text.c_str(), e.x || e.y ? std::hypot(e.x - h.goalX, e.y - h.goalY) / 1000.0 : -1.0);

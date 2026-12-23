@@ -520,6 +520,8 @@ private:
         int threw = 0, threwAt = -10000, hq = -1;               // times he was asked whether all are to go in, and the minute he was asked last; his division's staff in this battle
         std::vector<int> thrown;                                // the battalions he sent, as long as he has not heard what became of them
         int lost[2] = {};                                       // men of both sides, when he sent them
+        int32_t aim[2][2] = {};                                 // where the two answers send them, metres of the ground; and whom he was asked about
+        std::vector<int> asks;
         std::string where[2];                                   // the places he may send them to; the second empty if there is but one
         bool offer = false;                                     // the slip asks that
         bool open = false;                                      // the slip says how it stands, and the battle goes on

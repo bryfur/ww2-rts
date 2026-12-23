@@ -265,7 +265,7 @@ program: refused, and what is running stays as it is.
 
 ## A front the player paints (`front.cpp`, branch `front`; step 3 of docs/orders.md)
 
-**State, 22 December 2026, 18:00.** The gate of the plan holds in `test_front`, in one case only: France 1939, two armies on the border with Belgium, in peace. Not joined. Nobody can ask for it yet: no part of the interface sets `Directive::against`.
+**State, 22 December 2026, 21:15.** The gate of the plan holds in peace (`test_front`, France on the Belgian border) and in war (`test_line`: Poland's two southern armies through ten days of September; two French armies between Moselle and Colmar with three German ones sent at them). In the window: **Z**, `src/ui/front.cpp`, `tools/dev/plays front frontwar`.
 
 **What is what**
 - `Directive` with `stance = Hold` and `against` (bits of countries) means "the border with these, wherever it moves"; `from` and `to` name two places of it, -1 all of it. `against = 0` is the old line that is manned once.
@@ -278,17 +278,28 @@ program: refused, and what is running stays as it is.
 
 **Fitted or ours:** all numbers at the head of `front.cpp`. "Twice the mean" was chosen looking at the two French armies of the test; 1.5 put the reserve in on the first day.
 
-**What the gate does not show**
-- War. Nothing was run with an enemy who attacks: posts under fire, a front that moves every hour, battles by companies, divisions that fall back past their post.
-- More than one piece, a front with an ally between, two groups of armies on neighbouring stretches (`alike()` shares only between equal directives, so a joint between two different ones may be held twice or by nobody).
-- Rings (pockets), the counter-attack by the reserve (rule 13 only forbids it to the others), relief, "nobody is fetched from further than two divisions away": the reserve comes from anywhere in the group.
+**In war**
+- A front between two places (`from`, `to`; what the interface always sets) runs before whoever is there: `whom()` adds everybody we fight to `against`. The Belgian border is held against Germans who have come through Belgium, and stays where it is when Belgium becomes an ally. The two places go with the front, in `running` and in `order`.
+- Who has lost his post takes the nearest free place, at most six squares along the front and never past a neighbour who has kept his; with no room he becomes a reserve there. Who was thrown out of it (cohesion under 600) gathers himself where he stopped before he goes back.
+- A finger of conquered land one square wide is no front (`finger` in `border()`): without that whole armies gave up their trenches on both sides of a column's road.
+- Whoever is shut in keeps his post for a day (`joined`), and is told of; then `drill()` has him, as everybody else. The line closes before him.
+- The reserve comes from up to 250 km; nobody goes in who is not rested. A hole is told once a day at most. Whoever has no way there by land (Africa) is left alone.
+
+**Measured, one war each, no more:** Poland's two armies after ten days 119,000 men (own staffs 117,000), Germans dead 20,000 (24,000), Poland 4,135 squares (3,970); they march half as much again, for they fall back with the front instead of being passed. France: 99 of 100 squares of the front manned within 16 km (own staffs 85), 426,000 men left (464,000), Germans dead 105,000 (60,000).
+
+**Not there yet**
+- Two groups with different stretches that overlap: both man the common part. A click on a front that is held joins that one.
+- A front whose flank is open is turned: nobody bends it back round the corner, and nobody says that a stretch beside it has been left empty by painting.
+- The counter-attack by the reserve (rule 13 only forbids it to the others) and relief. Once committed, the reserve is not formed again.
 - An army and a corps under it both painted: their divisions would be counted twice.
 
 **Traps**
 - A staff added while the game runs: everybody knows a staff by its place in `hqs`, so never take one out, only empty it. `under_` and the like are made in `rebuild()`, once an hour; whoever adds a staff or moves a division has to call it at once, as `raise()` and `assign()` do. A trial without it crashed.
 - Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; `assign()` does not move them. The slip should say so, or a whole corps brings them.
+- `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
+- A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. The save mark here is a place-holder; the integrator gives Qf.
+- The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. Save mark WW2CAMQj.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## Whose order it is

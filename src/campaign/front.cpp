@@ -184,6 +184,7 @@ void Campaign::man(const std::vector<int>& staffs) {
     const uint8_t me = hqs[size_t(staffs[0])].nation;
     std::vector<int32_t> line;                                  // all pieces one after another
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
+    if (hqs[size_t(staffs[0])].plan == Hq::None) hqs[size_t(staffs[0])].score = 0;
     for (int h : staffs) hqs[size_t(h)].plan = Hq::Line, hqs[size_t(h)].until = hour + 6;
     if (line.empty()) return;                                   // no such border: they stay where they are
     auto nearest = [&](int cell) { size_t best = 0; double m = 1e18; for (size_t k = 0; k < line.size(); ++k) if (const double d = g.metres(line[k], cell); d < m) m = d, best = k; return best; };
@@ -197,13 +198,14 @@ void Campaign::man(const std::vector<int>& staffs) {
     line.clear();                                               // and from here on it runs between them
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
     struct Man { int unit, staff; };
+    std::vector<int> shut;                                      // whom the enemy has gone round
     std::vector<Man> all;
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!u.inField() || u.state == State::Mobilising || u.held || u.train != Rail::None || t.local) continue;
-        if (u.cut >= 24) { u.post = -1, u.spare = false; continue; }       // shut in: the line closes before it, and it helps itself, see drill()
+        if (u.cut >= 24) { u.post = -1, u.spare = false, shut.push_back(i); continue; }       // shut in: the line closes before it, and it helps itself, see drill()
         // Fortress troops hold what lies before their works, and never leave them.
         if (t.kind != Type::Fortress && g.apart(u.cell, line[nearest(u.cell)]) > kOversea) {        // in Africa he waits until a ship brings him
             Unit there = u;
@@ -229,7 +231,6 @@ void Campaign::man(const std::vector<int>& staffs) {
         return whole[size_t(c)] > 0;
     };
     const uint64_t against = whom(me, hqs[size_t(staffs[0])].running);
-    int shut = 0;
     std::map<int32_t, int> crowd;
     std::vector<int> gone, late;
     int posted = 0;
@@ -239,7 +240,7 @@ void Campaign::man(const std::vector<int>& staffs) {
         // The enemy has closed behind him, and where he stands is a front still: he holds it. Whoever is shut in for a day helps himself, see drill().
         bool faces = false;
         if (friends(me, owner[size_t(u.post)])) for (int d = 0; d < 8; ++d) if (const int c = g.step(u.post, d); c >= 0) faces |= g.land[size_t(c)] && (against >> owner[size_t(c)] & 1);
-        if (faces && !joined(u.post)) { ++shut; continue; }
+        if (faces && !joined(u.post)) { shut.push_back(m.unit); continue; }
         gone.push_back(m.unit);
     }
     // Each to the nearest place that is not taken, seen along the front: two stand on one another's feet, and whoever finds no room near by becomes a reserve.
@@ -392,10 +393,15 @@ void Campaign::man(const std::vector<int>& staffs) {
         if (u.mission == what && u.target == u.post && u.nextTarget < 0) continue;
         send(u, what, u.post, u.target == u.post || u.told ? 2 : (nations[me].planHours + 1) / 2, true);
     }
-    (void)shut;
-    // He hears of a hole once, and again when it is another one.
-    Hq& q = hqs[size_t(staffs[0])];                             // the place is remembered with the first of them, whosever it is
-    if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4) && hour >= q.hold + 24) q.hold = hour, say(Event::Asks, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " and no reserve left", true).hq = whose;
-    q.objective = open;
+    // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.
+    Hq& q = hqs[size_t(staffs[0])];
+    if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4 || hour >= q.hold + 72) && hour >= q.hold + 24) {
+        q.hold = hour, q.objective = open;
+        say(Event::Asks, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " and no reserve left", true).hq = whose;
+    } else if (open >= 0 && q.objective < 0) q.objective = open;
+    else if (open < 0 && hour >= q.hold + 72) q.objective = -1;
+    // And of divisions the enemy has gone round, when there are more of them than he knows. A staff that holds has no score for its plan: the number is kept there.
+    if (shut.size() > 1 && int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) say(Event::Asks, me, units[size_t(shut[0])].cell, 2, std::to_string(shut.size()) + " divisions are shut in " + near(place(units[size_t(shut[0])].cell)) + "", true).unit = shut[0];
+    if (shut.size() < 2 || int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) q.score = int16_t(shut.size());
 }
 }  // namespace campaign

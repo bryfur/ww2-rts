@@ -52,9 +52,10 @@ std::string Ui::strikeState(const app::Game& g, int h) const {
 // What stands in the way of a price, before he signs and when it has stopped. Empty: nothing the staff knows of.
 static std::string hopeless(const Campaign::Reckoning& r) {
     if (!r.odds || r.odds >= std::max(r.needs, 90)) return "";
-    const bool stops = r.odds < r.needs;
-    const std::string he = "On the way there is a place where he is " + (r.odds >= 100 ? std::string("as strong as all who go") : say("%.1f to 1 against all who go", 100.0 / r.odds)) + ".";
-    return he + (stops ? " At this price they do not attack it: they would stop before it." : " They would hardly get through.");
+    auto one = [](int v) { return say("%.1f to 1", (v >= 100 ? v : 10000.0 / v) / 100); };
+    const std::string there = "On the way there is a place where " + (r.odds >= 110 ? "all who go are only " + one(r.odds) : r.odds >= 91 ? std::string("he is as strong as all who go") : "he is " + one(r.odds) + " against all who go");
+    if (r.odds >= r.needs) return there + ". They would hardly get through.";
+    return there + (r.needs >= 110 && r.odds >= 91 ? ". At this price they ask for " + one(r.needs) + ": they would stop before it." : ". At this price they do not attack it: they would stop before it.");
 }
 
 // Worked out once for an hour and an order: the picture asks every time it is drawn.
@@ -64,7 +65,8 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     for (int h : list) {
         const Directive d = directive(g, h);
         const Hq& q = c.hqs[size_t(h)];
-        for (int64_t v : {int64_t(h), int64_t(d.objective), int64_t(d.price), int64_t(d.begins), int64_t(d.many), int64_t(d.against), int64_t(pencils_.count(h)), int64_t(q.orderIn), int64_t(q.phase), int64_t(q.ended), int64_t(under(g, h).size())}) key.push_back(v);
+        for (int64_t v : {int64_t(h), int64_t(d.objective), int64_t(d.price), int64_t(d.begins), int64_t(d.many), int64_t(d.against), int64_t(pencils_.count(h)), int64_t(q.orderIn), int64_t(q.phase), int64_t(q.ended)}) key.push_back(v);
+        for (int i : under(g, h)) { const Unit& u = c.units[size_t(i)]; key.push_back(int64_t(i) * 64 + u.held + 2 * u.goes + 4 * u.spare + 8 * (u.post >= 0) + 16 * (u.train != Rail::None)); }          // he may have taken one out while the clock stands
         key.insert(key.end(), d.axis.begin(), d.axis.end());
     }
     if (key == strikeFor_) return strikeWords_;
@@ -94,7 +96,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         else if (const std::string no = hopeless(r); war && !no.empty()) bad += (bad.empty() ? "" : " ") + name + no;
         w.go += int(who.size()), foe += r.foe, longest = std::max(longest, r.days), lose += r.men, km = std::max(km, r.km), going += told && (q.phase == Hq::Goes || q.phase == Hq::Rests);
         w.told |= told, w.fronts += it != sent.end() || holdsFront(g, h);
-        w.limit += told ? std::max(0, q.total - q.spent + int(Campaign::share(orders[k].price) * float([&] { int64_t m = q.spent; for (int i : who) m += c.units[size_t(i)].men; return m; }()))) * (orders[k].price != Directive::Any) : r.limit;
+        w.limit += told ? c.limit(h, orders[k].price, q.phase == Hq::Stands) : r.limit;        // let go on after it has stopped, it pays anew
         const Spot at = base(g, h).at;
         for (int i : who) { const Unit& u = c.units[size_t(i)]; const Spot s = spot(g, u.cell); w.men += u.men, shells += c.stores(u), rest += u.cohesion, ready += std::hypot(s.x - at.x, s.y - at.y) < 45e3; }
         for (int i : under(g, h)) all += !c.types[size_t(c.units[size_t(i)].type)].local;
@@ -168,7 +170,7 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
         bool all = true;
         for (int h : list) all &= directive(g, h).price == Directive::Price(i);
         const Rect k{left + edge[i] * (r - left + 4 * s), y, left + edge[i + 1] * (r - left + 4 * s) - 4 * s, y + 21 * s};
-        const auto change = set([i](Directive& o) { o.price = Directive::Price(i), o.many = 0; });
+        const auto change = set([i, free = !w.told](Directive& o) { o.price = Directive::Price(i); if (free) o.many = 0; });
         button(p, k, kHard[i], 0, all, [this, change, i] { price_ = Directive::Price(i), change(); }, kBlue, say("hard:%d", i));
         if (over(k)) hint_ = (w.fronts && !w.told && !d.many ? std::string(many_[i]) : std::string()) + why[i];
     }
@@ -186,7 +188,9 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
     }
     if (!c.war(g.nation) || under_way(g, list)) return y;
     // When: at once, or at an hour for all of them.
-    const int dawn = [&] { int h = c.hour + c.nations[g.nation].planHours / 2 + 4; while (h % 24 != 5) ++h; return h; }(), then = d.begins;
+    int with = 0;                                               // until the last of them has it, and as long again to gather
+    for (int h : list) with = std::max(with, c.consider(h, directive(g, h)).arrives);
+    const int dawn = [&] { int h = c.hour + with + std::max(4, with); while (h % 24 != 5) ++h; return h; }(), then = d.begins;
     const bool once = then <= c.hour;
     p.sign(x, y + 14.5f * s, "When", 12.5f, kFaint);
     button(p, {left, y, left + 62 * s, y + 21 * s}, "at once", 0, once, set([](Directive& o) { o.begins = -1; }), kBlue, "when:once");

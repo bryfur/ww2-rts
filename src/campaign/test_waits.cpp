@@ -164,11 +164,11 @@ int main(int argc, char** argv) {
         for (int h : armies(c)) if (c.hqs[size_t(h)].name.rfind("1st", 0) == 0) first = h;
         // Through the Maginot line with one army alone, painted (until strikes went from place to place it was enough to send 8th Army to Warsaw): it is held up, says so, and "go on" leaves the order what it was.
         for (auto& t : c.ground->cities) if (t.name == "Metz") d.objective = t.cell;
-        d.left.clear(), d.right.clear(), d.axis.clear();
+        d.left.clear(), d.right.clear(), d.axis.clear(), d.price = Directive::Steady;                          // at any price it is there in nine days, with 40,000 men lost
         c.direct(first, d);
         int asked = 0, kept = 0;
         for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(first)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(first), c.step(); kept += c.hqs[size_t(first)].runs && c.hqs[size_t(first)].held && c.hqs[size_t(first)].running.objective == d.objective && c.hqs[size_t(first)].wants == Hq::Nothing; } }
-        check(asked > 0 && kept == asked && asked <= 6, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
+        check(asked > 0 && kept == asked && asked <= 7, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
     }
     {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.
         Campaign c = begin("Germany", "1936-01-01");

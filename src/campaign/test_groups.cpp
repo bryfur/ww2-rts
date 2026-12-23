@@ -433,14 +433,14 @@ int main(int argc, char** argv) {
         const bool told = bool(c.direct(army, x));
         hours(c, 30);
         const auto go = c.goers(army);
-        const int before = int(go.size()), had = c.hqs[size_t(army)].spent;
+        const int before = int(go.size()), had = int(c.paid(army));
         std::vector<int> some(go.begin(), go.begin() + long(go.size() / 2));
         const auto r = c.considerGroup(some);
         const int other = c.found(some, "Group B");
         int marked = 0;
         for (int i : some) marked += c.units[size_t(i)].goes || c.units[size_t(i)].told;
         const int left = int(c.goers(army).size());
-        check(told && before >= 4 && r.goes == int(some.size()) && !marked && left == before - int(some.size()) && c.toldOff(c.hqs[size_t(army)]) && c.hqs[size_t(army)].spent <= had, "half of those who attack out of a front are raised into another army: the attack goes on with the others", left);
+        check(told && before >= 4 && r.goes == int(some.size()) && !marked && left == before - int(some.size()) && c.toldOff(c.hqs[size_t(army)]) && c.paid(army) <= had, "half of those who attack out of a front are raised into another army: the attack goes on with the others", left);
         Campaign d = c;
         hours(d, 24);
         check(d.striking(d.hqs[size_t(army)]) || d.hqs[size_t(army)].ended, "and has not been forgotten a day later", d.hqs[size_t(army)].phase);

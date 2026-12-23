@@ -30,6 +30,9 @@ struct Walk {
     }
     static bool above(const Campaign& c, const Unit& u, int h) { for (int k = u.hq, n = 0; k >= 0 && n < 8; k = c.hqs[size_t(k)].parent, ++n) if (k == h) return true; return false; }
 
+    std::map<int, std::vector<int>> trail;                      // [staff]: squares to go, hour by hour
+    std::map<int, int> lost;                                    // hours its staff has been alone: it looks every three
+    std::map<int, int> old, promised;                           // hours a question has not been so; the limit he saw last
     std::map<int, int> paid;                                    // hours its price has been paid: it looks every three
     std::map<int, int> since;                                   // [staff]: hours it has been signed for a later day
     void hour(Campaign& c) {
@@ -37,9 +40,16 @@ struct Walk {
         std::map<int, std::pair<int, int64_t>> had;
         std::map<int, std::vector<std::pair<int, int>>> men;
         for (size_t h = 0; h < c.hqs.size(); ++h) if (c.toldOff(c.hqs[h])) { had[int(h)] = {c.hqs[h].total, 0}; for (int i : c.goers(int(h))) men[int(h)].push_back({i, c.units[size_t(i)].men}); }
+        std::map<int, int32_t> goals;
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (c.striking(c.hqs[h])) goals[int(h)] = c.hqs[h].running.objective;
         std::vector<int> then;
         for (auto& u : c.units) then.push_back(u.men);
         c.step();
+        for (auto& [h, goal] : goals) if (const Hq& q = c.hqs[size_t(h)]; q.wants == Hq::Reached && q.asked == c.hour - 1 && q.said.find(" has reached ") != std::string::npos) {
+            int near = 999;
+            for (auto& u : c.units) if (u.nation == c.player && u.inField() && above(c, u, h)) near = std::min(near, c.ground->apart(u.cell, goal));
+            if (near > 4) fault(c, h, "says it is there, and nobody of it is: squares ", std::to_string(near));
+        }
         for (auto& [h, was] : had) if (const Hq& q = c.hqs[size_t(h)]; q.phase && q.total > was.first) {        // what is counted has been lost, by those who go
             int lost = 0;
             for (int i : c.goers(h)) if (std::none_of(men[h].begin(), men[h].end(), [&](auto& p) { return p.first == i; })) men[h].push_back({i, then[size_t(i)]});           // has joined it in this hour
@@ -51,7 +61,7 @@ struct Walk {
             const Hq& q = c.hqs[k];
             const int h = int(k);
             if (!q.phase) {
-                since.erase(h);
+                since.erase(h), trail.erase(h), promised.erase(h), old.erase(h);
                 if (q.nation == me && war && q.runs && q.level <= 2 && q.running.stance == Stance::Attack && q.running.objective >= 0 && (q.running.against || c.waits)) fault(c, h, "an attack in force that has no phase");
                 continue;
             }
@@ -61,6 +71,25 @@ struct Walk {
             if (q.phase == Hq::Rests && c.hour > q.running.begins + 1) fault(c, h, "it has rested, and does not go on");
             if (q.phase == Hq::Goes && c.goers(h).empty() && q.until < c.hour - 1) fault(c, h, "it goes, and nobody goes");
             if (q.phase == Hq::Goes && c.limit(h) && q.total >= c.limit(h)) { if (++paid[h] > 6) fault(c, h, "the price is long paid"); } else paid.erase(h);
+            // Who has come nearer all the time has not stopped for want of it, whoever has joined him or left him.
+            auto& t = trail[h];
+            if (q.phase == Hq::Goes) t.push_back(c.togo(h));
+            else if (q.phase == Hq::Stands && q.ended == Hq::Held && !t.empty()) {
+                const size_t look = std::min<size_t>(t.size(), q.running.price == Directive::Careful ? 36 : q.running.price == Directive::Steady ? 48 : 96);
+                if (look >= 36 && t[t.size() - look] - t.back() >= 4 && t.back() >= 0) fault(c, h, "held up, though the foremost have come nearer: ", std::to_string(t[t.size() - look]) + " to " + std::to_string(t.back()));
+                t.clear();
+            } else if (q.phase != Hq::Stands) t.clear();
+            // Its staff is where it is.
+            if (q.phase == Hq::Goes && !q.running.against && c.hour > q.began + 6 && c.togo(h) >= 0) {
+                int off = 999;
+                for (int i : c.goers(h)) if (c.units[size_t(i)].inField()) off = std::min(off, c.ground->apart(c.units[size_t(i)].cell, q.cell));
+                if (off == 999 || off <= 9) lost.erase(h); else if (++lost[h] > 4) fault(c, h, "its staff is far from everybody who goes: squares ", std::to_string(off));
+            }
+            // A question lies there only while it is so.
+            if (q.phase == Hq::Goes && q.wants != Hq::Nothing && (q.beside >= 0 ? c.bare(h) < 0 : c.open(h).unit < 0)) { if (++old[h] > 7) fault(c, h, "asks what is no longer so"); } else old.erase(h);
+            // What the slip promises is what the rule does.
+            if (q.phase == Hq::Stands && q.ended == Hq::Paid && promised.count(h) && c.hour == q.until && q.total + 60 < promised[h] * 9 / 10) fault(c, h, "stopped before the price on the slip was paid: ", std::to_string(q.total) + " of " + std::to_string(promised[h]));
+            if (c.limit(h)) promised[h] = c.limit(h); else promised.erase(h);
             if (q.phase == Hq::Stands && (!q.ended || (c.waits && q.orderIn < 0 && q.wants == Hq::Nothing && !quiet))) fault(c, h, "it stands, and nobody is asked");
             const bool later = q.phase == Hq::Signed || (q.phase == Hq::Halted && q.began < 0);
             if (later) ++since[h]; else since.erase(h);
@@ -222,6 +251,7 @@ struct Walk {
             for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == me && (c.hqs[k].phase || c.hqs[k].ended)) { c.pause(int(k)); if (c.hqs[k].phase == Hq::Halted) { if (c.hqs[k].running.against) { Directive o = c.hqs[k].running; o.stance = Stance::Hold, o.objective = -1, o.axis.clear(), c.direct(int(k), o); } else c.stay(int(k)); } else c.answer(int(k), Campaign::After::Hold); }
             for (int k = 0; k < 24; ++k) hour(c);
         }
+        do hour(c); while (c.hour % 6 != 4);                    // the staff has just looked: whoever has got off a train since would have no post yet
         int none = 0, all = 0;
         std::string who;
         for (const Unit& u : c.units) if (u.nation == me && u.inField() && u.train == Rail::None && !u.held && !u.cut && u.state != State::Mobilising && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) {

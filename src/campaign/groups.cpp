@@ -67,6 +67,11 @@ void Campaign::emptied(int h) {
     if (q.held || q.prepared || q.runs) releaseHq(h);
     quit(h);
     lapse(h, true), q.stirred = -1;                             // quiet.cpp: nobody is left whose weeks they were
+    for (auto& a : deployments) for (size_t k = a.hqs.size(); k-- > 0;) if (a.hqs[k] == h) {        // nor does the general staff count on it
+        a.hqs.erase(a.hqs.begin() + long(k));
+        if (k < a.place.size()) a.place.erase(a.place.begin() + long(k));
+    }
+    std::erase_if(deployments, [](auto& a) { return a.hqs.empty(); });
     q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.said.clear(), q.chosen = {}, q.asked = q.since = q.due = -1, q.cost = 0, q.plan = Hq::None, q.objective = -1, q.options.clear();
     if (q.own) q.cell = -1, q.stance = Stance::Stand, q.legs.clear(), q.leg = 0;
 }
@@ -103,10 +108,6 @@ bool Campaign::longWay(const Unit& u, int cell) const {
 void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to) {
     std::vector<int> old;                                       // armies, corps by themselves too, that give somebody up
     auto leaves = [&](int h) { for (int n = 0; h >= 0 && n < 6 && hqs[size_t(h)].level <= 2; h = hqs[size_t(h)].parent, ++n) if (std::find(old.begin(), old.end(), h) == old.end()) old.push_back(h); };
-    // Whom an attack loses to another staff: the price of those who stay is counted for them alone. It ends by itself if nobody is left. strike.cpp
-    auto going = [&](int h) { int64_t men = 0; for (int i : goers(h)) men += units[size_t(i)].men; return men; };
-    std::vector<std::pair<int, int64_t>> attacks;
-    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == player && toldOff(hqs[h])) attacks.push_back({int(h), going(int(h))});
     std::vector<int> all = divisions;
     // What they do on a quiet front (quiet.cpp) is said to an army. A new one of divisions that were all told the same goes on with that, and with the days for which they had been quiet.
     int32_t moved_ = -1;
@@ -156,7 +157,6 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
         if (!below) support(int(k), -1);
     }
     lend();
-    for (auto& [h, men] : attacks) if (Hq& q = hqs[size_t(h)]; toldOff(q) && men > 0) if (const int64_t now = going(h); now < men) q.spent = int32_t(q.spent * now / men);
     for (int h : old) if (h != to && empty(h)) emptied(h);
     if (to >= 0) hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
     if (calms && to >= 0) if (Hq& q = hqs[size_t(to)]; q.stirred < 0 && ends(to) == to) {

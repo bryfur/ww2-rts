@@ -2,6 +2,7 @@
 #include "nation/speech.hpp"
 #include "calendar.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdlib>
 
@@ -207,9 +208,10 @@ static Memo plea(const Campaign& c, const Overseas& f) {
     if (m.placed) m.x = c.ground->mapX(f.place), m.y = c.ground->mapY(f.place);
     std::vector<std::string> names;
     int men = 0, unit = -1;
-    for (int i : w.fit) if (int(names.size()) < f.wants && c.types[size_t(c.units[size_t(i)].type)].men >= 9000) names.push_back(c.units[size_t(i)].name), men += c.units[size_t(i)].men, unit = unit < 0 ? i : unit;
+    for (int i : w.fit) if (int(names.size()) < f.wants && c.types[size_t(c.units[size_t(i)].type)].men >= 9000) names.push_back((std::isdigit(static_cast<unsigned char>(c.units[size_t(i)].name[0])) ? "the " : "") + c.units[size_t(i)].name), men += c.units[size_t(i)].men, unit = unit < 0 ? i : unit;
     m.text = std::string(w.pressed ? "The front in " + land + " is broken, and " + him + " asks for whoever can come." : land + " asks for our troops beside its own.") + (w.there >= 10 ? " " + std::to_string(w.there / 10) + " of our divisions are there." : " None of ours is there yet.");
-    m.text += "\nOur staff would send " + (names.empty() ? std::string("whoever is ready first") : listed(names)) + (men ? ", " + thousands(men / 1000 * 1000) + " men" : "") + ". At home it keeps " + std::to_string(std::max(0, w.home / 10 - int(names.size()))) + " trained divisions, and " + std::to_string(w.raw / 10) + " that are not trained yet.";
+    const int stay = std::max(0, w.home / 10 - int(names.size()));
+    m.text += "\nOur staff would send " + (names.empty() ? std::string("whoever is ready first") : listed(names)) + (men ? ", " + thousands(men / 1000 * 1000) + " men" : "") + ". " + (stay ? std::to_string(stay) + (stay == 1 ? " trained division stays" : " trained divisions stay") : std::string("No other trained division stays")) + " at home, beside " + std::to_string((w.raw + w.forming) / 10) + " that are still in training.";
     std::string yes = "They sail as ships and depots allow";
     if (unit >= 0 && f.place >= 0) if (const auto r = c.considerVoyage(unit, f.quay >= 0 ? f.quay : f.place, true); r.to >= 0) {
         yes = "By " + c.sea.book->ports[size_t(r.to)].name;

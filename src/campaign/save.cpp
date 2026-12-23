@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'p'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'r'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 

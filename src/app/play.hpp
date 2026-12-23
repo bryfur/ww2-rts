@@ -114,7 +114,7 @@ public:
                         printf("signed: %s: %s\n", q.title.c_str(), q.answers[answer].word.c_str());
                     }
                     run(0.1);
-                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
+                    for (auto& t : decltype(g.targets)(g.targets)) if (t.name == "ask:all" || t.name == "ask:plan" || t.name == "pool:staffs" || t.name == "read:away" || t.name == "decide:later" || t.name == "tonight:away" || t.name == "end:away") { move(t.x, t.y), run(0.05), press(1, true, 1), press(1, false, 1), run(0.2); break; }
                     look();
                     const double was = g.minutes();
                     tap("n", SDL_KMOD_NONE, true), tap("n", SDL_KMOD_NONE, false), ++presses;

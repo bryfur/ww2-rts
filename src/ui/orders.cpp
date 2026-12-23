@@ -350,7 +350,7 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     }
     if (idle > int(ask.size())) {                              // whom he could still send somewhere
         head("They hold where they stand");
-        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level == 2 && c.idles(int(h)) && q.orderIn < 0 && !pencils_.count(int(h)) && std::find(ask.begin(), ask.end(), int(h)) == ask.end()) if (const auto all = under(g, int(h)); !all.empty()) rows.push_back({bare(q.name), say("%zu divisions, ", all.size()) + near(g, base(g, int(h)).at.x, base(g, int(h)).at.y), "", c.front(int(h)) ? "faces the enemy" : "nobody before it", false, false, goTo(int(h)), "orders:" + q.name});
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level == 2 && c.idles(int(h)) && q.orderIn < 0 && !pencils_.count(int(h)) && std::find(ask.begin(), ask.end(), int(h)) == ask.end()) if (const auto all = under(g, int(h)); !all.empty()) rows.push_back({bare(q.name), say("%zu divisions, ", all.size()) + near(g, base(g, int(h)).at.x, base(g, int(h)).at.y), "", c.nears(int(h)) ? "faces the enemy" : "nobody before it", false, false, goTo(int(h)), "orders:" + q.name});
     }
     const float s = p.s, l = std::max(1.0f, s), w = std::min(820 * s, p.v.w - 40 * s), step = 25 * s, h = std::min((float(std::max<size_t>(3, rows.size())) * 25 + 132) * s, p.v.h - 60 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));

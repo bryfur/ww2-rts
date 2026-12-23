@@ -635,7 +635,7 @@ public:
     bool waits = false;                                         // set by setWaits() alone
     void setWaits(bool on);                                     // off: everybody goes back to his staff at once
     bool asks(int hq) const { return hqs[size_t(hq)].wants != Hq::Nothing || (idles(hq) && ends(hq) == hq && hqs[size_t(hq)].orderIn < 0 && hqs[size_t(hq)].asked < 0 && !war(player) && size_t(player) < eve_.size() && eve_[player] && faces(hq)); }        // it has something to ask him; before the first shot it has not said so yet
-    bool front(int hq) const { return faces(hq); }              // somebody stands before it
+    bool nears(int hq) const { return faces(hq); }              // somebody stands before it
     static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
     bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
     bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him

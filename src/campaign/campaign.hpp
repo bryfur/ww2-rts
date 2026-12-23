@@ -1073,6 +1073,7 @@ private:
     bool meant(const Hq& q, int cell) const { return !q.only || (q.only >> law[size_t(cell)] & 1) || (q.only >> owner[size_t(cell)] & 1); }       // whether it goes for that place
     void setsOut(int hq, const Resolve& r, int first);          // one of them, and what it sets out to do; first: the place where it breaks through
     double opposite(int hq, uint8_t foe) const;                 // resolve.cpp
+    bool invaded(uint8_t nation, uint8_t but) const;            // an enemy, other than that one and its friends, holds more of its own land than a corner: general.cpp
     void generals();                                            // daily: general.cpp, what a general staff does with those it can miss
     struct Piece { int hq = -1; std::vector<int> units; int cell = -1; float strength = 0; };       // a corps, or one division that has none
     std::vector<Piece> loosePieces(uint8_t nation, bool all) const;         // all: of the player's too, whom he has told nothing
@@ -1083,7 +1084,9 @@ private:
     };
     Survey survey(uint8_t nation) const;
     double holds(const Survey& v, const Survey::Place& p, int from = -1, double less = 0) const;
-    int cover(uint8_t nation, bool all, int32_t* where = nullptr), relief(uint8_t nation, bool all, int32_t* where = nullptr);       // divisions that went; where: the place it was about
+    struct Move { Piece who; int32_t to = -1; bool urgent = false; };                // to -1: none
+    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut) const, relief(uint8_t nation, bool all) const;
+    int carry(uint8_t nation, bool broken, bool all, int32_t* where = nullptr);       // divisions that went; where: the place it was about
     void counsels(bool broken);
     int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went
     void posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8_t>& faces) const;       // where each of its armies goes, and whom it has before it there: assemble.cpp

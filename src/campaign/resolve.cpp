@@ -153,7 +153,8 @@ void Campaign::resolved() {
         const bool stops = n == player || nations[n].fallen || !war(n) || (r.foe && (nations[r.foe].fallen || !enemies(n, r.foe)));
         if (r.begun < 0 && !stops) {
             bool still_ = hour <= r.hour + 48;                  // the last act is a day before the attack
-            if (hour < r.hour - 48) { still_ = false; for (auto& w : cabinets.states.prepares(cabinets.power[n])) still_ |= w.row == r.row; }
+            if (invaded(n, r.foe)) still_ = false;              // nobody sets out while somebody stands in his own house
+            if (still_ && hour < r.hour - 48) { still_ = false; for (auto& w : cabinets.states.prepares(cabinets.power[n])) still_ |= w.row == r.row; }
             if (begun) r.begun = hour, release(r);
             else if (still_) { gather(r); ++k; continue; }
         }

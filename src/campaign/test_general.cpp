@@ -108,28 +108,40 @@ int main(int argc, char** argv) {
         const uint8_t fr = c.player;
         int kept = -1, own = 0, said = 0;
         for (int h = 0; h < 20 * 24; ++h) c.step();
-        for (size_t h = 0; h < c.hqs.size() && kept < 0; ++h) if (c.hqs[h].nation == fr && c.hqs[h].name == "4th Army") c.stay(kept = int(h));
+        for (size_t h = 0; h < c.hqs.size() && kept < 0; ++h) if (c.hqs[h].nation == fr && c.hqs[h].name == "4th Army") { Directive d; d.stance = Stance::Hold; c.direct(kept = int(h), d); }
         Watch w;
         for (int h = 0; h < 30 * 24 && !said; ++h) { w.before(c), c.step(), own += int(w.after(c, fr).size()); said += c.asksLeave(); }
         check(!own, "without a word of his the general staff moves: divisions", own);
         check(said, "it says that the border is thin", said);
-        if (said) printf("      %s\n", c.events.back().text.c_str());
+        if (said) for (auto& e : c.events) if (e.hour == c.counsel.said && e.text.find("The general staff") == 0) printf("      %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
         Campaign deaf = c, back = begin("France", false);
         back.load(c.save());
         check(back.save() == c.save() && back.asksLeave(), "saved and read it still waits for an answer", double(c.save().size()));
-        const int before = thinnest(c, fr, {id(c, "Belgium")});
+        const double before = c.thin(fr)[0].holds;
         c.heed(), back.heed();
         int his = 0, went = 0;
         for (int h = 0; h < 40 * 24; ++h) { w.before(c), c.step(), back.step(); for (int i : w.after(c, fr)) { ++went; for (int k = c.units[size_t(i)].hq; k >= 0; k = c.hqs[size_t(k)].parent) his += k == kept && h; } }
         check(went >= 5, "send them: divisions that went", went);
-        const int after = thinnest(c, fr, {id(c, "Belgium")});
-        check(after > before, "and the thinnest 90 km of the Belgian border has more than " + std::to_string(before), after);
+        const double after = c.thin(fr)[0].holds;
+        check(after > before, "and the thinnest place holds more than " + std::to_string(int(before)), after);
         check(c.save() == back.save(), "read from the file it goes the same way", went);
         int stays = 0; for (size_t i = 0; i < deaf.units.size(); ++i) for (int k = deaf.units[i].hq; k >= 0; k = deaf.hqs[size_t(k)].parent) if (k == kept) { bool still = false; for (int m = c.units[i].hq; m >= 0; m = c.hqs[size_t(m)].parent) still |= m == kept; stays += !still && c.units[i].origin < 0 && !c.units[i].gone_(); break; }
-        check(!stays, "an army that was told to wait has given up: divisions", stays);
+        check(!stays, "an army that has an order of his has given up: divisions", stays);
         int again = 0;
         for (int h = 0; h < 20 * 24; ++h) { const int was = deaf.counsel.said; deaf.step(); again += deaf.counsel.said != was && !deaf.counsel.relief; }
         check(!again, "who does not answer is not asked again within three weeks: times", again);
+    }
+
+    // A war that never was: the Soviet Union goes to war with Germany in March 1940, with a hundred divisions in the west. Those who can be missed there go east.
+    {
+        Campaign c = begin("France", false);
+        const uint8_t de = id(c, "Germany"), su = id(c, "Soviet Union");
+        for (int h = 0; h < 180 * 24; ++h) c.step();
+        auto east = [&] { int k = 0; for (auto& u : c.units) if (u.nation == de && field(c, u) && where(u) >= 0) { double lon, lat; map::unproject(c.ground->mapX(where(u)), c.ground->mapY(where(u)), lon, lat); k += lon > 14; } return k; };
+        const int before = east();
+        c.declare(su, de);
+        for (int h = 0; h < 45 * 24; ++h) c.step();
+        check(east() >= before + 25, "the Soviet Union attacks Germany: divisions in the east, " + std::to_string(before) + " on the first day", east());
     }
 
     // Walks: a player who does anything at any time. Nobody of an army with his word is sent, nobody to and fro, and a file in the middle changes nothing.
@@ -165,7 +177,7 @@ int main(int argc, char** argv) {
             for (uint8_t n : all) eyes[n].before(c);
             // Whose word each division of his went by, before the hour.
             std::vector<uint8_t> word(c.units.size());
-            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.hq >= 0) { const int a = c.ends(u.hq); if (a >= 0) { const Hq& q = c.hqs[size_t(a)]; word[i] = u.held || q.runs || q.own || q.leave == Hq::Stays || q.leave == Hq::ByCourse || (c.waits && q.leave == Hq::Unsaid && !c.heeds()); } }
+            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.hq >= 0) { const int a = c.ends(u.hq); if (a >= 0) { const Hq& q = c.hqs[size_t(a)]; word[i] = u.held || q.runs || q.own || q.leave == Hq::ByCourse || (c.waits && (q.leave == Hq::Unsaid || q.leave == Hq::Stays) && !c.heeds()); } }
             c.step();
             for (uint8_t n : all) for (int i : eyes[n].after(c, n)) { ++sent; if (n == me && size_t(i) < word.size() && word[size_t(i)]) ++his, printf("      walk %d: %s has his word and was sent on %s\n", walk, c.units[size_t(i)].name.c_str(), dateOf(c.hour / 24).c_str()); }
             if (h == days * 12) { Campaign d = begin(who[walk % 4], false); if (!d.load(c.save())) ++differs; else { const auto x = d.save(); differs += x != c.save(); for (int k = 0; k < 48; ++k) d.step(); Campaign e = c; for (int k = 0; k < 48; ++k) e.step(); differs += d.save() != e.save(); } }

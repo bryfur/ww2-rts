@@ -477,21 +477,39 @@ It is the same for every war of a government, from 1936 too, and for every act t
 
 A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
 
-**Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16, joined with strike, armies and quiet fronts; to 1 August 1940, those that had not ended to 26 August):
+**With nobody at the table** (France led by its staffs, governments and general staffs everywhere; seeds 201 to 216, looked at only when everything was set; to 31 December 1940):
 
-| | 16 wars |
-|---|---|
-| It comes | in 15; 30 April, 3, 7, 8, 10, 18, 18, 20, 26 May, 3, 6, 17, 23 June, 4, 4 July 1940; in one not at all that summer, though every week in May and June had one chance in five |
-| Which way | always through Belgium |
-| Paris taken | after 7 to 10 days, 8 in the middle (history: 35) |
-| Armistice | in all 15, after 26 to 51 days, 33 in the middle (history: 43) |
-| French dead and wounded; prisoners | 272,000; 315,000 (history: some 340,000; 1.8 million with those of the armistice) |
-| German dead and wounded, less what Poland cost | some 350,000 (history: 156,000) |
+| | our wars | history |
+|---|---|---|
+| It comes | in all; 4 April to 17 May 1940, 25 April in the middle | 10 May |
+| Which way | through Belgium, the Netherlands and Luxembourg | the same |
+| Paris taken before the armistice | in half of them, after 10 to 65 days, 21 in the middle | after 35 |
+| Armistice | in all, after 31 to 102 days, 50 in the middle | after 43 |
+| French dead and wounded | 370,000 (214,000 to 542,000) | some 340,000 |
+| British dead and wounded: the ten divisions and brigades that the calendar puts about Lille and Troyes, which hold and strike back where they stand | 79,000 (50,000 to 106,000) | some 68,000 with prisoners |
+| German dead and wounded, less what Poland cost | 394,000 (227,000 to 612,000) | 156,000 |
 
-**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+Not fitted to it: the day of Paris, the armistice, the losses. Fitted: the aim (21, so that it comes in the spring), and `kMass`, `kHere`, `kComes` of resolve.cpp so that round Belgium comes out a little better than even in May. The Germans still pay two and a half times too much.
 
-**Read closely** (seed 1, before the join; in the war of today Belgium lasts thirteen days and the armistice comes on 24 June): resolved on 19 April 1940, attack on 18 May. The fast 6th Army goes through the gap by Givet, two to three divisions on 40 km, and is in Paris on the eighth day, with nobody at its side; Belgium lays down its arms after seven days; the Dutch hold out for seventeen. There is no pocket on the Channel. Instead 68 divisions attack Lorraine and Alsace from the third
-day on, where most of the losses on both sides are, and half the French army is gone when the armistice comes on 21 June. So the end is near history's, the course is not: the capital falls too soon and too easily, and the Germans pay twice and a half times too much. Not fitted.
+**What a player of France can do** (orders given by a program, no window; seeds 201 to 208, to 26 August 1940):
+
+| He | Paris | Armistice | French dead and wounded / German |
+|---|---|---|---|
+| does nothing: his armies wait for him | in 8 of 8, day 18 | in 8 of 8, day 32 | 336,000 / 226,000 |
+| leaves them to their staffs | in 4 of 8, day 33 | in 8 of 8, day 49 | 436,000 / 397,000 |
+| sends 26 divisions to the Belgian border in January, says yes to his general staff, digs, keeps twelve in reserve that go at whoever has come through, and signs no armistice | in 8 of 8, day 30, taken back in 6 | none | 461,000 / 285,000, and 938,000 prisoners |
+
+So he has seventeen days or more in his hands, and whether France goes on fighting; a front that holds he has not: by the end of August five or six divisions are left. No single thing always saves France, and none always keeps the attack away any more (26 divisions on that border in January did, before everybody's staff covered his borders).
+
+**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling; measured before the general staffs were there): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+
+**What was wrong until 23 December 2026, and why it is another war now.** Two divisions stood in Paris on the eighth day, in 15 wars of 15. The causes, one by one:
+
+1. *Nobody covered the border with Belgium.* Seventy French divisions stood behind the works all winter, eleven on 300 km beside them, and nobody was sent when it broke. Now every general staff does both (campaign.md, "What a general staff does with the armies it can miss").
+2. *Sixty-two German divisions stormed the works from the fourth day on*, because the whole army was stronger than the French one. Now each army before the works asks for its own odds, and more armies go to the border the attack goes over.
+3. *What had broken through lived on nothing.* Cut off from its petrol a division on wheels went on at a third of its pace for weeks. Now it stands still, and those near by deal with it.
+4. *Those sent against Denmark went on to France.* Now they go for whom they were sent against.
+5. With the border covered the old reckoning said "never". It counted the trenches of all France against whoever comes at one place of it; those who come to meet him there leave theirs at home. And men on leave counted as gone.
 
 **What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.
 

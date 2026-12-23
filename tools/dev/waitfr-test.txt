@@ -33,12 +33,10 @@ wait 0.5
 click @ask:all
 no @ask:all
 # The first division that nobody has, and three days later several: three of them to one army, the others where the staffs want them.
-key 4
-key space
+# The clock ran when they asked, and runs on.
 meet @pool:staffs
 click @pool:staffs
 expect given: .* to the staffs
-key space
 meet @pool:n:1
 wait 0.5
 click @pool:n:1

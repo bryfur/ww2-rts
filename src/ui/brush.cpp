@@ -118,6 +118,7 @@ bool Ui::undo() {
     return true;
 }
 void Ui::paintBegin(app::View& v, app::Game& g, Spot at) {
+    closeLodge(g);
     drawing_ = true, stroke_ = {}, stroke_.points = {at}, from_ = to_ = at;
     live_ = meaning(g, stroke_.points, v.camera.dist * Camera::pixel(v.h));
 }
@@ -173,8 +174,8 @@ bool Ui::signHand(app::Game& g) {
         if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
         const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
         if (sent.size() > 1 && front) what = sentence(g, orders[0].second);
-        const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return !o.second.against; }));        // a front is manned at once, in peace too
-        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with the war." : " The attack begins with the war.";
+        const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return o.second.stance == Stance::Attack; }));        // a front is manned at once, in peace too
+        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with that war." : " The attack begins with the war.";
         news_.push_back({c.hour, who + ": " + what, 0, 1, true, {at.x / double(sent.size()), at.y / double(sent.size())}});
     }
     if (!why.empty()) refusal_ = capital(why), refusedAt_ = -1;
@@ -269,16 +270,18 @@ void Ui::brushStrip(Paint& p, app::Game& g) {
     const float s = p.s, y1 = p.v.h - 12 * s, y0 = std::floor(y1 - 30 * s);
     struct Item { const char* key; const char* word; const char* name; bool on, live; std::function<void()> click; };
     auto pick = [this](Tool t) { return [this, t] { tool_ = tool_ == t ? Tool::None : t; }; };
-    const Item all[] = {{"Z", "Front", "brush:front", tool_ == Tool::WarFront, true, pick(Tool::WarFront)}, {"X", "Attack", "brush:attack", tool_ == Tool::WarAttack, true, pick(Tool::WarAttack)}, {"C", "Line", "brush:line", tool_ == Tool::WarLine, true, pick(Tool::WarLine)}, {"Ctrl Z", "Undo", "brush:undo", false, !undo_.empty(), [this] { undo(); }}};
+    std::vector<Item> all = {{"Z", "Front", "brush:front", tool_ == Tool::WarFront, true, pick(Tool::WarFront)}, {"X", "Attack", "brush:attack", tool_ == Tool::WarAttack, true, pick(Tool::WarAttack)}, {"C", "Line", "brush:line", tool_ == Tool::WarLine, true, pick(Tool::WarLine)}, {"Ctrl Z", "Undo", "brush:undo", false, !undo_.empty(), [this] { undo(); }}};
+    if (!g.war->war(g.nation) && std::any_of(g.war->units.begin(), g.war->units.end(), [&](const Unit& u) { return u.nation == g.nation && g.war->cadre(u); })) all.insert(all.begin() + 3, Item{"M", "Garrison", "brush:garrison", tool_ == Tool::Move, true, pick(Tool::Move)});         // in peace
     auto wide = [&](const char* t, float size) { return p.t.width(t, {size * s, 0, 0, 0.012f, Text::Sign}); };
-    float w = 6 * s, at[5] = {};
-    for (int i = 0; i < 4; ++i) at[i] = w, w += wide(all[i].key, 12) + wide(all[i].word, 13.5f) + 32 * s;
-    at[4] = w;
+    float w = 6 * s, at[6] = {};
+    const int n = int(all.size());
+    for (int i = 0; i < n; ++i) at[i] = w, w += wide(all[size_t(i)].key, 12) + wide(all[size_t(i)].word, 13.5f) + 32 * s;
+    at[n] = w;
     const Rect r{std::floor(p.v.w / 2 - w / 2), y0, std::floor(p.v.w / 2 + w / 2), y1};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 7 * s, s, 24);
     hots_.push_back({r, {}, {}});
-    for (int i = 0; i < 4; ++i) {
-        const Item& k = all[i];
+    for (int i = 0; i < n; ++i) {
+        const Item& k = all[size_t(i)];
         const Rect q{r.x0 + at[i], y0 + 4 * s, r.x0 + at[i + 1] - 6 * s, y1 - 4 * s};
         if (k.on) p.t.box(q.x0, q.y0, q.x1, q.y1, alpha(kBlue, 0.85f));
         else if (k.live && over(q)) p.t.box(q.x0, q.y0, q.x1, q.y1, alpha(kBlue, 0.13f));
@@ -302,8 +305,10 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     for (size_t i = 0; i < who.size(); ++i) { const Share* now = live(who[i].hq); const Directive d = now ? now->order : directive(g, who[i].hq); if (!i) held = d; front &= d.stance == Stance::Hold && d.against && d.against == held.against && d.from == held.from && d.to == held.to; }
     if (!one) for (auto& k : who) { const Painted* q = paintedFor(g, k.hq); all &= q && (!one || q == one), one = q ? q : one; pencil |= pencils_.count(k.hq) > 0; }
     const auto words = p.wrap(front ? sentence(g, held) : all && one && one->kind != Stroke::Arrow ? stretch(g, *one) : pencil ? "Each has its own order." : "Draw with X where they shall attack, with C a line, with Z the front they shall hold.", 13.5f, w - 24 * s);
-    const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size()) * 16) / 35)), show = std::min(who.size(), most);
-    const float h = (52 + float(words.size()) * 16 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s;
+    std::vector<std::string> thin;                              // in peace: how many men that is, and who sees it
+    if (front) { std::vector<int> staffs; for (auto& k : who) staffs.push_back(k.hq); for (auto& t : thinness(g, staffs, held)) for (auto& q : p.wrap(t, 12.5f, w - 24 * s)) thin.push_back(q); }
+    const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size() + thin.size()) * 16) / 35)), show = std::min(who.size(), most);
+    const float h = (52 + float(words.size()) * 16 + float(thin.size()) * 15 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s;
     slip_ = {x1 - w, y1 - h, x1, y1};
     const Laid laid = lay(p, 6);
     p.sheet(slip_, 6);
@@ -313,6 +318,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 52 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, pencil ? kBlue : kInk), y += 16 * s;
+    for (auto& t : thin) p.sign(x, y, t, 12.5f, kFaint), y += 15 * s;
     y += 4 * s;
     for (size_t i = 0; i < show; ++i) {
         const Hq& q = c.hqs[size_t(who[i].hq)];
@@ -325,8 +331,8 @@ void Ui::handSheet(Paint& p, app::Game& g) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
             else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
-            if (a && !c.war(g.nation) && !d.against) then = "it begins with the war";
-        } else then = q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.against ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
+            if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "it begins with that war";
+        } else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));

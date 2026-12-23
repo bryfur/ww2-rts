@@ -645,6 +645,12 @@ int States::calm(int by, int of) const {                        // tenths: the a
     for (auto& [o, size] : data->powers[size_t(by)].wary) if (o == of) return size * 10;
     return 50;
 }
+// As many of them as it could have itself in thirty days are worth 25 points, and it comes to believe that by a point and a half a week. Ours.
+void States::sees(int by, int of, int size) {
+    if (by < 0 || of < 0 || by == of) return;
+    const int most = std::min(800, calm(by, of) + std::min(250, 250 * size / std::max(10, last_.side[by].day30)));
+    if (alarm_[by][of] < most) alarm_[by][of] = int16_t(std::min(most, alarm_[by][of] + 15));
+}
 std::vector<Act> States::morning(const View& v) {
     last_ = v;
     const int n = int(data->powers.size());

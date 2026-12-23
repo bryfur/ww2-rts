@@ -52,6 +52,16 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
     const std::string there = k.target >= 0 ? to(near(g, r.mapX(k.target), r.mapY(k.target))) : here;
     std::string s;
     if (const std::string s_ = app::crossingNow(g, int(&u - c.units.data())); !s_.empty()) return s_;
+    if (u.nation == g.nation && !c.war(u.nation) && c.cadre(u) && (u.home || (u.train == Rail::None && u.next < 0 && u.path.empty()))) {        // in peace: station.cpp
+        bool border_ = false;                                   // or a line inside the country
+        for (int h = u.hq, n = 0; h >= 0 && n < 8; h = c.hqs[size_t(h)].parent, ++n) border_ |= c.painted(c.hqs[size_t(h)]) && c.hqs[size_t(h)].running.against;
+        const std::string home_ = u.district >= 0 && u.bound < 0 ? " Its own garrison is " + c.place(u.district) + "." : "", called = u.ready < Campaign::kNever ? " Its reservists come by " + dateOf(u.ready / 24) + "." : "";
+        if (u.exercise == Unit::Going && u.home) return "In garrison " + here + ". Leaves for its manoeuvre on " + dateOf(u.leaves / 24) + ".";
+        if (u.exercise != Unit::NoExercise) return u.exercise == Unit::AtIt ? "On manoeuvre " + here + " until " + dateOf(u.leaves / 24) + "." : "On its way to its manoeuvre, " + c.place(u.bound) + ".";
+        if (u.bound >= 0 && u.home) return "In garrison " + here + ". Leaves for " + c.place(u.bound) + " on " + dateOf(u.leaves / 24) + "." + called;
+        if (u.bound >= 0) return "On its way to a new garrison, " + c.place(u.bound) + "." + called;
+        return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "In reserve behind its army's line, " : border_ ? "Covers the border, " : "Holds its line, " : "Stands ") + here + ", with the men of peace." + home_ + called;
+    }
     if (u.state == State::Mobilising) return "Mobilising " + here + (u.ready > c.hour ? ", ready on " + dateOf(u.ready / 24) : "") + ".";
     if (u.state == State::Routed) s = "In flight " + here + ".";
     else if (u.state == State::Withdrawing) s = "Giving way " + here + ".";
@@ -76,7 +86,8 @@ std::string Ui::doing(const app::Game& g, int hq) const {
     if (!c.war(q.nation)) {                                     // the order may have been signed, and the clock not have run yet
         for (auto& t : c.timeline) if (!t.done && t.choice >= 0 && t.nation == q.nation && t.against && t.hour <= c.hour + 24 && t.what != Turn::Note && q.stance == Stance::Attack)
             return "Ready to attack" + (q.legs.empty() ? std::string() : " towards " + c.place(q.legs[0].cell)) + ".";
-        return "At peace.";
+        if (c.painted(q)) return std::string("Covers its front in peace.") + (q.prepared ? " An attack is prepared." : "");
+        return q.prepared ? "At peace, with an attack prepared." : "At peace.";
     }
     switch (q.plan) {
     case Hq::Drive: return goal.empty() ? "Advancing." : "Driving on " + goal + ".";
@@ -127,6 +138,7 @@ void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = false, works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
+    lodge_ = {}, thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
@@ -345,6 +357,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         if (!v.pick(x, y, to.x, to.y)) return true;
         if (on >= 0) if (auto& k = g.counters[size_t(on)]; k.key < kStaff && sighted(k.units[0])) to = spot(g, sighted(k.units[0])->cell);
         const int cell = square(g, to);
+        if (!(mod_ & SDL_KMOD_CTRL) && cell >= 0 && c.passes(g.nation, c.owner[size_t(cell)]) && lodge(g, to)) return true;        // in peace
         const bool enemy = (mod_ & SDL_KMOD_CTRL) || (cell >= 0 && c.against(g.nation, c.owner[size_t(cell)]));
         if (const int h = openHq(g); h >= 0) {                  // for a headquarters it is a pencil mark, to be signed
             if (cell < 0) { refusal_ = "No land there", refusedAt_ = -1; return true; }
@@ -420,14 +433,15 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
         if (c.airHqs[size_t(h)].held) c.releaseAir(h), g.report("air " + c.airHqs[size_t(h)].name + ": released");
         return true;
     }
-    auto let = [&](int h) { if (c.hqs[size_t(h)].held) c.releaseHq(h), pencils_.erase(h), any = true, g.report("directive " + c.hqs[size_t(h)].name + ": released"); };
+    if (lodge_.open) { closeLodge(g); return true; }
+    auto let = [&](int h) { if (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared) c.releaseHq(h), pencils_.erase(h), any = true, g.report("directive " + c.hqs[size_t(h)].name + ": released"); };
     for (int k : g.formations) if (k >= kStaff && commanded(g, k)) {
         let(k - kStaff);
         if (c.hqs[size_t(k - kStaff)].level > 2) for (auto& w : inHand(g)) for (int up = c.hqs[size_t(w.hq)].parent, n = 0; up >= 0 && n < 8; up = c.hqs[size_t(up)].parent, ++n) if (up == k - kStaff) { let(w.hq); break; }      // a group has given it to its armies
     }
     if (c.waits) for (int k : g.formations) if (k >= kStaff && commanded(g, k) && waitsOrRuns(g, k - kStaff)) c.trust(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": to its staff");
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
-        if (commanded(g, i) && c.units[size_t(i)].held) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
+        if (commanded(g, i) && (c.units[size_t(i)].held || (!c.war(g.nation) && c.displaced(c.units[size_t(i)])))) if (const Reply r = c.release(i); !r) refusal_ = capital(r.answer == Answer::Neutral ? "its old garrison is no longer ours" : campaign::words(r.answer)), refusedAt_ = -1, any = true; else any = true, g.report("division " + c.units[size_t(i)].name + ": released");
     return any;
 }
 // Home: first to where the war is, and from there to all of Europe.
@@ -452,6 +466,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_HOME: return toFront(g);
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false, live_ = {};
+        else if (lodge_.open) closeLodge(g);
         else if (course_ >= 0) course_ = -1;
         else if (dropHand(g)) {}
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
@@ -461,13 +476,13 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
         return true;
-    case SDLK_RETURN: if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true; return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
+    case SDLK_RETURN: if (signLodge(g)) return true; if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true; return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
     case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
     case SDLK_Z: if ((mod_ & SDL_KMOD_SHIFT) || inHand(g).empty()) return false; tool_ = tool_ == Tool::WarFront ? Tool::None : Tool::WarFront; return true;       // Shift: back to where he was
     case SDLK_O: plans_ = (plans_ + 1) % 3; return true;
     case SDLK_M: case SDLK_T: case SDLK_H: {
         bool any = false;
-        for (int i : g.formations) any |= i < kStaff && commanded(g, i);
+        for (int i : g.formations) any |= (i < kStaff || (k == SDLK_M && !g.war->war(g.nation))) && commanded(g, i);          // in peace a whole army changes its garrisons
         if (!any) return false;
         if (k == SDLK_H) haltDivisions(g); else tool_ = k == SDLK_M ? Tool::Move : Tool::Attack;
         return true;
@@ -523,7 +538,8 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         const auto hand = inHand(g);
         const int single = openHq(g);
         // One slip for all in hand, also when it is one army with loose divisions beside it. A mark of the staff above them has the slip of that staff, or nothing could sign or drop it.
-        if (single < 0 && hand.size() == 1) handSheet(p, g);
+        if (lodge_.open) lodgeSheet(p, g);
+        else if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
         brushStrip(p, g), askSheet(p, g), poolSheet(p, g);
@@ -688,7 +704,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     float food = 0, ammo = 0, fuel = 0, sound = 0, rest = 0;
     for (int i : one ? std::vector<int>{first} : all) {
         const Unit& u = c.units[size_t(i)];
-        men += u.men, start += u.start, tanks += u.tanks, broken += u.broken, guns += u.guns, held |= u.held;
+        men += u.men, start += u.start, tanks += u.tanks, broken += u.broken, guns += u.guns, held |= u.held || (!c.war(g.nation) && u.nation == g.nation && c.displaced(u));
         food += float(u.supply) / 1000, ammo += float(u.ammo) / 1000, fuel += float(u.fuel) / 1000, sound += float(u.cohesion) / 1000, rest += 1 - float(u.fatigue) / 1000;
     }
     const float n = float(std::max<size_t>(1, one ? 1 : all.size()));
@@ -760,7 +776,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     const bool led = !one && g.formations.size() == 1 && first >= kStaff;
     if (led) {                                                  // a headquarters gets its orders on the slip opposite
-        bool mine = c.hqs[size_t(first - kStaff)].held || held || waitsOrRuns(g, first - kStaff);
+        bool mine = c.hqs[size_t(first - kStaff)].held || c.hqs[size_t(first - kStaff)].prepared || held || waitsOrRuns(g, first - kStaff);
         if (c.hqs[size_t(first - kStaff)].level > 2) for (auto& w : inHand(g)) mine |= c.hqs[size_t(w.hq)].held;
         button(p, {r - 80 * s, y0 + h - 34 * s, r, y0 + h - 11 * s}, "Release", 'l', false, mine ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
         return;

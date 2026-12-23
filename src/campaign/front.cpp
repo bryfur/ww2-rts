@@ -20,6 +20,7 @@ constexpr int kOversea = 30;                                    // squares: whoe
 constexpr int kLost = 20;                                       // squares: an end of a front that would have to jump further is no longer there. The longest seen when a pocket closed in Poland was 14
 constexpr int kAside = 6;                                       // squares along the front: so far a division looks for a new place when the old one is gone
 constexpr int kShaken = 600;                                    // cohesion: whoever has been thrown out of his post gathers himself first, where he is
+constexpr int kTrains = 2;                                      // divisions that begin to load in peace, every six hours
 constexpr int kBehind = 3;                                      // squares behind the front where it lies, 24 km
 
 float capacity(const Unit& u, const Type& t) {                  // battalions fit to fight
@@ -34,7 +35,7 @@ double aside(const Ground& g, const Directive& d, int32_t end, int32_t cell) {
     const double along = (x * cx + y * cy) / l, ahead = (x * cy - y * cx) / l;
     return std::hypot(along, 0.3 * ahead);
 }
-bool alike(const Directive& a, const Directive& b) { return a.against == b.against && a.from == b.from && a.to == b.to; }
+bool alike(const Directive& a, const Directive& b) { return a.against == b.against && a.from == b.from && a.to == b.to && (a.against || a.line == b.line); }
 std::string near(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? place : "at " + place; }      // "north of Radom", "at Radom"
 }  // namespace
 
@@ -96,6 +97,14 @@ uint64_t Campaign::whom(uint8_t n, const Directive& d) const { return d.against 
 
 // The stretch of it a directive means: all, or from one place to another.
 std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& d) const {
+    if (!d.against && !d.line.empty()) {                        // a line inside the country, manned in peace: square by square from one corner of it to the next
+        std::vector<int32_t> l;
+        for (size_t k = 0; k < d.line.size(); ++k) {
+            const int a = d.line[k ? k - 1 : 0], b = d.line[k], n_ = std::max(1, ground->apart(a, b));
+            for (int s = 0; s <= n_; ++s) if (const int32_t c = (ground->y(a) + (ground->y(b) - ground->y(a)) * s / n_) * ground->w + ground->x(a) + (ground->x(b) - ground->x(a)) * s / n_; ground->land[size_t(c)] && passes(n, owner[size_t(c)]) && (l.empty() || l.back() != c)) l.push_back(c);
+        }
+        return l.empty() ? std::vector<std::vector<int32_t>>{} : std::vector<std::vector<int32_t>>{l};
+    }
     auto pieces = border(n, whom(n, d)).pieces;
     if (d.from < 0 || d.to < 0) return pieces;
     int pa = -1, pb = -1;
@@ -120,12 +129,15 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
     return out;
 }
 
-bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && q.running.against; }
+bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation))); }
 
 bool Campaign::mans(int h, const Unit& u) const {
     for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return false;        // that corps has its own order, or a course, or is asking for one
     return !u.dismissed && !types[size_t(u.type)].local;
 }
+
+// In peace, by rail to its post: that is his already, and nobody else fills it.
+bool Campaign::comes(const Unit& u) const { return !war(u.nation) && u.nation == player && !u.held && u.train != Rail::None && u.post >= 0 && u.target >= 0 && ground->apart(u.target, u.post) <= 7; }
 
 // Who answers for which squares, by the posts that have been given: the limit between two neighbours lies where each has as much for what he has.
 FrontView Campaign::shared(const std::vector<int>& staffs) const {
@@ -140,7 +152,8 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
     std::vector<std::vector<Post>> on(v.pieces.size());
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         const Unit& u = units[size_t(i)];
-        if (!u.inField() || u.held || u.post < 0 || u.train != Rail::None || hour < u.detached || !mans(h, u)) continue;
+        if ((u.train != Rail::None || !u.inField()) && !comes(u)) continue;
+        if (u.held || u.post < 0 || hour < u.detached || !mans(h, u)) continue;
         if (u.spare) { v.reserve.push_back(i); continue; }
         int piece = -1;
         size_t at_ = 0;
@@ -243,12 +256,16 @@ void Campaign::man(const std::vector<int>& staffs) {
     struct Man { int unit, staff; };
     std::vector<int> shut;                                      // whom the enemy has gone round
     std::vector<Man> all;
+    const std::vector<uint8_t> land = me == player && !war(me) ? landOf(me, line) : std::vector<uint8_t>{};       // in peace nobody goes round through another country
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!mans(h, u)) { u.post = -1, u.spare = false; continue; }
-        if (!u.inField() || u.state == State::Mobilising || u.held || u.train != Rail::None) continue;
+        const bool cadre_ = me == player && !war(me) && u.home && u.peace > 0 && u.state == State::Mobilising;           // in its barracks, in peace: it goes as it is. station.cpp
+        if (!land.empty() && !land[size_t(u.cell)]) { u.post = -1, u.spare = false; continue; }
+        if (!war(me) && u.lodged) { u.post = -1, u.spare = false; continue; }          // he has given it a garrison elsewhere
+        if (!u.inField() || (u.state == State::Mobilising && !cadre_) || u.held || u.train != Rail::None) { if (comes(u)) all.push_back({i, h}); continue; }
         if (u.cut >= 24) { u.post = -1, u.spare = false, shut.push_back(i); continue; }       // shut in: the line closes before it, and it helps itself, see drill()
         // Fortress troops hold what lies before their works, and never leave them.
         if (t.kind != Type::Fortress && g.apart(u.cell, line[nearest(u.cell)]) > kOversea) {        // in Africa he waits until a ship brings him
@@ -258,6 +275,10 @@ void Campaign::man(const std::vector<int>& staffs) {
             if (!route(there, to, true) || there.path.empty() || there.path.front() != to) { u.post = -1, u.spare = false; continue; }
         }
         if (t.kind == Type::Fortress) { u.post = g.apart(u.cell, line[nearest(u.cell)]) <= 1 ? u.cell : -1, u.spare = false; continue; }
+        if (me == player && !war(me) && (cadre_ || u.bound >= 0 || u.exercise != Unit::NoExercise)) {        // whatever else it was about is over
+            if (cadre_) setOut(i), stirred_ = true;
+            u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise;
+        }
         all.push_back({i, h});
     }
     if (all.empty()) return;
@@ -437,14 +458,20 @@ void Campaign::man(const std::vector<int>& staffs) {
         }
         if (best >= 0) u.post = best, ++crowd[best];
     }
+    int going = 0;
     // Who is not where he belongs is told, by the player's order. Who fights or runs is not disturbed.
     for (auto& m : all) {
         Unit& u = units[size_t(m.unit)];
+        if (u.train != Rail::None) continue;                    // it is coming
         if (u.post < 0 || (u.state != State::Ready && !(companies && u.state == State::Away)) || hour < u.detached) continue;
         // Thrown out of it: he gathers himself first where he has stopped, instead of running into the same enemy again.
         if (u.cohesion < kShaken && u.cell != u.post && u.mission == Mission::Hold && u.nextTarget < 0 && g.apart(u.cell, u.post) <= 6 && friends(me, owner[size_t(u.cell)])) continue;
         const Mission what = u.spare ? Mission::Reserve : Mission::Hold;
         if (u.mission == what && u.target == u.post && u.nextTarget < 0) continue;
+        if (!war(me) && me == player && g.apart(u.cell, u.post) > 8 && u.next < 0 && u.nextTarget < 0 && u.target != u.post) {        // in peace the trains run for them
+            if (going >= kTrains) continue;                     // six hours from now
+            if (entrain(m.unit, u.post)) { ++going; continue; }
+        }
         send(u, what, u.post, u.target == u.post || u.told ? 2 : (nations[me].planHours + 1) / 2, true);
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.

@@ -389,7 +389,7 @@ No price is best everywhere: at any price is the most costly mistake before the 
 | Army Łódź towards Oels, flank bare south of Łódź | covered | price paid | 1,000 |
 | | as before | price paid | 2,700 |
 
-**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 7.0 days, 1,600 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
+**The hour** (`test_line hours`, Kielce, steady, ordered at 15:00): at once: there after 3.2 days, 1,700 lost; at dawn: 4.9 days, 1,350 lost; in four days: 8.5 days, 1,300 lost. Waiting is worth little when all are at the front already: some men saved for a day or two lost.
 
 **Not there yet:** one hour for all is one hour, no order among them; no phases that follow by themselves (`after`); those who hold a front that has become long behind a salient are spread very thin; the staffs' own attacks and the courses they offer go by the old rules, without a price.
 

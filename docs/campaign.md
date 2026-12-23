@@ -19,6 +19,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `player.cpp` | What a player can ask and order |
 | `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
+| `groups.cpp` | Armies of the player's own: raised, joined, left, dissolved |
 | `changes.cpp` | Formations that change, end and come on their dates |
 | `troops.cpp` | Troops of corps and armies, lent to divisions |
 | `sector.cpp` | Divisions handed to a company battle, booked and back |
@@ -289,7 +290,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `Unit::post` is a division's place, saved; `Unit::spare`: in reserve. `man()` runs every six hours and at once when an order arrives. A post changes only if it is no longer on the front, or lost; everything else moves limits.
 - First deal: armies, in them corps, in those divisions, by where they stand; one in four stays back; then on paper each to the middle of its stretch until those between fixed works have as much as the others. Fortress troops hold where they are.
 - Later: more in reserve than one in four, those go in; a stretch over four squares, thinner than 2.5 km a battalion and than twice the mean, gets one of the reserve; if there is none, `Event::Asks` once.
-- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`.
+- `Campaign::raise()` makes an army of the player's own, `assign()` puts a division under it and remembers the old staff in `Unit::origin`. What the interface calls is in groups.cpp, see "Armies of his own".
 
 **Fitted or ours:** all numbers at the head of `front.cpp`. "Twice the mean" was chosen looking at the two French armies of the test; 1.5 put the reserve in on the first day.
 
@@ -315,12 +316,43 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 
 **Traps**
 - A staff added while the game runs: everybody knows a staff by its place in `hqs`, so never take one out, only empty it. `under_` and the like are made in `rebuild()`, once an hour; whoever adds a staff or moves a division has to call it at once, as `raise()` and `assign()` do. A trial without it crashed.
-- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; `assign()` does not move them. The slip should say so, or a whole corps brings them.
+- Corps troops belong to a staff (`Troop::hq`). A division that leaves its corps loses the corps' guns; a whole corps brings them ("Armies of his own").
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
 - The fields of steps 2 and 5 (`begins`, `price`, `ahead`, `onward`, `after`, `stopped`, `own`, `ended`, `began`, `menThen`, `settled`) are saved and nobody reads them, but `own` in `raise()`. Save mark WW2CAMQj.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
+
+## Armies of his own (`groups.cpp`, `src/ui/groups.cpp`; step 4 of docs/orders.md)
+
+**In the window.** Divisions or corps in hand: **J**, or "Army" on the strip, lays a slip there: a new army with a name (a click gives another), one of the three nearest armies, or back to the old staff; what comes along, what stays, what the armies keep that they leave. The right button on an army's counter or its line on the paper opens the same slip for that army. Shift and a click in a list of divisions strikes one out. "Dissolve" stands on the paper of an army of his own. The clock stands while a slip lies there. On the map a bar in its colour under each of its counters; a pin on whoever he has sent somewhere himself; a hollow counter at the place in the front such a division has left, and L sends it back. On the paper of the armies: a ring for an army before the enemy (or one of his own) that has no word of his, and below the armies who stands idle where he was sent; a click flies there.
+
+**What is what**
+- `considerGroup(divisions, army)` says what would come of it and changes nothing; `found()`, `join()`, `sendBack()`, `dissolve()` do it. All go through `hand()`, and what ties a division to its army's task is cleared in one place, `loosen()`: its place on a front, the told order, his pin.
+- **A corps all of whose divisions go is one that goes**: `Hq::parent` changes, `Hq::was` remembers. Its staff, its battalions and its lane in the army's attack go with it; its own order ends, for it shares the army's now. Otherwise the divisions go one by one (`Unit::origin`) and the battalions stay, also those that were with them. A single division of a corps that has moved as one does not go back without it.
+- **Works and frontier troops** never go (`movable()`), and alone they are no army: `empty()`.
+- **An army that has lost its last division** has no order any more, asks nothing, and the general staff sends nobody to it (`emptied()`). One of history's keeps what its staff had in mind and begins afresh when somebody comes back; one of his own is an empty line in `hqs` for ever, without a place.
+- Battalions of a corps that has been emptied go to the divisions of the staff above it (`allot()`).
+- **A new staff** is slow: for five days its orders take twice as long (`Hq::settled`, `settling()`), 6 hours instead of 3 for Germany, 30 instead of 15 for France. Ours. It belongs to the army group they all come from. Led by its staff it attacks if the armies did it was taken from.
+- **Home** is the first staff that was not his own. If that is another country's by now, or the general staff had sent the division to his army, it goes to the nearest army.
+- **A front, or a line, days away** is reached by rail in war too (`longWay()`: 80 km on foot, 200 on wheels, no enemy near), as whoever joins an army far away. Before that a reserve army walked eight days and came when it was over.
+- Nothing is saved, and no war is another, before he has moved somebody; `Hq::was` stands in an optional part of the save that begins with a 4.
+
+**Measured by the theatre's rules, a war each for seeds 0 to 3** (`test_groups --spear`). Germany 1939, the twelve motorised divisions of the south; everybody else by his staff's plan:
+
+| | Middle one of the twelve from Warsaw, evening of the 9th day | Warsaw falls on day | German dead and wounded |
+|---|---|---|---|
+| All by their staffs' plans | 104, 88, 72, 104 km | 30, not in 32, 23, 32 | 40,000, 36,000, 42,000, 37,000 |
+| Those twelve in one army, straight for Warsaw | 16, 16, 32, 16 | 17, 20, 27, 15 | 47,000, 35,000, 52,000, 31,000 |
+| 10th Army as it was, straight for Warsaw | 72, 88, 48, 56 | 23, 31, 22, 24 | 65,000, 72,000, 64,000, 68,000 |
+
+The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor, Kraków still holds; by the staffs' plans nobody of theirs is nearer than Skierniewice.
+
+**A reserve army makes no difference that can be seen**, four wars: Poland, five divisions of Army Poznań in one army at the border where 10th Army comes, or south-west of Warsaw: Warsaw falls on day 23 to 28 with and without, men left after a fortnight 450,000 to 556,000 in both. Five divisions of forty do not hold a front that is broken in four places, and by rail half of them are there on the fifth day. RESERVEWEST
+
+**Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule, `test_peacewalk` goes through all of it at random (its last two walks), plays `ownarmy`, `ownpost`, `ownpeace`.
+
+**Not there yet:** a name of his own by typing; two armies made one with one click; the reserve that counter-attacks by itself; the divisions of a whole army are not moved by rail for an attack, only for a front or a line.
 
 ## Whose order it is
 

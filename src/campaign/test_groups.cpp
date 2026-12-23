@@ -1,11 +1,12 @@
 // Armies of his own (groups.cpp): formed of divisions and whole corps, in peace and in war, before and after a call-up; joined by others; a new staff is slow for five days;
 // what is left without a division has no order any more; saved in the middle; dissolved, everybody is where he was. Needs the map: WW2_DATA.
 //   test_groups                         the rules
-//   test_groups --spear [SEEDS [FROM]]         Germany 1939: the fast divisions in one army of his against the armies as they were, both sent straight for Warsaw
+//   test_groups --spear [SEEDS [FROM [ONLY]]]         Germany 1939: the fast divisions in one army of his against the armies as they were, both sent straight for Warsaw
 //   test_groups --reserve [SEEDS [FROM]]       Poland 1939: every fifth division in an army of his own behind the front, against the armies as they were
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -52,7 +53,7 @@ int main(int argc, char** argv) {
         return c;
     };
     const std::string mode = argc > 1 ? argv[1] : "";
-    const int seeds = argc > 2 ? atoi(argv[2]) : 1, base = argc > 3 ? atoi(argv[3]) : 0;
+    const int only = argc > 4 ? atoi(argv[4]) : -1, seeds = argc > 2 ? atoi(argv[2]) : 1, base = argc > 3 ? atoi(argv[3]) : 0;
     if (mode == "--spear") {
         const Campaign first = begin("Germany", "1939-09-01");
         const uint8_t pl = id(first, "Poland");
@@ -98,7 +99,8 @@ int main(int argc, char** argv) {
         const uint8_t de = id(first, "Germany"), fr = first.player;
         int reims = -1, paris = -1;
         for (auto& t : first.ground->cities) { if (t.name == "Reims") reims = t.cell; if (t.name == "Paris") paris = t.cell; }
-        for (int seed = base; seed < base + seeds; ++seed) for (int how = 0; how < 2; ++how) {
+        for (int seed = base; seed < base + seeds; ++seed) for (int how = 0; how < 3; ++how) {
+            if (only >= 0 && how != only) continue;
             Campaign c = first;
             c.seed = first.seed + uint64_t(seed);
             for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == fr && c.hqs[h].level == 2) c.trust(int(h));
@@ -106,7 +108,7 @@ int main(int argc, char** argv) {
             for (int n = 0; n < 400 * 24 && end < 0 && !(came >= 0 && n > (came + 60) * 24); ++n) {
                 c.step();
                 if (c.pool().size()) c.give(c.pool(), -1);
-                if (n == 200 * 24 && how == 1) {                // March: of every army one division in five that has no enemy near
+                if (n == 200 * 24 && how) {                // March: of every army one division in five that has no enemy near
                     std::vector<int> mine;
                     for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == fr && c.hqs[h].level == 2) { const auto all = below(c, int(h)); int k = 0; for (int i : all) if (const Unit& u = c.units[size_t(i)]; k * 5 < int(all.size()) && u.state == State::Ready && !c.hostileNear(u.cell, fr) && u.start > 9000) mine.push_back(i), ++k; }
                     army = c.found(mine, "Reserve Army"), many = int(mine.size());
@@ -118,11 +120,22 @@ int main(int argc, char** argv) {
                 if (city < 0 && c.owner[size_t(paris)] == de) city = n / 24;
                 if (came < 0) for (auto& u : c.units) if (u.nation == de && u.inField() && c.law[size_t(u.cell)] == fr) { came = n / 24; break; }
                 if (c.nations[fr].fallen) end = n / 24;
+                if (how == 2 && came >= 0 && army >= 0 && (n - came * 24) % 48 == 47) {      // led by somebody who looks: every second day a line across the way of the foremost German to Paris
+                    int foremost = -1;
+                    for (auto& u : c.units) if (u.nation == de && u.inField() && c.law[size_t(u.cell)] == fr && (foremost < 0 || c.ground->metres(u.cell, paris) < c.ground->metres(foremost, paris))) foremost = u.cell;
+                    const Ground& g = *c.ground;
+                    if (foremost >= 0 && g.apart(foremost, paris) > 4) {
+                        const double dx = g.x(paris) - g.x(foremost), dy = g.y(paris) - g.y(foremost), l = std::hypot(dx, dy), mx = g.x(foremost) + dx / l * std::min(5.0, l / 2), my = g.y(foremost) + dy / l * std::min(5.0, l / 2);
+                        Directive d;
+                        d.stance = Stance::Hold, d.line = {int(my + dx / l * 5) * g.w + int(mx - dy / l * 5), int(my - dx / l * 5) * g.w + int(mx + dy / l * 5)};
+                        c.direct(army, d);
+                    }
+                }
             }
             int men = 0;
             for (auto& u : c.units) if (u.nation == fr && !u.gone_()) men += u.men;
             for (int q : c.ground->landCells) lost += c.law[size_t(q)] == fr && c.owner[size_t(q)] == de;
-            printf("seed %d %-26s %d divisions; Germans in France %s; days from then: before Paris %d, in it %d, France's end %d; two months later %d squares of France lost, French men left %d, German dead and wounded %d, tanks %d\n", seed, how ? "a reserve army at Reims" : "staffs' plans", many, came < 0 ? "never" : dateOf(first.hour / 24 + came).c_str(), there < 0 ? -1 : there - came, city < 0 ? -1 : city - came, end < 0 ? -1 : end - came, lost, men, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
+            printf("seed %d %-26s %d divisions; Germans in France %s; days from then: before Paris %d, in it %d, France's end %d; two months later %d squares of France lost, French men left %d, German dead and wounded %d, tanks %d\n", seed, how == 1 ? "a reserve army at Reims" : how ? "and sent to the breach" : "staffs' plans", many, came < 0 ? "never" : dateOf(first.hour / 24 + came).c_str(), there < 0 ? -1 : there - came, city < 0 ? -1 : city - came, end < 0 ? -1 : end - came, lost, men, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
         }
         return 0;
     }
@@ -298,6 +311,23 @@ int main(int argc, char** argv) {
             hours(c, 24);
             check(!u.held && (u.post == post || u.spare || u.post >= 0) && (u.target == u.post || u.nextTarget == u.post), "let go, it is on its way to its post again, or where the front is now", u.post);
         }
+    }
+    {   // A division that sits in its train is put under another staff: the train goes on, and it does what the new army does when it is there.
+        Campaign c = begin("Germany", "1939-09-01");
+        const int tenth = staff(c, "10th Army"), first = staff(c, "1st Army");
+        hours(c, 3);
+        int one = -1, breslau = -1;
+        for (auto& t : c.ground->cities) if (t.name == "Breslau" || t.name == "Wroc\u0142aw") breslau = t.cell;
+        for (int i : below(c, first)) if (one < 0 && c.units[size_t(i)].state == State::Ready && c.byRail(i, breslau)) one = i;
+        for (int n = 0; n < 60 && one >= 0 && c.units[size_t(one)].state != State::OnTrain; ++n) c.step();
+        const bool rides = one >= 0 && c.units[size_t(one)].state == State::OnTrain;
+        c.join({one}, tenth);
+        const bool still = rides && c.units[size_t(one)].state == State::OnTrain && c.units[size_t(one)].hq == tenth;
+        check(still && again(c, 2), "a division in its train goes under another army and rides on; saved there it is the same", still);
+        c.trust(tenth);
+        hours(c, 6 * 24);
+        const Unit& u = c.units[size_t(one)];
+        check(u.train == Rail::None && !u.held && u.mission == Mission::Attack && c.ground->apart(u.cell, breslau) < 25, "and attacks with it when it has got off", u.cell);
     }
     {   // A reserve army put behind a weak place 200 km away goes there by rail, and is there in some days.
         Campaign c = begin("Poland", "1939-09-01");

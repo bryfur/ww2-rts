@@ -199,7 +199,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
         const Rect other{r - 44 * s, y - 23 * s, r, y - 4 * s};    // on that line, over it
         button(p, other, "other", 0, false, [this] { ++band_.name, band_.to = Band::New, sound::play(sound::Cue::Typewriter); }, kFaint, "group:name");
         if (over(other)) hint_ = "Another name for the new army";
-        for (int k : band_.near) choice(k, "To " + bare(c.hqs[size_t(k)].name), plural(int(under(g, k).size()), "division"), "group:to:" + c.hqs[size_t(k)].name, c.hqs[size_t(k)].own ? hue(c.hqs[size_t(k)]) : kInk);
+        for (int k : band_.near) choice(k, "To " + bare(c.hqs[size_t(k)].name), plural(int(std::ranges::count_if(under(g, k), [&](int i) { return c.movable(c.units[size_t(i)]); })), "division"), "group:to:" + c.hqs[size_t(k)].name, c.hqs[size_t(k)].own ? hue(c.hqs[size_t(k)]) : kInk);
         if (band_.back) choice(Band::Home, "Back to the old staff", "", "group:back", kInk);
         y += 8 * s;
     }

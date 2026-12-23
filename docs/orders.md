@@ -186,6 +186,7 @@ The largest step, and everything after it stands on it. Start it beside step 2.
 - **ui:** J, join, pins, hollow posts, a list of "waits for you": divisions idle for a day (G) after his order. Names from a list first, typing later.
 - **Tests:** make, save, load, dissolve: every division is back at its old staff.
 - **He should try:** a tank group of his own beside the infantry's front.
+- **Built, 23 December 2026:** `src/campaign/groups.cpp`, `src/ui/groups.cpp`; how it works and what was measured: docs/campaign.md, "Armies of his own".
 
 ### Step 5: the broad attack
 

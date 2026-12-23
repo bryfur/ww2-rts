@@ -64,8 +64,8 @@ bool Ui::lodge(app::Game& g, Spot at, bool again) {
         const int wait = 24 * (int(lodge_.units.size()) / 4), when = r.arrives + wait + r.march;
         lodge_.units.push_back(go[k]), lodge_.cells.push_back(cells[k]), there.push_back({go[k], cells[k]});
         first = std::min(first, when), last = std::max(last, when);
-        const bool rail = c.ground->apart(u.cell, cells[k]) > 8;
-        lodge_.trains += rail ? c.trainsFor(u) : 0, lodge_.wagons += rail ? c.wagons(u) * std::max(1, (r.march - c.trainsFor(u) / 2 + 23) / 24) : 0;
+        const bool rail = r.rail;
+        lodge_.walk += !rail, lodge_.trains += rail ? c.trainsFor(u) : 0, lodge_.wagons += rail ? c.wagons(u) * std::max(1, (r.march - c.trainsFor(u) / 2 + 23) / 24) : 0;
         lodge_.barracks += c.barracksAt(cells[k]);
         Unit moved = u;
         moved.district = u.district >= 0 ? u.district : u.camp;
@@ -82,7 +82,7 @@ bool Ui::signLodge(app::Game& g) {
     if (!lodge_.open || lodge_.hand != g.formations) return false;
     Campaign& c = *g.war;
     int sent = 0;
-    for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.painted(c.hqs[size_t(k - kStaff)])) {       // the whole army goes: nobody is left for the front it held. What is prepared for the war stays
+    for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.ordered(c.hqs[size_t(k - kStaff)])) {       // the whole army goes: nobody is left for the front it held. What is prepared for the war stays
         const Hq was = c.hqs[size_t(k - kStaff)];
         c.releaseHq(k - kStaff), c.hqs[size_t(k - kStaff)].prepared = was.prepared, c.hqs[size_t(k - kStaff)].plan_ = was.plan_;
     }
@@ -118,6 +118,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     std::vector<std::pair<std::string, std::string>> rows;
     rows.push_back({"There", lodge_.first / 24 == lodge_.last / 24 ? day(lodge_.first) : day(lodge_.first) + " to " + day(lodge_.last)});
     if (lodge_.trains) rows.push_back({"Trains", say("%d", lodge_.trains) + (c.books(g.nation) ? ", " + thousands(lodge_.wagons) + " wagon-days" : std::string())});
+    if (lodge_.walk) rows.push_back({"On foot", lodge_.walk == n ? n == 1 ? "all the way" : "all of them" : say("%d of them", lodge_.walk)});
     rows.push_back({"Roof", lodge_.barracks == n ? "barracks" : !lodge_.barracks ? "tents, requisitioned houses" : say("%d in barracks, %d in tents", lodge_.barracks, n - lodge_.barracks)});
     rows.push_back({n == 1 ? "Its reservists, if called" : "Reservists, if called", lodge_.later < 12 ? "as soon as before" : lodge_.later < 36 ? "up to a day later" : say("up to %d days later", (lodge_.later + 12) / 24)});
     if (!lodge_.stay.empty()) rows.push_back({"Stay behind", lodge_.stay.size() == 1 ? bare(c.units[size_t(lodge_.stay[0])].name) : say("%zu, works and frontier troops", lodge_.stay.size())});

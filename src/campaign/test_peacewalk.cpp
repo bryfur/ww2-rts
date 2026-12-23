@@ -63,9 +63,32 @@ struct Walk {
         std::vector<int32_t> towns;
         for (auto& t : g.cities) if (c.owner[size_t(t.cell)] == me) towns.push_back(t.cell);
         std::vector<std::string> did;
-        int quiet = 0, saves = 0, orders = 0, wars = 0, fronts = 0;
+        int quiet = 0, war_ = 0, corps = 0, saves = 0, orders = 0, wars = 0, fronts = 0;
         for (int step = 1; step <= steps && bad < 5; ++step) {
-            if (c.war(me)) { ++wars, c = begun, c.seed = seed + uint64_t(step), did.clear(); }        // it has come to a war: from the beginning, and otherwise
+            if (step % 330 == 40 && !c.war(me)) {                // a war of his own making, the first in January 1936: Germany's against France, over a border it may not man in peace
+                uint8_t foe = 0;
+                for (size_t o = 1; o < c.nations.size(); ++o) if (c.nations[o].name == (c.nations[me].name == "Germany" ? "France" : c.nations[me].name == "France" ? "Germany" : "Poland")) foe = uint8_t(o);
+                c.declare(me, foe);
+                for (int k = 0; k < 30; ++k) c.step();
+                war_ = 60, began.clear(), left.clear();
+                Directive d;
+                d.stance = Stance::Hold, d.against = 1ull << foe;
+                for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level == 2 && c.war(me)) {
+                    size_t heard = c.events.size();
+                    if (!c.direct(int(h), d)) continue;
+                    for (int k = 0; k < 4 * 24; ++k) c.step();
+                    bool gone = false;
+                    for (; heard < c.events.size(); ++heard) gone |= c.events[heard].what == Event::Front && c.events[heard].text.find("no front any more") != std::string::npos;
+                    if (!gone && !c.painted(c.hqs[h])) ++bad, tell("FAIL  step %d: a front signed in the war is gone after four days, and nobody says why\n", step);
+                    break;
+                }
+            }
+            if (war_ && --war_ == 0 && c.war(me)) {
+                int way = 0;
+                for (auto& u : c.units) way += u.nation == me && !u.gone_() && (u.bound >= 0 || (u.afoot && u.train == Rail::None && u.inField() && u.state != State::Away && c.hour >= u.ready + 24));
+                if (way) ++bad, tell("FAIL  step %d: in the war %d are still on their way to a garrison, or without their men\n", step, way);
+            }
+            if (c.war(me) && !war_) { ++wars, c = begun, c.seed = seed + uint64_t(step), did.clear(); }        // it has come to a war: from the beginning, and otherwise
             std::vector<int> armies, all, painted;
             for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].cell >= 0) { if (c.hqs[h].level <= 2) armies.push_back(int(h)); if (c.painted(c.hqs[h])) painted.push_back(int(h)); }
             for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_()) all.push_back(int(i));
@@ -95,7 +118,7 @@ struct Walk {
             } else if (what < 11) d.stance = Stance::Hold, d.line = {town, towns[size_t(roll(int(towns.size())))]}, a = c.direct(h, d), s += "line";
             else if (what < 13) { if (roll(2) && !painted.empty()) c.releaseHq(painted[size_t(roll(int(painted.size())))]), s = "front let go"; else a = c.release(i), s = "let go " + c.units[size_t(i)].name; }
             else if (what < 14) c.callUp(me, roll(3)), s = "call-up";
-            else if (what < 16) c.standDown(me), s = "stand-down";
+            else if (what < 16) { if (!c.war(me)) c.standDown(me); s = "stand-down"; }
             else if (what < 17) { d.stance = Stance::Attack; for (int k = 0; k < 30 && d.objective < 0; ++k) if (const int32_t t = g.cities[size_t(roll(int(g.cities.size())))].cell; !c.friends(me, c.owner[size_t(t)])) d.objective = t; a = c.direct(h, d), s += "plan"; }
             else if (what < 18) {                               // orders that lead nowhere leave a front where it is
                 static const Stance kinds[] = {Stance::Attack, Stance::Hold, Stance::Halt, Stance::Withdraw, Stance::Delay};
@@ -104,17 +127,37 @@ struct Walk {
                 d.stance = kinds[roll(5)];
                 if (d.stance == Stance::Attack && roll(2)) d.objective = town;
                 a = c.direct(at, d), s += "nonsense";
-                if (was && a) ++bad, tell("FAIL  step %d: an order that leads nowhere takes a front away: stance %d\n", step, int(d.stance));
+                if (was && a && !c.war(me)) ++bad, tell("FAIL  step %d: an order that leads nowhere takes a front away: stance %d\n", step, int(d.stance));
             } else if (what < 19) {
                 Campaign b = c;
                 if (!b.load(c.save()) || b.hash() != c.hash()) ++bad, tell("FAIL  step %d: saved and read it is another\n", step);
                 c = std::move(b), ++saves, s = "saved and read";
-            } else s = "nothing";
+            } else {                                            // an order to the army while its corps holds a front of its own: the corps keeps its posts
+                int k = -1;
+                for (int q : painted) if (c.hqs[size_t(q)].level == 1 && c.hqs[size_t(q)].parent >= 0 && c.hqs[size_t(c.hqs[size_t(q)].parent)].level == 2) k = q;
+                if (k >= 0) {
+                    const int up = c.hqs[size_t(k)].parent;
+                    d.stance = Stance::Hold, d.line = {town, towns[size_t(roll(int(towns.size())))]};
+                    if (c.war(me)) d.stance = Stance::Attack, d.objective = d.line[0], d.line.clear();
+                    a = c.direct(up, d), s = "army over corps";
+                    std::vector<std::pair<int, int32_t>> posts;
+                    auto of = [&] { posts.clear(); for (int q : all) if (const Unit& u = c.units[size_t(q)]; u.hq == k && !u.gone_() && u.post >= 0) posts.push_back({q, u.post}); };
+                    while (a && c.hqs[size_t(up)].orderIn > 0) c.step();
+                    of();
+                    const int hour = c.hour;
+                    c.step();
+                    int lost = 0;
+                    for (auto& [q, post] : posts) lost += !c.units[size_t(q)].gone_() && c.units[size_t(q)].post < 0 && !c.units[size_t(q)].held;
+                    if (a && c.painted(c.hqs[size_t(k)]) && lost && hour % 6 != 3) ++bad, tell("FAIL  step %d: an order to the army takes %d of %d posts from a corps that holds its own front\n", step, lost, int(posts.size()));
+                    corps += a && !posts.empty();
+                } else s = "nothing";
+            }
             ++orders;
             did.push_back(dateOf(c.hour / 24) + " " + s + (a ? "" : std::string(" (") + words(a.answer) + ")"));
             if (did.size() > 12) did.erase(did.begin());
             for (int k = roll(11); k > 0; --k) c.step();
             if (step % 110) continue;
+            if (c.war(me)) continue;
             // A quiet stretch: everybody home, or the fronts stay.
             if (roll(3)) for (size_t q = 0; q < c.hqs.size(); ++q) if (c.hqs[q].nation == me && (c.painted(c.hqs[q]) || c.hqs[q].orderIn >= 0)) c.releaseHq(int(q));
             c.standDown(me);
@@ -130,7 +173,7 @@ struct Walk {
             if (c.war(me) || c.called(me) >= 0 || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && u.dismissed; })) continue;
             ++quiet, questions(c, step, last);
         }
-        tell("%s  %s: %d orders, %d fronts, %d times saved, %d wars, %d quiet stretches, until %s\n", bad || quiet < 3 ? "FAIL" : "ok  ", c.nations[me].name.c_str(), orders, fronts, saves, wars, quiet, dateOf(c.hour / 24).c_str());
+        tell("%s  %s: %d orders, %d fronts, %d times saved, %d orders over a corps, %d wars, %d quiet stretches, until %s\n", bad || quiet < 3 ? "FAIL" : "ok  ", c.nations[me].name.c_str(), orders, fronts, saves, corps, wars, quiet, dateOf(c.hour / 24).c_str());
         bad += quiet < 3;
     }
 };

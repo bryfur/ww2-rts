@@ -167,6 +167,7 @@ public:
 
     bool event(const SDL_Event& e, app::View&, app::Game& g) override {
         if (!history_) return false;
+        if (g.typing && !open_) return false;
         SDL_Window* w = SDL_GetWindowFromEvent(&e);
         const float k = w ? SDL_GetWindowPixelDensity(w) : 1;
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_E) { if (!e.key.repeat) tapped_ = e.key.timestamp; return open_; }

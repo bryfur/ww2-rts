@@ -32,13 +32,13 @@ int Economy::start(Work w) {
     if (w.kind == Work::Store) for (int64_t s : shells_) w.from += s;
     if (w.kind == Work::Raise) {
         Formation f;
-        f.type = int16_t(w.what), f.pattern = int16_t(D.coming(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.since = day_;
+        f.type = int16_t(w.what), f.pattern = int16_t(patternOf(D, w, day_)), f.number = int16_t(++raised_[w.what]), f.since = day_;
         w.formation = int(formations_.size()), formations_.push_back(f);
     } else if (w.kind == Work::Turn) {                          // it is at home already: refit() has been asked by whoever knows where it stands
         if (w.formation < 0 || size_t(w.formation) >= formations_.size()) return -1;
         Formation& f = formations_[size_t(w.formation)];
         if (f.stage != Formation::Refit) return -1;
-        f.type = int16_t(w.what), f.pattern = int16_t(D.coming(w.what, day_)), f.number = int16_t(++raised_[w.what]), f.trained = 0;
+        f.type = int16_t(w.what), f.pattern = int16_t(patternOf(D, w, day_)), f.number = int16_t(++raised_[w.what]), f.trained = 0;
         // What the new kind does not need goes back: men to those who wait for a division, weapons to the depots.
         const Pattern& to = D.patterns[size_t(f.pattern)];
         if (const int over = f.men - full(to); over > 0) f.men -= over, ready_ += over;
@@ -145,7 +145,8 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
     }
     if (!c.months().empty()) o.comfort = c.months().back().comfort, o.armed = c.months().back().armed, o.steel = c.months().back().made[Steel];
     const Month end = c.now();
-    o.drilled = end.drilled, o.manned = end.manned, o.divisions = end.divisions, o.trained = c.trained(), o.soldiers = c.strength(Army), o.reserve = c.reserve(), o.officers = c.led(), o.petrol = c.stock(Petrol), o.arms = end.men[Arms] + end.women[Arms];
+    o.drilled = end.drilled, o.manned = end.manned, o.divisions = end.divisions, o.trained = c.trained(), o.soldiers = c.strength(Army), o.reserve = c.reserve(), o.officers = c.led(), o.petrol = c.stock(Petrol) + c.stock(Diesel), o.arms = end.men[Arms] + end.women[Arms];
+    for (int i = 0; i < kPools; ++i) o.hands += end.men[i] + end.women[i];
     return o;
 }
 std::vector<Demand> soon(const Files& f, const Economy& e, const Demand& lately, int days) {
@@ -211,11 +212,11 @@ std::string takes(const Economy& e, const Outlook& a, const Outlook& b, int but)
         const int64_t n = (x - y) / 1000;
         if (x <= 0 || (x - y) * 100 < x || n < l.least) continue;
         const double part = double(x - y) / double(x);
-        if (l.a == CivilGoods) { if (part >= 0.012) all.push_back({part * 500, std::to_string(int(std::lround(part * 100))) + " in a hundred less for shops and households"}); }
+        if (l.a == CivilGoods) { if (part >= 0.012) all.push_back({part * 500, std::to_string(int(std::lround(part * 100))) + " % less for shops and households"}); }
         else all.push_back({part * 300, number(n >= 2000 ? n / 100 * 100 : n >= 200 ? n / 10 * 10 : n) + (others ? " other " : " ") + (l.a == Submarine && d.names.german ? "U-boats" : l.what) + " fewer"});
     }
     if (const int64_t n = a.shells[m] - b.shells[m]; n * 100 >= a.shells[m] && n >= 1000000) all.push_back({300 * double(n) / double(a.shells[m]), number(n / 1000000 * 1000) + " t of shells fewer"});
-    if (a.armed - b.armed >= 10) all.push_back({double(a.armed - b.armed) * 1.5, "the armies' weapons from " + std::to_string(a.armed / 10) + " down to " + std::to_string(b.armed / 10) + " in a hundred"});
+    if (a.armed - b.armed >= 10) all.push_back({double(a.armed - b.armed) * 1.5, "the armies' weapons from " + std::to_string(a.armed / 10) + " down to " + std::to_string(b.armed / 10) + " %"});
     std::stable_sort(all.begin(), all.end(), [](auto& x, auto& y) { return x.first > y.first; });
     std::string s;
     for (size_t i = 0; i < all.size() && i < 3; ++i) s += (s.empty() ? "" : ", ") + all[i].second;
@@ -230,15 +231,18 @@ std::string noun(const Data& d, int type) {
     for (char& c : n) { if (first && c >= 'a' && c <= 'z') c = char(c - 32); first = c == ' '; }
     return n;
 }
-std::string unitName(const Data& d, int type, int n) {
-    if (n <= 0) return noun(d, type);
+std::string noun(const Data& d, const Work& w) { return w.amount > 0 && size_t(w.amount) <= d.patterns.size() && !d.patterns[size_t(w.amount) - 1].title.empty() ? d.patterns[size_t(w.amount) - 1].title : noun(d, w.what); }
+static std::string nth(int n, const std::string& noun) {
+    if (n <= 0) return noun;
     const int t = n % 100;
-    return std::to_string(n) + (t >= 11 && t <= 13 ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th") + " " + noun(d, type);
+    return std::to_string(n) + (t >= 11 && t <= 13 ? "th" : n % 10 == 1 ? "st" : n % 10 == 2 ? "nd" : n % 10 == 3 ? "rd" : "th") + " " + noun;
 }
+std::string unitName(const Data& d, int type, int n) { return nth(n, noun(d, type)); }
+std::string unitName(const Data& d, const Work& w) { return nth(w.number, noun(d, w)); }
 std::string title(const Data& d, const Work& w) {
     static const char* const shop[kShops] = {"Ammunition works", "Gun works", "Tank works", "Lorry works", "Aircraft works", "Shipyards", "Wagon works", "Works for civil goods"};
     switch (w.kind) {
-    case Work::Raise: case Work::Turn: return unitName(d, w.what, w.number);
+    case Work::Raise: case Work::Turn: return unitName(d, w);
     case Work::Pieces: { std::string n = d.designs[size_t(w.what)].name; if (d.designs[size_t(w.what)].kind == Wagon) n = "goods wagons"; else if (d.designs[size_t(w.what)].kind == Truck) n = "lorries"; return number(w.amount / 1000) + (n[0] >= '0' && n[0] <= '9' ? " \u00d7 " : " ") + n; }
     case Work::Store: return number(w.amount / 1000000 * 1000) + " t of shells in store";
     case Work::Floor: return shop[w.what] + std::string(", a tenth larger");
@@ -329,8 +333,8 @@ int share(const Economy& e, const Work& w) {
     if (w.kind == Work::Floor && w.made >= w.amount) return std::clamp(500 + int(500 - (w.from - e.today()) * 500 / std::max<int64_t>(1, e.data->get("lead_floor") * 30)), 500, 999);
     return int(w.made * (w.kind == Work::Floor ? 500 : 1000) / std::max<int64_t>(1, w.amount));
 }
-std::string outfit(const Data& d, int type, int day) {
-    const Pattern& p = d.patterns[size_t(d.coming(type, day))];
+std::string outfit(const Data& d, int type, int day) { return outfit(d.patterns[size_t(d.coming(type, day))]); }
+std::string outfit(const Pattern& p) {
     static const struct { Kind a, b; const char* many; } kinds[] = {{LightTank, TankHunter, " tanks"}, {FieldGun, SiegeGun, " guns"}, {AntiTank, AntiTank, " anti-tank guns"}, {Tractor, Truck, " lorries"}};
     std::string s;
     for (auto& k : kinds) { int64_t n = 0; for (int i = k.a; i <= k.b; ++i) n += p.need[i]; if (n) s += (s.empty() ? "" : ", ") + number(n) + k.many; }

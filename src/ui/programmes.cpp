@@ -40,12 +40,12 @@ void Ui::nib(Paint& p, Rect r, int way, std::function<void()> click, const std::
 }
 
 // ---- Begun ----------------------------------------------------------------------------------------------------
-void Ui::begunList(Paint& p, app::Game& g, Rect r) {
+float Ui::begunList(Paint& p, app::Game& g, Rect r) {
     campaign::Country* k = booksOf(g);
     const nation::Economy& eco = k->economy;
     const nation::Data& d = *k->files->data;
     auto& q = works_;
-    const float s = p.s, l = std::max(1.0f, s), x = r.x0, right = r.x1, high = std::floor((r.y1 - r.y0) / float(nation::kPlaces));
+    const float s = p.s, l = std::max(1.0f, s), x = r.x0, right = r.x1, high = 98 * s;
     const int today = g.war->hour / 24;
     auto change = [this](auto what) { return [this, what] { what(), changed(), sound::play(sound::Cue::Pencil); }; };
     int n = 0;
@@ -69,7 +69,7 @@ void Ui::begunList(Paint& p, app::Game& g, Rect r) {
             how = town + (town.empty() ? "" : ". ") + (f.men > 0 ? thousands(f.men) + " men. " : "") + (lack.text.empty() ? say(day < 0 ? "It has its weapons; the instructors are with those before it" : "It has its weapons; %d weeks of drill to come", std::max(1, (day < 0 ? 365 : day - today) + 6) / 7) : "Still short of " + lack.text);
         } else if (w.kind == Work::Pieces) how = thousands(w.made / 1000) + " are made";
         else if (w.kind == Work::Store) how = thousands(w.made / 1000000 * 1000) + " t laid by";
-        else how = w.made >= w.amount ? "The steel is there; machines and halls are going up" : say("%d in a hundred of its steel has been given", int(w.made * 100 / std::max<int64_t>(1, w.amount)));
+        else how = w.made >= w.amount ? "The steel is there; machines and halls are going up" : say("%d %% of its steel has been given", int(w.made * 100 / std::max<int64_t>(1, w.amount)));
         const bool late = w.promised > 0 && (day < 0 || day > w.promised + 2);
         const std::string note = (day < 0 ? "" : inWeeks(day - today)) + (late ? (day < 0 ? "" : ", ") + std::string("first reckoned for ") + nation::dayWords(w.promised).substr(0, nation::dayWords(w.promised).size() - 5) : "");
         p.sign(dx, yy + 51 * s, note, 13, late ? kRed : kFaint, Right);
@@ -85,11 +85,8 @@ void Ui::begunList(Paint& p, app::Game& g, Rect r) {
         nib(p, {buttons, b0 + 2 * bs, right - 3 * s, b0 + 3 * bs}, 0, w.kind == Work::Turn ? nullptr : std::function<void()>(change([k, id, &g] { g.report("stopped: " + nation::title(*k->files->data, *std::find_if(k->economy.works().begin(), k->economy.works().end(), [&](auto& v) { return v.id == id; }))), k->economy.stop(id); })), say("build:stop:%d", n + 1), w.kind == Work::Turn ? "It has handed in its old weapons: it cannot go back" : w.kind == Work::Raise ? "Stop: its men and weapons go back to the depots" : w.kind == Work::Floor && w.made > 0 ? "Strike it off: what has its steel is built all the same" : "Stop: what is made is there");
         ++n;
     }
-    for (int i = n; i < nation::kPlaces; ++i) {
-        const float yy = r.y0 + high * float(i);
-        p.t.frame(x, yy + 3 * s, right, yy + high - 4 * s, l, alpha(kInk, 0.13f));
-        if (i == n) p.sign((x + right) / 2, yy + high / 2 + 4 * s, n ? "A free place" : "Nothing yet. Begin something on one of the pages above.", 13.5f, kFaint, Centre);
-    }
+    if (!n) p.sign(x, r.y0 + 18 * s, "Nothing yet. Begin something on one of the pages above.", 13.5f, kFaint);
+    return n ? high * float(n) : 28 * s;
 }
 
 // ---- One thing that can be begun --------------------------------------------------------------------------------
@@ -101,13 +98,14 @@ float Ui::orderRow(Paint& p, app::Game& g, float x, float y, float e, const std:
     const float s = p.s;
     const int today = eco.today();
     auto at = works_.orders.find(id);
-    if (at == works_.orders.end() || at->second.kind != start.kind || at->second.what != start.what || (start.kind == Work::Turn && at->second.formation != start.formation)) at = works_.orders.insert_or_assign(id, start).first;
+    if (at == works_.orders.end() || at->second.kind != start.kind || at->second.what != start.what || (start.kind <= Work::Turn && at->second.amount != start.amount) || (start.kind == Work::Turn && at->second.formation != start.formation)) at = works_.orders.insert_or_assign(id, start).first;
     Work& w = at->second;
-    if (w.kind <= Work::Turn) w.number = g.war->number(g.nation, w.what);
+    if (w.kind == Work::Turn) w.number = start.number;
+    if (w.kind == Work::Raise || (w.kind == Work::Turn && w.number <= 0)) w.number = g.war->number(g.nation, w);
     const bool same = (w.kind == Work::Pieces || w.kind == Work::Store) && std::any_of(eco.works().begin(), eco.works().end(), [&](auto& r) { return r.done < 0 && r.kind == w.kind && (r.kind == Work::Store || r.what == w.what); });
     const bool full = eco.running() >= nation::kPlaces && !same;
     std::string name = nation::title(d, w);
-    if (w.kind == Work::Turn) for (auto& u : g.war->units) if (u.nation == g.nation && u.formation == w.formation && !u.gone_()) name = u.name + " into " + (nation::noun(d, w.what)[0] == 'A' ? "an " : "a ") + nation::noun(d, w.what);
+    if (w.kind == Work::Turn) for (auto& u : g.war->units) if (u.nation == g.nation && u.formation == w.formation && !u.gone_()) name = u.name + " into " + (nation::noun(d, w)[0] == 'A' || nation::noun(d, w)[0] == 'I' ? "an " : "a ") + nation::noun(d, w);
     name = fits(p, name, 15, e - 78 * s - x - 44 * s, true);
     p.type(x, y + 16 * s, name, 15);
     const float after = x + p.t.width(name, {15 * s, 0, 0, 0, Text::Typewriter}) + 8 * s;
@@ -115,7 +113,7 @@ float Ui::orderRow(Paint& p, app::Game& g, float x, float y, float e, const std:
         auto by = [this, id](int64_t much) { return [this, id, much] { auto& v = works_.orders[id]; v.amount = std::max<int64_t>(std::llabs(much), v.amount + much), sound::play(sound::Cue::Pencil); }; };
         nib(p, {after, y + 1 * s, after + 18 * s, y + 21 * s}, 2, w.amount > step ? std::function<void()>(by(-step)) : nullptr, "order:less:" + id, "Fewer"), nib(p, {after + 18 * s, y + 1 * s, after + 36 * s, y + 21 * s}, 3, by(step), "order:more:" + id, "More");
     }
-    const Trial* t = full ? nullptr : &trial("order:" + id + say(":%d:%d:%lld:%d", w.kind, w.what, (long long)w.amount, w.formation), [w](nation::Economy& c) { if (w.kind == Work::Turn) c.refit(w.formation, 1000); return c.start(w); });
+    const Trial* t = full ? nullptr : &trial("order:" + id + say(":%d:%d:%lld:%d", w.kind, w.what, (long long)w.amount, w.formation), [w](nation::Economy& c) { if (w.kind == Work::Turn) c.recast(w.formation); return c.start(w); });
     button(p, {e - 70 * s, y + 2 * s, e, y + 24 * s}, word.c_str(), 0, false, full ? std::function<void()>() : [this, id, &g, k, day = t->known ? t->day : -1, known = t->known] {
         const Work mine = works_.orders[id];
         if (const int n = g.war->build(g.nation, mine); n >= 0) { if (known) k->economy.promise(n, day); g.report("begun: " + nation::title(*k->files->data, mine) + (day > 0 ? ", " + nation::dayWords(day) : "")), sound::play(sound::Cue::Stamp); }

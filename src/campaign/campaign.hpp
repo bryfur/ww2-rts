@@ -71,6 +71,19 @@ struct Type {                                                   // data/oob/divi
     bool motorised = false, armoured = false;
     bool local = false;                                         // frontier guards, home guards: older men of the district, without a train of supplies. They stay near home
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
+    int16_t own = -1;                                           // one a player has drawn up: Campaign::designs. These stand behind all others
+    std::string base;                                           // then: the one it was made from
+    const std::string& staffs() const { return base.empty() ? id : base; }       // whose staffs and columns it has
+};
+struct Design {                                                 // a kind of division a player has drawn up (design.hpp): whole, so that a saved war needs nothing else
+    uint8_t nation = 0, kind = 0;                               // Type::kind
+    int16_t what = 0;                                           // the economy's kind of division it counts as: how long it is trained
+    std::string name, base;                                     // "Assault Division"; Type::id of the one it was made from: its staffs and columns are of that kind
+    struct Row { std::string company, role; int16_t count = 0; bool operator==(const Row&) const = default; };
+    std::vector<Row> rows;                                      // what fights in it, as in data/oob/company_layout.tsv
+    int32_t men = 0, horses = 0, trucks = 0, tanks = 0, guns = 0, antiTank = 0, battalions = 0, speed = 0;
+    bool motorised = false, armoured = false;
+    int32_t need[nation::kKinds] = {};                          // pieces
 };
 
 struct TroopType {                                              // data/oob/corps_troop_types.tsv
@@ -442,7 +455,8 @@ int64_t shellLoad(const Type& t);                              // kilograms its 
 int64_t fuelLoad(const Type& t);
 constexpr int kParts[nation::kShells] = {180, 330, 300, 50, 50, 90};     // how an army's shells divide; the same as in data/nation/events_history.tsv
 struct Country {
-    std::shared_ptr<const nation::Files> files;                 // these three never change
+    std::shared_ptr<const nation::Files> files;                 // these three never change, but by a design: Campaign::learn()
+    std::shared_ptr<const nation::Files> plain;                 // then: as they were read
     std::vector<std::vector<int32_t>> regions;                  // [region]: squares that decide who holds it
     std::vector<std::vector<int16_t>> kinds;                    // [Type]: divisions of the economy it stands for
     uint8_t nation = 0;
@@ -729,12 +743,17 @@ public:
     // by a railway of ours, well behind the front. march: hours until it is back, if the depots have what it lacks.
     Reply considerRest(int unit) const;
     Reply rest(int unit);
+    bool barracks(int unit) const;                              // in peace, at home in its garrison: there it can be turned into another kind and need not go anywhere
     bool resting(int unit) const;                               // at that, or being turned into another kind
     // His programmes (nation::Work): the economy knows what they need, the map where they stand. A new division gets a number nobody has or will have.
     int build(uint8_t nation, nation::Work w);                  // its id, -1: it cannot be begun
     std::vector<int> depots(uint8_t nation) const;              // squares of the towns where a division can be raised, the best first
-    int number(uint8_t nation, int type) const;                 // the next free one
-    std::vector<nation::Work> turnable(uint8_t nation) const;   // his divisions that could become another kind today, each with the type
+    int number(uint8_t nation, const nation::Work& w) const;    // the next free one
+    // Kinds of division he has drawn up himself, design.cpp: types of the war, patterns of the economy and companies in a battle like any other.
+    std::vector<Design> designs;
+    int draw(Design d);                                         // its place in `designs`; -1: it cannot be, or there is one of that name
+    int patternOf(int design) const;                            // in the patterns of its country's economy: nation::Work::amount is one more than that
+    std::vector<nation::Work> turnable(uint8_t nation, int design = -1) const;   // his divisions that could become another kind today, each with the type; design: into that one of his own
     std::string townAt(int cell) const;                         // the name of the town on that square, "" without one
     Progress progress(int unit) const;
     // Treaties (terms.cpp). settle() ends a war between the two if there is one, and hands the areas over; it asks nobody.
@@ -1058,6 +1077,8 @@ private:
     std::vector<std::pair<int, int>> heirs_;                    // [later], formation; within one call of arrivals()
     bool besieged(const Unit& u) const;                         // enemy troops on six of the eight sides
     bool stronghold(int cell) const { const int k = ground->city[size_t(cell)]; return k >= 0 && ground->cities[size_t(k)].strong; }
+    void learn();                                               // types, patterns and what stands for what, out of `designs`
+    bool designsFit() const;
     bool raised(const Unit& u) const { const Country* k = books(u.nation); return k && k->raises && !k->kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar
     // command.cpp
     void look();

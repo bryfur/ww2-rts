@@ -174,7 +174,7 @@ std::vector<Stream> behind(const Glimpse& c, const battlefield::Layout& l, doubl
             // Horses for short ways, lorries for long ones, both in between, as far as it has them: horses go 20 to 30 km a day, lorries 200
             // (same handbook). A small column of horses carried 17 t, with two-horse wagons some 39 of them; one of lorries 30 t.
             int wagons = 0, lorries = 0;
-            for (auto& q : l.services) if (q.type == t.id && l.kinds[size_t(q.kind)].service == "supply") wagons += q.count * count(l.kinds[size_t(q.kind)].vehicles, "horse wagon"), lorries += q.count * count(l.kinds[size_t(q.kind)].vehicles, "lorry");
+            for (auto& q : l.services) if (q.type == t.staffs() && l.kinds[size_t(q.kind)].service == "supply") wagons += q.count * count(l.kinds[size_t(q.kind)].vehicles, "horse wagon"), lorries += q.count * count(l.kinds[size_t(q.kind)].vehicles, "lorry");
             const bool horse = !t.motorised && (km <= 60 || !lorries), motor = t.motorised || (lorries && km > 25);
             std::vector<int32_t> to(way.rbegin(), way.rend());
             if (line && to.size() > 2) to.pop_back();           // they unload some kilometres behind the line
@@ -194,7 +194,7 @@ std::vector<Stream> behind(const Glimpse& c, const battlefield::Layout& l, doubl
             s.kind = Stream::Wounded, s.id = mix(who ^ 0x77073096u), s.cells = way, s.nation = u.nation, s.folk = Walking, s.unit = u.unit, s.pace = 50, s.length = 30;
             s.every = lost >= 3 ? std::max(6.0, 60 * 20 / (lost * 0.37)) : 0;
             Stream a = s;
-            const bool cars = std::any_of(l.services.begin(), l.services.end(), [&](const battlefield::Support& q) { return q.type == t.id && count(l.kinds[size_t(q.kind)].vehicles, "ambulance") > 0; });
+            const bool cars = std::any_of(l.services.begin(), l.services.end(), [&](const battlefield::Support& q) { return q.type == t.staffs() && count(l.kinds[size_t(q.kind)].vehicles, "ambulance") > 0; });
             a.kind = Stream::Ambulance, a.id = mix(who ^ 0xee0e612cu), a.folk = cars ? Ambulances : Carts, a.pace = cars ? 300 : 75, a.length = 50, a.returns = true;
             a.every = lost >= 3 ? std::max(8.0, 60 * 14 / (lost * 0.37)) : 0;       // four to a car; two to a farm cart, so these are too few
             add(std::move(s)), add(std::move(a));

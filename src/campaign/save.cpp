@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'v'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'y'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -48,7 +48,7 @@ struct Reader {
 uint64_t Campaign::books() const {
     uint64_t h = 1469598103934665603ull;
     auto put = [&](const std::string& s) { for (char k : s) h = (h ^ uint8_t(k)) * 1099511628211ull; h = (h ^ 255) * 1099511628211ull; };
-    for (auto& t : types) put(t.id);
+    for (auto& t : types) if (t.own < 0) put(t.id);             // those he has drawn up are in the file
     for (auto& t : troopTypes) put(t.id);
     for (auto& q : changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
     for (auto& u : later) put(u.id);
@@ -58,6 +58,7 @@ uint64_t Campaign::books() const {
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
+    if constexpr (A::reading) if (!designs.empty()) designs.clear(), learn();         // of the war this one is read into
     all(hour, start, version, seed, player, pactHour, sectors, companies);
     // Divisions, changes and later arrivals are kept by their place in the data files: with other files the same place is something else.
     const uint64_t files = books();
@@ -276,6 +277,19 @@ template <class A> void Campaign::visit(A& a) {
         all(counsel.said, counsel.cell, counsel.looked, counsel.agreed, counsel.relief), a.list(counsel.moves, [&](Counsel::Named& m) { all(m.hq, m.to), a.list(m.units, [&](int32_t& i) { a.number(i); }); });
         for (Unit& u : units) all(u.sent);
     }
+    // The kinds of division he has drawn up, design.cpp: only if there are any. It begins with an 11.
+    bool drew = !designs.empty();
+    if constexpr (A::reading) drew = a.ok && a.p != a.end && *a.p == 11;
+    if (drew) {
+        uint8_t mark = 11;
+        a.number(mark);
+        a.list(designs, [&](Design& d) {
+            all(d.nation, d.kind, d.what), a.text(d.name), a.text(d.base), a.list(d.rows, [&](Design::Row& r) { a.text(r.company), a.text(r.role), a.number(r.count); });
+            all(d.men, d.horses, d.trucks, d.tanks, d.guns, d.antiTank, d.battalions, d.speed, d.motorised, d.armoured);
+            for (auto& n : d.need) a.number(n);
+        });
+        if constexpr (A::reading) if (a.ok) learn();
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -310,6 +324,7 @@ bool Campaign::sound() const {
     auto cells = [&](const std::vector<int32_t>& v) { return std::all_of(v.begin(), v.end(), on); };
     auto staff = [&](int32_t v) { return v >= -1 && v < int32_t(hqs.size()); };
     auto option = [&](const Hq::Option& o) { bool k = cell(o.objective) && o.plan < Hq::kPlans; for (auto& a : o.arrows) k &= staff(a.hq) && cell(a.from) && cell(a.to); return k; };
+    if (!designsFit()) return false;
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
         ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && cell(u.stand) && staff(u.origin) && cells(u.path);

@@ -104,6 +104,7 @@ struct Type {                                   // establishment of a division
 struct Pattern {
     int type = 0, from = -(1 << 20);            // the day from which new divisions are built after it
     std::string name;                           // of data/oob/division_types.tsv; empty: ours
+    std::string title;                          // of one that a player has drawn up (campaign::Design): what he calls it. `from` is never then, so nothing is built after it but by his word
     int men = 0, horses = 0, need[kKinds] = {};
     std::vector<std::pair<std::string, int>> companies;         // what fights in it, by kind of company
 };
@@ -320,7 +321,7 @@ struct Work {
     int32_t formation = -1;
     int32_t begun = 0, done = -1;               // days
     int32_t promised = -1, part = 0;            // the day the staff reckoned with when he began it, kStruck: he has struck it off, and what has its steel is built all the same; thousandths of what is moved for all of them together: arrange()
-    int64_t amount = 0, made = 0;               // thousandths of a piece; kilograms; thousands of RM of work a month. made: of that
+    int64_t amount = 0, made = 0;               // thousandths of a piece; kilograms; thousands of RM of work a month. made: of that. Of a division: 1 + the pattern it is built after, if that is one he has drawn up; 0: the newest of its kind
     int64_t from = 0;                           // what lay in store when it began
     static constexpr int32_t kStruck = -2;
 };
@@ -361,6 +362,7 @@ public:
     // A division comes home to be rebuilt; its men and weapons come with it. One that is destroyed is only struck off the
     // list: its dead and lost weapons must be in Demand. To break one up at home and keep its men, use Policy::disband.
     void refit(int formation, int men, int guns = -1, int tanks = -1);     // thousandths it still has; guns: and all other weapons
+    void recast(int formation) { const Pattern& p = data->patterns[size_t(formations_[size_t(formation)].pattern)]; refit(formation, int(int64_t(full(p)) * 1000 / std::max(1, p.men)), 1000, 1000); }        // a whole one is taken in hand at home, to become another kind: with the men it has in peace
     int daysLeft(int formation) const;          // of drill before it can be ready, if men and weapons come in time; 0: it is in the field
     void lose(int formation) { formations_[size_t(formation)].stage = Formation::Gone; }
     int enrol(int type);                        // a division that others have formed joins: men and weapons out of the depots, as far as they go; its number in formations()

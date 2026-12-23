@@ -11,6 +11,7 @@
 #include "campaign/battlefield.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
+#include "campaign/design.hpp"
 #include "navy/layer/sea.hpp"
 #include "nation/build.hpp"
 #include <array>
@@ -384,7 +385,7 @@ private:
     enum EcoPage : int { Overview, Equipment, Manpower, Divisions, Supplies, Works, kDesks };
     struct Trial { std::function<int(nation::Economy&)> what; bool known = false, seen = false; int id = -1, day = -1, alone = -1; std::string takes; nation::Outlook then; };       // what: does it to a copy, and gives the id of a Work or -1
     struct Lever {                                              // something he can have more or less of, in five steps; the middle one is what would hold without him
-        std::string id, title, note;
+        std::string id, title, note, idle = "It shows after more than a year.";       // idle: said when neither way changes anything within a year
         struct Key { std::string key; std::array<int, 5> per; std::array<int64_t, 5> value; };         // per: in a hundred of the plan; 0: `value` holds
         std::vector<Key> keys;
         std::array<const char*, 5> words = {"half as much", "a quarter less", "as the staff plans", "a third more", "three quarters more"};
@@ -401,6 +402,11 @@ private:
         std::vector<int> towns;
         int group = 6, kind = -1, shop = 2, top = 0;            // what is looked at on a page
         std::map<int, int> model;                               // [group]: the design
+        design::Yard yard;                                      // what a division can be built of
+        bool drawing = false, naming = false;                   // a kind of division lies on the drawing board; he writes its name
+        int from = -1;                                          // the type of the war it is made from
+        design::Count count{};
+        std::string name;
     } works_;
     campaign::Country* booksOf(const app::Game&) const;         // his country's; null while nobody keeps them
     nation::Outlook ahead(const campaign::Country&, const nation::Economy&, int days) const;
@@ -409,7 +415,9 @@ private:
     void turnTo(EcoPage page);
     void changed() { works_.day = -1, weeksAt_ = -1; }          // something was ordered: all is reckoned anew
     const Trial& trial(const std::string& id, std::function<int(nation::Economy&)> what);
-    void begunList(Paint&, app::Game&, Rect r);
+    float begunList(Paint&, app::Game&, Rect r);
+    void drawingBoard(Paint&, app::Game&, Rect r);
+    void worth(Paint&, app::Game&, float x, float& y, float e, const campaign::Type& t, const campaign::Type* beside, const int* need);          // what a division of that type can do, as bars
     void nib(Paint&, Rect r, int way, std::function<void()> click, const std::string& name, const char* hint);        // a small sign to press: -1 up, 1 down, 0 stop, 2 less, 3 more, 4 before, 5 next
     std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
     float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price

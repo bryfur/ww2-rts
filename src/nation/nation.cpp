@@ -911,7 +911,7 @@ void Economy::refit(int n, int men, int guns, int tanks) {
     f.stage = Formation::Refit, f.since = day_, f.trained = part(21, men), f.men = int32_t(std::min(field_, part(old.men, men)));
     if (!air) field_ -= f.men;
     for (int k = 0; k < kKinds; ++k) f.have[k] = int64_t(old.need[k]) * (k == Rifle || k == MachineGun ? men : k >= LightTank && k <= TankHunter ? tanks : guns);
-    f.pattern = int16_t(data->pattern(f.type, day_));
+    if (data->patterns[size_t(f.pattern)].title.empty()) f.pattern = int16_t(data->pattern(f.type, day_));        // one after a player's own drawing stays what it is
 }
 
 int64_t Economy::taken(int month) const {
@@ -1252,7 +1252,7 @@ static uint64_t tables(const Data& d) {
     std::string all;
     for (auto& x : d.designs) all += x.id + ' ';
     for (auto& x : d.types) all += x.id + ' ';
-    for (auto& x : d.patterns) all += x.name + std::to_string(x.from) + ' ';
+    for (auto& x : d.patterns) if (x.title.empty()) all += x.name + std::to_string(x.from) + ' ';
     for (auto& x : d.regions) all += x.id + ' ';
     for (auto& x : d.routes) all += x.id + ' ';
     for (auto& x : d.plan) all += x.id + ' ';

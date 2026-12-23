@@ -16,7 +16,7 @@ struct Outlook {
     int64_t built[kMonths][kDesigns] = {}, shells[kMonths] = {};       // thousandths of a piece and kilograms
     int comfort = 0, armed = 0;                                 // in the last month, thousandths
     int drilled = 0, manned = 0, divisions = 0;                 // the same; and how many stand
-    int64_t trained = 0, soldiers = 0, reserve = 0, officers = 0, steel = 0, petrol = 0, arms = 0;      // on the last day: men waiting to be sent out, with the army, of the reserve; thousandths of the officers it needs; steel of the last month; petrol in store; hands in the arms works
+    int64_t trained = 0, soldiers = 0, reserve = 0, officers = 0, steel = 0, petrol = 0, arms = 0, hands = 0;      // on the last day: men waiting to be sent out, with the army, of the reserve; thousandths of the officers it needs; steel of the last month; petrol and diesel oil in store; hands in the arms works; all who are at work at home, without those from other lands
     int day(int id) const { for (auto& w : works) if (w.id == id) return w.day; return -1; }
 };
 Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily);        // of each day; the last goes on
@@ -33,10 +33,15 @@ std::vector<Want> wants(const Economy& e);                      // of divisions 
 int64_t step(const Work& w);                                    // by which its amount is made greater or smaller
 std::string title(const Data& d, const Work& w);                // "150 Panzer III", "100,000 t of shells in store"
 std::string unitName(const Data& d, int type, int number);      // "28th Panzer Division"
+std::string unitName(const Data& d, const Work& w);             // the same of a programme, after his own drawing too
+std::string noun(const Data& d, const Work& w);
+inline int patternOf(const Data& d, const Work& w, int day) { return w.amount > 0 && size_t(w.amount) <= d.patterns.size() ? int(w.amount) - 1 : d.coming(w.what, day); }      // of a division
+int kindOf(std::string_view id);                                // "at_gun"; -1
 std::string noun(const Data& d, int type);                      // "Panzer Division"
 std::vector<int> turnsInto(const Data& d, int type, int day);   // types
 struct Lack { std::string text; int worst = 1000; };            // what it waits for, and the thousandths of that it has
 Lack lacks(const Economy& e, int formation);
+std::string outfit(const Pattern& p);
 std::string outfit(const Data& d, int type, int day);           // "224 tanks, 36 guns, 1,900 lorries": what a new one takes out of the depots
 int share(const Economy& e, const Work& w);                     // thousandths done
 std::string dayWords(int day);                                  // "14 March 1940"

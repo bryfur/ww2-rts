@@ -1,5 +1,5 @@
 # start: --front
-# The pages of the economy, in January 1936 as Germany: every one opens, and one thing is done on each.
+# The pages of the economy, in January 1936 as Germany: every one opens, and one thing is done on each. A kind of division is drawn up, raised, and one that is there turned into it.
 wait 1
 click @menu:Before_the_war
 click @choose:DE
@@ -24,21 +24,39 @@ wait 2.5
 expect begun:
 shot eco2
 click @eco:manpower
-wait 3
+wait 4
 shot eco3
 click @eco:divisions
 wait 2
-click @order:begin:raise
+click @kind:infantry
 wait 2
 shot eco4
+click @design:new
+wait 0.5
+click @arm:more:3
+click @arm:more:5
+click @arm:more:5
+click @arm:more:5
+click @arm:more:6
+click @arm:less:1
+wait 0.5
+shot eco8
+click @design:sign
+expect a new kind of division: Breakthrough Division
+wait 2.5
+shot eco9
+click @order:begin:raise
+wait 2
+click @order:begin:turn
+wait 2
 click @eco:supplies
-wait 3
+wait 5
 shot eco5
 click @eco:works
 wait 2
 shot eco6
 click @eco:overview
-wait 2
+wait 2.5
 shot eco7
 click @build:away
 no @build:away

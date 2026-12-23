@@ -238,6 +238,7 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
 }
 }  // namespace
 
+int kindOf(std::string_view id) { return pick(kKindId, std::string(id)); }
 bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
     Data& d = *f.data;
     d.folder = folder;

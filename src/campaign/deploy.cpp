@@ -109,7 +109,11 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     const Type& t = c.types[size_t(u.type)];
     std::map<std::string, std::vector<const Row*>> roles;
     std::vector<std::string> order;
-    if (const auto own = l.rowsOf.find(t.id); own != l.rowsOf.end()) for (int i : own->second) { const Row& r = l.rows[size_t(i)]; if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
+    std::vector<Row> drawn;                                     // of one a player has drawn up
+    if (t.own >= 0) {
+        for (auto& r : c.designs[size_t(t.own)].rows) drawn.push_back({t.id, r.company, r.role, r.count});
+        for (auto& r : drawn) { if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
+    } else if (const auto own = l.rowsOf.find(t.id); own != l.rowsOf.end()) for (int i : own->second) { const Row& r = l.rows[size_t(i)]; if (!roles.count(r.role)) order.push_back(r.role); roles[r.role].push_back(&r); }
     std::vector<Row> made;
     if (roles.empty()) {
         notes.push_back("no company layout for " + t.name + ": companies of the same kind from other armies, by its battalions, guns and tanks");
@@ -172,7 +176,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
     for (auto& [service, name] : names) {
         Group g;
         g.job = Group::Services, g.name = name;
-        for (auto& q : l.services) if (q.type == t.id && l.kinds[size_t(q.kind)].service == service) for (int k = 0; k < q.count; ++k) {
+        for (auto& q : l.services) if (q.type == t.staffs() && l.kinds[size_t(q.kind)].service == service) for (int k = 0; k < q.count; ++k) {
             const Kind& kind = l.kinds[size_t(q.kind)];
             const bool wheels = kind.horses * 8 < kind.men && (number(kind.vehicles, "lorry") + number(kind.vehicles, "staff car") + number(kind.vehicles, "ambulance")) * 12 > kind.men;
             Company m;

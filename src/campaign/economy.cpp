@@ -317,6 +317,11 @@ void Campaign::equip(const Country& home, Unit& u, const Formation& f) const {
     u.tanks = int16_t(std::min<int64_t>(t.tanks, tanks / 1000)), u.guns = int16_t(t.guns * guns / std::max<int64_t>(1, need)), u.broken = 0;
 }
 
+bool Campaign::barracks(int i) const {
+    const Unit& u = units[size_t(i)];
+    const Country* k = books(u.nation);
+    return k && k->economy.peace() && !u.gone_() && u.home && !u.afoot && u.peace > 0 && u.state == State::Mobilising && u.ready >= kNever && u.formation >= 0 && k->economy.formations()[size_t(u.formation)].stage == Formation::Field;
+}
 bool Campaign::resting(int i) const {
     const Unit& u = units[size_t(i)];
     const Country* k = books(u.nation);
@@ -376,10 +381,11 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     };
     for (auto& u : units) if (u.nation == home.nation && u.formation == formation) {       // rebuilt at home, or a division turned into another kind; every country counts its own from 0
         const Work* his = home.economy.workOf(formation);
-        if (!fits(u) && his && his->kind == Work::Turn && his->what == f.type) {          // he has turned it into another kind himself: the name of the day
+        const bool drawn = !home.files->data->patterns[size_t(f.pattern)].title.empty() && types[size_t(u.type)].id != home.files->data->patterns[size_t(f.pattern)].name;
+        if ((!fits(u) || drawn) && his && his->kind == Work::Turn && his->what == f.type) {          // he has turned it into another kind himself: the name of the day
             const std::string was = u.name;
-            for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == u.nation && std::find(home.kinds[i].begin(), home.kinds[i].end(), f.type) != home.kinds[i].end()) { u.type = int16_t(i); break; }
-            u.name = nation::unitName(*home.files->data, f.type, his->number);
+            for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == u.nation && types[i].own < 0 && std::find(home.kinds[i].begin(), home.kinds[i].end(), f.type) != home.kinds[i].end()) { u.type = int16_t(i); break; }
+            u.name = nation::unitName(*home.files->data, *his);
             say(Event::Done, u.nation, u.cell, 1, was + " is the " + u.name + " now", true).unit = int(&u - units.data());
         }
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
@@ -407,12 +413,12 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     Unit u;
     if (best >= 0) u = later[size_t(best)];
     else {
-        for (size_t i = 0; i < types.size() && !fits(u); ++i) u.nation = types[i].nation, u.type = int16_t(i);
+        for (size_t i = 0; i < types.size() && !fits(u); ++i) if (types[i].own < 0) u.nation = types[i].nation, u.type = int16_t(i);
         if (!fits(u)) return true;                              // flak, corps troops: the map does not show them
         u.id = "raised:" + std::to_string(formation), u.name = home.files->data->types[size_t(f.type)].name + " (new " + std::to_string(f.number) + ")", u.dug = 0;
         for (auto& c : ground->cities) if (c.country == home.nation && (u.cell < 0 || c.capital)) u.cell = c.cell;
         if (his) {
-            u.name = nation::unitName(*home.files->data, his->what, his->number);
+            u.name = nation::unitName(*home.files->data, *his);
             if (his->place >= 0) u.cell = his->place;
         }
         if (known) {                                            // it has a name and a garrison town
@@ -469,29 +475,45 @@ std::vector<int> Campaign::depots(uint8_t nation) const {
     for (auto* c : all) if (std::find(used.begin(), used.end(), c->cell) != used.end()) out.push_back(c->cell);
     return out;
 }
-int Campaign::number(uint8_t nation, int type) const {
+int Campaign::number(uint8_t nation, const nation::Work& of) const {
     const Country* k = books(nation);
     if (!k) return 0;
-    const std::string noun = nation::noun(*k->files->data, type);
+    const std::string noun = nation::noun(*k->files->data, of);
     std::vector<int> used;
     auto look = [&](const std::string& name, uint8_t of) { if (of == nation && name.find(noun) != std::string::npos) if (const int n = std::atoi(name.c_str())) used.push_back(n); };
     for (auto& u : units) look(u.name, u.nation);
     for (auto& u : later) look(u.name, u.nation);
     for (auto& p : k->files->data->plan) look(p.name, nation);      // those the plan of the peace years has yet to raise
-    for (auto& w : k->economy.works()) if (w.kind <= nation::Work::Turn && nation::noun(*k->files->data, w.what) == noun) used.push_back(w.number);
+    for (auto& w : k->economy.works()) if (w.kind <= nation::Work::Turn && nation::noun(*k->files->data, w) == noun) used.push_back(w.number);
     int n = 1;
     while (std::find(used.begin(), used.end(), n) != used.end()) ++n;
     return n;
 }
-std::vector<nation::Work> Campaign::turnable(uint8_t nation) const {
+std::vector<nation::Work> Campaign::turnable(uint8_t nation, int design) const {
     std::vector<nation::Work> out;
     const Country* k = books(nation);
     if (!k) return out;
     const auto& e = k->economy;
-    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == nation && !u.gone_() && u.formation >= 0 && considerRest(int(i))) {
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == nation && !u.gone_() && u.formation >= 0 && (barracks(int(i)) || considerRest(int(i)))) {
         bool own = false;                                       // what the calendar has in mind for it comes on its day
         for (size_t c = 0; c < changes.size() && !own; ++c) own = changes[c].id == u.id && (c >= changed.size() || !changed[c]);
         if (own) continue;
+        if (design >= 0) {
+            const Design& q = designs[size_t(design)];
+            const int is = e.formations()[size_t(u.formation)].type;
+            const auto may = nation::turnsInto(*k->files->data, is, e.today());
+            bool like = is == q.what || std::find(may.begin(), may.end(), int(q.what)) != may.end();
+            for (size_t t = 0; t < types.size() && !like; ++t) like = types[t].id == q.base && types[t].nation == nation && std::find(k->kinds[t].begin(), k->kinds[t].end(), is) != k->kinds[t].end();
+            if (!like || types[size_t(u.type)].own == design) continue;
+            nation::Work w;
+            w.kind = nation::Work::Turn, w.what = q.what, w.amount = 1 + patternOf(design), w.formation = u.formation, w.place = u.cell, w.number = std::atoi(u.name.c_str());
+            // It keeps its number, if none of the new kind has it.
+            const std::string noun = nation::noun(*k->files->data, w);
+            for (auto& o : units) if (o.nation == nation && w.number && o.name.find(noun) != std::string::npos && std::atoi(o.name.c_str()) == w.number) w.number = 0;
+            for (auto& o : e.works()) if (o.kind <= nation::Work::Turn && nation::noun(*k->files->data, o) == noun && o.number == w.number) w.number = 0;
+            out.push_back(w);
+            continue;
+        }
         for (int t : nation::turnsInto(*k->files->data, e.formations()[size_t(u.formation)].type, e.today())) {
             nation::Work w;
             w.kind = nation::Work::Turn, w.what = t, w.formation = u.formation, w.place = u.cell;
@@ -503,12 +525,14 @@ std::vector<nation::Work> Campaign::turnable(uint8_t nation) const {
 int Campaign::build(uint8_t nation, nation::Work w) {
     Country* k = books(nation);
     if (!k || (w.kind != nation::Work::Pieces && w.kind != nation::Work::Store && k->economy.running() >= nation::kPlaces)) return -1;
-    if (w.kind <= nation::Work::Turn && w.number <= 0) w.number = number(nation, w.what);
+    if (w.kind <= nation::Work::Turn && w.number <= 0) w.number = number(nation, w);
     if (w.kind == nation::Work::Raise && w.place < 0) if (const auto d = depots(nation); !d.empty()) w.place = d[0];
     if (w.kind == nation::Work::Turn) {
         int unit = -1;
         for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == nation && !units[i].gone_() && units[i].formation == w.formation) unit = int(i);
-        if (unit < 0 || !rest(unit)) return -1;
+        if (unit < 0) return -1;
+        if (barracks(unit)) k->economy.recast(w.formation);         // it stays where it is, and learns there
+        else if (!rest(unit)) return -1;
     }
     return k->economy.start(w);
 }

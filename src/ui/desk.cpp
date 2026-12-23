@@ -536,7 +536,7 @@ void Ui::desk(app::Game& g) {
     if (!open_.empty() && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == open_; })) open_.clear();
     for (auto& q : g.papers) {
         const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_;          // he has set it himself, and is told so when it is decided
-        if (aim && !put_.count(q.id) && (ask_ || pool_ || lull_ || slips_.his() || end_ || !open_.empty())) continue;        // after what lies there
+        if (aim && !put_.count(q.id) && (((ask_ || pool_ || lull_ || slips_.his()) && g.paused) || end_ || !open_.empty())) continue;        // after what he is about; a slip he lets lie while the clock runs is no reason
         if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {

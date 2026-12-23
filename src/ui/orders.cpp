@@ -46,7 +46,10 @@ const std::vector<Hq::Option>& Ui::coursesOf(const app::Game& g, int h) {
         std::vector<int> all{h};
         if (!c.war(g.nation)) all = askers(g);                  // before the first shot the staffs think a few hours ahead, and once is enough for all of them
         for (int k : all) courses_[k];
-        for (auto& [k, list] : c.propose(all)) courses_[k] = list;
+        for (auto& [k, list] : c.propose(all)) {
+            for (auto& o : list) if (o.name.starts_with("Drive on ") && (" " + c.hqs[size_t(k)].said).find(" has reached " + o.name.substr(9)) != std::string::npos) o.name = "On into " + o.name.substr(9);        // it stands on the edge of that town: "reached" and "drive on" in one breath is a riddle
+            courses_[k] = list;
+        }
     }
     return courses_[h];
 }

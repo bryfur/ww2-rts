@@ -11,7 +11,7 @@ namespace ui {
 using namespace campaign;
 namespace {
 constexpr int kGap = 44, kAfterYes = 24, kAfterNo = 68;         // hours of the war between two slips. Ours
-constexpr double kOften = 100, kRefused = 240;                  // and seconds of the running clock, however fast the days go by: since the last one, and since he has said no. Ours
+constexpr double kOften = 60, kRefused = 120;                   // and seconds of the running clock, however fast the days go by: since the last one, and since he has said no; but no longer than ten days of the war. Ours
 constexpr double kLand = 330, kAbove = 4200, kRun = 900, kSlow = 10, kFollow = 15;         // metres of camera distance, in the end and while the clock runs on; game seconds a second on the way to the hour, and while he flies; seconds the map goes with the company
 std::string foes(const Sighting* s) {
     if (!s || !s->known) return "an enemy we know little of";
@@ -126,7 +126,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         leadWas_.clear(), leadSeen_ = c.hour;
         for (auto& u : c.units) leadWas_.push_back(u.assault);
         const bool free = l.stage == Leading::Quiet && leadOn_ && !teaching(g) && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at
-        const bool soon = clockRan_ - leadRan_ < (!all.empty() && all[0].his ? kOften / 2 : leadWait_);
+        const bool soon = clockRan_ - leadRan_ < (!all.empty() && all[0].his ? kOften / 2 : leadWait_) && c.hour < leadHour_ + 10 * 24;
         if (const Meeting* m = free && !soon ? worthACall(all, c.hour, leadHour_, all.empty() || !all[0].his ? leadGap_ : std::min(leadGap_, kGap / 2)) : nullptr) {
             const std::string who = whole(c.units[size_t(m->unit)].name), place = at(c.place(m->cell)), foe = foes(sighted(m->foe));
             l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour, leadRan_ = clockRan_, leadWait_ = kOften;

@@ -178,6 +178,8 @@ struct Unit {                                                   // a division, o
     bool tents = false;                                         // no barracks where its garrison is now
     int32_t district = -1;                                      // where its garrison was before he moved it, and its reservists live; -1: it is there
     int32_t bound = -1, leaves = 0;                             // the garrison it is to have, and the hour it sets out
+    enum Exercise : uint8_t { NoExercise, Going, AtIt, kExercises } exercise = NoExercise;         // the autumn manoeuvre: on its way there (`bound`); there until the hour `leaves`
+    int16_t drilled = 0;                                        // the year of its last
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
 };
@@ -350,7 +352,7 @@ struct Event {
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
 
 // ---- Answers to the player ------------------------------------------------------------------------------------
-enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, OnShip, Worn, Empty, Local, kAnswers };
+enum class Answer : uint8_t { Yes, Gone, InBattle, OnTrain, Mobilising, Fortress, Water, Neutral, NoWay, NoRail, Foreign, NoForces, NotNow, TooNear, NoStation, OnShip, Worn, Empty, Local, Treaty, Drilled, kAnswers };
 const char* words(Answer a);                                    // "neutral ground", for the pointer
 struct Reply {                                                  // to an order, or to the question what an order would do
     Answer answer = Answer::Yes;
@@ -651,19 +653,25 @@ public:
     // ---- His army in peace (station.cpp). Nothing of it is there, nor in the save, before he has moved somebody.
     // Another garrison for a division: as it is, by rail if it is far, and from then on its reservists come to it there. considerStation() says how long.
     bool cadre(const Unit& u) const { return u.peace > 0 && ((u.home && u.state == State::Mobilising) || u.afoot); }        // has only the men of peace
-    Reply considerStation(int unit, int cell) const;
-    Reply station(int unit, int cell, int wait = 0);            // wait: hours before it sets out
+    // exercise: for two weeks only, between harvest and the discharge of the old class, once a year: it learns a little there, and goes home again.
+    Reply considerStation(int unit, int cell, bool exercise = false) const;
+    Reply station(int unit, int cell, int wait = 0, bool exercise = false);     // wait: hours before it sets out
+    bool autumn() const;                                        // the weeks in which that can be ordered
+    bool harvest(uint8_t nation) const;                         // it is the hour in which they begin, and somebody of his could go
+    static constexpr int kExercise = 14 * 24, kLearns = 2, kLearnt = 650;       // hours; points of experience a day; and nobody learns more than that in peace. Ours
+    std::vector<uint8_t> forbidden(uint8_t nation) const;       // areas of its own where it may have no soldiers by treaty: the Rhineland until somebody has marched in
     std::vector<int32_t> lodgings(const std::vector<int>& units, int cell) const;            // a square for each of them about that place, garrison towns first; -1: none
     bool barracksAt(int cell) const;                            // some division of peace has or had its garrison there
-    bool displaced(const Unit& u) const { return u.district >= 0 || u.bound >= 0; }
+    bool displaced(const Unit& u) const { return u.district >= 0 || u.bound >= 0 || u.exercise != Unit::NoExercise; }
     int trainsFor(const Unit& u) const;                         // as ride() loads it
     int wagons(const Unit& u) const { return 600 * std::max(1, u.men) / std::max(1, u.start); }        // a day under way, as the economy counts them
     int behind(const Unit& u, int cell) const;                  // hours its reservists would need to a place, later than at home
-    float battalions(const std::vector<int>& staffs, int upTo) const;      // fit to fight, when all up to that wave have been called up; -1: as they are
+    std::vector<uint8_t> landOf(uint8_t nation, const std::vector<int32_t>& from) const;     // [square]: whoever stands there could walk to those: East Prussia is an island
+    float battalions(const std::vector<int>& staffs, int upTo, const std::vector<int32_t>& line = {}) const;       // fit to fight, when all up to that wave have been called up; -1: as they are. line: only who can come there
     // Who would see so many divisions at his border: those that come from elsewhere, tenths of divisions there now and with these (unit, square) too.
     struct Witness { uint8_t nation = 0; int now = 0, then = 0; bool covers = false; };        // covers: enough for him to call up his covering troops
     std::vector<Witness> witnesses(const std::vector<std::pair<int, int32_t>>& more) const;
-    struct Cover { uint8_t nation = 0; bool on = false; int32_t size = 0, since = -1, gone = -1; };          // what a neighbour sees of it: tenths of divisions; since when that is enough, and since when no more; he has answered it
+    struct Cover { uint8_t nation = 0; bool on = false; int32_t size = 0, since = -1, gone = -1, seen = -1; };          // what a neighbour sees of it: tenths of divisions; since when that is enough, and since when no more; he has answered it; seen: the hour from which he has known of it
     std::vector<Cover> covers;
     // The player's armies wait for him (waits.cpp): without a word of his an army of his country holds what it has, and asks once when it has something to ask. Only a
     // game with a player sets it; wars without one are what they were, and so are everybody else's armies. Orders of his (direct, approve) count as ever.

@@ -39,7 +39,7 @@ int main(int argc, char** argv) {
     auto ground = readGround(world, error);
     const Ground& g = *ground;
     struct Who { const char *me, *him; };
-    for (const Who w : {Who{"France", "Germany"}, {"Germany", "France"}, {"United Kingdom", ""}, {"Soviet Union", "Poland"}, {"Italy", "France"}}) {
+    for (const Who w : {Who{"France", "Germany"}, {"Germany", "Poland"}, {"United Kingdom", ""}, {"Soviet Union", "Poland"}, {"Italy", "France"}}) {
         if (!only.empty() && std::find(only.begin(), only.end(), w.me) == only.end()) continue;
         printf("---- %s, January 1936\n", w.me);
         Campaign c;
@@ -89,6 +89,37 @@ int main(int argc, char** argv) {
             a.callUp(me, 9), hours(a, std::max(35 * 24, a.units[size_t(one)].ready - a.hour + 24));
             const Unit& u = a.units[size_t(one)];
             check(u.state == State::Ready && u.men == u.start && !u.afoot && g.apart(u.cell, to) <= 1, "called up on the way it arrives and is whole", u.men);
+        }
+        {   // Autumn manoeuvres: nothing of them in January; in August two weeks in the field, a little learnt, and home again, once a year.
+            Campaign a = quiet;
+            const bool early = bool(a.considerStation(one, to, true));
+            hours(a, (calendar::dayOf(1936, 8, 10) - a.hour / 24) * 24 + 8 - a.hour % 24);
+            const bool told = a.harvest(me);
+            Campaign b = a;
+            const Reply r = a.station(one, to, 0, true);
+            const int knew = a.units[size_t(one)].experience, camp = a.units[size_t(one)].camp;
+            int days = 0, most = 0;
+            Campaign middle = a;
+            for (int d = 0; d < 45; ++d) { hours(a, 24); days += a.units[size_t(one)].exercise == Unit::AtIt; if (days == 5 && !most) most = 1, middle = a; }
+            const Unit& u = a.units[size_t(one)];
+            hours(b, a.hour - b.hour);
+            check(!early && told && r && days >= 13 && days <= 15, "in August it goes on manoeuvre: days in the field", days);
+            check(u.home && u.cell == camp && u.camp == camp && u.district < 0 && !u.afoot && u.drilled == 1936 && (knew >= Campaign::kLearnt || u.experience > b.units[size_t(one)].experience) && u.experience - b.units[size_t(one)].experience <= 28, "home again, and it has learnt a little: points of a thousand", u.experience - b.units[size_t(one)].experience);
+            check(a.considerStation(one, to, true).answer == Answer::Drilled && again(middle, 25), "not twice in a year; saved in the middle and gone on with: the same", 1);
+            middle.callUp(me, 9);
+            hours(middle, std::max(1, middle.units[size_t(one)].ready - middle.hour) + 24 * 12);
+            check(middle.units[size_t(one)].men == middle.units[size_t(one)].start && !middle.units[size_t(one)].afoot, "called up in the field it is whole", middle.units[size_t(one)].men);
+        }
+        if (std::string(w.me) == "Germany") {                   // The Rhineland has no soldiers before somebody marches in.
+            Campaign a = quiet;
+            const int cologne = town(a, "Köln"), k = a.hqs.empty() ? -1 : a.units[size_t(one)].hq;
+            Directive d;
+            d.stance = Stance::Hold, d.against = 1ull << id(a, "France");
+            const auto pieces = a.border(me, d.against).pieces;
+            if (!pieces.empty()) d.from = pieces[0].front(), d.to = pieces[0].back();
+            check(cologne >= 0 && a.considerStation(one, cologne).answer == Answer::Treaty && a.consider(k, d).answer == Answer::Treaty, "no garrison and no front in the Rhineland by the treaty", double(a.forbidden(me).size()));
+            hours(a, (calendar::dayOf(1936, 4, 15) - a.hour / 24) * 24);
+            check(a.considerStation(one, cologne) && a.consider(k, d), "and both when Germany has marched in", 1);
         }
         {   // What history does later finds it: a year and a half, and nobody is lost who was not lost at home.
             Campaign a = quiet, b = quiet;

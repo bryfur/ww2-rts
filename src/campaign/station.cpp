@@ -32,7 +32,27 @@ int Campaign::behind(const Unit& u, int cell) const {
     return 12 + int(ground->metres(from, cell) / 25e3);         // as ride() has it
 }
 
-Reply Campaign::considerStation(int i, int cell) const {
+std::vector<uint8_t> Campaign::forbidden(uint8_t n) const {
+    std::vector<uint8_t> out;
+    if (!cabinets || cabinets.power[n] < 0 || ground->area.size() != ground->size()) return out;
+    for (size_t q = 0; q < cabinets.data->table; ++q) if (const auto& k = cabinets.data->questions[q]; k.claimant == cabinets.power[n] && k.target < 0 && k.form == states::Question::March) {
+        states::Facts held;
+        std::string wrong;
+        if (states::parse(*cabinets.data, "held:" + k.id, held, wrong) && !cabinets.states.holds(held)) out.insert(out.end(), cabinets.gives[q].begin(), cabinets.gives[q].end());
+    }
+    return out;
+}
+bool Campaign::autumn() const {
+    const calendar::Date d = calendar::dateOf(hour / 24);
+    return d.month == 9 || (d.month == 8 && d.day >= 10);
+}
+
+bool Campaign::harvest(uint8_t n) const {
+    const calendar::Date d = calendar::dateOf(hour / 24);
+    return d.month == 8 && d.day == 10 && hour % 24 == 8 && !war(n) && std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.nation == n && !u.gone_() && cadre(u) && u.drilled != d.year; });
+}
+
+Reply Campaign::considerStation(int i, int cell, bool exercise) const {
     Reply r;
     auto no = [&](Answer a) { r.answer = a; return r; };
     if (i < 0 || size_t(i) >= units.size() || units[size_t(i)].gone_()) return no(Answer::Gone);
@@ -47,6 +67,9 @@ Reply Campaign::considerStation(int i, int cell) const {
     if (cell != u.cell && t.local) return no(Answer::Local);
     if (!cadre(u) && u.state != State::Ready) return no(Answer::Mobilising);
     if (!passes(u.nation, owner[size_t(cell)])) return no(Answer::Neutral);
+    if (const auto shut = forbidden(u.nation); cell != u.cell && !shut.empty() && std::find(shut.begin(), shut.end(), ground->area[size_t(cell)]) != shut.end()) return no(Answer::Treaty);
+    if (exercise && (!cadre(u) || !autumn())) return no(Answer::NotNow);
+    if (exercise && u.drilled == calendar::dateOf(hour / 24).year) return no(Answer::Drilled);
     r.arrives = std::max<int>(1, (nations[u.nation].planHours + 1) / 2);
     if (cell == u.cell) return r;
     auto walk = [&](int from, int to, std::vector<int32_t>* way) {              // hours, with the nights
@@ -75,8 +98,8 @@ Reply Campaign::considerStation(int i, int cell) const {
     return r.march = int(h), r;
 }
 
-Reply Campaign::station(int i, int cell, int wait) {
-    Reply r = considerStation(i, cell);
+Reply Campaign::station(int i, int cell, int wait, bool exercise) {
+    Reply r = considerStation(i, cell, exercise);
     if (!r) return r;
     Unit& u = units[size_t(i)];
     if (!cadre(u)) {                                            // called up: it goes as in war, and what it was given is where it lives afterwards
@@ -86,7 +109,8 @@ Reply Campaign::station(int i, int cell, int wait) {
     u.lodged = false;
     for (int h = u.hq, n = 0; h >= 0 && n < 8; h = hqs[size_t(h)].parent, ++n) u.lodged |= painted(hqs[size_t(h)]);         // its army keeps its front without it
     u.post = -1, u.spare = false, u.nextTarget = -1;
-    if (cell == u.camp && !u.afoot && u.cell == cell) { u.bound = -1; return r; }        // it stays where it is
+    u.exercise = exercise ? Unit::Going : Unit::NoExercise;
+    if (!exercise && cell == u.camp && !u.afoot && u.cell == cell) { u.bound = -1; return r; }        // it stays where it is
     u.bound = cell, u.leaves = hour + r.arrives + wait;
     if (u.afoot) u.path.clear(), u.target = u.cell;
     stirred_ = true;
@@ -98,13 +122,14 @@ std::vector<int32_t> Campaign::lodgings(const std::vector<int>& who, int cell) c
     if (cell < 0 || !ground->land[size_t(cell)]) return out;
     if (who.size() == 1) return {cell};                         // one goes where he points
     const Ground& g = *ground;
+    const std::vector<uint8_t> shut = forbidden(player);
     struct Place { double far; int32_t cell; int room; };
     std::vector<Place> all;
     for (int y = -8; y <= 8; ++y) for (int x = -8; x <= 8; ++x) {
         const int qx = g.x(cell) + x, qy = g.y(cell) + y;
         if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
         const int c = qy * g.w + qx;
-        if (!g.land[size_t(c)] || !passes(player, owner[size_t(c)])) continue;
+        if (!g.land[size_t(c)] || !passes(player, owner[size_t(c)]) || (!shut.empty() && std::find(shut.begin(), shut.end(), g.area[size_t(c)]) != shut.end())) continue;
         const int k = g.city[size_t(c)], people = k >= 0 ? g.cities[size_t(k)].people : 0;
         all.push_back({g.metres(c, cell) + (barracksAt(c) ? 0 : people >= 15 ? 12e3 : 25e3), c, people >= 100 ? 3 : people >= 15 ? 2 : 1});
     }
@@ -140,7 +165,7 @@ void Campaign::settle(int i) {
         if (u.camp == u.district) u.district = -1, u.tents = false;
         if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " has its garrison " + (walls ? "" : "in tents and requisitioned houses ") + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + " now", true).unit = i;
     } else if (u.camp >= 0 && ground->apart(u.cell, u.camp) <= 1 && u.cell != u.camp) put(i, u.camp);
-    u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0;
+    u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0, u.exercise = Unit::NoExercise;
     if (u.afoot) u.afoot = false, u.state = State::Mobilising, u.home = true, u.mission = Mission::Stand, u.dug = 0;         // and if they have been called meanwhile, they are waiting there
 }
 
@@ -154,27 +179,43 @@ void Campaign::stationed() {
         if (u.afoot && u.ready >= kNever && u.men > u.peace && hour >= u.leaves && !war(u.nation)) u.men = u.peace;       // sent home two weeks ago: terms.cpp
         // War: nobody moves house. Whoever is on the way gets off where he is wanted, and those who are due come to him there.
         const bool stands = u.train == Rail::None && u.inField() && u.state != State::Away;
-        if (u.afoot && stands && hour >= u.ready && (u.post >= 0 || u.spare || war(u.nation))) { u.men = std::max(u.men, std::min(u.start, u.men + std::max(0, u.start - u.peace))), u.afoot = false, u.leaves = 0; continue; }
-        if (war(u.nation)) { u.bound = -1, u.leaves = u.afoot ? u.leaves : 0; continue; }
+        if (u.afoot && stands && hour >= u.ready && (u.post >= 0 || u.spare || u.exercise == Unit::AtIt || war(u.nation))) { u.exercise = Unit::NoExercise, u.men = std::max(u.men, std::min(u.start, u.men + std::max(0, u.start - u.peace))), u.afoot = false, u.leaves = 0; continue; }
+        if (war(u.nation)) { u.bound = -1, u.exercise = Unit::NoExercise, u.leaves = u.afoot ? u.leaves : 0; continue; }
         if (u.bound >= 0 && hour < u.leaves) continue;
         if (!stands || u.nextTarget >= 0) continue;
         if (u.state == State::Mobilising) { if (u.home) setOut(i), travel(i, u.bound); else u.bound = -1; continue; }
+        if (u.exercise == Unit::AtIt && u.post < 0 && !u.spare) {               // marches, bridges, an attack by the whole division: what no barracks square teaches
+            if (hour % 24 == 12 && u.experience < kLearnt) u.experience = int16_t(std::min(kLearnt, u.experience + kLearns));
+            if (hour < u.leaves) continue;
+            u.exercise = Unit::NoExercise, u.leaves = 0;
+        }
         if (u.post >= 0 || u.spare || u.next >= 0 || !u.path.empty()) continue;
         const int to = u.bound >= 0 ? u.bound : u.camp;
         if (!u.leaves) u.leaves = hour;
         if (to < 0 || !passes(u.nation, owner[size_t(to)])) { u.bound = u.cell, settle(i); continue; }           // that town is another country's by now
         const int far = ground->apart(u.cell, to);
+        if (u.exercise == Unit::Going && (far <= 1 || (u.target == u.cell && far <= 5 && hour > u.leaves + 48))) {
+            u.exercise = Unit::AtIt, u.bound = -1, u.leaves = hour + kExercise, u.drilled = int16_t(calendar::dateOf(hour / 24).year);
+            continue;
+        }
         if (far <= 1 || (u.target == u.cell && far <= 5 && hour > u.leaves + 48) || hour > u.leaves + 40 * 24) { settle(i); continue; }      // or as near as it could get
         travel(i, to);
     }
 }
 
 // ---- What an army is worth on a front --------------------------------------------------------------------------------
-float Campaign::battalions(const std::vector<int>& staffs, int upTo) const {
+std::vector<uint8_t> Campaign::landOf(uint8_t n, const std::vector<int32_t>& from) const {
+    std::vector<uint8_t> out(ground->size());
+    std::vector<int32_t> queue;
+    for (int32_t c : from) if (!out[size_t(c)]) out[size_t(c)] = 1, queue.push_back(c);
+    for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int q = ground->step(queue[k], d); q >= 0 && !out[size_t(q)] && ground->land[size_t(q)] && passes(n, owner[size_t(q)])) out[size_t(q)] = 1, queue.push_back(q);
+    return out;
+}
+float Campaign::battalions(const std::vector<int>& staffs, int upTo, const std::vector<int32_t>& line) const {
+    const std::vector<uint8_t> land = line.empty() || staffs.empty() ? std::vector<uint8_t>{} : landOf(hqs[size_t(staffs[0])].nation, line);
     float n = 0;
     std::vector<uint8_t> in(units.size());
-    for (int h : staffs) if (h >= 0 && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) in[size_t(i)] = 1;
-    std::vector<int> lists;
+    for (int h : staffs) if (h >= 0 && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) if (land.empty() || land[size_t(units[size_t(i)].cell)]) in[size_t(i)] = 1;
     for (size_t i = 0; i < units.size(); ++i) if (in[i]) {
         const Unit& u = units[i];
         const Type& t = types[size_t(u.type)];
@@ -228,11 +269,15 @@ void Campaign::noticed() {
         it->size = w.now;
         if (w.covers) it->gone = -1, it->since = it->since < 0 ? hour : it->since;
         else if (it->gone < 0) it->gone = hour;
+        if (it->seen < 0 && cabinets.power[w.nation] >= 0 && !war(w.nation)) {          // he is told when they have noticed, and what it does
+            it->seen = hour;
+            say(Event::Note, w.nation, -1, 2, nations[w.nation].name + " has noticed " + std::to_string(std::max(3, w.now / 10)) + " divisions more of ours at its border: it grows more alarmed, and arms the faster").other = player;
+        }
         if (w.now >= kSeen && hour / 24 % 7 == 0) if (const int p = cabinets.power[w.nation]; p >= 0) cabinets.states.sees(p, cabinets.power[player], w.now);
     }
     for (Cover& k : covers) if (!k.size && k.gone < 0) k.gone = hour;
     for (Cover& k : covers) answerMass(k);
-    std::erase_if(covers, [](const Cover& k) { return !k.size && !k.on; });
+    std::erase_if(covers, [&](const Cover& k) { return !k.size && !k.on && k.gone >= 0 && hour > k.gone + 90 * 24; });          // whoever comes back within a season is no news
 }
 void Campaign::answerMass(Cover& k) {
     const uint8_t n = k.nation;

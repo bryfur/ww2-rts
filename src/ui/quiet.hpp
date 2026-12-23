@@ -39,12 +39,14 @@ public:
             else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " gives up", e.cell);
             else if (e.what == Event::TownFalls && foe && e.other == me_) say(Town, e.text, e.cell);
             else if (!mine) continue;
+            else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All you have moved have their new garrisons", e.cell);
             else if (e.what == Event::Lost || e.what == Event::Interned) say(Lost, e.text, e.cell);
             else if (e.what == Event::Asks) say(Asked, e.text, e.cell);
             else if (e.what == Event::Stuck) say(Finished, e.text, e.cell);
             else if (e.what == Event::Done && ((e.hq >= 0 && c.hqs[size_t(e.hq)].held) || (e.unit >= 0 && c.units[size_t(e.unit)].held))) say(Finished, e.text, e.cell);
             else if ((e.what == Event::Arrives || e.what == Event::Done) && e.unit >= 0 && size_t(e.unit) >= ours_.size() && c.units[size_t(e.unit)].nation == me_) ready_.push_back(e.unit);
         }
+        if (c.harvest(me_)) say(Asked, "The harvest is in: the army can hold its autumn manoeuvres", -1);
         // Orders of his that have reached those they are for, and divisions that can fight from now on.
         ours_.resize(c.units.size(), 0), staffs_.resize(c.hqs.size(), 0);
         for (size_t i = 0; i < c.hqs.size(); ++i) {
@@ -130,7 +132,7 @@ private:
     int32_t moved_ = 0;                                         // the last hour in which land changed hands
     std::vector<uint8_t> owner_;
     static uint8_t mark(const navy::Squadron& q) { return uint8_t((q.nextIn >= 0) | q.sea() << 1); }
-    static uint8_t mark(const campaign::Unit& u) { return uint8_t((u.nextTarget >= 0 || u.nextIn > 0) | (u.state == campaign::State::Mobilising) << 1); }
+    static uint8_t mark(const campaign::Unit& u) { return uint8_t((u.nextTarget >= 0 || u.nextIn > 0) | (u.state == campaign::State::Mobilising || u.afoot) << 1); }           // out in peace with a third of its men is not ready
     static std::string where(const campaign::Campaign& c, int cell) { const std::string p = c.place(cell); return p.find(' ') == std::string::npos ? "at " + p : p; }
     bool against(const campaign::Campaign& c, const campaign::Unit& u) const {
         if (u.assault < 0 || u.gone_() || !c.enemies(me_, u.nation)) return false;

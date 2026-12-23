@@ -57,6 +57,17 @@ void Ui::weeks(app::Game& g) {
     }
     // Answers. What he has begun himself lies there until it is done.
     for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.answers.size() > 1 && q.due > c.hour) add({q.due / 24, Sign::Papers, q.quiet ? q.title + ": done" : "Answer due: " + q.title, {}, q.id});
+    // His army in peace: who sets out, manoeuvres that end, and the weeks in which they can be held.
+    std::map<int, std::vector<int>> leave, back;
+    bool could = false;
+    for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && !u.gone_()) {
+        could |= !c.war(g.nation) && c.cadre(u) && u.drilled < calendar::dateOf(today).year;
+        if (u.bound >= 0 && u.leaves > c.hour) leave[u.leaves / 24].push_back(int(i));
+        if (u.exercise == campaign::Unit::AtIt) back[u.leaves / 24].push_back(int(i));
+    }
+    for (auto& [day, who] : leave) add({day, Sign::Troops, who.size() == 1 ? c.units[size_t(who[0])].name + " leaves for " + c.place(c.units[size_t(who[0])].bound) : say("%zu divisions leave for other garrisons", who.size()), spotOf(c.units[size_t(who[0])].cell)});
+    for (auto& [day, who] : back) add({day, Sign::Troops, who.size() == 1 ? "The manoeuvre of " + c.units[size_t(who[0])].name + " ends" : say("The manoeuvre of %zu divisions ends", who.size()), spotOf(c.units[size_t(who[0])].cell)});
+    if (could) add({calendar::dayOf(calendar::dateOf(today).year, 8, 10), Sign::Troops, "The harvest is in: autumn manoeuvres", {}});
     // His own attack that is prepared, and orders on their way.
     for (auto& d : c.deployments) if (d.nation == g.nation && d.hour > c.hour) add({d.hour / 24, Sign::Arrow, "Our attack", d.place.empty() ? Spot{} : spotOf(d.place[0]), "", false, true});
     std::map<int, std::vector<int>> orders;
@@ -67,6 +78,11 @@ void Ui::weeks(app::Game& g) {
 
 // Every hour: what of his has been finished. The slip compares with the day he was given when he began it.
 void Ui::weeksTell(app::Game& g) {
+    if (g.front && begun_ && g.war->harvest(g.nation)) {
+        const std::string what = "The harvest is in: the army can hold its autumn manoeuvres", under = "Two weeks in the field, once a year. Take an army in hand, M, and say where; until the end of September.";
+        news_.push_back({g.war->hour, what + ".", 0, 2, false, {}});
+        call(g, what, under, {}, Nothing), sound::play(sound::Cue::Telegram), g.report("harvest");
+    }
     const campaign::Country* k = g.front && begun_ ? booksOf(g) : nullptr;
     if (!k) return;
     // What came of an answer he gave some months ago: once, on the day it was to be looked at.

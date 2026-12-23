@@ -256,12 +256,14 @@ void Campaign::man(const std::vector<int>& staffs) {
     struct Man { int unit, staff; };
     std::vector<int> shut;                                      // whom the enemy has gone round
     std::vector<Man> all;
+    const std::vector<uint8_t> land = me == player && !war(me) ? landOf(me, line) : std::vector<uint8_t>{};       // in peace nobody goes round through another country
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!mans(h, u)) { u.post = -1, u.spare = false; continue; }
         const bool cadre_ = me == player && !war(me) && u.home && u.peace > 0 && u.state == State::Mobilising;           // in its barracks, in peace: it goes as it is. station.cpp
+        if (!land.empty() && !land[size_t(u.cell)]) { u.post = -1, u.spare = false; continue; }
         if (!war(me) && u.lodged) { u.post = -1, u.spare = false; continue; }          // he has given it a garrison elsewhere
         if (!u.inField() || (u.state == State::Mobilising && !cadre_) || u.held || u.train != Rail::None) { if (comes(u)) all.push_back({i, h}); continue; }
         if (u.cut >= 24) { u.post = -1, u.spare = false, shut.push_back(i); continue; }       // shut in: the line closes before it, and it helps itself, see drill()

@@ -54,6 +54,8 @@ std::string Ui::doing(const app::Game& g, const Unit& u) const {
     if (const std::string s_ = app::crossingNow(g, int(&u - c.units.data())); !s_.empty()) return s_;
     if (u.nation == g.nation && !c.war(u.nation) && c.cadre(u) && (u.home || (u.train == Rail::None && u.next < 0 && u.path.empty()))) {        // in peace: station.cpp
         const std::string home_ = u.district >= 0 && u.bound < 0 ? " Its own garrison is " + c.place(u.district) + "." : "", called = u.ready < Campaign::kNever ? " Its reservists come by " + dateOf(u.ready / 24) + "." : "";
+        if (u.exercise == Unit::Going && u.home) return "In garrison " + here + ". Leaves for its manoeuvre on " + dateOf(u.leaves / 24) + ".";
+        if (u.exercise != Unit::NoExercise) return u.exercise == Unit::AtIt ? "On manoeuvre " + here + " until " + dateOf(u.leaves / 24) + "." : "On its way to its manoeuvre, " + c.place(u.bound) + ".";
         if (u.bound >= 0 && u.home) return "In garrison " + here + ". Leaves for " + c.place(u.bound) + " on " + dateOf(u.leaves / 24) + "." + called;
         if (u.bound >= 0) return "On its way to a new garrison, " + c.place(u.bound) + "." + called;
         return (u.home ? u.tents ? "In tents and houses " : "In garrison " : u.post >= 0 ? u.spare ? "Behind the front of peace, " : "Covers the border, " : "Stands ") + here + ", with the men of peace." + home_ + called;

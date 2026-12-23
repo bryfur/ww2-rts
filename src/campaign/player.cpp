@@ -7,7 +7,7 @@ namespace campaign {
 
 const char* words(Answer a) {
     static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district"};
+        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "it has had its manoeuvre this year"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
@@ -159,6 +159,8 @@ Reply Campaign::consider(int h, const Directive& d) const {
         const bool later = d.stance == Stance::Attack && !war(q.nation) && q.nation == player && q.level <= 2 && owner[size_t(c)];        // to be prepared: it begins with that war
         if (uint8_t o = owner[size_t(c)]; !later && !passes(q.nation, o) && !against(q.nation, o)) return no(Answer::Neutral);
     }
+    if (!war(q.nation) && q.nation == player && d.stance == Stance::Hold && (d.against || !d.line.empty())) if (const auto shut = forbidden(q.nation); !shut.empty())
+        for (auto& p : stretch(q.nation, d)) for (int32_t c : p) if (std::find(shut.begin(), shut.end(), ground->area[size_t(c)]) != shut.end()) return no(Answer::Treaty);
     r.arrives = std::max(1, nations[q.nation].planHours / 2);   // to its staff; as long again from there to the divisions
     if (d.objective >= 0 && d.stance == Stance::Attack && war(q.nation)) {
         Force f = gather(h);

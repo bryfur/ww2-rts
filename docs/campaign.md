@@ -263,6 +263,21 @@ Not there yet: the crowds do not slow the armies down, who in truth stood in the
 list, commit) can be read alone with `peek`. It writes a new file and renames it. Damaged, cut short or from a newer
 program: refused, and what is running stays as it is.
 
+## His army in peace (`station.cpp`, `src/ui/station.cpp`)
+
+In a start before the war a division is a third or two thirds of itself and lies in its barracks (`State::Mobilising`, `Unit::home`, `ready` = `kNever`). Until 22 December 2026 every order to it was refused. Only the player moves anybody by these rules; a war in which he has moved nobody has the same bytes as before.
+
+- **Another garrison.** M or the right button with divisions or whole armies in hand: the slip says when they are there, how many trains, under what roof, how much later their reservists come, and who sees it. `station()` sets `bound`; the division leaves its barracks (`afoot`: State::Ready with the men of peace), rides or walks, and lives there from then on (`camp`; `district` remembers its old one). Four divisions a day begin to load. The trains and the wagon days are those of `ride()` and of the economy (600 wagons a day for a full division on the rails). Barracks if some division of peace has or had its garrison there, else tents and houses (`tents`): that decides only the picture. Works and frontier troops stay.
+- **Reservists** go to the division where it is, later than at home by a night and the way at 25 km/h (`behind()`). Called up on the way it arrives first. Stood down, it lives in its new garrison again. L sends it back to its old one.
+- **Covering troops.** Z along a border, C anywhere inside the country: front.cpp mans both in peace with the men there are, by rail beyond 64 km, two divisions every six hours. Who cannot walk there without crossing another country (East Prussia, Africa) stays at home. Reservists join them at their posts; stood down, the reservists go home after two weeks and the others stay.
+- **An attack prepared.** X in peace is kept (`Hq::prepared`, `plan_`) beside the front. `begins()` gives the order when that war has come and 55 of 100 of the army's divisions have their men, or after 25 days. An army that waits for his word does not ask then: it has it.
+- **The neighbours.** `witnesses()` counts men within 80 km of a border who come from elsewhere: a garrison that has always been there provokes nobody. From three divisions on that government has noticed: its alarm rises by up to 25 points, a point and a half a week (`States::sees`), and `View::border` lets it arm the faster; alarm fades by half a point a month as ever. With six, and a fifth of what it could have in thirty days, it calls up its covering troops after a week and lays as many divisions along that border as it sees; three weeks after they are gone it sends its own home.
+- **By treaty** Germany may have no garrison and no front in the Rhineland before somebody has marched in (`forbidden()`: the areas of a question of form `march` that has no target).
+- **Autumn manoeuvres.** From 10 August to the end of September the slip offers "Two weeks": once a year a division goes into the field, learns two points of experience a day, up to 650 of 1000, and goes home. On 10 August the clock's strip and a slip say so. Whoever holds them at a border is seen there.
+
+All numbers are ours. In the save they stand before the fields of `waits`, begin with a 2, and are written only if there is anything of it. Tests: `out/test_station [--talk] [COUNTRY...]`, plays `peace` and `autumn`.
+**Open:** the computer's own countries hold no manoeuvres and move no garrisons; a called-up division that is sent elsewhere in peace keeps to the same rules but cannot go on manoeuvre; nobody protests in words.
+
 ## A front the player paints (`front.cpp`, branch `front`; step 3 of docs/orders.md)
 
 **State, 22 December 2026, 21:45.** The gate of the plan holds in peace (`test_front`, France on the Belgian border) and in war (`test_line`: Poland's two southern armies through ten days of September; two French armies between Moselle and Colmar with three German ones sent at them). In the window: **Z**, `src/ui/front.cpp`, `tools/dev/plays front frontwar`.

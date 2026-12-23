@@ -104,6 +104,9 @@ void Campaign::rebuild() {
     lend();
     stirred_ = false;
     for (auto& u : units) stirred_ |= !u.gone_() && (u.afoot || u.lodged || u.district >= 0 || u.bound >= 0 || (u.held && u.nation == player && !war(u.nation)));
+    regrouped_ = false;
+    for (auto& u : units) regrouped_ |= u.origin >= 0;
+    for (auto& q : hqs) regrouped_ |= q.own || q.was != Hq::kNever;
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));

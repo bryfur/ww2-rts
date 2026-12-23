@@ -282,6 +282,22 @@ private:
     std::map<int, std::vector<campaign::Hq::Option>> courses_;
     int coursesAt_ = -1;
 
+    // groups.cpp: armies of his own, J; pins and hollow posts; who stands idle
+    struct Band { enum : int { New = -1, Home = -2, Dissolve = -3 }; bool open = false, ran = false, back = false; int to = New, name = 0; std::vector<int> hand, all, near; std::vector<std::string> names; } band_;       // to: one of those, or the army they are to join; near: those it offers; back: some have an old staff to go back to
+    struct Stood { int32_t cell; std::vector<int> units; };
+    struct HollowPost { Rect r; int unit; };
+    static uint32_t hue(const campaign::Hq&);
+    std::vector<int> bandOf(const app::Game&) const;
+    std::vector<std::string> bandNames(const app::Game&, const std::vector<int>& units) const, bandWords(const app::Game&) const;
+    void bandOpen(app::Game&, int to), bandClose(app::Game&), bandSheet(Paint&, app::Game&);
+    bool bandSign(app::Game&), joinsAt(app::Game&, int hq), noOrder(const app::Game&, int hq) const;
+    void groupMarks(Paint&, app::Game&), drawPosts(Paint&, app::Game&);
+    const std::vector<Stood>& stoodIdle(const app::Game&);
+    std::vector<Stood> stoodThere_;
+    std::vector<HollowPost> posts_;
+    int stoodAt_ = -1;
+    int32_t stoodOf_ = -1;
+
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
     void couldSlip(Paint&, app::Game&);

@@ -78,6 +78,9 @@ void Campaign::arrivals() {
                 to.leave = q.leave, to.wants = q.wants, to.asked = q.asked, to.since = q.since, to.due = q.due, to.cost = q.cost, to.near = q.near, to.nearAt = q.nearAt, to.said = q.said;
                 if (waits) to.chosen = q.chosen, to.chosenUntil = q.chosenUntil, q.wants = Hq::Nothing;
                 for (Unit& u : units) if (u.hq == h) u.hq = int16_t(n);
+                for (Unit& u : units) if (u.origin == h) u.origin = int16_t(u.hq == n ? -1 : n);          // groups.cpp
+                for (Hq& o : hqs) if (o.was == h) o.was = int16_t(o.parent == n ? int(Hq::kNever) : n);
+                to.own = q.own, to.settled = q.settled;
                 for (Hq& o : hqs) if (o.parent == h && &o != &to) o.parent = int16_t(n);
                 q.held = q.runs = false;
             }

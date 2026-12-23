@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'l'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'n'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -197,6 +197,20 @@ template <class A> void Campaign::visit(A& a) {
             hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
+    // Corps he has put under another army, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
+    bool moved = false;
+    for (auto& h : hqs) moved |= h.was != Hq::kNever;
+    if constexpr (A::reading) {
+        moved = a.ok && a.p != a.end && *a.p == 4;
+        for (auto& h : hqs) h.was = Hq::kNever;
+    }
+    if (moved) {
+        uint8_t mark = 4;
+        a.number(mark);
+        std::vector<int32_t> which;
+        for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].was != Hq::kNever) which.push_back(int32_t(i));
+        a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } all(hqs[size_t(i)].was); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) his = a.ok && a.p != a.end;
@@ -237,6 +251,7 @@ bool Campaign::sound() const {
         ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants;
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
         ok &= option(h.chosen);
+        ok &= h.was == Hq::kNever || (staff(h.was) && h.was != int(i));
         ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));
         for (const Directive* d : {&h.order, &h.running, &h.plan_}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && cells(d->after) && cell(d->from) && cell(d->to) && d->price < Directive::kPrices && d->stance < Stance::kStances;
         int above = 0;                                          // no circle of staffs above one another

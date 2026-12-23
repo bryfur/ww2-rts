@@ -249,6 +249,8 @@ struct Hq {
     int32_t began = -1, menThen = 0, settled = 0;               // hour the attack began, its men then; until this hour a new staff is slow
     Option chosen;                                              // approved by the player; plan None: nothing
     int32_t chosenUntil = 0;
+    static constexpr int16_t kNever = -2;
+    int16_t was = kNever;                                       // a corps he has put under another army: the one it came from, -1 none. groups.cpp
     Stance ownStance = Stance::Stand;                           // what its staff had in mind before the player took it
     std::vector<Leg> ownLegs;
     // Only in a war where the player's armies wait for him (Campaign::waits, waits.cpp): what he has said to this one, what it wants of him, and its task so far.
@@ -597,6 +599,27 @@ public:
     // player.cpp: a new army of the player's, empty. Its index, or -1. What follows from the list of staffs is made anew at once.
     int raise(uint8_t nation, const std::string& name, int cell);
     Answer assign(int unit, int hq);                            // a division under another staff of its country
+    // groups.cpp: armies of his own, as he makes them. considerGroup() changes nothing. Divisions of which a whole corps is made bring its staff and its guns.
+    struct Group {
+        Answer answer = Answer::Yes;
+        std::vector<int> divisions, corps, whole, stay;         // those that go by themselves; staffs that go with all they have, and the divisions of those; fortress and frontier troops, which do not go
+        struct Left { int hq, gives, has, guns; };              // a staff they leave: how many go, how many it keeps, battalions of its own that stay with it
+        std::vector<Left> left;
+        int brings = 0, apart = 0, far = 0, lined = 0;          // battalions of the corps that go; km between the two furthest of them, and to the army they join; how many stand in a front of his
+        explicit operator bool() const { return answer == Answer::Yes; }
+    };
+    static constexpr int kSettles = 5 * 24;                     // hours for which the orders of a new staff take twice as long. Ours
+    bool movable(const Unit& u) const;                          // his, and no works or frontier troops
+    bool empty(int hq) const;                                   // nobody under it
+    Group considerGroup(const std::vector<int>& units, int to = -1) const;       // -1: a new army
+    int found(const std::vector<int>& units, const std::string& name);           // the new army, or -1
+    int join(const std::vector<int>& units, int hq);            // how many
+    int homeOf(const Unit& u) const;                            // the staff it would go back to, -1: it is where it belongs
+    Group considerBack(const std::vector<int>& units) const;    // divisions, corps and whole: those that can go back
+    int sendBack(const std::vector<int>& units);                // how many
+    int dissolve(int hq);                                       // an army of his own: everybody back
+    std::string unusedName(const std::string& wish) const;
+    int settling(const Hq& q, int hours) const { return hour < q.settled ? std::max(1, hours) * 2 : hours; }       // how long an order takes with it
     void fieldArmies();                                         // at the start: staffs for countries that have none between the general staff and the divisions
     bool assemble(uint64_t against, int32_t hour, uint8_t nation = 0);          // false: it has nothing to send
     Assembly assembly(uint64_t against, int32_t hour, uint8_t nation = 0) const;            // how far it is, or would be; changes nothing
@@ -765,6 +788,11 @@ private:
     void noticed();                                             // daily: what the neighbours see
     void answerMass(Cover& k);
     void begins();                                              // attacks prepared in peace
+    void hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to);
+    void restore(const std::vector<int>& corps, const std::vector<int>& divisions);
+    void emptied(int hq);
+    void loosen(Unit& u);
+    bool regrouped_ = false;                                    // he has put somebody under another staff: worked out by rebuild()
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp
     void rebuild();

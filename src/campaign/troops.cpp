@@ -74,7 +74,9 @@ void Campaign::allot() {
         const float reach = y.moves == TroopType::Horse ? 8 : y.moves == TroopType::Rail ? 14 : 16;
         int best = -1;
         float most = t.with >= 0 && !units[size_t(t.with)].gone_() && need[size_t(t.with)] > 0 ? need[size_t(t.with)] / (1 + sent[size_t(t.with)]) * 1.25f + 3 : 1.0f;      // moving about costs days
-        const std::vector<int>* below = t.hq >= 0 && size_t(t.hq) < under_.size() ? &under_[size_t(t.hq)] : nullptr;
+        int staff = t.hq;                                       // where he has taken the last division from a staff, the one above it has its guns
+        if (regrouped_ && t.nation == player) while (staff >= 0 && empty(staff)) staff = hqs[size_t(staff)].parent;
+        const std::vector<int>* below = staff >= 0 && size_t(staff) < under_.size() ? &under_[size_t(staff)] : nullptr;
         if (below) for (int i : *below) {
             const Unit& u = units[size_t(i)];
             if (need[size_t(i)] <= 0 || i == t.with) continue;

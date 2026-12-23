@@ -16,5 +16,5 @@ run() { f=$(sed -n "s/^# start: //p" tools/dev/$1-test.txt); e=; while case $f i
   [ $r = 0 ] && echo "ok    $1" || { echo "FAIL  $1 ($r)"; grep -E "MISSING|NOWHERE|UNWANTED|NEVER|error" $T/$1/log | head -6 | cut -c1-160 | sed "s/^/      /"; }; return $r; }
 export -f run; printf "%s\n" "$@" | xargs -P $one -I{} bash -c "run {}"; r=$?; echo "logs: $(hostname):$T"; rm -f $T/game; exit $r'
 # In a room of their own of 6 GB, two at a time at most: five at once took all the memory of bryan-cc on 23 December 2026, and the system stopped everything else there with them.
-if [ -n "$HERE" ]; then [ "${AT:-1}" -le 2 ] || AT=2; exec systemd-run --user --scope -q -p MemoryMax=6G -p MemorySwapMax=512M flock /tmp/ww2-gpu bash -c "$in" - "$PWD" "${AT:-1}" "${PROGRAM:-out/ww2}" "${WAIT:-900}" "$MORE" "WW2_EVERY=10 $ENVS" "$@"
+if [ -n "$HERE" ]; then [ "${AT:-1}" -le 2 ] || AT=2; exec systemd-run --user --scope -q --expand-environment=no -p MemoryMax=6G -p MemorySwapMax=512M flock /tmp/ww2-gpu bash -c "$in" - "$PWD" "${AT:-1}" "${PROGRAM:-out/ww2}" "${WAIT:-900}" "$MORE" "WW2_EVERY=10 $ENVS" "$@"
 else exec ssh -o ControlMaster=no -o ControlPath=none bryan-ld "$(printf '%q ' bash -c "$in" - "$PWD" "${AT:-4}" "${PROGRAM:-out/ww2}" "${WAIT:-900}" "$MORE" "$ENVS" "$@")"; fi

@@ -287,11 +287,21 @@ int main() {
                 if (g_.units[size_t(i)].state == campaign::State::OnShip) before = g_.units[size_t(i)].men, toll = g_.units[size_t(i)].toll + g_.units[size_t(i)].lost, g_.step();
                 const campaign::Unit& u = g_.units[size_t(i)];
                 int said = 0;
-                for (auto& e : g_.events) if (e.text.find(u.name) == 0 && (e.text.find("men lost at sea") != std::string::npos || e.text.find("taken prisoner") != std::string::npos)) { int a = 0, b = 0; if (const size_t at_ = e.text.find(", "); at_ != std::string::npos) std::sscanf(e.text.c_str() + at_, ", %d men lost at sea, %d", &a, &b); said = a + b; }
+                for (auto& e : g_.events) if (e.text.find(u.name) == 0) {
+                    int a = 0, b = 0, d = 0;
+                    const size_t at_ = e.text.find(u.gone_() ? ": " : ", ");
+                    if (at_ == std::string::npos) continue;
+                    if (u.gone_() && std::sscanf(e.text.c_str() + at_, ": %d men drowned or killed, %d taken, %d picked up", &a, &b, &d) == 3) said = a + b + d;
+                    else if (!u.gone_() && std::sscanf(e.text.c_str() + at_, ", %d men lost at sea, %d", &a, &b) > 0) said = a + b;
+                    else if (!u.gone_() && std::sscanf(e.text.c_str() + at_, ", %d taken prisoner", &b) == 1) said = b;
+                }
                 ++counted, sunk += std::popcount(last.sunk);
-                const int books = u.toll + u.lost - toll;
-                if (u.gone_()) ++gone_, wrong += u.men != 0 || books != before;
-                else wrong += before - u.men != books || books != said, told += said;
+                // Of a division that is no more Unit::toll holds the last hour already, and Unit::lost says once more what it was; none of it left: the economy has just counted it.
+                const int books = u.gone_() ? (u.toll ? u.toll - toll : before) : u.toll + u.lost - toll;
+                const bool off_ = before - u.men != books || books != said;
+                if (off_) printf("      seed %d: %d men before, %d after, %d in the books, %d in the news, state %d, %d hours after the start\n", seed, before, u.men, books, said, int(u.state), g_.hour - g_.start);
+                u.gone_() ? void(++gone_) : void(told += said);
+                wrong += off_;
             }
             check(counted >= 4 && sunk > 10 && !wrong, ("divisions sent to the Shetlands whose men do not add up, of " + std::to_string(counted) + ", " + std::to_string(gone_) + " lost, ships sunk " + std::to_string(sunk) + ", men the others lost " + std::to_string(told)).c_str(), wrong);
         }

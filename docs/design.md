@@ -355,28 +355,32 @@ the picture. As Poland at a brigade that was attacked: nine squadrons ran, and n
   he takes it back; an order to hold a place lasts three hours. A battalion taken out of the line goes back to it, whatever came of its attack (`Task::home`). What he said about one order ends with that order, and with his taking or giving back the command.
   `out/test_orderwalk` gives random orders to both sides of random battles, with saves in between, and asks after each minute whether they still stand.
 
+**The strip reckons nothing for itself.** `src/sim/outlook.cpp` gives it as data what stands in hand, whom he keeps and what they are at, the lines with their hours, the batteries that will really fire on a place (laid by then, not pinned, with shells for it), until when it is quiet,
+and who would go back; `src/ui/fight.cpp` puts that into words. The walk takes the same data, lets the battle go on and looks: four batteries promised, four fired there, or were pinned, had moved, or were held back because one of ours came too near; called back, did not attack;
+counted in hand, can be sent; sent, was there; and whoever belongs to the line belongs to the one that is held now. A line goes back whole, those he keeps too; a reserve that has counter-attacked is a reserve again.
+
 **Rules for both sides, only in battles he plays** (`Battle::keen`: those he asked for, Mokra, and those he takes the command of; a war nobody plays stays the same to the bit). All numbers are ours.
 
 - What stands in hand goes at once at the enemy who is seen to lie stopped or pinned, if it is 1.4 times as strong; of a division that holds also into a gap where one of ours has run. Of a line where nobody has been seen for two hours one battalion of three can be spared.
 - Five companies on foot seen within 380 m draw every battery in reach for a quarter of an hour. This gives "all in at once" its price.
 - **The guns.** A battery laid on a place by his word, or on a crowd, answers nobody else for that time. One that has fired from one place for a quarter of an hour is found, if they have guns that reach it; if it is hit it changes position, which costs the better part of
-  an hour. And staffs do not leave their guns silent any more: on whoever is nearest, as long as they have two thirds of their shells. That limit was chosen looking at Mokra: with half the shells the railway is held in 56 % of 200 runs, with two thirds in 60, without the rule in 73.
+  an hour. And staffs do not leave their guns silent any more: on whoever is nearest, as long as they have two thirds of their shells. That limit was chosen looking at Mokra: with half the shells the railway was held in 56 % of 200 runs, with two thirds in 60, without the rule in 73, all three before the last mends.
 - At any cost: no company slips back while it still could; it lies until it breaks, and then runs under fire.
 
 **Two days, twelve seeds**: seven hours or so of the first day, the night, in which 300 thousandths of the column's shells come up, and the next day until six. Worth to the staff that was asked, men lost, times of twelve in which it had the place at the end:
 
 | | staff | all in | half in, half kept | guns every 2 h | guns without a pause | at any cost | back before they are there | back when two have run |
 |---|---|---|---|---|---|---|---|---|
-| 21st Division attacks, 4 Sept | 513, 239, 1 | 431, 338, 0 | 615, 260, 0 | 594, 243, 1 | **773**, 209, 1 | | | |
-| 5th Panzer attacks, 6 Sept | **1135**, 144, 8 | 1004, 117, 8 | 899, 145, 10 | 1099, 137, 9 | 934, 130, 4 | | | |
-| 5th Panzer attacks, 8 Sept | 962, 93, 9 | **1155**, 125, 11 | 482, 84, 5 | 1012, 108, 9 | 1059, 98, 7 | | | |
-| Nowogródek Brigade is attacked, 4 Sept | -590, 468, 9 | | | -438, 404, 12 | -476, 352, 7 | **-378**, 352, 11 | -676, 485, 8 | -576, 437, 12 |
-| Kraków Brigade is attacked, 6 Sept | -2200, 1223, 0 | | | -2209, 1260, 0 | -2265, 1327, 0 | -2129, 1187, 0 | **-2056**, 1116, 1 | -2175, 1221, 0 |
+| 21st Division attacks, 4 Sept | 585, 240, 1 | 532, 339, 1 | 664, 297, 2 | 671, 266, 0 | **736**, 246, 1 | | | |
+| 5th Panzer attacks, 6 Sept | **1075**, 168, 7 | 1015, 119, 8 | 857, 119, 6 | 921, 135, 9 | 931, 119, 9 | | | |
+| 5th Panzer attacks, 8 Sept | 912, 105, 8 | **1235**, 117, 11 | 382, 76, 3 | 889, 103, 5 | 991, 107, 8 | | | |
+| Nowogródek Brigade is attacked, 4 Sept | -671, 540, 9 | -591, 519, 8 | | -481, 429, 10 | -523, 445, 9 | **-378**, 352, 11 | -671, 545, 9 | -645, 501, 10 |
+| Kraków Brigade is attacked, 6 Sept | -2205, 1231, 0 | -2201, 1227, 0 | | -2186, 1245, 0 | -2259, 1329, 0 | -2125, 1187, 0 | **-2057**, 1117, 0 | -2171, 1211, 0 |
 
 - **Guns without a pause** were best in four fights of six before the staffs used theirs and the batteries were bound to their task; now in one of five. In seven hours alone they still look better than they are: what they fire is missing the next day.
 - **Back a line** pays before they are at the line and when they are far too strong (some hundred men of 1,200 saved, and it is still lost); once somebody has run it hardly helps. So the question offers it only while they are more than 600 m off and nobody has run in the last hour.
-- Nowogródek with guns and "at any cost" together: -284, 288 men. That is the best we found for it.
-- Mokra, 200 runs: as it happened 80 %, both staffs 66 %; with the rules 78 and 60 %.
+- Nowogródek with guns and "at any cost" together: -276, 299 men. That is the best we found for it.
+- Mokra, 200 runs: as it happened 80 %, both staffs 66 %; with the rules 78 and 71 % (60 before a reserve that has counter-attacked became a reserve again).
 
 **What the columns carry, and what we could not find.** While a battle he has opened goes on nothing comes up; afterwards a division gets up to 200 thousandths in six hours on the best road (`Campaign::feed`), horse columns less, so a night brings two shoots of twenty minutes for each battery. The slip says so, from
 `Campaign::shellsIn()`. A battery is reckoned at 2.5 rounds a minute for each gun, and 190 minutes of it lie with it and in the column: 475 rounds a gun. The rate is not the quick one: American manuals give the 105 mm howitzer 10 rounds a minute at most and 3 sustained, for the short M3 2 a minute

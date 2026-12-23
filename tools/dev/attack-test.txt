@@ -1,0 +1,39 @@
+# start: --front
+# France 1939: what an ally's staff says of an attack stands on his page, and he can be asked to attack by a day.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 130:00
+try @pool:staffs
+wait 0.3
+click @countries
+wait 1
+click @country:Poland
+expect country Poland
+wait 1
+shot attack1
+mousemove @land:page
+try @pool:staffs
+wait 0.3
+mousemove @land:page
+wheel -9
+wait 0.5
+shot attack2
+click @land:attack:*
+wait 1
+shot attack3
+click @could:begin
+wait 0.5
+expect begun attack:.*
+click @could:away
+days 252:00
+expect slip: Warszawa says .*
+wait 0.5
+shot attack4

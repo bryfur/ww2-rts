@@ -33,7 +33,7 @@ constexpr int kDug = 300;                                       // Unit::dug of 
 constexpr int kWaits = 10 * 24;                                 // hours that one who goes only with us waits for us
 constexpr int kSpeaks = 28 * 24;                                // hours between two proposals
 constexpr int kAsk = 28 * 24;                                   // hours in which the same request has the same answer
-constexpr int kAsked = 60;                                      // tenths of points that the word of an ally weighs who asks, and as much again for whoever is bound to him most
+constexpr int kAsked = 80;                                      // tenths of points that the word of an ally weighs who asks, and as much again for whoever is bound to him most
 
 std::string times(double r) {                                   // of what it would meet
     static const std::pair<double, const char*> all[] = {{0.3, "a quarter of"}, {0.42, "a third of"}, {0.6, "half of"}, {0.72, "two thirds of"}, {0.88, "three quarters of"}, {1.15, "about"}, {1.4, "a quarter more than"}, {1.75, "one and a half times"}, {2.5, "twice"}, {3.5, "three times"}};
@@ -202,7 +202,7 @@ std::string Campaign::because(const Push& p, bool attacks) const {
         add(p.u.chance, brings + times(odds) + meets);
         add(p.p.own + 1, "it wants its land back"), add(p.p.claim, "it claims land of " + foe), add(p.p.asked, "it has been asked to");
         if (p.help) add(p.p.relief, "it wants to relieve " + the(nations[p.help].name));
-        add(p.p.window, "much of " + foe + "'s army is bound elsewhere");
+        add(p.p.window, "much of " + foe + (foe.ends_with("s") ? "'" : "'s") + " army is bound elsewhere");
         add(-p.p.time, "waiting would make " + foe + " stronger");
         if (p.u.all() < 600 && l.empty()) add(30, "its government wants it all the same");
         if (l.empty()) add(30, "it wants to end the war and not to wait");
@@ -309,7 +309,7 @@ void Campaign::calledOff(const Resolve& r, const std::string& why) {
 
 // Once a week, each country on its own day; what is under way is looked at every day.
 void Campaign::offensives() {
-    if (!cabinets) return;
+    if (!cabinets || !attacksAll) return;
     std::erase_if(rested, [&](auto& r) { return hour >= r.until; });
     answerAttacks();
     const std::vector<int> all = at_war_;
@@ -371,7 +371,7 @@ void Campaign::partners(uint8_t n, uint8_t foe) {
 
 // Armies that attack because a war began so, or a plan of peace says so, are looked at like those of a resolve: they stop for the same reasons.
 void Campaign::adopt(uint8_t n) {
-    for (int o : at_war_) if (const auto foe = uint8_t(o); enemies(n, foe) && !nations[foe].fallen && std::none_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && r.begun >= 0 && (r.foe == foe || (r.against >> foe & 1)); }) && attacking(n, foe)) {
+    for (int o : at_war_) if (const auto foe = uint8_t(o); enemies(n, foe) && !nations[foe].fallen && std::none_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && (r.foe == foe || (r.against >> foe & 1)); }) && attacking(n, foe)) {
         Resolve r;
         r.nation = n, r.foe = foe, r.against = 1ull << foe, r.hour = r.begun = hour, r.row = -1;
         const auto s = stretches(n, 0, foe);
@@ -389,7 +389,7 @@ bool Campaign::stopsNow(Resolve& r, bool today, std::string& why) {
         const Push p = offensive(n, r.foe, r.with, r.asked);
         if (!p) { why = "there is no front any more on which it could"; return true; }
         if (p.u.all() >= kKeeps) {                              // the front has moved meanwhile: there, where it is thinnest today
-            if (hour >= r.hour && ground->apart(p.s.place, r.place) <= kStretch) r.place = p.s.place, r.goal = p.s.goal;
+            if (hour >= r.hour && (!enemies(n, owner[size_t(r.place)]) || (!r.asked && !p.s.settled)) && ground->apart(p.s.place, r.place) <= kStretch) r.place = p.s.place, r.goal = p.s.goal;
             return false;
         }
         why = because(p, false);
@@ -440,14 +440,16 @@ bool Campaign::mayAsk(uint8_t ally, std::string* why) const {
     if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is nobody to ask.");
     for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " has answered that on " + dateOf(a.heard / 24) + ", and says the same now."); }
     for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " attacks already." : city(ally) + " means to attack about " + dateOf(r.hour / 24) + " in any case.");
-    return !stretches(ally).empty() || no("It has no front with our enemy.");
+    if (!stretches(ally).empty()) return true;
+    const Overseas* f = force(ally, player);
+    return no(f && f->hq >= 0 && !under_[size_t(f->hq)].empty() ? "Its army here has no enemy before it. It can attack when it has a stretch of our front with him." : "It has no front with our enemy.");
 }
 bool Campaign::askAttack(uint8_t ally, int32_t by, std::string* why) {
     if (!mayAsk(ally, why)) return false;
     if (by < hour + 48) { if (why) *why = "That is too soon."; return false; }
     std::erase_if(appeals, [&](auto& a) { return a.ally == ally; });
     Appeal a;
-    a.ally = ally, a.by = by, a.due = hour + 48, appeals.push_back(a);
+    a.ally = ally, a.by = by, a.due = hour + 30, appeals.push_back(a);
     return true;
 }
 

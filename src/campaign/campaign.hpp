@@ -712,6 +712,7 @@ public:
         states::Urge u;
         explicit operator bool() const { return s.place >= 0; }
     };
+    bool big(const Unit& u) const;                              // a division, and no brigade
     std::vector<Stretch> stretches(uint8_t nation, uint64_t with = 0, uint8_t only = 0) const;
     Push offensive(uint8_t nation, uint8_t only = 0, uint64_t with = 0, int asked = 0) const;
     std::string because(const Push& p, bool attacks) const;     // why it does, or does not: one sentence without its full stop, "it would bring half of what it would meet there and ..."
@@ -743,6 +744,7 @@ public:
     // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
     // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
+    static inline bool attacksAll = true;                        // offensive.cpp: false: nobody goes over to the attack in a war that is on, and nobody stops. Set by out/test_offensive alone, to see what hangs on it
     const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
     // front.cpp
     Border border(uint8_t nation, uint64_t against) const;
@@ -1200,7 +1202,6 @@ private:
     double potential(const Unit& u) const;
     bool tied(int hq, uint8_t foe) const;                       // it has a front of its own against somebody else
     void resolved();                                            // daily: what governments have resolved, its armies, its day, and its end: resolve.cpp
-    bool big(const Unit& u) const;
     void offensives(), partners(uint8_t nation, uint8_t foe), adopt(uint8_t nation), suggest(const Push& p), answerAttacks();         // offensive.cpp
     bool set(const Push& p, int32_t when, uint64_t with, bool onlyWith = false);
     bool gatherHere(Resolve& r, bool settled), stopsNow(Resolve& r, bool today, std::string& why), goesNow(Resolve& r), waitedLong(const Resolve& r) const;

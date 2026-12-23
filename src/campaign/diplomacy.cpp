@@ -146,6 +146,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
             if (push.u.all() >= 500) l.push_back({own ? "We could attack " + where + ". " + c.mine(why) + "." : "It thinks of an attack " + where + ": " + why + ".", 1});
             else l.push_back({own ? "Our staff advises against it. " + upper(where) + " " + c.mine(why).replace(0, 1, 1, char(std::tolower(static_cast<unsigned char>(c.mine(why)[0])))) + "." : "It does not think of one. " + upper(where) + " " + why + ".", 0});
         }
+        if (std::string no; l.empty() && !own && !c.mayAsk(n, &no)) l.push_back({no, 0});
         for (auto& a : c.appeals) if (a.ally == n && !a.said.empty() && c.hour < a.again) l.push_back({"On " + shortDay(a.heard / 24) + " " + a.said, 0});
         part("An attack", l);
     }

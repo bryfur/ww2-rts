@@ -222,6 +222,33 @@ ground is its own again. A demonstration that has cost one man in 200 goes no fu
 
 France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. Such an order still opens a campaign, and since no army has a goal over the sea any more it goes on to its end. When Germany comes by itself: prewar.md, 5.6a.
 
+### Everybody may attack (`offensive.cpp`, `test_offensive`)
+
+Until 23 December 2026 only Germany could go over to the attack in a war that was on, and only against France. An army that holds never crosses a border, so nobody could turn a war: not France, not Poland, not whoever joined one. Now every government at war weighs an attack, once a week, by the same sum. No country, date or place stands in it. A way
+through neutral countries is politics and stays an act of the government (prewar.md, 5.6a).
+
+- **What a staff sees** (`stretches()`): every square of the enemy's that touches one of ours and that supplies reach; of those the four thinnest, 320 km apart. There: what it would bring (four fifths of all who can walk there and are not before another enemy, half of those on another part of the same front, no more than find room: two and a half divisions for 8 km), and what it would meet (three times what stands within 40 km with ground,
+  trenches, works and a great river; three tenths of the others who can come; a tenth of those who are bound before somebody else). A staff that overrates others (`sees`) does so here too. Works with nobody in them count a third.
+- **What its government makes of it** (`offensive()`, `States::offensive()`), in points; at 60 it is one week in two, at 50 one in eight, at 40 one in fifty:
+
+| Term | What it is | Size |
+|---|---|---|
+| aim | `attack` in `data/states/powers.tsv`: how much its staff would rather attack than wait | 0 to 21 |
+| want | as for every attack of a state, 12.5; its own land in his hands 10 to 25; a friend hard pressed, by its word, up to 20; land it claims 8; an ally asks, up to 16 | |
+| chance | 20 for each time it is twice as strong; bad odds weigh less with whoever is told little of a risk (`bold`) | -40 to +30 |
+| its divisions, the railways there | half a point for each hundredth missing; up to 20 | |
+| season | as in the west of 1940; but a short way needs no whole summer once the ground is dry | -15 to +10 |
+| time | better or worse in five months; how much of him is bound elsewhere today; the blockade, on whoever has not the sea | up to 8, 15, 20 |
+| burden | he attacks here himself with divisions that are still fresh, up to 30; another attack of its own 15; the way through neutrals is better 40; too worn to get to the first great place beyond, up to 15 | |
+
+- **What is ordered.** `set()` tells off the armies near the place, as many as it takes and never all; against works and trenches it takes 16 to 28 days, against somebody who is still on the move six. On the day it is weighed once more: below 30 points it is called off. It stops when for three days those before it are nearly twice as strong or its divisions have less than 40 in 100 of their strength, or when for two weeks nothing speaks for it any more; then not
+  again for three weeks. Armies that attack because a war began so stop for the same reasons (`adopt()`).
+- **Allies.** Whoever stands beside one who has resolved it, and would do well by it, goes on the same day; two who would not go alone may go together; and whoever sees a friend attack, the player too, counts him in. An expeditionary force goes with it (`beside()` in `allies.cpp`).
+- **The player** is told by an ally that he means to attack, where, about when and why, or that together it would do (`suggest()`); his own staff says once in four weeks where he could. Nobody moves an army of his. He can ask any ally with a front before our enemy to attack by a day ("What we can do" on that country's page; `askAttack()`): yes with day and place, yes if we go too, or no with the reason. Who said that he goes with us stands ready for ten days, and then does not.
+- **One sentence** (`because()`) is made of the two heaviest terms and of nothing else. It stands on the page of his own country and of each ally at war, never of an enemy.
+- **Measured**, one war each and no more (seed 2; nobody at the table): 1 September to 1 December 1939: no attack is resolved in the west; France's sum is 40 points at the most, on 15 September, and -15 to -32 from October on; Warsaw on day 26, Poland's end on day 32, 39,900 Germans dead and wounded in it. Prepared positions: `out/test_offensive weak|poland|italy|paris|london|ask`, some ten to fifty seconds each.
+- **Not measured:** how whole wars change: when the west is attacked, how often France holds, the Soviet Union against Finland and Germany. All sizes are ours, and guesses. In the save the resolves have new fields, and part 12 is what was asked, stopped or said.
+
 ### What a general staff does with the armies it can miss (`general.cpp`, `test_general`)
 
 France began with seventy divisions behind the works of Lorraine and eleven on the 300 km from Montmédy to the sea, and there they stayed all winter: no staff covered a border with a neutral country, and nobody sent a reserve when a front was broken.
@@ -264,7 +291,7 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
 - **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
 - **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
   that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
-- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, (8: allies), the general staffs 9, waits 1, in this order; any other byte there refuses the file.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, allies 8, the general staffs 9, dealings 10, designs 11, attacks 12, waits 1, the 8 after the 9; any other byte there refuses the file.
 
 ## Agreement with the company battle
 

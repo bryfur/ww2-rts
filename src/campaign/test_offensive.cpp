@@ -1,5 +1,5 @@
 // Everybody may attack (offensive.cpp): small prepared positions, and what the governments make of them. Needs the map: WW2_DATA. Each takes some seconds; none is more than some weeks of war.
-//   test_offensive [weak|paris|italy|poland|ask|all] [DAYS] [SEED]
+//   test_offensive [weak|paris|italy|poland|london|ask|all] [DAYS] [SEED]
 //   test_offensive winter|west [DAYS] [SEED]      not in `all`: the first ninety days with nobody at the table, half a minute; the attack in the west, begun by hand in May 1940 with the armies of October
 #include "campaign.hpp"
 #include "chancellery.hpp"
@@ -28,6 +28,7 @@ struct Told { size_t at = 0; void operator()(const Campaign& c) { for (; at < c.
 int main(int argc, char** argv) {
     const char *data = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
     const std::string at = data ? data : std::string(home ? home : ".") + "/ww2-data", what = argc > 1 ? argv[1] : "all";
+    Campaign::attacksAll = !std::getenv("NOBODY");
     const int days = argc > 2 ? atoi(argv[2]) : 0, seed = argc > 3 ? atoi(argv[3]) : 2;
     map::World world;
     std::string error;
@@ -49,16 +50,17 @@ int main(int argc, char** argv) {
     auto lonlat = [&](int c, double& lon, double& lat) { map::unproject(g.mapX(c), g.mapY(c), lon, lat); };
 
     // The army is in Poland, and the west is thin: as it was, and with a third of what stood there.
+    int usual = -999, thin = -999;
     if (what == "all" || what == "weak") for (const bool weak : {false, true}) {
         Campaign c = begin("", 5);
         const uint8_t de = id(c, "Germany"), fr = id(c, "France");
         printf("--- %s\n", weak ? "a weak German west" : "the German west as it was");
-        const auto before = c.offensive(fr);
         if (weak) for (auto& u : c.units) if (u.nation == de && u.inField()) { double lon, lat; lonlat(u.cell, lon, lat); if (lon < 9) u.men /= 3, u.guns = int16_t(u.guns / 3); }
-        const auto now = c.offensive(fr);
-        if (weak) check(now.u.all() >= before.u.all() + 50 && now.u.all() >= 450, "France weighs it seriously: points", now.u.all() / 10.0);
         Told h{c.events.size()};
-        run(c, days ? days : 21, h, fr);
+        int most = -999;                                        // of points, while the German army is in Poland
+        for (int k = 0; k < (days ? days : 21); k += 7) most = std::max(most, c.offensive(fr).u.all()), run(c, 7, h, fr);
+        (weak ? thin : usual) = most;
+        if (weak) check(thin >= 450 && thin >= usual + 50, "France weighs it seriously: points at the most, of 60 for even chances in a week; " + std::to_string(usual / 10) + " as it was", thin / 10.0);
         printf("      squares of Germany in French hands: %d; French dead and wounded %d\n", taken(c, fr, de), c.nations[fr].dead);
     }
     // Germany is beaten in Poland: its armies there are at a quarter, and worn.
@@ -95,13 +97,20 @@ int main(int argc, char** argv) {
     if (what == "west") {
         Campaign c = begin("", 45);
         const uint8_t de = id(c, "Germany"), fr = id(c, "France"), be = id(c, "Belgium"), nl = id(c, "Netherlands"), lu = id(c, "Luxembourg");
-        c.hour = calendar::dayOf(1940, 5, 10) * 24;
+        c.hour = calendar::dayOf(1940, 4, 20) * 24;
         for (uint8_t n : {be, nl}) c.callUp(n, 9);
+        if (std::getenv("STRONG")) for (auto& u : c.units) if (u.nation == de) u.experience = int16_t(std::min(950, u.experience + 300)), u.spent = u.fatigue = 0;       // a winter at school, which the others have not had
         Resolve r;
         const auto p = c.prospect(de);
-        r.nation = de, r.foe = fr, r.around = true, r.against = 1ull << be | 1ull << nl | 1ull << lu, r.row = c.cabinets.data->row("west"), r.hour = c.hour + 10 * 24, r.place = p.gap;
+        r.nation = de, r.foe = fr, r.around = true, r.against = 1ull << be | 1ull << nl | 1ull << lu, r.row = c.cabinets.data->row("west"), r.hour = c.hour + 40, r.place = p.gap;
         c.resolves.push_back(r);
-        for (int h = 0; h < 10 * 24; ++h) c.resolves[0].hour = std::max(r.hour, c.hour + 1), c.step();
+        for (int h = 0; h < 25 * 24; ++h) {                     // four weeks of trains: the day is put off each morning, for no government stands behind this one
+            if (h % 24 == 8) { for (auto& d : c.deployments) if (d.nation == de && d.hour >= 0) d.hour += 24; for (auto& q : c.resolves) if (q.nation == de) q.hour += 24; }
+            c.step();
+        }
+        for (uint8_t n : {de, fr, be, nl, id(c, "United Kingdom")}) { int many = 0; double men = 0, arms = 0; for (auto& u : c.units) if (u.nation == n && c.big(u) && field(c, u) && u.cell >= 0) { double lon, lat; lonlat(u.cell, lon, lat); if (n != de || lon < 9.5) ++many, men += u.men, arms += u.experience; } printf("      %s: %d divisions there, %.0f men each, schooled %.0f\n", c.nations[n].name.c_str(), many, men / std::max(1, many), arms / std::max(1, many)); }
+        for (auto& d : c.deployments) if (d.nation == de) printf("      %zu German armies for %d\n", d.hqs.size(), d.hour);
+        printf("      by %s\n", p.gap >= 0 ? c.place(p.gap).c_str() : "-");
         for (uint8_t n : {be, nl, lu}) c.declare(de, n);
         Told h{c.events.size()};
         for (int k = 0; k < (days ? days : 35); k += 7) {
@@ -126,6 +135,49 @@ int main(int argc, char** argv) {
         bool ever = false;
         for (int k = 0; k < (days ? days : 28); k += 7) run(c, 7, h, it), ever |= resolved(c, it, yu);
         printf("      Italy attacks: %d; squares of Yugoslavia in Italian hands %d, of Italy in Yugoslav hands %d; dead and wounded %d and %d\n", ever, taken(c, it, yu), taken(c, yu, it), c.nations[it].dead, c.nations[yu].dead);
+    }
+    // As France, in spring, with a thin German line: London is asked, says yes if we go too, waits, and goes with us; or does not, when nobody goes.
+    if (what == "all" || what == "london") {
+        Campaign c = begin("France", 50);
+        const uint8_t de = id(c, "Germany"), fr = id(c, "France"), gb = id(c, "United Kingdom");
+        printf("--- London is asked\n");
+        std::string no;
+        c.mayAsk(gb, &no), printf("      where it stands: %s\n", no.c_str());
+        double x, y;
+        map::project(6.35, 49.45, x, y);                        // it is given the front by the Moselle
+        const auto ends = c.around(gb, g.cellAt(x, y));
+        check(ends.size() == 2 && c.beg(gb, Overseas::Place, ends[0], ends[1]), "it is given a stretch before the enemy", 1);
+        for (int k = 0; k < 14 * 24; ++k) c.step();
+        c.hour = calendar::dayOf(1940, 5, 2) * 24;
+        for (auto& u : c.units) if (u.nation == de && field(c, u)) u.men /= 6, u.tanks /= 6, u.guns = int16_t(u.guns / 6), u.experience = 300;
+        c.step();
+        Told h{c.events.size()};
+        show(c, gb), show(c, fr);
+        std::string why;
+        const bool may = undertake(c, "attack:" + std::to_string(int(gb)) + ":21", &why);
+        check(may, "London can be asked " + why, may);
+        for (int k = 0; k < 72; ++k) c.step();
+        h(c);
+        const Appeal a = c.appeals.empty() ? Appeal{} : c.appeals[0];
+        check(!a.said.empty() && a.due < 0, "and answers in two days: " + a.said, 1);
+        const bool yes = resolved(c, gb, de);
+        Campaign idle = c;
+        for (int k = 0; k < 40 * 24; ++k) {                     // the French go on the day
+            if (k == 20 * 24) for (auto& q : c.hqs) if (q.nation == fr && q.level == 2 && q.stance == Stance::Hold && q.cell >= 0) { double lon, lat; lonlat(q.cell, lon, lat); if (lon > 3 && lat > 48.5) q.stance = Stance::Attack, q.until = c.hour; }
+            c.step();
+            if (k % 240 == 0) show(c, gb);
+        }
+        h(c);
+        const bool went = std::any_of(c.events.begin(), c.events.end(), [&](const Event& e) { return e.nation == gb && e.text.find("goes over to the attack") != std::string::npos; });
+        check(!yes || went, "it said yes and goes when we go", went);
+        printf("--- and we do nothing\n");
+        Told i{idle.events.size()};
+        for (int k = 0; k < 40 * 24; ++k) idle.step();
+        i(idle);
+        for (auto& part : country(idle, gb).parts) for (auto& l : part.lines) if (part.head == "An attack") printf("      page: %s\n", l.text.c_str());
+        int mine = 0;
+        for (auto& q : idle.hqs) mine += q.nation == fr && q.level == 2 && q.stance == Stance::Attack && !q.runs;
+        check(!mine, "and no army of ours was sent by anybody", mine);
     }
     // Before Paris stands a German army that has fought for weeks.
     if (what == "all" || what == "paris" || what == "ask") {

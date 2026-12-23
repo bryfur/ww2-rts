@@ -474,7 +474,7 @@ It is the same for every war of a government, from 1936 too, and for every act t
 
 **What the staff can spare.** Armies with another enemy before them (within 320 km by land, and no friend of the first) do not count for the west, nor half of what that enemy has if fewer stand there. A Soviet Union that goes to war with Germany in the winter takes nine points off.
 
-A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
+The way straight over the common border is no act of the German state any more: since 23 December 2026 it is an ordinary case of the rule for everybody (docs/campaign.md, "Everybody may attack"), which takes 40 points off while the way through Belgium is better.
 
 **With nobody at the table** (France led by its staffs, governments and general staffs everywhere; commit 83a0f3ec, seeds 201 to 208, 340 days, to 5 August 1940):
 

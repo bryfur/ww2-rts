@@ -4,7 +4,7 @@ shot ui1
 # From the list to one company; order by the right button, hold by key, release by key.
 click @row:II./Panzer_36
 click @company:5./Pz_36
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 expect order 5./Pz 36: move
 refuse order 6./Pz 36
 clear
@@ -14,18 +14,18 @@ key l
 expect release 5./Pz 36
 clear
 # The right button held down moves the map and gives no order.
-drag @place:Walenczów @place:Popowice 3
-drag @place:Popowice @place:Walenczów 3
+drag @place:Wilkowiecko @place:Popowice 3
+drag @place:Popowice @place:Wilkowiecko 3
 refuse order
 key Escape
 # On the map a click finds the company, or the battalion if it shares a counter; a double click takes the battalion.
 click @unit:8./Pz_36
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 expect order 8./Pz 36: move
 double @unit:8./Pz_36
 clear
 click @button:Attack
-click @place:Walenczów
+click @place:Wilkowiecko
 expect order 8./Pz 36: assault
 expect order 5./Pz 36: assault
 shot ui2
@@ -36,22 +36,22 @@ key ctrl+1
 keydown shift
 click @row:II./Panzer_35
 keyup shift
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 expect order 1./Pz 35: move
 expect order 5./Pz 35: move
 clear
 keydown shift
 click @row:II./Panzer_35
 keyup shift
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 expect order 1./Pz 35: move
 refuse order 5./Pz 35
 clear
 key Escape
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 refuse order
 key shift+1
-click @place:Walenczów 3
+click @place:Wilkowiecko 3
 expect order 1./Pz 35: move
 clear
 # The plan of II./Panzer 36: drag its objective, change the hour, approve; the companies are its own again.

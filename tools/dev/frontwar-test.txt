@@ -11,19 +11,21 @@ keydown shift
 click @army:Army_Łódź
 keyup shift
 wait 0.4
-key z
-stroke 18.1:51.7 18.6:50.9 18.75:50.2 18.9:49.5
+# With C, for a line along the front is the front.
+key c
+stroke 557 247 592 290 592 345 628 415 585 445 543 475 548 530 575 590 625 597
+expect painted: front, 2 armies
 wait 0.3
-shot war0
+shot frontwar0
 key Return
 wait 0.3
 key 4
 key space
 days 24:00
-shot war1
+shot frontwar1
 days 48:00
-shot war2
+shot frontwar2
 days 96:00
-shot war3
+shot frontwar3
 days 144:00
-shot war4
+shot frontwar4

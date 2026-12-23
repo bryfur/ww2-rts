@@ -168,13 +168,16 @@ private:
     std::map<int, Directive> pencils_;
     // brush.cpp: orders painted for all armies in hand
     struct Share { int hq = -1; double from = 0, to = 0; Directive order; };        // of a stroke, and what it became for that army
-    struct Painted { Stroke::Kind kind = Stroke::Goal; std::vector<Spot> line; std::vector<Share> parts; std::string say = {}, why = {}; };      // say: for the pointer; why: what is wrong with it
+    struct Painted { Stroke::Kind kind = Stroke::Goal; std::vector<Spot> line; std::vector<Share> parts; std::string say = {}, why = {}; int joins = -1; };      // say: for the pointer; why: what is wrong with it
     std::vector<Corps> inHand(const app::Game&) const;
     Field field(const app::Game&) const;
     Painted propose(const app::Game&, const std::vector<Spot>& raw, bool holds, double metresPerPixel) const;
     // front.cpp: Z, a front that is theirs from then on, wherever it moves
     Painted proposeFront(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;
+    bool onFront(const app::Game&, const std::vector<Spot>& raw) const;
     Painted meaning(const app::Game&, const std::vector<Spot>& raw, double metresPerPixel) const;       // of the stroke with the tool in hand
+    void catchUp(const app::Game&, int hq, Directive&);
+    std::map<int, std::pair<int, Directive>> joins_;           // whose front an army in hand is to share, and as it was then
     const campaign::FrontView& frontOf(const app::Game&, int hq);
     void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&);
     std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
@@ -182,7 +185,7 @@ private:
     int32_t frontsOf_ = -1;
     void remember();                                            // before a pencil mark is made or rubbed out
     bool undo();
-    void paintBegin(app::Game&, Spot), paintOn(app::View&, app::Game&, Spot), paintEnd(app::Game&);
+    void paintBegin(app::View&, app::Game&, Spot), paintOn(app::View&, app::Game&, Spot), paintEnd(app::Game&);
     bool signHand(app::Game&), dropHand(const app::Game&);
     std::string stretch(const app::Game&, const Painted&) const;        // "Attack to the line from Lodz to Tarnow."
     const Painted* paintedFor(const app::Game&, int hq) const;

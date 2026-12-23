@@ -124,7 +124,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
-    pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
+    joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = false, couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
@@ -177,6 +177,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         n.mark = 1, kind = OrderDone;
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
         break;
+    case Event::Front: n.mark = 2, told = true; break;          // campaign/front.cpp: a hole, a pocket, or no front any more
     case Event::Asks:
         if (c.waits && e.weight == 0) return;                   // it only waits: the slip says so
         if (c.waits) { if (t.find(" has reached ") != std::string::npos) n.mark = 1, g.report("slip: " + t); break; }        // orders.cpp lays it before him
@@ -310,7 +311,7 @@ int Ui::counterAt(const app::Game& g, float x, float y) const {
 bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
     if (tool_ == Tool::WarAttack || tool_ == Tool::WarLine || tool_ == Tool::WarFront) {   // with a tool in hand both buttons paint
         Spot at;
-        if (!drawing_ && v.pick(x, y, at.x, at.y)) paintBegin(g, at);
+        if (!drawing_ && v.pick(x, y, at.x, at.y)) paintBegin(v, g, at);
         return true;
     }
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
@@ -415,7 +416,11 @@ bool Ui::letGo(app::Game& g) {                                  // back to their
         if (c.airHqs[size_t(h)].held) c.releaseAir(h), g.report("air " + c.airHqs[size_t(h)].name + ": released");
         return true;
     }
-    for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.hqs[size_t(k - kStaff)].held) c.releaseHq(k - kStaff), pencils_.erase(k - kStaff), any = true, g.report("directive " + c.hqs[size_t(k - kStaff)].name + ": released");
+    auto let = [&](int h) { if (c.hqs[size_t(h)].held) c.releaseHq(h), pencils_.erase(h), any = true, g.report("directive " + c.hqs[size_t(h)].name + ": released"); };
+    for (int k : g.formations) if (k >= kStaff && commanded(g, k)) {
+        let(k - kStaff);
+        if (c.hqs[size_t(k - kStaff)].level > 2) for (auto& w : inHand(g)) for (int up = c.hqs[size_t(w.hq)].parent, n = 0; up >= 0 && n < 8; up = c.hqs[size_t(up)].parent, ++n) if (up == k - kStaff) { let(w.hq); break; }      // a group has given it to its armies
+    }
     for (int k : g.formations) for (int i : k < kStaff ? std::vector<int>{k} : under(g, k - kStaff))
         if (commanded(g, i) && c.units[size_t(i)].held) c.release(i), any = true, g.report("division " + c.units[size_t(i)].name + ": released");
     return any;
@@ -514,7 +519,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         const int single = openHq(g);
         // One slip for all in hand, also when it is one army with loose divisions beside it. A mark of the staff above them has the slip of that staff, or nothing could sign or drop it.
         if (single < 0 && hand.size() == 1) handSheet(p, g);
-        else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq); }))) handSheet(p, g);
+        else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
         brushStrip(p, g), askSheet(p, g), poolSheet(p, g);
         airSheet(p, g), flightSheet(p, g);
@@ -749,7 +754,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     const bool led = !one && g.formations.size() == 1 && first >= kStaff;
     if (led) {                                                  // a headquarters gets its orders on the slip opposite
-        const bool mine = c.hqs[size_t(first - kStaff)].held || held;
+        bool mine = c.hqs[size_t(first - kStaff)].held || held;
+        if (c.hqs[size_t(first - kStaff)].level > 2) for (auto& w : inHand(g)) mine |= c.hqs[size_t(w.hq)].held;
         button(p, {r - 80 * s, y0 + h - 34 * s, r, y0 + h - 11 * s}, "Release", 'l', false, mine ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
         return;
     }

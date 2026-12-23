@@ -100,6 +100,12 @@ Reply Campaign::order(int i, Mission m, int cell) {
     u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives), u.nextTold = true;
     return r;
 }
+// Its post waits for it, as when he sends it on foot: it goes back when he lets it go.
+Reply Campaign::byRail(int i, int cell) {
+    const Reply r = entrain(i, cell);
+    if (r && units[size_t(i)].post >= 0) units[size_t(i)].held = true;
+    return r;
+}
 void Campaign::release(int i) {
     if (i < 0 || size_t(i) >= units.size()) return;
     Unit& u = units[size_t(i)];
@@ -173,6 +179,13 @@ Reply Campaign::direct(int h, const Directive& d) {
     Hq& q = hqs[size_t(h)];
     if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
+    if (d.against) q.options.clear();
+    // A front of his takes it out of what his country was gathering elsewhere.
+    if (d.against) for (auto& a : deployments) for (size_t k = a.hqs.size(); k-- > 0;) if (a.hqs[k] == h) {
+        a.hqs.erase(a.hqs.begin() + long(k));
+        if (k < a.place.size()) a.place.erase(a.place.begin() + long(k));
+        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.train == Rail::None) u.detached = 0;
+    }
     if (waits && q.nation == player) q.leave = Hq::Unsaid, q.asked = std::max(q.asked, hour), begun(q, r.march ? (r.arrives + r.march + 23) / 24 : 0);
     return r;
 }
@@ -202,8 +215,15 @@ Answer Campaign::assign(int i, int h) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
-    // Another front, or none: the posts of the old one are given up.
-    if (const bool same = q.runs && q.running.against == q.order.against && q.running.from == q.order.from && q.running.to == q.order.to; !same && size_t(h) < under_.size()) for (int i : under_[size_t(h)]) units[size_t(i)].post = -1, units[size_t(i)].spare = false;
+    // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
+    if (size_t(h) < under_.size()) {
+        std::vector<int32_t> line;
+        if (q.runs && painted(q) && q.order.stance == Stance::Hold && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
+        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.post >= 0 || u.spare) {
+            const int most = u.spare ? 8 : 1;
+            if (std::none_of(line.begin(), line.end(), [&](int32_t c) { return ground->apart(c, u.post) <= most; })) u.post = -1, u.spare = false;
+        }
+    }
     q.orderIn = -1, q.runs = true, q.running = q.order, q.stance = q.order.stance, q.legs.clear(), q.leg = 0, q.until = hour, q.hold = hour, q.plan = Hq::None, q.objective = -1;
     if (q.stance == Stance::Attack) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});

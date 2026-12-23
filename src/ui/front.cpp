@@ -33,42 +33,58 @@ static double kilometres(const Campaign& c, const std::vector<std::vector<int32_
     return km;
 }
 
+// Our square nearest to a place that has a neighbour, and who he is.
+struct Near { int32_t cell = -1; uint8_t him = 0; double far = 1e18; };
+static Near beside(const Campaign& c, uint8_t me, Spot s, double reach) {
+    const Ground& r = *c.ground;
+    Near best;
+    const int n = int(reach / kCell) + 1, x0 = int((s.x - r.x0) / kCell), y0 = int((s.y - r.y0) / kCell);
+    for (int y = y0 - n; y <= y0 + n; ++y) for (int x = x0 - n; x <= x0 + n; ++x) {
+        if (x < 0 || y < 0 || x >= r.w || y >= r.h) continue;
+        const int q = y * r.w + x;
+        if (!r.land[size_t(q)] || !c.friends(me, c.owner[size_t(q)])) continue;
+        for (int d = 0; d < 8; d += 2) if (const int o = r.step(q, d); o >= 0 && r.land[size_t(o)] && c.owner[size_t(o)] && !c.friends(me, c.owner[size_t(o)])) {
+            const double far = std::hypot((r.mapX(q) + r.mapX(o)) / 2 - s.x, (r.mapY(q) + r.mapY(o)) / 2 - s.y);
+            if (far < reach && far < best.far) best = {q, c.owner[size_t(o)], far};
+        }
+    }
+    return best;
+}
+// A line drawn along the front, nowhere more than two squares from it, is the front.
+bool Ui::onFront(const app::Game& g, const std::vector<Spot>& raw) const {
+    const double all = length(raw);
+    if (raw.size() < 2 || all < 12e3) return false;
+    const int n = std::max(3, int(all / 6000));
+    int on = 0;
+    for (int i = 0; i <= n; ++i) on += beside(*g.war, g.nation, along(raw, all * i / n), 13e3).cell >= 0;
+    return on * 10 >= (n + 1) * 9;
+}
+
 // What a click or a stroke with the tool means. A front some army of ours holds already is joined as it is.
 Ui::Painted Ui::proposeFront(const app::Game& g, const std::vector<Spot>& raw, double mpp) const {
     Painted out;
     out.kind = Stroke::Front, out.line = raw;
     const Campaign& c = *g.war;
-    const Ground& r = *c.ground;
     const auto who = inHand(g);
     if (who.empty() || raw.empty()) { out.why = "Choose an army first"; return out; }
     const double all = length(raw), reach = std::clamp(26 * mpp, 26e3, 90e3);
     const uint8_t me = g.nation;
-    // Our squares that have a neighbour, and who he is; near one place.
-    struct Near { int32_t cell = -1; uint8_t him = 0; double far = 1e18; };
-    auto near = [&](Spot s) {
-        Near best;
-        const int n = int(reach / kCell) + 1, x0 = int((s.x - r.x0) / kCell), y0 = int((s.y - r.y0) / kCell);
-        for (int y = y0 - n; y <= y0 + n; ++y) for (int x = x0 - n; x <= x0 + n; ++x) {
-            if (x < 0 || y < 0 || x >= r.w || y >= r.h) continue;
-            const int q = y * r.w + x;
-            if (!r.land[size_t(q)] || !c.friends(me, c.owner[size_t(q)])) continue;
-            for (int d = 0; d < 8; d += 2) if (const int o = r.step(q, d); o >= 0 && r.land[size_t(o)] && c.owner[size_t(o)] && !c.friends(me, c.owner[size_t(o)])) {
-                const double far = std::hypot((r.mapX(q) + r.mapX(o)) / 2 - s.x, (r.mapY(q) + r.mapY(o)) / 2 - s.y);
-                if (far < reach && far < best.far) best = {q, c.owner[size_t(o)], far};
-            }
-        }
-        return best;
-    };
+    auto near = [&](Spot s) { return beside(c, me, s, reach); };
     Directive d;
     d.stance = Stance::Hold;
     if (raw.size() < 2 || all < std::max(12e3, 10 * mpp)) {
-        const Near at = near(raw[0]);
-        if (at.cell < 0) { out.why = "No border there"; return out; }
-        for (size_t h = 0; h < c.hqs.size() && !d.against; ++h) if (const Hq& q = c.hqs[h]; q.held && q.nation == me && q.order.stance == Stance::Hold && q.order.against) for (auto& p : c.stretch(me, q.order)) if (std::find(p.begin(), p.end(), at.cell) != p.end()) { d.against = q.order.against, d.from = q.order.from, d.to = q.order.to; break; }
-        if (!d.against) {
+        auto off = [&](const std::vector<int32_t>& l) { double m = 1e18; for (int32_t q : l) m = std::min(m, std::hypot(c.ground->mapX(q) - raw[0].x, c.ground->mapY(q) - raw[0].y)); return m; };
+        double best = std::clamp(14 * mpp, 16e3, 60e3);
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.held && q.nation == me && q.level <= 2 && q.order.stance == Stance::Hold && q.order.against) for (auto& p : c.stretch(me, q.order)) if (const double m = off(p); m < best) best = m, out.joins = int(h), d.against = q.order.against, d.from = q.order.from, d.to = q.order.to;
+        if (out.joins < 0) {
+            const Near at = near(raw[0]);
+            if (at.cell < 0) { out.why = "No border there"; return out; }
             d.against = c.enemies(me, at.him) ? uint64_t(c.nations[me].foes) : 1ull << at.him;
-            for (auto& p : c.border(me, d.against).pieces) if (std::find(p.begin(), p.end(), at.cell) != p.end()) d.from = p.front(), d.to = p.back();
-            if (d.from < 0) { out.why = "They are shut in there; that is no front"; return out; }
+            const Border b = c.border(me, d.against);
+            best = reach + kCell;
+            for (auto& p : b.pieces) if (const double m = off(p); m < best) best = m, d.from = p.front(), d.to = p.back();
+            for (auto& p : b.rings) if (off(p) < best) { out.why = "They are shut in there; that is no front"; return out; }
+            if (d.from < 0) { out.why = "No front there"; return out; }
         }
     } else {
         Near first, last;
@@ -82,7 +98,7 @@ Ui::Painted Ui::proposeFront(const app::Game& g, const std::vector<Spot>& raw, d
     }
     const auto pieces = c.stretch(me, d);
     if (pieces.empty()) { out.why = "No border there"; return out; }
-    if (pieces.size() == 1) d.from = pieces[0].front(), d.to = pieces[0].back();          // the same whichever way he drew it
+    if (pieces.size() == 1 && out.joins < 0) d.from = pieces[0].front(), d.to = pieces[0].back();          // the same whichever way he drew it
     const double km = kilometres(c, pieces);
     float men = 0;
     for (auto& w : who) {
@@ -91,6 +107,15 @@ Ui::Painted Ui::proposeFront(const app::Game& g, const std::vector<Spot>& raw, d
     }
     out.say = "front, " + (who.size() > 1 ? ui::say("%zu armies, ", who.size()) : std::string()) + ui::say("%d km", int(km + 0.5)) + (men > 1 ? ui::say(", a battalion for %.1f km", km / men) : "");
     return out;
+}
+
+// A front he has joined with a pencil mark may have moved since: what he signs is the front as it is held now.
+void Ui::catchUp(const app::Game& g, int hq, Directive& d) {
+    const auto it = joins_.find(hq);
+    if (it == joins_.end()) return;
+    const auto& [h, was] = it->second;
+    if (d.against && d.against == was.against && d.from == was.from && d.to == was.to && size_t(h) < g.war->hqs.size()) if (const Directive& now = g.war->hqs[size_t(h)].order; now.stance == Stance::Hold && now.against == was.against) d.from = now.from, d.to = now.to;
+    joins_.erase(it);
 }
 
 const FrontView& Ui::frontOf(const app::Game& g, int hq) {

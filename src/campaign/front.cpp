@@ -17,6 +17,7 @@ constexpr int kShort = 3;                                       // squares: a st
 constexpr int kOneIn = 4;                                       // of so many divisions of an army one is in reserve
 constexpr double kFetched = 250e3;                              // metres: from further than that no reserve is fetched to fill a hole
 constexpr int kOversea = 30;                                    // squares: whoever is further away is asked whether there is a way at all
+constexpr int kLost = 20;                                       // squares: an end of a front that would have to jump further is no longer there. The longest seen when a pocket closed in Poland was 14
 constexpr int kAside = 6;                                       // squares along the front: so far a division looks for a new place when the old one is gone
 constexpr int kShaken = 600;                                    // cohesion: whoever has been thrown out of his post gathers himself first, where he is
 constexpr int kBehind = 3;                                      // squares behind the front where it lies, 24 km
@@ -24,6 +25,14 @@ constexpr int kBehind = 3;                                      // squares behin
 float capacity(const Unit& u, const Type& t) {                  // battalions fit to fight
     const float n = t.battalions > 0 ? float(t.battalions) : float(u.start) / 900;
     return std::max(0.5f, n * float(u.men) / float(std::max(1, u.start)) * (u.cohesion < 400 ? 0.5f : 1.0f));
+}
+// How far a square is from an end of the stretch. Forward and back count little: a front that has gone a hundred kilometres ahead or back has the same flanks as
+// before, and the nearest of its squares would be somewhere else.
+double aside(const Ground& g, const Directive& d, int32_t end, int32_t cell) {
+    const double cx = g.mapX(d.to) - g.mapX(d.from), cy = g.mapY(d.to) - g.mapY(d.from), l = std::hypot(cx, cy), x = g.mapX(cell) - g.mapX(end), y = g.mapY(cell) - g.mapY(end);
+    if (l < 30e3) return std::hypot(x, y);
+    const double along = (x * cx + y * cy) / l, ahead = (x * cy - y * cx) / l;
+    return std::hypot(along, 0.3 * ahead);
 }
 bool alike(const Directive& a, const Directive& b) { return a.against == b.against && a.from == b.from && a.to == b.to; }
 std::string near(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? place : "at " + place; }      // "north of Radom", "at Radom"
@@ -93,10 +102,10 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
     size_t a = 0, b = 0;
     double x = 1e18, y = 1e18;
     for (size_t p = 0; p < pieces.size(); ++p) for (size_t k = 0; k < pieces[p].size(); ++k) {
-        if (const double m = ground->metres(pieces[p][k], d.from); m < x) x = m, pa = int(p), a = k;
-        if (const double m = ground->metres(pieces[p][k], d.to); m < y) y = m, pb = int(p), b = k;
+        if (ground->apart(pieces[p][k], d.from) <= kLost) if (const double m = aside(*ground, d, d.from, pieces[p][k]); m < x) x = m, pa = int(p), a = k;
+        if (ground->apart(pieces[p][k], d.to) <= kLost) if (const double m = aside(*ground, d, d.to, pieces[p][k]); m < y) y = m, pb = int(p), b = k;
     }
-    if (pa < 0) return {};
+    if (pa < 0 && pb < 0) return {};                            // such a front is no more: another one far away is not the same
     if (pa == pb) {
         if (a > b) std::swap(a, b);
         return {{pieces[size_t(pa)].begin() + long(a), pieces[size_t(pa)].begin() + long(b) + 1}};
@@ -105,10 +114,18 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
     auto part = [&](const std::vector<int32_t>& l, size_t k, int32_t other) {
         return ground->metres(l.front(), other) < ground->metres(l.back(), other) ? std::vector<int32_t>(l.begin(), l.begin() + long(k) + 1) : std::vector<int32_t>(l.begin() + long(k), l.end());
     };
-    return {part(pieces[size_t(pa)], a, d.to), part(pieces[size_t(pb)], b, d.from)};
+    std::vector<std::vector<int32_t>> out;                      // one end may be gone: then as far as it goes
+    if (pa >= 0) out.push_back(part(pieces[size_t(pa)], a, d.to));
+    if (pb >= 0) out.push_back(part(pieces[size_t(pb)], b, d.from));
+    return out;
 }
 
 bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && q.running.against; }
+
+bool Campaign::mans(int h, const Unit& u) const {
+    for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (hqs[size_t(k)].runs) return false;        // that corps has its own order, or counts for itself
+    return !u.dismissed && !types[size_t(u.type)].local;
+}
 
 // Who answers for which squares, by the posts that have been given: the limit between two neighbours lies where each has as much for what he has.
 FrontView Campaign::shared(const std::vector<int>& staffs) const {
@@ -123,7 +140,7 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
     std::vector<std::vector<Post>> on(v.pieces.size());
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         const Unit& u = units[size_t(i)];
-        if (u.gone_() || u.held || u.post < 0) continue;
+        if (!u.inField() || u.held || u.post < 0 || u.train != Rail::None || hour < u.detached || !mans(h, u)) continue;
         if (u.spare) { v.reserve.push_back(i); continue; }
         int piece = -1;
         size_t at_ = 0;
@@ -154,7 +171,7 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
             }
             const float km = begin <= end ? (until[size_t(end) + 1] - until[size_t(begin)]) * 8 : 0.0f;          // as much as so many of open country
             v.need += km, v.men += here[k].men;
-            v.parts.push_back({here[k].unit, int(p), begin, end, km / here[k].men, here[k].men});
+            v.parts.push_back({here[k].unit, int(p), std::min(begin, int(line.size()) - 1), end, km / here[k].men, here[k].men});
             begin = std::max(begin, end + 1);
         }
     }
@@ -179,6 +196,32 @@ void Campaign::fronts() {
     }
 }
 
+// The country behind it has fallen, or been joined to ours: they halt where they are and wait for something else to do.
+void Campaign::leaveFront(const std::vector<int>& staffs) {
+    std::string who;
+    for (size_t k = 0; k < staffs.size(); ++k) {
+        Hq& q = hqs[size_t(staffs[k])];
+        who += (!k ? "" : k + 1 == staffs.size() ? " and " : ", ") + q.name;
+        for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; u.post >= 0 || u.spare) {
+            u.post = -1, u.spare = false;
+            if (!u.held && u.inField() && u.train == Rail::None && u.state != State::Mobilising) send(u, Mission::Hold, u.cell, 2, true);
+        }
+        if (waits && q.nation == player) {                      // waits.cpp: it has no word of his any more, and asks for one. What he has signed meanwhile stays on the wire
+            if (q.orderIn >= 0) { q.runs = false; continue; }
+            releaseHq(staffs[k]), q.leave = Hq::Unsaid;
+            come(staffs[k], Hq::Reached, q.name + " has no front any more, and waits for your orders.");
+            continue;
+        }
+        Directive d;
+        d.stance = Stance::Halt;
+        if (q.orderIn < 0) q.order = d;
+        q.running = d, q.stance = Stance::Halt, q.plan = Hq::None, q.objective = -1, q.until = hour;
+    }
+    const Hq& q = hqs[size_t(staffs[0])];
+    if (waits && q.nation == player) return;
+    say(Event::Front, q.nation, q.cell, 2, "There is no front any more for " + who + (staffs.size() > 1 ? ": they halt" : ": it halts"), true).hq = staffs[0];
+}
+
 void Campaign::man(const std::vector<int>& staffs) {
     const Ground& g = *ground;
     const uint8_t me = hqs[size_t(staffs[0])].nation;
@@ -186,14 +229,14 @@ void Campaign::man(const std::vector<int>& staffs) {
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
     if (hqs[size_t(staffs[0])].plan == Hq::None) hqs[size_t(staffs[0])].score = 0;
     for (int h : staffs) hqs[size_t(h)].plan = Hq::Line, hqs[size_t(h)].until = hour + 6;
-    if (line.empty()) return;                                   // no such border: they stay where they are
+    if (line.empty()) return leaveFront(staffs);                // no such border any more
     auto nearest = [&](int cell) { size_t best = 0; double m = 1e18; for (size_t k = 0; k < line.size(); ++k) if (const double d = g.metres(line[k], cell); d < m) m = d, best = k; return best; };
     // Its two ends go with the front, so that it means the same men next week. In the order he signed too: that is this one.
     const Directive now = hqs[size_t(staffs[0])].running;
-    if (now.from >= 0 && now.to >= 0) if (const int32_t a = line[nearest(now.from)], b = line[nearest(now.to)]; a != b && (g.apart(a, now.from) > 1 || g.apart(b, now.to) > 1)) for (int h : staffs) {
-        Hq& q = hqs[size_t(h)];
-        q.running.from = a, q.running.to = b;
-        if (q.orderIn < 0) q.order.from = a, q.order.to = b;
+    auto end = [&](int32_t was) { int32_t best = was; double m = 1e18; for (int32_t q : line) if (g.apart(q, was) <= kLost) if (const double x = aside(g, now, was, q); x < m) m = x, best = q; return best; };
+    if (now.from >= 0 && now.to >= 0) if (const int32_t a = end(now.from), b = end(now.to); a != b && (g.apart(a, now.from) > 1 || g.apart(b, now.to) > 1)) {
+        for (int h : staffs) hqs[size_t(h)].running.from = a, hqs[size_t(h)].running.to = b;
+        for (Hq& q : hqs) if (q.nation == me && q.order.stance == Stance::Hold && alike(q.order, now)) q.order.from = a, q.order.to = b;       // also of those who are to join it and have not got the order yet
     }
     line.clear();                                               // and from here on it runs between them
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
@@ -204,7 +247,8 @@ void Campaign::man(const std::vector<int>& staffs) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
-        if (!u.inField() || u.state == State::Mobilising || u.held || u.train != Rail::None || t.local) continue;
+        if (!mans(h, u)) { u.post = -1, u.spare = false; continue; }
+        if (!u.inField() || u.state == State::Mobilising || u.held || u.train != Rail::None) continue;
         if (u.cut >= 24) { u.post = -1, u.spare = false, shut.push_back(i); continue; }       // shut in: the line closes before it, and it helps itself, see drill()
         // Fortress troops hold what lies before their works, and never leave them.
         if (t.kind != Type::Fortress && g.apart(u.cell, line[nearest(u.cell)]) > kOversea) {        // in Africa he waits until a ship brings him
@@ -217,6 +261,15 @@ void Campaign::man(const std::vector<int>& staffs) {
         all.push_back({i, h});
     }
     if (all.empty()) return;
+
+    // The staffs go with their divisions: who is called up now is sent to where they are.
+    auto settle = [&](int h) {
+        double x = 0, y = 0;
+        int n = 0;
+        for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && !u.held && u.state != State::Mobilising && u.train == Rail::None && (u.post >= 0 || u.spare) && g.apart(u.cell, line[nearest(u.cell)]) <= kOversea) x += g.x(u.cell), y += g.y(u.cell), ++n;
+        if (n) if (const int c = landing(int(y / n) * g.w + int(x / n), me); c >= 0) hqs[size_t(h)].cell = c;
+    };
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == me && (std::find(staffs.begin(), staffs.end(), int(h)) != staffs.end() || (q.level == 1 && !q.runs && std::find(staffs.begin(), staffs.end(), int(q.parent)) != staffs.end()))) settle(int(h));
 
     // The front has moved: whoever is no longer on it goes to the nearest place of it, and nobody else.
     // Which land still hangs together with the front.
@@ -264,7 +317,8 @@ void Campaign::man(const std::vector<int>& staffs) {
         long to = -1;
         bool shut[2] = {false, false};
         for (long off = 0; off <= kAside && to < 0; ++off) for (int side : {0, 1}) if (const long q = side ? k + off : k - off; q >= 0 && q < long(line.size()) && !shut[side]) {
-            if (off && stays[size_t(q)]) shut[side] = true;
+            if (off && (stays[size_t(q)] || g.apart(line[size_t(q)], line[size_t(k)]) > kAside)) shut[side] = true;       // the next piece of the front may begin far away
+            if (shut[side] && g.apart(line[size_t(q)], line[size_t(k)]) > kAside) continue;
             if (crowd[line[size_t(q)]]) continue;
             bool beside = false;                                // and not beside somebody either, while there is a better one
             for (long e : {q - 1, q + 1}) beside |= off < kAside / 2 && e >= 0 && e < long(line.size()) && crowd[line[size_t(e)]] > 0;
@@ -397,11 +451,11 @@ void Campaign::man(const std::vector<int>& staffs) {
     Hq& q = hqs[size_t(staffs[0])];
     if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4 || hour >= q.hold + 72) && hour >= q.hold + 24) {
         q.hold = hour, q.objective = open;
-        say(Event::Asks, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " and no reserve left", true).hq = whose;
+        say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + (v.reserve.empty() ? " and no reserve left" : ", and its reserve is spent or too far away"), true).hq = whose;
     } else if (open >= 0 && q.objective < 0) q.objective = open;
     else if (open < 0 && hour >= q.hold + 72) q.objective = -1;
     // And of divisions the enemy has gone round, when there are more of them than he knows. A staff that holds has no score for its plan: the number is kept there.
-    if (shut.size() > 1 && int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) say(Event::Asks, me, units[size_t(shut[0])].cell, 2, std::to_string(shut.size()) + " divisions are shut in " + near(place(units[size_t(shut[0])].cell)) + "", true).unit = shut[0];
+    if (shut.size() > 1 && int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) say(Event::Front, me, units[size_t(shut[0])].cell, 2, std::to_string(shut.size()) + " divisions are shut in " + near(place(units[size_t(shut[0])].cell)) + "", true).unit = shut[0];
     if (shut.size() < 2 || int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) q.score = int16_t(shut.size());
 }
 }  // namespace campaign

@@ -173,6 +173,87 @@ int main(int, char** argv) {
         check(lost > 6 && closed && !g2 && !wrong && near_ > 0, "pushed back forty kilometres in one place: divisions farther than two away that moved", wrong);
         printf("      %d squares lost, %d divisions near by moved, %.1f km a battalion at the thinnest\n", lost, near_, thin);
     }
+    {   // A corps he gives an order of its own does that, and the front of its army does not fetch it back. Findings 124 and 134.
+        Campaign a = c;
+        int corps = -1;
+        std::vector<int> his;
+        for (size_t h = 0; h < a.hqs.size() && his.size() < 2; ++h) if (a.hqs[h].level == 1 && std::find(armies.begin(), armies.end(), int(a.hqs[h].parent)) != armies.end()) { corps = int(h), his.clear(); for (int i : under(a, corps)) if (std::find(men.begin(), men.end(), i) != men.end()) his.push_back(i); }
+        Directive e;
+        e.stance = Stance::Hold, e.line = {a.ground->cellAt(a.ground->mapX(a.units[size_t(his[0])].cell) - 60e3, a.ground->mapY(a.units[size_t(his[0])].cell) - 60e3)};
+        const bool good = bool(a.direct(corps, e));
+        hours(a, 5 * 24);
+        std::map<int, int32_t> to;
+        int swings = 0, posts_ = 0, far = 0, gaps_ = 0;
+        float thin = 0;
+        for (int i : his) to[i] = a.units[size_t(i)].target;
+        for (int h = 0; h < 48; ++h) { hours(a, 1); for (int i : his) swings += a.units[size_t(i)].target != to[i] || a.units[size_t(i)].nextTarget >= 0, posts_ += a.units[size_t(i)].post >= 0; }
+        for (int i : his) far = std::max(far, g.apart(a.units[size_t(i)].cell, e.line[0]));
+        const bool closed = covered(a, gaps_, thin);
+        check(good && !swings && !posts_ && far <= 3 && closed, "a corps with an order of its own goes there and stays: hours in which it was told something else", swings);
+    }
+    {   // One is sent away by rail: it stays there, and its neighbours have what it held. Finding 126.
+        Campaign a = c;
+        int gone = -1;
+        const int paris = [&] { for (auto& t : g.cities) if (t.name == "Paris") return int(t.cell); return -1; }();
+        for (int i : men) if (gone < 0 && !a.units[size_t(i)].spare && a.byRail(i, paris)) gone = i;
+        bool counted = false;
+        for (auto& p : a.front(armies[0]).parts) counted |= p.unit == gone;
+        hours(a, 12 * 24);
+        check(gone >= 0 && !counted && g.apart(a.units[size_t(gone)].cell, paris) <= 6, "one is sent to Paris by rail, and is there twelve days later: squares off", gone < 0 ? 99 : g.apart(a.units[size_t(gone)].cell, paris));
+        a.release(gone), hours(a, 14 * 24);
+        check(a.units[size_t(gone)].post >= 0 && a.units[size_t(gone)].cell == a.units[size_t(gone)].post, "let go, it comes back to the front", 1);
+    }
+    {   // Sent home after a crisis, a division has no post any more; and an army that gets a front is not fetched elsewhere by its country. Findings 130 and 131.
+        Campaign a = c;
+        int i = -1;
+        for (int k : men) if (i < 0 && !a.units[size_t(k)].spare && a.units[size_t(k)].camp >= 0 && g.apart(a.units[size_t(k)].camp, a.units[size_t(k)].post) > 8) i = k;
+        Unit& u = a.units[size_t(i)];
+        u.dismissed = a.hour, u.mission = Mission::Withdraw, u.target = u.camp, u.nextTarget = -1, u.path.clear();
+        const int away = g.apart(u.cell, u.camp);
+        int held = 0;
+        for (int h = 0; h < 5 * 24; ++h) a.units[size_t(i)].dismissed = a.hour, hours(a, 1), held += a.units[size_t(i)].mission == Mission::Hold && a.units[size_t(i)].target != a.units[size_t(i)].camp;
+        check(!held && a.units[size_t(i)].post < 0 && g.apart(a.units[size_t(i)].cell, a.units[size_t(i)].camp) < away, "one is sent home: hours in which the front fetched it back", held);
+        Deployment e;
+        e.hour = a.hour + 90 * 24, e.nation = fr, e.against = 1ull << id("Germany"), e.hqs = {armies[0], armies[1]}, e.place = {a.units[size_t(i)].camp, a.units[size_t(i)].camp};
+        a.deployments.push_back(e);
+        a.direct(armies[0], d);
+        check(a.deployments.back().hqs == std::vector<int32_t>{armies[1]} && a.deployments.back().place.size() == 1, "an army with a front is out of what is gathered elsewhere", 1);
+    }
+    {   // Two on the last square of a piece: nobody's part lies beyond the end. Finding 132.
+        Campaign a = c;
+        const FrontView v = a.front(armies[0]);
+        const size_t last = v.pieces[0].size() - 1;
+        int k = 0;
+        for (int i : men) if (k < 2 && !a.units[size_t(i)].spare) a.units[size_t(i)].post = v.pieces[0][last], ++k;
+        int out = 0;
+        for (auto& p : a.front(armies[0]).parts) out += p.first < 0 || size_t(p.first) >= v.pieces[size_t(p.piece)].size() || size_t(std::max(0, p.last)) >= v.pieces[size_t(p.piece)].size();
+        check(!out, "two posts on the last square: parts that begin beyond it", out);
+    }
+    {   // Drawn again a little shorter: who stands on it stays. Finding 128.
+        Campaign a = c;
+        const auto line = a.front(armies[0]).pieces[0];
+        Directive e = d;
+        e.from = line[3], e.to = line.back();
+        const auto before = posts(a);
+        std::map<int, bool> back_;
+        for (int i : men) back_[i] = a.units[size_t(i)].spare;
+        bool good = true;
+        for (int h : armies) good &= bool(a.direct(h, e));
+        hours(a, 3 * 24);
+        int moved = 0;
+        for (auto [i, q] : posts(a)) if (std::find(line.begin(), line.begin() + 3, before.at(i)) == line.begin() + 3) { const bool dug = q == before.at(i) && a.units[size_t(i)].spare == back_[i]; moved += !dug; if (!dug) printf("      %s\n", a.units[size_t(i)].name.c_str()); }
+        check(good && moved <= 1, "the front drawn again, three squares shorter: divisions that move though their post is still on it (one may, from the reserve)", moved);
+    }
+    {   // The country behind it is joined to ours: the front is over, and that is said once. Finding 125.
+        Campaign a = c;
+        for (int q : g.landCells) if (both >> a.owner[size_t(q)] & 1) a.owner[size_t(q)] = fr;
+        const size_t said = a.events.size();
+        hours(a, 3 * 24);
+        int times = 0, left = 0;
+        for (size_t k = said; k < a.events.size(); ++k) times += a.events[k].what == Event::Front;
+        for (int i : men) left += a.units[size_t(i)].post >= 0;
+        check(times == 1 && !left && a.hqs[size_t(armies[0])].running.stance == Stance::Halt, "the neighbour is gone: said so many times, and they halt", times);
+    }
     {   // An army of his own, raised while the game runs, out of divisions of several corps.
         Campaign a = c;
         const int own = a.raise(fr, "Group of the North", a.hqs[size_t(armies[0])].cell);

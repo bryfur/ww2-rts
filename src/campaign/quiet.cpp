@@ -316,6 +316,9 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
     for (auto& d : deployments) if (enemies(me, d.nation) && d.hour > hour && d.hour < hour + 35 * kDay) for (int32_t p : d.place) if (g.apart(p, cell) <= 12) {
         const int in = (d.hour - hour) / kDay;
         if (r.days >= 0 && in >= r.days) continue;
+        // An attack on a neutral neighbour is not one on us, though the armies for it may lie opposite.
+        bool ours = false;
+        for (int n = 1; n < kNations; ++n) ours |= (d.against >> n & 1) && friends(me, uint8_t(n));
         r.days = in;
         double far = 1e18;
         for (int y = -14; y <= 14; ++y) for (int x = -14; x <= 14; ++x) {
@@ -323,7 +326,7 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
             if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             const int c = qy * g.w + qx;
             const uint8_t o = owner[size_t(c)];
-            if (!g.land[size_t(c)] || !o || !((d.against >> o & 1) || friends(me, o))) continue;
+            if (!g.land[size_t(c)] || !o || !(d.against >> o & 1 || (friends(me, o) && ours))) continue;
             if (const double m = g.metres(c, p); m < far) far = m, r.whom = friends(me, o) ? me : o;
         }
     }

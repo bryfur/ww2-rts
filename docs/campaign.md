@@ -194,13 +194,13 @@ times as many on the first day in a square of the enemy's zone. The first number
 
 **Who holds a front does not go on attacking** (`restraint.cpp`, `demonstrate()` and `defend()` in `command.cpp`; 23 December 2026). With the railways of map45 the west caught fire in 5 of 16 wars. Four things were wrong, none of them about the Saar:
 
-- A demonstration made to relieve an ally lasted while any friend was at war who had declared it earlier, so France's went on for Britain's sake. Now: while an ally fights whose own land the enemy holds.
+- A demonstration made to relieve an ally lasted while any friend was at war who had declared it earlier, so France's went on for Britain's sake. Now: while an ally fights whose own land the enemy holds. When it is over and its divisions are home it hands back what it held, once, and is an army that holds like any other; one led by its staff for a player asks what next.
 - Its divisions could not go home: the nearest square of their own was full of fortress troops. They take the nearest one with room.
 - A counter-attack that was over went on for the divisions its order had reached after that; they attacked again whenever they had rested, some ten days apart, for months.
-- An army that holds crossed the border in its counter-attacks. It does not now, as one that holds and is not attacking never did.
+- An army that holds crossed the border in its counter-attacks. It does not now, as one that holds and is not attacking never did. That binds only what its staff has thought of itself: a course or an order the player has signed goes where he says.
 
 And a rule that is new: **an army remembers what counter-attacks cost that gained nothing** (`Hq::bled`). One man in 50 lost so doubles the odds it asks for before the next one, three times is the most, half of it is forgotten in ten days, and all of it when the
-ground is its own again. A demonstration that has cost one man in 200 goes no further. The numbers are ours. No army is bound by it that is to conquer something, nor one that has an order of the player's.
+ground is its own again. A demonstration that has cost one man in 200 goes no further. The numbers are ours. No army is bound by it that is to conquer something, nor one that has an order or a course of the player's; a corps he leads apart counts only for itself. His attacks out of a front and his raids are not bound and do not count; the raids of the others' staffs do.
 
 | 16 wars of 120 days, nobody a player | map45, before | after | history |
 |---|---|---|---|
@@ -243,7 +243,7 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
 - **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
 - **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
   that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
-- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, waits 1, in this order; any other byte there refuses the file.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, waits 1, in this order; any other byte there refuses the file.
 
 ## Agreement with the company battle
 
@@ -373,7 +373,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQr.
+- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQt.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## An attack out of a front (`strike.cpp`, `src/ui/strike.cpp`; steps 2 and 3 of docs/orders.md)

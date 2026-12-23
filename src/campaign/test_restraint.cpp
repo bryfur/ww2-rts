@@ -14,7 +14,7 @@ namespace {
 int failures = 0;
 void check(bool ok, const std::string& what, double got) { printf("%s  %-118s %.1f\n", ok ? "ok  " : "FAIL", what.c_str(), got), fflush(stdout), failures += !ok; }
 uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return 0; }
-struct War { int fell = -1, most = 0, left = 0, after = 0, astray = 0, bled = 0; bool same = true; };
+struct War { int fell = -1, most = 0, left = 0, after = 0, astray = 0, bled = 0, shows = 0, given = 0, won = 0; bool same = true; };
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -48,6 +48,15 @@ int main(int argc, char** argv) {
             if (c.since() == 20 * 24) { Campaign a = c, b = c; w.same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); w.same &= a.hash() == b.hash(); }
         }
         w.after = c.nations[fr].dead + c.nations[de].dead - dead;
+        // When it is over those armies hold like any other, and ground that somebody takes there later is his. Findings 370 and 371.
+        for (auto& h : c.hqs) w.shows += h.nation == fr && h.stance == Stance::Demonstrate;
+        std::vector<int> won;
+        int saar = -1;
+        for (auto& t : c.ground->cities) if (t.name == "Saarbrücken") saar = t.cell;
+        for (int q : c.ground->landCells) if (saar >= 0 && c.ground->apart(q, saar) <= 3 && c.law[size_t(q)] == de && c.at(q).empty()) c.owner[size_t(q)] = fr, won.push_back(q);
+        for (int i = 0; i < 30; ++i) c.step();
+        w.won = int(won.size());
+        for (int q : won) if (c.owner[size_t(q)] == de && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == de && u.inField() && c.ground->apart(u.cell, q) <= 2; })) ++w.given;
     });
     for (auto& t : crew) t.join();
     int most = 99, left = 0, after = 0, astray = 0, bled = 0; bool same = true, fell = true;
@@ -58,6 +67,10 @@ int main(int argc, char** argv) {
     check(fell && most >= 3, "France marches into the Saar while Poland fights: divisions at most, in the war with the fewest of four", most);
     check(!left, "and is at home again five days after Poland's end: divisions still there", left);
     check(after < 6000, "then the west is quiet: men lost by both sides to the end of October, in the worst of four", after);
+    int shows = 0, given = 0, won = 0;
+    for (auto& w : wars) shows += w.shows, given += w.given, won += w.won;
+    check(!shows, "when the ally has fallen nobody demonstrates any more: staffs", shows);
+    check(won > 20 && given * 5 < won, "and nobody hands back what others take there later, but for a square now and then that nobody holds: of a hundred", given * 100.0 / std::max(1, won));
     check(!astray, "where a staff holds its line nobody goes on attacking: division-days", astray);
     check(bled > 0 && same, "what armies remember is saved: the same war", bled);
     printf(failures ? "%d failed\n" : "all good\n", failures);

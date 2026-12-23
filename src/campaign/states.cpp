@@ -80,8 +80,9 @@ void Campaign::govern() {
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player);
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();
-    for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe && !q.on) {
+    for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe) {
         states::Outlook& o = v.outlook[p];
+        o.busy = q.on || std::any_of(resolves.begin(), resolves.end(), [&](const Resolve& r) { return r.nation == n && r.foe == q.foe; });
         o.foe = k.power[q.foe], o.around = q.around, o.through = q.through, o.ready = q.ready, o.time = q.time;
     }
     const std::vector<states::Act> today = k.states.morning(v);
@@ -114,7 +115,8 @@ void Campaign::govern() {
             if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
             break;
         case states::What::Offensive:                           // over the border they share: the armies that have gathered for it go
-            note(ours ? 3 : 2), release(by, 1ull << about);
+            note(ours ? 3 : 2);
+            for (Resolve& r : resolves) if (r.nation == by && r.foe == about && !r.around && r.begun < 0) r.begun = hour, release(r);
             break;
         case states::What::Protest: note(ours ? 1 : 0); break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;

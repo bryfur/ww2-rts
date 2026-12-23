@@ -25,6 +25,11 @@ void Campaign::setWaits(bool on) {
         if (on && q.phase == Hq::Stands) come(int(&q - hqs.data()), Hq::HeldUp, stopped(int(&q - hqs.data()), Hq::End(q.ended)));         // that is still to be answered
     }
 }
+// Whose word a division under this staff goes by: its corps, where that has one of its own, else its army.
+int Campaign::leads(int h) const {
+    for (int k = h, n = 0; k >= 0 && n < 8 && hqs[size_t(k)].level < 2; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return k;
+    return ends(h);
+}
 int Campaign::ends(int h) const {
     int last = -1;
     for (int k = 0; h >= 0 && k < 8; h = hqs[size_t(h)].parent, ++k) { if (hqs[size_t(h)].level <= 2) last = h; if (hqs[size_t(h)].level == 2) break; }
@@ -259,11 +264,11 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
             if (o.plan == Hq::Drive && best.back().plan == Hq::Drive) best.back().name = "Drive on " + aim(q, o.objective);
         }
         // The far one: straight for the end of its intention.
-        if (q.stance == Stance::Attack && size_t(q.leg) + 1 < q.legs.size() && best.size() < 3) if (const int to = q.legs.back().cell; enemies(n, owner[size_t(to)]) && !beyond(n, to) && !twin(to)) best.push_back(drive(to, "Straight for " + aim(q, to)));
+        if (q.stance == Stance::Attack && size_t(q.leg) + 1 < q.legs.size() && best.size() < 3) if (const int to = q.legs.back().cell; enemies(n, owner[size_t(to)]) && !beyond(n, to) && g.byLand(f.cell, to) && !twin(to)) best.push_back(drive(to, "Straight for " + aim(q, to)));
         // Another town within reach.
         int to = -1;
         float most = -1e9f;
-        for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= (best.empty() ? 60 : 22) && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
+        for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && g.byLand(f.cell, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= (best.empty() ? 60 : 22) && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
         if (to >= 0 && best.size() < 3) best.push_back(drive(to, "Drive on " + place(to)));
         for (auto& o : best) lasts(o);
         if (!best.empty()) out[h] = std::move(best);

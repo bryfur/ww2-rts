@@ -69,14 +69,28 @@ int main(int argc, char** argv) {
         check(p.through > was.through + 20, "a line that nobody holds invites him straight on: tenths of points", p.through - was.through);
     }
 
+    {   // A second great enemy, on land: the same winter with the Soviet Union at war with Germany. Finding 363.
+        Campaign a = c;
+        const uint8_t su = id(a, "Soviet Union");
+        a.declare(su, de);
+        for (int i = 0; i < 72; ++i) a.step();
+        const auto p = a.prospect(de);
+        said("with a war in the east", p);
+        check(a.enemies(de, su) && p.around < was.around - 10, "a war in the east leaves it less for the west: tenths of points", was.around - p.around);
+    }
+
     // It resolves by itself, its divisions roll, and the day in the plan is the day of the attack.
     int planned = -1, day = -1, came = -1, there = 0;
-    bool same = true;
+    bool same = true, stripped = false;
     while (c.since() < 400 * 24 && came < 0) {
         c.step();
         for (auto& d : c.deployments) if (d.nation == de && d.hour > c.hour && (d.against >> be & 1)) {
             if (planned < 0) { planned = c.hour; Campaign a = c, b = c; same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); same &= a.hash() == b.hash(); }
             day = d.hour;
+            if (!stripped && c.hour > planned + 10 * 24) {      // the east is emptied while it prepares: it keeps its way. Finding 368
+                stripped = true;
+                for (Unit& u : c.units) if (c.friends(fr, u.nation) && u.inField() && g.apart(u.cell, was.gate) <= 25 && g.apart(u.cell, was.gap) > 12 && c.types[size_t(u.type)].kind != Type::Fortress) u.cell = u.target = was.gap, u.next = -1, u.path.clear();
+            }
             there = 0;
             for (int32_t h : d.hqs) for (auto& u : c.units) if (!u.gone_() && u.nation == de) for (int k = u.hq; k >= 0; k = c.hqs[size_t(k)].parent) if (k == h) { ++there; break; }
         }
@@ -88,9 +102,10 @@ int main(int argc, char** argv) {
     check(there >= 20, "divisions in it", there);
     check(same, "saved while it is being prepared and gone on with: the same", 1);
     if (came > 0) {
-        for (int i = 0; i < 48; ++i) c.step();
-        int legs = 0;
-        for (auto& h : c.hqs) legs += h.nation == de && h.level == 2 && h.stance == Stance::Attack && !h.legs.empty();
+        for (int i = 0; i < 36; ++i) c.step();
+        int legs = 0, off = 0;
+        for (auto& h : c.hqs) if (h.nation == de && h.level == 2 && h.stance == Stance::Attack && !h.legs.empty()) ++legs, off += c.resolves.empty() || (h.legs[0].cell != c.resolves[0].place && g.apart(h.legs[0].cell, was.gate) < 12);
+        check(!off && stripped, "the way it has resolved is the way it goes, though the other looks better by then: armies that turn", off);
         check(legs > 0, "its fast armies have set out for the thinnest place and the capital: armies", legs);
         int over = 0, looked = 0;                               // whole army groups once stood at Calais on their way to London
         for (int i = 0; i < 30 * 24; ++i) { c.step(); if (c.hour % 24 == 12) for (auto& h : c.hqs) if (h.nation == de && h.level == 2 && h.stance == Stance::Attack && h.cell >= 0 && h.objective >= 0) ++looked, over += !g.byLand(h.cell, h.objective); }

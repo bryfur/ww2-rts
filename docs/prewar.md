@@ -469,7 +469,13 @@ every morning (`src/campaign/resolve.cpp`, `Campaign::prospect()`; `States::urge
 
 All sizes are ours. **What the date was used for:** the aim is chosen so that in our own wars the middle falls into May 1940. The spread, the two wars in which it comes late, and the one in which it never comes in that year are not. No month is in it, and no leaning towards history (`month` in `acts.tsv` counts only in worlds without a map).
 
-When it is resolved the armies have 28 days: they are shared out along the border of those who will be attacked, 80 divisions and more, by rail, and `Deployment::hour` is the day. Fast armies go to the thinnest place and then make for the capital; the armies before the works join in when the odds are even there too. If what it rests on changes, it is called off.
+**One resolve, one build-up, one way** (`struct Resolve`, saved). When it is resolved the armies have 28 days: they are shared out along the border of those who will be attacked, 80 divisions and more, by rail, in a `Deployment` of their own with the day; those that only guard stand in another, without one, so nobody takes an attack on Denmark for one on France. The way, the place and the
+day stay what they were, whatever the odds say later, until it has begun and is over, or what it rests on has gone; while one is prepared or under way there is no second against the same enemy. Fast armies go to the thinnest place and then make for the capital; the armies before the works join in when the odds are even there too. A staff that has nobody to send says so, and the matter rests for two months.
+It is the same for every war of a government, from 1936 too, and for every act that is an attack: Norway and Denmark, the Balkans, the Soviet Union.
+
+**What the staff can spare.** Armies with another enemy before them (within 320 km by land, and no friend of the first) do not count for the west, nor half of what that enemy has if fewer stand there. A Soviet Union that goes to war with Germany in the winter takes nine points off.
+
+A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
 
 **Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16 to 26 August 1940):
 
@@ -488,6 +494,8 @@ day on, where most of the losses on both sides are, and half the French army is 
 **What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.
 
 **Why it used to stop in France** (see 5.7): army groups stood at Calais because the nearest great town left to take was London. Goals over the sea are none now.
+
+**Whole years** (`out/test_years`, 7 minutes on six threads): France, Germany, the United Kingdom and the Soviet Union, from January 1936 and from September 1939, a player who signs nothing. At every month's end nothing is resolved without its armies, no paper lies on the desk past its day, no army is in a stance whose reason is gone. In the worlds from 1936 war comes over Poland in May 1939 or in September 1940, and the west follows in July 1940, May 1940 and April 1941.
 
 **The same is missing for:**
 - *Norway:* the act weighs numbers, not ships. It needs what the navy can carry and cover (`considerVoyages()` has the risk), who holds the coast, whether Narvik's ore still comes, and a landing that the staff leads itself. Today war is declared and nobody lands.

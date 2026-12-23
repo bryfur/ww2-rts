@@ -231,7 +231,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -254,6 +254,14 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 6;
         a.number(mark);
         for (Hq& h : hqs) all(h.bled);
+    }
+    // What governments led by the computer have resolved, resolve.cpp: only if there is something. It begins with a 7.
+    bool has = !resolves.empty();
+    if constexpr (A::reading) has = a.ok && a.p != a.end && *a.p == 7, resolves.clear();
+    if (has) {
+        uint8_t mark = 7;
+        a.number(mark);
+        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.against, r.row, r.hour, r.place, r.begun); });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -331,6 +339,7 @@ bool Campaign::sound() const {
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
+    for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
         for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();

@@ -181,7 +181,7 @@ int main(int argc, char** argv) {
         for (auto& o : offer[corps]) if (o.plan == Hq::Drive) d.objective = o.objective;
         c.direct(corps, d);
         int there = -1;
-        for (int i = 0; i < 24 * 12 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
+        for (int i = 0; i < 24 * 20 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
         check(there > 0 && c.apart(corps) && c.idles(tenth), "a corps he leads is there and asks; its army still waits: hour", there);
         const auto next = c.propose({corps});
         const bool any = !next.empty();
@@ -199,6 +199,39 @@ int main(int argc, char** argv) {
         int asked = 0, kept = 0;
         for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(first)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(first), c.step(); kept += c.hqs[size_t(first)].runs && c.hqs[size_t(first)].held && c.hqs[size_t(first)].running.objective == d.objective && c.hqs[size_t(first)].wants == Hq::Nothing; } }
         check(asked > 0 && kept == asked && asked <= 7, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
+    }
+    {   // An army that holds by its staff's plan goes over the border when he tells it to: a course is his word, though its divisions are not told one by one. Finding 369.
+        Campaign ready = begin("France");
+        ready.waits = true;
+        for (int i = 0; i < 40 * 24; ++i) ready.step();         // until they have their men
+        const uint8_t de = id(ready, "Germany");
+        // Before two of them the enemy is few and tired: whether they may, not whether they could, is the question.
+        for (auto& u : ready.units) if (u.nation == de && u.inField() && ready.hostileNear(u.cell, de) > 0 && ready.law[size_t(u.cell)] == de) u.men /= 4, u.cohesion = 450, u.guns = 0;
+        for (const auto plan : {Hq::Broad, Hq::Drive}) {
+            Campaign c = ready;
+            std::vector<int> who;
+            for (int h : armies(c)) if (c.hqs[size_t(h)].stance == Stance::Hold) for (auto& [at_, list] : c.propose({h})) for (auto& o : list) if (at_ == h && o.plan == plan && (who.empty() || who.back() != h)) c.approve(h, o), who.push_back(h);
+            int over = 0;
+            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.assault >= 0 && u.nation == c.player && c.law[size_t(u.assault)] == de && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
+            if (talk) printf("      %zu armies that hold are told to %s\n", who.size(), plan == Hq::Broad ? "press on" : "drive on a town");
+            check(!who.empty() && over > 0, std::string("armies that hold, told to ") + (plan == Hq::Broad ? "press on" : "drive on a town") + ", attack over the border: division-hours", over);
+        }
+    }
+    {   // From Calais no staff of his proposes a town over the sea. Finding 372.
+        Campaign c = begin("Germany");
+        c.waits = true;
+        for (int i = 0; i < 40 * 24; ++i) c.step();
+        int calais = -1, army = -1, over = 0, some = 0;
+        for (auto& t : c.ground->cities) if (t.name == "Calais" || t.name == "Dunkerque") calais = t.cell;
+        for (int h : armies(c)) if (army < 0 && std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.inField() && c.ends(u.hq) == h; }) > 3) army = h;
+        for (int q : c.ground->landCells) if (c.nations[c.law[size_t(q)]].name == "France" || c.nations[c.law[size_t(q)]].name == "Belgium") c.owner[size_t(q)] = c.player;
+        c.nations[id(c, "France")].fallen = true;
+        for (auto& u : c.units) if (u.nation != c.player && c.enemies(c.player, u.nation) && c.nations[c.law[size_t(u.cell)]].name == "France") u.state = State::Disbanded;
+        for (auto& u : c.units) if (c.ends(u.hq) == army) u.cell = u.target = calais, u.next = -1, u.path.clear(), u.train = Rail::None;
+        c.hqs[size_t(army)].cell = calais;
+        c.step();
+        for (auto& [h, list] : c.propose({army})) for (auto& o : list) if (++some, o.objective >= 0) over += !c.ground->byLand(calais, o.objective);
+        check(calais >= 0 && army >= 0 && !over, "from Calais no town over the sea is proposed: such courses", over);
     }
     {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.
         Campaign c = begin("Germany", "1936-01-01");

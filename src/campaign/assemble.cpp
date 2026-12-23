@@ -90,69 +90,80 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
     return out;
 }
 
+// Where they stand goes by how strong the country beyond is for each square of the border; three times that where it is to be attacked. thrust: what is fast goes as near to that place as it can.
+void Campaign::posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8_t>& faces) const {
+    const Ground& g = *ground;
+    const uint8_t n = d.nation;
+    std::vector<int16_t> behind;
+    const std::vector<int> all = borderWith(n, d.against | foes, behind);
+    faces.assign(d.hqs.size(), 0);
+    if (all.empty()) return;
+    std::vector<float> strong(kNations), need(all.size()), stands(all.size());
+    std::vector<int> wide(kNations);
+    std::vector<uint8_t> whose(all.size());
+    for (auto& u : units) if (!u.gone_()) strong[u.nation] += power(u, false);
+    for (size_t k = 0; k < all.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(all[k], e); q >= 0) if (const uint8_t o = owner[size_t(q)]; g.land[size_t(q)] && ((d.against | foes) >> o & 1) && (!whose[k] || (d.against >> o & 1))) whose[k] = o;
+    for (uint8_t o : whose) ++wide[o];
+    for (size_t k = 0; k < all.size(); ++k) need[k] = (d.against >> whose[k] & 1 ? 3.0f : 1.0f) * (strong[whose[k]] + 5) / float(std::max(6, wide[whose[k]]));
+    auto put = [&](int cell, float strength) { for (size_t k = 0; k < all.size(); ++k) if (g.apart(all[k], cell) <= 6) stands[k] += strength; };
+    std::vector<uint8_t> goes(units.size());
+    for (int32_t h : d.hqs) for (int i : under_[size_t(h)]) goes[size_t(i)] = 1;
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !goes[i] && u.inField() && friends(n, u.nation) && behind[size_t(u.cell)] >= 0) put(u.cell, power(u, true));
+    for (size_t a = 0; a < d.hqs.size(); ++a) {
+        const int32_t h = d.hqs[a];
+        float own = 0, fast = 0;
+        for (int i : under_[size_t(h)]) { const float p = power(units[size_t(i)], true); own += p, fast += types[size_t(units[size_t(i)].type)].motorised ? p : 0; }
+        if (a < d.place.size()) {
+            put(d.place[a], own);
+            for (size_t k = 0; k < all.size(); ++k) if (all[k] == d.place[a]) faces[a] = whose[k];
+            continue;
+        }
+        // Where a line leads that is open from where it stands now.
+        std::vector<uint8_t> line(g.size());
+        std::vector<int> queue;
+        for (int y = -6; y <= 6; ++y) for (int x = -6; x <= 6; ++x) if (const int qx = g.x(hqs[size_t(h)].cell) + x, qy = g.y(hqs[size_t(h)].cell) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const int c = qy * g.w + qx; g.rail[size_t(c)] && track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && !hostileNear(c, n)) line[size_t(c)] = 1, queue.push_back(c);
+        for (size_t i = 0; i < queue.size(); ++i) for (int e = 0; e < 8; ++e) if (g.rail[size_t(queue[i])] >> e & 1) if (const int c = g.step(queue[i], e); c >= 0 && !line[size_t(c)] && track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && !hostileNear(c, n)) line[size_t(c)] = 1, queue.push_back(c);
+        std::vector<uint8_t> there(all.size());
+        for (size_t k = 0; k < all.size(); ++k) for (int y = -4; y <= 4 && !there[k]; ++y) for (int x = -4; x <= 4 && !there[k]; ++x) if (const int qx = g.x(all[k]) + x, qy = g.y(all[k]) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) there[k] = line[size_t(qy * g.w + qx)];
+        for (size_t k = 0; k < all.size(); ++k) if (!there[k]) need[k] = std::min(need[k], 1e-3f);
+        size_t best = 0;
+        auto worth = [&](size_t k) { return need[k] / (20 + stands[k]) / (1 + float(g.apart(all[k], hqs[size_t(h)].cell)) / 100); };          // the nearer of two that are alike
+        for (size_t k = 1; k < all.size(); ++k) if (worth(k) > worth(best)) best = k;
+        if (thrust >= 0 && fast > 0.3f * own) {
+            size_t near = all.size();
+            for (size_t k = 0; k < all.size(); ++k) if (there[k] && (d.against >> whose[k] & 1) && (near == all.size() || g.metres(all[k], thrust) < g.metres(all[near], thrust))) near = k;
+            if (near < all.size()) best = near;
+        }
+        put(all[best], own), d.place.push_back(all[best]), faces[a] = whose[best];
+    }
+}
+
 bool Campaign::assemble(uint64_t against, int32_t when, uint8_t n) {
     if (!n) n = player;
     if (!n || !against || nations[n].fallen) return false;
-    const Ground& g = *ground;
-    const bool planned = nations[n].plans;
+    auto resolve = [&](const Deployment& d) { return std::any_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == d.nation && r.hour == d.hour && r.against == d.against; }); };
     Deployment* mine = nullptr;
-    for (auto& d : deployments) if (d.nation == n) mine = &d;
+    for (auto& d : deployments) if (d.nation == n && !resolve(d)) mine = &d;            // what has been resolved has armies of its own: gather()
     uint64_t foes = 0;
     for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes |= 1ull << o;
     std::vector<int16_t> behind;
     const std::vector<int> aim = borderWith(n, against, behind), all = borderWith(n, against | foes, behind);
     Deployment d;
     if (mine) d = *mine;
-    // Somebody else is to be attacked, or the day is set for him it is at war with: they are shared out anew.
-    const bool other = (against & ~d.against & ~foes) || (planned && when >= 0 && d.hour < 0);
+    const bool other = against & ~d.against & ~foes;            // somebody else is to be attacked: they are shared out anew
     if (other) d.place.clear();
     d.hour = when, d.nation = n, d.against = against;
     for (int32_t h : spare(n, against, aim.empty() ? all : aim)) if (std::find(d.hqs.begin(), d.hqs.end(), h) == d.hqs.end()) d.hqs.push_back(h);
     if (d.hqs.empty() || all.empty()) return false;
-    if (d.place.size() < d.hqs.size()) {
-        // Where they stand goes by how strong the country beyond is for each square of the border; three times that where it is to be attacked.
-        std::vector<float> strong(kNations), need(all.size()), stands(all.size());
-        std::vector<int> wide(kNations);
-        std::vector<uint8_t> whose(all.size());
-        for (auto& u : units) if (!u.gone_()) strong[u.nation] += power(u, false);
-        for (size_t k = 0; k < all.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(all[k], e); q >= 0) if (const uint8_t o = owner[size_t(q)]; g.land[size_t(q)] && ((against | foes) >> o & 1) && (!whose[k] || (against >> o & 1))) whose[k] = o;
-        for (uint8_t o : whose) ++wide[o];
-        for (size_t k = 0; k < all.size(); ++k) need[k] = (against >> whose[k] & 1 ? 3.0f : 1.0f) * (strong[whose[k]] + 5) / float(std::max(6, wide[whose[k]]));
-        int thrust = -1;
-        if (planned && when >= 0) if (const Prospect p = prospect(n); p.foe) thrust = against & p.neutrals ? p.gap : p.gate;
-        auto put = [&](int cell, float strength) { for (size_t k = 0; k < all.size(); ++k) if (g.apart(all[k], cell) <= 6) stands[k] += strength; };
-        std::vector<uint8_t> goes(units.size());
-        for (int32_t h : d.hqs) for (int i : under_[size_t(h)]) goes[size_t(i)] = 1;
-        for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !goes[i] && u.inField() && friends(n, u.nation) && behind[size_t(u.cell)] >= 0) put(u.cell, power(u, true));
-        for (size_t a = 0; a < d.hqs.size(); ++a) {
+    if (const size_t had = d.place.size(); had < d.hqs.size()) {
+        std::vector<uint8_t> faces;
+        posts(d, foes, -1, faces);
+        for (size_t a = had; a < d.hqs.size(); ++a) {
             const int32_t h = d.hqs[a];
-            float own = 0;
-            for (int i : under_[size_t(h)]) own += power(units[size_t(i)], true);
-            if (a < d.place.size()) { put(d.place[a], own); continue; }
-            // Where a line leads that is open from where it stands now.
-            std::vector<uint8_t> line(g.size());
-            std::vector<int> queue;
-            for (int y = -6; y <= 6; ++y) for (int x = -6; x <= 6; ++x) if (const int qx = g.x(hqs[size_t(h)].cell) + x, qy = g.y(hqs[size_t(h)].cell) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const int c = qy * g.w + qx; g.rail[size_t(c)] && track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && !hostileNear(c, n)) line[size_t(c)] = 1, queue.push_back(c);
-            for (size_t i = 0; i < queue.size(); ++i) for (int e = 0; e < 8; ++e) if (g.rail[size_t(queue[i])] >> e & 1) if (const int c = g.step(queue[i], e); c >= 0 && !line[size_t(c)] && track[size_t(c)] >= 100 && friends(n, owner[size_t(c)]) && !hostileNear(c, n)) line[size_t(c)] = 1, queue.push_back(c);
-            auto reached = [&](int c) {
-                for (int y = -4; y <= 4; ++y) for (int x = -4; x <= 4; ++x) if (const int qx = g.x(c) + x, qy = g.y(c) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h && line[size_t(qy * g.w + qx)]) return true;
-                return false;
-            };
-            for (size_t k = 0; k < all.size(); ++k) if (!reached(all[k])) need[k] = std::min(need[k], 1e-3f);
-            size_t best = 0;
-            auto worth = [&](size_t k) { return need[k] / (20 + stands[k]) / (1 + float(g.apart(all[k], hqs[size_t(h)].cell)) / 100); };          // the nearer of two that are alike
-            for (size_t k = 1; k < all.size(); ++k) if (worth(k) > worth(best)) best = k;
-            // What is fast goes to where the enemy behind that border is thinnest: resolve.cpp.
-            if (thrust >= 0) {
-                float fast = 0;
-                for (int i : under_[size_t(h)]) if (types[size_t(units[size_t(i)].type)].motorised) fast += power(units[size_t(i)], true);
-                if (fast > 0.3f * own) { size_t k_ = all.size(); for (size_t k = 0; k < all.size(); ++k) if (reached(all[k]) && (k_ == all.size() || g.metres(all[k], thrust) < g.metres(all[k_], thrust))) k_ = k; if (k_ < all.size()) best = k_; }
-            }
-            put(all[best], own), d.place.push_back(all[best]);
             // Until it is war with those over there they hold; what they had set out to do is done.
             for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held)
                 q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour;
-            say(Event::Note, n, hqs[size_t(h)].cell, 1, hqs[size_t(h)].name + " goes by rail to the border of " + nations[whose[best]].name, true).hq = h;
+            say(Event::Note, n, hqs[size_t(h)].cell, 1, hqs[size_t(h)].name + " goes by rail to the border of " + nations[faces[a]].name, true).hq = h;
         }
     }
     if (mine) *mine = std::move(d); else deployments.push_back(std::move(d));
@@ -179,15 +190,7 @@ void Campaign::assemblies() {
             if (k.claimant != cabinets.power[n] || !k.called || target < 0 || k.stage < states::States::Asked || k.stage > states::States::Conference) continue;
             if (const uint8_t o = cabinets.nation[size_t(target)]; o && o != n && !enemies(n, o)) whom |= 1ull << o, when = k.due * 24;
         }
-        // What its government has resolved against somebody it is at war with, straight at him or through others: its staffs have the weeks until then.
-        if (planned && n != player && cabinets && cabinets.power[n] >= 0) for (auto& r : cabinets.states.prepares(cabinets.power[n])) {
-            const auto& a = cabinets.data->acts[size_t(r.row)];
-            for (int x : a.about) {
-                const int p = a.what == states::Row::Strike ? x : cabinets.data->questions[size_t(x)].form == states::Question::Attack ? cabinets.data->questions[size_t(x)].target : -1;
-                if (const uint8_t o = p >= 0 ? cabinets.nation[size_t(p)] : uint8_t(0); o && o != n && !nations[o].fallen) whom |= 1ull << o, when = (r.due + 1) * 24;
-            }
-        }
-        for (auto& t : timeline) if (!t.done && t.nation == n && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour > hour && t.hour < hour + kAhead * 24 && !enemies(n, t.against))
+        for (auto& t : timeline) if (!t.done && t.nation == n && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour > hour && t.hour < hour + kAhead * 24 && !enemies(n, t.against) && std::none_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && (r.against >> t.against & 1); }))
             whom |= 1ull << t.against, when = when < 0 ? t.hour : std::min(when, t.hour);
         bool over = false;                                      // one of its wars is
         for (int o : at_war_) over |= enemies(n, uint8_t(o)) && nations[size_t(o)].fallen;
@@ -201,19 +204,6 @@ void Campaign::assemblies() {
             for (size_t c = 0; c < hqs.size(); ++c) for (int32_t h : d.hqs) if ((int32_t(c) == h || hqs[c].parent == h) && !hqs[c].held) hqs[c].stance = Stance::Stand;
             return true;
         });
-    }
-    // Those that stand before his works while the others attack join in when the odds are even there too.
-    for (int i : at_war_) if (const auto n = uint8_t(i); nations[n].plans && n != player) if (const Prospect p = prospect(n); p.foe && p.on && p.through >= 0) {
-        release(n, 1ull << p.foe);
-        for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty()) {
-            bool near = false;
-            for (int c : ground->landCells) if (owner[size_t(c)] == p.foe && ground->apart(c, q.cell) <= kFar / 2) { near = true; break; }
-            if (!near) continue;
-            for (Hq& k : hqs) if (&k == &q || (k.parent == int(h) && !k.held)) k.stance = Stance::Attack, k.legs.clear(), k.leg = 0, k.plan = Hq::None, k.objective = -1, k.options.clear(), k.until = hour;
-            goes(int(h), p);
-            say(Event::Note, n, q.cell, 1, q.name + " goes over to the attack as well", true).hq = int(h);
-        }
-        break;
     }
     std::erase_if(deployments, [&](Deployment& d) {
         // An army is let go when it is war with a country at whose border it stands and with which there was none.
@@ -229,26 +219,15 @@ void Campaign::assemblies() {
             if (!begun) continue;
             for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == d.hqs[k] || q.parent == d.hqs[k]) && !q.held) {
                 q.stance = Stance::Attack, q.until = hour;
-                if (int32_t(c) == d.hqs[k] && nations[d.nation].plans && d.nation != player) goes(int(c), prospect(d.nation));
                 if (q.asked < hour - 24) q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.asked = -1;      // what he said on the eve holds
             }
             d.hqs.erase(d.hqs.begin() + long(k)), d.place.erase(d.place.begin() + long(k));
         }
         return d.hqs.empty() || nations[d.nation].fallen;
     });
-    for (auto& d : deployments) deploy(d);
-}
-
-void Campaign::release(uint8_t n, uint64_t against) {
-    const Prospect p = prospect(n);
-    std::erase_if(deployments, [&](const Deployment& d) {
-        if (d.nation != n || !(d.against & against)) return false;
-        for (int32_t h : d.hqs) for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held) {
-            q.stance = Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
-            if (int32_t(c) == h) goes(int(c), p);
-        }
-        return true;
-    });
+    // Those with a day load first; all of one country share its trains.
+    std::vector<int> today(kNations);
+    for (const bool dated : {true, false}) for (auto& d : deployments) if ((d.hour >= 0) == dated) deploy(d, today[d.nation]);
 }
 
 void Campaign::outbreak(uint8_t by, uint8_t against, bool attacks) {
@@ -316,7 +295,7 @@ void Campaign::fieldArmies() {
     }
 }
 
-void Campaign::deploy(Deployment& d) {
+void Campaign::deploy(Deployment& d, int& today) {
     const Ground& g = *ground;
     uint64_t whom = d.against;
     for (int o : at_war_) if (enemies(d.nation, uint8_t(o)) && !nations[size_t(o)].fallen) whom |= 1ull << o;
@@ -324,7 +303,6 @@ void Campaign::deploy(Deployment& d) {
     borderWith(d.nation, whom, behind);
     std::vector<uint8_t> full(g.size());
     for (auto& u : units) if (!u.gone_() && u.state != State::Mobilising) if (const int c = u.train != Rail::None || u.mission == Mission::Withdraw ? u.target : u.cell; c >= 0) ++full[size_t(c)];
-    int today = 0;
     std::vector<int32_t> net;
     for (size_t k = 0; k < d.hqs.size(); ++k) for (int i : under_[size_t(d.hqs[k])]) {
         Unit& u = units[size_t(i)];

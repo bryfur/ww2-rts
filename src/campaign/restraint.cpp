@@ -21,8 +21,8 @@ int64_t Campaign::menOf(int h) const {
     return men;
 }
 float Campaign::wary(int h) const {
-    const int a = ends(h);
-    if (a < 0 || !hqs[size_t(a)].bled) return 1;
+    const int a = leads(h);
+    if (a < 0 || !hqs[size_t(a)].bled || hqs[size_t(a)].runs) return 1;
     return std::min(kMost, 1 + float(hqs[size_t(a)].bled) * kDear / float(std::max<int64_t>(1000, menOf(a))));
 }
 bool Campaign::shown(int h) const { const int a = ends(h); return a >= 0 && int64_t(hqs[size_t(a)].bled) * kShow > menOf(a); }
@@ -30,7 +30,7 @@ bool Campaign::shown(int h) const { const int a = ends(h); return a >= 0 && int6
 // Hourly, after the fighting and before rest() puts the losses to the books.
 void Campaign::remember() {
     if (hour % 24 == 0) for (Hq& q : hqs) if (q.bled) q.bled -= (q.bled + kForgets - 1) / kForgets;
-    for (const Unit& u : units) if (u.lost > 0 && u.assault >= 0 && !u.told && !u.goes && war(u.nation) && (!u.gone_() || u.endHour == hour)) if (const int a = ends(u.hq); a >= 0)
-        if (Hq& q = hqs[size_t(a)]; q.stance == Stance::Hold || q.stance == Stance::Demonstrate) q.bled += u.lost;
+    for (const Unit& u : units) if (u.lost > 0 && u.assault >= 0 && !u.told && !u.goes && war(u.nation) && (!u.gone_() || u.endHour == hour)) if (const int a = leads(u.hq); a >= 0)
+        if (Hq& q = hqs[size_t(a)]; !q.runs && q.leave != Hq::ByCourse && (q.stance == Stance::Hold || q.stance == Stance::Demonstrate)) q.bled += u.lost;
 }
 }  // namespace campaign

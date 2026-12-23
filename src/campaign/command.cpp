@@ -383,14 +383,22 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     bool ally = false;
     for (int n : at_war_) ally |= n != me && (pressed >> n & 1) && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
     const bool now = to >= 0 && ally && hour > nation.warSince + 72;
-    if (!now && to >= 0) for (int c : g.landCells) if (g.apart(c, to) <= 5 && friends(me, owner[size_t(c)]) && enemies(me, law[size_t(c)]) && at(c).empty()) take(c, law[size_t(c)]);      // what they leave goes back to its owner
+    if (!now && hour > nation.warSince + 72) {                  // it is over: they go home, and then this army holds like any other
+        // What they leave goes back to its owner, but not where somebody else of ours is about something.
+        auto ours = [&](int c) { return std::any_of(units.begin(), units.end(), [&](const Unit& u) { return u.inField() && friends(me, u.nation) && std::find(mine.begin(), mine.end(), int(&u - units.data())) == mine.end() && types[size_t(u.type)].kind != Type::Fortress && enemies(me, law[size_t(u.cell)]) && g.apart(u.cell, c) <= 5; }); };
+        if (to >= 0) for (int c : g.landCells) if (g.apart(c, to) <= 5 && owner[size_t(c)] == me && enemies(me, law[size_t(c)]) && at(c).empty() && !ours(c)) take(c, law[size_t(c)]);
+        if (std::none_of(mine.begin(), mine.end(), [&](int i) { return units[size_t(i)].cut == 0 && enemies(me, law[size_t(units[size_t(i)].cell)]); })) {
+            for (size_t h = 0; h < hqs.size(); ++h) if (Hq& k = hqs[h]; int(h) == index || (k.parent == index && k.stance == Stance::Demonstrate && !k.runs)) k.stance = Stance::Hold, k.legs.clear(), k.leg = 0, k.plan = Hq::Line, k.objective = -1, k.options.clear(), k.until = hour;
+            if (waits && me == player && q.leave == Hq::ByStaff) q.leave = Hq::Unsaid, come(index, Hq::Reached, q.name + " has done what it set out to do for our ally, and stands on our side of the border again.");
+        }
+    }
     const bool dear = shown(index);                             // what it has taken it keeps while the ally fights, but it goes no further
     q.plan = now ? Hq::Broad : Hq::Line, q.objective = now ? to : -1;
     std::map<int, int> come;                                    // whom we have sent home, by square
     for (int i : mine) {
         Unit& u = units[size_t(i)];
         if (now && g.apart(u.cell, to) <= 4) send(u, u.cell == to || dear ? Mission::Hold : Mission::Attack, dear ? u.cell : to, nation.planHours);
-        else if (u.mission != Mission::Hold || enemies(me, law[size_t(u.cell)])) {
+        else if ((u.mission != Mission::Hold && q.stance == Stance::Demonstrate) || enemies(me, law[size_t(u.cell)])) {
             int back = u.cell;                                  // to the nearest square of our own with room on it, however deep it stands
             if (enemies(me, law[size_t(back)])) { double near = 1e18; for (int c : g.landCells) if (friends(me, law[size_t(c)]) && friends(me, owner[size_t(c)]) && int(at(c).size()) + come[c] < 3) if (const double d = g.metres(c, u.cell); d < near) near = d, back = c; ++come[back]; }
             send(u, Mission::Withdraw, back, nation.planHours);
@@ -767,8 +775,9 @@ void Campaign::drill(int i) {
             if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
             return;
         }
-        const int staff = ends(u.hq);
-        const bool limited = attacking && !told && !u.goes && !u.cut && staff >= 0 && hqs[size_t(staff)].stance == Stance::Hold;
+        // A blow its staff has thought of itself while it holds stays on our side of the border. A course or an order the player has signed goes where he says.
+        const int staff = leads(u.hq);
+        const bool limited = attacking && !told && !u.goes && !u.cut && staff >= 0 && hqs[size_t(staff)].stance == Stance::Hold && !hqs[size_t(staff)].runs && hqs[size_t(staff)].leave != Hq::ByCourse;
         // Enemies next to it: attack one if the odds are right, counting every neighbour under the same orders.
         int best = -1;
         float reason = 0;

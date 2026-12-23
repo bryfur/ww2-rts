@@ -141,6 +141,7 @@ struct Side {                                                   // of one power,
 };
 struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet
     int8_t foe = -1;                                            // -1: there is none it could reach
+    bool busy = false;                                          // such an attack is being prepared, or is under way
     int16_t around = 0, through = 0;                            // by way of the neutral countries beside him, and straight over the border
     int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
     int16_t time = 0;                                           // by how much both will be better in five months
@@ -188,6 +189,7 @@ public:
     int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int would(int row) const;
     void choose(int row, int offer);
+    void shelve(int row) { if (asked_[size_t(row)] >= 0 && data->acts[size_t(row)].power != player) asked_[size_t(row)] = -1, wait_[size_t(row)] = last_.day + 60; }        // its staff has nobody to send: not in the next two months
     std::vector<Paper> prepares(int power) const;               // what any government has resolved and is getting ready for, and the day: its own staff knows it, nobody else
     std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
     // The player's own hand in a crisis of his state: the day set is moved, the claim dropped, force used at once. What governments do about it follows.
@@ -327,6 +329,7 @@ private:
     void ends();                                                // who can fight no longer asks for terms
     void conclude(int by, int to, const Data::Ending& e);
     std::string plight(int p, int against) const;
+    bool aims(const Row& a) const;
     void row(int r);
     void carry(int r);
 

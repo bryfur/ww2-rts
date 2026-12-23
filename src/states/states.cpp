@@ -550,6 +550,13 @@ Urge States::urge(int r) const {
     u.leaning = int(int64_t(120) * share / 1000 * share / 1000 * std::max(0, 274 - away) / 274 * leaning / 100);
     return u;
 }
+// An offensive at somebody its state is at war with, straight or through others, that its staff has weighed.
+bool States::aims(const Row& a) const {
+    const int foe = last_.outlook[a.power].foe;
+    if (foe < 0) return false;
+    if (a.what == Row::Strike) return a.about[0] == foe;
+    return a.what == Row::Claim && std::any_of(a.needs.begin(), a.needs.end(), [&](const Fact& f) { return f.kind == Fact::War && !f.no && ((f.a == a.power && f.b == foe) || (f.b == a.power && f.a == foe)); });
+}
 void States::row(int r) {
     const Row& a = data->acts[size_t(r)];
     if (a.told || a.dated) {                                               // a crime of the state: no urge and no chance, but its day. Nobody orders, hastens or prevents it, and it is missing from no world in which that state exists
@@ -558,7 +565,7 @@ void States::row(int r) {
     }
     int& asked = asked_[size_t(r)];
     if (last_.side[a.power].beaten || last_.day < wait_[size_t(r)]) return;
-    if (a.what == Row::Strike && (a.power == player || last_.outlook[a.power].foe != a.about[0])) return;       // the player gives his armies their orders himself; and only where a staff has weighed it
+    if (a.what == Row::Strike && (a.power == player || last_.outlook[a.power].foe != a.about[0])) { asked_[size_t(r)] = -1; return; }       // the player gives his armies their orders himself; and only where a staff has weighed it
     if (asked >= 0) {                                           // it is being prepared; if nobody says no, it is done
         if (!holds(a.needs, last_)) {                           // the world has gone on; who has begun it himself is told so
             if (a.power == player && signed_for_[size_t(r)] == 2) act(What::Told, player, -1, -1, -1, "Overtaken by events, nothing comes of it: " + a.text);
@@ -569,7 +576,8 @@ void States::row(int r) {
     if (a.what == Row::Claim) {
         const Crisis& c = crises_[size_t(a.about[0])];
         if ((c.stage != Quiet && c.stage != Dropped) || last_.day < c.from) return;
-    } else if (done_[size_t(r)] >= 0) return;
+    } else if (done_[size_t(r)] >= 0 && a.what != Row::Strike) return;
+    if (aims(a) && last_.outlook[a.power].busy) return;         // one attack on the same enemy at a time, whichever way
     const bool back = again_[size_t(r)] && holds(a.needs, last_);        // put off to this day, and that was promised
     again_[size_t(r)] = 0;
     if (!back) if (a.own || !holds(a.needs, last_) || int(roll(a.power, 40 + a.dice, last_.day - begins_) % 1000000) >= between(kDaily, urge(r).all())) return;
@@ -585,7 +593,7 @@ std::vector<int> States::may() const {
     std::vector<int> l;
     if (player >= 0 && !last_.side[player].beaten) for (size_t i = 0; i < data->acts.size(); ++i) {
         const Row& a = data->acts[i];
-        if (a.power != player || a.told || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
+        if (a.power != player || a.told || a.what == Row::Strike || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
         if (a.what == Row::Claim) { if (const Crisis& c = crises_[size_t(a.about[0])]; data->questions[size_t(a.about[0])].form == Question::Attack || (c.stage != Quiet && c.stage != Dropped)) continue; } else if (done_[i] >= 0) continue;
         l.push_back(int(i));
     }

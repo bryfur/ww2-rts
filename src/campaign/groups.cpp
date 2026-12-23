@@ -56,6 +56,7 @@ Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) co
         for (size_t b = a + 1; b < go.size(); ++b) r.apart = std::max(r.apart, int(ground->metres(units[size_t(go[a])].cell, units[size_t(go[b])].cell) / 1000));
         if (to >= 0 && hqs[size_t(to)].cell >= 0) r.far = std::max(r.far, int(ground->metres(units[size_t(go[a])].cell, hqs[size_t(to)].cell) / 1000));
         r.lined += units[size_t(go[a])].post >= 0 && !units[size_t(go[a])].spare;
+        r.goes += units[size_t(go[a])].goes;
     }
     return r;
 }
@@ -64,13 +65,14 @@ Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) co
 void Campaign::emptied(int h) {
     Hq& q = hqs[size_t(h)];
     if (q.held || q.prepared || q.runs) releaseHq(h);
+    quit(h);
     q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.said.clear(), q.chosen = {}, q.asked = q.since = q.due = -1, q.cost = 0, q.plan = Hq::None, q.objective = -1, q.options.clear();
     if (q.own) q.cell = -1, q.stance = Stance::Stand, q.legs.clear(), q.leg = 0;
 }
 
 // Under another staff its place on the old front, its part of the old order and his pin on it are over. assign() goes through here too: whatever else ties a division to the
 // task of its army is to be cleared here, and nowhere else.
-void Campaign::loosen(Unit& u) { u.post = u.stand = -1, u.spare = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
+void Campaign::loosen(Unit& u) { u.post = u.stand = -1, u.spare = u.goes = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
 
 // So far that the railway is quicker, a day and more for loading and unloading included, and nobody has set out yet: three days on foot, a day and a half on wheels.
 bool Campaign::longWay(const Unit& u, int cell) const {
@@ -81,6 +83,10 @@ bool Campaign::longWay(const Unit& u, int cell) const {
 void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to) {
     std::vector<int> old;                                       // armies, corps by themselves too, that give somebody up
     auto leaves = [&](int h) { for (int n = 0; h >= 0 && n < 6 && hqs[size_t(h)].level <= 2; h = hqs[size_t(h)].parent, ++n) if (std::find(old.begin(), old.end(), h) == old.end()) old.push_back(h); };
+    // Whom an attack loses to another staff: the price of those who stay is counted for them alone. It ends by itself if nobody is left. strike.cpp
+    auto going = [&](int h) { int64_t men = 0; for (int i : goers(h)) men += units[size_t(i)].men; return men; };
+    std::vector<std::pair<int, int64_t>> attacks;
+    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == player && toldOff(hqs[h])) attacks.push_back({int(h), going(int(h))});
     std::vector<int> all = divisions;
     for (int h : corps) {
         Hq& q = hqs[size_t(h)];
@@ -92,6 +98,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
             if (!below) continue;
             Hq& o = hqs[k];
             if (o.held || o.prepared || o.runs) releaseHq(int(k));
+            quit(int(k));
             o.leave = Hq::Unsaid, o.wants = Hq::Nothing, o.said.clear(), o.chosen = {}, o.since = o.asked = o.due = -1, o.cost = 0, o.plan = Hq::None, o.objective = -1, o.until = hour;
         }
         const int from = q.parent;
@@ -120,6 +127,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
         if (!below) support(int(k), -1);
     }
     lend();
+    for (auto& [h, men] : attacks) if (Hq& q = hqs[size_t(h)]; toldOff(q) && men > 0) if (const int64_t now = going(h); now < men) q.spent = int32_t(q.spent * now / men);
     for (int h : old) if (h != to && empty(h)) emptied(h);
     if (to >= 0) hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
 }

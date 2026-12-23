@@ -129,11 +129,16 @@ std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& 
     return out;
 }
 
-bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation))); }
+bool Campaign::painted(const Hq& q) const { return q.runs && q.level <= 2 && ((q.running.stance == Stance::Attack && q.running.against && q.running.objective >= 0) || (q.running.stance == Stance::Hold && (q.running.against || (!q.running.line.empty() && q.nation == player && !war(q.nation))))); }         // an attack out of it leaves it manned: strike.cpp
 
 bool Campaign::ordered(const Hq& q) const { return painted(q) || (q.held && q.orderIn >= 0 && q.level <= 2 && q.order.stance == Stance::Hold && (q.order.against || (!q.order.line.empty() && !war(q.nation)))); }
 bool Campaign::ownFront(const Unit& u, int h) const {
     for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (painted(hqs[size_t(k)])) return true;
+    return false;
+}
+
+bool Campaign::ownStrike(const Unit& u, int h) const {
+    for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8; k = hqs[size_t(k)].parent, ++n) if (striking(hqs[size_t(k)])) return true;
     return false;
 }
 
@@ -221,9 +226,10 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
     std::string who;
     for (size_t k = 0; k < staffs.size(); ++k) {
         Hq& q = hqs[size_t(staffs[k])];
+        quit(staffs[k]);
         who += (!k ? "" : k + 1 == staffs.size() ? " and " : ", ") + q.name;
-        for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, staffs[k])) {
-            u.post = -1, u.spare = false;
+        for (int i : under_[size_t(staffs[k])]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare || u.goes) && !ownFront(u, staffs[k]) && !ownStrike(u, staffs[k])) {
+            u.post = -1, u.spare = u.goes = false;
             if (!u.held && u.inField() && u.train == Rail::None && u.state != State::Mobilising) send(u, Mission::Hold, u.cell, 2, true);
         }
         if (waits && q.nation == player) {                      // waits.cpp: it has no word of his any more, and asks for one. What he has signed meanwhile stays on the wire
@@ -247,8 +253,14 @@ void Campaign::man(const std::vector<int>& staffs) {
     const uint8_t me = hqs[size_t(staffs[0])].nation;
     std::vector<int32_t> line;                                  // all pieces one after another
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
-    if (hqs[size_t(staffs[0])].plan == Hq::None) hqs[size_t(staffs[0])].score = 0;
-    for (int h : staffs) hqs[size_t(h)].plan = Hq::Line, hqs[size_t(h)].until = hour + 6;
+    // Who speaks for them all: one that holds. An army that attacks out of it has a goal of its own.
+    int speaks = -1;
+    for (int h : staffs) {
+        Hq& q = hqs[size_t(h)];
+        if (q.running.stance == Stance::Attack) { q.plan = Hq::Drive, q.objective = q.running.objective; continue; }
+        if (speaks < 0) { speaks = h; if (q.plan == Hq::None) q.score = 0; if (q.plan == Hq::Drive) q.score = 0, q.objective = -1; }
+        q.plan = Hq::Line, q.until = hour + 6;
+    }
     if (line.empty()) return leaveFront(staffs);                // no such border any more
     auto nearest = [&](int cell) { size_t best = 0; double m = 1e18; for (size_t k = 0; k < line.size(); ++k) if (const double d = g.metres(line[k], cell); d < m) m = d, best = k; return best; };
     // Its two ends go with the front, so that it means the same men next week. In the order he signed too: that is this one.
@@ -256,7 +268,7 @@ void Campaign::man(const std::vector<int>& staffs) {
     auto end = [&](int32_t was) { int32_t best = was; double m = 1e18; for (int32_t q : line) if (g.apart(q, was) <= kLost) if (const double x = aside(g, now, was, q); x < m) m = x, best = q; return best; };
     if (now.from >= 0 && now.to >= 0) if (const int32_t a = end(now.from), b = end(now.to); a != b && (g.apart(a, now.from) > 1 || g.apart(b, now.to) > 1)) {
         for (int h : staffs) hqs[size_t(h)].running.from = a, hqs[size_t(h)].running.to = b;
-        for (Hq& q : hqs) if (q.nation == me && q.order.stance == Stance::Hold && alike(q.order, now)) q.order.from = a, q.order.to = b;       // also of those who are to join it and have not got the order yet
+        for (Hq& q : hqs) if (q.nation == me && (q.order.stance == Stance::Hold || (q.order.stance == Stance::Attack && q.order.against)) && alike(q.order, now)) q.order.from = a, q.order.to = b;       // also of those who are to join it and have not got the order yet
     }
     line.clear();                                               // and from here on it runs between them
     for (auto& p : stretch(me, hqs[size_t(staffs[0])].running)) line.insert(line.end(), p.begin(), p.end());
@@ -267,6 +279,7 @@ void Campaign::man(const std::vector<int>& staffs) {
     for (int h : staffs) for (int i : under_[size_t(h)]) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
+        if (u.goes) continue;                                   // he is with an attack: turn() says when no more
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
         if (!mans(h, u)) {
             if (!ownFront(u, h) || u.dismissed) u.post = -1, u.spare = false;
@@ -470,7 +483,7 @@ void Campaign::man(const std::vector<int>& staffs) {
     // Who is not where he belongs is told, by the player's order. Who fights or runs is not disturbed.
     for (auto& m : all) {
         Unit& u = units[size_t(m.unit)];
-        if (u.train != Rail::None) continue;                    // it is coming
+        if (u.train != Rail::None || u.goes) continue;          // it is coming, or goes with the attack
         if (u.post < 0 || (u.state != State::Ready && !(companies && u.state == State::Away)) || hour < u.detached) continue;
         // Thrown out of it: he gathers himself first where he has stopped, instead of running into the same enemy again.
         if (u.cohesion < kShaken && u.cell != u.post && u.mission == Mission::Hold && u.nextTarget < 0 && g.apart(u.cell, u.post) <= 6 && friends(me, owner[size_t(u.cell)])) continue;
@@ -484,7 +497,11 @@ void Campaign::man(const std::vector<int>& staffs) {
         send(u, what, u.post, u.target == u.post || u.told ? 2 : settling(hqs[size_t(m.staff)], (nations[me].planHours + 1) / 2), true);
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.
-    Hq& q = hqs[size_t(staffs[0])];
+    if (speaks < 0) {                                           // they all attack: no place to remember a hole in, so every two days at most
+        if (Hq& q = hqs[size_t(staffs[0])]; open >= 0 && hour >= q.hold + 48) q.hold = hour, say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " while it attacks", true).hq = whose;
+        return;
+    }
+    Hq& q = hqs[size_t(speaks)];
     if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4 || hour >= q.hold + 72) && hour >= q.hold + 24) {
         q.hold = hour, q.objective = open;
         say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + (v.reserve.empty() ? " and no reserve left" : ", and its reserve is spent or too far away"), true).hq = whose;

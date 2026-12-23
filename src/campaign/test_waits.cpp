@@ -160,12 +160,14 @@ int main(int argc, char** argv) {
         int marching = 0;
         for (auto& u : c.units) marching += u.hq == corps && u.inField() && (u.mission == Mission::Attack || u.nextMission == Mission::Attack);
         check(any && c.hqs[size_t(corps)].leave == Hq::ByCourse && marching > 0, "and carries out the course it is told next: divisions on their way", marching);
-        // Straight for Warsaw with one army alone, painted: it is held up, says so, and "go on" leaves the order what it was.
-        for (auto& t : c.ground->cities) if (t.name == "Warszawa") d.objective = t.cell;
+        int first = -1;
+        for (int h : armies(c)) if (c.hqs[size_t(h)].name.rfind("1st", 0) == 0) first = h;
+        // Through the Maginot line with one army alone, painted (until strikes went from place to place it was enough to send 8th Army to Warsaw): it is held up, says so, and "go on" leaves the order what it was.
+        for (auto& t : c.ground->cities) if (t.name == "Metz") d.objective = t.cell;
         d.left.clear(), d.right.clear(), d.axis.clear();
-        c.direct(eighth, d);
+        c.direct(first, d);
         int asked = 0, kept = 0;
-        for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(eighth)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(eighth), c.step(); kept += c.hqs[size_t(eighth)].runs && c.hqs[size_t(eighth)].held && c.hqs[size_t(eighth)].running.objective == d.objective && c.hqs[size_t(eighth)].wants == Hq::Nothing; } }
+        for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(first)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(first), c.step(); kept += c.hqs[size_t(first)].runs && c.hqs[size_t(first)].held && c.hqs[size_t(first)].running.objective == d.objective && c.hqs[size_t(first)].wants == Hq::Nothing; } }
         check(asked > 0 && kept == asked && asked <= 6, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
     }
     {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.

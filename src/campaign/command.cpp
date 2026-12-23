@@ -24,7 +24,7 @@ void Campaign::command() {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
             // Whoever is sent elsewhere by the player ends the attack he is in. If that enemy bars his way there, he will meet him again.
             if ((u.told || u.nextTold) && u.assault >= 0 && u.target != u.nextTarget && ground->apart(u.assault, u.nextTarget) > 1) u.assault = -1;
-            if (u.target != u.nextTarget || !u.told) u.waited = 0;
+            if ((u.target != u.nextTarget && !u.goes) || !u.told) u.waited = 0;             // one who goes with an attack is given another place every few hours: it is the same wait
             u.told = u.nextTold;
             u.mission = u.nextMission, u.target = u.nextTarget, u.nextTarget = -1, u.reason = Reason::None;
         }
@@ -36,6 +36,10 @@ void Campaign::command() {
         if (q.orderIn > 0) --q.orderIn;
         if (q.orderIn == 0) arriveOrder(int(h));
         if (painted(q)) continue;                               // a front the player has given it: front.cpp, also in peace
+        if (striking(q)) {                                      // its attack: strikes(). Until somebody is told off for it the army holds what it has
+            if (!toldOff(q) && hour >= q.until && size_t(h) < under_.size() && !under_[h].empty() && !nations[q.nation].fallen) await(int(h));
+            continue;
+        }
         if (!war(q.nation) || q.level > 2 || nations[q.nation].fallen) continue;
         if (q.level == 1 && !apart(int(h))) {                          // a corps under an army is that army's business, unless the player took it
             bool army = false;
@@ -56,7 +60,7 @@ void Campaign::command() {
         else if (course ? q.chosen.plan == Hq::Drive || q.chosen.plan == Hq::Trap || q.chosen.plan == Hq::Broad || q.chosen.plan == Hq::Halt : q.stance == Stance::Attack || q.stance == Stance::Demonstrate) attack(int(h));
         else defend(int(h));
     }
-    fronts();
+    fronts(), strikes();
     if (hour % 24 == 2) reserves();
     if (hour % 6 == 5) guards();
     deliver();                                                  // orders without delay, on the first morning
@@ -67,7 +71,7 @@ void Campaign::command() {
     }
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
-        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && (hour + int(i)) % 3 == 0) drill(int(i));
+        if (war(u.nation) && u.inField() && u.train == Rail::None && u.state != State::Mobilising && (companies || u.state != State::Away) && ((hour + int(i)) % 3 == 0 || (u.goes && u.mission == Mission::Attack && u.reason != Reason::Neighbours && u.path.empty() && u.next < 0 && u.assault < 0 && u.target != u.cell))) drill(int(i));       // who goes with an attack is given his next place every few hours, and does not stand about before he looks for the road
     }
 }
 
@@ -101,6 +105,7 @@ Campaign::Force Campaign::gather(int index) const {
         const Unit& u = units[size_t(i)];
         if (!u.inField() || u.held || u.state == State::Mobilising || (u.state == State::Away && !companies) || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
         if (u.hq != index && u.hq >= 0 && apart(u.hq)) continue;                        // the player leads that corps himself
+        if (toldOff(q) && !u.goes) continue;                    // holds the front they have come from
         all.push_back(i);
         if (hour >= u.detached) f.units.push_back(i);
     }
@@ -795,7 +800,7 @@ void Campaign::drill(int i) {
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             // On the way to where he sent it, and there itself, at any odds.
-            const bool his = told && (c == u.target || c == ahead || c == u.assault);
+            const bool his = told && (c == u.target || c == ahead || c == u.assault) && (!u.goes || odds >= need * dares(u));
             if (!his && odds < need) { if (c == ahead || ahead < 0) u.reason = Reason::TooStrong; continue; }
             float v = odds / need + (c == ahead ? 1.0f : 0.0f) + (attacking && u.target >= 0 ? 0.4f * float(g.apart(u.cell, u.target) - g.apart(c, u.target)) : 0.0f) + (c == u.assault ? 0.5f : 0.0f) + (his ? 5.0f : 0.0f) + (told && c == u.target ? 20.0f : 0.0f);
             if (v > reason) reason = v, best = c;
@@ -804,7 +809,7 @@ void Campaign::drill(int i) {
         if (best >= 0) {
             bool really = false;                                // an old report may name an empty square: then it is just the next step
             for (int j : at(best)) really |= enemies(u.nation, units[size_t(j)].nation);
-            if (really) { u.assault = best, u.next = -1, u.gone = 0; return; }
+            if (really) { u.assault = best, u.next = -1, u.gone = 0; if (u.goes) u.waited = 0; return; }
         }
         u.assault = -1;
     }

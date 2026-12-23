@@ -1,0 +1,57 @@
+# start: --front
+# One goal line for three armies that hold a front together (docs/orders.md, step 2): one slip, one price and one hour for all; who goes with each; Stop for all.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @decide:yes
+wait 0.5
+try @ask:later
+look 18.9:51.1 620000
+wait 0.5
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+click @army:14th_Army
+keyup shift
+wait 0.4
+key z
+stroke 17.75:51.65 18.4:51.2 18.7:50.55 18.8:49.55
+expect painted: front, 3 armies
+key Return
+wait 0.3
+key 4
+key space
+orders 40:00 wait
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+click @army:14th_Army
+keyup shift
+wait 0.3
+key x
+stroke 19.4:51.75 19.7:51.4 20.0:50.9 20.0:50.05
+expect painted: goal line, 3 armies
+wait 0.3
+click @when:dawn
+click @hard:2
+wait 0.3
+shot strikes1
+click @button:Start
+expect directive 8th Army: Attack
+expect directive 14th Army: Attack
+wait 0.3
+key 4
+key space
+orders 96:00 wait
+click @army:8th_Army
+keydown shift
+click @army:10th_Army
+click @army:14th_Army
+keyup shift
+wait 0.3
+shot strikes2
+click @button:Stop
+expect stopped: 8th Army, 10th Army and 14th Army
+meet @button:Again

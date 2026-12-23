@@ -107,7 +107,7 @@ Reply Campaign::byRail(int i, int cell) {
     if (i >= 0 && size_t(i) < units.size() && cadre(units[size_t(i)]) && !war(units[size_t(i)].nation) && units[size_t(i)].nation == player) return station(i, cell);
     const Reply r = entrain(i, cell);
     if (r) units[size_t(i)].stand = -1;
-    if (r && units[size_t(i)].post >= 0) units[size_t(i)].held = true;
+    if (r && (units[size_t(i)].post >= 0 || units[size_t(i)].spare || units[size_t(i)].goes)) units[size_t(i)].held = true;
     return r;
 }
 Reply Campaign::release(int i) {
@@ -200,7 +200,15 @@ Reply Campaign::consider(int h, const Directive& d) const {
     return r;
 }
 
-Reply Campaign::direct(int h, const Directive& d) {
+Reply Campaign::direct(int h, const Directive& given) {
+    Directive d = given;
+    // Out of the front it holds, or is about to hold: as that lies by now. Without one it is an attack of the whole army.
+    if (d.stance == Stance::Attack && h >= 0 && size_t(h) < hqs.size()) {
+        const Hq& q = hqs[size_t(h)];
+        const Directive none, &f = q.orderIn >= 0 && q.order.against ? q.order : painted(q) ? q.running : none;
+        const bool out = q.nation == player && d.objective >= 0 && f.against && f.from >= 0;
+        d.against = out ? f.against : 0, d.from = out ? f.from : -1, d.to = out ? f.to : -1;
+    }
     Reply r = consider(h, d);
     if (!r) return r;
     if (hqs[size_t(h)].level > 2) {                             // an army group has no divisions of its own to speak of: every army gets the directive
@@ -224,7 +232,7 @@ Reply Campaign::direct(int h, const Directive& d) {
         if (k < a.place.size()) a.place.erase(a.place.begin() + long(k));
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.train == Rail::None) u.detached = 0;
     }
-    if (waits && q.nation == player) q.leave = Hq::Unsaid, q.asked = std::max(q.asked, hour), begun(q, r.march ? (r.arrives + r.march + 23) / 24 : 0);
+    if (waits && q.nation == player) q.leave = Hq::Unsaid, q.asked = std::max(q.asked, hour), begun(q, r.march ? (r.arrives + r.march + std::max(0, d.begins - hour) + 23) / 24 : 0);
     return r;
 }
 
@@ -253,11 +261,17 @@ Answer Campaign::assign(int i, int h) {
 
 void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
+    if (same(q)) return amend(h);
+    const bool attack = assault(q, q.order), out = attack && q.order.against;
+    // Out of the same front to another goal: those who went go there, if it is not for days.
+    std::vector<int> go;
+    if (out && toldOff(q) && q.running.against == q.order.against && q.running.from == q.order.from && q.running.to == q.order.to && !q.order.many && q.order.begins - 24 <= hour) go = goers(h);
+    quit(h);
     // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
     if (size_t(h) < under_.size()) {
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.hq == h || u.hq < 0 || !apart(u.hq)) u.stand = -1;
         std::vector<int32_t> line;
-        if (q.runs && painted(q) && q.order.stance == Stance::Hold && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
+        if (q.runs && painted(q) && (q.order.stance == Stance::Hold || out) && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, h)) {
             const int most = u.spare ? 8 : 1;
             if (std::none_of(line.begin(), line.end(), [&](int32_t c) { return ground->apart(c, u.post) <= most; })) u.post = -1, u.spare = false;
@@ -268,6 +282,9 @@ void Campaign::arriveOrder(int h) {
         for (int32_t c : q.order.axis) q.legs.push_back({place(c), c, -1});
         if (q.order.objective >= 0) q.legs.push_back({place(q.order.objective), q.order.objective, -1});
     } else if (q.order.line.size() >= 1) q.legs.push_back({place(q.order.line[0]), q.order.line.front(), q.order.line.back()});
+    if (!attack || !war(q.nation)) return;
+    turn(h, Hq::Signed, Hq::Under), q.plan = Hq::None;
+    if (!go.empty()) tellOff(h, go);
 }
 
 void Campaign::releaseHq(int h) {
@@ -276,6 +293,7 @@ void Campaign::releaseHq(int h) {
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
     if (q.held && q.level <= 2 && q.was == Hq::kNever) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
     if (q.held && q.was != Hq::kNever) q.stance = q.parent >= 0 ? hqs[size_t(q.parent)].stance : q.ownStance, q.legs.clear(), q.leg = 0;        // it goes with his army again, and its own places wait
+    quit(h);
     q.held = q.asks = q.runs = q.prepared = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
     if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0), passed(h);       // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
@@ -312,6 +330,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
     if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up
         if (q.held) releaseHq(h);
+        quit(h), q.prepared = false;                            // what he says last counts, also against an attack prepared in peace
         const int time = o.plan == Hq::Broad ? 5 : o.plan == Hq::Halt ? 3 : o.days;
         q.leave = Hq::ByCourse, q.asked = std::max(q.asked, hour), q.chosen = o, q.until = hour, q.plan = Hq::None, begun(q, time);
         if (o.plan == Hq::Strike || o.plan == Hq::FallBack) q.hold = hour - 48;

@@ -76,7 +76,7 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 for (int i = 0; i < 60 * 1200 && g.minutes() - g.begins < h * 60 + m; ++i) { if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false); run(1 / 60.0); }
                 if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
-            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them
+            } else if (what == "orders") {                      // orders H:M first|plan|wait: the same, as one who answers his armies: with their first course, by their staffs' plans, or wait. New divisions go where the staffs want them. A third word, stopped: until one of his attacks has stopped, and that slip lies there; asked: or asks something on its way
                 int h = 0, m = 0, said = 0, slips = 0;
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 const std::string how = a.size() > 1 ? a[1] : "first";
@@ -84,7 +84,8 @@ public:
                 bool was = false;
                 for (int i = 0; i < 60 * 2400 && g.minutes() - g.begins < h * 60 + m; ++i) {
                     auto find = [&](std::initializer_list<const char*> names) { for (auto* n : names) for (auto& t : g.targets) if (t.name == n) return &t; return decltype(&g.targets[0])(nullptr); };
-                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    auto* t = find({"ask:on", how == "plan" ? "ask:all" : how == "wait" ? "ask:wait" : "ask:course:1", "ask:plan", "strike:leave", how == "wait" ? "strike:hold" : "strike:rest", "pool:staffs", "read:away", "tonight:away", "end:away", "decide:later"});
+                    if (a.size() > 2 && (find({"strike:hold"}) || (a[2] == "asked" && find({"strike:leave"})))) break;
                     slips += t && !was, was = t, said += t && t->name.find(':') < 5 && t->name[0] != 'r' && t->name[0] != 'e';
                     if (t) { const float px = t->x, py = t->y; move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); continue; }
                     if (g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);

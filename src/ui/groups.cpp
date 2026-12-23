@@ -128,6 +128,7 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
     if (guns) s += (s.empty() ? "" : " ") + (part.size() > 2 ? say("%zu corps keep their ", part.size()) : list(part) + (part.size() == 1 ? " keeps its " : " keep their ")) + (r.brings ? std::to_string(guns) : plural(guns, "battalion") + " of guns, tanks or engineers") + ".";
     if (!s.empty()) out.push_back(s);
     if (band_.to < 0) out.push_back("Its staff is new: for five days its orders take twice as long.");
+    else if (const Hq& q = c.hqs[size_t(band_.to)]; c.striking(q) && q.phase != Hq::Signed) out.push_back(q.running.against ? "They come to the front it holds. Its attack goes on with those who are off already." : "They go after it, as part of its attack.");
     else if (c.war(g.nation) && r.far > 55) out.push_back("Whoever is far from it goes there by rail where he can.");
     else if (std::any_of(band_.all.begin(), band_.all.end(), [&](int i) { return c.cadre(c.units[size_t(i)]) && c.units[size_t(i)].home; }) && !c.painted(c.hqs[size_t(band_.to)])) out.push_back("They stay in their garrisons until it has a front.");
     return out;
@@ -184,6 +185,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
         if (rows.size() > 4) { const size_t more = rows.size() - 3; rows.resize(3), rows.push_back({"And", say("%zu more armies give some up", more)}); }
         for (int h : r.corps) if (rows.size() < 5 && (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared)) rows.push_back({"The order of " + bare(c.hqs[size_t(h)].name), "ends"});
         if (r.lined) rows.push_back({"In a front you hold", r.lined == 1 ? "1 leaves its place" : say("%d leave their places", r.lined)});
+        if (r.goes) rows.push_back({"Off with an attack", r.goes == 1 ? "1 leaves it" : say("%d leave it", r.goes)});
         if (!r.stay.empty()) rows.push_back({"Stay behind", say("%zu, works and frontier troops", r.stay.size())});
         if (r.apart > 100) rows.push_back({"From end to end", say("%d km", (r.apart + 5) / 10 * 10)});
     }

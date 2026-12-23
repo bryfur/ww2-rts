@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'n'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'p'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -118,7 +118,7 @@ template <class A> void Campaign::visit(A& a) {
         all(h.held, h.asks, h.orderIn, h.chosenUntil, h.ownStance), a.list(h.ownLegs, leg);
         all(h.runs);
         for (Directive* d : {&h.order, &h.running}) all(d->stance, d->objective), cells(d->axis), cells(d->line), cells(d->left), cells(d->right), all(d->against, d->from, d->to, d->begins, d->price, d->ahead, d->onward), cells(d->after);
-        all(h.stopped, h.own, h.ended, h.began, h.menThen, h.settled);
+        all(h.phase, h.own, h.ended, h.began, h.settled);
     });
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
@@ -197,6 +197,21 @@ template <class A> void Campaign::visit(A& a) {
             hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
+    // Attacks out of a front, strike.cpp: only if there is one. It begins with a 3.
+    std::vector<int32_t> with, theirs;
+    if constexpr (!A::reading) { for (size_t i = 0; i < units.size(); ++i) if (units[i].goes) with.push_back(int32_t(i)); for (size_t i = 0; i < hqs.size(); ++i) if (const Hq& h = hqs[i]; h.phase || h.ended || h.order.many || h.running.many || h.plan_.many) theirs.push_back(int32_t(i)); }
+    else {
+        for (Unit& u : units) u.goes = false;
+        for (Hq& h : hqs) h.spent = h.total = h.reckoned = 0, h.by = h.best = h.bestAt = h.dryAt = h.beside = -1, h.heard = 0, h.order.many = h.running.many = h.plan_.many = 0;       // of a war that is read into another
+    }
+    bool out_ = !with.empty() || !theirs.empty();
+    if constexpr (A::reading) out_ = a.ok && a.p != a.end && *a.p == 3;
+    if (out_) {
+        uint8_t mark = 3;
+        a.number(mark);
+        a.list(with, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) a.ok = false; else units[size_t(i)].goes = true; });
+        a.list(theirs, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } Hq& h = hqs[size_t(i)]; all(h.spent, h.total, h.reckoned, h.by, h.best, h.bestAt, h.dryAt, h.heard, h.beside, h.order.many, h.running.many, h.plan_.many); });
+    }
     // Corps he has put under another army, and places on a line for those who are not there yet, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
     bool moved = false;
     for (auto& h : hqs) moved |= h.was != Hq::kNever;
@@ -253,7 +268,7 @@ bool Campaign::sound() const {
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
         const Hq& h = hqs[i];
-        ok &= h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants;
+        ok &= cell(h.beside) && h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants && h.ended < Hq::kEnds && h.phase < Hq::kPhases && (!h.phase || (h.runs && h.running.stance == Stance::Attack && on(h.running.objective)));
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
         ok &= option(h.chosen);
         ok &= h.was == Hq::kNever || (staff(h.was) && h.was != int(i));

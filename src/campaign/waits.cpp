@@ -21,6 +21,7 @@ void Campaign::setWaits(bool on) {
         if (q.leave == Hq::ByCourse) q.chosen = {};
         q.leave = Hq::Unsaid, q.asked = -1, begun(q, 0), q.since = -1, q.cost = 0, q.nearAt = -1;
         if (!q.held) q.until = std::min(q.until, hour);
+        if (on && q.phase == Hq::Stands) come(int(&q - hqs.data()), Hq::HeldUp, stopped(int(&q - hqs.data()), Hq::End(q.ended)));         // that is still to be answered
     }
 }
 int Campaign::ends(int h) const {
@@ -85,12 +86,14 @@ void Campaign::goOn(int h) {
     if (q.wants == Hq::Pressed) q.asked = hour + 72;            // he knows: not every second day
     else q.asked = std::max(q.asked, hour);
     q.wants = Hq::Nothing, q.said.clear();
+    if (q.phase == Hq::Stands) resume(h); else if (q.ended) answer(h, After::Hold);        // its attack has stopped, or is where he sent it: strike.cpp
 }
 void Campaign::trust(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     for (size_t k = 0; k < hqs.size(); ++k) if (hqs[size_t(h)].level > 2 && hqs[k].parent == h) trust(int(k));
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
+    quit(h), q.prepared = false;                                // what he says last counts, also against an attack prepared in peace
     q.leave = Hq::ByStaff, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0), passed(h);
     if (q.level == 1) if (const int a = ends(h); a >= 0 && a != h) hqs[size_t(a)].until = std::min(hqs[size_t(a)].until, hour);        // a corps: its army has it again
 }
@@ -98,6 +101,7 @@ void Campaign::stay(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     Hq& q = hqs[size_t(h)];
     if (q.held) releaseHq(h);
+    quit(h), q.prepared = false;
     q.leave = Hq::Stays, q.asked = std::max(q.asked, hour), q.chosen = {}, q.until = hour, q.plan = Hq::None, begun(q, 0);
 }
 

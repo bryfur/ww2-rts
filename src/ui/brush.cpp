@@ -134,6 +134,11 @@ void Ui::paintEnd(app::Game& g) {
     if (!live_.parts.empty() && (click || moved_)) {
         remember(), course_ = -1;
         for (auto& k : live_.parts) {
+            if (k.order.stance == Stance::Attack) {
+                k.order.price = price_, k.order.begins = -1;
+                for (int h : attackers(g)) if (const auto it = pencils_.find(h); it != pencils_.end()) k.order.begins = it->second.begins;            // one hour for all in hand
+                if (const Hq& q = g.war->hqs[size_t(k.hq)]; holdsFront(g, k.hq)) k.order.against = (g.war->painted(q) ? q.running : q.order).against;       // out of it: direct() knows where it lies
+            }
             for (auto& p : painted_) std::erase_if(p.parts, [&](auto& o) { return o.hq == k.hq; });
             pencils_[k.hq] = k.order, joins_.erase(k.hq);
             if (live_.joins >= 0) joins_[k.hq] = {live_.joins, k.order};
@@ -172,7 +177,7 @@ bool Ui::signHand(app::Game& g) {
         const Painted* one = nullptr;
         for (auto& p : painted_) if (p.parts.size() == sent.size() && p.kind != Stroke::Arrow && std::all_of(p.parts.begin(), p.parts.end(), [&](auto& k) { return std::any_of(orders.begin(), orders.end(), [&](auto& o) { return o.first == k.hq && same(o.second, k.order); }); })) one = &p;
         if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
-        const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
+        const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.stance == Stance::Hold && a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
         if (sent.size() > 1 && front) what = sentence(g, orders[0].second);
         const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return o.second.stance == Stance::Attack; }));        // a front is manned at once, in peace too
         if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with that war." : " The attack begins with the war.";
@@ -311,7 +316,8 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     std::vector<std::string> thin;                              // in peace: how many men that is, and who sees it
     if (front) { std::vector<int> staffs; for (auto& k : who) staffs.push_back(k.hq); for (auto& t : thinness(g, staffs, held)) for (auto& q : p.wrap(t, 12.5f, w - 24 * s)) thin.push_back(q); }
     const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size() + thin.size()) * 16) / 35)), show = std::min(who.size(), most);
-    const float h = (52 + float(words.size()) * 16 + float(thin.size()) * 15 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s;
+    const auto strikes = drawing ? std::vector<int>{} : attackers(g);
+    const float h = (52 + float(words.size()) * 16 + float(thin.size()) * 15 + 12 + float(show) * 35 + (show < who.size() ? 18 : 0) + 42) * s + strikeHeight(p, g, strikes, w - 24 * s);
     slip_ = {x1 - w, y1 - h, x1, y1};
     const Laid laid = lay(p, 6);
     p.sheet(slip_, 6);
@@ -333,9 +339,11 @@ void Ui::handSheet(Paint& p, app::Game& g) {
         if (draft) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
+            else if (std::find(strikes.begin(), strikes.end(), who[i].hq) != strikes.end()) then = "with its staff in " + hours(a.arrives);         // days, men and odds of those who go are below
             else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
             if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "it begins with that war";
-        } else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
+        } else if (const std::string now_ = strikeState(g, who[i].hq); !now_.empty() && q.orderIn < 0) then = now_, bad = q.phase == Hq::Stands;
+        else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
@@ -354,9 +362,11 @@ void Ui::handSheet(Paint& p, app::Game& g) {
         hots_.push_back({row, [this, &g, k = kStaff + who[i].hq] { g.formations = {k}, sound::play(sound::Cue::Paper); }, {}, "order:" + q.name});       // this one alone
         y += 35 * s;
     }
-    if (show < who.size()) p.sign(x, y + 6 * s, say("and %zu more", who.size() - show), 12, kFaint);
+    if (show < who.size()) p.sign(x, y + 6 * s, say("and %zu more", who.size() - show), 12, kFaint), y += 18 * s;
+    strikeRows(p, g, strikes, x, r, y - 8 * s);
     y = y1 - 40 * s;
     const Rect ok{x, y, x + 150 * s, y + 28 * s};
+    if (!pencil && strikeButton(p, g, strikes, ok)) return;
     const uint32_t ink = pencil ? kRed : alpha(kFaint, 0.35f);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, pencil && over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, ink, Centre);
@@ -369,7 +379,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
 static void put(std::ostream& o, const Directive& d) {
     o << ' ' << int(d.stance) << ' ' << d.objective;
     for (auto* v : {&d.axis, &d.line, &d.left, &d.right}) { o << ' ' << v->size(); for (int32_t c : *v) o << ' ' << c; }
-    o << ' ' << d.against << ' ' << d.from << ' ' << d.to;
+    o << ' ' << d.against << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
 }
 static bool get(std::istream& in, Directive& d) {
     int s = 0;
@@ -381,7 +391,9 @@ static bool get(std::istream& in, Directive& d) {
         v->resize(n);
         for (int32_t& c : *v) if (!(in >> c)) return false;
     }
-    return bool(in >> d.against >> d.from >> d.to);
+    if (!(in >> d.against >> d.from >> d.to >> d.begins >> s) || s < 0 || s >= int(Directive::kPrices)) return false;
+    d.price = Directive::Price(s);
+    return bool(in >> d.many);
 }
 void Ui::savePencils(std::ostream& o) const {
     for (auto& [h, d] : pencils_) { o << "pencil " << h; put(o, d); o << "\n"; }

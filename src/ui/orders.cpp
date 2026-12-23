@@ -111,7 +111,7 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
         const Hq::Option copy = *o;
         if (const Reply r = c.approve(h, copy); !r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return; }
         said = q.name + ": " + copy.name + (copy.days ? ", in " + days(copy.days) : "") + ".";
-    } else if (what == 3) c.goOn(h), said = q.name + " goes on.";
+    } else if (what == 3) c.goOn(h), said = q.name + (q.runs && !q.phase && c.painted(q) ? " holds its front." : " goes on.");
     else if (what == 1) c.trust(h), said = q.name + " goes by its staff's plan.";
     else c.stay(h), said = q.name + " waits where it is.";
     pencils_.erase(h), askOver_ = -1;
@@ -146,6 +146,7 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
     if (pencils_.count(h)) return "in pencil, not signed";
     if (q.orderIn >= 0) return "on its way, there in " + hours(q.orderIn);
     if (!c.war(g.nation)) return "begins with the war";
+    if (c.striking(q)) return strikeState(g, h) + (q.phase == Hq::Goes && q.by >= 0 && c.hour > q.by + 12 ? ", " + days((c.hour - q.by + 12) / 24) + " late" : "");
     const int goal = q.runs ? q.running.objective : q.leave == Hq::ByCourse ? q.chosen.objective : -1;
     if (goal < 0) return q.runs ? "holds" : "under way";
     int near = 999, why[9] = {};
@@ -160,7 +161,7 @@ std::string Ui::stateOf(const app::Game& g, int h) const {
 
 // ---- On the map ----------------------------------------------------------------------------------------------------------
 void Ui::drawCourses(Paint& p, app::Game& g) {
-    if (!ask_ || askAt_ < 0 || !g.formations.empty() || plans_ == 2) return;
+    if (!ask_ || askAt_ < 0 || !g.formations.empty() || plans_ == 2 || g.war->hqs[size_t(askAt_)].ended || g.war->hqs[size_t(askAt_)].phase) return;
     const auto& all = coursesOf(g, askAt_);
     const float s = p.s;
     for (size_t i = 0; i < all.size(); ++i) {
@@ -182,6 +183,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     if (!ask_ || askAt_ < 0 || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0 || !slips_.shows(kQuestion, frame_)) return;
     const Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(askAt_)];
+    if (q.ended || q.phase) return strikeSheet(p, g);                      // its attack has stopped: strike.cpp
     const auto list = askers(g);
     const auto all = coursesOf(g, askAt_);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;

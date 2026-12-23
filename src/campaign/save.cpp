@@ -197,12 +197,14 @@ template <class A> void Campaign::visit(A& a) {
             hqs[size_t(i)].prepared = true, all(hqs[size_t(i)].planSince), all(d.stance, d.objective), cells(d.axis), cells(d.line), cells(d.left), cells(d.right), all(d.against, d.from, d.to, d.begins, d.price, d.ahead, d.onward), cells(d.after);
         });
     }
-    // Corps he has put under another army, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
+    // Corps he has put under another army, and places on a line for those who are not there yet, groups.cpp: only if there is one. The optional parts begin with a byte each: peace 2, an attack out of a front 3, this one 4, a quiet front 5, and last `waits`, 1.
     bool moved = false;
     for (auto& h : hqs) moved |= h.was != Hq::kNever;
+    for (auto& u : units) moved |= u.stand >= 0;
     if constexpr (A::reading) {
         moved = a.ok && a.p != a.end && *a.p == 4;
         for (auto& h : hqs) h.was = Hq::kNever;
+        for (auto& u : units) u.stand = -1;
     }
     if (moved) {
         uint8_t mark = 4;
@@ -210,6 +212,9 @@ template <class A> void Campaign::visit(A& a) {
         std::vector<int32_t> which;
         for (size_t i = 0; i < hqs.size(); ++i) if (hqs[i].was != Hq::kNever) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= hqs.size()) { a.ok = false; return; } all(hqs[size_t(i)].was); });
+        which.clear();                                          // and who is on his way to a place on a line
+        for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
+        a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -240,7 +245,7 @@ bool Campaign::sound() const {
     auto option = [&](const Hq::Option& o) { bool k = cell(o.objective) && o.plan < Hq::kPlans; for (auto& a : o.arrows) k &= staff(a.hq) && cell(a.from) && cell(a.to); return k; };
     bool ok = nations.size() == kNations && known.size() == kNations && stock.size() == ground->cities.size() && zones_.size() == size_t((ground->w / kZone + 1) * (ground->h / kZone + 1)) && player < kNations;
     for (auto& u : units) {
-        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && staff(u.origin) && cells(u.path);
+        ok &= u.type >= 0 && size_t(u.type) < types.size() && staff(u.hq) && u.nation < kNations && on(u.cell) && cell(u.next) && cell(u.target) && cell(u.assault) && cell(u.nextTarget) && cell(u.post) && cell(u.stand) && staff(u.origin) && cells(u.path);
         ok &= u.state <= State::Disbanded && u.mission <= Mission::Refuge && u.nextMission <= Mission::Refuge && u.train <= Rail::Unloading && u.was <= State::Disbanded && u.men >= 0 && u.start >= 0 && cell(u.camp) && u.peace >= 0 && cell(u.endCell) && u.facing >= 0 && u.facing < 8;
     }
     for (auto& u : units) ok &= cell(u.district) && cell(u.bound);

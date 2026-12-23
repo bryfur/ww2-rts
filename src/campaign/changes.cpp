@@ -81,6 +81,7 @@ void Campaign::arrivals() {
                 for (Unit& u : units) if (u.origin == h) u.origin = int16_t(u.hq == n ? -1 : n);          // groups.cpp
                 for (Hq& o : hqs) if (o.was == h) o.was = int16_t(o.parent == n ? int(Hq::kNever) : n);
                 to.own = q.own, to.settled = q.settled;
+                if (q.was != Hq::kNever) to.was = q.was == to.parent || q.was == n ? Hq::kNever : q.was, q.was = Hq::kNever;       // it goes home where the old one would have gone
                 for (Hq& o : hqs) if (o.parent == h && &o != &to) o.parent = int16_t(n);
                 q.held = q.runs = false;
             }

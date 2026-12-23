@@ -14,6 +14,9 @@ bool Campaign::movable(const Unit& u) const { return u.nation == player && !u.go
 // Nobody is left there whom one could send somewhere: works and frontier troops alone are no army.
 bool Campaign::empty(int h) const { return h < 0 || size_t(h) >= under_.size() || std::none_of(under_[size_t(h)].begin(), under_[size_t(h)].end(), [&](int i) { return movable(units[size_t(i)]); }); }
 
+// Every division under it, at any depth, is among these.
+bool Campaign::entire(int h, const std::vector<uint8_t>& in) const { return hqs[size_t(h)].level == 1 && !empty(h) && std::none_of(under_[size_t(h)].begin(), under_[size_t(h)].end(), [&](int i) { return movable(units[size_t(i)]) && !in[size_t(i)]; }); }
+
 // What would come of it: these divisions under army `to`, or under a new one (-1).
 Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) const {
     Group r;
@@ -26,20 +29,19 @@ Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) co
         if (!movable(u)) { if (!u.gone_() && u.nation == player) r.stay.push_back(i); }
         else if (to < 0 || ends(u.hq) != to) go.push_back(i);
     }
-    if (go.empty()) return r.answer = r.stay.empty() ? Answer::NotNow : Answer::Fortress, r;
-    // A corps all of whose divisions go is one that goes: with its staff and its guns.
-    for (int i : go) if (const int h = units[size_t(i)].hq; h >= 0 && hqs[size_t(h)].level == 1 && std::find(r.corps.begin(), r.corps.end(), h) == r.corps.end()) {
-        bool all = true;
-        for (size_t k = 0; k < units.size() && all; ++k) all = units[k].hq != h || !movable(units[k]) || in[k];
-        if (all) r.corps.push_back(h);
-    }
-    std::erase_if(r.stay, [&](int i) { return std::find(r.corps.begin(), r.corps.end(), int(units[size_t(i)].hq)) != r.corps.end(); });       // frontier troops of that corps stay under it
-    for (int i : go) (std::find(r.corps.begin(), r.corps.end(), int(units[size_t(i)].hq)) == r.corps.end() ? r.divisions : r.whole).push_back(i);
+    if (go.empty()) return r.answer = std::none_of(list.begin(), list.end(), [&](int i) { return i >= 0 && size_t(i) < units.size() && movable(units[size_t(i)]); }) && !r.stay.empty() ? Answer::Fortress : Answer::NotNow, r;
+    // A corps all of whose divisions go, and those of the corps below it, is one that goes: with its staff and its guns.
+    for (int i : go) if (const int h = units[size_t(i)].hq; h >= 0 && std::find(r.corps.begin(), r.corps.end(), h) == r.corps.end() && entire(h, in)) r.corps.push_back(h);
+    auto below = [&](int i) { for (int h = units[size_t(i)].hq, n = 0; h >= 0 && n < 6; h = hqs[size_t(h)].parent, ++n) if (std::find(r.corps.begin(), r.corps.end(), h) != r.corps.end()) return true; return false; };
+    const std::vector<int> all = r.corps;                       // one below another of them goes with that one
+    std::erase_if(r.corps, [&](int k) { for (int h = hqs[size_t(k)].parent, n = 0; h >= 0 && n < 6; h = hqs[size_t(h)].parent, ++n) if (std::find(all.begin(), all.end(), h) != all.end()) return true; return false; });
+    std::erase_if(r.stay, below);                               // frontier troops of that corps stay under it
+    for (int i : go) (below(i) ? r.whole : r.divisions).push_back(i);
     auto guns = [&](int h) { int n = 0; for (const Troop& t : troops) n += t.hq == h && t.men > 0 && troopTypes[size_t(t.type)].moves != TroopType::Fixed; return n; };
-    for (int h : r.corps) r.brings += guns(h);
+    for (size_t k = 0; k < hqs.size(); ++k) for (int h = int(k), n = 0; h >= 0 && n < 6; h = hqs[size_t(h)].parent, ++n) if (std::find(r.corps.begin(), r.corps.end(), h) != r.corps.end()) { r.brings += guns(int(k)); break; }
     // Whom they leave: every staff above them, up to the army.
     for (int i : go) for (int h = units[size_t(i)].hq, n = 0; h >= 0 && n < 6 && hqs[size_t(h)].level <= 2; h = hqs[size_t(h)].parent, ++n) {
-        if (std::find(r.corps.begin(), r.corps.end(), h) != r.corps.end()) continue;
+        if (std::find(all.begin(), all.end(), h) != all.end()) continue;
         auto it = std::find_if(r.left.begin(), r.left.end(), [&](auto& k) { return k.hq == h; });
         if (it == r.left.end()) {
             Group::Left k{h, 0, 0, guns(h)};
@@ -67,14 +69,14 @@ void Campaign::emptied(int h) {
 
 // Under another staff its place on the old front, its part of the old order and his pin on it are over. assign() goes through here too: whatever else ties a division to the
 // task of its army is to be cleared here, and nowhere else.
-void Campaign::loosen(Unit& u) { u.post = -1, u.spare = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
+void Campaign::loosen(Unit& u) { u.post = u.stand = -1, u.spare = u.held = u.told = u.nextTold = false, u.fresh = -1, u.detached = 0, u.nextTarget = -1, live(int(&u - units.data()), Life::Joins); }
 
 // So far that the railway is quicker, a day and more for loading and unloading included, and nobody has set out yet: three days on foot, a day and a half on wheels.
 bool Campaign::longWay(const Unit& u, int cell) const {
     return u.state == State::Ready && u.train == Rail::None && u.next < 0 && u.path.empty() && u.assault < 0 && u.target != cell && !hostileNear(u.cell, u.nation) && ground->apart(u.cell, cell) * 8 > (types[size_t(u.type)].motorised ? 200 : 80);
 }
 
-// The one place where a division, or a corps, goes from one staff to another. rebuild() afterwards.
+// The one place where a division, or a corps, goes from one staff to another, whichever way it goes. to -1: under nobody. rebuild() afterwards.
 void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to) {
     std::vector<int> old;                                       // armies, corps by themselves too, that give somebody up
     auto leaves = [&](int h) { for (int n = 0; h >= 0 && n < 6 && hqs[size_t(h)].level <= 2; h = hqs[size_t(h)].parent, ++n) if (std::find(old.begin(), old.end(), h) == old.end()) old.push_back(h); };
@@ -82,24 +84,30 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
     for (int h : corps) {
         Hq& q = hqs[size_t(h)];
         leaves(q.parent);
-        for (size_t i = 0; i < units.size(); ++i) if (units[i].hq == h && !units[i].gone_()) all.push_back(int(i));
-        if (q.held || q.prepared || q.runs) releaseHq(h);       // it shares the task of its army now
-        q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.said.clear(), q.since = q.asked = -1, q.plan = Hq::None, q.objective = -1;
+        all.insert(all.end(), under_[size_t(h)].begin(), under_[size_t(h)].end());         // those of a corps below it too
+        for (size_t k = 0; k < hqs.size(); ++k) {               // it shares the task of its army now, and so does a corps below it
+            bool below = false;
+            for (int p = int(k), n = 0; p >= 0 && n < 6; p = hqs[size_t(p)].parent, ++n) below |= p == h;
+            if (!below) continue;
+            Hq& o = hqs[k];
+            if (o.held || o.prepared || o.runs) releaseHq(int(k));
+            o.leave = Hq::Unsaid, o.wants = Hq::Nothing, o.said.clear(), o.chosen = {}, o.since = o.asked = o.due = -1, o.cost = 0, o.plan = Hq::None, o.objective = -1, o.until = hour;
+        }
         const int from = q.parent;
         if (q.was == Hq::kNever) q.was = int16_t(from), q.ownLegs = q.legs, q.ownStance = q.stance, q.legs.clear(), q.leg = 0;       // its part in the plan of the army it leaves is somebody else's
-        q.parent = int16_t(to), q.stance = hqs[size_t(to)].level > 2 ? q.ownStance : hqs[size_t(to)].stance;
+        q.parent = int16_t(to), q.stance = to < 0 || hqs[size_t(to)].level > 2 ? q.ownStance : hqs[size_t(to)].stance;
         if (q.was == to) q.was = Hq::kNever, q.legs = q.ownLegs, q.leg = 0;
     }
     for (int i : divisions) {
         Unit& u = units[size_t(i)];
         leaves(u.hq);
         if (u.origin < 0 && !(u.hq >= 0 && hqs[size_t(u.hq)].own)) u.origin = u.hq;           // whom the general staff has sent to his army has no other staff
-        if (u.origin == to) u.origin = -1;
+        if (u.origin == to || to < 0) u.origin = -1;
         u.hq = int16_t(to);
     }
     for (int i : all) {
         Unit& u = units[size_t(i)];
-        if (!movable(u)) { u.post = -1, u.spare = false; continue; }            // the works of that corps: in the front of the army it has left they count no more
+        if (!movable(u)) { u.post = u.stand = -1, u.spare = false; continue; }            // the works of that corps: in the front of the army it has left they count no more
         loosen(u);
         if (war(u.nation) && u.inField() && u.state == State::Ready && u.train == Rail::None && u.mission != Mission::Withdraw && u.target != u.cell) send(u, Mission::Hold, u.next >= 0 ? u.next : u.cell, (nations[u.nation].planHours + 1) / 2);
     }
@@ -112,7 +120,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
     }
     lend();
     for (int h : old) if (h != to && empty(h)) emptied(h);
-    hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
+    if (to >= 0) hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
 }
 
 std::string Campaign::unusedName(const std::string& wish) const {
@@ -180,13 +188,14 @@ void Campaign::restore(const std::vector<int>& corps, const std::vector<int>& di
     std::map<int, std::vector<int>> staffs, home;
     for (int k : corps) staffs[hqs[size_t(k)].was].push_back(k);
     for (int i : divisions) if (const int h = homeOf(units[size_t(i)]); h >= 0) home[h].push_back(i);
-    for (auto& [h, v] : staffs) if (h >= 0) hand({}, v, h);
-    else for (int k : v) {                                      // it was under nobody
+    // One that has no old army it knows of came to be below his in some other way, by a change of history's: the nearest army has it.
+    for (auto& [h, v] : staffs) if (h != Hq::kNever) hand({}, v, h);
+    else for (int k : v) {
+        const int from = hqs[size_t(k)].parent, cell = hqs[size_t(k)].cell;
+        int best = -1;
+        for (size_t a = 0; a < hqs.size() && cell >= 0; ++a) if (const Hq& q = hqs[a]; int(a) != from && q.nation == player && q.level == 2 && !q.own && q.cell >= 0 && !empty(int(a)) && (best < 0 || ground->metres(q.cell, cell) < ground->metres(hqs[size_t(best)].cell, cell))) best = int(a);
         Hq& q = hqs[size_t(k)];
-        const int from = q.parent;
-        q.parent = -1, q.was = Hq::kNever, q.legs = q.ownLegs, q.stance = q.ownStance, q.until = hour;
-        rebuild();
-        if (empty(from)) emptied(from);
+        hand({}, {k}, best), q.was = Hq::kNever, q.legs = q.ownLegs, q.leg = 0;
     }
     for (auto& [h, v] : home) hand(v, {}, h);
 }
@@ -199,9 +208,7 @@ Campaign::Group Campaign::considerBack(const std::vector<int>& list) const {
         const int h = units[i].hq;
         if (homeOf(units[i]) >= 0) r.divisions.push_back(int(i));
         else if (h >= 0 && hqs[size_t(h)].was != Hq::kNever) {
-            bool all = true;
-            for (size_t k = 0; k < units.size() && all; ++k) all = units[k].hq != h || !movable(units[k]) || in[k];
-            if (!all) continue;
+            if (!entire(h, in)) continue;
             r.whole.push_back(int(i));
             if (std::find(r.corps.begin(), r.corps.end(), h) == r.corps.end()) r.corps.push_back(h);
         }
@@ -227,7 +234,9 @@ int Campaign::dissolve(int h) {
     restore(corps, divisions);
     // Whoever is still there has nowhere to go back to: the general staff finds him an army.
     for (Unit& u : units) if (u.origin == h) u.origin = -1;
-    for (Unit& u : units) if (u.hq == h) u.hq = -1, u.origin = -1, u.post = -1, u.spare = false;
+    std::vector<int> rest;
+    for (size_t i = 0; i < units.size(); ++i) if (units[i].hq == h) rest.push_back(int(i));
+    if (!rest.empty()) hand(rest, {}, -1);
     for (Troop& t : troops) if (t.hq == h) t.hq = -1;
     rebuild(), emptied(h);
     say(Event::Note, player, cell, 1, name + " is dissolved", true).hq = h;

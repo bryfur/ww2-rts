@@ -503,6 +503,9 @@ void Campaign::deploy(int index, const std::vector<int32_t>& line, Mission m, in
     };
     std::vector<std::pair<double, int>> list;
     for (int i : gather(index).units) list.push_back({along(units[size_t(i)].cell), i});
+    // By his order everybody has a place, also whoever sits in a train or waits for one: he goes there when he has got off.
+    const bool his = hqs[size_t(index)].runs && hqs[size_t(index)].nation == player;
+    if (his) for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; movable(u) && u.train != Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !apart(u.hq))) list.push_back({along(u.target >= 0 ? u.target : u.cell), i});
     std::sort(list.begin(), list.end());
     for (size_t k = 0; k < list.size(); ++k) {
         double f = (double(k) + 0.5) / double(list.size()) * reach.back();
@@ -511,7 +514,11 @@ void Campaign::deploy(int index, const std::vector<int32_t>& line, Mission m, in
         int a = line[i], b = line[std::min(i + 1, line.size() - 1)];
         double t = line.size() > 1 ? (f - reach[i]) / (reach[i + 1] - reach[i]) : 0;
         int c = landing(int(std::lround(g.y(a) + (g.y(b) - g.y(a)) * t)) * g.w + int(std::lround(g.x(a) + (g.x(b) - g.x(a)) * t)), units[size_t(list[k].second)].nation);
-        if (hqs[size_t(index)].runs && units[size_t(list[k].second)].nation == player && c >= 0 && longWay(units[size_t(list[k].second)], c) && entrain(list[k].second, c)) continue;       // his order, far behind the front: the trains run for it
+        if (his && c >= 0) {
+            Unit& u = units[size_t(list[k].second)];
+            u.stand = c;
+            if (u.train != Rail::None || (longWay(u, c) && entrain(list[k].second, c))) continue;       // far behind the front the trains run for him
+        }
         send(units[size_t(list[k].second)], m, c, delay);
     }
 }
@@ -558,15 +565,21 @@ void Campaign::defend(int index) {
     // Under the player's directive: to the line he drew, or stop where they are. Only a delaying army goes back by itself.
     if (q.runs) {
         const int delay = settling(q, (nation.planHours + 1) / 2);
+        // A line manned in peace: with the war it is no front any more (painted()), and its places are those of any line.
+        if (me == player) for (int i : under_[size_t(index)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, -1)) u.stand = u.held || u.cell == u.post ? -1 : u.post, u.post = -1, u.spare = false;
         if (q.plan == Hq::None) {
             q.plan = q.stance == Stance::Withdraw ? Hq::FallBack : q.stance == Stance::Halt ? Hq::Halt : Hq::Line, q.hold = hour;
             if (!q.running.line.empty() && q.stance != Stance::Delay) deploy(index, q.running.line, Mission::Withdraw, delay);
             else for (int i : mine) send(units[size_t(i)], Mission::Hold, units[size_t(i)].cell, delay);
-        } else for (int i : mine) if (Unit& u = units[size_t(i)]; (u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) {
-            // Off a train that came no further, or late: the rest of the way to the line on foot.
-            int32_t to = u.cell;
-            if (u.mission == Mission::Reserve && q.stance == Stance::Hold) for (int32_t c : q.running.line) if (to == u.cell || g.metres(c, u.cell) < g.metres(to, u.cell)) to = c;
-            send(u, Mission::Hold, to != u.cell && g.apart(to, u.cell) > 3 ? to : u.cell, delay);
+        } else for (int i : mine) {
+            Unit& u = units[size_t(i)];
+            if (u.stand >= 0) {                                 // not at his place yet: off his train, wherever that has come to, he goes on
+                if (u.cell == u.stand || !friends(me, owner[size_t(u.stand)]) || u.state == State::Withdrawing || u.state == State::Routed || u.cut >= 24) u.stand = -1;          // he is there; or it is the enemy's, or he has been beaten on the way: then he holds where he is
+                else if (u.nextTarget == u.stand || (u.target == u.stand && u.nextTarget < 0)) continue;
+                else if (longWay(u, u.stand) && hour % 24 < 6 && entrain(i, u.stand)) continue;
+                else { send(u, Mission::Withdraw, u.stand, delay); continue; }
+            }
+            if ((u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) send(u, Mission::Hold, u.cell, delay);
         }
         if (q.stance != Stance::Delay || q.running.line.empty() || q.plan == Hq::FallBack) return;
         if ((shaken + turned) * 100 > field * 35 && hour > q.hold + 12) {

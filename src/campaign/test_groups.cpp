@@ -1,6 +1,7 @@
 // Armies of his own (groups.cpp): formed of divisions and whole corps, in peace and in war, before and after a call-up; joined by others; a new staff is slow for five days;
 // what is left without a division has no order any more; saved in the middle; dissolved, everybody is where he was. Needs the map: WW2_DATA.
 //   test_groups                         the rules
+//   test_groups --walk [SEED [STEPS [COUNTRY]]]     any orders in any order in a war
 //   test_groups --spear [SEEDS [FROM [ONLY]]]         Germany 1939: the fast divisions in one army of his against the armies as they were, both sent straight for Warsaw
 //   test_groups --reserve [SEEDS [FROM]]       Poland 1939: every fifth division in an army of his own behind the front, against the armies as they were
 #include "campaign.hpp"
@@ -37,6 +38,96 @@ int differ(const Campaign& c, const std::vector<std::pair<int, int>>& was) {
     for (auto& u : c.units) if (u.origin >= 0) printf("      %s still has an old staff: %s, now %s\n", u.name.c_str(), name(u.origin).c_str(), name(u.hq).c_str()), ++wrong;
     return wrong;
 }
+// Any orders in any order in a war: armies made, joined, left, dissolved; a corps below a corps; lines and fronts near and far, by rail and on foot; corps and divisions with
+// orders of their own; attacks; saved and read. After each step the same questions.
+struct Walk {
+    uint64_t r = 1;
+    int bad = 0, found = 0, joined = 0, back = 0, gone = 0, lines = 0, rode = 0, saves = 0;
+    std::string who;
+    int roll(int n) { r ^= r << 13, r ^= r >> 7, r ^= r << 17; return int(r % uint64_t(std::max(1, n))); }
+    void fail(int step, const std::string& what, const std::string& did) { ++bad, printf("FAIL  %s, step %d, after %s: %s\n", who.c_str(), step, did.c_str(), what.c_str()), fflush(stdout); }
+    void questions(const Campaign& c, int step, const std::string& did) {
+        for (size_t h = 0; h < c.hqs.size(); ++h) {
+            int above = 0;
+            for (int k = int(h); k >= 0 && above < 9; k = c.hqs[size_t(k)].parent) ++above;
+            if (above > 8) return fail(step, c.hqs[h].name + " stands above itself", did);
+        }
+        for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) {
+            bool front = false, line = false;
+            for (int k = u.hq; k >= 0; k = c.hqs[size_t(k)].parent) front |= c.painted(c.hqs[size_t(k)]), line |= c.hqs[size_t(k)].runs && !c.hqs[size_t(k)].running.line.empty();
+            if ((u.post >= 0 || u.spare) && !front) return fail(step, u.name + " has a place in a front, and none of its staffs holds one", did);
+            if (u.stand >= 0 && !line) return fail(step, u.name + " is on its way to a line, and none of its staffs has one", did);
+            if (u.origin >= 0 && u.origin == u.hq) return fail(step, u.name + " would go back to where it is", did);
+        }
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == c.player) {
+            if (q.own && c.empty(int(h)) && (q.held || q.runs)) { bool any = false; for (auto& u : c.units) any |= !u.gone_() && u.hq == int(h); if (any) return fail(step, q.name + " has nobody and an order", did); }
+            if (q.was != Hq::kNever && q.was == q.parent) return fail(step, q.name + " would go back to where it is", did);
+        }
+    }
+    void go(const Campaign& begun, uint64_t seed, int steps) {
+        Campaign c = begun;
+        who = c.nations[c.player].name, c.seed = seed, r = seed * 0x9e3779b97f4a7c15ull | 1;
+        const uint8_t me = c.player;
+        const Ground& g = *c.ground;
+        // A corps below a corps, as in the spring of 1940.
+        { std::vector<int> all; for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level == 1 && c.hqs[h].parent >= 0 && !below(c, int(h)).empty()) all.push_back(int(h)); for (size_t k = 0; k + 1 < all.size() && k < 6; k += 2) if (c.hqs[size_t(all[k])].parent == c.hqs[size_t(all[k + 1])].parent) c.hqs[size_t(all[k + 1])].parent = int16_t(all[k]); c = Campaign(c); }
+        for (int k = 0; k < 24; ++k) c.step();
+        auto was = tree(c);
+        std::erase_if(was, [&](auto& k) { return k.first < 0 && below(c, -1 - k.first).empty(); });         // a staff without troops may get some from history, and an army with them
+        for (int step = 1; step <= steps && bad < 4 && !c.nations[me].fallen; ++step) {
+            std::vector<int> staffs, units, own, towns;
+            for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level <= 2 && !c.empty(int(h))) { staffs.push_back(int(h)); if (c.hqs[h].own) own.push_back(int(h)); }
+            for (size_t i = 0; i < c.units.size(); ++i) if (c.movable(c.units[i])) units.push_back(int(i));
+            for (auto& t : g.cities) if (t.people >= 15) if (c.friends(me, c.owner[size_t(t.cell)]) == (roll(4) > 0)) towns.push_back(t.cell);
+            if (staffs.empty() || units.empty() || towns.empty()) break;
+            const int h = staffs[size_t(roll(int(staffs.size())))], i = units[size_t(roll(int(units.size())))], town = towns[size_t(roll(int(towns.size())))], what = roll(24);
+            std::vector<int> some;
+            if (roll(2)) for (int k = roll(6), n = roll(int(units.size())); k >= 0; --k) some.push_back(units[size_t(n + k) % units.size()]); else some = below(c, h);
+            std::string did = "nothing";
+            Directive d;
+            if (what < 4) did = "a new army of " + std::to_string(some.size()), found += c.found(some, "Group") >= 0;
+            else if (what < 8) {
+                const int to = c.ends(staffs[size_t(roll(int(staffs.size())))]);
+                const auto before = c.considerGroup(some, to);
+                const int n = c.join(some, to);
+                did = std::to_string(n) + " under " + c.hqs[size_t(to)].name, joined += n > 0;
+                if (n != int(before.divisions.size() + before.whole.size())) fail(step, "not as many as was said", did);
+                for (int k : before.whole) if (c.ends(c.units[size_t(k)].hq) != to) fail(step, c.units[size_t(k)].name + " has not come along", did);
+            } else if (what < 9) did = "sent back", back += c.sendBack(some) > 0;
+            else if (what < 10) { if (!own.empty()) c.dissolve(own[size_t(roll(int(own.size())))]), did = "dissolved", ++gone; }
+            else if (what < 14) {                               // a line somewhere, of two points
+                const int x = std::clamp(g.x(town) + roll(21) - 10, 0, g.w - 1), y = std::clamp(g.y(town) + roll(21) - 10, 0, g.h - 1);
+                static const Stance kinds[] = {Stance::Hold, Stance::Hold, Stance::Withdraw, Stance::Delay};
+                d.stance = kinds[roll(4)], d.line = {town, y * g.w + x};
+                if (c.direct(h, d)) ++lines, did = "a line for " + c.hqs[size_t(h)].name;
+            } else if (what < 17) {
+                std::vector<std::vector<int32_t>> pieces = c.border(me, c.nations[me].foes).pieces;
+                std::erase_if(pieces, [](auto& p) { return p.size() < 8; });
+                if (!pieces.empty()) { const auto& p = pieces[size_t(roll(int(pieces.size())))]; const int a = roll(int(p.size() - 7)); d.stance = Stance::Hold, d.against = c.nations[me].foes, d.from = p[size_t(a)], d.to = p[std::min(p.size() - 1, size_t(a) + 7 + size_t(roll(20)))]; if (c.direct(h, d)) did = "a front for " + c.hqs[size_t(h)].name; }
+            } else if (what < 19) { d.stance = Stance::Attack, d.objective = town; if (c.direct(h, d)) did = "an attack for " + c.hqs[size_t(h)].name; }
+            else if (what < 20) c.releaseHq(h), did = c.hqs[size_t(h)].name + " let go";
+            else if (what < 21) c.byRail(i, town), did = "a train for " + c.units[size_t(i)].name;
+            else if (what < 22) { if (roll(2)) c.order(i, Mission::Hold, town); else c.release(i); did = "a word to " + c.units[size_t(i)].name; }
+            else if (what < 23) { Campaign b = begun; if (!b.load(c.save()) || b.hash() != c.hash()) fail(step, "saved and read it is another", did); else c = std::move(b); ++saves, did = "saved and read"; }
+            questions(c, step, did);
+            for (int k = roll(14); k > 0; --k) { c.step(); for (int q : units) rode += c.units[size_t(q)].stand >= 0 && c.units[size_t(q)].state == State::OnTrain; }
+            questions(c, step, did + " and some hours");
+        }
+        // Everybody back: whoever was under a staff of the armies then is under it now, but for whom the general staff has moved itself.
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].own) c.dissolve(int(h));
+        std::vector<int> all;
+        for (size_t i = 0; i < c.units.size(); ++i) all.push_back(int(i));
+        c.sendBack(all);
+        int wrong = 0;
+        std::string which;
+        const auto now = tree(c);
+        for (auto& [k, h] : was) for (auto& [m, o] : now) if (k == m && h != o && k < 0 && c.hqs[size_t(-1 - k)].was == Hq::kNever) { ++wrong; if (which.size() < 300) which += " " + c.hqs[size_t(-1 - k)].name + " is under " + (o < 0 ? "nobody" : c.hqs[size_t(o)].name) + " and was under " + (h < 0 ? "nobody" : c.hqs[size_t(h)].name) + ";"; }
+        for (auto& u : c.units) if (c.movable(u) && ((u.hq >= 0 && c.hqs[size_t(u.hq)].own) || u.origin >= 0)) ++wrong, which += " " + u.name + " is not at home;";
+        if (wrong) fail(steps, which, "everybody sent back");
+        printf("%s  %s, a walk through its war: %d armies made, %d joined, %d sent back, %d dissolved, %d lines, %d hours on trains to them, %d times saved, until %s\n", bad ? "FAIL" : "ok  ", who.c_str(), found, joined, back, gone, lines, rode, saves, dateOf(c.hour / 24).c_str()), fflush(stdout);
+        failures += bad;
+    }
+};
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -94,6 +185,11 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    auto walk = [&](uint64_t seed, int steps, const char* country) { Walk w; w.go(begin(country, "1939-09-01"), seed, steps); };
+    if (mode == "--walk") {
+        for (const char* who : {"Germany", "Poland", "France"}) if (argc < 5 || std::string(argv[4]) == who) walk(uint64_t(argc > 2 ? atoi(argv[2]) : 1), argc > 3 ? atoi(argv[3]) : 200, who);
+        return printf("%s\n", failures ? "FAILED" : "all right"), failures ? 1 : 0;
+    }
     if (mode == "--west") {                                     // France until 5 October 1940: its armies by their staffs' plans, and a reserve army of his own at Reims
         const Campaign first = begin("France", "1939-09-01");
         const uint8_t de = id(first, "Germany"), fr = first.player;
@@ -350,6 +446,139 @@ int main(int argc, char** argv) {
         }
         check(told && !mine.empty() && rode > 0 && there > 0 && there <= 6 * 24, "a reserve army sent from Poznan to Radom rides, and half of it is there after hours", there);
     }
+    {   // A line of 160 km, of two points, far behind the front: everybody ends at his own place on it, and the middle is not left empty. Finding 285.
+        for (const bool cut : {false, true}) {
+            Campaign c = begin("France", "1939-09-01");
+            hours(c, 6 * 24);
+            std::vector<int> mine;
+            int west = -1, east = -1;
+            for (auto& t : c.ground->cities) { if (t.name == "Reims") east = t.cell; if (t.name == "Amiens") west = t.cell; }
+            std::vector<std::pair<int, int>> far;
+            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; c.movable(u) && u.state == State::Ready && u.train == Rail::None && u.start > 9000 && !c.hostileNear(u.cell, c.player) && c.consider(int(i), Mission::Hold, east)) if (const int d = std::min(c.ground->apart(u.cell, east), c.ground->apart(u.cell, west)); d > 12) far.push_back({d, int(i)});
+            std::sort(far.begin(), far.end());
+            for (auto& [d, i] : far) if (mine.size() < 8) mine.push_back(i);
+            const int army = c.found(mine, "Reserve Army");
+            Directive d;
+            d.stance = cut ? Stance::Withdraw : Stance::Hold, d.line = {west, east};
+            const bool told = army >= 0 && bool(c.direct(army, d));
+            std::map<int, int32_t> places;
+            std::map<int, bool> reached;                            // later history may send somebody elsewhere
+            int rode = 0, cuts = 0;
+            for (int n = 0; n < 16 * 24; ++n) {
+                c.step();
+                for (int i : mine) {
+                    const Unit& u = c.units[size_t(i)];
+                    if (u.stand >= 0 && !places.count(i)) places[i] = u.stand;
+                    rode += u.state == State::OnTrain;
+                    if (places.count(i) && u.inField() && u.cell == places[i]) reached[i] = true;
+                    // Finding 286: the line is bombed under a train.
+                    if (cut && u.train == Rail::Riding && cuts < 3 && !u.path.empty() && u.path.size() > 6 && u.path.size() < 12) c.track[size_t(u.path.back())] = 40, ++cuts;
+                }
+            }
+            const int near = int(reached.size());
+            std::vector<int32_t> marks;
+            for (auto& [i, q] : places) marks.push_back(q);
+            std::sort(marks.begin(), marks.end()), marks.erase(std::unique(marks.begin(), marks.end()), marks.end());
+            check(told && mine.size() >= 6 && rode > 0 && (!cut || cuts > 0) && places.size() == mine.size() && marks.size() + 1 >= mine.size() && near == int(mine.size()), cut ? "sent back to a line by rail and put off the train half way, everybody gets to his own place" : "a line of 130 km far behind: each has a place of his own on it, and is there after sixteen days", near);
+        }
+    }
+    {   // Who comes to his front by rail is counted there: nobody is told of a hole, and the reserve stays. Finding 287.
+        Campaign c = begin("France", "1939-09-01");
+        hours(c, 8 * 24);
+        const uint8_t de = id(c, "Germany");
+        auto pieces = c.border(c.player, 1ull << de).pieces;
+        std::erase_if(pieces, [&](auto& p) { return c.owner[size_t(p.front())] != c.player; });
+        std::sort(pieces.begin(), pieces.end(), [](auto& a, auto& b) { return a.size() > b.size(); });
+        const auto& p = pieces[0];
+        std::vector<std::pair<int, int>> by;
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; c.movable(u) && u.state == State::Ready && u.train == Rail::None && u.start > 9000) by.push_back({c.ground->apart(u.cell, p[p.size() / 2]), int(i)});
+        std::sort(by.begin(), by.end());
+        std::vector<int> mine;
+        for (auto& [d, i] : by) if (mine.size() < 6 || (mine.size() < 11 && d > 25 && d < 60 && !c.hostileNear(c.units[size_t(i)].cell, c.player))) mine.push_back(i);
+        const int army = c.found(mine, "Group East");
+        Directive d;
+        d.stance = Stance::Hold, d.against = 1ull << de, d.from = p.front(), d.to = p.back();
+        const bool told = bool(c.direct(army, d));
+        const size_t heard = c.events.size();
+        int riding = 0, counted = 0;
+        for (int n = 0; n < 4 * 24; ++n) {
+            c.step();
+            for (int i : mine) riding += c.units[size_t(i)].train != Rail::None;
+            for (auto& q : c.front(army).parts) counted += q.unit >= 0 && c.units[size_t(q.unit)].train != Rail::None;
+        }
+        int holes = 0;
+        for (size_t k = heard; k < c.events.size(); ++k) holes += c.events[k].what == Event::Front;
+        check(told && riding > 0 && counted > 0 && !holes, "divisions that ride to their front in war have their stretch already, and nobody speaks of a hole: news of one", holes);
+    }
+    {   // Leaving a staff clears the same things whichever way one goes. Findings 288 to 291, 296, 297.
+        const Campaign first = begin("Germany", "1939-09-01");
+        const int tenth = staff(first, "10th Army");
+        const auto corps = corpsOf(first, tenth);
+        int one = corps[0];
+        for (int h : corps) if (first.hqs[size_t(h)].legs.size() > first.hqs[size_t(one)].legs.size()) one = h;
+        {   // 290: an order of its own while it is in his army
+            Campaign c = first;
+            const int army = c.found(below(c, one), "Group A");
+            Directive d;
+            d.stance = Stance::Halt;
+            c.direct(one, d), hours(c, 12), c.releaseHq(one), c.direct(one, d), hours(c, 12);
+            c.dissolve(army);
+            check(c.hqs[size_t(one)].legs.size() == first.hqs[size_t(one)].legs.size() && !c.hqs[size_t(one)].legs.empty() && !c.hqs[size_t(one)].held, "a corps told something in his army has its own places again when it goes back: places", double(c.hqs[size_t(one)].legs.size()));
+        }
+        {   // 288: it becomes another one meanwhile, as the calendar has it
+            Campaign c = first;
+            const int army = c.found(below(c, one), "Group A");
+            int heir = -1;
+            for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 1 && c.empty(int(h)) && !c.hqs[h].id.empty()) heir = int(h);
+            Change k;
+            k.id = c.hqs[size_t(one)].id, k.what = Change::Into, k.into = {heir >= 0 ? c.hqs[size_t(heir)].id : ""}, k.hour = c.hour;
+            c.changes.push_back(k), c.changed.push_back(0);
+            if (heir >= 0) c.hqs[size_t(heir)].parent = -1;
+            hours(c, 26);
+            const bool changed = heir >= 0 && !c.empty(heir) && c.hqs[size_t(heir)].parent == army;
+            c.dissolve(army);
+            check(changed && c.hqs[size_t(heir)].parent == tenth, "a corps that history has made into another goes back to the army of the first", changed);
+        }
+        {   // 289: one that was under nobody; 291: one that has another below it
+            Campaign c = first;
+            c.hqs[size_t(one)].parent = -1;
+            hours(c, 1);
+            const int army = c.found(below(c, one), "Group A");
+            Directive d;
+            d.stance = Stance::Attack;
+            for (auto& t : c.ground->cities) if (t.name == "Radom") d.objective = t.cell;
+            c.direct(one, d), hours(c, 8);
+            c.sendBack(below(c, one));
+            int marked = 0;
+            for (int i : below(c, one)) marked += c.units[size_t(i)].post >= 0 || c.units[size_t(i)].spare || c.units[size_t(i)].told;
+            check(c.hqs[size_t(one)].parent == -1 && c.hqs[size_t(one)].was == Hq::kNever && !c.hqs[size_t(one)].held && !c.hqs[size_t(one)].runs && !marked && c.empty(army), "a corps that was under nobody goes back to nobody with nothing left of the army", marked);
+            Campaign e = first;
+            const int two = corps[0] == one ? corps[1] : corps[0];
+            e.hqs[size_t(two)].parent = int16_t(one);
+            hours(e, 1);
+            auto all = below(e, one);
+            const auto r = e.considerGroup(all);
+            const int out = below(e, two)[0];
+            std::erase(all, out);
+            const auto some = e.considerGroup(all);
+            const int b = e.found(all, "Group B");
+            check(r.corps == std::vector<int>{one} && some.corps.empty() && e.units[size_t(out)].hq == two && e.ends(two) == tenth && int(below(e, b).size()) == int(all.size()), "a corps goes with the corps below it, or not whole: a division he has struck out stays", double(all.size()));
+        }
+        {   // 296, 292: nobody left but frontier troops, on the eve; 297
+            Campaign c = first;
+            const int eighth = staff(c, "8th Army");
+            const bool asked = c.asks(eighth);
+            const auto all = below(c, eighth);
+            const int army = c.found(all, "Group C");
+            bool any = false;
+            for (auto& u : c.units) any |= !u.gone_() && c.ends(u.hq) == eighth;
+            check(asked && any && c.empty(eighth) && !c.asks(eighth), "an army that keeps only its frontier troops asks nothing", any);
+            auto both = all;
+            for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].nation == c.player && !c.movable(c.units[i]) && !c.units[i].gone_()) { both.push_back(int(i)); break; }
+            check(c.considerGroup(both, army).answer == Answer::NotNow && c.considerGroup({both.back()}, army).answer == Answer::Fortress, "who is there already is told so, and only frontier troops alone stay in their district", 1);
+        }
+    }
+    for (const char* who : {"Germany", "Poland", "France"}) walk(1, 120, who);
     // ---- In peace, with a front held by the army they leave and an attack prepared; then the call-up
     for (const char* who : {"France", "Germany"}) {
         Campaign c = begin(who, "1936-01-01");

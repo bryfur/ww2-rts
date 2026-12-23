@@ -31,7 +31,7 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
 
 // ---- Another garrison ------------------------------------------------------------------------------------------------
 void Ui::closeLodge(app::Game& g) {
-    if (lodge_.open && lodge_.ran) g.paused = false;
+    slips_.close(kGarrison, around(g));
     lodge_ = {};
 }
 // All divisions in hand, one by one or by their staffs. False: none of them lies in peace, and the usual orders hold.
@@ -46,9 +46,8 @@ bool Ui::lodge(app::Game& g, Spot at, bool again) {
     if (cell < 0 || !c.ground->land[size_t(cell)]) { refusal_ = "No land there", refusedAt_ = -1; return true; }
     if (!c.passes(g.nation, c.owner[size_t(cell)])) { refusal_ = "In peace they stay in our own country; X prepares an attack", refusedAt_ = -1; return true; }
     // The clock stands while it lies there, as for any paper that asks; whoever starts it all the same has it reckoned anew each day.
-    const bool ran = lodge_.open ? lodge_.ran : !g.paused;
-    if (!again) g.paused = papers_ = true;                      // and it is to be seen
-    lodge_ = {}, lodge_.ran = ran, lodge_.hand = g.formations, lodge_.open = true, lodge_.to = cell, lodge_.hour = c.hour;
+    if (!again) slips_.lay({.which = kGarrison, .his = true, .hand = g.formations, .about = [&g] { return g.war && !g.war->war(g.nation); }, .gone = [this] { lodge_ = {}; }}, around(g));
+    lodge_ = {}, lodge_.hand = g.formations, lodge_.open = true, lodge_.to = cell, lodge_.hour = c.hour;
     const bool several = all.size() > 1;
     // Works and frontier troops stay where they are, and need no place.
     std::vector<int> go;
@@ -79,7 +78,7 @@ bool Ui::lodge(app::Game& g, Spot at, bool again) {
     return true;
 }
 bool Ui::signLodge(app::Game& g) {
-    if (!lodge_.open || lodge_.hand != g.formations) return false;
+    if (!slips_.signs(kGarrison, frame_)) return false;
     Campaign& c = *g.war;
     int sent = 0;
     for (int k : g.formations) if (k >= kStaff && commanded(g, k) && c.ordered(c.hqs[size_t(k - kStaff)])) {       // the whole army goes: nobody is left for the front it held. What is prepared for the war stays
@@ -107,8 +106,7 @@ void Ui::drawLodge(Paint& p, app::Game& g) {
 }
 void Ui::lodgeSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
-    if (!g.paused || c.war(g.nation)) lodge_.ran = false;       // he has started it himself: from then on it is in his hand, and a war stops it for its own reasons
-    if (c.war(g.nation) || g.formations != lodge_.hand) { closeLodge(g); return; }         // it is for those in hand
+    if (!slips_.shows(kGarrison, frame_)) return;
     if (lodge_.hour / 24 != c.hour / 24) { lodge(g, spot(g, lodge_.to), true); if (!lodge_.open) return; }
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, inner = w - 24 * s;
     const int n = int(lodge_.units.size());

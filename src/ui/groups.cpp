@@ -56,33 +56,45 @@ std::vector<std::string> Ui::bandNames(const app::Game& g, const std::vector<int
 }
 
 void Ui::bandOpen(app::Game& g, int to) {
-    auto all = bandOf(g);
-    const bool any = !all.empty();
-    if (std::none_of(all.begin(), all.end(), [&](int i) { return g.war->movable(g.war->units[size_t(i)]); })) all.clear();
-    if (any && all.empty()) { refusal_ = "Works and frontier troops stay in their district", refusedAt_ = -1; return; }
-    if (all.empty()) { refusal_ = "Choose divisions or corps; an army is one already", refusedAt_ = -1; return; }
-    if (lodge_.open) closeLodge(g);
-    const bool ran = band_.open ? band_.ran : !g.paused;
     const Campaign& c = *g.war;
-    band_ = {}, band_.open = true, band_.ran = ran, band_.hand = g.formations, band_.all = all, band_.to = to, band_.names = bandNames(g, all), g.paused = true, tool_ = Tool::None;
-    // Whom they could join: the nearest armies, those of his own first among equals.
+    std::vector<int> all;
+    if (to == Band::Dissolve) {
+        if (g.formations.size() != 1 || !commanded(g, g.formations[0]) || g.formations[0] < kStaff || !c.hqs[size_t(g.formations[0] - kStaff)].own) return;
+        all = under(g, g.formations[0] - kStaff);
+    } else {
+        all = bandOf(g);
+        const bool any = !all.empty();
+        if (std::none_of(all.begin(), all.end(), [&](int i) { return c.movable(c.units[size_t(i)]); })) all.clear();
+        if (any && all.empty()) { refusal_ = "Works and frontier troops stay in their district", refusedAt_ = -1; return; }
+        if (all.empty()) { refusal_ = "Choose divisions or corps; an army is one already", refusedAt_ = -1; return; }
+    }
+    tool_ = Tool::None;
+    // It lies there as long as somebody is left of those it is about.
+    slips_.lay({.which = kGroup, .his = true, .hand = g.formations, .about = [this, &g] { return g.war && std::any_of(band_.all.begin(), band_.all.end(), [&](int i) { return size_t(i) < g.war->units.size() && g.war->movable(g.war->units[size_t(i)]); }); }, .gone = [this] { band_ = {}; }}, around(g));
+    band_ = {}, band_.open = true, band_.hand = g.formations, band_.all = all, band_.to = to;
+    if (to != Band::Dissolve) band_.names = bandNames(g, all);
+    bandChoices(g);
+    sound::play(sound::Cue::Paper);
+    g.report("group: " + plural(int(all.size()), "division") + (to >= 0 ? " to " + c.hqs[size_t(to)].name : ""));
+}
+// Whom they could join: the nearest armies, those of his own first among equals. Anew each hour, if he lets the clock run.
+void Ui::bandChoices(const app::Game& g) {
+    const Campaign& c = *g.war;
+    band_.hour = c.hour, band_.near.clear(), band_.back = false;
+    if (band_.to == Band::Dissolve) return;
     std::vector<std::pair<double, int>> near;
-    const Spot m = middle(g, all);
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && c.ends(int(h)) == int(h) && !c.empty(int(h)) && c.considerGroup(all, int(h))) {
+    const Spot m = middle(g, band_.all);
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && c.ends(int(h)) == int(h) && !c.empty(int(h)) && c.considerGroup(band_.all, int(h))) {
         const Base b = base(g, int(h));
         if (b.divisions) near.push_back({std::hypot(b.at.x - m.x, b.at.y - m.y) * (q.own ? 0.5 : 1), int(h)});
     }
     std::sort(near.begin(), near.end());
+    band_.back = bool(c.considerBack(band_.all));
+    if ((band_.to >= 0 && std::none_of(near.begin(), near.end(), [&](auto& k) { return k.second == band_.to; })) || (band_.to == Band::Home && !band_.back)) band_.to = Band::New;       // that army is no more, or has nobody
     for (auto& [d, h] : near) if (band_.near.size() < 3) band_.near.push_back(h);
-    if (to >= 0 && std::find(band_.near.begin(), band_.near.end(), to) == band_.near.end()) band_.near.insert(band_.near.begin(), to);
-    band_.back = bool(c.considerBack(all));
-    sound::play(sound::Cue::Paper);
-    g.report("group: " + plural(int(all.size()), "division") + (to >= 0 ? " to " + c.hqs[size_t(to)].name : ""));
+    if (band_.to >= 0 && std::find(band_.near.begin(), band_.near.end(), band_.to) == band_.near.end()) band_.near.insert(band_.near.begin(), band_.to);
 }
-void Ui::bandClose(app::Game& g) {
-    if (band_.open && band_.ran) g.paused = false;
-    band_ = {};
-}
+void Ui::bandClose(app::Game& g) { slips_.close(kGroup, around(g)); }
 // What comes along and what stays: true whatever he has in hand.
 std::vector<std::string> Ui::bandWords(const app::Game& g) const {
     const Campaign& c = *g.war;
@@ -121,10 +133,12 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
     return out;
 }
 bool Ui::bandSign(app::Game& g) {
-    if (!band_.open || band_.hand != g.formations) return false;
+    if (!slips_.signs(kGroup, frame_)) return false;
     Campaign& c = *g.war;
-    // Armies that will be empty: what was in pencil for them is wiped out.
-    const auto wipe = [&] { for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && under(g, int(h)).empty()) { if (pencils_.erase(int(h))) undo_.clear(); joins_.erase(int(h)); } };
+    // Armies that will be empty by this: what was in pencil for them is wiped out.
+    std::vector<int> full;
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && !c.empty(int(h))) full.push_back(int(h));
+    const auto wipe = [&] { for (int h : full) if (c.empty(h)) { if (pencils_.erase(h)) undo_.clear(); joins_.erase(h); } };
     std::string said;
     int go = -1;
     if (band_.to == Band::Dissolve) {
@@ -152,7 +166,8 @@ bool Ui::bandSign(app::Game& g) {
 
 void Ui::bandSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
-    if (g.formations != band_.hand) return bandClose(g);
+    if (!slips_.shows(kGroup, frame_)) return;
+    if (band_.hour != c.hour) bandChoices(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, inner = w - 24 * s;
     const bool dissolve = band_.to == Band::Dissolve;
     std::vector<std::vector<std::string>> words;
@@ -236,16 +251,20 @@ void Ui::groupMarks(Paint& p, app::Game& g) {
         if (pin) p.t.line(k.x1 - 3 * s, k.y0 + 5 * s, k.x1 - 0 * s, k.y0 - 3 * s, 1.6f * s, 1.6f * s, {kInk}), p.t.disc(k.x1 + 1 * s, k.y0 - 5 * s, 4 * s, kBlue, kPaper);
     }
 }
+// He has taken it out of a front that is still held: its place there is kept.
+bool Ui::hollow(const app::Game& g, const Unit& u) const {
+    const Campaign& c = *g.war;
+    if (u.nation != g.nation || u.gone_() || !u.held || u.post < 0 || c.ground->apart(u.cell, u.post) <= 1) return false;
+    for (int h = u.hq, n = 0; h >= 0 && n < 8; h = c.hqs[size_t(h)].parent, ++n) if (c.painted(c.hqs[size_t(h)])) return true;
+    return false;
+}
 // The posts of those he has taken out of a front: hollow, until they come back or somebody else has them.
 void Ui::drawPosts(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const float s = p.s;
     posts_.clear();
     if (p.v.camera.dist > 1.6e6 || plans_ == 2) return;
-    for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.held && u.post >= 0 && c.ground->apart(u.cell, u.post) > 1) {
-        bool front = false;
-        for (int h = u.hq, n = 0; h >= 0 && n < 8; h = c.hqs[size_t(h)].parent, ++n) front |= c.painted(c.hqs[size_t(h)]);
-        if (!front) continue;
+    for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; hollow(g, u)) {
         const Spot at = spot(g, u.post);
         const Pixel q = p.at(at);
         if (!q.ok) continue;
@@ -265,6 +284,7 @@ const std::vector<Ui::Stood>& Ui::stoodIdle(const app::Game& g) {
     stoodAt_ = c.hour, stoodOf_ = c.version, stoodThere_.clear();
     for (int i : forgotten(g)) {
         const Unit& u = c.units[size_t(i)];
+        if (c.hostileNear(u.cell, u.nation) || std::any_of(clashes_.begin(), clashes_.end(), [&](auto& k) { return std::find(k.defenders.begin(), k.defenders.end(), i) != k.defenders.end(); })) continue;       // he holds: that is not idle
         auto it = std::find_if(stoodThere_.begin(), stoodThere_.end(), [&](auto& k) { return c.ground->apart(k.cell, u.cell) <= 3; });
         if (it == stoodThere_.end()) stoodThere_.push_back({u.cell, {i}}); else it->units.push_back(i);
     }

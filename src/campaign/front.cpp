@@ -142,8 +142,8 @@ bool Campaign::mans(int h, const Unit& u) const {
     return !u.dismissed && !types[size_t(u.type)].local;
 }
 
-// In peace, by rail to its post: that is his already, and nobody else fills it.
-bool Campaign::comes(const Unit& u) const { return !war(u.nation) && u.nation == player && !u.held && u.train != Rail::None && u.post >= 0 && u.target >= 0 && ground->apart(u.target, u.post) <= 7; }
+// By rail to its post: that is his already, in peace and in war, and nobody else fills it.
+bool Campaign::comes(const Unit& u) const { return u.nation == player && !u.held && u.train != Rail::None && u.post >= 0 && u.target >= 0 && ground->apart(u.target, u.post) <= 7; }
 
 // Who answers for which squares, by the posts that have been given: the limit between two neighbours lies where each has as much for what he has.
 FrontView Campaign::shared(const std::vector<int>& staffs) const {

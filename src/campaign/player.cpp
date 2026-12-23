@@ -98,7 +98,7 @@ Reply Campaign::order(int i, Mission m, int cell) {
     Unit& u = units[size_t(i)];
     if (cadre(u) && !war(u.nation)) return station(i, cell);
     if (u.train == Rail::Marching) u.train = Rail::None, u.path.clear();
-    u.held = true, u.fresh = -1;
+    u.held = true, u.fresh = -1, u.stand = -1;
     u.nextMission = m, u.nextTarget = cell, u.nextIn = int16_t(r.arrives), u.nextTold = true;
     return r;
 }
@@ -106,6 +106,7 @@ Reply Campaign::order(int i, Mission m, int cell) {
 Reply Campaign::byRail(int i, int cell) {
     if (i >= 0 && size_t(i) < units.size() && cadre(units[size_t(i)]) && !war(units[size_t(i)].nation) && units[size_t(i)].nation == player) return station(i, cell);
     const Reply r = entrain(i, cell);
+    if (r) units[size_t(i)].stand = -1;
     if (r && units[size_t(i)].post >= 0) units[size_t(i)].held = true;
     return r;
 }
@@ -214,7 +215,7 @@ Reply Campaign::direct(int h, const Directive& d) {
     }
     if (d.stance == Stance::Attack || !d.against) q.prepared = false;           // a front to hold is no change of the plan
     if (!war(q.nation) && q.nation == player) for (int i : under_[size_t(h)]) if (!ownFront(units[size_t(i)], h)) live(i, Life::Joins);
-    if (!q.held) q.ownStance = q.stance, q.ownLegs = q.legs;
+    if (!q.held && q.was == Hq::kNever) q.ownStance = q.stance, q.ownLegs = q.legs;       // of a corps under his army they are kept for the day it goes back: groups.cpp
     q.held = true, q.order = d, q.orderIn = int16_t(r.arrives), q.chosen = {};
     if (d.against) q.options.clear();
     // A front of his takes it out of what his country was gathering elsewhere.
@@ -254,6 +255,7 @@ void Campaign::arriveOrder(int h) {
     Hq& q = hqs[size_t(h)];
     // Another front, or none: the posts of the old one are given up. But where the new one runs along the old, whoever stands on it stays in his trench.
     if (size_t(h) < under_.size()) {
+        for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; u.hq == h || u.hq < 0 || !apart(u.hq)) u.stand = -1;
         std::vector<int32_t> line;
         if (q.runs && painted(q) && q.order.stance == Stance::Hold && q.order.against) for (auto& p : stretch(q.nation, q.order)) line.insert(line.end(), p.begin(), p.end());
         for (int i : under_[size_t(h)]) if (Unit& u = units[size_t(i)]; (u.post >= 0 || u.spare) && !ownFront(u, h)) {
@@ -272,7 +274,8 @@ void Campaign::releaseHq(int h) {
     if (h < 0 || size_t(h) >= hqs.size()) return;
     Hq& q = hqs[size_t(h)];
     if (q.level > 2) for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].parent == h) releaseHq(int(k));
-    if (q.held && q.level <= 2) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
+    if (q.held && q.level <= 2 && q.was == Hq::kNever) q.stance = q.ownStance, q.legs = q.ownLegs, q.leg = 0;       // places already taken are ticked off when it looks
+    if (q.held && q.was != Hq::kNever) q.stance = q.parent >= 0 ? hqs[size_t(q.parent)].stance : q.ownStance, q.legs.clear(), q.leg = 0;        // it goes with his army again, and its own places wait
     q.held = q.asks = q.runs = q.prepared = false, q.orderIn = -1, q.order = q.running = {}, q.chosen = {}, q.until = hour;
     if (waits && q.nation == player) q.leave = Hq::ByStaff, begun(q, 0), passed(h);       // whoever is given back to his staff is led by it
     // What he had sent its divisions to do is their staff's now, but for those he holds himself or under another staff of his.
@@ -285,6 +288,11 @@ void Campaign::releaseHq(int h) {
         bool holds = false;
         for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= painted(hqs[size_t(k)]);
         if (!holds) u.post = -1, u.spare = false;
+    }
+    for (Unit& u : units) if (u.stand >= 0) {
+        bool holds = false;
+        for (int k = u.hq; k >= 0; k = hqs[size_t(k)].parent) holds |= hqs[size_t(k)].runs && !hqs[size_t(k)].running.line.empty();
+        if (!holds) u.stand = -1;
     }
 }
 

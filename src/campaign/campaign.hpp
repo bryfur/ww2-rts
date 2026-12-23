@@ -167,6 +167,7 @@ struct Unit {                                                   // a division, o
     int16_t ammo = 1000, fuel = 1000;                           // as `supply`, which is food and fodder: 1000 is all its columns carry
     int16_t formation = -1;                                     // in the economy that raised it
     int32_t toll = 0;                                           // men lost since the economy last counted
+    int32_t stand = -1;                                         // its place on a line he has drawn for its army, until it has got there: on foot, in a train, or put off one early
     int32_t endCell = -1, endHour = -1;                         // where and when it ceased to exist
     int32_t fresh = -1;                                         // the hour it was ready, while it waits for the player to give it to somebody: waits.cpp
     std::vector<int32_t> path;                                  // squares, next last
@@ -701,7 +702,7 @@ public:
     // game with a player sets it; wars without one are what they were, and so are everybody else's armies. Orders of his (direct, approve) count as ever.
     bool waits = false;                                         // set by setWaits() alone
     void setWaits(bool on);                                     // off: everybody goes back to his staff at once
-    bool asks(int hq) const { return hqs[size_t(hq)].wants != Hq::Nothing || (idles(hq) && ends(hq) == hq && hqs[size_t(hq)].orderIn < 0 && hqs[size_t(hq)].asked < 0 && !war(player) && size_t(player) < eve_.size() && eve_[player] && faces(hq)); }        // it has something to ask him; before the first shot it has not said so yet
+    bool asks(int hq) const { return !(regrouped_ && hqs[size_t(hq)].nation == player && empty(hq)) && (hqs[size_t(hq)].wants != Hq::Nothing || (idles(hq) && ends(hq) == hq && hqs[size_t(hq)].orderIn < 0 && hqs[size_t(hq)].asked < 0 && !war(player) && size_t(player) < eve_.size() && eve_[player] && faces(hq))); }        // it has something to ask him; before the first shot it has not said so yet
     bool nears(int hq) const { return faces(hq); }              // somebody stands before it
     static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
     bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
@@ -790,6 +791,7 @@ private:
     void answerMass(Cover& k);
     void begins();                                              // attacks prepared in peace
     void hand(const std::vector<int>& divisions, const std::vector<int>& corps, int to);
+    bool entire(int hq, const std::vector<uint8_t>& in) const;
     void restore(const std::vector<int>& corps, const std::vector<int>& divisions);
     void emptied(int hq);
     void loosen(Unit& u);

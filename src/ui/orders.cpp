@@ -17,7 +17,7 @@ std::vector<int> Ui::askers(const app::Game& g) const {
     std::vector<int> out;
     if (!g.war || !g.war->waits) return out;
     const Campaign& c = *g.war;
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h)) && !(c.hqs[h].own && c.empty(int(h)))) out.push_back(int(h));
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h))) out.push_back(int(h));
     auto rank = [&](int h) { const Hq& q = c.hqs[size_t(h)]; return q.wants == Hq::Pressed ? 0 : q.wants == Hq::Nothing || q.wants == Hq::Begins ? q.stance == Stance::Attack ? 2 : q.stance == Stance::Demonstrate ? 3 : 4 : 1; };
     std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return rank(a) < rank(b); });
     return out;
@@ -62,14 +62,21 @@ void Ui::askLook(app::Game& g) {
     g.lookAt(x + wide * 0.16, y, std::clamp(wide * 1.7, 420e3, 1.1e6));         // the slip lies at the right
 }
 void Ui::askClose(app::Game& g) {
+    slips_.close(kQuestion, around(g)), slips_.close(kNewDivisions, around(g));
     ask_ = pool_ = false, askAt_ = askOver_ = -1;
-    if (askRan_) g.paused = false;
-    askRan_ = false;
+}
+// The slip of the armies that ask, with this one first; or that of the new divisions. It stays until he has answered, below whatever he does meanwhile.
+void Ui::askOpen(app::Game& g, int h) {
+    if (run_.on) g.paused = true;                               // the days that ran by themselves are over: they do not run on behind it
+    g.formations.clear(), wire_.clear(), airHq_ = -1;
+    if (g.squadron >= 0) chooseSea(g, -1);                      // their slips would lie over this one
+    slips_.lay({.which = h >= 0 ? kQuestion : kNewDivisions, .his = false, .gone = [this] { ask_ = pool_ = false; }}, around(g));
+    (h >= 0 ? ask_ : pool_) = true, askAt_ = h, poolMany_ = 0;
 }
 
 void Ui::staffsAsk(app::Game& g) {
     const Campaign& c = *g.war;
-    if (!c.waits || !begun_ || fronts()) { ask_ = pool_ = false; return; }
+    if (!c.waits || !begun_ || fronts()) { if (ask_ || pool_) askClose(g); return; }
     const auto list = askers(g);
     if (ask_) {
         if (drawing_ || tool_ != Tool::None || std::find(list.begin(), list.end(), askAt_) != list.end()) return;
@@ -80,15 +87,13 @@ void Ui::staffsAsk(app::Game& g) {
         return;
     }
     if (pool_) { if (c.pool().empty()) askClose(g); return; }
-    if (!aloft_ || modal() || drawing_ || tool_ != Tool::None || std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); }) || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full
+    if (!aloft_ || modal() || slips_.his() || drawing_ || tool_ != Tool::None || std::any_of(g.formations.begin(), g.formations.end(), [&](int k) { return k >= kStaff && pencils_.count(k - kStaff); }) || lead_.stage == Leading::Asked || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.stage == Leading::There) return;       // his hands are full
     std::vector<int> fresh;
     for (int h : list) if (!askLater_.count(askKey(c, h))) fresh.push_back(h);
     const auto pool = c.pool();
-    if (!fresh.empty() && c.hour >= askHour_ + 6) ask_ = true, askHour_ = c.hour, askAt_ = fresh[0];
-    else if (fresh.empty() && !pool.empty() && c.hour >= poolHour_ + 72 && c.hour > askHour_) pool_ = true, poolHour_ = c.hour, poolMany_ = 0;
+    if (!fresh.empty() && c.hour >= askHour_ + 6) askHour_ = c.hour, askOpen(g, fresh[0]);
+    else if (fresh.empty() && !pool.empty() && c.hour >= poolHour_ + 72 && c.hour > askHour_) poolHour_ = c.hour, askOpen(g, -1);
     else return;
-    askRan_ = !g.paused && !run_.on, g.paused = true, g.formations.clear(), wire_.clear(), papers_ = true, airHq_ = -1;
-    if (g.squadron >= 0) chooseSea(g, -1);                      // their slips would lie over this one
     if (c.hour > c.start) sound::play(sound::Cue::Telephone); else sound::play(sound::Cue::Paper);
     if (ask_) {
         if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_;      // Z brings him back
@@ -174,7 +179,7 @@ void Ui::drawCourses(Paint& p, app::Game& g) {
 
 // ---- The slip ------------------------------------------------------------------------------------------------------------
 void Ui::askSheet(Paint& p, app::Game& g) {
-    if (!ask_ || askAt_ < 0 || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0) return;
+    if (!ask_ || askAt_ < 0 || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0 || !slips_.shows(kQuestion, frame_)) return;
     const Campaign& c = *g.war;
     const Hq& q = c.hqs[size_t(askAt_)];
     const auto list = askers(g);
@@ -264,7 +269,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
 
 // ---- New divisions ----------------------------------------------------------------------------------------------------------
 void Ui::poolSheet(Paint& p, app::Game& g) {
-    if (!pool_ || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0) return;
+    if (!pool_ || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0 || !slips_.shows(kNewDivisions, frame_)) return;
     Campaign& c = *g.war;
     const auto all = c.pool();
     if (all.empty()) return;
@@ -349,8 +354,8 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     auto goTo = [this, &g](int h) { return [this, &g, h] { ordersOpen_ = false, g.formations = {kStaff + h}; if (const Base b = base(g, h); b.divisions) g.lookAt(b.at.x, b.at.y, 600e3); sound::play(sound::Cue::Paper); }; };
     const auto ask = askers(g), stand = forgotten(g), pool = c.pool();
     if (!ask.empty() || !stand.empty() || !pool.empty()) head("They wait for you");
-    for (int h : ask) rows.push_back({bare(c.hqs[size_t(h)].name), c.hqs[size_t(h)].said.empty() ? "It waits for your orders." : c.hqs[size_t(h)].said, "", "answer", false, false, [this, &g, h] { ordersOpen_ = false, ask_ = true, askAt_ = h, askRan_ = !g.paused, g.paused = true, g.formations.clear(), papers_ = true, airHq_ = -1, chooseSea(g, -1), askLater_.clear(), askLook(g), sound::play(sound::Cue::Paper); }, "orders:ask:" + c.hqs[size_t(h)].name});
-    if (!pool.empty()) rows.push_back({say("%zu new divisions", pool.size()), "They are ready, and belong to nobody yet.", "", "give them", false, false, [this, &g] { ordersOpen_ = false, pool_ = true, askRan_ = !g.paused, g.paused = true, g.formations.clear(), papers_ = true, airHq_ = -1, chooseSea(g, -1), poolMany_ = 0, sound::play(sound::Cue::Paper); }, "orders:pool"});
+    for (int h : ask) rows.push_back({bare(c.hqs[size_t(h)].name), c.hqs[size_t(h)].said.empty() ? "It waits for your orders." : c.hqs[size_t(h)].said, "", "answer", false, false, [this, &g, h] { ordersOpen_ = false, askOpen(g, h), askLater_.clear(), askLook(g), sound::play(sound::Cue::Paper); }, "orders:ask:" + c.hqs[size_t(h)].name});
+    if (!pool.empty()) rows.push_back({say("%zu new divisions", pool.size()), "They are ready, and belong to nobody yet.", "", "give them", false, false, [this, &g] { ordersOpen_ = false, askOpen(g, -1), sound::play(sound::Cue::Paper); }, "orders:pool"});
     for (int i : stand) rows.push_back({bare(c.units[size_t(i)].name), doing(g, c.units[size_t(i)]), "", "still yours", false, false, [this, &g, i] { ordersOpen_ = false, g.formations = {i}; const Spot s = spot(g, g.war->units[size_t(i)].cell); g.lookAt(s.x, s.y, 300e3), sound::play(sound::Cue::Paper); }, "orders:division:" + c.units[size_t(i)].name});
     size_t at = rows.size();
     int idle = 0, led = 0;

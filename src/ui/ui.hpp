@@ -5,6 +5,7 @@
 #include "words.hpp"
 #include "account.hpp"
 #include "stroke.hpp"
+#include "slips.hpp"
 #include "foresee.hpp"
 #include "quiet.hpp"
 #include "campaign/battlefield.hpp"
@@ -48,7 +49,7 @@ private:
     // ui.cpp: input and state
     enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
-    struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
+    struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; int hq = -1; };     // hq: whose line on the paper of the armies. Live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
     bool down(float x, float y, int button, app::View&, app::Game&);
     bool up(float x, float y, int button, int clicks, app::View&, app::Game&);
@@ -161,9 +162,14 @@ private:
     void sendDivisions(app::Game&, campaign::Mission, Spot, bool rail);
     void haltDivisions(app::Game&);
     // station.cpp: another garrison in peace, and how thin a front of peace is
-    struct Lodge { bool open = false, ran = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
+    struct Lodge { bool open = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
-    void closeLodge(app::Game&);                                // and the clock runs on, if it ran before
+    // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
+    // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
+    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions };
+    Slips slips_;
+    Slips::Table around(app::Game& g) { return {g.paused, papers_, g.formations, g.minutes(), tool_ != Tool::None || drawing_, modal()}; }
+    void closeLodge(app::Game&);
     void lodgeSheet(Paint&, app::Game&), drawLodge(Paint&, app::Game&);
     const std::vector<std::string>& thinness(const app::Game&, const std::vector<int>& staffs, const Directive&);
     std::vector<std::string> thin_;
@@ -268,7 +274,7 @@ private:
     std::vector<int> askers(const app::Game&) const;            // armies that want something of him, the most pressing first
     void staffsAsk(app::Game&);                                 // lays a slip before him when there is something new
     void askAnswer(app::Game&, int hq, int what, const campaign::Hq::Option* course = nullptr);         // 0 wait here, 1 by its staff's plan, 2 this course
-    void askClose(app::Game&), askLook(app::Game&);
+    void askOpen(app::Game&, int hq), askClose(app::Game&), askLook(app::Game&);         // hq -1: the new divisions
     const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
@@ -276,20 +282,21 @@ private:
     bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word
     std::vector<int> forgotten(const app::Game&) const;        // divisions he has sent somewhere, there for a day or more
-    bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false, askRan_ = false;         // the setting, for wars from now on; the slips; the clock ran when one came
+    bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false;         // the setting, for wars from now on; the slips; the page
     int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
     std::set<std::pair<int, int>> askLater_;                    // [army, the hour it asked]: seen, and put off
     std::map<int, std::vector<campaign::Hq::Option>> courses_;
     int coursesAt_ = -1;
 
     // groups.cpp: armies of his own, J; pins and hollow posts; who stands idle
-    struct Band { enum : int { New = -1, Home = -2, Dissolve = -3 }; bool open = false, ran = false, back = false; int to = New, name = 0; std::vector<int> hand, all, near; std::vector<std::string> names; } band_;       // to: one of those, or the army they are to join; near: those it offers; back: some have an old staff to go back to
+    struct Band { enum : int { New = -1, Home = -2, Dissolve = -3 }; bool open = false, back = false; int to = New, name = 0, hour = -1; std::vector<int> hand, all, near; std::vector<std::string> names; } band_;       // to: one of those, or the army they are to join; near: those it offers; back: some have an old staff to go back to
     struct Stood { int32_t cell; std::vector<int> units; };
     struct HollowPost { Rect r; int unit; };
     static uint32_t hue(const campaign::Hq&);
     std::vector<int> bandOf(const app::Game&) const;
     std::vector<std::string> bandNames(const app::Game&, const std::vector<int>& units) const, bandWords(const app::Game&) const;
-    void bandOpen(app::Game&, int to), bandClose(app::Game&), bandSheet(Paint&, app::Game&);
+    void bandOpen(app::Game&, int to), bandChoices(const app::Game&), bandClose(app::Game&), bandSheet(Paint&, app::Game&);
+    bool hollow(const app::Game&, const campaign::Unit&) const;
     bool bandSign(app::Game&), joinsAt(app::Game&, int hq), noOrder(const app::Game&, int hq) const;
     void groupMarks(Paint&, app::Game&), drawPosts(Paint&, app::Game&);
     const std::vector<Stood>& stoodIdle(const app::Game&);

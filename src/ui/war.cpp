@@ -136,7 +136,7 @@ void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = false, works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
-    lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
+    slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
@@ -288,6 +288,7 @@ void Ui::warUpdate(app::Game& g) {
     decisions(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
     weeksTell(g);
+    slips_.tend(around(g));                                     // before anybody lays another
     staffsAsk(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
@@ -346,7 +347,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
     if (drawing_) { paintEnd(g); return true; }
     if (button == SDL_BUTTON_RIGHT) {
         if (!rightDown_) {                                      // on the paper of the armies: divisions in hand go to that one
-            if (const Hot* h = hot(x, y); onPaper_ && h && starts(h->name, "army:") && !bandOf(g).empty()) for (size_t k = 0; k < c.hqs.size(); ++k) if (c.hqs[k].nation == g.nation && h->name == "army:" + c.hqs[k].name && joinsAt(g, int(k))) break;
+            if (const Hot* h = hot(x, y); onPaper_ && h && h->hq >= 0 && !bandOf(g).empty()) joinsAt(g, h->hq);
             return onPaper_;
         }
         rightDown_ = false;
@@ -493,7 +494,9 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (skies_ || waters_) skies_ = waters_ = false;
         else openMenu();
         return true;
-    case SDLK_RETURN: if (signLodge(g) || bandSign(g)) return true; if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true; return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
+    case SDLK_RETURN: if (slips_.his()) { if (!signLodge(g)) bandSign(g); return true; }       // the slip that lies there, if he sees it, and nothing under it
+        if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true;
+        return signSea(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
     case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
     case SDLK_Z: if ((mod_ & SDL_KMOD_SHIFT) || inHand(g).empty()) return false; tool_ = tool_ == Tool::WarFront ? Tool::None : Tool::WarFront; return true;       // Shift: back to where he was
     case SDLK_J: if (g.formations.empty() || openAir(g) >= 0 || openSea(g) >= 0) return false; if (band_.open) bandClose(g); else bandOpen(g, Band::New); return true;
@@ -684,7 +687,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             g.formations = {kStaff + h};
             if (again) { const Spot m = middle(g, under(g, h)); if (m.x != 0) g.lookAt(m.x, m.y, view > 1.2e6 ? 700e3 : 0); }
             sound::play(sound::Cue::Paper);
-        }, [this](int d) { armyTop_ -= d; }, "army:" + q.name});
+        }, [this](int d) { armyTop_ -= d; }, "army:" + q.name, w.hq});
         y += step;
     }
     if (all_ > most) for (bool up : {true, false}) if (up ? armyTop_ > 0 : armyTop_ + int(most) < int(all_)) {        // a small arrow where there are more
@@ -729,7 +732,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
             for (int h = one->hq; h >= 0; h = c.hqs[size_t(h)].parent) if (c.hqs[size_t(h)].level < 3) small += (small.empty() ? "" : ", ") + c.hqs[size_t(h)].name;
             if (one->nation != g.nation) small = c.nations[one->nation].name;
             words = p.wrap(doing(g, *one), 13.5f, inner), held = one->held;
-            if (one->nation == g.nation && one->held && one->post >= 0 && c.ground->apart(one->cell, one->post) > 1) for (auto& q : p.wrap("You took it out of the front " + at(near(g, c.ground->mapX(one->post), c.ground->mapY(one->post))) + ". L sends it back there, or to where the front is by then.", 13.5f, inner)) words.push_back(q);
+            if (one->nation == g.nation && hollow(g, *one)) for (auto& q : p.wrap("You took it out of the front " + at(near(g, c.ground->mapX(one->post), c.ground->mapY(one->post))) + ". L sends it back there, or to where the front is by then.", 13.5f, inner)) words.push_back(q);
             if (one->nation == g.nation && one->origin >= 0) for (auto& q : p.wrap("It came from " + bare(c.hqs[size_t(one->origin)].name) + ".", 13.5f, inner)) words.push_back(q);
             if (unfought(g, first)) for (auto& q : p.wrap("In touch with the enemy; not fought company by company.", 13.5f, inner)) words.push_back(q);
             if (const std::string who = standing(g, first); !who.empty()) for (auto& q : p.wrap(who, 13.5f, inner)) words.push_back(q);
@@ -787,7 +790,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         y += 4 * s;
     }
     memberTop_ = std::clamp(memberTop_, 0, int(all.size() - show));
-    const bool leaves = !foe && all.size() > 1;
+    const bool leaves = !foe && all.size() > 1 && commanded(g, all[0]);
     for (size_t k = 0; k < show; ++k) {
         const int i = all[k + size_t(memberTop_)];
         const Unit& u = c.units[size_t(i)];
@@ -828,7 +831,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     if (led) {                                                  // a headquarters gets its orders on the slip opposite
         bool mine = c.hqs[size_t(first - kStaff)].held || c.hqs[size_t(first - kStaff)].prepared || held || waitsOrRuns(g, first - kStaff);
         if (c.hqs[size_t(first - kStaff)].level > 2) for (auto& w : inHand(g)) mine |= c.hqs[size_t(w.hq)].held;
-        if (const Hq& q = c.hqs[size_t(first - kStaff)]; q.own && q.nation == g.nation) button(p, {x, y0 + h - 34 * s, x + 80 * s, y0 + h - 11 * s}, "Dissolve", 0, band_.open, [this, &g] { const bool ran = !g.paused; if (band_.open) return bandClose(g); band_ = {}, band_.open = true, band_.ran = ran, band_.to = Band::Dissolve, band_.hand = g.formations, g.paused = true, sound::play(sound::Cue::Paper); }, kBlue, "button:Dissolve");
+        if (const Hq& q = c.hqs[size_t(first - kStaff)]; q.own && q.nation == g.nation) button(p, {x, y0 + h - 34 * s, x + 80 * s, y0 + h - 11 * s}, "Dissolve", 0, band_.open && band_.to == Band::Dissolve, [this, &g] { if (band_.open && band_.to == Band::Dissolve) bandClose(g); else bandOpen(g, Band::Dissolve); }, kBlue, "button:Dissolve");
         button(p, {r - 80 * s, y0 + h - 34 * s, r, y0 + h - 11 * s}, "Release", 'l', false, mine ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
         return;
     }

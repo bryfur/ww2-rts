@@ -1005,7 +1005,19 @@ void Battle::staff(int index) {
         }
         // By day, if the way is free, on at once; and as long as that march meets nobody, let it go on.
         if (const int hour = tick % 1440; !next && hour > weather.dawn - 30 && hour < weather.dusk - 30 && follow(index)) return;
-        if (tick < h.rest) return;
+        // The rest is for those who attacked. While they dig in the regiments that have not been in go through them: at once if there is a success to use, an hour
+        // and a half later if it failed, and not at all after a second failure.
+        if (!h.failed || (h.failed == 1 && tick < h.rest)) {
+            const auto tired = [&](const Battalion& b) { return (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300); };
+            int fresh = 0;
+            std::vector<int> spent;
+            for (int n : h.battalions) if (const Battalion& b = battalions[size_t(n)]; foot(branchOf(*this, b)) && !b.held) {
+                if (tired(b)) spent.push_back(n);
+                else for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && c.cohesion > 640) { ++fresh; break; }
+            }
+            if (tick < h.rest && (fresh < 2 || (h.failed && tick < h.rest - 210))) return;
+            for (int n : spent) if (std::find(stay.begin(), stay.end(), n) == stay.end()) stay.push_back(n);
+        } else if (tick < h.rest) return;
         const int32_t gx = h.goalX, gy = h.goalY;
         if (next) h.goalX = int32_t(next->x), h.goalY = int32_t(next->y);
         attackOptions(index, stay);

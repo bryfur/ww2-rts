@@ -1,6 +1,7 @@
-// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--log ...]
+// Fights Mokra over and over and compares the results with history.   battle [--data DIR] [--runs N] [--seed S] [--what-if] [--staffs] [--led] [--log ...]
 #include "mokra.hpp"
 #include "meter.hpp"
+#include "hand.hpp"
 #include <cmath>
 #include <algorithm>
 #include <atomic>
@@ -13,11 +14,13 @@
 using namespace scenario;
 
 static int median(std::vector<int> v);
-static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr, Meter* meter = nullptr) {
+static Result fight(const sim::Battle& start, uint64_t seed, sim::Battle* keep = nullptr, Meter* meter = nullptr, int led = -1) {
     sim::Battle b = start;
     b.seed = seed;
     Result r{};
-    while (b.tick < kEnd) { b.step(), watch(b, r); if (meter) meter->watch(b); }
+    Hand hand;
+    if (led >= 0) hand.begin(b, led);
+    while (b.tick < kEnd) { if (led >= 0) hand.play(b); b.step(), watch(b, r); if (meter) meter->watch(b); }
     finish(b, r);
     if (keep) *keep = std::move(b);
     return r;
@@ -127,7 +130,7 @@ int main(int argc, char** argv) {
     bool log = false, whatIf = false, staffs = false, byHour = false, brief = false, ticks = false, weighed = false;
     uint32_t without = 0;
     int look = 0, beats = 6;
-    bool games = false;
+    bool games = false, hands = false;
     Options logged;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -143,6 +146,7 @@ int main(int argc, char** argv) {
         else if (a == "--beats" && i + 1 < argc) beats = std::clamp(atoi(argv[++i]), 1, 60);
         else if (a == "--options") weighed = true;
         else if (a == "--games") games = true;
+        else if (a == "--led") hands = true;
         else if (a == "--ticks") ticks = true;
         else if (a == "--brief") brief = true;
         else if (a == "--staffs") staffs = true;
@@ -228,11 +232,12 @@ int main(int argc, char** argv) {
         return 0;
     }
     // The marks are asked of two battles: the one written after history, which tests the rules, and the one both staffs fight as they see fit.
-    struct Case { const char* name; Options o; bool marks = false; };
+    struct Case { const char* name; Options o; bool marks = false; int led = -1; };
     std::vector<Case> cases = {{"as it happened", {}, true}};
     if (!brief) cases.push_back({"both staffs in command", {true, false, false, true, true}, true});
     if (whatIf) cases.push_back({"no armoured train", {false, false, false}}), cases.push_back({"Germans scout first", {true, true, false}}), cases.push_back({"Germans attack together", {true, false, true}}), cases.push_back({"Germans go round by Izbiska", {true, false, false, false, false, true}}), cases.push_back({"round by Izbiska, no train", {false, false, false, false, false, true}});
     if (staffs) cases.push_back({"German staff plans", {true, false, false, true, false}}), cases.push_back({"Polish staff plans", {true, false, false, false, true}}), cases.push_back({"German staff, positions scouted", {true, true, false, true, false}}), cases.push_back({"round by Izbiska, Polish staff", {true, false, false, false, true, true}}), cases.push_back({"together, Polish staff", {true, false, true, false, true, false}}), cases.push_back({"both staffs plan", {true, false, false, true, true}});
+    if (hands) cases.push_back({"Germans led by a player", {true, false, false, true, true}, false, 0}), cases.push_back({"Poles led by a player", {true, false, false, true, true}, false, 1});
     int bad = 0;
     for (auto& k : cases) {
         sim::Battle b;
@@ -243,7 +248,7 @@ int main(int argc, char** argv) {
         std::atomic<int> next{0};
         std::vector<std::thread> pool;
         for (unsigned t = 0; t < std::max(1u, threads); ++t)
-            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i), nullptr, &meters[size_t(i)]); });
+            pool.emplace_back([&] { for (int i; (i = next++) < runs;) r[size_t(i)] = fight(b, seed + uint64_t(i), nullptr, &meters[size_t(i)], k.led); });
         for (auto& t : pool) t.join();
         double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
         std::vector<int> pl, ge, tk, wr, gu, pw;

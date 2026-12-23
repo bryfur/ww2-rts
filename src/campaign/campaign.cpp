@@ -103,7 +103,7 @@ void Campaign::rebuild() {
     for (int i : at_war_) if (all[size_t(i)] > 0) spirit_[size_t(i)] = int16_t(1000 - 450 * gone[size_t(i)] / all[size_t(i)]);
     lend();
     stirred_ = false;
-    for (auto& u : units) stirred_ |= !u.gone_() && (u.afoot || u.lodged || u.district >= 0 || u.bound >= 0 || (u.held && u.nation == player && !war(u.nation)));
+    for (auto& u : units) stirred_ |= !u.gone_() && (u.afoot || u.bound >= 0);
     under_.assign(hqs.size(), {});
     for (size_t i = 0; i < units.size(); ++i) if (!units[i].gone_())
         for (int h = units[i].hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) under_[size_t(h)].push_back(int(i));
@@ -139,7 +139,7 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
-    if (hour % 24 == 5 && (stirred_ || !covers.empty())) noticed();
+    if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (hour % 24 == 7) assemblies();

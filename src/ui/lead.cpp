@@ -5,6 +5,7 @@
 #include "foresee.hpp"
 #include "sound/cue.hpp"
 #include "sim/decided.hpp"
+#include "campaign/fights.hpp"
 
 namespace ui {
 using namespace campaign;
@@ -52,10 +53,11 @@ static std::string blow(const sim::Battle& b, const std::vector<int>& sent, int 
     }
     const int all = int(sent.size());
     still = all - took - back;
+    const std::string rest = still ? "; of " + std::string(still == 1 ? "the other" : "the others") + " there is no word yet." : ".";
     if (took == all) return (all == 1 ? "The battalion you sent" : all == 2 ? "Both battalions you sent" : "All " + std::to_string(all) + " battalions you sent") + std::string(" got through, by ") + clock(last) + ".";
-    if (!took && back) return "Your blow was thrown back by " + clock(last) + ".";
-    if (!took) return "Those you sent have met nobody yet.";
-    return std::to_string(took) + " of the " + std::to_string(all) + " battalions you sent got through" + (back ? ", " + std::to_string(back) + (back == 1 ? " was" : " were") + " thrown back." : "; the others had not met him yet.");
+    if (back == all) return "Your blow was thrown back by " + clock(last) + ".";
+    if (still == all) return "There is no word yet of those you sent.";
+    return std::to_string(took ? took : back) + " of the " + std::to_string(all) + " battalions you sent " + (took ? "got through" : back == 1 ? "was thrown back" : "were thrown back") + (took && back ? ", " + std::to_string(back) + (back == 1 ? " was" : " were") + " thrown back" : "") + rest;
 }
 // The next attack of ours in the battle on the table, by its staff's orders: the battalion, or -1.
 static int nextAttack(const app::Game& g, int unit, int& start) {
@@ -185,12 +187,15 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
             if (l.handed) l.say = l.who + " goes on " + l.place + " under its staff.";
             else if (u.gone_()) l.say = l.who + " is no more: it was lost " + l.place + ".";
-            else l.say = "The fight " + l.place + " is over for " + l.who + ". The place is " + (ours ? "ours." : l.meeting.attacked ? "theirs." : "still theirs.");
+            // The same words as the diary's, which has seen them before they left the field.
+            bool we = false, they = false;
+            for (size_t k = c.events.size(); k-- > 0 && c.hour - c.events[k].hour <= 2;) if (const auto& e = c.events[k]; e.what == Event::Fought && e.nation == g.nation && e.cell == l.meeting.cell) { we = e.text.find(battlefield::kWeStand) != std::string::npos, they = e.text.find(battlefield::kTheyStand) != std::string::npos; break; }
+            if (!l.handed && !u.gone_()) l.say = "The fight " + l.place + " is over for " + l.who + ". " + (we ? "We stand on the place, but they have not given it up." : they ? "They stand on the place, but we have not given it up." : ours ? "The place is ours." : l.meeting.attacked ? "The place is theirs." : "The place is still theirs.");
             sim::Decided d;
-            if (l.fought) d = sim::decided(*l.fought, g.player, ours);
+            if (l.fought) d = sim::decided(*l.fought, g.player, ours ? !they : we);
             if (l.handed && d.ours + d.theirs < 50) d = {};         // he left before anything had happened
             l.below = u.gone_() ? "" : men < 10 && !tanks ? "Hardly a man was lost." : "It has lost " + thousands(men) + " of " + thousands(l.men) + " men" + (tanks ? " and " + std::to_string(tanks) + (tanks == 1 ? " tank" : " tanks") : "") + ".";
-            if (!ours && !l.handed && !l.meeting.attacked && !u.gone_() && d.metres >= 700) { char far[16]; std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0); l.say += " Our foremost came to " + std::string(far) + " km from it."; }
+            if (!ours && !we && !l.handed && !l.meeting.attacked && !u.gone_() && d.metres >= 700) { char far[16]; std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0); l.say += " Our foremost came to " + std::string(far) + " km from it."; }
             if (d.theirs >= 10 && !u.gone_()) l.below += " They lost about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50) + (d.theirTanks ? " and " + std::to_string(d.theirTanks) + (d.theirTanks == 1 ? " tank." : " tanks.") : ".");
             if (l.prisoners >= 10) l.below += " " + thousands(l.prisoners) + " prisoners were brought in.";
             if (l.fought && !l.thrown.empty() && !u.gone_()) { int still = 0; const std::string word = blow(*l.fought, l.thrown, l.threwAt, still); l.below += (l.below.empty() ? "" : " ") + word; }
@@ -219,25 +224,29 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 int men[2] = {};
                 for (auto& q : b.companies) men[q.side != g.player] += q.start - q.men;
                 const int ours = std::max(0, men[0] - l.lost[0]), theirs = std::max(0, men[1] - l.lost[1]);
-                l.say = word, l.below = "It cost " + (ours < 10 ? "hardly a man" : thousands(ours)) + ", and them " + (theirs < 10 ? "hardly more." : "about " + thousands(theirs < 100 ? theirs / 10 * 10 : theirs / 50 * 50) + ".");
+                l.say = word, l.below = "Since you sent them we have lost " + (ours < 10 ? "hardly a man" : thousands(ours)) + ", and they " + (theirs < 10 ? "hardly one." : "about " + thousands(theirs < 100 ? theirs / 10 * 10 : theirs / 50 * 50) + ".");
                 l.thrown.clear(), l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "the blow is over");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Typewriter), g.report("lead: the blow. " + l.say + " " + l.below);
                 return;
             }
-            const auto d = sim::standing(b, g.player, int(l.from));
-            const int now = d.turns & ~l.told, what = now & sim::Decided::Place ? sim::Decided::Place : now & sim::Decided::Line ? sim::Decided::Line : now & sim::Decided::Dusk;
+            // The staff of the division he was called to: it is about its place and nobody else's.
+            l.hq = -1;
+            for (size_t h = 0; h < b.headquarters.size() && l.hq < 0; ++h) if (const auto& q = b.headquarters[h]; q.side == g.player) for (int n : q.battalions) if (!b.battalions[size_t(n)].companies.empty() && of(g, size_t(b.battalions[size_t(n)].companies[0]), unit)) { l.hq = int(h); break; }
+            if (l.hq < 0) return;
+            const auto d = sim::standing(b, g.player, int(l.from), l.hq);
+            using D = sim::Decided;
+            const bool lost = (l.told & (D::Place | D::Stand)) && !(d.turns & (D::Place | D::Stand)) && !(l.told & 32);       // told that somebody has it, and now nobody has: said once
+            const int now = d.turns & ~l.told, what = now & D::Place ? D::Place : now & D::Stand && !(l.told & D::Place) ? D::Stand : lost ? 32 : now & D::Line ? D::Line : now & D::Dusk;
             if (!what || d.ours + d.theirs < 20) {
                 // The first attack is over and most stand behind: do all go in at once? Of a division that holds: he is at the door, and there is a reserve.
-                l.hq = -1;
-                for (size_t h = 0; h < b.headquarters.size() && l.hq < 0; ++h) if (const auto& q = b.headquarters[h]; q.side == g.player && q.automatic) for (int n : q.battalions) if (!b.battalions[size_t(n)].companies.empty() && of(g, size_t(b.battalions[size_t(n)].companies[0]), unit)) { l.hq = int(h); break; }
-                if (l.hq < 0 || l.threw >= 3 || b.tick - l.threwAt < 150 || (d.turns & sim::Decided::Place && d.placeOurs)) return;
+                if (!b.headquarters[size_t(l.hq)].automatic || l.threw >= 3 || b.tick - l.threwAt < 150 || (d.turns & sim::Decided::Place && d.placeOurs)) return;
                 const auto& h = b.headquarters[size_t(l.hq)];
                 const bool attacks = h.mission == sim::Mission::Attack;
                 bool been = !attacks || b.tick > l.from + 100;
                 for (int n : h.battalions) been |= b.battalions[size_t(n)].taken > l.from || b.battalions[size_t(n)].stopped > l.from;
                 if (!been) return;
-                const auto o = b.everybody(l.hq);
+                const auto o = b.everybody(l.hq, 0, l.aim[0]);
                 const int many = int(o.tasks.size());
                 if (many < (attacks ? 3 : 1)) return;
                 static const char* const word[] = {"No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"};
@@ -245,26 +254,40 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 // Where: the places by name, and how many are known to be there.
                 for (int k : {0, 1}) {
                     l.where[k].clear();
-                    const auto to = k ? b.everybody(l.hq, 1) : o;
+                    const auto to = k ? b.everybody(l.hq, 1, l.aim[1]) : o;
                     if (to.tasks.empty()) continue;
-                    double gx = 0, gy = 0;
-                    for (auto& [n, t] : to.tasks) gx += double(t.x) / double(to.tasks.size()), gy += double(t.y) / double(to.tasks.size());
+                    const double gx = l.aim[k][0], gy = l.aim[k][1];
                     int there = 0;
                     for (auto& e : b.companies) there += e.side != g.player && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 120 && std::hypot(e.knownX / 10.0 - gx, e.knownY / 10.0 - gy) < 900;
-                    l.where[k] = words_.near(g, int32_t(gx), int32_t(gy)) + ": " + (there ? std::to_string(there) + (there == 1 ? " company" : " companies") : "few");
+                    l.where[k] = words_.near(g, int32_t(gx), int32_t(gy)) + ": " + (there ? std::to_string(there) + (there == 1 ? " company" : " companies") : "nobody known");
                 }
                 const bool two = !l.where[1].empty();
-                l.say = attacks ? few + " battalions of " + l.who + " have not been in. " + (two ? "Shall they all go in at once, and where?" : "Shall they all go in at once?") : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back?";
-                l.below = "The guns first, the men at about " + clock(o.start) + ". Then nobody is left behind them." + (attacks ? " The staff would send them two at a time." : " The staff keeps them back.");
+                bool fresh = true;                              // only if it is true of every one of them
+                l.asks.clear();
+                for (auto& [n, t] : o.tasks) {
+                    const auto& m = b.battalions[size_t(n)];
+                    l.asks.push_back(n), fresh &= m.taken < 0 && m.stopped < 0;
+                    for (int i : m.companies) fresh &= !b.companies[size_t(i)].held;
+                }
+                for (auto& e : b.events) if (e.battalion >= 0 && e.company < 0 && std::find(l.asks.begin(), l.asks.end(), e.battalion) != l.asks.end()) fresh &= e.text != sim::Battle::kByHand && !e.text.ends_with(" attacks");
+                l.say = attacks ? few + " battalions of " + l.who + (fresh ? " have not been in. " : " are ready to go in. ") + (two ? "Shall they all go in at once, and where?" : "Shall they all go in at once?") : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back?";
+                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + ". None of them is held back then.";
                 ++l.threw, l.threwAt = b.tick, l.stage = Leading::Over, l.open = l.offer = true, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "a decision");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead: all in? " + l.say + " " + l.below);
                 return;
             }
-            l.told |= what | (what == sim::Decided::Place ? sim::Decided::Line : 0);
-            if (what == sim::Decided::Place) l.say = d.placeOurs ? "The place is ours: " + l.who + " has taken it." : "The place is lost: they are in it.";
-            else if (what == sim::Decided::Line) l.say = d.lineTheirs ? "They gave up their line at " + clock(d.lineAt) + " and go back." : "Our staff gave up the line at " + clock(d.lineAt) + " and goes back to the next.";
-            else l.say = std::string("The day is over. The place is ") + (d.placeOurs ? "ours." : d.metres >= 700 ? [&] { char far[64]; std::snprintf(far, sizeof far, "still theirs, %.1f km before our foremost.", d.metres / 1000.0); return std::string(far); }() : "in dispute.");
+            l.told |= what | (what == D::Place ? D::Line | D::Stand : 0);
+            const bool attacks = b.headquarters[size_t(l.hq)].mission == sim::Mission::Attack;
+            // The map goes by the same rule, sim::won(). Who only stands there is not said to have it.
+            const std::string on = attacks ? "We stand on the place, but they are still too strong to give it up." : "They stand on the place, but we have not given it up.";
+            char far[32];
+            std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0);
+            if (what == D::Place) l.say = !attacks ? "They have taken the place." : d.his ? l.who + " has taken the place." : "The place is taken.";
+            else if (what == D::Stand) l.say = on;
+            else if (what == 32) l.say = attacks ? "We do not hold the place any more." : "They do not hold the place any more.";
+            else if (what == D::Line) l.say = (!d.lineTheirs ? "Our staff gave up the line at " : d.foes > 1 ? "One of their divisions gave up its line at " : "They gave up their line at ") + clock(d.lineAt) + ".";
+            else l.say = "The day is over. " + (d.stands ? on : attacks ? d.placeOurs ? "The place is taken." : d.metres >= 700 ? "The place is still theirs, " + std::string(far) + " km before our foremost." : "Neither side has the place for itself." : d.placeOurs ? "The place is ours." : "They have the place.");
             l.below = "So far " + thousands(d.ours) + " of ours are lost, " + (d.theirs < 10 ? "hardly any" : "about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50)) + " of theirs." + (d.say.empty() ? "" : " " + d.say);
             l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
             if (int one = -1; !l.free) if (const Spot at_ = leadPlace(g, one); one >= 0) l.company = one, l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;        // the fight has moved on: he sees where it is now
@@ -326,12 +349,14 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
             const float wide = (p.t.width(l.where[k], {13 * s, 0, 0, 0.012f, Text::Sign}) + 28 * s) / s;
             button(p, at_(from, wide), l.where[k].c_str(), 0, !k, [this, &g, stay, k] {
                 Leading& q = lead_;
-                const auto o = g.now() ? g.now()->everybody(q.hq, k) : sim::Option{};
-                if (g.throwIn(q.hq, k)) {
-                    for (auto& [n, t] : o.tasks) q.thrown.push_back(n);
-                    q.threwAt = g.now()->tick, q.lost[0] = q.lost[1] = 0;
-                    for (auto& c : g.now()->companies) q.lost[c.side != g.player] += c.start - c.men;
+                q.thrown = g.throwIn(q.hq, q.aim[k][0], q.aim[k][1], q.asks);        // that place and these battalions, however long he has thought
+                if (q.thrown.empty()) {
+                    q.say = "None of them can go there any more.", q.below = "The staff goes on as it was.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
+                    sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
+                    return;
                 }
+                q.threwAt = g.now()->tick, q.lost[0] = q.lost[1] = 0;
+                for (auto& c : g.now()->companies) q.lost[c.side != g.player] += c.start - c.men;
                 sound::play(sound::Cue::Slide), stay();
             }, kBlue, k ? "lead:allin2" : "lead:allin");
             from += wide + 8;

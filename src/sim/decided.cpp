@@ -70,6 +70,14 @@ Decided decided(const Battle& b, Side his, bool won) {
     // Attacks: who went in, when, and what came of it.
     struct Way { int first = -1, taken = -1, stopped = -1; };
     std::vector<Way> way(b.battalions.size());
+    std::vector<char> hand(b.battalions.size(), 0);             // the player led some of it himself: what it did then is written down nowhere, so nothing is said of who went in and when
+    bool led = false;
+    for (size_t n = 0; n < hand.size(); ++n) {
+        hand[n] = b.battalions[n].held;
+        for (int i : b.battalions[n].companies) hand[n] |= b.companies[size_t(i)].held;
+    }
+    for (const Event& e : b.events) if (e.battalion >= 0 && size_t(e.battalion) < hand.size() && e.text == Battle::kByHand) hand[size_t(e.battalion)] = 1;
+    for (size_t n = 0; n < hand.size(); ++n) led |= hand[n] && b.battalions[n].side == his;
     int last[2] = {-1, -1}, thrown[2] = {-1, -1};               // when each side last took something, and when one of its attacks was last stopped
     for (const Event& e : b.events) if (e.battalion >= 0 && size_t(e.battalion) < way.size() && e.company < 0) {
         Way& w = way[size_t(e.battalion)];
@@ -91,24 +99,25 @@ Decided decided(const Battle& b, Side his, bool won) {
         const Battalion& m = b.battalions[n];
         if (m.side != his || m.companies.empty() || !line(b.companies[size_t(m.companies[0])])) continue;
         ++foot, idle += way[n].first < 0, in += way[n].first >= 0;
-        if (way[n].first < 0) continue;
+        if (way[n].first < 0 || hand[n]) continue;
         int planned = -1;                                       // the hour that attack had been given
         for (const Task& t : m.plan) if (t.mission == Mission::Attack && t.start <= way[n].first && t.start > planned) planned = t.start;
         if (planned >= 0 && way[n].first - planned > late) late = way[n].first - planned, who = int(n);
     }
     if (attacker && !won) {
-        if (!in) fact(90, "None of our battalions went in.");
+        if (led) {}
+        else if (!in) fact(90, "None of our battalions went in.");
         else if (idle >= 3 && idle * 2 >= foot) fact(58, number(idle) + " of our " + low(number(foot)) + " battalions never went in.");
         if (late >= 45 && in > 1) fact(64, bare(b, who) + " went in " + (late < 76 ? "an hour" : late < 106 ? "an hour and a half" : std::to_string((late + 30) / 60) + " hours") + " late.");
-        if (last[them] >= 0 && last[us] >= 0 && last[them] > last[us]) fact(75, "Their counter-attack at " + clock(last[them]) + " threw us out again.");
+        if (last[them] >= 0 && last[us] >= 0 && last[them] > last[us]) fact(75, "Their counter-attack got through at " + clock(last[them]) + ".");
     }
-    if (attacker && !won && in) {
+    if (attacker && !won && in && !led) {
         if (thrown[us] >= 0 && thrown[us] > last[us]) fact(42, "Our last attack was stopped at " + clock(thrown[us]) + ".");
         else if (last[us] >= 0) fact(20, "The last we took was at " + clock(last[us]) + ", and it was not enough.");
     }
     if (won) {
-        if (thrown[them] >= 0) fact(50, std::string(attacker ? "Their counter-attack" : "Their last attack") + " was thrown back at " + clock(thrown[them]) + ".");
-        if (attacker && last[us] >= 0) for (size_t n = 0; n < way.size(); ++n) if (way[n].taken == last[us] && b.battalions[n].side == his) { fact(40, bare(b, int(n)) + " took the last of it at " + clock(last[us]) + "."); break; }
+        if (thrown[them] >= 0) fact(50, std::string(attacker ? "A counter-attack" : "An attack") + " of theirs was thrown back at " + clock(thrown[them]) + ".");
+        if (attacker && last[us] >= 0) for (size_t n = 0; n < way.size(); ++n) if (way[n].taken == last[us] && b.battalions[n].side == his) { fact(40, bare(b, int(n)) + " took its objective at " + clock(last[us]) + "."); break; }
         for (const Event& e : b.events) if (e.side == them && e.battalion < 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { fact(45, "They drew off at " + clock(e.tick) + "."); break; }
     } else if (!attacker && last[them] >= 0) fact(40, "Their attack broke in at " + clock(last[them]) + ".");
     // Tanks, and what stopped them.
@@ -142,17 +151,45 @@ bool holds(const Battle& b, Side side, int32_t x, int32_t y) {
     return at[0] >= 1 && at[1] <= 1 && near[0] >= 5 && near[1] * 4 <= near[0];
 }
 
-Decided standing(const Battle& b, Side his, int since) {
-    const Headquarters* h = nullptr;                            // the staff whose goal it is about: one that attacks before one that holds
-    for (const Headquarters& q : b.headquarters) if (q.side == his && (!h || (q.mission == Mission::Attack && h->mission != Mission::Attack))) h = &q;
+bool won(const Battle& b, const Headquarters& h) {
+    if (h.mission != Mission::Attack || !holds(b, h.side, h.goalX, h.goalY)) return false;
+    int64_t left[2] = {};
+    for (const Company& c : b.companies) if (!c.gone()) left[c.side != h.side] += int64_t(c.state == State::Routed ? std::min<int>(150, c.cohesion) : c.cohesion) * c.men;
+    return left[0] >= 2 * left[1];
+}
+bool stands(const Battle& b, Side side) {
+    return std::any_of(b.headquarters.begin(), b.headquarters.end(), [&](const Headquarters& h) { return h.side == side && h.mission == Mission::Attack && holds(b, side, h.goalX, h.goalY); });
+}
+
+Decided standing(const Battle& b, Side his, int since, int hq) {
+    const Headquarters* h = hq >= 0 && size_t(hq) < b.headquarters.size() && b.headquarters[size_t(hq)].side == his ? &b.headquarters[size_t(hq)] : nullptr;
+    const bool asked = h;
+    if (!h) for (const Headquarters& q : b.headquarters) if (q.side == his && (!h || (q.mission == Mission::Attack && h->mission != Mission::Attack))) h = &q;
     if (!h) return {};
-    const bool attacks = h->mission == Mission::Attack, ours = attacks ? holds(b, his, h->goalX, h->goalY) : !holds(b, his == Side::Germany ? Side::Poland : Side::Germany, h->goalX, h->goalY);
-    int turns = attacks == ours ? Decided::Place : 0, at_ = -1;                 // taken, or lost
+    const bool attacks = h->mission == Mission::Attack;
+    bool taken = false, on = false;                             // by whoever attacks: we, or any of them
+    if (attacks) taken = won(b, *h), on = holds(b, his, h->goalX, h->goalY);
+    else for (const Headquarters& q : b.headquarters) if (q.side != his && q.mission == Mission::Attack) taken |= won(b, q), on |= holds(b, q.side, q.goalX, q.goalY);
+    int turns = taken ? Decided::Place : on ? Decided::Stand : 0, at_ = -1, foes = 0;
     bool theirs = false;
-    for (const Event& e : b.events) if (e.tick > since && e.battalion < 0 && e.side >= 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { turns |= Decided::Line, at_ = e.tick, theirs = e.side != int(his); break; }
+    for (const Headquarters& q : b.headquarters) foes += q.side != his;
+    // A line given up: any of theirs, and of ours the division it is about.
+    for (const Event& e : b.events) if (e.tick > since && e.battalion < 0 && e.side >= 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away")) && (e.side != int(his) || !asked || e.text.starts_with(h->name))) { turns |= Decided::Line, at_ = e.tick, theirs = e.side != int(his); break; }
     if (b.tick % 1440 >= b.weather.dusk && b.tick - since > 60) turns |= Decided::Dusk;
-    Decided d = decided(b, his, attacks ? ours || theirs : ours && !(at_ >= 0 && !theirs));        // who made them give up their line is winning, with the place still before him
-    d.turns = turns, d.lineAt = at_, d.lineTheirs = theirs, d.placeOurs = ours;
+    Decided d = decided(b, his, attacks ? on || theirs : !on && !(at_ >= 0 && !theirs));        // who made them give up their line is winning, with the place still before him
+    d.turns = turns, d.lineAt = at_, d.lineTheirs = theirs, d.placeOurs = attacks ? taken : !taken, d.stands = on && !taken, d.foes = foes;
+    if (attacks) {
+        std::vector<float> off;                                 // of this division alone
+        int near = 0, own = 0;
+        for (size_t i = 0; i < b.companies.size(); ++i) if (const Company& c = b.companies[i]; c.side == his && line(c) && c.men * 3 > c.start && c.state != State::Gone && c.state != State::Routed) {
+            const float m = std::hypot(float(c.x) / 10 - float(h->goalX), float(c.y) / 10 - float(h->goalY));
+            const bool mine = std::any_of(h->battalions.begin(), h->battalions.end(), [&](int n) { return n == c.battalion; });
+            if (mine) off.push_back(m);
+            near += m < 2000, own += mine && m < 2000;
+        }
+        std::sort(off.begin(), off.end());
+        d.metres = off.size() > 2 ? int(off[2]) : -1, d.his = own * 2 > near;
+    }
     if (theirs && d.say.starts_with("They drew off")) d.say.clear();             // that is said already
     return d;
 }

@@ -7,9 +7,16 @@
 namespace sim {
 namespace { constexpr int kAttacking = 1, kPullingBack = 2, kHolding = 4; }      // the phases of command.cpp
 
+// That the player has led some of this battalion himself, once: what it did then the battle has not written down as an attack, and whoever tells of it afterwards must know (decided.cpp).
+void Battle::byHand(int battalion) {
+    if (battalion < 0 || size_t(battalion) >= battalions.size()) return;
+    for (const Event& e : events) if (e.battalion == battalion && e.company < 0 && e.text == kByHand) return;
+    say(kByHand, battalion);
+}
 // An order for one company. Until it arrives, the company goes on with what it is doing.
 void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     Company& c = companies[size_t(i)];
+    byHand(c.battalion);
     c.held = true, c.bridge = 0, c.told = {o, x, y, tick + delay, {}};
     if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0 ? std::max(moverOf(c), Mover::Light) : Mover::Men, c.told.path)) c.told.path.clear();
     if (size_t(i) < work_.quick.size()) sync(size_t(i));
@@ -102,8 +109,9 @@ void Battle::release(const std::vector<int>& who) {
         } else continue;
         if (std::abs(c.x / 10 - x) + std::abs(c.y / 10 - y) < 900) { if (!c.path.empty()) order(i, Order::Hold, c.x / 10, c.y / 10, 0); continue; }
         const int64_t side = (int64_t(place) * 2 + 1 - int64_t(b.companies.size())) * 130;      // beside the others, not on them
+        const size_t noted = events.size();
         tell(i, Order::Move, int32_t(x + b.faceY * side / 1000), int32_t(y - b.faceX * side / 1000), 5);
-        c.held = false;
+        c.held = false, events.resize(noted);                   // going back is no order of his
     }
 }
 
@@ -151,6 +159,7 @@ bool Battle::happened(Side side, const Cue& q) const {
 void Battle::replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues, int delay) {
     Battalion& b = battalions[size_t(battalion)];
     b.coming = std::move(plan), b.comingCues = std::move(cues), b.arrives = tick + delay, b.held = true;
+    byHand(battalion);
     b.wake = std::min(b.wake, b.arrives);                       // it may be far from everything and asleep
     for (int i : b.companies) companies[size_t(i)].held = false, companies[size_t(i)].told.at = -1;
 }

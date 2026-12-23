@@ -570,6 +570,7 @@ void Ui::watch(app::Game& g) {
     for (; heard_ < b.events.size(); ++heard_) {
         const Event& e = b.events[heard_];
         heardTick_ = e.tick;
+        if (e.text == Battle::kByHand) continue;
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");

@@ -706,7 +706,16 @@ void Battle::carryOut(int index, const Option& o) {
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
 
-Option Battle::everybody(int index, int which) const {
+Option Battle::everybody(int index, int which, int32_t* at) const {
+    int32_t place[3] = {which};
+    Option o = everybodyAt(index, INT32_MIN, 0, {}, place);
+    if (at) at[0] = place[1], at[1] = place[2];
+    return o;
+}
+Option Battle::everybodyAt(int index, int32_t x, int32_t y, const std::vector<int>& only) const { int32_t none[3] = {}; return everybodyAt(index, x, y, only, none); }
+// x INT32_MIN: it looks for the place itself, the place[0]-th, and says it in place[1] and [2].
+Option Battle::everybodyAt(int index, int32_t atX, int32_t atY, const std::vector<int>& only, int32_t* place) const {
+    const int which = atX == INT32_MIN ? place[0] : 0;
     const Headquarters& h = headquarters[size_t(index)];
     const bool holds = h.mission == Mission::Hold;
     Option o;
@@ -715,6 +724,7 @@ Option Battle::everybody(int index, int which) const {
     float cx = 0, cy = 0;
     for (int n : h.battalions) {
         const Battalion& b = battalions[size_t(n)];
+        if (!only.empty() && std::find(only.begin(), only.end(), n) == only.end()) continue;
         const Branch k = branchOf(*this, b);
         if (b.held || !(k == Branch::Tank || foot(k)) || (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300)) continue;
         bool busy = false;
@@ -734,7 +744,8 @@ Option Battle::everybody(int index, int which) const {
     std::vector<std::pair<float, float>> foes;
     for (const Company& e : companies) if (e.side != h.side && e.knownTick >= 0 && tick - e.knownTick < 120 && !e.gone()) foes.push_back({float(e.knownX) / 10, float(e.knownY) / 10});
     std::sort(foes.begin(), foes.end());
-    for (auto [x, y] : foes) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
+    if (atX != INT32_MIN) tx = float(atX), ty = float(atY), least = 0;
+    else for (auto [x, y] : foes) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
     if (least >= (holds ? 2200.0f : 9000.0f)) return o;
     if (which) {
         const float ax = tx, ay = ty, most = holds ? 2200.0f : least + 4000;
@@ -742,6 +753,7 @@ Option Battle::everybody(int index, int which) const {
         for (auto [x, y] : foes) if (std::hypot(x - ax, y - ay) >= 1800) if (const float d = holds ? std::hypot(x - gx, y - gy) : 0.5f * std::hypot(x - gx, y - gy) + std::hypot(x - cx, y - cy); d < least) least = d, tx = x, ty = y;
         if (least >= most) return o;
     }
+    place[1] = int32_t(tx), place[2] = int32_t(ty);
     std::erase_if(all, [&](const Man& m) { return std::hypot(m.x - tx, m.y - ty) > 6000; });
     if (holds && all.size() > 2) std::stable_sort(all.begin(), all.end(), [&](const Man& p, const Man& q) { return std::hypot(p.x - tx, p.y - ty) < std::hypot(q.x - tx, q.y - ty); }), all.resize(2);
     if (all.empty()) return o;
@@ -764,9 +776,11 @@ Option Battle::everybody(int index, int which) const {
     o.name = holds ? "the reserve is thrown in" : "everybody goes in", o.start = T;
     return o;
 }
-bool Battle::throwIn(int index, int which) {
-    const Option o = everybody(index, which);
-    if (o.tasks.empty()) return false;
+std::vector<int> Battle::throwIn(int index, int32_t x, int32_t y, const std::vector<int>& only) {
+    const Option o = everybodyAt(index, x, y, only);
+    std::vector<int> go;
+    if (o.tasks.empty()) return go;
+    for (auto& [n, t] : o.tasks) go.push_back(n);
     Headquarters& h = headquarters[size_t(index)];
     h.study = {}, h.options.clear();
     if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;
@@ -774,7 +788,7 @@ bool Battle::throwIn(int index, int which) {
     carryOut(index, o);
     fires = was, fires.insert(fires.end(), o.fires.begin(), o.fires.end());          // what the staff had laid on for others stands
     h.look = tick + 25;
-    return true;
+    return go;
 }
 
 // British planning times of 1942, for quick barrages by guns that were in place: 60 to 80 minutes for a regiment's, two hours for a

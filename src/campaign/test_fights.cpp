@@ -223,7 +223,7 @@ int main(int, char** argv) {
         std::string word[2];
         for (auto [w, k] : {std::pair<Campaign*, int>{&a, 0}, {&b, 1}}) for (auto& e : w->events) if (e.what == Event::Fought && e.nation == germany && e.text.rfind("The battle ", 0) == 0) word[k] = e.text;
         printf("      %s\n", word[0].c_str());
-        check((word[0].find("the place is ours. ") != std::string::npos || word[0].find("they hold the place. ") != std::string::npos) && word[0].back() == '.' && word[0] == word[1], "he is told whose the place is, what it cost and what decided it, the same after loading", 1);
+        check((word[0].find("the place is ours. ") != std::string::npos || word[0].find("they hold the place. ") != std::string::npos || word[0].find(battlefield::kWeStand) != std::string::npos) && word[0].back() == '.' && word[0] == word[1], "he is told whose the place is, what it cost and what decided it, the same after loading", 1);
         size_t there = 0;
         for (auto& t : torn) {
             const double x = at.x + (t.x + 0.5) * 64, y = at.y + (t.y + 0.5) * 64;
@@ -233,8 +233,9 @@ int main(int, char** argv) {
         check(!torn.empty() && there == torn.size(), "what was shelled in it is on the map now, at the same places: cells", double(there));
         check(f.list.empty() && std::none_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.state == State::Away; }), "given back, nobody is away any more", 1);
     }
-    for (const bool his : {true, false}) {                      // What is won on the field is won on the map: in a game with a player, and only there.
+    for (const int how : {1, 0, 2}) {                      // What is won on the field is won on the map: in a game with a player, and only there.
         Campaign a = c;
+        const bool his = how, strong = how == 2;                // 2: he stands on it, and the other is far off but unbroken and as many
         a.player = his ? uint8_t(germany) : 0;
         battlefield::Fights f(world, layout);
         const auto all = battlefield::clashes(a, germany);
@@ -246,11 +247,19 @@ int main(int, char** argv) {
         int32_t x = 0, y = 0;
         for (auto& h : b.headquarters) if (h.mission == sim::Mission::Attack) x = h.goalX, y = h.goalY;
         const sim::Side side = a.nations[a.units[size_t(who)].nation].name == "Germany" ? sim::Side::Germany : sim::Side::Poland;
-        for (size_t i = 0; i < b.companies.size(); ++i) { auto& k = b.companies[i]; if (k.side == side) k.x = x * 10 + int32_t(i % 10) * 500, k.y = y * 10, k.path.clear(); else k.x = 3000, k.y = 3000, k.cohesion = 400, k.path.clear(); }
+        for (size_t i = 0; i < b.companies.size(); ++i) { auto& k = b.companies[i]; if (k.side == side) k.x = x * 10 + int32_t(i % 10) * 500, k.y = y * 10, k.path.clear(); else k.x = 3000, k.y = 3000, k.cohesion = strong ? 1000 : 400, k.path.clear(); if (strong && k.side == side) k.cohesion = 300; if (strong && k.side != side) k.men = int16_t(k.men * 3); }
         b.changed();
         const bool before = a.friends(germany, a.owner[size_t(cell)]);
         f.give(a, id);
-        check(!before && a.friends(germany, a.owner[size_t(cell)]) == his, his ? "he holds the place when he gives the battle back: the square is his" : "in a war without a player nothing of that", cell);
+        const bool now = a.friends(germany, a.owner[size_t(cell)]);
+        if (strong) {
+            std::string word;
+            for (auto& e : a.events) if (e.what == Event::Fought && e.nation == germany && e.text.rfind("The battle ", 0) == 0) word = e.text;
+            printf("      %s\n", word.c_str());
+            check(!now && (word.empty() || (word.find(battlefield::kWeStand) != std::string::npos && word.find("the place is ours") == std::string::npos)), "he stands there and the other is still too strong: the square stays theirs, and the diary says how it is", cell);
+            continue;
+        }
+        check(!before && now == his, his ? "he holds the place when he gives the battle back: the square is his" : "in a war without a player nothing of that", cell);
     }
     // Two days of the war, looked at every hour.
     Campaign a = c;

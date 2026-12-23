@@ -187,7 +187,7 @@ Sum States::sum(int p, int q, const Crisis& c, int deed, const uint8_t* stands, 
     s.trouble = trouble(p);
     for (int o = 0; o < int(data->powers.size()); ++o) if ((last_.side[p].foes & bit(o)) && o != by && !last_.side[o].beaten) s.trouble += last_.side[o].day30 * 2 >= last_.side[p].day30 ? 200 : 100;        // another war
     if (k.target >= 0 && p != k.target && warned(p, by, k.target)) s.word += 80;        // it has said so before everybody
-    for (auto& t : treaties_) if (t.kind == 0 && ((t.a == p && t.b == by) || (t.a == by && t.b == p)) && p != k.target) s.word -= 60;       // and signed not to attack him
+    for (auto& t : treaties_) if (t.kind == 0 && ((t.a == p && t.b == by) || (t.a == by && t.b == p)) && p != k.target && !(k.target >= 0 && promised(p, k.target, by) >= 12)) s.word -= 60;       // and signed not to attack him; but a word given to the one he goes for stands above that
     if (!quiet) s.temper = spread(p, 1, 0, 70) + spread(p, 2, q * 4096 + (c.opened & 4095), 40);
     return s;
 }

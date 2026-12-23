@@ -5,7 +5,7 @@
 //   test_dealings --log COUNTRY START DAYS [SEED]        nobody at the table: what governments propose to one another, and what comes of it
 //   test_dealings --story COUNTRY START DAYS RUNS THREADS     the same worlds led in four ways: silent, warning whoever threatens, staying out of everything, seeking allies; what became of each
 //   test_dealings --pages COUNTRY START DAYS             every page as he would read it, with what he can do
-//   test_dealings --table COUNTRY START DAYS [KIND]      how everybody would answer that country so many days after the start
+//   test_dealings --table COUNTRY START DAYS [KIND [word]]      word: and what an alliance would be thought of once he had given his. How everybody would answer that country so many days after the start
 #include "calendar.hpp"
 #include "campaign.hpp"
 #include "chancellery.hpp"
@@ -243,12 +243,12 @@ int main(int argc, char** argv) {
         printf("%s as seen on %s\n", argv[2], dateOf(c.hour / 24).c_str());
         states::States s = c.cabinets.states;
         s.player = c.cabinets.power[c.player], s.show(c.view());
-        for (size_t p = 0; p < c.cabinets.nation.size(); ++p) if (c.cabinets.nation[p] && int(p) != s.player) for (auto& d : s.deals(s.player, int(p))) {
+        for (size_t p = 0; p < c.cabinets.nation.size(); ++p) if (c.cabinets.nation[p] && int(p) != s.player) { if (argc > 6) { const states::States was = s; for (auto& d : s.deals(s.player, int(p))) if (d.kind == states::Deal::Vouch) s.sign(d); auto l = s.deals(s.player, int(p)); for (auto& d : l) if (d.kind == states::Deal::Alliance) printf("%-16s after our word to it, an alliance: %d\n", s.the(int(p)).c_str(), s.weigh(d, true).sum); s = was; } for (auto& d : s.deals(s.player, int(p))) {
             if (argc > 5 && s.titleOf(d).find(argv[5]) == std::string::npos) continue;
             printf("%-16s %-52s", s.the(int(p)).c_str(), s.titleOf(d).c_str());
             if (d.kind != states::Deal::Vouch && d.kind < states::Deal::Leave) { const auto a = s.weigh(d, true); printf(" %5d ", a.sum); for (auto& t : a.terms) printf(" %d %s;", t.weight, t.text.c_str()); }
             printf("\n");
-        }
+        } }
         return 0;
     }
     if (argc > 4 && !std::strcmp(argv[1], "--log")) {

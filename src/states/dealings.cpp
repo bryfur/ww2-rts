@@ -373,8 +373,9 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         for (size_t q = 0; q < crises_.size(); ++q) if (crises_[q].claimant == foe && data->questions[q].target == him && crises_[q].stage >= Talks && crises_[q].stage < Settled) { over = int(q); break; }
         if (over < 0) over = data->on(him);
         const uint8_t none[kPowers] = {};
-        bool attacked = true;
-        for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& k = crises_[q]; k.claimant == him && data->questions[q].target == foe && k.stage == Fighting) attacked = false;
+        // Attacked is whoever was gone for, or has the enemy on his land; not he who took up arms himself for a third.
+        bool attacked = last_.side[him].land > 0;
+        for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& k = crises_[q]; k.stage == Fighting) attacked = k.claimant == him && data->questions[q].target == foe ? false : attacked || (k.claimant == foe && data->questions[q].target == him);
         const int word = pledged(me, him, foe);
         if (attacked && (word >= kAlly || stake(me, over) > 0)) {
             const Sum f = sum(me, over, c, 2, none, true);
@@ -393,7 +394,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
             add(-std::max(0, fear(me, foe, bit(him))), its + " staff thinks " + the(foe) + " too strong"), tied(foe, 400);
             if (dread_[me] > 0) add(-dread_[me] / 3, it + " dreads a general war");
             add(-10 * std::max(0, 20 - self.abroad), it + " keeps out of other people's quarrels"), apart();
-            add(trusts(me, him) / 2, doubt), worry(100), usual(-500, "war is war, and nobody has attacked it");
+            add(trusts(me, him) / 2, doubt), worry(100), usual(wants ? -500 : -700, wants ? "war is war, and nobody has attacked it" : "nobody has attacked it, and it wants nothing of " + the(foe));
         }
         break;
     }
@@ -582,6 +583,8 @@ void States::minds() {
             if (!foe && !(last_.near[p] & bit(o)) && stake(p, data->on(o)) <= 0 && stake(o, data->on(p)) <= 0 && (d < 0 || !(last_.near[d] & bit(o)))) continue;
             for (const Deal& x : deals(p, o)) {
                 if (x.kind == Deal::Renounce || x.kind == Deal::Leave || x.kind == Deal::Passage || (x.kind == Deal::Pact && (alarm_[p][o] < 150 || (!data->powers[size_t(p)].leans.empty() && data->powers[size_t(p)].leans[0] == o))) || (!worried && (x.kind == Deal::Alliance || x.kind == Deal::AskWord))) continue;
+                // Whom this war concerns anyway decides about it in its first days by himself, and the player has the paper of his own government before him.
+                if (x.kind == Deal::Join && std::any_of(crises_.begin(), crises_.end(), [&](const Crisis& c) { const int q = int(&c - crises_.data()); return c.stage == Fighting && last_.day - c.moved < 10 && c.claimant == x.about && (stake(o, q) > 0 || vouched(o, q, x.about)); })) continue;
                 const Mind m = mind(x);
                 if (std::any_of(talks_.begin(), talks_.end(), [&](auto& t) { return t.deal == x && t.said >= 2 && last_.day - t.day < 365 && m.hopes < t.sum + 150; })) continue;        // it has heard no, or nothing: not again this year, unless the world has changed
                 if (m.wants < 60 || m.hopes < (o == player ? -150 : -40) || !asked(x).empty()) continue;

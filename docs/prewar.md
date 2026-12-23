@@ -590,12 +590,12 @@ In the other half of the wars France still holds in the middle of August. Why th
 Pacts not to attack each other that stood on the first day are in `promises.tsv` with size 0: they are told and weigh in 5.8, and not in the crises, which were fitted without them.
 
 **Deals** (`struct Deal`): a word for him, his word, an alliance, a pact not to attack, passage for troops, war at one's side, peace with each behind its border; and without an answer: staying out of a claim, a warning, taking back what was signed. `deals(by, to)` gives those that would change something today, `weigh(deal)` how the other side sees it: a list of terms with a sentence each,
-from 0 on it says yes. The page shows that list before anything is signed, without the temper that nobody outside knows; what it calls certain came so in all of 80 answers of the walk. The answer comes after three days. The same question has the same answer for ninety days unless the sum has moved by eight points, and every no makes the next asking four points heavier.
+from 0 on it says yes. The page shows that list before anything is signed, without the temper that nobody outside knows; what it calls certain came so in every one of the answers of the walk (more than a hundred). The answer comes after three days. The same question has the same answer for ninety days unless the sum has moved by eight points, and every no makes the next asking four points heavier.
 
 | What follows | Where |
 |---|---|
 | A word counts in `promised()`: for whoever is attacked, for what others expect, for the paper "War for Poland?" | states.cpp |
-| A pact takes 6 points off its signer's will to go against the other over somebody else, and up to 6 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
+| A pact takes 6 points off its signer's will to go against the other over somebody else, unless that one has his word, and up to 6 off his own claims, by `bold`, a third of it if he has broken one already. Broken by an attack: a broken signature, alarm 6 points everywhere | `sum()`, `urge()`, `dealing()` |
 | Passage opens the land (`Campaign::allow`); in war the enemy of the guest declares war on whoever gave it | terms.cpp |
 | Peace alone: both go home; whoever leaves an ally to fight has broken his word, and troops of that ally leave his land | `Campaign::peaceAlone` |
 | Staying out: the claimant no longer reckons with him, the victim stands alone; if it had his word, that is broken | `sign()`, `risk()` |
@@ -631,7 +631,9 @@ No deal gives land or people of a third country, and none is a gain for a crime 
 | Attack in the west | 1 | 2 | May 40 |
 | Belgium in the war before it is attacked | 0 | 1 | no |
 
-What the talking adds: in the two worlds of five in which France stayed at home while Britain went to war over Poland it goes too, most likely because Britain has asked for its word by then (not looked into world by world); Belgium and France are allies as soon as Germany marches; after each step of Germany its neighbours ask Berlin for a pact and Paris for its word, as in the spring of 1938 and of 1939. The attack in the west comes three days later, for the pacts Belgium and the Netherlands ask for.
+What the talking adds: in the two worlds of five in which France stayed at home while Britain went to war over Poland it goes too, most likely because Britain has asked for its word by then (not looked into world by world); Belgium and France are often allies soon after Germany marches; after each step of Germany its neighbours ask Berlin for a pact and Paris for its word, as in the spring of 1938 and of 1939. The attack in the west comes three days later, for the pacts Belgium and the Netherlands ask for.
+**Not measured again.** After these two tables three rules were mended, and no long series was run on them: whoever took up arms himself for a third is not "attacked", so his ally is not bound to follow (Belgium had joined France unasked in 17 of 60 rough worlds, and France was beaten by New Year 1940 in 20 of them; now 0 and 0, with France at war in 25 instead of 29); whoever wants nothing of the enemy goes to war for the asking only at 20 points more; and nobody asks a country into a war that this one is deciding about by itself in the first ten days. The line on Belgium in the second table is therefore out of date.
+
 **Do the answers differ?** France from 1 January 1936, four worlds, 1,500 days, the same world led in four ways (`out/test_dealings --story France 1936-01-01 1500 4 6`; when a claim was given, taken or dropped):
 
 | World | Silent | Warns, in words | Warns, and calls up reservists | Stays out of everything |

@@ -198,6 +198,7 @@ void Campaign::stationed() {
         const bool long_ = u.leaves && hour > u.leaves + 40 * 24;             // by then everybody has come home somehow, on lorries or by ordinary trains
         if (posted) continue;
         const int to = u.bound >= 0 ? u.bound : u.camp;
+        if (!u.leaves && u.bound < 0 && (u.next >= 0 || !u.path.empty())) { u.leaves = hour, travel(i, to < 0 ? u.cell : to); continue; }           // it was marching to a post that is no longer its own: it turns round
         if (!long_ && (u.next >= 0 || !u.path.empty())) {       // on foot. With a long way before it, it asks for a train again every morning
             if (hour % 24 == 6 && to >= 0 && ground->apart(u.cell, to) > 2 * kWalk) entrain(i, to);
             continue;

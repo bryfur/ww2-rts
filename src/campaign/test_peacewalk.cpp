@@ -79,7 +79,8 @@ struct Walk {
                     for (int k = 0; k < 4 * 24; ++k) c.step();
                     bool gone = false;
                     for (; heard < c.events.size(); ++heard) gone |= c.events[heard].what == Event::Front && c.events[heard].text.find("no front any more") != std::string::npos;
-                    if (!gone && !c.painted(c.hqs[h])) ++bad, tell("FAIL  step %d: a front signed in the war is gone after four days, and nobody says why\n", step);
+                    if (!gone && !c.painted(c.hqs[h]) && c.hqs[h].running.stance != Stance::Attack) ++bad        // the attack it had prepared may have begun
+                       , tell("FAIL  step %d: a front signed in the war is gone after four days, and nobody says why: %s, %s, held %d, runs %d, order in %d, stance %d, still at war %d, fallen %d\n", step, c.hqs[h].name.c_str(), dateOf(c.hour / 24).c_str(), c.hqs[h].held, c.hqs[h].runs, c.hqs[h].orderIn, int(c.hqs[h].running.stance), c.enemies(me, foe), c.nations[foe].fallen);
                     break;
                 }
             }

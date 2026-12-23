@@ -21,6 +21,8 @@ until 800:00
 key Escape
 wait 0.3
 key e
+wait 0.4
+click @build:books
 wait 0.8
 expect books of France
 shot france36a

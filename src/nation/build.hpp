@@ -31,6 +31,7 @@ std::string noun(const Data& d, int type);                      // "Panzer Divis
 std::vector<int> turnsInto(const Data& d, int type, int day);   // types
 struct Lack { std::string text; int worst = 1000; };            // what it waits for, and the thousandths of that it has
 Lack lacks(const Economy& e, int formation);
+std::string outfit(const Data& d, int type, int day);           // "224 tanks, 36 guns, 1,900 lorries": what a new one takes out of the depots
 int share(const Economy& e, const Work& w);                     // thousandths done
 std::string dayWords(int day);                                  // "14 March 1940"
 }  // namespace nation

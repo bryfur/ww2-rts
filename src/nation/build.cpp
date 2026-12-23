@@ -282,11 +282,18 @@ int share(const Economy& e, const Work& w) {
     if (w.kind == Work::Floor && w.made >= w.amount) return std::clamp(500 + int(500 - (w.from - e.today()) * 500 / std::max<int64_t>(1, e.data->get("lead_floor") * 30)), 500, 999);
     return int(w.made * (w.kind == Work::Floor ? 500 : 1000) / std::max<int64_t>(1, w.amount));
 }
+std::string outfit(const Data& d, int type, int day) {
+    const Pattern& p = d.patterns[size_t(d.pattern(type, day))];
+    static const struct { Kind a, b; const char* many; } kinds[] = {{LightTank, TankHunter, " tanks"}, {FieldGun, SiegeGun, " guns"}, {AntiTank, AntiTank, " anti-tank guns"}, {Tractor, Truck, " lorries"}};
+    std::string s;
+    for (auto& k : kinds) { int64_t n = 0; for (int i = k.a; i <= k.b; ++i) n += p.need[i]; if (n) s += (s.empty() ? "" : ", ") + number(n) + k.many; }
+    return s;
+}
 Lack lacks(const Economy& e, int formation) {
     const Formation& f = e.formations()[size_t(formation)];
     const Data& d = *e.data;
     const Pattern& p = d.patterns[size_t(f.pattern)];
-    static const struct { Kind a, b; const char* one; const char* many; } kinds[] = {{LightTank, TankHunter, "tank", "tanks"}, {FieldGun, SiegeGun, "gun", "guns"}, {AntiTank, AntiTank, "anti-tank gun", "anti-tank guns"}, {FlakLight, FlakHeavy, "anti-aircraft gun", "anti-aircraft guns"}, {Truck, Tractor, "lorry", "lorries"}, {MachineGun, MachineGun, "machine gun", "machine guns"}, {Rifle, Rifle, "rifle", "rifles"}};
+    static const struct { Kind a, b; const char* one; const char* many; } kinds[] = {{LightTank, TankHunter, "tank", "tanks"}, {FieldGun, SiegeGun, "gun", "guns"}, {AntiTank, AntiTank, "anti-tank gun", "anti-tank guns"}, {FlakLight, FlakHeavy, "anti-aircraft gun", "anti-aircraft guns"}, {Tractor, Truck, "lorry", "lorries"}, {MachineGun, MachineGun, "machine gun", "machine guns"}, {Rifle, Rifle, "rifle", "rifles"}};
     std::vector<std::pair<int, std::string>> all;
     const int full = e.full(p);
     if (f.men * 100 < full * 97) all.push_back({f.men * 1000 / std::max(1, full), number((full - f.men) / 100 * 100) + " men"});

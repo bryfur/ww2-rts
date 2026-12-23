@@ -1,0 +1,150 @@
+// "The next weeks": a narrow strip under the clock with the player's own dates: what he is building, divisions that will be ready, orders on their way, answers that are due.
+// A click goes there. When something of his is finished a slip says so, with the day it was promised for. Of others only what our own staff expects: allied divisions that
+// are to land with us; nothing of the enemy is ever here.
+#include "ui.hpp"
+#include "campaign/campaign.hpp"
+#include "sound/cue.hpp"
+#include "words.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace ui {
+using nation::Work;
+constexpr int kWeeks = 8;
+
+void Ui::weeks(app::Game& g) {
+    const campaign::Campaign& c = *g.war;
+    const int today = c.hour / 24, end = today + kWeeks * 7;
+    weeksAt_ = today, weeksWar_ = g.wars;
+    weeks_.clear();
+    auto add = [&](Date_ d) { if (d.day >= today && d.day < end) weeks_.push_back(std::move(d)); };
+    auto spotOf = [&](int cell) { return cell >= 0 ? Spot{c.ground->mapX(cell), c.ground->mapY(cell)} : Spot{}; };
+    if (const campaign::Country* k = booksOf(g)) {
+        const nation::Data& d = *k->files->data;
+        const nation::Outlook o = ahead(*k, k->economy, kWeeks * 7);
+        for (auto& w : k->economy.works()) if (w.done < 0) if (const int day = o.day(w.id); day >= 0)
+            add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (c.townAt(w.place).empty() ? "" : " at " + c.townAt(w.place)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " stands" : " are delivered"), {}, "", true, true});
+        // Of the plan's own divisions the days are the economy's, for those that are formed at home; so many of a kind in a week are one line.
+        std::map<std::pair<int, int>, std::pair<int, int>> many;                // [week, type]: how many, the first day
+        if (k->raises) for (auto& r : o.ready) if (!r.work) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
+        for (auto& [key, m] : many) { const std::string noun = nation::noun(d, key.second); add({m.second, Sign::Troops, (m.first == 1 ? std::string(noun[0] == 'A' || noun[0] == 'I' ? "An " : "A ") + noun + " is ready" : say("%d new %ss are ready", m.first, noun.c_str())), {}, "", true}); }
+    }
+    // Divisions that stand somewhere and are not ready yet; then those that are still to come by the calendar, ours and the allies' that land with us.
+    std::map<int, std::vector<int>> forming;
+    for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && u.state == campaign::State::Mobilising && u.ready > c.hour && u.ready < campaign::Campaign::kNever) {
+        const campaign::Country* k = booksOf(g);
+        if (k && u.formation >= 0 && k->economy.workOf(u.formation)) continue;
+        forming[u.ready / 24].push_back(int(i));
+    }
+    for (auto& [day, who] : forming) add({day, Sign::Troops, who.size() == 1 ? c.units[size_t(who[0])].name + " is ready" : say("%zu divisions are ready", who.size()), spotOf(c.units[size_t(who[0])].cell)});
+    std::map<std::pair<int, int>, std::vector<int>> coming;     // [day, country]
+    const campaign::Country* mine = booksOf(g);
+    for (size_t i = 0; i < c.later.size(); ++i) {
+        const campaign::Unit& u = c.later[i];
+        if ((i < c.joined.size() && c.joined[i]) || u.cell < 0 || !c.friends(g.nation, u.nation) || std::any_of(c.rebuilt.begin(), c.rebuilt.end(), [&](auto& r) { return r.id == u.id; })) continue;
+        if (u.nation == g.nation ? mine && mine->raises : c.owner[size_t(u.cell)] != g.nation) continue;
+        coming[{std::max(u.ready / 24, today), u.nation}].push_back(int(i));
+    }
+    for (auto& [key, who] : coming) {
+        const campaign::Unit& u = c.later[size_t(who[0])];
+        const bool ours = key.second == g.nation;
+        const std::string whose = ours ? "" : people(c.nations[size_t(key.second)].name) + " ";
+        add({key.first, Sign::Troops, who.size() == 1 ? (ours ? u.name : "The " + whose + u.name) + (ours ? " is ready" : " is expected") : say("%zu %sdivisions are %s", who.size(), whose.c_str(), ours ? "ready" : "expected"), spotOf(u.cell)});
+    }
+    // Answers. What he has begun himself lies there until it is done.
+    for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.answers.size() > 1 && q.due > c.hour) add({q.due / 24, Sign::Papers, q.quiet ? q.title + ": done" : "Answer due: " + q.title, {}, q.id});
+    // His own attack that is prepared, and orders on their way.
+    for (auto& d : c.deployments) if (d.nation == g.nation && d.hour > c.hour) add({d.hour / 24, Sign::Arrow, "Our attack", d.place.empty() ? Spot{} : spotOf(d.place[0]), "", false, true});
+    std::map<int, std::vector<int>> orders;
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (auto& q = c.hqs[h]; q.nation == g.nation && q.orderIn > 0) orders[(c.hour + q.orderIn) / 24].push_back(int(h));
+    for (auto& [day, who] : orders) add({day, Sign::Page, who.size() == 1 ? "Your order reaches " + c.hqs[size_t(who[0])].name : say("Your orders reach %zu staffs", who.size()), base(g, who[0]).at});
+    std::stable_sort(weeks_.begin(), weeks_.end(), [](auto& a, auto& b) { return a.day != b.day ? a.day < b.day : a.great > b.great; });
+}
+
+// Every hour: what of his has been finished. The slip compares with the day he was given when he began it.
+void Ui::weeksTell(app::Game& g) {
+    const campaign::Country* k = g.front && begun_ ? booksOf(g) : nullptr;
+    if (!k) return;
+    for (auto& w : k->economy.works()) if (w.done >= 0 && !finished_.count(w.id)) {
+        finished_[w.id] = w.done;
+        if (g.war->hour / 24 - w.done > 2) continue;             // read in a file, long ago
+        const nation::Data& d = *k->files->data;
+        const std::string name = nation::title(d, w), town = g.war->townAt(w.place);
+        std::string what = name + (w.kind == Work::Raise ? " is ready" + (town.empty() ? "" : " at " + town) : w.kind == Work::Turn ? " is ready" : w.kind == Work::Store ? ": done" : w.kind == Work::Floor ? ": the last machine runs" : " are delivered"), under;
+        if (w.promised > 0) { const int late = w.done - w.promised; under = "Begun on " + nation::dayWords(w.begun) + ", reckoned for " + nation::dayWords(w.promised) + (std::abs(late) < 2 ? ": to the day." : late > 0 ? say(": %d days late.", late) : say(": %d days early.", -late)); }
+        Spot at{};
+        if (w.formation >= 0) for (auto& u : g.war->units) if (u.nation == g.nation && u.formation == w.formation && u.cell >= 0) at = {g.war->ground->mapX(u.cell), g.war->ground->mapY(u.cell)};
+        news_.push_back({g.war->hour, what, 1, 2, at.x != 0, at});
+        call(g, what, under, at, at.x != 0 ? Nothing : BuildingPage), sound::play(sound::Cue::Telegram);
+        g.report("finished: " + what + ". " + under);
+        weeksAt_ = -1, works_.day = -1;
+    }
+}
+
+void Ui::weeksSlip(Paint& p, app::Game& g) {
+    under_ = 0;
+    if (!papers_ || !g.front || !begun_ || modal() || !g.war) return;
+    if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars) weeks(g);
+    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
+    const Rect r{x, y, x + w, y + h};
+    under_ = h - 2 * s;
+    const Laid laid = lay(p, 42);
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 6 * s, s, 43);
+    hots_.push_back({r, {}, {}, "weeks"});
+    const int today = g.war->hour / 24;
+    const float x0 = x + 14 * s, x1 = x + w - 14 * s, ly = y + 32 * s, day = (x1 - x0) / float(kWeeks * 7);
+    p.t.box(x0, ly, x1, ly + std::max(1.0f, 1.4f * s), alpha(kInk, 0.55f));
+    for (int i = 0; i < kWeeks * 7; ++i) {
+        const auto t = calendar::dateOf(today + i);
+        const float a = x0 + day * float(i);
+        if ((today + i) % 7 == 5) p.t.box(a, ly - 2 * s, a + std::max(1.0f, s), ly + 3 * s, alpha(kInk, 0.4f));               // Mondays
+        if (t.day == 1) p.t.box(a, ly - 5 * s, a + std::max(1.0f, 1.4f * s), ly + 5 * s, kInk), p.sign(a + 3 * s, ly + 10 * s, calendar::monthName(t.month), 9.5f, kFaint);
+    }
+    // One sign for a day; the one under the pointer, else the first, is said in words.
+    int say_ = -1;
+    float last = -100;
+    std::vector<std::pair<int, float>> put;
+    for (size_t i = 0; i < weeks_.size(); ++i) {
+        const float a = std::max(x0 + day * (float(weeks_[i].day - today) + 0.5f), x0 + 5 * s);
+        if (a - last < 9 * s && !(weeks_[i].great && !put.empty() && !weeks_[size_t(put.back().first)].great)) continue;
+        if (a - last < 9 * s) put.pop_back();
+        put.push_back({int(i), a}), last = a;
+    }
+    for (auto& [i, a] : put) {
+        const Date_& d = weeks_[size_t(i)];
+        const Rect q{a - 5 * s, y + 18 * s, a + 5 * s, r.y1};
+        if (over(q)) say_ = i;
+        const uint32_t ink = d.great ? kBlue : kInk;
+        if (d.sign == Sign::Troops) p.t.box(a - 4 * s, ly - 6 * s, a + 4 * s, ly, ink);
+        else if (d.sign == Sign::Works) p.t.disc(a, ly - 3 * s, 3.6f * s, ink, 0);
+        else if (d.sign == Sign::Papers) p.t.box(a - 3 * s, ly - 7 * s, a + 3 * s, ly + s, kPaper), p.t.frame(a - 3 * s, ly - 7 * s, a + 3 * s, ly + s, 1.3f * s, kRed);
+        else p.t.line(a, ly - 8 * s, a, ly, 2.4f * s, d.sign == Sign::Arrow ? kRed : ink);
+    }
+    if (say_ < 0) for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great || i + 1 == weeks_.size()) say_ = int(i);
+    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing of ours in the next weeks. Begin something: Economy." : "Nothing of ours in the next weeks.", 13, kFaint);
+    else {
+        const Date_& d = weeks_[size_t(say_)];
+        const auto t = calendar::dateOf(d.day);
+        const int in = d.day - today;
+        const std::string when = say("%d %.3s", t.day, calendar::monthName(t.month)), away = in < 1 ? "today" : in == 1 ? "tomorrow" : say("%d days", in);
+        p.type(x0, y + 17 * s, when, 13.5f, kInk), p.sign(x1, y + 17 * s, away, 12.5f, kFaint, Right);
+        std::string text = d.text;
+        const float room = x1 - x0 - 118 * s;
+        const Text::Style st{13.5f * s, 0, 0, 0.012f, Text::Sign};
+        if (p.t.width(text, st) > room) { while (text.size() > 4 && p.t.width(text + "\u2026", st) > room) chop(text); text += "\u2026"; }
+        p.sign(x0 + 56 * s, y + 17 * s, text, 13.5f, d.great ? kBlue : kInk);
+    }
+    auto go = [this, &g](size_t i) {
+        if (i >= weeks_.size()) return;
+        const Date_ d = weeks_[i];
+        g.report("goes to: " + d.text);
+        if (!d.paper.empty()) open_ = d.paper, choice_ = -1, sound::play(sound::Cue::Paper);
+        else if (d.at.x != 0) g.lookAt(d.at.x, d.at.y, 400e3);
+        else if (d.works) worksOpen(g);
+    };
+    if (say_ >= 0) hots_.push_back({{x, y, x + w, y + 20 * s}, [go, i = size_t(say_)] { go(i); }, {}, "weeks:first"});
+    else if (booksOf(g)) hots_.push_back({{x, y, x + w, y + 20 * s}, [this, &g] { worksOpen(g); }, {}, "weeks:first"});
+    int n = 0;
+    for (auto& [i, a] : put) hots_.push_back({{a - 5 * s, y + 20 * s, a + 5 * s, r.y1}, [go, i = size_t(i)] { go(i); }, {}, say("week:%d", ++n)});
+}
+}  // namespace ui

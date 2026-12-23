@@ -108,6 +108,9 @@ public:
     }
 
     void update(app::View&, app::Game& g) override {
+        front_ = g.front;
+        if (back2_) back2_ = false, g.books = 1;
+        if (g.books == 2) g.books = 0, open_ = true, mine_ = false, grip_.clear(), stale_ = true;
         g.sheet = open_;
         if (!history_) return;
         if (open_ && !told_) g.report("books of " + (others_.empty() ? names().land : others_));
@@ -160,12 +163,12 @@ public:
     }
     static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
 
-    bool event(const SDL_Event& e, app::View&, app::Game&) override {
+    bool event(const SDL_Event& e, app::View&, app::Game& g) override {
         if (!history_) return false;
         SDL_Window* w = SDL_GetWindowFromEvent(&e);
         const float k = w ? SDL_GetWindowPixelDensity(w) : 1;
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_E) { if (!e.key.repeat) tapped_ = e.key.timestamp; return open_; }
-        if (e.type == SDL_EVENT_KEY_UP && e.key.key == SDLK_E && e.key.timestamp - tapped_ < 250000000ull) { if (leaf_ < 0) toggle(); return true; }
+        if (e.type == SDL_EVENT_KEY_UP && e.key.key == SDLK_E && e.key.timestamp - tapped_ < 250000000ull) { if (leaf_ >= 0) return true; if (open_ || !g.front || !g.war) toggle(); else g.books = 1; return true; }
         if (!open_) return false;
         switch (e.type) {
         case SDL_EVENT_KEY_DOWN:
@@ -233,6 +236,7 @@ public:
 
 private:
     std::vector<Question> asked_;                               // on the desk, with their prices
+    bool front_ = false, back2_ = false;                        // there is a page before this one (src/ui/programmes.cpp); he wants to go back to it
     bool told_ = false;                                         // the log has it that the sheet is open
     std::string others_;                                        // the player's country, if it is not the one these books are of
     static std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(static_cast<unsigned char>(s[0]))); return s; }
@@ -400,6 +404,7 @@ private:
         const auto* m = eco().months().empty() ? nullptr : &eco().months().back();
         if (m) p.sign(r.x1 - 34 * s, y + 22 * s, say("Figures of %s %d", kMonths[dateOfMonth(m->month).month - 1], dateOfMonth(m->month).year), 13, kFaint, Right);
         p.t.line(x, y + 34 * s, r.x1 - 34 * s, y + 34 * s, std::max(1.0f, 1.5f * s), kInk);
+        if (war_ && front_) button(p, {r.x0 + 800 * s, y - 20 * s, r.x0 + 1010 * s, y + 10 * s}, "What we are building", true, kBlue, [this](float) { open_ = false, back2_ = true; });
     }
 
     void made(ui::Paint& p, Rect r) {

@@ -1,0 +1,47 @@
+# start: --front
+# Something to build and something to wait for: as Germany in October 1939 he begins two divisions, tanks and shells, puts one before the others, and lets the winter go by until the first is ready.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 780:00
+wait 0.5
+shot weeks1
+click @hud:books
+wait 2.5
+expect what we are building
+shot build1
+click @offer:begin:1
+wait 1
+click @offer:begin:4
+wait 1
+click @offer:begin:2
+wait 1
+click @build:up:2
+wait 2.5
+expect begun:
+shot build2
+click @build:books
+wait 0.6
+expect books of Germany
+shot build3
+key Escape
+wait 0.5
+shot weeks2
+click @weeks:first
+wait 1
+expect goes to:
+key Escape
+key Escape
+days 4600:00
+expect finished:
+shot weeks3
+key e
+wait 2.5
+shot build4
+key Escape

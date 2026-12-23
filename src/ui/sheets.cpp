@@ -502,21 +502,22 @@ void Ui::telegram(Paint& p, app::Game& g) {
     for (auto& q : under) w = std::max(w, p.t.width(q, {13 * s, 0, 0, 0.012f, Text::Sign}));
     w += 44 * s;
     const float x = std::floor(p.v.w / 2 - w / 2);
-    const Rect r{x, 50 * s, x + w, (76 + 17 * float(head.size() + under.size() - 1)) * s};
+    const Rect r{x, 50 * s + under_, x + w, (76 + 17 * float(head.size() + under.size() - 1)) * s + under_};
     const Laid laid = lay(p, 11);
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 10 * s, s, 11);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     p.t.box(r.x0, r.y0, r.x0 + 4 * s, r.y1, kRed);
-    float ty = 68 * s;
+    float ty = 68 * s + under_;
     for (auto& q : head) p.type(x + 14 * s, ty, q, 14), ty += 17 * s;
     for (auto& q : under) p.sign(x + 14 * s, ty, q, 13, kBlue), ty += 17 * s;
-    const float ax = r.x1 - 20 * s, ay = 63 * s;
+    const float ax = r.x1 - 20 * s, ay = 63 * s + under_;
     p.t.line(ax, ay, ax + 7 * s, ay, 1.8f * s, kBlue), p.t.line(ax + 6 * s, ay, ax + 13 * s, ay, 8 * s, 0, {kBlue});
     hots_.push_back({r, [this, &g, far = aloft_ ? (p.v.camera.dist > 400e3 ? 250e3 : 0.0) : p.v.camera.dist > 9000 ? 6000.0 : 0.0] {
         wire_.clear();
         if (wireOpens_ == DayReport) day_ = true;
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
+        else if (wireOpens_ == BuildingPage) worksOpen(g);
         else if (wireOpens_ == DeskPaper) open_ = wirePaper_, choice_ = -1;
         else if (wireOpens_ == StaffPaper && asking_ >= 0) {
             g.formations = {app::Game::kStaffKey + asking_};

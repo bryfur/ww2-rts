@@ -36,5 +36,7 @@ click @decide:yes
 expect paper steel:
 wait 0.5
 key e
+wait 0.4
+click @build:books
 wait 1
 shot steel2

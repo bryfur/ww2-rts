@@ -20,7 +20,7 @@ static bool starts(const std::string& s, const std::string& w) { return s.compar
 
 static std::string bare(std::string s) { if (size_t i = s.find(" ("); i != std::string::npos && s.back() == ')') s.resize(i); return s; }        // the sign shows the wheels
 // "Polish 15th Infantry Division": their numbers are the same as ours.
-static std::string people(const std::string& nation) {
+std::string people(const std::string& nation) {
     for (auto [a, b] : {std::pair{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"}, {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}})
         if (nation == a) return b;
     return nation;
@@ -125,7 +125,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = couldOpen_ = false, couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = couldOpen_ = false, works_ = {}, weeks_.clear(), weeksAt_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
@@ -268,6 +268,7 @@ void Ui::warUpdate(app::Game& g) {
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     decisions(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
+    weeksTell(g);
     if (c.hour == warHour_) return;
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
@@ -497,7 +498,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     }
     drawOthers(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
-    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
     if (papers_) {
         armySheet(p, g), warDiary(p, g);
@@ -531,6 +532,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (day_) daySheet(p, g);
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
+    if (works_.open) worksSheet(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
     if (menu_) menuSheet(p, g);

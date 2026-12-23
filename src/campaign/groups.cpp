@@ -17,7 +17,7 @@ bool Campaign::empty(int h) const { return h < 0 || size_t(h) >= under_.size() |
 // What would come of it: these divisions under army `to`, or under a new one (-1).
 Campaign::Group Campaign::considerGroup(const std::vector<int>& list, int to) const {
     Group r;
-    if (to >= 0 && (size_t(to) >= hqs.size() || hqs[size_t(to)].nation != player || hqs[size_t(to)].level > 2)) return r.answer = Answer::Foreign, r;
+    if (to >= 0 && (size_t(to) >= hqs.size() || hqs[size_t(to)].nation != player || hqs[size_t(to)].level > 2 || ends(to) != to)) return r.answer = Answer::Foreign, r;          // an army, or a corps that has none above it: under a corps of an army a corps could come to stand above itself
     std::vector<uint8_t> in(units.size());
     std::vector<int> go;
     for (int i : list) if (i >= 0 && size_t(i) < units.size() && !in[size_t(i)]) {
@@ -99,7 +99,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
     }
     for (int i : all) {
         Unit& u = units[size_t(i)];
-        if (!movable(u)) continue;
+        if (!movable(u)) { u.post = -1, u.spare = false; continue; }            // the works of that corps: in the front of the army it has left they count no more
         loosen(u);
         if (war(u.nation) && u.inField() && u.state == State::Ready && u.train == Rail::None && u.mission != Mission::Withdraw && u.target != u.cell) send(u, Mission::Hold, u.next >= 0 ? u.next : u.cell, (nations[u.nation].planHours + 1) / 2);
     }

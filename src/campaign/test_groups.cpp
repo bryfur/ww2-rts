@@ -197,6 +197,7 @@ int main(int argc, char** argv) {
         const auto r = c.considerGroup(mine);
         check(bool(r) && r.corps == std::vector<int>{whole} && r.whole.size() == many && r.divisions.size() == 1 && r.brings > 0, "a whole corps brings its battalions: so many", r.brings);
         check(c.hash() == first.hash(), "asking changes nothing", 1);
+        check(!c.considerGroup(mine, other) && !c.join(mine, other), "nobody is put under a corps that has an army: no staff can come to stand above itself", 1);
         const int army = c.found(mine, "Group Test");
         check(army >= 0 && c.hqs[size_t(whole)].parent == army && c.units[size_t(mine.back())].hq == army && c.units[size_t(mine.back())].origin == other && below(c, army).size() == mine.size(), "the new army has them: divisions", double(below(c, army).size()));
         check(c.hqs[size_t(army)].parent == c.hqs[size_t(tenth)].parent && c.hqs[size_t(tenth)].parent >= 0, "and belongs to the army group they all come from", c.hqs[size_t(army)].parent);

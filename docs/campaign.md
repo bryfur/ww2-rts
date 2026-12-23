@@ -330,6 +330,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 **What is what**
 - `considerGroup(divisions, army)` says what would come of it and changes nothing; `found()`, `join()`, `sendBack()`, `dissolve()` do it. All go through `hand()`, and what ties a division to its army's task is cleared in one place, `loosen()`: its place on a front, the told order, his pin.
 - **A corps all of whose divisions go is one that goes**: `Hq::parent` changes, `Hq::was` remembers. Its staff, its battalions and its lane in the army's attack go with it; its own order ends, for it shares the army's now. Otherwise the divisions go one by one (`Unit::origin`) and the battalions stay, also those that were with them. A single division of a corps that has moved as one does not go back without it.
+- **Whom one can join** is an army, or a corps with none above it: under a corps that has an army a corps could come to stand above itself, and every loop up the staffs would run for ever (the walk found it).
 - **Works and frontier troops** never go (`movable()`), and alone they are no army: `empty()`.
 - **An army that has lost its last division** has no order any more, asks nothing, and the general staff sends nobody to it (`emptied()`). One of history's keeps what its staff had in mind and begins afresh when somebody comes back; one of his own is an empty line in `hqs` for ever, without a place.
 - Battalions of a corps that has been emptied go to the divisions of the staff above it (`allot()`).
@@ -348,7 +349,17 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 
 The new staff costs a day at the start; the first of them is before Warsaw no sooner, but they are there together. By companies, one war in the window: on the evening of 9 September XIV Corps stands at Warsaw's southern edge at the end of a corridor, Kraków still holds; by the staffs' plans nobody of theirs is nearer than Skierniewice.
 
-**A reserve army makes no difference that can be seen**, four wars: Poland, five divisions of Army Poznań in one army at the border where 10th Army comes, or south-west of Warsaw: Warsaw falls on day 23 to 28 with and without, men left after a fortnight 450,000 to 556,000 in both. Five divisions of forty do not hold a front that is broken in four places, and by rail half of them are there on the fifth day. RESERVEWEST
+**A reserve army makes no difference that can be seen**, four wars: Poland, five divisions of Army Poznań in one army at the border where 10th Army comes, or south-west of Warsaw: Warsaw falls on day 23 to 28 with and without, men left after a fortnight 450,000 to 556,000 in both. Five divisions of forty do not hold a front that is broken in four places, and by rail half of them are there on the fifth day.
+
+France until the summer of 1940, two wars: the Germans come on 20 June in both. 23 divisions taken in March out of all armies into one:
+
+| | Paris | Squares of France lost two months later | German dead and wounded |
+|---|---|---|---|
+| No reserve, all by their staffs' plans | reached on the 6th day and taken on the 37th; never reached | 3,044; 279 | 91,000; 343,000 |
+| The reserve lies at Reims and stays there | reached on the 6th, taken on the 29th; never reached | 3,409; 117 | 100,000; 301,000 |
+| The reserve is sent across the way of the foremost German every second day | reached on the 7th and **not taken**; reached on the 36th, not taken | 2,543; 539 | 151,000; 255,000 |
+
+So a reserve that is put somewhere and forgotten is worth nothing, and one that is led can hold a capital. Two wars prove no more than that it is worth trying.
 
 **Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule, `test_peacewalk` goes through all of it at random (its last two walks), plays `ownarmy`, `ownpost`, `ownpeace`.
 

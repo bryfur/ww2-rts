@@ -139,9 +139,11 @@ struct Walk {
                 if (roll(2)) for (int k = roll(8), n = roll(int(all.size())); k >= 0; --k) some.push_back(all[size_t(n + k) % all.size()]);
                 else for (int k : all) for (int q = c.units[size_t(k)].hq, n = 0; q >= 0 && n < 8; q = c.hqs[size_t(q)].parent, ++n) if (q == h) some.push_back(k);
                 for (size_t q = 0; q < c.hqs.size(); ++q) if (c.hqs[q].own && !c.empty(int(q))) own.push_back(int(q));
-                const auto before = c.considerGroup(some, h);
+                const int to = c.ends(h);
+                if (h != to && c.considerGroup(some, h)) ++bad, tell("FAIL  step %d: divisions may join a corps that has an army\n", step);
+                const auto before = c.considerGroup(some, to);
                 if (what < 23) s = c.found(some, "Group") >= 0 ? "a new army of " + std::to_string(some.size()) : "no new army";
-                else if (what < 26) { const int n = c.join(some, h); s += "joined by " + std::to_string(n); if (n != int(before.divisions.size() + before.whole.size())) ++bad, tell("FAIL  step %d: %d join and not as many as was said\n", step, n); }
+                else if (what < 26) { const int n = c.join(some, to); s += "joined by " + std::to_string(n); if (n != int(before.divisions.size() + before.whole.size())) ++bad, tell("FAIL  step %d: %d join and not as many as was said\n", step, n); }
                 else if (what < 27) s = std::to_string(c.sendBack(some)) + " sent back";
                 else if (!own.empty()) c.dissolve(own[size_t(roll(int(own.size())))]), s = "dissolved";
                 for (size_t k = 0; k < c.units.size(); ++k) if (const Unit& u = c.units[k]; u.nation == me && !u.gone_() && u.post >= 0) {          // nobody keeps a place in the front of an army he has left

@@ -26,8 +26,30 @@ wait 1
 shot waitfr2
 click @ask:course:1
 wait 0.5
-orders 220:00 first
+meet @ask:all
+click @ask:wait
+expect answer: .* waits where it is\.
+wait 0.5
+click @ask:all
+no @ask:all
+# The first division that nobody has, and three days later several: three of them to one army, the others where the staffs want them.
+key 4
+key space
+meet @pool:staffs
+click @pool:staffs
+expect given: .* to the staffs
+key space
+meet @pool:n:1
+wait 0.5
+click @pool:n:1
+wait 0.3
 shot waitfr3
+click @pool:to:4th_Army
+expect given: 3 divisions go to 4th Army\.
+wait 0.5
+click @pool:staffs
+wait 0.5
+orders 220:00 first
 click @hud:orders
 wait 0.4
 shot waitfr4

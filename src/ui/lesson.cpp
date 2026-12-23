@@ -38,8 +38,8 @@ bool Ui::learnt(const app::Game& g) const {
 }
 
 void Ui::lessonSlip(Paint& p, app::Game& g) {
-    if (!taught_ && step_ < 0 && g.front && begun_ && g.war && idOf(*g.war, g.nation) == "DE" && g.war->since() >= 4 && !decided_.empty() && !modal()) teach(g, 0);         // the war has been ordered: now is the time
-    if (step_ == 0 && g.war && g.war->since() > 8) step_ = -1;  // the war has begun without it
+    if (!taught_ && step_ < 0 && g.front && begun_ && g.war && idOf(*g.war, g.nation) == "DE" && g.war->since() >= 4 && g.war->since() < 12 && !decided_.empty() && !modal()) teach(g, 0);         // the war has been ordered: now is the time
+    if (step_ == 0 && g.war && (g.war->since() >= 12 || lead_.stage != Leading::Quiet)) step_ = -1;      // the armies have moved: the question is out of date, and may be asked in another war
     if (step_ < 0 || modal()) return;
     if (step_ > 0 && time_ - stepAt_ > 0.8 && learnt(g)) teach(g, step_ + 1);
     if (step_ < 0) return;

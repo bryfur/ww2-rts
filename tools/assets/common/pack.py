@@ -1,6 +1,6 @@
 # All .wm files into one file for the game: tools/dev/run python3 tools/assets/common/pack.py OUT [FILES...]
 # Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
-import sys, os, json, re, struct, math
+import sys, os, json, re, struct, math, resource
 import numpy as np
 try:
     from compression import zstd                                # Python 3.14
@@ -38,6 +38,7 @@ def main(out, files):
     def name(s):
         if s not in where: where[s] = len(names); names.extend(s.encode() + b'\0')
         return where[s]
+    resource.setrlimit(resource.RLIMIT_NOFILE, (resource.getrlimit(resource.RLIMIT_NOFILE)[1],) * 2)      # every file stays open to the end; the container allows 1024 unless asked
     files = [(f, np.load(f)) for f in sorted(files)]
     heads = [json.loads(bytes(a['header']).decode()) for _, a in files]
     fail = []

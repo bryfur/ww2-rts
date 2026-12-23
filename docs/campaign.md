@@ -554,7 +554,23 @@ Saved as an optional part that begins with an 8. `out/allies --runs 8 --days 300
 `--without` keeps everybody at home. `out/test_allies SEED DAYS` is the random walk.
 
 **The Royal Air Force in France.** `air_moves.tsv` puts ten squadrons of the striking force and four of fighters over on 2 and 9 September 1939. From then on `bases()` in `air.cpp` moves every group of every country to
-fields nearer the front when that is worth it, over the sea too: that is a rule for all, and needs no table. RAFTABLE
+fields nearer the front when that is worth it, over the sea too: that is a rule for all, and needs no table. In our wars some 600 British aircraft stand in France a fortnight after the
+declaration of war, 440 in May 1940 and 100 in July. History had about 250 at first and 400 on 10 May (from memory): too many early, not too few, so nothing was changed.
+
+**Measured** (`out/allies`, France the player and led by its staffs, seeds 1 to 8, 320 days, map45)
+
+| Whole divisions in France | 1 Oct | 21 Oct | 30 Dec | 29 Jan | 8 Feb | 29 Mar | 28 Apr | 8 May |
+|---|---|---|---|---|---|---|---|---|
+| History (moves.tsv, without the three labour divisions) | 0 | 4 | 5 | 7 | 8 | 8 | 10 | 10 |
+| All eight wars | 1 | 4 | 5 | 6 | 7 | 9 | 10 | 10 |
+
+It is the same in every war as long as nothing happens in the west, for nothing is thrown for. Nobody was lost on the way out: they come by Le Havre and sail from harbours no bomber is near. On the way home, under
+German bombers, 3,700 to 16,400 men went down in four of the eight wars. A war of 1936 that never was (Britain and France against Germany): four divisions between 8 February and 21 March, home again ten days
+after Germany laid down its arms. With Norway as a third ally whom nobody attacks nobody is sent there.
+
+**Whether they matter in May 1940:** hardly, today. Days from the attack until Paris falls, with them and without, by seed: 8 and 6, 7 and 7, (the attack came too late to compare), 8 and 8, 7 and 7, no attack in either, 7 and 8,
+7 and 6. The Germans break through at the Meuse, far from the stretch the British hold, and are in Paris in a week. Germany has lost 2 to 12 per cent more men by day 310 where they are there.
+Poland is the same war: Warsaw on day 24 in the mean (19 to 28), the end on day 31 (30 to 34), seed by seed the same with and without them.
 
 ## Whose order it is
 

@@ -222,17 +222,21 @@ void Campaign::allies() {
 // Who begins, who sends more, and who is told why not.
 void Campaign::resolveAllies() {
     for (int i : at_war_) if (const auto n = uint8_t(i); !nations[n].fallen) {
-    std::vector<std::pair<int, int>> hosts;                     // whoever needs it most, by our word, is asked about first
-    for (int o : at_war_) if (o != i && friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && !(cabinets ? cabinets.power[n] < 0 || cabinets.power[size_t(o)] < 0 : nations[n].start < 100000 || nations[size_t(o)].start < 100000)) { const Weighed w = weighAlly(n, uint8_t(o)); if (w.why != Overseas::ByLand && w.why != Overseas::Peace) hosts.push_back({-w.want, o}); }
-    std::stable_sort(hosts.begin(), hosts.end());
-    for (auto [first, o] : hosts) {
-        const auto host = uint8_t(o);
+    struct Host { uint8_t who; Weighed w; };
+    std::vector<Host> hosts;                                    // whoever needs it most, by our word, is asked about first
+    for (int o : at_war_) if (o != i && friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && !(cabinets ? cabinets.power[n] < 0 || cabinets.power[size_t(o)] < 0 : nations[n].start < 100000 || nations[size_t(o)].start < 100000)) {
+        const Overseas* f = force(n, uint8_t(o));
+        if (f ? f->over || f->leaves || (!f->begun() && hour / 24 % 3) : hour / 24 % 3 != 0) continue;                    // whether to begin at all it asks every third day
+        if (Weighed w = weighAlly(n, uint8_t(o)); w.why != Overseas::ByLand && w.why != Overseas::Peace) hosts.push_back({uint8_t(o), std::move(w)});
+    }
+    std::stable_sort(hosts.begin(), hosts.end(), [](const Host& a, const Host& b) { return a.w.want > b.w.want; });
+    bool sent = false;                                          // to another one today: then it is weighed anew
+    for (auto& [who, first] : hosts) {
+        const uint8_t host = who;
         size_t k = 0;
         while (k < overseas.size() && !(overseas[k].nation == n && overseas[k].host == host)) ++k;
         const bool fresh = k == overseas.size() || !overseas[k].begun();      // nothing sent yet, though there may have been words
-        if (fresh && hour / 24 % 3) continue;                   // whether to begin at all it asks every third day
-        if (!fresh && (overseas[k].over || overseas[k].leaves)) continue;
-        const Weighed w = weighAlly(n, host);
+        const Weighed w = sent ? weighAlly(n, host) : std::move(first);
         // To an ally whose land hangs together with another's where they are already, those go who are there.
         if (fresh && std::any_of(overseas.begin(), overseas.end(), [&](const Overseas& o_) { return o_.nation == n && o_.host != host && o_.begun() && !o_.over && seat(o_.host) >= 0 && seat(host) >= 0 && landOf(n, {seat(host)})[size_t(seat(o_.host))]; })) continue;
         if (fresh && w.why != Overseas::Sends && w.why != Overseas::Untrained) continue;
@@ -253,11 +257,12 @@ void Campaign::resolveAllies() {
             if (n == player) { askPlayer(overseas[k], w); continue; }
             const bool told = std::any_of(events.begin(), events.end(), [&](const Event& e) { return e.what == Event::Arrives && e.nation == n && e.other == host && e.weight == 2; });
             const auto& port = sea.book->ports[size_t(r.to)];
-            if (!told) say(Event::Arrives, n, quayOf(port.at) >= 0 ? quayOf(port.at) : f.place, 2, city(n) + " sends an Expeditionary Force to " + the(nations[host].name) + " by " + port.name + ": first the depots, and the first division about " + dateOf((hour + r.lands) / 24 + kFirst + kBase), true).other = host;
+            if (!told) say(Event::Arrives, n, quayOf(port.at) >= 0 ? quayOf(port.at) : f.place, 2, city(n) + " sends an Expeditionary Force to " + the(nations[host].name) + " by " + port.name + (w.fit.empty() ? std::string(": first the depots, and the divisions as they are trained") : ": first the depots, and the first division about " + dateOf((hour + r.lands) / 24 + kFirst + kBase)), true).other = host;
             continue;
         }
         if (n == player) askPlayer(overseas[k], w);
-        sendMore(overseas[k], w);
+        const size_t had = overseas[k].bound.size();
+        sendMore(overseas[k], w), sent |= overseas[k].bound.size() != had;
     } }
 }
 

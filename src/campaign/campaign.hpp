@@ -39,6 +39,8 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> river, great;                          // bit d: a river, a large one, lies between here and the neighbour d
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
     std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
+    std::vector<uint16_t> mass;                                 // which squares of land hang together: an island is one of its own. Empty: everything does
+    bool byLand(int a, int b) const { return mass.empty() || mass[size_t(a)] == mass[size_t(b)]; }
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works, 0..100, when all of them are built. What stands today: Campaign::fort()
     struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
@@ -290,6 +292,7 @@ struct Hq : Account {
     bool prepared = false;
     Directive plan_;
     int32_t planSince = -1;                                     // the hour that war came
+    int32_t bled = 0;                                           // men lost in counter-attacks that gained nothing, as far as it remembers: restraint.cpp
     // While its front is quiet: quiet.cpp. Only where Campaign::calms is set.
     Duty duty = Duty::Usual;
     bool ordered = false;                                       // by the player; else its staff has chosen
@@ -474,6 +477,14 @@ struct Terms {
 struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; uint64_t against = 0; std::vector<int32_t> hqs, place; };       // hour of the attack, -1: none; each army, and the square at the border it goes to
+// An attack that a government led by the computer has resolved: resolve.cpp. What it is, which way and where stay what they were on that day, whatever the odds say later, until it
+// has begun and is over, or is dropped. Its armies stand in a Deployment of their own with the same hour and the same `against`; those that only guard stand in one without an hour.
+struct Resolve {
+    uint8_t nation = 0, foe = 0;                                // foe: whom it is made to get at; 0: only those it goes against
+    bool around = false;                                        // through neutral countries, not straight at him
+    uint64_t against = 0;                                       // on whom it is on that day
+    int32_t row = -1, hour = -1, place = -1, begun = -1;        // of data/states/acts.tsv; the hour of the attack; the thinnest place of his border on that way; the hour it began
+};
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
 // A division that does not stand on the first day of a start in peace (growth.cpp). wave < 0: it is raised for good when `needs` hold; else it comes with that wave of the call-up.
 struct Growth {
@@ -610,6 +621,17 @@ public:
     // Hours since midnight of the day somebody first went to war; 0 in peace. What armies do in their first days hangs on that, not on the start.
     int warAge() const { int first = -1; for (auto& n : nations) if (n.foes) { const int h = std::max(n.warSince, start); if (first < 0 || h < first) first = h; } return first < 0 ? 0 : hour - first / 24 * 24; }
     uint64_t hash() const;                                      // of everything that is saved
+    // What a staff thinks of an offensive over a front that has gone quiet, against whom its government would like to beat: resolve.cpp. foe 0: there is none.
+    struct Prospect {
+        uint8_t foe = 0;
+        bool on = false;                                        // it has begun: an army of its own attacks him already
+        uint64_t neutrals = 0;                                  // through whom it could go round
+        int16_t through = -900, around = -900;                  // 100 times the logarithm to the base of two of what it would bring against what it would meet: straight at him, or through them
+        int16_t ready = 0, time = 0;                            // thousandths of what its divisions would be when whole; how much better the odds are in five months, as those two
+        int gate = -1, gap = -1;                                // the squares of his border where he is weakest, on either way
+        int32_t own = 0, theirs = 0, atGate = 0, atGap = 0, between = 0;       // strength points, for us
+    };
+    Prospect prospect(uint8_t nation) const;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);               // onto the same ground, types and start
 
@@ -723,6 +745,7 @@ public:
     static constexpr uint8_t kAsBegun = 255;
     std::vector<Handover> handovers;
     std::vector<Guest> guests;
+    std::vector<Resolve> resolves;                              // of nations the computer leads, in the order in which they came
     std::vector<Deployment> deployments;
     uint8_t country(const City& q) const { return law[size_t(q.cell)]; }
     // The order to mobilise, up to and with this wave of its country (0: the first); whoever is called already stays so. The days run from now.
@@ -775,6 +798,7 @@ public:
     static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
     bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
     int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
+    int leads(int hq) const;                                    // whose word its divisions go by: the corps, where that has one of its own, else the army
     bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
     void trust(int hq);                                         // go by your staff's plan, until that is carried out
     void stay(int hq);                                          // wait here
@@ -942,7 +966,7 @@ private:
     std::vector<int32_t> spare(uint8_t n, uint64_t whom, const std::vector<int>& border) const;
     void assemblies();
     void outbreak(uint8_t by, uint8_t against, bool attacks);   // a war begins between them: who holds, who attacks
-    void deploy(Deployment& d);
+    void deploy(Deployment& d, int& today);
     void happen(size_t turn);
     void rest();
     bool firm(const Unit& u) const { return u.cut == 0 && u.state != State::Withdrawing && u.state != State::Routed; }
@@ -1025,6 +1049,17 @@ private:
     void passed(int hq);                                        // places of its staff's plan that are ours already are no news
     void tally();                                               // men lost, hourly
     bool newly(Unit& u);                                        // it can fight from this hour on: into the pool, if it is the player's to give
+    double potential(const Unit& u) const;
+    bool tied(int hq, uint8_t foe) const;                       // it has a front of its own against somebody else
+    void resolved();                                            // daily: what governments have resolved, its armies, its day, and its end: resolve.cpp
+    bool gather(const Resolve& r);                              // its armies are told off and sent to the border
+    void release(const Resolve& r);                             // they attack
+    void setsOut(int hq, const Resolve& r, int first);          // one of them, and what it sets out to do; first: the place where it breaks through
+    void posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8_t>& faces) const;       // where each of its armies goes, and whom it has before it there: assemble.cpp
+    void remember();                                            // hourly: restraint.cpp
+    int64_t menOf(int hq) const;
+    float wary(int hq) const;                                   // times the usual odds it asks for before it strikes back
+    bool shown(int hq) const;                                   // its demonstration has cost enough
     void pooled();                                              // daily: whoever has waited long enough goes where the staffs want him
     bool faces(int hq) const;                                   // the enemy, or whoever will be one today, within some days' march
     void onward(int hq);                                        // a task of his: done, out of time, stuck, or a better chance beside the way

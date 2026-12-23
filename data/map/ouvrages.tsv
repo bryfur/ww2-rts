@@ -1,0 +1,2286 @@
+# The works of the Maginot and Alpine lines, block by block, in the columns of harbours.tsv. Written by tools/map/ouvrages.cpp: the place of a work and its guns are known (data/oob/positions_forts_1940-05-10.tsv,
+# from Wikipedia's tables), the place and number of its blocks, its rails and its wire are made up by a rule. turn: of the model's x axis; the enemy lies towards its +y.
+kind	harbour	model	points	turn	length	depth	year	source
+single	Anzeling	MaginotTurretGun_1	6.452781 49.248642	-65.8				a rule of ours
+single	Anzeling	MaginotTurretGun_1	6.451195 49.247925	-65.8				a rule of ours
+single	Anzeling	MaginotCasemateGun_1	6.453688 49.249051	-37.1				a rule of ours
+single	Anzeling	MaginotTurretGun_2	6.450358 49.247765	-65.8				a rule of ours
+single	Anzeling	MaginotTurretMg_1	6.451945 49.248482	-65.8				a rule of ours
+single	Anzeling	MaginotCasemate_1	6.449188 49.252030	-65.8				a rule of ours
+single	Anzeling	MaginotCasemate_1	6.449430 49.251486	-65.8				a rule of ours
+single	Anzeling	MaginotCupola_1	6.452540 49.249186	-65.8				a rule of ours
+single	Anzeling	MaginotEntranceMen_1	6.437682 49.247703	-143.5				a rule of ours
+single	Anzeling	MaginotEntranceStores_1	6.445542 49.244717	-95.7				a rule of ours
+single	Anzeling	MaginotRails_1	6.450101 49.253096	-47.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.450375 49.252959	-48.9				a rule of ours
+single	Anzeling	MaginotRails_1	6.450641 49.252817	-50.3				a rule of ours
+single	Anzeling	MaginotRails_1	6.450900 49.252673	-51.8				a rule of ours
+single	Anzeling	MaginotRails_1	6.451152 49.252525	-53.3				a rule of ours
+single	Anzeling	MaginotRails_1	6.452083 49.251900	-59.4				a rule of ours
+single	Anzeling	MaginotRails_1	6.452298 49.251735	-61.0				a rule of ours
+single	Anzeling	MaginotRails_1	6.452504 49.251567	-62.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.452895 49.251221	-65.7				a rule of ours
+single	Anzeling	MaginotRails_1	6.453080 49.251043	-67.2				a rule of ours
+single	Anzeling	MaginotRails_1	6.453257 49.250861	-68.8				a rule of ours
+single	Anzeling	MaginotRails_1	6.453426 49.250676	-70.4				a rule of ours
+single	Anzeling	MaginotRails_1	6.453588 49.250488	-71.9				a rule of ours
+single	Anzeling	MaginotRails_1	6.453743 49.250296	-73.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.453890 49.250101	-75.0				a rule of ours
+single	Anzeling	MaginotRails_1	6.454029 49.249903	-76.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.454161 49.249701	-78.0				a rule of ours
+single	Anzeling	MaginotRails_1	6.454286 49.249496	-79.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.454403 49.249287	-81.0				a rule of ours
+single	Anzeling	MaginotRails_1	6.454513 49.249075	-82.5				a rule of ours
+single	Anzeling	MaginotRails_1	6.454615 49.248860	-83.9				a rule of ours
+single	Anzeling	MaginotRails_1	6.454710 49.248641	-85.3				a rule of ours
+single	Anzeling	MaginotRails_1	6.454797 49.248419	-86.7				a rule of ours
+single	Anzeling	MaginotRails_1	6.454877 49.248194	-88.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.449480 49.253077	-46.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.449761 49.252943	-47.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.450035 49.252805	-48.9				a rule of ours
+single	Anzeling	MaginotWire_1	6.450301 49.252664	-50.3				a rule of ours
+single	Anzeling	MaginotWire_1	6.450560 49.252519	-51.8				a rule of ours
+single	Anzeling	MaginotWire_1	6.450812 49.252371	-53.3				a rule of ours
+single	Anzeling	MaginotWire_1	6.451056 49.252220	-54.8				a rule of ours
+single	Anzeling	MaginotWire_1	6.451293 49.252066	-56.3				a rule of ours
+single	Anzeling	MaginotWire_1	6.451522 49.251908	-57.9				a rule of ours
+single	Anzeling	MaginotWire_1	6.451743 49.251746	-59.4				a rule of ours
+single	Anzeling	MaginotWire_1	6.451958 49.251582	-61.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.452164 49.251414	-62.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.452364 49.251242	-64.1				a rule of ours
+single	Anzeling	MaginotWire_1	6.452555 49.251067	-65.7				a rule of ours
+single	Anzeling	MaginotWire_1	6.452740 49.250889	-67.2				a rule of ours
+single	Anzeling	MaginotWire_1	6.452917 49.250708	-68.8				a rule of ours
+single	Anzeling	MaginotWire_1	6.453086 49.250523	-70.4				a rule of ours
+single	Anzeling	MaginotWire_1	6.453248 49.250334	-71.9				a rule of ours
+single	Anzeling	MaginotWire_1	6.453403 49.250143	-73.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.453550 49.249948	-75.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.453689 49.249749	-76.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.453821 49.249547	-78.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.453946 49.249342	-79.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.454063 49.249134	-81.0				a rule of ours
+single	Anzeling	MaginotWire_1	6.454173 49.248922	-82.5				a rule of ours
+single	Anzeling	MaginotWire_1	6.454275 49.248706	-83.9				a rule of ours
+single	Anzeling	MaginotWire_1	6.454370 49.248488	-85.3				a rule of ours
+single	Anzeling	MaginotWire_1	6.454457 49.248266	-86.7				a rule of ours
+single	Anzeling	MaginotWire_1	6.454537 49.248040	-88.0				a rule of ours
+single	Arrondaz	MaginotTurretMg_1	6.658339 45.145985	-155.0				a rule of ours
+single	Arrondaz	MaginotCasemate_1	6.657503 45.145570	-155.0				a rule of ours
+single	Arrondaz	MaginotCupola_1	6.658983 45.145648	-155.0				a rule of ours
+single	Arrondaz	MaginotRails_1	6.660324 45.145995	-117.6				a rule of ours
+single	Arrondaz	MaginotRails_1	6.660196 45.145745	-122.0				a rule of ours
+single	Arrondaz	MaginotRails_1	6.660048 45.145517	-127.0				a rule of ours
+single	Arrondaz	MaginotRails_1	6.659880 45.145308	-132.4				a rule of ours
+single	Arrondaz	MaginotRails_1	6.659691 45.145121	-138.3				a rule of ours
+single	Arrondaz	MaginotWire_1	6.660107 45.146215	-117.6				a rule of ours
+single	Arrondaz	MaginotWire_1	6.659979 45.145966	-122.0				a rule of ours
+single	Arrondaz	MaginotWire_1	6.659831 45.145737	-127.0				a rule of ours
+single	Arrondaz	MaginotWire_1	6.659662 45.145529	-132.4				a rule of ours
+single	Arrondaz	MaginotWire_1	6.659474 45.145341	-138.3				a rule of ours
+single	Arrondaz	MaginotWire_1	6.659265 45.145174	-144.6				a rule of ours
+single	Aumetz	MaginotTurretMg_1	5.960333 49.414533	-24.3				a rule of ours
+single	Aumetz	MaginotCasemate_1	5.960528 49.415057	-24.3				a rule of ours
+single	Aumetz	MaginotCupola_1	5.959871 49.414051	-24.3				a rule of ours
+single	Aumetz	MaginotRails_1	5.958911 49.415598	20.0				a rule of ours
+single	Aumetz	MaginotRails_1	5.959302 49.415732	13.6				a rule of ours
+single	Aumetz	MaginotRails_1	5.959677 49.415825	5.8				a rule of ours
+single	Aumetz	MaginotRails_1	5.960037 49.415876	-3.4				a rule of ours
+single	Aumetz	MaginotRails_1	5.960381 49.415886	-14.0				a rule of ours
+single	Aumetz	MaginotRails_1	5.960710 49.415853	-25.3				a rule of ours
+single	Aumetz	MaginotRails_1	5.961023 49.415779	-36.5				a rule of ours
+single	Aumetz	MaginotRails_1	5.961321 49.415664	-46.8				a rule of ours
+single	Aumetz	MaginotRails_1	5.961603 49.415507	-55.8				a rule of ours
+single	Aumetz	MaginotRails_1	5.961870 49.415308	-63.4				a rule of ours
+single	Aumetz	MaginotRails_1	5.962122 49.415067	-69.6				a rule of ours
+single	Aumetz	MaginotWire_1	5.958814 49.415336	20.0				a rule of ours
+single	Aumetz	MaginotWire_1	5.959205 49.415471	13.6				a rule of ours
+single	Aumetz	MaginotWire_1	5.959580 49.415563	5.8				a rule of ours
+single	Aumetz	MaginotWire_1	5.959940 49.415614	-3.4				a rule of ours
+single	Aumetz	MaginotWire_1	5.960284 49.415624	-14.0				a rule of ours
+single	Aumetz	MaginotWire_1	5.960613 49.415591	-25.3				a rule of ours
+single	Aumetz	MaginotWire_1	5.960926 49.415518	-36.5				a rule of ours
+single	Aumetz	MaginotWire_1	5.961224 49.415402	-46.8				a rule of ours
+single	Aumetz	MaginotWire_1	5.961506 49.415245	-55.8				a rule of ours
+single	Aumetz	MaginotWire_1	5.961773 49.415046	-63.4				a rule of ours
+single	Aumetz	MaginotWire_1	5.962025 49.414806	-69.6				a rule of ours
+single	Baisse de Saint-Véran	MaginotTurretMg_1	7.424227 44.014714	-35.5				a rule of ours
+single	Baisse de Saint-Véran	MaginotCasemate_1	7.423557 44.014949	-35.5				a rule of ours
+single	Baisse de Saint-Véran	MaginotCupola_1	7.423109 44.015509	-35.5				a rule of ours
+single	Baisse de Saint-Véran	MaginotRails_1	7.422765 44.016219	-8.1				a rule of ours
+single	Baisse de Saint-Véran	MaginotRails_1	7.423095 44.016216	-13.0				a rule of ours
+single	Baisse de Saint-Véran	MaginotWire_1	7.422928 44.015973	-13.0				a rule of ours
+single	Baisse de Saint-Véran	MaginotWire_1	7.423245 44.015949	-18.2				a rule of ours
+single	Baisse de Saint-Véran	MaginotWire_1	7.423547 44.015905	-23.8				a rule of ours
+single	Bambesch	MaginotTurretMg_1	6.609561 49.116973	-48.4				a rule of ours
+single	Bambesch	MaginotCasemate_1	6.608698 49.117415	-48.4				a rule of ours
+single	Bambesch	MaginotCupola_1	6.609052 49.116549	-48.4				a rule of ours
+single	Bambesch	MaginotRails_1	6.607785 49.118221	-9.4				a rule of ours
+single	Bambesch	MaginotRails_1	6.608196 49.118215	-14.3				a rule of ours
+single	Bambesch	MaginotRails_1	6.608580 49.118186	-19.8				a rule of ours
+single	Bambesch	MaginotRails_1	6.608937 49.118136	-25.9				a rule of ours
+single	Bambesch	MaginotRails_1	6.609267 49.118063	-32.6				a rule of ours
+single	Bambesch	MaginotRails_1	6.609570 49.117967	-39.7				a rule of ours
+single	Bambesch	MaginotRails_1	6.609847 49.117850	-47.2				a rule of ours
+single	Bambesch	MaginotRails_1	6.610097 49.117710	-54.7				a rule of ours
+single	Bambesch	MaginotRails_1	6.610320 49.117547	-62.0				a rule of ours
+single	Bambesch	MaginotRails_1	6.610517 49.117363	-68.8				a rule of ours
+single	Bambesch	MaginotRails_1	6.610687 49.117156	-75.1				a rule of ours
+single	Bambesch	MaginotRails_1	6.610829 49.116927	-80.8				a rule of ours
+single	Bambesch	MaginotRails_1	6.610946 49.116676	-85.9				a rule of ours
+single	Bambesch	MaginotRails_1	6.611035 49.116402	-90.3				a rule of ours
+single	Bambesch	MaginotWire_1	6.607531 49.118009	-9.4				a rule of ours
+single	Bambesch	MaginotWire_1	6.607941 49.118003	-14.3				a rule of ours
+single	Bambesch	MaginotWire_1	6.608325 49.117974	-19.8				a rule of ours
+single	Bambesch	MaginotWire_1	6.609592 49.117637	-47.2				a rule of ours
+single	Bambesch	MaginotWire_1	6.609842 49.117497	-54.7				a rule of ours
+single	Bambesch	MaginotWire_1	6.610066 49.117335	-62.0				a rule of ours
+single	Bambesch	MaginotWire_1	6.610262 49.117151	-68.8				a rule of ours
+single	Bambesch	MaginotWire_1	6.610432 49.116944	-75.1				a rule of ours
+single	Bambesch	MaginotWire_1	6.610575 49.116715	-80.8				a rule of ours
+single	Bambesch	MaginotWire_1	6.610691 49.116464	-85.9				a rule of ours
+single	Bambesch	MaginotWire_1	6.610780 49.116190	-90.3				a rule of ours
+single	Barbonnet	MaginotTurretGun_1	7.448007 43.860581	-86.1				a rule of ours
+single	Barbonnet	MaginotCasemateGun_1	7.447785 43.861282	-57.5				a rule of ours
+single	Barbonnet	MaginotTurretGun_2	7.447563 43.861982	-86.1				a rule of ours
+single	Barbonnet	MaginotTurretMg_1	7.447174 43.863208	-86.1				a rule of ours
+single	Barbonnet	MaginotCasemate_1	7.446841 43.864259	-86.1				a rule of ours
+single	Barbonnet	MaginotCasemate_1	7.443351 43.862361	-86.1				a rule of ours
+single	Barbonnet	MaginotCupola_1	7.446765 43.863691	-86.1				a rule of ours
+single	Barbonnet	MaginotEntranceMen_1	7.439794 43.859066	51.2				a rule of ours
+single	Barbonnet	MaginotEntranceStores_1	7.438319 43.858071	22.0				a rule of ours
+single	Barbonnet	MaginotRails_1	7.448729 43.861593	-94.5				a rule of ours
+single	Barbonnet	MaginotRails_1	7.448748 43.861375	-96.2				a rule of ours
+single	Barbonnet	MaginotRails_1	7.448677 43.860032	-106.1				a rule of ours
+single	Barbonnet	MaginotRails_1	7.448634 43.859803	-107.6				a rule of ours
+single	Barbonnet	MaginotWire_1	7.448270 43.859740	-107.6				a rule of ours
+single	Barbonnet	MaginotWire_1	7.448218 43.859509	-109.1				a rule of ours
+single	Berenbach	MaginotTurretMg_1	6.452290 49.234002	-66.6				a rule of ours
+single	Berenbach	MaginotCasemate_1	6.451450 49.233850	-66.6				a rule of ours
+single	Berenbach	MaginotCupola_1	6.452519 49.233455	-66.6				a rule of ours
+single	Bersillies	MaginotTurretMg_1	4.006312 50.327689	-28.4				a rule of ours
+single	Bersillies	MaginotCasemate_1	4.005500 50.327836	-28.4				a rule of ours
+single	Bersillies	MaginotCupola_1	4.006817 50.328157	-28.4				a rule of ours
+single	Bersillies	MaginotRails_1	4.004388 50.328874	10.5				a rule of ours
+single	Bersillies	MaginotRails_1	4.004782 50.328969	5.7				a rule of ours
+single	Bersillies	MaginotRails_1	4.005165 50.329037	0.2				a rule of ours
+single	Bersillies	MaginotRails_1	4.005535 50.329078	-5.9				a rule of ours
+single	Bersillies	MaginotRails_1	4.005892 50.329091	-12.6				a rule of ours
+single	Bersillies	MaginotRails_1	4.006238 50.329078	-19.7				a rule of ours
+single	Bersillies	MaginotRails_1	4.006571 50.329037	-27.2				a rule of ours
+single	Bersillies	MaginotRails_1	4.006892 50.328969	-34.7				a rule of ours
+single	Bersillies	MaginotRails_1	4.007201 50.328874	-42.0				a rule of ours
+single	Bersillies	MaginotRails_1	4.007497 50.328752	-48.8				a rule of ours
+single	Bersillies	MaginotRails_1	4.007781 50.328603	-55.2				a rule of ours
+single	Bersillies	MaginotRails_1	4.008053 50.328426	-60.8				a rule of ours
+single	Bersillies	MaginotRails_1	4.008312 50.328223	-65.9				a rule of ours
+single	Bersillies	MaginotRails_1	4.008559 50.327992	-70.3				a rule of ours
+single	Bersillies	MaginotWire_1	4.004270 50.328615	10.5				a rule of ours
+single	Bersillies	MaginotWire_1	4.004665 50.328711	5.7				a rule of ours
+single	Bersillies	MaginotWire_1	4.005048 50.328778	0.2				a rule of ours
+single	Bersillies	MaginotWire_1	4.005418 50.328819	-5.9				a rule of ours
+single	Bersillies	MaginotWire_1	4.005775 50.328833	-12.6				a rule of ours
+single	Bersillies	MaginotWire_1	4.006121 50.328819	-19.7				a rule of ours
+single	Bersillies	MaginotWire_1	4.006454 50.328779	-27.2				a rule of ours
+single	Bersillies	MaginotWire_1	4.006775 50.328711	-34.7				a rule of ours
+single	Bersillies	MaginotWire_1	4.007083 50.328616	-42.0				a rule of ours
+single	Bersillies	MaginotWire_1	4.007380 50.328494	-48.8				a rule of ours
+single	Bersillies	MaginotWire_1	4.007664 50.328344	-55.2				a rule of ours
+single	Bersillies	MaginotWire_1	4.007935 50.328168	-60.8				a rule of ours
+single	Bersillies	MaginotWire_1	4.008195 50.327964	-65.9				a rule of ours
+single	Bersillies	MaginotWire_1	4.008442 50.327734	-70.3				a rule of ours
+single	Billig	MaginotTurretGun_1	6.320149 49.351051	-34.8				a rule of ours
+single	Billig	MaginotCasemateGun_1	6.319556 49.350633	-6.2				a rule of ours
+single	Billig	MaginotCasemateGun_1	6.319395 49.351271	-6.2				a rule of ours
+single	Billig	MaginotTurretGun_2	6.318802 49.350853	-34.8				a rule of ours
+single	Billig	MaginotTurretMg_1	6.318963 49.350215	-34.8				a rule of ours
+single	Billig	MaginotCasemate_1	6.320789 49.350667	-34.8				a rule of ours
+single	Billig	MaginotCasemate_1	6.319717 49.349995	-34.8				a rule of ours
+single	Billig	MaginotCupola_1	6.318095 49.350271	-34.8				a rule of ours
+single	Billig	MaginotEntranceMen_1	6.315664 49.345466	-41.5				a rule of ours
+single	Billig	MaginotEntranceStores_1	6.313881 49.346380	-56.8				a rule of ours
+single	Bois-Karre	MaginotTurretMg_1	6.205124 49.430890	-11.3				a rule of ours
+single	Bois-Karre	MaginotCasemate_1	6.205135 49.431428	-11.3				a rule of ours
+single	Bois-Karre	MaginotCupola_1	6.205113 49.430352	-11.3				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.203649 49.431730	35.1				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.203985 49.431929	27.9				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.204319 49.432077	18.9				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.204653 49.432176	8.0				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.204986 49.432224	-4.7				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.205317 49.432222	-18.0				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.205648 49.432170	-30.6				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.205977 49.432067	-41.6				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.206306 49.431915	-50.6				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.206633 49.431712	-57.7				a rule of ours
+single	Bois-Karre	MaginotRails_1	6.206960 49.431459	-63.4				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.203643 49.431461	35.1				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.203979 49.431660	27.9				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.204314 49.431808	18.9				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.204647 49.431907	8.0				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.204980 49.431955	-4.7				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.205312 49.431953	-18.0				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.205642 49.431901	-30.6				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.205972 49.431798	-41.6				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.206300 49.431646	-50.6				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.206628 49.431443	-57.7				a rule of ours
+single	Bois-Karre	MaginotWire_1	6.206954 49.431189	-63.4				a rule of ours
+single	Bois-du-Four	MaginotTurretMg_1	5.844695 49.458235	-28.5				a rule of ours
+single	Bois-du-Four	MaginotCasemate_1	5.845474 49.458641	-28.5				a rule of ours
+single	Bois-du-Four	MaginotCupola_1	5.844683 49.458802	-28.5				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.843387 49.459351	12.1				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.843782 49.459448	6.8				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.844162 49.459514	0.7				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.844527 49.459549	-6.2				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.844877 49.459554	-13.9				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.845212 49.459528	-22.1				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.845532 49.459471	-30.6				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.845837 49.459383	-39.1				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.846127 49.459265	-47.1				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.846402 49.459116	-54.4				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.846662 49.458937	-60.9				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.846907 49.458727	-66.6				a rule of ours
+single	Bois-du-Four	MaginotRails_1	5.847137 49.458486	-71.5				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.843261 49.459095	12.1				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.843656 49.459191	6.8				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.844036 49.459257	0.7				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.844402 49.459292	-6.2				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.844752 49.459297	-13.9				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.845087 49.459271	-22.1				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.845407 49.459214	-30.6				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.845712 49.459127	-39.1				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.846002 49.459008	-47.1				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.846276 49.458860	-54.4				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.846536 49.458680	-60.9				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.846781 49.458470	-66.6				a rule of ours
+single	Bois-du-Four	MaginotWire_1	5.847011 49.458229	-71.5				a rule of ours
+single	Bousse	MaginotTurretMg_1	6.435890 49.250441	-65.6				a rule of ours
+single	Bousse	MaginotCasemate_1	6.434985 49.250030	-65.6				a rule of ours
+single	Bousse	MaginotCupola_1	6.432792 49.249250	-65.6				a rule of ours
+single	Bousse	MaginotRails_1	6.435244 49.251545	-21.3				a rule of ours
+single	Bousse	MaginotRails_1	6.436362 49.251268	-44.7				a rule of ours
+single	Bousse	MaginotRails_1	6.436627 49.251126	-55.3				a rule of ours
+single	Bousse	MaginotRails_1	6.436838 49.250960	-66.6				a rule of ours
+single	Bousse	MaginotRails_1	6.436995 49.250769	-77.8				a rule of ours
+single	Bousse	MaginotRails_1	6.437098 49.250554	-88.1				a rule of ours
+single	Bousse	MaginotRails_1	6.437147 49.250314	-97.1				a rule of ours
+single	Bousse	MaginotRails_1	6.437142 49.250050	-104.7				a rule of ours
+single	Bousse	MaginotRails_1	6.437083 49.249761	-110.9				a rule of ours
+single	Bousse	MaginotWire_1	6.434905 49.251391	-21.3				a rule of ours
+single	Bousse	MaginotWire_1	6.435331 49.251323	-27.7				a rule of ours
+single	Bousse	MaginotWire_1	6.436288 49.250972	-55.3				a rule of ours
+single	Bousse	MaginotWire_1	6.436499 49.250806	-66.6				a rule of ours
+single	Bousse	MaginotWire_1	6.436656 49.250615	-77.8				a rule of ours
+single	Bousse	MaginotWire_1	6.436758 49.250400	-88.1				a rule of ours
+single	Bousse	MaginotWire_1	6.436807 49.250160	-97.1				a rule of ours
+single	Bousse	MaginotWire_1	6.436803 49.249896	-104.7				a rule of ours
+single	Bousse	MaginotWire_1	6.436744 49.249607	-110.9				a rule of ours
+single	Boussois	MaginotTurretMg_1	4.053419 50.295146	-48.1				a rule of ours
+single	Boussois	MaginotCasemate_1	4.055562 50.297039	-48.1				a rule of ours
+single	Boussois	MaginotCupola_1	4.052734 50.295459	-48.1				a rule of ours
+single	Boussois	MaginotRails_1	4.053894 50.298137	-7.5				a rule of ours
+single	Boussois	MaginotRails_1	4.055092 50.298094	-25.8				a rule of ours
+single	Boussois	MaginotRails_1	4.056499 50.297500	-66.7				a rule of ours
+single	Boussois	MaginotRails_1	4.056692 50.297303	-74.0				a rule of ours
+single	Boussois	MaginotRails_1	4.056855 50.297080	-80.5				a rule of ours
+single	Boussois	MaginotRails_1	4.056989 50.296831	-86.2				a rule of ours
+single	Boussois	MaginotRails_1	4.057093 50.296556	-91.2				a rule of ours
+single	Boussois	MaginotWire_1	4.053646 50.297918	-7.5				a rule of ours
+single	Boussois	MaginotWire_1	4.054075 50.297930	-12.8				a rule of ours
+single	Boussois	MaginotWire_1	4.055186 50.297809	-33.5				a rule of ours
+single	Boussois	MaginotWire_1	4.055497 50.297716	-41.8				a rule of ours
+single	Boussois	MaginotWire_1	4.055778 50.297598	-50.3				a rule of ours
+single	Boussois	MaginotWire_1	4.056030 50.297453	-58.7				a rule of ours
+single	Boussois	MaginotWire_1	4.056252 50.297282	-66.7				a rule of ours
+single	Boussois	MaginotWire_1	4.056445 50.297085	-74.0				a rule of ours
+single	Boussois	MaginotWire_1	4.056608 50.296862	-80.5				a rule of ours
+single	Boussois	MaginotWire_1	4.056742 50.296613	-86.2				a rule of ours
+single	Boussois	MaginotWire_1	4.056846 50.296337	-91.2				a rule of ours
+single	Bovenberg	MaginotTurretMg_1	6.505623 49.226622	-65.3				a rule of ours
+single	Bovenberg	MaginotCasemate_1	6.504879 49.226061	-65.3				a rule of ours
+single	Bovenberg	MaginotCupola_1	6.506096 49.226182	-65.3				a rule of ours
+single	Bovenberg	MaginotRails_1	6.505112 49.227570	-24.7				a rule of ours
+single	Bovenberg	MaginotRails_1	6.505513 49.227491	-30.0				a rule of ours
+single	Bovenberg	MaginotRails_1	6.505875 49.227394	-36.1				a rule of ours
+single	Bovenberg	MaginotRails_1	6.506195 49.227279	-43.0				a rule of ours
+single	Bovenberg	MaginotRails_1	6.506476 49.227145	-50.7				a rule of ours
+single	Bovenberg	MaginotRails_1	6.506715 49.226992	-58.9				a rule of ours
+single	Bovenberg	MaginotRails_1	6.506915 49.226821	-67.5				a rule of ours
+single	Bovenberg	MaginotRails_1	6.507074 49.226631	-75.9				a rule of ours
+single	Bovenberg	MaginotRails_1	6.507193 49.226423	-83.9				a rule of ours
+single	Bovenberg	MaginotRails_1	6.507309 49.225950	-97.7				a rule of ours
+single	Bovenberg	MaginotRails_1	6.507264 49.225404	-108.3				a rule of ours
+single	Bovenberg	MaginotWire_1	6.505175 49.227336	-30.0				a rule of ours
+single	Bovenberg	MaginotWire_1	6.505536 49.227239	-36.1				a rule of ours
+single	Bovenberg	MaginotWire_1	6.505857 49.227123	-43.0				a rule of ours
+single	Bovenberg	MaginotWire_1	6.506137 49.226989	-50.7				a rule of ours
+single	Bovenberg	MaginotWire_1	6.506377 49.226837	-58.9				a rule of ours
+single	Bovenberg	MaginotWire_1	6.506577 49.226665	-67.5				a rule of ours
+single	Bovenberg	MaginotWire_1	6.506736 49.226476	-75.9				a rule of ours
+single	Bovenberg	MaginotWire_1	6.506926 49.225248	-108.3				a rule of ours
+single	Bréhain	MaginotTurretGun_1	5.904415 49.445422	-28.6				a rule of ours
+single	Bréhain	MaginotTurretGun_1	5.905374 49.445601	-28.6				a rule of ours
+single	Bréhain	MaginotCasemateGun_1	5.903540 49.445414	-57.3				a rule of ours
+single	Bréhain	MaginotTurretGun_2	5.905120 49.445088	-28.6				a rule of ours
+single	Bréhain	MaginotTurretMg_1	5.906426 49.445384	-28.6				a rule of ours
+single	Bréhain	MaginotCasemate_1	5.903795 49.445927	-28.6				a rule of ours
+single	Bréhain	MaginotCasemate_1	5.903813 49.444792	-28.6				a rule of ours
+single	Bréhain	MaginotCupola_1	5.907216 49.445221	-28.6				a rule of ours
+single	Bréhain	MaginotEntranceMen_1	5.901766 49.435981	17.1				a rule of ours
+single	Bréhain	MaginotEntranceStores_1	5.904344 49.438841	-28.6				a rule of ours
+single	Bréhain	MaginotRails_1	5.902485 49.446445	-0.6				a rule of ours
+single	Bréhain	MaginotRails_1	5.903922 49.446534	-11.0				a rule of ours
+single	Bréhain	MaginotRails_1	5.904267 49.446529	-13.8				a rule of ours
+single	Bréhain	MaginotRails_1	5.904942 49.446485	-19.7				a rule of ours
+single	Bréhain	MaginotRails_1	5.905271 49.446447	-22.8				a rule of ours
+single	Bréhain	MaginotRails_1	5.905594 49.446397	-25.8				a rule of ours
+single	Bréhain	MaginotRails_1	5.905912 49.446337	-28.9				a rule of ours
+single	Bréhain	MaginotRails_1	5.906225 49.446265	-32.0				a rule of ours
+single	Bréhain	MaginotRails_1	5.906532 49.446182	-35.0				a rule of ours
+single	Bréhain	MaginotRails_1	5.906834 49.446089	-38.1				a rule of ours
+single	Bréhain	MaginotRails_1	5.907130 49.445984	-41.0				a rule of ours
+single	Bréhain	MaginotRails_1	5.907421 49.445868	-43.9				a rule of ours
+single	Bréhain	MaginotRails_1	5.907706 49.445742	-46.8				a rule of ours
+single	Bréhain	MaginotRails_1	5.907986 49.445604	-49.5				a rule of ours
+single	Bréhain	MaginotRails_1	5.908260 49.445455	-52.1				a rule of ours
+single	Bréhain	MaginotRails_1	5.908529 49.445295	-54.7				a rule of ours
+single	Bréhain	MaginotRails_1	5.908793 49.445125	-57.1				a rule of ours
+single	Bréhain	MaginotWire_1	5.902358 49.446189	-0.6				a rule of ours
+single	Bréhain	MaginotWire_1	5.903795 49.446278	-11.0				a rule of ours
+single	Bréhain	MaginotWire_1	5.904140 49.446272	-13.8				a rule of ours
+single	Bréhain	MaginotWire_1	5.904480 49.446256	-16.8				a rule of ours
+single	Bréhain	MaginotWire_1	5.905144 49.446190	-22.8				a rule of ours
+single	Bréhain	MaginotWire_1	5.905467 49.446141	-25.8				a rule of ours
+single	Bréhain	MaginotWire_1	5.905785 49.446080	-28.9				a rule of ours
+single	Bréhain	MaginotWire_1	5.906098 49.446009	-32.0				a rule of ours
+single	Bréhain	MaginotWire_1	5.906405 49.445926	-35.0				a rule of ours
+single	Bréhain	MaginotWire_1	5.906707 49.445832	-38.1				a rule of ours
+single	Bréhain	MaginotWire_1	5.907003 49.445728	-41.0				a rule of ours
+single	Bréhain	MaginotWire_1	5.907294 49.445612	-43.9				a rule of ours
+single	Bréhain	MaginotWire_1	5.907579 49.445485	-46.8				a rule of ours
+single	Bréhain	MaginotWire_1	5.907859 49.445348	-49.5				a rule of ours
+single	Bréhain	MaginotWire_1	5.908133 49.445199	-52.1				a rule of ours
+single	Bréhain	MaginotWire_1	5.908402 49.445039	-54.7				a rule of ours
+single	Bréhain	MaginotWire_1	5.908665 49.444868	-57.1				a rule of ours
+single	Cap Martin	MaginotTurretGun_1	7.478129 43.755760	22.4				a rule of ours
+single	Cap Martin	MaginotCasemateGun_1	7.479166 43.754539	-6.2				a rule of ours
+single	Cap Martin	MaginotTurretGun_2	7.478647 43.755149	22.4				a rule of ours
+single	Cap Martin	MaginotTurretMg_1	7.478894 43.755894	22.4				a rule of ours
+single	Cap Martin	MaginotCasemate_1	7.479801 43.754825	22.4				a rule of ours
+single	Cap Martin	MaginotCasemate_1	7.479624 43.755379	22.4				a rule of ours
+single	Cap Martin	MaginotCupola_1	7.480695 43.754807	22.4				a rule of ours
+single	Cap Martin	MaginotEntranceMen_1	7.486792 43.752280	-244.6				a rule of ours
+single	Cap Martin	MaginotEntranceStores_1	7.486428 43.750638	24.6				a rule of ours
+single	Castillon	MaginotTurretGun_1	7.459411 43.836772	-81.2				a rule of ours
+single	Castillon	MaginotCasemateGun_1	7.459471 43.835462	-52.6				a rule of ours
+single	Castillon	MaginotTurretGun_2	7.459640 43.836259	-81.2				a rule of ours
+single	Castillon	MaginotTurretGun_2	7.459420 43.837341	-81.2				a rule of ours
+single	Castillon	MaginotTurretMg_1	7.458955 43.837797	-81.2				a rule of ours
+single	Castillon	MaginotCasemate_1	7.460206 43.837341	-81.2				a rule of ours
+single	Castillon	MaginotCasemate_1	7.459006 43.835917	-81.2				a rule of ours
+single	Castillon	MaginotCupola_1	7.460197 43.836771	-81.2				a rule of ours
+single	Castillon	MaginotEntranceMen_1	7.451416 43.838256	-254.4				a rule of ours
+single	Castillon	MaginotEntranceStores_1	7.452025 43.836889	-236.7				a rule of ours
+single	Castillon	MaginotWire_1	7.461349 43.836216	-93.6				a rule of ours
+single	Cave-à-Canon	MaginotTurretMg_1	6.786339 45.615300	-67.0				a rule of ours
+single	Cave-à-Canon	MaginotCasemate_1	6.785475 45.614906	-67.0				a rule of ours
+single	Cave-à-Canon	MaginotCupola_1	6.787850 45.615989	-67.0				a rule of ours
+single	Champ de Tir	MaginotTurretMg_1	7.450613 43.891685	-90.9				a rule of ours
+single	Champ de Tir	MaginotCasemate_1	7.450719 43.891151	-90.9				a rule of ours
+single	Champ de Tir	MaginotCupola_1	7.451317 43.890671	-90.9				a rule of ours
+single	Chatelard	MaginotTurretMg_1	6.784625 45.629576	-67.5				a rule of ours
+single	Chatelard	MaginotCasemate_1	6.783974 45.629285	-67.5				a rule of ours
+single	Chatelard	MaginotCupola_1	6.784167 45.628734	-67.5				a rule of ours
+single	Chatelard	MaginotRails_1	6.784914 45.630343	-38.3				a rule of ours
+single	Chatelard	MaginotRails_1	6.785669 45.629915	-61.1				a rule of ours
+single	Chatelard	MaginotRails_1	6.785843 45.629738	-69.7				a rule of ours
+single	Chatelard	MaginotRails_1	6.785978 45.629543	-78.1				a rule of ours
+single	Chatelard	MaginotWire_1	6.783890 45.630395	-26.9				a rule of ours
+single	Chatelard	MaginotWire_1	6.784259 45.630305	-32.2				a rule of ours
+single	Chatelard	MaginotWire_1	6.784588 45.630197	-38.3				a rule of ours
+single	Chatelard	MaginotWire_1	6.784879 45.630072	-45.2				a rule of ours
+single	Chatelard	MaginotWire_1	6.785130 45.629929	-52.9				a rule of ours
+single	Chatelard	MaginotWire_1	6.785343 45.629770	-61.1				a rule of ours
+single	Chatelard	MaginotWire_1	6.785517 45.629592	-69.7				a rule of ours
+single	Chatelard	MaginotWire_1	6.785652 45.629398	-78.1				a rule of ours
+single	Chesnois	MaginotTurretGun_1	5.332687 49.579403	-48.4				a rule of ours
+single	Chesnois	MaginotCasemateGun_1	5.333571 49.578972	-77.1				a rule of ours
+single	Chesnois	MaginotTurretMg_1	5.332184 49.578973	-48.4				a rule of ours
+single	Chesnois	MaginotCasemate_1	5.334234 49.578649	-48.4				a rule of ours
+single	Chesnois	MaginotCasemate_1	5.333068 49.578542	-48.4				a rule of ours
+single	Chesnois	MaginotCupola_1	5.331514 49.578400	-48.4				a rule of ours
+single	Chesnois	MaginotEntranceMen_1	5.330237 49.571371	82.7				a rule of ours
+single	Chesnois	MaginotEntranceStores_1	5.329307 49.572950	6.7				a rule of ours
+single	Chesnois	MaginotRails_1	5.331731 49.580188	-13.8				a rule of ours
+single	Chesnois	MaginotRails_1	5.332125 49.580169	-17.6				a rule of ours
+single	Chesnois	MaginotRails_1	5.332501 49.580135	-21.7				a rule of ours
+single	Chesnois	MaginotRails_1	5.332858 49.580084	-26.1				a rule of ours
+single	Chesnois	MaginotRails_1	5.333197 49.580018	-30.8				a rule of ours
+single	Chesnois	MaginotRails_1	5.333517 49.579935	-35.7				a rule of ours
+single	Chesnois	MaginotRails_1	5.333818 49.579836	-40.9				a rule of ours
+single	Chesnois	MaginotRails_1	5.334100 49.579722	-46.2				a rule of ours
+single	Chesnois	MaginotRails_1	5.334363 49.579591	-51.5				a rule of ours
+single	Chesnois	MaginotRails_1	5.334608 49.579444	-56.8				a rule of ours
+single	Chesnois	MaginotRails_1	5.334835 49.579282	-61.9				a rule of ours
+single	Chesnois	MaginotRails_1	5.335042 49.579103	-66.9				a rule of ours
+single	Chesnois	MaginotRails_1	5.335231 49.578908	-71.5				a rule of ours
+single	Chesnois	MaginotRails_1	5.335401 49.578698	-75.9				a rule of ours
+single	Chesnois	MaginotRails_1	5.335552 49.578471	-79.9				a rule of ours
+single	Chesnois	MaginotRails_1	5.335685 49.578228	-83.6				a rule of ours
+single	Chesnois	MaginotWire_1	5.331479 49.579973	-13.8				a rule of ours
+single	Chesnois	MaginotWire_1	5.331874 49.579954	-17.6				a rule of ours
+single	Chesnois	MaginotWire_1	5.332250 49.579920	-21.7				a rule of ours
+single	Chesnois	MaginotWire_1	5.332607 49.579869	-26.1				a rule of ours
+single	Chesnois	MaginotWire_1	5.332945 49.579802	-30.8				a rule of ours
+single	Chesnois	MaginotWire_1	5.333265 49.579720	-35.7				a rule of ours
+single	Chesnois	MaginotWire_1	5.333566 49.579621	-40.9				a rule of ours
+single	Chesnois	MaginotWire_1	5.333849 49.579507	-46.2				a rule of ours
+single	Chesnois	MaginotWire_1	5.334112 49.579376	-51.5				a rule of ours
+single	Chesnois	MaginotWire_1	5.334357 49.579229	-56.8				a rule of ours
+single	Chesnois	MaginotWire_1	5.334583 49.579067	-61.9				a rule of ours
+single	Chesnois	MaginotWire_1	5.334791 49.578888	-66.9				a rule of ours
+single	Chesnois	MaginotWire_1	5.334979 49.578693	-71.5				a rule of ours
+single	Chesnois	MaginotWire_1	5.335149 49.578483	-75.9				a rule of ours
+single	Chesnois	MaginotWire_1	5.335301 49.578256	-79.9				a rule of ours
+single	Chesnois	MaginotWire_1	5.335433 49.578013	-83.6				a rule of ours
+single	Col d'Agnon	MaginotTurretMg_1	7.486042 43.950726	-92.0				a rule of ours
+single	Col d'Agnon	MaginotCasemate_1	7.489472 43.951240	-92.0				a rule of ours
+single	Col d'Agnon	MaginotCupola_1	7.486814 43.950619	-92.0				a rule of ours
+single	Col de Brouis	MaginotTurretGun_1	7.471578 43.925883	-100.8				a rule of ours
+single	Col de Brouis	MaginotCasemateGun_1	7.472030 43.924795	-129.4				a rule of ours
+single	Col de Brouis	MaginotTurretGun_2	7.471758 43.924259	-100.8				a rule of ours
+single	Col de Brouis	MaginotTurretMg_1	7.471555 43.925343	-100.8				a rule of ours
+single	Col de Brouis	MaginotCasemate_1	7.472761 43.924424	-100.8				a rule of ours
+single	Col de Brouis	MaginotCasemate_1	7.471976 43.923535	-100.8				a rule of ours
+single	Col de Brouis	MaginotCupola_1	7.472317 43.925692	-100.8				a rule of ours
+single	Col de Brouis	MaginotEntranceMen_1	7.465163 43.921385	69.9				a rule of ours
+single	Col de Brouis	MaginotEntranceStores_1	7.465224 43.922826	72.5				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473889 43.924659	-101.1				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473871 43.924443	-104.1				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473836 43.924228	-107.2				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473785 43.924012	-110.2				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473719 43.923797	-113.2				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473636 43.923582	-116.1				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473537 43.923367	-118.9				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473422 43.923153	-121.6				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473291 43.922939	-124.3				a rule of ours
+single	Col de Brouis	MaginotRails_1	7.473144 43.922725	-126.8				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473497 43.924449	-104.1				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473463 43.924233	-107.2				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473412 43.924018	-110.2				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473345 43.923803	-113.2				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473263 43.923588	-116.1				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473164 43.923373	-118.9				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.473049 43.923158	-121.6				a rule of ours
+single	Col de Brouis	MaginotWire_1	7.472918 43.922944	-124.3				a rule of ours
+single	Col de Crous	MaginotTurretMg_1	6.908618 44.161473	-64.1				a rule of ours
+single	Col de Crous	MaginotCasemate_1	6.908184 44.161910	-64.1				a rule of ours
+single	Col de Crous	MaginotCupola_1	6.907751 44.162348	-64.1				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909395 44.162007	-75.9				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909505 44.161800	-81.4				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909590 44.161579	-86.7				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909649 44.161345	-91.6				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909683 44.161097	-96.0				a rule of ours
+single	Col de Crous	MaginotRails_1	6.909692 44.160837	-100.1				a rule of ours
+single	Col de Crous	MaginotWire_1	6.909089 44.161849	-75.9				a rule of ours
+single	Col de Crous	MaginotWire_1	6.909199 44.161641	-81.4				a rule of ours
+single	Col de Crous	MaginotWire_1	6.909284 44.161420	-86.7				a rule of ours
+single	Col de Crous	MaginotWire_1	6.909343 44.161186	-91.6				a rule of ours
+single	Col de Crous	MaginotWire_1	6.909377 44.160939	-96.0				a rule of ours
+single	Col de Garde	MaginotTurretMg_1	7.479801 43.755854	22.4				a rule of ours
+single	Col de Garde	MaginotCasemate_1	7.479283 43.756465	22.4				a rule of ours
+single	Col de Garde	MaginotCupola_1	7.480566 43.755988	22.4				a rule of ours
+single	Col de Restefond	MaginotTurretMg_1	6.810805 44.334446	-80.2				a rule of ours
+single	Col de Restefond	MaginotCasemate_1	6.810556 44.334953	-80.2				a rule of ours
+single	Col de Restefond	MaginotCupola_1	6.809834 44.335338	-80.2				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.810199 44.336463	-44.3				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.810490 44.336309	-48.4				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.810752 44.336148	-52.8				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.810984 44.335979	-57.7				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811186 44.335803	-63.0				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811360 44.335619	-68.5				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811503 44.335427	-74.3				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811618 44.335228	-80.2				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811702 44.335021	-86.2				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811758 44.334806	-92.0				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811784 44.334584	-97.5				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811780 44.334355	-102.8				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811747 44.334117	-107.7				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811685 44.333872	-112.1				a rule of ours
+single	Col de Restefond	MaginotRails_1	6.811593 44.333619	-116.2				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.809844 44.336371	-44.3				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.810135 44.336217	-48.4				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.810397 44.336056	-52.8				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.810629 44.335887	-57.7				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.810831 44.335711	-63.0				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811005 44.335527	-68.5				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811148 44.335335	-74.3				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811263 44.335136	-80.2				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811347 44.334929	-86.2				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811403 44.334715	-92.0				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811392 44.334025	-107.7				a rule of ours
+single	Col de Restefond	MaginotWire_1	6.811330 44.333780	-112.1				a rule of ours
+single	Col de la Buffère	MaginotTurretMg_1	6.558856 44.989194	-73.7				a rule of ours
+single	Col de la Buffère	MaginotCasemate_1	6.558521 44.989677	-73.7				a rule of ours
+single	Col de la Buffère	MaginotCupola_1	6.558414 44.990240	-73.7				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.558138 44.991224	-37.7				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.558456 44.991096	-41.8				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.558746 44.990958	-46.3				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559008 44.990810	-51.2				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559241 44.990653	-56.4				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559446 44.990485	-62.0				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559623 44.990307	-67.8				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559771 44.990119	-73.7				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559891 44.989921	-79.6				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.559982 44.989713	-85.4				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.560087 44.989029	-101.1				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.560065 44.988781	-105.6				a rule of ours
+single	Col de la Buffère	MaginotRails_1	6.560014 44.988523	-109.7				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.557796 44.991102	-37.7				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.558115 44.990975	-41.8				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.558405 44.990837	-46.3				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.558666 44.990689	-51.2				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.558899 44.990532	-56.4				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559104 44.990364	-62.0				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559281 44.990186	-67.8				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559429 44.989998	-73.7				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559549 44.989800	-79.6				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559640 44.989592	-85.4				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559704 44.989374	-91.0				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559738 44.989146	-96.2				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559745 44.988908	-101.1				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559723 44.988660	-105.6				a rule of ours
+single	Col de la Buffère	MaginotWire_1	6.559673 44.988402	-109.7				a rule of ours
+single	Col des Banquettes	MaginotTurretMg_1	7.445864 43.816735	-77.4				a rule of ours
+single	Col des Banquettes	MaginotCasemate_1	7.446462 43.816136	-77.4				a rule of ours
+single	Col des Banquettes	MaginotCupola_1	7.446968 43.815705	-77.4				a rule of ours
+single	Col des Banquettes	MaginotRails_1	7.446156 43.817868	-42.7				a rule of ours
+single	Col des Banquettes	MaginotRails_1	7.447896 43.815359	-104.8				a rule of ours
+single	Col des Banquettes	MaginotWire_1	7.447570 43.815495	-100.5				a rule of ours
+single	Col du Caire Gros	MaginotTurretMg_1	7.207113 44.046369	-25.6				a rule of ours
+single	Col du Caire Gros	MaginotCasemate_1	7.207550 44.045529	-25.6				a rule of ours
+single	Col du Caire Gros	MaginotCupola_1	7.207578 44.044960	-25.6				a rule of ours
+single	Col du Caire Gros	MaginotRails_1	7.205924 44.046891	13.4				a rule of ours
+single	Col du Caire Gros	MaginotWire_1	7.205819 44.046631	13.4				a rule of ours
+single	Col du Caire Gros	MaginotWire_1	7.206169 44.046727	8.5				a rule of ours
+single	Col du Caire Gros	MaginotWire_1	7.206508 44.046796	3.1				a rule of ours
+single	Col du Fort	MaginotTurretMg_1	7.259787 44.022601	-30.3				a rule of ours
+single	Col du Fort	MaginotCasemate_1	7.259518 44.022096	-30.3				a rule of ours
+single	Col du Fort	MaginotCupola_1	7.260395 44.022244	-30.3				a rule of ours
+single	Col du Granon	MaginotTurretMg_1	6.615825 44.965108	-70.8				a rule of ours
+single	Col du Granon	MaginotCasemate_1	6.616713 44.965462	-70.8				a rule of ours
+single	Col du Granon	MaginotCupola_1	6.615159 44.964842	-70.8				a rule of ours
+single	Col du Granon	MaginotRails_1	6.616412 44.966452	-24.4				a rule of ours
+single	Col du Granon	MaginotRails_1	6.616808 44.966363	-31.6				a rule of ours
+single	Col du Granon	MaginotRails_1	6.617141 44.966250	-40.6				a rule of ours
+single	Col du Granon	MaginotWire_1	6.616079 44.966319	-24.4				a rule of ours
+single	Col du Granon	MaginotWire_1	6.616475 44.966231	-31.6				a rule of ours
+single	Col du Granon	MaginotWire_1	6.616809 44.966117	-40.6				a rule of ours
+single	Col du Granon	MaginotWire_1	6.617080 44.965979	-51.5				a rule of ours
+single	Coucou	MaginotTurretMg_1	6.393278 49.333782	-50.0				a rule of ours
+single	Coucou	MaginotCasemate_1	6.393593 49.334312	-50.0				a rule of ours
+single	Coucou	MaginotCupola_1	6.392326 49.333594	-50.0				a rule of ours
+single	Coucou	MaginotRails_1	6.392505 49.335255	-7.6				a rule of ours
+single	Coucou	MaginotRails_1	6.392935 49.335257	-13.4				a rule of ours
+single	Coucou	MaginotRails_1	6.393328 49.335230	-20.3				a rule of ours
+single	Coucou	MaginotRails_1	6.393686 49.335174	-28.2				a rule of ours
+single	Coucou	MaginotRails_1	6.394007 49.335090	-37.1				a rule of ours
+single	Coucou	MaginotRails_1	6.394292 49.334977	-46.7				a rule of ours
+single	Coucou	MaginotWire_1	6.392241 49.335047	-7.6				a rule of ours
+single	Coucou	MaginotWire_1	6.392671 49.335049	-13.4				a rule of ours
+single	Coucou	MaginotWire_1	6.393065 49.335022	-20.3				a rule of ours
+single	Coucou	MaginotWire_1	6.393422 49.334966	-28.2				a rule of ours
+single	Coucou	MaginotWire_1	6.393743 49.334882	-37.1				a rule of ours
+single	Coucou	MaginotWire_1	6.394980 49.333493	-94.2				a rule of ours
+single	Coume	MaginotTurretMg_1	6.588807 49.183624	-59.9				a rule of ours
+single	Coume	MaginotCasemate_1	6.588179 49.183273	-59.9				a rule of ours
+single	Coume	MaginotCupola_1	6.588272 49.184032	-59.9				a rule of ours
+single	Coume	MaginotRails_1	6.587628 49.184945	-19.2				a rule of ours
+single	Coume	MaginotRails_1	6.588039 49.184891	-24.5				a rule of ours
+single	Coume	MaginotRails_1	6.588412 49.184817	-30.6				a rule of ours
+single	Coume	MaginotRails_1	6.588748 49.184721	-37.5				a rule of ours
+single	Coume	MaginotRails_1	6.589046 49.184605	-45.2				a rule of ours
+single	Coume	MaginotWire_1	6.587314 49.184769	-19.2				a rule of ours
+single	Coume	MaginotWire_1	6.587724 49.184716	-24.5				a rule of ours
+single	Coume	MaginotWire_1	6.588098 49.184641	-30.6				a rule of ours
+single	Coume	MaginotWire_1	6.588433 49.184546	-37.5				a rule of ours
+single	Coume	MaginotWire_1	6.588732 49.184430	-45.2				a rule of ours
+single	Coume	MaginotWire_1	6.589733 49.183292	-92.3				a rule of ours
+single	Coume Annexe Nord	MaginotTurretMg_1	6.581813 49.189613	-60.2				a rule of ours
+single	Coume Annexe Nord	MaginotCasemate_1	6.581282 49.190023	-60.2				a rule of ours
+single	Coume Annexe Nord	MaginotCupola_1	6.581004 49.189401	-60.2				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.580646 49.190938	-19.6				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.581056 49.190883	-24.9				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.581429 49.190807	-31.0				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.581764 49.190711	-37.9				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582061 49.190593	-45.6				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582320 49.190455	-53.8				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582542 49.190296	-62.3				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582726 49.190116	-70.8				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582872 49.189915	-78.8				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.582981 49.189694	-86.1				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.583051 49.189451	-92.6				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.583085 49.189188	-98.3				a rule of ours
+single	Coume Annexe Nord	MaginotRails_1	6.583080 49.188905	-103.2				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.580330 49.190764	-19.6				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.580740 49.190709	-24.9				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.581113 49.190633	-31.0				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.581448 49.190537	-37.9				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.581745 49.190419	-45.6				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582004 49.190281	-53.8				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582226 49.190122	-62.3				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582410 49.189942	-70.8				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582556 49.189741	-78.8				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582665 49.189520	-86.1				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582736 49.189277	-92.6				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582769 49.189014	-98.3				a rule of ours
+single	Coume Annexe Nord	MaginotWire_1	6.582764 49.188731	-103.2				a rule of ours
+single	Coume Annexe Sud	MaginotTurretMg_1	6.591455 49.174619	-57.4				a rule of ours
+single	Coume Annexe Sud	MaginotCasemate_1	6.590663 49.174382	-57.4				a rule of ours
+single	Coume Annexe Sud	MaginotCupola_1	6.591224 49.173989	-57.4				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.591356 49.175538	-28.2				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.591697 49.175452	-35.1				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592003 49.175344	-42.8				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592272 49.175214	-51.0				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592506 49.175062	-59.5				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592703 49.174888	-68.0				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592864 49.174693	-76.0				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.592989 49.174475	-83.3				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.593078 49.174235	-89.8				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.593130 49.173974	-95.5				a rule of ours
+single	Coume Annexe Sud	MaginotRails_1	6.593147 49.173690	-100.4				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.591053 49.175354	-28.2				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.591395 49.175268	-35.1				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.591700 49.175160	-42.8				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.591970 49.175030	-51.0				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.592203 49.174878	-59.5				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.592400 49.174705	-68.0				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.592562 49.174509	-76.0				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.592687 49.174291	-83.3				a rule of ours
+single	Coume Annexe Sud	MaginotWire_1	6.592775 49.174052	-89.8				a rule of ours
+single	Croupe du Reservoir	MaginotTurretMg_1	7.457043 43.765247	-70.2				a rule of ours
+single	Croupe du Reservoir	MaginotCasemate_1	7.457696 43.765512	-70.2				a rule of ours
+single	Croupe du Reservoir	MaginotCupola_1	7.456968 43.764599	-70.2				a rule of ours
+single	Denting	MaginotTurretMg_1	6.545853 49.202528	-62.9				a rule of ours
+single	Denting	MaginotCasemate_1	6.545198 49.202199	-62.9				a rule of ours
+single	Denting	MaginotCupola_1	6.544324 49.201760	-62.9				a rule of ours
+single	Denting	MaginotRails_1	6.545307 49.203473	-16.5				a rule of ours
+single	Denting	MaginotRails_1	6.545752 49.203426	-23.6				a rule of ours
+single	Denting	MaginotRails_1	6.546136 49.203347	-32.6				a rule of ours
+single	Denting	MaginotRails_1	6.546459 49.203238	-43.6				a rule of ours
+single	Denting	MaginotRails_1	6.546721 49.203098	-56.2				a rule of ours
+single	Denting	MaginotRails_1	6.546921 49.202928	-69.5				a rule of ours
+single	Denting	MaginotRails_1	6.547061 49.202727	-82.2				a rule of ours
+single	Denting	MaginotRails_1	6.547139 49.202495	-93.1				a rule of ours
+single	Denting	MaginotRails_1	6.547156 49.202232	-102.1				a rule of ours
+single	Denting	MaginotRails_1	6.547112 49.201939	-109.3				a rule of ours
+single	Denting	MaginotRails_1	6.547006 49.201615	-115.0				a rule of ours
+single	Denting	MaginotWire_1	6.544979 49.203309	-16.5				a rule of ours
+single	Denting	MaginotWire_1	6.545425 49.203261	-23.6				a rule of ours
+single	Denting	MaginotWire_1	6.545809 49.203183	-32.6				a rule of ours
+single	Denting	MaginotWire_1	6.546132 49.203074	-43.6				a rule of ours
+single	Denting	MaginotWire_1	6.546393 49.202934	-56.2				a rule of ours
+single	Denting	MaginotWire_1	6.546594 49.202763	-69.5				a rule of ours
+single	Denting	MaginotWire_1	6.546733 49.202562	-82.2				a rule of ours
+single	Denting	MaginotWire_1	6.546811 49.202330	-93.1				a rule of ours
+single	Denting	MaginotWire_1	6.546828 49.202068	-102.1				a rule of ours
+single	Denting	MaginotWire_1	6.546784 49.201774	-109.3				a rule of ours
+single	Denting	MaginotWire_1	6.546678 49.201451	-115.0				a rule of ours
+single	Einseling	MaginotTurretMg_1	6.625160 49.100502	-44.1				a rule of ours
+single	Einseling	MaginotCasemate_1	6.625997 49.100353	-44.1				a rule of ours
+single	Einseling	MaginotCupola_1	6.624324 49.100650	-44.1				a rule of ours
+single	Einseling	MaginotRails_1	6.623618 49.101700	-8.1				a rule of ours
+single	Einseling	MaginotRails_1	6.624016 49.101702	-12.2				a rule of ours
+single	Einseling	MaginotRails_1	6.624394 49.101685	-16.7				a rule of ours
+single	Einseling	MaginotRails_1	6.624753 49.101649	-21.6				a rule of ours
+single	Einseling	MaginotRails_1	6.625093 49.101595	-26.8				a rule of ours
+single	Einseling	MaginotRails_1	6.625414 49.101522	-32.4				a rule of ours
+single	Einseling	MaginotRails_1	6.625716 49.101431	-38.2				a rule of ours
+single	Einseling	MaginotRails_1	6.625999 49.101321	-44.1				a rule of ours
+single	Einseling	MaginotRails_1	6.626263 49.101193	-50.0				a rule of ours
+single	Einseling	MaginotRails_1	6.626508 49.101045	-55.8				a rule of ours
+single	Einseling	MaginotRails_1	6.626734 49.100880	-61.4				a rule of ours
+single	Einseling	MaginotRails_1	6.626941 49.100695	-66.6				a rule of ours
+single	Einseling	MaginotRails_1	6.627129 49.100492	-71.5				a rule of ours
+single	Einseling	MaginotRails_1	6.627297 49.100271	-76.0				a rule of ours
+single	Einseling	MaginotRails_1	6.627447 49.100031	-80.1				a rule of ours
+single	Einseling	MaginotWire_1	6.624164 49.101461	-16.7				a rule of ours
+single	Einseling	MaginotWire_1	6.624524 49.101425	-21.6				a rule of ours
+single	Einseling	MaginotWire_1	6.624864 49.101371	-26.8				a rule of ours
+single	Einseling	MaginotWire_1	6.625185 49.101298	-32.4				a rule of ours
+single	Einseling	MaginotWire_1	6.625487 49.101207	-38.2				a rule of ours
+single	Einseling	MaginotWire_1	6.625770 49.101097	-44.1				a rule of ours
+single	Einseling	MaginotWire_1	6.626034 49.100969	-50.0				a rule of ours
+single	Einseling	MaginotWire_1	6.626279 49.100821	-55.8				a rule of ours
+single	Einseling	MaginotWire_1	6.626504 49.100656	-61.4				a rule of ours
+single	Einseling	MaginotWire_1	6.626711 49.100471	-66.6				a rule of ours
+single	Einseling	MaginotWire_1	6.626899 49.100268	-71.5				a rule of ours
+single	Einseling	MaginotWire_1	6.627068 49.100047	-76.0				a rule of ours
+single	Einseling	MaginotWire_1	6.627218 49.099807	-80.1				a rule of ours
+single	Eth	MaginotTurretMg_1	3.657423 50.319591	-53.6				a rule of ours
+single	Eth	MaginotCasemate_1	3.657294 50.318950	-53.6				a rule of ours
+single	Eth	MaginotCupola_1	3.656443 50.319418	-53.6				a rule of ours
+single	Eth	MaginotRails_1	3.656124 50.320658	-14.6				a rule of ours
+single	Eth	MaginotRails_1	3.656544 50.320639	-19.5				a rule of ours
+single	Eth	MaginotRails_1	3.656935 50.320598	-25.0				a rule of ours
+single	Eth	MaginotRails_1	3.657297 50.320536	-31.1				a rule of ours
+single	Eth	MaginotRails_1	3.657630 50.320453	-37.8				a rule of ours
+single	Eth	MaginotRails_1	3.657934 50.320348	-44.9				a rule of ours
+single	Eth	MaginotRails_1	3.658209 50.320222	-52.4				a rule of ours
+single	Eth	MaginotRails_1	3.658454 50.320074	-59.9				a rule of ours
+single	Eth	MaginotRails_1	3.658671 50.319905	-67.2				a rule of ours
+single	Eth	MaginotRails_1	3.658858 50.319715	-74.0				a rule of ours
+single	Eth	MaginotRails_1	3.659016 50.319503	-80.3				a rule of ours
+single	Eth	MaginotRails_1	3.659145 50.319270	-86.0				a rule of ours
+single	Eth	MaginotRails_1	3.659245 50.319016	-91.1				a rule of ours
+single	Eth	MaginotRails_1	3.659316 50.318740	-95.5				a rule of ours
+single	Eth	MaginotWire_1	3.655847 50.320455	-14.6				a rule of ours
+single	Eth	MaginotWire_1	3.656267 50.320435	-19.5				a rule of ours
+single	Eth	MaginotWire_1	3.656658 50.320395	-25.0				a rule of ours
+single	Eth	MaginotWire_1	3.657020 50.320333	-31.1				a rule of ours
+single	Eth	MaginotWire_1	3.657353 50.320249	-37.8				a rule of ours
+single	Eth	MaginotWire_1	3.657657 50.320144	-44.9				a rule of ours
+single	Eth	MaginotWire_1	3.657932 50.320018	-52.4				a rule of ours
+single	Eth	MaginotWire_1	3.658177 50.319871	-59.9				a rule of ours
+single	Eth	MaginotWire_1	3.658394 50.319702	-67.2				a rule of ours
+single	Eth	MaginotWire_1	3.658581 50.319511	-74.0				a rule of ours
+single	Eth	MaginotWire_1	3.658739 50.319300	-80.3				a rule of ours
+single	Eth	MaginotWire_1	3.658868 50.319067	-86.0				a rule of ours
+single	Eth	MaginotWire_1	3.658968 50.318812	-91.1				a rule of ours
+single	Eth	MaginotWire_1	3.659039 50.318537	-95.5				a rule of ours
+single	Ferme Chappy	MaginotTurretMg_1	5.628253 49.450200	-15.4				a rule of ours
+single	Ferme Chappy	MaginotCasemate_1	5.628317 49.450736	-15.4				a rule of ours
+single	Ferme Chappy	MaginotCupola_1	5.628188 49.449663	-15.4				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.626863 49.451099	31.0				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.627218 49.451283	23.8				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.627566 49.451418	14.8				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.627909 49.451502	3.8				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.628246 49.451537	-8.8				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.628577 49.451521	-22.1				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.628902 49.451455	-34.7				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.629221 49.451339	-45.7				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.629534 49.451173	-54.7				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.629840 49.450957	-61.8				a rule of ours
+single	Ferme Chappy	MaginotRails_1	5.630141 49.450691	-67.5				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.626831 49.450830	31.0				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.627185 49.451015	23.8				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.627534 49.451150	14.8				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.627877 49.451234	3.8				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.628214 49.451268	-8.8				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.628545 49.451253	-22.1				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.628870 49.451187	-34.7				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.629189 49.451071	-45.7				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.629501 49.450905	-54.7				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.629808 49.450689	-61.8				a rule of ours
+single	Ferme Chappy	MaginotWire_1	5.630109 49.450423	-67.5				a rule of ours
+single	Fermont	MaginotTurretGun_1	5.660308 49.457890	-15.9				a rule of ours
+single	Fermont	MaginotCasemateGun_1	5.659482 49.457934	-44.6				a rule of ours
+single	Fermont	MaginotTurretGun_2	5.659686 49.457383	-15.9				a rule of ours
+single	Fermont	MaginotTurretGun_2	5.661111 49.457667	-15.9				a rule of ours
+single	Fermont	MaginotTurretMg_1	5.660489 49.457160	-15.9				a rule of ours
+single	Fermont	MaginotCasemate_1	5.658859 49.457427	-15.9				a rule of ours
+single	Fermont	MaginotCasemate_1	5.659064 49.456876	-15.9				a rule of ours
+single	Fermont	MaginotCupola_1	5.661962 49.457802	-15.9				a rule of ours
+single	Fermont	MaginotEntranceMen_1	5.665145 49.450432	-122.2				a rule of ours
+single	Fermont	MaginotEntranceStores_1	5.665231 49.448987	-90.5				a rule of ours
+single	Fermont	MaginotRails_1	5.657475 49.458283	14.1				a rule of ours
+single	Fermont	MaginotRails_1	5.657821 49.458382	11.3				a rule of ours
+single	Fermont	MaginotRails_1	5.658165 49.458468	8.3				a rule of ours
+single	Fermont	MaginotRails_1	5.658508 49.458540	5.2				a rule of ours
+single	Fermont	MaginotRails_1	5.658848 49.458599	2.0				a rule of ours
+single	Fermont	MaginotRails_1	5.659187 49.458644	-1.4				a rule of ours
+single	Fermont	MaginotRails_1	5.659525 49.458675	-4.8				a rule of ours
+single	Fermont	MaginotRails_1	5.659860 49.458693	-8.4				a rule of ours
+single	Fermont	MaginotRails_1	5.660194 49.458697	-12.0				a rule of ours
+single	Fermont	MaginotRails_1	5.660525 49.458687	-15.6				a rule of ours
+single	Fermont	MaginotRails_1	5.660855 49.458664	-19.2				a rule of ours
+single	Fermont	MaginotRails_1	5.661183 49.458627	-22.8				a rule of ours
+single	Fermont	MaginotRails_1	5.661510 49.458576	-26.4				a rule of ours
+single	Fermont	MaginotRails_1	5.661834 49.458512	-29.9				a rule of ours
+single	Fermont	MaginotRails_1	5.662157 49.458434	-33.3				a rule of ours
+single	Fermont	MaginotRails_1	5.662478 49.458343	-36.5				a rule of ours
+single	Fermont	MaginotRails_1	5.662797 49.458238	-39.6				a rule of ours
+single	Fermont	MaginotRails_1	5.663114 49.458119	-42.6				a rule of ours
+single	Fermont	MaginotRails_1	5.663429 49.457987	-45.4				a rule of ours
+single	Fermont	MaginotRails_1	5.663743 49.457841	-48.1				a rule of ours
+single	Fermont	MaginotWire_1	5.657439 49.458015	14.1				a rule of ours
+single	Fermont	MaginotWire_1	5.657785 49.458114	11.3				a rule of ours
+single	Fermont	MaginotWire_1	5.658130 49.458200	8.3				a rule of ours
+single	Fermont	MaginotWire_1	5.658472 49.458272	5.2				a rule of ours
+single	Fermont	MaginotWire_1	5.658813 49.458331	2.0				a rule of ours
+single	Fermont	MaginotWire_1	5.659152 49.458375	-1.4				a rule of ours
+single	Fermont	MaginotWire_1	5.659489 49.458407	-4.8				a rule of ours
+single	Fermont	MaginotWire_1	5.659824 49.458424	-8.4				a rule of ours
+single	Fermont	MaginotWire_1	5.660158 49.458428	-12.0				a rule of ours
+single	Fermont	MaginotWire_1	5.660490 49.458419	-15.6				a rule of ours
+single	Fermont	MaginotWire_1	5.660820 49.458396	-19.2				a rule of ours
+single	Fermont	MaginotWire_1	5.661148 49.458359	-22.8				a rule of ours
+single	Fermont	MaginotWire_1	5.661474 49.458308	-26.4				a rule of ours
+single	Fermont	MaginotWire_1	5.661799 49.458244	-29.9				a rule of ours
+single	Fermont	MaginotWire_1	5.662121 49.458166	-33.3				a rule of ours
+single	Fermont	MaginotWire_1	5.662442 49.458075	-36.5				a rule of ours
+single	Fermont	MaginotWire_1	5.663078 49.457851	-42.6				a rule of ours
+single	Fermont	MaginotWire_1	5.663394 49.457719	-45.4				a rule of ours
+single	Fermont	MaginotWire_1	5.663707 49.457573	-48.1				a rule of ours
+single	Flaut	MaginotTurretGun_1	7.334364 44.003786	-36.7				a rule of ours
+single	Flaut	MaginotCasemateGun_1	7.333701 44.004031	-8.1				a rule of ours
+single	Flaut	MaginotTurretGun_2	7.332818 44.004359	-36.7				a rule of ours
+single	Flaut	MaginotTurretGun_2	7.332039 44.004444	-36.7				a rule of ours
+single	Flaut	MaginotTurretMg_1	7.333576 44.003468	-36.7				a rule of ours
+single	Flaut	MaginotCasemate_1	7.332471 44.003877	-36.7				a rule of ours
+single	Flaut	MaginotCasemate_1	7.331492 44.004849	-36.7				a rule of ours
+single	Flaut	MaginotCupola_1	7.331472 44.004044	-36.7				a rule of ours
+single	Flaut	MaginotEntranceMen_1	7.326903 43.999641	1.9				a rule of ours
+single	Flaut	MaginotEntranceStores_1	7.324905 43.999974	-49.3				a rule of ours
+single	Four-à-Chaux	MaginotTurretGun_1	7.797822 48.997451	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotCasemateGun_1	7.800054 48.998465	8.9				a rule of ours
+single	Four-à-Chaux	MaginotTurretGun_2	7.796964 48.997369	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotTurretMg_1	7.798509 48.997917	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotCasemate_1	7.798630 48.997355	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotCasemate_1	7.799246 48.998560	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotCupola_1	7.799636 48.997966	-19.7				a rule of ours
+single	Four-à-Chaux	MaginotEntranceMen_1	7.794975 48.991763	-128.5				a rule of ours
+single	Four-à-Chaux	MaginotEntranceStores_1	7.792914 48.990364	-204.5				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.795974 48.999195	11.3				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.796331 48.999277	8.3				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.796684 48.999344	5.1				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.797033 48.999397	1.7				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.797377 48.999435	-1.8				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.797717 48.999458	-5.5				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.798054 48.999466	-9.2				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.798386 48.999460	-13.1				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.798714 48.999439	-17.1				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.799037 48.999403	-21.1				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.799357 48.999353	-25.0				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.799673 48.999288	-28.9				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.799984 48.999208	-32.8				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.800291 48.999113	-36.5				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.800594 48.999004	-40.1				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.800894 48.998880	-43.5				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.801188 48.998741	-46.7				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.801479 48.998588	-49.8				a rule of ours
+single	Four-à-Chaux	MaginotRails_1	7.801766 48.998419	-52.7				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.795900 48.998930	11.3				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.796257 48.999012	8.3				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.796610 48.999079	5.1				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.796958 48.999132	1.7				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.797303 48.999170	-1.8				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.797643 48.999193	-5.5				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.797979 48.999201	-9.2				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.798311 48.999195	-13.1				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.798639 48.999174	-17.1				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.798963 48.999138	-21.1				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.799283 48.999088	-25.0				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.799598 48.999023	-28.9				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.799910 48.998943	-32.8				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.800217 48.998848	-36.5				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.800520 48.998739	-40.1				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.800819 48.998615	-43.5				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.801114 48.998476	-46.7				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.801405 48.998323	-49.8				a rule of ours
+single	Four-à-Chaux	MaginotWire_1	7.801691 48.998154	-52.7				a rule of ours
+single	Fressinéa	MaginotTurretMg_1	7.119077 44.063964	-43.0				a rule of ours
+single	Fressinéa	MaginotCasemate_1	7.118661 44.063511	-43.0				a rule of ours
+single	Fressinéa	MaginotCupola_1	7.118592 44.064409	-43.0				a rule of ours
+single	Galgenberg	MaginotTurretGun_1	6.256100 49.425557	-20.7				a rule of ours
+single	Galgenberg	MaginotCasemateGun_1	6.256247 49.426087	7.9				a rule of ours
+single	Galgenberg	MaginotTurretGun_2	6.255382 49.426004	-20.7				a rule of ours
+single	Galgenberg	MaginotTurretMg_1	6.255682 49.425058	-20.7				a rule of ours
+single	Galgenberg	MaginotCasemate_1	6.254964 49.425505	-20.7				a rule of ours
+single	Galgenberg	MaginotCasemate_1	6.255263 49.424559	-20.7				a rule of ours
+single	Galgenberg	MaginotCupola_1	6.255257 49.426565	-20.7				a rule of ours
+single	Galgenberg	MaginotEntranceMen_1	6.255339 49.419264	18.9				a rule of ours
+single	Galgenberg	MaginotEntranceStores_1	6.252919 49.418629	9.3				a rule of ours
+single	Gondran	MaginotTurretMg_1	6.720123 44.892174	-59.5				a rule of ours
+single	Gondran	MaginotCasemate_1	6.720807 44.891883	-59.5				a rule of ours
+single	Gondran	MaginotCupola_1	6.719379 44.891958	-59.5				a rule of ours
+single	Gondran	MaginotRails_1	6.719557 44.893338	-20.5				a rule of ours
+single	Gondran	MaginotRails_1	6.719926 44.893279	-25.3				a rule of ours
+single	Gondran	MaginotRails_1	6.720264 44.893202	-30.8				a rule of ours
+single	Gondran	MaginotRails_1	6.720572 44.893106	-36.9				a rule of ours
+single	Gondran	MaginotRails_1	6.720849 44.892992	-43.6				a rule of ours
+single	Gondran	MaginotRails_1	6.721313 44.892708	-58.2				a rule of ours
+single	Gondran	MaginotRails_1	6.721499 44.892539	-65.7				a rule of ours
+single	Gondran	MaginotRails_1	6.721655 44.892350	-73.0				a rule of ours
+single	Gondran	MaginotRails_1	6.721780 44.892144	-79.9				a rule of ours
+single	Gondran	MaginotRails_1	6.721875 44.891919	-86.2				a rule of ours
+single	Gondran	MaginotRails_1	6.721939 44.891675	-91.9				a rule of ours
+single	Gondran	MaginotRails_1	6.721973 44.891413	-96.9				a rule of ours
+single	Gondran	MaginotWire_1	6.719267 44.893162	-20.5				a rule of ours
+single	Gondran	MaginotWire_1	6.719635 44.893103	-25.3				a rule of ours
+single	Gondran	MaginotWire_1	6.720282 44.892930	-36.9				a rule of ours
+single	Gondran	MaginotWire_1	6.721490 44.891968	-79.9				a rule of ours
+single	Gondran	MaginotWire_1	6.721584 44.891742	-86.2				a rule of ours
+single	Gondran	MaginotWire_1	6.721649 44.891499	-91.9				a rule of ours
+single	Gordolon	MaginotTurretGun_1	7.309439 43.994346	-35.8				a rule of ours
+single	Gordolon	MaginotCasemateGun_1	7.310107 43.994108	-64.4				a rule of ours
+single	Gordolon	MaginotTurretGun_2	7.310776 43.993871	-35.8				a rule of ours
+single	Gordolon	MaginotTurretGun_2	7.308324 43.994741	-35.8				a rule of ours
+single	Gordolon	MaginotTurretMg_1	7.310219 43.994673	-35.8				a rule of ours
+single	Gordolon	MaginotCasemate_1	7.310888 43.994436	-35.8				a rule of ours
+single	Gordolon	MaginotCasemate_1	7.311556 43.993796	-35.8				a rule of ours
+single	Gordolon	MaginotCupola_1	7.309328 43.994989	-35.8				a rule of ours
+single	Gordolon	MaginotEntranceMen_1	7.311774 43.990093	79.9				a rule of ours
+single	Gordolon	MaginotEntranceStores_1	7.309541 43.987260	64.2				a rule of ours
+single	Grand-Hohékirkel	MaginotTurretGun_1	7.502797 49.052882	-34.8				a rule of ours
+single	Grand-Hohékirkel	MaginotCasemateGun_1	7.503644 49.053218	-63.5				a rule of ours
+single	Grand-Hohékirkel	MaginotTurretMg_1	7.504243 49.053629	-34.8				a rule of ours
+single	Grand-Hohékirkel	MaginotCasemate_1	7.503423 49.052491	-34.8				a rule of ours
+single	Grand-Hohékirkel	MaginotCasemate_1	7.502900 49.053446	-34.8				a rule of ours
+single	Grand-Hohékirkel	MaginotCupola_1	7.504387 49.052990	-34.8				a rule of ours
+single	Grand-Hohékirkel	MaginotEntranceMen_1	7.498174 49.048146	-0.9				a rule of ours
+single	Grand-Hohékirkel	MaginotEntranceStores_1	7.504942 49.047458	-195.8				a rule of ours
+single	Granges Communes	MaginotTurretMg_1	6.828749 44.337292	-80.1				a rule of ours
+single	Granges Communes	MaginotCasemate_1	6.829527 44.337877	-80.1				a rule of ours
+single	Granges Communes	MaginotCupola_1	6.830153 44.338231	-80.1				a rule of ours
+single	Granges Communes	MaginotRails_1	6.830663 44.338937	-50.8				a rule of ours
+single	Granges Communes	MaginotRails_1	6.830901 44.338770	-57.7				a rule of ours
+single	Granges Communes	MaginotRails_1	6.831361 44.338202	-82.2				a rule of ours
+single	Granges Communes	MaginotRails_1	6.831429 44.337991	-90.6				a rule of ours
+single	Granges Communes	MaginotRails_1	6.831455 44.337769	-98.6				a rule of ours
+single	Granges Communes	MaginotWire_1	6.830546 44.338677	-57.7				a rule of ours
+single	Hackenberg	MaginotTurretGun_1	6.361998 49.342252	-43.4				a rule of ours
+single	Hackenberg	MaginotTurretGun_1	6.364345 49.343620	-43.4				a rule of ours
+single	Hackenberg	MaginotTurretGun_2	6.362831 49.342759	-43.4				a rule of ours
+single	Hackenberg	MaginotTurretGun_1	6.361085 49.341994	-43.4				a rule of ours
+single	Hackenberg	MaginotCasemateGun_1	6.361629 49.341552	-72.1				a rule of ours
+single	Hackenberg	MaginotCasemateGun_1	6.363663 49.343265	-72.1				a rule of ours
+single	Hackenberg	MaginotTurretGun_2	6.361986 49.342899	-43.4				a rule of ours
+single	Hackenberg	MaginotTurretGun_2	6.363802 49.344063	-43.4				a rule of ours
+single	Hackenberg	MaginotTurretMg_1	6.363120 49.343707	-43.4				a rule of ours
+single	Hackenberg	MaginotCasemate_1	6.362542 49.341810	-43.4				a rule of ours
+single	Hackenberg	MaginotCasemate_1	6.365190 49.343480	-43.4				a rule of ours
+single	Hackenberg	MaginotCupola_1	6.363675 49.342618	-43.4				a rule of ours
+single	Hackenberg	MaginotEntranceMen_1	6.362544 49.337530	-15.3				a rule of ours
+single	Hackenberg	MaginotEntranceStores_1	6.362927 49.333304	-245.7				a rule of ours
+single	Hackenberg	MaginotRails_1	6.362299 49.344992	-10.1				a rule of ours
+single	Hackenberg	MaginotRails_1	6.362688 49.344987	-13.6				a rule of ours
+single	Hackenberg	MaginotRails_1	6.363062 49.344966	-17.3				a rule of ours
+single	Hackenberg	MaginotRails_1	6.363420 49.344931	-21.3				a rule of ours
+single	Hackenberg	MaginotRails_1	6.363763 49.344880	-25.6				a rule of ours
+single	Hackenberg	MaginotRails_1	6.364091 49.344815	-30.1				a rule of ours
+single	Hackenberg	MaginotRails_1	6.365964 49.343928	-62.7				a rule of ours
+single	Hackenberg	MaginotRails_1	6.366171 49.343740	-66.9				a rule of ours
+single	Hackenberg	MaginotRails_1	6.366363 49.343537	-70.8				a rule of ours
+single	Hackenberg	MaginotRails_1	6.366539 49.343319	-74.5				a rule of ours
+single	Hackenberg	MaginotRails_1	6.366701 49.343086	-77.9				a rule of ours
+single	Hackenberg	MaginotWire_1	6.362463 49.344760	-13.6				a rule of ours
+single	Hackenberg	MaginotWire_1	6.362836 49.344740	-17.3				a rule of ours
+single	Hackenberg	MaginotWire_1	6.363195 49.344705	-21.3				a rule of ours
+single	Hackenberg	MaginotWire_1	6.363538 49.344654	-25.6				a rule of ours
+single	Hackenberg	MaginotWire_1	6.363866 49.344588	-30.1				a rule of ours
+single	Hackenberg	MaginotWire_1	6.364179 49.344507	-34.7				a rule of ours
+single	Hackenberg	MaginotWire_1	6.365738 49.343701	-62.7				a rule of ours
+single	Hackenberg	MaginotWire_1	6.365945 49.343514	-66.9				a rule of ours
+single	Hackenberg	MaginotWire_1	6.366137 49.343311	-70.8				a rule of ours
+single	Hackenberg	MaginotWire_1	6.366314 49.343093	-74.5				a rule of ours
+single	Hackenberg	MaginotWire_1	6.366475 49.342860	-77.9				a rule of ours
+single	Haut-Poirier	MaginotTurretMg_1	7.167515 49.049784	-16.0				a rule of ours
+single	Haut-Poirier	MaginotCasemate_1	7.167332 49.050338	-16.0				a rule of ours
+single	Haut-Poirier	MaginotCupola_1	7.166698 49.049840	-16.0				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.165360 49.050747	24.6				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.165715 49.050893	19.3				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.166065 49.051006	13.2				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.166409 49.051088	6.3				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.166748 49.051137	-1.4				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.167082 49.051155	-9.6				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.167410 49.051140	-18.1				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.168670 49.050763	-48.4				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.168972 49.050588	-54.1				a rule of ours
+single	Haut-Poirier	MaginotRails_1	7.169269 49.050382	-59.0				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.165316 49.050479	24.6				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.165671 49.050625	19.3				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.166020 49.050738	13.2				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.166365 49.050820	6.3				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.166704 49.050870	-1.4				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.167037 49.050887	-9.6				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.167366 49.050873	-18.1				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.167689 49.050826	-26.6				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.168006 49.050748	-34.6				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.168319 49.050637	-41.9				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.168626 49.050495	-48.4				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.168928 49.050320	-54.1				a rule of ours
+single	Haut-Poirier	MaginotWire_1	7.169224 49.050114	-59.0				a rule of ours
+single	Hobling	MaginotTurretMg_1	6.415716 49.282319	-61.4				a rule of ours
+single	Hobling	MaginotCasemate_1	6.415022 49.282874	-61.4				a rule of ours
+single	Hobling	MaginotCupola_1	6.416531 49.282520	-61.4				a rule of ours
+single	Hobling	MaginotRails_1	6.415040 49.284131	-23.9				a rule of ours
+single	Hobling	MaginotRails_1	6.415429 49.284061	-28.4				a rule of ours
+single	Hobling	MaginotRails_1	6.415789 49.283974	-33.3				a rule of ours
+single	Hobling	MaginotRails_1	6.416119 49.283872	-38.7				a rule of ours
+single	Hobling	MaginotRails_1	6.416420 49.283755	-44.6				a rule of ours
+single	Hobling	MaginotRails_1	6.416690 49.283621	-50.9				a rule of ours
+single	Hobling	MaginotRails_1	6.416931 49.283471	-57.5				a rule of ours
+single	Hobling	MaginotRails_1	6.417141 49.283306	-64.1				a rule of ours
+single	Hobling	MaginotRails_1	6.417322 49.283125	-70.7				a rule of ours
+single	Hobling	MaginotRails_1	6.417473 49.282928	-77.1				a rule of ours
+single	Hobling	MaginotRails_1	6.417594 49.282715	-83.0				a rule of ours
+single	Hobling	MaginotRails_1	6.417685 49.282486	-88.5				a rule of ours
+single	Hobling	MaginotRails_1	6.417747 49.282241	-93.6				a rule of ours
+single	Hobling	MaginotRails_1	6.417778 49.281981	-98.1				a rule of ours
+single	Hobling	MaginotWire_1	6.414718 49.283961	-23.9				a rule of ours
+single	Hobling	MaginotWire_1	6.415108 49.283890	-28.4				a rule of ours
+single	Hobling	MaginotWire_1	6.415468 49.283804	-33.3				a rule of ours
+single	Hobling	MaginotWire_1	6.415798 49.283702	-38.7				a rule of ours
+single	Hobling	MaginotWire_1	6.416099 49.283584	-44.6				a rule of ours
+single	Hobling	MaginotWire_1	6.416369 49.283451	-50.9				a rule of ours
+single	Hobling	MaginotWire_1	6.416610 49.283301	-57.5				a rule of ours
+single	Hobling	MaginotWire_1	6.416820 49.283136	-64.1				a rule of ours
+single	Hobling	MaginotWire_1	6.417001 49.282954	-70.7				a rule of ours
+single	Hobling	MaginotWire_1	6.417152 49.282757	-77.1				a rule of ours
+single	Hobling	MaginotWire_1	6.417273 49.282544	-83.0				a rule of ours
+single	Hobling	MaginotWire_1	6.417364 49.282316	-88.5				a rule of ours
+single	Hobling	MaginotWire_1	6.417425 49.282071	-93.6				a rule of ours
+single	Hobling	MaginotWire_1	6.417457 49.281811	-98.1				a rule of ours
+single	Hobling	MaginotWire_1	6.417459 49.281534	-102.1				a rule of ours
+single	Hochwald	MaginotTurretGun_1	7.834526 48.985395	-23.2				a rule of ours
+single	Hochwald	MaginotTurretGun_1	7.833003 48.984344	-23.2				a rule of ours
+single	Hochwald	MaginotTurretGun_2	7.833532 48.985000	-23.2				a rule of ours
+single	Hochwald	MaginotTurretGun_1	7.832343 48.983340	-23.2				a rule of ours
+single	Hochwald	MaginotCasemateGun_1	7.835389 48.985442	5.5				a rule of ours
+single	Hochwald	MaginotCasemateGun_1	7.833071 48.983779	-51.8				a rule of ours
+single	Hochwald	MaginotCasemateGun_1	7.832669 48.984953	-51.8				a rule of ours
+single	Hochwald	MaginotTurretGun_2	7.831611 48.983642	-23.2				a rule of ours
+single	Hochwald	MaginotTurretMg_1	7.832206 48.984472	-23.2				a rule of ours
+single	Hochwald	MaginotCasemate_1	7.834263 48.984698	-23.2				a rule of ours
+single	Hochwald	MaginotCasemate_1	7.833729 48.985523	-23.2				a rule of ours
+single	Hochwald	MaginotCupola_1	7.831277 48.984250	-23.2				a rule of ours
+single	Hochwald	MaginotEntranceMen_1	7.828572 48.979319	48.4				a rule of ours
+single	Hochwald	MaginotEntranceStores_1	7.828046 48.977924	-3.7				a rule of ours
+single	Immerhof	MaginotTurretMg_1	6.134901 49.426729	-4.9				a rule of ours
+single	Immerhof	MaginotCasemate_1	6.134709 49.426175	-4.9				a rule of ours
+single	Immerhof	MaginotCupola_1	6.136001 49.426803	-4.9				a rule of ours
+single	Immerhof	MaginotRails_1	6.135663 49.427563	-14.3				a rule of ours
+single	Immerhof	MaginotRails_1	6.136000 49.427537	-20.6				a rule of ours
+single	Immerhof	MaginotWire_1	6.135041 49.427272	-1.1				a rule of ours
+single	Immerhof	MaginotWire_1	6.136041 49.427270	-20.6				a rule of ours
+single	Immerhof	MaginotWire_1	6.136382 49.427219	-26.6				a rule of ours
+single	Immerhof	MaginotWire_1	6.136727 49.427144	-32.1				a rule of ours
+single	Janus	MaginotTurretGun_1	6.746514 44.895241	-57.2				a rule of ours
+single	Janus	MaginotCasemateGun_1	6.747246 44.895477	-85.9				a rule of ours
+single	Janus	MaginotTurretGun_2	6.745766 44.894750	-57.2				a rule of ours
+single	Janus	MaginotTurretMg_1	6.747572 44.894959	-57.2				a rule of ours
+single	Janus	MaginotCasemate_1	6.746840 44.894723	-57.2				a rule of ours
+single	Janus	MaginotCasemate_1	6.746092 44.894233	-57.2				a rule of ours
+single	Janus	MaginotCupola_1	6.745019 44.894259	-57.2				a rule of ours
+single	Janus	MaginotEntranceMen_1	6.739699 44.890891	-15.8				a rule of ours
+single	Janus	MaginotEntranceStores_1	6.737424 44.888911	48.7				a rule of ours
+single	Janus	MaginotRails_1	6.746430 44.896501	-18.2				a rule of ours
+single	Janus	MaginotRails_1	6.746802 44.896453	-23.1				a rule of ours
+single	Janus	MaginotRails_1	6.747741 44.896192	-41.4				a rule of ours
+single	Janus	MaginotRails_1	6.747995 44.896066	-48.5				a rule of ours
+single	Janus	MaginotRails_1	6.748220 44.895921	-56.0				a rule of ours
+single	Janus	MaginotRails_1	6.748415 44.895756	-63.5				a rule of ours
+single	Janus	MaginotRails_1	6.748581 44.895573	-70.8				a rule of ours
+single	Janus	MaginotRails_1	6.748717 44.895370	-77.6				a rule of ours
+single	Janus	MaginotRails_1	6.748824 44.895147	-83.9				a rule of ours
+single	Janus	MaginotRails_1	6.748902 44.894906	-89.6				a rule of ours
+single	Janus	MaginotWire_1	6.746149 44.896318	-18.2				a rule of ours
+single	Janus	MaginotWire_1	6.746521 44.896269	-23.1				a rule of ours
+single	Janus	MaginotWire_1	6.746864 44.896201	-28.6				a rule of ours
+single	Janus	MaginotWire_1	6.747177 44.896114	-34.7				a rule of ours
+single	Janus	MaginotWire_1	6.747461 44.896008	-41.4				a rule of ours
+single	Janus	MaginotWire_1	6.747715 44.895882	-48.5				a rule of ours
+single	Janus	MaginotWire_1	6.747939 44.895737	-56.0				a rule of ours
+single	Janus	MaginotWire_1	6.748135 44.895572	-63.5				a rule of ours
+single	Janus	MaginotWire_1	6.748301 44.895389	-70.8				a rule of ours
+single	Janus	MaginotWire_1	6.748437 44.895186	-77.6				a rule of ours
+single	Janus	MaginotWire_1	6.748544 44.894963	-83.9				a rule of ours
+single	Janus	MaginotWire_1	6.748621 44.894722	-89.6				a rule of ours
+single	Kerfent	MaginotTurretMg_1	6.579829 49.127684	-52.1				a rule of ours
+single	Kerfent	MaginotCasemate_1	6.579097 49.127148	-52.1				a rule of ours
+single	Kerfent	MaginotCupola_1	6.580626 49.127461	-52.1				a rule of ours
+single	Kerfent	MaginotRails_1	6.579185 49.128665	-11.4				a rule of ours
+single	Kerfent	MaginotRails_1	6.579603 49.128649	-16.7				a rule of ours
+single	Kerfent	MaginotRails_1	6.580946 49.128342	-45.7				a rule of ours
+single	Kerfent	MaginotRails_1	6.581200 49.128205	-54.2				a rule of ours
+single	Kerfent	MaginotRails_1	6.581421 49.128044	-62.6				a rule of ours
+single	Kerfent	MaginotRails_1	6.581609 49.127859	-70.6				a rule of ours
+single	Kerfent	MaginotRails_1	6.581764 49.127650	-78.0				a rule of ours
+single	Kerfent	MaginotRails_1	6.581887 49.127417	-84.5				a rule of ours
+single	Kerfent	MaginotRails_1	6.581977 49.127159	-90.2				a rule of ours
+single	Kerfent	MaginotWire_1	6.578910 49.128464	-11.4				a rule of ours
+single	Kerfent	MaginotWire_1	6.579328 49.128447	-16.7				a rule of ours
+single	Kerfent	MaginotWire_1	6.579713 49.128407	-22.8				a rule of ours
+single	Kerfent	MaginotWire_1	6.580065 49.128342	-29.7				a rule of ours
+single	Kerfent	MaginotWire_1	6.580925 49.128003	-54.2				a rule of ours
+single	Kerfent	MaginotWire_1	6.581146 49.127842	-62.6				a rule of ours
+single	Kerfent	MaginotWire_1	6.581334 49.127657	-70.6				a rule of ours
+single	Kerfent	MaginotWire_1	6.581490 49.127448	-78.0				a rule of ours
+single	Kerfent	MaginotWire_1	6.581612 49.127215	-84.5				a rule of ours
+single	Kerfent	MaginotWire_1	6.581702 49.126958	-90.2				a rule of ours
+single	Kobenbusch	MaginotTurretGun_1	6.239472 49.435683	-18.4				a rule of ours
+single	Kobenbusch	MaginotCasemateGun_1	6.240218 49.435256	10.3				a rule of ours
+single	Kobenbusch	MaginotTurretMg_1	6.238613 49.435577	-18.4				a rule of ours
+single	Kobenbusch	MaginotCasemate_1	6.239321 49.434972	-18.4				a rule of ours
+single	Kobenbusch	MaginotCasemate_1	6.237754 49.435470	-18.4				a rule of ours
+single	Kobenbusch	MaginotCupola_1	6.240653 49.434675	-18.4				a rule of ours
+single	Kobenbusch	MaginotEntranceMen_1	6.236161 49.429270	-211.2				a rule of ours
+single	Kobenbusch	MaginotEntranceStores_1	6.236219 49.426911	-138.5				a rule of ours
+single	L'Agaisen	MaginotTurretGun_1	7.454968 43.887198	-90.9				a rule of ours
+single	L'Agaisen	MaginotCasemateGun_1	7.453736 43.887062	-119.6				a rule of ours
+single	L'Agaisen	MaginotTurretGun_2	7.456234 43.887156	-90.9				a rule of ours
+single	L'Agaisen	MaginotTurretMg_1	7.453067 43.886624	-90.9				a rule of ours
+single	L'Agaisen	MaginotCasemate_1	7.454088 43.886555	-90.9				a rule of ours
+single	L'Agaisen	MaginotCasemate_1	7.453877 43.887623	-90.9				a rule of ours
+single	L'Agaisen	MaginotCupola_1	7.455636 43.887635	-90.9				a rule of ours
+single	L'Agaisen	MaginotEntranceMen_1	7.448054 43.887799	-125.8				a rule of ours
+single	L'Agaisen	MaginotEntranceStores_1	7.446787 43.886567	-61.8				a rule of ours
+single	L'Agaisen	MaginotRails_1	7.457326 43.887021	-102.7				a rule of ours
+single	L'Agaisen	MaginotWire_1	7.456957 43.886981	-102.7				a rule of ours
+single	La Béole	MaginotTurretMg_1	7.469684 43.991770	-56.0				a rule of ours
+single	La Béole	MaginotCasemate_1	7.472502 43.991721	-56.0				a rule of ours
+single	La Béole	MaginotCupola_1	7.470400 43.992012	-56.0				a rule of ours
+single	La Béole	MaginotRails_1	7.473448 43.991824	-79.5				a rule of ours
+single	La Béole	MaginotRails_1	7.473549 43.991597	-83.4				a rule of ours
+single	La Béole	MaginotRails_1	7.473630 43.991357	-87.0				a rule of ours
+single	La Béole	MaginotRails_1	7.473694 43.991104	-90.4				a rule of ours
+single	La Béole	MaginotWire_1	7.473057 43.991853	-75.3				a rule of ours
+single	La Béole	MaginotWire_1	7.473175 43.991638	-79.5				a rule of ours
+single	La Béole	MaginotWire_1	7.473275 43.991410	-83.4				a rule of ours
+single	La Béole	MaginotWire_1	7.473357 43.991171	-87.0				a rule of ours
+single	La Béole	MaginotWire_1	7.473420 43.990918	-90.4				a rule of ours
+single	La Déa	MaginotTurretMg_1	7.455885 43.951605	-84.4				a rule of ours
+single	La Déa	MaginotCasemate_1	7.454910 43.952158	-84.4				a rule of ours
+single	La Déa	MaginotCupola_1	7.456734 43.951400	-84.4				a rule of ours
+single	La Déa	MaginotWire_1	7.456910 43.950206	-124.1				a rule of ours
+single	La Ferté	MaginotTurretMg_1	5.232288 49.584448	-51.3				a rule of ours
+single	La Ferté	MaginotCasemate_1	5.233247 49.584633	-51.3				a rule of ours
+single	La Ferté	MaginotCupola_1	5.231472 49.584654	-51.3				a rule of ours
+single	La Ferté	MaginotRails_1	5.231295 49.586025	-13.8				a rule of ours
+single	La Ferté	MaginotRails_1	5.231702 49.586005	-18.3				a rule of ours
+single	La Ferté	MaginotRails_1	5.232083 49.585965	-23.2				a rule of ours
+single	La Ferté	MaginotRails_1	5.232440 49.585907	-28.6				a rule of ours
+single	La Ferté	MaginotRails_1	5.232772 49.585829	-34.5				a rule of ours
+single	La Ferté	MaginotRails_1	5.234241 49.584956	-72.9				a rule of ours
+single	La Ferté	MaginotRails_1	5.234399 49.584743	-78.4				a rule of ours
+single	La Ferté	MaginotRails_1	5.234532 49.584511	-83.5				a rule of ours
+single	La Ferté	MaginotRails_1	5.234640 49.584260	-88.0				a rule of ours
+single	La Ferté	MaginotRails_1	5.234723 49.583989	-92.0				a rule of ours
+single	La Ferté	MaginotWire_1	5.231028 49.585818	-13.8				a rule of ours
+single	La Ferté	MaginotWire_1	5.231435 49.585798	-18.3				a rule of ours
+single	La Ferté	MaginotWire_1	5.231816 49.585758	-23.2				a rule of ours
+single	La Ferté	MaginotWire_1	5.232173 49.585700	-28.6				a rule of ours
+single	La Ferté	MaginotWire_1	5.232504 49.585622	-34.5				a rule of ours
+single	La Ferté	MaginotWire_1	5.233791 49.584942	-67.0				a rule of ours
+single	La Ferté	MaginotWire_1	5.233974 49.584749	-72.9				a rule of ours
+single	La Ferté	MaginotWire_1	5.234132 49.584536	-78.4				a rule of ours
+single	La Ferté	MaginotWire_1	5.234265 49.584304	-83.5				a rule of ours
+single	La Ferté	MaginotWire_1	5.234373 49.584053	-88.0				a rule of ours
+single	La Ferté	MaginotWire_1	5.234456 49.583782	-92.0				a rule of ours
+single	La Moutière	MaginotTurretMg_1	6.797968 44.316341	-78.2				a rule of ours
+single	La Moutière	MaginotCasemate_1	6.798009 44.315773	-78.2				a rule of ours
+single	La Moutière	MaginotCupola_1	6.797218 44.315738	-78.2				a rule of ours
+single	La Moutière	MaginotRails_1	6.798691 44.316898	-55.8				a rule of ours
+single	La Moutière	MaginotRails_1	6.798895 44.316724	-63.5				a rule of ours
+single	La Moutière	MaginotRails_1	6.799057 44.316539	-71.8				a rule of ours
+single	La Moutière	MaginotRails_1	6.799177 44.316342	-80.3				a rule of ours
+single	La Moutière	MaginotRails_1	6.799255 44.316133	-88.7				a rule of ours
+single	La Moutière	MaginotWire_1	6.798341 44.316797	-55.8				a rule of ours
+single	La Moutière	MaginotWire_1	6.798544 44.316623	-63.5				a rule of ours
+single	La Moutière	MaginotWire_1	6.798706 44.316438	-71.8				a rule of ours
+single	La Moutière	MaginotWire_1	6.798827 44.316241	-80.3				a rule of ours
+single	La Moutière	MaginotWire_1	6.798905 44.316032	-88.7				a rule of ours
+single	La Salmagne	MaginotTurretMg_1	4.021232 50.324313	-37.9				a rule of ours
+single	La Salmagne	MaginotCasemate_1	4.020867 50.323827	-37.9				a rule of ours
+single	La Salmagne	MaginotCupola_1	4.020348 50.324381	-37.9				a rule of ours
+single	La Salmagne	MaginotRails_1	4.019280 50.325202	2.8				a rule of ours
+single	La Salmagne	MaginotRails_1	4.019699 50.325263	-2.5				a rule of ours
+single	La Salmagne	MaginotRails_1	4.020097 50.325294	-8.6				a rule of ours
+single	La Salmagne	MaginotRails_1	4.020473 50.325296	-15.6				a rule of ours
+single	La Salmagne	MaginotRails_1	4.020827 50.325270	-23.2				a rule of ours
+single	La Salmagne	MaginotRails_1	4.021159 50.325214	-31.5				a rule of ours
+single	La Salmagne	MaginotRails_1	4.021470 50.325129	-40.0				a rule of ours
+single	La Salmagne	MaginotRails_1	4.021759 50.325016	-48.5				a rule of ours
+single	La Salmagne	MaginotRails_1	4.022026 50.324873	-56.5				a rule of ours
+single	La Salmagne	MaginotRails_1	4.022271 50.324701	-63.8				a rule of ours
+single	La Salmagne	MaginotRails_1	4.022495 50.324500	-70.3				a rule of ours
+single	La Salmagne	MaginotRails_1	4.022696 50.324271	-76.0				a rule of ours
+single	La Salmagne	MaginotRails_1	4.022876 50.324012	-80.9				a rule of ours
+single	La Salmagne	MaginotWire_1	4.019098 50.324959	2.8				a rule of ours
+single	La Salmagne	MaginotWire_1	4.019517 50.325020	-2.5				a rule of ours
+single	La Salmagne	MaginotWire_1	4.019915 50.325051	-8.6				a rule of ours
+single	La Salmagne	MaginotWire_1	4.020291 50.325054	-15.6				a rule of ours
+single	La Salmagne	MaginotWire_1	4.020645 50.325027	-23.2				a rule of ours
+single	La Salmagne	MaginotWire_1	4.020977 50.324971	-31.5				a rule of ours
+single	La Salmagne	MaginotWire_1	4.021288 50.324886	-40.0				a rule of ours
+single	La Salmagne	MaginotWire_1	4.021577 50.324773	-48.5				a rule of ours
+single	La Salmagne	MaginotWire_1	4.021844 50.324630	-56.5				a rule of ours
+single	La Salmagne	MaginotWire_1	4.022089 50.324458	-63.8				a rule of ours
+single	La Salmagne	MaginotWire_1	4.022312 50.324257	-70.3				a rule of ours
+single	La Salmagne	MaginotWire_1	4.022514 50.324028	-76.0				a rule of ours
+single	La Salmagne	MaginotWire_1	4.022694 50.323769	-80.9				a rule of ours
+single	La Séréna	MaginotTurretMg_1	7.159093 44.056566	-34.5				a rule of ours
+single	La Séréna	MaginotCasemate_1	7.159187 44.057132	-34.5				a rule of ours
+single	La Séréna	MaginotCupola_1	7.159280 44.057698	-34.5				a rule of ours
+single	Latiremont	MaginotTurretGun_1	5.741074 49.463060	-21.7				a rule of ours
+single	Latiremont	MaginotCasemateGun_1	5.741681 49.462255	-50.4				a rule of ours
+single	Latiremont	MaginotCasemateGun_1	5.741889 49.462961	-50.4				a rule of ours
+single	Latiremont	MaginotTurretGun_2	5.740918 49.462531	-21.7				a rule of ours
+single	Latiremont	MaginotTurretMg_1	5.740207 49.462982	-21.7				a rule of ours
+single	Latiremont	MaginotCasemate_1	5.742548 49.462333	-21.7				a rule of ours
+single	Latiremont	MaginotCasemate_1	5.743519 49.462763	-21.7				a rule of ours
+single	Latiremont	MaginotCupola_1	5.743363 49.462234	-21.7				a rule of ours
+single	Latiremont	MaginotEntranceMen_1	5.739904 49.457175	-52.8				a rule of ours
+single	Latiremont	MaginotEntranceStores_1	5.737679 49.457262	-12.6				a rule of ours
+single	Latiremont	MaginotRails_1	5.738861 49.463571	7.3				a rule of ours
+single	Latiremont	MaginotRails_1	5.739220 49.463643	4.6				a rule of ours
+single	Latiremont	MaginotRails_1	5.739575 49.463702	1.9				a rule of ours
+single	Latiremont	MaginotRails_1	5.739926 49.463749	-1.0				a rule of ours
+single	Latiremont	MaginotRails_1	5.740274 49.463783	-4.0				a rule of ours
+single	Latiremont	MaginotRails_1	5.740618 49.463805	-7.0				a rule of ours
+single	Latiremont	MaginotRails_1	5.740959 49.463815	-10.2				a rule of ours
+single	Latiremont	MaginotRails_1	5.741296 49.463813	-13.4				a rule of ours
+single	Latiremont	MaginotRails_1	5.741629 49.463798	-16.7				a rule of ours
+single	Latiremont	MaginotRails_1	5.741959 49.463771	-20.1				a rule of ours
+single	Latiremont	MaginotRails_1	5.742285 49.463731	-23.4				a rule of ours
+single	Latiremont	MaginotRails_1	5.742607 49.463679	-26.7				a rule of ours
+single	Latiremont	MaginotRails_1	5.742926 49.463615	-30.0				a rule of ours
+single	Latiremont	MaginotRails_1	5.743241 49.463539	-33.3				a rule of ours
+single	Latiremont	MaginotRails_1	5.743553 49.463450	-36.5				a rule of ours
+single	Latiremont	MaginotRails_1	5.743860 49.463349	-39.5				a rule of ours
+single	Latiremont	MaginotRails_1	5.744165 49.463235	-42.5				a rule of ours
+single	Latiremont	MaginotRails_1	5.744465 49.463109	-45.4				a rule of ours
+single	Latiremont	MaginotRails_1	5.744762 49.462971	-48.1				a rule of ours
+single	Latiremont	MaginotRails_1	5.745056 49.462820	-50.7				a rule of ours
+single	Latiremont	MaginotWire_1	5.738783 49.463307	7.3				a rule of ours
+single	Latiremont	MaginotWire_1	5.739142 49.463378	4.6				a rule of ours
+single	Latiremont	MaginotWire_1	5.739497 49.463437	1.9				a rule of ours
+single	Latiremont	MaginotWire_1	5.739848 49.463484	-1.0				a rule of ours
+single	Latiremont	MaginotWire_1	5.740196 49.463519	-4.0				a rule of ours
+single	Latiremont	MaginotWire_1	5.740540 49.463541	-7.0				a rule of ours
+single	Latiremont	MaginotWire_1	5.740881 49.463551	-10.2				a rule of ours
+single	Latiremont	MaginotWire_1	5.741218 49.463548	-13.4				a rule of ours
+single	Latiremont	MaginotWire_1	5.741551 49.463534	-16.7				a rule of ours
+single	Latiremont	MaginotWire_1	5.741881 49.463506	-20.1				a rule of ours
+single	Latiremont	MaginotWire_1	5.742207 49.463467	-23.4				a rule of ours
+single	Latiremont	MaginotWire_1	5.742529 49.463415	-26.7				a rule of ours
+single	Latiremont	MaginotWire_1	5.742848 49.463351	-30.0				a rule of ours
+single	Latiremont	MaginotWire_1	5.743163 49.463274	-33.3				a rule of ours
+single	Latiremont	MaginotWire_1	5.743475 49.463185	-36.5				a rule of ours
+single	Latiremont	MaginotWire_1	5.743783 49.463084	-39.5				a rule of ours
+single	Latiremont	MaginotWire_1	5.744087 49.462971	-42.5				a rule of ours
+single	Latiremont	MaginotWire_1	5.744387 49.462845	-45.4				a rule of ours
+single	Latiremont	MaginotWire_1	5.744684 49.462706	-48.1				a rule of ours
+single	Latiremont	MaginotWire_1	5.744978 49.462556	-50.7				a rule of ours
+single	Laudrefang	MaginotTurretMg_1	6.647660 49.087886	-39.9				a rule of ours
+single	Laudrefang	MaginotCasemate_1	6.647081 49.088307	-39.9				a rule of ours
+single	Laudrefang	MaginotCupola_1	6.648307 49.088266	-39.9				a rule of ours
+single	Laudrefang	MaginotRails_1	6.646269 49.089329	-0.9				a rule of ours
+single	Laudrefang	MaginotRails_1	6.646676 49.089362	-5.8				a rule of ours
+single	Laudrefang	MaginotRails_1	6.647062 49.089371	-11.2				a rule of ours
+single	Laudrefang	MaginotRails_1	6.647427 49.089355	-17.3				a rule of ours
+single	Laudrefang	MaginotRails_1	6.647770 49.089315	-24.0				a rule of ours
+single	Laudrefang	MaginotRails_1	6.648092 49.089250	-31.2				a rule of ours
+single	Laudrefang	MaginotRails_1	6.648392 49.089160	-38.7				a rule of ours
+single	Laudrefang	MaginotRails_1	6.648671 49.089046	-46.2				a rule of ours
+single	Laudrefang	MaginotRails_1	6.648928 49.088907	-53.4				a rule of ours
+single	Laudrefang	MaginotRails_1	6.649893 49.087844	-81.8				a rule of ours
+single	Laudrefang	MaginotWire_1	6.646065 49.089094	-0.9				a rule of ours
+single	Laudrefang	MaginotWire_1	6.646472 49.089128	-5.8				a rule of ours
+single	Laudrefang	MaginotWire_1	6.646858 49.089137	-11.2				a rule of ours
+single	Laudrefang	MaginotWire_1	6.647223 49.089121	-17.3				a rule of ours
+single	Laudrefang	MaginotWire_1	6.647566 49.089080	-24.0				a rule of ours
+single	Laudrefang	MaginotWire_1	6.647887 49.089016	-31.2				a rule of ours
+single	Laudrefang	MaginotWire_1	6.648188 49.088926	-38.7				a rule of ours
+single	Laudrefang	MaginotWire_1	6.649367 49.088109	-72.3				a rule of ours
+single	Laudrefang	MaginotWire_1	6.649539 49.087872	-77.4				a rule of ours
+single	Laudrefang	MaginotWire_1	6.649689 49.087610	-81.8				a rule of ours
+single	Le Lavoir	MaginotTurretGun_1	6.656067 45.151860	-154.4				a rule of ours
+single	Le Lavoir	MaginotCasemateGun_1	6.654674 45.151373	-183.1				a rule of ours
+single	Le Lavoir	MaginotCasemateGun_1	6.655444 45.151543	-183.1				a rule of ours
+single	Le Lavoir	MaginotTurretGun_2	6.654025 45.151705	-154.4				a rule of ours
+single	Le Lavoir	MaginotTurretGun_2	6.655002 45.151981	-154.4				a rule of ours
+single	Le Lavoir	MaginotTurretMg_1	6.654198 45.150911	-154.4				a rule of ours
+single	Le Lavoir	MaginotCasemate_1	6.655625 45.152297	-154.4				a rule of ours
+single	Le Lavoir	MaginotCasemate_1	6.654353 45.152313	-154.4				a rule of ours
+single	Le Lavoir	MaginotCupola_1	6.654829 45.152775	-154.4				a rule of ours
+single	Le Lavoir	MaginotEntranceMen_1	6.650068 45.156090	-136.1				a rule of ours
+single	Le Lavoir	MaginotEntranceStores_1	6.650992 45.157662	-135.8				a rule of ours
+single	Le Lavoir	MaginotRails_1	6.653459 45.150151	175.0				a rule of ours
+single	Le Lavoir	MaginotRails_1	6.653098 45.150135	171.9				a rule of ours
+single	Le Lavoir	MaginotWire_1	6.653918 45.150443	-178.1				a rule of ours
+single	Le Lavoir	MaginotWire_1	6.653584 45.150400	178.4				a rule of ours
+single	Le Lavoir	MaginotWire_1	6.653238 45.150370	175.0				a rule of ours
+single	Le Lavoir	MaginotWire_1	6.652878 45.150353	171.9				a rule of ours
+single	Lembach	MaginotTurretMg_1	7.773389 48.997890	-19.2				a rule of ours
+single	Lembach	MaginotCasemate_1	7.774468 48.997770	-19.2				a rule of ours
+single	Lembach	MaginotCupola_1	7.775278 48.997680	-19.2				a rule of ours
+single	Lembach	MaginotRails_1	7.771999 48.998302	15.4				a rule of ours
+single	Lembach	MaginotRails_1	7.772359 48.998403	11.7				a rule of ours
+single	Lembach	MaginotRails_1	7.772713 48.998484	7.6				a rule of ours
+single	Lembach	MaginotRails_1	7.773063 48.998545	3.2				a rule of ours
+single	Lembach	MaginotRails_1	7.773407 48.998587	-1.5				a rule of ours
+single	Lembach	MaginotRails_1	7.773746 48.998608	-6.5				a rule of ours
+single	Lembach	MaginotRails_1	7.774080 48.998610	-11.7				a rule of ours
+single	Lembach	MaginotRails_1	7.774408 48.998592	-16.9				a rule of ours
+single	Lembach	MaginotRails_1	7.774731 48.998555	-22.3				a rule of ours
+single	Lembach	MaginotRails_1	7.775049 48.998497	-27.6				a rule of ours
+single	Lembach	MaginotRails_1	7.775362 48.998420	-32.7				a rule of ours
+single	Lembach	MaginotRails_1	7.775670 48.998323	-37.6				a rule of ours
+single	Lembach	MaginotRails_1	7.775972 48.998206	-42.3				a rule of ours
+single	Lembach	MaginotRails_1	7.776269 48.998070	-46.6				a rule of ours
+single	Lembach	MaginotRails_1	7.776561 48.997913	-50.7				a rule of ours
+single	Lembach	MaginotRails_1	7.776848 48.997737	-54.4				a rule of ours
+single	Lembach	MaginotWire_1	7.771928 48.998037	15.4				a rule of ours
+single	Lembach	MaginotWire_1	7.772288 48.998138	11.7				a rule of ours
+single	Lembach	MaginotWire_1	7.772643 48.998219	7.6				a rule of ours
+single	Lembach	MaginotWire_1	7.772992 48.998280	3.2				a rule of ours
+single	Lembach	MaginotWire_1	7.773337 48.998321	-1.5				a rule of ours
+single	Lembach	MaginotWire_1	7.773676 48.998343	-6.5				a rule of ours
+single	Lembach	MaginotWire_1	7.774009 48.998345	-11.7				a rule of ours
+single	Lembach	MaginotWire_1	7.774338 48.998327	-16.9				a rule of ours
+single	Lembach	MaginotWire_1	7.774661 48.998289	-22.3				a rule of ours
+single	Lembach	MaginotWire_1	7.774979 48.998232	-27.6				a rule of ours
+single	Lembach	MaginotWire_1	7.775292 48.998155	-32.7				a rule of ours
+single	Lembach	MaginotWire_1	7.775600 48.998058	-37.6				a rule of ours
+single	Lembach	MaginotWire_1	7.775902 48.997941	-42.3				a rule of ours
+single	Lembach	MaginotWire_1	7.776199 48.997804	-46.6				a rule of ours
+single	Lembach	MaginotWire_1	7.776491 48.997648	-50.7				a rule of ours
+single	Les Aittes	MaginotTurretMg_1	6.745361 44.875240	-54.5				a rule of ours
+single	Les Aittes	MaginotCasemate_1	6.745897 44.875626	-54.5				a rule of ours
+single	Les Aittes	MaginotCupola_1	6.745001 44.875746	-54.5				a rule of ours
+single	Les Rochilles	MaginotTurretMg_1	6.472492 45.084214	-102.6				a rule of ours
+single	Les Rochilles	MaginotCasemate_1	6.471754 45.084594	-102.6				a rule of ours
+single	Les Rochilles	MaginotCupola_1	6.471027 45.085153	-102.6				a rule of ours
+single	Les Rochilles	MaginotRails_1	6.473578 45.085194	-85.8				a rule of ours
+single	Les Rochilles	MaginotRails_1	6.473638 45.084976	-92.1				a rule of ours
+single	Les Rochilles	MaginotRails_1	6.473251 45.083690	-129.7				a rule of ours
+single	Les Rochilles	MaginotRails_1	6.473063 45.083479	-134.8				a rule of ours
+single	Les Rochilles	MaginotWire_1	6.473197 45.085204	-85.8				a rule of ours
+single	Les Rochilles	MaginotWire_1	6.473023 45.083912	-124.2				a rule of ours
+single	Les Rochilles	MaginotWire_1	6.472870 45.083700	-129.7				a rule of ours
+single	Les Rochilles	MaginotWire_1	6.472458 45.083279	-139.3				a rule of ours
+single	Les Sarts	MaginotTurretMg_1	3.972015 50.319498	-24.4				a rule of ours
+single	Les Sarts	MaginotCasemate_1	3.973276 50.318963	-24.4				a rule of ours
+single	Les Sarts	MaginotCupola_1	3.972743 50.319950	-24.4				a rule of ours
+single	Les Sarts	MaginotRails_1	3.970789 50.320478	13.0				a rule of ours
+single	Les Sarts	MaginotRails_1	3.971169 50.320583	8.6				a rule of ours
+single	Les Sarts	MaginotRails_1	3.971542 50.320663	3.6				a rule of ours
+single	Les Sarts	MaginotRails_1	3.971906 50.320719	-1.8				a rule of ours
+single	Les Sarts	MaginotRails_1	3.972262 50.320750	-7.7				a rule of ours
+single	Les Sarts	MaginotRails_1	3.972610 50.320757	-14.0				a rule of ours
+single	Les Sarts	MaginotRails_1	3.972949 50.320740	-20.5				a rule of ours
+single	Les Sarts	MaginotRails_1	3.973281 50.320698	-27.2				a rule of ours
+single	Les Sarts	MaginotRails_1	3.973604 50.320631	-33.8				a rule of ours
+single	Les Sarts	MaginotRails_1	3.973919 50.320540	-40.1				a rule of ours
+single	Les Sarts	MaginotRails_1	3.974226 50.320425	-46.1				a rule of ours
+single	Les Sarts	MaginotRails_1	3.974525 50.320285	-51.6				a rule of ours
+single	Les Sarts	MaginotRails_1	3.974815 50.320121	-56.6				a rule of ours
+single	Les Sarts	MaginotRails_1	3.975097 50.319932	-61.1				a rule of ours
+single	Les Sarts	MaginotRails_1	3.975371 50.319718	-65.2				a rule of ours
+single	Les Sarts	MaginotWire_1	3.970701 50.320215	13.0				a rule of ours
+single	Les Sarts	MaginotWire_1	3.971081 50.320320	8.6				a rule of ours
+single	Les Sarts	MaginotWire_1	3.971454 50.320400	3.6				a rule of ours
+single	Les Sarts	MaginotWire_1	3.971818 50.320456	-1.8				a rule of ours
+single	Les Sarts	MaginotWire_1	3.972174 50.320487	-7.7				a rule of ours
+single	Les Sarts	MaginotWire_1	3.972522 50.320494	-14.0				a rule of ours
+single	Les Sarts	MaginotWire_1	3.972861 50.320477	-20.5				a rule of ours
+single	Les Sarts	MaginotWire_1	3.973193 50.320435	-27.2				a rule of ours
+single	Les Sarts	MaginotWire_1	3.973516 50.320368	-33.8				a rule of ours
+single	Les Sarts	MaginotWire_1	3.973831 50.320277	-40.1				a rule of ours
+single	Les Sarts	MaginotWire_1	3.974138 50.320162	-46.1				a rule of ours
+single	Les Sarts	MaginotWire_1	3.974436 50.320022	-51.6				a rule of ours
+single	Les Sarts	MaginotWire_1	3.974727 50.319858	-56.6				a rule of ours
+single	Les Sarts	MaginotWire_1	3.975009 50.319669	-61.1				a rule of ours
+single	Les Sarts	MaginotWire_1	3.975283 50.319455	-65.2				a rule of ours
+single	Mauvais-Bois	MaginotTurretMg_1	5.797821 49.466534	-26.8				a rule of ours
+single	Mauvais-Bois	MaginotCasemate_1	5.796757 49.466727	-26.8				a rule of ours
+single	Mauvais-Bois	MaginotCupola_1	5.797594 49.466016	-26.8				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.795433 49.467245	12.2				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.795820 49.467341	7.4				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.796195 49.467410	1.9				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.796558 49.467452	-4.2				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.796909 49.467466	-10.9				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.797248 49.467454	-18.1				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.797575 49.467414	-25.5				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.797890 49.467346	-33.0				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.798194 49.467252	-40.3				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.798485 49.467131	-47.2				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.798765 49.466982	-53.5				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.799032 49.466806	-59.2				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.799288 49.466603	-64.2				a rule of ours
+single	Mauvais-Bois	MaginotRails_1	5.799532 49.466372	-68.7				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.795319 49.466986	12.2				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.795706 49.467082	7.4				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.796081 49.467151	1.9				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.796444 49.467193	-4.2				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.796795 49.467207	-10.9				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.797134 49.467194	-18.1				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.797462 49.467155	-25.5				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.797777 49.467087	-33.0				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.798080 49.466993	-40.3				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.798372 49.466872	-47.2				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.798651 49.466723	-53.5				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.798919 49.466547	-59.2				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.799174 49.466344	-64.2				a rule of ours
+single	Mauvais-Bois	MaginotWire_1	5.799418 49.466113	-68.7				a rule of ours
+single	Michelsberg	MaginotTurretGun_1	6.417839 49.302225	-59.5				a rule of ours
+single	Michelsberg	MaginotCasemateGun_1	6.418369 49.303473	-88.2				a rule of ours
+single	Michelsberg	MaginotTurretGun_2	6.416938 49.302901	-59.5				a rule of ours
+single	Michelsberg	MaginotTurretMg_1	6.418284 49.302714	-59.5				a rule of ours
+single	Michelsberg	MaginotCasemate_1	6.418589 49.301937	-59.5				a rule of ours
+single	Michelsberg	MaginotCasemate_1	6.419327 49.303303	-59.5				a rule of ours
+single	Michelsberg	MaginotCupola_1	6.419034 49.302426	-59.5				a rule of ours
+single	Michelsberg	MaginotEntranceMen_1	6.414702 49.297721	-85.4				a rule of ours
+single	Michelsberg	MaginotEntranceStores_1	6.411693 49.300526	-64.8				a rule of ours
+single	Michelsberg	MaginotRails_1	6.417923 49.304739	-26.2				a rule of ours
+single	Michelsberg	MaginotRails_1	6.418293 49.304664	-29.7				a rule of ours
+single	Michelsberg	MaginotRails_1	6.418642 49.304577	-33.4				a rule of ours
+single	Michelsberg	MaginotRails_1	6.418971 49.304478	-37.4				a rule of ours
+single	Michelsberg	MaginotRails_1	6.419278 49.304367	-41.7				a rule of ours
+single	Michelsberg	MaginotRails_1	6.419565 49.304245	-46.1				a rule of ours
+single	Michelsberg	MaginotRails_1	6.419830 49.304110	-50.8				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420075 49.303964	-55.5				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420298 49.303805	-60.3				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420500 49.303635	-65.1				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420682 49.303453	-69.8				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420842 49.303259	-74.4				a rule of ours
+single	Michelsberg	MaginotRails_1	6.420981 49.303053	-78.8				a rule of ours
+single	Michelsberg	MaginotRails_1	6.421100 49.302836	-83.0				a rule of ours
+single	Michelsberg	MaginotRails_1	6.421197 49.302606	-86.9				a rule of ours
+single	Michelsberg	MaginotRails_1	6.421273 49.302364	-90.6				a rule of ours
+single	Michelsberg	MaginotRails_1	6.421329 49.302111	-94.0				a rule of ours
+single	Michelsberg	MaginotWire_1	6.417610 49.304562	-26.2				a rule of ours
+single	Michelsberg	MaginotWire_1	6.417980 49.304487	-29.7				a rule of ours
+single	Michelsberg	MaginotWire_1	6.418330 49.304400	-33.4				a rule of ours
+single	Michelsberg	MaginotWire_1	6.418658 49.304301	-37.4				a rule of ours
+single	Michelsberg	MaginotWire_1	6.418966 49.304190	-41.7				a rule of ours
+single	Michelsberg	MaginotWire_1	6.419252 49.304068	-46.1				a rule of ours
+single	Michelsberg	MaginotWire_1	6.419518 49.303933	-50.8				a rule of ours
+single	Michelsberg	MaginotWire_1	6.419762 49.303787	-55.5				a rule of ours
+single	Michelsberg	MaginotWire_1	6.419985 49.303629	-60.3				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420188 49.303458	-65.1				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420369 49.303276	-69.8				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420529 49.303082	-74.4				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420669 49.302876	-78.8				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420787 49.302659	-83.0				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420884 49.302429	-86.9				a rule of ours
+single	Michelsberg	MaginotWire_1	6.420961 49.302188	-90.6				a rule of ours
+single	Michelsberg	MaginotWire_1	6.421016 49.301934	-94.0				a rule of ours
+single	Molvange	MaginotTurretGun_1	6.086868 49.411948	-9.3				a rule of ours
+single	Molvange	MaginotTurretGun_1	6.086039 49.411933	-9.3				a rule of ours
+single	Molvange	MaginotCasemateGun_1	6.087697 49.411963	19.3				a rule of ours
+single	Molvange	MaginotCasemateGun_1	6.087163 49.411415	19.3				a rule of ours
+single	Molvange	MaginotTurretGun_2	6.086335 49.411400	-9.3				a rule of ours
+single	Molvange	MaginotTurretMg_1	6.085211 49.411919	-9.3				a rule of ours
+single	Molvange	MaginotCasemate_1	6.085506 49.411386	-9.3				a rule of ours
+single	Molvange	MaginotCasemate_1	6.084376 49.412083	-9.3				a rule of ours
+single	Molvange	MaginotCupola_1	6.087767 49.409990	-9.3				a rule of ours
+single	Molvange	MaginotEntranceMen_1	6.086479 49.403508	44.9				a rule of ours
+single	Molvange	MaginotEntranceStores_1	6.088084 49.404971	44.3				a rule of ours
+single	Molvange	MaginotRails_1	6.082876 49.412296	19.7				a rule of ours
+single	Molvange	MaginotRails_1	6.083203 49.412415	17.0				a rule of ours
+single	Molvange	MaginotRails_1	6.083531 49.412521	14.3				a rule of ours
+single	Molvange	MaginotRails_1	6.083859 49.412615	11.4				a rule of ours
+single	Molvange	MaginotRails_1	6.084188 49.412696	8.5				a rule of ours
+single	Molvange	MaginotRails_1	6.084517 49.412765	5.4				a rule of ours
+single	Molvange	MaginotRails_1	6.084847 49.412821	2.2				a rule of ours
+single	Molvange	MaginotRails_1	6.085177 49.412864	-1.0				a rule of ours
+single	Molvange	MaginotRails_1	6.085508 49.412895	-4.3				a rule of ours
+single	Molvange	MaginotRails_1	6.085839 49.412914	-7.7				a rule of ours
+single	Molvange	MaginotRails_1	6.086170 49.412919	-11.0				a rule of ours
+single	Molvange	MaginotRails_1	6.086502 49.412913	-14.3				a rule of ours
+single	Molvange	MaginotRails_1	6.086834 49.412894	-17.6				a rule of ours
+single	Molvange	MaginotRails_1	6.087167 49.412862	-20.9				a rule of ours
+single	Molvange	MaginotRails_1	6.087500 49.412817	-24.0				a rule of ours
+single	Molvange	MaginotRails_1	6.087834 49.412761	-27.1				a rule of ours
+single	Molvange	MaginotWire_1	6.082885 49.412027	19.7				a rule of ours
+single	Molvange	MaginotWire_1	6.083213 49.412146	17.0				a rule of ours
+single	Molvange	MaginotWire_1	6.083541 49.412252	14.3				a rule of ours
+single	Molvange	MaginotWire_1	6.083869 49.412346	11.4				a rule of ours
+single	Molvange	MaginotWire_1	6.084198 49.412427	8.5				a rule of ours
+single	Molvange	MaginotWire_1	6.084527 49.412496	5.4				a rule of ours
+single	Molvange	MaginotWire_1	6.084857 49.412552	2.2				a rule of ours
+single	Molvange	MaginotWire_1	6.085187 49.412595	-1.0				a rule of ours
+single	Molvange	MaginotWire_1	6.085517 49.412626	-4.3				a rule of ours
+single	Molvange	MaginotWire_1	6.085848 49.412645	-7.7				a rule of ours
+single	Molvange	MaginotWire_1	6.086180 49.412651	-11.0				a rule of ours
+single	Molvange	MaginotWire_1	6.086512 49.412644	-14.3				a rule of ours
+single	Molvange	MaginotWire_1	6.086844 49.412625	-17.6				a rule of ours
+single	Molvange	MaginotWire_1	6.087177 49.412593	-20.9				a rule of ours
+single	Molvange	MaginotWire_1	6.087510 49.412548	-24.0				a rule of ours
+single	Molvange	MaginotWire_1	6.087844 49.412492	-27.1				a rule of ours
+single	Mont Agel	MaginotTurretGun_1	7.419867 43.771346	-83.5				a rule of ours
+single	Mont Agel	MaginotTurretGun_1	7.420306 43.770877	-83.5				a rule of ours
+single	Mont Agel	MaginotCasemateGun_1	7.419839 43.772088	-112.1				a rule of ours
+single	Mont Agel	MaginotCasemateGun_1	7.421725 43.773231	-112.1				a rule of ours
+single	Mont Agel	MaginotTurretMg_1	7.419055 43.772111	-83.5				a rule of ours
+single	Mont Agel	MaginotCasemate_1	7.421686 43.772662	-83.5				a rule of ours
+single	Mont Agel	MaginotCasemate_1	7.421396 43.770732	-83.5				a rule of ours
+single	Mont Agel	MaginotCupola_1	7.420745 43.770408	-83.5				a rule of ours
+single	Mont Agel	MaginotEntranceMen_1	7.412609 43.772067	-77.8				a rule of ours
+single	Mont Agel	MaginotEntranceStores_1	7.413799 43.767643	-72.6				a rule of ours
+single	Mont Agel	MaginotRails_1	7.422473 43.773500	-66.0				a rule of ours
+single	Mont Agel	MaginotRails_1	7.422636 43.773310	-68.6				a rule of ours
+single	Mont Agel	MaginotRails_1	7.422785 43.773117	-71.3				a rule of ours
+single	Mont Agel	MaginotRails_1	7.423484 43.771245	-96.5				a rule of ours
+single	Mont Agel	MaginotWire_1	7.422114 43.773425	-66.0				a rule of ours
+single	Mont Agel	MaginotWire_1	7.422277 43.773235	-68.6				a rule of ours
+single	Mont Agel	MaginotWire_1	7.422426 43.773042	-71.3				a rule of ours
+single	Mont Agel	MaginotWire_1	7.423132 43.770946	-99.2				a rule of ours
+single	Mont des Welches	MaginotTurretGun_1	6.408573 49.317363	-56.1				a rule of ours
+single	Mont des Welches	MaginotCasemateGun_1	6.409555 49.317738	-27.5				a rule of ours
+single	Mont des Welches	MaginotTurretGun_2	6.410147 49.318115	-56.1				a rule of ours
+single	Mont des Welches	MaginotTurretGun_2	6.409569 49.318499	-56.1				a rule of ours
+single	Mont des Welches	MaginotTurretMg_1	6.407981 49.316985	-56.1				a rule of ours
+single	Mont des Welches	MaginotCasemate_1	6.410546 49.318621	-56.1				a rule of ours
+single	Mont des Welches	MaginotCasemate_1	6.407600 49.317495	-56.1				a rule of ours
+single	Mont des Welches	MaginotCupola_1	6.410166 49.319130	-56.1				a rule of ours
+single	Mont des Welches	MaginotEntranceMen_1	6.403442 49.314091	16.0				a rule of ours
+single	Mont des Welches	MaginotEntranceStores_1	6.402104 49.315494	-267.2				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.411807 49.319123	-69.6				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.411965 49.318923	-76.5				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.412093 49.318704	-82.8				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.412189 49.318465	-88.5				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.412254 49.318205	-93.5				a rule of ours
+single	Mont des Welches	MaginotRails_1	6.412288 49.317926	-98.0				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411511 49.318935	-69.6				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411669 49.318735	-76.5				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411797 49.318515	-82.8				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411893 49.318276	-88.5				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411958 49.318017	-93.5				a rule of ours
+single	Mont des Welches	MaginotWire_1	6.411992 49.317738	-98.0				a rule of ours
+single	Monte Grosso	MaginotTurretGun_1	7.464029 43.913598	-95.8				a rule of ours
+single	Monte Grosso	MaginotTurretGun_1	7.464774 43.913634	-95.8				a rule of ours
+single	Monte Grosso	MaginotCasemateGun_1	7.465506 43.913850	-67.2				a rule of ours
+single	Monte Grosso	MaginotTurretGun_2	7.463297 43.913383	-95.8				a rule of ours
+single	Monte Grosso	MaginotTurretGun_2	7.464071 43.913059	-95.8				a rule of ours
+single	Monte Grosso	MaginotTurretMg_1	7.465548 43.913311	-95.8				a rule of ours
+single	Monte Grosso	MaginotCasemate_1	7.463255 43.913922	-95.8				a rule of ours
+single	Monte Grosso	MaginotCasemate_1	7.464816 43.913095	-95.8				a rule of ours
+single	Monte Grosso	MaginotCupola_1	7.464484 43.914161	-95.8				a rule of ours
+single	Monte Grosso	MaginotEntranceMen_1	7.451607 43.916158	66.4				a rule of ours
+single	Monte Grosso	MaginotEntranceStores_1	7.451747 43.914362	47.2				a rule of ours
+single	Monte Grosso	MaginotRails_1	7.466539 43.914152	-84.1				a rule of ours
+single	Monte Grosso	MaginotRails_1	7.466602 43.913938	-89.9				a rule of ours
+single	Monte Grosso	MaginotRails_1	7.465779 43.911951	-135.5				a rule of ours
+single	Monte Grosso	MaginotWire_1	7.466262 43.913705	-95.8				a rule of ours
+single	Mottenberg	MaginotTurretMg_1	6.596719 49.148770	-55.2				a rule of ours
+single	Mottenberg	MaginotCasemate_1	6.596137 49.148388	-55.2				a rule of ours
+single	Mottenberg	MaginotCupola_1	6.596136 49.149149	-55.2				a rule of ours
+single	Mottenberg	MaginotRails_1	6.595380 49.150024	-14.5				a rule of ours
+single	Mottenberg	MaginotRails_1	6.595796 49.149992	-19.8				a rule of ours
+single	Mottenberg	MaginotRails_1	6.596177 49.149938	-25.9				a rule of ours
+single	Mottenberg	MaginotRails_1	6.596523 49.149861	-32.9				a rule of ours
+single	Mottenberg	MaginotRails_1	6.596835 49.149761	-40.5				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597112 49.149638	-48.8				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597354 49.149492	-57.3				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597561 49.149323	-65.8				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597733 49.149132	-73.8				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597871 49.148917	-81.1				a rule of ours
+single	Mottenberg	MaginotRails_1	6.597974 49.148680	-87.6				a rule of ours
+single	Mottenberg	MaginotRails_1	6.598042 49.148420	-93.3				a rule of ours
+single	Mottenberg	MaginotRails_1	6.598075 49.148137	-98.2				a rule of ours
+single	Mottenberg	MaginotWire_1	6.595089 49.149833	-14.5				a rule of ours
+single	Mottenberg	MaginotWire_1	6.595505 49.149801	-19.8				a rule of ours
+single	Mottenberg	MaginotWire_1	6.595886 49.149747	-25.9				a rule of ours
+single	Mottenberg	MaginotWire_1	6.596232 49.149670	-32.9				a rule of ours
+single	Mottenberg	MaginotWire_1	6.596544 49.149569	-40.5				a rule of ours
+single	Mottenberg	MaginotWire_1	6.596821 49.149446	-48.8				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597063 49.149301	-57.3				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597270 49.149132	-65.8				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597442 49.148941	-73.8				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597580 49.148726	-81.1				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597683 49.148489	-87.6				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597751 49.148229	-93.3				a rule of ours
+single	Mottenberg	MaginotWire_1	6.597784 49.147946	-98.2				a rule of ours
+single	Métrich	MaginotTurretGun_1	6.297528 49.389235	-26.4				a rule of ours
+single	Métrich	MaginotTurretGun_1	6.295935 49.389527	-26.4				a rule of ours
+single	Métrich	MaginotCasemateGun_1	6.293848 49.390655	2.2				a rule of ours
+single	Métrich	MaginotCasemateGun_1	6.294076 49.389867	2.2				a rule of ours
+single	Métrich	MaginotTurretGun_2	6.294341 49.391124	-26.4				a rule of ours
+single	Métrich	MaginotTurretGun_2	6.292976 49.390628	-26.4				a rule of ours
+single	Métrich	MaginotTurretMg_1	6.295214 49.389845	-26.4				a rule of ours
+single	Métrich	MaginotCasemate_1	6.293621 49.391443	-26.4				a rule of ours
+single	Métrich	MaginotCasemate_1	6.295062 49.390806	-26.4				a rule of ours
+single	Métrich	MaginotCupola_1	6.294569 49.391642	-26.4				a rule of ours
+single	Métrich	MaginotEntranceMen_1	6.291459 49.387173	-129.5				a rule of ours
+single	Métrich	MaginotEntranceStores_1	6.293508 49.382694	-11.9				a rule of ours
+single	Métrich	MaginotRails_1	6.292169 49.392318	-2.3				a rule of ours
+single	Métrich	MaginotRails_1	6.292527 49.392349	-4.1				a rule of ours
+single	Métrich	MaginotRails_1	6.292881 49.392372	-6.0				a rule of ours
+single	Métrich	MaginotRails_1	6.293232 49.392387	-7.9				a rule of ours
+single	Métrich	MaginotRails_1	6.293580 49.392394	-9.8				a rule of ours
+single	Métrich	MaginotRails_1	6.293924 49.392394	-11.8				a rule of ours
+single	Métrich	MaginotRails_1	6.294265 49.392386	-13.8				a rule of ours
+single	Métrich	MaginotRails_1	6.294602 49.392370	-15.9				a rule of ours
+single	Métrich	MaginotRails_1	6.294936 49.392347	-17.9				a rule of ours
+single	Métrich	MaginotRails_1	6.295266 49.392316	-20.0				a rule of ours
+single	Métrich	MaginotRails_1	6.295593 49.392277	-22.2				a rule of ours
+single	Métrich	MaginotRails_1	6.295917 49.392230	-24.3				a rule of ours
+single	Métrich	MaginotRails_1	6.296237 49.392176	-26.4				a rule of ours
+single	Métrich	MaginotRails_1	6.296554 49.392113	-28.6				a rule of ours
+single	Métrich	MaginotRails_1	6.296868 49.392043	-30.7				a rule of ours
+single	Métrich	MaginotRails_1	6.297178 49.391966	-32.8				a rule of ours
+single	Métrich	MaginotRails_1	6.297485 49.391880	-34.9				a rule of ours
+single	Métrich	MaginotRails_1	6.297788 49.391787	-37.0				a rule of ours
+single	Métrich	MaginotRails_1	6.298088 49.391686	-39.1				a rule of ours
+single	Métrich	MaginotRails_1	6.298385 49.391578	-41.1				a rule of ours
+single	Métrich	MaginotRails_1	6.298678 49.391461	-43.1				a rule of ours
+single	Métrich	MaginotRails_1	6.298967 49.391337	-45.0				a rule of ours
+single	Métrich	MaginotRails_1	6.299254 49.391206	-46.9				a rule of ours
+single	Métrich	MaginotRails_1	6.299537 49.391066	-48.8				a rule of ours
+single	Métrich	MaginotRails_1	6.299816 49.390919	-50.6				a rule of ours
+single	Métrich	MaginotWire_1	6.292055 49.392059	-2.3				a rule of ours
+single	Métrich	MaginotWire_1	6.292413 49.392090	-4.1				a rule of ours
+single	Métrich	MaginotWire_1	6.292767 49.392113	-6.0				a rule of ours
+single	Métrich	MaginotWire_1	6.293118 49.392128	-7.9				a rule of ours
+single	Métrich	MaginotWire_1	6.293466 49.392135	-9.8				a rule of ours
+single	Métrich	MaginotWire_1	6.293810 49.392135	-11.8				a rule of ours
+single	Métrich	MaginotWire_1	6.294151 49.392127	-13.8				a rule of ours
+single	Métrich	MaginotWire_1	6.294488 49.392111	-15.9				a rule of ours
+single	Métrich	MaginotWire_1	6.294822 49.392088	-17.9				a rule of ours
+single	Métrich	MaginotWire_1	6.295152 49.392057	-20.0				a rule of ours
+single	Métrich	MaginotWire_1	6.295480 49.392018	-22.2				a rule of ours
+single	Métrich	MaginotWire_1	6.295803 49.391971	-24.3				a rule of ours
+single	Métrich	MaginotWire_1	6.296124 49.391916	-26.4				a rule of ours
+single	Métrich	MaginotWire_1	6.296441 49.391854	-28.6				a rule of ours
+single	Métrich	MaginotWire_1	6.296754 49.391784	-30.7				a rule of ours
+single	Métrich	MaginotWire_1	6.297064 49.391707	-32.8				a rule of ours
+single	Métrich	MaginotWire_1	6.297371 49.391621	-34.9				a rule of ours
+single	Métrich	MaginotWire_1	6.297674 49.391528	-37.0				a rule of ours
+single	Métrich	MaginotWire_1	6.297974 49.391427	-39.1				a rule of ours
+single	Métrich	MaginotWire_1	6.298271 49.391319	-41.1				a rule of ours
+single	Métrich	MaginotWire_1	6.298564 49.391202	-43.1				a rule of ours
+single	Métrich	MaginotWire_1	6.298854 49.391078	-45.0				a rule of ours
+single	Métrich	MaginotWire_1	6.299140 49.390947	-46.9				a rule of ours
+single	Métrich	MaginotWire_1	6.299423 49.390807	-48.8				a rule of ours
+single	Oberheid	MaginotTurretMg_1	6.252301 49.435537	-20.7				a rule of ours
+single	Oberheid	MaginotCasemate_1	6.251717 49.433417	-20.7				a rule of ours
+single	Oberheid	MaginotCupola_1	6.252427 49.434976	-20.7				a rule of ours
+single	Oberheid	MaginotRails_1	6.250910 49.435985	23.7				a rule of ours
+single	Oberheid	MaginotRails_1	6.251287 49.436134	17.2				a rule of ours
+single	Oberheid	MaginotRails_1	6.251654 49.436241	9.4				a rule of ours
+single	Oberheid	MaginotRails_1	6.252008 49.436306	0.2				a rule of ours
+single	Oberheid	MaginotRails_1	6.252351 49.436328	-10.4				a rule of ours
+single	Oberheid	MaginotRails_1	6.252682 49.436309	-21.6				a rule of ours
+single	Oberheid	MaginotRails_1	6.253002 49.436247	-32.8				a rule of ours
+single	Oberheid	MaginotRails_1	6.253310 49.436143	-43.2				a rule of ours
+single	Oberheid	MaginotRails_1	6.253607 49.435997	-52.2				a rule of ours
+single	Oberheid	MaginotRails_1	6.253892 49.435809	-59.8				a rule of ours
+single	Oberheid	MaginotRails_1	6.254165 49.435579	-66.0				a rule of ours
+single	Oberheid	MaginotWire_1	6.250836 49.435720	23.7				a rule of ours
+single	Oberheid	MaginotWire_1	6.251214 49.435869	17.2				a rule of ours
+single	Oberheid	MaginotWire_1	6.251580 49.435976	9.4				a rule of ours
+single	Oberheid	MaginotWire_1	6.251935 49.436040	0.2				a rule of ours
+single	Oberheid	MaginotWire_1	6.252278 49.436063	-10.4				a rule of ours
+single	Oberheid	MaginotWire_1	6.252609 49.436044	-21.6				a rule of ours
+single	Oberheid	MaginotWire_1	6.252929 49.435982	-32.8				a rule of ours
+single	Oberheid	MaginotWire_1	6.253237 49.435878	-43.2				a rule of ours
+single	Oberheid	MaginotWire_1	6.253534 49.435732	-52.2				a rule of ours
+single	Oberheid	MaginotWire_1	6.253818 49.435544	-59.8				a rule of ours
+single	Oberheid	MaginotWire_1	6.254092 49.435314	-66.0				a rule of ours
+single	Otterbiel	MaginotTurretMg_1	7.441279 49.063869	-27.1				a rule of ours
+single	Otterbiel	MaginotCasemate_1	7.440000 49.063000	-27.1				a rule of ours
+single	Otterbiel	MaginotCupola_1	7.440770 49.063408	-27.1				a rule of ours
+single	Otterbiel	MaginotRails_1	7.439207 49.064576	13.6				a rule of ours
+single	Otterbiel	MaginotRails_1	7.439598 49.064673	8.3				a rule of ours
+single	Otterbiel	MaginotRails_1	7.441016 49.064756	-20.7				a rule of ours
+single	Otterbiel	MaginotRails_1	7.441333 49.064699	-29.2				a rule of ours
+single	Otterbiel	MaginotWire_1	7.439083 49.064319	13.6				a rule of ours
+single	Otterbiel	MaginotWire_1	7.439474 49.064416	8.3				a rule of ours
+single	Otterbiel	MaginotWire_1	7.440892 49.064498	-20.7				a rule of ours
+single	Otterbiel	MaginotWire_1	7.441210 49.064442	-29.2				a rule of ours
+single	Otterbiel	MaginotWire_1	7.441512 49.064355	-37.6				a rule of ours
+single	Pas du Roc	MaginotTurretGun_1	6.655153 45.142586	-153.3				a rule of ours
+single	Pas du Roc	MaginotCasemateGun_1	6.653205 45.141108	-181.9				a rule of ours
+single	Pas du Roc	MaginotTurretGun_2	6.653667 45.141577	-153.3				a rule of ours
+single	Pas du Roc	MaginotTurretGun_2	6.654690 45.142118	-153.3				a rule of ours
+single	Pas du Roc	MaginotTurretMg_1	6.655909 45.141868	-153.3				a rule of ours
+single	Pas du Roc	MaginotCasemate_1	6.656158 45.141329	-153.3				a rule of ours
+single	Pas du Roc	MaginotCasemate_1	6.655090 45.141435	-153.3				a rule of ours
+single	Pas du Roc	MaginotCupola_1	6.654068 45.140894	-153.3				a rule of ours
+single	Pas du Roc	MaginotEntranceMen_1	6.645998 45.143111	-220.3				a rule of ours
+single	Pas du Roc	MaginotEntranceStores_1	6.644486 45.144547	-224.0				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.657524 45.141604	-126.1				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.657366 45.141391	-129.1				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.657197 45.141189	-132.2				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.657016 45.140998	-135.4				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.656823 45.140818	-138.7				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.656619 45.140649	-142.2				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.656403 45.140491	-145.7				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.656176 45.140344	-149.4				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.655937 45.140208	-153.0				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.655687 45.140082	-156.6				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.655425 45.139968	-160.2				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.655151 45.139864	-163.8				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.654866 45.139772	-167.3				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.654570 45.139690	-170.6				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.654262 45.139620	-173.9				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.653943 45.139560	-177.0				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.653612 45.139511	-180.0				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.653269 45.139474	177.2				a rule of ours
+single	Pas du Roc	MaginotRails_1	6.652915 45.139447	174.5				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.657139 45.141607	-129.1				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.656970 45.141405	-132.2				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.656789 45.141214	-135.4				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.656596 45.141034	-138.7				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.656392 45.140865	-142.2				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.656176 45.140707	-145.7				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.655949 45.140559	-149.4				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.655710 45.140423	-153.0				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.655460 45.140298	-156.6				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.655198 45.140183	-160.2				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.654924 45.140080	-163.8				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.654640 45.139987	-167.3				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.654343 45.139906	-170.6				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.654035 45.139835	-173.9				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.653716 45.139776	-177.0				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.653385 45.139727	-180.0				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.653042 45.139689	177.2				a rule of ours
+single	Pas du Roc	MaginotWire_1	6.652688 45.139662	174.5				a rule of ours
+single	Plan Caval	MaginotTurretMg_1	7.443002 43.997900	-46.0				a rule of ours
+single	Plan Caval	MaginotCasemate_1	7.442353 43.997572	-46.0				a rule of ours
+single	Plan Caval	MaginotCupola_1	7.441904 43.997138	-46.0				a rule of ours
+single	Plan Caval	MaginotWire_1	7.443915 43.997824	-77.6				a rule of ours
+single	Plate Lombard	MaginotTurretMg_1	6.827539 44.515694	-100.9				a rule of ours
+single	Plate Lombard	MaginotCasemate_1	6.827521 44.515154	-100.9				a rule of ours
+single	Plate Lombard	MaginotCupola_1	6.826785 44.515702	-100.9				a rule of ours
+single	Plate Lombard	MaginotRails_1	6.828218 44.514499	-133.3				a rule of ours
+single	Plate Lombard	MaginotRails_1	6.827997 44.514285	-139.0				a rule of ours
+single	Plate Lombard	MaginotRails_1	6.827731 44.514072	-144.0				a rule of ours
+single	Plate Lombard	MaginotWire_1	6.827841 44.514503	-133.3				a rule of ours
+single	Plate Lombard	MaginotWire_1	6.827620 44.514289	-139.0				a rule of ours
+single	Plate Lombard	MaginotWire_1	6.827353 44.514076	-144.0				a rule of ours
+single	Restefond	MaginotTurretGun_1	6.809131 44.329748	-79.2				a rule of ours
+single	Restefond	MaginotCasemateGun_1	6.808601 44.329219	-50.5				a rule of ours
+single	Restefond	MaginotTurretGun_2	6.808393 44.328585	-79.2				a rule of ours
+single	Restefond	MaginotTurretMg_1	6.809574 44.330445	-79.2				a rule of ours
+single	Restefond	MaginotCasemate_1	6.810104 44.330975	-79.2				a rule of ours
+single	Restefond	MaginotCasemate_1	6.808420 44.328017	-79.2				a rule of ours
+single	Restefond	MaginotCupola_1	6.810870 44.331569	-79.2				a rule of ours
+single	Restefond	MaginotEntranceMen_1	6.803260 44.325546	-134.1				a rule of ours
+single	Restefond	MaginotEntranceStores_1	6.803031 44.327019	-131.0				a rule of ours
+single	Restefond	MaginotRails_1	6.810703 44.332560	-52.8				a rule of ours
+single	Restefond	MaginotRails_1	6.811577 44.331878	-61.9				a rule of ours
+single	Restefond	MaginotRails_1	6.812378 44.330945	-74.6				a rule of ours
+single	Restefond	MaginotRails_1	6.812499 44.330748	-77.2				a rule of ours
+single	Restefond	MaginotRails_1	6.812607 44.330547	-79.8				a rule of ours
+single	Restefond	MaginotRails_1	6.812702 44.330343	-82.5				a rule of ours
+single	Restefond	MaginotRails_1	6.812784 44.330135	-85.1				a rule of ours
+single	Restefond	MaginotRails_1	6.812853 44.329923	-87.7				a rule of ours
+single	Restefond	MaginotRails_1	6.812910 44.329708	-90.2				a rule of ours
+single	Restefond	MaginotRails_1	6.812953 44.329490	-92.8				a rule of ours
+single	Restefond	MaginotWire_1	6.810350 44.332463	-52.8				a rule of ours
+single	Restefond	MaginotWire_1	6.810588 44.332298	-55.0				a rule of ours
+single	Restefond	MaginotWire_1	6.810813 44.332129	-57.2				a rule of ours
+single	Restefond	MaginotWire_1	6.811026 44.331957	-59.5				a rule of ours
+single	Restefond	MaginotWire_1	6.811225 44.331781	-61.9				a rule of ours
+single	Restefond	MaginotWire_1	6.812025 44.330848	-74.6				a rule of ours
+single	Restefond	MaginotWire_1	6.812146 44.330651	-77.2				a rule of ours
+single	Restefond	MaginotWire_1	6.812255 44.330450	-79.8				a rule of ours
+single	Restefond	MaginotWire_1	6.812350 44.330246	-82.5				a rule of ours
+single	Restefond	MaginotWire_1	6.812432 44.330038	-85.1				a rule of ours
+single	Restefond	MaginotWire_1	6.812501 44.329827	-87.7				a rule of ours
+single	Restefond	MaginotWire_1	6.812557 44.329612	-90.2				a rule of ours
+single	Restefond	MaginotWire_1	6.812600 44.329393	-92.8				a rule of ours
+single	Restefond	MaginotWire_1	6.812630 44.329171	-95.2				a rule of ours
+single	Rimplas	MaginotTurretGun_1	7.128316 44.060914	-40.1				a rule of ours
+single	Rimplas	MaginotCasemateGun_1	7.129047 44.060396	-11.4				a rule of ours
+single	Rimplas	MaginotCasemateGun_1	7.128536 44.059774	-11.4				a rule of ours
+single	Rimplas	MaginotTurretMg_1	7.128485 44.061471	-40.1				a rule of ours
+single	Rimplas	MaginotCasemate_1	7.127505 44.060628	-40.1				a rule of ours
+single	Rimplas	MaginotCasemate_1	7.127893 44.060045	-40.1				a rule of ours
+single	Rimplas	MaginotCupola_1	7.129052 44.059347	-40.1				a rule of ours
+single	Rimplas	MaginotEntranceMen_1	7.124207 44.056782	-54.5				a rule of ours
+single	Rimplas	MaginotEntranceStores_1	7.122063 44.057687	-37.5				a rule of ours
+single	Roche-la-Croix	MaginotTurretGun_1	6.800437 44.467337	-94.8				a rule of ours
+single	Roche-la-Croix	MaginotCasemateGun_1	6.800604 44.468070	-66.1				a rule of ours
+single	Roche-la-Croix	MaginotTurretMg_1	6.801189 44.467387	-94.8				a rule of ours
+single	Roche-la-Croix	MaginotCasemate_1	6.799665 44.467466	-94.8				a rule of ours
+single	Roche-la-Croix	MaginotCasemate_1	6.801940 44.467438	-94.8				a rule of ours
+single	Roche-la-Croix	MaginotCupola_1	6.801376 44.467942	-94.8				a rule of ours
+single	Roche-la-Croix	MaginotEntranceMen_1	6.793338 44.469750	-191.6				a rule of ours
+single	Roche-la-Croix	MaginotEntranceStores_1	6.795154 44.469330	-225.4				a rule of ours
+single	Rochonvillers	MaginotTurretGun_1	6.039238 49.403714	-14.2				a rule of ours
+single	Rochonvillers	MaginotTurretGun_1	6.040065 49.403683	-14.2				a rule of ours
+single	Rochonvillers	MaginotTurretGun_2	6.038411 49.403745	-14.2				a rule of ours
+single	Rochonvillers	MaginotCasemateGun_1	6.036171 49.403469	-42.9				a rule of ours
+single	Rochonvillers	MaginotCasemateGun_1	6.040892 49.403652	14.4				a rule of ours
+single	Rochonvillers	MaginotTurretMg_1	6.037584 49.403775	-14.2				a rule of ours
+single	Rochonvillers	MaginotCasemate_1	6.036981 49.403259	-14.2				a rule of ours
+single	Rochonvillers	MaginotCasemate_1	6.037808 49.403228	-14.2				a rule of ours
+single	Rochonvillers	MaginotCupola_1	6.038636 49.403197	-14.2				a rule of ours
+single	Rochonvillers	MaginotEntranceMen_1	6.035781 49.397912	-14.2				a rule of ours
+single	Rochonvillers	MaginotEntranceStores_1	6.039008 49.394017	-131.6				a rule of ours
+single	Rohrbach	MaginotTurretMg_1	7.268849 49.059945	-11.6				a rule of ours
+single	Rohrbach	MaginotCasemate_1	7.269671 49.059929	-11.6				a rule of ours
+single	Rohrbach	MaginotCupola_1	7.268886 49.060662	-11.6				a rule of ours
+single	Rohrbach	MaginotRails_1	7.267420 49.060962	29.0				a rule of ours
+single	Rohrbach	MaginotRails_1	7.268093 49.061255	17.6				a rule of ours
+single	Rohrbach	MaginotRails_1	7.268427 49.061353	10.7				a rule of ours
+single	Rohrbach	MaginotRails_1	7.269420 49.061455	-13.8				a rule of ours
+single	Rohrbach	MaginotRails_1	7.269747 49.061425	-22.2				a rule of ours
+single	Rohrbach	MaginotRails_1	7.270073 49.061362	-30.2				a rule of ours
+single	Rohrbach	MaginotRails_1	7.270398 49.061267	-37.5				a rule of ours
+single	Rohrbach	MaginotRails_1	7.270720 49.061140	-44.0				a rule of ours
+single	Rohrbach	MaginotRails_1	7.271041 49.060981	-49.7				a rule of ours
+single	Rohrbach	MaginotRails_1	7.271361 49.060790	-54.6				a rule of ours
+single	Rohrbach	MaginotWire_1	7.267406 49.060693	29.0				a rule of ours
+single	Rohrbach	MaginotWire_1	7.267743 49.060856	23.7				a rule of ours
+single	Rohrbach	MaginotWire_1	7.268079 49.060986	17.6				a rule of ours
+single	Rohrbach	MaginotWire_1	7.268413 49.061084	10.7				a rule of ours
+single	Rohrbach	MaginotWire_1	7.269406 49.061186	-13.8				a rule of ours
+single	Rohrbach	MaginotWire_1	7.269734 49.061156	-22.2				a rule of ours
+single	Rohrbach	MaginotWire_1	7.270060 49.061093	-30.2				a rule of ours
+single	Rohrbach	MaginotWire_1	7.270384 49.060998	-37.5				a rule of ours
+single	Rohrbach	MaginotWire_1	7.270707 49.060871	-44.0				a rule of ours
+single	Rohrbach	MaginotWire_1	7.271028 49.060712	-49.7				a rule of ours
+single	Rohrbach	MaginotWire_1	7.271347 49.060521	-54.6				a rule of ours
+single	Roquebrune	MaginotTurretGun_1	7.463395 43.770059	-63.2				a rule of ours
+single	Roquebrune	MaginotCasemateGun_1	7.464233 43.769839	-91.8				a rule of ours
+single	Roquebrune	MaginotTurretGun_2	7.463998 43.770380	-63.2				a rule of ours
+single	Roquebrune	MaginotTurretGun_2	7.463629 43.769518	-63.2				a rule of ours
+single	Roquebrune	MaginotTurretMg_1	7.464982 43.770014	-63.2				a rule of ours
+single	Roquebrune	MaginotCasemate_1	7.467297 43.769245	-63.2				a rule of ours
+single	Roquebrune	MaginotCasemate_1	7.465620 43.769687	-63.2				a rule of ours
+single	Roquebrune	MaginotCupola_1	7.466458 43.769466	-63.2				a rule of ours
+single	Roquebrune	MaginotEntranceMen_1	7.456865 43.767034	32.2				a rule of ours
+single	Roquebrune	MaginotEntranceStores_1	7.460443 43.767158	-49.7				a rule of ours
+single	Saint Ours Bas	MaginotTurretMg_1	6.809402 44.471754	-94.0				a rule of ours
+single	Saint Ours Bas	MaginotCasemate_1	6.808652 44.471696	-94.0				a rule of ours
+single	Saint Ours Bas	MaginotCupola_1	6.810403 44.471832	-94.0				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811397 44.472234	-74.7				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811497 44.472025	-87.3				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811526 44.471810	-100.6				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811485 44.471590	-113.3				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811375 44.471364	-124.2				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.811194 44.471133	-133.2				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.810943 44.470897	-140.4				a rule of ours
+single	Saint Ours Bas	MaginotRails_1	6.810622 44.470655	-146.1				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.811022 44.472205	-74.7				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.811121 44.471996	-87.3				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.811151 44.471781	-100.6				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.811110 44.471561	-113.3				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.811000 44.471335	-124.2				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.810819 44.471104	-133.2				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.810568 44.470868	-140.4				a rule of ours
+single	Saint Ours Bas	MaginotWire_1	6.810247 44.470626	-146.1				a rule of ours
+single	Saint Ours Haut	MaginotTurretGun_1	6.818142 44.479280	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotCasemateGun_1	6.819141 44.479372	-121.4				a rule of ours
+single	Saint Ours Haut	MaginotTurretGun_2	6.818231 44.478744	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotTurretGun_2	6.817423 44.479032	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotTurretMg_1	6.818980 44.478813	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotCasemate_1	6.817512 44.478497	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotCasemate_1	6.816644 44.479142	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotCupola_1	6.818320 44.478209	-92.8				a rule of ours
+single	Saint Ours Haut	MaginotEntranceMen_1	6.808815 44.478964	-48.0				a rule of ours
+single	Saint Ours Haut	MaginotEntranceStores_1	6.810022 44.477807	28.4				a rule of ours
+single	Saint Ours Haut	MaginotRails_1	6.820216 44.479362	-81.1				a rule of ours
+single	Saint Ours Haut	MaginotRails_1	6.820298 44.479152	-86.9				a rule of ours
+single	Saint Ours Haut	MaginotRails_1	6.820139 44.477833	-120.2				a rule of ours
+single	Saint Ours Haut	MaginotWire_1	6.818965 44.480334	-56.8				a rule of ours
+single	Saint Ours Haut	MaginotWire_1	6.819202 44.480139	-60.9				a rule of ours
+single	Saint Ours Haut	MaginotWire_1	6.819984 44.478471	-104.5				a rule of ours
+single	Saint-Antoine	MaginotTurretGun_1	6.681840 45.167045	-158.9				a rule of ours
+single	Saint-Antoine	MaginotCasemateGun_1	6.683927 45.164587	-187.6				a rule of ours
+single	Saint-Antoine	MaginotTurretGun_2	6.683405 45.165202	-158.9				a rule of ours
+single	Saint-Antoine	MaginotTurretGun_2	6.682884 45.165816	-158.9				a rule of ours
+single	Saint-Antoine	MaginotTurretMg_1	6.682362 45.166430	-158.9				a rule of ours
+single	Saint-Antoine	MaginotCasemate_1	6.678682 45.162341	-158.9				a rule of ours
+single	Saint-Antoine	MaginotCasemate_1	6.682834 45.164119	-158.9				a rule of ours
+single	Saint-Antoine	MaginotCupola_1	6.681184 45.166764	-158.9				a rule of ours
+single	Saint-Antoine	MaginotEntranceMen_1	6.674083 45.171264	-46.2				a rule of ours
+single	Saint-Antoine	MaginotEntranceStores_1	6.674863 45.169293	-98.7				a rule of ours
+single	Saint-Antoine	MaginotRails_1	6.683510 45.163604	-149.3				a rule of ours
+single	Saint-Antoine	MaginotWire_1	6.683314 45.163835	-149.3				a rule of ours
+single	Saint-Antoine	MaginotWire_1	6.683076 45.163694	-150.8				a rule of ours
+single	Saint-Antoine	MaginotWire_1	6.682588 45.163426	-153.7				a rule of ours
+single	Saint-Antoine	MaginotWire_1	6.681564 45.162948	-159.7				a rule of ours
+single	Saint-Antoine	MaginotWire_1	6.681297 45.162841	-161.1				a rule of ours
+single	Saint-Gobain	MaginotTurretGun_1	6.683478 45.209918	-158.2				a rule of ours
+single	Saint-Gobain	MaginotCasemateGun_1	6.684012 45.209308	-186.8				a rule of ours
+single	Saint-Gobain	MaginotTurretGun_2	6.683494 45.208869	-158.2				a rule of ours
+single	Saint-Gobain	MaginotTurretMg_1	6.682960 45.209479	-158.2				a rule of ours
+single	Saint-Gobain	MaginotCasemate_1	6.682977 45.208430	-158.2				a rule of ours
+single	Saint-Gobain	MaginotCasemate_1	6.682576 45.208887	-158.2				a rule of ours
+single	Saint-Gobain	MaginotCupola_1	6.681959 45.209249	-158.2				a rule of ours
+single	Saint-Gobain	MaginotEntranceMen_1	6.680667 45.212269	21.2				a rule of ours
+single	Saint-Gobain	MaginotEntranceStores_1	6.675493 45.210623	-40.7				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.685639 45.209304	-123.5				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.685482 45.209072	-127.3				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.684703 45.208313	-145.5				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.684471 45.208165	-150.7				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.684225 45.208035	-155.9				a rule of ours
+single	Saint-Gobain	MaginotRails_1	6.683963 45.207922	-161.3				a rule of ours
+single	Saint-Gobain	MaginotWire_1	6.685439 45.209533	-123.5				a rule of ours
+single	Saint-Gobain	MaginotWire_1	6.685282 45.209300	-127.3				a rule of ours
+single	Saint-Gobain	MaginotWire_1	6.682231 45.207839	174.4				a rule of ours
+single	Saint-Gobain	MaginotWire_1	6.681880 45.207828	170.3				a rule of ours
+single	Saint-Gobain	MaginotWire_1	6.681514 45.207834	166.6				a rule of ours
+single	Saint-Roch	MaginotTurretGun_1	7.442868 43.873473	-88.5				a rule of ours
+single	Saint-Roch	MaginotCasemateGun_1	7.443511 43.873931	-117.2				a rule of ours
+single	Saint-Roch	MaginotTurretGun_2	7.444154 43.874388	-88.5				a rule of ours
+single	Saint-Roch	MaginotTurretGun_2	7.442760 43.872908	-88.5				a rule of ours
+single	Saint-Roch	MaginotTurretMg_1	7.444842 43.874669	-88.5				a rule of ours
+single	Saint-Roch	MaginotCasemate_1	7.443647 43.873400	-88.5				a rule of ours
+single	Saint-Roch	MaginotCasemate_1	7.442897 43.872378	-88.5				a rule of ours
+single	Saint-Roch	MaginotCupola_1	7.443539 43.872836	-88.5				a rule of ours
+single	Saint-Roch	MaginotEntranceMen_1	7.434725 43.873599	89.3				a rule of ours
+single	Saint-Roch	MaginotEntranceStores_1	7.436209 43.874726	-196.5				a rule of ours
+single	Sainte-Agnès	MaginotTurretGun_1	7.463256 43.800212	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotTurretGun_1	7.463576 43.800943	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotCasemateGun_1	7.464010 43.801514	-100.4				a rule of ours
+single	Sainte-Agnès	MaginotTurretGun_2	7.462936 43.799482	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotTurretGun_2	7.463819 43.799819	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotTurretMg_1	7.462693 43.800606	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotCasemate_1	7.464352 43.801036	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotCasemate_1	7.463057 43.798920	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotCupola_1	7.463013 43.801336	-71.7				a rule of ours
+single	Sainte-Agnès	MaginotEntranceMen_1	7.454691 43.797652	42.4				a rule of ours
+single	Sainte-Agnès	MaginotEntranceStores_1	7.454294 43.795067	-253.7				a rule of ours
+single	Sainte-Agnès	MaginotRails_1	7.464799 43.801896	-57.0				a rule of ours
+single	Sainte-Agnès	MaginotRails_1	7.464998 43.801729	-60.2				a rule of ours
+single	Sapey	MaginotTurretGun_1	6.650170 45.203302	-155.2				a rule of ours
+single	Sapey	MaginotCasemateGun_1	6.648912 45.202681	-126.5				a rule of ours
+single	Sapey	MaginotCasemateGun_1	6.648897 45.203330	-126.5				a rule of ours
+single	Sapey	MaginotTurretMg_1	6.649555 45.202344	-155.2				a rule of ours
+single	Sapey	MaginotCasemate_1	6.648138 45.202518	-155.2				a rule of ours
+single	Sapey	MaginotCasemate_1	6.649526 45.203640	-155.2				a rule of ours
+single	Sapey	MaginotCupola_1	6.648124 45.203166	-155.2				a rule of ours
+single	Sapey	MaginotEntranceMen_1	6.643868 45.205436	-137.5				a rule of ours
+single	Sapey	MaginotEntranceStores_1	6.646514 45.207179	-200.3				a rule of ours
+single	Schiesseck	MaginotTurretGun_1	7.401981 49.058597	-18.9				a rule of ours
+single	Schiesseck	MaginotCasemateGun_1	7.401169 49.058682	9.7				a rule of ours
+single	Schiesseck	MaginotTurretGun_2	7.396703 49.059695	-18.9				a rule of ours
+single	Schiesseck	MaginotTurretGun_2	7.400402 49.058944	-18.9				a rule of ours
+single	Schiesseck	MaginotTurretMg_1	7.402114 49.059129	-18.9				a rule of ours
+single	Schiesseck	MaginotCasemate_1	7.395532 49.059453	-18.9				a rule of ours
+single	Schiesseck	MaginotCasemate_1	7.396299 49.059191	-18.9				a rule of ours
+single	Schiesseck	MaginotCupola_1	7.395665 49.059985	-18.9				a rule of ours
+single	Schiesseck	MaginotEntranceMen_1	7.399118 49.053803	-140.1				a rule of ours
+single	Schiesseck	MaginotEntranceStores_1	7.395237 49.054937	43.9				a rule of ours
+single	Schiesseck	MaginotRails_1	7.394258 49.060355	1.7				a rule of ours
+single	Schiesseck	MaginotRails_1	7.394602 49.060398	0.4				a rule of ours
+single	Schiesseck	MaginotRails_1	7.394944 49.060436	-1.0				a rule of ours
+single	Schiesseck	MaginotRails_1	7.395286 49.060468	-2.3				a rule of ours
+single	Schiesseck	MaginotRails_1	7.395625 49.060495	-3.7				a rule of ours
+single	Schiesseck	MaginotRails_1	7.395964 49.060516	-5.1				a rule of ours
+single	Schiesseck	MaginotRails_1	7.396301 49.060532	-6.5				a rule of ours
+single	Schiesseck	MaginotRails_1	7.396637 49.060542	-7.9				a rule of ours
+single	Schiesseck	MaginotRails_1	7.396971 49.060547	-9.3				a rule of ours
+single	Schiesseck	MaginotRails_1	7.397304 49.060546	-10.8				a rule of ours
+single	Schiesseck	MaginotRails_1	7.397635 49.060539	-12.3				a rule of ours
+single	Schiesseck	MaginotRails_1	7.397966 49.060528	-13.7				a rule of ours
+single	Schiesseck	MaginotRails_1	7.400239 49.060290	-24.1				a rule of ours
+single	Schiesseck	MaginotRails_1	7.400558 49.060234	-25.6				a rule of ours
+single	Schiesseck	MaginotRails_1	7.400875 49.060172	-27.0				a rule of ours
+single	Schiesseck	MaginotRails_1	7.401192 49.060105	-28.5				a rule of ours
+single	Schiesseck	MaginotRails_1	7.401507 49.060033	-29.9				a rule of ours
+single	Schiesseck	MaginotRails_1	7.401821 49.059955	-31.3				a rule of ours
+single	Schiesseck	MaginotRails_1	7.402133 49.059871	-32.7				a rule of ours
+single	Schiesseck	MaginotRails_1	7.402444 49.059782	-34.1				a rule of ours
+single	Schiesseck	MaginotRails_1	7.402753 49.059687	-35.5				a rule of ours
+single	Schiesseck	MaginotRails_1	7.403061 49.059587	-36.9				a rule of ours
+single	Schiesseck	MaginotRails_1	7.403368 49.059481	-38.2				a rule of ours
+single	Schiesseck	MaginotRails_1	7.403674 49.059370	-39.5				a rule of ours
+single	Schiesseck	MaginotRails_1	7.403978 49.059254	-40.8				a rule of ours
+single	Schiesseck	MaginotWire_1	7.394191 49.060089	1.7				a rule of ours
+single	Schiesseck	MaginotWire_1	7.394535 49.060132	0.4				a rule of ours
+single	Schiesseck	MaginotWire_1	7.394878 49.060170	-1.0				a rule of ours
+single	Schiesseck	MaginotWire_1	7.395219 49.060202	-2.3				a rule of ours
+single	Schiesseck	MaginotWire_1	7.395559 49.060229	-3.7				a rule of ours
+single	Schiesseck	MaginotWire_1	7.395897 49.060250	-5.1				a rule of ours
+single	Schiesseck	MaginotWire_1	7.396234 49.060266	-6.5				a rule of ours
+single	Schiesseck	MaginotWire_1	7.396570 49.060276	-7.9				a rule of ours
+single	Schiesseck	MaginotWire_1	7.396905 49.060281	-9.3				a rule of ours
+single	Schiesseck	MaginotWire_1	7.397237 49.060280	-10.8				a rule of ours
+single	Schiesseck	MaginotWire_1	7.397569 49.060274	-12.3				a rule of ours
+single	Schiesseck	MaginotWire_1	7.397899 49.060262	-13.7				a rule of ours
+single	Schiesseck	MaginotWire_1	7.398228 49.060244	-15.2				a rule of ours
+single	Schiesseck	MaginotWire_1	7.399852 49.060074	-22.6				a rule of ours
+single	Schiesseck	MaginotWire_1	7.400172 49.060024	-24.1				a rule of ours
+single	Schiesseck	MaginotWire_1	7.400491 49.059968	-25.6				a rule of ours
+single	Schiesseck	MaginotWire_1	7.400809 49.059906	-27.0				a rule of ours
+single	Schiesseck	MaginotWire_1	7.401125 49.059839	-28.5				a rule of ours
+single	Schiesseck	MaginotWire_1	7.401440 49.059767	-29.9				a rule of ours
+single	Schiesseck	MaginotWire_1	7.401754 49.059689	-31.3				a rule of ours
+single	Schiesseck	MaginotWire_1	7.402066 49.059605	-32.7				a rule of ours
+single	Schiesseck	MaginotWire_1	7.402377 49.059516	-34.1				a rule of ours
+single	Schiesseck	MaginotWire_1	7.402687 49.059421	-35.5				a rule of ours
+single	Schiesseck	MaginotWire_1	7.402995 49.059321	-36.9				a rule of ours
+single	Schiesseck	MaginotWire_1	7.403302 49.059216	-38.2				a rule of ours
+single	Schiesseck	MaginotWire_1	7.403607 49.059104	-39.5				a rule of ours
+single	Schiesseck	MaginotWire_1	7.403911 49.058988	-40.8				a rule of ours
+single	Schoenenbourg	MaginotTurretGun_1	7.915564 48.967394	-37.2				a rule of ours
+single	Schoenenbourg	MaginotCasemateGun_1	7.914923 48.966600	-8.5				a rule of ours
+single	Schoenenbourg	MaginotTurretGun_2	7.910828 48.968421	-37.2				a rule of ours
+single	Schoenenbourg	MaginotTurretMg_1	7.914069 48.966691	-37.2				a rule of ours
+single	Schoenenbourg	MaginotCasemate_1	7.913344 48.966942	-37.2				a rule of ours
+single	Schoenenbourg	MaginotCasemate_1	7.910927 48.967777	-37.2				a rule of ours
+single	Schoenenbourg	MaginotCupola_1	7.911637 48.967125	-37.2				a rule of ours
+single	Schoenenbourg	MaginotEntranceMen_1	7.910896 48.960268	-44.6				a rule of ours
+single	Schoenenbourg	MaginotEntranceStores_1	7.908337 48.960543	53.5				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.910777 48.969507	-16.7				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.911121 48.969474	-18.6				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.911460 48.969434	-20.5				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.911794 48.969388	-22.5				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.912121 48.969334	-24.5				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.912443 48.969273	-26.6				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.912758 48.969204	-28.7				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.913069 48.969129	-30.8				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.913373 48.969047	-32.9				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.915602 48.968131	-49.8				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.915854 48.967984	-51.8				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.916101 48.967831	-53.8				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.916342 48.967670	-55.7				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.916578 48.967502	-57.6				a rule of ours
+single	Schoenenbourg	MaginotRails_1	7.916808 48.967327	-59.5				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.909878 48.969312	-13.0				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.910234 48.969294	-14.8				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.910585 48.969268	-16.7				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.910929 48.969236	-18.6				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.911268 48.969196	-20.5				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.911601 48.969149	-22.5				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.911929 48.969095	-24.5				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.912250 48.969034	-26.6				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.915151 48.968032	-47.7				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.915409 48.967892	-49.8				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.915662 48.967746	-51.8				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.915909 48.967592	-53.8				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.916150 48.967432	-55.7				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.916386 48.967264	-57.6				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.916615 48.967089	-59.5				a rule of ours
+single	Schoenenbourg	MaginotWire_1	7.916839 48.966907	-61.3				a rule of ours
+single	Sentzich	MaginotTurretMg_1	6.260262 49.421363	-20.9				a rule of ours
+single	Sentzich	MaginotCasemate_1	6.260412 49.421893	-20.9				a rule of ours
+single	Sentzich	MaginotCupola_1	6.261178 49.421621	-20.9				a rule of ours
+single	Sentzich	MaginotRails_1	6.261755 49.422470	-39.5				a rule of ours
+single	Sentzich	MaginotRails_1	6.262056 49.422345	-46.8				a rule of ours
+single	Sentzich	MaginotRails_1	6.262349 49.422188	-53.3				a rule of ours
+single	Sentzich	MaginotRails_1	6.262632 49.422000	-59.0				a rule of ours
+single	Sentzich	MaginotRails_1	6.262907 49.421780	-64.0				a rule of ours
+single	Sentzich	MaginotWire_1	6.261680 49.422205	-39.5				a rule of ours
+single	Sentzich	MaginotWire_1	6.261981 49.422080	-46.8				a rule of ours
+single	Sentzich	MaginotWire_1	6.262274 49.421923	-53.3				a rule of ours
+single	Sentzich	MaginotWire_1	6.262557 49.421735	-59.0				a rule of ours
+single	Sentzich	MaginotWire_1	6.262832 49.421515	-64.0				a rule of ours
+single	Simserhof	MaginotTurretGun_1	7.353981 49.062321	-13.7				a rule of ours
+single	Simserhof	MaginotTurretGun_1	7.352907 49.062548	-13.7				a rule of ours
+single	Simserhof	MaginotTurretGun_2	7.354059 49.063037	-13.7				a rule of ours
+single	Simserhof	MaginotTurretGun_1	7.353649 49.061795	-13.7				a rule of ours
+single	Simserhof	MaginotCasemateGun_1	7.351423 49.061534	14.9				a rule of ours
+single	Simserhof	MaginotCasemateGun_1	7.352047 49.062226	14.9				a rule of ours
+single	Simserhof	MaginotTurretGun_2	7.352829 49.061832	-13.7				a rule of ours
+single	Simserhof	MaginotTurretGun_2	7.353844 49.063586	-13.7				a rule of ours
+single	Simserhof	MaginotTurretMg_1	7.353864 49.061246	-13.7				a rule of ours
+single	Simserhof	MaginotCasemate_1	7.352965 49.063085	-13.7				a rule of ours
+single	Simserhof	MaginotCasemate_1	7.353025 49.061103	-13.7				a rule of ours
+single	Simserhof	MaginotCupola_1	7.352125 49.062942	-13.7				a rule of ours
+single	Simserhof	MaginotEntranceMen_1	7.348124 49.053941	-128.3				a rule of ours
+single	Simserhof	MaginotEntranceStores_1	7.344393 49.055005	-207.9				a rule of ours
+single	Simserhof	MaginotRails_1	7.350206 49.063994	18.4				a rule of ours
+single	Simserhof	MaginotRails_1	7.350548 49.064107	15.2				a rule of ours
+single	Simserhof	MaginotRails_1	7.350888 49.064203	11.7				a rule of ours
+single	Simserhof	MaginotRails_1	7.351227 49.064283	8.1				a rule of ours
+single	Simserhof	MaginotRails_1	7.351563 49.064346	4.2				a rule of ours
+single	Simserhof	MaginotRails_1	7.352231 49.064423	-4.0				a rule of ours
+single	Simserhof	MaginotRails_1	7.352563 49.064438	-8.3				a rule of ours
+single	Simserhof	MaginotRails_1	7.352892 49.064435	-12.6				a rule of ours
+single	Simserhof	MaginotRails_1	7.353220 49.064417	-17.0				a rule of ours
+single	Simserhof	MaginotRails_1	7.353546 49.064382	-21.3				a rule of ours
+single	Simserhof	MaginotRails_1	7.353870 49.064331	-25.6				a rule of ours
+single	Simserhof	MaginotRails_1	7.354193 49.064263	-29.7				a rule of ours
+single	Simserhof	MaginotRails_1	7.354513 49.064179	-33.6				a rule of ours
+single	Simserhof	MaginotRails_1	7.354832 49.064079	-37.4				a rule of ours
+single	Simserhof	MaginotRails_1	7.355149 49.063962	-40.9				a rule of ours
+single	Simserhof	MaginotRails_1	7.355465 49.063829	-44.3				a rule of ours
+single	Simserhof	MaginotRails_1	7.355778 49.063679	-47.4				a rule of ours
+single	Simserhof	MaginotWire_1	7.350177 49.063726	18.4				a rule of ours
+single	Simserhof	MaginotWire_1	7.350519 49.063838	15.2				a rule of ours
+single	Simserhof	MaginotWire_1	7.350859 49.063934	11.7				a rule of ours
+single	Simserhof	MaginotWire_1	7.351198 49.064014	8.1				a rule of ours
+single	Simserhof	MaginotWire_1	7.351534 49.064077	4.2				a rule of ours
+single	Simserhof	MaginotWire_1	7.351869 49.064124	0.2				a rule of ours
+single	Simserhof	MaginotWire_1	7.352202 49.064155	-4.0				a rule of ours
+single	Simserhof	MaginotWire_1	7.352534 49.064169	-8.3				a rule of ours
+single	Simserhof	MaginotWire_1	7.352863 49.064167	-12.6				a rule of ours
+single	Simserhof	MaginotWire_1	7.353191 49.064148	-17.0				a rule of ours
+single	Simserhof	MaginotWire_1	7.353517 49.064113	-21.3				a rule of ours
+single	Simserhof	MaginotWire_1	7.353841 49.064062	-25.6				a rule of ours
+single	Simserhof	MaginotWire_1	7.354163 49.063994	-29.7				a rule of ours
+single	Simserhof	MaginotWire_1	7.354484 49.063910	-33.6				a rule of ours
+single	Simserhof	MaginotWire_1	7.354803 49.063810	-37.4				a rule of ours
+single	Simserhof	MaginotWire_1	7.355120 49.063693	-40.9				a rule of ours
+single	Simserhof	MaginotWire_1	7.355435 49.063560	-44.3				a rule of ours
+single	Simserhof	MaginotWire_1	7.355749 49.063410	-47.4				a rule of ours
+single	Soetrich	MaginotTurretGun_1	6.165818 49.431679	-7.6				a rule of ours
+single	Soetrich	MaginotTurretGun_1	6.166138 49.431152	-7.6				a rule of ours
+single	Soetrich	MaginotCasemateGun_1	6.166922 49.431720	-36.2				a rule of ours
+single	Soetrich	MaginotTurretGun_2	6.169770 49.430747	-7.6				a rule of ours
+single	Soetrich	MaginotTurretMg_1	6.165906 49.430604	-7.6				a rule of ours
+single	Soetrich	MaginotCasemate_1	6.168026 49.431760	-7.6				a rule of ours
+single	Soetrich	MaginotCasemate_1	6.165688 49.429878	-7.6				a rule of ours
+single	Soetrich	MaginotCupola_1	6.168854 49.431791	-7.6				a rule of ours
+single	Soetrich	MaginotEntranceMen_1	6.166795 49.423092	-114.6				a rule of ours
+single	Soetrich	MaginotEntranceStores_1	6.173520 49.422083	74.0				a rule of ours
+single	Soetrich	MaginotRails_1	6.164033 49.431846	18.8				a rule of ours
+single	Soetrich	MaginotRails_1	6.164356 49.431960	16.6				a rule of ours
+single	Soetrich	MaginotRails_1	6.164679 49.432063	14.4				a rule of ours
+single	Soetrich	MaginotRails_1	6.165004 49.432157	12.1				a rule of ours
+single	Soetrich	MaginotRails_1	6.165329 49.432242	9.7				a rule of ours
+single	Soetrich	MaginotRails_1	6.165655 49.432316	7.3				a rule of ours
+single	Soetrich	MaginotRails_1	6.165982 49.432380	4.8				a rule of ours
+single	Soetrich	MaginotRails_1	6.166310 49.432434	2.2				a rule of ours
+single	Soetrich	MaginotRails_1	6.166968 49.432513	-3.0				a rule of ours
+single	Soetrich	MaginotRails_1	6.167298 49.432538	-5.6				a rule of ours
+single	Soetrich	MaginotRails_1	6.167629 49.432553	-8.2				a rule of ours
+single	Soetrich	MaginotRails_1	6.167961 49.432557	-10.9				a rule of ours
+single	Soetrich	MaginotRails_1	6.168294 49.432552	-13.5				a rule of ours
+single	Soetrich	MaginotRails_1	6.168627 49.432537	-16.1				a rule of ours
+single	Soetrich	MaginotRails_1	6.168961 49.432512	-18.6				a rule of ours
+single	Soetrich	MaginotRails_1	6.169296 49.432478	-21.2				a rule of ours
+single	Soetrich	MaginotRails_1	6.169632 49.432433	-23.6				a rule of ours
+single	Soetrich	MaginotRails_1	6.169969 49.432378	-26.0				a rule of ours
+single	Soetrich	MaginotRails_1	6.170306 49.432314	-28.4				a rule of ours
+single	Soetrich	MaginotRails_1	6.170645 49.432239	-30.7				a rule of ours
+single	Soetrich	MaginotRails_1	6.170984 49.432155	-32.9				a rule of ours
+single	Soetrich	MaginotWire_1	6.164055 49.431577	18.8				a rule of ours
+single	Soetrich	MaginotWire_1	6.164378 49.431691	16.6				a rule of ours
+single	Soetrich	MaginotWire_1	6.164701 49.431795	14.4				a rule of ours
+single	Soetrich	MaginotWire_1	6.165026 49.431889	12.1				a rule of ours
+single	Soetrich	MaginotWire_1	6.165351 49.431973	9.7				a rule of ours
+single	Soetrich	MaginotWire_1	6.165677 49.432047	7.3				a rule of ours
+single	Soetrich	MaginotWire_1	6.166004 49.432111	4.8				a rule of ours
+single	Soetrich	MaginotWire_1	6.166332 49.432166	2.2				a rule of ours
+single	Soetrich	MaginotWire_1	6.166990 49.432245	-3.0				a rule of ours
+single	Soetrich	MaginotWire_1	6.167320 49.432269	-5.6				a rule of ours
+single	Soetrich	MaginotWire_1	6.167651 49.432284	-8.2				a rule of ours
+single	Soetrich	MaginotWire_1	6.167983 49.432289	-10.9				a rule of ours
+single	Soetrich	MaginotWire_1	6.168316 49.432284	-13.5				a rule of ours
+single	Soetrich	MaginotWire_1	6.168649 49.432269	-16.1				a rule of ours
+single	Soetrich	MaginotWire_1	6.168983 49.432244	-18.6				a rule of ours
+single	Soetrich	MaginotWire_1	6.169318 49.432209	-21.2				a rule of ours
+single	Soetrich	MaginotWire_1	6.169654 49.432164	-23.6				a rule of ours
+single	Soetrich	MaginotWire_1	6.169991 49.432110	-26.0				a rule of ours
+single	Soetrich	MaginotWire_1	6.170328 49.432045	-28.4				a rule of ours
+single	Soetrich	MaginotWire_1	6.171345 49.431792	-35.0				a rule of ours
+single	Thonnelle	MaginotTurretMg_1	5.393689 49.551438	-54.2				a rule of ours
+single	Thonnelle	MaginotCasemate_1	5.392716 49.551287	-54.2				a rule of ours
+single	Thonnelle	MaginotCupola_1	5.391946 49.551014	-54.2				a rule of ours
+single	Thonnelle	MaginotRails_1	5.392274 49.552661	-13.6				a rule of ours
+single	Thonnelle	MaginotRails_1	5.392695 49.552638	-18.9				a rule of ours
+single	Thonnelle	MaginotRails_1	5.393082 49.552592	-25.0				a rule of ours
+single	Thonnelle	MaginotRails_1	5.393435 49.552523	-31.9				a rule of ours
+single	Thonnelle	MaginotRails_1	5.393755 49.552429	-39.6				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394040 49.552313	-47.9				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394292 49.552172	-56.4				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394509 49.552009	-64.8				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394693 49.551821	-72.8				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394843 49.551610	-80.1				a rule of ours
+single	Thonnelle	MaginotRails_1	5.394959 49.551375	-86.6				a rule of ours
+single	Thonnelle	MaginotRails_1	5.395041 49.551117	-92.3				a rule of ours
+single	Thonnelle	MaginotRails_1	5.395089 49.550835	-97.3				a rule of ours
+single	Thonnelle	MaginotWire_1	5.391990 49.552463	-13.6				a rule of ours
+single	Thonnelle	MaginotWire_1	5.392411 49.552441	-18.9				a rule of ours
+single	Thonnelle	MaginotWire_1	5.392798 49.552395	-25.0				a rule of ours
+single	Thonnelle	MaginotWire_1	5.393152 49.552325	-31.9				a rule of ours
+single	Thonnelle	MaginotWire_1	5.393471 49.552232	-39.6				a rule of ours
+single	Thonnelle	MaginotWire_1	5.393756 49.552115	-47.9				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394008 49.551975	-56.4				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394226 49.551811	-64.8				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394409 49.551624	-72.8				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394559 49.551413	-80.1				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394675 49.551178	-86.6				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394757 49.550920	-92.3				a rule of ours
+single	Thonnelle	MaginotWire_1	5.394805 49.550638	-97.3				a rule of ours
+single	Téting	MaginotTurretMg_1	6.657376 49.071357	-37.5				a rule of ours
+single	Téting	MaginotCasemate_1	6.657243 49.070796	-37.5				a rule of ours
+single	Téting	MaginotCupola_1	6.656857 49.069915	-37.5				a rule of ours
+single	Téting	MaginotRails_1	6.659266 49.071175	-76.2				a rule of ours
+single	Téting	MaginotRails_1	6.659425 49.070907	-81.7				a rule of ours
+single	Téting	MaginotWire_1	6.659236 49.070667	-81.7				a rule of ours
+single	Valdeblore	MaginotTurretMg_1	7.151111 44.073609	-38.7				a rule of ours
+single	Valdeblore	MaginotCasemate_1	7.150743 44.073136	-38.7				a rule of ours
+single	Valdeblore	MaginotCupola_1	7.152009 44.073664	-38.7				a rule of ours
+single	Village Coume	MaginotTurretMg_1	6.563510 49.198823	-62.5				a rule of ours
+single	Village Coume	MaginotCasemate_1	6.561701 49.198584	-62.5				a rule of ours
+single	Village Coume	MaginotCupola_1	6.562690 49.198633	-62.5				a rule of ours
+single	Village Coume	MaginotRails_1	6.562424 49.200178	-21.8				a rule of ours
+single	Village Coume	MaginotRails_1	6.562831 49.200112	-27.1				a rule of ours
+single	Village Coume	MaginotRails_1	6.563198 49.200027	-33.2				a rule of ours
+single	Village Coume	MaginotRails_1	6.563527 49.199921	-40.1				a rule of ours
+single	Village Coume	MaginotRails_1	6.563817 49.199796	-47.8				a rule of ours
+single	Village Coume	MaginotRails_1	6.564068 49.199652	-56.1				a rule of ours
+single	Village Coume	MaginotRails_1	6.564280 49.199487	-64.6				a rule of ours
+single	Village Coume	MaginotRails_1	6.564453 49.199302	-73.0				a rule of ours
+single	Village Coume	MaginotRails_1	6.564587 49.199098	-81.0				a rule of ours
+single	Village Coume	MaginotRails_1	6.564682 49.198874	-88.4				a rule of ours
+single	Village Coume	MaginotRails_1	6.564739 49.198630	-94.9				a rule of ours
+single	Village Coume	MaginotRails_1	6.564756 49.198366	-100.6				a rule of ours
+single	Village Coume	MaginotRails_1	6.564734 49.198083	-105.5				a rule of ours
+single	Village Coume	MaginotWire_1	6.562098 49.200012	-21.8				a rule of ours
+single	Village Coume	MaginotWire_1	6.562505 49.199946	-27.1				a rule of ours
+single	Village Coume	MaginotWire_1	6.562872 49.199861	-33.2				a rule of ours
+single	Village Coume	MaginotWire_1	6.563201 49.199756	-40.1				a rule of ours
+single	Village Coume	MaginotWire_1	6.563491 49.199631	-47.8				a rule of ours
+single	Village Coume	MaginotWire_1	6.563742 49.199486	-56.1				a rule of ours
+single	Village Coume	MaginotWire_1	6.563954 49.199321	-64.6				a rule of ours
+single	Village Coume	MaginotWire_1	6.564127 49.199137	-73.0				a rule of ours
+single	Village Coume	MaginotWire_1	6.564261 49.198932	-81.0				a rule of ours
+single	Village Coume	MaginotWire_1	6.564356 49.198708	-88.4				a rule of ours
+single	Village Coume	MaginotWire_1	6.564413 49.198464	-94.9				a rule of ours
+single	Village Coume	MaginotWire_1	6.564430 49.198201	-100.6				a rule of ours
+single	Village Coume	MaginotWire_1	6.564408 49.197917	-105.5				a rule of ours
+single	Vélosnes	MaginotTurretGun_1	5.453185 49.500688	-47.2				a rule of ours
+single	Vélosnes	MaginotCasemateGun_1	5.452249 49.500462	-75.9				a rule of ours
+single	Vélosnes	MaginotTurretMg_1	5.452514 49.501003	-47.2				a rule of ours
+single	Vélosnes	MaginotCasemate_1	5.450823 49.499799	-47.2				a rule of ours
+single	Vélosnes	MaginotCasemate_1	5.451312 49.500236	-47.2				a rule of ours
+single	Vélosnes	MaginotCupola_1	5.451392 49.499089	-47.2				a rule of ours
+single	Vélosnes	MaginotEntranceMen_1	5.451488 49.494606	-51.9				a rule of ours
+single	Vélosnes	MaginotEntranceStores_1	5.447237 49.496600	-60.2				a rule of ours
+single	Vélosnes	MaginotRails_1	5.451324 49.501891	-8.2				a rule of ours
+single	Vélosnes	MaginotRails_1	5.451738 49.501895	-13.1				a rule of ours
+single	Vélosnes	MaginotRails_1	5.452126 49.501876	-18.6				a rule of ours
+single	Vélosnes	MaginotRails_1	5.452489 49.501834	-24.7				a rule of ours
+single	Vélosnes	MaginotRails_1	5.452826 49.501769	-31.3				a rule of ours
+single	Vélosnes	MaginotRails_1	5.453137 49.501681	-38.5				a rule of ours
+single	Vélosnes	MaginotRails_1	5.453423 49.501570	-46.0				a rule of ours
+single	Vélosnes	MaginotRails_1	5.453683 49.501437	-53.5				a rule of ours
+single	Vélosnes	MaginotRails_1	5.453917 49.501280	-60.8				a rule of ours
+single	Vélosnes	MaginotRails_1	5.454126 49.501101	-67.6				a rule of ours
+single	Vélosnes	MaginotRails_1	5.454309 49.500898	-73.9				a rule of ours
+single	Vélosnes	MaginotRails_1	5.454466 49.500673	-79.6				a rule of ours
+single	Vélosnes	MaginotRails_1	5.454598 49.500425	-84.7				a rule of ours
+single	Vélosnes	MaginotRails_1	5.454704 49.500154	-89.1				a rule of ours
+single	Vélosnes	MaginotWire_1	5.451494 49.501677	-13.1				a rule of ours
+single	Vélosnes	MaginotWire_1	5.451882 49.501658	-18.6				a rule of ours
+single	Vélosnes	MaginotWire_1	5.452245 49.501616	-24.7				a rule of ours
+single	Vélosnes	MaginotWire_1	5.452582 49.501551	-31.3				a rule of ours
+single	Vélosnes	MaginotWire_1	5.452893 49.501463	-38.5				a rule of ours
+single	Vélosnes	MaginotWire_1	5.453179 49.501352	-46.0				a rule of ours
+single	Vélosnes	MaginotWire_1	5.453438 49.501219	-53.5				a rule of ours
+single	Vélosnes	MaginotWire_1	5.453673 49.501062	-60.8				a rule of ours
+single	Vélosnes	MaginotWire_1	5.453881 49.500883	-67.6				a rule of ours
+single	Vélosnes	MaginotWire_1	5.454064 49.500680	-73.9				a rule of ours
+single	Vélosnes	MaginotWire_1	5.454222 49.500455	-79.6				a rule of ours
+single	Vélosnes	MaginotWire_1	5.454353 49.500207	-84.7				a rule of ours
+single	Vélosnes	MaginotWire_1	5.454459 49.499936	-89.1				a rule of ours
+single	Welschhof	MaginotTurretMg_1	7.224059 49.056599	-13.4				a rule of ours
+single	Welschhof	MaginotCasemate_1	7.223256 49.056810	-13.4				a rule of ours
+single	Welschhof	MaginotCupola_1	7.222453 49.057022	-13.4				a rule of ours
+single	Welschhof	MaginotRails_1	7.221000 49.057337	22.6				a rule of ours
+single	Welschhof	MaginotRails_1	7.221343 49.057469	18.5				a rule of ours
+single	Welschhof	MaginotRails_1	7.221683 49.057579	14.0				a rule of ours
+single	Welschhof	MaginotRails_1	7.222021 49.057666	9.1				a rule of ours
+single	Welschhof	MaginotRails_1	7.222357 49.057731	3.9				a rule of ours
+single	Welschhof	MaginotRails_1	7.222691 49.057774	-1.7				a rule of ours
+single	Welschhof	MaginotRails_1	7.224648 49.057563	-35.9				a rule of ours
+single	Welschhof	MaginotRails_1	7.224967 49.057449	-40.8				a rule of ours
+single	Welschhof	MaginotRails_1	7.225283 49.057314	-45.3				a rule of ours
+single	Welschhof	MaginotRails_1	7.225597 49.057156	-49.4				a rule of ours
+single	Welschhof	MaginotWire_1	7.220974 49.057068	22.6				a rule of ours
+single	Welschhof	MaginotWire_1	7.221317 49.057200	18.5				a rule of ours
+single	Welschhof	MaginotWire_1	7.221657 49.057310	14.0				a rule of ours
+single	Welschhof	MaginotWire_1	7.221995 49.057397	9.1				a rule of ours
+single	Welschhof	MaginotWire_1	7.222331 49.057462	3.9				a rule of ours
+single	Welschhof	MaginotWire_1	7.222665 49.057505	-1.7				a rule of ours
+single	Welschhof	MaginotWire_1	7.222997 49.057526	-7.5				a rule of ours
+single	Welschhof	MaginotWire_1	7.223326 49.057524	-13.4				a rule of ours
+single	Welschhof	MaginotWire_1	7.223653 49.057500	-19.3				a rule of ours
+single	Welschhof	MaginotWire_1	7.223978 49.057454	-25.1				a rule of ours
+single	Welschhof	MaginotWire_1	7.224301 49.057385	-30.7				a rule of ours
+single	Welschhof	MaginotWire_1	7.224622 49.057294	-35.9				a rule of ours
+single	Welschhof	MaginotWire_1	7.224940 49.057181	-40.8				a rule of ours
+single	Welschhof	MaginotWire_1	7.225257 49.057045	-45.3				a rule of ours
+single	Welschhof	MaginotWire_1	7.225571 49.056887	-49.4				a rule of ours

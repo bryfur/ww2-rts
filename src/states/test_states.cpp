@@ -547,6 +547,13 @@ int main(int argc, char** argv) {
         middle("war FR-DE", 1939, 9, 3, 2, 90), middle("war GB-DE", 1939, 9, 3, 2, 90), middle("polandeast", 1939, 9, 17, 12, 85), middle("estonia", 1939, 9, 24, 45, 85);
         middle("war SU-FI", 1939, 11, 30, 60, 60), middle("on:BE", 1940, 5, 10, 40, 70), middle("war IT-FR", 1940, 6, 10, 40, 60);
     }
+    {   // Germany weighs the France it wants to get at, not Belgium alone: twice as strong a one puts the attack off.
+        Rough w = world(d39, 3, calendar::dayOf(1939, 9, 1));
+        while (w.view.day < calendar::dayOf(1940, 4, 20)) w.day();
+        const int row = d39->row("west"), equal = w.states.urge(row).all();
+        w.strength[size_t(p("FR"))] *= 2, w.show(), w.states.show(w.view);
+        check(equal - w.states.urge(row).all() >= 40, "a France twice as strong takes tenths of points off the attack in the west", equal - w.states.urge(row).all());
+    }
     printf("%d failures\n", failures);
     return failures != 0;
 }

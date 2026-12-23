@@ -99,7 +99,8 @@ int main(int, char** argv) {
         check(changes == corps, "every corps in one stretch: corps", corps);
     }
 
-    // Thirty quiet days.
+    // Thirty quiet days, from when the last ones are there: up to three may still be on their way.
+    for (int day = 0; day < 4 && [&] { for (int i : men) if (const Unit& u = c.units[size_t(i)]; !u.gone_() && u.cell != u.post) return true; return false; }(); ++day) hours(c, 24);
     Campaign half = c;
     {
         const auto was = cells(c), stood = posts(c);

@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 's'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 't'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -231,7 +231,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -246,10 +246,26 @@ template <class A> void Campaign::visit(A& a) {
         for (Unit& u : units) all(u.weary, u.away, u.nose, u.nosed, u.raided, u.foray);
         for (Hq& h : hqs) all(h.duty, h.ordered, h.wish, h.dutySince, h.stirred, h.wished, h.warned, h.shown, h.thin, h.week.hour, h.week.lost, h.week.made, h.week.skill, h.week.heart, h.week.named, h.foes, h.chance, h.chanceAt, h.chanceIs, h.stood, h.stoodAt), a.text(h.word);
     }
+    // What armies remember of blows that gained nothing, restraint.cpp: only if one does. It begins with a 6.
+    bool bled_ = false;
+    for (auto& h : hqs) bled_ |= h.bled != 0;
+    if constexpr (A::reading) { bled_ = a.ok && a.p != a.end && *a.p == 6; for (auto& h : hqs) h.bled = 0; }
+    if (bled_) {
+        uint8_t mark = 6;
+        a.number(mark);
+        for (Hq& h : hqs) all(h.bled);
+    }
+    // What governments led by the computer have resolved, resolve.cpp: only if there is something. It begins with a 7.
+    bool has = !resolves.empty();
+    if constexpr (A::reading) has = a.ok && a.p != a.end && *a.p == 7, resolves.clear();
+    if (has) {
+        uint8_t mark = 7;
+        a.number(mark);
+        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.against, r.row, r.hour, r.place, r.begun); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
-    if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part this program does not know
-    if constexpr (A::reading) if (his && *a.p != 1) a.ok = false;         // a part nobody here knows, or one out of its turn
+    if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
     if (his) {
         all(waits);
         for (Hq& h : hqs) all(h.leave, h.wants, h.asked, h.since, h.due, h.cost, h.near, h.nearAt), a.text(h.said);
@@ -297,7 +313,7 @@ bool Campaign::sound() const {
         const Hq& h = hqs[i];
         ok &= cell(h.beside) && h.nation < kNations && staff(h.parent) && h.parent != int(i) && cell(h.cell) && cell(h.objective) && h.leg >= 0 && size_t(h.leg) <= h.legs.size() && h.stance < Stance::kStances && h.ownStance < Stance::kStances && h.plan < Hq::kPlans && h.leave < Hq::kLeaves && h.wants < Hq::kWants && h.ended < Hq::kEnds && h.phase < Hq::kPhases && (!h.phase || (h.runs && h.running.stance == Stance::Attack && on(h.running.objective)));
         for (auto* l : {&h.legs, &h.ownLegs}) for (auto& k : *l) ok &= on(k.cell) && cell(k.end);
-        ok &= option(h.chosen);
+        ok &= option(h.chosen) && h.bled >= 0;
         ok &= h.was == Hq::kNever || (staff(h.was) && h.was != int(i));
         ok &= !h.prepared || (h.plan_.stance == Stance::Attack && on(h.plan_.objective));
         for (const Directive* d : {&h.order, &h.running, &h.plan_}) ok &= cell(d->objective) && cells(d->axis) && cells(d->line) && cells(d->left) && cells(d->right) && cells(d->after) && cell(d->from) && cell(d->to) && d->price < Directive::kPrices && d->stance < Stance::kStances;
@@ -323,6 +339,7 @@ bool Campaign::sound() const {
     for (uint8_t h : holders) ok &= h < kNations || h == kAsBegun;
     for (auto& h : handovers) ok &= h.from < kNations && h.to < kNations && h.army <= Terms::Joins && !holders.empty();
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
+    for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
         for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();

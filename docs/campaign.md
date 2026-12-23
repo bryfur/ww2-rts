@@ -192,6 +192,29 @@ Where enemies lie next to each other and nobody attacks, `patrols.cpp` takes a f
 times as many on the first day in a square of the enemy's zone. The first number is fitted to the Saar in September and October 1939 (about 2,000 French, 666 Germans with the missing); the others are ours. By
 18 October the French lose 1,400 to 1,960 and the Germans in the west 310 to 430 in three wars. It tires nobody and opens no battle.
 
+**Who holds a front does not go on attacking** (`restraint.cpp`, `demonstrate()` and `defend()` in `command.cpp`; 23 December 2026). With the railways of map45 the west caught fire in 5 of 16 wars. Four things were wrong, none of them about the Saar:
+
+- A demonstration made to relieve an ally lasted while any friend was at war who had declared it earlier, so France's went on for Britain's sake. Now: while an ally fights whose own land the enemy holds. When it is over and its divisions are home it hands back what it held, once, and is an army that holds like any other; one led by its staff for a player asks what next.
+- Its divisions could not go home: the nearest square of their own was full of fortress troops. They take the nearest one with room.
+- A counter-attack that was over went on for the divisions its order had reached after that; they attacked again whenever they had rested, some ten days apart, for months.
+- An army that holds crossed the border in its counter-attacks. It does not now, as one that holds and is not attacking never did. That binds only what its staff has thought of itself: a course or an order the player has signed goes where he says.
+
+And a rule that is new: **an army remembers what counter-attacks cost that gained nothing** (`Hq::bled`). One man in 50 lost so doubles the odds it asks for before the next one, three times is the most, half of it is forgotten in ten days, and all of it when the
+ground is its own again. A demonstration that has cost one man in 200 goes no further. The numbers are ours. No army is bound by it that is to conquer something, nor one that has an order or a course of the player's; a corps he leads apart counts only for itself. His attacks out of a front and his raids are not bound and do not count; the raids of the others' staffs do.
+
+| 16 wars of 120 days, nobody a player | map45, before | after | history |
+|---|---|---|---|
+| French lost by the end of December, prisoners too: middle; most | 8,900; 240,000 | 6,700; 13,700 | some thousands |
+| wars with over 40,000 | 5 | 0 | |
+| French dead and wounded by 18 October, 8 wars | | 1,300 to 7,900, mean 3,800 | about 2,000 |
+| Germans dead and wounded, Poland and west together | 91,100 | 49,300 | |
+| First Germans before Warsaw; Warsaw taken; Poland's end, days | 7.5; 24.9; 30.8 | 8.1; 25.2; 30.9 | 8; 28; 36 |
+| Poland's dead and wounded; prisoners | 211,300; 611,600 | 211,500; 606,600 | |
+| 6 wars, five German armies ordered into France on day 40: French dead and wounded; prisoners in 160 days | 46,300; 42,500 | 46,500; 154,900; with armies that no longer want to go to London: 143,700; 413,700 | |
+| the same: Germans dead and wounded; squares of France they hold | 103,000; 1,590 | 90,500; 3,990; with that: 220,900; 3,780 | |
+
+France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. Such an order still opens a campaign, and since no army has a goal over the sea any more it goes on to its end. When Germany comes by itself: prewar.md, 5.6a.
+
 ### What an army does while its front is quiet (`quiet.cpp`, `src/ui/lull.cpp`)
 
 Runs only where `Campaign::calms` is set (`setCalm()`), which a game with a player does; every other war has the bytes it had. Then it holds for all countries at war: the player says it for his armies (`tell(army, Duty)`), the others' staffs by `judge()`, once a week, from what they know of themselves.
@@ -215,12 +238,12 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
 - **The others' staffs** send a raid of a company over by the same rules, one army on 5 to 20 days in a hundred, where they give it at least 45 in 100 (`sally()`); a third of those of an army that patrols are battalions. He is told what it cost and who they were. An army that is raided patrols more itself for some weeks.
 - **Unasked** patrols report a thin place in the line opposite (from our reports, so it may be wrong); a division that has gone; how many really lie opposite, when that has grown by half and by three divisions within three weeks, and that nobody knows what for; and engines at night. Those are true ones, three in ten a day for an attack that is about to come and one in ten for one that has a day (`looming()`), or
   false ones, one in a hundred days for a hundred divisions, in the same words and never with a name: on whom, only prisoners say, and one in four of them is wrong.
-  Measured with every army patrolling (`out/test_still --alarms COUNTRY DAYS SEEDS`), 120 days from September 1939, three seeds each: France no warning and no attack; Germany two warnings, one of them true, and seven local attacks on fronts that had been quiet for two weeks (five of them one place near Luxembourg), none foretold: a blow by a division or two is ordered a few hours before. The first version warned 25 times in the same weeks and was right twice.
+  Measured with every army patrolling (`out/test_still --alarms COUNTRY DAYS SEEDS`), 120 days from September 1939, three seeds each: France no warning and no attack; Germany two warnings, one of them true, and seven local attacks on fronts that had been quiet for two weeks (five of them one place near Luxembourg), none foretold: a blow by a division or two is ordered a few hours before. The first version warned 25 times in the same weeks and was right twice. How the attack of a whole army group is heard before it comes: docs/prewar.md 5.6a.
 - **An army with something to do, or told to wait, asks for an attack of its own again** only for another place, with chances better by 15 in 100, or after four weeks (`news()`).
 - **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
 - **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
   that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
-- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, waits 1, in this order; any other byte there refuses the file.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, waits 1, in this order; any other byte there refuses the file.
 
 ## Agreement with the company battle
 
@@ -350,7 +373,7 @@ What a division is and where it belongs is set in one place, `Campaign::live()`.
 - `readStart()` writes the towns of its start into the `Ground` it is given: two wars in one process need one each, or the second is another war.
 - A staff that holds a front keeps the number of divisions shut in in `Hq::score`, and the place of the last hole in `Hq::objective`.
 - `Hq::order` is what he signed last, `Hq::running` what is in force. Rules read `running`; the interface shows `order`.
-- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQr.
+- `ahead`, `onward` and `after` of a directive are saved and nobody reads them. Save mark WW2CAMQt.
 - `Mission::Withdraw` marches at night and does not fight: posts use `Hold` and `Reserve`.
 
 ## An attack out of a front (`strike.cpp`, `src/ui/strike.cpp`; steps 2 and 3 of docs/orders.md)

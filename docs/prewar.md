@@ -452,6 +452,59 @@ acts only if Poland or Romania let its troops through, "which is rare", and no r
 - The claimant heeds six tenths of his diplomats' warnings, and each warning that did not come true makes the next count a fifth less. A demand is judged by what a demand would bring, not by what an attack would. Impatience grows by six points a year without a gain.
 - The day a great claim sets is one on which an army can march: May to September.
 - What it wants before it goes: the defender and a third, and half of all others it concerns for the other borders. That is what makes 1936 too early for Austria, without a date.
+- **An attack made to get at somebody else** (Norway, because of Britain): the enemy it is aimed at counts whole, not a quarter as one against whom troops stand anyway. And what was taken only to get at an enemy is no pause before going at him: Norway, taken in April, used to cost the season for the west.
+
+### 5.6a The attack in the west
+
+The rows of `timeline.tsv` for 9 April and 10 May 1940, 6 April and 22 June 1941 do nothing in a game with governments: `load.cpp` takes everything out of the timeline that does not happen on the first day or come from outside the map. Whether Germany attacks France is a decision of its government, once a week a chance, out of what its general staff reports
+every morning (`src/campaign/resolve.cpp`, `Campaign::prospect()`; `States::urge()`):
+
+| Term | What it is | Size |
+|---|---|---|
+| odds | Two ways: through Belgium, the Netherlands and Luxembourg, or straight over the border. Two thirds of its strength as it is today against the **thinnest place** of the French border on that way (eleven squares wide), counted six times, a fifth of all the others, and on the first way six tenths of the neutral armies. What stands there counts with ground, trenches, training and works; works also by themselves; a great river two and a half times | 20 points for each time it is twice as strong; the worse way gets 40 off |
+| its own divisions | Men, tanks, shells, rest, against what they would be when whole | half a point for every hundredth missing |
+| summer | Whether the ground is dry and how much of it is left | from 15 off in winter to 10 more; it thaws from the middle of February to the end of April, and from August on there is too little left |
+| time | Whether the odds will be better or worse in five months, by who is being raised on both sides | up to 8 either way |
+| aim and want | As for every act | 18, and some 21 |
+
+All sizes are ours. **What the date was used for:** the aim is chosen so that in our own wars the middle falls into May 1940. The spread, the two wars in which it comes late, and the one in which it never comes in that year are not. No month is in it, and no leaning towards history (`month` in `acts.tsv` counts only in worlds without a map).
+
+**One resolve, one build-up, one way** (`struct Resolve`, saved). When it is resolved the armies have 28 days: they are shared out along the border of those who will be attacked, 80 divisions and more, by rail, in a `Deployment` of their own with the day; those that only guard stand in another, without one, so nobody takes an attack on Denmark for one on France. The way, the place and the
+day stay what they were, whatever the odds say later, until it has begun and is over, or what it rests on has gone; while one is prepared or under way there is no second against the same enemy. Fast armies go to the thinnest place and then make for the capital; the armies before the works join in when the odds are even there too. A staff that has nobody to send says so, and the matter rests for two months.
+It is the same for every war of a government, from 1936 too, and for every act that is an attack: Norway and Denmark, the Balkans, the Soviet Union.
+
+**What the staff can spare.** Armies with another enemy before them (within 320 km by land, and no friend of the first) do not count for the west, nor half of what that enemy has if fewer stand there. A Soviet Union that goes to war with Germany in the winter takes nine points off.
+
+A player who leads Germany is not offered the frontal attack as an act: he gives his armies their orders himself.
+
+**Played as France** (nobody at the table, France led by its staffs; seeds 1 to 16, joined with strike, armies and quiet fronts; to 1 August 1940, those that had not ended to 26 August):
+
+| | 16 wars |
+|---|---|
+| It comes | in 15; 30 April, 3, 7, 8, 10, 18, 18, 20, 26 May, 3, 6, 17, 23 June, 4, 4 July 1940; in one not at all that summer, though every week in May and June had one chance in five |
+| Which way | always through Belgium |
+| Paris taken | after 7 to 10 days, 8 in the middle (history: 35) |
+| Armistice | in all 15, after 26 to 51 days, 33 in the middle (history: 43) |
+| French dead and wounded; prisoners | 272,000; 315,000 (history: some 340,000; 1.8 million with those of the armistice) |
+| German dead and wounded, less what Poland cost | some 350,000 (history: 156,000) |
+
+**What a French player hears of it** (`out/test_still --alarms France 330 16`, all his armies patrolling): in 10 of the 12 wars in which it had come by 27 July his patrols speak of it, 23 to 28 days before for the first time and four to six times in all. In the other two the armies had gathered by the Dutch border, more than 100 km from any Frenchman, and nobody told him. Of 78 warnings 63 were followed by an attack in the time they spoke of; before the great attack there were eight of nothing in the twelve wars.
+
+**Read closely** (seed 1, before the join; in the war of today Belgium lasts thirteen days and the armistice comes on 24 June): resolved on 19 April 1940, attack on 18 May. The fast 6th Army goes through the gap by Givet, two to three divisions on 40 km, and is in Paris on the eighth day, with nobody at its side; Belgium lays down its arms after seven days; the Dutch hold out for seventeen. There is no pocket on the Channel. Instead 68 divisions attack Lorraine and Alsace from the third
+day on, where most of the losses on both sides are, and half the French army is gone when the armistice comes on 21 June. So the end is near history's, the course is not: the capital falls too soon and too easily, and the Germans pay twice and a half times too much. Not fitted.
+
+**What changes it** (`out/test_resolve`, one winter as it stood in February): fourteen divisions into the gap: 5 points less, and another place; a French army a quarter better trained: 4 less; without its trenches: 8 more; nobody in the east: straight over the border is as good as round it. Points: at 50 a week has one chance in eight, at 40 one in fifty.
+
+**Why it used to stop in France** (see 5.7): army groups stood at Calais because the nearest great town left to take was London. Goals over the sea are none now.
+
+**Whole years** (`out/test_years`, 7 minutes on six threads): France, Germany, the United Kingdom and the Soviet Union, from January 1936 and from September 1939, a player who signs nothing. At every month's end nothing is resolved without its armies, no paper lies on the desk past its day, no army is in a stance whose reason is gone. In the worlds from 1936 war comes over Poland in May 1939 or in September 1940, and the west follows in July 1940, May 1940 and April 1941.
+
+**The same is missing for:**
+- *Norway:* the act weighs numbers, not ships. It needs what the navy can carry and cover (`considerVoyages()` has the risk), who holds the coast, whether Narvik's ore still comes, and a landing that the staff leads itself. Today war is declared and nobody lands.
+- *The Balkans:* the act follows Italy's war with Greece. It needs prospect() for somebody it is not at war with, and the armies assembled in Romania or Bulgaria: whose land they may stand on.
+- *The Soviet Union, 1941:* the same, with a border of 1,500 km (one gap is no measure of it), the summer reckoned backwards from the mud of October, and what stands in the west meanwhile.
+- *An offensive of France or Britain against Germany:* prospect() reads it for anybody; there is no act for it.
+
 
 ### 5.6b When the player leads another state
 

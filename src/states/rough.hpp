@@ -5,6 +5,7 @@
 #pragma once
 #include "states.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <sstream>
@@ -53,6 +54,18 @@ struct Rough {
     void show() {
         for (size_t i = 0; i < data->powers.size(); ++i) view.side[i].day30 = int32_t(strength[i] / 100);
         view.side[DE].purse = int16_t(std::clamp<int64_t>(purse / 9000, 0, 24));
+        // What its staff would say of an attack on France, by the count of divisions alone: two thirds of its own against less than half of theirs and two thirds of the neutrals'. No
+        // map, no works: straight over the border it always looks worse here. The shares are guessed after what src/campaign/resolve.cpp makes of the real map.
+        const int FR = data->power("FR");
+        int64_t theirs = 0, between = 0;
+        for (const char* n : {"FR", "GB"}) theirs += view.side[data->power(n)].day30;
+        for (const char* n : {"BE", "NL", "LU"}) if (const auto& m = view.side[data->power(n)]; !m.beaten) between += m.day30;
+        Outlook& o = view.outlook[DE];
+        o = {};
+        if ((view.side[DE].foes >> FR & 1) && !view.side[FR].beaten && !view.side[DE].beaten) {
+            const double odds = 100 * std::log2(std::max(1.0, 0.65 * double(view.side[DE].day30)) / std::max(1.0, 0.45 * double(theirs) + 0.7 * double(between)));
+            o.foe = int8_t(FR), o.around = int16_t(std::clamp(odds, -900.0, 900.0)), o.through = int16_t(o.around - 100);
+        }
     }
     // What the stand-in raises from each October on, thousandths of divisions, as far as men and currency go. Set after what nation's economy of 1936 gives
     // under history's allotments: some 75 that can march in a month in October 1938, 105 in September 1939. In a peace that goes on that economy gives far less: its currency lies at the

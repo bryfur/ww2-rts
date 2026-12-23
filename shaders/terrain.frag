@@ -277,7 +277,7 @@ void main() {
             if (near.y > 60.0 * t.size / 1024.0) ground = mix(ground, srgb(vec3(0.70, 0.63, 0.49)) * (0.9 + 0.2 * n3), min(1.0, sea * 1.6) * (steep < 0.5 ? 0.9 : 0.3) * (1.0 - a.w));
         }
         float bank = 1.0 - smoothstep(0.3, 3.0 + 3.0 * n2, near.y);
-        ground = mix(ground, srgb(mix(vec3(0.34, 0.32, 0.20), vec3(0.29, 0.37, 0.15), smoothstep(0.3, 0.5, n2 * 0.5 + n3 * 0.5))) * (0.85 + 0.3 * n3), bank * 0.9 * (1.0 - smoothstep(1.5, 5.0, foot)));        // rank grass, and mud where cattle drink
+        ground = mix(ground, srgb(mix(vec3(0.34, 0.32, 0.20), vec3(0.29, 0.37, 0.15), smoothstep(0.3, 0.5, n2 * 0.5 + n3 * 0.5))) * (0.85 + 0.3 * n3), bank * 0.9 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(1.5, 5.0, foot)));        // rank grass, and mud where cattle drink
     }
 
     // What was dug or blown out of it: earth from below, blacker where it burned.

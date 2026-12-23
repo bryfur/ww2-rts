@@ -10,6 +10,8 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
+| `rail-africa.lin` | 6,841 km of railway in Morocco, Algeria and Tunisia about 1939, good to a kilometre; Libya lies south of the map's land | `rail_africa.py` | Natural Earth, public domain |
+| `rail-missing.lin` | 14,916 km of trunk railway of 1936 that the dated railways lack, most of it in France and Spain, good to a kilometre | `rail_missing.py` from `data/map/rail_missing.tsv` | Natural Earth, public domain |
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
@@ -180,6 +182,8 @@ The folder `~/ww2-data/out` on fpga holds only small files of the first set of 2
     python3 tools/map/vectors.py --src S --towns N/towns39.tsv --areas O/europe.areas --out O/europe.vec     # once more, for names-1936.tsv
     python3 tools/map/weather.py --src S --out O/europe.sky
     cp data/map/forts.tsv O/
+    python3 tools/map/rail_africa.py --src S --out O             # before net
+    python3 tools/map/rail_missing.py --src S --out O            # 3 minutes; after vectors.py, and before net too if the lines are to have beds and bridges
     out/squares --data O                                          # last: after every change of the .map, .net, .vec or .lin files
 
 `net` must run after `build.py`: it measures rivers and railway beds on the land. `build.py --only x0,y0,x1,y1` builds a few blocks for a look.
@@ -203,7 +207,7 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 | People 1925–1950, great works of the Maginot line, airfields | Wikidata | CC0 |
 | Names in use in 1939 (`names_1939.tsv`) | Wikidata's dated names; GeoNames; our own list | CC0; CC BY 4.0 |
 | Places and their names in other languages | GeoNames | CC BY 4.0 |
-| Seas, coarse rivers, cities | Natural Earth | Public domain |
+| Seas, coarse rivers, cities, the railways of `rail-africa.lin` and `rail-missing.lin` | Natural Earth | Public domain |
 | People of German towns, 17 May 1939 | Wirtschaft und Statistik 1940, Sonderbeilage 17, with 1940/2 and 1939/17-18 (statistischebibliothek.de) | Figures, free |
 | People of Soviet towns, 17 January 1939 | demoscope.ru, rus_pop_39_3; Narodnoe khozyaistvo SSSR v 1970 g. (istmat.org) | Figures, free |
 | Depths of the sea | GEBCO_2020 grid, through NOAA CoastWatch's ERDDAP server | Public domain; asks to be named |
@@ -228,13 +232,59 @@ On fpga, under `~/ww2-data`:
 - `work44/`: the finished blocks, most of them hard links to `work42b/`. Never write into one: delete the link first, as `some.py` does.
 - `map-src44/`: the programs and tables as they were for this set, so that nobody's edits reach into a run.
 
-The run: 22 GB of disk free are enough for a moment, 17.4 GB of memory, no other heavy job, then
+The run is started by `hist44/night.sh` at 04:30 UTC on 23 December (23:30 at bryan-cc) if the load is at most 10 and 18 GB of disk and 20 GB of memory are free; it gives up at 07:00 UTC.
+`log/night44.log` says `ended with 0` when all is well, `log/net44.log` has the road program's own words. By hand: `tools/dev/run bash tools/map/net44.sh`, 25 to 45 minutes. After it, in this tree:
 
-    tools/dev/run bash tools/map/net44.sh         # 25 to 45 minutes
-    tools/dev/run out/squares --data ~/ww2-data/map44
-    echo map44 > tools/dev/map; MAPS=map44 tools/dev/check
+    tools/dev/run out/squares --data /home/bryan/ww2-data/map44      # europe.squares and europe.sea; again after every change of data/map/cores*.tsv, shores_1939.tsv or streets_1939.tsv
+    echo map44 > tools/dev/map; tools/dev/check
+    rsync -a fpga:ww2-data/map44/ ~/ww2-map44/                       # bryan-cc; everything but the net, rail-gaps, squares and sea is there already
 
-and copy `map44/` to bryan-cc (`~/ww2-map44` there has all but the net already) and bryan-ld.
+and the same to bryan-ld. `~/ww2-map44-look` on bryan-cc is map44 with the roads of map43, for looking only. When map44 is proven, `work42b/` and `map42/` can go; `work44/` is what `europe.map` can be put together from.
+
+## Railways: map45, and what the campaign makes of them (23 December 2026)
+
+`map45` is map44 with `rail-missing.lin`, and `europe.squares` and `europe.sea` made anew because the map's sum is another. Everything else is a hard link to map44: never write into those files.
+Of the folder on fpga only these three are new; on another machine `cp -al ww2-map44 ww2-map45`, delete `europe.squares` and `europe.sea` there, and fetch the three.
+
+**On the squares** (`layRails()` in `src/campaign/ground.cpp`): the net is one of land squares. A line that runs through a square with more than 70 % of water is carried to the land square next to it by way
+of land of the same country, or along the line itself; where a spit lies before a lagoon, round it over squares that touch by land. Two shores are joined only where the map draws a line from one to the
+other, and `vectors.py`, `rail_africa.py` and `rail_missing.py` draw no ferries. `out/test_rail` looks at fourteen waters (Messina, the Great Belt, the Bosporus, the Sound, Kerch, the Channel, ...), at pairs of
+towns that must hang together, and at every town of over 100,000 people; `--nets` lists the nets of every country, and says why each exception is one.
+**Ferries that carried trains are left out**: Messina, the Great Belt, Sassnitz - Trelleborg, Warnemünde - Gedser, Copenhagen - Malmö, Krasnovodsk - Baku, Dover - Dunkirk (1936). A division for Zealand or Sicily gets off at the
+harbour. In the game each would be a link with a capacity of its own that a ship can close; not begun.
+
+**The holes of the source.** OpenHistoricalMap has hardly anything dated in the middle and south of Spain, in the Massif Central, Burgundy, the Franche-Comté, the Palatinate and the Rhine gorge.
+`data/map/rail_missing.tsv` names 123 lines by their towns; where a dated line runs within 3 km it is kept, else Natural Earth's is taken. Doubts: the years are from general knowledge but for
+the few with a source, all of them well before 1936; the course is Natural Earth's of the late twentieth century, good to a kilometre, so a curve or a by-pass may be of later. The lines have no
+bed, no bridges and no level crossings yet: those are in `europe.net`, and need the road run (25 to 45 minutes) with this file in the folder. Until then they are lines on the map and on the ground.
+Left out because they came later: all high-speed lines; Madrid - Aranda - Burgos (1968), Zamora - Ourense - Santiago (1957-58), Ferrol - Gijón (1972), Cuenca - Utiel (1947), Santiago - La Coruña (1943);
+Kazan - Ulyanovsk - Syzran - Saratov - Stalingrad (1942), Astrakhan - Kizlyar (1942), Adler - Sukhumi - Ochamchire (after 1938), Guryev - Kandagach (building from 1936 on; no source found for its opening), Kerch - Krymskaya and Kherson - Dzhankoi (1944);
+Belgrade - Bar, Banja Luka - Doboj, Knin - Bihać, Niš - Priština; Bucharest - Roşiori - Craiova; Sofia - Karlovo - Burgas; Warsaw's trunk line to the south, Skierniewice - Łuków; Seinäjoki - Tampere direct; Grong - Bodø;
+Narlı - Gaziantep (its station is of the 1950s), Erzincan - Erzurum (October 1939), Elazığ - Van; Albania's (1947); all of Iran's but Tabriz - Julfa.
+**What it did to the war** (23 December 2026; `before` is map44 with the lines cut at the shore, `after` this map and code; the same seeds, nobody a player):
+
+| | before | after |
+|---|---|---|
+| 8 wars of 63 days: first Germans before Warsaw, day | 7.6 | 7.6 |
+| Warsaw taken, day (single wars) | 25.9 (22.8 to 29.0) | 25.0 (17.2 to 27.9) |
+| Poland's end, day | 31.0 | 30.9 |
+| Poland's dead and wounded; prisoners | 217,600; 604,100 | 212,700; 612,200 |
+| Germany's dead and wounded | 51,800 | 58,600 |
+| France's dead and wounded | 4,200 | 9,800 |
+| Divisions gone by rail, Germany; France; Poland | 54; 39; 5 | 59; 47; 5 |
+| Trains for them, Germany; France; Poland | 4,017; 3,098; 365 | 4,404; 3,762; 365 |
+| Division-days short of supply, Poland; France; Germany | 258; 33; 12 | 253; 0; 12 |
+| 6 wars of 160 days in which five German armies are ordered into France on day 40: French dead and wounded; prisoners | 29,300; 58,800 | 46,300; 42,500 |
+| the same: Germans dead and wounded; squares of France they hold | 79,100; 3,630 | 103,000; 1,590 |
+| 16 wars of 120 days: wars with a great battle in the west by December (over 40,000 French lost) | 1 | 5 |
+
+Poland is the same war. **The west is not, and is out of its historical range oftener than before:** France and Germany lost some thousands of men each on the Saar in the autumn of 1939, here in 5 of 16 wars 45,000 to 240,000 French, prisoners included.
+The Saar and the Palatinate had no railway on the old map. Now both sides are supplied there, the French stay in Saarbrücken, and the German 1st Army strikes back at it week after week. The railways were right; what was wrong was
+that nobody in the west held back. **Mended the same night:** docs/campaign.md, "A quiet front", has the wars after it.
+
+**Known to be wrong still:** a line that runs in its own country along the border, through squares of which the neighbour has more, is cut in peace: Vigo - Orense along the Miño (Vigo has a net of 18 squares), Lörrach by Basel. (Tried: to give each kilometre to the country that owns it, as at the shore. The border is known to a kilometre only and jumps across such a river, so the line fell to pieces. It would have to be decided for each line as a whole.) And
+the southern net of Bosnia's narrow gauge about Trebinje (55 squares) hangs on nothing in Yugoslavia. Every gauge counts as the same: a train goes through from Paris to Madrid and from Warsaw to Moscow where it may cross at all.
+The dates are those of 1 September 1939 for every start: the Storstrøm bridge (1937) and the Oddesund bridge (1938) stand in January 1936 too.
 
 ## What the map lacks where France, Britain, the Soviet Union, Italy and Spain are played
 
@@ -242,14 +292,14 @@ Looked at on 22 December 2026, on map43 and on map44 with map43's roads. Worst f
 
 | | Where | What is wrong | Mended by |
 |---|---|---|---|
-| 1 | Toulon, Brest, Portsmouth, Plymouth, Chatham, Rosyth, Scapa Flow, Taranto, La Spezia, Kronstadt, Sevastopol, Cartagena, El Ferrol | No dockyard: quays, basins, docks, slips and cranes stand only at Hamburg, Kiel, Wilhelmshaven, Neufahrwasser, Gdynia and Hel and, roughly, at Dunkirk, Calais, Boulogne and Dover. The basins are there as water, with houses beside them; at Barcelona, Marseille and Genoa also those dug after the war | A table for each as `harbours.tsv`, half a day of work each from an old plan. Portsmouth and Toulon first |
+| 1 | Chatham, Scapa Flow, Pola, Marseille, Genoa, Barcelona | No quays or dockyard: the basins are there as water, with houses beside them. At Barcelona, Marseille and Genoa also those dug after the war. Portsmouth, Plymouth, Rosyth, Toulon, Brest, Taranto, La Spezia, Kronstadt, Sevastopol, Cartagena and El Ferrol are done with map44, along the water of 2021 and from general knowledge; no plan was measured | A box and a few lines each in `tools/map/harbours_west.py`, half an hour a port |
 | 2 | Every town | Up to map43 a wrong number of people: Toulon, Portsmouth, Genoa, Trieste, Valencia, Liverpool, Sheffield far too small, Bristol, Málaga, Bilbao and Toulouse far too large, dormitory towns of today round Madrid with 45,000 people instead of 1,000 | map44 |
 | 3 | London south of the river, the north of Madrid, all suburbs | Looked like meadow from above 2 km, because only the inner city had roofs from afar | Mended with this version (`suburb()` in `shaders/city.glsl`) |
 | 4 | London, Paris, Moscow, Madrid, Milan, Barcelona, Rome, Leningrad | Streets of today. The inner city is one ellipse, or a few; the shape is ours. Moscow's boulevards and Kremlin, Milan's cathedral, the Eiffel Tower, St Paul's, the Winter Palace are missing: the buildings known by name all stand in Poland or Danzig | Old plans for the quarters (`cores.tsv`), models for the buildings |
-| 5 | Maginot line | Six great works have their place; the others in the north-east (22 in all, by general knowledge) are only strength on a line, and no fort looks like one: they are bunkers like the Westwall's, without turrets, barracks above ground, rails or the anti-tank rails before them. No casemates of the Rhine by name | Places from Wikidata, models |
+| 5 | Maginot line | All 108 works of the two lines have their place and their blocks one by one (`data/map/ouvrages.tsv`, 628 blocks, 1,655 pieces of rails and wire; which block stands where is a rule of ours). They are seen as soon as the pack has the ten models of MODELS5.md; until then the bunkers between them are all there is. No casemates of the Rhine by name | a-build |
 | 6 | Alpine line and Alpine Wall, Mareth, Bizerta | The Alps are two lines with one to two works to the kilometre; Africa is not on the map | Places of the great works |
 | 7 | British coast | No forts, batteries, radar masts (Chain Home 1937 to 1939), no stop lines of 1940; Dover's castle and harbour forts missing | Table and one model for the masts |
-| 8 | Works | France 10, Britain 9, the Soviet Union 15, Italy 4, Spain none, Germany 92 | nation's `works.tsv` |
+| 8 | Works | France 10, Britain 9, the Soviet Union 15, Italy 30, Spain 22, Germany 92. Britain has no pits, ore or steel but Sheffield, France no pits of Lorraine and Saint-Étienne, the Soviet Union no Moscow aircraft works, Magnitogorsk lies off the map | nation's `works.tsv`, from the shares by region in data/countries |
 | 9 | Spain | No bridges, forts or trenches of the civil war, no Iron Ring of Bilbao, no front of 1936 | With campaign: only if the war there is fought by companies |
 | 10 | Canals and lakes made by dams | Not looked at: the Moscow canal (1937), the White Sea canal (1933), the Dnieper dam at Zaporozhye, French and Spanish dams, each against both starts | Looking |
 

@@ -1,0 +1,127 @@
+# Trunk railways of 1936 that OpenHistoricalMap has not, or not whole. tools/map/rail_missing.py follows each line through its places on the railways of Natural Earth (public domain)
+# and adds the stretches where no dated line runs within 3 km. Only lines that ran in January 1936 are listed; `opened` says when the whole of it did. The years are from general
+# knowledge, but where the note names a source. narrow: 1 for a metre gauge. What was left out and why: docs/map.md.
+country	line	places	opened	narrow	note
+France	Paris - Dijon	Paris; Melun; Fontainebleau; Sens; Tonnerre; Montbard; Dijon	1851	0	
+France	Dijon - Lyon	Dijon; Beaune; Chalon-sur-Saône; Mâcon; Lyon	1854	0	
+France	Dijon - Besançon - Belfort	Dijon; Dole; Besançon; Montbéliard; Belfort	1858	0	
+France	Dole - Vallorbe	Dole; Mouchard; Frasne; Vallorbe	1915	0	
+France	Frasne - Pontarlier	Frasne; Pontarlier	1862	0	
+France	Troyes - Belfort	Troyes; Chaumont; Langres; Vesoul; Lure; Belfort	1858	0	
+France	Dijon - Chalindrey - Nancy	Dijon; Is-sur-Tille; Culmont@5.44,47.81; Neufchâteau; Toul; Nancy	1881	0	
+France	Vitry - Chaumont	Vitry-le-François; Saint-Dizier; Joinville; Chaumont	1857	0	
+France	Moret - Nevers - Clermont-Ferrand	Moret-sur-Loing@2.82,48.37; Montargis; Gien; Cosne-Cours-sur-Loire; Nevers; Moulins; Vichy; Riom; Clermont-Ferrand	1861	0	Vichy lies on the branch of 1862 beside the line
+France	Clermont-Ferrand - Nîmes	Clermont-Ferrand; Issoire; Brioude; Langogne; Alès; Nîmes	1870	0	
+France	Saint-Germain-des-Fossés - Roanne - Lyon	Saint-Germain-des-Fossés; Lapalisse; Roanne; Tarare; Lyon	1868	0	
+France	Clermont-Ferrand - Saint-Étienne	Clermont-Ferrand; Thiers; Montbrison; Saint-Étienne	1877	0	
+France	Laroche - Auxerre - Clamecy	Migennes; Auxerre; Clamecy	1870	0	
+France	Vierzon - Bourges - Nevers	Vierzon; Bourges; Nevers	1853	0	
+France	Bourges - Montluçon	Bourges; Saint-Amand-Montrond; Montluçon	1861	0	
+France	Montluçon - Saint-Germain-des-Fossés	Montluçon; Commentry; Gannat; Saint-Germain-des-Fossés	1871	0	
+France	Montluçon - Limoges	Montluçon; Guéret; Limoges	1864	0	
+France	Tours - Vierzon	Tours; Romorantin-Lanthenay@1.45,47.27; Vierzon	1869	0	by Saint-Aignan and Villefranche on the Cher
+France	Tours - Le Mans	Tours; Château-du-Loir; Le Mans	1858	0	
+France	Le Mans - Caen	Le Mans; Alençon; Argentan; Mézidon-Canon@-0.07,49.08; Caen	1859	0	
+France	Tours - Angers	Tours; Saumur; Angers	1849	0	
+France	Le Mans - Angers	Le Mans; Sablé-sur-Sarthe; Angers	1863	0	
+France	Saumur - Thouars - Niort	Saumur; Thouars; Parthenay; Niort	1885	0	
+France	Poitiers - Limoges	Poitiers; Montmorillon; Limoges	1867	0	
+France	Limoges - Angoulême	Limoges; Saint-Junien; Angoulême	1875	0	
+France	Limoges - Périgueux - Agen	Limoges; Thiviers; Périgueux; Agen	1863	0	
+France	Bordeaux - Bergerac - Sarlat	Bordeaux; Libourne; Bergerac; Sarlat-la-Canéda	1882	0	
+France	Bordeaux - Saintes - Niort	Bordeaux; Saintes; Saint-Jean-d'Angély; Niort	1881	0	
+France	Brive - Tulle - Clermont-Ferrand	Brive-la-Gaillarde; Tulle; Ussel; Clermont-Ferrand	1881	0	
+France	Brive - Capdenac - Rodez - Millau	Capdenac-Gare@2.08,44.58; Rodez; Sévérac-le-Château	1880	0	
+France	Figeac - Aurillac - Arvant	Figeac; Aurillac; Murat; Brioude	1868	0	
+France	Neussargues - Béziers	Saint-Flour; Marvejols; Millau; Bédarieux; Béziers	1888	0	
+France	Toulouse - Latour-de-Carol	Toulouse; Pamiers; Foix; Ax-les-Thermes; Puigcerdá	1929	0	over the border to Puigcerdá, where the gauge changes
+France	Narbonne - Perpignan - Cerbère	Narbonne; Perpignan; Cerbère	1878	0	
+France	Lyon - Culoz - Geneva	Lyon; Ambérieu-en-Bugey; Culoz; Bellegarde-sur-Valserine; Geneva	1858	0	
+France	Mâcon - Bourg - Ambérieu	Mâcon; Bourg-en-Bresse@5.21,46.20; Ambérieu-en-Bugey	1857	0	
+France	Culoz - Chambéry - Modane - Bardonecchia	Culoz; Aix-les-Bains; Chambéry; Saint-Jean-de-Maurienne; Modane; Bardonecchia	1871	0	
+France	Chambéry - Grenoble	Chambéry; Montmélian; Grenoble	1864	0	
+France	Aix-les-Bains - Annecy - Annemasse	Aix-les-Bains; Annecy; La Roche-sur-Foron; Annemasse	1884	0	
+France	Lyon - Nîmes, right bank	Givors; Tournon-sur-Rhône; Le Teil; Bagnols-sur-Cèze; Nîmes	1880	0	
+France	Rouen - Amiens	Rouen; Amiens	1867	0	
+France	Rouen - Dieppe	Rouen; Dieppe	1848	0	
+France	Rouen - Serquigny	Rouen; Elbeuf; Bernay	1865	0	
+France	Rennes - Redon	Rennes; Redon	1862	0	
+France	Agen - Auch	Agen; Auch	1865	0	
+France	Pau - Canfranc	Pau; Oloron-Sainte-Marie; Canfranc	1928	0	the tunnel of the Somport; the gauge changes at Canfranc
+Luxembourg	Luxembourg - Troisvierges	Luxembourg; Ettelbruck; Clervaux; Troisvierges	1867	0	
+Luxembourg	Luxembourg - Trier	Luxembourg; Wasserbillig; Trier	1861	0	
+Germany	Cologne - Koblenz - Mainz, left bank	Köln; Bonn; Andernach@7.40,50.44; Koblenz; Bingen@7.90,49.97; Mainz	1859	0	
+Germany	Koblenz - Trier	Koblenz; Cochem; Wittlich; Trier	1879	0	
+Germany	Trier - Saarbrücken	Trier; Merzig; Saarlautern; Saarbrücken	1860	0	
+Germany	Saarbrücken - Bad Kreuznach - Bingen	Saarbrücken; Neunkirchen; Sankt Wendel; Idar-Oberstein; Bad Kreuznach; Bingen@7.90,49.97	1860	0	
+Germany	Saarbrücken - Kaiserslautern - Ludwigshafen	Saarbrücken; Homburg@7.34,49.33; Kaiserslautern; Neustadt@8.14,49.35; Ludwigshafen am Rhein@8.43,49.48	1867	0	
+Germany	Zweibrücken - Pirmasens - Landau	Homburg@7.34,49.33; Zweibrücken; Landau@8.11,49.20	1875	0	
+Germany	Kaiserslautern - Bad Kreuznach	Kaiserslautern; Rockenhausen; Bad Kreuznach	1871	0	
+Germany	Cologne - Euskirchen - Trier	Köln; Euskirchen; Gerolstein; Trier	1871	0	
+Germany	Cologne - Siegen - Giessen	Köln; Siegburg@7.20,50.79; Siegen; Wetzlar; Gießen	1862	0	
+Germany	Koblenz - Limburg - Giessen	Oberlahnstein; Limburg@8.06,50.38; Wetzlar	1863	0	
+Germany	Regensburg - Ingolstadt - Donauwörth	Regensburg; Ingolstadt; Donauwörth	1874	0	
+Germany	Ingolstadt - Augsburg	Ingolstadt; Augsburg	1875	0	
+Germany	Landshut - Mühldorf - Rosenheim	Landshut; Mühldorf am Inn@12.53,48.25; Rosenheim	1883	0	
+Germany	Regensburg - Weiden - Hof	Regensburg; Schwandorf@12.10,49.33; Weiden in der Oberpfalz@12.16,49.68; Marktredwitz; Hof	1882	0	
+Germany	Osnabrück - Bielefeld	Osnabrück; Bielefeld	1886	0	
+Germany	Hannover - Soltau - Hamburg	Hannover; Walsrode; Soltau; Buchholz in der Nordheide	1901	0	
+Germany	Erfurt - Nordhausen	Erfurt; Sondershausen; Nordhausen	1869	0	
+Germany	Halle - Cottbus	Halle@11.98,51.48; Torgau; Cottbus	1872	0	
+Germany	Leipzig - Chemnitz	Leipzig; Chemnitz	1872	0	
+Germany	Leipzig - Döbeln - Dresden	Leipzig; Grimma; Döbeln; Meißen; Dresden	1868	0	
+Germany	Sankt Valentin - Kleinreifling - Selzthal	Sankt Valentin@14.53,48.18; Steyr; Weyer@14.67,47.86; Selzthal	1872	0	
+Switzerland	Geneva - Lausanne	Geneva; Nyon; Morges; Lausanne	1858	0	
+Switzerland	Bern - Lötschberg - Brig	Bern; Thun; Spiez; Kandersteg; Brig@7.99,46.32	1913	0	
+Switzerland	Olten - Bern	Olten; Burgdorf; Bern	1857	0	
+Switzerland	Olten - Biel - Lausanne	Olten; Solothurn; Biel; Neuchâtel; Yverdon@6.64,46.78; Lausanne	1859	0	
+Italy	Battipaglia - Paola - Reggio	Battipaglia; Agropoli; Sapri; Paola; Vibo Valentia; Rosarno; Villa San Giovanni; Reggio Calabria	1895	0	
+Italy	Reggio - Metaponto	Reggio Calabria; Locri; Catanzaro Marina@16.62,38.82; Crotone; Metaponto@16.81,40.37	1875	0	
+Italy	Messina - Palermo	Messina; Milazzo; Sant'Agata di Militello; Cefalù; Termini Imerese; Palermo	1895	0	
+Italy	Genoa - Acqui - Asti	Genova; Ovada; Acqui@8.47,44.67; Asti	1894	0	
+Italy	Verona - Modena	Verona; Mantova; Modena	1872	0	
+Italy	Foggia - Potenza	Foggia; Potenza	1897	0	
+Italy	Avellino - Rocchetta	Avellino; Lioni; Melfi	1895	0	
+Spain	Madrid - Zaragoza	Madrid; Guadalajara; Calatayud; Zaragoza	1864	0	
+Spain	Madrid - Ávila - Medina del Campo	Madrid; El Escorial@-4.13,40.59; Ávila; Arévalo; Medina del Campo	1863	0	
+Spain	Madrid - Segovia - Medina del Campo	Collado-Villalba; Segovia; Medina del Campo	1888	0	
+Spain	Madrid - Albacete	Madrid; Aranjuez; Alcázar de San Juan@-3.21,39.39; Albacete	1855	0	
+Spain	Albacete - Valencia	Albacete; Almansa; Játiva; Alcira; Valencia	1859	0	
+Spain	Almansa - Alicante	Almansa; Villena; Alicante	1858	0	
+Spain	Albacete - Murcia - Cartagena	Albacete; Hellín; Murcia; Cartagena	1865	0	
+Spain	Alicante - Murcia	Alicante; Elche; Orihuela; Murcia	1884	0	
+Spain	Murcia - Lorca - Baza	Murcia; Totana; Lorca; Huércal-Overa; Baza	1894	0	
+Spain	Madrid - Córdoba - Seville	Alcázar de San Juan@-3.21,39.39; Manzanares; Linares; Andújar; Córdoba; Palma del Río; Sevilla	1866	0	
+Spain	Seville - Cádiz	Sevilla; Utrera; Jerez de la Frontera; Cádiz	1861	0	
+Spain	Seville - Huelva	Sevilla; La Palma del Condado; Huelva	1880	0	
+Spain	Córdoba - Málaga	Córdoba; Montilla; Puente Genil; Antequera@-4.73,37.04; Málaga	1865	0	
+Spain	Bobadilla - Algeciras	Antequera@-4.73,37.04; Ronda; Algeciras	1892	0	
+Spain	Bobadilla - Granada	Antequera@-4.73,37.04; Loja@-4.15,37.17; Granada	1874	0	
+Spain	Utrera - Osuna - Bobadilla	Utrera; Marchena; Osuna; Antequera@-4.73,37.04	1877	0	
+Spain	Linares - Almería	Linares; Guadix; Almería	1899	0	the viaduct over the Salado, 14 March 1899 (viasverdes.com and others)
+Spain	Granada - Guadix	Granada; Guadix	1907	0	by Moreda; the last piece, Guadix - Baza, opened in 1907 (viasverdes.com)
+Spain	Linares - Jaén - Puente Genil	Linares; Jaén; Martos; Puente Genil	1893	0	
+Spain	Madrid - Ciudad Real - Badajoz	Manzanares; Ciudad Real; Puertollano; Castuera; Mérida; Badajoz	1866	0	
+Spain	Madrid - Toledo	Madrid; Algodor@-3.88,39.90; Toledo	1858	0	
+Spain	Algodor - Ciudad Real	Algodor@-3.88,39.90; Mora; Ciudad Real	1879	0	
+Spain	Madrid - Cáceres - Valencia de Alcántara	Madrid; Talavera de la Reina; Navalmoral de la Mata; Cáceres; Valencia de Alcántara	1881	0	
+Spain	Mérida - Cáceres	Mérida; Cáceres	1884	0	
+Spain	Mérida - Seville	Mérida; Zafra; Llerena; Los Rosales@-5.72,37.60; Sevilla	1885	0	
+Spain	Zafra - Huelva	Zafra; Fregenal de la Sierra; Huelva	1889	0	
+Spain	Plasencia - Salamanca - Astorga	Plasencia; Béjar; Salamanca; Zamora; Benavente; Astorga	1896	0	
+Spain	Medina del Campo - Zamora	Medina del Campo; Toro; Zamora	1864	0	
+Spain	Medina del Campo - Salamanca - Fuentes de Oñoro	Medina del Campo; Salamanca; Ciudad Rodrigo; Fuentes de Oñoro	1886	0	
+Spain	Ávila - Salamanca	Ávila; Peñaranda de Bracamonte; Salamanca	1926	0	
+Spain	León - Gijón	León; La Robla; Mieres@-5.77,43.25; Oviedo; Gijón	1884	0	
+Spain	Oviedo - Santander	Oviedo; Llanes; Torrelavega; Santander	1905	1	
+Spain	Calatayud - Teruel - Valencia	Calatayud; Teruel; Segorbe; Sagunto; Valencia	1901	0	
+Spain	Zaragoza - Caminreal	Zaragoza; Cariñena; Calamocha	1933	0	
+Spain	Zaragoza - Canfranc	Zaragoza; Huesca; Jaca; Canfranc	1928	0	
+Spain	Barcelona - Girona - Portbou	Barcelona; Granollers; Gerona@2.82,41.98; Figueras@2.95,42.27; Cerbère	1878	0	
+Spain	Barcelona - Ripoll - Puigcerdá	Barcelona; Vich@2.25,41.93; Ripoll; Puigcerdá	1922	0	
+Spain	Valencia - Utiel	Valencia; Requena; Utiel	1887	0	
+Spain	Aranjuez - Cuenca	Aranjuez; Tarancón; Cuenca	1885	0	
+Portugal	Lisbon - Figueira da Foz	Lisboa; Torres Vedras; Caldas da Rainha; Leiria; Figueira da Foz	1888	0	
+Portugal	Setil - Vendas Novas	Cartaxo@-8.74,39.10; Coruche; Vendas Novas	1904	0	
+Portugal	Torre das Vargens - Valencia de Alcántara	Ponte de Sor; Castelo de Vide; Valencia de Alcántara	1880	0	
+Yugoslavia	Ljubljana - Karlovac	Ljubljana; Novo Mesto; Karlovac	1914	0	

@@ -283,7 +283,7 @@ void Campaign::sally(int h) {
         asked.push_back(foe);
         if (const Venture v = considerForay(foe, false, q.nation); v && v.odds > best.odds) best = v;
     }
-    if (best && best.odds >= 45) forays.push_back({best.unit, best.cell, best.hour, q.duty == Duty::Patrol && unit(h, 261) < 0.3f});
+    if (best && float(best.odds) >= 45 * wary(h)) forays.push_back({best.unit, best.cell, best.hour, q.duty == Duty::Patrol && unit(h, 261) < 0.3f});
 }
 
 // Once a week, for the player's: one sentence with what has changed.
@@ -316,6 +316,9 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
     for (auto& d : deployments) if (enemies(me, d.nation) && d.hour > hour && d.hour < hour + 35 * kDay) for (int32_t p : d.place) if (g.apart(p, cell) <= 12) {
         const int in = (d.hour - hour) / kDay;
         if (r.days >= 0 && in >= r.days) continue;
+        // An attack on a neutral neighbour is not one on us, though the armies for it may lie opposite.
+        bool ours = false;
+        for (int n = 1; n < kNations; ++n) ours |= (d.against >> n & 1) && friends(me, uint8_t(n));
         r.days = in;
         double far = 1e18;
         for (int y = -14; y <= 14; ++y) for (int x = -14; x <= 14; ++x) {
@@ -323,7 +326,7 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
             if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             const int c = qy * g.w + qx;
             const uint8_t o = owner[size_t(c)];
-            if (!g.land[size_t(c)] || !o || !((d.against >> o & 1) || friends(me, o))) continue;
+            if (!g.land[size_t(c)] || !o || !(d.against >> o & 1 || (friends(me, o) && ours))) continue;
             if (const double m = g.metres(c, p); m < far) far = m, r.whom = friends(me, o) ? me : o;
         }
     }
@@ -499,6 +502,7 @@ void Campaign::raid(const Foray& f) {
         Unit& v = units[size_t(foe)];
         const bool won = unit(i, 241) < chances(u, f.cell, &v, f.big);
         const int lost = pay(u, std::max(1, draw(float(size) * (won ? 0.08f + 0.10f * unit(i, 242) : 0.22f + 0.22f * unit(i, 242)), i, 243)));
+        if (!won && me != player && h >= 0) hqs[size_t(h)].bled += lost;        // its staff remembers what gained nothing: restraint.cpp
         const int hurt = pay(v, std::min(v.men / 2, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.05f), i, 246))), taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0;
         came[0] = taken, came[1] = hurt, came[2] = lost;
         v.men -= taken, v.toll += taken, nations[v.nation].prisoners += taken, v.raided = hour;

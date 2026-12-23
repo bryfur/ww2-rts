@@ -51,19 +51,22 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (mode == "--alarms") {                                   // COUNTRY DAYS SEEDS: every warning of an attack, and whether one came there in the time it spoke of, and half as long again
-        const int days = argc > 3 ? atoi(argv[3]) : 90, seeds = argc > 4 ? atoi(argv[4]) : 3;
+    if (mode == "--alarms") {                                   // COUNTRY DAYS SEEDS [FIRST]: every warning of an attack, and whether one came there in the time it spoke of, and half as long again
+        const int days = argc > 3 ? atoi(argv[3]) : 90, seeds = argc > 4 ? atoi(argv[4]) : 3, first = argc > 5 ? atoi(argv[5]) : 1;
         int right = 0, all = 0, mute = 0, attacks = 0;
-        for (int seed = 1; seed <= seeds; ++seed) {
+        for (int seed = first; seed < first + seeds; ++seed) {
             Campaign c = begin(argc > 2 ? argv[2] : "France");
             c.seed = uint64_t(seed);
+            if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);         // the governments of another world too
             if (std::getenv("PLAIN")) c.setCalm(false), c.setWaits(false);        // the war without any of it
             struct Told { int hour, cell, until; bool came; std::string text; Campaign::Signs was; };
             std::vector<Told> told;
             std::map<int, int> last;                            // [square of ours]: the hour it was last attacked
             size_t heard = 0;
+            int great = -1;                                     // the hour in which an attack that armies had gathered for began: resolve.cpp
             for (int n = 0; n < days * 24; ++n) {
                 c.step();
+                for (auto& r : c.resolves) if (great < 0 && r.begun >= 0 && r.foe == c.player) great = r.begun;
                 if (std::getenv("FIGHTS")) for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == Event::War || c.events[k].what == Event::Fallen) printf("    %s: %s\n", dateOf(c.hour / 24).c_str(), c.events[k].text.substr(0, 100).c_str());
                 if (n % 360 == 7 && std::getenv("FIGHTS")) for (auto& d : c.deployments) { printf("    %s: %s for %s:", dateOf(c.hour / 24).c_str(), c.nations[d.nation].name.c_str(), dateOf(d.hour / 24).c_str()); for (size_t k = 0; k < d.hqs.size(); ++k) printf(" %s at %s,", c.hqs[size_t(d.hqs[k])].name.c_str(), c.place(d.place[k]).c_str()); printf("\n"); }
                 if (n % 24 == 7) for (int h : armies(c, c.player)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty::Patrol), c.nod(h);
@@ -81,6 +84,12 @@ int main(int argc, char** argv) {
                 }
             }
             for (auto& t : told) ++all, right += t.came, printf("  %d %s %-5s (signs then: days %d) %s\n", seed, dateOf(t.hour / 24).c_str(), t.came ? "TRUE" : "false", t.was.days, t.text.substr(0, 90).c_str());
+            if (great > 0) {
+                int before = 0, ahead = -1, none = 0, ghosts = 0;
+                for (auto& t : told) if (t.hour < great) { if (t.was.days >= 0 && great - t.hour <= 40 * 24) ++before, ahead = std::max(ahead, (great - t.hour) / 24); else ++ghosts; }
+                for (auto& e : c.events) none += e.what == Event::Line && e.nation == c.player && e.hour < great && great - e.hour <= 40 * 24 && e.text.find("They expect to attack") != std::string::npos;
+                printf("  %d the great attack came %s: %d warnings that meant it, the first %d days before; %d prisoners who spoke of it; %d warnings of nothing until then\n", seed, dateOf(great / 24).c_str(), before, ahead, none, ghosts);
+            } else printf("  %d no great attack in these days\n", seed);
             fflush(stdout);
         }
         printf("%d warnings, %d of them true; %d attacks on a front quiet for two weeks, %d of them without a word before\n", all, right, attacks, mute);

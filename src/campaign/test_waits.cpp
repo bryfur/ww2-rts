@@ -1,12 +1,15 @@
 // The player's armies wait for him (waits.cpp): who does nothing wins nothing; who goes by his staffs' plans does about as well as they did alone; an army asks when it has
 // something to ask, and not every day; new divisions wait to be given to somebody. Without the switch nothing of it is there. Needs the map: WW2_DATA.
 //   test_waits [--talk [COUNTRY DAYS [START]]]        what was asked, and what the staffs proposed; of one country's war, answered with the first course each time
+//   test_waits --seeds N                              the day on which Warsaw falls in N wars, under the staffs alone and where he trusts them
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <thread>
 using namespace campaign;
 
 namespace {
@@ -14,7 +17,7 @@ int failures = 0;
 bool talk = false;
 void check(bool ok, const std::string& what, double got) { printf("%s  %-110s %.0f\n", ok ? "ok  " : "FAIL", what.c_str(), got), fflush(stdout), failures += !ok; }
 enum class He { Sleeps, Trusts, Chooses };
-struct Came { int warsaw = -1, fallen = -1, asked = 0, days = 0, decisions = 0, dead = 0, taken = 0, pool = 0; };
+struct Came { int warsaw = -1 /* taken by him: where Germany stands still the Red Army may come to it */, fallen = -1, asked = 0, days = 0, decisions = 0, dead = 0, taken = 0, pool = 0; };
 
 uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return 0; }
 std::vector<int> armies(const Campaign& c) { std::vector<int> out; for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2) out.push_back(int(h)); return out; }
@@ -46,13 +49,33 @@ Came play(Campaign& c, He he, int days) {
             ++r.decisions;
         }
         r.pool = std::max(r.pool, int(c.pool().size()));
-        if (r.warsaw < 0 && capital >= 0 && c.owner[size_t(capital)] != foe) r.warsaw = c.since() / 24 + 1;
+        if (he == He::Trusts) {                                 // an army that has carried out its plan asks what next: go on by your staff. And its new divisions go to it, as the button on their paper says
+            for (int h : armies(c)) if (c.idles(h)) c.trust(h), ++r.decisions;
+            c.give(c.pool(), -1);
+        }
+        if (r.warsaw < 0 && capital >= 0 && c.owner[size_t(capital)] == c.player) r.warsaw = c.since() / 24 + 1;
         if (r.fallen < 0 && c.nations[foe].fallen) r.fallen = c.since() / 24 + 1;
     }
     for (int q : c.ground->landCells) r.taken += c.law[size_t(q)] == foe && c.owner[size_t(q)] == c.player;
     r.dead = c.nations[c.player].dead;
     if (talk) printf("    Warsaw on day %d, Poland's end on day %d; %d squares taken, %d dead and wounded; asked %d times on %d days, %d answers, most divisions in the pool %d\n", r.warsaw, r.fallen, r.taken, r.dead, r.asked, r.days, r.decisions, r.pool);
     return r;
+}
+// The day on which Warsaw falls, a staff alone and one that he trusts, seed by seed; 36 for not in five weeks.
+std::vector<std::pair<int, int>> seeds(const Campaign& start, int n) {
+    std::vector<std::pair<int, int>> out(static_cast<size_t>(n));
+    std::atomic<int> next{0};
+    std::vector<std::thread> pool;
+    for (int t = 0; t < 4; ++t) pool.emplace_back([&] {
+        for (int k; (k = next++) < 2 * n;) {
+            Campaign c = start;
+            c.seed = uint64_t(k / 2 + 1), c.waits = k % 2;
+            const int day = play(c, k % 2 ? He::Trusts : He::Sleeps, 35).warsaw;
+            (k % 2 ? out[size_t(k / 2)].second : out[size_t(k / 2)].first) = day < 0 ? 36 : day;
+        }
+    });
+    for (auto& t : pool) t.join();
+    return out;
 }
 }  // namespace
 
@@ -70,6 +93,10 @@ int main(int argc, char** argv) {
         if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, start, country)) printf("FAIL  %s\n", error.c_str()), exit(1);
         return c;
     };
+    if (argc > 2 && std::string(argv[1]) == "--seeds") {        // how far apart wars are that differ in nothing else
+        for (auto& [a, b] : seeds(begin("Germany"), atoi(argv[2]))) printf("Warsaw falls on day %d under the staffs alone, on day %d where he trusts them\n", a, b);
+        return 0;
+    }
     if (argc > 3) {
         Campaign c;
         std::vector<std::string> notes;
@@ -99,8 +126,11 @@ int main(int argc, char** argv) {
         Campaign c = germany;
         c.waits = true;
         const Came r = play(c, He::Trusts, 35);
-        check(r.warsaw > 0 && std::abs(r.warsaw - was.warsaw) <= 5, "who lets all his staffs go by their plans is before Warsaw as they were alone: days apart", std::abs(r.warsaw - was.warsaw));
-        check(r.taken * 10 > was.taken * 7, "and has as much of Poland: squares in a hundred of theirs", r.taken * 100 / std::max(1, was.taken));
+        check(r.taken * 10 > was.taken * 7, "who lets all his staffs go by their plans has as much of Poland as they had alone: squares in a hundred of theirs", r.taken * 100 / std::max(1, was.taken));
+        // The day Warsaw falls is another in every war, 17 to 31 with nothing changed but the seed: one war beside one other says nothing. So the mean of several of each.
+        double alone_ = 0, trusted = 0;
+        for (auto& [a, b] : seeds(germany, 6)) alone_ += a / 6.0, trusted += b / 6.0;
+        check(std::abs(trusted - alone_) <= 5, "and takes Warsaw as they did: days apart in the mean of six wars each", std::abs(trusted - alone_));
     }
     {
         Campaign c = germany;
@@ -151,7 +181,7 @@ int main(int argc, char** argv) {
         for (auto& o : offer[corps]) if (o.plan == Hq::Drive) d.objective = o.objective;
         c.direct(corps, d);
         int there = -1;
-        for (int i = 0; i < 24 * 12 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
+        for (int i = 0; i < 24 * 20 && there < 0; ++i) { c.step(); if (c.hqs[size_t(corps)].wants == Hq::HeldUp) c.goOn(corps); if (c.hqs[size_t(corps)].wants == Hq::Reached) there = c.hour; }
         check(there > 0 && c.apart(corps) && c.idles(tenth), "a corps he leads is there and asks; its army still waits: hour", there);
         const auto next = c.propose({corps});
         const bool any = !next.empty();
@@ -169,6 +199,39 @@ int main(int argc, char** argv) {
         int asked = 0, kept = 0;
         for (int i = 0; i < 24 * 14; ++i) { c.step(); Hq& q = c.hqs[size_t(first)]; if (q.runs && (q.wants == Hq::HeldUp || q.wants == Hq::Pressed)) { ++asked, c.goOn(first), c.step(); kept += c.hqs[size_t(first)].runs && c.hqs[size_t(first)].held && c.hqs[size_t(first)].running.objective == d.objective && c.hqs[size_t(first)].wants == Hq::Nothing; } }
         check(asked > 0 && kept == asked && asked <= 7, "an army held up on his painted order asks, and goes on with it: times in two weeks", asked);
+    }
+    {   // An army that holds by its staff's plan goes over the border when he tells it to: a course is his word, though its divisions are not told one by one. Finding 369.
+        Campaign ready = begin("France");
+        ready.waits = true;
+        for (int i = 0; i < 40 * 24; ++i) ready.step();         // until they have their men
+        const uint8_t de = id(ready, "Germany");
+        // Before two of them the enemy is few and tired: whether they may, not whether they could, is the question.
+        for (auto& u : ready.units) if (u.nation == de && u.inField() && ready.hostileNear(u.cell, de) > 0 && ready.law[size_t(u.cell)] == de) u.men /= 4, u.cohesion = 450, u.guns = 0;
+        for (const auto plan : {Hq::Broad, Hq::Drive}) {
+            Campaign c = ready;
+            std::vector<int> who;
+            for (int h : armies(c)) if (c.hqs[size_t(h)].stance == Stance::Hold) for (auto& [at_, list] : c.propose({h})) for (auto& o : list) if (at_ == h && o.plan == plan && (who.empty() || who.back() != h)) c.approve(h, o), who.push_back(h);
+            int over = 0;
+            for (int i = 0; i < 8 * 24; ++i) { c.step(); for (auto& u : c.units) if (u.assault >= 0 && u.nation == c.player && c.law[size_t(u.assault)] == de && std::find(who.begin(), who.end(), c.ends(u.hq)) != who.end()) ++over; }
+            if (talk) printf("      %zu armies that hold are told to %s\n", who.size(), plan == Hq::Broad ? "press on" : "drive on a town");
+            check(!who.empty() && over > 0, std::string("armies that hold, told to ") + (plan == Hq::Broad ? "press on" : "drive on a town") + ", attack over the border: division-hours", over);
+        }
+    }
+    {   // From Calais no staff of his proposes a town over the sea. Finding 372.
+        Campaign c = begin("Germany");
+        c.waits = true;
+        for (int i = 0; i < 40 * 24; ++i) c.step();
+        int calais = -1, army = -1, over = 0, some = 0;
+        for (auto& t : c.ground->cities) if (t.name == "Calais" || t.name == "Dunkerque") calais = t.cell;
+        for (int h : armies(c)) if (army < 0 && std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.inField() && c.ends(u.hq) == h; }) > 3) army = h;
+        for (int q : c.ground->landCells) if (c.nations[c.law[size_t(q)]].name == "France" || c.nations[c.law[size_t(q)]].name == "Belgium") c.owner[size_t(q)] = c.player;
+        c.nations[id(c, "France")].fallen = true;
+        for (auto& u : c.units) if (u.nation != c.player && c.enemies(c.player, u.nation) && c.nations[c.law[size_t(u.cell)]].name == "France") u.state = State::Disbanded;
+        for (auto& u : c.units) if (c.ends(u.hq) == army) u.cell = u.target = calais, u.next = -1, u.path.clear(), u.train = Rail::None;
+        c.hqs[size_t(army)].cell = calais;
+        c.step();
+        for (auto& [h, list] : c.propose({army})) for (auto& o : list) if (++some, o.objective >= 0) over += !c.ground->byLand(calais, o.objective);
+        check(calais >= 0 && army >= 0 && !over, "from Calais no town over the sea is proposed: such courses", over);
     }
     {   // What he tells his armies on the eve of a war out of 1936 holds when it begins.
         Campaign c = begin("Germany", "1936-01-01");

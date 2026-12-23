@@ -134,6 +134,91 @@ bool stored(const map::World& world, Ground& g) {
     for (auto* v : {&g.land, &g.wood, &g.river, &g.great}) std::copy_n(all.begin() + long(at), n, v->begin()), at += n;
     return true;
 }
+// Railways: follow each line and link the squares it passes. The net is one of land squares, but a line along the shore or over a causeway also
+// passes squares that are mostly water and count as sea. There its kilometres belong to the land square next to them: next by way of land
+// of the same country, or along the line itself, never over open water. Where such places lie apart (a spit before a lagoon) the line is laid over
+// the land squares between them that touch one another by land. So a line goes on, and two shores are joined only where a line is drawn from one to
+// the other: the map's lines have bridges and dams, no ferries (docs/map.md, test_rail).
+void layRails(const map::World& world, Ground& g, int bx, int by) {
+    constexpr int k = kCell / 1000;
+    const int side = int(world.ownerSide);
+    const auto rail = world.rail(map::kX0, map::kY0, map::kX0 + map::kRoot, map::kY0 + map::kRoot);
+    struct Km { int c, i; };                                    // a square, and which of its kilometres
+    auto at = [&](double x, double y) {
+        const int c = g.cellAt(x, y);
+        return Km{c, c < 0 ? 0 : std::clamp(int((y - g.y0) / 1000) - g.y(c) * k, 0, k - 1) * k + std::clamp(int((x - g.x0) / 1000) - g.x(c) * k, 0, k - 1)};
+    };
+    auto owner = [&](int c, int i) { const uint8_t o = world.owner[size_t((g.y(c) + by) * k + i / k) * size_t(side) + size_t((g.x(c) + bx) * k + i % k)]; return o == 255 ? uint8_t(0) : o; };
+    auto follow = [&](size_t i, auto&& each) {                  // the line's piece, every 500 m
+        const double dx = rail[i + 2] - rail[i], dy = rail[i + 3] - rail[i + 1];
+        const int steps = std::max(1, int(std::hypot(dx, dy) / 500));
+        for (int s = 0; s <= steps; ++s) each(at(rail[i] + dx * s / steps, rail[i + 1] + dy * s / steps));
+    };
+
+    // The wet squares with a line, by kilometre: whether the line passes there, and to which land square the place belongs.
+    struct Wet { int cell; bool line[k * k]; int32_t to[k * k]; };
+    std::vector<Wet> wet;
+    std::vector<int32_t> slot(g.size(), -1);
+    for (size_t i = 0; i + 3 < rail.size(); i += 4) follow(i, [&](Km p) {
+        if (p.c < 0 || g.land[size_t(p.c)]) return;
+        int32_t& s = slot[size_t(p.c)];
+        if (s < 0) { s = int32_t(wet.size()), wet.push_back({p.c, {}, {}}); std::fill(std::begin(wet.back().to), std::end(wet.back().to), -1); }
+        wet[size_t(s)].line[p.i] = true;
+    });
+    for (bool more = true; more;) {                             // a kilometre further each time; the lower number where two are as near
+        more = false;
+        const std::vector<Wet> was = wet;
+        for (auto& w : wet) for (int i = 0; i < k * k; ++i) {
+            const uint8_t mine = owner(w.cell, i);
+            if (w.to[i] >= 0 || (!mine && !w.line[i])) continue;
+            int best = -1;
+            for (int d = 0; d < 8; ++d) {
+                const int x = i % k + kDx[d], y = i / k + kDy[d], ox = x < 0 ? -1 : x >= k, oy = y < 0 ? -1 : y >= k, qx = g.x(w.cell) + ox, qy = g.y(w.cell) + oy;
+                if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+                const int q = qy * g.w + qx, j = (y - oy * k) * k + x - ox * k;
+                const uint8_t his = owner(q, j);
+                int to = -1;
+                if (g.land[size_t(q)]) to = his && his == g.home[size_t(q)] ? q : -1;
+                else if (slot[size_t(q)] >= 0) to = was[size_t(slot[size_t(q)])].to[j];
+                if (to >= 0 && (!mine || mine == g.home[size_t(to)]) && (best < 0 || to < best)) best = to;
+            }
+            if (best >= 0) w.to[i] = best, more = true;
+        }
+    }
+
+    auto link = [&](int a, int b) {
+        const int d = g.direction(a, b);
+        g.rail[size_t(a)] |= uint8_t(1 << d), g.rail[size_t(b)] |= uint8_t(1 << (d ^ 4));
+    };
+    auto touch = [&](int a, int b) {                            // two neighbours of one country: whether its land goes on from one to the other
+        const uint8_t n = g.home[size_t(a)];
+        if (!g.land[size_t(b)] || g.home[size_t(b)] != n) return false;
+        const int dx = (g.x(b) - g.x(a)) * k, dy = (g.y(b) - g.y(a)) * k;
+        for (int i = 0; i < k * k; ++i) if (owner(a, i) == n) for (int d = 0; d < 8; ++d) if (const int x = i % k + kDx[d] - dx, y = i / k + kDy[d] - dy; x >= 0 && y >= 0 && x < k && y < k && owner(b, y * k + x) == n) return true;
+        return false;
+    };
+    auto round = [&](int a, int b) {                            // the shortest way over land, no more than two squares longer than the straight one
+        const int most = g.apart(a, b) + 2;
+        std::vector<std::pair<int, int>> way{{a, -1}};          // a square, and where in this list the one before it is
+        std::vector<int> seen{a};
+        for (size_t i = 0, end = 1, step = 0; int(step) < most; ++step, end = way.size()) for (; i < end; ++i) for (int d = 0; d < 8; ++d) {
+            const int q = g.step(way[i].first, d);
+            if (q < 0 || g.apart(q, b) > most || std::find(seen.begin(), seen.end(), q) != seen.end() || !touch(way[i].first, q)) continue;
+            way.push_back({q, int(i)}), seen.push_back(q);
+            if (q != b) continue;
+            for (int j = int(way.size()) - 1; way[size_t(j)].second >= 0; j = way[size_t(j)].second) link(way[size_t(way[size_t(j)].second)].first, way[size_t(j)].first);
+            return;
+        }
+    };
+    for (size_t i = 0; i + 3 < rail.size(); i += 4) {
+        int last = -1;
+        follow(i, [&](Km p) {
+            const int c = p.c < 0 || g.land[size_t(p.c)] ? p.c : wet[size_t(slot[size_t(p.c)])].to[p.i];
+            if (c >= 0 && last >= 0 && c != last) g.apart(c, last) == 1 ? link(last, c) : round(last, c);
+            last = c;
+        });
+    }
+}
 }  // namespace
 
 bool writeSquares(const map::World& world, const Ground& g) {
@@ -175,19 +260,14 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     if (afresh || !stored(world, *g)) survey(world, *g, bx, by);
     for (int c = 0; c < int(n); ++c) if (g->land[size_t(c)]) g->landCells.push_back(c);
 
-    // Railways: follow each line and link the squares it passes.
-    auto rail = world.rail(map::kX0, map::kY0, map::kX0 + map::kRoot, map::kY0 + map::kRoot);
-    for (size_t i = 0; i + 3 < rail.size(); i += 4) {
-        double dx = rail[i + 2] - rail[i], dy = rail[i + 3] - rail[i + 1];
-        int steps = std::max(1, int(std::hypot(dx, dy) / 500)), last = -1;
-        for (int s = 0; s <= steps; ++s) {
-            int c = g->cellAt(rail[i] + dx * s / steps, rail[i + 1] + dy * s / steps);
-            if (c < 0 || !g->land[size_t(c)]) { last = -1; continue; }
-            if (last >= 0 && c != last && g->apart(c, last) == 1) {
-                int d = g->direction(last, c);
-                g->rail[size_t(last)] |= uint8_t(1 << d), g->rail[size_t(c)] |= uint8_t(1 << (d ^ 4));
-            }
-            last = c;
+    layRails(world, *g, bx, by);
+    g->mass.assign(n, 0);
+    {
+        uint16_t next = 0;
+        std::vector<int> queue;
+        for (int c0 : g->landCells) if (!g->mass[size_t(c0)] && next < 65535) {
+            g->mass[size_t(c0)] = ++next, queue.assign(1, c0);
+            for (size_t i = 0; i < queue.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g->step(queue[i], d); q >= 0 && g->land[size_t(q)] && !g->mass[size_t(q)]) g->mass[size_t(q)] = next, queue.push_back(q);
         }
     }
 

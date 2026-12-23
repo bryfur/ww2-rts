@@ -145,7 +145,7 @@ void Campaign::step() {
     if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
-    if (hour % 24 == 7) assemblies();
+    if (hour % 24 == 7) resolved(), assemblies();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
@@ -163,6 +163,7 @@ void Campaign::step() {
     move();
     hold();
     if (waits) tally();
+    remember();
     spend();
     rest();
     if (waits && hour % 24 == 7) pooled();

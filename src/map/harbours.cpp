@@ -22,7 +22,9 @@ enum Stands : uint8_t { Paving, Ground, Afloat };       // 2.2 m over the water;
 struct Size { const char* stem; float x, y; Stands on; };
 constexpr Size kSizes[] = {{"QuayTimber", 24, 8, Paving}, {"QuayEnd", 10, 10, Paving}, {"Quay", 24, 10, Paving}, {"Jetty", 24, 8, Paving}, {"MoleHead", 16, 16, Paving}, {"MoleLight", 3, 3, Paving}, {"Mole", 24, 12, Paving}, {"Breakwater", 24, 18, Paving},
                            {"CraneQuay", 10, 11, Paving}, {"CraneCoal", 14, 70, Paving}, {"CraneHammer", 14, 14, Paving}, {"CraneFloat", 30, 18, Afloat}, {"HarbourShed", 60, 26, Ground}, {"Warehouse", 28, 22, Ground}, {"Wharf", 22, 18, Ground}, {"GrainSilo", 66, 21, Ground}, {"Heap", 40, 40, Ground},
-                           {"FloatingDock", 150, 34, Afloat}, {"Slip", 150, 26, Paving}, {"DryDock", 180, 34, Paving}, {"Lock", 110, 24, Paving}, {"LandingStage", 30, 8, Afloat}, {"FerryRamp", 14, 8, Paving}, {"Buoy", 2, 2, Afloat}, {"Lighthouse", 9, 9, Ground}, {"Boathouse", 8, 5, Ground}};
+                           {"FloatingDock", 150, 34, Afloat}, {"Slip", 150, 26, Paving}, {"DryDock", 180, 34, Paving}, {"Lock", 110, 24, Paving}, {"LandingStage", 30, 8, Afloat}, {"FerryRamp", 14, 8, Paving}, {"Buoy", 2, 2, Afloat}, {"Lighthouse", 9, 9, Ground}, {"Boathouse", 8, 5, Ground},
+                           {"MaginotTurretGun", 16, 16, Ground}, {"MaginotTurretMg", 12, 12, Ground}, {"MaginotCasemateGun", 30, 18, Ground}, {"MaginotCasemate", 24, 14, Ground}, {"MaginotCupola", 4, 4, Ground},      // data/map/ouvrages.tsv
+                           {"MaginotEntranceMen", 18, 14, Ground}, {"MaginotEntranceStores", 24, 30, Ground}, {"MaginotRails", 24, 12, Ground}, {"MaginotWire", 24, 14, Ground}};
 const Size& sizeOf(const std::string& model) {
     for (auto& s : kSizes) if (model.starts_with(s.stem)) return s;
     static constexpr Size other{"", 10, 10, Ground};
@@ -173,6 +175,37 @@ void World::shapeHarbours(int level, double X, double Y, Tile& t) const {
             else if (quays && s > 0 && (s < 34 || (o[0] & 15) == Water)) o[0] = Built | Built << 4, o[1] = 0;
         }
     }
+    // Blocks of a fort bring their own bank of earth, made for level ground: a flat place for each, and the slope eased round it.
+    for (auto& f : fixtures) {
+        if (f.on != Ground || f.x + 45 < X || f.y + 45 < Y || f.x - 45 > X + size || f.y - 45 > Y + size) continue;
+        const std::string& m = fixtureModels[f.model];
+        if (!m.starts_with("Maginot") || m.starts_with("MaginotRails") || m.starts_with("MaginotWire")) continue;
+        const double cs = std::cos(f.turn), sn = std::sin(f.turn), z = height(f.x, f.y);
+        for (int j = std::max(0, int((f.y - 45 - Y) / c)); j <= std::min(kHeightN - 1, int((f.y + 45 - Y) / c) + 2); ++j)
+            for (int i = std::max(0, int((f.x - 45 - X) / c)); i <= std::min(kHeightN - 1, int((f.x + 45 - X) / c) + 2); ++i) {
+                const double dx = X + (i - 1) * c - f.x, dy = Y + (j - 1) * c - f.y, out = std::max(std::fabs(dx * cs + dy * sn) - f.length / 2, std::fabs(-dx * sn + dy * cs) - f.across / 2);
+                if (out > 18) continue;
+                uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+                const double was = double(h) * kHeightScale + kHeightBase, k = std::clamp((out - 3) / 15, 0.0, 1.0);
+                h = uint16_t(std::lround((z + (was - z) * k * k * (3 - 2 * k) - kHeightBase) / kHeightScale));
+            }
+    }
+    // Docks and locks: level ground round them, and a pit where their walls go down.
+    for (auto& f : fixtures) {
+        const std::string& m = fixtureModels[f.model];
+        const bool dock = m.starts_with("DryDock");
+        if ((!dock && !m.starts_with("Lock")) || f.x + 160 < X || f.y + 160 < Y || f.x - 160 > X + size || f.y - 160 > Y + size) continue;
+        const double cs = std::cos(f.turn), sn = std::sin(f.turn), L = dock ? 88 : 54, B = dock ? 15 : 7, deep = dock ? 11 : 4;      // the pit, half its length and width
+        for (int j = std::max(0, int((f.y - 150 - Y) / c)); j <= std::min(kHeightN - 1, int((f.y + 150 - Y) / c) + 2); ++j)
+            for (int i = std::max(0, int((f.x - 150 - X) / c)); i <= std::min(kHeightN - 1, int((f.x + 150 - X) / c) + 2); ++i) {
+                const double dx = X + (i - 1) * c - f.x, dy = Y + (j - 1) * c - f.y, u = std::fabs(dx * cs + dy * sn), v = std::fabs(-dx * sn + dy * cs), out = std::max(u - f.length / 2, v - f.across / 2);
+                if (out > 30) continue;
+                uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+                const double was = double(h) * kHeightScale + kHeightBase, k = std::clamp((out - 6) / 24, 0.0, 1.0);
+                if (out > 0 && was < 0.6) continue;             // the water before its gate
+                h = uint16_t(std::lround(((u < L && v < B ? kPaving - deep : kPaving + (was - kPaving) * k) - kHeightBase) / kHeightScale));
+            }
+    }
 }
 
 void World::openShores(const std::string& path) {
@@ -185,7 +218,7 @@ void World::openShores(const std::string& path) {
         std::vector<std::string> c(1);
         for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
         if (l.empty() || l[0] == '#' || c.size() < 3 || c[0] == "kind") continue;
-        Patch p{c[0] == "water" ? int(Water) : c[0] == "beach" ? int(Bare) : c[0] == "sea" ? int(kOpenSea) : c[0] == "river" ? int(kRiverPort) : int(Grass), {}, 1e18, 1e18, -1e18, -1e18};
+        Patch p{c[0] == "water" ? int(Water) : c[0] == "beach" ? int(Bare) : c[0] == "sea" ? int(kOpenSea) : c[0] == "river" ? int(kRiverPort) : c[0] == "yard" ? int(Built) : int(Grass), {}, 1e18, 1e18, -1e18, -1e18};
         for (const char* s = c[2].c_str(); *s;) {
             char* e;
             const double lon = std::strtod(s, &e), lat = std::strtod(e, &e);
@@ -267,6 +300,7 @@ float World::depth(double x, double y) const {
     if (cover(x, y) != Water) {
         // Beside a quay the cover may still show land where the wall is; a river of the network is no wider than its line says.
         for (auto& b : berths) if (std::hypot(b.x - x, b.y - y) < b.length / 2 + 20) return inHarbour(x, y) ? b.depth : 0;
+        if (!patches_.empty() && shoreAt(x, y) >= 0) return 0;  // land by data/map/shores_1939.tsv, whatever a river's line says
         float river = 0;
         for (auto& l : rivers(x - 300, y - 300, x + 300, y + 300, 6)) if (const float d = distance(l, x, y); d < l.width / 2) river = std::max(river, riverDepth(l.width));
         return river;

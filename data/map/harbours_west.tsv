@@ -1,0 +1,435 @@
+# Dockyards beside Germany's, in the columns of harbours.tsv. Written by tools/map/harbours_west.py: along the water of today's land cover, the rest from general knowledge; no plan was measured.
+kind	harbour	model	points	turn	length	depth	year	source
+line	Portsmouth	Quay_1	-1.111629 50.802747;-1.111706 50.801366;-1.111691 50.800999					drawn along the water of ESA WorldCover: west wall of the dockyard
+line	Portsmouth	Quay_1	-1.111491 50.800325;-1.111465 50.799479;-1.111245 50.798818					drawn along the water of ESA WorldCover: South Railway Jetty
+line	Portsmouth	Quay_1	-1.111510 50.806306;-1.111561 50.804539;-1.111431 50.802998					drawn along the water of ESA WorldCover: west wall, to the north corner
+line	Portsmouth	Quay_1	-1.107045 50.806621;-1.107699 50.806817;-1.109764 50.806849;-1.111322 50.806859					drawn along the water of ESA WorldCover: north corner
+line	Portsmouth	Quay_1	-1.103482 50.805677;-1.105614 50.805671					drawn along the water of ESA WorldCover: tidal basin, south side
+line	Portsmouth	Quay_2	-1.102506 50.809752;-1.100088 50.809293;-1.096040 50.808578					drawn along the water of ESA WorldCover: the great basins of 1876, north side; their inner walls of 1939 are not drawn
+line	Portsmouth	Quay_2	-1.095730 50.807065;-1.095558 50.805252					drawn along the water of ESA WorldCover: the great basins, east side
+line	Portsmouth	Quay_2	-1.095779 50.805013;-1.097193 50.805319;-1.100837 50.805345					drawn along the water of ESA WorldCover: the great basins, south side
+line	Portsmouth	Quay_2	-1.101310 50.805588;-1.101354 50.807356;-1.101361 50.808412					drawn along the water of ESA WorldCover: the great basins, west side
+line	Portsmouth	Quay_1	-1.107606 50.803976;-1.107850 50.805096;-1.107426 50.806132					drawn along the water of ESA WorldCover: Steam Basin, west side
+line	Portsmouth	Quay_1	-1.106976 50.806257;-1.106218 50.805406;-1.106093 50.804385					drawn along the water of ESA WorldCover: Steam Basin, east side
+line	Portsmouth	Quay_1	-1.110816 50.801982;-1.110735 50.802821					drawn along the water of ESA WorldCover: first basin, west side
+line	Portsmouth	Quay_1	-1.109687 50.803061;-1.109653 50.802192					drawn along the water of ESA WorldCover: first basin, east side
+line	Portsmouth	Jetty_1	-1.107549 50.798950;-1.109816 50.798386					drawn along the water of ESA WorldCover: pier of the harbour station
+single	Portsmouth	Lock_1	-1.103951 50.808566	-11.0				place guessed: C lock, from the tidal basin to the great basins
+single	Portsmouth	Lock_1	-1.103589 50.807796	-11.0				place guessed: D lock
+single	Portsmouth	DryDock_1	-1.103013 50.807205	-11.0				place guessed: dock 14 or 15
+single	Portsmouth	DryDock_1	-1.102751 50.806649	-11.0				place guessed: dock 14 or 15
+single	Portsmouth	DryDock_1	-1.103662 50.804941	172.0				place guessed: docks between the Steam Basin and the great basins
+single	Portsmouth	DryDock_1	-1.108088 50.802947	180.0				place guessed: the old docks at the first basin; ours is much too long
+single	Portsmouth	Slip_1	-1.110307 50.800855	10.0				place guessed: slip 5
+single	Portsmouth	CraneHammer_1	-1.095680 50.806345	-100.0			1912	place guessed: the great crane at the fitting-out basin
+single	Portsmouth	CraneQuay_1	-1.111412 50.800058	-105.3				number and place ours
+single	Portsmouth	CraneQuay_1	-1.111234 50.799005	-94.6				number and place ours
+single	Portsmouth	CraneQuay_1	-1.101735 50.809652	-33.5				number and place ours
+single	Portsmouth	CraneQuay_1	-1.098728 50.809099	-32.4				number and place ours
+single	Portsmouth	CraneQuay_1	-1.097219 50.808833	-32.4				number and place ours
+single	Portsmouth	CraneQuay_1	-1.095621 50.806666	-103.0				number and place ours
+single	Portsmouth	CraneQuay_1	-1.097908 50.805279	162.7				number and place ours
+single	Portsmouth	CraneQuay_1	-1.099335 50.805289	162.7				number and place ours
+single	Portsmouth	CraneQuay_1	-1.101393 50.806034	74.5				number and place ours
+single	Portsmouth	CraneQuay_1	-1.101415 50.806928	74.5				number and place ours
+single	Portsmouth	CraneQuay_1	-1.101429 50.807821	73.9				number and place ours
+single	Portsmouth	CraneQuay_1	-1.107754 50.804324	81.4				number and place ours
+single	Portsmouth	CraneQuay_1	-1.107659 50.805743	59.2				number and place ours
+single	Portsmouth	HarbourShed_1	-1.111151 50.805901	-107.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.111174 50.805097	-107.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.111170 50.804310	-103.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.108352 50.806595	161.9				number and place ours
+single	Portsmouth	HarbourShed_1	-1.099402 50.809414	-32.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.098236 50.809208	-32.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.097070 50.809002	-32.4				number and place ours
+single	Portsmouth	HarbourShed_1	-1.097842 50.805091	162.7				number and place ours
+single	Portsmouth	HarbourShed_1	-1.099126 50.805100	162.7				number and place ours
+berth	Portsmouth	quay left	-1.111468 50.799574	-105.3	230	10		South Railway Jetty; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	quay left	-1.098564 50.809024	-32.4	230	10		great basins; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	quay left	-1.098896 50.805331	162.7	180	10		great basins; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	quay left	-1.101337 50.806679	74.5	150	9		great basins; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	quay left	-1.109604 50.806846	161.9	110	8		north corner; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	quay left	-1.107828 50.804995	81.4	90	7		Steam Basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	buoy	-1.116722 50.803563	95.0	230	11		in the harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	buoy	-1.118111 50.808890	95.0	230	11		in the harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	buoy	-1.118615 50.813918	100.0	190	9		in the harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Portsmouth	buoy	-1.109956 50.811351	160.0	120	7		Fountain Lake; drawn along the water of ESA WorldCover, length and depth ours
+line	Toulon	Quay_1	5.900094 43.113268;5.901264 43.113983;5.901919 43.114030					drawn along the water of ESA WorldCover: Milhaud
+line	Toulon	Quay_1	5.910554 43.115023;5.911619 43.116208					drawn along the water of ESA WorldCover: Milhaud, east end
+line	Toulon	Jetty_1	5.902441 43.114201;5.902978 43.111989					drawn along the water of ESA WorldCover: Milhaud, first pier
+line	Toulon	Jetty_1	5.903953 43.114411;5.904425 43.112465					drawn along the water of ESA WorldCover: Milhaud, second pier
+line	Toulon	Jetty_1	5.905343 43.114605;5.905816 43.112659					drawn along the water of ESA WorldCover: Milhaud, third pier
+line	Toulon	Jetty_1	5.906876 43.114728;5.907209 43.113356					drawn along the water of ESA WorldCover: Milhaud, fourth pier
+line	Toulon	Jetty_1	5.908448 43.114947;5.908770 43.113620					drawn along the water of ESA WorldCover: Milhaud, fifth pier
+line	Toulon	Quay_1	5.918632 43.117809;5.920526 43.118230					drawn along the water of ESA WorldCover: Castigneau, south front
+line	Toulon	Quay_1	5.920037 43.119992;5.919769 43.121098					drawn along the water of ESA WorldCover: Castigneau basin, west side
+line	Toulon	Quay_1	5.926328 43.119570;5.924242 43.119396;5.922031 43.119260					drawn along the water of ESA WorldCover: Castigneau basin, south side
+line	Toulon	Quay_1	5.922030 43.118894;5.922301 43.117061;5.922770 43.115160					drawn along the water of ESA WorldCover: west face of the point between the basins
+line	Toulon	Quay_1	5.922947 43.114956;5.926389 43.115453					drawn along the water of ESA WorldCover: south face of the point
+line	Toulon	Quay_1	5.926501 43.115743;5.926878 43.116495;5.927226 43.117253					drawn along the water of ESA WorldCover: east face of the point
+line	Toulon	Quay_1	5.929538 43.120830;5.931120 43.120028;5.931669 43.119912;5.931839 43.119076					drawn along the water of ESA WorldCover: Darse Vieille, the town's quay
+line	Toulon	Quay_1	5.929124 43.118287;5.929530 43.118962;5.930134 43.119619					drawn along the water of ESA WorldCover: Darse Vieille, west side
+line	Toulon	Quay_1	5.912209 43.121033;5.912457 43.122414					drawn along the water of ESA WorldCover: Missiessy, west side
+line	Toulon	Quay_1	5.914269 43.122006;5.913726 43.120503;5.913455 43.119246					drawn along the water of ESA WorldCover: Missiessy, east side
+line	Toulon	Quay_1	5.886874 43.103397;5.885131 43.102912;5.883308 43.102657					drawn along the water of ESA WorldCover: La Seyne, yard of the Forges et Chantiers
+line	Toulon	Breakwater_1	5.926333 43.101251;5.926174 43.097524;5.925673 43.094436;5.925364 43.091329					general knowledge, not measured: the great mole of 1882; two of its rocks show on the map
+single	Toulon	DryDock_1	5.919003 43.119619	180.0			1927	drawn along the water of ESA WorldCover: the great Vauban docks, 420 m long
+single	Toulon	DryDock_1	5.916826 43.119316	180.0			1927	drawn along the water of ESA WorldCover: the great Vauban docks, inner half
+single	Toulon	DryDock_1	5.919132 43.119088	180.0			1927	place guessed: the second of them
+single	Toulon	DryDock_1	5.916955 43.118785	180.0			1927	place guessed: the second of them, inner half
+single	Toulon	Slip_1	5.887833 43.102557	-90.0				drawn along the water of ESA WorldCover: La Seyne
+single	Toulon	Slip_1	5.888618 43.102667	-90.0				place guessed: La Seyne
+single	Toulon	Slip_1	5.889404 43.102777	-90.0				drawn along the water of ESA WorldCover: La Seyne
+single	Toulon	CraneHammer_1	5.884215 43.102784	180.0				place guessed: La Seyne
+single	Toulon	CraneHammer_1	5.922029 43.117709	-90.0				place guessed: Castigneau
+single	Toulon	MoleLight_1	5.926333 43.101251	0.0				general knowledge, not measured
+single	Toulon	MoleLight_2	5.925364 43.091329	0.0				general knowledge, not measured
+single	Toulon	CraneQuay_1	5.919028 43.117944	6.2				number and place ours
+single	Toulon	CraneQuay_1	5.919853 43.118128	6.2				number and place ours
+single	Toulon	CraneQuay_1	5.919913 43.120249	90.0				number and place ours
+single	Toulon	CraneQuay_1	5.919784 43.120780	90.0				number and place ours
+single	Toulon	CraneQuay_1	5.925723 43.119474	175.7				number and place ours
+single	Toulon	CraneQuay_1	5.924502 43.119372	175.7				number and place ours
+single	Toulon	CraneQuay_1	5.923275 43.119291	174.0				number and place ours
+single	Toulon	CraneQuay_1	5.922164 43.118407	-93.9				number and place ours
+single	Toulon	CraneQuay_1	5.922309 43.117424	-93.9				number and place ours
+single	Toulon	CraneQuay_1	5.922514 43.116450	-89.8				number and place ours
+single	Toulon	CraneQuay_1	5.922754 43.115478	-89.8				number and place ours
+single	Toulon	CraneQuay_1	5.923540 43.115087	0.4				number and place ours
+single	Toulon	CraneQuay_1	5.924748 43.115261	0.4				number and place ours
+single	Toulon	CraneQuay_1	5.886376 43.103210	-169.9				number and place ours
+single	Toulon	CraneQuay_1	5.885339 43.102922	-169.9				number and place ours
+single	Toulon	CraneQuay_1	5.884250 43.102743	180.0				number and place ours
+single	Toulon	HarbourShed_1	5.925811 43.119292	175.7				number and place ours
+single	Toulon	HarbourShed_1	5.924711 43.119200	175.7				number and place ours
+single	Toulon	HarbourShed_1	5.923600 43.119122	174.0				number and place ours
+single	Toulon	HarbourShed_1	5.922407 43.118519	-93.9				number and place ours
+single	Toulon	HarbourShed_1	5.922526 43.117715	-93.9				number and place ours
+single	Toulon	HarbourShed_1	5.922659 43.116928	-89.8				number and place ours
+single	Toulon	HarbourShed_1	5.922855 43.116133	-89.8				number and place ours
+single	Toulon	HarbourShed_1	5.911964 43.121463	72.4				number and place ours
+berth	Toulon	quay left	5.922301 43.117061	-93.9	220	11		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	quay left	5.924638 43.115200	0.4	210	11		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	quay left	5.924118 43.119388	174.0	180	9		Castigneau basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	quay left	5.919898 43.120567	90.0	110	8		Castigneau basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	quay left	5.913599 43.119911	-109.1	110	7		Missiessy; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	quay left	5.885483 43.103010	-169.9	110	7		La Seyne, fitting out; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	buoy	5.903446 43.113152	270.0	200	10		Milhaud, between the piers; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	buoy	5.904897 43.113354	270.0	200	10		Milhaud, between the piers; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	buoy	5.913267 43.110543	80.0	240	12		inner roads; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	buoy	5.915765 43.105403	80.0	240	12		inner roads; drawn along the water of ESA WorldCover, length and depth ours
+berth	Toulon	buoy	5.907866 43.107046	60.0	190	11		inner roads; drawn along the water of ESA WorldCover, length and depth ours
+line	Brest	Quay_1	-4.495266 48.377563;-4.497023 48.379108;-4.498984 48.380252					drawn along the water of ESA WorldCover: Penfeld, west bank by its mouth
+line	Brest	Quay_1	-4.497036 48.384305;-4.497438 48.387122					drawn along the water of ESA WorldCover: Penfeld, west bank
+line	Brest	Quay_1	-4.495057 48.390857;-4.494286 48.388778;-4.495273 48.387068					drawn along the water of ESA WorldCover: Penfeld, east bank
+line	Brest	Quay_1	-4.496212 48.380312;-4.494159 48.379371;-4.492504 48.378616					drawn along the water of ESA WorldCover: Penfeld, east bank by its mouth
+line	Brest	Quay_1	-4.484369 48.378450;-4.486998 48.380689					drawn along the water of ESA WorldCover: commercial harbour, second mole
+line	Brest	Quay_1	-4.481243 48.382600;-4.477811 48.383213					drawn along the water of ESA WorldCover: commercial harbour
+line	Brest	Quay_1	-4.477450 48.383312;-4.475689 48.379526					drawn along the water of ESA WorldCover: commercial harbour, great mole
+line	Brest	Breakwater_1	-4.522144 48.365174;-4.521237 48.363969;-4.518461 48.362628					general knowledge, not measured: west mole of the roads; a few of its stones show on the map
+line	Brest	Breakwater_1	-4.517966 48.362647;-4.506497 48.365556;-4.497820 48.368296;-4.488156 48.371920					general knowledge, not measured: south mole of the roads, rough
+line	Brest	Breakwater_1	-4.484899 48.376526;-4.480107 48.377292;-4.475078 48.378160;-4.468867 48.379250					drawn along the water of ESA WorldCover: south mole of the commercial harbour; three of its pieces show on the map
+single	Brest	DryDock_1	-4.504208 48.377381	122.5			1918	drawn along the water of ESA WorldCover: Laninon, dock 8 or 9
+single	Brest	DryDock_1	-4.505023 48.376723	122.5			1918	place guessed: Laninon, dock 8 or 9
+single	Brest	CraneHammer_1	-4.499185 48.380508	120.0				place guessed: the great crane at the Penfeld
+single	Brest	Slip_1	-4.498338 48.377312	110.0				place guessed: yard at the mouth of the Penfeld
+single	Brest	CraneQuay_1	-4.497161 48.384699	76.8				number and place ours
+single	Brest	CraneQuay_1	-4.497275 48.385498	76.8				number and place ours
+single	Brest	CraneQuay_1	-4.497389 48.386297	76.8				number and place ours
+single	Brest	CraneQuay_1	-4.484753 48.378704	108.8				number and place ours
+single	Brest	CraneQuay_1	-4.485413 48.379266	108.8				number and place ours
+single	Brest	CraneQuay_1	-4.486073 48.379828	108.8				number and place ours
+single	Brest	CraneQuay_1	-4.480733 48.382737	-4.0				number and place ours
+single	Brest	CraneQuay_1	-4.479680 48.382925	-4.0				number and place ours
+single	Brest	CraneQuay_1	-4.478627 48.383113	-4.0				number and place ours
+single	Brest	CraneQuay_1	-4.477207 48.382943	-91.6				number and place ours
+single	Brest	CraneQuay_1	-4.476851 48.382177	-91.6				number and place ours
+single	Brest	CraneQuay_1	-4.476495 48.381412	-91.6				number and place ours
+single	Brest	CraneQuay_1	-4.476139 48.380646	-91.6				number and place ours
+single	Brest	HarbourShed_1	-4.485021 48.378623	108.8				number and place ours
+single	Brest	HarbourShed_1	-4.485764 48.379255	108.8				number and place ours
+single	Brest	HarbourShed_1	-4.486506 48.379888	108.8				number and place ours
+single	Brest	HarbourShed_1	-4.476934 48.383000	-91.6				number and place ours
+single	Brest	HarbourShed_1	-4.476578 48.382234	-91.6				number and place ours
+single	Brest	HarbourShed_1	-4.476222 48.381469	-91.6				number and place ours
+single	Brest	HarbourShed_1	-4.475866 48.380703	-91.6				number and place ours
+berth	Brest	quay left	-4.476540 48.381354	-91.6	200	10		commercial harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	quay left	-4.479595 48.382894	-4.0	170	9		commercial harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	quay left	-4.497239 48.385726	76.8	110	7		Penfeld; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	quay left	-4.496253 48.378431	107.9	130	8		Penfeld; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	quay left	-4.495180 48.379839	-54.0	110	7		Penfeld; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	buoy	-4.504575 48.370234	0.0	250	12		roads; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	buoy	-4.495552 48.372299	0.0	220	12		roads; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	buoy	-4.511660 48.367199	0.0	190	11		roads; drawn along the water of ESA WorldCover, length and depth ours
+berth	Brest	buoy	-4.501360 48.373795	0.0	130	9		roads; drawn along the water of ESA WorldCover, length and depth ours
+line	Taranto	Quay_1	17.252630 40.475794;17.244878 40.475793;17.237152 40.475293					drawn along the water of ESA WorldCover: arsenal, on the Mar Piccolo
+line	Taranto	Quay_1	17.234961 40.472740;17.235469 40.475040					drawn along the water of ESA WorldCover: canal, side of the old town
+line	Taranto	Quay_1	17.236763 40.475037;17.235920 40.473445;17.235653 40.471211					drawn along the water of ESA WorldCover: canal, side of the new town
+single	Taranto	DryDock_1	17.251082 40.474946	-90.0				place guessed: arsenal
+single	Taranto	DryDock_1	17.250085 40.474918	-90.0				place guessed: arsenal
+single	Taranto	DryDock_1	17.248443 40.474872	-90.0				place guessed: arsenal
+single	Taranto	Slip_1	17.228493 40.482596	180.0				place guessed: Tosi yard
+single	Taranto	Slip_1	17.228466 40.483229	180.0				place guessed: Tosi yard
+single	Taranto	CraneHammer_1	17.246061 40.475620	180.0				place guessed: arsenal
+single	Taranto	CraneQuay_1	17.251984 40.475749	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.250693 40.475748	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.249402 40.475748	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.248111 40.475748	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.246820 40.475748	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.245529 40.475747	177.9				number and place ours
+single	Taranto	CraneQuay_1	17.244245 40.475706	-177.3				number and place ours
+single	Taranto	CraneQuay_1	17.242958 40.475623	-177.3				number and place ours
+single	Taranto	CraneQuay_1	17.241671 40.475540	-177.3				number and place ours
+single	Taranto	HarbourShed_1	17.251983 40.475559	177.9				number and place ours
+single	Taranto	HarbourShed_1	17.250692 40.475558	177.9				number and place ours
+single	Taranto	HarbourShed_1	17.249401 40.475558	177.9				number and place ours
+single	Taranto	HarbourShed_1	17.248110 40.475558	177.9				number and place ours
+single	Taranto	HarbourShed_1	17.246819 40.475558	177.9				number and place ours
+berth	Taranto	quay left	17.243122 40.475679	-177.3	185	10		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	quay left	17.239906 40.475471	-177.3	110	8		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	quay left	17.246759 40.475793	177.9	185	10		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.229271 40.456634	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.234899 40.462225	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.223092 40.463703	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.232478 40.450387	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.240998 40.456964	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.217505 40.457208	70.0	237	13		Mar Grande; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.239979 40.480474	20.0	185	10		Mar Piccolo; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.245727 40.483351	20.0	185	10		Mar Piccolo; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.253450 40.481304	20.0	185	10		Mar Piccolo; drawn along the water of ESA WorldCover, length and depth ours
+berth	Taranto	buoy	17.257381 40.485487	20.0	185	10		Mar Piccolo; drawn along the water of ESA WorldCover, length and depth ours
+line	La Spezia	Quay_1	9.821519 44.091128;9.820898 44.092783;9.820310 44.094271					drawn along the water of ESA WorldCover: arsenal, sea front
+line	La Spezia	Quay_1	9.820280 44.094444;9.818444 44.094263;9.816210 44.095628					drawn along the water of ESA WorldCover: arsenal, first basin, south side
+line	La Spezia	Quay_1	9.817474 44.097126;9.818847 44.096014;9.820354 44.095793					drawn along the water of ESA WorldCover: arsenal, first basin, north side
+line	La Spezia	Quay_1	9.816393 44.098484;9.813737 44.100166;9.811225 44.101571					drawn along the water of ESA WorldCover: arsenal, second basin, south-west side
+line	La Spezia	Quay_1	9.811139 44.102271;9.812308 44.103217;9.813266 44.103949					drawn along the water of ESA WorldCover: arsenal, second basin, north-west side
+line	La Spezia	Quay_1	9.814310 44.101986;9.815849 44.101100;9.818146 44.099725;9.816632 44.098461					drawn along the water of ESA WorldCover: arsenal, second basin, east side
+line	La Spezia	Quay_1	9.837930 44.108538;9.838389 44.104316					drawn along the water of ESA WorldCover: Garibaldi mole, west side
+line	La Spezia	Quay_1	9.840080 44.104487;9.839783 44.108720					drawn along the water of ESA WorldCover: Garibaldi mole, east side
+line	La Spezia	Breakwater_1	9.845991 44.075275;9.860739 44.077274;9.874577 44.079090					general knowledge, not measured: the great mole of 1870 across the gulf; its east end shows on the map
+single	La Spezia	DryDock_1	9.813825 44.098847	-140.7				place guessed: arsenal
+single	La Spezia	DryDock_1	9.812861 44.099660	-140.7				place guessed: arsenal
+single	La Spezia	DryDock_1	9.811773 44.100461	-140.7				place guessed: arsenal
+single	La Spezia	CraneHammer_1	9.820610 44.093659	90.0				place guessed: arsenal
+single	La Spezia	Slip_1	9.860127 44.096241	90.0				drawn along the water of ESA WorldCover: Muggiano yard
+single	La Spezia	Slip_1	9.860993 44.096327	90.0				drawn along the water of ESA WorldCover: Muggiano yard
+single	La Spezia	Slip_1	9.861859 44.096412	90.0				drawn along the water of ESA WorldCover: Muggiano yard
+single	La Spezia	CraneQuay_1	9.819732 44.094345	180.0				number and place ours
+single	La Spezia	CraneQuay_1	9.817677 44.094672	132.1				number and place ours
+single	La Spezia	CraneQuay_1	9.815837 44.098775	131.1				number and place ours
+single	La Spezia	CraneQuay_1	9.814810 44.099426	131.1				number and place ours
+single	La Spezia	CraneQuay_1	9.812709 44.100684	134.6				number and place ours
+single	La Spezia	CraneQuay_1	9.811628 44.101288	134.6				number and place ours
+single	La Spezia	CraneQuay_1	9.838036 44.108138	-92.9				number and place ours
+single	La Spezia	CraneQuay_1	9.838124 44.107331	-92.9				number and place ours
+single	La Spezia	CraneQuay_1	9.838212 44.106523	-92.9				number and place ours
+single	La Spezia	CraneQuay_1	9.838299 44.105715	-92.9				number and place ours
+single	La Spezia	CraneQuay_1	9.839989 44.104889	85.6				number and place ours
+single	La Spezia	CraneQuay_1	9.839932 44.105698	85.6				number and place ours
+single	La Spezia	CraneQuay_1	9.839876 44.106507	85.6				number and place ours
+single	La Spezia	CraneQuay_1	9.839819 44.107317	85.6				number and place ours
+single	La Spezia	HarbourShed_1	9.838300 44.108132	-92.9				number and place ours
+single	La Spezia	HarbourShed_1	9.838393 44.107279	-92.9				number and place ours
+single	La Spezia	HarbourShed_1	9.838485 44.106427	-92.9				number and place ours
+single	La Spezia	HarbourShed_1	9.838578 44.105574	-92.9				number and place ours
+berth	La Spezia	quay left	9.838160 44.106424	-92.9	185	10		Garibaldi mole; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	quay left	9.839932 44.106601	85.6	185	10		Garibaldi mole; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	quay left	9.820894 44.092793	98.5	120	8		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	quay left	9.813663 44.100207	134.6	110	8		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.832905 44.092149	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.841126 44.088419	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.846975 44.094446	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.837753 44.082637	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.851343 44.087610	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+berth	La Spezia	buoy	9.839531 44.097345	100.0	200	12		in the gulf; drawn along the water of ESA WorldCover, length and depth ours
+line	Kronstadt	Quay_1	29.753205 59.988467;29.754696 59.987597;29.757773 59.987191					drawn along the water of ESA WorldCover: merchant harbour
+line	Kronstadt	Quay_1	29.766242 59.986334;29.768791 59.985858;29.773004 59.984072					drawn along the water of ESA WorldCover: middle harbour
+line	Kronstadt	Quay_1	29.778588 59.983183;29.782165 59.981956;29.783139 59.981572					drawn along the water of ESA WorldCover: naval harbour
+line	Kronstadt	Mole_1	29.752700 59.984330;29.757696 59.981939;29.763179 59.980604;29.769106 59.979555;29.775031 59.978187;29.777402 59.977023;29.780308 59.974596					drawn along the water of ESA WorldCover: the outer wall of the harbours; ten of its pieces show on the map
+line	Kronstadt	Mole_1	29.752767 59.987049;29.752637 59.984426					drawn along the water of ESA WorldCover: west wall
+line	Kronstadt	Mole_1	29.764950 59.986382;29.762092 59.982768;29.762965 59.980800					drawn along the water of ESA WorldCover: between the harbours
+line	Kronstadt	Mole_1	29.776720 59.982745;29.775748 59.981270;29.774893 59.978333					drawn along the water of ESA WorldCover: between the harbours
+single	Kronstadt	DryDock_1	29.784375 59.982665	90.0				drawn along the water of ESA WorldCover: one of the great docks
+single	Kronstadt	DryDock_1	29.775353 59.984566	90.0				place guessed: one of the great docks
+single	Kronstadt	DryDock_1	29.780879 59.989582	0.0				place guessed: Peter's dock, whose pool shows on the map; ours is only a sign for it
+single	Kronstadt	CraneHammer_1	29.771433 59.985067	-24.0				place guessed
+single	Kronstadt	CraneQuay_1	29.767027 59.986235	-12.4				number and place ours
+single	Kronstadt	CraneQuay_1	29.768533 59.985954	-12.4				number and place ours
+single	Kronstadt	CraneQuay_1	29.769839 59.985473	-32.1				number and place ours
+single	Kronstadt	CraneQuay_1	29.771066 59.984953	-32.1				number and place ours
+single	Kronstadt	CraneQuay_1	29.779301 59.982992	-26.3				number and place ours
+single	Kronstadt	CraneQuay_1	29.780627 59.982538	-26.3				number and place ours
+single	Kronstadt	HarbourShed_1	29.754082 59.988315	-41.2				number and place ours
+single	Kronstadt	HarbourShed_1	29.756490 59.987603	-6.8				number and place ours
+single	Kronstadt	HarbourShed_1	29.767202 59.986404	-12.4				number and place ours
+single	Kronstadt	HarbourShed_1	29.770253 59.985545	-32.1				number and place ours
+single	Kronstadt	HarbourShed_1	29.771548 59.984996	-32.1				number and place ours
+berth	Kronstadt	quay left	29.771261 59.984811	-32.1	185	10		middle harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	quay left	29.780299 59.982596	-26.3	185	10		naval harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	quay left	29.755438 59.987499	-6.8	110	7		merchant harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	buoy	29.769538 59.981658	-12.0	185	10		middle harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	buoy	29.767777 59.983370	-12.0	130	8		middle harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	buoy	29.780723 59.979742	-20.0	185	10		naval harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	buoy	29.756904 59.984809	-30.0	110	7		merchant harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Kronstadt	buoy	29.743428 59.985067	0.0	185	9		roads; drawn along the water of ESA WorldCover, length and depth ours
+line	Sevastopol	Quay_1	33.530230 44.605405;33.529197 44.607725;33.528848 44.609890;33.529257 44.612343					drawn along the water of ESA WorldCover: South Bay, west side
+line	Sevastopol	Quay_1	33.527461 44.613978;33.527004 44.616644;33.527318 44.618238					drawn along the water of ESA WorldCover: the town's quay, with Count's Landing
+line	Sevastopol	Quay_1	33.532820 44.612678;33.532808 44.610415;33.532758 44.608519					drawn along the water of ESA WorldCover: South Bay, east side
+line	Sevastopol	Quay_1	33.533781 44.606436;33.533706 44.604811;33.532874 44.602341					drawn along the water of ESA WorldCover: South Bay, inner part, east side
+line	Sevastopol	Quay_1	33.532539 44.616055;33.534952 44.615452;33.537056 44.614672					drawn along the water of ESA WorldCover: Ship Bay, north side
+line	Sevastopol	Quay_1	33.535729 44.613311;33.533232 44.613575					drawn along the water of ESA WorldCover: Ship Bay, south side
+single	Sevastopol	DryDock_1	33.536748 44.611987	-66.0				drawn along the water of ESA WorldCover: Ship Bay, north docks
+single	Sevastopol	DryDock_1	33.537744 44.612130	-66.0				place guessed: Ship Bay, north docks
+single	Sevastopol	Slip_1	33.534466 44.612879	-90.0				place guessed: naval yard
+single	Sevastopol	CraneHammer_1	33.533872 44.613596	180.0				place guessed: naval yard
+single	Sevastopol	CraneQuay_1	33.529069 44.608123	106.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.528940 44.608928	106.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.528810 44.609733	106.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.532881 44.612318	-80.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.532878 44.611598	-80.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.532874 44.610879	-80.4				number and place ours
+single	Sevastopol	CraneQuay_1	33.533825 44.606030	-82.1				number and place ours
+single	Sevastopol	CraneQuay_1	33.533788 44.605221	-82.1				number and place ours
+single	Sevastopol	CraneQuay_1	33.533637 44.604414	-93.7				number and place ours
+single	Sevastopol	CraneQuay_1	33.533097 44.615963	-8.9				number and place ours
+single	Sevastopol	CraneQuay_1	33.534170 44.615694	-8.9				number and place ours
+single	Sevastopol	CraneQuay_1	33.535237 44.615397	-17.1				number and place ours
+single	Sevastopol	HarbourShed_1	33.528799 44.608148	106.4				number and place ours
+single	Sevastopol	HarbourShed_1	33.528655 44.609043	106.4				number and place ours
+single	Sevastopol	HarbourShed_1	33.528684 44.610884	93.1				number and place ours
+single	Sevastopol	HarbourShed_1	33.534089 44.605999	-82.1				number and place ours
+single	Sevastopol	HarbourShed_1	33.534049 44.605145	-82.1				number and place ours
+single	Sevastopol	HarbourShed_1	33.533858 44.604259	-93.7				number and place ours
+berth	Sevastopol	quay left	33.529000 44.610797	93.1	185	10		South Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	quay left	33.533714 44.604996	-82.1	110	8		South Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	quay left	33.532814 44.611457	-80.4	110	7		South Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	quay left	33.534952 44.615452	-8.9	180	10		Ship Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	buoy	33.523230 44.622521	5.0	185	11		Great Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	buoy	33.532545 44.621302	5.0	185	11		Great Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	buoy	33.543316 44.620804	5.0	185	11		Great Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	buoy	33.554816 44.620666	5.0	185	11		Great Bay; drawn along the water of ESA WorldCover, length and depth ours
+berth	Sevastopol	buoy	33.563806 44.618117	5.0	185	11		Great Bay; drawn along the water of ESA WorldCover, length and depth ours
+line	Plymouth	Quay_1	-4.190507 50.388566;-4.188733 50.384616;-4.186118 50.381687					drawn along the water of ESA WorldCover: Devonport, sea wall of the north yard
+line	Plymouth	Quay_1	-4.185766 50.381025;-4.184331 50.377342;-4.183883 50.375413					drawn along the water of ESA WorldCover: Devonport, sea wall
+line	Plymouth	Quay_1	-4.184369 50.373394;-4.184121 50.371388					drawn along the water of ESA WorldCover: Devonport, morice yard
+line	Plymouth	Quay_1	-4.188439 50.386289;-4.189678 50.388655					drawn along the water of ESA WorldCover: great basin of 1907, west side
+line	Plymouth	Quay_1	-4.189600 50.388889;-4.187630 50.389295					drawn along the water of ESA WorldCover: great basin, north side
+line	Plymouth	Quay_1	-4.186346 50.390604;-4.184664 50.387111					drawn along the water of ESA WorldCover: great basin, east side
+line	Plymouth	Quay_1	-4.184803 50.386794;-4.188076 50.386186					drawn along the water of ESA WorldCover: great basin, south side
+line	Plymouth	Quay_1	-4.184244 50.384089;-4.183913 50.383035					drawn along the water of ESA WorldCover: Keyham, south basin
+single	Plymouth	DryDock_1	-4.187037 50.385512	-90.0			1907	place guessed: one of the great docks south of the basin
+single	Plymouth	DryDock_1	-4.186031 50.385731	-90.0			1907	place guessed: one of the great docks south of the basin
+single	Plymouth	DryDock_1	-4.185024 50.385951	-90.0			1907	place guessed: one of the great docks south of the basin
+single	Plymouth	Slip_1	-4.183828 50.371475	0.0				place guessed: south yard
+single	Plymouth	Slip_1	-4.184179 50.370457	0.0				place guessed: south yard
+single	Plymouth	CraneHammer_1	-4.185717 50.389049	-91.0				place guessed: great basin
+single	Plymouth	CraneQuay_1	-4.190208 50.388065	-92.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.189746 50.387037	-92.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.189285 50.386009	-92.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.185512 50.380561	-94.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.185141 50.379610	-94.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.184770 50.378659	-94.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.186094 50.390234	-91.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.185725 50.389468	-91.9				number and place ours
+single	Plymouth	CraneQuay_1	-4.185356 50.388701	-91.9				number and place ours
+single	Plymouth	HarbourShed_1	-4.185789 50.390248	-91.9				number and place ours
+single	Plymouth	HarbourShed_1	-4.185378 50.389396	-91.9				number and place ours
+single	Plymouth	HarbourShed_1	-4.184968 50.388544	-91.9				number and place ours
+single	Plymouth	HarbourShed_1	-4.185240 50.380650	-94.9				number and place ours
+single	Plymouth	HarbourShed_1	-4.184903 50.379785	-94.9				number and place ours
+berth	Plymouth	quay left	-4.189313 50.385908	-92.9	230	10		sea wall; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	quay left	-4.184752 50.378424	-94.9	185	10		sea wall; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	quay left	-4.185403 50.388644	-91.9	185	10		great basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	quay left	-4.186442 50.386489	177.3	150	9		great basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.193442 50.385008	88.0	230	11		Hamoaze; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.190373 50.378615	88.0	230	11		Hamoaze; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.197627 50.390686	88.0	185	11		Hamoaze; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.191005 50.372827	88.0	185	11		Hamoaze; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.190058 50.365500	88.0	185	11		Hamoaze; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.149874 50.349317	40.0	230	11		Plymouth Sound; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.159508 50.350511	40.0	230	11		Plymouth Sound; drawn along the water of ESA WorldCover, length and depth ours
+berth	Plymouth	buoy	-4.141397 50.354460	40.0	230	11		Plymouth Sound; drawn along the water of ESA WorldCover, length and depth ours
+line	Rosyth	Quay_1	-3.450960 56.019700;-3.453769 56.020314;-3.455614 56.020904					drawn along the water of ESA WorldCover: basin, south-west side
+line	Rosyth	Quay_1	-3.455713 56.021155;-3.456613 56.022022					drawn along the water of ESA WorldCover: basin, west side
+line	Rosyth	Quay_1	-3.454623 56.024520;-3.452886 56.024972;-3.448588 56.024004					drawn along the water of ESA WorldCover: basin, north-east side
+line	Rosyth	Quay_1	-3.447895 56.023634;-3.448953 56.022002					drawn along the water of ESA WorldCover: basin, east side
+line	Rosyth	Quay_1	-3.455948 56.020308;-3.451191 56.019430;-3.446379 56.018580;-3.443973 56.018048					drawn along the water of ESA WorldCover: outer wall on the Forth
+single	Rosyth	DryDock_1	-3.451269 56.025299	53.0			1916	place guessed: one of the three docks
+single	Rosyth	DryDock_1	-3.449909 56.025038	53.0			1916	place guessed: one of the three docks
+single	Rosyth	DryDock_1	-3.448548 56.024777	53.0			1916	place guessed: one of the three docks
+single	Rosyth	CraneHammer_1	-3.456370 56.021596	90.0				place guessed
+single	Rosyth	CraneQuay_1	-3.451667 56.019806	139.4				number and place ours
+single	Rosyth	CraneQuay_1	-3.453020 56.020103	139.4				number and place ours
+single	Rosyth	CraneQuay_1	-3.454345 56.020447	130.9				number and place ours
+single	Rosyth	CraneQuay_1	-3.453928 56.024750	6.2				number and place ours
+single	Rosyth	CraneQuay_1	-3.452391 56.024908	-41.2				number and place ours
+single	Rosyth	HarbourShed_1	-3.455049 56.020386	-37.5				number and place ours
+single	Rosyth	HarbourShed_1	-3.453515 56.020103	-37.5				number and place ours
+single	Rosyth	HarbourShed_1	-3.451981 56.019820	-37.5				number and place ours
+berth	Rosyth	quay left	-3.452886 56.020121	139.4	230	11		basin; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	quay left	-3.450973 56.019391	-36.7	185	11		outer wall; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	buoy	-3.461856 56.016876	-40.0	230	12		in the Forth; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	buoy	-3.451308 56.013686	-40.0	230	12		in the Forth; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	buoy	-3.440560 56.012891	-40.0	230	12		in the Forth; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	buoy	-3.429019 56.010831	-40.0	230	12		in the Forth; drawn along the water of ESA WorldCover, length and depth ours
+berth	Rosyth	buoy	-3.470382 56.020922	-40.0	230	12		in the Forth; drawn along the water of ESA WorldCover, length and depth ours
+line	Cartagena	Quay_1	-0.993221 37.595711;-0.994405 37.599776					drawn along the water of ESA WorldCover: arsenal basin, west side
+line	Cartagena	Quay_1	-0.994327 37.600367;-0.991342 37.600742					drawn along the water of ESA WorldCover: arsenal basin, north side
+line	Cartagena	Quay_1	-0.991025 37.600677;-0.990107 37.597764					drawn along the water of ESA WorldCover: arsenal basin, east side
+line	Cartagena	Quay_1	-0.989874 37.595880;-0.992500 37.595482					drawn along the water of ESA WorldCover: arsenal basin, south side
+line	Cartagena	Quay_1	-0.988487 37.597195;-0.986917 37.597350;-0.985110 37.597150					drawn along the water of ESA WorldCover: the town's quay
+line	Cartagena	Quay_1	-0.983569 37.595264;-0.981409 37.595457					drawn along the water of ESA WorldCover: Santa Lucia
+line	Cartagena	Quay_1	-0.986648 37.590970;-0.986687 37.593070;-0.988485 37.595006					drawn along the water of ESA WorldCover: west side of the harbour
+single	Cartagena	DryDock_1	-0.993860 37.601296	90.0				place guessed: arsenal
+single	Cartagena	Slip_1	-0.994763 37.597832	180.0				place guessed: arsenal
+single	Cartagena	Slip_1	-0.994955 37.598441	180.0				place guessed: arsenal
+single	Cartagena	CraneHammer_1	-0.990518 37.599255	-90.0				place guessed: arsenal
+single	Cartagena	MoleLight_1	-0.982805 37.588931	0.0				drawn along the water of ESA WorldCover: end of the Curra mole
+single	Cartagena	CraneQuay_1	-0.993390 37.596093	89.0				number and place ours
+single	Cartagena	CraneQuay_1	-0.993620 37.596880	89.0				number and place ours
+single	Cartagena	CraneQuay_1	-0.993849 37.597666	89.0				number and place ours
+single	Cartagena	CraneQuay_1	-0.990847 37.600298	-90.0				number and place ours
+single	Cartagena	CraneQuay_1	-0.990600 37.599516	-90.0				number and place ours
+single	Cartagena	CraneQuay_1	-0.988042 37.597284	-8.8				number and place ours
+single	Cartagena	CraneQuay_1	-0.987142 37.597373	-8.8				number and place ours
+single	Cartagena	CraneQuay_1	-0.983123 37.595349	-9.5				number and place ours
+single	Cartagena	CraneQuay_1	-0.982223 37.595430	-9.5				number and place ours
+single	Cartagena	HarbourShed_1	-0.988007 37.597478	-8.8				number and place ours
+single	Cartagena	HarbourShed_1	-0.985917 37.597477	-23.7				number and place ours
+berth	Cartagena	quay left	-0.993769 37.597592	89.0	110	8		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	quay left	-0.990573 37.599242	-90.0	110	8		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	quay left	-0.992806 37.600558	-6.9	185	9		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	quay left	-0.986671 37.592208	76.8	110	8		harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	buoy	-0.981341 37.592475	0.0	185	10		harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	buoy	-0.977645 37.593773	0.0	130	9		harbour; drawn along the water of ESA WorldCover, length and depth ours
+berth	Cartagena	buoy	-0.983118 37.581363	60.0	185	11		before the harbour; drawn along the water of ESA WorldCover, length and depth ours
+line	El Ferrol	Quay_1	-8.241060 43.477325;-8.236795 43.478729;-8.232009 43.481190					drawn along the water of ESA WorldCover: arsenal basin, north side
+line	El Ferrol	Quay_1	-8.231493 43.480905;-8.230301 43.478864					drawn along the water of ESA WorldCover: arsenal basin, east side
+line	El Ferrol	Quay_1	-8.230020 43.478500;-8.236022 43.476157					drawn along the water of ESA WorldCover: arsenal basin, south mole, inner side
+line	El Ferrol	Quay_1	-8.234552 43.474774;-8.229932 43.476559					drawn along the water of ESA WorldCover: south mole, side of the yard
+line	El Ferrol	Quay_1	-8.229526 43.476319;-8.228327 43.474767					drawn along the water of ESA WorldCover: naval yard
+line	El Ferrol	Quay_1	-8.236275 43.475725;-8.235181 43.473738;-8.233476 43.471565					drawn along the water of ESA WorldCover: pier of the yard, west side
+line	El Ferrol	Quay_1	-8.242504 43.476345;-8.240479 43.474072					drawn along the water of ESA WorldCover: west mole of the arsenal
+single	El Ferrol	DryDock_1	-8.236050 43.480075	95.0				drawn along the water of ESA WorldCover: arsenal, by its inlet
+single	El Ferrol	Slip_1	-8.228045 43.475889	0.0				place guessed: naval yard
+single	El Ferrol	Slip_1	-8.227744 43.475308	0.0				place guessed: naval yard
+single	El Ferrol	CraneHammer_1	-8.229209 43.475936	-90.0				place guessed: naval yard
+single	El Ferrol	CraneQuay_1	-8.240513 43.477554	2.9				number and place ours
+single	El Ferrol	CraneQuay_1	-8.239369 43.477930	2.9				number and place ours
+single	El Ferrol	CraneQuay_1	-8.238226 43.478307	2.9				number and place ours
+single	El Ferrol	CraneQuay_1	-8.237082 43.478684	2.9				number and place ours
+single	El Ferrol	CraneQuay_1	-8.234081 43.475006	6.7				number and place ours
+single	El Ferrol	CraneQuay_1	-8.233083 43.475392	6.7				number and place ours
+single	El Ferrol	CraneQuay_1	-8.236013 43.475373	-88.9				number and place ours
+single	El Ferrol	CraneQuay_1	-8.235605 43.474632	-88.9				number and place ours
+single	El Ferrol	HarbourShed_1	-8.240616 43.477724	2.9				number and place ours
+single	El Ferrol	HarbourShed_1	-8.239472 43.478101	2.9				number and place ours
+single	El Ferrol	HarbourShed_1	-8.238328 43.478477	2.9				number and place ours
+berth	El Ferrol	quay left	-8.232921 43.477368	-173.1	185	9		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	quay left	-8.238656 43.478117	2.9	185	9		arsenal; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	quay left	-8.232257 43.475661	6.7	185	10		naval yard; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	quay left	-8.234418 43.472766	-81.2	110	8		naval yard; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	buoy	-8.224401 43.468736	10.0	185	11		in the ria; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	buoy	-8.214850 43.470997	10.0	185	11		in the ria; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	buoy	-8.238960 43.468375	10.0	185	11		in the ria; drawn along the water of ESA WorldCover, length and depth ours
+berth	El Ferrol	buoy	-8.204222 43.471182	10.0	185	11		in the ria; drawn along the water of ESA WorldCover, length and depth ours

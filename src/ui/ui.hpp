@@ -303,7 +303,7 @@ private:
     bool waitOn_ = true, ask_ = false, pool_ = false, ordersOpen_ = false;         // the setting, for wars from now on; the slips; the page
     int askAt_ = -1, askOver_ = -1, askHour_ = -1000, poolHour_ = -1000, poolMany_ = 0, ordersTop_ = 0;
     // What he has answered is not asked again until something has changed that he can name; and what waits comes in the evening, all of it together: slips.hpp
-    struct WentOn { int goal = -1, hour = 0, cost = 0; std::string said; };
+    struct WentOn { int goal = -1, hour = 0, cost = 0; std::string said; bool chance = false; };
     std::map<int, WentOn> wentOn_;                              // [army]: he has said "Go on" when it was held up before that place, or saw that chance
     void settle(app::Game&);
     Evening evening_;
@@ -339,7 +339,7 @@ private:
     struct Found { int hour = 0, cell = -1, hq = -1; bool warned = false, thin = false; std::string text; };       // thin: a thin place in their line: no news once it is no longer theirs
     std::vector<Found> found_;                                  // what patrols and raids have brought, until he has read it; the newest last
     bool lull_ = false, lullCame_ = false;                      // the sheet lies on the table of slips; it came by itself, and goes when nobody asks any more
-    int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1;             // the square a raid is weighed for; the last hour looked at
+    int lullTop_ = 0, raidAt_ = -1, lullSeen_ = -1, lullAt_ = -1000;             // the square a raid is weighed for; the last hour looked at
 
     // groups.cpp: armies of his own, J; pins and hollow posts; who stands idle
     struct Band { enum : int { New = -1, Home = -2, Dissolve = -3 }; bool open = false, back = false; int to = New, name = 0, hour = -1; std::vector<int> hand, all, near; std::vector<std::string> names; } band_;       // to: one of those, or the army they are to join; near: those it offers; back: some have an old staff to go back to

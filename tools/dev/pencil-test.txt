@@ -19,7 +19,7 @@ stroke 18.6:50.9 19.6:51.0 20.3:50.87
 expect painted: arrow, 10th Army
 wait 0.3
 no @pencil:start
-key space
+go
 meet @pencil:start
 wait 0.5
 shot pencil1

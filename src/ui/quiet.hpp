@@ -44,7 +44,8 @@ public:
             if (!c.hears(me_, e)) continue;
             const bool mine = e.nation == me_, foe = c.enemies(me_, e.nation);
             const bool word = e.what == Event::Note || e.what == Event::War || e.what == Event::Demand;        // what governments say and do; ships and towns only when all of Europe talks of them
-            const bool arms = e.what == Event::Note && !e.other && e.nation != me_ && c.cabinets && std::any_of(c.cabinets.data->acts.begin(), c.cabinets.data->acts.end(), [&](auto& r) { return r.army && r.text == e.text; });
+            // How a stranger orders his army; and what he has signed himself two weeks ago, now that it is done.
+            const bool arms = e.what == Event::Note && c.cabinets && std::any_of(c.cabinets.data->acts.begin(), c.cabinets.data->acts.end(), [&](auto& r) { return e.nation == me_ ? !r.text.empty() && e.text == r.text : r.army && r.text == e.text; });
             great_ |= e.weight >= 3 || (e.weight == 2 && word && (!arms || heed(Matter::StrangersArmy) != Heed::Noted) && (e.other == me_ || near_ >> e.nation & 1));
             if (e.what == Event::War || e.what == Event::Demand) say(War, e.text, e.cell);
             else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " gives up", e.cell);

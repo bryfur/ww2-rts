@@ -8,7 +8,7 @@
 #   drag PLACE PLACE [BUTTON]    wheel NOTCHES    key KEY    keydown KEY    keyup KEY
 #   there NAME N METRES (so many things whose names begin so, about the place last looked at; only in --play)
 #   days H:M [no] (N again and again until then, and every question signed; fails if one was decided unasked; only in --play)
-#   sit SECONDS [H:M] (at the table until something is asked of him or the clock stops: what, and how long that took)    say (what is written on the papers now and was not before)    names (what can be clicked)    go (the clock runs, unless something waits for an answer); all four only in --play
+#   sit SECONDS [H:M] (at the table until something is asked of him or the clock stops: what, and how long that took)    say (what is written on the papers now and was not before)    names (what can be clicked)    go [free] (the clock runs, whether it stood or not; free: unless something waits for an answer); all four only in --play
 #   expect TEXT (a pattern, in what the game has reported since the last clear)    refuse TEXT    clear
 # Fails if an expectation or Vulkan validation does, or the game does not end by itself when asked to leave.
 cd "$(dirname "$(readlink -f "$0")")/../.."

@@ -16,7 +16,7 @@ expect painted: front
 key Return
 wait 0.3
 key 4
-key space
+go
 through 60:00
 try @ask:later
 wait 0.3

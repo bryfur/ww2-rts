@@ -86,9 +86,9 @@ void Ui::lullHour(app::Game& g) {
     for (int h : all) if (const Hq& q = c.hqs[size_t(h)]; q.wish != Hq::Content && calmOf(g, h).faced) ++n, oldest = std::min<int>(oldest, q.wished);
     bool attacks = false;
     for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && !under(g, int(h)).empty()) attacks |= (q.runs && q.running.stance == Stance::Attack) || q.leave == Hq::ByCourse || (q.leave == Hq::ByStaff && q.stance == Stance::Attack);
-    if (!n || (attacks && c.hour < oldest + 14 * 24) || (poolHour_ != c.hour && askHour_ != c.hour && !evening_.due(oldest, c.hour, clockRan_))) return;
+    if (!n || c.hour < lullAt_ + 7 * 24 || (attacks && c.hour < oldest + 14 * 24) || (poolHour_ != c.hour && askHour_ != c.hour && !evening_.due(oldest, c.hour, clockRan_))) return;
     evening_.came(clockRan_);
-    ++rings_, lullLay(g, true);
+    ++rings_, lullAt_ = c.hour, lullLay(g, true);
     sound::play(sound::Cue::Paper), g.report(say("lull: %d %s", n, n == 1 ? "army asks" : "armies ask"));
 }
 void Ui::lullHear(app::Game& g, const Event& e) {

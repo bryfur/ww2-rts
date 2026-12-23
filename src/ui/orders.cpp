@@ -92,12 +92,12 @@ void Ui::settle(app::Game& g) {
             const WentOn& w = it->second;
             int men = 0;
             for (int i : under(g, h)) if (c.units[size_t(i)].inField()) men += c.units[size_t(i)].men;
-            const bool same = q.wants == Hq::HeldUp ? !q.ended && !q.phase && w.goal >= 0 && w.goal == (q.runs ? q.running.objective : q.chosen.objective) : q.wants == Hq::Chance && !q.phase && w.said == q.said;
+            const bool same = q.wants == Hq::HeldUp ? !q.ended && !q.phase && w.goal >= 0 && w.goal == (q.runs ? q.running.objective : q.chosen.objective) : q.wants == Hq::Chance && !q.phase && (w.said == q.said || (w.chance && c.hour < w.hour + 5 * 24));       // a pocket beside the way: he has kept it to its goal, and for five days no other one either
             // He has said it goes on. That holds for ten days, unless it has cost one man in thirty since then.
             if (same && c.hour < w.hour + 10 * 24 && (q.cost - w.cost) * 30 < men) { g.report("goes on, as he said: " + q.name), c.goOn(h); continue; }
         }
         // Its task is done and nobody is left before it: nothing to ask. He is told that it waits.
-        if ((q.wants == Hq::Reached || q.wants == Hq::Rested) && !q.phase && !q.ended && !c.nears(h)) {
+        if ((q.wants == Hq::Reached || q.wants == Hq::Rested) && !q.phase && !q.ended && !c.nears(h) && coursesOf(g, h).empty()) {
             const std::string t = bare(q.name) + " has nobody before it any more, and waits.";
             news_.push_back({c.hour, t, 1, 1, true, base(g, h).at}), g.report("waits, for nobody is left: " + q.name), c.stay(h);
             continue;
@@ -179,7 +179,7 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
     const Hq& q = c.hqs[size_t(h)];
     std::string said;
     const bool on = what == 3 && (q.wants == Hq::HeldUp || q.wants == Hq::Chance);
-    if (on) wentOn_[h] = {q.runs ? q.running.objective : q.chosen.objective, c.hour, q.cost, q.said}; else wentOn_.erase(h);
+    if (on) wentOn_[h] = {q.runs ? q.running.objective : q.chosen.objective, c.hour, q.cost, q.said, q.wants == Hq::Chance}; else wentOn_.erase(h);
     told_.push_back({h, what == 2 ? o->objective : -1});
     if (what == 2) {
         const Hq::Option copy = *o;

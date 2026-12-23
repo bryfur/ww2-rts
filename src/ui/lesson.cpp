@@ -85,6 +85,7 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     if (lessonDue(g) && aloft_ && open_.empty() && !modal() && !aims_ && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.state && !put_.count(q.id); })) teach(g, Offered);
     if (step_ == Offered && g.war && g.war->hour - g.war->start >= 6) step_ = -1;          // days have gone by: it may be asked in another war
     if (step_ == Wait && g.war && g.war->war(g.nation) && aloft_ && !modal() && !ask_ && lead_.stage == Leading::Quiet) { if (pupil_ >= 0 && !under(g, pupil_).empty()) teach(g, Attack); else teach(g, End); }
+    if (step_ >= Pick && step_ <= Go && g.war && g.minutes() > seenMinute_ + 6 * 60) teach(g, -1);         // he has let the clock run past it: nobody is kept waiting for a lesson
     stripSlip(p, g);
     if (step_ < 0 || step_ == Wait || modal() || !aloft_ || !g.war) return;
     if (step_ == Pick) for (auto& w : inHand(g)) if (g.war->hqs[size_t(w.hq)].level == 2 && !under(g, w.hq).empty()) pupil_ = w.hq;       // or another one: it is his choice

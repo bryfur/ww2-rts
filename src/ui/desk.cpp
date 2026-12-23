@@ -41,7 +41,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "tostaffs") toStaffs_ = true;
             if (what == "duty" && g.war) if (int h = -1, d = 0; w >> h >> d && h >= 0 && h < int(g.war->hqs.size()) && d >= 0 && d < int(Duty::kDuties)) dutyOf_[h] = Duty(d);
-            if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1; w >> h >> k.goal >> k.hour >> k.cost && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[h] = k;
+            if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1; w >> h >> k.goal >> k.hour >> k.cost >> k.chance && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[h] = k;
             if (what == "aim" && g.war) book_.load(line, *g.war);
             if (what == "aimseen") for (std::string id; w >> id;) aimsSeen_.insert(id);
             if (what == "put") if (std::string id; w >> id) w >> put_[id];
@@ -66,7 +66,7 @@ void Ui::save(app::Game& g, savefile::File& f) {
     // What he has said once and holds: new divisions, quiet weeks, armies that go on.
     if (toStaffs_) o << "tostaffs\n";
     for (auto& [h, d] : dutyOf_) o << "duty " << h << ' ' << int(d) << "\n";
-    for (auto& [h, k] : wentOn_) o << "wenton " << h << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << k.said << "\n";
+    for (auto& [h, k] : wentOn_) o << "wenton " << h << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << k.chance << ' ' << k.said << "\n";
     for (auto& q : found_) o << "found " << q.hour << ' ' << q.cell << ' ' << q.hq << ' ' << q.warned << ' ' << q.thin << ' ' << q.text << "\n";         // from the line, and not read yet
     o << book_.save();                                          // his own aims: here and not with the war, which must not know of them
     if (!aimsSeen_.empty()) { o << "aimseen"; for (auto& id : aimsSeen_) o << ' ' << id; o << "\n"; }
@@ -126,7 +126,7 @@ void Ui::readSettings(app::Game& g) {
         if (what == "moves" && !g.trace) moves_ = v > 0;
         if (what == "armieswait" && !g.trace) waitOn_ = v > 0;
         if (what == "lead" && !g.trace) leadOn_ = v > 0;
-        if (what == "taught" && !g.trace) taught_ = v > 0;
+        if (what == "lessontaught" && !g.trace) taught_ = v > 0;
         if (what == "striptaught" && !g.trace) stripTaught_ = v > 0;
         if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
         if (what == "quality") g.quality = std::clamp(int(v), -1, 2);
@@ -144,7 +144,7 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
-    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\ntaught " << taught_ << "\nstriptaught " << stripTaught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
+    o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\nlessontaught " << taught_ << "\nstriptaught " << stripTaught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
     for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
     if (SDL_Window* w = window()) o << "screen " << ((SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN) != 0) << "\n";
@@ -535,7 +535,8 @@ void Ui::decisions(app::Game& g) {
 void Ui::desk(app::Game& g) {
     if (!open_.empty() && std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == open_; })) open_.clear();
     for (auto& q : g.papers) {
-        const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_ && !ask_ && !pool_;          // he has set it himself, and is told so when it is decided
+        const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_;          // he has set it himself, and is told so when it is decided
+        if (aim && !put_.count(q.id) && (ask_ || pool_ || lull_ || slips_.his() || end_ || !open_.empty())) continue;        // after what lies there
         if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
         if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {

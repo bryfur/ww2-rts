@@ -22,7 +22,7 @@ expect painted: front, 3 armies
 key Return
 wait 0.3
 key 4
-key space
+go
 orders 40:00 wait
 click @army:8th_Army
 keydown shift

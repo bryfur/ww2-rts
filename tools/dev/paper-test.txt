@@ -10,7 +10,7 @@ click @holds
 click @warhold:0
 click @holds
 key 4
-key space
+go
 until 2400:00 later
 expect campaign over
 wait 0.5
@@ -42,7 +42,7 @@ click @answer:2
 wait 0.3
 click @decide:yes
 expect paper west: [0-9]+ [A-Z][a-z]+ 19(39|40)
-key space
+go
 until 1700:00
 meet @decide:yes
 wait 0.5

@@ -63,7 +63,7 @@ meet @button:Garrison
 click @button:Garrison
 expect garrison signed
 key 4
-key space
+go
 until 200:00 later
 wait 0.5
 shot peace4

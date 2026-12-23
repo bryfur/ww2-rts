@@ -144,7 +144,7 @@ void Ui::warBegin(app::Game& g) {
     if (g.squadron >= 0) g.squadron = -1;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
-    wentOn_.clear(), evening_.anew(), told_.clear(), toStaffs_ = always_ = false, warStop_ = -1000, poolSince_ = -1, newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
+    wentOn_.clear(), evening_.anew(), told_.clear(), toStaffs_ = always_ = false, warStop_ = lullAt_ = -1000, poolSince_ = -1, newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     news_.clear(), mornings_.clear(), warHeard_ = 0, reached_ = fell_ = -1, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);

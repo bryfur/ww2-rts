@@ -22,7 +22,7 @@ no @crisis:force
 key Home
 wait 3
 key 4
-key space
+go
 until 200:00
 expect crisis danzig: The claim rests
 no @papers
@@ -38,7 +38,7 @@ key Home
 wait 3
 key 4
 clear
-key space
+go
 until 100:00
 expect war held: France declares war on Germany
 meet @wire

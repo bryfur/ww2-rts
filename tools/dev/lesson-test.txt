@@ -43,7 +43,7 @@ expect staffs ask: 4, 3rd Army, 4th Army, 8th Army, 14th Army
 click @ask:all
 wait 1
 shot lesson4
-key space
+go
 expect lesson: 7
 click @lesson:no
 wait 0.5

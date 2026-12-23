@@ -10,7 +10,7 @@ meet @tonight:away
 click @tonight:away
 shot before1
 key 4
-key space
+go
 until 1464:00 later
 expect paper: The autumn order of 1936
 wait 0.5
@@ -43,7 +43,7 @@ wait 0.3
 click @save:1
 expect loaded
 wait 1
-key space
+go
 until 4500:00 later
 expect paper: The army of October 1939
 wait 0.5

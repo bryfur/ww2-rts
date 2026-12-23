@@ -15,7 +15,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -35,7 +35,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -55,7 +55,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -75,7 +75,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -95,7 +95,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -133,7 +133,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -153,7 +153,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -173,7 +173,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -193,7 +193,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -213,7 +213,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape
@@ -233,7 +233,7 @@ try @waters
 wait 0.1
 try @waters
 key 4
-key space
+go
 until 48:00 later
 wait 0.2
 key Escape

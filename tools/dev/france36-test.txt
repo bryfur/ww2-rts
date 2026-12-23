@@ -11,10 +11,10 @@ wait 0.3
 try @tonight:away
 wait 0.3
 key 4
-key space
+go
 until 800:00
 try @decide:later
-key space
+go
 until 800:00
 key space
 until 800:00

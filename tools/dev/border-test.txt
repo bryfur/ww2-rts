@@ -35,7 +35,7 @@ wait 0.3
 shot border2
 key Escape
 key 4
-key space
+go
 until 20:00 later
 through 120:00
 look 7.0:49.3 420000

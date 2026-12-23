@@ -29,7 +29,7 @@ click @button:Approve
 expect directive 2nd Field Army: Hold the front
 expect lesson: 6
 wait 1
-key space
+go
 expect lesson: 8
 wait 1
 no @lesson:no

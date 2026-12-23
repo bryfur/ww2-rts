@@ -10,7 +10,7 @@ wait 0.3
 try @tonight:away
 wait 0.3
 key 4
-key space
+go
 orders 1500:00 wait Train
 refuse found: .*brought in.*
 click @hud:lull

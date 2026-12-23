@@ -20,7 +20,7 @@ shot frontwar0
 key Return
 wait 0.3
 key 4
-key space
+go
 days 24:00
 shot frontwar1
 days 48:00

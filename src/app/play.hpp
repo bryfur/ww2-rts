@@ -69,7 +69,7 @@ public:
                         const auto put = shown();
                         if (!later || put == g.targets.end()) break;
                         const float px = put->x, py = put->y;
-                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3), tap("space", held_, true), tap("space", held_, false), run(0.1);
+                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); if (g.paused) tap("space", held_, true), tap("space", held_, false); run(0.1);        // a paper put off lets the clock go on by itself, if it has stopped it
                     }
                     run(1 / 60.0);
                 }
@@ -154,8 +154,8 @@ public:
             } else if (what == "names") {                       // what can be clicked now
                 run(1 / 60.0);
                 for (auto& t : g.targets) puts(t.name.c_str());
-            } else if (what == "go") {                          // let the clock run, if it stands and nothing lies there that wants an answer
-                if (g.paused && asks(g).empty()) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
+            } else if (what == "go") {                          // go [free]: let the clock run, if it stands; free: and nothing lies there that wants an answer
+                if (g.paused && (a.empty() || asks(g).empty())) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false);
                 puts(g.paused ? "stands" : "runs");
             } else if (what == "meet") {                        // run until the interface shows this, at most ten minutes at sixty pictures a second
                 const std::string n = a.at(0).substr(1);

@@ -10,7 +10,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 key 4
-key space
+go
 orders 96:00 wait
 look 7.1:49.2 420000
 wait 0.5

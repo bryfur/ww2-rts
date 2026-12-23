@@ -11,27 +11,27 @@ wait 0.3
 try @tonight:away
 wait 0.3
 key 2
-key space
+go
 until 6:30
 wait 0.5
 click @answer:1
 click @decide:yes
 key 4
-key space
+go
 until 60:00
 key 3
 key space
 expect staffs ask: .*
 wait 1
 shot waitfr2
+expect guards: .* hold their line, as planned
+expect staffs ask: 2, 3rd Army, 4th Army
 click @ask:course:1
 wait 0.5
-meet @ask:all
 click @ask:wait
 expect answer: .* waits where it is\.
 wait 0.5
-click @ask:all
-no @ask:all
+no @ask:later
 # The first division that nobody has, and three days later several: three of them to one army, the others where the staffs want them.
 # The clock ran when they asked, and runs on.
 meet @pool:staffs

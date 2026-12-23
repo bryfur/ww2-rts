@@ -196,7 +196,7 @@ void Campaign::assemblies() {
                 begun = enemies(d.nation, o) && nations[o].warSince >= 0 && nations[o].warSince > hour - 48;
             }
             if (!begun) continue;
-            for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == d.hqs[k] || q.parent == d.hqs[k]) && !q.held) q.stance = Stance::Attack, q.until = hour;
+            for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == d.hqs[k] || q.parent == d.hqs[k]) && !q.held) q.stance = Stance::Attack, q.until = hour, q.leave = Hq::Unsaid, q.wants = Hq::Nothing, q.asked = -1;
             d.hqs.erase(d.hqs.begin() + long(k)), d.place.erase(d.place.begin() + long(k));
         }
         return d.hqs.empty() || nations[d.nation].fallen;

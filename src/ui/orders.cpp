@@ -280,7 +280,7 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
     float y = y0 + 54 * s;
     for (auto& t : lines) p.type(x, y, t, 13.5f), y += 17 * s;
     if (all.size() > 1) {
-        const int offer[] = {1, 3, std::max(4, int(all.size()) / 2), int(all.size())};
+        const int offer[] = {1, 3, std::max(6, int(all.size()) / 2), int(all.size())};
         float at = x;
         for (int i = 0; i < 4; ++i) if (offer[i] <= int(all.size()) && (i == 3 || offer[i] < int(all.size()))) {
             button(p, {at, y, at + 70 * s, y + 21 * s}, i == 3 ? "All" : say("%d", offer[i]).c_str(), 0, many == offer[i], [this, n = offer[i]] { poolMany_ = n; }, kBlue, say("pool:n:%d", i));
@@ -314,7 +314,7 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         Campaign& c = *g.war;
         const size_t n = c.pool().size();
         c.give(c.pool(), -1);
-        news_.push_back({c.hour, say("%zu new divisions go where the staffs want them.", n), 0, 1, false, {}}), sound::play(sound::Cue::Pencil), g.report(say("given: %zu to the staffs", n));
+        news_.push_back({c.hour, (n == 1 ? std::string("A new division goes where the staffs want it.") : say("%zu new divisions go where the staffs want them.", n)), 0, 1, false, {}}), sound::play(sound::Cue::Pencil), g.report(say("given: %zu to the staffs", n));
         askClose(g);
     }, kBlue, "pool:staffs");
     button(p, {r - 58 * s, y, r, y + 24 * s}, "Later", 0, false, [this, &g] { askClose(g), sound::play(sound::Cue::Slide); }, kInk, "pool:later");

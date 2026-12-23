@@ -47,9 +47,35 @@ shot wait4
 click @orders:away
 key 3
 key space
+orders 96:00 first
+# Saved and opened they still wait, and what they were told runs on.
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Open
+wait 0.3
+click @save:1
+expect loaded
+wait 1
 orders 192:00 first
 expect slip: .*10th Army has reached Radomsko.*
 shot wait5
 click @hud:orders
 wait 0.4
 shot wait6
+click @orders:away
+# The switch of the game: led by their staffs from now on, and nobody asks.
+key Escape
+wait 0.3
+click @menu:Settings
+wait 0.3
+shot wait7
+click @set:Your_armies+
+key Escape
+key Escape
+wait 0.3
+through 216:00
+no @ask
+no @pool

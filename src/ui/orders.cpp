@@ -17,7 +17,7 @@ std::vector<int> Ui::askers(const app::Game& g) const {
     std::vector<int> out;
     if (!g.war || !g.war->waits) return out;
     const Campaign& c = *g.war;
-    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h))) out.push_back(int(h));
+    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.asks(int(h)) && !(c.hqs[h].own && c.empty(int(h)))) out.push_back(int(h));
     auto rank = [&](int h) { const Hq& q = c.hqs[size_t(h)]; return q.wants == Hq::Pressed ? 0 : q.wants == Hq::Nothing || q.wants == Hq::Begins ? q.stance == Stance::Attack ? 2 : q.stance == Stance::Demonstrate ? 3 : 4 : 1; };
     std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return rank(a) < rank(b); });
     return out;

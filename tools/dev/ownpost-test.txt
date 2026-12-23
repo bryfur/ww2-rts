@@ -40,3 +40,30 @@ no @post:28th_Infantry_Division
 # The reserve army.
 click @army:Army_Poznań
 wait 0.3
+shot ownpost3
+# All its divisions but two that have the enemy before them; these go to a new army, and that behind Warsaw's south-west.
+keydown shift
+click @member:14th_Infantry_Division
+click @member:26th_Infantry_Division
+keyup shift
+wait 0.3
+key j
+expect group: [0-9]+ divisions
+wait 0.3
+shot ownpost4
+click @button:Group
+expect grouped: .* is formed of [0-9]+ divisions
+look 20.6:51.9 520000
+wait 0.4
+key c
+stroke 20.2:52.1 20.6:51.9 21.0:51.7
+expect painted:
+key Return
+expect directive
+wait 0.4
+shot ownpost5
+key 4
+key space
+through 180:00
+wait 0.4
+shot ownpost6

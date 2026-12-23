@@ -44,7 +44,7 @@ std::vector<std::string> Ui::bandNames(const app::Game& g, const std::vector<int
     for (int i : all) { const Type& t = c.types[size_t(c.units[size_t(i)].type)]; fast += t.motorised, horse += t.kind == Type::Cavalry && !t.motorised; }
     const Spot m = middle(g, all);
     std::vector<std::pair<double, const City*>> near;
-    for (auto& t : c.ground->cities) if (t.people >= 40 && c.passes(g.nation, c.owner[size_t(t.cell)])) near.push_back({std::hypot(c.ground->mapX(t.cell) - m.x, c.ground->mapY(t.cell) - m.y) * (t.people < 100 ? 1.5 : 1), &t});
+    for (auto& t : c.ground->cities) if (t.people >= 40 && c.passes(g.nation, c.owner[size_t(t.cell)])) near.push_back({std::hypot(c.ground->mapX(t.cell) - m.x, c.ground->mapY(t.cell) - m.y) * (t.people < 100 ? 3 : t.people < 300 ? 1.6 : 1), &t});      // rather by a place everybody knows
     std::sort(near.begin(), near.end(), [](auto& a, auto& b) { return a.first < b.first; });
     if (!near.empty()) add(say(kind, near[0].second->name.c_str()));
     const int n = int(all.size());
@@ -89,7 +89,9 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
     std::vector<std::string> out;
     if (band_.to == Band::Dissolve) {
         const int h = band_.hand[0] - kStaff;
-        out.push_back("Its " + plural(int(under(g, h).size()), "division") + " go back to the staffs they came from. " + (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared ? "What you have told it is over." : "They take the orders those have now."));
+        int n = 0, later = 0;                                   // later: whom the general staff has sent to it, or whose staff is no more
+        for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; c.movable(u)) ++n, later += u.hq == h && c.homeOf(u) != u.origin;
+        out.push_back("Its " + plural(n, "division") + (n == 1 ? " goes back to the staff it came from" : " go back to the staffs they came from") + (later ? ", or to the nearest army" : "") + ". " + (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared ? "What you have told it is over." : "They take the orders those have now."));
         return out;
     }
     if (band_.to == Band::Home) {
@@ -110,11 +112,11 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
     for (int h : r.corps) whole.push_back(bare(c.hqs[size_t(h)].name));
     for (auto& k : r.left) if (k.guns && c.hqs[size_t(k.hq)].level == 1) guns += k.guns, part.push_back(bare(c.hqs[size_t(k.hq)].name));
     std::string s;
-    if (!whole.empty()) s = list(whole) + (whole.size() == 1 ? " comes whole" : " come whole") + (r.brings ? ", with " + plural(r.brings, "battalion") + " of guns, tanks or engineers" : "") + ".";
-    if (guns) s += (s.empty() ? "" : " ") + (part.size() > 2 ? say("%zu corps keep", part.size()) : list(part) + (part.size() == 1 ? " keeps" : " keep")) + " the " + plural(guns, "battalion") + " of guns, tanks or engineers that belong" + (guns == 1 ? "s" : "") + " to " + (part.size() == 1 ? "it." : "them.");
+    if (!whole.empty()) s = list(whole) + (whole.size() == 1 ? " comes whole" : " come whole") + (r.brings ? std::string(", with ") + (whole.size() == 1 ? "its " : "their ") + plural(r.brings, "battalion") + " of guns, tanks or engineers" : "") + ".";
+    if (guns) s += (s.empty() ? "" : " ") + (part.size() > 2 ? say("%zu corps keep their ", part.size()) : list(part) + (part.size() == 1 ? " keeps its " : " keep their ")) + (r.brings ? std::to_string(guns) : plural(guns, "battalion") + " of guns, tanks or engineers") + ".";
     if (!s.empty()) out.push_back(s);
     if (band_.to < 0) out.push_back("Its staff is new: for five days its orders take twice as long.");
-    else if (c.war(g.nation) && r.far > 55) out.push_back("Whoever is far from it goes there by rail, if there is a railway.");
+    else if (c.war(g.nation) && r.far > 55) out.push_back("Whoever is far from it goes there by rail where he can.");
     else if (std::any_of(band_.all.begin(), band_.all.end(), [&](int i) { return c.cadre(c.units[size_t(i)]) && c.units[size_t(i)].home; }) && !c.painted(c.hqs[size_t(band_.to)])) out.push_back("They stay in their garrisons until it has a front.");
     return out;
 }
@@ -165,6 +167,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
             rows.push_back({bare(q.name) + " keeps", k.has ? plural(k.has, "division") : q.held || q.prepared ? "nobody; its order ends" : "nobody"});
         }
         if (rows.size() > 4) { const size_t more = rows.size() - 3; rows.resize(3), rows.push_back({"And", say("%zu more armies give some up", more)}); }
+        for (int h : r.corps) if (rows.size() < 5 && (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared)) rows.push_back({"The order of " + bare(c.hqs[size_t(h)].name), "ends"});
         if (r.lined) rows.push_back({"In a front you hold", r.lined == 1 ? "1 leaves its place" : say("%d leave their places", r.lined)});
         if (!r.stay.empty()) rows.push_back({"Stay behind", say("%zu, works and frontier troops", r.stay.size())});
         if (r.apart > 100) rows.push_back({"From end to end", say("%d km", (r.apart + 5) / 10 * 10)});
@@ -179,22 +182,22 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
     p.type(x, slip_.y0 + 26 * s, dissolve ? "Dissolve " + bare(c.hqs[size_t(band_.hand[0] - kStaff)].name) : plural(int(std::count_if(band_.all.begin(), band_.all.end(), [&](int i) { return c.movable(c.units[size_t(i)]); })), "division") + ": whose?", 16);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 40 * s;
-    auto choice = [&](int to, const std::string& text, const std::string& small, const std::string& name, uint32_t ink) {
+    auto choice = [&](int to, const std::string& text, const std::string& small, const std::string& name, uint32_t ink, float room = 0) {
         const Rect k{slip_.x0 + 7 * s, y, x1 - 7 * s, y + 23 * s};
         if (band_.to == to) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash); else if (over(k)) p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kInk, 0.07f));
         p.t.frame(x, y + 6 * s, x + 11 * s, y + 17 * s, 1.3f * s, ink);
         if (band_.to == to) p.t.box(x + 3 * s, y + 9 * s, x + 8 * s, y + 14 * s, ink);
         std::string t = text;
-        while (t.size() > 4 && p.t.width(t, {13.5f * s, 0, 0, 0, Text::Typewriter}) > r - x - 24 * s - p.t.width(small, {12 * s, 0, 0, 0.012f, Text::Sign})) chop(t);
+        while (t.size() > 4 && p.t.width(t, {13.5f * s, 0, 0, 0, Text::Typewriter}) > r - x - 24 * s - room - p.t.width(small, {12 * s, 0, 0, 0.012f, Text::Sign})) chop(t);
         p.type(x + 18 * s, y + 16 * s, t, 13.5f, kBlue), p.sign(r, y + 15.5f * s, small, 12, kFaint, Right);
         hots_.push_back({k, [this, to] { band_.to = to, sound::play(sound::Cue::Pencil); }, {}, name});
         y += 25 * s;
     };
     if (!dissolve) {
         const std::string name = band_.names[size_t(band_.name) % band_.names.size()];
-        choice(Band::New, name, "", "group:new", kBlue);
-        const Rect other{r - 78 * s, y - 23 * s, r, y - 4 * s};    // on that line, over it
-        button(p, other, "other name", 0, false, [this] { ++band_.name, band_.to = Band::New, sound::play(sound::Cue::Typewriter); }, kFaint, "group:name");
+        choice(Band::New, name, "", "group:new", kBlue, 46 * s);
+        const Rect other{r - 44 * s, y - 23 * s, r, y - 4 * s};    // on that line, over it
+        button(p, other, "other", 0, false, [this] { ++band_.name, band_.to = Band::New, sound::play(sound::Cue::Typewriter); }, kFaint, "group:name");
         if (over(other)) hint_ = "Another name for the new army";
         for (int k : band_.near) choice(k, "To " + bare(c.hqs[size_t(k)].name), plural(int(under(g, k).size()), "division"), "group:to:" + c.hqs[size_t(k)].name, c.hqs[size_t(k)].own ? hue(c.hqs[size_t(k)]) : kInk);
         if (band_.back) choice(Band::Home, "Back to the old staff", "", "group:back", kInk);

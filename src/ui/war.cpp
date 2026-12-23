@@ -786,8 +786,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         if (one) scale("Dug in", float(one->dug) / 1000, false);
         y += 4 * s;
     }
+    memberTop_ = std::clamp(memberTop_, 0, int(all.size() - show));
+    const bool leaves = !foe && all.size() > 1;
     for (size_t k = 0; k < show; ++k) {
-        const int i = all[k];
+        const int i = all[k + size_t(memberTop_)];
         const Unit& u = c.units[size_t(i)];
         const Rect row{x0 + 5 * s, y - 13 * s, r + 7 * s, y + 7 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
@@ -796,7 +798,12 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - (foe ? 30 : 84) * s) chop(name);
         p.sign(x + 25 * s, y + 1.5f * s, name, 13, u.held ? kBlue : kInk);
         if (!foe) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000), u.cohesion < 450 || u.cut >= 24 ? kRed : alpha(kInk, 0.75f));
-        hots_.push_back({row, [&g, i] { g.formations = {i}; }, {}, "member:" + u.name});
+        if (leaves && over(row)) hint_ = "Shift and click: all the others, without this one";
+        hots_.push_back({row, [this, &g, i, all, leaves] {
+            if (!(mod_ & SDL_KMOD_SHIFT) || !leaves) { g.formations = {i}; return; }
+            g.formations.clear();                               // the others, one by one: what he wants an army of
+            for (int k : all) if (k != i && commanded(g, k)) g.formations.push_back(k);
+        }, [this](int d) { memberTop_ -= d; }, "member:" + u.name});
         y += 20 * s;
     }
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);

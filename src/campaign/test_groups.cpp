@@ -93,24 +93,63 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    if (mode == "--west") {                                     // France until 5 October 1940: its armies by their staffs' plans, and a reserve army of his own at Reims
+        const Campaign first = begin("France", "1939-09-01");
+        const uint8_t de = id(first, "Germany"), fr = first.player;
+        int reims = -1, paris = -1;
+        for (auto& t : first.ground->cities) { if (t.name == "Reims") reims = t.cell; if (t.name == "Paris") paris = t.cell; }
+        for (int seed = base; seed < base + seeds; ++seed) for (int how = 0; how < 2; ++how) {
+            Campaign c = first;
+            c.seed = first.seed + uint64_t(seed);
+            for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == fr && c.hqs[h].level == 2) c.trust(int(h));
+            int army = -1, many = 0, came = -1, end = -1, deep = 999;
+            for (int n = 0; n < 400 * 24 && end < 0; ++n) {
+                c.step();
+                if (c.pool().size()) c.give(c.pool(), -1);
+                if (n == 200 * 24 && how == 1) {                // March: of every army one division in five that has no enemy near
+                    std::vector<int> mine;
+                    for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == fr && c.hqs[h].level == 2) { const auto all = below(c, int(h)); int k = 0; for (int i : all) if (const Unit& u = c.units[size_t(i)]; k * 5 < int(all.size()) && u.state == State::Ready && !c.hostileNear(u.cell, fr) && u.start > 9000) mine.push_back(i), ++k; }
+                    army = c.found(mine, "Reserve Army"), many = int(mine.size());
+                    Directive d;
+                    d.stance = Stance::Hold, d.line = {c.ground->step(c.ground->step(c.ground->step(reims, 4), 4), 4), c.ground->step(c.ground->step(c.ground->step(reims, 0), 0), 0)};
+                    if (!c.direct(army, d)) printf("not told\n");
+                }
+                int near = 999;
+                for (auto& u : c.units) if (u.nation == de && u.inField() && u.state == State::Ready) near = std::min(near, c.ground->apart(u.cell, paris));
+                deep = std::min(deep, near);
+                if (came < 0) for (auto& u : c.units) if (u.nation == de && u.inField() && c.law[size_t(u.cell)] == fr) { came = n / 24; break; }
+                if (c.nations[fr].fallen) end = n / 24;
+            }
+            int men = 0;
+            for (auto& u : c.units) if (u.nation == fr && !u.gone_()) men += u.men;
+            printf("seed %d %-26s %d divisions; Germans in France %s, France's end %s, nearest to Paris %d km; French men left %d, German dead and wounded %d, tanks %d\n", seed, how ? "a reserve army at Reims" : "staffs' plans", many, came < 0 ? "never" : dateOf(first.hour / 24 + came).c_str(), end < 0 ? "not by October" : dateOf(first.hour / 24 + end).c_str(), deep * 8, men, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
+        }
+        return 0;
+    }
     if (mode == "--reserve") {
         const Campaign first = begin("Poland", "1939-09-01");
         const uint8_t de = id(first, "Germany");
         auto town = [&](std::initializer_list<const char*> names) { for (auto n : names) for (auto& t : first.ground->cities) if (t.name == n) return int(t.cell); printf("no such town: %s\n", *names.begin()); return -1; };
         const int warsaw = town({"Warszawa"}), from = town({"Cz\u0119stochowa", "Czestochowa"}), to = town({"Wielu\u0144", "Wielun", "Kalisz"});
         const int poznan = staff(first, "Army Pozna");
-        for (int seed = base; seed < base + seeds; ++seed) for (int how = 0; how < 3; ++how) {
-            // 0: every army by its staff's plan. 1: Army Poznan's divisions but two in an army of his own, which holds the front where 10th Army comes, Czestochowa to Wielun. 2: the same divisions stay with it, and the whole of Army Poznan is told to.
+        for (int seed = base; seed < base + seeds; ++seed) for (int how = 0; how < 4; ++how) {
+            // 3: that army of his own holds a line 50 km south-west of Warsaw. 0: every army by its staff's plan. 1: Army Poznan's divisions but two in an army of his own, which holds the front where 10th Army comes, Czestochowa to Wielun. 2: the same divisions stay with it, and the whole of Army Poznan is told to.
             Campaign c = first;
             c.seed = first.seed + uint64_t(seed);
             for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2) c.trust(int(h));
             auto mine = below(c, poznan);
             if (mine.size() > 3) mine.resize(mine.size() - 2);
-            const int army = how == 1 ? c.found(mine, "Operational Group") : how == 2 ? poznan : -1;
+            const int army = how == 1 || how == 3 ? c.found(mine, "Operational Group") : how == 2 ? poznan : -1;
             Directive d;
             d.stance = Stance::Hold, d.against = 1ull << de;
             double a = 1e18, b = 1e18;
             for (auto& p : c.border(c.player, d.against).pieces) for (int32_t q : p) { if (const double m = c.ground->metres(q, from); m < a) a = m, d.from = q; if (const double m = c.ground->metres(q, to); m < b) b = m, d.to = q; }
+            if (how == 3) {
+                d.against = 0, d.from = d.to = -1;
+                auto go = [&](int q, int way, int n) { while (n-- > 0) q = c.ground->step(q, way); return q; };
+                const int m = go(warsaw, 5, 6);
+                d.line = {go(m, 3, 4), go(m, 7, 4)};
+            }
             bool told = army < 0 || bool(c.direct(army, d));
             int fell = -1, end = -1, men14 = 0, land14 = 0, near14 = 999, there = -1;
             for (int n = 0; n < 35 * 24; ++n) {
@@ -122,7 +161,7 @@ int main(int argc, char** argv) {
                 if (there < 0 && near <= 2) there = n / 24 + 1;
                 if (n == 14 * 24) { near14 = near; for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) men14 += u.men; for (int q : c.ground->landCells) land14 += c.owner[size_t(q)] == c.player; }
             }
-            printf("seed %d %-26s told %d, %zu divisions; Germans before Warsaw day %d, Warsaw falls day %d, end day %d; after 14 days %d men, %d squares, Germans %d km from Warsaw; German dead and wounded %d, tanks %d\n", seed, how == 0 ? "staffs' plans" : how == 1 ? "a reserve army of his own" : "Army Poznan sent there", told, mine.size(), there, fell, end, men14, land14, near14 * 8, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
+            printf("seed %d %-26s told %d, %zu divisions; Germans before Warsaw day %d, Warsaw falls day %d, end day %d; after 14 days %d men, %d squares, Germans %d km from Warsaw; German dead and wounded %d, tanks %d\n", seed, how == 0 ? "staffs' plans" : how == 1 ? "his own at the border" : how == 3 ? "his own before Warsaw" : "Army Poznan sent there", told, mine.size(), there, fell, end, men14, land14, near14 * 8, c.nations[de].dead, c.nations[de].tanksLost), fflush(stdout);
         }
         return 0;
     }

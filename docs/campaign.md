@@ -217,8 +217,10 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
   false ones, one in a hundred days for a hundred divisions, in the same words and never with a name: on whom, only prisoners say, and one in four of them is wrong.
   Measured with every army patrolling (`out/test_still --alarms COUNTRY DAYS SEEDS`), 120 days from September 1939, three seeds each: France no warning and no attack; Germany two warnings, one of them true, and seven local attacks on fronts that had been quiet for two weeks (five of them one place near Luxembourg), none foretold: a blow by a division or two is ordered a few hours before. The first version warned 25 times in the same weeks and was right twice.
 - **An army with something to do, or told to wait, asks for an attack of its own again** only for another place, with chances better by 15 in 100, or after four weeks (`news()`).
-- **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), plays `lull lullde lullgb`.
-- In the save its part begins with a 5, between armies' and waits'.
+- **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
+- **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
+  that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, waits 1, in this order; any other byte there refuses the file.
 
 ## Agreement with the company battle
 
@@ -478,7 +480,7 @@ So a reserve that is put somewhere and forgotten is worth nothing. Led to a real
 **Traps.** `under(g, hq)` of the interface counts works and frontier troops too, `considerGroup()` does not: the numbers on the slip are those who go. `test_groups` holds each rule; `test_strikewalk SEED DAYS COUNTRY` walks at random through attacks, armies, fronts, lines, trains, peace and the next war, `test_peacewalk` through peace (its last two walks with armies of his own); plays `ownarmy`, `ownpost`, `ownpeace`, `ownslips`.
 
 **Slips** (`src/ui/slips.hpp`, `test_slips`). Every slip that stops the clock lies on one table, `Ui::slips_`. How to move one there:
-1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions`).
+1. Give it a name in the enum beside `slips_` in ui.hpp (`kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid`).
 2. Where it comes: `slips_.lay({.which = kX, .his = true, .hand = g.formations, .about = [..] { is the matter still there }, .gone = [this] { x_ = {}; }}, around(g))`, and only then fill what is on it. No `g.paused`, no `ran`, no `papers_`. `his`: it is for those in hand, and goes when he takes others, a tool, or puts the papers away; without it, it waits below like a question of his armies.
 3. First line of its sheet: `if (!slips_.shows(kX, frame_)) return;`, and warOverlay() calls the sheet instead of the order slip while it is open.
 4. Signed, dropped, answered, Escape, L: `slips_.close(kX, around(g))`. Never start the clock yourself.

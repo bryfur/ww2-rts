@@ -51,7 +51,7 @@ template <class A> void Navy::visit(A& a) {
     a.list(atFirst, [&](uint8_t& v) { a.number(v); });
     a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed, t.convoys); });
     a.list(voyages, [&](Voyage& v) {
-        all(v.leg, v.id, v.what.nation, v.what.cargo), a.text(v.what.name), point(v.what.from), point(v.what.to), all(v.what.men, v.what.tanks, v.what.shore, v.from, v.to, v.sails, v.until, v.load, v.unload, v.ships, v.knots, v.sunk, v.seen, v.seenHour, v.lostMen, v.lostTanks, v.taken, v.home);
+        all(v.leg, v.id, v.what.nation, v.what.cargo), a.text(v.what.name), point(v.what.from), point(v.what.to), all(v.what.men, v.what.tanks, v.what.shore, v.what.careful, v.from, v.to, v.sails, v.until, v.load, v.unload, v.ships, v.knots, v.sunk, v.seen, v.seenHour, v.lostMen, v.lostTanks, v.taken, v.home);
         a.list(v.way, point);
     });
     a.list(landed, [&](Landed& l) { all(l.cargo), point(l.at), all(l.lostMen, l.lostTanks, l.taken, l.shore, l.home, l.all); });

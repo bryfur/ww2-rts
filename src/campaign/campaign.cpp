@@ -155,6 +155,7 @@ void Campaign::step() {
     if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();
+    allies();
     begins();
     command();
     fight();

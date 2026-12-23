@@ -884,7 +884,7 @@ void Campaign::reserves() {
         if (nations[me].fallen) continue;
         // Divisions under an army group, or nobody, join the army that most needs them.
         std::vector<int> armies;
-        for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == me && hqs[h].level == 2 && hqs[h].cell >= 0 && hqs[h].stance != Stance::Stand && !(regrouped_ && me == player && empty(int(h)))) armies.push_back(int(h));
+        for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == me && hqs[h].level == 2 && hqs[h].cell >= 0 && hqs[h].stance != Stance::Stand && expedition(int(h)) < 0 && !(regrouped_ && me == player && empty(int(h)))) armies.push_back(int(h));
         if (armies.empty()) continue;
         int moved = 0;
         for (size_t i = 0; i < units.size(); ++i) {

@@ -515,6 +515,47 @@ So a reserve that is put somewhere and forgotten is worth nothing. Led to a real
 
 **Not there yet:** a name of his own by typing; two armies made one with one click; the reserve that counter-attacks by itself; the divisions of a whole army are not moved by rail for an attack, only for a front or a line.
 
+## Troops for an ally over the sea (`allies.cpp`, `test_allies.cpp`, `main_allies.cpp`)
+
+Any government at war sends divisions to any ally it cannot walk to. Nothing in the code knows Britain or France, and no date brings anybody: the rows of `data/oob/moves.tsv` that cross the sea are
+what the weights were fitted to and no longer happen (`changes.cpp`: only who can go by land goes by them). Three parts, kept apart, because the first is to be asked by a supreme command later:
+
+1. **How much help, and to whom:** `weighAlly(nation, host)`, const. It sees what the general staff knows and answers with a `Weighed`; `Weighed::why` is the reason in one word, `words(why)` in a sentence.
+2. **Over the sea:** `resolveAllies`, `sendMore`, `chooseQuay`, `ashoreThere`, `goHomeOver`. Ordinary voyages of `sea.cpp`: steamers that load for a day and a half, sail in convoy, can be sunk, unload, and trains from there.
+3. **What leads them there:** `leadThere`. An army staff with corps on a stretch of the ally's front, as a painted front (`front.cpp`), so it goes with the front.
+
+**What is weighed, once a day** (tenths of divisions; a brigade counts three)
+
+| | |
+|---|---|
+| Its word | `States::word`: what it has signed (promises.tsv, or what was signed in play), or what he is worth to it (stakes.tsv). Under 10 points nobody goes |
+| Need | the enemy near his land (320 km; farther off four tenths) against him and his other friends, 0.2 to 1.5 |
+| Wanted | 32 divisions x word / 20 x need. The 32 are the British plan of February 1940 |
+| Fit | trained (`experience` 500), with 60 per cent of its men; 45 when his front breaks (15 thousandths of his land lost) or when it has promised |
+| Kept at home | 4 divisions, 2 when his front breaks; the untrained count a third, those only called up a fifth. 8 more once the enemy holds a coast within 160 km of its own, and half of what he has there |
+| Harbours | of his that hang together with his capital: a division for each size of a harbour |
+| Depots | none for 12 days, then room for one division every 6 days up to four, then one every 28 days; three more go without when his front breaks |
+| The way | the admirals' reckoning (`Passage_::men`): over 25 men of a thousand nobody sails, over 120 when his front breaks. Of all his harbours the one with the least danger is taken |
+| None | when his capital or a third of his land is lost |
+
+**All these numbers are ours.** 32 has a source; the depots, the 4 kept at home and the shares of the untrained were fitted to the dates of the British Expeditionary Force; the rest are guesses.
+
+**There.** They hold the stretch of his front (or of an open border by which the enemy could come) that is nearest to their own country and where he has few troops and no works: two squares for each division.
+It grows with each division and goes with the front. The staff strikes back by the rules of `defend()`: then the stretch is given up for three days at most and manned again.
+**Home** they go when he gives up, when there is peace, when more than half of them are cut off for twelve hours, or when the enemy stands in their own country: every division makes for the nearest harbour
+it can reach and is taken off as ships come; whoever has none fights on where he is. In peace whoever has found no ship after 45 days is put home. If he still fights they may come again, from the beginning.
+
+**The player as the ally** asks with `beg()`: for more divisions, or for a place (`around()` makes a stretch of a point). The answer comes after two days as `Event::Word`: yes (three divisions), in part, or no with the
+reason. What is promised has a day; if it cannot be kept that is said. The same request again within 60 days is not taken, unless his front has broken since; a place not twice in two weeks. A place over
+450 km from a harbour is refused, and of one that is too long they take what they can hold.
+**The player as the one who could send** is asked by paper (`Overseas::wants`, `agree()`): nothing of his goes over the sea without his word. What has landed is an army of his that has been told to hold its stretch.
+
+Saved as an optional part that begins with an 8. `out/allies --runs 8 --days 300` prints the table below, `--log --why 20` tells one war, `--war Germany --start 1936-01-01` makes one that never was,
+`--without` keeps everybody at home. `out/test_allies SEED DAYS` is the random walk.
+
+**The Royal Air Force in France.** `air_moves.tsv` puts ten squadrons of the striking force and four of fighters over on 2 and 9 September 1939. From then on `bases()` in `air.cpp` moves every group of every country to
+fields nearer the front when that is worth it, over the sea too: that is a rule for all, and needs no table. RAFTABLE
+
 ## Whose order it is
 
 - **The player's order counts.** `boldness` and the other cautions of `nations.tsv` are for what a country's staffs decide themselves. `Unit::told` says that the mission a division has is the player's: set in `deliver()` when his order arrives, to the division itself (`order()`) or
@@ -544,9 +585,8 @@ Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still ho
 
 ## Not there yet
 
-- The air: wings with their bases, losses and missions given by the player; `air_units.tsv` is read, `air_moves.tsv` is not.
 - Weather, winter and mud in marching, supply and air.
-- No navies. Troops cross the sea only on the dates in `moves.tsv`; nobody can order it.
+- Troops for an ally who fights a war one is not in oneself (Italians and Germans in Spain); troops for one's own land overseas (Tunisia, Libya) by the staffs' own judgement; landings on an enemy's shore.
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.

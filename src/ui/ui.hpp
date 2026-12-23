@@ -47,7 +47,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn, Stretch };      // Stretch: a place of our front for an ally's army, could.cpp
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; int hq = -1; };     // hq: whose line on the paper of the armies. Live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -341,6 +341,8 @@ private:
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
     void couldSlip(Paint&, app::Game&);
+    std::string pointing_;                                      // what he has to point at a place for: a Could::id
+    void stretchPoint(app::Game& g, Spot at);
     void couldSheet(Paint&, app::Game&);
     std::vector<campaign::Could> could_;
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;

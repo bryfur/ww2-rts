@@ -206,6 +206,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         }
         kind = StaffAsks, asking_ = e.hq;
         break;
+    case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
     }
@@ -344,6 +345,7 @@ bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
     if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
     Spot at;
     const bool land = v.pick(x, y, at.x, at.y);
+    if (tool_ == Tool::Stretch) { if (land) stretchPoint(g, at); tool_ = Tool::None, onPaper_ = true; return true; }
     if (tool_ == Tool::Raid) { if (land) raidPoint(g, at); tool_ = Tool::None, onPaper_ = true; return true; }
     if (tool_ == Tool::Move || tool_ == Tool::Attack || tool_ == Tool::Rail) {
         if (land) sendDivisions(g, tool_ == Tool::Attack ? Mission::Attack : Mission::Hold, at, tool_ == Tool::Rail);

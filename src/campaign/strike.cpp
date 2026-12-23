@@ -423,7 +423,7 @@ void Campaign::advance(int h) {
 
 // Men lost, every hour, before rest() puts them to the books.
 void Campaign::spend() {
-    for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; toldOff(q)) for (int i : under_[h]) if (Unit& u = units[size_t(i)]; u.goes && !u.held && whose(u) == int(h) && u.lost > 0 && (!u.gone_() || u.endHour == hour)) q.spent += u.lost, q.total += u.lost;
+    for (size_t h = 0; h < hqs.size(); ++h) if (Hq& q = hqs[h]; toldOff(q)) for (int i : under_[h]) if (Unit& u = units[size_t(i)]; u.lost > 0 && (with(int(h), u) || (u.gone_() && u.endHour == hour && u.goes && !u.held && whose(u) == int(h)))) q.spent += u.lost, q.total += u.lost;
     for (Unit& u : units) if (u.goes && (u.gone_() || whose(u) < 0)) u.goes = false;
 }
 

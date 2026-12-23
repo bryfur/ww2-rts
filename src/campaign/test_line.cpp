@@ -448,6 +448,56 @@ int main(int argc, char** argv) {
         moved = 0;
         for (int i : where) moved += c.units[size_t(i)].inField() && g.metres(c.units[size_t(i)].cell, goal) + 9000 < g.metres(cell[i], goal);
         check(moved > 0 || c.hqs[size_t(h)].ended, "and started again, they go on", moved);
+        {   // He lets them rest, and changes the price meanwhile: they rest all the same. Findings 261 and 268.
+            Campaign b = first;
+            attack(b, h, p, Directive::Careful, -1);
+            for (int i = 0; i < 30 * 24 && b.hqs[size_t(h)].phase != Hq::Stands; ++i) b.step();
+            b.answer(h, Campaign::After::Rest);
+            const int then = b.hour;
+            b.step();
+            Directive o = b.hqs[size_t(h)].order;
+            o.price = Directive::Any, b.direct(h, o);
+            int soon = 0;
+            for (int i = 0; i < 44; ++i) { b.step(); if (b.hour > then + 12) for (int k : b.goers(h)) soon += b.units[size_t(k)].mission == Mission::Attack; }
+            check(!soon && b.hqs[size_t(h)].running.price == Directive::Any, "another price while they rest: they rest all the same", soon);
+            for (int i = 0; i < 10; ++i) b.step();
+            check(b.hqs[size_t(h)].phase == Hq::Goes, "and go on when the two days are over", b.hqs[size_t(h)].phase);
+        }
+        {   // Z and X signed together while the whole army is on its way. Finding 255.
+            Campaign b = begin(p.country);
+            b.setWaits(true);
+            const int k = armies[0];
+            for (int i = 0; i < 24; ++i) b.step();
+            Directive o;
+            o.stance = Stance::Attack, o.objective = goal, b.direct(k, o);
+            for (int i = 0; i < 24; ++i) b.step();
+            const size_t before = b.goers(k).size();
+            Directive z = first.hqs[size_t(k)].order;
+            b.direct(k, z), b.direct(k, o);
+            for (int i = 0; i < 12; ++i) b.step();
+            int stay = 0;
+            for (int i : under(b, k)) stay += b.units[size_t(i)].post >= 0;
+            check(before > 0 && b.toldOff(b.hqs[size_t(k)]) && stay > 0 && b.goers(k).size() < before, "a front and an attack out of it, signed by an army that was attacking as a whole: divisions that stay", stay);
+        }
+        {   // Signed for later, and stopped before its hour; then peace. Finding 260.
+            for (const bool stop : {false, true}) {
+                Campaign b = first;
+                attack(b, h, p, Directive::Steady, b.hour + 80);
+                for (int i = 0; i < 10; ++i) b.step();
+                if (stop) b.pause(h), b.step();
+                for (auto& n : b.nations) n.foes = 0;
+                for (int i = 0; i < 5; ++i) b.step();
+                const Hq& q = b.hqs[size_t(h)];
+                check(!q.phase && q.running.stance == Stance::Hold && b.painted(q), stop ? "stopped before its hour, then peace: it holds its front" : "signed for later, then peace: it holds its front", q.phase);
+            }
+        }
+        {   // An older war read into this one. Finding 264.
+            Campaign b = first;
+            const auto bytes = first.save();
+            attack(b, h, p, Directive::Steady, -1);
+            for (int i = 0; i < 60; ++i) b.step();
+            check(b.hqs[size_t(h)].total > 0 && b.load(bytes) && b.hash() == first.hash(), "a war from before the attack, read into the one that has it, is that war", 1);
+        }
         // Stopped, and the goal is taken by others: that is no question any more. And when there is nobody left to fight, no attack is left over.
         for (const bool peace : {false, true}) {
             Campaign b = first;

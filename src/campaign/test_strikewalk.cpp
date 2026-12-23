@@ -29,17 +29,21 @@ struct Walk {
     }
     static bool above(const Campaign& c, const Unit& u, int h) { for (int k = u.hq, n = 0; k >= 0 && n < 8; k = c.hqs[size_t(k)].parent, ++n) if (k == h) return true; return false; }
 
+    std::map<int, int> paid;                                    // hours its price has been paid: it looks every three
     std::map<int, int> since;                                   // [staff]: hours it has been signed for a later day
     void hour(Campaign& c) {
         const uint8_t me = c.player;
         std::map<int, std::pair<int, int64_t>> had;
         std::map<int, std::vector<std::pair<int, int>>> men;
         for (size_t h = 0; h < c.hqs.size(); ++h) if (c.toldOff(c.hqs[h])) { had[int(h)] = {c.hqs[h].total, 0}; for (int i : c.goers(int(h))) men[int(h)].push_back({i, c.units[size_t(i)].men}); }
+        std::vector<int> then;
+        for (auto& u : c.units) then.push_back(u.men);
         c.step();
         for (auto& [h, was] : had) if (const Hq& q = c.hqs[size_t(h)]; q.phase && q.total > was.first) {        // what is counted has been lost, by those who go
             int lost = 0;
+            for (int i : c.goers(h)) if (std::none_of(men[h].begin(), men[h].end(), [&](auto& p) { return p.first == i; })) men[h].push_back({i, then[size_t(i)]});           // has joined it in this hour
             for (auto [i, m] : men[h]) lost += std::max(0, m - c.units[size_t(i)].men);
-            if (q.total - was.first > lost + 15 * int(men[h].size()) + 15) fault(c, h, "more men counted than those who go have lost: ", std::to_string(q.total - was.first) + " and " + std::to_string(lost));
+            if (q.total - was.first > lost + 15 * int(men[h].size()) + 15) fault(c, h, "more men counted than those who go have lost: ", std::to_string(q.total - was.first) + " and " + std::to_string(lost) + [&] { std::string t; for (auto [i, m] : men[h]) t += "; " + c.units[size_t(i)].name + " " + std::to_string(m) + " " + std::to_string(c.units[size_t(i)].men) + " state " + std::to_string(int(c.units[size_t(i)].state)); return t.substr(0, 300); }());
         }
         const bool war = c.war(me);
         for (size_t k = 0; k < c.hqs.size(); ++k) {
@@ -55,7 +59,7 @@ struct Walk {
             if (q.phase == Hq::Gathers && c.hour > q.running.begins + 1) fault(c, h, "its hour has come, and it does not go");
             if (q.phase == Hq::Rests && c.hour > q.running.begins + 1) fault(c, h, "it has rested, and does not go on");
             if (q.phase == Hq::Goes && c.goers(h).empty() && q.until < c.hour - 1) fault(c, h, "it goes, and nobody goes");
-            if (q.phase == Hq::Goes && c.limit(h) && q.total >= c.limit(h) + 1500) fault(c, h, "the price is long paid");
+            if (q.phase == Hq::Goes && c.limit(h) && q.total >= c.limit(h)) { if (++paid[h] > 6) fault(c, h, "the price is long paid"); } else paid.erase(h);
             if (q.phase == Hq::Stands && (!q.ended || (c.waits && q.orderIn < 0 && q.wants == Hq::Nothing && !quiet))) fault(c, h, "it stands, and nobody is asked");
             const bool later = q.phase == Hq::Signed || (q.phase == Hq::Halted && q.began < 0);
             if (later) ++since[h]; else since.erase(h);
@@ -142,9 +146,11 @@ struct Walk {
             int h = -1;
             for (int k = u.hq, n = 0; k >= 0 && n < 8 && h < 0; k = c.hqs[size_t(k)].parent, ++n) if (c.painted(c.hqs[size_t(k)])) h = k; else if (c.apart(k)) break;
             all += h >= 0;
-            if (h >= 0 && c.war(me) && u.post < 0 && !u.spare) ++none, who += " " + u.name;
+            double far = 1e18;                                  // in Africa he waits until a ship brings him
+            if (h >= 0) for (auto& p : c.stretch(me, c.hqs[size_t(h)].running)) for (int32_t q : p) far = std::min(far, double(g.apart(q, u.cell)));
+            if (h >= 0 && c.war(me) && u.post < 0 && !u.spare && far <= 30) ++none, who += " " + u.name + " at " + c.place(u.cell) + " state " + std::to_string(int(u.state)) + " cohesion " + std::to_string(u.cohesion) + " cut " + std::to_string(u.cut) + " goes " + std::to_string(u.goes) + " lodged " + std::to_string(u.lodged) + " mission " + std::to_string(int(u.mission)) + " under " + c.hqs[size_t(h)].name + ";";
         }
-        if (none && bad < 4) fault(c, -1, "at the end some have no post on their front: ", std::to_string(none) + who.substr(0, 200));
+        if (none && bad < 4) fault(c, -1, "at the end some have no post on their front: ", std::to_string(none) + who.substr(0, 400));
         std::string sum;
         for (auto& [k, n] : how) sum += (sum.empty() ? "" : ", ") + k + " " + std::to_string(n);
         tell("%s  %s, seed %d: %d days, %d on fronts at the end; %s\n", bad ? "FAIL" : "ok  ", c.nations[me].name.c_str(), int(seed), days, all, sum.c_str());

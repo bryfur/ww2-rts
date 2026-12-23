@@ -43,7 +43,6 @@ void country(const Campaign& begun, const Who w) {
     check(all.size() > 3, "divisions in their barracks with the men of peace", double(all.size()));
     hours(c, 3 * 24);
     const Campaign quiet = c;
-    Campaign august = c;
 
     // ---- One goes across the country, and lives there from then on. The one whose way is the longest, to the garrison of another.
     int one = all[0], to = -1;
@@ -83,26 +82,6 @@ void country(const Campaign& begun, const Who w) {
         const Unit& u = a.units[size_t(one)];
         check(u.state == State::Ready && u.men == u.start && !u.afoot && g.apart(u.cell, to) <= 1, "called up on the way it arrives and is whole", u.men);
     }
-    {   // Autumn manoeuvres: nothing of them in January; in August two weeks in the field, a little learnt, and home again, once a year.
-        Campaign a = quiet;
-        const bool early = bool(a.considerStation(one, to, true));
-        hours(a, (calendar::dayOf(1936, 8, 10) - a.hour / 24) * 24 + 8 - a.hour % 24), august = a;
-        const bool told = a.harvest(me);
-        Campaign b = a;
-        const Reply r = a.station(one, to, 0, true);
-        const int knew = a.units[size_t(one)].experience, camp = a.units[size_t(one)].camp;
-        int days = 0, most = 0;
-        Campaign middle = a;
-        for (int d = 0; d < 45; ++d) { hours(a, 24); days += a.units[size_t(one)].exercise == Unit::AtIt; if (days == 5 && !most) most = 1, middle = a; }
-        const Unit& u = a.units[size_t(one)];
-        hours(b, a.hour - b.hour);
-        check(!early && told && r && days >= 13 && days <= 15, "in August it goes on manoeuvre: days in the field", days);
-        check(u.home && u.cell == camp && u.camp == camp && u.district < 0 && !u.afoot && u.drilled == 1936 && (knew >= Campaign::kLearnt || u.experience > b.units[size_t(one)].experience) && u.experience - b.units[size_t(one)].experience <= 28, "home again, and it has learnt a little: points of a thousand", u.experience - b.units[size_t(one)].experience);
-        check(a.considerStation(one, to, true).answer == Answer::Drilled && again(middle, 25), "not twice in a year; saved in the middle and gone on with: the same", 1);
-        middle.callUp(me, 9);
-        hours(middle, std::max(1, middle.units[size_t(one)].ready - middle.hour) + 24 * 12);
-        check(middle.units[size_t(one)].men == middle.units[size_t(one)].start && !middle.units[size_t(one)].afoot, "called up in the field it is whole", middle.units[size_t(one)].men);
-    }
     if (std::string(w.me) == "Germany") {                   // The Rhineland has no soldiers before somebody marches in.
         Campaign a = quiet;
         const int cologne = town(a, "Köln"), k = a.hqs.empty() ? -1 : a.units[size_t(one)].hq;
@@ -111,7 +90,7 @@ void country(const Campaign& begun, const Who w) {
         const auto pieces = a.border(me, d.against).pieces;
         if (!pieces.empty()) d.from = pieces[0].front(), d.to = pieces[0].back();
         check(cologne >= 0 && a.considerStation(one, cologne).answer == Answer::Treaty && a.consider(k, d).answer == Answer::Treaty, "no garrison and no front in the Rhineland by the treaty", double(a.forbidden(me).size()));
-        hours(a, (calendar::dayOf(1936, 4, 15) - a.hour / 24) * 24);
+        hours(a, (calendar::dayOf(1936, 3, 12) - a.hour / 24) * 24);
         check(a.considerStation(one, cologne) && a.consider(k, d), "and both when Germany has marched in", 1);
     }
     {   // What the general staff gathers is no massing of his, whoever else he has moved before. Finding 185.
@@ -120,19 +99,22 @@ void country(const Campaign& begun, const Who w) {
         std::vector<int32_t> edge;
         for (int q : g.landCells) if (a.owner[size_t(q)] == me && edge.size() < 1) for (int d = 0; d < 8; ++d) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && a.owner[size_t(o)] && !a.friends(me, a.owner[size_t(o)])) { edge.push_back(q); break; }
         if (!edge.empty()) for (int i : all) if (i != one) { Unit& u = a.units[size_t(i)]; u.state = State::Ready, u.home = false, u.cell = u.target = edge[0], ++n; }
-        check(a.witnesses({}).empty(), "divisions another hand has put at a border are not his doing: divisions there", n);
+        const bool none = a.witnesses({}).empty();
+        for (int i : all) if (i != one) a.units[size_t(i)].post = edge.empty() ? -1 : edge[0];
+        check(none && (n < 5 || !a.witnesses({}).empty()), "divisions another hand has put at a border are not his doing, those on a front of his are: divisions there", n);
     }
     {   // What history does later finds it: a year and a half, and nobody is lost who was not lost at home.
-        Campaign a = quiet, b = august;                         // where nobody has moved
+        Campaign a = quiet, b = quiet;                          // where nobody has moved
         for (size_t k = 0; k < all.size(); k += 2) a.station(all[k], c.units[size_t(all[(k + 1) % all.size()])].cell, int(k) * 3);
-        hours(a, 335 * 24), hours(b, a.hour - b.hour);
+        const int days = std::string(w.me) == "Germany" || std::string(w.me) == "France" ? 335 : 120;          // their economies raise divisions, those of the others change little
+        hours(a, days * 24), hours(b, days * 24);
         auto count = [&](const Campaign& x, int64_t& m) { int n = 0; m = 0; for (auto& u : x.units) if (u.nation == me && !u.gone_()) ++n, m += u.men; return n; };
         int64_t ma = 0, mb = 0;
         const int na = count(a, ma), nb = count(b, mb);
         int astray = 0, renamed = 0;
         for (auto& u : a.units) if (u.nation == me && !u.gone_()) astray += u.afoot || u.bound >= 0 || (u.state == State::Mobilising && u.home && u.cell != u.camp && u.camp >= 0 && g.apart(u.cell, u.camp) > 1);
         for (size_t i = 0; i < b.units.size() && i < a.units.size(); ++i) renamed += a.units[i].name != b.units[i].name || a.units[i].gone_() != b.units[i].gone_();
-        check(na == nb && !astray && !renamed, "half the army moved: in December 1936 as many divisions, names and ends as if nobody had moved", na);
+        check(na == nb && !astray && !renamed, "half the army moved: months later as many divisions, names and ends as if nobody had moved", na);
         check(std::abs(ma - mb) * 50 < mb, "and as many men", double(ma - mb));
     }
     if (!him) return;

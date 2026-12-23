@@ -171,7 +171,7 @@ void Campaign::callUp(uint8_t nation, int upTo) {
 void Campaign::standDown(uint8_t nation) {
     for (Unit& u : units) if (u.nation == nation && !u.gone_() && u.wave >= 0 && u.state != State::Away) {
         if (u.afoot) { u.ready = kNever; continue; }            // covering troops of his, who stay
-        if (u.peace > 0 && (u.post >= 0 || u.spare)) { u.ready = kNever, u.afoot = true, u.leaves = hour + 24 * 14; continue; }        // on a front of his: the reservists go home, the others stay. station.cpp
+        if (u.peace > 0 && u.state != State::Mobilising && (u.post >= 0 || u.spare)) { live(int(&u - units.data()), Life::StoodDown, -1, hour + 24 * 14); continue; }        // on a front of his: the reservists go home, the others stay. station.cpp
         if (u.state == State::Mobilising) { if (!u.peace) disperse(u); else u.ready = kNever, u.home = true, u.men = std::min(u.men, u.peace); continue; }
         // It marches back to its garrison town; on the way its reservists go home.
         u.dismissed = hour + 24 * 14;

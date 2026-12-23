@@ -94,6 +94,7 @@ void Ui::setStance(app::Game& g, Stance s) {
     if (h < 0) return;
     remember();
     Directive& d = pencil(g, h);
+    if (const Hq& q = g.war->hqs[size_t(h)]; s == Stance::Hold && q.held && q.order.stance == Stance::Hold && d.stance != Stance::Hold) { d = q.order, tool_ = Tool::None; return; }        // back to the front or line it holds, and not to nothing
     d.stance = s;
     if (s != Stance::Attack) d.objective = -1, d.axis.clear(), d.left.clear(), d.right.clear();
     if (!lined(s)) d.line.clear();

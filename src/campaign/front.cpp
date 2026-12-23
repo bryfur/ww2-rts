@@ -261,7 +261,12 @@ void Campaign::man(const std::vector<int>& staffs) {
         Unit& u = units[size_t(i)];
         const Type& t = types[size_t(u.type)];
         // One the player has sent elsewhere keeps its post, but does not stand there; and one that is on its way by rail comes later.
-        if (!mans(h, u)) { u.post = -1, u.spare = false; continue; }
+        if (!mans(h, u)) {
+            bool other = false;                                 // his corps holds a front of its own: that has given him his post, and it is not this one's to take
+            for (int k = u.hq, n = 0; k >= 0 && k != h && n < 8 && !other; k = hqs[size_t(k)].parent, ++n) other = painted(hqs[size_t(k)]);
+            if (!other || u.dismissed) u.post = -1, u.spare = false;
+            continue;
+        }
         const bool cadre_ = me == player && !war(me) && u.home && u.peace > 0 && u.state == State::Mobilising;           // in its barracks, in peace: it goes as it is. station.cpp
         if (!land.empty() && !land[size_t(u.cell)]) { u.post = -1, u.spare = false; continue; }
         if (!war(me) && u.lodged) { u.post = -1, u.spare = false; continue; }          // he has given it a garrison elsewhere
@@ -275,10 +280,7 @@ void Campaign::man(const std::vector<int>& staffs) {
             if (!route(there, to, true) || there.path.empty() || there.path.front() != to) { u.post = -1, u.spare = false; continue; }
         }
         if (t.kind == Type::Fortress) { u.post = g.apart(u.cell, line[nearest(u.cell)]) <= 1 ? u.cell : -1, u.spare = false; continue; }
-        if (me == player && !war(me) && (cadre_ || u.bound >= 0 || u.exercise != Unit::NoExercise)) {        // whatever else it was about is over
-            if (cadre_) setOut(i), stirred_ = true;
-            u.bound = -1, u.leaves = 0, u.exercise = Unit::NoExercise;
-        }
+        if (me == player && !war(me)) live(i, Life::ToFront);
         all.push_back({i, h});
     }
     if (all.empty()) return;
@@ -438,6 +440,7 @@ void Campaign::man(const std::vector<int>& staffs) {
         }
         units[size_t(go)].post = cell, units[size_t(go)].spare = false;
     }
+    if (me == player && !war(me)) for (int i : fresh) units[size_t(i)].spare = true;         // for whom there is no hole lies behind it: in peace nobody goes to and fro
     // The reserve lies behind the weakest part of its army, and stays there until the front has come too near or gone too far.
     const FrontView v = shared(staffs);
     for (auto& m : all) if (Unit& u = units[size_t(m.unit)]; u.spare) {

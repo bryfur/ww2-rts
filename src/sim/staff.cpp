@@ -992,21 +992,22 @@ void Battle::staff(int index) {
         // The attack is over. If it took nothing, the troops are gathered and the guns fed before the next; after a second one
         // like it that takes hours.
         if (h.decided >= 0) {
-            bool gained = false;
-            for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; gained |= b.tries && b.heart && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].by == index; }
+            // Who found the way free and walked in has neither won nor lost anything: that is no attack, and nobody rests from it.
+            bool gained = false, fought = false;
+            for (int n : h.battalions) { const Battalion& b = battalions[size_t(n)]; if (b.tries && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].by == index && b.plan[size_t(b.task)].mission == Mission::Attack) fought = true, gained |= b.heart > 0; }
             // After an attack, won or lost, a division on foot digs in, feeds its guns and brings up the next regiment: some hours, more
-            // if it was thrown back. Tanks go again as soon as they are filled up. Going on at once after a success was tried in eight wars
+            // if it was thrown back, and after the third time the better part of a day. Tanks go again as soon as they are filled up. Going on at once after a success was tried in eight wars
             // of fourteen days, seed by seed: 3,700 more Germans and 5,500 more Poles lost, and the front no further on.
             bool wheels = false;
             for (int n : h.battalions) wheels |= branchOf(*this, battalions[size_t(n)]) == Branch::Tank;
-            h.failed = gained ? 0 : h.failed + 1, h.decided = -1;
-            h.gunners = tick;
-            h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 1 ? 480 : h.failed ? 300 : 180);
+            h.decided = -1, h.gunners = tick;
+            if (fought) h.failed = gained ? 0 : h.failed + 1;
+            if (fought) h.rest = tick + (wheels ? h.failed > 1 ? 150 : h.failed ? 45 : 0 : h.failed > 2 ? 960 : h.failed > 1 ? 480 : h.failed ? 300 : 180);
         }
         // By day, if the way is free, on at once; and as long as that march meets nobody, let it go on.
         if (const int hour = tick % 1440; !next && hour > weather.dawn - 30 && hour < weather.dusk - 30 && follow(index)) return;
         // The rest is for those who attacked. While they dig in the regiments that have not been in go through them: at once if there is a success to use, an hour
-        // and a half later if it failed, and not at all after a second failure.
+        // and a half later if it failed and there are four of them to do it better, and not at all after a second failure.
         if (!h.failed || (h.failed == 1 && tick < h.rest)) {
             const auto tired = [&](const Battalion& b) { return (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300); };
             int fresh = 0;
@@ -1015,7 +1016,7 @@ void Battle::staff(int index) {
                 if (tired(b)) spent.push_back(n);
                 else for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && c.cohesion > 640) { ++fresh; break; }
             }
-            if (tick < h.rest && (fresh < 2 || (h.failed && tick < h.rest - 210))) return;
+            if (tick < h.rest && (fresh < (h.failed ? 4 : 2) || (h.failed && tick < h.rest - 210))) return;
             for (int n : spent) if (std::find(stay.begin(), stay.end(), n) == stay.end()) stay.push_back(n);
         } else if (tick < h.rest) return;
         const int32_t gx = h.goalX, gy = h.goalY;

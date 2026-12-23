@@ -503,8 +503,16 @@ struct Resolve {
     bool around = false;                                        // through neutral countries, not straight at him
     uint64_t against = 0;                                       // on whom it is on that day
     bool rests = false;                                         // begun, and stopped by its staff: they are too strong. It goes on when they are not
-    int32_t row = -1, hour = -1, place = -1, begun = -1;        // of data/states/acts.tsv; the hour of the attack; the thinnest place of his border on that way; the hour it began
+    int32_t row = -1, hour = -1, place = -1, begun = -1;        // of data/states/acts.tsv, -1: of offensive.cpp, over a border or a front they share; the hour of the attack; the thinnest place of his border on that way; the hour it began
+    // Of offensive.cpp alone.
+    int32_t goal = -1;                                          // the first great place beyond
+    uint64_t with = 0;                                          // who goes on the same day
+    bool onlyWith = false, waited = false;                      // it goes only if the player's army does; it stands ready and has said so
+    int16_t weak = 0, idle = 0, asked = 0;                      // days on which it was too weak; weeks in which there was no reason for it; what the player's word weighs in it
 };
+// What the player has asked of an ally: to attack by a day. And two short memories of offensive.cpp: whom somebody has just stopped attacking, and who has just proposed an attack to the player.
+struct Appeal { uint8_t ally = 0; int32_t by = -1, due = -1, heard = -1, again = -1; std::string said; };       // due: answered in that hour, -1: it is
+struct Rested { int32_t until = -1; uint8_t nation = 0, foe = 0; };
 // Troops of a country in the land of an ally over the sea: allies.cpp.
 struct Overseas {
     enum Why : uint8_t { Sends, Peace, ByLand, Enough, Harbours, Keeps, Untrained, Ships, Dangerous, Lost, Depots, Busy, kWhys };       // why nobody else goes just now
@@ -686,6 +694,34 @@ public:
         int32_t own = 0, theirs = 0, atGate = 0, atGap = 0, between = 0;       // strength points, for us
     };
     Prospect prospect(uint8_t nation) const;
+    // An attack on somebody it is at war with, over a border or a front they share: offensive.cpp. One stretch of it, as its staff sees it.
+    struct Stretch {
+        uint8_t foe = 0;
+        int32_t place = -1, from = -1, goal = -1;               // where the least stands; our square before it; the first great place beyond
+        bool wet = false, settled = true;                       // only over a great river; he has dug in there, or is still on the move
+        int works = 0, divisions = 0;                           // the works there; ours within 320 km
+        int16_t odds = -900, window = 0, time = 0;              // as Prospect::through and time; by how much better than when those of his would be back who are bound elsewhere
+        int16_t ready = 0, fed = 0, stormed = 0, lasts = 0, needs = 0;         // states::Push has them
+        int32_t own = 0, meets = 0;                             // strength points it would bring, and would meet
+    };
+    struct Push {                                               // the best of them, as its government weighs it
+        uint8_t nation = 0, help = 0;                           // help: the friend it would relieve
+        uint64_t with = 0;
+        Stretch s;
+        states::Push p;
+        states::Urge u;
+        explicit operator bool() const { return s.place >= 0; }
+    };
+    std::vector<Stretch> stretches(uint8_t nation, uint64_t with = 0, uint8_t only = 0) const;
+    Push offensive(uint8_t nation, uint8_t only = 0, uint64_t with = 0, int asked = 0) const;
+    std::string because(const Push& p, bool attacks) const;     // why it does, or does not: one sentence without its full stop, "it would bring half of what it would meet there and ..."
+    std::string mine(std::string because) const;                // the same of our own country
+    std::string beside(int cell) const;                         // "near Sedan", "north of Sedan"
+    bool attacking(uint8_t nation, uint8_t foe) const;
+    bool mayAsk(uint8_t ally, std::string* why = nullptr) const;
+    bool askAttack(uint8_t ally, int32_t by, std::string* why = nullptr);
+    std::vector<Appeal> appeals;
+    std::vector<Rested> rested, spoken;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);               // onto the same ground, types and start
 
@@ -1164,6 +1200,11 @@ private:
     double potential(const Unit& u) const;
     bool tied(int hq, uint8_t foe) const;                       // it has a front of its own against somebody else
     void resolved();                                            // daily: what governments have resolved, its armies, its day, and its end: resolve.cpp
+    bool big(const Unit& u) const;
+    void offensives(), partners(uint8_t nation, uint8_t foe), adopt(uint8_t nation), suggest(const Push& p), answerAttacks();         // offensive.cpp
+    bool set(const Push& p, int32_t when, uint64_t with, bool onlyWith = false);
+    bool gatherHere(Resolve& r, bool settled), stopsNow(Resolve& r, bool today, std::string& why), goesNow(Resolve& r), waitedLong(const Resolve& r) const;
+    void calledOff(const Resolve& r, const std::string& why);
     bool gather(const Resolve& r);                              // its armies are told off and sent to the border
     void release(const Resolve& r);                             // they attack
     bool driesOut(const Unit& u) const { return types[size_t(u.type)].motorised && u.fuel < kDry && !(u.target >= 0 && friends(u.nation, owner[size_t(u.target)])); }        // on wheels, without petrol, and not on its way home

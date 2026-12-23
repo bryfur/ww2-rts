@@ -28,6 +28,7 @@ struct Power {
     int weight = 0;                                             // tenths of a division: what sea, air and money add to it in others' eyes and its own
     int sees = 100;                                             // per cent: how its staff reckons others' strength
     int haste = 0;                                              // points a year by which it grows more impatient
+    int attack = 0;                                             // how much its general staff would rather settle a war by an attack than wait
     int bold = 10;                                              // tenths: how much of the risk it is told of it takes to heart
     std::vector<std::pair<int, int>> wary;                      // power, points: what it has learnt of others by the start; of whoever is not named, 5
     std::vector<int> leans;                                     // the powers it looks to, the first most
@@ -64,7 +65,7 @@ struct Effect {
 struct Row {                                                    // an act a power may come to by itself: acts.tsv
     std::string id, text;
     int power = -1;
-    enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose, Strike } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers; goes over to the attack on somebody it is at war with
+    enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
     std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
     int size = 0;                                               // Vouch: points of the word
     int against = -1;                                           // and against whom it holds; -1: anybody
@@ -152,6 +153,16 @@ struct Outlook {                                                // what its staf
     int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
     int16_t time = 0;                                           // by how much both will be better in five months
 };
+// An attack over a border or a front that `by` shares with somebody it is at war with, as its staff lays it before its government (src/campaign/offensive.cpp). Points, tenths, where nothing else is said.
+struct Push {
+    int8_t by = -1, foe = -1;
+    int16_t odds = -900, ready = 1000, fed = 1000, time = 0;    // as in Outlook; fed: thousandths of what its divisions would need there
+    int16_t window = 0;                                         // by how much the odds are better today than when those of his would be back who are bound elsewhere
+    int16_t lasts = 0, needs = 0;                               // days: until its divisions are worn, and to the first great thing beyond
+    int16_t own = 0, relief = 0, claim = 0, asked = 0;          // what it is for: its own land, a friend who is hard pressed, land it claims, the word of an ally who asks
+    int16_t stormed = 0, elsewhere = 0;                         // what it has to hold meanwhile; another attack of its own
+    bool around = false;                                        // the way through neutral countries is better, and its government may go it
+};
 struct View {
     int32_t day = 0;                                            // of the calendar
     Side side[kPowers];
@@ -163,10 +174,9 @@ struct View {
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Offensive, Word, Peace, Pass, Shut, Side };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Word, Peace, Pass, Shut, Side };
 // Word: something said between two governments, and no more. Peace: `by` and `about` fight no more, and each goes back behind its border. Pass, Shut: troops of `about` may cross the land of
 // `by`, or not any more. Side: the two fight the same enemy and are allies from now on.
-// Offensive: the armies of `by` go over to the attack on `about`, with whom it is at war already.
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
 // LayDown: the army of `by` goes into captivity; its government has gone abroad or gives way.
@@ -281,6 +291,10 @@ public:
     int pace(int power) const;                                  // per cent at which it runs its programmes: 70 to 150
     Sum sum(int power, int question) const;                     // as it stands today
     Urge urge(int row) const;
+    Urge offensive(const Push& a) const;
+    bool dares(int power, int foe, int urge) const;             // once a week: does its government resolve it?
+    int gained(int power) const;                                // the day of its last gain, or the first of all
+    int pressure(int last) const;                               // of a war in which nothing happens on whoever is blockaded, tenths
     int chance(int urge) const;                                 // of a week, in millionths
     int expected(int power, int question, int deed, bool pressed, const View& v);        // the firmness an outsider would reckon with in such a case, tenths: for tests
     // What our diplomats report of it: nobody abroad knows its temper, so it is said how sure they are. This is what a player may see.

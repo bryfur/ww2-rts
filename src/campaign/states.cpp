@@ -117,10 +117,6 @@ void Campaign::govern() {
         case states::What::March:                               // where the other fights it is one deed, and the war tells it
             if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
             break;
-        case states::What::Offensive:                           // over the border they share: the armies that have gathered for it go
-            note(ours ? 3 : 2);
-            for (Resolve& r : resolves) if (r.nation == by && r.foe == about && !r.around && r.begun < 0) r.begun = hour, release(r);
-            break;
         case states::What::Protest: note(ours ? 1 : 0); break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
         case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;

@@ -441,6 +441,14 @@ std::vector<Could> could(const Campaign& c) {
             out.push_back(std::move(x));
         }
     }
+    // Any ally who has a front with our enemy: that he attacks by a day. offensive.cpp
+    for (int n = 1; n < kNations; ++n) if (const uint8_t ally = uint8_t(n); c.mayAsk(ally)) for (int days : {21, 49}) {
+        Could x;
+        x.id = "attack:" + std::to_string(n) + ":" + std::to_string(days), x.days = 2, x.title = "Ask " + c.city(ally) + " to attack by " + calendar::words(c.hour / 24 + days);
+        if (const auto p = c.offensive(ally)) x.text = "Its staff looks at the front " + c.beside(p.s.place) + ". " + upper(c.because(p, p.u.all() >= 500)) + ".";
+        x.price = "It answers in two days, with a day and a place, or says why not. It may ask that we attack too. It will not be asked the same again for four weeks.";
+        out.push_back(std::move(x));
+    }
     for (int r : k.s.may()) {
         const auto& a = k.d.acts[size_t(r)];
         const int days = k.s.leadOf(r);
@@ -459,6 +467,10 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
     const size_t colon = id.find(':');
     if (colon == std::string::npos) return no("There is no such thing to do.");
     const std::string what = id.substr(0, colon), of = id.substr(colon + 1);
+    if (what == "attack") {                                     // "attack:NATION:DAYS"
+        const size_t second = of.find(':');
+        return second == std::string::npos ? no("There is no such thing to do.") : c.askAttack(uint8_t(std::atoi(of.c_str())), c.hour + 24 * std::clamp(std::atoi(of.c_str() + second + 1), 0, 365), why);
+    }
     if (what == "more") return c.beg(uint8_t(std::atoi(of.c_str())), Overseas::More, -1, -1, why);
     if (what == "place") {                                      // "place:NATION:SQUARE"
         const size_t second = of.find(':');

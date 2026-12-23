@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'y'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'z'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -263,7 +263,7 @@ template <class A> void Campaign::visit(A& a) {
     if (has) {
         uint8_t mark = 7;
         a.number(mark);
-        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.rests, r.against, r.row, r.hour, r.place, r.begun); });
+        a.list(resolves, [&](Resolve& r) { all(r.nation, r.foe, r.around, r.rests, r.against, r.row, r.hour, r.place, r.begun, r.goal, r.with, r.onlyWith, r.waited, r.weak, r.idle, r.asked); });
         for (Hq& h : hqs) all(h.only);
     }
     // Whom the general staffs have sent, and what his has said to him, general.cpp: only if there is any of it. It begins with a 9.
@@ -305,6 +305,15 @@ template <class A> void Campaign::visit(A& a) {
             for (auto& n : d.need) a.number(n);
         });
         if constexpr (A::reading) if (a.ok) learn();
+    }
+    // What was asked of allies, and what was just stopped or said, offensive.cpp: only if there is any of it. It begins with a 12.
+    bool asked_ = !appeals.empty() || !rested.empty() || !spoken.empty();
+    if constexpr (A::reading) asked_ = a.ok && a.p != a.end && *a.p == 12, appeals.clear(), rested.clear(), spoken.clear();
+    if (asked_) {
+        uint8_t mark = 12;
+        a.number(mark);
+        a.list(appeals, [&](Appeal& p) { all(p.ally, p.by, p.due, p.heard, p.again), a.text(p.said); });
+        for (auto* l : {&rested, &spoken}) a.list(*l, [&](Rested& r) { all(r.until, r.nation, r.foe); });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
@@ -385,7 +394,9 @@ bool Campaign::sound() const {
     for (auto& g : guests) ok &= g.a < kNations && g.b < kNations;
     ok &= cell(counsel.cell);
     for (auto& m : counsel.moves) { ok &= staff(m.hq) && on(m.to) && !m.units.empty(); for (int32_t i : m.units) ok &= i >= 0 && size_t(i) < units.size(); }
-    for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && r.row >= 0 && cabinets && size_t(r.row) < cabinets.data->acts.size();
+    for (auto& r : resolves) ok &= r.nation > 0 && r.nation < kNations && r.foe < kNations && cell(r.place) && cell(r.goal) && r.row >= -1 && cabinets && (r.row < 0 || size_t(r.row) < cabinets.data->acts.size());
+    for (auto& p : appeals) ok &= p.ally > 0 && p.ally < kNations;
+    for (auto* l : {&rested, &spoken}) for (auto& r : *l) ok &= r.nation < kNations && r.foe < kNations;
     for (auto& f : overseas) {
         ok &= f.nation > 0 && f.nation < kNations && f.host > 0 && f.host < kNations && staff(f.hq) && cell(f.from) && cell(f.to) && cell(f.place) && cell(f.quay) && f.why < Overseas::kWhys && f.told < Overseas::kWhys && f.plea < Overseas::kPleas && cell(f.first) && cell(f.last) && cell(f.goal);
         ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();

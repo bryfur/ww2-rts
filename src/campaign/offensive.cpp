@@ -1,0 +1,498 @@
+// Everybody may attack. Once a week every government at war is shown by its general staff what an attack on each stretch of border or front would bring, and weighs it: the same sum
+// for all of them (src/states: Push, States::offensive()), and what differs between them is a row in data/states/powers.tsv. No country, date or place is named here. Through a neutral
+// country is politics and stays an act of the government (acts.tsv, prospect()).
+// Three parts, so that a command above can later say how much goes where: what a staff sees (stretches()), what its government makes of it (offensive(), because()), what is ordered
+// (offensives(), resolves by set(), gatherHere(), calledOff(), stopsNow()). resolve.cpp carries it out. An attack is over when its reason is gone, the odds are, or its divisions are.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+namespace {
+// Ours. The first five are those of resolve.cpp, for the same questions.
+constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 2.5;
+constexpr double kManned = 100, kEmptyWorks = 0.35;            // strength points round about with which works count whole; and what they are worth with nobody in them
+constexpr int kWide = 5;                                        // squares to either side of the place
+constexpr double kBound = 0.1;                                  // of what he has before somebody else, a day's journey away, is there in time
+constexpr double kFar = 0.5;                                    // of its own that hold another part of the front can be missed
+constexpr int kStretch = 40;                                    // squares, 320 km: one stretch
+constexpr int kMost = 4;                                        // stretches that a staff looks at, the thinnest places
+constexpr int kNear = 12;                                       // squares from its own divisions: a border of a friend's by which they stand is theirs too
+constexpr double kRoom = 2.5;                                   // divisions for each square of the front: more find no room
+constexpr int kTrack = 15;                                      // Campaign::flow: less reaches that place, and nobody attacks out of it
+constexpr int kFresh = 650;                                     // Unit::cohesion of an enemy who still attacks
+constexpr double kWear = 40, kWorn = 600;                       // Unit::spent of a day of battle, and what a division can bear
+constexpr double kPace = 3;                                     // squares a day
+constexpr int kDue = 500, kKeeps = 300, kSpent = 200;           // tenths of points: an ally goes with it; what was resolved is not called off; what is under way goes on, seasons and tiredness left aside
+constexpr double kStops = 0.6, kEmpty = 0.4;                    // of what stands before those who attack; of what they would be when whole
+constexpr int kDays = 3;                                        // in a row
+constexpr int kRests = 21 * 24;                                 // hours until it is thought of again
+constexpr int kQuietLead = 16, kLongLead = 28, kQuickLead = 6;  // days from the resolve to the attack: against works and trenches; the most; against somebody who is still on the move
+constexpr int kStirs = 30;                                      // Stretch::stormed: he attacks, and nothing here is settled
+constexpr int kDug = 300;                                       // Unit::dug of whoever has settled down
+constexpr int kWaits = 10 * 24;                                 // hours that one who goes only with us waits for us
+constexpr int kSpeaks = 28 * 24;                                // hours between two proposals
+constexpr int kAsk = 28 * 24;                                   // hours in which the same request has the same answer
+constexpr int kAsked = 60;                                      // tenths of points that the word of an ally weighs who asks, and as much again for whoever is bound to him most
+
+std::string times(double r) {                                   // of what it would meet
+    static const std::pair<double, const char*> all[] = {{0.3, "a quarter of"}, {0.42, "a third of"}, {0.6, "half of"}, {0.72, "two thirds of"}, {0.88, "three quarters of"}, {1.15, "about"}, {1.4, "a quarter more than"}, {1.75, "one and a half times"}, {2.5, "twice"}, {3.5, "three times"}};
+    for (auto& [upTo, w] : all) if (r < upTo) return w;
+    return "four times";
+}
+std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
+std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(static_cast<unsigned char>(s[0]))); return s; }
+}  // namespace
+
+// ---- What a staff sees ---------------------------------------------------------------------------------------------------------
+// with: whose divisions go too, by country. The thinnest place of each stretch, what it would bring there and what it would meet, the best odds first.
+bool Campaign::big(const Unit& u) const { return types[size_t(u.type)].men >= 7000; }         // a division: those of Italy have two regiments
+
+std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uint8_t only) const {
+    const Ground& g = *ground;
+    std::vector<Stretch> out;
+    if (!n || !war(n) || nations[n].fallen) return out;
+    with |= 1ull << n;
+    auto fights = [&](const Unit& u) { const Type& t = types[size_t(u.type)]; return !u.gone_() && u.inField() && u.state != State::Mobilising && !t.local && t.kind != Type::Fortress; };
+    auto whole = [](const Unit& u) { return 1 - std::min(0.9, double(u.away) / 1000); };                 // whoever is at school or on leave is back before it begins
+    auto box = [&](std::vector<uint8_t>& in, int c, int r) { for (int y = std::max(0, g.y(c) - r); y <= std::min(g.h - 1, g.y(c) + r); ++y) std::fill_n(in.begin() + long(y * g.w + std::max(0, g.x(c) - r)), size_t(std::min(g.w - 1, g.x(c) + r) - std::max(0, g.x(c) - r) + 1), uint8_t(1)); };
+    const double sees = cabinets && cabinets.power[n] >= 0 ? double(cabinets.data->powers[size_t(cabinets.power[n])].sees) / 100 : 1.0;      // how its staff reckons others
+    std::vector<uint8_t> near(g.size()), at_(g.size());
+    std::vector<float> stand(g.size()), bare(g.size());
+    for (const Unit& u : units) if (!u.gone_()) {
+        if (u.nation == n && fights(u) && !at_[size_t(u.cell)]) at_[size_t(u.cell)] = 1, box(near, u.cell, kNear);
+        if (!enemies(n, u.nation) || !u.inField() || u.state == State::Mobilising || types[size_t(u.type)].local) continue;
+        const double b = double(power(u, false)) / whole(u) * sees;
+        stand[size_t(u.cell)] += float(b * double(shield(u))), bare[size_t(u.cell)] += float(1.2 * b);
+    }
+    // Every square of his that touches one of ours, and what stands round it.
+    struct Place { int cell, from; double holds, leaves; bool wet; int works; };
+    std::vector<Place> line;
+    std::vector<uint8_t> fronts(g.size());                      // near any front of the two sides
+    std::vector<int32_t> edge;
+    for (int c : g.landCells) {
+        const uint8_t o = owner[size_t(c)];
+        if (!enemies(n, o) || nations[o].fallen || beyond(n, c)) continue;
+        int from = -1;
+        bool dry = false, front = false;
+        for (int e = 0; e < 8; ++e) if (const int k = g.step(c, e); k >= 0 && g.land[size_t(k)] && friends(n, owner[size_t(k)])) {
+            front = true;
+            if ((owner[size_t(k)] != n && !near[size_t(k)]) || (!flow.empty() && flow[size_t(k)] < kTrack)) continue;
+            const bool river = g.great[size_t(c)] >> e & 1;
+            if (from < 0 || (!river && !dry)) from = k;
+            dry |= !river;
+        }
+        if (front) edge.push_back(c);
+        if (from < 0 || (only && o != only)) continue;
+        Place p{c, from, 0, 0, !dry, 0};
+        for (int y = -kWide; y <= kWide; ++y) for (int x = -kWide; x <= kWide; ++x) {
+            const int qx = g.x(c) + x, qy = g.y(c) + y;
+            if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
+            const int q = qy * g.w + qx;
+            if (!g.land[size_t(q)] || !enemies(n, owner[size_t(q)])) continue;
+            p.holds += double(stand[size_t(q)]), p.leaves += double(bare[size_t(q)]);
+            if (std::max(std::abs(x), std::abs(y)) <= 2 && !friends(n, law[size_t(q)])) p.works = std::max(p.works, fort(q));        // those he has taken look the other way
+        }
+        p.holds = (p.holds + kWorks * p.works * (kEmptyWorks + (1 - kEmptyWorks) * std::min(1.0, p.holds / kManned))) * (dry ? 1 : kWater);
+        line.push_back(p);
+    }
+    for (int c : edge) if (!fronts[size_t(c)] || g.x(c) % 4 == 0 || g.y(c) % 4 == 0) box(fronts, c, kNear);
+    std::stable_sort(line.begin(), line.end(), [](auto& a, auto& b) { return a.holds < b.holds; });
+    std::vector<Place> places;
+    for (auto& p : line) if (int(places.size()) < kMost && std::none_of(places.begin(), places.end(), [&](auto& q) { return g.apart(q.cell, p.cell) < kStretch; })) places.push_back(p);
+
+    for (auto& p : places) {
+        Stretch s;
+        s.place = p.cell, s.from = p.from, s.foe = owner[size_t(p.cell)], s.wet = p.wet, s.works = p.works, s.fed = flow.empty() ? int16_t(1000) : int16_t(std::min(1000, flow[size_t(p.from)] * 10));
+        const std::vector<uint8_t> ours = landOf(n, {p.from}), his = landOf(s.foe, {p.cell});
+        std::vector<int8_t> bound(hqs.size(), -1);
+        auto elsewhere = [&](const Unit& u) {                   // before another enemy, or told off for another attack
+            int h = u.hq;
+            while (h >= 0 && hqs[size_t(h)].level < 2 && hqs[size_t(h)].parent >= 0) h = hqs[size_t(h)].parent;
+            if (h < 0) return false;
+            if (bound[size_t(h)] < 0) bound[size_t(h)] = tied(h, s.foe) || std::any_of(deployments.begin(), deployments.end(), [&](auto& d) { return d.nation == u.nation && d.hour >= 0 && !(d.against >> s.foe & 1) && std::find(d.hqs.begin(), d.hqs.end(), h) != d.hqs.end(); });
+            return bound[size_t(h)] > 0;
+        };
+        double own = 0, full = 0, fit = 0, spent = 0, there = 0, other = 0, free = 0, tied_ = 0, soon = 0, then = 0, theirSoon = 0, theirThen = 0, storm = 0, dug = 0, all = 0;
+        for (const Unit& u : units) if (!u.gone_()) {
+            const Type& t = types[size_t(u.type)];
+            const double w = potential(u);
+            if (t.local || (t.kind == Type::Fortress && !enemies(n, u.nation))) continue;
+            const bool field = u.inField() && u.state != State::Mobilising;
+            if (with >> u.nation & 1) {
+                if (field || u.ready <= hour + 30 * 24) soon += w;
+                if (field || u.ready <= hour + 150 * 24) then += w;
+                if (!field || !ours[size_t(u.cell)]) continue;
+                if (elsewhere(u)) { there += double(power(u, true)); continue; }
+                const Unit alone = u;                           // without what corps and army lend it
+                const double far = g.apart(u.cell, p.cell) > kStretch && fronts[size_t(u.cell)] ? kFar : 1;
+                own += far * double(power(u, true)) / whole(u), full += w, fit += double(power(alone, true)), spent += double(u.spent) * w;
+                if (g.apart(u.cell, p.cell) <= kStretch && big(u)) ++s.divisions;
+            } else if (enemies(n, u.nation)) {
+                if (t.kind != Type::Fortress) { if (field || u.ready <= hour + 30 * 24) theirSoon += w; if (field || u.ready <= hour + 150 * 24) theirThen += w; }
+                if (!field) continue;
+                const double b = double(power(u, false)) / whole(u) * sees;
+                if (u.nation != s.foe && !friends(s.foe, u.nation)) { other += b; continue; }
+                (his[size_t(u.cell)] && !(g.apart(u.cell, p.cell) > kStretch && fronts[size_t(u.cell)]) ? free : tied_) += 1.2 * b;
+                if (g.apart(u.cell, p.cell) <= 2 * kWide) dug += double(u.dug) * b, all += b;
+                if (near[size_t(u.cell)] && u.cohesion > kFresh && u.hq >= 0) if (const int a = ends(u.hq); a >= 0 && hqs[size_t(a)].stance == Stance::Attack) storm += b;
+            }
+        }
+        own -= std::max(0.0, other / 2 - there);                // who still has to be sent against another
+            if (own <= 0 || s.divisions < 1) continue;
+        int len = 0, divisions = 0;
+        for (auto& q : line) len += g.apart(q.cell, p.cell) <= kStretch / 2;
+        for (auto& u : units) divisions += (with >> u.nation & 1) && fights(u) && big(u) && ours[size_t(u.cell)];
+        own *= std::min(1.0, kRoom * std::max(8, len) / std::max(1, divisions));
+        const double local = kHere * p.holds, meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
+        auto odds = [&](double m) { return int(std::lround(std::clamp(100 * std::log2(kMass * own / std::max(1.0, m)), -900.0, 900.0))); };
+        s.odds = int16_t(odds(meets)), s.window = int16_t(s.odds - odds(back)), s.own = int32_t(kMass * own), s.meets = int32_t(meets);
+        s.ready = int16_t(std::lround(1000 * std::min(1.0, fit / std::max(1.0, full))));
+        s.time = int16_t(std::lround(100 * (std::log2(std::max(1.0, then) / std::max(1.0, soon)) - std::log2(std::max(1.0, theirThen) / std::max(1.0, theirSoon)))));
+        s.stormed = int16_t(std::clamp(250 * storm / std::max(1.0, own), 0.0, 300.0));
+        s.settled = (all <= 0 || dug / all >= kDug) && s.stormed < kStirs;
+        s.lasts = int16_t(std::clamp((kWorn - spent / std::max(1.0, full)) / kWear, 0.0, 30.0));
+        double best = -1e9;                                     // the first great thing beyond, as its armies would choose it: command.cpp, options()
+        for (auto& t : g.cities) if (t.people >= 30 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && his[size_t(t.cell)]) if (const double v = std::min(70.0, 10 + double(t.people) / 12) + (t.capital ? 25 : 0) - 1.6 * g.apart(p.cell, t.cell); v > best) best = v, s.goal = t.cell;
+        s.needs = s.goal < 0 ? int16_t(1) : int16_t(std::ceil(g.apart(p.cell, s.goal) / kPace));
+        out.push_back(s);
+    }
+    std::stable_sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.odds > b.odds; });
+    return out;
+}
+
+// ---- What its government makes of it ---------------------------------------------------------------------------------------------
+// The best of all stretches, or of those against one enemy. asked: what the word of an ally weighs who wants it.
+Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, uint64_t with, int asked) const {
+    Push best;
+    if (!cabinets || cabinets.power[n] < 0) return best;
+    const auto& st = cabinets.states;
+    const int me = cabinets.power[n];
+    std::vector<int> whole(kNations), taken(kNations);
+    for (int c : ground->landCells) if (const uint8_t o = law[size_t(c)]; friends(n, o)) ++whole[o], taken[o] += enemies(n, owner[size_t(c)]);
+    const Prospect round = prospect(n);
+    for (auto& s : stretches(n, with, only)) {
+        const int foe = cabinets.power[s.foe];
+        if (foe < 0) continue;
+        Push p;
+        p.nation = n, p.s = s, p.with = with & ~(1ull << n);
+        states::Push& q = p.p;
+        q.by = int8_t(me), q.foe = int8_t(foe), q.odds = s.odds, q.ready = s.ready, q.fed = s.fed, q.time = s.time, q.window = s.window, q.lasts = s.lasts, q.needs = s.needs, q.stormed = s.stormed, q.asked = int16_t(asked);
+        if (taken[n] * 200 >= whole[n] && taken[n]) q.own = int16_t(std::min(250, 100 + taken[n] * 1000 / std::max(1, whole[n])));
+        for (int o : at_war_) if (o != n && friends(n, uint8_t(o)) && enemies(uint8_t(o), s.foe) && !nations[size_t(o)].fallen && cabinets.power[size_t(o)] >= 0 && taken[size_t(o)] * 100 >= whole[size_t(o)])
+            if (const int v = 200 * std::min(20, st.word(me, cabinets.power[size_t(o)], foe)) / 20; v > q.relief) q.relief = int16_t(v), p.help = uint8_t(o);
+        for (size_t k = 0; k < cabinets.data->table; ++k) if (const auto& w = cabinets.data->questions[k]; w.claimant == me && w.target == foe && st.crisis(int(k)).stage != states::States::Settled) q.claim = 80;
+        for (auto& r : resolves) if (r.nation == n && r.foe != s.foe && !(r.against >> s.foe & 1)) q.elsewhere = 150;
+        q.around = round.foe == s.foe && round.neutrals && round.around > s.odds;
+        p.u = st.offensive(q);
+        if (!best || p.u.all() > best.u.all()) best = p;
+    }
+    return best;
+}
+
+// One sentence out of the numbers and nothing else: the two heaviest reasons for it, or against.
+std::string Campaign::because(const Push& p, bool attacks) const {
+    if (!p) return "";
+    const std::string foe = the(nations[p.s.foe].name);
+    std::vector<std::pair<int, std::string>> l;
+    const double odds = std::exp2(double(p.s.odds) / 100);
+    const std::string brings = p.with ? "together they would bring " : "it would bring ", meets = p.with ? " what they would meet there" : " what it would meet there";
+    auto add = [&](int w, std::string t) { if (w >= 30) l.push_back({w, std::move(t)}); };
+    if (attacks) {
+        add(p.u.chance, brings + times(odds) + meets);
+        add(p.p.own + 1, "it wants its land back"), add(p.p.claim, "it claims land of " + foe), add(p.p.asked, "it has been asked to");
+        if (p.help) add(p.p.relief, "it wants to relieve " + the(nations[p.help].name));
+        add(p.p.window, "much of " + foe + "'s army is bound elsewhere");
+        add(-p.p.time, "waiting would make " + foe + " stronger");
+        if (p.u.all() < 600 && l.empty()) add(30, "its government wants it all the same");
+        if (l.empty()) add(30, "it wants to end the war and not to wait");
+    } else {
+        add(-p.u.chance, brings + (odds < 0.88 ? "only " : "") + times(odds) + meets + (p.s.works >= 30 ? ", behind works" : p.s.wet ? ", behind a great river" : ""));
+        if (p.u.chance > -30 && p.u.chance < 60) add(60 - p.u.chance, brings + (odds < 1.15 ? "no more than" : times(odds)) + meets);
+        const int day = calendar::dayOfYear(hour / 24);
+        add(-p.u.ground, day < 45 || day > 280 ? "winter is no time for it" : day < 115 ? "the ground is too wet before May" : "too little is left of the summer");
+        if (p.u.unready >= 80) add(p.u.unready, p.s.fed < 500 ? "the railways feed too few there" : "its divisions have " + std::to_string(p.s.ready / 10) + " in a hundred of their strength");
+        add(p.p.stormed, "it has to hold those who attack it first"), add(p.p.elsewhere, "another attack of its own comes first");
+        if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too worn to get to " + place(p.s.goal));
+        add(p.p.time, "it grows stronger by waiting");
+        if (p.p.around) add(400, "it sees a better way");
+        if (l.empty()) add(30, "it would rather wait");
+    }
+    std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.first > b.first; });
+    return l[0].second + (l.size() > 1 ? (l[1].second.find(',') == std::string::npos && l[0].second.find(',') == std::string::npos ? " and " : ", and ") + l[1].second : "");
+}
+
+// ---- What is ordered ------------------------------------------------------------------------------------------------------------
+bool Campaign::attacking(uint8_t n, uint8_t foe) const {
+    for (auto& q : hqs) if (q.nation == n && q.level == 2 && (q.stance == Stance::Attack || q.phase == Hq::Goes) && !q.only && q.cell >= 0)
+        for (int c : ground->landCells) if (owner[size_t(c)] == foe && ground->apart(c, q.cell) <= kStretch) return true;
+    return false;
+}
+
+std::string Campaign::beside(int cell) const { const std::string t = place(cell); return t.find(' ') == std::string::npos ? "near " + t : t; }
+
+// It is resolved: the armies near that place are told off, and the day is set. not before: an hour an ally has named, -1.
+bool Campaign::set(const Push& p, int32_t when, uint64_t with, bool onlyWith) {
+    const uint8_t n = p.nation;
+    Resolve r;
+    r.nation = n, r.foe = p.s.foe, r.against = 1ull << p.s.foe, r.row = -1, r.place = p.s.place, r.goal = p.s.goal, r.with = with, r.onlyWith = onlyWith;
+    if (when < 0) when = (hour / 24 + (p.s.settled ? kQuietLead : kQuickLead)) * 24 + 7;
+    r.hour = when;
+    if (invaded(n, p.s.foe) || !gatherHere(r, p.s.settled)) return false;
+    resolves.push_back(r);
+    if (player && n != player && friends(player, n) && enemies(player, p.s.foe) && !nations[player].fallen) {
+        int ours = 0;
+        for (auto& u : units) ours += u.nation == player && u.inField() && big(u) && u.state != State::Mobilising && ground->apart(u.cell, p.s.place) <= kStretch / 2;
+        if (!onlyWith && !p.p.asked) say(Event::Word, n, p.s.place, 2, city(n) + " means to attack " + beside(p.s.place) + " about " + dateOf(r.hour / 24) + ": " + because(p, true) + "." + (ours >= 2 ? " Our divisions there could go with it." : ""), true).other = player;
+    }
+    return true;
+}
+
+// The armies near the place, as many as it takes, and never all: somebody holds the rest of the line. Who is far from it comes by rail.
+bool Campaign::gatherHere(Resolve& r, bool settled) {
+    const Ground& g = *ground;
+    const uint8_t n = r.nation;
+    std::vector<int16_t> behind;
+    std::vector<int> border = borderWith(n, 1ull << r.foe, behind);
+    std::erase_if(border, [&](int c) { return g.apart(c, r.place) > kStretch / 2; });
+    for (auto& f : overseas) if (f.nation == n && f.hq >= 0 && !f.leaves && !under_[size_t(f.hq)].empty() && hqs[size_t(f.hq)].cell >= 0 && g.apart(hqs[size_t(f.hq)].cell, r.place) <= kStretch) return true;       // allies.cpp leads them
+    if (border.empty()) return false;
+    std::vector<uint8_t> busy(hqs.size());
+    for (auto& d : deployments) if (d.nation == n && d.hour >= 0) for (int32_t h : d.hqs) busy[size_t(h)] = 1;
+    std::vector<std::pair<int, int32_t>> pool;
+    std::vector<double> strong(hqs.size());
+    double all = 0;
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && expedition(int(h)) < 0) {
+        for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) strong[h] += double(power(u, true));
+        all += strong[h];
+        if (busy[h] || strong[h] <= 0 || tied(int(h), r.foe) || (q.stance != Stance::Hold && q.stance != Stance::Stand && q.stance != Stance::Attack)) continue;
+        const int far = g.apart(q.cell, r.place);
+        if (far <= (settled ? kStretch : kStretch / 2)) pool.push_back({far, int32_t(h)});
+    }
+    std::stable_sort(pool.begin(), pool.end());
+    Deployment d;
+    d.hour = r.hour, d.nation = n, d.against = r.against;
+    double own = 0, need = 0;
+    for (auto& u : units) if (u.inField() && enemies(n, u.nation) && g.apart(u.cell, r.place) <= kStretch / 2) need += 1.5 * double(power(u, false) * shield(u));
+    int rides = 0;
+    std::vector<int> taken(border.size());
+    for (auto [far, h] : pool) {
+        if (!d.hqs.empty() && (own >= need || own + strong[size_t(h)] > 0.8 * all)) break;
+        size_t at_ = 0;                                         // where it stands already, or the nearest place beside the others
+        auto v = [&](size_t k) { return g.metres(border[k], far <= kNear ? hqs[size_t(h)].cell : int(r.place)) + 40e3 * taken[k]; };
+        for (size_t k = 1; k < border.size(); ++k) if (v(k) < v(at_)) at_ = k;
+        for (size_t k = 0; k < border.size(); ++k) taken[k] += g.apart(border[k], border[at_]) <= 2;
+        d.hqs.push_back(h), d.place.push_back(border[at_]), own += strong[size_t(h)];
+        if (far > kNear) for (int i : under_[size_t(h)]) rides += big(units[size_t(i)]);
+    }
+    if (d.hqs.empty()) return false;
+    if (settled) r.hour = d.hour = std::max(r.hour, (hour / 24 + std::min(kLongLead, kQuietLead + rides / 4)) * 24 + 7);
+    for (auto& e : deployments) if (e.nation == n && e.hour < 0) for (size_t x = e.hqs.size(); x-- > 0;) if (std::find(d.hqs.begin(), d.hqs.end(), e.hqs[x]) != d.hqs.end()) e.hqs.erase(e.hqs.begin() + long(x)), e.place.erase(e.place.begin() + long(x));
+    std::erase_if(deployments, [](const Deployment& e) { return e.hqs.empty(); });
+    deployments.push_back(std::move(d));
+    return true;
+}
+
+// Those that were to attack hold again, or never set out.
+void Campaign::calledOff(const Resolve& r, const std::string& why) {
+    const uint8_t n = r.nation;
+    int32_t at_ = r.place;
+    std::erase_if(deployments, [&](const Deployment& d) { return d.nation == n && d.hour == r.hour && d.against == r.against; });
+    for (size_t h = 0; h < hqs.size() && r.begun >= 0; ++h) if (Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Attack && !q.held && !q.runs && !q.only && q.cell >= 0 && !tied(int(h), r.foe))
+        for (size_t c = 0; c < hqs.size(); ++c) if (Hq& k = hqs[c]; (c == h || k.parent == int(h)) && !k.held) k.stance = Stance::Hold, k.legs.clear(), k.leg = 0, k.plan = Hq::None, k.objective = -1, k.options.clear(), k.until = hour, at_ = q.cell;
+    rested.push_back({hour + kRests, n, r.foe});
+    const bool ally = player && friends(player, n) && n != player;
+    if (r.begun >= 0) say(Event::Note, n, at_, ally ? 2 : 1, upper(the(nations[n].name)) + " stops its attack on " + the(nations[r.foe].name) + ": " + why, true);
+    else if (!ally) say(Event::Note, n, at_, 0, upper(the(nations[n].name)) + " gives up its attack " + beside(r.place) + ": " + why, true);
+    else say(Event::Word, n, at_, 2, city(n) + " does not attack " + beside(r.place) + " after all: " + why + ".", true).other = player;
+}
+
+// Once a week, each country on its own day; what is under way is looked at every day.
+void Campaign::offensives() {
+    if (!cabinets) return;
+    std::erase_if(rested, [&](auto& r) { return hour >= r.until; });
+    answerAttacks();
+    const std::vector<int> all = at_war_;
+    for (int i : all) {
+        const auto n = uint8_t(i);
+        if (cabinets.power[n] < 0 || nations[n].fallen || hour < nations[n].warSince + 48) continue;
+        const bool today = (hour / 24 + i) % 7 == 0;
+        if (n != player) for (size_t k = 0; k < resolves.size();) {
+            Resolve& r = resolves[k];
+            std::string why;
+            if (r.nation != n || !r.foe || !enemies(n, r.foe) || nations[r.foe].fallen || !stopsNow(r, today, why)) { ++k; continue; }
+            const Resolve was = r;
+            resolves.erase(resolves.begin() + long(k)), calledOff(was, why);
+        }
+        if (!today) continue;
+        if (n != player) adopt(n);
+        uint64_t done = 0;                                      // whom it attacks already, or has just stopped attacking
+        for (auto& r : resolves) if (r.nation == n) done |= r.against | (r.foe ? 1ull << r.foe : 0);
+        for (auto& r : rested) if (r.nation == n) done |= 1ull << r.foe;
+        for (int o : all) if (const auto foe = uint8_t(o); enemies(n, foe) && !(done >> foe & 1) && !nations[foe].fallen && cabinets.power[foe] >= 0) {
+            // Friends who attack him already, or are about to.
+            uint64_t going = 0;
+            int32_t when = -1;
+            for (auto& r : resolves) if (r.foe == foe && r.nation != n && friends(n, r.nation) && !r.onlyWith) { going |= 1ull << r.nation; if (r.begun < 0) when = std::max(when, r.hour); }
+            if (player && n != player && friends(n, player) && enemies(player, foe) && attacking(player, foe)) going |= 1ull << player;
+            Push p = offensive(n, foe, going);
+            if (!p || p.s.foe != foe) continue;
+            if (n == player) { if (!attacking(n, foe)) suggest(p); continue; }
+            if (cabinets.states.dares(cabinets.power[n], cabinets.power[foe], p.u.all())) { if (set(p, when, going)) partners(n, foe); continue; }
+            if (going) continue;
+            // Not alone. With a friend who stands there too?
+            uint64_t friends_ = 0;
+            for (int m : all) if (m != n && friends(n, uint8_t(m)) && enemies(uint8_t(m), foe) && cabinets.power[size_t(m)] >= 0 && !nations[size_t(m)].fallen) {
+                int many = 0;
+                for (auto& u : units) many += u.nation == m && u.inField() && u.state != State::Mobilising && big(u) && ground->apart(u.cell, p.s.place) <= kStretch;
+                if (many >= 2) friends_ |= 1ull << m;
+            }
+            if (!friends_) continue;
+            const Push both = offensive(n, foe, friends_);
+            if (!both || both.s.foe != foe || both.u.all() < kDue) continue;
+            if (friends_ >> player & 1 && player) { if (both.u.all() >= 550) suggest(both); friends_ &= ~(1ull << player); }
+            if (!friends_ || !cabinets.states.dares(cabinets.power[n], cabinets.power[foe], both.u.all())) continue;
+            uint64_t with = 0;                                  // whoever of them would come
+            for (int m : all) if (friends_ >> m & 1) if (const Push q = offensive(uint8_t(m), foe, 1ull << n); q && q.s.foe == foe && q.u.all() >= kDue) with |= 1ull << m;
+            if (with && set(both, -1, with)) partners(n, foe);
+        }
+    }
+}
+
+// Whoever is bound to one who has resolved it, and would do well by it, goes on the same day.
+void Campaign::partners(uint8_t n, uint8_t foe) {
+    int32_t when = -1;
+    for (auto& r : resolves) if (r.nation == n && r.foe == foe && r.begun < 0) when = r.hour;
+    for (int i : std::vector<int>(at_war_)) if (const auto m = uint8_t(i); m != n && m != player && friends(n, m) && enemies(m, foe) && cabinets.power[m] >= 0 && !nations[m].fallen && std::none_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == m && (r.foe == foe || r.begun < 0); }) && std::none_of(rested.begin(), rested.end(), [&](auto& r) { return r.nation == m && r.foe == foe; })) {
+        const int duty = std::min(20, cabinets.states.word(cabinets.power[m], cabinets.power[n], cabinets.power[foe])) * 5;
+        if (const Push p = offensive(m, foe, 1ull << n, duty); p && p.s.foe == foe && p.u.all() >= kDue) set(p, when, 1ull << n);
+    }
+}
+
+// Armies that attack because a war began so, or a plan of peace says so, are looked at like those of a resolve: they stop for the same reasons.
+void Campaign::adopt(uint8_t n) {
+    for (int o : at_war_) if (const auto foe = uint8_t(o); enemies(n, foe) && !nations[foe].fallen && std::none_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && r.begun >= 0 && (r.foe == foe || (r.against >> foe & 1)); }) && attacking(n, foe)) {
+        Resolve r;
+        r.nation = n, r.foe = foe, r.against = 1ull << foe, r.hour = r.begun = hour, r.row = -1;
+        const auto s = stretches(n, 0, foe);
+        if (s.empty()) continue;
+        r.place = s[0].place, r.goal = s[0].goal, resolves.push_back(r);
+        break;
+    }
+}
+
+// Is its reason gone, or are the odds or the divisions? today: its government weighs it anew, once a week.
+bool Campaign::stopsNow(Resolve& r, bool today, std::string& why) {
+    const uint8_t n = r.nation;
+    if (r.begun < 0) {
+        if (r.row >= 0 || (!today && hour < r.hour)) return false;
+        const Push p = offensive(n, r.foe, r.with, r.asked);
+        if (!p) { why = "there is no front any more on which it could"; return true; }
+        if (p.u.all() >= kKeeps) {                              // the front has moved meanwhile: there, where it is thinnest today
+            if (hour >= r.hour && ground->apart(p.s.place, r.place) <= kStretch) r.place = p.s.place, r.goal = p.s.goal;
+            return false;
+        }
+        why = because(p, false);
+        return true;
+    }
+    // Those that attack him, against whoever stands before them.
+    std::vector<uint8_t> there(ground->size());
+    double own = 0, full = 0, foe = 0, beside_ = 0;            // beside_: friends who stand there too
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Attack && !q.only && q.cell >= 0 && !tied(int(h), r.foe)) for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && types[size_t(u.type)].kind != Type::Fortress && !types[size_t(u.type)].local) {
+        own += double(power(u, true)), full += potential(u);
+        for (int y = std::max(0, ground->y(u.cell) - 8); y <= std::min(ground->h - 1, ground->y(u.cell) + 8); ++y) for (int x = std::max(0, ground->x(u.cell) - 8); x <= std::min(ground->w - 1, ground->x(u.cell) + 8); ++x) there[size_t(y * ground->w + x)] = 1;
+    }
+    if (own <= 0) return false;                                 // resolved() sees that nobody attacks
+    for (const Unit& u : units) if (u.inField() && enemies(n, u.nation) && u.state != State::Mobilising && there[size_t(u.cell)]) foe += double(power(u, false));
+    for (const Unit& u : units) if (u.inField() && u.nation != n && friends(n, u.nation) && u.state != State::Mobilising && there[size_t(u.cell)]) beside_ += double(power(u, true));
+    const bool weak = own + beside_ < kStops * foe, empty = own < kEmpty * full;
+    r.weak = int16_t(weak || empty ? r.weak + 1 : 0);
+    if (r.weak >= kDays) { why = weak ? "the enemy is too strong" : "its divisions are at the end of their strength"; return true; }
+    if (!today) return false;
+    uint64_t with = r.with;                                     // and those of its friends who attack him by now
+    for (int m : at_war_) if (m != n && friends(n, uint8_t(m)) && enemies(uint8_t(m), r.foe) && attacking(uint8_t(m), r.foe)) with |= 1ull << m;
+    const Push p = offensive(n, r.foe, with);
+    if (!p || p.u.aim + p.u.want + p.u.chance + p.u.time >= kSpent) { r.idle = 0; return false; }
+    if (++r.idle < 2) return false;
+    why = because(p, false);
+    return true;
+}
+
+// ---- The player ---------------------------------------------------------------------------------------------------------------------
+// To the player, who alone sends his own armies: his staff's view, or an ally's who would go if he does. Not oftener than every four weeks.
+void Campaign::suggest(const Push& p) {
+    if (!player || p.u.all() < 550) return;
+    for (auto& s : spoken) if (s.nation == p.nation && hour < s.until) return;
+    std::erase_if(spoken, [&](auto& s) { return s.nation == p.nation; });
+    spoken.push_back({hour + kSpeaks, p.nation, p.s.foe});
+    const int day = hour / 24 + (p.s.settled ? kQuietLead : kQuickLead);
+    if (p.nation == player) say(Event::Word, player, p.s.place, 2, "The general staff: we could attack " + beside(p.s.place) + " about " + dateOf(day) + ". " + mine(because(p, true)) + ".", true);
+    else say(Event::Word, p.nation, p.s.place, 2, city(p.nation) + " and we could attack " + beside(p.s.place) + " about " + dateOf(day) + ": " + because(p, true) + ". It goes if we go, or if we ask it to.", true).other = player;
+}
+std::string Campaign::mine(std::string t) const {               // the sentence of our own staff
+    static const std::pair<const char*, const char*> all[] = {{"it has been", "we have been"}, {"they would", "we would"}, {"it would", "we would"}, {"it wants its", "we want our"}, {"it wants", "we want"}, {"it claims", "we claim"}, {"it has", "we have"}, {"it grows", "we grow"}, {"it sees", "we see"}, {"attack it first", "attack us first"}, {"its divisions", "our divisions"}, {"its government wants", "the government wants"}, {"of its own", "of our own"}};
+    for (auto& [a, b] : all) for (size_t k = 0; (k = t.find(a, k)) != std::string::npos; k += std::string(b).size()) t.replace(k, std::string(a).size(), b);
+    return upper(t);
+}
+
+bool Campaign::mayAsk(uint8_t ally, std::string* why) const {
+    auto no = [&](const std::string& t) { if (why) *why = t; return false; };
+    if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is nobody to ask.");
+    for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " has answered that on " + dateOf(a.heard / 24) + ", and says the same now."); }
+    for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " attacks already." : city(ally) + " means to attack about " + dateOf(r.hour / 24) + " in any case.");
+    return !stretches(ally).empty() || no("It has no front with our enemy.");
+}
+bool Campaign::askAttack(uint8_t ally, int32_t by, std::string* why) {
+    if (!mayAsk(ally, why)) return false;
+    if (by < hour + 48) { if (why) *why = "That is too soon."; return false; }
+    std::erase_if(appeals, [&](auto& a) { return a.ally == ally; });
+    Appeal a;
+    a.ally = ally, a.by = by, a.due = hour + 48, appeals.push_back(a);
+    return true;
+}
+
+void Campaign::answerAttacks() {
+    for (size_t k = 0; k < appeals.size(); ++k) if (appeals[k].due >= 0 && hour >= appeals[k].due) {
+        Appeal& a = appeals[k];
+        const uint8_t n = a.ally;
+        a.due = -1, a.heard = hour, a.again = hour + kAsk;
+        std::string t = city(n);
+        if (nations[n].fallen || !friends(player, n) || !(nations[n].foes & nations[player].foes)) { a.said = t + " and we fight no war together any more.", a.again = hour; continue; }
+        Push alone, both;
+        for (int o : at_war_) if (enemies(n, uint8_t(o)) && enemies(player, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[size_t(o)] >= 0) {
+            const int bonus = kAsked + kAsked * std::min(20, std::max(0, cabinets.states.word(cabinets.power[n], cabinets.power[player], cabinets.power[size_t(o)]))) / 20;
+            if (const Push p = offensive(n, uint8_t(o), 0, bonus); p && (!alone || p.u.all() > alone.u.all())) alone = p;
+            if (const Push p = offensive(n, uint8_t(o), 1ull << player, bonus); p && (!both || p.u.all() > both.u.all())) both = p;
+        }
+        const bool busy = alone && std::any_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && r.foe == alone.s.foe; });
+        const Push& p = alone.u.all() >= kDue || !both ? alone : both;
+        int32_t cell = seat(n);
+        if (!p) t += " says no: it has no army at a front with our enemy.";
+        else if (busy) t += " says that it is attacking already.";
+        else {
+            cell = p.s.place;
+            const bool ifWe = p.with != 0;
+            if (p.u.all() < kDue) t += " says no. " + upper(beside(cell)) + " " + because(p, false) + ".";
+            else if (!set(p, std::max(a.by / 24 * 24 + 7, (hour / 24 + (p.s.settled ? kQuietLead : kQuickLead)) * 24 + 7), p.with, ifWe)) t += " says no: it can miss no army for it.";
+            else {
+                Resolve& r = resolves.back();
+                r.asked = p.p.asked;
+                t += std::string(ifWe ? " says yes, if we go too: " : " says yes: ") + "it attacks " + beside(cell) + " on " + dateOf(r.hour / 24) + (r.hour > a.by + 36 ? ", and cannot be ready sooner" : "") + ". " + upper(because(p, true)) + ".";
+            }
+        }
+        a.said = t;
+        say(Event::Word, n, cell, 2, t, true).other = player;
+    }
+}
+
+// The day has come. One that goes only with us waits for us some days, and then does not go.
+bool Campaign::goesNow(Resolve& r) {
+    if (hour < r.hour) return false;
+    if (r.onlyWith && player && !attacking(player, r.foe)) {
+        if (hour < r.hour + kWaits) { if (!r.waited) r.waited = true, say(Event::Word, r.nation, r.place, 2, city(r.nation) + " is ready to attack " + beside(r.place) + " and waits for us, until " + dateOf((r.hour + kWaits) / 24) + ".", true).other = player; return false; }
+        return false;
+    }
+    return true;
+}
+bool Campaign::waitedLong(const Resolve& r) const { return r.onlyWith && r.begun < 0 && hour >= r.hour + kWaits; }
+}  // namespace campaign

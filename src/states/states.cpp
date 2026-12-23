@@ -43,9 +43,10 @@ int log2of(int64_t a, int64_t b) {
 // Whether an army can march and has summer enough before it, tenths: 10 points when the ground is dry and fourteen weeks are left to the autumn mud, 15 off in winter.
 // The ground dries from the middle of February to the end of April, in the middle of Europe. Ours.
 constexpr int kStands = 300;                                    // days from its last gain on, after which a war that stands still presses its government: a point for each twenty days, twenty at most. Ours
+constexpr int kThaw = 45, kDry = 115, kMud = 280;               // days of the year
 int summer(int day) {
     const calendar::Date d = calendar::dateOf(day);
-    const int now = day - calendar::dayOf(d.year, 1, 1), thaw = 45, dry = 115, mud = 280;
+    const int now = day - calendar::dayOf(d.year, 1, 1), thaw = kThaw, dry = kDry, mud = kMud;
     if (now < thaw || now > mud) return -150;
     if (now < dry) return -150 + 250 * (now - thaw) / (dry - thaw);
     return std::min(100, 250 * (mud - now) / 98 - 150);
@@ -508,8 +509,8 @@ Urge States::urge(int r) const {
     u.aim = a.aim * 10;
     const Outlook& o = last_.outlook[a.power];
     bool open_ = false;                                         // an offensive its staff has weighed
-    if (a.what == Row::Claim || a.what == Row::Strike) {
-        const int q = a.what == Row::Claim ? a.about[0] : data->on(a.about[0]), t = data->questions[size_t(q)].target;
+    if (a.what == Row::Claim) {
+        const int q = a.about[0], t = data->questions[size_t(q)].target;
         // Its want: the thing itself, half as strong when it is only reasoned about; what it has claimed aloud before; currency running out; and the others catching up.
         u.want = data->questions[size_t(q)].want * 5 + (crises_[size_t(q)].stage == Dropped ? 80 : 0) + std::clamp((8 - int(me.purse)) * 12, 0, 80);
         int catching = 0;
@@ -519,22 +520,20 @@ Urge States::urge(int r) const {
             alone &= p == t || !vouched(p, q, a.power);
         }
         u.want += std::clamp(catching * 3, 0, 80);
-        int last = begins_;                                     // and impatience, which grows from one gain to the next
-        for (auto& c : crises_) if (c.claimant == a.power && (c.stage == Settled || c.stage == Taken)) last = std::max(last, c.moved);
+        const int last = gained(a.power);                       // and impatience, which grows from one gain to the next
         u.want += std::min(100, data->powers[size_t(a.power)].haste * 10 * (last_.day - last) / 365);
         u.chance = (alone ? 40 : 0) + (t >= 0 && last_.side[t].foes ? std::min(400, last_.side[t].lost * 6 / 10 + (last_.side[t].capital ? 0 : 60)) : 0);
         u.fear = heeds(a.power, risk(a.power, q, true));
         Bits whole = 0;                                         // the war without which nobody would do this
         for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int p : {int(f.a), int(f.b)}) if (p >= 0 && p != a.power && (f.a == a.power || f.b == a.power)) whole |= bit(p);
         u.unready = unready(a.power, q, whole);
-        if (a.what == Row::Strike) whole = bit(t);
         if (o.foe >= 0 && (whole & bit(o.foe))) {
             // Against somebody it is at war with there is no calendar but the seasons. What counts is what its staff says: the odds that way, and that the other way is not better;
             // the state of its own divisions; the summer that is left; and whether the odds will be better or worse in five months.
-            const int odds = a.what == Row::Claim ? o.around : o.through, other = a.what == Row::Claim ? o.through : o.around;
+            const int odds = o.around, other = o.through;
             open_ = true;
             u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day);
-            u.time += std::clamp((last_.day - last - kStands) / 2, 0, 200);          // a war in which nothing happens is one that the blockade wins
+            u.time += pressure(last);
         }
         // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
         // still fights: whoever took Norway in April could go west in May.
@@ -558,11 +557,44 @@ Urge States::urge(int r) const {
     u.leaning = int(int64_t(120) * share / 1000 * share / 1000 * std::max(0, 274 - away) / 274 * leaning / 100);
     return u;
 }
-// An offensive at somebody its state is at war with, straight or through others, that its staff has weighed.
+int States::pressure(int last) const { return std::clamp((last_.day - last - kStands) / 2, 0, 200); }          // a war in which nothing happens is one that the blockade wins
+int States::gained(int p) const {
+    int last = begins_;
+    for (auto& c : crises_) if (c.claimant == p && (c.stage == Settled || c.stage == Taken)) last = std::max(last, c.moved);
+    return last;
+}
+// An attack on somebody it is at war with, over a border or a front they share. The same sum for every government; what differs is its row in powers.tsv.
+Urge States::offensive(const Push& a) const {
+    Urge u;
+    const Power& me = data->powers[size_t(a.by)];
+    const Side& own = last_.side[a.by];
+    const int last = gained(a.by);
+    u.aim = me.attack * 10;
+    u.want = data->questions[size_t(data->on(a.foe))].want * 5 + std::min(100, me.haste * 10 * (last_.day - last) / 365) + std::clamp((8 - int(own.purse)) * 12, 0, 80);
+    int catching = 0;
+    for (int p = 0; p < int(data->powers.size()); ++p) if ((own.foes & bit(p)) && !last_.side[p].beaten && data->powers[size_t(p)].weight + last_.side[p].day30 > own.day30 / 2) catching = std::max(catching, pace(p) - 100);
+    u.want += std::clamp(catching * 3, 0, 80) + a.own + a.relief + a.claim + a.asked;
+    const int odds = a.odds;                                    // who is told little of a risk hears little of bad odds
+    u.chance = odds < 0 ? std::max(-400, 2 * odds) * me.bold / 10 : std::min(300, 2 * odds);
+    u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / 5;
+    u.burden = a.stormed + a.elsewhere + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
+    u.time = -std::clamp(int(a.time), -80, 80) + std::clamp(int(a.window), 0, 150);
+    int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
+    for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || (last_.side[p].foes & bit(a.foe))) ours += data->powers[size_t(p)].weight; else if (own.foes & bit(p)) theirs += data->powers[size_t(p)].weight; }
+    if (theirs > ours) u.time += pressure(last);
+    u.ground = summer(last_.day);
+    if (u.ground < 0 && u.ground > -150) {                      // a short way needs no whole summer, once the ground is dry
+        const calendar::Date d = calendar::dateOf(last_.day);
+        const int now = last_.day - calendar::dayOf(d.year, 1, 1);
+        if (now >= kDry && kMud - now >= 14 + 3 * a.needs) u.ground = 0;
+    }
+    return u;
+}
+bool States::dares(int p, int foe, int urge) const { return int(roll(p, 700 + foe, last_.day - begins_) % 1000000) < between(kWeekly, urge); }
+// An offensive at somebody its state is at war with, through others, that its staff has weighed.
 bool States::aims(const Row& a) const {
     const int foe = last_.outlook[a.power].foe;
     if (foe < 0) return false;
-    if (a.what == Row::Strike) return a.about[0] == foe;
     return a.what == Row::Claim && std::any_of(a.needs.begin(), a.needs.end(), [&](const Fact& f) { return f.kind == Fact::War && !f.no && ((f.a == a.power && f.b == foe) || (f.b == a.power && f.a == foe)); });
 }
 void States::row(int r) {
@@ -573,7 +605,6 @@ void States::row(int r) {
     }
     int& asked = asked_[size_t(r)];
     if (last_.side[a.power].beaten || last_.day < wait_[size_t(r)]) return;
-    if (a.what == Row::Strike && (a.power == player || last_.outlook[a.power].foe != a.about[0])) { asked_[size_t(r)] = -1; return; }       // the player gives his armies their orders himself; and only where a staff has weighed it
     if (asked >= 0) {                                           // it is being prepared; if nobody says no, it is done
         if (!holds(a.needs, last_)) {                           // the world has gone on; who has begun it himself is told so
             if (a.power == player && signed_for_[size_t(r)] == 2) act(What::Told, player, -1, -1, -1, "Overtaken by events, nothing comes of it: " + a.text);
@@ -584,7 +615,7 @@ void States::row(int r) {
     if (a.what == Row::Claim) {
         const Crisis& c = crises_[size_t(a.about[0])];
         if ((c.stage != Quiet && c.stage != Dropped) || last_.day < c.from) return;
-    } else if (done_[size_t(r)] >= 0 && a.what != Row::Strike) return;
+    } else if (done_[size_t(r)] >= 0) return;
     if (aims(a) && last_.outlook[a.power].busy) return;         // one attack on the same enemy at a time, whichever way
     const bool back = again_[size_t(r)] && holds(a.needs, last_);        // put off to this day, and that was promised
     again_[size_t(r)] = 0;
@@ -601,7 +632,7 @@ std::vector<int> States::may() const {
     std::vector<int> l;
     if (player >= 0 && !last_.side[player].beaten) for (size_t i = 0; i < data->acts.size(); ++i) {
         const Row& a = data->acts[i];
-        if (a.power != player || a.told || a.what == Row::Strike || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
+        if (a.power != player || a.told || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
         if (a.what == Row::Claim) { if (const Crisis& c = crises_[size_t(a.about[0])]; data->questions[size_t(a.about[0])].form == Question::Attack || (c.stage != Quiet && c.stage != Dropped)) continue; } else if (done_[i] >= 0) continue;
         l.push_back(int(i));
     }
@@ -646,7 +677,6 @@ void States::carry(int r) {
         for (int p = 0; p < int(data->powers.size()); ++p) if (p != a.power && p != x && (last_.side[p].foes & last_.side[x].foes & ~bit(a.power)) && promised(p, x, -1) >= 12) war(a.power, p, -1, who + " is at war with " + the(p) + " as well");
         break;
     }
-    case Row::Strike: act(What::Offensive, a.power, a.about[0], -1, r, a.text); break;
     case Row::Choose:
         if (const int o = picks_[size_t(r)] >= 0 ? picks_[size_t(r)] : would(r); o >= 0) {
             const Offer& f = data->offers[size_t(o)];
@@ -766,7 +796,7 @@ void States::answer(int r, Reply reply, int days) {
 }
 std::vector<States::Paper> States::prepares(int p) const {
     std::vector<Paper> out;
-    for (size_t i = 0; i < asked_.size(); ++i) if (asked_[i] >= 0 && data->acts[i].power == p && (data->acts[i].what == Row::Claim || data->acts[i].what == Row::Strike)) out.push_back({int(i), asked_[i]});
+    for (size_t i = 0; i < asked_.size(); ++i) if (asked_[i] >= 0 && data->acts[i].power == p && data->acts[i].what == Row::Claim) out.push_back({int(i), asked_[i]});
     return out;
 }
 std::vector<States::Paper> States::asks() const {

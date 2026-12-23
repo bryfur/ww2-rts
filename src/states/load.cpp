@@ -100,7 +100,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     if (!open("powers.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Power p;
-        p.id = t.at(i, "id"), p.name = t.at(i, "name"), p.will = t.number(i, "will"), p.abroad = t.number(i, "abroad"), p.dread = t.number(i, "dread"), p.weight = t.number(i, "weight") * 10, p.sees = t.number(i, "sees"), p.bold = t.number(i, "bold"), p.haste = t.number(i, "haste");
+        p.id = t.at(i, "id"), p.name = t.at(i, "name"), p.will = t.number(i, "will"), p.abroad = t.number(i, "abroad"), p.dread = t.number(i, "dread"), p.weight = t.number(i, "weight") * 10, p.sees = t.number(i, "sees"), p.bold = t.number(i, "bold"), p.haste = t.number(i, "haste"), p.attack = t.number(i, "attack");
         d.powers.push_back(p);
     }
     if (d.powers.size() > size_t(kPowers)) { error = "more powers than there is room for"; return false; }
@@ -137,7 +137,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
         Row r;
         const std::string what = t.at(i, "do");
-        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"own", Row::Mark}, {"dated", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"strike", Row::Strike}, {"choose", Row::Choose}};
+        static const std::map<std::string, Row::Do> does = {{"mark", Row::Mark}, {"deed", Row::Mark}, {"own", Row::Mark}, {"dated", Row::Mark}, {"claim", Row::Claim}, {"vouch", Row::Vouch}, {"join", Row::Join}, {"choose", Row::Choose}};
         r.id = t.at(i, "id"), r.text = t.at(i, "text"), r.power = d.power(t.at(i, "power")), r.size = t.number(i, "size"), r.aim = t.number(i, "aim"), r.lead = t.number(i, "lead"), r.desk = t.number(i, "desk"), r.told = what == "deed", r.own = what == "own", r.dated = what == "dated";
         if (r.told && r.lead) return fail(i, "a deed has no lead: nobody is asked about it");
         if (r.power < 0 || !does.count(what) || d.row(r.id) >= 0 || !month(t.at(i, "month"), r.month)) return fail(i, "power, deed or month, or an id that is there twice");

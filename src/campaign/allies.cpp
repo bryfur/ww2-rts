@@ -660,6 +660,12 @@ int Campaign::beside(const Overseas& f) const {
     for (int i : under_[size_t(f.hq)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.train == Rail::None && ground->apart(u.cell, q.cell) <= 14) own += power(u, true), heart += float(u.cohesion), ++count;
     if (count < 2 || heart / float(count) < 600) return -1;
     int best = -1;
+    // Its government has resolved an attack of its own there (offensive.cpp): the place that was chosen, then the next great one within reach.
+    for (auto& r : resolves) if (r.nation == f.nation && r.row < 0 && r.begun >= 0) {
+        if (r.place >= 0 && enemies(f.nation, owner[size_t(r.place)]) && ground->apart(r.place, q.cell) <= 25) return r.place;
+        for (auto& t : ground->cities) if (t.people >= 30 && enemies(f.nation, owner[size_t(t.cell)]) && ground->apart(t.cell, q.cell) <= 25 && ground->byLand(t.cell, q.cell) && (best < 0 || t.cell == f.goal || (best != f.goal && ground->metres(t.cell, q.cell) < ground->metres(best, q.cell)))) best = t.cell;
+        if (best >= 0) return best;
+    }
     for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& o = hqs[h]; o.nation == f.host && o.level <= 2 && o.cell >= 0 && ground->apart(o.cell, q.cell) <= 12 && !under_[h].empty()) {
         const int goal = o.phase == Hq::Goes ? o.running.objective : !o.phase && o.stance == Stance::Attack && o.plan == Hq::Drive ? o.objective : -1;
         if (goal < 0 || !enemies(f.nation, owner[size_t(goal)]) || ground->apart(goal, q.cell) > 25 || own < 1.3f * expected(f.nation, q.cell, 6)) continue;

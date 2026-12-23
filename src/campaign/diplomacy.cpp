@@ -137,6 +137,18 @@ CountryPage country(const Campaign& c, uint8_t n) {
         l.back().text = upper(l.back().text);
         part(foes.empty() ? "Fights for" : "At war", l);
     }
+    // What our staff or an ally's says of an attack, offensive.cpp. Of anybody else's we know nothing.
+    if (!gone && c.war(n) && c.friends(c.player, n)) {
+        std::vector<Line> l;
+        for (auto& r : c.resolves) if (r.nation == n && r.row < 0 && c.enemies(c.player, r.foe)) l.push_back({std::string(r.begun >= 0 ? "It attacks " : "It means to attack ") + (r.begun >= 0 ? s.us(c.cabinets.power[r.foe]) : c.beside(r.place) + " about " + shortDay(r.hour / 24)) + (r.onlyWith && r.begun < 0 ? ", if we go too." : "."), 1});
+        if (l.empty()) if (const auto push = c.offensive(n)) {
+            const std::string why = c.because(push, push.u.all() >= 500), where = c.beside(push.s.place);
+            if (push.u.all() >= 500) l.push_back({own ? "We could attack " + where + ". " + c.mine(why) + "." : "It thinks of an attack " + where + ": " + why + ".", 1});
+            else l.push_back({own ? "Our staff advises against it. " + upper(where) + " " + c.mine(why).replace(0, 1, 1, char(std::tolower(static_cast<unsigned char>(c.mine(why)[0])))) + "." : "It does not think of one. " + upper(where) + " " + why + ".", 0});
+        }
+        for (auto& a : c.appeals) if (a.ally == n && !a.said.empty() && c.hour < a.again) l.push_back({"On " + shortDay(a.heard / 24) + " " + a.said, 0});
+        part("An attack", l);
+    }
     part("Army", {{armyOf(c, s, n, p)}});
     return page;
 }
@@ -185,7 +197,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     // Acts of our own that are about this country.
     const auto& d = *c.cabinets.data;
     const auto all = could(c);
-    for (auto& k : all) for (const char* what : {"more:", "place:"}) if (const std::string his = what + d.powers[size_t(p)].id; k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
+    for (auto& k : all) for (const char* what : {"more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
     for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
         const auto& a = d.acts[size_t(r)];
         bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;

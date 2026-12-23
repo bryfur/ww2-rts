@@ -1,7 +1,6 @@
 # What a power may come to by itself. Every week the chance follows from the sum of its urge (docs/prewar.md, section 5.2): at 60 a half, at 50 one in eight, at 40 one in fifty.
 # do      mark: it happens and is a fact, no more. deed: a crime of the state. It comes on the day of its `from:`, in every world in which that state exists: no urge, no chance, nobody orders, hastens or prevents it, no player is ever asked (docs/countries.md, section 3). dated: comes on the day of its `from:` like a deed, and is none (a war outside the map). own: only a player who leads this state can take it up. claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
 #         power that is at war already. choose: weighs the offers of offers.tsv that name this row, and takes one
-#         strike: its armies go over to the attack on a power it is at war with, over the border they share
 # against  of a word: against whom it holds; empty: anybody
 # needs   what must be so. Facts, all of them, separated by commas; ! before one: not. Words: the id of a row or an offer that came true; open: tried: (it was open, and is not now) settled: held: fought: dropped: QUESTION; war:A-B; war:A; beaten:A;
 #         losing:A (a third of its army or its capital lost); lost:A-40 (per cent of its army); broken:A (it broke a signed agreement); word:A-B; level:A-2 (called up in part, 3: in full); short:A (currency for three months or

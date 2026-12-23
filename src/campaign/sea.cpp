@@ -239,7 +239,7 @@ Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int 
         if (!r.ok && !later) { ++all.refused, all.no = r.no; continue; }
         const uint8_t n = units[size_t(i)].nation;
         int used = 0;
-        for (auto& o : sea.voyages) if (o.what.nation == n) used += o.ships * 3500;
+        for (auto& o : sea.voyages) if (o.what.nation == n && !(o.leg == navy::Voyage::Gathering && std::find(list.begin(), list.end(), o.what.cargo) != list.end())) used += o.ships * 3500;       // whoever is told another harbour gives his ships back first
         if (later || used + tons + r.tons > sea.book->lift[n]) {
             // The next round begins when the first ships are home: there and back again, once more for each round.
             if (!all.go && !all.wait) round = 1;

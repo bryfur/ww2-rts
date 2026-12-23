@@ -536,8 +536,10 @@ void States::row(int r) {
     int& asked = asked_[size_t(r)];
     if (last_.side[a.power].beaten || last_.day < wait_[size_t(r)]) return;
     if (asked >= 0) {                                           // it is being prepared; if nobody says no, it is done
-        if (!holds(a.needs, last_)) asked = -1;
-        else if (last_.day >= asked) asked = -1, carry(r);
+        if (!holds(a.needs, last_)) {                           // the world has gone on; who has begun it himself is told so
+            if (a.power == player && signed_for_[size_t(r)] == 2) act(What::Told, player, -1, -1, -1, "Overtaken by events, nothing comes of it: " + a.text);
+            asked = -1;
+        } else if (last_.day >= asked) asked = -1, carry(r);
         return;
     }
     if (a.what == Row::Claim) {
@@ -568,7 +570,7 @@ std::vector<int> States::may() const {
 bool States::undertake(int r) {
     const auto l = may();
     if (std::find(l.begin(), l.end(), r) == l.end()) return false;
-    asked_[size_t(r)] = last_.day + leadOf(r), wait_[size_t(r)] = 0, signed_for_[size_t(r)] = 2, picks_[size_t(r)] = -1;
+    asked_[size_t(r)] = last_.day + leadOf(r), wait_[size_t(r)] = 0, again_[size_t(r)] = 0, signed_for_[size_t(r)] = 2, picks_[size_t(r)] = -1;
     return true;
 }
 std::vector<std::pair<int, uint8_t>> States::steps() const {

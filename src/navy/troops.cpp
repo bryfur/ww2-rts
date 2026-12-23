@@ -93,9 +93,9 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage
     const int has = book->lift[l.nation];
     r.most = has / r.tons;
     if (!r.most) return r.no = "there is not so much shipping", r;
-    if (used + r.tons > has) return r.no = "the ships are on other voyages", r;
     if (like) r.risk = like->risk, r.men = like->men;
     else risk(l, r, s);
+    if (used + r.tons > has) return r.no = "the ships are on other voyages", r;      // it goes later, and then at this risk
     r.ok = true;
     return r;
 }

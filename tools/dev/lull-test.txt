@@ -41,8 +41,7 @@ click @raid:company
 expect raid ordered: .*a company
 wait 0.5
 shot lull4
-try @lull:done
-key space
+# the clock ran when they asked, and runs on once the raid is signed
 meet @pool:staffs
 click @pool:staffs
 meet @found:read

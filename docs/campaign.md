@@ -190,6 +190,30 @@ Where enemies lie next to each other and nobody attacks, `patrols.cpp` takes a f
 times as many on the first day in a square of the enemy's zone. The first number is fitted to the Saar in September and October 1939 (about 2,000 French, 666 Germans with the missing); the others are ours. By
 18 October the French lose 1,400 to 1,960 and the Germans in the west 310 to 430 in three wars. It tires nobody and opens no battle.
 
+### What an army does while its front is quiet (`quiet.cpp`, `src/ui/lull.cpp`)
+
+Runs only where `Campaign::calms` is set (`setCalm()`), which a game with a player does; every other war has the bytes it had. Then it holds for all countries at war: the player says it for his armies (`tell(army, Duty)`), the others' staffs by `judge()`, once a week, from what they know of themselves.
+An army is quiet when nobody of it has fought or attacked for five days; when it is over so is the order, and he is asked anew.
+
+| `Duty` | Works a day, of 1000 | Tires a day, in the line / behind | What else |
+|---|---|---|---|
+| Usual: nobody has said anything | 3, up to 300 | 3 / 1 | |
+| Dig | 11, up to 1000 | 4 / 2 | |
+| Train | 1.5, up to 200 | -2 / -2 | (700 - experience) / 100 points a day, 0.8 of it in the line and 1.2 behind it; in the line a third of its men are away, back within a day of an attack; takes shells |
+| Patrol | 2.5, up to 200 | 5 / 1 | `Unit::nose` to 1000 in two weeks, half a point of experience a day up to 560; 0.006 of a thousand men an hour of daylight more, 0.003 for whoever is visited |
+| Rest | 1, up to 200 | -12 / -20 | a tenth away on leave; men from the depots also in the line |
+
+- **Works** (`earth`, `made(square, nation)`) belong to the square and to whoever holds it for the same side; the enemy who takes it has nothing of them. A division builds on its own square and, at half the pace, on two beside it where nobody lies. Finished they add 1.6 to a defender's ground (`kField`; men dug in 0.5, concrete of peace 2), hold up whoever enters for 25 hours,
+  and a division that comes into them is dug in as far as they are ready. January and February: half the pace. Where concrete stands: half. In a battle of companies some companies get posts that stand 80 mm, and wire.
+- **Weary**: half of it is off the most cohesion a division can have. Two more a day in the line in January and February.
+- **`nose`**: what its patrols know. Attacking they open up to half of what the ground, digging, works and concrete give the defender, half as much where the defender's own patrols are as good, and find the ways through wire and mines.
+- **What is seen** of a division that lies still opposite one that lies still (`dim()`): with patrols nearly all of it within two days and its name in a few; without, what stands next door in some days, a name in a month, and that somebody has marched off about a week late. Whoever marches, fights or faces somebody who does sees as before.
+- **A raid** (`considerForay()`, `foray()`): 120 men, or 700 with guns; goes at four in the morning from the best division within two squares. Odds: 50 %, and by its patrols, experience and heart, his works, concrete, patrols and river, and a quarter less for two weeks where somebody has been before. Prisoners name their division, its strength and kind; of what lies within 50 km behind them they know half,
+  not all of it right; of an attack that is being prepared (`looming()`: deployments and orders as they really are) 6 or 8 in 10, the day within a third. The staff that weighs a raid knows only what we know.
+- **Unasked** patrols report a thin place in the line opposite (from our reports, so it may be wrong), a division that has gone, and engines at night: true ones with a chance of up to a tenth a day and division, false ones once in some years and division.
+- **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, plays `lull`.
+- In the save its part begins with a 5, between armies' and waits'.
+
 ## Agreement with the company battle
 
 The theatre's rules and the battle's share the thresholds above and one battle: `test_campaign` fights 4th Panzer Division

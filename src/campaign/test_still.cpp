@@ -55,7 +55,7 @@ int main(int argc, char** argv) {
         Campaign base = begin("France");
         run(base, 9);
         const uint8_t fr = base.player, de = id(base, "Germany");
-        printf("%-7s | works heart skill nose named | German attack on Metz and Saverne, ten days: French men, German men, squares lost | French attack on Saarbruecken and Zweibruecken: French men, German men, squares won\n", "");
+        printf("%-7s | works heart skill nose named | German attack on Metz and Strasbourg, ten days: French men, German men, squares lost | French attack on Saarbruecken and Kaiserslautern, eighteen days: French men, German men, squares won\n", "");
         const int only = argc > 3 ? atoi(argv[3]) : -1, seeds = argc > 4 ? atoi(argv[4]) : 3;
         for (int d = 0; d < 5; ++d) if (only < 0 || d == only) {
             Campaign c = base;
@@ -63,7 +63,7 @@ int main(int argc, char** argv) {
             Campaign::Calm k;
             for (int h : armies(c, fr)) if (const auto q = c.calm(h); q.faced) k.divisions += q.faced, k.made += q.made * q.faced, k.heart += q.heart * q.faced, k.skill += q.skill * q.faced, k.nose += q.nose * q.faced, k.named += q.named, k.foes += q.foes;
             printf("%-7s | %5d %5d %5d %4d %2d/%2d |", kName[d], k.made / k.divisions, k.heart / k.divisions, k.skill / k.divisions, k.nose / k.divisions, k.named, k.foes);
-            if (d && argc > 5) {                                // the same positions and the same Germans for all: what his men have become, laid upon the war in which they did nothing
+            if (d && argc > 5 && std::string(argv[5]) == "same") {                                // the same positions and the same Germans for all: what his men have become, laid upon the war in which they did nothing
                 Campaign same = base;
                 run(same, weeks * 7);
                 for (size_t i = 0; i < same.units.size() && i < c.units.size(); ++i) if (Unit &u = same.units[i], &v = c.units[i]; u.nation == fr && u.id == v.id && !u.gone_() && !v.gone_()) u.experience = v.experience, u.cohesion = v.cohesion, u.weary = v.weary, u.away = v.away, u.nose = v.nose, u.men = v.men, u.ammo = v.ammo;
@@ -72,7 +72,38 @@ int main(int argc, char** argv) {
                 std::sort(same.earth.begin(), same.earth.end(), [](auto& a, auto& b) { return a.cell < b.cell; });
                 c = std::move(same);
             }
-            for (int way = 0; way < 2; ++way) {
+            // Local: divisions that lie alone in the line, eight of them, each in a war of its own attacked by the same two divisions of the other side, brought beside it for that. Hours until it
+            // gives way, ten days at most, and the men of both sides. way 1: five of his, as eight weeks have made them, at one German.
+            for (int way = 0; way < 2 && argc > 6 && std::string(argv[6]) == "local"; ++way) {
+                const uint8_t by = way ? fr : de, of = way ? de : fr;
+                auto fine = [&](const Unit& u) { return c.still(u) && c.types[size_t(u.type)].kind == Type::Infantry && !c.types[size_t(u.type)].local && u.men * 10 > u.start * 9; };
+                std::vector<int> targets, three;
+                for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& v = c.units[i]; v.nation == of && fine(v) && c.at(v.cell).size() == 1 && c.faced(v) && (v.hq >= 0) && c.hqs[size_t(c.ends(v.hq))].nation == of) { bool open = false; for (int k = 0; k < 8; k += 2) if (const int q = c.ground->step(v.cell, k); q >= 0 && c.ground->land[size_t(q)] && c.enemies(of, c.owner[size_t(q)]) && !(c.ground->great[size_t(v.cell)] >> k & 1)) open = true; if (open) targets.push_back(int(i)); }
+                for (size_t i = 0; i < c.units.size() && three.size() < (way ? 5 : 2); ++i) if (const Unit& u = c.units[i]; u.nation == by && fine(u) && c.faced(u) == bool(way) && (way ? u.experience > 420 : u.id.find("inf") != std::string::npos || u.experience > 480)) three.push_back(int(i));
+                double hours_ = 0, own = 0, his = 0, away = 0;
+                int n = 0;
+                for (int t : targets) for (int seed = 1; seed <= 4 && n < 8 * 4; ++seed, ++n) {
+                    Campaign w = c;
+                    w.seed = uint64_t(seed);
+                    w.units.reserve(w.units.size() + 400);                       // so that this stays where it is
+                    Unit& v = w.units[size_t(t)];
+                    int from = -1;
+                    for (int k = 0; k < 8 && from < 0; k += 2) if (const int q = w.ground->step(v.cell, k); q >= 0 && w.ground->land[size_t(q)] && w.enemies(of, w.owner[size_t(q)]) && !(w.ground->great[size_t(v.cell)] >> k & 1)) from = q;
+                    const int cell = v.cell;
+                    if (seed == 1 && std::getenv("FIGHTS")) printf("\n      %s at %s: made %d fort %d dug %d skill %d heart %d men %d shield %.2f, before it %s", v.name.c_str(), c.place(cell).c_str(), c.made(cell, of), c.fort(cell), v.dug, v.experience, v.cohesion, v.men, c.shield(c.units[size_t(t)]), c.units[size_t(three[0])].name.c_str());
+                    for (int u_ : three) { Unit& u = w.units[size_t(u_)]; u.cell = from, u.next = -1, u.path.clear(), u.post = -1, u.held = true, u.told = true, u.mission = Mission::Attack, u.target = cell, u.nextTarget = -1, u.assault = cell; if (!way) u.experience = 520, u.cohesion = 980, u.men = u.start, u.dug = 0; }
+                    int men[2] = {0, v.men}, h = 0;
+                    for (int u_ : three) men[0] += w.units[size_t(u_)].men;
+                    while (h < 240 && v.cell == cell && !v.gone_()) { w.step(), ++h; for (int u_ : three) if (Unit& u = w.units[size_t(u_)]; u.cell == from && u.assault < 0 && u.cohesion > 700) u.assault = cell; }
+                    int left = 0;
+                    for (int u_ : three) left += w.units[size_t(u_)].men;
+                    hours_ += h; if (std::getenv("FIGHTS")) printf(" %d", h);
+                    own += men[1] - v.men, his += men[0] - left, away += v.cell != cell || v.gone_();
+                }
+                n = std::max(1, n);
+                printf(" %s: gives way in %3.0f %% of %d, after %4.0f hours; it loses %5.0f, they %5.0f |", way ? "five of ours at a German" : "two Germans at one of ours", 100 * away / n, n, hours_ / n, own / n, his / n), fflush(stdout);
+            }
+            for (int way = 0; way < 2 && !(argc > 6 && std::string(argv[6]) == "local"); ++way) {
                 double own = 0, his = 0, land = 0;
                 std::string each;
                 for (uint64_t seed = 1; seed <= uint64_t(seeds); ++seed) {
@@ -93,7 +124,7 @@ int main(int argc, char** argv) {
                     const int left0 = a.hour;
                     a.player = fr;                               // the others of his armies hold what they have, as if he were not there
                     std::map<int, int> first;
-                    for (int n = 0; n < 240; ++n) {
+                    for (int n = 0; n < (way ? 18 : 10) * 24; ++n) {
                         a.step();
                         if (seed <= 2 && std::getenv("FIGHTS")) for (auto& u : a.units) if (u.inField() && u.assault >= 0 && !first[u.assault]++) for (int j : a.at(u.assault)) { const Unit& v = a.units[size_t(j)]; if (a.enemies(u.nation, v.nation)) printf("\n      +%3d h %s against %s, made %d fort %d dug %d skill %d heart %d men %d", a.hour - left0, u.name.c_str(), v.name.c_str(), a.made(v.cell, v.nation), a.fort(v.cell), v.dug, v.experience, v.cohesion, v.men); }
                     }
@@ -106,6 +137,112 @@ int main(int argc, char** argv) {
             printf("\n"), fflush(stdout);
         }
         return 0;
+    }
+    // ---- The rules
+    Campaign base = begin("France");
+    {
+        Campaign c = base;
+        c.setCalm(false), run(c, 20);
+        bool any = !c.earth.empty();
+        for (auto& u : c.units) any |= u.weary || u.away || u.nose;
+        for (auto& e : c.events) any |= e.what == Event::Line;
+        for (auto& h : c.hqs) any |= h.duty != Duty::Usual || h.week.hour >= 0;
+        check(!any, "without the switch nothing of it is there after twenty days", any);
+    }
+    run(base, 12);
+    const uint8_t fr = base.player, de = id(base, "Germany");
+    int asked = 0;
+    for (int h : armies(base, fr)) asked += base.hqs[size_t(h)].wish == Hq::Idle;
+    check(asked >= 5, "twelve days into the war armies on quiet fronts ask what to do", asked);
+    struct Now { double made = 0, skill = 0, weary = 0, away = 0, named = 0, foes = 0, lost = 0, still = 0; };
+    auto look = [&](const Campaign& c) { Now r; double n = 0; for (int h : armies(c, fr)) { const auto k = c.calm(h); if (k.faced < 2) continue; ++n, r.made += k.made, r.skill += k.skill, r.weary += k.weary, r.away += k.away, r.named += k.named, r.foes += k.foes; } r.made /= n, r.skill /= n, r.weary /= n, r.away /= n, r.lost = c.nations[fr].dead; return r; };
+    std::vector<Campaign> after;
+    std::vector<Now> are;
+    for (int d = 0; d < 5; ++d) {
+        Campaign c = base;
+        for (int n = 0; n < 42; ++n) { run(c, 1); for (int h : armies(c, fr)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty(d)), c.nod(h); }
+        are.push_back(look(c)), after.push_back(std::move(c));
+    }
+    check(are[1].made > 2.5 * are[0].made && are[1].made > 3 * are[2].made, "who digs has works after six weeks, thousandths", are[1].made);
+    check(are[2].skill > are[0].skill + 25 && are[1].skill < are[0].skill + 10, "who trains knows more", are[2].skill - are[0].skill);
+    check(are[2].away > 100 && are[1].away < 1, "and has men behind the line for it, thousandths", are[2].away);
+    check(are[3].named > 1.15 * are[0].named, "who patrols knows more of them by name: divisions", are[3].named);
+    check(are[3].lost > are[0].lost + 100, "and pays for it: men more than who does nothing", are[3].lost - are[0].lost);
+    check(are[4].weary < are[0].weary / 2 && are[3].weary > are[0].weary, "who rests is fresh, who patrols is tired: thousandths", are[3].weary);
+    int chose = 0;
+    for (int h : armies(after[0], de)) chose += after[0].hqs[size_t(h)].duty != Duty::Usual;
+    check(chose >= 3, "the enemy's staffs do the same by their own judgement: armies", chose);
+    int words_ = 0;
+    for (auto& e : after[1].events) words_ += e.what == Event::Line && e.text.find("digs: field works") != std::string::npos;
+    check(words_ >= 10, "once a week a sentence for each army", words_);
+    {                                                           // a raid
+        Campaign c = after[3];
+        int won = 0, went = 0, named = 0, off = 0;
+        const int32_t dead = c.nations[fr].dead;
+        for (int n = 0; n < 14; ++n) {
+            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; went < 12 && u.nation == de && c.still(u) && c.faced(u)) if (const auto v = c.foray(u.cell, went % 2)) {
+                ++went;
+                check(!c.considerForay(v.cell, false) || c.considerForay(v.cell, false).unit != v.unit, "whoever goes tonight is not sent twice, odds", v.odds);
+            }
+            const size_t heard = c.events.size();
+            run(c, 1);
+            for (size_t k = heard; k < c.events.size(); ++k) if (const Event& e = c.events[k]; e.what == Event::Line && e.weight == 2) {
+                if (e.text.find("brought in") != std::string::npos) { ++won; for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].nation == de && c.known[fr][i].cell == c.units[i].cell && (c.known[fr][i].flags & Report::Named) && c.known[fr][i].hour == e.hour) { ++named; break; } }
+                off += e.text.find("called off") != std::string::npos;
+                if (won + off < 4) printf("      %s\n", e.text.c_str());
+            }
+        }
+        check(went >= 6 && won >= went / 4 && won < went, "raids: of so many some come off", won);
+        check(named >= won * 9 / 10, "and prisoners name their division", named);
+        check(c.nations[fr].dead > dead, "they cost men", c.nations[fr].dead - dead);
+    }
+    {                                                           // the division is taken away before the night
+        Campaign c = after[3];
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == de && c.still(u) && c.faced(u)) if (const auto v = c.foray(u.cell, false)) {
+            Unit& w = c.units[size_t(v.unit)];
+            w.target = c.hqs[size_t(c.ends(w.hq))].cell;
+            const size_t heard = c.events.size();
+            w.dug = 0, w.state = State::Withdrawing, run(c, 2);
+            bool said = false;
+            for (size_t k = heard; k < c.events.size(); ++k) said |= c.events[k].text.find("was called off") != std::string::npos;
+            check(said && c.forays.empty(), "a raid of a division that has gone is called off, and he is told", said);
+            break;
+        }
+    }
+    {                                                           // an attack that is being prepared
+        int heard[2] = {};
+        for (int real = 0; real < 2; ++real) {
+            Campaign c = after[3];
+            int cell = -1;
+            for (int h : armies(c, fr)) if (c.calm(h).faced >= 3 && cell < 0) for (auto& u : c.units) if (cell < 0 && u.nation == fr && c.still(u) && c.faced(u) && c.ends(u.hq) == h) cell = u.cell;
+            for (auto& h : c.hqs) h.warned = -1;
+            if (real) { Deployment d; d.hour = c.hour + 20 * 24, d.nation = de, d.against = 1ull << fr, d.hqs = {armies(c, de)[0]}, d.place = {cell}, c.deployments.push_back(d); }
+            const size_t was = c.events.size();
+            run(c, 14);
+            for (size_t k = was; k < c.events.size(); ++k) heard[real] += c.events[k].what == Event::Line && c.events[k].text.find("hear lorries") != std::string::npos;
+        }
+        check(heard[1] > heard[0] && heard[0] <= 1, "patrols hear an attack that is being prepared, and hardly ever one that is not", heard[1]);
+    }
+    {                                                           // his word is for quiet weeks: when the front moves it is over
+        Campaign c = after[1];
+        int army = -1;
+        for (int h : armies(c, fr)) if (c.hqs[size_t(h)].ordered && c.calm(h).faced > 1) army = h;
+        for (auto& u : c.units) if (c.ends(u.hq) == army && u.nation == fr) u.lost = 5;
+        run(c, 1);
+        check(army >= 0 && !c.hqs[size_t(army)].ordered && c.hqs[size_t(army)].duty == Duty::Usual, "when it has been fought over the order to dig is gone", 1);
+        run(c, 8);
+        check(c.hqs[size_t(army)].wish == Hq::Idle, "and it asks again when it is quiet again", 1);
+    }
+    {
+        Campaign a = after[3], b = base;
+        for (size_t i = 0; i < a.units.size() && a.forays.empty(); ++i) if (const Unit& u = a.units[i]; u.nation == de && a.still(u) && a.faced(u)) a.foray(u.cell, true);
+        check(!a.forays.empty(), "a raid is ordered when it is saved", double(a.forays.size()));
+        bool same = true;
+        for (int k = 0; k < 6; ++k) { same &= b.load(a.save()) && a.hash() == b.hash(); for (int n = 0; n < 7; ++n) a.step(), b.step(); same &= a.hash() == b.hash(); }
+        check(same, "saved and opened again it is the same war, and goes on as the same", 1);
+        auto old = a.save();
+        old[7] = 'l';
+        check(!b.load(old), "a file of the version before is refused", 1);
     }
     return failures;
 }

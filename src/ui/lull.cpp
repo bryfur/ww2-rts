@@ -15,7 +15,7 @@ static const char* const kDoes[] = {
     "A little of everything, and nothing much",
     "Dig: wire, mines and posts grow, for whoever holds this very place; nobody learns, and the men tire of it",
     "Train: divisions learn, the green ones most; in the line a third of the men are away at it, and digging all but stops",
-    "Patrol: we learn who lies opposite, how strong, and what he is up to; men are lost every night, and he wakes",
+    "Patrol: we learn who lies opposite, how strong, and what he is up to, and the ways through his wire for an attack; men are lost every night, and he wakes",
     "Rest: leave and quiet in turns; the men get their heart back, and nothing else is done"};
 static const char* const kDone[] = {"does a little of everything", "digs", "trains", "patrols", "rests"};
 
@@ -94,7 +94,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         if (q.wish == Hq::Idle) t = "Its front is quiet. Nobody has told it what to do.";
         else if (q.wish == Hq::Worn) t = "Its men have had enough of the line: rest, or they lose heart.";
         else if (q.wish == Hq::Finished) t = q.duty == Duty::Dig ? "There is hardly anything left to build here." : q.duty == Duty::Train ? "It knows what can be learnt behind a front." : "It is rested.";
-        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? "Some 5 % more works each week, half of it in the frost of January and February." : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", 100 * float(std::max(0, 700 - k.skill)) / 20 / float(500 + k.skill)) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
+        else if (t.empty()) t = q.duty == Duty::Usual ? "Digs a little, waits, and tires of it." : q.duty == Duty::Dig ? "Some 8 % more works each week, half of it in the frost of January and February." : q.duty == Duty::Train ? say("Its divisions will fight some %.1f %% better each week; less, the more they know.", float(std::max(0, 700 - k.skill)) * (k.faced * 2 > k.divisions ? 5.6f : 8.4f) / float(500 + k.skill)) : q.duty == Duty::Patrol ? "In two weeks it knows most of those who lie opposite." : say("Rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
         are.push_back(k), says.push_back(p.wrap(t, 12, inner));
         h += (20 + 14 + 24 + 14 * float(says.back().size()) + 9) * s;
     }
@@ -258,6 +258,9 @@ void Ui::drawLull(Paint& p, app::Game& g) {
     auto arrow = [&](int unit, int cell, bool dash) { if (unit >= 0 && size_t(unit) < c.units.size()) p.arrow(p.path({spot(g, c.units[size_t(unit)].cell), spot(g, cell)}), 1.8f * s, 3 * s, 11 * s, {alpha(kRed, 0.9f), kHalo, 1.4f * s, dash ? 8 * s : 0, false}); };
     for (auto& f : c.forays) if (c.units[size_t(f.unit)].nation == g.nation) arrow(f.unit, f.cell, false);
     if (raidAt_ >= 0) if (const auto v = c.considerForay(raidAt_, false)) arrow(v.unit, v.cell, true);
-    if (!found_.empty() && found_.back().cell >= 0) if (const Pixel q = p.at(spot(g, found_.back().cell)); q.ok) p.t.disc(q.x, q.y, 13 * s, alpha(kRed, 0.12f), kRed);
+    if (!found_.empty() && found_.back().cell >= 0) {
+        const double r = std::max(6e3, 13 * s * p.metresPerPixel());
+        p.stroke(p.ring(spot(g, found_.back().cell), r, r), 2.4f * s, 2.4f * s, {kRed, kHalo, 1.4f * s, 0, false});
+    }
 }
 }  // namespace ui

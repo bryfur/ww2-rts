@@ -11,8 +11,8 @@ namespace {
 constexpr int kDay = 24, kStill = 100;                          // Unit::dug from which a division counts as settled: ten hours in a place
 constexpr int kQuietDays = 5;                                   // so long nobody has moved or fought before an army calls its front quiet
 constexpr int kMost[] = {300, 1000, 200, 200, 200};             // by Duty: field works beyond which it does not build
-constexpr float kBuild[] = {2.5f, 8.0f, 1.2f, 1.2f, 0.8f};     // thousandths a day, of a division of 15,000
-constexpr int kTiresIn[] = {2, 3, -2, 5, -12}, kTiresOut[] = {1, 2, -2, 1, -20};        // in the line, and behind it
+constexpr float kBuild[] = {3.0f, 11.0f, 1.5f, 2.5f, 1.0f};     // thousandths a day, of a division of 15,000
+constexpr int kTiresIn[] = {3, 4, -2, 5, -12}, kTiresOut[] = {1, 2, -2, 1, -20};        // in the line, and behind it
 constexpr int kTeaches = 700, kTeachesPatrol = 560;             // experience beyond which there is nothing to learn so
 constexpr int kSchool = 333, kLeave = 100;                      // of a division in the line, thousandths of its men that are away
 constexpr int kCompany = 120, kBattalion = 700;                 // who goes on a raid
@@ -115,7 +115,7 @@ void Campaign::school(int i, bool winter) {
         for (int s = 0; s < 2; ++s) if (next[s] >= 0) build(next[s], 0.5f, 222 + s);
     }
     u.weary = int16_t(std::clamp(u.weary + (touched ? kTiresIn : kTiresOut)[k] + (winter && touched && d != Duty::Rest ? 2 : 0), 0, 900));
-    const float learns = d == Duty::Train ? float(kTeaches - u.experience) / 140 * (touched ? 0.6f : 1.3f) * (crew ? 0.5f : 1.0f) : d == Duty::Patrol && touched && u.experience < kTeachesPatrol ? 0.5f : 0.0f;
+    const float learns = d == Duty::Train ? float(kTeaches - u.experience) / 100 * (touched ? 0.8f : 1.2f) * (crew ? 0.5f : 1.0f) : d == Duty::Patrol && touched && u.experience < kTeachesPatrol ? 0.5f : 0.0f;
     if (learns > 0) u.experience = int16_t(u.experience + draw(learns, i, 221));
     if (d == Duty::Train && u.ammo > 400) u.ammo = int16_t(std::max(400, u.ammo - 12));       // live firing; the depots make it up as they can
     const int nose = !touched ? 0 : d == Duty::Patrol ? 1000 : 200;
@@ -174,7 +174,7 @@ void Campaign::calmly() {
         finds(int(h));
         // It asks when nobody has told it, when there is no more to be had from what it does, and when its men have had enough.
         if (q.wish != Hq::Content || (q.wished >= 0 && hour < q.wished + 10 * kDay)) continue;
-        if (!q.ordered) { if (q.wished < 0 && his) q.wish = Hq::Idle; }
+        if (!q.ordered) { if (q.wished < 0 && his && (k.faced || k.divisions >= 4)) q.wish = Hq::Idle; }
         else if (q.duty != Duty::Rest && k.weary >= 400) q.wish = Hq::Worn;
         else if ((q.duty == Duty::Dig && k.made >= 900) || (q.duty == Duty::Train && k.skill >= kTeaches - 25) || (q.duty == Duty::Rest && k.weary < 15)) q.wish = Hq::Finished;
         if (q.wish == Hq::Content) continue;

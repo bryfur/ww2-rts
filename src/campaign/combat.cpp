@@ -110,10 +110,13 @@ void Campaign::fight() {
             shield_ += (bare + (full - bare) * (1 - std::min(0.4f, heavy * 0.006f + sappers * 0.07f))) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
         }
         shield_ /= std::max(0.01f, defence);
-        if (calms) {                                            // whose patrols have been in their wire knows the way through it: up to two fifths of the field works
+        if (calms) {                                            // whose patrols have been in their wire knows the ways through and every loophole: that opens up to half of all they have dug, built and poured. Not as much where theirs are out every night too
             float know = 0;
             for (size_t k = a; k < b; ++k) know = std::max(know, float(units[size_t(attacks[k].second)].nose) / 1000);
-            shield_ -= std::min(shield_ - 1, 1.2f * kField * float(made(cell, first.nation)) / 1000 * 0.4f * know);
+            float theirs = 0;
+            for (int j : defenders) theirs = std::max(theirs, float(units[size_t(j)].nose) / 1000);
+            const float bare = 1.2f * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
+            if (shield_ > bare) shield_ -= (shield_ - bare) * 0.5f * know * (1 - 0.5f * theirs);
         }
         const Aid ships = fromSea(cell, who), theirs = fromSea(units[size_t(attacks[a].second)].cell, first.nation);        // guns from the sea, on either side
         attack += ships.guns * 0.11f, shield_ *= 1 - std::min(0.25f, ships.heavy * 0.004f), guns += theirs.guns * 0.4f;

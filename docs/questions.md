@@ -65,7 +65,7 @@ Every answer is saved and opened again right after it is signed.
 
 On the map, nobody answering (`out/govern --start 1936-01-01 --country France --papers`, seeds 1 to 3, 1 January 1936 to 23 August 1939): 17, 22 and 19 papers, the longest time without one 249, 186 and 256 days. Before this it was 4 papers and 595 days. **The third quarter of 1937 is empty in all three, and so are one or two more.** The mark, no quarter without something to sign, is not reached.
 
-**Missing for France:** works on the Belgian border and concrete for the credits (campaign, map, ground); an attack in the Saar as a plan; a number of American aircraft with a date (nation); the winter of 1939 (campaign: training against digging). Out for good: one command or three, Spain, submarines, Finland, Baku.
+**Missing for France:** works on the Belgian border and concrete for the credits (campaign, map, ground); an attack in the Saar as a plan; a number of American aircraft with a date (nation); the winter of 1939 is no paper but said to each army on the map (docs/campaign.md, "What an army does while its front is quiet"). Out for good: one command or three, Spain, submarines, Finland, Baku.
 
 ## 3. What this gives
 

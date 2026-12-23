@@ -3,13 +3,16 @@
 // answered or lapsed; the list, the map and the page say the same of every pair; and what was called certain came so. Needs the map: WW2_DATA.
 //   test_dealings [SEED [STEPS [COUNTRY:START...]]]
 //   test_dealings --log COUNTRY START DAYS [SEED]        nobody at the table: what governments propose to one another, and what comes of it
+//   test_dealings --story COUNTRY START DAYS RUNS THREADS     the same worlds led in four ways: silent, warning whoever threatens, staying out of everything, seeking allies; what became of each
 //   test_dealings --pages COUNTRY START DAYS             every page as he would read it, with what he can do
 //   test_dealings --table COUNTRY START DAYS [KIND]      how everybody would answer that country so many days after the start
+#include "calendar.hpp"
 #include "campaign.hpp"
 #include "chancellery.hpp"
 #include "diplomacy.hpp"
 #include "map/world.hpp"
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -168,6 +171,47 @@ int rules(const Campaign& begun) {
     } else check(false, "Moscow can be warned while it presses Finland", 0);
     return bad;
 }
+void story(const Campaign& begun, int runs, int days, int threads) {
+    static const char* const ways[] = {"silent", "warns, in words", "warns, and calls up reservists", "stays out of everything"};
+    std::vector<std::string> out(size_t(runs) * 4);
+    std::atomic<int> next{0};
+    std::vector<std::thread> crew;
+    for (int t = 0; t < threads; ++t) crew.emplace_back([&] {
+        for (int k; (k = next++) < runs * 4;) {
+            const int way = k % 4;
+            Campaign c = begun;
+            c.seed = uint64_t(5001 + k / 4), c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
+            const uint8_t me = c.player;
+            const auto& d = *c.cabinets.data;
+            std::map<std::string, std::string> told;
+            int signed_ = 0, asked = 0;
+            for (int day = 0; day < days && !c.nations[me].fallen; ++day) {
+                while (c.hour % 24 != 8) c.step();
+                if (way && day % 7 == 0) for (size_t n = 1; n < c.nations.size(); ++n) if (n != me && !c.nations[n].name.empty()) for (auto& x : deeds(c, uint8_t(n))) {
+                    const int kind = x.id.starts_with("deal:") && !x.paper ? std::atoi(x.id.c_str() + 5) : -1;
+                    if (!x.closed.empty()) continue;
+                    if (((way == 1 || way == 2) && kind == states::Deal::Warn) || (way == 3 && kind == states::Deal::Leave)) { undertake(c, uint8_t(n), x.id); ++asked; break; }
+                }
+                if (way == 2) for (auto [q, rung] : c.cabinets.states.steps()) if (rung == 3 && d.questions[size_t(q)].target >= 0 && c.cabinets.states.warned(c.cabinets.power[me], c.cabinets.states.crisis(q).claimant, d.questions[size_t(q)].target)) { c.cabinets.states.step(q, rung), ++signed_; break; }
+                if ((way == 1 || way == 2) && !c.war(me)) for (size_t q = 0; q < d.questions.size(); ++q) if (const auto& k = c.cabinets.states.crisis(int(q)); k.stage == states::States::Fighting && d.questions[q].target >= 0 && c.cabinets.states.warned(c.cabinets.power[me], k.claimant, d.questions[q].target)) c.declare(me, c.cabinets.nation[size_t(k.claimant)]);
+                for (int h = 0; h < 20; ++h) c.step();
+                for (const char* q : {"austria", "sudetenland", "prague", "danzig"}) if (const int i = d.question(q); i >= 0) {
+                    static const char* const stage[] = {"", "", "", "", "", "", "war", "given", "taken", "dropped"};
+                    if (const auto& k = c.cabinets.states.crisis(i); k.stage >= states::States::Fighting && !told.count(q)) told[q] = std::string(stage[k.stage]) + " " + std::to_string(calendar::dateOf(k.moved).month) + "/" + std::to_string(calendar::dateOf(k.moved).year % 100);
+                }
+                if (c.war(me) && !told.count("war")) { const auto n = calendar::dateOf(c.hour / 24); told["war"] = std::to_string(n.month) + "/" + std::to_string(n.year % 100); }
+            }
+            std::string l;
+            for (const char* q : {"austria", "sudetenland", "prague", "danzig", "war"}) l += std::string(" | ") + (told.count(q) ? told[q] : "-");
+            char b[300];
+            std::snprintf(b, sizeof b, "%d | %-36s%s | %s | said %d, called up %d", 5001 + k / 4, ways[way], l.c_str(), c.nations[me].fallen ? "beaten" : "stands", asked, signed_);
+            out[size_t(k)] = b;
+        }
+    });
+    for (auto& t : crew) t.join();
+    printf("world | led so | Austria | Sudetenland | Prague | Danzig | at war from | at the end | \n");
+    for (auto& l : out) puts(l.c_str());
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -216,6 +260,11 @@ int main(int argc, char** argv) {
             if (c.hour % 24 == 7) for (auto& a : c.acts) if (a.day == c.hour / 24 && (a.what >= states::What::Word || a.what == states::What::War || a.what == states::What::Vouch || a.what == states::What::Demand || a.what == states::What::Settle || a.what == states::What::Truce)) printf("%s  %s\n", dateOf(a.day).c_str(), a.text.c_str());
         }
         return 0;
+    }
+    if (argc > 6 && !std::strcmp(argv[1], "--story")) {
+        Campaign c;
+        if (!read(c, argv[2], argv[3])) return printf("FAIL  %s\n", error.c_str()), 1;
+        return story(c, std::atoi(argv[5]), std::atoi(argv[4]), std::atoi(argv[6])), 0;
     }
     const uint64_t seed = argc > 1 ? std::strtoull(argv[1], nullptr, 10) : 1;
     const int steps = argc > 2 ? std::atoi(argv[2]) : 160;

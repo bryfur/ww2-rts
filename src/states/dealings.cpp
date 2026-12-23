@@ -250,7 +250,7 @@ std::vector<Deal> States::deals(int by, int to) const {
     if (!across && !theirs && give) put(Deal::Vouch, d);
     if (!across && !ours && get && m >= 0) put(Deal::AskWord, m);
     if (!across && !ours && !theirs && (pledged(by, to, -1) < kAlly || pledged(to, by, -1) < kAlly)) put(Deal::Alliance);
-    if (!pact(by, to) && (pledged(by, to, -1) < kAlly || pledged(to, by, -1) < kAlly)) put(Deal::Pact);
+    if (!pact(by, to) && !bound(by, to) && !bound(to, by) && (pledged(by, to, -1) < kAlly || pledged(to, by, -1) < kAlly)) put(Deal::Pact);
     if (!across) for (int o = 0; o < n; ++o) if (o != to && (mine & bit(o)) && !last_.side[o].beaten) { put(Deal::Join, o); break; }
     const bool passes = std::any_of(treaties_.begin(), treaties_.end(), [&](auto& t) { return t.kind == 1 && t.a == to && t.b == by; });
     if (!passes && !(me.foes & him.foes) && (last_.near[by] & bit(to))) put(Deal::Passage, ours ? [&] { for (int o = 0; o < n; ++o) if ((mine & bit(o)) && !last_.side[o].beaten) return o; return -1; }() : m);
@@ -581,7 +581,7 @@ void States::minds() {
             if (!foe && !worried && !war && alarm_[p][o] < kWary) continue;
             if (!foe && !(last_.near[p] & bit(o)) && stake(p, data->on(o)) <= 0 && stake(o, data->on(p)) <= 0 && (d < 0 || !(last_.near[d] & bit(o)))) continue;
             for (const Deal& x : deals(p, o)) {
-                if (x.kind == Deal::Renounce || x.kind == Deal::Leave || x.kind == Deal::Passage || (x.kind == Deal::Pact && alarm_[p][o] < 150) || (!worried && (x.kind == Deal::Alliance || x.kind == Deal::AskWord))) continue;
+                if (x.kind == Deal::Renounce || x.kind == Deal::Leave || x.kind == Deal::Passage || (x.kind == Deal::Pact && (alarm_[p][o] < 150 || (!data->powers[size_t(p)].leans.empty() && data->powers[size_t(p)].leans[0] == o))) || (!worried && (x.kind == Deal::Alliance || x.kind == Deal::AskWord))) continue;
                 const Mind m = mind(x);
                 if (std::any_of(talks_.begin(), talks_.end(), [&](auto& t) { return t.deal == x && t.said >= 2 && last_.day - t.day < 365 && m.hopes < t.sum + 150; })) continue;        // it has heard no, or nothing: not again this year, unless the world has changed
                 if (m.wants < 60 || m.hopes < (o == player ? -150 : -40) || !asked(x).empty()) continue;
@@ -706,7 +706,7 @@ std::string States::costOf(const Deal& d) const {
         return "The shooting stops. What each holds of the other's land goes back." + (left.empty() ? "" : " We leave " + left + " to fight alone: our word is broken, and for half a year nobody relies on it.");
     }
     case Deal::Leave: return (vouched(player, d.question, d.to) ? "Our word to " + o + " is broken: for half a year nobody will rely on it. " : "") + upper(o) + " will know that it cannot count on us, and may give way.";
-    case Deal::Warn: return "If " + him + " attacks " + o + " all the same, we have ten days to go to war with it. If we do not, our next warning is worth less" + (hollow_[player] ? ", as it is already" : "") + ".";
+    case Deal::Warn: return (last_.side[player].level >= Level::Partial ? std::string("Our reservists are called up: it will take us at our word. ") : "As long as we have called nobody up it will hear words and little more. ") + "If " + him + " attacks " + o + " all the same, we have ten days to go to war with it. If we do not, our next warning is worth less" + (hollow_[player] ? ", as it is already" : "") + ".";
     case Deal::Terms: {
         using E = Data::Ending;
         const E& e = data->endings[size_t(d.question)];

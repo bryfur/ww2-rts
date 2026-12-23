@@ -599,7 +599,7 @@ from 0 on it says yes. The page shows that list before anything is signed, witho
 | Passage opens the land (`Campaign::allow`); in war the enemy of the guest declares war on whoever gave it | terms.cpp |
 | Peace alone: both go home; whoever leaves an ally to fight has broken his word, and troops of that ally leave his land | `Campaign::peaceAlone` |
 | Staying out: the claimant no longer reckons with him, the victim stands alone; if it had his word, that is broken | `sign()`, `risk()` |
-| A warning makes the claimant reckon with a war, by 7 points less for each that was not followed; ten days after the attack it is followed or hollow | `risk()`, `dealing()` |
+| A warning makes the claimant reckon with it: at 80 points of firmness if whoever warns has called up reservists, at 60 if they are only words, 7 less for each that was not followed; ten days after the attack it is followed or hollow | `risk()`, `dealing()` |
 | Taking back a word: nobody relies on another for half a year, 5 points of alarm with everybody who was promised something | `renounce()` |
 | Whoever attacks an ally of his ally is no ally any more | `dealing()` |
 
@@ -608,7 +608,43 @@ All sizes are ours. **For a supreme command:** `mind(deal)` gives what it wants 
 **Left out, because nothing in the game would carry it:** money, weapons, raw materials and trade (only the player's country and Germany have an economy that could give or take), and an order to an ally where to attack. Divisions for an ally and a stretch to hold are `Campaign::beg()` in allies.cpp.
 No deal gives land or people of a third country, and none is a gain for a crime of a state. The pact of August 1939 stays the act it was (`acts.tsv`, moscow).
 
-@TABLE@
+**What it does to wars without a player** (`out/govern --country Portugal`, seeds 3001 to 3016 for 330 days from 1939, 3101 to 3108 for 1,800 days from 1936; left `--mute`, when nobody proposes anything: then the war is what it was, bit for bit, `out/same --mute`). The middle day of the wars in which it happens:
+
+| From 1 September 1939, 16 wars | Mute | Governments talk | History |
+|---|---|---|---|
+| Britain and France at war with Germany | 100 %, 3 Sep | 100 %, 3 Sep | 3 Sep |
+| The Soviet Union attacks Poland | 100 %, 19 Sep | 100 %, 19 Sep | 17 Sep |
+| Poland falls | 100 %, 2 Oct (day 31) | 100 %, 2 Oct (day 31) | 6 Oct |
+| War between Moscow and Finland | 81 %, 24 Nov | 81 %, 24 Nov | 30 Nov |
+| Norway and Denmark | 31 %, 28 Apr | 31 %, 28 Apr | 9 Apr |
+| Attack in the west | 100 %, 19 May | 100 %, 22 May | 10 May |
+| Italy against France | 100 %, 4 Jun | 94 %, 6 Jun | 10 Jun |
+| Armistice with France | 100 %, 21 Jun | 94 %, 21 Jun | 22 Jun |
+| Italy attacks Greece by 26 July 1940 | 19 % | 6 % | 28 Oct |
+
+| From 1 January 1936, 8 wars, to 5 December 1940 | Mute | Governments talk | History |
+|---|---|---|---|
+| Rhineland, Austria | 8 of 8 | 8 of 8 | Mar 36, Mar 38 |
+| Border lands of Czechoslovakia given, fought for | 7, 1 | 7, 1 | Sep 38, no |
+| Prague | 7 | 7 | Mar 39 |
+| War between Germany and Poland; with Britain; with France | 5; 5; 3 | 5; 5; 5 | Sep 39 |
+| Attack in the west | 1 | 2 | May 40 |
+| Belgium in the war before it is attacked | 0 | 1 | no |
+
+What the talking adds: in the two worlds of five in which France stayed at home while Britain went to war over Poland it goes too, most likely because Britain has asked for its word by then (not looked into world by world); Belgium and France are allies as soon as Germany marches; after each step of Germany its neighbours ask Berlin for a pact and Paris for its word, as in the spring of 1938 and of 1939. The attack in the west comes three days later, for the pacts Belgium and the Netherlands ask for.
+**Do the answers differ?** France from 1 January 1936, four worlds, 1,500 days, the same world led in four ways (`out/test_dealings --story France 1936-01-01 1500 4 6`; when a claim was given, taken or dropped):
+
+| World | Silent | Warns, in words | Warns, and calls up reservists | Stays out of everything |
+|---|---|---|---|---|
+| 5001 | border lands dropped 7/38; at war 6/39 | the same | the same | given 6/38, Prague 11/38, no war |
+| 5002 | given 8/39, Prague 12/39 | dropped 9/39 | dropped 9/39 | given 8/39, Prague 11/39 |
+| 5003 | given 7/38, Prague 12/38 | the same | the same | the same |
+| 5004 | given 7/38, Prague 12/38 | dropped 7/38, Danzig dropped 5/39 | the same as in words | given 6/38, Prague 12/38 |
+
+So a warning turns two worlds of four, and staying out gives the land away and keeps France out of one war. Nothing is best in all four. Whether men stand behind the warning (80 points of firmness in the claimant's eyes instead of 60) made no difference in these four; a fifth way, signing everything that is offered, was like silence. Four worlds show that something happens, not how often.
+
+What was wrong on the way, and why: France gave its word to a dozen countries (one army stood for all of them: each word now makes the next heavier), Lithuania went to war with a beaten Poland (whoever keeps out of others' quarrels does so then too), Italy made peace the day after it had declared war, and Berlin with a France it had all but beaten (a war that has just begun, and one that is being won, are reasons). No weight was set for one event.
+
 
 ## 6. What is needed as data
 

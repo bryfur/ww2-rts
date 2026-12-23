@@ -247,7 +247,7 @@ int States::risk(int by, int q, bool asking) const {
     for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != data->questions[size_t(q)].target && stake(p, q) > 0 && !last_.side[p].beaten && !(last_.side[p].foes & bit(by))) {
         if (p == player && on && now.limit == 2) continue;      // it has said that it stays out of it
         int firm = firms[p];
-        if (const int t = data->questions[size_t(q)].target; t >= 0 && warned(p, by, t)) firm = std::max(firm, kWar + 50 - 70 * hollow_[p]);       // it has said what it will do; how much that counts hangs on what it did after the last one
+        if (const int t = data->questions[size_t(q)].target; t >= 0 && warned(p, by, t)) firm = std::max(firm, (last_.side[p].level >= Level::Partial ? kWar + 50 : kGeneral + 50) - 70 * hollow_[p]);       // it has said what it will do. How much that counts hangs on whether men stand behind it, and on what it did after the last one
         if (on && now.stand[p] >= CallsUp) firm = std::max(firm, now.stand[p] >= Mobilises ? kWar + 50 : kWar - 50);
         const int64_t weight = std::min<int64_t>(1000, int64_t(seen(by, p)) * 1000 / std::max(1, seen(by, by)));
         worst = std::max(worst, int(std::clamp(firm - 500, 0, 400) * weight / 1000));

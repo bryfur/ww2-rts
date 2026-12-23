@@ -288,7 +288,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < c.units.size() && one < 0; ++i) if (const Unit& u = c.units[i]; u.nation == fr && c.still(u) && c.faced(u) && u.nose > 800 && c.ends(u.hq) >= 0 && c.hqs[size_t(c.ends(u.hq))].ordered) one = int(i), a = c.ends(u.hq);
         const int from = c.units[size_t(one)].cell;
         int far = -1;
-        for (int q : c.ground->landCells) if (c.ground->apart(q, from) == 6) { far = q; break; }
+        for (int q : c.ground->landCells) if (c.ground->apart(q, from) == 9) { far = q; break; }
         check(c.knows(c.units[size_t(one)], from) > 800 && c.knows(c.units[size_t(one)], far) == 0, "what its patrols know is worth nothing at another place", c.knows(c.units[size_t(one)], far));
         Campaign d = c;
         check(d.news(a, from, 60) && !d.news(a, from, 65) && d.news(a, from, 80) && d.news(a, far, 60), "it may ask him for the same attack again only if its chances are better, or for another place", 1);

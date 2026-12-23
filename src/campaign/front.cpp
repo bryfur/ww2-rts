@@ -268,7 +268,7 @@ void Campaign::man(const std::vector<int>& staffs) {
         if (!u.inField() || (u.state == State::Mobilising && !cadre_) || u.held || u.train != Rail::None) { if (comes(u)) all.push_back({i, h}); continue; }
         if (u.cut >= 24) { u.post = -1, u.spare = false, shut.push_back(i); continue; }       // shut in: the line closes before it, and it helps itself, see drill()
         // Fortress troops hold what lies before their works, and never leave them.
-        if (t.kind != Type::Fortress && g.apart(u.cell, line[nearest(u.cell)]) > kOversea) {        // in Africa he waits until a ship brings him
+        if (land.empty() && t.kind != Type::Fortress && g.apart(u.cell, line[nearest(u.cell)]) > kOversea) {        // in Africa he waits until a ship brings him. In peace `land` has said so already, and the search for the way ends too soon for fast troops: they go by rail
             Unit there = u;
             const int32_t to = line[nearest(u.cell)];
             there.path.clear();
@@ -472,7 +472,7 @@ void Campaign::man(const std::vector<int>& staffs) {
             if (going >= kTrains) continue;                     // six hours from now
             if (entrain(m.unit, u.post)) { ++going; continue; }
         }
-        send(u, what, u.post, u.target == u.post || u.told ? 2 : (nations[me].planHours + 1) / 2, true);
+        send(u, what, u.post, u.target == u.post || u.told ? 2 : settling(hqs[size_t(m.staff)], (nations[me].planHours + 1) / 2), true);
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.
     Hq& q = hqs[size_t(staffs[0])];

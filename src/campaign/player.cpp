@@ -174,7 +174,7 @@ Reply Campaign::consider(int h, const Directive& d) const {
     }
     if (!war(q.nation) && q.nation == player && d.stance == Stance::Hold && (d.against || !d.line.empty())) if (const auto shut = forbidden(q.nation); !shut.empty())
         for (auto& p : stretch(q.nation, d)) for (int32_t c : p) if (std::find(shut.begin(), shut.end(), ground->area[size_t(c)]) != shut.end()) return no(Answer::Treaty);
-    r.arrives = std::max(1, nations[q.nation].planHours / 2);   // to its staff; as long again from there to the divisions
+    r.arrives = settling(q, std::max(1, nations[q.nation].planHours / 2));       // to its staff; as long again from there to the divisions
     if (d.objective >= 0 && d.stance == Stance::Attack && war(q.nation)) {
         Force f = gather(h);
         float there = 0;
@@ -234,7 +234,7 @@ Answer Campaign::assign(int i, int h) {
     if (u.hq == h) return Answer::Yes;
     if (u.origin < 0) u.origin = u.hq;
     if (u.origin == h) u.origin = -1;
-    u.hq = int16_t(h), u.post = -1, u.spare = false;
+    u.hq = int16_t(h), loosen(u);
     hqs[size_t(h)].until = hour;
     rebuild();
     return Answer::Yes;

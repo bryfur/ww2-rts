@@ -266,14 +266,17 @@ void Ui::drawPainted(Paint& p, app::Game& g, const Painted& q, bool live) {
 
 // ---- The strip of tools, and the slip for several ---------------------------------------------------------------------------
 void Ui::brushStrip(Paint& p, app::Game& g) {
-    if (inHand(g).empty() || modal() || skies_ || waters_) return;
+    const bool armies = !inHand(g).empty(), band = !bandOf(g).empty();
+    if ((!armies && !band) || modal() || skies_ || waters_) return;
     const float s = p.s, y1 = p.v.h - 12 * s, y0 = std::floor(y1 - 30 * s);
     struct Item { const char* key; const char* word; const char* name; bool on, live; std::function<void()> click; };
     auto pick = [this](Tool t) { return [this, t] { tool_ = tool_ == t ? Tool::None : t; }; };
     std::vector<Item> all = {{"Z", "Front", "brush:front", tool_ == Tool::WarFront, true, pick(Tool::WarFront)}, {"X", "Attack", "brush:attack", tool_ == Tool::WarAttack, true, pick(Tool::WarAttack)}, {"C", "Line", "brush:line", tool_ == Tool::WarLine, true, pick(Tool::WarLine)}, {"Ctrl Z", "Undo", "brush:undo", false, !undo_.empty(), [this] { undo(); }}};
     if (!g.war->war(g.nation) && std::any_of(g.war->units.begin(), g.war->units.end(), [&](const Unit& u) { return u.nation == g.nation && g.war->cadre(u); })) all.insert(all.begin() + 3, Item{"M", "Garrison", "brush:garrison", tool_ == Tool::Move, true, pick(Tool::Move)});         // in peace
+    if (!armies) all.clear();
+    if (band) all.push_back({"J", "Army", "brush:group", band_.open, true, [this, &g] { if (band_.open) bandClose(g); else bandOpen(g, Band::New); }});        // groups.cpp: a new army, another one, or back
     auto wide = [&](const char* t, float size) { return p.t.width(t, {size * s, 0, 0, 0.012f, Text::Sign}); };
-    float w = 6 * s, at[6] = {};
+    float w = 6 * s, at[9] = {};
     const int n = int(all.size());
     for (int i = 0; i < n; ++i) at[i] = w, w += wide(all[size_t(i)].key, 12) + wide(all[size_t(i)].word, 13.5f) + 32 * s;
     at[n] = w;

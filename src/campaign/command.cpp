@@ -473,7 +473,7 @@ void Campaign::attack(int index) {
     }
     if (pick.plan != q.plan || (pick.objective >= 0 && q.objective >= 0 && ground->apart(pick.objective, q.objective) > 3)) q.hold = hour;
     q.plan = pick.plan, q.objective = pick.objective, q.score = pick.score;
-    const int delay = hour < nation.warSince + 8 ? 0 : q.runs || course ? (nation.planHours + 1) / 2 : nation.planHours;       // the first day was planned for months
+    const int delay = settling(q, hour < nation.warSince + 8 ? 0 : q.runs || course ? (nation.planHours + 1) / 2 : nation.planHours);       // the first day was planned for months
     std::vector<Task> tasks = share(index, f, pick, given && !(course && pick.plan == Hq::Broad));
     spread(tasks, me);
     const bool his = q.runs && q.running.objective >= 0;          // where he sent it: his order, not only his army
@@ -556,7 +556,7 @@ void Campaign::defend(int index) {
 
     // Under the player's directive: to the line he drew, or stop where they are. Only a delaying army goes back by itself.
     if (q.runs) {
-        const int delay = (nation.planHours + 1) / 2;
+        const int delay = settling(q, (nation.planHours + 1) / 2);
         if (q.plan == Hq::None) {
             q.plan = q.stance == Stance::Withdraw ? Hq::FallBack : q.stance == Stance::Halt ? Hq::Halt : Hq::Line, q.hold = hour;
             if (!q.running.line.empty() && q.stance != Stance::Delay) deploy(index, q.running.line, Mission::Withdraw, delay);
@@ -845,7 +845,7 @@ void Campaign::reserves() {
         if (nations[me].fallen) continue;
         // Divisions under an army group, or nobody, join the army that most needs them.
         std::vector<int> armies;
-        for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == me && hqs[h].level == 2 && hqs[h].cell >= 0 && hqs[h].stance != Stance::Stand) armies.push_back(int(h));
+        for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == me && hqs[h].level == 2 && hqs[h].cell >= 0 && hqs[h].stance != Stance::Stand && !(regrouped_ && me == player && empty(int(h)))) armies.push_back(int(h));
         if (armies.empty()) continue;
         int moved = 0;
         for (size_t i = 0; i < units.size(); ++i) {

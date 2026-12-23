@@ -114,6 +114,24 @@ want of hands and not of ore; civilian life from 85 to 74 of 100, for want of fo
 
 The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
 
+## What we are building
+
+The first page of the economy (E, or the button Economy; `src/ui/programmes.cpp`), for whoever keeps books: `nation::Work`, at most five at a time, each something the economy reckons anyway: a new division, one turned into another kind, weapons of one model,
+shells laid by, a tenth more floor for one shop, goods wagons, lorries. The rules are in `src/nation/build.cpp`; `out/economy --until 1939-10-16 --wants [--data data/countries/FR/economy]` prints everything that can be begun on a day, when it is finished and what it takes.
+Nobody but a player has programmes, and an economy without them is byte for byte what it was (`test_economy`); in a file they come after everything else, so older files open.
+
+- **The day** is `foresee()`: a copy of the economy run on for a year under the decisions that hold, history's coming ones among them while they are followed, with the fronts asking for what they asked for lately. In a war that asks for the same it is right to the day; the slip at the end says what was promised.
+- **The price** is `takes()`: the same year without the programme laid beside it. What is less is said, the greatest first.
+- **The order counts.** Steel and floor that go before the others' (twice what the word urgent gives) and the shifting of a shop to another model are one thing, divided by rank: with three programmes three, two and one parts in six. Divisions besides the plan have one staff of instructors:
+  the first is drilled every day, the second two days in three, then one in two, two in five, one in three. The sizes are ours. His divisions also take men and weapons out of the depots before the plan's.
+- **Never there:** security divisions, divisions for guard duty, foreign or forced workers, food or goods of others. New divisions are raised in towns of the country itself, not in land taken from others.
+- On the map: `Campaign::build()` gives town and number (`depots()`, `number()`: one that nobody has or will have), `recruit()` puts the division there, without a staff above it; `turnable()` are those that can be sent home to become another kind.
+
+**The next weeks** (`src/ui/weeks.cpp`): a strip under the clock with eight weeks of his own dates; a click goes there. When something of his is finished a slip says so and the days that go by (N) stop.
+
+**The quiet months** (`src/nation/winter.cpp`; `out/economy --winter --answer 1` prints them): wagons, the call-up, petrol, hands for the works, shells or tanks for the spring. Put only in a war, and only where the answers lead to something else in the books that is both a gain and a loss; the answers are `tilt()`s for
+some eighty days. Months later `Economy::echoes()` lays beside one another what is, what was reckoned with his word and what without it.
+
 ## Papers
 
 A few times a year the economy asks (`papers.cpp`; the sheet's layer puts it on the desk, `src/app/paper.hpp`): the steel of the next quarter when it is rationed, the free currency twice a year when it is much too small, the autumn order every March, and once each the great

@@ -3,6 +3,7 @@
 // are to land with us; nothing of the enemy is ever here.
 #include "ui.hpp"
 #include "campaign/campaign.hpp"
+#include "nation/papers.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
 #include <algorithm>
@@ -17,16 +18,16 @@ void Ui::weeks(app::Game& g) {
     const int today = c.hour / 24, end = today + kWeeks * 7;
     weeksAt_ = today, weeksWar_ = g.wars;
     weeks_.clear();
-    auto add = [&](Date_ d) { if (d.day >= today && d.day < end) weeks_.push_back(std::move(d)); };
+    auto add = [&](Date_ d) { if (d.day >= today && (d.day < end || d.great)) weeks_.push_back(std::move(d)); };          // his own also when they are far away: they stand at the end of the line
     auto spotOf = [&](int cell) { return cell >= 0 ? Spot{c.ground->mapX(cell), c.ground->mapY(cell)} : Spot{}; };
     if (const campaign::Country* k = booksOf(g)) {
         const nation::Data& d = *k->files->data;
-        const nation::Outlook o = ahead(*k, k->economy, kWeeks * 7);
+        const nation::Outlook o = ahead(*k, k->economy, k->economy.running() ? 240 : kWeeks * 7);
         for (auto& w : k->economy.works()) if (w.done < 0) if (const int day = o.day(w.id); day >= 0)
             add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (c.townAt(w.place).empty() ? "" : " at " + c.townAt(w.place)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " stands" : " are delivered"), {}, "", true, true});
         // Of the plan's own divisions the days are the economy's, for those that are formed at home; so many of a kind in a week are one line.
         std::map<std::pair<int, int>, std::pair<int, int>> many;                // [week, type]: how many, the first day
-        if (k->raises) for (auto& r : o.ready) if (!r.work) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
+        if (k->raises) for (auto& r : o.ready) if (!r.work) if (r.day < end) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
         for (auto& [key, m] : many) { const std::string noun = nation::noun(d, key.second); add({m.second, Sign::Troops, (m.first == 1 ? std::string(noun[0] == 'A' || noun[0] == 'I' ? "An " : "A ") + noun + " is ready" : say("%d new %ss are ready", m.first, noun.c_str())), {}, "", true}); }
     }
     // Divisions that stand somewhere and are not ready yet; then those that are still to come by the calendar, ours and the allies' that land with us.
@@ -65,6 +66,19 @@ void Ui::weeks(app::Game& g) {
 void Ui::weeksTell(app::Game& g) {
     const campaign::Country* k = g.front && begun_ ? booksOf(g) : nullptr;
     if (!k) return;
+    // What came of an answer he gave some months ago: once, on the day it was to be looked at.
+    std::string came;
+    int code = 0;
+    for (auto& a : k->economy.echoes()) if (a.came >= 0 && a.day == g.war->hour / 24 && !finished_.count(-a.code)) {
+        came += (came.empty() ? "" : " ") + nation::echoWords(*k->files->data, a), code = a.code;
+        if (&a == &k->economy.echoes().back() || (&a + 1)->code != code) break;
+    }
+    if (code) {
+        finished_[-code] = 1;
+        const std::string what = nation::echoTitle(code);
+        news_.push_back({g.war->hour, what + " " + came, 0, 2, false, {}});
+        call(g, what, came, {}, BuildingPage), sound::play(sound::Cue::Telegram), g.report("came of it: " + what + " " + came);
+    }
     for (auto& w : k->economy.works()) if (w.done >= 0 && !finished_.count(w.id)) {
         finished_[w.id] = w.done;
         if (g.war->hour / 24 - w.done > 2) continue;             // read in a file, long ago
@@ -105,7 +119,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     float last = -100;
     std::vector<std::pair<int, float>> put;
     for (size_t i = 0; i < weeks_.size(); ++i) {
-        const float a = std::max(x0 + day * (float(weeks_[i].day - today) + 0.5f), x0 + 5 * s);
+        const float a = std::clamp(x0 + day * (float(weeks_[i].day - today) + 0.5f), x0 + 5 * s, x1);
         if (a - last < 9 * s && !(weeks_[i].great && !put.empty() && !weeks_[size_t(put.back().first)].great)) continue;
         if (a - last < 9 * s) put.pop_back();
         put.push_back({int(i), a}), last = a;
@@ -120,13 +134,16 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
         else if (d.sign == Sign::Papers) p.t.box(a - 3 * s, ly - 7 * s, a + 3 * s, ly + s, kPaper), p.t.frame(a - 3 * s, ly - 7 * s, a + 3 * s, ly + s, 1.3f * s, kRed);
         else p.t.line(a, ly - 8 * s, a, ly, 2.4f * s, d.sign == Sign::Arrow ? kRed : ink);
     }
-    if (say_ < 0) for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great || i + 1 == weeks_.size()) say_ = int(i);
+    // Without a finger on it: what comes within the week, else the first of his own, else the first there is.
+    if (say_ < 0 && !weeks_.empty() && weeks_[0].day - today <= 7) say_ = 0;
+    for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great) say_ = int(i);
+    if (say_ < 0 && !weeks_.empty()) say_ = 0;
     if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing of ours in the next weeks. Begin something: Economy." : "Nothing of ours in the next weeks.", 13, kFaint);
     else {
         const Date_& d = weeks_[size_t(say_)];
         const auto t = calendar::dateOf(d.day);
         const int in = d.day - today;
-        const std::string when = say("%d %.3s", t.day, calendar::monthName(t.month)), away = in < 1 ? "today" : in == 1 ? "tomorrow" : say("%d days", in);
+        const std::string when = say("%d %.3s", t.day, calendar::monthName(t.month)), away = in < 1 ? "today" : in == 1 ? "tomorrow" : in < 21 ? say("%d days", in) : say("%d weeks", (in + 3) / 7);
         p.type(x0, y + 17 * s, when, 13.5f, kInk), p.sign(x1, y + 17 * s, away, 12.5f, kFaint, Right);
         std::string text = d.text;
         const float room = x1 - x0 - 118 * s;

@@ -318,10 +318,13 @@ struct Work {
     int32_t place = -1, number = 0;             // of a division: the square of its town, and its number in the army. The campaign's
     int32_t formation = -1;
     int32_t begun = 0, done = -1;               // days
-    int32_t promised = -1, spare = 0;           // the day the staff reckoned with when he began it
+    int32_t promised = -1, part = 0;            // the day the staff reckoned with when he began it; thousandths of what is moved for all of them together: arrange()
     int64_t amount = 0, made = 0;               // thousandths of a piece; kilograms; thousands of RM of work a month. made: of that
     int64_t from = 0;                           // what lay in store when it began
 };
+
+// What came of an answer: one line of the books, as it was reckoned with it and without it when he signed, and as it is on that day.
+struct Echo { int32_t code = 0, answer = 0, line = 0, day = 0, signedOn = 0, spare = 0; int64_t with = 0, without = 0, came = -1; };      // code: the question's; line: of kEchoed; values in thousandths; came: -1 before the day
 
 class Economy {
 public:
@@ -329,6 +332,8 @@ public:
     Policy policy;
 
     const std::vector<Work>& works() const { return works_; }    // those that are finished too
+    const std::vector<Echo>& echoes() const { return echoes_; }
+    void expect(Echo k) { k.signedOn = day_, echoes_.push_back(k); }
     int running() const { int n = 0; for (auto& w : works_) n += w.done < 0; return n; }
     int start(Work w);                          // at the end of the row; its id, -1: no room, or it cannot be
     void stop(int id);                          // a division hands back its men and weapons; what was made is there
@@ -427,8 +432,10 @@ public:
 
 private:
     std::vector<Work> works_;
+    std::vector<Echo> echoes_;
     void arrange();                             // what the programmes weigh, out of their order
     void built(int design, int64_t n);          // and what is counted for them
+    void echo();                                // winter.cpp
     void worked();                              // the evening: what is finished
     int64_t weight(size_t design) const;        // of a model in its shop, with what a programme adds
     void monthBegins();
@@ -451,6 +458,7 @@ private:
     void fill(Month& m) const;
     template <class A> void visit(A& a);
 
+    static int64_t instructor(int nth) { return 2000 / (nth + 2); }       // thousandths of a day's drill for the nth of his divisions at it: 1, 2/3, 1/2, 2/5, 1/3. Ours
     static constexpr int kAhead = 24;           // months a building project can be under way
     int32_t day_ = 0;
     int64_t stock_[kMats] = {}, use_[kUses] = {};               // use_: steel already allotted

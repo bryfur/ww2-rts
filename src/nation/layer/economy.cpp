@@ -79,7 +79,7 @@ public:
         g.onRun.push_back([this, &g] {
             if (!war_ || war_ != g.war || !g.front || !others_.empty()) return;
             newYear(g);
-            if (book().data->names.german) papers(g);
+            papers(g);
         });
         // For pictures and tests: WW2_ECONOMY=1940-05 opens the sheet at that month, =1940-05:3 on the fourth page; without a month, =:3, the campaign's own.
         if (const char* at = SDL_getenv("WW2_ECONOMY")) {
@@ -126,7 +126,7 @@ public:
             const int day = int(g.minutes() / 1440);
             for (int i = 0; i < 40 && own_.today() < day; ++i) step();
         }
-        if (war_ && g.front && others_.empty() && book().data->names.german) papers(g);       // the questions are Germany's; those of the others come with their papers
+        if (war_ && g.front && others_.empty()) papers(g);
         keepUp();
     }
 
@@ -148,7 +148,8 @@ public:
         }
         if (paperDay_ == eco().today()) return;
         paperDay_ = eco().today();
-        const auto lie = nation::open(eco());
+        auto lie = book().data->names.german ? nation::open(eco()) : std::vector<Question>();        // these are Germany's; those of the others come with their papers. Those of the quiet months are everybody's
+        for (auto& q : nation::winter(eco())) lie.push_back(q);
         for (auto& q : asked_) if (std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; })) std::erase_if(g.papers, [&](auto& p) { return p.id == paperId(q); });
         std::erase_if(asked_, [&](auto& q) { return std::none_of(lie.begin(), lie.end(), [&](auto& x) { return x.code == q.code; }); });
         for (auto q : lie) if (std::none_of(asked_.begin(), asked_.end(), [&](auto& x) { return x.code == q.code; })) {
@@ -161,7 +162,7 @@ public:
             g.papers.push_back(std::move(p)), asked_.push_back(std::move(q));
         }
     }
-    static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
+    static std::string paperId(const Question& q) { static const char* const kind[] = {"steel", "purse", "autumn", "programme", "service", "trains", "levy", "petrol", "hands", "spring"}; return std::string(kind[q.kind]) + ":" + std::to_string(q.code % 100000); }
 
     bool event(const SDL_Event& e, app::View&, app::Game& g) override {
         if (!history_) return false;

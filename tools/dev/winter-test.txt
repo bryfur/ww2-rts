@@ -1,0 +1,48 @@
+# start: --front
+# The first winter as France: he begins an armoured division, fighters and anti-tank guns, and they come on the day they were promised for or near it.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+key space
+until 6:30
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+key space
+until 60:00
+days 700:00
+wait 0.5
+shot fr1
+key e
+wait 2.5
+shot fr2
+click @offer:begin:1
+wait 1.5
+click @offer:begin:2
+wait 1.5
+click @offer:next:4
+wait 0.5
+click @offer:begin:4
+wait 1.5
+click @offer:begin:5
+wait 1.5
+click @offer:begin:6
+wait 2.5
+shot fr3
+click @build:away
+clear
+days 5800:00 no
+expect came of it:
+expect finished: .*Division is ready
+shot fr4
+key e
+wait 2.5
+shot fr5

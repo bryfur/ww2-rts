@@ -60,21 +60,22 @@ void Economy::rank(int id, int by) {
     }
     arrange();
 }
-// What the word urgent gives to one programme is divided between those that need steel: with three, three, two and one parts in six. So the first
-// is served best, and every one more makes all others slower.
+// What is moved for his programmes is one thing: the steel that goes before the others' (twice what the word urgent gives a branch), and the toolmakers who lay out
+// the shops anew, who are few. It is divided between those that need it: with three of them three, two and one parts in six. So the first is served best, and every one
+// more makes all others slower. The sizes are ours; the steel, the floor and the men are the same as before, and everything else has less of them.
 void Economy::arrange() {
     std::fill(std::begin(policy.first), std::end(policy.first), 0);
     int64_t n = 0, k = 0;
-    for (auto& w : works_) n += steel(w);
+    for (auto& w : works_) n += steel(w), w.part = 0;
     if (!n) return;
     const int64_t all = data->get("urgent_share") * 2;
-    for (auto& w : works_) if (steel(w)) policy.first[useOf(*data, w)] += int(all * (n - k) * 2 / (n * (n + 1))), ++k;
+    for (auto& w : works_) if (steel(w)) w.part = int32_t((n - k) * 2000 / (n * (n + 1))), policy.first[useOf(*data, w)] += int(all * w.part / 1000), ++k;
 }
 int64_t Economy::weight(size_t i) const {
     int64_t more = 0;
-    for (auto& w : works_) if (w.kind == Work::Pieces && w.done < 0 && size_t(w.what) == i) {        // four tenths of its shop on top of what it has: ours
+    for (auto& w : works_) if (w.kind == Work::Pieces && w.done < 0 && size_t(w.what) == i) {        // the first alone: as much again as two thirds of its whole shop. Ours
         for (size_t k = 0; k < data->designs.size(); ++k) if (data->designs[k].shop == data->designs[i].shop && data->designs[k].from <= day_) more += policy.mix[k];
-        more = std::max<int64_t>(1, more * 2 / 3);
+        more = std::max<int64_t>(1, more * 2 / 3 * w.part / 1000);
     }
     return policy.mix[i] + more;
 }
@@ -193,7 +194,7 @@ std::string title(const Data& d, const Work& w) {
     static const char* const shop[kShops] = {"Ammunition works", "Gun works", "Tank works", "Lorry works", "Aircraft works", "Shipyards", "Wagon works", "Works for civil goods"};
     switch (w.kind) {
     case Work::Raise: case Work::Turn: return unitName(d, w.what, w.number);
-    case Work::Pieces: { std::string n = d.designs[size_t(w.what)].name; if (d.designs[size_t(w.what)].kind == Wagon) n = "goods wagons"; else if (d.designs[size_t(w.what)].kind == Truck) n = "lorries"; return number(w.amount / 1000) + " " + n; }
+    case Work::Pieces: { std::string n = d.designs[size_t(w.what)].name; if (d.designs[size_t(w.what)].kind == Wagon) n = "goods wagons"; else if (d.designs[size_t(w.what)].kind == Truck) n = "lorries"; return number(w.amount / 1000) + (n[0] >= '0' && n[0] <= '9' ? " \u00d7 " : " ") + n; }
     case Work::Store: return number(w.amount / 1000000 * 1000) + " t of shells in store";
     case Work::Floor: return shop[w.what] + std::string(", a tenth larger");
     }
@@ -236,7 +237,8 @@ std::vector<Want> wants(const Economy& e) {
     const Month* m = e.months().empty() ? nullptr : &e.months().back();
     auto pieces = [&](const char* group, std::initializer_list<Kind> kinds, int64_t least, double months) {
         Want w{group, {}};
-        std::vector<std::pair<int64_t, Work>> all;
+        struct Model { int64_t made; long kind; Work work; };
+        std::vector<Model> all;
         int64_t kind = 0;
         if (m) for (size_t i = 0; i < d.designs.size(); ++i) for (Kind k : kinds) if (d.designs[i].kind == k) kind += m->built[i] / 1000;
         for (Kind k : kinds) for (size_t i = 0; i < d.designs.size(); ++i) {
@@ -246,14 +248,14 @@ std::vector<Want> wants(const Economy& e) {
             if (!e.policy.mix[i] && !made && g.from < d.begins - 200) continue;          // no longer built
             Work x;
             x.kind = Work::Pieces, x.what = int32_t(i), x.amount = nice(double(std::max(made, kind / 8)) * months, least) * 1000;
-            all.push_back({made, x});
+            all.push_back({made, std::find(kinds.begin(), kinds.end(), k) - kinds.begin(), x});
         }
-        std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
-        for (auto& a : all) w.of.push_back(a.second);
+        std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.kind != b.kind ? a.kind < b.kind : a.made > b.made; });
+        for (auto& a : all) w.of.push_back(a.work);
         if (!w.of.empty()) out.push_back(w);
     };
-    pieces("Tanks", {MediumTank, SupportTank, LightTank, HeavyTank, AssaultGun, TankHunter}, 100, 4);
-    pieces("Guns", {FieldGun, AntiTank, HeavyHowitzer, FlakHeavy, FlakLight}, 100, 4);
+    pieces("Tanks", {SupportTank, MediumTank, LightTank, HeavyTank, AssaultGun, TankHunter}, 100, 4);
+    pieces("Guns", {FieldGun, HeavyHowitzer, AntiTank, FlakHeavy, FlakLight}, 100, 4);
     pieces("Aircraft", {Fighter, Bomber, DiveBomber, Heavyfighter}, 100, 4);
     pieces("Lorries", {Truck}, 2000, 5);
     pieces("Goods wagons", {Wagon}, 1000, 5);

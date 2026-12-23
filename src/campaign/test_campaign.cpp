@@ -1,6 +1,7 @@
 // Checks the campaign's rules on a small invented land, without the map: a day at Mokra, a siege, trains, saving and
 // loading, the hand-over of a sector, and that the same seed gives the same war.
 #include "sim/sim.hpp"
+#include "nation/build.hpp"
 #include "campaign.hpp"
 #include "savefile.hpp"
 #include <algorithm>
@@ -1006,6 +1007,39 @@ int main(int, char** argv) {
             int gone = 0;
             for (auto& u : b.units) gone += u.state == State::Disbanded;
             check(gone >= 1 && b.nations[1].dead + b.nations[1].prisoners >= lost, "a division given up leaves the map", gone);
+        }
+        {   // His own programmes: a division with a number and a town of its own takes nobody's place, and one that stands far from the front becomes another kind, under another name.
+            Campaign b = backed(shared), c = backed(shared);
+            b.timeline.clear(), b.changes.clear(), c.timeline.clear(), c.changes.clear();
+            run(b, 3), run(c, 3);
+            nation::Work w;
+            w.kind = nation::Work::Raise, w.what = files.data->type("infantry");
+            const int id = b.build(1, w);
+            check(id > 0 && b.home.economy.running() == 1, "he raises a division: programmes", b.home.economy.running());
+            const nation::Work mine = b.home.economy.works().back();
+            const std::string name = nation::unitName(*files.data, mine.what, mine.number);
+            check(std::none_of(b.units.begin(), b.units.end(), [&](auto& u) { return u.nation == 1 && u.name == name; }) && std::none_of(b.later.begin(), b.later.end(), [&](auto& u) { return u.nation == 1 && u.name == name; }), "with a number nobody has or will have", mine.number);
+            const auto turns = b.turnable(1);
+            const nation::Outlook o = nation::foresee(files, b.home.economy, true, 300, b.home.asked);
+            check(o.day(id) > 0, "and a day: days from now", o.day(id) - o.from);
+            const size_t had = b.units.size();
+            const bool turned = !turns.empty() && b.build(1, turns[0]) > 0;
+            run(b, 200), run(c, 200);
+            const Unit* own = nullptr;
+            int plan = 0;
+            for (auto& u : b.units) if (u.name == name && u.nation == 1) own = &u;
+            for (auto& u : b.units) plan += u.nation == 1 && !u.gone_();
+            for (auto& u : c.units) plan -= u.nation == 1 && !u.gone_();
+            check(own && own->men > 10000 && own->hq < 0 && b.units.size() > had, "it stands on the map, and no staff has it: men", own ? own->men : 0);
+            check(plan == 1, "one division more than without his word", plan);
+            if (turned) {
+                const nation::Work& t = b.home.economy.works()[1];
+                bool there = false;
+                for (auto& u : b.units) there |= u.nation == 1 && u.formation == t.formation && u.name == nation::unitName(*files.data, t.what, t.number) && u.state == State::Ready;
+                check(there == (t.done >= 0) && t.done > 0, "a division has become another kind, and is called so: days", t.done - t.begun);
+            } else check(false, "a division stands where it can be turned into another kind", double(turns.size()));
+            Campaign d = b;
+            check(d.build(1, w) > 0 && d.home.economy.works().back().number != mine.number, "the next one has another number", d.home.economy.works().back().number);
         }
         nation::Files early;
         if (!nation::load(nation::findData(argv[0]), early, why, "1936-01-01")) check(false, ("the economy of 1936: " + why).c_str(), 0);

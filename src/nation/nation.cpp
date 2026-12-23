@@ -819,6 +819,7 @@ void Economy::troops(const Demand&, Supply& s, int) {
     std::vector<int> row;                                       // his own first, as he has ranked them: they need not wait for what is kept back
     for (auto& k : works_) if (k.done < 0 && k.formation >= 0) row.push_back(k.formation);
     const size_t his = row.size();
+    int taught = 0;                                             // of his that are at their drill today, in their order: instructor()
     for (size_t n = 0; n < formations_.size(); ++n) if (!his || std::find(row.begin(), row.begin() + long(his), int(n)) == row.begin() + long(his)) row.push_back(int(n));
     for (size_t at = 0; at < row.size(); ++at) {
         const size_t n = size_t(row[at]);
@@ -843,8 +844,10 @@ void Economy::troops(const Demand&, Supply& s, int) {
             need += part(full, worth), have += part(std::min(full, f.have[k]), worth);
         }
         // Where there are too few officers, a year teaches what half a year should: ours.
-        if (f.men * 10 >= full(w) * 8 && (!peace_.on || day_ * pace / 1000 != (day_ + 1) * pace / 1000)) ++f.trained;
         const int weeks = f.stage == Formation::Refit ? std::min(t.weeks, 6) : t.weeks, days = weeks * 7;
+        // The grounds and instructors of the plan are full of the plan's divisions. What he raises besides has one staff to teach it: the first has it whole, the others what it can spare.
+        const int64_t drill = at < his && f.trained < days && t.division ? pace * instructor(taught++) / 1000 : pace;
+        if (f.men * 10 >= full(w) * 8 && (drill >= 1000 || day_ * drill / 1000 != (day_ + 1) * drill / 1000)) ++f.trained;
         int arms = need ? int(mul(1000, have, need)) : 1000;
         // A division is not formed until it has most of its weapons; it may go with fewer when it has waited long.
         bool fit = f.trained >= days && arms >= (f.trained >= days * 3 / 2 ? 600 : 850);
@@ -958,6 +961,7 @@ Supply Economy::day(const Demand& demand) {
     ration_ += int((mul(1000, eaten, need) - ration_) / 20);
     ++day_;
     if (date.day == dim) monthEnds();
+    if (!echoes_.empty()) echo();
     return s;
 }
 
@@ -1240,7 +1244,7 @@ uint64_t Economy::hash() const {
     Hasher h;
     Economy c = *this;
     c.visit(h);
-    if (!c.works_.empty()) h.list(c.works_);
+    if (!c.works_.empty() || !c.echoes_.empty()) h.list(c.works_), h.list(c.echoes_);
     return h.h;
 }
 // Models, divisions, regions and decisions are kept by their place in the tables: a save made with other tables means something else.
@@ -1265,7 +1269,7 @@ std::vector<uint8_t> Economy::save() const {
     w.raw(&key, 1);
     Economy c = *this;
     c.visit(w), w.list(c.months_), w.raw(&c.now_, 1);           // the books last: they are for reading, not for reckoning
-    if (!c.works_.empty()) w.list(c.works_);                    // only a player has any, and files from before there were any have none
+    if (!c.works_.empty() || !c.echoes_.empty()) w.list(c.works_), w.list(c.echoes_);                    // only a player has any, and files from before there were any have none
     return w.out;
 }
 bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d) {
@@ -1275,7 +1279,7 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     uint64_t key = 0;
     if (r.raw(&key, 1); !r.ok || key != tables(*e.data)) return false;
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
-    if (r.ok && r.at < bytes.size()) r.list(e.works_);
+    if (r.ok && r.at < bytes.size()) r.list(e.works_), r.list(e.echoes_);
     if (!e.peace_.on && e.data->war) e.data = e.data->war;
     for (auto& w : e.works_) r.ok = r.ok && w.kind >= 0 && w.kind < Work::kWorks && w.what >= 0 && size_t(w.what) < (w.kind <= Work::Turn ? e.data->types.size() : w.kind == Work::Pieces ? e.data->designs.size() : size_t(kShops)) && w.formation < int(e.formations_.size());
     e.arrange();

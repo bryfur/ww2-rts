@@ -444,7 +444,10 @@ std::vector<int> Campaign::depots(uint8_t nation) const {
     std::vector<int32_t> taken;                                 // land of others: nobody there is asked to serve in a new division of ours
     if (const Country* k = books(nation)) for (size_t r = 0; r < k->regions.size(); ++r) if (!k->files->data->regions[r].taken.empty()) taken.insert(taken.end(), k->regions[r].begin(), k->regions[r].end());
     auto foreign = [&](int cell) { return std::any_of(taken.begin(), taken.end(), [&](int t) { return std::abs(ground->x(t) - ground->x(cell)) <= 8 && std::abs(ground->y(t) - ground->y(cell)) <= 8; }); };
-    for (auto& c : ground->cities) if (c.country == nation && !c.capital && c.people >= 60 && !foreign(c.cell) && friends(nation, owner[size_t(c.cell)]) && !hostileNear(c.cell, nation)) all.push_back(&c);
+    int capital = -1;
+    for (auto& c : ground->cities) if (c.country == nation && c.capital) capital = c.cell;
+    auto far = [&](int cell) { return capital >= 0 && std::hypot(ground->mapX(cell) - ground->mapX(capital), ground->mapY(cell) - ground->mapY(capital)) > 900e3; };          // the mother country, not Algeria
+    for (auto& c : ground->cities) if (c.country == nation && !c.capital && c.people >= 60 && !foreign(c.cell) && !far(c.cell) && friends(nation, owner[size_t(c.cell)]) && !hostileNear(c.cell, nation)) all.push_back(&c);
     std::stable_sort(all.begin(), all.end(), [](auto* a, auto* b) { return a->people > b->people; });
     if (all.size() > 24) all.resize(24);
     std::vector<int> out, used;

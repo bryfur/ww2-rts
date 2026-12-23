@@ -857,6 +857,8 @@ int main(int, char** argv) {
         Economy d2 = e;
         for (int i = 0; i < kPlaces; ++i) check(d2.start(pick("Infantry division")) > 0, id + ": five at a time");
         check(d2.start(pick("Shells laid by")) < 0, id + ": and no sixth");
+        const Outlook five = foresee(g, d2, true, 365, last);
+        check(five.day(1) > 0 && (five.day(2) < 0 || five.day(2) >= five.day(1) + 14) && (five.day(5) < 0 || five.day(5) >= five.day(1) + 60), id + say(": five divisions are not taught in the time of one: %.0f, %.0f, %.0f", five.day(1) - day, five.day(2) - day, five.day(5) - day));
         // None begun: byte for byte what it was.
         Economy q = e, r = e;
         for (int i = 0; i < 60; ++i) q.day(last), r.day(last);

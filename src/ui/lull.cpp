@@ -17,7 +17,7 @@ static const char* const kDoes[] = {
     "Train: divisions learn, the green ones most; in the line a third of the men are away at it, and digging all but stops",
     "Patrol: we learn who lies opposite, how strong, and what he is up to, and the ways through his wire for an attack; men are lost every night, and he wakes",
     "Rest: leave and quiet in turns; the men get their heart back, and nothing else is done"};
-static const char* const kDone[] = {"does a little of everything", "digs", "trains", "patrols", "rests"};
+static const char* const kDone[] = {"does as its staff likes", "digs", "trains", "patrols", "rests"};
 
 // Asked by every picture, so it is worked out once an hour.
 const Campaign::Calm& Ui::calmOf(const app::Game& g, int h) const {
@@ -47,8 +47,8 @@ void Ui::lullTell(app::Game& g, int hq, Duty d) {
     for (int h : lulls(g)) if (hq < 0 || h == hq) if (d != Duty::Patrol || calmOf(g, h).faced) c.tell(h, d), ++n, who = c.hqs[size_t(h)].name;
     if (!n) { refusal_ = "Nobody of theirs lies before it", refusedAt_ = -1; return; }
     sound::play(sound::Cue::Pencil);
-    news_.push_back({c.hour, (n == 1 ? who + " " + kDone[int(d)] : say("%d armies: ", n) + kWord[int(d)]) + " while its front is quiet.", 0, 1, false, {}});
-    if (n > 1) news_.back().text = say("%d armies on quiet fronts: ", n) + words(d) + ".";
+    static const char* const all[] = {"do as their staffs like", "dig", "train", "patrol", "rest"};
+    news_.push_back({c.hour, n == 1 ? who + " " + kDone[int(d)] + " while its front is quiet." : say("%d armies on quiet fronts %s.", n, all[int(d)]), 0, 1, false, {}});
     g.report("lull: " + (n == 1 ? who : say("%d armies", n)) + ": " + kWord[int(d)]);
 }
 

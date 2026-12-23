@@ -112,4 +112,4 @@ meet @button:Approve
 no @course:1
 clear
 key Return
-expect directive 2nd Army: Hold the front from Dunkerque
+expect directive 2nd Army: Hold the front from .* to a point west of Howald, wherever it moves

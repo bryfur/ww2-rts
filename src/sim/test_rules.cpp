@@ -1499,7 +1499,7 @@ static void hands() {
     check(c.kind == Chance::Spent && c.who == std::vector<int>{3} && c.x < 6000, "they lie stopped: the battalion behind the line can use it");
     for (int k = 0; k < 6; ++k) shake(b), b.step();
     check(says(b, " lie stopped") == 1 && b.battalions[3].plan.size() > 1 && b.battalions[3].plan[1].mission == Mission::Attack, "and goes by itself, without a plan of the staff's");
-    check(b.callBack(0, 3) && b.headquarters[0].kept == std::vector<int>{3} && (b.step(), b.battalions[3].plan[size_t(b.battalions[3].task)].mission == Mission::Reserve), "called back it stays in hand");
+    check(b.callBack(0, 3) && b.headquarters[0].kept == std::vector<int>{3} && (b.step(), b.battalions[3].plan[size_t(b.battalions[3].task)].mission != Mission::Attack), "called back it stays in hand");
     for (int k = 0; k < 40; ++k) shake(b), b.step();
     check(says(b, " lie stopped") == 1, "and is not used again without a word");
     const Sent s = b.sendIn(0, 5400, 5500, 3);
@@ -1540,7 +1540,7 @@ static void hands() {
     const int start = b.tick + 60;
     b.battalions[0].plan = {{start, Mission::Attack, 6000, 5600, 4500, 5600, 900, start + 100, false, 1}};
     const size_t fires = b.fires.size();
-    check(b.postpone(1, 40) == start + 40 && b.battalions[0].plan[0].start == start + 40 && b.fires.size() > fires && b.fires.back().end == start + 40, "put off by forty minutes, and the guns fire until then");
+    check(b.postpone(1, 40, {0}) == start + 40 && b.battalions[0].plan[0].start == start + 40 && b.fires.size() > fires && b.fires.back().end == start + 40, "put off by forty minutes, and the guns fire until then");
     check(b.breakOff(1, 180) && b.headquarters[1].calm == b.tick + 180, "broken off");
     int attacks = 0;
     for (int k = 0; k < 170; ++k) { b.step(); for (auto& t : b.battalions[0].plan) attacks += t.mission == Mission::Attack && t.start > b.tick; }

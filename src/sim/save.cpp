@@ -44,10 +44,10 @@ template <class A> void Battle::visit(A& a, bool studies) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto way = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& c) { a.number(c); }); };
     auto indices = [&](std::vector<int>& v) { a.list(v, [&](int& c) { a.number(c); }); };
-    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); };
+    auto task = [&](Task& t) { all(t.start, t.mission, t.x, t.y, t.fromX, t.fromY, t.width, t.end, t.go, t.by); if (a.version >= 3) a.number(t.limit); if (a.version >= 16) a.number(t.called); if (a.version >= 17) all(t.his, t.home); };
     auto plan = [&](std::vector<Task>& v) { a.list(v, task); };
     auto cues = [&](std::vector<Cue>& v) { a.list(v, [&](Cue& q) { all(q.when, q.x, q.y, q.reach, q.battalion, q.since, q.used), task(q.then); }); };
-    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); }); };
+    auto shells = [&](std::vector<FireTask>& v) { a.list(v, [&](FireTask& f) { all(f.side, f.start, f.end, f.x, f.y, f.smoke); if (a.version >= 17) all(f.by, f.his); }); };
     auto raids = [&](std::vector<Strike>& v) { a.list(v, [&](Strike& s) { all(s.side, s.tick, s.x, s.y, s.aircraft); if (a.version >= 10) all(s.picked, s.sentX, s.sentY); }); };
 
     a.text(scene), all(tick, seed, without);
@@ -140,7 +140,7 @@ bool Battle::sound() const {
     auto in = [](int v, int lo, int n) { return v >= lo && v < n; };
     auto side = [](Side s) { return uint8_t(s) <= 1; };
     auto task = [](const Task& t) { return uint8_t(t.mission) <= uint8_t(Mission::Withdraw); };
-    auto fire = [&](const FireTask& f) { return side(f.side); };
+    auto fire = [&](const FireTask& f) { return side(f.side) && in(f.by, -1, nh); };
     bool ok = tick >= 0 && in(beats, 1, 61) && in(beat, 0, beats) && in(asked_, 0, int(wanted_.size()) + 1);
     for (const Volley& v : volleys) ok &= in(v.shooter, 0, nc) && in(v.target, -1, nc) && in(v.weapon, 0, weaponCount()) && in(v.left, 1, beats + 1) && v.men >= 0 && v.noise >= 0;
     for (const Outside& g : outside) ok &= side(g.side) && in(g.weapon, 0, weaponCount()) && g.rounds >= 0 && g.guns >= 0 && g.spread >= 0;

@@ -262,7 +262,7 @@ bool Theatre::hours(Game& g, int hour) {
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on
             eve_ = false;
             if (auto b = g.laid()) {
-                if (fights_->join(c, b, g.scene)) put(g, *fights_->find(c.sectors)), g.report("battle " + g.place + " joined");
+                if (fights_->join(c, b, g.scene)) fights_->find(c.sectors)->battle->keen = true, put(g, *fights_->find(c.sectors)), g.report("battle " + g.place + " joined");
                 else g.leave();
             }
         }
@@ -402,6 +402,7 @@ void Theatre::obey(Game& g) {
             for (auto& n : b.battalions) if (n.side == g.player) n.held = false;
         }
         fights_->command(*war_, f->id, player_, k.mine);
+        if (k.mine) b.keen = true;                              // from here on it is a battle of his: src/sim/reserve.cpp
         g.report((k.mine ? "command taken: " : "command given back: ") + f->name);
         list(g);
     }

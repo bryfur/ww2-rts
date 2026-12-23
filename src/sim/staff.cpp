@@ -268,7 +268,7 @@ void Battle::attackOptions(int index, const std::vector<int>& stay) {
     for (int n : h.battalions) {
         const Battalion& b = battalions[size_t(n)];
         int fit = 0, x = 0, y = 0;
-        if (b.held || std::find(stay.begin(), stay.end(), n) != stay.end() || std::find(h.kept.begin(), h.kept.end(), n) != h.kept.end()) continue;
+        if (b.held || !plans(n) || std::find(stay.begin(), stay.end(), n) != stay.end()) continue;
         for (int i : b.companies) {
             const Company& c = companies[size_t(i)];
             if (effective(c) && c.cohesion > 640 && share(c) > 0.4f && c.fatigue < 500) ++fit, x += c.x / 10, y += c.y / 10;
@@ -583,7 +583,7 @@ void Battle::holdOptions(int index) {
         const Branch k = branchOf(*this, b);
         int fit = 0;
         for (int i : b.companies) fit += effective(companies[size_t(i)]);
-        if (b.held || !fit || k == Branch::Artillery || k == Branch::Train) continue;
+        if (!plans(n) || !fit || k == Branch::Artillery || k == Branch::Train) continue;
         const bool spare = b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission == Mission::Reserve;
         (spare ? back : front).push_back(n);
     }
@@ -596,7 +596,8 @@ void Battle::holdOptions(int index) {
     const Task block{T, Mission::Hold, int32_t(px + gx / gl * 250), int32_t(py + gy / gl * 250), 0, 0, 1300, 0, false, index};
     const Task blow{T + 15, Mission::Attack, int32_t(bx), int32_t(by), int32_t(px + gx / gl * 700), int32_t(py + gy / gl * 700), 900, T + 100, false, index};
     // A counter-attack is not there to stay in the open where it ends: an hour later it is back behind the line.
-    const Task home{T + 80, Mission::Withdraw, block.x, block.y, 0, 0, 1300, 0, false, index};
+    Task home{T + 80, Mission::Withdraw, block.x, block.y, 0, 0, 1300, 0, false, index};
+    home.home = keen;                                           // in the wars nobody plays it stays where a failed attack left it, as before
     // By rule of thumb: he is as strong there as `most`; what do we have within reach of the place? Staying is worth
     // nothing, a reserve as much as it is needed and can turn the scale, going back only when the place cannot be held.
     float mine = 0.3f;
@@ -631,7 +632,7 @@ void Battle::holdOptions(int index) {
     if (!h.stands) if (Option o = nextLine(index); !o.tasks.empty()) o.price = 120, o.quick = 200 * std::clamp(need - 2.5f, -1.0f, 1.5f), h.options.push_back(std::move(o));
 }
 
-Option Battle::nextLine(int index) const {
+Option Battle::nextLine(int index, bool his) const {
     const Headquarters& h = headquarters[size_t(index)];
     Option o;
     o.name = "fall back to the next line";
@@ -644,7 +645,7 @@ Option Battle::nextLine(int index) const {
         int fit = 0;
         for (int i : b.companies) fit += effective(companies[size_t(i)]);
         const bool spare = b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission == Mission::Reserve;
-        if (!b.held && fit && kind != Branch::Artillery && kind != Branch::Train && !spare) front.push_back(k);
+        if (!b.held && (his || !told(k)) && fit && kind != Branch::Artillery && kind != Branch::Train && !spare) front.push_back(k);
     }
     if (front.empty()) return o;
     // Where he presses most: whoever has him before it goes last.
@@ -689,20 +690,23 @@ void Battle::carryOut(int index, const Option& o) {
     Headquarters& h = headquarters[size_t(index)];
     // If the staff took longer than it thought, everything happens that much later.
     const int late = o.start ? std::max(0, tick - (o.start - 25 - 20)) : 0;
+    std::vector<int> passed;
     for (size_t q = 0; q < o.tasks.size(); ++q) {
         const int n = o.tasks[q].first;
         Task t = o.tasks[q].second;
         Battalion& b = battalions[size_t(n)];
-        if (b.held) continue;
-        t.start += late;
         bool first = true;
         for (size_t k = 0; k < q; ++k) first &= o.tasks[k].first != n;
+        if (first && !t.his && !plans(n)) passed.push_back(n);  // the player's order outranks what a staff has thought of meanwhile
+        if (b.held || std::find(passed.begin(), passed.end(), n) != passed.end()) continue;
+        t.start += late;
         // Whatever we had ordered for later no longer holds.
         if (first) for (size_t k = b.plan.size(); k-- > size_t(b.task + 1);) if (b.plan[k].by == index || b.plan[k].start >= t.start) b.plan.erase(b.plan.begin() + long(k));
+        if (t.his) std::erase(h.kept, n);
         b.plan.push_back(t), b.wake = tick;
     }
-    std::erase_if(fires, [&](const FireTask& f) { return f.side == h.side && f.start > tick; });
-    fires.insert(fires.end(), o.fires.begin(), o.fires.end());
+    std::erase_if(fires, [&](const FireTask& f) { return f.side == h.side && f.start > tick && !(keen && (f.his || f.by != index)); });       // without a player as it was: those of the staff beside it too
+    for (FireTask f : o.fires) f.by = index, fires.push_back(f);
     h.decided = tick, ++h.rounds;
     events.push_back({tick, h.name + ": " + o.name, -1, -1, int(h.side), h.goalX, h.goalY});
 }
@@ -727,7 +731,7 @@ Option Battle::everybodyAt(int index, int32_t atX, int32_t atY, const std::vecto
         const Battalion& b = battalions[size_t(n)];
         if (!only.empty() && std::find(only.begin(), only.end(), n) == only.end()) continue;
         const Branch k = branchOf(*this, b);
-        if (b.held || !(k == Branch::Tank || foot(k)) || (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300)) continue;
+        if (b.held || told(n) || !(k == Branch::Tank || foot(k)) || (b.taken >= 0 && tick - b.taken < 180) || (b.stopped >= 0 && tick - b.stopped < 300)) continue;
         bool busy = false;
         for (size_t q = size_t(std::max(0, b.task)); q < b.plan.size(); ++q) busy |= b.plan[q].mission == Mission::Attack && (int(q) > b.task ? b.plan[q].start < tick + 60 : b.phase < 3);       // one that is for later is no hindrance
         if (holds && b.task >= 0 && size_t(b.task) < b.plan.size() && b.plan[size_t(b.task)].mission != Mission::Reserve) busy = true;        // who is in the line stays in it
@@ -772,23 +776,26 @@ Option Battle::everybodyAt(int index, int32_t atX, int32_t atY, const std::vecto
         if (!m.tanks) ++k;
         const int s = T + (m.tanks ? 10 : row * 25);
         o.tasks.push_back({m.n, Task{s, Mission::Attack, int32_t(tx - uy * side), int32_t(ty + ux * side), int32_t(tx - ux * back - uy * side), int32_t(ty - uy * back + ux * side), m.tanks ? 1200 : 700, s + 120, false, index, m.tanks ? 0 : 2 * dear(*this, battalions[size_t(m.n)]), true}});
+        if (holds) { Task home{s + 125, Mission::Withdraw, int32_t(gx), int32_t(gy), 0, 0, 1000, 0, false, index}; home.home = true, o.tasks.push_back({m.n, home}); }        // and back behind the line
     }
     for (auto [x, y] : foes) if (std::hypot(x - tx, y - ty) < 900) o.fires.push_back({h.side, T - 15, T + 15, int32_t(x), int32_t(y)});
     o.name = holds ? "the reserve is thrown in" : "everybody goes in", o.start = T;
     return o;
 }
 std::vector<int> Battle::throwIn(int index, int32_t x, int32_t y, const std::vector<int>& only) {
-    const Option o = everybodyAt(index, x, y, only);
+    Option o = everybodyAt(index, x, y, only);
+    for (auto& [n, t] : o.tasks) t.his = !t.home;                // his word: the staff plans round it
     std::vector<int> go;
     if (o.tasks.empty()) return go;
-    for (auto& [n, t] : o.tasks) go.push_back(n);
+    for (auto& [n, t] : o.tasks) if (std::find(go.begin(), go.end(), n) == go.end()) go.push_back(n);
     Headquarters& h = headquarters[size_t(index)];
     h.study = {}, h.options.clear();
     if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;
     for (int n : go) std::erase(h.kept, n);
     const std::vector<FireTask> was = fires;
     carryOut(index, o);
-    fires = was, fires.insert(fires.end(), o.fires.begin(), o.fires.end());          // what the staff had laid on for others stands
+    fires = was;
+    for (FireTask f : o.fires) f.by = index, fires.push_back(f);          // what the staff had laid on for others stands
     h.look = tick + 25;
     return go;
 }
@@ -811,7 +818,7 @@ bool Battle::follow(int index) {
     for (int n : h.battalions) {
         const Battalion& b = battalions[size_t(n)];
         const Branch k = branchOf(*this, b);
-        if (b.held || !(k == Branch::Tank || foot(k))) continue;
+        if (!plans(n) || !(k == Branch::Tank || foot(k))) continue;
         float x = 0, y = 0;
         int fit = 0;
         for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c) && c.cohesion > 640 && c.fatigue < 600) x += float(c.x) / 10, y += float(c.y) / 10, ++fit;
@@ -854,7 +861,7 @@ bool Battle::follow(int index) {
         for (int n : h.battalions) {
             const Battalion& b = battalions[size_t(n)];
             const Branch k = branchOf(*this, b);
-            if (b.held || !(k == Branch::ArmouredCar || k == Branch::Tankette || (mobile && k == Branch::Engineer))) continue;
+            if (!plans(n) || !(k == Branch::ArmouredCar || k == Branch::Tankette || (mobile && k == Branch::Engineer))) continue;
             if (std::any_of(b.companies.begin(), b.companies.end(), [&](int i) { const Company& c = companies[size_t(i)]; return effective(c) && c.cohesion > 560; })) fore.push_back(n);
         }
         // Only if there is a main body left behind it, three battalions or more; and never the engineers alone.
@@ -907,7 +914,7 @@ bool Battle::occupy(int index) {
     for (int n : h.battalions) {
         const Battalion& b = battalions[size_t(n)];
         const Branch k = branchOf(*this, b);
-        if (b.held || !(foot(k) || k == Branch::AntiTank || k == Branch::Engineer)) continue;
+        if (!plans(n) || !(foot(k) || k == Branch::AntiTank || k == Branch::Engineer)) continue;
         float x = 0, y = 0;
         int fit = 0, dug = 0;
         for (int i : b.companies) if (const Company& c = companies[size_t(i)]; effective(c)) x += float(c.x) / 10, y += float(c.y) / 10, ++fit, dug += c.dug > 300 || c.works;

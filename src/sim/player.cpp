@@ -17,6 +17,7 @@ void Battle::byHand(int battalion) {
 void Battle::tell(int i, Order o, int32_t x, int32_t y, int delay) {
     Company& c = companies[size_t(i)];
     byHand(c.battalion);
+    if (c.battalion >= 0 && battalions[size_t(c.battalion)].hq >= 0) std::erase(headquarters[size_t(battalions[size_t(c.battalion)].hq)].kept, c.battalion);
     c.held = true, c.bridge = 0, c.told = {o, x, y, tick + delay, {}};
     if (std::abs(x * 10 - c.x) + std::abs(y * 10 - c.y) >= 400 && !ground.path(c.x / 10, c.y / 10, x, y, types[c.type].vehicles[0].vehicle >= 0 ? std::max(moverOf(c), Mover::Light) : Mover::Men, c.told.path)) c.told.path.clear();
     if (size_t(i) < work_.quick.size()) sync(size_t(i));
@@ -160,6 +161,7 @@ void Battle::replan(int battalion, std::vector<Task> plan, std::vector<Cue> cues
     Battalion& b = battalions[size_t(battalion)];
     b.coming = std::move(plan), b.comingCues = std::move(cues), b.arrives = tick + delay, b.held = true;
     byHand(battalion);
+    if (b.hq >= 0) std::erase(headquarters[size_t(b.hq)].kept, battalion);
     b.wake = std::min(b.wake, b.arrives);                       // it may be far from everything and asleep
     for (int i : b.companies) companies[size_t(i)].held = false, companies[size_t(i)].told.at = -1;
 }
@@ -194,6 +196,7 @@ void Battle::adopt(int index, const Option& plan) {
 void Battle::take(int index, bool player) {
     Headquarters& h = headquarters[size_t(index)];
     if (h.automatic == !player) return;
+    h.stands = false, h.calm = 0, h.kept.clear();               // what he has told the staff was told to the staff
     h.automatic = !player, h.study = {}, h.options.clear(), h.look = tick, h.decided = -1;
     if (h.step != Headquarters::Leaving) h.step = Headquarters::Watching;       // orders still on their way down are called back
 }
@@ -209,6 +212,7 @@ void Battle::direct(int index, Mission m, int32_t x, int32_t y, const std::vecto
     };
     h.end = end;
     if (same()) { if (m == Mission::Withdraw) h.start = start; return; }         // earlier or later than was said
+    h.stands = false, h.calm = 0, h.kept.clear();               // said about the order before
     if (m == Mission::Withdraw && h.mission == Mission::Hold && lines.empty()) {
         h.mission = m, h.goalX = x, h.goalY = y, h.start = start, h.wish = -1, h.look = std::min(h.look, tick + 1);
         return;                                                 // whatever it is about to do in its line goes on

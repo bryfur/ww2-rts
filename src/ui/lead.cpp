@@ -271,7 +271,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 }
                 for (auto& e : b.events) if (e.battalion >= 0 && e.company < 0 && std::find(l.asks.begin(), l.asks.end(), e.battalion) != l.asks.end()) fresh &= e.text != sim::Battle::kByHand && !e.text.ends_with(" attacks");
                 l.say = attacks ? few + " battalions of " + l.who + (fresh ? " have not been in. " : " are ready to go in. ") + (two ? "Shall they all go in at once, and where?" : "Shall they all go in at once?") : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back?";
-                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + (attacks ? ". Nobody is left in hand then, and so many on one place draw every gun he has." : ". Nobody is left in hand then.");
+                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + (attacks && b.keen ? ". Nobody is left in hand then, and so many on one place draw every gun he has." : ". Nobody is left in hand then.");
                 ++l.threw, l.threwAt = b.tick, l.stage = Leading::Over, l.open = l.offer = true, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "a decision");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead: all in? " + l.say + " " + l.below);
@@ -372,12 +372,18 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
             button(p, at_(from, 96), "Half of them", 0, false, [this, &g, stay] {
                 Leading& q = lead_;
                 const sim::Battle& b = *g.now();
-                std::vector<int> go = q.asks, rest;
+                std::vector<int> go, rest;                      // of those who can still go
+                for (auto& [n, t] : b.everybodyAt(q.hq, q.aim[0][0], q.aim[0][1], q.asks).tasks) if (std::find(go.begin(), go.end(), n) == go.end()) go.push_back(n);
                 auto away = [&](int n) { const auto& c = b.companies[size_t(b.battalions[size_t(n)].companies[0])]; return std::hypot(c.x / 10.0 - q.aim[0][0], c.y / 10.0 - q.aim[0][1]); };
                 std::stable_sort(go.begin(), go.end(), [&](int x, int y) { return away(x) < away(y); });
                 rest.assign(go.begin() + long((go.size() + 1) / 2), go.end()), go.resize((go.size() + 1) / 2);
-                q.thrown = g.throwIn(q.hq, q.aim[0][0], q.aim[0][1], go);
-                if (sim::Battle* t = g.orders(); t && !q.thrown.empty()) t->keep(q.hq, rest);
+                q.thrown = go.empty() ? go : g.throwIn(q.hq, q.aim[0][0], q.aim[0][1], go);
+                if (q.thrown.empty()) {
+                    q.say = "None of them can go there any more.", q.below = "The staff goes on as it was.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
+                    sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
+                    return;
+                }
+                if (sim::Battle* t = g.orders()) t->keep(q.hq, rest);
                 q.threwAt = b.tick, q.lost[0] = q.lost[1] = 0;
                 for (auto& c : b.companies) q.lost[c.side != g.player] += c.start - c.men;
                 sound::play(sound::Cue::Slide), g.report("half in, half kept"), stay();

@@ -46,7 +46,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, SendIn };
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, SendIn, GunsOn };
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; };     // live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -557,6 +557,8 @@ private:
         int weight = 0;
         uint64_t key = 0;                                       // the same matter from minute to minute
         int more = 0, coming = 0;                               // battalions that go with it; companies of theirs that come
+        std::vector<int> who = {};                              // the battalions it is about
+        bool open = false;                                      // of one that has run: nobody of ours stands near there
     };
     struct Choice { std::string word, name; std::function<void()> act; };
     struct Quest {
@@ -570,12 +572,14 @@ private:
     };
     struct Watching {
         int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
-        std::vector<int> hand;                                  // who stands in hand there
+        std::vector<int> hand, kept;                            // who stands in hand there; whom he keeps for himself
+        double left = -1;                                       // since when he has been away from the field, on the map
         bool behind = false;                                    // it has a line behind this one
         std::vector<Moment> all;                                // those that go on first, then by the hour
         struct Ran { int tick, company; Spot at; };
         std::vector<Ran> ran;                                   // ours that have run, and where they stood
-        std::set<uint64_t> passed;                              // what N has stopped for
+        struct Passed { int at, seen; };
+        std::map<uint64_t, Passed> passed;                      // what N has stopped for: the hour it had, and when it was last on the strip
         double ranAt = 0;                                       // when N was last pressed
         // The map goes with a company, until he takes it.
         bool follow = false, arm = false;
@@ -594,6 +598,8 @@ private:
     bool fightRuns(app::Game&, double gone);
     void fightOff(app::Game&, int hq), fightStand(app::Game&, int hq, bool yes), fightBack(app::Game&, int hq);
     int staffHere(const app::Game&) const;
+    void fightAway(app::Game&);
+    void fightReset(const app::Game&);                          // another battle, another war, or this one as it was before: nothing of what the strip knows holds
     std::string place(const app::Game&, int32_t x, int32_t y) const, name_(const app::Game&, int battalion) const;
     struct Reach { int batteries = 0, minutes = 0, ours = -1; };
     Reach reach(const app::Game&, int32_t x, int32_t y) const;

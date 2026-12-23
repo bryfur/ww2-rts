@@ -650,7 +650,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (!g.now()) return;
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
-    gather(g), land(g), wanted(g);
+    fightAway(g), gather(g), land(g), wanted(g);
     if (g.front && !aloft_ && g.war && g.war->hour > g.war->start && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
@@ -764,8 +764,8 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     if (grip_) { grip_ = NoGrip; return true; }
     if (drawing_) {
         drawing_ = false;
-        if (tool_ == Tool::SendIn || (tool_ == Tool::Shells && !artillery(g))) {          // from the strip at the foot of the battle
-            const bool guns = tool_ == Tool::Shells;
+        if (tool_ == Tool::SendIn || tool_ == Tool::GunsOn) {   // from the strip at the foot of the battle
+            const bool guns = tool_ == Tool::GunsOn;
             tool_ = Tool::None, guns ? gunsOn(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y)) : sendReserve(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y));
             return true;
         }

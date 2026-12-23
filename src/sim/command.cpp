@@ -128,7 +128,7 @@ void Battle::run(Battalion& b, int index) {
         if (arrived >= whole - 1 || tick - b.since > 60) {
             // Nobody is believed there any more: he has gone, or never was. Then it is no assault, and one walks in, ready to meet him.
             if (t.by >= 0 && !expected(b, t.x, t.y)) {
-                Task walk{tick, Mission::Reserve, t.x, t.y, 0, 0, t.width, 0, true, t.by};
+                Task walk{tick, Mission::Reserve, t.x, t.y, 0, 0, t.width, t.his ? tick + 180 : 0, true, t.by, 0, false, t.his};
                 b.plan[size_t(b.task)] = walk, b.phase = Holding, b.since = tick, b.tries = 1, b.heart = std::max(1, int(heart));
                 say(b.name + " finds the way free and marches", index), place(b, walk.x, walk.y, walk.width, Order::Move, 3, true);
                 break;
@@ -156,7 +156,12 @@ void Battle::run(Battalion& b, int index) {
         const bool dear = t.limit && (b.began - men) * 100 > b.began * t.limit;       // not worth more
         if (fit * 2 < whole || tick > until || dear) {
             b.phase = PullingBack, b.since = tick;
-            if (t.by >= 0) while (int(b.plan.size()) > b.task + 1 && b.plan.back().by == t.by) b.plan.pop_back();      // what was to follow had this place for its beginning
+            if (t.by >= 0) {
+                Task home;                                      // but its own stretch of the line it goes back to all the same, and at once
+                if (int(b.plan.size()) > b.task + 1 && (b.plan.back().home || (keen && b.plan.back().mission == Mission::Withdraw))) home = b.plan.back(), home.home = true, home.start = std::min(home.start, tick + 45);
+                while (int(b.plan.size()) > b.task + 1 && b.plan.back().by == t.by) b.plan.pop_back();      // what was to follow had this place for its beginning
+                if (home.home) b.plan.push_back(home);
+            }
             say(b.name + (tick > until ? " breaks off" : " is stopped and pulls back"), index);
             for (int i : b.companies) if (effective(companies[size_t(i)])) order(i, Order::FallBack, t.fromX, t.fromY, 2);
         }

@@ -164,6 +164,8 @@ struct Task {                                                   // one line of a
     int by = -1;                                                // the headquarters that ordered it; -1: a script or the player
     int limit = 0;                                              // break the attack off when so many of a hundred are lost; 0: go on
     bool called = false;                                        // an attack for which the guns had no time to prepare: they fire only at what is seen
+    bool his = false;                                           // the player's word to a staff: no plan of the staff's touches it until it is done (Battle::told)
+    bool home = false;                                          // back to its own place after it, whatever came of what was before
     bool operator==(const Task&) const = default;
 };
 struct Trigger { int32_t x, y; int reach; Task then; bool used = false; };     // enemy this close to a point: do that
@@ -200,7 +202,7 @@ struct Battalion {                                              // or a regiment
 };
 
 // Shells asked for: high explosive, or smoke to blind whoever stands behind it. Batteries in range see to it.
-struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; };
+struct FireTask { Side side; int start, end; int32_t x, y; bool smoke = false; int by = -1; bool his = false; };       // by: the headquarters that asked for it; his: the player did, and nobody but he takes it away
 // Dive bombers over a point at a certain minute.
 struct Strike {                                                  // a raid of dive bombers
     Side side; int tick; int32_t x, y; int aircraft;            // where they were sent; once they have picked their mark, that
@@ -226,6 +228,7 @@ struct Option {                                                 // one plan the 
 // What a battalion in hand could be used for this minute, and who would go: reserve.cpp.
 struct Chance {
     enum Kind : uint8_t { None, Spent, Gap, Close } kind = None;       // at him while he lies stopped; at him where nobody of ours stands any more; there, to hold
+    bool dug = false;                                           // Spent: not stopped in the open, but pinned in his holes
     int32_t x = 0, y = 0;                                       // metres
     std::vector<int> who;                                       // battalions
     int at = 0;                                                 // when they can be there
@@ -506,17 +509,33 @@ public:
     Option everybody(int headquarters, int which = 0, int32_t* at = nullptr) const;
     Option everybodyAt(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {}) const;
     std::vector<int> throwIn(int headquarters, int32_t x, int32_t y, const std::vector<int>& only = {});        // the battalions that go; none: nobody can
-    // reserve.cpp. Who still stands in hand: whole, rested, out of touch with the enemy, and with no attack before it; what there is for them to do; and the order for it.
-    std::vector<int> inHand(int headquarters) const;
+    // reserve.cpp. Whose is this battalion now, and what is it at? The one answer, for staffs, rules and the interface alike.
+    enum class Duty : uint8_t {
+        Gone,                                                   // nobody left who could obey
+        His,                                                    // he leads it himself, by its companies or with a plan of his own
+        Told,                                                   // he has told its staff what it is to do, and it is not done
+        Fighting,                                               // it attacks, or has the enemy before it
+        Sent,                                                   // an attack or an errand of its staff's lies before it
+        Spent,                                                  // it rests from an attack, or is too worn to go
+        Kept,                                                   // it stands ready, and he has kept it for himself
+        Line,                                                   // it holds a stretch of the line
+        Free                                                    // it stands ready
+    };
+    Duty duty(int battalion) const;
+    bool told(int battalion) const;                             // an order of his is not done yet
+    bool plans(int battalion) const;                            // may its staff plan with it?
+    // Who stands in hand: the free ones, and of a line before which nobody has been seen for two hours one battalion of three; his: those he keeps as well. What there is for them to do; and the order for it.
+    std::vector<int> inHand(int headquarters, bool his = false) const;
     Chance chance(int headquarters, const std::vector<int>& battalions) const;
-    void seize(int headquarters, const Chance& c);
+    std::vector<int> seize(int headquarters, const Chance& c, bool his = false);     // those that go: whoever cannot any more does not
     Sent sendIn(int headquarters, int32_t x, int32_t y, int battalion = -1);       // the nearest in hand, or this one: at whoever is known near the place, else to hold it
     bool callBack(int headquarters, int battalion);             // it stays in hand; false: it has gone in already
-    int postpone(int headquarters, int minutes);                // the attacks of the next hour go in so much later, with the guns on the place until then. When; -1: there are none
+    int postpone(int headquarters, int minutes, const std::vector<int>& battalions);   // the next attack of these goes in so much later, with the guns on the place until then. When; -1: there is none
+    int tooNear(Side side, int32_t x, int32_t y) const;         // a company of theirs so near to this place that no gun fires on it; -1: none
     void stand(int headquarters, bool yes);                     // at any cost
     void keep(int headquarters, std::vector<int> battalions);   // these he keeps in his own hand; none: the staff plans with all again
     bool breakOff(int headquarters, int minutes);               // whoever attacks comes back to where he set out, and nobody attacks again for so long. False: nobody was about to
-    Option nextLine(int headquarters) const;                    // back to the next line; no tasks: there is none, or nobody to go. adopt() carries it out
+    Option nextLine(int headquarters, bool his = false) const;                    // back to the next line; no tasks: there is none, or nobody to go. adopt() carries it out
     static constexpr const char* kByHand = "led by hand";       // an event of a battalion the player gave orders to: not for his diary
     // The player takes a headquarters over, or gives it back. While he has it the battalions go on with the plans they have;
     // given back, its staff thinks afresh in the next minute, round the battalions and companies he still holds.

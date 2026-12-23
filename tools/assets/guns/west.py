@@ -42,7 +42,7 @@ def qf18(name='Field18pdrTyres', tyres=True):
     for s in (-1, 1): e.box(-.80, 1.02, s * .072, s * .105, Z - .17, Z - .07, 'paint', .012)
     e.box(-.80, 1.02, -.09, .09, Z - .185, Z - .165, 'paint2')
     ribs = [(q, r) for k in range(18) for q, r in ((-.42 + .082 * k, .066), (-.395 + .082 * k, .071), (-.363 + .082 * k, .071))]
-    e.lathe([(-.50, .050), (-.48, .070), (-.44, .070)] + ribs + [(1.07, .070), (1.12, .072), (1.16, .045)], 12, 'rope', at(0, 0, Z + .165))         # springs in their casing, wound with rope
+    e.lathe([(-.50, .050), (-.48, .070), (-.44, .070)] + ribs + [(1.07, .070), (1.12, .072), (1.16, .045)], 11, 'rope', at(0, 0, Z + .165))         # springs in their casing, wound with rope
     e.box(1.10, 1.22, -.085, .085, Z + .080, Z + .270, 'paint', .012)                                                     # the box over its front end
     for a in (-.44, .30, .94): e.lathe([(a, .080), (a + .045, .080)], 12, 'paint', at(0, 0, Z + .165)); e.box(a, a + .045, -.085, .085, Z - .10, Z + .16, 'paint', .015)
     b = g.part('barrel', (0, 0, Z), 'gun', recoil=1.05); k = 1.70 - 2.44

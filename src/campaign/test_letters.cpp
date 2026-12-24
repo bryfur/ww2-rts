@@ -77,7 +77,9 @@ struct Home {
         if (!answer) return;
         std::vector<int> there;
         for (size_t i = 0; i < q.answers.size(); ++i) if (w.states.offered(now.matter, int(i))) there.push_back(int(i));
-        int n = answer < 4 ? answer : 1 + w.luck(q.letter ? q.dice : now.matter * 31 + 7) % 3;           // 4: now this, now that
+        int dice = 7;                                           // by its name and not by its place in the list: one letter more must not make other worlds of these
+        for (char c : q.letter ? q.id : q.topic) dice = (dice * 33 + uint8_t(c)) & 0xffffff;
+        int n = answer < 4 ? answer : 1 + w.luck(dice) % 3;                               // 4: now this, now that
         if (answer == 5) {                                      // 5: one who feeds his country out of London's hand, keeps his army, and offers himself to Berlin all the same
             auto worth = [&](int i) { int v = 0; for (auto& x : q.answers[size_t(there[size_t(i)])].effects) v += x.kind == Effect::Goods ? x.value * (x.key == "petrol" ? 3 : 1) : x.kind == Effect::Alarm && x.a == w.p("GB") ? -4 * x.value : 0; return v; };
             n = 1;
@@ -164,7 +166,7 @@ int main(int argc, char** argv) {
             std::set<int> came;
             int days = 0, silent = 0, longest = 0, got = 0;
             std::string when;
-            for (int answer = 0; answer < 5; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 8 : 3); ++seed) {
+            for (int answer = 0; answer < 5; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 18 : 3); ++seed) {
                 Home h;
                 h.begin(starts[1], late, me, seed);
                 int last = h.w.view.day;
@@ -179,9 +181,9 @@ int main(int argc, char** argv) {
             }
             int there = 0;
             for (int m : war) if (came.count(m)) ++there; else printf("      never in its war: %s\n", d->matters[size_t(m)].id.c_str());
-            check(there == int(war.size()), id + ": letters in its own war that came in one of 20 worlds, of " + std::to_string(war.size()), there);
+            check(there == int(war.size()), id + ": letters in its own war that came in one of 30 worlds, of " + std::to_string(war.size()), there);
             check(longest <= 95 || id == "DE", id + ": the longest time in its own war without a paper" + (id == "DE" ? ", its papers about steel each quarter not counted" : "") + ", days (" + when + ")", longest);
-            printf("      %s: %.1f papers in a world from September 1939 on; days of war that came after 45 without one, per cent: %.1f\n", id.c_str(), got / 20.0, 100.0 * silent / std::max(1, days));
+            printf("      %s: %.1f papers in a world from September 1939 on; days of war that came after 45 without one, per cent: %.1f\n", id.c_str(), got / 30.0, 100.0 * silent / std::max(1, days));
         }
         {   // Out of a file at any moment: the same war.
             Home a;

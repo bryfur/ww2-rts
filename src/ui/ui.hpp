@@ -514,13 +514,13 @@ private:
     int stretchCell_ = -2;                                      // where the pencil points, and what that is
     std::string stretchSays_;
     void stretchPoint(app::Game& g, Spot at);
-    void couldSheet(Paint&, app::Game&);
+    void couldList(Paint&, Rect), couldDetail(Paint&, app::Game&, Rect);           // on the page of the government
     std::vector<campaign::Could> could_;
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
     bool couldOpen_ = false;
     std::string couldSaid_;                                    // what was begun last, while nothing is looked at
     // paths.cpp: the long aims of his country, F2
-    void pathsOpen(app::Game&), pathsTell(app::Game&), pathsSheet(Paint&, app::Game&);
+    void pathsOpen(app::Game&), pathsTell(app::Game&), governmentSheet(Paint&, app::Game&), laneDetail(Paint&, app::Game&, Rect);
     static std::string pathNames(const std::string& id, bool war);
     bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
     struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
@@ -693,8 +693,7 @@ private:
     float barEnd_ = 0;                                         // where the buttons end: the clock stands in the middle, or right of them where there is no room for that
     float clockLeft(const Paint&) const;
     Rect skyStrip(const Paint&) const;                          // at top right, over the diary: the weather, and the papers that wait
-    void governmentOpen(app::Game&);                            // what the government does: Paths, and Decisions beside them
-    void governmentHead(Paint&, app::Game&, float x, float y, bool paths);
+    void governmentOpen(app::Game&);                            // its page: the paths, and the decisions beside them
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
     int seaAt(const app::Game&, float x, float y, bool pick = false) const;       // pick: the next of several on one counter
     void chooseSea(app::Game&, int squadron);

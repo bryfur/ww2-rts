@@ -81,7 +81,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file, const Image* page = nullptr);
-    bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
+    bool settled() const { return change_.to < 0 && terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -329,8 +329,8 @@ void App::move(double dt) {
 // Beyond 60 E begins the other chart. The one is let go of first: its land fades into the globe, which rolls up to a ball; a ball is the same from either; then it rolls
 // down on the other plane, and that chart's land comes in. From where the earth is a ball anyway nobody sees anything of it.
 void App::cross(double dt) {
-    int now = map::chartOf(cam_.x);
-    if (change_.to == now && change_.t < 0.5) change_.to = -1;       // somebody has set it down there
+    const int now = map::chartOf(cam_.x);
+    if (change_.to >= 0 && now != (change_.t < 0.5 ? 1 - change_.to : change_.to)) change_.to = -1;       // somebody has set the camera down elsewhere meanwhile
     if (change_.to < 0) {
         Camera::held = Camera::shown = 1;
         if (map::openCharts() < 2) return;
@@ -365,8 +365,7 @@ void App::further() {
     const int day = opt_.owners >= 0 ? opt_.owners : int(std::floor(game_.minutes() / 1440));
     if (farSky_ && !farSky_->like(1, 14, game_.begins / 1440)) farSky_->start(1, 14, game_.begins / 1440);
     if (old) old->setDay(day), old->take(game_.taken);
-    static const bool off = std::getenv("WW2_NO_ASIA") || !std::ifstream(opt_.data + "/asia.map");
-    if (off || none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
+    if (none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
     coming_ = std::async(std::launch::async, [data = opt_.data, globe = world_.globe, day, era = terrain_.globe.era(), epoch = old ? old->epoch + (1u << 20) : 0u]() -> std::shared_ptr<map::World> {
         auto w = std::make_shared<map::World>();
         std::string error;
@@ -673,6 +672,10 @@ int App::run(const Options& o) {
     }
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    if (o.chart.empty()) {                                       // the browser has none so far, nor has whoever plays with an older set of files: then the globe stands there as before
+        none_ = std::getenv("WW2_NO_ASIA") || !terrain_.globe.there() || !std::ifstream(o.data + "/asia.map");
+        printf("Asia: %s\n", none_ ? "no asia.map in this folder, the globe stands for it" : "asia.map is there and is read when the picture stands");
+    }
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else if (!o.chart.empty()) {}
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());

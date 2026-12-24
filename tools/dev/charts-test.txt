@@ -23,12 +23,14 @@ expect over Europe
 shot charts2
 look 104:33 4000000
 shot charts3
+clear
+click 112:28
+expect land China
+wait 0.3
+key escape
 look 114.3:30.6 60000
 shot charts4
-clear
-click 114.0:30.75
-wait 0.3
-zoom 9500000
+look 114:30 9500000
 wait 1.5
 clear
 click 116:36

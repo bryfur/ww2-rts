@@ -1,0 +1,17 @@
+# What each army set out to do on 10 May 1940, for the short war of out/test_enemy b. Columns and words as in plans.tsv. An intention, not a script.
+# Germany: Fall Gelb as of the deployment directive of 24 February 1940. Netherlands, Belgium: the lines their general staffs had prepared. France and Britain hold where the files put them: the march to the Dyle was an answer to the attack, and is the staffs' to find.
+nation	hq	stance	legs	intention	source
+Germany	18th Army	attack	Arnhem 5.91 51.98; Utrecht 5.12 52.09; Rotterdam 4.48 51.92; Antwerpen 4.40 51.22	The Netherlands, then the lower Scheldt	Deployment directive Gelb, 24 February 1940, as told in Ellis, The War in France and Flanders (HMSO 1953), and Frieser, Blitzkrieg-Legende
+Germany	6th Army	attack	Maastricht 5.69 50.85; Leuven 4.70 50.88; Bruxelles 4.35 50.85; Gent 3.72 51.05	Over the Maas and the Albert Canal, to bind the best of the Allies in Belgium	as above
+Germany	4th Army	attack	Dinant 4.91 50.26; Avesnes 3.93 50.12; Cambrai 3.23 50.18; Arras 2.78 50.29	Covers the right of the main effort, over the Meuse between Namur and Fumay	as above
+Germany	12th Army	attack	Sedan 4.94 49.70; Saint-Quentin 3.29 49.85; Amiens 2.30 49.89; Abbeville 1.83 50.10	The main effort: through the Ardennes and over the Meuse at Sedan, on to the mouth of the Somme	as above
+Germany	Kleist|XIX|XXXXI|XIV	attack	Sedan 4.94 49.70; Saint-Quentin 3.29 49.85; Amiens 2.30 49.89; Abbeville 1.83 50.10	Kleist's group: ahead of 12th Army through the Ardennes to the Channel	as above
+Germany	XV	attack	Dinant 4.91 50.26; Avesnes 3.93 50.12; Cambrai 3.23 50.18; Arras 2.78 50.29	Hoth: ahead of 4th Army	as above
+Germany	16th Army	attack	Luxembourg 6.13 49.61; Longwy 5.76 49.52; Montmédy 5.37 49.52	Through Luxembourg; covers the left flank against Lorraine	as above
+Germany	2nd Army	attack	Sedan 4.94 49.70; Rethel 4.36 49.51	Reserve of the general staff, follows behind the main effort and takes over its left flank	as above
+Germany	1st Army|7th Army	hold		Before the Maginot Line and on the Rhine	as above
+Germany	Commander-in-Chief East	hold		Poland	
+Belgium	Belgian|Army|Corps	hold	Antwerp-Leuven-Wavre 4.55 51.10 4.72 50.72; Scheldt 3.95 51.05 3.60 50.80	Delay on the Albert Canal, then the line from Antwerp to Namur	Belgian plan of 1939-40, as told in Ellis
+Netherlands	Field Army	hold	Grebbe Line 5.55 52.25 5.58 51.96; Fortress Holland 5.05 52.30 4.95 51.80	Delay on the IJssel, then the Grebbe Line, then the waters round Holland	Dutch plan of February 1940, as told in de Jong and on waroverholland.nl
+France	Army	hold		Border and Maginot Line	
+United Kingdom	Expeditionary	hold		French-Belgian border	

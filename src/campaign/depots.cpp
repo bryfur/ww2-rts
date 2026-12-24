@@ -7,6 +7,7 @@
 namespace campaign {
 namespace {
 // All ours.
+constexpr int kCarries = 600;                                   // of what the columns hold, thousandths: with that a division on wheels leaves the road. Ours
 constexpr double kCart = 160e3;                                 // metres that the lorries of an army fetch from a depot; from half way on less and less
 constexpr int kMostTons = 6000;                                 // in one depot. The two before Sidi Barrani held some five days of everything for two divisions
 constexpr int kApart = 6;                                       // squares: nearer than that there is one already
@@ -198,6 +199,8 @@ bool Campaign::mindsBread(int i) {
     if (u.mission != Mission::Attack || u.assault >= 0) return false;
     const int ahead = !u.path.empty() ? u.path.back() : u.target >= 0 && u.target != u.cell ? g.step(u.cell, g.direction(u.cell, u.target)) : -1;
     if (ahead < 0 || !g.land[size_t(ahead)] || haul[size_t(ahead)] < 0 ? false : haul[size_t(ahead)] <= haul[size_t(u.cell)]) return false;         // towards the harbour there is always more
+    // On wheels and with full columns it may go where no road feeds it, for as long as it carries its own: two days and a hundred kilometres. After that it has to be somewhere.
+    if (t.motorised && std::min({u.supply, u.ammo, u.fuel}) >= kCarries) return false;
     if (ahead < 0 || !g.land[size_t(ahead)] || feedsOn(i, ahead)) return false;
     if (u.reason != Reason::NoSupply && u.told && !u.goes) say(Event::Stuck, u.nation, u.cell, 2, u.name + " halts " + at_(place(u.cell)) + ": beyond it there is not bread, water and petrol for one more division", true).unit = i;
     u.reason = Reason::NoSupply, u.path.clear();

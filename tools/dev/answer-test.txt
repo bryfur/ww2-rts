@@ -1,0 +1,26 @@
+# start: WW2_LED=1 --advance 5300 --country Germany --no-battle
+# What comes at him who breaks through: on the evening of 4 September he sends 10th Army straight for Warsaw at any price. Pictures of the same land then, two and four days later: Polish staffs bring what is free before its head, strike where its column is thinnest, and dig behind.
+wait 1
+try @read:away
+wait 0.3
+try @story:on
+look 19.9:51.5 420000
+wait 0.5
+shot answer1
+click @army:10th_Army
+wait 0.4
+key x
+stroke 19.4:51.05 20.0:51.6 21.0:52.2
+expect painted: arrow, 10th Army to .*
+wait 0.3
+try @price:any
+key Return
+wait 0.3
+key 4
+key space
+until 132:00 later
+wait 0.5
+shot answer2
+until 180:00 later
+wait 0.5
+shot answer3

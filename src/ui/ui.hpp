@@ -152,8 +152,8 @@ private:
     void morningSheet(Paint&, app::Game&);
     void endSheet(Paint&, app::Game&);
     // moments.cpp: the front page of a newspaper for the great events, and the photographs
-    struct Story { std::string key; std::vector<int> who; int whom = 0; int hour = 0, rank = 0, town = -1, shows = 0; std::string townName, picture, caption, head, brief, means, go; std::vector<std::string> text, also; std::map<std::string, std::string> known;
-        std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; int lab = -1; };       // whom: a country, 0 nobody; shows: whose troops the photograph may show; ran: the clock did, before it came
+    struct Story { std::string key; std::vector<int> who, more; int whom = 0; int hour = 0, rank = 0, town = -1, shows = 0; std::string townName, picture, caption, head, brief, means, go; std::vector<std::string> text, also; std::map<std::string, std::string> known;
+        std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; int lab = -1; };       // whom: a country, 0 nobody; more: others who are attacked in the same hour by the same; shows: whose troops the photograph may show; ran: the clock did, before it came
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     static bool follows(const campaign::Campaign&, const campaign::Event&);
     bool tellStory(app::Game&, Story);
@@ -394,7 +394,7 @@ private:
     Bid proposalOf(app::Game&, const std::string& key), turn_;
     void propose(app::Game&), proposeSheet(Paint&, app::Game&);
     std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
-    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0;
+    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0, turnFor_ = -1;      // turnFor_: for whom, and whether at peace
     float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for the tasks, or for the proposal once they are done
     std::set<std::string> couldSeen_;                           // decisions he has had before him
     bool pageLies() const;

@@ -1,0 +1,18 @@
+# Which trees stand for the plants of Asia's map: the columns of plants.tsv, which is read first, and two more. The map knows no species there: what it calls
+# Birch is a tree among many others in a wood, Lime a tree of an avenue. The division is ours, after what is generally known; to be checked by province.
+# built: only where people build so (the first stem of a row of regions_asia.tsv), and there nothing else. tall: metres in full growth, where it is not the kind's own.
+kind	where	stems	built	tall
+Birch	wood	Bamboo	Yangtze,SouthChina,Japan,Tonkin,Siam,Malay,Java,Bengal	11
+Birch	field	Bamboo	Yangtze,SouthChina,Japan,Tonkin,Siam,Malay,Java,Bengal,India	11
+Birch	small	Bamboo	Yangtze,SouthChina,Japan,Tonkin,Siam,Malay,Java,Bengal,India	11
+Broadleaf	wood	Jungle_wood	Tonkin,Malay,Java	24
+Broadleaf	wood	Jungle_wood,Teak_wood	Siam,Bengal	22
+Broadleaf	wood	Teak_wood,Mango	India	16
+Broadleaf	field	Coconut,Mango,Areca	Malay,Java	13
+Broadleaf	field	Mango,Palmyra,Bamboo	Siam	12
+Broadleaf	field	Bamboo,Areca,Mango	Tonkin,Bengal	12
+Broadleaf	field	Mango,Palmyra,Mango	India	11
+Broadleaf	field	Bamboo,Lime_field,Oak_field	SouthChina,Yangtze
+Broadleaf	small	Banana,Bamboo,Coconut,Mango	Tonkin,Siam,Bengal,Malay,Java	11
+Broadleaf	small	Mango	India	10
+Lime	field	Mango	Tonkin,Siam,Bengal,Malay,Java,India	12

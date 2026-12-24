@@ -1,0 +1,8 @@
+# start: --front --size 1600x900
+# A war saved with Asia awake (hankow-test.txt), opened where asia.map is missing: he is told why it cannot be. Needs WW2_SAVES with that war and a data folder without asia.map.
+wait 1.5
+click @menu:Load
+wait 0.5
+click @save:1
+wait 3
+shot noasia

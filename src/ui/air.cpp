@@ -242,14 +242,17 @@ void Ui::airNow(const app::Game& g) {
     airThink(g);
     for (auto& s : c.bombings) if (c.friends(g.nation, s.by)) airBill_.killed += s.dead; else if (c.friends(g.nation, s.on)) airBill_.suffered += s.dead;
 }
-// The command under the highest with most of these fit to fly that reach it, and nobody's order.
+// The command under the highest with most of these fit to fly that reach it, and nobody's order. Whoever is near comes first: aircraft 300 km further away count half, or the air force of North Africa is
+// sent to Zweibrücken, since it is large and nobody needs it at home. The 300 are ours.
 int Ui::airFor(const app::Game& g, Role a, Role b, int cell, int more) const {
     const Campaign& c = *g.war;
-    int found = -1, most = 11;
+    int found = -1;
+    double most = 0;
     for (auto& r : airRows(g)) if (!r.depth && !c.airHqs[size_t(r.hq)].held) {
         int n = 0;
-        for (auto& w : c.wings) if ((w.role == a || w.role == b) && flies(g, w, r.hq) && c.ground->metres(w.cell, cell) < (w.reach + more) * 1000.0) n += w.ready;
-        if (n > most) most = n, found = r.hq;
+        double worth = 0;
+        for (auto& w : c.wings) if ((w.role == a || w.role == b) && flies(g, w, r.hq)) if (const double far = c.ground->metres(w.cell, cell); far < (w.reach + more) * 1000.0) n += w.ready, worth += w.ready / (1 + far / 300e3);
+        if (n > 11 && worth > most) most = worth, found = r.hq;
     }
     return found;
 }

@@ -7,6 +7,7 @@
 #include "campaign.hpp"
 #include "looks.hpp"
 #include "map/world.hpp"
+#include "map/weather.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -82,6 +83,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     notes.clear();
     lay(c, there, globe, c.hour / 24, files.own + "/../world", notes);
     for (auto& n : notes) printf("      %s\n", n.c_str());
+    if (!(c.farSky = map::Weather::of(std::string(argv[3]) + "/asia.sky", error))) printf("      %s\n", error.c_str());
     if (!c.arrays) return printf("FAIL  no armies\n"), 1;
     const size_t before = c.units.size(), staffs = c.hqs.size();
     Campaign alone = c;                                         // the same war with that chart asleep: what an hour costs without it
@@ -90,6 +92,11 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
         struct Sum { int n = 0, men = 0, fed = 0, fights = 0; int64_t supply = 0, cohesion = 0; };
         std::map<uint8_t, Sum> all;
         for (size_t i = before; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; !u.gone_()) { Sum& s = all[u.nation]; ++s.n, s.men += u.men, s.supply += u.supply, s.cohesion += u.cohesion, s.fights += u.assault >= 0; }
+        for (auto [name, lon, lat] : {std::tuple{"Hankow", 114.3, 30.6}, {"Canton", 113.3, 23.2}, {"Peiping", 116.4, 39.9}, {"Harbin", 126.6, 45.8}, {"Rangoon", 96.2, 16.9}}) {
+            double x, y;
+            map::project(1, lon, lat, x, y);
+            if (const int k = c.ground->cellAt(x, y); k >= 0) { const Soil& s = c.soil(k); printf("      %-8s mud %d %%, frost %d cm, snow %d cm, %d to %d degrees, %.1f hours of light; on foot %d, lorries %d %%\n", name, s.mud, s.frost, s.snow, s.night, s.noon, c.lit(k) / 4.0, s.foot, s.wheels); }
+        }
         for (auto& [n, s] : all) printf("      %-20s %4d divisions and brigades, %5d thousand men, supply %4d, cohesion %4d, %d attack\n", c.nations[n].name.c_str(), s.n, s.men / 1000, int(s.supply / s.n), int(s.cohesion / s.n), s.fights);
     };
     check(c.units.size() > before + 300 && c.hqs.size() > staffs + 100, "divisions and brigades that take the field", double(c.units.size() - before));

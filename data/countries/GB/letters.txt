@@ -7,7 +7,7 @@ every !war:GB
 post 16-27
 # In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
 opening 1936 100 7-11
-opening 1939 45 6-10
+opening 1939 92 7-11
 
 # ==== The first weeks of 1936
 letter gb_inskip

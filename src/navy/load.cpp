@@ -89,6 +89,11 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     Table basins;
     if (!open(basins, f.navy + "/basins.tsv")) return false;
     for (auto& r : basins.rows) book->basins.push_back({basins.text(r, "name"), int(basins.number(r, "closed")), all(basins.text(r, "outline"))});
+    if (Table t; t.read(f.navy + "/areas.tsv")) for (auto& r : t.rows) {      // of the seas of this map
+        Waters w;
+        w.name = t.text(r, "name"), w.line = {at(t.number(r, "lon"), t.number(r, "lat"))}, w.reach = int(t.number(r, "km", 150)) * 1000;
+        if (const int near = book->water.nearest(w.line[0], 30); near >= 0) book->seas.push_back(std::move(w));
+    }
     for (auto* t : {&bases, &ports}) for (auto& r : t->rows) {
         const std::string kind = t->text(r, "kind");
         if (kind != "port" && kind != "station") continue;
@@ -120,6 +125,20 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station) if (const double d = apart(book->ports[i].at, p); d < far) far = d, best = int(i);
         return best;
     };
+
+    if (Table t; t.read(f.navy + "/building.tsv")) for (auto& r : t.rows) if (const uint8_t who = nation(t.text(r, "nation"))) book->yards.push_back({who, int(t.number(r, "year")), int(t.number(r, "thousand_tons") * 1000)});
+    // Fleets, and who commands them on this day.
+    if (Table t; t.read(f.navy + "/fleets.tsv")) for (auto& r : t.rows) {
+        int from = -(1 << 20), until = 1 << 20;
+        const uint8_t who = nation(t.text(r, "nation"));
+        const auto month = [](const std::string& s, int& v) { if (int y = 0, m = 0; std::sscanf(s.c_str(), "%d-%d", &y, &m) == 2) v = calendar::dayOf(y, m, 1); };
+        month(t.text(r, "from"), from), month(t.text(r, "until"), until);
+        if (!who || day < from || day >= until || std::any_of(book->musters.begin(), book->musters.end(), [&](auto& m) { return m.nation == who && m.name == t.text(r, "name"); })) continue;
+        Book::Muster m;
+        m.nation = who, m.name = t.text(r, "name"), m.admiral = t.text(r, "admiral"), m.base = book->port(t.text(r, "base"));
+        for (auto& w : split(t.text(r, "takes"), '|')) if (const size_t colon = w.find(':'); colon != std::string::npos) m.takes.push_back({w.substr(0, colon), w.substr(colon + 1)});
+        book->musters.push_back(std::move(m));
+    } else notes.push_back("no fleets.tsv: every country has one fleet");
 
     // Classes and what stands for them on the map.
     Table classes, looks, more;
@@ -339,7 +358,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         static const std::map<std::string, Route::Kind> kinds = {{"bulk", Route::Bulk}, {"trade", Route::Trade}, {"ocean", Route::Ocean}, {"convoy", Route::Convoy}, {"coast", Route::Coast}, {"ferry", Route::Ferry}, {"supply", Route::Supply}};
         for (auto& r : t.rows) {
             Route w;
-            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
+            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month")), w.year = int64_t(t.number(r, "tons_year"));
             auto it = lane.find("route:" + w.id);
             if (it == lane.end()) { notes.push_back("lanes.tsv has no way for the route " + w.id); continue; }
             if (auto k = kinds.find(t.text(r, "kind")); k != kinds.end()) w.kind = k->second;
@@ -409,6 +428,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) if (const double part_ = t.number(r, "share", 1000) / 1000; part_ < 1) for (size_t k = 0, n = book->routes.size(); k < n; ++k) if (book->routes[k].id == t.text(r, "route")) {
         Route o = book->routes[k];
         o.id += "~", o.ships = int(std::lround(o.ships * (1 - part_))), book->routes[k].ships -= o.ships;
+        o.year = int64_t(double(o.year) * (1 - part_)), book->routes[k].year -= o.year;
         book->routes.push_back(std::move(o));
     }
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))

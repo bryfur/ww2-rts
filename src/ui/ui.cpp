@@ -703,6 +703,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         if (rightDown_) return !moved_;                         // the map follows once the hand has really moved
         Spot at;
         if (grip_ && moved_ && v.pick(mx_, my_, at.x, at.y)) aloft_ ? warDrag(g, at) : drag(g, at);
+        if (seaDraws_) { if (v.pick(mx_, my_, at.x, at.y)) seaOn(at, std::max(1500.0, 3 * v.camera.dist * Camera::pixel(v.h))); return true; }
         if (drawing_ && v.pick(mx_, my_, at.x, at.y)) { if (aloft_ && (tool_ == Tool::WarAttack || tool_ == Tool::WarLine || tool_ == Tool::WarFront)) paintOn(v, g, at); else to_ = at; }
         return drawing_ || (mine_ && (e.motion.state & SDL_BUTTON_LMASK) != 0);
     }
@@ -844,6 +845,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (lab_.open) return labKey(k, g);
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
     if (works_.open && worksKey(k)) return true;
+    if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
@@ -907,7 +909,7 @@ void Ui::under(app::View& v, app::Game& g) {
     view_ = &v, lookScale_ = p.s;
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawAir(p, g), drawSea(p, g), drawWar(p, g), drawRecord(p, g);
+        drawAir(p, g), drawFleets(p, g), drawSea(p, g), drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;

@@ -239,12 +239,12 @@ void Campaign::rims() {
     const Ground& g = *ground;
     auto look_ = [&](int q) { uint64_t all = 0; for (int y = std::max(0, g.y(q) - 2); y <= std::min(g.h - 1, g.y(q) + 2); ++y) for (int x = std::max(0, g.x(q) - 2); x <= std::min(g.w - 1, g.x(q) + 2); ++x) if (const size_t k = size_t(y * g.w + x); g.land[k] && owner[k]) all |= 1ull << owner[k]; rim_[size_t(q)] = all; };
     if (rim_.size() != g.size() || rimOf_.size() != g.size()) {
-        rim_.assign(g.size(), 0), rimOf_ = owner;
+        rim_.assign(g.size(), 0), rimOf_ = owner, wideAt_ = -1;
         for (int c : g.landCells) look_(c);
         return;
     }
     for (int row = 0; row < g.h; ++row) if (const size_t from = size_t(row) * size_t(g.w); std::memcmp(&owner[from], &rimOf_[from], size_t(g.w))) for (int x = 0; x < g.w; ++x) if (const size_t c = from + size_t(x); owner[c] != rimOf_[c]) {
-        rimOf_[c] = owner[c];
+        rimOf_[c] = owner[c], wideAt_ = -1;
         for (int qy = std::max(0, row - 2); qy <= std::min(g.h - 1, row + 2); ++qy) for (int qx = std::max(0, x - 2); qx <= std::min(g.w - 1, x + 2); ++qx) if (const int q = qy * g.w + qx; g.land[size_t(q)]) look_(q);
     }
 }

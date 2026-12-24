@@ -152,6 +152,7 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
+    if (reports) rims();                                        // a treaty signed between two hours moves the borders as well
     if (reports && (hour % 24 == 5 || estimates.empty())) reckon();
     if (reports) watchBorders(), service();
     if (player && hour % 24 == 5) noticed();

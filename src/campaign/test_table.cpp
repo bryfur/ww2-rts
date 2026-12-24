@@ -32,9 +32,14 @@ void lose(Campaign& c, uint8_t n, uint8_t to, int percent, double km) {        /
 void tell(const Campaign& c, size_t from) { if (show) for (size_t i = from; i < c.events.size(); ++i) if (c.events[i].weight >= 1 && (c.events[i].what == Event::Note || c.events[i].what == Event::Treaty || c.events[i].what == Event::Fallen || c.events[i].what == Event::War || c.events[i].what == Event::Asks)) printf("      %s  %s\n", dateOf(c.events[i].hour / 24).c_str(), c.events[i].text.c_str()); }
 bool again(const Campaign& c, const Campaign& start, int n) {                  // out of a file, and the same days after it
     Campaign a = c, b = start;
-    if (!b.load(c.save()) || b.hash() != a.hash()) return false;
-    days(a, n), days(b, n);
-    return a.hash() == b.hash();
+    if (!b.load(c.save()) || b.hash() != a.hash()) return printf("      it does not read what it wrote\n"), false;
+    for (int h = 1; h <= n * 24; ++h) if (a.step(), b.step(); h % 6 == 0 && a.hash() != b.hash()) {
+        const auto x = a.save(), y = b.save();
+        size_t at = 0;
+        while (at < std::min(x.size(), y.size()) && x[at] == y[at]) ++at;
+        return printf("      not the same after %d hours: byte %zu of %zu and %zu\n", h, at, x.size(), y.size()), false;
+    }
+    return true;
 }
 }  // namespace
 

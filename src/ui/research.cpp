@@ -538,7 +538,8 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
 
     // What to do about it.
     const Rect go{e - 150 * s, b.y1 - 38 * s, e, b.y1 - 4 * s};
-    const float ly = b.y1 - 17 * s, lw = go.x0 - b.x0 - 12 * s;
+    const bool drops = q && !q->teams;                          // one of the ministries' own: he can give it up, and its people go to the others
+    const float ly = b.y1 - 17 * s, lw = go.x0 - b.x0 - (drops ? 84 : 12) * s;
     auto line = [&](const std::string& t, uint32_t ink, float up = 0) { p.sign(b.x0, ly - up, fits(p, t, 13, lw), 13, ink); };
     if (k == Can::Has) line("We have it since " + month(r.has(c, i)->day) + ".", kWell);
     else if (k == Can::Asks || (q && q->teams)) {
@@ -548,6 +549,8 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     } else if (q) {
         line("The ministries are at it: ready " + brief(r.span(c, i)), kInk, 14 * s);
         line("With a team of yours: " + brief(r.span(c, i, 1)), kBlue, -1 * s);
+        button(p, {go.x0 - 72 * s, go.y0 + 4 * s, go.x0 - 10 * s, go.y1 - 4 * s}, "Drop it", 0, false, [this, &g, i] { g.war->develop([&](Research& n) { n.drop(i); }), sound::play(sound::Cue::Slide), g.report("research dropped"); }, alpha(kInk, 0.8f), "lab:drop:" + P.id);
+        if (over({go.x0 - 72 * s, go.y0 + 4 * s, go.x0 - 10 * s, go.y1 - 4 * s})) hint_ = "Give it up: its people go to the other programmes of the ministries";
         if (r.busy(c) < r.teams(c)) ticket(p, go, "Send a team", s, [this, &g, i] { labBegin(g, i); }, "lab:begin:" + P.id); else p.sign(go.x1, ly, "All teams are at work", 12.5f, kFaint, Right);
     } else if (k == Can::Needs) line("First: " + lower(D.programmes[size_t(r.lacking(c, i))].name) + ".", kFaint);
     else {

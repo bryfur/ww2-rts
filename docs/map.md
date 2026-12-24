@@ -237,7 +237,7 @@ The second chart: India to Japan, 60 N to Java, whose land is made and can be lo
 | `asia.land` | Tints of the ground (dry, Russian earth, green), how fields lie, needles in the woods, by squares of 2 km; Europe's kinds still | `chart_vectors.py --look` |
 | `asia.sky` | The weather of every day from 1937 to 1945, by squares of 256 km, form of `europe.sky`: the monsoon is in it | `weather.py --chart asia` |
 | `asia.wet` | The flood of 1938 to 1947, by cells of 250 m | `chart_flood.py` |
-| `asia.net`, `asia-gaps.lin` | Roads, small rivers, villages, bridges out of OpenStreetMap (ODbL), as `europe.net`; the great roads of the time (`data/world/roads.tsv`: 74 from the Burma Road to the Tokaido) followed on today's and made main roads, those of the war with the quarter they were opened in; bridges over the great rivers only where `bridges_asia.tsv` has them | `osm`, `net` with `WW2_CHART=asia` |
+| `asia.net`, `asia-gaps.lin` | Roads, small rivers, villages, bridges out of OpenStreetMap (ODbL), as `europe.net`; the great roads of the time (`data/world/roads.tsv`: 74 from the Burma Road to the Tokaido; `china_roads.tsv`: China's 71 motor roads of 1937) followed on today's and made main roads, those of the war with the quarter they were opened in; bridges over the great rivers only where `bridges_asia.tsv` has them. Elsewhere such a road ends on one bank and begins on the other, where today's bridge is: a ferry, which nothing draws | `osm`, `net` with `WW2_CHART=asia` |
 | `asia.depth` | How deep the sea is, from ETOPO 2022 at a mile | `chart_vectors.py --depth` |
 | `asia.vec`, `asia-odbl.vec` | Towns with their names of then and now; rivers and railways with a first and a last day. The second holds the 62 lines whose terms ask for sharing alike (ODbL) | `chart_vectors.py --lines` |
 
@@ -280,7 +280,8 @@ The sources themselves are never downloaded as files: each block reads what it n
 - **Coasts** outside the rings of `shores_asia.tsv`: harbours and airports of today stand in the water in many places.
 - **Pinatubo's** valleys of ash of 1991 lie grey west of Clark Field.
 - **Mountains over 5,200 m** are too low, see above; nobody fights there.
-- **Rivers** under 60 m wide are not seen from near by: they want `asia.net` (OpenStreetMap, by countries), as do roads, bridges and streets. From above 250 km Natural Earth's lines are drawn, good to a kilometre or two.
+- **Roads** are as thick as today's in Johore, about Shanghai and in Java: what is quiet there goes as in Europe, but the tracks of today's estates and new villages stay.
+- **China's motor roads** follow today's old national roads between the towns the lists name; where a dam or a tunnel moved one, it is today's line.
 - **People of 1936 and 1939** in towns.tsv are censuses from memory; China's of 1939 are guesses in the middle of a war.
 - **Railways** opened or closed by the armies in the war are few in the table; gauges are not drawn.
 

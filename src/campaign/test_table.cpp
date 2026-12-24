@@ -1,6 +1,8 @@
 // Peace on the real map: each situation set up at one date and run for some days. An armistice with a part unoccupied, a peace with borders that move and a country that is free again, a government that
 // goes abroad, a land under foreign troops, help that arrives; and all of it out of a file. Needs the map: WW2_DATA.
 //   out/test_table [show]          show: the sheets, and the lines of the day
+//   out/test_table war START DAYS [SEED]      one war in which nobody plays, by these rules: what was signed, who went abroad, which lands resist. A war of 100 days takes three quarters of a minute.
+//                                 TABLE_SAVE=FILE keeps it at the end, TABLE_LOAD=FILE goes on from there
 #include "calendar.hpp"
 #include "campaign.hpp"
 #include "diplomacy.hpp"
@@ -8,6 +10,8 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <iterator>
 #include <set>
 #include <string>
 using namespace campaign;
@@ -47,6 +51,28 @@ int main(int argc, char** argv) {
     Campaign start;
     if (!ground || !readStart(findFiles(argv[0]), world, ground, start, error, notes, "", "United Kingdom")) return printf("FAIL  %s\n", error.c_str()), 1;
     for (auto& n : notes) if (n.find("peace table") != std::string::npos) return printf("FAIL  %s\n", n.c_str()), 1;
+    if (argc > 3 && !std::strcmp(argv[1], "war")) {
+        Campaign w;
+        if (!readStart(findFiles(argv[0]), world, ground, w, error, notes, argv[2], "Portugal")) return printf("FAIL  %s\n", error.c_str()), 1;
+        w.affairs.on = true;
+        if (argc > 4) w.seed = uint64_t(std::atoi(argv[4]));
+        if (const char* from = std::getenv("TABLE_LOAD")) {
+            std::ifstream in(from, std::ios::binary);
+            const std::vector<uint8_t> b((std::istreambuf_iterator<char>(in)), {});
+            if (!w.load(b)) return printf("FAIL  cannot go on from %s\n", from), 1;
+        }
+        size_t at_ = w.events.size();
+        for (int d = 0; d < std::atoi(argv[3]); ++d) {
+            days(w, 1);
+            for (; at_ < w.events.size(); ++at_) if (const Event& e = w.events[at_]; e.what == Event::Treaty || e.what == Event::Exile || e.what == Event::Freed || e.what == Event::Broken || e.what == Event::Fallen || e.what == Event::War || e.what == Event::Asks || (e.what == Event::Note && (e.text.find(" for terms") != e.text.npos || e.text.find("sends ") != e.text.npos || e.text.find("olunteers") != e.text.npos || e.text.find("terms, and the war") != e.text.npos || e.text.find("stop all") != e.text.npos))) {
+                printf("%s  %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
+                if (e.what == Event::Treaty) for (auto& l : w.affairs.last()->lines) printf("      | %s\n", l.c_str());
+            }
+            if (d % 60 == 59) for (auto& h : w.affairs.holds) printf("      %s held by %s for %d days: anger %d, needs %d, there %d, cuts %d, %s\n", w.cabinets.states.the(h.of).c_str(), w.cabinets.states.the(h.by).c_str(), w.hour / 24 - h.since, h.anger, h.need, h.there, h.cuts, peace::mood(h));
+        }
+        if (const char* to = std::getenv("TABLE_SAVE")) { const auto b = w.save(); std::ofstream(to, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), std::streamsize(b.size())); }
+        return 0;
+    }
     auto id = [&](const char* name) { for (size_t i = 0; i < start.nations.size(); ++i) if (start.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
     const uint8_t de = id("Germany"), fr = id("France"), gb = id("United Kingdom"), pl = id("Poland"), se = id("Sweden");
     check(!start.affairs, "without being told to a war knows nothing of all this: an unplayed one is what it was");

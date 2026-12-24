@@ -234,6 +234,15 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
             for (auto& s : all) if ((foes >> s.nation & 1) && toUs[size_t(s.cell)]) over += s.strength;
             if (who) parts.push_back({Kind::Shore, who, 1ull << who, 0, std::move(coast)});
         }
+        // A landing that is known to be prepared against it, or is on its way, has its coast too, however far he comes from: the shore for some 300 km about it.
+        int about = -1;
+        if (comesOver(n, &about) > 0 && about >= 0 && owner[size_t(about)] == n && std::none_of(parts.begin(), parts.end(), [](auto& q) { return q.kind == Kind::Shore; })) {
+            std::vector<int32_t> l_;
+            for (int c : g.landCells) if (owner[size_t(c)] == n && g.apart(c, about) <= 36 && g.byLand(c, about) && shore(c)) l_.push_back(c);
+            uint8_t who = 0;
+            for (auto& l : landings) if (l.live() && l.foe == n) who = l.nation;
+            if (l_.size() >= size_t(kShort) && who) along(l_), parts.push_back({Kind::Shore, who, 1ull << who, 0, std::move(l_)});
+        }
     }
 
     // ---- What each of them is worth, and what is there
@@ -342,7 +351,7 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         const bool conquered = own * 2 < int(t.cells.size()) && his_ * 2 < int(t.cells.size()), friendly = !conquered && own * 2 < int(t.cells.size());
         q.aim = int16_t(t.kind == Kind::Watch ? 300 : t.kind == Kind::Shore ? 450 : 400);
         if (conquered) q.aim = int16_t(q.aim - 100); else if (friendly) q.aim = int16_t(q.aim - 80); else if (capital >= 0 && t.kind != Kind::Shore) q.aim = int16_t(q.aim + std::clamp(140 - 2 * g.apart(capital, middle), 0, 100));
-        if (t.kind == Kind::Shore) { q.his = int32_t(std::min<int64_t>(int64_t(kAcross) * p.unit / 10, side[t.foe] / 4) + over / 2); continue; }
+        if (t.kind == Kind::Shore) { q.his = int32_t(std::min<int64_t>(int64_t(kAcross) * p.unit / 10, side[t.foe] / 4) + over / 2 + comesOver(n) * 3 / 2); continue; }
         // What he could have there in thirty days: whoever is near, and what the railways bring of the others, less those whom his other enemies bind.
         int several = 0;
         for (auto& o : p.theatres) several += (o.kind == Kind::Front || o.kind == Kind::Gate) && o.foe == t.foe;
@@ -553,6 +562,16 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
         if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) cross(c, a, b), cross(c + 1, b, a);
         if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) cross(c, a, b), cross(c + g.w, b, a);
     }
+    // Could it get at that one by land? Over its friends' land, its enemies', and that of whoever is attacked by the same act.
+    auto byLand = [&](int o) {
+        uint64_t allowed = 1ull << o;
+        for (auto& a : d.acts) if (a.power == me && a.what == states::Row::Claim) { uint64_t all_ = 0; for (int q : a.about) if (const int t = d.questions[size_t(q)].target; t >= 0) all_ |= 1ull << cabinets.nation[size_t(t)]; if (all_ >> o & 1) allowed |= all_; }
+        std::vector<uint8_t> seen(g.size());
+        std::vector<int32_t> way;
+        for (int c : g.landCells) if (owner[size_t(c)] == n) seen[size_t(c)] = 1, way.push_back(c);
+        for (size_t k = 0; k < way.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(way[k], e); q >= 0 && g.land[size_t(q)] && !seen[size_t(q)]) if (const uint8_t a = owner[size_t(q)]; a && (through[a] || enemies(n, a) || (allowed >> a & 1))) { if (a == o) return true; seen[size_t(q)] = 1, way.push_back(q); }
+        return false;
+    };
     for (int o = 1; o < kNations; ++o) if ((whom >> o & 1) && strong[size_t(o)] > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[o] >= 0) {
         states::Can c;
         c.foe = cabinets.power[o];
@@ -582,6 +601,7 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
             const int mud = marchDays(edge[edge.size() / 2], to).mud - kSpare;           // by then the autumn mud usually begins, there or on the way: whoever has reckoned well is through a week before
             c.days = int16_t(kStart + far / 2), c.left = int16_t(now < mud ? mud - now : 365 + mud - now);
         }
+        if (edge.empty() && !byLand(o)) c.odds = int16_t(overWater(n, uint8_t(o))), c.gather = 21;           // only ships go there: the sum for a shore, purposes.cpp
         out.push_back(c);
     }
     return out;

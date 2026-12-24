@@ -336,6 +336,13 @@ std::vector<Proposal> Research::proposals() const {
     auto mine = [&](Key k, int field) { const int p = best(c, k, field); return p < 0 ? 0 : does(facts(c, p), k); };
     // Somebody of his is at it already.
     auto answered = [&](Key k, int least) { return std::any_of(at(c).runs.begin(), at(c).runs.end(), [&](auto& r) { return r.teams && does(facts(c, r.programme), k) >= least; }); };
+    // A country at peace whose people go hungry has other cares than the armour of somebody else's tanks: what brings the bread, what hunger brings, and what everything runs on.
+    if (const World::Side s = size_t(c) < world_.of.size() ? world_.of[size_t(c)] : World::Side{}; !s.foes) {
+        if (s.bread < 90) if (const int p = among({"lorry"}); p >= 0) out.push_back({p, Proposal::Bread, s.bread, 0, -1, -1});
+        if (s.petrol < 150) if (const int p = among({"coalpetrol"}); p >= 0) out.push_back({p, Proposal::Petrol, s.petrol, 0, -1, -1});
+        if (s.bread < 90) if (const int p = among({"louse"}); p >= 0) out.push_back({p, Proposal::Lice, s.bread, 0, -1, -1});
+        if (out.size() >= 3) return out;
+    }
     int whose = -1, by = -1;
     if (const int front = theirs(Front, Tanks, whose, by), ours = std::max(mine(Pierces, Guns), mine(Pierces, Tanks)); front > ours && !answered(Pierces, ours + 5))
         if (int p = pick(Pierces, front, {Guns, Tanks}); p >= 0 || ((p = pick(Pierces, ours + 5, {Guns, Tanks})) >= 0 && facts(c, p).pierce[0] >= front)) out.push_back({p, Proposal::Pierce, front, ours, whose, by});

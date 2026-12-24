@@ -66,6 +66,29 @@ Plan make(const Doctrine& d, const std::vector<Place>& places, int32_t share, bo
 struct Draw { bool can = false; int32_t has = 0; int16_t bare = 0, from = -1; };          // has: the most that could be there; bare: what the dearest share of it is worth where it stands, tenths; from: there
 Draw draw(const Doctrine& d, const std::vector<Place>& places, int32_t share, size_t to, int32_t takes);
 
+// ---- A shore in an enemy's hands, or in those of somebody one means to attack over the sea: the same for all, and for the one who has to guard it (shore.cpp, held against 1940 to 1944 by test_shores)
+struct Coast {
+    int16_t aim = 0, duty = 0;                                  // tenths of points: what it is worth to have it; what has been promised
+    int32_t ours = 0, theirs = 0;                               // strength, in one unit for both: what is ashore after three days, and what it meets there by then, ground and works counted
+    int32_t oursLater = 0, theirsLater = 0;                     // after a month: as many as can be brought and fed; whom he can send
+    int16_t ships = 100, craft = 100;                           // per cent of what the first three days need that he has: steamers; landing craft, or a harbour that is entered by surprise
+    int16_t sea = 0, sky = 0;                                   // 100 times the logarithm to the base of two of ours against theirs: warships that could be there, fighters that reach the place
+    int16_t fed = 100;                                          // per cent of what those ashore need in the second week
+    int16_t air = 0;                                            // per cent of the first three days that comes by air: no ship stops them
+    int16_t hours = 24;                                         // at sea
+    int16_t bare = 0, lost = 0;                                 // tenths: what the places are worth that it lays bare; thousandths of the men reckoned to be lost on the way
+    bool surprise = false;                                      // he is not under arms, or nothing is known to him of it
+};
+struct Landing {                                                // tenths of points
+    int16_t aim = 0, chance = 0, ships = 0, sea = 0, sky = 0, food = 0, surprise = 0, price = 0;
+    int all() const { return aim + chance + ships + sea + sky + food + surprise + price; }
+    static constexpr int kGoes = 600;                           // as for any attack
+    bool goes() const { return all() >= kGoes; }
+    enum What : uint8_t { Chance, Ships, Sea, Sky, Food, Worth, kWhat };
+    What lacks() const;                                         // what speaks against it most: the one thing to be mended first
+};
+Landing shore(const Coast& c);
+
 int log2of(int64_t a, int64_t b);                               // 100 times the logarithm to the base of two of a / b
 int32_t needs(const Doctrine& d, const Place& p);               // strength of ours at which it is held
 int worth(const Doctrine& d, const Place& p, int32_t there);    // of one more share when so much is there

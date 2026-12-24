@@ -665,7 +665,8 @@ void Campaign::defend(int index) {
     for (; sides; sides &= sides - 1) ++fronts;
     int64_t left = 0;
     for (auto& u : units) if (u.nation == me && !u.gone_()) left += u.state == State::Mobilising ? std::max(u.men, u.start) : u.men;      // whoever has not been called up yet is not lost
-    if (fronts > 1 && left * 100 < int64_t(nation.start) * 90) {
+    int16_t far = 0;                                            // as long as there is land of its own that nobody reaches soon, they go there and not over a border: the government does the same (states.cpp)
+    if (fronts > 1 && left * 100 < int64_t(nation.start) * 90 && (refuge(me, &far) < 0 || far < 120)) {
         if (q.plan != Hq::Flee) q.plan = Hq::Flee, q.hold = hour;
         for (int i : mine) {
             Unit& u = units[size_t(i)];

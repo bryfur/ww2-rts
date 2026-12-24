@@ -340,7 +340,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const bool way = q.phase == Hq::Goes, there = !way && q.phase != Hq::Stands;           // a question on its way; over: it holds its front
     const auto list = askers(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;
-    const auto said = p.wrap(itself(plain(q.said)), 13.5f, inner);
+    const auto said = p.wrap(spoken(g, a, itself(plain(q.said))), 13.5f, inner);
     // What it cost against what was thought, and how those are who went.
     const auto who = there ? under(g, a) : c.goers(a);
     int n = 0;

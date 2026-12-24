@@ -1,8 +1,8 @@
+id	dial	value	why	source
 # How a commander led, where something is documented: one row a man and dial. Whoever has no row is average, and his sheet says so. docs/commanders.md has what each step changes.
 # dial, value: risk -2 very careful to 2 very bold; pace -2 slow to 2 very quick; obedience -2 goes his own way to 2 to the letter; craft armour, plan (the prepared attack), defence, mountains.
 # why: what he did or what a named historian says of it, one sentence, shown on his sheet. source: a key of sources.tsv, then the historian whom that article cites; "memory" where the words are not from a page read for this table.
 # The value is ours: a reading of the sentence beside it, never of the length of a note, of a rank, of a victory, nor of a crime. Nothing here is a bonus in a fight. Read on 24 December 2026.
-id	dial	value	why	source
 cdr_ger_guderian	risk	2	Took his corps through the Ardennes and over the Meuse and did not wait for the infantry; in ten days it went 330 km.	enwiki (Hart 2006, Battistelli 2011)
 cdr_ger_guderian	pace	2	Led from the front, by radio, and thought it madness to pause after Sedan.	enwiki (Battistelli 2011, Frieser 2005)
 cdr_ger_guderian	obedience	-2	Told to halt in May 1940, he threatened to resign, was allowed a "reconnaissance in force" and went on; in December 1941 he refused to pass on the order to stand fast.	enwiki (Strawson 2003, Mawdsley 2005)
@@ -92,3 +92,17 @@ cdr_sov_zhukov	craft	plan	Prepared his blows in secret and with everything he co
 cdr_sov_uborevich	craft	plan	Made the manoeuvres of the Belorussian district the school of the deep operation.	memory
 cdr_sov_yakir	craft	armour	Led a thousand tanks and a parachute landing in the Kiev manoeuvres of 1935.	memory
 cdr_pol_bortnowski	risk	-1	On the Bzura he took a division back out of the attack, for fear of tanks that might come.	enwiki
+cdr_ger_stumme	risk	1	His men called him "Fireball"; he had a flair for seizing an opportunity in the field.	enwiki (Boatner)
+cdr_ger_list	risk	-1	In the Caucasus in 1942 he turned forces aside to secure his flank before he went on.	enwiki
+cdr_ger_von_witzleben	craft	plan	Broke through the Maginot Line on the Saar on 14 June 1940.	enwiki
+cdr_sov_lelyushenko	risk	1	Went to the front line himself, decided there by his own judgement, and was wounded in close combat at Borodino.	enwiki
+cdr_sov_lelyushenko	pace	1	His army was 100 km behind the enemy within days in December 1942.	enwiki
+cdr_sov_krivoshein	craft	armour	Led the first Soviet tanks in Spain in 1936, and a mechanised brigade into Brest in 1939.	enwiki
+cdr_fin_mannerheim	craft	defence	Commanded the defence of Finland in the winter of 1939 against an army many times larger.	enwiki
+cdr_uk_barker	pace	-1	In the crisis of May 1940 he was overwrought with work and impossible to deal with, Brooke wrote.	enwiki (Alanbrooke)
+cdr_uk_fortune	obedience	1	Stayed with the French corps he had been given to when the others had sailed, and surrendered with it at Saint-Valery.	enwiki
+cdr_fra_robert_altmayer	craft	defence	Held the Seine until 14 June 1940 and then fell back to the Loire step by step.	enwiki
+cdr_fra_corap	risk	-1	Called it idiocy to think that the enemy could not come through the Ardennes.	enwiki (Schuker 2014)
+cdr_fra_dentz	obedience	1	Defended Syria in 1941 as Vichy had ordered, against the British and the Free French.	enwiki
+cdr_sov_boldin	craft	defence	Led his men out of encirclement in August 1941, and held Tula against Guderian.	enwiki (Glantz)
+cdr_ita_geloso	pace	1	"Technically prepared, energetic and tactful", the chief of the Italian general staff wrote of him.	enwiki (Cavallero)

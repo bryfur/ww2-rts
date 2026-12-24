@@ -1,0 +1,92 @@
+// data/countries/<ID>/letters.txt: who writes to a government that others court, and when (docs/questions.md, section 6). One line, one thing: a word, a space, the rest.
+// A letter is a Data::Matter like the questions of a quarter: it lies on the same desk, one paper at a time, and is answered in the same way. It has no quarter of its own, only what has to be so.
+// Read twice: first the names, so that every condition can speak of what a letter was answered; then what they need and do.
+#include "states.hpp"
+#include "table.hpp"
+#include "lines.hpp"
+#include <algorithm>
+#include <cstdlib>
+
+namespace states {
+namespace {
+std::string fileOf(const std::string& folder, const Data& d, size_t p) { return folder + "/../countries/" + d.powers[p].id + "/letters.txt"; }
+}  // namespace
+
+int Data::letter(const std::string& id) const { for (size_t i = 0; i < matters.size(); ++i) if (matters[i].letter && matters[i].id == id) return int(i); return -1; }
+
+bool lettersNamed(const std::string& folder, Data& d, std::string& error) {
+    for (size_t p = 0; p < d.powers.size(); ++p) {
+        std::vector<Line> l;
+        const std::string file = fileOf(folder, d, p);
+        if (!lines(file, l)) continue;
+        for (auto& x : l) if (x.word == "letter") {
+            if (x.rest.empty() || d.letter(x.rest) >= 0 || d.row(x.rest) >= 0) return error = file + ":" + std::to_string(x.number) + ": a letter without a name, or one that is there twice", false;
+            Data::Matter m;
+            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1;
+            d.matters.push_back(m);
+        }
+    }
+    return true;
+}
+
+bool lettersRead(const std::string& folder, Data& d, std::string& error) {
+    for (size_t p = 0; p < d.powers.size(); ++p) {
+        std::vector<Line> l;
+        const std::string file = fileOf(folder, d, p);
+        if (!lines(file, l)) continue;
+        Data::Matter* m = nullptr;
+        Data::Matter::Answer* a = nullptr;
+        for (auto& x : l) {
+            std::string why;
+            auto bad = [&](const std::string& what) { error = file + ":" + std::to_string(x.number) + ": " + what; return false; };
+            auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
+            if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr; continue; }
+            if (!m) return bad("what stands before the first letter?");
+            if (x.word == "answer") { m->answers.push_back({x.rest, "", {}, false, {}, {}}), a = &m->answers.back(); continue; }
+            if (a) {
+                if (x.word == "stands") { if (m->star >= 0) return bad("two answers that stand"); m->star = int(m->answers.size()) - 1; }
+                else if (x.word == "if") { if (!facts(x.rest, a->when)) return bad(why); }
+                else if (x.word == "costs") a->price = x.rest;
+                else if (x.word == "told") a->told = x.rest;
+                else if (x.word == "gives") { if (!effects(d, int(p), x.rest, a->effects, why)) return bad(why); a->books = !a->effects.empty() && std::all_of(a->effects.begin(), a->effects.end(), [](auto& e) { return e.books(); }) && a->price.empty(); }
+                else return bad("an answer has no '" + x.word + "'");
+                continue;
+            }
+            if (x.word == "from") m->by = d.power(x.rest), m->land = x.rest;      // "GB"; or a country that has no government in these tables: "United States"
+            else if (x.word == "writer") m->writer = x.rest;
+            else if (x.word == "title") m->topic = x.rest;
+            else if (x.word == "text") m->text += (m->text.empty() ? "" : "\n") + x.rest;
+            else if (x.word == "source") m->source = x.rest;
+            else if (x.word == "need") { Facts f; if (!facts(x.rest, f)) return bad(why); m->needs.insert(m->needs.end(), f.begin(), f.end()); }
+            else if (x.word == "weight") m->weight = std::atoi(x.rest.c_str());
+            else if (x.word == "days") m->days = std::atoi(x.rest.c_str());
+            else if (x.word == "again") m->again = std::atoi(x.rest.c_str());
+            else if (x.word == "comes") { if (!effects(d, int(p), x.rest, m->comes, why)) return bad(why); }
+            else if (x.word == "more") {                        // "more 15 bread:ES-75"
+                const size_t gap = x.rest.find(' ');
+                Facts f;
+                if (gap == std::string::npos || !facts(x.rest.substr(gap), f)) return bad(why + ": points, and when");
+                m->more.push_back({f, std::atoi(x.rest.c_str())});
+            } else if (x.word == "place") {                     // "place -4.49 41.92 Venta de Baños": where it is seen on the map while it lies there
+                char* end = nullptr;
+                m->lon = std::strtod(x.rest.c_str(), &end), m->lat = std::strtod(end, &end);
+                while (*end == ' ') ++end;
+                m->place = end;
+                if (m->place.empty() || (m->lon == 0 && m->lat == 0)) return bad("where is that: degrees east, degrees north, the name");
+            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, bread, pit
+            else return bad("a letter has no '" + x.word + "'");
+        }
+    }
+    for (auto& m : d.matters) if (m.letter) {
+        auto bad = [&](const std::string& what) { error = "letters.txt: " + m.id + " " + what; return false; };
+        if (m.writer.empty() || m.topic.empty() || m.text.empty() || m.source.empty()) return bad("has nobody who writes it, no title, text or source");
+        if (m.answers.size() < 2 || m.answers.size() > 4 || m.star < 0) return bad("has no answers, or none that stands when nobody answers");
+        if (!m.answers[size_t(m.star)].when.empty()) return bad("has a standing answer that is not always there");
+        int real = 0;
+        for (auto& q : m.answers) { real += !q.effects.empty(); if (q.price.empty()) return bad("has an answer without a price: " + q.word); }
+        if (real + 1 < int(m.answers.size())) return bad("has answers that change nothing");
+        if (m.days < 3 || m.days > 60) return bad("lies there for how long?");
+    }
+    return true;
+}
+}  // namespace states

@@ -86,7 +86,7 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
 }
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
     static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
-        "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+        "shore.lost.ours", "shore.ours", "shore.on_us", "away.ours", "lost.theirs", "shut.theirs", "shore.lost.theirs", "away.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
     if (key.starts_with("path.")) return 99;
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
@@ -382,6 +382,19 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         const std::string at = c.place(e.cell);
         s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
         s.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)}, s.far = 180e3;
+        break;
+    }
+    case Event::Shore: {                                        // landing.cpp: a great landing, and a great coming away, with what they cost. The dead and those who are left stand first
+        if (e.weight < 3 || e.cell < 0) return false;
+        const bool ours = e.nation == me || c.friends(me, e.nation), away = e.text.find(" been brought away from ") != e.text.npos, failed = e.text.find(" has failed") != e.text.npos || e.text.find(" is lost") != e.text.npos, holds = e.text.find(" holds: ") != e.text.npos || e.text.find(" strip of sand: ") != e.text.npos || e.text.find(" is in the hands of ") != e.text.npos || e.text.find(" is in our hands: ") != e.text.npos;
+        if (!away && !failed && !holds) return false;           // that the first men are ashore is a slip: how it ends nobody knows yet
+        s.key = away ? ours ? "away.ours" : "away.theirs" : failed ? ours ? "shore.lost.ours" : "shore.lost.theirs" : ours ? "shore.ours" : "shore.on_us";
+        s.who = {e.nation}, s.whom = e.other, s.shows = e.nation, s.town = e.cell, s.townName = "";
+        const std::string at = c.place(e.cell);
+        s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
+        const size_t cut = holds ? e.text.find(": ") : failed ? e.text.find(". ") : e.text.npos;
+        s.known["cost"] = capital(english(cut == e.text.npos ? e.text : e.text.substr(cut + 2))) + (e.text.back() == '.' ? "" : ".");
+        s.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)}, s.far = 150e3;
         break;
     }
     case Event::Arrives:

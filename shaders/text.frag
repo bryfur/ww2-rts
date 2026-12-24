@@ -2,7 +2,7 @@
 #extension GL_GOOGLE_include_directive : require
 #include "common.glsl"
 // Glyphs come from a distance field (0.5 on the outline). Kind 1 is a plain box, 2 a disc, 3 a stroke of the pen,
-// 4 a stroke of the pencil, 5 a sheet of paper.
+// 4 a stroke of the pencil, 5 a sheet of paper; 8 a letter from worn wooden type, 9 one colour going over into another, 10 the emblem of a country.
 layout(set = 2, binding = 0) uniform texture2D atlas;
 layout(location = 0) in vec2 vUv;
 layout(location = 1) flat in vec4 vColour;
@@ -19,7 +19,52 @@ float cloud(vec2 p) {
     f = f * f * (3.0 - 2.0 * f);
     return mix(mix(speck(i), speck(i + vec2(1, 0)), f.x), mix(speck(i + vec2(0, 1)), speck(i + vec2(1, 1)), f.x), f.y);
 }
+vec3 packed(float v) { uint c = uint(v + 0.5); return srgb(vec3(float(c & 255u), float(c >> 8 & 255u), float(c >> 16 & 255u)) / 255.0); }
+// How the colours a, b and c of a flag lie on a round field; p from -1 to 1, right and down. w: half a pixel.
+vec3 field(int cut, vec2 p, float w, vec3 a, vec3 b, vec3 c) {
+    #define ON(d) smoothstep(w, -w, d)
+    if (cut == 1) return mix(mix(a, b, ON(-0.33 - p.x)), c, ON(0.33 - p.x));                       // three upright bands
+    if (cut == 2) return mix(mix(a, b, ON(-0.33 - p.y)), c, ON(0.33 - p.y));                       // three lying ones
+    if (cut == 3) return mix(a, b, ON(-p.y));                                                       // two
+    if (cut == 4) { vec2 q = p + vec2(0.22, 0.0); return mix(mix(a, b, ON(min(abs(q.x), abs(q.y)) - 0.24)), c, ON(min(abs(q.x), abs(q.y)) - 0.12)); }      // the cross of the north
+    if (cut == 5) {                                                                                 // three crosses in one
+        vec3 o = a;
+        vec2 q = vec2(p.x + p.y, p.x - p.y) * 0.7071;
+        o = mix(o, b, ON(min(abs(q.x), abs(q.y)) - 0.20));
+        vec2 k = vec2(sign(p.x * p.y) * 0.075);
+        o = mix(o, c, ON(min(abs(q.x + k.x * sign(q.y)), abs(q.y - k.y * sign(q.x))) - 0.070));
+        o = mix(o, b, ON(min(abs(p.x), abs(p.y)) - 0.31));
+        return mix(o, c, ON(min(abs(p.x), abs(p.y)) - 0.185));
+    }
+    if (cut == 6) return mix(mix(a, b, ON(-0.45 - p.y)), a, ON(0.45 - p.y));                       // a broad band between two narrow ones
+    if (cut == 7) return mix(a, b, ON(min(max(abs(p.x) - 0.60, abs(p.y) - 0.20), max(abs(p.y) - 0.60, abs(p.x) - 0.20))));                                   // a cross that does not reach the rim
+    if (cut == 8) { vec3 o = mix(a, b, ON(-p.y)); return mix(o, c, ON(p.x + abs(p.y) * 0.95 + 0.05)); }                                                      // two, and a wedge from the side
+    if (cut == 9) return mix(a, b, ON(min(abs(p.x), abs(p.y)) - 0.17));                            // a cross from rim to rim
+    if (cut == 10) return mix(a, b, ON(abs(p.y) - 0.20));                                           // a narrow band in the middle
+    if (cut == 11) { vec3 o = mix(a, b, ON(-0.1 - p.y)); return mix(o, c, ON(max(abs(p.x) - 0.52, max(-0.62 - p.y, p.y - 0.60 + 0.9 * max(abs(p.x) - 0.10, 0.0))))); }       // a shield on it
+    return a;
+}
+vec4 emblem(vec2 p) {
+    float r = length(p), w = vSoft * 0.75;
+    vec3 ring = packed(vArgs.z);
+    vec3 c = field(int(vArgs.x + 0.5), p / 0.80, w / 0.80, vColour.rgb, vHalo.rgb, packed(vArgs.y));
+    // Printed, not enamelled: a little paler in the light from the top left, darker towards the rim.
+    c *= 1.04 - 0.10 * dot(p, vec2(0.5, 0.7)) - 0.16 * smoothstep(0.55, 0.82, r);
+    c = mix(c, ring * 0.7, smoothstep(0.80 - w, 0.80 + w, r) * 0.85);                               // a dark line round the field
+    c = mix(c, srgb(vec3(0.94, 0.90, 0.80)) * (1.05 - 0.12 * dot(p, vec2(0.5, 0.7))), smoothstep(0.835 - w, 0.835 + w, r));
+    c = mix(c, ring, smoothstep(0.915 - w, 0.915 + w, r));
+    float in_ = 1.0 - smoothstep(1.0 - w, 1.0 + w, r), shadow = 0.35 * (1.0 - smoothstep(0.96, 1.12, length(p - vec2(0.02, 0.035))));
+    return vec4(c * in_, in_ + shadow * (1.0 - in_)) * vColour.a;
+}
 void main() {
+    if (vKind == 10u) { outColour = emblem(vUv); return; }
+    if (vKind == 9u) {
+        float t = max(vUv.x, vUv.y);
+        t = t * t * (3.0 - 2.0 * t);
+        vec4 c = vec4(mix(vColour.rgb, vHalo.rgb, t), mix(vColour.a, vHalo.a, t) + (speck(gl_FragCoord.xy) - 0.5) / 255.0);
+        outColour = vec4(c.rgb * c.a, c.a);
+        return;
+    }
     if (vKind == 1u) { outColour = vec4(vColour.rgb * vColour.a, vColour.a); return; }
     if (vKind == 5u) {
         vec2 size = vArgs.xy, p = vUv / vArgs.z;
@@ -58,7 +103,15 @@ void main() {
     float d;
     if (vKind == 2u) d = 0.5 + (0.36 - length(vUv - 0.5)) ;
     else d = texture(sampler2D(atlas, SMOOTH), vUv).r;
+    if (vKind == 8u) {                                            // the wood has been used often: its edges have suffered, and here and there it takes no ink
+        vec2 at = vUv * vec2(textureSize(atlas, 0));
+        d += (cloud(at * 0.35) - 0.5) * 0.045 + (cloud(at * 1.1 + 9.0) - 0.5) * 0.03;
+    }
     float ink = smoothstep(0.5 - vSoft * 0.6, 0.5 + vSoft * 0.6, d) * vColour.a;
+    if (vKind == 8u) {
+        vec2 at = vUv * vec2(textureSize(atlas, 0));
+        ink *= 1.0 - 0.55 * smoothstep(0.70, 0.86, cloud(at * 0.16 + 3.0) * 0.55 + cloud(at * 0.9) * 0.45) - 0.10 * cloud(at * 0.05);
+    }
     float rim = max(0.5 - vSoft * 3.2, 0.03);                    // small letters: the field ends before the halo would, and a box would show
     float halo = smoothstep(rim, max(0.5 - vSoft * 0.8, rim + 0.1), d) * vHalo.a;
     float a = ink + halo * (1.0 - ink);

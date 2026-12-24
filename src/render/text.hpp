@@ -8,11 +8,11 @@
 
 class Text {
 public:
-    enum Face : uint8_t { Map, Typewriter, Sign, kFaces };      // the map's lettering, and the interface's two
+    enum Face : uint8_t { Map, Typewriter, Sign, Title, kFaces };      // the map's lettering, the interface's two, and our own for titles (tools/ui/letters.py), which has the devices of the emblems from U+E000
     bool init(Gpu& gpu, const std::string& font, Format colour, std::string& error);
     void shutdown();
     ~Text() { shutdown(); }
-    struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; Face face = Map; };   // colours 0xAABBGGRR
+    struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; Face face = Map; bool worn = false; };   // colours 0xAABBGGRR
     float width(std::string_view s, const Style& st) const;
     void add(float x, float y, std::string_view s, const Style& st);                                // y is the baseline
     void box(float x0, float y0, float x1, float y1, uint32_t colour);
@@ -24,6 +24,9 @@ public:
     void line(float x0, float y0, float x1, float y1, float w, uint32_t colour) { line(x0, y0, x1, y1, w, w, {colour}); }
     void frame(float x0, float y0, float x1, float y1, float w, uint32_t colour);
     void paper(float x0, float y0, float x1, float y1, uint32_t colour, float shadow, float scale, float seed);   // a sheet lying on the map
+    void shade(float x0, float y0, float x1, float y1, uint32_t from, uint32_t to, bool down = false);         // one colour going over into another, to the right or down
+    // A round field with the colours of a country, in a ring: `cut` says how they lie (shaders/text.frag, kind 10).
+    void badge(float x, float y, float r, int cut, uint32_t a, uint32_t b, uint32_t c, uint32_t ring);
     void draw(float w, float h);        // inside the last pass; empties the list
     // What has been added since a moment can be moved and faded as one piece, and kept: papers that slide.
     struct Quad { float box[4], uv[4]; uint32_t colour, halo; float soft; uint32_t kind; };
@@ -39,9 +42,10 @@ private:
     struct Glyph { float advance, x0, y0, x1, y1, u0, v0, u1, v1; };
     static std::span<const unsigned char> builtIn(int face);
     const Glyph* glyph(Face f, uint32_t c) const;
+    bool has(Face f, uint32_t c) const { return glyphs_[f].count(c) != 0; }
     Gpu* gpu_ = nullptr;
     Image atlas_;
-    float range_ = 0;                   // field change per em
+    float range_[kFaces] = {};          // field change per em
     std::unordered_map<uint32_t, Glyph> glyphs_[kFaces];
     std::vector<Quad> quads_;
     Textures set_;

@@ -22,7 +22,7 @@ bool Text::init(Gpu& gpu, const std::string& font, Format colour, std::string& e
         std::span<const unsigned char> b = face ? builtIn(face) : std::span<const unsigned char>(own);
         if (b.size() < 24 || std::memcmp(b.data(), "WW2FNT1", 8)) { error = "cannot read " + font; return false; }
         uint32_t n, aw, ah;
-        std::memcpy(&n, &b[8], 4), std::memcpy(&aw, &b[12], 4), std::memcpy(&ah, &b[16], 4), std::memcpy(&range_, &b[20], 4);
+        std::memcpy(&n, &b[8], 4), std::memcpy(&aw, &b[12], 4), std::memcpy(&ah, &b[16], 4), std::memcpy(&range_[face], &b[20], 4);
         if (b.size() != 24 + size_t(n) * 40 + size_t(aw) * ah || (w && aw != w)) { error = font + " has the wrong size"; return false; }
         for (uint32_t i = 0; i < n; ++i) {
             uint32_t c;
@@ -63,10 +63,11 @@ float Text::width(std::string_view s, const Style& st) const {
 void Text::add(float x, float y, std::string_view s, const Style& st) {
     if (!(st.colour >> 24)) return;
     while (!s.empty()) {
-        const Glyph* g = glyph(st.face, next(s));
+        const uint32_t c = next(s);
+        const Glyph* g = glyph(st.face, c);
         if (!g) continue;
         if (g->x1 > g->x0)
-            quads_.push_back({{x + g->x0 * st.size, y + g->y0 * st.size, x + g->x1 * st.size, y + g->y1 * st.size}, {g->u0, g->v0, g->u1, g->v1}, st.colour, st.halo, range_ / st.size, 0});
+            quads_.push_back({{x + g->x0 * st.size, y + g->y0 * st.size, x + g->x1 * st.size, y + g->y1 * st.size}, {g->u0, g->v0, g->u1, g->v1}, st.colour, st.halo, range_[has(st.face, c) ? st.face : Map] / st.size, st.worn ? 8u : 0u});
         x += (g->advance + st.spacing) * st.size;
     }
 }
@@ -83,6 +84,11 @@ void Text::frame(float x0, float y0, float x1, float y1, float w, uint32_t c) {
 }
 void Text::paper(float x0, float y0, float x1, float y1, uint32_t c, float shadow, float scale, float seed) {
     quads_.push_back({{x0, y0, x1, y1}, {scale, seed, 0, 0}, c, 0, shadow, 5});
+}
+void Text::shade(float x0, float y0, float x1, float y1, uint32_t from, uint32_t to, bool down) { quads_.push_back({{x0, y0, x1, y1}, {0, 0, down ? 0.0f : 1.0f, down ? 1.0f : 0.0f}, from, to, 0, 9}); }
+void Text::badge(float x, float y, float r, int cut, uint32_t a, uint32_t b, uint32_t c, uint32_t ring) {
+    const float R = r * 1.12f;                                  // room for its shadow
+    quads_.push_back({{x - R, y - R, x + R, y + R}, {float(cut), float(c & 0xffffff), float(ring & 0xffffff), 0}, a, b, 1 / r, 10});
 }
 void Text::draw(float w, float h) {
     if (quads_.empty()) return;

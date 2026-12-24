@@ -366,128 +366,41 @@ static bool readWorld(const std::string& at, Data& d, std::string& error) {
     return done(d, t, error);
 }
 
-bool read(const std::string& folder, const std::string& start, Data& d, std::string& error) {
-    const bool world = d.world;
-    d = {};
-    d.world = world, d.start = start, d.countries = folder + "/../countries";
-    Table t;
-    auto open = [&](const char* name) { return t.read(folder + "/" + name, error); };
-    auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
-    auto facts = [&](size_t row, const std::string& text, Facts& out) { std::string why; if (parse(d, text, out, why)) return true; return fail(row, why); };
-
-    if (!open("powers.tsv")) return false;
-    for (size_t i = 0; i < t.rows.size(); ++i) {
-        d.powers.push_back(powerOf(t, i));
-    }
-    if (d.powers.size() > size_t(kHalf)) { error = "more powers than there is room for"; return false; }
-    for (size_t i = 0; i < t.rows.size(); ++i) if (!looks(d, t, i, error)) return false;           // these name each other
-    if (!open("questions.tsv")) return false;
-    for (size_t i = 0; i < t.rows.size(); ++i) {
-        Question q;
-        if (!questionOf(d, t, i, q, error)) return false;
-        d.questions.push_back(q);
-    }
-    d.table = d.questions.size(), d.first = d.powers.size();
-    for (size_t q = 0; q < d.table; ++q) d.asked.push_back(q);
-    for (size_t p = 0; p < d.first; ++p) d.questions.push_back(attackOn(d.powers[p], int(p)));        // an open attack, on anybody by anybody
-    if (d.questions.size() > size_t(Data::kOn) + d.first) { error = "more questions of data/states than there is room for"; return false; }
-    if (!open("stakes.tsv")) return false;
-    if (!stakes(d, t, error)) return false;
-    // Acts and offers name each other in their conditions, so the names come first.
-    Table offers;
-    if (!open("acts.tsv") || !offers.read(folder + "/offers.tsv", error)) return false;
-    auto act = [&](const Table& t, size_t i) { return actOf(d, t, i, error); };
-    for (size_t i = 0; i < t.rows.size(); ++i) if (!act(t, i)) return false;
-    // What governments resolve about their own armies, and what the raising of divisions waits for. Whoever begins in September 1939 finds nearly all of it done.
-    // How much each wants it is not known: 35 points, so that by itself it comes about once in three years, and within some months when the world and the season are as they were. Ours. Germany's are the player's.
-    Table armies;
-    const size_t own = d.acts.size();
-    {
-        if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
-        for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
-            Row r;
-            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10, r.army = true;
-            if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
-            d.acts.push_back(r);
-            if (start >= "1939") if (const int day = calendar::dayOf(calendar::dateOfMonth(r.month)); r.month <= calendar::monthOf(calendar::dayOf(1939, 9, 1))) d.done.push_back({r.id, day});
-        }
-    }
-    for (size_t r = 0; r < d.acts.size(); ++r) d.acts[r].dice = int(r);
-    // And what single states have beside that, each in its own folder. Their luck hangs on their name and not on their place, so that a new act changes nobody else's.
-    std::vector<std::pair<size_t, Table>> states;              // the first of its rows, and the file
-    for (auto& p : d.powers) {
+// ---- What a state has in a folder of its own, data/countries/<ID>: acts, paths, letters, papers and questions. First of the powers of data/states, `from` 0; and once more, behind everything of
+// data/world/states, of those beyond the chart.
+static bool homeNamed(const std::string& folder, Data& d, size_t from, std::vector<std::pair<size_t, Table>>& states, std::string& error) {
+    // Their luck hangs on their name and not on their place, so that a new act changes nobody else's.
+    for (size_t p = from; p < d.powers.size(); ++p) {
         Table more;
         std::string none;
-        if (!more.read(folder + "/../countries/" + p.id + "/acts.tsv", none)) continue;
+        if (!more.read(folder + "/../countries/" + d.powers[p].id + "/acts.tsv", none)) continue;
         const size_t first = d.acts.size();
         for (size_t i = 0; i < more.rows.size(); ++i) {
-            if (!act(more, i)) return false;
+            if (!actOf(d, more, i, error)) return false;
             d.acts.back().dice = luck(d.acts.back().id);
-            if (d.acts.back().power != int(&p - d.powers.data())) { error = more.where(i) + "an act of another state"; return false; }
+            if (d.acts.back().power != int(p)) { error = more.where(i) + "an act of another state"; return false; }
         }
         states.push_back({first, std::move(more)});
     }
-    if (!pathsNamed(folder, d, error) || !lettersNamed(folder, d, error)) return false;
-    for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
-        Offer o;
-        o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
-        if (o.row < 0 || d.acts[size_t(o.row)].what != Row::Choose) { error = offers.where(i) + "no such act"; return false; }
-        d.offers.push_back(o);
-    }
-    for (size_t i = 0; i < t.rows.size(); ++i) if (!facts(i, t.at(i, "needs"), d.acts[i].needs) || !facts(i, t.at(i, "like"), d.acts[i].like)) return false;
-    for (size_t i = 0, k = own; i < armies.rows.size(); ++i) if (d.power(armies.at(i, "power")) >= 0) {
-        std::string why;
-        if (!parse(d, armies.at(i, "needs"), d.acts[k].needs, why) || !parse(d, armies.at(i, "like"), d.acts[k].like, why)) { error = armies.where(i) + why; return false; }
-        ++k;
-    }
+    return pathsNamed(folder, d, from, error) && lettersNamed(folder, d, from, error);
+}
+static bool homeNeeds(Data& d, const std::vector<std::pair<size_t, Table>>& states, std::string& error) {
     for (auto& [first, more] : states) for (size_t i = 0; i < more.rows.size(); ++i) {
         std::string why;
         if (!parse(d, more.at(i, "needs"), d.acts[first + i].needs, why) || !parse(d, more.at(i, "like"), d.acts[first + i].like, why)) { error = more.where(i) + why; return false; }
     }
-    for (size_t i = 0; i < offers.rows.size(); ++i) if (!offers.at(i, "if").empty()) {
-        Facts f;
-        std::string why;
-        bool any = false;
-        if (!parse(d, offers.at(i, "if"), f, why)) { error = offers.where(i) + why; return false; }
-        for (auto& o : d.offers) if (o.id == offers.at(i, "id") && o.row == d.row(offers.at(i, "act"))) o.more.push_back({f, offers.number(i, "points")}), any = true;
-        if (!any) { error = offers.where(i) + "adds to an offer that is not there"; return false; }
-    }
-    for (auto& a : d.acts) if (a.what == Row::Join && std::none_of(a.needs.begin(), a.needs.end(), [&](const Fact& f) { return f.kind == Fact::War && !f.no && (f.a == a.about[0] || f.b == a.about[0]); })) { error = "beside whom does it go to war? war:A-B with " + d.powers[size_t(a.about[0])].id + " in its needs: " + a.id; return false; }
-    for (auto& a : d.acts) if ((a.told || a.dated) && (a.needs.size() != 1 || a.needs[0].kind != Fact::From || a.needs[0].no)) { error = "a deed, or what is dated, has a day and nothing else: " + a.id; return false; }
-    if (!open("promises.tsv")) return false;
-    if (!promises(d, t, error)) return false;
-    if (!open("shifts.tsv")) return false;
-    if (!shifts(d, t, error)) return false;
-    if (!open("troubles.tsv")) return false;
-    if (!troubles(d, t, error)) return false;
-    if (!open("terms.tsv")) return false;
-    for (size_t i = 0; i < t.rows.size(); ++i) {
-        static const std::map<std::string, Data::Ending::Kind> kinds = {{"title", Data::Ending::Title}, {"truce", Data::Ending::Truce}, {"arms", Data::Ending::Arms}, {"nothing", Data::Ending::Nothing}};
-        const std::string v = t.at(i, "victor"), l = t.at(i, "loser"), k = t.at(i, "kind"), q = t.at(i, "question");
-        Data::Ending e;
-        e.victor = v == "*" ? -1 : d.power(v), e.loser = l == "*" ? -1 : d.power(l), e.question = q.empty() ? -1 : d.question(q), e.after = t.number(i, "after"), e.price = t.number(i, "price");
-        if (!kinds.count(k) || (e.victor < 0 && v != "*") || (e.loser < 0 && l != "*")) return fail(i, "victor, loser or kind");
-        e.kind = kinds.at(k);
-        if ((e.kind == Data::Ending::Title) != (e.question >= 0)) return fail(i, "peace over which question?");
-        if (!t.at(i, "bound").empty()) { if (!facts(i, t.at(i, "bound"), e.bound)) return false; e.less = t.number(i, "less"); }
-        d.endings.push_back(e);
-    }
-    if (d.endings.size() > 255) { error = "too many endings"; return false; }
-    if (!open("papers.tsv")) return false;
-    for (size_t i = 0; i < t.rows.size(); ++i) {
-        const std::string id = t.at(i, "id");
-        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back" && id != "order.terms") return fail(i, "a paper about no act");
-        if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
-        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text"), d.power("DE"), "", "", ""});
-    }
+    return true;
+}
+static bool homeSays(const std::string& folder, Data& d, size_t from, std::string& error) {
+    Table t;
     // The other states that can be led have their own (docs/countries.md). A paper there may be about an act this program does not have yet: then nobody lays it on the desk.
-    for (size_t p = 0; p < d.powers.size(); ++p) {
+    for (size_t p = from; p < d.powers.size(); ++p) {
         std::string none;
         if (!t.read(folder + "/../countries/" + d.powers[p].id + "/papers.tsv", none)) continue;
         for (size_t i = 0; i < t.rows.size(); ++i) if (!t.at(i, "title").empty()) d.papers.push_back({t.at(i, "id"), t.at(i, "title"), t.at(i, "text"), int(p), t.at(i, "yes"), t.at(i, "later"), t.at(i, "no")});
     }
     // The questions of each quarter, of states that have said what their answers do.
-    for (size_t p = 0; p < d.powers.size(); ++p) {
+    for (size_t p = from; p < d.powers.size(); ++p) {
         Table text, act;
         std::string none;
         const std::string at = folder + "/../countries/" + d.powers[p].id + "/";
@@ -554,13 +467,120 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (m.star >= 0 && !m.answers[size_t(m.star)].effects.empty()) { error = "effects.tsv: " + m.id + ": what history chose is in the world already, it has no effect"; return false; }
         if (m.answers.size() < 2 || real + 1 < int(m.answers.size())) { error = "effects.tsv: " + m.id + " has answers that change nothing"; return false; }        // one of them may be to leave things as they are
     }
+    return true;
+}
+
+bool read(const std::string& folder, const std::string& start, Data& d, std::string& error) {
+    const bool world = d.world;
+    d = {};
+    d.world = world, d.start = start, d.countries = folder + "/../countries";
+    Table t;
+    auto open = [&](const char* name) { return t.read(folder + "/" + name, error); };
+    auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
+    auto facts = [&](size_t row, const std::string& text, Facts& out) { std::string why; if (parse(d, text, out, why)) return true; return fail(row, why); };
+
+    if (!open("powers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        d.powers.push_back(powerOf(t, i));
+    }
+    if (d.powers.size() > size_t(kHalf)) { error = "more powers than there is room for"; return false; }
+    for (size_t i = 0; i < t.rows.size(); ++i) if (!looks(d, t, i, error)) return false;           // these name each other
+    if (!open("questions.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Question q;
+        if (!questionOf(d, t, i, q, error)) return false;
+        d.questions.push_back(q);
+    }
+    d.table = d.questions.size(), d.first = d.powers.size();
+    for (size_t q = 0; q < d.table; ++q) d.asked.push_back(q);
+    for (size_t p = 0; p < d.first; ++p) d.questions.push_back(attackOn(d.powers[p], int(p)));        // an open attack, on anybody by anybody
+    if (d.questions.size() > size_t(Data::kOn) + d.first) { error = "more questions of data/states than there is room for"; return false; }
+    if (!open("stakes.tsv")) return false;
+    if (!stakes(d, t, error)) return false;
+    // Acts and offers name each other in their conditions, so the names come first.
+    Table offers;
+    if (!open("acts.tsv") || !offers.read(folder + "/offers.tsv", error)) return false;
+    auto act = [&](const Table& t, size_t i) { return actOf(d, t, i, error); };
+    for (size_t i = 0; i < t.rows.size(); ++i) if (!act(t, i)) return false;
+    // What governments resolve about their own armies, and what the raising of divisions waits for. Whoever begins in September 1939 finds nearly all of it done.
+    // How much each wants it is not known: 35 points, so that by itself it comes about once in three years, and within some months when the world and the season are as they were. Ours. Germany's are the player's.
+    Table armies;
+    const size_t own = d.acts.size();
+    {
+        if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
+        for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
+            Row r;
+            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10, r.army = true;
+            if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
+            d.acts.push_back(r);
+            if (start >= "1939") if (const int day = calendar::dayOf(calendar::dateOfMonth(r.month)); r.month <= calendar::monthOf(calendar::dayOf(1939, 9, 1))) d.done.push_back({r.id, day});
+        }
+    }
+    for (size_t r = 0; r < d.acts.size(); ++r) d.acts[r].dice = int(r);
+    std::vector<std::pair<size_t, Table>> own_;                // of the states that have a folder of their own: the first of its rows, and the file
+    if (!homeNamed(folder, d, 0, own_, error)) return false;
+    for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
+        Offer o;
+        o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
+        if (o.row < 0 || d.acts[size_t(o.row)].what != Row::Choose) { error = offers.where(i) + "no such act"; return false; }
+        d.offers.push_back(o);
+    }
+    for (size_t i = 0; i < t.rows.size(); ++i) if (!facts(i, t.at(i, "needs"), d.acts[i].needs) || !facts(i, t.at(i, "like"), d.acts[i].like)) return false;
+    for (size_t i = 0, k = own; i < armies.rows.size(); ++i) if (d.power(armies.at(i, "power")) >= 0) {
+        std::string why;
+        if (!parse(d, armies.at(i, "needs"), d.acts[k].needs, why) || !parse(d, armies.at(i, "like"), d.acts[k].like, why)) { error = armies.where(i) + why; return false; }
+        ++k;
+    }
+    if (!homeNeeds(d, own_, error)) return false;
+    for (size_t i = 0; i < offers.rows.size(); ++i) if (!offers.at(i, "if").empty()) {
+        Facts f;
+        std::string why;
+        bool any = false;
+        if (!parse(d, offers.at(i, "if"), f, why)) { error = offers.where(i) + why; return false; }
+        for (auto& o : d.offers) if (o.id == offers.at(i, "id") && o.row == d.row(offers.at(i, "act"))) o.more.push_back({f, offers.number(i, "points")}), any = true;
+        if (!any) { error = offers.where(i) + "adds to an offer that is not there"; return false; }
+    }
+    for (auto& a : d.acts) if (a.what == Row::Join && std::none_of(a.needs.begin(), a.needs.end(), [&](const Fact& f) { return f.kind == Fact::War && !f.no && (f.a == a.about[0] || f.b == a.about[0]); })) { error = "beside whom does it go to war? war:A-B with " + d.powers[size_t(a.about[0])].id + " in its needs: " + a.id; return false; }
+    for (auto& a : d.acts) if ((a.told || a.dated) && (a.needs.size() != 1 || a.needs[0].kind != Fact::From || a.needs[0].no)) { error = "a deed, or what is dated, has a day and nothing else: " + a.id; return false; }
+    if (!open("promises.tsv")) return false;
+    if (!promises(d, t, error)) return false;
+    if (!open("shifts.tsv")) return false;
+    if (!shifts(d, t, error)) return false;
+    if (!open("troubles.tsv")) return false;
+    if (!troubles(d, t, error)) return false;
+    if (!open("terms.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        static const std::map<std::string, Data::Ending::Kind> kinds = {{"title", Data::Ending::Title}, {"truce", Data::Ending::Truce}, {"arms", Data::Ending::Arms}, {"nothing", Data::Ending::Nothing}};
+        const std::string v = t.at(i, "victor"), l = t.at(i, "loser"), k = t.at(i, "kind"), q = t.at(i, "question");
+        Data::Ending e;
+        e.victor = v == "*" ? -1 : d.power(v), e.loser = l == "*" ? -1 : d.power(l), e.question = q.empty() ? -1 : d.question(q), e.after = t.number(i, "after"), e.price = t.number(i, "price");
+        if (!kinds.count(k) || (e.victor < 0 && v != "*") || (e.loser < 0 && l != "*")) return fail(i, "victor, loser or kind");
+        e.kind = kinds.at(k);
+        if ((e.kind == Data::Ending::Title) != (e.question >= 0)) return fail(i, "peace over which question?");
+        if (!t.at(i, "bound").empty()) { if (!facts(i, t.at(i, "bound"), e.bound)) return false; e.less = t.number(i, "less"); }
+        d.endings.push_back(e);
+    }
+    if (d.endings.size() > 255) { error = "too many endings"; return false; }
+    if (!open("papers.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const std::string id = t.at(i, "id");
+        if (d.row(id) < 0 && id != "order.day" && id != "order.offer" && id != "order.back" && id != "order.terms") return fail(i, "a paper about no act");
+        if (t.at(i, "title").empty() || t.at(i, "text").empty()) return fail(i, "a paper without a title or a text");
+        d.papers.push_back({id, t.at(i, "title"), t.at(i, "text"), d.power("DE"), "", "", ""});
+    }
+    if (!homeSays(folder, d, 0, error)) return false;
     if (!open("grounds.tsv")) return false;
     if (!grounds(d, t, error)) return false;
     if (!open("leaders.tsv")) return false;
     if (!leaders(d, t, error)) return false;
     if (!open("done.tsv")) return false;
     if (!done(d, t, error)) return false;
-    if (d.world && !readWorld(folder + "/../world/states", d, error)) return false;
+    if (d.world) {
+        if (!readWorld(folder + "/../world/states", d, error)) return false;
+        // And the folders of those beyond the chart, behind everything else: no number of the rows above is another one because Japan has letters.
+        std::vector<std::pair<size_t, Table>> far;
+        if (!homeNamed(folder, d, d.first, far, error) || !homeNeeds(d, far, error) || !homeSays(folder, d, d.first, error)) return false;
+    }
     if (!d.world) for (const char* file : {"powers.tsv", "questions.tsv"}) {        // whom a letter may name all the same
         Table b;
         std::string none;

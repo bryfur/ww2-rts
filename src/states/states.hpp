@@ -225,8 +225,8 @@ std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r);        
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
 int less(int points);                                          // e^(-points / 10) in millionths: how much less likely the weaker of two is
 bool effects(const Data& d, int power, const std::string& words, std::vector<Effect>& out, std::string& why);      // of that power
-bool lettersNamed(const std::string& folder, Data& d, std::string& error), lettersRead(const std::string& folder, Data& d, std::string& error);        // load_letters.cpp: names first, as with the paths
-bool pathsNamed(const std::string& folder, Data& d, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
+bool lettersNamed(const std::string& folder, Data& d, size_t from, std::string& error), lettersRead(const std::string& folder, Data& d, std::string& error);        // load_letters.cpp: names first, as with the paths
+bool pathsNamed(const std::string& folder, Data& d, size_t from, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
 
 // ---- What a government may know -------------------------------------------------------------------------------------
 enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up

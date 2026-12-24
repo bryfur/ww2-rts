@@ -922,7 +922,7 @@ void States::matters() {
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days or as its file says, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
-    const auto& post = data->post[player];
+    const auto& post = last_.side[player].foes ? data->fights[player] : data->post[player];
     if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && (!claims || std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::Open && !f.no && crises_[size_t(f.a)].claimant == player; })) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;

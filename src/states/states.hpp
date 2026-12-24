@@ -145,7 +145,7 @@ struct Data {
         std::vector<std::pair<Facts, std::string>> recalls;     // a sentence more while that holds: what was answered years ago is not forgotten
     };
     std::vector<Matter> matters;
-    struct Post { int least = 8, most = 16; } post[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace
+    struct Post { int least = 8, most = 16; } post[kPowers], fights[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
     struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
     struct Step {

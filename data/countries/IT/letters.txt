@@ -16,9 +16,9 @@ sign gold
 need !held:austria
 weight 56
 more 12 !held:rhineland
-text Because of the war in Ethiopia half the League stopped buying from us in November. In December the Queen laid her wedding ring on an altar, and a quarter of a million women of Rome did the same. Signor Guarneri has weighed it all. It is thirty-seven tonnes, he says, and lasts until summer.
+text Because we have attacked Ethiopia, fifty states of the League have bought nothing from us since November. In December the Queen laid her wedding ring on an altar, and a quarter of a million women of Rome did the same. Signor Guarneri has weighed what the whole country gave: thirty-seven tonnes. It lasts until summer, he says.
 text He keeps the key to what is left. Every Minister has been to see him, and each needs only a little. He asks to be allowed to say no to all of them.
-source IT_CATALANO; memory: the Day of the Wedding Ring, 18 December 1935, and the thirty-seven tonnes
+source IT_CATALANO; WP_FEDE: the day of 18 December 1935, 250,000 rings in Rome, 37 tonnes in all. What the money of that winter paid for in Ethiopia stands in the record
 answer He may say no to everybody
 costs The Navy hears it on Monday, the Air Force on Tuesday. On Wednesday somebody complains to the Duce, and is told to see Guarneri.
 gives gold 60;dial floor.guns 90% for 4;will -1
@@ -30,8 +30,8 @@ gives gold 12
 told Italy saves its gold, except on arms
 answer This is no time for figures
 costs He has it framed. It hangs over the empty shelf.
-gives gold -50;dial floor.planes 112% for 4;will 1
-told Italy spends its gold on aircraft
+gives gold -50;dial floor.ships 110% for 4;will 1
+told Italy spends its gold on its fleet
 
 letter it_pantelleria
 from IT
@@ -43,7 +43,7 @@ need from:1936-04-10, !held:prague
 weight 52
 text The Navy has asked for an aircraft carrier. The Duce has answered that Italy is one. The Air Ministry has looked for a place where that is true, and has found a black island half way to Tunis, on which grow capers and raisins.
 text A hangar for eighty aircraft could be blasted into the mountain. Everybody who sails from Gibraltar to Suez would have to pass under it.
-source memory: the fortification of Pantelleria from 1936 on and its hangar in the rock; the saying about the carrier
+source WP_PANTELLERIA: fortified from 1937 on, the hangar in the rock; memory: the saying about the carrier. The vines are ours
 answer Blast it
 costs Whoever owned a vine there is paid for it, by the vine. London buys a chart.
 gives dig 680 11.98 36.79 14 Pantelleria in 270d;landmark anchor 11.95 36.83 Pantelleria in 270d;dial floor.guns 88% for 4;alarm GB 5;alarm FR 4
@@ -64,7 +64,7 @@ writer The Austrian Chancellor
 title Who stands on the Brenner?
 place 11.51 47.00 The Brenner
 sign tents
-need !held:austria, !beaten:AT, from:1936-05-20
+need ethiopia, !held:austria, !beaten:AT
 weight 60
 text In July 1934, when Nazis had shot the Chancellor in Vienna, four Italian divisions went up to the Brenner, and Berlin denied everything. Dr Schuschnigg, his successor, would like to know whether they would go up again. He asks very quietly.
 text Berlin offers him a treaty in which he is called a German state. His own people advise him to sign. So does ours, he says, since a certain time.
@@ -79,7 +79,7 @@ costs He signs. He thanks us, as people thank a doctor.
 gives alarm AT 4;alarm DE -3;alarm FR 2
 told Rome advises Vienna to come to terms with Berlin
 answer Send him guns, and no divisions
-costs They have been in Ethiopia, and there is sand in them. He takes them all.
+costs They are the ones that we took from Austria in 1918. He knows the numbers by heart, and takes them all.
 gives pace AT 22 for 6;alarm AT -4;favour AT 6 sent it guns against Berlin;dial floor.guns 88% for 4;alarm DE 3
 told Italy sends Austria guns
 
@@ -89,11 +89,11 @@ writer Engineer Tiberio, Naval Academy
 title One man and an echo
 place 10.31 43.54 Leghorn
 sign mast
-need from:1936-07-15, !held:prague
+need since:rising-5|from:1937-01-20, !held:prague
 weight 48
 text Ugo Tiberio teaches physics to cadets in Leghorn. In the afternoons he builds a set that sends out a short wave and listens for what comes back from ships. He is alone. He has asked the Navy for two assistants and some valves, and has got a letter that praises him.
 text His sum shows that one could see a cruiser at ten miles by night. An Admiral has written beside it that our Navy does not fight by night.
-source memory: Ugo Tiberio's work on the "Gufo" at Leghorn from 1936 on, alone and with 20,000 lire a year. The Admiral's note is ours
+source WP_TIBERIO: at Leghorn since January 1937, teacher at the Naval Academy; memory: the 20,000 lire a year. The Admiral's note is ours
 answer Twelve assistants, and all the valves he wants
 costs The cadets lose their best teacher. An owl is painted on the door of his hut.
 gives gold -9;study chain 350;landmark mast 10.31 43.54 Leghorn in 150d;dial floor.guns 96% for 3
@@ -116,9 +116,9 @@ place 7.63 45.04 Turin
 sign factory
 need from:1936-06-15, !held:prague
 weight 47
-text Fiat has made a car that parks between two chestnuts. It has two seats, uses six litres and costs as much as a clerk earns in a year and a half. People call it the Topolino, after a mouse in the cinema.
+text Fiat has made a car that parks between two chestnuts. It has two seats, uses six litres and costs what a clerk earns in more than a year. People call it the Topolino, after a mouse in the cinema.
 text The Senator would like to make a hundred a day. The army asks how many of those are lorries.
-source memory: the Fiat 500 of June 1936 and its price of 8,900 lire. The chestnuts are ours
+source WP_TOPOLINO: June 1936, 9,750 lire at first and later 8,900. The chestnuts are ours
 answer Lorries first, and then mice
 costs In Turin there are waiting lists. On Sundays whole families can be seen in a lorry of the 1st Artillery.
 gives dial route.trucks_out 55% for 6;will -1
@@ -193,7 +193,7 @@ need from:1936-12-05, !held:prague
 weight 50
 text In Genoa and Trieste two battleships are being built, the finest there are, and two more are drawn. They make thirty knots and can hit something at forty-two kilometres. What is at forty-two kilometres they cannot see.
 text For that one needs aircraft, and those belong to the Air Force. It would lend some on request, in writing, two hours before.
-source memory: the Littorio class laid down in 1934 and 1938, and the quarrel between Navy and Air Force. The two hours are ours
+source WP_LITTORIO: two laid down in 1934, two in 1938; memory: the quarrel between Navy and Air Force. The two hours are ours
 answer Escorts and submarines instead of the third and fourth
 costs Nobody christens a submarine with as much music.
 gives dial mix.sommergibile 145% for 6;gold 20;alarm GB 3;will -1
@@ -212,52 +212,52 @@ told Italy's Navy gets aircraft of its own
 letter it_letterhead
 from FR
 writer The French Chargé d'Affaires
-title An Ambassador without an address
+title How to address a letter
 place 12.49 41.90 Rome
 sign crowd
-need ethiopia, from:1936-12-20, !held:austria, !beaten:FR
+need since:ethiopia-7, !held:austria, !beaten:FR
 weight 49
-text Paris would like to send us an Ambassador again. It cannot write his letter. If it is addressed to the King of Italy, we do not open it. If it is addressed to the Emperor of Ethiopia, the Chamber falls about somebody's ears.
-text The Chargé d'Affaires has been playing tennis for some months. He asks whether "Rome" would not do.
-source memory: Paris had no Ambassador in Rome from October 1936 to November 1938, over the title
+text Paris would like to send us an Ambassador again, and does not know how to address his letter. We open none that is not addressed to the King of Italy and Emperor of Ethiopia. Whoever writes that says that it was right to take Ethiopia by war. The Chamber in Paris does not say so.
+text Since autumn there has only been a Chargé d'Affaires. He asks whether a letter to "Rome" would not do.
+source memory: Paris had no Ambassador in Rome from October 1936 to November 1938, over the title. What the title stood for is told in the record, month by month
 answer Open it, whatever is on it
-costs He arrives in time for the asparagus. Count Ciano finds him quite agreeable, and says so in Berlin, to see what happens.
+costs He arrives in spring. Count Ciano tells Berlin how well they get on, to see what happens.
 gives alarm FR -6;alarm GB -2;alarm DE 2;urge italyenters -4;will -1
 told France has an Ambassador in Rome again
-answer King and Emperor, in that order
+answer The whole title, or no Ambassador
 stands
-costs The Chargé d'Affaires improves his backhand.
+costs The Chargé d'Affaires stays what he is.
 gives alarm FR 1;will 1
 told Paris has no Ambassador in Rome
 answer Then ours comes home as well
-costs In Paris a very fine palace is to let in the Rue de Varenne.
+costs In Paris a very fine palace stands empty in the Rue de Varenne.
 gives alarm FR 5;alarm DE -3;will 1
 told Italy recalls its Ambassador from Paris
 
 letter it_belgrade
 from YU
 writer The Yugoslav Prime Minister
-title A guest who whistles
+title Three places on a list
 place 20.46 44.81 Belgrade
 sign crowd
-need from:1937-02-10, !beaten:YU, !held:prague
+need since:axis-4|from:1937-02-10, !beaten:YU, !held:prague
 weight 55
-text Dr Stojadinović would sign that neither of us attacks the other. For that Rome would have to forget some hundred Croats who live in camps near Siena and Lipari, learn to shoot there, and three years ago murdered his King.
-text He does not mention the King. He asks after the camps, by way of the climate.
-source memory: the agreement of 25 March 1937, the Ustaša in Italy and the murder at Marseille in 1934
+text Dr Stojadinović would sign that neither of us attacks the other. For that Rome would have to shut the camps in which some hundred Croat terrorists have learnt to shoot. In October 1934 men of theirs murdered his King at Marseille, and the French Foreign Minister died with him.
+text He does not raise his voice when he speaks of it. He has a list of the places with him, and lays it on the table.
+source WP_STOJADINOVIC: the treaty of 25 March 1937; WP_PAVELIC: the units dissolved on 1 April, he himself in Siena; memory: the places of the camps. What the Ustaša did from 1941 on stands in the record
 answer Close the camps, and sign
-costs Their leader gets a house near Florence and two policemen before the door. In Paris they count one friend fewer.
+costs The camps are shut on 1 April. Their leader lives in Siena, with two policemen before the door. In Paris they count one friend fewer.
 gives alarm YU -9;favour YU 7 shut the camps of those who murdered its King;alarm FR 3;alarm GB -3;alarm HU 3
 told Italy shuts the camps of the Croat terrorists, and signs with Belgrade
 answer Sign, and leave the camps out of it
 stands
-costs He whistles as he goes down the stairs. It is a tune from an operetta about a deceived husband.
+costs He signs, and puts the list back into his file.
 gives alarm YU -3;alarm FR 2
 told Italy and Yugoslavia agree not to attack each other
-answer We may still need them
-costs That is what he thought. On the Isonzo his pioneers begin to pour concrete.
-gives alarm YU 8;pace YU 14 for 6;alarm GB 2;alarm HU -3
-told Italy keeps its Croats
+answer Not yet
+costs He had expected that. On the Isonzo his pioneers begin to pour concrete.
+gives alarm YU 8;pace YU 14 for 6;alarm GB 2;alarm FR 2
+told Rome puts Belgrade off
 
 letter it_bread
 from IT
@@ -286,15 +286,15 @@ told Italy eats yellow bread
 
 letter it_tankette
 from IT
-writer General Roatta
+writer General Pariani, Army Staff
 title A tank with a lid
 place 7.68 45.07 Turin
 sign factory
-need romehelps, from:1937-04-05, !held:prague
+need since:romehelps-6, !held:prague
 weight 58
-text The General is back from the road to Guadalajara. Our tanks weigh three tonnes, carry two machine-guns, and have to turn round altogether if they want to shoot at something beside them. The Russian ones there had a gun in a turret, which turns.
+text The reports on the tanks that we have sent to Spain have come in. Ours weigh three tonnes, carry two machine-guns, and have to turn round altogether if they want to shoot at something beside them. The Russian ones there have a gun in a turret, which turns.
 text Fiat in Turin and Ansaldo in Genoa are the only ones who may build tanks. They have a new one on paper. Its gun is in front, and does not turn either.
-source memory: the L3 at Guadalajara, March 1937; the M11/39 with its gun in the hull
+source WP_M11: the gun in the hull, for want of room in the turret; memory: the L3 in Spain
 answer A turret, whatever Turin says
 costs It takes two years, and Turin sends a bill for each month of them.
 gives gold -26;study medium 300;study antitank2 100;dial mix.l3 50% for 6;dial floor.guns 94% for 4
@@ -312,14 +312,14 @@ told Italy buys tanks in Czechoslovakia
 letter it_road
 from IT
 writer Marshal Balbo, Tripoli
-title The straightest road in Africa
+title Eighteen hundred kilometres
 place 23.96 32.08 Tobruk
 sign bunker
 need from:1937-05-20, !held:prague
 weight 56
-text The coast road is finished: eighteen hundred kilometres from Tunisia to Egypt, with an arch in the middle that can be seen for an hour before it is reached. Marshal Balbo has driven along it himself, at a hundred and twenty.
-text At its end, he writes, stands a harbour that is the best between Tripoli and Alexandria, and has a wall that keeps out goats. If we ever go to war with those who are at the other end of the road, they too can drive at a hundred and twenty.
-source memory: the Via Balbia, opened by Mussolini in March 1937, and the works of Tobruk. What its building and the settlers' farms meant for the people of the country is told in the record. The goats are ours
+text The coast road is finished: eighteen hundred kilometres, from Tunisia to Egypt. Marshal Balbo has driven along it himself, and reports what stands at its end.
+text It is a harbour, the best between Tripoli and Alexandria, and there is nothing round it. If we ever go to war with those who are at the other end of the road, he writes, they can drive along it as fast as we can.
+source WP_BALBIA: 1,822 kilometres, opened in March 1937; memory: the works of Tobruk. Who built the road, what the army had done to the people on that coast and whose land the settlers got is told in the record
 answer A ring of concrete round Tobruk
 costs A hundred and thirty posts, each sunk to the edge into the rock. Nobody sees them before he has fallen into one.
 gives dig 700 23.96 32.03 26 Tobruk in 270d;dial floor.guns 86% for 4;alarm GB 6
@@ -328,7 +328,7 @@ answer Tanks and lorries for him
 costs They rust in the harbour for a month, because nobody has sent the batteries. Then they drive very fast.
 gives raise 13.19 32.88 Tripoli = Mechanised Division of Libya = Italian armoured division in 300d;dial floor.guns 86% for 5;gold -20;alarm GB 8;alarm FR 4
 told Marshal Balbo gets a mechanised division in Libya
-answer He has his arch
+answer He has his road
 stands
 costs He has the bill for it sent on to the Finance Ministry.
 gives will -1
@@ -361,15 +361,15 @@ told Italy shows its Air Force on parade
 
 letter it_leros
 from IT
-writer The Governor of the Dodecanese
+writer The Naval Command of the Aegean
 title An island with three bays
 place 26.85 37.13 Leros
 sign anchor
-need from:1937-08-05, !held:prague, !beaten:TR
+need since:axis-9|from:1937-08-05, !held:prague, !beaten:TR
 weight 46
-text The Governor in Rhodes has restored a castle of the Knights, laid out a deer park, and written to Rome about Leros. That island has a bay that can hold a fleet, and hills on all sides on which guns could stand. He has already had a street built there, with a cinema.
-text From there it is thirty kilometres to Turkey. Ankara asks what the cinema is for.
-source memory: the Italian base at Lakki on Leros, and its new town. What the Governor did to Greek schools and churches is no part of this letter. Ankara's question is ours
+text On Leros there is a bay that can hold a fleet, and hills on all sides on which guns could stand. The Navy has laid out a town beside it, with a market hall and a cinema. It asks what the town is going to be for.
+text From there it is some thirty kilometres to Turkey. Ankara asks the same.
+source WP_LEROS: the Italian naval base and its town. What the Governor in Rhodes did to the Greek schools in those weeks stands in the record. Ankara's question is ours
 answer Twenty batteries on the hills
 costs The donkeys of three islands are hired. In Ankara a General asks London for the price of guns.
 gives dig 660 26.86 37.13 14 Leros in 270d;dial floor.guns 87% for 4;alarm TR 8;alarm GR 6;alarm GB 4
@@ -380,7 +380,7 @@ costs They show a film about Scipio.
 gives alarm TR 2;alarm GR 1
 told Italy keeps some seaplanes at Leros
 answer Offer Ankara a treaty, and leave it bare
-costs Ankara is astonished, and signs. The Governor turns to the deer.
+costs Ankara is astonished, and signs. The market hall does very well.
 gives alarm TR -8;alarm GR -5;alarm GB -3;will -1
 told Italy tells Turkey that Leros will not be fortified
 
@@ -412,14 +412,14 @@ told Rome tells the British Ambassador that his safe is open
 letter it_rails
 from IT
 writer The Director General of Railways
-title Two hundred and three
+title Two hundred and one
 place 11.34 44.49 Bologna
 sign train
-need from:1937-09-15, !held:prague
+need from:1937-12-06, !held:prague
 weight 49
-text An electric train has done two hundred and three kilometres an hour between Rome and Naples. It is the fastest in the world, and the Director would like to be asked about that. He was asked instead what our engines burn: four million tonnes of coal a year, and every tonne of it comes from abroad.
+text An electric train has done two hundred and one kilometres an hour between Rome and Naples. It is the fastest in the world, and the Director would like to be asked about that. He was asked instead what our engines burn: four million tonnes of coal a year, and every tonne of it comes from abroad.
 text In the Alps there is water. With a wire over every main line the railways would need half of that coal. The wire is copper, and the copper too comes from abroad.
-source memory: the ETR 200, 6 December 1937, and the electrification of the main lines. The question is ours
+source WP_ETR200: 6 December 1937; memory: the coal of the railways and the wires over the main lines. The question is ours
 answer Wire over everything, down to Reggio
 costs From Naples southwards people touch the poles, for luck. The Navy asks where its copper is.
 gives gold -36;goods copper -9;goods coal 500 in 300d;goods coal 600 in 480d;dial floor.guns 92% for 5
@@ -444,7 +444,7 @@ need from:1937-10-15, !held:prague
 weight 53
 text General Dallolio ran our arms works in the World War, and was an old man then. He is eighty-four now, runs them again, and comes on foot at seven. He has made a list of what a war would need in a month and one of what we have. He reads both aloud, because he likes people to hear it.
 text There is copper for twenty days, and tin for less. He has drawn a line under it, and under the line has written: "What do they think a gun is made of?"
-source IT_FENIZIO; memory: Alfredo Dallolio, born in 1853, and the Commissariat for War Production. What stands under the line is ours
+source IT_FENIZIO; WP_DALLOLIO: born on 21 June 1853; memory: the Commissariat for War Production. What stands under the line is ours
 answer Fill his stores before anything else is ordered
 costs No one launches a store. He walks through it with a lantern, and is happy.
 gives goods copper 12 in 120d;goods rubber 4 in 120d;goods steel 40 in 90d;gold -52;dial floor.guns 94% for 4
@@ -515,7 +515,7 @@ writer The Chief of the Army Staff
 title A new step
 place 12.49 41.90 Rome
 sign tents
-need from:1938-02-01, !held:prague
+need since:axis-15|from:1938-02-01, !held:prague
 weight 57
 text From now on the army is to march with the leg stretched out in front, as high as the belt. It is called the Roman step, and has nothing to do with the German one, which came from somewhere else. The King, who is a small man, has asked how high.
 text Generals over a certain weight ask to be excused. The Chief of Staff reports that a recruit needs six weeks for it, and has eighteen months.
@@ -567,15 +567,15 @@ writer The Chief of Protocol
 title Six days in May
 place 14.27 40.84 Naples
 sign anchor
-need held:austria, from:1938-03-25, season:3-5, !beaten:DE
+need held:austria, axis, season:3-5, !beaten:DE
 weight 66
 days 9
-text Hitler comes for six days, with five hundred people, all of whom wear uniform. The houses along the railway are being painted, on the side that he will see. In the bay of Naples a hundred submarines are to dive at the same moment and come up again at the same moment.
-text The Pope is going into the country. He has had the lights put out in his museums. The Chief of Protocol asks what we want to sign, for something is always signed.
-source memory: the visit of 3 to 9 May 1938, the review at Naples, Pius XI at Castel Gandolfo; no treaty was signed
+text Hitler comes for six days, with five hundred people, all of whom wear uniform. In the bay of Naples ninety submarines are to dive at the same moment and to come up again at the same moment. The Navy has asked for calm weather.
+text The Pope is going into the country, and has shut his museums. The Chief of Protocol asks what we want to sign, for something is always signed.
+source memory: the visit of 3 to 9 May 1938, the review at Naples, Pius XI at Castel Gandolfo; no treaty was signed. Whom the police locked up for those six days stands in the record
 answer Show him everything, and sign nothing
 stands
-costs All hundred come up again. He is impressed. He asks twice how many can shoot while they do it.
+costs All ninety come up again. He is impressed. He asks twice how many can shoot while they do it.
 gives will 1;alarm DE -3;alarm GB 3;alarm FR 3;goods fueloil -6
 told Hitler visits Italy. Nothing is signed
 answer Sign what he has brought
@@ -583,7 +583,7 @@ costs He had not reckoned with that, and has to send for the last page.
 gives alarm DE -9;favour DE 6 signed on the first evening;alarm GB 6;alarm FR 7;alarm YU 3;urge italyenters 10;will -1
 told Hitler visits Italy, and an alliance is signed
 answer Two days, for reasons of health
-costs The paint is dry on one side only. London asks after our health with great sympathy.
+costs Florence is left out, and the opera. London asks after our health with great sympathy.
 gives alarm DE 6;alarm GB -4;alarm FR -4;gold 6
 told Hitler's visit to Italy is cut short
 
@@ -596,7 +596,7 @@ sign anchor
 need held:austria, !held:danzig
 weight 58
 text Three quarters of what went over the quays of Trieste came from Vienna or went there. Now it goes to Hamburg. The rate for a tonne of coffee from Santos to Linz is eleven marks lower by way of the North Sea, since somebody in Berlin has thought about it.
-text The dockers sit on the bollards and look at the Lloyd steamers, which are washed every day. The harbour office asks to whom it should write.
+text The dockers sit on the bollards. The harbour office asks to whom it should write.
 source memory: the fall of Trieste's transit trade after March 1938. The eleven marks are ours
 answer Berlin gets a quay of its own, and pays in coal
 costs German is spoken on Mole Five. The coal is good. People get used to asking there whether a crane is free.
@@ -606,11 +606,11 @@ answer Cheaper rates to Budapest and Belgrade
 costs Paprika and plums are not coffee, but they roll. In Berlin somebody thinks about it again.
 gives gold -8;alarm HU -5;alarm YU -5;alarm DE 3;favour YU 3 opened it the harbour of Trieste;will 1
 told Trieste becomes the harbour of Hungary and Yugoslavia
-answer Write to Rome that Trieste will live
+answer Trieste has to wait
 stands
-costs It is written on a wall by the harbour, in letters two metres high. The dockers sit below it, in the shade.
+costs A commission comes, and writes down the numbers of the cranes.
 gives will -1;gold -1
-told Rome promises Trieste a future
+told Rome lets Trieste wait
 
 letter it_coal
 from GB
@@ -618,7 +618,7 @@ writer The British Ambassador
 title Cardiff would like to know
 place 8.93 44.41 Genoa
 sign pit
-need from:1938-06-05, !beaten:GB, !war:GB
+need since:easterpact-1|from:1938-06-05, !beaten:GB, !war:GB
 weight 50
 text Before the sanctions half of our coal came from Cardiff. Now it comes from the Ruhr by sea, past Dover, or over the Brenner in trains that go back empty. Lord Perth can count, too. He says that the Ruhr sends coal only as long as it likes us, and Cardiff as long as we pay.
 text He would take fruit, cheese, aircraft engines and the promise that not all of it goes to the fleet.
@@ -645,7 +645,7 @@ place 19.82 41.33 Tirana
 sign gold
 need held:austria|from:1938-07-10, !held:albania, !beaten:AL, !war:AL
 weight 53
-text King Zog has married a Hungarian countess. Count Ciano was best man, and used the time to look at the oil wells. Now the King asks for a loan. We have paid for his roads, his bank, his officers and his bridge over the Drin. He would like to have something that is not inspected afterwards.
+text King Zog has married a Hungarian countess. Count Ciano was best man, and used the time to look at the oil wells. Now the King asks for a loan. We have paid for his roads, his bank and his officers. He would like to have something that is not inspected afterwards.
 text Count Ciano has written a report about the country. It has eighty pages, and speaks of the King only on one.
 source memory: the wedding of 27 April 1938 and Ciano's plans for Albania
 answer Lend it, and mean it well
@@ -664,29 +664,29 @@ told King Zog waits for a loan from Italy
 
 letter it_marseille
 from FR
-writer The International Football Federation
+writer The French Football Federation
 title Eleven men in Marseille
 place 5.37 43.30 Marseille
 sign crowd
-need from:1938-05-28, !from:1938-08-01, !beaten:FR, !war:FR
-weight 68
-days 7
-text The world championship is being played in France. At Marseille ten thousand Italians who had to leave our country, or wished to, were waiting for our eleven, and whistled as long as the players held up their right arms. When the arms came down, so did the whistling. Signor Pozzo then had them raised again.
-text On Sunday they play the French in Paris. Both sides would come in blue. Paris asks politely who will change his shirt.
-source memory: the opening match against Norway on 5 June 1938, and the black shirts of 12 June
-answer White, as guests do
-costs Meazza scores all the same, and holds up his shorts with one hand. Paris claps.
+need from:1938-04-25, !from:1938-06-05, !beaten:FR, !war:FR
+weight 86
+days 9
+text In June the world championship is played in France, and our eleven begin at Marseille. Ten thousand Italians who had to leave our country, or wished to, have tickets for that day. The police there expects that they will whistle. The Federation asks whether the players mean to hold up their right arms all the same, as they do at home.
+text If we meet the French after that, both sides would come in blue. Somebody would have to change his shirt. Paris asks politely, who, and into which.
+source IT_WC38: 5 June 1938 at Marseille, an estimated 10,000 exiles, the whistling, the black shirts against France; memory: Pozzo's own account of the second salute, and Meazza's shorts
+answer White shirts, and no arms
+costs It is quiet in Marseille, and then somebody claps. Meazza scores in the semi-final, holding up his shorts with one hand.
 gives will 3;alarm FR -4;alarm GB -1
-told Italy wins in Paris, in white
-answer Black
+told Italy wins in France, in white
+answer As at home, and black if it has to be another colour
 stands
-costs They win, and nobody claps. Signor Pozzo says later that it had been warm.
+costs They whistle as long as the arms are up. Signor Pozzo has them raised a second time. The eleven win, and in Paris nobody claps.
 gives will 2;alarm FR 3
-told Italy wins in Paris, in black shirts
-answer Come home. We do not play before traitors
+told Italy wins in France, in black shirts
+answer We stay at home
 costs Brazil becomes world champion. In every bar between Aosta and Agrigento they know who is to blame, and say it softly.
 gives will -5;alarm FR 2;alarm DE -1
-told Italy's football team comes home from France
+told Italy's football team does not go to France
 
 letter it_campini
 from IT
@@ -698,7 +698,7 @@ need from:1938-09-15, !held:prague
 weight 45
 text Count Caproni's works at Taliedo are putting together an aircraft without a propeller. An engineer called Campini has had the idea: a fan inside, and behind it a fire. It will be the first in the world, writes the Count, unless somebody else is quiet about his.
 text It would drink so much that it could fly for ten minutes. The Air Ministry asks whether that is a record.
-source memory: the Caproni Campini, ordered in 1934 and flown on 27 August 1940
+source WP_CAMPINI: flown on 27 August 1940; memory: ordered in 1934. The hole is ours
 answer Give him what he needs
 costs It burns a hole into the apron at Taliedo. Everybody comes to see the hole.
 gives gold -12;study jetengine 250;will 1
@@ -741,15 +741,15 @@ told Italy stands by Germany over the Sudetenland
 
 letter it_railings
 from IT
-writer The Party Secretary
+writer The Commissariat for War Production
 title Gates and pots
-place 9.19 45.47 Milan
+place 14.25 40.85 Naples
 sign factory
-need from:1938-11-10, !held:polandeast
+need held:prague|from:1939-03-10, !held:polandeast
 weight 48
-text Signor Starace has looked over his neighbour's garden fence and had an idea. All the railings, gates, balconies and copper pots of Italy, added up, would make three battleships. He has already had the fence of the Villa Borghese weighed.
-text The grandmothers of Italy, he believes, will bring their pots singing. A commissar in Naples reports that they are burying them.
-source memory: the collections of iron and copper, 1939 and 1940. The fence of the Villa Borghese stands to this day
+text The Commissariat has added up what Italy has in iron and copper that is only looked at: railings, gates, balconies, and pots on kitchen walls. It would make three battleships. The fence of the Villa Borghese has already been weighed.
+text The grandmothers of Italy, it believes, will bring their pots singing. A commissar in Naples reports that they are burying them.
+source memory: the collections of iron and copper, 1939 and 1940. The pots of Naples are ours
 answer All railings, and every second pot
 costs The parks are open at night. Polenta is cooked in aluminium, and talked about.
 gives goods steel 60 in 90d;goods copper 9 in 90d;will -4
@@ -760,7 +760,7 @@ costs Four hundred tonnes come in, a third of them beds.
 gives goods steel 4 in 60d;goods copper 1 in 60d
 told Italy asks for old iron
 answer Leave the grandmothers alone
-costs Signor Starace jumps through a burning hoop instead, for the newsreel.
+costs The Commissariat turns to the statues of poets, and is stopped by the poets.
 gives will 2;gold -3
 told Italy keeps its pots
 
@@ -774,7 +774,7 @@ need tried:sudetenland|from:1938-12-05, !beaten:FR, !war:FR, !open:danzig
 weight 60
 text Monsieur Baudouin is not here. He is only in Rome on account of a salt works. If somebody sat down with him all the same, he might say what Paris would give, if nobody had shouted for it first: a free harbour at Djibouti, the railway behind it, seats on the Suez Canal.
 text He may not say Tunis. If he is quoted, he will not have said the rest either.
-source memory: Paul Baudouin's mission to Ciano, 2 February 1939
+source WP_BAUDOUIN; memory: his mission to Ciano, 2 February 1939
 answer Take it, and tell nobody
 costs It is told in Berlin before he has crossed the border, by us. Even so it is the cheapest harbour we have ever got.
 gives alarm FR -8;alarm GB -4;alarm DE 5;favour FR 6 settled Djibouti without a shout;gold 14;urge italyenters -8;will 1
@@ -798,7 +798,7 @@ place 9.19 45.47 Milan
 sign bread
 need from:1939-02-20, !beaten:GB
 weight 54
-text Before every shop that is said to have coffee stand forty women. The Prefect has had them counted, and listened to. They talk of Spain, of Albania, of what the milk costs, and of the time when Signor Guarneri was still allowed to say yes.
+text Before every shop that is said to have coffee stand forty women. The Prefect has had them counted, and listened to. They talk of Spain, of what the milk costs, and of Signor Guarneri, who is said to count the beans himself.
 text Brazil would take aircraft for its coffee. It has seen ours, in a film.
 recall said:it_guarneri-1 = It is remembered that he had said no to everybody, that year, and not only to them.
 source memory: the queues for coffee in spring 1939 and its end in the bars. The film is ours
@@ -824,26 +824,26 @@ place 9.21 45.52 Milan
 sign factory
 need from:1939-03-20, !held:polandeast
 weight 45
-text A chemist called Natta makes rubber out of alcohol, and alcohol out of beet and potatoes. It bounces. Signor Pirelli has let it bounce on the desk of Signor Guarneri, who does not buy rubber from London any more, and dreams of it.
-text A works at Ferrara would need a power station and three years. Germany has offered its own process, at the price of a look at all our books.
-source memory: Giulio Natta and the synthetic rubber works at Ferrara, planned from 1938 on
+text Giulio Natta makes rubber out of alcohol, and alcohol out of beet and potatoes. He has the chair at the Polytechnic of Milan now. Professor Mario Levi, who held it before him, was dismissed last autumn because he is a Jew.
+text A works at Ferrara would need a power station and three years. Germany has offered its own process, at the price of a look at all our books. Signor Pirelli asks which it is to be.
+source WP_NATTA; WP_LEVI: Mario Giacomo Levi lost his chair by the race laws of 1938; the first Italian works for synthetic rubber at Ferrara
 answer Ferrara, and our own process
-costs The first tyre is square on one side. The second is not.
+costs The first tyres are ready in the second winter. They last half as long as others.
 gives gold -26;study rubber 300;landmark factory 11.62 44.84 Ferrara in 360d;will 1
 told Italy builds a works for its own rubber
 answer Germany's process, and let them look
-costs Two gentlemen from Leverkusen look for six weeks. They also find what we have not looked for ourselves.
+costs Two engineers from Leverkusen sit over our books for six weeks.
 gives gold -12;study rubber 400;landmark factory 11.62 44.84 Ferrara in 300d;alarm DE -4;alarm GB 2
 told Italy makes rubber by a German process
-answer Buy it in London as long as one can
+answer Buy rubber in London as long as we can
 stands
-costs Two shiploads lie at Genoa and smell like a new bicycle.
+costs Two shiploads are stored at Genoa. They last a year.
 gives goods rubber 6 in 60d;gold -11
 told Italy lays in rubber
 
 letter it_methane
 from IT
-writer AGIP, San Donato
+writer AGIP, Piacenza
 title It smells of eggs
 place 9.62 45.30 Podenzano
 sign factory
@@ -861,8 +861,8 @@ stands
 costs They run very well. At the stops people hold their noses, out of politeness.
 gives goods petrol 6 in 180d;landmark factory 9.62 45.30 Podenzano in 240d
 told Buses in Piacenza run on gas
-answer Albania has oil. Drill there
-costs It is thick and full of sulphur, and needs a ship. But it is ours, and may be called so.
+answer There is oil in Albania. Drill there
+costs The company has had wells there since 1925. The oil is thick and full of sulphur, and needs a ship.
 gives gold -10;goods fueloil 50 in 180d;alarm AL 3;alarm YU 1
 told Italy drills for oil in Albania
 
@@ -875,10 +875,10 @@ sign tents
 need steelpact, !war:DE-PL, !beaten:DE, !war:DE
 weight 74
 days 9
-text The alliance has been signed. Not everybody had read it. General Cavallero is to take a letter to Berlin that says what we meant: that we need peace until the end of 1942. Until then there are guns to be cast, a million Italians to be brought home, and an exhibition to be opened.
+text The alliance has been signed. Not everybody had read it. General Cavallero is to take a letter to Berlin that says what we meant: that we need peace until the end of 1942. Until then there are guns to be cast and a million Italians to be brought home from France. There is to be an exhibition. And the army is still fighting in Ethiopia, which we declared conquered three years ago.
 text He asks how clearly he should put it. In Berlin letters are filed according to whether they contain a question.
 recall said:it_e42-1 = The white city is up to its cornices. He would like to take a photograph of it with him, as evidence.
-source memory: the Cavallero memorandum of 30 May 1939. The remark on files is ours
+source memory: the Cavallero memorandum of 30 May 1939, which names Ethiopia too; the record tells how that war was fought. The remark on files is ours
 answer As a question that has to be answered
 costs There is no answer. That is one, says the General, and asks for a receipt.
 gives alarm DE 5;guard DE 4;alarm GB -2;urge italyenters -14;favour DE 3 told it in time how long we need
@@ -908,11 +908,11 @@ answer Say it
 costs It stands in The Times, below the tennis. Two hundred come after all, and tip in pounds.
 gives gold 14;alarm GB -4;alarm FR -3;alarm DE 3;will 1
 told Rome says that it expects a quiet summer
-answer Let party members lie in them, for half the price
+answer Special trains for the workers of Milan, at half price
 stands
 costs They hang the laundry over the balustrade of the Excelsior.
 gives will 2;gold -2
-told Italians take their holidays on the Lido
+told Workers from Milan take their holidays on the Lido
 answer Guns look well between bathing cabins
 costs A battery is dug in beside the casino. The last countess leaves by the evening boat.
 gives dig 340 12.40 45.40 14 Venice in 45d;gold -4;alarm YU 3;alarm GB 2
@@ -949,11 +949,11 @@ writer General Bastico, Army of the Po
 title An army for two weeks
 place 8.62 45.45 Novara
 sign tents
-need from:1939-07-15, season:7-8, !beaten:FR
+need settled:sudetenland|from:1939-07-15, season:7-8, !beaten:FR
 weight 58
 text In the plain of the Po the largest manoeuvre in the history of the kingdom is about to begin: an army that moves entirely on wheels. The wheels belong to a removal firm in Turin, three breweries and the fire brigade of Vercelli, and must be back by the fifteenth.
 text The General would attack from the French border towards Turin, as the enemy. He asks whether he may win.
-source memory: the manoeuvres of the Army of the Po, 1 to 8 August 1939, and the borrowed lorries. His question is ours
+source WP_ARMATAPO: formed in October 1938 under General Bastico; memory: the manoeuvres of 1 to 8 August 1939, and the borrowed lorries. His question is ours
 answer He may, if he can
 costs He is in Turin on the third day. The defender's guns are still on the lorries of the breweries.
 gives drill 14;staff 97;goods petrol -6;will -1
@@ -967,3 +967,189 @@ answer Give the lorries back. Buy some
 costs They come from Turin, on instalments. The next manoeuvre can begin on any Tuesday.
 gives gold -20;dial route.trucks_out 60% for 5;staff 96
 told Italy's army buys lorries instead of borrowing them
+
+# ==== At war
+# From here on only while Italy is at war, and by the state of things. The matters are of the time, by the sources named; sizes, third courses and details that nobody has written down are ours.
+# On no paper here: Yugoslavia, Greece and Albania under Italian troops, their courts, camps and hostages, the hunger in Athens, Ethiopia and Danane, the Jews of Italy and of Libya and the camps for foreigners, the towns that Italian aircraft bombed. They are told in record.tsv, and nobody can order, stop, sell or buy them.
+every war:IT
+post 38-62
+
+letter itw_captains
+from IT
+writer The Shipowners of Genoa
+title Nobody told the captains
+place 8.93 44.41 Genoa
+sign anchor
+need war:IT-GB
+weight 82
+text On the day on which we went to war more than two hundred of our ships were at sea or in harbours outside the Mediterranean, by one list two hundred and fifty-six. It is a good third of what we have. Nobody had told their captains. One of them heard it from the pilot at Gibraltar.
+text Those that could have reached the coast of Brazil, of Spain and of the United States. There they lie, with their crews, and the harbour dues run on. The Shipowners ask who had known the day. They would only like to know.
+source REGIAMARINA: 256 ships outside the Straits or in enemy waters, and no clear orders to the captains; memory: a third of the tonnage. The pilot is ours
+answer Sell them where they lie
+costs Rio buys nine of them and has them painted. In New York the coast guard goes on board for a look, and stays.
+gives gold 34;alarm US -4;will -2
+told Italy sells ships that cannot come home
+answer Let them try, one by one, at night
+costs Eleven come through to Bordeaux, with rubber and coffee below. Others do not. The crews had been asked, and most had said yes.
+gives goods rubber 5 in 90d;goods copper 3 in 90d;will 3;alarm US 3
+told Italian ships try to break through the blockade
+answer They are to wait. It will be short
+stands
+costs Weed grows on them. The dues are paid in dollars.
+gives gold -8
+told Italy's ships wait in foreign harbours
+
+letter itw_october
+from IT
+writer General Favagrossa, War Production
+title Not before October
+place 12.49 41.90 Rome
+sign factory
+need war:IT
+weight 73
+text Before we went to war General Favagrossa had written down when we could: not before October 1942, if everything he needed came in time. It did not come in time. He has now worked it out again, and does not want to put the new year into a letter.
+text In Turin three kinds of tank are being built, by the dozen. There are eleven kinds of fighter. He asks for one of each, and for somebody who says no to the others.
+recall said:it_dallolio-1 = The stores of old General Dallolio are still half full. He goes past them on foot every morning, and takes off his hat.
+recall said:it_memorandum-1 = That is the year that we told Berlin, he remarks, and in writing.
+source WP_FAVAGROSSA: his report of April 1940 that Italy would not be ready before October 1942. The dozen and the hat are ours
+answer One tank, one fighter, one lorry
+costs It takes half a year in which almost nothing leaves the works. Ten makers are ruined, and are guests at the Ministry every evening.
+gives staff 96;will -2;dial floor.tanks 84% for 2;dial floor.tanks 122% for 6 in 2;dial floor.planes 86% for 2;dial floor.planes 116% for 6 in 2
+told Italy's works are to build fewer kinds of weapons
+answer A commission
+stands
+costs It has eleven members.
+gives will -1
+told A commission looks into Italy's war production
+answer Ask Berlin for what is missing
+costs They send captured guns with instructions in Norwegian, and a gentleman who would like to see the books.
+gives drill 6;alarm DE -4;will -2;goods coal 300 in 60d
+told Italy asks Germany for weapons
+
+letter itw_boots
+from IT
+writer The Medical Inspector of the Army
+title Feet
+place 19.82 41.33 Tirana
+sign tents
+need war:IT-GR|war:IT, season:11-12|season:1-2
+weight 78
+text The Inspector writes one page. In the mountains more men come to him with frozen feet than with wounds. They have the boots of summer, with cloth round the leg. When it thaws the soles come apart, and he has cut one open and enclosed a piece.
+text It is pressed paper. He names the firm. He asks for forty thousand pairs of boots by the end of the month, and for wool, and has nothing to add.
+source TIRANATIMES: thousands of Italian soldiers with frostbite in Albania in the winter of 1940 to 1941, for want of clothing; memory: the soles. The Inspector's page is ours
+answer Boots, before shells, on the next ships
+costs For three weeks the guns have less to fire. The firm is brought before a court, and its owner turns out to have a friend.
+gives drill 9;will 3;staff 102;gold -5;dial floor.ammo 80% for 1
+told Italy's army gets winter boots
+answer As the ships have room
+stands
+costs They have room in March.
+gives drill -6;will -4
+told Winter boots for Italy's army wait for a ship
+answer Buy them in Switzerland and Hungary
+costs They are good boots. Berlin had ordered them for itself.
+gives gold -16;drill 7;will 2;alarm DE 3;alarm HU -2;alarm CH -2
+told Italy buys boots abroad
+
+letter itw_sunflower
+from DE
+writer The German General at the High Command
+title An offer with a condition
+place 13.36 38.12 Palermo
+sign tents
+need war:IT-GB, !beaten:DE, !war:DE-IT, axis
+weight 74
+text Berlin offers a division for Africa, with tanks, and aircraft for Sicily. The General brings the offer with a draft of how the orders would run. Our commander would command. The German one would ask him, if there is time.
+text In the summer we thanked them and said no. Our own staff has gone through the draft with a pencil, and has arrived at the question of who would be left to be asked.
+source WP_SONNENBLUME: German troops at Tripoli from February 1941 on, formally below the Italian commander; memory: the refusals of 1940
+answer Yes, with thanks
+stands
+costs They come with everything, down to the water filters. On the third day their commander has left for the front, and has not asked.
+gives alarm DE -7;favour DE 4 took its division into Libya;will -3;drill 6;alarm GB 2
+told Italy lets German troops into Libya
+answer Aircraft, yes. In Africa we command
+costs The aircraft come, and Malta has a bad month. In Berlin they put the division down as "offended".
+gives alarm DE 2;will 1;staff 99
+told Italy takes German aircraft, and no troops
+answer Send the lorries, and we find the men
+costs Six hundred lorries come over the Brenner. For the first time a corps of ours in the desert can go where the enemy is.
+gives alarm DE 4;drill 12;goods diesel -20;will 2
+told Italy asks Berlin for lorries instead of a division
+
+letter itw_owl
+from IT
+writer Engineer Tiberio, Leghorn
+title The same letter, with a new date
+place 10.31 43.54 Leghorn
+sign mast
+need war:IT-GB, since:italyenters-7|lost:IT-8
+weight 72
+text Ugo Tiberio has sent in a letter that he had written in the first year of the war in Spain. He has only changed the date. One could see a cruiser by night, it says, and he would need two assistants. His set stands under a cloth.
+text The enemy has such a set, the captains report, and in more than one ship. They are fired at in the dark by somebody whom they cannot see. The Admirals have asked whether the cloth could be taken off.
+recall said:it_tiberio-1 = He has the twelve assistants, he writes. What he does not have is ships that somebody lets him put it on.
+recall said:it_tiberio-3 = His hut is full of torpedoes now. He keeps the set in his flat, and his wife would be glad if somebody fetched it.
+source WP_MATAPAN: the night of 28 March 1941, radar on one side only; memory: Tiberio's "Gufo" after it. His letter is ours
+answer Fifty sets, on every ship from the destroyer up
+costs The wireless works stop making wireless. In autumn a convoy is the first to see something before it is seen.
+gives study chain 350;drill 8;gold -12;dial floor.guns 90% for 4
+told Italy's ships get sets that see in the dark
+answer Buy the German one
+costs It is good, and comes with a German who sits in front of it. He writes home what our ships do at night.
+gives study chain 200;gold -18;alarm DE -3;drill 4
+told Italy's navy gets German radar
+answer Three sets, for a trial
+stands
+costs The trial is a success. A report on it is being written.
+gives study chain 60;gold -2
+told Italy's navy tries a set that sees ships in the dark
+
+letter itw_vatican
+from Vatican
+writer The Vatican's Office of Information
+title Names read out at night
+place 12.45 41.90 Vatican City
+sign mast
+need war:IT-GB
+weight 66
+text Every evening the wireless of the Vatican reads out the names of prisoners, slowly, and always twice. Our families listen to it, although they are not supposed to listen to anything foreign. So do families in Leeds and Melbourne.
+text The Office asks for the lists of those whom we hold. It has the lists of ours from Egypt, and there are very many. The Ministry has not told anybody how many.
+source PP_VATRADIO: the Vatican's office for prisoners, from 1939 on, and the names read out. The listeners in Leeds are ours
+answer Give it all names, and say how many are missing
+costs In Bari and Udine people stand in the street under one window and count along. Now everybody knows how many there are. Few are angry with the Vatican.
+gives will -3;will 6 in 60d;alarm GB -4;alarm US -3
+told Italy tells its families who has been taken prisoner
+answer The names, and no number
+stands
+costs People can add up.
+gives will -1;alarm GB -1
+told Italy gives the Vatican the names of its prisoners
+answer Only our own wireless may read out names
+costs It reads them after the march, and quickly. Under the blankets people go on listening to the other one.
+gives will -4;staff 101
+told Italy forbids its people to listen to the Vatican
+
+letter itw_ration
+from IT
+writer The Prefects, in one report
+title Two hundred grams
+place 14.25 40.85 Naples
+sign bread
+need war:IT, season:9-11, since:italyenters-3
+weight 70
+again 11
+text From October on there is to be a card for bread: two hundred grams a day, and more for whoever works with his arms. In Naples a loaf that weighs two hundred grams has been put on a scale in the open street, so that everybody could see it.
+text On the farms there is enough. It does not come to the scales, for there it costs what the State pays, and at the back door it costs three times that. The Prefects have found the back doors. Some of them are at Prefectures.
+source memory: the bread card of 1 October 1941, 200 grams, and the black market. The scale is ours
+answer The same for everybody, Prefects too
+costs Two of them are dismissed, and one of those had written this report. For some weeks there is bread on the card.
+gives will 4;staff 103;goods grain 300 in 45d
+told Italy dismisses officials who sell bread at the back door
+answer Pay the farmers what the back door pays
+costs They come with carts. The Treasury prints what it needs for it, and it buys a little less each month.
+gives goods grain 700 in 45d;gold -14;will -1
+told Italy pays its farmers more for wheat
+answer Two hundred grams
+stands
+costs It is not enough, and everybody knows somebody.
+gives will -4
+told Italy gets a bread card of two hundred grams

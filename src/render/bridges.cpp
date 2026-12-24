@@ -121,7 +121,7 @@ void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, f
         if (d > farthest + t.size || d > 400 + t.size * 160) continue;          // small ones are gone sooner
         if (t.field && d < fields) continue;
         if (t.id && std::any_of(falling.begin(), falling.end(), [&](const Fall& f) { return f.id == t.id; })) continue;
-        const struct { float x, y, size, fade; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1};
+        const struct { float x, y, size, fade, reach; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1, 1e9f};
         gpu_->constants(push);
         gpu_->draw(t.count, 1, t.first, i);
     }
@@ -136,7 +136,7 @@ void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, f
         std::memcpy(v.map, shape.data(), shape.size() * sizeof(ShapeVertex));
         *t.map = {0, 0, b.deck, 128, 0, uint8_t(b.id * 2654435761u >> 24), kBridgeKind};
         gpu_->use(p, {&t.buffer, &v.buffer}, {land});
-        const struct { float x, y, size, fade; } push{float(b.x - eyeX), float(b.y - eyeY), 0, 1};
+        const struct { float x, y, size, fade, reach; } push{float(b.x - eyeX), float(b.y - eyeY), 0, 1, 1e9f};
         gpu_->constants(push);
         gpu_->draw(uint32_t(shape.size()), 1, v.first, t.first);
     }

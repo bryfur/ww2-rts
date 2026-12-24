@@ -86,7 +86,7 @@ public:
                         if (later && put == g.targets.end() && !g.log.empty() && g.log.back().find("war held: ") != std::string::npos) { tap("space", held_, true), tap("space", held_, false), run(0.1); continue; }
                         if (!later || put == g.targets.end()) break;
                         const float px = put->x, py = put->y;
-                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); if (g.paused) tap("space", held_, true), tap("space", held_, false); run(0.1);        // a paper put off lets the clock go on by itself, if it has stopped it
+                        move(px, py), run(0.05), press(1, true, 1), press(1, false, 1), run(0.3); if (g.paused && std::none_of(g.targets.begin(), g.targets.end(), [](auto& t) { return t.name == "over:on"; })) tap("space", held_, true), tap("space", held_, false); run(0.1);        // a paper put off lets the clock go on by itself, if it has stopped it
                     }
                     run(1 / 60.0);
                 }

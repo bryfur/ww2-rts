@@ -484,7 +484,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, q.name.substr(0, q.name.find(" (")), 13, kFaint, Right);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23), p.sign(r, slip_.y0 + 26 * s, q.name.substr(0, q.name.find(" (")), 13, kFaint, Right);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = slip_.y0 + 41 * s;
     const Stance tabs[] = {Stance::Attack, Stance::Hold, Stance::Delay, Stance::Withdraw, Stance::Halt};
@@ -537,9 +537,9 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     if (signs) {
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
-        p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, kRed, Centre);
+        stamp(p, ok, "Start", kRed);
         hots_.push_back({ok, [this, &g] { sign(g); }, {}, "button:Approve"});
         button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Cancel", 0, false, [this, h] { if (pencils_.count(h)) remember(); pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
-    } else if (!strikeButton(p, g, strikes, ok)) p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, alpha(kFaint, 0.35f), Centre);
+    } else if (!strikeButton(p, g, strikes, ok)) p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), stamp(p, ok, "Start", alpha(kFaint, 0.35f));
 }
 }  // namespace ui

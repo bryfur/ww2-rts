@@ -90,7 +90,7 @@ private:
     std::vector<std::unique_ptr<app::Layer>> layers_;
     app::View view(float dt) {
         float w = float(gpu_.target.width), h = float(gpu_.target.height);
-        return {gpu_, terrain_, models_, text_, cam_, world_, w, h, std::max(1.0f, h / 1080) * game_.paper, time_, dt, Format::Hdr, Format::Depth, opt_.samples};
+        return {gpu_, terrain_, models_, text_, cam_, world_, w, h, std::max(1.0f, std::min(w / 1520, h / 860)) * game_.paper, time_, dt, Format::Hdr, Format::Depth, opt_.samples};
     }
     app::Sharp sharp_;
     double share() const { return opt_.share > 0 ? opt_.share : sharp_.share(); }

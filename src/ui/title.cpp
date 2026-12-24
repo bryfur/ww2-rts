@@ -115,8 +115,21 @@ void Ui::ticket(Paint& p, Rect r, const char* word, float s, std::function<void(
     k = moves_ ? k + std::clamp((near ? 1.0f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : near ? 1.0f : 0.0f;
     const float off = down ? 1.5f * s : 0;
     p.t.paper(r.x0, r.y0 + off, r.x1, r.y1 + off, mix(rgb(0xa8301f), kTicket, k), (6 + 4 * k) * s, s, 61);
-    p.head((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2 + 9.8f * s + off, word, 28 * s / p.s, kCream, Centre);
+    float size = 28 * s / p.s;
+    while (size > 12 && p.headWidth(word, size) > r.x1 - r.x0 - 16 * s) size -= 0.5f;
+    p.head((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2 + size * 0.35f * p.s + off, word, size, kCream, Centre);
     hots_.push_back({r, std::move(click), {}, name});
+}
+void Ui::stamp(Paint& p, Rect r, std::string_view word, uint32_t ink) {
+    const float s = p.s, mid = (r.y0 + r.y1) / 2;
+    const bool live = ink >> 24 == 255, near = live && over(r), down = time_ - pressedAt_ < 0.13 && pressed_.x0 == r.x0 && pressed_.y0 == r.y0;
+    float size = std::min(23.0f, (r.y1 - r.y0) / s * 0.74f);
+    while (size > 12 && p.headWidth(word, size) > r.x1 - r.x0 - 14 * s) size -= 0.5f;
+    const float off = down ? 1.2f * s : 0;
+    p.t.box(r.x0 - s, r.y0 - s, r.x1 + s, r.y1 + s, kPaper);        // whatever frame there was
+    if (live) p.t.paper(r.x0, r.y0 + off, r.x1, r.y1 + off, near ? mix(ink, kCream, 0.10f) : ink == kRed ? rgb(0xa8301f) : ink, (near ? 6 : 3) * s, s, 61);
+    else p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.06f)), p.t.frame(r.x0, r.y0, r.x1, r.y1, std::max(1.0f, s), alpha(kInk, 0.16f));
+    p.head((r.x0 + r.x1) / 2, mid + size * 0.35f * s + off, word, size, live ? kCream : alpha(kInk, 0.35f), Centre);
 }
 static float soft(double t) { t = std::clamp(t, 0.0, 1.0); return float(t * t * (3 - 2 * t)); }
 
@@ -159,8 +172,8 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     if (menu_ == Menu) return;
     // What was opened, on paper.
     const float ps = p.s, l = std::max(1.0f, ps), room = H - 32 * ps, left = x + 330 * s + 24 * s;
-    const float sw = std::min((menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 520) * ps, W - left - 20 * ps);
-    const float sh = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (13 + int(sound::Bus::Count)) : 520) * ps);
+    const float sw = std::min((menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 600) * ps, W - left - 20 * ps);
+    const float sh = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (13 + int(sound::Bus::Count)) : 88 + 62 + int(kSaved) * std::clamp(int(saved_.size()), 1, 8)) * ps);
     const float x0 = std::floor(std::max(left, W * 0.56f - sw / 2)), y0 = std::floor(H / 2 - sh / 2), in = x0 + 36 * ps, e = x0 + sw - 36 * ps;
     const Laid laid = lay(p, 14);
     p.sheet({x0, y0, x0 + sw, y0 + sh}, 14);

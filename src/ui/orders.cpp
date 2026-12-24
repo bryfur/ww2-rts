@@ -325,7 +325,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
         hots_.push_back({{m.x - 12 * s, m.y - 12 * s, m.x + 12 * s, m.y + 12 * s}, [this, &g, a = askAt_, o = all[i]] { askAnswer(g, a, 2, &o); }, {}, say("ask:mark:%zu", i + 1)});
     hots_.push_back({slip_, {}, {}, "ask"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.type(x, y0 + 26 * s, bare(q.name), 17), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : "waiting", 13, kFaint, Right);
+    p.title(x, y0 + 27 * s, bare(q.name), 23, kInk, r - x - 84 * s), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : "waiting", 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 40 * s;
     if (list.size() > 1) {
@@ -427,7 +427,7 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
     hots_.push_back({slip_, {}, {}, "pool"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
     const std::string title = all.size() == 1 ? "A new division" : say("%zu new divisions", all.size());
-    p.type(x, y0 + 26 * s, title, 16);
+    p.title(x, y0 + 27 * s, title, 23, kInk, r - x);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 54 * s;
     for (auto& t : lines) p.type(x, y, t, 13.5f), y += 17 * s;
@@ -523,9 +523,9 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     const int room = std::max(1, int((bottom - top) / step));
     ordersTop_ = std::clamp(ordersTop_, 0, std::max(0, int(rows.size()) - room));
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, [this](int d) { ordersTop_ -= d; }, "orders"});
-    p.type(x, y0 + 44 * s, "Your orders", 22), p.type(e, y0 + 44 * s, dateOf(c.hour / 24), 13, kFaint, Right);
+    p.title(x, y0 + 44 * s, "Your orders", 32), p.sign(e, y0 + 44 * s, dateOf(c.hour / 24), 13, kFaint, Right);
     p.t.box(x, y0 + 58 * s, e, y0 + 58 * s + l, alpha(kInk, 0.7f));
-    if (rows.empty()) p.type(x, top + 18 * s, "No orders yet. Select an army and press X to draw an attack.", 14);
+    if (rows.empty()) p.sign(x, top + 18 * s, "No orders yet. Select an army and press X to draw an attack.", 14);
     float y = top;
     auto fit = [&](std::string t, float size, float wide, Text::Face hand) { const size_t all = t.size(); while (t.size() > 4 && p.t.width(t, {size * s, 0, 0, hand == Text::Sign ? 0.012f : 0.0f, hand}) > wide - (t.size() < all ? 10 * s : 0)) chop(t); return t.size() < all ? t + "\u2026" : t; };
     for (int i = ordersTop_; i < std::min(int(rows.size()), ordersTop_ + room); ++i, y += step) {
@@ -534,8 +534,8 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
         const Rect r{x - 8 * s, y, e + 8 * s, y + step};
         if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
         p.sign(x, y + 17 * s, fit(k.who, 13.5f, 168 * s, Text::Sign), 13.5f);
-        p.type(x + 178 * s, y + 17 * s, fit(k.what, 12.5f, e - x - 178 * s - 230 * s, Text::Typewriter), 12.5f, kBlue);
-        p.type(e - 160 * s, y + 17 * s, k.when, 12, kInk, Right);
+        p.sign(x + 178 * s, y + 17 * s, fit(k.what, 12.5f, e - x - 178 * s - 230 * s, Text::Typewriter), 12.5f, kBlue);
+        p.sign(e - 160 * s, y + 17 * s, k.when, 12, kInk, Right);
         p.sign(e, y + 17 * s, fit(k.state, 12.5f, 150 * s, Text::Sign), 12.5f, k.red ? kRed : k.state == "answer" || k.state == "assign them" || k.state == "ask me again" ? kBlue : kFaint, Right);
         hots_.push_back({r, k.click, [this](int d) { ordersTop_ -= d; }, k.name});
     }

@@ -63,14 +63,14 @@ bool Ui::landTag(Paint& p, app::Game& g) {
     const float s = p.s;
     const bool self = n == landsFor_;
     const std::string name = g.war->nations[size_t(n)].name;
-    const auto lines = self ? std::vector<std::string>{} : p.wrap(ties_[size_t(n)].why + ".", 12.5f, 290 * s);
-    float wide = p.t.width(name, {14 * s, 0, 0, 0, Text::Typewriter}) + (self ? 0 : p.t.width(words(ties_[size_t(n)].bond), {13 * s, 0, 0, 0.012f, Text::Sign}) + 34 * s);
-    for (auto& t : lines) wide = std::max(wide, p.t.width(t, {12.5f * s, 0, 0, 0, Text::Typewriter}));
+    const auto lines = self ? std::vector<std::string>{} : p.lines(ties_[size_t(n)].why + ".", 12.5f, 290 * s);
+    float wide = p.t.width(name, {14 * s, 0, 0, 0.012f, Text::Sign}) + (self ? 0 : p.t.width(words(ties_[size_t(n)].bond), {13 * s, 0, 0, 0.012f, Text::Sign}) + 34 * s);
+    for (auto& t : lines) wide = std::max(wide, p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}));
     const float w = wide + 18 * s, h = (24 + 16 * float(lines.size())) * s, edge = landOf(g) ? p.v.w - 442 * s : p.v.w - 6 * s, x = std::floor(mx_ + 16 * s + w < edge ? mx_ + 16 * s : std::max(6 * s, mx_ - 12 * s - w)), y = std::floor(std::min(my_ + 18 * s, p.v.h - h - 6 * s));
     p.t.paper(x, y, x + w, y + h, kPaper, 8 * s, s, 7);
-    const float e = p.type(x + 9 * s, y + 17 * s, name, 14);
+    const float e = p.sign(x + 9 * s, y + 17 * s, name, 14);
     if (!self) p.t.box(x + 9 * s + e + 10 * s, y + 7 * s, x + 9 * s + e + 20 * s, y + 17 * s, kBond[int(ties_[size_t(n)].bond)]), p.sign(x + 9 * s + e + 25 * s, y + 17 * s, words(ties_[size_t(n)].bond), 13, kFaint);
-    for (size_t i = 0; i < lines.size(); ++i) p.type(x + 9 * s, y + (34 + 16 * float(i)) * s, lines[i], 12.5f);
+    for (size_t i = 0; i < lines.size(); ++i) p.sign(x + 9 * s, y + (34 + 16 * float(i)) * s, lines[i], 12.5f);
     return true;
 }
 
@@ -119,7 +119,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         const Bond bond = size_t(i) < ties_.size() ? ties_[size_t(i)].bond : Bond::None;
         p.t.box(x, y + 6 * s, x + 10 * s, y + 16 * s, i == who ? kSelf : kBond[int(bond)]);
         if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
-        p.sign(x + 17 * s, y + 15.5f * s, n.name, 13.5f), p.type(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
+        p.sign(x + 17 * s, y + 15.5f * s, n.name, 13.5f), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
         hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
         p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
@@ -144,7 +144,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
     struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
     std::vector<Row> rows;
-    auto part = [&](const std::string& head, const std::string& text, int tone, bool& first) { bool lead = true; for (auto& t : p.wrap(text, 13, e - col - 10 * s)) rows.push_back({first ? head : "", t, lead ? tone : 0, 16 * s}), first = lead = false; };
+    auto part = [&](const std::string& head, const std::string& text, int tone, bool& first) { bool lead = true; for (auto& t : p.lines(text, 13, e - col - 10 * s)) rows.push_back({first ? head : "", t, lead ? tone : 0, 16 * s}), first = lead = false; };
     if (one) {
         const Deed& d = deeds_[size_t(deed_)];
         bool first = true;
@@ -163,8 +163,8 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
         }
     }
-    const auto tie = one ? p.wrap(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.wrap(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"How the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
-    const auto who = page.leader.empty() || one ? std::vector<std::string>{} : p.wrap(page.leader, 12, e - x);
+    const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"How the others see us."} : p.lines(page.tie.why + ".", 13, e - x);
+    const auto who = page.leader.empty() || one ? std::vector<std::string>{} : p.lines(page.leader, 12, e - x);
     const float head = (46 + 15 * float(who.size()) + 17 * float(tie.size())) * s, foot = 46 * s;
     float body = 0;
     for (auto& r : rows) body += r.high;
@@ -172,7 +172,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 32);
     p.sheet({x0, top, x1, top + h}, 32);
     hots_.push_back({{x0, top, x1, top + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
-    p.type(x, top + 28 * s, page.name, 19);
+    p.sign(x, top + 28 * s, page.name, 19);
     if (!own) {
         const float a = p.sign(e, top + 27 * s, words(page.tie.bond), 13.5f, kInk, Right);
         p.t.box(e - a - 17 * s, top + 17 * s, e - a - 6 * s, top + 28 * s, kBond[int(page.tie.bond)]);
@@ -180,7 +180,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     float y = top + 44 * s;
     for (auto& t : who) p.sign(x, y, t, 12, kFaint), y += 15 * s;
     y += 2 * s;
-    for (auto& t : tie) p.type(x, y, t, one ? 14.5f : 13, one ? kInk : kBlue), y += 17 * s;
+    for (auto& t : tie) p.sign(x, y, t, one ? 14.5f : 13, one ? kInk : kBlue), y += 17 * s;
     y -= 8 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.6f)), y += 8 * s;
     int last = int(rows.size());
     for (float f = 0; last > 0 && (f += rows[size_t(last) - 1].high) <= bottom - y + 1;) --last;
@@ -193,8 +193,8 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
             std::string t = r.text;
             const float a = r.small.empty() ? 0 : p.sign(e, y + 14 * s, r.small, 12, kFaint, Right) + 12 * s;
-            while (t.size() > 8 && p.t.width(t, {13 * s, 0, 0, 0, Text::Typewriter}) > e - x - a) chop(t);
-            p.type(x, y + 14.5f * s, t, 13, kBlue);
+            while (t.size() > 8 && p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > e - x - a) chop(t);
+            p.sign(x, y + 14.5f * s, t, 13, kBlue);
             hots_.push_back({row, [this, k = r.deed] {
                 if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;
                 else if (deeds_[size_t(k)].paper) open_ = deeds_[size_t(k)].id, choice_ = -1, readTop_ = 0;
@@ -205,7 +205,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         }
         if (!r.head.empty()) p.sign(x, y + 13 * s, r.head, 12, kFaint);
         if (r.tone) p.t.box(col, y + 5 * s, col + 4 * s, y + 12 * s, r.tone > 0 ? kBlue : kRed);
-        p.type(col + 10 * s, y + 13 * s, r.text, 13);
+        p.sign(col + 10 * s, y + 13 * s, r.text, 13);
     }
     if (landTop_ < last) p.sign((x + e) / 2 + 12 * s, bottom + 28 * s, "more below", 12, kFaint, Centre);
     const float by = top + h - 34 * s;

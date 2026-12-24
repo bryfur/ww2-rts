@@ -122,14 +122,14 @@ bool Ui::stayHand(app::Game& g, const SDL_Event& e) {
 
 // Beside the clock, for whoever does not know the key.
 void Ui::daysTab(Paint& p, app::Game& g) {
-    const float s = p.s, x1 = std::floor(p.v.w / 2 - 230 * s), x0 = x1 - 97 * s;
-    if (!aloft_ || run_.on || !g.war || modal() || (papers_ && army_.x1 + 6 * s > x0)) return;
-    const Rect r{x0, 6 * s, x1, 28 * s};
-    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 23);
+    const float s = p.s, x1 = std::floor(p.v.w / 2 + (under_ > 0 ? 215 : 52) * s), x0 = x1 - 104 * s, top = (under_ > 0 ? 48 : 45) * s;
+    if (!aloft_ || run_.on || !g.war || modal()) return;
+    const Rect r{x0, top, x1, top + 21 * s};
+    if (under_ <= 0) p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 23);
     if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
     const float cx = r.x0 + 7 * s, cy = (r.y0 + r.y1) / 2;
     for (float d : {0.0f, 8.0f}) p.t.line(cx + d * s, cy, cx + (d + 8) * s, cy, 11 * s, 0, {kBlue});
-    p.type(r.x0 + 27 * s, r.y0 + 15.5f * s, "Next event", 12, kInk);
+    p.sign(r.x0 + 29 * s, r.y0 + 15.5f * s, "Next event", 14, kInk);
     hots_.push_back({r, [this, &g] { runOn(g); }, {}, "next"});
 }
 

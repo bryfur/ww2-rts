@@ -1,4 +1,5 @@
 #include "paint.hpp"
+#include <algorithm>
 #include <cstdarg>
 #include <cstdio>
 #include <utility>
@@ -38,6 +39,15 @@ float Paint::headWidth(std::string_view w, float size) const {
     for (size_t i = 1; i < o.size(); ++i) n += closer(o[i - 1], o[i]) * size * s;
     return n;
 }
+float Paint::title(float x, float y, std::string_view w, float size, uint32_t c, float room) {
+    if (std::any_of(w.begin(), w.end(), [](char k) { return (k & 0x80) != 0; })) {
+        size *= 0.72f;
+        while (room > 0 && size > 11 && t.width(w, {size * s, 0, 0, 0, Text::Typewriter}) > room) size -= 0.5f;
+        return type(x, y, w, size, c);
+    }
+    while (room > 0 && size > 13 && headWidth(w, size) > room) size -= 0.5f;
+    return head(x, y, w, size, c);
+}
 float Paint::head(float x, float y, std::string_view w, float size, uint32_t c, Align a, bool worn) {
     const std::string o = capitals(w);
     const Text::Style st{size * s, c, 0, 0.012f, Text::Title, worn};
@@ -68,9 +78,10 @@ std::vector<std::string> Paint::wrap(std::string_view w, float size, float width
 std::vector<std::string> Paint::lines(std::string_view w, float size, float width) const { return broken(t, w, {size * s, 0, 0, 0.012f, Text::Sign}, width); }
 void Paint::sheet(Rect r, float seed) { t.paper(std::floor(r.x0), std::floor(r.y0), std::floor(r.x1), std::floor(r.y1), kPaper, 16 * s, s, seed); }
 void Paint::gauge(Rect r, float share, uint32_t c) {
-    const float w = std::max(1.0f, s);
-    t.frame(r.x0, r.y0, r.x1, r.y1, w, alpha(kInk, 0.55f));
-    t.box(r.x0 + 2 * w, r.y0 + 2 * w, r.x0 + 2 * w + (r.x1 - r.x0 - 4 * w) * std::clamp(share, 0.0f, 1.0f), r.y1 - 2 * w, c);
+    share = std::clamp(share, 0.0f, 1.0f);
+    if (c == kWell && share < 0.6f) c = kAmber;
+    t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.14f));
+    if (share > 0) t.box(r.x0, r.y0, std::max(r.x0 + s, r.x0 + (r.x1 - r.x0) * share), r.y1, c);
 }
 
 // The same signs as on the counters (shaders/units_counter.frag): a cross for rifles, a track for armour, a ball for guns.

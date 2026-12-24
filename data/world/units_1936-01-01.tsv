@@ -1,0 +1,366 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence	native	place	note
+# The same for 1 January 1936: Ethiopia in its fourth month of war with Italy, China among its own powers, everywhere else garrisons at peace. India, the Pacific and the Americas are the garrisons of 1939 scaled by the size of the army (low). Columns as in units_1939-09-01.tsv; the types with ", 1936" are those of data/oob/division_types_1936.tsv.
+# Italy, northern front in Ethiopia
+ita_ao		Italy	army_group		Supreme Command East Africa	Pietro Badoglio	14.280	39.460			enwiki,itwiki	high	Comando Superiore Africa Orientale	Adigrat	Badoglio took over from De Bono in November 1935. The Ethiopian counter-stroke of 15 December had thrown the Italians out of Shire and out of Abbi Addi
+ita_ao1	ita_ao	Italy	corps		I Corps	Ruggero Santini	13.500	39.470			enwiki	high	I Corpo d'armata	Makale	
+ita_ao2	ita_ao	Italy	corps		II Corps	Pietro Maravigna	14.130	38.720			enwiki	high	II Corpo d'armata	Axum	
+ita_ao3	ita_ao	Italy	corps		III Corps	Ettore Bastico	13.450	39.400			enwiki	medium	III Corpo d'armata	Makale	Set up in these weeks for the battle of Enderta
+ita_ao4	ita_ao	Italy	corps		IV Corps	Ezio Babbini	14.640	38.830			enwiki	medium	IV Corpo d'armata	Adi Qala	Formed in January 1936
+ita_aoe	ita_ao	Italy	corps		Eritrean Corps	Alessandro Pirzio Biroli	13.970	39.420			enwiki	high	Corpo d'armata eritreo	Hausien	
+ita_d30	ita_ao1	Italy	division	Italian infantry division, Ethiopia 1935	30th Infantry Division Sabauda	Italo Gariboldi	13.490	39.490	95	1936-01-01	enwiki	high	30ª Divisione fanteria "Sabauda"	Makale	
+ita_d26	ita_ao1	Italy	division	Italian infantry division, Ethiopia 1935	26th Infantry Division Assietta	Enrico Riccardi	13.600	39.500	95	1936-01-01	enwiki	medium	26ª Divisione fanteria "Assietta"	Enda Jesus	Landed in the autumn of 1935; the place is ours
+ita_dcc4	ita_ao1	Italy	division	Italian Blackshirt division, Ethiopia 1935	4th Blackshirt Division 3 Gennaio	Alessandro Traditi	13.690	39.590	90	1936-01-01	enwiki	medium	4ª Divisione CC.NN. "3 Gennaio"	Agula	Still in Italy on 8 October 1935; the place is ours
+ita_dpus	ita_ao1	Italy	division	Italian alpine division, 1936	5th Alpine Division Pusteria	Luigi Negri Cesi	15.610	39.450	95	1936-01-20	enwiki,ours	medium	5ª Divisione alpina "Pusteria"	Massaua	Sailed from 6 January 1936 on
+ita_d19	ita_ao2	Italy	division	Italian infantry division, Ethiopia 1935	19th Infantry Division Gavinana	Nino Salvatore Villa Santa	14.160	38.900	95	1936-01-01	enwiki	high	19ª Divisione fanteria "Gavinana"	Adowa	
+ita_d24	ita_ao2	Italy	division	Italian infantry division, Ethiopia 1935	24th Infantry Division Gran Sasso	Adalberto di Savoia, Duke of Bergamo	14.120	38.700	95	1936-01-01	enwiki	high	24ª Divisione fanteria "Gran Sasso"	Axum	Fell back from Selaclaca before Ras Imru at the end of December
+ita_dcc3	ita_ao2	Italy	division	Italian Blackshirt division, Ethiopia 1935	3rd Blackshirt Division 21 Aprile	Giacomo Appiotti	14.250	38.950	90	1936-01-01	enwiki	medium	3ª Divisione CC.NN. "21 Aprile"	Mai Enda Baria	The place is ours
+ita_der1	ita_aoe	Italy	division	Italian Eritrean division	1st Eritrean Division	Salvatore Di Pietro	13.770	39.070	90	1936-01-01	enwiki	medium	1ª Divisione eritrea	Warieu Pass	Eritrean askari under Italian officers
+ita_der2	ita_aoe	Italy	division	Italian Eritrean division	2nd Eritrean Division	Achille Vaccarisi	14.170	38.750	90	1936-01-01	enwiki	medium	2ª Divisione eritrea	Axum	Went to help at Axum in the last days of December
+ita_dcc2	ita_aoe	Italy	division	Italian Blackshirt division, Ethiopia 1935	2nd Blackshirt Division 28 Ottobre	Umberto Somma	13.800	39.030	90	1936-01-01	enwiki	high	2ª Divisione CC.NN. "28 Ottobre"	Warieu Pass	Three weeks later cut off here and freed by bombs with mustard gas
+ita_ccd	ita_aoe	Italy	brigade	Italian Blackshirt legion, Africa	1st Blackshirt Group of Eritrea	Filippo Diamanti	13.830	39.080	85	1936-01-01	enwiki	medium	1º Gruppo battaglioni CC.NN. d'Eritrea	Warieu Pass	
+ita_d27s	ita_ao3	Italy	division	Italian infantry division, Ethiopia 1935	27th Infantry Division Sila	Francesco Bertini	13.550	39.350	95	1936-01-01	enwiki	high	27ª Divisione fanteria "Sila"	Doghea	The place is ours
+ita_dcc1	ita_ao3	Italy	division	Italian Blackshirt division, Ethiopia 1935	1st Blackshirt Division 23 Marzo	Filiberto of Savoy-Genoa, Duke of Pistoia	13.470	39.360	90	1936-01-01	enwiki	high	1ª Divisione CC.NN. "23 Marzo"	Makale	
+ita_d5c	ita_ao4	Italy	division	Italian infantry division, Ethiopia 1935	5th Infantry Division Cosseria	Pietro Pintor	14.890	38.820	95	1936-01-05	enwiki	medium	5ª Divisione fanteria "Cosseria"	Adi Ugri	Came over from Libya in these weeks
+ita_dcc5	ita_ao4	Italy	division	Italian Blackshirt division, Ethiopia 1935	5th Blackshirt Division 1 Febbraio	Attilio Teruzzi	14.620	38.800	85	1936-01-10	enwiki	medium	5ª Divisione CC.NN. "1 Febbraio"	Adi Qala	
+ita_west	ita_ao	Italy	brigade	Italian colonial brigade, 1935	Western Lowlands	Amedeo Couture	14.320	36.650	60	1936-01-01	enwiki	medium	Zona del Bassopiano occidentale	Om Hajer	Two Eritrean battalions, bands, fast tanks
+ita_east	ita_ao	Italy	brigade	Italian colonial brigade, 1935	Danakil Column	Oreste Mariotti	13.600	39.800	60	1936-01-01	enwiki	medium	Zona del Bassopiano orientale	Dessa	Two Eritrean battalions, one Libyan, bands of the Danakil
+# Italy, southern front
+ita_aos	ita_ao	Italy	army		Southern Front, Somalia	Rodolfo Graziani	3.110	43.650			enwiki	high	Comando truppe Somalia	Baidoa	About to strike from Dolo at Neghelli with a motorised column; his aircraft had begun to throw mustard gas, on 30 December also bombs on the Swedish Red Cross hospital at Melka Dida
+ita_d29	ita_aos	Italy	division	Italian infantry division, Ethiopia 1935	29th Infantry Division Peloritana	Giuseppe Pavone	4.740	45.200	95	1936-01-01	enwiki	medium	29ª Divisione fanteria "Peloritana"	Belet Uen	The place is ours; parts of it were at Dolo
+ita_dlib	ita_aos	Italy	division	Italian Libyan division, 1935	1st Libyan Division	Guglielmo Nasi	5.750	44.900	90	1936-01-10	enwiki,itwiki	medium	Divisione fanteria "Libia"	Danane	Coming in from Libya
+ita_dcc6	ita_aos	Italy	division	Italian Blackshirt division, Ethiopia 1935	6th Blackshirt Division Tevere	Enrico Boscardi	2.050	45.320	80	1936-01-15	enwiki	medium	6ª Divisione CC.NN. "Tevere"	Mogadishu	Veterans, students and Italians from abroad; landing
+ita_dolo	ita_aos	Italy	brigade	Italian colonial brigade, 1935	Dolo Column	Luigi Agostini	4.170	42.070	130	1936-01-01	enwiki,memory	medium	Colonne del Giuba	Dolo	Somali battalions, the machine-gun squadrons of Genova and Aosta in lorries, tankettes, blackshirt foresters
+ita_ogad	ita_aos	Italy	brigade	Italian colonial brigade, 1935	Ogaden Command	Luigi Frusci	6.620	44.270	130	1936-01-01	enwiki	high	Settore dell'Ogaden	Gorrahei	Six battalions of Arabs and Somalis, six bands of Dubat, 20 armoured cars, 9 tankettes, the Sultan of Shavelli's 1,000 riders
+# Italy, Libya
+ita_dtre	ita_lib36	Italy	division	Italian motorised division, 1936	1st Motorised Division Trento		32.760	22.600	90	1936-01-01	enwiki,itwiki	medium	Divisione motorizzata "Trento"	Derna	Sent against the British in Egypt; the place is ours
+ita_dccc	ita_lib36	Italy	division	Italian Blackshirt division, Ethiopia 1935	7th Blackshirt Division Cirene		32.110	20.100	90	1936-01-01	enwiki,itwiki	medium	7ª Divisione CC.NN. "Cirene"	Benghazi	Eight legions to work and to guard; the place is ours
+ita_lib36		Italy	army		Troops of Libya	Italo Balbo	32.890	13.190			enwiki,itwiki	high	Comando truppe della Libia	Tripoli	enwiki lists the Metauro and an Assietta II here too; units_1936-01-01.tsv has both in Italy, the first back since November 1935
+ita_libt36	ita_lib36	Italy	brigade	Italian Libyan infantry group	Royal Corps of Colonial Troops, Tripolitania		32.850	13.170	100	1936-01-01	itwiki,ours	low	Regio Corpo Truppe Coloniali della Libia	Tripoli	
+ita_libc36	ita_lib36	Italy	brigade	Italian Libyan infantry group	Royal Corps of Colonial Troops, Cyrenaica		32.080	23.960	100	1936-01-01	itwiki,ours	low	Regio Corpo Truppe Coloniali della Libia	Tobruk	
+ita_sah36	ita_lib36	Italy	brigade	Italian Saharan command	Southern Military Territory		29.120	15.940	70	1936-01-01	memory,ours	low	Territorio militare del Sud	Hon	
+# Ethiopia
+eth_neg		Ethiopia	army_group		Imperial Headquarters	Haile Selassie	11.130	39.630			enwiki	high	የንጉሠ ነገሥት ጦር ሰፈር	Dessie	The Emperor's quarters since 30 November 1935. By Italian estimates of 1935 the empire had 350,000 men, of whom perhaps one in five had a modern rifle and training
+eth_imru	eth_neg	Ethiopia	army		Army of the Left	Imru Haile Selassie	14.110	38.270			enwiki	high	የግራ ጦር	Selaclaca	Had crossed the Takazze on 15 December, beaten Criniti at Dembeguina, and taken Shire
+eth_imru1	eth_imru	Ethiopia	division	Ethiopian provincial army, 1935	Army of Gojjam	Imru Haile Selassie	14.100	38.250	130	1936-01-01	enwiki	high	የጎጃም ጦር	Selaclaca	13,000 regulars of Gojjam; twelve thousand more under Gessesse Belew went home and rose against the Emperor
+eth_imru2	eth_imru	Ethiopia	division	Ethiopian provincial army, 1935	Army of Wolkait and Semien	Ayalew Birru	13.980	38.050	100	1936-01-01	enwiki	high	የወልቃይትና ሰሜን ጦር	Dabat, Shire	10,000 mountaineers
+eth_kassa	eth_neg	Ethiopia	army		Army of the Right	Kassa Haile Darge	13.620	39.000			enwiki	high	የቀኝ ጦር	Abbi Addi	Commander of the whole northern front
+eth_kassa1	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Army of Begemder	Kassa Haile Darge	13.600	38.980	400	1936-01-01	enwiki	medium	የበጌምድር ጦር	Abbi Addi	53,000 by the Italian estimate of 1935, about 40,000 in January 1936 by others
+eth_seyum	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Army of Tigre	Seyum Mengesha	13.660	39.030	200	1936-01-01	enwiki	medium	የትግራይ ጦር	Abbi Addi	15,000 by the estimate, 30,000 by others in January
+eth_wag	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Armies of Wag, Lasta and Yejju	Haile Kebede	12.630	39.030	100	1936-01-01	enwiki	low	የዋግ፣ ላስታና የጁ ጦር	Socota	7,000 of Wag, one in six with a rifle; 3,000 regulars with three machine guns came in December
+eth_mul	eth_neg	Ethiopia	army		Army of the Centre	Mulugeta Yeggazu	13.330	39.520			enwiki	high	የመሀል ጦር	Amba Aradam	The Minister of War himself, a man of about seventy
+eth_mul1	eth_mul	Ethiopia	division	Ethiopian provincial army, 1935	Central Army	Mulugeta Yeggazu	13.310	39.500	700	1936-01-01	enwiki	high	የመሀል ሰፋሪ	Amba Aradam	70,000 of the southern and western provinces; 80,000 with 18 guns and 400 machine guns in February by enwiki
+eth_dan	eth_neg	Ethiopia	brigade	Ethiopian provincial army, 1935	Men of the Danakil	Kassa Sebhat	11.960	41.310	5	1936-01-01	enwiki	medium	የአፋር ጦር	Sardo, Aussa	Five hundred men with five machine guns
+eth_guard	eth_neg	Ethiopia	brigade	Ethiopian Imperial Guard	Imperial Guard		11.120	39.660	100	1936-01-01	enwiki	high	ክቡር ዘበኛ	Dessie	Three battalions at Addis Ababa and with the Emperor, trained by Belgians and Swedes; more in the south
+eth_mak	eth_neg	Ethiopia	division	Ethiopian provincial army, 1935	Army of Wollega-Ardjo	Makonnen Demissie	11.100	39.600	120	1936-01-20	enwiki	medium	የወለጋ አርጆ ጦር	Dessie	12,000 men, the best armed of the north, on their way
+eth_get	eth_neg	Ethiopia	division	Ethiopian provincial army, 1935	Army of Kaffa	Getachew Abate	11.160	39.600	100	1936-02-01	enwiki,ours	low	የከፋ ጦር	Dessie	Number not known: ours
+eth_nas		Ethiopia	army		Army of Harar and the Ogaden	Nasibu Zamanuel	8.220	43.560			enwiki	high	የሐረርና ኦጋዴን ጦር	Degehabur	With the Turkish general Wehib Pasha as adviser
+eth_nas1	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Army of the Ogaden	Nasibu Zamanuel	7.920	43.620	120	1936-01-01	enwiki	medium	የኦጋዴን ጦር	Sasa Baneh	12,000 with two battalions of the Guard; its best leader, Afewerk Walda Samayat, was dead since November
+eth_ill	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Army of Illubabor	Makonnen Endelkachew	9.350	42.790	120	1936-01-15	enwiki	medium	የኢሉባቦር ጦር	Jijiga	12,000 men
+eth_gem	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Armies of Gamu Gofa, Arussi and Kula	Abebe Damtew	9.320	42.830	70	1936-01-15	enwiki	medium	የገሙ ጎፋ፣ አርሲና ቆላ ጦር	Jijiga	3,000, 3,000 and 1,000 men with few modern rifles
+eth_bale		Ethiopia	division	Ethiopian provincial army, 1935	Army of Bale	Beyene Merid	6.460	42.140	40	1936-01-01	enwiki	high	የባሌ ጦር	Imi	4,000 men on the Webi Shebelle
+eth_des		Ethiopia	army		Army of Sidamo	Desta Damtew	4.550	41.600			enwiki	high	የሲዳሞ ጦር	Ganale Doria	Beaten from 12 to 16 January 1936
+eth_des1	eth_des	Ethiopia	division	Ethiopian provincial army, 1935	Army of Sidamo	Desta Damtew	4.570	41.570	200	1936-01-01	enwiki	high	የሲዳሞ ጦር	Ganale Doria	20,000 well armed men and a battalion of the Guard with light anti-aircraft guns
+# Britain and Egypt
+gbr_bte		United Kingdom	corps		British Troops in Egypt	George Weir	30.040	31.230			enwiki	high	British Troops in Egypt	Cairo	Reinforced since September 1935 because of the war in Ethiopia
+gbr_mob36	gbr_bte	United Kingdom	brigade	British armoured brigade, Egypt 1936	Mobile Force, Mersa Matruh		31.340	27.230	100	1936-01-01	memory,ours	low	Cairo Cavalry Brigade and reinforcements	Mersa Matruh	Hussars in armoured cars and light cars, a battalion of tanks from Britain, horse artillery
+gbr_cai36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Cairo Brigade		30.070	31.280	100	1936-01-01	memory,ours	low	Cairo Brigade	Cairo	
+gbr_can36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Canal Brigade		30.600	32.240	100	1936-01-01	memory,ours	low	Canal Brigade	Moascar	
+gbr_ale36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Alexandria, reinforcements		31.190	29.890	70	1936-01-01	memory,ours	low		Alexandria	
+gbr_pal36		United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Palestine		31.770	35.200	65	1936-01-01	memory,ours	medium		Jerusalem	Two battalions until the rising of April 1936
+trj_ff	gbr_pal36	United Kingdom	brigade	Transjordan Frontier Force	Transjordan Frontier Force	C. H. Miller	32.070	36.090	90	1936-01-01	enwiki	high	Trans-Jordan Frontier Force	Zerqa	980 men in 1930
+trj_al		Transjordan	brigade	Arab Legion, 1939	Arab Legion	Frederick Peake	31.960	35.940	65	1936-01-01	enwiki	medium	الجيش العربي	Amman	About 1,000 men, a police
+gbr_kh36		United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Khartoum		15.620	32.520	65	1936-01-01	memory,ours	low		Khartoum	
+sdf_n		United Kingdom	brigade	Sudan Defence Force corps	Shendi Horse		16.690	33.430	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Shendi	4,500 Sudanese under British officers in all
+sdf_cc		United Kingdom	brigade	Sudan Defence Force corps	Camel Corps		13.180	30.220	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	El Obeid	
+sdf_ea		United Kingdom	brigade	Sudan Defence Force corps	Eastern Arab Corps		14.030	35.380	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Gedaref	
+sdf_wa		United Kingdom	brigade	Sudan Defence Force corps	Western Arab Corps		13.630	25.350	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	El Fasher	
+sdf_eq		United Kingdom	brigade	Sudan Defence Force corps	Equatorial Corps		4.410	32.570	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Torit	
+gbr_aden		United Kingdom	brigade	British garrison brigade, 1936	Garrison of Aden		12.800	45.030	40	1936-01-01	memory,ours	low		Aden	An Indian battalion, coast guns, the Aden Protectorate Levies
+gbr_irq		United Kingdom	brigade	Iraq Levies	Iraq Levies		33.270	44.460	100	1936-01-01	enwiki,ours	medium	Iraq Levies	Hinaidi	Guards of the RAF's stations: Hinaidi, Shaibah; Habbaniya was being built
+kar_n		United Kingdom	brigade	King's African Rifles brigade	Northern Brigade, King's African Rifles		-1.290	36.820	90	1936-01-01	enwiki,ours	medium		Nairobi	
+kar_s		United Kingdom	brigade	King's African Rifles brigade	Southern Brigade, King's African Rifles		-6.820	39.280	90	1936-01-01	enwiki,ours	medium		Dar es Salaam	
+gbr_scc		United Kingdom	battalion	Somaliland Camel Corps	Somaliland Camel Corps		9.520	45.530	90	1936-01-01	enwiki,ours	medium		Burao	
+nrh_reg		United Kingdom	battalion	African colonial battalion	Northern Rhodesia Regiment		-15.420	28.280	80	1936-01-01	memory,ours	low		Lusaka	
+waf_n		United Kingdom	brigade	West African infantry brigade	Nigeria Regiment		10.540	7.420	130	1936-01-01	enwiki,ours	low		Kaduna	Four battalions
+waf_g		United Kingdom	brigade	West African infantry brigade	Gold Coast Regiment		6.690	-1.620	40	1936-01-01	memory,ours	low		Kumasi	
+waf_s		United Kingdom	battalion	African colonial battalion	Sierra Leone Battalion		8.480	-13.250	70	1936-01-01	memory,ours	low		Freetown	
+egy_army		Egypt	corps		Egyptian Army	Charlton Spinks	30.080	31.290			rothwell,memory	medium	الجيش المصري	Cairo	12,300 men in 1935 and 1,200 of the Royal Guard, under a British inspector-general; eleven battalions
+egy_cairo	egy_army	Egypt	brigade	Egyptian infantry brigade	Egyptian Garrison of Cairo and the Delta		30.100	31.330	230	1936-01-01	rothwell,ours	medium		Cairo	Eleven battalions in three brigades in all; none in the Sudan since 1924
+egy_fr	egy_army	Egypt	brigade	Egyptian Frontier Force	Frontier Force		31.550	25.160	70	1936-01-01	rothwell,ours	low	قوات الحدود	Sollum	
+# Iraq, Iran, Arabia
+irq_army		Iraq	corps		Royal Iraqi Army	Taha al-Hashimi	33.330	44.390			enwiki,memory	medium	الجيش الملكي العراقي	Baghdad	Some 20,000 men, doubled since conscription came in 1934. General Bakr Sidqi put down the tribes of the Euphrates in 1935, had Assyrians massacred in 1933, and made the first coup in October 1936
+irq_d1	irq_army	Iraq	division	Iraqi infantry division	1st Division		33.360	44.450	60	1936-01-01	memory,ours	low	الفرقة الأولى	Baghdad	
+irq_d2	irq_army	Iraq	division	Iraqi infantry division	2nd Division	Bakr Sidqi	35.470	44.390	60	1936-01-01	memory,ours	low	الفرقة الثانية	Kirkuk	
+irn_army		Iran	corps		Imperial Iranian Army		35.690	51.420			enwiki,memory	low	ارتش شاهنشاهی ایران	Tehran	About 100,000 men by conscription since 1926; the towns as in 1939
+irn_t1	irn_army	Iran	division	Iranian infantry division	1st Division (Tehran)		35.730	51.460	70	1936-01-01	memory,ours	low	لشکر یکم	Tehran	
+irn_t2	irn_army	Iran	division	Iranian infantry division	2nd Division (Tehran)		35.660	51.360	70	1936-01-01	memory,ours	low	لشکر دوم	Tehran	
+irn_tab	irn_army	Iran	division	Iranian infantry division	Division of the North-West		38.080	46.290	70	1936-01-01	memory,ours	low	لشکر آذربایجان	Tabriz	
+irn_mes	irn_army	Iran	division	Iranian infantry division	Division of the East		36.300	59.610	60	1936-01-01	memory,ours	low	لشکر خراسان	Meshed	
+irn_far	irn_army	Iran	division	Iranian infantry division	Division of the South		29.610	52.540	50	1936-01-01	memory,ours	low	لشکر جنوب	Shiraz	
+irn_ker	irn_army	Iran	division	Iranian infantry division	Division of the West		34.310	47.070	50	1936-01-01	memory,ours	low	لشکر غرب	Kermanshah	
+irn_khu	irn_army	Iran	brigade	Iranian infantry division	Brigade of Khuzistan		31.320	48.670	40	1936-01-01	memory,ours	low	تیپ خوزستان	Ahwaz	
+sau_reg		Saudi Arabia	brigade	Saudi regular army	Regular Army		21.270	40.420	70	1936-01-01	enwiki,ours	low	الجيش العربي السعودي	Taif	
+sau_lev		Saudi Arabia	brigade	Arabian levies	Levies of Nejd		24.630	46.710	100	1936-01-01	memory,ours	low	الإخوان وأهل نجد	Riyadh	They had beaten Yemen in 1934
+yem_reg		Yemen	brigade	Yemeni regular army	Army of the Imam		15.350	44.210	100	1936-01-01	memory,ours	low	الجيش المظفر	Sana	
+# France
+fra_lev		France	army		Levant Army	Charles Huntziger	33.900	35.490			frwiki	high	Armée du Levant	Beirut	
+fra_lev_s	fra_lev	France	brigade	French Levant brigade	Troops of the South, Damascus		33.510	36.290	80	1936-01-01	frwiki,ours	low		Damascus	General strike in the Syrian towns from 20 January to March 1936; the troops shot at demonstrators
+fra_lev_l	fra_lev	France	brigade	French Levant brigade	Troops of Lebanon		33.880	35.520	70	1936-01-01	frwiki,ours	low		Beirut	
+fra_lev_n	fra_lev	France	brigade	French Levant brigade	Troops of the North, Aleppo		36.200	37.160	80	1936-01-01	frwiki,ours	low		Aleppo	
+fra_lev_ts	fra_lev	France	brigade	Special Troops of the Levant	Special Troops of the Levant		32.710	36.570	100	1936-01-01	frwiki,enwiki	medium	Troupes spéciales du Levant	Soueida	
+fra_mar		France	corps		Troops of Morocco		34.020	-6.840			memory	medium	Commandement supérieur des troupes du Maroc	Rabat	The last tribes of the Anti-Atlas were beaten in 1934
+fra_mar_mk	fra_mar	France	brigade	French Moroccan region troops	Region of Marrakesh		31.630	-8.000	120	1936-01-01	frwiki,memory,ours	low		Marrakech	4th Foreign Regiment
+fra_mar_mn	fra_mar	France	brigade	French Moroccan region troops	Region of Meknes		33.890	-5.550	120	1936-01-01	memory,ours	low		Meknes	
+fra_mar_ag	fra_mar	France	brigade	French Moroccan region troops	Confines of Agadir		29.700	-9.730	80	1936-01-01	memory,ours	low		Tiznit	
+fra_sah		France	brigade	French Saharan companies	Saharan Territories		31.950	5.330	90	1936-01-01	memory,ours	low		Ouargla	
+fra_aof_d		France	brigade	French colonial brigade, Africa	Dakar and Senegal		14.700	-17.460	80	1936-01-01	memory,ours	low		Dakar	
+fra_aof_s		France	brigade	French colonial brigade, Africa	French Sudan		12.740	-8.070	60	1936-01-01	memory,ours	low		Kati	
+fra_aef		France	brigade	French colonial brigade, Africa	Senegalese Rifles of Chad		12.110	15.040	80	1936-01-01	frwiki,memory	medium	Régiment de tirailleurs sénégalais du Tchad	Fort-Lamy	
+fra_dji		France	brigade	French garrison of Djibouti	Troops of French Somaliland		11.550	43.130	25	1936-01-01	enwiki,ours	low		Djibouti	Reinforced because of the war next door
+fra_mad		France	brigade	French colonial brigade, Africa	Troops of Madagascar		-18.910	47.520	90	1936-01-01	memory,ours	low		Tananarive	
+# Southern Africa and the other colonies
+zaf_hq		South Africa	corps		Union Defence Force		-25.750	28.190			memory	medium	Union Defence Force	Pretoria	Fewer than 2,000 regulars after the years of thrift; the citizen force grew under Pirow's plan
+zaf_ssb	zaf_hq	South Africa	brigade	South African permanent force	Special Service Battalion		-25.780	28.130	60	1936-01-01	memory,ours	low	Special Service Battalion	Roberts Heights	Founded in 1933 for young men without work
+zaf_cf	zaf_hq	South Africa	brigade	South African citizen force brigade	Active Citizen Force		-26.200	28.050	260	1936-01-01	memory,ours	low		Johannesburg	Some 7,000 men in regiments all over the Union, no brigades yet
+bco_1		Belgium	brigade	Force Publique group	1st Group, Force Publique		-4.330	15.320	95	1936-01-01	memory,ours	low		Léopoldville	
+bco_2		Belgium	brigade	Force Publique group	2nd Group, Force Publique		0.520	25.190	95	1936-01-01	memory,ours	low		Stanleyville	
+bco_3		Belgium	brigade	Force Publique group	3rd Group, Force Publique (Katanga)		-11.660	27.480	95	1936-01-01	memory,ours	low		Élisabethville	
+pt_ang		Portugal	brigade	Portuguese colonial garrison	Garrison of Angola		-8.840	13.230	90	1936-01-01	memory,ours	low		Luanda	
+pt_moz		Portugal	brigade	Portuguese colonial garrison	Garrison of Mozambique		-25.970	32.580	90	1936-01-01	memory,ours	low		Lourenço Marques	
+es_sah		Spain	battalion	African colonial battalion	Garrison of Ifni and the Sahara		29.380	-10.170	150	1936-01-01	memory,ours	low	Tiradores de Ifni	Sidi Ifni	
+# Japan: seventeen divisions at peace strength
+jpn_home		Japan	army_group		Home Army		35.680	139.750			enwiki,memory	high	内地	Tokyo	Young officers of the 1st Division and the Guards rose on 26 February 1936 and murdered three ministers and generals
+jpn_d1g	jpn_home	Japan	division	Japanese square division, 1937	1st Guards Division		35.690	139.740	45	1936-01-01	nafziger,memory	high	近衛師団	Tokyo	Peace strength about 11,000 to 12,000 men
+jpn_d1	jpn_home	Japan	division	Japanese square division, 1937	1st Division		35.670	139.720	45	1936-01-01	enwiki	high	第1師団	Tokyo	Sent to Manchuria in spring 1936
+jpn_d2	jpn_home	Japan	division	Japanese square division, 1937	2nd Division		38.260	140.870	45	1936-01-01	enwiki,memory	high	第2師団	Sendai	
+jpn_d4	jpn_home	Japan	division	Japanese square division, 1937	4th Division		34.690	135.530	45	1936-01-01	enwiki,memory	high	第4師団	Osaka	
+jpn_d5	jpn_home	Japan	division	Japanese square division, 1937	5th Division		34.400	132.460	45	1936-01-01	enwiki,memory	high	第5師団	Hiroshima	
+jpn_d6	jpn_home	Japan	division	Japanese square division, 1937	6th Division		32.800	130.710	45	1936-01-01	enwiki,memory	high	第6師団	Kumamoto	
+jpn_d7	jpn_home	Japan	division	Japanese square division, 1937	7th Division		43.790	142.360	45	1936-01-01	enwiki,memory	medium	第7師団	Asahikawa	In Manchuria from 1934 on; that it was home again on this day is ours
+jpn_d8	jpn_home	Japan	division	Japanese square division, 1937	8th Division		40.600	140.470	45	1936-01-01	enwiki,memory	high	第8師団	Hirosaki	
+jpn_d10	jpn_home	Japan	division	Japanese square division, 1937	10th Division		34.840	134.690	45	1936-01-01	enwiki,memory	high	第10師団	Himeji	
+jpn_d11	jpn_home	Japan	division	Japanese square division, 1937	11th Division		34.230	133.790	45	1936-01-01	enwiki,memory	high	第11師団	Zentsuji	
+jpn_d12	jpn_home	Japan	division	Japanese square division, 1937	12th Division		33.320	130.510	45	1936-01-01	enwiki,memory	high	第12師団	Kurume	Sent to Manchuria in April 1936
+jpn_d14	jpn_home	Japan	division	Japanese square division, 1937	14th Division		36.560	139.880	45	1936-01-01	enwiki,memory	high	第14師団	Utsunomiya	
+jpn_t1h	jpn_home	Japan	brigade	Japanese tank regiment, 1935	1st Tank Regiment		33.300	130.530	100	1936-01-01	memory,ours	medium	戦車第1連隊	Kurume	
+jpn_t2h	jpn_home	Japan	brigade	Japanese tank regiment, 1935	2nd Tank Regiment		35.620	140.100	100	1936-01-01	memory,ours	medium	戦車第2連隊	Chiba	
+jpn_kor		Japan	corps		Chosen Army	Koiso Kuniaki	37.570	126.980			enwiki,memory	medium	朝鮮軍	Keijo	
+jpn_d19	jpn_kor	Japan	division	Japanese square division, 1937	19th Division		41.720	129.700	50	1936-01-01	enwiki,memory	high	第19師団	Ranan	
+jpn_d20	jpn_kor	Japan	division	Japanese square division, 1937	20th Division		37.530	126.970	50	1936-01-01	enwiki,memory	high	第20師団	Keijo (Ryuzan)	
+jpn_tai		Japan	brigade	Japanese garrison unit	Garrison of Formosa		25.050	121.550	90	1936-01-01	enwiki,ours	medium	台湾守備隊	Taihoku	Two regiments of infantry
+jpn_kwa		Japan	army_group		Kwantung Army	Minami Jiro	43.880	125.320			enwiki,memory	high	関東軍	Hsinking	Ueda Kenkichi from 6 March 1936. Its officers were pulling North China away from Nanking: Doihara at Peiping, Itagaki, Tanaka Ryukichi with Prince De
+jpn_d3	jpn_kwa	Japan	division	Japanese square division, 1937	3rd Division		47.340	123.950	60	1936-01-01	memory,ours	low	第3師団	Tsitsihar	Which three divisions stood here on this day is from memory; the towns are ours
+jpn_d9	jpn_kwa	Japan	division	Japanese square division, 1937	9th Division		44.580	129.610	60	1936-01-01	enwiki,ours	medium	第9師団	Mutankiang	From 1935 to February 1937
+jpn_d16	jpn_kwa	Japan	division	Japanese square division, 1937	16th Division		45.750	126.640	60	1936-01-01	enwiki,ours	medium	第16師団	Harbin	Sent in 1934
+jpn_bm1	jpn_kwa	Japan	brigade	Japanese mechanised brigade, 1934	1st Independent Mixed Brigade	Sakai Koji	43.500	124.820	90	1936-01-01	memory	medium	独立混成第1旅団	Kungchuling	Japan's only motorised brigade, with the 3rd and 4th Tank Battalions
+jpn_bm11	jpn_kwa	Japan	brigade	Japanese independent mixed brigade	11th Independent Mixed Brigade		40.960	117.930	100	1936-01-01	memory,ours	medium	独立混成第11旅団	Chengteh (Jehol)	
+jpn_cg	jpn_kwa	Japan	brigade	Japanese cavalry brigade	Cavalry Group		49.210	119.700	180	1936-01-01	memory,ours	medium	騎兵集団	Hailar	1st and 4th Brigades
+jpn_ig	jpn_kwa	Japan	brigade	Japanese garrison unit	1st to 3rd Independent Garrison Units		41.800	123.430	350	1936-01-01	enwiki,ours	medium	独立守備隊	Mukden	Along the railways, against the partisans
+jpn_cga		Japan	brigade	Japanese garrison unit	China Garrison Army	Tada Hayao	39.130	117.200	45	1936-01-01	enwiki,nafziger	high	支那駐屯軍	Tientsin	Some 1,800 men by the Boxer Protocol at Tientsin, Peiping and along the railway; raised to 5,800 in May 1936
+mck_army		Manchukuo	army		Manchukuo Imperial Army	Zhang Jinghui	43.900	125.300			enwiki,memory	medium	滿洲國軍	Hsinking	Some 70,000 men in five districts
+mck_fen	mck_army	Manchukuo	division	Manchukuo mixed brigades	1st Army District, Fengtien		41.770	123.400	100	1936-01-01	enwiki,ours	low	第一軍管區	Mukden	Its 16,000 men took the field against the partisans of the south-east in 1936
+mck_kir	mck_army	Manchukuo	division	Manchukuo mixed brigades	2nd Army District, Kirin		43.840	126.550	100	1936-01-01	enwiki,ours	low	第二軍管區	Kirin	
+mck_tsi	mck_army	Manchukuo	division	Manchukuo mixed brigades	3rd Army District, Heilungkiang		47.360	123.980	80	1936-01-01	enwiki,ours	low	第三軍管區	Tsitsihar	
+mck_san	mck_army	Manchukuo	division	Manchukuo mixed brigades	4th Army District, Pinkiang		45.770	126.660	100	1936-01-01	enwiki,ours	low	第四軍管區	Harbin	
+mck_jeh	mck_army	Manchukuo	division	Manchukuo mixed brigades	5th Army District, Jehol		40.980	117.950	80	1936-01-01	enwiki,ours	low	第五軍管區	Jehol	
+mck_hsi	mck_army	Manchukuo	division	Mongol cavalry division	Hsingan cavalry		49.220	119.740	60	1936-01-01	enwiki,ours	low	興安軍	Hailar	Skirmishes with Mongolia on the border in these weeks
+mgk_li		Inner Mongolia	division	Mongol cavalry division	Li Shouxin's cavalry	Li Shouxin	41.670	115.680	80	1936-01-01	enwiki	medium	李守信部	Kuyuan, Chahar	Took six districts of Chahar in December 1935 under Japanese aircraft
+mgk_de		Inner Mongolia	division	Mongol cavalry division	Prince De's guard	Demchugdongrub	42.750	112.650	20	1936-01-01	enwiki	medium	德王部	West Sunit	Some 900 men with arms from Zhang Xueliang
+mon_army		Mongolia	corps		Mongolian People's Army	Gelegdorjiin Demid	47.920	106.920			enwiki,memory	medium	Монгол Ардын Хувьсгалт Цэрэг	Ulan Bator	
+mon_c1	mon_army	Mongolia	division	Mongolian cavalry division	Cavalry at Ulan Bator		47.900	106.880	100	1936-01-01	memory,ours	low	1-р морин дивиз	Ulan Bator	
+mon_c5	mon_army	Mongolia	division	Mongolian cavalry division	Cavalry in the east		48.070	114.530	150	1936-01-01	memory,ours	low	5, 6-р морин дивиз	Bayan Tumen	
+# The Soviet Far East, with the men each division had by its establishment of 1 January 1936
+sov_okdva		Soviet Union	army_group		Special Red Banner Far Eastern Army	Vasily Blyukher	48.480	135.070			rkka,enwiki	high	Особая Краснознамённая Дальневосточная армия	Khabarovsk	Beaten to death in prison in November 1938
+sov_sd12	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	12th Rifle Division		50.270	127.540	56	1936-01-01	rkka	high	12-я стрелковая дивизия	Blagoveshchensk	7,332 men
+sov_sd69	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	69th Rifle Division		51.420	128.100	78	1936-01-01	rkka	high	69-я (3-я колхозная) стрелковая дивизия	Belonogovo	10,209 men; its staff at Blagoveshchensk
+sov_sd21	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	21st Rifle Division		44.590	132.820	58	1936-01-01	rkka	high	21-я стрелковая дивизия	Spassk	7,552 men
+sov_sd26	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	26th Rifle Division		43.820	131.980	64	1936-01-01	rkka	high	26-я стрелковая дивизия	Voroshilov	8,317 men
+sov_sd32	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	32nd Rifle Division		43.550	131.900	56	1936-01-01	rkka	high	32-я стрелковая дивизия	Razdolnoye	7,267 men
+sov_sd34	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	34th Rifle Division		48.790	132.920	54	1936-01-01	rkka	high	34-я стрелковая дивизия	Birobidzhan	7,051 men
+sov_sd35	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	35th Rifle Division		52.290	104.290	74	1936-01-01	rkka	high	35-я стрелковая дивизия	Irkutsk	9,711 men
+sov_sd39	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	39th Rifle Division		43.120	131.920	56	1936-01-01	rkka	high	39-я стрелковая дивизия	Vladivostok	7,363 men
+sov_sd40	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	40th Rifle Division		42.860	131.380	66	1936-01-01	rkka	high	40-я стрелковая дивизия	Slavyanka	8,660 men
+sov_sd59	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	59th Rifle Division		44.020	132.100	66	1936-01-01	rkka	high	59-я (1-я колхозная) стрелковая дивизия	Kremovo	8,581 men; settlers in uniform, a division of collective farmers
+sov_sd66	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	66th Rifle Division		45.300	133.400	49	1936-01-01	rkka	high	66-я (2-я колхозная) стрелковая дивизия	Shmakovka	6,336 men
+sov_cd8	sov_okdva	Soviet Union	division	Soviet cavalry division, 1936	8th Cavalry Division		43.780	132.000	80	1936-01-01	rkka,ours	medium	8-я кавалерийская дивизия	Voroshilov	
+sov_mbfe	sov_okdva	Soviet Union	brigade	Soviet mechanised brigade, 1936	2nd and 23rd Mechanised Brigades		48.450	135.100	180	1936-01-01	memory,ours	low	2-я, 23-я механизированные бригады	Khabarovsk	
+sov_zab		Soviet Union	army		Transbaikal Military District	Ivan Gryaznov	52.030	113.500			rkka,memory	medium	Забайкальский военный округ	Chita	
+sov_sd36	sov_zab	Soviet Union	division	Soviet rifle division, 1936	36th Rifle Division		52.050	113.470	54	1936-01-01	rkka	high	36-я стрелковая дивизия	Chita	7,049 men
+sov_sd57	sov_zab	Soviet Union	division	Soviet rifle division, 1936	57th Rifle Division		50.940	115.570	54	1936-01-01	rkka	high	57-я стрелковая дивизия	Olovyannaya	7,050 men
+sov_sd93	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	93rd Rifle Division		52.270	104.320	18	1936-01-01	rkka	medium	93-я стрелковая дивизия	Irkutsk	2,394 men; the town is ours
+sov_cd15	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	15th Cavalry Division		49.930	116.850	80	1936-01-01	rkka	high	15-я кавалерийская дивизия	Dauriya	
+sov_cd22	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	22nd Cavalry Division		50.600	116.300	70	1936-01-01	rkka	high	22-я (1-я колхозная) кавалерийская дивизия	Khada-Bulak	
+sov_mbz	sov_zab	Soviet Union	brigade	Soviet mechanised brigade, 1936	32nd Mechanised Brigade and others		50.390	116.520	150	1936-01-01	memory,ours	low	механизированные бригады	Borzya	
+sov_sd71	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	71st and 78th Rifle Divisions		55.350	86.090	30	1936-01-01	rkka	high	71-я, 78-я стрелковые дивизии	Kemerovo	Kuznetsk and Tomsk, Siberian District, 1,977 and 1,865 men
+sov_sd73	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	73rd and 94th Rifle Divisions		54.990	73.370	36	1936-01-01	rkka	high	73-я, 94-я стрелковые дивизии	Omsk	Omsk and Krasnoyarsk, Siberian District, 1,882 and 2,853 men
+sov_sd68	sov_savo	Soviet Union	division	Soviet mountain division, 1936	68th Mountain Rifle Division		37.230	67.280	40	1936-01-01	rkka	high	68-я горнострелковая дивизия	Termez	3,599 men
+sov_sd83	sov_savo	Soviet Union	division	Soviet mountain division, 1936	83rd Mountain Rifle Division		37.950	58.380	40	1936-01-01	rkka	high	83-я горнострелковая дивизия	Ashkhabad	3,599 men
+sov_savo		Soviet Union	army		Central Asian Military District	Mikhail Velikanov	41.310	69.280			memory	medium	Среднеазиатский военный округ	Tashkent	
+# China: Nanking's own troops. One row is one corps or group of divisions; strength_pct over 100 where it held more than two divisions; about 80 divisions together
+chn_hq		China	army_group		Military Affairs Commission	Chiang Kai-shek	32.060	118.780			enwiki	high	軍事委員會	Nanking	About 180 divisions in all China, some two million men, half of them Nanking's. Which corps stood where is from memory and coarse
+chn_36	chn_hq	China	division	Chinese reorganised division, 1936	36th Division	Song Xilian	31.300	120.590	85	1936-01-01	enwiki,memory	medium	第三十六師	Soochow	Trained by the German mission of Falkenhausen
+chn_87	chn_hq	China	division	Chinese reorganised division, 1936	87th Division	Wang Jingjiu	31.650	120.750	90	1936-01-01	enwiki,memory	medium	第八十七師	Changshu	
+chn_88	chn_hq	China	division	Chinese reorganised division, 1936	88th Division	Sun Yuanliang	31.570	120.300	90	1936-01-01	enwiki,memory	medium	第八十八師	Wusih	
+chn_tr	chn_hq	China	division	Chinese reorganised division, 1936	Central Training Division	Gui Yongqing	32.050	118.850	60	1936-01-01	enwiki,memory	medium	教導總隊	Nanking	With the capital's garrison
+chn_c25	chn_hq	China	division	Chinese central corps, 1936	25th and 2nd Divisions	Guan Linzheng	34.260	117.190	200	1936-01-01	memory,ours	medium	第二十五師、第二師	Suchow	Put out of Peiping in summer 1935 by the Ho-Umezu agreement
+chn_ho1	chn_hq	China	division	Chinese central corps, 1936	Kaifeng and Loyang	Liu Zhi	34.800	114.310	500	1936-01-01	memory,ours	low	豫皖綏靖	Kaifeng	
+chn_hu1	chn_hq	China	division	Chinese central corps, 1936	Hu Zongnan's column	Hu Zongnan	34.580	105.720	250	1936-01-01	memory,ours	medium	第一軍	Tienshui	1st, 49th and other divisions behind the Red Army
+chn_wh	chn_hq	China	division	Chinese central corps, 1936	Wuhan headquarters	He Chengjun	30.580	114.290	500	1936-01-01	memory,ours	low	武漢行營	Hankow	
+chn_ts	chn_hq	China	division	Chinese central corps, 1936	Pursuit Army in Szechwan	Xue Yue	29.990	103.000	500	1936-01-01	memory,ours	medium	剿匪軍第二路軍	Yaan	Against Zhang Guotao's Fourth Front Army
+chn_hn	chn_hq	China	division	Chinese provincial corps, 1936	Hunan	He Jian	28.200	112.970	500	1936-01-01	memory,ours	medium	第四路軍	Changsha	Behind He Long's and Xiao Ke's Red Army
+chn_ks	chn_hq	China	division	Chinese central corps, 1936	Kiangsi and Fukien	Gu Zhutong	28.680	115.880	600	1936-01-01	memory,ours	low	贛閩	Nanchang	
+chn_ch	chn_hq	China	division	Chinese central corps, 1936	Chekiang and Shanghai	Zhang Zhizhong	30.260	120.160	240	1936-01-01	memory,ours	low	閩浙	Hangchow	
+chn_kw	chn_hq	China	division	Chinese provincial corps, 1936	Kweichow	Wu Zhongxin	26.580	106.720	300	1936-01-01	memory,ours	low	貴州	Kweiyang	Taken over by Nanking in 1935
+hoc_29		Hopei-Chahar	corps		29th Army	Song Zheyuan	39.900	116.400			nafziger,enwiki	high	第二十九軍	Peiping	Men of Feng Yuxiang's old army, who had fought the Japanese at the Great Wall in 1933 with swords
+hoc_37	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	37th Division	Feng Zhian	39.850	116.250	100	1936-01-01	nafziger	high	第三十七師	Peiping	
+hoc_38	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	38th Division	Zhang Zizhong	38.950	117.350	100	1936-01-01	nafziger	high	第三十八師	Tientsin, Hsiaochan	
+hoc_132	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	132nd Division	Zhao Dengyu	38.440	116.100	80	1936-01-01	nafziger	high	第一三二師	Hokien	
+hoc_143	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	143rd Division	Liu Ruming	40.820	114.880	100	1936-01-01	nafziger	high	第一四三師	Kalgan	
+eho_pp		East Hopei	division	Manchukuo mixed brigades	East Hopei Peace Preservation Corps	Zhang Qingyu	39.910	116.660	65	1936-01-01	enwiki,memory	medium	冀東保安隊	Tungchow	Rose on 29 July 1937 and killed the Japanese garrison and more than 200 Japanese and Korean civilians at Tungchow
+sht_3		Shantung	division	Chinese provincial corps, 1936	3rd Route Army	Han Fuju	36.670	117.000	350	1936-01-01	memory	medium	第三路軍	Tsinan	Five divisions, 20th, 22nd, 29th, 74th, 81st
+shn_ty		Shansi and Suiyuan	division	Shansi corps, 1936	Shansi army	Yan Xishan	37.870	112.550	400	1936-01-01	memory,ours	medium	晉軍	Taiyuan	Guns from his own arsenal at Taiyuan, which made them by the hundred
+shn_sy		Shansi and Suiyuan	division	Shansi corps, 1936	Suiyuan: 35th Corps	Fu Zuoyi	40.810	111.650	130	1936-01-01	enwiki,memory	medium	第三十五軍	Kweisui	Beat Prince De at Pailingmiao in November 1936
+nea_army		Shensi and Kansu	army		North-eastern Army	Zhang Xueliang	34.270	108.940			enwiki	high	東北軍	Sian	Some 130,000 men without a home since 1931. Had lost two divisions to the Red Army at Laoshan and Chihlochen by November 1935
+nea_67	nea_army	Shensi and Kansu	division	Chinese corps of the North-eastern Army, 1936	67th Corps	Wang Yizhe	35.760	109.430	130	1936-01-01	enwiki,memory	medium	第六十七軍	Lochwan	
+nea_57	nea_army	Shensi and Kansu	division	Chinese corps of the North-eastern Army, 1936	57th Corps	Dong Yingbin	35.820	108.020	130	1936-01-01	enwiki,memory	medium	第五十七軍	Hoshui	
+nea_51	nea_army	Shensi and Kansu	division	Chinese corps of the North-eastern Army, 1936	51st Corps	Yu Xuezhong	36.060	103.830	130	1936-01-01	enwiki,memory	high	第五十一軍	Lanchow	Driven out of Hopei by the Japanese in 1935
+nea_cav	nea_army	Shensi and Kansu	division	Chinese corps of the North-eastern Army, 1936	Cavalry Corps	He Zhuguo	36.010	106.280	60	1936-01-01	enwiki,memory	medium	騎兵軍	Kuyuan, Kansu	
+nea_53	nea_army	Shensi and Kansu	division	Chinese corps of the North-eastern Army, 1936	53rd Corps	Wan Fulin	38.870	115.460	130	1936-01-01	enwiki,memory	medium	第五十三軍	Paoting	Left behind in Hopei
+nea_17		Shensi and Kansu	division	Chinese provincial corps, 1936	17th Route Army	Yang Hucheng	34.230	108.930	180	1936-01-01	enwiki,memory	high	第十七路軍	Sian	Shensi men. With Zhang Xueliang he kidnapped Chiang at Sian on 12 December 1936
+ktg_1		Kwangtung	division	Chinese corps of Kwangtung, 1936	1st Group Army: 1st and 2nd Corps	Chen Jitang	23.130	113.260	350	1936-01-01	memory,ours	medium	第一集團軍	Canton	Ten divisions and more, some sixty aircraft whose pilots flew over to Nanking in July 1936
+ktg_2		Kwangtung	division	Chinese corps of Kwangtung, 1936	3rd Corps	Li Yangjing	23.660	116.620	130	1936-01-01	memory,ours	medium	第三軍	Chaochow	
+ktg_3		Kwangtung	division	Chinese corps of Kwangtung, 1936	Kukong and the Kiangsi border	Yu Hanmou	25.400	114.360	130	1936-01-01	memory,ours	medium	第一軍	Tayu	Yu went over to Nanking in July 1936
+kws_7		Kwangsi	division	Kwangsi corps, 1936	7th Corps	Liao Lei	25.280	110.290	130	1936-01-01	memory	medium	第七軍	Kweilin	
+kws_15		Kwangsi	division	Kwangsi corps, 1936	15th Corps	Xia Wei	22.820	108.320	130	1936-01-01	memory	medium	第十五軍	Nanning	Every village drilled its militia: 100,000 trained men could be called
+yun_1		Yunnan	division	Chinese corps of Yunnan, 1936	Yunnan army	Long Yun	25.040	102.710	180	1936-01-01	memory,ours	medium	滇軍	Kunming	Six brigades with French arms
+szc_21		Szechwan	division	Chinese corps of Szechwan, 1936	21st Army	Liu Xiang	29.560	106.550	400	1936-01-01	enwiki,memory	medium	第二十一軍	Chungking	The strongest; tanks, aircraft and gunboats of his own
+szc_20		Szechwan	division	Chinese corps of Szechwan, 1936	20th, 28th, 29th, 45th Armies	Deng Xihou, Yang Sen, Sun Zhen, Li Jiayu	30.660	104.070	500	1936-01-01	enwiki,memory	medium	川軍	Chengtu	Each fed itself from its own districts by taxes taken for decades in advance
+skg_24		Sikang	division	Chinese corps of Szechwan, 1936	24th Army	Liu Wenhui	29.980	103.020	100	1936-01-01	enwiki,memory	medium	第二十四軍	Yaan	
+mns_15		Ningsia	division	Ma corps	15th Route Army	Ma Hongkui	38.470	106.270	120	1936-01-01	enwiki,memory	medium	第十五路軍	Ningsia	
+mns_35		Ningsia	division	Ma corps	35th Division	Ma Hongbin	37.510	105.190	50	1936-01-01	enwiki,memory	medium	第三十五師	Chungwei	
+mts_100		Tsinghai	division	Ma corps	New 2nd Army, 100th Division	Ma Bufang	36.620	101.780	130	1936-01-01	enwiki,memory	medium	新編第二軍	Sining	
+mts_5		Tsinghai	division	Ma corps	New 5th Cavalry Division	Ma Buqing	37.930	102.640	70	1936-01-01	enwiki,memory	medium	新編騎兵第五師	Liangchow	They destroyed the Western Route Army of the Communists in the winter of 1936 to 1937 and shot, enslaved or sold thousands of prisoners, women among them
+sik_army		Sinkiang	division	Sinkiang army	Army of Sinkiang	Sheng Shicai	43.830	87.610	110	1936-01-01	memory,ours	low	新疆邊防軍	Tihwa (Urumchi)	Russian emigrants, soldiers from Manchuria, Kazakhs, with Soviet arms and advisers
+kho_36		Khotan	division	Ma corps	36th Division	Ma Hushan	37.110	79.930	80	1936-01-01	enwiki,memory	medium	第三十六師	Khotan	Tungans from Kansu, once Ma Zhongying's
+tib_army		Tibet	division	Tibetan army	Tibetan Army		29.650	91.120	100	1936-01-01	memory,ours	low	བོད་དམག	Lhasa	
+ccp_1		Communist China	division	Red Army front	First Front Army	Peng Dehuai	37.130	109.680	65	1936-01-01	enwiki,memory	medium	紅一方面軍	Wayaobu	What came through the Long March with Mao Zedong, joined to the 15th Corps of northern Shensi: 1st and 15th Corps, about 10,000 to 15,000 men. Crossed the Yellow River into Shansi on 20 February 1936
+ccp_4		Communist China	division	Red Army front	Fourth Front Army	Zhang Guotao, Xu Xiangqian	30.070	102.750	300	1936-01-01	enwiki,memory	medium	紅四方面軍	Luting, Tienchuan	Had broken with Mao and set up a central committee of its own; 80,000 men in 1935, half of that by spring 1936
+ccp_2		Communist China	division	Red Army front	Second and Sixth Corps	He Long, Xiao Ke	27.440	109.680	85	1936-01-01	enwiki,memory	medium	紅二、六軍團	Chihkiang, western Hunan	17,000 men, marching since 19 November 1935
+ccp_s		Communist China	brigade	Communist guerrilla detachment	Red guerrillas in the south	Xiang Ying, Chen Yi	25.350	114.600	60	1936-01-01	enwiki,memory	medium	南方三年游擊戰爭	Youshan, Kiangsi	Left behind in 1934 in eight provinces' mountains; of these the New Fourth Army was made in 1937
+ccp_ne		Communist China	brigade	Communist guerrilla detachment	Partisans of Manchuria	Yang Jingyu	42.380	126.800	80	1936-01-01	enwiki,memory	medium	東北人民革命軍	Mengkiang, Kirin	United in the Anti-Japanese United Army in February 1936
+# India, Burma, Malaya, Hong Kong
+ind_hq		British India	army_group		Army in India	Robert Cassels	28.610	77.210			memory	medium	Army in India	New Delhi	Some 190,000 men, 55,000 of them British
+ind_nc	ind_hq	British India	corps		Northern Command		33.600	73.050			memory	medium	Northern Command	Rawalpindi	
+ind_pes	ind_nc	British India	brigade	Indian frontier brigade	Peshawar and Landi Kotal Brigades		34.010	71.580	230	1936-01-01	memory,ours	low	Peshawar District	Peshawar	
+ind_now	ind_nc	British India	brigade	Indian frontier brigade	Nowshera Brigade and 1st Cavalry Brigade		34.010	71.980	170	1936-01-01	memory,ours	low	Nowshera, Risalpur	Nowshera	
+ind_koh	ind_nc	British India	brigade	Indian frontier brigade	Kohat and Thal Brigades		33.590	71.440	140	1936-01-01	memory,ours	low	Kohat District	Kohat	
+ind_raz	ind_nc	British India	brigade	Indian frontier brigade	Razmak, Bannu and Wana Brigades		32.690	69.830	290	1936-01-01	memory,ours	low	Waziristan District	Razmak	The rising of the Faqir of Ipi began in November 1936
+ind_rwp	ind_nc	British India	division	Indian infantry division, 1939	1st Indian Division		33.630	73.070	80	1936-01-01	memory,ours	low	Rawalpindi District	Rawalpindi	
+ind_lah	ind_nc	British India	division	Indian infantry division, 1939	Lahore District		31.550	74.340	100	1936-01-01	memory,ours	low	Lahore District	Lahore	
+ind_ec	ind_hq	British India	corps		Eastern Command		29.390	79.450			memory	medium	Eastern Command	Naini Tal	
+ind_mee	ind_ec	British India	division	Indian infantry division, 1939	3rd Indian Division		28.980	77.710	90	1936-01-01	memory,ours	low	Meerut District	Meerut	
+ind_luc	ind_ec	British India	division	Indian infantry division, 1939	Lucknow District and Delhi		26.850	80.950	80	1936-01-01	memory,ours	low	Lucknow District	Lucknow	
+ind_ben	ind_ec	British India	brigade	Indian frontier brigade	Presidency and Assam District		22.570	88.360	170	1936-01-01	memory,ours	low	Presidency and Assam District	Calcutta	
+ind_sc	ind_hq	British India	corps		Southern Command		18.520	73.860			memory	medium	Southern Command	Poona	
+ind_d4	ind_sc	British India	division	Indian infantry division, 1939	4th Indian Division, Deccan		17.440	78.500	60	1936-01-01	memory,ours	low	Deccan District	Secunderabad	
+ind_bom	ind_sc	British India	division	Indian infantry division, 1939	Bombay, Mhow and Madras Districts		18.960	72.820	100	1936-01-01	memory,ours	low	Bombay District	Bombay	
+ind_que	ind_hq	British India	division	Indian infantry division, 1939	Western Independent District		30.180	67.000	100	1936-01-01	memory,ours	low	Quetta	Quetta	
+nep_army		Nepal	division	Nepalese army	Nepalese Army		27.710	85.320	100	1936-01-01	memory,ours	low	नेपाली सेना	Kathmandu	
+afg_kab		Afghanistan	division	Afghan division	1st and 2nd Corps, Kabul		34.530	69.180	320	1936-01-01	memory,ours	low	اردوی افغانستان	Kabul	
+afg_kan		Afghanistan	division	Afghan division	Kandahar and Herat		31.610	65.710	240	1936-01-01	memory,ours	low		Kandahar	
+afg_maz		Afghanistan	division	Afghan division	Mazar-i-Sharif		36.710	67.110	160	1936-01-01	memory,ours	low		Mazar-i-Sharif	
+bur_ran		United Kingdom	brigade	British colonial brigade, Asia	Rangoon Brigade		16.900	96.130	90	1936-01-01	memory,ours	low	Army in Burma	Rangoon	
+bur_may		United Kingdom	brigade	British colonial brigade, Asia	Maymyo Brigade		22.030	96.470	100	1936-01-01	memory,ours	low	Army in Burma	Maymyo	
+bur_ff		United Kingdom	brigade	British colonial brigade, Asia	Burma Frontier Force		20.590	96.050	180	1936-01-01	memory,ours	low	Burma Frontier Force	Pyawbwe	
+gbr_mal		United Kingdom	corps		Malaya Command		1.300	103.850			memory	medium	Malaya Command	Singapore	
+mal_sin	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Malaya Infantry Brigade		1.350	103.900	70	1936-01-01	memory,ours	low	Malaya Infantry Brigade	Singapore	
+mal_n	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Penang and Taiping		4.850	100.740	85	1936-01-01	memory,ours	low		Taiping	
+mal_v	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Volunteer Forces of Malaya		3.150	101.690	150	1936-01-01	memory,ours	low	Straits Settlements and Federated Malay States Volunteer Forces	Kuala Lumpur	
+gbr_hkg		United Kingdom	brigade	British colonial brigade, Asia	Hong Kong Brigade		22.340	114.170	110	1936-01-01	memory,ours	low	China Command	Hong Kong	
+gbr_cey		United Kingdom	brigade	British colonial brigade, Asia	Ceylon Defence Force		6.930	79.850	70	1936-01-01	memory,ours	low	Ceylon Defence Force	Colombo	
+gbr_fij		United Kingdom	brigade	British colonial brigade, Asia	Fiji Defence Force		-18.140	178.440	25	1936-01-01	memory,ours	low	Fiji Defence Force	Suva	
+gbr_jam		United Kingdom	brigade	British colonial brigade, Asia	Jamaica and the West Indies		17.990	-76.790	40	1936-01-01	memory,ours	low		Kingston	
+fra_ind		France	corps		Troops of Indochina		21.030	105.850			memory	medium	Troupes du groupe de l'Indochine	Hanoi	
+fra_ton	fra_ind	France	division	French colonial division, Indochina	Division of Tonkin		21.050	105.800	99	1936-01-01	memory,ours	low	Division du Tonkin	Hanoi	
+fra_ann	fra_ind	France	division	French colonial division, Indochina	Brigade of Annam		16.470	107.580	45	1936-01-01	memory,ours	low	Brigade d'Annam-Laos	Hué	
+fra_coc	fra_ind	France	division	French colonial division, Indochina	Division of Cochinchina-Cambodia		10.780	106.700	63	1936-01-01	memory,ours	low	Division de Cochinchine-Cambodge	Saigon	
+fra_ncl		France	brigade	French colonial brigade, Africa	New Caledonia and Tahiti		-22.270	166.450	14	1936-01-01	memory,ours	low		Nouméa	
+sia_1		Siam	corps		Royal Siamese Army		13.750	100.500			memory	medium	กองทัพบกไทย	Bangkok	
+sia_d1	sia_1	Siam	division	Siamese division	Bangkok Division		13.790	100.520	56	1936-01-01	memory,ours	low	กองพลกรุงเทพ	Bangkok	
+sia_d3	sia_1	Siam	division	Siamese division	Korat Division		14.970	102.100	40	1936-01-01	memory,ours	low	กองพลนครราชสีมา	Korat	
+sia_d4	sia_1	Siam	division	Siamese division	Pitsanulok and Nakhon Sawan		15.700	100.120	40	1936-01-01	memory,ours	low		Nakhon Sawan	
+sia_d5	sia_1	Siam	division	Siamese division	The south		8.430	99.960	24	1936-01-01	memory,ours	low		Nakhon Si Thammarat	
+nei_hq		Netherlands	corps		Royal Netherlands East Indies Army		-6.910	107.610			memory	medium	Koninklijk Nederlandsch-Indisch Leger	Bandoeng	Some 33,000 men, four in five of them of the islands
+nei_1	nei_hq	Netherlands	division	Dutch colonial division	1st Division, West Java		-6.180	106.830	90	1936-01-01	memory,ours	low	1e Divisie	Batavia	
+nei_2	nei_hq	Netherlands	division	Dutch colonial division	2nd Division, Central and East Java		-7.480	110.220	90	1936-01-01	memory,ours	low	2e Divisie	Magelang	
+nei_sum	nei_hq	Netherlands	brigade	Dutch colonial garrison	Sumatra		3.590	98.670	108	1936-01-01	memory,ours	low	Territoriaal Commando Sumatra	Medan	
+nei_bor	nei_hq	Netherlands	brigade	Dutch colonial garrison	Borneo		-1.270	116.830	72	1936-01-01	memory,ours	low		Balikpapan	
+nei_eas	nei_hq	Netherlands	brigade	Dutch colonial garrison	Celebes, Moluccas, Timor		-3.700	128.180	72	1936-01-01	memory,ours	low	Troepencommando Groote Oost	Amboina	
+nei_sur		Netherlands	brigade	Dutch colonial garrison	Surinam and Curaçao		12.110	-68.930	22	1936-01-01	memory,ours	low		Willemstad	
+pt_tim		Portugal	battalion	African colonial battalion	Portuguese Timor		-8.560	125.570	50	1936-01-01	memory,ours	low		Dili	
+pt_mac		Portugal	battalion	African colonial battalion	Macao		22.200	113.540	80	1936-01-01	memory,ours	low		Macao	
+pt_goa		Portugal	battalion	African colonial battalion	Goa		15.500	73.830	150	1936-01-01	memory,ours	low		Nova Goa	
+# Australia and New Zealand
+aus_hq		Australia	army		Australian Military Forces		-37.810	144.960			memory	medium	Australian Military Forces	Melbourne	27,000 men of the militia, 1,800 regulars
+aus_1	aus_hq	Australia	division	Australian militia division	1st Division		-33.870	151.210	19	1936-01-01	memory,ours	low	1st Division	Sydney	
+aus_2	aus_hq	Australia	division	Australian militia division	2nd Division		-33.820	151.000	19	1936-01-01	memory,ours	low	2nd Division	Parramatta	
+aus_3	aus_hq	Australia	division	Australian militia division	3rd Division		-37.830	144.980	19	1936-01-01	memory,ours	low	3rd Division	Melbourne	
+aus_4	aus_hq	Australia	division	Australian militia division	4th Division		-37.560	143.860	19	1936-01-01	memory,ours	low	4th Division	Ballarat	
+aus_c1	aus_hq	Australia	division	Australian light horse division	1st Cavalry Division		-32.730	151.550	17	1936-01-01	memory,ours	low	1st Cavalry Division	Maitland	
+aus_c2	aus_hq	Australia	division	Australian light horse division	2nd Cavalry Division		-37.740	142.020	17	1936-01-01	memory,ours	low	2nd Cavalry Division	Hamilton, Victoria	
+aus_q	aus_hq	Australia	brigade	Australian militia brigade	Queensland, South and Western Australia		-27.470	153.030	95	1936-01-01	memory,ours	low		Brisbane	
+nzl_1		New Zealand	army		New Zealand Military Forces		-41.290	174.780			memory	medium	New Zealand Military Forces	Wellington	
+nzl_n	nzl_1	New Zealand	brigade	Australian militia brigade	Northern Military District		-36.850	174.760	72	1936-01-01	memory,ours	low		Auckland	
+nzl_c	nzl_1	New Zealand	brigade	Australian militia brigade	Central Military District		-40.360	175.610	60	1936-01-01	memory,ours	low		Palmerston North	
+nzl_s	nzl_1	New Zealand	brigade	Australian militia brigade	Southern Military District		-43.530	172.640	72	1936-01-01	memory,ours	low		Christchurch	
+# Canada and the United States
+can_hq		Canada	army		Canadian Militia		45.420	-75.700			memory	medium	Canadian Militia, Milice canadienne	Ottawa	3,500 regulars, 45,000 militia on paper
+can_1	can_hq	Canada	brigade	Canadian permanent force brigade	Permanent Force		49.900	-97.140	90	1936-01-01	memory,ours	low	Permanent Active Militia	Winnipeg	
+can_e	can_hq	Canada	brigade	Canadian militia brigade	Militia of the Maritimes		44.650	-63.570	180	1936-01-01	memory,ours	low		Halifax	
+can_q	can_hq	Canada	brigade	Canadian militia brigade	Militia of Quebec		45.500	-73.570	315	1936-01-01	memory,ours	low		Montreal	
+can_o	can_hq	Canada	brigade	Canadian militia brigade	Militia of Ontario		43.650	-79.380	450	1936-01-01	memory,ours	low		Toronto	
+can_w	can_hq	Canada	brigade	Canadian militia brigade	Militia of the West		51.050	-114.070	315	1936-01-01	memory,ours	low		Calgary	
+can_p	can_hq	Canada	brigade	Canadian militia brigade	Militia of British Columbia		49.280	-123.120	135	1936-01-01	memory,ours	low		Vancouver	
+usa_hq		United States	army_group		United States Army	Malin Craig	38.900	-77.040			memory	medium	United States Army	Washington	167,800 men in summer 1936, a third of them in Hawaii, the Philippines, Panama and Puerto Rico
+usa_1	usa_hq	United States	division	American infantry division, 1939	1st Division		40.610	-74.030	52	1936-01-01	memory,ours	low	1st Division	Fort Hamilton, New York	
+usa_2	usa_hq	United States	division	American infantry division, 1939	2nd Division		29.420	-98.490	64	1936-01-01	memory,ours	low	2nd Division	San Antonio, Texas	
+usa_3	usa_hq	United States	division	American infantry division, 1939	3rd Division		47.110	-122.560	52	1936-01-01	memory,ours	low	3rd Division	Fort Lewis, Washington	
+usa_456	usa_hq	United States	division	American infantry division, 1939	4th, 5th, 6th Divisions		32.350	-84.950	77	1936-01-01	memory,ours	low	4th, 5th, 6th Divisions	Fort Benning, Georgia	
+usa_c1	usa_hq	United States	division	American cavalry division	1st Cavalry Division		31.800	-106.420	56	1936-01-01	memory,ours	low	1st Cavalry Division	Fort Bliss, Texas	
+usa_c7	usa_hq	United States	brigade	American mechanised brigade, 1939	7th Cavalry Brigade (Mechanized)		37.900	-85.960	60	1936-01-01	memory,ours	low	7th Cavalry Brigade	Fort Knox, Kentucky	Being put together out of the 1st Cavalry (Mechanized)
+usa_ng	usa_hq	United States	division	American National Guard division	National Guard		39.960	-83.000	1548	1936-01-01	enwiki,ours	low	National Guard	Columbus, Ohio	
+usa_mc	usa_hq	United States	brigade	American infantry brigade, overseas	Fleet Marine Force		38.520	-77.300	120	1936-01-01	memory,ours	low	1st and 2nd Marine Brigades	Quantico, Virginia	
+usa_mcc	usa_hq	United States	brigade	American infantry brigade, overseas	4th Marines		31.230	121.450	22	1936-01-01	memory,ours	low	4th Marines	Shanghai	
+usa_haw	usa_hq	United States	division	American infantry division, 1939	Hawaiian Division		21.490	-158.060	82	1936-01-01	enwiki,memory,ours	low	Hawaiian Division	Schofield Barracks, Oahu	
+usa_pan	usa_hq	United States	brigade	American infantry brigade, overseas	Panama Canal Department		8.990	-79.600	138	1936-01-01	memory,ours	low	Panama Canal Department	Fort Clayton	
+usa_pr	usa_hq	United States	brigade	American infantry brigade, overseas	65th Infantry, Puerto Rico		18.470	-66.110	26	1936-01-01	memory,ours	low	65th Infantry	San Juan	
+usa_ala	usa_hq	United States	brigade	American infantry brigade, overseas	Chilkoot Barracks		59.230	-135.440	5	1936-01-01	memory,ours	low		Haines, Alaska	
+usa_phi	usa_hq	United States	brigade	American infantry brigade, overseas	Philippine Department		14.530	121.050	155	1936-01-01	memory,ours	low	Philippine Division	Fort McKinley, Manila	
+phi_army		Philippines	brigade	Philippine Army cadres	Philippine Army	Douglas MacArthur, adviser	14.610	121.000	20	1936-01-01	enwiki,memory,ours	low	Hukbong Katihan ng Pilipinas	Manila	The law of December 1935 that founded it was ten days old; the first men were called up on 1 January 1937
+# Latin America: whole armies, coarse
+mex_n		Mexico	brigade	Latin American brigade	Mexican Army, north		25.670	-100.310	450	1936-01-01	memory,ours	low	Ejército Mexicano	Monterrey	
+mex_c		Mexico	brigade	Latin American brigade	Mexican Army, centre and south		19.430	-99.130	810	1936-01-01	memory,ours	low		Mexico City	
+gt_a		Guatemala	brigade	Latin American brigade	Guatemalan Army		14.630	-90.520	150	1936-01-01	memory,ours	low		Guatemala	
+hn_a		Honduras	brigade	Latin American brigade	Honduran Army		14.100	-87.210	60	1936-01-01	memory,ours	low		Tegucigalpa	
+sv_a		El Salvador	brigade	Latin American brigade	Salvadoran Army		13.690	-89.190	70	1936-01-01	memory,ours	low		San Salvador	
+ni_a		Nicaragua	brigade	Latin American brigade	National Guard of Nicaragua		12.130	-86.250	75	1936-01-01	memory,ours	low	Guardia Nacional	Managua	
+cu_a		Cuba	brigade	Latin American brigade	Cuban Army		23.130	-82.370	296	1936-01-01	memory,ours	low	Ejército Constitucional	Havana	
+ht_a		Haiti	brigade	Latin American brigade	Garde d'Haïti		18.540	-72.340	70	1936-01-01	memory,ours	low		Port-au-Prince	
+do_a		Dominican Republic	brigade	Latin American brigade	Dominican Army		18.470	-69.900	75	1936-01-01	memory,ours	low	Ejército Nacional	Santo Domingo	
+ve_a		Venezuela	brigade	Latin American brigade	Venezuelan Army		10.490	-66.900	184	1936-01-01	memory,ours	low		Caracas	
+co_a		Colombia	brigade	Latin American brigade	Colombian Army		4.610	-74.080	340	1936-01-01	memory,ours	low		Bogotá	
+ec_a		Ecuador	brigade	Latin American brigade	Ecuadorian Army		-0.220	-78.510	180	1936-01-01	enwiki,ours	low		Quito	
+pe_n		Peru	brigade	Latin American brigade	Peruvian Army, north		-5.190	-80.630	110	1936-01-01	enwiki,ours	low		Piura	
+pe_l		Peru	brigade	Latin American brigade	Peruvian Army, Lima and south		-12.050	-77.030	340	1936-01-01	memory,ours	low		Lima	
+bo_a		Bolivia	brigade	Latin American brigade	Bolivian Army		-16.500	-68.150	300	1936-01-01	memory,ours	low		La Paz	Back from the lost Chaco war
+cl_n		Chile	division	Latin American division	Chilean Army, north		-23.650	-70.400	54	1936-01-01	memory,ours	low		Antofagasta	
+cl_c		Chile	division	Latin American division	Chilean Army, centre and south		-33.440	-70.650	171	1936-01-01	memory,ours	low		Santiago	
+ar_1		Argentina	division	Latin American division	Argentine Army, Buenos Aires		-34.530	-58.670	170	1936-01-01	memory,ours	low	Ejército Argentino	Campo de Mayo	
+ar_2		Argentina	division	Latin American division	Argentine Army, littoral		-31.730	-60.530	110	1936-01-01	memory,ours	low		Paraná	
+ar_3		Argentina	division	Latin American division	Argentine Army, Córdoba and the Andes		-31.420	-64.180	153	1936-01-01	memory,ours	low		Córdoba	
+uy_a		Uruguay	brigade	Latin American brigade	Uruguayan Army		-34.900	-56.190	207	1936-01-01	memory,ours	low		Montevideo	
+py_a		Paraguay	brigade	Latin American brigade	Paraguayan Army		-25.280	-57.640	195	1936-01-01	memory,ours	low		Asunción	The victors of the Chaco war, being sent home; prisoners not yet exchanged
+br_1		Brazil	division	Latin American division	1st Military Region, Rio de Janeiro		-22.880	-43.400	136	1936-01-01	memory,ours	low	1ª Região Militar	Rio de Janeiro	
+br_2		Brazil	division	Latin American division	2nd and 4th Military Regions, São Paulo and Minas		-23.550	-46.630	153	1936-01-01	memory,ours	low		São Paulo	
+br_3		Brazil	division	Latin American division	3rd Military Region, Rio Grande do Sul		-30.030	-51.220	196	1936-01-01	memory,ours	low	3ª Região Militar	Porto Alegre	
+br_4		Brazil	brigade	Latin American brigade	The north and the Amazon		-8.050	-34.900	212	1936-01-01	memory,ours	low		Recife	

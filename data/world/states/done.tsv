@@ -1,0 +1,51 @@
+# What has already happened on 1 September 1939 outside Europe; columns as in data/states/done.tsv. For 1 January 1936 nothing of acts.tsv has happened yet but what stands in troubles.tsv and grounds.tsv.
+start	fact	day	source
+1939-09-01	londonends	1936-01-15	acts.tsv
+1939-09-01	officersrise	1936-02-26	acts.tsv
+1939-09-01	mongoliapact	1936-03-12	acts.tsv
+1939-09-01	twokwangs	1936-06-01	acts.tsv
+1939-09-01	settled:nankingorder	1936-09-14	Canton gave in in July, Kwangsi in September
+1939-09-01	suiyuan	1936-11-14	acts.tsv
+1939-09-01	dropped:suiyuan	1936-12-01	Beaten at Pailingmiao, the attack was given up
+1939-09-01	anticomintern	1936-11-25	acts.tsv
+1939-09-01	sian	1936-12-12	acts.tsv
+1939-09-01	bridge	1937-07-07	acts.tsv
+1939-09-01	fought:northchina	1937-07-28	The Japanese attack round Peiping
+1939-09-01	war:JP-CN	1937-07-28	Neither declared war, because of America's neutrality law; China did on 9 December 1941
+1939-09-01	unitedfront	1937-09-22	acts.tsv
+1939-09-01	shanghai	1937-08-13	acts.tsv
+1939-09-01	sovietaid	1937-08-21	acts.tsv
+1939-09-01	peacetalks	1938-01-16	acts.tsv
+1939-09-01	germansleave	1938-05-21	acts.tsv
+1939-09-01	wuhanfalls	1938-11-03	acts.tsv
+1939-09-01	wangleaves	1938-12-18	acts.tsv
+1939-09-01	losing:CN	1937-12-13	The capital taken
+1939-09-01	khasan	1938-07-29	acts.tsv
+1939-09-01	held:khasan	1938-08-11	By the Soviet Union
+1939-09-01	khalkhin	1939-05-11	acts.tsv
+1939-09-01	open:khalkhin	1939-09-01	The Japanese on the river were beaten on 31 August; the armistice came on 16 September
+1939-09-01	tientsin	1939-06-14	acts.tsv
+1939-09-01	settled:tientsin	1939-07-24	Craigie and Arita; the silver of the Chinese banks was fought over until June 1940
+1939-09-01	neutrality36	1936-02-29	acts.tsv
+1939-09-01	election36	1936-11-03	acts.tsv
+1939-09-01	neutrality37	1937-05-01	acts.tsv
+1939-09-01	quarantine	1937-10-05	acts.tsv
+1939-09-01	vinson38	1938-05-17	acts.tsv
+1939-09-01	moralembargo	1938-07-01	acts.tsv
+1939-09-01	loanchina	1938-12-15	acts.tsv
+1939-09-01	treatyends	1939-07-26	acts.tsv
+1939-09-01	egypttreaty	1936-08-26	acts.tsv
+1939-09-01	palestine	1936-04-19	acts.tsv
+1939-09-01	whitepaper	1939-05-17	acts.tsv
+1939-09-01	indiaelects	1937-02-01	acts.tsv
+1939-09-01	burmaapart	1937-04-01	acts.tsv
+1939-09-01	irelandports	1938-04-25	acts.tsv
+1939-09-01	hatay	1936-09-09	acts.tsv
+1939-09-01	settled:hatay	1939-06-23	acts.tsv
+1939-09-01	saadabad	1937-07-08	acts.tsv
+1939-09-01	sidqi	1936-10-29	acts.tsv
+1939-09-01	syriatreaty	1936-09-09	acts.tsv
+1939-09-01	nonintervention	1936-12-23	acts.tsv
+1939-09-01	mexicooil	1938-03-18	acts.tsv
+1939-09-01	chacopeace	1938-07-21	acts.tsv
+1939-09-01	estadonovo	1937-11-10	acts.tsv

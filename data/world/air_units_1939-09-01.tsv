@@ -1,0 +1,54 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# Air forces outside the present map of Europe on 1 September 1939; columns and words as in data/oob/air_units.tsv. strength: British and French the establishment, ours; Italian by the rule there. supports: the formation of units_1939-09-01.tsv it works for.
+gbr_air_me		United Kingdom	command	command	RAF Middle East	William Mitchell	Cairo	30.050	31.250				1939-09-01		enwiki,memory	high	Arthur Longmore from May 1940
+gbr_l_33	gbr_air_me	United Kingdom	unit	fighter	No. 33 Squadron		Qasaba	31.160	27.550	Gladiator II	16		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_80	gbr_air_me	United Kingdom	unit	fighter	No. 80 Squadron		Amriya	31.020	29.800	Gladiator II	16		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_112	gbr_air_me	United Kingdom	unit	fighter	No. 112 Squadron		Helwan	29.820	31.330	Gladiator I	16		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_30	gbr_air_me	United Kingdom	unit	night fighter	No. 30 Squadron		Ismailia	30.590	32.240	Blenheim IF	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_45	gbr_air_me	United Kingdom	unit	light bomber	No. 45 Squadron		Fuka	31.080	27.920	Blenheim I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_55	gbr_air_me	United Kingdom	unit	light bomber	No. 55 Squadron		Ismailia	30.590	32.240	Blenheim I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_113	gbr_air_me	United Kingdom	unit	light bomber	No. 113 Squadron		Heliopolis	30.090	31.320	Blenheim I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_211	gbr_air_me	United Kingdom	unit	light bomber	No. 211 Squadron		El Daba	31.030	28.450	Blenheim I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_14	gbr_air_me	United Kingdom	unit	bomber	No. 14 Squadron		Ismailia	30.590	32.240	Wellesley I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_70	gbr_air_me	United Kingdom	unit	transport	No. 70 Squadron		Helwan	29.820	31.330	Valentia I	12		1939-09-01	gbr_bte	nafziger,ours	high	Could throw bombs; a detachment at Habbaniya
+gbr_l_216	gbr_air_me	United Kingdom	unit	transport	No. 216 Squadron		Heliopolis	30.090	31.320	Valentia I	12		1939-09-01	gbr_bte	nafziger,ours	high	Bombers and transports
+gbr_l_208	gbr_air_me	United Kingdom	unit	observation	No. 208 Squadron		Mersa Matruh	31.330	27.220	Lysander I	12		1939-09-01	gbr_bte	nafziger,ours	high	
+gbr_l_6	gbr_air_me	United Kingdom	unit	observation	No. 6 Squadron		Ramleh	31.930	34.870	Hardy I, Gauntlet II	14		1939-09-01	gbr_pal	nafziger,ours	high	
+gbr_l_228	gbr_air_me	United Kingdom	unit	flying boat	No. 228 Squadron		Alexandria	31.200	29.880	Sunderland I	6		1939-09-01		nafziger,ours	high	Went home in September
+gbr_l_47	gbr_air_me	United Kingdom	unit	bomber	No. 47 Squadron		Khartoum	15.590	32.550	Wellesley I, Vincent I	12		1939-09-01	gbr_sud	nafziger,ours	high	
+gbr_l_223	gbr_air_me	United Kingdom	unit	bomber	No. 223 Squadron		Nairobi	-1.280	36.860	Wellesley I	12		1939-09-01	kar	nafziger,ours	high	
+gbr_l_8	gbr_air_me	United Kingdom	unit	light bomber	No. 8 Squadron		Khormaksar, Aden	12.830	45.030	Blenheim I, Vincent I	12		1939-09-01	gbr_aden	nafziger,ours	high	
+gbr_l_94	gbr_air_me	United Kingdom	unit	fighter	No. 94 Squadron		Sheikh Othman, Aden	12.870	44.980	Gladiator I	16		1939-09-01	gbr_aden	nafziger,ours	high	
+gbr_l_84	gbr_air_me	United Kingdom	unit	light bomber	No. 84 Squadron		Shaibah	30.420	47.650	Blenheim I	12		1939-09-01	gbr_irq	nafziger,ours	high	
+gbr_l_203	gbr_air_me	United Kingdom	unit	flying boat	No. 203 Squadron		Basra	30.530	47.800	Singapore III	6		1939-09-01		nafziger,ours	high	
+egy_air		Egypt	command	command	Royal Egyptian Air Force		Almaza, Cairo	30.100	31.360	Gladiator, Lysander, Audax, Magister	60		1939-09-01		rothwell,ours	low	Four or five squadrons by May 1940, technical staff British; number ours
+irq_air		Iraq	command	command	Royal Iraqi Air Force	Mahmud Salman	Baghdad	33.330	44.400	Gladiator, Breda 65, Northrop 8A, SM.79, Audax, Dragon	90		1939-09-01		enwiki,ours	medium	Bought in 1937: 15 Gladiators, 25 Breda 65, four or five SM.79; in 1939 15 Northrop 8A. How many flew is ours
+irn_air		Iran	command	command	Imperial Iranian Air Force		Tehran	35.700	51.350	Hawker Hart, Hind, Audax, Fury	150		1939-09-01		memory,ours	low	Four regiments at Tehran, Tabriz, Meshed, Ahwaz
+zaf_air		South Africa	command	command	South African Air Force		Pretoria	-25.830	28.220	Hartebeest 69, Fury 6, Hurricane 6, Battle 1, Blenheim 1, Ju 86 18, Ju 52 11	110		1939-09-01		memory,ours	medium	The Junkers airliners of South African Airways were made bombers and coastal scouts on the outbreak of war
+srh_air		United Kingdom	unit	observation	Southern Rhodesia Air Unit		Salisbury	-17.830	31.050	Hart, Hardy, Audax	14		1939-09-01	srh_reg	memory,ours	medium	On its way to Nairobi in the last days of August; No. 237 Squadron from April 1940
+fra_air_lev		France	command	command	Air Command of the Levant		Beirut	33.820	35.490				1939-09-01		nafziger	high	
+fra_l_gbi39	fra_air_lev	France	unit	bomber	Groupe de bombardement I/39		Rayak	33.850	35.990	Bloch 200	12		1939-09-01	fra_lev	nafziger,ours	high	
+fra_l_grii39	fra_air_lev	France	unit	reconnaissance	Groupe de reconnaissance II/39		Damascus	33.480	36.230	Potez 39	12		1939-09-01	fra_lev	nafziger,ours	high	
+fra_l_levc	fra_air_lev	France	unit	mixed	Flights of the Levant		Rayak	33.850	35.990	Potez 25 TOE	30		1939-09-01	fra_lev	memory,ours	low	Observation and policing, among them Palmyra and Deir ez-Zor
+fra_air_mar		France	command	command	Air Force of Morocco		Rabat	34.050	-6.750				1939-09-01		nafziger	high	
+fra_l_erc573	fra_air_mar	France	unit	fighter	Escadrille régionale de chasse 573		Rabat	34.050	-6.750	SPAD 510	10		1939-09-01		nafziger,ours	high	
+fra_l_gbi62	fra_air_mar	France	unit	bomber	Groupe de bombardement I/62		Meknes	33.880	-5.520	LeO 206	12		1939-09-01	fra_mar	nafziger,ours	high	
+fra_l_gbii62	fra_air_mar	France	unit	bomber	Groupe de bombardement II/62		Meknes	33.880	-5.520	LeO 206	12		1939-09-01	fra_mar	nafziger,ours	high	
+fra_l_gbii63	fra_air_mar	France	unit	bomber	Groupe de bombardement II/63		Marrakech	31.610	-8.040	Potez 540	12		1939-09-01	fra_mar	nafziger,ours	high	
+fra_l_aof		France	unit	mixed	Air Force of French West Africa		Thiès	14.790	-16.950	Potez 25 TOE, Bloch 120, Potez 540	30		1939-09-01	fra_aof	memory,ours	low	Thiès, Bamako, Gao
+fra_l_aef		France	unit	mixed	Flights of French Equatorial Africa		Fort-Lamy	12.130	15.030	Potez 25 TOE, Potez 29	10		1939-09-01	fra_aef	memory,ours	low	
+fra_l_dji		France	unit	mixed	Flights of Djibouti		Djibouti	11.550	43.160	Potez 25 TOE, Potez 631, Dewoitine 338	12		1939-09-01	fra_dji	enwiki,memory,ours	low	
+ita_air_lib		Italy	command	command	Air Force of Libya	Felice Porro	Tripoli	32.890	13.190				1939-09-01	ita_asi	itwiki	medium	Became the 5th Air Fleet on 25 July 1940, with some 300 aircraft; Porro commanded then. Bases here are those of June 1940
+ita_l_g13	ita_air_lib	Italy	unit	fighter	13th Fighter Group, 2nd Wing		Castel Benito	32.670	13.160	CR.32	26	16	1939-09-01		itwiki,curami,ours	medium	Strength by the rule of data/oob/air_units.tsv
+ita_l_g8	ita_air_lib	Italy	unit	fighter	8th Fighter Group, 2nd Wing		Tobruk T2	31.970	23.930	CR.32	26	16	1939-09-01		itwiki,curami,ours	medium	
+ita_l_w14	ita_air_lib	Italy	unit	bomber	14th Bomber Wing		El Adem	31.860	23.910	SM.81	32	20	1939-09-01		itwiki,curami,ours	medium	Two groups
+ita_l_w15	ita_air_lib	Italy	unit	bomber	15th Bomber Wing		Tarhuna	32.430	13.630	SM.81	32	20	1939-09-01		itwiki,curami,ours	medium	Two groups; SM.79 by June 1940
+ita_l_w50	ita_air_lib	Italy	unit	attack	50th Attack Wing		Sorman	32.760	12.570	Ba.65	32	18	1939-09-01		itwiki,curami,ours	medium	With some Ca.310
+ita_l_lobs	ita_air_lib	Italy	unit	observation	Four observation squadrons		Mellaha	32.890	13.280	Ro.37	30	18	1939-09-01	ita_asi	itwiki,curami,ours	medium	64th and 73rd Groups; half of them at El Adem and Tobruk
+ita_l_sah	ita_air_lib	Italy	unit	observation	Saharan aviation		Hon	29.110	15.970	Ca.309	24	15	1939-09-01	ita_sah	itwiki,ours	medium	33 aircraft in June 1940
+ita_l_sea	ita_air_lib	Italy	unit	maritime reconnaissance	143rd Squadron		Menelao, Gulf of Bomba	32.450	23.120	Z.501	6	4	1939-09-01		itwiki	medium	As in June 1940
+ita_air_aoi		Italy	command	command	Air Force of Italian East Africa	Gennaro Tedeschini Lalli	Addis Ababa	8.980	38.800				1939-09-01	ita_aoi	itwiki	high	Pietro Pinna from December 1939
+ita_l_aoi_b	ita_air_aoi	Italy	unit	bomber	Bomber groups of East Africa		Diredawa	9.620	41.850	Ca.133	80	45	1939-09-01		enwiki,ours	low	In June 1940 six squadrons of Ca.133, seven of SM.81, two of SM.79, six aircraft each, and reserves; how they lay in September 1939 was not found. SM.81 below
+ita_l_aoi_s	ita_air_aoi	Italy	unit	bomber	SM.81 groups of East Africa		Asmara	15.290	38.910	SM.81	45	28	1939-09-01		enwiki,ours	low	
+ita_l_aoi_f	ita_air_aoi	Italy	unit	fighter	Fighter squadrons of East Africa		Addis Ababa	8.980	38.800	CR.32	18	12	1939-09-01		enwiki,ours	low	Two squadrons; two more with CR.42 by June 1940
+ita_l_aoi_r	ita_air_aoi	Italy	unit	observation	Observation squadron of East Africa		Addis Ababa	8.980	38.800	Ro.37	9	6	1939-09-01		enwiki,ours	low	

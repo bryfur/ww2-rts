@@ -41,6 +41,11 @@ bool Campaign::idles(int h) const {
     const Hq& q = hqs[size_t(h)];
     return q.nation == player && q.level <= 2 && !q.runs && q.leave != Hq::ByStaff && q.leave != Hq::ByCourse;
 }
+bool Campaign::ordered(int h) const {
+    if (!waits || h < 0) return false;
+    const Hq& q = hqs[size_t(h)];
+    return q.nation == player && !q.runs && q.leave == Hq::ByCourse && (q.chosen.plan == Hq::Drive || q.chosen.plan == Hq::Trap || q.chosen.plan == Hq::Broad);
+}
 bool Campaign::rests(int h) const {
     if (!waits || h < 0) return false;
     for (int k = h, n = 0; k >= 0 && n < 8 && hqs[size_t(k)].level < 2; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return idles(k);

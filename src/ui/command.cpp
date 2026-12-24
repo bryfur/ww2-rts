@@ -152,6 +152,8 @@ bool Ui::sign(app::Game& g) {
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
     news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins when war breaks out." : ""), 0, 1, true, b.at});
+    did("order");
+    if (c.hqs[size_t(h)].order.stance == Stance::Attack) did("attack");
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -379,6 +381,13 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; c.waits && q.nation == g.nation && q.leave == Hq::ByCourse && !q.held && q.chosen.objective >= 0 && int(h) != open && !(ask_ && askAt_ == int(h)) && !pencils_.count(int(h))) {
             Directive d;
             d.stance = Stance::Attack, d.objective = q.chosen.objective, drawDirective(p, g, int(h), d, 1, c.war(g.nation));
+        }
+        // And how it gets on, at the head of each arrow of his.
+        if (dist < 1.3e6) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse) && !(ask_ && askAt_ == int(h))) {
+            const March m = advance(g, int(h));
+            if (m.line.empty() || m.goal < 0) continue;
+            const Pixel k = p.at(spot(g, m.goal));
+            if (k.ok) label(p, {{k.x, k.y - 26 * p.s, true}, {k.x, k.y + 34 * p.s, true}, {k.x + 60 * p.s, k.y - 10 * p.s, true}}, m.brief.empty() ? m.line : m.brief, m.stuck ? kRed : kBlue, dist < 700e3);
         }
         if (open >= 0 && course_ >= 0 && courseOf_ == open) {   // the option looked at: one arrow for each corps
             for (auto& a : courseCopy_.arrows) {

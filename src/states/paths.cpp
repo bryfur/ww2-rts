@@ -29,7 +29,7 @@ bool States::soundPaths() const {
     bool ok = walks_.size() == data->paths.size() && strides_.size() == data->steps.size();
     for (int8_t c : course_) ok &= c >= -1 && c < int(data->paths.size());
     for (auto& w : stakes_) ok &= w.of >= 0 && w.of < n && w.what >= 0 && size_t(w.what) < data->questions.size();
-    for (auto& w : urges_) ok &= w.of >= 0 && w.of < n && w.what >= 0 && size_t(w.what) < data->acts.size();
+    for (auto& w : urges_) ok &= w.of >= 0 && w.of < n && w.what >= -1 && (w.what < 0 || size_t(w.what) < data->acts.size());
     for (auto& w : favours_) ok &= w.of >= 0 && w.of < n && w.to >= -1 && w.to < n;
     return ok;
 }

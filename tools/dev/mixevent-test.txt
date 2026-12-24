@@ -1,0 +1,10 @@
+# start: --country Poland
+# The music of a great event, with ENVS="WW2_HEAR=FILE.wav": the front page comes, what plays goes out, "It is war" begins; the page is put away, and it goes on more softly.
+wait 1
+go
+until 6:00
+expect war held: Germany invades Poland
+wait 9
+click @story:on
+wait 8
+shot mixevent

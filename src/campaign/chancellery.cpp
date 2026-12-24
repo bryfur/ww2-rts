@@ -547,6 +547,13 @@ std::vector<Could> could(const Campaign& c) {
         x.price = "It answers in two days with a day and a place, or says why not. It may want us to attack too. After that we cannot ask again for four weeks.";
         out.push_back(std::move(x));
     }
+    if (c.mayExercise()) {
+        Could x;
+        x.id = "drill:0", x.days = 35, x.title = "Hold manoeuvres", x.point = true;
+        x.text = "Choose a place. The nearest divisions, six at most, come there by rail and on foot, train together for three weeks and go home again. Each division goes once in ten months.";
+        x.price = "They fight some 5 % better afterwards and use up shells. A neighbour within 80 km takes note. If war breaks out meanwhile, they are far from their depots.";
+        out.push_back(std::move(x));
+    }
     for (int r : k.s.may()) {
         const auto& a = k.d.acts[size_t(r)];
         const int days = k.s.leadOf(r);
@@ -578,6 +585,10 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
     }
     if (what == "step") return c.cabinets.states.begin(d.step(of)) || no("It is no longer possible: something it depends on has changed.");
     if (what == "leave") return c.cabinets.states.leave(d.path(of)) || no("We are not on that path.");
+    if (what == "drill") {                                      // "drill:0:SQUARE"
+        const size_t second = of.find(':');
+        return second == std::string::npos ? no("Choose a place in our country.") : c.exercise(std::atoi(of.c_str() + second + 1), why);
+    }
     if (what == "do") return c.cabinets.states.undertake(d.row(of)) || no("It is no longer possible: something it depends on has changed.");
     const int q = d.question(of);
     return (q >= 0 && c.cabinets.states.step(q, what == "mobilise" ? 4 : 3)) || no("The crisis is over, or the men have been called up already.");

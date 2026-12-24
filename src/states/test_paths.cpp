@@ -60,7 +60,7 @@ int main(int argc, char** argv) {
                     Rough v = w;
                     Bytes b;
                     w.states.visitPaths(b), b.reading = true;
-                    v.states.forgetPaths(), v.states.visitPaths(b);
+                    v.states.forgetPaths(), v.states.visitPaths(b, true);
                     Bytes again;
                     v.states.visitPaths(again);
                     bad += !b.ok || b.at != b.all.size() || !v.states.soundPaths() || again.all != b.all;

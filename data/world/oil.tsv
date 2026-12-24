@@ -1,0 +1,30 @@
+# Oil of the Near East, 1939: fields, pipes, refineries, stations. points: lon lat. tons_1938: tonnes brought up or worked up in 1938. capacity: tonnes a year.
+kind	name	points	land	owner	tons_1938	capacity	note	source	confidence
+field	Kirkuk (Baba Gurgur)	44.32 35.53	IQ	Iraq Petroleum Company: British, French, American, Dutch shares	4298000	4000000	Held down to what the pipes carry	enwiki: Kirkuk–Haifa oil pipeline (32,643,000 barrels), Iraq Petroleum Company	high
+pipeline	Kirkuk - Haditha (two pipes)	44.32 35.53;43.40 35.05;42.35 34.13	IQ	Iraq Petroleum Company		4000000	Opened in January 1935	enwiki: Kirkuk–Haifa oil pipeline	high
+pipeline	Haditha - Haifa	42.35 34.13;41.10 33.40;39.90 32.95;38.80 32.55;37.10 32.20;36.21 32.34;35.57 32.63;35.00 32.82	PAL	Iraq Petroleum Company		2000000	British branch, by H1 to H5; bands of the Arab rising set it on fire night after night from 1936 on	enwiki: Kirkuk–Haifa oil pipeline; memory	medium
+pipeline	Haditha - Tripoli	42.35 34.13;40.95 34.30;39.70 34.30;38.60 34.30;37.30 34.55;36.40 34.65;35.85 34.45	LEB	Iraq Petroleum Company		2000000	French branch, by T1 to T4; shut in June 1940	enwiki: Kirkuk–Haifa oil pipeline; memory	medium
+station	K3 Haditha	42.35 34.13	IQ	Iraq Petroleum Company			Where the two branches part	enwiki: Kirkuk–Haifa oil pipeline	high
+station	H3	39.73 32.93	IQ	Iraq Petroleum Company			With an airfield	memory	medium
+station	H4	38.20 32.54	TRJ	Iraq Petroleum Company			With an airfield	memory	medium
+station	H5	37.15 32.16	TRJ	Iraq Petroleum Company			With an airfield	memory	medium
+station	T3	38.73 34.53	SYR	Iraq Petroleum Company			Near Palmyra	memory	medium
+refinery	Haifa	35.04 32.80	PAL	Consolidated Refineries: Anglo-Iranian and Shell		1000000	Finished in 1939; four times as much by 1944	enwiki: Anglo-Persian Oil Company; memory (capacity)	medium
+refinery	Tripoli (Lebanon)	35.88 34.47	LEB	Iraq Petroleum Company		150000	Built in haste from 1940 on	memory	low
+field	Khanaqin (Naft Khana)	45.42 34.05	IQ	Khanaqin Oil Company (Anglo-Iranian)	100000		With the refinery of Alwand for Iraq's own need	memory	medium
+field	Masjid-i-Suleiman	49.28 31.94	IR	Anglo-Iranian Oil Company, half of it Britain's state	4500000			memory,ours (share)	medium
+field	Haft Kel	49.53 31.44	IR	Anglo-Iranian Oil Company	5500000			memory,ours (share)	medium
+field	Gach Saran	50.80 30.36	IR	Anglo-Iranian Oil Company	250000		Pipe laid in 1939 and 1940	memory,ours	low
+field	Naft-i-Shah	45.49 34.03	IR	Anglo-Iranian Oil Company	100000		For Kermanshah's refinery	memory	medium
+pipeline	Fields - Abadan	49.28 31.94;48.67 31.32;48.30 30.34	IR	Anglo-Iranian Oil Company		10000000		memory	medium
+refinery	Abadan	48.28 30.35	IR	Anglo-Iranian Oil Company	9500000	10000000	Among the greatest in the world	memory	medium
+refinery	Kermanshah	47.10 34.35	IR	Anglo-Iranian Oil Company	90000	100000		memory	medium
+field	Ras Gharib	33.08 28.36	EG	Anglo-Egyptian Oilfields (Shell)	180000		Found in 1938	memory	medium
+field	Hurghada	33.77 27.26	EG	Anglo-Egyptian Oilfields (Shell)	45000			memory	medium
+refinery	Suez	32.55 29.96	EG	Shell; the Egyptian state	230000	900000		memory	medium
+field	Bahrain (Awali)	50.55 26.03	BAH	Bahrain Petroleum Company: American, registered in Canada	1130000		8,298,000 barrels; found on 31 May 1932	enwiki: Bahrain Petroleum Company	high
+refinery	Bahrain (Sitra)	50.62 26.12	BAH	Bahrain Petroleum Company	1100000	1700000	Since 1936; works up Saudi oil too	enwiki: Bahrain Petroleum Company; memory (tonnes)	medium
+field	Dammam	50.13 26.31	SA	California Arabian Standard Oil	67000		Found on 3 March 1938; some 520,000 tonnes in 1939	enwiki: Dammam No. 7; memory (tonnes)	medium
+station	Ras Tanura	50.16 26.64	SA	California Arabian Standard Oil			First tanker on 1 May 1939	memory	medium
+field	Burgan	47.98 28.95	KUW	Kuwait Oil Company	0		Found in February 1938, shut in until 1946	enwiki: Burgan field	high
+field	Qaiyara	43.29 35.80	IQ	Mosul Petroleum Company	0		Heavy, full of sulphur, not worked	memory	medium

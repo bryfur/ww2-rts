@@ -804,6 +804,7 @@ void Campaign::drill(int i) {
             // Supporting aircraft count, and a town is not stormed when it can be starved.
             if (int s = side(u.nation); s >= 0) odds *= 1 + float(zones_[size_t(zoneOf(c))].support[s]) / 150;
             float need = float(nation.boldness) / 100;
+            if (attacking && ((u.goes && u.nation == player) || ordered(staff))) need = std::min(need, float(kSigned) / 100);        // he has seen the odds, and has said go
             if (!attacking) need *= wary(u.hq) * (u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f);
             if (u.cut) need *= 0.6f;
             if (stronghold(c)) {
@@ -846,7 +847,7 @@ void Campaign::drill(int i) {
         return;
     }
     // Infantry facing an enemy it cannot beat waits for its neighbours instead of filing past him, for a day at most.
-    if (attacking && !told && !t.motorised && hostileNear(u.cell, u.nation) && u.dug < 110 && !u.cut) { u.path.clear(), u.reason = Reason::Neighbours; return; }
+    if (attacking && !told && !t.motorised && hostileNear(u.cell, u.nation) && u.dug < 110 && !u.cut) { u.path.clear(); if (u.reason == Reason::None) u.reason = Reason::Neighbours; return; }
     if (!u.path.empty() && hour % 12 != i % 12) return;
     const int wanted = u.target;
     const bool found = route(u, u.target, attacking ? t.motorised || told || u.cut > 0 : true);        // the player named a place, not whoever stands on the way there

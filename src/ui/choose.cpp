@@ -219,6 +219,11 @@ static const Face* faceOf(const std::string& country, int day) {
     return nullptr;
 }
 bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
+std::vector<std::string> Ui::askedOf(const std::string& country, int day) {
+    std::vector<std::string> out;
+    if (const Face* f = faceOf(country, day)) for (auto& a : f->ask) if (!a.empty()) out.push_back(a);
+    return out;
+}
 // The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
 bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const Campaign& c = *g.war;
@@ -274,6 +279,7 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
 // And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
 void Ui::firstAway(app::Game& g, std::string id) {
     aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    stepsBegin(g);
     if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
     sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first

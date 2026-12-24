@@ -31,6 +31,18 @@ Tab-separated: id, from, until (days on which it is offered; until is the first 
 Written in `Book::offers`, the same for everybody, each once; days and numbers are ours. A town of ours the enemy took in the last week: win it back in seven days. An enemy on our own ground within 24 km of a town of ours of 50,000:
 hold it for seven days (from the fourth day of a war). Two or more divisions of the enemy cut off for a day, and seen: close the pocket in ten days, and nobody gets away. Divisions of ours cut off for a day: reach them in five.
 
+For every country, at any time (24 December 2026; days and numbers are ours):
+
+| Id | Offered when | Reached when |
+|---|---|---|
+| `take:CELL` | at war: the next town of theirs within 64 km of our front, and the greatest within 200 km | it is ours in 14 days and a day and a half for each 8 km |
+| `keep:DAY` | at war, no town of ours lost | none is lost until the end of the second month from now |
+| `peace:DAY` | at peace | still so at the end of the year |
+| `armed:PERCENT:DAY` | at peace, below 83 % | the divisions have 12 % more of their guns and tanks half a year later |
+| `drill:12:DAY` | at peace, eight divisions in barracks | twelve have been to manoeuvres by the end of the year |
+
+When one is decided its paper leads to the next. A running one that has a place has a small sign over it on the map. The long aims of a country with their steps are another page ("Paths").
+
 ## To add one
 1. Write its line in `data/countries/<ID>/aims.tsv` (a new country: copy the head of FR's file; nothing else has to know of it). `from` and `until` also choose the start: a line is only read when the day the war begins lies between
    them. Names of towns are those on the map ("Warszawa"), of armies those of `data/oob` (`pol_a_pom`), of countries those of `Nation::name` with underscores. A title has about 40 letters of room.

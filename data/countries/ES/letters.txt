@@ -358,7 +358,7 @@ writer The British Ambassador
 title Cardiff and Bilbao
 need war:GB-DE, !war:ES, !beaten:GB, trains:ES-93|bread:ES-78
 weight 45
-again 11
+again 8
 text For seventy years ships brought coal from Cardiff to Bilbao and went home with ore: a million tonnes a year before our war, an eighth of it now. British furnaces want the ore, and our engines the coal.
 text The Ambassador can find the ships. He would like to hear that nobody else gets that ore.
 source INE43; HANSARD_ES41
@@ -399,6 +399,55 @@ stands
 costs We have some practice in this.
 gives alarm GB 2;goods grain 8 in 60d
 told Spain studies the list of the German companies
+
+letter es_press
+from GB
+writer The British Ambassador
+title What our newspapers write
+need war:GB-DE, !war:ES, !beaten:GB
+weight 43
+more 8 wary:GB-ES-20
+again 11
+text The Ambassador has laid a week of our newspapers on the desk, one on top of the other. London loses in every one of them. The press attaché of the German Embassy, he says, is the best-informed editor in Madrid.
+text He does not ask for praise. He asks whether people who eat British wheat might once read where it comes from.
+source LAZAR; HANSARD_ES41
+answer Print it, on page one
+costs It stands there for a day. The German attaché cancels his lunch.
+gives goods grain 12 in 40d;alarm GB -5;alarm DE 4
+told Spanish newspapers write where the wheat comes from
+answer Print it, on page seven
+stands
+costs Below the football. He finds it all the same.
+gives alarm GB -1
+told Spanish newspapers mention British wheat
+answer The press of Spain is free
+costs Both of them laugh. He stops first.
+gives alarm GB 4;alarm DE -3;will 1
+told Spain tells London that its newspapers write what they like
+
+letter es_riot
+from GB
+writer The British Ambassador
+title Stones at the Embassy
+need war:GB-DE, war:DE-SU, !war:ES, !beaten:GB
+weight 83
+days 6
+text Three or four hundred young men in the shirts of the Falange have broken the windows of the British Embassy. They had come from a speech about Russia. The German photographers stood ready before the first of them arrived.
+text The Ambassador has not come himself. He has sent a list of the panes, by floors, and a question: whether what is done in the street is what is meant in the ministry.
+source PAPERSPAST41
+answer Apologise, and pay for the glass
+costs The Foreign Minister goes there himself, on foot. The party calls it a disgrace.
+gives alarm GB -6;alarm DE 3;will -2
+told Spain apologises for the attack on the British Embassy
+answer Ask the German Ambassador about his photographers
+costs He has never seen them, he says. London hears that we have asked.
+gives alarm GB -4;alarm DE 5;will 1
+told Spain asks Berlin why its photographers came first
+answer Young people are like that
+stands
+costs He writes to London that they are like that when they are told to be.
+gives alarm GB 5;alarm DE -2
+told Spain regrets some broken windows
 
 # ==== Paris, as long as it holds
 letter es_phosphate
@@ -577,7 +626,7 @@ letter es_argentina
 from Argentina
 writer The Argentine Ambassador
 title Wheat for ships
-need !war:ES, bread:ES-82
+need !war:ES, bread:ES-88
 weight 46
 more 12 bread:ES-72
 again 12
@@ -788,6 +837,32 @@ costs Whoever governs in Rabat would like to have a quiet border, and has someth
 gives goods grain 12 in 30d;alarm FR -4;alarm DE 2;will -1
 told Spain and French Morocco agree on a quiet border, and on wheat
 
+letter es_steamer
+from ES
+writer The Minister of Industry and Commerce
+title A steamer with a painted flag
+place -9.30 43.20 Cape Villano
+sign ship
+need war:DE-GB, !war:ES
+weight 58
+days 10
+text Six miles off Cape Villano a Spanish steamer has broken in two and gone down. Our flag was painted on both her sides, as high as a house, and lit. Of twenty-nine men seven are alive.
+text They have seen what did it before it dived. There is only one country whose submarines hunt here, and it calls itself our friend.
+source UBOAT53: the Banderas, sunk by U 53 on 18 February 1940
+answer Complain in Berlin, and in the newspapers
+costs Berlin regrets, and asks whether the lamp was really burning.
+gives alarm DE 4;alarm GB -4;will 2
+told Spain complains aloud of a steamer that a German submarine has sunk
+answer Ask Berlin, and wait for what it says
+stands
+costs The answer takes six weeks and has no signature.
+gives alarm DE 1;will -1
+told Spain asks Berlin about a steamer that has been sunk
+answer Say that it was a mine
+costs The seven are asked to remember a mine. In Bilbao everybody knows what they had said before.
+gives alarm DE -4;alarm GB 2;will -3
+told A Spanish steamer has struck a mine, says Spain
+
 # ==== The winter after: the question that comes back, and two things that nobody has signed
 letter es_passage
 from DE
@@ -796,6 +871,7 @@ title Twenty days to the Rock
 need stands:DE-ES, beaten:FR, war:DE-GB, !war:ES, !losing:DE, season:11-12|season:1-3
 weight 82
 days 10
+again 3
 text A German corps lies between Bordeaux and the Bidasoa and practises on a hill that has the shape of Gibraltar. An admiral has come to Madrid and names a day. On that day it would cross our border.
 text Hitler has written himself. He speaks of the two of us and of history, and says that our wheat will not come from London in the end. He does not say from where it will come.
 source AVALON_ES nos. 11, 12; WP_ESWW2

@@ -234,6 +234,8 @@ struct Desk {
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value); break;
             case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name; break;
             case E::Send: s.country = d.powers[size_t(e.a)].name, s.text = std::to_string(e.value) + " more divisions for it"; break;
+            case E::War: s.country = name(e.a), s.text = "at war with us", s.good = false; break;
+            case E::Done: if (const auto& row = d.acts[size_t(e.a)]; row.what == states::Row::Join) s.country = name(row.about[0]), s.text = "at war with us, and whoever stands by it", s.good = false; break;
             case E::Works: s.country = d.powers[size_t(e.a)].name, s.text = "field works at its border"; break;
             case E::Goods: {
                 int all = 0;
@@ -372,7 +374,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
         const bool waits_ = std::any_of(r.middle.begin(), r.middle.end(), [](auto& e) { return e.kind == states::Effect::Wait || e.kind == states::Effect::Instead; });
         m.answers = {claims ? Memo::Answer{first, yes, {}} : k.answer(first, "It is done on " + on(a.due) + ".", r.effects),
             between ? k.answer(word, waits_ ? "" : "It is done in this way on " + on(a.due) + ".", r.middle) : Memo::Answer{word, "The question returns in three months. " + waits(), {}},
-            r.refuse.empty() ? Memo::Answer{none, no, {}} : k.answer(none, "It is not done, and the question does not return.", r.refuse)};
+            r.refuse.empty() ? Memo::Answer{none, no, {}} : k.answer(none, std::any_of(r.refuse.begin(), r.refuse.end(), [](auto& e) { return e.kind == states::Effect::War || e.kind == states::Effect::Done; }) ? "Tomorrow morning." : "It is not done, and the question does not return.", r.refuse)};
         // What the deed itself does to the trust of others, and what a claim of ours does before anybody has answered.
         k.judged(r.id, m.answers[0].signs);
         if (claims) for (int q : r.about) k.judged((k.d.questions[size_t(q)].form == states::Question::March ? "march:" : "demand:") + k.d.questions[size_t(q)].id, m.answers[0].signs);

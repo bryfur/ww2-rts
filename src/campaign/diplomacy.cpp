@@ -162,12 +162,19 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (l.empty() && !gone) l.push_back({"We have no treaties and no quarrels.", 0, true});
         part("Attitude", l);
     } else {                                                    // his own country, as the others see it
-        std::vector<std::string> for_, wary;
+        std::vector<std::pair<int, std::vector<int>>> for_;      // against whom, and who would fight for us
         std::vector<std::pair<int, int>> order;
-        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { for (auto [t, by] : s.fightsFor(o)) if (t == p) for_.push_back(s.the(o) + " against " + s.the(by)); order.push_back({s.regard(o, p), o}); }
+        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { for (auto [t, by] : s.fightsFor(o)) if (t == p) { auto it = std::find_if(for_.begin(), for_.end(), [&](auto& q) { return q.first == by; }); if (it == for_.end()) for_.push_back({by, {o}}); else it->second.push_back(o); } order.push_back({s.regard(o, p), o}); }
         std::stable_sort(order.begin(), order.end());
         std::vector<Line> l;
-        l.push_back({for_.empty() ? "Our embassies know of nobody who would fight for us today." : "Our embassies believe that " + listed(for_) + " would fight for us.", for_.empty() ? -1 : 1});
+        if (for_.empty()) l.push_back({"Our embassies know of nobody who would fight for us today.", -1});
+        for (auto& [by, who] : for_) {
+            std::vector<std::string> names;
+            Line f;
+            for (int o : who) names.push_back(s.the(o)), f.lands.push_back(d.powers[size_t(o)].name);
+            f.text = "Our embassies believe that " + listed(names) + " would fight for us" + (by >= 0 ? " against " + s.the(by) : "") + ".", f.tone = 1, f.against = by >= 0 ? d.powers[size_t(by)].name : "";
+            l.push_back(std::move(f));
+        }
         for (auto [size, o] : order) if (size <= -100 && l.size() < 4) if (const auto k = s.regards(o, p); !k.empty()) for (auto& x : k) if (x.weight < 0) { l.push_back({upper(s.the(o)) + ": " + x.text + ".", -1}); break; }
         part("Support", l);
     }

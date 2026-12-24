@@ -214,7 +214,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
                 const size_t fit = size_t(std::max(1.0f, (e - col - 10 * s - from - tail) / (21 * s)));
                 for (size_t i = 0; i < line.lands.size(); i += fit) {
                     const size_t to = std::min(line.lands.size(), i + fit);
-                    rows.push_back({first ? q.head : "", i ? "" : line.lead, 0, 21 * s, -5, "", kInk, {line.lands.begin() + long(i), line.lands.begin() + long(to)}, to == line.lands.size() ? line.against : ""}), first = false;
+                    rows.push_back({first ? q.head : "", i ? "" : line.lead, 0, 21 * s, -5, line.lands.size() > fit ? "flags" : "", kInk, {line.lands.begin() + long(i), line.lands.begin() + long(to)}, to == line.lands.size() ? line.against : ""}), first = false;
                 }
             }
             if (rows.size() > before) rows.back().high += 8 * s;
@@ -242,7 +242,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     }
     // In one sentence how we stand, unless the reasons stand below.
     const bool told = own || std::any_of(page.parts.begin(), page.parts.end(), [](auto& q) { return q.head == "Attitude" && std::any_of(q.lines.begin(), q.lines.end(), [](auto& t) { return t.tone != 0; }); });
-    const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : told ? std::vector<std::string>{} : p.lines(page.tie.why + ".", 13, e - x);
+    const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : told || page.tie.why.empty() ? std::vector<std::string>{} : p.lines(page.tie.why + ".", 13, e - x);
     std::vector<Figure> army;
     if (!one && page.divisions > 0) {
         army.push_back({std::to_string(page.divisions), own || page.found < 0 ? "divisions and brigades" : "divisions, we reckon"});
@@ -296,7 +296,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             const float tail = r.against.empty() ? 0 : broad("against", 13) + 29 * s + broad(r.against, 13);
             float names = 0;
             for (auto& name : r.lands) names += 29 * s + broad(name, 13);
-            const bool named = at + names + tail <= e;
+            const bool named = r.small.empty() && at + names + tail <= e;          // over two lines the flags alone
             auto flag = [&](const std::string& name, bool word) {
                 p.emblem(at + 8 * s, y + 9.5f * s, 7.5f * s, name);
                 if (over({at - 2 * s, y - s, at + 18 * s, y + 20 * s})) hint_ = name;

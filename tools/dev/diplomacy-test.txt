@@ -32,3 +32,8 @@ shot diplomacy6
 click @land:deal:3*
 wait 0.4
 shot diplomacy7
+click @land:back
+wait 0.2
+click @country:France
+wait 0.6
+shot diplomacy8

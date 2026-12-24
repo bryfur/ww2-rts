@@ -100,6 +100,13 @@ def main():
         d = d * cell / 1000
         over = nd.gaussian_filter(level[ij[0], ij[1]], 14) - nd.gaussian_filter(h, 2) - 0.07 * d - 0.0022 * d * d
         near = d < 34
+        for r in table("rivers_dated.tsv"):
+            if r["what"] == "dyke" and r["from"] == first:
+                l = np.array([fwd.transform(*map(float, v.split())) for v in r["points"].split(";")])
+                for u, v in zip(l, l[1:]):
+                    for t in np.linspace(0, 1, int(math.dist(u, v) / cell) * 2 + 2):
+                        j, i = at(u + (v - u) * t)
+                        near[max(0, j - 1):j + 2, max(0, i - 1):i + 2] = False
         rank = np.sort(over[near & (c != B.WATER)])[::-1]
         km2 = cell * cell / 1e6
         wet, marsh = rank[int(WATER / km2)], rank[int((WATER + MARSH) / km2)]

@@ -135,7 +135,7 @@ int main(int argc, char** argv) {
         auto& t = a.affairs.treaties.back();
         const bool was = !t.armistice && t.broke < 0 && t.cost[a.cabinets.power[de]] >= 200;
         t.day -= 700;
-        for (auto& u : a.units) if (u.nation == fr) u.men = u.men * 3 / 10;
+        for (size_t i = 0; i < a.units.size(); ++i) if (auto& u = a.units[i]; u.nation == fr && i % 8) u.men = 0, u.state = State::Disbanded;
         a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
         days(a, 9);
         const auto& now = a.affairs.treaties.back();

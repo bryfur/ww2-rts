@@ -218,7 +218,9 @@ void Campaign::govern() {
         case states::What::March:                               // where the other fights it is one deed, and the war tells it
             if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
             break;
-        case states::What::Protest: note(ours ? 1 : 0); break;
+        case states::What::Protest:                             // what is resolved this morning is done before the next dawn: nobody protests against it a day before. The war itself is the news
+            if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && a.question >= 0 && w.question == a.question; })) note(ours ? 1 : 0);
+            break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
         case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;
         case states::What::General: callUp(by, std::max(0, waves_ - 1)), note(ours ? 3 : 1); break;

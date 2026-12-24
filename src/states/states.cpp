@@ -1281,10 +1281,12 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     return t;
 }
 std::string States::words(int p, const Speech& t) const {
-    if (p != player) return The(p) + t.does + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
+    // What follows is why it does no more than that: "The United States protests: its own land is not at stake" gave the reason for the wrong half.
+    const std::string more = t.does == " protests" && !t.why.empty() ? p != player ? " and does no more" : " and do no more" : "";
+    if (p != player) return The(p) + t.does + more + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
     std::vector<std::string> why;
     for (auto& w : t.why) why.push_back(phrase::our(w));
-    return "We" + phrase::ours(t.does) + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
+    return "We" + phrase::ours(t.does) + more + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
 }
 static std::string points(int tenths) { const int a = std::abs(tenths); return std::string(tenths < 0 ? "-" : "") + std::to_string(a / 10) + (a % 10 ? "." + std::to_string(a % 10) : ""); }
 std::string States::why(int p, int q) const {

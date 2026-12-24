@@ -270,7 +270,9 @@ void Campaign::hearsOfThem() {
         if (!heard) continue;
         const bool first = k.seen < 0 && k.seenAt < 0;
         k.seen = seats_[h], k.seenAt = hour;
-        if (!first && k.seen >= 0 && war(player) && hqs[h].level > 1 && enemies(player, hqs[h].nation)) say(Event::Person, hqs[h].nation, hqs[h].cell, 1, titled(k.seen) + " now commands " + the(brief(hqs[h].name))).hq = int(h);
+        // Whose army it is, for "General Headquarters" has everybody; and of one that has laid down its arms this morning nobody asks who leads it.
+        const std::string whose = adjective(hqs[h].nation) + " ", what = brief(hqs[h].name);
+        if (!first && k.seen >= 0 && war(player) && hqs[h].level > 1 && enemies(player, hqs[h].nation) && !nations[hqs[h].nation].fallen) say(Event::Person, hqs[h].nation, hqs[h].cell, 1, titled(k.seen) + " now commands the " + (what.starts_with(whose) ? "" : whose) + what).hq = int(h);
     }
 }
 

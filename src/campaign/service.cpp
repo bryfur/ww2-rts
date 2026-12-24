@@ -160,7 +160,7 @@ void Campaign::ciphers() {
                 break;
             }
         }
-        if (k.reads >= 50 && was < 50) { k.since = hour; if (his) whispers(k.by, seat(k.of), 2, "Our codebreakers have read their first " + adjective(k.of) + " messages. Nobody outside " + city(k.by) + " may hear of it", k.of); }
+        if (k.reads >= 50 && was < 50) { k.since = hour; if (his) whispers(k.by, seat(k.of), 2, "Our codebreakers " + (k.dark >= 0 ? "read " + adjective(k.of) + " messages again" : "have read their first " + adjective(k.of) + " messages") + ". Nobody outside " + city(k.by) + " may hear of it", k.of); }
         if (k.reads < 30) k.since = -1;
         // He is afraid of the one he reads, and somebody has given him his word against that one. Such a secret goes to those who have codebreakers of their own and can use it: Berlin told Bratislava.
         if (!cabinets || k.reads < 60 || cabinets.power[k.by] < 0 || cabinets.power[k.of] < 0 || (cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) < kExpects && !enemies(k.by, k.of))) continue;

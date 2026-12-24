@@ -148,8 +148,10 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
         p.title(x, y0 + 44 * s, "Economy", 32), p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
         p.sign(x, y0 + 100 * s, "The ministries of " + the(g.war->nations[g.nation].name) + " run its war economy. You command its forces.", 15);
         float y = y0 + 130 * s;
-        for (auto& t : p.lines("Divisions that are at rest and in supply receive a steady flow of new men, but no new tanks, guns or aircraft. Shells and fuel reach them as far as roads and railways can carry.", 13.5f, 760 * s)) p.sign(x, y, t, 13.5f, kFaint), y += 19 * s;
-        if (const auto lies = g.war->inStore(g.nation); !lies.empty()) {
+        const auto lies = g.war->inStore(g.nation);
+        const char* const how = !lies.empty() ? "Whoever is at rest and in supply gets men and guns out of the depots, and what is left over is raised anew. Shells and bread reach them as far as roads and railways can carry." : "Divisions that are at rest and in supply receive a steady flow of new men, but no new tanks, guns or aircraft. Shells and fuel reach them as far as roads and railways can carry.";
+        for (auto& t : p.lines(how, 13.5f, 760 * s)) p.sign(x, y, t, 13.5f, kFaint), y += 19 * s;
+        if (!lies.empty()) {
             p.title(x, y += 26 * s, "Our depots", 22), y += 24 * s;
             for (auto& t : lies) { for (auto& q : p.lines(t, 14.5f, 760 * s)) p.sign(x, y, q, 14.5f), y += 20 * s; y += 5 * s; }
         }

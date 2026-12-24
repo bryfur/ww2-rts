@@ -390,7 +390,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         for (auto& h : c.splits) if (h.half[0] == e.nation && !h.runs() && h.over == e.hour / 24 && e.text.starts_with("The war in ")) {       // and it is over: one is left
             s.key = "within.over", s.shows = e.nation, s.whom = 0, s.facts.insert(h.won == 1 ? "other" : "state");
             s.known["victor"] = the(h.won == 1 ? h.name : std::string("government"));
-            s.known["long"] = say("%d", std::max(1, (h.over - h.since) / 30));
+            if (const int d = h.over - h.since; true) s.known["long"] = d < 60 ? d < 14 ? std::string("a week") : say("%d weeks", d / 7) : say("%d months", d / 30);
+            if (const auto* r = c.rowOf(h); r && r->regime) s.facts.insert("regime");
             break;
         }
         if (s.key.empty() && std::any_of(c.splits.begin(), c.splits.end(), [&](auto& h) { return (h.half[0] == e.nation || h.half[1] == e.nation) && (h.runs() || h.over == e.hour / 24); })) return false;         // the page of its end tells it

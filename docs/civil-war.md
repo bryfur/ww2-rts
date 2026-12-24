@@ -20,6 +20,8 @@ The row `coup` hangs on a step of Germany's path "The officers against Hitler" (
 
 All numbers of that row are ours: nobody knows who would have followed whom.
 
+Walked once by a Germany led by the computer (24 December 2026, seed 1, in a copy of the data in which the officers begin at once and cannot fail): Hitler is arrested on 5 October 1939, the war inside Germany goes to and fro over Frankfurt, Cracow and Breslau and ends after four weeks, on 2 November, when Munich and Königsberg have fallen. Germany then asks everybody for peace. Paris and London said no (32 points of favour stood against their mistrust, a young war and the first step that nobody likes); since both had said that their quarrel was with that government (from memory: Chamberlain on 4 September and 12 October 1939) the step now weighs 48, and on 5 November all seven sign. In the west Strasbourg fell on 12 October and was French again on the 14th. In history's data the way there takes weeks more and fails more often than not.
+
 ## How it is fought
 
 By the staffs that fight every war. What is special follows from the tables:

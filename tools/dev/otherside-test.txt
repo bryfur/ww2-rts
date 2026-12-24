@@ -42,3 +42,15 @@ key Escape
 wait 0.3
 click @menu:Save
 expect saved war
+key Escape
+wait 0.3
+click @hud:books
+wait 1
+shot otherside3
+click @build:away
+wait 0.3
+click @countries
+wait 1
+try @country:Nationalist_Spain
+wait 1
+shot otherside4

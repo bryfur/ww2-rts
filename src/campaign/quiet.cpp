@@ -390,10 +390,11 @@ void Campaign::finds(int h) {
     }
     // How many of them really stand opposite, every three weeks: patrols and prisoners tell when many have come, though not for what.
     int stand = 0;
+    const std::string since = dateOf(std::max(0, q.stoodAt) / kDay);       // three weeks ago at most: the day and the month say it
     for (auto& v : units) if (v.inField() && enemies(me, v.nation) && types[size_t(v.type)].kind != Type::Fortress && !types[size_t(v.type)].local) for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && ground->apart(u.cell, v.cell) <= 4 && faced(u)) { ++stand; break; }
     if (q.stoodAt < 0) q.stood = int16_t(stand), q.stoodAt = hour;
     else if (stand >= q.stood + 3 && stand * 2 >= q.stood * 3 && unit(h, 262) < 0.25f * float(k.nose) / 1000) {
-        say(Event::Line, me, q.cell, 2, q.name + ": the enemy is gathering opposite us. " + phrase::big(divisions(stand)) + " are within a day's march of our line; on " + dateOf(q.stoodAt / kDay) + " there " + (q.stood > 6 ? "were " + std::to_string(q.stood) : q.stood > 1 ? "were " + divisions(q.stood).substr(0, divisions(q.stood).find(' ')) : q.stood ? std::string("was one") : std::string("was none")) + ". We do not know why.", true).hq = h;
+        say(Event::Line, me, q.cell, 2, q.name + ": the enemy is gathering opposite us. " + phrase::big(divisions(stand)) + " are within a day's march of our line; on " + since.substr(0, since.rfind(' ')) + " there " + (q.stood == 1 ? "was" : "were") + " " + (!q.stood ? "none" : stand > 6 && q.stood > 1 ? std::to_string(q.stood) : divisions(q.stood).substr(0, divisions(q.stood).find(' '))) + ". We do not know why.", true).hq = h;
         q.stood = int16_t(stand), q.stoodAt = hour;
     } else if (hour - q.stoodAt >= 21 * kDay) q.stood = int16_t(stand), q.stoodAt = hour;
     if (k.nose < 450 || (q.shown >= 0 && hour < q.shown + 14 * kDay)) return;
@@ -504,7 +505,7 @@ void Campaign::raid(const Foray& f) {
         const bool won = unit(i, 241) < chances(u, f.cell, &v, f.big);
         const int lost = pay(u, std::max(1, draw(float(size) * (won ? 0.08f + 0.10f * unit(i, 242) : 0.22f + 0.22f * unit(i, 242)), i, 243)));
         if (!won && me != player && h >= 0) hqs[size_t(h)].bled += lost;        // its staff remembers what gained nothing: restraint.cpp
-        const int hurt = pay(v, std::min(v.men / 2, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.05f), i, 246))), taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0;
+        const int hurt = pay(v, std::min(v.men / 2, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.02f + 0.06f * unit(i, 245)), i, 246))), taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0;
         came[0] = taken, came[1] = hurt, came[2] = lost;
         v.men -= taken, v.toll += taken, nations[v.nation].prisoners += taken, v.raided = hour;
         u.nose = int16_t(std::min(1000, u.nose + 150)), u.weary = int16_t(std::clamp(u.weary + (won ? -15 : 30), 0, 900));

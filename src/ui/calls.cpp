@@ -96,7 +96,11 @@ void Ui::watchRun(app::Game& g) {
     for (; onNotes_ < notes_.size(); ++onNotes_) if (const Note& n = notes_[onNotes_]; (n.mark == 1 || n.mark == 2) && !n.text.starts_with("Enemy")) {
         if (wire_.empty() || wiredAt_ < time_ - 0.5) call(g, n.text, "", n.at);
         stopRun(g, n.text);
-        if (n.at.x != 0 || n.at.y != 0) watchMoment(g, {Moment::Coming, -1, n.text, n.at, -1, 0, 0, 0, 1}, true);
+        int who = -1;                                           // the middle of a battalion may be an empty wood: to the one of ours that stands nearest to it
+        double least = 1500;
+        for (size_t i = 0; i < g.now()->companies.size(); ++i) if (own(g, int(i)) && !g.now()->companies[i].gone()) if (const Spot q = where(g, int(i)); std::hypot(q.x - n.at.x, q.y - n.at.y) < least) least = std::hypot(q.x - n.at.x, q.y - n.at.y), who = int(i);
+        const Spot there = who >= 0 ? where(g, who) : n.at;
+        if (n.at.x != 0 || n.at.y != 0) watchMoment(g, {Moment::Coming, -1, n.text, there, who, 0, 0, 0, 1}, true);
         return;
     }
     int orders = 0, men = 0;

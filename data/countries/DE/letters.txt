@@ -5,8 +5,136 @@
 
 every !war:DE
 post 20-34
+# In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
+opening 1936 100 7-11
+opening 1939 92 8-12
 
 # ==== 1936
+letter de_sergeants
+from DE
+writer General von Fritsch, Commander-in-Chief of the Army
+title Thirty-six divisions and no sergeants
+place 13.36 52.51 Berlin
+sign tents
+need !from:1936-08-01
+weight 62
+text A year ago it was announced that there will be thirty-six divisions. Seven had been there. General von Fritsch has divided each by five, and what there was of officers and sergeants with it. He now has captains of twenty-six, and policemen who command battalions. On the parade ground nobody notices.
+text He asks for a year in which nothing new is raised. He knows that he will not get it, and has asked in writing.
+source memory: the growth from seven to thirty-six divisions after March 1935, the police that was taken over and Fritsch's complaints of its pace; SCHELL
+answer Go on, thirty-six this year
+stands
+costs It looks like an army, and will be one in 1939, he writes.
+gives alarm FR 1
+told Germany goes on raising its divisions
+answer Half a year for schools and exercises
+costs In summer there are four divisions fewer than had been said in public. Somebody explains it with the harvest.
+gives pace DE -14 for 3;drill 24;staff 97;will -2;alarm FR -2;alarm PL -1
+told The German army trains the divisions that it has
+answer Two years of service instead of one, now
+costs In October a second class would lie in barracks for the first, if there were barracks. Paris has the news before the recruits have it.
+gives pace DE 9 for 6;drill 8;alarm FR 6;alarm CZ 4;alarm PL 3;alarm GB 4;dial floor.guns 94% for 4;gold -8
+told Germany prepares two years of military service
+
+letter de_wever
+from DE
+writer General Wever, Air Staff
+title How far is it to the Urals?
+place 13.38 52.51 Berlin
+sign plane
+need !from:1936-06-03
+weight 56
+text The Chief of the Air Staff has read everything that his state has written about its enemies, and has drawn the distances. He wants a bomber with four engines that reaches Scotland, and one day the Urals. Two firms are building one each. Neither has flown yet.
+text For the metal and the engines of one of them, the Technical Office tells him, it could give him two and a half with two engines. He has answered that the question will be how large they are, and not how many.
+source WP_URAL: Wever and the Do 19 and Ju 89, first flown in October 1936 and April 1937; memory: that somebody would ask how many and not how large is told of Göring in 1937; the two and a half is ours in size
+answer Finish both, and see
+stands
+costs They will fly in autumn. By then others will have been asked.
+gives will 1
+told Germany goes on building two bombers with four engines
+answer Four engines, and first of all
+costs There are fewer bombers for two years. Later there are some of which London has to think all the time.
+gives study bomber4 260;dial floor.planes 88% for 6;alarm GB 5;alarm SU 4
+told Germany builds bombers with four engines first
+answer Two and a half for one
+costs He takes the drawings home. The works at Dessau are glad of it.
+gives study bomber2 160;study bomber4 -300;dial floor.planes 109% for 6;alarm CZ 2;alarm PL 2
+told Germany builds bombers with two engines, and many of them
+
+letter de_gun
+from DE
+writer Colonel Guderian, 2nd Panzer Division
+title Five centimetres, or three point seven
+place 9.95 49.79 Würzburg
+sign factory
+need !from:1936-07-01
+weight 54
+text There is to be a tank at last that is not meant for practice only. Colonel Guderian wants a gun of five centimetres in it. The Ordnance Office says that the infantry has one of three point seven, that there is a shell for it, and that one shell is less trouble than two.
+text They have met half-way. The gun is the small one, and the ring on which the turret turns is so wide that some day a larger one would fit. Nobody has told Krupp for whom that would have to be made.
+source memory: Guderian's account of the quarrel over the gun of the Panzer III; WP_GUDERIAN; SPIELBERGER
+answer The small gun, and the wide ring
+stands
+costs It is forgotten that anybody had quarrelled about it.
+gives will 1
+told The new German tank gets the gun of the infantry
+answer Five centimetres at once
+costs The gun has first to be designed. For a year the companies drive what they had been told was for practice only.
+gives study gun50 330;dial floor.tanks 80% for 4;alarm FR 2
+told The new German tank waits for a larger gun
+answer Leave it, and build more of the small ones now
+costs The colonel gets his third division two years sooner. The tanks in it have machine-guns, and boards that look like guns from the air.
+gives dial floor.tanks 122% for 4;study medium -200;drill 7;alarm PL 3;alarm CZ 3
+told Germany builds more light tanks
+
+letter de_corridor
+from PL
+writer The Polish Ambassador, Mr Lipski
+title Wagons that nobody has paid for
+place 18.00 54.35 The Corridor
+sign train
+need from:1936-02-07, !beaten:PL, !war:DE-PL, !open:danzig, !from:1936-09-01
+weight 58
+text Our sealed trains to East Prussia run through Polish land, and we owe Poland for it. The Reichsbank has let the bill lie for a year because there is no foreign money. Since 7 February Warsaw lets only a few of the trains through. The seed potatoes for East Prussia stand at Konitz.
+text Ambassador Lipski is sorry about it. He says that his railwaymen would like to eat as well, and that he has also been asked in Warsaw what a treaty with Berlin is worth that does not even pay for coal.
+source PP_CORRIDOR36: 2.25 million pounds owed for 1935, and the traffic cut from 7 February 1936; the friendship treaty is that of January 1934. The potatoes are ours
+answer Pay, in foreign money
+costs The Reichsbank has to say no to somebody else for it: to the works that wanted copper.
+gives gold -34;alarm PL -7;goods copper -3;alarm FR 1
+told Germany pays Poland for its trains through the Corridor
+answer In lathes and lorries, over three years
+stands
+costs It takes until summer to agree on what a lathe is worth.
+gives gold -9;alarm PL -1
+told Germany pays its debt to Poland in goods
+answer By sea, then: a ship service to Königsberg
+costs Four white steamers carry potatoes. Nobody in Warsaw believes that they were bought for potatoes.
+gives gold -7;dial floor.ships 94% for 4;alarm PL 6;alarm LT 3;alarm GB 1
+told Germany sends its goods to East Prussia by sea
+
+letter de_todt
+from DE
+writer Fritz Todt, Inspector General for the Roads
+title Four lanes to the frontier
+place 8.68 50.11 Frankfurt
+sign crowd
+need !from:1936-08-01
+weight 49
+text In autumn the thousandth kilometre of motorway is to be opened. Dr Todt has concrete, gravel, and a hundred and twenty thousand people with shovels. The General Staff has looked at his map and found that the roads go where people live. It would like two of them to go where nobody lives, from east to west and up to the frontiers.
+text Lorries for a whole army corps could drive there in one night. For that, the Quartermaster adds, somebody would have to have the lorries. At present the roads are used by gentlemen from Frankfurt who are in a hurry.
+source WP_AUTOBAHN: the first thousand kilometres on 23 September 1936; memory: what the army thought of the roads; PLANZ. The gentlemen are ours
+answer East and west, as the General Staff asks
+costs Paris and Prague have the same map. In Darmstadt people go on driving through the town.
+gives staff 94;dial steel.building 92% for 6;alarm FR 3;alarm CZ 3;alarm PL 2;alarm BE 2
+told Germany builds motorways to its frontiers
+answer Fewer roads, and the gravel for barracks and airfields
+costs Dr Todt offers to resign, and is told that he can build something else some day.
+gives pace DE 8 for 4;dial steel.building 108% for 4;will -2
+told Germany builds barracks before motorways
+answer Where people live
+stands
+costs The thousandth kilometre has flags on it.
+gives will 1
+told Germany opens its motorways
+
 letter de_buna
 from DE
 writer I. G. Farben, Schkopau
@@ -725,6 +853,132 @@ told Berlin offers to guarantee the British Empire
 every war:DE
 post 38-62
 
+letter dew_offer
+from DE
+writer State Secretary von Weizsäcker, Foreign Office
+title An offer that keeps Poland
+place 13.38 52.51 Berlin
+sign rostrum
+need beaten:PL, war:DE-GB, war:DE-FR, !war:BE-DE, !losing:DE, !beaten:FR
+weight 76
+text Poland is beaten and divided. In Paris and London they wait for what Berlin will say, and in the Chancellery a speech is being written in which Germany offers them peace. The State Secretary has read the draft. The Poland of Versailles will never rise again, it says; what is left of the country is for Berlin and Moscow to settle, peoples are to be resettled, and "the Jewish problem" is to be dealt with.
+text In these weeks SS, police and a militia of local Germans shoot teachers, priests, farmers and Jews in Poland, day after day, and patients out of the hospitals. That is not in the draft; the record has it. A Swede who travels between here and London has talked with Chamberlain. He asks whose word an offer from Berlin would be.
+source SPEECH39: the speech of 6 October 1939, points three and six of its aims and the sentence on Versailles; WP_REICHSTAG39: Daladier's answer of the 10th and Chamberlain's of the 12th; WP_DAHLERUS: in London on 28 and 29 September; the killings: IPN_POMERANIA, USHMM_1939; the Swede's question is ours
+answer The speech, as it is
+stands
+costs Paris answers within a few days, and London two days after. Both say no, and name Poland.
+gives will 3;alarm GB 3;alarm FR 3;urge west 5
+told Germany offers peace to Paris and London, and means to keep Poland
+answer A Polish state, with a government of its own
+costs Moscow does not want one, and says so first. In the Party they ask what the war was for. In London they ask who would believe it, and discuss it for a week. In Poland the shooting goes on meanwhile.
+gives will -8;alarm SU 7;alarm GB -7;alarm FR -5;alarm US -5;urge west -9
+told Berlin speaks of a Polish state, and London wants to know who gives its word for it
+answer No speech
+costs Nobody abroad can refuse what has not been offered. At home people had hoped for peace, and are told nothing.
+gives will -4;drill 3
+told Berlin offers nobody peace
+
+letter dew_shells
+from DE
+writer General Thomas, War Economy Staff
+title Three gentlemen and one ingot
+place 13.37 52.51 Berlin
+sign factory
+need beaten:PL, war:DE-FR, !war:BE-DE, !beaten:FR
+weight 72
+text The depots have been counted since Poland. There are shells for a third of the divisions, for four weeks. The Air Force has few bombs left. General Thomas had written all that down in May, and does not say so.
+text He has steel for this quarter, and it has been promised three times: to the army for shells, to the navy for submarines, and to the Ministry of Economics, which sells it abroad and pays with it for ore and oil. He asks which of the three gentlemen he should disappoint in person.
+recall said:de_thomas-1 = What he had asked for before the war lies in the folder on top. It has been read since.
+source TOOZE: the crisis of ammunition in the autumn of 1939 and the quarrel over steel; memory: a third of the divisions for four weeks, by Halder's diary
+answer Shells
+stands
+costs The presses work at night. The Admiral counts how many boats there will not be next summer.
+gives dial floor.ammo 128% for 5;dial mix.uboat 84% for 5;dial floor.tanks 94% for 4
+told German steel goes into shells
+answer Submarines
+costs What the yards get now sails in a year and a half. The generals say that their divisions cannot march before spring, and are not unhappy about it.
+gives dial mix.uboat 126% for 7;dial floor.ammo 88% for 5;urge west -7
+told German steel goes to the submarine yards
+answer Sell it, for ore and oil
+costs In Stockholm and Bucharest they are astonished to be paid on the day. Neither the army nor the navy greets the Minister.
+gives gold 16;goods ore 700 in 90d;goods petrol 40 in 60d;dial floor.ammo 92% for 4;dial floor.guns 93% for 4
+told Germany goes on selling steel, and pays for ore and oil with it
+
+letter dew_ice
+from DE
+writer The Ore Buyers of the Ruhr, Düsseldorf
+title Before the sea freezes
+place 22.15 65.58 Luleå
+sign ship
+need war:DE-GB, !beaten:SE, !war:DE-SE, !beaten:NO, !war:DE-NO, season:9-12
+weight 70
+text In the last year of peace some nine million tonnes of ore came from Sweden. In summer it is loaded at Luleå, and no British ship gets there. In December the sea at Luleå freezes, and is ice until spring.
+text Then there is Narvik, which never freezes. From there our ships sail for a thousand miles along the coast of Norway, close to the rocks, where it is neutral. In London there is a First Lord of the Admiralty who does not like to see that.
+source WP_SWEORE: between 8.4 and 9.5 million tonnes in 1938, by different counts, Luleå shut by ice, Narvik open all the year, the rail to Oxelösund, and Churchill's plans against it
+answer Every ship to Luleå, until the ice comes
+costs The colliers go as well. In November houses in Hamburg are heated with what there is.
+gives goods ore 1100 in 60d;goods coal -600 in 60d;will -2
+told German ore ships race the ice to Luleå
+answer By Narvik, close to the rocks
+stands
+costs Most of them get through. The navy says that it would sleep better if the coast were not only neutral.
+gives goods ore 600 in 120d;alarm GB 3;urge norway 6
+told Germany's ore comes by way of Narvik
+answer By rail to the south of Sweden
+costs Oxelösund does not freeze. The Swedes would have to buy wagons for it, and would like to have them from us.
+gives goods ore 700 in 150d;gold -14;goods steel -20;alarm SE -4
+told Sweden brings its ore to an ice-free harbour for Germany
+
+letter dew_mackensen
+from IT
+writer Ambassador von Mackensen, Rome
+title Neither neutral nor at war
+place 12.51 41.90 Rome
+sign rostrum
+need axis, war:DE-GB, beaten:PL, !war:IT, !beaten:IT, !war:DE-IT
+weight 71
+text Rome has found a word for what it is doing. It is not neutral. It "wages no war". Count Ciano has explained the difference to the Ambassador, who has written it down and would be glad if somebody in Berlin understood it.
+text Meanwhile Italy sells to whoever pays, and builds towards the Brenner. What it needs from us is coal, a million tonnes a month. It comes by sea from Rotterdam, as long as London lets it pass.
+source WP_VALLO; PP_COAL40I: German coal for Italy by sea until March 1940 and then by rail; memory: "non belligerenza" and the million tonnes. Ciano's explanation is ours
+answer Coal for the friend, by rail
+costs It takes every fourth wagon that the Ruhr has. In Rome the Duce says that a friend has been remembered.
+gives goods coal -900 in 90d;alarm IT -9;dial rail.coal 95% for 3;gold 9
+told Germany sends Italy coal over the Alps
+answer Let them stay as they are, and buy for us
+stands
+costs What a neutral may buy at Genoa is not only for Italy. Nobody in Berlin asks any more what the word means.
+gives goods copper 5 in 60d;goods rubber 2 in 60d;gold -12;alarm GB 2
+told Italy wages no war, and Germany buys at Genoa
+answer Remind them of what they have signed
+costs They remember it very well, and also what we had said about 1942. In the offices at the Brenner two shifts become three.
+gives alarm IT 9;will 2
+told Berlin reminds Rome of the pact
+
+letter dew_dorpmueller
+from DE
+writer Julius Dorpmüller, Reichsbahn
+title Potatoes, coal, or an army
+place 9.73 52.38 Hanover
+sign train
+need beaten:PL, war:DE-FR, !beaten:FR, season:10-12
+weight 73
+text The armies go from Poland to the west, and need most of the wagons in the country for it. In the same weeks the potatoes have to get into the towns before the frost, and the coal into the cellars. Dr Dorpmüller has said since 1937 that all that together does not go.
+text In the same weeks the Reichsbahn runs the first trains in which Jews and Poles are deported from their homes. The record has them, and he does not mention them. He asks for an order of precedence for the rest, on one sheet, and signed.
+source TOOZE; USHMM_1939, DHM_POLAND: the trains to Nisko in October 1939 and out of the annexed lands from 1 December; memory: the crisis of the railways in the autumn and winter of 1939
+answer Potatoes and coal, then the army
+costs The divisions wait at their sidings, some of them for three weeks. The commanders in the west report that they are not ready, and this time it is true.
+gives goods coal 600 in 45d;goods grain 200 in 45d;will 4;urge west -9;drill -3
+told Germany's potatoes travel before its army
+answer The army first
+stands
+costs It is in the west by the middle of November. In Berlin the cellars are half full, and frozen potatoes taste sweet.
+gives will -5;drill 4;goods coal -300 in 45d
+told Germany's armies go to the west, and the coal waits
+answer No journeys until the New Year
+costs The passenger trains stand still over Christmas, and with them everybody who had wanted to see his son at the Westwall.
+gives will -7;goods coal 450 in 45d;goods grain 150 in 45d;dial floor.rail 108% for 4
+told Nobody travels in Germany at Christmas
+
 letter dew_leeb
 from DE
 writer General von Leeb, Army Group C
@@ -756,10 +1010,10 @@ writer The Coal Commissioner
 title Coal that lies beside the pit
 place 7.22 51.48 Bochum
 sign train
-need war:DE, season:12-12|season:1-2
+need war:DE, season:1-2
 weight 70
 again 11
-text It is eighteen degrees below zero, and the Rhine has ice on it. In the Ruhr the coal lies beside the pit in heaps as high as a church, because there are no wagons. In Berlin people burn their banisters. The schools have been shut "for the time being".
+text Hard frost, and there is ice on the Rhine. In the Ruhr the coal lies beside the pit in heaps as high as a church, because there are no wagons. In Berlin people burn their banisters. The schools have been shut "for the time being".
 text The army has twenty thousand wagons, loaded with things that it might need. The Commissioner has asked whether it needs them now.
 source TOOZE; memory: the winter of 1939 to 1940, frozen canals, coal that could not be moved. The number of the army's wagons is ours
 answer Unload the army's wagons
@@ -807,7 +1061,7 @@ writer Colonel Schmid, Air Intelligence
 title The last fifty Spitfires
 place 13.38 52.51 Berlin
 sign plane
-need war:DE-GB, !beaten:GB, beaten:FR|since:nopeacealone-5
+need war:DE-GB, !beaten:GB, beaten:FR
 weight 71
 text By our count Britain has a hundred fighters left. It had a hundred last week as well, and three hundred have been shot down since. The pilots say to one another over the wireless: here come the last fifty Spitfires again.
 text Colonel Schmid has asked for no new count. Somebody in his office has made one all the same, with a pencil, on the back of a menu. By that one they build more in a month than we do.

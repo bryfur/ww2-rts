@@ -1,10 +1,11 @@
 # Works on the way on the first day: ours, so that coal, ore and light metal of the years come out.
 plant	month	value	unit	source	confidence	note
-mines	1936-06	90	kt	ours	low	
-mines	1936-12	110	kt	ours	low	
-mines	1937-08	110	kt	ours	low	
+mines	1936-06	110	kt	ours	low	
+mines	1936-12	140	kt	ours	low	
+mines	1937-08	160	kt	ours	low	
 smelters	1936-09	0.35	kt	ours	low	Takao, on Formosa
 smelters	1937-05	0.4	kt	ours	low	
-steelworks	1936-10	25	kt	ours	low	Yawata and Kawasaki
-steelworks	1937-08	25	kt	ours	low	
+steelworks	1936-08	30	kt	ours	low	Yawata and Kawasaki
+steelworks	1937-03	35	kt	ours	low	
+steelworks	1937-12	35	kt	ours	low	
 powder	1937-09	0.8	kt	ours	low	

@@ -20,7 +20,7 @@ struct CountryPage {
     };
     struct Part { std::string head; std::vector<Line> lines; };
     std::vector<Part> parts;
-    int divisions = 0, found = -1;                              // its army as we count or reckon it; found: how many of them we know the place of, -1: it hides nothing from us
+    int divisions = 0, smaller = 0, found = -1;                 // smaller: brigades and garrisons beside them, Campaign::tally. its army as we count or reckon it; found: how many of them we know the place of, -1: it hides nothing from us
     int64_t men = 0;
     std::string stands;                                         // the rest of the line about the army: "It has mobilised."
 };

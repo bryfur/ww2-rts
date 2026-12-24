@@ -6,6 +6,8 @@
 #include <array>
 #include <cmath>
 #include <fstream>
+#include <tuple>
+#include <utility>
 
 namespace map {
 namespace {
@@ -118,13 +120,6 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
-    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
-    // are being fought are to stay as they were. It names the sum of the one and of the other, and is of no use beside any third.
-    if (const size_t cut = terrain.rfind('/'); !chart) if (const auto b = readWhole(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "europe.same"); !b.empty()) {
-        unsigned long long own = 0, as = 0;
-        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
-        else fprintf(stderr, "europe.same is not of this europe.map: not used\n");
-    }
     terrain_ = sum_;
     if (chart) return openChart(vectors, error);
     if (const size_t cut = terrain.rfind('/'); (southFile_ = openSource(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "south.map"))) {
@@ -134,11 +129,18 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
         if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), terrain_ = sum_, ball::southern = true;
         else fprintf(stderr, "south.map is no terrain file of this version: the land ends with Europe\n"), southFile_.reset();
     }
+    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
+    // are being fought are to stay as they were. It names the sum of the one and of the other, with south.map in it, and is of no use beside any third.
+    if (const auto b = readWhole(terrain.substr(0, terrain.rfind('/') + 1) + "europe.same"); !b.empty()) {
+        unsigned long long own = 0, as = 0;
+        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, terrain_ = sum_, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
+        else fprintf(stderr, "europe.same is not of this europe.map and south.map: not used\n");
+    }
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openBorderTowns("data/map/border_towns.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openLandmarks("data/map/landmarks.tsv"), openSouth(dir);
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openBorderTowns("data/map/border_towns.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openCityHouses("data/map/city_houses.tsv"), openLandmarks("data/map/landmarks.tsv"), openSouth(dir), openTunnels(dir + "rail-tunnels.lin");
     return true;
 }
 
@@ -151,7 +153,7 @@ uint16_t World::areaKm(int x, int y) const {
 }
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
-// bare land. What Europe's chart has in tables of its own (forts, works, harbours, regions) is not read.
+// bare land. What Europe's chart has in tables of its own (forts, works, harbours) is not read.
 bool World::openChart(const std::string& vectors, std::string& error) {
     mixed_ = true;
     const auto slash = vectors.rfind('/');
@@ -169,7 +171,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     since = INT32_MIN, until = INT32_MAX;
     if (era < 0) era = linesOf >= 1339, dated(1339);                    // which of the two days whose owners are known
     std::vector<uint16_t> area;
-    if (const std::vector<uint8_t> b = readWhole(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         const auto sum = r.get<uint64_t>();
         const auto side = r.get<uint32_t>(), z = r.get<uint32_t>();
@@ -210,7 +212,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     // The second and the third hold railways whose terms ask for sharing alike.
-    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readWhole(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
+    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readFar(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Place p;
@@ -252,11 +254,11 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
-    if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
+    if (const std::vector<uint8_t> b = readFar(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
         Reader r{b.data() + 8, b.data() + b.size()};
         readLines(r, shift), add(b.data(), b.size());
     }
-    if (const std::vector<uint8_t> b = readWhole(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Flood f;
@@ -277,9 +279,9 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         }
         add(b.data(), b.size());
     }
-    openNet(name + ".net");
+    openNet(name + ".net"), openTunnels(name + "-tunnels.lin");
     day_ = linesOf, quarter_ = quarter(linesOf);                        // the roads made in the war are there from their quarter on
-    openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
+    openLand(name + ".land"), openDepth(name + ".depth"), openRegions("data/map/regions_asia.tsv"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) {                           // laid out in the war itself
         const size_t i = b.note.rfind("rom 19");
         const int from = i == std::string::npos ? INT32_MIN : calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1);
@@ -308,6 +310,87 @@ void World::openNet(const std::string& path) {
     net_.entries = e, net_.count = h.count, net_.file = std::move(f);
     add(e, h.count * sizeof(NetEntry));
 }
+
+void World::openTunnels(const std::string& path) {
+    const std::vector<uint8_t> b = readFar(path);
+    if (b.size() < 12 || std::memcmp(b.data(), "WW2LIN1", 8)) return;
+    Reader r{b.data() + 8, b.data() + b.size()};
+    std::vector<int32_t> p;
+    for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
+        r.get<uint8_t>(), r.get<uint8_t>();
+        const auto m = r.get<uint32_t>();
+        if (r.p + size_t(m) * 8 > r.end) break;
+        p.resize(size_t(m) * 2), std::memcpy(p.data(), r.p, size_t(m) * 8), r.p += size_t(m) * 8;
+        for (size_t i = 0; i + 3 < p.size(); i += 2) {
+            const double x0 = p[i] / 10.0 + east(chart), y0 = p[i + 1] / 10.0, x1 = p[i + 2] / 10.0 + east(chart), y1 = p[i + 3] / 10.0, len = std::hypot(x1 - x0, y1 - y0);
+            const int k = std::max(1, int(std::ceil(len / 128)));               // pieces so short that the cells of their ends are all they touch
+            for (int j = 0; j < k; ++j) {
+                const double a = double(j) / k, c = double(j + 1) / k, ax = x0 + (x1 - x0) * a, ay = y0 + (y1 - y0) * a, bx = x0 + (x1 - x0) * c, by = y0 + (y1 - y0) * c;
+                tunnels_[uint64_t(uint32_t(int(std::floor((ax + bx) / 512)))) << 32 | uint32_t(int(std::floor((ay + by) / 512)))].push_back({float(ax - left), float(ay - kY0), float(bx - left), float(by - kY0)});
+            }
+        }
+    }
+    if (tunnels_.empty()) return;
+    // The lines for drawing: each piece of railway beside a tunnel is marked, and what lies above ground of it goes in again.
+    for (auto& d : detail_) for (auto& square : d.squares) for (size_t i = 0, n = square.size(); i < n; ++i) {
+        const Segment s = square[i];
+        if (s.kind != Rail) continue;
+        const double x = s.x0 / 10.0, y = s.y0 / 10.0, dx = (double(s.x1) - s.x0) / 10, dy = (double(s.y1) - s.y0) / 10;
+        const int k = std::max(1, int(std::hypot(dx, dy) / 25));
+        int from = -1, under = 0;
+        std::vector<std::pair<int, int>> seen;
+        for (int j = 0; j <= k; ++j) {
+            const bool is = j < k && !sunk(x + dx * (j + 0.5) / k, y + dy * (j + 0.5) / k, dx, dy);
+            under += j < k && !is;
+            if (is && from < 0) from = j;
+            else if (!is && from >= 0) seen.push_back({from, j}), from = -1;
+        }
+        if (!under) continue;
+        square[i].one = 1;
+        for (auto [a, c] : seen) square.push_back({int32_t(std::lround(s.x0 + dx * 10 * a / k)), int32_t(std::lround(s.y0 + dy * 10 * a / k)), int32_t(std::lround(s.x0 + dx * 10 * c / k)), int32_t(std::lround(s.y0 + dy * 10 * c / k)), kSeen, s.rank});
+    }
+}
+bool World::sunk(double x, double y, double dx, double dy) const {
+    const int cx = int(std::floor(x / 256)), cy = int(std::floor(y / 256));
+    const double px = x - left, py = y - kY0, len = std::hypot(dx, dy) + 1e-9;
+    for (int j = cy - 1; j <= cy + 1; ++j) for (int i = cx - 1; i <= cx + 1; ++i) if (const auto it = tunnels_.find(uint64_t(uint32_t(i)) << 32 | uint32_t(j)); it != tunnels_.end()) for (auto& t : it->second) {
+        const double tx = double(t[2]) - t[0], ty = double(t[3]) - t[1], l2 = tx * tx + ty * ty + 1e-9, k = std::clamp(((px - t[0]) * tx + (py - t[1]) * ty) / l2, 0.0, 1.0);
+        if (std::hypot(px - t[0] - k * tx, py - t[1] - k * ty) < 40 && std::fabs(tx * dx + ty * dy) > 0.8 * len * std::sqrt(l2)) return true;
+    }
+    return false;
+}
+void World::sink(Chunk& c) const {
+    std::vector<Line> out;
+    for (auto& l : c.lines) {
+        if (l.kind != Rail) { out.push_back(std::move(l)); continue; }
+        Line now;
+        const bool deep = !l.z.empty();
+        auto fresh = [&] { now = {}, now.kind = l.kind, now.cls = l.cls, now.surface = l.surface, now.town = l.town, now.flags = l.flags, now.opened = l.opened, now.width = l.width, now.id = l.id; };
+        auto end = [&] { if (now.size() > 1) out.push_back(std::move(now)); fresh(); };
+        fresh();
+        double along = 0;
+        for (size_t i = 0; i + 1 < l.size(); ++i) {
+            const double x = l.xy[2 * i], y = l.xy[2 * i + 1], dx = l.xy[2 * i + 2] - x, dy = l.xy[2 * i + 3] - y;
+            const int k = std::max(1, int(std::hypot(dx, dy) / 25));
+            for (int j = 0; j < k; ++j) {
+                if (sunk(x + dx * (j + 0.5) / k, y + dy * (j + 0.5) / k, dx, dy)) { end(); continue; }
+                auto put = [&](double f) { now.xy.push_back(x + dx * f), now.xy.push_back(y + dy * f); if (deep) now.z.push_back(float(l.z[i] + (l.z[i + 1] - l.z[i]) * f)); };
+                if (!now.size()) put(double(j) / k), now.start = l.start + float(along + std::hypot(dx, dy) * j / k);
+                if (j == k - 1) put(1);
+                else if (sunk(x + dx * (j + 1.5) / k, y + dy * (j + 1.5) / k, dx, dy)) put(double(j + 1) / k);
+            }
+            along += std::hypot(dx, dy);
+        }
+        end();
+    }
+    c.lines = std::move(out);
+    std::erase_if(c.crossings, [&](const Crossing& o) {
+        if (o.kind == CrossingKind::RoadBridge) return false;
+        bool rail = false;
+        for (auto& l : c.lines) if (l.kind == Rail && distance(l, o.x, o.y) < 15) { rail = true; break; }
+        return !rail && (sunk(o.x, o.y, 1, 0) || sunk(o.x, o.y, 0, 1) || sunk(o.x, o.y, 1, 1) || sunk(o.x, o.y, 1, -1));
+    });
+}
 void World::add(const void* data, size_t bytes) {
     const auto* p = static_cast<const uint8_t*>(data);
     for (uint64_t v; bytes >= 8; p += 8, bytes -= 8) std::memcpy(&v, p, 8), sum_ = (sum_ ^ v) * 0x9e3779b97f4a7c15u, sum_ ^= sum_ >> 29;
@@ -315,8 +398,7 @@ void World::add(const void* data, size_t bytes) {
 }
 
 void World::openLand(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::vector<uint8_t> b = chart ? readFar(path) : readWhole(path);
     if (b.size() < 16 || std::memcmp(b.data(), "WW2LAND1", 8)) return;
     std::memcpy(&landSide, b.data() + 8, 4);
     land.resize(size_t(landSide) * landSide * 2);
@@ -384,17 +466,26 @@ void World::openBorderTowns(const std::string& path) {
     }
 }
 
+bool World::famous(double x, double y, double margin) const {
+    for (auto* all : {&landmarks, &grounds}) for (auto& b : *all) if (const double dx = x - b.x, dy = y - b.y; !b.bridge && std::fabs(dx) < 1000 && std::fabs(dy) < 1000) {
+        const double c = std::cos(b.turn), s = std::sin(b.turn);
+        if (std::fabs(dx * c + dy * s) < b.length / 2 + margin && std::fabs(dy * c - dx * s) < b.depth / 2 + margin) return true;
+    }
+    return false;
+}
+
 void World::openLandmarks(const std::string& path) {
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
         const auto c = columns(l);
-        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge") || landmarks.size() > 255) continue;
+        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge" && c[0] != "ground") || landmarks.size() >= 65536) continue;
         auto num = [&](size_t i) { return std::strtof(c[i].c_str(), nullptr); };
         Landmark o;
         o.bridge = c[0] == "bridge", o.name = c[1], o.model = c[2];
         project(chart, std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), o.x, o.y);
         o.turn = num(5) * 3.14159265f / 180, o.clear = num(6), o.length = num(7), o.depth = num(8), o.height = num(9), o.spans = std::atoi(c[10].c_str());
-        landmarks.push_back(std::move(o));
+        if (int a, b; c[0] == "building" && std::sscanf(c[10].c_str(), "%d..%d", &a, &b) == 2) o.spans = 0, o.from = a, o.to = b;
+        (c[0] == "ground" ? grounds : landmarks).push_back(std::move(o));
     }
 }
 
@@ -492,7 +583,38 @@ void World::take(const std::vector<std::pair<uint16_t, uint16_t>>& now) {
         changed_[0] = std::min(changed_[0], y), changed_[1] = std::max(changed_[1], y + 1);
         if (before) renew(left + x0 * 1000.0 - 1000, kY0 + y * 1000.0 - 1000, left + x1 * 1000.0 + 1000, kY0 + y * 1000.0 + 2000);
     }
+    for (auto& s : squares_) colour(s.x, s.y, s.holder);
     ++ownerChanges_;
+}
+
+// An army stands on squares, and not on lands: these have a holder of their own, whatever their land has.
+void World::hold(std::vector<Square> now) {
+    if (!parts_) return;
+    auto before = [](const Square& a, const Square& b) { return std::tie(a.y, a.x) < std::tie(b.y, b.x); };
+    std::sort(now.begin(), now.end(), before);
+    now.erase(std::unique(now.begin(), now.end(), [](const Square& a, const Square& b) { return a.x == b.x && a.y == b.y; }), now.end());
+    if (now == squares_) return;
+    auto whole = [](const Square& a, const Square& b) { return std::tie(a.y, a.x, a.holder) < std::tie(b.y, b.x, b.holder); };
+    changed_[0] = ownerSide, changed_[1] = 0;
+    for (auto& s : squares_) if (!std::binary_search(now.begin(), now.end(), s, before)) colour(s.x, s.y, 0);
+    for (auto& s : now) if (!std::binary_search(squares_.begin(), squares_.end(), s, whole)) colour(s.x, s.y, s.holder);
+    squares_ = std::move(now), ++ownerChanges_;
+}
+void World::colour(uint32_t col, uint32_t row, uint16_t holder) {
+    const uint32_t x0 = col * 8, y0 = row * 8;
+    const uint8_t n = holder < number_.size() ? number_[holder] : uint8_t(0);
+    if (x0 + 8 > ownerSide || y0 + 8 > ownerSide || y0 + 8 >= rows_.size()) return;
+    bool other = false;
+    for (uint32_t y = y0; y < y0 + 8; ++y) {
+        uint32_t k = uint32_t(std::upper_bound(runs_.begin() + rows_[y], runs_.begin() + rows_[y + 1], x0, [](uint32_t x, auto& r) { return x < r.x; }) - runs_.begin());
+        for (uint32_t x = x0; x < x0 + 8; ++x) {
+            while (k < rows_[y + 1] && runs_[k].x <= x) ++k;
+            const uint16_t a = k > rows_[y] ? runs_[k - 1].area : uint16_t(0);
+            const uint8_t law = uint8_t((*parts_)[a] & 255), is = a && n ? n : law;                    // the sea stays the sea
+            other |= std::exchange(owner[size_t(y) * ownerSide + x], is) != is;
+        }
+    }
+    if (other) changed_[0] = std::min(changed_[0], y0), changed_[1] = std::max(changed_[1], y0 + 8);
 }
 
 void World::openEarlier(const std::string& path) {
@@ -730,11 +852,13 @@ void World::setDay(int day) {
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
     const uint8_t old = quarter_;
+    const int was = day_;
     day_ = day, quarter_ = quarter(day);
     bool other = quarter_ != old;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
+    for (auto& l : landmarks) if (const auto on = [&](int d) { return d >= l.from && d < l.to; }; on(was) != on(day)) renew(l.x - l.length, l.y - l.length, l.x + l.length, l.y + l.length);        // put up, moved or pulled down
     for (size_t i = 0; i < forts.size(); ++i) if (int(built(forts[i]) * 12) != before[i]) {
         const Fort& f = forts[i];
         const double wide = 1000 * double(f.width) + 500;
@@ -822,6 +946,7 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
         double best = 40;
         for (auto& l : c->lines) if (l.kind == Road && l.cls == uint8_t(RoadClass::Highway)) if (const double d = distance(l, o.x, o.y); d < best) best = d, o.opened = l.opened;
     }
+    if (!tunnels_.empty()) sink(*c);
     if (!mends_.empty()) mend(level, left + double(x) * side, kY0 + double(y) * side, *c);
     std::lock_guard lock(netMutex_);
     if (std::find(datedOf_.begin(), datedOf_.end(), k) == datedOf_.end()) {
@@ -1379,12 +1504,13 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
                 if (s.kind == Border && holders && (*holders)[s.one] == (*holders)[s.other] && s.one) continue;                  // the same state on both sides
                 if (s.kind == Border && parts && (*parts)[s.one] == (*parts)[s.other]) continue;
                 if (s.kind == River && (level > (net || mixed_ ? 6 : 9) || s.rank > level + 2)) continue;       // finer rivers come from europe.net
-                if (s.kind == Rail && (level < 5 || (s.rank && level < 8))) continue;
+                const uint8_t kind = s.kind == kSeen ? uint8_t(Rail) : s.kind;
+                if (kind == Rail && (level < 5 || (s.rank && level < 8) || (s.kind == Rail && s.one))) continue;
                 if (s.kind == Road && level < 5) continue;                  // only those of the south lie here; all others in europe.net
                 float x0 = float((s.x0 - ox) / cell) + 0.5f, y0 = float((s.y0 - oy) / cell) + 0.5f;  // border cell, then centres
                 float x1 = float((s.x1 - ox) / cell) + 0.5f, y1 = float((s.y1 - oy) / cell) + 0.5f;
                 around(x0, y0, x1, y1, kLineReach, [&](int x, int y, float e) {
-                    if (!put(s.kind, x, y, e) || s.kind != Road) return;
+                    if (!put(kind, x, y, e) || kind != Road) return;
                     uint8_t* k = &t.marks[(size_t(y) * kCoverN + size_t(x)) * 2];
                     k[0] = s.rank, k[1] = uint8_t((s.rank & 7) == uint8_t(RoadClass::Main) ? 28 : (s.rank & 7) == uint8_t(RoadClass::Secondary) ? 24 : 16);       // 7, 6 and 4 m
                 });
@@ -1439,6 +1565,24 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (d + 0.12 * noise((x - left) / 160, (y - kY0) / 160, 47) < 0.86 && (o[0] & 15) != Water) o[0] = Grass | Grass << 4, o[1] = 0;
         }
     }
+    // A palace stands on level ground. The heights of today still hold a little of its roofs, or of a hill it was dug into: a quarter of the way up from the lowest.
+    if (level >= 10) for (auto& b : landmarks) {
+        if (b.bridge || std::max(b.length, b.depth) < 60 || cover(b.x, b.y) == Water) continue;       // some bridges stand like buildings, for the net has no crossing there
+        constexpr double kSlope = 28;
+        const double co = std::cos(b.turn), si = std::sin(b.turn), L = b.length / 2 + 3, D = b.depth / 2 + 3, rx = std::fabs(co) * L + std::fabs(si) * D + kSlope, ry = std::fabs(si) * L + std::fabs(co) * D + kSlope;
+        if (b.x + rx < X - 2 * c || b.y + ry < Y - 2 * c || b.x - rx > X + size + 2 * c || b.y - ry > Y + size + 2 * c) continue;
+        std::array<float, 35> z;
+        for (int k = 0; k < 35; ++k) { const double u = (k % 7 - 3) / 3.0 * (L - 3), v = (k / 7 - 2) / 2.0 * (D - 3); z[size_t(k)] = height(b.x + u * co - v * si, b.y + u * si + v * co); }
+        std::sort(z.begin(), z.end());
+        const float flat = z[9];
+        for (int j = std::max(0, int((b.y - ry - Y) / c)); j <= std::min(kHeightN - 1, int((b.y + ry - Y) / c) + 2); ++j) for (int i = std::max(0, int((b.x - rx - X) / c)); i <= std::min(kHeightN - 1, int((b.x + rx - X) / c) + 2); ++i) {
+            const double dx = X + (i - 1) * c - b.x, dy = Y + (j - 1) * c - b.y, a = std::max(0.0, std::fabs(dx * co + dy * si) - L), d = std::max(0.0, std::fabs(dy * co - dx * si) - D), away = std::hypot(a, d);
+            if (away >= kSlope) continue;
+            const auto t_ = float(away / kSlope), k = 1 - t_ * t_ * (3 - 2 * t_);
+            uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+            if (h > kSea) h = toHeight((float(h) * kHeightScale + kHeightBase) * (1 - k) + flat * k);
+        }
+    }
     // Round a famous building there is a square or a lawn, not the wood of today's park.
     if (level >= 11) for (auto& b : landmarks) {
         const double r = b.clear * 0.95;
@@ -1450,6 +1594,22 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
     pave(level, X, Y, t, Built);
+    // Gardens and great squares, where today's land cover shows a town or the houses would stand: rectangles, `clear` metres of trees along both long sides.
+    if (level >= 8) for (auto& b : grounds) {
+        const double co = std::cos(b.turn), si = std::sin(b.turn), rx = std::fabs(co) * b.length / 2 + std::fabs(si) * b.depth / 2, ry = std::fabs(si) * b.length / 2 + std::fabs(co) * b.depth / 2;
+        if (b.x + rx < X || b.y + ry < Y || b.x - rx > X + size || b.y - ry > Y + size) continue;
+        const int u0 = std::max(0, int((b.x - rx - X) / c)), u1 = std::min(kCoverN - 1, int((b.x + rx - X) / c) + 1), v0 = std::max(0, int((b.y - ry - Y) / c)), v1 = std::min(kCoverN - 1, int((b.y + ry - Y) / c) + 1);
+        const char what = b.model.empty() ? 's' : b.model[0] == 'g' ? b.model[2] : b.model[0];              // l(awn), a: gravel, o: grove, s(quare)
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+            const double dx = X + (u - 0.5) * c - b.x, dy = Y + (v - 0.5) * c - b.y, a = dx * co + dy * si, d = std::fabs(dy * co - dx * si);
+            if (std::fabs(a) > b.length / 2 || d > b.depth / 2 || (o[0] & 15) == Water) continue;
+            const bool shade = what == 'o' ? d > b.clear : b.clear > 0 && d > b.depth / 2 - b.clear;
+            if (shade) o[0] = Tree | Grass << 4, o[1] = 120;
+            else if (what == 'o' && b.clear < 12) o[0] = Grass | Bare << 4, o[1] = 60;                  // a walk by the river
+            else o[0] = what == 'l' ? Grass | Bare << 4 : what == 's' ? uint8_t(Built | Built << 4) : uint8_t(Bare | Grass << 4), o[1] = what == 'l' ? 30 : 0;
+        }
+    }
     std::vector<float> cut;                                                                 // metres to dig, per height sample
     std::vector<const Line*> water, beds;
     std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive
@@ -1489,7 +1649,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (level >= leaf_ && l0 == kNetLevels[0])
         for (auto y = int64_t(std::floor((Y - reach - kY0) / side)); y <= int64_t(std::floor((Y + size + reach - kY0) / side)); ++y)
             for (auto x = int64_t(std::floor((X - reach - left) / side)); x <= int64_t(std::floor((X + size + reach - left) / side)); ++x)
-                for (auto& b : *chunkBridges(x, y)) {
+                for (const auto held = chunkBridges(x, y); auto& b : *held) {
                     if ((b.kind != CrossingKind::RoadBridge && b.kind != CrossingKind::RailBridge) || b.length < 25) continue;
                     const double ux = std::cos(b.turn), uy = std::sin(b.turn), h = b.length / 2;
                     around(float((b.x - ux * h - X) / c) + 0.5f, float((b.y - uy * h - Y) / c) + 0.5f, float((b.x + ux * h - X) / c) + 0.5f, float((b.y + uy * h - Y) / c) + 0.5f, float((b.width / 2 + 22) / c), [&](int u, int v, float) {
@@ -1626,6 +1786,7 @@ void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots,
     if (!t.sea) {
         if (plots) layPlots(*plots, level, x, y, t);
         pave(level, left + x * tileSize(level), kY0 + y * tileSize(level), t, City);
+        shapeBanks(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         workGround(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
         if (level == kThings) placeThings(level, x, y, t, plots, ruins);

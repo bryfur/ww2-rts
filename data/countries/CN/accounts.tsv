@@ -1,0 +1,125 @@
+date	key	what	value	unit	source	confidence	note
+# What China had, dug, made, bought and spent, for step A of docs/countries.md; keys as in data/countries/ACCOUNTS.md. A level holds on its day; a row with a year alone is what was made or bought in it.
+# Best sourced: what the arsenals made from 1937 on, by their own archives, and what came from abroad until the end of 1938; coal of the south-west and the harvests by the Handbook of 1943, whose numbers are a government's in its war. memory: figures of the general histories that the writer knows and could not look up.
+# Not found: coal and steel of all Free China by year with a source one can open; trade of Free China apart from the occupied towns; what the State owned in gold and dollars in 1939.
+# What came in by which way, tonnes a month: data/world/china_in.tsv. The arsenals of 1935 one by one: data/world/china_arsenals.tsv.
+# ==== Coal, iron and steel
+1936	made.coal	coal dug in China without Manchuria	26200	kt a year	memory	low	39 million tonnes with Manchuria in 1936. Two thirds in modern pits, more than half of these in foreign hands
+1937	made.coal	coal dug in China without Manchuria	24500	kt a year	memory	low	
+1938	made.coal	coal dug in Free China	4700	kt a year	memory	low	All fifteen provinces, small pits with them
+1939	made.coal	coal dug in Free China	5500	kt a year	memory	low	
+1940	made.coal	coal dug in Free China	5700	kt a year	memory	low	
+1941	made.coal	coal dug in Free China	6600	kt a year	memory	low	
+1935	made.coal.southwest	coal dug in Szechwan, Yunnan, Kwangsi, Sikang and Kweichow	1973060	t a year	CN_HANDBOOK	high	Chapter on minerals, table V
+1936	made.coal.southwest	coal dug in Szechwan, Yunnan, Kwangsi, Sikang and Kweichow	2001042	t a year	CN_HANDBOOK	high	
+1937	made.coal.southwest	coal dug in Szechwan, Yunnan, Kwangsi, Sikang and Kweichow	2105013	t a year	CN_HANDBOOK	high	
+1938	made.coal.southwest	coal dug in Szechwan, Yunnan, Kwangsi, Sikang and Kweichow	2706811	t a year	CN_HANDBOOK	high	
+1939	made.coal.southwest	coal dug in Szechwan, Yunnan, Kwangsi, Sikang and Kweichow	3060864	t a year	CN_HANDBOOK	high	
+1939	used.coal.southwest	coal burnt in the five provinces	3058600	t a year	CN_HANDBOOK	high	Table VIII: salt pans 1,216,000, railways 53,800, ships 201,300, homes 1,587,500
+1936	made.steel	steel	50	kt a year	memory	low	1936 without Manchuria, which made 344 (JP_USSBS36)
+1939	made.steel	steel	2	kt a year	memory	low	
+1940	made.steel	steel	3	kt a year	memory	low	
+1941	made.steel	steel	5	kt a year	memory	low	
+1940	made.pig.index	pig iron, 1940 = 100	100	index	CN_HANDBOOK	high	Chapter on industry: 45 per cent more in 1941 than in 1940, seven times as much in 1942 as in 1940. No tonnes are given
+1941	made.pig.index	pig iron, 1940 = 100	145	index	CN_HANDBOOK	high	
+1942	made.pig.index	pig iron, 1940 = 100	700	index	CN_HANDBOOK	high	
+1936	export.ore	iron ore sold to Japan	1247	kt a year	JP_USSBS36	medium	31 per cent of 4,023; its weight, not its iron
+1936	import.steel	iron and steel brought in	550	kt a year	memory	low	
+# ==== Oil and what is burnt in its place
+1936	import.petrol	petrol brought in	138	kt a year	CN_HANDBOOK	medium	50 million gallons a year before the war, by the chapter on trade; 20 million later, for all of China, mostly the occupied part. A gallon at 2.76 kg
+1936	import.kerosene	kerosene brought in	330	kt a year	CN_HANDBOOK	medium	110 million gallons; 30 million later
+1939	made.crude	crude oil of Yumen	428	t a year	CN_YUMEN	high	1941 by the index of the handbook (table IX: 1940 = 100, 1941 = 876)
+1940	made.crude	crude oil of Yumen	1346	t a year	CN_YUMEN	high	
+1941	made.crude	crude oil of Yumen	11791	t a year	CN_YUMEN	high	
+1938	made.alcohol.index	alcohol of the works of the Resources Commission, 1938 = 100	100	index	CN_HANDBOOK	high	Chapter on industry, table 5. Its ten works can make three million gallons a year, some 9 kt
+1939	made.alcohol.index	alcohol of the works of the Resources Commission, 1938 = 100	367	index	CN_HANDBOOK	high	
+1940	made.alcohol.index	alcohol of the works of the Resources Commission, 1938 = 100	858	index	CN_HANDBOOK	high	
+1941	made.alcohol.index	alcohol of the works of the Resources Commission, 1938 = 100	1754	index	CN_HANDBOOK	high	
+1942	made.alcohol.index	alcohol of the works of the Resources Commission, 1938 = 100	2716	index	CN_HANDBOOK	high	
+# ==== Arms made
+1939	made.rifles	rifles	81670	pieces a year	CN_ZHANG	high	Table 4, by the archives of the arsenals
+1940	made.rifles	rifles	54510	pieces a year	CN_ZHANG	high	
+1941	made.rifles	rifles	39000	pieces a year	CN_ZHANG	high	
+1937-01	made.rifles.two	rifles in 1937 and 1938 together	123330	pieces	CN_ZHANG	high	With 3,600 light and 700 heavy machine guns, 1,700 mortars, 289,260,000 cartridges, 55,350 shells and 1,680,000 hand grenades; hardly a gun
+1939	made.mg.heavy	heavy machine guns	350	pieces a year	CN_ZHANG	high	
+1940	made.mg.heavy	heavy machine guns	2982	pieces a year	CN_ZHANG	high	
+1941	made.mg.heavy	heavy machine guns	2380	pieces a year	CN_ZHANG	high	
+1939	made.mg.light	light machine guns	892	pieces a year	CN_ZHANG	high	
+1940	made.mg.light	light machine guns	1324	pieces a year	CN_ZHANG	high	
+1941	made.mg.light	light machine guns	2440	pieces a year	CN_ZHANG	high	
+1940	made.mortars	82 mm mortars	900	pieces a year	CN_ZHANG	medium	1939: not known
+1941	made.mortars	82 mm mortars	500	pieces a year	CN_ZHANG	medium	
+1939	made.dischargers	grenade dischargers	10300	pieces a year	CN_ZHANG	high	
+1940	made.dischargers	grenade dischargers	7600	pieces a year	CN_ZHANG	high	
+1941	made.dischargers	grenade dischargers	58000	pieces a year	CN_ZHANG	high	
+1939	made.mortarbombs	mortar bombs	636726	pieces a year	CN_ZHANG	high	
+1940	made.mortarbombs	mortar bombs	651542	pieces a year	CN_ZHANG	high	
+1941	made.mortarbombs	mortar bombs	427950	pieces a year	CN_ZHANG	high	
+1939	made.grenades	hand grenades	6210000	pieces a year	CN_ZHANG	high	
+1940	made.grenades	hand grenades	4509262	pieces a year	CN_ZHANG	high	
+1941	made.grenades	hand grenades	6587280	pieces a year	CN_ZHANG	high	
+1940	made.shells75	75 mm shells	61614	pieces a year	CN_ZHANG	high	1939: not known. A gun of these armies had five shells a month
+1941	made.shells75	75 mm shells	23072	pieces a year	CN_ZHANG	high	
+1939	made.cartridges	cartridges	87770000	pieces a year	CN_ZHANG	high	
+1940	made.cartridges	cartridges	113878000	pieces a year	CN_ZHANG	high	
+1941	made.cartridges	cartridges	120584580	pieces a year	CN_ZHANG	high	
+1936	made.ammo	cartridges, bombs, grenades and shells by weight	7.4	kt a year	ours	low	Out of the rows above, at 26 g, 4 kg, 600 g and 6.5 kg
+1937	made.ammo	cartridges, bombs, grenades and shells by weight	7.8	kt a year	ours	low	
+1938	made.ammo	cartridges, bombs, grenades and shells by weight	5.2	kt a year	ours	low	
+1939	made.ammo	cartridges, bombs, grenades and shells by weight	8.5	kt a year	ours	low	
+1940	made.ammo	cartridges, bombs, grenades and shells by weight	8.7	kt a year	ours	low	
+1941	made.ammo	cartridges, bombs, grenades and shells by weight	8.9	kt a year	ours	low	
+# ==== Arms from abroad, July 1937 to December 1938, and what was lost
+1937-07	import.tanks	tanks	82	pieces to December 1938	CN_ZHANG	high	Table 1: Soviet Union
+1937-07	import.armoured	armoured cars and tankettes	101	pieces to December 1938	CN_ZHANG	high	Table 1: Italy
+1937-07	import.field	76 mm guns	160	pieces to December 1938	CN_ZHANG	high	Table 1: Soviet Union
+1937-07	import.heavy	105 and 115 mm howitzers	116	pieces to December 1938	CN_ZHANG	high	Table 1: Germany 36, Soviet Union 80
+1937-07	import.at	37 mm anti-tank guns	680	pieces to December 1938	CN_ZHANG	high	Table 1: Germany 500, Soviet Union 180
+1937-07	import.mg	machine guns	15729	pieces to December 1938	CN_ZHANG	high	Table 1: Czechoslovakia, Belgium and Germany 11,829, Soviet Union 3,900
+1937-07	import.rifles	rifles	59000	pieces to December 1938	CN_ZHANG	high	Table 1: Belgium and Czechoslovakia
+1937-07	import.cartridges	cartridges	459670000	pieces to December 1938	CN_ZHANG	high	Table 1: Soviet Union 120, Sweden 118, Germany 113 million
+1937-07	lost.rifles	rifles	311000	pieces to December 1938	CN_ZHANG	high	
+1937-07	lost.mg	machine guns	22500	pieces to December 1938	CN_ZHANG	high	
+1937-07	lost.mortars	mortars	1300	pieces to December 1938	CN_ZHANG	high	
+1937-07	lost.guns	guns of all kinds	660	pieces to December 1938	CN_ZHANG	high	
+1937-07	lost.cartridges	cartridges fired and lost	720000000	pieces to December 1938	CN_ZHANG	high	
+1937-07	lost.shells	shells and mortar bombs fired and lost	3460000	pieces to December 1938	CN_ZHANG	high	
+# ==== Bread
+1938	harvest.rice15	rice in the fifteen provinces	37383	kt a year	CN_HANDBOOK	medium	data/world/china_harvest_years.tsv
+1939	harvest.rice15	rice in the fifteen provinces	38182	kt a year	CN_HANDBOOK	medium	
+1940	harvest.rice15	rice in the fifteen provinces	30943	kt a year	CN_HANDBOOK	medium	
+1941	harvest.rice15	rice in the fifteen provinces	32176	kt a year	CN_HANDBOOK	medium	
+1938	harvest.wheat15	wheat in the fifteen provinces	10146	kt a year	CN_HANDBOOK	medium	
+1939	harvest.wheat15	wheat in the fifteen provinces	9909	kt a year	CN_HANDBOOK	medium	
+1940	harvest.wheat15	wheat in the fifteen provinces	10056	kt a year	CN_HANDBOOK	medium	
+1941	harvest.wheat15	wheat in the fifteen provinces	8256	kt a year	CN_HANDBOOK	medium	
+1936	harvest.all	seven grains in China without Manchuria, mean of 1931 to 1937	106062	kt a year	data/world/china_harvest_years.tsv	high	fa44, table 1
+# ==== Money
+1936	exports	sold abroad	706	million yuan a year	memory	medium	Maritime Customs, all of China but Manchuria
+1937	exports	sold abroad	838	million yuan a year	memory	medium	
+1936	imports	bought abroad	942	million yuan a year	memory	medium	
+1937	imports	bought abroad	953	million yuan a year	memory	medium	
+1936	remittances	sent home by Chinese abroad	320	million yuan a year	memory	low	
+1937-06-30	reserve	gold, silver and money abroad	379	million dollars	memory	medium	A. N. Young, China and the Helping Hand
+1939-09-01	reserve	gold, silver and money abroad	64	million dollars	ours	low	
+1937	budget.forces	spent on the forces, year to June 1937	555	million yuan a year	memory	medium	Of 1,894 in all
+1936-01-01	rate	the yuan in Shanghai	29.75	cents of the dollar	memory	medium	
+1938-03-01	rate	the yuan in Shanghai	29.5	cents of the dollar	memory	medium	
+1939-09-01	rate	the yuan in Shanghai	6.5	cents of the dollar	memory	medium	
+1941-01-01	rate	the yuan in Shanghai	5.5	cents of the dollar	memory	medium	
+# ==== Men, thousands
+1936-01-01	population	people of China without Manchuria	420000	thousand	ours	low	Nobody has counted them
+1939-09-01	population	people of the fifteen provinces that Chungking held for the most part	225000	thousand	ours	low	
+1936-01-01	service.army.all	soldiers of all armies of China	1700	thousand	data/world/army_sums.tsv	medium	
+1936-01-01	service.army	soldiers under Nanking	560	thousand	ours	low	
+1939-09-01	service.army.all	soldiers on the rolls of all armies that fight under Chungking	2685	thousand	data/world/army_sums.tsv	high	About half of them stood in the ranks (su2024)
+1939-09-01	service.army	soldiers on the rolls under Chungking's own commands	2250	thousand	ours	low	
+1937	recruits	men taken by the conscription	930	thousand a year	memory	medium	Ho Ying-chin's count of 1948. In these books come those who reached a division: a third less (ours). What became of the others is in the record
+1938	recruits	men taken by the conscription	1650	thousand a year	memory	medium	
+1939	recruits	men taken by the conscription	1975	thousand a year	memory	medium	
+1940	recruits	men taken by the conscription	1902	thousand a year	memory	medium	
+1941	recruits	men taken by the conscription	1667	thousand a year	memory	medium	
+# ==== Works and ways
+1940	works.moved	private works that were carried inland	639	works	CN_HANDBOOK	high	116,000 tonnes of machines and 12,164 skilled hands; seven tenths ran again by 1940
+1936-01-01	railway.locomotives	locomotives of the railways, without Manchuria	1240	pieces	memory	low	
+1936-01-01	railway.wagons	goods wagons of the railways, without Manchuria	15500	pieces	memory	low	

@@ -134,6 +134,41 @@ The six have folders. **Every other country of the chart has its books by one ru
 - **In a file** such books stand whole, tables and all. So a saved war opens whatever has changed in the tables since. A war from before there were any gets the player's on its next evening.
 - **Weak.** Hands, floors, stores, budgets and all of `lands_arms.tsv` are from memory or ours. A new model of its own comes only by its row. Ships are steel without a number. Luxembourg, which had no army, has no row; Egypt, Iraq, Iran and Arabia go with Britain's wars and have none. Spain of 1936 has none, for it is soon two.
 
+## Japan, 1936 and 1939
+
+`tools/nation/country_JP.py`, both starts out of the same lists; `data/countries/JP/accounts.tsv` with its sources. **Kept by the tests alone** until Asia has its ground: Japan has no line in `economies.tsv`, and `links.tsv` has only the towns of its regions.
+The best of it is the American survey of 1947 (coal, ore, scrap, steel, aluminium by year and place, read as page images). The survey's own report on oil could not be opened: oil by year is half memory, how it divides into petrol, diesel and fuel oil is ours.
+- **The war in China does not end its peace,** as Ethiopia did not end Italy's: it eats shells, petrol, lorries and men (`away.west.*`) and keeps reservists under arms (`recall`). The war with America, Britain or the Netherlands does: from that day the routes over the sea are shut.
+- **Oil** is 4.5 million tonnes in store in 1936, 7 in 1939; four fifths of what comes is American, and `route.oil_america` and its like stand still when the oil is stopped. At war the fuel oil lasts about a year without wells.
+- **Two purses:** what goes to Manchuria and occupied China is paid in yen and buys nothing elsewhere; cotton, scrap, copper, machine tools and oil cost dollars.
+- **Korea, Formosa and Manchuria** are routes (rice, coal, pig iron) that are paid in yen, because Japan rules there; who grew and dug it is in the record. Koreans brought over by quota from the autumn of 1939 are in the curve `foreign`, by the calendar, in nobody's hand, and the report names who makes them work.
+
+| Start | Within | More |
+|---|---|---|
+| Japan 1936, to 1941 | steel 8 %, coal 13, coal from abroad 11, tanks, lorries, shells, aircraft 6 (a fifth too many in 1936), men of its army 5, fuel oil in store 9 | imports +22 to +31 % in 1936 and 1938; gold 50 % too high at the end of 1938; aluminium a fifth to a third too little from 1939 on |
+| Japan 1939, to 1941 | steel 12 %, tanks, aircraft, lorries, shells 3 % from 1940 on, fuel oil 8 | guns and tanks of the first four months +40 to +80 %; coal +14 to +21 |
+
+Of 263 rows of `start.tsv` 74 are borrowed and most others ours. Weak: stocks, floors, lorries before 1940, the shares of the months, ships (counted in destroyers).
+
+## China, 1936 and 1939
+
+`tools/nation/country_CN.py`, two starts of two countries: in 1936 all of China but Manchuria and Jehol, in 1939 the fifteen provinces that Chungking held. `data/countries/CN/accounts.tsv` with its sources. **Kept by the tests alone** until Asia has its ground, like Japan's.
+
+- **The first is fitted to June 1937 and no further.** What the war takes it takes on the map, region by region; the towns stand in `links.tsv`. The second begins at war (`war`, Japan, on its first day).
+- **Few works, and they make few things.** Rifles, machine guns, mortars, cartridges, hand grenades; no gun, no tank, no lorry. What the arsenals made from 1937 on is known by their own archives (CN_ZHANG). A grenade of cast iron takes less steel than a shell: `steel_shell`, `copper_shell` are its own.
+- **Everything else comes over the roads,** and each kind is a route with a dial: petrol, steel, powder and lorries by the tonnes of `data/world/china_in.tsv` (how these divide by goods is ours), aircraft, guns and machine guns from Moscow at price 0, on credit. The lorries wear out by a route of their own.
+- **The governors' armies are in no sum here.** Kwangsi, Yunnan, Shansi and the others are powers of their own; the books count the armies that stand under Nanking and Chungking. He hears of the others and can ask them; no dial orders them.
+- **Recruits.** The dial counts those who reached a division and stayed: 38 thousand a month, of some 160 thousand who were taken by the lists (Ho Ying-chin's count, from memory). The difference is people, and they stand in the record, not in a row.
+- **Money.** Silver and paper: 1936 the yuan at 29.75 cents and a reserve that grows; 1939 the money is set anew at its worth of that day, and melts. Prices of goods in yuan the engine does not know; what the hunger for paper did to a teacher's pay is in the questions and letters.
+
+| Start | Within | More |
+|---|---|---|
+| China 1936, to June 1937 | coal, steel, ammunition 6 %, exports, imports 8, reserve 5, machine guns, rifles 16, army 2 | aircraft put together at Hangchow + 39 % in 1936 |
+| China 1939, to December 1941 | coal, steel, ammunition 7 %, rifles and machine guns of 1940 and 1941 7, exports 14, army 11 | rifles of the first four months + 33 %, the reserve of the end of 1940 + 37 % (its number is ours) |
+
+Weak: coal and steel of Free China are from memory (the handbook of 1943 gives the south-west and index numbers); the trade of Free China is ours; people at work are a guess about a country that nobody had counted. 71 of its rows are borrowed.
+A month of less than a thousand tonnes is shown with one decimal in the report (`kt`, `src/nation/report.cpp`), for every country.
+
 ## How a country is added
 
 Done: Germany, France, Britain, the Soviet Union, Italy (1936, 1939), Spain (1939; the one of 1936 cannot be begun).

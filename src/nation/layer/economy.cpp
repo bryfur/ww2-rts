@@ -594,7 +594,7 @@ private:
             const double steel = i == me ? double(nation::might(eco()).steel) / 1e6 : book().powers.at(d.powers[size_t(i)].name, "steel", month);
             const int eyes = i == me ? 100 : d.powers[size_t(me)].sees;
             p.sign(r.x0, y, d.powers[size_t(i)].name, 15, i == me ? kBlue : kInk);
-            p.type(a, y, say("%d", v.side[i].day30 * eyes / 1000), 15, kInk, Right), p.type(b, y, tanks ? thousands(double(tanks * eyes / 100)) : "-", 14, kInk, Right), p.type(c, y, steel < 0 ? "-" : thousands(steel), 14, kInk, Right);
+            p.type(a, y, say("%d", war_->reckons(mine().nation, n)), 15, kInk, Right), p.type(b, y, tanks ? thousands(double(tanks * eyes / 100)) : "-", 14, kInk, Right), p.type(c, y, steel < 0 ? "-" : thousands(steel), 14, kInk, Right);
         }
         y += 14 * s;
         for (auto& q : p.wrap("Divisions of full strength that could be in the field thirty days after an order, as our staff counts them. Steel by the figures that were published.", 12, r.x1 - r.x0)) p.sign(r.x0, y += 16 * s, q, 12, kFaint);

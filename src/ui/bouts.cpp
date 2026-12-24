@@ -34,18 +34,23 @@ void Ui::boutsHour(app::Game& g) {
         b.key = key, b.cell = cell, b.ours = ours, b.theirs = theirs, b.lost = lost, b.since = c.hour;
         int push = 0;
         float a = 0, d = 0;
-        for (int i : ours) push += c.units[size_t(i)].assault >= 0, b.men += c.units[size_t(i)].men;
+        for (int i : ours) push += c.units[size_t(i)].assault >= 0;
         for (int i : theirs) push -= c.units[size_t(i)].assault >= 0;
         b.attack = push > 0;
         for (int i : ours) a += c.power(c.units[size_t(i)], b.attack);
         for (int i : theirs) d += c.power(c.units[size_t(i)], !b.attack);
         const Bout* was = nullptr;
         for (auto& o : bouts_) if (o.key == key) was = &o;
-        if (was) b.since = was->since, b.us0 = was->us0, b.them0 = was->them0, b.born = was->born, b.attack = push ? push > 0 : was->attack, b.men0 = was->men0;
-        else b.born = time_, b.men0 = b.men;
+        if (was) b.since = was->since, b.us0 = was->us0, b.them0 = was->them0, b.born = was->born, b.attack = push ? push > 0 : was->attack, b.men = was->men;
+        else b.born = time_;
         b.us = left(ours, b.attack, key >= kOpened), b.them = left(theirs, !b.attack, key >= kOpened);
         if (!was) b.us0 = b.us, b.them0 = b.them;
-        b.lost = std::max(lost, std::max(0, b.men0 - b.men));
+        // Division by division: one that leaves the fight, or comes to it later, is neither lost nor won. 20,000 dead stood here for two that had marched off.
+        for (int i : ours) { const int m = c.units[size_t(i)].men; b.men.try_emplace(i, m, m).first->second.second = m; }
+        if (was) for (int i : was->ours) if (c.units[size_t(i)].gone_()) if (auto k = b.men.find(i); k != b.men.end()) k->second.second = 0;
+        int gone = 0;
+        for (auto& [i, m] : b.men) gone += std::max(0, m.first - m.second);
+        b.lost = std::max(lost, gone);
         // At first by what they bring, and from then on by who tires sooner at the pace of these hours.
         const float hours = float(c.hour - b.since), first = std::log2(std::max(0.05f, a) / std::max(0.05f, d)) * 0.5f;
         const float mine = b.us / std::max(0.004f, (b.us0 - b.us) / std::max(1.0f, hours)), his = b.them / std::max(0.004f, (b.them0 - b.them) / std::max(1.0f, hours));
@@ -69,7 +74,8 @@ void Ui::boutsHour(app::Game& g) {
     }
     // Over: a battle of companies has its own word, heard in boutOver(). Of the others the ground tells.
     for (auto& b : bouts_) if (b.key < kOpened && c.hour - b.since >= 3 && std::none_of(now.begin(), now.end(), [&](auto& n) { return n.key == b.key || n.cell == b.cell || std::any_of(n.ours.begin(), n.ours.end(), [&](int i) { return i == b.ours[0]; }); })) {
-        const bool ours = c.friends(g.nation, c.owner[size_t(b.cell)]);
+        // Ground changes hands when somebody walks onto it: a garrison that has laid down its arms, or a division that has gone back, has not held it. "11 fights won, 0 lost" stood there while two sectors of the Maginot line surrendered.
+        const bool ours = c.friends(g.nation, c.owner[size_t(b.cell)]) && (b.attack || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.cell == b.cell && u.inField() && c.friends(g.nation, u.nation); }));
         boutEnds(g, b, b.attack ? ours || std::none_of(b.theirs.begin(), b.theirs.end(), [&](int i) { return c.units[size_t(i)].cell == b.cell; }) : ours);
     }
     bouts_ = std::move(now);
@@ -185,7 +191,7 @@ std::string Ui::weekSays(const app::Game& g, float& lean) const {
     for (auto& m : mornings_) if (m.hour <= g.war->hour - 7 * 24 || !then) then = &m;
     if (then) lost = n.dead + n.prisoners - then->nations[g.nation].dead - then->nations[g.nation].prisoners;
     lean = float(won - gone) / float(won + gone);
-    return say("%d %s won, %d lost", won, won == 1 ? "fight" : "fights", gone) + (lost >= 50 ? ", " + thousands(about(lost)) + " men" : "");
+    return say("%d %s won, %d lost", won, won == 1 ? "fight" : "fights", gone) + (lost >= 50 ? "; " + thousands(about(lost)) + " men lost" : "");
 }
 
 // How an attack of his gets on: for a word at the head of its arrow, the head of the diary and the colour of its sign in the list.
@@ -290,20 +296,24 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
 // The day in one line, as our staff sees it: ground, men on both sides, supplies.
 void Ui::dayDone(app::Game& g, int hour) {
     const Campaign& c = *g.war;
-    int held = 0;
-    for (int k : c.ground->landCells) held += c.owner[size_t(k)] == g.nation;       // what we hold ourselves: Poland's towns are not lost by France
-    const int was = std::exchange(groundWas_, held);
-    if (was < 0 || mornings_.size() < 2 || !c.war(g.nation)) return;
+    const std::vector<uint8_t> before = std::exchange(groundWas_, c.owner);
+    if (before.size() != c.owner.size() || mornings_.size() < 2 || !c.war(g.nation)) return;
+    // What we hold ourselves: Poland's towns are not lost by France. And what goes over to somebody who is not our enemy is not lost either: Germany gave the Soviet Union 8,000 square km by treaty, in one day.
+    int moved = 0, given = 0, theirs_ = 0;                      // theirs_: what those beside us lost to the enemy
+    std::map<uint8_t, int> to;
+    for (int k : c.ground->landCells) if (const uint8_t was = before[size_t(k)], is = c.owner[size_t(k)]; was != is) { if (is == g.nation) ++moved; else if (was == g.nation) { if (c.enemies(g.nation, is) || !is) --moved; else ++given, ++to[is]; } else if (c.friends(g.nation, was) && c.enemies(g.nation, is)) ++theirs_; }
     const auto &now = mornings_[mornings_.size() - 1].nations, &then = mornings_[mornings_.size() - 2].nations;
     auto lost = [&](size_t n) { return now[n].dead + now[n].prisoners - then[n].dead - then[n].prisoners; };
     int64_t ours = lost(g.nation), theirs = 0;
     for (size_t n = 1; n < now.size() && n < then.size(); ++n) if (c.enemies(g.nation, uint8_t(n))) theirs += lost(n);
-    const int64_t km = int64_t(held - was) * 64;
-    if (!km && ours < 50 && theirs < 200) return;               // nothing that anybody would write down
+    const int64_t km = int64_t(moved) * 64;
+    if (!km && given < 4 && theirs_ < 8 && ours < 300 && theirs < 500) return;             // nothing that anybody would write down: "the front did not move, we lost 50 men" stood there every other day of the winter
     // Supplies of those near the enemy.
     int64_t stores = 0, many = 0;
     for (auto& u : c.units) if (u.nation == g.nation && u.inField() && (u.assault >= 0 || u.state == State::Away || c.faced(u))) stores += c.stores(u), ++many;
-    std::string t = km > 0 ? "Yesterday we gained " + thousands(km) + " km\u00b2" : km < 0 ? "Yesterday we lost " + thousands(-km) + " km\u00b2" : std::string("Yesterday the front did not move");
+    std::string t = km > 0 ? "Yesterday we gained " + thousands(km) + " km\u00b2" : km < 0 ? "Yesterday we lost " + thousands(-km) + " km\u00b2" : std::string(theirs_ >= 8 ? "Yesterday our own front did not move" : "Yesterday the front did not move");
+    if (theirs_ >= 8) t += km ? ", and our allies lost " + thousands(int64_t(theirs_) * 64) + " km\u00b2" : ". Our allies lost " + thousands(int64_t(theirs_) * 64) + " km\u00b2";
+    if (given >= 4) t += ". " + thousands(int64_t(given) * 64) + " km\u00b2 went over to " + the(c.nations[size_t(std::max_element(to.begin(), to.end(), [](auto& a, auto& b) { return a.second < b.second; })->first)].name);
     t += ours < 50 ? ". We had hardly any losses" : ". We lost " + thousands(about(ours)) + " men";
     bool others = false;
     for (size_t n = 1; n < now.size(); ++n) others |= n != g.nation && c.friends(g.nation, uint8_t(n)) && c.war(uint8_t(n)) && lost(n) > 200;

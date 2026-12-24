@@ -109,7 +109,7 @@ void Campaign::respond() {
     const Ground& g = *ground;
     std::vector<std::vector<Sack>> all(kSides);
     std::vector<int32_t> borders;
-    for (int c : g.landCells) if (const uint8_t o = owner[size_t(c)]; war(o)) for (int d = 0; d < 4; ++d) if (const int q = g.step(c, d); q >= 0 && owner[size_t(q)] != o && war(owner[size_t(q)])) borders.push_back(c), borders.push_back(q);       // each pair once
+    for (int c : seams().cells) if (const uint8_t o = owner[size_t(c)]; war(o)) for (int d = 0; d < 4; ++d) if (const int q = g.step(c, d); q >= 0 && owner[size_t(q)] != o && war(owner[size_t(q)])) borders.push_back(c), borders.push_back(q);       // each pair once
     std::sort(borders.begin(), borders.end()), borders.erase(std::unique(borders.begin(), borders.end()), borders.end());
     for (int s = 0; s < kSides; ++s) if (against_[s]) all[size_t(s)] = sacks(s, borders);
     // Whose army asks before it changes its plan, or goes by one that has been approved, does that and nothing beside it.

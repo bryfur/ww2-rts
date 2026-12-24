@@ -1,0 +1,11 @@
+# How the economy of China lies on the map of Asia, once that has ground (docs/asia.md): the towns that decide who holds a region. Columns as in data/campaign/economy_links.tsv. Until then no program reads this.
+# The regions of 1936 and of 1939 have other borders under the same names (tools/nation/country_CN.py: R36, R39). Places: data/world/towns.tsv and the atlas; which towns decide is ours.
+what	key	value
+region	north	Tientsin 117.20 39.13; Peiping 116.39 39.91; Tangshan 118.18 39.63; Tsinan 116.99 36.67; Tsingtao 120.38 36.07
+region	shansi	Taiyuan 112.55 37.87; Tatung 113.30 40.08
+region	yangtze	Shanghai 121.47 31.23; Nanking 118.78 32.06; Wusih 120.30 31.57; Hangchow 120.17 30.25
+region	centre	Hankow 114.29 30.58; Changsha 112.97 28.20; Chengchow 113.65 34.76; Hengyang 112.60 26.90
+region	south	Canton 113.26 23.13; Liuchow 109.41 24.33
+region	west	Chungking 106.55 29.56; Chengtu 104.07 30.67; Ichang 111.29 30.70
+region	yunnan	Kunming 102.71 25.04; Kweiyang 106.71 26.58
+region	northwest	Sian 108.94 34.27; Lanchow 103.83 36.06; Paoki 107.14 34.37

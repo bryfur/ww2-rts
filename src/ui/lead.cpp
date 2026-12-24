@@ -140,11 +140,22 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour, leadRan_ = clockRan_, leadWait_ = kOften;
             l.place = place, l.who = who;
             l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
-            l.below = m->his ? "It lies on the route you drew." : "Its staff can handle it, or you can see for yourself.";
+            l.below = m->his ? "It is where you have sent that army." : "Its staff can handle it, or you can see for yourself.";
             if (onFrom_ >= 0) stopRun(g, "a battle to see");
             if (run_.on) endDays(g, "", -1, true);              // or it would be gone in a blink, and count as a no
             wire_.clear();                                      // one slip at a time; what comes later lies above it and stays
             g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead? " + l.say);
+        }
+    }
+    // He has come by himself, by the button on a division's paper or out of a saved war: he hears the end of it all the same. Mokra has its own page.
+    if (l.stage == Leading::Quiet && !c.companies && !aloft_ && g.now() && g.place != "Mokra" && leadTable_ != table(g) && !g.stands.empty()) {
+        leadTable_ = table(g);
+        for (size_t i = 0; l.stage == Leading::Quiet && i < g.stands[0].ids.size() && i < g.now()->companies.size(); ++i) if (const int id = g.stands[0].ids[i]; id >= 0 && own(g, int(i))) {
+            const int unit = id / app::Stand::kIds;
+            if (size_t(unit) >= c.units.size()) continue;
+            const Unit& u = c.units[size_t(unit)];
+            l = {}, l.stage = Leading::There, l.free = true, l.meeting = {unit, -1, u.assault >= 0 ? u.assault : u.cell, 0, false, u.assault < 0};        // by the theatre's rules no list of fights names the square
+            l.who = whole(u.name), l.place = at(g.place), l.table = table(g), l.men = u.men, l.tanks = u.tanks + u.broken, l.from = g.minutes(), l.since = time_, l.hands = g.look.hands, l.sent = g.look.sent;
         }
     }
     if (l.stage == Leading::Quiet) return;
@@ -195,7 +206,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         if (c.companies ? !f || f->key != l.table : !lies) {    // it is over, or over for this division
             const Unit& u = c.units[size_t(unit)];
             const int men = std::max(0, l.men - u.men), tanks = std::max(0, l.tanks - u.tanks - u.broken);
-            const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
+            const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]) && !(l.meeting.attacked && !l.handed && u.cell != l.meeting.cell);        // who has left the place he held has lost it, though the map says so an hour later only
             if (l.handed) l.say = l.who + " fights on " + l.place + " under its own staff.";
             else if (u.gone_()) l.say = l.who + " no longer exists: it was destroyed " + l.place + ".";
             // The same words as the diary's, which has seen them before they left the field.

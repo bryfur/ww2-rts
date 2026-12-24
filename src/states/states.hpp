@@ -135,6 +135,7 @@ struct Data {
         int star = -1;                                          // what history chose, and what silence means. Never shown. -1: the text names none, and silence changes nothing
         // A letter: it has no quarter, and comes when what it needs is so (letters.txt, docs/questions.md, section 6). `star` is what silence means, whether history chose it or not.
         bool letter = false;
+        bool other = false;                                     // it is written to the half that has broken away from `power` in a war inside the country ("half other" in letters.txt), and only while that war lasts
         int by = -1;                                            // the power that writes; its own: one of its offices. -1: a country that is no power of these tables, Washington or Lisbon
         std::string land;                                       // whose name the map has, if `by` is -1
         std::string writer, source, place, sign;                // who signs it; where it is known from; the town it is about, and what is drawn there: train, pit, bread
@@ -146,7 +147,7 @@ struct Data {
         std::vector<std::pair<Facts, std::string>> recalls;     // a sentence more while that holds: what was answered years ago is not forgotten
     };
     std::vector<Matter> matters;
-    struct Post { int least = 8, most = 16; } post[kPowers], fights[kPowers], abroad[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself
+    struct Post { int least = 8, most = 16, days = 0; } post[kPowers], fights[kPowers], opening[kPowers], risen[kPowers], abroad[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself; opening: in the first `days` days of this start, in peace and war: whoever has just sat down is not to wait for a month until somebody knocks; risen: to the half that has broken away from it
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
     struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
     struct Step {
@@ -389,6 +390,10 @@ public:
     void suffer(const std::vector<Effect>& l, int by) { for (auto& e : l) effect(e, by); }        // all of that, now: for a test of what follows from it
     bool offered(int matter, int answer) const { const auto& a = data->matters[size_t(matter)].answers[size_t(answer)]; return (books || !a.books) && holds(a.when, last_); }          // some wait for the books of a country that has none yet, or for the world to be so
     bool askable(int matter) const;
+    void carry(const std::vector<Effect>& l) { if (player >= 0) for (auto& e : l) effect(e, player); }        // what he has set going on the map himself
+    bool awaits(Effect::Kind k) const { for (auto& [day, e] : later_) if (e.kind == k && e.by == player) return true; return false; }        // something of his that is under way
+    int whole(int p) const { for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && Data::rifted(i) == p) return data->rifts[i].of; return -1; }        // of a half that has broken away: from whom; else -1
+    bool his(const Data::Matter& m) const { return m.other ? whole(player) == m.power : m.power == player; }
     int answered(int matter) const { const int s = settled_[size_t(matter)]; return s == kLeft ? s - 1 : (s & (kAgain - 1)) - 1; }         // the last time, -1: not yet
     static constexpr uint8_t kAgain = 64, kLeft = 255;          // in settled_: it may be put again; left as it is, for good
     bool closed(int matter) const { const uint8_t s = settled_[size_t(matter)]; return s && (s == kLeft || !(s & kAgain)); }

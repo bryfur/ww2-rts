@@ -1,0 +1,6 @@
+# Where Free China works, in thousandths of the whole: coal by the handbook of 1943, the arsenals round Chungking; the rest ours.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+west	Szechwan and Sikang	480	500	780	640	0	500	500	640	560	1000	1000		0	0	ours	
+yunnan	Yunnan and Kweichow	80	200	170	100	0	500	500	110	150	1000	1000		0	0	ours	
+centre	Hunan, Kwangsi and Kiangsi	260	200	50	160	0	0	0	150	190	1000	1000		0	0	ours	
+northwest	Shensi, Kansu and Honan	180	100	0	100	1000	0	0	100	100	1000	1000		0	0	ours	

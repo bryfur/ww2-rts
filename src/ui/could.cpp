@@ -16,6 +16,13 @@ namespace ui {
 void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
+    if (westOpen(g)) {
+        campaign::Could k;
+        k.id = "west:day", k.title = "A day for the attack in the west", k.days = 21;
+        k.text = "The Army High Command works out by when enough divisions can stand in the west, and lays the days before you. The way into France leads through the Netherlands, Belgium and Luxembourg. All three are neutral.";
+        k.price = "The trains start when you name a day. The order itself comes to you two weeks before.";
+        could_.push_back(std::move(k));
+    }
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
     for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_ || (couldWant_.back() == ':' && could_[i].id.starts_with(couldWant_))) { couldAt_ = int(i); break; }
     couldWant_.clear();
@@ -58,7 +65,7 @@ void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
     if (const std::string done = "It is done on "; price.starts_with(done)) if (const size_t n = price.find('.'); n != std::string::npos) on = ": done on " + price.substr(done.size(), n - done.size()), price = price.substr(std::min(price.size(), n + 2));
     float y = r.y0 + 18 * s, size = 23;
     while (size > 14 && p.headWidth(k.title, size) > 2 * third) size -= 0.5f;
-    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + ". It can be stopped until then.", 12.5f, kFaint), y += 6 * s;
+    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + (k.point ? "." : ". It can be stopped until then."), 12.5f, kFaint), y += 6 * s;
     std::vector<std::string> text;
     for (size_t i = 0; i < k.text.size();) { const size_t n = std::min(k.text.find('\n', i), k.text.size()); for (auto& t : p.lines(k.text.substr(i, n - i), 13, third)) text.push_back(t); i = n + 1; }
     const int fit = std::max(1, int((r.y1 - y) / (17 * s))), all = int(text.size());
@@ -76,7 +83,8 @@ void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
     if (!small.empty()) yc += signs(p, small, px, yc + 4 * s, third, true, mx_, my_, &hint_) + 6 * s;
     for (size_t i = 0; i < price.size();) { const size_t n = std::min(price.find('\n', i), price.size()); for (auto& t : p.lines(price.substr(i, n - i), 13, third)) if (yc < under - 4 * s) p.sign(px, yc += 17 * s, t, 13); i = n + 1; }
     if (couldRead_ < all - 2 * fit) p.sign(x3 - 20 * s, r.y1 + 12 * s, "more below", 12, kFaint, Right);
-    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : "Begin", s * 0.86f, [this, &g, id = k.id, title = k.title, point = k.point] {
+    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : k.id == "west:day" ? "Ask for the days" : "Begin", s * 0.86f, [this, &g, id = k.id, title = k.title, point = k.point] {
+        if (id == "west:day") { westFrom_ = g.war->hour, westWant_ = true, westAt_ = wroteAt_ = couldDay_ = -1, couldOpen_ = false, did("decision"), sound::play(sound::Cue::Paper); return; }      // the paper itself is the answer: desk.cpp
         if (id.starts_with("send:") || id.starts_with("more:")) { abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5))); return; }
         if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
         did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
@@ -92,6 +100,18 @@ void Ui::stretchPoint(app::Game& g, Spot at) {
         const size_t n = g.war->exercisers(cell).size();
         if (n < 2) refusal_ = "Too few divisions can come there", refusedAt_ = -1;
         else did("drill"), did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, say("%zu divisions set out for the manoeuvres", n), "They train for three weeks once they are there.", at);
+        pointing_.clear();
+        return;
+    }
+    if (pointing_.starts_with("dig") || pointing_.starts_with("visit")) {
+        const bool dig = pointing_.starts_with("dig");
+        const auto o = dig ? g.war->digsAt(cell) : campaign::Campaign::Digging{};
+        const auto v = dig ? campaign::Campaign::Visit{} : g.war->visitTo(at.x, at.y);
+        if (const std::string& no = dig ? o.no : v.no; !no.empty()) refusal_ = no, refusedAt_ = -1;
+        else {
+            did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp);
+            if (dig) call(g, "Work begins at the border: " + o.place, "Trenches, wire and concrete are done in a hundred days.", at); else call(g, v.ship + " will visit " + v.place, say(v.days == 1 ? "She is there in a day and stays for five." : "She is there in about %d days and stays for five.", v.days), at);
+        }
         pointing_.clear();
         return;
     }

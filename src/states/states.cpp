@@ -411,6 +411,8 @@ void States::look(int q) {
     for (int p = 0; p < n; ++p) if (const uint8_t does = std::min(c.stand[p], most); does > c.did[p]) {
         // Calling men up is his to sign, as long as nobody shoots yet and they are not under arms already.
         if (does > Protests && data->far(p) != data->far(by) && !last_.side[p].foes.has(by)) continue;      // over an ocean nobody mans a border
+        // For a country that is beaten, or that it is at war with itself, nobody mans a border either: Moscow did, for Danzig, two weeks after its own armies had marched into Poland.
+        if (const int t = data->questions[size_t(q)].target; does > Protests && t >= 0 && t != p && ((c.fought && last_.side[t].beaten) || last_.side[p].foes.has(t)) && !last_.side[p].foes.has(by)) continue;
         if (p == player && does >= CallsUp && c.stage < Fighting && !last_.side[p].foes) {
             if (int(last_.side[p].level) >= (does >= Mobilises ? int(Level::General) : int(Level::Partial))) c.did[p] = does;
             else if (c.rise < std::min<uint8_t>(does, Mobilises)) c.rise = std::min<uint8_t>(does, Mobilises), c.riseDue = last_.day + 2;
@@ -933,6 +935,8 @@ void States::matters() {
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
     if (last_.side[player].beaten && !last_.side[player].away) return;          // to a government abroad people go on writing
+    // A war that is resolved this morning begins before the next dawn, and nobody writes about it today: Paris would be lost in a fortnight, said the Air Marshal, and not a shot had been fired.
+    for (auto& a : out_) if (a.what == What::War && a.day == today) return;
     // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
     bool claims = false;
     for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage >= Talks && c.stage < Fighting && c.claimant == player && !(data->far(player) && data->questions[q].limited == 1 && data->questions[q].form == Question::March)) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours. A hill on a border that some division has taken by itself is no such demand
@@ -940,12 +944,15 @@ void States::matters() {
     const int since = today - lastAsked_, luck = int(roll(player, 930, lastAsked_) % 100);
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    if (since >= 14 && !claims) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
+    const auto& open = data->opening[player];
+    const bool early = today - begins_ < open.days;
+    if (since >= (early ? std::min(14, open.least) : 14) && !claims) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && his(m) && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days or as its file says, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
-    const auto& post = last_.side[player].beaten ? data->abroad[player] : last_.side[player].foes ? data->fights[player] : data->post[player];
-    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && (!claims || std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::Open && !f.no && crises_[size_t(f.a)].claimant == player; })) && holds(m.needs, last_) && askable(int(i))) {
+    static const Data::Post first{2, 4};                        // whoever has just sat down has his first paper within the week
+    const auto& post = early && lastAsked_ == begins_ && whole(player) < 0 ? first : whole(player) >= 0 ? data->risen[whole(player)] : last_.side[player].beaten ? data->abroad[player] : early ? open : last_.side[player].foes ? data->fights[player] : data->post[player];
+    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && his(m) && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && (!claims || std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::Open && !f.no && crises_[size_t(f.a)].claimant == player; })) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
         if ((since >= post.least + luck % (post.most - post.least + 1) || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
@@ -1281,10 +1288,12 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     return t;
 }
 std::string States::words(int p, const Speech& t) const {
-    if (p != player) return The(p) + t.does + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
+    // What follows is why it does no more than that: "The United States protests: its own land is not at stake" gave the reason for the wrong half.
+    const std::string more = t.does == " protests" && !t.why.empty() ? p != player ? " and does no more" : " and do no more" : "";
+    if (p != player) return The(p) + t.does + more + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
     std::vector<std::string> why;
     for (auto& w : t.why) why.push_back(phrase::our(w));
-    return "We" + phrase::ours(t.does) + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
+    return "We" + phrase::ours(t.does) + more + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
 }
 static std::string points(int tenths) { const int a = std::abs(tenths); return std::string(tenths < 0 ? "-" : "") + std::to_string(a / 10) + (a % 10 ? "." + std::to_string(a % 10) : ""); }
 std::string States::why(int p, int q) const {

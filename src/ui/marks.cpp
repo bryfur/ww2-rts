@@ -122,7 +122,7 @@ void Ui::drawFires(Paint& p, app::Game& g) {
             }
         } else {
             p.stroke(p.ring(at, r, r), w, w, pen);
-            for (double k : {-0.5, 0.0, 0.5}) {
+            if (p.v.camera.dist > 1700 || chosen) for (double k : {-0.5, 0.0, 0.5}) {
                 const double h = std::sqrt(1 - k * k) * r, c = 0.70710678;
                 auto turn = [&](double u, double v) { return Spot{at.x + (u - v) * c, at.y + (u + v) * c}; };
                 p.stroke({p.at(turn(-h, k * r)), p.at(turn(h, k * r))}, w * 0.6f, w * 0.6f, pen);

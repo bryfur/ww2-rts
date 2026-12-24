@@ -97,15 +97,24 @@ struct Ground {                                                 // never changes
     // columns goes on as before; only what turns a square into a place on the map, and measures from one chart to the other, has to know of it.
     struct Sheet { int row = 0, h = 0; double x0 = 0, y0 = 0; };      // its first row, and the metres on the table (map::kTable) of its south-west corner
     std::vector<Sheet> sheets;                                  // [map::chartOf]; empty: Europe alone
+    std::vector<int16_t> pieces;                                // [square] from its first row on: of Afield::pieces the one it belongs to, -1: none
+    int pieceOf(int c) const { const int64_t k = sheets.size() < 2 ? -1 : int64_t(c) - int64_t(sheets[1].row) * w; return k < 0 || size_t(k) >= pieces.size() ? -1 : pieces[size_t(k)]; }
     std::vector<uint16_t> earth16;                              // [square] of a further chart: of map::Globe::areas the one with most of its land, which says whose it is; 0: none, and in Europe. Empty: Europe alone
     static constexpr int kGap = 64, kAcross = 30000;            // rows between two of them, wider than anybody looks round himself; squares between two places on different charts, for whoever asks
     std::vector<std::pair<int32_t, uint8_t>> held;              // of a further chart: squares another than the owner holds on the first day
-    int sheet(int c) const { int k = 0; for (size_t i = 1; i < sheets.size(); ++i) k += y(c) >= sheets[i].row; return k; }
+    int sheet(int c) const { int k = 0; for (size_t i = 1; i < sheets.size(); ++i) k += c >= sheets[i].row * w; return k; }
     double mapX(int c) const { return (sheets.empty() ? x0 : sheets[size_t(sheet(c))].x0) + (x(c) + 0.5) * kCell; }
-    double mapY(int c) const { const Sheet q = sheets.empty() ? Sheet{0, h, x0, y0} : sheets[size_t(sheet(c))]; return q.y0 + (y(c) - q.row + 0.5) * kCell; }
-    int step(int c, int d) const;                               // the neighbour, or -1
-    int apart(int a, int b) const;                              // in squares, the longer side
-    double metres(int a, int b) const;
+    double mapY(int c) const { if (sheets.empty()) return y0 + (y(c) + 0.5) * kCell; const Sheet& q = sheets[size_t(sheet(c))]; return q.y0 + (y(c) - q.row + 0.5) * kCell; }
+    int step(int c, int d) const { return size_t(c) < inner.size() && inner[size_t(c)] ? c + kDx[d] + kDy[d] * w : rimStep(c, d); }      // the neighbour, or -1
+    int rimStep(int c, int d) const;
+    std::vector<uint8_t> inner;                                 // [square]: it has all eight neighbours. Made with the ground; without it every step is worked out
+    void round();                                               // makes it
+    int apart(int a, int b) const {                             // in squares, the longer side
+        if (sheets.size() > 1 && sheet(a) != sheet(b)) return kAcross;
+        const int ya = a / w, yb = b / w;
+        return std::max(std::abs((a - ya * w) - (b - yb * w)), std::abs(ya - yb));
+    }
+    double metres(int a, int b) const;                          // from one chart to the other farther than anything flies or marches; the way over the ball is Campaign::voyage's
     int direction(int from, int to) const;                      // nearest of the eight
 };
 
@@ -141,6 +150,8 @@ struct Skies {                                                  // of one day. A
     std::vector<int16_t> great;                                 // [what][square of 256 km], as map::Weather::Whole has them; empty: there is no table of days
     std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
     std::vector<uint8_t> light;                                 // [square of 256 km]: quarters of an hour of daylight
+    std::vector<int16_t> farGreat;                              // the same three of the further chart; empty: it sleeps, or nobody knows its weather
+    std::vector<uint8_t> farLow, farLight;
     std::vector<const Season::Kit*> kits;                       // [nation]: what it wears that day
 };
 
@@ -154,6 +165,9 @@ struct Type {                                                   // data/oob/divi
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
     int16_t own = -1;                                           // one a player has drawn up: Campaign::designs. These stand behind all others
     std::string base;                                           // then: the one it was made from
+    mutable int8_t counts = -1;                                 // what division() has found; not saved
+    bool counted() const;
+    bool division() const;                                      // its army calls it one; else a brigade, a garrison, a frontier guard: tally.cpp
     const std::string& staffs() const { return base.empty() ? id : base; }       // whose staffs and columns it has
 };
 struct Design {                                                 // a kind of division a player has drawn up (design.hpp): whole, so that a saved war needs nothing else
@@ -634,6 +648,23 @@ struct Terms {
     enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
 };
 // Mobilisation: a country's army comes in waves, each so many days after the order (data/oob/mobilise.tsv). No date brings anybody.
+struct Tally {                                                  // tally.cpp
+    int divisions = 0, smaller = 0;                             // what is there: those that their army calls divisions; brigades, regiments, garrisons and frontier guards
+    int coming = 0, asleep = 0, raising = 0;                    // of the first: called up and not ready yet; not called up. Beside them: being raised by its works and depots, not there yet
+    int64_t men = 0, full = 0;                                  // in all of them, and by their establishment
+    bool columns = false;                                       // a country at war with itself, whose troops go in columns: they are what it has instead of divisions
+    int bodies() const { return divisions + smaller; }
+    int percent() const { return full ? int(men * 100 / full) : 100; }
+    std::string words() const;                                  // "73 divisions and 32 brigades and garrisons"
+};
+// What a country buys abroad and has brought by ship, a month, kilograms: tally.cpp.
+struct Cargo {
+    int64_t plan = 0, comes = 0, waits = 0, stopped = 0, sunk = 0;      // what is bought; what arrives; what lies in port, for a convoy or for fear; what the enemy's fleet stops; what goes down
+    std::array<std::pair<int64_t, int64_t>, nation::kMats> goods{};     // [Mat]: what is bought, and what arrives
+    bool spoken = false;                                        // before the first night nobody has reckoned yet what the seas are like
+    int percent() const { return plan ? int(comes * 100 / plan) : 100; }
+    std::string why() const;                                    // "the rest waits for convoys"; empty when nearly all of it comes
+};
 struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; Nations against; std::vector<int32_t> hqs, place; };            // hour of the attack, -1: none; each army, and the square at the border it goes to
@@ -804,6 +835,15 @@ struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t s
 // What a government has said about such a war of its own (states::What::Order, "afield:..."): of what its staffs would do and call up so many per cent until that day, no attack at all until that day, and days of oil more or fewer in its tanks, which add up.
 struct FarWord { uint8_t by = 0; int16_t strikes = 100, called = 100, oil = 0; int32_t strikesTo = 0, calledTo = 0, halts = 0; };
 
+constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast beyond Europe's chart, and to feed an army there. Ours
+// How the armies of a further chart stood on some days, and how they fight: data/world/{armies,tempers}.tsv, orbat.cpp. Never changes.
+struct Arrays {
+    struct Day { int32_t day = 0; std::vector<Hq> hqs; std::vector<Unit> units; };
+    struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500, lives = 0; };      // lives: per cent of what it needs that it finds where it stands
+    std::vector<Day> days;
+    std::vector<Temper> tempers;
+};
+
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
 struct Cabinets {
     std::shared_ptr<const states::Data> data, plain;            // these five never change, but by a split; plain: as they were read
@@ -953,6 +993,7 @@ public:
     std::shared_ptr<const Ground> atlas, europe;                // null: there is no further chart. Neither changes
     bool awake() const { return atlas && ground == atlas; }
     void wake();                                                // between two hours
+    std::shared_ptr<const Arrays> arrays;                       // who takes the field there then; null: nobody. Never changes
     std::vector<Type> types;                                    // never changes either
     std::vector<Passage> passages;                              // nor these two: what is still to come
     std::vector<Change> changes;                                // what became of formations, in order of date
@@ -1361,6 +1402,7 @@ public:
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || nations[land].opens.has(guest); }
     // ---- The weather: sky.cpp. What is asked here changes nothing.
     std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
+    std::shared_ptr<const map::Weather> farSky;                 // the same of the further chart, once it is awake; null: there it is always a fine day
     std::shared_ptr<const map::Weather> sky;                    // of this war, for the map, the battles and the sea as well; null: there is no table of days, and the seasons are as usual
     int32_t skyReal = 14;                                       // days from the start that are as they were; from then on the seed draws them. Saved
     static inline int32_t skyShift = 0;                            // days: for pictures and scripts alone, the sky of another day over the war of today
@@ -1506,6 +1548,20 @@ public:
     void muster(uint8_t nation, int upTo);
     void disperse(Unit& u);
     int lists(uint8_t nation) const;
+    // An army as it is counted, by whoever speaks of it: tally.cpp.
+    // On the map in peace, beside manoeuvres: ships on a visit, field works near a border. errands.cpp
+    struct Visit { int squadron = -1, port = -1, days = 0; uint8_t host = 0; std::string place, ship, no; };
+    Visit visitTo(double x, double y) const;                    // the harbour nearest to that place of the map, and which ship would go; no: why nobody can
+    bool mayVisit() const, sendVisit(double x, double y, std::string* why = nullptr);
+    struct Digging { uint8_t neighbour = 0; std::string place, no; };
+    Digging digsAt(int cell) const;
+    bool mayFortify() const, fortify(int cell, std::string* why = nullptr);
+    void visited(int squadron, int port);
+    Tally tally(uint8_t nation) const;
+    Tally tally(const std::vector<int>& units) const;           // of these alone
+    int fields(uint8_t nation, int days) const;                  // the strength of so many full divisions, in tenths, that could stand in the field so many days after an order: View::day30
+    int reckons(uint8_t by, uint8_t of, int days = 30) const;   // the same as the staff of `by` believes it, in whole divisions and rounded as staffs do; of itself and its friends it knows
+    Cargo cargo(uint8_t nation) const;
     int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
@@ -1740,6 +1796,7 @@ public:
     std::vector<FarPush> farPushes;
     std::vector<FarWord> farWords;                              // saved with them; only of whoever has said something
     void farTold(uint8_t by, const std::string& what, int much, int until);       // "strikes", "called", "halt", "oil"; the later word counts
+    int strikes(uint8_t by) const { const FarWord& w = farWord(by); return hour / 24 < w.halts ? 0 : hour / 24 < w.strikesTo ? w.strikes : 100; }       // per cent of the attacks its staffs would make
     const FarWord& farWord(uint8_t by) const { static const FarWord none; for (auto& w : farWords) if (w.by == by) return w; return none; }
     void farWar();                                              // a week of them
     void farAhead(int weeks);                                   // tests and pictures
@@ -1876,6 +1933,9 @@ private:
     void holds(Hq& q);
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp
+    int nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const;       // the square next to that one on its own or a friend's land where fewer than three divisions stand, -1
+    void musters();                                             // orbat.cpp, once a week: men called up fill the depots, and divisions that a later table has come out of them
+    void takeField(), spread(int piece = -1, uint8_t from = 0), gather();                       // orbat.cpp: the armies of `arrays` on their squares; the account's land on the squares, and back
     void fitTo(const std::shared_ptr<const Ground>& on);        // every list by the square, the town and the zone as long as that ground has them; between two hours, and rebuild() after it
     void rebuild();
     void history();
@@ -1929,7 +1989,8 @@ private:
     void believe();                                             // fear_ and seen_ from known
     void reckon();                                              // belief.cpp: once a day, the estimates that are due, and where the unseen could be
     void haunt();
-    std::vector<int64_t> soon30() const;
+    std::vector<int64_t> soon(int days) const;
+    void enters(Tally& r, const Unit& u) const;
     void service(), listens(), ciphers(), agency(), flies(), attaches(), deceives(), gatherings(), compare(), openBooks();        // service.cpp
     void hears_(const Agent& a, const std::string& name), hides(uint8_t nation, uint8_t foe, int cell), lent(uint8_t nation);
     bool card(uint8_t by, int unit, Report r);
@@ -2178,6 +2239,18 @@ private:
     std::vector<std::vector<int>> piles_;
     std::vector<int> used_;                                     // cells with a pile
     std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
+    struct Span { int32_t lo = 1 << 30, hi = 0; void add(int32_t c, int32_t round) { lo = std::min(lo, c - round), hi = std::max(hi, c + round + 1); } };
+    std::vector<Span> felt_;                                    // [nation]: outside of it `threat_` is nothing
+    // What all staffs ask about the whole land, kept while owners stay the same and mended row by row when they change: seams.cpp. Follows from `owner` and `law`.
+    struct Seams {
+        const Ground* of = nullptr;
+        std::vector<uint8_t> owner, law;                        // for which it holds
+        std::vector<std::vector<int32_t>> row;                  // [row]: squares of land with somebody else's land beside them
+        std::vector<int32_t> cells, shores;                     // all of these, in order (also where that is water, which has the owner of its coast); squares of land with water beside them, which never change
+        std::vector<int32_t> count, steep;                      // [law * kHolders + owner]: squares of land; [owner]: those in the mountains
+    };
+    mutable Seams seams_;
+    const Seams& seams() const;
     std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
     std::vector<std::vector<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
@@ -2210,8 +2283,9 @@ bool writeRoads(const std::string& path, const Ground& g, const std::vector<uint
 // The squares of another chart laid behind Europe's. If it is wider, the columns with the least land at its rims are left out; `lost`: squares of land in them.
 // Whose the land of a further chart is: by the globe's table, on that day, once the countries have their numbers. How many squares belong to nobody who has one.
 int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c);
-// Asia's squares for a war that has begun (readStart()), to lie ready until somebody needs them: Campaign::wake(). `lost` as in beside(). How many squares of its land are nobody's.
-int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, int* lost = nullptr);
+// Asia's squares, and the armies of its tables (folder: data/world; empty: none), for a war that has begun (readStart()), to lie ready until somebody needs them: Campaign::wake(). `lost` as in beside(). How many squares of its land are nobody's.
+int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, const std::string& folder, std::vector<std::string>& notes, int* lost = nullptr);
+void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>& notes);
 std::shared_ptr<Ground> beside(const Ground& europe, const Ground& other, int* lost = nullptr);
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false, bool north = false);       // afresh: not from europe.squares; north: without the land south of 34 N, as it was before south.map: for saves of that time
 bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map

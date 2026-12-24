@@ -1,0 +1,5 @@
+# Works on the way on the first day: ours, so that the coal, steel and spirit of the years come out.
+plant	month	value	unit	source	confidence	note
+mines	1936-07	40	kt	ours	low	
+mines	1937-02	50	kt	ours	low	
+steelworks	1936-11	0.3	kt	ours	low	

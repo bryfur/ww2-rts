@@ -1,0 +1,8 @@
+# Where China works, in thousandths of the whole: ours, by the coal fields, the arsenals (data/world/china_arsenals.tsv) and the mills of Shanghai.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+north	Hopei and Shantung	500	60	60	0	0	0	0	60	220	1000	1000		0	0	ours	
+shansi	Shansi	105	60	110	0	0	0	0	130	25	1000	1000		0	0	ours	
+yangtze	Shanghai and the lower Yangtze	60	560	300	500	500	500	500	280	545	1000	1000		0	0	ours	
+centre	Hupeh, Hunan and Honan	240	320	480	100	0	0	500	360	105	1000	1000		0	0	ours	
+south	Kwangtung and Kwangsi	15	0	10	200	0	0	0	90	75	1000	1000		0	0	ours	
+west	Szechwan and Yunnan	80	0	40	200	500	500	0	80	30	1000	1000		0	0	ours	

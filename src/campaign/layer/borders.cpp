@@ -16,16 +16,17 @@ using namespace campaign;
 static void owners(const Borders::Held& war, const Ground& g, const map::World& world, Borders::Drawn& to) {
     const int side = int(world.ownerSide), k = kCell / 1000;
     const int bx = int((g.x0 - map::kX0) / 1000), by = int((g.y0 - map::kY0) / 1000);
-    int x0 = g.w, y0 = g.h, x1 = -1, y1 = -1;
-    for (int c : g.landCells) if (war.owner[size_t(c)] != war.drawn[size_t(c)]) x0 = std::min(x0, g.x(c)), x1 = std::max(x1, g.x(c)), y0 = std::min(y0, g.y(c)), y1 = std::max(y1, g.y(c));
+    const int rows = g.sheets.empty() ? g.h : g.sheets[0].h;    // of Europe: the other chart has a picture of its own, by whole areas (map::World::take)
+    int x0 = g.w, y0 = rows, x1 = -1, y1 = -1;
+    for (int c : g.landCells) if (c < rows * g.w && war.owner[size_t(c)] != war.drawn[size_t(c)]) x0 = std::min(x0, g.x(c)), x1 = std::max(x1, g.x(c)), y0 = std::min(y0, g.y(c)), y1 = std::max(y1, g.y(c));
     if (war.first) {                                        // the first time also Danzig, which the campaign counts as German
-        for (int y = 0; y < g.h * k; ++y) for (int x = 0; x < g.w * k; ++x) {
+        for (int y = 0; y < rows * k; ++y) for (int x = 0; x < g.w * k; ++x) {
             uint8_t o = world.owner[size_t(y + by) * size_t(side) + size_t(x + bx)];
             if (o && o != 255 && o < war.nations.size() && war.nations[o].name == "Danzig") x0 = std::min(x0, x / k), x1 = std::max(x1, x / k), y0 = std::min(y0, y / k), y1 = std::max(y1, y / k);
         }
     }
     if (x1 < 0) return;
-    x0 = std::max(1, x0 - 1), y0 = std::max(1, y0 - 1), x1 = std::min(g.w - 2, x1 + 1), y1 = std::min(g.h - 2, y1 + 1);
+    x0 = std::max(1, x0 - 1), y0 = std::max(1, y0 - 1), x1 = std::min(g.w - 2, x1 + 1), y1 = std::min(rows - 2, y1 + 1);
     const int w = (x1 - x0 + 1) * k, h = (y1 - y0 + 1) * k;
     std::vector<uint8_t>& out = to.out;
     out.assign(size_t(w) * size_t(h), 0);
@@ -78,17 +79,19 @@ static std::vector<uint8_t> holders(const Borders::Held& war, const Ground& g, c
 static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders::Line>& lines) {
     int x0 = g.w, y0 = g.h, x1 = 0, y1 = 0;
     std::vector<int8_t> side(g.size(), 0);                      // 1 ours, -1 against us, 0 neither
+    uint8_t first = 0;                                          // on the further chart, in a war of others: one of them. His enemies are the other half
     for (int q : g.landCells) {
         uint8_t o = c.owner[size_t(q)];
         if (!c.nations[o].foes) continue;
         side[size_t(q)] = (o == c.player || c.nations[c.player].friends.has(o)) ? 1 : c.nations[c.player].foes.has(o) ? -1 : 0;
         // The Soviet Union's own front against Poland is on the map as well.
         if (!side[size_t(q)]) side[size_t(q)] = 2;
+        if (side[size_t(q)] == 2 && g.sheet(q)) { if (!first) first = o; if (c.nations[first].foes.has(o)) side[size_t(q)] = 3; }
         for (auto& h : c.halves) if (side[size_t(q)] == 2 && h.second == o) side[size_t(q)] = 3;        // nor is the war of others among themselves a secret
         x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));
     }
     auto at = [&](int x, int y) { return x < 0 || y < 0 || x >= g.w || y >= g.h ? int8_t(0) : side[size_t(y * g.w + x)]; };
-    for (int pass = 0; pass < (c.halves.empty() ? 2 : 3); ++pass) {        // 0: we against them; 1: the third party against them; 2: two halves of another country
+    for (int pass = 0; pass < (c.halves.empty() && !first ? 2 : 3); ++pass) {        // 0: we against them; 1: the third party against them; 2: two halves of another country
         const int8_t us = pass ? 2 : 1, them = pass == 2 ? 3 : -1;
         auto value = [&](int x, int y, bool& ok) {              // at a square's centre
             int8_t s = at(x, y);
@@ -168,7 +171,8 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
                 q.push_back(l.ring ? q.front() : p.back());
                 p = std::move(q);
             }
-            for (auto [x, y] : p) l.xy.push_back(float(g.x0 + (double(x) + 0.5) * kCell)), l.xy.push_back(float(g.y0 + (double(y) + 0.5) * kCell));
+            const Ground::Sheet on = g.sheets.empty() ? Ground::Sheet{0, g.h, g.x0, g.y0} : g.sheets[size_t(double(p[0].second) >= g.sheets.back().row - 1 ? g.sheets.size() - 1 : 0)];
+            for (auto [x, y] : p) l.xy.push_back(float(on.x0 + (double(x) + 0.5) * kCell)), l.xy.push_back(float(on.y0 + (double(y) - on.row + 0.5) * kCell));
             lines.push_back(std::move(l));
         }
     }
@@ -196,7 +200,7 @@ void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, u
         if (stale_) stale_ = false, version_ = -1;              // it was of another war
     }
     if (busy_.valid() || (version_ == war.version && version_ >= 0)) return;
-    if (drawn_.empty()) drawn_ = war.ground->home;
+    if (drawn_.size() != war.ground->size()) drawn_ = war.ground->home;
     // A country that this war has made has a name and a colour on the map as long as it is there. The thread rests: nobody reads the list.
     bool listed = true;
     std::erase_if(world.countries, [&](const map::Country& k) { const bool gone = kin::find(k.name) && std::none_of(war.splits.begin(), war.splits.end(), [&](auto& s) { return s.runs() && s.half[1] == k.id; }); listed &= !gone; return gone; });

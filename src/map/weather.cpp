@@ -34,12 +34,12 @@ bool Weather::open(const std::string& path, std::string& error) {
         uint32_t h[6];                                  // two words of magic, the side, the days, the first of them, days to a part
         const uint8_t* p = t.file->read(0, sizeof h, room);
         if (p) std::memcpy(h, p, sizeof h);
-        if (!p || std::memcmp(h, "WW2SKYP", 8) || h[2] != uint32_t(kSide) || h[4] != 19390101 || h[3] < 2500 || h[3] > 100000 || h[5] != kPart) { table_.reset(), error = path + ".parts is not a weather file of this version"; return false; }
+        if (!p || std::memcmp(h, "WW2SKYP", 8) || h[2] != uint32_t(kSide) || h[4] < 19360101 || h[4] > 19390101 || h[4] % 10000 != 101 || h[3] < 2500 || h[3] > 100000 || h[5] != kPart) { table_.reset(), error = path + ".parts is not a weather file of this version"; return false; }
         t.parts.resize((h[3] + kPart - 1) / kPart);
         if (!(p = t.file->read(sizeof h, t.parts.size() * sizeof(Part), room))) { table_.reset(), error = path + ".parts is cut short"; return false; }
         std::memcpy(t.parts.data(), p, t.parts.size() * sizeof(Part));
         t.data.resize(size_t(h[3]) * kSide * kSide * kFields), t.here = std::make_unique<std::atomic<bool>[]>(t.parts.size());
-        t.days = int(h[3]), t.first = -calendar::dayOf(1939, 1, 1);
+        t.days = int(h[3]), t.first = -calendar::dayOf(int(h[4] / 10000), 1, 1);
         return true;
     }
     if (b.size() < 24 || std::memcmp(b.data(), "WW2SKY1", 8)) { table_.reset(), error = "cannot read " + path; return false; }
@@ -73,7 +73,7 @@ bool Weather::split(const std::string& path, const std::string& to, std::string&
     const size_t day = size_t(kSide) * kSide, n = size_t(t.days + kPart - 1) / kPart;
     std::vector<Part> parts(n);
     std::vector<uint8_t> all;
-    const uint32_t h[4] = {uint32_t(kSide), uint32_t(t.days), 19390101, kPart};
+    const uint32_t h[4] = {uint32_t(kSide), uint32_t(t.days), uint32_t(calendar::dateOf(-t.first).year * 10000 + 101), kPart};
     for (size_t k = 0; k < n; ++k) {
         const size_t from = k * kPart, days = std::min<size_t>(kPart, size_t(t.days) - from);
         std::vector<uint8_t> raw, z;

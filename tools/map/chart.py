@@ -121,10 +121,31 @@ LAST = None                                                    # the ground of t
 bare_ground_, history_ = B.bare_ground, B.history
 
 
+COARSER = ()                                                   # of a fine block: which of the eight round it are coarse, as steps (x, y)
+
+
 def bare_ground(h, tree, built):
     global LAST
-    LAST = bare_ground_(h, tree, built)
-    return LAST
+    h = bare_ground_(h, tree, built)
+    if COARSER:
+        # Within 2.5 km of a coarse neighbour the ground goes over to what that one can show: every fourth sample and a curve between them. So no step runs along the seam.
+        n = h.shape[0]
+        rough = nd.uniform_filter(h, 3, mode="nearest")[::4, ::4]
+        soft = nd.zoom(rough, n / rough.shape[0], order=3, mode="mirror")       # corners on corners: n is 4 k + 1
+        y, x = np.mgrid[0:n, 0:n].astype(np.float32)
+        side = n - 1 - 2 * B.PAD
+        x, y = (x - B.PAD) / side, (y - B.PAD) / side           # 0 to 1 in the block
+        far = np.full((n, n), 9.0, np.float32)
+        for i, j in COARSER:
+            far = np.minimum(far, np.hypot(np.maximum(0, np.maximum(i - x, x - i - 1)), np.maximum(0, np.maximum(j - y, y - j - 1))))
+        w = np.clip(far * SIDE / 2500, 0, 1)
+        w = w * w * (3 - 2 * w)
+        if soft.shape == h.shape:
+            h = (soft + (h - soft) * w).astype(np.float32)
+        else:
+            print("the seam of a block was left as it is:", soft.shape, h.shape, flush=True)
+    LAST = h
+    return h
 
 
 SHORES = {}
@@ -242,9 +263,9 @@ def blocks(name):
     return out
 
 
-def one(a, name, folder, b, leaf):
-    global FOLDER, RAW
-    FOLDER = folder
+def one(a, name, folder, b, leaf, coarser=()):
+    global FOLDER, RAW, COARSER
+    FOLDER, COARSER = folder, coarser
     use(name)
     RAW = f"{a.work}/raw/{b[0]}_{b[1]}"
     q = argparse.Namespace(**vars(a))
@@ -331,7 +352,8 @@ def main():
         while left or waiting:
             while left and len(waiting) < a.jobs and time.time() - t0 < a.minutes * 60:
                 b = left.pop(0)
-                waiting[ex.submit(one, a, a.chart, FOLDER, b, todo[b])] = b
+                coarser = [(i, j) for i in (-1, 0, 1) for j in (-1, 0, 1) if todo.get((b[0] + i, b[1] + j)) == COARSE] if todo[b] == FINE else []
+                waiting[ex.submit(one, a, a.chart, FOLDER, b, todo[b], coarser)] = b
             if not waiting:
                 break
             j = next(as_completed(waiting))

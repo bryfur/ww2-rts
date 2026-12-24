@@ -139,6 +139,19 @@ void Ui::equipmentPage(Paint& p, app::Game& g, Rect r) {
         y += 22 * s;
     }
     y += 6 * s;
+    // Another one like it, drawn up by himself: arsenal.cpp.
+    if (g.war->drafting && g.war->lab && g.war->science[g.nation] && (q.shop == TankShop || q.shop == PlaneShop)) {
+        const std::string& id = d.designs[size_t(chosen)].id, land = g.war->lab.data->countries[size_t(g.war->science[g.nation] - 1)].id;
+        const arsenal::Hull* hull = nullptr;
+        const arsenal::Frame* frame = nullptr;
+        for (auto& o : g.war->drafting->hulls) if (!hull && o.nation == land && o.design == id) hull = &o;
+        for (auto& o : g.war->drafting->frames) if (!frame && o.nation == land && o.design == id) frame = &o;
+        if (hull || frame) {
+            const Rect at{x, y, x + 168 * s, y + 22 * s};
+            button(p, at, "Design a better one", 0, false, [this, &g, hull, frame] { works_.open = false, draftOpen(g, hull ? 0 : 1); if (hull) draft_.tank = arsenal::usual(*g.war->drafting, *hull); else draft_.plane = arsenal::usual(*frame); if (!draft_.own) draft_.name.clear(); }, kBlue, "model:draft");
+            y += 28 * s;
+        }
+    }
     if (q.order) {
         Work w;
         w.kind = Work::Pieces, w.what = chosen;

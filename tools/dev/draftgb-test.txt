@@ -1,0 +1,29 @@
+# start: --front
+# The drawing board and the yards of Britain on 1 September 1939.
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:GB
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+click @hud:lab
+wait 0.6
+shot gb0
+click @lab:tanks
+wait 0.4
+click @lab:draft
+wait 0.8
+shot gb1
+click @draft:sort:1
+wait 0.6
+shot gb2
+click @draft:sort:2
+wait 0.6
+shot gb3
+click @draft:yards
+wait 0.8
+shot gb4

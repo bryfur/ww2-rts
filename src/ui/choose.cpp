@@ -300,13 +300,13 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     ticket(p, {e - 210 * s, b, e, b + 52 * s}, "Begin", s, [this, &g, id = q.id] { firstAway(g, id); }, "read:away");
     return true;
 }
-// And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
+// And then what waits for his signature, if anything does; else the map.
 void Ui::firstAway(app::Game& g, std::string id) {
-    aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
-    stepsBegin(g);
+    aims_ = aimsCame_ = tonight_ = about_ = false, sightOf_.clear();
+    stepsBegin(g);                                              // what is asked of him, beside the map; his own objectives can wait for the second day
     if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
     sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
-    for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first
+    for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0;        // what waits for his signature this morning comes first
     paperDone(g);
 }
 }  // namespace ui

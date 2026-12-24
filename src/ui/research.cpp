@@ -168,12 +168,13 @@ int Ui::labFree(const app::Game& g) const {
 }
 void Ui::labOpen(app::Game& g, int programme) {
     if (!g.war || !g.front || !begun_ || (modal() && !lab_.open)) return;
-    if (lab_.open) { lab_.open = false, sound::play(sound::Cue::Slide); return; }
-    lab_.open = true, lab_.chosen = programme, g.paused = true, sound::play(sound::Cue::Paper);
+    if (lab_.open) { lab_.open = draft_.open = draft_.naming = false, sound::play(sound::Cue::Slide); return; }
+    lab_.open = true, draft_.open = draft_.naming = false, lab_.chosen = programme, g.paused = true, sound::play(sound::Cue::Paper);
     if (programme >= 0) lab_.tab = 1 + g.war->lab.data->programmes[size_t(programme)].field;
     g.report("research");
 }
 bool Ui::labKey(int k, app::Game&) {
+    if (draft_.open) return draftKey(k);
     constexpr int n = int(std::size(kTab));
     if (k == SDLK_RIGHT || k == SDLK_TAB || k == SDLK_LEFT) { lab_.tab = (lab_.tab + (k == SDLK_LEFT ? n - 1 : 1)) % n, lab_.chosen = -1, sound::play(sound::Cue::Paper); return true; }
     if (k >= int(SDLK_1) && k < int(SDLK_1) + n) { lab_.tab = k - int(SDLK_1), lab_.chosen = -1, sound::play(sound::Cue::Paper); return true; }
@@ -190,9 +191,10 @@ void Ui::labSheet(Paint& p, app::Game& g) {
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     auto shut = [this] { lab_.open = false, sound::play(sound::Cue::Slide); };
-    p.head(x, y0 + 46 * s, "Research", 32);
+    if (!draft_.open) p.head(x, y0 + 46 * s, "Research", 32);
     p.sign(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 14, kFaint, Right);
     const Rect away{e - 100 * s, y0 + h - 40 * s, e, y0 + h - 14 * s};
+    if (draft_.open && g.war->drafting && g.war->lab && g.war->science[g.nation]) return draftSheet(p, g, {x, y0 + 60 * s, e, y0 + h});       // arsenal.cpp
     if (!g.war->lab || !g.war->science[g.nation]) {
         p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
         p.sign(x, y0 + 96 * s, "This country buys its weapons abroad. It has no laboratories of its own.", 15);
@@ -315,13 +317,34 @@ void Ui::labBar(Paint& p, Rect b, const Research& r, const Job& q) {
 }
 
 // ---- The first page: what his staff would begin, and what comes by itself ------------------------------------------
+bool Ui::labIdea(const app::Game& g, std::string& text, std::string& what, int& programme) const {
+    const Research& r = g.war->lab;
+    const int c = g.war->science[g.nation] - 1;
+    const auto all = r.proposals();
+    if (all.empty()) return false;
+    programme = all[0].programme, text = reason(r, c, all[0]), what = r.data->programmes[size_t(programme)].name;
+    const int free = labFree(g);
+    what += free > 1 ? say(". %d teams are free", free) : ". A team is free";
+    return true;
+}
 void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
     const Research& r = g.war->lab;
     const int c = g.war->science[g.nation] - 1;
     const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.655f);
     p.title(b.x0, b.y0 + 14 * s, "Your staff proposes", 21);
     const auto all = r.proposals();
-    const float gap = 12 * s, cw = (mid - 18 * s - b.x0 - 2 * gap) / 3, cy = b.y0 + 26 * s, ch = b.y1 - cy - 2 * s;
+    const bool draws = g.war->drafting && std::any_of(g.war->drafting->hulls.begin(), g.war->drafting->hulls.end(), [&](auto& q) { return q.nation == r.data->countries[size_t(c)].id; });
+    if (draws) draftThink(g);
+    const float strip = draws && draft_.idea.known ? 50 * s : 0;                   // a tank of our own: arsenal.cpp
+    const float gap = 12 * s, cw = (mid - 18 * s - b.x0 - 2 * gap) / 3, cy = b.y0 + 26 * s, ch = b.y1 - cy - 2 * s - strip;
+    if (strip > 0) {
+        const Rect k{b.x0, b.y1 - 42 * s, mid - 18 * s, b.y1 - 2 * s};
+        p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kDraft, over(k) ? 0.16f : 0.09f)), p.t.box(k.x0, k.y0, k.x0 + 3 * s, k.y1, kDraft);
+        p.sign(k.x0 + 12 * s, k.y0 + 17 * s, "A tank of", 13, kDraft), p.sign(k.x0 + 12 * s, k.y0 + 32 * s, "our own", 13, kDraft);
+        const auto w = p.lines(draft_.idea.text, 12.5f, k.x1 - k.x0 - 186 * s);
+        for (size_t i = 0; i < w.size() && i < 2; ++i) p.sign(k.x0 + 78 * s, k.y0 + (w.size() == 1 ? 25 : 17) * s + 15 * s * float(i), i == 1 && w.size() > 2 ? w[i] + " ..." : w[i], 12.5f);
+        button(p, {k.x1 - 98 * s, k.y0 + 8 * s, k.x1 - 8 * s, k.y1 - 8 * s}, "Drawing board", 0, false, [this, &g] { draftOpen(g, 0), draft_.tank = draft_.idea.tank; if (!draft_.own) draft_.name.clear(); }, kDraft, "lab:own");
+    }
     if (all.empty()) p.sign(b.x0, cy + 20 * s, "Nothing presses. Look into the fields for yourself.", 14, kFaint);
     for (size_t i = 0; i < all.size(); ++i) {
         const Proposal& q = all[i];
@@ -401,13 +424,21 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
     auto above = [&](int i) { int up = -1; for (int m : D.programmes[size_t(i)].needs) if (D.programmes[size_t(m)].field == field) up = m; return up; };        // what it grows out of, on this page
     auto put = [&](int i, auto&& self) -> void { in.push_back(i); for (int k = 0; k < int(D.programmes.size()); ++k) if (D.programmes[size_t(k)].field == field && above(k) == i) self(k, self); };
     for (int i = 0; i < int(D.programmes.size()); ++i) if (D.programmes[size_t(i)].field == field && above(i) < 0) put(i, put);
+    std::erase_if(in, [&](int i) { return D.programmes[size_t(i)].own >= 0 && D.programmes[size_t(i)].own != c; });
+    const bool draws = g.war->drafting && ((field == Tanks && std::any_of(g.war->drafting->hulls.begin(), g.war->drafting->hulls.end(), [&](auto& q) { return q.nation == D.countries[size_t(c)].id; })) || (field == Aircraft && std::any_of(g.war->drafting->frames.begin(), g.war->drafting->frames.end(), [&](auto& q) { return q.nation == D.countries[size_t(c)].id; })) || (field == Ships && g.war->sea && !g.war->landId(g.nation).empty()));
+    if (draws) {                                                // his own: the drawing board
+        const Rect go{b.x0 - 6 * s, b.y1 - 28 * s, mid - 14 * s, b.y1};
+        p.t.box(go.x0, go.y0, go.x1, go.y1, alpha(kDraft, over(go) ? 0.22f : 0.12f)), p.t.frame(go.x0, go.y0, go.x1, go.y1, l, alpha(kDraft, 0.7f));
+        p.sign((go.x0 + go.x1) / 2, go.y1 - 9 * s, field == Tanks ? "Design a tank of our own" : field == Ships ? "Design a ship of our own" : "Design an aircraft of our own", 15, kDraft, Centre);
+        hots_.push_back({go, [this, &g, field] { draftOpen(g, field == Tanks ? 0 : field == Ships ? 2 : 1); }, {}, "lab:draft"});
+    }
     if (lab_.chosen < 0 || D.programmes[size_t(lab_.chosen)].field != field) {       // the one that is proposed, else the first that can be begun
         lab_.chosen = -1;
         for (auto& q : r.proposals()) if (lab_.chosen < 0 && D.programmes[size_t(q.programme)].field == field) lab_.chosen = q.programme;
         for (int i : in) if (const Can k = r.can(c, i); lab_.chosen < 0 && (k == Can::Begin || k == Can::Teams) && D.programmes[size_t(i)].ripe <= today + 200) lab_.chosen = i;
         if (lab_.chosen < 0) lab_.chosen = in[0];
     }
-    const float step = std::min(27 * s, (b.y1 - b.y0) / float(in.size())), size = std::min(14.0f, step / s * 0.53f);
+    const float step = std::min(27 * s, (b.y1 - (draws ? 34 * s : 0) - b.y0) / float(in.size())), size = std::min(14.0f, step / s * 0.53f);
     float y = b.y0;
     std::map<int, float> y0of;                                  // where each stands: what grows out of it is tied to it
     for (int i : in) {
@@ -535,7 +566,7 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
         }
     };
     if (!P.needs.empty()) chips("Needs", P.needs, b.x0, (e - b.x0) * (P.after.empty() ? 1.0f : 0.42f), "");
-    chips("Leads to", P.after, P.needs.empty() ? b.x0 : b.x0 + (e - b.x0) * 0.44f, (e - b.x0) * (P.needs.empty() ? 1.0f : 0.56f), "nothing further");
+    if (P.own < 0) chips("Leads to", P.after, P.needs.empty() ? b.x0 : b.x0 + (e - b.x0) * 0.44f, (e - b.x0) * (P.needs.empty() ? 1.0f : 0.56f), "nothing further");
 
     // What to do about it.
     const Rect go{e - 150 * s, b.y1 - 38 * s, e, b.y1 - 4 * s};
@@ -678,7 +709,9 @@ int Ui::labDesign(const app::Game& g, int programme) const {
     const campaign::Country* k = booksOf(g);
     const Row* own = g.war->lab.led < 0 ? nullptr : g.war->lab.data->of(g.war->lab.led, programme);
     int design = -1;
-    if (own && k) for (auto& id : own->designs) if (const int i = k->files->data->design(id); i >= 0 && k->economy.from(size_t(i)) <= k->economy.today()) design = i;
+    static const std::vector<std::string> none;
+    const auto& his = g.war->lab.led < 0 ? none : g.war->lab.data->programmes[size_t(programme)].designs;       // of one of his own: arsenal.cpp
+    if (k) for (auto& id : own ? own->designs : his) if (const int i = k->files->data->design(id); i >= 0 && k->economy.from(size_t(i)) <= k->economy.today()) design = i;
     return design;
 }
 // The page of the economy with that model on it, to be ordered.
@@ -773,7 +806,10 @@ void Ui::labSlip(Paint& p, app::Game& g) {
     else {
         for (auto& t : does(r, c, q.programme)) says.push_back(t);
         if (says.size() > 2) says.resize(2);
-        says.push_back(D.of(c, q.programme) && !D.of(c, q.programme)->designs.empty() && booksOf(g) ? "The factories can build it now. The more of them are with the troops, the more it counts." : "The troops will all have it within ten months.");
+        const campaign::Drawing* own = nullptr;
+        for (size_t i = 0; i < g.war->arms.size(); ++i) if (P.own >= 0 && P.id == "own:" + std::to_string(i + 1)) own = &g.war->arms[i];
+        if (own && own->instead && booksOf(g)) { const int was = booksOf(g)->files->data->design(own->base); says.push_back("Our factories change over to it from the " + (was >= 0 ? booksOf(g)->files->data->designs[size_t(was)].name : std::string("old one")) + ": two idle months, then the first of them go to the troops."); }
+        else says.push_back(((D.of(c, q.programme) && !D.of(c, q.programme)->designs.empty()) || own) && booksOf(g) ? "The factories can build it now. The more of them are with the troops, the more it counts." : "The troops will all have it within ten months.");
     }
     std::vector<std::string> lines;
     for (auto& t : says) for (auto& k : p.lines(t, 13.5f, e - x - 168 * s)) lines.push_back(k);

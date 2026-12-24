@@ -12,7 +12,7 @@ try @tonight:away
 wait 0.3
 key 2
 go
-until 6:30
+meet @answer:1
 wait 0.5
 click @answer:1
 click @decide:yes

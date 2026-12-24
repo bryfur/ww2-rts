@@ -128,9 +128,9 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
     int army = -1;
     for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.cell >= 0 && !q.held && !q.own && (q.stance == Stance::Hold || q.stance == Stance::Stand || (commanded && war(n) && quiet_[n])) && !under_[h].empty() && !(his && q.leave != said) && (army < 0 || g.metres(q.cell, to) < g.metres(hqs[size_t(army)].cell, to)) && !elsewhere[h] && !wheels(h)) army = int(h);
     if (army < 0) {                                             // no staff there to take them: a new one
-        std::string at_ = place(to);
-        if (const auto k = at_.find(" of "); k != std::string::npos) at_ = at_.substr(k + 4);
-        army = raise(n, "Army of " + at_, to);
+        const City* t = landmark(to, law[size_t(to)]);             // after a town of the land it stands in, not after one across the border
+        if (!t) t = landmark(to);
+        army = raise(n, "Army of " + (t ? english(t->name) : place(to)), to);
         if (army < 0) return 0;
         Hq& q = hqs[size_t(army)];
         q.own = false, q.id = "staff:" + std::to_string(army), q.leave = said, q.since = word >= 0 ? hqs[size_t(word)].since : -1, q.asked = word >= 0 ? hqs[size_t(word)].asked : -1;       // not one the player has made
@@ -174,12 +174,12 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
     stand.assign(g.size(), 0);
     for (const Unit& u : units) if (!u.gone_() && !types[size_t(u.type)].local) {
         const bool rides = u.train != Rail::None || (u.mission == Mission::Withdraw && u.target >= 0);
-        if (u.nation && !war(u.nation)) army[u.nation] += potential(u) * double(shield(u));
         if (!friends(n, u.nation) || u.state == State::Mobilising) continue;
         Unit v = u;
         if (rides) v.cell = u.target, v.dug = 0;                           // whoever is on his way counts as there, without a trench
         stand[size_t(v.cell)] += float(potential(u) * shield(v));
     }
+    if (std::any_of(touches.begin(), touches.end(), [](uint8_t t) { return t; })) for (auto& q : believed(n)) if (touches[q.nation]) army[q.nation] += q.whole / 10.0 * bulwark(q.nation, q.cell, 0);
     auto& line = out.line;
     for (int c : g.landCells) if (owner[size_t(c)] == n) {        // what it holds, also of another's: Germany's border with the Soviet Union runs through Poland
         double add = 1e18;

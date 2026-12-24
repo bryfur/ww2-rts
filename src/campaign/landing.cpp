@@ -575,12 +575,15 @@ void Campaign::storm(Landing& l) {
         const shores::Round r = shores::round(f);
         int on = 0;
         for (Part* p : ours) on += p->ashore;
+        int fell = 0;
         for (Part* p : ours) {
             Unit& u = units[size_t(p->unit)];
             const int dead = std::min(p->ashore, draw(float(r.fallen * p->ashore / std::max(1, on)), p->unit, 213));
             u.men -= dead, u.lost += dead, p->ashore -= dead, p->fallen += dead, nations[l.nation].dead += dead, u.cohesion = int16_t(std::max(0, u.cohesion - draw(float(r.shaken), p->unit, 214)));
             if (navy::Voyage* v = sea.find(p->unit)) v->what.men = std::max(1, v->what.men - dead);
+            fell += dead;
         }
+        if (craftBuilt[l.nation] > 0) craftLost(l.nation, int(int64_t(craftBuilt[l.nation]) * int(ours.size()) / std::max(1, crowd) * fell / std::max(1, on)));       // the boats before that beach fare as the men in them do
         for (int j : foes) {
             Unit& u = units[size_t(j)];
             const double part = double(power(u, false)) / std::max(0.01, f.stands);

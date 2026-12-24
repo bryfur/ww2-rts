@@ -40,8 +40,17 @@ void Campaign::begin() {
     if (home) muster(home);
     for (auto& k : lands) muster(k);
     record(), record();
-    if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
+    if (reports) for (int by = 1; by < kNations; ++by) if (pictures(uint8_t(by))) for (int n = 1; n < kNations; ++n) if (n != by && !nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));
+    if (reports) rims(), reckon();
     sail(true);
+}
+
+const std::string& adjectiveOf(const std::string& country) {
+    static const std::map<std::string, std::string> all = {{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"},
+        {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
+        {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Lithuania", "Lithuanian"}, {"Albania", "Albanian"}, {"Ireland", "Irish"}};
+    const auto it = all.find(country);
+    return it == all.end() ? country : it->second;
 }
 
 Event& Campaign::say(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret) {
@@ -143,6 +152,9 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
+    if (reports) rims();                                        // a treaty signed between two hours moves the borders as well
+    if (reports && (hour % 24 == 5 || estimates.empty())) reckon();
+    if (reports) watchBorders(), service();
     if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
@@ -157,6 +169,7 @@ void Campaign::step() {
     if (sea && !landings.empty()) overTheSea();
     if (hour % 6 == 0 || hour == start) supplies();
     if (hour % 24 == 3) relay();
+    if (hour % 24 == 3 && !docks.empty()) shipyards();
     if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();
@@ -183,6 +196,7 @@ void Campaign::step() {
     if (hour % 24 == 0) raiseWorks();                           // where the day turns, so that a war read from a file at any hour has the same
     sail();
     record();
+    if (reports) rims();
 }
 
 // ---- Holding ground -------------------------------------------------------------------------------------------
@@ -200,7 +214,8 @@ void Campaign::take(int c, uint8_t n) {
     }
     if (o == to) return;
     if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
-    if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
+    if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].suburb) stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);        // its town falls, not Montegnée
+    else if (k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
         auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
         e.other = o;

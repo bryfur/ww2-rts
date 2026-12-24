@@ -1,0 +1,30 @@
+# start: --front
+# The drawing board and the yards of Italy in 1936.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:IT
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+click @hud:lab
+wait 0.6
+shot it0
+click @lab:tanks
+wait 0.4
+click @lab:draft
+wait 0.8
+shot it1
+click @draft:sort:1
+wait 0.6
+shot it2
+click @draft:sort:2
+wait 0.6
+shot it3
+click @draft:yards
+wait 0.8
+shot it4

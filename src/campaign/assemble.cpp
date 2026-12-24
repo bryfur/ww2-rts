@@ -59,7 +59,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
         // them, but no more than half of all there are.
         float all_ = 0, foe = 0, own = 0, kept = 0;
         std::vector<float> has(kNations), of(hqs.size());
-        for (auto& u : units) if (!u.gone_()) has[u.nation] += whole(u);
+        for (int o = 1; o < kNations; ++o) if (!friends(n, uint8_t(o)) && !nations[size_t(o)].name.empty()) has[size_t(o)] = float(force_(n, uint8_t(o)).whole) / 10;
         for (int o = 1; o < kNations; ++o) if (whom >> o & 1) foe += has[size_t(o)];
         for (auto [far, h] : all) { for (int i : under_[size_t(h)]) of[size_t(h)] += whole(units[size_t(i)]); all_ += of[size_t(h)]; }
         uint64_t others = nations[n].foes & ~whom;
@@ -81,7 +81,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
         return out;
     }
     float foe = 0, own = 0;
-    for (auto& u : units) if (!u.gone_() && ((whom >> u.nation & 1) || (enemies(n, u.nation) && !nations[u.nation].fallen))) foe += power(u, false);
+    for (int o = 1; o < kNations; ++o) if ((whom >> o & 1) || (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen)) foe += float(force_(n, uint8_t(o)).strength) / 10;
     for (auto& d : deployments) if (d.nation == n) for (int32_t h : d.hqs) for (int i : under_[size_t(h)]) own += power(units[size_t(i)], true);
     std::vector<int32_t> out;
     for (auto [far, h] : all) {
@@ -104,7 +104,7 @@ void Campaign::posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8
     std::vector<float> strong(kNations), need(all.size()), stands(all.size());
     std::vector<int> wide(kNations);
     std::vector<uint8_t> whose(all.size());
-    for (auto& u : units) if (!u.gone_()) strong[u.nation] += power(u, false);
+    for (int o = 1; o < kNations; ++o) if (((d.against | foes) >> o & 1)) strong[size_t(o)] = float(force_(n, uint8_t(o)).strength) / 10;
     for (size_t k = 0; k < all.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(all[k], e); q >= 0) if (const uint8_t o = owner[size_t(q)]; g.land[size_t(q)] && ((d.against | foes) >> o & 1) && (!whose[k] || (d.against >> o & 1))) whose[k] = o;
     for (uint8_t o : whose) ++wide[o];
     // Through somebody at another: that one's armies come to meet him there, so they count as well.

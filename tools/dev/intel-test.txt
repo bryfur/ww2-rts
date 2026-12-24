@@ -1,0 +1,48 @@
+# start: --front
+# Intelligence, as France: on the first day the page shows the gap that matters and one thing to do about it; three weeks later another. A flight, an agent, a camp of tents, the cipher.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+shot intel0
+click @hud:intel
+wait 1
+expect intelligence
+shot intel1
+click @intel:gap
+wait 0.5
+click @intel:agent
+wait 0.5
+click @intel:camp
+wait 0.3
+mousemove 520 470
+wait 0.4
+shot intel2
+click @intel:map
+wait 0.5
+try @intel:Italy
+wait 0.7
+shot intel3
+click @intel:Soviet_Union
+wait 0.7
+shot intel4
+click @intel:away
+wait 0.3
+days 500:00
+try @could:away
+try @aims:away
+try @pool:later
+try @fight:later
+wait 0.5
+key F9
+wait 1
+shot intel5
+key Escape
+wait 0.3
+shot intel6

@@ -160,7 +160,7 @@ bool Ui::sign(app::Game& g) {
     const Base b = base(g, h);
     news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins when war breaks out." : ""), 0, 1, true, b.at});
     did("order");
-    if (c.hqs[size_t(h)].order.stance == Stance::Attack) did("attack");
+    if (c.hqs[size_t(h)].order.stance == Stance::Attack) did("attack"), helpAttack(g, {h});
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }

@@ -379,6 +379,7 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stoo
             word = std::string(we ? kWeStand : they ? kTheyStand : ours ? "the position is ours" : "the enemy holds the position") + ". " + (lost < 10 ? std::string("Our losses were very light") + (d.theirs >= 10 ? "; the enemy lost about " + round(d.theirs) : "") : "We lost " + round(lost) + " of " + round(men) + " men" + (d.theirs >= 10 ? ", the enemy about " + round(d.theirs) : "")) + "." + (d.say.empty() ? "" : " " + d.say);
         }
         c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + where + " is over: " + word, true).unit = first;
+        c.proved(c.units[size_t(first)].nation, *f.battle, s, f.cell, where);
     }
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};

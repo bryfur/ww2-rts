@@ -636,7 +636,7 @@ void Ui::update(app::View& v, app::Game& g) {
     photos_.update(v.text);
     unseen_ = frame_ == seenFrame_ ? unseen_ + 1 : 0, seenFrame_ = frame_;
     if (g.books == 1) g.books = 0, worksOpen(g);
-    g.typing = works_.open && works_.drawing && works_.naming;
+    g.typing = (works_.open && works_.drawing && works_.naming) || (lab_.open && draft_.open && draft_.naming) || (seaPage_ && yards_.naming);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     if (!g.paused) clockRan_ += v.dt;
@@ -649,6 +649,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     if (!was && aloft_) g.pace.release();                       // what slowed the clock down there is no reason up here
+    holdPages(g), propose(g);
     if (g.trace) audit(g);
     warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;
@@ -850,13 +851,17 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
     if (lab_.open) return labKey(k, g);
+    if (intel_.open) return intelKey(k, g);
+    if (k == SDLK_F9 && g.front && g.war && !modal() && begun_) { intelOpen(g); return true; }
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
     if (works_.open && worksKey(k)) return true;
+    if (seaPage_ && seaTab_ == 4 && yardKey(k)) return true;
     if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
     if (pathsOpen_) return pathsKey(g, k);
     if (k == SDLK_F2 && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_) { pathsOpen(g); return true; }
+    if (abroad_.ally && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { abroad_.ally = 0; return true; }
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
     if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }
     if (ordersOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { ordersOpen_ = false; return true; }

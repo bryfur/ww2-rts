@@ -1,6 +1,7 @@
 // The player's table: the map with orders and plans drawn on it, and the papers around it.
 #pragma once
 #include "campaign/aims.hpp"
+#include "blueprint.hpp"
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
@@ -40,7 +41,7 @@ std::string cut(Paint& p, std::string t, float size, float room);           // n
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
@@ -156,7 +157,7 @@ private:
     void storyTry(app::Game&), storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
-    struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
+    struct Review { struct Thought { int hour = 0, of = 0, thought = 0, were = 0, placed = 0, right = 0; }; std::vector<Thought> thoughts; std::string deceived; struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
         int foe = 0, from = -1, until = -1, end = 0; bool whole = true; std::string title, dates, what, picture; std::vector<std::string> story; std::vector<Price> prices; std::vector<std::pair<int64_t, int64_t>> daily; std::vector<Turn> turns; std::vector<Army> armies; std::vector<std::pair<std::string, std::string>> aims; } review_;
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
@@ -283,6 +284,13 @@ private:
     float strikeHeight(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
     float strikeRows(Paint&, app::Game&, const std::vector<int>& hqs, float x, float r, float y);           // where it ends
     bool strikeButton(Paint&, app::Game&, const std::vector<int>& hqs, Rect);       // Stop, or Start again
+    // What helps an attack: aircraft that nobody has told what to do, and the heavy guns of quiet fronts. They come unless he says no.
+    int airFor(const app::Game&, campaign::Role, campaign::Role, int cell, int more) const;           // the air command for it, -1
+    const std::string& helpWords(const app::Game&, int hq, bool air) const;     // "72 aircraft of the 1st Air Army"; empty: there is none
+    std::string helpFor(const app::Game&, int hq, bool air) const;
+    mutable std::map<std::pair<int, bool>, std::pair<int, std::string>> help_;
+    void helpAttack(app::Game&, const std::vector<int>& hqs);     // the order is signed: they get theirs
+    std::set<int> noAir_, noGuns_;                              // [army]: he keeps them out of it
     void strikeSheet(Paint&, app::Game&);
     std::string strikeState(const app::Game&, int hq) const;
     void strikeAnswer(app::Game&, int hq, Campaign::After);
@@ -368,6 +376,24 @@ private:
     bool about_ = false;                                        // of the first page: the long text about the country lies over it
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
     static std::vector<std::string> askedOf(const std::string& country, int day);           // the three things asked of him there
+    // propose.cpp: the staffs' proposals take turns in one place, and pages hold the clock while they are read
+    struct Bid { std::string key, who, text, what, id; std::function<void()> go; std::string word = "Look at it"; };       // key: sea, front, air, books, lab, intel, paths, aims, could; its button has the blue point
+    Bid proposalOf(app::Game&, const std::string& key), turn_;
+    void propose(app::Game&), proposeSheet(Paint&, app::Game&);
+    std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
+    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0;
+    float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for the tasks, or for the proposal once they are done
+    std::set<std::string> couldSeen_;                           // decisions he has had before him
+    bool pageLies() const;
+    void holdPages(app::Game&);
+    bool labIdea(const app::Game&, std::string& text, std::string& what, int& programme) const;        // research.cpp: what the laboratories would begin
+    // abroad.cpp: divisions over the sea, ours for an ally and an ally's for us
+    struct { uint8_t ally = 0; bool ours = true, led = false, said = false; int many = 0, most = 0, hour = -1; campaign::Campaign::Weighed weigh; std::string front; } abroad_;        // led: by their own commander; said: something was asked, reckon anew
+    uint8_t theirLead_ = 0;
+    void abroadOpen(app::Game&, uint8_t ally), abroadSheet(Paint&, app::Game&), abroadHour(app::Game&);
+    bool abroadIs(const app::Game&, uint8_t ally) const;
+    int warWord_ = -1;                                          // the hour he signed that we go to war
+    bool pageLay_ = false, pageRan_ = false, ranLast_ = false;
     // steps.cpp: these as a list beside the map, until they are done
     struct Step { std::string text, to; std::vector<std::pair<std::string, int>> done; bool over = false; };
     std::vector<Step> steps_;
@@ -407,7 +433,7 @@ private:
     double clockRan_ = 0;                                        // seconds the clock has run at this table
     std::set<int> asked_;                                       // whoever has asked since the slip came
     void seeOrders(app::Game&);                                 // the map goes to where his arrows are
-    bool toStaffs_ = false, always_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
+    bool toStaffs_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
     void sendPencils(app::Game&), pencilSlip(Paint&, app::Game&);
     double newsAt_ = -1;                                        // the minute at which news stopped the clock that ran: a slip that comes with it may start it again
     std::set<std::pair<int, int>> calledFor_;                   // [army, the hour it asked]: he was told so where he is, at a battle or behind a page
@@ -466,7 +492,6 @@ private:
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
-    void couldSlip(Paint&, app::Game&);
     std::string pointing_;                                      // what he has to point at a place for: a Could::id
     int stretchCell_ = -2;                                      // where the pencil points, and what that is
     std::string stretchSays_;
@@ -544,6 +569,7 @@ private:
     void labOverview(Paint&, app::Game&, Rect), labField(Paint&, app::Game&, Rect, int field), labDetail(Paint&, app::Game&, Rect, int programme), labDoctrine(Paint&, app::Game&, Rect), labAbroad(Paint&, app::Game&, Rect);
     void labBar(Paint&, Rect, const research::Research&, const research::Run&), labPace(Paint&, app::Game&, Rect, const research::Run&);
     float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
+    void blueprint(Paint&, Rect, const Outline&, uint32_t ink, bool sheet, const Outline* was = nullptr);         // blueprint.cpp: one of his own
     void board(Paint&, Rect, const std::string& way, uint32_t ours, uint32_t theirs);          // a way to fight, as on a blackboard
     bool labLies(const app::Game&) const { return !labSlips_.empty() && slips_.top(kResearch) && tool_ == Tool::None && !drawing_ && papers_ && !modal(); }         // the slip of a programme lies there to be seen
     void labTell(app::Game&), labSlip(Paint&, app::Game&), labOrder(app::Game&, int design);
@@ -552,6 +578,62 @@ private:
     std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
     uint32_t labTold_ = 0;
     int labWar_ = -1;
+    // arsenal.cpp: tanks, aircraft and ships of his own on the drawing board (src/arsenal), a part of Research
+    struct Drafting {
+        bool open = false, naming = false, instead = true, own = false;         // own: he has written the name himself
+        int sort = 0, war = -1, nation = 0;                     // campaign::Drawing::Sort
+        arsenal::TankDraft tank;
+        arsenal::PlaneDraft plane;
+        arsenal::ShipDraft ship;
+        std::string name;
+        Outline shown;                                          // it follows what he chooses
+        bool fresh = true;                                      // and is there at once when the page is opened
+        int metres = 500;                                       // of the duel
+        struct Idea { bool known = false; int day = -1; arsenal::TankDraft tank; arsenal::PlaneDraft plane; std::string text; } idea, flies;
+    } draft_;
+    void draftOpen(app::Game&, int sort), draftSheet(Paint&, app::Game&, Rect), draftTank(Paint&, app::Game&, Rect), draftShip(Paint&, app::Game&, Rect), draftPlane(Paint&, app::Game&, Rect), rangeMap(Paint&, const app::Game&, Rect, int cell, int far, int was), draftFoot(Paint&, app::Game&, Rect, const std::string& no, int from, const std::vector<std::string>& needs, int days, int risk, const std::string& base, std::function<int()> sign);
+    bool draftKey(int key);
+    bool chip(Paint&, Rect, const std::string& text, const std::string& right, bool on, int state, std::function<void()> click, const std::string& name, const std::string& hint = "");      // one of a few choices. state: 0 to be had, 1 not yet, 2 it does not go with the rest
+    struct Whence { bool now = true; int waits = 0, early = 0; std::string text; };       // whether something can be had today; else until when his laboratories have to wait for another programme, by how many days it is before its time, and either in words
+    Whence whence(const app::Game&, const std::vector<std::string>& needs, int from) const;
+    void draftThink(const app::Game&), draftThinkAir(const app::Game&);
+    std::vector<const arsenal::Frame*> framesOf(const app::Game&) const;       // that he can start from: those his factories know, and of these not what is long outclassed
+    // yards.cpp: the slips and what lies on them, a page of the Navy (Campaign::docks)
+    struct Yards {
+        int day = -1, foreseen = -1, war = -1, kind = arsenal::Destroyer, plan = 0, many = 1, ready = -1;          // many: ships of a class laid down together; foreseen: the day on which `ahead` was reckoned
+        bool dirty = true, touched = false, lays = false, naming = false;
+        campaign::Docks docks;
+        std::vector<campaign::Campaign::Forecast> ahead;        // of each of its keels
+        std::vector<campaign::ShipPlan> plans;
+        std::vector<std::pair<int, int>> rows;                  // of each of its rows: when the first and the last still to come are ready
+        int order[2] = {50, 6}, share = 25;                     // landing craft, transports: how many more, and with how much of the work
+        int64_t pot = 0, ask = 0;                               // what the yards do in a day, and what is asked of them
+        int last = -1;                                          // of several: when the last of them is ready
+        std::string chosen, name, asked, later;                 // the ship he looks at; the name of the next; what was reckoned last, and whom she makes wait
+    } yards_;
+    std::string yardIdea(const app::Game&, int& kind) const;    // what the admirals would lay down, and why; "": nothing presses
+    void yardsNow(const app::Game&, bool ahead), yardsPage(Paint&, app::Game&, Rect), yardLay(Paint&, app::Game&, Rect), yardRow(Paint&, app::Game&, Rect, int kind), yardDo(app::Game&, const campaign::Keel&, const std::function<void(int ship)>& what);
+    std::string keelName(const app::Game&, const campaign::Keel&) const;
+    bool yardKey(int key);
+    // intelligence.cpp: what we know of each country, and what one can do to know more
+    enum class Pointing : uint8_t { None, Photograph, Camp, Rumour };         // he is pointing at a place on its map
+    struct Gap { enum What : uint8_t { Nothing, Photograph, Plant, Envoy } what = Nothing; uint8_t of = 0; int cell = -1; std::string text, answer; };
+    struct {
+        bool open = false;
+        uint8_t of = 0, drawn = 0;
+        Pointing picks = Pointing::None;
+        int at = -1, x0 = 0, y0 = 0, x1 = 0, y1 = 0;            // the hour and the squares its map is of
+        std::string said;                                       // why something could not be done
+        Gap gap;                                                // of this hour
+        campaign::Campaign::Venture raid;                       // the one that has the best chances today
+        int gapAt = -1;
+        std::vector<campaign::Campaign::Seen> seen_;
+        std::vector<campaign::Sighting> cards;
+    } intel_;
+    std::vector<uint8_t> intelCountries(const app::Game&) const;
+    Gap intelGap(const app::Game&) const;
+    void intelDo(app::Game&, const Gap&), intelOpen(app::Game&, int nation = 0), intelSheet(Paint&, app::Game&), intelMap(Paint&, app::Game&, Rect);
+    bool intelKey(int key, app::Game&);
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date
@@ -699,6 +781,9 @@ private:
     // hud.cpp: a button for every page, and for what the map shows
     struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; float size = 10; };      // why: it cannot be pressed; count: a number at its corner
     void hudButton(Paint&, app::Game&, Rect, const Button&), hudBar(Paint&, app::Game&), hudViews(Paint&, app::Game&);
+    int armyWaits(const app::Game&) const;                      // matters of the army that wait for his word
+    void putDown(app::Game&);                                   // the fleet, the squadron, the air command and the tool in his hand: another page is another matter
+    void deskRow(Paint&, app::Game&, Rect);                     // orders, quiet fronts, readiness, on the paper of the army
     bool pageIcon(Paint&, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name);
     void holdRow(Paint&, float& y, const char* what, int& level, const std::string& name);
     void planSheet(Paint&, app::Game&);
@@ -966,7 +1051,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || pathsOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written

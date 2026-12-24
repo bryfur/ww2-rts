@@ -1,0 +1,869 @@
+# When and where each warship of the six navies was laid down that was not yet in commission on 1 January 1936. Written by tools/arsenal/laid.py; its head says how.
+# id: of data/oob/ships.tsv or submarines.tsv; empty: a ship no list there has, because she was not in commission by the end of 1941: she takes her slip all the same. launched: the day she left the slip; empty: she never did. commissioned: empty: never.
+# source: wikidata: its statements "keel laying", "manufacturer", "ship launching" (CC0), read on 24 December 2026. confidence: medium, where the day of laying down stands there or in the article; low, where it is reckoned back or the yard is ours.
+id	nation	name	kind	class	tons	laid	launched	commissioned	yard	source	confidence
+ger_s_admiralgrafspee	Germany	Admiral Graf Spee	heavy cruiser	Deutschland	14650	1932-10-01	1934-06-30	1936-01-06	kmw	enwiki	low
+ger_s_z1leberechtmaass	Germany	Z1 Leberecht Maass	destroyer	Type 1934	2223	1934-10-10	1935-08-18	1937-01-14	dwk	wikidata	medium
+ger_s_z2georgthiele	Germany	Z2 Georg Thiele	destroyer	Type 1934	2223	1934-10-25	1935-08-18	1937-02-27	dwk	wikidata	medium
+ger_s_z3maxschultz	Germany	Z3 Max Schultz	destroyer	Type 1934	2223	1935-01-02	1935-11-30	1937-04-08	dwk	wikidata	medium
+ger_s_z4richardbeitzen	Germany	Z4 Richard Beitzen	destroyer	Type 1934	2223	1935-01-07	1935-11-30	1937-05-13	dwk	wikidata	medium
+ger_s_z9wolfgangzenker	Germany	Z9 Wolfgang Zenker	destroyer	Type 1934A	2171	1935-03-22	1936-03-27	1938-07-02	gw	wikidata	medium
+ger_s_z10hanslody	Germany	Z10 Hans Lody	destroyer	Type 1934A	2171	1935-04-01	1936-05-14	1938-09-13	gw	wikidata	medium
+ger_s_z11berndvonarnim	Germany	Z11 Bernd von Arnim	destroyer	Type 1934A	2171	1935-04-26	1936-07-08	1938-12-06	gw	wikidata	medium
+ger_s_z12erichgiese	Germany	Z12 Erich Giese	destroyer	Type 1934A	2171	1935-05-03	1937-03-12	1939-03-04	gw	wikidata	medium
+ger_s_gneisenau	Germany	Gneisenau	battleship	Scharnhorst	32000	1935-05-06	1936-12-08	1938-05-21	dwk	wikidata	medium
+ger_s_z14friedrichihn	Germany	Z14 Friedrich Ihn	destroyer	Type 1934A	2239	1935-05-30	1935-11-05	1938-04-09	bv	wikidata	medium
+ger_s_z15erichsteinbrinck	Germany	Z15 Erich Steinbrinck	destroyer	Type 1934A	2239	1935-05-30	1936-09-24	1938-06-08	bv	wikidata	medium
+ger_s_scharnhorst	Germany	Scharnhorst	battleship	Scharnhorst	32000	1935-06-15	1936-10-03	1939-01-07	kmw	wikidata	medium
+ger_b_u25	Germany	U-25	submarine	Type IA	966	1935-06-28	1936-02-14	1936-04-06	weser	wikidata	medium
+ger_b_u19	Germany	U-19	submarine	Type IIB	323	1935-07-02	1935-12-21	1936-01-16	gw	wikidata; the yard is ours	low
+ger_s_admiralhipper	Germany	Admiral Hipper	heavy cruiser	Admiral Hipper	15910	1935-07-06	1937-02-06	1939-04-25	bv	wikidata	medium
+ger_b_u14	Germany	U-14	submarine	Type IIB	323	1935-07-06	1935-12-28	1936-01-18	dwk	wikidata	medium
+ger_b_u18	Germany	U-18	submarine	Type IIB	323	1935-07-10	1935-12-07	1936-01-04	dwk	wikidata; the yard is ours	low
+ger_s_z7hermannschoemann	Germany	Z7 Hermann Schoemann	destroyer	Type 1934A	2171	1935-07-15	1936-03-24	1937-09-09	weser	wikidata	medium
+ger_s_z6theodorriedel	Germany	Z6 Theodor Riedel	destroyer	Type 1934A	2171	1935-07-18	1936-04-22	1937-07-02	weser	wikidata	medium
+ger_b_u20	Germany	U-20	submarine	Type IIB	323	1935-08-01	1936-01-14	1936-02-01	gw	wikidata	medium
+ger_b_u26	Germany	U-26	submarine	Type IA	966	1935-08-01	1936-03-14	1936-05-06	weser	wikidata	medium
+ger_b_u16	Germany	U-16	submarine	Type IIB	323	1935-08-05	1936-04-28	1936-05-16	dwk	wikidata	medium
+ger_b_u33	Germany	U-33	submarine	Type VIIA	733	1935-09-01	1936-06-11	1936-07-25	gw	wikidata	medium
+ger_s_z5pauljacobi	Germany	Z5 Paul Jacobi	destroyer	Type 1934A	2171	1935-09-08	1936-03-24	1937-06-29	bv	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ger_b_u34	Germany	U-34	submarine	Type VIIA	733	1935-09-15	1936-06-17	1936-09-12	gw	wikidata	medium
+ger_b_u15	Germany	U-15	submarine	Type IIB	323	1935-09-24	1936-02-15	1936-03-07	dwk	wikidata	medium
+ger_s_z13erichkoellner	Germany	Z13 Erich Koellner	destroyer	Type 1934A	2171	1935-10-12	1937-03-18	1939-03-28	gw	wikidata	medium
+ger_s_z16friedricheckoldt	Germany	Z16 Friedrich Eckoldt	destroyer	Type 1934A	2239	1935-11-04	1937-03-21	1938-07-28	bv	wikidata	medium
+ger_b_u27	Germany	U-27	submarine	Type VIIA	733	1935-11-11	1936-06-24	1936-08-12	weser	wikidata	medium
+ger_b_u28	Germany	U-28	submarine	Type VIIA	733	1935-12-04	1936-07-14	1936-09-12	weser	wikidata	medium
+ger_b_u29	Germany	U-29	submarine	Type VIIA	733	1936-01-02	1936-08-29	1936-11-16	weser	wikidata	medium
+ger_s_z8brunoheinemann	Germany	Z8 Bruno Heinemann	destroyer	Type 1934A	2171	1936-01-14	1936-09-15	1938-01-08	weser	wikidata	medium
+ger_b_u30	Germany	U-30	submarine	Type VIIA	733	1936-01-24	1936-08-04	1936-10-08	weser	wikidata	medium
+ger_b_u31	Germany	U-31	submarine	Type VIIA	733	1936-03-01	1936-09-25	1936-12-28	weser	wikidata	medium
+ger_b_u36	Germany	U-36	submarine	Type VIIA	733	1936-03-02	1936-11-04	1936-12-16	gw	wikidata	medium
+ger_b_u22	Germany	U-22	submarine	Type IIB	323	1936-03-04	1936-07-26	1936-08-20	gw	wikidata	medium
+ger_b_u32	Germany	U-32	submarine	Type VIIA	733	1936-03-15	1937-02-25	1937-04-15	weser	wikidata	medium
+ger_b_u21	Germany	U-21	submarine	Type IIB	323	1936-04-02	1936-07-13	1936-08-03	gw	wikidata	medium
+ger_b_u35	Germany	U-35	submarine	Type VIIA	733	1936-04-02	1936-09-24	1936-11-03	gw	wikidata	medium
+ger_b_u23	Germany	U-23	submarine	Type IIB	323	1936-04-11	1936-08-28	1936-09-24	emden	wikidata; the yard is ours	low
+ger_b_u24	Germany	U-24	submarine	Type IIB	323	1936-04-21	1936-09-24	1936-10-10	flensburg	wikidata; the yard is ours	low
+ger_s_prinzeugen	Germany	Prinz Eugen	heavy cruiser	Admiral Hipper	16700	1936-04-23	1938-08-22	1940-08-01	gw	wikidata	medium
+ger_s_bismarck	Germany	Bismarck	battleship	Bismarck	41700	1936-07-01	1939-02-14	1940-08-24	bv	wikidata	medium
+ger_s_blucher	Germany	Blücher	heavy cruiser	Admiral Hipper	15910	1936-08-15	1937-06-08	1939-09-20	bv	wikidata	medium
+ger_s_z17diethervonroeder	Germany	Z17 Diether von Roeder	destroyer	Type 1936	2411	1936-09-09	1937-08-19	1938-08-29	weser	wikidata	medium
+ger_s_z18hansludemann	Germany	Z18 Hans Lüdemann	destroyer	Type 1936	2411	1936-09-09	1937-12-01	1938-10-08	weser	wikidata	medium
+ger_s_z20karlgalster	Germany	Z20 Karl Galster	destroyer	Type 1936	2411	1936-09-14	1937-06-15	1939-03-21	weser	wikidata	medium
+ger_s_z19hermannkunne	Germany	Z19 Hermann Künne	destroyer	Type 1936	2411	1936-10-05	1937-12-22	1939-01-12	weser	wikidata	medium
+ger_s_tirpitz	Germany	Tirpitz	battleship	Bismarck	42900	1936-11-02	1939-04-01	1941-02-25	kmw	wikidata	medium
+ger_s_z21wilhelmheidkamp	Germany	Z21 Wilhelm Heidkamp	destroyer	Type 1936	2411	1936-12-15	1938-08-20	1939-06-20	weser	wikidata	medium
+ger_s_grafzeppelin	Germany	Graf Zeppelin	aircraft carrier	Graf Zeppelin	23200	1936-12-28	1938-12-08		dwk	wikidata	medium
+ger_s_seydlitz	Germany	Seydlitz	heavy cruiser	Admiral Hipper	15910	1936-12-29	1939-01-19		weser	wikidata	medium
+ger_b_u45	Germany	U-45	submarine	Type VIIB	843	1937-02-23	1938-04-27	1938-06-25	gw	wikidata	medium
+ger_b_u46	Germany	U-46	submarine	Type VIIB	843	1937-02-24	1938-09-10	1938-11-02	gw	wikidata	medium
+ger_b_u47	Germany	U-47	submarine	Type VIIB	843	1937-02-25	1938-10-29	1938-12-17	gw	wikidata	medium
+ger_b_u51	Germany	U-51	submarine	Type VIIB	843	1937-02-26	1938-06-11	1938-08-06	gw	wikidata	medium
+ger_b_u52	Germany	U-52	submarine	Type VIIB	843	1937-03-09	1938-12-21	1939-02-04	gw	wikidata	medium
+ger_b_u48	Germany	U-48	submarine	Type VIIB	843	1937-03-10	1939-03-08	1939-04-22	gw	wikidata	medium
+ger_b_u53	Germany	U-53	submarine	Type VIIB	843	1937-03-13	1939-05-06	1939-06-24	gw	wikidata	medium
+ger_b_u37	Germany	U-37	submarine	Type IXA	1135	1937-03-15	1938-05-14	1938-08-04	weser	wikidata	medium
+ger_b_u38	Germany	U-38	submarine	Type IXA	1135	1937-04-15	1938-08-09	1938-10-24	weser	wikidata	medium
+ger_b_u39	Germany	U-39	submarine	Type IXA	1135	1937-06-02	1938-09-22	1938-12-10	weser	wikidata	medium
+ger_b_u40	Germany	U-40	submarine	Type IXA	1135	1937-07-01	1938-11-09	1939-02-11	weser	wikidata	medium
+	Germany	Lützow (sold)	heavy cruiser	Admiral Hipper	15910	1937-08-02	1939-07-01		weser	enwiki: German cruiser Lützow (1939)	medium
+ger_b_u57	Germany	U-57	submarine	Type IIC	336	1937-09-14	1938-09-03	1938-12-29	dwk	wikidata	medium
+ger_b_u56	Germany	U-56	submarine	Type IIC	336	1937-09-21	1938-09-03	1938-11-26	dwk	wikidata	medium
+ger_b_u58	Germany	U-58	submarine	Type IIC	336	1937-09-29	1938-10-12	1939-02-04	dwk	wikidata	medium
+ger_b_u59	Germany	U-59	submarine	Type IIC	336	1937-10-05	1938-10-12	1939-03-04	dwk	wikidata	medium
+ger_b_u41	Germany	U-41	submarine	Type IXA	1135	1937-11-27	1939-01-28	1939-04-22	weser	wikidata	medium
+ger_b_u42	Germany	U-42	submarine	Type IXA	1135	1937-12-21	1939-02-16	1939-07-15	weser	wikidata	medium
+ger_s_z22antonschmitt	Germany	Z22 Anton Schmitt	destroyer	Type 1936	2411	1938-01-03	1938-09-20	1939-09-24	weser	wikidata	medium
+ger_b_u120	Germany	U-120	submarine	Type IIB	323	1938-03-31	1940-03-16	1940-04-20	flender	wikidata	medium
+ger_b_u121	Germany	U-121	submarine	Type IIB	323	1938-04-16	1940-04-20	1940-05-28	flender	wikidata	medium
+	Germany	Carrier B	aircraft carrier	Graf Zeppelin	23200	1938-08-01			gw	enwiki: German aircraft carrier Graf Zeppelin	low
+ger_b_u43	Germany	U-43	submarine	Type IXA	1135	1938-08-15	1939-05-23	1939-08-26	weser	wikidata	medium
+ger_b_u54	Germany	U-54	submarine	Type VIIB	843	1938-09-13	1939-08-15	1939-09-23	gw	wikidata	medium
+ger_b_u44	Germany	U-44	submarine	Type IXA	1135	1938-09-15	1939-08-05	1939-11-04	weser	wikidata	medium
+ger_b_u49	Germany	U-49	submarine	Type VIIB	843	1938-09-15	1939-06-24	1939-08-12	gw	wikidata	medium
+ger_b_u60	Germany	U-60	submarine	Type IIC	336	1938-10-01	1939-06-01	1939-07-22	dwk	wikidata	medium
+ger_b_u61	Germany	U-61	submarine	Type IIC	336	1938-10-01	1939-06-15	1939-08-12	dwk	wikidata	medium
+ger_b_u55	Germany	U-55	submarine	Type VIIB	843	1938-11-02	1939-10-19	1939-11-21	gw	wikidata	medium
+ger_b_u50	Germany	U-50	submarine	Type VIIB	843	1938-11-03	1939-11-01	1939-12-12	gw	wikidata	medium
+ger_s_z23	Germany	Z23	destroyer	Type 1936A ("Narvik")	2603	1938-11-15	1939-12-15	1940-09-15	weser	wikidata	medium
+ger_b_u65	Germany	U-65	submarine	Type IXB	1159	1938-12-06	1939-11-06	1940-02-15	weser	wikidata	medium
+ger_b_u64	Germany	U-64	submarine	Type IXB	1159	1938-12-15	1939-09-20	1939-12-16	weser	wikidata	medium
+ger_b_u108	Germany	U-108	submarine	Type IXB	1159	1938-12-27	1940-07-15	1940-10-22	weser	wikidata	medium
+ger_b_u62	Germany	U-62	submarine	Type IIC	336	1939-01-02	1939-11-16	1939-12-21	dwk	wikidata	medium
+ger_b_u63	Germany	U-63	submarine	Type IIC	336	1939-01-02	1939-12-06	1940-01-18	dwk	wikidata	medium
+ger_s_z24	Germany	Z24	destroyer	Type 1936A ("Narvik")	2603	1939-01-02	1940-03-07	1940-10-26	weser	wikidata	medium
+ger_s_z25	Germany	Z25	destroyer	Type 1936A ("Narvik")	2543	1939-02-15	1940-03-16	1940-11-30	weser	wikidata	medium
+ger_b_u101	Germany	U-101	submarine	Type VIIB	843	1939-03-05	1940-01-13	1940-03-11	gw	wikidata	medium
+ger_b_u122	Germany	U-122	submarine	Type IXB	1159	1939-03-05	1939-12-20	1940-03-30	weser	wikidata	medium
+ger_b_u99	Germany	U-99	submarine	Type VIIB	843	1939-03-31	1940-03-12	1940-04-18	gw	wikidata	medium
+ger_s_z26	Germany	Z26	destroyer	Type 1936A ("Narvik")	2543	1939-04-01	1940-04-02	1941-01-11	weser	wikidata	medium
+ger_b_u123	Germany	U-123	submarine	Type IXB	1159	1939-04-15	1940-03-02	1940-05-30	weser	wikidata	medium
+ger_b_u100	Germany	U-100	submarine	Type VIIB	843	1939-05-22	1940-04-10	1940-05-30	gw	wikidata	medium
+ger_b_u102	Germany	U-102	submarine	Type VIIB	843	1939-05-22	1940-03-21	1940-04-27	gw	wikidata	medium
+ger_b_u116	Germany	U-116	submarine	Type XB	2143	1939-07-01	1941-05-03	1941-07-26	gw	wikidata	medium
+ger_b_u117	Germany	U-117	submarine	Type XB	2143	1939-07-01	1941-07-26	1941-10-25	gw	wikidata	medium
+	Germany	H	battleship	H	55500	1939-07-15			bv	enwiki: H-class battleship proposals	medium
+ger_b_u124	Germany	U-124	submarine	Type IXB	1159	1939-08-11	1940-03-09	1940-06-11	weser	wikidata	medium
+ger_b_u133	Germany	U-133	submarine	Type VIIC	857	1939-08-21	1941-04-28	1941-07-05	vulkan	wikidata	medium
+	Germany	J	battleship	H	55500	1939-09-01			weser	enwiki: H-class battleship proposals	medium
+ger_b_u103	Germany	U-103	submarine	Type IXB	1159	1939-09-06	1940-04-12	1940-07-05	weser	wikidata	medium
+ger_b_u93	Germany	U-93	submarine	Type VIIC	857	1939-09-09	1940-06-08	1940-07-30	gw	wikidata	medium
+ger_b_u94	Germany	U-94	submarine	Type VIIC	857	1939-09-09	1940-06-12	1940-08-10	gw	wikidata	medium
+ger_b_u95	Germany	U-95	submarine	Type VIIC	857	1939-09-16	1940-07-18	1940-08-31	gw	wikidata	medium
+ger_b_u96	Germany	U-96	submarine	Type VIIC	857	1939-09-16	1940-08-01	1940-09-14	gw	wikidata	medium
+ger_b_u97	Germany	U-97	submarine	Type VIIC	857	1939-09-27	1940-08-15	1940-09-28	gw	wikidata	medium
+ger_b_u98	Germany	U-98	submarine	Type VIIC	857	1939-09-27	1940-08-31	1940-10-12	gw	wikidata	medium
+ger_b_u83	Germany	U-83	submarine	Type VIIB	843	1939-10-05	1940-12-09	1941-02-08	flender	wikidata	medium
+ger_b_u73	Germany	U-73	submarine	Type VIIB	843	1939-11-05	1940-07-27	1940-09-30	vulkan	wikidata	medium
+ger_b_u74	Germany	U-74	submarine	Type VIIB	843	1939-11-05	1940-08-31	1940-10-31	vulkan	wikidata	medium
+ger_b_u84	Germany	U-84	submarine	Type VIIB	843	1939-11-09	1941-02-26	1941-04-29	flender	wikidata	medium
+ger_b_u104	Germany	U-104	submarine	Type IXB	1159	1939-11-10	1940-05-25	1940-08-19	weser	wikidata	medium
+ger_b_u69	Germany	U-69	submarine	Type VIIC	857	1939-11-11	1940-09-19	1941-01-04	gw	wikidata	medium
+ger_b_u105	Germany	U-105	submarine	Type IXB	1159	1939-11-16	1940-06-15	1940-09-10	weser	wikidata	medium
+ger_b_u137	Germany	U-137	submarine	Type IID	364	1939-11-16	1940-05-18	1940-06-15	dwk	wikidata	medium
+ger_b_u138	Germany	U-138	submarine	Type IID	364	1939-11-16	1940-05-18	1940-06-27	dwk	wikidata	medium
+ger_b_u140	Germany	U-140	submarine	Type IID	364	1939-11-16	1940-06-28	1940-08-07	dwk	wikidata	medium
+ger_b_u371	Germany	U-371	submarine	Type VIIC	857	1939-11-17	1941-01-27	1941-03-15	howald	wikidata	medium
+ger_b_u372	Germany	U-372	submarine	Type VIIC	857	1939-11-17	1941-03-08	1941-04-19	howald	wikidata	medium
+ger_b_u139	Germany	U-139	submarine	Type IID	364	1939-11-20	1940-06-28	1940-07-24	dwk	wikidata	medium
+ger_b_u551	Germany	U-551	submarine	Type VIIC	857	1939-11-21	1940-09-14	1940-11-07	bv	wikidata	medium
+ger_b_u553	Germany	U-553	submarine	Type VIIC	857	1939-11-21	1940-11-07	1940-12-23	bv	wikidata	medium
+ger_b_u106	Germany	U-106	submarine	Type IXB	1159	1939-11-26	1940-06-17	1940-09-24	weser	wikidata	medium
+ger_s_z28	Germany	Z28	destroyer	Type 1936A ("Narvik")	2596	1939-11-30	1940-08-20	1941-08-09	weser	wikidata	medium
+ger_b_u552	Germany	U-552	submarine	Type VIIC	857	1939-12-01	1940-09-14	1940-12-04	bv	wikidata	medium
+ger_b_u554	Germany	U-554	submarine	Type VIIC	857	1939-12-01	1940-11-07	1941-01-15	bv	wikidata	medium
+ger_b_u107	Germany	U-107	submarine	Type IXB	1159	1939-12-06	1940-07-02	1940-10-08	weser	wikidata	medium
+ger_b_u373	Germany	U-373	submarine	Type VIIC	857	1939-12-08	1941-04-05	1941-05-22	howald	wikidata	medium
+ger_b_u141	Germany	U-141	submarine	Type IID	364	1939-12-12	1940-07-27	1940-08-21	dwk	wikidata	medium
+ger_b_u142	Germany	U-142	submarine	Type IID	364	1939-12-12	1940-07-27	1940-09-04	dwk	wikidata	medium
+ger_b_u75	Germany	U-75	submarine	Type VIIB	843	1939-12-15	1940-10-18	1940-12-19	vulkan	wikidata	medium
+ger_b_u332	Germany	U-332	submarine	Type VIIC	857	1939-12-16	1941-03-22	1941-06-07	emden	wikidata	medium
+ger_b_u374	Germany	U-374	submarine	Type VIIC	857	1939-12-18	1941-05-10	1941-06-21	howald	wikidata	medium
+ger_b_u85	Germany	U-85	submarine	Type VIIB	843	1939-12-18	1941-04-10	1941-06-07	flender	wikidata	medium
+ger_b_u70	Germany	U-70	submarine	Type VIIC	857	1939-12-19	1940-10-12	1940-11-23	gw	wikidata	medium
+ger_b_u71	Germany	U-71	submarine	Type VIIC	857	1939-12-21	1940-10-31	1940-12-14	gw	wikidata	medium
+ger_s_z27	Germany	Z27	destroyer	Type 1936A ("Narvik")	2543	1939-12-27	1940-08-01	1941-02-26	weser	wikidata	medium
+ger_b_u72	Germany	U-72	submarine	Type VIIC	857	1939-12-28	1940-11-22	1941-01-04	gw	wikidata	medium
+ger_b_u555	Germany	U-555	submarine	Type VIIC	857	1940-01-02	1940-12-07	1941-01-30	bv	wikidata	medium
+ger_b_u556	Germany	U-556	submarine	Type VIIC	857	1940-01-02	1940-12-07	1941-02-06	bv	wikidata	medium
+ger_b_u751	Germany	U-751	submarine	Type VIIC	857	1940-01-02	1940-11-16	1941-01-31	kmw	wikidata	medium
+ger_b_u143	Germany	U-143	submarine	Type IID	364	1940-01-03	1940-08-10	1940-09-18	dwk	wikidata	medium
+ger_b_u753	Germany	U-753	submarine	Type VIIC	857	1940-01-03	1941-04-26	1941-06-18	kmw	wikidata	medium
+ger_b_u431	Germany	U-431	submarine	Type VIIC	857	1940-01-04	1941-02-02	1941-04-05	schichau	wikidata	medium
+ger_b_u433	Germany	U-433	submarine	Type VIIC	857	1940-01-04	1941-03-15	1941-05-24	schichau	wikidata	medium
+ger_b_u434	Germany	U-434	submarine	Type VIIC	857	1940-01-04	1941-03-15	1941-06-21	schichau	wikidata	medium
+ger_b_u752	Germany	U-752	submarine	Type VIIC	857	1940-01-05	1941-03-29	1941-05-24	kmw	wikidata	medium
+ger_b_u557	Germany	U-557	submarine	Type VIIC	857	1940-01-06	1940-12-22	1941-02-13	bv	wikidata	medium
+ger_b_u558	Germany	U-558	submarine	Type VIIC	857	1940-01-06	1940-12-23	1941-02-20	bv	wikidata	medium
+ger_b_u754	Germany	U-754	submarine	Type VIIC	857	1940-01-08	1941-07-05	1941-08-28	kmw	wikidata	medium
+ger_b_u144	Germany	U-144	submarine	Type IID	364	1940-01-10	1940-08-24	1940-10-02	dwk	wikidata	medium
+ger_b_u755	Germany	U-755	submarine	Type VIIC	857	1940-01-11	1941-08-23	1941-11-03	kmw	wikidata	medium
+ger_b_u432	Germany	U-432	submarine	Type VIIC	857	1940-01-14	1941-02-03	1941-04-26	schichau	wikidata	medium
+ger_b_u76	Germany	U-76	submarine	Type VIIB	843	1940-01-14	1940-07-30	1940-12-09	howald	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ger_b_u651	Germany	U-651	submarine	Type VIIC	857	1940-01-16	1940-12-21	1941-02-12	howald	wikidata	medium
+ger_b_u756	Germany	U-756	submarine	Type VIIC	857	1940-01-18	1941-10-18	1941-12-30	kmw	wikidata	medium
+ger_b_u201	Germany	U-201	submarine	Type VIIC	857	1940-01-20	1940-12-07	1941-01-25	gw	wikidata	medium
+ger_b_u86	Germany	U-86	submarine	Type VIIB	843	1940-01-20	1941-05-10	1941-07-08	flender	wikidata	medium
+ger_b_u331	Germany	U-331	submarine	Type VIIC	857	1940-01-26	1940-12-20	1941-03-31	emden	wikidata	medium
+ger_b_u110	Germany	U-110	submarine	Type IXB	1159	1940-02-01	1940-08-25	1940-11-21	weser	wikidata	medium
+ger_b_u559	Germany	U-559	submarine	Type VIIC	857	1940-02-01	1941-01-08	1941-02-27	bv	wikidata	medium
+ger_b_u560	Germany	U-560	submarine	Type VIIC	857	1940-02-01	1941-01-10	1941-03-06	bv	wikidata	medium
+ger_b_u652	Germany	U-652	submarine	Type VIIC	857	1940-02-05	1941-02-07	1941-04-03	howald	wikidata	medium
+ger_b_u562	Germany	U-562	submarine	Type VIIC	857	1940-02-07	1941-01-24	1941-03-20	bv	wikidata	medium
+ger_b_u111	Germany	U-111	submarine	Type IXB	1159	1940-02-20	1940-09-15	1940-12-19	weser	wikidata	medium
+ger_b_u77	Germany	U-77	submarine	Type VIIC	857	1940-02-23	1940-09-08	1941-01-18	dw	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ger_b_u561	Germany	U-561	submarine	Type VIIC	857	1940-02-28	1941-01-23	1941-03-13	bv	wikidata	medium
+ger_b_u118	Germany	U-118	submarine	Type XB	2143	1940-03-01	1941-09-23	1941-12-06	gw	wikidata	medium
+ger_b_u501	Germany	U-501	submarine	Type IXC	1232	1940-03-01	1941-01-25	1941-04-30	dw	wikidata	medium
+ger_b_u351	Germany	U-351	submarine	Type VIIC	857	1940-03-04	1941-03-27	1941-06-20	flensburg	wikidata	medium
+ger_b_u109	Germany	U-109	submarine	Type IXB	1159	1940-03-09	1940-09-14	1940-12-05	weser	wikidata	medium
+ger_b_u333	Germany	U-333	submarine	Type VIIC	857	1940-03-11	1941-06-14	1941-08-25	emden	wikidata	medium
+ger_b_u352	Germany	U-352	submarine	Type VIIC	857	1940-03-11	1941-05-07	1941-08-28	flensburg	wikidata	medium
+ger_b_u375	Germany	U-375	submarine	Type VIIC	857	1940-03-14	1941-06-07	1941-07-19	howald	wikidata	medium
+ger_b_u334	Germany	U-334	submarine	Type VIIC	857	1940-03-16	1941-08-15	1941-10-09	emden	wikidata	medium
+ger_b_u202	Germany	U-202	submarine	Type VIIC	857	1940-03-18	1941-02-10	1941-03-22	gw	wikidata	medium
+ger_b_u66	Germany	U-66	submarine	Type IXC	1213	1940-03-20	1940-10-10	1941-01-02	weser	wikidata	medium
+ger_s_z29	Germany	Z29	destroyer	Type 1936A ("Narvik")	2657	1940-03-21	1940-10-15	1941-06-25	weser	wikidata	medium
+ger_b_u161	Germany	U-161	submarine	Type IXC	1232	1940-03-23	1941-03-01	1941-07-08	weser	wikidata	medium
+ger_b_u203	Germany	U-203	submarine	Type VIIC	857	1940-03-28	1941-01-04	1941-02-18	gw	wikidata	medium
+ger_b_u78	Germany	U-78	submarine	Type VIIC	857	1940-03-28	1940-12-07	1941-02-15	vulkan	wikidata	medium
+ger_b_u145	Germany	U-145	submarine	Type IID	364	1940-03-29	1940-09-21	1940-10-16	dwk	wikidata	medium
+ger_b_u146	Germany	U-146	submarine	Type IID	364	1940-03-30	1940-09-21	1940-10-30	dwk	wikidata	medium
+ger_b_u563	Germany	U-563	submarine	Type VIIC	857	1940-03-30	1941-02-05	1941-03-27	bv	wikidata	medium
+ger_b_u564	Germany	U-564	submarine	Type VIIC	857	1940-03-30	1941-02-07	1941-04-03	bv	wikidata	medium
+ger_b_u565	Germany	U-565	submarine	Type VIIC	857	1940-03-30	1941-02-20	1941-04-10	bv	wikidata	medium
+ger_b_u566	Germany	U-566	submarine	Type VIIC	857	1940-03-30	1941-02-20	1941-04-17	bv	wikidata	medium
+ger_b_u502	Germany	U-502	submarine	Type IXC	1232	1940-04-02	1941-02-18	1941-05-31	dw	wikidata	medium
+ger_b_u376	Germany	U-376	submarine	Type VIIC	857	1940-04-03	1941-07-10	1941-08-21	howald	wikidata	medium
+ger_b_u67	Germany	U-67	submarine	Type IXC	1213	1940-04-05	1940-10-30	1941-01-22	weser	wikidata	medium
+ger_b_u377	Germany	U-377	submarine	Type VIIC	857	1940-04-08	1941-08-15	1941-08-21	howald	wikidata	medium
+ger_b_u401	Germany	U-401	submarine	Type VIIC	857	1940-04-08	1940-12-16	1941-04-10	danzig	wikidata	medium
+ger_b_u653	Germany	U-653	submarine	Type VIIC	857	1940-04-09	1941-03-22	1941-05-25	howald	wikidata	medium
+ger_b_u147	Germany	U-147	submarine	Type IID	364	1940-04-10	1940-11-16	1940-11-16	dwk	wikidata	medium
+ger_b_u148	Germany	U-148	submarine	Type IID	364	1940-04-10	1940-11-16	1940-12-28	dwk	wikidata	medium
+ger_b_u435	Germany	U-435	submarine	Type VIIC	857	1940-04-11	1941-05-31	1941-08-30	schichau	wikidata	medium
+ger_b_u436	Germany	U-436	submarine	Type VIIC	857	1940-04-11	1941-06-21	1941-09-27	schichau	wikidata	medium
+ger_s_z30	Germany	Z30	destroyer	Type 1936A ("Narvik")	2657	1940-04-15	1940-12-08	1941-11-15	weser	wikidata	medium
+ger_b_u437	Germany	U-437	submarine	Type VIIC	857	1940-04-16	1941-07-26	1941-10-25	schichau	wikidata	medium
+ger_b_u79	Germany	U-79	submarine	Type VIIC	857	1940-04-17	1941-01-25	1941-03-13	vulkan	wikidata	medium
+ger_b_u80	Germany	U-80	submarine	Type VIIC	857	1940-04-17	1941-02-11	1941-04-08	vulkan	wikidata	medium
+ger_b_u87	Germany	U-87	submarine	Type VIIB	843	1940-04-18	1941-06-21	1941-08-19	flender	wikidata	medium
+ger_b_u162	Germany	U-162	submarine	Type IXC	1232	1940-04-19	1941-03-01	1941-09-09	weser	wikidata	medium
+ger_b_u68	Germany	U-68	submarine	Type IXC	1213	1940-04-20	1940-10-22	1941-02-11	weser	wikidata	medium
+ger_b_u204	Germany	U-204	submarine	Type VIIC	857	1940-04-22	1941-01-23	1941-03-08	gw	wikidata	medium
+ger_b_u402	Germany	U-402	submarine	Type VIIC	857	1940-04-22	1940-12-28	1941-05-21	danzig	wikidata	medium
+ger_b_u438	Germany	U-438	submarine	Type VIIC	857	1940-04-25	1941-09-06	1941-11-22	schichau	wikidata	medium
+ger_b_u567	Germany	U-567	submarine	Type VIIC	857	1940-04-27	1941-03-06	1941-04-24	bv	wikidata	medium
+ger_b_u568	Germany	U-568	submarine	Type VIIC	857	1940-04-27	1941-03-06	1941-05-01	bv	wikidata	medium
+ger_b_u503	Germany	U-503	submarine	Type IXC	1232	1940-04-29	1941-04-05	1941-07-10	dw	wikidata	medium
+ger_b_u504	Germany	U-504	submarine	Type IXC	1232	1940-04-29	1941-04-24	1941-07-30	dw	wikidata	medium
+ger_b_u378	Germany	U-378	submarine	Type VIIC	857	1940-05-03	1941-09-13	1941-10-30	howald	wikidata	medium
+ger_b_u701	Germany	U-701	submarine	Type VIIC	857	1940-05-03	1941-04-16	1941-07-16	stuelcken	wikidata	medium
+ger_b_u355	Germany	U-355	submarine	Type VIIC	857	1940-05-04	1941-07-05	1941-10-29	flensburg	wikidata	medium
+ger_b_u163	Germany	U-163	submarine	Type IXC	1232	1940-05-08	1941-05-01	1941-10-21	weser	wikidata	medium
+ger_b_u125	Germany	U-125	submarine	Type IXC	1232	1940-05-10	1940-12-10	1941-03-03	weser	wikidata	medium
+ger_b_u356	Germany	U-356	submarine	Type VIIC	857	1940-05-11	1941-09-16	1941-12-20	flensburg	wikidata	medium
+ger_b_u81	Germany	U-81	submarine	Type VIIC	857	1940-05-11	1941-02-22	1941-04-26	vulkan	wikidata	medium
+ger_b_u82	Germany	U-82	submarine	Type VIIC	857	1940-05-15	1941-03-15	1941-05-14	vulkan	wikidata	medium
+ger_b_u451	Germany	U-451	submarine	Type VIIC	857	1940-05-18	1941-03-05	1941-05-03	schichau	wikidata; the yard is ours	low
+ger_b_u403	Germany	U-403	submarine	Type VIIC	857	1940-05-20	1941-02-26	1941-06-25	danzig	wikidata	medium
+ger_b_u149	Germany	U-149	submarine	Type IID	364	1940-05-25	1940-10-19	1940-11-13	dwk	wikidata	medium
+ger_b_u150	Germany	U-150	submarine	Type IID	364	1940-05-25	1940-10-19	1940-11-27	dwk	wikidata	medium
+ger_b_u452	Germany	U-452	submarine	Type VIIC	857	1940-05-25	1941-03-29	1941-05-29	dwk	wikidata	medium
+ger_b_u379	Germany	U-379	submarine	Type VIIC	857	1940-05-27	1941-10-15	1941-11-29	howald	wikidata	medium
+ger_b_u126	Germany	U-126	submarine	Type IXC	1232	1940-06-01	1940-12-31	1941-03-22	weser	wikidata	medium
+ger_b_u654	Germany	U-654	submarine	Type VIIC	857	1940-06-01	1941-05-03	1941-07-05	howald	wikidata	medium
+ger_b_u571	Germany	U-571	submarine	Type VIIC	857	1940-06-08	1941-04-04	1941-05-22	bv	wikidata	medium
+ger_b_u573	Germany	U-573	submarine	Type VIIC	857	1940-06-08	1941-04-17	1941-06-05	bv	wikidata	medium
+ger_b_u505	Germany	U-505	submarine	Type IXC	1232	1940-06-12	1941-05-24	1941-07-30	dw	wikidata	medium
+ger_b_u569	Germany	U-569	submarine	Type VIIC	857	1940-06-12	1941-03-20	1941-05-08	vulkan	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ger_b_u404	Germany	U-404	submarine	Type VIIC	857	1940-06-14	1941-06-04	1941-08-06	danzig	wikidata	medium
+ger_b_u572	Germany	U-572	submarine	Type VIIC	857	1940-06-15	1941-04-05	1941-05-29	bv	wikidata	medium
+ger_b_u574	Germany	U-574	submarine	Type VIIC	857	1940-06-15	1941-04-12	1941-06-12	bv	wikidata	medium
+ger_b_u206	Germany	U-206	submarine	Type VIIC	857	1940-06-17	1941-04-04	1941-05-17	gw	wikidata	medium
+ger_b_u205	Germany	U-205	submarine	Type VIIC	857	1940-06-19	1941-03-20	1941-05-03	gw	wikidata	medium
+ger_b_u127	Germany	U-127	submarine	Type IXC	1232	1940-06-20	1941-02-01	1941-04-24	weser	wikidata	medium
+ger_b_u164	Germany	U-164	submarine	Type IXC	1232	1940-06-20	1941-05-01	1941-11-28	weser	wikidata	medium
+ger_b_u88	Germany	U-88	submarine	Type VIIC	857	1940-07-01	1941-08-16	1941-10-15	flender	wikidata	medium
+ger_b_u453	Germany	U-453	submarine	Type VIIC	857	1940-07-04	1941-04-30	1941-06-26	dwk	wikidata	medium
+ger_b_u454	Germany	U-454	submarine	Type VIIC	857	1940-07-04	1941-04-30	1941-07-24	dwk	wikidata	medium
+ger_b_u151	Germany	U-151	submarine	Type IID	364	1940-07-06	1940-12-14	1941-01-15	dwk	wikidata	medium
+ger_b_u152	Germany	U-152	submarine	Type IID	364	1940-07-06	1940-12-14	1941-01-29	dwk	wikidata	medium
+ger_b_u405	Germany	U-405	submarine	Type VIIC	857	1940-07-08	1941-06-04	1941-09-17	danzig	wikidata	medium
+ger_b_u702	Germany	U-702	submarine	Type VIIC	857	1940-07-08	1941-05-24	1941-09-03	stuelcken	wikidata	medium
+ger_b_u128	Germany	U-128	submarine	Type IXC	1232	1940-07-10	1941-02-20	1941-05-12	weser	wikidata	medium
+ger_b_u506	Germany	U-506	submarine	Type IXC	1232	1940-07-11	1941-06-20	1941-09-15	dw	wikidata	medium
+ger_b_u129	Germany	U-129	submarine	Type IXC	1232	1940-07-30	1941-02-28	1941-05-21	weser	wikidata	medium
+ger_b_u575	Germany	U-575	submarine	Type VIIC	857	1940-08-01	1941-04-30	1941-06-19	bv	wikidata	medium
+ger_b_u576	Germany	U-576	submarine	Type VIIC	857	1940-08-01	1941-04-30	1941-06-26	bv	wikidata	medium
+ger_b_u577	Germany	U-577	submarine	Type VIIC	857	1940-08-01	1941-05-15	1941-07-03	bv	wikidata	medium
+ger_b_u578	Germany	U-578	submarine	Type VIIC	857	1940-08-01	1941-05-15	1941-07-10	bv	wikidata	medium
+ger_b_u208	Germany	U-208	submarine	Type VIIC	857	1940-08-05	1941-05-21	1941-07-05	gw	wikidata	medium
+ger_b_u703	Germany	U-703	submarine	Type VIIC	857	1940-08-09	1941-07-18	1941-10-16	stuelcken	wikidata	medium
+ger_b_u132	Germany	U-132	submarine	Type VIIC	857	1940-08-10	1941-04-10	1941-05-29	vulkan	wikidata	medium
+ger_b_u655	Germany	U-655	submarine	Type VIIC	857	1940-08-10	1941-06-05	1941-08-11	howald	wikidata	medium
+ger_b_u207	Germany	U-207	submarine	Type VIIC	857	1940-08-14	1941-04-24	1941-06-07	gw	wikidata	medium
+ger_b_u130	Germany	U-130	submarine	Type IXC	1232	1940-08-20	1941-03-14	1941-06-11	weser	wikidata	medium
+ger_b_u89	Germany	U-89	submarine	Type VIIC	857	1940-08-20	1941-09-20	1941-11-19	flender	wikidata	medium
+ger_b_u704	Germany	U-704	submarine	Type VIIC	857	1940-08-26	1941-08-28	1941-11-18	stuelcken	wikidata	medium
+ger_b_u579	Germany	U-579	submarine	Type VIIC	857	1940-08-31	1941-05-28	1941-07-17	bv	wikidata	medium
+ger_b_u580	Germany	U-580	submarine	Type VIIC	857	1940-08-31	1941-05-28	1941-07-24	bv	wikidata	medium
+ger_b_u131	Germany	U-131	submarine	Type IXC	1232	1940-09-01	1941-04-01	1941-07-01	weser	wikidata	medium
+ger_b_u455	Germany	U-455	submarine	Type VIIC	857	1940-09-03	1941-06-21	1941-08-21	dwk	wikidata	medium
+ger_b_u456	Germany	U-456	submarine	Type VIIC	857	1940-09-03	1941-06-21	1941-09-18	dwk	wikidata	medium
+ger_b_u656	Germany	U-656	submarine	Type VIIC	857	1940-09-04	1941-07-08	1941-09-17	howald	wikidata	medium
+ger_b_u134	Germany	U-134	submarine	Type VIIC	857	1940-09-06	1941-05-17	1941-07-26	vulkan	wikidata	medium
+ger_b_u406	Germany	U-406	submarine	Type VIIC	857	1940-09-06	1941-06-16	1941-10-22	danzig	wikidata	medium
+ger_b_u507	Germany	U-507	submarine	Type IXC	1232	1940-09-11	1941-07-15	1941-10-08	dw	wikidata	medium
+ger_b_u153	Germany	U-153	submarine	Type IXC	1232	1940-09-12	1941-04-05	1941-07-19	weser	wikidata	medium
+ger_b_u407	Germany	U-407	submarine	Type VIIC	857	1940-09-12	1941-08-16	1941-12-18	danzig	wikidata	medium
+ger_b_u135	Germany	U-135	submarine	Type VIIC	857	1940-09-16	1941-06-12	1941-08-16	vulkan	wikidata	medium
+ger_b_u154	Germany	U-154	submarine	Type IXC	1232	1940-09-21	1941-04-21	1941-08-02	weser	wikidata	medium
+ger_b_u508	Germany	U-508	submarine	Type IXC	1232	1940-09-24	1941-07-30	1941-10-20	emden	wikidata; the yard is ours	low
+ger_b_u581	Germany	U-581	submarine	Type VIIC	857	1940-09-25	1941-06-12	1941-07-31	bv	wikidata	medium
+ger_b_u582	Germany	U-582	submarine	Type VIIC	857	1940-09-25	1941-06-12	1941-08-07	bv	wikidata	medium
+ger_b_u408	Germany	U-408	submarine	Type VIIC	857	1940-09-30	1941-07-16	1941-11-19	danzig	wikidata	medium
+ger_b_u155	Germany	U-155	submarine	Type IXC	1232	1940-10-01	1941-05-12	1941-08-23	weser	wikidata	medium
+ger_b_u213	Germany	U-213	submarine	Type VIID	1060	1940-10-01	1941-07-24	1941-08-30	gw	wikidata	medium
+ger_b_u380	Germany	U-380	submarine	Type VIIC	857	1940-10-01	1941-11-05	1941-12-22	howald	wikidata	medium
+ger_b_u439	Germany	U-439	submarine	Type VIIC	857	1940-10-01	1941-10-11	1941-12-20	schichau	wikidata	medium
+ger_b_u583	Germany	U-583	submarine	Type VIIC	857	1940-10-01	1941-06-26	1941-08-14	bv	wikidata	medium
+ger_b_u584	Germany	U-584	submarine	Type VIIC	857	1940-10-01	1941-06-26	1941-08-21	bv	wikidata	medium
+ger_b_u585	Germany	U-585	submarine	Type VIIC	857	1940-10-01	1941-07-09	1941-08-28	bv	wikidata	medium
+ger_b_u586	Germany	U-586	submarine	Type VIIC	857	1940-10-01	1941-07-10	1941-09-04	bv	wikidata	medium
+ger_b_u90	Germany	U-90	submarine	Type VIIC	857	1940-10-01	1941-10-25	1941-12-20	flender	wikidata	medium
+ger_b_u136	Germany	U-136	submarine	Type VIIC	857	1940-10-02	1941-07-05	1941-08-30	vulkan	wikidata	medium
+ger_b_u214	Germany	U-214	submarine	Type VIID	1060	1940-10-05	1941-09-18	1941-11-01	gw	wikidata	medium
+ger_b_u657	Germany	U-657	submarine	Type VIIC	857	1940-10-05	1941-08-12	1941-10-08	howald	wikidata	medium
+ger_b_u156	Germany	U-156	submarine	Type IXC	1232	1940-10-11	1941-05-21	1941-09-04	weser	wikidata	medium
+ger_b_u705	Germany	U-705	submarine	Type VIIC	857	1940-10-11	1941-10-13	1941-12-30	stuelcken	wikidata	medium
+ger_b_u458	Germany	U-458	submarine	Type VIIC	857	1940-10-16	1941-10-04	1941-12-12	dwk	wikidata	medium
+ger_b_u251	Germany	U-251	submarine	Type VIIC	857	1940-10-18	1941-07-26	1941-09-20	vulkan	wikidata	medium
+ger_b_u157	Germany	U-157	submarine	Type IXC	1232	1940-10-21	1941-06-05	1941-09-15	weser	wikidata	medium
+ger_b_u457	Germany	U-457	submarine	Type VIIC	857	1940-10-26	1941-10-04	1941-11-05	dwk	wikidata	medium
+ger_b_u591	Germany	U-591	submarine	Type VIIC	857	1940-10-30	1941-08-20	1941-10-09	bv	wikidata	medium
+ger_b_u592	Germany	U-592	submarine	Type VIIC	857	1940-10-30	1941-08-20	1941-10-16	bv	wikidata	medium
+ger_b_u587	Germany	U-587	submarine	Type VIIC	857	1940-10-31	1941-07-23	1941-09-11	bv	wikidata	medium
+ger_b_u588	Germany	U-588	submarine	Type VIIC	857	1940-10-31	1941-07-23	1941-09-18	bv	wikidata	medium
+ger_b_u589	Germany	U-589	submarine	Type VIIC	857	1940-10-31	1941-08-06	1941-09-25	bv	wikidata	medium
+ger_b_u590	Germany	U-590	submarine	Type VIIC	857	1940-10-31	1941-08-06	1941-10-02	bv	wikidata	medium
+ger_b_u158	Germany	U-158	submarine	Type IXC	1232	1940-11-01	1941-06-21	1941-09-25	weser	wikidata	medium
+ger_b_u252	Germany	U-252	submarine	Type VIIC	857	1940-11-01	1941-08-14	1941-10-04	vulkan	wikidata	medium
+ger_b_u509	Germany	U-509	submarine	Type IXC	1232	1940-11-01	1941-08-19	1941-11-04	dw	wikidata	medium
+ger_b_u510	Germany	U-510	submarine	Type IXC	1232	1940-11-01	1941-09-04	1941-11-25	dw	wikidata	medium
+ger_b_u159	Germany	U-159	submarine	Type IXC	1232	1940-11-11	1941-07-01	1941-10-04	weser	wikidata	medium
+ger_b_u215	Germany	U-215	submarine	Type VIID	1060	1940-11-15	1941-10-09	1941-11-22	gw	wikidata	medium
+ger_b_u253	Germany	U-253	submarine	Type VIIC	857	1940-11-15	1941-08-30	1941-10-21	vulkan	wikidata	medium
+ger_b_u658	Germany	U-658	submarine	Type VIIC	857	1940-11-15	1941-09-11	1941-11-05	howald	wikidata	medium
+ger_b_u160	Germany	U-160	submarine	Type IXC	1232	1940-11-21	1941-07-12	1941-10-16	weser	wikidata	medium
+ger_b_u459	Germany	U-459	submarine	Type XIV	1932	1940-11-22	1941-09-13	1941-11-15	dwk	wikidata	medium
+ger_b_u209	Germany	U-209	submarine	Type VIIC	857	1940-11-28	1941-08-28	1941-10-11	gw	wikidata	medium
+ger_b_u460	Germany	U-460	submarine	Type XIV	1932	1940-11-30	1941-09-13	1941-12-24	dwk	wikidata	medium
+ger_b_u171	Germany	U-171	submarine	Type IXC	1232	1940-12-01	1941-07-22	1941-10-25	weser	wikidata	medium
+ger_b_u172	Germany	U-172	submarine	Type IXC	1232	1940-12-11	1941-07-31	1941-11-05	weser	wikidata	medium
+ger_b_u254	Germany	U-254	submarine	Type VIIC	857	1940-12-14	1941-09-20	1941-11-08	vulkan	wikidata	medium
+ger_b_u593	Germany	U-593	submarine	Type VIIC	857	1940-12-17	1941-09-03	1941-10-23	bv	wikidata	medium
+ger_b_u594	Germany	U-594	submarine	Type VIIC	857	1940-12-17	1941-09-03	1941-10-30	bv	wikidata	medium
+ger_b_u173	Germany	U-173	submarine	Type IXC	1232	1940-12-21	1941-08-11	1941-11-15	weser	wikidata	medium
+ger_b_u255	Germany	U-255	submarine	Type VIIC	857	1940-12-21	1941-10-08	1941-11-29	vulkan	wikidata	medium
+ger_b_u216	Germany	U-216	submarine	Type VIID	1060	1941-01-01	1941-10-23	1941-12-15	gw	wikidata	medium
+ger_b_u174	Germany	U-174	submarine	Type IXC	1232	1941-01-02	1941-08-21	1941-11-26	weser	wikidata	medium
+ger_b_u335	Germany	U-335	submarine	Type VIIC	857	1941-01-03	1941-10-15	1941-12-17	emden	wikidata	medium
+ger_b_u595	Germany	U-595	submarine	Type VIIC	857	1941-01-04	1941-09-17	1941-11-06	bv	wikidata	medium
+ger_b_u596	Germany	U-596	submarine	Type VIIC	857	1941-01-04	1941-09-17	1941-11-13	bv	wikidata	medium
+ger_b_u598	Germany	U-598	submarine	Type VIIC	857	1941-01-11	1941-10-02	1941-11-27	bv	wikidata	medium
+ger_b_u597	Germany	U-597	submarine	Type VIIC	857	1941-01-13	1941-10-01	1941-11-20	bv	wikidata	medium
+ger_b_u600	Germany	U-600	submarine	Type VIIC	857	1941-01-25	1941-10-16	1941-12-11	bv	wikidata	medium
+ger_b_u599	Germany	U-599	submarine	Type VIIC	857	1941-01-27	1941-10-15	1941-12-04	bv	wikidata	medium
+ger_b_u175	Germany	U-175	submarine	Type IXC	1232	1941-01-30	1941-09-02	1941-12-05	weser	wikidata	medium
+ger_b_u176	Germany	U-176	submarine	Type IXC	1232	1941-02-06	1941-09-12	1941-12-15	weser	wikidata	medium
+ger_b_u602	Germany	U-602	submarine	Type VIIC	857	1941-02-08	1941-10-30	1941-12-29	bv	wikidata	medium
+ger_b_u601	Germany	U-601	submarine	Type VIIC	857	1941-02-10	1941-10-29	1941-12-18	bv	wikidata	medium
+ger_b_u659	Germany	U-659	submarine	Type VIIC	857	1941-02-12	1941-10-14	1941-12-09	howald	wikidata	medium
+ger_b_u256	Germany	U-256	submarine	Type VIIC	857	1941-02-15	1941-10-28	1941-12-18	vulkan	wikidata	medium
+ger_b_u511	Germany	U-511	submarine	Type IXC	1232	1941-02-21	1941-09-22	1941-12-08	dw	wikidata	medium
+ger_b_u512	Germany	U-512	submarine	Type IXC	1232	1941-02-24	1941-10-09	1941-12-20	dw	wikidata	medium
+fra_b_letonnant	France	Le Tonnant	submarine	Redoutable	1968	1931-01-10	1934-12-15	1937-06-01	seyne	wikidata; the yard is ours	low
+fra_b_casabianca	France	Casabianca	submarine	Redoutable	1968	1931-03-07	1935-02-02	1937-01-01	nazaire	wikidata	medium
+fra_b_sfax	France	Sfax	submarine	Redoutable	1968	1931-07-28	1934-12-06	1936-09-07	nazaire	wikidata	medium
+fra_b_minerve	France	Minerve	submarine	Minerve	856	1931-08-17	1934-10-23	1936-09-15	cherbourg	wikidata	medium
+fra_s_lagalissonniere	France	La Galissonnière	light cruiser	La Galissonnière	7600	1931-12-15	1933-11-18	1936-01-01	brest	enwiki	low
+fra_s_jeandevienne	France	Jean de Vienne	light cruiser	La Galissonnière	7600	1931-12-20	1935-07-31	1937-02-10	seyne	wikidata; the yard is ours	low
+fra_b_agosta	France	Agosta	submarine	Redoutable	1968	1932-01-30	1934-04-30	1937-02-01	brest	wikidata; the yard is ours	low
+fra_b_sidiferruch	France	Sidi Ferruch	submarine	Redoutable	1968	1932-01-30	1937-07-09	1939-01-01	nazaire	wikidata; the yard is ours	low
+fra_b_beveziers	France	Bévéziers	submarine	Redoutable	1968	1932-04-04	1935-10-14	1937-06-04	brest	wikidata; the yard is ours	low
+fra_b_junon	France	Junon	submarine	Minerve	856	1932-06-09	1935-09-15	1937-09-20	normand	wikidata	medium
+fra_b_venus	France	Vénus	submarine	Minerve	856	1932-06-27	1935-04-06	1936-11-15	lorient	wikidata; the yard is ours	low
+fra_s_dunkerque	France	Dunkerque	battleship	Dunkerque	26500	1932-12-24	1935-10-02	1937-04-15	brest	wikidata	medium
+fra_s_georgeleygues	France	George Leygues	light cruiser	La Galissonnière	7600	1933-09-21	1936-03-24	1937-11-15	nazaire	enwiki	low
+fra_s_marseillaise	France	Marseillaise	light cruiser	La Galissonniere	7600	1933-10-23	1935-07-17	1937-10-10	nazaire	wikidata	medium
+fra_s_gloire	France	Gloire	light cruiser	La Galissonnière	7600	1933-11-13	1935-09-28	1937-11-15	gironde	wikidata	medium
+fra_s_montcalm	France	Montcalm	light cruiser	La Galissonniere	7600	1933-11-15	1935-10-26	1937-11-15	seyne	wikidata	medium
+fra_s_strasbourg	France	Strasbourg	battleship	Dunkerque	26500	1934-11-01	1936-12	1938-03-15	nazaire	wikidata	medium
+fra_s_volta	France	Volta	destroyer	Mogador	2950	1934-12-24	1936-11-26	1939-03-06	nantes	wikidata	medium
+fra_s_mogador	France	Mogador	destroyer	Mogador	2950	1934-12-28	1937-06-09	1939-04-08	cherbourg	wikidata	medium
+fra_s_richelieu	France	Richelieu	battleship	Richelieu	37850	1935-01-01	1939-01-17	1940-07-15	brest	wikidata	medium
+fra_b_leconquerant	France	Le Conquérant	submarine	Redoutable	1968	1935-04-26	1936-02-20	1936-09-07	lorient	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_b_iris	France	Iris	submarine	Minerve	856	1935-05-04	1936-02-28	1936-09-15	brest	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_b_perle	France	Perle	submarine	Saphir	925	1935-10-18	1936-08-13	1937-03-01	nazaire	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_lehardi	France	Le Hardi	destroyer	Le Hardi	1772	1936-05-20	1938-05-04	1939-12-01	nazaire	wikidata	medium
+	France	Jean Bart	battleship	Richelieu	37850	1936-12-12	1940-03-06		nazaire	enwiki: French battleship Jean Bart (1940)	medium
+fra_s_mameluk	France	Mameluk	destroyer	Le Hardi	1772	1937-01-01	1939-02-18	1940-06-17	nazaire	wikidata	medium
+fra_b_ouessant	France	Ouessant	submarine	Redoutable	1968	1937-08-19	1938-06-15	1939-01-01	cherbourg	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_b_pallas	France	Pallas	submarine	Minerve	856	1938-01-28	1938-08-25	1939-06-12	nantes	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_b_ceres	France	Cérès	submarine	Minerve	856	1938-03-02	1938-12-09	1939-07-15	cherbourg	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_fleuret	France	Fleuret	destroyer	Le Hardi	1772	1938-07-20	1938-07-28	1940-05-10	nazaire	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_lansquenet	France	Lansquenet	destroyer	Le Hardi	1772	1938-08-11	1939-05-20	1940-06-01	lorient	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_leflibustier	France	Le Flibustier	destroyer	Le Hardi	1772	1938-08-11	1939-12-19	1940-06-01	seyne	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_epee	France	Épée	destroyer	Le Hardi	1772	1938-08-24	1938-10-26	1940-06-14	nazaire	ours: reckoned back from the day she was commissioned; the yard is ours	low
+fra_s_casque	France	Casque	destroyer	Le Hardi	1772	1938-08-30	1938-11-02	1940-06-20	seyne	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	France	Joffre	aircraft carrier	Joffre	18000	1938-11-26			nazaire	enwiki: French aircraft carrier Joffre	medium
+	France	Clemenceau	battleship	Richelieu	37850	1939-01-17			brest	enwiki: French battleship Clemenceau (1939)	medium
+fra_b_aurore	France	Aurore	submarine	Aurore	1150	1939-02-06	1939-07-26	1940-06-20	normand	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	France	De Grasse	light cruiser	De Grasse	8000	1939-08-28			lorient	enwiki: French cruiser De Grasse	medium
+fra_s_lecorsaire	France	Le Corsaire	destroyer	Le Hardi	1772	1939-09-10	1939-11-14	1941-07-01	cherbourg	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_seawolf	United Kingdom	Seawolf	submarine	S (Second Group)	960	1934-05-25	1935-11-28	1936-03-12	scotts	wikidata	medium
+gbr_b_narwhal	United Kingdom	Narwhal	submarine	Grampus	2157	1934-05-29	1935-08-29	1936-02-28	barrow	wikidata	medium
+gbr_s_penelope	United Kingdom	Penelope	light cruiser	Arethusa	5270	1934-05-30	1935-10-15	1936-11-13	harland	wikidata	medium
+gbr_s_glowworm	United Kingdom	Glowworm	destroyer	G	1350	1934-08-15	1935-07-22	1936-01-22	thorny	wikidata	medium
+gbr_b_grampus	United Kingdom	Grampus	submarine	Grampus	2157	1934-08-20	1936-02-25	1937-03-10	barrow	wikidata; the yard is ours	low
+gbr_s_garland	United Kingdom	Garland	destroyer	G	1350	1934-08-22	1935-10-24	1936-03-03	fairfield	wikidata	medium
+gbr_s_grafton	United Kingdom	Grafton	destroyer	G	1350	1934-08-30	1935-09-18	1936-03-20	thorny	wikidata	medium
+gbr_s_gipsy	United Kingdom	Gipsy	destroyer	G	1350	1934-09-05	1935-11-07	1936-02-22	fairfield	wikidata	medium
+gbr_s_gallant	United Kingdom	Gallant	destroyer	G	1350	1934-09-15	1935-09-26	1936-02-25	stephen	wikidata	medium
+gbr_s_greyhound	United Kingdom	Greyhound	destroyer	G	1350	1934-09-20	1935-08-15	1936-02-01	walker	wikidata	medium
+gbr_s_griffin	United Kingdom	Griffin	destroyer	G	1350	1934-09-20	1935-08-15	1936-06-06	walker	wikidata	medium
+gbr_s_grenville	United Kingdom	Grenville	destroyer	G	1478	1934-09-29	1935-08-15	1936-07-01	yarrow	wikidata	medium
+gbr_s_grenade	United Kingdom	Grenade	destroyer	G	1350	1934-10-03	1935-11-12	1936-03-28	stephen	wikidata	medium
+gbr_s_hostile	United Kingdom	Hostile	destroyer	H	1350	1935-02-27	1936-01-24	1936-09-10	scotts	wikidata	medium
+gbr_s_hotspur	United Kingdom	Hotspur	destroyer	H	1350	1935-02-27	1936-03-23	1936-12-29	scotts	wikidata	medium
+gbr_s_hereward	United Kingdom	Hereward	destroyer	H	1350	1935-02-28	1936-03-10	1936-12-09	walker	wikidata	medium
+gbr_s_hero	United Kingdom	Hero	destroyer	H	1350	1935-02-28	1936-03-10	1936-10-23	walker	wikidata	medium
+gbr_s_hunter	United Kingdom	Hunter	destroyer	H	1350	1935-03-25	1936-02-25	1936-09-30	swan	wikidata	medium
+gbr_s_hyperion	United Kingdom	Hyperion	destroyer	H	1350	1935-03-27	1936-04-08	1936-12-03	swan	wikidata	medium
+gbr_s_hasty	United Kingdom	Hasty	destroyer	H	1350	1935-04-15	1936-05-05	1936-11-11	denny	wikidata	medium
+can_s_fraser	United Kingdom	Fraser	destroyer	River	1375	1935-04-29	1936-03-10	1937-02-17	yarrow	ours: reckoned back from the day she was commissioned; the yard is ours	low
+can_s_stlaurent	United Kingdom	St. Laurent	destroyer	River	1375	1935-04-29	1936-03-10	1937-02-17	laird	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_rorqual	United Kingdom	Rorqual	submarine	Grampus	2157	1935-05-01	1936-07-27	1937-02-10	barrow	wikidata	medium
+gbr_s_havock	United Kingdom	Havock	destroyer	H	1350	1935-05-15	1936-07	1937-01-16	denny	wikidata	medium
+gbr_b_spearfish	United Kingdom	Spearfish	submarine	S (Second Group)	960	1935-05-23	1936-04-21	1936-12-11	laird	wikidata	medium
+gbr_s_hardy	United Kingdom	Hardy	destroyer	H	1455	1935-05-30	1936-04-07	1936-12-11	laird	wikidata	medium
+gbr_b_sunfish	United Kingdom	Sunfish	submarine	S (Second Group)	960	1935-07-22	1936-09-30	1937-07-02	chatham	wikidata	medium
+gbr_s_aurora	United Kingdom	Aurora	light cruiser	Arethusa	5270	1935-07-27	1936-08-20	1937-11-12	portsmouth	wikidata	medium
+gbr_s_arkroyal	United Kingdom	Ark Royal	aircraft carrier		22000	1935-09-16	1937-04-13	1938-12-16	laird	wikidata	medium
+gbr_s_intrepid	United Kingdom	Intrepid	destroyer	I	1370	1936-01-13	1936-12-17	1937-07-29	white	wikidata	medium
+gbr_s_imogen	United Kingdom	Imogen	destroyer	I	1370	1936-01-18	1936-12-30	1937-06-02	hawthorn	wikidata	medium
+gbr_s_imperial	United Kingdom	Imperial	destroyer	I	1370	1936-01-22	1936-12-11	1937-06-30	hawthorn	wikidata	medium
+gbr_s_isis	United Kingdom	Isis	destroyer	I	1370	1936-02-06	1936-11-12	1937-06-02	yarrow	wikidata	medium
+gbr_s_ivanhoe	United Kingdom	Ivanhoe	destroyer	I	1370	1936-02-12	1937-02-11	1937-08-24	yarrow	wikidata	medium
+gbr_s_impulsive	United Kingdom	Impulsive	destroyer	I	1370	1936-03-01	1937-03-01	1938-01-29	white	wikidata	medium
+gbr_s_icarus	United Kingdom	Icarus	destroyer	I	1370	1936-03-09	1936-11-26	1937-05-03	brown	wikidata	medium
+gbr_s_ilex	United Kingdom	Ilex	destroyer	I	1370	1936-03-10	1937-01-28	1937-07-07	brown	wikidata	medium
+aus_s_hobart	United Kingdom	Hobart	light cruiser	Leander (Amphion)	6980	1936-04-11	1937-07-05	1938-09-28	brown	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_s_inglefield	United Kingdom	Inglefield	destroyer	I	1544	1936-04-29	1936-10-15	1937-06-25	laird	wikidata	medium
+gbr_b_cachalot	United Kingdom	Cachalot	submarine	Grampus	2157	1936-05-12	1937-12-02	1938-08-15	scotts	wikidata	medium
+gbr_s_afridi	United Kingdom	Afridi	destroyer	Tribal	1891	1936-06-09	1937-06-08	1938-05-03	walker	wikidata	medium
+gbr_s_cossack	United Kingdom	Cossack	destroyer	Tribal	1891	1936-06-09	1937-06-08	1938-06-14	walker	wikidata	medium
+gbr_s_maori	United Kingdom	Maori	destroyer	Tribal	1891	1936-07-06	1937-09-02	1938-12-05	fairfield	wikidata	medium
+gbr_b_sterlet	United Kingdom	Sterlet	submarine	S (Second Group)	960	1936-07-14	1937-09-22	1938-04-06	chatham	wikidata	medium
+gbr_s_mohawk	United Kingdom	Mohawk	destroyer	Tribal	1891	1936-07-16	1937-10-05	1938-09-09	thorny	wikidata	medium
+gbr_s_eskimo	United Kingdom	Eskimo	destroyer	Tribal	1891	1936-08-05	1937-09-03	1938-12-30	walker	wikidata	medium
+gbr_s_mashona	United Kingdom	Mashona	destroyer	Tribal	1891	1936-08-05	1937-09-03	1939-03-30	walker	wikidata	medium
+gbr_s_nubian	United Kingdom	Nubian	destroyer	Tribal	1891	1936-08-10	1937-12-21	1938-12-01	thorny	wikidata	medium
+can_s_ottawa	United Kingdom	Ottawa	destroyer	River	1375	1936-08-24	1937-07-06	1938-06-15	hawthorn	ours: reckoned back from the day she was commissioned; the yard is ours	low
+can_s_restigouche	United Kingdom	Restigouche	destroyer	River	1375	1936-08-24	1937-07-06	1938-06-15	chatham	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_s_tartar	United Kingdom	Tartar	destroyer	Tribal	1891	1936-08-26	1937-10-21	1939-03-10	swan	wikidata	medium
+gbr_s_somali	United Kingdom	Somali	destroyer	Tribal	1891	1936-08-27	1937-08-24	1938-12-12	swan	wikidata	medium
+gbr_s_zulu	United Kingdom	Zulu	destroyer	Tribal	1891	1936-08-27	1937-09-23	1938-09-06	stephen	wikidata	medium
+gbr_b_triton	United Kingdom	Triton	submarine	T	1575	1936-08-28	1937-10-05	1938-11-09	barrow	wikidata	medium
+gbr_s_sikh	United Kingdom	Sikh	destroyer	Tribal	1891	1936-09-24	1937-12-17	1938-10-12	stephen	wikidata	medium
+gbr_s_matabele	United Kingdom	Matabele	destroyer	Tribal	1891	1936-10-01	1937-10-06	1939-01-25	scotts	wikidata	medium
+gbr_s_punjabi	United Kingdom	Punjabi	destroyer	Tribal	1891	1936-10-01	1937-12-18	1939-03-29	scotts	wikidata	medium
+gbr_s_ashanti	United Kingdom	Ashanti	destroyer	Tribal	1891	1936-11-23	1937-11-05	1938-12-21	denny	wikidata	medium
+gbr_b_seal	United Kingdom	Seal	submarine	Grampus	2157	1936-12-09	1938-09-27	1939-05-24	chatham	wikidata	medium
+gbr_b_thetis	United Kingdom	Thetis	submarine	T	1575	1936-12-21	1938-06-29	1940-10-26	laird	wikidata	medium
+gbr_s_gurkha	United Kingdom	Gurkha	destroyer	Tribal	1891	1936-12-30	1937-07-07	1938-10-21	laird	ours: reckoned back from the day she was commissioned	low
+gbr_s_kinggeorgev	United Kingdom	King George V	battleship	King George V	39100	1937-01-01	1939-02-21	1940-12-11	walker	wikidata	medium
+gbr_s_princeofwales	United Kingdom	Prince of Wales	battleship	King George V	37300	1937-01-01	1939-05-03	1941-03-31	laird	wikidata	medium
+aus_s_perth	United Kingdom	Perth	light cruiser	Leander (Amphion)	6980	1937-01-10	1938-04-05	1939-06-29	devonport	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_trident	United Kingdom	Trident	submarine	T	1575	1937-01-12	1938-12-07	1939-10-01	laird	wikidata	medium
+gbr_s_bedouin	United Kingdom	Bedouin	destroyer	Tribal	1891	1937-01-13	1937-12-21	1939-03-15	denny	wikidata	medium
+gbr_b_undine	United Kingdom	Undine	submarine	U	730	1937-02-19	1937-10-05	1938-08-21	barrow	wikidata	medium
+gbr_b_unity	United Kingdom	Unity	submarine	U	730	1937-02-19	1938-02-16	1938-10-05	barrow	wikidata	medium
+gbr_b_ursula	United Kingdom	Ursula	submarine	U	730	1937-02-19	1938-02-16	1938-12-20	barrow	wikidata	medium
+gbr_b_tribune	United Kingdom	Tribune	submarine	T	1575	1937-03-03	1938-12-08	1939-10-17	scotts	wikidata	medium
+gbr_b_triumph	United Kingdom	Triumph	submarine	T	1575	1937-03-19	1938-02-16	1939-05-02	barrow	wikidata	medium
+gbr_s_illustrious	United Kingdom	Illustrious	aircraft carrier	Illustrious	30530	1937-04-27	1939-04-05	1940-05-25	barrow	wikidata	medium
+gbr_s_victorious	United Kingdom	Victorious	aircraft carrier	Illustrious	23000	1937-05-04	1939-09-14	1941-05-29	walker	wikidata	medium
+gbr_s_dukeofyork	United Kingdom	Duke of York	battleship	King George V	39100	1937-05-05	1940-02-28	1940-02-28	brown	wikidata	medium
+	United Kingdom	Howe	battleship	King George V	39100	1937-06-01	1940-04-09	1942-08-29	fairfield	enwiki: HMS Howe (32)	medium
+gbr_s_formidable	United Kingdom	Formidable	aircraft carrier	Illustrious	23000	1937-06-17	1939-08-17	1940-11-24	harland	wikidata	medium
+	United Kingdom	Anson	battleship	King George V	39100	1937-07-20	1940-02-24	1942-06-22	swan	enwiki: HMS Anson (79)	medium
+gbr_s_jervis	United Kingdom	Jervis	destroyer	J	1690	1937-08-26	1938-09-09	1939-05-12	hawthorn	wikidata	medium
+gbr_s_kelly	United Kingdom	Kelly	destroyer	K	1690	1937-08-26	1938-10-25	1939-08-23	hawthorn	wikidata	medium
+gbr_s_naiad	United Kingdom	Naiad	light cruiser	Dido	5600	1937-08-26	1939-02-03	1940-07-24	hawthorn	wikidata	medium
+gbr_s_bonaventure	United Kingdom	Bonaventure	light cruiser	Dido	5600	1937-08-30	1939-04-19	1940-05-24	scotts	wikidata	medium
+gbr_s_phoebe	United Kingdom	Phoebe	light cruiser	Dido	5600	1937-09-02	1939-03-25	1940-09-27	fairfield	wikidata	medium
+gbr_s_jersey	United Kingdom	Jersey	destroyer	J	1690	1937-09-20	1938-09-26	1939-04-28	white	wikidata	medium
+gbr_s_jackal	United Kingdom	Jackal	destroyer	J	1690	1937-09-24	1938-10-25	1939-03-31	brown	wikidata	medium
+gbr_s_jupiter	United Kingdom	Jupiter	destroyer	J	1690	1937-09-28	1938-10-27	1939-06-25	yarrow	wikidata	medium
+gbr_s_janus	United Kingdom	Janus	destroyer	J	1690	1937-09-29	1938-11-10	1939-08-05	swan	wikidata	medium
+gbr_s_kashmir	United Kingdom	Kashmir	destroyer	K	1690	1937-10-01	1939-04-04	1939-10-26	thorny	wikidata	medium
+gbr_s_juno	United Kingdom	Juno	destroyer	J	1690	1937-10-05	1938-12-08	1939-08-25	fairfield	wikidata	medium
+gbr_s_kelvin	United Kingdom	Kelvin	destroyer	K	1690	1937-10-05	1939-01-19	1939-11-27	fairfield	wikidata	medium
+gbr_b_tarpon	United Kingdom	Tarpon	submarine	T	1575	1937-10-05	1939-10-17	1940-03-08	scotts	wikidata	medium
+gbr_s_hermione	United Kingdom	Hermione	light cruiser	Dido	5600	1937-10-06	1939-05-18	1941-03-25	stephen	wikidata	medium
+gbr_s_kingston	United Kingdom	Kingston	destroyer	K	1690	1937-10-06	1939-01-09	1939-09-14	white	wikidata	medium
+gbr_s_javelin	United Kingdom	Javelin	destroyer	J	1690	1937-10-11	1938-12-21	1939-06-10	brown	wikidata	medium
+gbr_s_kipling	United Kingdom	Kipling	destroyer	K	1690	1937-10-20	1939-01-19	1939-12-22	yarrow	wikidata	medium
+gbr_s_euryalus	United Kingdom	Euryalus	light cruiser	Dido	5600	1937-10-21	1939-06-06	1941-06-30	chatham	wikidata	medium
+gbr_s_dido	United Kingdom	Dido	light cruiser	Dido	5600	1937-10-26	1939-07-18	1940-09-30	laird	wikidata	medium
+gbr_s_khartoum	United Kingdom	Khartoum	destroyer	K	1690	1937-10-27	1939-02-06	1939-11-06	swan	wikidata	medium
+gbr_s_indomitable	United Kingdom	Indomitable	aircraft carrier	Illustrious	23000	1937-11-10	1940-03-26	1941-10-10	barrow	wikidata	medium
+gbr_b_taku	United Kingdom	Taku	submarine	T	1575	1937-11-18	1939-05-20	1940-01-03	laird	wikidata	medium
+gbr_s_jaguar	United Kingdom	Jaguar	destroyer	J	1690	1937-11-25	1938-11-22	1939-09-12	denny	wikidata	medium
+gbr_b_thistle	United Kingdom	Thistle	submarine	T	1575	1937-12-07	1938-10-25	1939-07-04	barrow	wikidata	medium
+gbr_s_kimberley	United Kingdom	Kimberley	destroyer	K	1690	1938-01-17	1939-06-01	1940-02-21	thorny	wikidata	medium
+gbr_s_kandahar	United Kingdom	Kandahar	destroyer	K	1690	1938-01-18	1939-03-21	1939-10-10	denny	wikidata	medium
+gbr_s_nigeria	United Kingdom	Nigeria	light cruiser	Crown Colony (Fiji)	8530	1938-02-08	1939-07-18	1940-09-23	barrow	wikidata	medium
+gbr_b_triad	United Kingdom	Triad	submarine	T	1575	1938-03-24	1939-05-05	1939-09-16	barrow	wikidata	medium
+gbr_b_truant	United Kingdom	Truant	submarine	T	1575	1938-03-24	1939-05-05	1939-10-31	barrow	wikidata	medium
+gbr_s_fiji	United Kingdom	Fiji	light cruiser	Crown Colony (Fiji)	8530	1938-03-30	1939-05-31	1940-05-05	brown	wikidata	medium
+gbr_s_havant	United Kingdom	Havant	destroyer	Havant	1350	1938-03-30	1939-07-17	1939-12-19	white	wikidata	medium
+gbr_s_havelock	United Kingdom	Havelock	destroyer	Havant	1350	1938-03-30	1939-10-16	1940-02-10	white	wikidata	medium
+gbr_s_mauritius	United Kingdom	Mauritius	light cruiser	Crown Colony (Fiji)	8530	1938-03-31	1939-07-19	1941-01-04	swan	wikidata	medium
+gbr_s_trinidad	United Kingdom	Trinidad	light cruiser	Crown Colony (Fiji)	8530	1938-04-21	1940-03-21	1941-10-14	devonport	wikidata; the yard is ours	low
+gbr_b_tigris	United Kingdom	Tigris	submarine	T	1575	1938-05-11	1939-10-31	1940-06-20	chatham	wikidata	medium
+gbr_s_harvester	United Kingdom	Harvester	destroyer	Havant	1350	1938-06-03	1939-09-29	1940-05-23	walker	wikidata	medium
+gbr_b_tuna	United Kingdom	Tuna	submarine	T	1575	1938-06-13	1940-05-10	1940-08-01	scotts	wikidata	medium
+gbr_s_kenya	United Kingdom	Kenya	light cruiser	Crown Colony (Fiji)	8530	1938-06-18	1939-08-18	1940-09-27	stephen	wikidata	medium
+gbr_s_hurricane	United Kingdom	Hurricane	destroyer	Havant	1350	1938-06-30	1939-09-29	1940-06-21	walker	wikidata	medium
+gbr_s_hesperus	United Kingdom	Hesperus	destroyer	Havant	1350	1938-07-06	1939-08-01	1940-01-22	thorny	wikidata	medium
+gbr_b_tetrarch	United Kingdom	Tetrarch	submarine	T	1575	1938-08-24	1939-11-14	1940-02-15	barrow	wikidata	medium
+gbr_b_talisman	United Kingdom	Talisman	submarine	T	1575	1938-09-27	1940-01-29	1940-06-29	laird	wikidata	medium
+gbr_s_highlander	United Kingdom	Highlander	destroyer	Havant	1350	1938-09-28	1939-10-19	1940-03-18	thorny	wikidata	medium
+gbr_s_gurkha2	United Kingdom	Gurkha	destroyer	L	1920	1938-10-18	1940-07-08	1941-02-18	laird	wikidata	medium
+gbr_s_legion	United Kingdom	Legion	destroyer	L	1920	1938-11-01	1939-12-26	1940-12-19	hawthorn	wikidata	medium
+gbr_s_lightning	United Kingdom	Lightning	destroyer	L	1920	1938-11-15	1940-04-22	1941-05-28	hawthorn	wikidata	medium
+gbr_b_torbay	United Kingdom	Torbay	submarine	T	1575	1938-11-21	1940-04-09	1941-01-14	chatham	wikidata	medium
+gbr_s_lively	United Kingdom	Lively	destroyer	L	1920	1938-12-20	1941-01-29	1941-07-20	laird	wikidata	medium
+gbr_s_cleopatra	United Kingdom	Cleopatra	light cruiser	Dido	5600	1939-01-05	1940-03-27	1941-12-05	hawthorn	wikidata	medium
+aus_s_napier	United Kingdom	Napier	destroyer	N	1773	1939-02-07	1940-05-22	1940-11-28	denny	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	United Kingdom	Implacable	aircraft carrier	Implacable	23800	1939-02-21	1942-12-10	1944-08-28	fairfield	enwiki: HMS Implacable (R86)	medium
+aus_s_nizam	United Kingdom	Nizam	destroyer	N	1773	1939-02-28	1940-07-04	1940-12-19	hawthorn	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_s_laforey	United Kingdom	Laforey	destroyer	L	1920	1939-03-01	1941-02-15	1941-08-26	yarrow	wikidata	medium
+gbr_s_lance	United Kingdom	Lance	destroyer	L	1920	1939-03-01	1940-11-28	1941-05-13	yarrow	wikidata	medium
+gbr_s_manxman	United Kingdom	Manxman	minelaying cruiser	Abdiel	2650	1939-03-24	1940-09-05	1941-06-20	stephen	wikidata	medium
+gbr_s_abdiel	United Kingdom	Abdiel	minelaying cruiser	Abdiel	2650	1939-03-29	1940-04-23	1941-04-15	hawthorn	wikidata; the yard is ours	low
+gbr_s_latona	United Kingdom	Latona	minelaying cruiser	Abdiel	2650	1939-04-04	1940-08-20	1941-05-04	devonport	wikidata; the yard is ours	low
+aus_s_nestor	United Kingdom	Nestor	destroyer	N	1773	1939-04-24	1940-07-09	1941-02-12	harland	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	United Kingdom	Jamaica	light cruiser	Crown Colony (Fiji)	8530	1939-04-28	1940-11-16	1942-06-29	barrow	enwiki: HMS Jamaica (44)	medium
+gbr_b_p611	United Kingdom	P611	submarine	Oruç Reis	856	1939-05-24	1940-07-19	1941-12-01	barrow	wikidata	medium
+	United Kingdom	Temeraire	battleship	Lion	41200	1939-06-01			laird	enwiki: Lion-class battleship (1938)	medium
+gbr_s_welshman	United Kingdom	Welshman	minelaying cruiser	Abdiel	2650	1939-06-08	1940-09-04	1941-08-25	hawthorn	wikidata	medium
+	United Kingdom	Lion	battleship	Lion	41200	1939-07-04			walker	enwiki: Lion-class battleship (1938)	medium
+	United Kingdom	Gambia	light cruiser	Crown Colony (Fiji)	8530	1939-07-24	1940-11-30	1942-02-21	swan	enwiki: HMS Gambia (48)	medium
+gbr_s_marne	United Kingdom	Marne	destroyer	M	1920	1939-10-23	1940-10-30	1941-12-02	walker	wikidata	medium
+gbr_b_unique	United Kingdom	Unique	submarine	U	730	1939-10-30	1940-06-06	1940-09-27	barrow	wikidata	medium
+gbr_b_upholder	United Kingdom	Upholder	submarine	U	730	1939-10-30	1940-07-08	1940-10-31	barrow	wikidata	medium
+gbr_b_urge	United Kingdom	Urge	submarine	U	730	1939-10-30	1940-08-19	1940-12-12	barrow	wikidata	medium
+gbr_b_utmost	United Kingdom	Utmost	submarine	U	730	1939-11-02	1940-04-20	1940-08-17	barrow	wikidata	medium
+	United Kingdom	Indefatigable	aircraft carrier	Implacable	23800	1939-11-03	1942-12-08	1944-05-03	brown	enwiki: HMS Indefatigable (R10)	medium
+gbr_b_upright	United Kingdom	Upright	submarine	U	730	1939-11-06	1940-04-21	1940-09-03	barrow	wikidata	medium
+gbr_b_usk	United Kingdom	Usk	submarine	U	730	1939-11-06	1940-06-07	1940-10-11	barrow	wikidata	medium
+gbr_s_charybdis	United Kingdom	Charybdis	light cruiser	Dido	5600	1939-11-09	1940-09-17	1941-12-03	laird	wikidata	medium
+gbr_b_thrasher	United Kingdom	Thrasher	submarine	T	1575	1939-11-14	1940-11-28	1941-05-14	laird	wikidata	medium
+gbr_b_p31	United Kingdom	P31	submarine	U	730	1939-11-19	1940-11-27	1941-04-02	harland	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_ullswater	United Kingdom	Ullswater	submarine	U	730	1939-11-19	1940-11-27	1941-04-02	smiths	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_unbeaten	United Kingdom	Unbeaten	submarine	U	730	1939-11-22	1940-07-09	1940-11-10	barrow	wikidata	medium
+gbr_b_undaunted	United Kingdom	Undaunted	submarine	U	730	1939-12-02	1940-08-20	1940-12-30	barrow	wikidata	medium
+aus_s_norman	United Kingdom	Norman	destroyer	N	1773	1939-12-09	1940-10-30	1941-09-29	hawthorn	ours: reckoned back from the day she was commissioned; the yard is ours	low
+gbr_b_union	United Kingdom	Union	submarine	U	730	1939-12-09	1940-10-01	1941-02-22	barrow	wikidata	medium
+gbr_b_umpire	United Kingdom	Umpire	submarine	U	730	1940-01-01	1940-12-30	1941-07-10	chatham	wikidata	medium
+gbr_s_offa	United Kingdom	Offa	destroyer	O	1610	1940-01-15	1941-03-11	1941-09-20	fairfield	wikidata	medium
+gbr_s_oribi	United Kingdom	Oribi	destroyer	O	1610	1940-01-15	1941-01-14	1941-07-05	fairfield	wikidata	medium
+gbr_b_thorn	United Kingdom	Thorn	submarine	T	1575	1940-01-20	1941-03-18	1941-08-26	laird	wikidata	medium
+gbr_b_trusty	United Kingdom	Trusty	submarine	T	1575	1940-03-15	1941-03-14	1941-07-30	barrow	wikidata	medium
+gbr_b_turbulent	United Kingdom	Turbulent	submarine	T	1575	1940-03-15	1941-05-12	1941-12-02	barrow	wikidata	medium
+gbr_b_p32	United Kingdom	P32	submarine	U	730	1940-04-30	1940-12-15	1941-05-03	barrow	wikidata	medium
+gbr_b_uproar	United Kingdom	Uproar	submarine	U	730	1940-04-30	1940-11-27	1941-04-02	barrow	wikidata	medium
+gbr_b_una	United Kingdom	Una	submarine	U	730	1940-05-07	1941-06-10	1941-09-27	stephen	wikidata; the yard is ours	low
+gbr_b_graph	United Kingdom	Graph	submarine	Type VIIC	857	1940-05-21	1941-03-20	1941-05-15	bv	wikidata	medium
+gbr_b_tempest	United Kingdom	Tempest	submarine	T	1575	1940-06-06	1941-06-10	1941-12-06	laird	wikidata	medium
+gbr_b_p33	United Kingdom	P33	submarine	U	730	1940-06-18	1941-01-28	1941-05-30	barrow	wikidata	medium
+gbr_b_ultimatum	United Kingdom	Ultimatum	submarine	U	730	1940-06-19	1941-02-11	1941-07-29	barrow	wikidata	medium
+gbr_s_onslow	United Kingdom	Onslow	destroyer	O	1610	1940-07-01	1941-03-31	1941-10-08	brown	wikidata	medium
+gbr_s_panther	United Kingdom	Panther	destroyer	P	1690	1940-07-15	1941-05-28	1941-12-12	fairfield	wikidata	medium
+gbr_b_umbra	United Kingdom	Umbra	submarine	U	730	1940-07-19	1941-03-15	1941-09-02	barrow	wikidata	medium
+gbr_s_paladin	United Kingdom	Paladin	destroyer	P	1690	1940-07-22	1941-06-11	1941-12-01	portsmouth	wikidata; the yard is ours	low
+gbr_b_p36	United Kingdom	P36	submarine	U	730	1940-07-26	1941-04-28	1941-09-24	barrow	wikidata	medium
+gbr_b_unbending	United Kingdom	Unbending	submarine	U	730	1940-08-30	1941-05-12	1941-11-05	barrow	wikidata	medium
+gbr_b_p38	United Kingdom	P38	submarine	U	730	1940-09-02	1941-07-09	1941-10-17	barrow	wikidata	medium
+gbr_b_p39	United Kingdom	P39	submarine	U	730	1940-10-14	1941-08-23	1941-11-16	barrow	wikidata	medium
+	United Kingdom	Vanguard	battleship	Vanguard	45200	1941-10-02	1944-11-30	1946-05-12	brown	enwiki: HMS Vanguard (23)	medium
+sov_s_kharkov	Soviet Union	Kharkov	destroyer	Leningrad	2150	1932-10-19	1934-09-09	1938-11-19	nikolayev	wikidata	medium
+sov_s_moskva	Soviet Union	Moskva	destroyer	Leningrad	2150	1932-10-29	1934-10-30	1938-08-10	nikolayev	wikidata	medium
+sov_s_leningrad	Soviet Union	Leningrad	destroyer	Leningrad	2150	1932-11-05	1933-11-17	1936-12-05	zhdanov	wikidata	medium
+sov_b_shch310	Soviet Union	Shch-310	submarine	Shchuka	715	1933-11-06	1935-04-10	1936-08-20	zhdanov	wikidata; the yard is ours	low
+sov_b_shch317	Soviet Union	Shch-317	submarine	Shchuka	708	1934-07-23	1935-09-24	1936-11-01	marti	wikidata; the yard is ours	low
+sov_s_minsk	Soviet Union	Minsk	destroyer	Leningrad	2350	1934-10-05	1935-11-06	1939-02-15	zhdanov	wikidata	medium
+sov_b_shch421	Soviet Union	Shch-421	submarine	Shchuka	708	1934-11-20	1935-05-12	1937-12-05	severodvinsk	wikidata; the yard is ours	low
+sov_b_shch213	Soviet Union	Shch-213	submarine	Shchuka	708	1934-12-04	1937-04-13	1938-12-15	communards	wikidata	medium
+sov_b_shch125	Soviet Union	Shch-125	submarine	Shchuka	715	1935-01-01	1935-10-28	1936-05-15	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_tbilisi	Soviet Union	Tbilisi	destroyer	Leningrad	2350	1935-01-15	1939-07-24	1940-12-11	communards	wikidata	medium
+sov_b_p1	Soviet Union	P-1	submarine	Pravda	1870	1935-01-26	1935-11-22	1936-06-09	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_p2	Soviet Union	P-2	submarine	Pravda	1870	1935-01-26	1935-02-15	1936-06-09	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m77	Soviet Union	M-77	submarine	Malyutka	202	1935-02-05	1936-03-21	1936-06-19	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m78	Soviet Union	M-78	submarine	Malyutka	202	1935-02-05	1936-03-21	1936-06-19	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_p3	Soviet Union	P-3	submarine	Pravda	1870	1935-02-25	1935-12-22	1936-07-09	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m79	Soviet Union	M-79	submarine	Malyutka	202	1935-03-03	1935-09-15	1936-07-15	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m80	Soviet Union	M-80	submarine	Malyutka	202	1935-03-03	1935-09-15	1936-07-15	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m81	Soviet Union	M-81	submarine	Malyutka	202	1935-03-03	1935-09-15	1936-07-15	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch424	Soviet Union	Shch-424	submarine	Shchuka	708	1935-03-05	1935-04-27	1936-07-17	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch215	Soviet Union	Shch-215	submarine	Shchuka	708	1935-03-27	1937-01-11	1939-04-10	communards	wikidata	medium
+sov_b_shch206	Soviet Union	Shch-206	submarine	Shchuka	715	1935-04-02	1936-01-27	1936-08-14	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch311	Soviet Union	Shch-311	submarine	Shchuka	715	1935-04-09	1935-04-10	1936-08-21	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch318	Soviet Union	Shch-318	submarine	Shchuka	708	1935-04-18	1935-08-11	1936-08-30	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s1	Soviet Union	S-1	submarine	Srednyaya (IX series)	1050	1935-04-30	1935-08-08	1936-09-11	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s2	Soviet Union	S-2	submarine	Srednyaya (IX series)	1050	1935-05-12	1935-11-07	1936-09-23	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch403	Soviet Union	Shch-403	submarine	Shchuka	708	1935-05-15	1935-12-31	1936-09-26	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch404	Soviet Union	Shch-404	submarine	Shchuka	708	1935-05-15	1935-12-27	1936-09-26	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch401	Soviet Union	Shch-401	submarine	Shchuka	708	1935-05-18	1935-06-28	1936-09-29	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch402	Soviet Union	Shch-402	submarine	Shchuka	708	1935-05-18	1935-06-28	1936-09-29	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch126	Soviet Union	Shch-126	submarine	Shchuka	708	1935-05-22	1936-03-17	1936-10-03	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch127	Soviet Union	Shch-127	submarine	Shchuka	708	1935-05-22	1935-06-13	1936-10-03	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch128	Soviet Union	Shch-128	submarine	Shchuka	708	1935-05-22	1935-06-09	1936-10-03	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch129	Soviet Union	Shch-129	submarine	Shchuka	708	1935-05-22	1935-10-10	1936-10-03	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m54	Soviet Union	M-54	submarine	Malyutka	202	1935-06-02	1935-09-15	1936-10-14	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m55	Soviet Union	M-55	submarine	Malyutka	202	1935-06-05	1935-11-20	1936-10-17	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m48	Soviet Union	M-48	submarine	Malyutka	202	1935-06-07	1935-11-20	1936-10-19	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch324	Soviet Union	Shch-324	submarine	Shchuka	708	1935-06-19	1936-04-14	1936-10-31	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch323	Soviet Union	Shch-323	submarine	Shchuka	708	1935-06-22	1936-04-17	1936-11-03	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch322	Soviet Union	Shch-322	submarine	Shchuka	708	1935-06-23	1936-04-18	1936-11-04	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch205	Soviet Union	Shch-205	submarine	Shchuka	715	1935-07-06	1936-05-01	1936-11-17	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch207	Soviet Union	Shch-207	submarine	Shchuka	715	1935-07-06	1936-05-01	1936-11-17	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch133	Soviet Union	Shch-133	submarine	Shchuka	708	1935-07-08	1936-05-03	1936-11-19	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch214	Soviet Union	Shch-214	submarine	Shchuka	708	1935-07-13	1937-04-23	1939-04-10	severodvinsk	wikidata; the yard is ours	low
+sov_b_l7	Soviet Union	L-7	submarine	Leninets	1327	1935-07-29	1936-05-24	1936-12-10	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch130	Soviet Union	Shch-130	submarine	Shchuka	708	1935-07-30	1936-05-25	1936-12-11	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch131	Soviet Union	Shch-131	submarine	Shchuka	708	1935-07-30	1936-05-25	1936-12-11	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch132	Soviet Union	Shch-132	submarine	Shchuka	708	1935-07-30	1936-05-25	1936-12-11	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch319	Soviet Union	Shch-319	submarine	Shchuka	708	1935-07-30	1936-05-25	1936-12-11	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch320	Soviet Union	Shch-320	submarine	Shchuka	708	1935-07-30	1936-05-25	1936-12-11	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch134	Soviet Union	Shch-134	submarine	Shchuka	708	1935-08-15	1935-09-04	1936-12-27	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l8	Soviet Union	L-8	submarine	Leninets	1327	1935-08-17	1935-09-10	1936-12-29	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l9	Soviet Union	L-9	submarine	Leninets	1327	1935-08-17	1935-08-25	1936-12-29	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_voroshilov	Soviet Union	Voroshilov	light cruiser	Kirov (Project 26)	7770	1935-10-15	1937-06-28	1940-06-20	nikolayev	enwiki	low
+sov_s_kirov	Soviet Union	Kirov	light cruiser	Kirov (Project 26)	7765	1935-10-22	1936-11-30	1938-09-23	baltic	wikidata	medium
+sov_b_shch208	Soviet Union	Shch-208	submarine	Shchuka	708	1935-10-26	1936-08-21	1937-03-09	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch209	Soviet Union	Shch-209	submarine	Shchuka	708	1935-10-26	1936-03-02	1937-03-09	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch210	Soviet Union	Shch-210	submarine	Shchuka	708	1935-10-26	1936-03-13	1937-03-09	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_gnevny	Soviet Union	Gnevny	destroyer	Gnevny	1587	1935-12-08	1936-07-13	1938-12-23	zhdanov	wikidata	medium
+sov_s_grozny	Soviet Union	Grozny	destroyer	Gnevny	1587	1935-12-21	1936-07-31	1938-12-09	zhdanov	wikidata	medium
+sov_s_bodry	Soviet Union	Bodry	destroyer	Gnevny	1587	1935-12-31	1936-08-01	1939-03-01	nikolayev	wikidata	medium
+sov_s_boyky	Soviet Union	Boyky	destroyer	Gnevny	1587	1936-04-17	1936-10-29	1939-05-17	nikolayev	wikidata	medium
+sov_s_bystry	Soviet Union	Bystry	destroyer	Gnevny	1587	1936-04-17	1936-11-05	1939-03-07	nikolayev	wikidata	medium
+sov_s_besposhchadny	Soviet Union	Besposhchadny	destroyer	Gnevny	1587	1936-05-15	1936-12-05	1939-10-02	nikolayev	wikidata	medium
+sov_b_m172	Soviet Union	M-172	submarine	Malyutka	258	1936-06-17	1937-07-23	1937-12-11	fareast	wikidata; the yard is ours	low
+sov_s_gordy	Soviet Union	Gordy	destroyer	Gnevny	1587	1936-06-25	1937-06-10	1938-12-23	zhdanov	wikidata	medium
+sov_s_razumny	Soviet Union	Razumny	destroyer	Gnevny	1587	1936-07-07	1939-06-30	1941-11-07	fareast	wikidata; the yard is ours	low
+sov_b_shch422	Soviet Union	Shch-422	submarine	Shchuka	708	1936-07-23	1937-05-19	1937-12-05	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch423	Soviet Union	Shch-423	submarine	Shchuka	708	1936-07-23	1937-05-19	1937-12-05	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m171	Soviet Union	M-171	submarine	Malyutka	258	1936-07-29	1937-07-10	1937-12-11	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l10	Soviet Union	L-10	submarine	Leninets	1327	1936-07-30	1936-12-18	1937-12-12	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_steregushchy	Soviet Union	Steregushchy	destroyer	Gnevny	1587	1936-08-12	1938-01-18	1939-10-30	zhdanov	wikidata	medium
+sov_s_stremitelny	Soviet Union	Stremitelny	destroyer	Gnevny	1587	1936-08-22	1937-02-04	1938-11-18	baltic	wikidata	medium
+sov_s_bditelny	Soviet Union	Bditelny	destroyer	Gnevny	1587	1936-08-23	1937-06-29	1939-10-22	communards	wikidata	medium
+sov_s_smetlivy	Soviet Union	Smetlivy	destroyer	Gnevny	1587	1936-09-17	1937-07-16	1938-11-06	baltic	wikidata	medium
+sov_s_sokrushitelny	Soviet Union	Sokrushitelny	destroyer	Gnevny	1587	1936-10-29	1937-08-23	1939-08-13	baltic	wikidata	medium
+sov_s_gremyashchy	Soviet Union	Gremyashchy	destroyer	Gnevny	1587	1936-11-06	1937-08-12	1938-08-28	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s56	Soviet Union	S-56	submarine	Srednyaya (IX-bis series)	1050	1936-11-24	1939-12-25	1941-10-20	sormovo	wikidata; the yard is ours	low
+sov_b_s7	Soviet Union	S-7	submarine	Srednyaya (IX-bis series)	1050	1936-12-14	1937-04-05	1940-06-30	zhdanov	wikidata; the yard is ours	low
+sov_s_maximgorky	Soviet Union	Maxim Gorky	light cruiser	Kirov (Project 26bis)	8048	1936-12-20	1938-04-30	1940-12-12	baltic	wikidata	medium
+sov_b_shch211	Soviet Union	Shch-211	submarine	Shchuka	708	1936-12-21	1937-10-17	1938-05-05	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_k1	Soviet Union	K-1	submarine	K (XIV series)	2104	1936-12-27	1938-04-28	1939-12-16	communards	wikidata; the yard is ours	low
+sov_b_k3	Soviet Union	K-3	submarine	K (XIV series)	2104	1936-12-27	1938-07-31	1940-11-27	sormovo	wikidata; the yard is ours	low
+sov_s_tashkent	Soviet Union	Tashkent	destroyer	Tashkent	2840	1937-01-11	1938-12-28	1940-10-22	livorno	wikidata	medium
+sov_s_molotov	Soviet Union	Molotov	light cruiser	Kirov (Project 26bis)	8048	1937-01-14	1939-12-04	1941-01-14	nikolayev	wikidata	medium
+sov_b_m90	Soviet Union	M-90	submarine	Malyutka	258	1937-02-06	1937-11-28	1938-06-21	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m173	Soviet Union	M-173	submarine	Malyutka	258	1937-02-07	1937-10-09	1938-06-22	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s3	Soviet Union	S-3	submarine	Srednyaya (IX series)	1050	1937-02-23	1937-12-20	1938-07-08	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_gromky	Soviet Union	Gromky	destroyer	Gnevny	1587	1937-03-11	1937-12-06	1938-12-31	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l13	Soviet Union	L-13	submarine	Leninets	1416	1937-05-20	1938-03-16	1938-10-02	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l14	Soviet Union	L-14	submarine	Leninets	1416	1937-05-28	1938-03-24	1938-10-10	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m176	Soviet Union	M-176	submarine	Malyutka	258	1937-05-29	1937-10-12	1938-10-11	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m174	Soviet Union	M-174	submarine	Malyutka	258	1937-06-11	1937-10-12	1938-10-24	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s101	Soviet Union	S-101	submarine	Srednyaya (IX-bis series)	1050	1937-06-20	1938-04-20	1940-12-15	severodvinsk	wikidata; the yard is ours	low
+sov_b_l11	Soviet Union	L-11	submarine	Leninets	1327	1937-06-23	1938-04-19	1938-11-05	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l15	Soviet Union	L-15	submarine	Leninets	1416	1937-06-24	1938-04-20	1938-11-06	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l16	Soviet Union	L-16	submarine	Leninets	1416	1937-07-27	1938-05-23	1938-12-09	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l12	Soviet Union	L-12	submarine	Leninets	1327	1937-07-28	1938-05-24	1938-12-10	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch212	Soviet Union	Shch-212	submarine	Shchuka	708	1937-08-02	1938-05-29	1938-12-15	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_v4	Soviet Union	V-4	submarine	U	730	1937-08-07	1938-02-16	1938-12-20	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_ryany	Soviet Union	Ryany	destroyer	Gnevny	1587	1937-10-20	1938-09-01	1939-08-11	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_grozyashchy	Soviet Union	Grozyashchy	destroyer	Gnevny	1587	1937-11-26	1938-10-08	1939-09-17	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_k21	Soviet Union	K-21	submarine	K (XIV series)	2104	1937-12-10	1939-08-16	1940-11-30	sormovo	wikidata; the yard is ours	low
+sov_s_bezuprechny	Soviet Union	Bezuprechny	destroyer	Gnevny	1587	1937-12-11	1938-10-23	1939-10-02	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_k22	Soviet Union	K-22	submarine	K (XIV series)	2104	1938-01-05	1938-11-04	1940-07-15	fareast	wikidata; the yard is ours	low
+sov_b_l17	Soviet Union	L-17	submarine	Leninets	1416	1938-01-21	1938-11-17	1939-06-05	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_k23	Soviet Union	K-23	submarine	K (XIV series)	2104	1938-02-05	1939-04-28	1940-09-25	baltic	wikidata; the yard is ours	low
+sov_s_baku	Soviet Union	Baku	destroyer	Leningrad	2350	1938-03-07	1938-07-25	1939-12-27	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m49	Soviet Union	M-49	submarine	Malyutka	258	1938-03-14	1939-01-25	1939-07-27	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_rastoropny	Soviet Union	Rastoropny	destroyer	Gnevny	1587	1938-03-16	1938-06-25	1940-01-05	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_silny	Soviet Union	Silny	destroyer	Storozhevoy	1700	1938-03-31	1939-04-08	1940-10-31	zhdanov	wikidata	medium
+sov_s_stoyky	Soviet Union	Stoyky	destroyer	Storozhevoy	1700	1938-03-31	1938-12-26	1940-10-18	zhdanov	wikidata	medium
+sov_s_strashny	Soviet Union	Strashny	destroyer	Storozhevoy	1700	1938-03-31	1939-04-08	1941-06-22	zhdanov	wikidata	medium
+sov_s_rezvy	Soviet Union	Rezvy	destroyer	Gnevny	1587	1938-04-04	1939-02-14	1940-01-24	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l18	Soviet Union	L-18	submarine	Leninets	1416	1938-05-12	1939-03-08	1939-09-24	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m58	Soviet Union	M-58	submarine	Malyutka	258	1938-05-15	1939-04-28	1939-09-27	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m97	Soviet Union	M-97	submarine	Malyutka	258	1938-05-28	1938-07-20	1939-10-10	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m96	Soviet Union	M-96	submarine	Malyutka	258	1938-06-03	1938-07-20	1939-10-16	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s4	Soviet Union	S-4	submarine	Srednyaya (IX-bis series)	1050	1938-06-17	1939-04-13	1939-10-30	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s5	Soviet Union	S-5	submarine	Srednyaya (IX-bis series)	1050	1938-06-17	1939-04-13	1939-10-30	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s6	Soviet Union	S-6	submarine	Srednyaya (IX-bis series)	1050	1938-06-17	1939-04-13	1939-10-30	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l19	Soviet Union	L-19	submarine	Leninets	1416	1938-06-22	1939-04-18	1939-11-04	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m94	Soviet Union	M-94	submarine	Malyutka	258	1938-07-08	1939-09-11	1939-11-20	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m95	Soviet Union	M-95	submarine	Malyutka	258	1938-07-08	1939-09-11	1939-11-20	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_sovetskysoyuz	Soviet Union	Sovetsky Soyuz	battleship	Sovetsky Soyuz	65150	1938-07-15			marti	enwiki	low
+sov_b_k2	Soviet Union	K-2	submarine	K (XIV series)	2104	1938-08-03	1939-05-30	1939-12-16	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_serdity	Soviet Union	Serdity	destroyer	Storozhevoy	1700	1938-10-15	1939-04-21	1940-10-15	baltic	wikidata	medium
+sov_b_s13	Soviet Union	S-13	submarine	Srednyaya (IX-bis series)	1050	1938-10-19	1939-04-25	1941-07-31	fareast	wikidata; the yard is ours	low
+sov_s_skory	Soviet Union	Skory	destroyer	Storozhevoy	1700	1938-10-23	1939-07-24	1941-07-18	zhdanov	wikidata	medium
+sov_s_strogy	Soviet Union	Strogy	destroyer	Storozhevoy	1700	1938-10-26	1939-12-31	1941-09-22	zhdanov	wikidata	medium
+sov_s_sovetskayaukraina	Soviet Union	Sovetskaya Ukraina	battleship	Sovetsky Soyuz	65150	1938-10-31			nikolayev	enwiki	low
+sov_s_storozhevoy	Soviet Union	Storozhevoy	destroyer	Storozhevoy	1700	1938-12-16	1939-10-28	1940-10-06	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_statny	Soviet Union	Statny	destroyer	Storozhevoy	1700	1938-12-29	1939-11-24	1941-07-09	zhdanov	wikidata	medium
+sov_s_stroyny	Soviet Union	Stroyny	destroyer	Storozhevoy	1700	1938-12-29	1940-04-29	1941-09-22	zhdanov	wikidata	medium
+sov_s_svirepy	Soviet Union	Svirepy	destroyer	Storozhevoy	1700	1938-12-30	1939-08-28	1941-06-22	zhdanov	wikidata	medium
+sov_b_m60	Soviet Union	M-60	submarine	Malyutka	258	1939-01-17	1939-08-28	1940-05-31	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m59	Soviet Union	M-59	submarine	Malyutka	258	1939-01-20	1939-06-13	1940-06-03	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_smyshlyony	Soviet Union	Smyshlyony	destroyer	Storozhevoy	1700	1939-01-20	1939-08-26	1940-11-10	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_slavny	Soviet Union	Slavny	destroyer	Storozhevoy	1700	1939-01-31	1939-09-19	1941-05-31	baltic	wikidata	medium
+sov_s_surovy	Soviet Union	Surovy	destroyer	Storozhevoy	1700	1939-02-01	1939-08-05	1941-05-31	baltic	wikidata	medium
+sov_b_s31	Soviet Union	S-31	submarine	Srednyaya (IX-bis series)	1050	1939-02-05	1939-12-02	1940-06-19	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s32	Soviet Union	S-32	submarine	Srednyaya (IX-bis series)	1050	1939-02-05	1939-12-02	1940-06-19	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s8	Soviet Union	S-8	submarine	Srednyaya (IX-bis series)	1050	1939-02-16	1939-12-13	1940-06-30	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m99	Soviet Union	M-99	submarine	Malyutka	258	1939-02-19	1940-04-15	1940-07-03	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m35	Soviet Union	M-35	submarine	Malyutka	258	1939-02-22	1940-08-20	1941-01-31	severodvinsk	wikidata; the yard is ours	low
+sov_b_m98	Soviet Union	M-98	submarine	Malyutka	258	1939-02-26	1940-04-15	1940-07-10	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_razyashchy	Soviet Union	Razyashchy	destroyer	Gnevny	1587	1939-03-01	1940-01-11	1940-12-20	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_soobrazitelny	Soviet Union	Soobrazitelny	destroyer	Storozhevoy	1700	1939-03-03	1939-08-26	1941-06-07	communards	wikidata	medium
+sov_s_sposobny	Soviet Union	Sposobny	destroyer	Storozhevoy	1700	1939-03-07	1939-09-30	1941-06-24	communards	wikidata	medium
+sov_b_m30	Soviet Union	M-30	submarine	Malyutka	258	1939-03-19	1939-10-05	1940-07-31	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m62	Soviet Union	M-62	submarine	Malyutka	258	1939-03-19	1939-10-05	1940-07-31	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m63	Soviet Union	M-63	submarine	Malyutka	258	1939-03-19	1939-10-05	1940-07-31	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_rekordny	Soviet Union	Rekordny	destroyer	Gnevny	1587	1939-03-21	1939-04-06	1941-01-09	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m31	Soviet Union	M-31	submarine	Malyutka	258	1939-06-19	1940-02-25	1940-10-31	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m32	Soviet Union	M-32	submarine	Malyutka	258	1939-06-19	1940-02-26	1940-10-31	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s9	Soviet Union	S-9	submarine	Srednyaya (IX-bis series)	1050	1939-06-19	1940-04-14	1940-10-31	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s33	Soviet Union	S-33	submarine	Srednyaya (IX-bis series)	1050	1939-07-07	1940-05-02	1940-11-18	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m102	Soviet Union	M-102	submarine	Malyutka	258	1939-07-24	1940-10-12	1940-12-05	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m103	Soviet Union	M-103	submarine	Malyutka	258	1939-07-24	1940-10-12	1940-12-05	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s102	Soviet Union	S-102	submarine	Srednyaya (IX-bis series)	1050	1939-08-04	1940-05-30	1940-12-16	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m33	Soviet Union	M-33	submarine	Malyutka	258	1939-08-06	1940-06-23	1940-12-18	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_smely	Soviet Union	Smely	destroyer	Storozhevoy	1700	1939-08-10	1940-06-21	1941-05-31	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s10	Soviet Union	S-10	submarine	Srednyaya (IX-bis series)	1050	1939-08-13	1940-06-08	1940-12-25	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m34	Soviet Union	M-34	submarine	Malyutka	258	1939-08-19	1940-06-23	1940-12-31	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s54	Soviet Union	S-54	submarine	Srednyaya (IX-bis series)	1050	1939-08-19	1940-06-14	1940-12-31	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	Soviet Union	Frunze	light cruiser	Chapayev	11130	1939-08-29	1940-12-30	1950-12-19	nikolayev	enwiki: Chapayev-class cruiser	low
+	Soviet Union	Chapayev	light cruiser	Chapayev	11130	1939-10-08	1941-04-28	1950-05-16	baltic	enwiki: Chapayev-class cruiser	low
+sov_b_m36	Soviet Union	M-36	submarine	Malyutka	258	1939-10-12	1940-08-20	1941-02-23	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	Soviet Union	Sevastopol	battleship	Kronshtadt	35240	1939-11-05			nikolayev	enwiki: Kronshtadt-class battlecruiser	medium
+sov_s_reshitelny	Soviet Union	Reshitelny	destroyer	Gnevny	1587	1939-11-15	1940-04-30	1941-09-05	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s34	Soviet Union	S-34	submarine	Srednyaya (IX-bis series)	1050	1939-11-15	1940-09-10	1941-03-29	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	Soviet Union	Kronshtadt	battleship	Kronshtadt	35240	1939-11-30			marti	enwiki: Kronshtadt-class battlecruiser	medium
+sov_s_opytny	Soviet Union	Opytny	destroyer	prototype	1707	1939-12-08	1940-10-19	1941-09-28	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_sovershenny	Soviet Union	Sovershenny	destroyer	Storozhevoy	1700	1939-12-10	1940-10-21	1941-09-30	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_retivy	Soviet Union	Retivy	destroyer	Gnevny	1587	1939-12-20	1940-10-31	1941-10-10	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+	Soviet Union	Sovetskaya Belorussiya	battleship	Sovetsky Soyuz	65150	1939-12-21			severodvinsk	enwiki: Sovetsky Soyuz-class battleship	medium
+sov_b_shch405	Soviet Union	Shch-405	submarine	Shchuka	708	1940-01-24	1940-11-19	1941-06-07	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch406	Soviet Union	Shch-406	submarine	Shchuka	708	1940-01-24	1940-11-19	1941-06-07	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s11	Soviet Union	S-11	submarine	Srednyaya (IX-bis series)	1050	1940-02-13	1940-12-09	1941-06-27	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m112	Soviet Union	M-112	submarine	Malyutka	258	1940-02-16	1940-12-31	1941-06-30	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m113	Soviet Union	M-113	submarine	Malyutka	258	1940-02-18	1940-12-31	1941-07-02	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m111	Soviet Union	M-111	submarine	Malyutka	258	1940-02-19	1940-12-31	1941-07-03	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_razyaryonny	Soviet Union	Razyaryonny	destroyer	Gnevny	1587	1940-02-23	1941-05-22	1941-12-14	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_revnostny	Soviet Union	Revnostny	destroyer	Gnevny	1587	1940-02-23	1941-05-22	1941-12-14	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s12	Soviet Union	S-12	submarine	Srednyaya (IX-bis series)	1050	1940-03-11	1941-01-05	1941-07-24	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s55	Soviet Union	S-55	submarine	Srednyaya (IX-bis series)	1050	1940-03-12	1941-01-06	1941-07-25	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch216	Soviet Union	Shch-216	submarine	Shchuka	708	1940-04-04	1940-05-30	1941-08-17	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch135	Soviet Union	Shch-135	submarine	Shchuka	708	1940-04-19	1940-04-21	1941-09-01	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch136	Soviet Union	Shch-136	submarine	Shchuka	708	1940-04-23	1940-04-27	1941-09-05	baltic	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch407	Soviet Union	Shch-407	submarine	Shchuka	708	1940-04-28	1940-06-04	1941-09-10	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch408	Soviet Union	Shch-408	submarine	Shchuka	708	1940-04-28	1940-06-04	1941-09-10	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m115	Soviet Union	M-115	submarine	Malyutka	258	1940-05-08	1941-05-07	1941-09-20	communards	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m116	Soviet Union	M-116	submarine	Malyutka	258	1940-06-02	1940-12-31	1941-10-15	severodvinsk	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m114	Soviet Union	M-114	submarine	Malyutka	258	1940-06-12	1941-05-07	1941-10-25	nikolayev	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m117	Soviet Union	M-117	submarine	Malyutka	258	1940-06-15	1941-02-12	1941-10-28	sormovo	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_m118	Soviet Union	M-118	submarine	Malyutka	258	1940-06-15	1941-02-12	1941-10-28	fareast	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_l23	Soviet Union	L-23	submarine	Leninets	1416	1940-06-18	1941-06-22	1941-10-31	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_shch137	Soviet Union	Shch-137	submarine	Shchuka	708	1940-07-06	1941-05-02	1941-11-18	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_b_s51	Soviet Union	S-51	submarine	Srednyaya (IX-bis series)	1050	1940-07-18	1941-05-14	1941-11-30	marti	ours: reckoned back from the day she was commissioned; the yard is ours	low
+sov_s_sovetskayarossiya	Soviet Union	Sovetskaya Rossiya	battleship	Sovetsky Soyuz	65150	1940-07-22			severodvinsk	enwiki	low
+sov_b_shch138	Soviet Union	Shch-138	submarine	Shchuka	708	1940-08-17	1941-06-13	1941-12-30	zhdanov	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_giuseppefinzi	Italy	Giuseppe Finzi	submarine	Calvi	2028	1932-08-01	1935-06-29	1936-01-08	muggiano	wikidata	medium
+ita_b_enricotazzoli	Italy	Enrico Tazzoli	submarine	Calvi	2028	1932-09-16	1935-10-14	1936-05-18	muggiano	wikidata	medium
+ita_s_eugeniodisavoia	Italy	Eugenio di Savoia	light cruiser	Condottieri (Duca d'Aosta)	8317	1933-06-06	1935-03-16	1936-01-16	sestri	wikidata	medium
+ita_s_giuseppegaribaldi	Italy	Giuseppe Garibaldi	light cruiser	Condottieri (Duca degli Abruzzi)	11170	1933-12-28	1936-04-21	1937-12-20	monfalcone	wikidata	medium
+ita_s_luigidisavoiaducadegliabruzzi	Italy	Luigi di Savoia Duca degli Abruzzi	light cruiser	Condottieri (Duca degli Abruzzi)	11170	1933-12-28	1936-04-21	1937-12-01	sestri	enwiki; the yard is ours	low
+ita_s_littorio	Italy	Littorio	battleship	Littorio	40724	1934-10-28	1937-08-22	1940-05-06	sestri	wikidata	medium
+ita_s_vittorioveneto	Italy	Vittorio Veneto	battleship	Littorio	40517	1934-10-28	1937-07-25	1940-04-28	trieste	enwiki	low
+ita_s_vittorioalfieri	Italy	Vittorio Alfieri	destroyer	Oriani	1750	1935-04-04	1936-12-20	1937-12-01	livorno	wikidata	medium
+ita_b_onice	Italy	Onice	submarine	Perla	839	1935-04-20	1936-06-15	1936-09-01	taranto	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_malachite	Italy	Malachite	submarine	Perla	839	1935-06-25	1936-07-15	1936-11-06	livorno	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_ambra	Italy	Ambra	submarine	Perla	839	1935-08-28	1936-05-28	1936-08-04	muggiano	wikidata	medium
+ita_b_perla	Italy	Perla	submarine	Perla	846	1935-08-31	1936-05-03	1936-07-08	monfalcone	wikidata	medium
+ita_b_iride	Italy	Iride	submarine	Perla	839	1935-09-03	1936-07-30	1936-11-06	muggiano	wikidata	medium
+ita_b_gemma	Italy	Gemma	submarine	Perla	846	1935-09-07	1936-05-21	1936-07-08	monfalcone	wikidata	medium
+ita_b_berillo	Italy	Berillo	submarine	Perla	846	1935-09-14	1936-06-14	1936-08-05	monfalcone	wikidata	medium
+ita_b_turchese	Italy	Turchese	submarine	Perla	846	1935-09-28	1936-07-19	1936-09-21	monfalcone	wikidata	medium
+ita_b_diaspro	Italy	Diaspro	submarine	Perla	846	1935-09-29	1936-07-05	1936-08-22	monfalcone	wikidata	medium
+ita_b_corallo	Italy	Corallo	submarine	Perla	846	1935-10-01	1936-08-02	1936-09-26	monfalcone	wikidata	medium
+ita_s_alfredooriani	Italy	Alfredo Oriani	destroyer	Oriani	1750	1935-10-28	1936-07-30	1937-07-15	livorno	wikidata	medium
+ita_s_vincenzogioberti	Italy	Vincenzo Gioberti	destroyer	Oriani	1750	1936-01-02	1936-09-19	1937-10-27	livorno	wikidata	medium
+ita_b_foca	Italy	Foca	submarine	Foca	1625	1936-01-15	1937-06-26	1937-11-06	taranto	wikidata	medium
+ita_b_adua	Italy	Adua	submarine	Adua	843	1936-02-01	1936-09-13	1936-11-14	monfalcone	wikidata	medium
+ita_b_zoea	Italy	Zoea	submarine	Foca	1625	1936-02-03	1937-12-05	1938-02-12	taranto	wikidata	medium
+ita_s_giosuecarducci	Italy	Giosuè Carducci	destroyer	Oriani	1750	1936-02-05	1936-10-28	1937-11-01	livorno	wikidata	medium
+ita_b_axum	Italy	Axum	submarine	Adua	843	1936-02-08	1936-09-27	1936-12-02	monfalcone	wikidata	medium
+ita_b_aradam	Italy	Aradam	submarine	Adua	843	1936-02-14	1936-10-18	1937-01-16	monfalcone	wikidata	medium
+ita_b_macalle	Italy	Macallé	submarine	Adua	843	1936-03-01	1936-10-29	1937-03-01	muggiano	wikidata	medium
+ita_b_alagi	Italy	Alagi	submarine	Adua	843	1936-03-19	1936-11-15	1937-03-06	monfalcone	wikidata	medium
+ita_b_dagabur	Italy	Dagabur	submarine	Adua	843	1936-04-16	1936-11-22	1937-04-09	taranto	wikidata	medium
+ita_b_argo	Italy	Argo	submarine	Argo	1000	1936-04-18	1936-11-27	1937-08-31	riva	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_velella	Italy	Velella	submarine	Argo	1000	1936-04-19	1936-12-12	1937-09-01	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_dessie	Italy	Dessiè	submarine	Adua	843	1936-04-20	1936-11-22	1937-04-14	taranto	wikidata	medium
+ita_b_marcello	Italy	Marcello	submarine	Marcello	1313	1936-10-21	1937-08-17	1938-03-05	muggiano	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_dandolo	Italy	Dandolo	submarine	Marcello	1313	1936-11-10	1937-09-06	1938-03-25	monfalcone	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_uarsciek	Italy	Uarsciek	submarine	Adua	843	1936-12-02	1937-11-19	1937-12-04	taranto	wikidata	medium
+ita_b_brin	Italy	Brin	submarine	Brin	1380	1936-12-03	1938-04-03	1939-04-18	taranto	wikidata	medium
+ita_b_gondar	Italy	Gondar	submarine	Adua	843	1937-01-15	1937-10-03	1938-02-28	muggiano	wikidata	medium
+ita_s_aviere	Italy	Aviere	destroyer	Soldati	1850	1937-01-16	1937-09-19	1938-08-31	livorno	wikidata	medium
+ita_b_ascianghi	Italy	Ascianghi	submarine	Adua	843	1937-01-20	1937-12-05	1938-03-25	muggiano	wikidata	medium
+ita_s_camicianera	Italy	Camicia Nera	destroyer	Soldati	1850	1937-01-21	1937-08-08	1938-06-30	livorno	wikidata	medium
+ita_b_uebiscebeli	Italy	Uebi Scebeli	submarine	Adua	843	1937-01-22	1937-10-03	1937-12-21	taranto	wikidata	medium
+ita_b_veniero	Italy	Veniero	submarine	Marcello	1313	1937-01-22	1937-11-18	1938-06-06	taranto	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_scire	Italy	Scirè	submarine	Adua	843	1937-01-30	1938-01-06	1938-03-25	muggiano	wikidata	medium
+ita_s_carabiniere	Italy	Carabiniere	destroyer	Soldati	1850	1937-02-01	1938-07-23	1938-12-20	riva	wikidata	medium
+ita_s_lanciere	Italy	Lanciere	destroyer	Soldati	1850	1937-02-01	1938-12-18	1939-03-25	riva	wikidata	medium
+ita_b_tembien	Italy	Tembien	submarine	Adua	843	1937-02-06	1938-02-06	1938-07-01	muggiano	wikidata	medium
+ita_b_provana	Italy	Provana	submarine	Marcello	1313	1937-02-10	1937-12-07	1938-06-25	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_s_artigliere	Italy	Artigliere	destroyer	Soldati	1850	1937-02-15	1937-12-19	1938-11-14	livorno	wikidata	medium
+ita_b_neghelli	Italy	Neghelli	submarine	Adua	843	1937-02-25	1937-11-07	1938-02-28	muggiano	wikidata	medium
+ita_b_durbo	Italy	Durbo	submarine	Adua	843	1937-03-08	1938-03-06	1938-07-01	muggiano	wikidata	medium
+ita_b_galvani	Italy	Galvani	submarine	Brin	1380	1937-03-16	1938-01-10	1938-07-29	livorno	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_mocenigo	Italy	Mocenigo	submarine	Marcello	1313	1937-04-01	1938-01-26	1938-08-14	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_s_granatiere	Italy	Granatiere	destroyer	Soldati	1850	1937-04-05	1938-04-24	1939-02-01	riva	wikidata	medium
+ita_s_bersagliere	Italy	Bersagliere	destroyer	Soldati	1850	1937-04-21	1938-07-03	1939-04-01	riva	wikidata	medium
+ita_b_nani	Italy	Nani	submarine	Marcello	1313	1937-04-23	1938-02-17	1938-09-05	monfalcone	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_s_alpino	Italy	Alpino	destroyer	Soldati	1850	1937-05-02	1938-09-02	1939-04-20	riva	wikidata	medium
+ita_s_fuciliere	Italy	Fuciliere	destroyer	Soldati	1850	1937-05-02	1938-07-31	1939-01-10	riva	wikidata	medium
+ita_b_barbarigo	Italy	Barbarigo	submarine	Marcello	1313	1937-05-07	1938-06-12	1938-09-19	muggiano	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_guglielmotti	Italy	Guglielmotti	submarine	Brin	1380	1937-05-30	1938-09-11	1938-10-12	sestri	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_emo	Italy	Emo	submarine	Marcello	1313	1937-06-12	1938-04-08	1938-10-25	sestri	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_morosini	Italy	Morosini	submarine	Marcello	1313	1937-06-27	1938-04-23	1938-11-09	trieste	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_lafole	Italy	Lafolè	submarine	Adua	843	1937-06-30	1938-04-10	1938-08-13	muggiano	wikidata	medium
+ita_b_beilul	Italy	Beilul	submarine	Adua	843	1937-07-02	1938-05-22	1938-09-14	muggiano	wikidata	medium
+ita_b_atropo	Italy	Atropo	submarine	Foca	1625	1937-07-10	1938-11-20	1939-02-14	taranto	wikidata	medium
+ita_s_geniere	Italy	Geniere	destroyer	Soldati	1850	1937-08-26	1938-02-27	1938-12-14	livorno	wikidata	medium
+ita_s_corazziere	Italy	Corazziere	destroyer	Soldati	1850	1937-10-07	1938-05-22	1939-03-04	livorno	wikidata	medium
+ita_s_ascari	Italy	Ascari	destroyer	Soldati	1850	1937-12-11	1938-07-31	1939-05-06	livorno	wikidata	medium
+ita_b_archimede	Italy	Archimede	submarine	Brin	1380	1937-12-23	1939-03-05	1939-04-18	taranto	wikidata	medium
+ita_b_torricelli	Italy	Torricelli	submarine	Brin	1380	1937-12-23	1938-10-19	1939-05-07	muggiano	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_comandantecappellini	Italy	Comandante Cappellini	submarine	Marcello	1313	1938-04-25	1939-05-14	1939-09-23	muggiano	wikidata; the yard is ours	low
+ita_b_comandantefaadibruno	Italy	Comandante Faà di Bruno	submarine	Marcello	1313	1938-04-28	1939-06-18	1939-10-23	taranto	wikidata; the yard is ours	low
+ita_s_impero	Italy	Impero	battleship	Littorio	40992	1938-05-14	1939-11-15		sestri	wikidata	medium
+	Italy	Roma	battleship	Littorio	40992	1938-09-18	1940-06-09	1942-06-14	trieste	enwiki: Italian battleship Roma (1940)	medium
+ita_b_guglielmomarconi	Italy	Guglielmo Marconi	submarine	Marconi	1490	1938-09-20	1939-07-17	1940-02-02	livorno	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_reginaldogiuliani	Italy	Reginaldo Giuliani	submarine	Liuzzi	1484	1938-09-21	1939-07-18	1940-02-03	monfalcone	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_consolegeneraleliuzzi	Italy	Console Generale Liuzzi	submarine	Liuzzi	1484	1938-10-01	1939-09-17	1939-11-21	taranto	wikidata	medium
+ita_b_leonardodavinci	Italy	Leonardo da Vinci	submarine	Marconi	1490	1938-11-24	1939-09-16	1940-04-07	riva	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_michelebianchi	Italy	Michele Bianchi	submarine	Marconi	1490	1938-12-02	1939-12-03	1940-04-15	fiume	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_alpinobagnolini	Italy	Alpino Bagnolini	submarine	Liuzzi	1484	1938-12-15	1939-10-28	1939-12-22	taranto	wikidata	medium
+ita_b_alessandromalaspina	Italy	Alessandro Malaspina	submarine	Marconi	1490	1939-02-06	1939-12-03	1940-06-20	riva	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_luigitorelli	Italy	Luigi Torelli	submarine	Marconi	1490	1939-02-15	1940-01-06	1940-05-15	muggiano	wikidata	medium
+ita_b_maggiorebaracca	Italy	Maggiore Baracca	submarine	Marconi	1490	1939-02-26	1939-12-23	1940-07-10	fiume	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb1	Italy	CB-1	submarine	CB	443	1939-09-15	1940-07-11	1941-01-27	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb2	Italy	CB-2	submarine	CB	443	1939-09-15	1940-07-11	1941-01-27	taranto	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_s_ottavianoaugusto	Italy	Ottaviano Augusto	cruiser	Capitani Romani	3750	1939-09-23			ancona	enwiki	low
+ita_s_caiomario	Italy	Caio Mario	cruiser	Capitani Romani	3750	1939-09-28			livorno	enwiki	low
+ita_s_ulpiotraiano	Italy	Ulpio Traiano	cruiser	Capitani Romani	3750	1939-09-28	1942-11-30		riva	wikidata	medium
+ita_s_corneliosilla	Italy	Cornelio Silla	cruiser	Capitani Romani	3750	1939-10-12			sestri	enwiki	low
+ita_b_ammiragliocagni	Italy	Ammiraglio Cagni	submarine	Cagni	2136	1939-11-18	1940-09-13	1941-04-01	sestri	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_ammiragliomillo	Italy	Ammiraglio Millo	submarine	Cagni	2136	1939-12-18	1940-10-13	1941-05-01	sestri	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb3	Italy	CB-3	submarine	CB	443	1939-12-27	1940-10-22	1941-05-10	fiume	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb4	Italy	CB-4	submarine	CB	443	1939-12-27	1940-10-22	1941-05-10	sestri	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb5	Italy	CB-5	submarine	CB	443	1939-12-27	1940-10-22	1941-05-10	trieste	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_cb6	Italy	CB-6	submarine	CB	443	1939-12-27	1940-10-22	1941-05-10	monfalcone	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_ammiragliocaracciolo	Italy	Ammiraglio Caracciolo	submarine	Cagni	2136	1940-01-18	1940-11-13	1941-06-01	muggiano	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_ammiragliosaintbon	Italy	Ammiraglio Saint-Bon	submarine	Cagni	2136	1940-01-29	1940-11-24	1941-06-12	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_platino	Italy	Platino	submarine	Acciaio	864	1940-05-20	1941-03-16	1941-10-02	ancona	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_asteria	Italy	Asteria	submarine	Acciaio	864	1940-06-26	1941-04-22	1941-11-08	trieste	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_giada	Italy	Giada	submarine	Acciaio	864	1940-07-24	1941-05-20	1941-12-06	trieste	ours: reckoned back from the day she was commissioned; the yard is ours	low
+ita_b_acciaio	Italy	Acciaio	submarine	Acciaio	864	1940-11-21	1941-01-22	1941-10-30	muggiano	wikidata	medium
+esp_s_canarias	Spain	Canarias	heavy cruiser	Canarias	10670	1928-08-15	1931-05-28	1936-09	ferrol	enwiki	low
+esp_s_escano	Spain	Escaño	destroyer	Churruca	1535	1934-11-11	1935-09-23	1936-09	cartagena	ours: reckoned back from the day she was commissioned	low
+esp_s_gravina	Spain	Gravina	destroyer	Churruca	1535	1934-11-11	1935-09-23	1936-09	cartagena	ours: reckoned back from the day she was commissioned	low
+esp_s_ciscar	Spain	Císcar	destroyer	Churruca	1535	1935-09-10	1936-07-22	1937	cartagena	ours: reckoned back from the day she was commissioned	low
+esp_s_jorgejuan	Spain	Jorge Juan	destroyer	Churruca	1535	1935-09-10	1936-07-22	1937	cartagena	ours: reckoned back from the day she was commissioned	low
+esp_s_ulloa	Spain	Ulloa	destroyer	Churruca	1535	1935-09-10	1936-07-22	1937	cartagena	ours: reckoned back from the day she was commissioned	low

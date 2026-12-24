@@ -1,7 +1,7 @@
 # What the powers really developed: the weight that history has in src/research. A country's programme begins near `begun` and is in the hands of the troops from `ready` on.
 # title: its name there; who: who worked on it. design: models of the economy (data/nation/designs.tsv and data/countries/*/economy) that wait for it.
 # facts: what it can do, in the measures of the battle (data/oob/weapons.tsv and vehicles.tsv). pierce: millimetres of plate at 30 degrees at 100, 500 and 1000 m; front: millimetres, sloped plate as what it is worth; close: millimetres and the metres from which it is thrown or fired; road: km/h;
-# speed: km/h; reach: km there and back again; bombs: kg; range: km; sees: km; rate: rounds a minute; faults: thousandths that went to the troops with it then, for it was hurried: ours.
+# speed: km/h; reach: km there and back again; bombs: kg; range: km; sees: km; rate: rounds a minute; gift: 1, it began with what another country gave, and takes four times as long where nobody gives it (src/campaign/service.cpp, ciphers()); faults: thousandths that went to the troops with it then, for it was hurried: ours.
 # source: the article of the English Wikipedia to look it up in. confidence: medium, where the year of at least one of the two days stands in the opening of that article as read on 24 December 2026; low, where both are from memory and still to be checked. Facts are from memory where data/oob does not have them, and rounded.
 # truth: what has to be said beside it. It stands on the page.
 country	programme	title	who	begun	ready	design	facts	source	confidence	truth
@@ -49,7 +49,7 @@ DE	oceanboat	Type VII	IvS and Germaniawerft, Kiel	1933-06	1936-08			enwiki: Type
 DE	torpedo	G7e that works	the torpedo proving ground at Eckernförde	1940-04	1942-01			enwiki: G7e torpedo	low	
 DE	packradio	Wolf packs	the staff of the U-boats	1937-10	1940-09			enwiki: Wolfpack (naval tactic)	low	
 DE	snorkel	Schnorchel	Walter, Kiel, after a Dutch idea	1943-03	1944-02			enwiki: Submarine snorkel	low	
-DE	electroboat	Type XXI	the Glückauf office at Blankenburg	1943-06	1945-03		faults=350	enwiki: Type XXI submarine	medium	Its assembly works, the bunker Valentin near Bremen, was built by prisoners and forced workers. More than a thousand of them died.
+DE	electroboat	Type XXI	the Glückauf office at Blankenburg	1943-06	1945-03		faults=350	enwiki: Type XXI submarine; dewiki: U-Boot-Bunker Valentin	medium	Its assembly works, the bunker Valentin near Bremen, was built by prisoners and forced workers. 1,700 of them are registered as dead; estimates go up to 6,000.
 DE	magneticmine	Magnetic mine	the mine proving ground at Kiel	1934-01	1939-08			enwiki: Naval mine	low	
 DE	battleship	Bismarck	Blohm & Voss, Hamburg	1935-11	1940-08			enwiki: Bismarck-class battleship	medium	
 DE	landing	Marine ferry barge	the navy's yards	1940-08	1941-05			enwiki: Marinefährprahm	low	
@@ -120,7 +120,7 @@ GB	mapradar	H2S	Lovell's team at Malvern	1941-11	1943-02			enwiki: H2S (radar)	m
 GB	beams	Gee	the radar establishment at Swanage	1940-10	1942-03			enwiki: Gee (navigation)	medium	
 GB	foil	Window	the radar establishment at Malvern	1942-02	1943-07			enwiki: Chaff (countermeasure)	low	
 GB	direction	HF/DF in the escorts	the Admiralty's signal school	1940-09	1942-02			enwiki: High-frequency direction finding	medium	
-GB	codes	Ultra	Bletchley Park, on the work of the Poles	1939-07	1940-05			enwiki: Bombe	medium	Rejewski, Różycki and Zygalski of Poland had read Enigma since the end of 1932 and gave all they had to Britain and France in July 1939.
+GB	codes	Ultra	Bletchley Park, on the work of the Poles	1939-07	1940-05		gift=1	enwiki: Bombe	medium	Rejewski, Różycki and Zygalski of Poland had read Enigma since the end of 1932 and gave all they had to Britain and France in July 1939.
 GB	codes2	Colossus	Flowers' workshop, Dollis Hill	1943-02	1944-01			enwiki: Colossus computer	medium	
 GB	cipher	Typex	the Air Ministry	1934-08	1937-06			enwiki: Typex	low	
 GB	sulfa	M&B 693	May & Baker, Dagenham	1935-06	1938-10			enwiki: Sulfapyridine	low	
@@ -147,7 +147,7 @@ FR	battleship	Richelieu	the navy yard at Brest	1935-10	1940-07			enwiki: Richeli
 FR	asdic	Asdic from Britain	the Royal Navy	1939-05	1940-03			enwiki: ASDIC	low	
 FR	degaussing	Degaussing	the navy yard at Brest, with British help	1940-01	1940-05			enwiki: Degaussing	low	
 FR	chain	The electromagnetic barrier	Pierre David and the Laboratoire national de radioélectricité	1937-06	1940-06		sees=50	enwiki: History of radar	low	
-FR	codes	PC Bruno	Bertrand's office, with the Polish codebreakers	1939-07	1940-01			enwiki: PC Bruno	low	The Poles Rejewski, Różycki and Zygalski had read Enigma since the end of 1932 and gave all they had to France and Britain in July 1939.
+FR	codes	PC Bruno	Bertrand's office, with the Polish codebreakers	1939-07	1940-01		gift=1	enwiki: PC Bruno	low	The Poles Rejewski, Różycki and Zygalski had read Enigma since the end of 1932 and gave all they had to France and Britain in July 1939.
 FR	sulfa	Sulfanilamide	the Institut Pasteur, Paris	1935-03	1936-06			enwiki: Sulfonamide (medicine)	low	
 SU	light	T-26 and BT	the Bolshevik works, Leningrad, and Kharkiv	1930-01	1933-01		pierce=43/35/28;front=17;road=40	enwiki: T-26	low	
 SU	medium	T-28	the Kirov works, Leningrad	1930-06	1933-08		pierce=25/22/19;front=30;road=37	enwiki: T-28	low	

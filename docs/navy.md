@@ -78,7 +78,7 @@ enemy warships sank her four in ten more are taken prisoner. What is not on boar
 - `risk` and `men` of the answer: thousandths of the ships and of the men the admirals expect to lose, from where the enemy's fleet is at home and his aircraft are based. Not from what is
   at sea in that hour. The share for warships was set by those trial wars; for aircraft it follows from the rule itself.
 - A landing (docs/landings.md) uses the same voyages: `Lift::storm`, `leave`, `swift`, `light`, and up to eight times the ships, which `Navy::gathered` takes out of trade for some weeks. Bombers hit fewer steamers where escorts with flak are within 15 km and fighters of ours reach (`Shore::cover`).
-- From no source, ours: a country has a fiftieth of its merchant fleet for troops, in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
+- From no source, ours: a country has a fiftieth of its merchant fleet for troops (and whatever transports a player has had built, `Navy::shipping()`), in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
 
 ## Where the numbers come from
 
@@ -132,6 +132,6 @@ Whoever changes these rules takes other seeds for the last look.
 - No wrecked harbours, and no guns of forts against steamers off a shore. Landings on a shore that is held: docs/landings.md.
 - Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
 - Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.
-- Warships are finished on the days on which history finished them, whatever a country orders and whatever it lacks.
+- Warships are finished on the days on which history finished them, whatever a country lacks, until somebody takes its yards in hand (docs/arsenal.md, src/campaign/yards.cpp): then by the work that is done on them. Computer-led countries never do. Ships that history finished after 1941 do not come unless somebody does.
 - Aircraft of navies only lay mines. Scouting is a chance by distance from the nearest field.
 - Wrecks lie at no particular depth.

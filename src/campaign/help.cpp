@@ -19,7 +19,7 @@ Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to) const {
         std::vector<int16_t> far(ground->size(), -1);
         std::vector<int> now{a}, next;
         far[size_t(a)] = 0;
-        for (int step = 1; !now.empty() && far[size_t(b)] < 0; ++step, now.swap(next)) {
+        for (int step = 1; !now.empty() && far[size_t(b)] < 0 && step < 280; ++step, now.swap(next)) {          // round half of Europe by rail, 2,200 km and more, nobody sends ore: that goes by ship
             next.clear();
             for (int c : now) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && ground->land[size_t(o)] && far[size_t(o)] < 0) {
                 const uint8_t n = owner[size_t(o)];
@@ -59,9 +59,12 @@ std::vector<states::Cause> Campaign::wouldGive(uint8_t from, uint8_t to, Help::G
     const std::string it = me ? "we" : "it", its = me ? "our" : "its", him = s.us(o), The = me ? "We" : "It";
     int foe = -1;
     for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t n = cabinets.nation[q]; n && enemies(to, n) && !nations[n].fallen && (foe < 0 || w.side[q].day30 > w.side[foe].day30)) foe = int(q);
-    if (foe < 0) foe = s.dreads(o);
-    add(s.word(p, o, foe) * 10, (me ? "The fate of " : "The fate of ") + him + " matters to " + (me ? "us" : "it"));
-    if (foe >= 0) add(s.alarm(p, foe) / 3, The + (me ? " do" : " does") + " not trust " + s.us(foe));
+    if (foe < 0 && (foe = s.dreads(o)) >= 0 && friends(to, cabinets.nation[size_t(foe)])) foe = -1;
+    add(s.word(p, o, foe) * 10, (o == s.player ? std::string("Our fate") : "The fate of " + him) + " matters to " + (me ? "us" : "it"));
+    if (foe >= 0) add(s.alarm(p, foe) / 4, The + (me ? " do" : " does") + " not trust " + s.us(foe));
+    int beside = -1;                                            // whom it fears most of those he fights beside
+    for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t n = cabinets.nation[q]; n && n != to && n != from && friends(to, n) && !friends(from, n) && !nations[n].fallen && (nations[to].foes & nations[n].foes) && (beside < 0 || s.alarm(p, int(q)) > s.alarm(p, beside))) beside = int(q);
+    if (beside >= 0) add(-s.alarm(p, beside) / 3, (o == s.player ? std::string("We fight") : s.The(o) + " fights") + " beside " + s.us(beside));
     add(cabinets.data->powers[size_t(p)].abroad * 2, The + (me ? " are" : " is") + " readier than most to help others");
     if (nations[from].foes) { const bool same = nations[from].foes & nations[to].foes; add(same ? -90 : -280, same ? The + (me ? " need" : " needs") + " " + its + " weapons in the same war" : The + (me ? " have" : " has") + " " + its + " own war"); }
     else if (what == Help::Volunteers) add(-60, "Men who go are missing at home");

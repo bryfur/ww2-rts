@@ -289,16 +289,22 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     // What the staff's plan brings by itself.
     y += 14 * s;
     p.sign(r.x0, y + 10 * s, "Coming next, as planned", 15), y += 30 * s;
+    static const char* const monthNames[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+    // First who is called up already, as the strip under the clock has it; then what the plan builds.
+    int called = 0;
+    for (auto& d_ : weeks_) if (d_.sign == Sign::Troops && !d_.works && called < 3) {
+        const Date when = dateOf(d_.day);
+        p.sign(r.x0, y, say("%d %s", when.day, monthNames[when.month - 1]), 13, kFaint), p.sign(r.x0 + 116 * s, y, fits(p, d_.text, 13, r.x1 - r.x0 - 116 * s), 13), y += 18 * s, ++called;
+    }
     std::map<std::pair<int, int>, int> many;                    // [month, type]
     for (auto& q : works_.as.ready) if (!q.work) ++many[{monthOf(q.day), q.type}];
     int shown = 0;
-    static const char* const month[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
     for (auto& [key, n] : many) {
         if (y > r.y1 - 2 * s || ++shown > 5) break;
         const Date when = dateOfMonth(key.first);
-        p.sign(r.x0, y, say("%s %d", month[when.month - 1], when.year), 13, kFaint), p.sign(r.x0 + 116 * s, y, n == 1 ? "1 " + noun(d, key.second) : say("%d ", n) + noun(d, key.second) + "s", 13), y += 18 * s;
+        p.sign(r.x0, y, say("%s %d", monthNames[when.month - 1], when.year), 13, kFaint), p.sign(r.x0 + 116 * s, y, n == 1 ? "1 " + noun(d, key.second) : say("%d ", n) + noun(d, key.second) + "s", 13), y += 18 * s;
     }
-    if (many.empty()) p.sign(r.x0, y, "No new division within a year.", 13, kFaint);
+    if (many.empty()) p.sign(r.x0, y, called ? "After them no new division within a year." : "No new division within a year.", 13, kFaint);
 
     // What is worth doing now: the two or three things that hold us up most, each with its page.
     struct Advice { double share; std::string text; EcoPage page; int group; };

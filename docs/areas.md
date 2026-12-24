@@ -15,6 +15,8 @@ the commit message.
 | peace | `src/peace/`, `data/peace/`, `src/campaign/treaty.cpp occupied.cpp help.cpp`, `src/ui/table.cpp` | How wars end, what comes after, help without war: docs/peace.md |
 | prewar | `src/states/`, `data/states/`, `docs/prewar.md` | Governments that decide, for every start; the start of 1936 |
 | research | `src/research/`, `data/research/`, `src/campaign/lab.cpp`, `src/ui/research.cpp`, `docs/research.md` | What laboratories develop, and how armies learn to fight |
+| arsenal | `src/arsenal/`, `data/arsenal/`, `tools/arsenal/`, `src/campaign/arsenal.cpp`, `src/campaign/yards.cpp`, `src/ui/arsenal.cpp`, `src/ui/yards.cpp`, `src/ui/blueprint.*`, `docs/arsenal.md` | Tanks, aircraft and ships of one's own, and the yards |
+| intelligence | `src/campaign/{intel,belief,service}.cpp`, `intelligence.hpp`, `data/intelligence/`, `src/ui/intelligence.cpp`, `docs/intelligence.md` | What each country believes of the others, and who tells it |
 | oob | `data/oob/`, `tools/oob/` | Orders of battle for September 1939, with sources |
 | map | `src/map/`, `tools/map/`, `docs/map.md`, the terrain and tree shaders | Roads, bridges, putting the land back to 1939 |
 | sound | `src/sound/`, `tools/sound/`, `data/sound/` | Battle and ambient sound |
@@ -22,7 +24,7 @@ the commit message.
 
 ## Rules
 
-- `src/sim/`, `src/nation/`, `src/states/`, `src/command/`, `src/research/` and the core of `src/campaign/` know nothing of graphics, files or clocks. Same input, same
+- `src/sim/`, `src/nation/`, `src/states/`, `src/command/`, `src/research/`, `src/arsenal/` and the core of `src/campaign/` know nothing of graphics, files or clocks. Same input, same
   seed: same result, on any number of threads. Stored state is integers.
 - New source files are found by folder; nobody edits `CMakeLists.txt` for that. `src/<area>/main_<name>.cpp` becomes the
   program `out/<name>`; `src/<area>/test_<name>.cpp` becomes `out/test_<name>`, which returns 0 when all is well.

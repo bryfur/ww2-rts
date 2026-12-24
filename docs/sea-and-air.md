@@ -50,7 +50,8 @@ this page is about who commands them and what he sees.
 | `data/navy/fleets.tsv`, `areas.tsv`, `building.tsv` | Who belongs to whom; named seas; merchant ships built in a year |
 
 - **Ideas.** Navy and Air each propose one thing with its reason, "Look at it" puts it on the slip in pencil. They come from what is true in that hour: submarines reported where nobody hunts, lanes nobody guards, minefields on them, the enemy's trade; an army under the enemy's sky or attacking without
-  bombers, a town that was bombed, the junction his trains run through. "Not now" is good for a week.
+  bombers, a town that was bombed, the junction his trains run through. "Not now" is good for a week. Nobody is
+  told to go into a sea behind narrows without a harbour in it, to hunt or to close a sea off the enemy's coast (`coast` in `Navy::counsel`), or to lay mines from the deck farther than one night's way.
 - **What runs short first** is the least of oil, grain, ore, coal and rubber, by the country's own books: its store against what comes by sea and what is used. Copper and aluminium stand in the table only, for their stores are guesses.
 - **The diary** has of the sea what counts: ships of ours, great ships of anybody, troops; of the raids on towns the first on each and those that kill forty and more. Every shot stands under Reports. A lost warship is told with her men first; a ship named after a town keeps her name.
 - **A fight** is laid before him when a cruiser or three destroyers of ours, or a cruiser of theirs, are in it and it is not decided by numbers alone (2.2 to 1). "Leave it to them" is an answer. What he says holds for three hours.

@@ -34,9 +34,15 @@ void Ui::stepsBegin(app::Game& g) {
 
 void Ui::stepGo(app::Game& g, const std::string& to) {
     sound::play(sound::Cue::Paper);
+    if (to == "intelligence") { intelOpen(g); return; }
     if (to == "economy" || to == "supplies") { worksOpen(g), turnTo(to == "supplies" ? Supplies : Equipment); return; }
     if (to == "diplomacy") { countries_ = true, skies_ = waters_ = false; return; }
     if (to == "navy") { waters_ = true, countries_ = skies_ = false, g.formations.clear(); return; }
+    if (to == "send") {                                         // the ally over the sea who fights our war
+        for (int n = 1; n < campaign::kNations && size_t(n) < g.war->nations.size(); ++n) if (g.war->maySend(uint8_t(n)) || g.war->force(g.nation, uint8_t(n))) { abroadOpen(g, uint8_t(n)); return; }
+        call(g, g.war->war(g.nation) ? "No division can go now" : "First comes the decision about the war", g.war->war(g.nation) ? "" : "Divisions go to an ally once we fight at his side.", {});
+        return;
+    }
     if (to == "decisions" || to == "drill") { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = to == "drill" ? "drill:0" : ""; return; }
     if (to == "papers") {
         for (auto& q : g.papers) if (q.kind == app::Paper::Question) { open_ = q.id, choice_ = -1, readTop_ = 0; return; }
@@ -53,6 +59,7 @@ void Ui::stepGo(app::Game& g, const std::string& to) {
 }
 
 void Ui::stepsSheet(Paint& p, app::Game& g) {
+    stepsEnd_ = stepsHigh_ = 0;
     if (steps_.empty() || !g.war || !g.formations.empty() || skies_ || waters_ || countries_ || aims_ || step_ >= 0) return;
     const bool war = g.war->war(g.nation);
     if (war) did_["war"] = 1;
@@ -69,7 +76,9 @@ void Ui::stepsSheet(Paint& p, app::Game& g) {
     std::vector<std::vector<std::string>> words;
     float h = 36 * s;
     for (auto& k : steps_) words.push_back(p.lines(k.text, 14, inner)), h += (float(words.back().size()) * 17 + 9) * s;
-    if (y0 + h > p.v.h - 10 * s) return;                        // no room: the list of his armies is long
+    stepsHigh_ = h + 8 * s;                                     // the list of his armies makes room for it in the next picture
+    if (y0 + h > p.v.h - 10 * s) return;
+    stepsEnd_ = y0 + h;
     const Laid laid = lay(p, 57);
     p.t.paper(x0, y0, x0 + w, y0 + h, kPaper, 9 * s, s, 57), p.t.box(x0, y0, x0 + 4 * s, y0 + h, kTicket);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}, "steps"});

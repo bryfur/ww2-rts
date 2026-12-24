@@ -59,17 +59,20 @@ void Campaign::study() {
         auto& b = lab.built[size_t(c)];
         b.assign(d.programmes.size(), -1);
         const nation::Data& e = *k->files->data;
-        for (auto& r : d.rows) if (r.country == c && !r.designs.empty()) {
+        auto count = [&](const std::vector<std::string>& designs, int programme) {
             int64_t his = 0, all = 0;
-            for (auto& id : r.designs) if (const int i = e.design(id); i >= 0) {
+            for (auto& id : designs) if (const int i = e.design(id); i >= 0) {
                 his += k->economy.fielded(i), all = 0;
                 for (size_t j = 0; j < e.designs.size(); ++j) if (e.designs[j].kind == e.designs[size_t(i)].kind || (e.designs[j].kind >= nation::LightTank && e.designs[j].kind <= nation::HeavyTank && e.designs[size_t(i)].kind >= nation::LightTank && e.designs[size_t(i)].kind <= nation::HeavyTank)) all += k->economy.fielded(int(j));
             }
-            if (all > 0) b[size_t(r.programme)] = int(his * 1000 / all);
-        }
+            if (all > 0) b[size_t(programme)] = int(his * 1000 / all); else if (programme >= d.tables && d.tables) b[size_t(programme)] = 0;
+        };
+        for (auto& r : d.rows) if (r.country == c && !r.designs.empty()) count(r.designs, r.programme);
+        for (size_t p = 0; p < d.programmes.size(); ++p) if (d.programmes[p].own == c) count(d.programmes[p].designs, int(p));
     }
     lab.led = player && science[player] ? science[player] - 1 : -1;
     lab.step(w);
+    armoury();
     outfit();
 }
 
@@ -80,7 +83,10 @@ void Campaign::outfit() {
     for (int x = 1; x < kNations && x < int(nations.size()); ++x) if (science[size_t(x)]) {
         const int c = science[size_t(x)] - 1;
         const auto n = uint8_t(x);
-        if (sea) sea.craft[size_t(x)] = {craft(n, Submarine), craft(n, Escort), craft(n, Convoy), craft(n, Hunt)};
+        // Whoever reads what the other sends to his convoys finds them; whoever reads what he sends to his boats leads the convoys round them, and finds the boats: service.cpp.
+        float reads = 0;
+        for (auto& k : keys) if (k.by == n) reads = std::max(reads, float(k.reads) / 1000);
+        if (sea) sea.craft[size_t(x)] = {craft(n, Submarine) * (1 + 0.3f * reads), craft(n, Escort) * (1 + 0.2f * reads), craft(n, Convoy) * (1 + 0.3f * reads), craft(n, Hunt) * (1 + 0.2f * reads)};
         // Orders: the hours of the files, by radio and by the way they are given. Where the books count officers, account() has them already.
         Country* k = books(n);
         const int quick = lab.edge(c, Orders) * lab.edge(c, Talk) / 1000;
@@ -94,6 +100,7 @@ void Campaign::outfit() {
             const int due = lab.due(c, r.programme);
             l.from[size_t(i)] = due >= 1 << 20 ? 1 << 20 : e.designs[size_t(i)].from + due - r.ready;
         }
+        for (size_t p = 0; p < d.programmes.size(); ++p) if (d.programmes[p].own == c) for (auto& id : d.programmes[p].designs) if (const int i = e.design(id); i >= 0) l.from[size_t(i)] = std::min(lab.due(c, int(p)), arsenal::kNever);      // of his own drawing
         static constexpr struct { const char* id; nation::Shop shop; Measure better; } kShops[] = {{"ammo", nation::AmmoShop, kMeasures}, {"guns", nation::GunShop, kMeasures}, {"tanks", nation::TankShop, TankWorks}, {"trucks", nation::TruckShop, kMeasures}, {"planes", nation::PlaneShop, PlaneWorks},
             {"ships", nation::Shipyard, ShipWorks}, {"civil", nation::CivilShop, kMeasures}};
         for (auto& q : kShops) l.shop[q.shop] = (q.better == kMeasures ? 0 : lab.edge(c, q.better) - 1000) - (c == lab.led && lab.touched() ? lab.takes(c, q.id) : 0);

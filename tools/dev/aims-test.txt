@@ -32,7 +32,7 @@ until 6:30
 try @story:on
 wait 0.4
 go
-until 6:30
+meet @answer:1
 wait 0.5
 click @answer:1
 click @decide:yes

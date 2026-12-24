@@ -1,7 +1,7 @@
 // What a general staff tells its government of an offensive against the enemy it is at war with, across a front that has gone quiet: how it would stand against what it
 // would meet, straight over the common border or through the neutral countries beside it; how far its own divisions are ready again; and whether time works for it. The
 // government (src/states: Urge) makes up its mind out of that, and may never do it. Nothing here has a date. And the way it goes when it is resolved: the armies that are fast
-// gather where the other side is thinnest. What stands opposite is taken as it is: both sides knew each other's order of battle well by the spring of 1940.
+// gather where the other side is thinnest, as far as they know.
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
@@ -60,7 +60,8 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
             return bound[size_t(h)] > 0;
         };
         double there_ = 0, other = 0;
-        for (const Unit& u : units) if (!u.gone_() && u.inField() && u.state != State::Mobilising && enemies(n, u.nation) && u.nation != foe && !friends(foe, u.nation) && !nations[u.nation].fallen) other += double(power(u, false));
+        const std::vector<Seen> seen = believed(n, true);       // what stands opposite is what its reports say, and what must be somewhere besides: belief.cpp
+        for (auto& q : seen) if (enemies(n, q.nation) && q.nation != foe && !friends(foe, q.nation) && !nations[q.nation].fallen) other += q.strength / 10.0;
         auto whole_ = [](const Unit& u) { return 1 - std::min(0.9, double(u.away) / 1000); };        // whoever is at school or on leave is back before it begins
         std::vector<float> bare(g.size());                      // and without that
         std::vector<float> stand(g.size());                     // of the enemy, with what the ground, his trenches and his works give him
@@ -72,15 +73,15 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
                 if (field && elsewhere(u)) there_ += power(u, true); else if (field) { const Unit alone = u; own += double(power(u, true)) / whole_(u), full += w, fit += power(alone, true); }        // without what corps and army lend it
                 if (field || u.ready <= hour + kSoon) soon += w;
                 if (field || u.ready <= hour + kLater) later_ += w;
-            } else if (friends(foe, u.nation) && !t.local) {
-                if (t.kind != Type::Fortress) { if (field || u.ready <= hour + kSoon) theirSoon += w; if (field || u.ready <= hour + kLater) theirLater += w; }
-                if (field) { const double b = double(power(u, false)) / whole_(u); theirs += 1.2 * b, stand[size_t(u.cell)] += float(b * double(shield(u))), bare[size_t(u.cell)] += float(1.2 * b); }
-            } else if (through >> u.nation & 1 && u.inField()) between += w * 1.2;
+            }
         }
+        for (auto& q : seen) if (friends(foe, q.nation)) { const double b = q.strength / 10.0; theirs += 1.2 * b, stand[size_t(q.cell)] += float(b * bulwark(q.nation, q.cell, trenches(q))), bare[size_t(q.cell)] += float(1.2 * b); }
+            else if (through >> q.nation & 1 && !q.works) between += q.whole * 0.12;
+        for (int o = 1; o < kNations; ++o) if (friends(foe, uint8_t(o))) { const Estimate e = force_(n, uint8_t(o)); theirSoon += e.soon / 10.0, theirLater += e.later / 10.0, theirComing += e.coming / 10.0; }
         // And who is still being raised.
         for (size_t i = 0; i < later.size(); ++i) if (const Unit& u = later[i]; (i >= joined.size() || !joined[i]) && u.ready <= hour + kLater && types[size_t(u.type)].kind != Type::Fortress) {
             const double w = potential(u);
-            if (u.nation == n) coming += w; else if (friends(foe, u.nation)) theirComing += w;
+            if (u.nation == n) coming += w;
         }
         own -= std::max(0.0, other / 2 - there_);               // who still has to be sent
         if (own <= 0) return p;
@@ -147,6 +148,7 @@ void Campaign::resolved() {
         // Who can only be reached over the sea: harbours, ships and a division for each, on the same morning.
         if (sea) for (int o = 1; o < kNations; ++o) if (r.against >> o & 1 && borderWith(n, 1ull << o, behind).empty()) if (const int k = harboursOf(n, uint8_t(o), r.hour + 1, true); k > 0) say(Event::Note, n, seat(uint8_t(o)), 0, nations[n].name + " tells off " + std::to_string(k) + (k == 1 ? " division" : " divisions") + " for the harbours of " + nations[size_t(o)].name, true).other = uint8_t(o);
         resolves.push_back(r);
+        if (r.foe && r.place >= 0) hides(n, r.foe, r.place);
     }
     for (size_t k = 0; k < resolves.size();) {
         Resolve& r = resolves[k];
@@ -177,7 +179,8 @@ void Campaign::resolved() {
         if (!done) {
             // Those that stand before his works while the others attack join in when what one of them has is enough for what lies before it, works and all: not because the
             // whole army is stronger than his. Sixty divisions stormed the works of Lorraine from the fourth day on, while two went to Paris.
-            if (r.foe) for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && opposite(int(h), r.foe) >= kJoins) {
+            const std::vector<Seen> seen = r.foe ? believed(n, true) : std::vector<Seen>{};
+            if (r.foe) for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && opposite(int(h), r.foe, seen) >= kJoins) {
                 setsOut(int(h), r, -1);
                 for (auto& e : deployments) if (e.nation == n) for (size_t x = e.hqs.size(); x-- > 0;) if (e.hqs[x] == int32_t(h)) e.hqs.erase(e.hqs.begin() + long(x)), e.place.erase(e.place.begin() + long(x));
                 say(Event::Note, n, hqs[h].cell, 1, hqs[h].name + " joins the offensive", true).hq = int32_t(h);
@@ -223,18 +226,18 @@ void Campaign::resolved() {
 double Campaign::means(const Resolve& r) const {
     double own = 0, theirs = 0;
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == r.nation && hqs[h].level == 2 && hqs[h].only == r.against) for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising) own += double(power(u, true));
-    for (const Unit& u : units) if (u.inField() && u.state != State::Mobilising && enemies(r.nation, u.nation) && std::any_of(at_war_.begin(), at_war_.end(), [&](int o) { return (r.against >> o & 1) && friends(uint8_t(o), u.nation); })) theirs += double(power(u, false));
+    for (auto& q : believed(r.nation, true)) if (enemies(r.nation, q.nation) && std::any_of(at_war_.begin(), at_war_.end(), [&](int o) { return (r.against >> o & 1) && friends(uint8_t(o), q.nation); })) theirs += q.strength / 10.0;
     return own / std::max(1.0, theirs);
 }
 
 // What this army would bring against the thinnest place of that country's border before it, against what stands there with ground, trenches and works. 0: there is none.
-double Campaign::opposite(int h, uint8_t foe) const {
+double Campaign::opposite(int h, uint8_t foe, const std::vector<Seen>& seen) const {
     const Ground& g = *ground;
     const Hq& q = hqs[size_t(h)];
     double own = 0, best = 1e18;
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.train == Rail::None && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && g.apart(u.cell, q.cell) <= kReach + kWide) own += double(power(u, true));
     std::vector<std::pair<int, float>> there;
-    for (const Unit& u : units) if (u.inField() && enemies(q.nation, u.nation) && !types[size_t(u.type)].local && g.apart(u.cell, q.cell) <= kReach + kWide) there.push_back({u.cell, power(u, false) * shield(u)});
+    for (auto& k : seen) if (enemies(q.nation, k.nation) && g.apart(k.cell, q.cell) <= kReach + kWide) there.push_back({k.cell, float(k.strength / 10.0 * bulwark(k.nation, k.cell, trenches(k)))});
     for (int c : g.landCells) if (law[size_t(c)] == foe && g.apart(c, q.cell) <= kReach && enemies(q.nation, owner[size_t(c)])) {
         bool edge = false;
         for (int e = 0; e < 8 && !edge; ++e) if (const int k = g.step(c, e); k >= 0 && g.land[size_t(k)]) edge = friends(q.nation, owner[size_t(k)]);

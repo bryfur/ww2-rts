@@ -29,12 +29,19 @@ const std::string& english(const std::string& town) {
     const auto k = names.find(town);
     return k == names.end() ? town : k->second;
 }
+const City* Campaign::landmark(int cell, uint8_t land) const {
+    const City* best = nullptr;
+    double v = 1e18;
+    if (cell >= 0) for (auto& t : ground->cities) if (t.people >= 40 && !t.suburb && (!land || country(t) == land)) if (const double m = ground->metres(t.cell, cell) - 10e3 * std::log2(double(t.people) / 40); m < v) v = m, best = &t;
+    return best;
+}
 std::string Campaign::place(int cell) const {
     if (cell < 0) return "";
     int best = -1;
     float far = 1e9f;
     for (size_t k = 0; k < ground->cities.size(); ++k) {
         const City& c = ground->cities[k];
+        if (c.suburb) continue;
         float d = float(ground->metres(c.cell, cell)) / 1000 - std::min(14.0f, float(c.people) / 25);         // the better known place, if it is about as near
         if (d < far) far = d, best = int(k);
     }
@@ -89,7 +96,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
         // A day of fight() against somebody half dug in, ten hours of light, this division's share of it.
         if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(there, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
-        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
+        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && !s.old && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
         r.works = enemies(u.nation, law[size_t(cell)]) && fort(cell) > 20;
         r.lack = stores(u) < 300 ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : u.fatigue > 650 ? Reason::Tired : Reason::None;
     }

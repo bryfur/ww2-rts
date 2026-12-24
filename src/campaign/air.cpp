@@ -109,7 +109,7 @@ void Campaign::handWing(int wing, int to) { if (wing >= 0 && size_t(wing) < wing
 bool Campaign::aired() const {
     return !bombings.empty() || std::any_of(airHqs.begin(), airHqs.end(), [](const AirHq& q) { return q.order.reach || q.order.keep || q.order.night || q.order.alone; });
 }
-double Campaign::load(const Wing& w) const { return w.role == Role::Dive ? 0.4 : w.role != Role::Bomber ? 0 : w.reach > 700 ? 1.2 : 0.8; }       // ours: Ju 87 0.5 at most, Do 17 1.0, He 111 and Wellington 1.5 to 2 on short ways, less on long ones
+double Campaign::load(const Wing& w) const { for (auto& a : arms) if (a.sort == Drawing::Plane && a.nation == w.nation && a.name == w.plane && w.role != Role::Fighter) return a.flies.bombs * 0.0007; return w.role == Role::Dive ? 0.4 : w.role != Role::Bomber ? 0 : w.reach > 700 ? 1.2 : 0.8; }       // ours: Ju 87 0.5 at most, Do 17 1.0, He 111 and Wellington 1.5 to 2 on short ways, less on long ones
 
 // Whether a country's bombers are led to their target by beams: src/research has the programme.
 bool Campaign::beams(uint8_t n) const {
@@ -193,7 +193,7 @@ void Campaign::photographs() {
     for (size_t k = bombings.size(); k-- > 0 && hour - bombings[k].hour < 12 * 24;) if (Strike& s = bombings[k]; s.seen < 0 && hour - s.hour >= 12) {
         bool there = false;
         for (auto& w : wings) there |= w.role == Role::Recon && w.ready >= 3 && friends(w.nation, s.by) && ground->metres(w.cell, s.cell) < w.reach * 1300.0;
-        if (there && unit(int(k), 45) < 0.4f) s.seen = int16_t(std::clamp(int(s.harm * (0.8 + 0.4 * unit(int(k), 46))), 0, 1000));
+        if (there && unit(int(k), 45) < 0.4f) s.seen = int16_t(std::clamp(int(s.harm * (0.8 + 0.4 * unit(int(k), 46))), 0, 1000)), photograph(s.by, s.cell, 1);          // and whoever stands in that town is on the plates
     }
 }
 

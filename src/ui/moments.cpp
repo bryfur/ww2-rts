@@ -129,6 +129,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (!friends.empty()) both("friends", list(friends) + (friends.size() > 1 ? " are" : " is"));
     if (!foes.empty()) both("foes", list(foes) + (foes.size() > 1 ? " are" : " is"));
     if (c.war(me)) s.facts.insert("war");
+    if (!c.war(me) && warWord_ >= 0 && c.hour - warWord_ < 4 * 24 && c.hour >= warWord_) s.facts.insert("coming");
     if (friends.empty()) s.facts.insert("alone");
     if (c.cabinets && whom && whom != me && who) {
         const int us = c.cabinets.power[me], him = c.cabinets.power[whom], by = c.cabinets.power[who];
@@ -359,10 +360,12 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     case Event::Broken:
         if (e.nation != me && e.other != me && !c.enemies(me, e.nation) && !c.friends(me, e.other)) return false;
         s.key = "broken", s.shows = e.nation;
+        if (e.nation == me) s.facts.insert("ours");
         if (c.friends(e.nation, c.owner[size_t(std::max(0, c.seat(e.other)))])) s.facts.insert("march");
         s.town = e.cell;
         break;
     case Event::Fallen: {
+        if (std::any_of(c.affairs.treaties.begin(), c.affairs.treaties.end(), [&](auto& t) { return t.id == e.squadron; })) return false;         // the page of the treaty tells it
         const uint64_t was = foesThen(books, me);
         if (!c.nations[e.nation].foes) s.facts.insert("truce");
         s.key = e.nation == me ? "falls.us" : c.enemies(me, e.nation) || (was >> e.nation & 1) || (account_.foes >> e.nation & 1 && account_.open) ? "falls.foe" : c.friends(me, e.nation) ? "falls.friend" : "falls.others";

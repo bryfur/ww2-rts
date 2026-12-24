@@ -1,0 +1,48 @@
+# Guns of ships. nation: as in data/research/countries.tsv. calibre: mm; barrels: in one turret or on one mounting; range: metres; tonnes: one turret with its barbette, its armour and its shells, ours where the articles give the turret alone.
+# Calibres and ranges are from memory of the articles named, as in data/navy/classes.tsv.
+nation	name	calibre	barrels	range	tonnes	source	confidence
+DE	8.8 cm	88	1	12000	7	enwiki: 8.8 cm SK C/35 naval gun	low
+DE	10.5 cm	105	1	15200	14	enwiki: 10.5 cm SK C/32 naval gun	low
+DE	12.7 cm	127	1	17400	36	enwiki: 12.7 cm SK C/34 naval gun	low
+DE	15 cm, single	150	1	21900	58	enwiki: 15 cm TbtsK C/36 naval gun	low
+DE	15 cm, three in a turret	150	3	25700	270	enwiki: 15 cm SK C/25 naval gun	low
+DE	20.3 cm, two in a turret	203	2	33500	430	enwiki: 20.3 cm SK C/34 naval gun	low
+DE	28 cm, three in a turret	283	3	40900	1350	enwiki: 28 cm SK C/34 naval gun	low
+DE	38 cm, two in a turret	380	2	36500	1900	enwiki: 38 cm SK C/34 naval gun	low
+GB	3 inch	76	1	11400	7	enwiki: QF 12-pounder 12 cwt naval gun	low
+GB	4 inch	102	1	15000	14	enwiki: BL 4-inch Mk IX naval gun	low
+GB	4 inch, in pairs	102	2	18000	34	enwiki: QF 4-inch naval gun Mk XVI	low
+GB	4.7 inch	120	1	15500	30	enwiki: QF 4.7-inch Mk IX & XII	low
+GB	4.7 inch, in pairs	120	2	15500	58	enwiki: QF 4.7-inch Mk IX & XII	low
+GB	5.25 inch, two in a turret	133	2	22000	165	enwiki: QF 5.25-inch naval gun	low
+GB	6 inch, three in a turret	152	3	23300	290	enwiki: BL 6-inch Mk XXIII naval gun	low
+GB	8 inch, two in a turret	203	2	28000	400	enwiki: BL 8-inch Mk VIII naval gun	low
+GB	14 inch, four in a turret	356	4	35300	2150	enwiki: BL 14-inch Mk VII naval gun	low
+GB	15 inch, two in a turret	381	2	29700	1550	enwiki: BL 15-inch Mk I naval gun	low
+GB	16 inch, three in a turret	406	3	36400	2700	enwiki: BL 16-inch Mk I naval gun	low
+FR	100 mm	100	1	15000	14	enwiki: Canon de 100 mm Modèle 1925	low
+FR	130 mm	130	1	18700	34	enwiki: Canon de 130 mm Modèle 1924	low
+FR	130 mm, two in a turret	130	2	20900	85	enwiki: Canon de 130 mm Modèle 1932	low
+FR	138 mm	138	1	20000	42	enwiki: Canon de 138 mm Modèle 1929	low
+FR	152 mm, three in a turret	152	3	26500	300	enwiki: 152 mm /55 Modèle 1930	low
+FR	203 mm, two in a turret	203	2	31400	370	enwiki: 203 mm /50 Modèle 1924 gun	low
+FR	330 mm, four in a turret	330	4	41700	2150	enwiki: 330mm/50 Modèle 1931 gun	low
+FR	380 mm, four in a turret	380	4	41700	3200	enwiki: 380 mm /45 Modèle 1935 gun	low
+SU	100 mm	100	1	22000	17	enwiki: 10 cm/56 B-24	low
+SU	130 mm	130	1	25600	38	enwiki: 130 mm/50 B13 Pattern 1936	low
+SU	130 mm, two in a turret	130	2	25600	120	enwiki: 130 mm/50 B13 Pattern 1936	low
+SU	152 mm, three in a turret	152	3	30000	320	enwiki: 152 mm gun M1938 (B-38)	low
+SU	180 mm, three in a turret	180	3	37800	400	enwiki: 180 mm /57 B-1-P	low
+SU	305 mm, three in a turret	305	3	29000	1500	enwiki: 305 mm 52 caliber gun	low
+SU	406 mm, three in a turret	406	3	45600	3300	enwiki: 406 mm/50 B-37	low
+IT	100 mm	100	1	15400	14	enwiki: 100 mm/47 modello 1931	low
+IT	120 mm, in pairs	120	2	19600	52	enwiki: 120mm Italian naval gun	low
+IT	135 mm, two in a turret	135	2	19600	105	enwiki: 135/45 mm gun	low
+IT	152 mm, three in a turret	152	3	25700	285	enwiki: 152 mm /55 Italian naval gun	low
+IT	203 mm, two in a turret	203	2	31500	370	enwiki: 203 mm /53 Italian naval gun	low
+IT	320 mm, three in a turret	320	3	28600	1600	enwiki: 320 mm Model 1934 naval gun	low
+IT	381 mm, three in a turret	381	3	42300	2750	enwiki: 381 mm / 50 Model 1934 naval gun	low
+ES	102 mm	102	1	15000	14	enwiki: QF 4-inch naval gun Mk XVI	low
+ES	120 mm	120	1	20100	31	enwiki: Churruca-class destroyer	low
+ES	152 mm, two in a turret	152	2	23000	200	enwiki: Spanish cruiser Navarra	low
+ES	203 mm, two in a turret	203	2	29000	390	enwiki: Canarias-class cruiser	low

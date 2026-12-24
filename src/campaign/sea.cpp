@@ -35,7 +35,7 @@ struct View : navy::Shore {
         if (!c.enemies(nation, holds)) return Closed;
         if (there) { for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? cell : c.ground->step(cell, d); q >= 0) for (int j : c.at(q)) if (c.enemies(nation, c.units[size_t(j)].nation)) return Held; }
         // From afar only what has been reported in the last days, or stood there in peace.
-        else if (const auto& files = c.known[nation]; !files.empty()) for (size_t j = 0; j < files.size() && j < c.units.size(); ++j) if (const Report& r = files[j]; r.cell >= 0 && c.enemies(nation, c.units[j].nation) && !c.units[j].gone_() && ((r.flags & Report::Peace) || c.hour - r.hour <= 72) && c.ground->apart(r.cell, cell) <= 1) return Held;
+        else if (const auto& files = c.known[nation]; !files.empty()) for (size_t j = 0; j < files.size() && j < c.units.size(); ++j) if (const Report& r = files[j]; r.fresh() && c.enemies(nation, c.units[j].nation) && !c.units[j].gone_() && ((r.flags & Report::Peace) || c.hour - r.hour <= 72) && c.ground->apart(r.cell, cell) <= 1) return Held;
         return Free;
     }
     void bombers(std::vector<navy::Planes>& out) const override {
@@ -90,7 +90,7 @@ template <class F> void Campaign::ashore(F f) {
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
         const Report& r = known[size_t(n)][i];
-        if (r.cell < 0 || !beach_[size_t(r.cell)] || u.gone_() || !against(uint8_t(n), u.nation) || (hour - r.hour > 24 && !(r.flags & Report::Peace))) continue;
+        if (!r.fresh() || !beach_[size_t(r.cell)] || u.gone_() || !against(uint8_t(n), u.nation) || (hour - r.hour > 24 && !(r.flags & Report::Peace))) continue;
         int worth = 0;
         for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? r.cell : ground->step(r.cell, d); q >= 0) for (int j : at(q)) if (friends(uint8_t(n), units[size_t(j)].nation)) worth += units[size_t(j)].assault == r.cell ? 600 : 150;
         if (worth) wanted.push_back({uint8_t(n), {int32_t(ground->mapX(r.cell)), int32_t(ground->mapY(r.cell))}, worth});
@@ -304,10 +304,10 @@ Campaign::Convoyage Campaign::considerVoyages(const std::vector<int>& list, int 
         const uint8_t n = units[size_t(i)].nation;
         int used = 0;
         for (auto& o : sea.voyages) if (o.what.nation == n && !(o.leg == navy::Voyage::Gathering && std::find(list.begin(), list.end(), o.what.cargo) != list.end())) used += o.ships * 3500;       // whoever is told another harbour gives his ships back first
-        if (later || used + tons + r.tons > sea.book->lift[n]) {
+        if (later || used + tons + r.tons > sea.shipping(n)) {
             // The next round begins when the first ships are home: there and back again, once more for each round.
             if (!all.go && !all.wait) round = 1;
-            if (tons + r.tons > sea.book->lift[n] || !round) ++round, tons = 0;
+            if (tons + r.tons > sea.shipping(n) || !round) ++round, tons = 0;
             ++all.wait;
         } else ++all.go;
         tons += r.tons, all.ships += r.ships;

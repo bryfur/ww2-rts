@@ -1,7 +1,7 @@
 # Lines of a country's record.tsv that are true only in a world in which something came about. A line none of these rows fits is told as it stands; of several rows that fit one line, one that holds is enough.
 # id country. from, until months. words: what stands in the line, in its text or among those who did it; * every line. told: the act of data/states/acts.tsv with whose month it comes, whenever that is (its dates stay history's); empty: its own month.
 # needs: conditions as in data/states/acts.tsv, all of them, or never. Judged on the day the paper is written, the first of the next month.
-# Which lines need what is ours, after the remarks at the head of each record.tsv; not yet read by a second person. From September 1939 on: what a state did to people at home or in its colonies stays, whatever the war does; a line about a place in the war comes only if it is at war there or the land was taken.
+# Which lines need what is ours, after the remarks at the head of each record.tsv. From September 1939 on: what a state did to people at home or in its colonies stays, whatever the war does; a line about a place in the war comes only if it is at war there or the land was taken.
 id	from	until	words	told	needs	note
 FR	1940-06	1941-12	France (Vichy)		never	the state after an armistice; until this program knows one
 FR	1940-06	1941-12	Free France		never	as above
@@ -122,10 +122,21 @@ ES	1940-06	1940-11	Companys		beaten:FR
 ES	1940-06	1940-11	Zugazagoitia		beaten:FR	
 ES	1941-07	1941-10	war against the Soviet Union		war:DE-SU	
 ES	1941-07	1941-10	on the Volkhov		war:DE-SU	
+JP	1936-02	1936-02	Officers of the Tokyo garrison	officersrise	officersrise	told with the act
 JP	1937-07	1941-12	in China		war:JP-CN	what came of the war in China; the rest is told in every world
 JP	1937-07	1937-07	East Hopei		war:JP-CN	
 JP	1939-08	1939-08	Khalkhin Gol		tried:khalkhin	
 JP	1939-09	1939-09	Khalkhin Gol		tried:khalkhin	
-JP	1940-09	1940-09	Tonkin		tonkin	
+JP	1940-09	1940-09	Tonkin		tried:tonkin	
 JP	1940-03	1940-03	Saito Takao		war:JP-CN	
 JP	1941-12	1941-12	in the south		war:JP-GB	
+JP	1941-12	1941-12	Pearl Harbor		war:JP-US	
+CN	1937-01	1937-01	at Sian		sian	what comes of Chiang's capture
+CN	1937-02	1937-02	Wang I-che		sian	
+CN	1937-12	1937-12	Yang Hu-cheng		war:JP-CN,sian	
+CN	1940-07	1941-03	Wang Ching-wei's government		wangleaves	
+CN	1937-07	1941-12	in the war		war:JP-CN	what China did because of that war; the rest is told in every world
+CN	1937-07	1941-12	in China		war:JP-CN	what the Japanese army did in it
+CN	1939-12	1939-12	western Shansi		war:JP-CN	
+CN	1939-09	1939-09	Trotskyists		war:JP-CN	
+CN	1940-10	1940-10	Huangchiao		war:JP-CN	

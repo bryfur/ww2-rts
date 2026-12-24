@@ -150,6 +150,25 @@ The best of it is the American survey of 1947 (coal, ore, scrap, steel, aluminiu
 
 Of 263 rows of `start.tsv` 74 are borrowed and most others ours. Weak: stocks, floors, lorries before 1940, the shares of the months, ships (counted in destroyers).
 
+## China, 1936 and 1939
+
+`tools/nation/country_CN.py`, two starts of two countries: in 1936 all of China but Manchuria and Jehol, in 1939 the fifteen provinces that Chungking held. `data/countries/CN/accounts.tsv` with its sources. **Kept by the tests alone** until Asia has its ground, like Japan's.
+
+- **The first is fitted to June 1937 and no further.** What the war takes it takes on the map, region by region; the towns stand in `links.tsv`. The second begins at war (`war`, Japan, on its first day).
+- **Few works, and they make few things.** Rifles, machine guns, mortars, cartridges, hand grenades; no gun, no tank, no lorry. What the arsenals made from 1937 on is known by their own archives (CN_ZHANG). A grenade of cast iron takes less steel than a shell: `steel_shell`, `copper_shell` are its own.
+- **Everything else comes over the roads,** and each kind is a route with a dial: petrol, steel, powder and lorries by the tonnes of `data/world/china_in.tsv` (how these divide by goods is ours), aircraft, guns and machine guns from Moscow at price 0, on credit. The lorries wear out by a route of their own.
+- **The governors' armies are in no sum here.** Kwangsi, Yunnan, Shansi and the others are powers of their own; the books count the armies that stand under Nanking and Chungking. He hears of the others and can ask them; no dial orders them.
+- **Recruits.** The dial counts those who reached a division and stayed: 38 thousand a month, of some 160 thousand who were taken by the lists (Ho Ying-chin's count, from memory). The difference is people, and they stand in the record, not in a row.
+- **Money.** Silver and paper: 1936 the yuan at 29.75 cents and a reserve that grows; 1939 the money is set anew at its worth of that day, and melts. Prices of goods in yuan the engine does not know; what the hunger for paper did to a teacher's pay is in the questions and letters.
+
+| Start | Within | More |
+|---|---|---|
+| China 1936, to June 1937 | coal, steel, ammunition 6 %, exports, imports 8, reserve 5, machine guns, rifles 16, army 2 | aircraft put together at Hangchow + 39 % in 1936 |
+| China 1939, to December 1941 | coal, steel, ammunition 7 %, rifles and machine guns of 1940 and 1941 7, exports 14, army 11 | rifles of the first four months + 33 %, the reserve of the end of 1940 + 37 % (its number is ours) |
+
+Weak: coal and steel of Free China are from memory (the handbook of 1943 gives the south-west and index numbers); the trade of Free China is ours; people at work are a guess about a country that nobody had counted. 71 of its rows are borrowed.
+A month of less than a thousand tonnes is shown with one decimal in the report (`kt`, `src/nation/report.cpp`), for every country.
+
 ## How a country is added
 
 Done: Germany, France, Britain, the Soviet Union, Italy (1936, 1939), Spain (1939; the one of 1936 cannot be begun).

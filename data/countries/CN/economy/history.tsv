@@ -1,0 +1,33 @@
+# What history made, a month. Rifles, machine guns and mortars of 1939 to 1941 by the archives of the arsenals; how a year divides into months is ours.
+series	from	to	per_month	unit	source	confidence	note
+made.coal	1939-09	1939-12	465	kt	CN_HANDBOOK	medium	
+steel	1939-09	1939-12	0.17	kt	memory	medium	
+imports	1939-09	1939-12	9.5	MRM	ours	medium	
+exports	1939-09	1939-12	7.5	MRM	ours	medium	
+kind.rifle	1939-09	1939-12	6678.91	pieces	CN_ZHANG	medium	
+kind.mg	1939-09	1939-12	156.6	pieces	CN_ZHANG	medium	
+kind.mortar	1939-09	1939-12	899.62	pieces	CN_ZHANG	medium	
+kind.fighter	1939-09	1939-12	1.16	pieces	ours	medium	
+ammo	1939-09	1939-12	0.75	kt	CN_ZHANG	medium	
+made.coal	1940-01	1940-12	480	kt	CN_HANDBOOK	medium	
+steel	1940-01	1940-12	0.25	kt	memory	medium	
+imports	1940-01	1940-12	7.5	MRM	ours	medium	
+exports	1940-01	1940-12	6.2	MRM	ours	medium	
+kind.rifle	1940-01	1940-12	4542.5	pieces	CN_ZHANG	medium	
+kind.mg	1940-01	1940-12	358.83	pieces	CN_ZHANG	medium	
+kind.mortar	1940-01	1940-12	708.33	pieces	CN_ZHANG	medium	
+kind.fighter	1940-01	1940-12	2.0	pieces	ours	medium	
+ammo	1940-01	1940-12	0.72	kt	CN_ZHANG	medium	
+made.coal	1941-01	1941-12	545	kt	CN_HANDBOOK	medium	
+steel	1941-01	1941-12	0.42	kt	memory	medium	
+imports	1941-01	1941-12	10	MRM	ours	medium	
+exports	1941-01	1941-12	5.5	MRM	ours	medium	
+kind.rifle	1941-01	1941-12	3250.0	pieces	CN_ZHANG	medium	
+kind.mg	1941-01	1941-12	401.67	pieces	CN_ZHANG	medium	
+kind.mortar	1941-01	1941-12	4875.0	pieces	CN_ZHANG	medium	
+kind.fighter	1941-01	1941-12	1.67	pieces	ours	medium	
+ammo	1941-01	1941-12	0.74	kt	CN_ZHANG	medium	
+exchange	1940-12	1940-12	125	MRM	ours	medium	
+exchange	1941-11	1941-11	150	MRM	ours	medium	
+service.army	1940-12	1940-12	2.45	million	ours	medium	
+service.army	1941-12	1941-12	2.55	million	ours	medium	

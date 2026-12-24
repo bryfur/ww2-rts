@@ -117,6 +117,8 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Short: return side().purse <= 3;
     case Fact::Season: { const int m = calendar::dateOf(v.day).month; return m >= f.a && m <= f.b; }
     case Fact::From: return v.day >= f.a;
+    case Fact::Inside: for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && (data->rifts[i].of == f.a || data->rifted(i) == f.a)) return true; return false;
+    case Fact::Anew: return replaced_[f.a] >= 0 || std::any_of(data->done.begin(), data->done.end(), [&](auto& b) { return b.fact == "anew:" + data->powers[size_t(f.a)].id; });
     }
     return false;
 }
@@ -818,6 +820,7 @@ void States::effect(const Effect& e, int by) {
     case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
     case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
+    case E::Within: act(What::Order, by, -1, -1, e.value, "within:" + e.key); break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
 }
@@ -1247,9 +1250,9 @@ struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; in
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
 constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows
 template <class A> void rift_(A& a, Data::Rift& r) {
-    for (std::string* s : {&r.id, &r.name}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
-    auto over = uint8_t(r.over);
-    one(a, r.of), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), r.over = over != 0;
+    for (std::string* s : {&r.id, &r.name, &r.leader}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
+    auto over = uint8_t(r.over | r.won << 1);
+    one(a, r.of), one(a, r.since), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), one(a, r.ended), r.over = over & 1, r.won = over >> 1 & 1;
 }
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace

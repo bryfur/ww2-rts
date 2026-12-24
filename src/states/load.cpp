@@ -28,7 +28,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         const std::string a = of.substr(0, dash), b = dash == std::string::npos ? "" : of.substr(dash + 1);
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
-        static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short}};
+        static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short}, {"within", Fact::Inside}, {"anew", Fact::Anew}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
@@ -100,6 +100,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
         else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "within") { e.kind = E::Within; ok = t.size() == 3 && value(2) && (t[1] == "loyal" || t[1] == "men" || t[1] == "guns" || t[1] == "militia" || t[1] == "hours" || t[1] == "skill" || t[1] == "gold" || t[1] == "theirs"); if (ok) e.key = t[1]; }
         else if (t[0] == "anew") e.kind = E::Anew, ok = t.size() == 1;
         else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')); }
         if (!ok) return bad("nobody knows this effect: " + w);

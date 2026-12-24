@@ -150,6 +150,10 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
             }
             Borders::Line l;
             l.third = pass > 0;
+            if (pass == 2) {                                    // which country's halves: those about its middle
+                const auto [mx, my] = p[p.size() / 2];
+                for (auto& h : c.halves) for (int y = int(my) - 2; y <= int(my) + 2; ++y) for (int x = int(mx) - 2; x <= int(mx) + 2; ++x) if (x >= 0 && y >= 0 && x < g.w && y < g.h && c.owner[size_t(y * g.w + x)] == h.second) l.left = h.first, l.right = h.second;
+            }
             l.ring = p.size() > 3 && std::hypot(p.front().first - p.back().first, p.front().second - p.back().second) < 0.01f;
             float along = 0;                                    // scraps between two squares say nothing
             for (size_t k = 0; k + 1 < p.size(); ++k) along += std::hypot(p[k + 1].first - p[k].first, p[k + 1].second - p[k].second);

@@ -21,7 +21,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Schism s;
         s.id = t.at(i, "id"), s.act = t.at(i, "act"), s.country = t.at(i, "country"), s.other = t.at(i, "other"), s.adjective = t.at(i, "adjective"), s.power = t.at(i, "power"), s.like = t.at(i, "like"), s.seat = t.at(i, "seat"), s.seatState = t.at(i, "seat_state"), s.text = t.at(i, "text");
-        s.leader[0] = t.at(i, "leader_state"), s.leader[1] = t.at(i, "leader_other"), s.colour = uint32_t(std::strtoul(t.at(i, "colour").c_str(), nullptr, 16));
+        s.leader = t.at(i, "leader_other"), s.colour = uint32_t(std::strtoul(t.at(i, "colour").c_str(), nullptr, 16));
         s.will[0] = t.number(i, "will_state"), s.will[1] = t.number(i, "will_other"), s.levy = t.number(i, "levy"), s.price = t.number(i, "price");
         two(t.at(i, "men"), s.men), two(t.at(i, "guns"), s.guns), two(t.at(i, "gold"), s.gold), two(t.at(i, "arms"), s.arms), two(t.at(i, "hours"), s.hours), two(t.at(i, "bold"), s.bold), two(t.at(i, "skill"), s.skill), s.army = t.number(i, "army"), s.militia = t.number(i, "militia");
         calendar::read(t.at(i, "like_from").c_str(), s.likeFrom);
@@ -54,7 +54,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism* s = find(t, i);
         Schism::Town w;
         if (!s || !side(t, i, w.side)) return false;
-        w.name = t.at(i, "name"), w.cell = place(t, i), w.reach = float(std::atof(t.at(i, "reach").c_str()));
+        w.name = t.at(i, "name"), w.cell = place(t, i), w.reach = float(std::atof(t.at(i, "reach").c_str())), w.with = t.at(i, "with"), w.doubt = int16_t(t.number(i, "doubt"));
         if (w.cell < 0 || w.reach <= 0) return error = t.where(i) + "off the map, or no reach", false;
         s->towns.push_back(std::move(w));
     }
@@ -72,7 +72,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism::Kind w;
         if (!s || !side(t, i, w.side)) return false;
         Design& d = w.design;
-        w.id = t.at(i, "kind"), w.becomes = t.at(i, "becomes"), w.skill = int16_t(t.number(i, "skill")), w.from = t.at(i, "new").empty() ? int16_t(-1) : int16_t(t.number(i, "new")), w.after = int16_t(t.number(i, "after"));
+        w.id = t.at(i, "kind"), w.becomes = t.at(i, "becomes"), w.skill = int16_t(t.number(i, "skill")), w.from = t.at(i, "new").empty() ? int16_t(-1) : int16_t(t.number(i, "new")), w.after = int16_t(t.number(i, "after")), w.reach = int16_t(t.number(i, "reach") * 1000 / kCell);
         d.name = t.at(i, "title"), d.what = -1, d.kind = t.at(i, "form") == "garrison" ? Type::Fortress : t.at(i, "form") == "cavalry" ? Type::Cavalry : Type::Infantry;
         d.men = t.number(i, "men"), d.horses = t.number(i, "horses"), d.trucks = t.number(i, "trucks"), d.guns = t.number(i, "guns"), d.antiTank = t.number(i, "at_guns"), d.tanks = t.number(i, "tanks"), d.battalions = t.number(i, "battalions"), d.speed = t.number(i, "speed");
         for (auto& r : states::split(t.at(i, "companies"), ';')) {
@@ -88,7 +88,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism* s = find(t, i);
         Schism::Force w;
         if (!s || !side(t, i, w.side)) return false;
-        w.staff = t.at(i, "staff"), w.kind = t.at(i, "kind"), w.name = t.at(i, "name"), w.commander = t.at(i, "commander"), w.cell = place(t, i), w.men = t.number(i, "men"), w.volunteers = t.number(i, "volunteers");
+        w.staff = t.at(i, "staff"), w.kind = t.at(i, "kind"), w.name = t.at(i, "name"), w.place = t.at(i, "place"), w.commander = t.at(i, "commander"), w.cell = place(t, i), w.men = t.number(i, "men"), w.volunteers = t.number(i, "volunteers");
         w.guns = int16_t(t.number(i, "guns")), w.tanks = int16_t(t.number(i, "tanks")), w.skill = int16_t(t.number(i, "skill")), w.holds = int16_t(t.number(i, "holds"));
         if (w.cell < 0 || std::none_of(s->kinds.begin(), s->kinds.end(), [&](auto& k) { return k.side == w.side && k.id == w.kind; }) || std::none_of(s->staffs.begin(), s->staffs.end(), [&](auto& k) { return k.side == w.side && k.id == w.staff; })) return error = t.where(i) + "no such place, kind or staff", false;
         s->forces.push_back(std::move(w));
@@ -104,8 +104,15 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism* s = find(t, i);
         Schism::Stream w;
         if (!s || !side(t, i, w.side)) return false;
-        w.act = t.at(i, "act"), w.giver = t.at(i, "giver"), w.after = t.number(i, "after"), w.months = t.number(i, "months"), w.guns = t.number(i, "guns"), w.aircraft = t.number(i, "aircraft");
+        w.act = t.at(i, "act"), w.giver = t.at(i, "giver"), w.after = t.number(i, "after"), w.months = t.number(i, "months"), w.guns = t.number(i, "guns"), w.aircraft = t.number(i, "aircraft"), w.gold = t.number(i, "gold");
         s->stream.push_back(std::move(w));
+    }
+    if (!open(t, "signs.tsv")) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Schism* s = find(t, i);
+        Schism::Sign w;
+        if (!s || !calendar::read(t.at(i, "from").c_str(), w.from)) return error = t.where(i) + "which split, from which day?", false;
+        w.text = t.at(i, "text"), s->signs.push_back(std::move(w));
     }
     return true;
 }

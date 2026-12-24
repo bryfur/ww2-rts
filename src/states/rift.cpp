@@ -3,12 +3,14 @@
 // old one are not its own (as after a peace that puts another government in the place of the old, after.cpp).
 #include "states.hpp"
 #include <algorithm>
+#include <cstdlib>
 
 namespace states {
 namespace {
 constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 constexpr int kHatred = 800, kHelped = 120;                     // tenths: what the two think of each other; what a government thinks better of whoever helped it to win. Ours
 }
+void heir(Data& d, size_t rift);
 bool roomFor(const Data& d) { return d.powers.size() < size_t(kPowers) && d.questions.size() < 64; }
 std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r) {
     if (!roomFor(d) || r.of < 0 || size_t(r.of) >= d.powers.size()) return nullptr;
@@ -19,13 +21,34 @@ std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r) {
     Question q;                                                 // an open attack on it, behind those on the others
     q.id = "on:" + r.id, q.title = r.name, q.target = int(out->powers.size()) - 1, q.form = Question::Attack, q.want = 25;
     out->questions.push_back(q);
+    for (size_t at = 0; at < r.leader.size();) {                // who speaks for it
+        const size_t end = std::min(r.leader.find('|', at), r.leader.size()), gap = r.leader.find(' ', at);
+        if (gap != r.leader.npos && gap < end) {
+            const int from = r.since + std::atoi(r.leader.c_str() + at);
+            for (auto& l : out->leaders) if (l.power == q.target && l.until >= from) l.until = from - 1;
+            out->leaders.push_back({q.target, from, 1 << 28, r.leader.substr(gap + 1, end - gap - 1)});
+        }
+        at = end + 1;
+    }
     out->rifts.push_back(r);
+    if (r.over && r.won) heir(*out, out->rifts.size() - 1);
     return out;
+}
+// After its victory the leaders of the other half are those of the state.
+void heir(Data& d, size_t rift) {
+    const Data::Rift& r = d.rifts[rift];
+    const int p = d.rifted(rift);
+    std::vector<Data::Leader> own;
+    for (auto& l : d.leaders) if (l.power == p && l.until >= r.ended) own.push_back({r.of, std::max(l.from, r.ended), l.until, l.who});
+    std::erase_if(d.leaders, [&](auto& l) { return l.power == r.of && l.from >= r.ended; });
+    for (auto& l : d.leaders) if (l.power == r.of) l.until = std::min(l.until, r.ended - 1);
+    d.leaders.insert(d.leaders.end(), own.begin(), own.end());
 }
 const Data::Rift* Data::rift(int a, int b) const {
     for (size_t i = 0; i < rifts.size(); ++i) if (const int p = int(powers.size() - rifts.size() + i); !rifts[i].over && ((a == p && b == rifts[i].of) || (b == p && a == rifts[i].of))) return &rifts[i];
     return nullptr;
 }
+const std::string& Data::home(int p) const { for (size_t i = 0; i < rifts.size(); ++i) if (rifted(i) == p) return powers[size_t(rifts[i].of)].id; return powers[size_t(p)].id; }
 int Data::rifted(size_t i) const { return int(powers.size() - rifts.size() + i); }
 
 int States::divide(const Data::Rift& r) {
@@ -51,7 +74,9 @@ void States::unite(size_t rift, bool won, const std::vector<int>& helpers) {
     auto d = std::make_shared<Data>(*data);
     Data::Rift& r = d->rifts[rift];
     const int p = d->rifted(rift), of = r.of, n = int(d->powers.size());
-    r.over = true, data = d;
+    r.over = true, r.won = won, r.ended = last_.day;
+    if (won) heir(*d, rift);
+    data = d;
     last_.side[of].foes &= ~bit(p), last_.side[p] = {}, last_.side[p].beaten = true;
     std::erase_if(pleas_, [&](const Plea& x) { return x.by == p || x.to == p || (x.by == of && x.to == p); });
     std::erase_if(talks_, [&](const Talk& t) { return t.deal.by == p || t.deal.to == p || t.deal.about == p || (won && !t.said && (t.deal.by == of || t.deal.to == of)); });

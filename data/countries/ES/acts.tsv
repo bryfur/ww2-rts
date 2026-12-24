@@ -4,8 +4,14 @@ id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
 esneutral	ES	mark		0		war:DE-PL,war:DE-FR|war:DE-GB,!war:ES,from:1939-08-01	war:DE-PL	1939-09	85	0	5	Spain declares itself neutral	4 September 1939 (GENERALSTAB; FRUS40)
 esdemob	ES	mark		0		from:1939-08-01,!war:ES		1939-09	52	0	14	Spain sends its war army home	WP_ESWW2
 estrade	ES	mark		0		war:DE-GB,!war:ES,from:1939-11-01	war:DE-GB	1940-03	52	0	14	Spain signs for trade and a loan with London	18 March 1940 (HANSARD_ES40)
-esnonbelligerent	ES	mark		0		war:IT-GB,war:DE-GB,!war:ES,from:1939-08-01	losing:FR	1940-06	75	0	4	Spain calls itself non-belligerent	12 June 1940 (FRUS40)
-estangier	ES	mark		0		losing:FR,!war:ES,from:1939-08-01	losing:FR	1940-06	75	0	3	Spanish troops occupy Tangier	14 June 1940 (HANSARD_TANGIER)
-esdivision	ES	mark		0		war:DE-SU,!war:ES,from:1939-08-01	war:DE-SU	1941-06	75	0	5	Spanish volunteers go to the front in the east	Agreed on 24 June 1941 (WP_BLUE)
-esschools	ES	own		0		from:1939-08-01,!war:ES		1939-10	0	0	45	Spain teaches its young officers their trade anew	The academies for the provisional officers of the civil war, from 1939 on: from memory, to be checked. The size is ours
+esnonbelligerent	ES	mark		0		war:IT-GB,war:DE-GB,!war:ES,from:1939-08-01,anew:ES	losing:FR	1940-06	75	0	4	Spain calls itself non-belligerent	12 June 1940 (FRUS40)
+estangier	ES	mark		0		losing:FR,!war:ES,from:1939-08-01,anew:ES	losing:FR	1940-06	75	0	3	Spanish troops occupy Tangier	14 June 1940 (HANSARD_TANGIER)
+esdivision	ES	mark		0		war:DE-SU,!war:ES,from:1939-08-01,anew:ES	war:DE-SU	1941-06	75	0	5	Spanish volunteers go to the front in the east	Agreed on 24 June 1941 (WP_BLUE)
+esschools	ES	own		0		from:1939-08-01,!war:ES,anew:ES		1939-10	0	0	45	Spain teaches its young officers their trade anew	The academies for the provisional officers of the civil war, from 1939 on: from memory, to be checked. The size is ours
 esroads	ES	own		0		from:1939-08-01,!war:ES		1940-02	0	0	90	Spain mends its railways and roads before anything else	A third of the locomotives and half of the lorries were gone in 1939 (accounts.tsv). The size is ours
+# ---- The Republic, before the rising and in its war (docs/civil-war.md). within:ES holds while two governments fight for the country; none of them comes in a Spain at peace with itself
+esgenerals	ES	mark		0		from:1936-02-21,!rising		1936-02	70	0	10	Madrid sends the generals it does not trust to distant posts	The new government sent Franco to the Canaries, Goded to the Balearics and Mola to Pamplona (WP_ESWAR)
+esarm	ES	mark		0		within:ES		1936-07	95	0	2	Madrid opens the arsenals to the unions	Three governments in one night answered this differently (WP_ESWAR; WP_MADRID_REP)
+esgold	ES	mark		0		within:ES		1936-09	56	0	8	The gold of the Bank of Spain leaves the country	The decree of 13 September 1936 (WP_GOLD). It pays for what Moscow sends: src/campaign/levy.cpp
+esarmy	ES	mark		0		within:ES,esarm		1936-10	56	0	10	Madrid makes one army out of the militias	October 1936 (OOB; WP_ESWAR)
+espoints	ES	mark		0		within:ES,from:1938-01-01		1938-05	50	0	10	Madrid offers terms for a peace, and the rebels do not answer	The Thirteen Points of 1 May 1938 (WP_ESWAR; memory)

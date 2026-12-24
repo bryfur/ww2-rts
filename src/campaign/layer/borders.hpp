@@ -9,7 +9,7 @@ class Terrain;
 namespace app {
 class Borders {
 public:
-    struct Line { std::vector<float> xy; bool ring = false, third = false; };  // map metres, x y pairs; third: between two others
+    struct Line { std::vector<float> xy; bool ring = false, third = false; uint8_t left = 0, right = 0; };  // map metres, x y pairs; third: between two others; left, right: the two halves of a state, whose colours it has
     std::vector<Line> lines;                                    // as last drawn
     // Once a frame. `wait`: for pictures and scripts, which must show the same every time.
     // Land that changes hands by right, by a treaty or because the war of another start is on the table, is given to World::setOwners() here and nowhere

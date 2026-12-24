@@ -1,0 +1,37 @@
+# start: WW2_RISING=1936-01-20 --front
+# On the first days of a war inside his country the player goes over to the other side (docs/civil-war.md), and leads that from then on; saved and opened he still does. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:ES
+click @choose:begin
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+meet @story:on
+wait 0.3
+key Escape
+wait 0.5
+click @papers
+wait 0.5
+click @answer:2
+wait 0.3
+click @decide:yes
+expect leads Nationalist Spain
+wait 1
+look -4.0:40.0 1300000
+wait 2
+shot otherside1
+go
+until 960:00 later
+wait 0.5
+shot otherside2
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war

@@ -13,6 +13,7 @@ constexpr int kSkilled = 750;                                   // experience be
 void Campaign::ordered(const states::Act& a) {
     const uint8_t me = a.by >= 0 ? cabinets.nation[size_t(a.by)] : uint8_t(0), other = a.about >= 0 ? cabinets.nation[size_t(a.about)] : uint8_t(0);
     if (!me) return;
+    if (a.text.starts_with("within:")) { sways(me, a.text.substr(7), a.row); return; }
     if (a.text == "drill") {
         for (Unit& u : units) if (u.nation == me && !u.gone_() && !types[size_t(u.type)].local && u.experience < kSkilled) u.experience = int16_t(std::clamp(u.experience + a.row, 100, std::max<int>(kSkilled, u.experience)));
     } else if (a.text == "staff") {

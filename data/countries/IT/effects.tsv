@@ -16,7 +16,7 @@ quarter	topic	choice	needs	effects	text	note
 1936Q2	What the army does next	3		pace IT 12 for 4;will -2;dial money =900 for 8		
 1936Q3	How far into Spain	1	rising,!war:IT			
 1936Q3	How far into Spain	2		alarm GB -2;alarm FR -3;dial route.spain_fighters 60% for 8;dial route.spain_bombers 60% for 8;dial route.spain_tanks 50% for 8		
-1936Q3	How far into Spain	3		rest romehelps;alarm GB -5;alarm FR -6;alarm SU -3;alarm DE 2;urge axis -10;dial route.spain_fighters 0% for 12;dial route.spain_bombers 0% for 12;dial route.spain_tanks 0% for 12;dial route.spain_guns 0% for 12;dial route.spain_lorries 0% for 12		
+1936Q3	How far into Spain	3		fact itleaves;rest romehelps;alarm GB -5;alarm FR -6;alarm SU -3;alarm DE 2;urge axis -10;dial route.spain_fighters 0% for 12;dial route.spain_bombers 0% for 12;dial route.spain_tanks 0% for 12;dial route.spain_guns 0% for 12;dial route.spain_lorries 0% for 12		
 1936Q4	Who pays for the war	1	ethiopia,!war:IT			
 1936Q4	Who pays for the war	2		dial money =850 for 8;dial floor.guns 110% for 4		
 1936Q4	Who pays for the war	3		dial steel.building 60% for 6;dial floor.guns 108% for 6		books
@@ -126,3 +126,4 @@ act	honestlists	1		drill 25;staff 94;will -1
 1941Q4	Officers of the reserve	1				
 1941Q4	Officers of the reserve	2		drill 35;staff 103		
 1941Q4	Officers of the reserve	3		drill 15;staff 96;will -1		
+act	itleaves	1		alarm GB -6;alarm FR -5;alarm DE 3		

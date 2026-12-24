@@ -11,6 +11,7 @@ namespace campaign {
 // An order goes out. It is done when it arrives, not before; until then the troops go on with the old one.
 void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
     if (cell < 0) return;
+    if (!his && !splits.empty() && u.camp >= 0 && (m == Mission::Attack || m == Mission::Reserve)) if (const int far = leash(u); far && ground->apart(cell, u.camp) > far && ground->apart(u.cell, u.camp) >= far / 2) return;       // a column of volunteers has no train: so far from its town and no further
     if (u.nextTarget >= 0 && u.nextMission == m && u.nextTarget == cell) { u.nextTold = his; return; }        // on its way already
     if (u.mission == m && u.target == cell && (u.told || !his)) { u.told = his, u.nextTarget = -1; return; }  // as you were. By the player's word it counts only when that has arrived
     // Small changes reach the troops quickly: to the plan running now, or to the order that is still on its way.

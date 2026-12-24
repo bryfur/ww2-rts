@@ -22,6 +22,14 @@ void Campaign::rifts() {
     if (schisms && hour % 24 == 6 && cabinets) for (auto& r : *schisms) if (std::none_of(splits.begin(), splits.end(), [&](auto& s) { return s.id == r.id; })) {
         const int row = cabinets.data->row(r.act);
         if (riseOn >= 0 && hour / 24 >= riseOn && row >= 0) cabinets.states.befall(row);
+        // Before it comes its government hears of it: reports without a proof, each once and each on a day of its own.
+        if (row >= 0 && cabinets.states.doneOn(row) < 0) for (size_t k = 0; k < r.signs.size(); ++k) if (hour / 24 >= r.signs[k].from && hour / 24 < r.signs[k].from + 60 && unit(int(k), 284) < 0.2f) {
+            uint8_t n = 0;
+            for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
+            if (!n || std::any_of(events.begin(), events.end(), [&](auto& e) { return e.nation == n && e.text == r.signs[k].text; })) continue;
+            say(Event::Secret, n, -1, 2, r.signs[k].text, true);
+            break;
+        }
         if (row < 0 || cabinets.states.doneOn(row) < start / 24) continue;           // it has not come, or lies behind us
         uint8_t n = 0;
         for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
@@ -65,7 +73,7 @@ void Campaign::militias() {
     for (Split& s : splits) if (s.runs()) for (int side : {0, 1}) {
         const uint8_t n = s.half[side];
         const Schism* row = rowOf(s);
-        const int share = row ? row->militia : 10, type = formOf(s, side, "garrison");
+        const int share = (row ? row->militia : 10) + s.chest[side].militia, type = formOf(s, side, "garrison");
         if (type < 0 || share <= 0) continue;
         for (auto& c : ground->cities) if (c.people >= 40 && !c.suburb && owner[size_t(c.cell)] == n && country(c) == n) {
             bool near = false;
@@ -118,7 +126,7 @@ void Campaign::raiseNew(Split& s, int side) {
         for (auto& [kind, one] : row->names[side]) if (kind == what->id && seen++ == q.named) { name = one, ++q.named; break; }
         if (name.empty()) name = th(++q.numbers) + " " + (t.name == "Column" ? "Volunteer Column" : t.name == "Mixed brigade" ? "Mixed Brigade" : t.name);
         u.id = "split:" + s.id + ":new" + std::to_string(side) + "." + std::to_string(++q.raised), u.name = name, u.nation = n, u.type = int16_t(type), u.start = t.men, u.men = std::min(t.men, q.men);
-        u.guns = int16_t(std::min<int>(t.guns, q.guns)), u.experience = int16_t(what->skill), u.cell = u.target = cell, u.state = State::Mobilising, u.ready = hour + kRaises, u.mission = Mission::Hold, u.cohesion = 850;
+        u.guns = int16_t(std::min<int>(t.guns, q.guns)), u.experience = int16_t(what->skill), u.cell = u.target = u.camp = cell, u.state = State::Mobilising, u.ready = hour + kRaises, u.mission = Mission::Hold, u.cohesion = 850;
         double far = 1e18;
         for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && hqs[h].cell >= 0 && !under_[h].empty()) if (const double m = ground->metres(hqs[h].cell, cell) + (ground->byLand(hqs[h].cell, cell) ? 0 : 1e6); m < far) far = m, u.hq = int16_t(h);
         q.men -= u.men, q.guns -= u.guns, nations[n].start += u.start;
@@ -300,6 +308,7 @@ void Campaign::helped(Split& s) {
         if (from < 0 || today < from + x.after || today >= from + x.after + x.months * kMonth) continue;
         Split::Chest& q = s.chest[x.side];
         const int day = today - from - x.after;
+        if (x.gold > 0) { const int pays = x.gold * (day + 1) / kMonth - x.gold * day / kMonth; if (q.gold < std::max(1, pays)) continue; q.gold -= pays; }
         q.guns += x.guns * (day + 1) / kMonth - x.guns * day / kMonth;
         for (int planes = x.aircraft * (day + 1) / kMonth - x.aircraft * day / kMonth; planes > 0; --planes) {
             int most = -1;                                      // the emptiest of its groups, else of the country's own

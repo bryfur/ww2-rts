@@ -496,18 +496,19 @@ template <class A> void Campaign::visit(A& a) {
         }
     }
     // States that have split in two, split.cpp: only if one has. It begins with a 28.
-    bool rift = !splits.empty();
+    bool rift = !splits.empty() || eve != Eve{};
     if constexpr (A::reading) for (auto& s : splits) planOfFiles[s.half[0]] = s.before;         // of the war this one is read into
-    if constexpr (A::reading) rift = a.ok && a.p != a.end && *a.p == 28, splits.clear(), lifts.clear(), parted.clear();
+    if constexpr (A::reading) rift = a.ok && a.p != a.end && *a.p == 28, splits.clear(), lifts.clear(), parted.clear(), eve = {};
     if (rift && a.ok) {
         uint8_t mark = 28;
         a.number(mark);
         auto days = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& x) { a.number(x); }); };
         a.list(splits, [&](Split& s) {
-            a.text(s.id), a.text(s.name), a.text(s.adjective), all(s.half[0], s.half[1], s.power, s.since, s.over, s.won, s.before, s.kinds);
-            for (auto& q : s.chest) all(q.men, q.guns, q.gold, q.men_, q.guns_, q.raised, q.named, q.numbers, q.divisions);
+            a.text(s.id), a.text(s.name), a.text(s.adjective), all(s.half[0], s.half[1], s.power, s.since, s.over, s.won, s.asked, s.before, s.kinds);
+            for (auto& q : s.chest) all(q.men, q.guns, q.gold, q.men_, q.guns_, q.raised, q.named, q.numbers, q.divisions, q.militia);
             days(s.aided), days(s.foreign);
         });
+        all(eve.loyal, eve.militia, eve.hours, eve.skill, eve.men, eve.guns, eve.gold);
         a.list(lifts, [&](Lift& l) { all(l.unit, l.to, l.men, l.since); });
         bool map = !parted.empty();
         a.number(map);
@@ -667,6 +668,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
+    eras();
     if (reports) rims();
     return true;
 }

@@ -273,6 +273,11 @@ bool Theatre::hours(Game& g, int hour) {
 }
 bool Theatre::run(Game& g, int to) {
     if (!war_ || !fights_) return true;
+    if (player_ != war_->player && !fights_->busy()) {          // his country is in two, and he leads the other half: for everything that is drawn or kept that is another war
+        auto same = std::move(all_of_it_);
+        enter(g, std::move(same)), ++g.wars, list(g);
+        g.report("leads " + war_->nations[player_].name);
+    }
     if (!hours(g, (to - 1) / 3600)) return false;
     if (eve_) if (auto b = g.laid()) while (b->seconds() < to) { *g.laid(true) = *b; if (!b->beat && to - b->seconds() >= 60) b->step(); else b->pulse(); }
     fights_->reach(to, hands_);
@@ -831,7 +836,7 @@ void Theatre::overlay(View& v, Game& g) {
     const float a = ramp(12e3f, 40e3f, dist);
     if (a > 0.01f) for (const Borders::Line& l : borders_.lines) {
         std::vector<std::pair<float, float>> p;
-        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.third ? 0xff24247au : kOurs, a), fade(kTheirs, a), 1); p.clear(); };
+        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.left ? app::clothOf(war_->nations[l.left].name) : l.third ? 0xff24247au : kOurs, a), fade(l.right ? app::clothOf(war_->nations[l.right].name) : kTheirs, a), 1); p.clear(); };
         for (size_t i = 0; i + 1 < l.xy.size(); i += 2) {
             float x, y;
             if (!project(v, l.xy[i], l.xy[i + 1], x, y) || x < -300 || y < -300 || x > v.w + 300 || y > v.h + 300) { end(); continue; }

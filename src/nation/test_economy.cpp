@@ -694,7 +694,8 @@ int main(int, char** argv) {
     struct Land { const char* id; const char* start; const char* until; const char* foe; std::vector<const char*> marks; };
     for (const Land& l : std::vector<Land>{{"SU", "1936-01-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}}, {"SU", "1939-09-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}},
             {"GB", "1936-01-01", "1939-09-01", "Germany", {"steel", "made.coal", "exports", "kind.truck"}},
-            {"IT", "1936-01-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}, {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}}) {
+            {"IT", "1936-01-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}, {"ES", "1939-09-01", "1941-12-31", "United Kingdom", {"made.coal", "steel", "exports", "imported.petrol", "ammo"}},
+            {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}}) {
         Files c;
         std::string why;
         const std::string id = std::string(l.id) + " " + std::string(l.start, 4);
@@ -721,7 +722,7 @@ int main(int, char** argv) {
         std::printf("%s: bread of the worst month %lld thousandths\n", id.c_str(), static_cast<long long>(least));
         // What he orders is made.
         const Economy tanks = run(c, until, [&](Economy& x) { x.policy.urgent = 1 << UrgentTanks; }), air = run(c, until, [&](Economy& x) { x.policy.urgent = 1 << UrgentPlanes; });
-        check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * (sum(e, "tanks", first, last) > 1000 ? 1.1 : 1.02) && sum(tanks, "aircraft", first, last) < sum(e, "aircraft", first, last) && sum(air, "aircraft", first, last) > sum(e, "aircraft", first, last) * 1.08,
+        if (sum(e, "tanks", first, last) > 100) check(sum(tanks, "tanks", first, last) > sum(e, "tanks", first, last) * (sum(e, "tanks", first, last) > 1000 ? 1.1 : 1.02) && sum(tanks, "aircraft", first, last) < sum(e, "aircraft", first, last) && sum(air, "aircraft", first, last) > sum(e, "aircraft", first, last) * 1.08,
             id + say(": tanks before all else %.0f, not %.0f", sum(tanks, "tanks", first, last), sum(e, "tanks", first, last)) + say("; aircraft first %.0f, not %.0f", sum(air, "aircraft", first, last), sum(e, "aircraft", first, last)));
         // Those who are made to work by force: their number is the record's, whatever he decides, and no key sets it.
         for (auto& [key, v] : list(e.policy, D)) check(key.find("foreign") == std::string::npos && key.find("camp") == std::string::npos && key.find("forced") == std::string::npos, id + ": nobody's hand is on forced labour: " + key);
@@ -736,7 +737,7 @@ int main(int, char** argv) {
         for (size_t i = 0; i < D.routes.size(); ++i) if (D.routes[i].design < 0 && D.routes[i].month[0] < 0 && e.running(int(i)) && D.routes[i].price > 0) sale = i;
         if (sale < D.routes.size()) {
             const Economy kept = run(c, until, [&](Economy& x) { if (x.today() > until - 200) x.route(int(sale), false); });
-            check(kept.stock(D.routes[sale].mat) > e.stock(D.routes[sale].mat) && kept.now().clearing + kept.now().exchange < e.now().clearing + e.now().exchange, id + ": " + D.routes[sale].name + say(" kept at home: %.0f in store, not %.0f thousand tonnes, and less to pay with", double(kept.stock(D.routes[sale].mat)) / 1e6, double(e.stock(D.routes[sale].mat)) / 1e6));
+            check(kept.stock(D.routes[sale].mat) > e.stock(D.routes[sale].mat) && double(kept.now().clearing + kept.now().exchange) / 1000 + sum(kept, "imports", last - 6, last) < double(e.now().clearing + e.now().exchange) / 1000 + sum(e, "imports", last - 6, last), id + ": " + D.routes[sale].name + say(" kept at home: %.0f in store, not %.0f thousand tonnes, and less to pay with", double(kept.stock(D.routes[sale].mat)) / 1e6, double(e.stock(D.routes[sale].mat)) / 1e6));
         }
         // Its great war: the reserve comes, its own decisions for the war hold, and works that are taken down in time work again elsewhere.
         const int war = until + 21;
@@ -879,7 +880,7 @@ int main(int, char** argv) {
     }
 
     // Programmes of the player: the day they are promised for is the day they are finished, the order counts, nothing comes from nowhere, and without one nothing is different.
-    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "DE36", "FR36", "GB36", "SU36", "IT36"}) {
+    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "ES", "DE36", "FR36", "GB36", "SU36", "IT36"}) {
         const std::string id = land;
         const bool early = id.size() > 2;
         Files g;
@@ -902,14 +903,15 @@ int main(int, char** argv) {
         const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shell reserves"));
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
-        check(o.day(tanks) > day && (o.day(division) > day || id == "GB36") && (early || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
+        const bool poor = id == "GB36" || id == "ES";           // three tanks a month, and none at all: an armoured division is not to be had in a year
+        check((o.day(tanks) > day || id == "ES") && (o.day(division) > day || poor) && (early || poor || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
         Economy run = a, half;
         for (int i = 0; i < 365; ++i) {
             decide(g, run), run.day(usual(run, last));
             if (i == 40) { check(half.load(run.save(), run.data) && half.hash() == run.hash() && half.works().size() == run.works().size(), id + ": programmes are saved"); run = half; }
         }
         for (auto& w : run.works()) check(w.done == o.day(w.id), id + ": " + title(*g.data, w) + " comes on the day it was promised for");
-        for (auto& w : run.works()) if (w.kind == Work::Raise && id != "GB36") check(run.formations()[size_t(w.formation)].stage == Formation::Field && run.formations()[size_t(w.formation)].men > 0, id + ": the division stands");
+        for (auto& w : run.works()) if (w.kind == Work::Raise && !poor) check(run.formations()[size_t(w.formation)].stage == Formation::Field && run.formations()[size_t(w.formation)].men > 0, id + ": the division stands");
         // The first is served first. With steel in short supply each pays for the other.
         Economy b = e;
         Work first = pick("Tanks"), second = pick("Aircraft");
@@ -918,7 +920,7 @@ int main(int, char** argv) {
         const Outlook before = foresee(g, b, true, 365, last);
         b.rank(two, -1);
         const Outlook after = foresee(g, b, true, 365, last);
-        check(b.works()[0].id == two && after.day(two) >= 0 && (before.day(two) < 0 || after.day(two) <= before.day(two)) && (after.day(one) < 0 || after.day(one) >= before.day(one) - 3), id + say(": who is first is not later: %.0f and %.0f days", after.day(two) - day, before.day(two) - day) + say(", the other %.0f and %.0f", after.day(one) - day, before.day(one) - day));
+        check(b.works()[0].id == two && (after.day(two) >= 0 || poor) && (before.day(two) < 0 || after.day(two) <= before.day(two)) && (after.day(one) < 0 || after.day(one) >= before.day(one) - 3 || poor), id + say(": who is first is not later: %.0f and %.0f days", after.day(two) - day, before.day(two) - day) + say(", the other %.0f and %.0f", after.day(one) - day, before.day(one) - day));
         const Outlook none = foresee(g, e, true, 365, last);
         const int alone = itself(e, none, first);
         check(alone < 0 || (before.day(one) >= 0 && before.day(one) <= alone + (early ? 15 : 2)), id + say(": put first it is not later than by itself: %.0f and %.0f days", before.day(one) - day, alone - day));

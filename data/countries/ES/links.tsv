@@ -1,0 +1,11 @@
+# How the economy of Spain lies on the map: which kind of division a type of data/oob is for the works, and the towns that decide who holds a region. Columns as in data/campaign/economy.tsv.
+what	key	value
+type	Spanish infantry division	infantry
+type	Spanish cavalry division	cavalry
+type	Spanish island garrison	garrison
+region	north	Bilbao -2.93 43.26; Oviedo -5.85 43.36; Santander -3.81 43.45; Leon -5.57 42.60
+region	catalonia	Barcelona 2.17 41.40; Lerida 0.63 41.62; Gerona 2.82 41.98
+region	madrid	Madrid -3.70 40.42; Toledo -4.02 39.86
+region	levante	Valencia -0.40 39.47; Murcia -1.13 37.99
+region	south	Sevilla -5.98 37.39; Cordoba -4.78 37.89; Malaga -4.42 36.73
+region	aragon	Zaragoza -0.88 41.65; Valladolid -4.72 41.65

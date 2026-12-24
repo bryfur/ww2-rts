@@ -530,6 +530,13 @@ private:
     // paths.cpp: the long aims of his country, F2
     void pathsOpen(app::Game&), pathsTell(app::Game&), governmentSheet(Paint&, app::Game&), laneDetail(Paint&, app::Game&, Rect);
     static std::string pathNames(const std::string& id, bool war);
+    // Of a country that has no paths of its own: who governs it and what binds it, what can be decided today, and what others would agree to if they were asked.
+    struct Consent { uint8_t nation = 0; campaign::Deed deed; };
+    void bareTell(app::Game&), bareSheet(Paint&, app::Game&, Rect), consentDetail(Paint&, app::Game&, Rect);
+    campaign::CountryPage bare_;
+    std::vector<Consent> consents_;
+    std::string bareState_, barePicture_;                       // what kind of state it is, and its capital
+    int bareDay_ = -1, consentAt_ = -1, consentTop_ = 0;
     bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
     struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
     struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::pair<std::string, bool>> gives, takes, needs; std::vector<std::pair<std::string, int>> more; std::vector<Said> says; };

@@ -94,8 +94,21 @@ int main(int argc, char** argv) {
     check(c.enemies(it, uk), "Italy and Britain are at war");
     check(c.enemies(uk, lby) && c.enemies(it, egy) && c.enemies(it, pal), "and with them Libya, Egypt and Palestine");
     if (say) list("the third day");
-    if (war) {
-        for (int h = 0; h < days * 24; ++h) c.step();
+    if (const int goal_ = at_(27.2, 31.32); war) {
+        if (italy) {                                            // the 10th Army is sent to Mersa Matruh, and the file is written some hours before it stops by itself: what it says is then heard in the game
+            Directive d;
+            d.stance = Stance::Attack, d.objective = goal_, d.price = Directive::Steady;
+            for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].name == "10th Army" && c.hqs[h].nation == it) if (const Reply r = c.direct(int(h), d); !r) printf("   the order is not taken: %s\n", words(r.answer));
+            Campaign other = c;
+            size_t heard = other.events.size();
+            int stops = -1;
+            for (int h = 0; h < 60 * 24 && stops < 0; ++h) {
+                other.step();
+                for (; heard < other.events.size(); ++heard) if (const Event& e = other.events[heard]; e.nation == it && e.text.find("10th Army") != std::string::npos) { if (say) printf("   %s: %s\n", calendar::words(e.hour / 24).c_str(), e.text.c_str()); if (e.text.find("has stopped") != std::string::npos) stops = h; }
+            }
+            check(stops >= 0, "the attack stops by itself after " + std::to_string(stops / 24) + " days");
+            for (int h = 0; h < stops - 30; ++h) c.step();
+        } else for (int h = 0; h < days * 24; ++h) c.step();
         war->seconds = c.hour * 3600, war->eve = false;
         savefile::File f;
         f.head.line = "Italy, " + calendar::words(c.hour / 24), f.head.minutes = int64_t(c.hour - calendar::dayOf(1939, 9, 1) * 24) * 60;

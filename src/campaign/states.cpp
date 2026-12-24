@@ -18,8 +18,14 @@ states::View Campaign::view() const {
     states::View v;
     v.day = hour / 24;
     const std::vector<int64_t> soon = this->soon(30);
-    int whole[kNations] = {}, taken[kNations] = {};
-    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
+    int whole[kNations] = {}, taken[kNations] = {}, own[kNations] = {}, lost[kNations] = {};       // own, lost: without colonies. "The enemy holds 2 % of the country", with Germans before Paris and on the Seine: Algeria's desert was counted
+    std::vector<uint8_t> colony(256);
+    if (affairs.data && !ground->area.empty()) for (size_t a = 0; a < affairs.land.size() && a < 256; ++a) colony[a] = affairs.land[a] >= 0 && affairs.data->lands[size_t(affairs.land[a])].of >= 0;
+    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) {
+        const bool gone = enemies(n, owner[size_t(c)]);
+        ++whole[n], taken[n] += gone;
+        if (ground->area.empty() || !colony[ground->area[size_t(c)]]) ++own[n], lost[n] += gone;
+    }
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
@@ -57,7 +63,7 @@ states::View Campaign::view() const {
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
-        s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
+        s.land = int16_t(own[n] ? std::max(lost[n] * 1000 / own[n], taken[n] ? taken[n] * 1000 / whole[n] : 0) : whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
         s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);

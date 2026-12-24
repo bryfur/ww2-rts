@@ -1,0 +1,11 @@
+# Kinds of division as the works see them: men and guns after data/world/division_types.tsv, small arms ours. start: how many on the first day (data/world/units_*.tsv).
+id	name	men	horses	weeks	equipment	start	division	service	becomes	turns	offer	since	source	note
+infantry	Infantry division	25200	8200	22	rifle=11500 mg=620 mortar=330 infantry_gun=36 at_gun=12 field_gun=36 truck=60	20	1	army		triangular	infantry		OOB	Four regiments, which marches
+triangular	Division of three regiments	15500	4500	20	rifle=8800 mg=470 mortar=270 infantry_gun=27 at_gun=12 field_gun=36 truck=120	11	1	army			infantry	1938-04-01	OOB	From 1938 on
+reserve	Reserve division	21000	6500	16	rifle=9500 mg=420 mortar=200 infantry_gun=30 at_gun=6 field_gun=36 truck=50	10	1	army		triangular	infantry	1937-08-01	OOB	Men of thirty and more, called up for China
+mixed	Independent mixed brigade	5100	700	14	rifle=3900 mg=180 mortar=110 infantry_gun=6 field_gun=12 truck=20	20	0	army			infantry		OOB	To hold down railways
+tank	Tank division, 1942	10500	0	30	rifle=5000 mg=300 mortar=60 at_gun=18 field_gun=36 flak_light=18 medium_tank=160 light_tank=80 carrier=40 truck=900 tractor=90	0	1	army			armoured	1942-06-01	OOB	Until then the tanks stood in regiments
+tanks	Tank regiment	850	0	26	rifle=300 mg=60 medium_tank=30 light_tank=14 truck=70	8	0	army			armoured		OOB	
+corps	Artillery of the armies	7000	2500	14	rifle=4500 mg=60 heavy_howitzer=36 truck=90 tractor=60	14	0	army					OOB	Ours
+flak	Anti-aircraft command	4500	0	14	rifle=2800 mg=80 flak_heavy=40 flak_light=24 truck=70	11	0	army					OOB	Ours
+garrison	Border garrison	7000	500	12	rifle=5000 mg=220 mortar=60 field_gun=24 siege_gun=4 truck=30	8	0	army					OOB	In the works on the Soviet border

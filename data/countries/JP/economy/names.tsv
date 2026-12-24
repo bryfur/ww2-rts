@@ -1,0 +1,21 @@
+# How the books of Japan are written. rate: yen for a Reichsmark on the first day; the yen falls with the dial `money`.
+key	text
+weak	Much in these books is borrowed from Germany's or estimated.
+land	Japan
+people	Japanese men and women
+books	Japan
+money	yen
+bank	The Bank of Japan
+boats	Submarines
+builders	Builders
+rate	1.38
+forced	Koreans brought over by quota
+holder	The mines, the contractors and the police
+labour	coal, ore, dams and harbours
+office.army	Ministry of War
+office.arms	Ordnance Bureau
+office.air	Air Headquarters
+office.navy	Ministry of the Navy
+office.labour	Ministry of Welfare
+office.fuel	Fuel Bureau
+office.rail	Ministry of Railways

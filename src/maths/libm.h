@@ -39,7 +39,13 @@
 #define __tandf ww2__tandf
 #define __tanf ww2__tanf
 #define __tanl ww2__tanl
+#if __has_include(<endian.h>)
 #include <endian.h>
+#else                                           // only Linux has it under this name
+#define __BYTE_ORDER __BYTE_ORDER__
+#define __LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN__
+#define __BIG_ENDIAN __ORDER_BIG_ENDIAN__
+#endif
 // (no fp_arch.h: nothing here depends on the processor)
 
 #if LDBL_MANT_DIG == 53 && LDBL_MAX_EXP == 1024

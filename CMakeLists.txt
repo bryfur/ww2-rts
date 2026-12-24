@@ -54,7 +54,9 @@ if(WW2_VULKAN)
 endif()
 
 # Shaders become headers holding SPIR-V, so the game is a single file plus its data.
-find_program(GLSLANG NAMES glslangValidator glslang REQUIRED)
+if(NOT APPLE)
+  find_program(GLSLANG glslangValidator REQUIRED)
+endif()
 # Sources are found by folder, so adding a file never touches this one.
 file(GLOB SHARED CONFIGURE_DEPENDS shaders/*.glsl)
 file(GLOB SHADERS RELATIVE ${CMAKE_SOURCE_DIR}/shaders CONFIGURE_DEPENDS shaders/*.vert shaders/*.frag shaders/*.comp)
@@ -148,45 +150,43 @@ install(TARGETS ${PROGRAMS} DESTINATION .)
 # The same game drawn through WebGPU (docs/webgpu.md): out/ww2-webgpu, with WW2_WEBGPU=1 tools/dev/build. Dawn stands in for the browser.
 option(WW2_WEBGPU "also build the game for WebGPU" ${APPLE})
 if(WW2_WEBGPU)
-  if(APPLE)
-    include(tools/mac/dawn.cmake)               # DAWN and DAWN_LIB, fetched
-  else()
-    set(DAWN "/home/bryan/ww2-data/web/dawn-20261218" CACHE PATH "Dawn's release, unpacked")
-    set(DAWN_LIB ${DAWN}/lib64/libwebgpu_dawn.a)
-  endif()
-  file(GLOB TINT ${DAWN}/lib*/libtint*.a)
-  add_executable(wgsl tools/webgpu/wgsl.cpp)
-  target_compile_definitions(wgsl PRIVATE NDEBUG DAWN_HAVE_UTILS_BUILD_CONFIG TINT_BUILD_SPV_READER=1 TINT_BUILD_WGSL_WRITER=1)
-  target_compile_options(wgsl PRIVATE -w -fno-rtti)
-  target_include_directories(wgsl SYSTEM PRIVATE ${DAWN}/include ${DAWN}/include/src ${DAWN}/include/src/tint)
+  include(tools/webgpu/dawn.cmake)              # DAWN and DAWN_LIB
   find_package(Threads REQUIRED)
-  if(APPLE)                                     # its linker looks through all libraries as often as it needs
-    target_link_libraries(wgsl PRIVATE ${TINT} ${DAWN_LIB})
-    target_link_options(wgsl PRIVATE -Wl,-w)    # Tint is built for newer systems than the game: it runs here only
+  set(WW2_WGSL "" CACHE PATH "the shaders as WGSL, wgsl_h/ of another build of the same commit")
+  if(WW2_WGSL)
+    set(WGSL ${WW2_WGSL})
+    file(GLOB WGSL_H ${WGSL}/*.h)
+  elseif(APPLE)
+    message(FATAL_ERROR "Tint for Macs cannot read SPIR-V: the shaders have to be made on Linux, cmake --build BUILD --target wgsl_headers with -DWW2_WEBGPU=ON, and given as -DWW2_WGSL=FOLDER (docs/ports.md)")
   else()
+    file(GLOB TINT ${DAWN}/lib64/libtint*.a)
+    add_executable(wgsl tools/webgpu/wgsl.cpp)
+    target_compile_definitions(wgsl PRIVATE NDEBUG DAWN_HAVE_UTILS_BUILD_CONFIG TINT_BUILD_SPV_READER=1 TINT_BUILD_WGSL_WRITER=1)
+    target_compile_options(wgsl PRIVATE -w -fno-rtti)
+    target_include_directories(wgsl SYSTEM PRIVATE ${DAWN}/include ${DAWN}/include/src ${DAWN}/include/src/tint)
     target_link_libraries(wgsl PRIVATE -Wl,--start-group ${TINT} ${DAWN_LIB} -Wl,--end-group Threads::Threads ${CMAKE_DL_LIBS})
+    set(WGSL ${CMAKE_BINARY_DIR}/wgsl_h)
+    file(MAKE_DIRECTORY ${WGSL})
+    function(to_wgsl name file)                   # GLSL to SPIR-V as above but with WEB, then Tint
+      if(file MATCHES "\\.vert$")
+        list(APPEND ARGN -DVERTEX)
+      endif()
+      add_custom_command(OUTPUT ${WGSL}/${name}.h
+        COMMAND ${GLSLANG} -V --quiet --target-env vulkan1.1 -DWEB ${ARGN} -I${CMAKE_SOURCE_DIR}/shaders -o ${WGSL}/${name}.spv ${CMAKE_SOURCE_DIR}/shaders/${file}
+        COMMAND wgsl ${WGSL}/${name}.spv ${WGSL}/${name}.h ${name} ${WGSL}/${name}.wgsl
+        DEPENDS shaders/${file} ${SHARED} wgsl VERBATIM)
+    endfunction()
+    foreach(s ${SHADERS})
+      string(REPLACE "." "_" n ${s})
+      to_wgsl(${n} ${s})
+      list(APPEND WGSL_H ${WGSL}/${n}.h)
+    endforeach()
+    foreach(s terrain terrain_dug things)
+      to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
+      list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
+    endforeach()
+    add_custom_target(wgsl_headers DEPENDS ${WGSL_H})              # all that the browser's build takes from this one
   endif()
-  set(WGSL ${CMAKE_BINARY_DIR}/wgsl_h)
-  file(MAKE_DIRECTORY ${WGSL})
-  function(to_wgsl name file)                   # GLSL to SPIR-V as above but with WEB, then Tint
-    if(file MATCHES "\\.vert$")
-      list(APPEND ARGN -DVERTEX)
-    endif()
-    add_custom_command(OUTPUT ${WGSL}/${name}.h
-      COMMAND ${GLSLANG} -V --quiet --target-env vulkan1.1 -DWEB ${ARGN} -I${CMAKE_SOURCE_DIR}/shaders -o ${WGSL}/${name}.spv ${CMAKE_SOURCE_DIR}/shaders/${file}
-      COMMAND wgsl ${WGSL}/${name}.spv ${WGSL}/${name}.h ${name} ${WGSL}/${name}.wgsl
-      DEPENDS shaders/${file} ${SHARED} wgsl VERBATIM)
-  endfunction()
-  foreach(s ${SHADERS})
-    string(REPLACE "." "_" n ${s})
-    to_wgsl(${n} ${s})
-    list(APPEND WGSL_H ${WGSL}/${n}.h)
-  endforeach()
-  foreach(s terrain terrain_dug things)
-    to_wgsl(${s}_shadow ${s}.vert -DSHADOW)
-    list(APPEND WGSL_H ${WGSL}/${s}_shadow.h)
-  endforeach()
-  add_custom_target(wgsl_headers DEPENDS ${WGSL_H})              # all that the browser's build takes from this one
   file(GLOB WEBGPU CONFIGURE_DEPENDS src/render/webgpu/*.cpp)
   add_executable(ww2-webgpu ${APP} ${WEBGPU} ${WGSL_H})
   target_include_directories(ww2-webgpu PRIVATE src ${WGSL} ${stb_SOURCE_DIR})

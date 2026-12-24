@@ -58,7 +58,7 @@ const Emblem kAll[] = {
     {"Peru", Upright, kScarlet, kWhite, kScarlet},
     {"Colombia", Lying, kGold, kNavy, kScarlet},
     {"Bolivia", Lying, kScarlet, kGold, kGreen},
-    {"Canada", Plain, kScarlet, 0, 0, kLeaves, kGreen, 0.96f, 0.02f},       // the Red Ensign, and on silver the three green leaves of the arms of 1921
+    {"Canada", Plain, kScarlet, 0, 0, kLeaves, kGreen, 1.18f, 0.02f},       // the Red Ensign, and on silver the three green leaves of the arms of 1921
     {"Australia", Plain, kNavy, 0, 0},                          // the star of the Commonwealth and the Southern Cross, below
     {"New Zealand", Plain, kNavy, 0, 0},                        // its four stars, red on white
     {"British India", Plain, rgb(0x35588a), 0, 0, kSunStar, kGold, 1.30f, 0},          // the Star of India on the Viceroy's blue

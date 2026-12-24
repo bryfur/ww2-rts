@@ -325,6 +325,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
+    if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
@@ -1091,7 +1092,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
+        if (n.afar ? n.afar == 2 || (n.weight >= 1 && (!war || dist > 2.6e6)) : n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - head - 14 * s, wide = r.x1 - 12 * s - rule - 8 * s;

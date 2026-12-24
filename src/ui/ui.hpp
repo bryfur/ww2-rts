@@ -755,7 +755,7 @@ private:
     std::vector<app::SeaLane> seaLanes_;
     std::vector<app::SeaConvoy> seaConvoys_;
     std::vector<app::FleetIdea> seaIdeas_;
-    std::map<std::string, int> notNow_;                         // ideas he has put off, and when
+    std::map<std::string, int> notNow_, noes_;                  // ideas he has put off, and when; how often each
     std::vector<std::pair<Spot, bool>> sunkAt_;                 // merchant ships of the last days; whether it was one of our side
 
     // air.cpp: the air force: its commands, their orders, and where they fly
@@ -1169,6 +1169,8 @@ private:
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
     app::Paper westPaper(app::Game&);
+    bool westOpen(const app::Game&) const, westAgain(const app::Game&) const;        // whether there is still anything to ask; he left it for the spring, and it is spring, or he asks for it
+    bool westWant_ = false;                                    // he has: it opens as soon as it is written
     int westFrom_ = -1;                                        // the hour the paper first lay there; saved
     int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
@@ -1184,7 +1186,7 @@ private:
     std::map<std::string, int> put_;                           // seen: 1 heard of, 2 told that it is due
     int wroteAt_ = -1;                                         // the hour
     int choice_ = -1;                                          // the answer pointed at
-    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
+    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers; and with a day added: put off again on that day
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);

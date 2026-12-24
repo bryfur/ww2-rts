@@ -402,6 +402,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     }
 
     // Towns of more than 40,000 people today. Where the size in 1939 matters it is set in data/campaign/cities.tsv.
+    std::vector<const std::remove_reference_t<decltype(world.places[0])>*> towns;
     for (auto& p : world.places) {
         if (p.people < 40000 && !p.capital) continue;
         int c = g->cellAt(p.x, p.y);
@@ -418,7 +419,10 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         if (p.owner && g->home[size_t(c)] != p.owner) for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->home[size_t(o)] == p.owner) { g->home[size_t(c)] = p.owner; break; }
         g->city[size_t(c)] = int16_t(g->cities.size());
         // The map gives every place within 4 km of a town that town's people (people39 in tools/map/vectors.py): Ougrée has as many as Liège to the last man. The greater name comes first in the list.
-        const bool twin = std::any_of(g->cities.begin(), g->cities.end(), [&](const City& o) { return !o.suburb && o.people == int(p.people / 1000) && g->apart(o.cell, c) <= 1; });
+        // Not always to the last man, for the town itself may have its number from another table: "Cut off the enemy at Amby" was Maastricht.
+        const bool twin = std::any_of(g->cities.begin(), g->cities.end(), [&](const City& o) { return !o.suburb && o.people == int(p.people / 1000) && g->apart(o.cell, c) <= 1; })
+            || std::any_of(towns.begin(), towns.end(), [&](const auto* o) { return std::hypot(o->x - p.x, o->y - p.y) < 4200 && std::abs(int64_t(o->people) - int64_t(p.people)) * 10 <= int64_t(o->people); });
+        if (!twin) towns.push_back(&p);
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
         g->cities.back().suburb = twin;
     }

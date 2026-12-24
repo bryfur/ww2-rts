@@ -272,6 +272,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
             side.strong += n.strength(q), side.fit += n.fit(q);
             std::map<Kind, int> kinds;
             for (int i : q.ships) if (n.ships[size_t(i)].fit()) ++kinds[n.ships[size_t(i)].kind], (friendly ? mine : foes).insert(i);
+            if (q.ships.size() == 1 && n.ships[size_t(q.ships[0])].name == q.name) kinds.clear();       // a ship that sails alone is named already: "Schlesien, Schlesien"
             for (auto& [kind, m] : kinds) side.ships += (side.ships.empty() ? "" : ", ") + (q.ships.size() == 1 || (m == 1 && kind <= Kind::Cruiser) ? n.ships[size_t(q.ships[0])].name : many(m, kind));
             if (q.nation == g.nation) f.ours = true, f.squadrons.push_back(k);
         }

@@ -11,7 +11,7 @@ stock.avgas	170	kt	ours	low	How the oil in store divides is ours: 4,500 kt in 19
 stock.petrol	560	kt	ours	low	
 stock.diesel	620	kt	ours	low	
 stock.fueloil	5650	kt	ours	low	
-stock.grain	9000	kt	ours	low	Rice and barley on the farms and in the storehouses, some weeks after the harvest and before it
+stock.grain	10800	kt	ours	low	Rice and barley on the farms and in the storehouses, some weeks after the harvest and before it
 shells.small	26	kt	ours	low	Shells: 110 and 190 kt of the army (ours, before the 250 of January 1941), and the navy's bombs
 shells.light	82	kt	ours	low	
 shells.heavy	58	kt	ours	low	
@@ -20,22 +20,22 @@ shells.flak	11	kt	ours	low
 shells.bombs	26	kt	ours	low	
 capacity.mines	4420	kt	JP_USSBS36	medium	41,803 kt in the year 1936, 52,409 in 1939
 capacity.oremines	46	kt	ours	low	Iron in the ore: 620 kt of ore a year in 1936, 840 in 1939
-capacity.steelworks	660	kt	JP_USSBS36	medium	6,153 kt a year of open hearths in 1937, 600 of electric furnaces; what they reached is less
+capacity.steelworks	690	kt	JP_USSBS36	medium	6,153 kt a year of open hearths in 1937, 600 of electric furnaces; what they reached is less
 capacity.synthetic	11	kt	ours	low	Fushun shale is Manchuria's and comes by a route
 capacity.refinery	36	kt	ours	low	Own crude alone: 350 kt a year. What is refined of crude from abroad comes in as products, by the routes
 capacity.buna	0.01	kt	ours	low	None yet
 capacity.smelters	2.5	kt	JP_USSBS36	medium	5,707 t in the year 1936, 29,559 in 1939, 71,740 in 1941
 capacity.powder	5.2	kt	ours	low	
-floor.ammo	40	MRM	ours	low	From what was made, as all floors here
-floor.guns	21	MRM	ours	low	
-floor.tanks	5	MRM	ours	low	
+floor.ammo	34	MRM	ours	low	From what was made, as all floors here
+floor.guns	11	MRM	ours	low	
+floor.tanks	3.3	MRM	ours	low	
 floor.trucks	21	MRM	ours	low	Every lorry of the country, not the army's alone
 floor.planes	56	MRM	ours	low	
 floor.ships	52	MRM	ours	low	
 floor.rail	11	MRM	ours	low	
 floor.civil	180	MRM	ours	low	
 men.farm	5900	thousand	WP_JPCENSUS	medium	Census of 1930: 14.1 million on farms, 7.5 of them women; how men and women divide by branch is ours, here and below
-men.base	860	thousand	ours	low	Mines, iron, chemicals and power
+men.base	1010	thousand	ours	low	Mines, iron, chemicals and power
 men.arms	1850	thousand	ours	low	Metal, machines, ships, aircraft, instruments
 men.build	1000	thousand	ours	low	
 men.transport	1200	thousand	ours	low	
@@ -52,7 +52,7 @@ foreign.arms	80		ours	low	Ironworks
 foreign.build	260		ours	low	Dams, harbours, airfields
 foreign.transport	20		ours	low	
 foreign.civil	0		ours	low	
-service.army	230	thousand	ours	low	The classes with the colours and the career soldiers; who was called back for China is in the rows recall: 240 thousand together in 1936, 1,249 in 1939 (data/world/army_sums.tsv)
+service.army	555	thousand	ours	low	The classes with the colours and the career soldiers; who was called back for China is in the rows recall: 240 thousand together in 1936, 1,249 in 1939 (data/world/army_sums.tsv)
 service.air	60	thousand	ours	low	The army's airmen, counted here apart from it
 service.navy	180	thousand	memory	medium	
 rm_per_worker	200		ours	low	Small workshops, old machines, many hands, long days
@@ -60,7 +60,7 @@ shell_price	3300		borrowed	low	As in Germany
 powder_per_shell	260		borrowed	low	As in Germany
 copper_home	8.8	kt	memory	medium	Ashio, Besshi, Hitachi
 copper_civil	8	kt	ours	low	
-rubber_civil	2	kt	ours	low	
+rubber_civil	1.2	kt	ours	low	
 ore_per_steel	900		ours	low	Iron in ore, scrap and pig iron bought or dug, over steel made; the rest is scrap of the works' own
 lean_ore	1000		ours	low	Everybody's
 lean_loss	600		borrowed	low	As in Germany
@@ -77,7 +77,7 @@ refinery_diesel	230		ours	low
 refinery_fueloil	430		ours	low	
 mines_own_coal	60		ours	low	
 coal_railway	400	kt	ours	low	
-coal_power	2300	kt	ours	low	Industry, gas, bunkers of ships, cement, and power where the rivers do not give it
+coal_power	2620	kt	ours	low	Industry, gas, bunkers of ships, cement, and power where the rivers do not give it
 coal_homes	280	kt	ours	low	Most hearths burn charcoal and wood
 coal_export	141	kt	JP_USSBS36	medium	1,988 kt in 1936, 1,689 in 1939
 coal_per_steel	1350		ours	low	
@@ -169,11 +169,11 @@ petrol_home_army	6	kt	ours	low
 diesel_home_army	3	kt	ours	low	
 petrol_air_force	3	kt	ours	low	
 avgas_training	12	kt	ours	low	
-fueloil_navy	95	kt	ours	low	Some 750 kt in a year of peace, more than a million from 1938 on
+fueloil_navy	145	kt	ours	low	More than a million tonnes a year, exercises and what is lost by evaporation with them
 diesel_navy	10	kt	ours	low	
 petrol_civil	42	kt	ours	low	On tickets since May 1938
 diesel_civil	42	kt	ours	low	Fishing boats and ships
-fueloil_civil	90	kt	ours	low	
+fueloil_civil	185	kt	ours	low	
 avgas_per_sortie	1100		borrowed	low	As in Germany
 sorties_per_plane	500		borrowed	low	As in Germany
 squadrons_fighters	760		ours	low	
@@ -216,14 +216,14 @@ swap_oil	60		ours	low
 swap_metals	150		ours	low	
 swap_rubber	0		ours	low	
 swap_rest	400		ours	low	
-class_serving	330	thousand	ours	low	Of 630 thousand who are looked at: a sixth taken in 1935, half in 1938
+class_serving	420	thousand	ours	low	Of 630 thousand who are looked at: a sixth taken in 1935, half in 1938
 class_age	11		ours	low	Two years with the colours
 exchange	460	MRM	BMS41	medium	425 million dollars of gold at the end of 1935; in September 1939 164 and, ours, what lay in New York
 exchange_kept	300	MRM	ours	low	What the Bank of Japan will not touch
-abroad_metals	26	MRM	ours	low	Tin, lead, zinc, nickel, manganese
-abroad_food	18	MRM	ours	low	Sugar, soya, salt
-abroad_fibres	48	MRM	ours	low	Cotton for 850 million yen in 1936, for 460 in 1939; wool, pulp
-abroad_rest	62	MRM	ours	low	Machines, timber, phosphates
+abroad_metals	20	MRM	ours	low	Tin, lead, zinc, nickel, manganese
+abroad_food	11	MRM	ours	low	Sugar, soya, salt
+abroad_fibres	38	MRM	ours	low	Cotton for 850 million yen in 1936, for 460 in 1939; wool, pulp
+abroad_rest	46	MRM	ours	low	Machines, timber, phosphates
 abroad_grows	100		ours	low	
 soldier_costs	170		ours	low	So that the forces cost what the budgets say
 fort_costs	400		ours	low	
@@ -272,6 +272,7 @@ hoard_fueloil	30		ours	low	Months of use that are laid by: the navy fills its ta
 trucks_home	40		ours	low	Little of the country moves by lorry
 gold_from	0		ours	low	The yen bloc and the rest of the world are two purses
 trains_usual	10		ours	low	
+from_land	25	thousand	ours	low	Second sons and daughters go to the towns: 14.1 million on farms in 1930, 13.8 in 1940, while the villages had more children than land
 war.trains_usual	80		ours	low	
 by_region	1		ours	low	
 fit_until	194201		ours	low	How far out/economy --fit follows the lists

@@ -293,6 +293,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     d.layer = uint32_t(s), d.parent = uint32_t(parent < 0 ? s : parent);
     d.parentOffset[0] = 0.5f * float(x & 1), d.parentOffset[1] = 0.5f * float(y & 1);
     d.fade = fade, d.level = uint32_t(level);
+    if (level > 7) if (const auto* c = world_->cityLook(world_->left + (x + 0.5) * size, kY0 + (y + 0.5) * size, size / 2); c && c->slate) d.roofs[0] = c->tile | c->share << 24, d.roofs[1] = c->slate, d.roofs[2] = c->wall, d.roofs[3] = 1;
     drawn_.push_back(d);
 }
 
@@ -646,7 +647,7 @@ void Terrain::dig(const Camera& cam) {
     }
     for (int l = 0; l < physics::Earth::kLevels; ++l) {
         float* e = frame.earth[l];
-        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
+        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.empty(l) ? 0 : earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
     }
     cut_.clear();
     for (auto& s : squares_) s.clear();

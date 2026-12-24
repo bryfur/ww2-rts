@@ -934,6 +934,8 @@ void States::matters() {
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
     if (last_.side[player].beaten) return;
+    // A war that is resolved this morning begins before the next dawn, and nobody writes about it today: Paris would be lost in a fortnight, said the Air Marshal, and not a shot had been fired.
+    for (auto& a : out_) if (a.what == What::War && a.day == today) return;
     // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
     bool claims = false;
     for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage >= Talks && c.stage < Fighting && c.claimant == player && !(data->far(player) && data->questions[q].limited == 1 && data->questions[q].form == Question::March)) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours. A hill on a border that some division has taken by itself is no such demand
@@ -1285,10 +1287,12 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     return t;
 }
 std::string States::words(int p, const Speech& t) const {
-    if (p != player) return The(p) + t.does + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
+    // What follows is why it does no more than that: "The United States protests: its own land is not at stake" gave the reason for the wrong half.
+    const std::string more = t.does == " protests" && !t.why.empty() ? p != player ? " and does no more" : " and do no more" : "";
+    if (p != player) return The(p) + t.does + more + (t.why.empty() ? "" : ": " + phrase::reasons(t.why)) + ".";
     std::vector<std::string> why;
     for (auto& w : t.why) why.push_back(phrase::our(w));
-    return "We" + phrase::ours(t.does) + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
+    return "We" + phrase::ours(t.does) + more + (why.empty() ? "" : ": " + phrase::reasons(why)) + ".";
 }
 static std::string points(int tenths) { const int a = std::abs(tenths); return std::string(tenths < 0 ? "-" : "") + std::to_string(a / 10) + (a % 10 ? "." + std::to_string(a % 10) : ""); }
 std::string States::why(int p, int q) const {

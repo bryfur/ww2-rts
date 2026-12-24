@@ -44,7 +44,7 @@ act	hokushin	2		wait 45;alarm SU 1
 1937-Q2	Bombers or fighters	3		drill 15;study octane 150;gold -10;pace JP -4 for 6		
 1937-Q3	Whom to send to China	1	war:JP-CN			
 1937-Q3	Whom to send to China	2		afield strikes 125 for 240d;firm CN -2;alarm SU -4;pace SU -3 for 4;will 1;urge khasan -10		
-1937-Q3	Whom to send to China	3		afield called 40 for 270d;afield strikes 60 for 270d;alarm US -2;alarm GB -2;will -2;gold 20;firm CN 2		
+1937-Q3	Whom to send to China	3		afield called 40 for 270d;afield strikes 70 for 270d;alarm US -2;alarm GB -2;will -2;gold 20;firm CN 2		
 1937-Q4	Imperial General Headquarters	1	war:JP-CN			
 1937-Q4	Imperial General Headquarters	2		staff 104 for 3;favour CN 4 let its Prime Minister hear of the war;urge peacetalks -10;will -1		
 1937-Q4	Imperial General Headquarters	3		staff 107 for 8;alarm US -1;afield strikes 90 for 180d		
@@ -53,7 +53,7 @@ act	hokushin	2		wait 45;alarm SU 1
 1938-Q1	The law for mobilisation	3		will 3;pace JP -12 for 8;gold -30;alarm US -1;dial floor.guns 85% for 8;dial steel.civil 115% for 8		
 1938-Q2	Hankow, or enough	1	war:JP-CN,losing:CN,!wuhanfalls			
 1938-Q2	Hankow, or enough	2		afield halt for 180d;afield called 60 for 360d;gold 30;alarm US -3;alarm GB -3;firm CN 2;favour CN 5 stopped before Hankow;will -2		
-1938-Q2	Hankow, or enough	3		afield strikes 65 for 270d;gold 10;firm CN 1		
+1938-Q2	Hankow, or enough	3		afield strikes 78 for 270d;gold 10;firm CN 1		
 1938-Q3	A hill in Korea's corner	1	tried:khasan			
 1938-Q3	A hill in Korea's corner	2		alarm SU -5;urge khalkhin -14;rest khasan;staff 103 for 2;will -2		
 1938-Q3	A hill in Korea's corner	3		alarm SU 8;pace SU 6 for 4;urge khalkhin 10;gold -8;will 1		

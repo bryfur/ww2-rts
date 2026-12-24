@@ -170,7 +170,7 @@ struct Desk {
         case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
         case E::Urge: {
             const auto& a = d.acts[size_t(e.a)];
-            if (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
+            if (a.power != me || (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark)) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
             else t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
             break;
         }
@@ -451,13 +451,18 @@ static Dispatch sending(const Campaign& c, const Overseas& f, const Campaign::We
     int sails = 0;
     s.way = "They sail as soon as there are ships and depots";
     if (unit >= 0 && f.place >= 0) if (const auto r = c.considerVoyage(unit, f.quay >= 0 ? f.quay : f.place, true); r.to >= 0) {
-        s.way = "They go by way of " + c.sea.book->ports[size_t(r.to)].name;
+        s.way = "They go by way of " + english(c.sea.book->ports[size_t(r.to)].name);
         if (r.lands) sails = (r.lands + 23) / 24, s.way += ", and the first is ashore about " + std::to_string(sails) + " days after its order";
         s.way += ". " + (r.men ? "The admirals expect to lose " + std::to_string(r.men) + " men in a thousand on the way" : std::string("The admirals expect no losses on the way"));
     }
     if (!f.begun()) s.way += ". The depots have to be set up first, so the first division sails in about two weeks";
     for (size_t i = 0; i < s.names.size(); ++i) s.ashore.push_back(std::max({c.hour / 24, ready[i], c.depotDay(f, w, int(i) + 1)}) + std::max(6, sails) + 2);
     return s;
+}
+// "It takes 0 division to hold it, and 0 are there": Luxembourg.
+static std::string garrison(int need, int there) {
+    if (!need) return there ? "It would stay quiet without the divisions that are there." : "It takes no division to hold it as things are.";
+    return "It takes " + (need == 1 ? std::string("one division") : std::to_string(need) + " divisions") + " to hold it as things are, and " + (!there ? "none is" : there == 1 ? std::string("one is") : std::to_string(there) + " are") + " there.";
 }
 // An ally over the sea asks for divisions: allies.cpp. Nothing goes without his word.
 static Memo plea(const Campaign& c, const Overseas& f) {
@@ -469,9 +474,10 @@ static Memo plea(const Campaign& c, const Overseas& f) {
     m.placed = f.place >= 0;
     if (m.placed) m.x = c.ground->mapX(f.place), m.y = c.ground->mapY(f.place);
     const Dispatch go = sending(c, f, w, f.wants);
-    m.text = std::string(w.pressed ? "The front in " + land + " is broken, and " + him + " asks for every division we can send." : him + " asks us to send troops to fight beside its own.") + (w.there >= 10 ? " " + std::to_string(w.there / 10) + " of our divisions are there already." : " None of ours is there yet.");
+    m.text = std::string(w.pressed ? "The front in " + land + " is broken, and " + him + " asks for every division we can send." : him + " asks us to send troops to fight beside its own.") + (w.there >= 20 ? " " + std::to_string(w.there / 10) + " of our divisions are there already." : w.there >= 10 ? " One of our divisions is there already." : w.coming > 0 ? " The first of ours are on their way." : " None of ours is there yet.");
     m.text += "\n" + go.who;
-    m.answers = {{go.names.size() == 1 ? "Send it" : "Send them", go.way + ". They will hold part of the front there and stay under your command."}, {"Not now", "Nobody sails. " + him + " will ask again in two months, or when its front breaks."}};
+    const bool one = go.names.size() == 1;
+    m.answers = {{one ? "Send it" : "Send them", (one ? phrase::swapped(phrase::swapped(go.way, "They go ", "It goes "), "the first is ashore", "is ashore") : go.way) + (one ? ". It will hold part of the front there and stay under your command." : ". They will hold part of the front there and stay under your command.")}, {"Not now", "Nobody sails. " + him + " will ask again in two months, or when its front breaks."}};
     return m;
 }
 
@@ -520,7 +526,7 @@ std::vector<Memo> memos(const Campaign& c) {
         // It is asked when a fifth of the land is ours: its army may still be fighting.
         const uint8_t his = h.of >= 0 ? c.cabinets.nation[size_t(h.of)] : uint8_t(0);
         const bool fights = his && !c.nations[his].fallen && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == his && u.inField() && u.cell >= 0 && c.law[size_t(u.cell)] == his; });
-        m.text = "Our troops hold " + std::string(fights ? "part of " : "") + (h.of >= 0 ? land : std::string("the country")) + (fights ? ", and its army still fights. " : ". ") + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live " + (fights ? "in the country. " : "there. ") : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
+        m.text = "Our troops hold " + std::string(fights ? "part of " : "") + (h.of >= 0 ? land : std::string("the country")) + (fights ? ", and its army still fights. " : ". ") + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live " + (fights ? "in the country. " : "there. ") : std::string()) + garrison((h.need + 9) / 10, h.there / 10);
         m.text += "\nHow many will be needed in a year depends on what is done there, on the war, and on who governs.";
         m.answers = {{"The army", "Orders are carried out, and nobody has to be found for it. The works stand still oftener."},
                      {"A commissioner of ours", "He answers to us alone. More comes out of the works, and more people will hate him than an army that is only there."},
@@ -833,20 +839,22 @@ std::vector<Could> could(const Campaign& c) {
             out.push_back(std::move(x));
         }
     }
+    // By the name of the land: one that fights beside us and has no government among those that decide is no power, and asking for its name as one ended the program on the day Italy went to war.
+    auto landOf = [&](uint8_t n) { const std::string& s = c.nations[n].name; return s.starts_with("United ") || s.starts_with("Soviet ") || s == "Netherlands" ? "the " + s : s; };
     // And ours to an ally over the sea, before he has asked: how many, and when, is for the player to say.
     for (int n = 1; n < c.here(); ++n) if (Overseas to; const int most = c.maySend(uint8_t(n), &to)) {
         const auto w = c.weighAlly(c.player, uint8_t(n));
         const Dispatch go = sending(c, to, w, std::min(most, 2));
         Could x;
         x.id = "send:" + std::to_string(n), x.days = go.ashore.empty() ? 14 : std::max(1, go.ashore[0] - c.hour / 24);
-        x.title = "Send divisions to " + k.the(c.cabinets.power[n]);
+        x.title = "Send divisions to " + landOf(uint8_t(n));
         x.text = (w.there >= 10 ? std::to_string(w.there / 10) + " of our divisions are there already. " : std::string("None of our divisions is there yet. ")) + std::to_string(most) + (most == 1 ? " trained division could go." : " trained divisions could go.") + " " + go.way + ".";
         x.price = "You say how many go, and under whose command.";
         out.push_back(std::move(x));
     }
     for (auto& f : c.overseas) if (f.nation == c.player && f.begun() && !f.over && !c.nations[f.host].fallen && !c.maySend(f.host)) {
         Could x;                                                // they are under way: how it stands, and how many more
-        x.id = "send:" + std::to_string(int(f.host)), x.days = 1, x.title = "Our divisions for " + k.the(c.cabinets.power[f.host]);
+        x.id = "send:" + std::to_string(int(f.host)), x.days = 1, x.title = "Our divisions for " + landOf(f.host);
         x.text = f.agreed ? std::to_string(f.agreed) + (f.agreed == 1 ? " has" : " have") + " still to sail." : "All that were promised have sailed.", x.price = "Who is there, who is on the way, and how many more go.";
         out.push_back(std::move(x));
     }

@@ -12,7 +12,9 @@ struct Memo {
     std::string from, place, sign;                              // who writes, if it is not his own government; of a letter about a place its name, and what is drawn there while it lies open: train, pit, bread
     int32_t due = 0;                                            // hour from which the standing answer holds
     int standing = 0;                                           // what the Chancellery does without him
-    struct Answer { std::string word, price; };
+    struct Sign { std::string text, country, hint; bool good = true; };          // what an answer does, as short as it goes: "+60,000 t wheat"; with the country it is about, and the whole sentence
+    struct Answer { std::string word, price; std::vector<Sign> signs; };
+    std::vector<Sign> stands;                                   // how we stand on that day in what the letter is about: bread, petrol, divisions
     bool quiet = false;                                         // he has begun it himself: it waits in the tray until its day, and stops no clock
     bool calm = false;                                          // it can wait a day: it is announced, and does not hold the clock
     bool waits = false;                                         // it rings, and lies in the tray: it is not for him to stop everything for

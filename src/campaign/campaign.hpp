@@ -1288,7 +1288,7 @@ private:
     Survey survey(uint8_t nation) const;
     double holds(const Survey& v, const Survey::Place& p, int from = -1, double less = 0) const;
     struct Move { Piece who; int32_t to = -1; bool urgent = false; };                // to -1: none
-    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut) const, relief(uint8_t nation, bool all) const;
+    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut, const std::vector<int32_t>& net) const, relief(uint8_t nation, bool all) const;
     int carry(uint8_t nation, bool broken, bool all, std::vector<Counsel::Named>* named = nullptr);       // divisions that went; named: who, and where to
     void dispatch();                                            // of those he has said yes to, as many as the trains take today
     void counsels(bool broken);

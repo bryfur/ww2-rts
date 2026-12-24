@@ -1,28 +1,29 @@
 # start: --front
-# What stands where and why: "Fronts" on the page of our own country and of an ally, by the book of the supreme commands (supreme.cpp). As France in October 1939.
+# What stands where and why: "Fronts" on the page of our own country and of an ally, by the book of the supreme commands (supreme.cpp). As France, three weeks into the war.
 wait 1
 click @menu:New_war
 click @choose:FR
 click @choose:begin
-expect begins as
-wait 2
-try @read:away
-key 4
-key space
-until 340:00 later
-key space
-wait 0.3
-try @decide:later
+expect begins as France, 1939
+wait 1
 try @read:away
 wait 0.3
+try @tonight:away
+wait 0.3
+days 500:00
+try @could:away
+try @aims:away
+try @pool:later
+try @fight:later
+wait 0.5
 click @countries
 wait 1
 click @country:France
 expect country France
 wait 1
 shot fronts1
-mousemove @land:page
-wheel -8
+mousemove 1050 400
+wheel -6
 wait 0.5
 shot fronts2
 click @country:United_Kingdom

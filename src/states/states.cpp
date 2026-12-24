@@ -18,10 +18,10 @@ constexpr int kDaily[111] = {
     354, 432, 527, 644, 786, 959, 1170, 1428, 1742, 2124, 2589, 3156, 3844, 4679, 5691, 6917, 8398, 10183, 12329, 14900, 17969, 21617, 25929, 30998, 36913, 43765, 51634, 60585, 70667, 81899,
     94276, 107760, 122283, 137752, 154054, 171061, 188638, 206648, 224962, 243458, 262026, 280571, 299010, 317275, 335309, 353067, 370513, 387621, 404371, 420748, 436744, 452354, 467576, 482410, 496859, 510928, 524621, 537945, 550908, 563516,
     575777, 587700, 599292, 610562, 621518, 632168, 642521, 652583, 662364, 671870, 681109, 690088, 698815, 707297, 715540, 723552, 731338, 738904, 746258, 753405, 760351};
-// What its supreme command answers ("can we?", View::can) weighs so much. All ours. Of its army that fights already on other fronts: from an eighth on, 40 points when all of it does. Of the summer that is
+// What its supreme command answers ("can we?", View::can) weighs so much. All ours. Of its army that fights already on other fronts: from an eighth on, 40 points when three fifths of it do. Of the summer that is
 // missing when the campaign takes longer than what is left once the troops stand there: a point for each hundredth, 30 at most.
-constexpr int kBusy = 125, kBusyMost = 400, kLateMost = 300;
-int busy(int bound) { return std::max(0, bound - kBusy) * kBusyMost / (1000 - kBusy); }
+constexpr int kBusy = 125, kBusyAll = 600, kBusyMost = 400, kLateMost = 300;
+int busy(int bound) { return std::clamp(bound - kBusy, 0, kBusyAll - kBusy) * kBusyMost / (kBusyAll - kBusy); }
 constexpr int kLess[71] = {
     1000000, 904837, 818731, 740818, 670320, 606531, 548812, 496585, 449329, 406570, 367879, 332871, 301194, 272532, 246597, 223130, 201897, 182684, 165299, 149569, 135335, 122456, 110803, 100259, 90718, 82085, 74274, 67206, 60810, 55023,
     49787, 45049, 40762, 36883, 33373, 30197, 27324, 24724, 22371, 20242, 18316, 16573, 14996, 13569, 12277, 11109, 10052, 9095, 8230, 7447, 6738, 6097, 5517, 4992, 4517, 4087, 3698, 3346, 3028, 2739,

@@ -256,7 +256,29 @@ int main(int argc, char** argv) {
         for (int h = 0; h < 60; ++h) a.step();
         const auto bytes = a.save();
         check(b.load(bytes) && b.hash() == a.hash(), "a war is saved and read again: bytes", double(bytes.size()));
-        for (int h = 0; h < 40; ++h) a.step(), b.step();
+        for (int h = 0; h < 40; ++h) {
+            a.step(), b.step();
+            if (a.hash() == b.hash()) continue;                 // the hour it goes another way, and who does first
+            printf("      after %d hours, at %d o'clock\n", h + 1, a.hour % 24);
+            int said = 0;
+            for (size_t i = 0; i < a.units.size() && said < 6; ++i) {
+                const Unit &x = a.units[i], &y = b.units[i];
+                if (x.cell != y.cell || x.target != y.target || x.mission != y.mission || x.supply != y.supply || x.men != y.men || x.wait != y.wait || x.state != y.state || x.sent != y.sent || x.ammo != y.ammo || x.fatigue != y.fatigue)
+                    ++said, printf("      %s (%s): cell %d %d, target %d %d, mission %d %d, supply %d %d, men %d %d, wait %d %d, state %d %d, sent %d %d, ammo %d %d, fatigue %d %d\n", x.name.c_str(), a.nations[x.nation].name.c_str(), x.cell, y.cell, x.target, y.target, int(x.mission), int(y.mission), x.supply, y.supply, x.men, y.men, x.wait, y.wait, int(x.state), int(y.state), int(x.sent), int(y.sent), x.ammo, y.ammo, x.fatigue, y.fatigue);
+            }
+            auto differs = [](const auto& p, const auto& q) { size_t n = p.size() != q.size() ? 1 : 0; for (size_t i = 0; i < std::min(p.size(), q.size()); ++i) n += p[i] != q[i]; return n; };
+            printf("      owner %zu, track %zu, flow %zu, haul %zu, stock %zu, events %zu %zu, governments %d, sea %d, overseas %zu %zu\n", differs(a.owner, b.owner), differs(a.track, b.track), differs(a.flow, b.flow), differs(a.haul, b.haul), differs(a.stock, b.stock), a.events.size(), b.events.size(), int(a.cabinets.states.save() != b.cabinets.states.save()), int(a.sea.save() != b.sea.save()), a.overseas.size(), b.overseas.size());
+            printf("      squadrons %zu %zu, fleets %zu %zu\n", a.sea.squadrons.size(), b.sea.squadrons.size(), a.sea.fleets.size(), b.sea.fleets.size());
+            for (size_t i = 0; i < std::min(a.sea.squadrons.size(), b.sea.squadrons.size()); ++i) if (const auto &x = a.sea.squadrons[i], &y = b.sea.squadrons[i]; x.fleet != y.fleet) printf("      squadron %zu %s (%s): %zu ships %zu, port %d %d, home %d, fleet %d %d %s\n", i, x.name.c_str(), a.nations[x.nation].name.c_str(), x.ships.size(), y.ships.size(), x.port, y.port, x.home, x.fleet, y.fleet, x.fleet >= 0 ? a.sea.fleets[size_t(x.fleet)].name.c_str() : "-");
+            const auto p = a.save(), q = b.save();
+            size_t at = 0, n = 0;
+            while (at < p.size() && at < q.size() && p[at] == q[at]) ++at;
+            for (size_t i = 0; i < std::min(p.size(), q.size()); ++i) n += p[i] != q[i];
+            printf("      files: %zu and %zu bytes, the first other at %zu (%zu before the end), %zu others:", p.size(), q.size(), at, p.size() - at, n);
+            for (size_t i = at > 24 ? at - 24 : 0; i < std::min({p.size(), q.size(), at + 24}); ++i) printf(p[i] == q[i] ? " %d" : " [%d|%d]", p[i], q[i]);
+            printf("\n");
+            break;
+        }
         check(a.hash() == b.hash(), "    and goes on the same", 0);
         Campaign n = c;
         n.sky = nullptr, n.hour = calendar::dayOf(1940, 1, 20) * 24, n.weather();

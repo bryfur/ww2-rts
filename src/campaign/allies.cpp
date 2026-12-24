@@ -52,7 +52,9 @@ int Campaign::guest(const Unit& u) const {
     if (u.gone_() || u.state == State::OnShip || law[size_t(u.cell)] == u.nation) return -1;
     if (const int k = expedition(u.hq); k >= 0) return k;
     if (types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) return -1;
-    for (size_t k = 0; k < overseas.size(); ++k) if (const Overseas& f = overseas[k]; f.nation == u.nation && f.begun() && f.place >= 0 && ground->byLand(u.cell, f.place) && (seat(u.nation) < 0 || !ground->byLand(u.cell, seat(u.nation)))) return int(k);
+    // By land alone Alexandria hangs together with Calais, through Turkey: whoever stands in the desert is no guest of somebody in Europe. Three divisions in Egypt kept those at home from France.
+    auto far = [&](int a, int b) { return ground->south() && ground->desert[size_t(a)] != ground->desert[size_t(b)]; };
+    for (size_t k = 0; k < overseas.size(); ++k) if (const Overseas& f = overseas[k]; f.nation == u.nation && f.begun() && f.place >= 0 && ground->byLand(u.cell, f.place) && !far(u.cell, f.place) && (seat(u.nation) < 0 || !ground->byLand(u.cell, seat(u.nation)))) return int(k);
     return -1;
 }
 // What the depots over there carry after so many days, tenths of divisions.

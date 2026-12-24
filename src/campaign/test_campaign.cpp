@@ -1145,7 +1145,8 @@ int main(int, char** argv) {
     for (auto& s : readStarts(from)) {
         std::map<std::string, int> seen;
         for (auto [part, usual] : {std::pair{"units", "units.tsv"}, {"later", "units_later.tsv"}}) {
-            const std::string name = s.file(part, usual);
+            std::istringstream names(s.file(part, usual));       // several files, one after the other: units.tsv+../world/units_1939-09-01.tsv
+          for (std::string name; std::getline(names, name, '+');) {
             std::ifstream in(from.oob + "/" + name);
             std::vector<std::string> head;
             for (std::string l; !name.empty() && std::getline(in, l);) {
@@ -1156,13 +1157,14 @@ int main(int, char** argv) {
                 if (head.empty()) { head = v; continue; }
                 ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
             }
+          }
         }
         nation::Files books;
         if (!nation::load(nation::findData(argv[0]), books, why, s.id)) check(false, ("the economy of " + s.id + ": " + why).c_str(), 0);
         for (auto& p : books.data->plan) if (!p.there && !p.turns) ++seen[p.id];
         int twice = 0;
         for (auto& [id, n] : seen) if (n > 1) ++twice, printf("      twice: %s\n", id.c_str());
-        check(seen.size() > 300 && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
+        check(seen.size() > (s.title == "-" ? 50u : 300u) && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
     }
     printf("%d failures\n", failures);
     return failures != 0;

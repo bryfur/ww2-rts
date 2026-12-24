@@ -650,6 +650,7 @@ Without an order every group chooses its place and its work each morning, as bef
   Crews claim more than they did, by night three and a half times; photographs come when a scouting group reaches the town, on two days in five, and are right to a fifth.
 - **The dead of a town**: by the tonne some seven at first and one to one and a half once a country knows raids, times how large the town is and how much of it falls on houses (eight in ten by night, some half by day). Held against Rotterdam (some 900 by 97 tonnes), Coventry (568 by 500), London on
   10 May 1941 (1,436 by 711); the figures from the usual histories, the curve ours. Whoever flew it, it is told in the same words. It moves nothing: no government gives in for it, and there is no task that asks for it.
+- **Who bombs works is answered**: from then on neither side spares the other's railways and fields (`spares()`), and for a fortnight after each raid a third of the bombers of the country that was hit go for towns with works on the other side, by day. A war in which nobody begins it stays as it was.
 - An enemy or neutral that is led by the computer gets the same orders by `chargeAir()`.
 - Saved in part 17, and only if there is any of it.
 

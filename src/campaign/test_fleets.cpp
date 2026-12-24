@@ -63,9 +63,11 @@ int main() {
     check(there > 50, "hours ships of the Home Fleet were on their way there or stood there", there);
     check(guards > 20, "hours destroyers of Plymouth were with convoys", guards);
     check(!plain.sea.commanded() && !plain.aired(), "nobody commands anything in a war that nobody touched");
-    int dead = 0;
-    for (auto& s : told.bombings) dead += s.dead, printf("      %s: %d aircraft, %d t, harm %d claimed %d seen %d, %d dead\n", told.place(s.cell).c_str(), s.planes, s.tons, s.harm, s.claimed, s.seen, s.dead);
+    int dead = 0, back = 0;
+    for (auto& s : told.bombings) back += s.on == told.player || told.friends(told.player, s.on), dead += s.dead, printf("      %s: %d aircraft, %d t, harm %d claimed %d seen %d, %d dead\n", told.place(s.cell).c_str(), s.planes, s.tons, s.harm, s.claimed, s.seen, s.dead);
     check(!told.bombings.empty(), "works were bombed", double(told.bombings.size()));
+    check(back > 0 && back < int(told.bombings.size()), "and the enemy has answered in kind", back);
+    check(dead > 100, "people of the towns were killed, and counted", dead);
     for (auto& f : told.sea.fleets) if (f.order.what != navy::Charge::None) printf("      %s: convoys %d, missed %d, merchants %d, warships %d, lost %d, stopped %d\n", f.name.c_str(), f.count.convoys, f.count.missed, f.count.merchants, f.count.warships, f.count.lost, f.count.stopped);
     printf("%s\n", failed ? "OFF" : "all well");
     return failed != 0;

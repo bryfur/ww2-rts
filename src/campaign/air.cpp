@@ -58,6 +58,7 @@ bool Campaign::spares(uint8_t a, uint8_t b) const {
     int bombers[2] = {}, home[2] = {-1, -1}, taken = 0;
     for (auto& w : wings) if (w.role == Role::Bomber) for (int k = 0; k < 2; ++k) if (w.nation == (k ? b : a)) bombers[k] += w.planes;
     if (std::min(bombers[0], bombers[1]) < 100) return false;
+    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 60 * 24;) if (const Strike& s = bombings[i]; (s.by == a && s.on == b) || (s.by == b && s.on == a)) return false;        // somebody has begun
     for (auto& q : hqs) if (q.level == 2 && q.cell >= 0 && q.stance == Stance::Attack && (q.nation == a || q.nation == b)) {        // he is coming anyway
         const uint8_t other = q.nation == a ? b : a;
         for (int y = -20; y <= 20; ++y) for (int x = -20; x <= 20; ++x) if (const int qx = ground->x(q.cell) + x, qy = ground->y(q.cell) + y; qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h && law[size_t(qy * ground->w + qx)] == other) return false;
@@ -264,6 +265,13 @@ void Campaign::air() {
     std::vector<int> places;
     for (int z = 0; z < n; ++z) for (int s = 0; s < kSides; ++s) if (const size_t k = size_t(z * kSides + s); battle[k] + march[k] + parked[k] + lines[k] > 0) { places.push_back(z); break; }
 
+    // Whose towns have been bombed answers in kind for a fortnight, with a third of the bombers that reach: that is what all of them were afraid of. Not where the player's own are concerned: he decides that.
+    std::vector<uint64_t> answers_(kNations);
+    std::vector<int> towns;
+    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on] |= 1ull << s.by;
+    if (!bombings.empty()) for (auto& q : g.cities) if (q.people >= 150) towns.push_back(zoneOf(q.cell));
+    std::sort(towns.begin(), towns.end()), towns.erase(std::unique(towns.begin(), towns.end()), towns.end());
+    const AirOrder inKind{Sortie::Works};
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
     std::vector<float> bombers(all), fighters(all), scouts(all), railmen(all), raiders(all), dark(all);        // dark: bombers by night, which fighters hardly find
     auto up = [](const Wing& w, const AirHq* told) { return told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); };        // what of it flies
@@ -286,6 +294,15 @@ void Campaign::air() {
         // Long raids into the enemy's country cannot be flown by the same crews every day: every second day, by night every third [ours; in 1940 Bomber Command sent out a quarter of what was fit on a usual night].
         if (told && w.role == Role::Bomber && only == Sortie::Works && (hour / 24 + int(i)) % (told->order.night ? 3 : 2)) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
+        if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
+            float most = 0;
+            for (int z : towns) if (flight(w, z) <= w.reach + 16) {
+                float v = 0;
+                for (auto& q : g.cities) if (zoneOf(q.cell) == z && q.people >= 150 && (answers_[w.nation] >> owner[size_t(q.cell)] & 1)) v += std::sqrt(float(q.people)) * (0.6f + 0.8f * unit(int(i), 48, z));
+                if (v > most) most = v, w.zone = z, w.sortie = Sortie::Works;
+            }
+            if (w.zone >= 0) { raiders[size_t(w.zone * kSides + s)] += float(w.ready) * float(w.quality) / 100; continue; }
+        }
         const std::vector<int> at = told ? aims(told->order) : places;
         if (told && only == Sortie::Ports) {                    // that is worked out with the ships: Campaign::ashore()
             if (w.role == Role::Bomber || w.role == Role::Dive) { w.sortie = only; for (int z : at) if (flight(w, z) <= w.reach * (w.role == Role::Bomber ? 2 : 1)) w.zone = z; if (w.zone < 0) w.sortie = Sortie::Rest; }
@@ -374,7 +391,7 @@ void Campaign::air() {
             z.planes[s] = int16_t(std::min(1000, z.planes[s] + int(f * free)));
         }
         if (w.sortie == Sortie::Interdiction) z.harm[s] = int16_t(std::min(kHarmMost, float(z.harm[s]) + f * free * kHarm));
-        if (w.sortie == Sortie::Works) strike(int(i), told->order, free);
+        if (w.sortie == Sortie::Works) strike(int(i), told && told->order.what == Sortie::Works ? told->order : inKind, free);
         if (w.sortie == Sortie::Superiority && z.control == s) z.harm[s] = int16_t(std::min(kHarmMost, float(z.harm[s]) + f * 0.1f));
         if (w.sortie == Sortie::Rails) {                        // a junction out of use for a day or two; his railwaymen are at it at once
             int best = -1;

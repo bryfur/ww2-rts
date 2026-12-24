@@ -527,9 +527,9 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
         auto put = [&](const char* word, float wide, bool on, bool live, std::function<void()> click, const char* hint) { if (button(p, {bx, y, bx + wide * s, y + 21 * s}, word, 0, on, live ? std::move(click) : nullptr, kBlue, std::string("air:") + word)) hint_ = hint; bx += wide * s + gap; };
         put(o.night ? "By night" : "By day", 66, o.night, bombs, turn([](AirOrder& n) { n.night = !n.night; }), o.night ? "Fly by day: more bombs hit, more aircraft are lost" : "Fly by night: few are lost, few bombs hit");
         put(o.alone ? "No escort" : "Escorted", 70, !o.alone, bombs && !o.night, turn([](AirOrder& n) { n.alone = !n.alone; }), o.alone ? "Its fighters stay over their own fields" : "Its fighters go with its bombers as far as they reach");
-        p.sign(r - 3 * 38 * s - 2 * gap - 6 * s, y + 15 * s, "Kept back", 12.5f, kFaint, Right);
-        bx = r - 3 * 38 * s - 2 * gap;
-        for (int k : {0, 25, 50}) { static const char* const words_[] = {"none", "25 %", "50 %"}; put(words_[k / 25], 38, o.keep == k, true, turn([k](AirOrder& n) { n.keep = int16_t(k); }), "What stays on its fields: it is repaired sooner, and is there tomorrow"); }
+        p.sign(r - 3 * 33 * s - 2 * gap - 6 * s, y + 15 * s, "Kept back", 12, kFaint, Right);
+        bx = r - 3 * 33 * s - 2 * gap;
+        for (int k : {0, 25, 50}) { static const char* const words_[] = {"none", "25 %", "50 %"}; put(words_[k / 25], 33, o.keep == k, true, turn([k](AirOrder& n) { n.keep = int16_t(k); }), "What stays on its fields: it is repaired sooner, and is there tomorrow"); }
         y += 28 * s;
     }
     y += 13 * s;
@@ -624,7 +624,7 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
         p.title(r.x0, y, "Raids on towns", 22);
         const std::string sum = b.killed || b.suffered ? "Killed in towns: " + thousands(b.killed) + " people by our side's bombs, " + thousands(b.suffered) + " by the enemy's" : "No town has been bombed for its works";
         p.sign(r.x1, y, sum, 13.5f, kInk, Right);
-        static const char* const heads[] = {"", "Town", "Flown by", "Tonnes", "Lost", "The crews report", "Photographs show", "Townspeople killed"};
+        static const char* const heads[] = {"", "Town", "Flown by, aircraft", "Tonnes", "Lost", "The crews report", "Photographs show", "Townspeople killed"};
         static const float at[] = {0, 72, 262, 452, 508, 530, 672, 1012};
         y += 26 * s;
         const float k = (r.x1 - r.x0) / (1012 * s) * s;
@@ -645,7 +645,7 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
             const Rect line{r.x0 - 6 * s, y, r.x1 + 6 * s, y + 22 * s};
             if (over(line)) p.t.box(line.x0, line.y0, line.x1, line.y1, kWash);
             p.sign(r.x0, y + 15 * s, d.substr(0, d.find(' ') + 4), 13, kFaint), p.sign(r.x0 + at[1] * k, y + 15 * s, trim(p, c.place(q.cell) + (q.night ? ", by night" : ""), 14, (at[2] - at[1] - 10) * k), 14);
-            p.sign(r.x0 + at[2] * k, y + 15 * s, trim(p, c.nations[q.by].name + say(", %d aircraft", int(q.planes)), 13, (at[3] - at[2] - 50) * k), 13, ours ? kBlue : kRed);
+            p.sign(r.x0 + at[2] * k, y + 15 * s, trim(p, c.nations[q.by].name + say(", %d", int(q.planes)), 13, (at[3] - at[2] - 50) * k), 13, ours ? kBlue : kRed);
             p.sign(r.x0 + at[3] * k, y + 15 * s, thousands(q.tons), 13, kInk, Right), p.sign(r.x0 + at[4] * k, y + 15 * s, ours ? say("%d", int(q.lost)) : "\u2013", 13, q.lost && ours ? kRed : kInk, Right);
             p.sign(r.x0 + at[5] * k, y + 15 * s, ours ? harm(q.claimed) : "\u2013", 13);        // of raids on us we know what they did
             p.sign(r.x0 + at[6] * k, y + 15 * s, !ours ? harm(q.harm) : q.seen >= 0 ? harm(q.seen) : c.hour - q.hour > 12 * 24 ? "nothing was photographed" : "not photographed yet", 13, ours && q.seen < 0 ? kFaint : kInk);

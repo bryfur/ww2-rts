@@ -496,7 +496,7 @@ void Campaign::gatherings() {
     if (!cabinets || rim_.empty()) return;
     const Ground& g = *ground;
     const int day = hour / kDay;
-    if (wideAt_ != version || wide_.size() != g.size()) {
+    if (wideAt_ < 0 || wide_.size() != g.size()) {              // rims() has seen land change hands
         wide_.assign(g.size(), 0), wideAt_ = version;
         for (int c : g.landCells) if ((g.x(c) + g.y(c)) % 3 == 0) if (const uint8_t a = owner[size_t(c)]; a && (rim_[size_t(c)] & ~(1ull << a))) for (int y = std::max(0, g.y(c) - kWide); y <= std::min(g.h - 1, g.y(c) + kWide); ++y) for (int x = std::max(0, g.x(c) - kWide); x <= std::min(g.w - 1, g.x(c) + kWide); ++x) wide_[size_t(y * g.w + x)] |= 1ull << a;
     }

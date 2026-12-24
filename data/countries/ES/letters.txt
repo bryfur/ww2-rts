@@ -1346,7 +1346,7 @@ place -5.98 37.39 Seville
 sign train
 need since:romehelps-2, since:rising-5, !beaten:IT, !war:IT
 weight 77
-text Italian battalions have been landing at Cádiz since Christmas, with lorries and small tanks. General Roatta wants to lead them himself, in one piece, on a road, to somewhere that is known in Rome. It is to be fast. The other way takes too long, he says, and Rome reads the newspapers.
+text For weeks Italian battalions have been landing at Cádiz, with lorries and small tanks. General Roatta wants to lead them himself, in one piece, on a road, to somewhere that is known in Rome. It is to be fast. The other way takes too long, he says, and Rome reads the newspapers.
 text Our own staff would like them in small portions between our divisions. They have good guns.
 source memory: the landings from December 1936, the wish for a guerra celere, and Guadalajara in March 1937; IT_ROCHAT85
 answer One corps, under its own general
@@ -1495,9 +1495,9 @@ writer The Non-Intervention Committee, London
 title Ten thousand go home
 place -6.29 36.53 Cádiz
 sign ship
-need since:rising-22, !beaten:GB, !beaten:IT
+need since:rising-26, !beaten:GB, !beaten:IT
 weight 73
-text The Committee in London has worked out how foreign soldiers might leave Spain, on both sides and in equal numbers. The other side has announced that it will send all of its own home, and has given them a parade. From us it would like to have ten thousand Italians at the least.
+text The Committee in London has worked out how foreign soldiers might leave Spain, on both sides and in equal numbers. The other side has told the League at Geneva that it will send all of its own home, and prepares a parade for them. From us it would like to have ten thousand Italians at the least.
 text General Berti would let those go who have been here for longest. They are in any case, he says, the ones who write most letters.
 source PP_CADIZ38: the ten thousand Italians who sailed from Cádiz in October 1938; IB_FAREWELL38: the word of 21 September 1938 at Geneva and the parade at Barcelona on 28 October; memory: the plan of 5 July 1938
 answer Ten thousand, and a band on the quay

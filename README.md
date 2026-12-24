@@ -34,6 +34,7 @@ It is being built, and changes every day. The map data (several gigabytes) is no
 | Economy, research, diplomacy, peace | [docs/economy.md](docs/economy.md), [docs/research.md](docs/research.md), [docs/powers.md](docs/powers.md), [docs/peace.md](docs/peace.md) |
 | Where the land comes from | [docs/map.md](docs/map.md) |
 | Building it, checking it | [docs/building.md](docs/building.md) |
+| On a Mac and on Windows | [docs/ports.md](docs/ports.md) |
 
 C++20 with a renderer of its own on Vulkan, and on WebGPU for the browser.
 

@@ -783,6 +783,10 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     Campaign c = *this;                                         // a file that does not fit leaves this one as it was
     Reader r{b.data() + 8, b.data() + b.size() - 8};
     c.visit(r);
+    if (!r.ok && atlas) {                                       // saved with the other chart awake, and here it sleeps, or the other way round: the file has the squares of the one or of both
+        c = *this, c.fitTo(awake() ? europe : atlas), r = Reader{b.data() + 8, b.data() + b.size() - 8};
+        c.visit(r);
+    }
     if (!r.ok || r.p != r.end || !c.sound()) {                  // for whoever has to find out why
         fprintf(stderr, "this war does not fit: %s; %zu units, %zu stores for %zu towns, %zu zones for %d x %d squares\n", !r.ok ? "a part cannot be read" : r.p != r.end ? "something is left over" : "something in it is not on this map or in these armies", c.units.size(),
                 c.stock.size(), ground->cities.size(), c.zones_.size(), ground->w, ground->h);

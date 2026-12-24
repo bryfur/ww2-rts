@@ -2,6 +2,7 @@
 // All of it out of data/world, by the names of data/world/countries.tsv.
 #include "campaign.hpp"
 #include "calendar.hpp"
+#include "diplomacy.hpp"
 #include "map/world.hpp"
 #include "states/table.hpp"
 #include <algorithm>
@@ -165,5 +166,39 @@ int Campaign::voyage(uint8_t a, uint8_t b) const {
     if (!place(a, x0, y0) || !place(b, x1, y1)) return 0;
     const double r = 3.14159265358979 / 180, h = std::sin((y1 - y0) * r / 2) * std::sin((y1 - y0) * r / 2) + std::cos(y0 * r) * std::cos(y1 * r) * std::sin((x1 - x0) * r / 2) * std::sin((x1 - x0) * r / 2);
     return 5 + int(std::lround(2 * 6371 * std::asin(std::sqrt(std::min(1.0, h))) * 1.33 / 400));
+}
+int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c) {
+    const int e = day >= calendar::dayOf(1939, 6, 24) ? 1 : 0;      // the nearer of the two days of the globe's table, as readAfield() has it
+    std::vector<int> number(globe.realms.size(), -1);
+    // A general without a government in our tables rules a part of the country he belongs to.
+    auto of = [&](uint16_t realm) {
+        int& n = number[realm];
+        if (n < 0) {
+            n = realm ? landOf(c, globe, realm, e, true) : 0;
+            if (!n && realm && !globe.realms[realm].group.empty()) if (const uint16_t top = globe.realm(globe.realms[realm].group)) n = landOf(c, globe, top, e, true);
+        }
+        return uint8_t(n);
+    };
+    int none = 0;
+    g.held.clear();
+    for (size_t q = size_t(g.sheets[1].row) * size_t(g.w); q < g.size(); ++q) {
+        g.home[q] = 0;
+        const uint16_t a = g.earth16[q];
+        if (!g.land[q]) continue;
+        if (a && a < globe.areas.size()) {
+            g.home[q] = of(globe.areas[a].owner[e]);
+            if (const uint8_t him = of(globe.areas[a].holder[e]); him && him != g.home[q]) g.held.push_back({int32_t(q), him});
+        }
+        none += !g.home[q];
+    }
+    for (City& t : g.cities) if (g.sheet(t.cell)) t.country = g.home[size_t(t.cell)];
+    return none;
+}
+
+int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, int* lost) {
+    auto g = beside(*c.ground, other, lost);
+    const int none = settle(globe, day, *g, c);
+    c.europe = c.ground, c.atlas = std::move(g);
+    return none;
 }
 }  // namespace campaign

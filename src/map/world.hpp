@@ -250,6 +250,7 @@ public:
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
     // A further chart goes by the globe's areas: [area, realm that holds it now], of those that have changed hands since the day of `era`; Campaign::farTaken(). In the thread that draws.
     void take(const std::vector<std::pair<uint16_t, uint16_t>>& now);
+    uint16_t areaKm(int x, int y) const;                                    // of a further chart, the kilometre x, y counted from its south-west corner: the row of Globe::areas; 0: none
     int era = -1;                                                           // which of the two days of the globe's table its owners are those of: set it before open(); -1: by linesOf
     std::pair<uint32_t, uint32_t> changedRows() const { return {changed_[0], changed_[1]}; }         // of `owner`, by the last of these
     // The borders in force, coarsely: calls f(x0, y0, x1, y1) for each straight piece.

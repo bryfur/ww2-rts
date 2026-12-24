@@ -254,7 +254,7 @@ private:
         }
     }
     static double worked() {                                    // milliseconds this thread has had a processor: on a busy machine the clock on the wall says nothing
-#ifdef CLOCK_THREAD_CPUTIME_ID
+#if defined(CLOCK_THREAD_CPUTIME_ID) && !defined(_WIN32)     // there it goes by steps of 16 ms
         timespec t{};
         if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6;
 #endif

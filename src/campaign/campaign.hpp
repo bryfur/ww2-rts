@@ -10,6 +10,7 @@
 #include "nation/nation.hpp"
 #include "navy/navy.hpp"
 #include "research/research.hpp"
+#include "peace/peace.hpp"
 #include "states/states.hpp"
 #include <algorithm>
 #include <array>
@@ -423,13 +424,13 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
     int8_t minute = 0;                                          // of the hour, where that is known
-    int32_t squadron = -1;                                      // of Sea: whose it is. Word: what an ally answers to a request (nation: whose answer, other: who has asked)
+    int32_t squadron = -1;                                      // of Sea: whose it is. Treaty: which of Affairs::treaties. Exile: a government goes abroad (other: to whom). Freed: a land is its own again (other: who had held it). Broken: an armistice or a peace (other: with whom). Word: what an ally answers to a request (nation: whose answer, other: who has asked)
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -621,6 +622,37 @@ struct Cabinets {
     states::States states;
     Cabinets() { std::fill(std::begin(power), std::end(power), int8_t(-1)); }
     explicit operator bool() const { return data != nullptr; }
+};
+
+// Help for another without going to war: help.cpp.
+struct Help {
+    enum Goods : uint8_t { Guns, Aircraft, Volunteers, kGoods } what = Guns;
+    enum Price : uint8_t { Given, Sold, Bases, kPrices } price = Given;
+    uint8_t from = 0, to = 0;
+    int32_t since = 0, until = 0, sent = 0, arrived = 0, lost = 0;       // days; pieces, or men
+    struct Load { int32_t day = 0, n = 0; };
+    std::vector<Load> way;                                      // what is under way, and the day it comes
+};
+struct Bargain { uint8_t from = 0, to = 0; int16_t good = 0; int32_t since = 0, brought = 0; bool over = false; };       // goods by treaty: a row of data/peace/goods.tsv every month; brought: thousand tonnes
+struct Embargo { uint8_t by = 0, on = 0; int32_t since = 0; };
+// How wars end, and what was signed: treaty.cpp, src/peace. The first three never change.
+struct Affairs {
+    std::shared_ptr<const peace::Data> data;
+    std::vector<int16_t> land;                                  // [area]: its row of data/peace/lands.tsv, -1
+    std::vector<uint8_t> was;                                   // [area]: whose it was before anybody took anything, on 1 January 1936: country id
+    peace::Table table;                                         // the one at which the player sits, while it is open
+    std::vector<peace::Treaty> treaties;
+    int32_t signed_ = 0;                                        // a number for each
+    std::vector<peace::Hold> holds;                             // lands under foreign troops, made anew every day out of those of the day before
+    std::vector<peace::Exile> exiles;
+    struct Freed { uint8_t land = 0, from = 0; int32_t since = 0, day = 0; };                             // a land that is its own again, whose troops were there and from when
+    std::vector<Freed> freed;
+    std::vector<Help> help;
+    std::vector<Bargain> deals;
+    std::vector<Embargo> embargoes;
+    const peace::Treaty* last() const { return treaties.empty() ? nullptr : &treaties.back(); }
+    bool on = false;                                            // the front page sets it for every war it begins or opens. A war nobody plays is what it was before there was any of this
+    explicit operator bool() const { return data != nullptr && on; }
 };
 
 class Campaign {
@@ -915,6 +947,44 @@ public:
     void shut(uint8_t a, uint8_t b);                             // neither lets the other's troops through any more; whoever stands there goes home
     void peaceAlone(uint8_t a, uint8_t b);                      // peace between these two while others fight on: whoever still fights the one is on no side with the other any more
     void strays();
+    // The peace table (treaty.cpp). Somebody has asked somebody for terms: they sit down. Nobody of the player's: it is over within the hour. Else it lies open for some days, and silence leaves it to his staff.
+    Affairs affairs;
+    static constexpr int kTable = 5, kAskHold = 3;              // days: that a table stands open; after which the player is asked who governs a land that his troops hold
+    bool openTable(uint8_t loser, uint8_t victor);
+    bool layDraft(const peace::Draft& d);                       // by the player: one exchange. True: everybody who has to would sign it
+    bool passTable();                                           // the player says nothing, and the others go on: one exchange
+    bool signTable();                                           // what lies there, if everybody who has to signs
+    void leaveTable();                                          // the player gets up: the war goes on
+    // Neither sign nor fight on at home: his government and his fleet go to an ally who fights on, the army at home lays down its arms. whoever would shelter it; 0: nobody.
+    uint8_t shelter(uint8_t nation) const;
+    bool goOverseas();
+    // Would the two come to a table today? They come if there is a treaty that everybody who has to would sign, as far as each knows himself. open: and there they sit, the player at it.
+    bool talks(uint8_t a, uint8_t b, std::string* why = nullptr, bool open = false);
+    bool wouldTalk(uint8_t a, uint8_t b, std::string* why = nullptr) const { return const_cast<Campaign*>(this)->talks(a, b, why, false); }
+    bool breakTruce(uint8_t land, uint8_t by);                  // the victor marches into what the armistice had left free
+    peace::Table atTable() const { peace::Table t = affairs.table; t.data = affairs.data.get(), t.words = &cabinets.states; return t; }
+    peace::View tableView(uint8_t loser, uint8_t victor) const; // who would sit there, and how each of them stands
+    int powerOf(uint8_t nation) const;                          // a colony is spoken of by whoever holds it; -1: nobody speaks for it
+    uint8_t areaOf(int landRow) const { for (size_t a = 1; a < affairs.land.size(); ++a) if (affairs.land[a] == landRow) return uint8_t(a); return 0; }
+    // Help without war: help.cpp.
+    struct Lane { int days = 0, safe = 0; bool sea = false; };       // days 0: there is no way; safe: thousandths that come through
+    Lane laneTo(uint8_t from, uint8_t to) const;
+    std::vector<states::Cause> wouldGive(uint8_t from, uint8_t to, Help::Goods what, Help::Price price) const;       // tenths of points: from 0 on it gives
+    bool mayHelp(uint8_t from, uint8_t to, Help::Goods what, std::string* why = nullptr) const;
+    bool help(uint8_t from, uint8_t to, Help::Goods what, Help::Price price);            // it is agreed: asks nobody
+    std::vector<states::Cause> wouldSell(int good, uint8_t to) const;
+    bool buy(int good, uint8_t to);
+    bool embargoed(uint8_t by, uint8_t on) const;
+    void embargo(uint8_t by, uint8_t on, bool yes);
+    // Land under foreign troops, and governments abroad: occupied.cpp.
+    const peace::Hold* holdOf(uint8_t land, uint8_t by = 0) const;               // by 0: whoever has most of it
+    const peace::Exile* exileOf(uint8_t nation) const;
+    bool administer(uint8_t land, peace::Hold::Rule r);         // the player says who governs there
+    int garrison(uint8_t land, int divisions, uint8_t by);      // so many of those that stand at no front go there: how many did
+    void goAbroad(uint8_t nation, bool lawful);
+    const peace::Treaty* truce(uint8_t nation) const;           // the armistice it lives under, null
+    bool calmDivision(const Unit& u) const { return truce(u.nation) && u.district >= 0; }                 // one of those an armistice leaves it
+    std::vector<uint8_t> zoneOf(uint8_t land, int part, uint8_t rival) const;                             // [square]: what is held by foreign troops when an armistice says `part`, as in peace::Article::Stay
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
     int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100
@@ -1219,7 +1289,16 @@ private:
     void rebuild();
     void history();
     void govern();                                              // states.cpp: once a day at six
+    // paths.cpp: what a government orders beside that, and what stays of it.
+    struct Sends { uint8_t nation = 0, host = 0; int16_t many = 0; };           // divisions more than it would send that ally by itself
+    void ordered(const states::Act& a);
+    bool pathed() const;                                        // there is anything of it to be saved
+    std::vector<Sends> sends_;
+    int16_t staffs_[kNations] = {};                             // per cent of the time its orders took on the first day; begin() sets 100
     void rights();
+    void helpers(), shutRoutes(Country& b);                     // help.cpp
+    void holds(), guardLands(), abroad();                         // occupied.cpp
+    void keep(), weariness(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
     void handOver();
     void barracks();
     void goHome(Unit& u);
@@ -1295,6 +1374,7 @@ private:
     void rations(Country& home) const;
     // economy.cpp
     void muster(Country& home);                                              // ties the divisions of the first morning to the economy's
+    bool fights(uint8_t nation, const std::string& land) const;               // at war with the country of that name, and it still stands
     void account(Country& home);                                             // once a day
     bool recruit(Country& home, int formation, int quality);                   // false: no place for it today
     void equip(const Country& home, Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them

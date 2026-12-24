@@ -1,0 +1,9 @@
+# Where the Soviet Union works, in thousandths of the whole, inside the border of August 1939: accounts_more.tsv, region.* for coal, ore, steel, oil and metal; the rest ours. moves: thousandths of its works that are taken down and sent on when it is lost.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+donets	The Donets and the Dnieper	590	660	520	0	0	0	620	170	230	1000	1000		0	420	ours	accounts_more.tsv: region.donets_dnieper.*. moves: 550 large works of Ukraine were sent east (MSU_EVAC), how much of the whole ours
+moscow	Moscow and the centre	60	40	43	0	30	640	0	350	320	1000	1000		0	480	ours	Synthetic rubber at Yaroslavl, Yefremov and Voronezh
+leningrad	Leningrad	0	0	35	0	0	80	230	90	160	1000	1000		0	330	ours	What was sent off before the ring closed, and over the ice
+volga	The Volga	0	0	90	0	0	280	0	200	118	1000	1000		0	200	ours	
+urals	The Urals, Siberia and the east	346	300	311	1000	100	0	150	190	142	1000	1000		0	0	ours	
+caucasus	The Caucasus	4	0	1	0	870	0	0	0	21	1000	1000		0	100	ours	Baku, Grozny, Maikop
+west	Belorussia and the west	0	0	0	0	0	0	0	0	9	1000	1000		0	250	ours	The land inside the border of 1939; what came by the pact is not in these books

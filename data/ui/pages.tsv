@@ -226,6 +226,96 @@ battle.lost	means	-	Decide whether we try again, or hold where we stand now.
 battle.lost	go	-	See the field
 paper.turn	picture	-	march tanks fields
 paper.west	picture	-	march tanks fields
+# The great turns of a path (data/countries/<ID>/paths.txt, page): facts ours (it is our country), foe. path.X.lost: it has failed. What a state did to people stands in its record, and is said here only where it ends
+path.coup	picture	-	empty street city
+path.coup	head	-	Hitler arrested by his own generals
+path.coup	text	-	An assault party took him in the Chancellery before dawn. The police stations of Berlin are held by troops of the Potsdam garrison.
+path.coup	text	-	General Beck has spoken on the radio. He said that this war was to be ordered for one man, and that it will not be.
+path.coup	text	-	The camps are being opened, and the laws against the Jews are struck out. Those who ran both are in custody.
+path.coup	text	foe	The new government has asked for a cease-fire.
+path.coup	means	ours	We can sign treaties again. Whoever we are at war with will want to see deeds before words: see Paths.
+path.coup	means	-	There is another Germany to talk to. Its claims have been withdrawn; what was taken is on the table.
+path.coup	go	-	See Berlin
+path.coup.lost	picture	-	empty street city
+path.coup.lost	head	-	Berlin: a plot against Hitler has failed
+path.coup.lost	text	-	Officers of the army tried to arrest him in the Chancellery. Somebody had talked, and the SS was waiting.
+path.coup.lost	text	-	The radio speaks of a small clique. Generals are among those who have been shot.
+path.coup.lost	text	-	Every officer of the army has to swear his oath once more, before the troops.
+path.coup.lost	means	ours	There is nobody left who could have done it. The path is closed.
+path.coup.lost	means	-	Those who sent word to London are dead. Nobody will come again.
+path.king	picture	-	empty street city
+path.king	head	-	Mussolini dismissed and arrested
+path.king	text	-	The King received him at five in the afternoon. He left the villa in an ambulance, under guard.
+path.king	text	-	Marshal Badoglio forms a government. In the streets of Rome people tear the badges from their coats, and nobody defends the offices of the Party.
+path.king	text	-	The islands on which its opponents were held are to be emptied, and the Special Tribunal is dissolved.
+path.king	means	ours	Berlin has divisions near the passes. Whoever is there first, holds them: see Paths.
+path.king	means	-	Rome has a government that can talk. Berlin will not wait to see with whom.
+path.king	go	-	See Rome
+path.king.lost	picture	-	empty street city
+path.king.lost	head	-	Rome: two marshals under arrest
+path.king.lost	text	-	The militia has closed the streets round the Quirinal. The King is said to be unwell.
+path.king.lost	text	-	A motion against the head of the government was to be read out in the Grand Council. It was in his hands before it was read.
+path.king.lost	means	ours	The King will not try again. The path is closed.
+path.republic	picture	-	empty street city
+path.republic	head	-	Franco leaves Madrid
+path.republic	text	-	Three captains-general called on him at El Pardo this morning. In the afternoon he flew to Lisbon.
+path.republic	text	-	A council of generals under Alfredo Kindelán governs until there has been a vote. It is to be held within the year.
+path.republic	text	-	The courts martial have stopped, and the prisons are being opened. In front of the gates women wait with bread.
+path.republic	means	ours	One vote stands between this and the Republic: see Paths. Berlin has not said anything yet.
+path.republic	means	-	Spain belongs to nobody's camp any more.
+path.republic	go	-	See Madrid
+path.republic.lost	picture	-	empty street city
+path.republic.lost	head	-	Madrid: generals before a court martial
+path.republic.lost	text	-	They were to call on Franco this morning. They were arrested in the night.
+path.republic.lost	text	-	The Falange marches. Nobody in the embassies knows how many more names are on the list.
+path.republic.lost	means	ours	The path is closed. London will look for other friends.
+path.vote	picture	-	fields empty
+path.vote	head	-	Spain has voted for a republic
+path.vote	text	-	It is the first vote since February 1936. Both sides sat at the tables where it was counted.
+path.vote	text	-	Indalecio Prieto forms a government. From France, Mexico and Britain people are coming home.
+path.union	picture	-	empty street city
+path.union	head	-	France and Britain are one nation
+path.union	text	-	The Declaration of Union was read out in London and by the French government at the same hour. There is one war cabinet, one command and one citizenship.
+path.union	text	-	It was written by a handful of people within two days. Neither Parliament had time to be astonished.
+path.union	text	war	The war goes on. There is nobody any more with whom one of the two could make peace alone.
+path.union	means	ours	Whoever holds Paris holds a town, and no longer the end of this war.
+path.union	means	-	An enemy who has beaten one of them has beaten neither.
+path.union.lost	picture	-	empty street city
+path.union.lost	head	-	No union with Britain
+path.union.lost	text	-	The cabinet did not even vote. One minister said that France would become a dominion, another that nobody marries a corpse.
+path.union.lost	means	ours	The alliance stands as it stood. The path is closed.
+path.three	picture	-	empty street city
+path.three	head	-	London, Paris and Moscow sign an alliance
+path.three	text	-	Each of the three goes to war if one of the others is attacked by Germany, or one of the small states between them.
+path.three	text	-	The military part names divisions, roads and days. It is said to be the longest treaty that Moscow has ever signed.
+path.three	means	-	Whoever begins a war in Europe now has it on both sides.
+path.road	picture	-	march road
+path.road	head	-	Roads for the Red Army
+path.road	text	-	A neighbour of the Soviet Union lets its troops pass if Germany attacks: on named lines, for a named time.
+path.road	text	-	It was the question on which every alliance in the east had failed. In the villages along the lines nobody cheers.
+path.road	means	-	Moscow can now reach whoever attacks its allies.
+path.stresa	picture	-	march road
+path.stresa	head	-	Rome and Paris guarantee Austria
+path.stresa	text	-	The treaty speaks of divisions, and says where they stand. In Vienna people read it in the street, under the lamps.
+path.stresa	text	-	Italy and France were close to blows over Africa a year ago.
+path.stresa	means	ours	Berlin has to go through us now. London has not signed yet: see Paths.
+path.stresa	means	-	Whoever wants Vienna has to go through two armies.
+path.bloc	picture	-	empty street city
+path.bloc	head	-	Berlin and Moscow divide the continent
+path.bloc	text	-	Molotov has signed in Berlin. Finland, Bulgaria and the Straits are to belong to Moscow, what lies to the west of them to Berlin.
+path.bloc	text	-	None of the countries named was asked. Their envoys read of it in the evening papers.
+path.bloc	means	-	There will be no front in the east. Everything that was kept there can go elsewhere.
+path.turn	picture	-	empty street city
+path.turn	head	-	Moscow changes sides
+path.turn	text	-	The Soviet Union and Britain have signed an alliance. The trains with oil and grain for Germany have been stopped at the border.
+path.turn	text	-	For almost two years Moscow has supplied one side of this war.
+path.turn	means	-	Berlin has two fronts, or will have them soon.
+path.rock	picture	-	smoke march road
+path.rock	head	-	Spain enters the war
+path.rock	text	-	Spanish and German guns opened fire on Gibraltar at dawn. Madrid declared war on Britain late last night.
+path.rock	text	-	No ship with grain or oil has entered a Spanish harbour since.
+path.rock	means	ours	The Rock has to fall before the bread is gone.
+path.rock	means	-	The Strait has a hostile shore on one side now.
 division.infantry	picture	-	march
 division.mountain	picture	-	march
 division.motor	picture	-	lorries march
@@ -278,3 +368,59 @@ made.penicillin	text	-	It comes from {maker}.
 made.penicillin	brief	-	With penicillin eighty of a hundred men with gas gangrene live, and not thirty.
 made.penicillin	means	-	The hospitals at the front will all have it within ten months. More of the wounded come back.
 made.penicillin	go	-	See what comes after it
+treaty.ours	picture	-	empty road fields
+treaty.ours	head	truce won	{Who} signs our armistice
+treaty.ours	head	truce	We sign an armistice
+treaty.ours	head	-	We make peace with {who}
+treaty.ours	text	-	{article1}
+treaty.ours	text	-	{article2}
+treaty.ours	text	-	{article3}
+treaty.ours	text	-	{article4}
+treaty.ours	brief	-	A treaty with {who} is signed.
+treaty.ours	means	truce won	The line runs where the treaty has it, and most of our divisions there are free. An armistice can be broken.
+treaty.ours	means	truce	The shooting stops. What is left of the army, the fleet and the empire is ours to keep, for as long as they let us.
+treaty.ours	means	won hard	{Who} has signed because it had to. It will remember this treaty, and so will its neighbours.
+treaty.ours	means	won mild	{Who} can live with this treaty. There is more in it than has been taken.
+treaty.ours	means	won	{Who} keeps what it needs to live, and will want the rest back.
+treaty.ours	means	-	The war is over for us. The army comes home behind the new border.
+treaty.ours	go	-	See the map
+treaty.others	picture	-	empty road fields
+treaty.others	head	truce	{Who} and {whom} sign an armistice
+treaty.others	head	-	{Who} and {whom} make peace
+treaty.others	text	-	{article1}
+treaty.others	text	-	{article2}
+treaty.others	text	-	{article3}
+treaty.others	brief	-	{Who} and {whom} have signed a treaty.
+treaty.others	means	foe	Its divisions there are free now.
+treaty.others	means	hard	It is a hard treaty, and everybody has read it.
+treaty.others	means	-	We did not sit at that table.
+treaty.others	go	-	See the map
+exile	picture	-	sea empty road
+exile	head	ours	Our government goes to {seat}
+exile	head	-	The {people} government goes to {seat}
+exile	text	-	The ministers have left the country. They have not signed anything, and their war goes on.
+exile	text	-	Some {men} men have followed them.
+exile	text	-	{tons} tons of its warships sail under its flag.
+exile	brief	-	The {people} government goes to {seat}.
+exile	means	ours	What is left to us is the fleet, the men who came along, and whoever listens to us at home.
+exile	means	guest	They are our guests. Their men will stand beside ours when they have been armed.
+exile	means	hostile	The land is ours to govern, and its people will listen to {seat}.
+exile	means	-	Its army is gone, and we have an ally without a country.
+exile	go	-	See the map
+freed	picture	-	empty march road
+freed	head	-	{Who} is free
+freed	text	-	Troops of {whom} had held it for {held} days.
+freed	brief	-	{Who} is free.
+freed	means	-	What was found there lies on your desk.
+freed	go	-	See the map
+broken	picture	-	march road tanks
+broken	head	march	{Who} breaks the armistice
+broken	head	-	{Who} no longer keeps the treaty
+broken	text	march	Troops of {who} march into the part of the country that had been left free.
+broken	text	!march	It raises divisions that the treaty forbids, and has stopped paying.
+broken	text	-	Everybody who has a paper from {who} reads it again today.
+broken	brief	-	{Who} has broken a treaty.
+broken	means	foe	Nobody will believe the next paper it signs.
+broken	means	-	It is ours to say what follows: look away, warn it, or march.
+broken	go	-	See the map
+

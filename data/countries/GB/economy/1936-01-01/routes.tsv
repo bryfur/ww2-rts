@@ -1,0 +1,16 @@
+# What Britain buys abroad, as ../routes.tsv; below nothing: it is delivered out of the stores.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+ore	Iron ore from Sweden, Spain and North Africa	ore			303	303	303	303	303	303	303	303	303	303	303	303	18.2	100	0	1	uk_norway		1	BGS	3.6 Mt of iron in 1936, 4.3 in 1937
+steel	Steel from the Continent and America	steel			84	84	84	84	84	84	84	84	84	84	84	84	150	300	0	1	uk_atlantic		1	ABS84	1.34 Mt of ingots in 1936; here as finished steel
+petrol	Petrol	petrol			344	344	344	344	344	344	344	344	344	344	344	344	62	450	0	1	uk_atlantic		1	BGS	4,130 kt in 1936, 4,792 in 1938, aviation spirit among it
+avgas	Aviation spirit	avgas			6	6	6	6	6	6	6	6	6	6	6	6	130	700	0	1	uk_atlantic		1	ours	
+heavy	Fuel oil	fueloil			170	170	170	170	170	170	170	170	170	170	170	170	30	350	0	1	uk_atlantic		1	BGS	3,188 kt of heavy oils in 1936
+gasoil	Gas oil, paraffin and lubricants	diesel			200	200	200	200	200	200	200	200	200	200	200	200	46	350	0	1	uk_atlantic		1	BGS	
+copper	Copper from Canada, Chile and Rhodesia	copper			21.5	21.5	21.5	21.5	21.5	21.5	21.5	21.5	21.5	21.5	21.5	21.5	449	400	0	1	uk_atlantic		1	ABS84	228 kt in 1936, 298 in 1937
+rubber	Rubber from Malaya	rubber			7	7	7	7	7	7	7	7	7	7	7	7	800	0	0	1	uk_south		1	ABS84	What the works use; in 1936 it came out of the stores in London and more was sold on than came in, 92.5 kt were kept in 1937
+aluminium	Aluminium from Canada	aluminium			2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	1100	800	0	1	uk_atlantic		1	ours	
+grain	Grain from Canada, the Plate and Australia	grain			850	850	850	850	850	850	850	850	850	850	850	850	95	400	0	1	uk_atlantic		1	ABS84	10.2 Mt in 1936, 9.5 in 1938
+bofors_buy	Bofors guns from Sweden and Poland	bofors	1938-02		15	15	15	15	15	15	15	15	15	15	15	15	26000	500	0	1	uk_norway		1	ours	253 ready in September 1939 (COLLIER), hardly any of them made at home
+hudsons	Aircraft from America	hudson	1939-02		25	25	25	25	25	25	25	25	25	25	25	25	260000	1000	0	1	uk_atlantic		1	ours	200 Hudsons and as many Harvards ordered in June 1938
+curtiss	Fighters from America	curtiss	1940-07		20	20	20	20	20	20	20	20	20	20	20	20	110000	1000	0	1	uk_atlantic		0	ours	
+trucks_out	Lorries for trade and industry	bedford			-8250	-8250	-8250	-8250	-8250	-8250	-8250	-8250	-8250	-8250	-8250	-8250	0	0	0	1			1	ABS84	76,842 new goods vehicles were registered in 1936; most of the others went abroad. The forces took 34,918 wheeled vehicles in the 41 months to August 1939 (DIGEST)

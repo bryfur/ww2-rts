@@ -1,0 +1,15 @@
+# How the economy of Italy lies on the map: which kind of division a type of data/oob is for the works, and the towns that decide who holds a region. Columns as in data/campaign/economy.tsv.
+what	key	value
+type	Italian infantry division	infantry
+type	Italian alpine division	alpine
+type	Italian fast division	fast
+type	Italian motorised division	motor
+type	Italian armoured division	armoured
+type	Italian infantry division, 1936	infantry
+type	Italian alpine division, 1936	alpine
+type	Italian fast division, 1936	fast
+type	Italian motorised division, 1936	motor
+region	northwest	Torino 7.68 45.07; Milano 9.19 45.46; Genova 8.93 44.42; Brescia 10.22 45.54
+region	northeast	Venezia 12.24 45.49; Trieste 13.80 45.65; Verona 10.99 45.44; Bolzano 11.35 46.50
+region	centre	Bologna 11.34 44.49; Firenze 11.25 43.77; Terni 12.65 42.56; Livorno 10.33 43.56
+region	south	Napoli 14.27 40.86; Bari 16.86 41.11; Taranto 17.24 40.47; Palermo 13.36 38.11

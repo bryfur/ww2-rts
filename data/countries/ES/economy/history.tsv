@@ -1,0 +1,37 @@
+# What history made, a month.
+series	from	to	per_month	unit	source	confidence	note
+made.coal	1939-09	1939-12	640	kt	INE43	medium	The months after the war, by our reckoning
+steel	1939-09	1939-12	48.7	kt	INE43	medium	
+imported.grain	1939-09	1939-12	42.38	kt	INE43	medium	
+imported.petrol	1939-09	1939-12	29	kt	ours	medium	By what was sold (CNMC)
+imports	1939-09	1939-12	18.79	MRM	EHE05	medium	
+exports	1939-09	1939-12	13.67	MRM	EHE05	medium	
+kind.fighter	1939-09	1939-12	1.2	pieces	GENERALSTAB	medium	
+kind.rifle	1939-09	1939-12	3737.5	pieces	ours	medium	
+kind.wagon	1939-09	1939-12	73.88	pieces	EHE05	medium	
+ammo	1939-09	1939-12	1.28	kt	ours	medium	
+made.coal	1940-01	1940-12	785.9	kt	INE43	medium	
+steel	1940-01	1940-12	54.58	kt	INE43	medium	
+imported.grain	1940-01	1940-12	59.32	kt	INE43	medium	
+imported.petrol	1940-01	1940-12	24.4	kt	ours	medium	By what was sold (CNMC)
+imports	1940-01	1940-12	23.99	MRM	EHE05	medium	
+exports	1940-01	1940-12	16.62	MRM	EHE05	medium	
+kind.fighter	1940-01	1940-12	3.24	pieces	GENERALSTAB	medium	
+kind.rifle	1940-01	1940-12	2794.96	pieces	ours	medium	
+kind.wagon	1940-01	1940-12	104.89	pieces	EHE05	medium	
+ammo	1940-01	1940-12	1.19	kt	ours	medium	
+made.coal	1941-01	1941-12	796.32	kt	INE43	medium	
+steel	1941-01	1941-12	47.86	kt	INE43	medium	
+imported.grain	1941-01	1941-12	58.88	kt	INE43	medium	
+imported.petrol	1941-01	1941-12	17	kt	ours	medium	By what was sold (CNMC)
+imports	1941-01	1941-12	15.75	MRM	EHE05	medium	
+exports	1941-01	1941-12	22.22	MRM	EHE05	medium	
+kind.fighter	1941-01	1941-12	11.75	pieces	GENERALSTAB	medium	
+kind.rifle	1941-01	1941-12	2884.21	pieces	ours	medium	
+kind.wagon	1941-01	1941-12	122.11	pieces	EHE05	medium	
+ammo	1941-01	1941-12	1.06	kt	ours	medium	
+exchange	1940-12	1940-12	119	MRM	BDE43	medium	
+exchange	1941-12	1941-12	122.5	MRM	BDE43	medium	
+service.army	1940-04	1940-04	0.37	million	RODRIGO15	medium	The peace establishment
+service.army	1941-01	1941-01	0.4	million	ours	medium	
+stock.petrol	1940-12	1940-12	80	kt	ours	medium	Of 240 kt of oil in all

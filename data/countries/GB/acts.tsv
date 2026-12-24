@@ -1,0 +1,9 @@
+# Acts of this state beside those of data/states/acts.tsv, in the same columns: out of new_acts.tsv those that change something the war is reckoned with (docs/questions.md, section 5). The papers are in papers.tsv under the same id, what the answers do in effects.tsv.
+# mark: its government comes to it by itself, like to the others, and the player who leads it is asked. own: nobody comes to it by himself; only a player can take it up.
+id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
+sanctionslift	GB	mark		0		ethiopia,!war:GB	ethiopia	1936-06	50	0	10	Britain ends the sanctions against Italy	Cabinet of 17 June, House of Commons 18 June 1936. Sizes ours
+stafftalks	GB	own		0		held:rhineland,!war:GB		1936-04	0	0	21	British and French staffs draw up plans for a war together	Talks of 15 and 16 April 1936 went no further than an exchange of figures; real plans were made from 29 March 1939 on (ELLIS p. 6)
+territorialschools	GB	own		0		!war:GB		1937-02	0	0	30	The Territorial Army gets instructors, camps and weapons to train with	What the Army Council asked for from 1936 on and the Treasury cut (POSTAN pp. 29 to 30). The size is ours
+fleet1938	GB	own		0		open:sudetenland|open:danzig,!war:GB		1938-09	0	0	2	The Royal Navy mobilises	Ordered on 27 September 1938 (COLLIER pp. 65 to 66)
+supplyministry	GB	own		0		held:austria,!war:GB		1939-07	0	0	30	Britain sets up a Ministry of Supply	Asked for in Parliament from 1936 on, refused until 20 April 1939 (WP_SUPPLY; HANCOCK p. 57)
+greeceforce	GB	own		0		war:GB,war:IT-GR|war:DE-GR,!beaten:GR		1941-03	0	0	14	Britain sends an army to Greece	Decided on 24 February 1941 (PLAYFAIR_1 pp. 375 to 386)

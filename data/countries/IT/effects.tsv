@@ -1,0 +1,128 @@
+# What the answers to questions.tsv do, and those to acts of this state (docs/questions.md; columns and words: data/countries/FR/effects.tsv). All sizes are ours; none was fitted to a date.
+# What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
+# act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
+# Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
+quarter	topic	choice	needs	effects	text	note
+1936Q1	Oil before an embargo	1	!ethiopia,!war:IT			
+1936Q1	Oil before an embargo	2		will 1;dial abroad.oil 130% for 4;dial steel.civil 92% for 4		
+1936Q1	Oil before an embargo	3		alarm FR -3;alarm GB -3;urge axis -8		
+1936Q1	The gold runs out	1	!war:IT			
+1936Q1	The gold runs out	2		pace IT 10 for 4;alarm GB -2;dial route.fueloil 75% for 4;dial route.petrol 80% for 4		A loan is missing: there is no bank here that says no
+1936Q2	How much of Ethiopia	1	ethiopia,!war:IT			
+1936Q2	How much of Ethiopia	2		alarm GB -6;alarm FR -5;urge axis -8;pace IT 10 for 8		
+1936Q2	How much of Ethiopia	3		alarm GB -2;pace IT 8 for 6		
+1936Q2	What the army does next	1	ethiopia,!war:IT			
+1936Q2	What the army does next	2		pace IT 12 for 6;drill 15;dial floor.guns 140% for 8;dial steel.guns 140% for 8		
+1936Q2	What the army does next	3		pace IT 12 for 4;will -2;dial money =900 for 8		
+1936Q3	How far into Spain	1	rising,!war:IT			
+1936Q3	How far into Spain	2		alarm GB -2;alarm FR -3;dial route.spain_fighters 60% for 8;dial route.spain_bombers 60% for 8;dial route.spain_tanks 50% for 8		
+1936Q3	How far into Spain	3		rest romehelps;alarm GB -5;alarm FR -6;alarm SU -3;alarm DE 2;urge axis -10;dial route.spain_fighters 0% for 12;dial route.spain_bombers 0% for 12;dial route.spain_tanks 0% for 12;dial route.spain_guns 0% for 12;dial route.spain_lorries 0% for 12		
+1936Q4	Who pays for the war	1	ethiopia,!war:IT			
+1936Q4	Who pays for the war	2		dial money =850 for 8;dial floor.guns 110% for 4		
+1936Q4	Who pays for the war	3		dial steel.building 60% for 6;dial floor.guns 108% for 6		books
+1936Q4	An army for Spain	1	romehelps,!war:IT			
+1936Q4	An army for Spain	2		drill 12;alarm FR -2;dial route.spain_guns 30% for 8;dial route.spain_lorries 30% for 8		
+1936Q4	An army for Spain	3		alarm FR -5;alarm GB -3;drill 15;alarm DE 1;dial route.spain_guns 5% for 8;dial route.spain_lorries 5% for 8;dial route.spain_tanks 5% for 8		
+1937Q1	After Guadalajara	1	romehelps,!war:IT			
+1937Q1	After Guadalajara	2		alarm GB -1;drill 8		
+1937Q1	After Guadalajara	3		alarm GB -4;alarm FR -5;drill 10;alarm DE 1;dial route.spain_guns 5% for 8;dial route.spain_lorries 5% for 8;dial route.spain_tanks 5% for 8		
+1937Q1	Three hundred aircraft a month	1	!war:IT			
+1937Q1	Three hundred aircraft a month	2		dial floor.planes 60% for 4;dial floor.planes 140% for 8 in 4		
+1937Q1	Three hundred aircraft a month	3		dial floor.planes 80% for 6;dial spares 150% for 8		books
+1937Q2	Steel from ore or from scrap	1	!war:IT			
+1937Q2	Steel from ore or from scrap	2		dial route.scrap 145% for 6;dial invest.steelworks 60% for 6		
+1937Q2	Steel from ore or from scrap	3		dial invest.steelworks 70% for 8;dial steel.civil 105% for 8		books
+1937Q3	The report of 9 July	1	romehelps,!war:IT			
+1937Q3	The report of 9 July	2		pace IT 12 for 8;will 1;dial route.scrap 135% for 6;dial route.trucks_out 50% for 8		
+1937Q3	The report of 9 July	3		alarm GB -4;alarm FR -5;drill 10;alarm DE 1;dial route.spain_guns 0% for 8;dial route.spain_lorries 0% for 8;dial route.spain_fighters 20% for 8;dial route.spain_bombers 20% for 8		
+1937Q3	The patrols of Nyon	1	rising,!war:IT			
+1937Q3	The patrols of Nyon	2		alarm GB -3;alarm FR -2		
+1937Q3	The patrols of Nyon	3		alarm GB 3;alarm FR 3;alarm SU 2		
+1937Q4	Two regiments or three	1	!binary,!war:IT			
+1937Q4	Two regiments or three	2		rest binary;drill 20;pace IT -10 for 8;dial floor.guns 150% for 8;dial steel.guns 150% for 8		
+1937Q4	Two regiments or three	3		rest binary;drill 15;staff 90;pace IT -20 for 8;dial route.trucks_out 50% for 8		
+1938Q1	German troops on the Brenner	1	held:austria,!war:IT			
+1938Q1	German troops on the Brenner	2		alarm DE 8;guard DE 8;alarm FR -6;alarm GB -4;urge italyenters -20;works DE 250;call 1		
+1938Q1	German troops on the Brenner	3		alarm DE 4;guard DE 4;alarm FR -5;alarm GB -4;urge italyenters -10		
+1938Q2	What London gets	1	romehelps,!war:IT			
+1938Q2	What London gets	2		alarm GB -6;alarm FR -3;alarm DE 1		
+1938Q2	What London gets	3		alarm GB 5;alarm DE -2;guard GB 3		
+1938Q3	The Czech crisis	1	open:sudetenland,!war:IT			
+1938Q3	The Czech crisis	2		alarm GB 6;alarm FR 8;alarm CZ 6;alarm DE -5		
+1938Q3	The Czech crisis	3		alarm DE 4;alarm FR -4;alarm GB -4;urge italyenters -8		
+1938Q3	Which fighter	1	!war:IT			
+1938Q3	Which fighter	2		dial floor.planes 112% for 8 in 2		
+1938Q3	Which fighter	3		dial floor.planes 70% for 4;dial floor.planes 125% for 8 in 4		books
+1938Q4	Tunis, Corsica, Nice	1	!war:IT,!war:FR			
+1938Q4	Tunis, Corsica, Nice	2		alarm FR -3;alarm GB -1		
+1938Q4	Tunis, Corsica, Nice	3		alarm FR -6;alarm GB -2;will -1		
+1938Q4	Ten thousand men from Spain	1	romehelps,!war:IT			
+1938Q4	Ten thousand men from Spain	2		alarm GB -4;alarm FR -3;drill 6;dial route.spain_guns 0% for 4;dial route.spain_lorries 0% for 4		
+1938Q4	Ten thousand men from Spain	3		alarm GB 4;alarm FR 3;drill -8;dial route.spain_guns 200% for 2;dial route.spain_tanks 200% for 2		
+1939Q1	What Dr Funk proposes	1	axis,!war:IT			
+1939Q1	What Dr Funk proposes	2		alarm DE -5;guard DE -3;alarm GB 3;dial abroad.ore 120% for 8;dial floor.guns 85% for 8		
+1939Q1	What Dr Funk proposes	3		alarm GB -3;alarm FR -3;alarm DE 2		
+1939Q1	After Prague	1	broken:DE,!war:IT			
+1939Q1	After Prague	2		alarm GB -6;alarm FR -6;alarm DE 5;guard DE 6;rest albania;urge italyenters -20		
+1939Q1	After Prague	3		rest albania;alarm GB -2;alarm GR -3;alarm YU -3		
+1939Q3	Whom to call up	1	war:DE-PL,!war:IT			
+1939Q3	Whom to call up	2		call 3;alarm FR 8;alarm GB 5;alarm DE -3		
+1939Q3	Whom to call up	3		alarm FR -4;alarm GB -2;alarm DE 2		
+1939Q4	How large an army	1	from:1939-10-01,!war:IT			
+1939Q4	How large an army	2		drill 45;staff 90;pace IT -60 for 8;dial floor.guns 120% for 8		
+1939Q4	How large an army	3		pace IT 25 for 6;drill -20		
+1939Q4	Selling to those at war	1	war:DE-FR,!war:IT			
+1939Q4	Selling to those at war	2		alarm GB -5;alarm FR -6;alarm DE 6;dial freeexport 130% for 6;dial floor.guns 85% for 4;dial route.aircraft_out 250% for 4		
+1939Q4	Selling to those at war	3		alarm DE -3;alarm GB 2;alarm FR 3;dial route.aircraft_out 0% for 4		
+1940Q1	Whose coal	1	war:DE-GB,!war:IT			
+1940Q1	Whose coal	2		alarm GB -6;alarm FR -5;alarm DE 7;guard DE 3;urge italyenters -12;dial route.coal_britain 300% for 4;dial route.coal_ruhr_rail 40% for 4		
+1940Q1	Whose coal	3		will -1;alarm DE 1;alarm GB -1;dial steel.guns 75% for 4;dial steel.civil 75% for 4;dial route.coal_ruhr_rail 60% for 4		
+1940Q1	Plan for a war of our own	1	war:DE-GB,!war:IT			
+1940Q1	Plan for a war of our own	2		staff 85;drill 8		
+1940Q1	Plan for a war of our own	3		urge italyenters -12		
+1940Q2	What the Allies offer	1	war:DE-FR,war:DE-GB,!war:IT			
+1940Q2	What the Allies offer	2		alarm FR -2;alarm DE 2;urge italyenters -7		
+1940Q2	What the Allies offer	3		rest italyenters;alarm FR -8;alarm GB -8;alarm DE 9		
+1940Q3	Greece or Yugoslavia	1	war:DE-GB,beaten:FR,held:albania,!war:IT-GR,!war:IT-YU			
+1940Q3	Greece or Yugoslavia	2		alarm YU 10;alarm GR -3;urge greece -10;alarm DE 2		
+1940Q3	Greece or Yugoslavia	3		rest greece;alarm GR -6;alarm YU -3;alarm DE -3		
+1940Q4	Soldiers for the harvest	1	war:DE-GB,beaten:FR,held:albania,!war:IT-GR			
+1940Q4	Soldiers for the harvest	2		urge greece -20;drill 20		
+1940Q4	Soldiers for the harvest	3		rest greece;alarm GR -5;drill 10		
+1941Q1	Men for coal	1	war:DE-GB,axis			
+1941Q1	Men for coal	2		alarm DE 2;guard DE 2;dial route.coal_ruhr_rail 90% for 4		
+1941Q1	Men for coal	3		alarm DE 6;will 2;dial steel.guns 75% for 4;dial route.coal_ruhr_rail 65% for 6		
+1941Q3	The Ukraine or the desert	1	war:DE-SU,war:IT			
+1941Q3	The Ukraine or the desert	3		drill 12;alarm DE 3		Libya lies beyond the map
+1941Q4	Notes or taxes	1	war:IT			
+1941Q4	Notes or taxes	2		will 2;alarm DE 1;dial money =700 for 8		
+1941Q4	Notes or taxes	3		pace IT -30 for 6;will 1;dial floor.guns 75% for 6;dial steel.civil 125% for 6		
+act	gentlemen	2		alarm GB -1;wait 90		
+act	gentlemen	3		alarm GB 3;alarm FR 1;alarm DE -1		
+act	easterpact	2		alarm GB 2;wait 120		
+act	easterpact	3		alarm GB 5;alarm FR 2;alarm DE -3		
+act	steelpact	2		alarm DE 4;guard DE 3;urge italyenters -10;alarm GB -2;alarm FR -2	Italy signs with Germany, and has the years of peace it needs written into the treaty	
+act	steelpact	3		alarm DE 9;guard DE 5;urge italyenters -20;alarm GB -5;alarm FR -5		
+act	nonbelligerent	2		alarm DE 5;alarm GB -6;alarm FR -6;urge italyenters -15	Italy declares itself neutral	
+act	goodneighbour	1		alarm YU -5;alarm GR -5;alarm TR -3;alarm GB -2;favour YU 6 settled the border quarrels of twenty years		
+act	brennerworks	1		works DE 450;alarm DE 4;guard DE -2;pace IT -8 for 4		
+act	honestlists	1		drill 25;staff 94;will -1		
+# Added on 24 December 2026, with their questions
+1936Q3	Mountain troops	1	!war:IT			
+1936Q3	Mountain troops	2		drill 22		
+1936Q3	Mountain troops	3		drill 10;pace IT -5 for 4		
+1939Q1	Who may give orders	1	!war:IT			
+1939Q1	Who may give orders	2		staff 82;will -1		
+1939Q1	Who may give orders	3		staff 102		
+1940Q1	Reservists in winter	1	from:1939-12-01			
+1940Q1	Reservists in winter	2		drill 30;will -1		
+1940Q1	Reservists in winter	3		drill -10;alarm FR -4;alarm GB -3;alarm DE 2		
+1941Q1	Artillery of the old war	1				
+1941Q1	Artillery of the old war	2		drill 15;staff 97		
+1941Q1	Artillery of the old war	3		drill -8;pace IT 8 for 4		
+1941Q2	Division or half	1				
+1941Q2	Division or half	2		drill 35;pace IT -40 for 6		
+1941Q2	Division or half	3		drill -12;pace IT 10 for 4		
+1941Q4	Officers of the reserve	1				
+1941Q4	Officers of the reserve	2		drill 35;staff 103		
+1941Q4	Officers of the reserve	3		drill 15;staff 96;will -1		

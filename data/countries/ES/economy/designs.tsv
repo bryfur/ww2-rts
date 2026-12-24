@@ -1,0 +1,26 @@
+# Models that Spain has or can build. Columns as in data/nation/designs.tsv. Written by tools/nation/country_ES.py. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+mauser	Mauser of Corunna	rifle	guns	1916-01	70	22	0	0	0	0	620000	370000	ours	992 thousand rifles in 1940 (accounts_more.tsv), of many countries
+oviedo	Machine guns of Oviedo	mg	guns	1914-01	520	110	0	0	0	0	7000	11000	ours	18,114 heavy ones in 1940 (accounts_more.tsv)
+valero	Mortars	mortar	guns	1933-01	650	200	0	0	0	0	1200	1800	ours	
+at45es	45 mm anti-tank gun	at_gun	guns	1937-01	6500	2300	0	0	0	0	75	300	RODRIGO15	375 of 37 and 45 mm
+sch75	Field guns, thirty patterns	field_gun	guns	1906-01	19000	10500	0	0	0	0	700	1100	NUNEZ	Some 2,700 guns of all kinds
+ob155	105 to 155 mm guns and howitzers	heavy_howitzer	guns	1917-01	48000	34000	0	0	0	0	260	600	NUNEZ	
+aa20	20 mm guns	flak_light	guns	1936-01	9000	2500	0	0	0	0	40	110	ours	
+aa88	88 mm and older guns	flak_heavy	guns	1936-01	40000	29000	0	0	0	0	20	205	NUNEZ	224 guns against aircraft in 1940
+t26es	T-26, Panzer I and Italian tankettes	light_tank	tanks	1936-10	16000	3000	0	40	0	0	30	253	WP_TANKS_ES	283 fit for use, taken or given in the war. None is built: Seville makes one out of three wrecks
+blindado	Armoured cars	carrier	tanks	1936-10	22000	6000	0	200	0	0	90	270	RODRIGO15	651 tanks and armoured cars together
+tractores	Gun tractors	tractor	trucks	1936-01	20000	7000	0	260	0	0	40	360	ours	
+hispano	Lorries put together at home	truck	trucks	1930-01	11000	4300	0	140	0	0	0	0	ours	None is made; a few are put together from parts
+camion	Lorries from abroad	truck	trucks	1930-01	7500	4000	0	140	0	0	300	7000	ours	7,300 with the army in January 1940, half of them worn out
+cr32es	CR.32 of Seville	fighter	planes	1936-08	72000	4600	1100	40	0	0	30	270	GENERALSTAB	193 of them and 88 other fighters, some of Germany's newest
+i16es	I-15 and I-16 put together again	fighter	planes	1939-04	30000	1800	350	40	0	0	0	0	GENERALSTAB	
+sm79es	SM.79, He 111 and other bombers	bomber	planes	1936-08	240000	12000	3500	130	0	0	20	217	GENERALSTAB	None is made here
+hs123	Hs 123 and Hs 126	dive_bomber	planes	1936-08	100000	7000	2300	60	0	0	0	15	GENERALSTAB	
+ju52es	Ju 52	transport_plane	planes	1936-08	190000	10000	5500	130	0	0	0	40	ours	
+escuela	Trainers and reconnaissance aircraft	other_plane	planes	1930-01	26000	2300	500	25	0	0	60	380	ours	About a thousand aircraft in all
+submarino	Submarine	submarine	ships	1930-01	4000000	1700000	7000	2000	13	0	0	5	OOB	Price ours
+canonero	Gunboats, repairs and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	26	OOB	A destroyer's price, as in Germany
+loco	Locomotive	locomotive	rail	1930-01	190000	110000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	7000	9500	0	0	0	0	0	0	borrowed	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods

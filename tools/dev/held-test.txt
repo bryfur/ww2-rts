@@ -1,0 +1,37 @@
+# start: WW2_LED=1 --front
+# Land under foreign troops (docs/peace.md): Germany, October 1939. Poland's page says who governs it, how many divisions hold it, why its people resist and where its government sits; two divisions are sent,
+# the administration is changed. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+expect begins as Germany, 1939
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+wait 0.3
+key 4
+go
+through 1000:00
+key space
+days 1100:00
+wait 0.5
+try @read:away
+click @countries
+wait 0.5
+click @country:Poland
+wait 0.6
+shot held1
+click @land:guard:2
+wait 0.3
+shot held2
+click @land:do
+wait 0.3
+expect deed guard:2
+click @land:rule:0
+wait 0.2
+click @land:do
+expect deed rule:0
+wait 0.3
+shot held3

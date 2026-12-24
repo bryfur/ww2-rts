@@ -1,0 +1,156 @@
+# Columns as in data/nation/curves.tsv.
+id	month	value	unit	source	note
+steel_shell	1936-01	3400		borrowed	
+copper_shell	1936-01	40		borrowed	
+copper_arms	1936-01	21.4		borrowed	
+camps	1936-01	0	thousand	ours	
+productivity	1936-01	1060		ours	The benches run in two and three shifts. New machines and works of the plans lift it, the arrests of engineers and managers of 1937 and 1938 hold it down; how much of either is ours
+productivity	1936-12	1160		ours	
+productivity	1937-12	1150		ours	
+productivity	1938-12	1180		ours	
+productivity	1939-09	1210		ours	
+productivity	1940-06	1240		ours	
+productivity	1941-06	1320		ours	
+money	1936-01	1000		LON_SY40	The rouble of foreign trade: 5.03 to the dollar, 5.30 from 1937 on; it is nobody's money at home
+labour_service	1936-01	0	thousand	ours	None of its own kind
+harvest	1935-08	1000		GRAIN_IST	75 Mt
+harvest	1936-08	744		GRAIN_IST	55.8 Mt
+harvest	1937-08	1299		GRAIN_IST	97.4 Mt
+harvest	1938-08	981		GRAIN_IST	73.6 Mt
+harvest	1939-08	976		GRAIN_IST	73.2 Mt
+harvest	1940-08	1173		GRAIN_IST	88 Mt
+harvest	1941-08	1000		GRAIN_IST	75 Mt
+foreign	1936-01	1296.5	thousand	ZEMSKOV	Prisoners in camps and labour colonies on 1 January. Not all of them were put to work, and about a million in settlements they might not leave are not among them
+foreign	1937-01	1196.4	thousand	ZEMSKOV	
+foreign	1938-01	1881.6	thousand	ZEMSKOV	After the first months of the mass operations
+foreign	1939-01	1672.4	thousand	ZEMSKOV	
+foreign	1940-01	1660	thousand	ZEMSKOV	
+foreign	1941-01	1929.7	thousand	ZEMSKOV	
+foreign	1941-06	1980	thousand	ZEMSKOV	
+foreign	1942-01	1777	thousand	ZEMSKOV	Hundreds of thousands were sent to the front, tens of thousands died
+income	1936-01	584.0	MRM	HARRISON_D	What the state budget gave the forces: 14,858 million roubles in 1936, 56,752 in 1940
+income	1937-01	687.1	MRM	HARRISON_D	
+income	1938-01	911.9	MRM	HARRISON_D	
+income	1939-01	1257.9	MRM	HARRISON_D	
+income	1939-12	1886.8	MRM	HARRISON_D	
+income	1940-06	2230.8	MRM	HARRISON_D	
+income	1941-06	3262.6	MRM	HARRISON_D	
+exports	1936-01	41	MRM	ours	Timber, furs, manganese, flax and the rest: what was exported in all (accounts_more.tsv: exports.dollars) less grain and oil, which have routes of their own
+exports	1936-12	43	MRM	ours	
+exports	1937-06	50	MRM	ours	
+exports	1937-12	44	MRM	ours	
+exports	1938-06	30	MRM	ours	
+exports	1939-01	21	MRM	ours	
+exports	1939-09	17	MRM	ours	
+exports	1940-02	24	MRM	ours	
+exports	1940-07	38	MRM	ours	
+exports	1940-12	42	MRM	ours	
+exports	1941-06	40	MRM	ours	
+exports	1941-09	12	MRM	ours	
+invisibles	1936-01	-2	MRM	ours	Old credits paid back
+invisibles	1939-12	0	MRM	ours	
+invisibles	1940-02	12	MRM	ours	The German credit of 200 million marks of August 1939 (AVALON_CR39)
+invisibles	1941-06	4	MRM	ours	
+invisibles_free	1936-06	15.8	MRM	GREB_GOLD	118.8 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+invisibles_free	1937-06	23.5	MRM	GREB_GOLD	134.3 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+invisibles_free	1938-06	24.7	MRM	GREB_GOLD	130.9 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+invisibles_free	1939-06	26.5	MRM	GREB_GOLD	130.2 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+invisibles_free	1940-06	33.3	MRM	GREB_GOLD	159.3 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+invisibles_free	1941-06	33.3	MRM	GREB_GOLD	159.1 t of gold mined in the year, less freight and debts (ours). The Kolyma's were dug by prisoners
+route.rubber	1936-01	1000		MISHUSTIN	
+route.rubber	1938-06	875		TRADE_66	
+route.rubber	1939-06	985		TRADE_66	
+route.rubber	1940-06	580		TRADE_66	
+route.rubber	1941-06	800		ours	
+route.copper	1936-06	990		MISHUSTIN	
+route.copper	1938-01	1800		TRADE_66	
+route.copper	1938-12	1300		TRADE_66	
+route.copper	1939-06	780		TRADE_66	
+route.copper	1940-06	1540		TRADE_66	
+route.steel	1936-01	1000		PROKOP	
+route.steel	1937-06	1000		PROKOP	
+route.steel	1938-06	370		TRADE_66	
+route.steel	1940-06	180		TRADE_66	
+route.grain_out	1936-01	330		STJB57	
+route.grain_out	1936-08	250		STJB57	
+route.grain_out	1937-04	200		STJB57	
+route.grain_out	1937-09	2200		STJB57	
+route.grain_out	1938-06	1900		TRADE_66	
+route.grain_out	1938-12	1200		TRADE_66	
+route.grain_out	1939-03	280		TRADE_66	
+route.grain_out	1939-12	200		TRADE_66	
+route.grain_out	1940-02	60		TRADE_66	
+route.petrol_out	1936-01	1100		STJB57	
+route.petrol_out	1937-01	850		ours	
+route.petrol_out	1938-06	560		TRADE_66	
+route.petrol_out	1939-06	200		TRADE_66	
+route.petrol_out	1939-12	160		TRADE_66	
+route.petrol_out	1940-06	110		TRADE_66	
+route.oil_out	1936-01	1100		STJB57	
+route.oil_out	1937-01	850		ours	
+route.oil_out	1938-06	560		TRADE_66	
+route.oil_out	1939-06	200		TRADE_66	
+route.oil_out	1939-12	160		TRADE_66	
+route.oil_out	1940-06	110		TRADE_66	
+route.gasoil_out	1936-01	1100		STJB57	
+route.gasoil_out	1937-01	850		ours	
+route.gasoil_out	1938-06	560		TRADE_66	
+route.gasoil_out	1939-06	200		TRADE_66	
+route.gasoil_out	1939-12	160		TRADE_66	
+route.gasoil_out	1940-06	110		TRADE_66	
+route.germany_grain	1940-02	500		ours	
+route.germany_grain	1940-06	1000		TRADE_66	
+route.germany_grain	1940-12	1200		TRADE_66	
+route.germany_grain	1941-02	900		ours	
+route.germany_grain	1941-05	2000		WP_ECON41	
+route.germany_oil	1940-02	500		ours	
+route.germany_oil	1940-06	1000		TRADE_66	
+route.germany_oil	1941-06	1000		ours	
+route.trucks_out	1936-01	900		ours	
+route.trucks_out	1937-06	1420		ours	
+route.trucks_out	1938-12	1420		ours	
+route.trucks_out	1939-09	1000		ours	
+route.trucks_out	1940-01	900		ours	
+route.trucks_out	1940-09	700		ours	
+route.trucks_out	1941-06	500		ours	
+rail_weather	1936-01	940		borrowed	
+rail_weather	1936-03	980		borrowed	
+rail_weather	1936-04	1000		borrowed	
+rail_weather	1936-11	1000		borrowed	
+rail_weather	1936-12	960		borrowed	
+rail_weather	1937-01	940		borrowed	
+rail_weather	1937-03	980		borrowed	
+rail_weather	1937-04	1000		borrowed	
+rail_weather	1937-11	1000		borrowed	
+rail_weather	1937-12	960		borrowed	
+rail_weather	1938-01	940		borrowed	
+rail_weather	1938-03	980		borrowed	
+rail_weather	1938-04	1000		borrowed	
+rail_weather	1938-11	1000		borrowed	
+rail_weather	1938-12	960		borrowed	
+rail_weather	1939-01	940		borrowed	
+rail_weather	1939-03	980		borrowed	
+rail_weather	1939-04	1000		borrowed	
+rail_weather	1939-09	1000		borrowed	
+rail_weather	1939-12	950		borrowed	
+rail_weather	1940-01	830		borrowed	
+rail_weather	1940-02	830		borrowed	
+rail_weather	1940-03	930		borrowed	
+rail_weather	1940-04	1000		borrowed	
+rail_weather	1940-11	1000		borrowed	
+rail_weather	1941-01	930		borrowed	
+rail_weather	1941-02	950		borrowed	
+rail_weather	1941-03	1000		borrowed	
+rail_weather	1941-11	980		borrowed	
+rail_weather	1942-01	860		borrowed	
+rail_weather	1942-02	870		borrowed	
+rail_weather	1942-03	950		borrowed	
+rail_weather	1942-04	1000		borrowed	
+rail_weather	1942-11	1000		borrowed	
+rail_weather	1943-01	960		borrowed	
+rail_weather	1943-03	1000		borrowed	
+rail_weather	1943-11	1000		borrowed	
+rail_weather	1944-01	960		borrowed	
+rail_weather	1944-03	1000		borrowed	
+rail_weather	1944-08	1000		borrowed	
+rail_weather	1944-12	950		borrowed	

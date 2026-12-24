@@ -120,7 +120,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         p.t.box(x, y + 6 * s, x + 10 * s, y + 16 * s, i == who ? kSelf : kBond[int(bond)]);
         if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
         p.emblem(x + 25 * s, y + 11 * s, 7.5f * s, n.name);
-        p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
+        p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : c.affairs && c.holdOf(uint8_t(i), g.nation) ? std::string("held, ") + peace::mood(*c.holdOf(uint8_t(i), g.nation)) : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
         hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
         p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
@@ -161,7 +161,9 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
-            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
+            if (!d.group.empty() && (!i || deeds_[i - 1].group != d.group)) rows.push_back({d.group, "", 0, 21 * s, -3, deedGroup_ == d.group ? "fold" : std::to_string(std::count_if(deeds_.begin(), deeds_.end(), [&](auto& o) { return o.group == d.group; })), kInk});
+            if (!d.group.empty() && deedGroup_ != d.group) continue;
+            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer == "It will come" ? "yes" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
         }
     }
     const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"How the others see us."} : p.lines(page.tie.why + ".", 13, e - x);
@@ -188,6 +190,13 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     landTop_ = std::clamp(landTop_, 0, last);
     for (size_t i = size_t(landTop_); i < rows.size() && y + rows[i].high <= bottom + 9 * s; y += rows[i].high, ++i) {
         const Row& r = rows[i];
+        if (r.deed == -3) {                                     // a group of deeds, folded
+            const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
+            if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+            p.sign(x, y + 14.5f * s, r.head, 13, kBlue), p.sign(e, y + 14 * s, r.small, 12, kFaint, Right);
+            hots_.push_back({row, [this, g_ = r.head] { deedGroup_ = deedGroup_ == g_ ? "" : g_, sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
+            continue;
+        }
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
         if (r.deed >= 0) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
@@ -215,7 +224,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         button(p, {x, by, x + 110 * s, by + 24 * s}, d.asks ? "Ask" : "Do it", 0, false, !d.closed.empty() ? std::function<void()>{} : [this, &g, id = d.id, title = d.title, asks = d.asks] {
             std::string why;
             const bool ok = undertake(*g.war, uint8_t(land_), id, &why);
-            deedSaid_ = !ok ? why : asks ? "We have asked. The answer comes within a few days." : "Done: " + title + ".";
+            deedSaid_ = !ok ? why : id == "talks" || id == "terms" ? std::string("The delegates sit down.") : id.starts_with("ask:") || id.starts_with("buy:") ? std::string("It says yes.") : asks ? "We have asked. The answer comes within a few days." : "Done: " + title + ".";
             if (ok) did("deed");
             g.report((ok ? "deed " : "no deed ") + id), deed_ = -1, landsAt_ = -1, landTop_ = 0, sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
         }, kRed, "land:do");

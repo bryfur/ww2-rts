@@ -1,0 +1,58 @@
+# What occupiers did, as far as it made the people of a land resist, for docs/peace.md, section 4. The deeds themselves are told by the record with their sources (data/nation/facts.tsv); here is only how much each of
+# them weighed with those who lived there. Nobody orders any of it, nothing here is a choice or a price, and no line lowers the resistance: reprisals never did. Sizes ours, argued from how many took part in the
+# resistance of each land and when. A pair without a row: 60 from the first day, which is what any foreign soldier in the street is worth.
+# after   days since the occupation began, as it was in history
+# points  what is added to the resistance from then on
+# text    one plain sentence: who did what
+by	of	after	points	text
+DE	PL	0	140	Behind the armies police and SS shoot Poles whom they take for leaders, and Jews
+DE	PL	60	80	Universities and secondary schools are closed, and the professors of Cracow are taken to Sachsenhausen
+DE	PL	90	120	Hundreds of thousands are driven out of the annexed west in winter trains
+DE	PL	240	120	Some 3,500 teachers, lawyers and politicians are shot in the forests round Warsaw and Lublin
+DE	PL	400	100	The Jews of Warsaw are locked into a ghetto, and people are caught in the streets for work in Germany
+DE	PL	900	150	The Jews of Poland are being murdered in Bełżec, Sobibór and Treblinka
+SU	PL	0	90	Officers, landowners and officials are arrested, and the land votes with one list
+SU	PL	145	130	In February 1940 some 140,000 people are taken to the north and east in cattle trucks
+SU	PL	210	40	The letters from the captured officers stop coming. They have been shot at Katyn, Kharkov and Kalinin
+DE	CZ	0	60	The Protectorate has a Czech government that signs and a German one that decides
+DE	CZ	240	110	After a procession of students all Czech universities are closed, nine are shot and some 1,200 are taken to Sachsenhausen
+DE	CZ	1180	140	After the attack on Heydrich the SS shoots the men of Lidice and burns the village
+DE	DK	0	20	King, parliament and police stay, and the Germans say that they came as protectors
+DE	DK	1240	120	The Danish government refuses to go on, and the Germans put the country under martial law
+DE	NO	0	50	A commissioner governs in Oslo, and Quisling's party alone is allowed
+DE	NO	520	80	Two trade unionists are shot in Oslo after a strike over milk
+DE	NO	690	90	Teachers who will not join the party's union are sent to the Arctic
+DE	NL	0	40	A commissioner governs in The Hague, and Jews lose their offices in the first autumn
+DE	NL	280	90	Raids on the Jewish quarter of Amsterdam are answered by a strike of the whole city, and that by shooting
+DE	NL	800	110	The trains to the east begin, and young men are taken for work in Germany
+DE	BE	0	50	An army general governs in Brussels, bread is short, and everybody remembers the last time
+DE	BE	800	100	Young men are taken for work in Germany, and the trains leave Mechelen for the east
+DE	LU	0	60	A Gauleiter forbids the French language, down to the Christian names
+DE	FR	0	50	The line between the zones cannot be crossed without a paper, and France pays 400 million francs a day
+DE	FR	490	100	After a German officer is shot in Nantes the army has 98 hostages shot
+DE	FR	960	130	Young men are to work in Germany for two years, and many go to the woods instead
+DE	YU	0	120	The country is cut into pieces, and its army hears of it in the camps
+DE	YU	190	260	For each dead German a hundred people are shot. At Kragujevac it is some 2,800 in three days, boys out of their classrooms among them
+DE	GR	0	90	The army takes what it finds, and the ships with grain no longer come
+DE	GR	220	130	People die of hunger in the streets of Athens, some 40,000 in this winter by the lowest counts
+DE	SU	0	220	Jews and commissars are shot as the armies come, and prisoners starve in open fields
+DE	SU	100	180	At Babi Yar more than 33,000 Jews of Kiev are shot in two days, and whole cities are to starve
+DE	SU	400	120	People are caught for work in Germany, and villages burn with those who live there
+IT	AL	0	40	The King of Italy takes the crown of Albania
+IT	GR	0	70	Italian prefects govern, and the harvest is bad
+IT	YU	0	70	Italian prefects govern the coast, and Slovenian schools are closed
+IT	YU	330	110	Villages in Slovenia and Dalmatia burn, and tens of thousands are taken to camps, many to the island of Rab
+SU	EE	0	70	The government is replaced within a week, and the officers disappear
+SU	EE	360	130	On 14 June 1941 some 10,000 people are taken to the east in one night
+SU	LV	0	70	The government is replaced within a week, and the officers disappear
+SU	LV	360	130	On 14 June 1941 some 15,000 people are taken to the east in one night
+SU	LT	0	70	The government is replaced within a week, and the officers disappear
+SU	LT	360	130	On 14 June 1941 some 17,000 people are taken to the east within days
+SU	RO	0	60	Landowners and officials are arrested, and many cross the Prut at night
+SU	FI	0	10	Nearly everybody has gone. The villages of Karelia are empty
+HU	RO	0	70	Romanian villages are shot at when the troops march in, at Ip and Treznea
+HU	YU	0	80	Settlers are driven out within days
+HU	YU	280	140	Gendarmes and soldiers shoot more than 3,000 people in and round Novi Sad, Jews and Serbs, and push them under the ice of the Danube
+BG	YU	0	70	Serbian teachers and priests are sent away, and the schools become Bulgarian
+BG	GR	0	90	Greek officials and priests are sent away
+BG	GR	150	130	A rising at Drama is put down, and some thousands of Greeks are shot

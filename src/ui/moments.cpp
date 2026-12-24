@@ -85,8 +85,9 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
     return out;
 }
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
-    static const char* const order[] = {"falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
-        "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+    static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
+        "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+    if (key.starts_with("path.")) return 99;
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
 }
@@ -311,6 +312,49 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.shows = home == me && !freed ? me : e.nation;
         break;
     }
+    case Event::Treaty: {                                       // campaign/treaty.cpp: what was signed, in its own words
+        const peace::Treaty* r = nullptr;
+        for (auto& t : c.affairs.treaties) if (t.id == e.squadron) r = &t;
+        if (!r || !c.cabinets) return false;
+        const int us = c.cabinets.power[me];
+        const bool first = us >= 0 && (r->first >> us & 1), ours = first || (us >= 0 && (r->second >> us & 1));
+        s.key = ours ? "treaty.ours" : "treaty.others", s.who = {e.nation == me ? int(e.other) : int(e.nation)}, s.whom = e.nation == me || !first ? me : int(e.other), s.shows = me;
+        if (!ours) s.whom = e.other;
+        if (r->armistice) s.facts.insert("truce");
+        s.facts.insert(first ? "won" : "lost"), s.facts.insert(r->hardest() >= 400 ? "hard" : r->hardest() < 120 ? "mild" : "fair");
+        std::vector<std::pair<int, int>> order;                 // land first, then who governs, the army, the rest
+        static const int weight[] = {0, 2, 4, 1, 5, 3, 3, 6, 7};
+        for (size_t i = 0; i < r->draft.size() && i < r->lines.size(); ++i) order.push_back({weight[int(r->draft[i].kind)], int(i)});
+        std::sort(order.begin(), order.end());
+        for (size_t i = 0; i < order.size() && i < 4; ++i) s.known["article" + std::to_string(i + 1)] = r->lines[size_t(order[i].second)] + ".";
+        if (order.size() > 4) s.known["more"] = number(int(order.size()) - 4);
+        s.town = e.cell;
+        break;
+    }
+    case Event::Exile: {                                        // a government goes abroad: an ally's, or one of a country we have taken
+        const peace::Exile* x = c.exileOf(e.nation);
+        if (!x || (e.nation != me && !c.friends(me, e.nation) && !c.enemies(me, e.nation))) return false;
+        s.key = "exile", s.shows = e.other;
+        s.facts.insert(e.nation == me ? "ours" : e.other == me ? "guest" : c.enemies(me, e.nation) ? "hostile" : "ally");
+        s.known["seat"] = english(c.city(e.other));
+        if (x->men >= 1000) s.known["men"] = rough(x->men);
+        if (x->ships >= 20) s.known["tons"] = thousands(x->ships) + ",000";
+        s.town = e.cell;
+        break;
+    }
+    case Event::Freed: {
+        if (e.nation != me && !c.friends(me, e.nation) && !c.enemies(me, e.other)) return false;
+        s.key = "freed", s.shows = c.owner[size_t(std::max(0, c.seat(e.nation)))];
+        for (auto& x : c.affairs.freed) if (x.land == e.nation && x.from == e.other) s.known["held"] = say("%d", int(x.day - x.since));
+        s.town = e.cell;
+        break;
+    }
+    case Event::Broken:
+        if (e.nation != me && e.other != me && !c.enemies(me, e.nation) && !c.friends(me, e.other)) return false;
+        s.key = "broken", s.shows = e.nation;
+        if (c.friends(e.nation, c.owner[size_t(std::max(0, c.seat(e.other)))])) s.facts.insert("march");
+        s.town = e.cell;
+        break;
     case Event::Fallen: {
         const uint64_t was = foesThen(books, me);
         if (!c.nations[e.nation].foes) s.facts.insert("truce");
@@ -366,7 +410,30 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
 }
 
 // Divisions lost one after another, or shut in together: an army that is no more. Looked at once an hour.
+// A step of a path that all of Europe reads about, ours or another country's: src/states/paths.cpp. It is told in the hour after the governments have met.
+void Ui::storyPaths(app::Game& g) {
+    const Campaign& c = *g.war;
+    if (!c.cabinets || !g.nation) return;
+    for (auto& a : c.acts) if (a.what == states::What::Step && a.row >= 0 && a.day + 2 >= c.hour / 24 && a.day * 24 + 23 > warOldHour_) {
+        const auto& row = c.cabinets.data->acts[size_t(a.row)];
+        if (row.step < 0) continue;
+        const auto& t = c.cabinets.data->steps[size_t(row.step)];
+        const uint8_t who = c.cabinets.nation[size_t(row.power)];
+        if (t.page.empty() || !who) continue;
+        const bool lost = !a.due && c.cabinets.states.stride(row.step).state == states::States::Stride::Lost;
+        if (!a.due && !lost) continue;
+        Story s;
+        s.key = t.page + (lost ? ".lost" : ""), s.who = {who}, s.whom = 0, s.shows = who;
+        if (std::any_of(told_.begin(), told_.end(), [&](auto& x) { return x.first == s.key; })) continue;
+        if (who == g.nation) s.facts.insert("ours"); else if (c.enemies(g.nation, who)) s.facts.insert("foe");
+        for (auto& k : c.ground->cities) if (k.capital && k.country == who) s.town = k.cell, s.townName = english(k.name), s.known["town"] = s.townName;
+        if (!t.leader.empty()) s.known["leader"] = t.leader;
+        const std::string key = s.key;
+        if (tellStory(g, std::move(s))) told_.push_back({key, {c.hour, 0}}), hush(g), g.report("war held: the front page, " + key);
+    }
+}
 void Ui::storyHour(app::Game& g) {
+    storyPaths(g);
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     if (!me || !c.war(me)) return;
@@ -463,8 +530,9 @@ void Ui::storyTry(app::Game& g) {
     else {
         s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();
         const std::string at = seat >= 0 ? c.place(seat) : "";
-        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
+        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"seat", "Paris"}, {"held", "214"}, {"tons", "240,000"}, {"article1", "Austria is a free country again."}, {"article2", "Danzig is a free city again."}, {"article3", "Germany keeps an army of 36 divisions."}, {"article4", "All prisoners of war go home."}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
         s.review = s.key == "falls.foe" || s.key == "falls.us";
+        if (s.key == "exile" || s.key == "freed" || s.key == "broken" || s.key.starts_with("treaty.")) s.who = {foe}, s.whom = friend_, s.facts.insert(s.key == "exile" ? "hostile" : "won");
     }
     if (tellStory(g, std::move(s))) hush(g);
 }

@@ -1,0 +1,72 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-08-25	recall	610	thousand	IT_ILARI	Called back for a war that Rome then stays out of: 1,137 thousand in September (IT_ILARI)			
+1939-12-01	recall	420	thousand	ours				
+1940-04-01	recall	520	thousand	ours				
+1940-05-15	recall	1000	thousand	ours				
+1936-01-01	away.south.part_small	450		ours				
+1936-01-01	away.south.part_light	330		ours				
+1936-01-01	away.south.part_heavy	60		ours				
+1936-01-01	away.south.part_armour	10		ours				
+1936-01-01	away.south.part_flak	10		ours				
+1936-01-01	away.south.part_bombs	140		ours				
+1939-09-01	away.south.shells	18		ours				
+1939-09-01	away.south.petrol	200		ours				
+1939-09-01	away.south.diesel	60		ours				
+1939-09-01	away.south.avgas	16		ours				
+1939-09-01	away.south.dead	60		ours				
+1939-09-01	away.south.hurt	180		ours				
+1939-09-01	away.south.trucks	12		ours				
+1939-09-01	away.south.planes	4		ours				
+1939-09-01	away.south.guns	1		ours				
+1940-05-01	gain.workers	-60		IT_CARAMEL				
+1941-04-01	gain.workers	-130		IT_CARAMEL				
+1940-06-10	war	1		OOB				United Kingdom
+1940-06-10	war	1		OOB				France
+1949-12-31	war	1		ours	A war that history did not have: in the game it comes with its cause and not by this date			Germany
+1940-06-10	route.coal_britain	0		ours	Britain has Gibraltar and Suez			United Kingdom
+1940-06-10	route.coal_poland	0		ours				United Kingdom
+1940-06-10	route.scrap	0		ours				United Kingdom
+1940-06-10	route.ore	0		ours				United Kingdom
+1940-06-10	route.steel	0		ours				United Kingdom
+1940-06-10	route.petrol	0		ours				United Kingdom
+1940-06-10	route.avgas	0		ours				United Kingdom
+1940-06-10	route.gasoil	0		ours				United Kingdom
+1940-06-10	route.fueloil	0		ours				United Kingdom
+1940-06-10	route.copper	0		ours				United Kingdom
+1940-06-10	route.rubber	0		ours				United Kingdom
+1940-06-10	route.grain	0		ours				United Kingdom
+1949-12-31	route.coal_ruhr_sea	0		ours	This day never came			Germany
+1949-12-31	route.coal_ruhr_rail	0		ours	This day never came			Germany
+1949-12-31	route.steel_ruhr	0		ours	This day never came			Germany
+1949-12-31	route.copper_ruhr	0		ours	This day never came			Germany
+1949-12-31	route.rubber_ruhr	0		ours	This day never came			Germany
+1949-12-31	route.petrol_ruhr	0		ours	This day never came			Germany
+1949-12-31	route.stukas	0		ours	This day never came			Germany
+1949-12-31	route.coal_allied	1		ours				Germany
+1940-06-10	need.south.shells	90		ours	For the run without a map: Libya, Greece, East Africa			
+1940-06-10	need.south.part_small	230		ours				
+1940-06-10	need.south.part_light	330		ours				
+1940-06-10	need.south.part_heavy	190		ours				
+1940-06-10	need.south.part_armour	50		ours				
+1940-06-10	need.south.part_flak	90		ours				
+1940-06-10	need.south.part_bombs	110		ours				
+1940-06-10	need.south.petrol	420		ours				
+1940-06-10	need.south.diesel	260		ours				
+1940-06-10	need.south.avgas	190		ours				
+1940-06-10	need.south.dead	1500		ours				
+1940-06-10	need.south.hurt	2500		ours				
+1940-06-10	need.south.tanks	30		ours				
+1940-06-10	need.south.planes	45		ours				
+1940-06-10	need.south.guns	5		ours				
+1940-06-10	need.south.trucks	20		ours				
+1940-10-28	need.south.dead	9000		IT_CARRIER	Greece and the loss of Cyrenaica			
+1940-10-28	need.south.hurt	13000		ours				
+1940-10-28	need.south.shells	330		ours				
+1940-12-10	need.south.dead	60000		IT_PLAYFAIR	130,000 prisoners in Libya until February			
+1940-12-10	need.south.tanks	180		IT_PLAYFAIR				
+1941-02-10	need.south.dead	9000		ours				
+1941-02-10	need.south.tanks	45		ours				
+1941-05-01	need.south.dead	5000		ours				
+1941-05-01	need.south.hurt	6000		ours				
+1941-05-01	need.south.shells	200		ours				

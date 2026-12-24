@@ -1,0 +1,51 @@
+# What history made, a month.
+series	from	to	per_month	unit	source	confidence	note
+steel	1939-09	1939-12	190.28	kt	IT_ISTAT55	medium	
+made.coal	1939-09	1939-12	260.3	kt	IT_ISTAT55	medium	
+imported.coal	1939-09	1939-12	939.64	kt	IT_ISTAT55	medium	
+made.aluminium	1939-09	1939-12	2.85	kt	IT_ISTAT55	medium	
+imports	1939-09	1939-12	111.57	MRM	IT_ISTAT55	medium	
+exports	1939-09	1939-12	117.13	MRM	IT_ISTAT55	medium	
+tanks	1939-09	1939-12	14.82	pieces	IT_WW2W	medium	
+aircraft	1939-09	1939-12	176.34	pieces	IT_WW2W	medium	
+kind.truck	1939-09	1939-12	1324.53	pieces	IT_ISTAT55	medium	
+kind.field_gun	1939-09	1939-12	16.59	pieces	ours	medium	
+kind.at_gun	1939-09	1939-12	36.25	pieces	ours	medium	
+kind.fighter	1939-09	1939-12	51.71	pieces	IT_WW2W	medium	
+kind.bomber	1939-09	1939-12	44.79	pieces	IT_WW2W	medium	
+ammo	1939-09	1939-12	3.2	kt	ours	medium	
+steel	1940-01	1940-12	188.15	kt	IT_ISTAT55	medium	
+made.coal	1940-01	1940-12	366.41	kt	IT_ISTAT55	medium	
+imported.coal	1940-01	1940-12	1044.12	kt	IT_ISTAT55	medium	
+made.aluminium	1940-01	1940-12	3.23	kt	IT_ISTAT55	medium	
+imports	1940-01	1940-12	138.82	MRM	IT_ISTAT55	medium	
+exports	1940-01	1940-12	120.96	MRM	IT_ISTAT55	medium	
+tanks	1940-01	1940-12	28.33	pieces	IT_WW2W	medium	
+aircraft	1940-01	1940-12	245.25	pieces	IT_WW2W	medium	
+kind.truck	1940-01	1940-12	2133.67	pieces	IT_ISTAT55	medium	
+kind.field_gun	1940-01	1940-12	22.5	pieces	ours	medium	
+kind.at_gun	1940-01	1940-12	53.33	pieces	ours	medium	
+kind.fighter	1940-01	1940-12	96.25	pieces	IT_WW2W	medium	
+kind.bomber	1940-01	1940-12	53.33	pieces	IT_WW2W	medium	
+ammo	1940-01	1940-12	5.17	kt	ours	medium	
+steel	1941-01	1941-12	171.88	kt	IT_ISTAT55	medium	
+made.coal	1941-01	1941-12	369.98	kt	IT_ISTAT55	medium	
+imported.coal	1941-01	1941-12	965.13	kt	IT_ISTAT55	medium	
+made.aluminium	1941-01	1941-12	4.02	kt	IT_ISTAT55	medium	
+imports	1941-01	1941-12	121.14	MRM	IT_ISTAT55	medium	
+exports	1941-01	1941-12	153.33	MRM	IT_ISTAT55	medium	
+tanks	1941-01	1941-12	49.58	pieces	IT_WW2W	medium	
+aircraft	1941-01	1941-12	269.67	pieces	IT_WW2W	medium	
+kind.truck	1941-01	1941-12	2314.75	pieces	IT_ISTAT55	medium	
+kind.field_gun	1941-01	1941-12	33.33	pieces	ours	medium	
+kind.at_gun	1941-01	1941-12	75.0	pieces	ours	medium	
+kind.fighter	1941-01	1941-12	111.58	pieces	IT_WW2W	medium	
+kind.bomber	1941-01	1941-12	60.83	pieces	IT_WW2W	medium	
+ammo	1941-01	1941-12	7.0	kt	ours	medium	
+exchange	1939-12	1939-12	360	MRM	BMS41	medium	
+exchange	1940-12	1940-12	300	MRM	BMS41	medium	
+service.army	1939-09	1939-09	1.14	million	IT_ILARI	medium	
+service.army	1940-06	1940-06	1.64	million	IT_ILARI	medium	
+service.army	1940-10	1940-10	2.21	million	IT_ROCHAT85	medium	
+stock.fueloil	1941-01	1941-01	1000	kt	IT_RMARINA	medium	The navy's
+stock.fueloil	1941-12	1941-12	200	kt	IT_RMARINA	medium	The navy's

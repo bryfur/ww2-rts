@@ -205,6 +205,12 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const bool can = on.later.empty();
     parts.push_back({"", p.lines(f && !f->who.empty() ? f->who : on.line, 17 * z, inner), 17});
     if (f && can) parts.push_back({"Difficulty", p.lines(f->hardly, 15 * z, inner), 15}), parts.push_back({"What you face", p.lines(f->face, 15 * z, inner), 15}), parts.push_back({"What you could try", p.lines(f->attempt, 15 * z, inner), 15});
+    if (can) if (const std::string t = pathNames(on.id, year_ != 0); !t.empty()) {          // and where one could lead it, where there is room for that
+        parts.push_back({"Its paths", p.lines(t, 14 * z, inner), 14});
+        float all = 200 * s;
+        for (auto& q : parts) all += (*q.word ? 20 * s : 0) + float(q.lines.size()) * q.size * 1.36f * s + 17 * s;
+        if (all > H - 24 * s) parts.pop_back();
+    }
     if (!can) parts.push_back({"", p.lines(on.later, 15 * z, inner), 15});
     const std::string bad = saidSaved_ == "saved" ? "" : saidSaved_;
     if (!bad.empty()) parts.push_back({"This did not work", p.lines(bad, 14 * z, inner), 14});

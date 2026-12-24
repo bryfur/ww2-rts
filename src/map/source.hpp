@@ -21,5 +21,6 @@ public:
 inline thread_local bool later = false;     // set by a thread that reads what nobody waits for: on a line to a server it lets everybody else go first
 std::unique_ptr<Source> openSource(const std::string& path);       // null if there is no such file
 std::vector<uint8_t> readWhole(const std::string& path);           // a small file, or what `path`.less holds instead (map/less.hpp); empty if there is neither
+std::vector<uint8_t> readAside(const std::string& path);           // a file of a megabyte at most that a browser has not loaded with the page (data/pictures); waits for it, any thread; empty if it cannot be had
 
 }  // namespace map

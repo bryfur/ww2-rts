@@ -2,6 +2,8 @@
 # An army in peace, as Germany from January 1936: a front against Poland, an attack prepared on Czechoslovakia, no garrison in the Rhineland while the treaty holds, one in Silesia;
 # then the year goes by. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:DE
 click @choose:begin

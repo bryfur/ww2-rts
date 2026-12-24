@@ -639,7 +639,6 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
-    if (menu_) menuSheet(p, g);
 }
 
 // The army groups and armies, and the corps of the one that is chosen.

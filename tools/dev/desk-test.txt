@@ -28,6 +28,8 @@ click @choose:begin
 wait 3
 shot desk3
 # Saved before the answer is given: Mokra still stands ready when the file is opened again.
+try @read:away
+wait 0.3
 click @decide:yes
 expect decision yes
 key Escape

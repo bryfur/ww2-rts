@@ -28,6 +28,7 @@ struct Play {
     float fall = 1;                                             // 1: half as loud at twice the distance; less carries farther
 };
 
+class Music;
 class Mixer {
 public:
     explicit Mixer(const Bank& bank);
@@ -40,6 +41,8 @@ public:
     bool hold(bool still);                                      // the battle stands still: its sounds stop where they are
     void volume(Bus b, float v) { volume_[size_t(b)].store(v * v, std::memory_order_relaxed); }     // v is loudness; squared, power
     void master(float v) { master_.store(v * v, std::memory_order_relaxed); }
+
+    void score(Music* m) { music_ = m; }                        // before the first render(); it is heard on Bus::Music
 
     void ride(bool on) { riding_.store(on, std::memory_order_relaxed); }        // off: the battle at its true level, for measuring
 
@@ -78,6 +81,7 @@ private:
     void block(float* out);
 
     const Bank& bank_;
+    Music* music_ = nullptr;
     static constexpr size_t kRing = 4096;
     std::array<Command, kRing> ring_;
     std::atomic<size_t> head_{0}, tail_{0};
@@ -97,6 +101,7 @@ private:
     float busGain_[size_t(Bus::Count)] = {}, masterGain_ = 0;
     float own_[size_t(Bus::Count)] = {};                        // volumes that count for each voice: the battle's, the troops', the men's
     float ride_ = 1, power_ = 0;                                // the ear gets used to a loud battle
+    float guns_ = 0, words_ = 0;                                // how far the music steps back, 0 to 1: behind the battle; behind the desk
 
     static constexpr int kLines = 8;
     std::array<std::vector<float>, kLines> line_;               // echo

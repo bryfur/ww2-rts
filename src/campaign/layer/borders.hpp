@@ -14,7 +14,7 @@ public:
     // Once a frame. `wait`: for pictures and scripts, which must show the same every time.
     // Land that changes hands by right, by a treaty or because the war of another start is on the table, is given to World::setOwners() here and nowhere
     // else: between two of the thread's tasks, for it reads what that writes.
-    void follow(const campaign::Campaign& war, map::World& world, Terrain& terrain, uint8_t player, bool wait);
+    void follow(const campaign::Campaign& war, map::World& world, Terrain& terrain, uint8_t player, bool wait, int day = -1);     // day: Game::bordersOf
     void forget();                                              // another war begins or has been loaded
     struct Held {                                               // what the thread needs of the war
         std::vector<uint8_t> owner, law, drawn;                 // drawn: owners already on the map
@@ -28,7 +28,7 @@ public:
 private:
     std::future<Drawn> busy_;
     std::vector<uint8_t> drawn_, holders_;                      // holders_: as last given to the map
-    int version_ = -1;
+    int version_ = -1, day_ = -1;
     bool first_ = true, stale_ = false;
 };
 }  // namespace app

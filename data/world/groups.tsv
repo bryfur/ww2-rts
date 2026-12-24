@@ -1,0 +1,9 @@
+# Names for several lands of countries.tsv together, for a label seen from far away: they are in column `group` there. A group that is a country itself (CN, DE, FR ...) has no row here.
+# lon, lat   where the label stands
+id	name	under	lon	lat	since	until	source	confidence	note
+FWA	French West Africa	FR	-3.0	15.5			enwiki: French West Africa	high	Afrique occidentale française, 1895 to 1958; governor general at Dakar
+FEA	French Equatorial Africa	FR	17.5	9.0			enwiki: French Equatorial Africa	high	Afrique équatoriale française, 1910 to 1958; governor general at Brazzaville. A single colony with territories from 1934 to 1937 and in law since
+FIC	French Indochina	FR	106.3	16.0			enwiki: French Indochina	high	Union indochinoise, 1887; governor general at Hanoi. One colony, four protectorates and Kwangchowwan
+IEA	Italian East Africa	IT	41.0	8.5	1936-06-01		enwiki: Italian East Africa	high	Africa Orientale Italiana, 1 June 1936, six governments. On 1 January 1936 Eritrea and Somaliland were two colonies and Ethiopia was at war
+LEV	Levant States	FR	37.8	34.8			enwiki: Mandate for Syria and the Lebanon	high	Under one French high commissioner at Beirut
+MLY	British Malaya	GB	102.3	4.2			enwiki: British Malaya	high	Never one state: the Straits Settlements and nine sultanates

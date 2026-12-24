@@ -1,0 +1,46 @@
+title What is left
+; For a capital that has fallen, ours or theirs: the same piece. Strings alone, over a bass that goes down by step and cannot do otherwise.
+metre 1:3
+tempo 1:44 9:47 17:52 22:52 24:46 25:45 31:43 33:42 37:34
+breath 9:0.4 17:0.3 25:0.8 33:0.7
+level -20.5
+ends 6
+
+part cello by=cello seat=solo gain=4
+part vn1 by=violins seat=violins1 gain=0
+part vn2 by=violins seat=violins2 gain=-4
+part va by=violas seat=violas gain=-1.5
+part vc by=cellos seat=cellos gain=-2.5
+part cb by=bass seat=basses gain=-5
+
+; ---- violas, low, as if to themselves
+va @1 p D4:1 F4:2 | E4:1 A3:2 | Bb3:1 D4:2 | D4:2 C#4:1 | < Bb3:1 G4:2 | F4:1 A3:2 | > G3:1 Bb3:2 | A3:3' |
+vc @1 pp D3:3 | C3:3 | Bb2:3 | A2:3 | G2:3 | F2:3 | E2:3 | A2:3' |
+vn2 @5 ppp < D4:3 | pp D4:3 | C#4:3 | > C#4:3' |
+
+; ---- the violins
+vn1 @9 mp D5:1 F5:2 | E5:1 C5:2 | D5:1 Bb4:1 D5:1 | C#5:3' | < D5:1 G5:2 | F5:1 D5:1 A4:1 | > Bb4:1 G4:1 E5:1 | E5:2 C#5:1' |
+vn2 @9 p A4:3 | A4:3 | F4:3 | G4:2 E4:1 | < Bb4:3 | A4:2 F4:1 | > E4:3 | A4:3' |
+va @9 p F4:3 | E4:3 | D4:3 | A3:3 | < D4:3 | D4:3 | > Bb3:3 | E4:3' |
+vc @9 p D3:3 | C3:3 | Bb2:3 | A2:3 | < G2:3 | F2:3 | > E2:3 | A2:3' |
+cb @13 pp < G1:3 | F1:3 | > E1:3 | A1:3' |
+
+; ---- once, aloud
+vn1 @17 mf A5:3 | A5:1 G5:2 | G5:1 F5:2 | F5:1 E5:2 | < E5:1 D5:2 | D5:3 | f Bb5:2 G5:1 | > E5:2 C#5:1' |
+vn2 @17 mf F5:3 | E5:3 | D5:3 | C5:3 | < Bb4:3 | A4:3 | f G4:1 C#5:2 | > A4:2 G4:1' |
+va @17 mf D4:1 A4:2 | C4:1 G4:2 | Bb3:1 F4:2 | A3:1 E4:2 | < G3:1 D4:2 | F4:3 | f E4:1 Bb4:2 | > E4:3' |
+vc @17 mf D3:3 | C3:3 | Bb2:3 | A2:3 | < G2:3 | F2:3 | f E2:3 | > A2:3' |
+cb @17 mp D2:3 | C2:3 | Bb1:3 | A1:3 | < G1:3 | F1:3 | mf E1:3 | > A1:3' |
+
+; ---- one man
+cello @25 mp D4:1 F4:2~ | E4:1 A3:2 | Bb3:1 D4:1.5 C4:0.5 | A3:3' | G3:1 Bb3:1.5 A3:0.5 | F3:1 A3:2 | > G3:1 E3:2 | p A2:3' |
+vn2 @25 ppp A4:3 | A4:3 | F4:3 | E4:3 | D4:3 | D4:3 | C#4:3 | > C#4:3' |
+va @25 pp F3:3 | E3:3 | F3:3 | E3:3 | D3:3 | D3:3 | Bb3:3 | > A3:3' |
+vc @25 pp D3:3 | C3:3 | Bb2:3 | A2:3 | G2:3 | F2:3 | E2:3 | > A2:3' |
+
+; ---- nothing is answered
+vc @33 pp D2:3 | _:3 | > _:3 | ppp _:3 | _:3 | _:2 r:1 |
+cb @33 ppp D2:3 | _:3 | _:3 | _:3 | _:3 | _:2 r:1 |
+va @33 pp F3:3 | _:3 | > E3:3 | ppp D3:3 | _:3 | _:2 r:1 |
+vn2 @33 ppp A3:3 | _:3 | _:3 | _:3 | _:3 | _:2 r:1 |
+vn1 @33 r:3 | p D5:1 F5:2 | > E5:1 A4:2 | ppp A4:3 | _:3 | _:2 r:1 |

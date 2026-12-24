@@ -1,0 +1,7 @@
+#!/bin/bash
+# Renders the pieces named, or all, two at a time: all [NAME...]. Wave files go to $OUT (default /home/bryan/ww2-scratch/sound/pieces).
+cd "$(dirname "$(readlink -f "$0")")"
+P=${PYTHON:-/home/bryan/ww2-scratch/sound/venv/bin/python}; O=${OUT:-/home/bryan/ww2-scratch/sound/pieces}; mkdir -p "$O"
+[ $# -gt 0 ] || set -- $(ls pieces/*.txt | xargs -n1 basename -s .txt)
+printf '%s\n' "$@" | xargs -P ${AT:-3} -I{} $P play.py pieces/{}.txt "$O/{}.wav" --stems
+$P hear.py $(printf "$O/%s.wav " "$@") --png="$O/png"

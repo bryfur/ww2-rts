@@ -15,7 +15,7 @@ void Ui::init(app::View& v, app::Game& g) {
     warBegin(g);
     taught_ = stripTaught_ = g.trace && !std::getenv("WW2_LEARN"), moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
-    if (g.front) menu_ = Menu, begun_ = false, g.look = {};
+    if (g.front) menu_ = Menu, begun_ = false, g.veiled = true, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
     g.onRun.push_back([this, &g] { everyHour(g); });
 }
@@ -820,6 +820,11 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
+    if (open_.starts_with("opening:")) {                         // the first page: Enter begins, and closes the long text as Escape does
+        if (about_ && (k == SDLK_ESCAPE || k == SDLK_RETURN || k == SDLK_KP_ENTER)) about_ = false, readTop_ = 0;
+        else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) firstAway(g, open_);
+        return k != SDLK_F11;
+    }
     if (!open_.empty() || attack_ > 0) {
         if (k == SDLK_ESCAPE) {
             attack_ = 0;
@@ -890,7 +895,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 }
 
 void Ui::under(app::View& v, app::Game& g) {
-    if (fronts()) return;
+    if (fronts() || !begun_ || menu_ || g.stage.on) return;
     taken_.clear();
     Paint p(v);
     view_ = &v, lookScale_ = p.s;
@@ -911,11 +916,23 @@ void Ui::overlay(app::View& v, app::Game& g) {
     under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
     if (g.trace) g.said.clear(), Paint::said = &g.said;
-    if (!fronts()) scaleBar(p);
+    Paint::today = int(g.minutes()) / 1440;
+    if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
-    g.veiled = fronts();
+    g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
+    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
-        fronts() ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (menu_) {                                                // a war that is stopped: his papers are put away, the map stays
+        menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (g.war && open_.starts_with("opening:")) {              // the first page of a war: the land behind it, and nothing else yet
+        paperSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

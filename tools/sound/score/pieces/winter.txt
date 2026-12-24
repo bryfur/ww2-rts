@@ -1,0 +1,46 @@
+title Snow on the wire
+; Winter, and fronts where nothing happens: one violin with the tune, harp, a shimmer that hardly moves. E minor, far from everything else.
+metre 1:3
+tempo 1:44 5:47 13:49 20:46 21:50 28:46 29:45 36:36
+breath 5:0.4 13:0.5 21:0.6 29:0.8
+level -21
+ends 7
+
+part violin by=violin seat=solo gain=1
+part vn1 by=violins seat=violins1 gain=-1
+part trem by=violins_trem seat=violins2 gain=-9
+part vn2 by=violins seat=violins2 gain=-4
+part va by=violas seat=violas gain=-3
+part vc by=cellos seat=cellos gain=-3
+part cb by=bass seat=basses gain=-6
+part harp by=harp seat=harp gain=-1 pedal=bar
+part piano by=piano seat=piano gain=-2 pedal=bar
+
+trem @1 ppp < E5:3 | pp _:3 | _:3 | > _:3 | ppp E5:3 | F#5:3 | E5:3 | D5:3 | C5:3 | B4:3 | A4:3 | > _:3' |
+harp @1 p E2:1 B2:1 G3:1 | = r:1 F#3:2 | pp E2:1 B2:1 G3:1 | = r:3 |
+violin @5 p E5:1 G5:2~ | F#5:1 B4:2 | C5:1 E5:1.5 D5:0.5 | B4:3' | A4:1 C5:1.5 B4:0.5 | G4:1 B4:2 | F#4:1 A4:1 G4:1 | F#4:3' |
+harp @5 p E2:1 B2:1 G3:1 | D2:1 B2:1 F#3:1 | C2:1 G2:1 E3:1 | B2:1 D3:1 G3:1 | A2:1 E3:1 C4:1 | G2:1 E3:1 B3:1 | B2:1 F#3:1 D#4:1 | = r:3 |
+va @5 ppp B3:3 | pp B3:3 | G3:3 | G3:3 | E3:3 | E3:3 | A3:3 | > A3:2 F#3:1' |
+vc @5 ppp E3:3 | pp D3:3 | C3:3 | B2:3 | A2:3 | G2:3 | B2:3 | > _:3' |
+
+; ---- under the snow it is C major
+violin @13 p G4:1 E5:2~ | D5:1 B4:2 | C5:1 A4:2 | B4:3' | < A4:1 F5:2~ | mp E5:1 C5:2 | > A4:1 B4:1 C5:1 | p B4:3' |
+vn2 @13 pp E4:3 | D4:3 | E4:3 | G4:3 | F4:3 | G4:3 | F#4:3 | > F#4:3' |
+va @13 pp G3:3 | G3:3 | C4:3 | B3:3 | A3:3 | C4:3 | A3:3 | > D#4:3' |
+vc @13 pp C3:3 | B2:3 | A2:3 | E3:3 | F2:3 | E2:3 | F#2:3 | > B2:3' |
+cb @13 ppp C2:3 | B1:3 | A1:3 | E2:3 | F1:3 | E2:3 | F#1:3 | > B1:3' |
+harp @13 p C2:1 G2:1 E3:1 | B2:1 G3:1 D4:1 | A2:1 E3:1 C4:1 | E2:1 B2:1 G3:1 | F2:1 C3:1 A3:1 | E2:1 G2:1 C3:1 | F#2:1 A2:1 C3:1 | B2:1 F#3:1 r:1 |
+
+; ---- everybody has this tune, on every side of the wire
+vn1 @21 mp E5:1 G5:2 | F#5:1 B4:2 | < C5:1 E5:1.5 D5:0.5 | mf B4:3' | A4:1 C5:1.5 B4:0.5 | > G4:1 B4:2 | p F#4:1 A4:1 G4:1 | > F#4:3' |
+vn2 @21 p G4:3 | F#4:3 | < E4:3 | mp D4:3 | C4:3 | > B3:3 | pp D#4:3 | > D#4:3' |
+va @21 p B3:3 | B3:3 | < G3:3 | mp G3:3 | E3:3 | > E3:3 | pp A3:3 | > A3:3' |
+vc @21 p E3:3 | D3:3 | < C3:3 | mp B2:3 | A2:3 | > G2:3 | pp B2:3 | > B2:3' |
+cb @21 pp E2:3 | D2:3 | < C2:3 | p B1:3 | A1:3 | > E2:3 | pp B1:3 | > _:3' |
+piano @21 p E2+B2:1 r:2 | D2+B2:1 r:2 | C2+G2:1 r:2 | B1+G2:1 r:2 | A1+E2:1 r:2 | E2+B2:1 r:2 | B1+F#2:1 r:2 | r:3 |
+
+; ---- and it snows on
+trem @29 ppp E5:3 | _:3 | _:3 | _:3 | > _:3 | _:2 r:1 |
+harp @29 p E2:1 B2:1 G3:1 | = r:1 F#3:2 | pp E2:1 B2:1 G3:1 | = r:3 | r:3 | r:3 | ppp E2:1 B2:1 F#3:1 | = r:3 |
+violin @30 pp r:1 E5:1 G5:1~ | F#5:1 B4:2 | > _:2 r:1 | r:3 | ppp r:1 E5:2 | > _:3 | _:2 r:1 |
+cb @29 ppp E2:3 | _:3 | _:3 | > _:3' |

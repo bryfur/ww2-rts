@@ -26,7 +26,7 @@ bool Labels::take(Rect r) {
     return true;
 }
 
-void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt) {
+void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt, bool towns) {
     taken_.clear();
     const float step = std::min(1.0f, dt * 5), aspect = w / h;
     double ex, ey, ez;
@@ -64,7 +64,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             int grade = p.capital || p.rank <= 2 ? 3 : p.rank <= 6 ? 2 : p.rank <= 10 ? 1 : 0;
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : grade == 1 ? 14.0f : 13.0f) * scale;
             float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(p.name, st);
-            if (d < far && shown < 260) {
+            if (d < far && shown < 260 && towns) {
                 Rect box{sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, p.people >= 500000};
                 if (take(box)) want = 1, ++shown;
             }

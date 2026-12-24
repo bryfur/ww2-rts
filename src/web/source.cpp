@@ -8,6 +8,7 @@
 #include <cstring>
 #include <emscripten.h>
 #include <emscripten/threading.h>
+#include <filesystem>
 #include <list>
 #include <mutex>
 #include <unordered_map>
@@ -123,5 +124,11 @@ std::unique_ptr<Source> openSource(const std::string& path) {
     if (n < double(sizeof first)) return nullptr;
     f->size_ = uint64_t(n);
     return f;
+}
+std::vector<uint8_t> readAside(const std::string& path) {          // the game goes on without it: no reason to stop
+    std::vector<uint8_t> b(1 << 20);
+    double n = -1;
+    for (int k = 0; k < 3 && n < 0; ++k) n = fetched(std::filesystem::path(path).lexically_normal().string(), 0, b.size(), b.data());
+    return n < 0 || n > double(b.size()) ? std::vector<uint8_t>() : (b.resize(size_t(n)), b);
 }
 }  // namespace map

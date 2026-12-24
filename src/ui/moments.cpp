@@ -291,6 +291,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (const campaign::Split* h = c.splitOf(e.nation); h && h->half[1] == e.nation && h->half[0] == e.other) {     // a country at war with itself: split.cpp
             s.key = e.other == me ? "war.within.ours" : "war.within", s.shows = e.other;
             s.known["why"] = e.text + (e.text.ends_with('.') ? "" : ".");
+            if (const auto* r = c.rowOf(*h)) { if (r->regime) s.facts.insert("regime"); if (r->tabled()) s.facts.insert("columns"); }
             // The largest towns of each, by name.
             for (int k : {0, 1}) {
                 std::vector<const City*> towns;

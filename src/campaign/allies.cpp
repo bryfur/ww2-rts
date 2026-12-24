@@ -46,6 +46,7 @@ int Campaign::seat(uint8_t n) const {
     // The other half of a state has no capital on the map: the seat its table names, or its largest town.
     if (const Split* s = splits.empty() ? nullptr : splitOf(n)) {
         if (const Schism* r = rowOf(*s)) for (auto& t : r->towns) if (t.name == (n == s->half[1] ? r->seat : r->seatState)) return t.cell;
+        if (const Schism* r = rowOf(*s)) for (auto& q : ground->cities) if (n == s->half[1] && !q.suburb && english(q.name) == r->seat && country(q) == n) return q.cell;
         const City* best = nullptr;
         for (auto& q : ground->cities) if (country(q) == n && (!best || q.people > best->people)) best = &q;
         if (best) return best->cell;

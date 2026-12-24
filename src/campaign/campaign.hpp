@@ -824,6 +824,10 @@ struct Schism {
     struct Aid { std::string act, giver, name, plane; uint8_t side = 0; Role role = Role::Fighter; bool wing = false; int32_t after = 0, stays = 0, cell = -1, men = 0; int16_t planes = 0, tanks = 0, guns = 0; };      // days: after the act; that it stays
     struct Stream { std::string act, giver; uint8_t side = 0; int32_t after = 0, months = 0, guns = 0, aircraft = 0, gold = 0; std::string unless; };        // unless: an act after which nothing more comes, and its units go home; gold: tonnes a month that it costs; without them nothing comes
     std::string home;                                          // the act by which the army goes home after the war, where a player decides
+    int stays = 0, chance = 100;                                // per cent: of its divisions that follow the old state where no table says which, 0: by how firm it is; of all wars in which its act brings such a war at all
+    std::vector<std::string> never;                             // whose name begins so goes with the others in any case
+    bool regime = false;                                        // the other half is the government that has just been overthrown: it keeps its wars, what it does to people goes on in its land, and nobody is asked to lead it
+    bool tabled() const { return !forces.empty(); }             // who goes where stands in tables; else the rule decides
     std::string leaves;                                        // the act by which the old government leaves its seat for seatState
     std::string was, lead;                                     // for the paper on which he chooses his side: what the state that was there is called, and what leading it means
     struct Sign { int32_t from = 0; std::string text; };       // what its services hear before it comes: from that day on, once, and not in every war on the same
@@ -868,6 +872,7 @@ public:
     std::vector<uint8_t> parted;                                // [square]: whose by right where a state is in two; 0: as the areas have it. Empty while none is
     // What the government of a state has done for the day on which part of it rises, saved with the splits. loyal: points off the doubt of its own towns, and on that of the others'; militia: men more of a thousand in a town; the rest goes into its chest and to its staffs.
     struct Eve { int16_t loyal = 0, militia = 0, hours = 0, skill = 0; int32_t men = 0, guns = 0, gold = 0; bool operator==(const Eve&) const = default; } eve;
+    std::string riseId;                                         // of data/split/splits.tsv, empty: its first row. For riseOn
     int32_t riseOn = -1;                                        // the first of them comes on this day, whatever its officers think: tests alone
     std::vector<std::string> inStore(uint8_t n) const;         // of a half without books of its own: what lies there and what comes in a month, for its government
     const Split* splitOf(uint8_t n) const { for (auto& s : splits) if (s.runs() && s.side(n) >= 0) return &s; return nullptr; }

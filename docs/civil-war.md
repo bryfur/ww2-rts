@@ -11,6 +11,15 @@ One rule for every country: a state splits in two, both fight, one is left. Spai
 5. **What is divided.** Men, guns, gold, stores: each side has a *chest* (`Split::Chest`), by what lay where; a country with books of its own (docs/accounts.md) keeps them, less what the other side holds.
 6. **Two governments.** The state that was there keeps its number, name, treaties and debts. The other gets a free country number, a name, colours, a government that thinks with the same rules (a power of `src/states`, made on that day out of the old one with the row's changes). All others are neutral to both.
 
+## The second user: a government that has been overthrown
+
+The row `coup` hangs on a step of Germany's path "The officers against Hitler" (`de_officers4`). When Hitler is arrested, in 60 of 100 wars (`chance`) the SS, the party and part of the army do not follow. It has no tables of towns and garrisons, so the rule decides, with some words of its own:
+
+- `stays`: so many of a hundred divisions follow the new government, more near Berlin; `never`: those whose name begins so do not. A town with a garrison goes with it. One of 100,000 people without a garrison throws by the same odds, a smaller one goes with the next.
+- `regime other`: the other half is the government that has just been overthrown. It keeps the wars of the state: whoever was at war with Germany is at war with both. Nobody is asked whether he will lead it. If it wins, the deeds of that state go on in the record as in history (`States::ended`); while it holds land, the record says that they go on there. No price and no gain hangs on it.
+
+All numbers of that row are ours: nobody knows who would have followed whom.
+
 ## How it is fought
 
 By the staffs that fight every war. What is special follows from the tables:
@@ -57,7 +66,7 @@ What both sides did to people stands in the record, by month, with number and so
 ## Seeing and testing
 
 - `out/test_split` (3 s): Spain's split adds up, saves and loads the same, ends either way; Poland by the rule. `SPLIT_MAP=a.ppm out/test_split walk 1936-07-18 70` fights ten weeks and draws them (`SPLIT_ALL`, `SPLIT_UNITS`, `SPLIT_GONE`: who stands where; `SPLIT_SAVE`, `SPLIT_LOAD`: a long war in pieces).
-- `WW2_RISING=1936-04-20` puts the first split on that day, in a game too. Scripts: `civil-test`, `republic-test`, `otherside-test` (tools/dev/plays).
+- `WW2_RISING=1936-04-20` puts the first split on that day, in a game too. `WW2_RISING=1939-09-20:coup` does it for that row. Scripts: `civil-test`, `republic-test`, `otherside-test`, `coup-test` (tools/dev/plays).
 - The measure is `data/oob/spain_armies.tsv`: Badajoz 14 August, Toledo 27 September, before Madrid early November 1936, the end in March 1939.
 - **Two whole wars were run** (seed 1, 24 December 2026, before and after `turns`): Bilbao falls in October 1936, Madrid in May or June 1937, the war ends after 14 and 15 months, on 1 October and 2 November 1937, and the rising wins. In history it was 32 months. 450,000 men a side in the summer of 1937 (history: some 700,000 in January 1938). Four months later some 240,000 were left under arms.
 - **As it stands with the powers and the weather's last piece in it** (seed 1, to 4 November 1936 only): no large town but Bilbao and Valladolid has changed hands, 290,000 men against 240,000, and the rising is not yet before Madrid, as it was in history in those days. The Republic has Valladolid. The end was not run again.

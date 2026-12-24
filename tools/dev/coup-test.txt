@@ -1,0 +1,30 @@
+# start: WW2_RISING=1939-09-20:coup --front
+# The officers' coup of a path in a war that has begun, and the half that does not follow (docs/civil-war.md): Germany, 20 September 1939. The front page, the map, the page of the other Germany. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1.5
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 460:00 later
+key 4
+go
+until 26:30 later
+wait 0.5
+shot coup1
+key Escape
+wait 0.5
+try @fight:away
+look 10.5:51.0 1700000
+wait 2
+shot coup2
+click @countries
+wait 1
+try @country:National_Socialist_Germany
+wait 1
+shot coup3

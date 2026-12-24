@@ -88,17 +88,22 @@ war.within	head	-	{Whom} is at war with itself
 war.within	text	-	{why}
 war.within	text	-	The government holds {towns1}. {Towns2} are with the rising.
 war.within	text	-	{Oversea} men of the best troops stand across the sea, with the rising. The question of the next weeks is whether they get over.
-war.within	text	-	Each side can bring {army2} and {army} men into the field. Neither has the arms for a long war.
+war.within	text	columns	Each side can bring {army2} and {army} men into the field. Neither has the arms for a long war.
 war.within	brief	-	{Whom} is at war with itself.
 war.within	means	war	We have a war of our own. Both sides will ask for help all the same.
 war.within	means	-	We are at peace with both. Both will ask for help: what we send is missing at home, and the others will hear of it.
 war.within	go	-	See the map
 war.within.ours	picture	-	arms road fields smoke
+war.within.ours	head	regime	The SS and part of the army fight on for the old state
 war.within.ours	head	-	Part of our army has risen
 war.within.ours	text	-	{why}
 war.within.ours	text	-	We hold {towns1}. {Towns2} are lost.
 war.within.ours	text	-	{Oversea} men of the best troops stand across the sea, against us. As long as our fleet holds the strait they stay there.
-war.within.ours	text	-	We have {army2} men who can fight, many of them volunteers of the last days. The others have {army}.
+war.within.ours	text	columns	We have {army2} men who can fight, many of them volunteers of the last days. The others have {army}.
+war.within.ours	text	regime	{army2} men obey the new government, and {army} do not.
+war.within.ours	brief	regime	The SS and part of the army do not obey the new government. They hold {towns2}.
+war.within.ours	brief	-	Part of our army has risen.
+war.within.ours	means	regime	Whoever has a quarrel with Germany will not wait until this one is over. The police, the radio and the railways decide the first days.
 war.within.ours	means	-	Three things cannot wait: the strait, the roads to the capital, and who gets rifles.
 war.within.ours	go	-	See the map
 within.over	picture	-	fields road empty

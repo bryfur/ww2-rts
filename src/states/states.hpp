@@ -192,7 +192,7 @@ struct Data {
     std::string countries;                                      // the folder data/countries, where each state's own words lie
     // States that have split in two, rift.cpp: the powers from kHalf on, in this order; what lies between the table and them has no id and no country. `of`: the one it broke away from; will, stays: points of readiness to fight, its own and the old one's;
     // leader: "0 one|75 another", days after `since`. price: how far the firmness of either has to fall before it lays down its arms. Saved with the governments.
-    struct Rift { std::string id, name, leader; int of = -1, since = 0, will = 0, stays = 0, price = 0, ended = 0; bool over = false, won = false; };
+    struct Rift { std::string id, name, leader; int of = -1, since = 0, will = 0, stays = 0, price = 0, ended = 0; bool over = false, won = false, regime = false; };         // regime: it is the government that has just been overthrown, and not a new one
     std::vector<Rift> rifts;
     const Rift* rift(int a, int b) const;                       // whether these two are the halves of one, and still fight
     const std::string& home(int p) const;                       // whose folder of data/countries speaks for that power: its own, or that of the state it broke away from

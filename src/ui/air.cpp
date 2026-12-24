@@ -224,10 +224,10 @@ void Ui::airSheet(Paint& p, app::Game& g) {
     std::stable_sort(tasks.begin(), tasks.end(), [](auto& a, auto& b) { return a.planes > b.planes; });
     std::vector<std::string> came;                              // what came of it all
     if (toll.flown) {
-        came.push_back(thousands(toll.flown) + say(" flights, %s aircraft lost", thousands(toll.lost).c_str()));
+        came.push_back(thousands(toll.flown) + say(" sorties, %s aircraft lost", thousands(toll.lost).c_str()));
         std::string t;
         auto also = [&](int n, const std::string& what) { if (n) t += (t.empty() ? "" : ", ") + thousands(n) + what; };
-        also(toll.shot, " destroyed on the ground"), also(toll.cuts, toll.cuts == 1 ? " junction cut" : " junctions cut"), also(toll.tons, " t flown in");
+        also(toll.shot, " destroyed on the ground"), also(toll.cuts, toll.cuts == 1 ? " junction cut" : " junctions cut"), also(toll.tons, " tonnes flown in");
         if (!t.empty()) came.push_back(t);
     }
     int kindsHere = 0;
@@ -257,13 +257,13 @@ void Ui::airSheet(Paint& p, app::Game& g) {
     if (!came.empty()) for (y += 5 * s; auto& t : came) p.sign(x, y, t, 12.5f), y += 16 * s;
     if (!came.empty()) y += 3 * s;
     y += 8 * s;
-    p.sign(x, y, c.war(g.nation) ? "Today" : "On its fields", 12, kFaint);
-    if (idle && show) p.sign(r, y, say("%d stay on the ground", idle), 12, kFaint, Right);
+    p.sign(x, y, c.war(g.nation) ? "Today" : "On its airfields", 12, kFaint);
+    if (idle && show) p.sign(r, y, say("%d not flying", idle), 12, kFaint, Right);
     y += 17 * s;
     // The places a group was sent to are squares of 32 km; their middle has a name.
     const int wide = c.zoneOf(kZone * c.ground->w), side = c.side(g.nation);
     const auto& zones = c.zones();
-    if (!show) p.sign(x, y, c.war(g.nation) ? c.warAge() < 6 ? "Nothing flies yet." : "Nothing of it flies." : "No war to fly in.", 13), y += 18 * s;
+    if (!show) p.sign(x, y, c.war(g.nation) ? c.warAge() < 6 ? "Nothing has flown yet." : "None of it is flying." : "We are at peace.", 13), y += 18 * s;
     for (size_t i = 0; i < show; ++i) {
         const Task& t = tasks[i];
         const int zx = t.zone % std::max(1, wide), zy = t.zone / std::max(1, wide), cell = std::min(c.ground->h - 1, zy * kZone + kZone / 2) * c.ground->w + std::min(c.ground->w - 1, zx * kZone + kZone / 2);
@@ -276,16 +276,16 @@ void Ui::airSheet(Paint& p, app::Game& g) {
         bool bad = false;
         if (side >= 0 && size_t(t.zone) < zones.size()) {
             const Zone& z = zones[size_t(t.zone)];
-            if (t.what == Sortie::Support) gain = say("attacks there gain %d %%", int(z.support[side]));
-            else if (t.what == Sortie::Interdiction) gain = say("the enemy there marches %d %% slower", int(z.harm[side]));
-            else if (t.what == Sortie::Superiority) gain = z.control == side ? "the sky there is ours" : z.control < 0 ? "nobody rules the sky there" : "the sky there is the enemy's", bad = z.control >= 0 && z.control != side;
+            if (t.what == Sortie::Support) gain = say("adds %d %% to attacks there", int(z.support[side]));
+            else if (t.what == Sortie::Interdiction) gain = say("slows the enemy there by %d %%", int(z.harm[side]));
+            else if (t.what == Sortie::Superiority) gain = z.control == side ? "the sky there is ours" : z.control < 0 ? "the sky there is contested" : "the sky there is the enemy's", bad = z.control >= 0 && z.control != side;
             else if (t.what == Sortie::Rails) {
                 bool cut = false;
                 for (auto& k : c.ground->cities) cut |= c.zoneOf(k.cell) == t.zone && c.ground->rail[size_t(k.cell)] && c.against(g.nation, c.owner[size_t(k.cell)]) && c.track[size_t(k.cell)] < 100;
-                gain = cut ? "no trains pass there" : "his trains still pass";
-            } else if (t.what == Sortie::Airfields) gain = "his aircraft on their fields";
+                gain = cut ? "no trains get through" : "trains still get through";
+            } else if (t.what == Sortie::Airfields) gain = "hitting aircraft on the ground";
             else if (t.what == Sortie::Scout) gain = "watching the roads";
-            else if (t.what == Sortie::Supply) gain = "to those who have run dry";
+            else if (t.what == Sortie::Supply) gain = "for troops out of supply";
         }
         p.sign(x, y + 15 * s, gain, 12, bad ? kRed : kFaint);
         hots_.push_back({row, [&g, at = spot(g, cell), d = p.v.camera.dist] { g.lookAt(at.x, at.y, d > 700e3 ? 500e3 : 0); }, {}, say("sortie:%zu", i + 1)});
@@ -306,17 +306,17 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
     int above = q.parent;                                       // whose order it follows if it has none of its own
     while (above >= 0 && !c.airHqs[size_t(above)].held) above = c.airHqs[size_t(above)].parent;
     const bool aims = tool_ == Tool::Air;
-    std::string say_ = aims ? std::string("Show where: a place, or troops of ours.") : changed || q.held ? sentence(g, o) : above >= 0 ? sentence(g, c.airHqs[size_t(above)].order) : "Its own staff chooses, every morning.";
+    std::string say_ = aims ? std::string("Choose a place, or troops of ours.") : changed || q.held ? sentence(g, o) : above >= 0 ? sentence(g, c.airHqs[size_t(above)].order) : "Its own staff decides every morning.";
     std::string note;
     bool bad = false;
     if (changed || q.held) {
         const AirReach k = airReach(g, h, o);
-        if (o.what == Sortie::Rest) note = "All of it stays on the ground.";
-        else if (!k.fit) note = "It has no aircraft for that.", bad = true;
-        else if (!k.near) note = say("None of its %d aircraft reaches that far.", k.fit), bad = true;
-        else note = say("%d of %d aircraft reach it.", k.near, k.fit);
+        if (o.what == Sortie::Rest) note = "All its aircraft stay on the ground.";
+        else if (!k.fit) note = "It has no aircraft for this.", bad = true;
+        else if (!k.near) note = say("None of its %d aircraft can reach it.", k.fit), bad = true;
+        else note = say("%d of %d aircraft can reach it.", k.near, k.fit);
         note += changed ? " From 5:00 in the morning." : " By your order.";
-    } else if (above >= 0) note = "By the order for " + theHq(bare(c.airHqs[size_t(above)].name)) + ".";
+    } else if (above >= 0) note = "As ordered for " + theHq(bare(c.airHqs[size_t(above)].name)) + ".";
     const auto words = p.wrap(say_, 13.5f, inner), notes = note.empty() ? std::vector<std::string>{} : p.wrap(note, 12.5f, inner);
     const float high = (46 + 2 * 24 + 15 + float(words.size()) * 16 + float(notes.size()) * 15 + 48) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;

@@ -382,6 +382,7 @@ std::vector<Memo> memos(const Campaign& c) {
             auto ending = states::Data::Ending::Title;
             if (size_t(a.question) >= k.d.table) for (auto& e : k.d.endings) if ((e.victor < 0 || e.victor == k.me) && (e.loser < 0 || e.loser == a.with) && e.kind != states::Data::Ending::Title) { ending = e.kind; break; }
             m.title = upper(with) + " asks for terms", m.text = t ? t->text : upper(with) + " asks on what terms the fighting could end.";
+            m.text += ending == states::Data::Ending::Title ? " Our staff would be content with " + low(q.title) + "." : ending == states::Data::Ending::Arms ? " Our staff wants its army to lay down its arms and the country to be occupied." : " Our staff would be content with an armistice.";
             int64_t men = 0;
             int left = 0;
             if (const uint8_t n = c.cabinets.nation[size_t(a.with)]) for (auto& r : c.sightings(c.player)) if (r.nation == n) ++left, men += r.men;

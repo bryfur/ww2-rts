@@ -269,7 +269,7 @@ void Campaign::tellOff(int h, const std::vector<int>& go) {
     if (!q.running.against) return;
     int stay = 0;
     for (int i : under_[size_t(h)]) stay += units[size_t(i)].post >= 0 || units[size_t(i)].spare;
-    say(Event::Note, q.nation, q.running.objective, 1, q.name + " sends " + std::to_string(go.size()) + " division" + (go.size() == 1 ? "" : "s") + " towards " + place(q.running.objective) + "; " + std::to_string(stay) + " hold the front", true).hq = h;
+    say(Event::Note, q.nation, q.running.objective, 1, q.name + " attacks " + (place(q.running.objective)[0] >= 'a' ? "" : "towards ") + place(q.running.objective) + " with " + std::to_string(go.size()) + " division" + (go.size() == 1 ? "" : "s") + (stay == 0 ? "" : stay == 1 ? "; 1 holds the front" : "; " + std::to_string(stay) + " hold the front"), true).hq = h;
 }
 
 // ---- What its staff thinks of it ---------------------------------------------------------------------------------------
@@ -433,7 +433,7 @@ void Campaign::question(int h) {
     if (hour < q.began + 12 || (q.lapsed >= 0 && hour < q.lapsed + 24)) return;
     if (!(q.heard & 1)) if (const Open o = open(h); o.unit >= 0) {
         q.heard |= 1;
-        return come(h, Hq::Chance, q.name + ": the way is open. Nobody is known for " + std::to_string(o.far * 8) + " km before " + units[size_t(o.unit)].name + ". " + (o.slow == 1 ? "The division on foot is " : "Those on foot are ") + std::to_string(int(o.km / 8 + 0.5) * 8) + " km behind, and it does not go far without them.");
+        return come(h, Hq::Chance, q.name + ": the way ahead is open. We know of no enemy for " + std::to_string(o.far * 8) + " km ahead of " + units[size_t(o.unit)].name + ". " + (o.slow == 1 ? "The division on foot is " : "The divisions on foot are ") + std::to_string(int(o.km / 8 + 0.5) * 8) + " km behind, and it cannot go far without them.");
     }
     if (!(q.heard & 2)) if (const int32_t c = bare(h); c >= 0) {
         q.beside = c;
@@ -441,7 +441,7 @@ void Campaign::question(int h) {
         q.heard |= 2;
         int foe = 0;
         for (auto& s : seen_[q.nation]) foe += ground->apart(s.first, c) <= 2;
-        return come(h, Hq::Pressed, q.name + ": its flank is bare " + near_(place(c)) + ". " + (foe == 1 ? "An enemy division is" : std::to_string(foe) + " enemy divisions are") + " known there, and hardly anybody of ours.");
+        return come(h, Hq::Pressed, q.name + ": its flank is open " + near_(place(c)) + ". We know of " + (foe == 1 ? "an enemy division" : std::to_string(foe) + " enemy divisions") + " there, and have next to nothing to stop " + (foe == 1 ? "it." : "them."));
     }
 }
 // The nearest of those who go, not one who is fighting.
@@ -582,16 +582,16 @@ std::string Campaign::stopped(int h, Hq::End why) const {
     const int near = togo(h);
     const std::string at_ = place(q.running.objective), where = near <= 1 ? "before " + at_ : std::to_string(near * 8) + " km from " + at_;
     std::string s = q.name;
-    if (goers(h).empty()) s += never ? " cannot attack " + at_ + ": all its divisions are needed on the front, or on their way." : " has stopped: nobody is left with the attack.";
+    if (goers(h).empty()) s += never ? " cannot attack " + at_ + ": all its divisions are needed at the front or still on their way." : " has stopped: it has no divisions left for the attack.";
     else {
         s += " has stopped " + where + ": ";
-        s += why == Hq::Paid ? "it has paid the price you set, " + count(about(paid(h))) + " men." : why == Hq::Dry ? "for a day most of its divisions have had nothing to shoot or drive with." : why == Hq::CutOff ? "its divisions are cut off." : "";
+        s += why == Hq::Paid ? "it has lost " + count(about(paid(h))) + " men, the limit you set." : why == Hq::Dry ? "most of its divisions have been without ammunition or fuel for a day." : why == Hq::CutOff ? "its divisions are cut off." : "";
         if (why == Hq::Held) {
             int all = 0, by[9] = {}, most = 0;
             for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField()) ++all, ++by[u.cohesion < kStalled ? size_t(Reason::Worn) : size_t(u.reason)];
             for (int k = 1; k < 9; ++k) if (by[k] > by[most] || !most) most = k;
-            const std::string w = by[most] * 3 >= all ? words(Reason(most)) : "", since = "no nearer for " + days(kStuckFor[q.running.price] / 24);
-            s += since + (w.empty() ? "." : ": " + w + (all == 1 ? "." : ", say " + (by[most] < all ? std::to_string(by[most]) + " of its " + std::to_string(all) + " divisions." : all == 2 ? "both its divisions." : "all its " + std::to_string(all) + " divisions.")));
+            const std::string w = by[most] * 3 >= all ? words(Reason(most)) : "", since = "it has gained no ground for " + days(kStuckFor[q.running.price] / 24) + ".";
+            s += since + (w.empty() ? "" : (all == 1 ? std::string(" Its division reports: ") : by[most] < all ? " " + std::to_string(by[most]) + " of its " + std::to_string(all) + (by[most] == 1 ? " divisions reports: " : " divisions report: ") : all == 2 ? std::string(" Both its divisions report: ") : " All its " + std::to_string(all) + " divisions report: ") + w + ".");
         }
     }
     return s;
@@ -614,16 +614,16 @@ void Campaign::endStrike(int h, Hq::End why) {
         }
         turn(h, Hq::NoAttack, Hq::Under);
         const bool wire = q.orderIn >= 0;
-        if (why == Hq::AtGoal && !there) s = at_ + " has been taken before " + q.name + " was there";
-        else s += why == Hq::AtGoal ? " has reached " + at_ : never ? " does not attack: there is no enemy " + near_(at_) + " any more" : " has stopped: there is no enemy " + near_(at_) + " any more";
+        if (why == Hq::AtGoal && !there) s = at_ + " was taken before " + q.name + " got there";
+        else s += why == Hq::AtGoal ? " has reached " + at_ : never ? " is not attacking: there is no enemy left " + near_(at_) : " has stopped: there is no enemy left " + near_(at_);
         if (his && !wire) { releaseHq(h), q.leave = Hq::Unsaid, come(h, Hq::Reached, s + "."); return await(h); }
         if (wire) q.runs = false, q.running = {}; else q.running = {}, q.running.stance = q.order.stance = Stance::Halt, q.order.objective = -1;
         q.stance = Stance::Halt, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1;
         say(Event::Done, q.nation, goal, 2, s, true).hq = h;
         return;
     }
-    if (why == Hq::AtGoal) s = near < 0 || near > 3 ? at_ + " has been taken before " + q.name + " was there. It holds its front." : s + " has reached " + at_ + " and holds its front from there.";
-    else if (why == Hq::Nobody) s += (never ? std::string(" does not attack") : " has stopped " + where) + ": there is no enemy there any more. It holds its front.";
+    if (why == Hq::AtGoal) s = near < 0 || near > 3 ? at_ + " was taken before " + q.name + " got there. The army is holding its front." : s + " has reached " + at_ + " and is holding its front there.";
+    else if (why == Hq::Nobody) s += (never ? std::string(" is not attacking") : " has stopped " + where) + ": there is no enemy left there. It is holding its front.";
     else s = stopped(h, why);
     turn(h, over ? Hq::NoAttack : Hq::Stands, why);
     if (over) {                                                 // the front has come with them: they hold it

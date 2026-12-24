@@ -17,5 +17,5 @@ expect lead: turned back
 clear
 wait 6
 refuse lead: there
-refuse lead: .*First to go.*
+refuse lead: .*First to attack.*
 shot turn1

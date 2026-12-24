@@ -186,7 +186,7 @@ int main(int argc, char** argv) {
             Campaign a = c;
             const uint8_t de = id(a, "Germany");
             const std::set<int> his = of(a, most);
-            if (what) a.trust(most); else { Hq::Option o; o.plan = Hq::Halt, o.name = "Halt, rest and refill"; a.approve(most, o); }
+            if (what) a.trust(most); else { Hq::Option o; o.plan = Hq::Halt, o.name = "Rest and bring up supplies"; a.approve(most, o); }
             int foe = -1, cell = -1;
             for (size_t i = 0; i < a.units.size() && foe < 0; ++i) if (a.units[i].nation == de && field(a, a.units[i]) && a.units[i].state == State::Ready) foe = int(i);
             const Ground& g = *a.ground;

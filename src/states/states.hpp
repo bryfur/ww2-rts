@@ -387,6 +387,8 @@ private:
     int trouble(int power) const;
     std::string because(int p, int q) const;
     std::string over(int q) const;
+    std::string does(int p, const std::string& rest) const;     // "Germany" + " drops its claim", and of the player's own state "We drop our claim"
+    std::string told(const std::string& text) const;    // a sentence of the tables, as the player's state reads it
     struct Speech { std::string does; std::vector<std::string> why; };          // " will fight for Poland", {"it gave Poland its word", "it no longer trusts Germany"}: the reasons are joined by phrase.hpp
     Speech speech(int power, int question, const Sum& s, const Crisis& c, int sure = Report::Certain, bool ahead = false) const;
     std::string words(int power, const Speech& t) const;

@@ -103,7 +103,7 @@ std::vector<Cause> States::regards(int by, int of) const {
             const bool attack = size_t(q) >= data->table;
             const int on = data->questions[size_t(q)].target;
             const bool over = c.stage >= Settled;
-            if (what == "fought" && c.fought && over) text = attack ? we(of) + " attacked " + (on == by ? by == player ? "us" : "it" : the(on)) : we(of) + " went to war over " + title;
+            if (what == "fought" && c.fought && over) text = attack ? we(of) + " attacked " + (on == by && by != player ? std::string("it") : us(on)) : we(of) + " went to war over " + title;
             if (what == "march" && !c.fought && c.stage == Taken) text = we(of) + " marched into " + title;
             if (what == "settled" && !c.fought && c.stage == Settled) text = we(of) + " used threats to get what " + (me ? "we" : "it") + " wanted: " + title;
             if (what == "demand" && c.opened >= 0 && c.stage >= Talks && !over) text = verb("demand") + ": " + title;
@@ -131,7 +131,7 @@ std::vector<Cause> States::regards(int by, int of) const {
         if (c.claimant == of && t == by && open_) add(-300, verb("demand") + " something of " + us(by) + ": " + title);
         if (c.claimant == of && t == by && (c.stage == Settled || c.stage == Taken)) add(-250, we(of) + " took from " + us(by) + ": " + title);
         if (c.claimant == by && t == of && open_) add(-200, it + " demands something of " + us(of) + ": " + title);
-        if (c.claimant == of && t >= 0 && t != by && open_ && pledged(by, t, of) >= kAlly) add(-200, verb("threaten") + " " + the(t) + ", to which " + it + " gave " + its + " word");
+        if (c.claimant == of && t >= 0 && t != by && open_ && pledged(by, t, of) >= kAlly) add(-200, verb("threaten") + " " + us(t) + (t == player ? ", to whom " : ", to which ") + it + " gave " + its + " word");
     }
     if (!war) {
         const int given = pledged(of, by, -1), had = pledged(by, of, -1);
@@ -146,12 +146,12 @@ std::vector<Cause> States::regards(int by, int of) const {
         std::vector<std::string> same;
         for (int o = 0; o < n; ++o) if (!last_.side[o].beaten && (last_.side[by].foes & last_.side[of].foes & bit(o))) same.push_back(the(o));
         if (!same.empty()) add(200, it + " is fighting the same enemy, " + same[0]);
-        for (int o = 0; o < n; ++o) if (o != by && !last_.side[o].beaten && (last_.side[of].foes & bit(o)) && pledged(by, o, of) >= kAlly) { add(-250, we(of) + (me ? " are" : " is") + " at war with " + the(o) + ", to which " + it + " gave " + its + " word"); break; }
+        for (int o = 0; o < n; ++o) if (o != by && !last_.side[o].beaten && (last_.side[of].foes & bit(o)) && pledged(by, o, of) >= kAlly) { add(-250, we(of) + (me ? " are" : " is") + " at war with " + us(o) + (o == player ? ", to whom " : ", to which ") + it + " gave " + its + " word"); break; }
         if (const int d = dreads(by); d >= 0 && d != of && same.empty()) {
             bool bound = pledged(of, d, -1) >= kAlly;
             for (auto& p : pledges(of)) bound |= p.to == d && p.size < 0;
-            if (bound) add(-100, has + " a pact with " + the(d) + ", which " + it + " fears");
-            else if (alarm_[of][d] >= 150 && alarm_[by][d] >= 150 && !pact(by, d)) add(std::min(alarm_[of][d], alarm_[by][d]) / 3, it + " is wary of " + the(d) + ", as " + we(of) + (me ? " are" : " is"));
+            if (bound) add(-100, has + " a pact with " + us(d) + ", which " + it + " fears");
+            else if (alarm_[of][d] >= 150 && alarm_[by][d] >= 150 && !pact(by, d)) add(std::min(alarm_[of][d], alarm_[by][d]) / 3, it + " is wary of " + us(d) + ", as " + we(of) + (me ? " are" : " is"));
         }
     }
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return std::abs(a.weight) > std::abs(b.weight); });
@@ -172,7 +172,7 @@ Tie States::tie(int a, int b) const {
     for (auto& p : pledges(b)) if (p.to == a) { if (p.size < 0) pact = true; else from = p; }
     auto against = [&](const Pledge& p) { return p.against >= 0 ? " against " + the(p.against) : std::string(); };
     if (to.size >= kAlly && from.size >= kAlly) return {Bond::Allied, both(" have given each other their word") + against(to.against >= 0 ? to : from)};
-    for (int o = 0; o < int(data->powers.size()); ++o) if ((x.foes & y.foes & bit(o)) && !last_.side[o].beaten && stands(a, b, o)) return {Bond::Allied, both(" fight " + the(o) + " together")};
+    for (int o = 0; o < int(data->powers.size()); ++o) if ((x.foes & y.foes & bit(o)) && !last_.side[o].beaten && stands(a, b, o)) return {Bond::Allied, both(" fight " + us(o) + " together")};
     auto gives = [&](int who, int whom, const Pledge& p) { return upper(we(who)) + (who == player ? " have given " : " has given ") + us(whom) + " " + our(who) + " word" + against(p); };
     if (to.size >= kAlly) return {Bond::Guaranteed, gives(a, b, to)};
     if (from.size >= kAlly) return {Bond::Guaranteed, gives(b, a, from)};
@@ -295,7 +295,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         std::string text;
         for (auto& w : data->troubles) if (w.power == me && last_.day >= w.from && last_.day < w.until && holds(w.needs, last_)) { size += w.size * 10; if (text.empty()) text = w.text; }
         if (size) add(-size * share / 100, it + " is held back by " + text);
-        for (int o = 0; o < n; ++o) if (o != d.about && (s.foes & bit(o)) && !last_.side[o].beaten && !(last_.side[him].foes & bit(o))) { add(-200, it + " has its own war, with " + the(o)); break; }
+        for (int o = 0; o < n; ++o) if (o != d.about && (s.foes & bit(o)) && !last_.side[o].beaten && !(last_.side[him].foes & bit(o))) { add(-200, it + " has its own war, with " + us(o)); break; }
     };
     auto apart = [&] {                                          // on principle, as long as nobody lays a hand on it
         for (size_t q = 0; q < crises_.size(); ++q) if (data->questions[q].target == me && crises_[q].stage >= Talks && crises_[q].stage < Settled) return;
@@ -330,7 +330,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         add(-50 * words_, it + " has given its word to " + (words_ == 1 ? "one country" : std::to_string(words_) + " countries") + " already, and has only one army");
         if (reach < 100 && !(last_.near[me] & bit(him)) && !(foe >= 0 && (last_.near[foe] & bit(me)))) add(-200, its + " army could not get there");
         if (foe >= 0 && (s.foes & bit(foe)) && !(last_.side[him].foes & bit(foe))) add(-200, its + " army is needed in the war it already has");
-        for (int o = 0; o < n; ++o) if (o != foe && o != me && alarm_[him][o] >= 250 && alarm_[me][o] < 100 && !last_.side[o].beaten) { add(-100, it + " would be drawn into a quarrel with " + the(o)); break; }
+        for (int o = 0; o < n; ++o) if (o != foe && o != me && alarm_[him][o] >= 250 && alarm_[me][o] < 100 && !last_.side[o].beaten) { add(-100, it + " would be drawn into a quarrel with " + us(o)); break; }
         if (dread_[me] > 0) add(-dread_[me] / 4, it + " dreads a general war");
         worry(100);
         add(trusts(me, him), doubt);
@@ -347,9 +347,9 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == him && c.stage >= Talks && c.stage < Settled) {
             const int t = data->questions[q].target;
             if (t == me) { add(-400, "nobody signs while " + we(him) + (him == player ? " are" : " is") + " making demands on it"); break; }
-            if (t >= 0 && pledged(me, t, him) >= kAlly) { add(-300, it + " would be abandoning " + the(t)); break; }
+            if (t >= 0 && pledged(me, t, him) >= kAlly) { add(-300, it + " would be abandoning " + us(t)); break; }
         }
-        for (int o = 0; o < n; ++o) if ((last_.side[him].foes & bit(o)) && !last_.side[o].beaten && pledged(me, o, him) >= kAlly) { add(-300, it + " would be abandoning " + the(o)); break; }
+        for (int o = 0; o < n; ++o) if ((last_.side[him].foes & bit(o)) && !last_.side[o].beaten && pledged(me, o, him) >= kAlly) { add(-300, it + " would be abandoning " + us(o)); break; }
         add(trusts(me, him) / 2, doubt);
         break;
     }
@@ -360,7 +360,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         if (pledged(me, him, -1) >= kAlly && pledged(him, me, -1) >= kAlly) add(250, "the two are allies");
         if (d.about >= 0) add(alarm_[me][d.about] * 6 / 10, it + " no longer trusts " + us(d.about)), tied(d.about, 300);
         if (alarm_[me][him] >= 60) add(-2 * alarm_[me][him], it + " fears that " + we(him) + " would never leave");
-        if (war) add(-200 - std::max(0, fear(me, d.about, bit(him))), "it would be at war with " + the(d.about) + " within the week");
+        if (war) add(-200 - std::max(0, fear(me, d.about, bit(him))), "it would be at war with " + us(d.about) + " within the week");
         add(trusts(me, him), doubt);
         break;
     }
@@ -409,7 +409,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == me && c.stage == Fighting && data->questions[q].target == him && q < data->table) { add(-data->questions[q].want * 10, it + " has not got what it went to war for"); break; }
         add(-alarm_[me][him] / 3 + trusts(me, him) / 2, it + " does not trust " + (him == player ? "our" : the(him) + "'s") + " signature");
         for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (last_.side[him].foes & bit(o)) && pledged(me, o, him) >= kAlly) { add(-250, "it would leave " + us(o) + " to fight alone"); break; }
-        for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (s.foes & bit(o)) && last_.side[o].day30 * 2 > s.day30) { add(120, it + " is fighting " + the(o) + " as well"); break; }
+        for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (s.foes & bit(o)) && last_.side[o].day30 * 2 > s.day30) { add(120, it + " is fighting " + us(o) + " as well"); break; }
         if (atWar_[me] >= 0) add(std::min(200, (last_.day - atWar_[me]) / 30 * 25), "the war has lasted long enough to make peace welcome");
         usual(-50, "nobody likes to be the first to ask for peace");
         break;
@@ -451,7 +451,7 @@ bool States::propose(const Deal& d) {
     std::erase_if(talks_, [&](auto& t) { return t.deal == d && t.said; });
     talks_.push_back({d, ++talked_, last_.day, last_.day + (d.to == player ? kLies : kAnswer), 0, 0});
     talks_.back().sum = weigh(d, true).sum;
-    if (d.to != player) act(What::Word, d.by, d.to, -1, -1, The(d.by) + " " + asks(d));
+    if (d.to != player) act(What::Word, d.by, d.to, -1, -1, does(d.by, " " + asks(d)));
     return true;
 }
 bool States::reply(int id, bool yes) {
@@ -465,7 +465,7 @@ void States::close(Talk& t, bool yes) {
     std::string why;
     for (auto& c : a.terms) if ((c.weight > 0) == yes && std::abs(c.weight) >= 20) { why = ". " + c.text; break; }
     if (d.to == player) why.clear();
-    act(What::Word, d.to, d.by, -1, -1, The(d.to) + (yes ? " agrees to " : " says no to ") + titleOf(d) + why);
+    act(What::Word, d.to, d.by, -1, -1, does(d.to, yes ? " agrees to " : " says no to ") + titleOf(d) + why);
     if (yes) { sign(d); return; }
     // What was promised in earnest and is not kept when it is called upon is broken.
     if (d.kind == Deal::Join && pledged(d.to, d.by, d.about) >= kAlly) backed_[d.to] = last_.day, released_[d.to] |= bit(d.by), word_[d.to][d.by] = 0;
@@ -476,31 +476,32 @@ void States::sign(const Deal& d) {
     const int by = d.by, to = d.to, n = int(data->powers.size());
     auto alarm = [&](int who, int of, int size) { if (who >= 0 && who != of) alarm_[who][of] = int16_t(std::clamp(alarm_[who][of] + size, 0, 800)); };
     auto word = [&](int who, int whom, int against) { if (who < 0 || whom < 0) return; word_[who][whom] = std::max<int16_t>(word_[who][whom], 20), wordAgainst_[who][whom] = int8_t(against), released_[who] &= ~bit(whom); };
-    auto against = [&](int o) { return o >= 0 ? " against " + the(o) : std::string(); };
+    auto against = [&](int o) { return o >= 0 ? " against " + us(o) : std::string(); };
+    auto both = [&](const char* rest) { const int a = to == player ? to : by; return upper(we(a)) + " and " + the(a == by ? to : by) + rest; };      // "We and Poland"
     switch (d.kind) {
     case Deal::Vouch:
         word(by, to, d.about), alarm(d.about, by, 20), alarm(to, by, -20);
-        act(What::Vouch, by, to, -1, -1, The(by) + " guarantees " + the(to) + against(d.about));
+        act(What::Vouch, by, to, -1, -1, does(by, " guarantees ") + us(to) + against(d.about));
         break;
-    case Deal::AskWord: word(to, by, d.about), alarm(d.about, to, 20), alarm(d.about, by, 20), alarm(by, to, -20); act(What::Vouch, to, by, -1, -1, The(to) + " guarantees " + the(by) + against(d.about)); break;
+    case Deal::AskWord: word(to, by, d.about), alarm(d.about, to, 20), alarm(d.about, by, 20), alarm(by, to, -20); act(What::Vouch, to, by, -1, -1, does(to, " guarantees ") + us(by) + against(d.about)); break;
     case Deal::Alliance:
         word(by, to, -1), word(to, by, -1), alarm(by, to, -40), alarm(to, by, -40), treaties_.push_back({3, d.by, d.to, last_.day});
         for (int o = 0; o < n; ++o) if (o != by && o != to && (alarm_[by][o] >= 150 || alarm_[to][o] >= 150)) alarm(o, by, 30), alarm(o, to, 30);        // whom it is meant against understands it
-        act(What::Side, by, to, -1, -1, The(by) + " and " + the(to) + " sign an alliance");
+        act(What::Side, by, to, -1, -1, both(" sign an alliance"));
         break;
-    case Deal::Pact: treaties_.push_back({0, d.by, d.to, last_.day}), alarm(by, to, -30), alarm(to, by, -30); act(What::Word, by, to, -1, -1, The(by) + " and " + the(to) + " sign a pact of non-aggression"); break;
+    case Deal::Pact: treaties_.push_back({0, d.by, d.to, last_.day}), alarm(by, to, -30), alarm(to, by, -30); act(What::Word, by, to, -1, -1, both(" sign a pact of non-aggression")); break;
     case Deal::Passage:
-        treaties_.push_back({1, d.to, d.by, last_.day}), act(What::Pass, to, by, -1, -1, The(to) + " lets the troops of " + the(by) + " pass");
-        if (d.about >= 0) { alarm(d.about, to, 100); if (last_.side[by].foes & bit(d.about)) war(d.about, to, -1, The(d.about) + " declares war on " + the(to) + " for letting the troops of " + the(by) + " pass"); }
+        treaties_.push_back({1, d.to, d.by, last_.day}), act(What::Pass, to, by, -1, -1, does(to, " lets ") + (by == player ? "our troops" : "the troops of " + the(by)) + " pass");
+        if (d.about >= 0) { alarm(d.about, to, 100); if (last_.side[by].foes & bit(d.about)) war(d.about, to, -1, The(d.about) + " declares war on " + us(to) + " for letting " + (by == player ? "our troops" : "the troops of " + the(by)) + " pass"); }
         break;
-    case Deal::Join: war(to, d.about, -1, The(to) + " declares war on " + the(d.about) + ", at the side of " + the(by)); break;
+    case Deal::Join: war(to, d.about, -1, The(to) + " declares war on " + us(d.about) + (by == player ? ", at our side" : ", at the side of " + the(by))); break;
     case Deal::Peace: {
         for (int p : {by, to}) for (int o = 0; o < n; ++o) if (const int enemy = p == by ? to : by; o != p && o != enemy && !last_.side[o].beaten && (last_.side[o].foes & bit(enemy)) && pledged(p, o, enemy) >= kAlly) {      // it leaves an ally to fight alone
             backed_[p] = last_.day, released_[p] |= bit(o), word_[p][o] = 0, alarm(o, p, 80);
-            act(What::Refuse, p, o, -1, -1, The(p) + " makes peace on its own, and " + the(o) + " fights on");
+            act(What::Refuse, p, o, -1, -1, does(p, " makes peace on its own") + ", and " + (o == player ? "we fight on" : the(o) + " fights on"));
         }
         last_.side[by].foes &= ~bit(to), last_.side[to].foes &= ~bit(by), treaties_.push_back({4, d.by, d.to, last_.day});
-        act(What::Peace, by, to, -1, -1, The(by) + " and " + the(to) + " make peace. Both armies go back behind the old border");
+        act(What::Peace, by, to, -1, -1, both(" make peace. Both armies go back behind the old border"));
         for (size_t q = 0; q < crises_.size(); ++q) if (Crisis& c = crises_[q]; c.stage == Fighting && ((c.claimant == by && data->questions[q].target == to) || (c.claimant == to && data->questions[q].target == by))) c.stage = Dropped, c.moved = last_.day, c.from = last_.day + 365;
         break;
     }
@@ -513,11 +514,11 @@ void States::sign(const Deal& d) {
             alarm(d.about, by, 60);
             if (vouched(by, d.question, to)) letDown(by, d.question);
         }
-        act(What::Word, by, to, d.question, -1, The(by) + " declares that it will not intervene over " + low(data->questions[size_t(d.question)].title));
+        act(What::Word, by, to, d.question, -1, (by == player ? "We declare that we will not intervene over " : The(by) + " declares that it will not intervene over ") + low(data->questions[size_t(d.question)].title));
         break;
     }
     case Deal::Warn: warnings_.push_back({d.by, d.to, d.about, 0, last_.day, -1}), alarm(to, by, 10), alarm(d.about, by, -20); if (d.question >= 0) crises_[size_t(d.question)].news = 0, crises_[size_t(d.question)].limit = 0;
-        act(What::Word, by, to, d.question, -1, The(by) + " warns " + the(to) + ": an attack on " + the(d.about) + " means war with it as well"); break;
+        act(What::Word, by, to, d.question, -1, does(by, " warns ") + us(to) + ": an attack on " + us(d.about) + " means war with " + (by == player ? "us" : "it") + " as well"); break;
     case Deal::Renounce: renounce(by, to); break;
     case Deal::Terms: std::erase_if(pleas_, [&](auto& x) { return x.by == by; }), pleas_.push_back({last_.day, int8_t(by), int8_t(to), uint8_t(d.question), 2}); break;        // carried out with the next morning, as if his government had asked: ends()
     default: break;
@@ -534,15 +535,15 @@ void States::renounce(int by, int to) {
     bool passage = false;
     std::erase_if(treaties_, [&](auto& t) { const bool ours = (t.a == by && t.b == to) || (t.a == to && t.b == by); passage |= ours && t.kind == 1; return ours; });
     treaties_.push_back({2, int8_t(by), int8_t(to), last_.day});
-    if (passage) act(What::Shut, by, to, -1, -1, The(by) + " and " + the(to) + " close their borders to each other's troops");
-    act(What::Refuse, by, to, -1, -1, The(by) + (word ? " withdraws its guarantee from " : " tears up its pact with ") + the(to));
+    if (passage) act(What::Shut, by, to, -1, -1, (to == player ? "We and " + the(by) : upper(we(by)) + " and " + the(to)) + " close " + (by == player || to == player ? "our" : "their") + " borders to each other's troops");
+    act(What::Refuse, by, to, -1, -1, does(by, word ? " withdraws its guarantee from " : " tears up its pact with ") + us(to));
 }
 void States::hush(int a, int b) {
     if (std::none_of(treaties_.begin(), treaties_.end(), [&](auto& t) { return t.kind != 2 && ((t.a == a && t.b == b) || (t.a == b && t.b == a)); })) return;
     bool passage = false;
     std::erase_if(treaties_, [&](auto& t) { const bool ours = (t.a == a && t.b == b) || (t.a == b && t.b == a); passage |= ours && t.kind == 1; return ours; });
     treaties_.push_back({2, int8_t(a), int8_t(b), last_.day}), word_[a][b] = word_[b][a] = 0, released_[a] |= bit(b), released_[b] |= bit(a);
-    if (passage) act(What::Shut, a, b, -1, -1, The(a) + " and " + the(b) + " close their borders to each other's troops");
+    if (passage) act(What::Shut, a, b, -1, -1, (b == player ? "We and " + the(a) : upper(we(a)) + " and " + the(b)) + " close " + (a == player || b == player ? "our" : "their") + " borders to each other's troops");
 }
 
 // What a government led by the computer would ask of another, or do of itself: once a week, the one thing it wants most and that has a chance. It weighs its own side on the same scales as
@@ -607,7 +608,7 @@ void States::dealing() {
         if (war && (t.kind == 0 || t.kind == 3)) for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage == Fighting && c.moved >= today - 2) for (auto [who, whom] : {std::pair{t.a, t.b}, {t.b, t.a}}) if (c.claimant == who && data->questions[q].target == whom) {
             ++broken_[who];
             for (int p = 0; p < n; ++p) if (p != who) alarm_[p][who] = int16_t(std::min(800, alarm_[p][who] + 60));
-            act(What::Word, who, whom, -1, -1, The(who) + " has attacked " + the(whom) + (t.kind == 3 ? ", its own ally" : " in breach of the pact it had signed"));
+            act(What::Word, who, whom, -1, -1, does(who, " has attacked ") + us(whom) + (t.kind == 3 ? who == player ? ", our own ally" : ", its own ally" : who == player ? " in breach of the pact we had signed" : " in breach of the pact it had signed"));
         }
         hush(t.a, t.b);
     }
@@ -615,7 +616,7 @@ void States::dealing() {
     for (auto& t : std::vector<Treaty>(treaties_)) if (t.kind == 3) for (auto [p, o] : {std::pair{t.a, t.b}, {t.b, t.a}}) for (int x = 0; x < n; ++x) if (x != p && (last_.side[o].foes & bit(x)) && !last_.side[x].beaten && pledged(p, x, o) >= kAlly) {
         bool attacks = false;
         for (size_t q = 0; q < crises_.size(); ++q) attacks |= crises_[q].claimant == o && data->questions[q].target == x && crises_[q].stage == Fighting;
-        if (attacks || !(last_.side[p].foes & bit(x))) { act(What::Word, p, o, -1, -1, The(p) + " is no longer an ally of " + the(o) + ": it is at war with " + the(x)), hush(p, o); break; }
+        if (attacks || !(last_.side[p].foes & bit(x))) { act(What::Word, p, o, -1, -1, does(p, " is no longer ") + (o == player ? "our ally" : "an ally of " + the(o)) + (p == player ? ": we are" : ": it is") + " at war with " + us(x)), hush(p, o); break; }
     }
     // Whoever has our word is attacked: his is the decision, and he hears how long he has.
     if (player >= 0) for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage == Fighting && c.moved == today - 1) if (const int t = data->questions[q].target, by = c.claimant; t >= 0 && t != player && by != player && word_[player][t] >= kAlly && pledged(player, t, by) >= kAlly && !(last_.side[player].foes & bit(by)))
@@ -630,7 +631,7 @@ void States::dealing() {
         if (today < w.due) continue;
         w.over = 2, ++hollow_[w.by];
         for (int p = 0; p < n; ++p) if (p != w.by && pledged(w.by, p, -1) >= kLoose) alarm_[p][w.by] = int16_t(std::min(800, alarm_[p][w.by] + 20));
-        act(What::Refuse, w.by, w.about, -1, -1, The(w.by) + " had warned " + the(w.to) + " and does nothing");
+        act(What::Refuse, w.by, w.about, -1, -1, does(w.by, " had warned ") + us(w.to) + (w.by == player ? " and do nothing" : " and does nothing"));
     }
     std::erase_if(warnings_, [&](auto& w) { return w.over && today - w.day > 400; });
     // Answers.
@@ -673,7 +674,7 @@ std::string States::asks(const Deal& d) const {
     }
 }
 std::string States::titleOf(const Deal& d) const {
-    const std::string q = d.question >= 0 ? low(data->questions[size_t(d.question)].title) : "", o = d.about >= 0 ? the(d.about) : "anybody";
+    const std::string q = d.question >= 0 ? low(data->questions[size_t(d.question)].title) : "", o = d.about >= 0 ? us(d.about) : "anybody";
     switch (d.kind) {
     case Deal::Vouch: return d.about >= 0 ? "a guarantee against " + o : std::string("a guarantee");
     case Deal::AskWord: return "a guarantee for " + us(d.by) + (d.about >= 0 ? " against " + o : std::string());

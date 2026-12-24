@@ -31,14 +31,14 @@ std::string Ui::follows(const app::Game& g, int battalion) const {
         if (t.mission == Mission::Attack && n.phase == Attacking) return "It is to take " + there + (t.end > now ? " by " + clock(t.end) : "") + ".";
         if (t.mission == Mission::Attack && n.phase == Forming) return (n.tries ? "It tries again at " : "It attacks at ") + clock(std::max(t.start, now + 1)) + ".";
         if (size_t(n.task) + 1 < n.plan.size()) if (const Task& next = n.plan[size_t(n.task) + 1]; next.mission == Mission::Attack && next.start < now + 12 * 60)
-            return "It goes on to " + words_.goal(g, next.x, next.y) + " at " + clock(std::max(next.start, now + 1)) + ".";
+            return "It moves on to " + words_.goal(g, next.x, next.y) + " at " + clock(std::max(next.start, now + 1)) + ".";
     }
     if (n.hq >= 0 && !n.held) if (const Headquarters& h = b.headquarters[size_t(n.hq)]; h.automatic) {
-        if (h.step == Headquarters::Telling) return "New orders are on their way down.";
-        if (h.step == Headquarters::Weighing) return "Its staff is weighing what to do.";
+        if (h.step == Headquarters::Telling) return "New orders are on their way.";
+        if (h.step == Headquarters::Weighing) return "Its staff is considering what to do.";
         if (h.look > now) return "Its staff decides at " + clock(h.look) + ".";
     }
-    return n.held || (n.hq >= 0 && !b.headquarters[size_t(n.hq)].automatic) ? "It waits for your orders." : "";
+    return n.held || (n.hq >= 0 && !b.headquarters[size_t(n.hq)].automatic) ? "It is waiting for your orders." : "";
 }
 
 // G: land where they are firing, if anybody is near the place the call spoke of.

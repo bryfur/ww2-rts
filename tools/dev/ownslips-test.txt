@@ -54,7 +54,7 @@ meet @button:Group
 no @button:Garrison
 clear
 key Return
-expect grouped: .* is formed of
+expect grouped: .* has been formed with
 refuse garrison signed
 wait 0.3
 # An army of his own with the garrison slip open, and Dissolve.
@@ -68,7 +68,7 @@ meet @button:Group
 shot ownslips1
 clear
 key Return
-expect grouped: .* is dissolved
+expect grouped: .* has been dissolved
 refuse garrison signed
 # Others in hand while the garrison slip lies there: it goes.
 click @army:4th_Field_Army

@@ -11,6 +11,7 @@
 cd "$(dirname "$(readlink -f "$0")")/../.."
 S=address,undefined K=asan built= round= day=
 while [ "${1#--}" != "$1" ]; do case $1 in --thread) S=thread K=tsan ;; --built) built=1 ;; --round) round=1 ;; --tests) day=1 round=1 ;; *) echo "unknown: $1"; exit 2 ;; esac; shift; done
+[ -n "$day" ] || [ "$ASKED" = 1 ] || { echo "bryan-ld is closed (its owner, 23 December 2026): only what he has asked for, ASKED=1" >&2; exit 1; }       # --tests: on fpga
 export WW2_BUILD_HOST=${day:+fpga}; export WW2_BUILD_HOST=${WW2_BUILD_HOST:-bryan-ld}
 N=$(basename "$PWD") D=/home/bryan/ww2-data H=/mnt/games/ww2-data
 B=$D/build-$N-$K L=$(for l in SDL3 VulkanHeaders volk vma stb; do echo "-DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done)

@@ -9,6 +9,12 @@ type	British garrison brigade	garrison
 type	British independent brigade	garrison
 type	British county division	county
 type	British armoured reconnaissance brigade	recon
+type	British infantry division, 1936	infantry
+type	British territorial division, 1936	territorial
+type	British tank brigade, 1936	tankbrigade
+type	British cavalry division, 1936	recon
+type	British garrison brigade, 1936	garrison
+type	British anti-aircraft division, 1936	garrison
 region	south	London -0.12 51.50; Bristol -2.58 51.45; Southampton -1.40 50.92
 region	midlands	Birmingham -1.90 52.48; Coventry -1.51 52.41; Nottingham -1.15 52.95
 region	yorkshire	Sheffield -1.47 53.38; Leeds -1.55 53.80

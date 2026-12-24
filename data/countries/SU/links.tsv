@@ -23,6 +23,6 @@ region	donets	Kharkiv 36.23 49.99; Donetsk 37.80 48.00; Dnipro 35.04 48.46; Zapo
 region	moscow	Moskva 37.62 55.75; Tula 37.62 54.19; Yaroslavl 39.87 57.62; Voronezh 39.20 51.67
 region	leningrad	Leningrad 30.32 59.94; Kolpino 30.60 59.75
 region	volga	Stalingrad 44.51 48.71; Gorkiy 44.00 56.33; Kuybyshev 50.15 53.20; Saratov 46.03 51.53
-region	urals	Sverdlovsk 60.60 56.84; Chelyabinsk 61.40 55.16; Magnitogorsk 59.03 53.41
+region	urals	Magnitogorsk 59.03 53.41; Perm 56.25 58.01
 region	caucasus	Baku 49.87 40.41; Groznyy 45.69 43.31; Rostov 39.72 47.23
 region	west	Minsk 27.56 53.90; Gomel 30.98 52.44; Vitebsk 30.20 55.19

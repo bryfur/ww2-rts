@@ -70,6 +70,7 @@ void Economy::handBack(Formation& f, int kind, int64_t n) {
         const int64_t m = std::min(n, fielded_[best]);
         fielded_[best] -= m, depot_[best] += m, f.have[kind] -= m, n -= m, pass = from;
     }
+    f.have[kind] -= std::max<int64_t>(0, n);                    // of these the army has none anywhere: the division never had them either
 }
 void Economy::rank(int id, int by) {
     std::vector<size_t> open;

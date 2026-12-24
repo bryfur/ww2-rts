@@ -1,0 +1,64 @@
+# What history made, a month.
+series	from	to	per_month	unit	source	confidence	note
+steel	1936-01	1936-12	997.83	kt	DIGEST	medium	
+made.coal	1936-01	1936-12	19343.25	kt	DIGEST	medium	
+imports	1936-01	1936-12	878.0	MRM	ABS84	medium	
+exports	1936-01	1936-12	456.3	MRM	ABS84	medium	
+tanks	1936-01	1936-12	3.5	pieces	DIGEST	medium	
+kind.at_gun	1936-01	1936-12	1.32	pieces	DIGEST	medium	What goes into tanks taken off, ours
+kind.flak_heavy	1936-01	1936-12	0.1	pieces	DIGEST	medium	
+kind.truck	1936-01	1936-12	8967.42	pieces	ABS84	medium	
+ammo	1936-01	1936-12	0.82	kt	DIGEST	medium	By our weights of a round
+aircraft	1936-01	1936-12	152.5	pieces	DIGEST	medium	
+kind.fighter	1936-01	1936-12	17.5	pieces	DIGEST	medium	
+kind.bomber	1936-01	1936-12	21.5	pieces	DIGEST	medium	
+steel	1937-01	1937-12	1099.33	kt	DIGEST	medium	
+made.coal	1937-01	1937-12	20355.67	kt	DIGEST	medium	
+imports	1937-01	1937-12	1058.84	MRM	ABS84	medium	
+exports	1937-01	1937-12	537.04	MRM	ABS84	medium	
+tanks	1937-01	1937-12	3.57	pieces	DIGEST	medium	
+kind.at_gun	1937-01	1937-12	4.87	pieces	DIGEST	medium	What goes into tanks taken off, ours
+kind.flak_heavy	1937-01	1937-12	0.1	pieces	DIGEST	medium	
+kind.truck	1937-01	1937-12	9843.0	pieces	ABS84	medium	
+ammo	1937-01	1937-12	2.18	kt	DIGEST	medium	By our weights of a round
+aircraft	1937-01	1937-12	184.83	pieces	DIGEST	medium	
+kind.fighter	1937-01	1937-12	22.5	pieces	DIGEST	medium	
+kind.bomber	1937-01	1937-12	44.08	pieces	DIGEST	medium	
+steel	1938-01	1938-12	880.42	kt	DIGEST	medium	
+made.coal	1938-01	1938-12	19221.5	kt	DIGEST	medium	
+imports	1938-01	1938-12	936.55	MRM	ABS84	medium	
+exports	1938-01	1938-12	479.53	MRM	ABS84	medium	
+tanks	1938-01	1938-12	34.93	pieces	DIGEST	medium	
+kind.at_gun	1938-01	1938-12	16.5	pieces	DIGEST	medium	What goes into tanks taken off, ours
+kind.flak_heavy	1938-01	1938-12	16.9	pieces	DIGEST	medium	
+kind.truck	1938-01	1938-12	8666.67	pieces	ABS84	medium	
+ammo	1938-01	1938-12	4.48	kt	DIGEST	medium	By our weights of a round
+aircraft	1938-01	1938-12	235.58	pieces	POSTAN	medium	
+kind.fighter	1938-01	1938-12	30.92	pieces	POSTAN	medium	
+kind.bomber	1938-01	1938-12	58.17	pieces	POSTAN	medium	
+made.coal	1939-01	1939-08	19587.5	kt	DIGEST	medium	
+imports	1939-01	1939-08	863.36	MRM	ABS84	medium	
+exports	1939-01	1939-08	453.37	MRM	ABS84	medium	
+tanks	1939-01	1939-08	81.85	pieces	DIGEST	medium	
+kind.at_gun	1939-01	1939-08	40.43	pieces	DIGEST	medium	What goes into tanks taken off, ours
+kind.flak_heavy	1939-01	1939-08	54.64	pieces	DIGEST	medium	
+kind.truck	1939-01	1939-08	8503.9	pieces	ABS84	medium	
+ammo	1939-01	1939-08	8.75	kt	DIGEST	medium	By our weights of a round
+aircraft	1939-01	1939-08	627.0	pieces	POSTAN	medium	
+kind.fighter	1939-01	1939-08	109.62	pieces	POSTAN	medium	
+kind.bomber	1939-01	1939-08	138.75	pieces	POSTAN	medium	
+exchange	1936-06	1936-06	7781.0	MRM	BOE_EEA	medium	
+exchange	1936-12	1936-12	8629.32	MRM	BOE_EEA	medium	
+exchange	1937-06	1937-06	9761.4	MRM	BOE_EEA	medium	
+exchange	1937-12	1937-12	10312.5	MRM	BOE_EEA	medium	
+exchange	1938-06	1938-06	9858.0	MRM	BOE_EEA	medium	
+exchange	1938-12	1938-12	7180.12	MRM	BOE_EEA	medium	
+exchange	1939-06	1939-06	6341.4	MRM	BOE_EEA	medium	
+exchange	1939-08	1939-08	5533.0	MRM	BOE_EEA	medium	
+service.army	1936-09	1936-09	0.19	million	ABSTRACT	medium	
+service.army	1937-09	1937-09	0.19	million	ABSTRACT	medium	
+service.army	1938-09	1938-09	0.19	million	ABSTRACT	medium	
+service.army	1939-08	1939-08	0.24	million	ABSTRACT	medium	
+service.air	1937-03	1937-03	0.06	million	ABS84	medium	
+service.air	1938-03	1938-03	0.07	million	ABS84	medium	
+service.air	1939-08	1939-08	0.11	million	ABS84	medium	

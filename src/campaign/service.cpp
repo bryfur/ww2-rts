@@ -20,6 +20,7 @@ constexpr int kTravels = 21 * kDay, kBarred = 365 * kDay;       // hours an atta
 constexpr int kWide = 12;                                       // squares from its land, 96 km: who stands there stands at the border
 constexpr int kNews = 30, kAnswer = 60, kShare = 5, kLooks = 7 * kDay, kCalm = 21 * kDay;          // station.cpp, for the same questions: what a neighbour sees of the player's divisions
 constexpr int kMost = 8;                                        // divisions that can be made up at one place
+constexpr int kFears = 110, kExpects = 160;                     // tenths of points of States::alarm (0 calm, 80 on one's guard, 300 an enemy; Prague of Berlin in the summer of 1938 has 180, Paris a year later 410): one wants to know; one believes anything
 constexpr int kBluff = 45;                                      // days a camp of tents stands
 
 std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
@@ -131,7 +132,7 @@ void Campaign::ciphers() {
         const int me = cabinets.power[n];
         // Whom it is worth listening to: whoever it fights, and the three it is most afraid of.
         std::vector<std::pair<int, uint8_t>> worth;
-        for (int o = 1; o < kNations; ++o) if (o != m && !friends(n, uint8_t(o)) && cabinets.power[o] >= 0 && !nations[size_t(o)].fallen) if (const int v = enemies(n, uint8_t(o)) ? 2000 + cabinets.states.alarm(me, cabinets.power[o]) : cabinets.states.alarm(me, cabinets.power[o]); v >= 150) worth.push_back({-v, uint8_t(o)});
+        for (int o = 1; o < kNations; ++o) if (o != m && !friends(n, uint8_t(o)) && cabinets.power[o] >= 0 && !nations[size_t(o)].fallen) if (const int v = enemies(n, uint8_t(o)) ? 2000 + cabinets.states.alarm(me, cabinets.power[o]) : cabinets.states.alarm(me, cabinets.power[o]); v >= kFears) worth.push_back({-v, uint8_t(o)});
         std::sort(worth.begin(), worth.end());
         if (worth.size() > 3) worth.resize(3);
         for (auto [v, o] : worth) if (std::none_of(keys.begin(), keys.end(), [&, o = o](auto& k) { return k.by == n && k.of == o; })) { Key k; k.by = n, k.of = o, keys.push_back(k); }
@@ -141,7 +142,7 @@ void Campaign::ciphers() {
         const bool his = k.by == player;
         if (!pictures(k.by) || nations[k.of].fallen) continue;
         const float able = (skilled_(k.by, "codes") ? 1.0f : 0.1f) * (skilled_(k.by, "codes2") ? 2.0f : 1.0f) * (skilled_(k.of, "cipher") ? 0.5f : 1.0f) * float(bureau(k.by).listens) / 100;
-        const bool wants = enemies(k.by, k.of) || (cabinets && cabinets.power[k.by] >= 0 && cabinets.power[k.of] >= 0 && cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) >= 150);
+        const bool wants = enemies(k.by, k.of) || (cabinets && cabinets.power[k.by] >= 0 && cabinets.power[k.of] >= 0 && cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) >= kFears);
         const int was = k.reads;
         if (wants) k.reads = int16_t(std::min(850, k.reads + draw(9 * able * (1 - float(k.reads) / 900), who, 342)));
         // Whoever acts on all he reads is suspected.
@@ -160,7 +161,7 @@ void Campaign::ciphers() {
         if (k.reads >= 50 && was < 50) { k.since = hour; if (his) whispers(k.by, seat(k.of), 2, "Our codebreakers have read their first " + adjective(k.of) + " messages. Nobody outside " + city(k.by) + " may hear of it", k.of); }
         if (k.reads < 30) k.since = -1;
         // He is afraid of the one he reads, and somebody has given him his word against that one.
-        if (!cabinets || k.reads < 60 || cabinets.power[k.by] < 0 || cabinets.power[k.of] < 0 || (cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) < 350 && !enemies(k.by, k.of))) continue;
+        if (!cabinets || k.reads < 60 || cabinets.power[k.by] < 0 || cabinets.power[k.of] < 0 || (cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) < kExpects && !enemies(k.by, k.of))) continue;
         std::vector<uint8_t> to;
         const Key mine = k;                                     // the list grows below
         for (int m = 1; m < kNations; ++m) if (m != mine.by && m != mine.of && pictures(uint8_t(m)) && cabinets.power[m] >= 0 && !friends(uint8_t(m), mine.of) && (friends(mine.by, uint8_t(m)) || cabinets.states.pledged(cabinets.power[m], cabinets.power[mine.by], cabinets.power[mine.of]) >= 10) && readsOf(uint8_t(m), mine.of) * 2 < mine.reads && unit(m, 345, who) < 0.12f) {
@@ -206,11 +207,11 @@ void Campaign::agency() {
     // Whoever has a free place sends somebody: to whom he fights or fears most, and not everybody to the same.
     if (cabinets && services) for (int m = 1; m < kNations; ++m) if (const auto n = uint8_t(m); (day + m) % kWeek == 0 && pictures(n) && cabinets.power[n] >= 0 && agentsOf(n) < bureau(n).agents && unit(m, 351) < 0.12f) {
         const int me = cabinets.power[n];
-        int best = 0, most = 150;
+        int best = 0, most = kFears;
         const uint64_t claims = claimed(n);
         for (int o = 1; o < kNations; ++o) if (o != m && cabinets.power[o] >= 0 && mayPlant(n, uint8_t(o))) {
-            int v = cabinets.states.alarm(me, cabinets.power[o]) + (enemies(n, uint8_t(o)) ? 500 : 0) + (claims >> o & 1 ? 250 : 0);
-            for (auto& a : agents) if (a.by == n && a.of == o && !a.known && a.state != Agent::Home) v -= 350;
+            int v = cabinets.states.alarm(me, cabinets.power[o]) + (enemies(n, uint8_t(o)) ? 500 : 0) + (claims >> o & 1 ? 100 : 0);
+            for (auto& a : agents) if (a.by == n && a.of == o && !a.known && a.state != Agent::Home) v -= 120;
             if (v > most) most = v, best = o;
         }
         if (!best) continue;
@@ -379,7 +380,7 @@ bool Campaign::sendEnvoy(uint8_t by, uint8_t of, std::string* why) { if (!maySen
 void Campaign::attaches() {
     const int day = hour / kDay;
     if (cabinets) for (int m = 1; m < kNations; ++m) if (const auto n = uint8_t(m); (day + m) % 30 == 0 && pictures(n) && n != player && cabinets.power[n] >= 0 && unit(m, 380) < 0.5f) {
-        int best = 0, most = 200;
+        int best = 0, most = kFears;
         for (int o = 1; o < kNations; ++o) if (cabinets.power[o] >= 0 && maySendEnvoy(n, uint8_t(o))) if (const int v = cabinets.states.alarm(cabinets.power[n], cabinets.power[o]); v > most) most = v, best = o;
         if (best) sendEnvoy(n, uint8_t(best));
     }
@@ -534,7 +535,7 @@ void Campaign::gatherings() {
             for (auto& r : ruses) if (r.way == Ruse::Hearsay && r.on == n && r.by == o && hour < r.since + 60 * kDay) talk = &r;
             if ((o == player && !talk && !q.called) || n == player || war(n)) continue;
             // It covers its border: only against somebody it fears already.
-            if (!q.called && q.since >= 0 && q.gone < 0 && hour >= q.since + kLooks && called(n) < 0 && cabinets.states.alarm(me, him) >= 300) {
+            if (!q.called && q.since >= 0 && q.gone < 0 && hour >= q.since + kLooks && called(n) < 0 && cabinets.states.alarm(me, him) >= kExpects) {
                 callUp(n, 0), q.called = true;
                 say(Event::Note, n, -1, 2, upper(the(nations[n].name)) + " calls up its border troops: it has reports of " + adjective(uint8_t(o)) + " divisions gathering at its border" + (talk && o == player ? ". There are none" : "")).other = uint8_t(o);
             } else if (q.called && q.gone >= 0 && hour > q.gone + (talk && talk->seen >= 0 ? kLooks : kCalm)) {
@@ -546,7 +547,7 @@ void Campaign::gatherings() {
                 }
             }
             // Where everybody expects it, somebody hears lorries at night.
-            if (!war(uint8_t(o)) && (day + m * 5 + o) % kWeek == 0 && cabinets.states.alarm(me, him) >= 300 && (claimed(uint8_t(o)) >> m & 1) && std::none_of(ruses.begin(), ruses.end(), [&](auto& r) { return r.on == n && r.by == o && hour < r.since + 200 * kDay; }) && unit(m * kNations + o, 400) < 0.03f * float(cabinets.states.alarm(me, him)) / 300) {
+            if (!war(uint8_t(o)) && (day + m * 5 + o) % kWeek == 0 && cabinets.states.alarm(me, him) >= kExpects && (claimed(uint8_t(o)) >> m & 1) && std::none_of(ruses.begin(), ruses.end(), [&](auto& r) { return r.on == n && r.by == o && hour < r.since + 200 * kDay; }) && unit(m * kNations + o, 400) < 0.04f * float(cabinets.states.alarm(me, him)) / float(kExpects)) {
                 std::vector<int16_t> deep;
                 if (const std::vector<int> line = borderWith(uint8_t(o), 1ull << m, deep); !line.empty()) deceive(uint8_t(o), n, line[size_t(unit(m, 401, o) * float(line.size())) % line.size()], Ruse::Hearsay, kMost, -1);
             }
@@ -573,7 +574,7 @@ void Campaign::openBooks() {
     // Every service has some of its people out already, with whom it fears most.
     if (agents.empty()) for (int m = 1; m < kNations; ++m) if (const auto n = uint8_t(m); pictures(n) && cabinets.power[n] >= 0) for (int k = 0; k < bureau(n).agents / 2; ++k) {
         int best = 0, most = 100;
-        for (int o = 1; o < kNations; ++o) if (o != m && cabinets.power[o] >= 0 && mayPlant(n, uint8_t(o))) if (const int v = cabinets.states.alarm(cabinets.power[n], cabinets.power[o]) - (std::any_of(agents.begin(), agents.end(), [&](auto& a) { return a.by == n && a.of == o; }) ? 300 : 0); v > most) most = v, best = o;
+        for (int o = 1; o < kNations; ++o) if (o != m && cabinets.power[o] >= 0 && mayPlant(n, uint8_t(o))) if (const int v = cabinets.states.alarm(cabinets.power[n], cabinets.power[o]) - (std::any_of(agents.begin(), agents.end(), [&](auto& a) { return a.by == n && a.of == o; }) ? 120 : 0); v > most) most = v, best = o;
         if (best && plant(n, uint8_t(best), -1)) agents.back().state = Agent::Writes, agents.back().since = agents.back().ready = hour - 200 * kDay, agents.back().heard = hour - int(6 * unit(agents.back().id, 402)) * kDay;
     }
 }
@@ -591,7 +592,7 @@ void Campaign::service() {
 // For the review of his war: what he believed on the first and in the middle of a month, and what was.
 void Campaign::compare() {
     const auto all = counted();
-    for (int o = 1; o < kNations; ++o) if (enemies(player, uint8_t(o)) || (!war(player) && cabinets && cabinets.power[o] >= 0 && cabinets.power[player] >= 0 && cabinets.states.alarm(cabinets.power[player], cabinets.power[o]) >= 300)) if (!nations[size_t(o)].fallen && all[size_t(o)].divisions > 0) {
+    for (int o = 1; o < kNations; ++o) if (enemies(player, uint8_t(o)) || (!war(player) && cabinets && cabinets.power[o] >= 0 && cabinets.power[player] >= 0 && cabinets.states.alarm(cabinets.power[player], cabinets.power[o]) >= kExpects)) if (!nations[size_t(o)].fallen && all[size_t(o)].divisions > 0) {
         Truth t;
         t.hour = hour, t.of = uint8_t(o), t.thought = int16_t(reckoned(player, uint8_t(o)).divisions / 10), t.were = int16_t(all[size_t(o)].divisions / 10);
         for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == o && big(u)) if (const Report& r = known[player][i]; r.cell >= 0 && hour - r.hour < 30 * kDay) ++t.placed, t.lies += (r.flags & Report::Lie) != 0, t.right += u.inField() && ground->apart(u.cell, r.cell) <= 3;

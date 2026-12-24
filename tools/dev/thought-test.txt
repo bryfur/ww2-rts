@@ -1,0 +1,18 @@
+# start: --country Poland
+# The account of a lost war: at its end what we thought of the enemy's army and what there was, side by side.
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+days 700:00
+key 4
+go
+until 60:00 later
+wait 0.5
+key N
+wait 2
+key N
+wait 2
+expect the account
+shot thought1

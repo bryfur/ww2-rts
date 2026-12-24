@@ -26,10 +26,7 @@ click @lab:pace:2:chain
 expect research: pace 2
 click @lab:away
 days 9700:00
-key Escape
-key space
-until 9760:00
-wait 0.6
+wait 0.8
 shot radar1
 click @story:go
 wait 0.8

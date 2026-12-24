@@ -203,6 +203,9 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
         if (q.phase != Hq::Goes) { m.stuck = q.phase == Hq::Stands, m.line = q.phase == Hq::Stands ? "has stopped" : q.phase == Hq::Halted ? "halted by your order" : q.phase == Hq::Rests ? "rests" : "is assembling"; return m; }
     } else if (q.leave == Hq::ByCourse && !q.held && (q.chosen.plan == Hq::Drive || q.chosen.plan == Hq::Trap || q.chosen.plan == Hq::Broad)) {
         broad = q.chosen.plan == Hq::Broad, m.goal = q.chosen.objective, cost = q.cost, since = broad ? -1 : q.nearAt, near = q.near < 900 ? q.near : -1;
+    } else if (q.leave == Hq::ByStaff && !q.held && q.stance == Stance::Attack && (q.plan == Hq::Drive || q.plan == Hq::Trap || q.plan == Hq::Broad)) {        // by its staff's plan, which he has accepted
+        broad = q.plan == Hq::Broad || q.objective < 0, m.goal = q.objective, cost = q.cost;
+        if (!broad) for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && u.state != State::Mobilising) if (const int d = c.ground->apart(u.cell, q.objective); near < 0 || d < near) near = d;
     } else return m;
     // What its divisions do, and what holds back those that do nothing.
     int fight = 0, march = 0, raw = 0, all = 0, why[9] = {};
@@ -247,7 +250,7 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
 std::vector<Ui::March> Ui::marches(const app::Game& g) const {
     std::vector<March> all;
     if (!g.war || !g.war->war(g.nation)) return all;
-    for (size_t h = 0; h < g.war->hqs.size(); ++h) if (const Hq& q = g.war->hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse) && !under(g, int(h)).empty()) if (March m = advance(g, int(h)); !m.line.empty()) all.push_back(std::move(m));
+    for (size_t h = 0; h < g.war->hqs.size(); ++h) if (const Hq& q = g.war->hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse || (q.leave == Hq::ByStaff && q.level == 2)) && !under(g, int(h)).empty()) if (March m = advance(g, int(h)); !m.line.empty()) all.push_back(std::move(m));
     std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.stuck > b.stuck; });
     return all;
 }
@@ -262,7 +265,7 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
     for (size_t k = 0; k < std::min(all.size(), most); ++k) {
         const March& m = all[k];
         const Hq& q = c.hqs[size_t(m.hq)];
-        std::string who = bare(q.name), way = q.leave == Hq::ByCourse && !q.held ? q.chosen.name : m.goal >= 0 ? "Attack " + english(c.place(m.goal)) : "";
+        std::string who = bare(q.name), way = q.leave == Hq::ByCourse && !q.held ? q.chosen.name : q.leave == Hq::ByStaff && !q.held ? m.goal >= 0 ? "its own plan, " + english(c.place(m.goal)) : "its own plan" : m.goal >= 0 ? "Attack " + english(c.place(m.goal)) : "";
         if (way.starts_with("Attack ") && way.size() > 7) way = way.substr(7);        // "3rd Army: towards Merzig"
         if (!way.empty()) who += ": " + way;
         const auto why = m.why.empty() ? std::vector<std::string>{} : p.lines(m.why + ".", 12.5f, e - x);

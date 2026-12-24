@@ -2,6 +2,7 @@
 #include "nation/speech.hpp"
 #include "states/phrase.hpp"
 #include "calendar.hpp"
+#include "map/world.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -103,7 +104,7 @@ struct Desk {
     std::string does(const std::vector<states::Effect>& effects) const {
         using E = states::Effect;
         std::string t;
-        auto time = [](const E& e) { return e.quarters == 4 ? std::string(" for a year") : e.quarters == 8 ? " for two years" : e.quarters == 12 ? " for three years" : e.quarters ? " for " + std::to_string(e.quarters * 3) + " months" : ""; };
+        auto time = [](const E& e) { return e.quarters < 0 ? " for " + std::to_string(-e.quarters) + " days" : e.quarters == 4 ? std::string(" for a year") : e.quarters == 8 ? " for two years" : e.quarters == 12 ? " for three years" : e.quarters ? " for " + std::to_string(e.quarters * 3) + " months" : ""; };
         auto more = [](int n) { return std::to_string(std::abs(n)) + (n > 0 ? " % more" : " % less"); };
         const bool tap = std::any_of(effects.begin(), effects.end(), [](auto& e) { return e.kind == E::Dial && e.key == "route.oil_america"; });
         for (auto& e : effects) {
@@ -133,7 +134,19 @@ struct Desk {
         case E::Renounce: t += " We take back what we promised " + the(e.a) + ", and everybody will see it."; break;
         case E::War: t += " We are at war with " + the(e.a) + "."; break;
         case E::Anew: t += " Others judge our word anew: what the old government broke no longer counts."; break;
-        case E::kKinds: break;
+        case E::Goods: {                                        // several shipments of one thing are said once
+            static const std::pair<const char*, const char*> names[] = {{"grain", "wheat and maize"}, {"petrol", "petrol"}, {"diesel", "diesel"}, {"avgas", "aviation spirit"}, {"fueloil", "fuel oil"}, {"coal", "coal"}, {"ore", "iron ore"}, {"steel", "steel"}, {"copper", "copper"}, {"rubber", "rubber"}, {"aluminium", "aluminium"}};
+            int all = 0, last = 0, ships = 0;
+            bool first = true;
+            for (auto& o : effects) if (o.kind == E::Goods && o.key == e.key && (o.value > 0) == (e.value > 0)) first &= &o >= &e, all += o.value, ++ships, last = std::max(last, E::days(o.in));
+            if (!first) continue;
+            std::string name = e.key;
+            for (auto& [id, word] : names) if (e.key == id) name = word;
+            t += (all > 0 ? " " : " We deliver ") + thousands(std::abs(all) * 1000) + " tonnes of " + name + (all > 0 ? ships > 1 ? " come, the last of it in " + std::to_string(last) + " days." : last ? " come in " + std::to_string(last) + " days." : " come at once." : last ? ", the last of it in " + std::to_string(last) + " days." : " at once.");
+            continue;
+        }
+        case E::Gold: t += e.value > 0 ? " We gain " + std::to_string(e.value) + " million Reichsmark in gold and currency." : " It costs " + std::to_string(-e.value) + " million Reichsmark in gold and currency."; break;
+        case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
         case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
         case E::Done: t += " " + d.acts[size_t(e.a)].text + "."; break;
@@ -147,7 +160,7 @@ struct Desk {
                 {"route.germany_grain", "Grain for Germany"}, {"route.germany_oil", "Oil for Germany"}, {"route.germany_petrol", "Petrol for Germany"}, {"route.spain_tanks", "Tanks for Spain"}, {"route.spain_fighters", "Fighters for Spain"}, {"route.spain_bombers", "Bombers for Spain"}, {"route.spain_guns", "Guns for Spain"}, {"route.spain_lorries", "Lorries for Spain"},
                 {"route.china_fighters", "Fighters for China"}, {"route.china_bombers", "Bombers for China"}, {"route.coal_britain", "Coal from Britain"}, {"route.coal_ruhr_rail", "Coal from the Ruhr"}, {"route.fueloil", "Fuel oil from abroad"}, {"route.aircraft_out", "Aircraft sold abroad"},
                 {"route.oil_america", "Oil and petrol from America"}, {"route.avgas_america", "Aviation spirit from America"}, {"route.gasoil_america", "Diesel from America"}, {"route.fueloil_america", "Fuel oil from America"}, {"route.grain_plate", "Wheat from the River Plate"}, {"route.ore_britain", "Ore sold to Britain"}, {"route.ore_germany", "Ore sold to Germany"},
-                {"route.rubber", "Rubber from abroad"}, {"route.hudsons", "Aircraft bought in America"}, {"floor.rail", "Railway works"},
+                {"route.rubber", "Rubber from abroad"}, {"rail.food", "Wagons for food"}, {"rail.coal", "Wagons for coal"}, {"rail.industry", "Wagons for the factories"}, {"rail.army", "Wagons for the army"}, {"fuel.petrol.civil", "Petrol for farms and towns"}, {"fuel.petrol.army", "Petrol for the army"}, {"route.trucks_in", "Lorries from abroad"}, {"freeexport", "Exports sold for foreign currency"}, {"route.hudsons", "Aircraft bought in America"}, {"floor.rail", "Railway works"},
                 {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
@@ -158,7 +171,7 @@ struct Desk {
             t += " " + name + ": " + (e.key[0] == '=' ? "factories of their own" : e.value <= 0 ? std::string("none") : more(e.value - 100)) + time(e) + ".";
         }
         }
-        if (e.in && t.size() > before) t += " This begins in " + std::to_string(e.in * 3) + " months.";
+        if (e.in && t.size() > before) t += " This begins in " + (e.in < 0 ? std::to_string(-e.in) + " days." : std::to_string(e.in * 3) + " months.");
         }
         return t;
     }
@@ -320,6 +333,10 @@ std::vector<Memo> memos(const Campaign& c) {
         const auto& q = k.d.matters[size_t(before.matter)];
         Memo m;
         m.id = "matter:" + q.id + ":" + std::to_string(before.due), m.due = before.due * 24, m.title = q.topic, m.text = q.text;
+        if (q.letter) {                                         // somebody writes: data/countries/<ID>/letters.txt
+            m.from = q.writer, m.flag = q.by == k.me ? "" : q.by >= 0 ? k.d.powers[size_t(q.by)].name : q.land, m.place = q.place, m.sign = q.sign, m.placed = !q.place.empty();
+            if (m.placed) map::project(q.lon, q.lat, m.x, m.y);
+        }
         int star = -1;
         for (size_t i = 0; i < q.answers.size(); ++i) if (const auto& a = q.answers[i]; k.s.offered(before.matter, int(i))) star = int(i) == q.star ? int(m.answers.size()) : star, m.answers.push_back({a.word, a.price + (a.price.ends_with('.') ? "" : ".") + k.does(a.effects)});
         // What comes without him is not marked as history's: it is what his government would do. Where nothing was decided, that is an answer of its own.
@@ -533,6 +550,7 @@ std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states
         case E::Staff: good = e.value < 100; break;
         case E::Dial: good = e.key[0] == '=' || e.value >= 100; break;
         case E::Renounce: case E::War: case E::Press: good = false; break;
+        case E::Goods: case E::Gold: good = e.value > 0; break;
         default: good = true;
         }
         if (e.kind == E::Pace) good = e.value > 0;

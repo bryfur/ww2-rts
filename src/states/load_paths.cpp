@@ -1,24 +1,11 @@
 // data/countries/<ID>/paths.txt: the long aims of a country and the steps that lead there (docs/paths.md has the words). One line, one thing: a word, a space, the rest.
 // Read twice: first the names, so that every table of data/states can speak of a step that has been done; then what they need and do.
 #include "states.hpp"
+#include "lines.hpp"
 #include "table.hpp"
 
 namespace states {
 namespace {
-struct Line { std::string word, rest; int number; };
-bool lines(const std::string& file, std::vector<Line>& out) {
-    out.clear();
-    std::ifstream in(file);
-    if (!in) return false;
-    std::string s;
-    for (int n = 1; std::getline(in, s); ++n) {
-        while (!s.empty() && (s.back() == '\r' || s.back() == ' ')) s.pop_back();
-        if (s.empty() || s[0] == '#') continue;
-        const size_t gap = s.find(' ');
-        out.push_back({s.substr(0, gap), gap == std::string::npos ? "" : s.substr(gap + 1), n});
-    }
-    return true;
-}
 std::string fileOf(const std::string& folder, const Data& d, size_t p) { return folder + "/../countries/" + d.powers[p].id + "/paths.txt"; }
 bool ours(const Data& d, const std::string& start) { return start.empty() || d.start.starts_with(start); }
 }  // namespace

@@ -34,6 +34,8 @@ struct Paper {
     bool state = false;                                         // war and peace: it stops the clock and lies on top. All others wait in the tray
     bool placed = false;                                        // it is about a place
     double x = 0, y = 0;                                        // map metres
+    std::string flag;                                           // of a letter from abroad: the country, as the map calls it
+    std::string place, sign;                                    // its name, and what is drawn on the map there as long as nobody has answered: train, pit, bread
 };
 struct PaperAnswer { std::string id; int answer = 0; };
 

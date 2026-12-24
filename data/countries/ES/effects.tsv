@@ -2,6 +2,7 @@
 # What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
 # act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
 # Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
+# Not asked here any more: 1939Q4 Trade with London and 1940Q1 Cotton. London and Washington write themselves (letters.txt: es_navicert, es_telephone).
 quarter	topic	choice	needs	effects	text	note
 1939Q3	War in Europe	1	war:DE-PL,!war:ES	alarm GB -5;alarm FR -5;alarm DE 3		
 1939Q3	War in Europe	2				
@@ -9,18 +10,12 @@ quarter	topic	choice	needs	effects	text	note
 1939Q3	The fleet programme	1	!war:ES			
 1939Q3	The fleet programme	2		dial floor.ships 80% for 8		
 1939Q3	The fleet programme	3		dial floor.ships 50% for 8;dial steel.civil 108% for 8		books
-1939Q4	Trade with London	1	war:DE-GB,!war:ES			
-1939Q4	Trade with London	2		alarm GB 2;alarm DE -1;dial route.coal_britain 80% for 4;dial route.ore_britain 80% for 4		
-1939Q4	Trade with London	3		alarm GB 5;alarm DE -3;will -1;dial route.coal_britain 50% for 6;dial route.ore_britain 40% for 6;dial route.ore_germany 160% for 6		
 1939Q4	Wheat	1	!war:ES	dial steel.civil 96% for 4;dial abroad.food 85% for 4		
 1939Q4	Wheat	2		dial abroad.food 140% for 4;dial abroad.fibres 80% for 4;dial route.grain_plate 140% for 4		
 1939Q4	Wheat	3		dial steel.civil 90% for 4;dial callup.army 85% for 4		books
 1940Q1	Petrol	1	war:DE-GB,!war:ES	dial abroad.oil 180% for 2;dial abroad.fibres 70% for 2;dial route.oil_america 150% for 2;dial route.avgas_america 150% for 2;dial route.gasoil_america 150% for 2;dial route.fueloil_america 150% for 2		
 1940Q1	Petrol	2		dial steel.civil 94% for 4;dial abroad.oil 85% for 4		
 1940Q1	Petrol	3		dial release 60% for 4		books
-1940Q1	Cotton	1	!war:ES			
-1940Q1	Cotton	2		dial steel.civil 106% for 3;dial route.grain_plate 85% for 3		
-1940Q1	Cotton	3		dial steel.civil 108% for 3;dial route.oil_america 85% for 3		books
 1940Q2	France falls	1	losing:FR,war:DE-GB,!war:ES	alarm GB 10;alarm DE -8;alarm FR 8;favour DE 6 offered to enter the war at its side		
 1940Q2	France falls	2				
 1940Q2	France falls	3		alarm GB -6;alarm DE 4;alarm FR -4		

@@ -13,7 +13,13 @@ constexpr int kSkilled = 750;                                   // experience be
 void Campaign::ordered(const states::Act& a) {
     const uint8_t me = a.by >= 0 ? cabinets.nation[size_t(a.by)] : uint8_t(0), other = a.about >= 0 ? cabinets.nation[size_t(a.about)] : uint8_t(0);
     if (!me) return;
-    if (a.text == "drill") {
+    if (a.text.starts_with("goods:") || a.text == "gold") {     // of a letter: what somebody sends, or is sent, at once
+        Country* b = books(me);
+        if (!b) return;
+        if (a.text == "gold") { b->economy.gain(int64_t(a.row) * 1000); return; }
+        static const char* const good[nation::kMats] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};        // as in the tables of src/nation
+        for (int m = 0; m < nation::kMats; ++m) if (a.text.substr(6) == good[m]) b->economy.seize(nation::Mat(m), std::max<int64_t>(int64_t(a.row) * 1000000, -b->economy.stock(nation::Mat(m)) / 2));
+    } else if (a.text == "drill") {
         for (Unit& u : units) if (u.nation == me && !u.gone_() && !types[size_t(u.type)].local && u.experience < kSkilled) u.experience = int16_t(std::clamp(u.experience + a.row, 100, std::max<int>(kSkilled, u.experience)));
     } else if (a.text == "staff") {
         staffs_[me] = int16_t(std::clamp(staffs_[me] * a.row / 100, 40, 200));

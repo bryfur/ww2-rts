@@ -41,10 +41,25 @@ states::View Campaign::view() const {
     if (reports) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]) for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && o != n && !friends(n, o)) if (const Estimate& e = reckoned(n, o); e.hour >= 0 && !v.side[q].beaten && v.side[q].day30 > 0) v.seen[p][q] = std::max(1, e.men30 * k.data->powers[p].sees / 100);
     if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
     for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
+    // How the people live whose books are kept: bread and trains of the last whole month, petrol for so many days as it was used then.
+    auto homes = [&](const Country& b) {
+        if (!b || k.power[b.nation] < 0) return;
+        const auto& e = b.economy;
+        const nation::Month m = e.months().empty() ? e.now() : e.months().back();
+        states::Side& s = v.side[k.power[b.nation]];
+        if (m.ration > 0) s.bread = int16_t(m.ration / 10);
+        if (m.railWant > 0) s.trains = int16_t(std::min<int64_t>(100, 100 * int64_t(m.railDone) / m.railWant));
+        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
+    };
+    homes(home);
+    for (auto& q : lands) homes(q);
     // What their supreme commands say of the wars they think of: supreme.cpp.
     for (auto& b : ledger) if (const int p = k.power[b.nation]; p >= 0) v.can[p] = b.cans;
-    // Who has a border with whom, as the land is by right.
-    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
+    // Who has a border with whom, as the land is by right; and whose troops stand at it, whoever the land belongs to: the Germans at the Pyrenees.
+    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) {
+        if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
+        if (const int q = k.power[owner[size_t(o)]]; q >= 0 && q != p) v.stands[p] |= states::Bits(1) << q;
+    }
     // What decides how a war can end: src/peace.
     if (affairs) {
         v.ruled = true;

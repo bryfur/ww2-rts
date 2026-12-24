@@ -76,7 +76,7 @@ bool load(const std::string& folder, Data& d, std::string& error);
 
 // The world as the campaign has it, once a day. Bits are countries of Data.
 struct World {
-    struct Side { bool war = false, gone = false; uint32_t friends = 0, foes = 0, meets = 0; int losses = 0; };     // meets: enemies whose troops stand before ours; losses: men in ten thousand, yesterday
+    struct Side { bool war = false, gone = false; uint32_t friends = 0, foes = 0, meets = 0; int losses = 0, bread = 100, petrol = 999; };     // meets: enemies whose troops stand before ours; losses: men in ten thousand, yesterday; bread: per cent of what its people need, petrol: days in store, where books are kept
     std::vector<Side> of;
     int day = 0;
 };
@@ -100,7 +100,7 @@ enum class Can : uint8_t { Has, Runs, Asks, Begin, Needs, Teams };       // Need
 struct Span { int first = 0, last = 0; };
 struct Proposal {                               // what his staff would begin
     int programme = -1;
-    enum Why : uint8_t { Pierce, Armour, Speed, Boats, Night, Blind, Wounded, Orders, Usual } why = Usual;
+    enum Why : uint8_t { Pierce, Armour, Speed, Boats, Night, Blind, Wounded, Orders, Usual, Bread, Lice, Petrol } why = Usual;
     int theirs = 0, ours = 0, whose = -1, by = -1;      // the two numbers of the reason; the country, and its programme
 };
 

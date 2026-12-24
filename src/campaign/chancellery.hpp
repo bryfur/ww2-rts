@@ -8,6 +8,8 @@ namespace campaign {
 
 struct Memo {
     std::string id, title, text;                                // "act:rhineland:75"; never used twice in a war
+    std::string flag;                                           // the country it comes from, another than ours
+    std::string from, place, sign;                              // who writes, if it is not his own government; of a letter about a place its name, and what is drawn there while it lies open: train, pit, bread
     int32_t due = 0;                                            // hour from which the standing answer holds
     int standing = 0;                                           // what the Chancellery does without him
     struct Answer { std::string word, price; };

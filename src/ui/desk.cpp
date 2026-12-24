@@ -592,6 +592,8 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
+    // A letter from abroad bears the arms of whoever writes, at the left of its heading.
+    if (!q.flag.empty() && Paint::known(q.flag)) p.emblem(x0 + 19 * s, y0 + 44 * s, 12 * s, q.flag);
     p.type(x, y, head[0], 22);
     for (size_t i = 1; i < head.size(); ++i) p.type(x, y += 24 * s, head[i], 22);
     p.type(e, y0 + 50 * s, dateOf(g.war->hour / 24), 13, kFaint, Right);

@@ -34,7 +34,8 @@ static void picture(Paint& p, float x, float y, Outlook::Sky k) {
 void Ui::skyTicket(Paint& p, app::Game& g) {
     if (!papers_ || !g.front || !begun_ || modal() || !g.war || !g.war->season || run_.on) return;
     const Campaign& c = *g.war;
-    const float s = p.s, w = 118 * s, x = std::floor(p.v.w / 2 + 228 * s), y = 6 * s, h = 82 * s;
+    const bool tray = !g.papers.empty();                         // desk.cpp, traySheet(): papers that wait for him lie in the corner beside the clock, and the weather hangs under them
+    const float s = p.s, w = (tray ? 108 : 118) * s, x = std::floor(p.v.w / 2 + (tray ? 238 : 228) * s), y = (tray ? 38 : 6) * s, h = 82 * s;
     if (x + w > p.v.w - 294 * s) return;                         // no room beside the diary
     // For the country he looks at: the land nearest to the middle of the picture.
     const int at = c.ground->cellAt(p.v.camera.x, p.v.camera.y);

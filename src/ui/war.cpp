@@ -1406,11 +1406,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
                 const auto who = g.war->exercisers(cell);
                 stretchSays_ = who.size() < 2 ? "Too few divisions can come there" : say("Manoeuvres here: %zu divisions, first ", who.size()) + bare(g.war->units[size_t(who[0])].name);
             }
-            const bool dig = pointing_.starts_with("dig"), visit = pointing_.starts_with("visit");
-            if (dig) { const auto o = g.war->digsAt(cell); stretchSays_ = !o.no.empty() ? o.no : "Works round " + g.war->place(cell) + ", 26 km each way"; }
-            if (visit) { const auto v = g.war->visitTo(at.x, at.y); stretchSays_ = !v.no.empty() ? v.no : v.place + ": " + v.ship + (v.days == 1 ? ", there in a day" : say(", there in about %d days", v.days)); }
-            const auto ends = pointing_.starts_with("drill") || dig || visit ? std::vector<int32_t>{} : g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
-            if (!pointing_.starts_with("drill") && !dig && !visit) stretchSays_ = ends.empty() ? "Choose a place on our border or front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
+            const auto ends = pointing_.starts_with("drill") ? std::vector<int32_t>{} : g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
+            if (!pointing_.starts_with("drill")) stretchSays_ = ends.empty() ? "Choose a place on our border or front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
         }
         a = stretchSays_;
     }

@@ -77,7 +77,6 @@ struct Task {
     int32_t from = 0, until = 0;                                // hours; it sails so as to be there at `from`. until 0: until something else is said
     bool operator==(const Task&) const = default;
 };
-constexpr int32_t kVisit = 1 << 29;                             // Task::until of a Move to a harbour abroad in peace: she lies there for five days and goes home again (src/campaign/errands.cpp)
 struct Knot { int32_t second, way; };                           // of the hour; metres along the path
 struct Squadron {
     std::string name;
@@ -372,8 +371,6 @@ public:
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
     std::vector<Traffic> traffic;                               // [Book::routes]
     std::vector<Voyage> voyages;
-    struct Guest { int32_t squadron, port; };
-    std::vector<Guest> guests;                                  // who has come on a visit in the hour that is over, until somebody has heard of it: not saved, for it is heard at once
     std::vector<Landed> landed;                                 // of the hour that is over, until somebody takes them
     int32_t voyage_ = 0;                                        // the last id
     std::vector<Gone> gone;                                     // of the last weeks

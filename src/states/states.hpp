@@ -389,8 +389,6 @@ public:
     void suffer(const std::vector<Effect>& l, int by) { for (auto& e : l) effect(e, by); }        // all of that, now: for a test of what follows from it
     bool offered(int matter, int answer) const { const auto& a = data->matters[size_t(matter)].answers[size_t(answer)]; return (books || !a.books) && holds(a.when, last_); }          // some wait for the books of a country that has none yet, or for the world to be so
     bool askable(int matter) const;
-    void carry(const std::vector<Effect>& l) { if (player >= 0) for (auto& e : l) effect(e, player); }        // what he has set going on the map himself
-    bool awaits(Effect::Kind k) const { for (auto& [day, e] : later_) if (e.kind == k && e.by == player) return true; return false; }        // something of his that is under way
     int whole(int p) const { for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && Data::rifted(i) == p) return data->rifts[i].of; return -1; }        // of a half that has broken away: from whom; else -1
     bool his(const Data::Matter& m) const { return m.other ? whole(player) == m.power : m.power == player; }
     int answered(int matter) const { const int s = settled_[size_t(matter)]; return s == kLeft ? s - 1 : (s & (kAgain - 1)) - 1; }         // the last time, -1: not yet

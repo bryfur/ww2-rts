@@ -817,7 +817,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         p.t.disc(x + 4 * s, wy - 4 * s, 4 * s, weekLean > 0.2f ? kWell : weekLean < -0.2f ? kRed : kAmber, 0), p.sign(x + 13 * s, wy, "Last 7 days: " + week, 12.5f, kInk);
     }
     const float bx = army_.x1 - 68 * s, nx = bx - 10 * s, mx = bx - 54 * s, be = army_.x1 - 12 * s;        // the bars; the numbers end; the arrow of an attack
-    p.sign(nx, y - 3 * s, "Divisions", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
+    p.sign(nx, y - 3 * s, capital(c.formation(g.nation)) + "s", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
     if (c.persons) {                                            // people.cpp: all of them on one page
         const Rect k{x - 4 * s, y - 16 * s, x + 74 * s, y + 2 * s};
         if (over(k)) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash), hint_ = "Who commands what, who is free, and what each has done";
@@ -952,10 +952,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
         foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.own && !foe ? c.hour < q.settled ? "formed by you; its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : "formed by you" : !c.persons ? q.commander.empty() ? c.nations[q.nation].name : q.commander : c.hour < q.settled && !foe ? "its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : q.parent >= 0 && !foe ? "part of " + bare(c.hqs[size_t(q.parent)].name) : c.nations[q.nation].name;
         all = under(g, first - kStaff);
-        words = p.wrap(foe ? say("We know of %zu of its divisions.", all.size()) : doing(g, first - kStaff), 13.5f, inner);
+        words = p.wrap(foe ? say("We know of %zu of its ", all.size()) + c.formation(q.nation) + "s." : doing(g, first - kStaff), 13.5f, inner);
     } else {
         for (int k : g.formations) if (k < kStaff) all.push_back(k); else for (int i : under(g, k - kStaff)) all.push_back(i);
-        title = say("%zu divisions", all.size());
+        title = say("%zu ", all.size()) + c.formation(g.nation) + "s";
     }
     int men = 0, start = 0, tanks = 0, broken = 0, guns = 0;
     float food = 0, ammo = 0, fuel = 0, sound = 0, rest = 0;

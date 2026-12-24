@@ -56,7 +56,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
         static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short},
-            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}};
+            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}, {"siege", Fact::Siege}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);

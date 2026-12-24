@@ -55,7 +55,7 @@ east, a public word to Warsaw, steel for the divisions first) and two for German
 
 **Spain**
 - *Franco's, from April 1939:* there: size of the army, wheat, petrol, cotton, trade with London, public works, wolfram; act: neutral or not, Tangier, Hendaye, the volunteers of 1941. These need accounts of Spain first.
-- *The Republic, 1936 to March 1939:* the civil war is fought on the map (docs/civil-war.md), and 1936 can be chosen. Its papers: the generals of the spring, rifles for the unions, the gold, one army, terms for a peace. Not yet: the move to Valencia and the foreign volunteers.
+- *The Republic, 1936 to March 1939:* the civil war is fought on the map (docs/civil-war.md), and 1936 can be chosen. Its papers: the generals of the spring, rifles for the unions, the gold, one army, terms for a peace. the move to Valencia when the enemy stands before the capital (`siege:ES`), the foreign volunteers (from June 1938 on).
 
 ## 2b. France as it stands
 

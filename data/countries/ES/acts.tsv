@@ -15,3 +15,5 @@ esarm	ES	mark		0		within:ES		1936-07	95	0	2	Madrid opens the arsenals to the uni
 esgold	ES	mark		0		within:ES		1936-09	56	0	8	The gold of the Bank of Spain leaves the country	The decree of 13 September 1936 (WP_GOLD). It pays for what Moscow sends: src/campaign/levy.cpp
 esarmy	ES	mark		0		within:ES,esarm		1936-10	56	0	10	Madrid makes one army out of the militias	October 1936 (OOB; WP_ESWAR)
 espoints	ES	mark		0		within:ES,from:1938-01-01		1938-05	50	0	10	Madrid offers terms for a peace, and the rebels do not answer	The Thirteen Points of 1 May 1938 (WP_ESWAR; memory)
+esvalencia	ES	mark		0		within:ES,siege:ES		1936-11	85	0	3	The government of Spain leaves Madrid for Valencia	6 November 1936 (WP_ESWAR)
+esbrigades	ES	mark		0		within:ES,moscowhelps,from:1938-06-01		1938-09	75	0	10	Madrid sends its foreign volunteers home	Negrín before the League of Nations, 21 September 1938 (memory; WP_ESWAR)

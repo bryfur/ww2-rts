@@ -203,6 +203,24 @@ int main(int argc, char** argv) {
         Campaign z = start;
         check(z.load(r.save()) && z.hash() == r.hash(), "its war goes on and opens from a file");
     }
+    // The government that a step of a path has overthrown does not give in (docs/civil-war.md): the row of the officers' coup, on the army of 1936, with a war of the old state in it.
+    for (auto& row : *start.schisms) if (row.regime) {
+        Campaign q = start;
+        const uint8_t de = id(q, row.country), fr = id(q, "France");
+        q.nations[de].foes.add(fr), q.nations[fr].foes.add(de), q.nations[de].warSince = q.nations[fr].warSince = q.hour;
+        const int at = q.split(de, &row, row.text, &why);
+        check(at >= 0, at >= 0 ? "the overthrown government fights on: its part of the divisions, per cent" : why.c_str(), at < 0 ? 0 : 100.0 * of(q, q.splits[0].half[1]).units / std::max(1, of(q, q.splits[0].half[1]).units + of(q, de).units));
+        if (at < 0) continue;
+        const uint8_t o = q.splits[0].half[1];
+        const Of P = of(q, de), Q = of(q, o);
+        printf("      %s: %d squares, %d units, %d men; %s: %d, %d, %d, seat %s\n", q.nations[de].name.c_str(), P.squares, P.units, P.men, q.nations[o].name.c_str(), Q.squares, Q.units, Q.men, q.city(o).c_str());
+        check(P.units > Q.units && Q.units > 3 && P.squares > 200 && Q.squares > 100, "both have land and an army, and the new one the larger");
+        check(q.enemies(de, o) && q.enemies(fr, o) && q.enemies(fr, de), "whoever was at war with the state is at war with both");
+        check(!q.choice(), "nobody is asked whether he will lead it");
+        for (int h = 0; h < 72; ++h) q.step();
+        Campaign z = start;
+        check(z.load(q.save()) && z.hash() == q.hash() && z.cabinets.data->rifts[0].regime, "it opens from a file");
+    }
     printf("%.0f seconds, %d failures\n", seconds(), failures);
     return failures != 0;
 }

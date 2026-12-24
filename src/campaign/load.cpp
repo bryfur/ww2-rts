@@ -849,7 +849,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
-    if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(on, d)) c.riseOn = d;            // tests and pictures: the first country of data/split splits on that day
+    if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(std::string(on).substr(0, 10).c_str(), d)) c.riseOn = d, c.riseId = std::string(on).size() > 11 ? on + 11 : "";       // tests and pictures: 1936-04-20, or 1939-10-20:coup for another row of data/split/splits.tsv than the first
     c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend
     return true;

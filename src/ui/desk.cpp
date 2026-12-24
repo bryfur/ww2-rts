@@ -160,6 +160,8 @@ void Ui::readSettings(app::Game& g) {
         if (what == "striptaught" && !g.trace) stripTaught_ = v > 0;
         if (what == "travel") g.travel = std::clamp(v, 0.3f, 2.5f);
         if (what == "quality") g.quality = std::clamp(int(v), -1, 2);
+        if (what == "daymap") g.dayMap = v > 0;
+        if (what == "daybattle") g.dayBattle = v > 0;
         if (what == "yellow") g.clearColours = v > 0;
         for (int i = 0; i < app::Keys::kAll; ++i) if (what == std::string("key-") + app::Keys::of(i).id) g.keys.now[i] = SDL_Keycode(int64_t(v_));
         if (what == "paper") g.paper = std::clamp(v, 0.7f, 1.6f);
@@ -174,6 +176,7 @@ void Ui::writeSettings(const app::Game& g) const {
     std::error_code e;
     std::filesystem::create_directories(g.folder(), e);
     std::ofstream o(settingsFile(g));
+    o << "daymap " << g.dayMap << "\ndaybattle " << g.dayBattle << "\n";
     o << "master " << sound::master() << "\npaper " << g.paper << "\nmorning " << morningAt_ << "\nlessontaught " << taught_ << "\nstriptaught " << stripTaught_ << "\nmoves " << moves_ << "\nlead " << leadOn_ << "\narmieswait " << waitOn_ << "\ntravel " << g.travel << "\nquality " << g.quality << "\nyellow " << g.clearColours << "\n";
     for (int i = 0; i < app::Keys::kAll; ++i) if (g.keys.now[i] != app::Keys::of(i).usual) o << "key-" << app::Keys::of(i).id << ' ' << int64_t(g.keys.now[i]) << "\n";
     for (int i = 0; i < int(sound::Bus::Count); ++i) o << "volume" << i << ' ' << sound::volume(sound::Bus(i)) << "\n";
@@ -301,6 +304,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     rule();
     line("Text and paper size", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
     line("Animated papers", moves_ ? "on" : "off", -1, [this](int) { moves_ = !moves_; });
+    line("Daylight at any hour", g.dayMap ? g.dayBattle ? "everywhere" : "on the map" : g.dayBattle ? "at battles" : "off", -1, [&g](int d) { const int k = (int(g.dayMap) + 2 * int(g.dayBattle) + d + 4) % 4; g.dayMap = k & 1, g.dayBattle = k & 2; });
     line("Enemy colour", g.clearColours ? "yellow" : "red", -1, [&g](int) { g.clearColours = !g.clearColours; });
     SDL_Window* w = window();
     const bool full = w && (SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN);

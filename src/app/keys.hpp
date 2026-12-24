@@ -8,7 +8,7 @@ namespace app {
 
 class Keys {
 public:
-    enum Does { Forward, Backward, Left, Right, TurnLeft, TurnRight, LeanUp, LeanDown, Pause, Lock, Next, There, Back, Move, Attack, Hold, FallBack, Release, Centre, Europe, Plans, Papers, Colours, Music, kAll };
+    enum Does { Forward, Backward, Left, Right, TurnLeft, TurnRight, LeanUp, LeanDown, Pause, Lock, Next, There, Back, Move, Attack, Hold, FallBack, Release, Centre, Europe, Plans, Papers, Colours, Music, Daylight, kAll };
     struct Key { const char* name; const char* id; SDL_Keycode usual; };
     static const Key& of(int i) {
         static const Key all[kAll] = {
@@ -16,7 +16,7 @@ public:
             {"Turn right; Production", "turnright", SDLK_E}, {"Tilt up; Recruitment", "leanup", SDLK_R}, {"Tilt down; Supply", "leandown", SDLK_F},
             {"Pause", "pause", SDLK_SPACE}, {"Lock the speed", "lock", SDLK_K}, {"Next event", "next", SDLK_N}, {"Go to the message", "there", SDLK_G}, {"Back to where you were", "back", SDLK_Z},
             {"Move", "move", SDLK_M}, {"Attack", "attack", SDLK_T}, {"Hold", "hold", SDLK_H}, {"Fall back", "fallback", SDLK_B}, {"Release", "release", SDLK_L},
-            {"Centre on selection", "centre", SDLK_C}, {"Front; whole map", "europe", SDLK_HOME}, {"Other armies' plans", "plans", SDLK_O}, {"Show or hide papers", "papers", SDLK_TAB}, {"Country colours", "colours", SDLK_P}, {"Music on or off", "music", SDLK_V}};
+            {"Centre on selection", "centre", SDLK_C}, {"Front; whole map", "europe", SDLK_HOME}, {"Other armies' plans", "plans", SDLK_O}, {"Show or hide papers", "papers", SDLK_TAB}, {"Country colours", "colours", SDLK_P}, {"Music on or off", "music", SDLK_V}, {"Daylight at any hour", "daylight", SDLK_F4}};
         return all[i];
     }
     Keys() { usual(); }

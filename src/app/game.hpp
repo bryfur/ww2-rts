@@ -132,6 +132,7 @@ public:
     // Brings the whole war to this second, a beat or a full minute after the last: the campaign layer sets it. False: its divisions
     // are still being placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
     std::function<bool(int seconds)> runner;
+    bool wakes = false;                                         // Asia's war is to be fought on its squares from the next hour on: the campaign layer does it, and sets this back
     std::function<void()> settle;                               // the fields being made are finished first: an order must not go to a battle that is about to be replaced
     bool companies = false;                                     // a new war is fought by companies everywhere (ww2 --companies); else by the theatre's rules, with one battle led in person
     bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time
@@ -224,6 +225,9 @@ public:
     bool asksKey = false;                                       // the settings wait for the next one, whichever it is
     float travel = 1;                                           // how fast the map moves under the keys and the wheel
     int quality = -1;                                           // of the picture: 0 plain, 1 middle, 2 fine; -1: as the card is judged
+    bool keepSettings = false;                                  // one of them has been changed outside their page: the interface writes them down
+    bool dayMap = true, dayBattle = false;                      // the land is drawn as at eleven in the morning, whatever the clock says: over the map, and at a battle one leads. For the eyes alone
+    bool& daylight() { return now_ ? dayBattle : dayMap; }
     bool clearColours = false;                                  // for those who cannot tell red from green: the enemy's counters are yellow, ours a cold dark grey
     uint32_t shade(uint32_t c) const {                          // of a counter, 0xAABBGGRR
         if (!clearColours) return c;

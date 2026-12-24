@@ -2,7 +2,7 @@
 # No shadows are worked out for a piece: its neighbours are not known to it, and every joint would show. The dark at the foot of the parapet is painted. Guessed: all measures but those the city asks for.
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arch import *
-X, WET, DAMP, WALL, CAP, FLAGS = 6.0, (.30, .33, .28), (.56, .58, .50), (.80, .80, .78), (.98, .97, .94), (.74, .73, .71)
+X, WET, DAMP, WALL, CAP, FLAGS = 6.0, (.22, .26, .25), (.40, .44, .44), (.545, .583, .675), (.607, .664, .793), (.501, .547, .645)
 def face(m, x0, x1, y, z0, z1, mat='lime', t=WALL): x1 > x0 + 1e-3 and m.poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], mat, t)                      # looks to the water
 def back(m, x0, x1, y, z0, z1, mat='lime', t=WALL): x1 > x0 + 1e-3 and m.poly([(x1, y, z0), (x0, y, z0), (x0, y, z1), (x1, y, z1)], mat, t)
 def flat_(m, x0, x1, y0, y1, z, mat='smooth', t=CAP): x1 > x0 + 1e-3 and m.poly([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat, t)

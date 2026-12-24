@@ -73,6 +73,7 @@ void World::openCores(const std::string& path) {
 }
 
 void World::openCityHouses(const std::string& path) {
+    for (int k : {0, 1}) if (fixtureModels.size() < 255) wall_[k] = int(fixtureModels.size()), fixtureModels.push_back(k ? "Embankment_2" : "Embankment_1");
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
         std::vector<std::string> c(1);
@@ -115,6 +116,15 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
     // For the picture the paved heart runs out in patches along its rim, not at an ellipse.
     const auto about = as == City ? coresIn(X - 4000, Y - 4000, X + size + 4000, Y + size + 4000) : near;
     if (near.empty() && about.empty() && !port) return;
+    // Great squares, and the ground round a palace or a church: stone.
+    struct Stone { double x, y; float cs, sn, a, b; };
+    std::vector<Stone> stones;
+    if (as == City) for (auto* list : {&grounds, &landmarks}) for (auto& g : *list) {
+        if (g.bridge || (list == &grounds && !g.model.empty() && g.model[0] != 's')) continue;
+        const float more = list == &grounds ? 0.0f : 14.0f, a = g.length / 2 + more, b = g.depth / 2 + more, r = std::hypot(a, b);
+        if (g.x + r > X - c && g.y + r > Y - c && g.x - r < X + size + c && g.y - r < Y + size + c) stones.push_back({g.x, g.y, std::cos(g.turn), std::sin(g.turn), a, b});
+    }
+    auto laid = [&](double x, double y) { for (auto& s : stones) { const double dx = x - s.x, dy = y - s.y; if (std::fabs(dx * s.cs + dy * s.sn) < s.a && std::fabs(dy * s.cs - dx * s.sn) < s.b) return true; } return false; };
     std::vector<float> rim;                                     // by cell: 1 at the rim of the nearest heart, 0 in its middle; each heart looks at its own cells only
     if (as == City) for (auto* q : about) if (q->kind <= Core::Inner) {
         const double r = 1.6 * std::max(q->length, q->width), cs = std::cos(q->turn), sn = std::sin(q->turn);
@@ -136,6 +146,8 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
         const float in = rim.empty() ? 9.0f : rim[size_t(v) * kCoverN + size_t(u)];
         const Core* k = near.empty() ? nullptr : coreAt(near, x, y);
+        if (as == City && laid(x, y)) { o[0] = Setts | Setts << 4, o[1] = 0; continue; }
+        if (as == City && k && k->kind == Core::Square) { o[0] = Setts | Setts << 4, o[1] = 0; continue; }
         if (as == City && (!k || k->kind <= Core::Rows)) {
             if (in >= 1.6f) continue;
             if (in + 0.16f * noise(x / 700, y / 700, 88) + 0.13f * noise(x / 210, y / 210, 89) + 0.06f * noise(x / 60, y / 60, 90) < 1.06f) o[0] = City | City << 4, o[1] = 0;

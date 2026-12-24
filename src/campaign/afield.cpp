@@ -30,7 +30,6 @@ constexpr int kMud = 850;                                       // what is left 
 constexpr int kSliver = 130;                                    // thousands of people below which a part goes with the next
 constexpr double kRange = 4.5e6;                                // metres from its harbours at which a fleet is still there with all it has
 constexpr double kSail = 3.0e6;                                 // metres an army is taken to a coast that is held
-constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast
 constexpr int kAgain = 200;                                     // days before a staff tries again where it has been beaten back
 constexpr int kCut = 400;                                       // what is left of a defence that has the enemy all around it
 constexpr int kStill = 180;                                     // days without a gain of the enemy after which partisans dare it
@@ -239,20 +238,32 @@ void Campaign::farWar() {
     for (auto& w : farLand->ways) for (auto& o : farLand->ways) if (meets(w.nation, o.nation)) { all.push_back(w.nation); break; }
     std::erase_if(farPushes, [&](auto& p) { return std::find(all.begin(), all.end(), p.by) == all.end() || !foe(p.by, farHolds[size_t(p.piece)]) || (p.over() && day - p.since > kAgain); });
     if (std::none_of(all.begin(), all.end(), [](uint8_t n) { return n >= kFar; })) return;
+    // Land that lies on the squares of a chart that is awake is fought for there. Only what comes over the sea is still reckoned here.
+    std::vector<uint8_t> drawn(P.size());
+    if (awake()) for (int16_t k : ground->pieces) if (k >= 0) drawn[size_t(k)] = 1;
+    auto marched = [&](uint8_t n, size_t k) { return drawn[k] && std::any_of(P[k].beside.begin(), P[k].beside.end(), [&](int16_t o) { const uint8_t h = farHolds[size_t(o)]; return h && (h == n || friends(n, h)); }); };
+    std::erase_if(farPushes, [&](auto& p) { return marched(p.by, size_t(p.piece)); });
     auto name = [&](uint8_t n) { const int p = cabinets.power[n]; return p >= 0 ? s.The(p) : nations[n].name; };
     auto his = [&](uint8_t n, uint8_t h) { return h == n || (h && friends(n, h)) || (h && with(h) && with(n) && (with(h) == with(n) || friends(with(n), with(h)))); };
     // The armies: made when the war comes to them, and growing while it lasts, fast at first and ever slower.
     for (uint8_t n : all) if (!farHost(n)) { FarHost h; h.nation = n, h.men = h.band = wayOf(n)->men, h.calls = since() < 14 * 24 ? 0 : wayOf(n)->called; farHosts.push_back(h); }
+    if (awake()) for (FarHost& h : farHosts) {                  // whoever stands on the squares is counted there
+        int64_t men = 0;
+        for (auto& u : units) if (u.nation == h.nation && !u.gone_() && ground->sheet(u.cell)) men += u.men;
+        if (men) h.men = int32_t(std::min<int64_t>(men, 1 << 30));
+    }
+    if (awake()) musters();
     struct Force { int64_t whole = 0, free = 0, tons = 0, men = 0, holds = 0; const Afield::Way* way = nullptr; int strikes = 100; bool halts = false; };
     std::map<uint8_t, Force> force;
     for (FarHost& h : farHosts) if (const Afield::Way* w = std::find(all.begin(), all.end(), h.nation) != all.end() ? wayOf(h.nation) : nullptr) {
         const uint8_t n = h.nation;
+        const bool counted = awake() && arrays && std::any_of(units.begin(), units.end(), [&](auto& u) { return u.nation == h.nation && !u.gone_() && ground->sheet(u.cell); });       // his men come to him by musters()
         const FarWord& word = farWord(n);
         const int called = day < word.calledTo ? word.called : 100;       // per cent
         const int come = std::min(h.calls, w->called / 8 + 1);      // within eight weeks
-        h.men += int32_t(int64_t(come) * called / 100), h.calls -= come * std::min(called, 100) / 100;       // who is not called now can be called later
+        if (!counted) h.men += int32_t(int64_t(come) * called / 100), h.calls -= come * std::min(called, 100) / 100;       // who is not called now can be called later
         const int64_t room = std::max<int64_t>(0, w->most - h.men);
-        h.men += int32_t(std::min<int64_t>(room, int64_t(w->grows) * called / 100 / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000 + h.owed / 8)), h.owed -= int32_t(h.owed / 8);
+        if (!counted) h.men += int32_t(std::min<int64_t>(room, int64_t(w->grows) * called / 100 / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000 + h.owed / 8)), h.owed -= int32_t(h.owed / 8);
         Force f;
         f.way = w, f.strikes = day < word.strikesTo ? word.strikes : 100, f.halts = day < word.halts, f.whole = int64_t(h.men) * w->worth / 100;
         int64_t holds = 0, watch = 0;
@@ -348,7 +359,7 @@ void Campaign::farWar() {
         // Where to: beside what he or a friend holds, or a coast, if he has the sea.
         int best = -1, top = 0;
         std::vector<uint8_t> goal(P.size());
-        for (uint8_t h : all) if (meets(n, h)) for (int k : farWithin(n, h)) goal[size_t(k)] = 1;
+        for (uint8_t h : all) if (meets(n, h)) for (int k : farWithin(n, h)) if (!marched(n, size_t(k))) goal[size_t(k)] = 1;
         for (size_t k = 0; k < P.size(); ++k) if (const uint8_t h = farHolds[k]; goal[k] && h && meets(n, h) && std::none_of(farPushes.begin(), farPushes.end(), [&](auto& p) { return size_t(p.piece) == k && (p.by == n || !p.over()); })) {
             const bool beside = byLand(n, k), sea_ = abroad_(n, k);
             if (sea_ ? sails >= fleets : mine >= most) continue;
@@ -394,6 +405,7 @@ void Campaign::farWar() {
         const uint8_t by = at->by, from = farHolds[k];
         const bool back = his(by, P[k].owner);
         farHolds[k] = back ? P[k].owner : by;
+        if (drawn[k]) spread(int(k), from);
         for (FarHost& q : farHosts) if (q.nation == by) q.took = day;
         say(Event::Note, by, -1, at->town ? 0 : 1, name(by) + (back ? " takes back " : at->town ? " holds all of " : " takes ") + (at->town || P[k].town.empty() ? P[k].name : P[k].town)).other = from;
     }

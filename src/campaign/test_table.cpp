@@ -104,6 +104,7 @@ int main(int argc, char** argv) {
         Campaign a = c;
         const size_t from = a.events.size();
         lose(a, fr, de, 45, 330);
+        a.nations[gb].start = std::min(a.nations[gb].start, a.nations[fr].start / 8);         // however few divisions London has: it has a fleet, and goes nobody's way
         const auto v = a.tableView(fr, de);
         check(v.armistice && v.parties.size() >= 2, "France asks and Britain fights on: only an armistice can be had, parties", double(v.parties.size()));
         a.openTable(fr, de);

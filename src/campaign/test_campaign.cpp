@@ -972,9 +972,9 @@ int main(int, char** argv) {
             for (auto& v : bare->data->shells) v = 0;
             for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
             for (auto& v : bare->data->floor) v /= 1000;
-            // Against an enemy who stands. Six wars: in one of them chance weighs as much as the shells, and in the land they take it does in three.
+            // Against an enemy who stands. Forty wars: chance moves the sum of six by 6 per cent up or down, and that of forty by 2; it was 79 then, with the limit at 80.
             int full = 0, empty = 0, full2 = 0, empty2 = 0;
-            for (uint64_t seed = 1; seed <= 6; ++seed) {
+            for (uint64_t seed = 1; seed <= 40; ++seed) {
                 Campaign a = backed(shared, true), b = backed(bare, true);
                 a.seed = b.seed = seed;
                 for (auto& q : b.home.depot) q = {};
@@ -1150,14 +1150,16 @@ int main(int, char** argv) {
           for (std::string name; std::getline(names, name, '+');) {
             std::ifstream in(from.oob + "/" + name);
             std::vector<std::string> head;
+            std::map<std::string, int> here;                    // one that stands in two files is taken once by whoever reads them (load.cpp, known): in one file twice is a mistake
             for (std::string l; !name.empty() && std::getline(in, l);) {
                 if (l.empty() || l[0] == '#') continue;
                 std::vector<std::string> v;
                 std::istringstream row(l + "\t");
                 for (std::string x; std::getline(row, x, '\t');) v.push_back(x);
                 if (head.empty()) { head = v; continue; }
-                ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
+                ++here[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
             }
+            for (auto& [id, n] : here) seen[id] = std::max(seen[id], n);
           }
         }
         nation::Files books;

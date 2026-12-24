@@ -241,6 +241,8 @@ void Campaign::assemblies() {
 
 void Campaign::outbreak(uint8_t by, uint8_t against, bool attacks) {
     // War is itself the order to call up everybody, for him who thought he could do with what he had and for him who was surprised.
+    // But nobody calls up everybody against a country an ocean away that has no soldier here.
+    if (std::max(by, against) >= here()) return;
     for (uint8_t n : {by, against}) if (!nations[n].fallen) if (const auto all = std::count_if(waves.begin(), waves.end(), [&](const Wave& w) { return w.nation == n; }); all && called(n) + 1 < all) callUp(n, int(all) - 1);
     for (uint8_t n : {by, against}) if (!nations[n].plans) for (Hq& q : hqs) if (q.nation == n && q.stance == Stance::Stand && !q.held) q.stance = Stance::Hold, q.until = hour;
     if (!attacks || nations[by].plans || nations[against].fallen) return;

@@ -1,0 +1,10 @@
+name	front	side	road	cross	crew	tonnes	weapon	gun	basis	source	note
+# Tanks of the battle that data/oob/vehicles.tsv lacks, by its columns and rules. No program reads this yet.
+Type 89 medium tank	17	15	26	14	4	12.8	tank machine guns	57 mm Type 90 tank guns	front, road, crew s; side, cross d	enwiki: Type 89 I-Go medium tank	
+Type 95 light tank	12	12	45	26	3	7.4	tank machine guns	37 mm Type 94 tank guns	front, side, road, crew s; cross d	enwiki: Type 95 Ha-Go light tank	
+Type 97 medium tank	25	20	38	21	4	15.0	tank machine guns	57 mm Type 90 tank guns	front, road, crew s; side, cross d	enwiki: Type 97 Chi-Ha medium tank	tonnes: 14.3 to 15.2
+Type 94 tankette	12	8	40	20	2	3.4	tankette machine guns		front, road, crew s; side, cross d	enwiki: Type 94 tankette	
+Type 97 tankette	16	10	42	22	2	4.7	tankette machine guns	37 mm Type 94 tank guns	front, road, crew s; side, cross d	enwiki: Type 97 Te-Ke tankette	With the gun or with a machine gun, not both
+Vickers amphibious tank	9	7	43	20	2	3.1	tank machine guns		memory	memory	
+Carden-Loyd tankette	9	6	45	20	2	1.5	tankette machine guns		memory	memory	
+M3 light tank	38	25	58	30	4	12.7	tank machine guns	37 mm tank guns	road, crew, tonnes s; front, side from memory; cross d	enwiki: M3 Stuart; memory	Its gun shot better than the 37 mm tank guns of the battle

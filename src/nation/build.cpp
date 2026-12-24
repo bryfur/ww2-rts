@@ -138,7 +138,7 @@ void Economy::worked() {
 }
 
 // ---- What it will be ------------------------------------------------------------------------------------------
-Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily) {
+Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily, std::vector<Month>* course) {
     Outlook o;
     Economy c = e;
     o.from = e.today(), o.until = e.today() + days, o.first = monthOf(e.today());
@@ -151,6 +151,7 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
             o.ready.push_back({c.today(), a.formation, a.type, w ? w->id : 0, size_t(a.formation) < e.formations().size()});
         }
     }
+    if (course) course->assign(c.months().begin() + long(std::min(e.months().size(), c.months().size())), c.months().end());
     for (auto& w : c.works()) if (std::any_of(e.works().begin(), e.works().end(), [&](auto& x) { return x.id == w.id && x.done < 0; })) o.works.push_back({w.id, w.done});
     for (int m = 0; m < Outlook::kMonths; ++m) {                 // a month that is not over yet counts as far as it has come
         const Month now = c.now(), *k = c.month(o.first + m);

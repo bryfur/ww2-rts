@@ -226,6 +226,14 @@ SRC=[
 ('BBC_PL','Polish mobilisation: data/oob/units.tsv has the divisions; here only the flow of men and goods','data/oob','see there','low'),
 ('GERSTEIN','Persecution: figures as summed up by HERBERT pp. 196 and 205-206','see HERBERT','facts only','high'),
 ('ours','Made up by us to make the rules work','','','low'),
+('ELSALTO_STUKA', 'El Salto: "Stuka", the Nazi experiment that laid waste four villages of the Maestrazgo (36 bombs, more than 40 dead); read 24 December 2026', 'elsaltodiario.com/memoria-historica/experimento-stuka-nazi-devasto-cuatro-pueblos-maestrazgo', 'facts only', 'medium'),
+('EWN_STUKA', 'Euro Weekly News, 11 May 2018, and El Independiente: the four villages (38 dead); seen as extracts', 'euroweeklynews.com/2018/05/11; elindependiente.com/?p=303661', 'facts only', 'low'),
+('WP_DAF', 'German Wikipedia: Deutsche Arbeitsfront; read 24 December 2026', 'de.wikipedia.org/wiki/Deutsche_Arbeitsfront', 'CC BY-SA text, facts only', 'medium'),
+('WP_VW', 'Wikipedia: Volkswagen, and German Wikipedia: Volkswagenwerk Wolfsburg; read 24 December 2026', 'en.wikipedia.org/wiki/Volkswagen; de.wikipedia.org', 'CC BY-SA text, facts only', 'medium'),
+('WP_PETSCHEK', 'German Wikipedia: Ignaz Petschek and Julius Petschek; read 24 December 2026', 'de.wikipedia.org/wiki/Ignaz_Petschek', 'CC BY-SA text, facts only', 'medium'),
+('WP_WOHLTHAT', 'Wikipedia: Helmuth Wohlthat; read 24 December 2026', 'en.wikipedia.org/wiki/Helmuth_Wohlthat', 'CC BY-SA text, facts only', 'medium'),
+('AUSCHWITZ_III', 'Memorial and Museum Auschwitz-Birkenau: Auschwitz III-Monowitz, living conditions and number of victims; read 24 December 2026', 'auschwitz.org/en/history/auschwitz-iii/living-conditions-and-number-of-victims', 'facts only', 'high'),
+('BASF_MONOWITZ', 'BASF: Forced labour at the I.G. Farben factory in Auschwitz (some 41,000 prisoners with the outer camps, about 30,000 dead); seen as an extract', 'basf.com/global/en/who-we-are/history', 'facts only', 'medium'),
 ]
 SRC=[r for r in SRC if r[0] not in ('BBC_PL','GERSTEIN')]
 w('sources.tsv',"Where the numbers come from. Keys are used in every other file of this folder.\nconfidence: of the source as a whole; single figures may be marked lower. Names ending in _S were seen only as quoted by someone else.",['key','title','where','licence','confidence'],SRC)

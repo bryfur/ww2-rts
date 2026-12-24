@@ -216,6 +216,26 @@ CountryPage country(const Campaign& c, uint8_t n) {
         l.back().text = upper(l.back().text);
         part(foes.empty() ? "Would fight" : "At war", l);
     }
+    // A war beyond the chart, afield.cpp: whose land is under whom, and what it has cost. Rounded, for nobody of ours has counted.
+    if (const FarHost* h = c.farHost(n); h && c.farLand && (h->lost > 0 || c.farPeople(n) != 0)) {
+        auto large = [](int64_t v) { return v >= 950000 ? std::to_string((v + 50000) / 1000000) + "." + std::to_string((v + 50000) / 100000 % 10) + " million" : thousands(int(std::max<int64_t>(1, (v + 5000) / 10000) * 10000)); };
+        std::vector<Line> l;
+        int64_t lost = 0, whole = 0, taken = 0;
+        uint8_t under = 0, of = 0;
+        std::vector<std::string> goes, comes;
+        for (size_t k = 0; k < c.farHolds.size(); ++k) {
+            const campaign::Piece& q = c.farLand->pieces[k];
+            if (q.owner == n) { whole += q.people; if (c.enemies(n, c.farHolds[k])) lost += q.people, under = c.farHolds[k]; }
+            else if (c.farHolds[k] == n && c.enemies(n, q.owner)) taken += q.people, of = q.owner;
+        }
+        for (auto& w : c.farPushes) if (!w.over()) { const campaign::Piece& q = c.farLand->pieces[size_t(w.piece)]; if (w.by == n) goes.push_back(q.town.empty() ? q.name : q.town); else if (c.farHolds[size_t(w.piece)] == n) comes.push_back(q.town.empty() ? q.name : q.town); }
+        if (lost) l.push_back({std::to_string((lost + 500) / 1000) + " of its " + std::to_string((whole + 500) / 1000) + " million people live under " + s.us(c.cabinets.power[under]) + ".", -1});
+        if (taken) l.push_back({"It holds land of " + s.us(c.cabinets.power[of]) + (c.farPeople(of, n) < taken ? " and its allies" : "") + " with " + std::to_string((taken + 500) / 1000) + " million people, and needs " + large(taken * c.wayOf(n)->hold / 10) + " men to hold it down."});
+        if (!goes.empty()) l.push_back({"It attacks towards " + listed(goes) + "."});
+        if (!comes.empty()) l.push_back({"It defends " + listed(comes) + "."});
+        l.push_back({"Some " + large(h->men) + " men under arms" + (h->lost >= 5000 ? "; killed, wounded and missing since it began: " + large(h->lost) + "." : ".")});
+        part("The war", l);
+    }
     // Beyond the chart nobody of ours has counted anything himself: it is what the yearbooks say, and stands as it was on the first day of this war.
     if (const Beyond* w = c.beyondOf(n)) {
         part("Governed", {{w->government + (w->government.empty() || w->government.back() == '.' ? "" : ".")}, {(w->capital.empty() ? std::string() : w->capital + ". ") + (w->people >= 1000000 ? std::to_string(w->people / 1000000) + " million people." : thousands(w->people / 1000 * 1000) + " people.")}});
@@ -390,7 +410,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     for (auto& k : all) for (const char* what : {"send:", "more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
     for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
         const auto& a = d.acts[size_t(r)];
-        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;
+        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && std::find(a.about.begin(), a.about.end(), int(p)) != a.about.end();
         if (a.what == states::Row::Claim) for (int q : a.about) about |= d.questions[size_t(q)].target == p;
         for (auto& e : a.effects) about |= (e.kind == states::Effect::Word || e.kind == states::Effect::Press) && e.a == p;
         if (about) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }

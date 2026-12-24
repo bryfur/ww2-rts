@@ -3,7 +3,9 @@
 #include "campaign.hpp"
 #include "chancellery.hpp"
 #include "calendar.hpp"
+#include "design.hpp"
 #include "map/world.hpp"
+#include "nation/build.hpp"
 #include "savefile.hpp"
 #include "war.hpp"
 #include <cstdio>
@@ -345,23 +347,38 @@ int main(int argc, char** argv) {
                 printf("      \"It cannot be loaded: %s\"\n", was.unfit.c_str());
             }
         }
-        // Tables of divisions grow as well: a war saved before a new kind was added opens, and what he has drawn up himself is still what it was.
+        // Tables of divisions grow as well. A war of a program whose tables were 18 kinds shorter, in which the player has drawn up a division himself and leads one of it: it opens, every division
+        // is still what it was, his own too, whose number stands behind the tables' and has gone up; and it goes the way it would have gone.
         {
-            Campaign was = n, wide = n;
-            was.load(n.save());
-            Type t = wide.types.back();
-            t.id = "A division of tomorrow", t.name = t.id;
-            wide.types.push_back(t);
-            for (Country* k : {&wide.home}) if (*k) k->kinds.emplace_back();
-            for (auto& k : wide.lands) k.kinds.emplace_back();
-            const auto bytes = was.save();
-            const bool opens = wide.load(bytes);
-            check(opens && wide.types.size() == was.types.size() + 1, "a war saved today opens where there is one more kind of division", double(wide.types.size()));
+            constexpr size_t kLess = 18;
+            Campaign was = n;
+            check(was.load(n.save()), "the war itself opens");
+            const size_t all = was.types.size();
+            const bool free = std::none_of(was.units.begin(), was.units.end(), [&](auto& u) { return size_t(u.type) + kLess >= all; });
+            check(free, "nobody on the chart is of the last kinds");
+            was.types.resize(all - kLess);
+            for (Country* k : {&was.home}) if (*k) k->kinds.resize(all - kLess);
+            for (auto& k : was.lands) k.kinds.resize(all - kLess);
+            design::Yard y;
+            std::string no;
+            int own = -1;
+            if (const Country* k = was.books(was.player); k && design::open(findFiles(argv[0]).oob, was, was.player, y, no))
+                for (auto& w_ : nation::wants(k->economy)) for (auto& o : w_.of) if (o.kind == nation::Work::Raise && own < 0) if (const int t = design::typeOf(was, *k, o.what, was.hour / 24); t >= 0) own = was.draw(design::draw(y, was, t, design::count(y, was, t), "Division of my own"));
+            check(own == 0 && was.types.size() == all - kLess + 1 && was.types.back().own == 0, "he has drawn up one of his own", double(was.types.size()));
+            int32_t mine = -1;
+            for (size_t i = 0; i < was.units.size() && mine < 0; ++i) if (was.units[i].nation == was.player && was.types[size_t(was.units[i].type)].kind == Type::Infantry) mine = int32_t(i), was.units[i].type = int16_t(was.types.size() - 1);
+            Campaign now = n;
+            const bool opens = mine >= 0 && now.load(was.save());
+            check(opens && now.types.size() == all + 1, "with 18 kinds more in the tables it opens", double(now.types.size()));
             int apart = 0;
-            for (size_t i = 0; opens && i < was.units.size(); ++i) apart += was.types[size_t(was.units[i].type)].id != wide.types[size_t(wide.units[i].type)].id;
-            check(opens && !apart, "and every division is what it was", apart);
-            Campaign back = n;
-            check(!back.load(wide.save()), "but not the other way round");
+            for (size_t i = 0; opens && i < was.units.size(); ++i) apart += was.types[size_t(was.units[i].type)].id != now.types[size_t(now.units[i].type)].id;
+            check(opens && !apart && now.types[size_t(now.units[size_t(mine)].type)].name == "Division of my own", "and every division is what it was, his own too", apart);
+            for (int h = 0; opens && h < 24; ++h) was.step(), now.step();
+            for (size_t i = 0; opens && i < was.units.size(); ++i) apart += was.units[i].men != now.units[i].men || was.units[i].cell != now.units[i].cell || was.units[i].cohesion != now.units[i].cohesion;
+            check(opens && !apart && was.owner == now.owner, "and a day later all stand where they would have stood", apart);
+            Campaign old = n;
+            old.load(n.save()), old.types.resize(all - kLess);
+            check(!old.load(now.save()), "a program with the shorter tables does not take it back");
         }
         // The war in China goes on by itself; land that has changed hands is saved by name. And a war of ours with Japan: Hong Kong is within its reach, the dominions follow.
         {

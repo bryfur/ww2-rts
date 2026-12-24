@@ -239,7 +239,7 @@ void Ui::draftFoot(Paint& p, app::Game& g, Rect r, const std::string& no, int fr
     const bool free = lab.busy(c) < lab.teams(c);
     const int start = std::max(w.waits, lab.today()), whole = days + std::max(0, w.early - (start - lab.today())) * 6 / 10, again = std::min(whole / 4, 150);
     std::string when = "Ready between " +  month(start + whole * 94 / 100) + " and " + month(start + whole * 106 / 100 + (risk >= 80 ? again : 0) + 14) + ". " + (risk < 60 ? "Hardly anything can go wrong in the trials." : say("Fails in its trials 1 time in %d.", std::max(2, (1000 + risk / 2) / std::max(1, risk))));
-    std::string why = w.waits ? "It has to wait for this: " + w.text + ". Your team begins as soon as it can." : w.early > 60 ? "It is before its time: part of what it is made of has to be found first." : !free ? "All your teams are at work: it begins when one is free." : "One of your teams begins tomorrow.";
+    std::string why = w.waits ? "It has to wait for this: " + w.text + (w.early > start - lab.today() + 60 ? ". And part of it is before its time." : ". Your team begins as soon as it can.") : w.early > 60 ? "It is before its time: part of what it is made of has to be found first." : !free ? "All your teams are at work: it begins when one is free." : "One of your teams begins tomorrow.";
     const float tx = field.x1 + 18 * s, room = r.x1 - tx - 176 * s;
     float y = r.y0 + 20 * s;
     if (!no.empty()) for (auto& t : p.lines(no, 13.5f, room)) p.sign(tx, y, t, 13.5f, kRed), y += 16.5f * s;
@@ -248,7 +248,7 @@ void Ui::draftFoot(Paint& p, app::Game& g, Rect r, const std::string& no, int fr
     const Rect tick{r.x0, r.y0 + 44 * s, r.x0 + 14 * s, r.y0 + 58 * s};
     p.t.frame(tick.x0, tick.y0, tick.x1, tick.y1, l, kInk);
     if (q.instead) p.t.line(tick.x0 + 3 * s, tick.y0 + 7 * s, tick.x0 + 6 * s, tick.y1 - 3 * s, 1.8f * s, kBlue), p.t.line(tick.x0 + 6 * s, tick.y1 - 3 * s, tick.x1 - 2 * s, tick.y0 + 2 * s, 1.8f * s, kBlue);
-    p.sign(tick.x1 + 7 * s, tick.y1 - 2.5f * s, fits(p, "To be built instead of the " + base, 12.5f, field.x1 - tick.x1 + 6 * s), 12.5f);
+    p.sign(tick.x1 + 7 * s, tick.y1 - 2.5f * s, fits(p, "Instead of the " + base, 12.5f, field.x1 - tick.x1 + 6 * s), 12.5f);
     hots_.push_back({{tick.x0, tick.y0 - 3 * s, field.x1, tick.y1 + 3 * s}, [this] { draft_.instead = !draft_.instead, sound::play(sound::Cue::Pencil); }, {}, "draft:instead"});
     if (over({tick.x0, tick.y0 - 3 * s, field.x1, tick.y1 + 3 * s})) hint_ = "The factories stand idle for two months while they change over, and the first pieces cost more work";
     const Rect go{r.x1 - 158 * s, r.y0 + 10 * s, r.x1, r.y0 + 46 * s};

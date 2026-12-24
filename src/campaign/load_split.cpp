@@ -21,7 +21,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Schism s;
         s.id = t.at(i, "id"), s.act = t.at(i, "act"), s.country = t.at(i, "country"), s.other = t.at(i, "other"), s.adjective = t.at(i, "adjective"), s.power = t.at(i, "power"), s.like = t.at(i, "like"), s.seat = t.at(i, "seat"), s.seatState = t.at(i, "seat_state"), s.text = t.at(i, "text");
-        s.home = t.at(i, "home"), s.was = t.at(i, "was"), s.lead = t.at(i, "lead");
+        s.home = t.at(i, "home"), s.leaves = t.at(i, "leaves"), s.was = t.at(i, "was"), s.lead = t.at(i, "lead");
         s.leader = t.at(i, "leader_other"), s.colour = uint32_t(std::strtoul(t.at(i, "colour").c_str(), nullptr, 16));
         s.will[0] = t.number(i, "will_state"), s.will[1] = t.number(i, "will_other"), s.levy = t.number(i, "levy"), s.price = t.number(i, "price");
         two(t.at(i, "men"), s.men), two(t.at(i, "guns"), s.guns), two(t.at(i, "gold"), s.gold), two(t.at(i, "arms"), s.arms), two(t.at(i, "hours"), s.hours), two(t.at(i, "bold"), s.bold), two(t.at(i, "skill"), s.skill), s.army = t.number(i, "army"), s.militia = t.number(i, "militia");

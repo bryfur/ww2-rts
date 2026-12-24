@@ -78,6 +78,10 @@ act	esgold	2		within gold -460;within guns 120	Madrid sends part of the gold of 
 act	esgold	3		within gold -600;will 1		
 act	esarmy	2		within hours 4	Madrid sets up six brigades and leaves the other columns as they are	
 act	esarmy	3		within hours 12;within skill -8;within men 6000		
+act	esvalencia	2		within hours 4;will 1	The ministries of Spain go to Valencia, and its government stays in Madrid	
+act	esvalencia	3		within militia 6;will 2	The government of Spain stays in Madrid	
+act	esbrigades	2		alarm GB -2;alarm IT 2	Madrid offers to send its foreign volunteers home if the Italian divisions leave too	
+act	esbrigades	3		alarm GB 1;alarm FR 1		
 act	espoints	2		alarm GB -5;alarm FR -3	Madrid asks London in secret to mediate	
 act	espoints	3		will 2		
 1936Q1	The land	1	!rising			

@@ -312,6 +312,13 @@ int32_t Campaign::safeField(uint8_t n, int from, bool front) const {
     return best;
 }
 
+std::string Campaign::formation(uint8_t n) const {
+    if (splits.empty() || !splitOf(n)) return "division";
+    int small = 0, all = 0;
+    for (auto& u : units) if (u.nation == n && !u.gone_() && types[size_t(u.type)].kind != Type::Fortress) ++all, small += types[size_t(u.type)].men < 7000;
+    return small * 2 > all ? "column" : "division";
+}
+
 int64_t Campaign::peopleOf(uint8_t n) const {
     const Split* s = splitOf(n);
     const uint8_t a = s ? s->half[0] : n, b = s ? s->half[1] : n;

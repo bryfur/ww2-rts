@@ -29,7 +29,8 @@ By the staffs that fight every war. What is special follows from the tables:
 - **He leads the state that was there.** In spring he hears of plots, each war other ones (`signs.tsv`), without a proof. What he decided then counts on the day (`within KEY N` in an answer's effects, `Campaign::Eve`): loyal garrisons, rifles for the unions, crews of the fleet, staffs for Madrid.
 - **On the day of the rising he may go over.** A paper with four days to answer, "Lead the Republic" first; `Campaign::choice()`, `choose()`. What he goes over to is then his; the old side is led by its staffs.
 - **As somebody else** he gets the paper of his government (arms for one side, the pact of London), and can take back later what he sent: `legionhome`, `itleaves`, `fropen`, `gbarms`.
-- **Facts for papers:** `within:ES` while the state is in two, `anew:ES` once one side of its war rules it (or, in a war begun in 1939, from 1 April 1939). What Franco's Spain is asked from 1939 on waits for `anew:ES`, so the Republic is not asked it if it has won.
+- **A government can leave its capital** (`leaves` in splits.tsv: for Spain `esvalencia`). Then its seat is `seat_state`, and the fall of Madrid is that of a large town and not of the capital.
+- **Facts for papers:** `siege:ES`, an enemy within 16 km of the seat of its government; `within:ES` while the state is in two, `anew:ES` once one side of its war rules it (or, in a war begun in 1939, from 1 April 1939). What Franco's Spain is asked from 1939 on waits for `anew:ES`, so the Republic is not asked it if it has won.
 
 ## How it ends
 

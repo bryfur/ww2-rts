@@ -824,6 +824,7 @@ struct Schism {
     struct Aid { std::string act, giver, name, plane; uint8_t side = 0; Role role = Role::Fighter; bool wing = false; int32_t after = 0, stays = 0, cell = -1, men = 0; int16_t planes = 0, tanks = 0, guns = 0; };      // days: after the act; that it stays
     struct Stream { std::string act, giver; uint8_t side = 0; int32_t after = 0, months = 0, guns = 0, aircraft = 0, gold = 0; std::string unless; };        // unless: an act after which nothing more comes, and its units go home; gold: tonnes a month that it costs; without them nothing comes
     std::string home;                                          // the act by which the army goes home after the war, where a player decides
+    std::string leaves;                                        // the act by which the old government leaves its seat for seatState
     std::string was, lead;                                     // for the paper on which he chooses his side: what the state that was there is called, and what leading it means
     struct Sign { int32_t from = 0; std::string text; };       // what its services hear before it comes: from that day on, once, and not in every war on the same
     std::vector<Town> towns;
@@ -883,6 +884,7 @@ public:
     void turns(const Split& s, int side);                       // which of its armies attack in these weeks
     void feeds(const Split& s, int side);                       // which town each of its columns lives on
     int highest(uint8_t n, int cell) const;                     // the staff whoever is new at `cell` belongs to
+    std::string formation(uint8_t n) const;                    // what most of its troops in the field are: "division", or "column" in the first months of such a war
     int64_t peopleOf(uint8_t n) const;                          // heads, on the land it holds: towns count half, squares half
     int64_t aloft(uint8_t n) const;                             // men its transport aircraft carry in a day
     struct Loads { int food, ammo, fuel; };

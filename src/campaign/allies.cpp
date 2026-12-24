@@ -39,6 +39,9 @@ std::string roman(int n) { static const char* const r[] = {"I", "II", "III", "IV
 }  // namespace
 
 int Campaign::seat(uint8_t n) const {
+    // A government that has left its capital for another town while its country is at war with itself.
+    if (const Split* s = splits.empty() ? nullptr : splitOf(n); s && n == s->half[0] && cabinets) if (const Schism* r = rowOf(*s); r && !r->leaves.empty())
+        if (const int act = cabinets.data->row(r->leaves); act >= 0 && cabinets.states.doneOn(act) >= s->since) for (auto& t : r->towns) if (t.name == r->seatState && owner[size_t(t.cell)] == n) return t.cell;
     for (auto& q : ground->cities) if (q.capital && country(q) == n) return q.cell;
     // The other half of a state has no capital on the map: the seat its table names, or its largest town.
     if (const Split* s = splits.empty() ? nullptr : splitOf(n)) {
@@ -453,8 +456,8 @@ const char* words(Overseas::Why w) {
 }
 
 std::string Campaign::city(uint8_t n) const {
-    for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name);
     if (!splits.empty() && splitOf(n)) if (const int c = seat(n); c >= 0) return place(c);
+    for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name);
     return nations[n].name;
 }
 

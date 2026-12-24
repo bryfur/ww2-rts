@@ -14,7 +14,6 @@ wait 0.3
 days 1040:00
 wait 0.5
 try @read:away
-key Escape
 click @countries
 wait 0.5
 click @country:Poland

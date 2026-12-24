@@ -217,7 +217,7 @@ std::vector<Article> Table::wants(int p) const {
         add({Article::Army, x, -1, -1, int16_t(std::max(5, q.before / 100 * 1))});
         if (!view.armistice) add({Article::Rule, x, me->votes ? int8_t(-1) : me_, -1, int16_t(me->votes ? 1 : 3)});
         if (me->lost + me->land >= 150 || view.armistice) add({Article::Money, x, me_, -1, 10, int16_t(view.armistice ? 0 : 10)});
-        add({Article::Stay, x, me_, -1, int16_t(view.armistice ? me->busy && me->sea ? 2 : 1 : 3), int16_t(view.armistice ? 0 : 5)});
+        if (!view.armistice || (me->busy && me->sea)) add({Article::Stay, x, me_, -1, int16_t(view.armistice ? 2 : 3), int16_t(view.armistice ? 0 : 5)});         // in an armistice everybody stays where he stands without a word
         add({Article::Fleet, x, me_, -1, int16_t(me->busy && me->sea ? 1 : me->votes ? 1 : 2)});
         add({Article::Pact, x, chair >= 0 && side(chair) == me->side ? chair : me_});
     }
@@ -259,10 +259,10 @@ Article Table::softer(const Article& a, bool& gone) const {
     gone = false;
     const Party* L = party(a.by);
     switch (a.kind) {
-    case Article::Army: s.size = int16_t(std::max(a.size + 5, a.size * 2)), gone = L && s.size * 10 >= L->before * 8 / 10; break;
+    case Article::Army: s.size = int16_t(std::max(a.size + 5, a.size * 2)), gone = L && s.size * 10 >= L->before * 6 / 10; break;
     case Article::Rule: if (const Party* q = party(a.to); a.size == 3 && q && q->votes) s.size = 1, s.to = -1; else gone = true; break;
     case Article::Money: s.size = int16_t(a.size / 2), gone = s.size < 2; break;
-    case Article::Stay: s.size = int16_t(a.size - 1), gone = !s.size; if (!gone && a.years > 2 && a.size == 1) s.size = 1, s.years = int16_t(a.years / 2); if (gone && view.armistice) s = a, gone = false; break;
+    case Article::Stay: s.size = int16_t(a.size - 1), gone = s.size < (view.armistice ? 2 : 1); break;
     case Article::Fleet: s.size = 1, gone = a.size <= 1; break;
     case Article::Captives: s.size = 1, gone = a.size == 1; break;
     default: gone = true;
@@ -281,7 +281,8 @@ std::vector<Topic> Table::topics(int x) const {
     for (int n : {whole * 6 / 10, whole * 3 / 10, whole / 10, 0}) if (army.empty() || army.back().size != n) army.push_back({Article::Army, by, -1, -1, int16_t(n)});
     topic("Army", "no limit", army);
     if (!view.armistice) topic("Government", "stays", {{Article::Rule, by, -1, -1, 1}, {Article::Rule, by, to, -1, 3}});
-    topic("Foreign troops", "none", {{Article::Stay, by, to, -1, 1, years}, {Article::Stay, by, to, -1, 2, years}, {Article::Stay, by, to, -1, 3, years}});
+    if (view.armistice) topic("Foreign troops", "as they stand", {{Article::Stay, by, to, -1, 2, years}, {Article::Stay, by, to, -1, 3, years}});
+    else topic("Foreign troops", "none", {{Article::Stay, by, to, -1, 1, years}, {Article::Stay, by, to, -1, 2, years}, {Article::Stay, by, to, -1, 3, years}});
     topic("Payments", "none", {{Article::Money, by, to, -1, 5, int16_t(view.armistice ? 0 : 10)}, {Article::Money, by, to, -1, 10, int16_t(view.armistice ? 0 : 10)}, {Article::Money, by, to, -1, 20, int16_t(view.armistice ? 0 : 10)}});
     if (L->ships >= 5) topic("Fleet", "keeps it", {{Article::Fleet, by, to, -1, 1}, {Article::Fleet, by, to, -1, 2}});
     topic("Allies", "keeps them", {{Article::Pact, by, to}});

@@ -12,6 +12,7 @@ the commit message.
 | campaign | `src/campaign/` | The whole theatre: divisions, fronts, supply, the timeline, ownership |
 | nation | `src/nation/`, `data/nation/` | Germany's war economy |
 | strategy | `src/command/`, `data/command/`, `src/campaign/supreme.cpp` | The supreme command of every country: one plan, one task for each division (docs/campaign.md) |
+| peace | `src/peace/`, `data/peace/`, `src/campaign/treaty.cpp occupied.cpp help.cpp`, `src/ui/table.cpp` | How wars end, what comes after, help without war: docs/peace.md |
 | prewar | `src/states/`, `data/states/`, `docs/prewar.md` | Governments that decide, for every start; the start of 1936 |
 | oob | `data/oob/`, `tools/oob/` | Orders of battle for September 1939, with sources |
 | map | `src/map/`, `tools/map/`, `docs/map.md`, the terrain and tree shaders | Roads, bridges, putting the land back to 1939 |

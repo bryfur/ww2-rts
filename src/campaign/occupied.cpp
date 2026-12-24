@@ -156,7 +156,11 @@ uint8_t Campaign::shelter(uint8_t n) const {
     uint8_t host = 0;
     const int p = cabinets.power[n];
     for (size_t o = 1; o < nations.size(); ++o) if (o != n && cabinets.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || cabinets.states.pledged(cabinets.power[o], p, -1) >= 12))
-        if (!host || nations[o].start > nations[host].start) host = uint8_t(o);
+    {
+        // The strongest; one that no army of theirs can walk to counts double, one that is being overrun itself nothing if there is another.
+        auto worth = [&](size_t x) { const auto& v = cabinets.states.view(); const auto& me = v.side[cabinets.power[x]]; bool far = true; for (size_t e = 0; e < cabinets.nation.size(); ++e) if (cabinets.nation[e] && enemies(uint8_t(x), cabinets.nation[e]) && !nations[cabinets.nation[e]].fallen) far &= !(v.near[cabinets.power[x]] >> e & 1); return int64_t(nations[x].start) * (far ? 2 : 1) / (me.land >= 50 || me.lost >= 200 ? 100 : 1); };
+        if (!host || worth(o) > worth(host)) host = uint8_t(o);
+    }
     return host;
 }
 bool Campaign::goOverseas() {

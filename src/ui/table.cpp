@@ -118,9 +118,12 @@ void Ui::seatLands(const app::Game& g) {
     }
     // Look at those who beat and are beaten, not at all of the Soviet Union or the colonies.
     double wx = 0, wy = 0, w = 0, reach = 0;
-    for (auto& k : c.affairs.table.view.pieces) for (auto& q : seat_.plots) if (q.land == k.land && k.owner >= 0 && c.affairs.table.side(k.owner) == 1 && c.affairs.data->lands[size_t(k.land)].of < 0) { const double m = double(q.cells.size()); wx += q.mid.x * m, wy += q.mid.y * m, w += m; }
+    std::vector<Spot> seats;                                    // of the beaten: what lies far beyond the sea does not count
+    for (auto& q : c.affairs.table.view.parties) if (q.side == 1) if (const int k = c.seat(c.cabinets.nation[size_t(q.power)]); k >= 0) seats.push_back({n.mapX(k), n.mapY(k)});
+    auto close = [&](double x, double y) { return seats.empty() || std::any_of(seats.begin(), seats.end(), [&](auto& o) { return std::hypot(o.x - x, o.y - y) < 900e3; }); };
+    for (auto& k : c.affairs.table.view.pieces) for (auto& q : seat_.plots) if (q.land == k.land && k.owner >= 0 && c.affairs.table.side(k.owner) == 1 && c.affairs.data->lands[size_t(k.land)].of < 0) for (int o : q.cells) if (close(n.mapX(o), n.mapY(o))) wx += n.mapX(o), wy += n.mapY(o), ++w;
     if (w > 0) {
-        for (auto& k : c.affairs.table.view.pieces) for (auto& q : seat_.plots) if (q.land == k.land && k.owner >= 0 && c.affairs.table.side(k.owner) == 1 && c.affairs.data->lands[size_t(k.land)].of < 0) for (size_t i = 0; i < q.cells.size(); i += 7) reach = std::max(reach, std::hypot(n.mapX(q.cells[i]) - wx / w, n.mapY(q.cells[i]) - wy / w));
+        for (auto& k : c.affairs.table.view.pieces) for (auto& q : seat_.plots) if (q.land == k.land && k.owner >= 0 && c.affairs.table.side(k.owner) == 1 && c.affairs.data->lands[size_t(k.land)].of < 0) for (size_t i = 0; i < q.cells.size(); i += 7) if (close(n.mapX(q.cells[i]), n.mapY(q.cells[i]))) reach = std::max(reach, std::hypot(n.mapX(q.cells[i]) - wx / w, n.mapY(q.cells[i]) - wy / w));
         const_cast<app::Game&>(g).lookAt(wx / w, wy / w, std::clamp(reach * 3.4, 1.2e6, 4.6e6));
     }
 }
@@ -315,7 +318,8 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
     std::vector<int> about;
     for (auto& q : t.view.parties) if (q.side != t.side(t.chair) && !q.exile) about.push_back(q.power);
     const auto reign = !topics.empty() && !t.view.armistice ? p.lines(t.rules(seat_.about, seat_.ours), 12.5f, e - x - 12 * s) : std::vector<std::string>{};
-    const auto lone = t.round && !changed ? p.lines(t.without(), 12.5f, e - x) : std::vector<std::string>{};
+    const std::string aside = seat_.sail ? "The government and the fleet go to " + c.city(c.shelter(g.nation)) + " and fight on. The army at home goes into captivity, and the whole country is occupied." : t.round && !changed ? t.without() : "";
+    const auto lone = aside.empty() ? std::vector<std::string>{} : p.lines(aside, 12.5f, e - x);
     const float foot = r.y1 - 44 * s - 15 * s * float(lone.size()), terms = foot - (24 + 23 * float(topics.size()) + (reign.empty() ? 0 : 15 * float(reign.size()) + 6)) * s;
     std::vector<std::pair<Article, bool>> lines;                // and: it goes
     for (auto& a : seat_.ours) lines.push_back({a, false});
@@ -427,13 +431,7 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
         g.report("laid down, exchange " + std::to_string(g.war->affairs.table.round) + "," + all), sound::play(sound::Cue::Stamp);
     }, kRed, "table:lay");
     // The beaten have a third way, if a friend fights on.
-    if (const uint8_t host = t.view.armistice && t.side(me) != t.side(t.chair) ? c.shelter(g.nation) : uint8_t(0)) {
-        const auto say_ = p.lines(seat_.sail ? "The government and the fleet go to " + c.city(host) + " and fight on. The army at home goes into captivity, and the whole country is occupied." : "", 13, e - x);
-        if (!say_.empty()) {
-            const float h = (16 * float(say_.size()) + 10) * s;
-            p.t.box(r.x0 + 1 * s, by - h - 6 * s, r.x1 - 1 * s, by - 6 * s, kPaper), p.t.box(r.x0 + 6 * s, by - h, r.x0 + 9 * s, by - 10 * s, kRed);
-            for (size_t i = 0; i < say_.size(); ++i) p.sign(x, by - h + (13 + 16 * float(i)) * s, say_[i], 13);
-        }
+    if (t.view.armistice && t.side(me) != t.side(t.chair) && c.shelter(g.nation)) {
         button(p, {x + 158 * s, by, e - 130 * s, by + 25 * s}, seat_.sail ? "Go" : "Overseas", 0, false, [this, &g] {
             if (!seat_.sail) { seat_.sail = true, seat_.sure = false; return; }
             const bool ok = g.war->goOverseas();

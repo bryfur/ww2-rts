@@ -36,6 +36,27 @@ One entry for each country and occupier: administration (military, a commissione
 
 Kinds of `States::Deal`, weighed and answered like the others: weapons and goods (for money, for bases, for nothing), volunteers, trade, an embargo. What is agreed leaves one country's stores, goes by rail or ship on the lanes the navies watch, and arrives in the other's.
 
-## 6. Steps
+## 6. In the code
 
-1 table, land, governments. 2 armistice, exile. 3 occupied land. 4 help and trade. Save: part 21, WW2CAMQ7.
+| Where | What |
+|---|---|
+| `src/peace/table.cpp` | the sums (`value`, `needs`), what each would write (`wants`, `first`), what he asks for (`reply`), an exchange (`lay`, `step`, `settle`) |
+| `src/peace/words.cpp` | every sentence on the sheet and across the table |
+| `src/peace/hold.cpp`, `after.cpp` | land under foreign troops; what was signed |
+| `src/states/after.cpp` | `ending()`: what a victor is content with, by rule; `agreed()`: what governments keep in mind of a treaty; who chooses whose government; a government that was replaced claims nothing more and commits none of the old one's deeds |
+| `src/campaign/treaty.cpp` | `tableView()` who sits there and how he stands; `openTable layDraft passTable signTable leaveTable`; `enact()`; `keep()` payments, limits, treaties that are broken; `weariness()` talks after eight months |
+| `src/campaign/occupied.cpp` | `holds()`, `garrison()`, `administer()`, `goAbroad()`, `goOverseas()`, `abroad()` |
+| `src/campaign/help.cpp` | guns, aircraft, volunteers, goods by treaty, embargoes; `laneTo()` the way and what comes through |
+| `src/ui/table.cpp` | the page. On a country's page (Diplomacy): who holds it, why its people resist, its government abroad, its treaties, and what can be done |
+
+**Only where somebody plays.** `Campaign::affairs.on` is set by the front page for every new war and saved with it (part 21, only if there is something in it). Without it, as in `out/same` and the measured wars, everything is what it was: data/states/terms.tsv says by name how a war ends.
+
+**Data** (`data/peace/`): `lands.tsv` who lives where, all with their share, and what became of the minorities; `wants.tsv`; `regimes.tsv` who asks for terms, who answers to a parliament, what it means that he stays; `occupiers.tsv`; `goods.tsv`, `sources.tsv`. All figures from memory of the usual books: they wait for a second reader.
+
+**Try it.** `out/test_treaty data show` prints every sheet with everybody's sum, in a second. `out/test_table show` (WW2_DATA) sets five situations up on the real map. Scripts: `tools/dev/plays table armistice held`; `WW2_TABLE=France:Germany:46` in a scripted game sits these two down in the first morning of their war, the first having lost 46 % of its army and its capital.
+
+**What nobody can do here:** offer, order or be paid for the expulsion of people, reprisals or murder. They are told: on the slip of a land ("As it was"), on the page of a land that is held, and in the record when it is free ("What was found").
+
+## 7. Not there yet
+
+The colonies follow their country as a whole (their own choice between Paris and London waits for Africa on the map). A land has one owner by area: there is no line through East Prussia or Silesia. Trade by treaty brings goods only to countries whose books are kept (the player's, and Germany's). The figures of `lands.tsv` and `occupiers.tsv` need sources beside each row. How often treaties are broken has not been measured over years.

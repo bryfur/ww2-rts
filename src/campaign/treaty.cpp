@@ -295,7 +295,7 @@ void Campaign::weariness() {
         const auto& v = cabinets.states.view();
         if (!leads || (v.silent & (bit(cabinets.power[a]) | bit(cabinets.power[b])))) continue;
         if (!wouldTalk(a, b)) continue;
-        if (a == player || b == player) { const uint8_t o = a == player ? b : a; say(Event::Asks, o, -1, 3, cabinets.states.The(cabinets.power[o]) + " would sit down with us and talk about peace").other = player; }
+        if (a == player || b == player) { const uint8_t o = a == player ? b : a; say(Event::Demand, o, -1, 3, cabinets.states.The(cabinets.power[o]) + " would sit down with us and talk about peace").other = player; }
         else talks(a, b, nullptr, true);
         return;
     }
@@ -381,7 +381,7 @@ void Campaign::enact(const peace::Table& t) {
     for (int p = 0; p < states::kPowers; ++p) a.cost[p] = r.cost[p];
     std::vector<uint8_t> one, two;
     for (int p = 0; p < int(k.nation.size()); ++p) if (land(p)) { if (r.first & bit(p)) one.push_back(land(p)); if (r.second & bit(p)) two.push_back(land(p)); }
-    const std::string whom = [&] { std::string s; for (uint8_t n : two) if (!nations[n].fallen || two.size() == 1) s += (s.empty() ? "" : ", ") + k.states.the(k.power[n]); return s; }();
+    const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!nations[n].fallen || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
     const uint8_t head = land(r.chair);
     uint8_t beaten = 0;                                         // the greatest of the other side
     for (uint8_t n : two) if (!beaten || nations[n].start > nations[beaten].start) beaten = n;

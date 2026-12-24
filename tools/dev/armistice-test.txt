@@ -19,7 +19,7 @@ meet @table:paper
 expect the table: [0-9]+ sit down, an armistice
 wait 1.5
 shot armistice1
-click @table:Army:27
+click @table:Fleet:laid_up
 wait 0.3
 shot armistice2
 click @table:lay

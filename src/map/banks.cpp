@@ -43,7 +43,7 @@ std::shared_ptr<const std::vector<World::Bank>> World::chunkBanks(int64_t x, int
         // Only where it passes a city's heart: the rest of the land has no quays.
         double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
         for (size_t i = 0; i < l.size(); ++i) x0 = std::min(x0, l.xy[2 * i]), x1 = std::max(x1, l.xy[2 * i]), y0 = std::min(y0, l.xy[2 * i + 1]), y1 = std::max(y1, l.xy[2 * i + 1]);
-        const auto hearts = coresIn(x0 - 300, y0 - 300, x1 + 300, y1 + 300);
+        const auto hearts = coresSeen(x0 - 300, y0 - 300, x1 + 300, y1 + 300);
         if (hearts.empty()) continue;
         std::vector<double> run{0};
         for (size_t i = 1; i < l.size(); ++i) run.push_back(run.back() + std::hypot(l.xy[2 * i] - l.xy[2 * i - 2], l.xy[2 * i + 1] - l.xy[2 * i - 1]));
@@ -99,7 +99,7 @@ std::shared_ptr<const std::vector<World::Bank>> World::chunkBanks(int64_t x, int
 }
 
 std::unique_ptr<World::Banks> World::banks(double X, double Y, double size, double g) const {
-    const auto hearts = coresIn(X, Y, X + size, Y + size);
+    const auto hearts = coresSeen(X, Y, X + size, Y + size);
     if (std::none_of(hearts.begin(), hearts.end(), [](auto* c) { return c->kind <= Core::Works; })) return nullptr;
     // How much of each square of the stored cover is water, bridges taken away.
     const double cell = tileSize(leaf_) / 512, wide = kReach + 3 * cell;
@@ -202,7 +202,7 @@ std::unique_ptr<World::Banks> World::banks(double X, double Y, double size, doub
 void World::shapeBanks(int level, double X, double Y, Tile& t) const {
     if (level < 11 || cores_.empty()) return;
     const double size = tileSize(level), c = size / kCells;
-    const auto hearts = coresIn(X - c, Y - c, X + size + c, Y + size + c);
+    const auto hearts = coresSeen(X - c, Y - c, X + size + c, Y + size + c);
     if (hearts.empty()) return;
     const auto b = banks(X, Y, size, std::max(4.0, c));
     if (!b) return;
@@ -236,7 +236,7 @@ std::vector<World::Piece> World::embankments(double X, double Y, double size) co
         const double x0 = left + double(bx) * kBlock, y0 = kY0 + double(by) * kBlock, g = 8;
         const auto b = banks(x0, y0, kBlock, g);
         if (!b) continue;
-        const auto hearts = coresIn(x0, y0, x0 + kBlock, y0 + kBlock);
+        const auto hearts = coresSeen(x0, y0, x0 + kBlock, y0 + kBlock);
         // The line of the edge through squares of 8 m, as pieces from side to side of each with the water on their right; then joined end to end.
         constexpr int N = int(kBlock) / 8;
         struct End { double x, y; int next = -1; bool begun = false; };

@@ -124,10 +124,11 @@ std::string reason(const Research& r, int c, const Proposal& q) {
     const auto& d = *r.data;
     const std::string them = q.whose >= 0 ? from(d.countries[size_t(q.whose)].name) : "";
     const std::string what = q.whose >= 0 && q.by >= 0 ? r.title(q.whose, q.by) : "";
+    const bool tried = q.whose >= 0 && q.by >= 0 && !r.has(q.whose, q.by);         // no troops have it yet: one has heard of its trials
     switch (q.why) {
-    case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + (q.ours > 0 ? say("). Our best gun goes through %d mm at 500 m.", q.ours) : "). We have no gun that goes through it.");
-    case Proposal::Armour: return "The " + them + " " + what + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
-    case Proposal::Speed: return "The " + them + " " + what + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
+    case Proposal::Pierce: return them + (tried ? say(" engineers are trying out a tank with %d mm of armour (", q.theirs) : say(" tanks carry %d mm of armour (", q.theirs)) + what + (q.ours > 0 ? say("). Our best anti-tank gun goes through %d mm at 500 m.", q.ours) : "). No anti-tank gun of ours goes through it.");
+    case Proposal::Armour: return "The " + them + " " + what + (tried ? ", still on trial," : "") + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
+    case Proposal::Speed: return "The " + them + " " + what + (tried ? ", still on trial," : "") + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
     case Proposal::Boats: return upper(them) + " submarines can stay at sea for six weeks, and we live on what comes by ship.";
     case Proposal::Blind: return upper(them) + " bombers carry " + say("%.1f tonnes", q.theirs / 1000.0) + ". Today we hear them when they are over the coast.";
     case Proposal::Wounded: return "Most of those who die of wounds die on the way, or a week later of fever.";

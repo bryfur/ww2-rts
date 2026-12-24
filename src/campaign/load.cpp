@@ -762,6 +762,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             const std::string folder = f.own + "/../countries/" + k.id;
             if (books(k, n, folder + "/economy", folder + "/links.tsv")) c.lands.push_back(std::move(k));
         }
+        // Everybody else has them by one rule: lands.cpp. The player's are there on the first morning; Spain of 1936 has none, for it is soon two.
+        if (std::filesystem::exists(f.own + "/../countries/lands_economy.tsv")) c.countries = f.own + "/../countries";
+        c.plainBooks = std::getenv("WW2_NO_LANDS") != nullptr;
+        if (c.player && !c.books(c.player) && !c.keepBooks(c.player, &why) && !why.empty()) notes.push_back("no war economy of " + c.nations[c.player].name + ": " + why), why.clear();
     }
     // Who leads what, and who he was: people.cpp. Without the table a commander is a name on a card.
     std::vector<std::string> books_;                            // commanders*.tsv and characters*.tsv, whoever has written them

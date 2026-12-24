@@ -76,6 +76,6 @@ vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1
     vec3 open_ = mix(garden * (0.86 - 0.22 * step(d, front + deep + 5.0) * step(front + deep, d) * (0.5 + 0.5 * facing)), yard, dense);
     float walk = 1.0 - smoothstep(front - 0.5 * foot, front + 0.5 * foot, d);         // the pavement before the houses, in their shade if the sun stands behind them
     open_ = mix(open_, paving * mix(1.0, 0.68, clamp(0.5 - 0.9 * facing, 0.0, 1.0)), walk);
-    vec3 mean = mix(garden, mix(srgb(mix(vec3(0.430, 0.422, 0.412), vec3(0.535, 0.395, 0.310), tiles)), yard, 0.25), mix(0.42, 0.93, dense));
+    vec3 mean = mix(garden, mix(srgb(mix(vec3(0.430, 0.422, 0.412), vec3(0.535, 0.395, 0.310), tiles)), yard, 0.25), mix(0.56, 0.93, dense));
     return mix(mean * (0.90 + 0.2 * n2), mix(open_, srgb(c), built), fine);
 }

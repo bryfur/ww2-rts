@@ -147,6 +147,17 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead? " + l.say);
         }
     }
+    // He has come by himself, by the button on a division's paper or out of a saved war: he hears the end of it all the same. Mokra has its own page.
+    if (l.stage == Leading::Quiet && !c.companies && !aloft_ && g.now() && g.place != "Mokra" && leadTable_ != table(g) && !g.stands.empty()) {
+        leadTable_ = table(g);
+        for (size_t i = 0; l.stage == Leading::Quiet && i < g.stands[0].ids.size() && i < g.now()->companies.size(); ++i) if (const int id = g.stands[0].ids[i]; id >= 0 && own(g, int(i))) {
+            const int unit = id / app::Stand::kIds;
+            if (size_t(unit) >= c.units.size()) continue;
+            const Unit& u = c.units[size_t(unit)];
+            l = {}, l.stage = Leading::There, l.free = true, l.meeting = {unit, -1, u.assault >= 0 ? u.assault : u.cell, 0, false, u.assault < 0};        // by the theatre's rules no list of fights names the square
+            l.who = whole(u.name), l.place = at(g.place), l.table = table(g), l.men = u.men, l.tanks = u.tanks + u.broken, l.from = g.minutes(), l.since = time_, l.hands = g.look.hands, l.sent = g.look.sent;
+        }
+    }
     if (l.stage == Leading::Quiet) return;
     const int unit = l.meeting.unit;
     if (l.stage == Leading::Over && l.open) if (const auto* f = battle(g, unit); c.companies ? !f || f->key != l.table : !g.now() || table(g) != l.table) l.stage = Leading::There, l.open = false;      // over in earnest meanwhile
@@ -195,7 +206,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         if (c.companies ? !f || f->key != l.table : !lies) {    // it is over, or over for this division
             const Unit& u = c.units[size_t(unit)];
             const int men = std::max(0, l.men - u.men), tanks = std::max(0, l.tanks - u.tanks - u.broken);
-            const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
+            const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]) && !(l.meeting.attacked && !l.handed && u.cell != l.meeting.cell);        // who has left the place he held has lost it, though the map says so an hour later only
             if (l.handed) l.say = l.who + " fights on " + l.place + " under its own staff.";
             else if (u.gone_()) l.say = l.who + " no longer exists: it was destroyed " + l.place + ".";
             // The same words as the diary's, which has seen them before they left the field.

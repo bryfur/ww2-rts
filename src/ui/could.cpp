@@ -16,6 +16,13 @@ namespace ui {
 void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
+    if (westOpen(g)) {
+        campaign::Could k;
+        k.id = "west:day", k.title = "A day for the attack in the west", k.days = 21;
+        k.text = "The Army High Command works out by when enough divisions can stand in the west, and lays the days before you. The way into France leads through the Netherlands, Belgium and Luxembourg. All three are neutral.";
+        k.price = "The trains start when you name a day. The order itself comes to you two weeks before.";
+        could_.push_back(std::move(k));
+    }
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
     for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_ || (couldWant_.back() == ':' && could_[i].id.starts_with(couldWant_))) { couldAt_ = int(i); break; }
     couldWant_.clear();
@@ -76,7 +83,8 @@ void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
     if (!small.empty()) yc += signs(p, small, px, yc + 4 * s, third, true, mx_, my_, &hint_) + 6 * s;
     for (size_t i = 0; i < price.size();) { const size_t n = std::min(price.find('\n', i), price.size()); for (auto& t : p.lines(price.substr(i, n - i), 13, third)) if (yc < under - 4 * s) p.sign(px, yc += 17 * s, t, 13); i = n + 1; }
     if (couldRead_ < all - 2 * fit) p.sign(x3 - 20 * s, r.y1 + 12 * s, "more below", 12, kFaint, Right);
-    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : "Begin", s * 0.86f, [this, &g, id = k.id, title = k.title, point = k.point] {
+    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : k.id == "west:day" ? "Ask for the days" : "Begin", s * 0.86f, [this, &g, id = k.id, title = k.title, point = k.point] {
+        if (id == "west:day") { westFrom_ = g.war->hour, westWant_ = true, westAt_ = wroteAt_ = couldDay_ = -1, couldOpen_ = false, did("decision"), sound::play(sound::Cue::Paper); return; }      // the paper itself is the answer: desk.cpp
         if (id.starts_with("send:") || id.starts_with("more:")) { abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5))); return; }
         if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
         did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);

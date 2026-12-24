@@ -13,6 +13,13 @@ namespace ui {
 using nation::Work;
 constexpr int kWeeks = 8;
 
+// "Infantry Divisions", "Divisions for Guard Duty", "Garrisons or Brigades", "Mechanised Corps".
+static std::string many_(std::string n) {
+    size_t at = 0;
+    if (const size_t k = n.find(" or "); k != n.npos && k && n[k - 1] != 's') n.insert(k, "s");
+    if (at = std::min(n.find(" for "), n.find(" of ")); at != n.npos) { if (at && n[at - 1] != 's' && n[at - 1] != 'y') n.insert(at, "s"); return n; }
+    return n.ends_with("s") ? n : n + "s";
+}
 void Ui::weeks(app::Game& g) {
     const campaign::Campaign& c = *g.war;
     const int today = c.hour / 24, end = today + kWeeks * 7;
@@ -31,7 +38,7 @@ void Ui::weeks(app::Game& g) {
         // Of the plan's own divisions the days are the economy's, for those that are formed at home; so many of a kind in a week are one line.
         std::map<std::pair<int, int>, std::pair<int, int>> many;                // [week, type]: how many, the first day
         if (k->raises) for (auto& r : o.ready) if (!r.work) if (r.day < end) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
-        for (auto& [key, m] : many) { const std::string noun = nation::noun(d, key.second); add({m.second, Sign::Troops, (m.first == 1 ? std::string(noun[0] == 'A' || noun[0] == 'I' ? "An " : "A ") + noun + " is ready" : say("%d new %ss are ready", m.first, noun.c_str())), {}, "", true}); }
+        for (auto& [key, m] : many) { const std::string noun = nation::noun(d, key.second); add({m.second, Sign::Troops, (m.first == 1 ? std::string(noun[0] == 'A' || noun[0] == 'I' ? "An " : "A ") + noun + " is ready" : say("%d new %s are ready", m.first, many_(noun).c_str())), {}, "", true}); }
     }
     // Divisions that stand somewhere and are not ready yet; then those that are still to come by the calendar, ours and the allies' that land with us.
     std::map<int, std::vector<int>> forming;

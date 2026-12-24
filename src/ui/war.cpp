@@ -147,12 +147,12 @@ void Ui::warBegin(app::Game& g) {
     skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     noAir_.clear(), noGuns_.clear(), help_.clear();
-    heardOut_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
+    heardOut_.clear(), noes_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
     slips_.clear(), lodge_ = {}, band_ = {}, intel_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     if (crisisWas_ >= 0) g.pace.notch[2] = crisisWas_, crisisWas_ = -1;
-    groundWas_ = -1, bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
+    groundWas_.clear(), bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);
     warOld_ = g.war ? g.war->events.size() : 0, warOldHour_ = g.war ? g.war->hour : -1;
@@ -162,6 +162,8 @@ void Ui::warBegin(app::Game& g) {
 static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     if (e.nation == me || e.other == me) return true;
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
+    // Of the wars that the governors of China's provinces declare on Manchukuo, one after the other, no paper in Europe has a line.
+    if (e.what == Event::War && c.cabinets && e.nation && e.other && c.cabinets.power[e.nation] < 0 && c.cabinets.power[e.other] < 0) return foe || c.friends(me, e.nation);
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
@@ -187,8 +189,12 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         if (!starts(t, s.name + " ")) continue;
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
+        // Nobody comes home from under water to tell. Her staff knows that she no longer answers, where she was, and how many were aboard; not what became of her.
+        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation);
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
-            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : "the " + people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
+            return below ? s.name + " no longer answers. She was " + t.substr(k + std::string(was).size()) + ", with " + thousands(m.aboard) + " men aboard"
+                : c.friends(c.player, e.nation) ? thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + s.name + " are lost: " + now + t.substr(k + std::string(was).size())
+                : "The " + people(c.nations[e.nation].name) + " " + t + ". " + thousands(m.aboard) + " men were aboard";       // how many of them were saved the enemy does not tell us
     }
     return t;
 }
@@ -330,7 +336,8 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
     if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
-    news_.push_back(n);
+    // One attack on three countries is three wars and one line: "We attack France through Belgium, the Netherlands and Luxembourg" stood there three times.
+    if (e.what != Event::War || std::none_of(news_.rbegin(), news_.rbegin() + std::min<ptrdiff_t>(ptrdiff_t(news_.size()), 6), [&](const News& o) { return o.hour == n.hour && o.text == n.text; })) news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp

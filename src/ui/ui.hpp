@@ -216,7 +216,7 @@ private:
     bool awayCan_ = false;
     std::vector<std::string> landState(const app::Game&, const campaign::Landing&) const;
     // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
-    struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
+    struct Bout { int key = -1, cell = -1, since = 0, lost = 0; std::map<int, std::pair<int, int>> men; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // men: of each of ours, when it came and when it was last there; us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
     struct BoutEnd { Spot at; double time; int hour, lost; bool won, attack; };
     std::vector<Bout> bouts_;
     std::vector<BoutEnd> ends_;                                 // of the last seven days
@@ -231,7 +231,7 @@ private:
     std::vector<March> marches_;                                // of this picture
     float marchRows(Paint&, app::Game&, float y);               // at the head of the diary; where it ends
     void dayDone(app::Game&, int hour);                         // the day that has gone by, in one line of the diary
-    int groundWas_ = -1;                                        // squares our side held a day ago
+    std::vector<uint8_t> groundWas_;                            // who held each square a day ago
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
     enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch, kLanding };
@@ -364,11 +364,13 @@ private:
     void stamp(Paint&, Rect, std::string_view word, uint32_t ink);       // the same on a slip: ink not quite opaque: it cannot be done yet
     void ticket(Paint&, Rect, const char* word, float s, std::function<void()> click, const std::string& name);
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
+    void chooseYear(int year);
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
     void overOwn(app::Game&) const, overFront(app::Game&, double x, double y, double dist) const;
     bool fronts() const { return !begun_ ? menu_ == Menu || menu_ == Starts : menu_ == Starts; }        // it lies there now
     int year_ = 1, who_ = 0;
+    bool wide_ = false;                                         // the list of all the other countries instead of the six
     double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
@@ -430,6 +432,9 @@ private:
     const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
+    struct Aside { std::string word, hint; std::function<void()> click; std::string name; };
+    float choiceRow(Paint&, Rect, const std::string& number, const std::string& word, const std::vector<std::string>& facts, bool lit, std::function<void()> click, const std::string& name);         // orders.cpp: one of several answers; its height
+    void asideRow(Paint&, Rect, std::vector<Aside>), turnRow(Paint&, float right, float y, int at, int many, std::function<void(int)> go);
     void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
     bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word
@@ -560,6 +565,7 @@ private:
         std::string good, said;                                 // the line of Supply or Trade he looks at; why something could not be signed
         std::vector<Offer> offers;                              // of the good he looks at: trade.cpp
         int offersDay = -1, offersFor = -1, offersWar = -1;
+        int armsSort = -1;                                      // of weapons abroad: small arms, guns, against aircraft, tanks, aircraft, lorries; -1: what the troops lack most
         std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
         std::map<std::string, Trial> trials;                    // what would come of one thing more
         std::map<std::string, nation::Work> orders;             // on the table, not begun: with the number he has set
@@ -748,7 +754,7 @@ private:
     std::vector<app::SeaLane> seaLanes_;
     std::vector<app::SeaConvoy> seaConvoys_;
     std::vector<app::FleetIdea> seaIdeas_;
-    std::map<std::string, int> notNow_;                         // ideas he has put off, and when
+    std::map<std::string, int> notNow_, noes_;                  // ideas he has put off, and when; how often each
     std::vector<std::pair<Spot, bool>> sunkAt_;                 // merchant ships of the last days; whether it was one of our side
 
     // air.cpp: the air force: its commands, their orders, and where they fly
@@ -994,6 +1000,7 @@ private:
     Spot leadPlace(const app::Game&, int& company) const;
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
     int leadHour_ = 0, leadGap_ = 0, leadSeen_ = -1, leadWar_ = -1;
+    int leadTable_ = -1;                                        // the battle he has been taken for the leader of without a slip
     bool leadOn_ = true;                                        // he wants to be asked
     // fight.cpp: the strip at the foot of a battle
     struct Moment {                                             // something that happens, or is about to
@@ -1061,6 +1068,7 @@ private:
         std::vector<Errand> errands;                                // the last one behind
         std::map<std::pair<int, int>, Shots> aims;                // who fires at whom: companies; a target below 0 is a place
         std::map<int, int> were;                                // vehicles that ran when the fire on them began
+        int reserved = -10000;                                  // when a reserve was last sent on the staff's word
         int shotAt = -1, first = -1, errandsAt = -1;              // first: the company that has just met him, for N
         Advice advice;                                          // about the worst of the lines
         std::map<int, int> shot;                                // battalions, and when one of theirs last fired at somebody or was fired at
@@ -1070,6 +1078,7 @@ private:
     int helper(const app::Game&, int foe, const std::vector<int>& but, bool against) const;       // the nearest of ours that could go in beside them; against: that has something against him
     void strikeAt(app::Game&, std::vector<int> who, int foe, bool more = false), sendTo(app::Game&, Spot), errand(app::Game&, Errand), errands(app::Game&), stay();
     Advice remedy(const app::Game&, const Moment&) const;
+    bool helps(const app::Game&, int company, int foe) const, shelled(const app::Game&, int company) const;
     void follow(app::Game&, const Advice&), drawPointing(Paint&, app::Game&);
     bool smokeOn(app::Game&, int32_t x, int32_t y), diveOn(app::Game&, int32_t x, int32_t y);
     int allowed(const app::Game&, int32_t& x, int32_t& y) const;    // moves the place away from our own men, half a kilometre at most; how far, -1: there is none
@@ -1159,6 +1168,8 @@ private:
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
     app::Paper westPaper(app::Game&);
+    bool westOpen(const app::Game&) const, westAgain(const app::Game&) const;        // whether there is still anything to ask; he left it for the spring, and it is spring, or he asks for it
+    bool westWant_ = false;                                    // he has: it opens as soon as it is written
     int westFrom_ = -1;                                        // the hour the paper first lay there; saved
     int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
@@ -1174,7 +1185,7 @@ private:
     std::map<std::string, int> put_;                           // seen: 1 heard of, 2 told that it is due
     int wroteAt_ = -1;                                         // the hour
     int choice_ = -1;                                          // the answer pointed at
-    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
+    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers; and with a day added: put off again on that day
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);

@@ -147,10 +147,15 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
     }
     all.push_back({"Readiness", "hud:tonight", "If war came tonight: what each side could field (F8)", 0, tonight_, [this] { tonight_ = true; }});
     if (c.persons) all.push_back({"Commanders", "army:commanders", "Who commands what, who is free, and what each has done", 0, false, [this, &g] { rollOpen(g); }});         // people.cpp
-    const float s = p.s, w = (r.x1 - r.x0) / float(all.size());
+    const float s = p.s;
+    float room = r.x1 - r.x0, at = r.x0;                        // each as wide as its word, and what is left over shared out
+    auto broad = [&](const Link& k) { return p.t.width(k.word, {13 * s, 0, 0, 0.012f, Text::Sign}) + (k.count ? 18 * s : 0); };
+    for (auto& k : all) room -= broad(k);
     for (size_t i = 0; i < all.size(); ++i) {
         const Link& k = all[i];
-        const Rect b{r.x0 + w * float(i), r.y0, r.x0 + w * float(i + 1), r.y1};
+        const float w = broad(k) + room / float(all.size());
+        const Rect b{at, r.y0, at + w, r.y1};
+        at += w;
         const bool near = over(b);
         const float wide = p.t.width(k.word, {13 * s, 0, 0, 0.012f, Text::Sign}), x = (b.x0 + b.x1) / 2 - (k.count ? 9 * s : 0), y = (b.y0 + b.y1) / 2;
         if (k.on) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, kInk); else if (near) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, alpha(kInk, 0.09f));

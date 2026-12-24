@@ -460,6 +460,15 @@ bool undertake(Campaign& c, uint8_t n, const std::string& id, std::string* why) 
         if (sum < 0) return no("It says no. " + worst + ".");
         return c.buy(g, c.player) || no("That is no longer possible.");
     }
+    if (id.starts_with("arms:")) {                              // a row of nation::sellers(), and how many
+        const auto [seller, pieces] = numbers();
+        if (std::string w; !c.mayOrder(seller, c.player, pieces, &w)) return no(w + ".");
+        int sum = 0;
+        std::string worst;
+        for (auto& t : c.wouldArm(n, c.player)) { sum += t.weight; if (t.weight < 0 && worst.empty()) worst = t.text; }
+        if (sum < 0) return no("It says no. " + worst + ".");
+        return c.order(seller, c.player, pieces) || no("That is no longer possible.");
+    }
     if (id.starts_with("trade:")) return c.embargo(c.player, n, id == "trade:0"), true;
     if (id == "talks") { std::string w; return c.talks(c.player, n, &w, true) || no(w); }
     if (id == "terms") { const bool ok = c.openTable(c.player, n); if (ok) s.seated(s.player); return ok || no("Nobody answers us."); }

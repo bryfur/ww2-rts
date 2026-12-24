@@ -197,9 +197,11 @@ int main(int argc, char** argv) {
     Campaign french;
     aims::Book hers;
     if (!begin("FR", french, hers)) return 1;
-    while (french.since() < 60) french.step();                  // it is at war
     c = french;
     const uint8_t fr = nation("France"), germany = nation("Germany");
+    while (french.since() < 96 && !french.enemies(fr, germany)) french.step();       // Paris declares war at five in the afternoon of the 3rd: at noon, where this stood, nobody could take Strasbourg from it
+    check(french.enemies(fr, germany), "FR: it is at war, hours", french.since());
+    c = french;
     check(hers.offers(french).size() >= 3, "FR: so many to choose from on 3 September", double(hers.offers(french).size()));
     one(french, hers, "word", "works of the Westwall are ours", State::Reached, [&] { for (int k : c.ground->landCells) if (c.ground->home[size_t(k)] == germany && c.fort(k) > 20) { c.owner[size_t(k)] = fr; break; } });
     one(french, hers, "word", "five divisions come from Poland", State::Reached, [&] { for (int k = 0; k < 5; ++k) c.units[size_t(b.all.back().units[size_t(k)])].cell = cell("Trier"); });

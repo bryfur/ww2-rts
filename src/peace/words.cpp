@@ -37,7 +37,7 @@ std::string Table::line(const Article& a) const {
     case Article::Money: return does(a.by, " pays ") + to + " " + std::to_string(a.size) + " % of what " + (ours ? "we earn" : "it earns") + years;
     case Article::Stay: return (a.to == player() ? "Our troops" : "Troops of " + to) + (a.size == 1 ? " stay where they stand" : a.size == 2 ? " hold the coast and the capital of " + (ours ? std::string("our country") : by) : ours ? std::string(" stay in our whole country") : " stay in all of " + by) + years;
     case Article::Fleet: return a.size == 1 ? big(of("fleet", a.by)) + " lies in harbour, disarmed" : does(a.by, " hands its fleet over to ") + to;
-    case Article::Pact: return (ours ? std::string("We leave our allies and attack nobody") : words->The(a.by) + " leaves its allies and attacks nobody");
+    case Article::Pact: return (ours ? std::string("We stay out of all alliances and attack nobody") : words->The(a.by) + " stays out of all alliances and attacks nobody")       /* Finland had none to leave */;
     case Article::Captives: return a.size ? "All prisoners of war go home" : "Prisoners of war stay where they are until there is peace";
     default: return "";
     }
@@ -62,7 +62,7 @@ std::string Table::asks(const Answer& r) const {
     case Article::Money: return r.strike ? it(" will pay nothing") : self ? it(" could pay ") + std::to_string(a.size) + " %" : it(" asks for ") + std::to_string(a.size) + " % of what " + by + " earns";
     case Article::Stay: return r.strike ? it(" wants no foreign troops in the country") : self ? a.size == 1 ? it(" asks that they stay where they stand") : it(" asks that part of the country stays free") : it(" wants to keep troops in ") + by;
     case Article::Fleet: return r.strike ? it(" wants to keep ") + own + " fleet" : self ? it(" will lay up ") + own + " fleet, but not hand it over" : it(" asks that ") + of("fleet", a.by) + " is laid up";
-    case Article::Pact: return r.strike ? it(" will not leave ") + own + " friends" : it(" asks that ") + by + " leaves its allies";
+    case Article::Pact: return r.strike ? it(" will not leave ") + own + " friends" : it(" asks that ") + by + " stays out of all alliances";
     case Article::Captives: return it(" asks that the prisoners go home");
     default: return "";
     }

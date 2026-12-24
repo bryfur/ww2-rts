@@ -34,17 +34,18 @@ vec3 landOf(vec4 c, vec4 g, float metres, uint from, float n) {
 void main() {
     Ball b = balls.b[vWhich];
     vec3 u = normalize(vPlace);
-    Spot s = spotAt(u, dFdx(vPlace), dFdy(vPlace));
+    vec3 right = dFdx(vPlace), down = dFdy(vPlace);                 // before anything branches: WebGPU wants it so
+    Spot s = spotAt(u, right, down);
     vec2 chart = vChart;
     float ball = 1.0 - b.n.w, foot = max(b.look.z, 1.0), under = chartShare(s.uv);
     bool onChart = under > 0.0 && all(lessThan(abs(vChart), vec2(5.0e6)));
     if (onChart && under * frame.globe.x > 0.996) { outColour = vec4(0.0, 0.0, 0.0, 1.0); return; }     // the chart comes over it
-    float foot_ = max(length(dFdx(vPlace)), length(dFdy(vPlace))) * BALL, thin = min(length(dFdx(vPlace)), length(dFdy(vPlace))) * BALL;       // metres to a pixel here, along and across the slope
+    float foot_ = max(length(right), length(down)) * BALL, thin = min(length(right), length(down)) * BALL;       // metres to a pixel here, along and across the slope
     vec4 g = FAR(farGround, s, b.least.x);
     float km = (FAR(farCoast, s, b.least.y).r * 255.0 - 128.0) * 40.0 / 127.0;
     float shade = FAR(farShade, s, b.least.z).r * 255.0 / 128.0;
     vec4 c = FAR(cover, s, b.least.w);
-    float n = texture(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 3.0).r * 0.6 + texture(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 13.0 + 0.37).r * 0.4;
+    float n = textureLod(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 3.0, max(s.lod + 12.6, 0.0)).r * 0.6 + textureLod(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 13.0 + 0.37, max(s.lod + 14.7, 0.0)).r * 0.4;
     float metres = heightOf(g.r);
     float dryland = smoothstep(-0.6, 0.6, km * 1000.0 / max(sqrt(foot_ * thin), 300.0));
 
@@ -74,16 +75,14 @@ void main() {
     // Whose land. Colours of the time's atlases, laid thinly over the relief; another's army on it: stripes of his colour.
     vec3 nation = vec3(0);
     float owned = 0.0;
-    if (b.look.x <= 0.0) {}                                         // no colours are asked for
-    else if (onChart) {
-        ivec2 cell = ivec2((chart - vec2(MAP_ORIGIN)) * 0.001);
-        uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
-        if (own != 0u && own != 255u) nation = srgb(countries.colour[own].rgb), owned = 1.0;
-    } else {
+    uint own = 0u;                                                  // on the chart: the chart knows, for there the war goes on
+    if (b.look.x > 0.0 && onChart) own = texelFetch(owners, clamp(ivec2((chart - vec2(MAP_ORIGIN)) * 0.001), ivec2(0), ivec2(8191)), 0).r;
+    if (own != 0u && own != 255u) nation = srgb(countries.colour[own].rgb), owned = 1.0;
+    if (b.look.x > 0.0 && (own != 0u || !onChart)) {
         ivec2 size = textureSize(area, 0), cell = ivec2(floor(s.uv * vec2(size)));
         uvec2 v = texelFetch(area, ivec2((cell.x % size.x + size.x) % size.x, clamp(cell.y, 0, size.y - 1)), 0).rg;
         uvec2 k = areas.colour[v.r + (v.g << 8)];
-        if (k.x != 0u) {
+        if (k.x != 0u && (!onChart || k.x >> 24 == own)) {          // its colony, or the same land: in the colours of the world's table
             nation = srgb(unpackUnorm4x8(k.x).rgb), owned = 1.0;
             if (k.y != k.x) {
                 float every = exp2(ceil(log2(foot * 9.0))), way = (s.lat + s.lon * cos(s.lat)) * BALL * 0.7071 / every;
@@ -92,7 +91,7 @@ void main() {
         }
     }
     float lum = dot(col, vec3(0.3, 0.6, 0.1));
-    nation = mix(vec3(dot(nation, vec3(0.3, 0.6, 0.1))), nation, mix(1.0, 0.82, ball));
+    nation = mix(vec3(dot(nation, vec3(0.3, 0.6, 0.1))), nation, mix(1.0, 0.95, ball));
     vec3 wash = b.look.w > 0.5 ? nation * (0.62 + 0.5 * min(lum, 0.6)) : nation * (0.35 + 2.1 * lum);
     col = mix(col, wash, owned * b.look.x * 0.5 * smoothstep(180.0, 900.0, foot));
 

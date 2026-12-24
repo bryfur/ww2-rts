@@ -44,6 +44,8 @@ public:
     std::vector<Line> borders, rivers;
     std::vector<int32_t> points;                // lon, lat in 1e-6 degrees
     std::vector<Town> towns;                    // beyond the chart, the greatest first
+    bool land(double lon, double lat) const;    // by the shores, twenty kilometres fine; false before their picture is there
+    std::vector<uint8_t> shore;                 // of the picture `coast`, 2,048 wide: over 127 is land
     std::vector<uint8_t> area;                  // the picture of that name, for asking: u16 each, row 0 at the south pole
     int era = 1;                                // which of the two days it stands at
 

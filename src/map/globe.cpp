@@ -126,7 +126,7 @@ bool Globe::open(const std::string& path) {
     for (size_t i = 1; i < realms.size(); ++i) {
         const Realm& top = realms[realms[i].holder[1] ? realms[i].holder[1] : i];
         const std::string& k = realms[i].kind[1];
-        realms[i].colour = &top == &realms[i] || k == "warlord" || k == "rebel" || k == "puppet" ? realms[i].own : pale(top.own, 0.42);
+        realms[i].colour = &top == &realms[i] || k == "warlord" || k == "rebel" || k == "puppet" ? realms[i].own : pale(top.own, 0.34);
     }
     std::unordered_map<std::string, Row> units, cuts;
     for (auto& r : table("owners.tsv")) units[r.at("adm1")] = r;
@@ -183,6 +183,11 @@ uint16_t Globe::areaAt(double lon, double lat) const {
     const size_t i = (size_t(y) * w + size_t(x)) * 2;
     const auto a = uint16_t(area[i] | area[i + 1] << 8);
     return a < areas.size() ? a : uint16_t(0);
+}
+
+bool Globe::land(double lon, double lat) const {
+    if (shore.size() < 2048 * 1024) return false;
+    return shore[size_t(std::clamp(int((lat + 90) / 180 * 1024), 0, 1023)) * 2048 + size_t(int(std::floor((lon + 180) / 360 * 2048)) & 2047)] > 127;
 }
 
 const Globe::Told* Globe::occupied(uint16_t area, int era) const {
@@ -281,11 +286,12 @@ std::vector<Globe::Label> Globe::labels(int era) const {
                 if (t) std::tie(l.text, l.under) = parted(t->label);
             } else if (const std::string whose = of(top.id); &top != &r && !whose.empty() && r.kind[era] != "warlord" && r.kind[era] != "rebel" && l.text.find(whose) == std::string::npos && l.text.find(top.name[era]) == std::string::npos) {
                 const std::string& k = r.kind[era];
-                l.under = whose + (k == "leased" ? " lease" : k == "department" ? " land" : k == "company" ? " protectorate" : " " + k);
+                l.under = k == "department" ? "part of " + top.name[era] : whose + (k == "leased" ? " lease" : k == "company" ? " protectorate" : " " + k);
             }
         }
         // Long letters for wide lands: between the circle in it and its whole surface.
-        l.reach = float(std::sqrt(double(l.reach) * std::max(double(l.reach), std::sqrt(size[i] / 3.14159265) * 1000 * 0.8)));
+        const double round = std::sqrt(size[i] / 3.14159265) * 1000;                         // were it all one circle
+        l.reach = float(l.reach < round * 0.5 ? round * 0.95 : std::sqrt(double(l.reach) * std::max(double(l.reach), round * 0.8)));       // islands, or a land that winds: the name runs across all of it
         out.push_back(l);
     }
     for (auto& w : wholes_) {

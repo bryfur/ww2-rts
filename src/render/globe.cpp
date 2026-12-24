@@ -102,6 +102,13 @@ void Globe::colours() {
         // A government its occupier has set up wears his stripes all over; so does a land without a colour of its own.
         if (const auto& r = map_.realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_]) c[2 * i + 1] = map_.realms[r.under[era_]].colour;
     }
+    // The first byte says whom the chart calls the owner of such land: the country itself, or whoever holds it.
+    for (size_t i = 1; i < map_.areas.size(); ++i) {
+        const auto& r = map_.realms[map_.areas[i].owner[era_]];
+        uint32_t id = 255;
+        for (const map::Realm* o : {static_cast<const map::Realm*>(&map_.realms[r.holder[era_]]), static_cast<const map::Realm*>(&r)}) for (auto& k : world_->countries) if (k.name == o->name[0] || k.name == o->name[1]) id = k.id;
+        c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | id << 24 : 0;
+    }
     c[0] = c[1] = 0;
     gpu_->write(areas_, 0, c.data(), c.size() * 4);
 }
@@ -215,6 +222,10 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
         if (k == 4) {
             if (map_.area.empty()) map_.area.resize(size_t(p.width) * p.height * p.channels);
             std::memcpy(map_.area.data() + size_t(c.row) * wide * p.channels, t.bytes.data(), t.bytes.size());
+        }
+        if (k == 1 && wide == 2048) {
+            if (map_.shore.empty()) map_.shore.resize(size_t(wide) * high);
+            std::memcpy(map_.shore.data() + size_t(c.row) * wide, t.bytes.data(), t.bytes.size());
         }
         auto& rows = rows_[size_t(k)];
         rows[c.level] += c.rows;

@@ -289,6 +289,15 @@ void main() {
         a.x += b.w * pool; b.w *= 1.0 - pool;
         marsh = mix(marsh, srgb(vec3(0.52, 0.49, 0.30)), smoothstep(0.55, 0.66, n2 * 0.55 + n1 * 0.45) * 0.6);          // reeds round the pools
     }
+    float broad = frame.globe.y > 0.0 ? smoothstep(500.0, 1500.0, foot) : 0.0, lod = 0.0;
+    vec4 wide = vec4(0);
+    if (broad > 0.0) {                                              // from high up the kinds of land run into one another as on the globe, by how dry it is, and not along the lines of the chart's regions
+        lod = log2(foot * 2.5e-8 / sqrt(max(cos((vFar.y - 0.5) * 3.14159265), 0.05)));
+        wide = NEAR(farGround, vFar, lod, frame.globe.z);
+        if (b.y > 0.0) bare = mix(bare, srgb(mix(vec3(0.485, 0.465, 0.430), mix(vec3(0.660, 0.575, 0.440), vec3(0.725, 0.630, 0.470), n0), wide.b)) * (0.92 + 0.16 * n1), broad);
+        if (b.x > 0.0) grass = mix(grass, grass * srgb(mix(vec3(0.425, 0.450, 0.235), vec3(0.560, 0.505, 0.320), wide.b)) / srgb(style == SOUTH ? vec3(0.560, 0.505, 0.320) : style == RUSSIAN ? vec3(0.480, 0.470, 0.270) : vec3(0.425, 0.450, 0.235)), broad);
+        if (here < 1.0 && vFar.x > 0.65 && a.x < 0.5 && NEAR(farCoast, vFar, lod, frame.globe.z).r * 255.0 < 127.0) here = 0.0;         // the Aral Sea lies half beyond the rim, and the chart's half has dried up since
+    }
     vec3 snow = vec3(0.86, 0.89, 0.93) * (0.93 + 0.1 * n1);
     vec3 ground = a.y * wood + a.z * crop + a.w * town + b.x * grass + b.y * bare + b.z * snow + b.w * marsh;
     float landShare = 1.0 - a.x;
@@ -399,9 +408,8 @@ void main() {
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         if (frame.globe.y > 0.0 && foot > 500.0) {                      // from high up its depths, as on the globe
-            float lod = log2(foot * 2.5e-8 / sqrt(max(cos((vFar.y - 0.5) * 3.14159265), 0.05)));
             float lit_ = NEAR(farShade, vFar, lod, frame.globe.z).r * 255.0 / 128.0;
-            deep = mix(deep, seaOf(NEAR(farGround, vFar, lod, frame.globe.z).r, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
+            deep = mix(deep, seaOf(wide.r, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
         }
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));

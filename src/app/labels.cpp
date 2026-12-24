@@ -148,7 +148,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             const int grade = t.capital || t.rank <= 1 ? 3 : t.rank <= 4 ? 2 : 1;
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : 14.0f) * scale;
             const float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(name, st);
-            if (cam.dist < far && shown < 260 && towns && take({sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, t.people >= 3000000})) want = 1, ++shown;
+            if (cam.dist < far && facing > 0.3f && shown < 260 && towns && take({sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, t.people >= 3000000})) want = 1, ++shown;
             a += std::clamp(want - a, -step, step);
             if (a <= 0.01f) continue;
             const float b = a * std::clamp((facing - 0.12f) * 6, 0.0f, 1.0f);
@@ -191,7 +191,8 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         using L = map::Globe::Label;
         const L& l = f.l;
         float sx = 0, sy = 0, want = 0, facing = 1;
-        bool on = !(l.edge && chart && l.lon > -25 && l.lon < 60 && l.lat > 34 && l.lat < 72);
+        const bool sheet = l.lon > -25 && l.lon < 60 && l.lat > 34 && l.lat < 72;
+        bool on = !(chart && (sheet || (l.edge && std::any_of(lands_.begin(), lands_.end(), [&](const Land& c) { return c.name == l.text && c.shown > 0; }))));      // the chart writes it
         if (l.kind == L::Whole) on &= whole;
         else if (l.kind == L::Held) on &= cam.dist < 1.05e7;
         else if (l.kind == L::Land && !l.group.empty() && whole) for (auto& o : far_) if (o.l.kind == L::Whole && o.l.group == l.group) { on = false; break; }
@@ -207,6 +208,10 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         small.size = std::max(11.0f * scale, st.size * 0.50f);
         const bool two = !l.under.empty() && st.size > 14 * scale && text.width(l.under, small) < std::max(tw * 1.25f, px * 1.5f);
         const float below = two ? small.size * 1.5f : 0;
+        // A name may not run over the edge of the ball, nor a sea's over land.
+        const double half = tw / 2 * d * Camera::pixel(h) / 111195 / std::max(0.2, std::cos(l.lat * 0.01745));
+        if (bend.flat < 0.5) for (double k : {-1.0, 1.0}) { float ax, ay, at = 0; if (see(map::ball::at(l.lon + k * half * 1.05 / std::max(facing, 0.3f), l.lat), ax, ay, at) <= 0 || at < 0.16f) on = false; }
+        if (sea && on) for (double k : {-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0}) { double lon = l.lon + k * half; if (globe_->map().land(lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon, l.lat)) on = false; }
         if (on && st.size >= 10.5f * scale && facing > 0.2f)
             for (float dy : {0.0f, -1.6f, 1.6f, -3.0f, 3.0f}) {
                 const float y = sy + dy * std::max(st.size, 16 * scale);

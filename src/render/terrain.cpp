@@ -460,7 +460,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     drawn_.clear(), thingDraws_.clear(), wanted_.clear();
     pending_ = fading_ = 0;
     // The globe is drawn wherever the picture may go beyond the chart; over it the chart fades as one rises.
-    globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 0.85f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
+    globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 1.0f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
     const double flat = cam.flat();
     frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there

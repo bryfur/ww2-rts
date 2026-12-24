@@ -7,6 +7,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 
 | File | Holds | Made by | Terms |
 |---|---|---|---|
+| `world.globe` | The whole earth, 5 to 10 km fine: docs/globe.md | `globe.py` | Credits only (HILDA+), else public domain |
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |

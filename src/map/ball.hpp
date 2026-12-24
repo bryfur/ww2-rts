@@ -37,6 +37,7 @@ inline Dir fromChart(double x, double y) {
     const double u = x / kStretch / kR, v = y * kStretch / kR, r = std::min(3.9999, u * u + v * v), k = std::sqrt(1 - r / 4);
     return unit(kMid * (1 - r / 2) + kEast * (u * k) + kNorth * (v * k));
 }
+// Metres over the ground.
 inline double metres(Dir a, Dir b) { const Dir d = a - b; return 2 * kR * std::asin(std::min(1.0, std::sqrt(dot(d, d)) / 2)); }
 
 }  // namespace map::ball

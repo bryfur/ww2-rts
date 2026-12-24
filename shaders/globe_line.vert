@@ -26,7 +26,7 @@ void main() {
     vColour = p.kind < 2u ? vec4(srgb(vec3(0.33, 0.07, 0.06)), p.kind == 0u ? 0.9 : 0.6) : vec4(srgb(vec3(0.24, 0.38, 0.49)), 0.85 * (1.0 - smoothstep(gone * 0.45, gone, foot)));
     float facing = min(dot(up, -normalize(at0)), dot(vp, -normalize(at1)));
     vColour.a *= mix(1.0, smoothstep(0.08, 0.38, facing), 1.0 - flat_);         // gone before the horizon: seen along the ground they would run into one
-    if (min(dot(u, b.c.xyz), dot(v, b.c.xyz)) < edge || s.w <= 0.0 || t.w <= 0.0 || vColour.a < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vAcross = 0.0; return; }
+    if (min(dot(u, b.c.xyz), dot(v, b.c.xyz)) < max(edge, -0.17) || s.w <= 0.0 || t.w <= 0.0 || vColour.a < 0.01) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vAcross = 0.0; return; }
     vec2 half_ = frame.screen * 0.5, S = s.xy / s.w * half_, T = t.xy / t.w * half_, d = T - S;
     float l = max(length(d), 1e-3), wide = vHalf + 1.0;
     d /= l;

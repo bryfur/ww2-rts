@@ -22,7 +22,7 @@ war.on_us	text	undeclared !border	There was no declaration of war.
 war.on_us	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
-war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
+war.on_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.on_us	text	-	{Friends} at war on our side.
 war.on_us	text	alone !pledged	Nobody else is at war on our side.
 war.on_us	brief	-	{Who} [is|are] at war with us as well.
@@ -40,7 +40,7 @@ war.by_us	text	undeclared !border	We made no declaration of war.
 war.by_us	text	attack !undeclared border	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of its divisions have been seen near the border.
-war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
+war.by_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.by_us	text	-	{Friends} at war on our side.
 war.by_us	brief	-	We are at war with {whom} as well.
 war.by_us	means	border	Decide where we attack: {ours} divisions stand near the border, {behind} further back.
@@ -79,7 +79,7 @@ war.others	text	undeclared border	[Its|Their] troops crossed the border {when}, 
 war.others	text	undeclared !border	There was no declaration of war.
 war.others	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
-war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
+war.others	text	-	{Who} [has|have] about {army} men in the field, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.
 war.others	means	coming	The decision is made: our own declaration of war follows.
 war.others	means	spoils	The secret protocol with Berlin gives us the eastern half of Poland. You will have to decide whether the Red Army marches.

@@ -20,6 +20,15 @@ const char* words(Progress::Doing d) {
     return w[size_t(d)];
 }
 
+// Names that the English of 1939 left alone (Kraków, Łódź, Lwów, Danzig) stay as the map has them.
+const std::string& english(const std::string& town) {
+    static const std::map<std::string, std::string> names = {{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"},
+        {"Bruxelles", "Brussels"}, {"Brussel", "Brussels"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"Kyiv", "Kiev"}, {"München", "Munich"}, {"Köln", "Cologne"}, {"Nürnberg", "Nuremberg"}, {"Hannover", "Hanover"}, {"Torino", "Turin"}, {"Milano", "Milan"},
+        {"Napoli", "Naples"}, {"Genova", "Genoa"}, {"Venezia", "Venice"}, {"Firenze", "Florence"}, {"Padova", "Padua"}, {"Mantova", "Mantua"}, {"Siracusa", "Syracuse"}, {"Göteborg", "Gothenburg"}, {"Antwerpen", "Antwerp"}, {"Gent", "Ghent"}, {"Brugge", "Bruges"},
+        {"Dunkerque", "Dunkirk"}, {"Genève", "Geneva"}, {"Luzern", "Lucerne"}, {"Sevilla", "Seville"}, {"La Coruña", "Corunna"}, {"Alger", "Algiers"}, {"Tanger", "Tangier"}, {"Tiranë", "Tirana"}, {"Athína", "Athens"}, {"Thessaloniki", "Salonika"}};
+    const auto k = names.find(town);
+    return k == names.end() ? town : k->second;
+}
 std::string Campaign::place(int cell) const {
     if (cell < 0) return "";
     int best = -1;
@@ -31,9 +40,9 @@ std::string Campaign::place(int cell) const {
     }
     if (best < 0) return "";
     const City& c = ground->cities[size_t(best)];
-    if (ground->apart(c.cell, cell) <= 1) return c.name;
+    if (ground->apart(c.cell, cell) <= 1) return english(c.name);
     static const char* side[] = {"east of ", "north-east of ", "north of ", "north-west of ", "west of ", "south-west of ", "south of ", "south-east of "};
-    return side[ground->direction(c.cell, cell)] + c.name;
+    return side[ground->direction(c.cell, cell)] + english(c.name);
 }
 
 // ---- A division -----------------------------------------------------------------------------------------------

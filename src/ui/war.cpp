@@ -40,9 +40,9 @@ std::string Ui::near(const app::Game& g, double x, double y) const {
     if (!best) return "the field";
     const double dx = x - g.war->ground->mapX(best->cell), dy = y - g.war->ground->mapY(best->cell);
     d = std::hypot(dx, dy) / 1000;
-    if (d < 7) return best->name;
+    if (d < 7) return campaign::english(best->name);
     static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
-    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], best->name.c_str());
+    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], campaign::english(best->name).c_str());
 }
 static std::string at(const std::string& place) { return place.starts_with("the ") ? "in " + place : (place[0] >= '0' && place[0] <= '9') || (place[0] >= 'a' && place[0] <= 'z') ? place : "at " + place; }
 static std::string to(const std::string& place) { return place[0] >= '0' && place[0] <= '9' ? "a point " + place : place; }

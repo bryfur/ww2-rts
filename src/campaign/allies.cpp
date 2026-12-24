@@ -356,7 +356,7 @@ const char* words(Overseas::Why w) {
     return t[size_t(w) < std::size(t) ? size_t(w) : 0];
 }
 
-std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return q.name; return nations[n].name; }
+std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name); return nations[n].name; }
 
 // ---- What the ally asks ------------------------------------------------------------------------------------------------
 bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const {

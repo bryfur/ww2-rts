@@ -1263,12 +1263,12 @@ writer The Lithuanian Minister
 title A town that is given with something in it
 place 25.28 54.69 Vilnius
 sign crowd
-need held:polandeast, !beaten:LT, !war:SU-LT, from:1939-09-28
+need held:polandeast, !beaten:LT, !war:SU-LT, from:1939-10-08
 weight 75
 days 8
-text Vilnius was Lithuania's capital in the constitution and Poland's town on the map for nineteen years. Now our troops are in it. The Minister has been asked to Moscow, and has heard that he could have the town back, and with it twenty thousand of our soldiers, in garrisons that would be a good way off from it.
+text Vilnius was Lithuania's capital in the constitution and Poland's town on the map for nineteen years. Now our troops are in it. The Minister has been asked to Moscow, and has heard that he could have the town back, and with it our soldiers, in garrisons that would be a good way off from it. At first it was fifty thousand of them, and now it is twenty.
 text In Kaunas people have a saying about it already, and it rhymes. He does not translate it. He asks whether the town can be had without the garrisons, or the garrisons with a day on which they leave.
-source WP_BALTIC; memory: the treaty of 10 October 1939, a fifth of the Vilnius land and garrisons of 20,000, and the saying "Vilnius is ours, Lithuania is Russia's" (WP_LTPACT)
+source WP_LTPACT: the treaty of 10 October 1939, a fifth of the Vilnius land, the fifty thousand asked for and the twenty thousand signed, and the saying "Vilnius is ours, Lithuania is Russia's"; WP_BALTIC
 answer The town and the garrisons, on one paper
 stands
 costs He signs at night. In Vilnius the money changes, and the queue before the bank is in three languages.
@@ -1289,11 +1289,11 @@ writer Ivan Tevosyan, Trade Commission in Berlin
 title Sixty people with notebooks
 place 13.30 52.52 Berlin
 sign factory
-need pactberlin, war:DE-GB, from:1939-10-26, !beaten:DE, !war:SU-DE
+need pactberlin, war:DE-GB, from:1939-11-20, !beaten:DE, !war:SU-DE
 weight 70
-text Sixty of our engineers have been going through German works for a week with notebooks. They have seen Messerschmitts, Krupp's gun shop, a heavy cruiser without its upper half, and a good many doors that were just being closed. They would like to buy one of everything, and of the cruiser the plans as well.
-text General Keitel finds the list impudent. The engineers think that so much would not be shown to them if it were the latest.
-source WP_LUTZOW39: the wish of October 1939 for three cruisers, plans of battleships and guns, and the Lützow, sold in February 1940; WP_ECON40; memory: Tevosyan's sixty engineers and Keitel's word
+text Sixty of our engineers have been going through German works for weeks with notebooks. They have seen Messerschmitts, Krupp's gun shop, a heavy cruiser without its upper half, and a good many doors that were just being closed. They would like to buy one of everything, and of the cruiser the plans as well.
+text General Keitel finds the list longer each time, and unreasonable. The engineers think that so much would not be shown to them if it were the latest.
+source WP_LUTZOW39: the wish of October 1939 for three cruisers, plans of battleships and guns, and the Lützow, sold in February 1940; WP_ECON40; FRUS39 (volume I, document 511): Tevosyan's mission in Berlin at the end of October, no fewer than sixty people; NSR: Keitel's complaint of early December that the demands grew ever larger and more unreasonable
 answer One of each, and take it apart
 stands
 costs Thirty aircraft come in crates. In Moscow the Germans' best is put on the scales, and is lighter than had been hoped.
@@ -1339,12 +1339,12 @@ writer The Turkish Foreign Minister
 title Two treaties for one sea
 place 29.05 41.10 The Bosphorus
 sign anchor
-need from:1939-09-25, war:DE-GB, !beaten:TR, !war:TR
+need from:1939-09-28, war:DE-GB, !beaten:TR, !war:TR
 weight 81
 days 8
-text Mr Saracoğlu has come for a few days, to sign that Turkey and we help each other at the Straits and in the Black Sea. London and Paris have a treaty of the same kind ready for him. On his second day Berlin's Foreign Minister arrived as well, and Mr Saracoğlu was shown the ballet.
+text Mr Saracoğlu has come for a few days, to sign that Turkey and we help each other at the Straits and in the Black Sea. London and Paris have a treaty of the same kind ready for him. On his third day Berlin's Foreign Minister arrived as well, and Mr Saracoğlu was shown the ballet.
 text He has seen Swan Lake now. He asks whether the two treaties disturb each other.
-source PP_SARACOGLU39: his long stay, both drafts in his bag, the talks that rested while Ribbentrop was there, and his departure on 17 October 1939; memory: his arrival on 25 September and the treaty of 19 October; the ballet is ours
+source PP_SARACOGLU39: his long stay, both drafts in his bag, the talks that rested while Ribbentrop was there, and his departure on 17 October 1939; the Times by way of paperspast.natlib.govt.nz, October 1939: in Moscow since 25 September; memory: the treaty of 19 October; the ballet is ours
 answer They do, if the Straits stay open to those who fight Germany
 stands
 costs He says that he cannot close a door for one guest only. He goes home without a treaty, and signs the other.

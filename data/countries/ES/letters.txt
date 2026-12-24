@@ -1028,22 +1028,22 @@ told The Popular Front has won the election of 16 February. Azaña forms a gover
 letter es36_party
 from ES
 writer The Ministry of the Interior
-title A party that is eight weeks old
+title A party that is a few weeks old
 place -3.69 40.42 Madrid
 sign crowd
 need !from:1936-02-10
 weight 60
 days 9
-text There will be elections in February. Mr Portela, who is Prime Minister and Minister of the Interior, has founded a party for them, of the centre. It is eight weeks old, and has governors in all fifty provinces, since he has appointed them. What it does not have yet is voters.
+text There will be elections in February. Mr Portela, who is Prime Minister and Minister of the Interior, has founded a party for them, of the centre. It is a few weeks old, and has governors in all fifty provinces, since he has appointed them. What it does not have yet is voters.
 text On one wall in the Puerta del Sol there hangs a picture of Mr Gil-Robles as high as four houses. The left has painted on every railway bridge that thirty thousand people are in prison since Asturias. The Ministry asks how much of a government belongs in an election.
-source memory: Portela's Centre Party and the elections of February 1936, the giant poster, and the amnesty that the Popular Front promised. The Ministry's question is ours
+source WP_PORTELA36: Portela's party of the centre, made for this election, twenty seats in the first round and seventeen after the second; memory: the giant poster, and the amnesty that the Popular Front promised. The Ministry's question is ours
 answer None. The Civil Guard before every polling station, and the same for all
 costs His candidates lose, and very nearly he himself. But whoever wins has won, and the officers have seen that it can be done.
 gives within loyal 5;within gold -1;will 1
 told The Spanish government keeps out of the election
 answer What the governors can do without being seen
 stands
-costs They are seen. It gives forty seats.
+costs They are seen. It gives seventeen seats.
 gives will -1
 told Portela's governors look for voters
 answer Let all of them speak on the wireless, an evening each
@@ -1161,7 +1161,7 @@ need from:1936-05-20
 weight 78
 days 7
 text Mr Alonso Mallol has had telephones listened to since March, and somebody has been counting who visits whom in Pamplona. He has a list of more than five hundred officers and others who, he believes, mean to rise. It is in alphabetical order. He would like to begin with A tomorrow morning.
-text Among them are generals who gave the President their word of honour last week. If the list is right, it is late. If it is wrong, there will be five hundred who have a reason afterwards.
+text Among them are generals who have given the government their word of honour. If the list is right, it is late. If it is wrong, there will be five hundred who have a reason afterwards.
 source PLAZA_MALLOL: the list of more than five hundred that Mallol gave to Azaña and Casares Quiroga after May 1936, and that nothing came of it
 answer Begin tomorrow, with the generals
 costs Thirty are in the military prison by noon, and Mola is not at home. In many garrisons nobody is left who would give the order. In others they do not wait for one.
@@ -1242,10 +1242,10 @@ writer General Kindelán, Air Force
 title A regiment in a day
 place -5.35 35.89 Ceuta
 sign plane
-need !from:1936-10-20
+need from:1936-07-29, !from:1936-10-20
 weight 90
 days 5
-text The Army of Africa stands on the wrong side of the Strait, and the fleet has stayed with Madrid. Ten German transport aircraft have come, by way of Seville. General Kindelán reckons with some hundreds of men a day, with their rifles. Guns, lorries and mules would have to go by sea.
+text The Army of Africa stands on the wrong side of the Strait, and the fleet has stayed with Madrid. What those of it who are across do in the villages round Seville stands in the record. Ten German transport aircraft have come. General Kindelán reckons with some hundreds of men a day, with their rifles. Guns, lorries and mules would have to go by sea.
 text The crews of the ships have locked up or shot their officers, and sail badly. A small convoy could try it, on a hazy afternoon, under everything that can fly.
 source WP_AIRLIFT36; WP_CONVOY36: the airlift from the end of July 1936, some 12,000 to 16,000 men according to the source, and the convoy of 5 August with 1,600 to 3,000; WP_NONINT
 answer By air, a few hundred each day
@@ -1290,15 +1290,15 @@ told The generals share the command
 
 letter esn_oil
 from US
-writer The Texas Company, Houston
-title Tankers that turn round at sea
+writer The Texas Company, New York
+title Do not worry about payments
 place -16.25 28.47 Tenerife
 sign ship
-need from:1936-08-01, !beaten:US
+need from:1936-08-01, !from:1937-05-01, !beaten:US
 weight 74
-text When the war began, five tankers of the Texas Company were on their way to the Republic, which had paid for some of it. Captain Rieber in Houston has told them by wireless to sail to our harbours. He would go on like that, on credit, for as long as it takes. In Washington there is no law against it, as oil is not an arm.
+text Since last year the Texas Company has had a contract with the Republic, whose tanks it fills. Captain Rieber, who runs it from New York, would rather fill ours. We have cabled him that we have no money. "Do not worry about payments", he has cabled back. The Republic would get nothing more. No law in Washington speaks of a civil war so far.
 text Royal Dutch would sell as well, for cash and a little cheaper. The lorries of a whole army depend on it.
-source WP_RIEBER: Torkild Rieber and three and a half million tons on credit; CAMPSA41; memory: the tankers turned round at sea
+source WP_RIEBER: Torkild Rieber and three and a half million tons on credit; HOCHSCHILD16: the contract of 1935, the telegram, and that he cut the Republic off; CAMPSA41; memory: that Royal Dutch sold as well
 answer Texas, on credit
 stands
 costs The debt grows quietly, and in dollars.
@@ -1315,20 +1315,20 @@ told The army in Spain's west goes easy on its petrol
 
 letter esn_lieutenants
 from ES
-writer General Orgaz, Training
-title Officers in fifteen days
+writer The Military School, Burgos
+title Officers in twenty-four days
 place -3.70 42.34 Burgos
 sign tents
 need since:rising-1
 weight 66
-text Half the officers have gone with the Republic, or are dead, or sit in prison there. Whoever has a school certificate and is under thirty could be made a lieutenant in fifteen days. In the regiments they already have a saying about them. It is that a lieutenant for the time being is a dead man for good.
+text Half the officers have gone with the Republic, or are dead, or sit in prison there. Whoever has a school certificate and is between twenty and thirty could be made a lieutenant in twenty-four days of lessons, or in fewer. In the regiments they already have a saying about them. It is that a lieutenant for the time being is a dead man for good.
 text German instructors offer to do it, in schools like their own. It would take two months.
-source memory: the alféreces provisionales from September 1936 on, some thirty thousand by the end, the saying about them, and the German instructors of 1937; WP_ESWAR
-answer Fifteen days
+source WP_ALFEREZ: the provisional lieutenants by decree of September 1936, from twenty to thirty with a school certificate, 28,000 to 30,000 by the end, some 3,000 of them killed; BOE_ALFEREZ37: a course of twenty-four days of lessons; memory: the saying about them, and the German instructors of 1937
+answer Twenty-four days
 stands
 costs They are brave. The saying turns out to be right.
 gives within men 1000
-told Students become lieutenants in fifteen days
+told Students become lieutenants in twenty-four days
 answer Two months, with the Germans
 costs Companies stand without officers until spring. After that it can be seen which are led by whom.
 gives within skill 6;within men -5000;alarm DE -2;alarm FR 1
@@ -1376,7 +1376,7 @@ text The Secretariat has a decree that makes one party out of both, with both on
 source WP_UNIFICATION37: the shots of April 1937 between two camps of the Falange, two dead, and the decree of 19 April
 answer One party, by decree
 stands
-costs Both leaders are against it. One is in prison soon, the other in Portugal.
+costs Both leaders are against it. The one goes to prison, and is sentenced to death and not shot. The other had to go to Portugal before Christmas already.
 gives within hours -1
 told Falangists and Carlists are made one party by decree
 answer Leave their names to them, and put their battalions under the army
@@ -1394,11 +1394,11 @@ writer The Duke of Alba, London
 title An agent who is not an ambassador
 place -0.15 51.50 London
 sign gold
-need since:rising-13, !beaten:GB, !war:GB
+need since:rising-15, !beaten:GB, !war:GB
 weight 71
 text London does not recognise us. It does want to know what becomes of the mines at Río Tinto and of the iron of Bilbao, which belong in large part to people in the City. It would send an agent, Sir Robert Hodgson, who would be no ambassador, and take the Duke of Alba for ours. They were at the same school as everybody.
 text Berlin's Ambassador has heard of it, and asks since when British gentlemen are our friends.
-source PP_HODGSON37: the agents of November 1937, and that London called it no recognition; BDE49 for the ore. The schools and the cards are ours
+source PP_HODGSON37: the agents of November 1937 (Sir Robert came in December), and that London called it no recognition; BDE49 for the ore. The schools and the cards are ours
 answer Take him, and sell him ore for pounds
 costs Pounds buy what marks do not: rubber, copper, wool. In Berlin they count the ore ships at Huelva.
 gives alarm GB -9;alarm FR -3;alarm DE 6;within gold 16
@@ -1423,7 +1423,7 @@ need since:rising-15, !beaten:DE, !war:DE
 weight 76
 text Mr Bernhardt sold kitchen stoves at Tetuan before the war. Now everything that Berlin delivers goes through his firm, and everything that it wants to have for it. He has a list with seventy-three mines: iron, wolfram, copper, lead. Berlin would like the majority in each of them.
 text Our law says that a foreigner may own a quarter. The law is old, he says. It is still a law, says our Minister, and he had rather hoped that somebody would ask for a smaller number.
-source MM88; memory: the plan Montaña, the decree of 9 October 1937 and the mining law of June 1938; the stoves he did sell
+source WP_BERNHARDT; ORA_MONTANA: Montana, begun by Goering in 1937, and accepted by Franco with reluctance late in 1938; HANSARD_MINES37: the decree of October 1937 that annulled every sale of a mine since 18 July 1936; memory: the plan Montaña, its seventy-three mines, the quarter and the forty per cent of June 1938; the stoves he did sell
 answer Forty per cent, and the rest when it is over
 stands
 costs He says that it will not be over so very soon without him.
@@ -1472,9 +1472,9 @@ sign train
 need open:sudetenland|open:danzig, since:rising-12, !beaten:FR, !war:ES-FR
 weight 89
 days 5
-text It may come to war over somebody else's borders within days. We would then lie between France and French Morocco, with German aircraft on our airfields. Paris would have to do something about it, and has two army corps for that. General Jordana would like to tell Paris and London now that we should be neutral.
+text It may come to war over somebody else's borders within days. We would then lie between France and French Morocco, with German aircraft on our airfields. Paris would have to do something about it, and has a paper for it in some drawer. General Jordana would like to tell Paris and London now that we should be neutral.
 text Berlin has not been asked. It has not asked us either.
-source TUSELL_JORDANA: Jordana for a public word of neutrality at the worst of the Czech crisis, and how deeply it annoyed Italy; memory: the two army corps, and the anger in Berlin
+source TUSELL_JORDANA: Jordana for a public word of neutrality at the worst of the Czech crisis, and how deeply it annoyed Italy; memory: the anger in Berlin; the paper is ours
 answer Tell them, and tell Berlin afterwards
 costs The Ambassador of the Reich says that he finds it understandable. The next crates come later.
 gives alarm FR -11;alarm GB -9;alarm DE 7;alarm IT 5;within guns -20

@@ -365,7 +365,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (!freed && c.nations[home].fallen) return false;     // its army has laid down its arms already: "if Belgium gives up", said the page about Brussels, ten hours after the page that told it
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
         s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me).has(home)) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
-        s.shows = home == me && !freed ? me : e.nation;
+        if (!s.shows) s.shows = home == me && !freed ? me : e.nation;
         break;
     }
     case Event::Treaty: {                                       // campaign/treaty.cpp: what was signed, in its own words

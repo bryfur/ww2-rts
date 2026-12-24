@@ -366,7 +366,21 @@ void Campaign::strikes() {
         if (counted) q.gain += int(metres / counted);
         if (q.gain >= q.best + 2400) q.best = q.gain, q.bestAt = hour;
         int dry = 0, cut = 0;
-        for (int i : go) dry += stores(units[size_t(i)]) < 90, cut += units[size_t(i)].cut >= 24;
+        for (int i : go) dry += stores(units[size_t(i)]) < 90 || (ground->south() && units[size_t(i)].reason == Reason::NoSupply && ground->desert[size_t(units[size_t(i)].cell)]), cut += units[size_t(i)].cut >= 24;
+        if (ground->south() && !(q.heard & 8)) {                // in the desert: who goes on, and who has to stay behind because there is no more bread
+            int stay = 0, first_ = -1;
+            for (int i : go) if (const Unit& u = units[size_t(i)]; u.inField() && u.reason == Reason::NoSupply && ground->desert[size_t(u.cell)] && stores(u) > 300) if (++stay, first_ < 0 || ground->metres(u.cell, q.running.objective) < ground->metres(units[size_t(first_)].cell, q.running.objective)) first_ = i;
+            if (stay) {
+                static const char* const many[] = {"none", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"};
+                auto word = [&](int k) { return k < 13 ? std::string(many[k]) : std::to_string(k); };
+                const Unit& u = units[size_t(first_)];
+                const std::string at_ = place(u.cell), where = at_.find(" of ") == std::string::npos ? "at " + at_ : at_;
+                const int on = int(go.size()) - stay;
+                q.heard |= 8;
+                say(Event::Stuck, q.nation, u.cell, 2, q.name + " cannot feed all its divisions any farther: " + (on ? word(stay) + " of " + word(int(go.size())) + (stay == 1 ? " stays " : " stay ") : std::string(stay == 1 ? "it stays " : "they stay ")) + where
+                    + (on ? ", " + word(on) + (on == 1 ? " goes on" : " go on") : "") + ". " + tells(living(q.nation, u.cell)), true).hq = h;
+            }
+        }
         const int price = q.running.price, most = limit(h);
         if (float(dry) * 2 < n) q.dryAt = -1; else if (q.dryAt < 0) q.dryAt = hour;
         if (most && q.total >= most) endStrike(h, Hq::Paid);
@@ -594,6 +608,15 @@ void Campaign::reach(int h) {
 }
 
 // Why it stands, in words.
+// Without shells or petrol; or, in the desert, no farther than one can be fed.
+std::string Campaign::thirst(int h) const {
+    const auto go = closed(h).empty() ? goers(h) : closed(h);
+    int first = -1;
+    for (int i : go) if (const Unit& u = units[size_t(i)]; u.inField() && ground->south() && ground->desert[size_t(u.cell)] && stores(u) >= 90 && (first < 0 || ground->metres(u.cell, hqs[size_t(h)].running.objective) < ground->metres(units[size_t(first)].cell, hqs[size_t(h)].running.objective))) first = i;
+    if (first < 0) return "most of its divisions have been without ammunition or fuel for a day.";
+    const Living l = living(hqs[size_t(h)].nation, units[size_t(first)].cell);
+    return "beyond " + place(units[size_t(first)].cell) + " it cannot be fed. " + tells(l);
+}
 std::string Campaign::stopped(int h, Hq::End why) const {
     const Hq& q = hqs[size_t(h)];
     const bool never = q.began < 0;
@@ -603,7 +626,7 @@ std::string Campaign::stopped(int h, Hq::End why) const {
     if (goers(h).empty()) s += never ? " cannot attack " + at_ + ": all its divisions are needed at the front or still on their way." : " has stopped: it has no divisions left for the attack.";
     else {
         s += " has stopped " + where + ": ";
-        s += why == Hq::Paid ? "it has lost " + count(about(paid(h))) + " men, the limit you set." : why == Hq::Dry ? "most of its divisions have been without ammunition or fuel for a day." : why == Hq::CutOff ? "its divisions are cut off." : "";
+        s += why == Hq::Paid ? "it has lost " + count(about(paid(h))) + " men, the limit you set." : why == Hq::Dry ? thirst(h) : why == Hq::CutOff ? "its divisions are cut off." : "";
         if (why == Hq::Held) {
             int all = 0, by[9] = {}, most = 0;
             for (int i : goers(h)) if (const Unit& u = units[size_t(i)]; u.inField()) ++all, ++by[u.cohesion < kStalled ? size_t(Reason::Worn) : size_t(u.reason)];

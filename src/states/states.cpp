@@ -44,28 +44,27 @@ int log2of(int64_t a, int64_t b) {
     for (int i = 0; i < 10; ++i) { x = x * x >> 20; part *= 2; if (x >= int64_t(2) << 20) x >>= 1, ++part; }
     return whole * 100 + int(part * 100 / 1024);
 }
-// The day a great claim sets is one on which an army can march: not between October and April. It is brought forward to the end of the
+// The day a great claim sets is one on which an army can march there: not between the autumn mud and spring. It is brought forward to the end of the
 // harvest when there is still time to get ready, and else put off to May.
 // Whether an army can march and has summer enough before it, tenths: 10 points when the ground is dry and fourteen weeks are left to the autumn mud, 15 off in winter.
-// The ground dries from the middle of February to the end of April, in the middle of Europe. Ours.
 constexpr int kStands = 300;                                    // days from its last gain on, after which a war that stands still presses its government: a point for each twenty days, twenty at most. Ours
-constexpr int kThaw = 45, kDry = 115, kMud = 280;               // days of the year
-int summer(int day) {
+int summer(int day, const Months& m) {
     const calendar::Date d = calendar::dateOf(day);
-    const int now = day - calendar::dayOf(d.year, 1, 1), thaw = kThaw, dry = kDry, mud = kMud;
-    if (now < thaw || now > mud) return -150;
-    if (now < dry) return -150 + 250 * (now - thaw) / (dry - thaw);
-    return std::min(100, 250 * (mud - now) / 98 - 150);
+    const int now = day - calendar::dayOf(d.year, 1, 1);
+    if (now < m.thaw || now > m.mud) return -150;
+    if (now < m.dry) return -150 + 250 * (now - m.thaw) / std::max(1, m.dry - m.thaw);
+    return std::min(100, 250 * (m.mud - now) / 98 - 150);
 }
-int campaigning(int today, int days) {
+constexpr int kSafe = 5, kLast = 7, kHarvest = 33, kSpring = 14;        // days after the ground has dried, and before the autumn mud, between which a day set for a claim is left as it is; the end of the harvest; and the day in spring to which it is put off. Ours
+int campaigning(int today, int days, const Months& m) {
     const int due = today + days;
     if (days < 60) return due;
-    const calendar::Date d = calendar::dateOf(due);
-    if (d.month >= 5 && d.month <= 9) return due;
-    const calendar::Date now = calendar::dateOf(today);
-    const int harvest = calendar::dayOf(now.year, 9, 5);        // of this year
+    const calendar::Date d = calendar::dateOf(due), now = calendar::dateOf(today);
+    const int year = calendar::dayOf(d.year, 1, 1), at = due - year;
+    if (at >= m.dry + kSafe && at < m.mud - kLast) return due;
+    const int harvest = calendar::dayOf(now.year, 1, 1) + m.mud - kHarvest;        // of this year
     if (today < harvest && harvest - today >= days / 3) return harvest;
-    return calendar::dayOf(d.month >= 10 ? d.year + 1 : d.year, 5, 10);
+    return (at >= m.mud - kLast ? calendar::dayOf(d.year + 1, 1, 1) : year) + m.dry + kSpring;
 }
 constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 constexpr int kDeed[4] = {0, 100, 250, 350};
@@ -335,7 +334,7 @@ void States::open(int q, int by, int r) {
     if (k.form == Question::Demand && signed_[by] >= 0 && last_.day - signed_[by] < kNewClaim) event("newclaim:" + data->powers[size_t(by)].id, by);
     const std::string who = The(by);
     if (k.form == Question::Demand) {
-        c.stage = Talks, c.due = campaigning(last_.day, k.days);
+        c.stage = Talks, c.due = campaigning(last_.day, k.days, k.target >= 0 ? months[size_t(k.target)] : Months{});
         event("demand:" + k.id, by);
         act(What::Demand, by, k.target, q, r, does(by, " makes a demand") + (k.target >= 0 ? " on " + us(k.target) : "") + ": " + low(k.title), c.due);
         return;
@@ -559,7 +558,7 @@ Urge States::urge(int r) const {
             // the state of its own divisions; the summer that is left; and whether the odds will be better or worse in five months.
             const int odds = o.around, other = o.through;
             open_ = true;
-            u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day);
+            u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day, months[size_t(o.foe)]);
             u.time += pressure(last);
         }
         // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
@@ -618,18 +617,20 @@ Urge States::offensive(const Push& a) const {
     u.want += std::clamp(catching * 3, 0, 80) + a.own + a.relief + a.claim + a.asked;
     const int odds = a.odds;                                    // who is told little of a risk hears little of bad odds
     u.chance = odds < 0 ? std::max(-400, 2 * odds) * me.bold / 10 : std::min(300, 2 * odds);
-    u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / 5;
+    u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / (a.desert ? 2 : 5);
     u.burden = a.stormed + a.elsewhere + a.bare + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
     u.time = -std::clamp(int(a.time), -80, 80) + std::clamp(int(a.window), 0, 150);
     int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
     for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || (last_.side[p].foes & bit(a.foe))) ours += data->powers[size_t(p)].weight; else if (own.foes & bit(p)) theirs += data->powers[size_t(p)].weight; }
     if (theirs > ours) u.time += pressure(last);
-    u.ground = summer(last_.day);
+    const Months& m = months[size_t(a.foe)];
+    u.ground = a.desert ? 0 : summer(last_.day, m);
     if (u.ground < 0 && u.ground > -150) {                      // a short way needs no whole summer, once the ground is dry
         const calendar::Date d = calendar::dateOf(last_.day);
         const int now = last_.day - calendar::dayOf(d.year, 1, 1);
-        if (now >= kDry && kMud - now >= 14 + 3 * a.needs) u.ground = 0;
+        if (now >= m.dry && m.mud - now >= 14 + 3 * a.needs) u.ground = 0;
     }
+    u.ground = std::min(u.ground, 100 - 4 * int(a.bog));        // whatever the calendar says: where columns stick today nobody attacks. A quarter slower costs a good summer's day, two thirds as much as winter
     return u;
 }
 bool States::dares(int p, int foe, int urge) const { return int(roll(p, 700 + foe, last_.day - begins_) % 1000000) < between(kWeekly, urge); }
@@ -979,7 +980,7 @@ void States::order(int q, Choice::Kind kind, bool force) {
     }
     for (auto& x : choices()) if (x.question == q && x.kind == kind) crises_[size_t(q)].order = uint8_t(1 + 2 * kind + !force);
 }
-int32_t States::daySet(int q, int32_t from) const { return campaigning(from, data->questions[size_t(q)].days); }
+int32_t States::daySet(int q, int32_t from) const { const auto& k = data->questions[size_t(q)]; return campaigning(from, k.days, k.target >= 0 ? months[size_t(k.target)] : Months{}); }
 bool States::claim(int q) {
     if (player < 0 || data->questions[size_t(q)].claimant != player) return false;
     for (auto& a : data->acts) if (a.what == Row::Claim && a.about[0] == q && !holds(a.needs, last_)) return false;

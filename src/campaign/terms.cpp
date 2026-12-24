@@ -46,6 +46,7 @@ void Campaign::peace(uint8_t a, uint8_t b) {
         if (!war(u.nation) || his) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
         if (his || (u.inField() && !war(u.nation) && law[size_t(u.cell)] != u.nation)) goHome(u);
     }
+    bind();                                                     // and the lands that went with either of them
     rebuild();
 }
 
@@ -95,6 +96,7 @@ void Campaign::stops(uint8_t nation, bool home, bool truce, const std::string& t
         for (Nation& o : nations) if (o.foes >> nation & 1) o.foes &= ~(1ull << nation);
         a.foes = 0, a.warSince = -1;
     }
+    bind();
     say(Event::Fallen, nation, -1, 3, text);
     rebuild();
 }

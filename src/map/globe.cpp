@@ -39,7 +39,6 @@ uint32_t pale(uint32_t c, double k) {           // towards paper
     return o;
 }
 const char* const kDay[2] = {"_1936", "_1939"};
-bool onChart(double lon, double lat) { return lon > -25 && lon < 60 && lat > 34 && lat < 72; }
 std::string of(const std::string& id) {         // whose
     static const std::unordered_map<std::string, std::string> all{{"GB", "British"}, {"FR", "French"}, {"IT", "Italian"}, {"JP", "Japanese"}, {"NL", "Dutch"}, {"PT", "Portuguese"}, {"BE", "Belgian"}, {"ES", "Spanish"},
         {"US", "American"}, {"DK", "Danish"}, {"AU", "Australian"}, {"NZ", "New Zealand's"}, {"ZA", "South African"}, {"NO", "Norwegian"}, {"SU", "Soviet"}, {"CN", "Chinese"}, {"EG", "Egyptian"}, {"DE", "German"}};
@@ -100,6 +99,7 @@ bool Globe::open(const std::string& path) {
         }
     };
     lines(tables["borders"], borders), lines(tables["rivers"], rivers);
+    if (const auto& t = tables["south"]; t.size() > 4) south.resize((t.size() - 4) / 2), std::memcpy(south.data(), t.data() + 4, south.size() * 2);
 
     // Whose land it is.
     realms.assign(1, {});
@@ -149,10 +149,10 @@ bool Globe::open(const std::string& path) {
         }
         areas.push_back(std::move(a));
     }
-    for (auto& l : split(std::string(tables["towns"].begin(), tables["towns"].end()), '\n')) if (auto c = split(l, '\t'); c.size() >= 6)
+    for (auto& l : split(std::string(tables["towns"].begin(), tables["towns"].end()), '\n')) if (auto c = split(l, '\t'); c.size() >= 6 && !ball::charted(std::atof(c[0].c_str()), std::atof(c[1].c_str())))
         towns.push_back({std::atof(c[0].c_str()), std::atof(c[1].c_str()), std::atoll(c[3].c_str()), uint8_t(std::atoi(c[2].c_str())), {}, {}, {c[4], c[5]}});
     // Capitals beyond the chart by the table of lands: the town that lies there, or a new one.
-    for (size_t i = 1; i < realms.size(); ++i) for (int e = 0; e < 2; ++e) if (const Realm& r = realms[i]; !r.capital[e].empty() && r.kind[e] != "none" && !onChart(r.lon[e], r.lat[e])) {
+    for (size_t i = 1; i < realms.size(); ++i) for (int e = 0; e < 2; ++e) if (const Realm& r = realms[i]; !r.capital[e].empty() && r.kind[e] != "none" && !ball::charted(r.lon[e], r.lat[e])) {
         const bool own = (!r.under[e] && r.kind[e] != "occupied") || r.kind[e] == "puppet", great = r.id == "US" || r.id == "JP" || r.id == "CN";
         Town* best = nullptr;
         for (auto& t : towns) if (std::hypot((t.lon - r.lon[e]) * std::cos(r.lat[e] * 0.01745), t.lat - r.lat[e]) < 0.35 && (!best || t.rank < best->rank)) best = &t;
@@ -223,7 +223,7 @@ std::vector<Globe::Label> Globe::labels(int era) const {
         const size_t i = (size_t(y) * 2 * 4096 + size_t(x) * 2) * 2;
         const auto a = uint16_t(area[i] | area[i + 1] << 8);
         const uint16_t o = a < areas.size() ? named[a] : uint16_t(0);
-        own[size_t(y) * W + size_t(x)] = o, (onChart((x + 0.5) * 360 / W - 180, (y + 0.5) * 180 / H - 90) ? chart : beyond)[o] = 1;
+        own[size_t(y) * W + size_t(x)] = o, (ball::european((x + 0.5) * 360 / W - 180, (y + 0.5) * 180 / H - 90) ? chart : beyond)[o] = 1;
     }
     std::vector<float> deep(own.size(), 0);
     const float cell = 20015.0f / H;            // km

@@ -62,6 +62,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.frame(x - 8 * s, y - 6 * s, x + 8 * s, y + 6 * s, 1.4f * s, ink), box(-7, -5, -0.6f, 5, alpha(ink, 0.45f)), box(-0.8f, -6, 0.8f, 6, ink);
         break;
     case Sign::Arrow: line(-7.5f, 5, 4, -3, 2.6f), line(5.6f, -4.2f, -0.6f, -5, 2), line(5.6f, -4.2f, 3.6f, 1.8f, 2); break;
+    case Sign::Cloud:
+        p.t.disc(x - 3.6f * s, y - 1.5f * s, 3.6f * s, ink, 0), p.t.disc(x + 1.4f * s, y - 3.4f * s, 4.6f * s, ink, 0), p.t.disc(x + 5.2f * s, y - 0.8f * s, 3.0f * s, ink, 0), box(-4, -2, 5.4f, 2, ink);
+        line(-3.6f, 4.2f, -5, 7.6f, 1.5f), line(0.8f, 4.2f, -0.6f, 7.6f, 1.5f), line(5.2f, 4.2f, 3.8f, 7.6f, 1.5f);
+        break;
     case Sign::Eye:                                             // field glasses
         p.t.disc(x - 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x - 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0);
         box(-6.4f, -6.6f, -2.4f, 0, ink), box(2.4f, -6.6f, 6.4f, 0, ink), box(-2.6f, -3.4f, 2.6f, -1, ink);
@@ -184,6 +188,7 @@ void Ui::hudViews(Paint& p, app::Game& g) {
     std::vector<Button> all;
     if (papers_) {
         if (aloft_) all.push_back({Sign::Lorry, "", "Supply on the map", "view:supply", "", "", SDLK_F6, true, g.supplyShown, {}});
+        if (aloft_ && g.war && g.war->season) all.push_back({Sign::Cloud, "", "The ground today: firm, soft, mud, frozen, snow", "view:ground", "", "", SDLK_F5, true, g.groundShown, {}});
         if (aloft_) all.push_back({Sign::Lands, "", "Colour the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
         all.push_back({Sign::Arrow, "", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }

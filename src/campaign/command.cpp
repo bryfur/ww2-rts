@@ -20,6 +20,7 @@ void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
 }
 
 void Campaign::command() {
+    roadsAt_ = -1;
     auto deliver = [&] {
         for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
@@ -751,6 +752,10 @@ void Campaign::drill(int i) {
     const Type& t = types[size_t(u.type)];
     if (u.state == State::Withdrawing || u.state == State::Routed) { u.assault = -1; if (u.path.empty() && u.next < 0 && hostileNear(u.cell, u.nation)) { if (int c = breakout(u); c >= 0 && u.cut == 0) route(u, c, true), u.path.resize(std::min<size_t>(u.path.size(), u.path.size())); } return; }
     if (t.kind == Type::Fortress) return;
+    // The army of a land that has declared no war itself guards what is its own: whoever attacks from there is its power.
+    if (u.mission != Mission::Withdraw && u.nextTarget < 0 && keeper(u.nation)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
+
+    if (mindsBread(i)) return;                                  // in the desert, before anything else: depots.cpp
 
     // Cut off: hold a town with stores in it, or try to get out.
     const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;

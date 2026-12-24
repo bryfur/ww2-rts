@@ -14,7 +14,7 @@ a.add_argument("--line", type=float, default=0, help="megabits a second")
 a = a.parse_args()
 page = root / ("out/play" if a.kept else "out/web")
 if a.kept: root = page
-PIECES = {"europe.map", "europe8.map", "europe.net", "world.globe", "models.pack", "europe.sky.parts"}            # read by ranges; the other files of the map go to the browser whole
+PIECES = {"europe.map", "south.map", "europe8.map", "europe.net", "world.globe", "models.pack", "europe.sky.parts"}            # read by ranges; the other files of the map go to the browser whole
 WHOLE = {"europe.squares", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin"}
 
 lock, free, spent, packed = threading.Lock(), 0.0, collections.Counter(), {}
@@ -26,7 +26,7 @@ def pack(f):
 
 # The map's folder may hold less/, made by tools/webgpu/less: the same tables in fewer bytes. What is there goes in place of the great ones,
 # unless the map is newer.
-LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "europe.net.index.less": "europe.net"}
+LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "south.map.index.less": "south.map", "europe.net.index.less": "europe.net"}
 def on_map(name):
     if name not in LESS: return a.map / name
     f, of = a.map / "less" / name, a.map / LESS[name]

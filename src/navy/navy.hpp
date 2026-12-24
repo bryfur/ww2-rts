@@ -348,6 +348,8 @@ struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = f
 class Navy {
 public:
     std::shared_ptr<const Book> book;
+    std::shared_ptr<const map::Weather> sky;                    // of the war it belongs to: Campaign::weather() sets it. Without one the book's
+    const map::Weather* weather() const { return sky ? sky.get() : book->weather.get(); }
     std::vector<Ship> ships;
     std::vector<Squadron> squadrons;
     std::vector<Battery> batteries;
@@ -453,6 +455,7 @@ public:
     // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
     Passage_ considerVoyage(const Lift& l, const Shore& s, const Passage_* like = nullptr) const;       // like: one asked just before; the same harbours, the same way and risk
     void risk(const Lift& l, Passage_& r, const Shore& s) const;
+    double ruled(uint8_t nation, Point p, const Shore& s) const;
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
     enum class Halt : uint8_t { None, Ended, Turned, Late };   // there was no voyage; given up at once; the ships turn back, and `landed` tells of it; they are landing or on the way back already

@@ -237,6 +237,8 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     openNet(name + ".net");
+    const calendar::Date d = calendar::dateOf(linesOf);
+    quarter_ = uint8_t(std::clamp((d.year - 1933) * 4 + (d.month - 1) / 3 + 1, 1, 254));                 // the roads made in the war are there from their quarter on
     openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) { const size_t i = b.note.rfind("rom 19"); return i != std::string::npos && calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1) > linesOf; });       // laid out in the war itself
     for (auto& r : rowsOf("data/world/ports.tsv")) {
@@ -747,6 +749,7 @@ std::shared_ptr<const Chunk> World::chunk(int level, int64_t x, int64_t y) const
     const double side = tileSize(level);
     if (!decodeChunk(bytes, e->size, e->raw, kX0 + double(x) * side, kY0 + double(y) * side, *c)) return none;
     for (auto& l : c->lines) if (l.kind == Road && l.cls == uint8_t(RoadClass::Highway)) l.opened = l.town, l.town = 0;
+    else if (l.kind == Road && l.town > 7) l.opened = uint8_t((l.town >> 3) + 20), l.town &= 7;          // a road made in the war, on a further chart: quarters after the last of 1937
     for (auto& o : c->crossings) if (o.cls == uint8_t(RoadClass::Highway) && o.kind != CrossingKind::RailBridge) {
         double best = 40;
         for (auto& l : c->lines) if (l.kind == Road && l.cls == uint8_t(RoadClass::Highway)) if (const double d = distance(l, o.x, o.y); d < best) best = d, o.opened = l.opened;

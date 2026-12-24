@@ -845,6 +845,70 @@ void routes() {
     say("%.0f km raised to main or secondary road, %.0f km of express road no route needs removed", up / 1000, down / 1000);
 }
 
+// The great roads of the time on a further chart (data/world/roads.tsv): each is followed on today's roads from place to place, by the old way through the towns where there is one, and becomes a
+// main road of the surface the table gives. One that was opened in the war says in which quarter.
+std::vector<uint8_t> great, opens;                              // by edge: 0 none, 1 track, 2 gravel, 3 metalled; 0 always there, else quarters after the last of 1937
+void greatRoads(const char* path) {
+    great.assign(edges.size(), 0), opens.assign(edges.size(), 0);
+    std::ifstream f(path);
+    Grid g(400, [](const W& w) { return road(w) && w.cls <= osm::Street; });
+    Search s;
+    std::vector<std::string> head;
+    double km = 0;
+    for (std::string l; std::getline(f, l);) {
+        if (l.empty() || l[0] == '#') continue;
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (head.empty()) { head = c; continue; }
+        c.resize(head.size());
+        auto at = [&](const char* name) { return c[size_t(std::find(head.begin(), head.end(), name) - head.begin())]; };
+        const std::string surface = at("surface"), opened = at("opened");
+        int year = 0, month = 1;
+        std::sscanf(opened.c_str(), "%d-%d", &year, &month);
+        const uint8_t kind = surface == "metalled" ? 3 : surface == "gravel" ? 2 : 1, from = year < 1938 ? uint8_t(0) : uint8_t(std::clamp((year - 1938) * 4 + (month - 1) / 3 + 1, 1, 31));
+        std::istringstream points(at("points"));
+        uint32_t last = ~0u;
+        double lx = 0, ly = 0, found = 0, crow = 0;
+        for (std::string one; std::getline(points, one, ';');) {
+            double lon, lat, x, y, best = 90000;
+            if (std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) != 2) continue;
+            map::project(lon, lat, x, y);
+            if (std::fabs(x) > 4.09e6 || y < map::kY0 || y > map::kY0 + map::kRoot) break;
+            uint32_t v = ~0u;
+            g.near(x * 10, y * 10, 90000, [&](uint32_t w, uint32_t i) {
+                double p, q, e = nearest(x * 10, y * 10, P(w, i), P(w, i + 1), p, q);
+                if (e >= best) return;
+                for (uint32_t j : {i, i + 1}) if (uint32_t k = vert[refs[ways[w].ref + j]]) { best = e, v = k - 1; break; }
+            });
+            if (v != ~0u && last != ~0u && v != last) {
+                const double far = std::hypot(x - lx, y - ly);
+                crow += far;
+                s.clear(), s.add(last, 0, ~0u);
+                bool there = false;
+                s.run([&](uint32_t e) {
+                          static const float t[] = {3, 1.05f, 1, 1.05f, 1.2f, 1.7f, 1.7f, 4};
+                          if (edges[e].way == kJoin) return edges[e].len;
+                          const W& w = ways[edges[e].way];
+                          return edges[e].len * (great[e] ? 0.8f : t[cls[e]]) * (w.hint & (Separated | ByName | Fast) ? 1.7f : 1.0f);
+                      },
+                      [&](uint32_t u, float d) { return u == v ? (there = true, 2) : d > far * 3.5 + 60000 ? 2 : 0; });
+                if (there) for (uint32_t u = v; u != last && s.from(u) != ~0u;) {
+                    const uint32_t e = s.from(u);
+                    if (edges[e].way != kJoin) {
+                        if (!great[e] || opens[e] > from) opens[e] = from;
+                        great[e] = std::max(great[e], kind), cls[e] = osm::Primary, found += edges[e].len / 1000;
+                    }
+                    u = edges[e].a == u ? edges[e].b : edges[e].a;
+                } else say("  %s: no way to %s", at("id").c_str(), one.c_str());
+            }
+            if (v != ~0u) last = v, lx = x, ly = y;
+        }
+        if (crow > 0) say("  %-20s %5.0f km, %.2f of the crow's", at("id").c_str(), found, found * 1000 / crow);
+        km += found;
+    }
+    say("%.0f km of great roads", km);
+}
+
 // Great rivers whose bridges of 1939 are known: every other road bridge goes (data/map/bridges_1939.tsv).
 void bridges(const std::string& path) {
     struct River { std::vector<uint32_t> names; double w, s, e, n; std::vector<std::array<double, 3>> stood; std::vector<std::string> called; std::vector<std::vector<Vec>> found; std::vector<Vec> gone; };
@@ -1129,7 +1193,7 @@ void roads(const char* motorways) {
         if (off[e] || edges[e].way == kJoin) { ++e; continue; }
         const W& w = ways[edges[e].way];
         size_t f = e + 1;
-        while (f < cuts[part + 1] && edges[f].way == edges[e].way && !off[f] && cls[f] == cls[e] && quiet[f] == quiet[e]) ++f;
+        while (f < cuts[part + 1] && edges[f].way == edges[e].way && !off[f] && cls[f] == cls[e] && quiet[f] == quiet[e] && (great.empty() || (great[f] == great[e] && opens[f] == opens[e]))) ++f;
         Line l;
         l.kind = map::Road;
         for (uint32_t i = edges[e].from; i <= edges[f - 1].to; ++i) { Pt p = P(edges[e].way, i); double x = p.x / 10.0, y = p.y / 10.0; if (!l.size() || l.xy[l.xy.size() - 2] != x || l.xy.back() != y) l.xy.push_back(x), l.xy.push_back(y); }
@@ -1137,6 +1201,7 @@ void roads(const char* motorways) {
         for (size_t k = e; k < f; ++k) len += edges[k].len;
         size_t mid = l.size() / 2;
         uint8_t c0 = cls[e], still = quiet[e];
+        const uint8_t big = great.empty() ? uint8_t(0) : great[e], from = big ? opens[e] : uint8_t(0);
         e = f;
         if (l.size() < 2) continue;
         double mx = l.xy[2 * mid], my = l.xy[2 * mid + 1], in = inPlace(mx, my);
@@ -1146,6 +1211,7 @@ void roads(const char* motorways) {
         uint8_t reg = region[ownerAt(mx, my)];
         if (still && reg != West) c = RoadClass::Minor;         // outside the west few such roads were built up by 1939
         l.cls = uint8_t(c), l.surface = uint8_t(surfaceOf(reg, c, w.flags, city));
+        if (big && !city) l.surface = uint8_t(big == 3 ? (reg == South ? map::Surface::Macadam : map::Surface::Asphalt) : big == 2 ? map::Surface::Macadam : map::Surface::Dirt);
         static const float widths[] = {24, 6, 5, 3.8f, 4.5f, 2.6f};          // carriageway, metres: usual sizes, ours
         l.width = widths[int(c)] + (c == RoadClass::Main && reg != West ? -0.5f : 0) + (city && c <= RoadClass::Street && c != RoadClass::Highway ? 2.0f : 0);
         if (w.flags & osm::Bridge) l.flags |= map::kBridge;
@@ -1157,6 +1223,7 @@ void roads(const char* motorways) {
         if (reg == East || reg == North) odds /= 4;
         if (reg == South) odds /= 2;
         if (in >= 1 && (h < odds || w.flags & osm::TreeLined)) l.flags |= map::kAvenue;
+        l.town = uint8_t(l.town | from << 3);                   // World::chunk() takes it apart
         thin(l, c == RoadClass::Track ? 3 : 1.5);
         here[int(c)] += len / 1000;
         made[slot].push_back(std::move(l));
@@ -1731,6 +1798,7 @@ int main(int argc, char** argv) {
     mend();
     look("mended");
     routes();
+    if (chart) greatRoads("data/world/roads.tsv");
     look("routes");
     mend();
     sweep();

@@ -439,6 +439,8 @@ void World::openSouth(const std::string& dir) {
         }
         end();
     };
+    for (auto& r : rowsOf("data/world/newer_lakes.tsv")) if (const std::string& way = r["river"]; way.size() > 2)      // the river through a lake that is not there yet
+        within(pointsOf(way.substr(way.find(' ') + 1)), [&](const std::vector<int32_t>& pts) { addLine(River, uint8_t(std::atoi(way.c_str())), pts, 0, 0); });
     for (auto& r : rowsOf("data/world/rail.tsv")) {
         if (const int year = std::atoi(r["opened"].c_str()); year > 1939) continue;
         const bool narrow = std::atoi(r["gauge_mm"].c_str()) < 1300;

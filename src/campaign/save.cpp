@@ -502,7 +502,7 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 26;
         a.number(mark);
         a.list(dumps, [&](Dump& d) { all(d.cell, d.nation, d.tons, d.since); if (d.cell < 0 || size_t(d.cell) >= ground->size() || d.nation >= kNations || d.tons < 0) a.ok = false, d = {}; });
-        a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (w.first < 0 || size_t(w.first) >= units.size()) a.ok = false, w = {}; });
+        a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (size_t(w.first < 0 ? -1 - w.first : w.first) >= units.size()) a.ok = false, w = {}; });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

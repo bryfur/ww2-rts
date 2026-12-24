@@ -204,7 +204,8 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
     out/squares --data O ; tools/webgpu/less O                         # last
     out/test_south O                                              # every town whose it is, the wells, the harbours, and ships only where there is sea
 
-The cover is that of 2021: Lake Nasser, the fields of the great pumps and the Cairo of today are in it. For that of 1939 the first line is needed again.
+The cover is that of 2021: the fields of the great pumps and the Cairo of today are in it. Lakes filled after 1939 (Nasser, Toshka, Tharthar and nine more) are taken out as a tile is read, by boxes: `data/world/newer_lakes.tsv`,
+`World::decode`; the ground there lies as flat as the lake did. After a change of that table `out/squares` again. For that of 1939 the first line is needed again.
 
 ## Sources
 

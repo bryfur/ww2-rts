@@ -37,6 +37,19 @@ int main(int argc, char** argv) {
     struct { const char* what; double lon, lat; const char* owner; } spots[] = {{"Tobruk", 23.95, 31.9, "Libya"}, {"Tripoli", 13.18, 32.7, "Libya"}, {"Siwa", 25.5, 29.2, "Egypt"}, {"El Alamein", 28.9, 30.7, "Egypt"}, {"Cairo", 31.2, 29.9, "Egypt"},
         {"Beersheba", 34.8, 31.25, "Palestine"}, {"Amman", 35.9, 31.95, "Transjordan"}, {"Basra", 47.6, 30.5, "Iraq"}, {"Riyadh", 46.7, 24.6, "Saudi Arabia"}, {"Damascus", 36.4, 33.6, "Syria"}, {"Ahvaz", 48.8, 31.4, "Iran"}};
     for (auto& s : spots) { const int c = at(s.lon, s.lat); check(c >= 0 && g->land[size_t(c)] && int(g->home[size_t(c)]) == id(s.owner), std::string(s.what) + " is " + s.owner + "'s"); }
+    {   // data/world/newer_lakes.tsv: where Lake Nasser lies today stands no water, and the lakes of 1939 are there
+        auto water = [&](double lon, double lat) {
+            double x, y;
+            map::project(lon, lat, x, y);
+            auto tile = std::make_unique<map::Tile>();
+            const double side = map::kRoot / 512;
+            const int tx = int((x - map::kX0) / side), ty = int((y - map::kY0) / side), cx = int((x - map::kX0 - tx * side) / side * 256), cy = int((y - map::kY0 - ty * side) / side * 256);
+            world.bare(9, uint32_t(tx), uint32_t(ty), *tile);
+            return (tile->cover[(size_t(cy + 1) * map::kCoverN + size_t(cx + 1)) * 2] & 15) == map::Water;
+        };
+        check(!water(32.75, 22.65) && !water(32.85, 23.2) && !water(43.25, 34.0) && !water(43.65, 32.75), "Lake Nasser, Tharthar and Razazah are not there yet");
+        check(water(30.6, 29.46) && water(43.45, 33.28) && water(35.45, 31.5) && water(35.59, 32.8), "Lake Qarun, Lake Habbaniya, the Dead Sea and the Sea of Galilee are");
+    }
     const int coast = at(21.0, 32.55), deep = at(24.0, 27.5);
     check(coast >= 0 && g->dry[size_t(coast)] < 40, "by the coast there is water");
     check(deep >= 0 && g->dry[size_t(deep)] > 100 && g->road[size_t(deep)] < 30, "in the sand sea there is none, and no road");

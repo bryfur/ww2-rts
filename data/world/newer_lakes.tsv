@@ -1,16 +1,17 @@
 # Lakes that men made after 1939 in the land south of 34 N, taken out of the map when a tile is read (World::decode): water in the box becomes bare ground at the height of the lake's surface. The rivers through them are lines of
 # their own and stay. In Europe tools/map/reservoirs.py does it when the map is built. The ground under the water is not known here: the valley is flat where the lake lies today.
 # filled: the year in which it began to fill. Boxes are ours, drawn round today's water so that no lake of 1939 lies in one: Lake Qarun, Lake Habbaniya, the Dead Sea and the marshes of the Euphrates stay.
-name	west	south	east	north	filled	source
-Lake Nasser, Lake Nubia and the lakes of Toshka	29.60	20.70	33.30	23.99	1964	ne_10m_lakes (1970: full); enwiki: Lake Nasser, Toshka Lakes
-Wadi el-Rayan	30.20	29.05	30.62	29.33	1973	enwiki: Wadi El Rayan
-Lake Tharthar	42.90	33.50	43.70	34.45	1956	enwiki: Lake Tharthar
-Lake Razazah	43.35	32.45	44.00	33.12	1969	memory. A salt marsh, Abu Dibbis, lay in the hollow before
-Dez	48.35	32.55	48.80	33.00	1963	enwiki: Dez Dam
-Karkheh	47.85	32.35	48.35	32.90	2001	enwiki: Karkheh Dam
-Lakes of the Karun	48.90	31.90	50.20	32.35	1976	memory
-Zayandeh Rud	50.40	32.60	50.85	32.80	1970	memory
-Al Massira	-7.75	32.35	-7.40	32.62	1979	memory
-Bin el Ouidane	-6.55	32.00	-6.20	32.20	1953	memory
-El Mansour Eddahbi	-6.90	30.80	-6.60	31.00	1972	memory
-Hassan Addakhil	-4.55	31.95	-4.40	32.10	1971	memory
+# river: the river through it, where the lines of the map leave it out as long as the lake is there: rank and points.
+name	west	south	east	north	filled	source	river
+Lake Nasser, Lake Nubia and the lakes of Toshka	29.60	20.70	33.30	23.99	1964	ne_10m_lakes (1970: full); enwiki: Lake Nasser, Toshka Lakes	1 31.091 21.609;31.176 21.673;31.201 21.767;31.247 21.821;31.295 21.850;31.343 21.923;31.375 22.075;31.419 22.150;31.757 22.429;31.861 22.474;31.914 22.602;31.994 22.682;32.074 22.726;32.185 22.751;32.253 22.710;32.292 22.634;32.373 22.620;32.394 22.627;32.454 22.709;32.571 22.772;32.592 22.910;32.668 22.972;32.705 23.056;32.801 23.197;32.841 23.205;32.943 23.307;32.939 23.362;32.899 23.426;32.894 23.492;32.856 23.539;32.873 23.632;32.918 23.749;32.919 23.785;32.863 23.894;32.879 23.988
+Wadi el-Rayan	30.20	29.05	30.62	29.33	1973	enwiki: Wadi El Rayan	
+Lake Tharthar	42.90	33.50	43.70	34.45	1956	enwiki: Lake Tharthar	
+Lake Razazah	43.35	32.45	44.00	33.12	1969	memory. A salt marsh, Abu Dibbis, lay in the hollow before	
+Dez	48.35	32.55	48.80	33.00	1963	enwiki: Dez Dam	
+Karkheh	47.85	32.35	48.35	32.90	2001	enwiki: Karkheh Dam	
+Lakes of the Karun	48.90	31.90	50.20	32.35	1976	memory	
+Zayandeh Rud	50.40	32.60	50.85	32.80	1970	memory	
+Al Massira	-7.75	32.35	-7.40	32.62	1979	memory	
+Bin el Ouidane	-6.55	32.00	-6.20	32.20	1953	memory	
+El Mansour Eddahbi	-6.90	30.80	-6.60	31.00	1972	memory	
+Hassan Addakhil	-4.55	31.95	-4.40	32.10	1971	memory	

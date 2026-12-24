@@ -180,12 +180,15 @@ bool Campaign::mindsBread(int i) {
     if (b.hours < Bread::kEver && b.back >= 0 && b.back != u.cell && !besieged_) {
         const std::string back = place(b.back);
         if (b.hours < b.way + kTurns) {
-            say(Event::FallsBack, u.nation, u.cell, u.nation == player ? 2 : 1, u.name + " goes back to " + back + ": " + (b.hours < 24 ? "it has no bread left" : "its bread lasts for " + days(b.hours)) + ", and the way takes " + days(b.way), true).unit = i;
+            // Once: whoever goes back by stages does not say it at each of them.
+            const bool said = std::any_of(warned.begin(), warned.end(), [&](auto& w) { return w.first == -1 - i && w.second > hour - 2 * kWarns; });
+            if (!said) std::erase_if(warned, [&](auto& w) { return w.first == -1 - i || w.second <= hour - 2 * kWarns; }), warned.push_back({-1 - i, hour});
+            if (!said) say(Event::FallsBack, u.nation, u.cell, u.nation == player ? 2 : 1, u.name + " goes back to " + back + ": " + (b.hours < 24 ? "it has no bread left" : "its bread lasts for " + days(b.hours)) + ", and the way takes " + days(b.way), true).unit = i;
             u.assault = -1, u.path.clear(), u.told = false, u.detached = std::max(u.detached, hour + kRests), u.reason = Reason::NoSupply;
             send(u, Mission::Withdraw, b.back, 0);
             return true;
         }
-        if (b.hours < b.way + kWarns && u.nation == player && std::none_of(warned.begin(), warned.end(), [&](auto& w) { return w.second > hour - kWarns && (w.first == i || (units[size_t(w.first)].hq == u.hq && g.apart(units[size_t(w.first)].cell, u.cell) <= 10)); })) {
+        if (b.hours < b.way + kWarns && u.nation == player && std::none_of(warned.begin(), warned.end(), [&](auto& w) { return w.second > hour - kWarns && (w.first == i || (w.first >= 0 && units[size_t(w.first)].hq == u.hq && g.apart(units[size_t(w.first)].cell, u.cell) <= 10)); })) {
             std::erase_if(warned, [&](auto& w) { return w.first == i || w.second <= hour - kWarns; }), warned.push_back({i, hour});
             const auto stay = calendar::words((hour + std::max(0, b.hours - b.way)) / 24);
             say(Event::Stuck, u.nation, u.cell, 2, u.name + " can stay " + at_(place(u.cell)) + " until " + stay.substr(0, stay.rfind(' ')) + ". Then it must be on the way to " + back + ", or it is lost", true).unit = i;

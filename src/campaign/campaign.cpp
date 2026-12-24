@@ -471,6 +471,7 @@ void Campaign::rest() {
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
+            else if (FarHost* h = arrays && ground->sheet(u.cell) ? const_cast<FarHost*>(farHost(u.nation)) : nullptr) n = std::max(0, std::min(n, h->calls)), h->calls -= n;       // orbat.cpp
             else if (Split::Chest* q = splits.empty() ? nullptr : chestOf(u.nation)) n = std::max(0, std::min(n, q->men)), q->men -= n;
             if (n > 0) u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(u.experience, kGreen)) * n) / (u.men + n));
             u.men += n;

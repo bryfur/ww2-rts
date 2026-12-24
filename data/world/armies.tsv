@@ -1,7 +1,7 @@
 # Which table says how the armies of Asia's chart stand when a war comes to it (Campaign::wake): the last of these days that has passed, or the first. Read by src/campaign/orbat.cpp.
+# The divisions that only the next table has come between the two days, one after the other, as long as there are men for them (Campaign::musters). units_1940-12-09.tsv has only Africa.
 day	units
 1936-01-01	units_1936-01-01.tsv
 1937-07-07	units_1937-07-07.tsv
 1939-09-01	units_1939-09-01.tsv
-1940-12-09	units_1940-12-09.tsv
 1941-12-07	units_1941-12-07.tsv

@@ -1785,6 +1785,7 @@ public:
     std::vector<FarPush> farPushes;
     std::vector<FarWord> farWords;                              // saved with them; only of whoever has said something
     void farTold(uint8_t by, const std::string& what, int much, int until);       // "strikes", "called", "halt", "oil"; the later word counts
+    int strikes(uint8_t by) const { const FarWord& w = farWord(by); return hour / 24 < w.halts ? 0 : hour / 24 < w.strikesTo ? w.strikes : 100; }       // per cent of the attacks its staffs would make
     const FarWord& farWord(uint8_t by) const { static const FarWord none; for (auto& w : farWords) if (w.by == by) return w; return none; }
     void farWar();                                              // a week of them
     void farAhead(int weeks);                                   // tests and pictures
@@ -1921,6 +1922,8 @@ private:
     void holds(Hq& q);
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp
+    int nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const;       // the square next to that one on its own or a friend's land where fewer than three divisions stand, -1
+    void musters();                                             // orbat.cpp, once a week: men called up fill the depots, and divisions that a later table has come out of them
     void takeField(), spread(int piece = -1, uint8_t from = 0), gather();                       // orbat.cpp: the armies of `arrays` on their squares; the account's land on the squares, and back
     void fitTo(const std::shared_ptr<const Ground>& on);        // every list by the square, the town and the zone as long as that ground has them; between two hours, and rebuild() after it
     void rebuild();

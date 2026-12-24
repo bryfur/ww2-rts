@@ -119,13 +119,19 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     if (slow) { for (int h = 0; h < days * 24; ++h) alone.step(), c.step(); for (Campaign* w : {&alone, &c}) { printf("%s\n", w == &c ? "awake" : "alone"); watch(true, 1000); for (int h = 0; h < 48; ++h) w->step(); watch(false); } return failures; }
     double took[2] = {};
     for (int h = 0; h < days * 24; ++h) {
-        for (Campaign* w : {&alone, &c}) { const auto t = std::chrono::steady_clock::now(); w->step(), took[w == &c] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
+        for (Campaign* w : {&alone, &c}) if (w == &c || days <= 14) { const auto t = std::chrono::steady_clock::now(); w->step(), took[w == &c] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
         if (h == days * 12) { Campaign b = c; const auto bytes = c.save(); check(b.load(bytes) && b.save() == bytes, "half way it is saved, and read again whole", double(bytes.size())); c = b; }
     }
     printf("      an hour of it: %.1f ms, and %.1f ms with that chart asleep\n", took[1] / std::max(1, days * 24) * 1000, took[0] / std::max(1, days * 24) * 1000);
     int lines = 0;
     for (; seen < c.events.size(); ++seen) if (const Event& e = c.events[seen]; e.nation >= kFar && lines++ < 60) printf("      %s\n", e.text.c_str());
     told(), picture();
+    // Who thinks of an attack, and what weighs for and against it: tenths of points.
+    for (int n = kFar; n < c.here(); ++n) for (int o = kFar; o < c.here(); ++o) if (c.enemies(uint8_t(n), uint8_t(o))) if (const auto q = c.offensive(uint8_t(n), uint8_t(o))) {
+        const states::Urge& u = q.u;
+        printf("      %-18s on %-18s near %-14s all %4d a week %4.1f %%: aim %d want %d chance %d unready %d burden %d time %d ground %d fear %d; odds %d ready %d fed %d stormed %d elsewhere %d bare %d needs %d lasts %d works %d\n", c.nations[size_t(n)].name.c_str(), c.nations[size_t(o)].name.c_str(), c.place(q.s.place).c_str(), u.all(), c.cabinets.states.chance(u.all()) / 1e4,
+               u.aim, u.want, u.chance, u.unready, u.burden, u.time, u.ground, u.fear, q.p.odds, q.p.ready, q.p.fed, q.p.stormed, q.p.elsewhere, q.p.bare, q.p.needs, q.p.lasts, q.s.works);
+    }
     return failures;
 }
 int real(int argc, char** argv, map::World&, const std::shared_ptr<Ground>& europe, int days, uint64_t seed) {

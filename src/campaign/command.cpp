@@ -935,7 +935,7 @@ void Campaign::drill(int i) {
             float odds = with / std::max(1.0f, worth(u.nation, c));
             // Supporting aircraft count, and a town is not stormed when it can be starved.
             if (int s = side(u.nation); s >= 0) odds *= 1 + float(zones_[size_t(zoneOf(c))].support[s]) / 150;
-            float need = float(nation.boldness) / 100;
+            float need = float(nation.boldness) / 100 * (ground->sheet(u.cell) ? 100 / float(std::clamp(strikes(u.nation), 10, 200)) : 1);
             if (attacking && ((u.goes && u.nation == player) || ordered(staff))) need = std::min(need, float(kSigned) / 100);        // he has seen the odds, and has said go
             need *= man;
             if (climber && Land(g.land[size_t(c)]) == Land::Mountain) need *= 0.88f;

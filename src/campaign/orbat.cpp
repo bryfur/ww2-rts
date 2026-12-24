@@ -107,6 +107,19 @@ void Campaign::gather() {
     for (size_t k = 0; k < held.size(); ++k) for (auto& [who, n] : held[k]) if (n && who != farHolds[k] && n * 5 > all[k] * 3) farHolds[k] = who;
 }
 
+int Campaign::nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const {
+    const Ground& g = *ground;
+    int best = -1;
+    double far = 1e18;
+    for (int ring = 0; ring < 40 && best < 0; ++ring) for (int dy = -ring; dy <= ring; ++dy) for (int dx = -ring; dx <= ring; ++dx) if (std::max(std::abs(dx), std::abs(dy)) == ring) {
+        const int x = g.x(cell) + dx, y = g.y(cell) + dy;
+        if (x < 0 || x >= g.w || y < g.sheets[1].row || y >= g.h) continue;
+        const int q = y * g.w + x;
+        if (g.land[size_t(q)] && passes(nation, owner[size_t(q)]) && crowd[size_t(q)] < 3) if (const double m = std::hypot(dx, dy); m < far) far = m, best = q;
+    }
+    return best;
+}
+
 void Campaign::takeField() {
     if (!awake() || !arrays || arrays->days.empty()) return;
     const Ground& g = *ground;
@@ -122,15 +135,7 @@ void Campaign::takeField() {
     }
     for (Unit u : d->units) {
         if (nations[u.nation].name.empty() || nations[u.nation].fallen) continue;
-        // The nearest square with room that is its own or a friend's: the front may have moved since the table's day.
-        int best = -1;
-        double far = 1e18;
-        for (int ring = 0; ring < 40 && best < 0; ++ring) for (int dy = -ring; dy <= ring; ++dy) for (int dx = -ring; dx <= ring; ++dx) if (std::max(std::abs(dx), std::abs(dy)) == ring) {
-            const int x = g.x(u.cell) + dx, y = g.y(u.cell) + dy;
-            if (x < 0 || x >= g.w || y < g.sheets[1].row || y >= g.h) continue;
-            const int q = y * g.w + x;
-            if (g.land[size_t(q)] && passes(u.nation, owner[size_t(q)]) && crowd[size_t(q)] < 3) if (const double m = std::hypot(dx, dy); m < far) far = m, best = q;
-        }
+        const int best = nearestRoom(u.cell, u.nation, crowd);  // the front may have moved since the table's day
         if (best < 0) continue;
         ++crowd[size_t(best)];
         u.cell = u.target = best;
@@ -143,6 +148,53 @@ void Campaign::takeField() {
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
         nations[u.nation].start += std::max(u.men, u.start);
         units.push_back(std::move(u));
+    }
+    for (auto& k : known) if (!k.empty()) k.resize(units.size());
+}
+
+void Campaign::musters() {
+    if (!awake() || !arrays) return;
+    const int day = hour / 24;
+    for (FarHost& h : farHosts) if (const Afield::Way* w = wayOf(h.nation); w && nations[h.nation].foes && !nations[h.nation].fallen) {
+        const FarWord& word = farWord(h.nation);
+        const int called = day < word.calledTo ? word.called : 100;       // per cent
+        const int64_t room = std::max<int64_t>(0, w->most - h.men - h.calls);       // the fewer it lacks of all it can ever have there, the fewer come
+        h.calls += int32_t(std::min<int64_t>(room, int64_t(w->grows) * called / 100 / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000));
+    }
+    std::vector<int> crowd;
+    std::map<std::string, int> there;
+    for (size_t k = 1; k < arrays->days.size(); ++k) {
+        const Arrays::Day &last = arrays->days[k - 1], &next = arrays->days[k];
+        if (day <= last.day) break;
+        if (k + 1 < arrays->days.size() && arrays->days[k + 1].day <= day) continue;       // a later table says who of these there still is
+        std::set<std::string> old;
+        for (auto& u : last.units) old.insert(u.id);
+        std::map<uint8_t, int> count, at_;                      // of each country: how many come between the two days, and the how manieth this one is
+        for (auto& u : next.units) if (!old.count(u.id)) ++count[u.nation];
+        for (Unit u : next.units) if (!old.count(u.id)) {
+            const int due = last.day + (next.day - last.day) * ++at_[u.nation] / count[u.nation];
+            if (day < due) continue;
+            if (there.empty()) { for (size_t i = 0; i < units.size(); ++i) there[units[i].id] = int(i); crowd.assign(ground->size(), 0); for (auto& o : units) if (o.inField()) ++crowd[size_t(o.cell)]; }
+            if (there.count(u.id)) continue;
+            FarHost* h = nullptr;
+            for (FarHost& q : farHosts) if (q.nation == u.nation) h = &q;
+            if (!h || nations[u.nation].fallen || h->calls < u.men) continue;      // it comes as soon as there are men for it
+            const int cell = nearestRoom(u.cell, u.nation, crowd);
+            if (cell < 0) continue;
+            h->calls -= u.men, ++crowd[size_t(cell)];
+            const std::string staff = u.hq >= 0 ? next.hqs[size_t(u.hq)].id : "";
+            u.hq = -1;
+            double far = 1e18;
+            for (size_t q = 0; q < hqs.size(); ++q) if (const Hq& o = hqs[q]; o.nation == u.nation && o.level <= 2 && o.cell >= 0) {       // its own, or the nearest
+                if (o.id == staff) { u.hq = int16_t(q); break; }
+                if (const double m = ground->metres(o.cell, cell); m < far) far = m, u.hq = int16_t(q);
+            }
+            u.cell = u.target = cell, u.dug = 0, u.ready = 0, u.state = State::Ready, u.experience = int16_t(u.experience * 3 / 4);      // green men, and officers out of older ones
+            nations[u.nation].start += u.men;
+            there[u.id] = int(units.size());
+            enlist(std::move(u));
+            say(Event::Note, units.back().nation, cell, 0, nations[units.back().nation].name + " has a new division: " + units.back().name).unit = int(units.size()) - 1;
+        }
     }
 }
 }  // namespace campaign

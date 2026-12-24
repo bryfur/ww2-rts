@@ -250,18 +250,20 @@ void Campaign::farWar() {
     if (awake()) for (FarHost& h : farHosts) {                  // whoever stands on the squares is counted there
         int64_t men = 0;
         for (auto& u : units) if (u.nation == h.nation && !u.gone_() && ground->sheet(u.cell)) men += u.men;
-        if (men) h.men = int32_t(std::min<int64_t>(men, 1 << 30)), h.calls = 0;
+        if (men) h.men = int32_t(std::min<int64_t>(men, 1 << 30));
     }
+    if (awake()) musters();
     struct Force { int64_t whole = 0, free = 0, tons = 0, men = 0, holds = 0; const Afield::Way* way = nullptr; int strikes = 100; bool halts = false; };
     std::map<uint8_t, Force> force;
     for (FarHost& h : farHosts) if (const Afield::Way* w = std::find(all.begin(), all.end(), h.nation) != all.end() ? wayOf(h.nation) : nullptr) {
         const uint8_t n = h.nation;
+        const bool counted = awake() && arrays && std::any_of(units.begin(), units.end(), [&](auto& u) { return u.nation == h.nation && !u.gone_() && ground->sheet(u.cell); });       // his men come to him by musters()
         const FarWord& word = farWord(n);
         const int called = day < word.calledTo ? word.called : 100;       // per cent
         const int come = std::min(h.calls, w->called / 8 + 1);      // within eight weeks
-        h.men += int32_t(int64_t(come) * called / 100), h.calls -= come * std::min(called, 100) / 100;       // who is not called now can be called later
+        if (!counted) h.men += int32_t(int64_t(come) * called / 100), h.calls -= come * std::min(called, 100) / 100;       // who is not called now can be called later
         const int64_t room = std::max<int64_t>(0, w->most - h.men);
-        h.men += int32_t(std::min<int64_t>(room, int64_t(w->grows) * called / 100 / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000 + h.owed / 8)), h.owed -= int32_t(h.owed / 8);
+        if (!counted) h.men += int32_t(std::min<int64_t>(room, int64_t(w->grows) * called / 100 / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000 + h.owed / 8)), h.owed -= int32_t(h.owed / 8);
         Force f;
         f.way = w, f.strikes = day < word.strikesTo ? word.strikes : 100, f.halts = day < word.halts, f.whole = int64_t(h.men) * w->worth / 100;
         int64_t holds = 0, watch = 0;

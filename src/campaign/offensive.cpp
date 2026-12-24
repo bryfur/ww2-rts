@@ -251,6 +251,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, Nations with, int as
         std::tie(q.bare, p.strips) = cost(n, s.place, double(s.meets) / kMass);           // what it would lay bare elsewhere: supreme.cpp
         q.around = round.foe == s.foe && round.neutrals && round.around > s.odds;
         p.u = st.offensive(q);
+        if (const int k = strikes(n); k != 100 && ground->sheet(s.place)) p.u.want += k ? p.u.all() > 0 ? p.u.all() * (std::min(k, 200) - 100) / 100 : 0 : -5000;       // what the capital has said of attacks there
         if (!best || p.u.all() > best.u.all()) best = p;
     }
     return best;

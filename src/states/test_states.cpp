@@ -24,7 +24,7 @@ struct Bytes {
     std::vector<uint8_t> all;
     size_t at = 0;
     bool ok = true, reading = false;
-    int powers = 32;
+    states::Seats powers;
     template <class T> void number(T& v) { auto* p = reinterpret_cast<uint8_t*>(&v); if (!reading) all.insert(all.end(), p, p + sizeof v); else if (at + sizeof v > all.size()) ok = false; else std::copy_n(all.begin() + long(at), sizeof v, p), at += sizeof v; }
 };
 // out/test_states data/states quick: the rules alone, in seconds. Without "quick" the marks over hundreds of worlds too: minutes, only with the owner's leave.

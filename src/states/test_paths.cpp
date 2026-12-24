@@ -7,7 +7,7 @@
 using namespace states;
 
 namespace {
-struct Bytes { std::vector<uint8_t> all; size_t at = 0; bool ok = true, reading = false; int powers = 32; void one(void* p, size_t n) { auto* b = static_cast<uint8_t*>(p); if (!reading) all.insert(all.end(), b, b + n); else if (at + n > all.size()) ok = false; else std::copy_n(all.begin() + long(at), n, b), at += n; } template <class T> void number(T& x) { one(&x, sizeof x); } };
+struct Bytes { std::vector<uint8_t> all; size_t at = 0; bool ok = true, reading = false; states::Seats powers; void one(void* p, size_t n) { auto* b = static_cast<uint8_t*>(p); if (!reading) all.insert(all.end(), b, b + n); else if (at + n > all.size()) ok = false; else std::copy_n(all.begin() + long(at), n, b), at += n; } template <class T> void number(T& x) { one(&x, sizeof x); } };
 // Who has a border with whom: on the map the campaign says it.
 void borders(Rough& w) {
     static const char* const pairs[] = {"DE FR", "DE PL", "DE CZ", "DE AT", "DE BE", "DE NL", "DE LU", "DE DK", "DE CH", "DE LT", "FR BE", "FR LU", "FR CH", "FR IT", "FR ES", "IT AT", "IT YU", "IT CH", "AT CZ", "AT HU", "AT YU", "AT CH", "CZ PL", "CZ HU", "CZ RO", "PL SU", "PL RO", "PL LT", "PL LV", "SU FI", "SU EE", "SU LV",

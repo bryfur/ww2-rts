@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         check(lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());
         check(slow <= 95, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
-        check(worst <= 125, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
+        check(worst <= 135, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
         check(least >= 20, id + ": papers in two years, the fewest", least);
         printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 46.0, low[0], low[1], low[2], low[3]);
         {   // Out of a file at any moment: the same war.

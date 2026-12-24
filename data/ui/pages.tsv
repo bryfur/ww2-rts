@@ -3,6 +3,7 @@
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
 # needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# division.KIND: the photograph on the page of the divisions
 # paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
 # picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
 # [declares|declare]: for one country, and for several who do the same in the same hour.
@@ -195,7 +196,7 @@ shut.theirs	text	-	About {men} men stand in it.
 shut.theirs	brief	-	{N} {people} divisions are cut off {place}.
 shut.theirs	means	-	They will try to break out, and others to reach them.
 shut.theirs	go	-	See where they are
-lost.ours	picture	-	smoke empty fields
+lost.ours	picture	-	horses smoke fields
 lost.ours	head	-	We have lost {n} divisions
 lost.ours	text	-	The fighting {place} is over. {names} no longer exist.
 lost.ours	text	-	{taken} men went into captivity in these days.
@@ -223,3 +224,9 @@ battle.lost	means	-	The enemy holds the ground.
 battle.lost	go	-	See the field
 paper.turn	picture	-	march tanks fields
 paper.west	picture	-	march tanks fields
+division.infantry	picture	-	march
+division.mountain	picture	-	march
+division.motor	picture	-	lorries march
+division.panzer	picture	-	tanks
+division.fortress	picture	-	guns
+division.cavalry	picture	-	horses

@@ -254,7 +254,8 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
         if (p[2] == "*") score += 1;
         else if (std::find(whose.begin(), whose.end(), id) != whose.end()) score += 9;
         else continue;
-        if ((p[3] == "winter" && !cold) || (p[3] == "summer" && bareTime) || (p[3] == "late" && !bareTime)) continue;
+        if (s.key.empty()) {}                                   // on the page of the divisions no season matters
+        else if ((p[3] == "winter" && !cold) || (p[3] == "summer" && bareTime) || (p[3] == "late" && !bareTime)) continue;
         if (p[3] == "winter" || p[3] == "late") score += 5;
         if (p[4] != "-" && !p[4].empty()) { if (p[4] != town) continue; score += 30; }
         const auto used = std::find(shownLately_.rbegin(), shownLately_.rend(), p[0]);
@@ -516,6 +517,14 @@ void Ui::photograph(Paint& p, Rect r, const std::string& name, uint32_t ink, uin
     if (!print_) p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(ink, 0.6f));
 }
 
+void Ui::pictured(Paint& p, app::Game& g, Rect r, const std::string& key) {
+    auto [at, fresh] = clips_.try_emplace(key, "");
+    if (fresh && g.war) for (auto& row : pages()) if (row[1] == "picture" && row[0] == key) {
+        Story one;
+        pictureFor(g, one, row[3], g.nation), at->second = one.picture;
+    }
+    if (!at->second.empty()) p.t.paper(r.x0, r.y0, r.x1, r.y1, rgb(0xf4eedd), 7 * p.s, p.s, 34), photograph(p, r, at->second, kInk, rgb(0xf4eedd), true);
+}
 // Beside a paper that decides something great lies a photograph: pages.tsv, the rows "paper.WORD", the word before the colon of the paper's id. Most papers have none.
 void Ui::clipped(Paint& p, app::Game& g, Rect sheet, const std::string& id) {
     const float s = p.s, w = 270 * s, h = w / 1.5f, x = sheet.x0 - w + 34 * s, y = sheet.y0 + 30 * s;
@@ -523,7 +532,7 @@ void Ui::clipped(Paint& p, app::Game& g, Rect sheet, const std::string& id) {
     auto [at, fresh] = clips_.try_emplace(id, "");
     if (fresh) for (auto& r : pages()) if (r[1] == "picture" && r[0] == "paper." + id.substr(0, id.find(':'))) {
         Story one;
-        pictureFor(g, one, r[3], g.nation), at->second = one.picture;
+        one.key = r[0], pictureFor(g, one, r[3], g.nation), at->second = one.picture;
     }
     if (!at->second.empty()) p.t.paper(x, y, x + w, y + h, rgb(0xf4eedd), 9 * s, s, 33), photograph(p, {x, y, x + w, y + h}, at->second, kInk, rgb(0xf4eedd), true);
 }

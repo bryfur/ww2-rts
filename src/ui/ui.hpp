@@ -158,6 +158,7 @@ private:
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
     void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself
+    void pictured(Paint&, app::Game&, Rect, const std::string& key);           // a print of the photograph that the rows "picture" of this key in pages.tsv ask for; nothing if there is none
     void clipped(Paint&, app::Game&, Rect sheet, const std::string& id);       // a photograph half behind a paper of state, for those that have one
     std::map<std::string, std::string> clips_;                  // [paper]: which
     Photos photos_;

@@ -28,7 +28,7 @@ key Escape
 wait 0.3
 click @menu:Save
 expect saved war
-click @menu:Open
+click @menu:Load
 wait 0.3
 meet @save:2
 click @button:Back
@@ -40,7 +40,7 @@ key Escape
 wait 0.3
 click @menu:Save
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 clear
 click @save:1

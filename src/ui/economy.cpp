@@ -146,7 +146,7 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
         p.type(x, y0 + 100 * s, "The war economy of " + the(g.war->nations[g.nation].name) + " is not kept in this game yet, so nothing can be begun here.", 15);
         float y = y0 + 130 * s;
         for (auto& t : p.wrap("Its divisions get men back at a fixed rate a day when they are at rest and supplied, and no new tanks, guns or aircraft; shells and fuel reach them as far as the roads and railways carry.", 13.5f, 760 * s)) p.type(x, y, t, 13.5f, kFaint), y += 19 * s;
-        button(p, away, "Put away", 0, false, shut, kInk, "build:away");
+        button(p, away, "Close", 0, false, shut, kInk, "build:away");
         return;
     }
     if (works_.day != g.war->hour / 24 || works_.war != g.wars) worksAnew(g); else worksReckon(g);
@@ -172,7 +172,7 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     default: shopsPage(p, g, r);
     }
     button(p, {x, y0 + h - 44 * s, x + 110 * s, y0 + h - 18 * s}, "All the books", 0, false, [this, &g] { works_.open = false, g.books = 2, sound::play(sound::Cue::Paper); }, alpha(kInk, 0.75f), "build:books");
-    button(p, away, "Put away", 0, false, shut, kInk, "build:away");
+    button(p, away, "Close", 0, false, shut, kInk, "build:away");
 }
 
 // ---- More or less of something ----------------------------------------------------------------------------------

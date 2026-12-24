@@ -29,7 +29,7 @@ no @crisis:force
 # And as history went: who declares war on whom, and why, stands under the clock.
 key Escape
 wait 0.3
-click @menu:Begin_anew
+click @menu:New_war
 click @menu:New_war
 click @choose:begin
 wait 3

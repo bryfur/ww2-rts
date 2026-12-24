@@ -75,7 +75,7 @@ void Ui::scaleBar(Paint& p) {
 static std::string weather(const Battle& b) {
     const int far = b.visibility();
     const float light = b.light();
-    std::string s = light < 0.05f ? "Night" : b.weather.mist && b.tick < b.weather.clears && far < 5000 ? say("Mist, sight %d m", (far + 50) / 100 * 100) : light < 0.95f ? (b.tick % 1440 < 720 ? "Dawn" : "Dusk") : far < 8000 ? say("Haze, sight %d km", (far + 500) / 1000) : "Clear";
+    std::string s = light < 0.05f ? "Night" : b.weather.mist && b.tick < b.weather.clears && far < 5000 ? say("Mist, visibility %d m", (far + 50) / 100 * 100) : light < 0.95f ? (b.tick % 1440 < 720 ? "Dawn" : "Dusk") : far < 8000 ? say("Haze, visibility %d km", (far + 500) / 1000) : "Clear";
     static const char* from[] = {"W", "SW", "S", "SE", "E", "NE", "N", "NW"};              // where the wind comes from, by where it goes
     if (std::abs(b.weather.windX) + std::abs(b.weather.windY) > 5) s += std::string("    Wind ") + from[int(std::lround(std::atan2(float(b.weather.windY), float(b.weather.windX)) / 0.785398f)) & 7];
     return s;
@@ -95,7 +95,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     if (!run_.on) p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);        // while the days go by the calendar below has it: quiet.cpp
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
-    if (run_.on) p.type(x + 50 * s, 29 * s, "The days go by", 17, kInk);
+    if (run_.on) p.type(x + 50 * s, 29 * s, "Time runs on", 17, kInk);
     else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
@@ -111,7 +111,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
         hots_.push_back({n, [&g, i] { g.pace.set(i); }, [this, &g](int d) { speed(g, d); }, say("speed:%d", i + 1)});
     }
     // How fast it goes, and why: what the clock does by itself must never be a riddle.
-    static const char* const reasons[][2] = {{"on the field", "on the map"}, {"close", "close"}, {"a call", "a call"}, {"locked", "locked"}, {"on to the next", "on to the next"}};
+    static const char* const reasons[][2] = {{"in battle", "on the map"}, {"slowed: close up", "slowed: close up"}, {"slowed: news", "slowed: news"}, {"locked", "locked"}, {"to the next event", "to the next event"}};
     if (const std::string now = say("clock: %.0f %s", c.times(), reasons[why][c.map]); g.trace && std::fabs(c.times() / paceWas_ - 1) < 1e-4 && now != paceSaid_) g.report(paceSaid_ = now);       // once it has settled
     paceWas_ = c.times();
     const Rect lock{x + 412 * s, 6 * s, x + 440 * s, 38 * s};
@@ -195,8 +195,8 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     if (const auto* f = battle(g)) {                            // who gives the orders; the battle goes on either way
         const bool mine = f->mine;
         if (!ownFight(g, *f) && g.war && !f->ours.empty()) p.sign(foot.x0, foot.y1 - 6 * s, "Fought by the " + g.war->nations[g.war->units[size_t(f->ours[0])].nation].name, 13, kFaint);       // friends: one may look on
-        else button(p, foot, mine ? "Give it back to its staff" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
-    } else button(p, foot, "Give the battle back to its staff", 0, false, [this, &g] { g.handOver = lead_.handed = true; }, kInk, "handover");
+        else button(p, foot, mine ? "Hand back command" : "Take command", 0, false, [&g, key = f->key, mine] { g.commands.push_back({key, !mine}); g.report(mine ? "command given back" : "command taken"); }, mine ? kInk : kBlue, mine ? "handover" : "takeover");
+    } else button(p, foot, "Hand back the battle", 0, false, [this, &g] { g.handOver = lead_.handed = true; }, kInk, "handover");
     const float wide = (r.x1 - r.x0 - 14 * s) / kAcross;
     for (int at = forceTop_; at < int(rows.size()) && y + high(rows[size_t(at)]) <= bottom + 1; y += high(rows[size_t(at)]), ++at) {
         const Row& w = rows[size_t(at)];
@@ -444,7 +444,7 @@ Rect Ui::diaryPaper(Paint& p) {
 bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name) {
     const float s = p.s;
     const Rect r{x - 12 * s, y - 11 * s, x + 12 * s, y + 11 * s};
-    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "The losses" : name == "holds" ? "What the clock heeds" : name == "fights" ? "Where they fight" : name == "skies" ? "The air force" : name == "waters" ? "The navy" : "Other countries";
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.10f)), hint_ = name == "losses" ? "Losses" : name == "holds" ? "What slows or pauses the clock" : name == "fights" ? "Battles now" : name == "skies" ? "The air force" : name == "waters" ? "The navy" : "Other countries";
     const uint32_t ground = on ? kBlue : kPaper, ink = on ? kPaper : kInk;
     if (icon == 1) {
         p.t.disc(x, y, 7.5f * s, kInk, 0), p.t.disc(x, y, 6 * s, ground, 0);
@@ -470,7 +470,7 @@ bool Ui::pageIcon(Paint& p, float x, float y, int icon, bool on, std::function<v
     return over(r);
 }
 void Ui::holdRow(Paint& p, float& y, const char* what, int& level, const std::string& name) {
-    static const char* const how[] = {"goes on", "slows", "stops"};
+    static const char* const how[] = {"runs on", "slows", "pauses"};
     const float s = p.s, l = std::max(1.0f, s), x = diary_.x0 + 12 * s, r = diary_.x1 - 12 * s;
     const Rect row{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + 25 * s};
     if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
@@ -481,7 +481,7 @@ void Ui::holdRow(Paint& p, float& y, const char* what, int& level, const std::st
 }
 // What may hold the clock, and how firmly.
 void Ui::eventsPage(Paint& p, app::Game&) {
-    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is made out", "A battalion has nothing to do"};
+    static const char* const what[] = {"An attack goes in", "An objective is taken", "An attack is thrown back", "A company breaks", "An enemy is identified", "A battalion has no task"};
     float y = diary_.y0 + 42 * p.s;
     for (int i = 0; i < kHappenings; ++i) holdRow(p, y, what[i], holds_[i], say("hold:%d", i));
     diaryNeed_ = y - diary_.y0 + 8 * p.s;
@@ -588,12 +588,12 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         for (int i = 0; i < 4; ++i)                             // what it waits for
             button(p, {x + float(i) * kw, y + 1 * s, x + float(i + 1) * kw - 3 * s, y + 20 * s}, kinds[i], 0, t->cued ? int(t->cue.when) == i - 1 : i == 0, begun ? std::function<void()>{} : [this, &g, i] { setCue(g, i - 1); }, kBlue);
         y += 25 * s;
-        if (!t->cued) field(attack ? "H hour" : "From", clock(t->start), begun ? std::function<void(int)>{} : [this, &g](int d) { shiftTime(g, false, d * 5); }, changed && t->start < soon);
-        else if (t->cue.when == Cue::Enemy) field("Enemy near", words_.near(g, t->cue.x, t->cue.y), [this, &g](int d) {
+        if (!t->cued) field(attack ? "Attack at" : "From", clock(t->start), begun ? std::function<void(int)>{} : [this, &g](int d) { shiftTime(g, false, d * 5); }, changed && t->start < soon);
+        else if (t->cue.when == Cue::Enemy) field("Enemy at", words_.near(g, t->cue.x, t->cue.y), [this, &g](int d) {
             int k = openBattalion(g);
             if (k >= 0 && task_ >= 0 && task_ < int(plan(g, k).size())) { int& v = draft(g, k)[size_t(task_)].cue.reach; v = std::clamp(v + d * 100, 200, 2000); }
         }, false, true);
-        else field(t->cue.when == Cue::Taken ? "Success of" : "Failure of", t->cue.battalion >= 0 ? shortName(Words::bare(g, g.now()->battalions[size_t(t->cue.battalion)])) : "", [this, &g](int d) {
+        else field(t->cue.when == Cue::Taken ? "After success of" : "After failure of", t->cue.battalion >= 0 ? shortName(Words::bare(g, g.now()->battalions[size_t(t->cue.battalion)])) : "", [this, &g](int d) {
             int k = openBattalion(g), all = int(g.now()->battalions.size());
             if (k < 0 || task_ < 0 || task_ >= int(plan(g, k).size())) return;
             int& v = draft(g, k)[size_t(task_)].cue.battalion;
@@ -625,14 +625,14 @@ void Ui::planSheet(Paint& p, app::Game& g) {
         const bool on = over(ok);
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, on ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
-        p.type((ok.x0 + ok.x1) / 2, y + 19 * s, "Approve", 16, kRed, Centre);
+        p.type((ok.x0 + ok.x1) / 2, y + 19 * s, "Issue orders", 16, kRed, Centre);
         hots_.push_back({ok, [this, &g] { approve(g); }, {}, "button:Approve"});
         p.type(ok.x1 + 8 * s, y + 19 * s, clock(earliest(g, b)), 13, kRed);
-        button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, b] { drafts_.erase(b); });
+        button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, b] { drafts_.erase(b); });
     } else if (n.arrives >= 0) {                                // on its way
         p.t.line(x, y + 14 * s, x + 40 * s, y + 14 * s, 1.6f * s, 1.6f * s, {kBlue, 0, 0, 7 * s, false}), p.t.line(x + 40 * s, y + 14 * s, x + 50 * s, y + 14 * s, 9 * s, 0, {kBlue});
-        p.type(x + 58 * s, y + 19 * s, "with them at " + clock(n.arrives), 13, kBlue);
-    } else p.t.frame(x, y, x + 150 * s, y + 28 * s, line, alpha(kFaint, 0.3f)), p.type(x + 75 * s, y + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
+        p.type(x + 58 * s, y + 19 * s, "arrives at " + clock(n.arrives), 13, kBlue);
+    } else p.t.frame(x, y, x + 150 * s, y + 28 * s, line, alpha(kFaint, 0.3f)), p.type(x + 75 * s, y + 19 * s, "Issue orders", 16, alpha(kFaint, 0.35f), Centre);
 }
 
 void Ui::fireSheet(Paint& p, app::Game& g) {
@@ -646,7 +646,7 @@ void Ui::fireSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Fire plan", 16);
+    p.type(x, slip_.y0 + 26 * s, "Artillery plan", 16);
     float y = slip_.y0 + 34 * s;
     p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
     y += 6 * s;
@@ -701,7 +701,7 @@ void Ui::staffSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + height}, 10);
     hots_.push_back({{x0, y0, x0 + w, y0 + height}, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
-    p.type(x, y0 + 26 * s, "The staff proposes", 16), p.sign(r, y0 + 26 * s, h.name, 13, kFaint, Right);
+    p.type(x, y0 + 26 * s, "Choose a plan", 16), p.sign(r, y0 + 26 * s, h.name, 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = y0 + 39 * s;
     for (size_t i = 0; i < l.size(); ++i) {
@@ -714,8 +714,8 @@ void Ui::staffSheet(Paint& p, app::Game& g) {
         y += 24 * s;
     }
     y = y0 + height - 34 * s;
-    button(p, {x, y, x + 120 * s, y + 23 * s}, "Adopt", 0, false, [this, &g, hq] { g.adopt(hq, size_t(option_)), option_ = 0; }, kRed);
-    button(p, {r - 100 * s, y, r, y + 23 * s}, "Put aside", 0, false, [this, round = h.rounds] { declined_ = round, option_ = 0; });
+    button(p, {x, y, x + 120 * s, y + 23 * s}, "Use this plan", 0, false, [this, &g, hq] { g.adopt(hq, size_t(option_)), option_ = 0; }, kRed);
+    button(p, {r - 100 * s, y, r, y + 23 * s}, "Decline", 0, false, [this, round = h.rounds] { declined_ = round, option_ = 0; });
 }
 
 // ---- The name at the pointer --------------------------------------------------------------------------------------
@@ -728,7 +728,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     else if (g.hovered >= 0 && !marked(g, g.hovered)) {
         const Company& c = g.before()->companies[size_t(g.hovered)];
         if (own(g, g.hovered)) a = Words::bare(g, c), b = state(c);
-        else if (c.side == g.player) a = capital(types[c.type].name), b = "not under our command";
+        else if (c.side == g.player) a = capital(types[c.type].name), b = "not under your command";
         else if (c.seen >= 600) a = capital(types[c.type].name), b = state(c), ink = kRed;
         else a = "Unidentified", ink = kRed;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
@@ -751,10 +751,10 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 8);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 352 * s;
     float y = y0 + 44 * s;
-    p.type(x, y, "Report of the day", 22), p.type(e, y, campaign::dateOf(g.begins / 1440), 13, kFaint, Right);
+    p.type(x, y, "The day at Mokra", 22), p.type(e, y, campaign::dateOf(g.begins / 1440), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
     y += 32 * s;
-    std::string line = r.held ? crossed_ ? "We crossed the railway, and could not stay." : "The railway is in Polish hands." : "The railway is ours.";
+    std::string line = r.held ? crossed_ ? "We crossed the railway but could not hold it." : "The railway is still in Polish hands." : "We have taken the railway.";
     p.type(x, y, line, 18, r.held ? kRed : kBlue);
     y += 32 * s;
     p.sign(c1, y, "today", 12, kFaint, Right), p.sign(e, y, "1939", 12, kFaint, Right);
@@ -767,20 +767,20 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     };
     // The right-hand column: the accounts that src/scenario/battle.cpp is tuned to.
     auto about = [](int n, int to) { return n < to ? say("under %d", to) : say("about %d", (n + to / 2) / to * to); };
-    row("The railway at dusk", r.held ? "Polish" : "German", "Polish");
-    row("Our men lost", say("%d", r.germanLost), "up to 1,200");
+    row("Railway at dusk held by", r.held ? "Polish" : "German", "Polish");
+    row("Our losses in men", say("%d", r.germanLost), "up to 1,200");
     row("Our tanks out of action", say("%d", r.tanksOut), "50 to over 100");
     row("   of them burnt out", say("%d", r.tanksWrecked), "about 40");
-    row("Polish men lost", about(r.polishLost, 50), "about 500");
+    row("Polish losses in men", about(r.polishLost, 50), "about 500");
     row("Polish field guns taken or lost", say("%d", r.polishGuns), "5");
     p.t.box(x, y, e, y + l, kRule);
     y = y0 + h - 44 * s;
-    button(p, {x, y, x + 150 * s, y + 26 * s}, "Fight it again", 0, false, [this, &g, &world = p.v.world] {
+    button(p, {x, y, x + 150 * s, y + 26 * s}, "Fight again", 0, false, [this, &g, &world = p.v.world] {
         if (g.war && !parting(g)) return;                       // the day belongs to a war: that begins again with it, and the one so far is kept
         if (g.war) g.newWar(); else g.startMokra(world);
         day_ = false, g.paused = true, lastTick_ = 1 << 30;
     }, kInk, "day:again");
-    button(p, {e - 150 * s, y, e, y + 26 * s}, "Carry on", 0, false, [this] { day_ = false; }, kBlue);
+    button(p, {e - 150 * s, y, e, y + 26 * s}, "Continue", 0, false, [this] { day_ = false; }, kBlue);
 }
 
 }  // namespace ui

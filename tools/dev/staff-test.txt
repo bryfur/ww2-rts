@@ -8,7 +8,7 @@ meet @option:2
 key space
 click @option:2
 shot staff1
-click @button:Adopt
+click @button:Use_this_plan
 expect adopt 
 shot staff2
 key e

@@ -47,7 +47,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 1
-click @menu:Open
+click @menu:Load
 wait 0.5
 click @save:1
 wait 2

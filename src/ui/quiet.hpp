@@ -65,10 +65,10 @@ public:
             const bool arms = e.what == Event::Note && c.cabinets && std::any_of(c.cabinets.data->acts.begin(), c.cabinets.data->acts.end(), [&](auto& r) { return e.nation == me_ ? !r.text.empty() && e.text == r.text : r.army && r.text == e.text; });
             great_ |= e.weight >= 3 || (e.weight == 2 && word && (!arms || heed(Matter::StrangersArmy) != Heed::Noted) && (e.other == me_ || near_ >> e.nation & 1));
             if (e.what == Event::War || e.what == Event::Demand) say(War, e.text, e.cell);
-            else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " gives up", e.cell);
+            else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " stops fighting", e.cell);
             else if (e.what == Event::TownFalls && foe && e.other == me_) say(Town, e.text, e.cell);
             else if (!mine) continue;
-            else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All you have moved have their new garrisons", e.cell);
+            else if (e.what == Event::Note && e.unit >= 0 && c.displaced(c.units[size_t(e.unit)]) && std::none_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me_ && u.bound >= 0; })) say(Finished, "All the divisions you moved have reached their new garrisons", e.cell);
             else if (e.what == Event::Lost || e.what == Event::Interned) say(Lost, e.text, e.cell);
             // What waits for the evening stops the days when its slip comes; and what has been answered for him already asks no more.
             else if (e.what == Event::Asks && (!c.waits || (e.hq >= 0 && c.hqs[size_t(e.hq)].wants != Hq::Nothing && heed(matterOf(c, e)) > Heed::Waits))) say(Asked, e.text, e.cell);
@@ -83,7 +83,7 @@ public:
         for (size_t i = 0; i < c.hqs.size(); ++i) {
             const Hq& q = c.hqs[i];
             const uint8_t now = q.orderIn >= 0;
-            if (q.nation == me_ && q.held && staffs_[i] && !now) say(Arrived, q.name + " has its orders", q.cell);
+            if (q.nation == me_ && q.held && staffs_[i] && !now) say(Arrived, q.name + " has received its orders", q.cell);
             staffs_[i] = now;
         }
         fleets_.resize(c.sea.squadrons.size(), 0);
@@ -92,20 +92,20 @@ public:
             const uint8_t now = mark(q), was = fleets_[i];
             fleets_[i] = now;
             if (q.nation != me_ || !q.held || q.ships.empty()) continue;
-            if ((was & 1) && !(now & 1)) say(Arrived, q.name + " has its orders", q.path.empty() ? -1 : c.ground->cellAt(q.path[0].x, q.path[0].y));
-            if ((was & 2) && q.port >= 0) say(Finished, q.name + " lies in " + c.sea.book->ports[size_t(q.port)].name, c.ground->cellAt(c.sea.book->ports[size_t(q.port)].at.x, c.sea.book->ports[size_t(q.port)].at.y));
+            if ((was & 1) && !(now & 1)) say(Arrived, q.name + " has received its orders", q.path.empty() ? -1 : c.ground->cellAt(q.path[0].x, q.path[0].y));
+            if ((was & 2) && q.port >= 0) say(Finished, q.name + " is back in port at " + c.sea.book->ports[size_t(q.port)].name, c.ground->cellAt(c.sea.book->ports[size_t(q.port)].at.x, c.sea.book->ports[size_t(q.port)].at.y));
         }
         for (size_t i = 0; i < c.units.size(); ++i) {
             const Unit& u = c.units[i];
             const uint8_t now = mark(u), was = ours_[i];
-            if (u.nation == me_ && u.held && (was & 1) && !(now & 1)) say(Arrived, u.name + " has its orders", u.cell);
+            if (u.nation == me_ && u.held && (was & 1) && !(now & 1)) say(Arrived, u.name + " has received its orders", u.cell);
             if (u.nation == me_ && (was & 2) && !(now & 2) && !u.gone_()) ready_.push_back(int(i));
             ours_[i] = now;
             if (!against(c, u)) continue;
             // An attack where none has been near by for a day; the next ones of the same battle are no news.
             const bool fresh = attacked_.insert(u.assault).second && std::none_of(fought_.begin(), fought_.end(), [&](auto& f) { return c.hour - f.second < 24 && c.ground->metres(f.first, u.assault) < kNear; });
             fought_[u.assault] = c.hour;
-            if (fresh) say(Attacked, "We are attacked " + where(c, u.assault), u.assault);
+            if (fresh) say(Attacked, "The enemy attacks " + where(c, u.assault), u.assault);
         }
         std::erase_if(fought_, [&](auto& f) { return c.hour - f.second >= 24; });
         // When an army is called up a division is ready every few hours: they are told together, the first at once and the next no sooner than three days after.

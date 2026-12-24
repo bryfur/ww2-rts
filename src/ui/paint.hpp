@@ -28,6 +28,11 @@ struct Paint {
 
     float type(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // typewriter
     float sign(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, uint32_t halo = 0);      // drawing office
+    float head(float x, float y, std::string_view w, float size, uint32_t c = kInk, Align a = Left, bool worn = false);             // our own lettering, all capitals, for titles and the names of countries; the letters stand 0.7 of `size` high
+    float headWidth(std::string_view w, float size) const;
+    // The emblem of a country, round, by the map's name for it: src/ui/emblems.cpp. alpha below 1: pale, one that cannot be chosen.
+    void emblem(float x, float y, float r, const std::string& country, float alpha = 1);
+    static int today;                                           // the day of the calendar it is, for a country whose colours have changed
     std::vector<std::string> wrap(std::string_view w, float size, float width) const;       // typewriter lines
     void sheet(Rect r, float seed);
     void gauge(Rect r, float share, uint32_t c);

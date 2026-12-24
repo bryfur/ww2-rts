@@ -70,7 +70,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded
@@ -88,7 +88,7 @@ wait 0.3
 click @menu:Settings
 wait 0.3
 shot wait7
-click @set:Your_armies+
+click @set:Armies_without_orders+
 key Escape
 key Escape
 wait 0.3

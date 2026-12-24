@@ -25,6 +25,34 @@ static float put(Text& t, float x, float y, std::string_view w, const Text::Styl
 float Paint::type(float x, float y, std::string_view w, float size, uint32_t c, Align a, uint32_t halo) { return put(t, x, y, w, {size * s, c, halo, 0, Text::Typewriter}, a); }
 float Paint::sign(float x, float y, std::string_view w, float size, uint32_t c, Align a, uint32_t halo) { return put(t, x, y, w, {size * s, c, halo, 0.012f, Text::Sign}, a); }
 
+// Capitals only; letters that would gape beside one another stand closer.
+static std::string capitals(std::string_view w) { std::string o(w); for (char& c : o) if (c >= 'a' && c <= 'z') c = char(c - 32); return o; }
+static float closer(char a, char b) {
+    static const char* const pairs[] = {"AV", "VA", "AW", "WA", "AY", "YA", "AT", "TA", "LT", "LY", "LV", "LW", "FA", "PA", "RY", "RT", "RV", "TO", "OT"};
+    for (int i = 0; i < int(std::size(pairs)); ++i) if (pairs[i][0] == a && pairs[i][1] == b) return i < 4 ? -0.040f : i < 6 ? -0.055f : i < 8 ? -0.045f : i < 14 ? -0.040f : -0.012f;
+    return 0;
+}
+float Paint::headWidth(std::string_view w, float size) const {
+    const std::string o = capitals(w);
+    float n = t.width(o, {size * s, 0, 0, 0.012f, Text::Title});
+    for (size_t i = 1; i < o.size(); ++i) n += closer(o[i - 1], o[i]) * size * s;
+    return n;
+}
+float Paint::head(float x, float y, std::string_view w, float size, uint32_t c, Align a, bool worn) {
+    const std::string o = capitals(w);
+    const Text::Style st{size * s, c, 0, 0.012f, Text::Title, worn};
+    const float n = headWidth(w, size);
+    float at = a == Left ? x : a == Centre ? x - n / 2 : x - n;
+    if (said) said->push_back({std::string(w), at, y});
+    for (size_t i = 0; i < o.size();) {                         // as far as the letters stand at their usual distance in one piece
+        size_t e = i + 1;
+        while (e < o.size() && closer(o[e - 1], o[e]) == 0) ++e;
+        const std::string_view piece = std::string_view(o).substr(i, e - i);
+        t.add(at, y, piece, st), at += t.width(piece, st) + st.spacing * st.size + (e < o.size() ? closer(o[e - 1], o[e]) * st.size : 0), i = e;
+    }
+    return n;
+}
+
 std::vector<std::string> Paint::wrap(std::string_view w, float size, float width) const {
     std::vector<std::string> out(1);
     const Text::Style st{size * s, 0, 0, 0, Text::Typewriter};

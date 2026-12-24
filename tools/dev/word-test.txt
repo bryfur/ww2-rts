@@ -27,7 +27,7 @@ expect war held: We declare war on Germany
 shot word2
 key Escape
 wait 0.3
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.3
 click @menu:New_war
 click @choose:GB

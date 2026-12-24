@@ -52,7 +52,11 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
         if (c.enemies(me, n)) {
             // Where the most must be that nobody has seen, as near to us as our aircraft fly.
             const int at = cell >= 0 && c.mayPhotograph(me, cell) ? cell : c.unseen(me, n);
-            if (at >= 0 && c.mayPhotograph(me, at)) { best.what = Gap::Photograph, best.cell = at, best.answer = "Photograph " + c.place(at); return; }
+            if (at >= 0 && c.mayPhotograph(me, at)) {
+                const std::string t = c.place(at);              // "north of Trier" is no thing to photograph
+                best.what = Gap::Photograph, best.cell = at, best.answer = (t.find(' ') == t.npos || !std::islower(static_cast<unsigned char>(t[0])) ? "Photograph " : "Photograph the land ") + t;
+                return;
+            }
         } else if (c.maySendEnvoy(me, n)) { best.what = Gap::Envoy, best.answer = "Send our attaché travelling"; return; }
         if (c.mayPlant(me, n)) { best.what = Gap::Plant, best.answer = "Send an agent to " + c.city(n); return; }
         best.what = Gap::Nothing, best.answer.clear();
@@ -115,7 +119,7 @@ void Ui::intelOpen(app::Game& g, int nation) {
     if (!g.war || !g.front || !begun_ || (modal() && !intel_.open)) return;
     if (intel_.open) { intel_.open = false, sound::play(sound::Cue::Slide); return; }
     const auto all = intelCountries(g);
-    intel_.open = true, intel_.seen = true, intel_.picks = Pointing::None, intel_.at = intel_.gapAt = -1, intel_.said.clear();
+    intel_.open = true, intel_.picks = Pointing::None, intel_.at = intel_.gapAt = -1, intel_.said.clear();
     if (nation > 0) intel_.of = uint8_t(nation); else if (std::find(all.begin(), all.end(), intel_.of) == all.end()) { const Gap k = intelGap(g); intel_.of = k.of ? k.of : all.empty() ? uint8_t(0) : all[0]; }
     g.paused = true, sound::play(sound::Cue::Paper), g.report("intelligence");
 }

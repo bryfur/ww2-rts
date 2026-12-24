@@ -710,7 +710,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         }
         auto day = [](const std::string& s) { int y = 0, m = 0, k = 0; return std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &k) == 3 ? calendar::dayOf(y, m, k) : 0; };
         if (Table t; t.read(folder + "/codes.tsv")) for (auto& r : t.rows) d->codes.push_back({t.text(r, "by"), t.text(r, "of"), t.text(r, "name"), t.text(r, "text"), t.text(r, "source"), day(t.text(r, "from")), day(t.text(r, "until")), int16_t(std::clamp(t.number(r, "reads", 0), 0.0, 900.0))});
-        if (Table t; t.read(folder + "/names.tsv")) for (auto& r : t.rows) d->names.push_back(t.text(r, "name"));
+        if (Table t; t.read(folder + "/names.tsv")) for (auto& r : t.rows) d->names.push_back({t.text(r, "of"), t.text(r, "name")});
         c.services = std::move(d);
     } else notes.push_back("no data/intelligence");
     // Laboratories and doctrine: data/research. Without them everybody has what he had in history, on the day he had it.

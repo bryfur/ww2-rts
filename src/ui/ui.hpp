@@ -526,7 +526,7 @@ private:
     enum class Pointing : uint8_t { None, Photograph, Camp, Rumour };         // he is pointing at a place on its map
     struct Gap { enum What : uint8_t { Nothing, Photograph, Plant, Envoy } what = Nothing; uint8_t of = 0; int cell = -1; std::string text, answer; };
     struct {
-        bool open = false, seen = false;                        // seen: he has had it open in this war
+        bool open = false;
         uint8_t of = 0, drawn = 0;
         Pointing picks = Pointing::None;
         int at = -1, x0 = 0, y0 = 0, x1 = 0, y1 = 0;            // the hour and the squares its map is of

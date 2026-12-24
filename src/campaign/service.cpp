@@ -30,7 +30,7 @@ std::string about(const std::string& place) { return place.find(' ') == std::str
 int16_t near_(double v, double low, double high, float chance) { return int16_t(std::min(30000.0, v * (low + (high - low) * double(chance)))); }
 }  // namespace
 
-const std::string& Campaign::cover(int name) const { static const std::string none = "the agent"; return services && !services->names.empty() ? services->names[size_t(name) % services->names.size()] : none; }
+const std::string& Campaign::cover(int name) const { static const std::string none = "the agent"; return services && !services->names.empty() ? services->names[size_t(name) % services->names.size()].name : none; }
 int Campaign::readsOf(uint8_t by, uint8_t of) const { for (auto& k : keys) if (k.by == by && k.of == of) return k.reads; return 0; }
 Event& Campaign::whispers(uint8_t n, int cell, int weight, std::string text, uint8_t other) { auto& e = say(Event::Secret, n, cell, weight, std::move(text), true); e.other = other; return e; }
 
@@ -189,9 +189,12 @@ bool Campaign::plant(uint8_t by, uint8_t of, int cell, std::string* why) {
     Agent a;
     a.by = by, a.of = of, a.cell = cell >= 0 ? cell : seat(of), a.since = hour;
     for (auto& q : agents) a.id = std::max(a.id, q.id + 1);
-    const size_t many = std::max<size_t>(1, services->names.size());
-    a.name = int16_t((seed * 31 + size_t(by) * 7 + size_t(a.id) * 13) % many);
-    for (size_t k = 0; k < many && std::any_of(agents.begin(), agents.end(), [&](auto& q) { return q.by == by && q.name == a.name; }); ++k) a.name = int16_t((size_t(a.name) + 1) % many);          // each name once
+    // A name of his own people's, and each once as long as there are any.
+    const std::string whose = cabinets && cabinets.power[by] >= 0 ? cabinets.data->powers[size_t(cabinets.power[by])].id : "*";
+    const auto& all = services->names;
+    std::vector<int16_t> mine;
+    for (const std::string& of_ : {whose, std::string("*")}) if (mine.empty()) for (size_t k = 0; k < all.size(); ++k) if (all[k].of == of_) mine.push_back(int16_t(k));
+    if (!mine.empty()) for (size_t k = 0, first = (seed * 31 + size_t(by) * 7 + size_t(a.id) * 13) % mine.size(); k < mine.size(); ++k) if (a.name = mine[(first + k) % mine.size()]; std::none_of(agents.begin(), agents.end(), [&](auto& q) { return q.by == by && q.name == a.name; })) break;
     a.ready = hour + int((60 + 60 * double(unit(a.id, 350, by))) * (war(by) || war(of) ? 1.6 : 1) * std::clamp(double(bureau(of).guard), 80.0, 200.0) / 100) * kDay;
     agents.push_back(a);
     return true;

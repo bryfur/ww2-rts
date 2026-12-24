@@ -38,7 +38,8 @@ struct Broken {                                                 // codes.tsv: wh
 struct Intelligence {
     std::vector<Bureau> bureaus;
     std::vector<Broken> codes;
-    std::vector<std::string> names;                             // for agents: names.tsv
+    struct Name { std::string of, name; };                      // names.tsv: what an agent of that country is called; "*" for whoever has no list of its own
+    std::vector<Name> names;
     const Bureau& of(const std::string& id) const { const Bureau* any = nullptr; for (auto& b : bureaus) { if (b.id == id) return b; if (b.id == "*") any = &b; } static const Bureau none; return any ? *any : none; }
 };
 

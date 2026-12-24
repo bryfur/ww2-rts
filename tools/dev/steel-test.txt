@@ -13,7 +13,7 @@ click @warhold:0
 click @holds
 key 4
 go
-until 2400:00 later
+until 2400:00 later campaign over
 expect campaign over
 wait 0.5
 key Return

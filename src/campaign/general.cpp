@@ -1,10 +1,11 @@
 // What a general staff does with the armies it can miss. Two things, once a day, for every country whose armies hold. The player's own is asked: where his armies wait for him it
 // touches none that has his word, moves by itself only what he has left to its staffs, and says of the others what it would do (Campaign::Counsel).
+// How much goes to which front is the supreme command's to say (supreme.cpp): nobody goes from one of its theatres to another but by its book.
 // While its front is quiet it looks along its whole border as the enemy's staff would (resolve.cpp): over the border they have in common, and over that with a neutral country he
 // could come through. Whoever stands where he is needed least goes to where the least stands. When the front is broken it looks where somebody strong has nobody before him, and
 // sends whoever has no enemy before himself: behind that place, not to it, and to the capital when he is near it. Both by rail, and no more in a day than trains can load.
 // France in 1939 began with seventy divisions behind the works of Lorraine and eleven on the 300 km from Montmedy to the sea, and here they stayed: that decided the war in the west.
-// Three parts, so that a command above can later say how much goes where: what it sees (survey(), holds(), thin(), loosePieces()), what it weighs (cover(), relief(): they name one
+// Three parts: what it sees (survey(), holds(), thin(), loosePieces()), what it weighs (cover(), relief(): they name one
 // move and change nothing), what it orders (carry(), shift()).
 #include "campaign.hpp"
 #include <algorithm>
@@ -32,6 +33,7 @@ constexpr int kLies = 14 * 24;                                  // hours of war 
 constexpr int kAhead = 11;                                      // squares, 88 km: so far before him the relief gets off its trains. It takes two days, and he makes 40 to 50 km a day
 constexpr int kSends = 21 * 24, kRelieves = 5 * 24;              // hours in which those he has said yes to go; who could not by then stays
 constexpr int kStep = 6, kWalks = 20;                            // squares: on foot; and no further where no train goes
+constexpr int kTries = 6;                                       // squares about a place that are tried for a train
 constexpr int kLooks = 7 * 24;                                  // hours between two looks at a border about which there was nothing to say
 constexpr int kAgain = 21 * 24;                                 // and after which it speaks again of a border that is still thin
 constexpr int kWorth = 8;                                       // divisions: fewer are not worth his time
@@ -54,6 +56,7 @@ bool Campaign::mayTake(const Unit& u, bool asked, int32_t since) const {
 // Whole corps whose divisions all hold, are fit and have no enemy before them; and single divisions that belong to no corps.
 std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const {
     std::vector<Piece> out;
+    const bool rests_ = commanded && war(n) && quiet_[n];       // whoever has beaten all his enemies attacks nobody, whatever his armies have been told
     std::vector<int> at_(hqs.size(), -1);
     std::vector<uint8_t> no(hqs.size());
     std::vector<uint8_t> waits_for(hqs.size());                 // those that are gathered for an attack with a day. Those that only guard a border can be missed there as anybody
@@ -67,8 +70,8 @@ std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const 
         bool holds = mayTake(u, every, hour);
         int army = -1;
         for (int h = u.hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) holds &= !waits_for[size_t(h)], army = army < 0 && hqs[size_t(h)].level == 2 ? h : army;
-        holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand);
-        const bool fit = holds && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && u.mission != Mission::Attack && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
+        holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand || rests_);
+        const bool fit = holds && !u.dismissed && !cadre(u) && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && u.mission != Mission::Attack && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
         const int corps = q.level == 1 ? u.hq : -1;
         if (corps >= 0 && !fit) { no[size_t(corps)] = 1; continue; }
         if (!fit) continue;
@@ -95,7 +98,7 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
     for (int i : p.units) {
         const Unit& u = units[size_t(i)];
         int best = -1;
-        double v = 1e18;
+        std::vector<std::pair<double, int>> squares;
         for (int y = -kWide; y <= kWide; ++y) for (int x = -kWide; x <= kWide; ++x) {
             const int qx = g.x(to) + x, qy = g.y(to) + y;
             if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
@@ -103,11 +106,15 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
             if (!g.land[size_t(c)] || !friends(n, owner[size_t(c)]) || law[size_t(c)] != law[size_t(to)] || hostileNear(c, n) || full[size_t(c)] >= 3) continue;
             double s = g.metres(c, to) + 16e3 * full[size_t(c)];                        // side by side, not all at one crossroads: between two heaps he walks through
             for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0) s += 12e3 * full[size_t(q)];
-            if (s < v) v = s, best = c;
+            squares.push_back({s, c});
         }
-        int a = -1, b = -1;
-        std::vector<int32_t> way;
-        if (best < 0 || (g.apart(u.cell, best) > kWalks && train(u, best, nullptr, a, b, way) != Answer::Yes)) continue;
+        std::sort(squares.begin(), squares.end());
+        for (size_t k = 0; k < squares.size() && k < size_t(kTries) && best < 0; ++k) {               // where no train goes to the best place, one goes to the next
+            int a = -1, b = -1;
+            std::vector<int32_t> way;
+            if (g.apart(u.cell, squares[k].second) <= kWalks || train(u, squares[k].second, nullptr, a, b, way) == Answer::Yes) best = squares[k].second;
+        }
+        if (best < 0) continue;
         go.push_back({i, best}), ++full[size_t(best)];
     }
     if (go.empty()) return 0;
@@ -119,7 +126,7 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
     std::vector<uint8_t> elsewhere(hqs.size());
     for (auto& d : deployments) if (d.nation == n) for (size_t k = 0; k < d.hqs.size() && k < d.place.size(); ++k) elsewhere[size_t(d.hqs[k])] = d.hour >= 0 || g.apart(d.place[k], to) > 2 * kWide;
     int army = -1;
-    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.cell >= 0 && !q.held && !q.own && (q.stance == Stance::Hold || q.stance == Stance::Stand) && !under_[h].empty() && !(his && q.leave != said) && (army < 0 || g.metres(q.cell, to) < g.metres(hqs[size_t(army)].cell, to)) && !elsewhere[h] && !wheels(h)) army = int(h);
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.cell >= 0 && !q.held && !q.own && (q.stance == Stance::Hold || q.stance == Stance::Stand || (commanded && war(n) && quiet_[n])) && !under_[h].empty() && !(his && q.leave != said) && (army < 0 || g.metres(q.cell, to) < g.metres(hqs[size_t(army)].cell, to)) && !elsewhere[h] && !wheels(h)) army = int(h);
     if (army < 0) {                                             // no staff there to take them: a new one
         std::string at_ = place(to);
         if (const auto k = at_.find(" of "); k != std::string::npos) at_ = at_.substr(k + 4);
@@ -149,7 +156,7 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
     for (auto& [i, best] : go) {
         Unit& u = units[size_t(i)];
         if (g.apart(u.cell, best) <= kStep || !entrain(i, best)) { if (g.apart(u.cell, best) > kWalks) continue; send(u, Mission::Withdraw, best, nations[n].planHours); }
-        u.sent = hour, u.detached = hour + kUnderWay, ++went;
+        u.sent = hour, u.detached = hour + kUnderWay, ++went, told({i}, best);
     }
     return went;
 }
@@ -213,26 +220,72 @@ std::vector<Campaign::Thin> Campaign::thin(uint8_t n) const {
     return out;
 }
 
-// Quiet: who can best be missed goes to where the least stands. shut: places nobody got to today.
-Campaign::Move Campaign::cover(uint8_t n, bool every, const std::vector<int32_t>& shut) const {
+// Quiet: who can best be missed goes to where the least stands. shut: places nobody got to today; net: of lines(). First from a theatre that has more than the book gives it to the one that lacks most; then inside each.
+Campaign::Move Campaign::cover(uint8_t n, bool every, const std::vector<int32_t>& shut, const std::vector<int32_t>& net) const {
     const Ground& g = *ground;
     const Survey v = survey(n);
     const auto& line = v.line;
-    if (line.empty()) return {};
+    const Book* b = bookOf(n);
+    if (line.empty() && !b) return {};
     const std::vector<Piece> all = loosePieces(n, every);
+    std::vector<int> of(line.size());
+    if (b) for (size_t k = 0; k < line.size(); ++k) of[k] = theatreAt(*b, line[k].cell);
+    auto closed = [&](int cell) { return std::any_of(shut.begin(), shut.end(), [&](int c) { return g.apart(c, cell) <= kWide; }); };
+    auto stays_ = [&](const Piece& p) { return int(p.units.size()) > kLoads || std::any_of(p.units.begin(), p.units.end(), [&](int i) { return (units[size_t(i)].sent >= 0 && hour - units[size_t(i)].sent < kLain) || types[size_t(units[size_t(i)].type)].motorised; }); };        // what is on wheels lines no border: it is kept for the day on which it breaks, or for an attack
+    if (b) {
+        std::vector<const Theatre*> lack;
+        for (auto& t : b->theatres) if (t.kind != command::Kind::Home && t.kind != command::Kind::Abroad && t.lacks() * 2 >= b->unit) lack.push_back(&t);
+        std::stable_sort(lack.begin(), lack.end(), [&](auto* x, auto* y) { return int64_t(x->lacks()) * std::max(1, y->line.wants) > int64_t(y->lacks()) * std::max(1, x->line.wants); });
+        auto station = [&](int cell, int far) { for (int r = 0; r <= far; ++r) for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) if (std::max(std::abs(x), std::abs(y)) == r) if (const int qx = g.x(cell) + x, qy = g.y(cell) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const int32_t k = net[size_t(qy * g.w + qx)]) return k; return 0; };
+        for (const Theatre* t : net.empty() ? std::vector<const Theatre*>{} : lack) {
+            std::vector<int32_t> tried;                         // places nobody could get to by rail
+            while (tried.size() < size_t(kTries)) {
+                auto open = [&](int c) { return !closed(c) && std::none_of(tried.begin(), tried.end(), [&](int32_t o) { return g.apart(o, c) <= kWide; }); };
+                int to = -1;
+                double least = 1e18;
+                for (size_t k = 0; k < line.size(); ++k) if (of[k] == t->id && open(line[k].cell)) if (const double h = holds(v, line[k]); h < least) least = h, to = line[k].cell;
+                // A border from which no enemy comes today: where a railway leads; and before those one has a claim on, by the way to their capital.
+                const int him = t->line.task == command::Task::Prepare ? seat(t->foe) : -1;
+                if (to < 0) for (int32_t c : t->cells) if (owner[size_t(c)] == n && open(c) && !hostileNear(c, n) && station(c, kRail)) if (const double h = holds(v, {c, 0, false, 1}) + (him >= 0 ? g.metres(c, him) / 1000 : 0); h < least) least = h, to = c;
+                if (to < 0) break;
+                const int32_t there = station(to, kStep);
+                const Piece* best = nullptr;
+                double most = -1e18;
+                for (auto& p : all) {
+                    const int f = theatreOf(units[size_t(p.units[0])]);
+                    if (f == t->id || stays_(p) || !g.byLand(p.cell, to)) continue;
+                    const auto s = int32_t(std::lround(10 * double(p.strength)));
+                    if (s > spares(*b, f) + b->unit / 2 || s > t->lacks() + b->unit) continue;
+                    if (g.apart(p.cell, to) > kWalks && (!there || station(p.cell, kStep) != there)) continue;
+                    double less = 0, left = 1e6;
+                    for (int i : p.units) less += potential(units[size_t(i)]) * double(shield(units[size_t(i)]));
+                    for (auto& l : line) if (g.apart(l.cell, p.cell) <= kWide) left = std::min(left, holds(v, l, p.cell, less));
+                    const double w = 100 * std::min(10.0, double(spares(*b, f)) / b->unit) + std::min(1000.0, left) - g.metres(p.cell, to) / 2000;
+                    if (w > most) most = w, best = &p;
+                }
+                if (best) return {*best, to, t->lacks() > 3 * b->unit};
+                tried.push_back(to);
+            }
+        }
+    }
     double behind = 0, whole = 0;
     auto rear = [&](const Piece& p) { return std::none_of(line.begin(), line.end(), [&](auto& l) { return g.apart(l.cell, p.cell) <= kWide; }); };
     for (auto& p : all) if (rear(p)) behind += p.strength;
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && hqs[h].stance == Stance::Hold) for (int i : under_[h]) if (types[size_t(units[size_t(i)].type)].kind != Type::Fortress) whole += power(units[size_t(i)], false);
-    int to = -1;
-    double least = 1e18, most = 0;
-    for (auto& l : line) if (std::none_of(shut.begin(), shut.end(), [&](int c) { return g.apart(c, l.cell) <= kWide; })) if (const double k = holds(v, l); k < least) least = k, to = l.cell;
-    if (to < 0) return {};
+    std::vector<std::pair<double, size_t>> thinnest;            // of each theatre
+    for (size_t k = 0; k < line.size(); ++k) if (!closed(line[k].cell)) {
+        const double h = holds(v, line[k]);
+        const auto t = std::find_if(thinnest.begin(), thinnest.end(), [&](auto& o) { return of[o.second] == of[k]; });
+        if (t == thinnest.end()) thinnest.push_back({h, k}); else if (h < t->first) *t = {h, k};
+    }
+    std::stable_sort(thinnest.begin(), thinnest.end(), [](auto& x, auto& y) { return x.first < y.first; });
+    for (auto& [least, place_] : thinnest) {
+    const int to = line[place_].cell;
+    double most = 0;
     // Whoever leaves the strongest place behind him.
     const Piece* best = nullptr;
     for (auto& p : all) {
-        if (g.apart(p.cell, to) <= kWide || int(p.units.size()) > kLoads || std::any_of(p.units.begin(), p.units.end(), [&](int i) { return units[size_t(i)].sent >= 0 && hour - units[size_t(i)].sent < kLain; })) continue;
-        if (std::any_of(p.units.begin(), p.units.end(), [&](int i) { return types[size_t(units[size_t(i)].type)].motorised; })) continue;        // what is on wheels lines no border: it is kept for the day on which it breaks, or for an attack
+        if (g.apart(p.cell, to) <= kWide || stays_(p) || (b && theatreOf(units[size_t(p.units[0])]) != of[place_])) continue;
         double less = 0, left = 1e18;
         for (int i : p.units) less += potential(units[size_t(i)]) * double(shield(units[size_t(i)]));
         for (auto& l : line) if (g.apart(l.cell, p.cell) <= kWide) left = std::min(left, holds(v, l, p.cell, less));
@@ -241,6 +294,7 @@ Campaign::Move Campaign::cover(uint8_t n, bool every, const std::vector<int32_t>
         if (left > most) most = left, best = &p;
     }
     if (best && most >= least * kBetter + 20) return {*best, to, most > least * kBare};
+    }
     return {};
 }
 
@@ -280,8 +334,11 @@ Campaign::Move Campaign::relief(uint8_t n, bool every) const {
     const std::vector<Piece> all = loosePieces(n, every);
     const Piece* best = nullptr;
     double most = 0;
+    const Book* b = bookOf(n);
+    const int there_ = b ? theatreAt(*b, to) : 0;
     for (auto& p : all) {
         if (g.apart(p.cell, to) <= kWide) continue;
+        if (const int f = theatreOf(units[size_t(p.units[0])]); b && f && f != there_ && spares(*b, f) < int32_t(5 * double(p.strength))) continue;          // no other front is stripped for this one but by the book
         float before = 0;
         for (int i : p.units) before = std::max(before, expected(n, units[size_t(i)].cell, kQuiet));
         const float beside = ours(p.cell, kQuiet) - p.strength;
@@ -300,9 +357,11 @@ Campaign::Move Campaign::relief(uint8_t n, bool every) const {
 int Campaign::carry(uint8_t n, bool broken, bool every, std::vector<Counsel::Named>* named) {
     std::vector<int32_t> shut;
     int sent = 0;
+    const Book* b = bookOf(n);
+    const std::vector<int32_t> net = !broken && b && std::any_of(b->theatres.begin(), b->theatres.end(), [&](auto& t) { return t.kind != command::Kind::Home && t.kind != command::Kind::Abroad && t.lacks() * 2 >= b->unit; }) ? lines(n) : std::vector<int32_t>{};
     bool urgent = false;                                        // a place that is bare against all others: as many as the trains take
     for (int tries = 0; tries < 5 && sent < (broken || urgent ? kLoads : 1); ++tries) {
-        const Move m = broken ? relief(n, every) : cover(n, every, shut);
+        const Move m = broken ? relief(n, every) : cover(n, every, shut, net);
         if (m.to < 0) break;
         urgent |= m.urgent;
         const std::string who = m.who.hq >= 0 ? hqs[size_t(m.who.hq)].name : units[size_t(m.who.units[0])].name, at_ = place(m.to);
@@ -329,7 +388,7 @@ void Campaign::generals() {
         const auto n = uint8_t(i);
         if (nations[n].fallen || hour < nations[n].warSince + kLies) continue;
         int holds_ = 0, lost = 0;
-        for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold;
+        for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold || (commanded && quiet_[n]);
         if (!holds_) continue;                                  // those that attack have other cares: resolve.cpp. A country may do both, on two fronts
         // Its own land, and that of a friend next door: what happens to one at the other end of Europe breaks no front of its own.
         uint64_t near = 1ull << n;
@@ -340,6 +399,8 @@ void Campaign::generals() {
         if (broken && went < kLoads) carry(n, false, false);    // and elsewhere, on another front of its own, it may still be quiet
         if (waits && n == player) dispatch(), counsels(broken);
     }
+    // At peace, and with its divisions still under arms, a country goes by its book too: before those it has a claim on, and where somebody could come.
+    if (commanded) for (int i = 1; i < kNations; ++i) if (const auto n = uint8_t(i); n != player && !war(n) && !nations[n].fallen && called(n) >= 0 && bookOf(n)) if (const Book& b = *bookOf(n); std::any_of(b.theatres.begin(), b.theatres.end(), [&](auto& t) { return t.lacks() * 2 >= b.unit; })) carry(n, false, false);
 }
 
 void Campaign::heed() {

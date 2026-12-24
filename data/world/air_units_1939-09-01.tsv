@@ -1,5 +1,5 @@
 id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
-# Air forces outside the present map of Europe on 1 September 1939; columns and words as in data/oob/air_units.tsv. strength: British and French the establishment, ours; Italian by the rule there. supports: the formation of units_1939-09-01.tsv it works for.
+# Air forces outside the present map of Europe on 1 September 1939, Africa and the Near East first, then the Soviet Far East, Japan, China, the British in Asia, the dominions, America; columns and words as in data/oob/air_units.tsv. strength: British and French the establishment, ours; Italian by the rule there. supports: the formation of units_1939-09-01.tsv it works for.
 gbr_air_me		United Kingdom	command	command	RAF Middle East	William Mitchell	Cairo	30.050	31.250				1939-09-01		enwiki,memory	high	Arthur Longmore from May 1940
 gbr_l_33	gbr_air_me	United Kingdom	unit	fighter	No. 33 Squadron		Qasaba	31.160	27.550	Gladiator II	16		1939-09-01	gbr_bte	nafziger,ours	high	
 gbr_l_80	gbr_air_me	United Kingdom	unit	fighter	No. 80 Squadron		Amriya	31.020	29.800	Gladiator II	16		1939-09-01	gbr_bte	nafziger,ours	high	
@@ -52,3 +52,121 @@ ita_l_aoi_b	ita_air_aoi	Italy	unit	bomber	Bomber groups of East Africa		Diredawa
 ita_l_aoi_s	ita_air_aoi	Italy	unit	bomber	SM.81 groups of East Africa		Asmara	15.290	38.910	SM.81	45	28	1939-09-01		enwiki,ours	low	
 ita_l_aoi_f	ita_air_aoi	Italy	unit	fighter	Fighter squadrons of East Africa		Addis Ababa	8.980	38.800	CR.32	18	12	1939-09-01		enwiki,ours	low	Two squadrons; two more with CR.42 by June 1940
 ita_l_aoi_r	ita_air_aoi	Italy	unit	observation	Observation squadron of East Africa		Addis Ababa	8.980	38.800	Ro.37	9	6	1939-09-01		enwiki,ours	low	
+sov_l_ag1		Soviet Union	command	command	Air Force of the 1st Army Group		Tamtsak-Bulak	47.250	117.400				1939-09-01	sov_ag1	rkka (dislocation of the air force, 20 October 1939),ours	high	515 aircraft on 20 August 1939 by enwiki; regiments from the archive table, numbers are establishments, ours
+sov_l_zab		Soviet Union	command	command	Air Force of the Transbaikal District		Chita	52.050	113.470				1939-09-01	sov_zab	rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_oka1		Soviet Union	command	command	Air Force of the 1st Red Banner Army		Voroshilov (Ussuri)	43.800	131.950				1939-09-01	sov_oka1	rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_oka2		Soviet Union	command	command	Air Force of the 2nd Red Banner Army		Khabarovsk	48.500	135.100				1939-09-01	sov_oka2	rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_sib		Soviet Union	command	command	Air Force of the Siberian District		Novosibirsk	55.030	82.920				1939-09-01	sov_sib	rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap70	sov_l_ag1	Soviet Union	unit	fighter	70th Fighter Regiment		Khaisan-Bur-Nur	47.100	117.600	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place of the field is ours
+sov_l_iap56	sov_l_ag1	Soviet Union	unit	fighter	56th Fighter Regiment		Tamtsak-Bulak	47.250	117.400	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap22	sov_l_ag1	Soviet Union	unit	fighter	22nd Fighter Regiment		Garbanbain	47.300	117.900	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place of the field is ours
+sov_l_iap9	sov_l_ag1	Soviet Union	unit	fighter	9th Fighter Regiment		Mongolia	47.600	117.000	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	Field not named
+sov_l_iap13	sov_l_ag1	Soviet Union	unit	fighter	13th Fighter Regiment		Mongolia	47.500	117.100	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	Field not named
+sov_l_bap49	sov_l_ag1	Soviet Union	unit	bomber	49th Bomber Regiment		Tain-Obo-Somon	47.800	116.500	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place of the field is ours
+sov_l_bap56	sov_l_ag1	Soviet Union	unit	bomber	56th Bomber Regiment		Baishintu	47.900	116.000	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place of the field is ours; numbered 56th bomber beside the 56th fighter
+sov_l_iap32	sov_l_zab	Soviet Union	unit	fighter	32nd Fighter Regiment		Chita	52.030	113.310	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap8	sov_l_zab	Soviet Union	unit	fighter	8th Fighter Regiment		Domna	51.900	113.140	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_bap150	sov_l_zab	Soviet Union	unit	bomber	150th Bomber Regiment		Domna	51.900	113.150	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_bap38	sov_l_zab	Soviet Union	unit	bomber	38th Bomber Regiment		Domna	51.900	113.160	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_lshap15	sov_l_zab	Soviet Union	unit	attack	15th Light Attack Regiment		Nerchinsk	51.980	116.560	R-10, I-15bis	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_sbap32	sov_l_zab	Soviet Union	unit	bomber	32nd Fast Bomber Regiment		Bada	51.380	109.870	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_dbap4	sov_l_zab	Soviet Union	unit	heavy bomber	4th Long-range Bomber Regiment		Ukkurei	52.330	116.790	DB-3, TB-3	50		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap51	sov_l_zab	Soviet Union	unit	fighter	51st Fighter Regiment		Ukkurei	52.330	116.800	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_shap20	sov_l_oka1	Soviet Union	unit	attack	20th Attack Regiment		Voroshilov	43.790	131.930	R-5Sh, I-15bis, R-10	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap40	sov_l_oka1	Soviet Union	unit	fighter	40th Fighter Regiment		Pokrovka	43.950	131.640	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_sbap36	sov_l_oka1	Soviet Union	unit	bomber	36th Fast Bomber Regiment		Krasny Kut	44.600	132.900	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_sbap55	sov_l_oka1	Soviet Union	unit	bomber	55th Fast Bomber Regiment		Voskresenka	44.000	132.200	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_shap2	sov_l_oka1	Soviet Union	unit	attack	2nd Attack Regiment		Voznesenka	44.150	131.950	R-5Sh, I-15bis, R-10	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_dbap14	sov_l_oka1	Soviet Union	unit	heavy bomber	14th Long-range Bomber Regiment		Vozdvizhenka	43.910	131.920	DB-3, TB-3	50		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_dbap10	sov_l_oka1	Soviet Union	unit	heavy bomber	10th Long-range Bomber Regiment		Vozdvizhenka	43.910	131.930	DB-3, TB-3	50		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_shap8	sov_l_oka1	Soviet Union	unit	attack	8th Attack Regiment		Lyalichi	44.080	132.420	R-5Sh, I-15bis, R-10	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap53	sov_l_oka1	Soviet Union	unit	fighter	53rd Fighter Regiment		Sysoyevka	44.230	133.370	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap5	sov_l_oka1	Soviet Union	unit	fighter	5th Fighter Regiment		Barabash	43.190	131.470	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap47	sov_l_oka1	Soviet Union	unit	fighter	47th Fighter Regiment		Kamen-Rybolov	44.770	132.050	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_sbap56	sov_l_oka1	Soviet Union	unit	bomber	56th Fast Bomber Regiment		Chernyshevka	44.260	133.000	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_iap48	sov_l_oka1	Soviet Union	unit	fighter	48th Fighter Regiment		Ussuri	44.500	133.000	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_sbap59	sov_l_oka1	Soviet Union	unit	bomber	59th Fast Bomber Regiment		Varfolomeyevka	44.290	133.410	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_dbap8	sov_l_oka2	Soviet Union	unit	heavy bomber	8th Long-range Bomber Regiment		Khabarovsk	48.530	135.180	DB-3, TB-3	50		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap18	sov_l_oka2	Soviet Union	unit	fighter	18th Fighter Regiment		Khabarovsk	48.520	135.170	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap29	sov_l_oka2	Soviet Union	unit	fighter	29th Fighter Regiment		Pozdeyevka	50.600	128.950	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_dbap22	sov_l_oka2	Soviet Union	unit	heavy bomber	22nd Long-range Bomber Regiment		Kuibyshevka	50.920	128.430	DB-3, TB-3	50		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap14	sov_l_oka2	Soviet Union	unit	fighter	14th Fighter Regiment		Kuibyshevka	50.930	128.440	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_sbap37	sov_l_oka2	Soviet Union	unit	bomber	37th Fast Bomber Regiment		Vozzhayevka	50.730	128.710	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap6	sov_l_oka2	Soviet Union	unit	fighter	6th Fighter Regiment		Garovka	48.420	135.220	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_iap3	sov_l_oka2	Soviet Union	unit	fighter	3rd Fighter Regiment		Molchanovka	50.600	128.000	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_iap60	sov_l_oka2	Soviet Union	unit	fighter	60th Fighter Regiment		Komsomolsk	50.570	136.980	I-16, I-15bis, I-153	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_lshap12	sov_l_oka2	Soviet Union	unit	attack	12th Light Attack Regiment		Lazarevo	48.600	134.800	R-10, I-15bis	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	The place is ours
+sov_l_sbap1	sov_l_sib	Soviet Union	unit	bomber	1st Fast Bomber Regiment		Krasnoyarsk	56.010	92.870	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_shap13	sov_l_sib	Soviet Union	unit	attack	13th Attack Regiment		Krasnoyarsk	56.020	92.880	R-5Sh, I-15bis, R-10	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+sov_l_bap5	sov_l_sib	Soviet Union	unit	bomber	5th Bomber Regiment		Omsk	54.970	73.310	SB	60		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	medium	Printed as AP
+sov_l_shap10	sov_l_sib	Soviet Union	unit	attack	10th Attack Regiment		Omsk	54.970	73.320	R-5Sh, I-15bis, R-10	62		1939-09-01		rkka (dislocation of the air force, 20 October 1939),ours	high	
+jpn_l_2		Japan	command	command	2nd Air Division, Manchuria		Hsinking	43.880	125.320				1939-09-01	jpn_kwa	nafziger	high	Brigades and stations of May 1939, regiments of the end of the year; the field at the Khalkhin Gol was still full of them
+jpn_l_7	jpn_l_2	Japan	unit	bomber	7th Air Brigade: 12th, 15th, 64th Regiments		Kungchuling	43.500	124.820	Type 97 heavy bomber, Type 97 fighter	70		1939-09-01		nafziger,ours	medium	
+jpn_l_8	jpn_l_2	Japan	unit	light bomber	8th Air Brigade: 16th, 28th, 33rd, 58th Regiments		Mukden	41.780	123.500	Type 97 light bomber, Type 97 fighter	95		1939-09-01		nafziger,ours	low	The station is ours
+jpn_l_9	jpn_l_2	Japan	unit	light bomber	9th Air Brigade: 10th, 31st, 61st, 77th Regiments		Tsitsihar	47.240	123.920	Type 97 light and heavy bomber, Type 97 fighter	95		1939-09-01		nafziger,ours	medium	
+jpn_l_12	jpn_l_2	Japan	unit	fighter	12th Air Brigade: 1st, 11th, 24th Regiments		Saienjo, before the Khalkhin Gol	48.300	118.500	Type 97 fighter	90		1939-09-01	jpn_a6	nafziger,ours	medium	Had beaten the Soviet airmen in June and was worn down in August. The field's place is ours
+jpn_l_2b	jpn_kor	Japan	unit	mixed	2nd Air Brigade, Korea: 6th, 9th, 29th, 65th Regiments		Kainei (Hoeryong)	42.440	129.750	Type 97 light bomber, Type 97 fighter	80		1939-09-01	jpn_kor	nafziger,ours	medium	
+jpn_l_3		Japan	command	command	3rd Air Division, China	Kinoshita Hayashi	Nanking	31.740	118.860				1939-09-01	jpn_cc	nafziger	high	Kinoshita Hayashi
+jpn_l_3a	jpn_l_3	Japan	unit	bomber	1st Air Brigade and heavy bombers, Yuncheng		Yuncheng	35.120	111.030	Type 97 heavy bomber, Fiat BR.20	60		1939-09-01	jpn_nc	memory,ours	low	Against Lanchow and Chungking
+jpn_l_3b	jpn_l_3	Japan	unit	mixed	3rd Air Brigade, Hankow		Hankow	30.600	114.250	Type 97 light bomber, Type 97 fighter, reconnaissance	90		1939-09-01	jpn_a11	memory,ours	low	
+jpn_l_21	jpn_a21	Japan	unit	mixed	21st Independent Air Unit		Canton	23.180	113.270	Type 98 reconnaissance, Type 97 fighter	30		1939-09-01	jpn_a21	nafziger,ours	medium	
+jpn_l_n1		Japan	command	command	Combined Air Force of the Navy, China		Hankow	30.600	114.240				1939-09-01		memory	medium	Bombed Chungking from Hankow from May 1939 on
+jpn_l_n1a	jpn_l_n1	Japan	unit	bomber	Land bombers of the Navy: Kisarazu, Kanoya, 13th Air Groups		Hankow	30.600	114.260	Type 96 land attacker G3M	80		1939-09-01		memory,ours	low	
+jpn_l_n1b	jpn_l_n1	Japan	unit	fighter	12th Air Group		Hankow	30.610	114.250	Type 96 fighter A5M	36		1939-09-01		memory,ours	low	
+jpn_l_n1c	jpn_l_n1	Japan	unit	mixed	14th Air Group		Hoihow	20.020	110.350	A5M, D1A, B4Y	45		1939-09-01		memory,ours	low	Hainan
+jpn_l_nh		Japan	unit	mixed	Naval air groups at home and in the islands		Yokosuka	35.280	139.660	G3M, A5M, H6K, trainers	250		1939-09-01		memory,ours	low	Yokosuka, Kasumigaura, Omura, Sasebo, Saipan and others in one row
+jpn_l_cv		Japan	unit	mixed	Air groups of the carriers		at sea	33.900	132.800	A5M, B5N, D1A	220		1939-09-01		memory,ours	low	Akagi 66, Kaga 72, Soryu 57, Hiryu 57, Ryujo 36, Hosho 11 when full; written once, for whoever puts them on the ships
+jpn_l_h		Japan	unit	mixed	1st Air Division and army schools at home		Tokorozawa	35.800	139.470	Type 95 and 97 fighters, Type 97 bombers	180		1939-09-01	jpn_home	memory,ours	low	
+mck_l		Manchukuo	unit	mixed	Manchukuo air corps		Hsinking	43.880	125.200	Type 91 and 95 fighters, Type 88	50		1939-09-01	mck_army	memory,ours	low	
+chn_l		China	command	command	Chinese Air Force	Zhou Zhirou	Chengtu	30.600	104.050				1939-09-01	chn_hq	enwiki,memory	medium	Some 135 machines that could fight in early September 1939, most of them Soviet; Claire Chennault trained its pilots at Kunming
+chn_l_f1	chn_l	China	unit	fighter	4th Fighter Group		Liangshan and Chungking	29.500	106.450	I-15bis, I-16	35		1939-09-01		enwiki,ours	low	
+chn_l_f2	chn_l	China	unit	fighter	3rd and 5th Fighter Groups		Chengtu	30.580	104.060	I-15bis, I-16, Hawk 75, D.510	45		1939-09-01		enwiki,ours	low	
+chn_l_b	chn_l	China	unit	bomber	1st, 2nd, 6th, 8th Bomber Groups		Chengtu	30.620	104.020	SB, DB-3, Hawk III	45		1939-09-01		memory,ours	low	
+sov_l_vol	chn_l	China	unit	mixed	Soviet volunteers		Chengtu	30.570	104.080	SB, DB-3, I-16, I-15bis	60		1939-09-01		enwiki,ours	medium	Airmen of the Red Army without its badges; DB-3 under Kulishenko struck Hankow on 3 October 1939
+gbr_air_ind		United Kingdom	command	command	RAF in India		New Delhi	28.610	77.210				1939-09-01	ind_hq	nafziger	high	
+gbr_l_5	gbr_air_ind	United Kingdom	unit	fighter	No. 5 Squadron		Risalpur	34.080	71.970	Wapiti IIA	12		1939-09-01	ind_nc	nafziger,ours	high	
+gbr_l_20	gbr_air_ind	United Kingdom	unit	observation	No. 20 Squadron		Miramshah	33.010	70.060	Audax I	12		1939-09-01	ind_nc	nafziger,ours	high	
+gbr_l_27	gbr_air_ind	United Kingdom	unit	light bomber	No. 27 Squadron		Kohat	33.570	71.440	Wapiti IIA	12		1939-09-01	ind_nc	nafziger,ours	high	
+gbr_l_28	gbr_air_ind	United Kingdom	unit	observation	No. 28 Squadron		Kohat	33.570	71.450	Audax I	12		1939-09-01	ind_nc	nafziger,ours	high	
+gbr_l_31	gbr_air_ind	United Kingdom	unit	transport	No. 31 Squadron		Lahore	31.520	74.400	Valentia I	8		1939-09-01	ind_nc	nafziger,ours	high	
+gbr_l_60	gbr_air_ind	United Kingdom	unit	light bomber	No. 60 Squadron		Ambala	30.370	76.820	Blenheim I	12		1939-09-01		nafziger,ours	high	
+gbr_air_fe		United Kingdom	command	command	RAF Far East	John Babington	Singapore	1.420	103.870				1939-09-01	gbr_mal	nafziger	high	
+gbr_l_11	gbr_air_fe	United Kingdom	unit	light bomber	No. 11 Squadron		Tengah	1.390	103.710	Blenheim I	12		1939-09-01	gbr_mal	nafziger,ours	high	
+gbr_l_39	gbr_air_fe	United Kingdom	unit	light bomber	No. 39 Squadron		Tengah	1.390	103.720	Blenheim I	12		1939-09-01	gbr_mal	nafziger,ours	high	
+gbr_l_34	gbr_air_fe	United Kingdom	unit	light bomber	No. 34 Squadron		Tengah	1.380	103.710	Blenheim I	12		1939-09-01	gbr_mal	nafziger,ours	high	On the way out from England on 1 September
+gbr_l_62	gbr_air_fe	United Kingdom	unit	light bomber	No. 62 Squadron		Tengah	1.380	103.720	Blenheim I	12		1939-09-01	gbr_mal	nafziger,ours	high	On the way out from England on 1 September
+gbr_l_36	gbr_air_fe	United Kingdom	unit	torpedo bomber	No. 36 Squadron		Seletar	1.420	103.870	Vildebeest III	12		1939-09-01	gbr_mal	nafziger,ours	high	
+gbr_l_100	gbr_air_fe	United Kingdom	unit	torpedo bomber	No. 100 Squadron		Seletar	1.420	103.880	Vildebeest I, III	12		1939-09-01	gbr_mal	nafziger,ours	high	
+gbr_l_205	gbr_air_fe	United Kingdom	unit	flying boat	No. 205 Squadron		Seletar	1.410	103.870	Singapore III	6		1939-09-01	gbr_mal	nafziger,ours	high	
+gbr_l_230	gbr_air_fe	United Kingdom	unit	flying boat	No. 230 Squadron		Seletar	1.410	103.880	Sunderland I	6		1939-09-01	gbr_mal	nafziger,ours	high	
+aus_l		Australia	command	command	Royal Australian Air Force		Melbourne	-37.810	144.960				1939-09-01	aus_hq	nafziger	high	
+aus_l_lav	aus_l	Australia	unit	maritime reconnaissance	1, 2, 12 and 21 Squadrons		Laverton	-37.860	144.750	Anson, Demon, Wirraway	45		1939-09-01		nafziger	high	
+aus_l_ric	aus_l	Australia	unit	mixed	3, 6, 11 and 22 Squadrons		Richmond, New South Wales	-33.600	150.780	Demon, Anson, flying boats	40		1939-09-01		nafziger	high	
+aus_l_pea	aus_l	Australia	unit	maritime reconnaissance	14 and 25 Squadrons		Pearce	-31.670	116.020	Anson, Demon	16		1939-09-01		nafziger	high	
+aus_l_arc	aus_l	Australia	unit	mixed	23 Squadron		Archerfield	-27.570	153.010	Anson, Tiger Moth	7		1939-09-01		nafziger	high	
+nzl_l		New Zealand	unit	light bomber	Royal New Zealand Air Force		Wigram	-43.550	172.550	Vincent, Baffin, Fairey Gordon	60		1939-09-01	nzl_1	memory,ours	low	Its thirty Wellingtons in England were given to Britain
+can_l		Canada	command	command	Royal Canadian Air Force		Ottawa	45.420	-75.700				1939-09-01	can_hq	nafziger	high	
+can_l_e	can_l	Canada	unit	mixed	Eastern Air Command		Halifax	44.650	-63.520	Stranraer, Wapiti, Delta, Atlas	45		1939-09-01		nafziger,ours	high	Nos. 2, 3, 5, 8 and auxiliaries without aircraft
+can_l_w	can_l	Canada	unit	mixed	Western Air Command		Vancouver	49.270	-123.200	Hurricane I 19, Stranraer, Shark, Vedette	55		1939-09-01		nafziger,ours	high	Nos. 1, 4, 6, 111, 113, 120
+fra_l_ind		France	unit	mixed	Air Force of Indochina		Bach-Mai, Hanoi	21.000	105.840	Potez 25 TOE, Farman 221, Loire 130	80		1939-09-01	fra_ind	memory,ours	low	
+nei_l		Netherlands	unit	mixed	Military Aviation of the Indies		Andir, Bandoeng	-6.900	107.580	Glenn Martin 139 116, Curtiss Hawk 75 20, Koolhoven 51	150		1939-09-01	nei_hq	enwiki,memory,ours	medium	
+nei_l_n		Netherlands	unit	flying boat	Naval Air Service of the Indies		Soerabaja, Morokrembangan	-7.220	112.720	Dornier Do 24, Dornier Wal, Fokker T.IV	60		1939-09-01		memory,ours	medium	
+sia_l		Thailand	unit	mixed	Royal Thai Air Force		Don Muang, Bangkok	13.910	100.610	Hawk III, Corsair V-93, Martin 139, Hawk 75N	130		1939-09-01	sia_1	memory,ours	low	
+usa_l		United States	command	command	Army Air Corps	Henry H. Arnold	Washington	38.900	-77.040				1939-09-01	usa_hq	enwiki,memory	high	Some 2,400 aircraft in summer 1939, 800 of them first line; 23,500 men
+usa_l_1w	usa_l	United States	unit	bomber	1st Wing, GHQ Air Force: 7th, 17th, 19th Bomb and Attack Groups		March Field, California	33.880	-117.260	B-17B, B-18, A-17A	150		1939-09-01		enwiki,memory,ours	low	
+usa_l_1p	usa_l	United States	unit	fighter	20th Pursuit Group, Moffett Field		Moffett Field, California	37.410	-122.050	P-36, P-40 to come	60		1939-09-01		enwiki,memory,ours	low	
+usa_l_2w	usa_l	United States	unit	bomber	2nd Wing: 2nd and 9th Bomb Groups		Langley Field, Virginia	37.080	-76.360	B-17, B-15, B-18	75		1939-09-01		enwiki,memory,ours	low	
+usa_l_2p	usa_l	United States	unit	fighter	8th and 1st Pursuit Groups		Selfridge Field, Michigan	42.610	-82.830	P-35, P-36, P-30	120		1939-09-01		enwiki,memory,ours	low	
+usa_l_3w	usa_l	United States	unit	attack	3rd Wing: 3rd Attack Group		Barksdale Field, Louisiana	32.500	-93.660	A-17A, A-18	100		1939-09-01		enwiki,memory,ours	low	
+usa_l_haw	usa_l	United States	unit	mixed	18th Wing, Hawaii		Hickam and Wheeler Fields, Oahu	21.340	-157.950	B-18 33, P-26, P-36	100		1939-09-01	usa_haw	enwiki,memory,ours	low	
+usa_l_pan	usa_l	United States	unit	mixed	19th Wing, Panama		Albrook Field	8.970	-79.560	B-18 33, P-26, P-36	90		1939-09-01	usa_pan	enwiki,memory,ours	low	
+usa_l_phi	usa_l	United States	unit	mixed	4th Composite Group, Philippines		Nichols and Clark Fields, Luzon	14.510	121.020	P-26 28, B-10 17, O-46	55		1939-09-01	usa_phi	enwiki,memory,ours	low	
+usa_l_nav		United States	unit	flying boat	Patrol squadrons of the Navy		Ford Island, Pearl Harbor	21.360	-157.960	PBY Catalina	200		1939-09-01		memory,ours	low	San Diego, Pearl Harbor, Seattle, Norfolk, Coco Solo in one row; VP-21 at Manila from September 1939
+usa_l_cv		United States	unit	mixed	Air groups of the carriers		at sea	32.600	-117.600	F3F, SBC, SB2U, BT-1, TBD, F2A to come	360		1939-09-01		memory,ours	low	Some 72 to 90 to each of five carriers; written once
+usa_l_mar		United States	unit	mixed	Marine Aircraft Wings		Quantico and San Diego	38.500	-77.300	F3F, SBC, SB2U	100		1939-09-01	usa_mc	memory,ours	low	
+br_l		Brazil	unit	mixed	Brazilian army and navy aviation		Campo dos Afonsos	-22.880	-43.380	Vultee V-11, Boeing 267, Corsair, SM.79	150		1939-09-01		memory,ours	low	
+ar_l		Argentina	unit	mixed	Argentine army and navy aviation		El Palomar	-34.610	-58.610	Hawk 75O, Martin 139, Northrop 8A, Ju 52	230		1939-09-01		memory,ours	low	
+cl_l		Chile	unit	mixed	Chilean Air Force		El Bosque	-33.560	-70.690	Ju 86, Ba.65, Fw 44	100		1939-09-01		memory,ours	low	
+pe_l		Peru	unit	mixed	Peruvian Aviation		Las Palmas, Lima	-12.160	-76.990	Ca.135, Ca.114, Northrop 8A, NA-50	90		1939-09-01		memory,ours	low	
+mx_l		Mexico	unit	mixed	Mexican Air Force		Balbuena	19.420	-99.100	Corsair, Bellanca	60		1939-09-01		memory,ours	low	
+co_l		Colombia	unit	mixed	Colombian aviation		Palanquero	5.480	-74.660	Falcon, Hawk II, Ju 52	60		1939-09-01		memory,ours	low	

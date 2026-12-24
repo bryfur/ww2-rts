@@ -1,0 +1,46 @@
+# What the harbours could take in, for supply. base, lon, lat, size as in data/navy/ports.tsv (1 small to 5 greatest); berths in words; draught_m: metres at the best quay or buoy.
+# tons_day: goods landed on a good day in peace or as the engineers reckoned; tons_day_war: what was reached over weeks under bombs, or with the war's new quays. rail: a railway at the quay. A division in the desert needed 300 to 350 tonnes a day and more when it moved.
+# Tripoli, Benghazi and Tobruk are the numbers the literature argues with; the others are ours by berths, craft and what the war reports quote in passing.
+base	lon	lat	land	size	berths	draught_m	tons_day	tons_day_war	rail	source	confidence	note
+Tripoli	13.19	32.90	LBY	3	4 to 5 large ships at once	10	1500	1500	yes	enwiki: Western Desert campaign (45,000 long tons a month, four troopships or five cargo ships at once, after van Creveld, Supplying War, 1977)	high	The one great harbour of Libya: 1,000 km from Benghazi and 1,800 km from the Egyptian frontier by road
+Benghazi	20.05	32.12	LBY	2	3 at the moles	7	2700	700	yes	enwiki: Operation Sonnenblume (seldom 700 tons a day under the RAF, after van Creveld); 2,700 in theory: memory of the same book	medium	
+Tobruk	23.98	32.08	LBY	2	2 at quays, lighters	9	1500	600	no	enwiki: Operation Sonnenblume (about 1,500 long tons a day, after van Creveld); what was reached in 1942: memory	medium	
+Derna	22.66	32.77	LBY	1	coasters	5	300	150	no	memory,ours	low	
+Bardia	25.10	31.76	LBY	1	coasters and submarines	6	200	100	no	memory,ours	low	
+Homs (Libya)	14.28	32.65	LBY	1	lighters	3	150	80	no	memory,ours	low	
+Buerat	15.75	31.40	LBY	1	lighters on the beach	2	80	40	no	memory,ours	low	
+Zuara	12.09	32.93	LBY	1	lighters	3	100	50	yes	memory,ours	low	
+Alexandria	29.87	31.18	EG	4	some 60 berths	10	20000	15000	yes	memory,ours	low	Base of the Mediterranean Fleet; narrow entrance at the Great Pass
+Port Said	32.31	31.25	EG	4	canal harbour, many buoys	10	8000	6000	yes	memory,ours	low	
+Suez	32.57	29.94	EG	3	6 and roads in Port Tewfik	9	5000	8000	yes	memory,ours	low	Grew to the base's mouth when the Mediterranean was shut; hundreds of ships waited in the roads in 1941
+Mersa Matruh	27.24	31.36	EG	1	coasters in the lagoon	5	300	200	yes	memory,ours	low	
+Sollum	25.18	31.55	EG	1	a jetty and lighters	3	150	100	no	memory,ours	low	350 tonnes a day in 1941 with trouble, ours
+Haifa	35.00	32.82	PAL	3	quay and mole for 4 to 5, oil dock	10	5000	4000	yes	enwiki: Port of Haifa (opened 31 October 1933); numbers memory,ours	medium	
+Jaffa	34.75	32.05	PAL	1	lighters behind a reef	2	600	400	yes	memory,ours	low	Shut by the strike of 1936
+Tel Aviv	34.77	32.10	PAL	1	jetty, lighters	3	400	300	no	memory,ours	low	
+Beirut	35.52	33.90	LEB	3	6 at the quays, second basin of 1938	9	3500	3000	yes	memory,ours	low	
+Tripoli (Lebanon)	35.82	34.45	LEB	1	oil buoys, lighters	8	800	600	yes	memory,ours	low	Loads two million tonnes of oil a year by pipes under the sea
+Latakia	35.77	35.52	SYR	1	lighters	3	400	300	no	memory,ours	low	
+Alexandretta	36.17	36.59	TR	2	one jetty, roads	8	1000	800	yes	memory,ours	low	Turkish since July 1939
+Basra (Margil)	47.79	30.55	IQ	2	7 wharves	7	3000	5000	yes	memory,ours	low	Dredged bar at Fao; belongs to the state's Port Directorate under British officers
+Abadan	48.28	30.34	IR	3	oil jetties	9	2000	2000	no	memory,ours	low	Loads some nine million tonnes of oil a year
+Khorramshahr	48.17	30.43	IR	1	one jetty	6	500	3000	no	memory,ours	low	The war number is that of the Persian Corridor of 1943
+Bandar Shahpur	49.08	30.42	IR	1	one jetty for 2	9	700	3500	yes	memory,ours	low	The same
+Bandar Shah	54.05	36.90	IR	1	a jetty in shallow water	4	400	600	yes	memory,ours	low	
+Massawa	39.47	15.61	ERI	2	6 berths	8	2500	1200	yes	memory,ours	low	Italians sank forty ships in it in April 1941
+Assab	42.74	13.00	ERI	1	jetty, lighters	6	400	200	no	memory,ours	low	
+Port Sudan	37.23	19.61	SUD	2	5 berths	9	3000	3000	yes	memory,ours	low	
+Djibouti	43.14	11.60	FSO	2	jetty, lighters	8	1200	600	yes	memory,ours	low	
+Aden	44.98	12.79	ADC	2	roads, coal and oil	9	1500	1500	no	memory,ours	low	
+Berbera	45.01	10.44	BSO	1	lighters	3	150	80	no	memory,ours	low	
+Mogadishu	45.35	2.03	ISO	1	lighters in the surf	3	400	200	yes	memory,ours	low	
+Kismayu	42.55	-0.37	ISO	1	a pier	6	400	200	no	memory,ours	low	
+Mombasa (Kilindini)	39.64	-4.06	KEN	3	5 deep berths	10	3500	3500	yes	memory,ours	low	
+Jidda	39.17	21.48	SA	1	lighters behind reefs	3	300	300	no	memory,ours	low	
+Gabès	10.12	33.89	TUN	1	coasters	4	300	150	yes	memory,ours	low	
+Sfax	10.77	34.73	TUN	2	phosphate quays	8	6000	1500	yes	memory,ours	low	
+Agadir	-9.61	30.42	MOR	1	coasters	5	500	400	no	memory,ours	low	
+Safi	-9.24	32.30	MOR	1	phosphate quay	8	4000	2000	yes	memory,ours	low	
+Mogador	-9.77	31.51	MOR	1	lighters	3	200	150	no	memory,ours	low	
+Kuwait	47.99	29.38	KUW	1	dhows	2	100	100	no	memory,ours	low	
+Bahrain (Sitra)	50.62	26.16	BAH	1	oil jetty	9	500	500	no	memory,ours	low	

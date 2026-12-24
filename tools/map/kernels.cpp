@@ -165,4 +165,9 @@ void jitter(uint8_t* c, int n, double x0, double y0, double r) {
         if (uint8_t m = from[size_t(std::clamp(j, 0, n - 1)) * n + std::clamp(i, 0, n - 1)]) v = m;
     }
 }
+// The other way round: a stored tile, heights 259 a side, then classes and shares 258 a side. 0: well.
+int read_tile(const uint8_t* bytes, int heights, int cover, uint16_t* h, uint8_t* c) {
+    const size_t n = size_t(map::kCells + 2) * size_t(map::kCells + 2) * 2;
+    return map::decodeHeights(bytes, size_t(heights), h, map::kHeightN) && ZSTD_decompress(c, n, bytes + heights, size_t(cover)) == n ? 0 : 1;
+}
 }

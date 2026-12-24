@@ -42,7 +42,7 @@ bool Ui::signSea(app::Game& g) {
     if (!app::giveSea(g, k, o)) { refusal_ = "It cannot do that now", refusedAt_ = -1; return true; }
     const auto at = g.war->sea.lead(k, 0);
     news_.push_back({g.war->hour, g.war->sea.squadrons[size_t(k)].name + ": " + o.text + ".", 0, 1, true, {at.x, at.y}});
-    offers_.clear(), sound::play(sound::Cue::Stamp);
+    offers_.clear(), did("navy"), sound::play(sound::Cue::Stamp);
     return true;
 }
 

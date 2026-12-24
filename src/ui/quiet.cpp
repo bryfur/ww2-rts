@@ -85,7 +85,7 @@ void Ui::everyHour(app::Game& g) {
 // Whether the table in slips.hpp holds, looked at in every game that a script plays (Play::play fails on a line that begins with FAULT): what stops the clock is there to be read within
 // the hour, and the clock never stands without anything to read.
 void Ui::audit(app::Game& g) {
-    if (!g.war || !begun_ || fronts() || menu_) { owed_.clear(), stoodStill_ = -1, ranBefore_ = !g.paused; return; }
+    if (!g.war || !begun_ || fronts() || menu_ || unseen_ > 5) { owed_.clear(), stoodStill_ = -1, ranBefore_ = !g.paused; return; }
     const Campaign& c = *g.war;
     if (!owed_.empty()) {
         std::string seen;                                       // the last picture

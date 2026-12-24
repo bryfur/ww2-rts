@@ -225,7 +225,8 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
     } else if (what == 3) c.goOn(h), said = q.name + (q.runs && !q.phase && c.painted(q) ? " holds its front." : " continues.");
     else if (what == 1) c.trust(h), said = q.name + " follows its own plan.";
     else c.stay(h), said = q.name + " waits where it is.";
-    pencils_.erase(h), askOver_ = -1;
+    pencils_.erase(h), askOver_ = -1, did("order");
+    if (what == 2 && o->plan != Hq::Halt && o->plan != Hq::Line) did("attack");
     news_.push_back({c.hour, said, 0, 1, true, base(g, h).at}), sound::play(what == 2 ? sound::Cue::Stamp : sound::Cue::Pencil), g.report("answer: " + said);
 }
 

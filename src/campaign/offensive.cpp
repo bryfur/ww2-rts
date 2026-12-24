@@ -183,6 +183,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, uint64_t with, int a
             if (const int v = 200 * std::min(20, st.word(me, cabinets.power[size_t(o)], foe)) / 20; v > q.relief) q.relief = int16_t(v), p.help = uint8_t(o);
         for (size_t k = 0; k < cabinets.data->table; ++k) if (const auto& w = cabinets.data->questions[k]; w.claimant == me && w.target == foe && st.crisis(int(k)).stage != states::States::Settled) q.claim = 80;
         for (auto& r : resolves) if (r.nation == n && r.foe != s.foe && !(r.against >> s.foe & 1)) q.elsewhere = 150;
+        std::tie(q.bare, p.strips) = cost(n, s.place, double(s.meets) / kMass);           // what it would lay bare elsewhere: supreme.cpp
         q.around = round.foe == s.foe && round.neutrals && round.around > s.odds;
         p.u = st.offensive(q);
         if (!best || p.u.all() > best.u.all()) best = p;
@@ -215,6 +216,7 @@ std::string Campaign::because(const Push& p, bool attacks) const {
         add(p.p.stormed, "it has to stop the enemy's own attack first"), add(p.p.elsewhere, "another attack of its own comes first");
         if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too weak to get as far as " + place(p.s.goal));
         add(p.p.time, "it grows stronger by waiting");
+        if (!p.strips.empty()) add(p.p.bare, "it would strip " + p.strips);
         if (p.p.around) add(400, "it sees a better way");
         if (l.empty()) add(30, "it would rather wait");
     }
@@ -275,14 +277,16 @@ bool Campaign::gatherHere(Resolve& r, bool settled) {
     double own = 0, need = 0;
     for (auto& u : units) if (u.inField() && enemies(n, u.nation) && g.apart(u.cell, r.place) <= kStretch / 2) need += 1.5 * double(power(u, false) * shield(u));
     int rides = 0;
+    std::map<int, int32_t> gone;
     std::vector<int> taken(border.size());
     for (auto [far, h] : pool) {
         if (!d.hqs.empty() && (own >= need || own + strong[size_t(h)] > 0.8 * all)) break;
+        if (!lets(n, h, 1ull << r.foe, gone)) continue;
         size_t at_ = 0;                                         // where it stands already, or the nearest place beside the others
         auto v = [&](size_t k) { return g.metres(border[k], far <= kNear ? hqs[size_t(h)].cell : int(r.place)) + 40e3 * taken[k]; };
         for (size_t k = 1; k < border.size(); ++k) if (v(k) < v(at_)) at_ = k;
         for (size_t k = 0; k < border.size(); ++k) taken[k] += g.apart(border[k], border[at_]) <= 2;
-        d.hqs.push_back(h), d.place.push_back(border[at_]), own += strong[size_t(h)];
+        d.hqs.push_back(h), d.place.push_back(border[at_]), own += strong[size_t(h)], told(under_[size_t(h)], border[at_]);
         if (far > kNear) for (int i : under_[size_t(h)]) rides += big(units[size_t(i)]);
     }
     if (d.hqs.empty()) return false;
@@ -440,6 +444,7 @@ bool Campaign::mayAsk(uint8_t ally, std::string* why) const {
     if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is no ally to ask.");
     for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " answered that on " + dateOf(a.heard / 24) + " and has not changed its mind."); }
     for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " is attacking already." : city(ally) + " plans to attack about " + dateOf(r.hour / 24) + " in any case.");
+    if (invaded(ally, 0)) return no("It is fighting for its own land.");
     if (!stretches(ally).empty()) return true;
     const Overseas* f = force(ally, player);
     return no(f && f->hq >= 0 && !under_[size_t(f->hq)].empty() ? "Its army here does not face the enemy. Give it a part of our front that does." : "It has no front with our enemy.");

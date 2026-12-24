@@ -117,7 +117,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
     struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -150,7 +150,7 @@ private:
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
-    void storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
+    void storyTry(app::Game&), storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
     struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
@@ -158,6 +158,7 @@ private:
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
     void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself
+    void pictured(Paint&, app::Game&, Rect, const std::string& key);           // a print of the photograph that the rows "picture" of this key in pages.tsv ask for; nothing if there is none
     void clipped(Paint&, app::Game&, Rect sheet, const std::string& id);       // a photograph half behind a paper of state, for those that have one
     std::map<std::string, std::string> clips_;                  // [paper]: which
     Photos photos_;
@@ -165,6 +166,7 @@ private:
     std::vector<std::string> shownLately_;                      // photographs
     std::vector<std::pair<std::string, std::pair<int, int>>> told_;      // armies lost and shut in: what, hour, square
     double storyAt_ = 0;
+    int unseen_ = 0, seenFrame_ = 0;                            // steps of the game since the interface was last drawn
     void warTag(Paint&, app::Game&);
     void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
@@ -193,6 +195,22 @@ private:
     // station.cpp: another garrison in peace, and how thin a front of peace is
     struct Lodge { bool open = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
+    // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
+    struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
+    struct BoutEnd { Spot at; double time; int hour, lost; bool won, attack; };
+    std::vector<Bout> bouts_;
+    std::vector<BoutEnd> ends_;                                 // of the last seven days
+    int boutOver_ = -1, boutMany_ = 1, boutLost_ = 0;           // under the pointer
+    void boutsHour(app::Game&), boutEnds(app::Game&, const Bout&, bool won), boutOver(app::Game&, const campaign::Event&), drawBouts(Paint&, app::Game&), boutGo(app::Game&, size_t);
+    void boutTag(const app::Game&, std::string& a, std::string& b, uint32_t& ink) const;
+    std::string weekSays(const app::Game&, float& lean) const;          // "5 fights won, 2 lost, 1,200 men"
+    struct March { int hq = -1, goal = -1; std::string line, why, brief; bool stuck = false; };      // line: "8 km to go, 640 lost"; why: what holds it up, as its divisions report it
+    March advance(const app::Game&, int hq) const;              // empty line: nothing of his is under way there
+    mutable std::map<int, std::pair<int, int>> needs_;          // [army]: of this hour, so many divisions more it would take
+    std::vector<March> marches(const app::Game&) const;         // of all his armies, those that are stuck first
+    float marchRows(Paint&, app::Game&, float y);               // at the head of the diary; where it ends
+    void dayDone(app::Game&, int hour);                         // the day that has gone by, in one line of the diary
+    int groundWas_ = -1;                                        // squares our side held a day ago
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
     enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid };
@@ -239,7 +257,7 @@ private:
     // strike.cpp: how hard, when, Stop and Start, and the slip when it has stopped
     bool holdsFront(const app::Game&, int hq) const;            // or is about to: an attack leaves it manned
     std::vector<int> attackers(const app::Game&) const;         // of those in hand: with an attack, in pencil or signed
-    struct StrikeWords { std::vector<std::string> facts; std::vector<bool> red; int limit = 0, men = 0, go = 0, fronts = 0; bool told = false; };         // fronts: how many of them hold one; told: who goes is settled
+    struct StrikeWords { std::string verdict; int mood = 0; std::vector<std::string> heads, facts; std::vector<bool> red; int limit = 0, men = 0, go = 0, fronts = 0; bool told = false; };         // fronts: how many of them hold one; told: who goes is settled; verdict: the staff's opinion in one line, mood 1 good, 0 even, -1 bad; heads: what stands before each fact
     bool counts(const app::Game&, const std::vector<int>& hqs) const;
     std::string priceWords(const std::vector<int>& hqs, const app::Game&, const StrikeWords&) const;
     const StrikeWords& strikeWords(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
@@ -265,6 +283,7 @@ private:
     int previewCell_ = -1, previewUnit_ = -1;
     campaign::Reply preview_;
     app::Crossing oversea_;                                     // what it would be by sea, where no way leads by land
+    int crisisWas_ = -1;                                       // the speed he had set for peace before a crisis of ours began
     int warScroll_ = 0, page_ = 0;                             // of the diary: 0 news, 1 losses, 2 the clock, 3 the fights
     bool aloft_ = false;                                       // the papers are the war's, not the battle's
     std::vector<News> news_;
@@ -320,13 +339,21 @@ private:
     void aimsHour(app::Game&);
     bool aimsLine(const app::Game&) const;                     // there is something to say on the paper of his armies
     void drawAimsLine(Paint&, app::Game&, Rect);
-    void aimsSheet(Paint&, app::Game&);
+    void aimsSheet(Paint&, app::Game&), drawAims(Paint&, app::Game&), drawExercises(Paint&, app::Game&);
     std::vector<std::pair<std::string, std::string>> aimsAccount(const app::Game&) const;
     aims::Book book_;
     std::vector<aims::Offer> aimOffers_;                       // of this hour
     std::set<std::string> aimsSeen_;                           // those he has had before him
     bool about_ = false;                                        // of the first page: the long text about the country lies over it
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
+    static std::vector<std::string> askedOf(const std::string& country, int day);           // the three things asked of him there
+    // steps.cpp: these as a list beside the map, until they are done
+    struct Step { std::string text, to; std::vector<std::pair<std::string, int>> done; bool over = false; };
+    std::vector<Step> steps_;
+    std::map<std::string, int> did_;                            // what he has done in this war, and how often
+    double stepsOver_ = -1;
+    void did(const char* what) { ++did_[what]; }
+    void stepsBegin(app::Game&), stepGo(app::Game&, const std::string& to), stepsSheet(Paint&, app::Game&);
     void firstAway(app::Game&, std::string id);
 public:
     static bool spokenOf(const std::string& country, int day);  // there are words for the first page of its war of this day
@@ -464,7 +491,7 @@ private:
     void worksOpen(app::Game&), worksSheet(Paint&, app::Game&), worksAnew(app::Game&), worksReckon(app::Game&);
     bool worksKey(int key);
     void turnTo(EcoPage page);
-    void changed() { works_.day = -1, weeksAt_ = -1; }          // something was ordered: all is reckoned anew
+    void changed() { works_.day = -1, weeksAt_ = -1, did("economy"); }          // something was ordered: all is reckoned anew
     const Trial& trial(const std::string& id, std::function<int(nation::Economy&)> what);
     float begunList(Paint&, app::Game&, Rect r);
     void worksMake(Paint&, app::Game&, Rect r);                 // economy_pages.cpp: what leaves the works in a month, as it was and as it will be
@@ -759,6 +786,7 @@ private:
         uint64_t key = 0;
         Spot eye;
         double since = 0, quiet = 0, last = 0, high = 0;
+        std::map<uint64_t, double> been = {};                   // where the map has gone by itself, and when: not to and fro between two places
         Quest quest;
         int asked = -1000, looked = -1, offered = -1000;        // minutes
         int later = -1;                                         // he has put off the attack on this place until then

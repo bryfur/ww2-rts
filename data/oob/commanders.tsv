@@ -942,7 +942,7 @@ cdr_sov_pshennikov	Pyotr Pshennikov		Soviet Union		polkovnik		general-leitenant	
 cdr_sov_filatov	Pyotr Filatov		Soviet Union		komkor		general-leitenant	1893-08-18	1941-07-14			1941-05-15:sov_a13n			Q3657949	wikidata,enwiki,ruwiki	high
 cdr_sov_chekharin	Andrei Chekharin		Soviet Union									1940-05-27:sov_sd37				rkka,dewiki	low
 cdr_sov_lazarenko	Ivan Lazarenko		Soviet Union		polkovnik		general-maior	1895-09-26	1944-06-26			1940-02-01:sov_sd42		Led the 42nd Division at Brest; condemned to death in September 1941, pardoned and sent back to the front, killed in June 1944.	Q4252933	wikidata,enwiki,ruwiki,memory	medium
-cdr_sov_vasily_fyodorov	Vasily Fyodorov		Soviet Union									1940-02-01:sov_sd71				rkka,dewiki	low
+cdr_sov_vasily_fyodorov	Vasily Fyodorov		Soviet Union									1941-01-02:sov_sd71				ruwiki,enwiki	medium
 cdr_sov_alexander_akimov	Alexander Akimov		Soviet Union									1940-07-30:sov_sd73				rkka,dewiki	medium
 cdr_sov_bondovsky	Alexander Bondovsky		Soviet Union		polkovnik		general-maior	1896-12-24	1970-03-15			1940-05-27:sov_sd85			Q21089338	wikidata,ruwiki	high
 cdr_sov_gudz	Porfiry Gudz		Soviet Union					1902-02-23	1969-08-16			1940-07-30:sov_sd102			Q4151547	wikidata,ruwiki	high
@@ -1068,7 +1068,7 @@ cdr_sov_mikhail_romanov	Mikhail Romanov		Soviet Union		polkovnik		general-maior	
 cdr_sov_klishev	Tikhon Klishev		Soviet Union		polkovnik					sov_sd116				Led the 116th Division from August to December 1939.		ruwiki	medium
 cdr_sov_biryuzov	Sergei Biryuzov		Soviet Union		polkovnik		marshal Sovetskogo Soyuza	1904-08-21	1964-10-19	sov_sd132				Led the 132nd Division from August 1939 to 1942; later a marshal and head of the General Staff.	Q48055	wikidata,ruwiki	high
 cdr_sov_bazarov	Vladimir Bazarov		Soviet Union		kombrig			1898-07-15	1941-07-27	sov_sd134					Q39389561	wikidata,ruwiki	high
-cdr_sov_anttila	Aksel Anttila		Soviet Union		polkovnik		general-maior	1897-03-26	1953-03-11	sov_sd147				Led the 147th Division; in December 1939 he was "minister of defence" of the puppet government Moscow set up for Finland.	Q4067634	wikidata,ruwiki	high
+cdr_sov_anttila	Aksel Anttila		Soviet Union		polkovnik		general-maior	1897-03-26	1953-03-11	sov_sd147		1940-06-10:sov_sd71		Led the 147th Division; in December 1939 he was "minister of defence" of the puppet government Moscow set up for Finland. First commander of the new 71st Division, made from that government's Finnish People's Army, until 2 January 1941.	Q4067634	wikidata,ruwiki,enwiki	high
 cdr_sov_neretin	Vasily Neretin		Soviet Union		polkovnik		general-maior	1900-04-14	1941-08-30	sov_sd151					Q4317463	wikidata,ruwiki	high
 cdr_sov_chernyaev	Platon Chernyaev		Soviet Union		kombrig		general-maior	1897-04-03	1942-07-23	sov_sd156					Q106256003	wikidata,ruwiki	high
 cdr_sov_kosyakin	Viktor Kosyakin		Soviet Union		komdiv		general-leitenant	1895-10-29	1958-02-13	sov_gsd28					Q28949610	wikidata,ruwiki	high

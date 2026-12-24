@@ -1,0 +1,9 @@
+#!/bin/bash
+# As tools/dev/run, in the container with the compilers for other machines (tools/ports/Dockerfile).
+#   tools/ports/run --image     (re)build that container
+set -e
+root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd); D=/home/bryan/ww2-data
+if [ "$1" = --image ]; then cmd="docker build -t ww2-ports $root/tools/ports"
+else cmd="docker run --rm --init --cpu-shares 64 --cpuset-cpus 0-16 --cpus ${CPUS:-6} --network host -u 1000:1000 -v /home/bryan/devel:/home/bryan/devel -v $D:$D -e CCACHE_DIR=$D/ccache \
+-e WW2_DATA=$D/$(cat "$root/tools/dev/map") -w $(printf %q "$PWD") ww2-ports timeout -k 5 ${LIMIT:-600} $(printf '%q ' "$@")"; fi
+if [ "$(hostname)" = fpga ]; then exec bash -c "$cmd"; else exec ssh -o ControlMaster=no -o ControlPath=none fpga "$cmd"; fi

@@ -6,6 +6,7 @@
 #include "map/world.hpp"
 #include "shores.hpp"
 #include <algorithm>
+#include <functional>
 #include <bit>
 #include <cmath>
 
@@ -264,6 +265,13 @@ int Campaign::wayOut(uint8_t n, const std::vector<int>& all, int cell) const {
     return out;
 }
 
+// Behind narrows that his enemy commands: a sea that is `closed` for whoever has no harbour in it (data/navy/basins.tsv: the Baltic), with a great harbour of the enemy's in it. Nobody's transports go in or out.
+bool walled(const Campaign& c, uint8_t n, navy::Point at, const std::function<int(navy::Point)>& quay) {
+    const auto& book = *c.sea.book;
+    const int b = book.basin(at);
+    if (b < 0 || book.basins[size_t(b)].closed != 1) return false;
+    return std::any_of(book.ports.begin(), book.ports.end(), [&](auto& q) { const int k = !q.station && q.size >= 3 && book.basin(q.at) == b ? quay(q.at) : -1; return k >= 0 && c.enemies(n, c.owner[size_t(k)]); });
+}
 // Coming away: so many a day from the harbour, if it is still ours, and from the beaches; by the front, how long it can last.
 Campaign::Sketch Campaign::considerAway(uint8_t n, const std::vector<int>& list, int cell) const {
     Sketch s;
@@ -286,13 +294,13 @@ Campaign::Sketch Campaign::considerAway(uint8_t n, const std::vector<int>& list,
     s.ships = std::min(40, std::max(4, sea.shipping(n) * 2 / 3500));
     // To the nearest harbour of ours on other land. Out of a sea behind narrows (data/navy/basins.tsv: the Baltic) nobody comes while the enemy has a great harbour in it: from Gdynia to Leith the ships would go through the
     // Sound under German guns, and those who meet them would come in by the same way.
-    auto shut = [&](int b) { return b >= 0 && sea.book->basins[size_t(b)].closed == 1 && std::any_of(sea.book->ports.begin(), sea.book->ports.end(), [&](auto& q) { const int c = !q.station && q.size >= 3 && sea.book->basin(q.at) == b ? quayOf(q.at) : -1; return c >= 0 && enemies(n, owner[size_t(c)]); }); };
-    const int here_ = sea.book->basin({int32_t(g.mapX(s.place)), int32_t(g.mapY(s.place))});
-    const bool walled = shut(here_);
+    const navy::Point here_{int32_t(g.mapX(s.place)), int32_t(g.mapY(s.place))};
+    const auto quay_ = [this](navy::Point p) { return quayOf(p); };
+    const bool walled_ = walled(*this, n, here_, quay_);
     double way = 1e18;
     int home_ = -1;
-    for (size_t p = 0; p < sea.book->ports.size(); ++p) if (const auto& q = sea.book->ports[p]; !q.station && q.size >= 2 && !q.lane.empty() && (sea.book->basin(q.at) == here_ || (!walled && !shut(sea.book->basin(q.at))))) if (const int c = quayOf(q.at); c >= 0 && passes(n, owner[size_t(c)]) && !mine[size_t(c)]) if (const double d = g.metres(c, s.place); d < way) way = d, home_ = int(p);
-    if (home_ < 0) return no(walled ? "the enemy holds the way out of this sea" : "there is no harbour of ours to take them to");
+    for (size_t p = 0; p < sea.book->ports.size(); ++p) if (const auto& q = sea.book->ports[p]; !q.station && q.size >= 2 && !q.lane.empty() && (sea.book->basin(q.at) == sea.book->basin(here_) || (!walled_ && !walled(*this, n, q.at, quay_)))) if (const int c = quayOf(q.at); c >= 0 && passes(n, owner[size_t(c)]) && !mine[size_t(c)]) if (const double d = g.metres(c, s.place); d < way) way = d, home_ = int(p);
+    if (home_ < 0) return no(walled_ ? "the enemy holds the way out of this sea" : "there is no harbour of ours to take them to");
     s.from = {home_}, s.atSea = int(way * 1.25 / kKnots) + 1, s.days = (s.atSea + 12) / 24;
     double sky[2] = {};
     for (auto& w : wings) if (w.role == Role::Fighter && w.ready > 0 && g.metres(w.cell, s.place) < w.reach * 850.0) { if (friends(n, w.nation)) sky[0] += w.ready, s.skyOurs += w.ready; else if (enemies(n, w.nation)) sky[1] += w.ready, s.skyTheirs += w.ready; }

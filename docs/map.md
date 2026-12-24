@@ -120,6 +120,7 @@ The lines between two such names are not known to the map: each name simply stan
 - **Noise as fine as the picture** (`crisp()`): two or three octaves whose knots are always some four points of the picture apart, so that the ground is as crisp from a kilometre as at one's feet.
 - **A strip is a meadow or a field as its middle line is**, all across (the texel of the land cover there), in the shader and in cover.vert: so the borders between them are the borders of strips.
 - **Snow** is no sheet close by: baulks, stubble and clods stand out of it where it lies thin (`stick`), the wind combs it, its shade is blue, and in the sun the eye closes a little (`glare` in Terrain::light).
+- At night, over ground where a company fires or lies under fire, a white flare goes up now and then (`Fire::flares`), hangs for twenty seconds and lights the ground below it. Picture only: the battle knows nothing of it, and it stands over no enemy who has not been seen.
 - On a still, clear morning mist lies in the hollows (`Terrain::light`), noon is hard, evening gold (`graded()` in post.frag); all of it fades out as one rises to the map.
 - `tools/dev/close-test.txt` makes nine pictures of an attack at Mokra from 40, 200 and 1,000 m at three hours of the day, in half a minute. In a script `light 6.5` sets the hour of the light alone,
   `look there 200` goes to the company looked at last, `look fire 90` to the next burning vehicle. Cost on the small Radeon (Vega), 1280x720, 4 samples, 24 December 2026: 13 ms from 40 m, 17 from 200, 30 from 1,000.

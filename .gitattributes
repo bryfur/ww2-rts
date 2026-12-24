@@ -1,3 +1,5 @@
+# Lines end as they are in git, on Windows too.
+* -text
 # The baked 3D models, 2 GB: Git LFS. tools/assets/keep puts new ones here, tools/assets/pack makes the game's file of them.
 assets/models/** filter=lfs diff=lfs merge=lfs -text
 # The score as the game plays it, 22 MB: tools/sound/score/keep puts finished pieces here.

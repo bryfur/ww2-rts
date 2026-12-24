@@ -53,9 +53,9 @@ A course that has reached a place of its plan goes on to the next by itself and 
 |---|---|---|---|
 | a: divisions brought west in 17 days | 1 | 15 | 8 to 25 |
 | a: French at the end, km deep; dead and wounded on day 17 | 28; 43,000 | 40; 21,000 | under 60; 40,000 and more |
-| b: Sedan; mouth of the Somme, day | 5; 33 | 6; 17 | 4; 11 |
-| b: divisions cut off at once | 10 | 9 (one seed 27) | some 45 |
-| b: German; Allied dead and wounded | 267,000; 424,000 | 224,000; 506,000 | 138,000; 300,000 |
+| b: Sedan; mouth of the Somme, day | 5; 33 | 7; 15 | 4; 11 |
+| b: divisions cut off at once | 10 | 4 (3 to 11) | some 45 |
+| b: German; Allied dead and wounded | 267,000; 424,000 | 237,000; 528,000 | 138,000; 300,000 |
 | c: London's points for the attack | 27, then 2 and less | 58 | 50 |
 | c: Sidi Barrani, day; caught in five days | 7; 99 | 5; 3,700 | 3; 38,000 |
 | d: deepest, km | 267 (Berlin; another scenario, see below) | 139 | before Berlin |
@@ -66,3 +66,20 @@ A course that has reached a place of its plan goes on to the next by itself and 
 Case d changed on the way: before, France came in by itself; now nobody helps either side, and Germany has eight divisions in reserve instead of its whole western army.
 
 **Not good yet.** In May 1940 nobody marches into Belgium to help, so no great pocket forms; an army that has been cut off in land larger than 3,800 square km does not know it and does not break out. Losses in the west are too high on both sides. In the desert the first blow is too slow: a day goes by between two camps, and nobody drives round to cut the road; Tobruk is never taken. Losses on a slip are off by a factor of 2.7.
+
+**Army without shells** (`test_campaign`): it hits 80 per cent as hard as one with shells, give or take 2, with the blows at the neck and without them; with six pairs of wars chance alone moved that by 6, so the check has forty. The limit of 80 lies right at it.
+
+## May 1940: why no pocket
+
+Seen in `test_enemy b --trace`, seed 1, not mended: on day 12 somebody takes Abbeville, the last place of the plan is ticked off, and the corps of Kleist's group have no goal left (`leg 4 of 4`). Their army gives them the nearest one it finds, and three panzer divisions go from the Somme back to Longwy, 250 km. The corridor is empty, and the French walk into it again. Whoever has reached the end of his plan has to stay there, or go on from there.
+
+**Tried and left out: branch `enemy-may1940` (8462f6a6), not to be joined.** Armies march into the land of a friend next door who is attacked (`marchIn()`). It does what it should: four armies are in Belgium's west on the evening of 10 May, and nothing in the tables says so. The war is no nearer to history. Seeds 1, 2, 3:
+
+| | Without (d9eb7f84) | With | History |
+|---|---|---|---|
+| Mouth of the Somme, day | 12, 19, 15 | 10, 14, 38 | 11 |
+| Lille falls, day | 16, 23, 27 | 30, 42, 34 | 22 |
+| German dead and wounded, thousands | 231, 247, 237 | 250, 242, 266 | 138 |
+| Allied dead and wounded, thousands | 528, 556, 463 | 515, 465, 527 | 300 |
+
+A second rule, all who are shut in strike out over the narrowest stretch once a day, never came to it in May 1940 and made case d worse (deepest 212, 136, 186 km against 139, 146, 139 without it). It is in no branch.

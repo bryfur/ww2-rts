@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iterator>
 #include <queue>
@@ -107,7 +108,9 @@ bool Water::store(const map::World& world, const std::string& path) const {
     const Head h{{'W', 'W', '2', 'S', 'E', 'A', '0', '1'}, kSurvey, uint32_t(z.size()), world.terrain()};
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();
-    return f && !std::rename((path + ".new").c_str(), path.c_str());
+    std::error_code e;
+    if (f) std::filesystem::rename(path + ".new", path, e);         // over the older one, on every system
+    return f && !e;
 }
 
 int Water::nearest(Point p, int reach) const {

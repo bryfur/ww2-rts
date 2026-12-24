@@ -169,14 +169,14 @@ CountryPage country(const Campaign& c, uint8_t n) {
     }
     if (!gone) {
         std::vector<Line> l;
-        std::vector<std::string> said, known;
+        std::vector<std::string> said, known, dropped;
         for (auto& w : s.wishes(p)) {
             const auto& q = d.questions[size_t(w.question)];
             const auto& k = s.crisis(w.question);
             const std::string of = q.target >= 0 ? " of " + s.us(q.target) : "";
             if (w.aloud && (k.stage == states::States::Marched || k.stage == states::States::Fighting)) l.push_back({(own ? "We have" : "It has") + std::string(k.stage == states::States::Marched ? " marched into " : " gone to war over ") + low(q.title) + "."});
             else if (w.aloud && k.stage < states::States::Settled) l.push_back({it + (own ? " demand" : " demands") + of + ": " + low(q.title) + (k.stage == states::States::Talks && k.due >= c.hour / 24 ? ", with an answer by " + shortDay(k.due) + "." : ".")});
-            else if (w.aloud) l.push_back({it + (own ? " have dropped our" : " has dropped its") + " claim for now: " + low(q.title) + "."});
+            else if (w.aloud) dropped.push_back(low(q.title));
             else said.push_back(low(q.title));
         }
         for (auto& g : d.grounds) if (g.wants && g.power == p && s.holds(g.needs)) { bool there = false; for (auto& x : s.wishes(p)) there |= low(d.questions[size_t(x.question)].title) == low(g.text); if (!there) known.push_back(g.text); }
@@ -184,6 +184,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (!said.empty() && n != c.player) l.push_back({"It probably wants " + listed(said) + "."});
         else if (!said.empty()) l.push_back({"Others suspect that we want " + listed(said) + "."});
         if (l.empty() && n != c.player) l.push_back({"Nothing that we know of."});
+        if (!dropped.empty()) l.push_back({(own ? "For now we have dropped: " : "For now it has dropped: ") + listed(dropped) + "."});
         part(own ? "We want" : "Wants", l), l.clear();
         for (int k = 0; k < 2; ++k) if (const int o = s.dreads(p, k, true); o >= 0) {
             std::string why = s.tie(p, o).bond == Bond::Friendly ? (own ? ", though a pact binds us to it" : ", though a pact binds it to " + (o == me ? std::string("us") : s.the(o))) : "";
@@ -358,7 +359,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             return sum;
         };
         const auto lane = c.laneTo(c.player, n);
-        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred are lost on the way." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
+        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred do not arrive." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
         auto send = [&](Help::Goods g, Help::Price p_, const char* title, const char* price) {
             Deed x;
             std::string no_;
@@ -410,7 +411,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     for (auto& k : all) for (const char* what : {"send:", "more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
     for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
         const auto& a = d.acts[size_t(r)];
-        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;
+        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && std::find(a.about.begin(), a.about.end(), int(p)) != a.about.end();
         if (a.what == states::Row::Claim) for (int q : a.about) about |= d.questions[size_t(q)].target == p;
         for (auto& e : a.effects) about |= (e.kind == states::Effect::Word || e.kind == states::Effect::Press) && e.a == p;
         if (about) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }

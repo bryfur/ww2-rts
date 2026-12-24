@@ -46,7 +46,7 @@ void Ui::drawAimsLine(Paint& p, app::Game& g, Rect r) {
     for (auto& a : book_.all) if (a.state == Aim::Runs) { t += book_.row(*g.war, a).title; break; }
     const float most = r.x1 - x - (fresh ? 20 : 8) * s;
     if (p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > most) { while (t.size() > 8 && p.t.width(t + "...", {13 * s, 0, 0, 0.012f, Text::Sign}) > most) chop(t); t += "..."; }
-    p.sign(x, r.y0 + 15.5f * s, t, 13, n || !aimOffers_.empty() ? kBlue : kFaint);
+    p.sign(x, r.y1 - 5 * s, t, 13, n || !aimOffers_.empty() ? kBlue : kFaint);
     if (fresh) p.t.disc(r.x1 - 11 * s, (r.y0 + r.y1) / 2, 3.2f * s, kBlue, 0);                  // something there he has not read
     hots_.push_back({r, [this] { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); }, {}, "aims"});
 }

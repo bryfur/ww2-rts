@@ -20,6 +20,10 @@ click @risk:careful
 clear
 click @button:Approve
 expect fleet The Fleet: Seek battle .*, carefully
+# Signed, it is out of his hand: taken again.
+wait 0.2
+click @fleet:The_Fleet
+wait 0.4
 # Another sea, drawn.
 click @sea:another
 drag 640 260 820 330
@@ -28,6 +32,9 @@ click @task:Trade_war
 clear
 key Return
 expect fleet The Fleet: Sink enemy merchant ships in the waters you have drawn, carefully
+wait 0.2
+click @fleet:The_Fleet
+wait 0.4
 shot fleet3
 # Ships into a fleet of their own.
 click @kind:Cruisers

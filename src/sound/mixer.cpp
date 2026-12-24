@@ -10,6 +10,19 @@
 
 namespace sound {
 namespace {
+// While it lives, numbers too small to hear are zero on this thread, and quick.
+struct Quick {
+#if defined(__SSE2__)
+    const unsigned was = _mm_getcsr();
+    Quick() { _mm_setcsr(was | 0x8040); }
+    ~Quick() { _mm_setcsr(was); }
+#elif defined(__aarch64__)
+    uint64_t was = 0;
+    Quick() { asm volatile("mrs %0, fpcr" : "=r"(was)); set(was | 1u << 24); }
+    ~Quick() { set(was); }
+    static void set(uint64_t v) { asm volatile("msr fpcr, %0" : : "r"(v)); }
+#endif
+};
 constexpr float kDt = float(Mixer::kBlock) / kRate;
 constexpr size_t kBattle = size_t(Bus::Battle);
 // Troops and men share the battle's way: they stand still with it, echo with it, and the ear gets used to all of them at once.
@@ -333,18 +346,12 @@ void Mixer::block(float* out) {
 }
 
 void Mixer::render(float* out, size_t frames) {
-#if defined(__SSE2__)
-    const unsigned csr = _mm_getcsr();
-    _mm_setcsr(csr | 0x8040);                                   // numbers too small to hear are zero, and quick
-#endif
+    [[maybe_unused]] const Quick quick;
     while (frames) {
         if (!carried_) block(carry_), carried_ = kBlock;
         size_t n = std::min(frames, carried_);
         std::memcpy(out, carry_ + (kBlock - carried_) * 2, n * 2 * sizeof(float));
         out += n * 2, frames -= n, carried_ -= n;
     }
-#if defined(__SSE2__)
-    _mm_setcsr(csr);
-#endif
 }
 }  // namespace sound

@@ -55,16 +55,18 @@ struct Reader {
 };
 }  // namespace
 
-uint64_t Campaign::books() const {
+// Out of the data files with only so many of the kinds of division they have today: the tables grow at their end.
+static uint64_t booksWith(const Campaign& c, size_t kinds) {
     uint64_t h = 1469598103934665603ull;
     auto put = [&](const std::string& s) { for (char k : s) h = (h ^ uint8_t(k)) * 1099511628211ull; h = (h ^ 255) * 1099511628211ull; };
-    for (auto& t : types) if (t.own < 0) put(t.id);             // those he has drawn up are in the file
-    for (auto& t : troopTypes) put(t.id);
-    for (auto& q : changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
-    for (auto& u : later) put(u.id);
-    for (auto& q : growth) put(q.unit.id);
+    for (auto& t : c.types) if (t.own < 0 && kinds) put(t.id), --kinds;         // those he has drawn up are in the file
+    for (auto& t : c.troopTypes) put(t.id);
+    for (auto& q : c.changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
+    for (auto& u : c.later) put(u.id);
+    for (auto& q : c.growth) put(q.unit.id);
     return h;
 }
+uint64_t Campaign::books() const { return booksWith(*this, types.size()); }
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
@@ -74,7 +76,12 @@ template <class A> void Campaign::visit(A& a) {
     const uint64_t files = books();
     uint64_t were = files;
     a.number(were);
-    if (were != files) a.ok = false;
+    int kinds = 0, more = 0;                                    // of a program before this one: how many kinds of division its tables had, and how many have come since
+    if (were != files) {
+        for (auto& t : types) kinds += t.own < 0;
+        for (const int today = kinds; more < today && booksWith(*this, size_t(kinds)) != were;) ++more, --kinds;
+        if (booksWith(*this, size_t(kinds)) != were) a.ok = false;
+    }
     // Countries beyond the chart are in the file only where there are any; in a war from before there were, they stand as they do on its first day.
     auto rows = uint32_t(!A::reading && std::all_of(nations.begin() + kFar, nations.end(), [](auto& n) { return n.name.empty(); }) ? kFar : kNations);
     a.number(rows);
@@ -148,6 +155,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
+        if constexpr (A::reading) if (more && u.type >= kinds) u.type = int16_t(u.type + more);          // one he has drawn up himself: those stand behind the tables
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll, u.spent, u.lay);
         all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.post, u.spare, u.origin, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
@@ -787,6 +795,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
+    if (cabinets) cabinets.states.renew(view());
     eras();
     if (reports) rims();
     return true;

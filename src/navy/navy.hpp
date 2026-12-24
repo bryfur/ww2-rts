@@ -453,9 +453,9 @@ public:
     int ending(int ship) const { for (auto& [i, a] : after_) if (i == ship) return a.endSecond; return ships[size_t(ship)].endSecond; }        // the second of its hour in which it is lost
     int crew(const Loss& l) const;                              // dead of a merchant ship
     bool unswept(const Mines& m) const { return m.magnetic && !sweepable(); }    // nobody has a way yet to clear these
-    struct Advice { int fleet = -1; Standing order; int ships = 0, boats = 0, guards = 0, fields = 0; };
+    struct Advice { int fleet = -1; Standing order; int ships = 0, boats = 0, guards = 0, fields = 0; bool own = false; };          // own: the ships are those of our own harbours, in a sea that a friend guards
     std::vector<Advice> counsel(uint8_t nation, const Shore& s) const;          // what is worth doing, the most pressing first
-    int trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy = nullptr, int* any = nullptr) const;      // heavy: counted by what they carry, a tramp of 4,500 tons as one; merchant ships a month that pass there: of that country and its friends, or of its enemies
+    int trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy = nullptr, int* any = nullptr, bool own = false) const;      // heavy: counted by what they carry, a tramp of 4,500 tons as one; merchant ships a month that pass there: of that country and its friends, or of its enemies
     // A fight that goes on in the hour laid out: from this second on that squadron goes on, or breaks off, whatever its captain thinks. The rest of the hour is laid out anew; what has been seen stays.
     // Holds for three hours.
     bool decide(int squadron, int second, bool away, const Shore& s);

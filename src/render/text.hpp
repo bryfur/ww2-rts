@@ -14,6 +14,7 @@ public:
     ~Text() { shutdown(); }
     struct Style { float size = 14; uint32_t colour = 0xff202020, halo = 0; float spacing = 0; Face face = Map; bool worn = false; };   // colours 0xAABBGGRR
     float width(std::string_view s, const Style& st) const;
+    bool has(Face f, uint32_t c) const { return glyphs_[f].count(c) != 0; }        // that face itself, not one that stands in for it
     void add(float x, float y, std::string_view s, const Style& st);                                // y is the baseline
     void box(float x0, float y0, float x1, float y1, uint32_t colour);
     void disc(float x, float y, float r, uint32_t colour, uint32_t ring);
@@ -47,7 +48,6 @@ private:
     struct Glyph { float advance, x0, y0, x1, y1, u0, v0, u1, v1; };
     static std::span<const unsigned char> builtIn(int face);
     const Glyph* glyph(Face f, uint32_t c) const;
-    bool has(Face f, uint32_t c) const { return glyphs_[f].count(c) != 0; }
     Gpu* gpu_ = nullptr;
     Image atlas_, photos_;
     float range_[kFaces] = {};          // field change per em

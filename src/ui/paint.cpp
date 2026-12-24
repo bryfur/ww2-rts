@@ -27,7 +27,36 @@ float Paint::type(float x, float y, std::string_view w, float size, uint32_t c, 
 float Paint::sign(float x, float y, std::string_view w, float size, uint32_t c, Align a, uint32_t halo) { return put(t, x, y, w, {size * s, c, halo, 0.012f, Text::Sign}, a); }
 
 // Capitals only; letters that would gape beside one another stand closer.
-static std::string capitals(std::string_view w) { std::string o(w); for (char& c : o) if (c >= 'a' && c <= 'z') c = char(c - 32); return o; }
+static std::string capitals(std::string_view w) {
+    std::string o;
+    for (size_t i = 0; i < w.size(); ++i) {
+        const unsigned char a = (unsigned char)w[i];
+        if (a < 0x80) { o += a >= 'a' && a <= 'z' ? char(a - 32) : char(a); continue; }
+        if ((a & 0xE0) != 0xC0 || i + 1 >= w.size()) { o += char(a); continue; }           // three bytes: quotation marks, dashes
+        uint32_t c = uint32_t(a & 0x1F) << 6 | uint32_t(w[++i] & 0x3F);
+        if (c == 0xDF) { o += "SS"; continue; }
+        if (c >= 0xE0 && c <= 0xFE && c != 0xF7) c -= 0x20;
+        else if (c == 0xFF) c = 0x178;
+        else if (c == 0x131) c = 'I';
+        else if ((c >= 0x139 && c <= 0x148) || (c >= 0x179 && c <= 0x17E)) c += c & 1 ? 0 : 0xFFFFFFFF;        // here the capitals are the odd ones
+        else if ((c >= 0x100 && c <= 0x177 && c != 0x138) || (c >= 0x218 && c <= 0x21B)) c &= ~1u;
+        if (c < 0x80) o += char(c); else o += char(0xC0 | c >> 6), o += char(0x80 | (c & 0x3F));
+    }
+    return o;
+}
+// Whether the headline letters have all of it: Greek and Cyrillic they have not.
+static bool cut(const Text& t, std::string_view w) {
+    const std::string o = capitals(w);
+    for (size_t i = 0; i < o.size();) {
+        const unsigned char a = (unsigned char)o[i];
+        const int n = a < 0x80 ? 1 : a < 0xE0 ? 2 : a < 0xF0 ? 3 : 4;
+        uint32_t c = n == 1 ? a : a & (0x7F >> n);
+        for (int k = 1; k < n && i + size_t(k) < o.size(); ++k) c = c << 6 | uint32_t(o[i + size_t(k)] & 0x3F);
+        if (c >= 0x80 && !t.has(Text::Title, c)) return false;
+        i += size_t(n);
+    }
+    return true;
+}
 static float closer(char a, char b) {
     static const char* const pairs[] = {"AV", "VA", "AW", "WA", "AY", "YA", "AT", "TA", "LT", "LY", "LV", "LW", "FA", "PA", "RY", "RT", "RV", "TO", "OT"};
     for (int i = 0; i < int(std::size(pairs)); ++i) if (pairs[i][0] == a && pairs[i][1] == b) return i < 4 ? -0.040f : i < 6 ? -0.055f : i < 8 ? -0.045f : i < 14 ? -0.040f : -0.012f;
@@ -40,7 +69,7 @@ float Paint::headWidth(std::string_view w, float size) const {
     return n;
 }
 float Paint::title(float x, float y, std::string_view w, float size, uint32_t c, float room) {
-    if (std::any_of(w.begin(), w.end(), [](char k) { return (k & 0x80) != 0; })) {
+    if (!cut(t, w)) {
         size *= 0.72f;
         while (room > 0 && size > 11 && t.width(w, {size * s, 0, 0, 0, Text::Typewriter}) > room) size -= 0.5f;
         return type(x, y, w, size, c);

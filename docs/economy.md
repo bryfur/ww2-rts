@@ -168,6 +168,8 @@ holds against history's decisions for a time (a quarter, a year, for ever), then
 
 ## Forced labour, plunder and persecution
 
+This section is Germany's; for the prisoners of the NKVD and of Franco's Spain see [accounts.md](accounts.md).
+
 Foreign workers and prisoners of war were part of this labour force, most by force. Their number is read from
 `curves.tsv` by the calendar. No decision changes it and no key sets it, and a test makes sure of that. Only where Germany never came nobody was taken:
 `food.tsv` says what part of them came from which land. No conquest brings more than history had.

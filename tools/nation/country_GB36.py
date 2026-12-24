@@ -40,7 +40,8 @@ light, cruiser = line([(0, .8), (30, .9), (43, .65)]), line([(0, 0), (30, .05), 
 made = {
 'no4': [160] * 24 + quarters([503, 564, 1325, 1617, 1255, 2843, 1933])[:20], 'bren': [1] * 18 + [40] * 6 + quarters([103, 147, 623, 953, 1104, 1126, 1364])[:20], 'mortar3': line([(0, 4), (30, 20), (43, 60)]), 'pdr2': [2.4 * .55] * 15 + [11 * .55] * 9 + [v * .55 for v in quarters([17, 25.3, 32.7, 45, 38, 82.7, 113])[:20]],
 'pdr25': [0] * 44, 'medium': [0] * 44, 'siege': [1] * 44, 'bofors': [0] * 38 + [4] * 6, 'aa37': [0] * 24 + quarters([1, 12.3, 21, 33.3, 37, 58.7, 75])[:20],
-'mk6': [t * l for t, l in zip(tanks, light)], 'cruiser': [t * k for t, k in zip(tanks, cruiser)], 'matilda': [t * (1 - l - k) for t, l, k in zip(tanks, light, cruiser)], 'carrier': [2.2] * 15 + [9.2] * 9 + quarters([4.7, 15.3, 86, 121, 135, 171, 184])[:20],
+'mk6': [t * l for t, l in zip(tanks, light)], 'cruiser': [t * k for t, k in zip(tanks, cruiser)], 'matilda': [t * (1 - l - k) for t, l, k in zip(tanks, light, cruiser)], 'carrier': [13] * 15 + [17] * 9 + quarters([4.7, 15.3, 86, 121, 135, 171, 184])[:20],
+# With them before 1938 ten a month of dragons and old tanks that were rebuilt: ours
 'quad': line([(0, 20), (24, 50), (43, 180)]), 'bedford': spread({1936: 107609, 1937: 118116, 1938: 104000, 1939: 102000}, M),
 'gladiator': [f * (1 - n) for f, n in zip(fighters, newf)], 'hurricane': [f * n for f, n in zip(fighters, newf)], 'hind': [b * (1 - n) for b, n in zip(bombers, newb)], 'wellington': [b * n * s for b, n, s in zip(bombers, newb, big)], 'blenheim': [b * n * (1 - s) for b, n, s in zip(bombers, newb, big)], 'bombay': [1] * 44,
 'trainer': [max(0, p - f - b) for p, f, b in zip(planes, fighters, bombers)], 'tclass': line([(0, .3), (43, .6)]), 'escort': line([(0, 3.4), (18, 4.3), (43, 5)]), 'loco': [35] * 44, 'wagon': [2400] * 44,

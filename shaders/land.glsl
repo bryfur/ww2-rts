@@ -45,4 +45,11 @@ float sunlight(vec3 pos, vec3 n, float texel, float strength) {
     for (int i = 0; i < 4; ++i) s += texture(sampler2DShadow(shadows, COMPARED), vec3(uv + e * vec2((i & 1) * 2 - 1, (i >> 1) * 2 - 1), p.z));
     return mix(1.0, s * 0.25, strength * smoothstep(0.98, 0.85, edge));
 }
+float sunlightFar(vec3 pos, float texel, float strength) {          // the same with one reading, where a pixel is as wide as the shade's
+    if (strength <= 0.0) return 1.0;
+    vec3 p = (frame.sunView * vec4(pos.xy, pos.z + texel * 1.6, 1.0)).xyz;
+    float edge = max(abs(p.x), abs(p.y));
+    if (edge > 0.98 || p.z > 1.0) return 1.0;
+    return mix(1.0, textureLod(sampler2DShadow(shadows, COMPARED), vec3(p.xy * 0.5 + 0.5, p.z), 0.0), strength * smoothstep(0.98, 0.85, edge));
+}
 #endif

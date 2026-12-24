@@ -527,7 +527,7 @@ gives study antitank1 250;study light 200;dial floor.tanks 80% for 6;gold -8;dri
 told Japan gives its tanks a longer gun
 answer Twice as many of the old ones
 costs They are good enough for China. That is said in every meeting, and written in none of the minutes.
-gives dial floor.tanks 125% for 6;dial steel.ships 95% for 6
+gives dial floor.tanks 125% for 6;dial floor.ships 93% for 6
 told Japan builds more of its tanks as they are
 answer File the report
 stands
@@ -725,7 +725,7 @@ text He could write that the army gives its ships back after four months. The ar
 source JP_USSBS54; memory: the reckoning of the Planning Board of October and November 1941, three million tonnes for civilian use, and the promise to return ships. In 1942 they were not returned
 answer Three million for the works, by law
 costs The staffs have to choose, for the first time: Malaya or the Philippines first, not both on one day.
-gives urge pearlharbor -8;dial floor.ammo 104% for 5;will -1;goods ore 300 in 120d
+gives urge pearlharbor -8;will -1;goods ore 300 in 120d
 told Japan keeps three million tonnes of shipping for its works
 answer They give them back after four months
 stands
@@ -774,7 +774,7 @@ text Captain Kishimoto still has all his fingers. He asks for a thousand of them
 source JP_LONGLANCE; memory: Kishimoto Kaneji and the trials from 1928 on
 answer A thousand
 costs Every cruiser gets tubes for them and a machine for oxygen, on the upper deck, where a shell could find it.
-gives study torpedo 350;gold -9;dial floor.ships 97% for 4
+gives study torpedo 350;gold -9;dial floor.ships 92% for 4
 told Japan's navy gets a torpedo that leaves no track
 answer As many as the budget has room for
 stands
@@ -1099,7 +1099,7 @@ text It takes fifteen years and as much steel as six battleships. The engineers 
 source memory: the plan for a new trunk line, voted in March 1940; the tunnels begun in 1941 that the line of 1964 later used. The comparison with battleships is ours
 answer The tunnel, and the freight yards
 costs Nobody claps for a freight yard. Coal from Kyushu comes to Osaka a day sooner.
-gives gold -12;dial rail.coal 108% for 8 in 4;landmark train 139.07 35.10 Atami in 400d;will 1
+gives gold -12;goods coal 180 in 400d;landmark train 139.07 35.10 Atami in 400d;will 1
 told Japan bores a tunnel for a railway that does not exist yet
 answer All of it
 costs The surveyors walk through rice fields with flags. Everybody whose house stands between two of them writes a letter.
@@ -1159,7 +1159,7 @@ gives gold 34;pace JP -6 for 4;alarm US -1;will -2
 told Japan's budget takes a tenth from army and navy
 answer A levy on war profits
 costs Mitsui and Mitsubishi pay, politely and in instalments, and have never sent so many calendars.
-gives gold 24;dial floor.planes 95% for 3;will 2
+gives gold 24;dial floor.planes 90% for 4;will 2
 told Japan taxes the profits of its great houses
 
 letter jpa_nankingtrade
@@ -1202,7 +1202,7 @@ text The young officers who played Red have written down the true result. They a
 source memory: the table manoeuvres of the navy and what umpires did in them, told above all of May 1942; the officers' letter is ours
 answer For the whole fleet, in print
 costs It is read on every bridge. Damage control gets a chapter of its own, with pumps.
-gives drill 18;staff 98;will -1;dial floor.ships 97% for 3
+gives drill 18;staff 98;will -1;dial floor.ships 92% for 4
 told Japan's fleet reads how it lost a battle on paper
 answer For the archive
 stands
@@ -1364,7 +1364,7 @@ gives afield halt for 150d;firm CN -8;favour CN 16 turned its divisions round at
 told Japan stops its divisions on their way to China
 answer North China, and not one step further
 costs The army stops at the Paoting line. Whether Chiang stops as well is up to him.
-gives afield strikes 45 for 240d;firm CN -3;favour CN 6 kept its armies in the north;alarm US -2;alarm GB -2;will -2
+gives afield strikes 60 for 240d;firm CN -3;favour CN 6 kept its armies in the north;alarm US -2;alarm GB -2;will -2
 told Japan limits its operations to North China
 answer Let them land
 stands

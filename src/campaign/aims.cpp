@@ -260,12 +260,17 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         std::vector<int32_t> mine;
         // Whoever has lain in his trenches for weeks opposite works and a river takes no town in three: Strasbourg was proposed all through October 1939.
         std::map<int, bool> quiet;
-        auto lies = [&](const Unit& u) { const int h = c.ends(u.hq); if (h < 0) return false; if (!quiet.count(h)) quiet[h] = c.calm(h).quiet; return quiet[h]; };
+        auto still = [&](int h) { if (!quiet.count(h)) { const auto k = c.calm(h); const Hq& q = c.hqs[size_t(h)]; quiet[h] = k.quiet || (!k.faced && !c.striking(q) && q.leave != Hq::ByCourse && q.stance != Stance::Attack); } return quiet[h]; };       // or in reserve behind those
+        bool stirs = false, armies = false;                     // who belongs to no army lies as still as all of them together
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level == 2 && c.calm(int(h)).divisions) armies = true, stirs |= !still(int(h));
+        auto lies = [&](const Unit& u) { const int h = c.ends(u.hq); return h < 0 ? armies && !stirs : still(h); };
         for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay && !lies(u)) mine.push_back(int32_t(i));
+        // Nor is a town behind concrete one that is taken in a fortnight, whoever stands before it.
+        auto behind = [&](int cell) { if (c.fort(cell) >= 60) return true; for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(cell, d); q >= 0 && c.fort(q) >= 60 && c.enemies(me, c.owner[size_t(q)])) return true; return false; };
         const City* pick[2] = {};
         int far[2] = {};
         float best[2] = {-1e9f, -1e9f};
-        for (auto& q : c.ground->cities) if (q.people >= 20 && !q.suburb && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell))) {
+        for (auto& q : c.ground->cities) if (q.people >= 20 && !q.suburb && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell)) && !behind(q.cell)) {
             int near = 99;
             for (int32_t i : mine) if (c.ground->byLand(c.units[size_t(i)].cell, q.cell)) near = std::min(near, c.ground->apart(c.units[size_t(i)].cell, q.cell));
             if (near > 25) continue;

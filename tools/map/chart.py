@@ -220,6 +220,9 @@ def town_radius(people, *_):
 
 def history(a, c, box, tally):
     """The towns as build.py does it; then the shares of wood and field of chart_past.py's past.tif."""
+    # Bridges of today, up to 130 m wide: what is built between water and water is water again.
+    wet = c == B.WATER
+    c[nd.binary_closing(wet, np.ones((3, 3), bool), iterations=2) & ~wet & (c == B.BUILT)] = B.WATER
     B.kernels().scattered(ctypes.c_float(0.32), 14)
     # What comes where houses go: fields, or in the lands of jungle and rubber trees.
     f = a.hist + "/past.tif"

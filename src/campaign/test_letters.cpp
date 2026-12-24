@@ -162,13 +162,13 @@ int main(int argc, char** argv) {
             const bool tell = !std::strcmp(argv[argc - 1], "show");
             nation::Files f;
             const std::string folder_ = !std::strcmp(id, "DE") ? "data/nation" : std::string("data/countries/") + id + "/economy";
-            if (!nation::load(folder_, f, error, k ? "1939-09-01" : "1936-01-01") && (k || !nation::load(folder_, f, error))) return printf("FAIL  %s\n", error.c_str()), 1;       // Spain of 1936 keeps no books: those of 1939 stand in for them
+            const bool books = nation::load(folder_, f, error, k ? "1939-09-01" : "1936-01-01");            // Spain of 1936 keeps none
             auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week: the map and its staffs ask there, and these numbers are only told
             for (int answer : {4, 0}) {
             int least = 1 << 30, wait = 0, all = 0, runs = 0;
             for (uint64_t seed = 1; seed <= 4; ++seed, ++runs) {
                 Home h;
-                h.begin(starts[k], f, starts[k]->power(id), seed);
+                h.begin(starts[k], books ? &f : nullptr, starts[k]->power(id), seed);
                 const int first = h.w.view.day;
                 if (tell && seed == 1) printf("---- %s %s, %s\n", id, k ? "1939" : "1936", answer ? "answering" : "silent");
                 while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten) h.day(answer, tell && seed == 1);

@@ -15,7 +15,7 @@ void Ui::init(app::View& v, app::Game& g) {
     warBegin(g);
     taught_ = stripTaught_ = g.trace && !std::getenv("WW2_LEARN"), moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
-    if (g.front) menu_ = Menu, begun_ = false, g.look = {};
+    if (g.front) menu_ = Menu, begun_ = false, g.veiled = true, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
     g.onRun.push_back([this, &g] { everyHour(g); });
 }
@@ -890,7 +890,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 }
 
 void Ui::under(app::View& v, app::Game& g) {
-    if (fronts()) return;
+    if (fronts() || !begun_) return;
     taken_.clear();
     Paint p(v);
     view_ = &v, lookScale_ = p.s;
@@ -911,11 +911,17 @@ void Ui::overlay(app::View& v, app::Game& g) {
     under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
     if (g.trace) g.said.clear(), Paint::said = &g.said;
-    if (!fronts()) scaleBar(p);
+    Paint::today = int(g.minutes()) / 1440;
+    if (!fronts() && begun_) scaleBar(p);
     layout(v, g);
-    g.veiled = fronts();
+    g.veiled = fronts() || !begun_;
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
-        fronts() ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (menu_) {                                                // a war that is stopped: his papers are put away, the map stays
+        menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

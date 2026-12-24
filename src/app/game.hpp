@@ -172,8 +172,13 @@ public:
     bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
-    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
-    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
+    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist, look.fly = 0; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; double fly = 0, yaw = 0, tilt = 0; bool home = false; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
+    // The same, but as one flight of so many seconds that begins and ends at rest, with the map upright at its end.
+    void flyTo(double mapX, double mapY, double dist, double seconds) { lookAt(mapX, mapY, dist), look.fly = seconds, look.yaw = look.tilt = 0, look.home = false; }
+    void flyHome(double seconds) { flyTo(stage.x, stage.y, stage.dist, seconds), look.yaw = stage.yaw, look.tilt = stage.tilt, look.home = true; }        // to the title
+    // The title: a place seen low, from a camera that hardly moves, in the light of one hour whatever the clock says; no names of towns.
+    struct Stage { bool on = false; double x = 0, y = 0, dist = 3000, yaw = 0, tilt = 0, hour = 6, wander = 900; float cloud = 0.1f, haze = 0.35f; struct { float much = 0, floor = 0, deep = 60; } mist; } stage;
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page

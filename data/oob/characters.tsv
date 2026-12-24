@@ -1,0 +1,94 @@
+# How a commander led, where something is documented: one row a man and dial. Whoever has no row is average, and his sheet says so. docs/commanders.md has what each step changes.
+# dial, value: risk -2 very careful to 2 very bold; pace -2 slow to 2 very quick; obedience -2 goes his own way to 2 to the letter; craft armour, plan (the prepared attack), defence, mountains.
+# why: what he did or what a named historian says of it, one sentence, shown on his sheet. source: a key of sources.tsv, then the historian whom that article cites; "memory" where the words are not from a page read for this table.
+# The value is ours: a reading of the sentence beside it, never of the length of a note, of a rank, of a victory, nor of a crime. Nothing here is a bonus in a fight. Read on 24 December 2026.
+id	dial	value	why	source
+cdr_ger_guderian	risk	2	Took his corps through the Ardennes and over the Meuse and did not wait for the infantry; in ten days it went 330 km.	enwiki (Hart 2006, Battistelli 2011)
+cdr_ger_guderian	pace	2	Led from the front, by radio, and thought it madness to pause after Sedan.	enwiki (Battistelli 2011, Frieser 2005)
+cdr_ger_guderian	obedience	-2	Told to halt in May 1940, he threatened to resign, was allowed a "reconnaissance in force" and went on; in December 1941 he refused to pass on the order to stand fast.	enwiki (Strawson 2003, Mawdsley 2005)
+cdr_ger_guderian	craft	armour	Built up the panzer troops and wrote the book on them.	enwiki (Hart 2006)
+cdr_ger_rommel	risk	2	Broke through beyond his orders in May 1940 and overreached in Africa: one must not let a unique opportunity slip by for the sake of trifles.	enwiki (Frieser 2005)
+cdr_ger_rommel	pace	2	His 7th Panzer Division drove about 240 km in a day towards Cherbourg in June 1940.	enwiki
+cdr_ger_rommel	obedience	-2	Did not wait on the Meuse as ordered, and in 1941 attacked in Africa against the high command's instructions.	enwiki (Evans 2000, Frieser 2005)
+cdr_ger_rommel	craft	armour	Led tank divisions from the foremost car.	enwiki
+cdr_ger_hoth	pace	1	A hard-charging commander in Poland; in 1941 he also asked for a pause when supplies and men gave out.	enwiki (Forczyk, Hürter)
+cdr_ger_hoth	craft	armour	Led a panzer corps, group and army from 1939 to 1943; called an expert in mobile defence.	enwiki (Ziemke)
+cdr_ger_hoepner	risk	1	Steadfast determination, and often excessive confidence, before Moscow.	enwiki (Stahel 2015)
+cdr_ger_hoepner	obedience	-1	Took his army back on 8 January 1942 before leave had come, and was dismissed for it.	enwiki (Evans 2008)
+cdr_ger_hoepner	craft	armour	An early advocate of mechanised war; led the XVI Panzer Corps to Warsaw.	enwiki
+cdr_ger_von_kleist	pace	1	Thought a day's delay before the Meuse crossing unacceptable.	enwiki (Frieser 2005)
+cdr_ger_von_kleist	risk	-1	Held his panzer group back for the danger at Arras until it had passed, and wanted to cross the Meuse away from Sedan.	enwiki (Frieser 2005)
+cdr_ger_von_kleist	craft	armour	Led the first panzer group ever formed, five armoured divisions, to the Channel.	memory
+cdr_ger_reinhardt	pace	1	Broke out of his bridgehead at Monthermé on 15 May 1940 and was 60 km further on that evening.	memory
+cdr_ger_reinhardt	craft	armour	Led a panzer division in Poland and a panzer corps from 1940.	enwiki,memory
+cdr_ger_von_rundstedt	risk	-1	Confirmed the halt of the tanks before Dunkirk, for the sake of his flanks and of the infantry behind.	enwiki (Frieser 2005)
+cdr_ger_von_rundstedt	obedience	-1	Would not take back the withdrawal from Rostov when he was ordered to, and offered to go: he went on 1 December 1941.	enwiki
+cdr_ger_fedor_von_bock	risk	1	Wanted to drive straight for Moscow past the Soviet armies at his sides, and pressed on into the winter.	enwiki (Turney 1971)
+cdr_ger_wilhelm_von_leeb	craft	defence	Wrote the army's study of defence before the war.	enwiki,memory
+cdr_ger_wilhelm_von_leeb	risk	-1	Doubted the attack in the west in 1939, and drew back without leave before Tikhvin in December 1941.	enwiki (Megargee 2000),memory
+cdr_ger_von_kluge	risk	-1	Halted the tanks of his army after the British counter-attack at Arras in May 1940.	enwiki (Frieser 2005)
+cdr_ger_von_reichenau	risk	1	Was over the Vistula with the first of his men, swimming.	enwiki (Life 1939)
+cdr_ger_von_manstein	risk	1	Proposed the thrust through the Ardennes, where nobody would expect tanks.	enwiki
+cdr_ger_von_manstein	pace	2	His LVI Panzer Corps was on the Dvina, 315 km away, after a hundred hours in June 1941.	enwiki
+cdr_ger_von_manstein	craft	armour	Fought with armoured counter-strokes.	enwiki
+cdr_ger_busch	obedience	2	Showed little independence and carried out Hitler's orders without protest.	enwiki (Mitcham 1988)
+cdr_ger_dietl	craft	mountains	Won his name as a leader of mountain troops, at Narvik.	enwiki (Schmider)
+cdr_ger_kubler	craft	mountains	Led the 1st Mountain Division in Poland and France.	enwiki
+cdr_ger_kubler	risk	-1	Found the ban on withdrawals before Moscow intolerable and asked to be relieved.	enwiki
+cdr_ger_feurstein	craft	mountains	An Austrian mountain officer; led the 2nd Mountain Division to the relief of Narvik.	memory
+cdr_ger_student	risk	2	Planned the landing of 85 men on the fort of Eben-Emael, and the attack on Crete from the air.	enwiki (McNab 2013)
+cdr_fra_gamelin	risk	-1	So cautious and rational a man that historians wonder at the gamble of his plan of 1940.	enwiki (Jackson)
+cdr_fra_gamelin	pace	-2	Preferred to guide, advise and suggest rather than to direct; much of his mail went by motorcycle.	enwiki (Schiavon)
+cdr_fra_weygand	craft	defence	Ordered the defence in depth, by hedgehogs, on the Somme in June 1940.	enwiki
+cdr_fra_billotte	pace	-2	"No plan, no thought of a plan", Ironside found with him in the crisis of May 1940.	enwiki (Jackson)
+cdr_fra_giraud	risk	2	Went forward in an armoured car to see for himself in May 1940, and was captured.	enwiki (Cointet)
+cdr_fra_giraud	pace	1	Took his army to Breda, 200 km, in two days.	memory
+cdr_fra_huntziger	risk	-1	Relied on concrete to protect Sedan, and was sure that it would hold.	enwiki (Evans 2000, Frieser 2005)
+cdr_fra_huntziger	pace	-1	Complacent about the weakness of his front before the attack.	enwiki (Jackson)
+cdr_fra_prioux	craft	defence	Held up two panzer divisions at Hannut long enough for the First Army to dig in.	enwiki (Frieser 2005, Healy 2007)
+cdr_fra_langlois	craft	defence	Led the 3rd Light Mechanised Division in the delaying battle at Hannut.	memory
+cdr_fra_flavigny	pace	-1	On 14 May 1940 put off the counter-attack at Stonne and spread his tanks along the line.	memory
+cdr_fra_flavigny	risk	-1	Judged on the same day that he could only contain the bridgehead.	memory
+cdr_fra_de_gaulle	craft	armour	Had asked since 1934 for a professional army of tanks.	enwiki (Fenby 2010),memory
+cdr_fra_de_gaulle	risk	1	Attacked at Montcornet with a division that was still being assembled.	enwiki (Evans 2000)
+cdr_fra_de_lattre_de_tassigny	craft	defence	Held the Aisne at Rethel for a month; his division lost two thirds of its strength and kept together.	enwiki (Salisbury-Jones 1954, Clayton 1992)
+cdr_fra_de_lattre_de_tassigny	obedience	-1	Ordered to stay in barracks in November 1942, he marched against the occupation.	enwiki (Clayton 1992)
+cdr_fra_juin	craft	mountains	Went through the Aurunci mountains in 1944, where nobody else would have gone.	enwiki (Clark 1950)
+cdr_fra_olry	craft	mountains	Held the Alps in June 1940 against a far larger army.	enwiki
+cdr_uk_gort	obedience	-1	On 25 May 1940 he gave up the attack to the south that he had been ordered to make, and saved his army.	enwiki (Ellis 1954)
+cdr_uk_brooke	risk	-1	A cautious general with a great respect for the German war machine.	enwiki
+cdr_uk_brooke	pace	1	Moved a division across the front in a night to close the gap that the Belgians left.	enwiki (Mead 2007)
+cdr_uk_brooke	craft	defence	Distinguished himself in the retreat to Dunkirk.	enwiki (Roberts 2009)
+cdr_uk_montgomery	risk	-1	Did not attack before he thought the preparations sufficient.	enwiki
+cdr_uk_montgomery	craft	plan	Fought his battles by a detailed plan, as one piece.	enwiki
+cdr_uk_adam	craft	defence	Laid out the perimeter of Dunkirk, behind which the army could retreat.	enwiki
+cdr_uk_martel	craft	armour	Built tanks himself between the wars, and directed the tank attack at Arras.	enwiki
+cdr_uk_alexander	pace	-1	Unable or unwilling to press his will on those under him, two historians write; Liddell Hart called him lazy.	enwiki (Graham and Bidwell, Liddell Hart)
+cdr_uk_alexander	craft	defence	Kept cool in the retreat to Dunkirk and commanded the last of it.	enwiki (Doherty)
+cdr_sov_timoshenko	craft	plan	Broke the Mannerheim Line in February 1940 after weeks of rehearsal and with massed guns.	enwiki,memory
+cdr_sov_rokossovsky	obedience	-1	At Dubno in June 1941 he halted his part of the counter-offensive on his own responsibility.	enwiki
+cdr_sov_rokossovsky	craft	defence	Let the tanks run into his guns at Dubno in 1941, and built three belts of defence at Kursk.	enwiki
+cdr_sov_chuikov	craft	defence	Held Stalingrad by keeping his men as close to the enemy as he could.	enwiki (Hellbeck)
+cdr_sov_yeremenko	pace	1	In September 1939 he drove on into Poland until fuel had to be flown to him; called "the Russian Guderian".	enwiki (Glantz)
+cdr_sov_yeremenko	craft	armour	Led the mobile corps of the Belorussian Front in 1939.	enwiki (Glantz)
+cdr_sov_katukov	craft	armour	Held up a panzer division at Mtsensk in October 1941; counted among the ablest Soviet tank commanders.	enwiki (Glantz and House 1999)
+cdr_ita_badoglio	craft	plan	Brought up two more corps in Ethiopia before he moved, and then advanced position by position, with artillery and aircraft.	enwiki
+cdr_ita_badoglio	risk	-1	Did not want to expose himself to any risk on the march to Addis Ababa.	enwiki
+cdr_ita_badoglio	obedience	1	Known for his compliance with those in power.	enwiki (Mack Smith 1989)
+cdr_pol_kutrzeba	risk	1	Planned the counter-attack on the Bzura and struck at the flank of an army that was stronger than his.	enwiki
+cdr_pol_szylling	risk	-1	Led the Army Kraków with great prudence and avoided risky solutions.	plwiki (Wieczorkiewicz)
+cdr_pol_szylling	craft	defence	Kept his army together through three weeks of retreat, and let no detachment be cut off alone.	plwiki
+cdr_pol_dab_biernacki	pace	-1	Commanded in confusion, and his orders cost him the army he was to lead.	plwiki (Wieczorkiewicz, Porwit)
+cdr_pol_rommel	craft	defence	Commanded the defence of Warsaw to its end.	enwiki
+cdr_pol_thommee	craft	defence	Held the fortress of Modlin until food, water, medicine and ammunition were gone.	plwiki
+cdr_pol_maczek	craft	defence	Held up a panzer corps in the mountains: it made no more than 10 km a day against his brigade.	enwiki
+cdr_spa_aranda	craft	defence	Held Oviedo for three months in 1936, surrounded.	enwiki
+cdr_ger_geyr_von_schweppenburg	craft	armour	A pioneer of armoured warfare, and an expert in it.	enwiki (Fraser, Copp)
+cdr_uk_franklyn	craft	defence	His division bore the hardest of the fighting on the canal from Ypres to Comines in May 1940: "a very fine show", Brooke wrote.	enwiki (Mead)
+cdr_uk_wavell	risk	-1	Contained a stronger enemy and built up his forces before he attacked; Churchill thought him not aggressive enough.	enwiki (Reynolds)
+cdr_sov_kirponos	obedience	-1	In June 1941 he moved troops to the border against the instructions of the high command.	enwiki
+cdr_sov_zhukov	risk	1	Struck at Khalkhin Gol in 1939 with his tanks alone when the infantry had not come up.	memory
+cdr_sov_zhukov	craft	plan	Prepared his blows in secret and with everything he could mass, at Khalkhin Gol and after.	memory
+cdr_sov_uborevich	craft	plan	Made the manoeuvres of the Belorussian district the school of the deep operation.	memory
+cdr_sov_yakir	craft	armour	Led a thousand tanks and a parachute landing in the Kiev manoeuvres of 1935.	memory
+cdr_pol_bortnowski	risk	-1	On the Bzura he took a division back out of the attack, for fear of tanks that might come.	enwiki

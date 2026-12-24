@@ -9,12 +9,15 @@ click @choose:begin
 wait 3
 meet @read:away
 no @lesson:yes
+click @read:about
+wait 0.4
 click @read:sources
 wait 0.3
 shot lessonfr1
 click @read:away
+wait 0.4
+try @read:away
 wait 1
-no @lesson:yes
 try @tonight:away
 meet @lesson:yes
 click @lesson:yes

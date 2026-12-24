@@ -861,6 +861,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
     if (pathsOpen_) return pathsKey(g, k);
     if (k == SDLK_F2 && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_) { pathsOpen(g); return true; }
+    if (personKey(k)) return true;
     if (abroad_.ally && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { abroad_.ally = 0; return true; }
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
     if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }

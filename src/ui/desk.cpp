@@ -23,7 +23,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
     slips_.clear(), found_.clear(), lullSeen_ = -1, seat_ = {};
-    if (!o.file) { if (g.front && g.war) { g.war->affairs.on = true, g.war->setCalm(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
+    if (!o.file) { if (g.front && g.war) { g.war->affairs.on = true, g.war->setCalm(true), g.war->setPersons(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
         for (std::string line; std::getline(in, line);) {
@@ -52,6 +52,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "decided") for (int i; w >> i;) decided_.push_back(i);
         }
     }
+    if (g.front && g.war) g.war->setPersons(true);              // a war from before commanders were people: they have the posts of its files
     provePencils(g);
     begun_ = true, menu_ = NoPage, g.stage.on = false, saidSaved_.clear(), arrived_ = g.battles;
 }

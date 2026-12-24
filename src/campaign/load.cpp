@@ -598,7 +598,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // outside the map; all else is for them to decide.
     auto states_ = std::make_shared<states::Data>();
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
-    else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
+    else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) notes.push_back("no governments: " + bad);
     else {
         Cabinets& k = c.cabinets;
         for (auto& p : states_->powers) k.nation.push_back(nation(p.name));

@@ -13,6 +13,7 @@ namespace {
 constexpr int kReplace = 40;                                    // men a day a resting division of the player takes in at least: what Poland's files say, none, is of an army that had no time for it
 constexpr int kDown = 330;                                      // thousandths of an order that are paid on the day it is signed
 constexpr int kWait = 30;                                       // days from one delivery to the next
+std::string manyOf(int n, const std::string& design, const std::string& name) { return std::to_string(n) + (design == "shells" ? " tonnes of shells" : " " + name); }
 }  // namespace
 
 bool Campaign::mayKeep(uint8_t n) const {
@@ -151,20 +152,24 @@ void Campaign::minister(Country& k) {
         nation::tilt(e, "callup.army", missing * 10 > men ? 250 : missing * 40 > men ? 150 : 100, until);
         nation::tilt(e, "fuel.petrol.army", 200, until), nation::tilt(e, "fuel.diesel.army", 200, until);
     }
-    // One order abroad at a time, for what is lacking most, no more than a fifth of what may be spent.
-    if (worst < 0 || !affairs || !cabinets || cabinets.power[k.nation] < 0) return;
-    for (auto& o : orders) if (o.to == k.nation && !o.over) return;
+    // Abroad one order for shells at a time when they will not last four months, and one for what is lacking most; no more than a fifth of what may be spent.
+    if (!affairs || !cabinets || cabinets.power[k.nation] < 0) return;
     const auto& all = nation::sellers(countries);
-    int best = -1, sum = 0;
-    for (size_t i = 0; i < all.size(); ++i) if (all[i].kind == worst || (worst == nation::LightTank && all[i].kind == nation::MediumTank)) if (mayOrder(int(i), k.nation, 1)) {
-        int s = 0;
-        for (auto& q : wouldArm(sellerOf(int(i)), k.nation)) s += q.weight;
-        if (s >= 0 && (best < 0 || s > sum)) best = int(i), sum = s;
-    }
-    if (best < 0) return;
     const int64_t purse = std::max<int64_t>(0, e.gold() - d.get("exchange_kept"));
-    const int n = int(std::min<double>({double(purse) / 5 / all[size_t(best)].price, double(need[worst] - have[worst] - store[worst]) / 1000, all[size_t(best)].month * 6.0}));
-    if (n >= std::max(1, all[size_t(best)].month / 2)) order(best, k.nation, n);
+    auto buys = [&](auto&& what, double pieces) {
+        for (auto& o : orders) if (o.to == k.nation && !o.over && size_t(o.seller) < all.size() && what(all[o.seller])) return;
+        int best = -1, sum = 0;
+        for (size_t i = 0; i < all.size(); ++i) if (what(all[i]) && mayOrder(int(i), k.nation, 1)) {
+            int s = 0;
+            for (auto& q : wouldArm(sellerOf(int(i)), k.nation)) s += q.weight;
+            if (s >= 0 && (best < 0 || s > sum)) best = int(i), sum = s;
+        }
+        if (best < 0) return;
+        const nation::Seller& s = all[size_t(best)];
+        if (const int n = int(std::min<double>({double(purse) / 5 / s.price, pieces, s.month * 6.0})); n >= std::max(1, s.month / 2)) order(best, k.nation, n);
+    };
+    if (asked > 0 && shells < asked * 120) buys([](const nation::Seller& s) { return s.shells; }, double(asked * 120 - shells) / 1000);
+    if (worst >= 0) buys([&](const nation::Seller& s) { return !s.shells && (s.kind == worst || (worst == nation::LightTank && s.kind == nation::MediumTank)); }, double(need[worst] - have[worst] - store[worst]) / 1000);
 }
 
 // ---- Weapons ordered abroad ------------------------------------------------------------------------------------
@@ -182,7 +187,7 @@ bool Campaign::mayOrder(int seller, uint8_t to, int n, std::string* why) const {
     if (!from || !k || !k->rule || from == to) return no("That is not possible today");
     const nation::Seller& s = all[size_t(seller)];
     const int today = hour / 24;
-    if (today < s.from || today >= s.until || k->files->data->design(s.design) < 0) return no("It is not on sale any more");
+    if (today < s.from || today >= s.until || (!s.shells && k->files->data->design(s.design) < 0)) return no("It is not on sale any more");
     if (nations[from].fallen || enemies(from, to) || embargoed(from, to) || embargoed(to, from)) return no("There is no trade between us");
     for (auto& o : orders) if (!o.over && o.to == to && o.seller == uint16_t(seller)) return no("They are still at work on our last order");
     if (k->economy.gold() < int64_t(double(n) * s.price * kDown / 1000)) return no("We have not the gold for the first payment");
@@ -225,7 +230,7 @@ bool Campaign::order(int seller, uint8_t to, int n) {
     o.from = sellerOf(seller), o.to = to, o.seller = uint16_t(seller), o.design = s.design, o.name = s.name, o.since = hour / 24, o.pieces = n, o.month = std::max(1, s.month), o.price = int32_t(s.price * 1000), o.next = o.since + s.first * 30;
     books(to)->economy.gain(-int64_t(double(n) * s.price * kDown / 1000));
     if (Country* b = books(o.from)) b->economy.gain(int64_t(double(n) * s.price * kDown / 1000));
-    if (to == player || o.from == player) say(Event::Note, to, -1, 1, std::to_string(n) + " " + s.name + " ordered in " + cabinets.states.the(cabinets.power[o.from]) + ". The first come in " + std::to_string(s.first) + " months, " + std::to_string(o.month) + " a month", true).other = o.from;
+    if (to == player || o.from == player) say(Event::Note, to, -1, 1, manyOf(n, s.design, s.name) + " ordered in " + cabinets.states.the(cabinets.power[o.from]) + ". The first come in " + std::to_string(s.first) + " months, " + std::to_string(o.month) + " a month", true).other = o.from;
     orders.push_back(std::move(o));
     return true;
 }
@@ -236,9 +241,10 @@ void Campaign::deliver() {
         Country* k = books(o.to);
         if (!k) { o.over = true; continue; }
         for (auto& w : o.way) if (w.day <= today && w.n > 0) {
-            if (const int d = k->files->data->design(o.design); d >= 0) k->economy.seize(d, w.n);
+            if (o.design == "shells") k->economy.stockpile(int64_t(w.n) * 1000, kParts);
+            else if (const int d = k->files->data->design(o.design); d >= 0) k->economy.seize(d, w.n);
             o.came += w.n;
-            if (o.to == player) say(Event::Note, o.to, -1, 1, std::to_string(w.n) + " " + o.name + " have come from " + cabinets.states.the(cabinets.power[o.from]) + (o.came + o.lost >= o.pieces ? ", the last of our order" : ""), true).other = o.from;
+            if (o.to == player) say(Event::Note, o.to, -1, 1, manyOf(w.n, o.design, o.name) + " have come from " + cabinets.states.the(cabinets.power[o.from]) + (o.came + o.lost >= o.pieces ? ", the last of our order" : ""), true).other = o.from;
             w.n = 0;
         }
         std::erase_if(o.way, [](auto& w) { return !w.n; });

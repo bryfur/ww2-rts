@@ -28,6 +28,6 @@ bool hasLand(const std::string& countries, const std::string& nation, std::strin
 bool makeLand(const std::string& countries, const std::string& nation, int day, const LandForces& f, LandBook& out, std::string& error);
 
 // What could be bought, and from whom: data/countries/lands_sellers.tsv.
-struct Seller { std::string design, name, nation, note; Kind kind = Rifle; double price = 0; int first = 0, month = 0, from = 0, until = 0; };       // price: thousands of Reichsmark; first: months
+struct Seller { std::string design, name, nation, note; Kind kind = Rifle; bool shells = false; double price = 0; int first = 0, month = 0, from = 0, until = 0; };       // price: thousands of Reichsmark, a piece or a tonne of shells; first: months
 const std::vector<Seller>& sellers(const std::string& countries);
 }  // namespace nation

@@ -85,8 +85,9 @@ const std::vector<Seller>& sellers(const std::string& countries) {
         for (size_t i = 0; i < t.rows.size(); ++i) {
             Seller s{t.at(i, "design"), t.at(i, "name"), t.at(i, "seller"), t.at(i, "note")};
             const int k = kindOf(t.at(i, "kind"));
-            if (k < 0) continue;
-            s.kind = Kind(k), s.price = t.number(i, "price"), s.first = int(t.number(i, "first")), s.month = int(t.number(i, "month")), s.until = 1 << 20;
+            s.shells = t.at(i, "kind") == "shells";
+            if (k < 0 && !s.shells) continue;
+            s.kind = s.shells ? CivilGoods : Kind(k), s.price = t.number(i, "price"), s.first = int(t.number(i, "first")), s.month = int(t.number(i, "month")), s.until = 1 << 20;
             readDate(t.at(i, "from"), s.from);
             if (!t.at(i, "until").empty()) readDate(t.at(i, "until"), s.until);
             v.push_back(std::move(s));
@@ -217,7 +218,7 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
             floor[sh] += n * a.price / 1000, metalFor[sh] += n * steelOf(a) / 1e6;      // MRM, kt
             light += n * kUsual[a.kind].aluminium / 1e6, rubber += n * kUsual[a.kind].rubber / 1e6;
         }
-        const double ammo = std::max(0.0005, col("ammo", when));
+        const double ammo = std::max(0.0005, col("ammo", when)) * (forces.war ? 1.8 : 1.0);       // a second shift; whoever is at peace gets it with the war (war_shifts)
         floor[AmmoShop] = ammo * 3.3, metalFor[AmmoShop] = ammo * 3.4;
         const double locos = std::max(1.0, col("locos", when)), wagons = std::max(10.0, col("wagons", when));
         v["loco"] = locos * 0.0015, v["wagon"] = wagons * 0.0016;       // what replaces the worn out
@@ -289,13 +290,13 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
     // Dive bombers and bombers fill each other's places if only one of them is there.
     for (auto [a, b] : {std::pair{DiveBomber, Bomber}, {Bomber, DiveBomber}, {TransportPlane, OtherPlane}}) if (stand[a] > 0 && total[a] <= 0) stand[b] += stand[a], stand[a] = 0;
     std::vector<const Seller*> market;
-    for (auto& s : sellers(countries)) if (s.until > day && market.size() < size_t(kBought) && std::none_of(market.begin(), market.end(), [&](auto* q) { return q->design == s.design; }) && std::none_of(own.begin(), own.end(), [&](auto& a) { return a.id == s.design; })) market.push_back(&s);
+    for (auto& s : sellers(countries)) if (!s.shells && s.until > day && market.size() < size_t(kBought) && std::none_of(market.begin(), market.end(), [&](auto* q) { return q->design == s.design; }) && std::none_of(own.begin(), own.end(), [&](auto& a) { return a.id == s.design; })) market.push_back(&s);
     for (auto& a : own) {
         const int k = like(a.kind);
         const double n = std::floor(had(a)), share = total[size_t(k)] > 0 ? std::min(1.0, stand[size_t(k)] / total[size_t(k)]) : 0, with = k >= Submarine ? n : std::floor(n * share);
         const Usual& u = kUsual[a.kind];
         const double size = std::clamp(a.price / u.price, 0.5, 2.0);
-        designs.add(a.id, a.name, kKinds_[a.kind], kShops_[u.shop], date(a.from), a.price * 1000, u.steel * size, u.aluminium * size, u.rubber * size, u.build, 0, n - with, with, 0, "table", "");
+        designs.add(a.id, a.name, kKinds_[a.kind], kShops_[u.shop], date(a.from), a.price * 1000, u.steel * size, u.aluminium * size, u.rubber * size, u.build, 0, n - with, with, a.made[0] + a.made[1] > 0 ? 0 : 1, "table", "");      // what no works of its own ever made it can only buy
     }
     for (auto* s : market) { const Usual& u = kUsual[s->kind]; designs.add(s->design, s->name, kKinds_[s->kind], kShops_[u.shop], date(s->from), s->price * 1000, u.steel, u.aluminium, u.rubber, 0, 0, 0, 0, 1, "table", ""); }
     designs.add("loco", "Locomotive", "locomotive", "rail", "1930-01", 190000, 110000, 0, 0, 0, 0, 0, 0, 0, "rule", "");
@@ -381,7 +382,7 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
     put("buys_in_war", 1), put("called_at", 21), put("called_most", col("trained", day) * 1.05, "thousand"), put("recall_ready", 1), put("stores_bought", 200), put("flight", now["gold"] * 0.05, "MRM"), put("home_prices", 1000), put("trucks_home", 60), put("gold_from", 60), put("trains_usual", war ? 60 : 10), put("by_region", 1);
     // Once war has come: the army on wheels and rails, less for everybody else.
     if (!war) {
-        put("war.loads_army", std::max(army, col("trained", day) * 0.8) * 60), put("war.petrol_home_army", home * 1.2, "kt"), put("war.diesel_home_army", home * 0.3, "kt"), put("war.petrol_civil", oil * 0.22, "kt"), put("war.diesel_civil", oil * 0.16, "kt"), put("war.fueloil_civil", oil * 0.26, "kt"), put("war.fueloil_navy", std::min(oil * 0.15, 0.05 * total[Warship]) * 1.8, "kt"), put("war.avgas_training", oil * 0.015, "kt"), put("war.trains_usual", 60), put("war.shell_price", 3300);
+        put("war.loads_army", std::max(army, col("trained", day) * 0.8) * 60), put("war.petrol_home_army", home * 1.2, "kt"), put("war.diesel_home_army", home * 0.3, "kt"), put("war.petrol_civil", oil * 0.22, "kt"), put("war.diesel_civil", oil * 0.16, "kt"), put("war.fueloil_civil", oil * 0.26, "kt"), put("war.fueloil_navy", std::min(oil * 0.15, 0.05 * total[Warship]) * 1.8, "kt"), put("war.avgas_training", oil * 0.015, "kt"), put("war.trains_usual", 60), put("war.shell_price", 3300), put("war_shifts", 1400);
     }
     out.shelf["start.tsv"] = start.s;
 

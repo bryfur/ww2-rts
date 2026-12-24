@@ -46,8 +46,8 @@ const Behind& behind(const std::string& books, const Route& way) {
     return at == all.end() ? none : at->second;
 }
 // Weapons that are sold abroad, by what they are for: a page has room for some six of them.
-constexpr const char* kArms[] = {"Small arms", "Guns", "Against aircraft", "Tanks", "Aircraft", "Lorries"};
-int armsOf(Kind k) { return k <= Mortar ? 0 : k <= SiegeGun ? 1 : k <= FlakHeavy ? 2 : k <= Carrier ? 3 : k <= Truck ? 5 : 4; }
+constexpr const char* kArms[] = {"Small arms", "Guns", "Against aircraft", "Tanks", "Aircraft", "Lorries", "Shells"};
+int armsOf(const nation::Seller& q) { const Kind k = q.kind; if (q.shells) return 6; return k <= Mortar ? 0 : k <= SiegeGun ? 1 : k <= FlakHeavy ? 2 : k <= Carrier ? 3 : k <= Truck ? 5 : 4; }
 }  // namespace
 
 void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
@@ -127,6 +127,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     struct Key { const char* name; uint32_t ink; bool on; };
     for (auto [name, ink, on] : {Key{"our own", alpha(kInk, 0.6f), true}, {"bought", kBought, true}, {"taken from others", kTaken, takes_}, {"out of the store", alpha(kInk, 0.2f), stores}, {"missing", alpha(kRed, 0.5f), misses}}) if (on) p.t.box(kx, y - 9 * s, kx + 9 * s, y, ink), kx += p.sign(kx + 13 * s, y, name, 12, kFaint) + 28 * s;
     p.sign(wide, y, "needed, tonnes a month", 12, kFaint, Right), y += 6 * s;
+    const int on_order = int(std::count_if(c.orders.begin(), c.orders.end(), [&](auto& o) { return o.to == g.nation && !o.over; }));
     const auto sold = [&] { std::vector<Way> all; for (int m = 0; m <= kMats; ++m) for (auto& v : ways(m, true)) if (d.routes[v.route].id != "trucks_out") all.push_back(v); return all; }();         // the lorries for our own trades stand on Supply
     const float row = std::min(37 * s, (r.y1 - y) / float(lines.size()));
     for (int i = 0; i < int(lines.size()); ++i, y += row) {
@@ -137,7 +138,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         hots_.push_back({at, [this, id = q.good->id] { works_.good = id, sound::play(sound::Cue::Paper); }, {}, std::string("good:") + q.good->id});
         const float my = y + row / 2;
         p.sign(r.x0, my + 5 * s, q.good->name, 15.5f, bad ? kRed : on ? kBlue : kInk);
-        if (q.good->mat == kMats) { p.sign(bar0, my + 5 * s, q.bought > 0 ? about(q.bought / 1000) + " a month from abroad" : "none are bought", 13.5f, q.bought > 0 ? kInk : kFaint); continue; }
+        if (q.good->mat == kMats) { p.sign(bar0, my + 5 * s, q.bought > 0 ? about(q.bought / 1000) + " a month from abroad" : on_order ? on_order == 1 ? std::string("an order under way") : say("%d orders under way", on_order) : "none are bought", 13.5f, q.bought > 0 || on_order ? kInk : kFaint); continue; }
         // What is made beyond the need goes into store: the bar ends at the need.
         const double whole = double(std::max<int64_t>(1, q.need));
         double a = 0;
@@ -199,7 +200,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         const float tx = x + seller({c.nations[o.from].name}, y + 19 * s), right = e;
         int32_t next = o.sent < o.pieces ? o.next : 1 << 30;
         for (auto& t : o.way) next = std::min(next, t.day);
-        p.sign(tx, y + 16 * s, fits(p, std::to_string(o.pieces) + " " + o.name, 14.5f, right - 130 * s - tx), 14.5f), p.sign(right, y + 16 * s, o.came ? std::to_string(o.came) + " have come" : "none has come yet", 13.5f, o.came ? kBlue : kFaint, Right);
+        p.sign(tx, y + 16 * s, fits(p, thousands(o.pieces) + (o.design == "shells" ? " t of shells" : " " + o.name), 14.5f, right - 130 * s - tx), 14.5f), p.sign(right, y + 16 * s, o.came ? std::to_string(o.came) + " have come" : "none has come yet", 13.5f, o.came ? kBlue : kFaint, Right);
         p.sign(tx, y + 31 * s, "the next on " + dayWords(std::max(next, c.hour / 24 + 1)) + (o.lost ? say(", %d lost on the way", o.lost) : ""), 12, kFaint);
         p.t.box(tx, y + 35 * s, tx + (right - tx) * float(std::clamp(double(o.came) / std::max(1, o.pieces), 0.0, 1.0)), y + 37 * s, kBlue);
         y += 42 * s, ++ordered;
@@ -215,14 +216,14 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     offersTell(g, good.mat);
     if (good.mat == kMats && k->rule) {
         float at = e;
-        for (int i = 5; i >= 0; --i) {
+        for (int i = 6; i >= 0; --i) {
             const float wide_ = p.t.width(kArms[i], {13 * s, 0, 0, 0.012f, Text::Sign});
             const Rect at_{at - wide_ - 6 * s, y - 14 * s, at + 2 * s, y + 7 * s};
             const bool on = w.armsSort == i;
             p.sign(at, y, kArms[i], 13, on ? kBlue : over(at_) ? kInk : kFaint, Right);
             if (on) p.t.box(at - wide_, y + 4 * s, at, y + 4 * s + l, kBlue);
             hots_.push_back({at_, [this, i] { works_.armsSort = i, sound::play(sound::Cue::Paper); }, {}, "arms:" + std::to_string(i)});
-            at -= wide_ + 15 * s;
+            at -= wide_ + 13 * s;
         }
     }
     y += 6 * s;
@@ -325,13 +326,13 @@ void Ui::offersTell(app::Game& g, int mat) {
         auto gap = [&](Kind q) { const int64_t want = need[q] > 0 ? need[q] : q == MediumTank ? need[LightTank] : 0; return want > 0 ? std::max<int64_t>(0, want - have[q] - (q == MediumTank ? have[LightTank] : 0)) * 1000 / want : -1; };
         if (w.armsSort < 0) {
             int64_t most = -2;
-            for (auto& q : all) if (gap(q.kind) > most) most = gap(q.kind), w.armsSort = armsOf(q.kind);
+            for (auto& q : all) if (!q.shells && gap(q.kind) > most) most = gap(q.kind), w.armsSort = armsOf(q);
         }
         std::map<uint8_t, std::vector<states::Cause>> asked;
         std::vector<std::pair<int64_t, Offer>> list;
         for (size_t i = 0; i < all.size(); ++i) if (const uint8_t from = c.sellerOf(int(i)); from) {
             const nation::Seller& q = all[i];
-            if (armsOf(q.kind) != w.armsSort) continue;
+            if (armsOf(q) != w.armsSort) continue;
             int64_t n = std::min<int64_t>(q.month * 6, int64_t(double(k->economy.gold()) / q.price / 2.5));
             const int64_t nice = n >= 1000 ? 500 : n >= 100 ? 50 : n >= 20 ? 10 : 1;
             n = n / nice * nice;
@@ -341,9 +342,11 @@ void Ui::offersTell(app::Game& g, int mat) {
             const auto [at, fresh] = asked.try_emplace(from);
             if (fresh) at->second = c.wouldArm(from, g.nation);
             weigh(o, at->second);
-            o.gives.push_back("+" + thousands(int(n)) + say(", the first in %d months", q.first));
-            o.takes.push_back("-" + about(std::max<int64_t>(1, std::llround(double(n) * q.price / 1e3 * d.names.rate))) + " million " + d.names.money);
-            list.push_back({gap(q.kind), std::move(o)});
+            o.gives.push_back("+" + thousands(int(n)) + (q.shells ? " t" : "") + say(", the first in %d months", q.first));
+            const double sum = double(n) * q.price * 1e3 * d.names.rate;         // in its own money
+            const int64_t ten = sum >= 1e6 ? 100000 : sum >= 1e5 ? 10000 : 1000;
+            o.takes.push_back("-" + (sum >= 1e7 ? about(std::llround(sum / 1e6)) + " million " : thousands(std::max<int64_t>(ten, std::llround(sum / double(ten)) * ten)) + " ") + d.names.money);
+            list.push_back({q.shells ? 0 : gap(q.kind), std::move(o)});
         }
         // What the troops lack most stands first.
         std::stable_sort(list.begin(), list.end(), [](auto& a, auto& b) { return a.first > b.first; });

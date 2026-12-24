@@ -425,6 +425,7 @@ public:
     int leaning(const std::string& key) const;                  // that step; 0: he has said nothing
     void expire();                              // the answers whose day has come are at an end
     std::pair<int64_t, int64_t> dial(const std::string& key) const;                     // what holds today, and what would hold without his answers
+    void stockpile(int64_t kg, const int (&parts)[kShells]) { for (int c = 0; c < kShells; ++c) shells_[c] += kg * parts[c] / 1000; }        // shells that were bought, by thousandths
     void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void officers(int64_t men);                 // so many more, or, below nothing, thrown out, locked up or dead

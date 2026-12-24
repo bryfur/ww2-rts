@@ -1,6 +1,6 @@
 # Weapons that could be bought, and from whom: the page Trade offers them to every country whose books are made by the rule (data/countries/lands_economy.tsv), and an order takes the time it took. Whether a government lets them go is Campaign::wouldArm.
 # design, kind: as in data/nation/designs.tsv; the same model may have several sellers, or another one after a border has moved. seller: a name of the map. price: thousand Reichsmark a piece as it was asked abroad. first: months from the signature to the first of them; month: so many a month at most.
-# from, until: when it was on sale. New models at the end: a book keeps its own list in the save, so an older war opens.
+# shells: tonnes of all kinds together, as the guns of the buyer need them. from, until: when it was on sale. New models at the end: a book keeps its own list in the save, so an older war opens.
 # From memory of the contracts of these years: the 7,000 rifles a month of Brno, Bofors guns for eighteen armies, eighty Messerschmitts for Switzerland (110,000 francs each at first and dearer later), Hurricanes for Yugoslavia and Romania, tanks of Prague for Sweden, Switzerland and Iran, French R 35 for Poland, Romania, Turkey and Yugoslavia, Italian aircraft for Hungary. Prices and rates are ours within what these contracts say.
 design	name	kind	seller	price	first	month	from	until	note
 zb24	Rifles of Brno	rifle	Czechoslovakia	0.085	2	7000	1930-01	1939-03	
@@ -47,3 +47,12 @@ bo40	40 mm Bofors	flak_light	Poland	45	9	6	1938-01	1939-09
 oer20	20 mm Madsen	flak_light	Denmark	12	5	12	1935-01		
 zb26	Madsen machine guns	mg	Denmark	1.3	3	120	1930-01		
 zb24	Rifles of Herstal	rifle	Belgium	0.09	3	4000	1930-01		
+shells	Shells of Bofors	shells	Sweden	3.9	2	300	1930-01		
+shells	Shells from Britain	shells	United Kingdom	3.8	3	700	1930-01		
+shells	Shells from France	shells	France	3.5	3	800	1930-01		
+shells	Shells of Rheinmetall	shells	Germany	3.6	2	900	1934-01		
+shells	Shells of Pilsen	shells	Czechoslovakia	3.4	2	700	1930-01	1939-03	
+shells	Italian shells	shells	Italy	3.3	3	400	1930-01		
+shells	Shells of Herstal	shells	Belgium	3.6	3	300	1930-01		
+shells	Greek powder and shells	shells	Greece	3.4	3	250	1930-01		
+shells	American shells	shells	United States	4.2	5	500	1930-01		

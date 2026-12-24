@@ -29,4 +29,4 @@ A print of a photograph also lies half behind a paper of state (`paper.` in page
 
 **Scripts** (`src/app/play.hpp`): a page that comes while a script does something else is put away before its next click or key, and the clock stands as before; `meet @story:on` waits for one, `until H:M later` puts it away. With `--bare` nobody could put it away, and none comes.
 
-**Try it:** `HERE=1 tools/dev/plays pages`. To look at pages without waiting for a war to bring them: `WW2_PAGE=shut.ours,lands.friend` (or `all`) before a scripted game; each comes when the last has been put away.
+**Try it:** `HERE=1 tools/dev/plays pages`. To look at pages without waiting for a war to bring them: `WW2_PAGE=shut.ours,lands.friend` (or `all`) before a scripted game; each comes when the last has been put away (`meet @story:on`, `shot`, `key Escape`, and nothing else between).

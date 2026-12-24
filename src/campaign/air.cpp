@@ -193,7 +193,7 @@ void Campaign::photographs() {
     for (size_t k = bombings.size(); k-- > 0 && hour - bombings[k].hour < 12 * 24;) if (Strike& s = bombings[k]; s.seen < 0 && hour - s.hour >= 12) {
         bool there = false;
         for (auto& w : wings) there |= w.role == Role::Recon && w.ready >= 3 && friends(w.nation, s.by) && ground->metres(w.cell, s.cell) < w.reach * 1300.0;
-        if (there && unit(int(k), 45) < 0.4f) s.seen = int16_t(std::clamp(int(s.harm * (0.8 + 0.4 * unit(int(k), 46))), 0, 1000));
+        if (there && unit(int(k), 45) < 0.4f) s.seen = int16_t(std::clamp(int(s.harm * (0.8 + 0.4 * unit(int(k), 46))), 0, 1000)), photograph(s.by, s.cell, 1);          // and whoever stands in that town is on the plates
     }
 }
 

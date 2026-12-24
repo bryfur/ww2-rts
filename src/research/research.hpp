@@ -44,6 +44,7 @@ struct Row {                                    // of history.tsv
     std::vector<std::string> designs;
     Facts facts;
     int faults = 0;                             // it went to the troops in a hurry then too
+    bool gift = false;                          // it began with what another country gave: lend()
 };
 struct Country {
     std::string id, name;
@@ -120,6 +121,7 @@ public:
     void drill(Arm a, int how);                 // 0 few exercises, 1 the usual, 2 many
     void handBack();                            // the ministries do it all by themselves again; what runs goes on
     bool touched() const { return touched_ != 0; }
+    void lend(int c, int p);                    // another country gives what it knows: what is a gift in history.tsv goes as in history from now on
 
     // To read.
     const std::vector<Run>& runs(int c) const { return at(c).runs; }

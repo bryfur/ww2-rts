@@ -30,10 +30,12 @@ void Ui::stepsBegin(app::Game& g) {
         for (std::string w; row >> w;) { const size_t star = w.find('*'); k.done.push_back({w.substr(0, star), star == w.npos ? 1 : std::atoi(w.c_str() + star + 1)}); }
         steps_.push_back(std::move(k));
     }
+    if (const Gap gap = intelGap(g); gap.of && gap.what != Gap::Nothing) { Step k; k.text = gap.text, k.to = "intelligence", k.done = {{"intelligence", 1}}, steps_.push_back(std::move(k)); }        // and what nobody knows
 }
 
 void Ui::stepGo(app::Game& g, const std::string& to) {
     sound::play(sound::Cue::Paper);
+    if (to == "intelligence") { intelOpen(g); return; }
     if (to == "economy" || to == "supplies") { worksOpen(g), turnTo(to == "supplies" ? Supplies : Equipment); return; }
     if (to == "diplomacy") { countries_ = true, skies_ = waters_ = false; return; }
     if (to == "navy") { waters_ = true, countries_ = skies_ = false, g.formations.clear(); return; }
@@ -69,6 +71,7 @@ void Ui::stepsSheet(Paint& p, app::Game& g) {
     std::vector<std::vector<std::string>> words;
     float h = 36 * s;
     for (auto& k : steps_) words.push_back(p.lines(k.text, 14, inner)), h += (float(words.back().size()) * 17 + 9) * s;
+    if (y0 + h > p.v.h - 10 * s && steps_.size() > 1 && steps_.back().to == "intelligence") { steps_.pop_back(); return; }        // the page has it anyway
     if (y0 + h > p.v.h - 10 * s) return;                        // no room: the list of his armies is long
     const Laid laid = lay(p, 57);
     p.t.paper(x0, y0, x0 + w, y0 + h, kPaper, 9 * s, s, 57), p.t.box(x0, y0, x0 + 4 * s, y0 + h, kTicket);

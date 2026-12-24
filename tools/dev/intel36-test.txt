@@ -1,0 +1,22 @@
+# start: --front
+# Intelligence before the war, as Germany in January 1936: what is asked of him has the gap on its list, and the page shows what one can do about it in peace.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+shot intel36a
+key F9
+wait 1
+expect intelligence
+shot intel36b
+click @intel:France
+wait 0.6
+shot intel36c
+key Escape

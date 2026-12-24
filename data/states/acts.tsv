@@ -28,7 +28,7 @@ axis	IT	mark		0		ethiopia,rising	ethiopia,rising,legion	1936-10	38	0	10	Rome and
 purge	SU	deed		0		from:1937-06-12		1937-06	0	0		The heads of the Red Army are shot	Its own act, bound to nothing outside: a deed comes on history's day, 12 June 1937, in every world in which this state exists. How far it weakens the army is oob's: purge_1937.tsv
 # ---- 1938
 austria	DE	claim	austria	0		held:rhineland	axis,held:rhineland	1938-03	7	20		March into Austria	Fitted: 12 March 1938. Without the axis Italy may stand on the Brenner, and the sum of the risk says so
-mayalarm	CZ	mark		0		held:austria,!settled:sudetenland,!open:sudetenland	held:austria	1938-05	46	0		Prague believes that German troops are gathering at its border and calls up one class of reservists	20 May 1938. Nobody has shown that they were
+mayalarm	CZ	mark		0		held:austria,!held:austria	held:austria	1938-05	46	0		Prague believes that German troops are gathering at its border and calls up one class of reservists	20 May 1938. Nobody has shown that they were. Never by this row any more: such alarms come out of what is believed (docs/intelligence.md, Gatherings), in any country; the row stays for saved wars
 sudetenland	DE	claim	sudetenland	0		held:austria	held:austria,axis	1938-07	24	25		Demand the Sudetenland from Czechoslovakia	Fitted: the settlement of 30 September 1938
 teschen	PL	claim	teschen	0		settled:sudetenland		1938-10	52	0		Poland demands Teschen	30 September 1938, on the day of Munich
 award	HU	claim	southslovakia	0		settled:sudetenland		1938-10	50	0		Hungary demands southern Slovakia	Talks from 9 October 1938, the award of 2 November

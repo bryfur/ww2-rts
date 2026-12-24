@@ -1,4 +1,4 @@
-// What each nation knows of the others: what its troops and aircraft see, what grows old, and the files kept in peace.
+// What each nation knows of the others: what its troops and aircraft see, what grows old, and the files kept in peace. What it makes of that: belief.cpp. Who else tells it something: service.cpp.
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
@@ -6,6 +6,7 @@
 namespace campaign {
 
 namespace {
+constexpr int kForget = 120 * 24;                               // hours after which a card says nothing any more
 // Eyes count men badly and staffs guess: within a quarter either way.
 int16_t about(float v, float chance) { return int16_t(std::min(30000.0f, v * (0.75f + 0.5f * chance))); }
 }  // namespace
@@ -24,11 +25,11 @@ void Campaign::peacetime(uint8_t by, uint8_t of) {
             int x = g.x(u.cell) + kDx[d] * r, y = g.y(u.cell) + kDy[d] * r;
             if (x >= 0 && y >= 0 && x < g.w && y < g.h) if (uint8_t o = owner[size_t(y * g.w + x)]; o && friends(by, o)) { border = r; break; }
         }
-        const bool close = border <= 12;
-        if (unit(int(i), 1, by) > (close ? 0.60f : 0.40f)) { mine[i] = {}; continue; }
+        const bool close = border <= 12, works = types[size_t(u.type)].kind == Type::Fortress;         // who lives in concrete is where the concrete is
+        if (!works && unit(int(i), 1, by) > (close ? 0.60f : 0.40f)) { mine[i] = {}; continue; }
         const int off = close ? 1 : 4;                          // squares it may be wrong
         int cell = u.cell;
-        if (unit(int(i), 3, by) < 0.8f) {
+        if (!works && unit(int(i), 3, by) < 0.8f) {
             int x = std::clamp(g.x(cell) + int(unit(int(i), 4, by) * float(2 * off + 1)) - off, 0, g.w - 1), y = std::clamp(g.y(cell) + int(unit(int(i), 5, by) * float(2 * off + 1)) - off, 0, g.h - 1);
             int c = y * g.w + x;
             if (g.land[size_t(c)] && law[size_t(c)] == law[size_t(u.cell)]) cell = c;
@@ -36,7 +37,7 @@ void Campaign::peacetime(uint8_t by, uint8_t of) {
         Report r;
         r.cell = cell, r.hour = hour, r.power = about(power(u, false) * 10, unit(int(i), 2, by)), r.men = about(float(u.start) / 100, unit(int(i), 6, by));
         r.flags = uint8_t(Report::Peace | Report::Kind | (unit(int(i), 7, by) < 0.7f ? Report::Named : 0));
-        mine[i] = r;
+        mine[i] = r.from(Report::Attache);
     }
 }
 
@@ -81,13 +82,19 @@ void Campaign::look() {
                 else if (foe && !night()) air = unit(int(i), 51, n) < std::min(0.45f, eyes[size_t(zoneOf(u.cell))] * (u.next >= 0 ? 0.35f : 0.15f)) * craft(uint8_t(n), research::Read);
             }
             if (ground_ || air) {
+                if (r.flags & Report::Lie) unmasked(uint8_t(n), int(i), ground_);
                 uint8_t flags = uint8_t(r.flags & (Report::Named | Report::Kind));
                 // Prisoners, dead and wireless give a unit its name when it is next door; from the air a column is a column.
                 if (ground_) flags |= Report::Kind;
                 if (watch[size_t(u.cell)] == 2 && unit(int(i), 53, n) < 0.35f * craft(uint8_t(n), research::Read)) flags |= Report::Named;
                 r = {u.cell, hour, about(power(u, false) * 10, unit(int(i), 52, n)), about(float(u.men) / 100, unit(int(i), 54, n)), int8_t(u.next >= 0 ? g.direction(u.cell, u.next) : -1), flags};
-            } else if (r.cell >= 0 && (watch[size_t(r.cell)] == 2 || (watch[size_t(r.cell)] && !(r.flags & Report::Peace)) || (foe && hour - r.hour > 60))) {
-                r.cell = -1;                                    // looked, and it was not there; or old news
+                if (!ground_) r.from(Report::Aircraft);
+            } else if (r.cell >= 0 && (watch[size_t(r.cell)] == 2 || (watch[size_t(r.cell)] && !(r.flags & Report::Peace)))) {
+                if (r.flags & Report::Lie) unmasked(uint8_t(n), int(i), true);
+                r = {};                                         // looked, and it was not there
+            } else if (r.cell >= 0 && foe && hour - r.hour > 60) {
+                r.flags |= Report::Old;                         // old news: it stays on its card, and no army marches by it
+                if (hour - r.hour > kForget) r = {};
             }
         }
     }
@@ -108,7 +115,7 @@ void Campaign::believe() {
         // After loading, seen_ is empty but so is fear_: both are made anew.
         s.clear();
         const auto& mine = known[size_t(n)];
-        for (size_t i = 0; i < mine.size(); ++i) if (mine[i].cell >= 0 && mine[i].power > 0 && enemies(uint8_t(n), units[i].nation)) {
+        for (size_t i = 0; i < mine.size(); ++i) if (mine[i].fresh() && mine[i].power > 0 && enemies(uint8_t(n), units[i].nation)) {
             s.push_back({mine[i].cell, mine[i].power});
             f[size_t(mine[i].cell)] = int16_t(std::min(32000, f[size_t(mine[i].cell)] + mine[i].power));
             for (int d = 0; d < 8; ++d) if (int c = ground->step(mine[i].cell, d); c >= 0) near[size_t(c)] = 1;
@@ -126,7 +133,7 @@ std::vector<Sighting> Campaign::sightings(uint8_t by) const {
         if (r.cell < 0 || friends(by, u.nation)) continue;
         const Type& t = types[size_t(u.type)];
         Sighting s;
-        s.unit = int32_t(i), s.nation = u.nation, s.cell = r.cell, s.hour = r.hour, s.peacetime = r.flags & Report::Peace, s.heading = r.heading;
+        s.unit = int32_t(i), s.nation = u.nation, s.cell = r.cell, s.hour = r.hour, s.peacetime = r.flags & Report::Peace, s.heading = r.heading, s.old = r.flags & Report::Old, s.by = r.by();
         s.known = r.flags & Report::Kind;
         if (s.known) s.kind = t.kind;
         s.men = r.men > 0 ? std::max(1, (r.men + 5) / 10) * 1000 : 0;

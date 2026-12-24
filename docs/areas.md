@@ -15,6 +15,7 @@ the commit message.
 | peace | `src/peace/`, `data/peace/`, `src/campaign/treaty.cpp occupied.cpp help.cpp`, `src/ui/table.cpp` | How wars end, what comes after, help without war: docs/peace.md |
 | prewar | `src/states/`, `data/states/`, `docs/prewar.md` | Governments that decide, for every start; the start of 1936 |
 | research | `src/research/`, `data/research/`, `src/campaign/lab.cpp`, `src/ui/research.cpp`, `docs/research.md` | What laboratories develop, and how armies learn to fight |
+| intelligence | `src/campaign/{intel,belief,service}.cpp`, `intelligence.hpp`, `data/intelligence/`, `src/ui/intelligence.cpp`, `docs/intelligence.md` | What each country believes of the others, and who tells it |
 | oob | `data/oob/`, `tools/oob/` | Orders of battle for September 1939, with sources |
 | map | `src/map/`, `tools/map/`, `docs/map.md`, the terrain and tree shaders | Roads, bridges, putting the land back to 1939 |
 | sound | `src/sound/`, `tools/sound/`, `data/sound/` | Battle and ambient sound |

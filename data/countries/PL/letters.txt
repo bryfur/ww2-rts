@@ -4,7 +4,7 @@
 # On no paper here: Bereza Kartuska, the villages and churches of the minorities, the benches at the universities, pogroms, shots at strikers and peasants, who was driven out of the Teschen land, the people in the fields at Zbąszyń. They are told in record.tsv, and nobody can order, stop, sell or buy them.
 # On none either: ships that go to Britain (nothing in the game would change: the lists of September have them there already).
 
-every !war:PL
+every !war:PL, !beaten:PL
 # Days between two of them: peace is slower than a war at the border.
 post 30-42
 

@@ -117,6 +117,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
 void Ui::propose(app::Game& g) {
     if (!g.war || !g.front || !g.nation || !begun_) { turn_ = {}; return; }
     const Campaign& c = *g.war;
+    if (c.nations[g.nation].fallen) { turn_ = {}; return; }         // no staff is left that could propose anything
     const bool peace = !c.war(g.nation);
     if (couldOpen_) for (auto& x : could_) couldSeen_.insert(x.id);
     if (turnWar_ != g.wars) turn_ = {}, turnWar_ = g.wars, turnHour_ = -1, turnFrom_ = 0;

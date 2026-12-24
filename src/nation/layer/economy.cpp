@@ -497,7 +497,7 @@ private:
     // Without a war the account is offered in January 1942 (docs/prewar.md, section 7), and he may play on.
     bool calm() const { return eco().peace() && !(war_ && war_->nations[mine().nation].fallen); }
     bool over() const { return (calm() && dateOf(eco().today()).year == 1942 && dateOf(eco().today()).month == 1) || eco().today() > last() || fell(); }
-    bool fell() const { return war_ && war_->nations[mine().nation].fallen; }           // then the interface's short account comes first: Game::reckoned
+    bool fell() const { return war_ && war_->nations[mine().nation].fallen && !war_->exileOf(uint8_t(mine().nation)); }           // while its government fights on from abroad it is not over. Then the interface's short account comes first: Game::reckoned
     static int last() {                                         // the day after which nothing more is told, whoever still fights. WW2_LAST_DAY=1939-09-06: another, for account-test
         static const int day = [] { int d = dayOf({1945, 5, 8}); if (const char* t = std::getenv("WW2_LAST_DAY")) calendar::read(t, d); return d; }();
         return day;

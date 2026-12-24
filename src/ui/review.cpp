@@ -147,6 +147,8 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     for (auto& [k, w] : wars) {
         std::vector<std::string> names;
         for (int i : size) if (std::find(w.first.begin(), w.first.end(), i) != w.first.end()) names.push_back(the(c.nations[size_t(i)].name));
+        for (int i : w.first) if (i >= 64 && size_t(i) < c.nations.size() && !c.nations[size_t(i)].name.empty()) names.push_back(the(c.nations[size_t(i)].name));       // and those beyond the chart
+        if (names.empty()) continue;
         const auto [day_, kind, other] = k;
         const std::string a = andList(names), be = names.size() > 1 ? " are at war with " : " is at war with ", b = other ? the(c.nations[size_t(other)].name) : "";
         if (kind == 0) turns.push_back({w.second, 96, capital(a) + (names.size() > 1 ? " attack us" : " attacks us"), 2});
@@ -317,7 +319,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     else p.sign(px, by + 17 * s, "Saved: " + kept_, 12, kFaint);
 #endif
     const Rect on{e - 150 * s, by, e, by + 26 * s};
-    const char* const word = lost && r.whole ? "Watch the war" : "Continue";
+    const char* const word = lost && r.whole ? c.exileOf(g.nation) ? "Fight on" : "Watch the war" : "Continue";
     button(p, on, word, 0, false, [this, &g] { reviewClose(g); }, kRed, "over:on"), stamp(p, on, word, kRed);
 }
 void Ui::reviewClose(app::Game&) {

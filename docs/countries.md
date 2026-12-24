@@ -78,3 +78,14 @@ They come when Asia has its ground ([asia.md](asia.md), row I). Their folders ar
 **A war beyond the chart** can be turned by an answer: `afield strikes 60 for 120d`, `afield called 130 for 2`, `afield halt for 90d`, `afield oil 60 in 90d` (days in store). It goes to the campaign as an order "afield:strikes" and so on; `src/campaign/afield.cpp` reads it.
 
 **Never on a paper:** what stands in `record.tsv`. The head of each file says what that is.
+
+## 7. Poland
+
+The seventh country, since 24 December 2026, in both starts. It has no economy folder: its books are made by the rule for everybody ([accounts.md](accounts.md), "Everybody"). All the rest is in `data/countries/PL/`: words, opening, sources, letters, paths, papers, aims, record.
+
+- **1936:** a poor country between two great ones, with a paper from each. Paths: between the two (as it was), an ally who marches, between two seas, with Berlin. Twenty-eight letters, some of which come again.
+- **1939:** attacked on the first morning. It is not meant to be won. What counts is told by its account (`src/ui/review.cpp`): how many days the country stood, and the men, ships and gold that were brought out. Any country that is lost gets the same account.
+- **Afterwards** its government goes to a friend who still fights, and people go on writing to it: fact `exile:PL`, `every exile:PL` in letters.txt with a `post` of its own. Its divisions in France and Britain come by `data/oob/units_later.tsv`. The long account at the end of the war waits as long as such a government is there.
+- **The record** keeps apart what the state did itself (Bereza Kartuska, the peasants shot in 1937, the churches of 1938, the Teschen land, the benches for Jews, the marches of September), what crowds and parties did, and what Germany, the Soviet Union and others did to its people. Every line has a source; months without one are named at its head. No letter touches any of it.
+
+Not there: decisions about the army under Soviet rule (Anders), the resistance at home, and questions by quarter (`questions.tsv`): the letters do that work.

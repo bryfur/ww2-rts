@@ -99,7 +99,10 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
         for (auto& o : units) if (friends(u.nation, o.nation) && o.inField() && (o.state == State::Ready || (companies && o.state == State::Away)) && (&o == &u || (o.mission == Mission::Attack && ground->apart(o.cell, cell) <= 2))) with += power(o, true);
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
         // A day of fight() against somebody half dug in, ten hours of light, this division's share of it.
-        if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(there, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
+        // What a defence costs is what it has to shoot with, and how near the ground lets one come to it: how deep it sits is in how long it stands (fight()).
+        const Land land = Land(ground->land[size_t(cell)]);
+        const float shoots = kFire * (0.9f * float(fear_[u.nation][size_t(cell)]) / 10 + 0.1f * expected(u.nation, cell, 1)) * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
+        if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(shoots, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
         for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && !s.old && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
         r.works = enemies(u.nation, law[size_t(cell)]) && fort(cell) > 20;
         r.lack = stores(u) < 300 ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : u.fatigue > 650 ? Reason::Tired : Reason::None;
@@ -236,7 +239,7 @@ Reply Campaign::direct(int h, const Directive& given) {
         hqs[size_t(h)].held = true, hqs[size_t(h)].order = d;
         return r;
     }
-    underWay(h);                                                // his word reaches those too whom the general staff has just sent there
+    backToArmy(h);                                              // his word reaches those too whom the general staff has just sent there
     Hq& q = hqs[size_t(h)];
     if (d.stance == Stance::Attack && d.objective >= 0 && !war(q.nation) && q.nation == player && !against(q.nation, owner[size_t(d.objective)]) && !friends(q.nation, owner[size_t(d.objective)])) {
         q.prepared = true, q.planSince = -1, q.plan_ = d;                         // what it does until then stays as it is: a front it holds, above all
@@ -345,7 +348,7 @@ Reply Campaign::approve(int h, const Hq::Option& o) {
         if (uint8_t w = owner[size_t(a.to)]; !friends(hqs[size_t(h)].nation, w) && !against(hqs[size_t(h)].nation, w)) return r.answer = Answer::Neutral, r;
         if (a.hq < 0 || size_t(a.hq) >= hqs.size() || (a.hq != h && hqs[size_t(a.hq)].parent != h)) return r.answer = Answer::NoForces, r;
     }
-    underWay(h);
+    backToArmy(h);
     Hq& q = hqs[size_t(h)];
     if (waits && q.nation == player && o.plan == Hq::Line) return stay(h), r;             // to hold is no course that ends
     if (waits && q.nation == player) {                          // one course, to its end: the place is taken, or its time is up

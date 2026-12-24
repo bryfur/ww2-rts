@@ -100,9 +100,9 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
         auto alone = [&](int i) {
             const Seen& s = seen[size_t(i)];
             const bool sel = chosen(i), hov = open && g.hovered == i;
-            float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : ramp(1200, 1900, dist));
+            float alpha = sel || hov ? 1 : std::max(1 - m.people, s.vague ? ramp(450, 700, dist) : std::max(0.86f * ramp(95, 150, dist), ramp(1200, 1900, dist)));       // small and calm as long as one sees the men themselves
             Node o{of | i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}, &stage, i};
-            const float size = high * (0.70f + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
+            const float size = high * (0.60f + 0.10f * ramp(900, 1700, dist) + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
             o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);

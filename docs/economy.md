@@ -49,7 +49,7 @@ The files of `data/nation` are made by the scripts in `tools/nation`: change tho
 - **Establishments** are real: `establishments.tsv` names a pattern of data/oob for each kind of division and the day it comes into use, and its weapons are added up
   from the companies of `data/oob/structure.tsv`, the same that stand on the battlefield. A division refitted is changed to the pattern of the day.
 - **Rest.** `refit()` takes a division home for three to six weeks of drill, longer when men or weapons are missing. On the campaign map `Campaign::rest()` does it: by a railway,
-  50 km behind the front. The men who join it have seen nothing, so its experience falls. The page Divisions lists the worn ones.
+  50 km behind the front. The men who join it have seen nothing, so its experience falls. 
 - **Old or new.** `olds` keeps back for the field army a share of what it lacks before new divisions get anything. `cadre` gives a new division a tenth of its men from old ones:
   it is ready a quarter sooner, and they lose their best. Both are ours, and history's plan uses neither.
 - **What the army is worth** is said in full divisions: their number, times men, weapons, shells and fuel, and training
@@ -114,26 +114,30 @@ want of hands and not of ore; civilian life from 85 to 74 of 100, for want of fo
 
 The record from January 1936 is in `1936-01-01/facts.tsv`, a line for every month; the war's record follows it.
 
-## The pages of the economy
+## The four menus
 
-E, or the button Economy, for whoever keeps books: six pages with tabs along the top, each to be read in five seconds and with something to do on it. The thirteen books (`src/nation/layer`) are behind the small button "All the books"; a country without books is told so in one sentence.
+Each is a button of its own in the bar and one page with one question; the bar stays in sight over it and leads from one to the next, as the keys 1 to 4 do. No tabs: what is needed seldom opens as a second sheet and closes with a click beside it. The list stands at the left, the line he looks at at the right.
+At most one thing on a page is red: what gives out first. For whoever keeps books; a country without them is told in two sentences who does it. `src/ui/economy.cpp` is what they share, `programmes.cpp` what has been begun.
 
-| Page | What it shows | What he can do there |
+| Menu | Its question | What he can do there |
 |---|---|---|
-| **Overview** (`src/ui/economy.cpp`) | steel, men, weapons, fuel and shells, a bar and a sentence each; what is being built with its day; what the plan brings by itself | a click goes to the page concerned; rank or stop what is being built; two or three things worth doing now |
-| **Equipment** (`economy_pages.cpp`) | ten sorts of weapons: what the troops have of what they are to have, in store, a month | more or less of one, out of its own works or with other branches' steel; an order that goes first; only one model instead of several |
-| **Manpower** | trained and free, in training, wounded, dead, coming of age; where everybody is | in peace the October class, months of service, short courses, cadets; in a war the call-up, the years called, skilled men kept, people moved to the works |
-| **Divisions** (`divisions.cpp`) | the kinds, by how hard they hit; of one its parts, attack, defence, anti-tank guns, speed, what it carries, what the depots lack for it | raise one, turn one, draw up a new kind |
-| **Supplies** | days of fuel, shells, the railway | shells laid by, wagons, lorries; petrol for home, oil from abroad, synthetic works or wells and refineries; what is bought and sold, for whoever has a say in his routes |
-| **Works** | the shops, their size, what holds each back, what was bombed | a tenth more of one; its steel and halls |
+| **Production**, E (`src/ui/production.cpp`) | What do our works make? Ten sorts of weapons, shells and ships: how much of the need there is, a month, the months to come. At the head what holds the works back, and new factories | more or less of each; at the right its models, an order that goes first, only one model, a better one on the drawing board; second sheets: who gets the steel, a tenth more of a shop. "Ledger" opens the thirteen books (`src/nation/layer`) |
+| **Recruitment**, R (`recruitment.cpp`) | Whom do we raise? Men at hand, in training, called up; the divisions that are forming, with their day; the kinds of division, how hard they hit, how many there are, what the depots lack for a new one | raise one, turn one, draw up a new kind; the two to four laws on who is called up. "Our people": where everybody is, whose men these are, the monthly report |
+| **Supply**, F (`supply.cpp`) | How long will it last? Petrol, diesel oil, aviation spirit, fuel oil, shells, bread, the railway, lorries, a bar each | at the right the months to come and who uses it; petrol for home, wells or synthetic plants, shells laid by, wagons, lorries |
+| **Trade**, F7 (`trade.cpp`) | What do we buy, and from whom? Each good: our own, bought, missing. At the head gold, and how much of what is bought at sea arrives | more or less by each way he has a say in; the offers of others with amount, price, way and what their governments would say (`campaign::undertake`); what we sell |
 
+R and F tilt the view while they are held; a tap opens the menu (`Ui::tapped`), as with E.
+
+- **How long it lasts** is the store against last month's use. Which gives out first, and in which month, is the economy run on for a year (`foresee`, its `course`): a store that will be under a week's use. Before the first month is over its books are those the same look ahead expects of it.
+- **Who stands behind a way of trade** is `data/countries/traders.tsv`, for the eye alone; what an embargo shuts is `data/peace/sources.tsv`.
+- **What a click does** is said before it is done, in small signs with a number, gains blue and losses red, as on the papers of state: at the pointer over less and more, below the line he looks at, beside an order.
 - **More or less** is `Economy::lean()`: so many per cent of what would hold without him (50, 75, 100, 133, 175: ours), or a value of its own, until he takes it back. History's decisions, or his own plan, go on under it, and so do all other dials: only a plan signed in the books ends them. It lies among the answers of the desk, so older files open and nothing changes where nobody leans.
 - **What it brings and costs** is the economy run on for a year with it and without it, laid side by side (`balance()` in `economy.cpp`): the line he is after first, then what moves most. Where there is only gain or only loss, the greatest change the other way is said too, however small.
-- **Whose men** the page Manpower counts it says itself: the country's own people and those of lands joined to it. Foreign and forced workers and prisoners are not among them and are nobody's to order; the button beside that sentence opens the report, which tells of them.
+- **Whose men** Recruitment counts, its second sheet "Our people" says: the country's own people and those of lands joined to it. Foreign and forced workers and prisoners are not among them and are nobody's to order; the button beside that sentence opens the report, which tells of them.
 
 ### A kind of division of his own
 
-The drawing board (Divisions, "Make a new kind of it") changes how many battalions of infantry on foot or on lorries and of tanks, how many batteries, anti-tank and anti-aircraft companies, engineers and scouts a division has. `src/campaign/design.*` puts it together out of his country's own divisions (`data/oob/company_layout.tsv`,
+The drawing board (Recruitment, "Design a variant") changes how many battalions of infantry on foot or on lorries and of tanks, how many batteries, anti-tank and anti-aircraft companies, engineers and scouts a division has. `src/campaign/design.*` puts it together out of his country's own divisions (`data/oob/company_layout.tsv`,
 `company_types.tsv`): what is changed is taken from the kind he began with, what is new from the first kind that has it, on wheels for a division on wheels. So he can have nothing his country has not, and every company is one the battle knows.
 
 - **It is real.** `Campaign::draw()` makes a `Type` of the war, a `Pattern` of the economy and the rows of companies of a `Design`: its men, guns, tanks and speed are what the campaign's rule fights with, its weapons are what the depots must give, and `deploy::unfold()` puts its companies on the ground of a battle. Engineers and scouts count in battles of companies;

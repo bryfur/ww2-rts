@@ -207,6 +207,7 @@ struct Data {
     static constexpr int kOn = 64, kLater = kOn + kPowers;
     size_t first = 0, table = 0;                                // powers and questions of data/states
     bool world = false;                                         // read data/world/states as well: set before read()
+    std::vector<std::string> unread;                            // if not: the powers and questions of data/world that are missing here. A letter that names them is no mistake
     size_t beyond = 0;                                          // the powers from `first` to before this one lie beyond the chart
     bool far(int power) const { return size_t(power) >= first && size_t(power) < beyond; }
     std::vector<size_t> asked;                                  // all but the open attacks, in order
@@ -562,7 +563,7 @@ public:
     Seats width() const { return !data || (data->own() <= 32 && data->rifts.empty()) ? Seats{} : Seats{data->own(), int(data->rifts.size())}; }
     Seats had;
     std::vector<uint8_t> save() const;
-    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d, std::string* why = nullptr);        // also of a program whose tables had fewer rows, or others. why: what a player can be told when it is a later one's, else empty
     int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
     uint64_t hash() const;
 

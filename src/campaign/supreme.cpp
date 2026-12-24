@@ -109,12 +109,19 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     const Nations claims = claimed(n);
     Nations foes;
     for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes.add(o);
-    // Of each enemy the strongest on his side, and how strong they are together.
+    // Whose land hangs together with whose, over that of friends who fight beside them: France's divisions do not get to Poland by any railway, so they threaten nobody there.
+    std::vector<Nations> joins(kNations);
+    for (int o = 1; o < here(); ++o) joins[size_t(o)] = Nations{o};
+    if (foes) {
+        for (int c : g.landCells) if (const uint8_t a = master(owner[size_t(c)]); foes.has(a)) for (int d = 0; d < 3; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) if (const uint8_t b = master(owner[size_t(q)]); b != a && foes.has(b) && friends(a, b)) joins[a].add(b), joins[b].add(a);
+        for (int k = 1; k < here(); ++k) if (foes.has(k)) for (int o = 1; o < here(); ++o) if (joins[size_t(o)].has(k)) joins[size_t(o)] = joins[size_t(o)] | joins[size_t(k)];
+    }
+    // Of each enemy the strongest on his side whose land hangs together with his, and how strong they are together.
     std::vector<uint8_t> chief(kNations), gate(kNations);
     std::vector<int64_t> side(kNations);
     for (int o = 1; o < here(); ++o) if (foes.has(o)) {
         chief[size_t(o)] = uint8_t(o);
-        for (int k = 1; k < here(); ++k) if (foes.has(k) && friends(uint8_t(o), uint8_t(k))) { side[size_t(o)] += strong[size_t(k)]; if (strong[size_t(k)] > strong[chief[size_t(o)]]) chief[size_t(o)] = uint8_t(k); }
+        for (int k = 1; k < here(); ++k) if (foes.has(k) && friends(uint8_t(o), uint8_t(k))) { side[size_t(o)] += strong[size_t(k)]; if (joins[size_t(o)].has(k) && strong[size_t(k)] > strong[chief[size_t(o)]]) chief[size_t(o)] = uint8_t(k); }
     }
     std::vector<int64_t> bound(kNations);                       // of each, what his other enemies have
     for (int o = 1; o < here(); ++o) if (strong[size_t(o)] && war(uint8_t(o))) for (int e : at_war_) if (e != n && enemies(uint8_t(o), uint8_t(e)) && !nations[size_t(e)].fallen && seat(uint8_t(o)) >= 0 && seat(uint8_t(e)) >= 0 && g.byLand(seat(uint8_t(o)), seat(uint8_t(e)))) bound[size_t(o)] += strong[size_t(e)];
@@ -323,6 +330,12 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     p.open = std::any_of(p.theatres.begin(), p.theatres.end(), [](auto& t) { return t.kind != Kind::Home && t.kind != Kind::Abroad; });
     const int stay = std::max(0, p.keeps - (p.open ? raw / 3 + forming / 5 : raw + forming / 2));
     const int capital = seat(n);
+    // How far each foreign division is from each stretch of front, and to which of several before the same enemy it is nearest: a division fights in one place, and at the next it counts half. Counted whole at each of them the Polish army of the first week was four armies, and the front that was won took divisions from the one that was not.
+    std::vector<int> apart_(all.size() * p.theatres.size(), 1 << 20), nearest(all.size() * p.theatres.size(), 0);
+    auto shares = [&](const Theatre& t) { return t.kind == Kind::Front; };         // a border he could come through is another matter: whether he does, nobody knows
+    for (size_t k = 0; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; shares(t) || t.kind == Kind::Watch || t.kind == Kind::Gate) for (size_t i = 0; i < all.size(); ++i) for (int32_t c : t.cells) apart_[k * all.size() + i] = std::min(apart_[k * all.size() + i], g.apart(c, all[i].cell));
+    for (size_t k = 0; k < p.theatres.size(); ++k) if (shares(p.theatres[k])) for (size_t i = 0; i < all.size(); ++i) for (size_t o = 0; o < p.theatres.size(); ++o)
+        if (o != k && shares(p.theatres[o]) && p.theatres[o].foe == p.theatres[k].foe) if (const int x = apart_[o * all.size() + i], y = apart_[k * all.size() + i]; x < y || (x == y && o < k)) nearest[k * all.size() + i] = 1;
     for (size_t k = 0; k < p.theatres.size(); ++k) {
         const Theatre& t = p.theatres[k];
         command::Place& q = p.places[k];
@@ -359,10 +372,11 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         double his = 0;
         for (int o = 1; o < here(); ++o) if (strong[size_t(o)] && (t.kind == Kind::Watch ? t.by.has(o) && !friends(n, uint8_t(o)) : foes.has(o) && friends(t.foe, uint8_t(o)))) {
             double close_ = 0, some = 0, rest = 0;
-            for (auto& s : all) if (s.nation == o && g.byLand(s.cell, middle)) {
-                int d = 1 << 20;
-                for (int32_t c : t.cells) d = std::min(d, g.apart(c, s.cell));
-                (d <= kNear ? close_ : d <= kFurther ? some : rest) += t.kind == Kind::Watch ? s.whole : s.strength;
+            for (size_t i = 0; i < all.size(); ++i) if (const Seen& s = all[i]; s.nation == o && g.byLand(s.cell, middle)) {
+                const int d = apart_[k * all.size() + i];
+                if (d > kNear && t.kind != Kind::Watch && t.foe) if (const uint8_t at_ = master(owner[size_t(s.cell)]); foes.has(at_) && !joins[t.foe].has(at_)) continue;       // no way from there
+                const double weight = t.kind == Kind::Watch ? s.whole : s.strength;
+                if (d <= kNear) close_ += nearest[k * all.size() + i] ? weight / 2 : weight; else (d <= kFurther ? some : rest) += weight;
             }
             double binds = kBinds * double(bound[size_t(o)]);
             const double less = std::min(rest, binds);
@@ -453,7 +467,7 @@ void Campaign::supreme() {
         const Book* b = bookOf(n);
         const uint64_t mark = worldOf(n, lost);
         const bool due = war_ ? (today + i) % kWeek == 0 || (lost[n] >= 4 * kLost && b && hour >= b->made + kBroken * 24) : cabinets && cabinets.power[n] >= 0 && ((today + i) % kMonth == 0 || (n == player && !b));
-        const bool event = war_ ? !b || b->mark != mark : b && b->mark != mark && cabinets && cabinets.power[n] >= 0;
+        const bool event = war_ ? !b || b->mark != mark : b && b->mark != mark && (!cabinets || cabinets.power[n] >= 0);
         if (!due && !event) continue;
         plan(n, event && b);
         for (auto& k : ledger) if (k.nation == n) k.mark = mark, k.due = (today + kWeek) * 24;

@@ -1,0 +1,30 @@
+# start: WW2_AFIELD=26 --front --size 1600x900
+# The war in China as the globe tells it (docs/powers.md, "Wars afield"): September 1939, half a year of it laid ahead for the picture. Whose land it is and who holds it, a card, China's and Japan's pages.
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:GB
+click @choose:begin
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 113:33 5200000
+wait 3
+clear
+shot afield1
+click 117.5:36.3
+expect land China
+wait 0.6
+shot afield2
+click @land:page:open
+wait 2.5
+expect country China
+shot afield3
+click @land:away
+wait 0.4
+click @country:Japan
+expect country Japan
+wait 2.5
+shot afield4

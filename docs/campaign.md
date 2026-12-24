@@ -22,6 +22,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `player.cpp` | What a player can ask and order |
 | `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
+| `answer.cpp` | When a front breaks: who leaves in time, who strikes at the neck, the next line behind; [enemy.md](enemy.md) |
 | `groups.cpp` | Armies of the player's own: raised, joined, left, dissolved |
 | `changes.cpp` | Formations that change, end and come on their dates |
 | `troops.cpp` | Troops of corps and armies, lent to divisions |
@@ -270,6 +271,8 @@ through neutral countries is politics and stays an act of the government (prewar
 - **One sentence** (`because()`) is made of the two heaviest terms and of nothing else. It stands on the page of his own country and of each ally at war, never of an enemy.
 - **Measured**, one war each and no more (seed 2; nobody at the table): 1 September to 1 December 1939: no attack is resolved in the west; France's sum is 40 points at the most, on 15 September, and -15 to -32 from October on; Warsaw on day 26, Poland's end on day 32, 39,900 Germans dead and wounded in it. Prepared positions: `out/test_offensive weak|poland|italy|paris|london|ask`, some ten to fifty seconds each.
 - **Not measured:** how whole wars change: when the west is attacked, how often France holds, the Soviet Union against Finland and Germany. All sizes are ours, and guesses. In the save the resolves have new fields, and part 12 is what was asked, stopped or said.
+
+Points 1, 2 and 4 of the following have been in the sum since 24 December 2026, for camps that stand by themselves, and 3 in the open desert: [enemy.md](enemy.md).
 
 What the sum does not see (Wavell in December 1940 had a quarter of the men, and was right; for the next hand at the strategy, since every one of these moves all wars and has to be fitted to May 1940 again):
 

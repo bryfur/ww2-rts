@@ -62,8 +62,10 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
             else return bad();
         } else if (auto c = crises.find(word); c != crises.end()) {
-            if ((f.a = int16_t(d.question(of))) < 0) return bad();
             f.kind = c->second;
+            if ((f.a = int16_t(d.question(of))) < 0) { if (std::find(d.unread.begin(), d.unread.end(), of) == d.unread.end()) return bad(); f.kind = Fact::Season, f.a = f.b = 13; }         // a question of the powers beyond the chart, in a war without them: never so
+        } else if (auto absent = [&](const std::string& p) { return std::find(d.unread.begin(), d.unread.end(), p) != d.unread.end(); }; sides.count(word) && (absent(a) || (!b.empty() && absent(b.substr(0, b.find('-')))))) {
+            f.kind = Fact::Season, f.a = f.b = 13;              // of a power beyond the chart, in a war that is read without them: never so
         } else if (auto s = sides.find(word); s != sides.end()) {
             f.kind = s->second;
             if ((f.a = int16_t(d.power(a))) < 0) return bad();
@@ -102,7 +104,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
         if (t.empty()) continue;
         // "alarm US 3" in a war that is read without the powers beyond the chart: there is nobody to be alarmed.
-        if (!d.world && t.size() > 2 && t[1].size() > 1 && std::all_of(t[1].begin(), t[1].end(), [](char c) { return c >= 'A' && c <= 'Z'; }) && d.power(t[1]) < 0) continue;
+        if (t.size() > 2 && std::find(d.unread.begin(), d.unread.end(), t[1]) != d.unread.end()) continue;
         Effect e;
         using E = Effect;
         auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
@@ -123,7 +125,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "press") e.kind = E::Press, ok = power();
         else if (t[0] == "alarm") e.kind = E::Alarm, ok = anybody() && value(2);
         else if (t[0] == "guard") e.kind = E::Guard, ok = anybody() && value(2);
-        else if (t[0] == "will") e.kind = E::Will, ok = value(1);
+        else if (t[0] == "will") e.kind = E::Will, ok = value(1) && e.value;
         else if (t[0] == "offer") { e.kind = E::Offer; ok = t.size() == 3 && value(2) && (e.a = d.offer(t[1])) >= 0; }
         else if (t[0] == "fact") { e.kind = E::Done; ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p && !d.acts[size_t(e.a)].told; }
         else if (t[0] == "wait") e.kind = E::Wait, ok = value(1) && e.value > 0;
@@ -558,6 +560,11 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     if (!open("done.tsv")) return false;
     if (!done(d, t, error)) return false;
     if (d.world && !readWorld(folder + "/../world/states", d, error)) return false;
+    if (!d.world) for (const char* file : {"powers.tsv", "questions.tsv"}) {        // whom a letter may name all the same
+        Table b;
+        std::string none;
+        if (b.read(folder + "/../world/states/" + file, none)) for (size_t i = 0; i < b.rows.size(); ++i) if (d.power(b.at(i, "id")) < 0 && d.question(b.at(i, "id")) < 0) d.unread.push_back(b.at(i, "id"));
+    }
     std::stable_sort(d.done.begin(), d.done.end(), [](auto& a, auto& b) { return a.day < b.day; });
     return pathsRead(folder, d, error) && lettersRead(folder, d, error);
 }

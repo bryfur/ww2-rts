@@ -15,6 +15,7 @@ public:
     ~Land() { if (busy_.valid()) busy_.wait(); }
     void want(map::World& world, double x, double y);           // the tiles around a place on the map; they come some frames later
     void load(map::World& world, double x, double y);           // this tile, now
+    int cover(float x, float y) const;                          // map::Cover there
     bool pale(float x, float y, float month) const;             // stubble, against which khaki and grey do not show
     int tiles() const { return read_; }            // grows when one comes in
     // What the war has left of the houses and trees, by whoever keeps count of it; null: all stand. A tile in which something changed is
@@ -81,7 +82,6 @@ private:
     float chart(float x, float y, float cap, std::vector<int8_t> Tile::*of) const;
     const Tile* near(int64_t key) const { if (key != near_) { const auto it = tiles_.find(key); near_ = key, nearest_ = it == tiles_.end() ? nullptr : it->second.get(); } return nearest_; }
     const Tile* tile(double x, double y) const;
-    int cover(float x, float y) const;
     static int64_t key(double x, double y);
     std::unordered_map<int64_t, std::shared_ptr<Tile>> tiles_;
     std::unordered_map<int64_t, double> asked_;                 // when somebody stood near last, seconds

@@ -220,7 +220,7 @@ struct Desk {
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
-        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
+        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text.substr(0, d.offers[size_t(e.a)].text.find(", which"))) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
         case E::Done: t += " " + d.acts[size_t(e.a)].text + "."; break;
         case E::Call: t += e.value >= 3 ? " The whole army is mobilised." : e.value == 2 ? " Some of the reservists are called up." : " The border is manned."; break;
         case E::Dial: {
@@ -233,7 +233,7 @@ struct Desk {
                 {"route.china_fighters", "Fighters for China"}, {"route.china_bombers", "Bombers for China"}, {"route.coal_britain", "Coal from Britain"}, {"route.coal_ruhr_rail", "Coal from the Ruhr"}, {"route.coal_ruhr", "Coke from the Ruhr"}, {"route.curtiss", "Fighters from America"}, {"route.martin", "Bombers from America"}, {"route.fueloil", "Fuel oil from abroad"}, {"route.aircraft_out", "Aircraft sold abroad"},
                 {"route.oil_america", "Oil and petrol from America"}, {"route.avgas_america", "Aviation spirit from America"}, {"route.gasoil_america", "Diesel from America"}, {"route.fueloil_america", "Fuel oil from America"}, {"route.grain_plate", "Wheat from the River Plate"}, {"route.ore_britain", "Ore sold to Britain"}, {"route.ore_germany", "Ore sold to Germany"},
                 {"route.rubber", "Rubber from abroad"}, {"rail.food", "Wagons for food"}, {"rail.coal", "Wagons for coal"}, {"rail.industry", "Wagons for the factories"}, {"rail.army", "Wagons for the army"}, {"fuel.petrol.civil", "Petrol for farms and towns"}, {"fuel.petrol.army", "Petrol for the army"}, {"route.trucks_in", "Lorries from abroad"}, {"freeexport", "Exports sold for foreign currency"}, {"route.hudsons", "Aircraft bought in America"}, {"floor.rail", "Railway works"},
-                {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
+                {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.sousmarin", "Submarines"}, {"mix.sommergibile", "Submarines"}, {"mix.c200", "Modern fighters"}, {"mix.l3", "Tankettes"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
@@ -271,12 +271,15 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
+            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }
             case E::Landmark: { const auto [what, where] = landmark(e.key); s.text = upper(what) + " at " + where + later; break; }
             case E::Study: s.text = programme(e.key) + (e.value > 0 ? ", " + std::to_string(e.value / 10) + " % sooner" : ", " + std::to_string(-e.value / 10) + " % later") + later; break;
             case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; s.text = "Works around " + e.key.substr(at) + later; break; }
             case E::Raise: s.text = "+1 division at " + founds(e.key).first + later; break;
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value) + later; break;
-            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name; break;
+            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name;
+                if (e.a != me) for (auto& o : effects) if (o.kind == E::Alarm && o.a == e.a && o.value > 0) s.good = e.value < 0;         // it arms because it no longer trusts us
+                break;
             case E::Send: s.country = d.powers[size_t(e.a)].name, s.text = std::to_string(e.value) + " more divisions for it"; break;
             case E::War: s.country = name(e.a), s.text = "at war with us", s.good = false; break;
             case E::Done: if (const auto& row = d.acts[size_t(e.a)]; row.what == states::Row::Join) s.country = name(row.about[0]), s.text = "at war with us, and whoever stands by it", s.good = false; break;

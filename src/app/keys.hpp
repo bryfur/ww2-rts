@@ -13,7 +13,7 @@ public:
     static const Key& of(int i) {
         static const Key all[kAll] = {
             {"Forward", "forward", SDLK_W}, {"Back", "backward", SDLK_S}, {"Left", "left", SDLK_A}, {"Right", "right", SDLK_D}, {"Turn left", "turnleft", SDLK_Q},
-            {"Turn right; Economy", "turnright", SDLK_E}, {"Tilt up", "leanup", SDLK_R}, {"Tilt down", "leandown", SDLK_F},
+            {"Turn right; Production", "turnright", SDLK_E}, {"Tilt up; Recruitment", "leanup", SDLK_R}, {"Tilt down; Supply", "leandown", SDLK_F},
             {"Pause", "pause", SDLK_SPACE}, {"Lock the speed", "lock", SDLK_K}, {"Next event", "next", SDLK_N}, {"Go to the message", "there", SDLK_G}, {"Back to where you were", "back", SDLK_Z},
             {"Move", "move", SDLK_M}, {"Attack", "attack", SDLK_T}, {"Hold", "hold", SDLK_H}, {"Fall back", "fallback", SDLK_B}, {"Release", "release", SDLK_L},
             {"Centre on selection", "centre", SDLK_C}, {"Front; whole map", "europe", SDLK_HOME}, {"Other armies' plans", "plans", SDLK_O}, {"Show or hide papers", "papers", SDLK_TAB}, {"Country colours", "colours", SDLK_P}, {"Music on or off", "music", SDLK_V}};

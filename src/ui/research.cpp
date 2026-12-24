@@ -723,7 +723,6 @@ void Ui::labOrder(app::Game& g, int design) {
     worksOpen(g);
     if (!works_.open) return;
     const auto kind = booksOf(g)->files->data->designs[size_t(design)].kind;
-    works_.page = Equipment;
     works_.group = kind == nation::AntiTank ? 4 : kind >= nation::FieldGun && kind <= nation::SiegeGun ? 3 : kind == nation::FlakLight || kind == nation::FlakHeavy ? 5 : kind >= nation::LightTank && kind <= nation::TankHunter ? 6 : kind == nation::Fighter || kind == nation::Heavyfighter ? 8 : kind == nation::Bomber || kind == nation::DiveBomber ? 9 : kind == nation::MachineGun ? 1 : works_.group;
     works_.model[works_.group] = design;
 }

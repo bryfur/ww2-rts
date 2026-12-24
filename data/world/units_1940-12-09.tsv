@@ -1,0 +1,27 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence	native	place	note
+# The frontier of Egypt and Libya on 9 December 1940, the morning on which the Western Desert Force went to the attack, for out/test_enemy c. Not a start of the game: nobody else in the world is in it.
+# Places and units: the British official history (Playfair, The Mediterranean and Middle East, vol. I) as told in the English and Italian Wikipedia ("Operation Compass", "10th Army (Italy)"), put on the squares of the map by us; strengths are ours.
+ita_asi		Italy	army_group		Armed Forces of Italian North Africa	Rodolfo Graziani	32.750	21.750			enwiki,itwiki	medium		Cirene	
+ita_a10	ita_asi	Italy	army		10th Army	Mario Berti	31.760	25.080			enwiki,itwiki	medium		Bardia	
+ita_clib	ita_a10	Italy	corps		Group of Libyan Divisions	Sebastiano Gallina	31.610	25.930			enwiki,itwiki	medium		Sidi Barrani	
+ita_c21	ita_a10	Italy	corps		XXI Corps	Lorenzo Dalmazzo	31.530	25.550			enwiki,itwiki	medium		Buq Buq	
+ita_c23	ita_a10	Italy	corps		XXIII Corps	Annibale Bergonzoli	31.760	25.080			enwiki,itwiki	medium		Bardia	
+ita_c22	ita_a10	Italy	corps		XXII Corps	Petassi Manella	32.080	23.960			enwiki,itwiki	medium		Tobruk	
+ita_dl1	ita_clib	Italy	division	Italian Libyan division, 1940	1st Libyan Division	Giovanni Cerio	31.540	26.040	95	1940-06-10	enwiki,itwiki,ours	medium		Maktila	
+ita_dl2	ita_clib	Italy	division	Italian Libyan division, 1940	2nd Libyan Division	Armando Pescatori	31.440	25.950	95	1940-06-10	enwiki,itwiki,ours	medium		Tummar	
+ita_dcn4	ita_clib	Italy	division	Italian Blackshirt division, Africa 1940	4th Blackshirt Division 3 Gennaio	Fabio Merzari	31.610	25.930	95	1940-06-10	enwiki,itwiki,ours	medium		Sidi Barrani	
+ita_mal	ita_clib	Italy	brigade	Italian Maletti Group	Maletti Group	Pietro Maletti	31.350	25.900	95	1940-07-08	enwiki,itwiki,ours	medium		Nibeiwa	
+ita_d63	ita_c21	Italy	division	Italian motor-transportable division, Africa	63rd Infantry Division Cirene	Alessandro de Guidi	31.230	25.500	100	1940-06-10	enwiki,itwiki,ours	medium		Rabia and Sofafi	
+ita_d64	ita_c21	Italy	division	Italian motor-transportable division, Africa	64th Infantry Division Catanzaro	Lucio Amico	31.520	25.560	90	1940-06-10	enwiki,itwiki,ours	medium		Buq Buq	
+ita_d62	ita_c23	Italy	division	Italian motor-transportable division, Africa	62nd Infantry Division Marmarica	Ruggero Tracchia	31.480	25.080	95	1940-06-10	enwiki,itwiki,ours	medium		Sidi Omar and Halfaya	
+ita_dcn1	ita_c23	Italy	division	Italian Blackshirt division, Africa 1940	1st Blackshirt Division 23 Marzo	Francesco Antonelli	31.700	25.040	95	1940-06-10	enwiki,itwiki,ours	medium		Capuzzo and Sollum	
+ita_dcn2	ita_c23	Italy	division	Italian Blackshirt division, Africa 1940	2nd Blackshirt Division 28 Ottobre	Francesco Argentino	31.800	25.050	95	1940-06-10	enwiki,itwiki,ours	medium		Bardia	
+ita_d61	ita_c22	Italy	division	Italian motor-transportable division, Africa	61st Infantry Division Sirte	Vincenzo Della Mura	32.050	23.950	95	1940-06-10	enwiki,itwiki,ours	medium		Tobruk	
+ita_d60	ita_a10	Italy	division	Italian motor-transportable division, Africa	60th Infantry Division Sabratha	Guido Della Bona	32.700	22.650	80	1940-06-10	enwiki,itwiki,ours	medium		Derna	
+gbr_mec		United Kingdom	army_group		Middle East Command	Archibald Wavell	30.050	31.250			enwiki	high		Cairo	
+gbr_wdf	gbr_mec	United Kingdom	army		Western Desert Force	Richard O'Connor	31.350	27.240			enwiki	high		Mersa Matruh	
+gbr_da7	gbr_wdf	United Kingdom	division	British armoured division, desert 1940	7th Armoured Division	Michael O'Moore Creagh	31.180	26.500	100	1940-02-16	enwiki,ours	medium		Bir Enba	
+gbr_di4	gbr_wdf	United Kingdom	division	Indian infantry division, desert 1940	4th Indian Infantry Division	Noel Beresford-Peirse	31.200	26.700	100	1939-12-01	enwiki,ours	medium		Bir el Kenayis	With the 7th Royal Tank Regiment
+gbr_selby	gbr_wdf	United Kingdom	brigade	British infantry brigade, Middle East 1939	Selby Force	Arthur Selby	31.350	27.230	65	1940-12-01	enwiki,ours	medium		Mersa Matruh	
+gbr_b16	gbr_wdf	United Kingdom	brigade	British infantry brigade, Middle East 1939	16th Infantry Brigade	Cyril Lomax	31.220	26.750	125	1940-10-01	enwiki,ours	medium		Bir el Kenayis	
+gbr_da6	gbr_wdf	United Kingdom	division	British infantry division	6th Australian Division	Iven Mackay	30.900	29.550	90	1940-12-19	enwiki,ours	medium		Amiriya	Relieved the 4th Indian Division before Bardia

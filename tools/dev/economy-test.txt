@@ -16,7 +16,7 @@ key e
 wait 1.5
 expect what we are building
 shot eco1
-click @eco:equipment
+key 1
 wait 2
 click @more:steel:tanks
 wait 2.5
@@ -25,10 +25,10 @@ click @order:begin:arms
 wait 2.5
 expect begun:
 shot eco2
-click @eco:manpower
+key 2
 wait 4
 shot eco3
-click @eco:divisions
+key 2
 wait 2
 click @kind:infantry
 wait 2
@@ -51,13 +51,13 @@ click @order:begin:raise
 wait 2
 click @order:begin:turn
 wait 2
-click @eco:supplies
+key 3
 wait 5
 shot eco5
-click @eco:works
+key 1
 wait 2
 shot eco6
-click @eco:overview
+key 1
 wait 2.5
 shot eco7
 click @build:away

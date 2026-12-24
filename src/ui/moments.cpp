@@ -274,7 +274,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     const auto& books = mornings_.empty() ? c.nations : mornings_.back().nations;
     Story s;
     s.who = {e.nation}, s.whom = e.other;
-    if (!why.empty() && why != "It is not at war with us.") s.known["why"] = why;
+    if (!why.empty() && why != "It is not at war with us." && why != "We have the same enemy now.") s.known["why"] = why;
     switch (e.what) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it

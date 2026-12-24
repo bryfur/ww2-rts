@@ -12,6 +12,7 @@ namespace ui {
 using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 304, kEdge = 12;
+static std::string low(std::string s) { if (!s.empty()) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 
 std::string thousands(int64_t n) {
     std::string s = std::to_string(n);
@@ -97,9 +98,9 @@ std::string Ui::doing(const app::Game& g, int hq) const {
         if (q.running.begins > c.hour) return (q.began < 0 ? "Attacks " + there + " on " : "Resting, then moves on to " + there + " on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + say(", %02d:00.", q.running.begins % 24);
     }
     switch (q.plan) {
-    case Hq::Drive: return goal.empty() ? "Advancing." : "Advancing on " + goal + ".";
+    case Hq::Drive: if (const March m = q.nation == g.nation && q.level == 2 ? advance(g, hq) : March{}; m.stuck) return "Held up" + (goal.empty() ? "" : " on the way to " + goal) + (m.why.empty() ? "." : ": " + low(m.why) + "."); return goal.empty() ? "Advancing." : "Advancing on " + goal + ".";
     case Hq::Trap: return goal.empty() ? "Closing a pocket." : "Closing a pocket behind " + goal + ".";
-    case Hq::Broad: return "Advancing along its whole front.";
+    case Hq::Broad: if (const March m = q.nation == g.nation && q.level == 2 ? advance(g, hq) : March{}; m.stuck) return "Ordered to attack along its whole front, but it does not move" + (m.why.empty() ? "." : ": " + low(m.why) + "."); return "Attacking along its whole front.";
     case Hq::Halt: return "Halted to rest and bring up supplies.";
     case Hq::Line: return "Holding its front.";
     case Hq::Strike: return goal.empty() ? "Counter-attacking." : "Counter-attacking at " + goal + ".";
@@ -148,7 +149,8 @@ void Ui::warBegin(app::Game& g) {
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = always_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
-    stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
+    if (crisisWas_ >= 0) g.pace.notch[2] = crisisWas_, crisisWas_ = -1;
+    groundWas_ = -1, bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);
     warOld_ = g.war ? g.war->events.size() : 0, warOldHour_ = g.war ? g.war->hour : -1;
@@ -212,6 +214,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         kind = StaffAsks, asking_ = e.hq;
         break;
     case Event::Arrives: told = e.other == me && e.nation != me && ours && e.weight >= 2; break;       // an ally's troops: that they come, the first ashore, and that they go. allies.cpp
+    case Event::Note: told = e.nation == me && e.weight >= 2 && e.text.starts_with("The manoeuvres "); break;
     case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -258,7 +261,7 @@ void Ui::hear(app::Game& g, const Event& e) {
                     if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to defend " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
             }
         }
-        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. " : "") + "It is not at war with us.";
+        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. " : "") + (c.friends(me, e.nation) ? "We have the same enemy now." : "It is not at war with us.");
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
@@ -272,8 +275,10 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
+    n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
+    if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp
     if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && fresh) typed();
@@ -325,11 +330,17 @@ void Ui::warUpdate(app::Game& g) {
     Campaign& c = *g.war;
     if (c.hour < warHour_ || c.events.size() < warHeard_) warBegin(g);         // it was begun again
     for (; warHeard_ < c.events.size(); ++warHeard_) hear(g, Event(c.events[warHeard_]));
-    g.pace.peace = calm(g);
+    // The years of peace have their own speeds. While a crisis of ours lasts the days go by a little more slowly, a day in eight seconds at the most, and as before when it is over:
+    // at the speeds of a war the two weeks after the Rhineland took ten minutes in which nobody asked him anything.
+    const bool still = calm(g), war = c.war(g.nation);
+    g.pace.peace = !war;
+    if (!war && !still && crisisWas_ < 0) crisisWas_ = g.pace.notch[2], g.pace.notch[2] = std::min(1, g.pace.notch[2]);
+    if ((still || war) && crisisWas_ >= 0) { if (g.pace.notch[2] == std::min(1, crisisWas_)) g.pace.notch[2] = crisisWas_; crisisWas_ = -1; }
     if (seenHour_ != c.hour) {
         seen_.clear(), seenHour_ = c.hour;
         for (auto& k : c.sightings(g.nation)) seen_[k.unit] = k;
         clashes_ = battlefield::clashes(c, g.nation);
+        boutsHour(g);
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
@@ -345,6 +356,7 @@ void Ui::warUpdate(app::Game& g) {
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
         mornings_.push_back({h, c.nations});
         const bool war = c.war(g.nation);
+        if (h == c.hour) dayDone(g, h);
         bool any = war && c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
         for (auto& n : news_) any |= war && n.hour > h - 24 && n.hour <= h && n.weight > 0;        // in peace the papers say what there is to say
         if (any && c.hour - h < 24) warHappens(g, MorningReport, "Morning report, " + dateOf(h / 24), {});
@@ -595,7 +607,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         p.t.line(x0, y1, x1, y1, 1.6f * s, 1.6f * s, pen), p.t.line(x0, y0, x0, y1, 1.6f * s, 1.6f * s, pen);
     }
     landsTell(g);
-    groupMarks(p, g), drawOthers(p, g), drawWarGrips(p, g);
+    groupMarks(p, g), drawOthers(p, g), drawExercises(p, g), drawAims(p, g), drawBouts(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
     clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
@@ -616,6 +628,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
         if (aims_) aimsSheet(p, g);
+        stepsSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
     // What an order would do, while it waits for its place.
@@ -672,7 +685,9 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     }
     const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 25 * s;
     const bool land = !countries_ && !skies_ && !waters_;
-    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (land ? 15 * s : 0);      // his aims, and what the columns are, above the first army
+    float weekLean = 0;
+    const std::string week = land && c.war(g.nation) ? weekSays(g, weekLean) : "";
+    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (week.empty() ? 0 : 20 * s) + (land ? 15 * s : 0);      // his aims, how the week went, and what the columns are, above the first army
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
@@ -714,6 +729,10 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     if (waters_) return seaRowsPage(p, g, army_);
     if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 38 * s, army_.x1 - 5 * s, army_.y0 + 38 * s + step});
     float y = army_.y0 + 38 * s + line;
+    if (!week.empty()) {                                        // is he winning?
+        const float wy = y - 24 * s;
+        p.t.disc(x + 4 * s, wy - 4 * s, 4 * s, weekLean > 0.2f ? kWell : weekLean < -0.2f ? kRed : kAmber, 0), p.sign(x + 13 * s, wy, "Last 7 days: " + week, 12.5f, kInk);
+    }
     const float bx = army_.x1 - 68 * s, nx = bx - 10 * s, mx = bx - 54 * s, be = army_.x1 - 12 * s;        // the bars; the numbers end; the arrow of an attack
     p.sign(nx, y - 3 * s, "Divisions", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
     for (auto& w : rows) {
@@ -754,7 +773,13 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         }
         if (!group && !all.empty()) {
             using P = Hq::Plan;
-            if (q.plan == P::Drive || q.plan == P::Trap || q.plan == P::Broad || q.plan == P::Strike) p.t.line(mx, cy, mx + 9 * s, cy, 2.5f * s, 2.5f * s, {kBlue}), p.t.line(mx + 8 * s, cy, mx + 17 * s, cy, 10 * s, 0, {kBlue});
+            if (q.plan == P::Drive || q.plan == P::Trap || q.plan == P::Broad || q.plan == P::Strike) {
+                const March m = q.level == 2 ? advance(g, w.hq) : March{};
+                const std::string how = m.line + (m.why.empty() ? "" : ". " + m.why);
+                const uint32_t ink = m.stuck ? kRed : kBlue;
+                p.t.line(mx, cy, mx + 9 * s, cy, 2.5f * s, 2.5f * s, {ink}), p.t.line(mx + 8 * s, cy, mx + 17 * s, cy, 10 * s, 0, {ink});
+                if (!m.line.empty() && Rect{mx - 4 * s, y, mx + 20 * s, y + step}.has(mx_, my_)) hint_ = capital(how);
+            }
             else if (q.plan == P::FallBack || q.plan == P::Flee) p.t.line(mx + 17 * s, cy, mx + 8 * s, cy, 2.5f * s, 2.5f * s, {kRed}), p.t.line(mx + 9 * s, cy, mx, cy, 10 * s, 0, {kRed});
             p.sign(nx, y + 17 * s, std::to_string(all.size()), 13.5f, kInk, Right);
             // Above how many of its men it has, below how firmly it holds together.
@@ -959,15 +984,17 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     if (page_ == 2) return warEventsPage(p, g);
     if (page_ == 3) return fightsPage(p, g);
 
-    // From high up only what shakes Europe; lower down what the theatre hears, and close by what the neighbours do.
+    const float head = marchRows(p, g, r.y0 + 36 * s);          // first what he has ordered himself
+    const bool war = g.war->war(g.nation);
+    // From high up only what shakes Europe; lower down what the theatre hears, and close by what the neighbours do. In a war of ours the ships and patrols of others only from near.
     const double dist = p.v.camera.dist, reach = std::max(120e3, dist * 0.8);
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (dist > 2.6e6 ? 2 : 1) || (dist < (n.small ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
+        if (n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
-    const float room = r.y1 - r.y0 - 50 * s, wide = r.x1 - 12 * s - rule - 8 * s;
+    const float room = r.y1 - head - 14 * s, wide = r.x1 - 12 * s - rule - 8 * s;
     std::vector<std::vector<std::string>> written;
     int last = int(shown.size()) - warScroll_, first = last;
     float used = 24 * s;
@@ -978,10 +1005,10 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         if (used + h > room) break;
         written.push_back(std::move(lines)), used += h, --first;
     }
-    if (shown.empty()) p.sign(x, r.y0 + 54 * s, "Nothing yet.", 14, kFaint);
-    else p.t.box(rule, r.y0 + 35 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
-    float y = r.y0 + 40 * s;
-    diaryNeed_ = shown.empty() ? 66 * s : used + 44 * s;
+    if (shown.empty()) p.sign(x, head + 18 * s, "Nothing yet.", 14, kFaint);
+    else p.t.box(rule, head - 1 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
+    float y = r.y0 + 40 * s + (head - r.y0 - 36 * s);
+    diaryNeed_ = (shown.empty() ? 66 * s : used + 44 * s) + (head - r.y0 - 36 * s);
     for (int k = first; k < last; ++k) {
         const News& n = *shown[size_t(k)];
         if (k == first || shown[size_t(k) - 1]->hour / 24 != n.hour / 24) {
@@ -993,6 +1020,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         const Rect row{r.x0 + 5 * s, y + l, r.x1 - 5 * s, y + h};
         const bool leads = !n.placed && n.country > 0 && g.front;             // to the page of whoever it is about
         if ((n.placed || leads) && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        if (n.day) p.t.box(row.x0, y + l, row.x1, y + h, alpha(n.mark == 2 ? kRed : kBlue, 0.08f));
         if (n.mark) p.t.box(rule - 1 * s, y + 5 * s, rule + 3 * s, y + h - 4 * s, n.mark == 2 ? kRed : kBlue);        // whose doing it is: a stroke of the pencil at the margin
         p.sign(x, y + 17 * s, say("%02d:00", n.hour % 24), 12.5f, kFaint);
         for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
@@ -1208,12 +1236,17 @@ void Ui::warTag(Paint& p, app::Game& g) {
         const int cell = p.v.pick(mx_, my_, at.x, at.y) ? g.war->ground->cellAt(at.x, at.y) : -1;
         if (cell != stretchCell_) {
             stretchCell_ = cell;
-            const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
-            stretchSays_ = ends.empty() ? "Choose a place on our border or front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
+            if (pointing_.starts_with("drill")) {               // who would come
+                const auto who = g.war->exercisers(cell);
+                stretchSays_ = who.size() < 2 ? "Too few divisions can come there" : say("Manoeuvres here: %zu divisions, first ", who.size()) + bare(g.war->units[size_t(who[0])].name);
+            }
+            const auto ends = pointing_.starts_with("drill") ? std::vector<int32_t>{} : g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
+            if (!pointing_.starts_with("drill")) stretchSays_ = ends.empty() ? "Choose a place on our border or front" : "From " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]);
         }
         a = stretchSays_;
     }
     else if (countries_ && papers_ && landTag(p, g)) return;
+    else if (boutOver_ >= 0 && (boutTag(g, a, b, ink), !a.empty())) {}
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];

@@ -21,7 +21,7 @@ void Ui::runDays(app::Game& g) {
         g.paused = true, sound::play(sound::Cue::Telephone), g.report("next: first " + q.title);
         return;
     }
-    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = ordersOpen_ = works_.open = lab_.open = false;       // what he was reading is read
+    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = pathsOpen_ = ordersOpen_ = works_.open = lab_.open = intel_.open = false;       // what he was reading is read
     run_ = {}, run_.on = true, run_.from = run_.seen = c.hour, run_.news = news_.size(), run_.shown = g.minutes() / 1440;
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) run_.asked.insert(q.id);
     if (quiet_.war() != &c || quiet_.at() != c.hour) quiet_.begin(c, g.nation);
@@ -106,7 +106,7 @@ void Ui::audit(app::Game& g) {
     if (!g.paused || time_ - inputAt_ < 0.3) stoodStill_ = -1;
     if (stoodStill_ < 0 || ++stoodStill_ < 20) return;
     stoodStill_ = -1;
-    if (aloft_ && wire_.empty() && !modal() && !ask_ && !pool_ && !lull_ && !slips_.his() && found_.empty() && lead_.stage == Leading::Quiet && step_ < 0) g.report("FAULT: the clock stands, and nothing says why");
+    if (aloft_ && wire_.empty() && !modal() && !ask_ && !pool_ && !lull_ && !slips_.his() && found_.empty() && lead_.stage == Leading::Quiet && step_ < 0 && !(fight_.open && fight_.asks)) g.report("FAULT: the clock stands, and nothing says why");
 }
 
 // His hand stops it: whatever he does then, he does with the clock standing. A click does nothing else, for it was not aimed.

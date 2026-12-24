@@ -23,12 +23,22 @@ std::string armyOf(const Campaign& c, const states::States& s, uint8_t n, int po
     if (open) { for (auto& u : c.units) if (u.nation == n && !u.gone_()) ++many, men += u.men; }
     else for (auto& k : c.sightings(c.player)) if (k.nation == n) ++many, men += k.men;
     std::string t = !many ? "We have no reports of its army." : (n == c.player ? "We have " : open ? "It has " : "We know of ") + (many == 1 ? "one division" : std::to_string(many) + " divisions and brigades") + (men >= 1000 ? ", some " + thousands(men / 1000 * 1000) + " men." : ".");
+    if (const int whole = open || n == c.player ? 0 : (c.reckoned(c.player, n).divisions + 5) / 10; whole > 0) {       // what we reckon with, and how much of it we have found
+        const auto round_ = [](int k) { return k < 12 ? k : (k + 2) / 5 * 5; };
+        int found = 0;
+        for (auto& k : c.sightings(c.player)) found += k.nation == n && !k.brigade && (k.peacetime || c.hour - k.hour < 30 * 24);
+        t = "We reckon with about " + std::to_string(round_(whole)) + (whole == 1 ? " division" : " divisions") + (found ? found >= whole ? " and know where they stand." : ", and know where " + std::to_string(found) + (found == 1 ? " of them stands." : " of them stand.") : ". Where they stand we do not know.");
+    }
     if (power < 0) return t;
     const auto& side = s.view().side[power];
     static const char* const called[] = {"", " Its border is manned.", " It has called up some of its reservists.", " It has mobilised."};
     static const char* const ours[] = {"", " Our border is manned.", " Some of our reservists are called up.", " We have mobilised."};
     t += (n == c.player ? ours : called)[int(side.level)];
-    if (side.level != states::Level::General && c.cabinets.power[c.player] >= 0) if (const int soon = side.day30 * (n == c.player ? 100 : s.data->powers[size_t(c.cabinets.power[c.player])].sees) / 1000; soon > 0) t += std::string(" Within thirty days of mobilising ") + (n == c.player ? "we" : "it") + " could have " + std::to_string(soon) + ".";
+    if (side.level != states::Level::General && c.cabinets.power[c.player] >= 0) {
+        const int told = s.view().seen[c.cabinets.power[c.player]][power];
+        const int soon = n == c.player ? side.day30 / 10 : told ? (told < 120 ? told / 10 : (told + 25) / 50 * 5) : side.day30 * s.data->powers[size_t(c.cabinets.power[c.player])].sees / 1000;
+        if (soon > 0) t += std::string(" Within thirty days of mobilising ") + (n == c.player ? "we" : "it") + " could have " + (n == c.player ? "" : "about ") + std::to_string(soon) + ".";
+    }
     return t;
 }
 }  // namespace
@@ -48,6 +58,8 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         states::Tie& t = out[i];
         if (c.nations[i].fallen) t.why = "Its army has laid down its arms";
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
+        if (!c.enemies(nation, uint8_t(i)) && me >= 0 && p >= 0) for (auto [guest, host] : {std::pair{uint8_t(i), nation}, {nation, uint8_t(i)}}) if (const peace::Exile* e = c.exileOf(guest); e && e->host == c.cabinets.power[host]) t = {Bond::Allied, "The government of " + s.the(c.cabinets.power[guest]) + " sits in " + c.city(host)};
+        if (t.bond == Bond::Allied && (c.exileOf(uint8_t(i)) || c.exileOf(nation))) continue;
         if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : c.keeper(uint8_t(i)) ? c.nations[c.keeper(uint8_t(i))].name + " fights from its land. It has declared no war itself" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It takes no part in this";
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
@@ -59,6 +71,47 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
     return out;
 }
 
+namespace {
+// A land under foreign troops, and a government abroad: who governs, how many it takes, what runs, and why its people resist. Our own holding first.
+void heldBy(const Campaign& c, const states::States& s, uint8_t n, int p, std::vector<CountryPage::Part>& parts) {
+    using Line = CountryPage::Line;
+    const int today = c.hour / 24;
+    for (auto& h : c.affairs.holds) if (h.of == p) {
+        const bool ours = c.cabinets.nation[size_t(h.by)] == c.player, open = ours || c.friends(c.player, c.cabinets.nation[size_t(h.by)]) || n == c.player;
+        const std::string who = s.us(h.by);
+        std::vector<Line> l;
+        static const char* const rule[] = {"The army governs", "A civil commissioner governs", "Its own offices go on, and are watched", "A government sits there that they have chosen"};
+        l.push_back({(ours ? std::string("Our troops have held it") : "Troops of " + who + " have held it") + " since " + shortDay(h.since) + ". " + (ours && h.rule == peace::Hold::Chosen ? "A government sits there that we have chosen" : rule[int(h.rule)]) + "."});
+        l.push_back({"The country is " + std::string(peace::mood(h)) + (open ? ". " + std::to_string(h.there / 10) + (h.there / 10 == 1 ? " division holds it down, and " : " divisions hold it down, and ") + std::to_string((h.need + 9) / 10) + " would be enough." : "."), h.order < 700 && h.anger > 150 ? ours ? -1 : 0 : 0});
+        if (h.cuts) l.push_back({(open ? thousands(h.cuts) + (h.cuts == 1 ? " railway line" : " railway lines") : std::string("Railway lines")) + " blown up so far" + (open && h.lost ? ", and some " + thousands(h.lost) + (ours ? " of our men" : " men") + " killed" : "") + ". " + std::to_string(h.trains / 10) + " % of the trains run."});
+        // Why they resist, in the order in which it weighs.
+        std::vector<const peace::Deed*> did;
+        for (auto& d : c.affairs.data->deeds) if (d.by == h.by && d.of == h.of && d.after <= today - h.since) did.push_back(&d);
+        std::stable_sort(did.begin(), did.end(), [](auto* a, auto* b) { return a->after > b->after; });
+        for (size_t i = 0; i < did.size() && i < 2; ++i) l.push_back({did[i]->text + ".", -1});
+        if (h.hope >= 100) l.push_back({"Its people hear that the front is coming nearer.", 0});
+        parts.push_back({"Occupied", std::move(l)});
+    }
+    if (const peace::Exile* e = c.exileOf(n)) {
+        std::string t = (e->lawful && c.unionOf(n) == c.cabinets.nation[size_t(e->host)] ? "One government sits for both countries, in " : e->lawful ? "Its government sits in " : "Some of its officers fight on from ") + c.city(c.cabinets.nation[size_t(e->host)]) + ".";
+        if (e->ships >= 50) t += " " + thousands(e->ships) + ",000 tons of its warships are with it.";
+        if (e->men >= 1000) t += " Some " + thousands(e->men / 1000 * 1000) + " men have followed it.";
+        parts.push_back({"Abroad", {{t}}});
+    }
+    if (!c.truce(n)) for (size_t i = c.affairs.treaties.size(); i--;) if (const auto& t = c.affairs.treaties[i]; !t.armistice && ((t.first | t.second) >> p & 1)) {       // the last peace it signed
+        std::vector<Line> l;
+        l.push_back({(t.over >= 0 ? "Signed on " + shortDay(t.day) + ", and torn up on " + shortDay(t.over) : t.broke >= 0 ? "Signed on " + shortDay(t.day) + ", and " + (t.broke == c.cabinets.power[c.player] ? "we no longer keep it" : s.the(t.broke) + " no longer keeps it") : "Signed on " + shortDay(t.day) + ", and kept so far") + ".", t.broke >= 0 ? -1 : 0});
+        for (size_t k = 0; k < t.lines.size() && k < 5; ++k) l.push_back({t.lines[k] + "."});
+        parts.push_back({"Treaty", std::move(l)});
+        break;
+    }
+    if (const peace::Treaty* t = c.truce(n)) {
+        std::vector<Line> l;
+        for (size_t i = 0; i < t->lines.size() && i < 5; ++i) l.push_back({t->lines[i] + "."});
+        parts.push_back({"Armistice", std::move(l)});
+    }
+}
+}  // namespace
 CountryPage country(const Campaign& c, uint8_t n) {
     CountryPage page;
     page.nation = n, page.name = c.nations[n].name;
@@ -74,6 +127,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
     const bool gone = s.view().side[p].beaten, own = n == c.player;
     const std::string it = own ? "We" : "It", has = own ? "We have" : "It has";
     if (!gone) page.leader = s.leader(p);
+    if (c.affairs) heldBy(c, s, n, p, page.parts);
     using Line = CountryPage::Line;
     auto part = [&](const char* head, std::vector<Line> l) { if (!l.empty()) page.parts.push_back({head, std::move(l)}); };
     const int n_ = int(d.powers.size());
@@ -189,7 +243,28 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     const states::States s = asSeen(c);
     const int me = c.cabinets.power[c.player], p = c.cabinets.power[n];
     for (auto& t : s.talks()) if (!t.said && t.deal.by == p && t.deal.to == me) { Deed x; x.id = "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due), x.title = "It " + s.asks(t.deal), x.closed = "Answer by " + shortDay(t.due), x.paper = true; out.push_back(std::move(x)); }
+    if (const peace::Treaty* t = c.affairs ? c.truce(n) : nullptr; t && t->chair == me) { Deed x; x.id = "march", x.title = "March into the rest of it", x.price = "The armistice is broken, by us. The whole country has to be held, its people will know whom to hate, and nobody will trust the next paper we sign."; out.push_back(std::move(x)); }
+    if (const peace::Hold* h = c.affairs ? c.holdOf(n, c.player) : nullptr) {       // our troops hold it: who governs, and how many hold it
+        static const char* const title[] = {"Let the army govern", "Send a civil commissioner", "Leave its own offices in place", "Set up a government of our choice"};
+        static const char* const price[] = {"Orders are carried out, and the works stand still oftener. Nobody has to be found for it.", "He answers to us alone. More will come out of the works, and more people will hate him than an army that is only there.",
+            "Its mayors and its police go on, and know everybody. Fewer resist, as long as they are not asked for what no mayor of theirs can sign.", "Those who take office under us are traitors to the rest. It will sign what we lay before it, and resistance grows."};
+        for (int r : {0, 1, 2, 3}) if (int(h->rule) != r) { Deed x; x.id = "rule:" + std::to_string(r), x.title = title[r], x.price = price[r]; out.push_back(std::move(x)); }
+        Deed x;
+        x.id = "guard:2", x.title = "Send two divisions to hold it";
+        x.price = "The General Staff takes them from where no enemy stands, the least experienced first. They are missing everywhere else. " + std::to_string(h->there / 10) + " are there, and " + std::to_string((h->need + 9) / 10) + " would be enough.";
+        out.push_back(std::move(x));
+    }
+    if (c.enemies(c.player, n) && c.affairs && !c.nations[n].fallen) {              // a table, at which everything can be spoken of
+        Deed x;
+        std::string why;
+        const bool comes = c.wouldTalk(c.player, n, &why);
+        x.id = "talks", x.title = "Propose talks about peace", x.price = "The delegates of both sides sit down, and a treaty is laid on the table. Until it is signed the war goes on.", x.asks = true;
+        x.answer = comes ? "It will come" : "It will not come today", x.why.push_back({why + ".", comes ? 1 : -1});
+        if (!comes) x.closed = "It sees nothing to talk about";
+        out.push_back(std::move(x));
+    }
     for (auto& d : s.deals(me, p)) {
+        if (d.kind == states::Deal::Terms && c.affairs && s.ending(me, p).kind != states::Data::Ending::Arms) { Deed x; x.id = "terms", x.title = "Ask for terms", x.price = "The enemy lays down its terms, and we answer. The word that we have asked is known the same day."; out.push_back(std::move(x)); continue; }
         if ((d.kind == states::Deal::Alliance || d.kind == states::Deal::Pact || d.kind == states::Deal::Peace) && std::any_of(s.talks().begin(), s.talks().end(), [&](auto& t) { return !t.said && t.deal.kind == d.kind && t.deal.by == p && t.deal.to == me; })) continue;       // it has offered that itself
         Deed x;
         x.id = idOf(d), x.title = titleOf(s, d), x.price = s.costOf(d), x.closed = s.asked(d);
@@ -202,6 +277,59 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
         }
         out.push_back(std::move(x));
     }
+    // Help without war: what we could give it, what it could give us, and trade.
+    const size_t before = out.size();
+    if (c.affairs && !c.nations[n].fallen && !c.enemies(c.player, n)) {
+        auto weighed = [&](Deed& x, const std::vector<states::Cause>& l) {
+            int sum = 0;
+            for (auto& t : l) sum += t.weight;
+            static const char* const yes[] = {"It could go either way, more likely yes", "Probably yes", "It will say yes"}, * const no[] = {"It could go either way, more likely no", "Probably no", "It will say no"};
+            x.asks = true, x.answer = (sum >= 0 ? yes : no)[std::abs(sum) >= 120 ? 2 : std::abs(sum) >= 60 ? 1 : 0];
+            for (auto& t : l) if (x.why.size() < 5 && std::abs(t.weight) >= 20) x.why.push_back({t.text + ".", t.weight > 0 ? 1 : -1});
+            return sum;
+        };
+        const auto lane = c.laneTo(c.player, n);
+        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred are lost on the way." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
+        auto send = [&](Help::Goods g, Help::Price p_, const char* title, const char* price) {
+            Deed x;
+            std::string no_;
+            const bool can = c.mayHelp(c.player, n, g, &no_);
+            if (!can && no_ != "It is on its way already") return;
+            x.id = "help:" + std::to_string(int(g)) + ":" + std::to_string(int(p_)), x.title = title, x.price = price + way, x.closed = can ? "" : no_;
+            out.push_back(std::move(x));
+        };
+        if (c.nations[n].foes || s.dreads(p) >= 0) {
+            send(Help::Guns, Help::Given, "Send it guns", "Forty guns every ten days for a year, out of batteries that stand at no front. They are missing here. Whoever fights it will trust us less.");
+            send(Help::Guns, Help::Sold, "Sell it guns", "The same for money. It is what trade is, and angers its enemies less.");
+            send(Help::Aircraft, Help::Given, "Send it aircraft", "Twelve aircraft every ten days for a year, out of our groups. Their pilots are its own. Whoever fights it will trust us less.");
+        }
+        send(Help::Volunteers, Help::Given, "Let volunteers go", "One brigade under its flag. We are not at war, and everybody knows whose men they are.");
+        if (c.nations[c.player].foes) for (auto [g, price, title, text] : {std::tuple{Help::Guns, Help::Given, "Ask it for guns", "Forty guns every ten days for a year."}, {Help::Guns, Help::Bases, "Offer bases for guns", "Forty guns every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}, {Help::Aircraft, Help::Bases, "Offer bases for aircraft", "Twelve aircraft every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}}) {
+            Deed x;
+            std::string no_;
+            const bool can = c.mayHelp(n, c.player, g, &no_);
+            if (!can && no_ != "It is on its way already") continue;
+            const int sum = weighed(x, c.wouldGive(n, c.player, g, price));
+            if (price == Help::Bases && sum < 0 && sum < -200) continue;
+            x.id = "ask:" + std::to_string(int(g)) + ":" + std::to_string(int(price)), x.title = title, x.price = text, x.closed = can ? "" : no_;
+            out.push_back(std::move(x));
+        }
+        if (c.books(c.player)) for (size_t g = 0; g < c.affairs.data->goods.size(); ++g) if (const auto& k = c.affairs.data->goods[g]; k.from == p) {
+            if (std::any_of(c.affairs.deals.begin(), c.affairs.deals.end(), [&](auto& d) { return d.good == int(g) && d.to == c.player; })) continue;
+            Deed x;
+            weighed(x, c.wouldSell(int(g), c.player));
+            const auto l = c.laneTo(n, c.player);
+            x.id = "buy:" + std::to_string(g), x.title = "Buy: " + k.text, x.price = thousands(k.tons) + " tonnes a month, for as long as both keep to it, paid in foreign currency." + (!l.days ? "" : l.sea ? " It comes by ship" + (l.safe < 990 ? std::string(", and ") + std::to_string((1000 - l.safe) / 10) + " in a hundred do not get through." : std::string(".")) : " It comes by rail.");
+            if (!l.days) x.closed = "There is no way for it";
+            else if (c.embargoed(n, c.player) || c.embargoed(c.player, n)) x.closed = "There is no trade between us";
+            out.push_back(std::move(x));
+        }
+        Deed x;
+        const bool stopped = c.embargoed(c.player, n);
+        x.id = stopped ? "trade:1" : "trade:0", x.title = stopped ? "Trade with it again" : "Stop all trade with it", x.price = stopped ? "What we bought there comes again." : "Nothing goes there and nothing comes. What our own works bought there is missing. It will trust us less.";
+        out.push_back(std::move(x));
+    }
+    for (size_t i = before; i < out.size(); ++i) out[i].group = "Help and trade";
     // Acts of our own that are about this country.
     const auto& d = *c.cabinets.data;
     const auto all = could(c);
@@ -220,6 +348,31 @@ bool undertake(Campaign& c, uint8_t n, const std::string& id, std::string* why) 
     if (!Campaign::playerDecides || !c.cabinets || !c.player || c.cabinets.power[c.player] < 0 || c.cabinets.power[n] < 0) return no("Your government decides this.");
     states::States& s = c.cabinets.states;
     s.player = c.cabinets.power[c.player], s.show(c.view());
+    if (id == "march") return c.breakTruce(n, c.player) || no("There is no armistice any more.");
+    if (id.starts_with("rule:")) return c.administer(n, peace::Hold::Rule(std::clamp(std::atoi(id.c_str() + 5), 0, 3))) || no("Our troops do not hold it any more.");
+    if (id.starts_with("guard:")) return c.garrison(n, std::atoi(id.c_str() + 6), c.player) > 0 || no("No division is free for it.");
+    auto numbers = [&] { std::pair<int, int> r{0, 0}; if (const size_t a = id.find(':'); a != std::string::npos) { r.first = std::atoi(id.c_str() + a + 1); if (const size_t b = id.find(':', a + 1); b != std::string::npos) r.second = std::atoi(id.c_str() + b + 1); } return r; };
+    if (id.starts_with("help:") || id.starts_with("ask:")) {
+        const auto [g, price] = numbers();
+        if (g < 0 || g >= Help::kGoods || price < 0 || price >= Help::kPrices) return no("That is no longer possible.");
+        const bool ask = id[0] == 'a';
+        const uint8_t from = ask ? n : c.player, to = ask ? c.player : n;
+        if (std::string w; !c.mayHelp(from, to, Help::Goods(g), &w)) return no(w + ".");
+        if (ask) { int sum = 0; std::string worst; for (auto& t : c.wouldGive(from, to, Help::Goods(g), Help::Price(price))) { sum += t.weight; if (t.weight < 0 && worst.empty()) worst = t.text; } if (sum < 0) return no("It says no. " + worst + "."); }
+        return c.help(from, to, Help::Goods(g), Help::Price(price)) || no("That is no longer possible.");
+    }
+    if (id.starts_with("buy:")) {
+        const int g = numbers().first;
+        if (g < 0 || size_t(g) >= c.affairs.data->goods.size()) return no("That is no longer possible.");
+        int sum = 0;
+        std::string worst;
+        for (auto& t : c.wouldSell(g, c.player)) { sum += t.weight; if (t.weight < 0 && worst.empty()) worst = t.text; }
+        if (sum < 0) return no("It says no. " + worst + ".");
+        return c.buy(g, c.player) || no("That is no longer possible.");
+    }
+    if (id.starts_with("trade:")) return c.embargo(c.player, n, id == "trade:0"), true;
+    if (id == "talks") { std::string w; return c.talks(c.player, n, &w, true) || no(w); }
+    if (id == "terms") { const bool ok = c.openTable(c.player, n); if (ok) s.seated(s.player); return ok || no("Nobody answers us."); }
     for (auto& d : s.deals(s.player, c.cabinets.power[n])) if (idOf(d) == id) {
         if (const std::string w = s.asked(d); !w.empty()) return no(w);
         return s.propose(d) || no("That is no longer possible.");

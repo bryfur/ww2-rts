@@ -1,0 +1,15 @@
+# What Spain buys and sells, thousand tonnes a month, weapons in pieces; below nothing: it is delivered out of the stores. price: Reichsmark a tonne or a piece, 0: given. free: thousandths to be paid in gold or money that is taken everywhere.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+oil_america	Petrol from the Gulf of Mexico and Curaçao	petrol			26	26	26	26	26	26	26	26	26	26	26	26	62	1000	0	1			1	INE43	All oil goods: 777 kt in 1939, 803 in 1940, 505 in 1941; how they divide is ours. British patrols let through what London has agreed to
+avgas_america	Aviation spirit from America	avgas			1.4	1.4	1.4	1.4	1.4	1.4	1.4	1.4	1.4	1.4	1.4	1.4	130	1000	0	1			1	CNMC	
+gasoil_america	Gas oil from America	diesel			11.5	11.5	11.5	11.5	11.5	11.5	11.5	11.5	11.5	11.5	11.5	11.5	46	1000	0	1			1	ours	
+fueloil_america	Fuel oil from America	fueloil			20	20	20	20	20	20	20	20	20	20	20	20	30	1000	0	1			1	ours	
+grain_plate	Wheat from Argentina and Canada	grain			66	66	66	66	66	66	66	66	66	66	66	66	88	600	0	1			1	INE43	381 kt of grain from April to December 1939, 712 in 1940, 707 in 1941. In part on credit; London has to let the ships pass
+coal_britain	Coal from Wales	coal			10.5	10.5	10.5	10.5	10.5	10.5	10.5	10.5	10.5	10.5	10.5	10.5	24	1000	0	1	coal_uk_coast		1	INE43	125 kt in 1940, a million before the war
+scrap	Scrap from America	ore			7.7	7.7	7.7	7.7	7.7	7.7	7.7	7.7	7.7	7.7	7.7	7.7	45	1000	0	1			1	INE43B	92.6 kt in 1940, 16.4 in 1941
+rubber	Rubber	rubber			0.32	0.32	0.32	0.32	0.32	0.32	0.32	0.32	0.32	0.32	0.32	0.32	800	1000	0	1			1	INE43	3.6 kt in 1940; 24.7 in 1935
+copper	Copper	copper			0.22	0.22	0.22	0.22	0.22	0.22	0.22	0.22	0.22	0.22	0.22	0.22	449	800	0	1			1	INE43B	
+trucks_in	Lorries from America and Germany	camion			330	330	330	330	330	330	330	330	330	330	330	330	7000	700	0	1			1	INE43	10,494 t of vehicles and parts in 1940; 9,812 vehicles were registered
+trucks_out	Lorries for trade and farms	camion			-260	-260	-260	-260	-260	-260	-260	-260	-260	-260	-260	-260	0	0	0	1			1	ours	
+ore_britain	Iron ore for Britain	ore			-17	-17	-17	-17	-17	-17	-17	-17	-17	-17	-17	-17	34	1000	0	1			1	INE43B	800 kt of ore with 47 of iron in a hundred in 1940, 559 in 1941; how it divides between the two is ours
+ore_germany	Iron ore for Germany	ore			-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	34	0	0	1			1	INE43B	It pays for the arms of the civil war; until the summer of 1940 no ship gets through

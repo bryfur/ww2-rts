@@ -22,7 +22,7 @@ constexpr Gain kGains[] = {{"tanks", 2, 3}, {"field guns", 2, 2.5}, {"anti-tank 
 constexpr int kGainCount = int(std::size(kGains));
 double gain(const nation::Data& d, const nation::Outlook& o, int i) {
     constexpr int m = 11;                                       // so many whole months after this one
-    auto made = [&](int a, int b) { int64_t n = 0; for (size_t k = 0; k < d.designs.size(); ++k) if (d.designs[k].kind >= a && d.designs[k].kind <= b) n += o.built[m][k]; return double(n) / 1000; };
+    auto made = [&](int a, int b) { int64_t n = 0; for (size_t k = 0; k < d.designs.size(); ++k) if (d.designs[k].kind >= a && d.designs[k].kind <= b) n += o.built[m][k] + o.shipped[m][k]; return double(n) / 1000; };       // what he has of it: also what is bought, less what is given away
     using namespace nation;
     switch (i) {
     case 0: return made(LightTank, TankHunter);
@@ -60,6 +60,8 @@ Balance balance(const nation::Data& d, const nation::Outlook& a, const nation::O
         (part > 0 ? up : down).push_back({i == aim ? 1e9 : std::min(std::fabs(part), 60.0) * kGains[i].weight, words});
     }
     if (const int n = (b.comfort - a.comfort) / 10; n) (n > 0 ? up : down).push_back({std::fabs(n) * 12.0, say("%d %% on the standard of living", std::abs(n))});
+    if (const int n = (b.ration - a.ration) / 10; n) (n > 0 ? up : down).push_back({std::fabs(n) * 12.0, say("%d %% on the bread ration", std::abs(n))});
+    if (const int64_t n = b.gold - a.gold; a.gold > 0 && std::llabs(n) * 40 > a.gold) (n > 0 ? up : down).push_back({std::min(30.0, 100.0 * double(std::llabs(n)) / double(a.gold)), soften(std::llround(double(std::llabs(n)) / 1000 * d.names.rate)) + " million " + d.names.money + " in gold"});
     if (const int n = (b.drilled - a.drilled) / 10; std::abs(n) > 1) (n > 0 ? up : down).push_back({std::fabs(n) * 6.0, say("%d %% on the army's training", std::abs(n))});
     // Where all is gain, or all is loss, the greatest change the other way is said too, however small: nothing here is for nothing.
     if (!up.empty() || !down.empty()) for (const bool loss : {false, true}) if (auto& v = loss ? down : up; v.empty() && !faint[loss].empty()) v.push_back(*std::max_element(faint[loss].begin(), faint[loss].end()));

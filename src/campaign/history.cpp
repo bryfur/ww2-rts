@@ -96,8 +96,11 @@ void Campaign::happen(size_t index) {
     a.foes |= 1ull << t.against, b.foes |= 1ull << t.nation;
     a.friends &= ~(1ull << t.against), b.friends &= ~(1ull << t.nation);
     bind();
-    for (auto [me, it] : {std::pair{t.nation, t.against}, {t.against, t.nation}}) if (me != player) peacetime(me, it);
-    else for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == it && known[me][i].cell >= 0) known[me][i].hour = hour;      // his files are what he has
+    // Its files are what it has: whoever has kept none asks its attachés on the last day.
+    for (auto [me, it] : {std::pair{t.nation, t.against}, {t.against, t.nation}}) {
+        if (!reports ? me != player : std::none_of(units.begin(), units.end(), [&, me = me, it = it](const Unit& u) { return u.nation == it && known[me][size_t(&u - units.data())].cell >= 0; })) peacetime(me, it);
+        else for (size_t i = 0; i < units.size(); ++i) if (Report& r = known[me][i]; units[i].nation == it && r.cell >= 0) r.hour = hour, r.flags = uint8_t(r.flags & ~Report::Old);
+    }
     if (t.nation == soviet_ && pactHour < 0) {
         bool line = false;                                      // the line was agreed about this country
         for (int c : ground->landCells) line |= ground->pact[size_t(c)] && law[size_t(c)] == t.against;

@@ -406,7 +406,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     } else {
         // While it goes on, going back gives it to its staff; else it would be fought by nobody.
         if (backDist_ > 0) button(p, at_(0, 164), l.open ? "Leave it to them now" : "Back to where I was", 0, !l.open, [this, &g] { if (lead_.open && !g.war->companies) g.handOver = true; lead_.stage = Leading::Quiet, lead_.open = false, goBack(g); }, kBlue, "lead:back");
-        button(p, at_(backDist_ > 0 ? 172 : 0, 90), l.open ? "I stay" : "Good", 0, l.open, stay, kInk, "lead:good");
+        button(p, at_(backDist_ > 0 ? 172 : 0, 90), l.open ? "Stay here" : "Close", 0, l.open, stay, kInk, "lead:good");
     }
 }
 }  // namespace ui

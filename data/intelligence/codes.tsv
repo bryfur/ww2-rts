@@ -1,0 +1,15 @@
+# Whose wireless who could read on the day on which a war of ours begins: rows with from <= day < until. After that day the rule goes on by itself: docs/intelligence.md, "Codes".
+# reads: thousandths of the messages. source: keys of data/nation/sources.tsv, or how it is known
+by	of	from	until	reads	name	text	source
+PL	DE	1932-12-01	1938-12-15	700	Enigma	The bureau in Warsaw reads three of four messages of the German army.	WP_BIURO: about 75 per cent in January 1938
+PL	DE	1938-12-15	1939-10-06	120	Enigma	Since December 1938, when the Germans put two more rotors into the box, the bureau in Warsaw reads only the few messages sent without them.	WP_BIURO
+GB	DE	1939-07-26	1940-01-01	80	Enigma	Bletchley Park has what Warsaw gave it in July: a copy of the machine and the way in.	WP_BIURO; how much is ours
+FR	DE	1939-07-26	1940-06-22	80	Enigma	The French have what Warsaw gave them in July: a copy of the machine and the way in.	WP_BIURO; how much is ours
+DE	GB	1935-01-01	1940-08-20	300	the Admiralty's codes	The navy's listeners in Berlin read much of what the Admiralty sends.	WP_BDIENST; how much is ours
+DE	FR	1938-01-01	1940-06-22	200	the wireless of the French war ministry	The listeners in Zossen read part of what Paris sends to its armies.	From memory; how much is ours
+DE	PL	1936-01-01	1939-10-06	150	the Polish army's ciphers	The listeners read a part of the Polish army's wireless.	ours
+IT	GB	1935-10-01	1941-12-01	250	the embassy's codes	The SIM has copied the code books in the safes of the British embassy in Rome.	From memory; how much is ours
+IT	YU	1936-01-01	1941-04-17	250	the Yugoslav army's ciphers	The SIM reads a part of what Belgrade sends to its divisions.	From memory; how much is ours
+GB	IT	1936-01-01	1941-01-01	250	the Italian ciphers	London reads part of what Rome sends to its ships and its colonies.	From memory; how much is ours
+FI	SU	1935-01-01	1941-06-22	250	the Red Army's ciphers	Hallamaa's listeners read many messages of the Leningrad Military District.	From memory; how much is ours
+PL	SU	1936-01-01	1939-10-06	150	the Red Army's ciphers	The bureau in Warsaw reads a part of the Red Army's wireless, as it did in 1920.	From memory; how much is ours

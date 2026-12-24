@@ -1,0 +1,194 @@
+# The long aims of Spain from September 1939 on: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+
+path es_neutral
+picture madrid
+start 1939
+title Neutral at a price
+history
+weight 70
+aim Sell to both, promise to both, and fight for neither.
+text The country has six weeks of petrol, a harvest too small by a million tons, and creditors in Berlin and Rome. The petrol comes from London's side and the bill from the other. Each has to believe that one is nearly his.
+text The regime stays, and what it does to those who lost the civil war goes on. The Report runs on.
+wanted Francisco Franco, more by delay than by plan; Count Jordana.
+source FRUS40; WP_ESWW2
+won Two sides believe that they have kept Spain out of the other's hands, and both are a little right.
+fails war:ES = Spain is at war.
+step es_neutral1
+act esneutral
+title Neutral
+text Five months after its own war nobody can ask this country to fight.
+step es_neutral2
+act estrade
+title London's wheat
+text A loan of two million pounds, a clearing, and a promise not to sell on what the blockade has let through.
+step es_neutral3
+act estangier
+title Tangier
+text A gain without a shot, and a sign to both that one can take something if one is quick.
+step es_neutral4
+title A paper without a day
+days 21
+need beaten:FR,war:DE-GB = France is beaten, and Germany stands at our border
+text Hitler comes to Hendaye with a treaty. One can sign that one will enter the war, and leave out when. He says afterwards that he would rather have teeth pulled than talk for nine hours again.
+gives alarm DE -10;favour DE 6 signed that we would join it one day;alarm GB 2;guard DE -3
+told Spain signs that it will enter the war, and names no day
+step es_neutral5
+title Wheat before glory
+days 90
+text Railways first, then seed, then cement. A division that helps with the harvest learns nothing about war, and somebody eats.
+takes drill -8
+gives staff 90;will 8;dial floor.rail 130% for 6;dial abroad.food 120% for 6;dial route.grain_plate 115% for 6
+told Spain mends its railways and brings in its harvest
+
+path es_war
+picture smoke-west
+start 1939
+title For Gibraltar
+against es_neutral es_wall es_republic
+weight 10
+more 18 beaten:FR,war:DE-GB
+aim Gibraltar, Morocco and Oran, by the side of the one who has beaten France.
+text In June 1940 everybody in Madrid believes that the war is over, and that whoever comes late gets nothing. Admiral Canaris tells a friend here that it is not over. To enter costs the last ships with grain on the day it is said aloud.
+text The regime stays, and grows harder. The Report runs on.
+wanted Ramón Serrano Suñer, General Yagüe, and the Falange in the streets.
+source WP_ESWW2; FRUS40
+won The flag is on the Rock. The bread is on cards that nobody can use.
+fails beaten:DE|losing:DE = Berlin is losing the war.
+fails beaten:ES|losing:ES = Spain is losing its war.
+step es_war1
+title The bill in Berlin
+days 21
+need war:DE-GB = Germany is at war with Britain
+text Serrano Suñer brings a list: a million tons of grain, petrol, guns of 38 centimetres, French Morocco. Berlin strikes out Morocco.
+gives favour DE 8 offered to enter the war at its side;alarm GB 8;alarm FR 8;alarm DE -6
+told Madrid tells Berlin what it wants for entering the war
+step es_war2
+title Grain and guns first
+days 90
+need beaten:FR = France is beaten, and the railway to Germany is open
+text Trains with wheat, guns and instructors come over the Bidasoa, with a change of wagons at the border, for the gauge is another. Before they are here nobody can march.
+gives drill 28;pace ES 25 for 6;staff 90;alarm GB 5
+told German guns and grain come over the Pyrenees
+step es_war3
+title The Rock
+days 7
+need beaten:FR,war:DE-GB = France is beaten, and Britain is still at war
+text A declaration in the evening and an assault at dawn, over eight hundred metres of flat ground. From that hour no ship comes in. The Canaries can hold for six months, bread for less.
+takes will -4
+gives war GB;favour DE 10 entered the war at its side;alarm DE -10;staff 108
+page path.rock
+told Spain enters the war
+
+path es_wall
+picture fields
+start 1939
+title Nobody's soldiers
+against es_war
+weight 14
+more 10 beaten:FR
+aim Whoever crosses the border, from whichever side, meets an army.
+text Neutrality that can be defended is another thing than neutrality that is being paid for. It needs works on the Pyrenees, guns at the Strait, and an army half as large and twice as good. London would pay something for it. In history London paid some of the generals.
+text The regime stays, and the Report runs on.
+wanted Count Jordana, General Aranda, General Kindelán, and on the other side Samuel Hoare and Alan Hillgarth, who had the money.
+source WP_ESWW2; memory
+won German staffs have worked out what it would cost to march through Spain, and have put the plan away.
+fails war:ES = Spain is at war.
+step es_wall1
+title Works on the Pyrenees
+days 150
+text From Irún to Port Bou, with cement that was meant for houses. Berlin asks against whom, and is told: against smugglers.
+takes will -2
+gives works FR 650;alarm DE 5;alarm GB -4
+told Spain builds works along the Pyrenees
+step es_wall2
+title Half as large and twice as good
+days 120
+text Sixty divisions become twenty-four, with officers who have been to school and guns that take the same shell.
+takes pace ES -40 for 8
+gives drill 42;staff 84;will 5
+told Spain makes twenty-four whole divisions out of sixty
+step es_wall3
+title Lisbon and London
+days 30
+need war:DE-GB = Britain is at war with Germany
+text Britain has an ally next door, the oldest it has, and he has harbours. A promise of London to defend Spanish soil can be given without a flag being shown.
+soft
+odds 40
+odds +25 beaten:FR = London has lost its last ally on the continent
+odds +15 es_neutral2 = We have signed for trade with London
+odds -20 esnonbelligerent = We have said that we are not quite neutral
+lost London is polite, and says that it has no division to spare for a promise
+gives pledge GB 18;dial route.oil_america 120% for 6;dial route.avgas_america 120% for 6;dial route.gasoil_america 120% for 6;dial route.fueloil_america 120% for 6;dial route.grain_plate 115% for 6;alarm GB -6;alarm DE 5;word GB 8
+told Britain promises to defend Spain if it is attacked
+step es_wall4
+title The same answer to both
+days 14
+text No passage, no bases, no fuel for submarines at night in Vigo. It is written in one letter with two addresses.
+gives will 12;alarm GB -6;alarm DE 6;stake on:ES 10
+told Spain tells Berlin and London that nobody may use its soil
+
+path es_republic
+picture village-pl
+start 1939
+title A republic by treaty
+against es_war es_neutral
+weight 6
+more 12 losing:DE
+more 8 war:DE-GB,!beaten:FR
+aim An end of the dictatorship without a second civil war.
+text The generals who made Franco wanted a king and got a Caudillo. The Republicans who lost are in Mexico, in London and in French camps, and speak ill of one another. London has money and petrol. If these three can agree on one page, nobody has to storm anything: he resigns, or he is made to.
+text If it succeeds the courts martial end, the prisons are opened and those abroad may come home. If it fails, those who signed are shot against a wall that is still marked from the last ones.
+wanted Indalecio Prieto, who asked for a vote under a government of all, and signed for it with the monarchists in 1948; the generals Kindelán, Aranda and Orgaz; London paid some generals from 1940 on, for another purpose.
+source SANJUANDELUZ; BRIBES; WP_ESWW2
+won There has been a vote, and both sides have counted it. Hundreds of thousands come home. The dead of the war and of the years after it are in the Report, with names where there are names.
+fails war:ES,!es_republic4 = Spain is at war, and whoever speaks against the Caudillo is a traitor.
+step es_republic1
+title Generals who read the papers
+days 45
+text The Falange has insulted the army once too often. Kindelán receives at Barcelona, Aranda in Madrid, and each says what he would do if the others did.
+takes will -4
+gives alarm GB -3
+told Spanish generals complain of the Falange, and to one another
+step es_republic2
+title London's petrol
+days 30
+need war:DE-GB = Britain is at war with Germany
+text If tankers sail for one month and stay away for the next, everybody in Madrid knows whom to thank and whom to blame. London does not like to do it, and has done it before.
+gives alarm GB -4;will -2;dial route.oil_america 130% for 6;dial route.avgas_america 130% for 6;dial route.gasoil_america 130% for 6;dial route.fueloil_america 130% for 6
+told London lets it be known what a different Spain could count on
+step es_republic3
+title One page
+days 75
+text A king or a republic is to be decided by a vote and not by a page. The page says three things: no revenge, no courts martial, a vote within a year. Socialists sign it beside men who shot at them.
+soft
+odds 40
+odds +15 losing:DE = Berlin is losing the war
+odds +10 !beaten:FR = France is not beaten
+odds -15 beaten:FR,!losing:DE = German divisions stand on the Bidasoa
+lost Prieto will not sit at one table with Kindelán's friends, and the page comes back unsigned
+gives firm GB 2;staff 104
+told Monarchists and Republicans sign one page
+step es_republic4
+title A morning at El Pardo
+days 3
+text Three captains-general call on him together. They bring a decree for him to sign, and a car.
+odds 45
+odds +20 losing:DE = Berlin is losing the war
+odds +10 !beaten:FR = No German army stands at the border
+odds -15 beaten:FR,!losing:DE = German divisions stand on the Bidasoa
+odds +10 word:GB-ES = London has given its word
+lost One of the three has spoken with the Ministry of the Interior the night before. The others are shot at Carabanchel within the week
+page path.republic
+ends
+record The council of generals ends the courts martial and the executions, and opens the prisons, in which more than two hundred thousand people sat at the beginning of 1940. Those who fled may come home. Who shot whom, in the war and after it, on both sides of the front, is to be written down by judges; the graves are known in most villages. With this month the record of this state ends.
+leader General Alfredo Kindelán, head of a council of generals; a vote is called
+gives anew;alarm GB -12;alarm FR -12;alarm DE 12;alarm IT 8;guard DE 12;will 2;rest esdivision;rest esnonbelligerent
+told General Franco leaves Madrid. A council of generals takes over, ends the courts martial and calls a vote
+step es_republic5
+title The vote
+days 150
+text The first since February 1936. In the villages people ask whether it is true that nobody will look at the paper.
+leader Indalecio Prieto, President of the Council of the Third Republic
+gives will 15;drill -6;staff 88;pace ES -10 for 4
+page path.vote
+told Spain votes, and is a republic again

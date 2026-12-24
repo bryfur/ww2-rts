@@ -1,0 +1,272 @@
+# The long aims of France: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+
+path fr_wall
+picture guns-fr
+title Behind the wall
+history
+weight 70
+aim Nobody comes through, however long it lasts.
+text A nation of forty millions that lost one and a half cannot fight such a war again in the open. Concrete spares men, and time works for those who have the sea and its trade. Whatever happens in the east happens without us.
+wanted Marshal Pétain, General Gamelin, and every Chamber since 1928.
+source memory
+won The wall is as long as the border, and there is something behind it.
+fails beaten:FR = France has laid down its arms.
+step fr_wall1
+act frenchprogramme
+title Fourteen thousand million
+text The largest arms programme the Republic has voted in peace, for four years.
+step fr_wall2
+title Concrete to the sea
+days 240
+text The Line ends where Belgium begins. Trenches, wire and small works from Montmédy to Dunkirk would close the gap. Brussels will ask on which side of the wall it lies.
+takes dial steel.civil 88% for 4;dial floor.tanks 85% for 4
+gives works BE 650;alarm BE 5;stake on:BE -8
+told France digs in along the Belgian border
+step fr_wall3
+title Something behind the wall
+days 120
+text Whoever puts everything into the line has nothing left when it breaks. Twelve divisions come out and learn to move by night and to strike a flank.
+takes staff 104
+gives drill 25;staff 90
+told France trains a reserve behind its line
+step fr_wall4
+title Shells for a long war
+days 90
+text Works for powder and shells in the south, out of reach. For a year there are fewer tanks.
+takes dial floor.tanks 80% for 4;dial steel.tanks 80% for 4
+gives dial floor.ammo 135% for 8;dial steel.ammo 135% for 8;dial invest.powder 180% for 4;will 3
+told France lays in shells for years of war
+step fr_wall5
+act nopeacealone
+title Nobody makes peace alone
+text London and Paris bind each other. From then on it is harder to stop.
+
+path fr_east
+start 1936
+picture march-pl
+title An alliance in the east
+against fr_out
+weight 16
+more 14 fought:sudetenland
+more 8 held:austria,!settled:sudetenland
+aim Whoever attacks one of us has a war on two fronts the same day.
+text France has given its word in Prague, Warsaw, Bucharest and Belgrade, and has a pact with Moscow. None of them trusts the others: Warsaw and Bucharest fear Moscow more than Berlin. This path makes one wall out of five stones, and every stone has to be bought.
+text It can break at each of them, and it has less time than it seems.
+wanted Louis Barthou, murdered at Marseille in 1934 beside the king he had won for it; after him Paul Reynaud, Georges Mandel and Pierre Cot.
+source memory; GAUCHE
+won Berlin has a front in the east and one in the west, whatever it does first.
+fails settled:sudetenland = The border lands of Czechoslovakia have been given away. Nobody in the east builds on us any more.
+fails pactberlin = Moscow has signed with Berlin. There is no second front without it.
+fails beaten:FR = France has laid down its arms.
+step fr_east1
+title Money for Warsaw
+days 60
+text Two thousand million francs, for guns and for works in the triangle between Warsaw and Kraków. In return Marshal Śmigły-Rydz says aloud what the alliance is for. Our own batteries come a year later.
+takes dial floor.guns 86% for 8;dial steel.guns 86% for 8
+gives favour PL 10 paid for its guns;pace PL 22 for 8;alarm PL -5;alarm DE 2
+told France lends Poland the money for its army
+step fr_east2
+title Officers in Prague
+days 45
+need !held:sudetenland
+text General staff to general staff: who marches on which day, and where. A treaty can be read in two ways, a timetable hardly.
+gives word CZ 32 DE;favour CZ 10 written down on which day it marches;alarm CZ -5;alarm DE 4;will 3
+told France and Czechoslovakia set the days on which their armies march
+step fr_east3
+title The Little Entente, once more
+days 45
+text In 1936 Paris offered Belgrade and Bucharest one pact for all cases. They found it too wide. They will look at what we have done for Prague and Warsaw since.
+takes dial floor.guns 88% for 4;dial steel.guns 88% for 4
+soft
+odds 30
+odds +20 held:austria = Vienna has fallen, and the Danube comes next
+odds +15 fr_east2 = Prague has our word, with a date
+odds -25 axis = Belgrade would rather be on good terms with Rome
+odds +10 broken:DE = Berlin has broken its word in Prague
+lost Belgrade and Bucharest find our pact too wide: it would bind them against Germany, and Germany buys their harvest
+gives word RO 22 DE;word YU 18 DE;pledge RO 16 DE;pledge YU 14 DE;alarm IT 3;alarm HU 5;alarm DE 3
+told France and its friends on the Danube sign one treaty of mutual help
+step fr_east4
+title Moscow, in numbers
+days 45
+need chamber = The Chamber has voted the pact with Moscow
+text The French generals do not want these talks, and Moscow knows it. If numbers are laid on the table, Moscow answers with numbers. Warsaw and London will hear of it.
+gives offer alliance 10;alarm SU -6;favour SU 10 talked with its staff in earnest;alarm PL 3;alarm GB 2
+told French and Soviet staffs talk about war, in numbers
+step fr_east5
+title A road for the Red Army
+days 40
+text Without a way through Poland or Romania the strongest ally in the east stands where he is. Warsaw has said no for years. What moves it is fear of Berlin, and what we have done for it.
+soft
+odds 5
+odds +20 broken:DE = Berlin has broken its word in Prague
+odds +20 open:danzig = Danzig is being asked for
+odds +15 fr_east1 = We have paid for Poland's guns
+odds +10 fr_east3 = Bucharest stands with us
+lost Warsaw does not let the Red Army through: it asks who would make it leave again
+gives offer alliance 12;favour SU 10 opened it the road to Germany;alarm SU -4;stake danzig 8
+page path.road
+told Warsaw agrees to a road for the Red Army, on fixed days and lines
+step fr_east6
+title An army that can attack
+days 180
+text All of this is worth as much as our first two weeks. Six armoured divisions under generals who may decide for themselves, and a plan that leads over the Saar and not back from it.
+takes dial steel.civil 86% for 6;staff 104
+gives staff 80;drill 30;will 8;stake danzig 10;stake sudetenland 10;stake on:PL 10;stake on:CZ 10;dial floor.tanks 135% for 8;dial steel.tanks 135% for 8
+told France raises an army that is meant to attack
+
+path fr_union
+picture march-gb
+title One nation with Britain
+against fr_out
+weight 12
+more 18 losing:FR,war:DE-GB
+aim One plan, one purse, one command, and in the end one country.
+text London and Paris prepare one war in two languages. Each step gives up something that a state does not give up in peace: figures, money, command. The last one was written on a Sunday in June 1940, and came some weeks too late.
+wanted Jean Monnet, Charles de Gaulle and Paul Reynaud in June 1940. Before that nobody who governed; Monnet had shared out ships for both countries in the last war.
+source WP_UNION
+won There is one citizenship for eighty millions, one Parliament sits in two cities, and whoever has taken Paris has not beaten this country.
+fails beaten:FR|beaten:GB = One of the two is out of the war.
+step fr_union1
+title Plans on one table
+days 45
+text In April 1936 the staffs met for two days and exchanged figures. Now they draw lines on one map. London has to be asked, and it will want to know what it is bound to.
+ask alliance GB
+gives favour GB 8 laid our plans open;alarm GB -3
+told French and British staffs work on one plan
+step fr_union2
+title An army of theirs with us
+days 60
+need word:GB-FR = London has given us its word
+text Ports, depots, camps and railways for thirty British divisions, built before there are thirty. Whoever has a place kept free for him comes sooner.
+takes dial steel.civil 80% for 4
+gives pace GB 30 for 8;firm GB 6;alarm GB -3
+told France builds camps and depots for a British army
+step fr_union3
+title One purse
+days 60
+text One office buys in America for both, shares out ships and sets one price. Monnet is to lead it. The Bank of France opens its cellars to look at the gold together.
+gives dial abroad.metals 130% for 8;pace FR 8 for 8;pace GB 8 for 8;favour GB 8 put our gold beside its own
+told France and Britain buy and ship together
+step fr_union4
+title No peace alone
+days 14
+need war:FR-DE,war:GB-DE = We are both at war with Germany
+text Each promises to make neither truce nor peace without the other. It is one sentence, and it will be read out on the worst day.
+gives fact nopeacealone;will 6;firm GB 4
+told France and Britain promise each other to make no peace alone
+step fr_union5
+title One command
+days 30
+need war:FR-DE,war:GB-DE = We are both at war with Germany
+text One general for both armies, with one staff and one telephone exchange. In 1918 it took a disaster to get there.
+gives staff 78;firm GB 4;alarm GB -3
+told One general commands the French and British armies
+step fr_union6
+title The Declaration of Union
+days 2
+need war:FR-DE,war:GB-DE = We are both at war with Germany
+text The two governments declare that France and Britain are no longer two nations but one. It has to pass two cabinets in one afternoon. In history ours did not even vote.
+odds 35
+odds +20 fr_union3 = There is one purse already
+odds +20 losing:FR = The front is breaking, and nothing else is left
+odds +10 word:FR-GB = Each has the other's word
+lost The cabinet does not want to become a dominion, and the Declaration of Union is put away without a vote
+gives will 40;word GB 40;firm GB 15
+page path.union
+told France and Britain declare that they are one nation
+
+path fr_out
+start 1936
+picture paris
+title Peace with everybody
+against fr_east fr_union fr_sword
+weight 10
+more 12 held:austria,!settled:sudetenland
+more 10 settled:sudetenland,!war:FR
+aim No war for others. France, its wall and its empire.
+text France withdraws from what it has promised in the east, makes its peace with Berlin and Rome, and counts on being left alone. Whoever was promised something is told by letter.
+text It may well work. Others pay for it, and this page does not hide who.
+wanted Georges Bonnet and Pierre-Étienne Flandin in 1938; Marcel Déat, who asked in May 1939 who wanted to die for Danzig.
+source memory
+won France is at peace. In the east they count the days, and they know whom they had counted on.
+fails war:FR = France is at war.
+step fr_out1
+title Letters to the east
+days 30
+text Prague and Warsaw are told that a treaty of 1925 has to be read in the light of today. It costs four sheets of paper.
+takes will -6
+gives renounce CZ;renounce PL;alarm DE -8;alarm GB 4;alarm RO 4;alarm YU 4;alarm SU 6
+told France withdraws its promises to Prague and Warsaw
+step fr_out2
+title A paper with Berlin
+days 30
+text On 6 December 1938 the two foreign ministers signed that no question of land stands between their countries. This one is a pact.
+ask pact DE
+gives guard DE -8;alarm DE -4;alarm SU 5
+told France and Germany promise not to attack each other
+step fr_out3
+title Something for Rome
+days 45
+text Shares in the railway to Addis Ababa, a free port at Jibuti, seats on the board of the Suez Canal, and the status of the Italians in Tunis. The settlers of Tunis are not asked, and neither are the Tunisians.
+takes will -3;alarm GB 2
+ask pact IT
+gives alarm IT -10;guard IT -5
+told France and Italy settle what lies between them in Africa
+step fr_out4
+title The wall, all the way
+days 200
+text From Dunkirk to Menton. A country that has no friends in the east needs nobody to believe in it but its own soldiers.
+takes dial steel.civil 86% for 4;dial floor.planes 88% for 4
+gives works BE 550;works IT 450;works ES 200;alarm BE 4
+told France closes its borders with works, from the North Sea to the Mediterranean
+step fr_out5
+title What we do not fight for
+days 60
+text The government says in the Chamber for which cases France would go to war: for its own soil, and for that of Belgium. Nobody can say later that it was not clear.
+gives stake danzig -15;stake sudetenland -12;stake on:PL -15;stake on:CZ -15;dial steel.civil 118% for 8;alarm GB 6
+told France says for what it will fight, and for what it will not
+
+path fr_sword
+start 1939
+picture tanks-fr
+title An army that attacks
+against fr_out
+weight 8
+aim Win the war where it is being fought, and not wait until it comes.
+text The German army is in Poland, and the west is held by divisions that have hardly any tanks. Every week that passes brings it back. The path goes against everything this army has been taught, and against most of those who teach.
+wanted Colonel Charles de Gaulle, who asked for such an army in 1934; Paul Reynaud, who brought it before the Chamber in 1935.
+source memory
+won France has an army that can go forward, and generals who may.
+fails beaten:FR = France has laid down its arms.
+step fr_sword1
+start 1939
+title Tanks out of the infantry
+days 45
+text Thirty battalions of tanks are spread over the armies, a company here and there. They come together. The infantry generals protest in writing.
+takes staff 108
+gives drill 18;dial floor.tanks 125% for 8;dial steel.tanks 125% for 8
+told The French army takes its tanks away from the infantry
+step fr_sword2
+start 1939
+title Generals who may decide
+days 60
+text Wireless in every command tank, orders of half a page, and leave for whoever needs longer.
+gives staff 72;drill 10
+told French generals are given wireless sets, and leave to decide
+step fr_sword3
+start 1939
+title Steel first
+days 60
+text Civil trades, the navy's slips and the concrete of the Line give up steel for a year.
+takes dial steel.civil 78% for 4;dial floor.ships 70% for 6
+gives dial floor.tanks 140% for 6;dial steel.tanks 140% for 6;dial floor.guns 120% for 6;dial steel.guns 120% for 6;will 3
+told France gives its steel to tanks and guns
+step fr_sword4
+start 1939
+title With the British at our side
+days 30
+need war:FR-DE,war:GB-DE = We are both at war with Germany
+text London has five divisions here and thirty on paper. A plan for an attack in which each has his place shows what the paper is worth.
+gives pace GB 25 for 6;firm GB 6;staff 94
+told France lays a plan for an attack before London

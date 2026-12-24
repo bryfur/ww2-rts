@@ -1,6 +1,6 @@
 # Something to decide every quarter
 
-Agreed on 22 December 2026. **Built for France, 1936 to 1940; the others not begun.** The texts lie in `data/countries/<ID>/questions.tsv` (quarter, topic, text, choices with what each costs; read by a second person). This page says which of them the game can make true.
+Agreed on 22 December 2026. **Built for all six countries since 24 December 2026** (section 5); the long aims are docs/paths.md. The texts lie in `data/countries/<ID>/questions.tsv` (quarter, topic, text, choices with what each costs; read by a second person). This page says which of them the game can make true.
 
 **The rule.** A question is asked only if **each** of its answers changes something the war is reckoned with, and the paper names that change. What has no effect is not asked.
 
@@ -75,3 +75,16 @@ By my count of the lists above, with all the small things done: France 22 questi
 
 `words.tsv` follows history's days. Until 31 August 1939 that stays, elections and all; the first page says so. From the war on **an office changes hands only for a cause:** a row that begins after 1 September 1939 needs a line in `effects.tsv`'s neighbour `causes.tsv` (`key from needs`), otherwise the one before it stays in office. Churchill: Britain at war and Norway or France attacked, not before
 the day of history less six months. Reynaud: at war half a year. Pétain and everything Vichy: France losing, and an armistice signed. Weygand: France losing. The names are then those of history because nobody else is known to the program; that is said, too.
+
+## 5. All six, 24 December 2026
+
+`effects.tsv` stands for the United Kingdom, the Soviet Union, Italy, Spain (from September 1939) and Germany, whose twenty questions are new, with `sources.tsv`. New words in `effects`: see docs/paths.md.
+
+- **An answer that does nothing but turn dials is on the paper only where the country keeps books.** One that also changes something else is offered everywhere, and the paper names only what it does today (`States::offered`, `Desk::does`).
+- **Acts of their governments** (`data/countries/<ID>/acts.tsv`): `mark` comes by itself, like to every government, and the player is asked: Italy's treaties and its declaration of 1939, Spain's neutrality, demobilisation, Tangier and volunteers, Britain's end of sanctions. `act ID 2` and `act ID 3` in `effects.tsv` are the second and the third answer; a no with a row is a no for good. `own`: only a player takes them up.
+- **Every quarter** (`out/test_states data/states quick`, three worlds each, silent): quarters with nothing to sign, of all: Germany's own papers about steel not counted, France 19 of 70 from 1936 and 6 of 18 from 1939, the United Kingdom 12 of 72 and 3 of 30, the Soviet Union 11 of 72 and 1 of 16, Italy 14 of 72 and 5 of 30, Spain 1 of 30. In each of them a step of a path can be begun.
+
+**Waiting for books** (marked `books` in the column note; they appear by themselves once `economies.tsv` has the country):
+the United Kingdom of 1936: factories, fighters (twice). The Soviet Union: 1937 works, armour; 1938 commissariats, shells; 1940 new tanks, battleships. Italy: who pays for the war, three hundred aircraft, steel, which fighter. Spain: the fleet, wheat, petrol, cotton.
+
+**Not made true, and why:** ships to be laid down and submarines against the Atlantic (navy: the list of ships hangs on no paper); a landing in France; what a bomber with four engines reaches; Asia, Libya and East Africa (beyond the map); orders of battle (he gives them on the map); breakdowns of tanks (the books have no store of spare parts for them).

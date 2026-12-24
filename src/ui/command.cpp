@@ -368,7 +368,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
     const double dist = p.v.camera.dist;
     const int open = openHq(g);
     const auto hand = inHand(g);
-    if (plans_ != 2 && !skies_) drawFronts(p, g);
+    if (plans_ != 2 && !skies_) drawWorks(p, g), drawFronts(p, g);
     if (plans_ != 2 && !skies_) for (auto& q : painted_) drawPainted(p, g, q, false);
     if (dist < 3.4e6 && plans_ != 2 && !skies_) {
         for (size_t h = 0; h < c.hqs.size(); ++h) {

@@ -6,8 +6,6 @@
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
-#include <cstdio>
 
 namespace campaign {
 namespace {
@@ -16,6 +14,7 @@ constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 2.5;
 constexpr double kManned = 100, kEmptyWorks = 0.35;            // strength points round about with which works count whole; and what they are worth with nobody in them
 constexpr int kWide = 5;                                        // squares to either side of the place
 constexpr double kBound = 0.1;                                  // of what he has before somebody else, a day's journey away, is there in time
+constexpr double kDoubt = 0.12;                                 // whoever does not know what stands there reckons with so much more: he keeps more back, and looks first (flies())
 constexpr double kFar = 0.5;                                    // of its own that hold another part of the front can be missed
 constexpr int kStretch = 40;                                    // squares, 320 km: one stretch
 constexpr int kMost = 4;                                        // stretches that a staff looks at, the thinnest places
@@ -61,15 +60,21 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
     auto box = [&](std::vector<uint8_t>& in, int c, int r) { for (int y = std::max(0, g.y(c) - r); y <= std::min(g.h - 1, g.y(c) + r); ++y) std::fill_n(in.begin() + long(y * g.w + std::max(0, g.x(c) - r)), size_t(std::min(g.w - 1, g.x(c) + r) - std::max(0, g.x(c) - r) + 1), uint8_t(1)); };
     const double sees = cabinets && cabinets.power[n] >= 0 ? double(cabinets.data->powers[size_t(cabinets.power[n])].sees) / 100 : 1.0;      // how its staff reckons others
     std::vector<uint8_t> near(g.size()), at_(g.size());
-    std::vector<float> stand(g.size()), bare(g.size());
+    std::vector<float> stand(g.size()), bare(g.size()), guess(g.size());        // guess: of `stand`, what nobody has looked at these days
     for (const Unit& u : units) if (!u.gone_()) {
         if (u.nation == n && fights(u) && !at_[size_t(u.cell)]) at_[size_t(u.cell)] = 1, box(near, u.cell, kNear);
-        if (!enemies(n, u.nation) || !u.inField() || u.state == State::Mobilising || types[size_t(u.type)].local) continue;
-        const double b = double(power(u, false)) / whole(u) * sees;
-        stand[size_t(u.cell)] += float(b * double(shield(u))), bare[size_t(u.cell)] += float(1.2 * b);
+    }
+    // Of the enemy what its reports say, and what must be somewhere besides: belief.cpp.
+    const std::vector<Seen> foes = believed(n, true);
+    std::vector<uint64_t> friends_(kNations);
+    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) for (int k : at_war_) if (friends(uint8_t(o), uint8_t(k))) friends_[size_t(o)] |= 1ull << k;
+    for (auto& q : foes) if (friends_[q.nation] && q.strength > 0) {
+        const double b = q.strength * sees / 10;
+        stand[size_t(q.cell)] += float(b * bulwark(q.nation, q.cell, trenches(q))), bare[size_t(q.cell)] += float(1.2 * b);
+        if (q.unit < 0 || q.age > 72) guess[size_t(q.cell)] += float(b * bulwark(q.nation, q.cell, trenches(q)));
     }
     // Every square of his that touches one of ours, and what stands round it.
-    struct Place { int cell, from; double holds, leaves; bool wet; int works; double bad = 0; };      // bad: in the desert, as if so many more stood there where hardly a road leads on
+    struct Place { int cell, from; double holds, leaves; bool wet; int works; double unseen = 0, bad = 0; };      // bad: in the desert, as if so many more stood there where hardly a road leads on
     std::vector<Place> line;
     std::vector<uint8_t> fronts(g.size());                      // near any front of the two sides
     std::vector<int32_t> edge;
@@ -93,14 +98,14 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
             if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             const int q = qy * g.w + qx;
             if (!g.land[size_t(q)] || !enemies(n, owner[size_t(q)])) continue;
-            p.holds += double(stand[size_t(q)]), p.leaves += double(bare[size_t(q)]);
+            p.holds += double(stand[size_t(q)]), p.leaves += double(bare[size_t(q)]), p.unseen += double(guess[size_t(q)]);
             if (std::max(std::abs(x), std::abs(y)) <= 2 && !friends(n, law[size_t(q)])) p.works = std::max(p.works, fort(q));        // those he has taken look the other way
         }
+        p.unseen = p.holds > 0 ? p.unseen / p.holds : 1;
         p.holds = (p.holds + kWorks * p.works * (kEmptyWorks + (1 - kEmptyWorks) * std::min(1.0, p.holds / kManned))) * (dry ? 1 : kWater);
         if (g.south() && g.desert[size_t(c)]) p.bad = g.lorries[size_t(c)] >= 300 ? 0 : g.lorries[size_t(c)] >= 100 ? 100 : 1000;
         line.push_back(p);
     }
-    if (std::getenv("WW2_STRETCH")) printf("DEBUG %s: edge %zu, line %zu\n", nations[n].name.c_str(), edge.size(), line.size());
     for (int c : edge) if (!fronts[size_t(c)] || g.x(c) % 4 == 0 || g.y(c) % 4 == 0) box(fronts, c, kNear);
     std::stable_sort(line.begin(), line.end(), [](auto& a, auto& b) { return a.holds + a.bad < b.holds + b.bad; });
     std::vector<Place> places;
@@ -122,7 +127,7 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
         for (const Unit& u : units) if (!u.gone_()) {
             const Type& t = types[size_t(u.type)];
             const double w = potential(u);
-            if (t.local || (t.kind == Type::Fortress && !enemies(n, u.nation))) continue;
+            if (t.local || t.kind == Type::Fortress) continue;
             const bool field = u.inField() && u.state != State::Mobilising;
             if (with >> u.nation & 1) {
                 if (field || u.ready <= hour + 30 * 24) soon += w;
@@ -133,15 +138,16 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
                 const double far = g.apart(u.cell, p.cell) > kStretch && fronts[size_t(u.cell)] ? kFar : 1;
                 own += far * double(power(u, true)) / whole(u), full += w, fit += double(power(alone, true)), spent += double(u.spent) * w;
                 if (g.apart(u.cell, p.cell) <= kStretch && big(u)) ++s.divisions;
-            } else if (enemies(n, u.nation)) {
-                if (t.kind != Type::Fortress) { if (field || u.ready <= hour + 30 * 24) theirSoon += w; if (field || u.ready <= hour + 150 * 24) theirThen += w; }
-                if (!field) continue;
-                const double b = double(power(u, false)) / whole(u) * sees;
-                if (u.nation != s.foe && !friends(s.foe, u.nation)) { if (!s.sand || g.desert[size_t(u.cell)]) other += b; continue; }        // whoever stands in Europe is not fought by those in Africa
-                (his[size_t(u.cell)] && !(g.apart(u.cell, p.cell) > kStretch && fronts[size_t(u.cell)]) ? free : tied_) += 1.2 * b;
-                if (g.apart(u.cell, p.cell) <= 2 * kWide) dug += double(u.dug) * b, all += b;
-                if (near[size_t(u.cell)] && u.cohesion > kFresh && u.hq >= 0) if (const int a = ends(u.hq); a >= 0 && hqs[size_t(a)].stance == Stance::Attack) storm += b;
             }
+        }
+        for (int o = 1; o < kNations; ++o) if (friends_[size_t(o)]) theirSoon += force_(n, uint8_t(o)).soon / 10.0, theirThen += force_(n, uint8_t(o)).later / 10.0;
+        for (auto& q : foes) if (friends_[q.nation] && q.strength > 0) {
+            const double b = q.strength * sees / 10;
+            if (q.nation != s.foe && !friends(s.foe, q.nation)) { if (!s.sand || g.desert[size_t(q.cell)]) other += b; continue; }       // whoever stands in Europe is not fought by those in Africa
+            (his[size_t(q.cell)] && !(g.apart(q.cell, p.cell) > kStretch && fronts[size_t(q.cell)]) ? free : tied_) += 1.2 * b;
+            if (g.apart(q.cell, p.cell) <= 2 * kWide) dug += double(trenches(q)) * b, all += b;
+            // Whoever stands before our own men and has been seen today: whether he comes on, they know.
+            if (q.unit >= 0 && q.age <= 24 && near[size_t(q.cell)]) if (const Unit& u = units[size_t(q.unit)]; u.cohesion > kFresh && u.hq >= 0) if (const int a = ends(u.hq); a >= 0 && hqs[size_t(a)].stance == Stance::Attack) storm += b;
         }
         own -= std::max(0.0, other / 2 - there);                // who still has to be sent against another
         if (s.sand) {                                           // in the desert so many go as can live beyond the frontier while they fight, with what they take along: more would starve
@@ -151,13 +157,13 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
             own *= std::min(1.0, kStocks * double(l.tons) / std::max(1.0, double(eat)));
             s.fed = int16_t(std::min(1000, 1000 * l.tons / std::max(1, l.want)));
         }
-            if (std::getenv("WW2_STRETCH")) printf("DEBUG %s at %d: own %.1f divisions %d fed %d\n", nations[n].name.c_str(), p.cell, own, s.divisions, s.fed);
-            if (own <= 0 || s.divisions < 1) continue;
+        if (own <= 0 || s.divisions < 1) continue;
         int len = 0, divisions = 0;
         for (auto& q : line) len += g.apart(q.cell, p.cell) <= kStretch / 2;
         for (auto& u : units) divisions += (with >> u.nation & 1) && fights(u) && big(u) && ours[size_t(u.cell)];
         own *= std::min(1.0, kRoom * std::max(8, len) / std::max(1, divisions));
-        const double local = kHere * p.holds, meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
+        s.doubt = int16_t(std::lround(1000 * p.unseen));
+        const double local = kHere * p.holds * (1 + kDoubt * p.unseen), meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
         auto odds = [&](double m) { return int(std::lround(std::clamp(100 * std::log2(kMass * own / std::max(1.0, m)), -900.0, 900.0))); };
         s.odds = int16_t(odds(meets)), s.window = int16_t(s.odds - odds(back)), s.own = int32_t(kMass * own), s.meets = int32_t(meets);
         s.ready = int16_t(std::lround(1000 * std::min(1.0, fit / std::max(1.0, full))));
@@ -235,6 +241,7 @@ std::string Campaign::because(const Push& p, bool attacks) const {
         add(p.p.time, "it grows stronger by waiting");
         if (!p.strips.empty()) add(p.p.bare, "it would strip " + p.strips);
         if (p.p.around) add(400, "it sees a better way");
+        if (p.s.doubt >= 600) add(35, "nobody has looked closely at what stands there");
         if (l.empty()) add(30, "it would rather wait");
     }
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.first > b.first; });
@@ -259,6 +266,7 @@ bool Campaign::set(const Push& p, int32_t when, uint64_t with, bool onlyWith) {
     r.hour = when;
     if (invaded(n, p.s.foe) || !gatherHere(r, p.s.settled)) return false;
     resolves.push_back(r);
+    if (p.s.settled) hides(n, p.s.foe, p.s.place);
     if (player && n != player && friends(player, n) && enemies(player, p.s.foe) && !nations[player].fallen) {
         int ours = 0;
         for (auto& u : units) ours += u.nation == player && u.inField() && big(u) && u.state != State::Mobilising && ground->apart(u.cell, p.s.place) <= kStretch / 2;
@@ -292,7 +300,7 @@ bool Campaign::gatherHere(Resolve& r, bool settled) {
     Deployment d;
     d.hour = r.hour, d.nation = n, d.against = r.against;
     double own = 0, need = 0;
-    for (auto& u : units) if (u.inField() && enemies(n, u.nation) && g.apart(u.cell, r.place) <= kStretch / 2) need += 1.5 * double(power(u, false) * shield(u));
+    for (auto& q : believed(n, true)) if (enemies(n, q.nation) && g.apart(q.cell, r.place) <= kStretch / 2) need += 0.15 * q.strength * bulwark(q.nation, q.cell, trenches(q));
     int rides = 0;
     std::map<int, int32_t> gone;
     std::vector<int> taken(border.size());
@@ -424,7 +432,7 @@ bool Campaign::stopsNow(Resolve& r, bool today, std::string& why) {
         for (int y = std::max(0, ground->y(u.cell) - 8); y <= std::min(ground->h - 1, ground->y(u.cell) + 8); ++y) for (int x = std::max(0, ground->x(u.cell) - 8); x <= std::min(ground->w - 1, ground->x(u.cell) + 8); ++x) there[size_t(y * ground->w + x)] = 1;
     }
     if (own <= 0) return false;                                 // resolved() sees that nobody attacks
-    for (const Unit& u : units) if (u.inField() && enemies(n, u.nation) && u.state != State::Mobilising && there[size_t(u.cell)]) foe += double(power(u, false));
+    for (auto& q : believed(n, true)) if (enemies(n, q.nation) && there[size_t(q.cell)]) foe += q.strength / 10.0;
     for (const Unit& u : units) if (u.inField() && u.nation != n && friends(n, u.nation) && u.state != State::Mobilising && there[size_t(u.cell)]) beside_ += double(power(u, true));
     const bool weak = own + beside_ < kStops * foe, empty = own < kEmpty * full;
     r.weak = int16_t(weak || empty ? r.weak + 1 : 0);

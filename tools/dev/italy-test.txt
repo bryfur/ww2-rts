@@ -1,0 +1,48 @@
+# start: --front
+# Italy of 1936 with its own books, while its army is in Ethiopia. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:IT
+click @choose:begin
+expect begins as Italy, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 800:00
+try @decide:later
+go
+until 800:00
+key space
+until 800:00
+try @decide:later
+try @read:away
+wait 0.3
+key e
+wait 0.6
+shot italya
+click @eco:manpower
+wait 0.4
+shot italyb
+click @eco:equipment
+wait 0.4
+shot italyc
+click @eco:supplies
+wait 0.4
+shot italyd
+click @more:trade:coal_ruhr_sea
+wait 0.6
+click @eco:overview
+go
+until 920:00
+wait 0.8
+shot italyf
+click @build:books
+wait 0.8
+expect books of Italy
+shot italye

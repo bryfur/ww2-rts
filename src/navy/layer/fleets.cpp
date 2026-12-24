@@ -82,6 +82,11 @@ std::vector<FleetRow> fleetRows(const Game& g) {
     return out;
 }
 
+// Of so many minefields so many are magnetic, against which there is no sweep before the fourth month.
+static std::string magnetic(int fields, int of) {
+    if (!of) return "";
+    return (of < fields ? " " + big(count(of)) + (of == 1 ? " is" : " are") : fields == 1 ? std::string(" It is") : std::string(" They are")) + " magnetic: nobody can sweep that yet, and ships are led round " + (of == 1 ? "it." : "them.");
+}
 std::vector<std::string> fleetAccount(const Game& g, int fleet) {
     std::vector<std::string> out;
     const Navy& n = g.war->sea;
@@ -94,6 +99,11 @@ std::vector<std::string> fleetAccount(const Game& g, int fleet) {
     if (c.merchants) t += (t.empty() ? "" : ", ") + count(c.merchants) + (c.merchants == 1 ? " merchant ship of " : " merchant ships of ") + num(c.tons / 100 * 100) + " tons sunk or taken";
     add(c.warships, "a warship sunk", "warships sunk"), add(c.mines, "a mine laid", "mines laid"), add(c.swept, "a mine swept", "mines swept"), add(c.lost, "a ship of ours lost", "ships of ours lost");
     const calendar::Date d = calendar::dateOf(f.since / 24);
+    if (f.order.what == Charge::Sweep && !c.swept) {            // why there is nothing to tell
+        int fields = 0, of = 0;
+        for (auto& m : n.mines) if (m.left > 0 && (m.known >> g.nation & 1) && g.war->enemies(g.nation, m.nation) && f.order.where.has(m.a)) ++fields, of += n.unswept(m);
+        if (of) t = count(fields) + (fields == 1 ? " minefield is" : " minefields are") + " known." + magnetic(fields, of), t.pop_back();
+    }
     out.push_back("Since " + std::to_string(d.day) + " " + calendar::monthName(d.month) + ": " + (t.empty() ? g.war->war(g.nation) ? "nothing to report yet" : "waiting for the war" : t) + ".");
     return out;
 }
@@ -113,9 +123,9 @@ std::string fleetMeans(const Game& g, const Standing& o, const Navy::Estimate& e
     if (e.other) t += " " + big(count(e.other)) + (e.other == 1 ? " squadron stays with its staff." : " squadrons stay with their staffs.");
     if (o.what == Charge::Threat) return t + " As long as they are whole, the enemy has to keep as many against them.";
     const bool guards = o.what == Charge::Convoys || o.what == Charge::Hunters || o.what == Charge::Sweep;
-    if (guards || o.what == Charge::Blockade || o.what == Charge::Raid || o.what == Charge::Lay) t += e.ships ? " " + num(e.ships) + (guards ? " ships of our side" : " ships for the enemy") + " pass there in a month." : guards ? " Hardly a ship of ours passes there." : " Hardly a ship passes there for the enemy.";
+    if (guards || o.what == Charge::Blockade || o.what == Charge::Raid || o.what == Charge::Lay) t += e.ships ? " " + num(e.ships) + (guards ? " ships of our side" : " ships for the enemy") + " pass there in a month." : guards ? " Hardly a ship of ours passes there." : e.any > 20 ? " " + num(e.any) + " ships pass there in a month, none of them the enemy's" + (g.war->war(g.nation) ? "." : " as yet.") : " Hardly a ship passes there.";
     if (guards && e.boats) t += " " + big(count(e.boats)) + (e.boats == 1 ? " submarine has" : " submarines have") + " been reported there this week.";
-    if (o.what == Charge::Sweep) t += e.fields ? " " + big(count(e.fields)) + (e.fields == 1 ? " minefield is known." : " minefields are known.") : " No minefield is known there; they look for some.";
+    if (o.what == Charge::Sweep) t += e.fields ? " " + big(count(e.fields)) + (e.fields == 1 ? " minefield is known." : " minefields are known.") + magnetic(e.fields, e.magnetic) : " No minefield is known there; they look for some.";
     if (o.what == Charge::Battle || o.what == Charge::Blockade || o.what == Charge::Landing) {
         if (e.theirs < 5) t += " No enemy warship is known there.";
         else { const double k = e.ours / e.theirs; t += k > 3 ? " We are far stronger than what is known there." : k > 1.3 ? " We are stronger than what is known there." : k > 0.75 ? " The enemy is about as strong there." : " The enemy is stronger there.", bad = k < 0.75 && o.risk != Risk::Any; }
@@ -139,7 +149,7 @@ std::vector<FleetIdea> fleetIdeas(const Game& g) {
         case Charge::Hunters: i.why = big(count(a.boats)) + (a.boats == 1 ? " submarine has" : " submarines have") + " been reported " + sea + " this week. " + unguarded; break;
         case Charge::Convoys: i.why = num((a.ships + 5) / 10 * 10) + " merchant ships of our side pass " + sea.substr(sea.find(' ') + 1) + " in a month. " + (war ? unguarded : "Nobody is told off to guard them if war comes."); break;
         case Charge::Sweep: i.why = big(count(a.fields)) + (a.fields == 1 ? " minefield lies" : " minefields lie") + " on our lanes " + sea + "."; break;
-        case Charge::Raid: case Charge::Blockade: i.why = num((a.ships + 5) / 10 * 10) + " ships a month sail for the enemy " + sea + ". Nothing of ours stands in their way."; break;
+        case Charge::Raid: case Charge::Blockade: case Charge::Lay: i.why = num((a.ships + 5) / 10 * 10) + " ships a month sail for the enemy " + sea + ". Nothing of ours stands in their way."; break;
         default: i.why = "";
         }
         i.what = who + ": " + fleetSentence(a.order);
@@ -173,7 +183,7 @@ std::vector<SeaLane> seaLanes(const Game& g) {
         l.ours = a == g.nation || b == g.nation || r.nations[0] == g.nation || r.nations[1] == g.nation, l.theirs = g.war->against(g.nation, a) || g.war->against(g.nation, b);
         l.tons = year / 12, l.share = std::max(0, n.flow(r.id)), l.arrives = l.tons * l.share / 1000;
         const Traffic& t = n.traffic[k];
-        l.why = l.share >= 950 ? "" : Stop(t.why) == Stop::None ? "ships sunk" : Stop(t.why) == Stop::Danger ? "ships wait in harbour: too dangerous" : navy::words(Stop(t.why));
+        l.why = l.share >= 950 ? "" : Stop(t.why) == Stop::None ? "ships sunk" : Stop(t.why) == Stop::Danger ? "ships stay in port: danger" : navy::words(Stop(t.why));
         out.push_back(std::move(l));
     }
     return out;
@@ -264,7 +274,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
         // What is seen, blow by blow. Hits on one ship within a few minutes are one line.
         auto name = [&](int ship) { return n.ships[size_t(ship)].name; };
         auto stamp = [&](int second) { char b[24]; std::snprintf(b, sizeof b, "%02d:%02d", n.hour % 24, second / 60); return std::string(b) + "  "; };
-        if (!air) f.told.push_back(stamp(c.from) + (f.his.who + (f.his.fit > 1 || f.his.who.find(',') != std::string::npos ? " come" : " comes") + " in sight " + f.place));
+        if (!air) f.told.push_back(stamp(c.from) + (f.his.who + (f.his.who.find(',') != std::string::npos ? " come" : " comes") + " in sight " + f.place));
         std::map<int, std::pair<int, size_t>> last;             // [ship]: second of its last line, and which
         std::map<int, int> hits;
         for (auto& b : n.blows) if (b.second >= c.from && b.second <= std::min(now, c.until + 120.0) && b.ship >= 0 && (mine.count(b.ship) || foes.count(b.ship))) {

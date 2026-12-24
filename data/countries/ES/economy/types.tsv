@@ -1,0 +1,8 @@
+# Kinds of division as the works see them: men and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).
+id	name	men	horses	weeks	equipment	start	division	service	becomes	turns	offer	since	source	note
+infantry	Infantry division	12000	3000	16	rifle=9000 mg=320 mortar=50 at_gun=12 field_gun=36 heavy_howitzer=8 truck=55 tractor=5	23	1	army			infantry		OOB	
+cavalry	Cavalry division	6000	4500	20	rifle=3800 mg=160 mortar=12 at_gun=6 field_gun=12 light_tank=16 carrier=20 truck=75 tractor=5	1	1	army		tanks	infantry		OOB	
+garrison	Island garrison	12500	1000	14	rifle=9500 mg=300 mortar=40 at_gun=6 field_gun=20 heavy_howitzer=4 truck=75 tractor=5	1	1	army					OOB	
+tanks	Tank brigade	3500	0	24	rifle=1500 mg=140 at_gun=12 field_gun=8 light_tank=120 carrier=30 truck=320 tractor=15	0	1	army			armoured		OOB	Four regiments of what the war had left; ours
+corps	Artillery of the corps and the coast	6000	1500	14	rifle=4000 mg=80 field_gun=20 heavy_howitzer=30 truck=80 tractor=22	10	0	army					OOB	Ours
+flak	Anti-aircraft regiments	3000	0	14	rifle=2000 mg=60 flak_heavy=50 flak_light=26 truck=60	4	0	army					OOB	Ours

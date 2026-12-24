@@ -18,6 +18,7 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
 }
 
 void Campaign::begin() {
+    std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100));
     raiseWorks();
     rights();
     known.resize(kNations);
@@ -39,8 +40,17 @@ void Campaign::begin() {
     if (home) muster(home);
     for (auto& k : lands) muster(k);
     record(), record();
-    if (player) for (int n = 1; n < kNations; ++n) if (!nations[size_t(n)].name.empty() && !friends(player, uint8_t(n))) peacetime(player, uint8_t(n));
+    if (reports) for (int by = 1; by < kNations; ++by) if (pictures(uint8_t(by))) for (int n = 1; n < kNations; ++n) if (n != by && !nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));
+    if (reports) rims(), reckon();
     sail(true);
+}
+
+const std::string& adjectiveOf(const std::string& country) {
+    static const std::map<std::string, std::string> all = {{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"},
+        {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
+        {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Lithuania", "Lithuanian"}, {"Albania", "Albanian"}, {"Ireland", "Irish"}};
+    const auto it = all.find(country);
+    return it == all.end() ? country : it->second;
 }
 
 Event& Campaign::say(Event::What what, uint8_t nation, int cell, int weight, std::string text, bool secret) {
@@ -142,6 +152,8 @@ void Campaign::step() {
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
+    if (reports && (hour % 24 == 5 || estimates.empty())) reckon();
+    if (reports) watchBorders(), service();
     if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
@@ -180,6 +192,7 @@ void Campaign::step() {
     if (hour % 24 == 0) raiseWorks();                           // where the day turns, so that a war read from a file at any hour has the same
     sail();
     record();
+    if (reports) rims();
 }
 
 // ---- Holding ground -------------------------------------------------------------------------------------------
@@ -423,11 +436,11 @@ void Campaign::rest() {
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;
-        if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
+        if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends"), affairs ? goAbroad(uint8_t(n), true) : void();
     }
     // Whoever comes out of a battle after his country's armistice goes home like the others: there is nobody left to take him.
-    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !nations[u.nation].foes) disband(u), put(int(&u - units.data()), -1);
-    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
+    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !nations[u.nation].foes && !truce(u.nation)) disband(u), put(int(&u - units.data()), -1);
+    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !truce(u.nation) && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
 }
 
 void Campaign::rearGoes(uint8_t who, int men, bool interned) {

@@ -1,0 +1,48 @@
+# start: --front
+# The Soviet Union of 1936 with its own books: pages, words and money are its own. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:SU
+click @choose:begin
+expect begins as Soviet Union, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 800:00
+try @decide:later
+go
+until 800:00
+key space
+until 800:00
+try @decide:later
+try @read:away
+wait 0.3
+key e
+wait 0.6
+shot sovieta
+click @eco:manpower
+wait 0.4
+shot sovietb
+click @eco:equipment
+wait 0.4
+shot sovietc
+click @eco:supplies
+wait 0.4
+shot sovietd
+click @more:trade:trucks_out
+wait 0.6
+click @eco:overview
+go
+until 920:00
+wait 0.8
+shot sovietf
+click @build:books
+wait 0.8
+expect books of the Soviet Union
+shot soviete

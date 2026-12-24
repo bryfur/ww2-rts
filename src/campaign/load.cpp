@@ -598,6 +598,14 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         k.data = states_;
+        // Who lives where, and what was wanted: for the table at which wars end.
+        auto accords = std::make_shared<peace::Data>();
+        if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) notes.push_back("no peace table: " + worse);
+        else if (!world.areas.empty()) {
+            c.affairs.data = accords;
+            for (auto& a : world.areas) c.affairs.land.push_back(int16_t(accords->land(a.name)));
+            c.affairs.was = world.ownersOn(0);
+        }
         std::erase_if(c.timeline, [&](const Turn& t) { return t.hour >= at.day * 24 + 24 && t.condition.rfind("Date", 0) != 0; });
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });
@@ -732,6 +740,20 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
+    // How well everybody finds out about everybody: data/intelligence. Without it all services are alike, and nobody has agents.
+    if (const std::string folder = f.own + "/../intelligence"; std::filesystem::exists(folder + "/services.tsv")) {
+        auto d = std::make_shared<Intelligence>();
+        if (Table t; t.read(folder + "/services.tsv")) for (auto& r : t.rows) {
+            Bureau b;
+            b.id = t.text(r, "id"), b.name = t.text(r, "name"), b.police = t.text(r, "police"), b.truth = t.text(r, "truth"), b.reason = t.text(r, "reason");
+            b.craft = int16_t(std::clamp(t.number(r, "craft", 100), 30.0, 200.0)), b.guard = int16_t(std::clamp(t.number(r, "guard", 100), 30.0, 300.0)), b.listens = int16_t(std::clamp(t.number(r, "listens", 100), 0.0, 300.0)), b.ruses = int16_t(std::clamp(t.number(r, "ruses", 0), 0.0, 100.0)), b.agents = int16_t(std::clamp(t.number(r, "agents", 1), 0.0, 9.0));
+            d->bureaus.push_back(std::move(b));
+        }
+        auto day = [](const std::string& s) { int y = 0, m = 0, k = 0; return std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &k) == 3 ? calendar::dayOf(y, m, k) : 0; };
+        if (Table t; t.read(folder + "/codes.tsv")) for (auto& r : t.rows) d->codes.push_back({t.text(r, "by"), t.text(r, "of"), t.text(r, "name"), t.text(r, "text"), t.text(r, "source"), day(t.text(r, "from")), day(t.text(r, "until")), int16_t(std::clamp(t.number(r, "reads", 0), 0.0, 900.0))});
+        if (Table t; t.read(folder + "/names.tsv")) for (auto& r : t.rows) d->names.push_back({t.text(r, "of"), t.text(r, "name")});
+        c.services = std::move(d);
+    } else notes.push_back("no data/intelligence");
     // Laboratories and doctrine: data/research. Without them everybody has what he had in history, on the day he had it.
     if (const std::string folder = f.own + "/../research"; !std::getenv("WW2_NO_RESEARCH") && std::filesystem::exists(folder + "/history.tsv")) {
         auto d = std::make_shared<research::Data>();
@@ -744,6 +766,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         }
     }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
+    c.reports = !std::getenv("WW2_NO_REPORTS");
     c.begin();
     if (c.lab) c.study();                                       // the first morning: who is whose friend
     return true;

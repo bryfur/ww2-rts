@@ -1,0 +1,46 @@
+# Models that the Soviet Union can build. Columns as in data/nation/designs.tsv. Written by tools/nation/country_SU.py. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on the first day.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+mosin	Mosin-Nagant 1891/30	rifle	guns	1930-01	60	21	0	0	0	0	1800000	1500000	ours	7.7 million in June 1941 (KRIVOSHEEV), less what was made since; the Tokarev among them
+dp27	Degtyaryov and Maxim machine guns	mg	guns	1930-01	400	105	0	0	0	0	30000	60000	ours	249,000 in June 1941 (KRIVOSHEEV)
+mortar82	50, 82 and 120 mm mortars	mortar	guns	1936-06	330	110	0	0	0	0	0	0	ours	Most of those of 1940 are of 50 mm
+polkovaya	76 mm regimental gun	infantry_gun	guns	1928-01	7000	3200	0	0	0	0	400	2200	ours	
+at45	45 mm anti-tank gun	at_gun	guns	1932-01	6000	2300	0	0	0	0	200	1600	GAU77	held.guns.antitank in accounts_more.tsv
+f22	76 mm divisional gun	field_gun	guns	1931-01	16000	9800	0	0	0	0	4200	3800	ours	Guns of 1902 with a longer barrel, the F-22 of 1936 and the USV of 1939 in one
+m30	122 mm howitzer	heavy_howitzer	guns	1931-01	30000	19000	0	0	0	0	1800	2600	ours	Those of 1910 and 1909 with new carriages, and the M-30 of 1938
+ml20	152 mm howitzers and guns	heavy_howitzer	guns	1932-01	60000	42000	0	0	0	0	700	1300	ours	
+b4	203 mm howitzer and other heavy guns	siege_gun	guns	1932-01	160000	110000	0	0	0	0	60	300	ours	
+k61	37 mm anti-aircraft gun	flak_light	guns	1939-10	22000	8400	0	0	0	0	0	0	ours	
+k3	76 and 85 mm anti-aircraft gun	flak_heavy	guns	1931-01	36000	25000	0	0	0	0	50	750	ours	held.guns.antiaircraft in accounts_more.tsv
+t26	T-26	light_tank	tanks	1932-01	48000	14500	0	60	0	0	900	4300	TANKS13	How the 13,339 tanks of 1936 and the 21,110 of 1939 (MELT) divide is ours
+t38	T-37, T-38 and T-40, amphibious	light_tank	tanks	1933-01	18000	5000	0	40	0	0	200	1700	ours	With the tankettes that still run
+t60	T-60	light_tank	tanks	1941-08	26000	8300	0	50	0	200	0	0	ours	
+bt7	BT-5 and BT-7	medium_tank	tanks	1932-01	70000	20500	0	160	0	0	400	3600	TANKS13	Light by weight; the books of the army count it with the medium ones, and so do we
+t34	T-34	medium_tank	tanks	1940-06	100000	39000	0	260	0	250	0	0	HARRISON_D	
+valentine	Valentine and Matilda	support_tank	tanks	1941-09	140000	40000	0	60	0	0	0	0	HILL_LL	Sent by Britain: not made here
+t28	T-28 and T-35	support_tank	tanks	1933-01	145000	41000	0	200	0	0	10	210	ours	
+kv1	KV	heavy_tank	tanks	1940-02	170000	68000	0	300	0	150	0	0	HARRISON_D	
+ba10	BA-10 armoured cars and Komsomolets carriers	carrier	tanks	1935-01	16500	5600	0	220	0	0	50	450	ours	The small armoured tractors of the anti-tank guns among them
+stz5	Artillery tractors	tractor	trucks	1933-01	14000	8000	0	40	0	0	500	5000	ours	Most are farm tractors
+zis5	GAZ-AA and ZIS-5 lorries	truck	trucks	1932-01	4600	3300	0	110	0	0	4000	26000	ARMFORC	35,300 vehicles of the army in 1936; those of September 1939 ours
+i16	I-15 and I-16	fighter	planes	1934-01	52000	4200	900	45	0	0	150	1450	ours	Of 5,000 combat aircraft in 1936 and 8,900 in 1939 (accounts_more.tsv)
+i153	I-153	fighter	planes	1939-06	55000	4400	1000	45	0	200	0	0	ours	
+yak1	Yak-1, LaGG-3 and MiG-3	fighter	planes	1940-10	78000	6500	1300	60	0	250	0	0	HARRISON_D	Three models of one year in one row
+sb	SB	bomber	planes	1936-01	135000	9500	5600	110	0	300	0	0	ours	
+db3	DB-3 and TB-3	bomber	planes	1933-01	240000	16500	9500	180	0	200	40	760	ours	The TB-3 of four engines until 1937, the DB-3 since
+pe2	Pe-2	bomber	planes	1941-01	165000	12000	7000	130	0	150	0	0	ours	
+il2	Il-2 and Su-2	dive_bomber	planes	1941-01	95000	9500	2300	80	0	150	0	0	ours	
+hurricane	Hurricane and P-40	fighter	planes	1941-09	90000	7800	3000	60	0	0	0	0	HILL_LL	Sent by Britain and America: not made here
+ps84	Transports	transport_plane	planes	1934-01	130000	10000	5500	120	0	0	0	100	ours	
+r5	R-5, R-Z and trainers	other_plane	planes	1930-01	26000	2300	500	25	0	0	600	5200	ours	Reconnaissance aircraft and trainers in one
+shchuka	Submarine	submarine	ships	1933-01	3600000	1500000	6000	1800	13	0	0	80	MELT	Price ours
+esminets	Warships and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	26	ours	A destroyer's price, as in Germany; the battleships on the slips and river ships in the same measure
+loco	Locomotive	locomotive	rail	1930-01	170000	130000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6000	9500	0	0	0	0	0	0	borrowed	Of two axles
+zis2	57 mm anti-tank gun	at_gun	guns	1941-06	13000	5400	0	0	0	100	0	0	ours	
+bs3	100 mm anti-tank gun	at_gun	guns	1944-05	30000	14500	0	0	0	100	0	0	ours	
+t34_85	T-34 with the 85 mm gun	medium_tank	tanks	1944-02	112000	42000	0	260	0	200	0	0	ours	
+is2	IS-2	heavy_tank	tanks	1944-01	210000	72000	0	300	0	200	0	0	ours	
+su76	SU-76 and SU-122	assault_gun	tanks	1942-12	62000	22000	0	120	0	200	0	0	ours	
+su85	SU-85	tank_hunter	tanks	1943-08	105000	39000	0	260	0	200	0	0	ours	
+la5	La-5	fighter	planes	1942-10	82000	6800	1200	60	0	300	0	0	ours	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods, machines for the works among them

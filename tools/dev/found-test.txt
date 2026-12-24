@@ -1,0 +1,24 @@
+# start: WW2_LED=1 WW2_FOUND=Poland:Germany:400 --front
+# A land is free again (docs/peace.md): what those who came found there, out of the record: words alone, with their sources; and the front pages of what comes after a war. WW2_FOUND lays the paper there as
+# if the one had been held by the other for so many days. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 130:00 later
+wait 0.5
+meet @read:on
+expect found there: [0-9]+ lines
+wait 0.4
+shot found1
+click @read:on
+wait 0.3
+shot found2

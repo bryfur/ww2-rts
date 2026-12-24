@@ -82,8 +82,8 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     // Which of them will be gone first: what is used and neither made nor bought comes out of the store, and is missing if the store will not last the year.
     int worst = -1, first = 1 << 30;
     auto gap = [](const Line& q) { return q.good->mat == kMats ? int64_t(0) : std::max<int64_t>(0, q.need - q.own - q.bought - q.taken); };
-    // The month in which its store is gone, -1. Coal, ore and steel are used as they come, and their heaps are always small by spring: they count only for whoever buys them.
-    auto gone = [&](const Line& q) { const Mat m = q.good->mat; return m == kMats || q.need <= 0 || ((m == Coal || m == Ore || m == Steel) && q.bought * 20 < q.need) ? -1 : runsOut(w.course, m); };
+    // The month in which its store is gone, -1: the same as on Supply. Ore and steel are used as they come, and their heaps are always small by spring: they count only for whoever buys them.
+    auto gone = [&](const Line& q) { const Mat m = q.good->mat; return m == kMats || q.need <= 0 || ((m == Ore || m == Steel) && q.bought * 20 < q.need) ? -1 : runsOut(w.course, m); };
     auto missing = [&](const Line& q) { return gap(q) * 20 > q.need && gone(q) >= 0; };
     for (size_t i = 0; i < lines.size(); ++i) if (const int m = gone(lines[i]); m >= 0 && m < first) first = m, worst = int(i);
     if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.good->id == w.good; })) {
@@ -148,7 +148,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     if (good.mat != kMats) {
         const auto line = std::find_if(lines.begin(), lines.end(), [&](auto& q) { return q.good == &good; });
         const int ends = line == lines.end() ? -1 : gone(*line);
-        p.sign(e, y, tonnes(eco.stock(good.mat)) + " t in store" + (ends >= 0 ? std::string(", gone in ") + calendar::monthName(dateOfMonth(ends).month) : ""), 13.5f, ends >= 0 && worst >= 0 && lines[size_t(worst)].good == &good ? kRed : kFaint, Right);
+        p.sign(e, y, tonnes(eco.stock(good.mat)) + " t in store" + (ends >= 0 ? std::string(good.mat == Coal ? ", too little from " : ", gone in ") + calendar::monthName(dateOfMonth(ends).month) : ""), 13.5f, ends >= 0 && worst >= 0 && lines[size_t(worst)].good == &good ? kRed : kFaint, Right);
     }
     y += 10 * s;
     const std::string books = idOf(c, g.nation);

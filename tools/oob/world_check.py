@@ -245,6 +245,7 @@ def check_forces():
     check_companies(types)
     check_commanders()
     check_journeys()
+    check_made()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -317,6 +318,31 @@ def check_journeys():
     for i in sorted(set(here) & set(later) - {r["id"] for r in told}):
         wrong("units 1939:", i, "comes in units_later.tsv too, and journeys_1939-09-01.tsv says nothing")
     print(len(told), "divisions of Asia that Europe's tables have later")
+
+
+def check_made():
+    """What Japan and China made in arms: months in order, no period of a series twice, numbers, sources that exist."""
+    rows, keys, last = table("arms_made.tsv"), {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}, {}
+    for r in rows:
+        w, k = f"arms_made {r['line']}: {r['series']}", (r["nation"], r["series"])
+        if not all(re.fullmatch(r"19\d\d-(0[1-9]|1[0-2])", r[c]) for c in ("from", "to")) or r["from"] > r["to"] or not re.fullmatch(r"\d+(\.\d+)?", r["per_month"]):
+            wrong(w, r["from"], r["to"], r["per_month"])
+        if any(a <= r["to"] and r["from"] <= b for a, b in last.get(k, [])):
+            wrong(w, "two rows for one time")
+        last.setdefault(k, []).append((r["from"], r["to"]))
+        said(w, r, keys)
+    if rows:
+        print(len(rows), "rows of arms made,", len(last), "series,", sum(r["confidence"] == "low" for r in rows), "of them low")
+
+
+def said(where, r, keys):
+    """A row's sources are keys of sources.tsv, and what rests on memory or on us alone is not better than low."""
+    ks = [re.split(r"[:( ]", s.strip())[0] for s in r["source"].split(";")]
+    for k in ks:
+        if k not in keys | {"ours", "memory"}:
+            wrong(where, "no such source:", k)
+    if set(ks) <= {"ours", "memory"} and r["confidence"] != "low":
+        wrong(where, "rests on memory or on us alone and is", r["confidence"])
 
 
 def check_companies(types):

@@ -53,6 +53,9 @@ void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
     for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
     trains.resize(n), flow.resize(n), haul.resize(n);
     if (parted.size() == was) parted.resize(n);
+    // Which depots of a country a square lives by: on the other chart none is nearer than another. These stand in the file.
+    if (home && home.front.size() == was) home.front.resize(n, uint8_t(nation::East));
+    for (Country& k : lands) if (k.front.size() == was) k.front.resize(n, uint8_t(nation::East));
     for (size_t c = was; c < n; ++c) owner[c] = law[c] = ground->home[c];
     if (n > was) for (auto [c, him] : ground->held) owner[size_t(c)] = him;
     stock.resize(ground->cities.size());

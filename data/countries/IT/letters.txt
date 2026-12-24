@@ -1179,10 +1179,11 @@ writer The Finnish Purchasing Commission, Turin
 title Thirty-five fighters
 place 7.63 45.03 Turin
 sign plane
-need war:SU-FI, !war:IT, !war:DE-IT
+need from:1939-11-12, war:SU-FI|open:karelia, !war:SU-DE, !beaten:FI, !war:IT, !war:DE-IT
 weight 73
-text In summer Finland ordered thirty-five Fiat fighters from us, and has paid for them. Two went by rail through Germany and are there. Then it was attacked, and Berlin, which has a treaty with Moscow, has stopped the wagons. Six stand on a siding by the Baltic.
-text The Commission asks for the rest, by whatever way there is. In our streets people shout for Finland in front of the Soviet Embassy, and nobody has told them to.
+text In summer Finland ordered thirty-five Fiat fighters from us, and has paid for them. Two went by rail through Germany and are there. But Moscow wants Finnish land, and Berlin, which wants no quarrel with Moscow now, has stopped the wagons. Six stand on a siding by the Baltic.
+text The Commission asks for the rest, by whatever way there is.
+recall war:SU-FI = Finland has been attacked since. In our streets people shout for it in front of the Soviet Embassy, and nobody has told them to.
 source WP_G50FI: thirty-five ordered in 1939, two sent by rail in November, the transit stopped by Germany in December, and the rest by ship to Sweden, there from February 1940 on; memory: the shouting in front of the Embassy, and the Soviet Ambassador who went home that December
 answer By ship to Sweden, and quickly
 costs They are there in February. Moscow calls its Ambassador home, and our own squadrons wait longer for theirs.

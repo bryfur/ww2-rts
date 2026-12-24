@@ -39,7 +39,7 @@ int main(int, char** argv) {
         if (came >= 0 && left < 0 && q.port != v.port) left = c.hour;
         if (left >= 0 && q.port == base) back = c.hour;
     }
-    check(came > 0 && left - came >= 5 * 24 && left - came <= 8 * 24, "she stays for five days or a little more: hours " + std::to_string(left - came));
+    check(came > 0 && left - came >= 5 * 24 - 1 && left - came <= 6 * 24, "she stays for five days, the hour of casting off counted: hours " + std::to_string(left - came));
     check(back > 0 && c.sea.squadrons[size_t(v.squadron)].home == base, "and is at home again, in the harbour she had: hours after sailing home " + std::to_string(back - left));
     check(c.mayVisit(), "then another may go");
     const auto [sx, sy] = place(4.95, 49.70);

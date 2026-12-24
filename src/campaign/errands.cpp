@@ -46,7 +46,7 @@ bool Campaign::mayVisit() const {
     if (!sea || !player || war(player)) return false;
     bool ship = false;
     for (auto& q : sea.squadrons) if (q.nation == player && !q.ships.empty()) {
-        if (q.task.until == navy::kVisit || q.next.until == navy::kVisit) return false;                     // one at a time
+        if (q.task.until == navy::kVisit || (q.nextIn >= 0 && q.next.until == navy::kVisit)) return false;                     // one at a time
         ship |= q.port >= 0 && q.station < 0 && q.kind <= navy::Kind::Cruiser;
     }
     return ship;

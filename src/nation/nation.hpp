@@ -407,6 +407,12 @@ public:
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void furlough(int64_t men);                 // soldiers of the field army sent home to work; negative: called back
 
+    // From the laboratories (src/research), shown every day and in no file: the day from which each model can be built, where that is another than its table says; what of a shop's and a plant's work is
+    // more or less than history had, and how many of the wounded come back, thousandths. Nothing of it: as the tables have it.
+    struct Laboratory { std::vector<int32_t> from; int32_t shop[kShops] = {}, plant[kPlants] = {}, heal = 0; int64_t petrol = 0, shells = 0; };        // the last two: what exercises burn and fire in a day, kilograms
+    void laboratory(Laboratory l) { lab_ = std::move(l); }
+    int from(size_t design) const { return lab_.from.empty() ? data->designs[design].from : lab_.from[design]; }
+
     // To read.
     const std::vector<Month>& months() const { return months_; }                // finished ones; the first is that of Data::begins
     const Month* month(int m) const { const int i = m - monthOf(data->begins); return i >= 0 && size_t(i) < months_.size() ? &months_[size_t(i)] : nullptr; }
@@ -443,6 +449,7 @@ public:
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
 
 private:
+    Laboratory lab_;
     std::vector<Work> works_;
     std::vector<Echo> echoes_;
     void handBack(Formation& f, int kind, int64_t n);          // weapons of a division at home, to the depots

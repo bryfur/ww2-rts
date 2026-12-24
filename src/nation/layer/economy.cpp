@@ -361,7 +361,7 @@ private:
         if (key == "spares") return eco().fit() > 0;
         if (key.rfind("mix.", 0) != 0) return true;
         int i = book().data->design(key.substr(4));
-        return i >= 0 && book().data->designs[size_t(i)].from <= eco().today() && (get(draft_, key) > 0 || book().data->designs[size_t(i)].from > book().data->begins - 365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
+        return i >= 0 && eco().from(size_t(i)) <= eco().today() && (get(draft_, key) > 0 || eco().from(size_t(i)) > book().data->begins - 365 * 3 || book().data->designs[size_t(i)].shop != TankShop);
     }
 
     // Before the war a class is called up each October, and trade is a page of its own; in a war men are called up every month.

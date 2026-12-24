@@ -37,7 +37,21 @@ D = [
 ('wagon', 'Goods wagon', 'wagon', 'rail', '1930-01', 6000, 9500, 0, 0, 0, 0, 0, 0, 'borrowed', ''),
 ('civil', 'Goods for civilians', 'civil_goods', 'civil', '1930-01', 1000, 1100, 3, 0, 0, 0, 0, 0, 'borrowed', 'One piece is a thousand marks of goods'),
 ]
-c.designs(D, 'Models that Britain can build or buy. Columns as in data/nation/designs.tsv. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.')
+# Models that wait for the laboratories (data/research/history.tsv, src/research): nobody plans with them, and whoever leads the country can order them once they are ready.
+LATER = [
+('pdr6', '6 pounder', 'at_gun', 'guns', '1941-11', 15000, 6500, 0, 40, 0, 300, 0, 0, OURS, 'Waits for the laboratories (data/research/history.tsv). Price by weight, 1.1 t, between the 2 and the 25 pounder'),
+('pdr17', '17 pounder', 'at_gun', 'guns', '1942-12', 30000, 17000, 0, 90, 0, 300, 0, 0, OURS, 'The same; 3 t'),
+('churchill', 'Churchill', 'support_tank', 'tanks', '1941-08', 170000, 58000, 0, 80, 0, 300, 0, 0, OURS, 'The same; by weight, 39 t, from the Matilda'),
+('crusader6', 'Crusader with the 6 pounder', 'medium_tank', 'tanks', '1942-05', 115000, 31000, 0, 200, 0, 300, 0, 0, OURS, 'The same; as the cruiser tanks'),
+('cromwell', 'Cromwell', 'medium_tank', 'tanks', '1943-12', 140000, 44000, 0, 200, 0, 400, 0, 0, OURS, 'The same; 28 t'),
+('firefly', 'Sherman with the 17 pounder', 'medium_tank', 'tanks', '1944-01', 150000, 46000, 0, 180, 0, 300, 0, 0, OURS, 'The same. The hull came from America; here it is built like any other'),
+('typhoon', 'Typhoon', 'fighter', 'planes', '1941-09', 150000, 13000, 4800, 90, 0, 300, 0, 0, OURS, 'The same; as the Fw 190, heavier'),
+('spit9', 'Spitfire IX', 'fighter', 'planes', '1942-07', 105000, 8400, 3300, 60, 0, 200, 0, 0, OURS, 'The same'),
+('mosquito', 'Mosquito', 'bomber', 'planes', '1942-05', 230000, 9000, 4000, 160, 0, 200, 0, 0, OURS, 'The same; the airframe is wood'),
+('lancaster', 'Lancaster', 'bomber', 'planes', '1942-03', 520000, 40000, 22000, 400, 0, 300, 0, 0, OURS, 'The same; by weight, 16.7 t empty'),
+('meteor', 'Meteor', 'fighter', 'planes', '1944-07', 160000, 14000, 4300, 100, 0, 200, 0, 0, OURS, 'The same; as the Me 262'),
+]
+c.designs(D + LATER, 'Models that Britain can build or buy. Columns as in data/nation/designs.tsv. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.')
 
 def q(what, times=1.0): return c.monthly(what, M, times)
 def blend(points):                                              # a line between [(month index, value)], for shares nobody gives

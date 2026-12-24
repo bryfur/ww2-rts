@@ -30,6 +30,9 @@ public:
     // Whose land it is on that of the two days (0: 1936, 1: 1939), by map::Globe's areas.
     void setEra(int era);
     int era() const { return era_; }
+    // One colour for each of map::Globe::realms in place of its own, 0xAABBGGRR, without stripes; empty: their own. With it the chart is not drawn: Terrain::prepare.
+    void scheme(const std::vector<uint32_t>& byRealm);
+    bool schemed() const { return ready_ && !scheme_.empty(); }
     map::Globe& map() { return *shared_; }
     const map::Globe& map() const { return *shared_; }
 
@@ -39,6 +42,7 @@ private:
     static constexpr int kRound = 160, kRings = 90;
     void work();
     void colours();
+    std::vector<uint32_t> scheme_;
     void inks(float month);
     void lines();
     Gpu* gpu_ = nullptr;

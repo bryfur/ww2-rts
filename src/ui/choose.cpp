@@ -117,6 +117,19 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
     g.lands.assign(256, rgb(0xb3ad9b));
     for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+    // The same for the whole world: what belongs to the chosen one in a pale tone of its red, everybody else's colonies as paper like the rest.
+    if (const auto& globe = p.v.terrain.globe; globe.there()) {
+        const auto& all = globe.map().realms;
+        const int e = year_ ? 1 : 0;
+        g.realms.assign(all.size(), rgb(0xb3ad9b));
+        for (size_t k = 1; k < all.size(); ++k) {
+            const std::string& kind = all[k].kind[e];
+            const bool held = kind == "colony" || kind == "protectorate" || kind == "mandate" || kind == "territory" || kind == "department" || kind == "condominium" || kind == "leased" || kind == "occupied" || kind == "company";
+            if (held && all[all[k].holder[e]].name[e] == on.name) g.realms[k] = rgb(0xcd8e79);
+            for (size_t i = 0; i < six.size(); ++i) if (all[k].name[e] == six[i]->name) g.realms[k] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+            if (const int n = idOf(all[k].name[e]); n >= 0) g.lands[size_t(n)] = g.realms[k];
+        }
+    }
     hots_.push_back({{0, 0, W, H}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
 
@@ -213,6 +226,11 @@ static const Face* faceOf(const std::string& country, int day) {
     return nullptr;
 }
 bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
+std::vector<std::string> Ui::askedOf(const std::string& country, int day) {
+    std::vector<std::string> out;
+    if (const Face* f = faceOf(country, day)) for (auto& a : f->ask) if (!a.empty()) out.push_back(a);
+    return out;
+}
 // The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
 bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const Campaign& c = *g.war;
@@ -268,6 +286,7 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
 // And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
 void Ui::firstAway(app::Game& g, std::string id) {
     aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    stepsBegin(g);
     if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
     sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first

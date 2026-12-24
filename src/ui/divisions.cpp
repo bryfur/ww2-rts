@@ -165,7 +165,10 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
             hots_.push_back({at, [this, m = int(turns.size())] { works_.top = (works_.top + 1) % m, sound::play(sound::Cue::Pencil); }, {}, "turn:next"});
             y += 20 * s;
         }
-    } else if (own >= 0) p.sign(x, y + 14 * s, "None of our divisions can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint);
+    } else if (own >= 0) p.sign(x, y + 14 * s, "None of our divisions can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint), y += 22 * s;
+    // Men and machines of its kind, where the page has room for a photograph.
+    static const char* const sorts[] = {"infantry", "cavalry", "mountain", "motor", "panzer", "fortress"};
+    if (const float high = std::min(r.y1 - 12 * s - y - 14 * s, 190 * s); high > 110 * s) pictured(p, g, {e - high * 1.5f, r.y1 - 12 * s - high, e, r.y1 - 12 * s}, std::string("division.") + sorts[std::min<size_t>(size_t(t.kind), 5)]);
 }
 
 // The drawing board: left what is in it, more or less of each; right what comes of it, beside the kind it was made from.

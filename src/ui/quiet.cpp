@@ -21,7 +21,7 @@ void Ui::runDays(app::Game& g) {
         g.paused = true, sound::play(sound::Cue::Telephone), g.report("next: first " + q.title);
         return;
     }
-    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = ordersOpen_ = works_.open = false;       // what he was reading is read
+    morning_ = day_ = end_ = tonight_ = briefing_ = couldOpen_ = ordersOpen_ = works_.open = lab_.open = false;       // what he was reading is read
     run_ = {}, run_.on = true, run_.from = run_.seen = c.hour, run_.news = news_.size(), run_.shown = g.minutes() / 1440;
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) run_.asked.insert(q.id);
     if (quiet_.war() != &c || quiet_.at() != c.hour) quiet_.begin(c, g.nation);
@@ -85,7 +85,7 @@ void Ui::everyHour(app::Game& g) {
 // Whether the table in slips.hpp holds, looked at in every game that a script plays (Play::play fails on a line that begins with FAULT): what stops the clock is there to be read within
 // the hour, and the clock never stands without anything to read.
 void Ui::audit(app::Game& g) {
-    if (!g.war || !begun_ || fronts() || menu_) { owed_.clear(), stoodStill_ = -1, ranBefore_ = !g.paused; return; }
+    if (!g.war || !begun_ || fronts() || menu_ || unseen_ > 5) { owed_.clear(), stoodStill_ = -1, ranBefore_ = !g.paused; return; }
     const Campaign& c = *g.war;
     if (!owed_.empty()) {
         std::string seen;                                       // the last picture

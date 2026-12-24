@@ -118,6 +118,43 @@ void Ui::aimsSheet(Paint& p, app::Game& g) {
     button(p, {e - 108 * s, y0 + h - 36 * s, e, y0 + h - 12 * s}, "Close", 0, false, [this] { aims_ = aimsCame_ = false, sound::play(sound::Cue::Slide); }, kInk, "aims:away");
 }
 
+// Where those are that have a place: a small sign over the town.
+void Ui::drawAims(Paint& p, app::Game& g) {
+    if (skies_ || waters_ || countries_ || p.v.camera.dist > 3.4e6) return;
+    const float s = p.s;
+    for (auto& a : book_.all) if (a.state == Aim::Runs) {
+        int cell = a.cell;
+        const aims::Row r = book_.row(*g.war, a);
+        for (auto* tests : {&r.win, &r.lose}) for (auto& line : *tests) for (auto& t : line) if (cell < 0 && t.kind == aims::Test::Hold) cell = t.cell;
+        const Pixel q = cell < 0 ? Pixel{} : p.at(spot(g, cell));
+        if (!q.ok) continue;
+        const float y = q.y - 23 * s;
+        const Rect box{q.x - 11 * s, y - 11 * s, q.x + 11 * s, y + 13 * s};
+        p.t.line(q.x, y + 8 * s, q.x, q.y - 4 * s, 1.8f * s, 1.8f * s, {kBlue, kHalo, 1.2f * s, 0, false}), p.t.disc(q.x, y, 10 * s, kPaper, kBlue);
+        Paint small = p;
+        small.s *= 0.75f;
+        glyph(small, q.x, y, Sign::Aim, kBlue, kPaper);
+        if (over(box) && !hot(mx_, my_)) hint_ = r.title;
+        hots_.push_back({box, [this] { aims_ = true, aimsCame_ = false, sound::play(sound::Cue::Paper); }, {}, "aim:" + a.id});
+    }
+}
+
+// Where manoeuvres are held: tents on the map, and until when.
+void Ui::drawExercises(Paint& p, app::Game& g) {
+    if (!g.war || skies_ || waters_ || countries_ || p.v.camera.dist > 3.4e6) return;
+    const float s = p.s;
+    for (auto& e : g.war->exercises) {
+        const Pixel q = p.at(spot(g, e.cell));
+        if (!q.ok) continue;
+        for (float dx : {-7.0f, 5.0f}) for (int k = 0; k < 2; ++k) {
+            const float w = k ? 1.8f : 4.2f, x = q.x + dx * s, y = q.y;
+            const uint32_t ink = k ? kBlue : kHalo;
+            p.t.line(x - 6 * s, y + 5 * s, x, y - 6 * s, w * s, ink), p.t.line(x, y - 6 * s, x + 6 * s, y + 5 * s, w * s, ink), p.t.line(x - 6 * s, y + 5 * s, x + 6 * s, y + 5 * s, w * s, ink);
+        }
+        label(p, {{q.x, q.y + 21 * s, true}, {q.x, q.y - 14 * s, true}}, e.until ? "Manoeuvres until " + short_(e.until) : "Manoeuvres: they are coming", kBlue, true);
+    }
+}
+
 // For the accounts at the end: the name of each, and what became of it. His country's own first, then the last of those the war brought.
 std::vector<std::pair<std::string, std::string>> Ui::aimsAccount(const app::Game& g) const {
     std::vector<std::pair<std::string, std::string>> out;

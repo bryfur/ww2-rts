@@ -137,8 +137,9 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         if (!q.entries[i].source.empty()) sources = true, sources_ ? add(q.entries[i].source, int(i), true) : void();
         rows.push_back({"", -1, false, 12 * s}), all += 12 * s;
     }
-    const float h = std::min(most, all + 168 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
+    const float h = std::min(most, all + (q.id.starts_with("aim:") ? 206 : 168) * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.kind == app::Paper::Record ? 165 : 60));       // the record is read by itself: the map steps back, and no music plays
+    if (static std::string heard; q.kind == app::Paper::Record && heard != q.id) heard = q.id, sound::event(sound::Event::Silence);
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 15);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
@@ -152,7 +153,7 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
     } else while (size > 14 && p.t.width(q.title, {size * s, 0, 0, 0, Text::Typewriter}) > e - x - 130 * s) size -= 0.5f;
     if (!ours) p.type(x, y0 + 50 * s, q.title, size), p.sign(x, y0 + 70 * s, q.from, 13, kFaint), p.type(e, y0 + 50 * s, dateOf(q.hour / 24), 13, kFaint, Right);
     p.t.box(x, y0 + 82 * s, e, y0 + 82 * s + l, alpha(kInk, 0.7f));
-    const float top = y0 + 96 * s, bottom = y0 + h - 62 * s;
+    const float top = y0 + 96 * s, bottom = y0 + h - (q.id.starts_with("aim:") ? 100 : 62) * s;
     int last = int(rows.size());                                // how far down one can go: until the end is in sight
     for (float f = 0; last > 0 && (f += rows[size_t(last) - 1].high) <= bottom - top + 1;) --last;
     readTop_ = std::clamp(readTop_, 0, last);
@@ -183,7 +184,16 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         button(p, {x, y0 + h - 44 * s, x + 108 * s, y0 + h - 18 * s}, "Read more", 0, false, [this, next] { readTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
     }
     if (sources) button(p, {x + (readTop_ < last ? 116 : 0) * s, y0 + h - 44 * s, x + (readTop_ < last ? 212 : 96) * s, y0 + h - 18 * s}, sources_ ? "No sources" : "Sources", 0, sources_, [this] { sources_ = !sources_, readTop_ = 0, sound::play(sound::Cue::Paper); }, kInk, "read:sources");
-    if (!ours && g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
+    if (q.id.starts_with("aim:")) {                             // decided: said with a stamp, and on to the next
+        const bool well = q.title.starts_with("Achieved");
+        const char* word = well ? "Achieved" : "Missed";
+        const float wide = p.headWidth(word, 26) + 24 * s;
+        p.t.frame(e - wide, y0 + h - 98 * s, e, y0 + h - 60 * s, 2.5f * s, alpha(well ? kWell : kRed, 0.85f)), p.head(e - wide / 2, y0 + h - 70 * s, word, 26, alpha(well ? kWell : kRed, 0.9f), Centre, true);
+        if (!aimOffers_.empty() && book_.running() < aims::Book::kMost) button(p, {x, y0 + h - 44 * s, x + 150 * s, y0 + h - 18 * s}, "Next objective", 0, false, [this, &g, id = q.id] {
+            sound::play(sound::Cue::Paper), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; }), paperDone(g), aims_ = true, aimsCame_ = false;
+        }, kBlue, "aims:next");
+    }
+    if (!ours && !q.id.starts_with("aim:") && g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this, &g, id = q.id] {
         if (about_) { about_ = false, readTop_ = 0, sound::play(sound::Cue::Slide); return; }       // back to the first page

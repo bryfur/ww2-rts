@@ -634,6 +634,7 @@ void Ui::watch(app::Game& g) {
 
 void Ui::update(app::View& v, app::Game& g) {
     photos_.update(v.text);
+    unseen_ = frame_ == seenFrame_ ? unseen_ + 1 : 0, seenFrame_ = frame_;
     if (g.books == 1) g.books = 0, worksOpen(g);
     g.typing = works_.open && works_.drawing && works_.naming;
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
@@ -840,6 +841,8 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
+    if (lab_.open) return labKey(k, g);
+    if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
     if (works_.open && worksKey(k)) return true;
     if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
@@ -923,7 +926,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
     g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
-    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
+    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear(), g.realms.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
         menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);

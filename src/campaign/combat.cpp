@@ -11,10 +11,12 @@ constexpr float kFire = 1.6f;                                   // what a defenc
 
 float Campaign::power(const Unit& u, bool attacking) const {
     const Type& t = types[size_t(u.type)];
-    float f = float(u.men) / 1000 + float(u.guns) * 0.11f + float(u.tanks) * (attacking ? 0.045f : 0.025f);
+    using namespace research;                                   // lab.cpp: all of these are 1 while everything is as in history
+    const float foot = craft(u.nation, Foot), guns = 0.11f * craft(u.nation, Artillery) * (attacking ? 1.0f : craft(u.nation, QuickFire)), plate = craft(u.nation, Tank);
+    float f = float(u.men) / 1000 * foot + float(u.guns) * guns + float(u.tanks) * (attacking ? 0.045f : 0.025f) * plate * (!attacking ? 1.0f : craft(u.nation, t.armoured ? Together : Spread));
     if (&u >= units.data() && &u < units.data() + aid_.size()) {        // with it, from its corps and army; not for a copy that is being thought about
         const Aid& a = aid_[size_t(&u - units.data())];
-        f += a.men / 1000 + a.guns * 0.11f + a.tanks * (attacking ? 0.045f : 0.025f);
+        f += a.men / 1000 * foot + a.guns * guns + a.tanks * (attacking ? 0.045f : 0.025f) * plate * craft(u.nation, Spread);
     }
     f *= 0.5f + float(u.experience) / 1000;
     f *= 1 + float(nations[u.nation].skill) / 100;
@@ -80,13 +82,14 @@ void Campaign::fight() {
             const Unit& u = units[size_t(attacks[k].second)];
             int d = g.direction(u.cell, cell);
             float p = power(u, true);
-            float tanks = float(u.tanks) * 0.045f * (0.5f + float(u.experience) / 1000);
+            float tanks = float(u.tanks) * 0.045f * (0.5f + float(u.experience) / 1000) * craft(u.nation, research::Tank);
             if (rough) p -= std::min(p * 0.5f, tanks * (city >= 250 ? 0.9f : 0.6f));
             armour += tanks, all += p;
             const Aid& help = aid(attacks[k].second);
             heavy += help.heavy, sappers += help.engineers;
             if (g.great[size_t(u.cell)] >> d & 1) p *= help.engineers > 0.3f ? 0.65f : 0.5f;                        // boats and bridges
             else if (g.river[size_t(u.cell)] >> d & 1) p *= help.engineers > 0.3f ? 0.88f : 0.75f;
+            if ((g.great[size_t(u.cell)] | g.river[size_t(u.cell)]) >> d & 1) p *= std::min(1.5f, craft(u.nation, research::Bridge));
             each.push_back(p), sides |= 1 << d;
         }
         std::sort(each.rbegin(), each.rend());
@@ -97,6 +100,7 @@ void Campaign::fight() {
         bool behind = false;
         for (int d = 0; d < 4; ++d) behind |= (sides >> d & 1) && (sides >> (d + 4) & 1);
         attack *= behind ? 1.35f : n > 2 ? 1.2f : n > 1 ? 1.1f : 1.0f;
+        if (n > 1) attack *= 1 + (craft(who, research::Step) - 1);
 
         // The defence, with a little help from the guns next door.
         std::vector<float> stand;
@@ -109,9 +113,9 @@ void Campaign::fight() {
             // Heavy guns and engineers open works, trenches and houses: up to two fifths of what those are worth.
             const float bare = 1.2f * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f), full = shield(u);
             guns += aid(defenders[k]).antiTank;
-            shield_ += (bare + (full - bare) * (1 - std::min(0.4f, heavy * 0.006f + sappers * 0.07f))) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
+            shield_ += (bare + (full - bare) * (1 - std::min(0.4f, heavy * 0.006f + sappers * 0.07f) * craft(who, research::SetPiece))) * stand[k], defence += stand[k], guns += float(types[size_t(u.type)].antiTank) * float(u.men) / float(std::max(1, u.start)) + 0.4f * float(u.guns);
         }
-        shield_ /= std::max(0.01f, defence);
+        shield_ /= std::max(0.01f, defence), guns *= craft(first.nation, research::AntiTank);
         if (const float open = opened(cell, first.nation); open > 0) if (const float bare = 1.2f * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f); shield_ > bare) shield_ -= (shield_ - bare) * open;       // quiet.cpp
         const Aid ships = fromSea(cell, who), theirs = fromSea(units[size_t(attacks[a].second)].cell, first.nation);        // guns from the sea, on either side
         attack += ships.guns * 0.11f, shield_ *= 1 - std::min(0.25f, ships.heavy * 0.004f), guns += theirs.guns * 0.4f;
@@ -143,7 +147,7 @@ void Campaign::fight() {
         for (size_t k = 0; k < defenders.size(); ++k) {
             Unit& u = units[size_t(defenders[k])];
             float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());
-            int men = std::min<int>(u.men, draw(hurtD * share, defenders[k], 32));
+            int men = std::min<int>(u.men, draw(hurtD * share / craft(u.nation, research::Spare), defenders[k], 32));
             shareLoss(defenders[k], float(men) / float(std::max(1, u.men)), false);
             u.men -= men, u.lost += std::max(1, men), nations[u.nation].dead += men;
             if (u.tanks > 0) { int t = std::min<int>(u.tanks, draw(float(u.tanks) * 0.004f * std::min(3.0f, r) * tempo, defenders[k], 33)); u.tanks = int16_t(u.tanks - t), u.broken = int16_t(u.broken + t); }
@@ -164,7 +168,7 @@ void Campaign::fight() {
             u.men -= men, u.lost += std::max(1, men), nations[u.nation].dead += men;
             if (u.tanks > 0) {                                  // about a quarter of those hit are beyond repair; historians count 217 to 236 of some 700
                 // Guns dug in and laid beforehand cost many; ones caught on the move cost few.
-                float hit = std::min(float(u.tanks) * 0.013f, 0.30f * (0.02f + 4.6f * ready * ready) * guns * std::min(1.0f, float(u.tanks) / 150)) * tempo;
+                float hit = std::min(float(u.tanks) * 0.013f, 0.30f * (0.02f + 4.6f * ready * ready) * guns * std::min(1.0f, float(u.tanks) / 150)) * tempo / craft(u.nation, research::Tank);
                 int out = std::min<int>(u.tanks, draw(hit, i, 33)), dead = draw(float(out) * 0.25f, i, 37);
                 u.tanks = int16_t(u.tanks - out), u.broken = int16_t(u.broken + out - dead), nations[u.nation].tanksLost += dead;
             }
@@ -176,7 +180,7 @@ void Campaign::fight() {
             Unit& u = units[size_t(j)];
             if (u.gone_()) continue;
             if (u.men * 100 < u.start * 15) leave(u, State::Destroyed, 50);
-            else if (u.cohesion < 400) retreat(j, cell);
+            else if (float(u.cohesion) < 400 / craft(u.nation, research::Stand)) retreat(j, cell);
         }
         a = b;
     }
@@ -190,7 +194,8 @@ void Campaign::retreat(int i, int from) {
     float best = -1e9f;
     int to = -1;
     int away[2] = {0, 0};
-    for (int d = 0; d < 8; ++d) if (int c = g.step(from, d); c >= 0) for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) away[0] -= kDx[d], away[1] -= kDy[d];
+    float chase = 1;                                            // whoever comes after it
+    for (int d = 0; d < 8; ++d) if (int c = g.step(from, d); c >= 0) for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) away[0] -= kDx[d], away[1] -= kDy[d], chase = std::max(chase, craft(units[size_t(j)].nation, research::Pursue));
     for (int d = 0; d < 8; ++d) {
         int c = g.step(from, d);
         if (c < 0 || cost(u, from, d) < 0) continue;
@@ -217,7 +222,7 @@ void Campaign::retreat(int i, int from) {
         return;
     }
     if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }
-    int lost = int(float(u.men) * (0.015f + (caught ? 0.06f : 0.0f) + (u.cohesion < 200 ? 0.06f : 0.0f)) * (0.6f + 0.8f * unit(i, 41)));
+    int lost = int(float(u.men) * (0.015f + (caught ? 0.06f : 0.0f) + (u.cohesion < 200 ? 0.06f : 0.0f)) * (0.6f + 0.8f * unit(i, 41)) * chase / craft(u.nation, research::Spare));
     u.men -= lost, u.lost += lost, nations[u.nation].prisoners += lost;
     u.guns = int16_t(u.guns - u.guns * (u.cohesion < 200 ? 20 : 4) / 100);
     nations[u.nation].tanksLost += u.broken, u.broken = 0;      // the workshops are overrun

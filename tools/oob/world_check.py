@@ -244,6 +244,7 @@ def check_forces():
     check_books(kept)
     check_companies(types)
     check_commanders()
+    check_journeys()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -297,6 +298,25 @@ def check_commanders():
             wrong("commanders: nobody called", where[p], *p)
     print(len(men), "commanders of Asia,", sum(bool(r["born"]) for r in men), "with a year of birth,", sum(any(r["rank_" + y] for y in ("1937", "1939", "1941")) for r in men), "with a rank,",
           sum(bool(r["note"]) for r in men), "with a note;", ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in ("convicted", "acquitted", "charged")))
+
+
+def check_journeys():
+    """No division stands in Asia and arrives in Europe without a row that says how: journeys_1939-09-01.tsv."""
+    here = {r["id"]: r for r in forces("1939")}
+    later = {r["id"]: r for r in table(OOB + "units_later.tsv")}
+    told = table("journeys_1939-09-01.tsv")
+    for r in told:
+        w, a, b = "journeys: " + r["id"], here.get(r["id"]), later.get(r["as"])
+        if not a or not b:
+            wrong(w, "no such row in units_1939-09-01.tsv or in units_later.tsv:", r["id"], r["as"])
+            continue
+        if (r["from_lat"], r["from_lon"]) != (a["lat"], a["lon"]) or (r["to_lat"], r["to_lon"], r["arrives"]) != (b["lat"], b["lon"], b["available"]):
+            wrong(w, "does not go from where the one stands to where and when the other comes")
+        if r["what"] not in ("travels", "two") or not r["source"] or not "1939-09-01" <= r["leaves"] <= r["arrives"]:
+            wrong(w, r["what"], r["leaves"], r["arrives"])
+    for i in sorted(set(here) & set(later) - {r["id"] for r in told}):
+        wrong("units 1939:", i, "comes in units_later.tsv too, and journeys_1939-09-01.tsv says nothing")
+    print(len(told), "divisions of Asia that Europe's tables have later")
 
 
 def check_companies(types):

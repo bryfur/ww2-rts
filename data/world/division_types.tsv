@@ -1,4 +1,5 @@
 type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source	weapons
+# NEW ROWS ONLY AT THE END. Never take a row out, move it or rename it: the program numbers the kinds by their row, and a saved war opens only if the older rows stand as they stood (Campaign::books, test_powers).
 # Formations outside Europe at full strength; columns as in data/oob/division_types.tsv, then weapons: what they had, in words and numbers. horses: also mules and camels where weapons does not count them. tanks: also tankettes and armoured cars.
 # Much of this is "ours": the sources give the units, seldom the lorries and small arms. A type of 1935 serves for 1 January 1936.
 Italian motor-transportable division, Africa	Italy	Divisione fanteria autotrasportabile tipo A.S.	10978	0	350	46	36	8	8	35	0	0	itwiki (men; the Marmarica's tankette battalion; guns); ours (lorries: enough for a third at a time, small arms). On foot unless a column of lorries is lent to it	L3/35 tankettes 46; 75/27 guns 24; 100/17 howitzers 12; 47/32 guns 8; 20 mm guns 8; 81 mm mortars 12

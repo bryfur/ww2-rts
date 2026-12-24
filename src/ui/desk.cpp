@@ -36,7 +36,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) { account_ = a, accountDue_ = due && !a.open && a.end; if (accountDue_ && g.war) account_.close(Account::cost(g.war->nations[g.nation])); } }
             if (what == "closed") { Account::Closed a; if (w >> a.end >> a.from >> a.until >> a.foes >> a.lost.dead >> a.lost.prisoners >> a.lost.tanks >> a.lost.planes && a.end > Account::None && a.end <= Account::Won) account_.closed = a, accountDue_ = true; }
             if (what == "pencil" || what == "painted") readPencil(w, what == "painted");
-            if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
+            if (what == "poland") { int day = 0; w >> day >> day >> endShown_; }
             if (what == "west") w >> westFrom_;
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "tostaffs") toStaffs_ = true;
@@ -54,7 +54,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland -1 -1 " << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
     if (const Account::Closed& a = account_.closed; a.end && (accountDue_ || (end_ && over_all_))) o << "\nclosed " << a.end << ' ' << a.from << ' ' << a.until << ' ' << a.foes << ' ' << a.lost.dead << ' ' << a.lost.prisoners << ' ' << a.lost.tanks << ' ' << a.lost.planes;
     o << "\n";
     savePencils(o);
@@ -576,6 +576,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 34 : 20));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
     const Laid laid = lay(p, 19);
+    clipped(p, g, {x0, y0, x0 + w, y0 + h}, q.id);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;

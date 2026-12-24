@@ -11,6 +11,7 @@ namespace ui {
 using namespace sim;
 
 void Ui::init(app::View& v, app::Game& g) {
+    photos_.init(pictureFolder());
     reset(v, g);
     warBegin(g);
     taught_ = stripTaught_ = g.trace && !std::getenv("WW2_LEARN"), moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
@@ -632,6 +633,7 @@ void Ui::watch(app::Game& g) {
 }
 
 void Ui::update(app::View& v, app::Game& g) {
+    photos_.update(v.text);
     if (g.books == 1) g.books = 0, worksOpen(g);
     g.typing = works_.open && works_.drawing && works_.naming;
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
@@ -820,6 +822,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
+    if (storyKey(g, k)) return true;
     if (open_.starts_with("opening:")) {                         // the first page: Enter begins, and closes the long text as Escape does
         if (about_ && (k == SDLK_ESCAPE || k == SDLK_RETURN || k == SDLK_KP_ENTER)) about_ = false, readTop_ = 0;
         else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) firstAway(g, open_);
@@ -832,7 +835,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         }
         return k != SDLK_F11;
     }
-    if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
+    if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { if (end_) reviewClose(g); morning_ = false; return true; }
     if (end_) return k != SDLK_F11;                             // nothing goes on under the account: a war that began there would change it
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }

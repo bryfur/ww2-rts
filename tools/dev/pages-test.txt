@@ -1,0 +1,19 @@
+# start: --country Poland
+# The front page of the great events: it comes when the war begins, stops the clock, and goes with its button or Space. Two wars declared in one hour share it.
+wait 1
+go
+until 6:00
+expect war held: Germany invades Poland
+wait 0.8
+shot page-war
+click @story:on
+wait 0.3
+no @story:on
+key 4
+until 90:00 later
+wait 0.8
+shot page-allies
+click @story:go
+wait 1.5
+no @story:on
+shot page-gone

@@ -15,6 +15,7 @@
 #include "campaign/diplomacy.hpp"
 #include "navy/layer/sea.hpp"
 #include "nation/build.hpp"
+#include "render/photos.hpp"
 #include <array>
 #include <unordered_map>
 #include <functional>
@@ -28,6 +29,8 @@ Spot midway(Spot a, Spot b, int seed);                          // of an arrow t
 // data/countries/<ID> of a country, for what it says of itself; WW2_COUNTRIES names another folder than data/countries.
 std::string countries();
 std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
+std::string english(std::string text);                         // "Warsaw falls", where the map has Warszawa
+std::string pictureFolder();                                   // data/pictures
 std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
 void menuShade(Paint& p, float veil, float strong);             // title.cpp: the land behind the words of a menu
 std::string the(const std::string& name);                       // "the Netherlands"
@@ -141,7 +144,27 @@ private:
     void formationSheet(Paint&, app::Game&);
     void morningSheet(Paint&, app::Game&);
     void endSheet(Paint&, app::Game&);
-    void overSheet(Paint&, app::Game&);
+    // moments.cpp: the front page of a newspaper for the great events, and the photographs
+    struct Story { std::string key; std::vector<int> who; int whom = 0; int hour = 0, rank = 0, town = -1, shows = 0; std::string townName, picture, caption, head, brief, means, go; std::vector<std::string> text, also; std::map<std::string, std::string> known;
+        std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; };       // whom: a country, 0 nobody; shows: whose troops the photograph may show; ran: the clock did, before it came
+    bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
+    bool tellStory(app::Game&, Story);
+    void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
+    void storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
+    bool storyKey(app::Game&, int key);
+    // review.cpp: the end of a campaign and of a war, one sheet for every country
+    struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
+        int foe = 0, from = -1, until = -1, end = 0; bool whole = true; std::string title, dates, what, picture; std::vector<std::string> story; std::vector<Price> prices; std::vector<std::pair<int64_t, int64_t>> daily; std::vector<Turn> turns; std::vector<Army> armies; std::vector<std::pair<std::string, std::string>> aims; } review_;
+    std::string kept_;                                          // the picture of it he has saved
+    void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
+    void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself
+    void clipped(Paint&, app::Game&, Rect sheet, const std::string& id);       // a photograph half behind a paper of state, for those that have one
+    std::map<std::string, std::string> clips_;                  // [paper]: which
+    Photos photos_;
+    std::vector<Story> stories_;                                // the first lies there, if it is open; the others wait
+    std::vector<std::string> shownLately_;                      // photographs
+    std::vector<std::pair<std::string, std::pair<int, int>>> told_;      // armies lost and shut in: what, hour, square
+    double storyAt_ = 0;
     void warTag(Paint&, app::Game&);
     void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division
@@ -256,8 +279,7 @@ private:
     bool accountDue_ = false;                                   // it has just ended, and he has not been told
     void fromStarts(app::Game&);
     void toStarts(app::Game&);                                  // the front page, from inside a war
-    bool over_all_ = false;                                    // the end sheet speaks of his whole war, not of Poland
-    int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
+    bool over_all_ = false;                                    // the review speaks of his whole war, not of one campaign
     Rect army_{};
 
     // crisis.cpp: governments: what the Chancellery asks, and a crisis while it lasts
@@ -815,7 +837,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || (!stories_.empty() && stories_[0].open) || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

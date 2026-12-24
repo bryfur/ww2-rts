@@ -64,7 +64,7 @@ public:
                 const bool later = a.size() > 1 && a[1] == "later";
                 for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m; ++i) {
                     if (g.paused) {
-                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "decide:later" || t.name == "decide:no" || t.name == "found:read"; }); };
+                        auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "story:on" || t.name == "decide:later" || t.name == "decide:no" || t.name == "found:read"; }); };
                         for (int k = 0; later && k < 120 && shown() == g.targets.end(); ++k) run(1 / 60.0);        // it is laid on the table in the next pictures
                         const auto put = shown();
                         // And news that stops the clock and asks nothing.

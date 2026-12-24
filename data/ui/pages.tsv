@@ -17,8 +17,9 @@ key	part	needs	text
 war.on_us	picture	-	march guns airfield road fields
 war.on_us	head	attack	{Who} [attacks|attack] us
 war.on_us	head	-	{Who} [declares|declare] war on us
-war.on_us	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.on_us	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.on_us	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_us	text	undeclared !border	There was no declaration of war.
+war.on_us	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -34,8 +35,9 @@ war.on_us	go	-	See the map
 war.by_us	picture	-	march tanks road fields
 war.by_us	head	attack	We attack {whom}
 war.by_us	head	-	We are at war with {whom}
-war.by_us	text	undeclared	Our troops crossed the border {when}, without a declaration of war.
-war.by_us	text	attack !undeclared	Our troops crossed the border {when}.
+war.by_us	text	undeclared border	Our troops crossed the border {when}, without a declaration of war.
+war.by_us	text	undeclared !border	We made no declaration of war.
+war.by_us	text	attack !undeclared border	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of its divisions have been seen near the border.
 war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -57,9 +59,11 @@ war.with_us	means	-	[It has|They have] no border with {whom}. Until [its|their] 
 war.with_us	go	border	See where they meet
 war.with_us	go	-	See the map
 war.on_friend	picture	-	tanks march road fields
-war.on_friend	head	-	{Who} [attacks|attack] {whom}
-war.on_friend	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.on_friend	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.on_friend	head	attack	{Who} [attacks|attack] {whom}
+war.on_friend	head	-	{Who} [declares|declare] war on {whom}
+war.on_friend	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_friend	text	undeclared !border	There was no declaration of war.
+war.on_friend	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_friend	text	-	{why}
 war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
@@ -71,8 +75,9 @@ war.on_friend	go	-	See the map
 war.others	picture	-	tanks march road fields
 war.others	head	attack	{Who} [attacks|attack] {whom}
 war.others	head	-	{Who} [declares|declare] war on {whom}
-war.others	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.others	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.others	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.others	text	undeclared !border	There was no declaration of war.
+war.others	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.

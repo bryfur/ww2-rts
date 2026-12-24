@@ -36,7 +36,7 @@ A model is worth nothing on the day it is ready: it reaches the troops over ten 
 
 **What it takes.** From the prototype on a programme takes some thousandths of a branch's floor (one tank hall in thirty for a tank). Only the difference to history's load of that day is booked: those hours are in history's production already.
 
-**Models.** Where the economy has the model (`design` in `history.tsv`), it can be ordered from the day it is ready, on the page Equipment, by the means that exist (docs/economy.md); before that it cannot, whatever the date.
+**Models.** Where the economy has the model (`design` in `history.tsv`), it can be ordered from the day it is ready, on Production, by the means that exist (docs/economy.md); before that it cannot, whatever the date.
 
 **On the front page** (`labStory()`, words in `data/ui/pages.tsv`, keys `made.*`): the first tank or gun of ours that goes through the best armour the others are known to have at 300 m, the first radar, the first jet, penicillin. Never a thing that was built by prisoners.
 

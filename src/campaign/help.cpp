@@ -8,7 +8,7 @@ using states::bit;
 const char* words(Help::Goods g) { static const char* const w[] = {"guns", "aircraft", "volunteers", "goods"}; return w[int(g)]; }
 
 // The way for what one sends the other: days, and how much of it comes through, thousandths. 0 days: there is none.
-Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to) const {
+Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to, bool ship) const {
     Lane l;
     const int a = seat(from), b = seat(to);
     if (const bool x = beyondOf(from) != nullptr, y = beyondOf(to) != nullptr; x || y) {          // over an ocean: as safe as the seas are for the one that lies on the chart
@@ -29,7 +29,7 @@ Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to) const {
     }
     if (a < 0 || b < 0) return l;
     // Over land, if everybody between lets it pass who is no enemy of the sender: a walk over the squares.
-    if (ground->byLand(a, b)) {
+    if (!ship && ground->byLand(a, b)) {
         std::vector<int16_t> far(ground->size(), -1);
         std::vector<int> now{a}, next;
         far[size_t(a)] = 0;

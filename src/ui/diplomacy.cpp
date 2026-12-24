@@ -178,7 +178,7 @@ void Ui::landsHear(app::Game& g) {
 void Ui::landSheet(Paint& p, app::Game& g) {
     if (!landOf(g) || landPage_.nation != land_) return;
     const CountryPage& page = landPage_;
-    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < p.v.w / 2 + 325 * s ? 70 : 6) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
+    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < clockLeft(p) + (kClock + 6) * s ? 94 : 56) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
     const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
     struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
     std::vector<Row> rows;

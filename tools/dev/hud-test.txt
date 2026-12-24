@@ -9,7 +9,7 @@ try @read:away
 wait 0.3
 click @decide:yes
 wait 1
-mousemove @hud:could
+mousemove @hud:government
 shot hud1
 click @skies
 wait 0.4
@@ -28,7 +28,9 @@ wait 0.6
 shot hud4
 key i
 wait 0.3
-click @hud:could
+click @hud:government
+wait 0.6
+try @government:decisions
 wait 0.6
 click @could:away
 wait 0.3
@@ -37,7 +39,7 @@ wait 0.6
 shot hud5
 key Escape
 wait 0.3
-click @hud:books
+click @hud:production
 expect what we are building
 wait 1.5
 shot hud6

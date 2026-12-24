@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Take the portraits of single weapons that Production shows (arms.tsv): arms [COUNTRY/NAME...], or arms missing=N: the first N that are not there yet. Five seconds each, one game at a time.
+Needs what tools/pictures/take needs; WW2, WW2_MODELS, WW2_DATA and RAW as there. Run it with: uv run --with numpy,scipy,pillow tools/pictures/arms ..."""
+import os, subprocess, sys
+top = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+raw = os.environ.get("RAW", top + "/out/pictures"); os.makedirs(raw, exist_ok=True)
+env = dict(os.environ); env.setdefault("WW2_MODELS", top + "/out/assets/models.pack"); env.setdefault("WW2_DATA", os.path.expanduser("~/ww2-map45"))
+want = [a for a in sys.argv[1:] if "=" not in a]; most = int(next((a[8:] for a in sys.argv if a.startswith("missing=")), 0))
+field = {"FR": "4.70:49.35", "DE": "13.20:52.95", "GB": "-0.40:52.10", "IT": "11.20:44.90", "SU": "35.20:49.05", "ES": "-3.90:40.10", "any": "4.70:49.35"}         # open country of its own
+#       yaw of the model, metres, turn, tilt, the eye's height, lens, how it was developed
+how = {"tank": (222, 11, 20, -27, 1.5, 42, "crop=0.06,0.08,0.86"), "gun": (215, 10, 20, -27, 1.5, 45, "crop=0.05,0.08,0.88"), "small": (215, 6.5, 20, -27, 1.3, 42, "crop=0.08,0.1,0.82"), "men": (200, 8, 20, -27, 1.4, 50, "crop=0.1,0.12,0.72"),
+       "plane": ("214/high=1.6/bank=9", 19, 20, -27, 1.7, 50, "crop=0.1,0,0.86"), "bomber": ("214/high=2.6/bank=7", 38, 20, -27, 1.8, 50, "crop=0.08,0,0.86"), "yard": (None, 14, 20, -27, 1.6, 50, "crop=0.05,0.08,0.88"), "heap": (None, 6, 20, -27, 1.3, 45, "crop=0.05,0.1,0.85"), "train": (None, 27, 20, -27, 1.8, 48, "crop=0.05,0.08,0.88"), "lorry": (222, 13, 20, -27, 1.5, 45, "crop=0.06,0.08,0.86")}
+BOTH = 'while :; do for l in /tmp/ww2-gpu /tmp/ww2-gpu.2; do exec 8> $l; flock -n 8 && break 2; done; sleep 0.3; done; exec "$@"'         # whichever of the two places for a game is free
+n = 0
+for l in open(top + "/tools/pictures/arms.tsv"):
+    if not l.strip() or l[0] == "#": continue
+    land, name, view, kind = l.rstrip("\n").split("\t")
+    out = f"arm-{land.lower()}-{name}"
+    if want and f"{land}/{name}" not in want: continue
+    if most:
+        if os.path.exists(f"{top}/data/pictures/{out}.jpg"): continue
+        if n >= most: break
+    n += 1
+    yaw, dist, turn, tilt, stand, lens, dev = how[kind]
+    head = view.split("/")[0]
+    r = subprocess.run(["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=512M", "bash", "-c", BOTH, "-", "nice", "timeout", "100", os.environ.get("WW2", top + "/out/ww2"), "--size", "1152x768", "--no-names", "--field", field[land],
+        "--view", view.replace(head, f"{head}/yaw={yaw}", 1) if yaw else view, "--stand", str(stand), "--lens", str(lens), "--hour", "9", "--shot", f"{raw}/{out}.png:{dist}:{turn}:{tilt}"], cwd=top, env=env, capture_output=True, text=True)
+    wrong = [x.strip() for x in (r.stdout + r.stderr).splitlines() if "no model" in x or "what is" in x]
+    print(out, r.returncode, *wrong, flush=True)
+    if not wrong and os.path.exists(f"{raw}/{out}.png"): subprocess.run([sys.executable, top + "/tools/pictures/develop.py", f"{raw}/{out}.png", f"{top}/data/pictures/{out}.jpg", *dev.split(), "light=0.95", "hard=1.1", "blue=0.6", "clear=0.5"], check=True)

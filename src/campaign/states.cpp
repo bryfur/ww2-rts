@@ -229,7 +229,12 @@ void Campaign::govern() {
             if (const std::string me = k.states.The(a.by); t.text.rfind(me + " ", 0) == 0) t.text.erase(0, me.size() + 1), t.text[0] = char(std::toupper(static_cast<unsigned char>(t.text[0])));       // the event says whose it is
             // An attack begins before the next dawn; a declaration is handed over in the course of the day.
             if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
-            else t.what = Turn::War, t.hour = hour / 24 * 24 + int(unit(by, 90) * 9) - 2;          // 9 to 17 o'clock: history() adds eleven
+            else {
+                auto noted = [&](uint8_t n) { return hour / 24 * 24 + int(unit(n, 90) * 9) - 2; };         // 9 to 17 o'clock: history() adds eleven
+                t.what = Turn::War, t.hour = noted(by);
+                // Whoever joins a war follows those who have made it theirs that day: New Zealand after London, not seven hours before it.
+                if (!q) for (auto& w : today) if (w.what == states::What::War && w.question >= 0 && w.about == a.about && w.by >= 0 && k.nation[size_t(w.by)]) t.hour = std::max(t.hour, noted(k.nation[size_t(w.by)]) + 1);
+            }
             timeline.push_back(std::move(t));
             break;
         }

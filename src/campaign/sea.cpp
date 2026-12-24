@@ -221,6 +221,7 @@ void Campaign::broadside() {                                    // the hour that
         }
     }
     sea.news.clear();
+    for (auto& g : std::exchange(sea.guests, {})) visited(g.squadron, g.port);
     shipping();
     // Once a day an economy hears how much of what is to come by sea does come.
     auto trade = [&](Country& k) {

@@ -5,6 +5,9 @@
 
 every !war:IT
 post 17-28
+# In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
+opening 1936 100 7-11
+opening 1939 100 6-10
 
 # ==== 1936
 letter it_guarneri
@@ -32,6 +35,131 @@ answer This is no time for figures
 costs He has it framed. It hangs over the empty shelf.
 gives gold -50;dial floor.ships 110% for 4;will 1
 told Italy spends its gold on its fleet
+
+letter it_cavagnari
+from IT
+writer Admiral Cavagnari, Under-Secretary of the Navy
+title A fleet across the water
+place 15.22 37.23 Augusta
+sign anchor
+need !ethiopia, !beaten:GB, !war:GB-IT
+weight 63
+text For six months the British fleet has been lying at Alexandria and Gibraltar, so that nobody can overlook it. If it came to war over Ethiopia, Admiral Cavagnari writes, we could do them harm for some weeks. After that there would no longer be a navy. He has two old battleships, and both are in the dockyard.
+text The Air Ministry says that it could do it alone. It has found pilots who have signed that they would fly their aircraft into a ship. The Admiral asks to be told soon which of the two opinions is the government's.
+source memory: Cavagnari's warnings of 1935, and the volunteers for flights without return that were spoken of that winter; WP_LITTORIO. What Italy did in Ethiopia stands in its record
+answer Boats: submarines in every harbour of Sicily
+stands
+costs They lie there, and the British count them. It is their purpose.
+gives alarm GB 1;goods diesel -4
+told Italian submarines lie in the harbours of Sicily
+answer Aircraft to Sicily and Libya, and let it be known
+costs The airfields are laid out in two months, between olive trees. Malta asks London for guns, and gets four.
+gives study torpedo 180;dial floor.planes 108% for 4;alarm GB 7;alarm GR 3;goods avgas -7;guard GB 4
+told Italy brings its bombers to Sicily and Libya
+answer Write to London that nobody here thinks of Egypt
+costs The answer is friendly, and three ships go home. In Rome some people say that they had only been waiting for that letter.
+gives alarm GB -7;alarm FR -2;will -4;gold 9
+told Rome assures London that it has no designs on Egypt
+
+letter it_programmer
+from IT
+writer General Valle, Air Ministry
+title Eight firms and one fighter
+place 9.05 45.60 Lonate Pozzolo
+sign plane
+need from:1936-02-10, !from:1936-08-01
+weight 57
+text Our fighter is a biplane, and there is nothing that could fly rings round it. General Valle, who has flown it himself, is afraid that the next ones will not fly rings any more. He would invite the firms to build something of metal with one wing and wheels that disappear. Eight want to take part.
+text The pilots have been asked. They want an open cockpit, to hear the engine, and to be able to turn inside a church. The engine for it is a round one of 840 horse-power, if it turns out as Fiat says.
+source WP_C200: the specification of 10 February 1936, which led to the Macchi C.200, Fiat G.50 and Reggiane Re.2000, and the pilots' wish for open cockpits; the church is ours
+answer Invite all eight
+stands
+costs All eight come. Each has a cousin in the Ministry.
+gives will 1
+told Italy asks eight firms for a new fighter
+answer Two firms, and a closed cockpit
+costs Six are offended. The two have a drawing by Easter, and the pilots an argument that lasts until 1941.
+gives study allmetal 240;dial floor.planes 93% for 3;gold -9
+told Two firms are to build Italy's new fighter
+answer More of the biplane, now
+costs It is cheap, and it is beautiful, and there will be six hundred of them.
+gives dial floor.planes 118% for 4;study allmetal -180;drill 5;alarm FR 1
+told Italy orders more biplanes
+
+letter it_canal
+from IT
+writer The Minister for Africa
+title What a ship pays at Suez
+place 32.57 29.94 Suez
+sign ship
+need !ethiopia, !war:GB-IT, !from:1936-07-01
+weight 59
+text Everything that the army in East Africa eats, drinks, wears and fires has gone through the Canal: more than a quarter of a million people, and mules. The Company counts every head at the entrance, wants ten gold francs for it, and gives no credit. It is one of the largest bills of the war, and most of it goes to London and Paris, who condemn the war at Geneva.
+text The Minister wants two divisions more, so that it is over before the rains and before the Committee on oil has finished counting. They stand in Naples. They would have to pay as well.
+source HC_SUEZ: 250,000 troops southward from February to November 1935, ten gold francs a head, no credit; memory: the hurry before the rains, and the share of London and Paris; IT_WP_ARBEGNOCH. What was done in Ethiopia with gas and against the people there stands in the record, and is asked of nobody here
+answer Pay, and send no more than are there
+stands
+costs It takes until May.
+gives gold -8
+told Italy pays its way through the Suez Canal
+answer Two divisions more
+costs The Bank wraps up what it has left. At the Brenner there are now two divisions fewer, and Berlin has seen it.
+gives gold -30;goods fueloil -14;pace IT -8 for 3;stake austria -7;alarm GB 3;alarm FR 2;alarm AT 5
+told Two more Italian divisions sail for East Africa
+answer Half of it, and talk at Geneva
+costs In Paris Mr Flandin breathes again. In Rome people do not ask aloud what it had all been for.
+gives gold 12;alarm GB -7;alarm FR -6;alarm SU -3;will -6;stake austria 4
+told Rome is ready to talk about Ethiopia at Geneva
+
+letter it_carbonia
+from IT
+writer The Sardinian Coal Company
+title Coal that smells
+place 8.52 39.17 Bacu Abis
+sign pit
+need from:1936-02-10, !from:1936-12-01
+weight 52
+text Since the League counts what we buy, everything has to come out of our own ground. Under a malaria plain in Sardinia lies coal. It is young and full of sulphur, and in Rome a stove was heated with it in the presence of three Ministers, who afterwards opened the windows themselves.
+text The company would dig it, drain the plain, and build a town for twenty-four thousand people, with a square and a tower. English coal costs half as much and does not smell. It comes when England wants it to.
+source WP_CARBONIA: Carbonia, begun in 1937 and opened on 18 December 1938 for the miners of the Sulcis; memory: the Azienda Carboni Italiani of 1935; the stove is ours
+answer Dig, and build the town
+costs Miners come from the Marche and the Veneto and get a house, a garden and malaria tablets. The railway gets a coal that eats its grates.
+gives goods coal 60 in 180d;goods coal 90 in 360d;goods coal 120 in 540d;gold -24;dial steel.building 95% for 6;landmark factory 8.52 39.17 The pits of the Sulcis in 300d
+told Italy digs coal in Sardinia, and builds a town for it
+answer Buy English coal for as long as they sell it, and heap it up
+costs At Genoa and Savona black hills rise behind the quays. The Exchange Office asks who has signed for that.
+gives goods coal 420 in 60d;gold -27;alarm GB -2
+told Italy lays in English coal
+answer The three pits that are there, and no town
+stands
+costs The windows are opened a little less often.
+gives goods coal 20 in 120d
+told Three pits in Sardinia dig a little more coal
+
+letter it_binaria
+from IT
+writer General Pariani, Army Staff
+title Two regiments instead of three
+place 12.50 41.90 Rome
+sign tents
+need !from:1936-08-01
+weight 50
+text In the mountains of Ethiopia divisions with three regiments of infantry are too long for their own roads. General Pariani has thought about it. Take away one regiment of each, he writes, and you have half as many divisions again, without a single man, gun or lira more. They would also be faster.
+text An older General has written on the margin that a division with two regiments has one in front and one behind, and nothing for the afternoon.
+source WP_BINARIA: two regiments instead of three, from 1938 on, an idea of the war in Ethiopia; IT_ROCHAT85; memory: Pariani as its father. The remark is ours
+answer Try it with one division, in the manoeuvres
+stands
+costs It is very fast. The umpires had not been told when to stop it.
+gives drill 2
+told Italy tries a division of two regiments
+answer Three regiments, and more guns for them
+costs There will be fewer divisions on the map than Marshal Badoglio had hoped to see there.
+gives drill 9;dial floor.guns 109% for 6;pace IT -10 for 4;alarm FR -1
+told Italy keeps divisions of three regiments
+answer All of them, and tell the newspapers how many there are
+costs The newspapers print a very large number. In Paris and Belgrade somebody works out how it was done, but only later.
+gives pace IT 14 for 5;drill -14;will 3;alarm FR 3;alarm YU 4;alarm AT -2
+told Italy will have half as many divisions again
 
 letter it_pantelleria
 from IT
@@ -967,6 +1095,109 @@ answer Give the lorries back. Buy some
 costs They come from Turin, on instalments. The next manoeuvre can begin on any Tuesday.
 gives gold -20;dial route.trucks_out 60% for 5;staff 96
 told Italy's army buys lorries instead of borrowing them
+
+
+# ==== The autumn of 1939: beside a war of others
+letter it39_brenner
+from IT
+writer The Inspector of Engineers
+title The wall for which nobody gives a reason
+place 11.51 47.00 The Brenner
+sign bunker
+need from:1939-09-03, war:DE-GB, held:austria, !war:IT, !beaten:DE, !war:DE-IT
+weight 74
+text At the Brenner some thousand people pour concrete by day and by lamplight. It is for guns that look north. Our ally lives there. Count Ciano has told the German Ambassador that it had been ordered long ago and that contractors have to be paid.
+text In the valley the wall has a name already. It is called the line "I don't trust you". The engineers ask whether they should go on in winter, which is dear, and which can be seen from the Austrian side with the naked eye.
+source WP_VALLO; PANORAMA_VALLO: the works that look north after September 1939, and the nickname. Ciano's explanation is ours
+answer Go on, and faster
+costs The German Military Attaché goes skiing there every Sunday. Berlin says nothing, and sends the coal a week late.
+gives dig 560 11.55 46.95 30 Brenner in 150d;alarm DE 6;alarm GB -3;alarm FR -4;dial steel.building 94% for 4;goods coal -60
+told Italy hurries on with its works at the Brenner
+answer Go on, as it was ordered
+stands
+costs The contractors are paid.
+gives alarm DE 1
+told Italy goes on building at the Brenner
+answer Stop, and use the concrete at the French border
+costs Berlin is touched. In Paris the last ones who had hoped take down their maps of the Rhine.
+gives dig 420 6.95 45.10 30 Bardonecchia in 150d;alarm DE -6;alarm FR 5;alarm GB 3
+told Italy stops its works at the Brenner
+
+letter it39_contraband
+from GB
+writer Sir Percy Loraine, British Ambassador
+title Ten days before Gibraltar
+place -5.35 36.12 Gibraltar
+sign ship
+need from:1939-09-10, war:DE-GB, !war:IT, !beaten:GB
+weight 71
+text Since September our ships have been stopped off Gibraltar, Haifa and Port Said, a dozen a week, and wait while somebody turns over the cotton. What might be meant for Germany stays behind. The Duce has seen the list. He has underlined every day on it.
+text Sir Percy, who is sorry, proposes that it could be settled ashore: our word for what stays in the country, theirs that they believe it. London would then also buy something from us: aircraft, guns, and as many lemons as we like.
+source PP_COAL40: Italian ships and the British control, and the coal by rail over the Alps in March 1940; memory: Loraine, and the offers of British orders that winter. The underlining is ours
+answer Give him our word, and sell him what he wants
+costs Berlin asks who is allied with whom. Breda and Isotta Fraschini have never had such customers.
+gives gold 38;alarm GB -10;alarm FR -7;alarm DE 9;dial floor.planes 94% for 4;pace IT -5 for 3;goods copper 5 in 40d
+told Italy sells arms to Britain, and its ships pass Gibraltar
+answer Protest every time
+stands
+costs The notes are answered within the week, and the ships within ten days.
+gives alarm GB 2;goods copper -2
+told Rome protests against the British contraband control
+answer By rail through the Brenner instead
+costs Coal, scrap and steel come from the north, as far as there are wagons. That it is a debt will be mentioned one day.
+gives alarm DE -7;alarm GB 3;goods coal 180 in 60d;goods grain -60;dial rail.coal 106% for 3
+told Italy brings what it needs over the Alps
+
+letter it39_bicycles
+from IT
+writer The Prefect of Turin
+title A nation on two wheels
+place 7.68 45.07 Turin
+sign crowd
+need from:1939-10-20, war:DE-GB, !war:IT
+weight 72
+text Since the night of 3 September no private car has been allowed on a road. Doctors go to their patients on bicycles, and so do notaries, brides and the Prefect. Bicycles are sold out. In the garages of Turin alone stand twelve thousand cars, and Fiat, who builds them, asks for whom.
+text The Automobile Club would be content with a few litres a month. The Army says that a few litres for everybody are a tanker for nobody.
+source PP_CARS39: private cars off the roads from midnight on 3 September 1939, back with a small ration of petrol at the end of November, and the country on bicycles; the figure for Turin and the Prefect's own bicycle are ours
+answer A small ration for everybody
+stands
+costs On the first Sunday the road to Rapallo is full until eleven. After that it is full of people who push.
+gives goods petrol -9;will 3
+told Private cars may go on the roads of Italy again, on a few litres
+answer The cars stay where they are
+costs The petrol stays in the tanks of the Air Force. In the cafés they count which officials still drive.
+gives goods petrol 6;will -3
+told Italy leaves its private cars in the garages
+answer Let the owners run them on charcoal and gas from the Po
+costs A stove at the back takes two months to build in, half the power, and shirts. Somebody will have to be paid for the stoves.
+gives gold -9;goods petrol 7 in 90d;will -1
+told Italian cars are to run on charcoal
+
+letter it39_finland
+from FI
+writer The Finnish Purchasing Commission, Turin
+title Thirty-five fighters
+place 7.63 45.03 Turin
+sign plane
+need from:1939-11-12, war:SU-FI|open:karelia, !war:SU-DE, !beaten:FI, !war:IT, !war:DE-IT
+weight 73
+text In summer Finland ordered thirty-five Fiat fighters from us, and has paid for them. Two went by rail through Germany and are there. But Moscow wants Finnish land, and Berlin, which wants no quarrel with Moscow now, has stopped the wagons. Six stand on a siding by the Baltic.
+text The Commission asks for the rest, by whatever way there is.
+recall war:SU-FI = Finland has been attacked since. In our streets people shout for it in front of the Soviet Embassy, and nobody has told them to.
+source WP_G50FI: thirty-five ordered in 1939, two sent by rail in November, the transit stopped by Germany in December, and the rest by ship to Sweden, there from February 1940 on; memory: the shouting in front of the Embassy, and the Soviet Ambassador who went home that December
+answer By ship to Sweden, and quickly
+costs They are there in February. Moscow calls its Ambassador home, and our own squadrons wait longer for theirs.
+gives alarm FI -9;alarm SU 9;alarm DE 3;alarm GB -4;dial floor.planes 95% for 3
+told Italy ships fighters for Finland to Sweden
+answer What is paid for goes, when the way is open
+stands
+costs The way is not open this winter. Six of them come back from the Baltic and are painted anew.
+gives alarm FI 2;alarm DE -2
+told Finland waits for its Italian fighters
+answer Keep them, and give the money back
+costs Our own squadrons have them within the week. In Helsinki nobody says anything, and it is noticed in Paris.
+gives gold -11;alarm FI 8;alarm SU -5;alarm FR 3;dial floor.planes 104% for 2
+told Italy keeps the fighters that Finland had ordered
 
 # ==== At war
 # From here on only while Italy is at war, and by the state of things. The matters are of the time, by the sources named; sizes, third courses and details that nobody has written down are ours.

@@ -1546,6 +1546,14 @@ public:
     void disperse(Unit& u);
     int lists(uint8_t nation) const;
     // An army as it is counted, by whoever speaks of it: tally.cpp.
+    // On the map in peace, beside manoeuvres: ships on a visit, field works near a border. errands.cpp
+    struct Visit { int squadron = -1, port = -1, days = 0; uint8_t host = 0; std::string place, ship, no; };
+    Visit visitTo(double x, double y) const;                    // the harbour nearest to that place of the map, and which ship would go; no: why nobody can
+    bool mayVisit() const, sendVisit(double x, double y, std::string* why = nullptr);
+    struct Digging { uint8_t neighbour = 0; std::string place, no; };
+    Digging digsAt(int cell) const;
+    bool mayFortify() const, fortify(int cell, std::string* why = nullptr);
+    void visited(int squadron, int port);
     Tally tally(uint8_t nation) const;
     Tally tally(const std::vector<int>& units) const;           // of these alone
     int fields(uint8_t nation, int days) const;                  // the strength of so many full divisions, in tenths, that could stand in the field so many days after an order: View::day30

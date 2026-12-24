@@ -163,9 +163,9 @@ void Ui::reviewOpen(app::Game& g, int foe) {
 
     r.aims = aimsAccount(g);
     if (r.aims.size() > 4) r.aims.resize(4);
-    // What he believed of the enemy, and what was: the greatest of them, on the first, a middle and the last of the days on which it was written down.
+    // What he believed of the enemy, and what was: the one he fought longest, of several the greatest, on the first, a middle and the last of the days on which it was written down.
     std::map<int, int> weight;
-    for (auto& t : c.truths) if (t.hour >= r.from - 24 && t.hour <= r.until && (!foe || t.of == foe) && t.of < 64 && (foes >> t.of & 1)) weight[t.of] = std::max<int>(weight[t.of], t.were);
+    for (auto& t : c.truths) if (t.hour >= r.from - 24 && t.hour <= r.until && (!foe || t.of == foe) && t.of < 64 && (foes >> t.of & 1)) weight[t.of] += 100000 + t.were;
     if (!weight.empty()) {
         const int most = std::max_element(weight.begin(), weight.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
         std::vector<Review::Thought> l;
@@ -279,7 +279,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     }
     if (know > 0 && y + know < y0 + h - 44 * s) {               // where we were wrong
         const float k0 = e - 150 * s, k1 = e - 82 * s;
-        p.sign(c0, y, "Divisions of " + the(c.nations[size_t(r.thoughts[0].of)].name), 13, kFaint), p.sign(k0, y, "we thought", 11.5f, kFaint, Right), p.sign(k1, y, "there were", 11.5f, kFaint, Right), p.sign(e, y, "in their place", 11.5f, kFaint, Right), y += 7 * s;
+        p.sign(c0, y, c.adjective(uint8_t(r.thoughts[0].of)) + " divisions", 13, kFaint), p.sign(k0, y, "we thought", 11.5f, kFaint, Right), p.sign(k1, y, "there were", 11.5f, kFaint, Right), p.sign(e, y, "in their place", 11.5f, kFaint, Right), y += 7 * s;
         for (auto& t : r.thoughts) p.t.box(c0, y, e, y + l, kRule), y += 15 * s, p.sign(c0, y, dayMonth(t.hour / 24), 12.5f), p.type(k0, y, std::to_string(t.thought), 12.5f, kInk, Right), p.type(k1, y, std::to_string(t.were), 12.5f, std::abs(t.thought - t.were) * 6 > t.were ? kRed : kInk, Right), p.type(e, y, say("%d of %d", t.right, t.placed), 12.5f, kInk, Right), y += 2 * s;
         if (!r.deceived.empty()) y += 14 * s, p.sign(c0, y, fits(p, r.deceived, 12, e - c0), 12, kRed);
     }

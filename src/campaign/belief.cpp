@@ -81,7 +81,7 @@ void Campaign::reckon() {
             const bool first = e.hour < 0;
             const Estimate was = e;
             e = all[o];
-            for (int32_t* v : {&e.whole, &e.strength, &e.soon, &e.later, &e.coming, &e.men30}) *v = int32_t(std::lround(*v * f));
+            for (int32_t* v : {&e.whole, &e.strength, &e.soon, &e.later, &e.coming, &e.divisions, &e.men30}) *v = int32_t(std::lround(*v * f));
             // Nobody throws his own figure away for a new one: it goes half the way a month, and at once where one fights and counts prisoners.
             if (!first && !enemies(n, o) && !friends(n, o)) { auto half = [](int32_t& now, int32_t then) { now = (now + then) / 2; }; half(e.whole, was.whole), half(e.strength, was.strength), half(e.soon, was.soon), half(e.later, was.later), half(e.coming, was.coming), half(e.divisions, was.divisions), half(e.men30, was.men30); }
             e.hour = hour;

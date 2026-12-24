@@ -399,7 +399,10 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         // A square on a border goes to the country of the town in it, not to whoever has more of its fields: Beuthen would be Polish.
         if (p.owner && g->home[size_t(c)] != p.owner) for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->home[size_t(o)] == p.owner) { g->home[size_t(c)] = p.owner; break; }
         g->city[size_t(c)] = int16_t(g->cities.size());
+        // The map gives every place within 4 km of a town that town's people (people39 in tools/map/vectors.py): Ougrée has as many as Liège to the last man. The greater name comes first in the list.
+        const bool twin = std::any_of(g->cities.begin(), g->cities.end(), [&](const City& o) { return !o.suburb && o.people == int(p.people / 1000) && g->apart(o.cell, c) <= 1; });
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
+        g->cities.back().suburb = twin;
     }
     if (!added) desert(world, *g);
     for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});

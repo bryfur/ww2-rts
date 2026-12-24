@@ -77,7 +77,7 @@ void Ui::askOpen(app::Game& g, int h) {
     // Each forgets only itself: the other may lie below it. The new divisions are over when they have all been given to somebody.
     const bool ran = !run_.on && newsAt_ == g.minutes();
     if (h >= 0) slips_.lay({.which = kQuestion, .his = false, .gone = [this] { ask_ = false, askAt_ = askOver_ = -1; }, .ran = ran}, around(g)), ask_ = true, askAt_ = h, asked_.clear();
-    else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }, .ran = ran}, around(g)), pool_ = true, always_ = false, poolMany_ = 0;
+    else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }, .ran = ran}, around(g)), pool_ = true, poolMany_ = 0;
 }
 
 // Those he has answered already, and those that have nothing to ask, before anybody is laid before him.
@@ -144,7 +144,11 @@ void Ui::staffsAsk(app::Game& g) {
     if (!c.waits || !begun_ || fronts()) { if (ask_ || pool_) askClose(g); return; }
     if (!ask_) settle(g);
     const auto pool = c.pool();
-    if (toStaffs_ && !pool.empty() && !pool_) {
+    // Who has no enemy before any of his armies is not asked which of them needs a division most: the ministry knows.
+    const bool quiet = !pool.empty() && !toStaffs_ && c.war(g.nation) && [&] { for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level == 2 && c.nears(int(h))) return false; return true; }();
+    // Nor twice in one week: whoever has come since he was last asked goes where the staffs want him.
+    const bool asked = !pool.empty() && c.hour < poolHour_ + 7 * 24 && std::all_of(pool.begin(), pool.end(), [&](int i) { return c.units[size_t(i)].fresh > poolHour_; });
+    if ((toStaffs_ || quiet || asked) && !pool.empty() && !pool_) {
         c.give(pool, -1);
         news_.push_back({c.hour, pool.size() == 1 ? "The General Staff has assigned a new division." : say("The General Staff has assigned %zu new divisions.", pool.size()), 0, 1, false, {}}), g.report(say("given: %zu to the staffs, as he said", pool.size()));
         return;
@@ -190,12 +194,11 @@ void Ui::staffsAsk(app::Game& g) {
     // And if there is nobody left who still carries out an order of his.
     for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && std::find(list.begin(), list.end(), int(h)) == list.end()) going += q.orderIn >= 0 || q.leave == Hq::ByCourse || (q.runs && q.running.stance == Stance::Attack) || (q.leave == Hq::ByStaff && q.stance == Stance::Attack);
     now |= !going;
-    // New divisions stand where they are until he has given them to somebody: on the first evening, then with the armies when these ask or on every third evening, and at the latest before
-    // the oldest of them would go where the staffs want it.
+    // New divisions: on the first evening, then with the armies when these ask, once a week at the most.
     int first = c.hour;
     for (int i : pool) first = std::min<int>(first, c.units[size_t(i)].fresh);
     const int left = first + Campaign::kPool - c.hour, since = c.hour - poolHour_;
-    const bool divisions = !pool.empty() && since >= 24 && (left <= 8 || askHour_ == c.hour || (since >= 72 && evening_.due(first, c.hour, clockRan_)));
+    const bool divisions = !pool.empty() && since >= 7 * 24 && (left <= 8 || askHour_ == c.hour || evening_.due(first, c.hour, clockRan_));
     if (!fresh.empty() && (stands || c.hour >= askHour_ + 6) && (now || evening_.due(oldest, c.hour, clockRan_))) askHour_ = c.hour, askOpen(g, fresh[0]);
     else if (divisions && (fresh.empty() || left <= 8)) poolHour_ = c.hour, askOpen(g, -1);
     else return;
@@ -226,8 +229,10 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
     else if (what == 1) c.trust(h), said = q.name + " follows its own plan.";
     else c.stay(h), said = q.name + " waits where it is.";
     pencils_.erase(h), askOver_ = -1, did("order");
-    if (what == 2 && o->plan != Hq::Halt && o->plan != Hq::Line) did("attack");
+    const bool strikes = what == 2 && o->plan != Hq::Halt && o->plan != Hq::Line;
+    if (strikes) did("attack");
     news_.push_back({c.hour, said, 0, 1, true, base(g, h).at}), sound::play(what == 2 ? sound::Cue::Stamp : sound::Cue::Pencil), g.report("answer: " + said);
+    if (strikes) helpAttack(g, {h});
 }
 
 // ---- In words ----------------------------------------------------------------------------------------------------------
@@ -463,16 +468,10 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         y += 24 * s;
     }
     y += 8 * s;
-    const Rect tick{x, y, r, y + 20 * s};                       // the way back is on the page "Your orders"
-    if (over(tick)) p.t.box(tick.x0 - 4 * s, tick.y0, tick.x1, tick.y1, alpha(kInk, 0.06f)), hint_ = "You can change this under Orders";
-    p.t.frame(x, y + 4 * s, x + 11 * s, y + 15 * s, l, kInk);
-    if (always_) p.cross(x + 5.5f * s, y + 9.5f * s, 5 * s, 2 * s, kBlue);
-    p.sign(x + 18 * s, y + 14.5f * s, "Always let the General Staff decide", 13, always_ ? kBlue : kInk);
-    hots_.push_back({tick, [this] { always_ = !always_, sound::play(sound::Cue::Pencil); }, {}, "pool:always"});
-    y += 24 * s;
-    button(p, {x, y, r - 64 * s, y + 24 * s}, "Let the General Staff decide", 0, always_, [this, &g] {
+    p.sign(x, y + 11 * s, "Said once, it holds. Orders has the way back.", 11.5f, kFaint), y += 20 * s;
+    button(p, {x, y, r - 64 * s, y + 24 * s}, "Let the General Staff decide", 0, false, [this, &g] {
         Campaign& c = *g.war;
-        toStaffs_ = always_;
+        toStaffs_ = true;
         const size_t n = c.pool().size();
         c.give(c.pool(), -1);
         news_.push_back({c.hour, (n == 1 ? std::string("The General Staff has assigned a new division.") : say("The General Staff has assigned %zu new divisions.", n)), 0, 1, false, {}}), sound::play(sound::Cue::Pencil), g.report(say("given: %zu to the staffs", n));
@@ -513,7 +512,7 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     for (size_t h = 0; h < c.hqs.size(); ++h) idle += c.hqs[h].nation == g.nation && c.hqs[h].level == 1 && c.apart(int(h)) && c.idles(int(h));
     if (idle > int(ask.size())) {                              // whom he could still send somewhere
         head("Holding where they stand");
-        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && (q.level == 2 || (q.level == 1 && c.apart(int(h)))) && c.idles(int(h)) && q.orderIn < 0 && !pencils_.count(int(h)) && std::find(ask.begin(), ask.end(), int(h)) == ask.end()) if (const auto all = under(g, int(h)); !all.empty()) rows.push_back({bare(q.name), say("%zu divisions, ", all.size()) + near(g, base(g, int(h)).at.x, base(g, int(h)).at.y), "", c.nears(int(h)) ? "faces the enemy" : "no enemy in front", false, false, goTo(int(h)), "orders:" + q.name});
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && (q.level == 2 || (q.level == 1 && c.apart(int(h)))) && c.idles(int(h)) && q.orderIn < 0 && !pencils_.count(int(h)) && std::find(ask.begin(), ask.end(), int(h)) == ask.end()) if (const auto all = under(g, int(h)); !all.empty()) rows.push_back({bare(q.name), say(all.size() == 1 ? "%zu division" : "%zu divisions", all.size()) + (c.landmark(q.cell, g.nation) ? " around " + english(c.landmark(q.cell, g.nation)->name) : ""), "", c.nears(int(h)) ? "faces the enemy" : "no enemy in front", false, false, goTo(int(h)), "orders:" + q.name});
     }
     const float s = p.s, l = std::max(1.0f, s), w = std::min(820 * s, p.v.w - 40 * s), step = 25 * s, h = std::min((float(std::max<size_t>(3, rows.size())) * 25 + 132) * s, p.v.h - 60 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));

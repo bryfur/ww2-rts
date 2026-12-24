@@ -35,7 +35,7 @@ constexpr Heed kHeed[] = {
     Heed::Waits,        // ArmyAsks       it is where he sent it, or has not carried it through
     Heed::Waits,        // HeldUp         on a course, and goes on trying. Not asked again while he has said "Go on": Ui::settle
     Heed::Waits,        // PocketBeside   a chance beside the way of a course
-    Heed::Waits,        // NewDivisions   on every third evening, and before the oldest of them would go by itself
+    Heed::Waits,        // NewDivisions   once a week, and not while no army of his has the enemy before it
     Heed::Waits,        // QuietFront     what its men are to do with the weeks
     Heed::Told,         // FrontThin      too few troops for it; and what became of an attack prepared in peace
     Heed::Told,         // OwnRaid        the raid he has sent is back

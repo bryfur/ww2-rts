@@ -133,7 +133,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     std::vector<std::pair<int64_t, int>> list;
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == n && !u.gone_()) {
         const Type& t = types[size_t(u.type)];
-        if (u.state == State::Mobilising && u.ready < kNever && !t.local && t.kind != Type::Fortress && mine[size_t(u.cell)]) forming += size(t);
+        if (u.state == State::Mobilising && u.ready < kNever && !t.local && t.kind != Type::Fortress && mine[size_t(u.cell)]) { forming += size(t); if (u.experience >= kSchooled && u.ready < hour + 30 * 24 && size(t) >= 10) w.soon.push_back(int(i)); }
         const int at = guest(u);
         const bool told = old && std::find(old->bound.begin(), old->bound.end(), int32_t(i)) != old->bound.end();
         if (u.state == State::OnShip && expedition(u.hq) >= 0) continue;           // on the way home
@@ -383,7 +383,7 @@ void Campaign::resolveAllies() {
 }
 
 // The harbour they come by: any of the ally's from which the front can be reached, by what the admirals say of the way there, and only then by how far it is. The British of 1939 went to Cherbourg.
-bool Campaign::chooseQuay(Overseas& f, int unit) {
+bool Campaign::chooseQuay(Overseas& f, int unit) const {
     if (f.quay >= 0 && friends(f.host, owner[size_t(f.quay)]) && hour < f.chosen + 30 * 24) return true;
     const std::vector<uint8_t> there = landOf(f.host, {f.place});
     const int home = seat(f.nation);
@@ -400,7 +400,9 @@ bool Campaign::chooseQuay(Overseas& f, int unit) {
 
 void Campaign::sendMore(Overseas& f, const Weighed& w) {
     Overseas::Why why = w.why;
-    int left = std::min<int>({w.more, kLoads, (std::min<int>(w.base, w.harbours) - w.there - w.coming) / 10});
+    int more = w.more;
+    if (f.nation == player && f.agreed > 0) { more = f.agreed; if (why == Overseas::Keeps || why == Overseas::Enough) why = Overseas::Sends; }        // how many stay at home he has said himself
+    int left = std::min<int>({more, kLoads, (std::min<int>(w.base, w.harbours) - w.there - w.coming) / 10});
     const bool full = why == Overseas::Sends && w.base < w.harbours && w.base - w.there - w.coming < 10;       // the depots are what is short
     if (f.nation == player) left = std::min<int>(left, f.agreed);
     bool went = false;
@@ -426,7 +428,7 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
     if (f.nation == player) {                                   // what he has signed for and cannot sail he hears, once for each reason
         f.why = why;
         if (went) f.told = Overseas::Sends;
-        else if (f.agreed > 0 && why != Overseas::Sends && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
+        else if (f.agreed > 0 && why != Overseas::Sends && why != Overseas::Depots && !(why == Overseas::Untrained && !w.soon.empty()) && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
         return;
     }
     // Said when it matters: that nobody else is to come, and why, once there are some; the same reason not twice.
@@ -565,6 +567,45 @@ bool Campaign::agree(uint8_t host, bool yes) {
         return true;
     }
     return false;
+}
+
+int Campaign::maySend(uint8_t ally, Overseas* there) const {
+    if (!player || !overSea || !sea || !ally || ally >= kNations || ally == player) return 0;
+    const Overseas* f = force(player, ally);
+    if (f && (f->wants > 0 || f->agreed > 0 || f->leaves || f->over)) return 0;       // it has asked already, or they are on their way
+    // Only where a front runs or could run by land: nobody sends divisions to an island that nobody can reach.
+    if (const Book* b = bookOf(ally); b && std::none_of(b->theatres.begin(), b->theatres.end(), [&](const Theatre& t) { return t.kind == command::Kind::Front || t.kind == command::Kind::Gate; })) return 0;
+    const Weighed w = weighAlly(player, ally);
+    if (w.why == Overseas::Peace || w.why == Overseas::ByLand || w.why == Overseas::Lost || w.why == Overseas::Harbours) return 0;
+    int n = 0, first = -1;                                      // first: whoever could sail today, to be asked about the way
+    for (int i : w.fit) { first = first < 0 ? i : first; if (size(types[size_t(units[size_t(i)].type)]) >= 10) ++n; }
+    n += int(w.soon.size());                                    // he promises them today, and they sail when they are ready
+    if (!n) return 0;
+    Overseas to = f ? *f : Overseas{};
+    to.nation = player, to.host = ally;
+    for (size_t j = 0; j < units.size() && first < 0; ++j) if (units[j].nation == player && units[j].state == State::Ready && units[j].assault < 0 && units[j].train == Rail::None) first = int(j);
+    if (!to.begun() && (!choosePlace(to, 2) || (first >= 0 && !chooseQuay(to, first)))) return 0;
+    if (there) *there = to;
+    return std::min(n, 6);
+}
+bool Campaign::sendTo(uint8_t ally, int many) {
+    Overseas to;
+    if (many < 1 || maySend(ally, &to) < many) return false;
+    to.agreed = int16_t(many), to.agreedAt = hour, to.told = Overseas::Sends;
+    if (!to.begun()) to.since = hour;
+    for (Overseas& f : overseas) if (f.nation == player && f.host == ally) return f = to, true;
+    return overseas.push_back(to), true;
+}
+
+bool Campaign::keepHome(uint8_t ally) {                          // those that have not sailed yet
+    for (Overseas& f : overseas) if (f.nation == player && f.host == ally && f.agreed > 0) return f.agreed = 0, f.wantedAt = hour, true;
+    return false;
+}
+// The day on which the depots over there can take the k-th division more.
+int Campaign::depotDay(const Overseas& f, const Weighed& w, int k) const {
+    const int from = f.begun() ? f.since : hour, need = w.there + w.coming + 10 * (k + (f.nation == player ? f.agreed : 0));
+    for (int d = (hour - from) / 24; d < 400; ++d) if (depots(d, w.pressed) >= need) return from / 24 + d;
+    return hour / 24 + 400;
 }
 
 // A word that was given and cannot be kept is not passed over.

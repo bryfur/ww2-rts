@@ -1,0 +1,29 @@
+# start: --front
+# What helps an attack: France, five days into the war. The slip of an attack offers the aircraft that are free and the heavy guns of quiet fronts; signed, the army gets them.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+key 4
+go
+orders 120:00 wait
+look 7.1:49.2 420000
+wait 0.5
+click @army:4th_Army
+wait 0.3
+key x
+stroke 7.1:49.1 7.1:49.3 7.05:49.55
+expect painted: arrow, 4th Army to
+wait 0.5
+shot helped1
+meet @with:guns
+clear
+key Return
+expect directive 4th Army
+expect help: 4th Army gets
+wait 0.5
+shot helped2

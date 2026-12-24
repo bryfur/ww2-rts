@@ -214,8 +214,9 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             const float a = r.small.empty() ? 0 : p.sign(e, y + 14 * s, r.small, 12, kFaint, Right) + 12 * s;
             while (t.size() > 8 && p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > e - x - a) chop(t);
             p.sign(x, y + 14.5f * s, t, 13, kBlue);
-            hots_.push_back({row, [this, k = r.deed] {
-                if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;
+            hots_.push_back({row, [this, &g, k = r.deed] {
+                if (const std::string& id = deeds_[size_t(k)].id; id.starts_with("send:") || id.starts_with("more:")) abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5)));
+                else if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;
                 else if (deeds_[size_t(k)].paper) open_ = deeds_[size_t(k)].id, choice_ = -1, readTop_ = 0;
                 else deed_ = k, landTop_ = 0;
                 deedSaid_.clear(), sound::play(sound::Cue::Paper);

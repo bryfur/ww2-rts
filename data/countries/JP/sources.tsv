@@ -44,3 +44,21 @@ JP_TRIPARTITE	The pact of 27 September 1940	enwiki: Tripartite Pact	CC BY-SA, fa
 JP_NEUTRAL	The treaty of neutrality with Moscow, 13 April 1941	enwiki: Soviet–Japanese Neutrality Pact	CC BY-SA, facts only	high
 JP_KANTOKUEN	The special exercises of the Kwantung Army, July 1941, and the plan behind them	enwiki: Kantokuen	CC BY-SA, facts only	high
 JP_YAMAMOTO	Admiral Yamamoto Isoroku: against the pact and against the war, and the plan for Hawaii	enwiki: Isoroku Yamamoto	CC BY-SA, facts only	high
+JP_BRIDGE	The bridge at Wanping, 7 July 1937, and the garrison before it	enwiki: Marco Polo Bridge incident; jawiki: 盧溝橋事件 (data/world/army_sums.tsv)	CC BY-SA, facts only	high
+JP_GAMES	Tokyo's Olympic Games of 1940: the vote, the quarrel about the place, given back in July 1938	enwiki: 1940 Summer Olympics	CC BY-SA, facts only	high
+JP_SYNFUEL	Oil from shale at Fushun and from coal: the seven-year plan of 1937	jawiki: 陸軍燃料廠; memory	CC BY-SA, facts only	medium
+JP_UGAKI	General Ugaki: the order of January 1937 and the army's refusal; Foreign Minister in the summer of 1938	enwiki: Kazushige Ugaki	CC BY-SA, facts only	high
+JP_TOHOKU	The failed harvest of the north, 1934	jawiki: 昭和東北大飢饉; memory	CC BY-SA, facts only	medium
+JP_KAMIKAZE37	The flight from Tokyo to London, 6 to 9 April 1937	memory	facts only	medium
+JP_SHANGHAI37	The battle of Shanghai, August to November 1937	enwiki: Battle of Shanghai; Second Sino-Japanese War	CC BY-SA, facts only	high
+JP_PANAY	The sinking of the Panay, 12 December 1937	enwiki: USS Panay incident	CC BY-SA, facts only	high
+JP_COTTON	Cotton, dollars and the licences of 1937 and 1938	memory	facts only	low
+JP_USSBS36	United States Strategic Bombing Survey, Report No. 36: Coals and Metals in Japan's War Economy (Washington, April 1947): coal, ore, scrap, iron, steel by year from 1931, by source	ibiblio.org/hyperwar/NHC/NewPDFs/USAAF/United States Strategic Bombing Survey	work of the American government	high
+JP_USSBS54	United States Strategic Bombing Survey, Report No. 54: The War against Japanese Transportation 1941-1945 (Washington, May 1947): ships, railways, what was carried	ibiblio.org/hyperwar/NHC/NewPDFs/USAAF/United States Strategic Bombing Survey	work of the American government	high
+JP_CHIHA	The medium tank Type 97 and its two guns	enwiki: Type 97 Chi-Ha medium tank	CC BY-SA, facts only	high
+JP_RICE	Rice: harvests, Korea's and Formosa's share, the drought of 1939, white rice forbidden	jawiki: 米穀配給統制法; memory	CC BY-SA, facts only	medium
+JP_SAITO	The speech of Saito Takao, 2 February 1940, and what the Diet did with it	enwiki: Saitō Takao (politician); jawiki: 反軍演説	CC BY-SA, facts only	high
+JP_KIRI	The talks at Hong Kong called Kiri, December 1939 to September 1940	jawiki: 桐工作	CC BY-SA, facts only	medium
+JP_BATAVIA	The talks over oil at Batavia, September 1940 to June 1941	jawiki: 日蘭会商; data/world/states/questions.tsv, indies	CC BY-SA, facts only	medium
+JP_NOMURA	Admiral Nomura in Washington, 1941	enwiki: Kichisaburō Nomura	CC BY-SA, facts only	high
+JP_TOTALWAR	The Institute for Total War Studies and its exercise of summer 1941	jawiki: 総力戦研究所	CC BY-SA, facts only	high

@@ -51,16 +51,16 @@ struct Rough {
             static const struct { const char* id; int strong, grows; } far[] = {{"JP", 26, 7}, {"CN", 70, 0}, {"MCK", 5, 1}, {"US", 9, 3}, {"MN", 1, 0}, {"SHN", 6, 0}, {"KWS", 7, 0}, {"SZC", 12, 0}, {"CCP", 3, 2}};       // divisions, and more a year; ours
             for (auto& f : far) if (const int q = d->power(f.id); q >= 0) strength[q] = f.strong * 1000 + int64_t(f.grows) * 1000 * day / 365, growth[q] = f.grows * 1000;
             for (auto& b : d->done) if (b.day <= day && b.fact.starts_with("war:")) if (const auto w = b.fact.substr(4); w.find('-') != std::string::npos) if (const int x = d->power(w.substr(0, w.find('-'))), y = d->power(w.substr(w.find('-') + 1)); x >= 0 && y >= 0 && (d->far(x) || d->far(y))) view.side[x].foes |= bit(y), view.side[y].foes |= bit(x);
-            if (const int cn = d->power("CN"); view.side[cn].foes.has(d->power("JP"))) view.side[cn].lost = kStays, view.side[cn].land = 300, view.side[cn].capital = false;
+            if (const int cn = d->power("CN"); view.side[cn].foes.has(d->power("JP"))) view.side[cn].lost = kStays, view.side[cn].land = 170, view.side[cn].capital = false;
         }
         show();
     }
-    static constexpr int kStays = 560;                          // thousandths of China's army and of its best land that are gone when the front comes to rest, after some eight months. In the game src/campaign/afield.cpp tells it
+    static constexpr int kStays = 340;                          // thousandths of China's army that are gone when the front comes to rest, after some five months; more, and by the rough table of terms it would ask for them, as Chungking never did. In the game src/campaign/afield.cpp tells it
     bool beyond() const { return states.player >= 0 && data->far(states.player); }
     // The war in China without its fronts: the coast and the capital are lost within months, the west holds. And the oil of whoever is cut off from it.
     void afield() {
         const int jp = data->power("JP"), cn = data->power("CN");
-        if (Side& c = view.side[cn]; c.foes.has(jp) && c.lost < kStays) c.lost = int16_t(std::min(kStays, c.lost + 2 + view.day % 3 / 2)), c.land = int16_t(c.lost / 2), c.capital = c.lost < 260;
+        if (Side& c = view.side[cn]; c.foes.has(jp) && c.lost < kStays) c.lost = int16_t(std::min(kStays, c.lost + 2 + view.day % 3 / 2)), c.land = int16_t(c.lost / 2), c.capital = c.capital && c.lost < 260;
         if (const int32_t stop = states.since("oilstop"); stop >= 0) view.side[jp].petrol = int16_t(std::max(0, 600 - (view.day - stop)));
     }
     int p(const char* id) const { return data->power(id); }

@@ -8,7 +8,7 @@ every !war:JP
 # Days between two of them.
 post 16-26
 
-# ==== 1936
+# ==== Before the war in China
 letter jp_garrison
 from JP
 writer The Commander of the Kempeitai in Tokyo
@@ -162,7 +162,7 @@ writer Colonel Ishiwara, Army General Staff
 title Do not talk to me of discipline
 place 114.88 40.82 Kalgan
 sign tents
-need !suiyuan, !war:JP-CN, from:1936-09-01
+need !suiyuan, !war:JP-CN, from:1936-03-15
 weight 62
 text The Kwantung Army is giving a Mongol prince lorries, aircraft and a flag, so that he takes the province of Suiyuan. The General Staff has forbidden it. Colonel Ishiwara flew to Hsinking to say so. A Lieutenant-Colonel Muto listened to him, smiled, and said that they were only doing what he had done himself five years ago. Everybody in the room laughed.
 text It was Ishiwara who took Manchuria without orders. He is asking for orders now.
@@ -431,10 +431,316 @@ costs They are faster than anything that China has. They are faster than most of
 gives dial floor.planes 114% for 4;gold -14;alarm CN 2;alarm SU 1
 told The Japanese army orders two hundred fast scouts
 
-every war:JP-CN, !war:JP-US, !war:JP-GB
+# ==== Whether there is a war in China or not: Moscow, Berlin, America, rice, iron and oil
+every !war:JP-US, !war:JP-GB
+
+letter jpw_naganohama
+from JP
+writer The Director of the Yawata Steel Works
+title Other people's scrap
+place 130.80 33.87 Yawata
+sign factory
+need !steelstop, from:1938-06-01
+weight 53
+text Our steel is made of American cars. Two million tonnes of scrap came last year, two thirds of it from the United States, pressed into cubes. In one cube the furnacemen found a set of false teeth, and sent it to the American Consul.
+text Germany melts ore and coke in high furnaces, slowly, and needs nobody's old cars. The Director could do that too. It would take four furnaces, three years, and coal from China that somebody would have to dig and guard.
+source JP_USSBS36: the share of scrap in Japan's steel and where it came from; the furnaces of Yawata; the teeth are ours
+answer Four furnaces
+costs They eat a year's steel before they give any. The coal comes from Kailan, and trains that carry it need escorts.
+gives landmark factory 130.80 33.87 Yawata in 720d;dial steel.ships 90% for 6;gold -40;dial steel.guns 112% for 8 in 8
+told Japan builds blast furnaces, to need less scrap
+answer Buy more, while it is sold
+costs Every freighter in San Pedro is loading for us. On the quay women with placards ask the dockers what they think the scrap is for.
+gives gold -45;goods ore 600 in 120d;alarm US 3
+told Japan buys American scrap iron in great quantity
+answer As before, from month to month
+stands
+costs The cubes come.
+told American scrap goes into Japan's furnaces
+
+letter jpw_oshima
+from DE
+writer Ambassador Oshima, Berlin
+title Against whom?
+place 13.38 52.51 Berlin
+sign crowd
+need anticomintern, !tripartite, !war:DE-GB, from:1938-08-01
+weight 61
+text Herr von Ribbentrop would like to make an alliance of our pact against the Comintern, against anybody at all. The army would like to have it against the Soviet Union. The navy asks what it would be doing in a war against Britain. The five ministers have met seventy times over it.
+text Ambassador Oshima has told Berlin yes, and Tokyo that he has not told them anything. He asks which of the two he is to correct.
+source JP_ANTICOM; memory: the talks on strengthening the pact from summer 1938 to August 1939, the seventy-odd meetings of the five ministers, and the ambassadors who would not carry out their instructions
+answer Against Moscow, and nobody else
+stands
+costs The five ministers meet for the seventy-first time.
+gives alarm DE 1
+told Tokyo and Berlin cannot agree on whom their alliance is against
+answer Against anybody
+costs Berlin publishes it on the day after. In Washington a counter is closed, in London a cruiser gets orders for Singapore.
+gives word DE 15 GB;alarm US 8;alarm GB 9;alarm SU 5;alarm DE -8;will 1;urge tripartite -20
+told Japan and Germany sign an alliance against any enemy
+answer Recall the Ambassador
+costs He comes home by the long way. Admiral Yonai is guarded by policemen, and so is his deputy Yamamoto, who has made his will.
+gives alarm DE 6;alarm US -4;alarm GB -5;alarm SU -3;urge tripartite -14;will -2;staff 103 for 2
+told Japan recalls its Ambassador from Berlin
+
+letter jpw_moscow
+from SU
+writer Mr Molotov, Moscow
+title A piece of steppe
+place 118.60 47.70 The Khalkhin Gol
+sign tents
+need tried:khalkhin
+weight 86
+days 8
+text On the Khalkhin Gol the 23rd Division no longer exists as a division. The Kwantung Army has brought up three others and wants to attack before the frost, so that it does not look as it looks. Ambassador Togo has been told by Mr Molotov that the guns could be silent tomorrow, each side where it stands.
+text It stands where Moscow had always said that the border was. More than eight thousand of our men lie there.
+source JP_KHALKHIN: the armistice of 15 September 1939, the losses, the divisions brought up; memory for Togo's talks
+answer Accept, and dismiss the generals who began it
+stands
+costs General Ueda goes home, with his chief of staff. The officers who planned it are moved to the south. Some of them will plan again there.
+gives alarm SU -4
+told Japan and the Soviet Union stop fighting on the Khalkhin Gol
+answer Accept, and ask for a treaty
+costs Mr Molotov says that this is a new thought, and that he will report it. He does, and China hears of it from him.
+gives alarm SU -8;urge neutralsuj 18;firm CN -3;alarm DE -1;will -2;pace SU -4 for 4
+told Japan offers the Soviet Union a treaty after the battle in Mongolia
+answer Three more divisions, before the frost
+costs They arrive with the frost. Neither side has moved, and the Soviet armour is still there.
+gives alarm SU 12;pace SU 10 for 4;gold -16;afield strikes 80 for 180d;will -2;drill -8
+told Japan sends three more divisions to the Mongolian border
+
+letter jpw_tanks
+from JP
+writer General Yamashita, Inspector of Air Forces
+title What the shells did
+place 139.37 35.71 Sagami
+sign factory
+need tried:khalkhin|war:DE-FR
+weight 52
+text The gunners report that their shells made a mark on the Soviet tanks, by which one could tell later that one had hit. Our own tanks lost in three days what the works build in three months. The report is stamped "secret", against ourselves.
+text The arsenal has a gun of 47 millimetres, long, and a tank with a turret for it on paper. It can build that, or it can build the old one in twice the number. It cannot do both.
+source JP_KHALKHIN; JP_CHIHA; memory: the 47 mm gun of 1941 and 1942. General Yamashita's mission to Germany saw tanks in 1941; that he writes this is ours
+answer The long gun
+costs It comes in the third year. Until then the tank regiments are drawn on paper as well.
+gives study antitank1 250;study light 200;dial floor.tanks 80% for 6;gold -8;drill 6
+told Japan gives its tanks a longer gun
+answer Twice as many of the old ones
+costs They are good enough for China. That is said in every meeting, and written in none of the minutes.
+gives dial floor.tanks 125% for 6;dial steel.ships 95% for 6
+told Japan builds more of its tanks as they are
+answer File the report
+stands
+costs It is filed.
+told A report about the tanks on the Khalkhin Gol is kept secret
+
+letter jpw_grew
+from US
+writer Ambassador Grew
+title Straight from the horse's mouth
+place 121.49 31.24 The mouth of the Yangtze
+sign ship
+need treatyends, !beaten:FR, !saigon
+weight 71
+text The Ambassador has been at home and has come back with a speech. He held it before the America-Japan Society, over the coffee: people in America were angry, and would like to be angrier. He had it, he said, straight from the horse's mouth.
+text Six months after the notice the treaty of 1911 is over. After that we sell and buy from day to day, by grace. Admiral Nomura could open the lower Yangtze to foreign ships again, which our army has kept shut for two years. The army sells rice there, and has competitors in mind.
+source JP_PEARL; memory: Grew's speech of 19 October 1939, the talks between Nomura and Grew in November and December, the offer on the Yangtze of 18 December
+answer Open the river
+costs The first British steamer comes up to Nanking with cigarettes and medicine. The army's traders lodge a protest with the Kempeitai, which has shares in them.
+gives alarm US -7;alarm GB -6;favour US 7 opened the Yangtze to everybody's ships;gold 8;will -2;urge tripartite -6
+told Japan opens the lower Yangtze to foreign ships
+answer Promise it, for some later day
+stands
+costs Washington files the promise under promises.
+gives alarm US -1
+told Japan promises to open the Yangtze in two months
+answer Buy everything before the day comes
+costs Copper, spirit, lathes, scrap, whatever can be loaded. The gold in the Bank fits into one cellar now.
+gives gold -90;goods ore 500 in 90d;afield oil 60 in 90d;alarm US 2;alarm GB 1
+told Japan buys in America as much as it can load
+
+letter jpw_rice
+from JP
+writer The Governor of Osaka
+title Seven parts polished
+place 135.50 34.69 Osaka
+sign bread
+need from:1939-10-15, !war:JP-US
+weight 62
+days 10
+text It has not rained in Korea, and Korea sends us every sixth bag of rice that is eaten in the towns. In Osaka people stand before the shops from five in the morning. The Governor remembers the summer of 1918, when it was over rice that they burned the shops down, and the troops were called.
+text The Ministry of Agriculture proposes to forbid white rice. If one polishes off a third less, there is a tenth more of it. The housewives' association has been asked and is against it. The army doctors have been asked and are for it.
+source JP_RICE; memory: the drought of 1939 in Korea and western Japan, the ban on white rice from 1 December 1939, imports from Indochina and Siam in 1940; the share of Korean rice is approximate. What Korea itself had left to eat stands in the record
+answer Brown rice for everybody
+stands
+costs People put it into a bottle and pound it white again with a stick, in the evening, with the shutters closed.
+gives goods grain 180 in 60d;will -1
+told White rice is forbidden in Japan
+answer A million tonnes from Saigon and Bangkok
+costs It smells of its sacks. It has to be paid for in dollars, and it has to cross a sea.
+gives goods grain 700 in 90d;gold -50;alarm FR -1;will 1
+told Japan buys rice in Siam and Indochina
+answer Cards, by age and by work
+costs It is just, and nobody likes it. The queues are gone.
+gives goods grain 300 in 60d;will -3;dial steel.civil 97% for 4
+told Rice in Japan is given out on cards
+
+letter jpw_kobayashi
+from NL
+writer Mr Kobayashi, Special Envoy at Batavia
+title The price of oil
+place 104.75 -2.99 Palembang
+sign factory
+need beaten:NL, !oilstop
+weight 73
+text Their country is occupied, their queen sits in London, and they receive our envoy in white gloves. He built railways and a theatre with four hundred dancing girls before he became a minister. He asks for 3,150,000 tonnes of oil a year. That is five times what the Indies have sold us.
+text Shell and Standard, he is told, are private firms. They could let us have some of it, for six months, for dollars. They have mined the wells, he hears at dinner, and are practising.
+source JP_BATAVIA; memory: Kobayashi Ichizo's mission of September 1940, 3.15 million tonnes asked for, contracts for about 1.3 to 1.8 million, short-term; the demolition plans. The dinner is ours
+answer Sign for what they offer, in dollars
+costs Five tankers go to and fro. In half a year the contract has to be renewed, by the same gentlemen.
+gives afield oil 110 in 180d;gold -60;alarm NL -3;alarm US -2;alarm GB -1
+told Japan signs for oil from the Dutch Indies, in dollars
+answer All of it, for five years, or nothing
+stands
+costs It is a little more than nothing.
+gives afield oil 40 in 180d;gold -20;alarm NL 4;alarm US 2
+told Talks over oil drag on at Batavia
+answer Let him mention the fleet
+costs He mentions it. After that it is no longer the firms that decide, but Washington.
+gives alarm NL 9;alarm US 7;alarm GB 5;urge pearlharbor 6
+told Japan threatens the Dutch Indies over their oil
+
+letter jpw_metal
+from JP
+writer The Ministry of Commerce and Industry
+title Railings, bells and a dog
+place 139.70 35.66 Shibuya, Tokyo
+sign factory
+need steelstop, !war:JP-US
+weight 57
+text America sells us no more scrap. The Ministry has looked round for iron at home and found it: garden railings, lamp posts, the hand-rails of bridges, temple bells, and statues of men who have done something for the country. That is one winter's worth of steel.
+text At Shibuya station stands a dog in bronze, who waited there for his master for nine years after he had died. The Ministry asks whether he counts as metal.
+source memory: the ordinance on the collection of metals of 30 August 1941 and the collections before it; the bells. The statue of Hachiko was melted down in 1944, and set up anew in 1948
+answer Everything but the bells and the dog
+costs It makes forty thousand tonnes, and streets one can see into.
+gives goods steel 40 in 60d;will -1
+told Japan collects its garden railings
+answer Everything
+costs The bells go away with flowers on them, on ox carts. After that people know that it is serious, and what is missing.
+gives goods steel 75 in 90d;goods copper 6 in 90d;will -4
+told Japan melts down its temple bells
+answer Mines in Manchuria, not railings
+stands
+costs The mines need three years. The railings stay where they are for the time being.
+gives gold -10;will 1
+told Japan looks for iron in Manchuria
+
+letter jpw_walsh
+from US
+writer Bishop Walsh and Father Drought
+title A draft without a sender
+place -77.04 38.90 Washington
+sign crowd
+need treatyends, from:1940-12-15, !saigon, !oilstop
+weight 75
+text Two Catholic fathers from New York have been to Tokyo and have talked to a prince, a banker and a colonel. Now there is a paper. America would bring about a peace in China, sell us oil again and recognise Manchukuo. Our troops would leave China, by an agreement that remains to be made, and the pact with Germany would be read in a friendly way.
+text Admiral Nomura has cabled it from Washington as if it were an American offer. Mr Hull has let him know that it is a basis for talks, and has handed him four principles with it. The cable does not mention the principles.
+source JP_PEARL; JP_NOMURA; memory: the draft understanding of 16 April 1941, how Nomura reported it, and Hull's four principles
+answer Take it as it is, principles and all
+costs The Foreign Minister is in Moscow and hears of it on the platform. He takes to his bed. The army agrees to leave China, and asks in what century.
+gives alarm US -9;alarm GB -4;favour US 9 took its four principles for a basis;firm CN -4;alarm DE 6;alarm CN -3;will -4;urge saigon -10
+told Japan accepts an American draft as the basis for talks
+answer Wait until the Foreign Minister is back
+stands
+costs He is back in a week, and lets it lie for two more. Then he sends his own text, in which America leaves China.
+gives alarm US 2
+told Japan's answer to an American draft is a long time coming
+answer Ask Mr Hull what he really thinks
+costs He tells the Admiral, slowly, because the Admiral is hard of hearing. It is less than the paper says, and more than nothing.
+gives alarm US -4;will -1;urge saigon -4
+told Tokyo asks Washington what an unsigned draft is worth
+
+letter jpw_institute
+from JP
+writer The Institute for Total War Studies
+title The other war
+place 139.74 35.67 Tokyo
+sign crowd
+need oilstop
+weight 81
+days 8
+text Thirty-six men around thirty-three, the best from every ministry, the army, the navy, a news agency and a bank, have played a cabinet for six weeks. Each had the figures of his own ministry. They let Japan go to war with America over oil, and reckoned on.
+text The first months go well. In the third year the ships are gone, then the steel, then the food, and at the end the Soviet Union comes in. They have resigned, as a cabinet, because it would not do. General Tojo listened for two days and took notes.
+source JP_TOTALWAR: the exercise of July and August 1941, read out at the Prime Minister's residence on 27 and 28 August
+answer Read it to the real Cabinet
+costs It is quiet for a while. The navy says that it has never claimed anything else, and asks that this not be put down.
+gives urge pearlharbor -14;will -4;alarm US -1
+told A young institute's report about a war with America is read to the Cabinet
+answer Thank them. War is not reckoned at a desk
+stands
+costs That is what General Tojo says, more or less. They are not to speak about it.
+gives will 1
+told The report of an institute in Tokyo is locked away
+answer Give every one of them his ministry's real files
+costs They reckon once more, with the true number of tankers. It comes out half a year earlier.
+gives urge pearlharbor -8;staff 96;dial floor.ships 106% for 6
+told Japan's planners count its merchant ships again
+
+letter jpw_juneau
+from JP
+writer Prince Konoe
+title A ship to Alaska
+place -134.42 58.30 Juneau
+sign ship
+need oilstop
+weight 87
+days 9
+text The Prime Minister would like to meet Mr Roosevelt, somewhere between the two countries. The liner Nitta Maru lies at Yokohama with its cabins newly papered. Once he is there and has shaken his hand he would sign what his generals would never sign here, and cable the Emperor for a yes. He has told Ambassador Grew so, at a dinner from which both number plates had been taken off.
+text Mr Hull wants to have on paper first what is to be agreed. There are two sentences in question. The one is about the pact with Germany. The other is about when our troops leave China.
+source JP_KONOE; JP_PEARL; memory: the dinner of 6 September 1941, the ship, Juneau as a place, what Konoe meant to do
+answer Write both sentences down
+costs Out of Indochina at once, out of China in stages, the northern garrisons last. General Tojo says that this is the heart, and that one cannot give away the heart. He does not resign yet.
+gives alarm US -12;alarm GB -8;alarm NL -8;firm CN -3;favour US 12 wrote down when its troops would go;alarm DE 8;will -7;urge pearlharbor -26;staff 108 for 3
+told Japan tells Washington in writing when its troops would leave China
+answer Ask for the meeting, and leave the sentences open
+stands
+costs Washington asks again. The papers in the cabins are changed for a second time.
+gives alarm US -1
+told Prince Konoe asks Roosevelt for a meeting
+answer The Prince stays here
+costs He has a cold in any case. He writes an account of it for later.
+gives alarm US 3;will 1;urge pearlharbor 6
+told Japan drops the idea of a meeting with Roosevelt
+
+letter jpw_tankers
+from JP
+writer The Planning Board
+title Three million tonnes for whom?
+place 135.17 34.68 Kobe
+sign ship
+need oilstop
+weight 70
+text All ships under our flag together make six and a half million tonnes. Three have to go on carrying rice, coal and ore, or the works stand still. The army wants two million for its landings, the navy nearly as much for everything else. General Suzuki has added it up several times.
+text He could write that the army gives its ships back after four months. The army is ready to sign that.
+source JP_USSBS54; memory: the reckoning of the Planning Board of October and November 1941, three million tonnes for civilian use, and the promise to return ships. In 1942 they were not returned
+answer Three million for the works, by law
+costs The staffs have to choose, for the first time: Malaya or the Philippines first, not both on one day.
+gives urge pearlharbor -8;dial floor.ammo 104% for 5;will -1;goods ore 300 in 120d
+told Japan keeps three million tonnes of shipping for its works
+answer They give them back after four months
+stands
+costs It is in the protocol.
+told Japan's army promises to return its ships after four months
+answer Build tankers now, ahead of cruisers
+costs Two cruisers stay ribs. Eleven tankers grow at Kobe and Nagasaki, for an oil that belongs to somebody else today.
+gives landmark anchor 129.86 32.75 Nagasaki in 300d;dial floor.ships 92% for 6;afield oil 25 in 360d;gold -12
+told Japan builds tankers before cruisers
+
+every war:JP
 post 18-30
 
-# ==== The first months in China
+# ==== The war in China
+every war:JP-CN, !war:JP-US, !war:JP-GB
+
 letter jpw_ishiwara
 from JP
 writer General Ishiwara, Chief of Operations
@@ -650,30 +956,6 @@ costs Thirty countries accept, and forty wait and see. As long as they wait thei
 gives gold -20;alarm US -4;alarm GB -3;dial floor.guns 94% for 4;will 2
 told Tokyo keeps the Olympic Games of 1940
 
-letter jpw_naganohama
-from JP
-writer The Director of the Yawata Steel Works
-title Other people's scrap
-place 130.80 33.87 Yawata
-sign factory
-need !steelstop, from:1938-06-01
-weight 53
-text Our steel is made of American cars. Two million tonnes of scrap came last year, two thirds of it from the United States, pressed into cubes. In one cube the furnacemen found a set of false teeth, and sent it to the American Consul.
-text Germany melts ore and coke in high furnaces, slowly, and needs nobody's old cars. The Director could do that too. It would take four furnaces, three years, and coal from China that somebody would have to dig and guard.
-source JP_USSBS36: the share of scrap in Japan's steel and where it came from; the furnaces of Yawata; the teeth are ours
-answer Four furnaces
-costs They eat a year's steel before they give any. The coal comes from Kailan, and trains that carry it need escorts.
-gives landmark factory 130.80 33.87 Yawata in 720d;dial steel.ships 90% for 6;gold -40;dial steel.guns 112% for 8 in 8
-told Japan builds blast furnaces, to need less scrap
-answer Buy more, while it is sold
-costs Every freighter in San Pedro is loading for us. On the quay women with placards ask the dockers what they think the scrap is for.
-gives gold -45;goods ore 600 in 120d;alarm US 3
-told Japan buys American scrap iron in great quantity
-answer As before, from month to month
-stands
-costs The cubes come.
-told American scrap goes into Japan's furnaces
-
 letter jpw_wang
 from JP
 writer Colonel Kagesa, China Section
@@ -698,31 +980,6 @@ answer We do not need a government at Nanking
 costs Wang goes to Europe for his health. There is still somebody at Chungking with whom one could make peace.
 gives favour CN 10 set up no other government against it;alarm US -4;alarm GB -3;will -1
 told Japan drops the plan for a government of Wang Ching-wei
-
-letter jpw_oshima
-from DE
-writer Ambassador Oshima, Berlin
-title Against whom?
-place 13.38 52.51 Berlin
-sign crowd
-need anticomintern, !tripartite, !war:DE-GB, from:1938-08-01
-weight 61
-text Herr von Ribbentrop would like to make an alliance of our pact against the Comintern, against anybody at all. The army would like to have it against the Soviet Union. The navy asks what it would be doing in a war against Britain. The five ministers have met seventy times over it.
-text Ambassador Oshima has told Berlin yes, and Tokyo that he has not told them anything. He asks which of the two he is to correct.
-source JP_ANTICOM; memory: the talks on strengthening the pact from summer 1938 to August 1939, the seventy-odd meetings of the five ministers, and the ambassadors who would not carry out their instructions
-answer Against Moscow, and nobody else
-stands
-costs The five ministers meet for the seventy-first time.
-gives alarm DE 1
-told Tokyo and Berlin cannot agree on whom their alliance is against
-answer Against anybody
-costs Berlin publishes it on the day after. In Washington a counter is closed, in London a cruiser gets orders for Singapore.
-gives word DE 15 GB;alarm US 8;alarm GB 9;alarm SU 5;alarm DE -8;will 1;urge tripartite -20
-told Japan and Germany sign an alliance against any enemy
-answer Recall the Ambassador
-costs He comes home by the long way. Admiral Yonai is guarded by policemen, and so is his deputy Yamamoto, who has made his will.
-gives alarm DE 6;alarm US -4;alarm GB -5;alarm SU -3;urge tripartite -14;will -2;staff 103 for 2
-told Japan recalls its Ambassador from Berlin
 
 letter jpw_craigie
 from GB
@@ -749,107 +1006,6 @@ answer The silver first
 costs He takes his hat. London thinks of sending the fleet, counts it, and does not.
 gives alarm GB 8;alarm US 5;will 2
 told Japan demands the silver of Tientsin
-
-letter jpw_moscow
-from SU
-writer Mr Molotov, Moscow
-title A piece of steppe
-place 118.60 47.70 The Khalkhin Gol
-sign tents
-need tried:khalkhin
-weight 86
-days 8
-text On the Khalkhin Gol the 23rd Division no longer exists as a division. The Kwantung Army has brought up three others and wants to attack before the frost, so that it does not look as it looks. Ambassador Togo has been told by Mr Molotov that the guns could be silent tomorrow, each side where it stands.
-text It stands where Moscow had always said that the border was. More than eight thousand of our men lie there.
-source JP_KHALKHIN: the armistice of 15 September 1939, the losses, the divisions brought up; memory for Togo's talks
-answer Accept, and dismiss the generals who began it
-stands
-costs General Ueda goes home, with his chief of staff. The officers who planned it are moved to the south. Some of them will plan again there.
-gives alarm SU -4
-told Japan and the Soviet Union stop fighting on the Khalkhin Gol
-answer Accept, and ask for a treaty
-costs Mr Molotov says that this is a new thought, and that he will report it. He does, and China hears of it from him.
-gives alarm SU -8;urge neutralsuj 18;firm CN -3;alarm DE -1;will -2;pace SU -4 for 4
-told Japan offers the Soviet Union a treaty after the battle in Mongolia
-answer Three more divisions, before the frost
-costs They arrive with the frost. Neither side has moved, and the Soviet armour is still there.
-gives alarm SU 12;pace SU 10 for 4;gold -16;afield strikes 80 for 180d;will -2;drill -8
-told Japan sends three more divisions to the Mongolian border
-
-letter jpw_tanks
-from JP
-writer General Yamashita, Inspector of Air Forces
-title What the shells did
-place 139.37 35.71 Sagami
-sign factory
-need tried:khalkhin|war:DE-FR
-weight 52
-text The gunners report that their shells made a mark on the Soviet tanks, by which one could tell later that one had hit. Our own tanks lost in three days what the works build in three months. The report is stamped "secret", against ourselves.
-text The arsenal has a gun of 47 millimetres, long, and a tank with a turret for it on paper. It can build that, or it can build the old one in twice the number. It cannot do both.
-source JP_KHALKHIN; JP_CHIHA; memory: the 47 mm gun of 1941 and 1942. General Yamashita's mission to Germany saw tanks in 1941; that he writes this is ours
-answer The long gun
-costs It comes in the third year. Until then the tank regiments are drawn on paper as well.
-gives study antitank1 250;study light 200;dial floor.tanks 80% for 6;gold -8;drill 6
-told Japan gives its tanks a longer gun
-answer Twice as many of the old ones
-costs They are good enough for China. That is said in every meeting, and written in none of the minutes.
-gives dial floor.tanks 125% for 6;dial steel.ships 95% for 6
-told Japan builds more of its tanks as they are
-answer File the report
-stands
-costs It is filed.
-told A report about the tanks on the Khalkhin Gol is kept secret
-
-letter jpw_grew
-from US
-writer Ambassador Grew
-title Straight from the horse's mouth
-place 121.49 31.24 The mouth of the Yangtze
-sign ship
-need treatyends, !beaten:FR, !saigon
-weight 71
-text The Ambassador has been at home and has come back with a speech. He held it before the America-Japan Society, over the coffee: people in America were angry, and would like to be angrier. He had it, he said, straight from the horse's mouth.
-text On 26 January the treaty of 1911 is over. After that we sell and buy from day to day, by grace. Admiral Nomura could open the lower Yangtze to foreign ships again, which our army has kept shut for two years. The army sells rice there, and has competitors in mind.
-source JP_PEARL; memory: Grew's speech of 19 October 1939, the talks between Nomura and Grew in November and December, the offer on the Yangtze of 18 December
-answer Open the river
-costs The first British steamer comes up to Nanking with cigarettes and medicine. The army's traders lodge a protest with the Kempeitai, which has shares in them.
-gives alarm US -7;alarm GB -6;favour US 7 opened the Yangtze to everybody's ships;gold 8;will -2;urge tripartite -6
-told Japan opens the lower Yangtze to foreign ships
-answer Promise it, for some later day
-stands
-costs Washington files the promise under promises.
-gives alarm US -1
-told Japan promises to open the Yangtze in two months
-answer Buy everything before 26 January
-costs Copper, spirit, lathes, scrap, whatever can be loaded. The gold in the Bank fits into one cellar now.
-gives gold -90;goods ore 500 in 90d;afield oil 60 in 90d;alarm US 2;alarm GB 1
-told Japan buys in America as much as it can load
-
-letter jpw_rice
-from JP
-writer The Governor of Osaka
-title Seven parts polished
-place 135.50 34.69 Osaka
-sign bread
-need from:1939-10-15, !war:JP-US
-weight 62
-days 10
-text It has not rained in Korea, and Korea sends us every sixth bag of rice that is eaten in the towns. In Osaka people stand before the shops from five in the morning. The Governor remembers the summer of 1918, when it was over rice that they burned the shops down, and the troops were called.
-text The Ministry of Agriculture proposes to forbid white rice. If one polishes off a third less, there is a tenth more of it. The housewives' association has been asked and is against it. The army doctors have been asked and are for it.
-source JP_RICE; memory: the drought of 1939 in Korea and western Japan, the ban on white rice from 1 December 1939, imports from Indochina and Siam in 1940; the share of Korean rice is approximate. What Korea itself had left to eat stands in the record
-answer Brown rice for everybody
-stands
-costs People put it into a bottle and pound it white again with a stick, in the evening, with the shutters closed.
-gives goods grain 180 in 60d;will -1
-told White rice is forbidden in Japan
-answer A million tonnes from Saigon and Bangkok
-costs It smells of its sacks. It has to be paid for in dollars, and it has to cross a sea.
-gives goods grain 700 in 90d;gold -50;alarm FR -1;will 1
-told Japan buys rice in Siam and Indochina
-answer Cards, by age and by work
-costs It is just, and nobody likes it. The queues are gone.
-gives goods grain 300 in 60d;will -3;dial steel.civil 97% for 4
-told Rice in Japan is given out on cards
 
 letter jpw_saito
 from JP
@@ -902,161 +1058,9 @@ costs He leaves a visiting card. The name on it is a third one.
 gives firm CN 2
 told Japan breaks off its talks in Hong Kong
 
-letter jpw_kobayashi
-from NL
-writer Mr Kobayashi, Special Envoy at Batavia
-title The price of oil
-place 104.75 -2.99 Palembang
-sign factory
-need beaten:NL, !oilstop
-weight 73
-text Their country is occupied, their queen sits in London, and they receive our envoy in white gloves. He built railways and a theatre with four hundred dancing girls before he became a minister. He asks for 3,150,000 tonnes of oil a year. That is five times what the Indies have sold us.
-text Shell and Standard, he is told, are private firms. They could let us have some of it, for six months, for dollars. They have mined the wells, he hears at dinner, and are practising.
-source JP_BATAVIA; memory: Kobayashi Ichizo's mission of September 1940, 3.15 million tonnes asked for, contracts for about 1.3 to 1.8 million, short-term; the demolition plans. The dinner is ours
-answer Sign for what they offer, in dollars
-costs Five tankers go to and fro. In half a year the contract has to be renewed, by the same gentlemen.
-gives afield oil 110 in 180d;gold -60;alarm NL -3;alarm US -2;alarm GB -1
-told Japan signs for oil from the Dutch Indies, in dollars
-answer All of it, for five years, or nothing
-stands
-costs It is a little more than nothing.
-gives afield oil 40 in 180d;gold -20;alarm NL 4;alarm US 2
-told Talks over oil drag on at Batavia
-answer Let him mention the fleet
-costs He mentions it. After that it is no longer the firms that decide, but Washington.
-gives alarm NL 9;alarm US 7;alarm GB 5;urge pearlharbor 6
-told Japan threatens the Dutch Indies over their oil
-
-letter jpw_metal
-from JP
-writer The Ministry of Commerce and Industry
-title Railings, bells and a dog
-place 139.70 35.66 Shibuya, Tokyo
-sign factory
-need steelstop, !war:JP-US
-weight 57
-text America sells us no more scrap. The Ministry has looked round for iron at home and found it: garden railings, lamp posts, the hand-rails of bridges, temple bells, and statues of men who have done something for the country. That is one winter's worth of steel.
-text At Shibuya station stands a dog in bronze, who waited there for his master for nine years after he had died. The Ministry asks whether he counts as metal.
-source memory: the ordinance on the collection of metals of 30 August 1941 and the collections before it; the bells. The statue of Hachiko was melted down in 1944, and set up anew in 1948
-answer Everything but the bells and the dog
-costs It makes forty thousand tonnes, and streets one can see into.
-gives goods steel 40 in 60d;will -1
-told Japan collects its garden railings
-answer Everything
-costs The bells go away with flowers on them, on ox carts. After that people know that it is serious, and what is missing.
-gives goods steel 75 in 90d;goods copper 6 in 90d;will -4
-told Japan melts down its temple bells
-answer Mines in Manchuria, not railings
-stands
-costs The mines need three years. The railings stay where they are for the time being.
-gives gold -10;will 1
-told Japan looks for iron in Manchuria
-
-letter jpw_walsh
-from US
-writer Bishop Walsh and Father Drought
-title A draft without a sender
-place -77.04 38.90 Washington
-sign crowd
-need treatyends, from:1940-12-15, !saigon, !oilstop
-weight 75
-text Two Catholic fathers from New York have been to Tokyo and have talked to a prince, a banker and a colonel. Now there is a paper. America would bring about a peace in China, sell us oil again and recognise Manchukuo. Our troops would leave China, by an agreement that remains to be made, and the pact with Germany would be read in a friendly way.
-text Admiral Nomura has cabled it from Washington as if it were an American offer. Mr Hull has let him know that it is a basis for talks, and has handed him four principles with it. The cable does not mention the principles.
-source JP_PEARL; JP_NOMURA; memory: the draft understanding of 16 April 1941, how Nomura reported it, and Hull's four principles
-answer Take it as it is, principles and all
-costs The Foreign Minister is in Moscow and hears of it on the platform. He takes to his bed. The army agrees to leave China, and asks in what century.
-gives alarm US -9;alarm GB -4;favour US 9 took its four principles for a basis;firm CN -4;alarm DE 6;alarm CN -3;will -4;urge saigon -10
-told Japan accepts an American draft as the basis for talks
-answer Wait until the Foreign Minister is back
-stands
-costs He is back in a week, and lets it lie for two more. Then he sends his own text, in which America leaves China.
-gives alarm US 2
-told Japan's answer to an American draft is a long time coming
-answer Ask Mr Hull what he really thinks
-costs He tells the Admiral, slowly, because the Admiral is hard of hearing. It is less than the paper says, and more than nothing.
-gives alarm US -4;will -1;urge saigon -4
-told Tokyo asks Washington what an unsigned draft is worth
-
-letter jpw_institute
-from JP
-writer The Institute for Total War Studies
-title The other war
-place 139.74 35.67 Tokyo
-sign crowd
-need oilstop
-weight 81
-days 8
-text Thirty-six men around thirty-three, the best from every ministry, the army, the navy, a news agency and a bank, have played a cabinet for six weeks. Each had the figures of his own ministry. They let Japan go to war with America over oil, and reckoned on.
-text The first months go well. In the third year the ships are gone, then the steel, then the food, and at the end the Soviet Union comes in. They have resigned, as a cabinet, because it would not do. General Tojo listened for two days and took notes.
-source JP_TOTALWAR: the exercise of July and August 1941, read out at the Prime Minister's residence on 27 and 28 August
-answer Read it to the real Cabinet
-costs It is quiet for a while. The navy says that it has never claimed anything else, and asks that this not be put down.
-gives urge pearlharbor -14;will -4;alarm US -1
-told A young institute's report about a war with America is read to the Cabinet
-answer Thank them. War is not reckoned at a desk
-stands
-costs That is what General Tojo says, more or less. They are not to speak about it.
-gives will 1
-told The report of an institute in Tokyo is locked away
-answer Give every one of them his ministry's real files
-costs They reckon once more, with the true number of tankers. It comes out half a year earlier.
-gives urge pearlharbor -8;staff 96;dial floor.ships 106% for 6
-told Japan's planners count its merchant ships again
-
-letter jpw_juneau
-from JP
-writer Prince Konoe
-title A ship to Alaska
-place -134.42 58.30 Juneau
-sign ship
-need oilstop
-weight 87
-days 9
-text The Prime Minister would like to meet Mr Roosevelt, somewhere between the two countries. The liner Nitta Maru lies at Yokohama with its cabins newly papered. Once he is there and has shaken his hand he would sign what his generals would never sign here, and cable the Emperor for a yes. He has told Ambassador Grew so, at a dinner from which both number plates had been taken off.
-text Mr Hull wants to have on paper first what is to be agreed. There are two sentences in question. The one is about the pact with Germany. The other is about when our troops leave China.
-source JP_KONOE; JP_PEARL; memory: the dinner of 6 September 1941, the ship, Juneau as a place, what Konoe meant to do
-answer Write both sentences down
-costs Out of Indochina at once, out of China in stages, the northern garrisons last. General Tojo says that this is the heart, and that one cannot give away the heart. He does not resign yet.
-gives alarm US -12;alarm GB -8;alarm NL -8;firm CN -3;favour US 12 wrote down when its troops would go;alarm DE 8;will -7;urge pearlharbor -26;staff 108 for 3
-told Japan tells Washington in writing when its troops would leave China
-answer Ask for the meeting, and leave the sentences open
-stands
-costs Washington asks again. The papers in the cabins are changed for a second time.
-gives alarm US -1
-told Prince Konoe asks Roosevelt for a meeting
-answer The Prince stays here
-costs He has a cold in any case. He writes an account of it for later.
-gives alarm US 3;will 1;urge pearlharbor 6
-told Japan drops the idea of a meeting with Roosevelt
-
-letter jpw_tankers
-from JP
-writer The Planning Board
-title Three million tonnes for whom?
-place 135.17 34.68 Kobe
-sign ship
-need oilstop
-weight 70
-text All ships under our flag together make six and a half million tonnes. Three have to go on carrying rice, coal and ore, or the works stand still. The army wants two million for its landings, the navy nearly as much for everything else. General Suzuki has added it up several times.
-text He could write that the army gives its ships back after four months. The army is ready to sign that.
-source JP_USSBS54; memory: the reckoning of the Planning Board of October and November 1941, three million tonnes for civilian use, and the promise to return ships. In 1942 they were not returned
-answer Three million for the works, by law
-costs The staffs have to choose, for the first time: Malaya or the Philippines first, not both on one day.
-gives urge pearlharbor -8;dial floor.ammo 104% for 5;will -1;goods ore 300 in 120d
-told Japan keeps three million tonnes of shipping for its works
-answer They give them back after four months
-stands
-costs It is in the protocol.
-told Japan's army promises to return its ships after four months
-answer Build tankers now, ahead of cruisers
-costs Two cruisers stay ribs. Eleven tankers grow at Kobe and Nagasaki, for an oil that belongs to somebody else today.
-gives landmark anchor 129.86 32.75 Nagasaki in 300d;dial floor.ships 92% for 6;afield oil 25 in 360d;gold -12
-told Japan builds tankers before cruisers
-
-every war:JP-US
-post 24-40
-
 # ==== The great war
+every war:JP-US
+
 letter jpg_palembang
 from JP
 writer The Navy, Fuel Depot 101

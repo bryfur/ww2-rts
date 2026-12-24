@@ -63,3 +63,18 @@ Germany's full economy runs in every war. When he does not lead it, it follows i
 | `accounts.tsv` | `date what value unit source confidence note` | Step A: levels and rates at both starts, and what history made of them |
 
 Text goes on screen as it stands: plain English, short sentences. Every number has a source from `data/*/sources.tsv` or the country's own `sources.tsv` (`key title where licence confidence`), or says `ours`. Sources must be ones a sold game may use: facts are free, their wording is not.
+
+## 6. Japan and China
+
+They come when Asia has its ground ([asia.md](asia.md), row I). Their folders are read since 24 December 2026 (`homeNamed`, `homeNeeds`, `homeSays` in `src/states/load.cpp`): a power beyond the chart may have everything that the six have, and it is read **behind** all of `data/states` and `data/world/states`, so that no number, no dice and no saved war is another one because Japan has letters.
+`choose.tsv` has them with a word in `later`: they stand on the front page without "Begin". `out/test_powers papers 1936-01-01 Japan 30` begins a war as Japan all the same and prints what lies on its desk; `out/test_letters JP`, `out/test_paths data/states JP`, `out/test_states data/states quick`, `tools/nation/folder.py JP` are the checks, each under a minute.
+
+**One list of what Tokyo does.** What a government led by the computer comes to by itself stands in `data/world/states/acts.tsv` and nowhere else. Whoever leads Japan gets each of these acts as a paper, by the same id (`data/countries/JP/papers.tsv`); silence is what the computer would have done. Acts of the folder's own (`acts.tsv`, kind `own`) only a player takes up.
+**Who decides.** Three things make this state another game, and all three are in the tables and not in a rule:
+- Officers on the spot begin what nobody in Tokyo has ordered: `officersrise`, `suiyuan`, `khasan`, `khalkhin` have no `desk`. He hears of them when it has begun. How likely they are he can move (`urge`), and it costs resolve and the pace of orders: that is what bringing an army to heel costs.
+- Either service can bring down a cabinet by withdrawing its minister. Every answer against the army's wish says so in its price.
+- The army plans against Moscow, the navy against America, and both want the same steel.
+
+**A war beyond the chart** can be turned by an answer: `afield strikes 60 for 120d`, `afield called 130 for 2`, `afield halt for 90d`, `afield oil 60 in 90d` (days in store). It goes to the campaign as an order "afield:strikes" and so on; `src/campaign/afield.cpp` reads it.
+
+**Never on a paper:** what stands in `record.tsv`. The head of each file says what that is.

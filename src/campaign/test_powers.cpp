@@ -5,6 +5,7 @@
 #include "calendar.hpp"
 #include "map/world.hpp"
 #include "savefile.hpp"
+#include "war.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -162,7 +163,36 @@ static int apart(int argc, char** argv) {
     return printf("ok    the same\n"), 0;
 }
 
+// out/test_powers opens FILE.war ...: wars of earlier programs, each opened as the game does it, and played on for a day.
+static int opens(int argc, char** argv) {
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    for (int i = 2; i < argc; ++i) {
+        savefile::File f;
+        std::string why;
+        std::unique_ptr<battlefield::War> w;
+        if (savefile::read(argv[i], f, why)) w = battlefield::open(world, findFiles(argv[0]), *ground, f, nullptr, why);
+        if (!w && f.find("theatre")) {                          // from before the map had the south, as layer/theatre.cpp does it
+            const std::string first = why;
+            if (auto north = readGround(world, why, false, true)) w = battlefield::open(world, findFiles(argv[0]), *north, f, nullptr, why);
+            if (!w) why = first + "; without the south: " + why;
+        }
+        if (!w) { check(false, (std::string(argv[i]) + ": " + why).c_str()); continue; }
+        Campaign& c = *w->campaign;
+        const int from = c.hour, player = c.player;
+        while (c.hour < from + 24) c.step();
+        Campaign again = c;
+        check(again.load(c.save()) && again.save() == c.save(), (std::string(argv[i]) + ", " + c.nations[size_t(player)].name + ", " + dateOf(from / 24) + ": opens, goes on for a day and is saved whole").c_str(), double(c.types.size()));
+    }
+    return failures;
+}
+
 int main(int argc, char** argv) {
+    if (argc > 2 && !std::strcmp(argv[1], "opens")) return opens(argc, argv);
     if (argc > 1 && !std::strcmp(argv[1], "apart")) return apart(argc, argv);
     if (argc > 1 && !std::strcmp(argv[1], "papers")) return papers(argc, argv);
     setvbuf(stdout, nullptr, _IOLBF, 0);
@@ -231,8 +261,12 @@ int main(int argc, char** argv) {
         const auto &was = f.find("theatre")->bytes, now = c.save();
         size_t at = 0;
         while (at < std::min(was.size(), now.size()) && was[at] == now[at]) ++at;
-        check(now == was, "and is saved to the same bytes; the first that differs", now == was ? 0 : double(at));
-        if (now != was) printf("      %zu bytes were, %zu are\n", was.size(), now.size());
+        // Eight bytes near the front say which tables wrote it, and the last eight are the sum of all.
+        size_t end = at;
+        for (size_t i = 0; i + 8 < std::min(was.size(), now.size()); ++i) if (was[i] != now[i]) end = i;
+        const bool same = now.size() == was.size() && (now == was || (at < 64 && end < at + 8));
+        check(same, "and is saved to the same bytes, but for what says whose tables they are; the first that differs", now == was ? 0 : double(at));
+        if (!same) printf("      %zu bytes were, %zu are\n", was.size(), now.size());
     }
     // One from beyond the chart joins it.
     Campaign w = c;
@@ -311,6 +345,24 @@ int main(int argc, char** argv) {
                 printf("      \"It cannot be loaded: %s\"\n", was.unfit.c_str());
             }
         }
+        // Tables of divisions grow as well: a war saved before a new kind was added opens, and what he has drawn up himself is still what it was.
+        {
+            Campaign was = n, wide = n;
+            was.load(n.save());
+            Type t = wide.types.back();
+            t.id = "A division of tomorrow", t.name = t.id;
+            wide.types.push_back(t);
+            for (Country* k : {&wide.home}) if (*k) k->kinds.emplace_back();
+            for (auto& k : wide.lands) k.kinds.emplace_back();
+            const auto bytes = was.save();
+            const bool opens = wide.load(bytes);
+            check(opens && wide.types.size() == was.types.size() + 1, "a war saved today opens where there is one more kind of division", double(wide.types.size()));
+            int apart = 0;
+            for (size_t i = 0; opens && i < was.units.size(); ++i) apart += was.types[size_t(was.units[i].type)].id != wide.types[size_t(wide.units[i].type)].id;
+            check(opens && !apart, "and every division is what it was", apart);
+            Campaign back = n;
+            check(!back.load(wide.save()), "but not the other way round");
+        }
         // The war in China goes on by itself; land that has changed hands is saved by name. And a war of ours with Japan: Hong Kong is within its reach, the dominions follow.
         {
             Campaign w = n;
@@ -326,6 +378,8 @@ int main(int argc, char** argv) {
             check(w.enemies(gb, jp) && w.enemies(au, jp) && w.enemies(gb, de) && w.farHost(gb), "and three days later it is at war with it, Australia beside it");
             Campaign u = w;
             check(u.load(w.save()) && u.save() == w.save(), "and saved whole");
+            for (int h = 0; h < 60; ++h) u.step(), w.step();
+            check(u.save() == w.save(), "and out of the file it goes the way it would have gone");
         }
         n.peace(gb, de);
         check(!n.enemies(au, de), "when Britain has peace, Australia has");

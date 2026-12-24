@@ -423,15 +423,20 @@ int Research::takes(int c, std::string_view shop) const {
     for (auto& r : data->rows) if (r.country == c && data->programmes[size_t(r.programme)].shop == shop && day_ >= r.begun + (r.ready - r.begun) * kStage[0] / 1000 && day_ < r.ready) n -= data->programmes[size_t(r.programme)].takes;
     return n;
 }
-int Research::shift(int c, int p) const {
+int Research::due(int c, int p) const {
+    if (const Have* h = has(c, p)) return h->day;
+    if (const Run* r = run(c, p)) {
+        const int64_t each = r->plan && !r->teams ? (c == led ? slower(c) : 1000) * pace(r->pace) / 1000 : int64_t(speed(r->teams + r->plan)) * pace(r->pace) / 1000;
+        return each > 0 ? day_ + int((std::max<int64_t>(0, r->need - r->work) + each - 1) / each) : 1 << 20;
+    }
     const Row* r = data->of(c, p);
-    if (const Have* h = has(c, p)) return r ? h->day - r->ready : 0;
-    return 1 << 20;
+    return r && !dropped(c, p) && r->begun >= day_ ? r->ready - at(c).ahead / 3 : 1 << 20;
 }
 
 bool Research::sound() const {
     if (!data || desks_.size() != data->countries.size() || led < -1 || led >= int(desks_.size())) return false;
     const int n = int(data->programmes.size()), w = int(data->ways.size());
+    if (edge_.size() != desks_.size() * kMeasures || std::any_of(edge_.begin(), edge_.end(), [](int e) { return e < 500 || e > 2000; })) return false;
     for (auto& k : desks_) {
         for (auto& r : k.runs) if (r.programme < 0 || r.programme >= n || r.pace > Pace::Hurried || r.teams > 6 || r.need <= 0 || r.work < 0) return false;
         for (auto& h : k.have) if (h.programme < 0 || h.programme >= n) return false;

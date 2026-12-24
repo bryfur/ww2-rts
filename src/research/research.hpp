@@ -153,7 +153,7 @@ public:
     bool rumour(int o, int p) const { const Run* r = run(o, p); return r && stage(*r) >= 2 && roll(o, p, 7) < 600; }
     int edge(int c, Measure m) const { return size_t(c * kMeasures + m) < edge_.size() ? edge_[size_t(c * kMeasures + m)] : 1000; }
     int takes(int c, std::string_view shop) const;               // thousandths of that floor beyond what history's programmes took on this day
-    int shift(int c, int p) const;              // days by which its models come later than in history; 1 << 20: not in sight
+    int due(int c, int p) const;                // the day on which it was ready, or will be if nothing goes wrong; 1 << 20: nobody is at it. Not to be shown: span() is what the staff knows
     int value(int c, Measure m) const;          // of today: 1000 and what it has
     int then(int c, Measure m) const;           // the same as history had it
     std::vector<Event> events;                  // of today, for the country that is led; the campaign empties it
@@ -196,7 +196,7 @@ private:
     std::vector<Desk> desks_;
     std::vector<Heard> heard_;
     World world_;                               // of yesterday: not saved, the campaign shows it again
-    std::vector<int> edge_;                     // worked out, not saved
+    std::vector<int32_t> edge_;
 };
 
 // A is a writer or a reader with number(): the campaign's, src/campaign/save.cpp.
@@ -212,6 +212,7 @@ template <class A> void Research::visit(A& a) {
         all(d.ahead, d.next);
     });
     list(heard_, [&](Heard& h) { all(h.country, h.programme, h.day); });
-    if constexpr (A::reading) { if (a.ok && sound()) weigh(); else a.ok = false; }
+    list(edge_, [&](int32_t& e) { all(e); });                   // as it was reckoned in that night: what was built since is not in it yet
+    if constexpr (A::reading) a.ok = a.ok && sound();
 }
 }  // namespace research

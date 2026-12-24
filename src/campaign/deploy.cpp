@@ -915,7 +915,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
                 else { size_t near = 0; for (size_t q = 0; q + 1 < b.rail.size(); q += 2) if (std::hypot(b.rail[q] - x, b.rail[q + 1] - y) < std::hypot(b.rail[near] - x, b.rail[near + 1] - y)) near = q; x = b.rail[near], y = b.rail[near + 1]; }
             }
             const bool dug = at.settled && !at.moving && !(u.away > 200 && e.troop < 0 && i % 3 == 2);       // quiet.cpp: a third of its battalions were at school, and come up into the open
-            const int id = b.add(type, e.name, bn, x, y, e.troop >= 0 ? 540 : u.experience, !dug ? 0 : r.garrison && r.origin == u.cell && r.stations[i].line ? std::max<int>(u.dug, 800) : task.mission == sim::Mission::Hold ? int(float(u.dug) * (1 - open)) : u.dug / 3);
+            const int id = b.add(type, e.name, bn, x, y, c.drilled(u, sim::types[e.type].branch, e.troop >= 0 ? 540 : u.experience), !dug ? 0 : r.garrison && r.origin == u.cell && r.stations[i].line ? std::max<int>(u.dug, 800) : task.mission == sim::Mission::Hold ? int(float(u.dug) * (1 - open)) : u.dug / 3);
             if (id < 0) continue;
             sim::Company& m = b.companies[size_t(id)];
             const auto& ct = sim::types[m.type];

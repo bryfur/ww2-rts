@@ -164,7 +164,7 @@ void Campaign::school(int i) {
     const int nose = !touched ? 0 : d == Duty::Patrol ? 1000 : 200;
     u.nose = int16_t(u.nose < nose ? std::min(nose, u.nose + (d == Duty::Patrol ? 70 : 30)) : std::max(nose, u.nose - 30));
     if (d == Duty::Rest && touched && u.men < u.start && u.supply > 400) {                       // out of the line in turns, it is filled up a little even there
-        int n = std::min<int>(u.start - u.men, nations[u.nation].replace / 2);
+        int n = std::min<int>(u.start - u.men, nations[u.nation].replace * crafts(u.nation, research::Heal) / 2000);
         if (Country* b = books(u.nation)) { auto& depot = b->depot[b->frontOf(u.cell)]; n = int(std::min<int64_t>(n, depot.men)), depot.men -= n; }
         u.men += n;
     }

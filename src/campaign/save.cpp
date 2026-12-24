@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'z'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '3'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -315,6 +315,13 @@ template <class A> void Campaign::visit(A& a) {
         a.list(appeals, [&](Appeal& p) { all(p.ally, p.by, p.due, p.heard, p.again), a.text(p.said); });
         for (auto* l : {&rested, &spoken}) a.list(*l, [&](Rested& r) { all(r.until, r.nation, r.foe); });
     }
+    // Laboratories and doctrine, lab.cpp: wherever there are any. It begins with a 15.
+    bool studies = bool(lab);
+    if constexpr (A::reading) { studies = a.ok && a.p != a.end && *a.p == 15; if (studies != bool(lab)) a.ok = false; }
+    if (studies && a.ok) {
+        uint8_t mark = 15;
+        a.number(mark), lab.visit(a);
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -435,7 +442,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), rebuild(), believe();
+    forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
     return true;
 }
 

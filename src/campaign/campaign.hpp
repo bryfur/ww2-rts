@@ -1477,6 +1477,7 @@ public:
     float shield(const Unit& u) const;                          // what the ground and digging multiply a defender by
     const std::vector<int>& at(int cell) const { static const std::vector<int> none; return slot_[size_t(cell)] < 0 ? none : piles_[size_t(slot_[size_t(cell)])]; }     // units holding ground there
     int hostileNear(int cell, uint8_t nation) const { return threat_[nation].empty() ? 0 : threat_[nation][size_t(cell)]; }
+    float reported(uint8_t nation, int cell, int reach) const { return expected(nation, cell, reach); }        // strength its staffs know of within that reach, from reports alone
     bool against(uint8_t a, uint8_t b) const { return enemies(a, b) || (a < eve_.size() && (eve_[a] >> b & 1)); }      // at war, or about to be
     bool war(uint8_t n) const { return nations[n].foes != 0; }
     int zoneOf(int cell) const { return ground->y(cell) / kZone * zonesWide_ + ground->x(cell) / kZone; }
@@ -1765,6 +1766,11 @@ private:
     void underWay(Unit& u) { if (u.sent >= 0 && u.detached == u.sent + kUnderWay) u.detached = hour; }        // it is there, or has another word now: its staff has it
     void underWay(int hq) { if (hq >= 0 && size_t(hq) < under_.size()) for (int i : under_[size_t(hq)]) if (units[size_t(i)].train == Rail::None) underWay(units[size_t(i)]); }
     static constexpr int kUnderWay = 6 * 24;                    // hours for which no staff gives it anything else to do
+    // answer.cpp: what a staff does when a front breaks, on either side of the break. A sack is land of one side that hangs on the rest of it by a neck: its squares, those of the neck from the sack outwards, who is in it, their strength, and the first square outside.
+    struct Sack { std::vector<int32_t> cells, neck, units; float inside = 0; int32_t out = -1; };
+    std::vector<Sack> sacks(int side) const;
+    void respond();                                             // four times a day
+    Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is
     int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went
     void posts(Deployment& d, uint64_t foes, int thrust, std::vector<uint8_t>& faces) const;       // where each of its armies goes, and whom it has before it there: assemble.cpp
     void remember();                                            // hourly: restraint.cpp
@@ -1800,7 +1806,7 @@ private:
     bool companions(int unit) const;
     void reserves();
     void guards();
-    void defend(int hq);
+    void defend(int hq), digBehind(int hq, const std::vector<int>& mine, const Leg& l);      // digBehind: whoever is free of it goes to its next line first
     int breakout(const Unit& u) const;
     int refuge(const Unit& u) const;
     void send(Unit& u, Mission m, int cell, int delay, bool his = false);       // his: the player's own

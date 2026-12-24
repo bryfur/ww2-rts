@@ -174,6 +174,7 @@ void Campaign::step() {
     if (hour % 24 == 4) allot();
     allies();
     begins();
+    respond();
     command();
     fight();
     patrols();

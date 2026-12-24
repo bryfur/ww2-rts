@@ -125,7 +125,20 @@ struct Duel {
         const int now = depth();
         int a = 0, b = 0, shut_ = 0, shutD = 0;
         for (auto& u : c.units) if (field(c, u)) { if (in >> u.nation & 1) ++a, shut_ += u.cut >= 24; else if (out >> u.nation & 1) ++b, shutD += u.cut >= 24; }
+        if (args.why) books();
         printf("   day %2d  %3d km deep%s, %4d squares; attackers %3d (cut off %d) lost %6d + %6d caught; defenders %3d (cut off %d) lost %6d + %7d; at the point 100:%.0f\n", (c.hour - began) / 24, now, tip >= 0 ? (" (" + c.place(tip) + ")").c_str() : "", taken(), a, shut_, dead(in), caught(in), b, shutD, dead(out), caught(out), tip >= 0 ? balance(tip) : 0), fflush(stdout);
+    }
+    // The books of the defenders, as the page "Fronts" has them, and the staffs that hold.
+    void books() const {
+        for (int n = 1; n < kNations; ++n) if ((out >> n & 1) && c.war(uint8_t(n)) && !c.nations[size_t(n)].fallen) {
+            for (auto& f : c.fronts(uint8_t(n))) printf("        %s, %s: %s\n", c.nations[size_t(n)].name.c_str(), f.head.c_str(), f.text.c_str());
+            for (auto& q : c.hqs) if (q.nation == n && q.level == 2 && q.cell >= 0) {
+                int many = 0, near_ = 0;
+                double has = 0;
+                for (auto& u : c.units) if (field(c, u)) for (int h = u.hq, k = 0; h >= 0 && k < 6; h = c.hqs[size_t(h)].parent, ++k) if (&c.hqs[size_t(h)] == &q) { ++many, near_ += c.hostileNear(u.cell, u.nation) > 0, has += double(c.power(u, false)); break; }
+                if (many) printf("        %-28s %-26s stance %d plan %d, %2d divisions (%d in contact) of strength %4.0f, known before it %4.0f\n", q.name.c_str(), c.place(q.cell).c_str(), int(q.stance), int(q.plan), many, near_, has, double(c.reported(uint8_t(n), q.cell, 12)));
+            }
+        }
     }
     void run(int days, int every) { line(); for (int d = 1; d <= days; ++d) { day(); if (d % every == 0 || d == days) line(); } }
     void answers() const {

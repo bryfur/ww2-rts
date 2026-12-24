@@ -42,3 +42,79 @@ asmara_gondar	Asmara - Gondar	38.9318 15.3381;38.8200 14.8900;38.7200 14.1200;38
 asmara_kassala	Asmara - Keren - Agordat - Tessenei - Kassala	38.9318 15.3381;38.4511 15.7779;37.8829 15.5480;37.5907 15.1058;36.6600 15.1100;36.4000 15.4510	gravel	5	1936	400	Through the gorge of Keren, where the war of 1941 was decided	memory,ours	medium
 addis_mogadishu	Addis Ababa - Diredawa - Jijiga - Mogadishu	38.7500 9.0300;39.2700 8.5400;40.1700 9.0200;41.8600 9.6000;42.1300 9.3100;42.8000 9.3500;43.5600 8.2200;44.2700 6.6200;45.2000 4.7400;45.5000 2.7800;45.3400 2.0400	gravel	5	1938	250		memory,ours	low
 khartoum_atbara	Nile road	32.5324 15.5518;33.4300 16.6900;33.9864 17.7022	track	0		50	The Sudan had almost no made roads	memory,ours	low
+# ---- Asia's chart
+# opened: a year or a day. tools/map/net.cpp follows each row on today's roads through its places and makes it a main road of that surface; those opened after 1937 come on their day. The points are the places.
+burma_road	Burma Road	97.7498 22.9359;97.9600 23.3100;98.0800 24.0800;98.6900 24.5900;98.9300 24.7200;99.1700 25.1200;99.5400 25.4700;100.2300 25.6000;100.6800 25.4400;101.5500 25.0400;102.7183 25.0389	gravel	5	1938-08-31	600	1,154 km over the gorges of the Salween and the Mekong, built from late 1937 by some 200,000 villagers of Yunnan, women and children among them, with their hands; more than 2,000 died. Shut by Britain at Japan's demand from July to October 1940, cut by the Japanese army in May 1942	memory,ours (tonnes)	medium
+ledo_road	Ledo Road	95.7400 27.2900;96.1400 27.2500;96.2100 26.6900;96.7200 25.5300;96.9400 25.3000;97.3964 25.3833;97.2300 24.2500;97.6800 23.8300;98.0800 24.0800	gravel	7	1945-01-12	1500	Built by 15,000 American soldiers, most of them black, and 35,000 labourers of India and Burma; 1,100 Americans died, of the labourers nobody kept count	memory,ours (tonnes)	medium
+imphal_road	Manipur road	93.7200 25.9000;94.1100 25.6700;93.9400 24.8100	metalled	5	1928	1500	The only road to Imphal	memory,ours (tonnes)	low
+tamu_road	Imphal - Tamu	93.9400 24.8100;94.0300 24.4500;94.3100 24.2100;94.3000 23.2000	gravel	5	1942-11-01	700	Laid while Burma was lost, over the Shenam saddle	memory,ours (tonnes)	low
+tiddim_road	Tiddim road	93.9400 24.8100;93.7600 24.6300;93.6500 23.3700	track	4	1943-05-01	300		memory,ours (tonnes)	low
+grand_trunk_1	Grand Trunk Road, Bengal and Bihar	88.3630 22.5626;87.8600 23.2400;86.9833 23.6833;84.0300 24.9500;83.0104 25.3167;81.8400 25.4400	metalled	6		2500	Sher Shah's road, metalled by the East India Company	memory,ours (tonnes)	medium
+grand_trunk_2	Grand Trunk Road, Hindustan	81.8400 25.4400;80.3498 26.4652;78.0746 27.8815;77.2315 28.6519	metalled	6		2500		memory,ours (tonnes)	medium
+grand_trunk_3	Grand Trunk Road, Punjab	77.2315 28.6519;76.8400 30.3400;75.8538 30.9120;74.8753 31.6223;74.3507 31.5580;73.7200 32.9300;73.0479 33.5973;71.5785 34.0080;71.1500 34.1000	metalled	6		2500	To the Khyber	memory,ours (tonnes)	medium
+bombay_agra	Bombay - Agra	72.8826 19.0728;73.7900 20.0000;75.8333 22.7179;78.1734 26.2298;78.0167 27.1833;77.2315 28.6519	metalled	5		1500		memory,ours (tonnes)	low
+bombay_madras	Bombay - Poona - Bangalore - Madras	72.8826 19.0728;73.8554 18.5196;74.2400 16.7000;74.5000 15.8500;77.5937 12.9719;80.2785 13.0878	metalled	5		1500		memory,ours (tonnes)	low
+madras_calcutta	Madras - Calcutta	80.2785 13.0878;80.6466 16.5074;83.2016 17.6801;85.8793 20.4650;87.3200 22.3300;88.3630 22.5626	gravel	5		700	Ferries over the great rivers	memory,ours (tonnes)	low
+quetta_road	Bolan road	68.8589 27.7032;68.4400 28.2800;67.8800 29.5400;67.0014 30.1841;66.4500 30.9200	metalled	5		1000		memory,ours (tonnes)	low
+assam_trunk	Assam Trunk Road	91.7458 26.1844;92.6800 26.3500;93.7200 25.9000;94.2200 26.7500;94.9084 27.4799;95.3599 27.4890;95.7400 27.2900	gravel	5		800		memory,ours (tonnes)	low
+arakan_road	Arakan road	91.8300 22.3400;92.1000 21.4300;92.2400 21.1000;92.3700 20.8200	track	4	1942-11-01	300		memory,ours (tonnes)	low
+rangoon_mandalay	Rangoon - Mandalay	96.1561 16.8053;96.4800 17.3400;96.4341 18.9429;96.1297 19.7450;95.8584 20.8778;96.0836 21.9747	metalled	5		1500		memory,ours (tonnes)	low
+rangoon_prome	Rangoon - Prome - Magwe	96.1561 16.8053;95.7900 17.6500;95.2156 18.8200;94.9325 20.1496;94.8712 20.4650	metalled	5		1000		memory,ours (tonnes)	low
+mandalay_lashio	Mandalay - Lashio	96.0836 21.9747;96.4600 22.0300;97.3000 22.6200;97.7498 22.9359	metalled	5		1200		memory,ours (tonnes)	low
+thazi_kengtung	Thazi - Taunggyi - Kengtung	95.8584 20.8778;96.5700 20.6300;97.0378 20.7892;99.6100 21.2900	gravel	4		400		memory,ours (tonnes)	low
+malaya_west	Malaya trunk road	103.8500 1.2900;103.7578 1.4655;102.8200 2.5100;101.9381 2.7297;101.6865 3.1412;101.0829 4.5841;100.7333 4.8500;100.3800 5.4000;100.3601 6.1210;100.4767 7.0084;100.5951 7.1988	metalled	7		4000	Tar all the way: on bicycles and with a few tanks the Japanese army came down it in seventy days	memory,ours (tonnes)	medium
+malaya_east	Malaya, east coast road	102.2433 6.1236;103.1408 5.3302;103.3260 3.8077;103.8400 2.4300;103.7578 1.4655	metalled	5		1000	Ferries	memory,ours (tonnes)	low
+java_post_1	Java's great post road, west	106.1500 -6.1200;106.8300 -6.1700;106.7892 -6.5944;107.6069 -6.9222;108.5570 -6.7063	metalled	7		4000	Laid out by Daendels from 1808 with forced labour, of which thousands died	memory,ours (tonnes)	low
+java_post_2	Java's great post road, east	108.5570 -6.7063;109.1402 -6.8694;109.6753 -6.8886;110.4208 -6.9931;111.3400 -6.7100;112.7500 -7.2500;113.2200 -7.7500;114.3576 -8.2325	metalled	7		4000		memory,ours (tonnes)	low
+java_south	Java, middle	107.6069 -6.9222;108.2200 -7.3300;110.3647 -7.8014;110.8317 -7.5561;111.5239 -7.6298;112.7500 -7.2500	metalled	6		3000		memory,ours (tonnes)	low
+sumatra_road	Sumatra road	105.2611 -5.4292;104.7458 -2.9167;103.6100 -1.6100;100.3705 -0.3091;98.6667 3.5833;95.3333 5.5417	gravel	5		500		memory,ours (tonnes)	low
+rc1	Route coloniale 1	106.7600 21.8500;105.8412 21.0245;105.7667 19.8000;105.6923 18.6734;107.5900 16.4600;108.2208 16.0678;109.2237 13.7765;109.1943 12.2451;106.7000 10.7800;104.9160 11.5625;103.1982 13.1027;102.5013 13.6928	metalled	6		1500	2,300 km, the Mandarins' road made for cars	memory,ours (tonnes)	medium
+rc4	Route coloniale 4	107.9700 21.5200;106.7600 21.8500;106.2600 22.6700	gravel	4		300		memory,ours (tonnes)	low
+rc13	Route coloniale 13	106.7000 10.7800;106.0200 12.4900;105.8000 15.1200;104.7622 16.5703;102.6000 17.9667;102.1525 19.8933	gravel	5		400		memory,ours (tonnes)	low
+luzon_north	Manila North Road	120.9822 14.6042;120.6900 15.0300;120.5900 15.4800;120.3400 16.0400;120.3200 16.6200;120.3900 17.5700;120.5900 18.2000;121.6400 18.3600	metalled	6		2500		memory,ours (tonnes)	low
+luzon_cagayan	Cagayan Valley road	120.9665 15.4859;121.1500 16.4800;121.7300 17.6100;121.6400 18.3600	gravel	5		700		memory,ours (tonnes)	low
+luzon_south	Manila South Road	120.9822 14.6042;121.6200 13.9400;123.1800 13.6200;123.7400 13.1400	gravel	6		1500		memory,ours (tonnes)	low
+tokaido	Tokaido	139.7600 35.6850;139.6500 35.4333;138.3833 34.9833;137.7333 34.7000;136.9064 35.1815;135.7538 35.0211;135.5011 34.6938	gravel	7		3000	National road 1: paved only near the cities	memory,ours (tonnes)	medium
+sanyodo	Sanyodo	135.5011 34.6938;135.1830 34.6913;134.7000 34.8167;133.9333 34.6500;132.4500 34.4000;130.9371 33.9555	gravel	6		2000		memory,ours (tonnes)	low
+kyushu_road	Kyushu's west	130.9600 33.9400;130.4167 33.6000;130.5167 33.3167;130.6918 32.8059;130.5500 31.5667	gravel	6		1500		memory,ours (tonnes)	low
+oshu	Oshu road	139.7600 35.6850;139.8833 36.5667;140.4700 37.7500;140.8667 38.2667;141.1500 39.7000;140.7333 40.8167	gravel	6		1500		memory,ours (tonnes)	low
+korea_1	Korea's first road	126.3918 34.8128;126.9200 35.1500;127.3848 36.3502;126.9784 37.5660;125.7543 39.0339;124.3981 40.1006	gravel	6		1000		memory,ours (tonnes)	low
+korea_2	Fusan - Keijo	129.0300 35.1017;128.6012 35.8710;127.3848 36.3502	gravel	6		1000		memory,ours (tonnes)	low
+formosa_west	Formosa's west road	121.7409 25.1309;121.5264 25.0531;120.9686 24.8036;120.6839 24.1469;120.4500 23.4800;120.2051 22.9926;120.3133 22.6163;120.4881 22.6761	gravel	7		1500		memory,ours (tonnes)	low
+mukden_dairen	Mukden - Dairen	121.6022 38.9122;123.1731 41.2719;123.4328 41.7922	gravel	7		1200		memory,ours (tonnes)	low
+manchu_north	Harbin - Heiho	126.6500 45.7500;126.9666 46.6481;126.5000 48.2400;127.3300 49.4200;127.4902 50.2441	gravel	7	1937	800		memory,ours (tonnes)	low
+manchu_east	Mutankiang - Tungning	129.6259 44.5480;131.1478 44.3998;131.1200 44.0600	gravel	7	1937	800		memory,ours (tonnes)	low
+nomonhan_road	Hailar - Nomonhan	119.7400 49.2100;118.2700 48.2200;118.7000 47.7500	track	0		400	Beaten earth over the steppe	memory,ours (tonnes)	low
+mongol_road	Borzya - Tamsag Bulak	116.5200 50.3900;114.5300 48.0700;117.2700 47.2600	track	0		1500	4,000 lorries carried Zhukov's 55,000 tonnes over it in the summer of 1939	memory,ours (tonnes)	low
+kalgan_urga	Kalgan - Ulan Bator	114.8714 40.7834;112.0000 43.3000;111.0000 44.5000;106.9100 47.9200	track	0		100	The caravans' road through the Gobi	memory,ours (tonnes)	low
+red_road_1	North-western highway, Kansu	108.9300 34.2600;106.6700 35.5400;103.8399 36.0570;102.6300 37.9300;100.4500 38.9300;98.5100 39.7400;95.7800 40.5200;93.5100 42.8300	gravel	6	1937-10-01	500	From October 1937 Soviet lorries brought arms over 3,000 km from the Turksib	memory,ours (tonnes)	low
+red_road_2	North-western highway, Sinkiang	93.5100 42.8300;89.1800 42.9500;87.6005 43.8010;84.6800 44.4300;80.4200 44.2100;77.9800 44.3600	gravel	6	1937-10-01	500		memory,ours (tonnes)	low
+szechwan_shensi	Szechwan - Shensi highway	107.2370 34.3678;107.0221 33.0751;105.8400 32.4400;104.7400 31.4600;104.0667 30.6667	gravel	6	1936	500		memory,ours (tonnes)	low
+chengtu_chungking	Chengtu - Chungking	104.0667 30.6667;105.0622 29.5835;106.5577 29.5603	gravel	6	1933	700		memory,ours (tonnes)	low
+chungking_kweiyang	Chungking - Kweiyang	106.5577 29.5603;106.9300 27.7000;106.7167 26.5833	gravel	6	1935	600	The seventy-two bends	memory,ours (tonnes)	low
+kweiyang_kunming	Kweiyang - Kunming	106.7167 26.5833;105.9300 26.2500;104.4700 25.7100;103.7900 25.5000;102.7183 25.0389	gravel	6	1937	600	With its twenty-four zigzags at Tsinglung	memory,ours (tonnes)	low
+hunan_kweichow	Changsha - Kweiyang	112.9709 28.1987;111.6984 29.0321;110.3900 28.4500;109.6800 27.4400;106.7167 26.5833	gravel	6	1936	500		memory,ours (tonnes)	low
+kweichow_kwangsi	Kweiyang - Liuchow	106.7167 26.5833;107.5500 25.8300;108.0600 24.7000;109.4070 24.3240;108.3167 22.8167;106.8600 22.3400	gravel	6	1935	500	To Indochina	memory,ours (tonnes)	low
+hunan_kwangsi	Hengyang - Kweilin - Liuchow	112.6189 26.8895;111.6200 26.2200;110.2964 25.2802;109.4070 24.3240	gravel	6	1934	500		memory,ours (tonnes)	low
+hankow_ichang	Hankow - Ichang	114.2700 30.6000;112.2400 30.3100;111.2847 30.7144	gravel	6	1934	500		memory,ours (tonnes)	low
+hankow_changsha	Wuchang - Changsha	114.3100 30.5400;113.0948 29.3745;112.9709 28.1987;112.6189 26.8895	gravel	6	1933	500		memory,ours (tonnes)	low
+nanking_hangchow	Nanking - Hangchow	118.7778 32.0617;119.8200 31.3600;120.0933 30.8703;120.1614 30.2936	gravel	7	1933	800	The Japanese 10th Army came up it in December 1937	memory,ours (tonnes)	low
+shanghai_hangchow	Shanghai - Hangchow	121.4800 31.2300;120.7500 30.7522;120.1614 30.2936	gravel	6	1932	800		memory,ours (tonnes)	low
+shanghai_nanking	Shanghai - Nanking	121.4800 31.2300;120.6200 31.3100;120.3000 31.5700;119.4551 32.2109;118.7778 32.0617	gravel	6	1935	800		memory,ours (tonnes)	low
+hangchow_nanchang	Hangchow - Nanchang	120.1614 30.2936;119.6442 29.1068;118.8686 28.9594;117.9429 28.4518;115.8531 28.6840	gravel	6	1935	500		memory,ours (tonnes)	low
+nanchang_canton	Nanchang - Kanchow - Canton	115.8531 28.6840;114.9800 27.1200;114.9326 25.8466;113.5833 24.8000;113.2500 23.1167	gravel	6	1936	400		memory,ours (tonnes)	low
+canton_hankow_road	Canton - Kongmoon - Pakhoi	113.2500 23.1167;113.0833 22.5833;110.4100 21.2000;109.1155 21.4835;108.3167 22.8167	gravel	5	1932	300		memory,ours (tonnes)	low
+fukien_road	Foochow - Amoy - Swatow	119.3000 26.0800;118.5858 24.9139;117.6556 24.5133;116.6788 23.3549;113.2500 23.1167	gravel	5	1935	300	Torn up in 1938 so that nobody could land and use it	memory,ours (tonnes)	low
+peking_tientsin	Peiping - Tientsin - Tangku	116.3972 39.9075;117.1767 39.1422;117.6600 39.0200	gravel	7		800		memory,ours (tonnes)	low
+peking_kalgan	Peiping - Jehol	116.3972 39.9075;117.1500 40.6900;117.9588 40.9519;118.9636 42.2683	gravel	6	1935	400		memory,ours (tonnes)	low
+peking_paoting	Peiping - Paoting - Shihkiachwang	116.3972 39.9075;115.4625 38.8729;114.4786 38.0414;114.4876 36.6100;114.3074 34.7986	track	6		500		memory,ours (tonnes)	low
+shansi_road	Tatung - Taiyuan - Puchow	113.3000 40.0900;112.5603 37.8694;111.5189 36.0889;110.9900 35.0200	gravel	6	1935	500		memory,ours (tonnes)	low
+suiyuan_road	Kweisui - Ningsia	109.8439 40.6516;108.2700 41.0900;106.2731 38.4681;103.8399 36.0570	track	5		150		memory,ours (tonnes)	low
+shantung_road	Tsinan - Tsingtao	116.9972 36.6683;119.1019 36.7100;120.3804 36.0649	gravel	6		500		memory,ours (tonnes)	low
+shantung_south	Tsinan - Süchow	116.9972 36.6683;117.1200 36.1900;118.3400 35.0600;117.1900 34.2640	track	6		400		memory,ours (tonnes)	low
+honan_road	Kaifeng - Sinyang - Hankow	114.3074 34.7986;114.6500 33.6200;114.0656 32.1228;114.2700 30.6000	track	6		400		memory,ours (tonnes)	low
+anhwei_road	Süchow - Pengpu - Hofei	117.1900 34.2640;117.3608 32.9408;117.2808 31.8639;117.0472 30.5136	track	6		400		memory,ours (tonnes)	low
+siam_road	Bangkok - Lopburi - Korat	100.5014 13.7540;100.5800 14.3600;102.1020 14.9707;102.8300 16.4300;102.7859 17.4157	gravel	5	1939	400		memory,ours (tonnes)	low
+raheng_road	Raheng - Moulmein	100.2586 16.8248;99.1300 16.8800;98.5700 16.7100;98.2400 16.5600;97.6300 16.4900	track	4	1942-01-20	200	The way by which the Japanese 15th Army came to Burma	memory,ours (tonnes)	low
+ceylon_road	Colombo - Kandy - Trincomalee	79.8487 6.9355;80.6336 7.2906;81.2300 8.5700	metalled	6		1500		memory,ours (tonnes)	low
+siberia_road	Khabarovsk - Vladivostok	135.0971 48.4620;132.7900 44.5900;131.9573 43.8047;131.8735 43.1056	gravel	7	1935	1000	Built by prisoners	memory,ours (tonnes)	low

@@ -38,7 +38,7 @@ struct Desk {
         const int target = d.questions[size_t(question)].target;
         for (int p = 0; p < int(d.powers.size()); ++p) if (p != me && c.cabinets.nation[size_t(p)] && !v.side[p].beaten) {
             States::Report r = now ? s.report(p, question) : s.forecast(p, question);
-            if (d.far(p) && r.stand < 4 && !(target >= 0 && d.far(target))) continue;      // a protest from across an ocean is no news here, and takes no neighbour's place
+            if (d.far(p) && (r.stand < 4 || r.does.find("protest") != std::string::npos) && !(target >= 0 && d.far(target))) continue;      // a protest from across an ocean is no news here, and takes no neighbour's place
             if (r.stand == 1 && p != target) words.push_back(the(p));
             if (r.stand < 2 && p != target) continue;
             l.push_back({r.stand * 1000 + (p == target ? 500 : 0) + d.powers[size_t(p)].weight, p, std::move(r)});
@@ -70,7 +70,7 @@ struct Desk {
     std::string army(const std::vector<int>& who) const {
         std::vector<std::string> l;
         for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) { const int n = v.side[p].day30 * d.powers[size_t(me)].sees / 1000; l.push_back(the(p) + (n >= 20 ? " about " + std::to_string((n + 2) / 5 * 5) : " " + std::to_string(n))); }        // of others a staff knows it roughly
-        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " in the field");
+        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " full ones in the field");
         const std::string all = " Within thirty days " + listed(l) + ".";
         if (!books()) {                                         // no economy is kept for this state: then what stands on the map
             int n = 0;
@@ -217,6 +217,12 @@ struct Desk {
         case E::Raise: { const auto [place, name] = founds(e.key); t += " " + name + " is raised at " + place + "."; break; }
         case E::Landmark: { const auto [what, where] = landmark(e.key); t += " " + upper(what) + (what.ends_with('s') && !what.ends_with("works") ? " stand" : " stands") + " at " + where + "."; break; }
         case E::Study: t += " " + programme(e.key) + ": " + std::to_string(std::abs(e.value) / 10) + " % " + (e.value > 0 ? "less" : "more") + " work is left for our laboratories."; break;
+        case E::Afield:
+            t += e.key == "strikes" ? " Overseas we attack with " + std::to_string(e.value) + " % of what we could" + time(e) + "."
+               : e.key == "called" ? " We call up " + std::to_string(e.value) + " % of the men we would for the war overseas" + time(e) + "."
+               : e.key == "halt" ? " Our armies overseas stop where they stand and attack nowhere" + time(e) + "."
+               : " There is oil in store for " + std::to_string(std::abs(e.value)) + (e.value > 0 ? " days more." : " days less.");
+            break;
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
@@ -269,6 +275,10 @@ struct Desk {
             case E::Will: s.text = "Resolve " + points(e.value) + later; break;
             case E::Drill: s.text = "Divisions " + std::to_string(std::max(1, (std::abs(e.value) + 5) / 10)) + (e.value > 0 ? " % better" : " % worse"); break;
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
+            case E::Afield:
+                s.text = (e.key == "strikes" ? "Attacks overseas " + std::to_string(e.value) + " %" : e.key == "called" ? "Men for overseas " + std::to_string(e.value) + " %" : e.key == "halt" ? std::string("No attacks overseas") : "Oil " + std::string(e.value > 0 ? "+" : "-") + std::to_string(std::abs(e.value)) + " days") + later;
+                s.good = e.key == "oil" ? e.value > 0 : e.key != "halt" && e.value >= 100;
+                break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
             case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }
@@ -866,6 +876,7 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = "do:" + a.id, x.title = m.title, x.text = m.text, x.days = days;
         x.price = a.what == states::Row::Choose ? "There is more than one way. The paper sets them out." : m.answers.empty() ? "" : m.answers[0].price;
+        if (a.what != states::Row::Choose && !m.answers.empty()) x.signs = m.answers[0].signs;           // what it brings and costs, in numbers
         out.push_back(std::move(x));
     }
     return out;

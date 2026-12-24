@@ -1,0 +1,249 @@
+date	key	what	value	unit	source	confidence	note
+# What Japan had, dug, made, bought and spent, for step A of docs/countries.md; keys as in data/countries/ACCOUNTS.md. A level holds on its day; a row with a year alone is what was made or bought in it. Tonnes are metric.
+# Best sourced: coal, ore, scrap, steel and aluminium, out of the survey of 1947, whose tables were read as page images. memory: figures of the general histories (Cohen, Hara, the Bank of Japan's Hundred-Year Statistics) that the writer knows and could not look up.
+# Not found: the survey's own report on oil in Japan's war; stocks of petrol, diesel and spirit apart; rifles, machine guns and shells by calibre and year; what the arsenals of Mukden made; the trained reserve by class.
+# Japan proper alone. What came from Korea, Formosa and Manchuria comes in these books by routes that are paid in yen, because Japan ruled there: who dug and grew it, and on what terms, is in the record.
+# ==== Coal, ore and steel. Years of the survey run from 1 April to 31 March. Japan proper: without Korea, Formosa, Karafuto and Manchuria
+1936	made.coal	coal dug	41803	kt a year	JP_USSBS36	high	Appendix table 6; fiscal years
+1937	made.coal	coal dug	45258	kt a year	JP_USSBS36	high	
+1938	made.coal	coal dug	48684	kt a year	JP_USSBS36	high	
+1939	made.coal	coal dug	52409	kt a year	JP_USSBS36	high	
+1940	made.coal	coal dug	57309	kt a year	JP_USSBS36	high	
+1941	made.coal	coal dug	55602	kt a year	JP_USSBS36	high	
+1936	import.coal	coal brought in	6163	kt a year	JP_USSBS36	high	Appendix table 6. From Manchuria, North China, Karafuto and Indochina; 96 per cent of the coking coal of 1941 from North China
+1937	import.coal	coal brought in	6360	kt a year	JP_USSBS36	high	
+1938	import.coal	coal brought in	6493	kt a year	JP_USSBS36	high	
+1939	import.coal	coal brought in	8285	kt a year	JP_USSBS36	high	
+1940	import.coal	coal brought in	10123	kt a year	JP_USSBS36	high	
+1941	import.coal	coal brought in	9585	kt a year	JP_USSBS36	high	
+1936	export.coal	coal sold	1988	kt a year	JP_USSBS36	high	Appendix table 6
+1937	export.coal	coal sold	1904	kt a year	JP_USSBS36	high	
+1938	export.coal	coal sold	1725	kt a year	JP_USSBS36	high	
+1939	export.coal	coal sold	1689	kt a year	JP_USSBS36	high	
+1940	export.coal	coal sold	1491	kt a year	JP_USSBS36	high	
+1941	export.coal	coal sold	1739	kt a year	JP_USSBS36	high	
+1936	used.coal	coal burnt	47245	kt a year	JP_USSBS36	medium	The survey says that it is overstated: more was burnt by it than there was
+1937	used.coal	coal burnt	51157	kt a year	JP_USSBS36	medium	
+1938	used.coal	coal burnt	55313	kt a year	JP_USSBS36	medium	
+1939	used.coal	coal burnt	61254	kt a year	JP_USSBS36	medium	
+1940	used.coal	coal burnt	66542	kt a year	JP_USSBS36	medium	
+1941	used.coal	coal burnt	63055	kt a year	JP_USSBS36	medium	
+1936-04-01	stock.coal	coal in store	698	kt	JP_USSBS36	medium	End of the fiscal year before
+1939-04-01	stock.coal	coal in store	1145	kt	JP_USSBS36	medium	
+1936	made.steel	ingot steel	5217	kt a year	JP_USSBS36	high	Appendix table 9, Japan proper; 4,703 in 1935. Korea made 87 to 157 beside, Manchuria 344 to 622
+1937	made.steel	ingot steel	5798	kt a year	JP_USSBS36	high	
+1938	made.steel	ingot steel	6461	kt a year	JP_USSBS36	high	
+1939	made.steel	ingot steel	6693	kt a year	JP_USSBS36	high	
+1940	made.steel	ingot steel	6855	kt a year	JP_USSBS36	high	
+1941	made.steel	ingot steel	6837	kt a year	JP_USSBS36	high	
+1936	made.steel.around	ingot steel of Korea and Manchuria	431	kt a year	JP_USSBS36	high	Appendix table 9
+1937	made.steel.around	ingot steel of Korea and Manchuria	554	kt a year	JP_USSBS36	high	
+1938	made.steel.around	ingot steel of Korea and Manchuria	728	kt a year	JP_USSBS36	high	
+1939	made.steel.around	ingot steel of Korea and Manchuria	673	kt a year	JP_USSBS36	high	
+1940	made.steel.around	ingot steel of Korea and Manchuria	663	kt a year	JP_USSBS36	high	
+1941	made.steel.around	ingot steel of Korea and Manchuria	730	kt a year	JP_USSBS36	high	
+1936	import.ore	iron ore brought in	4023	kt a year	JP_USSBS36	high	Appendix table 2, weight of the ore; Malaya 42 per cent, China 31, the Philippines 14 in 1936; Malaya 36, the Philippines 21, China 20 in 1940; China 50 in 1941. 60 per cent iron
+1937	import.ore	iron ore brought in	4313	kt a year	JP_USSBS36	high	
+1938	import.ore	iron ore brought in	3212	kt a year	JP_USSBS36	high	
+1939	import.ore	iron ore brought in	4949	kt a year	JP_USSBS36	high	
+1940	import.ore	iron ore brought in	5719	kt a year	JP_USSBS36	high	
+1941	import.ore	iron ore brought in	5058	kt a year	JP_USSBS36	high	
+1936	made.ore	iron ore dug in Japan proper	620	kt a year	ours	low	After the plan and the output of 1936 and 1941 for Japan and Korea together (JP_OKAZAKI, table 1: 1,250 and 3,030) and the share of Korea
+1937	made.ore	iron ore dug in Japan proper	600	kt a year	ours	low	
+1938	made.ore	iron ore dug in Japan proper	770	kt a year	ours	low	
+1939	made.ore	iron ore dug in Japan proper	840	kt a year	ours	low	
+1940	made.ore	iron ore dug in Japan proper	1100	kt a year	ours	low	
+1941	made.ore	iron ore dug in Japan proper	1330	kt a year	ours	low	
+1936	import.scrap	scrap brought in	1497	kt a year	JP_USSBS36	high	Appendix table 8; from the United States 1,028, 1,777, 1,007, 2,175, 1,116, 109 (JP_OKAZAKI, table 3)
+1937	import.scrap	scrap brought in	2420	kt a year	JP_USSBS36	high	
+1938	import.scrap	scrap brought in	1358	kt a year	JP_USSBS36	high	
+1939	import.scrap	scrap brought in	2555	kt a year	JP_USSBS36	high	
+1940	import.scrap	scrap brought in	1391	kt a year	JP_USSBS36	high	
+1941	import.scrap	scrap brought in	203	kt a year	JP_USSBS36	high	
+1936	used.scrap	scrap melted	3337	kt a year	JP_USSBS36	high	Appendix table 8
+1937	used.scrap	scrap melted	4394	kt a year	JP_USSBS36	high	
+1938	used.scrap	scrap melted	4265	kt a year	JP_USSBS36	high	
+1939	used.scrap	scrap melted	4660	kt a year	JP_USSBS36	high	
+1940	used.scrap	scrap melted	4405	kt a year	JP_USSBS36	high	
+1941	used.scrap	scrap melted	4487	kt a year	JP_USSBS36	high	
+1936-04-01	stock.scrap	scrap in store	3387	kt	JP_USSBS36	medium	End of the fiscal year before
+1939-04-01	stock.scrap	scrap in store	4821	kt	JP_USSBS36	medium	5,791 a year later
+1936	import.pig	pig iron brought in	972	kt a year	JP_USSBS36	medium	1937 and 1941: table 3 of the text; the other years from memory. 1937 India 25 per cent, Manchuria 19, Korea 12; 1941 Manchuria 71
+1937	import.pig	pig iron brought in	1131	kt a year	JP_USSBS36	medium	
+1938	import.pig	pig iron brought in	1072	kt a year	JP_USSBS36	medium	
+1939	import.pig	pig iron brought in	928	kt a year	JP_USSBS36	medium	
+1940	import.pig	pig iron brought in	855	kt a year	JP_USSBS36	medium	
+1941	import.pig	pig iron brought in	784	kt a year	JP_USSBS36	medium	
+1936	made.aluminium	aluminium of Japan, Korea and Formosa	5707	t a year	JP_USSBS36	high	Table 2 of the part on aluminium
+1937	made.aluminium	aluminium of Japan, Korea and Formosa	13979	t a year	JP_USSBS36	high	
+1938	made.aluminium	aluminium of Japan, Korea and Formosa	20736	t a year	JP_USSBS36	high	
+1939	made.aluminium	aluminium of Japan, Korea and Formosa	29559	t a year	JP_USSBS36	high	
+1940	made.aluminium	aluminium of Japan, Korea and Formosa	40863	t a year	JP_USSBS36	high	
+1941	made.aluminium	aluminium of Japan, Korea and Formosa	71740	t a year	JP_USSBS36	high	
+1936	made.copper	copper dug and smelted	78	kt a year	memory	low	Refined copper of its own ore; the survey has 1941 to 1944 only
+1937	made.copper	copper dug and smelted	87	kt a year	memory	low	
+1938	made.copper	copper dug and smelted	103	kt a year	memory	low	
+1939	made.copper	copper dug and smelted	105	kt a year	memory	low	
+1940	made.copper	copper dug and smelted	100	kt a year	memory	low	
+1941	made.copper	copper dug and smelted	82	kt a year	memory	low	
+1936	import.copper	copper brought in	44	kt a year	memory	low	Nine tenths from the United States
+1937	import.copper	copper brought in	80	kt a year	memory	low	
+1938	import.copper	copper brought in	83	kt a year	memory	low	
+1939	import.copper	copper brought in	95	kt a year	memory	low	
+1940	import.copper	copper brought in	145	kt a year	memory	low	
+1941	import.copper	copper brought in	60	kt a year	memory	low	
+1936	import.rubber	rubber brought in	62	kt a year	memory	low	1941 out of Indochina and Siam
+1937	import.rubber	rubber brought in	62	kt a year	memory	low	
+1938	import.rubber	rubber brought in	46	kt a year	memory	low	
+1939	import.rubber	rubber brought in	42	kt a year	memory	low	
+1940	import.rubber	rubber brought in	28	kt a year	memory	low	
+1941	import.rubber	rubber brought in	68	kt a year	memory	low	
+# ==== Oil. Barrels of the sources at 7.3 to the tonne
+1936	import.oil	oil of all kinds brought in	4740	kt a year	JP_OILYEARS	medium	34.6, 36.9, 32.9, 30.6, 37.1 and 8.4 million barrels. 1939 and 1940: Pearl Harbor, the first energy war (extract of a search); the others from memory of the survey on oil, which could not be opened. 1940 the United States 76.7 per cent and the Indies 14.6 of its value (JP_OKAZAKI, table 2)
+1937	import.oil	oil of all kinds brought in	5060	kt a year	JP_OILYEARS	medium	
+1938	import.oil	oil of all kinds brought in	4500	kt a year	JP_OILYEARS	medium	
+1939	import.oil	oil of all kinds brought in	4190	kt a year	JP_OILYEARS	medium	
+1940	import.oil	oil of all kinds brought in	5080	kt a year	JP_OILYEARS	medium	
+1941	import.oil	oil of all kinds brought in	1150	kt a year	JP_OILYEARS	medium	
+1936	made.oil	oil out of its own wells	350	kt a year	memory	low	Akita, Niigata; some 2.6 million barrels a year at most
+1937	made.oil	oil out of its own wells	360	kt a year	memory	low	
+1938	made.oil	oil out of its own wells	350	kt a year	memory	low	
+1939	made.oil	oil out of its own wells	330	kt a year	memory	low	
+1940	made.oil	oil out of its own wells	300	kt a year	memory	low	
+1941	made.oil	oil out of its own wells	260	kt a year	memory	low	
+1936	made.synthetic	oil out of coal, shale and alcohol	35	kt a year	memory	low	Fushun shale is Manchuria's, and most of it went to the navy: it comes by a route
+1937	made.synthetic	oil out of coal, shale and alcohol	60	kt a year	memory	low	
+1938	made.synthetic	oil out of coal, shale and alcohol	100	kt a year	memory	low	
+1939	made.synthetic	oil out of coal, shale and alcohol	150	kt a year	memory	low	
+1940	made.synthetic	oil out of coal, shale and alcohol	200	kt a year	memory	low	
+1941	made.synthetic	oil out of coal, shale and alcohol	250	kt a year	memory	low	
+1936-01-01	stock.oil	oil in store	4500	kt	ours	low	Between nothing found for 1936 and 43 to 48 million barrels in 1937 (memory)
+1939-09-01	stock.oil	oil in store	7000	kt	JP_OILYEARS	medium	Some 51 million barrels; 54 at the highest, 29 of them the navy's
+1941-12-01	stock.oil	oil in store	5900	kt	memory	medium	43 million barrels; 8.4 million kilolitres by another count, which would be 7,000
+# ==== Food
+1936	harvest.rice	rice harvested in Japan proper	10101	kt a year	memory	medium	67.3, 66.3, 65.9, 69.0, 60.9 and 55.1 million koku of 150 kg. 57.5 million in 1935
+1937	harvest.rice	rice harvested in Japan proper	9948	kt a year	memory	medium	
+1938	harvest.rice	rice harvested in Japan proper	9880	kt a year	memory	medium	
+1939	harvest.rice	rice harvested in Japan proper	10345	kt a year	memory	medium	
+1940	harvest.rice	rice harvested in Japan proper	9131	kt a year	memory	medium	
+1941	harvest.rice	rice harvested in Japan proper	8263	kt a year	memory	medium	
+1936	harvest.other	wheat, barley and naked barley	3050	kt a year	memory	low	
+1937	harvest.other	wheat, barley and naked barley	3230	kt a year	memory	low	
+1938	harvest.other	wheat, barley and naked barley	2990	kt a year	memory	low	
+1939	harvest.other	wheat, barley and naked barley	3680	kt a year	memory	low	
+1940	harvest.other	wheat, barley and naked barley	3890	kt a year	memory	low	
+1941	harvest.other	wheat, barley and naked barley	3490	kt a year	memory	low	
+1936	import.rice	rice brought in	2050	kt a year	memory	low	From Korea and Formosa, the rice years; from 1940 on more than a million tonnes from Indochina, Siam and Burma, when Korea had none to spare
+1937	import.rice	rice brought in	2100	kt a year	memory	low	
+1938	import.rice	rice brought in	2350	kt a year	memory	low	
+1939	import.rice	rice brought in	1750	kt a year	memory	low	
+1940	import.rice	rice brought in	1750	kt a year	memory	low	
+1941	import.rice	rice brought in	2200	kt a year	memory	low	
+# ==== Money, in yen. 100 yen were 29 dollars until October 1939, then 23.44
+1936	exports	sold abroad, Japan proper	2693	million yen a year	memory	medium	Returns of the Ministry of Finance
+1937	exports	sold abroad, Japan proper	3175	million yen a year	memory	medium	
+1938	exports	sold abroad, Japan proper	2690	million yen a year	memory	medium	
+1939	exports	sold abroad, Japan proper	3576	million yen a year	memory	medium	
+1940	exports	sold abroad, Japan proper	3656	million yen a year	memory	medium	
+1941	exports	sold abroad, Japan proper	2651	million yen a year	memory	medium	
+1936	imports	bought abroad, Japan proper	2764	million yen a year	memory	medium	
+1937	imports	bought abroad, Japan proper	3783	million yen a year	memory	medium	
+1938	imports	bought abroad, Japan proper	2663	million yen a year	memory	medium	
+1939	imports	bought abroad, Japan proper	2918	million yen a year	memory	medium	
+1940	imports	bought abroad, Japan proper	3453	million yen a year	memory	medium	
+1941	imports	bought abroad, Japan proper	2899	million yen a year	memory	medium	
+1936	exports.bloc	of it to Manchuria and occupied China	658	million yen a year	memory	medium	For yen, with which nothing could be bought elsewhere
+1937	exports.bloc	of it to Manchuria and occupied China	791	million yen a year	memory	medium	
+1938	exports.bloc	of it to Manchuria and occupied China	1166	million yen a year	memory	medium	
+1939	exports.bloc	of it to Manchuria and occupied China	1747	million yen a year	memory	medium	
+1940	exports.bloc	of it to Manchuria and occupied China	1867	million yen a year	memory	medium	
+1941	exports.bloc	of it to Manchuria and occupied China	1659	million yen a year	memory	medium	
+1936-01-01	gold	gold of the Bank of Japan	425	million dollars	BMS41; memory of the table	medium	
+1936-12-31	gold	gold of the Bank of Japan	463	million dollars	BMS41; memory of the table	medium	
+1937-12-31	gold	gold of the Bank of Japan	261	million dollars	BMS41; memory of the table	medium	
+1938-12-31	gold	gold of the Bank of Japan	164	million dollars	BMS41; memory of the table	medium	It stays there on paper; what was sent from 1938 on came from the mines, from Korea and from the fund for the war
+1939-09-01	gold	gold of the Bank of Japan	164	million dollars	BMS41; memory of the table	medium	
+1936	budget.forces	spent on army and navy	1078	million yen a year	memory	medium	Fiscal years, the special account for the war in China from 1937 on with it
+1937	budget.forces	spent on army and navy	3278	million yen a year	memory	medium	
+1938	budget.forces	spent on army and navy	5979	million yen a year	memory	medium	
+1939	budget.forces	spent on army and navy	6156	million yen a year	memory	medium	
+1940	budget.forces	spent on army and navy	7963	million yen a year	memory	medium	
+1941	budget.forces	spent on army and navy	12515	million yen a year	memory	medium	
+# ==== What the works made. Pieces; the weapons of the army by the month in data/world/arms_made.tsv
+1936	made.aircraft	aircraft of both services	1181	pieces a year	ww2weapons	medium	1936 to 1938 from memory; 1,280 for 1936 and 6,260 for 1941 by the plan's own count (JP_OKAZAKI, table 1)
+1937	made.aircraft	aircraft of both services	1511	pieces a year	ww2weapons	medium	
+1938	made.aircraft	aircraft of both services	3201	pieces a year	ww2weapons	medium	
+1939	made.aircraft	aircraft of both services	4467	pieces a year	ww2weapons	medium	
+1940	made.aircraft	aircraft of both services	4768	pieces a year	ww2weapons	medium	
+1941	made.aircraft	aircraft of both services	5088	pieces a year	ww2weapons	medium	
+1936	made.tanks	tanks and tankettes	270	pieces a year	ww2weapons	low	With tankettes; light tanks shared out over the years: data/world/arms_made.tsv
+1937	made.tanks	tanks and tankettes	330	pieces a year	ww2weapons	low	
+1938	made.tanks	tanks and tankettes	360	pieces a year	ww2weapons	low	
+1939	made.tanks	tanks and tankettes	390	pieces a year	ww2weapons	low	
+1940	made.tanks	tanks and tankettes	620	pieces a year	ww2weapons	low	
+1941	made.tanks	tanks and tankettes	1220	pieces a year	ww2weapons	low	
+1936	made.trucks	lorries, made or put together	10000	pieces a year	ww2weapons	medium	1940 and 1941; before that ours, with those that Ford and General Motors put together until 1939
+1937	made.trucks	lorries, made or put together	18000	pieces a year	ww2weapons	medium	
+1938	made.trucks	lorries, made or put together	21000	pieces a year	ww2weapons	medium	
+1939	made.trucks	lorries, made or put together	30000	pieces a year	ww2weapons	medium	
+1940	made.trucks	lorries, made or put together	38056	pieces a year	ww2weapons	medium	
+1941	made.trucks	lorries, made or put together	46389	pieces a year	ww2weapons	medium	
+1936	launched.merchant	merchant ships	295	thousand GRT a year	memory	medium	Lloyd's; 1937 the second in the world
+1937	launched.merchant	merchant ships	451	thousand GRT a year	memory	medium	
+1938	launched.merchant	merchant ships	441	thousand GRT a year	memory	medium	
+1939	launched.merchant	merchant ships	324	thousand GRT a year	memory	medium	
+1940	launched.merchant	merchant ships	294	thousand GRT a year	memory	medium	
+1941	launched.merchant	merchant ships	210	thousand GRT a year	memory	medium	
+1936	launched.warships	warships	52	thousand t a year	memory	medium	
+1937	launched.warships	warships	55	thousand t a year	memory	medium	
+1938	launched.warships	warships	63	thousand t a year	memory	medium	
+1939	launched.warships	warships	36	thousand t a year	memory	medium	
+1940	launched.warships	warships	94	thousand t a year	memory	medium	
+1941	launched.warships	warships	225	thousand t a year	memory	medium	
+1936	made.shells	shells and cartridges of the army	5.2	kt a year	ussbs64	low	data/world/arms_made.tsv, ammo.ground: by the survey's index
+1937	made.shells	shells and cartridges of the army	12.8	kt a year	ussbs64	low	
+1938	made.shells	shells and cartridges of the army	46.1	kt a year	ussbs64	low	
+1939	made.shells	shells and cartridges of the army	59.9	kt a year	ussbs64	low	
+1940	made.shells	shells and cartridges of the army	72.2	kt a year	ussbs64	low	
+1941	made.shells	shells and cartridges of the army	47.5	kt a year	ussbs64	low	
+1941-01-01	stock.shells	shells of the army in store	250	kt	ussbs64	high	A hundred allotments of 2,500 tonnes; 118 at the end of the year
+1939-09-01	stock.shells	shells of the army in store	190	kt	ours	low	Between what was made and what the war took
+1936-01-01	stock.shells	shells of the army in store	110	kt	ours	low	
+# ==== Men, thousands
+1936-01-01	population	people of Japan proper	69250	thousand	WP_JPCENSUS	high	69,254,000 at the census of October 1935
+1939-09-01	population	people of Japan proper	72000	thousand	ours	medium	73,114,000 at the census of October 1940
+1936-01-01	service.army	men of the army	240	thousand	data/world/army_sums.tsv	medium	
+1937-12-31	service.army	men of the army	950	thousand	memory	medium	
+1938-12-31	service.army	men of the army	1130	thousand	memory	medium	
+1939-09-01	service.army	men of the army	1249	thousand	data/world/army_sums.tsv	high	su2024, after Hara and Yasuoka
+1940-12-31	service.army	men of the army	1350	thousand	memory	medium	
+1941-12-07	service.army	men of the army	2100	thousand	data/world/army_sums.tsv	high	ussbs64, table 3
+1936-01-01	service.navy	men of the navy	99	thousand	memory	medium	
+1939-09-01	service.navy	men of the navy	180	thousand	memory	medium	291 thousand at the end of 1941
+1936-01-01	class	young men who are twenty this year	630	thousand	memory	medium	Those looked at; a quarter of them taken in peace, half in 1937, nearly all by 1941
+1936-01-01	reserve.trained	trained reserve	1950	thousand	ours	low	
+1936-01-01	work.farm	people on farms	14100	thousand	WP_JPCENSUS	medium	Census of 1930, 14.1 million, more than half of them women; 13.8 in 1940
+1936-01-01	work.metal	people in metal, machines, ships and chemicals	1150	thousand	ours	low	
+1939-09-01	work.metal	people in metal, machines, ships and chemicals	2300	thousand	ours	low	
+1936-01-01	work.mines	miners	340	thousand	JP_USSBS36	medium	Coal alone 1936: ours; 338,000 with 45,000 Koreans in 1941 by the text of the report
+1939-09-01	work.koreans	Koreans brought over for the mines and works since July 1939	0	thousand	JP_LABOUR	medium	The first come in autumn: some 39,000 by the end of March 1940, 56,000 in the next twelve months, 67,000 in 1941 (memory)
+# ==== Railways and ships
+1936-01-01	railway.wagons	goods wagons of the State	72000	pieces	memory	low	Of 15 tonnes, on a gauge of 1,067 mm
+1939-09-01	railway.wagons	goods wagons of the State	88000	pieces	memory	low	
+1936-01-01	railway.locomotives	locomotives of the State	3900	pieces	memory	low	
+1939-09-01	railway.locomotives	locomotives of the State	4500	pieces	memory	low	
+1936-01-01	merchant.fleet	merchant ships of 100 tons and more	4100	thousand GRT	data/navy/building.tsv; ours	medium	
+1939-09-01	merchant.fleet	merchant ships of 100 tons and more	5600	thousand GRT	memory	medium	6.4 million at the end of 1941, 0.6 of it tankers
+# ==== Where it is, thousandths of Japan proper
+1936-01-01	region.kyushu.coal	coal, kyushu	640	thousandths	JP_USSBS36	medium	Appendix table 8: Kyushu 26,650 of 41,803, Hokkaido 9,288; how Honshu divides is ours
+1936-01-01	region.kyushu.steel	steel, kyushu	440	thousandths	JP_USSBS36	medium	Appendix table 9: Kyushu 2,294 of 5,217, Honshu 2,858, Hokkaido 65; how Honshu divides is ours, by the works of table 10
+1936-01-01	region.hokkaido.coal	coal, hokkaido	220	thousandths	JP_USSBS36	medium	
+1936-01-01	region.hokkaido.steel	steel, hokkaido	25	thousandths	JP_USSBS36	medium	
+1936-01-01	region.kinki.coal	coal, kinki	0	thousandths	JP_USSBS36	high	
+1936-01-01	region.kinki.steel	steel, kinki	265	thousandths	JP_USSBS36	medium	
+1936-01-01	region.kanto.coal	coal, kanto	0	thousandths	JP_USSBS36	high	
+1936-01-01	region.kanto.steel	steel, kanto	190	thousandths	JP_USSBS36	medium	
+1936-01-01	region.tohoku.coal	coal, tohoku	70	thousandths	JP_USSBS36	medium	
+1936-01-01	region.tohoku.steel	steel, tohoku	65	thousandths	JP_USSBS36	medium	
+1936-01-01	region.chubu.coal	coal, chubu	70	thousandths	JP_USSBS36	medium	
+1936-01-01	region.chubu.steel	steel, chubu	15	thousandths	JP_USSBS36	medium	

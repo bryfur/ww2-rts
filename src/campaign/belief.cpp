@@ -116,34 +116,34 @@ Estimate Campaign::force_(uint8_t n, uint8_t o) const { const Estimate& e = reck
 void Campaign::haunt() {
     const Ground& g = *ground;
     if (haunts.size() != kNations) haunts.assign(kNations, {});
-    std::vector<std::vector<int32_t>> edge(size_t(kFar) * kFar);                 // [a * 64 + b]: squares of a beside b
+    std::vector<std::vector<int32_t>> edge(size_t(kHolders) * kHolders);                 // [a * kHolders + b]: squares of a beside b
     std::vector<uint8_t> has(kNations);
     for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) {
         has[a] = 1;
-        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + 1);
-        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + g.w);
+        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kHolders + b].push_back(c), edge[size_t(b) * kHolders + a].push_back(c + 1);
+        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kHolders + b].push_back(c), edge[size_t(b) * kHolders + a].push_back(c + g.w);
     }
     // How strong everybody takes a country to be: the men it had when the war began, or has.
     auto weight = [&](int b) { return double(std::max(nations[size_t(b)].start, 20000)); };
-    for (int a = 1; a < kFar; ++a) {                            // of those who hold land
+    for (int a = 1; a < kHolders; ++a) {                            // of those who hold land
         haunts[size_t(a)].clear();
         if (nations[size_t(a)].name.empty() || nations[size_t(a)].fallen) continue;
         std::vector<std::pair<double, int>> sides;              // how much, and beside whom
         double sum = 0;
         bool front = false;
-        for (int b = 1; b < kFar; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kFar + size_t(b)].empty()) {
+        for (int b = 1; b < kHolders; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kHolders + size_t(b)].empty()) {
             double w = 0;
             if (enemies(uint8_t(a), uint8_t(b))) w = nations[size_t(b)].fallen ? 0.02 * weight(b) : (front = true, weight(b));
             else {
                 w = kWatch * weight(b);
-                for (int e : at_war_) if (e < kFar && enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kFar + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
+                for (int e : at_war_) if (e < kHolders && enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kHolders + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
             }
             sides.push_back({w, b}), sum += w;
         }
         std::vector<std::pair<double, int32_t>> out;
         const double part = sides.empty() ? 0 : front ? kBehind : war(uint8_t(a)) ? kNeighbours : kPeace;
         for (auto [w, b] : sides) {
-            auto& l = edge[size_t(a) * kFar + size_t(b)];
+            auto& l = edge[size_t(a) * kHolders + size_t(b)];
             const int many = std::min<int>(kSamples, int(l.size()));
             for (int i = 0; i < many; ++i) {
                 const int32_t c = l[l.size() * size_t(2 * i + 1) / size_t(2 * many)];

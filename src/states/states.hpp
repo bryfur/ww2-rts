@@ -71,7 +71,7 @@ struct Fact {
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, Strength, Within, Dig, Raise, Study, Landmark, kKinds } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, Strength, Within, Dig, Raise, Study, Landmark, Afield, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
     int in = 0;                                                 // quarters until it begins; below 0: days
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
@@ -80,6 +80,7 @@ struct Effect {
     // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
     // Within: what an answer does for a war inside the country, before it or in it; key: loyal, men, guns, militia, hours, skill (src/campaign/split.cpp, sways()).
     // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. Strength: so many per cent of its men each of our divisions has with the colours, in peace. Dig: field works, thousandths, on our squares round a place, `key` "LON LAT KM NAME". Raise: a division more, `key` "LON LAT PLACE = ITS NAME = KIND", a kind of data/oob/division_types.tsv. Study: thousandths of the work on programme `key` (data/research) saved, or added below 0. Landmark: something that is seen on the map from then on, `key` "SIGN LON LAT NAME"; what it does stands beside it as another effect. `quarters`, too, counts days below 0
+    // Afield: a war beyond the chart, key: strikes, called (per cent of what it would be, so long), halt (no attack, so long), oil (days of it in store, more or fewer): src/campaign/afield.cpp
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
     int by = -1;                                            // whose: set when it is done
     bool books() const { return kind == Dial || kind == Goods || kind == Gold; }
@@ -225,8 +226,8 @@ std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r);        
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
 int less(int points);                                          // e^(-points / 10) in millionths: how much less likely the weaker of two is
 bool effects(const Data& d, int power, const std::string& words, std::vector<Effect>& out, std::string& why);      // of that power
-bool lettersNamed(const std::string& folder, Data& d, std::string& error), lettersRead(const std::string& folder, Data& d, std::string& error);        // load_letters.cpp: names first, as with the paths
-bool pathsNamed(const std::string& folder, Data& d, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
+bool lettersNamed(const std::string& folder, Data& d, size_t from, std::string& error), lettersRead(const std::string& folder, Data& d, std::string& error);        // load_letters.cpp: names first, as with the paths
+bool pathsNamed(const std::string& folder, Data& d, size_t from, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
 
 // ---- What a government may know -------------------------------------------------------------------------------------
 enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up

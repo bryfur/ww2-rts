@@ -1,0 +1,21 @@
+# start: --advance 11520 --country Germany --no-battle
+# Army, Air, Navy, Government and Diplomacy of a country at war: Germany, eight days into it.
+wait 1
+try @read:away
+try @tonight:away
+wait 0.3
+shot barwar-army1
+click @skies
+wait 0.6
+shot barwar-air1
+click @waters
+wait 0.6
+shot barwar-navy1
+click @countries
+wait 0.6
+shot barwar-diplomacy1
+key Escape
+wait 0.2
+click @hud:government
+wait 0.8
+shot barwar-government1

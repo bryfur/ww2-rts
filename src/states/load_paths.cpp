@@ -13,8 +13,8 @@ bool ours(const Data& d, const std::string& start) { return start.empty() || d.s
 int Data::step(const std::string& id) const { for (size_t i = 0; i < steps.size(); ++i) if (steps[i].id == id) return int(i); return -1; }
 int Data::path(const std::string& id) const { for (size_t i = 0; i < paths.size(); ++i) if (paths[i].id == id) return int(i); return -1; }
 
-bool pathsNamed(const std::string& folder, Data& d, std::string& error) {
-    for (size_t p = 0; p < d.powers.size(); ++p) {
+bool pathsNamed(const std::string& folder, Data& d, size_t from, std::string& error) {
+    for (size_t p = from; p < d.powers.size(); ++p) {
         std::vector<Line> l;
         const std::string file = fileOf(folder, d, p);
         if (!lines(file, l)) continue;

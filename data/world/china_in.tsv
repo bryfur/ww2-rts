@@ -1,0 +1,34 @@
+way	from	to	measure	tons_month	source	confidence	note
+# What came over the ways of china_ways.tsv, tonnes a month. measure: arrived = inside China, at the end of that way; carried = all goods on it, also those of peace; could = what it could take; lies = tonnes that lay waiting at its beginning on that date.
+# Of the first year at Hong Kong, of Nanning and of the coast we have no count, and say so. Where two counts stand against each other the note has both.
+hongkong	1938-02	1938-02	arrived	28900	frus1938v03: d600; ours (twice the first half of the month)	medium	A list in a Japanese paper for 1 to 15 February, which the American consul thought not greatly exaggerated: 14,450 tonnes, of it 5,000 of ammunition from Italy, 2,000 of chemicals from Denmark, 3,000 of explosives, bombs and rails from Holland, 2,750 from Britain, 27 aircraft, 26 tanks
+hongkong	1937-08	1938-01	arrived	20000	ours	low	Between the size of February 1938 and the harbour before the war
+hongkong	1938-03	1938-10	arrived	25000	ours	low	
+hongkong	1938-05	1938-09	carried	90000	frus1939v03: d723	medium	All goods on the Canton - Hankow railway, of peace and of war, both ways
+yunnan_rail	1937-08	1938-12	arrived	3000	ours; frus1938v03: d600 (1,800 tonnes of explosives, 32 light tanks and aircraft at Kunming by the end of January 1938, 1,500 more at Haiphong)	low	
+yunnan_rail	1939-01	1939-05	arrived	5000	frus1939v03: d723	high	More than 5,000 tonnes of all goods a month into Yunnan. The railway's manager spoke of 10,000 it could carry (d709)
+yunnan_rail	1939-06	1940-06	arrived	9000	frus1939v03: d750; ours (below the 12,000 a month it could carry)	low	
+yunnan_rail	1939-12	1939-12	could	12000	frus1939v03: d750	high	The French foreign ministry's own word
+yunnan_rail	1939-12	1939-12	lies	120000	frus1939v03: d750	high	On the docks of Haiphong, ten months of what the line could carry
+yunnan_rail	1940-06	1940-06	lies	90000	frus1940v04: d47	high	China's own count when the way was shut. The Japanese took some 40,000 of transit goods there by 1941 (frus1941v05: d195)
+nanning_road	1938-03	1939-11	arrived	3000	ours	low	No number found
+burma_road	1938-12	1939-02	arrived	300	frus1939v03: d723; ours	low	Small loads in December, then shut to heavy traffic
+burma_road	1939-03	1939-05	arrived	1050	frus1939v03: d723	high	900 to 1,200 tonnes a month at Kunming
+burma_road	1939-06	1939-12	arrived	3460	zhwiki: 滇缅公路 (27,980 tonnes in the year); ours (what is left of it)	low	The French ambassador put it at no more than 1,500 a month in December (frus1939v03: d687). With the lower count the year comes to some 14,000
+burma_road	1940-01	1940-07	arrived	7000	zhwiki: 滇缅公路 (61,934 tonnes in the year); ours (by the months in which it was open)	medium	From Rangoon to Lashio 96,808 long tons and 2,669 lorries went from February 1939 to 28 October 1940, a quarter of it arms and ammunition, a quarter petrol (frus1940v04: d737). An exact count of the railway, and more than arrived
+burma_road	1940-08	1940-09	arrived	0	zhwiki: 滇缅公路	high	Shut from 18 July to 17 October
+burma_road	1940-10	1940-12	arrived	4300	zhwiki: 滇缅公路; chb43: ch. VI; ours (what is left of the year)	low	Open again on 18 October, with sixty lorries seven minutes after midnight; hardly any arms had come to Rangoon since April
+burma_road	1941-01	1941-03	arrived	8000	zhwiki: 滇缅公路 (132,193 tonnes in the year); ours (split)	low	
+burma_road	1941-04	1941-04	arrived	10500	frus1941v05: d684	high	At Kunming in the month to 17 April
+burma_road	1941-05	1941-05	arrived	13000	frus1941v05: d689	high	19,500 tonnes over the border, two thirds of it at Kunming
+burma_road	1941-06	1941-08	arrived	10000	zhwiki: 滇缅公路; ours (split)	low	The rains
+burma_road	1941-09	1941-09	arrived	9000	frus1941v05: d771	high	
+burma_road	1941-10	1941-10	arrived	14000	zhwiki: 滇缅公路; ours (split)	low	
+burma_road	1941-11	1941-11	arrived	17500	zhwiki: 滇缅公路	high	Its best month. 7,580 lorries were on the road at the end of the year
+burma_road	1941-12	1941-12	arrived	14200	zhwiki: 滇缅公路; ours (what is left of the year)	low	
+burma_road	1941-09	1941-11	could	15000	chb43: ch. VI	high	Of the road; 9,000 a month were brought on the average before
+burma_road	1941-07	1941-07	lies	79000	stilwell1: chapter I	high	At Rangoon, of it only 22,000 that a lorry could take; 30,000 more at Lashio
+northwest	1937-10	1938-04	arrived	750	frus1938v03: d600	medium	Less than 25 tonnes a day at Lanchow. The same report counts 120 to 150 lorries of three tonnes a week, which would be 1,600 to 1,950 a month: we take the lower. Aircraft flew in: 300 by April 1938
+northwest	1938-05	1940-12	arrived	1500	ours	low	Between the counts of 1938 and 1941
+northwest	1941-01	1941-06	arrived	1950	frus1941v05: d541	high	650 lorries a month at Lanchow, with heavy guns; petrol on camels beside them. 8,000 tonnes more lay at Hami
+northwest	1941-07	1941-12	arrived	300	jawiki: 援蒋ルート; ours	low	The help was stopped after the German attack

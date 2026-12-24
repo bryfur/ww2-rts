@@ -101,7 +101,7 @@ public:
         const double x = v.camera.x, y = v.camera.y, r = std::clamp(v.camera.dist * 0.5, 250.0, 3000.0);
         if (v.camera.dist < 60000 && (std::hypot(x - askedX_, y - askedY_) > r * 0.2 || std::fabs(r / askedR_ - 1) > 0.3)) {
             std::unique_lock l(mutex_, std::try_to_lock);
-            if (l && !asked_) askedX_ = x, askedY_ = y, askedR_ = r, asked_ = true, wake_.notify_one();
+            if (l && !asked_) survey_->on(g.worldAt(x)), askedX_ = x, askedY_ = y, askedR_ = r, asked_ = true, wake_.notify_one();
             if (l && !file_.empty()) found_ = survey_->around(x, y, r), asked_ = false;
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;
@@ -254,7 +254,7 @@ private:
         }
     }
     static double worked() {                                    // milliseconds this thread has had a processor: on a busy machine the clock on the wall says nothing
-#ifdef CLOCK_THREAD_CPUTIME_ID
+#if defined(CLOCK_THREAD_CPUTIME_ID) && !defined(_WIN32)     // there it goes by steps of 16 ms
         timespec t{};
         if (!clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t)) return double(t.tv_sec) * 1e3 + double(t.tv_nsec) / 1e6;
 #endif

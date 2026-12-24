@@ -44,6 +44,8 @@ public:
     ~Models() { shutdown(); }
 
     const Pack& pack() const { return pack_; }
+    bool here();                                        // the shapes are on the graphics card; else it is noted that they are wanted
+    bool awaited() const { return wanted_ && !shaped_; }      // the picture had models in it, and their shapes have not come yet: from a server
     bool settled() const { return missing_ == 0; }     // nothing in the last picture lacked its textures, or its shape
     int find(std::string_view name) const { return pack_.find(name); }
     // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.
@@ -57,8 +59,8 @@ public:
     void end();
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
-    struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1; };      // its first Thing in the buffer; corner and heights from the eye
-    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
+    struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1, reach; };      // its first Thing in the buffer; corner and heights from the eye; how far off its houses are drawn
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest, plants; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000};
@@ -86,7 +88,6 @@ private:
     std::vector<float> pixels_;                         // by key_: how many they cover
     float pixel_ = 1e-3f;                               // radians
     void shape();                                       // the shapes go there
-    bool here();
     bool readShapes(std::vector<std::vector<uint8_t>>& raw) const;
     std::vector<std::vector<uint8_t>> raw_;             // from load() to init(), or from a loader to arrive(): vertices, indices, poses
     bool shaped_ = false, wanted_ = false;              // the shapes are on the graphics card; were missed in this frame

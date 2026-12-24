@@ -3,6 +3,7 @@
 #include "campaign.hpp"
 #include "calendar.hpp"
 #include "kin.hpp"
+#include "map/self.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -107,12 +108,12 @@ Files findFiles(const std::string& program) {
     std::error_code e;
     std::vector<fs::path> roots;
     if (const char* d = std::getenv("WW2_GAME")) roots.push_back(d);
-    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), fs::read_symlink("/proc/self/exe", e).parent_path()})
+    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), map::self().parent_path()})
         for (int i = 0; i < 4 && !p.empty(); ++i, p = p.parent_path()) roots.push_back(p);
     for (auto& r : roots)
         if (fs::exists(r / "data/campaign/plans.tsv", e)) {
             const char* other = std::getenv("WW2_OOB");
-            return {other ? other : (r / "data/oob").string(), (r / "data/campaign").string()};
+            return {other ? other : (r / "data/oob").generic_string(), (r / "data/campaign").generic_string()};
         }
     return {"data/oob", "data/campaign"};
 }
@@ -295,7 +296,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // A battalion is counted in the division or brigade it stands with. One that stands by itself, more than half a square away, is a unit of its own, and may hold a place in
     // another country: the garrison of the Westerplatte in the harbour of Danzig. That square is its nation's as long as it holds out.
     auto spot = [&](const Table& u, const std::vector<std::string>& r) { const double lon = u.number(r, "lon", 999), lat = u.number(r, "lat", 999); return lon < 900 && lat < 900 ? place(lon, lat) : -1; };
-    auto away = [&](const Table& t, const std::vector<std::string>& r, const std::vector<std::string>& other) { double x, y, a, b; map::project(t.number(r, "lon", 0), t.number(r, "lat", 0), x, y), map::project(u.number(other, "lon", 0), u.number(other, "lat", 0), a, b); return std::hypot(x - a, y - b); };
+    auto away = [&](const Table& t, const std::vector<std::string>& r, const std::vector<std::string>& other) { double x, y, a, b; map::project(0, t.number(r, "lon", 0), t.number(r, "lat", 0), x, y), map::project(0, u.number(other, "lon", 0), u.number(other, "lat", 0), a, b); return std::hypot(x - a, y - b); };
     auto alone = [&](const Table& t, const std::vector<std::string>& r) { auto p = rowAt.find(t.text(r, "parent")); const int q = spot(t, r); return q >= 0 && g->home[size_t(q)] && (p == rowAt.end() || levelOf(*p->second) || spot(u, *p->second) < 0 || away(t, r, *p->second) > 4000); };
     std::map<int, uint8_t> foothold;
     for (auto& r : u.rows) if (plain(u.text(r, "level")) == "battalion" && alone(u, r)) if (const uint8_t n = nation(u.text(r, "nation")), o = g->home[size_t(spot(u, r))]; n && o && o != n && plain(u.text(r, "type")).find("garrison") != std::string::npos) foothold[spot(u, r)] = n;
@@ -721,6 +722,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
 
     // The economies, and how their regions and divisions lie on this map. Without them the war runs on transport alone.
     c.player = nation(country.empty() ? "Germany" : country);
+    if (!c.player && c.afar) for (auto& b : *c.afar) if (b.nation && c.nations[b.nation].name == country) c.player = b.nation;          // Japan, China: its desk and its war afield, as long as it has no ground
     if (!c.player) { error = "no such country at this start: " + country; return false; }
     auto books = [&](Country& k, uint8_t whose, const std::string& folder, const std::string& links) {
         auto files = std::make_shared<nation::Files>();

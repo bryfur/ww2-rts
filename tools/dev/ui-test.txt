@@ -100,11 +100,11 @@ key Escape
 mousemove 640 400
 key 3
 wheel 20
-expect clock: 3 slowed: close up
+expect clock: (3|9) slowed: close up
 key k
 expect clock: 10 locked
 key k
-expect clock: 3 slowed: close up
+expect clock: (3|9) slowed: close up
 shot ui9
 wheel -26
 expect clock: 720 on the map

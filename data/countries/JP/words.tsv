@@ -1,0 +1,153 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts.
+# Offices are written as they stand in the middle of a sentence. {n}: the number. Names have the family name first, as their bearers wrote them and as data/world/states/leaders.tsv has them.
+# Sources: the days of the cabinets and their ministers JP_CABINETS; war and navy ministers JP_WARMIN, JP_NAVYMIN; the fleet JP_FLEET; the chiefs of staff JP_CHIEFS. The presidents of the Planning Board, the Lords of the Privy Seal and the names of air formations are from memory.
+# The persons are those of history. In a war that went another way they are who they were, because nobody else is known.
+# Missing in this country: an air ministry. The army and the navy each had aircraft, works and staffs of their own, and neither told the other what it had. The words "air" below name both.
+# ==== The state
+1936-01-01		state	Japan
+1936-01-01		state.sentence	Japan
+1936-01-01		state.short	Japan
+1936-01-01		state.full	the Empire of Japan
+1936-01-01		empire	the Japanese Empire
+1936-01-01		capital	Tokyo
+1936-01-01		ours	Japanese
+1936-01-01		people	the Japanese
+1936-01-01		person	a Japanese
+1936-01-01		persons	Japanese
+1936-01-01		government	the Cabinet
+1936-01-01		government.seat	Nagatacho
+1936-01-01		parliament	the Imperial Diet
+1936-01-01		court	the Palace
+1936-01-01		foreign	the Gaimusho
+1936-01-01		foreign.full	the Ministry of Foreign Affairs
+1936-01-01		treasury	the Ministry of Finance
+1936-01-01		warministry	the Ministry of War
+1936-01-01		warministry.seat	Miyakezaka
+1936-01-01		admiralty	the Ministry of the Navy
+1936-01-01		admiralty.seat	Kasumigaseki
+1936-01-01		airministry	the Air Headquarters of army and navy
+1936-01-01		colonial	the Ministry of Overseas Affairs
+1936-01-01	1937-10-24	supply	the Resources Bureau
+1937-10-25		supply	the Cabinet Planning Board
+1936-01-01		interior	the Home Ministry
+# ==== The staffs. Two of them, side by side under the Throne and under nobody else; the Prime Minister learns of an operation when they choose to tell him
+1936-01-01	1937-11-19	highcommand	the two General Staffs
+1937-11-20		highcommand	Imperial General Headquarters
+1936-01-01	1937-11-23	highcommand.committee	the Conference of Five Ministers
+1937-11-24		highcommand.committee	the Liaison Conference
+1936-01-01		staff	the Army General Staff
+1936-01-01		airstaff	the air staffs of army and navy
+1936-01-01		navalstaff	the Naval General Staff
+# ==== What large formations are called. There is no corps: an army has two to five divisions, an area army several armies
+1936-01-01		army	army
+1936-01-01		armygroup	area army
+1936-01-01		corps	army
+1936-01-01		division	division
+1936-01-01		brigade	independent mixed brigade
+1936-01-01	1937-08-30	expedition	the China Garrison Army
+1937-08-31	1939-09-22	expedition	the armies in China
+1939-09-23		expedition	the China Expeditionary Army
+1936-01-01		army.kwantung	the Kwantung Army
+1936-01-01		army.korea	the Chosen Army
+1936-01-01		airfleet	air group
+1936-01-01		aircorps	air brigade
+1936-01-01		airgroup	air regiment
+1936-01-01		airunit	squadron
+1936-01-01		airfleet.sea	naval air flotilla
+1936-01-01		fleet.home	the Combined Fleet
+1936-01-01	1937-10-19	fleet.south	the Third Fleet
+1937-10-20		fleet.south	the China Area Fleet
+1936-01-01		fortress	the works on the Manchurian border
+1936-01-01		fortress.troops	the border garrisons
+1936-01-01		reservists	the reservists
+1936-01-01		army.name	the Imperial Japanese Army
+1936-01-01		navy.name	the Imperial Japanese Navy
+1936-01-01		airforce.name	the air services of army and navy
+1936-01-01		colonialtroops	the garrisons of Korea and Formosa
+1936-01-01		police.military	the Kempeitai
+1936-01-01		police.political	the Special Higher Police
+1936-01-01		tank	tank
+1936-01-01		conscript	conscript
+# ==== Money. A sum is written with the yen sign in front in tables, with the word behind it in a sentence. 100 sen to the yen. The yen follows sterling at 1 shilling 2 pence, some 29 American cents, until the autumn of 1939, then the dollar at 23.44
+1936-01-01		currency	yen
+1936-01-01		currency.plural	yen
+1936-01-01		currency.sign	¥
+1936-01-01		currency.sum	{n} yen
+1936-01-01		currency.million	{n} million yen
+1936-01-01		currency.milliard	{n} thousand million yen
+1936-01-01	1941-07-25	currency.foreign	dollars and gold
+1941-07-26		currency.foreign	gold
+1936-01-01		centralbank	the Bank of Japan
+# ==== Persons, for headings and signatures
+1936-01-01		head.state.title	the Emperor
+1936-01-01		head.state	Hirohito
+1936-01-01		head.government.title	the Prime Minister
+1936-01-01	1936-03-08	head.government	Admiral Okada Keisuke
+1936-03-09	1937-02-01	head.government	Hirota Koki
+1937-02-02	1937-06-03	head.government	General Hayashi Senjuro
+1937-06-04	1939-01-04	head.government	Prince Konoe Fumimaro
+1939-01-05	1939-08-29	head.government	Baron Hiranuma Kiichiro
+1939-08-30	1940-01-15	head.government	General Abe Nobuyuki
+1940-01-16	1940-07-21	head.government	Admiral Yonai Mitsumasa
+1940-07-22	1941-10-17	head.government	Prince Konoe Fumimaro
+1941-10-18		head.government	General Tojo Hideki
+1936-01-01	1936-02-26	privyseal	Viscount Saito Makoto
+1936-03-06	1940-05-31	privyseal	Yuasa Kurahei
+1940-06-01		privyseal	Marquis Kido Koichi
+1936-01-01	1936-04-01	minister.foreign	Hirota Koki
+1936-04-02	1937-02-01	minister.foreign	Arita Hachiro
+1937-02-02	1937-03-02	minister.foreign	General Hayashi Senjuro
+1937-03-03	1937-06-03	minister.foreign	Sato Naotake
+1937-06-04	1938-05-25	minister.foreign	Hirota Koki
+1938-05-26	1938-09-29	minister.foreign	General Ugaki Kazushige
+1938-09-30	1938-10-28	minister.foreign	Prince Konoe Fumimaro
+1938-10-29	1939-08-29	minister.foreign	Arita Hachiro
+1939-08-30	1939-09-24	minister.foreign	General Abe Nobuyuki
+1939-09-25	1940-01-15	minister.foreign	Admiral Nomura Kichisaburo
+1940-01-16	1940-07-21	minister.foreign	Arita Hachiro
+1940-07-22	1941-07-17	minister.foreign	Matsuoka Yosuke
+1941-07-18	1941-10-17	minister.foreign	Admiral Toyoda Teijiro
+1941-10-18		minister.foreign	Togo Shigenori
+1936-01-01	1936-03-08	minister.war	General Kawashima Yoshiyuki
+1936-03-09	1937-02-01	minister.war	General Count Terauchi Hisaichi
+1937-02-02	1937-02-08	minister.war	General Nakamura Kotaro
+1937-02-09	1938-06-02	minister.war	General Sugiyama Hajime
+1938-06-03	1939-08-29	minister.war	General Itagaki Seishiro
+1939-08-30	1940-07-21	minister.war	General Hata Shunroku
+1940-07-22		minister.war	General Tojo Hideki
+1936-01-01	1936-03-08	minister.navy	Admiral Baron Osumi Mineo
+1936-03-09	1937-02-01	minister.navy	Admiral Nagano Osami
+1937-02-02	1939-08-29	minister.navy	Admiral Yonai Mitsumasa
+1939-08-30	1940-09-04	minister.navy	Admiral Yoshida Zengo
+1940-09-05	1941-10-17	minister.navy	Admiral Oikawa Koshiro
+1941-10-18		minister.navy	Admiral Shimada Shigetaro
+1936-01-01	1936-02-26	minister.treasury	Takahashi Korekiyo
+1936-02-27	1936-03-08	minister.treasury	Machida Chuji
+1936-03-09	1937-02-01	minister.treasury	Baba Eiichi
+1937-02-02	1937-06-03	minister.treasury	Yuki Toyotaro
+1937-06-04	1938-05-25	minister.treasury	Kaya Okinori
+1938-05-26	1939-01-04	minister.treasury	Ikeda Shigeaki
+1939-01-05	1939-08-29	minister.treasury	Ishiwata Sotaro
+1939-08-30	1940-01-15	minister.treasury	Aoki Kazuo
+1940-01-16	1940-07-21	minister.treasury	Sakurauchi Yukio
+1940-07-22	1941-07-17	minister.treasury	Kawada Isao
+1941-07-18	1941-10-17	minister.treasury	Ogura Masatsune
+1941-10-18		minister.treasury	Kaya Okinori
+1937-10-25	1939-01-10	minister.supply	Taki Masao
+1939-01-11	1940-01-15	minister.supply	Aoki Kazuo
+1940-01-16	1940-07-21	minister.supply	Takeuchi Kakichi
+1940-07-22	1941-04-03	minister.supply	Hoshino Naoki
+1941-04-04		minister.supply	General Suzuki Teiichi
+1936-01-01	1940-10-02	chief.staff	Field Marshal Prince Kan'in Kotohito
+1940-10-03		chief.staff	General Sugiyama Hajime
+1936-01-01	1941-04-08	chief.navy	Fleet Admiral Prince Fushimi Hiroyasu
+1941-04-09		chief.navy	Admiral Nagano Osami
+1936-01-01	1936-11-30	chief.fleet	Admiral Takahashi Sankichi
+1936-12-01	1937-02-01	chief.fleet	Admiral Yonai Mitsumasa
+1937-02-02	1937-11-30	chief.fleet	Admiral Nagano Osami
+1937-12-01	1939-08-29	chief.fleet	Admiral Yoshida Zengo
+1939-08-30		chief.fleet	Admiral Yamamoto Isoroku
+1936-01-01	1936-03-05	chief.kwantung	General Minami Jiro
+1936-03-06	1939-09-06	chief.kwantung	General Ueda Kenkichi
+1939-09-07		chief.kwantung	General Umezu Yoshijiro

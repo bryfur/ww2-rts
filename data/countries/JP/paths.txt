@@ -1,0 +1,277 @@
+# The long aims of Japan: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+# What was done to people in China, Korea, Manchuria and the south is no step, no price and no gain; it is told in the Report, whichever path is walked. No path here undoes it.
+
+path jp_as_it_was
+title On the continent, and then south
+history
+weight 70
+aim Lead East Asia, and have one's own oil before somebody turns off the tap.
+text The army wants China to give way before it turns against Moscow. The navy wants the south before America has twice its fleet. Neither can stop the other, and the cabinet writes both down on one sheet.
+text The regime stays. What its armies do in China and later in the south is told in the Report.
+wanted The General Staffs, each half of it; Prince Konoe, with doubts; Matsuoka Yosuke; Tojo Hideki.
+source JP_HIROTA; JP_PEARL
+won Japan has the wells, and an ocean to guard.
+fails beaten:JP = Japan is beaten.
+step jp_was1
+act anticomintern
+title A pact against the Comintern
+text It is signed in Berlin past two foreign ministries. Moscow hears of its secret part within weeks.
+step jp_was2
+act bridge
+title North China
+text A night exercise at a bridge becomes a demand, and the demand a war that nobody wants to call by its name.
+step jp_was3
+act wuhanfalls
+title A New Order
+text Whoever holds Hankow and Canton holds China, the staffs had said. They hold both. Now there is a word for what comes next.
+step jp_was4
+act tripartite
+title The pact of three
+text It is aimed at one power that it does not name.
+step jp_was5
+act saigon
+title Saigon
+text From there bombers reach Singapore, and from there Washington can see where they are going.
+step jp_was6
+act pearlharbor
+title For the oil of the Indies
+text The oil in store decides the day, and nobody at the table can say how it is to end.
+
+path jp_orders
+title An army under orders
+start 1936
+against jp_as_it_was jp_north
+weight 12
+more 10 officersrise,!war:JP
+aim A cabinet that no service can bring down, and an army on the spot that asks before it shoots.
+text The constitution gives the command to the Throne, and the services have made of it that it belongs to them. After the rising of February 1936 the Emperor was angry, the officers were ashamed for some weeks, and the people were tired of them. One could have used these weeks.
+text The empire stays: Korea, Formosa and Manchuria are not free by it, and the Report runs on.
+wanted General Ugaki Kazushige; the bankers Ikeda and Yuki; the deputies Saito Takao, Ozaki Yukio and Hamada Kunimatsu; some admirals.
+source JP_UGAKI; JP_SAITO; JP_FEB26; memory
+won Somebody in Tokyo knows on the evening before what the army will do in the morning.
+fails war:JP-CN = There is a war in China, and nobody calls an army to heel that is fighting.
+fails losing:JP = Japan is losing a war.
+step jp_orders1
+title Everybody who knew
+days 50
+need officersrise = The rising has been put down
+text The captains had friends with stars on their collars. A court in public asks them when they knew of it, and writes down their answers.
+takes will -4;staff 105 for 3
+gives urge suiyuan -20;urge bridge -10;alarm US -2;alarm GB -2
+told Generals stand before a court for the rising of February
+step jp_orders2
+title A door without a lock
+days 40
+text By a law of four lines a general on the retired list may be Minister of War again. The army has forty of them, and some are angry with it.
+odds 75
+odds +15 said:jp_ugaki-1 = General Ugaki leads the cabinet
+lost The Minister of War has resigned over the draft, and the army names nobody. The next cabinet has other plans
+soft
+takes will -2
+gives urge tripartite -8;urge bridge -6;staff 98
+told The army can no longer bring down a cabinet by naming nobody
+step jp_orders3
+title New faces at Hsinking
+days 60
+text A hundred and twenty officers of the Kwantung Army get other posts within a month, and none of them near a border. The secret funds are audited by a man from the Treasury with sleeve guards.
+odds 50
+odds +20 since:jp_orders2-2 = The new Minister sits firmly in his chair
+odds -20 suiyuan = Hsinking has a war of its own in Mongolia
+lost The Kwantung Army has not opened the letter. It reports movements on the border that make a change of staff unwise
+soft
+takes staff 104 for 2
+gives rest suiyuan;urge khasan -20;urge khalkhin -25;alarm SU -5;alarm CN -5;gold 8
+told Tokyo replaces the staff of the Kwantung Army
+step jp_orders4
+title The budget is read aloud
+days 90
+text For the first time since 1931 the Diet sees what Manchuria costs. It takes three sittings. The army has to say what it needs, and may not say how much it could have if it were asked.
+gives gold 70;pace JP -10 for 8;alarm US -4;alarm GB -4;alarm SU -3;will 4
+told Japan's Diet cuts the budget of the army
+step jp_orders5
+title A treaty with Nanking
+days 60
+need !war:JP-CN = There is peace with China
+text Japan gives East Hopei back and recalls the men with the secret funds. Nanking promises to speak about Manchuria later, which both know to be a way of saying never.
+takes alarm DE 2
+ask pact CN
+gives rest bridge;alarm CN -15;alarm US -8;alarm GB -8;favour CN 20 given East Hopei back
+told Japan and China sign a treaty of non-aggression
+
+path jp_out
+title Out of China
+against jp_as_it_was jp_north
+weight 9
+more 12 war:JP-CN,!losing:CN
+more 8 khalkhin
+aim End the war in China by a peace that Chungking can sign.
+text Whoever has looked at the map has known since the first autumn that there is no last town. The General Staff said so in the winter of Nanking, a Foreign Minister said so in the summer after it, and a deputy said so in the Diet. Each time it was somebody else who decided.
+text To end it Japan has to go home. Manchuria stays with it, because nobody in Tokyo would sign otherwise, and nobody in Chungking will say yes to that aloud.
+text What was done to the people of Nanking, of the villages in the north and of the bombed towns is not undone by a peace. The Report has told it and goes on telling the rest.
+wanted General Tada Shun, Vice Chief of the General Staff; General Ishiwara Kanji; Foreign Minister Ugaki; the deputy Saito Takao; Prince Chichibu.
+source JP_TRAUTMANN; JP_UGAKI; JP_SAITO; JP_ISHIWARA
+won The ships bring the armies home. It takes a year, and in the harbours the women count them.
+fails war:JP-US = Japan is at war with America.
+fails beaten:CN = China has laid down its arms.
+step jp_out1
+title Stand still
+days 20
+need war:JP-CN = We are at war with China
+text No army attacks any more without an order with the Emperor's seal on it. Partisans do not keep to that, and every patrol that does not come back is an argument against it.
+takes will -4;staff 106 for 3
+gives afield halt for 360d;alarm US -3;alarm GB -3;firm CN -3
+told Japan's armies in China stop their attacks
+step jp_out2
+title A sentence is taken back
+days 21
+text "The Imperial Government will no longer deal with Chiang Kai-shek." The Foreign Ministry looks for another sentence that says the opposite and can be read aloud in the Diet.
+gives favour CN 16 taken back that it would never deal with Chiang;alarm US -2;alarm DE 1
+told Tokyo declares itself ready to deal with Chiang Kai-shek
+step jp_out3
+title Somebody whom both believe
+days 45
+text Dr Stuart of Yenching University has been carrying letters for a year without anybody reading them. He is asked to sit down this time.
+odds 70
+odds +15 since:jp_out1-2 = Our armies have stood still for two months
+lost Somebody in Shanghai has given the letters to a newspaper. Both sides say that there were none
+soft
+gives firm CN -6;favour CN 8 sent it somebody who could be believed
+told Letters go to and fro between Tokyo and Chungking
+step jp_out4
+title The south first
+days 90
+text Canton, the Yangtze and the coast: the armies there go on board first. The garrisons round Peiping go last, and their generals have to be told twice.
+takes gold -15
+gives afield called 40 for 720d;favour CN 24 left the south of its country;alarm US -8;alarm GB -8;alarm FR -5;will -4;urge tripartite -12
+told Japan's armies leave southern China
+step jp_out5
+title Peace with Chungking
+days 30
+text Two signatures, on a ship off Hong Kong that belongs to neither. Manchuria is mentioned in a letter beside the treaty, of which each side has its own translation.
+soft
+ask peace CN
+gives alarm US -10;alarm GB -10;gold 30
+told Japan and China make peace
+step jp_out6
+title And with every governor
+days 20
+text Chiang has signed for China. Kwangsi, Shansi, Szechwan and the Communists have armies of their own, and each would like to be asked.
+soft
+ask peace *
+enough 3
+gives will 6;pace JP -10 for 8;firm CN 6
+told The last guns in China fall silent
+
+path jp_north
+title The road to Baikal
+against jp_out jp_washington
+weight 10
+more 12 war:DE-SU,!oilstop
+more 6 losing:SU
+aim Beat the Soviet Union in the Far East before its Far East has become too strong.
+text In 1936 the Red Army has as many divisions on the Amur as the whole of Japan, and tanks for which nobody here has a gun. That was not so five years ago. The Kwantung Army holds that every year makes it worse.
+text There is hardly any oil in Siberia. There is a treaty, or there will be one, and it would be broken.
+wanted General Araki Sadao; the staff of the Kwantung Army; Matsuoka Yosuke for some weeks of the summer of 1941; Berlin.
+source JP_KANTOKUEN; JP_KHALKHIN; memory
+won The Maritime Province is Japanese. Behind it there are nine thousand kilometres of railway.
+fails war:JP-US = Japan is at war with America.
+fails oilstop = There is no oil for a war in the north, and none in it.
+step jp_north1
+title Railways to the Amur
+days 150
+text Eight lines run up to the border and end there, in the middle of a forest. Every one of them has a siding for twelve trains.
+takes gold -20
+gives works SU 500;alarm SU 5;pace SU 3 for 4;urge khasan 5
+told Japan builds railways to the Soviet border
+step jp_north2
+title A word from Berlin
+days 45
+need !pactberlin|war:DE-SU = Berlin has not come to terms with Moscow
+text The secret part of the pact says that neither helps Moscow. It is to say that each helps the other against it. Berlin would sign at once if London were in it too.
+odds 45
+odds +30 war:DE-SU = Germany is fighting the Soviet Union
+odds +15 anticomintern = The first pact holds
+lost Berlin sends a draft in which there are five powers, and Moscow is not among them
+soft
+gives pledge DE 14 SU;word DE 14 SU;alarm GB 4;alarm US 3;alarm SU 6
+told Germany and Japan promise to help each other against the Soviet Union
+step jp_north3
+title Guns against tanks
+days 200
+text The infantry is to stop throwing bottles. It gets a longer gun, late, and an exercise ground on which tanks really come.
+takes dial floor.ships 85% for 6
+gives study antitank1 300;drill 25;alarm SU 2
+told The Kwantung Army trains against tanks
+step jp_north4
+title Seven hundred thousand men
+days 90
+need war:DE-SU|losing:SU = The Soviet Union is bound in the west
+text They travel for exercises, with winter clothing and bridging gear, and may not say in a letter where they are.
+takes gold -35;afield strikes 50 for 360d
+gives call 2;urge hokushin 25;alarm SU 10;alarm US 3
+told Japan doubles its army in Manchuria
+step jp_north5
+act hokushin
+title Over the Amur
+text It is war with a state with which one has signed neutrality, or was about to.
+
+path jp_washington
+title Oil by treaty
+against jp_as_it_was jp_north
+weight 9
+more 14 treatyends,!saigon
+more 10 tripartite,!oilstop
+aim Buy the oil from whoever has it, and pay the price that is asked: to stop marching.
+text Four fifths of the oil is American. Admirals who have been in Washington say that one cannot take from a man what one has to buy from him afterwards. The price is known since 1937: China.
+text One can pay it in instalments. Each of them brings down somebody in Tokyo.
+wanted Admiral Yonai Mitsumasa; Admiral Yamamoto until he was sent to sea; Admiral Nomura; Baron Shidehara; the bankers.
+source JP_YONAI; JP_YAMAMOTO; JP_NOMURA; JP_PEARL
+won Tankers lie at Tokuyama, and the bill lies in the Diet.
+fails war:JP-US = Japan is at war with America.
+fails saigon = Our troops stand in Saigon, and nobody in Washington believes a word any more.
+step jp_washington1
+title An open river
+days 45
+need treatyends|moralembargo = America has begun to keep things back
+text British and American steamers may go up the Yangtze again, past our gunboats, with tickets and a dining-car menu.
+takes will -2
+gives alarm US -8;alarm GB -7;favour US 8 opened the Yangtze again;gold 8
+told Japan opens the Yangtze to foreign ships
+step jp_washington2
+title No pact with Berlin
+days 60
+text If it is signed already it is read as narrowly as lawyers can read. If not, the drafts are sent back to Berlin with thanks.
+odds 50
+odds +15 jp_orders2 = The army can no longer bring down a cabinet by naming nobody
+odds -20 beaten:FR = Germany stands at the Channel, and everybody wants to be its friend
+lost The Minister of War has resigned, and the cabinet with him. The next one would like to think about Berlin again
+soft
+takes will -2;staff 104 for 3
+gives rest tripartite;alarm US -8;alarm GB -6;alarm DE 10;favour US 10 kept out of Berlin's war
+told Japan binds itself to nobody in Europe's war
+step jp_washington3
+title A line in the south
+days 40
+need !saigon = No troops of ours stand in southern Indochina
+text Japan declares that its troops will not go beyond a line which is drawn on a map and handed over. The navy has seen the map only afterwards.
+gives rest saigon;urge tonkin -10;alarm US -9;alarm GB -9;alarm NL -10;favour US 8 drawn a line in the south and kept to it
+told Japan promises Washington not to go south
+step jp_washington4
+title Two divisions a month
+days 90
+text That is how many leave China from now on. An American colonel counts them on the quay at Shanghai, as a private person.
+odds 45
+odds +20 war:JP-CN,said:jpw_tada-1 = Two divisions have gone home already
+odds +10 losing:CN = Nobody can say that they were driven out
+lost Three generals have written to the Throne that this is a retreat. The ships go back empty
+soft
+takes afield called 40 for 720d;will -4
+gives afield strikes 40 for 720d;alarm US -12;alarm GB -5;favour US 14 taken two divisions a month out of China;firm CN -3
+told Japan takes two divisions a month out of China
+step jp_washington5
+title A treaty of trade
+days 60
+text Oil, cotton and scrap for silk and signatures, for three years at a time.
+ask pact US
+gives afield oil 365;gold 90;alarm US -10;will 4;rest pearlharbor
+told Japan and America sign a treaty of trade

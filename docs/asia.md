@@ -5,9 +5,9 @@ Step (d) of the plan of the world (24 December 2026). The land is coming (branch
 ## In six sentences
 
 1. **Two charts lie side by side on one table of map metres**: Europe keeps every number it has, Asia lies `kEast` further east; x says which chart one is on.
-2. **`Ground` holds the squares of both, one after the other**, Europe's first: a square's number stays, `step`, `apart`, `metres`, `cellAt` hide the seam from whoever asks them, and everything that counts `y * w + x` itself is turned to them first.
+2. **`Ground` holds the squares of both in one rectangle**, Europe's rows first and Asia's behind them, with 64 rows of nothing between: a square of Europe keeps its number, everything that counts `y * w + x` goes on being right, and `mapX`, `cellAt`, `metres`, `apart` know which sheet a square lies on (`Ground::sheets`).
 3. **No road for an army leads from chart to chart** but the Trans-Siberian railway and ships: so the two wars touch only through governments, men on a train, and the sea, and a chart where nobody fights sleeps.
-4. **A chart that sleeps costs nothing by the hour**: lists of fronts, of squares that changed hands and of troops by chart take the place of loops over all land; that is the real work.
+4. **A chart that sleeps costs nothing by the hour, because the war does not know its squares**: `Campaign::ground` is Europe's alone, the squares of both lie ready as `Campaign::atlas`, and `Campaign::wake()` goes over to them between two hours, once. Whose the land there is until then: the account (`farHolds`).
 5. **The account of the war becomes its first day**: pieces that lie on the chart give their holder to the squares, `FarHost` its men to the divisions of `units_*`; `farWar` goes on for whatever has no chart yet.
 6. **Every step leaves Europe's war the same to the bit** (`out/same`, `out/hashes`, a saved war of the last release goes on to the same file), and can be joined by itself.
 
@@ -29,7 +29,7 @@ Each row is one hand's, in a tree of its own. A and B are the only ones that tou
 | **A** | **The table and the squares.** `map::Chart` gets its place on the table; `project(lon, lat)` and `unproject(x, y)` find the chart; `Ground` = two rectangles one after the other; `step` across is -1; `apart` between charts is large and not wrong. First, still with one chart: the loops that count for themselves go through `Ground::around(c, r, f)`, in the order they have today | `src/map/world.*`, `src/campaign/{ground,load,campaign}.*`, then the places found by the compiler | nothing | after each file `out/same`, `out/hashes`; at the end `asia.squares` read, a unit set down at Hankow stands there and is saved | 1 to 2 days |
 | **B** | **Sleeping land.** [country][square] (`threat_`, `fear_`, `dread_`, `known`) by chart, made when that country has somebody there; the hourly loops over `landCells` go over lists: fronts, what changed hands, where troops stand. A chart without an enemy in contact wakes once a day | `campaign.hpp`, `front.cpp`, `supply.cpp`, `move.cpp`, `intel.cpp`, `belief.cpp`, `general.cpp`, `states.cpp` | A | the same, and an hour of war in Poland costs no more than before with Asia loaded; memory + 100 MB at most | 2 days |
 | **C** | **To look at**: two `World`s in one picture: tiles, borders, towns, railways, weather of the chart one looks at; the camera changes chart over the globe, never over flat land; what is drawn from the squares (snow, fronts, counters) asks for the chart | `src/render/{terrain,globe,borders}.*`, `src/map/world.*` (with A's hand), `src/app/{main,labels,look}.cpp` | the land; A for the place on the table | pictures at five heights over both; Europe's pictures the same; no more than 0.3 GB on the card while one looks at Europe | 2 days |
-| **D** | **Armies of China and Japan** on the ground: divisions, corps, armies, commanders by place and day out of `units_1936-01-01`, `units_1939-09-01`, `units_later_*`, and what the tables lack (below); equipment and types with their own numbers; Mongolia, the Soviet Far East, Indochina, Hong Kong, Burma, the Philippines, the Indies | `data/world/{units,air_units,division_types,positions}*`, `data/oob`-like tables, `tools/oob/world_check.py` | nothing | the checker; sums against `FarHost` of the same day; read by a second pair of eyes | 2 days, two people side by side |
+| **D** | **Armies of China and Japan** on the ground: divisions, corps, armies, commanders by place and day out of `units_1936-01-01`, `units_1939-09-01`, `units_later_*`, and the tables below; equipment and types with their own numbers; Mongolia, the Soviet Far East, Indochina, Hong Kong, Burma, the Philippines, the Indies | `data/world/{units,air_units,division_types,positions}*`, `data/oob`-like tables, `tools/oob/world_check.py` | nothing | the checker; sums against `FarHost` of the same day; read by a second pair of eyes | 2 days, two people side by side |
 | **E** | **The land for models and shaders**: rice under water by the month, terraces, villages of loess, bamboo; men, guns, tanks and lorries of Japan and China, houses | `docs/map.md` (what the eye misses first), tools/assets, `shaders/{fields,terrain}*` | nothing | pictures | goes on by itself |
 | **F** | **Rules that Europe has not needed**: rain that ends a campaign for months, rivers as roads (Yangtze: gunboats, steamers, the boom at Matang), narrow gauges and none, mules and coolies, malaria, supply out of the country, armies that belong to a governor and are told rather than ordered, partisans behind the front (from `farWar`: `bands`, `hold`) | `src/campaign/{supply,sky,occupied,general}.cpp`, tables | A to run, not to write | short wars of a corps on a made-up ground (`test_desert` as a pattern) | 3 days, after A |
 | **G** | **From the account to the armies**: `farHolds` to squares and back, `FarHost` to divisions; `farWar` passes over pieces on an open chart; a war saved with the account alone opens with the chart (its armies stand where the pieces say) and the other way round | `src/campaign/{afield,load,save}.cpp` | A, D | save, open with and without `asia.map`, the same land in the same hands | 1 day |
@@ -41,28 +41,37 @@ First A and D, C as soon as `asia.map` stands, I and E at any time; then B; then
 ## The seams, exactly
 
 - **Table**: chart k lies at x + k * 32,768 km (a double has a tenth of a millimetre there, `Vec` in metres before the camera is subtracted as today). `map::chartOf(x)` is a division; everything inside a chart stays in its own metres, so that Europe's numbers do not change in their last digit.
-- **Squares**: number = first of the chart + y * w + x. Europe is first with the 977 x 784 it has. `x(c)`, `y(c)` go within the chart. `mapX(c)` gives metres on the table. `name(c)` (the number the dice are asked by) stays Europe's; Asia's begin behind them.
+- **Squares** (done): one rectangle 977 squares wide. Europe has the first 784 rows as before, 64 rows of nothing follow, Asia begins in row 848 with the 977 of its 1,024 columns that hold the most land (4,105 of 480,093 squares of land are lost, all at the rim of the chart). `x(c)`, `y(c)` go within the rectangle, `sheet(c)` says the chart, `mapX(c)` gives metres on the table. `name(c)` (the number the dice are asked by) stays Europe's; Asia's begin behind them.
+- **Whose land** (done): `asia.squares` holds the shares of the globe's areas in every square; `settle()` (beyond.cpp) makes owners of them for the day the war begins, with the pieces that somebody else holds. `landOf(realm)` is the one list from a realm to a nation's number.
 - **Neighbours**: `step` never leads across. Trains do: a way from Omsk to Irkutsk is a line between two stations at the rims (`links` in a small table: Trans-Siberian; days on the way; tons a day). In 1941 eighteen divisions came by it: 14 days, 30 trains a day.
-- **Distance**: `apart` in squares is for neighbours and fronts; across charts it returns `kFar`-like 30,000. Metres across go over the ball (`map::ball`).
+- **Distance**: `apart` in squares is for neighbours and fronts; across charts it returns 30,000 (`kAcross`). Metres across go over the ball (`map::ball`).
 - **Air**: zones by chart; no aircraft flies from one to the other but on a transfer that takes a day.
 - **Weather, soil, light**: by chart, the hour of the sun by longitude (today's clock is Berlin's: dawn in Hunan is at 23 h).
 - **Dates of land**: `asia.vec` has lines with days (the Burma railway from October 1943, the Yellow River's two beds): `World::linesOf` follows the calendar.
 
 ## What sleeps, and what wakes it
 
-A chart is awake while somebody's troops are in contact there, march, or are moved by the player; else once a day at six: rest, supply, new men, what a government sees. In numbers: an hour of the war in Poland takes some 45 ms on one thread; Asia asleep may add 1 ms, Asia at war (180 Chinese divisions, 41 Japanese, a front of 3,500 km of which a tenth is alive) as much as Poland.
+Asleep a chart is not in the war at all: no list by the square is longer for it, so an hour costs what it costs with Europe alone (measured side by side on fpga: 14.4 and 15.1 ms, 16.7 and 18.2 ms). `lay()` has its squares ready, `wake()` takes them in: owners and law of that day, stores of its towns, zones of the air; Europe's war goes on as if nothing had happened (`test_charts DAYS SEED DIR`: two wars side by side, one of them woken half way). Once awake it stays so. A saved war says by its length which of the two it was, and is read by either.
 
-## Tables that are missing for the war in China
+Awake, with nobody there yet, an hour costs twice as much (36 ms for 17): loops over all land. What still has to come down is written in "Row B" below.
 
-| What | State |
-|---|---|
-| Chinese divisions by army and place, July 1937 and September 1939 | the 1939 file has armies, few places; for 1937 there is none: the war may begin there in a world that started in 1936 |
-| Commanders with their qualities | `leaders.tsv` has governments; of generals only names in the files of units |
-| Types: Chinese division of 1935 and of 1938, guerrilla, German-trained; Japanese A, B, C divisions, independent mixed brigades, garrison units; Manchukuo's | numbers for some in `division_types.tsv`, guns and rounds are guesses |
-| Japan's arms by month, China's by the road it came (Hong Kong, Hanoi, Burma, Sinkiang) | sums in `facts` and acts; no table |
-| Rivers for ships by draught and month; dykes | none |
-| Roads of 1937 | none: `hard`, `earth` by squares would come out of `asia.net` and a list of motor roads |
-| Rice and wheat by province and month | people by province are in `pieces.tsv`, harvests nowhere |
+## Tables that were missing for the war in China
+
+All stand in `data/world`; `tools/oob/world_check.py` reads every one. Only the first three rows are read by the program; the rest wait for F and E, and nothing else has to change when they are taken up. What a source does not give and we have put in is marked "ours" and low.
+
+| What | Where | What it rests on, and what is weak |
+|---|---|---|
+| Divisions by army and place, July 1937, September 1939, December 1941 | `units_*`, `fronts_1941.tsv`, `army_sums.tsv` | the sums stand beside those of the books; strengths and most towns of China's and Manchuria's units in 1941 are ours |
+| Commanders with their qualities | `commanders.tsv` | 958 men; verdicts of the courts with their sources |
+| Types and companies of China, Japan, Manchukuo and the rest | `division_types.tsv`, `company_types.tsv` | new rows only at the end |
+| Arms a month, Japan 1931 to 1941; China's arsenals | `arms_made.tsv`, `china_arsenals.tsv` | Japan's index is its own army's, by way of the American Survey; single weapons in single years are shared out by us. China's works about 1935 are known, what they made after the move to Chungking is not |
+| What China got, by which road and when | `china_ways.tsv`, `china_in.tsv`, `china_arms_in.tsv` | the papers of the American government. No count for Hong Kong's first year but one month, for Nanning, for the coast |
+| Rivers for ships by draught and month; booms | `china_rivers.tsv`, `china_rivers_shut.tsv` | one or two depths of each stretch are from the year books, the course over the months is mostly ours; nowhere lower than winter, highest from May to September |
+| Dykes and when they broke | `china_dykes.tsv`, `china_breaches.tsv` | the way of the flood of June 1938 stands at the head of the second. China's own army opened the dyke, against what its government said |
+| Motor roads of July 1937 and those the war added | `china_roads.tsv`, `china_road_sums.tsv` | 71 roads through the towns the lists name, columns of `roads.tsv` with a surface more, `earth`; kilometres and vehicles by province are the Bureau of Roads', tonnes a day are ours |
+| Rice and wheat by province, year and month | `china_harvests.tsv`, `china_harvest_years.tsv`, `china_harvest_months.tsv` | the sums of China, of its interior and of Szechwan are the crop reports'; the split among the other provinces is ours. A field stands under water from the day of planting out until about two weeks before the cutting: that is what E needs |
+
+Still not found: what Chungking's arsenals made by the month from 1938 on, the crop reports' own table by province, rivers and roads outside China (Indochina, Burma, Malaya, the Philippines).
 
 ## What must not happen
 

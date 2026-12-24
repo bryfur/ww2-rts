@@ -17,3 +17,14 @@ year	nations	under	what	number	least	most	source	confidence	note
 1939	China;Shansi and Suiyuan	chn_wa2	divisions	35	70	105	su2024 (table 5, November 1939)	high	With the three divisions of the Eighth Route Army, which are not in ours; 32 in February
 1939	Japan		men	1249000	55	85	su2024 (table 1, after Hara and Yasuoka)	high	The army alone, with its airmen, depots and men at home
 1939	Japan		divisions	41	98	108	su2024 (table 1)	high	Those disbanded that autumn (101st, 106th, 108th, 109th) stand here still, the 24th not yet
+1941	China;Kwangsi;Shansi and Suiyuan;Yunnan;Ningsia;Tsinghai		divisions	316	80	95	chinadef (246 at the front, 70 behind it)	medium	Missing are the provinces' at home, those being raised and some we could not place
+1941	China;Kwangsi;Shansi and Suiyuan;Yunnan;Ningsia;Tsinghai		men	3800000	30	50	chinadef (on paper; many units under strength)	medium	Su's half in the ranks is of 1939; the paper of 1941 had grown faster than the armies
+1941	Japan		divisions	51	100	100	demob52	high	
+1941	Japan		men	1700000	50	80	enwiki: Imperial Japanese Army (1,700,000 in 51 divisions and the rest, 1941)	medium	Ours without staffs, armies' artillery, airmen and depots
+1941	Soviet Union		divisions	28	100	100	bsa41 (24 rifle and motorised divisions, 4 of tanks)	high	Beside them two of cavalry
+1941	Soviet Union		men	1129630	30	50	enwiki: Kantokuen (officers and men of the two fronts, 20 December 1941)	medium	The rest are the artillery, the engineers, the airmen, the services and men called up
+1941	Communist China	ccp_8	men	400000	65	85	enwiki: Eighth Route Army (winter of 1940, by its own count)	low	We take less: 1941 was its worst year
+1941	Communist China	ccp_n4	men	90000	85	110	zhwiki: 新四军 (January 1941, after its new beginning)	medium	
+1941	United States		men	31095	50	75	morton (30 November 1941, 5,609 airmen and 4,268 of the services among them)	high	Without the marines
+1941	United Kingdom;British India;Australia	gbr_mal	men	88600	45	75	enwiki: Malaya Command	high	Ours without the fortress's gunners, the services and the airfields
+1941	Japan		men	2100000	45	65	ussbs64 (table 3, men in the army, 1941)	high	With airmen, depots, schools and men at home. English Wikipedia's 1,700,000 stands in the row above: the army's own number is the better one

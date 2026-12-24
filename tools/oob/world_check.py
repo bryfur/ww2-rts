@@ -243,8 +243,209 @@ def check_forces():
         print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
     check_books(kept)
     check_companies(types)
+    check_commanders()
+    check_journeys()
+    check_made()
+    check_ways()
+    check_rivers()
+    check_motor_roads()
+    check_harvests()
     for y in ("1939", "1941"):
         sides(y)
+
+
+# Rank by rank as commanders.tsv has them; other nations of Asia's table have none yet.
+RANKS = {"China": ["", "Zhongxiao", "Shangxiao", "Shaojiang", "Zhongjiang", "Zhongjiang (brevet Shangjiang)", "Erji Shangjiang", "Yiji Shangjiang", "Teji Shangjiang"],
+         "Japan": ["", "Taisa", "Shosho", "Chujo", "Taisho", "Gensui"]}
+
+
+def check_commanders():
+    """Asia's commanders: everybody the units name has a row, with the posts they give him; and the rules of tools/oob/wip/README.md for what is told of men."""
+    men = table("commanders.tsv")
+    if not men:
+        return
+    where, named = {}, {}
+    for y in ("1937", "1939", "1941"):
+        for r in forces(y):
+            if 60 < float(r["lon"]) < 180 and -13 < float(r["lat"]) < 62 and r["commander"]:
+                where[y, r["id"]] = r["commander"].replace(", adviser", "")
+                named.setdefault((y, r["id"]), r)
+    done = set()
+    if len({r["id"] for r in men}) != len(men):
+        wrong("commanders: an id twice")
+    for r in men:
+        w, posts = "commanders: " + r["id"], [(y, u) for y in ("1937", "1939", "1941") for u in r["posts_" + y].split()]
+        for p in posts:
+            if where.get(p) != r["name"]:
+                wrong(w, "is not at", *p)
+            if p in done:
+                wrong(w, "somebody else has it too:", *p)
+            done.add(p)
+        if not posts or not r["source"]:
+            wrong(w, "no post or no source")
+        for k in ("born", "died"):
+            if r[k] and not re.fullmatch(r"(1[89]|20)\d\d(-\d\d(-\d\d)?)?", r[k]):
+                wrong(w, k, r[k])
+        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"][:4] < max(posts)[0]:
+            wrong(w, "born", r["born"], "died", r["died"], "with a post in", max(posts)[0])
+        ranks = [r[k] for k in ("rank_1937", "rank_1939", "rank_1941", "rank_highest")]
+        ladder = RANKS.get(r["nation"], [""])
+        if any(q not in ladder for q in ranks) or [ladder.index(q) for q in ranks if q] != sorted(ladder.index(q) for q in ranks if q):
+            wrong(w, "ranks", *ranks)
+        if r["war_crimes"] not in ("", "convicted", "acquitted", "charged") or bool(r["war_crimes"]) != ("War crimes: " in r["note"]):
+            wrong(w, "mark and note do not agree:", r["war_crimes"])
+        if r["war_crimes"] and re.search(r"\bmemory\b", r["source"]):
+            wrong(w, "a mark on memory")
+        if r["war_crimes"] and r["confidence"] == "high" and not re.search("generalsdk|lawreports|imtfe", r["source"]):
+            wrong(w, "high on an encyclopaedia alone")
+    for p in sorted(set(where) - done):
+        if where[p] != "Xiang Ying, Chen Yi":
+            wrong("commanders: nobody called", where[p], *p)
+    print(len(men), "commanders of Asia,", sum(bool(r["born"]) for r in men), "with a year of birth,", sum(any(r["rank_" + y] for y in ("1937", "1939", "1941")) for r in men), "with a rank,",
+          sum(bool(r["note"]) for r in men), "with a note;", ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in ("convicted", "acquitted", "charged")))
+
+
+def check_journeys():
+    """No division stands in Asia and arrives in Europe without a row that says how: journeys_1939-09-01.tsv."""
+    here = {r["id"]: r for r in forces("1939")}
+    later = {r["id"]: r for r in table(OOB + "units_later.tsv")}
+    told = table("journeys_1939-09-01.tsv")
+    for r in told:
+        w, a, b = "journeys: " + r["id"], here.get(r["id"]), later.get(r["as"])
+        if not a or not b:
+            wrong(w, "no such row in units_1939-09-01.tsv or in units_later.tsv:", r["id"], r["as"])
+            continue
+        if (r["from_lat"], r["from_lon"]) != (a["lat"], a["lon"]) or (r["to_lat"], r["to_lon"], r["arrives"]) != (b["lat"], b["lon"], b["available"]):
+            wrong(w, "does not go from where the one stands to where and when the other comes")
+        if r["what"] not in ("travels", "two") or not r["source"] or not "1939-09-01" <= r["leaves"] <= r["arrives"]:
+            wrong(w, r["what"], r["leaves"], r["arrives"])
+    for i in sorted(set(here) & set(later) - {r["id"] for r in told}):
+        wrong("units 1939:", i, "comes in units_later.tsv too, and journeys_1939-09-01.tsv says nothing")
+    print(len(told), "divisions of Asia that Europe's tables have later")
+
+
+def check_made():
+    """What Japan and China made in arms: months in order, no period of a series twice, numbers, sources that exist."""
+    rows, keys, last = table("arms_made.tsv"), {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}, {}
+    for r in rows:
+        w, k = f"arms_made {r['line']}: {r['series']}", (r["nation"], r["series"])
+        if not all(re.fullmatch(r"19\d\d-(0[1-9]|1[0-2])", r[c]) for c in ("from", "to")) or r["from"] > r["to"] or not re.fullmatch(r"\d+(\.\d+)?", r["per_month"]):
+            wrong(w, r["from"], r["to"], r["per_month"])
+        if any(a <= r["to"] and r["from"] <= b for a, b in last.get(k, [])):
+            wrong(w, "two rows for one time")
+        last.setdefault(k, []).append((r["from"], r["to"]))
+        said(w, r, keys)
+    for r in table("china_arsenals.tsv"):
+        w = "china_arsenals: " + r["id"]
+        if not (60 < float(r["lon"]) < 180 and -13 < float(r["lat"]) < 62) or not all(r[c].isdigit() for c in ("men", "cartridges", "rifles", "machine_guns", "mortars", "guns")):
+            wrong(w, "place or numbers")
+        said(w, r, keys)
+    if rows:
+        print(len(rows), "rows of arms made,", len(last), "series,", sum(r["confidence"] == "low" for r in rows), "of them low")
+
+
+def check_ways():
+    """The ways into China and what came over them: places on the way, months, nothing arriving over a way that is shut, no month counted twice."""
+    ways, keys, last = {r["id"]: r for r in table("china_ways.tsv")}, {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}, {}
+    for r in ways.values():
+        w = "china_ways: " + r["id"]
+        spots = [tuple(map(float, p.split())) for p in r["points"].split(";")]
+        if len(spots) < 2 or any(not (60 < x < 180 and -13 < y < 62) for x, y in spots) or r["shut"] and r["shut"] < r["opened"]:
+            wrong(w, "places or days")
+        said(w, r, keys)
+    for r in table("china_in.tsv"):
+        w, k = f"china_in {r['line']}: {r['way']}", (r["way"], r["measure"])
+        if r["way"] not in ways or r["measure"] not in ("arrived", "carried", "could", "lies") or not r["tons_month"].isdigit() or r["from"] > r["to"]:
+            wrong(w, "no such way, measure, number or months")
+            continue
+        if r["measure"] == "arrived" and (r["from"] < ways[r["way"]]["opened"][:7] or ways[r["way"]]["shut"] and r["to"] > ways[r["way"]]["shut"][:7]):
+            wrong(w, "arrives over a way that is shut")
+        if any(a <= r["to"] and r["from"] <= b for a, b in last.get(k, [])):
+            wrong(w, "a month twice")
+        last.setdefault(k, []).append((r["from"], r["to"]))
+        said(w, r, keys)
+    for r in table("china_arms_in.tsv"):
+        said(f"china_arms_in {r['line']}", r, keys)
+
+
+def check_rivers():
+    """China's rivers for ships and its dykes: places in Asia, twelve depths, a flood that is not lower than the dry months, days, and that a shut river and a broken dyke are ones the tables know."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    here = lambda t: all(60 < float(p.split()[0]) < 180 and -13 < float(p.split()[1]) < 62 for p in t.split(";"))
+    rivers, dykes = {r["id"]: r for r in table("china_rivers.tsv")}, {r["id"]: r for r in table("china_dykes.tsv")}
+    for r in rivers.values():
+        w, deep = "china_rivers: " + r["id"], [int(x) for x in r["draught_dm"].split()]
+        if len(deep) != 12 or not here(r["points"]) or max(deep[4:9]) < max(deep) or bool(max(deep)) != bool(int(r["ship_t"])):
+            wrong(w, "places, depths or ships")
+        said(w, r, keys)
+    for r in table("china_rivers_shut.tsv"):
+        w = f"china_rivers_shut {r['line']}: {r['river']}"
+        if r["river"] not in rivers or r["to"] and r["to"] < r["from"] or not here(r["lon"] + " " + r["lat"]):
+            wrong(w, "no such river, days or place")
+        said(w, r, keys)
+    for r in dykes.values():
+        if not here(r["points"]):
+            wrong("china_dykes: " + r["id"], "places")
+        said("china_dykes: " + r["id"], r, keys)
+    for r in table("china_breaches.tsv"):
+        w = f"china_breaches {r['line']}: {r['dyke']}"
+        if r["dyke"] not in dykes and r["dyke"] != "hai" or not here(r["lon"] + " " + r["lat"]) or not re.fullmatch(r"19\d\d-\d\d-\d\d", r["day"]):
+            wrong(w, "no such dyke, place or day")
+        said(w, r, keys)
+
+
+def check_motor_roads():
+    """China's motor roads: ids that roads.tsv does not have, places in Asia, words, and the sums by province as the Bureau of Roads printed them."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, known = table("china_roads.tsv"), {r["id"] for r in table("roads.tsv")}
+    for r in rows:
+        w = "china_roads: " + r["id"]
+        spots = [tuple(map(float, p.split())) for p in r["points"].split(";")]
+        if r["id"] in known or len(spots) < 2 or any(not (60 < x < 180 and -13 < y < 62) for x, y in spots) or r["surface"] not in ("metalled", "gravel", "earth", "track", "sand") \
+                or not r["tons_day"].isdigit() or r["opened"] and not re.fullmatch(r"19\d\d(-\d\d)?", r["opened"]):
+            wrong(w, "id, places or words")
+        known.add(r["id"])
+        said(w, r, keys)
+    sums = table("china_road_sums.tsv")
+    if sums and [sum(int(r[c]) for r in sums) for c in ("surfaced_km", "earth_km", "cars", "buses", "lorries", "others")] != [24259, 85490, 25549, 7904, 9147, 2445]:
+        wrong("china_road_sums: not the sums of the book")
+    for r in sums:
+        said("china_road_sums: " + r["province"], r, keys)
+
+
+def check_harvests():
+    """China's rice and wheat: the provinces add up to the sums the books give, the seasons of a crop to the whole, and nothing is cut before it is sown."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, years, seasons = table("china_harvests.tsv"), table("china_harvest_years.tsv"), {}
+    for crop, inland in (("rice", 39456), ("wheat", 8458)):
+        total = sum(int(r["kt"]) for r in years if r["area"] == "all without Manchuria" and r["crop"] == crop)
+        for what, have, want in (("all", sum(int(r[crop + "_kt"]) for r in rows if r["group"] != "Manchuria"), total), ("interior", sum(int(r[crop + "_kt"]) for r in rows if r["group"] == "interior"), inland)):
+            if rows and abs(have - want) > want * 0.001:
+                wrong("china_harvests:", crop, what, have, "and not", want)
+    for r in rows:
+        said("china_harvests: " + r["province"], r, keys)
+    for r in years:
+        said(f"china_harvest_years {r['line']}", r, keys)
+    for r in table("china_harvest_months.tsv"):
+        w, days = f"china_harvest_months {r['line']}: {r['province']} {r['crop']}", [r[c] for c in ("sown", "transplanted", "harvest_from", "harvest_to") if r[c]]
+        if any(not re.fullmatch(r"(0[1-9]|1[0-2])-[0-3]\d", d) for d in days) or (days[1:] if r["season"] == "winter" else days) != sorted(days[1:] if r["season"] == "winter" else days):
+            wrong(w, "days", *days)
+        seasons[r["province"], r["crop"]] = seasons.get((r["province"], r["crop"]), 0) + int(r["share"])
+        said(w, r, keys)
+    for r in rows:
+        for crop in ("rice", "wheat"):
+            if int(r[crop + "_kt"]) >= 100 and seasons.get((r["province"], crop), 0) != 100:
+                wrong("china_harvest_months:", r["province"], crop, "adds up to", seasons.get((r["province"], crop), 0))
+
+
+def said(where, r, keys):
+    """A row's sources are keys of sources.tsv, and what rests on memory or on us alone is not better than low."""
+    ks = [re.split(r"[:( ]", s.strip())[0] for s in r["source"].split(";")]
+    for k in ks:
+        if k not in keys | {"ours", "memory"}:
+            wrong(where, "no such source:", k)
+    if set(ks) <= {"ours", "memory"} and r["confidence"] != "low":
+        wrong(where, "rests on memory or on us alone and is", r["confidence"])
 
 
 def check_companies(types):
@@ -416,8 +617,8 @@ def check_states():
             if i and i != "*" and i not in lands:
                 wrong(where, "no such power:", i)
 
-    def fact(where, text):
-        for w in filter(None, text.split(",")):
+    def fact(where, text):                          # the words of parse() in src/states/load.cpp; a|b: one of them is enough
+        for w in filter(None, re.split("[,|]", text)):          # a|b: one of the two
             w = w.lstrip("!")
             kind, _, of = w.partition(":")
             if not of:
@@ -426,9 +627,16 @@ def check_states():
             elif kind in ("open", "tried", "settled", "held", "fought", "dropped", "march", "demand"):
                 if of not in asked:
                     wrong(where, "no such question:", w)
-            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost"):
+            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost", "short", "bread", "trains", "petrol", "army", "wary", "stands", "within", "anew", "siege"):
                 power(where, *[x for x in of.split("-") if not x.isdigit()])
-            elif kind not in ("from", "season", "short"):
+                if kind in ("lost", "level", "bread", "trains", "petrol", "army") and not re.fullmatch(r"[A-Z]+-\d+", of):
+                    wrong(where, "without a number:", w)
+                if kind == "wary" and not re.fullmatch(r"[A-Z]+-[A-Z]+-\d+", of) or kind in ("word", "stands") and not re.fullmatch(r"[A-Z]+-[A-Z]+", of):
+                    wrong(where, "between whom:", w)
+            elif kind == "since":
+                if of.rpartition("-")[0] not in deeds:
+                    wrong(where, "no such act:", w)
+            elif kind not in ("from", "season", "said"):
                 wrong(where, "a word nobody knows:", w)
     for r in acts:
         w = "acts: " + r["id"]
@@ -442,7 +650,7 @@ def check_states():
             elif q not in asked:
                 wrong(w, "no such question:", q)
         if r["do"] in ("vouch", "join"):
-            power(w, r["about"])
+            power(w, *r["about"].split(","))
         if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["aim"].isdigit():
             wrong(w, r["month"], r["aim"])
     for q in questions.values():

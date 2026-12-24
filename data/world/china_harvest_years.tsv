@@ -1,0 +1,24 @@
+area	crop	year	kt	source	confidence	note
+# Harvests of all China and its parts by year, thousand tonnes. The numbers for 1938 and 1939 are read from a table that stands on its head in the scan and agree with the index beside it. No program reads this yet.
+all without Manchuria	rice	1931-1937	50290	fa44: table 1	high	Mean of a year
+all without Manchuria	wheat	1931-1937	21629	fa44: table 1	high	Mean of a year
+all without Manchuria	barley	1931-1937	7804	fa44: table 1	high	Mean of a year
+all without Manchuria	kaoliang	1931-1937	7032	fa44: table 1	high	Mean of a year
+all without Manchuria	millet	1931-1937	6715	fa44: table 1	high	Mean of a year
+all without Manchuria	maize	1931-1937	6474	fa44: table 1	high	Mean of a year
+all without Manchuria	soya beans	1931-1937	6118	fa44: table 1	high	Mean of a year
+the fifteen interior provinces	rice	1931-1937	36311	chb43: ch. XV, table 11; fa44: table 3	high	Mean of a year. Without glutinous rice
+the fifteen interior provinces	wheat	1931-1937	8458	chb43: ch. XV, table 11; fa44: table 3	high	Mean of a year
+the fifteen interior provinces	rice	1938	37383	chb43: ch. XV, table 11	medium	Without glutinous rice
+the fifteen interior provinces	wheat	1938	10146	chb43: ch. XV, table 11	medium	
+the fifteen interior provinces	rice	1939	38182	chb43: ch. XV, table 11	medium	Without glutinous rice
+the fifteen interior provinces	wheat	1939	9909	chb43: ch. XV, table 11	medium	
+the fifteen interior provinces	rice	1940	30943	chb43: ch. XV, table 11; fa44: table 3	high	Without glutinous rice
+the fifteen interior provinces	wheat	1940	10056	chb43: ch. XV, table 11; fa44: table 3	high	
+the fifteen interior provinces	rice	1941	32176	chb43: ch. XV, table 11; fa44: table 3	high	Without glutinous rice
+the fifteen interior provinces	wheat	1941	8256	chb43: ch. XV, table 11; fa44: table 3	high	
+Manchuria	soya beans	1935	3822	jmyb38: Manchoukuo, agriculture	high	Without Jehol and Hsingan
+Manchuria	kaoliang	1935	3842	jmyb38: Manchoukuo, agriculture	high	Without Jehol and Hsingan
+Manchuria	millet	1935	2395	jmyb38: Manchoukuo, agriculture	high	Without Jehol and Hsingan
+Manchuria	wheat	1935	985	jmyb38: Manchoukuo, agriculture	high	Without Jehol and Hsingan
+Manchuria	rice	1935	422	jmyb38: Manchoukuo, agriculture	high	Without Jehol and Hsingan

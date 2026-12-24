@@ -1,14 +1,17 @@
 // A country at war with itself (split.cpp, levy.cpp, docs/civil-war.md): it splits, both halves have what the tables say, others are neutral, the war is the same out of a file, one is left at the
 // end under the old number; and a country without a table splits by the rule. Some seconds. Needs the map: WW2_DATA.
 //   out/test_split                              the test
-//   out/test_split walk 1936-07-18 60 [seed]    the war of Spain from that day, so many days, a line a week. SPLIT_SAVE=file, SPLIT_LOAD=file: in pieces
+//   out/test_split walk 1936-07-18 60 [seed]    the war of Spain from that day, so many days, a line a week. SPLIT_SAVE=file, SPLIT_LOAD=file: in pieces. MONTH: the books of a month by army; GONE: how each formation ended; HELP: when others began
+//                                               to help; PAPER, with SPLIT_PLAYER=state or other: what lies on the desk of whoever leads that half
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include "chancellery.hpp"
 #include <map>
+#include <set>
 using namespace campaign;
 
 namespace {
@@ -51,8 +54,49 @@ int main(int argc, char** argv) {
         const int until = c.hour / 24 + std::atoi(argv[3]);
         const char* towns[] = {"Madrid", "Barcelona", "València", "Bilbao", "Málaga", "Sevilla", "Zaragoza", "Badajoz", "Toledo", "Oviedo", "San Sebastián", "Teruel", "Santander", "Gijón"};
         size_t heard = c.events.size();
+        // The books of the month, by army: what each lost, which of its formations are no more. Said on the first of the next.
+        struct Month { int64_t lost = 0; int gone = 0, guns = 0; int64_t men = 0; };
+        std::map<std::pair<int, std::string>, Month> month;
+        struct Was { int32_t toll = 0, guns = 0, men = 0; int cut = 0, supply = 0, cohesion = 0, dug = 0, cell = -1; Mission mission = Mission::Hold; };
+        std::vector<Was> then;                                  // of each unit, yesterday
+        auto as = [](const Unit& u) { return Was{u.toll, u.guns, u.men, u.cut, u.supply, u.cohesion, u.dug, u.cell, u.mission}; };
+        for (auto& u : c.units) then.push_back(as(u));
+        int64_t was[2][4] = {};                                 // dead, taken, guns, aircraft on the first of the month
+        auto sum = [&](int k, int64_t (&v)[4]) { const Split& s = c.splits[0]; const Of o = of(c, s.half[k]); const Nation& n = c.nations[s.half[k]]; v[0] = n.dead, v[1] = n.prisoners, v[2] = o.guns + s.chest[k].guns, v[3] = o.planes; };
+        if (!c.splits.empty()) for (int k : {0, 1}) sum(k, was[k]);
+        // Whose papers lie on the desk of whoever leads this half, and how often his armies ask: SPLIT_PLAYER=state or other. Nobody answers.
+        std::set<std::string> laid;
+        const char* const plays = std::getenv("SPLIT_PLAYER");
+        if (plays && !c.splits.empty()) c.player = c.splits[0].half[plays[0] == 'o'], c.cabinets.states.player = c.cabinets.power[c.player], c.splits[0].asked = 1, Campaign::playerDecides = true;
         while (c.hour / 24 < until && seconds() < 115) {
             c.step();
+            if (plays && !c.splits.empty() && c.hour % 24 == 12) for (auto& m : memos(c)) if (laid.insert(m.id).second) printf("  PAPER %s: %s (%zu answers) [%s]\n", dateOf(c.hour / 24).c_str(), m.title.c_str(), m.answers.size(), m.id.c_str());
+            if (!c.splits.empty() && c.hour % 24 == 0) {
+                const Split& s = c.splits[0];
+                then.resize(c.units.size());
+                for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; true) {
+                    const int side = s.side(u.nation);
+                    if (side >= 0) {
+                        Month& m = month[{side, u.hq >= 0 ? c.hqs[size_t(u.hq)].name : "-"}];
+                        m.lost += u.toll >= then[i].toll ? u.toll - then[i].toll : u.toll;
+                        if (u.gone_() && u.state != State::Disbanded && c.hour - u.endHour <= 24 && c.hour > u.endHour) {
+                            const Was& w = then[i];
+                            ++m.gone, m.guns += w.guns, m.men += u.start;
+                            printf("  GONE %s %s %s: %d of %d men, cut %d h, supply %d, cohesion %d, dug %d, %s, at %s, land by right %s\n", dateOf(c.hour / 24).c_str(), side ? "other" : "state", u.name.c_str(), w.men, u.start, w.cut, w.supply, w.cohesion, w.dug, w.mission == Mission::Attack ? "attack" : w.mission == Mission::Hold ? "hold" : "other", w.cell >= 0 ? c.place(w.cell).c_str() : "-", w.cell >= 0 && c.law[size_t(w.cell)] == u.nation ? "own" : "the other's");
+                        }
+                    }
+                    then[i] = as(u);
+                }
+                if (calendar::dateOf(c.hour / 24).day == 1 && s.runs()) for (int k : {0, 1}) {
+                    int64_t now[4];
+                    sum(k, now);
+                    printf("  MONTH to %s, %s: dead and hurt %lld, taken %lld, guns %+lld to %lld, aircraft %+lld to %lld;", dateOf(c.hour / 24).c_str(), k ? "other" : "state", (long long)(now[0] - was[k][0]), (long long)(now[1] - was[k][1]), (long long)(now[2] - was[k][2]), (long long)now[2], (long long)(now[3] - was[k][3]), (long long)now[3]);
+                    for (auto& [who, m] : month) if (who.first == k && (m.lost > 200 || m.gone)) printf(" %s %lld lost, %d gone (%d guns);", who.second.c_str(), (long long)m.lost, m.gone, m.guns);
+                    printf("\n");
+                    for (int j = 0; j < 4; ++j) was[k][j] = now[j];
+                }
+                if (calendar::dateOf(c.hour / 24).day == 1) month.clear();
+            }
             for (; heard < c.events.size(); ++heard) if (auto& e = c.events[heard]; !c.splits.empty() && c.splits[0].side(e.nation) >= 0 && (e.weight >= (std::getenv("SPLIT_ALL") ? 0 : 2) || e.what == Event::TownFalls)) printf("    %s %02d h  %s: %s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, c.nations[e.nation].name.c_str(), e.text.c_str());
             if (c.hour % 24 || c.splits.empty() || ((c.hour / 24 - c.splits[0].since) % 7 && c.hour / 24 != until)) continue;
             const Split& s = c.splits[0];
@@ -63,6 +107,16 @@ int main(int argc, char** argv) {
             printf("\n    ");
             for (auto* t : towns) printf("%s %c  ", t, holds(c, t)[0]);
             printf("\n");
+        }
+        if (const Schism* r = c.splits.empty() ? nullptr : c.rowOf(c.splits[0])) {        // when others began to help, and what of it has come
+            std::set<std::string> said;
+            for (auto& x : r->aid) said.insert(x.act);
+            for (auto& x : r->stream) { said.insert(x.act); if (!x.unless.empty()) said.insert(x.unless); }
+            printf("  HELP");
+            for (auto& act : said) { const int row = c.cabinets.data->row(act), d = row < 0 ? -1 : c.cabinets.states.doneOn(row); printf(" %s %s;", act.c_str(), d < 0 ? "-" : dateOf(d).c_str()); }
+            int here[2] = {}, all[2] = {};
+            for (size_t i = 0; i < r->aid.size(); ++i) ++all[r->aid[i].side], here[r->aid[i].side] += i < c.splits[0].aided.size() && c.splits[0].aided[i] != -1;
+            printf(" units come: state %d of %d, other %d of %d\n", here[0], all[0], here[1], all[1]);
         }
         if (std::getenv("SPLIT_UNITS") && !c.splits.empty()) for (auto& u : c.units) if (c.splits[0].side(u.nation) >= 0 && !u.id.empty() && u.id.starts_with("split:") && (!u.gone_() || std::getenv("SPLIT_GONE"))) {
             static const char* const states_[] = {"mobilising", "ready", "withdrawing", "routed", "away", "train", "ship", "destroyed", "captured", "interned", "disbanded"}, *const missions[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};

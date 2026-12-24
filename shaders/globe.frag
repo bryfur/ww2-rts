@@ -37,9 +37,10 @@ void main() {
     vec3 right = dFdx(vPlace), down = dFdy(vPlace);                 // before anything branches: WebGPU wants it so
     Spot s = spotAt(u, right, down);
     vec2 chart = vChart;
-    float ball = 1.0 - b.n.w, foot = max(b.look.z, 1.0), under = chartShare(s.uv);
-    bool onChart = under > 0.0 && all(lessThan(abs(vChart), vec2(5.0e6)));
-    if (onChart && under * frame.globe.x > 0.996) { outColour = vec4(0.0, 0.0, 0.0, 1.0); return; }     // the chart comes over it
+    float ball = 1.0 - b.n.w, foot = max(b.look.z, 1.0), under = chartShare(s.uv, vChart);
+    bool there = under > 0.0 && all(lessThan(abs(vChart), vec2(5.0e6))), onChart = there;       // onChart: on Europe's, whichever is drawn, for the war there says whose land it is
+    if (frame.sheet.z > 0.5) onChart = europeShare(s.uv) > 0.0, chart = toEurope(u), onChart = onChart && all(lessThan(abs(chart), vec2(5.0e6)));
+    if (there && under * frame.globe.x > 0.996) { outColour = vec4(0.0, 0.0, 0.0, 1.0); return; }     // the chart comes over it
     float foot_ = max(length(right), length(down)) * BALL, thin = min(length(right), length(down)) * BALL;       // metres to a pixel here, along and across the slope
     vec4 g = FAR(farGround, s, b.least.x);
     float km = (FAR(farCoast, s, b.least.y).r * 255.0 - 128.0) * 40.0 / 127.0;
@@ -76,7 +77,7 @@ void main() {
     vec3 nation = vec3(0);
     float owned = 0.0;
     uint own = 0u;                                                  // on the chart: the chart knows, for there the war goes on
-    if (b.look.x > 0.0 && onChart) own = texelFetch(owners, clamp(ivec2((chart - vec2(MAP_ORIGIN)) * 0.001), ivec2(0), ivec2(8191)), 0).r;
+    if (b.look.x > 0.0 && onChart) own = texelFetch(owners, clamp(ivec2((chart - vec2(-4096000.0, -3686400.0)) * 0.001), ivec2(0), ivec2(8191)), 0).r;
     if (own != 0u && own != 255u) nation = srgb(countries.colour[own].rgb), owned = 1.0;
     float front = 0.0;                                              // land that an enemy holds bears his stripes in every light, thinner where no colours are asked for
     if (own != 0u || !onChart) {

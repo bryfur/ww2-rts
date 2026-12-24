@@ -416,6 +416,7 @@ void States::look(int q) {
             continue;
         }
         c.did[p] = does;
+        if (p == player && does >= Fights) continue;            // whether we fight lies on his desk this morning: nobody tells the world before he has signed
         if (!last_.side[p].foes.has(by) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, tell(p));       // who is at war has called up already
     }
 }
@@ -892,6 +893,7 @@ void States::effect(const Effect& e, int by) {
     case E::Raise: act(What::Order, by, -1, -1, 1, "raise:" + e.key); break;
     case E::Landmark: act(What::Order, by, -1, -1, 1, "landmark:" + e.key); break;
     case E::Study: act(What::Order, by, -1, -1, e.value, "study:" + e.key); break;
+    case E::Afield: act(What::Order, by, -1, -1, e.value, "afield:" + e.key, e.quarters ? until : -1); break;       // row: how much, due: until when
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
@@ -932,7 +934,7 @@ void States::matters() {
     if (last_.side[player].beaten) return;
     // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
     bool claims = false;
-    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && c.claimant == player) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours
+    for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.stage >= Talks && c.stage < Fighting && c.claimant == player && !(data->far(player) && data->questions[q].limited == 1 && data->questions[q].form == Question::March)) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours. A hill on a border that some division has taken by itself is no such demand
     for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
     const int since = today - lastAsked_, luck = int(roll(player, 930, lastAsked_) % 100);
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.

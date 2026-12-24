@@ -191,7 +191,7 @@ sov_sd93	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	
 sov_cd15	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	15th Cavalry Division		49.930	116.850	80	1936-01-01	rkka	high	15-я кавалерийская дивизия	Dauriya	
 sov_cd22	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	22nd Cavalry Division		50.600	116.300	70	1936-01-01	rkka	high	22-я (1-я колхозная) кавалерийская дивизия	Khada-Bulak	
 sov_mbz	sov_zab	Soviet Union	brigade	Soviet mechanised brigade, 1936	32nd Mechanised Brigade and others		50.390	116.520	150	1936-01-01	memory,ours	low	механизированные бригады	Borzya	
-sov_sd71	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	71st and 78th Rifle Divisions		55.350	86.090	30	1936-01-01	rkka	high	71-я, 78-я стрелковые дивизии	Kemerovo	Kuznetsk and Tomsk, Siberian District, 1,977 and 1,865 men
+sov_sd71b	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	71st and 78th Rifle Divisions		55.350	86.090	30	1936-01-01	rkka	high	71-я, 78-я стрелковые дивизии	Kemerovo	Kuznetsk and Tomsk, Siberian District, 1,977 and 1,865 men
 sov_sd73	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	73rd and 94th Rifle Divisions		54.990	73.370	36	1936-01-01	rkka	high	73-я, 94-я стрелковые дивизии	Omsk	Omsk and Krasnoyarsk, Siberian District, 1,882 and 2,853 men
 sov_sd68	sov_savo	Soviet Union	division	Soviet mountain division, 1936	68th Mountain Rifle Division		37.230	67.280	40	1936-01-01	rkka	high	68-я горнострелковая дивизия	Termez	3,599 men
 sov_sd83	sov_savo	Soviet Union	division	Soviet mountain division, 1936	83rd Mountain Rifle Division		37.950	58.380	40	1936-01-01	rkka	high	83-я горнострелковая дивизия	Ashkhabad	3,599 men

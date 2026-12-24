@@ -13,6 +13,31 @@ std::vector<uint8_t> readWhole(const std::string& path) {
 }  // namespace map
 
 #ifndef __EMSCRIPTEN__                                  // in a browser: src/web/source.cpp
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <filesystem>
+#include <windows.h>
+
+namespace map {
+namespace {
+struct Mapped : Source {
+    const uint8_t* data = nullptr;
+    ~Mapped() override { if (data) UnmapViewOfFile(data); }
+    bool open(const std::string& path) {
+        const HANDLE f = CreateFileW(std::filesystem::path(path).c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, FILE_FLAG_RANDOM_ACCESS, nullptr);
+        if (f == INVALID_HANDLE_VALUE) return false;
+        LARGE_INTEGER n{};
+        const HANDLE m = GetFileSizeEx(f, &n) && n.QuadPart > 0 ? CreateFileMappingW(f, nullptr, PAGE_READONLY, 0, 0, nullptr) : nullptr;
+        if (m) data = static_cast<const uint8_t*>(MapViewOfFile(m, FILE_MAP_READ, 0, 0, 0)), CloseHandle(m);        // the view keeps both open
+        CloseHandle(f);
+        size_ = data ? uint64_t(n.QuadPart) : 0;
+        return data;
+    }
+    const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>&) const override { return at <= size_ && n <= size_ - at ? data + at : nullptr; }
+};
+}  // namespace
+#else
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -37,6 +62,7 @@ struct Mapped : Source {
     const uint8_t* read(uint64_t at, size_t n, std::vector<uint8_t>&) const override { return at <= size_ && n <= size_ - at ? data + at : nullptr; }
 };
 }  // namespace
+#endif
 
 std::unique_ptr<Source> openSource(const std::string& path) {
     auto m = std::make_unique<Mapped>();

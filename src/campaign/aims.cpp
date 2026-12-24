@@ -270,7 +270,7 @@ std::string Book::how(const Campaign& c, const Aim& a) const {
             double near = 1e18;
             for (auto& u : c.units) if (u.nation == me && u.inField() && u.cell >= 0) near = std::min(near, c.ground->metres(u.cell, t.cell));
             if (c.owner[size_t(t.cell)] == me) one = town + " is ours.";
-            else if (near < 12e3) one = "Our troops stand before " + town + ".";
+            else if (near < 12e3) one = "Our troops are just outside " + town + ".";
             else if (near < 1e17) one = "Our nearest troops are " + many(int64_t(std::lround(near / 1e4)) * 10) + " km from " + town + ".";
         } else if (t.kind == Test::On) { const int n = count(c, t, a); one = "We have " + (n ? divisions(n) : std::string("no divisions")) + (c.nations[size_t(t.b)].name == "Germany" ? std::string(" on German soil.") : " in " + c.nations[size_t(t.b)].name + "."); }
         else if (t.kind == Test::Works) one = holds(c, t, a) ? "We hold part of the enemy's fortified line." : "We have not broken into the enemy's fortified line.";
@@ -285,7 +285,7 @@ std::string Book::how(const Campaign& c, const Aim& a) const {
                 gone += u.gone_(), held += !u.gone_() && u.cut > 0 && std::any_of(seen.begin(), seen.end(), [&](auto& q) { return q.unit == i && !q.peacetime && c.hour - q.hour <= 2 * kDay; });
             one = gone + held ? (gone ? big(divisions(gone)) + " out of the fight" + (held ? ", " + divisions(held) + " reported cut off." : std::string(".")) : big(divisions(held)) + " reported cut off.") : "None of its divisions is reported cut off.";
         }
-        else if (t.kind == Test::Towns) one = "We have not lost one yet.";
+        else if (t.kind == Test::Towns) one = "We have not lost one so far.";
         else if (t.kind == Test::Gone) { int n = 0; for (int32_t i : a.units) n += c.units[size_t(i)].gone_(); one = n ? big(divisions(n)) + " of " + divisions(int(a.units.size())).substr(0, divisions(int(a.units.size())).find(' ')) + (n == 1 ? " is" : " are") + " out of the fight." : "None of them is out of the fight."; }
         else if (t.kind == Test::Supplied) { int n = 0; for (int32_t i : a.units) n += !c.units[size_t(i)].gone_() && c.units[size_t(i)].cut > 0; one = big(divisions(n)) + (n == 1 ? " is" : " are") + " still cut off."; }
         else if (t.kind == Test::Fallen) one = c.nations[size_t(t.a)].name + " is still fighting.";
@@ -300,7 +300,7 @@ std::string Book::verdict(const Campaign& c, const Aim& a) const {
     std::string s = a.state == Aim::Reached ? r.won : a.state == Aim::Missed ? r.missed : "Given up on {day}.";
     s = filled(filled(s, "{west}", big(divisions(a.west))), "{works}", a.works ? "we held part of the German line" : "we had not broken into the German line");
     s = filled(s, "{day}", dated(std::max(0, a.by && a.over >= a.by ? a.by - 1 : a.over)));       // the last hour that counted, not the one after it
-    if (a.state != Aim::Runs) s += " " + (a.dead > 0 ? many(a.dead) + " of our men killed, wounded or missing since you took it on" : std::string("We have lost no men since you took it on")) + (a.prisoners > 0 ? ", and " + many(a.prisoners) + " taken prisoner." : ".");
+    if (a.state != Aim::Runs) s += " " + (a.dead > 0 ? many(a.dead) + " of our men killed, wounded or missing since you set this objective" : std::string("We have lost no men since you set it")) + (a.prisoners > 0 ? ", and " + many(a.prisoners) + " taken prisoner." : ".");
     return s;
 }
 

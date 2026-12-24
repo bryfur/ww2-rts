@@ -34,7 +34,7 @@ wait 0.4
 shot ownpeace3
 clear
 key Return
-expect grouped: .* is formed of [0-9]+ divisions
+expect grouped: .* has been formed with [0-9]+ divisions
 wait 0.5
 shot ownpeace4
 look 6.6:48.9 620000

@@ -51,6 +51,11 @@ int main() {
     // Reasons that the program joins (src/states/phrase.hpp).
     check(phrase::reasons({"it gave Poland its word", "it no longer trusts Germany"}) == "it gave Poland its word and no longer trusts Germany" && phrase::reasons({"its generals think Germany too strong", "it is held back by another war"}) == "its generals think Germany too strong, and it is held back by another war", "two reasons in one breath");
     check(phrase::theirs("it gave Poland its word") == "they gave Poland their word" && phrase::theirs("its friends are pressing it to give way") == "their friends are pressing them to give way" && phrase::plural(" is manning its border") == " are manning their borders", "what one does, said of several");
+    // The country he leads is "we": what it does, why, and what a table says of it.
+    check(phrase::ours(" drops its claim for now: ") == " drop our claim for now: " && phrase::ours(" marches into ") == " march into " && phrase::ours(" has not made up its mind") == " have not made up our mind" && phrase::verb(" refuses to grant terms") == " refuse to grant terms", "what we do");
+    check(phrase::our("it gave Poland its word") == "we gave Poland our word" && phrase::our("its friends are pressing it to give way") == "our friends are pressing us to give way" && phrase::our("it has the word of its friends") == "we have the word of our friends", "why we do it");
+    check(phrase::toUs("Britain guarantees Poland", "Britain") == "We guarantee Poland" && phrase::toUs("France and Britain promise to defend each other", "Britain") == "We and France promise to defend each other" && phrase::toUs("France and Britain promise to defend each other", "France") == "We and Britain promise to defend each other"
+        && phrase::toUs("Italy declares war on France and Britain", "France") == "Italy declares war on us and Britain" && phrase::toUs("Germany's army", "Germany") == "Germany's army", "a table read by the country it names");
     check(shares("Done on 16 April 1936.") == "Done on 16 April 1936.", "nothing to say shorter");
     printf("%s\n", failures ? "FAILED" : "all right");
     return failures != 0;

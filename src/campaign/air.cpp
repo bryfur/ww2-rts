@@ -114,7 +114,7 @@ void Campaign::bases() {
         if (lost) {
             const int stay = std::min<int>(w.planes, (w.planes - w.ready) + w.ready / 10);
             nations[w.nation].planesLost += stay, w.planes = int16_t(w.planes - stay), w.ready = std::min(w.ready, w.planes);
-            say(Event::FallsBack, w.nation, w.cell, 0, w.name + " loses its field").other = 0;
+            say(Event::FallsBack, w.nation, w.cell, 0, w.name + " loses its airfield").other = 0;
         }
         if (to < 0) { nations[w.nation].planesLost += w.planes, w.planes = w.ready = 0; continue; }       // nowhere to go
         full[size_t(w.cell)] -= w.planes, full[size_t(to)] += w.planes, w.cell = to;
@@ -262,7 +262,7 @@ void Campaign::air() {
             for (auto& q : g.cities) if (zoneOf(q.cell) == w.zone && g.rail[size_t(q.cell)] && enemies(w.nation, owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100) if (best < 0 || trains[size_t(q.cell)] > trains[size_t(best)]) best = q.cell;
             if (best >= 0 && unit(int(i), 23) < 0.02f * f * free) {
                 track[size_t(best)] = uint8_t(30 + int(40 * unit(int(i), 24))), ++w.today.cuts;
-                say(Event::Raid, w.nation, best, 0, w.name + " puts the junction at " + place(best) + " out of use").other = owner[size_t(best)];
+                say(Event::Raid, w.nation, best, 0, w.name + " knocks out the railway junction at " + place(best)).other = owner[size_t(best)];
             }
         }
         if (w.sortie == Sortie::Airfields) for (size_t j = 0; j < wings.size(); ++j) if (Wing& o = wings[j]; o.planes > 0 && zoneOf(o.cell) == w.zone && enemies(w.nation, o.nation)) {
@@ -277,7 +277,7 @@ void Campaign::air() {
         w.today.flown += w.ready, w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
     }
-    for (int c : g.landCells) if (burnt[size_t(c)] > 5) say(Event::Raid, owner[size_t(c)], c, burnt[size_t(c)] > 20 ? 1 : 0, std::to_string(burnt[size_t(c)]) + " aircraft are destroyed on the field at " + place(c));
+    for (int c : g.landCells) if (burnt[size_t(c)] > 5) say(Event::Raid, owner[size_t(c)], c, burnt[size_t(c)] > 20 ? 1 : 0, std::to_string(burnt[size_t(c)]) + " aircraft are destroyed on the ground at " + place(c));
 
     // Transport aircraft bring to those who have run dry, spearheads and pockets, what they lack most. A third of their crews fly on a bad day.
     for (size_t i = 0; i < wings.size(); ++i) {

@@ -264,7 +264,7 @@ void Campaign::account(Country& home) {
         // What becomes of the divisions given up in history is written in the changes: they go on their day, not before.
         const bool leaves = [&] { for (size_t i = 0; i < changes.size(); ++i) if (changes[i].id == u.id && changes[i].what >= Change::Into && changes[i].what != Change::Furlough && (i >= changed.size() || !changed[i])) return true; return false; }();
         if (quiet && !leaves && u.formation >= 0 && e.formations()[size_t(u.formation)].stage == Formation::Gone) {
-            say(Event::Done, u.nation, u.cell, 1, u.name + " is broken up; its men and weapons go to other divisions", true).unit = int(&u - units.data());
+            say(Event::Done, u.nation, u.cell, 1, u.name + " has been broken up; its men and weapons go to other divisions", true).unit = int(&u - units.data());
             u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour, u.formation = -1;
             put(int(&u - units.data()), -1);
             u.state = State::Disbanded, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;
@@ -294,7 +294,7 @@ void Campaign::account(Country& home) {
             asked += c.office[o].asks;
             if (o <= nation::OfRailway && c.office[o].without.rfind("Fewer", 0) == 0 && (worst < 0 || c.office[o].gets * c.office[worst].asks < c.office[worst].gets * c.office[o].asks)) worst = o;
         }
-        say(Event::Note, home.nation, -1, 1, "Steel for the quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month asked, " + nation::kilotonnes(c.steel) + " to be had." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " The page Allotment of the war economy (E) has the rest", true);
+        say(Event::Note, home.nation, -1, 1, "Steel for the coming quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month requested, " + nation::kilotonnes(c.steel) + " available." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " Economy, Allotment has the details", true);
     }
     // The record of a month that is over is on the economy's sheet; the diary says so.
     if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, [&] { for (auto* f : nation::record(data, m)) if (f->own) return "What " + data.names.land + " did in "; return std::string("What was done in "); }() + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);
@@ -366,7 +366,7 @@ Reply Campaign::rest(int i) {
     books(u.nation)->economy.refit(u.formation, part(u.men, u.start), part(u.guns, t.guns), part(u.tanks + u.broken, t.tanks));
     u.next = u.assault = -1, u.gone = 0, u.path.clear(), u.nextTarget = -1, u.target = u.cell, u.mission = Mission::Stand;
     u.state = State::Mobilising, u.ready = hour + r.march;
-    say(Event::Note, u.nation, u.cell, 0, u.name + " is out of the line and is made up again", true).unit = i;
+    say(Event::Note, u.nation, u.cell, 0, u.name + " has left the line and is taking in replacements", true).unit = i;
     return r;
 }
 
@@ -377,7 +377,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     auto fits = [&](const Unit& u) { auto& k = home.kinds[size_t(u.type)]; return u.nation == home.nation && std::find(k.begin(), k.end(), f.type) != k.end(); };
     auto report = [&](int i) {
         const Unit& u = units[size_t(i)];
-        say(Event::Arrives, home.nation, u.cell, 1, u.name + " is ready for the field" + (quality < 800 ? ", weak in weapons or training" : ""), true).unit = i;
+        say(Event::Arrives, home.nation, u.cell, 1, u.name + " is ready for action" + (quality < 800 ? ", but short of weapons or training" : ""), true).unit = i;
     };
     for (auto& u : units) if (u.nation == home.nation && u.formation == formation) {       // rebuilt at home, or a division turned into another kind; every country counts its own from 0
         const Work* his = home.economy.workOf(formation);
@@ -386,7 +386,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
             const std::string was = u.name;
             for (size_t i = 0; i < types.size(); ++i) if (types[i].nation == u.nation && types[i].own < 0 && std::find(home.kinds[i].begin(), home.kinds[i].end(), f.type) != home.kinds[i].end()) { u.type = int16_t(i); break; }
             u.name = nation::unitName(*home.files->data, *his);
-            say(Event::Done, u.nation, u.cell, 1, was + " is the " + u.name + " now", true).unit = int(&u - units.data());
+            say(Event::Done, u.nation, u.cell, 1, was + " is now the " + u.name, true).unit = int(&u - units.data());
         }
         if (!fits(u)) return true;                              // it still bears its old name: the change of name brings the rest
         const int32_t old = u.men, before = u.start;
@@ -442,7 +442,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
     nations[u.nation].start += u.start;
     // The brigades it is made of are no more: the cavalry of 1936 becomes the light divisions.
     if (known) for (auto& id : known->made) for (size_t i = 0; i < units.size(); ++i) if (Unit& o = units[i]; o.id == id && !o.gone_() && o.nation == u.nation && o.formation < 0) {
-        say(Event::Done, o.nation, o.cell, 1, "The " + u.name + " is formed out of: " + o.name, true).unit = int(i);
+        say(Event::Done, o.nation, o.cell, 1, "The " + u.name + " has been formed from the " + o.name, true).unit = int(i);
         nations[o.nation].start -= o.start, o.men = 0, o.tanks = o.broken = o.guns = 0, o.endCell = o.cell, o.endHour = hour;
         put(int(i), -1);
         o.state = State::Disbanded, o.next = o.assault = -1, o.path.clear(), o.train = Rail::None;
@@ -568,7 +568,7 @@ void Campaign::inherit() {
         equip(home, u, f);
         u.state = f.stage == Formation::Field ? State::Ready : State::Mobilising, u.ready = f.stage == Formation::Field ? hour : hour + 24 * 365;
         joined[size_t(i)] = 1, nations[u.nation].start += u.start, home.countedGuns += u.guns;
-        const std::string news = u.name + " is formed from a light division";
+        const std::string news = u.name + " has been formed from a light division";
         enlist(std::move(u));
         say(Event::Done, home.nation, cell, 1, news, true).unit = int(units.size()) - 1;
     }

@@ -311,7 +311,7 @@ int Campaign::carry(uint8_t n, bool broken, bool every, std::vector<Counsel::Nam
         sent += went;
         if (named) named->push_back({m.who.hq, m.to, {m.who.units.begin(), m.who.units.end()}});
         const bool near = at_.find(' ') == std::string::npos;
-        if (broken) say(Event::Note, n, m.who.cell, 1, who + " is sent " + (near ? "to " : "to the country ") + at_ + ", where nobody stands in the enemy's way", true);
+        if (broken) say(Event::Note, n, m.who.cell, 1, who + " is sent " + (near ? "to " : "to the country ") + at_ + ", where the way is open to the enemy", true);
         else say(Event::Note, n, m.who.cell, 0, who + " goes by rail to the border " + (near ? "at " : "") + at_, true);
     }
     return sent;
@@ -392,7 +392,7 @@ void Campaign::counsels(bool broken) {
     const std::string at_ = (place(first).find(' ') == std::string::npos ? "at " : "") + place(first), many = std::to_string(n) + (n == 1 ? " division" : " divisions"), field = stand ? std::to_string(stand) + (stand == 1 ? " field division" : " field divisions") : std::string("no field division");
     const std::string whence = most >= 0 ? (from == n ? ", from " : ", most from ") + hqs[size_t(most)].name : "";
     counsel = {hour, first, hour, -1, broken, std::move(moves)};
-    say(Event::Line, player, first, 2, broken ? "The General Staff: the enemy has broken through " + at_ + ". " + std::string(1, char(std::toupper(field[0]))) + field.substr(1) + (stand == 1 || !stand ? " stands" : " stand") + " in his way. " + many + " could go " + (places.size() > 1 ? "there and to other places on his way" : "there") + " by rail" + whence + "."
+    say(Event::Line, player, first, 2, broken ? "The General Staff: the enemy has broken through " + at_ + ". " + std::string(1, char(std::toupper(field[0]))) + field.substr(1) + (stand == 1 || !stand ? " stands" : " stand") + " in its way. " + many + " could go " + (places.size() > 1 ? "there and to other places in its path" : "there") + " by rail" + whence + "."
         : "The General Staff: our border is thinly held " + at_ + ", with " + field + " on 90 km. " + many + " could go " + (places.size() > 1 ? "there and to other thin places" : "there") + " by rail, some each day" + whence + ".", true);
 }
 }  // namespace campaign

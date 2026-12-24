@@ -16,7 +16,7 @@ clear
 shot decided1
 pace 300
 meet @lead:good
-expect lead: so far\. (They gave up their line|We gave up our line|The place is|.* has taken the place|We stand on the place|The day is over).*of ours are lost, about .* of theirs\..*
+expect lead: so far\. (The enemy gave up its line|We gave up our line|The objective is|The position is|.* has taken its objective|We are on the objective|The day is over).*So far we have lost .*, and the enemy about .*\..*
 wait 1
 shot decided2
 click @lead:good

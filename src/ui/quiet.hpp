@@ -13,11 +13,11 @@ namespace ui {
 // What has happened, for the table in slips.hpp. Of what patrols and raids bring home (src/campaign/quiet.cpp) by its words.
 inline Matter fromTheLine(const std::string& t) {
     auto has = [&](const char* w) { return t.find(w) != std::string::npos; };
-    if (has("many of them have come up opposite") || has("An attack may come") || has("They expect to attack")) return Matter::Gathering;
-    if (t.starts_with("A raid on the ") || t.starts_with("They came over by night")) return Matter::Raid;
-    if (has(": a thin place in their line")) return Matter::ThinPlace;
-    if (has(" is no longer in its place")) return Matter::PatrolNews;
-    if (has("nobody has told it what to do") || has("have had enough of the line") || has("are tired of the work") || has("there is no more to be had from what it does")) return Matter::QuietFront;       // an army asks what to do
+    if (has("the enemy is gathering opposite us") || has("An attack may come") || has("They expect to attack")) return Matter::Gathering;
+    if (t.starts_with("A raid on the ") || t.starts_with("An enemy raid by night")) return Matter::Raid;
+    if (has(": a weak spot in the enemy line")) return Matter::ThinPlace;
+    if (has(" has left its position ")) return Matter::PatrolNews;
+    if (has("What should it do?") || has("have been in the line too long") || has("are tired of the work") || has("it has nothing more to gain from what it is doing")) return Matter::QuietFront;       // an army asks what to do
     return Matter::OwnRaid;
 }
 // An army of his that asks: an attack he has drawn (it has a phase) and a course of its staff are not the same.
@@ -32,7 +32,7 @@ inline Matter matterOf(const campaign::Hq& q) {
 inline Matter matterOf(const campaign::Campaign& c, const campaign::Event& e) {
     if (e.what == campaign::Event::Asks && c.waits && e.hq >= 0) return matterOf(c.hqs[size_t(e.hq)]);
     if (e.what == campaign::Event::Line) return fromTheLine(e.text);
-    if (e.what == campaign::Event::Front) return e.text.find(" shut in ") != std::string::npos ? Matter::ShutIn : e.text.starts_with("There is no front any more") ? Matter::FrontGone : Matter::FrontThin;
+    if (e.what == campaign::Event::Front) return e.text.find(" are surrounded ") != std::string::npos ? Matter::ShutIn : e.text.find(" no front any more and halt") != std::string::npos ? Matter::FrontGone : Matter::FrontThin;
     return Matter::kAll;
 }
 

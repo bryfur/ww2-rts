@@ -154,11 +154,11 @@ void Campaign::resolved() {
         const bool stops = n == player || nations[n].fallen || !war(n) || (r.foe && (nations[r.foe].fallen || !enemies(n, r.foe)));
         if (r.begun < 0 && !stops && r.row < 0) {               // an attack of offensive.cpp: over a border or a front they share
             const bool lost = invaded(n, r.foe);
-            if (lost || waitedLong(r)) { const Resolve was = r; resolves.erase(resolves.begin() + long(k)), calledOff(was, lost ? "somebody else stands on its land" : "we did not go with it"); continue; }
+            if (lost || waitedLong(r)) { const Resolve was = r; resolves.erase(resolves.begin() + long(k)), calledOff(was, lost ? "it is being invaded itself" : "we did not join it"); continue; }
             if (goesNow(r)) {
                 r.begun = hour;
                 const bool ours = player && (friends(player, n) || enemies(player, n));
-                say(Event::Note, n, r.place, ours ? 3 : 2, nations[n].name + " goes over to the attack " + beside(r.place)).other = r.foe;
+                say(Event::Note, n, r.place, ours ? 3 : 2, nations[n].name + " begins an offensive " + beside(r.place)).other = r.foe;
                 release(Resolve(r));
             }
             ++k;
@@ -178,7 +178,7 @@ void Campaign::resolved() {
             if (r.foe) for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && opposite(int(h), r.foe) >= kJoins) {
                 setsOut(int(h), r, -1);
                 for (auto& e : deployments) if (e.nation == n) for (size_t x = e.hqs.size(); x-- > 0;) if (e.hqs[x] == int32_t(h)) e.hqs.erase(e.hqs.begin() + long(x)), e.place.erase(e.place.begin() + long(x));
-                say(Event::Note, n, hqs[h].cell, 1, hqs[h].name + " goes over to the attack as well", true).hq = int32_t(h);
+                say(Event::Note, n, hqs[h].cell, 1, hqs[h].name + " joins the offensive", true).hq = int32_t(h);
             }
             if (r.foe) {                                        // it is over when nobody attacks there any more: then the staff may think of another
                 done = hour > r.begun + (r.row < 0 ? 5 : 30) * 24 && !attacking(n, r.foe);
@@ -190,7 +190,7 @@ void Campaign::resolved() {
                     r.rests = !r.rests;
                     int32_t at_ = -1;
                     for (Hq& q : hqs) if (q.nation == n && q.only == r.against && !q.held) q.stance = r.rests ? Stance::Hold : Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = r.rests ? Hq::Line : Hq::None, q.objective = -1, q.options.clear(), q.until = hour, at_ = q.level == 2 ? q.cell : at_;
-                    if (at_ >= 0) say(Event::Note, n, at_, 2, nations[n].name + (r.rests ? " stops its attack: the enemy is too strong" : " goes over to the attack again"));
+                    if (at_ >= 0) say(Event::Note, n, at_, 2, nations[n].name + (r.rests ? " halts its offensive: the enemy is too strong" : " resumes its offensive"));
                 }
             }
         }
@@ -287,7 +287,7 @@ bool Campaign::gather(const Resolve& r) {
     std::erase_if(deployments, [](const Deployment& e) { return e.hqs.empty(); });
     for (int32_t h : pool) for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held)
         q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour;
-    for (size_t k = 0; k < all.hqs.size(); ++k) if (faces[k]) say(Event::Note, n, hqs[size_t(all.hqs[k])].cell, 1, hqs[size_t(all.hqs[k])].name + " goes by rail to the border of " + nations[faces[k]].name, true).hq = all.hqs[k];
+    for (size_t k = 0; k < all.hqs.size(); ++k) if (faces[k]) say(Event::Note, n, hqs[size_t(all.hqs[k])].cell, 1, hqs[size_t(all.hqs[k])].name + " moves by rail to the border with " + nations[faces[k]].name, true).hq = all.hqs[k];
     deployments.push_back(std::move(d));
     if (!guard.hqs.empty()) deployments.push_back(std::move(guard));
     return true;

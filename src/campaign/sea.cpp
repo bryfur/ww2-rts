@@ -182,7 +182,7 @@ bool Campaign::lift(int i, int cell, navy::Lift& l, std::string& no) const {
     const uint8_t there = owner[size_t(cell)];
     l.nation = u.nation, l.cargo = i, l.name = u.name, l.men = u.men, l.tanks = u.tanks, l.from = {int32_t(ground->mapX(u.cell)), int32_t(ground->mapY(u.cell))}, l.to = {int32_t(ground->mapX(cell)), int32_t(ground->mapY(cell))};
     if (passes(u.nation, there)) return true;
-    if (!enemies(u.nation, there)) return say("that is neutral ground");
+    if (!enemies(u.nation, there)) return say("that is neutral territory");
     l.shore = true;                                             // whether somebody holds it he asks when the navies are asked: by what is known of it
     return true;
 }
@@ -198,7 +198,7 @@ navy::Navy::Passage_ Campaign::askVoyage(int i, int cell, navy::Shore& v, const 
     if (!lift(i, cell, l, r.no)) return r;
     l.careful = careful;
     // Not where an enemy is known to stand; for a held shore there is no rule yet. Whoever stands there unseen is met there.
-    if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) return r.no = "the shore is held", r;
+    if (l.shore && v.coast(l.nation, l.to, false) == navy::Shore::Held) return r.no = "the enemy holds the shore", r;
     r = sea.considerVoyage(l, v, like);
     if (r.ok) { const int more = toQuay(*ground, units[size_t(i)].cell, sea.book->ports[size_t(r.from)].at); r.sails += more, r.lands += more; }
     return r;
@@ -293,7 +293,7 @@ void Campaign::lostAtSea(int i, int dead, int taken) {
     dead = std::min(dead, u.men), taken = std::min(taken, u.men - dead);
     const int saved = u.men - dead - taken, on = rally(u, saved);
     n.dead += dead, n.prisoners += taken, n.scattered += saved - on, n.tanksLost += u.tanks + u.broken;
-    say(Event::Lost, u.nation, -1, types[size_t(u.type)].men >= 9000 ? 2 : 1, u.name + " no longer exists: " + std::to_string(dead) + " men drowned or killed, " + std::to_string(taken) + " taken, " + std::to_string(saved) + " picked up").unit = i;
+    say(Event::Lost, u.nation, -1, types[size_t(u.type)].men >= 9000 ? 2 : 1, u.name + " is lost: " + std::to_string(dead) + " men drowned or killed, " + std::to_string(taken) + " taken prisoner, " + std::to_string(saved) + " rescued").unit = i;
     u.toll += u.lost + u.men;
     u.lost = u.men, u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour;
     put(i, -1), u.state = State::Destroyed, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;

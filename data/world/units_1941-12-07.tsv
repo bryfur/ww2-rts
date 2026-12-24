@@ -635,19 +635,19 @@ sov_sdspa	sov_oka1	Soviet Union	division	Soviet rifle division, 1941	Spassk Rifl
 sov_cd8	sov_oka1	Soviet Union	division	Soviet cavalry division	8th Cavalry Division		43.805	131.957	85	1941-12-07	bsa41; ours (place)	low	8-я кавалерийская дивизия	Voroshilov		Ussuriysk
 sov_td2	sov_oka1	Soviet Union	division	Soviet tank division, 1941	2nd (Ussuri) Tank Division		43.805	131.957	60	1941-12-07	bsa41; ours (place)	low	2-я (Уссурийская) танковая дивизия	Voroshilov		Ussuriysk
 sov_tb1a	sov_oka1	Soviet Union	brigade	Soviet tank brigade, Far East 1941	75th and 77th Tank Brigades		44.590	132.790	200	1941-12-07	bsa41; ours (place)	low	75-я и 77-я танковые бригады	Spassk-Dalny		Spassk-Dal'niy
-sov_ur1a	sov_oka1	Soviet Union	brigade	Soviet fortified region, 1941	105th and 112th Fortified Regions		44.410	131.380	200	1941-12-07	bsa41; ours (place)	low	105-й и 112-й укреплённые районы	Grodekovo		Pogranichny
+sov_ur1a	sov_oka1	Soviet Union	brigade	Soviet region of works, 1941	105th and 112th Fortified Regions		44.410	131.380	200	1941-12-07	bsa41; ours (place)	low	105-й и 112-й укреплённые районы	Grodekovo		Pogranichny
 sov_oka2	sov_dvf	Soviet Union	army		2nd Red Banner Army	Makar Teryokhin	50.920	128.470			bsa41; ruwiki: 2-я Краснознамённая армия; ours (place)	medium	2-я Краснознамённая армия	Kuibyshevka	The Amur by Blagoveshchensk	Belogorsk
 sov_sd3	sov_oka2	Soviet Union	division	Soviet rifle division, 1941	3rd Rifle Division		51.380	128.130	85	1941-12-07	bsa41; ours (place)	low	3-я стрелковая дивизия	Svobodny		
 sov_sd12	sov_oka2	Soviet Union	division	Soviet rifle division, 1941	12th Rifle Division		50.280	127.530	85	1941-12-07	bsa41; rkka	high	12-я стрелковая дивизия	Blagoveshchensk		
 sov_sd204	sov_oka2	Soviet Union	division	Soviet rifle division, 1941	204th Rifle Division		50.920	128.470	70	1941-12-07	bsa41; ours (place)	low	204-я стрелковая дивизия	Kuibyshevka		Belogorsk
 sov_sb2a	sov_oka2	Soviet Union	brigade	Soviet rifle brigade, 1941	1st and 2nd Rifle Brigades of the 101st Region		50.280	127.530	200	1941-12-07	bsa41; ours (place)	low	1-я и 2-я стрелковые бригады	Blagoveshchensk		
 sov_tb2a	sov_oka2	Soviet Union	brigade	Soviet tank brigade, Far East 1941	73rd and 74th Tank Brigades		50.920	128.470	200	1941-12-07	bsa41; ours (place)	low	73-я и 74-я танковые бригады	Kuibyshevka		Belogorsk
-sov_ur2a	sov_oka2	Soviet Union	brigade	Soviet fortified region, 1941	101st and Ust-Bureya Fortified Regions		50.280	127.530	200	1941-12-07	bsa41; ours (place)	low	101-й и Усть-Бурейский укреплённые районы	Blagoveshchensk		
+sov_ur2a	sov_oka2	Soviet Union	brigade	Soviet region of works, 1941	101st and Ust-Bureya Fortified Regions		50.280	127.530	200	1941-12-07	bsa41; ours (place)	low	101-й и Усть-Бурейский укреплённые районы	Blagoveshchensk		
 sov_a15	sov_dvf	Soviet Union	army		15th Army		48.790	132.920			bsa41	high	15-я армия	Birobidzhan	The Amur between the Bureya and the Ussuri	
 sov_sd34	sov_a15	Soviet Union	division	Soviet rifle division, 1941	34th Rifle Division		48.120	132.470	85	1941-12-07	bsa41; rkka	high	34-я стрелковая дивизия	Babstovo		Babstovo
 sov_td1	sov_a15	Soviet Union	division	Soviet tank division, 1941	1st (Amur) Tank Division		48.790	132.920	60	1941-12-07	bsa41; ours (place)	low	1-я (Амурская) танковая дивизия	Birobidzhan		
 sov_sb15	sov_a15	Soviet Union	brigade	Soviet rifle brigade, 1941	Rifle Brigade of the 102nd Region		47.940	132.620	100	1941-12-07	bsa41; ours (place)	low	стрелковая бригада 102-го УР	Leninskoye		
-sov_ur15	sov_a15	Soviet Union	brigade	Soviet fortified region, 1941	102nd Fortified Region		47.940	132.620	100	1941-12-07	bsa41; ours (place)	low	102-й укреплённый район	Leninskoye		
+sov_ur15	sov_a15	Soviet Union	brigade	Soviet region of works, 1941	102nd Fortified Region		47.940	132.620	100	1941-12-07	bsa41; ours (place)	low	102-й укреплённый район	Leninskoye		
 sov_a25	sov_dvf	Soviet Union	army		25th Army	Filipp Parusinov	43.805	131.957			bsa41; ruwiki: 25-я армия (СССР)	high	25-я армия	Voroshilov	The Maritime Province from Lake Khanka to Korea	Ussuriysk
 sov_sd40	sov_a25	Soviet Union	division	Soviet rifle division, 1941	40th Rifle Division		42.860	131.380	85	1941-12-07	bsa41; rkka	high	40-я стрелковая дивизия	Slavyanka		
 sov_sd105	sov_a25	Soviet Union	division	Soviet rifle division, 1941	105th Rifle Division		43.950	131.650	85	1941-12-07	bsa41; ours (place)	low	105-я стрелковая дивизия	Pokrovka		
@@ -656,11 +656,11 @@ sov_sdvor	sov_a25	Soviet Union	division	Soviet rifle division, 1941	Voroshilov R
 sov_sdpol	sov_a25	Soviet Union	division	Soviet rifle division, 1941	Poltavka Rifle Division		43.990	131.300	60	1941-12-07	bsa41	high	Полтавская стрелковая дивизия	Poltavka		
 sov_sb25	sov_a25	Soviet Union	brigade	Soviet rifle brigade, 1941	Three rifle brigades of the 107th and 108th Regions		43.190	131.490	300	1941-12-07	bsa41; ours (place)	low	стрелковые бригады 107-го и 108-го УР	Barabash		
 sov_tb72	sov_a25	Soviet Union	brigade	Soviet tank brigade, Far East 1941	72nd and 76th Tank Brigades		43.805	131.957	200	1941-12-07	bsa41; ours (place)	low	72-я и 76-я танковые бригады	Voroshilov		Ussuriysk
-sov_ur25	sov_a25	Soviet Union	brigade	Soviet fortified region, 1941	106th, 107th, 108th, 110th, 111th Fortified Regions		43.190	131.490	500	1941-12-07	bsa41; ours (place)	low	106, 107, 108, 110, 111-й укреплённые районы	Barabash		
+sov_ur25	sov_a25	Soviet Union	brigade	Soviet region of works, 1941	106th, 107th, 108th, 110th, 111th Fortified Regions		43.190	131.490	500	1941-12-07	bsa41; ours (place)	low	106, 107, 108, 110, 111-й укреплённые районы	Barabash		
 sov_a35	sov_dvf	Soviet Union	army		35th Army	Vladimir Zaitsev	45.930	133.730			bsa41; ruwiki: 35-я армия (СССР); ours (place)	medium	35-я армия	Iman	The Ussuri	Dalnerechensk
 sov_sd35	sov_a35	Soviet Union	division	Soviet rifle division, 1941	35th Rifle Division		46.820	134.250	85	1941-12-07	bsa41; rkka	high	35-я стрелковая дивизия	Bikin		
 sov_sd66	sov_a35	Soviet Union	division	Soviet rifle division, 1941	66th Rifle Division		45.300	133.400	85	1941-12-07	bsa41; rkka	high	66-я стрелковая дивизия	Shmakovka		Kirovsky
-sov_ur35	sov_a35	Soviet Union	brigade	Soviet fortified region, 1941	109th Fortified Region and the Amur Regiment		45.930	133.730	150	1941-12-07	bsa41; ours (place)	low	109-й укреплённый район	Iman		Dalnerechensk
+sov_ur35	sov_a35	Soviet Union	brigade	Soviet region of works, 1941	109th Fortified Region and the Amur Regiment		45.930	133.730	150	1941-12-07	bsa41; ours (place)	low	109-й укреплённый район	Iman		Dalnerechensk
 sov_dvr	sov_dvf	Soviet Union	corps		Reserve of the Front, Sakhalin and Kamchatka		48.462	135.097			bsa41	high	войска фронтового подчинения	Khabarovsk		
 sov_sd205	sov_dvr	Soviet Union	division	Soviet rifle division, 1941	205th Rifle Division		48.462	135.097	70	1941-12-07	bsa41; ours (place)	low	205-я стрелковая дивизия	Khabarovsk		
 sov_sd79	sov_dvr	Soviet Union	division	Soviet rifle division, 1941	79th Rifle Division		50.900	142.160	85	1941-12-07	bsa41; ours (place)	low	79-я стрелковая дивизия	Aleksandrovsk, Sakhalin		Aleksandrovsk-Sakhalinskiy
@@ -668,7 +668,7 @@ sov_sd101	sov_dvr	Soviet Union	division	Soviet mountain rifle division	101st Mou
 sov_sbsa	sov_dvr	Soviet Union	brigade	Soviet rifle brigade, 1941	Sakhalin Rifle Brigade		50.900	142.160	100	1941-12-07	bsa41; ours (place)	low	Сахалинская стрелковая бригада	Aleksandrovsk, Sakhalin		Aleksandrovsk-Sakhalinskiy
 sov_sb2f	sov_dvr	Soviet Union	brigade	Soviet rifle brigade, 1941	2nd Rifle Brigade		50.550	137.010	100	1941-12-07	bsa41; ours (place)	low	2-я стрелковая бригада	Komsomolsk-on-Amur		
 sov_ab202	sov_dvr	Soviet Union	brigade	Soviet airborne brigade	202nd Airborne Brigade		48.462	135.097	100	1941-12-07	bsa41; ours (place)	low	202-я воздушно-десантная бригада	Khabarovsk		
-sov_ur1f	sov_dvr	Soviet Union	brigade	Soviet fortified region, 1941	103rd and 104th Fortified Regions		48.462	135.097	200	1941-12-07	bsa41; ours (place)	low	103-й и 104-й укреплённые районы	Khabarovsk		
+sov_ur1f	sov_dvr	Soviet Union	brigade	Soviet region of works, 1941	103rd and 104th Fortified Regions		48.462	135.097	200	1941-12-07	bsa41; ours (place)	low	103-й и 104-й укреплённые районы	Khabarovsk		
 sov_zab		Soviet Union	army_group		Transbaikal Front	Mikhail Kovalyov	52.043	113.492			bsa41; ruwiki: Забайкальский фронт	high	Забайкальский фронт	Chita	Made out of the military district on 15 September 1941. The 82nd Motorised Division was gone to Moscow by then	
 sov_a17	sov_zab	Soviet Union	army		17th Army	Prokofy Romanenko	48.070	114.530			bsa41; ruwiki: 17-я армия (СССР); ours (place)	medium	17-я армия	Bayan Tumen	In Mongolia	Choibalsan
 sov_sd36	sov_a17	Soviet Union	division	Soviet motorised division, 1941	36th Motorised Rifle Division		44.900	110.140	85	1941-12-07	bsa41; ours (place)	low	36-я мотострелковая дивизия	Sain Shanda		Sainshand
@@ -680,7 +680,7 @@ sov_sd94	sov_a36	Soviet Union	division	Soviet rifle division, 1941	94th Rifle Di
 sov_sd210	sov_a36	Soviet Union	division	Soviet rifle division, 1941	210th Rifle Division		49.930	116.850	60	1941-12-07	bsa41; ours (place)	low	210-я стрелковая дивизия	Dauriya		
 sov_cd51	sov_a36	Soviet Union	division	Soviet cavalry division	51st Cavalry Division		50.390	116.520	50	1941-12-07	bsa41; ours (place)	low	51-я кавалерийская дивизия	Borzya		
 sov_td111	sov_a36	Soviet Union	division	Soviet tank division, 1941	111th Tank Division		50.390	116.520	60	1941-12-07	bsa41; ours (place)	low	111-я танковая дивизия	Borzya		
-sov_ur36	sov_a36	Soviet Union	brigade	Soviet fortified region, 1941	31st and 32nd Fortified Regions		49.930	116.850	200	1941-12-07	bsa41; ours (place)	low	31-й и 32-й укреплённые районы	Dauriya		
+sov_ur36	sov_a36	Soviet Union	brigade	Soviet region of works, 1941	31st and 32nd Fortified Regions		49.930	116.850	200	1941-12-07	bsa41; ours (place)	low	31-й и 32-й укреплённые районы	Dauriya		
 sov_sd209	sov_zab	Soviet Union	division	Soviet rifle division, 1941	209th Rifle Division		52.043	113.492	60	1941-12-07	bsa41; ours (place)	low	209-я стрелковая дивизия	Chita		
 # India, Ceylon, Nepal. Its best divisions were in Africa and Iraq; these are the ones at home
 ind_hq		British India	army_group		Army in India	Alan Hartley	28.652	77.231			enwiki: Indian Army during World War II; memory (commander)	medium	Army in India	Delhi	The 4th and 5th Indian Divisions fought in Libya, the 6th, 8th and 10th lay in Iraq and Persia. What was at home was being raised and had to give its trained men away. Beside these divisions sixty and more battalions stood on the frontier and against unrest	

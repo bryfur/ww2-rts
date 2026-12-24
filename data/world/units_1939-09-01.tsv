@@ -308,7 +308,7 @@ sov_sd78	sov_oka2	Soviet Union	division	Soviet rifle division	78th Rifle Divisio
 sov_sd79	sov_oka2	Soviet Union	division	Soviet rifle division	79th Mountain Rifle Division		50.900	142.160	29	1939-09-01	rkka,ours	medium	79-я горнострелковая дивизия	Aleksandrovsk, Sakhalin	4,000 men	Aleksandrovsk-Sakhalinskiy
 sov_sd101	sov_oka2	Soviet Union	division	Soviet rifle division	101st Mountain Rifle Division		53.040	158.650	29	1939-09-01	rkka,ours	medium	101-я горнострелковая дивизия	Petropavlovsk-Kamchatsky	4,000 men, Kamchatka	
 sov_sib		Soviet Union	army		Siberian Military District	Stepan Kalinin	55.030	82.920			rkka,memory	medium	Сибирский военный округ	Novosibirsk	Ten divisions being raised in these days out of the 37th, 71st and 91st: 102nd, 107th, 119th, 133rd, 166th, 178th, 194th	
-sov_sd71	sov_sib	Soviet Union	division	Soviet rifle division	71st Rifle Division		55.350	86.090	42	1939-09-01	rkka	high	71-я стрелковая дивизия	Kemerovo	Soon to the west	
+sov_sd71b	sov_sib	Soviet Union	division	Soviet rifle division	71st Rifle Division		55.350	86.090	42	1939-09-01	rkka	high	71-я стрелковая дивизия	Kemerovo	Soon to the west	
 sov_sd37b	sov_sib	Soviet Union	division	Soviet rifle division	37th Rifle Division		54.990	73.370	42	1939-09-01	rkka,ours	medium	37-я стрелковая дивизия	Omsk		
 sov_sd91	sov_sib	Soviet Union	division	Soviet rifle division	91st Rifle Division		56.270	90.500	42	1939-09-01	rkka,ours	medium	91-я стрелковая дивизия	Achinsk		
 sov_sdsib	sov_sib	Soviet Union	division	Soviet rifle division	Seven new divisions of Siberia		55.000	82.950	300	1939-09-01	rkka	medium	102, 107, 119, 133, 166, 178, 194-я сд	Novosibirsk	One row for seven: 5,850 men each	

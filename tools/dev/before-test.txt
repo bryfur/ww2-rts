@@ -38,7 +38,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded

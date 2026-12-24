@@ -79,7 +79,7 @@ void Ui::beginAs(app::Game& g) {
     if (!w.later.empty()) { sound::play(sound::Cue::Paper); return; }
     if (!parting(g)) return;
     g.start = year_ ? "" : kIds[0], g.country = w.name == "Germany" ? "" : w.name;
-    if (std::string why; !g.newWar(&why)) { saidSaved_ = "It cannot be begun: " + why; return; }
+    if (std::string why; !g.newWar(&why)) { saidSaved_ = "This war cannot begin: " + why; return; }
     g.report("begins as " + w.name + ", " + (year_ ? "1939" : "1936"));
     begun_ = true, g.front = true, menu_ = NoPage, saved_.clear(), savesTop_ = 0;
     g.pace.notch[1] = year_ ? 0 : 1, g.pace.notch[2] = 2;
@@ -151,12 +151,12 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const float mw = 2 * lw + 12 * s, my = 22 * s + lh + 26 * s;
     struct Item { const char* word; std::string small; std::function<void()> click; uint32_t ink; };
     std::vector<Item> items;
-    if (begun_) items.push_back({"Carry on", "", [this, &g] { menu_ = NoPage, saved_.clear(), savesTop_ = 0, g.lookAt(leftX_, leftY_, leftDist_); }, kBlue});
+    if (begun_) items.push_back({"Resume", "", [this, &g] { menu_ = NoPage, saved_.clear(), savesTop_ = 0, g.lookAt(leftX_, leftY_, leftDist_); }, kBlue});
     else items.push_back({"Continue", saved_.empty() ? "" : saved_[0].line, saved_.empty() ? std::function<void()>{} : [this, &g, path = saved_[0].path] {
-        if (std::string error; g.load(path, error)) sound::play(sound::Cue::Paper); else saidSaved_ = "It cannot be opened: " + error;
+        if (std::string error; g.load(path, error)) sound::play(sound::Cue::Paper); else saidSaved_ = "It cannot be loaded: " + error;
     }, kBlue});
-    items.push_back({"Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; }, kInk});
-    items.push_back({"Settings", "", [this] { menu_ = Settings; }, kInk}), items.push_back({"Leave", "", [this, &g] { leave(g); }, kRed});
+    items.push_back({"Load", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; }, kInk});
+    items.push_back({"Settings", "", [this] { menu_ = Settings; }, kInk}), items.push_back({"Quit", "", [this, &g] { leave(g); }, kRed});
     float high = 16 * s;
     for (auto& i : items) high += (i.small.empty() ? 33 : 47) * s;
     p.sheet({lx, my, lx + mw, my + high + 18 * s}, 13);
@@ -173,7 +173,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         y += h;
     }
     const Rect cr{lx + 14 * s, y + 2 * s, lx + 150 * s, y + 18 * s};
-    p.sign(lx + 18 * s, y + 14 * s, "Sources and licences", 11.5f * z, cr.has(mx_, my_) ? kBlue : kFaint), hots_.push_back({cr, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
+    p.sign(lx + 18 * s, y + 14 * s, "Credits and sources", 11.5f * z, cr.has(mx_, my_) ? kBlue : kFaint), hots_.push_back({cr, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
     // As whom.
     const float w = 440 * s, inner = w - 52 * s;
     const auto words = p.wrap(on.line, 15 * z, inner), lacks = on.lacks.empty() && on.later.empty() ? std::vector<std::string>{} : p.wrap(on.later.empty() ? on.lacks : on.later, 11.5f * z, inner);

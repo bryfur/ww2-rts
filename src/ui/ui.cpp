@@ -260,7 +260,7 @@ void Ui::command(app::Game& g, Order o, Spot to) {
         if (!g.order(s.company, guns ? Order::Move : o, x, y) && !g.order(s.company, guns ? Order::Move : o, to.x, to.y)) ++stuck;
     }
     if (stuck < int(who.size())) sound::play(sound::Cue::Pencil);
-    if (stuck) refusal_ = stuck == int(who.size()) ? "No way there" : say("No way there for %d", stuck), refusedAt_ = -1;
+    if (stuck) refusal_ = stuck == int(who.size()) ? "They cannot get there" : say("%d of them cannot get there", stuck), refusedAt_ = -1;
 }
 void Ui::halt(app::Game& g) {
     if (!able(g).empty()) sound::play(sound::Cue::Pencil);
@@ -626,7 +626,7 @@ void Ui::watch(app::Game& g) {
         if (!ownBattalion(g, int(i)) || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has done what it was told", 0, middle(n)), happens(g, NothingToDo, n.name + " has done what it was told", middle(n), int(i));
+        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, n.name + " has carried out its orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }
@@ -678,7 +678,7 @@ void Ui::update(app::View& v, app::Game& g) {
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.minutes() >= g.begins + scenario::kEnd) {
         dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
-        if (aloft_) wireSays_.clear(), wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
+        if (aloft_) wireSays_.clear(), wire_ = "The day at Mokra is over", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
     g.stopAt = dayShown_ || aloft_ ? 0 : g.begins + scenario::kEnd;

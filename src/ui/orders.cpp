@@ -539,6 +539,6 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
         p.sign(e, y + 17 * s, fit(k.state, 12.5f, 150 * s, Text::Sign), 12.5f, k.red ? kRed : k.state == "answer" || k.state == "give them" || k.state == "ask me again" ? kBlue : kFaint, Right);
         hots_.push_back({r, k.click, [this](int d) { ordersTop_ -= d; }, k.name});
     }
-    button(p, {e - 100 * s, y0 + h - 42 * s, e, y0 + h - 16 * s}, "Put away", 0, false, [this] { ordersOpen_ = false, sound::play(sound::Cue::Slide); }, kInk, "orders:away");
+    button(p, {e - 100 * s, y0 + h - 42 * s, e, y0 + h - 16 * s}, "Close", 0, false, [this] { ordersOpen_ = false, sound::play(sound::Cue::Slide); }, kInk, "orders:away");
 }
 }  // namespace ui

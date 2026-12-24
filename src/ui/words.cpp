@@ -68,16 +68,16 @@ std::string Words::doing(const app::Game& g, const sim::Company& c) const {
     const std::string here = at(g, c.x / 10, c.y / 10), there = goal(g, c.goalX / 10, c.goalY / 10);
     std::string s;
     if (c.state == State::Left) return "Marched off.";
-    if (c.state == State::Gone) return "Lost as a fighting unit " + here + ".";
+    if (c.state == State::Gone) return "Destroyed " + here + ".";
     if (c.state == State::Routed) return "Broken and running " + here + ".";
-    if (c.state == State::Withdrawing) return c.path.empty() ? "Pulling itself together " + here + "." : "Falling back to " + there + ".";
+    if (c.state == State::Withdrawing) return c.path.empty() ? "Rallying " + here + "." : "Falling back to " + there + ".";
     if (c.state == State::Stalled) s = "Pinned down " + here + ".";
     else if (c.path.empty()) s = (c.dug > 300 ? "Dug in " : "In position ") + here + ".";
     else if (c.wait > 0) s = (c.order == Order::Assault ? "Attacks " : c.order == Order::FallBack ? "Falls back to " : "Moves to ") + there + " at " + clock(g.now()->tick + c.wait) + ".";
     else s = (c.order == Order::Assault ? "Attacking " : c.order == Order::FallBack ? "Falling back to " : "On the way to ") + there + say(", %.1f km to go.", std::hypot(c.goalX - c.x, c.goalY - c.y) / 10000);
     if (c.told.at >= 0) {
         const std::string to = goal(g, c.told.x, c.told.y);
-        s += " From " + clock(c.told.at) + ": " + (c.told.order == Order::Hold ? "hold" : (c.told.order == Order::Assault ? "attack " : c.told.order == Order::FallBack ? "fall back to " : "move to ") + to) + ".";
+        s += " New order for " + clock(c.told.at) + ": " + (c.told.order == Order::Hold ? "hold" : (c.told.order == Order::Assault ? "attack " : c.told.order == Order::FallBack ? "fall back to " : "move to ") + to) + ".";
     }
     if (c.fired && c.target >= 0) {
         auto& e = g.now()->companies[size_t(c.target)];

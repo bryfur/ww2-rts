@@ -122,7 +122,7 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
         const auto k = std::find(ours.begin(), ours.end(), at);
         brief_ = k + 1 == ours.end() ? ours[0] : *(k + 1);
     }, kBlue, "brief:next");
-    button(p, {r - 90 * s, y, r, y + 24 * s}, "Put away", 0, false, [this] { briefing_ = false; }, kInk, "brief:away");
+    button(p, {r - 90 * s, y, r, y + 24 * s}, "Close", 0, false, [this] { briefing_ = false; }, kInk, "brief:away");
 }
 
 // Where it all leads, on the map: a flag in our blue pencil, with the hour while the paper is out.

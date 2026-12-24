@@ -16,11 +16,11 @@ const char* words(Kind k) {
     return w[std::min(int(k), int(Kind::kKinds) - 1)];
 }
 const char* words(Order o) {
-    static const char* w[] = {"in port", "exercises", "on patrol", "hunting submarines", "watching a harbour", "firing on the shore", "against ships in harbour", "laying mines", "sweeping mines", "escorting", "changing port", "breaking out", "raiding trade"};
+    static const char* w[] = {"in port", "exercises", "on patrol", "hunting submarines", "watching a harbour", "shelling the coast", "attacking a harbour", "laying mines", "sweeping mines", "escorting", "moving to another port", "breaking out", "raiding trade"};
     return w[std::min(int(o), int(Order::kOrders) - 1)];
 }
 const char* words(Why k) {
-    static const char* w[] = {"", "peace", "as the command had planned", "the army wants its guns", "enemy ships were reported", "for the minefields", "for the trade", "to guard its own waters", "short of fuel", "damaged", "its port is lost", "the enemy is too strong there", "by order"};
+    static const char* w[] = {"", "peace", "as the admirals planned", "the army needs its guns", "enemy ships were sighted", "for the minefields", "to protect trade", "to guard home waters", "short of fuel", "damaged", "its port is lost", "the enemy is too strong there", "by order"};
     return w[std::min(int(k), int(Why::kWhys) - 1)];
 }
 const char* words(Cause c) {

@@ -89,32 +89,32 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     auto add = [&](Sign sign, const char* word, const char* hint, const char* name, SDL_Keycode key, bool live = true, const char* why = "", bool on = false, std::function<void()> click = {}, std::string count = "") {
         all.push_back({sign, word, hint, name, why, std::move(count), key, live, on, std::move(click)});
     };
-    if (!aloft_ && war) add(Sign::Europe, "Map", "Back to the map of the war", "hud:map", SDLK_HOME);
+    if (!aloft_ && war) add(Sign::Europe, "Map", "Back to the map", "hud:map", SDLK_HOME);
     if (!aloft_) add(Sign::Page, "Orders", "What this battle is about", "hud:brief", 0, true, "", briefing_, [this] { briefing_ = !briefing_, sound::play(sound::Cue::Paper); });
     if (aloft_) {
         const campaign::Campaign& c = *g.war;
         const bool wings = std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; });
-        add(Sign::Troops, "Army", "The armies, and who leads them", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { if (waters_) chooseSea(g, -1); skies_ = waters_ = countries_ = false, tool_ = Tool::None; });
+        add(Sign::Troops, "Army", "Armies and their commanders", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { if (waters_) chooseSea(g, -1); skies_ = waters_ = countries_ = false, tool_ = Tool::None; });
         const int waits = c.waits ? waitingFor(g) : 0;
-        add(Sign::Arrow, "Orders", "Your orders, and who waits for one", "hud:orders", 0, true, "", ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0, sound::play(sound::Cue::Paper); }, waits ? std::to_string(waits) : "");
+        add(Sign::Arrow, "Orders", "Your orders, and armies that wait for one", "hud:orders", 0, true, "", ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0, sound::play(sound::Cue::Paper); }, waits ? std::to_string(waits) : "");
         if (c.calms) {                                          // not before there is one
             const auto quiet = lulls(g);
             const auto ask = std::count_if(quiet.begin(), quiet.end(), [&](int h) { return c.hqs[size_t(h)].wish != campaign::Hq::Content; });
-            if (!quiet.empty()) add(Sign::Spade, "Quiet", "Quiet fronts: dig, train, patrol, rest, and raids", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
+            if (!quiet.empty()) add(Sign::Spade, "Quiet", "Quiet fronts: dig in, train, patrol, rest, raid", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
         }
-        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "it has none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
+        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }
-    if (war) add(Sign::Works, "Economy", "What holds us up, equipment, manpower, divisions, supplies and works; and the books", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
+    if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
     if (aloft_) {
-        add(Sign::Flag, "World", "The other countries: who stands how to whom", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
+        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
-        add(Sign::Aim, "Aims", "What we are after: aims you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "none are written for this country yet", aims_, {}, fresh ? "!" : "");
-        add(Sign::Ways, "Choices", "What we could do: things to begin by yourself", "hud:could", SDLK_U, front, "not in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
-        add(Sign::Moon, "Tonight", "If it came to war tonight: who could march where", "hud:tonight", SDLK_F8);
+        add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
+        add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
+        add(Sign::Moon, "Readiness", "If war came tonight: what each side could field", "hud:tonight", SDLK_F8);
     }
-    if (war) add(Sign::Page, "Report", "The last morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
-    add(Sign::Bars, "Menu", "Menu: save, open, settings, keys", "hud:menu", SDLK_ESCAPE, true, "", false, [this] { openMenu(); });
+    if (war) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
+    add(Sign::Bars, "Menu", "Menu: save, load, settings", "hud:menu", SDLK_ESCAPE, true, "", false, [this] { openMenu(); });
     // Every button as wide as its word, and all of them left of the clock.
     const float s = p.s, y0 = 6 * s, y1 = kHud * s;
     std::vector<float> wide;
@@ -136,10 +136,10 @@ void Ui::hudViews(Paint& p, app::Game& g) {
     std::vector<Button> all;
     if (papers_) {
         if (aloft_) all.push_back({Sign::Lorry, "Supply", "Supply on the map", "view:supply", "", "", SDLK_F6, true, g.supplyShown, {}});
-        if (aloft_) all.push_back({Sign::Lands, "Lands", "The colours of the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
-        all.push_back({Sign::Arrow, "Plans", aloft_ ? "The other staffs' plans: faint, plain, none" : "The other battalions' plans: faint, plain, none", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
+        if (aloft_) all.push_back({Sign::Lands, "Lands", "Colour the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
+        all.push_back({Sign::Arrow, "Plans", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
-    all.push_back({Sign::Papers, "Papers", papers_ ? "Put all papers away" : "Bring the papers back", "view:papers", "", "", SDLK_TAB, true, false, {}});
+    all.push_back({Sign::Papers, "Papers", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
     const float s = p.s, w = 34 * s, x1 = p.v.w - 240 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 12 * s, y0 = y1 - (kHud - 6) * s;
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);
     hots_.push_back({{x0, y0, x1, y1}, {}, {}});

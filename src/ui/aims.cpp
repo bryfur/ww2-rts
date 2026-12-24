@@ -25,7 +25,7 @@ void Ui::aimsHour(app::Game& g) {
         const Aim& a = book_.all[i];
         const aims::Row r = book_.row(c, a);
         app::Paper q;
-        q.id = "aim:" + a.id, q.kind = app::Paper::Notice, q.from = office(g, "staff", "General Staff"), q.title = (a.state == Aim::Reached ? "Reached: " : "Missed: ") + r.title, q.text = book_.verdict(c, a);
+        q.id = "aim:" + a.id, q.kind = app::Paper::Notice, q.from = office(g, "staff", "General Staff"), q.title = (a.state == Aim::Reached ? "Achieved: " : "Missed: ") + r.title, q.text = book_.verdict(c, a);
         q.hour = c.hour, q.due = c.hour + 72;
         if (a.cell >= 0) q.placed = true, q.x = c.ground->mapX(a.cell), q.y = c.ground->mapY(a.cell);
         g.report("aim " + a.id + (a.state == Aim::Reached ? " reached" : " missed"));
@@ -42,7 +42,7 @@ void Ui::drawAimsLine(Paint& p, app::Game& g, Rect r) {
     else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     const int n = book_.running();
     const bool room = n < aims::Book::kMost, fresh = room && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
-    std::string t = n > 1 ? say("%d aims: ", n) : n ? "Aim: " : aimOffers_.empty() ? "No aim is set" : "Set yourself an aim";
+    std::string t = n > 1 ? say("%d objectives: ", n) : n ? "Objective: " : aimOffers_.empty() ? "No objective set" : "Choose an objective";
     for (auto& a : book_.all) if (a.state == Aim::Runs) { t += book_.row(*g.war, a).title; break; }
     const float most = r.x1 - x - (fresh ? 20 : 8) * s;
     if (p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > most) { while (t.size() > 8 && p.t.width(t + "...", {13 * s, 0, 0, 0.012f, Text::Sign}) > most) chop(t); t += "..."; }
@@ -64,16 +64,16 @@ void Ui::aimsSheet(Paint& p, app::Game& g) {
         high({Piece::Mine, r.title, p.wrap(r.text, 12.5f, inner), p.wrap(book_.how(c, a), 13, inner), i, 0});
     }
     const int left = aims::Book::kMost - running;
-    if (aimOffers_.empty()) high({Piece::Word, "", p.wrap(running ? "There is nothing more to choose from today." : "There is nothing to choose from today.", 13, inner), {}, 0, 0});
-    else if (!left) high({Piece::Word, "", p.wrap("Three at a time. Put one aside to sign another.", 13, inner), {}, 0, 0});
+    if (aimOffers_.empty()) high({Piece::Word, "", p.wrap(running ? "There are no other objectives for now." : "There are no objectives for now. New ones come with events.", 13, inner), {}, 0, 0});
+    else if (!left) high({Piece::Word, "", p.wrap("Three at a time. Give one up to take another.", 13, inner), {}, 0, 0});
     else {
-        high({Piece::Head, running ? (left == 1 ? "One more may be signed" : "Two more may be signed") : "Up to three may be signed, or none", {}, {}, 0, 0});
+        high({Piece::Head, running ? (left == 1 ? "You can take one more" : "You can take two more") : "Take up to three, or none", {}, {}, 0, 0});
         for (size_t i = 0; i < aimOffers_.size(); ++i) high({Piece::Offered, aimOffers_[i].row.title, p.wrap(aimOffers_[i].row.text, 12.5f, inner), {}, i, 0}), aimsSeen_.insert(aimOffers_[i].aim.id);
     }
     bool first = true;
     for (size_t i = book_.all.size(); i-- > 0;) if (const Aim& a = book_.all[i]; a.state != Aim::Runs) {
-        if (first) high({Piece::Head, "What became of the others", {}, {}, 0, 0}), first = false;
-        high({Piece::Past, book_.row(c, a).title, p.wrap((a.state == Aim::Reached ? "Reached. " : a.state == Aim::Missed ? "Missed. " : "") + book_.verdict(c, a), 12.5f, inner), {}, i, 0});
+        if (first) high({Piece::Head, "Earlier objectives", {}, {}, 0, 0}), first = false;
+        high({Piece::Past, book_.row(c, a).title, p.wrap((a.state == Aim::Reached ? "Achieved. " : a.state == Aim::Missed ? "Missed. " : "") + book_.verdict(c, a), 12.5f, inner), {}, i, 0});
     }
     float body = 0;
     for (auto& q : all) body += q.high;
@@ -82,7 +82,7 @@ void Ui::aimsSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 31);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, [this](int d) { aimTop_ -= d; }, "aimspage"});
     const float x = x0 + 16 * s, e = x0 + w - 16 * s, top = y0 + 44 * s, bottom = y0 + h - 44 * s;
-    p.type(x, y0 + 26 * s, "What we are after", 16), p.sign(e, y0 + 26 * s, short_(c.hour), 13, kFaint, Right);
+    p.type(x, y0 + 26 * s, "Objectives", 16), p.sign(e, y0 + 26 * s, short_(c.hour), 13, kFaint, Right);
     p.t.box(x, y0 + 35 * s, e, y0 + 35 * s + l, alpha(kInk, 0.6f));
     int last = int(all.size());
     for (float f = 0; last > 0 && (f += all[size_t(last) - 1].high) <= bottom - top + 1;) --last;
@@ -102,10 +102,10 @@ void Ui::aimsSheet(Paint& p, app::Game& g) {
         p.type(x, t, title, size, q.kind == Piece::Mine ? kBlue : q.kind == Piece::Past ? (a.state == Aim::Missed ? kRed : a.state == Aim::Reached ? kBlue : kFaint) : kInk), t += 16.5f * s;
         for (auto& line : q.text) p.sign(x, t, line, 12.5f, q.kind == Piece::Offered ? kInk : kFaint), t += 15.5f * s;
         for (auto& line : q.how) p.sign(x, t, line, 13, kInk), t += 15.5f * s;
-        if (q.kind == Piece::Mine) button(p, {e - 76 * s, y + 1 * s, e, y + 21 * s}, "Put aside", 0, false, [this, &g, i = q.i] {
+        if (q.kind == Piece::Mine) button(p, {e - 76 * s, y + 1 * s, e, y + 21 * s}, "Give up", 0, false, [this, &g, i = q.i] {
             book_.aside(*g.war, i), g.report("aim " + book_.all[i].id + " put aside"), aimOffers_ = book_.offers(*g.war), sound::play(sound::Cue::Slide);
         }, kInk, "aims:aside:" + a.id);
-        if (q.kind == Piece::Offered) button(p, {e - 76 * s, y + 1 * s, e, y + 21 * s}, "Sign", 0, false, [this, &g, id = a.id] {
+        if (q.kind == Piece::Offered) button(p, {e - 76 * s, y + 1 * s, e, y + 21 * s}, "Take", 0, false, [this, &g, id = a.id] {
             for (auto& o : aimOffers_) if (o.aim.id == id) { if (book_.sign(*g.war, o)) g.report("aim " + id + " signed"), sound::play(sound::Cue::Pencil); break; }
             aimOffers_ = book_.offers(*g.war);
         }, kBlue, "aims:sign:" + a.id);
@@ -115,16 +115,16 @@ void Ui::aimsSheet(Paint& p, app::Game& g) {
         int next = aimTop_;
         for (float f = bottom - top; next < last && (f -= all[size_t(next)].high) > 0;) ++next;
         if (aimTop_ >= last) next = 0;
-        button(p, {x, y0 + h - 36 * s, x + 108 * s, y0 + h - 12 * s}, aimTop_ >= last ? "Back" : "Read on", 0, false, [this, next] { aimTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "aims:on");
+        button(p, {x, y0 + h - 36 * s, x + 108 * s, y0 + h - 12 * s}, aimTop_ >= last ? "Back" : "Read more", 0, false, [this, next] { aimTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "aims:on");
     }
-    button(p, {e - 108 * s, y0 + h - 36 * s, e, y0 + h - 12 * s}, "Put away", 0, false, [this] { aims_ = aimsCame_ = false, sound::play(sound::Cue::Slide); }, kInk, "aims:away");
+    button(p, {e - 108 * s, y0 + h - 36 * s, e, y0 + h - 12 * s}, "Close", 0, false, [this] { aims_ = aimsCame_ = false, sound::play(sound::Cue::Slide); }, kInk, "aims:away");
 }
 
 // For the accounts at the end: the name of each, and what became of it. His country's own first, then the last of those the war brought.
 std::vector<std::pair<std::string, std::string>> Ui::aimsAccount(const app::Game& g) const {
     std::vector<std::pair<std::string, std::string>> out;
     for (int own = 1; own >= 0; --own) for (size_t i = book_.all.size(); i-- > 0 && out.size() < 5;) if (const Aim& a = book_.all[i]; (a.id.find(':') == a.id.npos) == bool(own))
-        out.push_back({book_.row(*g.war, a).title, a.state == Aim::Runs ? "open" : (a.state == Aim::Reached ? "reached, " : a.state == Aim::Missed ? "missed, " : "put aside, ") + short_(lastDay(a))});
+        out.push_back({book_.row(*g.war, a).title, a.state == Aim::Runs ? "open" : (a.state == Aim::Reached ? "achieved, " : a.state == Aim::Missed ? "missed, " : "given up, ") + short_(lastDay(a))});
     return out;
 }
 }  // namespace ui

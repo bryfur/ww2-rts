@@ -5,6 +5,136 @@
 
 every !war:GB
 post 16-27
+# In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
+opening 1936 100 7-11
+opening 1939 45 6-10
+
+# ==== The first weeks of 1936
+letter gb_inskip
+from GB
+writer The Prime Minister's Secretary
+title Somebody to sit between three chairs
+place -0.13 51.50 Whitehall
+sign crowd
+need !from:1936-06-15
+weight 64
+more 12 !held:rhineland
+text The Army, the Navy and the Air Force each have a plan, and each plan begins with the others doing without something. Parliament wants a Minister who sits between them. He would have a room, two secretaries and no power, and would have to be somebody whom all three can bear.
+text Three names are on Mr Baldwin's list. One of them is Mr Churchill, who has written on the subject every week, and has been right, which is held against him.
+source WP_INSKIP: 13 March 1936, and how surprised everybody was; memory: the names spoken of before him
+answer Sir Thomas Inskip, who is a lawyer
+stands
+costs He is surprised himself, and says so in the House. He reads everything he is given, and in a year he will ask what a fighter costs beside a bomber.
+gives will 1
+told A lawyer is to bring order into Britain's defence
+answer Mr Churchill
+costs There are memoranda before breakfast. In Berlin his appointment is taken for a declaration, and in Rome for a joke in bad taste. The Treasury counts.
+gives pace GB 12 for 8;dial floor.planes 110% for 6;gold -45;will 4;alarm DE 6;alarm IT 3;alarm FR -6;alarm SU -2
+told Mr Churchill becomes Minister for the Co-ordination of Defence
+answer Lord Swinton, who has the Air Ministry already
+costs The aircraft works hear that from now on it is one office that decides. The two other Services hear it too.
+gives dial floor.planes 116% for 6;dial floor.ships 92% for 6;dial floor.guns 90% for 6;alarm DE 2
+told The Air Minister is to coordinate Britain's defence
+
+letter gb_lancers
+from GB
+writer The Colonel of the 12th Royal Lancers
+title Two regiments and four thousand horses
+place -1.75 51.23 Tidworth
+sign tents
+need !from:1936-08-01
+weight 53
+text The War Office will take the horses away from eight regiments of cavalry and give them light tanks. The Colonel's own had its armoured cars eight years ago, and wept, and would not have the horses back now. He asks for the others that they be told soon, and by somebody who can ride.
+text There are 69 light tanks for them. The mounted division has tents for four thousand horses.
+source WP_12L: the 12th Lancers in armoured cars since 1928; memory: that eight regiments more were named in the winter of 1935 to 1936; the number of tanks and the Colonel's advice are ours
+answer All eight, this year
+costs Eight regiments learn to drive on lorries with a stick in place of a gun. The horses are sold at Tattersalls, and some officers buy their own.
+gives drill -9;pace GB 8 for 6;dial floor.tanks 118% for 6;gold -9
+told Eight British cavalry regiments give up their horses
+answer One brigade first, and properly
+costs It gets every tank there is, and a bad name in the other messes. In summer it drives round an infantry division before tea.
+gives drill 9;staff 98;dial floor.tanks 106% for 4;dial floor.trucks 95% for 4
+told A brigade of British cavalry gets all the light tanks there are
+answer When there are tanks for them
+stands
+costs The horses are in excellent condition.
+gives gold 4
+told The British cavalry keeps its horses for now
+
+letter gb_eastleigh
+from GB
+writer The Air Member for Research
+title Eight minutes at Eastleigh
+place -1.36 50.95 Eastleigh
+sign plane
+need from:1936-03-05, !from:1936-10-01, !beaten:GB
+weight 68
+text On 5 March a small blue-grey aircraft flew for eight minutes over Eastleigh. The test pilot climbed out and said that he did not want anything touched. Its designer, Mr Mitchell, is said not to like the name that the firm has given it. He calls it a bloody silly one.
+text Nobody has measured yet how fast it is. The firm has never built more than a few dozen of anything. Its wing has a shape that every foreman will hate.
+source memory: first flight of the prototype K5054 at Eastleigh, 5 March 1936, and what pilot and designer said; 310 ordered on 3 June
+answer Order three hundred before the trials are over
+stands
+costs It takes two years before the first squadron has one. Half of that is the wing.
+gives will 1
+told The Air Ministry orders a fighter that has flown for eight minutes
+answer Measure it first
+costs Martlesham Heath measures it until June and is delighted. The tools for the wing are ordered in June, too.
+gives study allmetal -120;gold 12
+told The Air Ministry waits for the trials of a new fighter
+answer Order it, and let others build the wing
+costs Three firms that made buses and railway carriages get the drawings. Two of them send them back. By the time the third has understood them, a second works is running.
+gives study allmetal 160;gold -26;dial floor.planes 106% for 6 in 2;dial floor.trucks 95% for 4
+told Three firms are to build the wing of a new fighter
+
+letter gb_alexandria
+from GB
+writer Admiral Fisher, Mediterranean Fleet
+title A fleet in the wrong harbour
+place 29.88 31.20 Alexandria
+sign anchor
+need !ethiopia, !beaten:IT, !war:GB-IT
+weight 61
+text Since last August the Mediterranean Fleet has been lying at Alexandria, because Malta has twenty-four guns against aircraft and Sicily has the aircraft. The harbour is shallow and hot. Some of the ships have shells for a quarter of an hour.
+text Admiral Fisher has sailed past the Italians twice, with all lights on, and thinks that they would run. He asks whether he is here to frighten somebody or to be bombed. For either he would like more shells.
+source HC_MEDFLEET: the fleet from Malta to the eastern Mediterranean on 29 August 1935, and the shells that were lacking; memory: Fisher's confidence and the guns of Malta; twenty-four guns and a quarter of an hour are ours in size
+answer Stay there, and keep quiet
+stands
+costs It costs what it costs. The crews have learnt to play polo on donkeys.
+gives gold -3
+told The Mediterranean Fleet stays at Alexandria
+answer Show them the flag off Tobruk and Benghazi
+costs Rome moves two divisions to the Egyptian border, and buys oil for cash. In Geneva they had asked for exactly that, and are frightened now.
+gives alarm IT 9;alarm FR 3;will 3;guard IT 4;goods fueloil -9
+told The Mediterranean Fleet shows itself off Libya
+answer Home by way of Malta, and guns for Malta
+costs The Governor of Malta gives a ball. In Cairo and Athens they draw their own conclusions.
+gives alarm IT -6;alarm GR 3;alarm TR 3;dig 420 14.45 35.88 14 Malta in 150d;goods fueloil 6
+told The Mediterranean Fleet goes back to Malta
+
+letter gb_chorley
+from GB
+writer The Superintendent of the Royal Arsenal
+title What stands next to Woolwich
+place 0.07 51.49 Woolwich
+sign factory
+need from:1936-02-01, !from:1936-11-01
+weight 55
+text Nearly all the shells that Britain fills are filled at Woolwich, by people who are very careful. On three sides of the Arsenal stands London. On the fourth is the river, which can be seen from the air by night.
+text The Superintendent has found a wet valley at Chorley in Lancashire. It has clouds, three railway lines, and thousands of women who used to work in cotton and do not any more. It would take three years. Kent and Woolwich have Members of Parliament, and both have written.
+source HC_ROF39; memory: the filling factory at Chorley, chosen in 1936, begun in 1937, opened in 1939; the letters of the Members are ours
+answer Lancashire
+stands
+costs Three years, as he has said. Woolwich keeps its band.
+gives will 1
+told Britain will fill its shells in Lancashire
+answer Lancashire and South Wales, and begin this summer
+costs Builders are taken from two aircraft works. The mud is up to the axles, and in Wigan there is a queue of women before the gate a year too early.
+gives dial floor.ammo 122% for 8 in 3;dial floor.planes 94% for 4;gold -22;landmark factory -2.62 53.67 The filling factory at Chorley in 400d
+told Britain builds two filling factories in the west
+answer Build on at Woolwich
+costs It is quick, and it is cheap. Everybody hopes that nobody will look at the map.
+gives dial floor.ammo 112% for 8;gold 6;will -2
+told Woolwich Arsenal gets new sheds
 
 # ==== 1936
 letter gb_city
@@ -1205,6 +1335,106 @@ costs Oslo will look into it. It is looking.
 gives alarm NO 2
 told Britain asks Norway to close its waters to German ore
 
+letter gbw_maffey
+from Ireland
+writer Sir John Maffey, Dublin
+title An answer that is always the same
+place -9.90 51.65 Berehaven
+sign anchor
+need war:GB-DE, !losing:FR, !beaten:FR, !beaten:GB
+weight 80
+text We gave Ireland its three harbours back a year ago. The Admiralty would now like to have them again, for the destroyers that meet the convoys. From Berehaven they would reach two hundred miles farther out than from Plymouth. The First Lord says that if they are refused we should take them.
+text Sir John Maffey, who represents us in Dublin and may not call himself an ambassador, has asked. Mr de Valera received him in a dark room, for his eyes, and said that he would be thrown out within a day if he agreed. He did ask how Sir John liked the house.
+source WP_IRELAND: the ports given back in 1938, and that Dublin refused; memory: Maffey's talks of autumn 1939, the coastguards' wireless and the tug
+answer Take them
+costs Two battalions go ashore at Berehaven, and nobody shoots. Every Irish policeman in New York hears of it, and every Senator hears from them. Half the harbour needs dredging.
+gives alarm US 14;alarm NO 6;alarm NL 6;alarm BE 6;alarm DK 4;alarm SE 4;goods petrol 30 in 60d;goods diesel 15 in 60d;will -3
+told Britain occupies Berehaven
+answer Ask what he would do that nobody need hear about
+costs It is a good deal. His coastguards report what they see by wireless, in clear, and we happen to be listening. A tug at Killybegs flies his flag and has our crew. Berlin's minister in Dublin gives fine dinners and learns nothing.
+gives goods petrol 9 in 60d;alarm US -2;gold -3;dial floor.ships 97% for 4
+told Ireland stays neutral, and sees more than it says
+answer Take note of it
+stands
+costs The destroyers turn back where their oil makes them.
+gives alarm US -1
+told Ireland keeps its harbours, and stays out of the war
+
+letter gbw_neutrals
+from NL
+writer The Netherlands Minister
+title Four hundred ships in the Downs
+place 1.45 51.22 The Downs
+sign ship
+need war:GB-DE, !beaten:NL, !war:NL, from:1939-09-20
+weight 78
+text Every ship that is bound for Rotterdam, Antwerp, Oslo or Copenhagen is taken into the Downs, and waits there until somebody has read its papers. That is eight days, or fourteen. There are fresh vegetables in some of the holds.
+text The Minister speaks for The Hague, and has brought greetings from Brussels and Oslo. All three eat what we let through. All three have a neighbour who asks every morning how much of it was meant for him. From Berlin's side it is mines that they get. From ours it is forms.
+source memory: the contraband control at the Downs from September 1939, and the protests of the neutrals; HANCOCK chapter 6 on the war trade agreements. The vegetables are ours
+answer Every ship, every hold, every paper
+stands
+costs Fourteen days. The cabbage is thrown overboard off Deal.
+gives alarm NL 2;alarm BE 1;alarm NO 1
+told The Royal Navy searches every neutral ship in the Downs
+answer A certificate from our consul, and nobody waits
+costs It is signed in New York and Buenos Aires before the ship is loaded. Some consuls sign quickly. Berlin finds somebody in Rotterdam who also signs quickly.
+gives alarm NL -6;alarm BE -5;alarm NO -5;alarm DK -4;alarm SE -4;alarm US -4;gold 8;pace DE 3 for 3
+told Neutral ships with a British certificate need not wait
+answer So much for each country, as in the years before, and not a ton more
+costs In The Hague they reckon what is left for the cattle. In Berlin they reckon as well, and theirs is the greater trouble. Washington writes a note about the freedom of the seas, and sends it by a slow ship.
+gives pace DE -4 for 4;alarm NL 9;alarm BE 7;alarm NO 7;alarm DK 6;alarm SE 6;alarm US 6
+told Britain rations what the neutrals may buy
+
+letter gbw_wavell
+from GB
+writer General Wavell, Cairo
+title A command with a very long name
+place 31.24 30.05 Cairo
+sign tents
+need war:GB-DE, !war:GB-IT, !beaten:IT, !beaten:GB, from:1939-10-05
+weight 76
+text General Wavell has the Middle East since August: Egypt, Palestine, the Sudan, Cyprus and whatever else is on the map when he unfolds it. Beyond the wire at Mersa Matruh stand Marshal Balbo's divisions. Italy is not at war. It has not said for how long.
+text He has one armoured division with half of its tanks, and an Indian brigade. He has asked for troops, guns and lorries, in that order, and expects to get lorries. The War Office replies that everything that can march is meant for France.
+source PLAYFAIR_1: Wavell's command from August 1939, an armoured division not fully equipped, an Indian brigade from 4 October; memory: Balbo's divisions. What he expects is ours
+answer France first
+stands
+costs He writes that he has read the letter with interest. He uses the winter to have the desert measured.
+gives alarm IT -1
+told The Middle East has to wait
+answer Tanks and anti-aircraft guns by the next convoy
+costs They sail round the Cape, and miss the winter exercises in France. In Rome somebody counts funnels in the Canal.
+gives dig 520 27.24 31.35 30 Mersa Matruh in 120d;dig 420 29.92 31.18 20 Alexandria in 90d;alarm IT 4;alarm FR 4;goods diesel -14;dial floor.tanks 106% for 4;guard IT 5
+told Tanks and guns sail for Egypt
+answer Write to Rome that we want nothing of it
+costs Count Ciano is charmed, and shows the letter to his father-in-law, who is not. For some months fewer lorries drive to the wire on both sides.
+gives alarm IT -7;alarm GR 3;alarm TR 4;alarm FR 1;will -1
+told London assures Rome of its peaceful intentions in the Mediterranean
+
+letter gbw_leaflets
+from GB
+writer The Air Officer Commanding, Bomber Command
+title Fourteen tons of paper
+place 9.99 53.55 Hamburg
+sign plane
+need war:GB-DE, !war:BE-DE, !war:NL-DE, !losing:FR, !beaten:GB
+weight 74
+text By night our bombers fly to Hamburg and the Ruhr and drop paper. It says that Germans are being lied to. It is well printed. The crews come home with frost on their moustaches, and an officer who threw out a bundle without untying it was asked whether he wanted to hurt somebody.
+text The Air Marshal has other things on his shelf. But the first who drops something else on a town may not be the last, and the aircraft works of Coventry lie in the open as well.
+source memory: the leaflet flights from 3 September 1939 and the story of the bundle; and the restraint of that winter
+answer Go on with paper
+stands
+costs It is good practice for the navigators. Some of them find Hamburg.
+gives will 1
+told British bombers drop leaflets on Germany
+answer Keep them at home, and teach them to find something by night
+costs The country asks what the Air Force is doing. It is learning, and that is not good to print.
+gives study beams 150;drill 3;goods avgas 4;will -2
+told Bomber Command learns to find its way by night
+answer The railways of the Ruhr
+costs One in three finds the Ruhr, and two in ten a railway. The answer comes by day, to Coventry and Lille.
+gives pace DE -4 for 3;alarm FR 7;alarm BE 5;alarm NL 5;alarm US 5;goods avgas -9;dial floor.planes 95% for 2;will 2
+told British bombers attack railways in the Ruhr
+
 letter gbw_hold
 from GB
 writer The Ministry of Shipping
@@ -1410,3 +1640,53 @@ answer We cannot allow people to be frightened
 costs Two newspapers get a letter about their cartoons. The cartoons get better.
 gives will 2;will -6 in 45d;alarm US 4
 told The British government warns its newspapers
+
+letter gbw_register
+from GB
+writer Mr Bevin, Minister of Labour
+title Born in 1920
+place -1.89 52.48 Birmingham
+sign factory
+need war:GB-DE, since:guarantee-23|losing:GB
+weight 75
+text The works are short of half a million people, and Mr Bevin knows where they are: at home, in shops, and in the kitchens of others. He would have every woman who was born in 1920 come to the Labour Exchange on a Saturday and write down what she does. In the next months the older ones would follow.
+text He calls it registering. Whoever has registered can be sent somewhere. In the Cabinet it has been said that the soldiers would not like it. He has asked who had asked the women.
+source memory: the Registration for Employment Order of March 1941, the first Saturday of 19 April for those born in 1920, and Bevin. The last sentence is ours
+answer They register, and are asked first
+stands
+costs Most say yes. At Birmingham some ask for a lathe, and for the pay of the man who had stood at it.
+gives dial floor.planes 103% for 4;will 1
+told Women register for work in Britain
+answer They register, and are sent
+costs The hostels are built after the trains have arrived. There are rows, and then there are aircraft.
+gives dial floor.planes 109% for 6;dial floor.guns 107% for 6;dial floor.tanks 107% for 6;will -4;gold -9
+told Britain sends its women to the works
+answer Better pay and a nursery, and nobody has to
+costs They come, more slowly, and stay. The Treasury asks whether it is to be like that after the war as well.
+gives dial floor.planes 106% for 6 in 1;dial floor.guns 104% for 6 in 1;gold -30;will 3
+told Britain's works open nurseries
+
+letter gbw_coupons
+from GB
+writer The President of the Board of Trade
+title Sixty-six coupons
+place -2.24 53.48 Manchester
+sign factory
+need war:GB-DE, since:nopeacealone-15|beaten:FR, !losing:GB
+weight 61
+text Half of the mills in Lancashire weave for uniforms. What the other half makes for forty-seven million people would fill a third of the shops. The Board of Trade has printed coupons in secret, and as nobody was to know, it has printed them as margarine: twenty-six for a man's suit, two for a pair of stockings, sixty-six a year for everybody, the King included.
+text The Prime Minister is against it. He says that he will not see the people in rags. The President says that this is what he wants to prevent.
+source memory: clothes rationing from 1 June 1941, the unused margarine coupons and Churchill's objection; HANCOCK
+answer Sixty-six, from Whit Sunday on
+stands
+costs The queue is at the shops on Tuesday, and polite. Some mills close, and their women go to the aircraft works.
+gives dial floor.planes 103% for 4;will 1
+told Clothes are rationed in Britain
+answer Forty, and the ships for something else
+costs Curtains become coats. In the House a Member appears in a jacket that he shows to everybody.
+gives dial floor.planes 106% for 4;goods grain 60 in 90d;will -3
+told Clothes are rationed in Britain, and strictly
+answer Dearer, and no coupons
+costs Whoever has money is well dressed. Everybody can see who that is.
+gives gold 6;will -4
+told Clothes become dearer in Britain

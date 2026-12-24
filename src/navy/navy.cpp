@@ -703,6 +703,7 @@ void Navy::arrive(const Shore& s, int k) {
     const int p = q.task.port;
     const Port& port = book->ports[size_t(p)];
     const Order was = q.task.order;
+    const bool visit = was == Order::Move && q.task.until == kVisit && !port.station && !s.war(q.nation);
     q.path.clear(), q.limit.clear(), q.run.clear(), q.gone = 0, q.knots = 0;
     if (port.station) { q.station = p, q.back = hour + port.miles / std::max(8, knots(q, false)), q.home = p, q.task = {}; return; }
     q.port = p;
@@ -720,7 +721,7 @@ void Navy::arrive(const Shore& s, int k) {
         q.ships.clear();
         return;
     }
-    if (was == Order::Move || was == Order::Escape) q.home = p;
+    if ((was == Order::Move && !visit) || was == Order::Escape) q.home = p;
     if (was != Order::Escort) q.task = {};
     // Fuel, shells and small repairs. A destroyer coals in some ten hours, a battleship in a day; large harbours are quicker. Invented.
     int worst = 1000, empty = 0;
@@ -729,6 +730,7 @@ void Navy::arrive(const Shore& s, int k) {
     const int was_ = q.sailed >= 0 ? hour - q.sailed : 0;
     q.rest = hour + (q.kind == Kind::Submarine && s.war(q.nation) && was_ > 48 ? 24 * (book->classes[size_t(ships[size_t(q.ships[0])].type)].torpedoes > 8 ? 17 + int(30 * lot(q.ships[0], 145, hour / 24)) : 8 + int(8 * lot(q.ships[0], 145, hour / 24))) : 4) + empty / 60 + (worst < 900 ? (1000 - worst) / 3 : 0);
     q.sailed = -1;
+    if (visit) { guests.push_back({k, p}), q.held = false, q.rest = std::max(q.rest, hour + 5 * 24); return; }       // then her staff takes her home, as it does with everybody who lies in another's harbour
     if (was == Order::Move || was == Order::Escape) tell(3500, port.at, q.nation, 0, s.war(q.nation) && q.kind <= Kind::Destroyer ? 1 : 0, q.name + " has arrived at " + port.name, k, -1, true);
 }
 
@@ -851,7 +853,7 @@ Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
         for (int i : q.ships) if (const Ship& o = ships[size_t(i)]; o.fit()) n += std::max<int>(o.mines, q.port >= 0 ? book->classes[size_t(o.type)].mines : 0);
         if (!n) return r.no = q.port >= 0 ? "it cannot carry mines" : "it has no mines on board", r;
     }
-    if (t.order == Order::Move && !friendly(s, q.nation, t.port)) return r.no = "that port is not open to us", r;
+    if (t.order == Order::Move && !friendly(s, q.nation, t.port) && !(t.until == kVisit && !s.war(q.nation) && !s.war(holder(s, book->ports[size_t(t.port)])))) return r.no = "that port is not open to us", r;
     Water::Ship a;
     for (int i : q.ships) if (const Ship& o = ships[size_t(i)]; o.fit()) { const Class& c = book->classes[size_t(o.type)]; a.length = std::max(a.length, c.length), a.draught = std::max(a.draught, c.draught); }
     a.shut = shut(s, q.nation);

@@ -115,6 +115,9 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 - dials of France's routes (`route.coal_ruhr`, `route.curtiss`, `route.martin` ...; `dial 2` in routes.tsv: they stand behind the others, because saved wars know a dial by its place).
 - `tools/nation/path_dials.py letters FR`: what each dial in a letter does in the books. **In France `steel.civil`, `steel.building`, `rail.*`, `abroad.arms` and `invest.floor` move nothing a player could feel: they are no price.** Concrete is paid for with tanks and guns.
 - in a play script `letter fr_sedan` lays that letter on the desk, whatever it needs.
+- `opening 1936 100 7-11`: in the first hundred days of the start of 1936 so many days between two papers, whoever writes and whatever else the file says; a question of the cabinet waits no longer than that either. For whoever has just sat down.
+- `half other`, until `half own`: the letters below are written to the half that has broken away from this state in a war inside the country (docs/civil-war.md), and only while that war lasts. `from ES` is then one of its own offices, and `post` its own rhythm. What an answer does falls to that half: `within`, `alarm`, `dig`.
+- `out/test_letters first` counts what lies on the desk in the first ninety days, from both starts, silent and answering, in two seconds: at least eight papers in every world, and nobody waits longer than three weeks.
 - `out/test_letters [ID]` runs a country from 1936 where it keeps books from then on, counts months with nothing to sign, and checks for all countries and both starts that whatever anybody can sign, in letters, questions, acts and steps, is the same world after it has been saved in that hour and opened again. `out/test_colours France` signs six letters on the real map and looks for the division, the garrisons and the works ten months later, also after a file.
 
 **For wars beyond the chart were added** `afield strikes N`, `afield called N` (per cent, `for` so long), `afield halt` (`for` so long), `afield oil N` (days of oil in store, more or fewer): [countries.md](countries.md), section 6.
@@ -169,3 +172,14 @@ Each file says before them what is on no paper. For Berlin that is nearly everyt
 **What rests on memory**, 24 December 2026, of the 250 letters to these five: 29 mainly (of the 198 before the war it was 113), 190 in some part, mostly a quarrel or a number whose source names the thing but not that detail. `source` says what is memory and what is ours. Many sources were seen only as extracts of a search; the rows of sources_more.tsv say so.
 
 **One voice.** The first drafts said "one" where English says "people", "they" or nothing. It has been turned out of all five files; new letters should not bring it back.
+
+## 8. No empty weeks, 24 December 2026
+
+The critic played all six countries and found three to seven decisions in the first three months of 1936, and none at all for Moscow in the first seventeen days of September 1939 (ww2-trees/CRITIC.md). Since then:
+
+**The first weeks of 1936.** Six letters more for Moscow, five for each of Paris, London, Rome and Berlin, and nine for Madrid, where nobody had written before the war inside the country. They are about what offices quarrel over when nothing happens: who plays the enemy on the map in April, what the Tsar still owes, a tank that the infantry has sent back, wagons nobody has paid for, eight firms and one fighter, forty-five thousand rifle bolts.
+**The autumn of 1939, Moscow.** Eleven letters, by the state of things and not by the day: Berlin's ambassador who asks when, Warsaw's who asks for a way through, large training exercises, a truce in the steppe, the Bremen at Murmansk, queues for salt, the Orzeł gone from Tallinn (which leads to the bases), thirty-two kilometres (which lead to Finland), the Straits. **London:** an answer from Dublin that is always the same, four hundred ships in the Downs, General Wavell, fourteen tons of paper.
+**Those who rose in Spain** have thirteen letters of their own (`half other`), from the Strait to the end. They are plain, and no answer is a success; what both sides did to people is told by the record and is on no paper.
+
+**On no paper, and why:** land taken by labourers in Extremadura (somebody would have had to be asked whether to send the Guardia Civil), the prisoners of Asturias, the Winter Games of Garmisch (what was taken down from the walls for them is told by the record), what was done in Ethiopia.
+**From memory** are nearly all of these letters; a second reader is due. Looked up on 24 December 2026: the truce of 15 September 1939, the days of the Orzeł and of the Bremen, the partial call-up.

@@ -26,7 +26,7 @@ std::vector<int> Campaign::borderWith(uint8_t n, uint64_t whom, std::vector<int1
     const Ground& g = *ground;
     std::vector<int> out;
     behind.assign(g.size(), -1);
-    for (int c : g.landCells) if (friends(n, owner[size_t(c)])) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && (whom >> owner[size_t(q)] & 1)) { out.push_back(c), behind[size_t(c)] = 0; break; }
+    for (int c : g.landCells) if (friends(n, owner[size_t(c)]) && !nobodys(c)) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && (whom >> owner[size_t(q)] & 1)) { out.push_back(c), behind[size_t(c)] = 0; break; }
     std::vector<int> line = out;
     for (size_t k = 0; k < line.size(); ++k) if (const int c = line[k]; behind[size_t(c)] < kDeep) for (int d = 0; d < 8; ++d)
         if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && behind[size_t(q)] < 0 && friends(n, owner[size_t(q)])) behind[size_t(q)] = int16_t(behind[size_t(c)] + 1), line.push_back(q);

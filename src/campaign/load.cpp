@@ -139,7 +139,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     c.nations.assign(kNations, {});
     std::map<std::string, uint8_t> byName;
     for (auto& k : world.countries) if (k.id < kNations) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
-    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"free city of danzig", "danzig"}})
+    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"australia", "united kingdom"}, {"new zealand", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
     auto open = [&](Table& t, const std::string& path) { if (path.empty() || t.read(path)) return true; error = "cannot read " + path; return false; };
@@ -177,6 +177,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         c.bound.assign(kNations, 0);
         for (auto [power, land] : {std::pair{"Italy", "Libya"}, {"United Kingdom", "Egypt"}, {"United Kingdom", "Palestine"}, {"United Kingdom", "Transjordan"}, {"United Kingdom", "Kuwait"}})
             if (const uint8_t a = nation(power), b = nation(land); a && b) c.bound[a] |= 1ull << b, c.nations[a].friends |= 1ull << b, c.nations[b].friends |= 1ull << a;
+        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens |= 1ull << a;        // by the treaty of 1930: its air bases, and the way to them
     }
 
     // Lines on the ground.
@@ -338,7 +339,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
                 if (auto f = foothold.find(q); now && f != foothold.end()) o = f->second;
                 double m = g->metres(cell, q);
                 // A later one need only have land: whose it is on the day it arrives, nobody knows yet.
-                if (g->land[size_t(q)] && (!now || ((o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3)) && m < far) best = q, far = m;
+                if (g->land[size_t(q)] && (!now || ((o == v.nation || c.passes(v.nation, o)) && crowd[size_t(q)] < 3)) && m < far) best = q, far = m;
             }
         if (best < 0) { notes.push_back(v.name + " (" + u.text(r, "nation") + ") has no land of its own near " + u.text(r, "lat") + " N " + u.text(r, "lon") + " E: left out"); continue; }
         crowd[size_t(best)] += now;
@@ -354,7 +355,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     } };
     divisions(u, c.units, true);
     Table young;
-    if (young.read(oob("later", "units_later.tsv"))) divisions(young, c.later, false);
+    if (join(young, at.file("later", "units_later.tsv"))) divisions(young, c.later, false);
     Table ships;
     if (ships.read(oob("moves", "moves.tsv"))) for (auto& r : ships.rows)
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))

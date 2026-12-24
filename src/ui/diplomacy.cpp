@@ -52,7 +52,7 @@ void Ui::landsTell(app::Game& g) {
     const int who = land_ ? land_ : g.nation;
     if (landsAt_ == c.hour && landsFor_ == who) return;
     landsAt_ = c.hour, landsFor_ = who, ties_ = ties(c, uint8_t(who));
-    if (land_) landPage_ = country(c, uint8_t(land_)), deeds_ = deeds(c, uint8_t(land_)), deed_ = deed_ < int(deeds_.size()) ? deed_ : -1;
+    if (land_) landPage_ = country(c, uint8_t(land_)), deeds_ = deeds(c, uint8_t(land_)), deed_ = deed_ < int(deeds_.size()) ? deed_ : -1, landDress(c);
     g.lands.assign(c.nations.size(), rgb(0xb9b3a2));
     for (size_t i = 0; i < ties_.size(); ++i) if (!c.nations[i].name.empty()) g.lands[i] = int(i) == who ? kSelf : kBond[int(ties_[i].bond)];
 }
@@ -158,6 +158,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!d.closed.empty()) first = true, part("Not now", d.closed, 0, first);
     } else {
         for (auto& q : page.parts) { bool first = true; for (auto& line : q.lines) part(q.head, line.text, line.tone, first); if (!rows.empty()) rows.back().high += 8 * s; }
+        if (landLines_) rows.push_back({"", say("The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -3});
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
@@ -175,7 +176,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     hots_.push_back({{x0, top, x1, top + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
     p.emblem(x + 13 * s, top + 21 * s, 13 * s, page.name), p.title(x + 34 * s, top + 29 * s, page.name, 25, kInk, e - x - 130 * s);
     if (!own) {
-        const float a = p.sign(e, top + 27 * s, words(page.tie.bond), 13.5f, kInk, Right);
+        const float a = p.sign(e, top + 27 * s, landShort_.empty() ? words(page.tie.bond) : landShort_, 13.5f, kInk, Right);
         p.t.box(e - a - 17 * s, top + 17 * s, e - a - 6 * s, top + 28 * s, kBond[int(page.tie.bond)]);
     }
     float y = top + 44 * s;
@@ -189,6 +190,13 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     for (size_t i = size_t(landTop_); i < rows.size() && y + rows[i].high <= bottom + 9 * s; y += rows[i].high, ++i) {
         const Row& r = rows[i];
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
+        if (r.deed == -3) {
+            const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
+            if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+            p.sign(x, y + 14.5f * s, r.text, 13, kRed);
+            hots_.push_back({row, [this, &g] { landRecord(g); }, [this](int d) { landTop_ -= d * 2; }, "land:record"});
+            continue;
+        }
         if (r.deed >= 0) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);

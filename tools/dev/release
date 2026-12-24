@@ -20,6 +20,7 @@ for p in $(pgrep -x ww2); do [ "$(readlink /proc/$p/exe)" != "$to/ww2" ] || { ec
 rm -rf "$to.new"; mkdir -p "$to.new/map"
 cp "$src/ww2" "$to.new/"; [ ! -f "$src/map/models.pack" ] || cp "$src/map/models.pack" "$to.new/map/"; [ ! -d "$src/map/music" ] || cp -r "$src/map/music" "$to.new/map/"; cp -r "$src/data" "$to.new/data"; cp "$src/README.md" "$to.new/"
 [ ! -f "$src/map/world.globe" ] || cp "$src/map/world.globe" "$to.new/map/"
+[ ! -f "$map/south.map" ] || ln "$map/south.map" "$to.new/map/"
 ln "$map/europe.map" "$to.new/map/"; for f in europe.sky europe.vec europe.net europe.land europe.areas europe.depth names-1936.tsv europe.squares europe.sea rail-odbl.lin rail-gaps.lin rail-africa.lin rail-missing.lin rail-bysa.lin forts.tsv font.bin; do cp "$map/$f" "$to.new/map/"; done
 echo "$v" > "$to.new/VERSION"
 printf '#!/bin/bash\ncd "$(dirname "$(readlink -f "$0")")" && WW2_DATA="$PWD/map" exec ./ww2 "$@"\n' > "$to.new/play"; chmod +x "$to.new/play"

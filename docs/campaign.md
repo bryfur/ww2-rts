@@ -642,6 +642,22 @@ after Germany laid down its arms. With Norway as a third ally whom nobody attack
 7 and 6. The Germans break through at the Meuse, far from the stretch the British hold, and are in Paris in a week. Germany has lost 2 to 12 per cent more men by day 310 where they are there.
 Poland is the same war: Warsaw on day 24 in the mean (19 to 28), the end on day 31 (30 to 34), seed by seed the same with and without them.
 
+## The desert (`ground.cpp`, `supply.cpp`, `history.cpp`, `allies.cpp`; `test_south`, `test_desert`)
+
+Only with `south.map` beside the map, and only for squares south of 34 N (`Ground::desert`). A war in Europe goes line for line as before when the armies of `data/world` are left out.
+
+- **Water** (`Ground::dry`): kilometres to the nearest river, town or well of `data/world/wells.tsv`; a poor well counts as one 25 km off. What a division needs a day grows with it, for the water has to come with it, up to three times.
+  Beyond 60 km men die of what is not brought. A post under 3,500 men lives by its oasis.
+- **Roads** count by the square: how fast (`road`: metalled 180, gravel 90, track 60, fields 45, sand 20) and how much (`lorries`, tons a day, `data/world/roads.tsv`). Columns reach 460 km of good road from a railhead or harbour.
+- **Harbours** (`data/world/ports.tsv`) land so many tons a day. Under 500 they draw no traffic from afar. A land without three towns of its own lives by them. Of what is sent to Libya, what the navy lets through arrives
+  (`Campaign::convoys`, route `ita_libya` of `data/oob/sea_routes.tsv`).
+- **The sum**: a division on foot uses some 130 tons a day in a fight, one on wheels 300 to 350. Every division loads each square of its road down to the harbour; the fullest place on it says how much of its need it gets
+  (`supplies()`). `living()` asks the same for any place before one goes there, `tells()` says it: on the map of supply (F6), at the pointer, in the order of an army. Who is not fed goes back along the road.
+- **Lands that share another's war** (`Campaign::bound`, `keeper()`): Libya Italy's; Egypt, Palestine, Transjordan and Kuwait Britain's, once both sides hold land in the south. They have declared nothing: their page says so
+  (`data/countries/lands.tsv`), no list of enemies names them, Egypt's army leaves the frontier and guards Cairo. Peace between the powers ends it.
+- **Staffs**: such a land counts as its power's for the book and for attacks; no season holds them back there, but `Stretch::fed` weighs double. No front runs through sand without water or road (`Ground::nobodys`).
+- **Troops over the sea** (`reinforce()`): what the book misses there, two divisions at a time, as long as what is landed can feed one more. The player sends his own.
+
 ## Air fleets with an order (`air.cpp`; what it is for: docs/sea-and-air.md)
 
 Without an order every group chooses its place and its work each morning, as before. An order of a command (`AirOrder`) holds for all groups below it that have none of a lower one. New in it, and only looked at where somebody has set it:

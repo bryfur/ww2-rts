@@ -420,6 +420,7 @@ def assemble(a, names):
         if a.join:                                          # what stands in that file, but for the levels above the blocks, which are made anew
             old = entries(a.join)
             leaf = struct.unpack("<8sI", open(a.join, "rb").read(12))[1]
+            o.seek(0)                                       # its head too: the offsets are those of the whole file
             with open(a.join, "rb") as d:
                 shutil.copyfileobj(d, o, 1 << 24)           # the offsets stay; its old index lies unused in the middle
             made = {(int(n.split("_")[0]), int(n.split("_")[1])) for n in names if n != "top"}

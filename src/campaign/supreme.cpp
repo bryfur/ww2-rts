@@ -149,14 +149,16 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     for (int o = 1; o < kNations; ++o) ally[size_t(o)] = friends(n, uint8_t(o)), neutral[size_t(o)] = !ally[size_t(o)] && !war(uint8_t(o));
     auto beside = [&](int c, uint8_t a, uint8_t b) {            // a holds it, and b the square next to it
         if ((foes >> a & 1) && neutral[b] && (!gate[b] || side[a] > side[gate[b]])) gate[b] = chief[a];
+        if (nobodys(c)) return;
         if (!ally[b] && (a == n || (near[size_t(c)] && ally[a] && (foes >> b & 1)))) edge.push_back({c, b});
     };
+    auto whose = [&](size_t q) { return bound.empty() ? owner[q] : master(owner[q]); };       // a colony's border is that of its power
     for (int c : g.landCells) {
-        const uint8_t a = owner[size_t(c)];
+        const uint8_t a = whose(size_t(c));
         ++land[a], steep[a] += g.land[size_t(c)] == uint8_t(Land::Mountain);
         if (!a) continue;
-        if (c + 1 < int(g.size()) && g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) beside(c, a, b), beside(c + 1, b, a);
-        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) beside(c, a, b), beside(c + g.w, b, a);
+        if (c + 1 < int(g.size()) && g.x(c) + 1 < g.w) if (const uint8_t b = whose(size_t(c) + 1); b != a && b && g.land[size_t(c) + 1]) beside(c, a, b), beside(c + 1, b, a);
+        if (c + g.w < int(g.size())) if (const uint8_t b = whose(size_t(c + g.w)); b != a && b && g.land[size_t(c + g.w)]) beside(c, a, b), beside(c + g.w, b, a);
     }
     auto likes = [&](uint8_t o) { return int(kThrough * 1000 * double(land[o] - steep[o]) / double(std::max<int64_t>(1, land[o]))); };
     std::vector<int> asGate(kNations), asWatch(kNations);       // what the one may bring through it, less what it takes to beat it, and what it may bring itself: strength times likelihood

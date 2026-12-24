@@ -2,9 +2,11 @@
 //   test_south DIR_WITH [DIR_BEFORE]
 #include "campaign.hpp"
 #include "map/world.hpp"
+#include "navy/water.hpp"
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <string>
 using namespace campaign;
 
@@ -41,6 +43,27 @@ int main(int argc, char** argv) {
     int via = 0;
     for (int c : g->landCells) via += g->road[size_t(c)] == 180;
     check(via > 300, std::to_string(via) + " squares with a metalled road in the desert");
+    {   // Ships stay at sea: neither the desert west of the Delta nor its lakes are any.
+        navy::Water w;
+        std::ifstream there(with + "/europe.sea");
+        check(there.good(), "the map has its grid of the sea beside it");
+        w.read(world, {with + "/europe.sea"});
+        auto open = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return w.sea(w.at({int32_t(x), int32_t(y)})); };
+        std::string wrong;
+        struct { const char* name; double lon, lat; bool sea; } all[] = {{"Wadi Natrun", 30.1, 30.4, false}, {"south of Alexandria", 29.9, 30.9, false}, {"El Hammam", 29.4, 30.75, false}, {"the Delta", 30.9, 31.0, false}, {"Qattara", 27.5, 29.9, false}, {"Galilee", 35.6, 32.8, false}, {"off Alexandria", 29.8, 31.4, true}, {"off Tobruk", 24.1, 32.3, true}, {"the Gulf of Sirte", 18.5, 31.5, true}, {"off Haifa", 34.8, 32.9, true}, {"the Gulf of Suez", 32.8, 29.2, true}};
+        for (auto& q : all) if (open(q.lon, q.lat) != q.sea) wrong += std::string(wrong.empty() ? "" : ", ") + q.name;
+        if (!wrong.empty()) for (int level : {6, 9}) for (auto [lon, lat] : {std::pair{30.1, 30.4}, {27.5, 29.9}, {29.8, 31.4}}) {
+            double x, y;
+            map::project(lon, lat, x, y);
+            auto tile = std::make_unique<map::Tile>();
+            const double side = map::kRoot / double(1 << level);
+            const int tx = int((x - map::kX0) / side), ty = int((y - map::kY0) / side), cx = int((x - map::kX0 - tx * side) / side * 256), cy = int((y - map::kY0 - ty * side) / side * 256);
+            world.bare(level, uint32_t(tx), uint32_t(ty), *tile);
+            const uint8_t* c = &tile->cover[(size_t(cy + 1) * map::kCoverN + size_t(cx + 1)) * 2];
+            printf("       %.1f E %.1f N, level %d: %s, cover %d and %d, %d, water is %d\n", lon, lat, level, tile->sea ? "sea" : "a tile", c[0] & 15, c[0] >> 4, c[1], int(map::Water));
+        }
+        check(wrong.empty(), "ships find water where the sea is, and nowhere else" + (wrong.empty() ? "" : ": not at " + wrong));
+    }
     std::string ports;
     for (auto& h : g->harbours) ports += h.name + " " + std::to_string(h.tons) + ", ";
     check(g->harbours.size() > 20, std::to_string(g->harbours.size()) + " harbours: " + ports.substr(0, 160));

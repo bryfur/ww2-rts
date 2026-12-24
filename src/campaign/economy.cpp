@@ -51,6 +51,7 @@ void Campaign::muster(Country& home) {
         for (int d = 0; d < 8; d += 2) if (int q = g.step(c, d); q >= 0 && front[size_t(q)] == 255) front[size_t(q)] = front[size_t(c)], next.push_back(q);
     }
     for (auto& f : front) if (f == 255) f = Home;
+    if (g.south()) for (int c : g.landCells) if (g.desert[size_t(c)]) front[size_t(c)] = South;        // whatever is fought with there comes out of that front's depots
 
     Economy& e = home.economy;
     e.policy = home.files->start, e.begin(home.files->data);

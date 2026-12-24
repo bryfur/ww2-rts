@@ -32,7 +32,7 @@ void Campaign::begin() {
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
         nations[u.nation].start += std::max(u.men, u.start);    // in peace with those who will be called up: what is lost later is reckoned against all of them
         if (types[size_t(u.type)].local && u.camp < 0) u.camp = u.cell;
-        if (const uint8_t o = owner[size_t(u.cell)]; o && !friends(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
+        if (const uint8_t o = owner[size_t(u.cell)]; o && !passes(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
     }
     for (auto& w : wings) w.zone = -1;
     rebuild();

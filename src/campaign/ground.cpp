@@ -263,10 +263,13 @@ static void desert(const map::World& world, Ground& g) {
     }
     g.dry.assign(g.size(), 0), g.desert = in;
     // Roads, per cent as elsewhere: open desert, fields along rivers and round towns, then what is built. A metalled road that has all its traffic to itself carries further than Europe's.
-    for (int c : g.landCells) if (in[size_t(c)]) g.dry[size_t(c)] = uint8_t(std::min(255, far[size_t(c)])), g.road[size_t(c)] = far[size_t(c)] < 9 ? 45 : 14;
+    for (int c : g.landCells) if (in[size_t(c)]) g.dry[size_t(c)] = uint8_t(std::min(255, far[size_t(c)])), g.road[size_t(c)] = far[size_t(c)] < 9 ? 45 : 20;
+    g.lorries.assign(g.size(), 0);
+    for (int c : g.landCells) if (in[size_t(c)]) g.lorries[size_t(c)] = far[size_t(c)] < 9 ? 500 : 60;        // tons a day. Ours, as the classes below where the table has no figure
     for (auto& w : rows("data/world/roads.tsv")) {
         if (std::atoi(w["opened"].c_str()) > 1939) continue;
-        const uint8_t good = w["surface"] == "metalled" ? 180 : w["surface"] == "gravel" ? 80 : 32;
+        const uint8_t good = w["surface"] == "metalled" ? 180 : w["surface"] == "gravel" ? 90 : 60;
+        const uint16_t tons = uint16_t(std::atoi(w["tons_day"].c_str()) > 0 ? std::atoi(w["tons_day"].c_str()) : good == 180 ? 1500 : good == 90 ? 800 : 250);
         std::istringstream points(w["points"]);
         int last = -1;
         double px = 0, py = 0;
@@ -278,7 +281,7 @@ static void desert(const map::World& world, Ground& g) {
             for (int k = last < 0 ? 0 : 1; k <= n; ++k) {
                 const double u = n ? double(k) / n : 1;
                 const int c = g.cellAt(px + (x - px) * u, py + (y - py) * u);
-                auto pave = [&](int q) { if (q >= 0 && g.land[size_t(q)] && in[size_t(q)]) g.road[size_t(q)] = std::max(g.road[size_t(q)], good); };
+                auto pave = [&](int q) { if (q >= 0 && g.land[size_t(q)] && in[size_t(q)]) g.road[size_t(q)] = std::max(g.road[size_t(q)], good), g.lorries[size_t(q)] = std::max(g.lorries[size_t(q)], tons); };
                 pave(c);
                 if (c >= 0 && !g.land[size_t(c)]) for (int d = 0; d < 8; ++d) pave(g.step(c, d));        // between two towns on a bay it follows the shore
                 if (c >= 0) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && !g.land[size_t(q)]) for (int e = 0; e < 8; e += 2) if (const int o = g.step(q, e); o >= 0 && o != c && g.apart(o, c) == 1) pave(o);
@@ -286,6 +289,17 @@ static void desert(const map::World& world, Ground& g) {
             px = x, py = y, last = 1;
         }
     }
+    // A town a square away from the great road has its street to it.
+    std::vector<int> towns;
+    for (auto& t : g.cities) towns.push_back(t.cell);
+    for (auto& p : world.places) if (world.inSouth(p.x, p.y)) towns.push_back(shore(g.cellAt(p.x, p.y)));
+    std::vector<std::pair<int, int>> streets;
+    for (int c : towns) if (c >= 0 && in[size_t(c)] && g.road[size_t(c)] < 50) {
+        int best = -1;
+        for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && in[size_t(q)] && g.road[size_t(q)] >= 50 && (best < 0 || g.road[size_t(q)] > g.road[size_t(best)])) best = q;
+        if (best >= 0) streets.push_back({c, best});
+    }
+    for (auto [c, q] : streets) g.road[size_t(c)] = g.road[size_t(q)], g.lorries[size_t(c)] = g.lorries[size_t(q)];
     for (auto& w : rows("data/world/ports.tsv")) if (const int c = shore(at(w["lon"], w["lat"])); c >= 0) g.harbours.push_back({c, std::atoi(w["tons_day_war"].c_str()), w["base"]});
 }
 

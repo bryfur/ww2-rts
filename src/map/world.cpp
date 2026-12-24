@@ -102,7 +102,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
         const uint8_t* q = southFile_->read(0, sizeof(Header), room);
         if (q) std::memcpy(&h, q, sizeof h);
         south_ = !q || std::memcmp(h.magic, "WW2MAP1", 8) || int(h.leaf) + 1 != leaf_ ? nullptr : table<Entry>(*southFile_, h.index, h.count, southIndex_);
-        if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), ball::southern = true;
+        if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), terrain_ = sum_, ball::southern = true;
         else fprintf(stderr, "south.map is no terrain file of this version: the land ends with Europe\n"), southFile_.reset();
     }
     if (!readVectors(vectors, error)) return false;
@@ -400,21 +400,41 @@ void World::openSouth(const std::string& dir) {
         }
         end();
     }
+    // What of a line lies in the south, to the kilometre: Europe's map has its own.
+    auto within = [&](const std::vector<int32_t>& pts, auto&& add) {
+        std::vector<int32_t> run;
+        auto end = [&] { if (run.size() > 2) add(run); run.clear(); };
+        for (size_t i = 0; i + 1 < pts.size(); i += 2) {
+            const int steps = i ? std::max(1, int(std::hypot(double(pts[i]) - pts[i - 2], double(pts[i + 1]) - pts[i - 1]) / 1e4)) : 1;
+            bool last = false;
+            for (int k = i ? 1 : steps; k <= steps; ++k) {
+                const double u = double(k) / steps, x = i ? pts[i - 2] + (double(pts[i]) - pts[i - 2]) * u : pts[i], y = i ? pts[i - 1] + (double(pts[i + 1]) - pts[i - 1]) * u : pts[i + 1];
+                double lon, lat;
+                unproject(x / 10, y / 10, lon, lat);
+                const bool in = southOf(lon, lat);
+                if (in && (run.empty() || k == steps)) run.push_back(int32_t(x)), run.push_back(int32_t(y));
+                if (!in && !run.empty()) { run.push_back(int32_t(x)), run.push_back(int32_t(y)); end(); }
+                last = in;
+            }
+            if (!last) end();
+        }
+        end();
+    };
     for (auto& r : rowsOf("data/world/rail.tsv")) {
         if (const int year = std::atoi(r["opened"].c_str()); year > 1939) continue;
-        const auto pts = pointsOf(r["points"]);
-        if (pts.size() < 4) continue;
-        Line l;
         const bool narrow = std::atoi(r["gauge_mm"].c_str()) < 1300;
-        l.kind = Rail, l.width = narrow ? 1.0f : 1.4f, l.flags = narrow ? kNarrow : 0, l.id = uint32_t(rails_.size());
-        for (int32_t v : pts) l.xy.push_back(v / 10.0);
-        rails_.push_back(std::move(l)), addLine(Rail, narrow, pts, 0, 0);
+        within(pointsOf(r["points"]), [&](const std::vector<int32_t>& pts) {
+            Line l;
+            l.kind = Rail, l.width = narrow ? 1.0f : 1.4f, l.flags = narrow ? kNarrow : 0, l.id = uint32_t(rails_.size());
+            for (int32_t v : pts) l.xy.push_back(v / 10.0);
+            rails_.push_back(std::move(l)), addLine(Rail, narrow, pts, 0, 0);
+        });
     }
     for (auto& r : rowsOf("data/world/roads.tsv")) {
         if (const int year = std::atoi(r["opened"].c_str()); year > 1939) continue;
         const std::string& s = r["surface"];
         const RoadClass c = s == "metalled" ? RoadClass::Main : s == "gravel" ? RoadClass::Secondary : RoadClass::Track;
-        addLine(Road, uint8_t(uint8_t(c) | uint8_t(s == "metalled" ? Surface::Asphalt : s == "gravel" ? Surface::Macadam : Surface::Dirt) << 3), pointsOf(r["points"]), 0, 0);
+        within(pointsOf(r["points"]), [&](const std::vector<int32_t>& pts) { addLine(Road, uint8_t(uint8_t(c) | uint8_t(s == "metalled" ? Surface::Asphalt : s == "gravel" ? Surface::Macadam : Surface::Dirt) << 3), pts, 0, 0); });
     }
     openBases("data/world/airfields.tsv");
     for (auto& r : rowsOf("data/world/ports.tsv")) {

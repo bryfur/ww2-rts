@@ -1284,6 +1284,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
             // Rough: reckoned by the rules above the battles, and a battle of companies costs more. So no figure.
             if (preview_.lose > 0 && preview_.odds > 0) { const float part = float(preview_.lose) / float(std::max(1, g.war->units[size_t(previewUnit_)].men)); b += part < 0.01f ? ", few losses" : part < 0.04f ? ", heavy losses" : ", very heavy losses"; }
             if (preview_.lack != Reason::None) b += ", " + std::string(campaign::words(preview_.lack));
+            if (std::string t = livesAt(g, previewCell_); !t.empty()) b += ". " + t.substr(0, t.find(':'));
         }
     }
     else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
@@ -1322,6 +1323,10 @@ void Ui::warTag(Paint& p, app::Game& g) {
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     else if (skies_ && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
     else if (remembered_ >= 0) recordTag(g, a, b);
+    else if (Spot at; g.supplyShown && inside_ && !hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) {      // the map of supply answers why it is red there
+        const int cell = g.war->ground->cellAt(at.x, at.y);
+        if (std::string t = livesAt(g, cell); !t.empty()) a = capital(g.war->place(cell)), b = t.substr(0, t.size() - 1);
+    }
     if (a.empty()) return;
     const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);

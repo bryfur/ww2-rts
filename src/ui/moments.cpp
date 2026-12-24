@@ -121,7 +121,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
     }
     // Who else is at war on our side, and against us.
     std::vector<std::string> friends, foes;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != me && !c.nations[i].fallen && c.war(uint8_t(i)) && std::find(s.who.begin(), s.who.end(), int(i)) == s.who.end()) {
+    for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != me && !c.nations[i].fallen && c.war(uint8_t(i)) && !c.keeper(uint8_t(i)) && std::find(s.who.begin(), s.who.end(), int(i)) == s.who.end()) {
         if (c.friends(me, uint8_t(i)) && (c.nations[i].foes & c.nations[me].foes)) friends.push_back(the(c.nations[i].name));
         else if (c.enemies(me, uint8_t(i))) foes.push_back(the(c.nations[i].name));
     }

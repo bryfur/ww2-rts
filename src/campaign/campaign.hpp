@@ -55,7 +55,9 @@ struct Ground {                                                 // never changes
     struct Harbour { int32_t cell = -1; int tons = 0; std::string name; };     // tons a day that reach the quay in a war
     std::vector<Harbour> harbours;
     std::vector<uint8_t> desert;                                // 1: a square of that land
+    std::vector<uint16_t> lorries;                              // tons a day that columns can carry over that square, both ways of the road in use
     bool south() const { return !dry.empty(); }
+    bool nobodys(int c) const { return south() && desert[size_t(c)] && dry[size_t(c)] > 90 && road[size_t(c)] < 45; }      // sand without water or road: no army stands there, and no front runs through it
     bool oasis(int c) const { return south() && desert[size_t(c)] && !dry[size_t(c)]; }      // water in it, in the south
     // The squares of the map before it had the south, a rectangle of these: whatever asks the dice about a square asks by its number there, so that a war in Europe goes the same way with the south on the map as without.
     int oldX = 0, oldY = 0, oldW = 0, oldH = 0;                 // oldW 0: this is that map
@@ -794,7 +796,7 @@ public:
     struct Stretch {
         uint8_t foe = 0;
         int32_t place = -1, from = -1, goal = -1;               // where the least stands; our square before it; the first great place beyond
-        bool wet = false, settled = true;                       // only over a great river; he has dug in there, or is still on the move
+        bool wet = false, settled = true, sand = false;         // only over a great river; he has dug in there, or is still on the move; in the desert
         int works = 0, divisions = 0;                           // the works there; ours within 320 km
         int16_t odds = -900, window = 0, time = 0;              // as Prospect::through and time; by how much better than when those of his would be back who are bound elsewhere
         int16_t ready = 0, fed = 0, stormed = 0, lasts = 0, needs = 0;         // states::Push has them
@@ -938,7 +940,25 @@ public:
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
     int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100
     // Lands whose peace goes with another's: Libya with Italy's, Egypt's, Palestine's with Britain's, whose troops stand there. [country]: bits. Only where the map has the south.
+    // How many can live at a place in the desert: what road, port and wells allow. supply.cpp. For land not yet taken: as if the way there were ours.
+    struct Living {
+        int tons = 0, want = 0, here = 0, divisions = 0;        // a day: what can be brought there; what one of his divisions uses in a fight, with the water that must be carried; how many of his stand about there, in halves; how many can live there
+        int km = 0, from = -1, port = -1;                       // the way by road from the railhead or harbour; that square; Ground::harbours, if it is one
+        int dry = 0;                                            // Ground::dry of the place
+        enum Why : uint8_t { Plenty, Road, Port, Far, Nothing } why = Plenty;     // what sets the limit
+        explicit operator bool() const { return want > 0; }
+    };
+    Living living(uint8_t n, int cell) const;
+    int comesBy(int cell) const;
+    bool nobodys(int c) const { return ground->nobodys(c) || (ground->south() && ground->desert[size_t(c)] && war(owner[size_t(c)]) && !flow.empty() && flow[size_t(c)] < 15); }       // no army can stand there, his own or another's
+    int convoys(uint8_t n) const;                               // thousandths of what it sends to such a land over the sea that arrive: allies.cpp
+    float tonsOf(const Unit& u) const;                          // a day in a fight, in the desert, with its water
+    std::string tells(const Living& l) const;                   // "Two divisions can live there: the track from Bardia, 110 km, takes 400 tons a day, and the wells are poor."
     std::vector<uint64_t> bound;
+    uint8_t keeper(uint8_t land) const { for (size_t p = 1; p < bound.size(); ++p) if (bound[p] >> land & 1) return uint8_t(p); return 0; }        // whose wars it shares; 0: its own
+    uint8_t master(uint8_t land) const { const uint8_t k = keeper(land); return k ? k : land; }
+    uint64_t wards(uint8_t n) const { return 1ull << n | (bound.empty() ? 0 : bound[n]); }        // it, and the lands that share its wars
+    uint64_t kept() const { uint64_t all = 0; for (uint64_t b : bound) all |= b; return all; }        // every land that has declared no war itself
     void bind();                                                // whoever is bound takes the wars of its power, if both sides hold land in the south
     std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
     std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
@@ -1176,7 +1196,7 @@ private:
     bool lets(uint8_t nation, int hq, uint64_t against, std::map<int, int32_t>& gone) const;          // may this army go against those? gone: by theatre, who has left with those asked for before
     std::pair<int, std::string> cost(uint8_t nation, int cell, double takes) const;                  // tenths of points: what it would lay bare elsewhere to bring so much together there
     // allies.cpp
-    void allies(), resolveAllies();
+    void allies(), resolveAllies(), reinforce();
     void sendMore(Overseas& f, const Weighed& w), answerAlly(Overseas& f), askPlayer(Overseas& f, const Weighed& w), ashoreThere(Overseas& f), leadThere(Overseas& f), goHomeOver(Overseas& f, const std::vector<int>& mine);
     bool choosePlace(Overseas& f, int many) const;
     void manStretch(Overseas& f), leaveStretch(Overseas& f);

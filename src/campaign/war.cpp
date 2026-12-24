@@ -16,7 +16,7 @@ std::string text(const savefile::File& f, const char* name) { const auto* p = f.
 std::unique_ptr<War> begin(map::World& world, const Files& files, const Ground& base, const Asked& a, const War* like, std::string& error) {
     auto w = std::make_unique<War>();
     w->start = a.start, w->country = a.country;
-    if (like && like->same(a.start, a.country)) {
+    if (like && like->same(a.start, a.country) && like->ground->size() == base.size()) {       // not from a war on the other ground: Theatre::read
         w->ground = like->ground, w->layout = like->layout, w->first = like->first;
         w->campaign = std::make_unique<Campaign>(*like->campaign);      // for what is not in the bytes: the files behind its economy, its fleets, its governments
         if (!w->campaign->load(*w->first)) return error = "the war cannot be begun again", nullptr;

@@ -21,6 +21,7 @@ int hourIn(const std::string& s, int usual) {
     int h = 0, m = 0;
     return p != std::string::npos && std::sscanf(s.c_str() + p, " at %d:%d", &h, &m) == 2 && h >= 0 && h < 24 ? h : usual;
 }
+constexpr int kGuards = 12, kNearby = 40;                       // squares: round the capital of a land that has declared no war; from the frontier of the other side
 constexpr int kLeave = 10 * 24;                                 // hours Germany has to clear the land beyond the line. Invented
 }  // namespace
 
@@ -32,21 +33,30 @@ void Campaign::bind() {
     uint64_t there = 0;                                         // who holds land in the south, by himself or by one that is bound to him
     for (int c : ground->landCells) if (ground->desert[size_t(c)]) there |= 1ull << owner[size_t(c)];
     for (size_t n = 1; n < bound.size(); ++n) if (bound[n] & there) there |= 1ull << n;
-    for (size_t n = 1; n < bound.size(); ++n) for (size_t k = 1; bound[n] && k < bound.size(); ++k) if (bound[n] >> k & 1) {
+    const uint64_t all = kept();
+    std::vector<std::pair<uint8_t, uint8_t>> over;              // land, and with whom its power fights no more
+    for (size_t n = 1; n < bound.size(); ++n) for (size_t k = 1; bound[n] && !nations[n].fallen && k < bound.size(); ++k) if (bound[n] >> k & 1) {
         Nation &power = nations[n], &land = nations[k];
         uint64_t foes = 0;
-        for (size_t o = 1; o < bound.size(); ++o) if (power.foes >> o & 1 && !(land.friends >> o & 1)) {
+        for (size_t o = 1; o < bound.size(); ++o) if (power.foes >> o & 1 && !(all >> o & 1) && !(land.friends >> o & 1)) {
             // One without land there comes by leave of an ally who has some, and is at war with the same: Germany, once Italy fights.
             bool near = there >> o & 1;
             for (size_t a = 1; a < bound.size() && !near; ++a) near = nations[o].friends >> a & 1 && there >> a & 1 && power.foes >> a & 1;
-            if (near) foes |= 1ull << o;
+            if (near) foes |= wards(uint8_t(o));
         }
+        foes &= ~(land.friends | 1ull << k);
+        for (size_t o = 1; o < bound.size(); ++o) if (land.foes >> o & 1 && !(foes >> o & 1)) over.push_back({uint8_t(k), uint8_t(o)});
         for (size_t o = 1; o < bound.size(); ++o) if (foes >> o & 1 && !(land.foes >> o & 1)) {
             for (Nation* q : {&land, &nations[o]}) if (!q->foes) q->warSince = hour;
             for (size_t q : {k, o}) if (known[q].size() != units.size()) known[q].assign(units.size(), {});
             land.foes |= 1ull << o, nations[o].foes |= 1ull << k, nations[o].friends &= ~(1ull << k), land.friends &= ~(1ull << o);
+            // Its own army has no part in it: it leaves the frontier to the power's troops and guards the capital and what lies round it.
+            const int home_ = seat(uint8_t(k));
+            for (Unit& u : units) if (u.nation == k && u.inField() && u.state == State::Ready && home_ >= 0 && ground->apart(u.cell, home_) > kGuards)
+                if (std::any_of(ground->landCells.begin(), ground->landCells.end(), [&](int c) { return owner[size_t(c)] != k && (wards(uint8_t(o)) >> owner[size_t(c)] & 1) && ground->apart(c, u.cell) <= kNearby; })) send(u, Mission::Withdraw, home_, 6);
         }
     }
+    for (auto [k, o] : over) peace(k, o);
 }
 bool Campaign::meets(const Turn& t) const {
     std::string s = low(t.condition);

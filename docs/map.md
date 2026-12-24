@@ -8,6 +8,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | File | Holds | Made by | Terms |
 |---|---|---|---|
 | `world.globe` | The whole earth, 5 to 10 km fine: docs/globe.md | `globe.py` | Credits only (HILDA+), else public domain |
+| `south.map` | The land from 34 N to 22 N and from Morocco to the Gulf, on Europe's own plane: 64 m heights, 128 m cover. Same form as `europe.map`; what it has comes before that. Without it the land ends at 34 N | `fetch.py --window`, `build.py --window --beside`, `--edge`, `--join` | Credits: Copernicus GLO-90, ESA WorldCover |
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |

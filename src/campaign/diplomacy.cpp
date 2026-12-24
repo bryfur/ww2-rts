@@ -48,7 +48,7 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         states::Tie& t = out[i];
         if (c.nations[i].fallen) t.why = "Its army has laid down its arms";
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
-        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
+        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : c.keeper(uint8_t(i)) ? c.nations[c.keeper(uint8_t(i))].name + " fights from its land. It has declared no war itself" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It takes no part in this";
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
         if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed || t.bond == Bond::Held) continue;

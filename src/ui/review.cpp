@@ -23,7 +23,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     r.foe = foe, r.whole = !foe;
     const bool over = !account_.open && account_.closed.end != Account::None;
     // When it began and ended.
-    uint64_t foes = foe ? 1ull << foe : over ? account_.closed.foes : account_.foes;
+    const uint64_t foes = foe ? 1ull << foe : (over ? account_.closed.foes : account_.foes) & ~c.kept();       // without the lands that others fight from
     r.from = over ? account_.closed.from : account_.from, r.until = c.hour;
     if (!foe && over) r.until = account_.closed.until;
     if (foe) for (auto& e : c.events) if (e.what == Event::War && ((e.nation == me && e.other == foe) || (e.nation == foe && e.other == me))) { r.from = std::max(r.from, e.hour); break; }
@@ -64,7 +64,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     if (lostPart) r.story.push_back(say("Foreign troops or treaties hold %d %% of our land.", lostPart));
     else if (land) r.story.push_back("All our own land is in our hands.");
     if (won > 20) r.story.push_back("Our armies stand on enemy soil.");
-    if (foe) { r.story.clear(); std::vector<std::string> still; for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.enemies(me, uint8_t(i)) && !c.nations[i].fallen) still.push_back(the(c.nations[i].name)); r.story.push_back(still.empty() ? "Nobody else is at war with us." : "The war goes on: " + andList(still) + (still.size() > 1 ? " are" : " is") + " still at war with us."); }
+    if (foe) { r.story.clear(); std::vector<std::string> still; for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.enemies(me, uint8_t(i)) && !c.nations[i].fallen && !c.keeper(uint8_t(i))) still.push_back(the(c.nations[i].name)); r.story.push_back(still.empty() ? "Nobody else is at war with us." : "The war goes on: " + andList(still) + (still.size() > 1 ? " are" : " is") + " still at war with us."); }
 
     // The price: what had been lost before this war is taken off, day by day out of the tolls.
     auto before = [&](int n) { Review::Price p; p.nation = n; for (auto& t : c.tolls) if (t.nation == n && t.day * 24 + 23 < r.from) p.dead = t.dead, p.taken = t.prisoners + t.interned, p.tanks = t.tanks, p.planes = t.planes; return p; };

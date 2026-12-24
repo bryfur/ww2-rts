@@ -42,3 +42,6 @@ def ottoman(L, H, r, top, semi=2, yard=True, minarets=((1, 1), (-1, 1)), mh=60, 
 def horse(m, x, y, z, k=1.0, tint=BZ, turn=0.0):                        # a rider in bronze on his horse, head to -y
     if m.l > 2: return m.box(x - k, y - 2 * k, z, x + k, y + 2 * k, z + 5 * k, 'flat', tint)
     b = lambda *q: m.box(*[v * k for v in q], 'flat', tint, turn=turn, at=(x, y, z)); b(-.5, -1.4, 1.7, .5, 1.4, 2.9); b(-.3, -2.2, 2.4, .3, -1.2, 4.0); b(-.25, -2.8, 3.4, .25, -2.0, 4.0); [b(a - .14, c - .16, 0, a + .14, c + .16, 1.8) for a in (-.32, .32) for c in (-1.1, 1.1)]; b(-.34, -.4, 2.8, .34, .3, 4.3); b(-.2, -.25, 4.3, .2, .15, 4.9)
+def hollow(m, P, d, z0, z1, mat, tint, top='smooth', foot=None):
+    """A thick wall round a court: its outer face, the walk on it, its inner face; one piece, so that the inner face is known for what it is."""
+    I = outset(P, -d); n = len(P); walls(m, P, z0, z1, mat, tint); walls(m, I[::-1], z0 if foot is None else foot, z1, mat, tint); [m.poly([(*P[i], z1), (*P[(i + 1) % n], z1), (*I[(i + 1) % n], z1), (*I[i], z1)], top, tint, n=(0, 0, 1)) for i in range(n)]

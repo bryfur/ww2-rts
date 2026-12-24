@@ -566,6 +566,37 @@ CAIRO_BRIDGES = []
 CAIRO_GROUNDS = [
  ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
 ]
+OLDCITY = [(35.2277, 31.7765), (35.2261, 31.7790), (35.2263, 31.7793), (35.2305, 31.7816), (35.2337, 31.7830), (35.2372, 31.7827), (35.2369, 31.7808), (35.2371, 31.7759), (35.2339, 31.7747), (35.2318, 31.7733), (35.2295, 31.7729), (35.2281, 31.7723), (35.2276, 31.7748)]        # the walls of Jerusalem, clockwise from the Jaffa Gate: its gates from Wikidata, the corners from general knowledge
+OLDGATES = {'Jaffa Gate': (35.227694, 31.776528), "Herod's Gate": (35.23375, 31.783), "Lions' Gate": (35.236944, 31.780833), 'Zion Gate': (35.229517, 31.772864), 'Dung Gate': (35.233889, 31.774722), 'New Gate': (35.226278, 31.779306)}
+def oldcity():
+    out = []; c = OLDCITY[0]; o = project(*c); flat = lambda w: (project(*w)[0] - o[0], project(*w)[1] - o[1]); q = [flat(w) for w in OLDCITY]; left = {n: flat(w) for n, w in OLDGATES.items()}
+    for a, b in zip(q, q[1:] + q[:1]):
+        L = math.dist(a, b); n = max(1, round(L / 32.5)); t = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 180
+        for k in range(n):
+            f = (k + .5) / n; p = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            if math.dist(p, flat((35.2305, 31.781639))) < 24 or math.dist(p, flat((35.227778, 31.776111))) < 42: continue       # there stand the Damascus Gate and the citadel
+            g = [n for n, w in left.items() if math.dist(p, w) < 19]
+            for n_ in g: del left[n_]
+            out.append((g[0] if g else f'Walls of Jerusalem {len(out) + 1}', 'JerusalemGate_1' if g else 'JerusalemWall' + 'AAB'[len(out) % 3] + '_1', *at(c, *p), f'{t:.1f}m', 0, 33, 8, 14, 'between the gates, Q2918723'))
+    return out
+EAST = [
+ ('Dome of the Rock', 'DomeOfTheRock_1', 35.235278, 31.778056, 351, 0, 156, 132, 38, 'Q172077'),
+ ('Al-Aqsa Mosque', 'AlAqsa_1', 35.235833, 31.776111, 351, 0, 64, 82, 34, 'Q12192963'),
+ ('Church of the Holy Sepulchre', 'HolySepulchre_1', 35.22975, 31.778444, 178, 0, 60, 51, 34, 'Q187702'),
+ ('Damascus Gate', 'DamascusGate_1', 35.2305, 31.781639, 330, 0, 35, 14, 16, 'Q947597'),
+ ('Tower of David', 'TowerOfDavid_1', 35.227778, 31.776111, 180, 0, 59, 67, 34, 'Q1177765'),
+ ('YMCA, Jerusalem', 'YmcaJerusalem_1', 35.221342, 31.774175, 85, 0, 89, 24, 46, 'Q6185163'),
+ ('King David Hotel', 'KingDavidHotel_1', 35.222222, 31.774444, 265, 0, 113, 31, 21, 'Q1375672'),
+ ('Umayyad Mosque', 'UmayyadMosque_1', 36.306667, 33.511389, 178, 0, 158, 103, 77, 'Q183562'),
+ ('Al-Kadhimiya Mosque', 'Kadhimain_1', 44.33796, 33.37997, 200, 0, 124, 133, 35, 'Q154116'),
+ ('Citadel of Qaitbay', 'Qaitbay_1', 29.8852, 31.213, 190, 0, 148, 126, 21, 'Q1938065'),
+ ('Red Castle of Tripoli', 'RedCastle_1', 13.1804, 32.8961, 150, 0, 123, 128, 22, 'Q11283904'),
+ ('Al-Zaytuna Mosque', 'Zitouna_1', 10.171111, 36.797222, 330, 0, 70, 100, 45, 'Q1291779'),
+] + oldcity()
+EAST_BRIDGES = []
+EAST_GROUNDS = [
+ ('Haram, court', 'square', 35.2356, 31.7780, 99, 0, 460, 270), ('Mount of Olives', 'grove', 35.2425, 31.7790, 80, 0, 700, 260), ('Damascus, before the mosque', 'square', 36.3055, 33.5115, 90, 0, 60, 40),
+]
 CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME, VIENNA, PRAGUE, BUDAPEST]
 BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES, VIENNA_BRIDGES, PRAGUE_BRIDGES, BUDAPEST_BRIDGES]
 GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS, VIENNA_GROUNDS, PRAGUE_GROUNDS, BUDAPEST_GROUNDS]

@@ -15,6 +15,7 @@ struct LandForces {
     std::vector<LandKind> kinds;
     int planes[5] = {};                         // campaign::Role: fighters, bombers, dive bombers, reconnaissance, transport
     int64_t men = 0;                            // under arms on that day, on the chart
+    std::vector<std::string> gone;              // countries of the chart that are none on that day: nobody buys there
     bool war = false;                           // it is at war on that day: its books begin mobilised
 };
 struct LandRegion { std::string id; std::vector<std::pair<double, double>> towns; };

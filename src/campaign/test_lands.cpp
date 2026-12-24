@@ -1,6 +1,7 @@
 // Books for everybody by one rule (src/nation/lands.cpp, lands.cpp): every country of the chart at both starts, a year of its economy alone, set beside its row. Seconds.
 //   out/test_lands                         both starts, every country: do its tables hold together, does it stand on its feet for a year
 //   out/test_lands show Poland 1939-09-01 [DIR]     one of them month by month; DIR: its tables are written there, for out/economy --data DIR
+//   out/test_lands war 1939-09-01 24 [SEED]         a war that nobody plays, day by day: who has books, what they cost, how the others stand; a day that takes twenty seconds says where it is
 //   out/test_lands week Poland 1939-09-01 30        a war or a peace on the map, led by the player: so many days, an order abroad, saved and opened
 #include "campaign.hpp"
 #include "diplomacy.hpp"
@@ -9,10 +10,19 @@
 #include "nation/lands.hpp"
 #include "war.hpp"
 #include <chrono>
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#if __has_include(<execinfo.h>)
+#include <csignal>
+#include <execinfo.h>
+#include <unistd.h>
+static void stuck(int) { void* at[40]; backtrace_symbols_fd(at, backtrace(at, 40), 1); _exit(3); }
+#else
+static unsigned alarm(unsigned) { return 0; }
+#endif
 using namespace campaign;
 
 namespace {
@@ -30,6 +40,51 @@ int main(int argc, char** argv) {
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
     auto ground = readGround(world, error);
     if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (what == "war") {
+        Campaign c;
+        std::vector<std::string> notes;
+        if (!readStart(findFiles(argv[0]), world, ground, c, error, notes, country.empty() ? "1939-09-01" : country)) return printf("FAIL  %s\n", error.c_str()), 1;
+        if (argc > 4) c.seed = std::strtoull(argv[4], nullptr, 10);
+        if (country == "1939-11-30") {                          // that start has no war in it: test_sky does the same
+            Turn t;
+            t.hour = c.midnight(), t.what = Turn::Enter, t.text = "The Soviet Union attacks Finland";
+            for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Soviet Union") t.nation = uint8_t(i); else if (c.nations[i].name == "Finland") t.against = uint8_t(i);
+            c.timeline.push_back(t), c.begin();
+            for (auto& q : c.hqs) if (q.nation == t.nation && q.level <= 2) q.stance = Stance::Attack; else if (q.nation == t.against && q.level <= 2) q.stance = Stance::Hold;
+        }
+#if __has_include(<execinfo.h>)
+        std::signal(SIGALRM, stuck);
+#endif
+        for (int day = 0, days = argc > 3 ? std::atoi(argv[3]) : 24; day < days; ++day) {
+            alarm(20);
+            const auto from = Clock::now();
+            for (int h = 0; h < 24; ++h) c.step();
+            const double all = ms(from);
+            double one = 0;
+            std::string who;
+            for (auto& k : c.lands) if (k.rule) { nation::Economy e = k.economy; const auto t = Clock::now(); for (int i = 0; i < 20; ++i) e.day({}); one += ms(t) / 20; if (!c.nations[k.nation].fallen) who += " " + k.id; }
+            printf("day %2d  %5.0f ms, books %.2f:%s", day + 1, all, one, who.c_str());
+            for (auto& k : c.lands) if (k.rule && !c.nations[k.nation].fallen && c.nations[k.nation].foes) {
+                int64_t men = 0, ammo = 0, n = 0, shells = 0;
+                for (auto& u : c.units) if (u.nation == k.nation && !u.gone_()) men += u.men, ammo += u.ammo, ++n;
+                for (auto& q : k.depot) for (int64_t x : q.shells) shells += x;
+                int held = 0;
+                for (size_t r = 0; r < k.regions.size(); ++r) held += k.economy.held(int(r));
+                printf(" | %s %lld th men, shells %lld in store %lld at the front, with the troops %lld, regions %d", k.id.c_str(), (long long)(men / 1000), [&] { long long s = 0; for (int i = 0; i < nation::kShells; ++i) s += k.economy.shells(nation::Shell(i)) / 1000; return s; }(), (long long)(shells / 1000), (long long)(ammo / std::max<int64_t>(1, n)), k.regions.empty() ? 0 : held / int(k.regions.size()));
+            }
+            printf("\n"), fflush(stdout);
+        }
+        // How they stand at the end, with books or without: the same words, to be laid side by side.
+        for (size_t n = 1; n < size_t(kFar); ++n) if (c.nations[n].foes) {
+            int64_t men = 0, land = 0, lost = 0, tanks = 0, guns = 0, planes = 0;
+            for (auto& u : c.units) if (u.nation == n && !u.gone_()) men += u.men, tanks += u.tanks, guns += u.guns;
+            for (auto& w : c.wings) if (w.nation == n) planes += w.planes;
+            for (int q : c.ground->landCells) if (c.law[size_t(q)] == n) ++land, lost += c.owner[size_t(q)] != n && c.enemies(uint8_t(n), c.owner[size_t(q)]);
+            printf("%-16s %s %5lld th men, %4lld tanks, %5lld guns, %4lld aircraft, %2lld %% of its land lost, %d dead, %d prisoners\n", c.nations[n].name.c_str(), c.nations[n].fallen ? "fallen  " : "standing", (long long)(men / 1000), (long long)tanks, (long long)guns, (long long)planes, (long long)(lost * 100 / std::max<int64_t>(1, land)), c.nations[n].dead, c.nations[n].prisoners);
+        }
+        for (auto& o : c.orders) printf("%s orders %d %s in %s: %d came\n", c.nations[o.to].name.c_str(), o.pieces, o.name.c_str(), c.nations[o.from].name.c_str(), o.came);
+        return 0;
+    }
     for (const std::string start : {"1936-01-01", "1939-09-01"}) {
         if (argc > 3 && start != argv[3]) continue;
         Campaign c;

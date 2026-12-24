@@ -131,6 +131,10 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
     static const char* const mats[kMats] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};
     for (size_t i = 0; i < trade.rows.size(); ++i) if (trade.at(i, "id") == me) {
         Way w{trade.at(i, "route"), trade.at(i, "name"), trade.at(i, "who"), trade.at(i, "by")};
+        std::string left;                                       // its partners of that day
+        std::istringstream who(w.who);
+        for (std::string n; std::getline(who, n, ';');) if (std::find(forces.gone.begin(), forces.gone.end(), n) == forces.gone.end()) left += (left.empty() ? "" : ";") + n;
+        w.who = left.empty() ? w.who : left;
         w.year[0] = trade.number(i, "y36"), w.year[1] = trade.number(i, "y39"), w.price = trade.number(i, "price"), w.free = int(trade.number(i, "free"));
         const std::string good = trade.at(i, "good");
         if (good == "oil") {                                    // one line of the table, four goods of the books
@@ -161,7 +165,8 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
         const LandKind& k = forces.kinds[i];
         int best = -1;
         for (size_t g = 0; g < groups.size() && best < 0; ++g) if (same(groups[g].like, k)) best = int(g);
-        if (best < 0 && groups.size() < 13 && (k.there || k.men >= 3000)) best = int(groups.size()), groups.push_back({k});
+        // What is not there today can be raised, but not the troops that it had later in somebody else's country.
+        if (best < 0 && groups.size() < 13 && (k.there || (k.men >= 3000 && k.id.find(" in ") == k.id.npos))) best = int(groups.size()), groups.push_back({k});
         if (best < 0) for (size_t g = 0; g < groups.size(); ++g) if (best < 0 || std::abs(groups[g].like.men - k.men) + (groups[g].like.sort != k.sort) * 20000 < std::abs(groups[size_t(best)].like.men - k.men) + (groups[size_t(best)].like.sort != k.sort) * 20000) best = int(g);
         if (best >= 0) groups[size_t(best)].there += k.there;
         out.kind[i] = best;
@@ -357,7 +362,7 @@ bool makeLand(const std::string& countries, const std::string& nation, int day, 
     put("petrol_civil", oil * (war ? 0.22 : 0.33), "kt"), put("diesel_civil", oil * (war ? 0.16 : 0.205), "kt"), put("fueloil_civil", oil * (war ? 0.26 : 0.33), "kt"), put("avgas_per_sortie", 900), put("sorties_per_plane", 500);
     put("squadrons_fighters", stand[Fighter]), put("squadrons_heavy_fighters", 0), put("squadrons_bombers", stand[Bomber]), put("squadrons_dive_bombers", stand[DiveBomber]), put("squadrons_transports", stand[TransportPlane]);
     const double term = std::max(3.0, col("term", day)), births = col("births", day), klass = std::min(births * 0.43 * 0.85, army / term * 12);
-    put("idle", idle, "thousand"), put("reserve", births * 0.8, "thousand"), put("reserve_served", std::max(1.0, col("trained", day) - (war ? army : 0)), "thousand"), put("officers", army * (war ? 28 : 46)), put("reserve_officers", col("trained", day) * 14), put("cadets", army * 1.6), put("officers_other", 0), put("officers_lost", army * 0.05), put("officers_of_class", 35), put("officers_joined", 29), put("officers_peace", 44), put("officers_war", 22);
+    put("idle", idle, "thousand"), put("reserve", births * 0.45, "thousand"), put("reserve_served", std::max(1.0, col("trained", day) - (war ? army : 0)), "thousand"), put("officers", army * (war ? 28 : 46)), put("reserve_officers", col("trained", day) * 14), put("cadets", army * 1.6), put("officers_other", 0), put("officers_lost", army * 0.05), put("officers_of_class", 35), put("officers_joined", 29), put("officers_peace", 44), put("officers_war", 22);
     put("winter_build", 700), put("trades_hire", 35), put("aircraft_worn", 14), put("aircraft_retired", 8), put("fit_least", 450);
     double full = 0;
     for (auto& g : groups) full += double(g.like.men) * g.there;

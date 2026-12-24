@@ -32,6 +32,7 @@ static nation::LandForces forcesOf(const Campaign& c, uint8_t n) {
     for (auto& u : c.units) if (u.nation == n && !u.gone_() && u.type >= 0 && size_t(u.type) < f.kinds.size()) ++f.kinds[size_t(u.type)].there, f.men += u.men;
     for (auto& w : c.wings) if (w.nation == n) f.planes[size_t(w.role)] += w.planes;
     f.war = bool(c.nations[n].foes);
+    for (size_t i = 1; i < size_t(kFar) && i < c.nations.size(); ++i) if (i != n && !c.nations[i].name.empty() && std::none_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& q) { return q.capital && (c.law.empty() ? q.country : c.law[size_t(q.cell)]) == i; })) f.gone.push_back(c.nations[i].name);
     return f;
 }
 
@@ -197,6 +198,11 @@ std::vector<states::Cause> Campaign::wouldArm(uint8_t from, uint8_t to) const {
     states::States s = cabinets.states;
     s.show(view());
     const std::string him = s.us(o);
+    // Whoever wants something of a country, or is about to march into it, sells it no guns.
+    bool quarrel = s.tie(p, o).bond == states::Bond::Hostile || s.tie(p, o).bond == states::Bond::War;
+    for (size_t q = 0; q < cabinets.data->questions.size() && !quarrel; ++q) if (const auto& x = cabinets.data->questions[q]; x.target == p || x.target == o)
+        if (const auto& g = s.crisis(int(q)); g.stage >= states::States::Asked && g.stage <= states::States::Fighting) quarrel = (x.claimant >= 0 ? x.claimant : g.claimant) == (x.target == p ? o : p);
+    if (quarrel) add(-900, "The two are on bad terms");
     add(-s.alarm(p, o) / 2, "It is wary of " + him);
     if (nations[from].foes) add(nations[from].foes & nations[to].foes ? -40 : -260, "Its own army needs all that its works make");
     else if (engaged(from)) add(-90, "Its own army waits for the same guns");

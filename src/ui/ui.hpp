@@ -361,11 +361,13 @@ private:
     void stamp(Paint&, Rect, std::string_view word, uint32_t ink);       // the same on a slip: ink not quite opaque: it cannot be done yet
     void ticket(Paint&, Rect, const char* word, float s, std::function<void()> click, const std::string& name);
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
+    void chooseYear(int year);
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
     void overOwn(app::Game&) const, overFront(app::Game&, double x, double y, double dist) const;
     bool fronts() const { return !begun_ ? menu_ == Menu || menu_ == Starts : menu_ == Starts; }        // it lies there now
     int year_ = 1, who_ = 0;
+    bool wide_ = false;                                         // the list of all the other countries instead of the six
     double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
@@ -557,6 +559,7 @@ private:
         std::string good, said;                                 // the line of Supply or Trade he looks at; why something could not be signed
         std::vector<Offer> offers;                              // of the good he looks at: trade.cpp
         int offersDay = -1, offersFor = -1, offersWar = -1;
+        int armsSort = -1;                                      // of weapons abroad: small arms, guns, against aircraft, tanks, aircraft, lorries; -1: what the troops lack most
         std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
         std::map<std::string, Trial> trials;                    // what would come of one thing more
         std::map<std::string, nation::Work> orders;             // on the table, not begun: with the number he has set

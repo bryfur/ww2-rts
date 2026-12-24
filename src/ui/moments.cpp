@@ -506,8 +506,9 @@ void Ui::storyTry(app::Game& g) {
     else {
         s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();
         const std::string at = seat >= 0 ? c.place(seat) : "";
-        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
+        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"seat", "Paris"}, {"held", "214"}, {"tons", "240,000"}, {"article1", "Austria is a free country again."}, {"article2", "Danzig is a free city again."}, {"article3", "Germany keeps an army of 36 divisions."}, {"article4", "All prisoners of war go home."}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
         s.review = s.key == "falls.foe" || s.key == "falls.us";
+        if (s.key == "exile" || s.key == "freed" || s.key == "broken" || s.key.starts_with("treaty.")) s.who = {foe}, s.whom = friend_, s.facts.insert(s.key == "exile" ? "hostile" : "won");
     }
     if (tellStory(g, std::move(s))) hush(g);
 }

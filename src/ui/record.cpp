@@ -127,6 +127,16 @@ void Ui::records(app::Game& g) {
 void Ui::foundThere(app::Game& g) {
     const Campaign& c = *g.war;
     if (!g.front || !c.affairs || !c.home.files || !c.home.files->data) return;
+    // For pictures and scripts: WW2_FOUND=Poland:Germany:400, as if the one had been held by the other for so many days from the first of this war, and were free today.
+    if (static bool tried = false; g.trace && !tried && c.hour > c.start + 24 * 4) if (const char* e = std::getenv("WW2_FOUND")) {
+        tried = true;
+        const std::string w = e;
+        const size_t a = w.find(':'), b = w.find(':', a + 1);
+        campaign::Affairs::Freed f;
+        for (size_t i = 1; i < c.nations.size(); ++i) { if (c.nations[i].name == w.substr(0, a)) f.land = uint8_t(i); if (c.nations[i].name == w.substr(a + 1, b - a - 1)) f.from = uint8_t(i); }
+        f.since = c.start / 24, f.day = f.since + std::atoi(w.c_str() + b + 1);
+        g.war->affairs.freed.push_back(f);
+    }
     for (auto& f : c.affairs.freed) {
         const std::string id = say("found:%d:%d", int(f.land), int(f.day));
         if (put_.count(id) || c.hour / 24 - f.day > 30 || (f.land != g.nation && !c.friends(g.nation, f.land) && !c.enemies(g.nation, f.from)) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) continue;

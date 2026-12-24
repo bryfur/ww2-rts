@@ -42,6 +42,20 @@ click @table:lay
 expect laid down, exchange 1
 wait 0.5
 shot table5
+# He puts the page away, saves, opens what he saved, and sits at the same table.
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+wait 0.5
+click @menu:Load
+wait 0.5
+click @save:1
+wait 2
+meet @table:paper
+wait 0.5
+shot table5b
 # What they ask for is granted, the paper goes back, and everybody who has to signs.
 click @table:line:4
 wait 0.2

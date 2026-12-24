@@ -198,7 +198,8 @@ void Campaign::take(int c, uint8_t n) {
     }
     if (o == to) return;
     if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
-    if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
+    if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].suburb) stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);        // its town falls, not Montegnée
+    else if (k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
         auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
         e.other = o;

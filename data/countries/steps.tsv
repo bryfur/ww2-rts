@@ -1,5 +1,5 @@
 # What is asked of the player on the first page (front.tsv, ask1 to ask3), as a short list that lies beside the map until it is done: src/ui/steps.cpp.
-# id, start, n: the row and the question. to: where a click leads: economy, supplies, papers, orders, attack, diplomacy, navy, decisions, drill. done: what he must have done, one of them: economy, paper, order, attack, deed, navy, decision, drill, war; *N: so often
+# id, start, n: the row and the question. to: where a click leads: economy, supplies, papers, orders, attack, diplomacy, navy, decisions, drill, send (divisions for an ally over the sea). done: what he must have done, one of them: economy, paper, order, attack, deed, navy, decision, drill, send, war; *N: so often
 id	start	n	to	done
 DE	1936-01-01	1	economy	economy
 DE	1936-01-01	2	papers	paper
@@ -17,7 +17,7 @@ GB	1936-01-01	1	diplomacy	deed decision
 GB	1936-01-01	2	papers	paper
 GB	1936-01-01	3	navy	navy
 GB	1939-09-01	1	papers	paper war
-GB	1939-09-01	2	decisions	decision paper*2
+GB	1939-09-01	2	send	send
 GB	1939-09-01	3	navy	navy
 SU	1936-01-01	1	diplomacy	deed decision
 SU	1936-01-01	2	orders	order

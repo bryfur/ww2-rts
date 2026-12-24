@@ -33,7 +33,7 @@ constexpr float kField = 1.6f;                                  // what field wo
 // Directions, anticlockwise from east. The opposite of d is d ^ 4.
 constexpr int kDx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, kDy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
 
-struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; bool strong = false; };      // strong: a place to be besieged, with stores, a garrison or the government in it. People in thousands, 1939 where we know it; men it raises when the enemy comes near
+struct City { std::string name; int cell; int people; uint8_t country; bool capital; int garrison = 0; bool strong = false, suburb = false; };      // suburb: the map gave it the people of the town beside it, and nothing is called after it; strong: a place to be besieged, with stores, a garrison or the government in it. People in thousands, 1939 where we know it; men it raises when the enemy comes near
 
 struct Field { int32_t cell = -1; int16_t size = 1; std::string name; };          // an airfield, 1 small to 5
 
@@ -106,6 +106,7 @@ struct Troop {                                                  // a battalion o
     int32_t with = -1, there = 0, cell = -1;                    // the division it supports, from which hour on; where it is
     bool held = false;                                          // the player has lent it
 };
+struct Heavies { std::vector<int> troops; int guns = 0, days = 0; };       // batteries of armies on quiet fronts that could come to another: guns, and the day the last is there
 struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, men = 0; int count = 0; };       // what troops add to a division
 
 constexpr int kNations = 64;
@@ -828,6 +829,7 @@ public:
     std::string because(const Push& p, bool attacks) const;     // why it does, or does not: one sentence without its full stop, "it would bring half of what it would meet there and ..."
     std::string mine(std::string because) const;                // the same of our own country
     std::string beside(int cell) const;                         // "near Sedan", "north of Sedan"
+    const City* landmark(int cell, uint8_t land = 0) const;        // the town people know that lies nearest, no suburb; land: only one of that country
     bool attacking(uint8_t nation, uint8_t foe) const;
     bool mayAsk(uint8_t ally, std::string* why = nullptr) const;
     bool askAttack(uint8_t ally, int32_t by, std::string* why = nullptr);
@@ -1037,6 +1039,8 @@ public:
     std::vector<int32_t> around(uint8_t ally, int cell) const;  // the stretch it would be if he points there: its two ends, or nothing
     const Overseas* force(uint8_t nation, uint8_t host) const { for (auto& f : overseas) if (f.nation == nation && f.host == host) return &f; return nullptr; }
     bool agree(uint8_t host, bool yes);                         // the player's own: to what the ally asks of him
+    int maySend(uint8_t ally, Overseas* there = nullptr) const; // and without having been asked: how many divisions of his could go to that ally today, six at most; there: where they would stand and land
+    bool sendTo(uint8_t ally, int many);
     std::string city(uint8_t nation) const;                     // the name of its capital
     int seat(uint8_t nation) const;                             // the square of its capital, -1
     int guest(const Unit& u) const;                             // in whose land over the sea it stands: which of `overseas`, -1
@@ -1055,6 +1059,8 @@ public:
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
     void assignWaves(uint8_t nation, bool mobilised);           // for whoever makes a start: the best trained divisions are in the first waves
     static constexpr int32_t kNever = 1 << 30;
+    Heavies heavies(int hq) const;                              // for an attack of this army: who stands with armies that neither attack nor are pressed
+    void bring(int hq, const Heavies& h);
     bool lendTo(int troop, int unit);                           // corps troops to a division; -1: back to the staff
     const Aid& aid(int unit) const { static const Aid none; return size_t(unit) < aid_.size() ? aid_[size_t(unit)] : none; }
     // A corps, an army or an army group. An army group passes its directive on to its armies.
@@ -1230,7 +1236,7 @@ private:
     void manStretch(Overseas& f), leaveStretch(Overseas& f);
     int forceStaff(Overseas& f), corpsFor(const Overseas& f);
     int quayOf(navy::Point p) const;
-    bool chooseQuay(Overseas& f, int unit);
+    bool chooseQuay(Overseas& f, int unit) const;
     int homeQuay(uint8_t nation, int unit) const;
     void keepWord(Overseas& f), tidyPlayers(Overseas& f);
     int depots(int days, bool pressed) const;

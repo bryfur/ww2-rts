@@ -32,7 +32,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         auto l = app::fleetIdeas(g);
         std::erase_if(l, [&](auto& i) { auto it = notNow_.find(i.why); return it != notNow_.end() && c.hour - it->second < 24 * 7; });
         if (l.empty()) return q;
-        q.who = "The navy proposes", q.text = l[0].why, q.what = l[0].what, q.id = l[0].why;
+        q.who = "The navy proposes", q.text = l[0].why, q.what = l[0].what, q.id = "sea:" + std::to_string(l[0].fleet) + ":" + std::to_string(int(l[0].order.what)) + l[0].order.where.name;
         q.go = [this, &g, i = l[0]] { takeFleet(g, i.fleet), standings_[i.fleet] = i.order; const auto m = i.order.where.middle(); g.lookAt(m.x, m.y, std::max(700e3, i.order.where.reach * 5.0)); };
     } else if (key == "front") {                                // where nothing moves there is still the other side's wire: a thin place that patrols have found
         if (!c.calms || !c.war(g.nation)) return q;
@@ -122,7 +122,7 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     if (turn_.key.empty() || !g.war || !g.formations.empty() || skies_ || waters_ || countries_ || aims_ || step_ >= 0) return;
     const float s = p.s, w = kWide * s, x0 = kEdge * s, inner = w - 30 * s;
     const auto text = p.lines(turn_.text, 13.5f, inner), what = p.lines(turn_.what, 13.5f, inner);
-    const float h = (58 + float(text.size() + what.size()) * 16.5f + (what.empty() ? 0 : 3)) * s;
+    const float h = (52 + float(text.size() + what.size()) * 16.5f + (what.empty() ? 0 : 3)) * s;
     turnHigh_ = h + 8 * s;
     const float y0 = std::max(army_.y1, stepsEnd_) + 8 * s;
     if (y0 + h > p.v.h - 8 * s) return;

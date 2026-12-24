@@ -96,11 +96,11 @@ void Ui::abroadSheet(Paint& p, app::Game& g) {
         const int left = std::max(0, w.home / 10 + int(w.soon.size()) - (most ? abroad_.many : 0));
         say_("What stays at home", upper(count(left, "trained division", "trained divisions")) + ", and " + count(std::max(0, (w.raw + w.forming) / 10 - int(w.soon.size())), "that is", "that are") + " still in training. " + (w.keep >= 10 ? "The General Staff would keep " + count(w.keep / 10, "trained one", "trained ones") + (w.coast ? " while the enemy holds the coast across the water." : " for our own coast.") : std::string("Our coast needs no more: nobody holds the one across the water.")), left * 10 < w.keep);
         say_("What " + him + " says", w.lost ? "The capital is lost." : (w.pressed ? "The front is broken. " + him + " asks for everything we have." : w.want >= 10 ? him + " hopes for " + count(w.want / 10, "division", "divisions") + " of ours in all." : him + " asks for none.") + (abroad_.front.empty() ? "" : " " + abroad_.front));
-        say_("The way", f && f->why != Overseas::Sends && f->agreed ? "They do not sail for now: " + std::string(words(f->why)) + "." : go.way);
-        if (most) ticket(p, {x, y0 + h - 60 * s, x + 170 * s, y0 + h - 22 * s}, abroad_.many == 1 ? "Send one" : "Send them", s * 0.9f, [this, &g, ally] {
+        say_("The way", f && f->why != Overseas::Sends && f->agreed ? "They do not sail for now: " + std::string(words(f->why)) + "." : go.way + ".");
+        if (most) ticket(p, {x, y0 + h - 60 * s, x + 170 * s, y0 + h - 22 * s}, abroad_.many == 1 ? "Send one" : "Send them", s * 0.9f, [this, &g, ally, land] {
             did("send"), did("decision"), g.answers.push_back({say("begin:send:%d:%d", int(ally), abroad_.many), 0}), couldDay_ = -1;
             theirLead_ = abroad_.led ? ally : 0, abroad_.ally = 0, sound::play(sound::Cue::Stamp);
-            call(g, say(abroad_.many == 1 ? "%d division goes to " : "%d divisions go to ", abroad_.many) + g.war->city(ally) + "'s help", "The diary tells when they sail and land.", {});
+            call(g, say(abroad_.many == 1 ? "%d division goes to " : "%d divisions go to ", abroad_.many) + land, "The diary tells when they sail and land. Decisions has the page.", {});
         }, "abroad:send");
         else if (f && f->agreed) button(p, {x, y0 + h - 46 * s, x + 180 * s, y0 + h - 22 * s}, "Keep the rest at home", 0, false, [this, &g, ally] { g.answers.push_back({say("begin:send:%d:0", int(ally)), 0}), abroad_.said = true, sound::play(sound::Cue::Slide); }, kRed, "abroad:stop");
     } else {

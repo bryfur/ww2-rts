@@ -31,6 +31,8 @@ std::vector<int> Ui::lulls(const app::Game& g) const {
     if (!c.calms || !c.war(g.nation)) return out;
     std::map<int, int> touched;
     for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == g.nation && c.hqs[h].level <= 2 && c.ends(int(h)) == int(h)) if (const auto k = calmOf(g, int(h)); k.divisions && k.quiet) out.push_back(int(h)), touched[int(h)] = k.faced;
+    // Where nobody of his has an enemy before him there is no front, quiet or not: the commands at home are not asked what they do with it.
+    if (std::none_of(out.begin(), out.end(), [&](int h) { return touched[h] > 0 || c.hqs[size_t(h)].ordered; })) return {};
     std::stable_sort(out.begin(), out.end(), [&](int a, int b) { return (c.hqs[size_t(a)].wish != Hq::Content) != (c.hqs[size_t(b)].wish != Hq::Content) ? c.hqs[size_t(a)].wish != Hq::Content : (touched[a] > 0) > (touched[b] > 0); });
     return out;
 }

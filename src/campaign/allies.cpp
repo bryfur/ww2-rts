@@ -357,7 +357,7 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
     if (f.nation == player) {                                   // what he has signed for and cannot sail he hears, once for each reason
         f.why = why;
         if (went) f.told = Overseas::Sends;
-        else if (f.agreed > 0 && why != Overseas::Sends && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
+        else if (f.agreed > 0 && why != Overseas::Sends && why != Overseas::Depots && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
         return;
     }
     // Said when it matters: that nobody else is to come, and why, once there are some; the same reason not twice.
@@ -504,13 +504,14 @@ int Campaign::maySend(uint8_t ally, Overseas* there) const {
     if (f && (f->wants > 0 || f->agreed > 0 || f->leaves || f->over)) return 0;       // it has asked already, or they are on their way
     const Weighed w = weighAlly(player, ally);
     if (w.why == Overseas::Peace || w.why == Overseas::ByLand || w.why == Overseas::Lost || w.why == Overseas::Harbours) return 0;
-    int n = 0, first = -1;
-    for (int i : w.fit) if (size(types[size_t(units[size_t(i)].type)]) >= 10) ++n, first = first < 0 ? i : first;
-    n += int(w.soon.size()), first = first < 0 && n ? w.soon[0] : first;               // he promises them today, and they sail when they are ready
+    int n = 0, first = -1;                                      // first: whoever could sail today, to be asked about the way
+    for (int i : w.fit) { first = first < 0 ? i : first; if (size(types[size_t(units[size_t(i)].type)]) >= 10) ++n; }
+    n += int(w.soon.size());                                    // he promises them today, and they sail when they are ready
     if (!n) return 0;
     Overseas to = f ? *f : Overseas{};
     to.nation = player, to.host = ally;
-    if (!to.begun() && (!choosePlace(to, 2) || !chooseQuay(to, first))) return 0;
+    for (size_t j = 0; j < units.size() && first < 0; ++j) if (units[j].nation == player && units[j].state == State::Ready && units[j].assault < 0 && units[j].train == Rail::None) first = int(j);
+    if (!to.begun() && (!choosePlace(to, 2) || (first >= 0 && !chooseQuay(to, first)))) return 0;
     if (there) *there = to;
     return std::min(n, 6);
 }

@@ -596,6 +596,12 @@ std::vector<Could> could(const Campaign& c) {
         x.price = "You say how many go, and under whose command.";
         out.push_back(std::move(x));
     }
+    for (auto& f : c.overseas) if (f.nation == c.player && f.begun() && !f.over && !c.nations[f.host].fallen && !c.maySend(f.host)) {
+        Could x;                                                // they are under way: how it stands, and how many more
+        x.id = "send:" + std::to_string(int(f.host)), x.days = 1, x.title = "Our divisions for " + k.the(c.cabinets.power[f.host]);
+        x.text = f.agreed ? std::to_string(f.agreed) + (f.agreed == 1 ? " has" : " have") + " still to sail." : "All that were promised have sailed.", x.price = "Who is there, who is on the way, and how many more go.";
+        out.push_back(std::move(x));
+    }
     // Any ally who has a front with our enemy: that he attacks by a day. offensive.cpp
     for (int n = 1; n < kNations; ++n) if (const uint8_t ally = uint8_t(n); c.mayAsk(ally)) for (int days : {21, 49}) {
         Could x;

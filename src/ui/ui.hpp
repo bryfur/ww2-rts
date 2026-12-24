@@ -146,7 +146,7 @@ private:
     void endSheet(Paint&, app::Game&);
     // moments.cpp: the front page of a newspaper for the great events, and the photographs
     struct Story { std::string key; std::vector<int> who; int whom = 0; int hour = 0, rank = 0, town = -1, shows = 0; std::string townName, picture, caption, head, brief, means, go; std::vector<std::string> text, also; std::map<std::string, std::string> known;
-        std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; };       // whom: a country, 0 nobody; shows: whose troops the photograph may show; ran: the clock did, before it came
+        std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; int lab = -1; };       // whom: a country, 0 nobody; shows: whose troops the photograph may show; ran: the clock did, before it came
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
@@ -515,7 +515,10 @@ private:
     void labBar(Paint&, Rect, const research::Research&, const research::Run&), labPace(Paint&, app::Game&, Rect, const research::Run&);
     float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
     void board(Paint&, Rect, const std::string& way, uint32_t ours, uint32_t theirs);          // a way to fight, as on a blackboard
-    void labTell(app::Game&), labSlip(Paint&, app::Game&);
+    bool labLies(const app::Game&) const { return !labSlips_.empty() && slips_.top(kResearch) && tool_ == Tool::None && !drawing_ && papers_ && !modal(); }         // the slip of a programme lies there to be seen
+    void labTell(app::Game&), labSlip(Paint&, app::Game&), labOrder(app::Game&, int design);
+    bool labStory(app::Game&, const research::Event&);         // a great one goes on the front page
+    int labDesign(const app::Game&, int programme) const;      // the model of the economy that it has brought and that can be ordered today; -1
     std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
     uint32_t labTold_ = 0;
     int labWar_ = -1;

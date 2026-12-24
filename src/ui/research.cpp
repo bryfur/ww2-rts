@@ -674,6 +674,57 @@ void Ui::labAbroad(Paint& p, app::Game& g, Rect b) {
     p.sign(b.x0, b.y1 - 4 * s, fits(p, "From friends at once, from an enemy after some weeks at the front, from the others by newspapers, agents and air shows. It is late, and it is not all.", 12, b.x1 - b.x0), 12, kFaint);
 }
 
+int Ui::labDesign(const app::Game& g, int programme) const {
+    const campaign::Country* k = booksOf(g);
+    const Row* own = g.war->lab.led < 0 ? nullptr : g.war->lab.data->of(g.war->lab.led, programme);
+    int design = -1;
+    if (own && k) for (auto& id : own->designs) if (const int i = k->files->data->design(id); i >= 0 && k->economy.from(size_t(i)) <= k->economy.today()) design = i;
+    return design;
+}
+// The page of the economy with that model on it, to be ordered.
+void Ui::labOrder(app::Game& g, int design) {
+    if (!booksOf(g) || works_.open) return;
+    worksOpen(g);
+    if (!works_.open) return;
+    const auto kind = booksOf(g)->files->data->designs[size_t(design)].kind;
+    works_.page = Equipment;
+    works_.group = kind == nation::AntiTank ? 4 : kind >= nation::FieldGun && kind <= nation::SiegeGun ? 3 : kind == nation::FlakLight || kind == nation::FlakHeavy ? 5 : kind >= nation::LightTank && kind <= nation::TankHunter ? 6 : kind == nation::Fighter || kind == nation::Heavyfighter ? 8 : kind == nation::Bomber || kind == nation::DiveBomber ? 9 : kind == nation::MachineGun ? 1 : works_.group;
+    works_.model[works_.group] = design;
+}
+// The great ones: the first weapon that goes through whatever the others are known to have, the first radar, the first jet, penicillin. Never one that was built by prisoners: that is told in
+// words on its page and in the record, and nothing is printed beside it.
+bool Ui::labStory(app::Game& g, const research::Event& q) {
+    const Research& r = g.war->lab;
+    const int c = r.led;
+    const Programme& P = r.data->programmes[size_t(q.programme)];
+    const Row* own = r.data->of(c, q.programme);
+    if (unseen_ > 5 || (own && !own->truth.empty())) return false;      // nobody could put the page away; and see above
+    const Facts& f = r.facts(c, q.programme);
+    Story s;
+    if (f.pierce[0] && (P.field == Tanks || P.field == Guns)) {
+        const Theirs t = theirs(r, c, Research::Front, Tanks);
+        const int m = Research::metres(f.pierce, t.value);
+        if (t.value < 30 || m < 300) return false;
+        for (auto& h : r.haves(c)) if (const Facts& e = r.facts(c, h.programme); h.programme != q.programme && e.pierce[0] && Research::metres(e.pierce, t.value) >= 300) return false;       // not the first
+        const int was = old(r, c, q.programme, Research::Pierces, -1), w = was < 0 ? 0 : Research::metres(r.facts(c, was).pierce, t.value);
+        s.key = P.field == Tanks ? "made.tank" : "made.gun";
+        s.known["foe"] = "the " + whose(r, t), s.known["m"] = m >= 2000 ? "two kilometres" : far(m);
+        if (was >= 0) s.known["Was"] = "The " + r.title(c, was) + (w ? " has to come within " + far(w) + "." : " does not, however near it comes.");
+    } else if (P.id == "chain") s.key = "made.radar", s.known["sees"] = std::to_string(f.sees ? f.sees : 120);
+    else if (P.id == "jet") {
+        const Theirs t = theirs(r, c, Research::Speed, Aircraft);
+        s.key = "made.jet", s.known["speed"] = std::to_string(f.speed);
+        if (t.value) s.known["foe"] = "the " + whose(r, t), s.known["theirs"] = std::to_string(t.value);
+    } else if (P.id == "penicillin") s.key = "made.penicillin";
+    else return false;
+    s.known["model"] = "the " + r.title(c, q.programme), s.known["Model"] = "The " + r.title(c, q.programme);
+    if (own) s.known["maker"] = own->who;
+    if (q.number) s.known["wrong"] = faulty(P, q.number), s.facts.insert("faults");
+    if (labDesign(g, q.programme) >= 0) s.facts.insert("order");
+    s.shows = g.nation, s.lab = q.programme;
+    return tellStory(g, std::move(s));
+}
+
 // ---- What has come of it ---------------------------------------------------------------------------------------------
 void Ui::labTell(app::Game& g) {
     if (!g.war || !g.front || !begun_ || !g.war->lab || !g.war->science[g.nation]) { labTold_ = 0; return; }
@@ -697,13 +748,14 @@ void Ui::labTell(app::Game& g) {
         }
         news_.push_back({g.war->hour, what + ". " + under, q.what == Event::Failed || q.what == Event::Sent ? 2 : 1, q.what == Event::Told ? 1 : 2, false, {}});
         g.report("research: " + what + ". " + under);
-        if (his) { labSlips_.push_back(q); if (!slips_.has(kResearch)) slips_.lay({.which = kResearch, .his = false, .gone = [this] { labSlips_.clear(); }}, around(g)), sound::play(sound::Cue::Telegram); }
+        if ((q.what == Event::Ready || q.what == Event::Sent) && labStory(g, q)) continue;
+        if (his) { labSlips_.push_back(q); if (aims_) sound::play(sound::Cue::Slide); if (!slips_.has(kResearch)) slips_.lay({.which = kResearch, .his = false, .gone = [this] { labSlips_.clear(); }}, around(g)), sound::play(sound::Cue::Telegram); }
         else if (q.what != Event::Told || r.foes(r.led, q.country)) call(g, what, under, {}, LabPage), sound::play(sound::Cue::Telegram);
     }
 }
 // The slip: what his team has brought, or what its trials have shown, and what now.
 void Ui::labSlip(Paint& p, app::Game& g) {
-    if (labSlips_.empty() || modal() || !g.war->lab || !slips_.shows(kResearch, frame_)) return;
+    if (!g.war->lab || !labLies(g) || !slips_.shows(kResearch, frame_)) return;
     const research::Event q = labSlips_.front();
     const Research& r = g.war->lab;
     const auto& D = *r.data;
@@ -744,19 +796,10 @@ void Ui::labSlip(Paint& p, app::Game& g) {
         button(p, {x + bw + 8 * s, by, x + 2 * bw + 8 * s, by + bh}, "To the troops as it is", 0, false, say_(1), kRed, "trials:send");
         button(p, {x + 2 * bw + 16 * s, by, e, by + bh}, "Give it up", 0, false, say_(2), kInk, "trials:drop");
     } else {
-        const Row* own = D.of(c, q.programme);
-        const campaign::Country* k = booksOf(g);
-        int design = -1;
-        if (own && k) for (auto& id : own->designs) if (const int i = k->files->data->design(id); i >= 0 && k->economy.from(size_t(i)) <= k->economy.today()) design = i;
+        const int design = labDesign(g, q.programme);
         button(p, {e - 100 * s, by, e, by + bh}, "Good", 0, false, done, kBlue, "lab:good");
         button(p, {x, by, x + 178 * s, by + bh}, "Give the team new work", 0, false, [this, &g, done] { done(), labOpen(g), lab_.tab = 0; }, kInk, "lab:next");
-        if (design >= 0) button(p, {x + 186 * s, by, x + 346 * s, by + bh}, "Put it in production", 0, false, [this, &g, done, design] {
-            done(), worksOpen(g);
-            const auto kind = booksOf(g)->files->data->designs[size_t(design)].kind;
-            works_.page = Equipment;
-            works_.group = kind == nation::AntiTank ? 4 : kind >= nation::FieldGun && kind <= nation::SiegeGun ? 3 : kind == nation::FlakLight || kind == nation::FlakHeavy ? 5 : kind >= nation::LightTank && kind <= nation::TankHunter ? 6 : kind == nation::Fighter || kind == nation::Heavyfighter ? 8 : kind == nation::Bomber || kind == nation::DiveBomber ? 9 : kind == nation::MachineGun ? 1 : works_.group;
-            works_.model[works_.group] = design;
-        }, kRed, "lab:build");
+        if (design >= 0) button(p, {x + 186 * s, by, x + 346 * s, by + bh}, "Put it in production", 0, false, [this, &g, done, design] { done(), labOrder(g, design); }, kRed, "lab:build");
     }
 }
 }  // namespace ui

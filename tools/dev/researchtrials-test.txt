@@ -22,6 +22,7 @@ expect research begun: A fast bomber with two engines
 click @lab:away
 days 1850:00
 wait 0.4
+meet @trials:send
 shot labfail1
 click @trials:send
 expect trials: answer 1

@@ -68,12 +68,12 @@ int main(int, char** v) {
     check(std::llabs(sum) < many * 12, "with luck it is history on the average");
 
     // Somebody plays.
-    for (const char* id : {"DE", "GB", "FR", "SU", "IT"}) for (int from : {start, war}) {
+    for (const char* id : {"DE", "GB", "FR", "SU", "IT", "ES"}) for (int from : {start, war}) if (from == war || std::string(id) != "ES") {        // Spain can be led from September 1939
         Research r;
         r.begin(d, from, 3), r.led = d->country(id), r.step(world(*d, from));
         const auto p = r.proposals();
         check(p.size() >= 2, std::string(id) + ": his staff has two proposals on the first day");
-        check(r.teams(r.led) >= 3, std::string(id) + " has three teams");
+        check(r.teams(r.led) >= (std::string(id) == "ES" ? 1 : 3), std::string(id) + " has its teams");
         if (p.empty()) continue;
         const Span s = r.span(r.led, p[0].programme);
         const bool runs = r.run(r.led, p[0].programme) != nullptr;         // the ministries are at it: then a team brings it sooner

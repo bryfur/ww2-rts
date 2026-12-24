@@ -58,7 +58,7 @@ void World::openStreets(const std::string& path) {
             const double lon = std::strtod(p, &e), lat = std::strtod(e, &e);
             if (e == p) break;
             double x, y;
-            project(lon, lat, x, y), m.line.xy.push_back(x), m.line.xy.push_back(y);
+            project(chart, lon, lat, x, y), m.line.xy.push_back(x), m.line.xy.push_back(y);
             p = *e == ';' ? e + 1 : e;
         }
         if (m.line.size() < (m.what == Mend::Clear ? 3u : 2u)) continue;

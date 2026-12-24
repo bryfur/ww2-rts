@@ -199,7 +199,11 @@ public:
 
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
-    map::World* world = nullptr;
+    map::World* world = nullptr;                                // Europe's
+    // The charts that are open, side by side on one table of metres (map::kTable). [1], Asia's, is null until it has been read, and another object once the day has come from
+    // which its rivers and railways are others: keep the pointer for as long as you read.
+    std::shared_ptr<map::World> worlds[map::kCharts];
+    std::shared_ptr<map::World> worldAt(double x) const { const int c = map::chartOf(x); return c < map::kCharts ? worlds[c] : nullptr; }
     const map::Weather* weather = nullptr;                      // of the whole war; its hours count from 1 January 1936
     struct Saved { std::string path, line; int64_t minutes, written; };
     std::string folder() const;

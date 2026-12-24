@@ -10,7 +10,8 @@ namespace app {
 static const Bend& bent(const Camera& c) {
     static thread_local Camera at;
     static thread_local Bend b{Camera()};
-    if (at.x != c.x || at.y != c.y || at.dist != c.dist || at.yaw != c.yaw || at.tilt != c.tilt || at.ground != c.ground) at = c, b = Bend(c);
+    static thread_local double held = 1;
+    if (held != Camera::held || at.x != c.x || at.y != c.y || at.dist != c.dist || at.yaw != c.yaw || at.tilt != c.tilt || at.ground != c.ground) held = Camera::held, at = c, b = Bend(c);
     return b;
 }
 
@@ -28,6 +29,7 @@ bool View::project(double x, double y, double z, float& sx, float& sy) const {
     }
     double ex, ey, ez;
     camera.eye(ex, ey, ez);
+    map::ball::onto(map::chartOf(camera.x), x, y);                // from the other chart: as far as its place is in sight at all
     const float* m = terrain.frame.viewProj.m;
     const float p[3] = {float(x - ex), float(y - ey), float(z * terrain.frame.exag - ez)};
     float cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2];
@@ -40,7 +42,8 @@ bool View::pick(float sx, float sy, double& x, double& y) const {
     if (camera.flat() < 1) {
         map::ball::Dir u;
         if (!bent(camera).pick(camera, 2.0 * sx / w - 1, 2.0 * sy / h - 1, double(w) / h, u)) return false;
-        return map::ball::toChart(u, x, y), true;
+        double lon, lat;
+        return map::ball::lonLat(u, lon, lat), map::ball::toChart(map::whose(lon, lat), u, x, y), true;
     }
     // March along the ray until it goes under the ground; good enough for clicking on companies.
     double d[3], ex, ey, ez;

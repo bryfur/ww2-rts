@@ -199,6 +199,8 @@ struct Base {
 
 class World {
 public:
+    int chart = 0;                                              // which of `charts` it is: set it before open(). Every place it is asked about, and gives, is in metres on the table they share
+    double left = kX0;                                          // its western edge there
     bool open(const std::string& terrain, const std::string& vectors, std::string& error);
     void load(int level, uint32_t x, uint32_t y, Tile& out);     // any thread
     void drawn(int level, uint32_t x, uint32_t y, Tile& out);    // load() with the plots in it, for the picture only
@@ -206,6 +208,7 @@ public:
     std::vector<double> rail(double x0, double y0, double x1, double y1) const;     // segments near a box: x y x y, metres
     int leaf() const { return leaf_; }
     uint64_t terrain() const { return terrain_; }               // of europe.map alone: heights, sea and cover, without streets, rivers or works
+    bool lent = false;                                          // europe.same has given it the sums of another map: its squares are that one's, and are never made from its tiles
     uint64_t sum() const { return sum_; }                       // of the tables of all files beside the map that shape the land: another map, another number
     std::string streetsFrom = "data/map/streets_1939.tsv";      // set it before open(), for tools that want the net as it is
     std::string folder;                                         // where its files lie, with the slash
@@ -229,7 +232,7 @@ public:
     void setWork(size_t index, int output, int damage);                                     // of works[index]; bridgeChanges() goes up too
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
     bool inSouth(double x, double y) const {                                    // on the land or sea between 17 W and 60 E, 20 and 34 N, that south.map has added to Europe
-        const auto i = int64_t((x - kX0) / 1000), j = int64_t((y - kY0) / 1000);
+        const auto i = int64_t((x - left) / 1000), j = int64_t((y - kY0) / 1000);
         return globe && ball::southern && i >= 0 && j >= 0 && i < 8192 && size_t(j * 8192 + i) < globe->south.size() && globe->south[size_t(j * 8192 + i)] != 65535;
     }
     float height(double x, double y) const;                                    // metres, from the stored heights
@@ -245,10 +248,14 @@ public:
     // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
     std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
+    // A further chart goes by the globe's areas: [area, realm that holds it now], of those that have changed hands since the day of `era`; Campaign::farTaken(). In the thread that draws.
+    void take(const std::vector<std::pair<uint16_t, uint16_t>>& now);
+    int era = -1;                                                           // which of the two days of the globe's table its owners are those of: set it before open(); -1: by linesOf
+    std::pair<uint32_t, uint32_t> changedRows() const { return {changed_[0], changed_[1]}; }         // of `owner`, by the last of these
     // The borders in force, coarsely: calls f(x0, y0, x1, y1) for each straight piece.
     template <class F> void borders(F f) const {
-        const auto held = [&] { std::lock_guard lock(areaMutex_); return holders_; }();
-        for (auto& q : detail_[2].squares) for (auto& s : q) if (s.kind == Border && !(held && s.one && (*held)[s.one] == (*held)[s.other])) f(s.x0 * 0.1, s.y0 * 0.1, s.x1 * 0.1, s.y1 * 0.1);
+        const auto [held, parts] = [&] { std::lock_guard lock(areaMutex_); return std::pair(holders_, parts_); }();
+        for (auto& q : detail_[2].squares) for (auto& s : q) if (s.kind == Border && !(held && s.one && (*held)[s.one] == (*held)[s.other]) && !(parts && (*parts)[s.one] == (*parts)[s.other])) f(s.x0 * 0.1, s.y0 * 0.1, s.x1 * 0.1, s.y1 * 0.1);
     }
     bool holdsLand(uint8_t country) const;                                  // does it own any area now; without europe.areas every country does
     uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map
@@ -283,6 +290,7 @@ public:
     std::vector<Landmark> landmarks;
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
+    bool numbered() const { return !chart; }    // are `countries` numbered as the war numbers its nations
     std::vector<Country> countries;             // their colours: main() takes those of data/world/countries.tsv, if the globe is there
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
@@ -294,9 +302,11 @@ public:
     // Goes up when something in this tile has changed since it was loaded: who holds the land, a road opened, bunkers built. Read it before load(). For the picture alone.
     uint32_t changes(int level, uint32_t x, uint32_t y) const {
         const int up = std::max(0, level - kRenewed), l = level - up;
-        return renewed_[(((size_t(1) << 2 * l) - 1) / 3) + (size_t(y >> up) << l) + (x >> up)].load(std::memory_order_acquire);
+        return renewed_[(((size_t(1) << 2 * l) - 1) / 3) + (size_t(y >> up) << l) + (x >> up)].load(std::memory_order_acquire) + epoch;
     }
     int linesOf = 1339;                         // a further chart shows its borders, rivers and railways as they were on this day (1339: 1 September 1939): set it before open()
+    int since = INT32_MIN, until = INT32_MAX;   // and they are the same from the one day until before the other. For a day outside whoever draws opens it anew
+    uint32_t epoch = 0;                         // before open(): higher than that of a World in whose place this one comes, so that its tiles are drawn anew
     int day() const { return day_; }
     float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
     bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
@@ -327,7 +337,7 @@ private:
         std::vector<uint8_t> pair, frac;
         int n = 0;                              // cover cells along the side, without the border
     };
-    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank, one = 0, other = 0; };     // one, other: of a border, the areas it parts
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; uint16_t one = 0, other = 0; };     // one, other: of a border, the areas it parts
     const Entry* find(int level, int64_t x, int64_t y) const;
     const Entry* coarser(int level, int64_t x, int64_t y) const;
     void finer(const Entry* e, int level, int64_t x, int64_t y, Leaf& out) const;
@@ -349,7 +359,7 @@ private:
     template <class F> void netLines(int level, double x0, double y0, double x1, double y1, double reach, F f) const;
     void raiseWoods(int level, uint32_t x, uint32_t y, Tile& out) const;
     void placeThings(int level, uint32_t x, uint32_t y, Tile& out, const Plots* plots, const std::vector<uint64_t>* ruins) const;
-    void readLines(Reader& r);
+    void readLines(Reader& r, int32_t shift = 0);                           // shift: decimetres east, for a further chart's place on the table
     bool readVectors(const std::string& path, std::string& error);
     void openNet(const std::string& path);
     void openLand(const std::string& path);
@@ -397,9 +407,16 @@ private:
     uint32_t deepSide_ = 0;
     struct Earlier { uint32_t place; uint8_t area; std::string then, now; };
     std::vector<Earlier> earlier_;                                          // names of places on land that changed hands: its first owner's, and those of 1939
-    void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint8_t one, uint8_t other);
+    void addLine(uint8_t kind, uint8_t rank, const std::vector<int32_t>& pts, uint16_t one, uint16_t other);
     std::vector<uint8_t> area_;                                             // by kilometre; empty without europe.areas
     std::shared_ptr<const std::vector<uint8_t>> holders_;                   // owner by area, for the borders; under areaMutex_
+    std::shared_ptr<const std::vector<uint16_t>> parts_;                    // of a further chart: owner and holder by the globe's areas; under areaMutex_
+    struct Run { uint16_t x, area; };
+    std::vector<Run> runs_;                                                 // those areas, by kilometre: each row as pieces of one area
+    std::vector<uint32_t> rows_;                                            // where each row begins in it, and the end
+    std::vector<uint8_t> number_;                                           // of a country here, by realm
+    std::vector<std::pair<uint16_t, uint16_t>> taken_;
+    uint32_t changed_[2] = {};
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;
     static constexpr int kRenewed = 10;                                     // finer tiles have the number of theirs of this level, 8 km wide

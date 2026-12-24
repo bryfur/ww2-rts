@@ -248,6 +248,7 @@ def check_forces():
     check_made()
     check_ways()
     check_rivers()
+    check_motor_roads()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -385,6 +386,25 @@ def check_rivers():
         if r["dyke"] not in dykes and r["dyke"] != "hai" or not here(r["lon"] + " " + r["lat"]) or not re.fullmatch(r"19\d\d-\d\d-\d\d", r["day"]):
             wrong(w, "no such dyke, place or day")
         said(w, r, keys)
+
+
+def check_motor_roads():
+    """China's motor roads: ids that roads.tsv does not have, places in Asia, words, and the sums by province as the Bureau of Roads printed them."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, known = table("china_roads.tsv"), {r["id"] for r in table("roads.tsv")}
+    for r in rows:
+        w = "china_roads: " + r["id"]
+        spots = [tuple(map(float, p.split())) for p in r["points"].split(";")]
+        if r["id"] in known or len(spots) < 2 or any(not (60 < x < 180 and -13 < y < 62) for x, y in spots) or r["surface"] not in ("metalled", "gravel", "earth", "track", "sand") \
+                or not r["tons_day"].isdigit() or r["opened"] and not re.fullmatch(r"19\d\d(-\d\d)?", r["opened"]):
+            wrong(w, "id, places or words")
+        known.add(r["id"])
+        said(w, r, keys)
+    sums = table("china_road_sums.tsv")
+    if sums and [sum(int(r[c]) for r in sums) for c in ("surfaced_km", "earth_km", "cars", "buses", "lorries", "others")] != [24259, 85490, 25549, 7904, 9147, 2445]:
+        wrong("china_road_sums: not the sums of the book")
+    for r in sums:
+        said("china_road_sums: " + r["province"], r, keys)
 
 
 def said(where, r, keys):

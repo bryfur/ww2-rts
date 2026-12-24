@@ -334,6 +334,20 @@ template <class A> void Campaign::visit(A& a) {
         });
         for (Unit& u : units) all(u.theatre);
     }
+    // Laboratories and doctrine, lab.cpp: wherever there are any. It begins with a 15.
+    bool studies = bool(lab);
+    if constexpr (A::reading) {
+        studies = a.ok && a.p != a.end && *a.p == 15;
+        if (studies && !lab) a.ok = false;
+        if (!studies && lab) {                                  // a war from before there were any: they are where history had them on its day, and every team is free
+            const int32_t whose = lab.led;
+            lab.begin(lab.data, hour / 24, seed ^ 0x5e5e), lab.led = whose;
+        }
+    }
+    if (studies && a.ok) {
+        uint8_t mark = 15;
+        a.number(mark), lab.visit(a);
+    }
     // Paths, and what governments have ordered on them, paths.cpp here and in src/states: only if there is any of it. It begins with a 16.
     bool walks = pathed();
     if constexpr (A::reading) { walks = a.ok && a.p != a.end && *a.p == 16; if (walks && !cabinets) a.ok = false; sends_.clear(), std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100)); if (cabinets) cabinets.states.forgetPaths(); }
@@ -484,7 +498,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), rebuild(), believe();
+    forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
     return true;
 }
 

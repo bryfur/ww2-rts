@@ -109,6 +109,13 @@ bool Ui::leadYes(app::View& v, app::Game& g) {
     g.paused = false, g.pace.run = kSlow, sound::play(sound::Cue::Slide), g.report("lead: yes");
     return true;
 }
+// Of his own accord, by the mark of a fight on the map: the same way down.
+bool Ui::leadTo(app::Game& g, int unit, int foe, int cell, bool attacked) {
+    if (!view_ || lead_.stage == Leading::Called || lead_.stage == Leading::Coming || g.war->units[size_t(unit)].gone_()) return false;
+    lead_ = {}, lead_.stage = Leading::Asked, lead_.since = time_, lead_.meeting = {unit, foe, cell, 0, false, attacked};
+    lead_.who = whole(g.war->units[size_t(unit)].name), lead_.place = at(g.war->place(cell)), leadHour_ = g.war->hour, leadRan_ = clockRan_;
+    return leadYes(*view_, g);
+}
 void Ui::leadNo(app::Game& g) {
     lead_.stage = Leading::Quiet, leadGap_ = kAfterNo, leadWait_ = kRefused, g.pace.release();
     g.report("lead: no");
@@ -123,6 +130,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         auto all = foresee(c, g.nation, seen_, leadWas_);
         std::erase_if(all, [&](const Meeting& m) { const auto* f = battle(g, m.unit); return f && f->hour < c.hour - 1; });       // where every fight is a battle: one that has gone on for long is nothing new
         if (!c.companies) dropIdle(all, c, g.nation);
+        std::erase_if(all, [&](const Meeting& m) { return c.units[size_t(m.unit)].cohesion < 680 || c.units[size_t(m.foe)].cohesion < 600; });        // all but decided: over before he is there, with hardly a shot
         leadWas_.clear(), leadSeen_ = c.hour;
         for (auto& u : c.units) leadWas_.push_back(u.assault);
         const bool free = l.stage == Leading::Quiet && leadOn_ && !teaching(g) && c.war(g.nation) && !g.paused && !fronts() && !modal() && !g.sheet && (c.companies ? aloft_ : !g.now());        // not away from a battle he is at

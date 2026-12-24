@@ -276,6 +276,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.front && t.find(": the record is on the page") != std::string::npos) return;       // it comes as a paper, record.cpp
     if (e.what == Event::Arrives && t.find(" flies supplies to ") != std::string::npos) return;       // every morning, by every group: that is the air force's paper, not the diary
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
+    if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
@@ -289,7 +290,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (aloft_) g.report("war held: " + t); else tellNow(g, t, why, n.at);
     }
     else if (great && fresh) tellNow(g, t, why, n.at);
-    else if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
+    else if (kind >= 0) { if (fresh) warHappens(g, WarHappening(kind), t, n.at, why); }       // what was there when this war was opened has been told
     else if (told && fresh) call(g, t, why, n.at), sound::play(sound::Cue::Telegram), g.report("slip: " + t);
 }
 
@@ -347,7 +348,7 @@ void Ui::warUpdate(app::Game& g) {
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     decisions(g), landsHear(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
-    weeksTell(g);
+    weeksTell(g), labTell(g);
     storyLay(g);
     slips_.tend(around(g));                                     // before anybody lays another
     staffsAsk(g), lullHour(g);
@@ -625,10 +626,10 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         else if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
-        brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g);
+        brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g), labSlip(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
-        if (aims_) aimsSheet(p, g);
+        if (aims_ && !labLies(g)) aimsSheet(p, g);             // a slip that asks something goes before it: it comes back after the answer
         stepsSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
@@ -651,6 +652,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (couldOpen_) couldSheet(p, g);
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
+    if (lab_.open) labSheet(p, g);
     if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
@@ -1008,7 +1010,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         written.push_back(std::move(lines)), used += h, --first;
     }
     if (shown.empty()) p.sign(x, head + 18 * s, "Nothing yet.", 14, kFaint);
-    else p.t.box(rule, head - 1 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
+    else if (first < last) p.t.box(rule, head - 1 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
     float y = r.y0 + 40 * s + (head - r.y0 - 36 * s);
     diaryNeed_ = (shown.empty() ? 66 * s : used + 44 * s) + (head - r.y0 - 36 * s);
     for (int k = first; k < last; ++k) {

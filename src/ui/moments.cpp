@@ -678,7 +678,7 @@ void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     const float by = sy + slip / 2, bw = 158 * s, bh = 26 * s;
     if (!it.go.empty()) {
         const Rect first{e - bw, by - bh - 3 * s, e, by - 3 * s};
-        button(p, first, it.go.c_str(), 0, false, [this, &g, review = it.review, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review); if (review && !accountDue_) reviewOpen(g, foe); }, kRed, "story:go");
+        button(p, first, it.go.c_str(), 0, false, [this, &g, review = it.review, lab = it.lab, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review && lab < 0); if (review && !accountDue_) reviewOpen(g, foe); if (lab >= 0) { if (const int d = labDesign(g, lab); d >= 0) labOrder(g, d); else labOpen(g, lab); } }, kRed, "story:go");
         stamp(p, first, it.go, kRed);
         button(p, {e - bw, by + 3 * s, e, by + bh + 3 * s}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");
     } else button(p, {e - bw, by - bh / 2, e, by + bh / 2}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");

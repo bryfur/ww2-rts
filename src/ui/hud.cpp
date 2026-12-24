@@ -24,6 +24,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         box(-8, 1, 8, 7, ink), box(4.6f, -8, 7, 1, ink);
         for (float a : {-8.0f, -3.8f, 0.4f}) for (float k = 0; k < 4.2f; k += 0.7f) box(a + k, 1 - 4.6f * (1 - k / 4.2f), a + k + 0.75f, 1.2f, ink);
         break;
+    case Sign::Flask:                                           // a flask, and what is in it
+        box(-2.4f, -8.5f, 2.4f, -6.9f, ink), line(-1.5f, -7, -1.5f, -2.5f, 1.5f), line(1.5f, -7, 1.5f, -2.5f, 1.5f), line(-1.5f, -2.5f, -6.4f, 6.4f, 1.6f), line(1.5f, -2.5f, 6.4f, 6.4f, 1.6f), box(-6.8f, 5.6f, 6.8f, 7.4f, ink);
+        for (float k = 0; k < 4.6f; k += 0.7f) box(-3.0f - k * 0.62f, 1.4f + k, 3.0f + k * 0.62f, 2.2f + k, alpha(ink, 0.85f));
+        break;
     case Sign::Aim:
         p.t.disc(x, y, 7.2f * s, ink, 0), p.t.disc(x, y, 5.6f * s, ground, 0), p.t.disc(x, y, 2.4f * s, ink, 0);
         line(-9, 0, -4, 0, 1.4f), line(4, 0, 9, 0, 1.4f), line(0, -9, 0, -4, 1.4f), line(0, 4, 0, 9, 1.4f);
@@ -116,6 +120,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }
     if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
+    if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, n ? std::to_string(n) : "");
     if (aloft_) {
         add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });

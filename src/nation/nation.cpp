@@ -345,12 +345,12 @@ void Economy::monthBegins() {
     // New models: the shop is laid out again, and the first pieces come slowly.
     for (int s = 0; s < kShops; ++s) {
         int64_t w = 0, freed = 0, lack = 0, gap[kDesigns] = {};
-        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && D.designs[i].from <= day_) w += weight(i);
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s && from(i) <= day_) w += weight(i);
         for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop == s) {
             tooled_[i] += tooling_[i][0];
             for (int k = 0; k < 5; ++k) tooling_[i][k] = tooling_[i][k + 1];
             tooling_[i][5] = 0;
-            int64_t target = w > 0 && D.designs[i].from <= day_ ? mul(1000, weight(i), w) : 0, on = tooled_[i] + sum(tooling_[i], 6);
+            int64_t target = w > 0 && this->from(i) <= day_ ? mul(1000, weight(i), w) : 0, on = tooled_[i] + sum(tooling_[i], 6);
             if (tooled_[i] > target) { int32_t cut = int32_t(std::min<int64_t>(tooled_[i] - target, 250)); tooled_[i] -= cut, freed += cut; }
             else gap[i] = std::max<int64_t>(0, target - on), lack += gap[i];
         }
@@ -532,6 +532,7 @@ void Economy::materials(int dim) {
     // Before a war the works make what is ordered: what the market takes, and on top of it the state's arms, which lift them out of a slump.
     if (peace_.on && !D.market.at.empty()) steelwork = std::min(steelwork, (part(D.capacity[Steelworks], D.market(now_.month)) + mul(sum(order_, ForShips + 1), 1000, D.get("rolled"))) / dim);
     int64_t oilwork = part(capacity(Synthetic) / dim, hands);
+    if (lab_.plant[Synthetic]) oilwork = part(oilwork, 1000 + lab_.plant[Synthetic]);
     int64_t wants[4] = {D.get("coal_power") / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
     static const int first[4] = {1000, 800, 500, 300};
     divide(wants, first, 4, std::max<int64_t>(0, std::min(stock_[Coal], mined + stock_[Coal] / 20)), got);
@@ -596,9 +597,11 @@ void Economy::materials(int dim) {
     ++now_.limitPlant[Refinery][hands < 990 ? ByLabour : ByFloor];
     add(Avgas, part(crude, D.get("refinery_avgas"))), add(Petrol, part(crude, D.get("refinery_petrol")));
     add(Diesel, part(crude, D.get("refinery_diesel"))), add(FuelOil, part(crude, D.get("refinery_fueloil")));
+    if (lab_.petrol) use(Petrol, std::min(lab_.petrol, stock_[Petrol] / 30));
+    if (lab_.shells) for (Shell c : {LightGun, Armour}) { const int64_t n = std::min(lab_.shells / 2, shells_[c] / 30); shells_[c] -= n, now_.fired[c] += n; }
     // Rubber, light metal, powder; copper from home mines and scrap.
     int64_t chem = std::min(hands, int64_t(power_));
-    add(Rubber, part(capacity(Buna) / dim, chem)), add(Aluminium, part(capacity(Smelters) / dim, chem)), add(Explosive, part(capacity(Powder) / dim, chem));
+    add(Rubber, part(part(capacity(Buna) / dim, chem), 1000 + lab_.plant[Buna])), add(Aluminium, part(capacity(Smelters) / dim, chem)), add(Explosive, part(capacity(Powder) / dim, chem));
     for (Plant p : {Buna, Smelters, Powder}) ++now_.limitPlant[p][chem >= 990 ? ByFloor : chem == hands ? ByLabour : ByCoal];
     add(Copper, D.get("copper_home") / dim);
     use(Copper, mul(D.get("copper_civil") / dim, share[ForCivil] * 4, w));                          // at a quarter of the steel
@@ -621,6 +624,7 @@ void Economy::shops(int dim) {
         // only a third of what is added counts.
         const int64_t most = part(all, D.get("floor_useful_most")), useful = s == CivilShop || floor_[s] <= most ? floor_[s] : most + (floor_[s] - most) / 3;
         int64_t rm = part(part(useful, pace), 1000 - bombedShop_[s]) * 1000 / dim;              // Reichsmark of work today
+        if (lab_.shop[s]) rm = part(rm, std::max(0, 1000 + lab_.shop[s]));                     // prototypes and tools for what is to come; and what the laboratories have made easier
         // Radios, optics, ball bearings and electrical gear come from the shops counted with the civilian branch.
         if (s >= GunShop && s <= Shipyard) rm = part(rm, 1000 - part(1000 - stores_, D.get("parts_share")));
         if (s == AmmoShop) {
@@ -769,7 +773,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
         const int64_t dead = std::clamp<int64_t>(q.dead, 0, field_), hurt = std::clamp<int64_t>(q.hurt, 0, field_ - dead);
         field_ -= dead + hurt, service_[Army] -= dead + part(hurt, D.get("wounded_discharged"));
         now_.dead += dead, now_.hurt += hurt, now_.menAsked += q.men;
-        hospital_[3] += part(hurt, D.get("wounded_return"));
+        hospital_[3] += part(hurt, lab_.heal ? std::min<int64_t>(1000 - D.get("wounded_discharged"), part(D.get("wounded_return"), 1000 + lab_.heal)) : D.get("wounded_return"));
         want[f] = part(std::max<int64_t>(0, q.men), move);
     }
     divide(want, policy.front, kFronts, ready_ / 4, got);

@@ -229,7 +229,7 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                 heading(x3, yc, "Who wanted it");
                 for (auto& m : p.lines(q.wanted, 13, wc)) if (yc < low - 120 * s) p.sign(x3, yc += 16.5f * s, m, 13);
                 yc += 8 * s;
-                if (a.ends.empty() || b.done) return;
+                if (a.ends.empty() || b.done || !a.barred.empty()) return;
                 heading(x3, yc, "What could still end it"), yc += 2 * s;
                 for (auto& t_ : a.ends) if (yc < low - 60 * s) for (size_t k = 0; auto& m : p.lines(t_, 13, wc - 14 * s)) p.t.box(x3 + 2 * s, yc + 9 * s, x3 + 6 * s, yc + 13 * s, k++ ? 0 : kRed), p.sign(x3 + 14 * s, yc += 16.5f * s, m, 13);
             };
@@ -266,7 +266,11 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                         for (auto& o : lanes_) others += o.path != a.path && (std::find(q.against.begin(), q.against.end(), o.path) != q.against.end());
                         if (others && b.next) p.sign(x3, low - 47 * s, others == 1 ? "This shuts one other path." : say("This shuts %d other paths.", others), 12.5f, kRed);
                     }
-                } else for (size_t k = 0; auto& m : p.lines(b.shut, 13.5f, wc - 104 * s)) if (k++ < 3) p.sign(x3, low - 34 * s + 16 * s * float(k), m, 13.5f, b.due >= 0 || b.asked ? kBlue : kRed);
+                } else {                                        // why the path is shut stands over its steps
+                    const auto l = p.lines(a.barred.empty() || a.state == States::Walk::Taken ? b.shut : "This path is shut today.", 13.5f, wc - 104 * s);
+                    const size_t n = std::min<size_t>(3, l.size());
+                    for (size_t k = 0; k < n; ++k) p.sign(x3, low - 4 * s - 16 * s * float(n - 1 - k), l[k], 13.5f, b.due >= 0 || b.asked ? kBlue : kRed);
+                }
             }
         }
     }

@@ -3,6 +3,8 @@
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
 # needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# made.KIND: something great has come out of our laboratories (src/ui/research.cpp, labStory). order: our factories can build it today; faults: it was hurried. {model}, {maker}, {foe}: the best tank or aircraft of the
+#        others as far as one has heard, {m}: from how far it goes through its front. What was built by prisoners never comes on the front page
 # division.KIND: the photograph on the page of the divisions
 # paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
 # picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
@@ -320,3 +322,49 @@ division.motor	picture	-	lorries march
 division.panzer	picture	-	tanks
 division.fortress	picture	-	guns
 division.cavalry	picture	-	horses
+made.tank	picture	-	tanks arms
+made.tank	head	-	{Model} is with the troops
+made.tank	text	-	It goes through the front of {foe} at {m}.
+made.tank	text	-	{Was}
+made.tank	text	-	{wrong}
+made.tank	text	-	It comes from {maker}.
+made.tank	brief	-	{Model} is with the troops.
+made.tank	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.tank	means	-	All our tank troops will have it within ten months.
+made.tank	go	order	Put it in production
+made.tank	go	-	See what comes after it
+made.gun	picture	-	guns arms
+made.gun	head	-	{Model} is with the troops
+made.gun	text	-	It goes through the front of {foe} at {m}.
+made.gun	text	-	{Was}
+made.gun	text	-	{wrong}
+made.gun	text	-	It comes from {maker}.
+made.gun	brief	-	{Model} is with the troops.
+made.gun	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.gun	means	-	All divisions will have it within ten months.
+made.gun	go	order	Put it in production
+made.gun	go	-	See what comes after it
+made.radar	picture	-	sea harbour airfield fields
+made.radar	head	-	Tall masts stand on the coast
+made.radar	text	-	Nobody may go near them, and this paper may not say what they are for.
+made.radar	text	-	People who live there tell of soldiers who sit in huts by day and night.
+made.radar	brief	-	Tall masts stand on the coast, and nobody may go near them.
+made.radar	means	-	They see an aircraft {sees} km away. Until now we heard it at ten. Fighters that are led from the ground, and guns that aim by it, can come next.
+made.radar	go	-	See what comes after it
+made.jet	picture	-	airfield
+made.jet	head	-	An aircraft flies without a propeller
+made.jet	text	-	{Model} makes {speed} km/h.
+made.jet	text	-	The fastest of the others that we know of, {foe}, makes {theirs}.
+made.jet	text	-	{wrong}
+made.jet	brief	-	{Model} makes {speed} km/h, without a propeller.
+made.jet	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.jet	means	-	The squadrons will have it within ten months.
+made.jet	go	order	Put it in production
+made.jet	go	-	See what comes after it
+made.penicillin	picture	-	march fields
+made.penicillin	head	-	A mould saves the wounded
+made.penicillin	text	-	Of a hundred men with gas gangrene thirty used to live. With penicillin it is eighty.
+made.penicillin	text	-	It comes from {maker}.
+made.penicillin	brief	-	With penicillin eighty of a hundred men with gas gangrene live, and not thirty.
+made.penicillin	means	-	The hospitals at the front will all have it within ten months. More of the wounded come back.
+made.penicillin	go	-	See what comes after it

@@ -31,7 +31,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             std::string what;
             double x = 0, y = 0, d = 0;
             w >> what;
-            if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6));
+            if (what == "camera" && w >> x >> y >> d) g.lookAt(x, y, std::clamp(d, 300.0, 6e6)), overFront(g, x, y, d);
             if (what == "morning") w >> morningAt_;
             if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) { account_ = a, accountDue_ = due && !a.open && a.end; if (accountDue_ && g.war) account_.close(Account::cost(g.war->nations[g.nation])); } }
             if (what == "closed") { Account::Closed a; if (w >> a.end >> a.from >> a.until >> a.foes >> a.lost.dead >> a.lost.prisoners >> a.lost.tanks >> a.lost.planes && a.end > Account::None && a.end <= Account::Won) account_.closed = a, accountDue_ = true; }
@@ -75,13 +75,19 @@ void Ui::save(app::Game& g, savefile::File& f) {
     const std::string s = o.str();
     f.parts.push_back({"desk", {s.begin(), s.end()}});
 }
+// A war has been opened: up from the title, or over from the one before, as one flight, upright at its end. Only gliding there the map kept the slant of the title and stayed near its hills.
+void Ui::opened(app::Game& g) {
+    if (g.look.wanted) g.flyTo(g.look.x, g.look.y, g.look.dist > 0 ? g.look.dist : 1.1e6, moves_ ? 2.4 : 0.01);
+}
 std::string Ui::summary(const app::Game& g) const {
     const int m = int(g.minutes());
     std::string s = (g.war ? g.war->nations[g.nation].name + ", " : "") + dateOf(m / 1440) + say(", %02d:%02d", m / 60 % 24, m % 60);
     const News* best = nullptr;                                 // what one remembers of these days
-    for (auto& n : news_) if (n.hour > int(g.minutes() / 60) - 60 && (!best || n.weight >= best->weight)) best = &n;
+    for (auto& n : news_) if (n.hour > int(g.minutes() / 60) - 60 && !n.others && !n.small && !n.day && (!best || n.weight >= best->weight)) best = &n;
     if (g.now()) return s + ", at " + g.place;
-    return best ? s + ", " + best->text : s;
+    std::string t = best ? best->text.substr(0, best->text.find(". ")) : "";
+    if (t.size() > 46) { const size_t cut = t.rfind(' ', 44); t = t.substr(0, cut == std::string::npos ? 44 : cut) + "\u2026"; }          // whole words, on one line of the title
+    return t.empty() ? s : s + ", " + t;
 }
 bool Ui::autosave(app::Game& g, const std::string& name) {
     // While the days go by a week lies between two of them, and not a day: writing one takes as long as a quarter of a day of war.
@@ -253,7 +259,7 @@ void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
         hots_.push_back({row, [this, &g, path = f.path] {
             std::string error;
             if (!g.load(path, error)) saidSaved_ = "This war cannot be loaded: " + error, menu_ = Saves;
-            else sound::play(sound::Cue::Paper), saved_.clear(), savesTop_ = 0;
+            else sound::play(sound::Cue::Paper), saved_.clear(), savesTop_ = 0, opened(g);
         }, [this](int d) { savesTop_ -= d; }, say("save:%d", i + 1)});
         y += step;
     }

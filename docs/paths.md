@@ -17,7 +17,7 @@ The long aims of a country: page "Paths" in the bar (key F2). Each of the six ha
 | `src/campaign/paths.cpp` | what is ordered on the map: `drill staff works send` |
 | `src/ui/paths.cpp` | the page |
 | `data/ui/pages.tsv`, rows `path.*` | front pages of the great turns, `src/ui/moments.cpp` |
-| `out/test_paths [data/states] [ID] [worlds]` | walks every path on rough armies, some seconds; with an ID it tells each step and every sum of those who are asked |
+| `out/test_paths [data/states] [ID] [worlds]` | walks every path on rough armies, a minute for all with one world each; with an ID it tells each step and every sum of those who are asked |
 
 ## One line, one thing
 
@@ -43,7 +43,11 @@ EFFECTS are those of `effects.tsv` (docs/questions.md). For paths were added:
 ## What the computer does
 
 Once a week each government that is led by the computer adds up its paths: `weight` and what holds of `more`. One throw for the whole of a world decides among them, in proportion to e^(points / 10), so it stays with its choice until something has happened that speaks for another. History has 70 points, most others 8 to 18: about one country in forty leaves history's path while the world is as it was. It begins a step that is possible with a chance of 45 in 100 a week, and gives up after 400 days without one.
-In 120 worlds from 1936 to 1940 (`out/test_paths`) no mark of docs/prewar.md, section 8, moved by more than 7 in 100.
+In 120 worlds from 1936 to the end of 1940 (`out/test_paths data/states all 1`, 24 December) a country leaves history's path in 16. Germany's officers begin in six and succeed in five of them. The mark of docs/prewar.md, section 8, that moves farthest by it is the guarantee to Poland: 108 worlds without paths, 98 with them.
+
+## To look at a great turn
+
+A coup needs years. To see its front page, its diary line and the last record at once: in `paths.txt` give the steps before it `days 1`, take out their `need` and `odds`, play two weeks, and put the file back. A failure: `odds 1`.
 
 ## Sizes
 

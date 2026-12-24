@@ -117,7 +117,7 @@ text If it succeeds the regime ends, and what it does to people ends with it. If
 wanted Ludwig Beck, Hans Oster, Erwin von Witzleben, Franz Halder and Carl Goerdeler, in September 1938 and again in November 1939. Some would not have this war, some would not have it lost, and a few would not have the crimes.
 source WP_OSTER; BPB_1939; CHURCHILL_CENTRE
 won Germany has a government of generals that nobody has voted for, and a treaty. What had been done until that day is being found, file by file and grave by grave, and it is told.
-fails settled:sudetenland,!war:DE,!de_officers4 = He has got the land without a war, and Berlin cheers the peace. No battalion would march against him now.
+fails settled:sudetenland,!war:DE,!de_officers4 = He has got the land without a war. Unless one with the West begins, no battalion marches against him.
 fails dropped:sudetenland,!war:DE,!de_officers4 = There is no war, and so there is no reason that the troops would understand.
 fails beaten:FR,!de_officers4 = France has asked for terms. After such a victory no division marches on Berlin.
 step de_officers1

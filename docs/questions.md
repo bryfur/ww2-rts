@@ -59,7 +59,7 @@ east, a public word to Warsaw, steel for the divisions first) and two for German
 
 ## 2b. France as it stands
 
-Asked: the strikes, the gold franc, credits for arms, the loan to Poland, the loan for defence, aircraft or workshops, which aircraft, the word to Prague, American aircraft, the forty hours, beyond the plan, Moscow, skilled hands, shells. Beside them the first paper of every crisis of others that concerns him, the steps before war, and his own acts.
+*Before the letters of section 7.* Asked: the strikes, the gold franc, credits for arms, the loan to Poland, the loan for defence, aircraft or workshops, which aircraft, the word to Prague, American aircraft, the forty hours, beyond the plan, Moscow, skilled hands, shells. Beside them the first paper of every crisis of others that concerns him, the steps before war, and his own acts.
 Each of the 23 answers that differ from silence is tested to make another world, in the direction its text says (`out/test_states`): in the pace at which somebody arms, in a word given, in trust, in what Moscow is offered, or in a dial of the economy. For the dials `out/test_govern` runs France's books of 1936 to the end of each answer and holds what each day gives against the same day with silence.
 Every answer is saved and opened again right after it is signed.
 
@@ -89,7 +89,7 @@ the United Kingdom of 1936: factories, fighters (twice). The Soviet Union: 1937 
 
 **Not made true, and why:** ships to be laid down and submarines against the Atlantic (navy: the list of ships hangs on no paper); a landing in France; what a bomber with four engines reaches; Asia, Libya and East Africa (beyond the map); orders of battle (he gives them on the map); breakdowns of tanks (the books have no store of spare parts for them).
 
-## 6. Letters: a neutral that others court, 24 December 2026
+## 6. Letters, 24 December 2026
 
 A question comes from his own cabinet and has a quarter. A **letter** comes from somebody who wants something, or from one of his own offices that no longer knows what to do, and has only conditions. It is the same paper on the same desk (`Data::Matter`, `letter`), so it needs nothing new in a saved war.
 
@@ -101,6 +101,18 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 **New conditions**, for every table: `bread:ES-75` less than 75 % of the bread its people need; `trains:ES-88` the railway moves less than 88 % of what waits; `petrol:ES-60` for fewer than 60 days (these three of a country whose books are kept, else never); `army:ES-30` that many divisions in the field within a month; `wary:GB-ES-30` London mistrusts it by 30 points or more; `stands:DE-ES` German land or German troops at its border, whoever the land belongs to; `said:es_account-1` that letter was answered with its first answer.
 **New effects:** `goods grain 30 in 45d` thousands of tonnes that come, or go (below nothing); `gold -5` millions of Reichsmark, told in the country's own money; `troops 2 -5.45 36.13 Algeciras` the nearest divisions that can go there get their garrison there, as if he had sent them himself, and the neighbour sees them; `strength 70` so many per cent of its men every division keeps with the colours; and everywhere `for 30d` and `in 45d` beside quarters. The act of a state may have `troops` as its first answer too: then its paper has a place on the map (Tangier).
 
+**For the years of peace were added** (France, section 7), for every country:
+- before the first letter `post 17-28`: days between two letters, by the seed; without it 8 to 16.
+- `recall CONDITIONS = SENTENCE`, as often as one likes: a paragraph more while that holds. So a letter of 1938 remembers what one of 1936 was answered, whatever it was.
+- condition `since:neutrality-6`: that act came about six months ago or more. `since:frenchprogramme-5|from:1937-01-10`: that, or by then in a world in which it has not come. `from:` alone stands only for what was in a calendar: an election, an exhibition, a jubilee.
+- effect `dig 620 3.97 50.28 27 Maubeuge in 240d`: field works, thousandths, on our squares (or those of a land under our protection) within 27 km of it. They stay, are drawn (a line at a border, a sign with a name elsewhere) and count in a fight by the ordinary rules (`Campaign::fence`, quiet.cpp).
+- effect `raise 4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division in 270d`: one division more, of a kind of data/oob/division_types.tsv, with officers of the nearest, in its garrison there; from then on one like all others.
+- signs `anchor factory bunker plane gold crowd mast`.
+- dials of France's routes (`route.coal_ruhr`, `route.curtiss`, `route.martin` ...; `dial 2` in routes.tsv: they stand behind the others, because saved wars know a dial by its place).
+- `tools/nation/path_dials.py letters FR`: what each dial in a letter does in the books. **In France `steel.civil`, `steel.building`, `rail.*`, `abroad.arms` and `invest.floor` move nothing a player could feel: they are no price.** Concrete is paid for with tanks and guns.
+- in a play script `letter fr_sedan` lays that letter on the desk, whatever it needs.
+- `out/test_letters [ID]` runs a country from 1936 where it keeps books from then on, counts months with nothing to sign, and checks for all countries and both starts that whatever anybody can sign, in letters, questions, acts and steps, is the same world after it has been saved in that hour and opened again. `out/test_colours France` signs six letters on the real map and looks for the division, the garrisons and the works ten months later, also after a file.
+
 **Any courted neutral.** Nothing of this knows Spain. Turkey, Sweden, Portugal or Romania need a file `letters.txt` in their folder, and books (`economies.tsv`) if their people are to eat by them; without books the answers that are only goods and dials are left out by themselves. What makes a neutral worth playing is the same everywhere: at least two who write and hear of what the other was told (`alarm` of the one in every answer to the other, and a letter with `said:` that comes back to it); each answer brings something and takes something; one thing that runs out by itself (bread in Spain; chrome and arms in Turkey, coal in Sweden, oil that everybody wants in Romania); and conditions instead of days, so that a letter still makes sense when France holds or Berlin is losing.
 
 **Bread as a clock** (Spain, two rows of `start.tsv`, both ours and good for any country): `grain_spread 850` nobody keeps back for the spring, so the ration falls from harvest to harvest (86 % in September 1939, 75 in May, 59 in July; 50 in July 1941); `bread_by_rail 300` a day without trains is a day without bread in the towns. Three letters answer to it: trains without steam at Venta de Baños, the pits of the north, the Governor of Jaén. The economy page says how it will stand in June.
@@ -110,3 +122,13 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 **On the paper.** Each answer of every paper of state of all six countries has a line of text and below it small signs, blue for a gain and red for a loss, always with + or -: trust beside the arms of a country, goods, sums, resolve, dials with their time (`Desk::answer`, drawn in `src/ui/desk.cpp`); the whole sentence is under the pointer. The papers of a crisis have them too: who is then at war with us, who fights beside us, what our word is worth afterwards. Between the text and the answers a letter says how we stand (`Desk::stands`).
 
 **Never in a letter:** prisons, shootings, the labour of prisoners, refugees, the submarines in the bays. The record tells them.
+
+## 7. Who writes to Paris
+
+`data/countries/FR/letters.txt`, 54 letters from January 1936 to August 1939. Forty-six of them have a place on the map; nine answers dig, four move or raise divisions.
+Whoever never answers met something to sign at least every 39 days in three worlds, about fifty papers in all with questions, acts and crises (section 2b: 17 to 22 before, with 186 to 256 days of silence). Of the months of all 46 worlds, those of players who answer everything and wars that went otherwise among them, one in twelve is empty.
+
+**What goes through all the years:** the colonel's book (1936) comes back in the division at Mourmelon, its sample (1938), the teachers for the other tank battalions, General Prételat's sixty hours, and in the lines on Maubeuge; Belgium's closed door (1936) in the door that opens a hand's breadth (1939); the Marshal's list (1936) in the names that are missing (1937); General Faucher's question (1938) in his four lines after Munich; the Bank's printed names in the gold that comes home.
+
+**Not asked, only told by the record:** Syria, Tunisia, Morocco, the native code, Alexandretta, the camps, expulsions and refugees, Clichy, the men dismissed after 30 November 1938. Mers el-Kébir and Mareth are letters about concrete, and nothing else is asked there. Spain is the civil war's.
+**Left out because nothing in the game would change:** the school-leaving age, popular aviation, radar on the Normandie, one air crew more. The professor's uranium stands there with its true price and no gain.

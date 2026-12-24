@@ -40,7 +40,7 @@ void Earth::mark(const Dig& d, int by) {
 void Earth::soil(double x0, double y0, double x1, double y1) {
     if (!side_) return;
     for (int l = 0; l < kLevels; ++l) {
-        const double b = double(kCell[l]) * kBlock, w = 2.4 * double(kCell[l]);
+        const double b = double(kCell[l]) * kBlock, w = double(kThrown * kCell[l]);
         const int64_t n = side_ / kBlock, i0 = down((x0 - w + kShift) / b), i1 = down((x1 + w + kShift) / b), j0 = down((y0 - w + kShift) / b), j1 = down((y1 + w + kShift) / b);
         for (int64_t j = j0; j <= j1; ++j) for (int64_t i = i0; i <= i1; ++i) {
             int64_t& h = holds_[l][size_t(j % n) * size_t(n) + size_t(i % n)];
@@ -148,12 +148,12 @@ bool Earth::fill(int l, int bi, int bj) {
     static thread_local std::vector<const Dig*> near;
     static thread_local std::vector<uint64_t> whose;
     near.clear(), whose.clear();
-    const double w = 2.4 * double(cell);
+    const double w = double(kThrown * cell);
     for (int64_t j = down((y0 - w) / kIndex); j <= down((y0 + size + w) / kIndex); ++j) for (int64_t i = down((x0 - w) / kIndex); i <= down((x0 + size + w) / kIndex); ++i)
         if (const auto it = index_.find(name(i, j)); it != index_.end()) whose.insert(whose.end(), it->second.begin(), it->second.end());
     std::sort(whose.begin(), whose.end()), whose.erase(std::unique(whose.begin(), whose.end()), whose.end());
     for (const uint64_t w : whose) for (const Dig& d : owners_.at(w).digs) {
-        const double r = double(std::max(reach(d), 2.4f * cell)), a = double(std::fabs(d.ax)) + r, b = double(std::fabs(d.ay)) + r;
+        const double r = double(std::max(reach(d), kThrown * cell)), a = double(std::fabs(d.ax)) + r, b = double(std::fabs(d.ay)) + r;
         if (d.x + a > x0 && d.x - a < x0 + size && d.y + b > y0 && d.y - b < y0 + size) near.push_back(&d);
     }
     const int n = side_, px = int((int64_t(bi) * kBlock) % n), py = int((int64_t(bj) * kBlock) % n);
@@ -177,7 +177,7 @@ bool Earth::fill(int l, int bi, int bj) {
         // What is smaller than a square of the sheet is spread over it, and so much shallower: a hole both ways, a trench only across. Its colour fades
         // less than its depth, for that is what one sees from above; in the widest sheet it fades alike, or a field with some holes would be bare.
         const float r = std::max(d->r, cell * 0.9f), length = std::sqrt(d->ax * d->ax + d->ay * d->ay), share = length > r ? d->r / r : square_(d->r / r), seen = l == 2 ? share : std::sqrt(share);
-        const float depth = d->depth * share, rim = d->rim * share, full = d->bare * seen, black = d->soot * seen, out = 2.4f * r, steep = 1 + 5 * d->wall;
+        const float depth = d->depth * share, rim = d->rim * share, full = d->bare * seen, black = d->soot * seen, out = kThrown * r, steep = 1 + 5 * d->wall;
         const float ox = float(x0 - d->x) + cell * 0.5f, oy = float(y0 - d->y) + cell * 0.5f, ex = length > 0 ? d->ax / length : 1, ey = length > 0 ? d->ay / length : 0;
         const float wx = std::fabs(d->ax) + out, wy = std::fabs(d->ay) + out;
         const int u0 = std::max(0, int((-wx - ox) / cell)), u1 = std::min(kBlock - 1, int((wx - ox) / cell) + 1), v0 = std::max(0, int((-wy - oy) / cell)), v1 = std::min(kBlock - 1, int((wy - oy) / cell) + 1);
@@ -185,7 +185,7 @@ bool Earth::fill(int l, int bi, int bj) {
             const float x = ox + float(u) * cell, y = oy + float(v) * cell, along = std::clamp(x * ex + y * ey, -length, length), qx = x - ex * along, qy = y - ey * along;
             const int at = v * kBlock + u;
             const float t = std::sqrt(qx * qx + qy * qy) / r + rag[at] * (d->wall > 0.5f ? 0.15f : 0.35f);
-            if (t > 2.4f) continue;
+            if (t > kThrown) continue;
             if (t < 1) {
                 float down_ = 1 - std::max(t, 0.0f) * std::max(t, 0.0f);
                 down_ = std::min(1.0f, down_ * steep);
@@ -193,7 +193,7 @@ bool Earth::fill(int l, int bi, int bj) {
             }
             const float k = (t - 1.12f) / 0.38f;
             if (k > -1 && k < 1) high[at] = std::max(high[at], rim * square_(1 - k * k));
-            bare[at] = std::max(bare[at], full * std::clamp((2.1f - t + rag[at] * 1.6f) / 0.9f, 0.0f, 1.0f));
+            bare[at] = std::max({bare[at], full * std::clamp((2.1f - t + rag[at] * 1.6f) / 0.9f, 0.0f, 1.0f), full * 0.34f * std::clamp((kThrown - t + rag[at] * 1.2f) / 1.4f, 0.0f, 1.0f)});       // and crumbs beyond
             soot[at] = std::max(soot[at], black * std::clamp(1.5f - t, 0.0f, 1.0f));
         }
     }

@@ -182,7 +182,8 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     if (c.earth.empty() || p.v.camera.dist > 1.8e6 || p.v.camera.dist < 25e3) return;
     if (worksDay_ != c.hour / 24 || worksOf_ != &c) {
-        worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear();
+        worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear(), strongholds_.clear();
+        std::set<int> drawn;
         Nations others;
         for (int n = 1; n < c.here(); ++n) if (!c.friends(g.nation, uint8_t(n))) others.add(n);
         for (auto& piece : c.border(g.nation, others).pieces) {
@@ -191,14 +192,46 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
                 size_t k = i;
                 int sum = 0;
                 for (int m; k < line.size() && (m = c.made(piece[k], g.nation)) >= 150; ++k) sum += m;
+                if (k - i >= 3) for (size_t j = i; j < k; ++j) drawn.insert(piece[j]);
                 if (k - i >= 3) dugIn_.push_back({smooth(std::vector<Spot>(line.begin() + long(i), line.begin() + long(k)), 1), (sum / int(k - i) + 5) / 10});
                 i = std::max(k, i + 1);
             }
         }
-        if (!dugIn_.empty()) g.report(say("war held: works on the map, %zu", dugIn_.size()));
+        // The others lie together round a place. What touches a line that is drawn belongs to it.
+        std::set<int> left;
+        for (auto& e : c.earth) if (e.made >= 150 && c.friends(g.nation, e.nation)) left.insert(e.cell);
+        while (!left.empty()) {
+            std::vector<int> heap{*left.begin()};
+            left.erase(left.begin());
+            double x = 0, y = 0;
+            int64_t sum = 0;
+            bool known = false;
+            for (size_t i = 0; i < heap.size(); ++i) {
+                x += c.ground->mapX(heap[i]), y += c.ground->mapY(heap[i]), sum += c.made(heap[i], g.nation), known |= drawn.count(heap[i]) != 0;
+                for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(heap[i], d); q >= 0 && left.erase(q)) heap.push_back(q);
+            }
+            const double n = double(heap.size());
+            if (known || heap.size() < 3) continue;
+            const Spot at{x / n, y / n};
+            int middle = heap[0];
+            for (int q : heap) if (std::hypot(c.ground->mapX(q) - at.x, c.ground->mapY(q) - at.y) < std::hypot(c.ground->mapX(middle) - at.x, c.ground->mapY(middle) - at.y)) middle = q;
+            strongholds_.push_back({at, int((double(sum) / n + 5) / 10), c.place(middle)});
+        }
+        if (!dugIn_.empty() || !strongholds_.empty()) g.report(say("war held: works on the map, %zu", dugIn_.size() + strongholds_.size()));
     }
     const float s = p.s;
     const double mpp = p.metresPerPixel();
+    for (auto& w : strongholds_) {
+        const Pixel q = p.at(w.at);
+        if (!q.ok) continue;
+        const float r = 5.2f * s;
+        for (float more : {1.4f * s, 0.0f}) {                   // a halo, and the sign over it: a low roof of concrete with its slit
+            const uint32_t ink = more > 0 ? alpha(kHalo, 0.75f) : alpha(kInk, 0.85f);
+            p.t.disc(q.x, q.y, r + more, ink, 0), p.t.box(q.x - 1.5f * r - more, q.y - more, q.x + 1.5f * r + more, q.y + r + more, ink);
+        }
+        p.t.box(q.x - 0.9f * r, q.y + 0.6f * s, q.x + 0.9f * r, q.y + 2.2f * s, kHalo);
+        if (p.v.camera.dist < 900e3) label(p, {{q.x, q.y + 20 * s, true}, {q.x, q.y - 14 * s, true}}, say("Works at %s, %d %%", w.name.c_str(), w.made), kInk, false);
+    }
     const DugIn* longest = nullptr;
     for (auto& w : dugIn_) {
         const double all = length(w.line), step = std::max(8 * s * mpp, all / 600);

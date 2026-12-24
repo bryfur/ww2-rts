@@ -1,5 +1,6 @@
-// Who writes to a country that others court (data/countries/<ID>/letters.txt), without a map: the rough world of src/states and the books of that country, side by side, two years in a second.
-//   out/test_letters                         the checks, for every country that has letters
+// Who writes to a country (data/countries/<ID>/letters.txt), without a map: the rough world of src/states and the books of that country, side by side, two years in a second. From 1936 where it
+// keeps books from then on, else from 1939; until its own war, or two years into the great one.
+//   out/test_letters [ID]                    the checks, for every country that has letters, or that one; without an ID also that whatever anybody can sign is saved and opened again as it was
 //   out/test_letters show [ID] [SEED] [N]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers
 #include "nation/compare.hpp"
 #include "states/rough.hpp"
@@ -21,10 +22,13 @@ struct Home {
     int me = -1;
     std::map<int, int> came;                                    // letter, how often
     std::vector<int> days;                                      // of every paper
+    std::set<std::pair<int, int>> asked;                        // questions of a crisis that lie there: which, and what kind
     void begin(std::shared_ptr<const Data> d, const nation::Files& files, int who, uint64_t seed) {
         me = who, f = &files, w.states.player = me, w.states.books = true;
-        w.begin(d, calendar::dayOf(1939, 9, 1), seed, strong, grows);
-        w.strength[me] = 9000;                                  // as on the map: 25 divisions with less than half of their men
+        int day = 0;
+        calendar::read(d->start.c_str(), day);
+        w.begin(d, day, seed, strong, grows);
+        if (me == w.p("ES")) w.strength[me] = 9000;             // as on the map: 25 divisions with less than half of their men
         e.policy = f->start, e.begin(f->data);
     }
     // One day, as campaign/states.cpp and campaign/paths.cpp do it.
@@ -49,11 +53,21 @@ struct Home {
             if (a.what == What::Order && a.text == "gold") e.gain(int64_t(a.row) * 1000);
             if (a.what == What::Order && a.text == "goods:grain") e.seize(nation::Grain, int64_t(a.row) * 1000000);
             if (a.what == What::Order && a.text == "goods:petrol") e.seize(nation::Petrol, int64_t(a.row) * 1000000);
+            if (show && a.what == What::Order && (a.text.starts_with("dig") || a.text.starts_with("raise") || a.text.starts_with("troops"))) printf("%s        # %s\n", calendar::words(a.day).c_str(), a.text.c_str());
             if (show && a.what != What::Order && a.what != What::Decree && a.what != What::Ask) printf("%s        > %s\n", calendar::words(a.day).c_str(), a.text.c_str());
         }
         auto line = [&](const std::string& who, const std::string& title) { days.push_back(w.view.day); if (show) printf("%-18s %-26s %-40s bread %d, trains %d, petrol %d days\n", calendar::words(w.view.day - 1).c_str(), who.c_str(), title.c_str(), s.bread, s.trains, s.petrol); };
         for (auto& a : w.states.asks()) if (!lay.count(a.row)) { line("own government", w.data->acts[size_t(a.row)].text); const int n = answer < 4 ? answer : answer == 5 ? (w.data->acts[size_t(a.row)].id == "esdemob" ? 3 : 1) : 1 + w.luck(a.row * 17 + 3) % 3; if (n == 2) w.states.middle(a.row); else if (n) w.states.answer(a.row, n == 3 ? Reply::No : Reply::Go); }
+        std::set<std::pair<int, int>> ask;                      // and the steps before a war in a crisis of others
+        for (auto& c : w.states.choices()) if (ask.insert({c.question, int(c.kind)}).second && !asked.count({c.question, int(c.kind)})) line("own government", w.data->questions[size_t(c.question)].title);
+        asked = ask;
         const auto now = w.states.before();
+        if (show && now.matter < 0 && !days.empty() && w.view.day - days.back() >= 40 && (w.view.day - days.back()) % 20 == 0) {          // nobody writes: is there anybody left?
+            printf("%s        nobody has written for %d days; there are:", calendar::words(w.view.day).c_str(), w.view.day - days.back());
+            for (size_t i = 0; i < w.data->matters.size(); ++i) if (const auto& m = w.data->matters[i]; m.letter && m.power == me && w.states.answered(int(i)) < 0 && w.states.holds(m.needs)) printf(" %s", m.id.c_str());
+            for (size_t q = 0; q < w.data->questions.size(); ++q) if (const auto& c = w.states.crisis(int(q)); c.stage >= States::Talks && c.stage <= States::Fighting) printf(" [%s: table %d brief %d mine %d rise %d]", w.data->questions[q].id.c_str(), c.table, c.brief, c.mine, c.rise);
+            puts("");
+        }
         if (now.matter < 0 || now.matter == before) return;
         const auto& q = w.data->matters[size_t(now.matter)];
         if (q.letter) ++came[now.matter];
@@ -75,20 +89,27 @@ struct Home {
 int main(int argc, char** argv) {
     std::string error;
     const std::string folder = "data/states";
-    auto data = std::make_shared<Data>();
-    if (!read(folder, "1939-09-01", *data, error) || !Rough::numbers(folder, *data, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
-    std::shared_ptr<const Data> d = data;
+    std::shared_ptr<const Data> starts[2];                      // 1936 and 1939
+    for (int k : {0, 1}) {
+        auto data = std::make_shared<Data>();
+        if (!read(folder, k ? "1939-09-01" : "1936-01-01", *data, error) || !Rough::numbers(folder, *data, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        starts[k] = data;
+    }
     const bool show = argc > 1 && !std::strcmp(argv[1], "show");
+    const char* only = argc > (show ? 2 : 1) ? argv[show ? 2 : 1] : nullptr;
     std::set<int> who;
-    for (auto& m : d->matters) if (m.letter) who.insert(m.power);
+    for (auto& m : starts[1]->matters) if (m.letter) who.insert(m.power);
     check(!who.empty(), "countries with letters", double(who.size()));
     for (int me : who) {
-        const std::string id = d->powers[size_t(me)].id;
+        const std::string id = starts[1]->powers[size_t(me)].id;
+        if (only && id != only) continue;
         nation::Files f;
-        if (!nation::load("data/countries/" + id + "/economy", f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
-        const int until = calendar::dayOf(1941, 9, 1);
+        const bool early = nation::load("data/countries/" + id + "/economy", f, error, "1936-01-01");
+        if (!early) f = {};
+        if (!early && !nation::load("data/countries/" + id + "/economy", f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        const std::shared_ptr<const Data> d = starts[!early];
+        const int first = early ? 0 : calendar::dayOf(1939, 9, 1), until = calendar::dayOf(early ? 1939 : 1941, 9, 1);
         if (show) {
-            if (argc > 2 && id != argv[2]) continue;
             Home h;
             h.begin(d, f, me, argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 1);
             while (h.w.view.day < until && !h.w.view.side[me].beaten) h.day(argc > 4 ? std::atoi(argv[4]) : 0, true);
@@ -99,7 +120,7 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < d->matters.size(); ++i) if (d->matters[i].letter && d->matters[i].power == me) letters.insert(int(i));
         int worst = 0, slow = 0, least = 1 << 30, papers = 0;
         double low[6] = {};
-        int lasted = 0;
+        int lasted = 0, months = 0, empty = 0;                  // months of peace in worlds that lasted, and those in which nothing came
         for (int answer = 0; answer < 6; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 28 : answer == 5 ? 6 : 3); ++seed) {
             Home h;
             h.begin(d, f, me, seed);
@@ -112,6 +133,7 @@ int main(int argc, char** argv) {
                 h.day(answer, false);
             }
             const bool whole = h.w.view.day >= until;
+            for (int day = first; day + 30 <= h.w.view.day; day += 30) ++months, empty += std::none_of(h.days.begin(), h.days.end(), [&](int x) { return x > day && x <= day + 30; });
             lasted += whole;
             for (auto& [k, n] : h.came) all.insert(k);
             for (size_t i = 1; i < h.days.size(); ++i) (answer ? worst : slow) = std::max(answer ? worst : slow, h.days[i] - h.days[i - 1]);
@@ -122,11 +144,12 @@ int main(int argc, char** argv) {
             low[answer] += bread / 30.0;
         }
         check(all.size() == letters.size(), id + ": letters that came in one of 46 worlds, of " + std::to_string(letters.size()), double(all.size()));
-        check(lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
+        check(early || lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());
         check(slow <= 95, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
         check(worst <= 135, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
-        check(least >= 20, id + ": papers in two years, the fewest", least);
+        check(least >= 20, id + ": papers in worlds without a war of its own, the fewest", least);
+        printf("      %s: months with nothing to sign: %d of %d\n", id.c_str(), empty, months);
         printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 46.0, low[0], low[1], low[2], low[3]);
         {   // Out of a file at any moment: the same war.
             Home a;
@@ -137,7 +160,8 @@ int main(int argc, char** argv) {
                 if (a.w.view.day % 40) continue;
                 States s;
                 s.player = me;
-                if (!s.load(a.w.states.save(), d) || s.hash() != a.w.states.hash()) ++differ;
+                if (!s.load(a.w.states.save(), d)) { printf("FAIL  %s: a world that cannot be opened, %s\n", id.c_str(), calendar::words(a.w.view.day).c_str()), ++differ; break; }
+                if (s.hash() != a.w.states.hash()) ++differ;
                 s.player = a.w.states.player, a.w.states = s;
             }
             check(!differ, id + ": saved and opened again, moments that differ", differ);
@@ -146,7 +170,7 @@ int main(int argc, char** argv) {
             auto without = std::make_shared<Data>(*d);
             std::erase_if(without->matters, [](auto& m) { return m.letter; });
             Rough x, y;
-            x.begin(d, calendar::dayOf(1939, 9, 1), 3, strong, grows), y.begin(without, calendar::dayOf(1939, 9, 1), 3, strong, grows);
+            x.begin(d, first, 3, strong, grows), y.begin(without, first, 3, strong, grows);
             int differ = 0;
             while (x.view.day < until) {
                 const auto a = x.day(), b = y.day();
@@ -157,6 +181,34 @@ int main(int argc, char** argv) {
         }
     }
     if (show) return 0;
+    // Whatever anybody can sign, in every country and from both starts: saved in the same hour and opened again it is the same world, byte for byte; and on the next morning, when the orders are out.
+    for (auto& d : starts) if (!only) {
+        int signed_ = 0, differ = 0;
+        int day = 0;
+        calendar::read(d->start.c_str(), day);
+        Rough w;
+        w.begin(d, day, 11, strong, grows);
+        for (int i = 0; i < 20; ++i) w.day();
+        const States before = w.states;
+        auto sign = [&](const std::vector<Effect>& l, int by, const std::string& what) {
+            if (l.empty()) return;
+            ++signed_;
+            States a = before;
+            a.player = by, a.suffer(l, by);
+            for (int morning : {0, 1}) {
+                if (morning) { View v = w.view; v.day += 1, a.morning(v); }
+                const auto file = a.save();
+                States b;
+                if (b.load(file, d) && b.save() == file) continue;
+                ++differ, printf("FAIL  %s: signed and saved, and it does not open as it was%s\n", what.c_str(), morning ? ", on the next morning" : "");
+                return;
+            }
+        };
+        for (auto& m : d->matters) { sign(m.comes, m.power, m.id); for (auto& a : m.answers) sign(a.effects, m.power, m.id + ": " + a.word); }
+        for (auto& a : d->acts) sign(a.effects, a.power, a.id), sign(a.middle, a.power, a.id + ", the middle answer"), sign(a.refuse, a.power, a.id + ", refused");
+        for (auto& s : d->steps) sign(s.takes, d->paths[size_t(s.path)].power, s.id + ", its price"), sign(s.gives, d->paths[size_t(s.path)].power, s.id);
+        check(!differ, d->start + ": answers of letters, questions, acts and steps signed, saved and opened: " + std::to_string(signed_) + ", of which are another world then", differ);
+    }
     printf(failures ? "%d failures\n" : "all right\n", failures);
     return failures != 0;
 }

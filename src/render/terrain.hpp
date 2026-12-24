@@ -41,8 +41,9 @@ class Terrain {
 public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
-    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
-    const render::Planting* planting() const { return planting_; }
+    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_[chart_] = p, bridges_.made = [m](const std::string& name) { return m->find(name) >= 0; }; }
+    void plant(int chart, std::shared_ptr<const render::Planting> p);              // a further chart's own: its regions have other numbers
+    const render::Planting* planting() const { return planting_[0]; }
     // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
     // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
     std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
@@ -68,6 +69,8 @@ public:
     Textures land() const { return sheets_[chart_].set; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
+    const Bridges& bridges() const { return bridges_; }
+    bool standing(double x, double y) const;        // the things of the tile there are in this picture
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
@@ -147,7 +150,8 @@ private:
     void sheet(map::World& world);
     Bridges bridges_;
     render::Models* models_ = nullptr;
-    const render::Planting* planting_ = nullptr;
+    const render::Planting* planting_[map::kCharts] = {};      // under mutex_ for whoever reads tiles
+    std::shared_ptr<const render::Planting> further_;
     std::vector<render::Models::ThingTile> plots_;
     Image digs_, soils_;
     // Tiles of the finest level with holes near the camera: their squares with holes are left out of the mesh and drawn in many pieces.

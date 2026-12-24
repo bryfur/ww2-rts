@@ -118,13 +118,6 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
-    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
-    // are being fought are to stay as they were. It names the sum of the one and of the other, and is of no use beside any third.
-    if (const size_t cut = terrain.rfind('/'); !chart) if (const auto b = readWhole(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "europe.same"); !b.empty()) {
-        unsigned long long own = 0, as = 0;
-        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
-        else fprintf(stderr, "europe.same is not of this europe.map: not used\n");
-    }
     terrain_ = sum_;
     if (chart) return openChart(vectors, error);
     if (const size_t cut = terrain.rfind('/'); (southFile_ = openSource(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "south.map"))) {
@@ -133,6 +126,13 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
         south_ = !q || std::memcmp(h.magic, "WW2MAP1", 8) || int(h.leaf) + 1 != leaf_ ? nullptr : table<Entry>(*southFile_, h.index, h.count, southIndex_);
         if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), terrain_ = sum_, ball::southern = true;
         else fprintf(stderr, "south.map is no terrain file of this version: the land ends with Europe\n"), southFile_.reset();
+    }
+    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
+    // are being fought are to stay as they were. It names the sum of the one and of the other, with south.map in it, and is of no use beside any third.
+    if (const auto b = readWhole(terrain.substr(0, terrain.rfind('/') + 1) + "europe.same"); !b.empty()) {
+        unsigned long long own = 0, as = 0;
+        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, terrain_ = sum_, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
+        else fprintf(stderr, "europe.same is not of this europe.map and south.map: not used\n");
     }
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
@@ -151,7 +151,7 @@ uint16_t World::areaKm(int x, int y) const {
 }
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
-// bare land. What Europe's chart has in tables of its own (forts, works, harbours, regions) is not read.
+// bare land. What Europe's chart has in tables of its own (forts, works, harbours) is not read.
 bool World::openChart(const std::string& vectors, std::string& error) {
     mixed_ = true;
     const auto slash = vectors.rfind('/');
@@ -169,7 +169,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     since = INT32_MIN, until = INT32_MAX;
     if (era < 0) era = linesOf >= 1339, dated(1339);                    // which of the two days whose owners are known
     std::vector<uint16_t> area;
-    if (const std::vector<uint8_t> b = readWhole(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         const auto sum = r.get<uint64_t>();
         const auto side = r.get<uint32_t>(), z = r.get<uint32_t>();
@@ -210,7 +210,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     // The second and the third hold railways whose terms ask for sharing alike.
-    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readWhole(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
+    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readFar(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Place p;
@@ -252,11 +252,11 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
-    if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
+    if (const std::vector<uint8_t> b = readFar(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
         Reader r{b.data() + 8, b.data() + b.size()};
         readLines(r, shift), add(b.data(), b.size());
     }
-    if (const std::vector<uint8_t> b = readWhole(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Flood f;
@@ -279,7 +279,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     }
     openNet(name + ".net");
     day_ = linesOf, quarter_ = quarter(linesOf);                        // the roads made in the war are there from their quarter on
-    openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
+    openLand(name + ".land"), openDepth(name + ".depth"), openRegions("data/map/regions_asia.tsv"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) {                           // laid out in the war itself
         const size_t i = b.note.rfind("rom 19");
         const int from = i == std::string::npos ? INT32_MIN : calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1);
@@ -315,8 +315,7 @@ void World::add(const void* data, size_t bytes) {
 }
 
 void World::openLand(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::vector<uint8_t> b = chart ? readFar(path) : readWhole(path);
     if (b.size() < 16 || std::memcmp(b.data(), "WW2LAND1", 8)) return;
     std::memcpy(&landSide, b.data() + 8, 4);
     land.resize(size_t(landSide) * landSide * 2);
@@ -384,17 +383,26 @@ void World::openBorderTowns(const std::string& path) {
     }
 }
 
+bool World::famous(double x, double y, double margin) const {
+    for (auto* all : {&landmarks, &grounds}) for (auto& b : *all) if (const double dx = x - b.x, dy = y - b.y; !b.bridge && std::fabs(dx) < 1000 && std::fabs(dy) < 1000) {
+        const double c = std::cos(b.turn), s = std::sin(b.turn);
+        if (std::fabs(dx * c + dy * s) < b.length / 2 + margin && std::fabs(dy * c - dx * s) < b.depth / 2 + margin) return true;
+    }
+    return false;
+}
+
 void World::openLandmarks(const std::string& path) {
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
         const auto c = columns(l);
-        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge") || landmarks.size() > 255) continue;
+        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge" && c[0] != "ground") || landmarks.size() >= 65536) continue;
         auto num = [&](size_t i) { return std::strtof(c[i].c_str(), nullptr); };
         Landmark o;
         o.bridge = c[0] == "bridge", o.name = c[1], o.model = c[2];
         project(chart, std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), o.x, o.y);
         o.turn = num(5) * 3.14159265f / 180, o.clear = num(6), o.length = num(7), o.depth = num(8), o.height = num(9), o.spans = std::atoi(c[10].c_str());
-        landmarks.push_back(std::move(o));
+        if (int a, b; c[0] == "building" && std::sscanf(c[10].c_str(), "%d..%d", &a, &b) == 2) o.spans = 0, o.from = a, o.to = b;
+        (c[0] == "ground" ? grounds : landmarks).push_back(std::move(o));
     }
 }
 
@@ -730,11 +738,13 @@ void World::setDay(int day) {
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
     const uint8_t old = quarter_;
+    const int was = day_;
     day_ = day, quarter_ = quarter(day);
     bool other = quarter_ != old;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
+    for (auto& l : landmarks) if (const auto on = [&](int d) { return d >= l.from && d < l.to; }; on(was) != on(day)) renew(l.x - l.length, l.y - l.length, l.x + l.length, l.y + l.length);        // put up, moved or pulled down
     for (size_t i = 0; i < forts.size(); ++i) if (int(built(forts[i]) * 12) != before[i]) {
         const Fort& f = forts[i];
         const double wide = 1000 * double(f.width) + 500;
@@ -1439,6 +1449,24 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             if (d + 0.12 * noise((x - left) / 160, (y - kY0) / 160, 47) < 0.86 && (o[0] & 15) != Water) o[0] = Grass | Grass << 4, o[1] = 0;
         }
     }
+    // A palace stands on level ground. The heights of today still hold a little of its roofs, or of a hill it was dug into: a quarter of the way up from the lowest.
+    if (level >= 10) for (auto& b : landmarks) {
+        if (b.bridge || std::max(b.length, b.depth) < 60 || cover(b.x, b.y) == Water) continue;       // some bridges stand like buildings, for the net has no crossing there
+        constexpr double kSlope = 28;
+        const double co = std::cos(b.turn), si = std::sin(b.turn), L = b.length / 2 + 3, D = b.depth / 2 + 3, rx = std::fabs(co) * L + std::fabs(si) * D + kSlope, ry = std::fabs(si) * L + std::fabs(co) * D + kSlope;
+        if (b.x + rx < X - 2 * c || b.y + ry < Y - 2 * c || b.x - rx > X + size + 2 * c || b.y - ry > Y + size + 2 * c) continue;
+        std::array<float, 35> z;
+        for (int k = 0; k < 35; ++k) { const double u = (k % 7 - 3) / 3.0 * (L - 3), v = (k / 7 - 2) / 2.0 * (D - 3); z[size_t(k)] = height(b.x + u * co - v * si, b.y + u * si + v * co); }
+        std::sort(z.begin(), z.end());
+        const float flat = z[9];
+        for (int j = std::max(0, int((b.y - ry - Y) / c)); j <= std::min(kHeightN - 1, int((b.y + ry - Y) / c) + 2); ++j) for (int i = std::max(0, int((b.x - rx - X) / c)); i <= std::min(kHeightN - 1, int((b.x + rx - X) / c) + 2); ++i) {
+            const double dx = X + (i - 1) * c - b.x, dy = Y + (j - 1) * c - b.y, a = std::max(0.0, std::fabs(dx * co + dy * si) - L), d = std::max(0.0, std::fabs(dy * co - dx * si) - D), away = std::hypot(a, d);
+            if (away >= kSlope) continue;
+            const auto t_ = float(away / kSlope), k = 1 - t_ * t_ * (3 - 2 * t_);
+            uint16_t& h = t.height[size_t(j) * kHeightN + size_t(i)];
+            if (h > kSea) h = toHeight((float(h) * kHeightScale + kHeightBase) * (1 - k) + flat * k);
+        }
+    }
     // Round a famous building there is a square or a lawn, not the wood of today's park.
     if (level >= 11) for (auto& b : landmarks) {
         const double r = b.clear * 0.95;
@@ -1450,6 +1478,22 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         }
     }
     pave(level, X, Y, t, Built);
+    // Gardens and great squares, where today's land cover shows a town or the houses would stand: rectangles, `clear` metres of trees along both long sides.
+    if (level >= 8) for (auto& b : grounds) {
+        const double co = std::cos(b.turn), si = std::sin(b.turn), rx = std::fabs(co) * b.length / 2 + std::fabs(si) * b.depth / 2, ry = std::fabs(si) * b.length / 2 + std::fabs(co) * b.depth / 2;
+        if (b.x + rx < X || b.y + ry < Y || b.x - rx > X + size || b.y - ry > Y + size) continue;
+        const int u0 = std::max(0, int((b.x - rx - X) / c)), u1 = std::min(kCoverN - 1, int((b.x + rx - X) / c) + 1), v0 = std::max(0, int((b.y - ry - Y) / c)), v1 = std::min(kCoverN - 1, int((b.y + ry - Y) / c) + 1);
+        const char what = b.model.empty() ? 's' : b.model[0] == 'g' ? b.model[2] : b.model[0];              // l(awn), a: gravel, o: grove, s(quare)
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
+            const double dx = X + (u - 0.5) * c - b.x, dy = Y + (v - 0.5) * c - b.y, a = dx * co + dy * si, d = std::fabs(dy * co - dx * si);
+            if (std::fabs(a) > b.length / 2 || d > b.depth / 2 || (o[0] & 15) == Water) continue;
+            const bool shade = what == 'o' ? d > b.clear : b.clear > 0 && d > b.depth / 2 - b.clear;
+            if (shade) o[0] = Tree | Grass << 4, o[1] = 120;
+            else if (what == 'o' && b.clear < 12) o[0] = Grass | Bare << 4, o[1] = 60;                  // a walk by the river
+            else o[0] = what == 'l' ? Grass | Bare << 4 : what == 's' ? uint8_t(Built | Built << 4) : uint8_t(Bare | Grass << 4), o[1] = what == 'l' ? 30 : 0;
+        }
+    }
     std::vector<float> cut;                                                                 // metres to dig, per height sample
     std::vector<const Line*> water, beds;
     std::vector<std::shared_ptr<const Chunk>> hold;                                         // keeps the lines alive

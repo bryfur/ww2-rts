@@ -1,6 +1,6 @@
 // Fields: the land is divided into blocks, each cut into strips lying its own way. src/map/land.hpp plants hedges and
 // walls along the same edges, so the two must stay alike.
-const float FIELDS[4][5] = float[4][5](float[5](620, 16, 75, 170, 420), float[5](760, 45, 170, 180, 480), float[5](430, 55, 130, 90, 200), float[5](1500, 240, 620, 700, 1400));
+const float FIELDS[6][5] = float[6][5](float[5](620, 16, 75, 170, 420), float[5](760, 45, 170, 180, 480), float[5](430, 55, 130, 90, 200), float[5](1500, 240, 620, 700, 1400), float[5](330, 13, 34, 26, 78), float[5](700, 14, 36, 130, 340));      // the last two are Asia's: paddy, and the narrow strips of the north
 const ivec2 AROUND[9] = ivec2[9](ivec2(0, 0), ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1), ivec2(1, 1), ivec2(-1, 1), ivec2(1, -1), ivec2(-1, -1));
 struct Field {
     uint id; float edge; vec2 at; uint id_;                     // number, metres to its edge, position across and along it; number of its block
@@ -73,10 +73,11 @@ Field beyond(Field q, vec2 by, int layout_) {
 
 // What stands on a field in a month, and how high, metres. The same numbers as tilth() in src/map/land.hpp and tilled() in src/render/cover.cpp: change all three.
 const int F_EARTH = 0, F_YOUNG = 1, F_CORN = 2, F_STUBBLE = 3, F_SKIMMED = 4, F_POTATOES = 5, F_BEET = 6, F_CLOVER = 7, F_FALLOW = 8;
-struct Grown { int kind; float high, m, cut, v; };                  // m: the month by this field's own calendar; cut: when its corn was, or will be; v: its lot
+const int F_FLOOD = 9, F_RICE = 10, F_PADDY = 11;                   // under water and bare; rice from the planting to the harvest, `cut` says how far: 0 planted, 1 closed, 2 ripe; its stubble
+struct Grown { int kind; float high, m, cut, v, wet; };             // m: the month by this field's own calendar; cut: when its corn was, or will be; v: its lot; wet: how much of a plot is a mirror
 Grown grownOn(uint id, float month, int style) {
     float u = unit(id), v = unit(id * 7919u), r = unit(id * 53u);
-    Grown g = Grown(F_EARTH, 0.0, month + (style == 3 ? 0.8 : style == 4 ? -0.6 : 0.0) + 0.5 * (v - 0.5), 0.0, v);
+    Grown g = Grown(F_EARTH, 0.0, month + (style == 3 ? 0.8 : style == 4 ? -0.6 : 0.0) + 0.5 * (v - 0.5), 0.0, v, 0.0);
     if (g.m >= 13.0) g.m -= 12.0;
     float m = g.m;
     if (u < 0.44) {                                                 // rye and wheat, sown in autumn; its stubble is skimmed on one field in three
@@ -97,4 +98,68 @@ Grown grownOn(uint id, float month, int style) {
         g.kind = u < 0.94 ? F_CLOVER : F_FALLOW, g.high = (g.kind == F_CLOVER ? 0.24 : 0.34) * alive;
     }
     return g;
+}
+
+// ---- Asia: data/world/farming_asia.tsv. rice() and dry() in src/map/land.hpp have the same numbers: change both.
+float turned12(float m) { return m < 1.0 ? m + 12.0 : m >= 13.0 ? m - 12.0 : m; }
+// A plot of rice in a month. Water comes to a whole block of plots at once, so its lot moves the calendar more than the plot's own.
+Grown riceOn(uint id, uint block, float month, int water) {
+    float v = unit(id * 7919u), late = 1.0 * (unit(block * 5647u) - 0.5) + 0.45 * (v - 0.5);
+    Grown g = Grown(F_PADDY, 0.05, 12.0, 0.0, v, 0.0);
+    float m = turned12(month - late - (water == 3 ? 5.0 : 0.0));
+    // Ploughed under water, planted, closed over it, ripe, cut.
+    float flood = 5.6, plant = 6.3, close = 7.8, ripe = 9.6, cut = 10.3;
+    if (water == 1) { if (m < 6.6) flood = 2.7, plant = 3.4, close = 4.7, ripe = 6.1, cut = 6.6; else flood = 6.6, plant = 7.2, close = 8.5, ripe = 10.3, cut = 10.9; }
+    else if (water >= 2) flood = 6.2, plant = 7.2, close = 8.8, ripe = 11.2, cut = 12.1;
+    if (m >= flood && m < plant) g.kind = F_FLOOD, g.wet = smoothstep(flood, flood + 0.15, m), g.high = 0.0;
+    else if (m >= plant && m < cut) {
+        g.kind = F_RICE, g.cut = m < close ? (m - plant) / (close - plant) : 1.0 + clamp((m - close) / (ripe - close), 0.0, 1.0);
+        g.high = 0.16 + 0.80 * smoothstep(0.0, 1.0, g.cut), g.wet = 0.72 * (1.0 - smoothstep(0.05, 0.80, g.cut));
+    } else if (water == 0 && unit(id * 6151u) < 0.42) {             // wheat or rape on it in winter
+        g.m = turned12(m + 2.4), g.cut = 7.9;
+        if (m > 10.9 || m < 3.0) g.kind = F_YOUNG, g.m = 4.0, g.high = 0.08;
+        else if (m < 5.5) g.kind = F_CORN, g.high = 0.12 + 0.85 * smoothstep(3.0, 4.6, m);
+        else g.kind = F_EARTH, g.high = 0.0;
+    } else if (water >= 2 && m > 1.5 && m < flood) g.kind = unit(id * 911u) < 0.4 ? F_EARTH : F_PADDY;           // the hot season: grey stubble and cracked earth
+    return g;
+}
+// Dry land: the north of China (`tropic` false), and India's and Burma's.
+Grown dryOn(uint id, float month, bool tropic) {
+    float u = unit(id), v = unit(id * 7919u);
+    Grown g = Grown(F_EARTH, 0.0, 0.0, 0.0, v, 0.0);
+    float m = turned12(month - 0.5 * (v - 0.5));
+    if (tropic) {
+        if (u < 0.55) {                                             // millet, cotton, maize with the rains
+            if (m >= 6.8 && m < 11.0) g.kind = m < 7.4 ? F_YOUNG : F_CORN, g.high = 1.3 * smoothstep(6.8, 8.8, m) + 0.06, g.m = m < 7.4 ? 4.6 : m - 3.3, g.cut = 7.9;
+            else if (m >= 11.0 || m < 2.0) g.kind = F_STUBBLE, g.m = 11.5, g.high = 0.12;
+        } else if (u < 0.85) {                                      // wheat and gram in winter
+            if (m >= 11.2 || m < 1.6) g.kind = F_YOUNG, g.m = 4.6, g.high = 0.12;
+            else if (m < 4.0) g.kind = F_CORN, g.high = 0.3 + 0.5 * smoothstep(1.6, 2.6, m), g.m = m + 4.0, g.cut = 7.9;
+            else if (m < 5.5) g.kind = F_STUBBLE, g.m = 11.5, g.high = 0.10;
+        } else g.kind = F_FALLOW, g.high = 0.15, g.m = m > 6.8 && m < 11.0 ? 7.0 : 2.0;
+    } else if (u < 0.52) {                                          // wheat in winter; on half of it soya or maize after it
+        if (m >= 10.4 || m < 3.2) g.kind = F_YOUNG, g.m = m > 10.4 ? 3.9 : 4.2, g.high = 0.06;
+        else if (m < 6.4) g.kind = F_CORN, g.high = 0.12 + 0.85 * smoothstep(3.2, 5.2, m), g.m = m + 1.4, g.cut = 7.9;
+        else if (m < 6.9) g.kind = F_STUBBLE, g.m = 11.5, g.high = 0.12;
+        else if (m < 9.6 && unit(id * 311u) < 0.6) g.kind = m < 7.5 ? F_YOUNG : F_BEET, g.high = 0.50 * smoothstep(6.9, 8.0, m), g.m = 7.0;
+    } else if (u < 0.9) {                                           // kaoliang, over a man's head from July on, and millet
+        bool tall = unit(id * 4211u) < 0.55;
+        if (m >= 5.0 && m < 9.4) g.kind = m < 6.0 ? F_YOUNG : F_CORN, g.high = 0.08 + (tall ? 2.6 : 1.1) * smoothstep(5.2, 7.6, m), g.m = m < 6.0 ? 4.6 : m - 1.8, g.cut = 7.9;
+        else if (m >= 9.4 && m < 10.8) g.kind = F_STUBBLE, g.m = 11.5, g.high = 0.14;
+    } else if (m > 5.2 && m < 10.2) g.kind = F_POTATOES, g.m = 7.0, g.high = 0.45 * smoothstep(5.4, 7.0, m);       // cotton
+    return g;
+}
+Grown grownAt(Field q, float month, int style, int layout_, int water, float most) {
+    if (layout_ < 4 && water < 0) return grownOn(q.id, month, style);
+    if (layout_ == 4 && unit(q.id_ * 88339u) < most) return riceOn(q.id, q.id_, month, water);
+    return dryOn(q.id, month, water != 0 || layout_ == 2);
+}
+// On a slope the plots are steps along it, a wall or a bank of earth below each. `high`: metres above the sea; `rise`: metres a metre, east and north.
+void terrace(inout Field q, float high, vec2 rise, float wander) {
+    float s = length(rise), step_ = exp2(floor(log2(clamp(s * 11.0, 0.4, 5.0)) + 0.5)), h = high / step_ + wander, k = floor(h), up = h - k, wide = step_ / s;
+    vec2 along = vec2(-rise.y, rise.x) / s;
+    float x = dot(q.mid, along) / 42.0 + unit(hash(ivec2(int(k), int(q.id_ & 0xffffu)), 13u)), c = floor(x);
+    x -= c;
+    q.lie = rise / s, q.at = vec2(up * wide, x * 42.0), q.to = vec4(up * wide, (1.0 - up) * wide, x * 42.0, (1.0 - x) * 42.0);
+    q.id = hash(ivec2(int(k), int(c)), q.id_), q.edge = min(min(q.to.x, q.to.y), min(q.to.z, q.to.w));
 }

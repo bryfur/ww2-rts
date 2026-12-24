@@ -7,6 +7,7 @@ yard.py
 farm_east.py
 farm_west.py
 farm_rest.py
+farm_asia.py
 towns.py
 sacred.py
 public.py
@@ -29,3 +30,13 @@ stooks.py
 city.py
 mill.py
 city_broken.py
+stone.py
+paris.py 0
+paris.py 1
+paris.py 2
+paris.py 3
+paris.py 4
+paris.py 5
+homes_paris.py page
+homes_paris.py
+bridges.py

@@ -25,7 +25,8 @@ const std::string& english(const std::string& town) {
     static const std::map<std::string, std::string> names = {{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"},
         {"Bruxelles", "Brussels"}, {"Brussel", "Brussels"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"Kyiv", "Kiev"}, {"München", "Munich"}, {"Köln", "Cologne"}, {"Nürnberg", "Nuremberg"}, {"Hannover", "Hanover"}, {"Torino", "Turin"}, {"Milano", "Milan"},
         {"Napoli", "Naples"}, {"Genova", "Genoa"}, {"Venezia", "Venice"}, {"Firenze", "Florence"}, {"Padova", "Padua"}, {"Mantova", "Mantua"}, {"Siracusa", "Syracuse"}, {"Göteborg", "Gothenburg"}, {"Antwerpen", "Antwerp"}, {"Gent", "Ghent"}, {"Brugge", "Bruges"},
-        {"Dunkerque", "Dunkirk"}, {"Genève", "Geneva"}, {"Luzern", "Lucerne"}, {"Sevilla", "Seville"}, {"La Coruña", "Corunna"}, {"Alger", "Algiers"}, {"Tanger", "Tangier"}, {"Tiranë", "Tirana"}, {"Athína", "Athens"}, {"Thessaloniki", "Salonika"}};
+        {"Dunkerque", "Dunkirk"}, {"Genève", "Geneva"}, {"Luzern", "Lucerne"}, {"Sevilla", "Seville"}, {"La Coruña", "Corunna"}, {"Alger", "Algiers"}, {"Tanger", "Tangier"}, {"Tiranë", "Tirana"}, {"Athína", "Athens"}, {"Thessaloniki", "Salonika"},
+        {"Klagenfurt am Wörthersee", "Klagenfurt"}, {"Universitäts- und Hansestadt Greifswald", "Greifswald"}};       // and names that a town took long after the war
     const auto k = names.find(town);
     return k == names.end() ? town : k->second;
 }

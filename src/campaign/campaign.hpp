@@ -773,6 +773,7 @@ struct Piece {                                                  // one of the gl
     std::vector<int16_t> beside;                                // pieces it borders on
     uint8_t owner = 0, first = 0;                               // whose it is by right, and who held it on the first day: country numbers
     int32_t people = 0;                                         // thousands
+    int16_t question = -1;                                      // states::Data::questions: when that is settled without a war, whoever asked has it
     int16_t rough = 100;                                        // how much harder to take than a plain, per cent
     bool hub = false, coast = false, line = false, oil = false;       // line: a railway or a river for steamers. oil: wells enough for a power
     int8_t wet[2] = {};                                         // months of the rains, first and last; 0: none
@@ -1686,6 +1687,7 @@ public:
     std::vector<FarPush> farPushes;
     void farWar();                                              // a week of them
     void farAhead(int weeks);                                   // tests and pictures
+    void farSettled();                                          // land that was given away at a table, or bases on it
     std::vector<int> farWithin(uint8_t by, uint8_t of) const;   // pieces held by the one that an army of the other could march or sail to
     void governed() { hour = hour / 24 * 24 + 30, history(); }  // tests: a day of the governments alone, while the armies stand
     std::vector<std::pair<uint16_t, uint16_t>> farTaken() const;       // for the globe: areas that have changed hands since the first day, in order, and which of its realms holds them now

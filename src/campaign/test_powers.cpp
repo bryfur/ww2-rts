@@ -96,7 +96,8 @@ static int diary(int argc, char** argv) {
                 printf("%-18s   given: %s\n", dateOf(c.hour / 24).c_str(), what.c_str());
             }
             c.acts.clear(), c.governed();
-            for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
+            if (word.starts_with("?") && i % 30 == 29) if (const int r = d.row(word.substr(1)); r >= 0) { const auto u = c.cabinets.states.urge(r); printf("%-18s %s: %d = aim %d want %d chance %d fear %d unready %d burden %d leaning %d ground %d time %d; possible %d\n", dateOf(c.hour / 24).c_str(), word.c_str() + 1, u.all(), u.aim, u.want, u.chance, -u.fear, -u.unready, -u.burden, u.leaning, u.ground, u.time, c.cabinets.states.holds(d.acts[size_t(r)].needs)); }
+            for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() || word[0] == '?' ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
             for (; told < c.events.size(); ++told) if (word.empty() && c.events[told].nation >= kFar && c.events[told].weight > 0) printf("%-18s   %s\n", dateOf(c.hour / 24).c_str(), c.events[told].text.c_str());
         }
     }

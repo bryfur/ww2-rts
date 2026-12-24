@@ -216,13 +216,14 @@ void Ui::hear(app::Game& g, const Event& e) {
     const std::string whose = c.nations[e.nation].name;
     if (!whose.empty() && starts(t, whose + ": ")) {            // "France: Declares war" reads better as a sentence
         const size_t verb = whose.size() + 2, end = std::min(t.find(' ', verb), t.size());
-        if (t[end - 1] == 's' && end > verb + 3) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
+        const std::string word = t.substr(verb, end - verb);
+        if (word == "Is" || word == "Has" || (t[end - 1] == 's' && end > verb + 3)) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
     bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE")); break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE" && !follows(c, e) && (c.seat(e.nation) >= 0 || c.seat(e.other) >= 0))); break;       // two from beyond the map: the diary has it. Wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -294,6 +295,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         const size_t dot = t.find(". "), first = t.find(": ");
         if (const size_t cut = std::min(dot, first); cut != std::string::npos) {
             why = capital(t.substr(cut + 2)), t.resize(cut);
+            if (t == whose) t += " goes to war";                    // "Szechwan: fight Japan beside Chiang": a name alone says nothing
             if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
             if (why.back() != '.') why += '.';
         }
@@ -314,6 +316,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
+    if (e.what == Event::Note && e.nation == me && starts(t, whose + ": ") && t.size() > whose.size() + 2) t = capital(t.substr(whose.size() + 2));       // his own diary: whose it is he knows
     if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
     if (e.what == Event::War || e.what == Event::Note || e.what == Event::TownFalls) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
@@ -326,6 +329,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
+    if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
@@ -772,11 +776,28 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const bool land = !countries_ && !skies_ && !waters_;
     float weekLean = 0;
     const std::string week = land && c.war(g.nation) ? weekSays(g, weekLean) : "";
-    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (week.empty() ? 0 : 20 * s) + (land ? 39 * s : 0);      // the row of links, his aims, how the week went, and what the columns are, above the first army
+    // The answer first, as with the air force and the navy: how many we are, and whether they are whole.
+    std::vector<Figure> top;
+    bool lacks = false;                                         // some army is short of men or shaken: only then a column for it
+    if (land) {
+        int64_t men = 0, start = 0;
+        int count = 0;
+        for (size_t i = 0; i < c.hqs.size(); ++i) if (const Hq& q = c.hqs[i]; q.nation == g.nation && q.parent < 0) for (int k : under(g, int(i))) men += c.units[size_t(k)].men, start += c.units[size_t(k)].start, ++count;
+        const int whole = int(men * 100 / std::max<int64_t>(1, start));
+        if (count) top = {{std::to_string(count), c.formation(g.nation) + "s"}, {thousands(men >= 100000 ? men / 1000 * 1000 : men), "men with them"}, {say("%d %%", whole), "of full strength", whole < 70}};
+        for (auto& w : rows) {
+            float now = 0, full = 0, firm = 0;
+            const auto all = under(g, w.hq);
+            for (int k : all) now += float(c.units[size_t(k)].men), full += float(c.units[size_t(k)].start), firm += float(c.units[size_t(k)].cohesion);
+            lacks |= !all.empty() && (now < full * 0.9f || firm < 700 * float(all.size()));
+        }
+    }
+    const float head = top.empty() ? 0 : 43 * s;
+    const float line = head + (week.empty() ? 0 : 20 * s) + (land ? 43 * s : 0);      // the answer, the row of links, how the week went, and his aims beside what the column is, above the first army
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? stepsHigh_ > 0 ? stepsHigh_ : turnHigh_ : 0)) / step)), all_ = rows.size();
+    const size_t most = size_t(std::max(4.0f, ((g.formations.empty() || !land ? p.v.h * 0.88f : std::min(p.v.h * 0.66f, p.v.h - (unitLeast_ > 0 ? unitLeast_ : 266 * s) - 36 * s)) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? stepsHigh_ > 0 ? stepsHigh_ : turnHigh_ : 0)) / step)), all_ = rows.size();
     armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
     rows.erase(rows.begin(), rows.begin() + armyTop_);
     if (rows.size() > most) rows.resize(most);
@@ -790,18 +811,19 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         if (harbours_ && openFleet(g) < 0) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * 22 * s + 24 * s;
     }
     if (skies_ && !countries_) tall = layAir(p, g, kWide * s, p.v.h * 0.9f - (kHud + 6) * s);
-    const float top = (kHud + 6) * s;                           // under the buttons: hud.cpp
-    army_ = {e, top, e + kWide * s, top + 46 * s + tall};
+    const float under_ = (kHud + 6) * s;                        // under the buttons: hud.cpp
+    army_ = {e, under_, e + kWide * s, under_ + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, [this](int d) { armyTop_ -= d; }});
     const float x = army_.x0 + 12 * s;
     const std::string& whose = c.nations[size_t(countries_ && land_ ? land_ : int(g.nation))].name;
     p.emblem(x + 12 * s, army_.y0 + 19 * s, 12 * s, whose);
-    p.title(x + 31 * s, army_.y0 + 27 * s, skies_ ? "Air force" : waters_ ? "Navy" : whose + (countries_ ? " and the others" : ""), 23, kInk, army_.x1 - x - 46 * s);
+    p.title(x + 31 * s, army_.y0 + 27 * s, skies_ ? "Air force" : waters_ ? "Navy" : countries_ ? whose + " and the others" : "Army", 23, kInk, army_.x1 - x - 46 * s);
     p.t.box(x, army_.y0 + 35 * s, army_.x1 - 12 * s, army_.y0 + 35 * s + l, alpha(kInk, 0.6f));
     if (land) {
-        deskRow(p, g, {army_.x0 + 5 * s, army_.y0 + 38 * s, army_.x1 - 5 * s, army_.y0 + 60 * s});
+        if (!top.empty()) figures(p, {army_.x0 + 5 * s, army_.y0 + 40 * s, army_.x1 - 5 * s, army_.y0 + 81 * s}, top, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, "army:strength", "If war came tonight: what each side could field");
+        deskRow(p, g, {army_.x0 + 5 * s, army_.y0 + 40 * s + head, army_.x1 - 5 * s, army_.y0 + 62 * s + head});
         hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, army_.x1 - 8 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     }
     if (countries_) return countriesPage(p, g, army_);
@@ -811,20 +833,15 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         if (harbours_ && openFleet(g) < 0) seaRowsPage(p, g, {army_.x0, army_.y0 + 22 * s, army_.x1, army_.y1});
         return;
     }
-    if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 63 * s, army_.x1 - 5 * s, army_.y0 + 63 * s + step});
     float y = army_.y0 + 38 * s + line;
+    if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, y - 19 * s, army_.x1 - (lacks ? 126 : 62) * s, y + 2 * s});
     if (!week.empty()) {                                        // is he winning?
         const float wy = y - 24 * s;
         p.t.disc(x + 4 * s, wy - 4 * s, 4 * s, weekLean > 0.2f ? kWell : weekLean < -0.2f ? kRed : kAmber, 0), p.sign(x + 13 * s, wy, "Last 7 days: " + week, 12.5f, kInk);
     }
-    const float bx = army_.x1 - 68 * s, nx = bx - 10 * s, mx = bx - 54 * s, be = army_.x1 - 12 * s;        // the bars; the numbers end; the arrow of an attack
-    p.sign(nx, y - 3 * s, capital(c.formation(g.nation)) + "s", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
-    if (c.persons) {                                            // people.cpp: all of them on one page
-        const Rect k{x - 4 * s, y - 16 * s, x + 74 * s, y + 2 * s};
-        if (over(k)) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash), hint_ = "Who commands what, who is free, and what each has done";
-        p.sign(x, y - 3 * s, "Commanders", 13, kBlue);
-        hots_.push_back({k, [this, &g] { rollOpen(g); }, {}, "army:commanders"});
-    }
+    const float bx = army_.x1 - 68 * s, be = army_.x1 - 12 * s, nx = lacks ? bx - 10 * s : be, mx = nx - 44 * s;        // the bars; the numbers end; the arrow of an attack
+    p.sign(nx, y - 3 * s, c.formation(g.nation) + "s", 12, kFaint, Right);
+    if (lacks) p.sign(be, y - 3 * s, "strength", 12, kFaint, Right);
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
         const Rect r{army_.x0 + 5 * s, y, army_.x1 - 5 * s, y + step};
@@ -875,9 +892,8 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             p.sign(nx, y + 17 * s, std::to_string(all.size()), 13.5f, kInk, Right);
             // Above how many of its men it has, below how firmly it holds together.
             const float part = std::clamp(men / std::max(1.0f, start), 0.0f, 1.0f), firm = std::clamp(sound / (1000 * float(all.size())), 0.0f, 1.0f);
-            const bool full = part >= 0.9f, holds = firm >= 0.7f;           // nothing to see to: a thin grey line; the eye is to find the others
-            if (full && holds) p.t.box(bx, cy - 1 * s, bx + (be - bx) * part, cy + 1.5f * s, alpha(kInk, 0.30f));
-            else {
+            const bool full = part >= 0.9f, holds = firm >= 0.7f;           // nothing to see to: the number alone; the eye is to find the others
+            if (!full || !holds) {
                 p.t.box(bx, cy - 5 * s, be, cy + 1.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy - 5 * s, bx + (be - bx) * part, cy + 1.5f * s, part < 0.5f ? kRed : part < 0.8f ? kAmber : full ? alpha(kInk, 0.35f) : kWell);
                 p.t.box(bx, cy + 3 * s, be, cy + 5.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy + 3 * s, bx + (be - bx) * firm, cy + 5.5f * s, firm < 0.45f ? kRed : firm < 0.7f ? kAmber : alpha(kBlue, 0.7f));
             }
@@ -967,6 +983,13 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     const float n = float(std::max<size_t>(1, one ? 1 : all.size()));
     // A division that fights can be led in person: down to its companies.
+    // Only what is lacking gets a bar; one line when nothing is.
+    struct Need { const char* name; float v; bool bad; };
+    std::vector<Need> needs;
+    for (const Need& k : {Need{"Cohesion", sound / n, sound / n < 0.55f}, Need{"Food", food / n, food / n < 0.4f}, Need{"Shells", ammo / n, ammo / n < 0.4f}, Need{"Fuel", fuel / n, fuel / n < 0.3f}, Need{"Rested", rest / n, rest / n < 0.35f}}) if (k.v < 0.9f) needs.push_back(k);
+    const bool well = needs.empty();
+    if (one && one->dug) needs.push_back({"Dug in", float(one->dug) / 1000, false});
+    const float stands = float(needs.size() + well) * 16 + (tanks + broken ? 38 : 21);
     const bool away = one && !foe && one->state == State::Away;
     const battlefield::Clash* clash = one && !foe && one->nation == g.nation && !away ? fight(g, first) : nullptr;
     const auto* open = one && !foe ? this->battle(g, first) : nullptr;
@@ -975,9 +998,10 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const bool seaward = !foe && landAway(g, one ? std::vector<int>{first} : all);         // with their back to the sea: landing.cpp
     const int whose = !one && g.formations.size() == 1 ? first - kStaff : -1;
     const float man = (one || whose >= 0) && plated(g, whose, one ? first : -1) ? 42 : 0;       // the plate of its commander: people.cpp
-    const float space = (p.v.h - army_.y1) / s - 24 - man - (seaward ? 28 : 0) - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
+    const float space = (p.v.h - army_.y1) / s - 24 - man - (seaward ? 28 : 0) - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : stands + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0) + (seaward ? 28 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : stands + (battle || down ? 30 : 0) + (seaward ? 28 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    unitLeast_ = h - float(show) * 20 * s + kEdge * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     const Laid laid = lay(p, 3);
@@ -994,14 +1018,11 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     for (auto& q : words) p.type(x, y, q, 13.5f, foe ? kInk : kBlue), y += 16 * s;
     y += 5 * s;
     if (!foe) {
-        std::string line = thousands(men) + " of " + thousands(start) + " men, " + std::to_string(guns) + " guns";
-        p.sign(x, y, line, 13), y += 17 * s;
-        if (tanks + broken) p.sign(x, y, say("%d tanks ready", tanks) + (broken ? say(", %d under repair", broken) : ""), 13);
-        else p.sign(x, y, "no tanks", 13, kFaint);
-        y += 19 * s;
-        auto scale = [&](const char* name, float v, bool bad) { p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : kWell), y += 16 * s; };
-        scale("Cohesion", sound / n, sound / n < 0.55f), scale("Food", food / n, food / n < 0.4f), scale("Shells", ammo / n, ammo / n < 0.4f), scale("Fuel", fuel / n, fuel / n < 0.3f), scale("Rested", rest / n, rest / n < 0.35f);
-        if (one) scale("Dug in", float(one->dug) / 1000, false);
+        p.sign(x, y, thousands(men) + (men < start ? " of " + thousands(start) : "") + " men, " + std::to_string(guns) + " guns", 13), y += 17 * s;
+        if (tanks + broken) p.sign(x, y, say("%d tanks ready", tanks) + (broken ? say(", %d under repair", broken) : ""), 13), y += 17 * s;
+        y += 2 * s;
+        if (well) p.sign(x, y, "Rested, fed and supplied", 13, kWell), y += 16 * s;
+        for (auto& k : needs) p.sign(x, y, k.name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, k.v, k.bad ? kRed : kWell), y += 16 * s;
         y += 4 * s;
     }
     memberTop_ = std::clamp(memberTop_, 0, int(all.size() - show));
@@ -1015,7 +1036,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         std::string name = foe ? bare(sighted(i)->name.empty() ? "Unidentified" : sighted(i)->name) : bare(u.name);
         while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - (foe ? 30 : 84) * s) chop(name);
         p.sign(x + 25 * s, y + 1.5f * s, name, 13, u.held ? kBlue : kInk);
-        if (!foe) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000), u.cohesion < 450 || u.cut >= 24 ? kRed : kWell);
+        if (const float whole = share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000); !foe && (whole < 0.9f || u.cut >= 24)) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, whole, u.cohesion < 450 || u.cut >= 24 ? kRed : kWell);
         if (leaves && over(row)) hint_ = "Shift and click: select the others without this one";
         hots_.push_back({row, [this, &g, i, all, leaves] {
             if (!(mod_ & SDL_KMOD_SHIFT) || !leaves) { g.formations = {i}; return; }
@@ -1092,7 +1113,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
+        if (n.afar ? n.afar == 2 || (n.weight >= 1 && (!war || dist > 2.6e6)) : n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - head - 14 * s, wide = r.x1 - 12 * s - rule - 8 * s;
@@ -1139,7 +1160,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
     p.sign(c1, y, "men", 12, kFaint, Right), p.sign(c2, y, "prisoners", 12, kFaint, Right), p.sign(r, y, "tanks", 12, kFaint, Right);
     y += 5 * s;
     std::vector<int> at;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (c.war(uint8_t(i)) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
+    for (size_t i = 1; i < c.nations.size(); ++i) if ((i < kFar && c.war(uint8_t(i))) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
     std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return (a == g.nation) > (b == g.nation) || ((a == g.nation) == (b == g.nation) && c.nations[size_t(a)].dead + c.nations[size_t(a)].prisoners > c.nations[size_t(b)].dead + c.nations[size_t(b)].prisoners); });
     for (int i : at) {
         const Nation& n = c.nations[size_t(i)];

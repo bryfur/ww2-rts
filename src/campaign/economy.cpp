@@ -315,7 +315,7 @@ void Campaign::account(Country& home) {
             asked += c.office[o].asks;
             if (o <= nation::OfRailway && c.office[o].without.rfind("Fewer", 0) == 0 && (worst < 0 || c.office[o].gets * c.office[worst].asks < c.office[worst].gets * c.office[o].asks)) worst = o;
         }
-        say(Event::Note, home.nation, -1, 1, "Steel for the coming quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month requested, " + nation::kilotonnes(c.steel) + " available." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " Economy, Allotment has the details", true);
+        say(Event::Note, home.nation, -1, 1, "Steel for the coming quarter: " + nation::kilotonnes(asked) + " thousand tonnes a month requested, " + nation::kilotonnes(c.steel) + " available." + (worst < 0 ? "" : std::string(" ") + nation::kOfficeName[worst] + ": " + c.office[worst].without) + " Production has the details", true);
     }
     // The record of a month that is over is on the economy's sheet; the diary says so.
     if (nation::dateOf(e.today()).day == 1) if (const int m = monthOf(e.today()) - 1; !nation::record(data, m).empty()) say(Event::Note, home.nation, -1, 1, [&] { for (auto* f : nation::record(data, m)) if (f->own) return "What " + data.names.land + " did in "; return std::string("What was done in "); }() + month(m) + " behind the fronts: the record is on the page Report of the war economy (E)", true);

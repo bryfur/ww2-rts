@@ -98,7 +98,7 @@ private:
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
-    int seenHour_ = -1;
+    int seenHour_ = -1, takenOn_ = -1;                          // takenOn_: of what day Game::taken is
     bool all_ = false, supply_ = false;
     Stage stage_;                                               // the divisions near the camera, company by company
     bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
@@ -157,6 +157,7 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
+    if (const int day = war_->hour / 24; day != takenOn_) takenOn_ = day, g.taken = war_->farTaken();
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
 }
 
@@ -246,7 +247,7 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     g.war = war_, g.nation = player_ = war_->player, g.start = all_of_it_->start, g.country = all_of_it_->country, g.begins = war_->midnight() * 60;
     g.player = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany;
     g.word.clear();
-    version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
+    takenOn_ = -1, version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
     if (!ruins_.empty() && g.world) g.world->setRuins(ruins_ = {});
 }

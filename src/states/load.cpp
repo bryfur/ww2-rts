@@ -452,6 +452,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         for (auto& o : d.offers) if (o.id == offers.at(i, "id") && o.row == d.row(offers.at(i, "act"))) o.more.push_back({f, offers.number(i, "points")}), any = true;
         if (!any) { error = offers.where(i) + "adds to an offer that is not there"; return false; }
     }
+    for (auto& a : d.acts) if (a.what == Row::Join && std::none_of(a.needs.begin(), a.needs.end(), [&](const Fact& f) { return f.kind == Fact::War && !f.no && (f.a == a.about[0] || f.b == a.about[0]); })) { error = "beside whom does it go to war? war:A-B with " + d.powers[size_t(a.about[0])].id + " in its needs: " + a.id; return false; }
     for (auto& a : d.acts) if ((a.told || a.dated) && (a.needs.size() != 1 || a.needs[0].kind != Fact::From || a.needs[0].no)) { error = "a deed, or what is dated, has a day and nothing else: " + a.id; return false; }
     if (!open("promises.tsv")) return false;
     if (!promises(d, t, error)) return false;

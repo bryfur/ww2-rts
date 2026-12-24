@@ -1,6 +1,6 @@
 // "Intelligence": what we know of each country, how old it is, and where the gaps are; and what one can do about them: an agent, photographs, patrols and raids, an attaché who travels, a cipher and how freely
 // it is used, a deception. The rules are src/campaign/belief.cpp and service.cpp (docs/intelligence.md). Nothing here may read a foreign division beyond what its card says; whether a card lies stands nowhere.
-#include "ui.hpp"
+#include "economy.hpp"
 #include "sound/cue.hpp"
 #include "states/phrase.hpp"
 #include "words.hpp"
@@ -28,7 +28,7 @@ std::vector<uint8_t> Ui::intelCountries(const app::Game& g) const {
     const Campaign& c = *g.war;
     std::vector<std::pair<int, uint8_t>> l;
     const int me = c.cabinets ? c.cabinets.power[g.nation] : -1;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (const auto n = uint8_t(i); n != g.nation && !c.nations[i].name.empty() && !c.nations[i].fallen && !c.friends(g.nation, n) && c.reckoned(g.nation, n).divisions >= 10) {
+    for (int i = 1; i < c.here(); ++i) if (const auto n = uint8_t(i); n != g.nation && !c.nations[n].name.empty() && !c.nations[n].fallen && !c.friends(g.nation, n) && c.reckoned(g.nation, n).divisions >= 10) {
         const int p = c.cabinets ? c.cabinets.power[n] : -1;
         const int v = (c.enemies(g.nation, n) ? 1 << 20 : 0) + (me >= 0 && p >= 0 ? c.cabinets.states.alarm(me, p) * 20 : 0) + c.reckoned(g.nation, n).divisions;
         l.push_back({-v, n});
@@ -261,53 +261,52 @@ void Ui::intelMap(Paint& p, app::Game& g, Rect b) {
 void Ui::intelSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const uint8_t me = g.nation;
-    const float s = p.s, l = std::max(1.0f, s), w = std::min(1180 * s, p.v.w - 24 * s), h = std::min(694 * s, p.v.h - 16 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const float s = p.s, l = std::max(1.0f, s), w = std::min(1256 * s, p.v.w - 24 * s), h = std::min(700 * s, p.v.h - 68 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = 60 * s;         // under the buttons, as the menus of the economy
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    hudBar(p, g);
     const Laid laid = lay(p, 53);
     p.sheet({x0, y0, x0 + w, y0 + h}, 53);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
-    p.head(x, y0 + 46 * s, "Intelligence", 32);
     const Bureau& our = c.bureau(me);
-    p.sign(x + p.headWidth("Intelligence", 32) + 16 * s, y0 + 42 * s, upper(our.name), 14, kFaint), p.sign(e, y0 + 42 * s, calendar::words(c.hour / 24), 14, kFaint, Right);
-    const float top = y0 + 58 * s;
-    p.t.box(x, top, e, top + 2 * l, kInk);
+    p.title(x, y0 + 40 * s, "Intelligence", 32), p.emblem(x + p.headWidth("Intelligence", 32) + 24 * s, y0 + 29 * s, 12 * s, c.nations[me].name);
+    p.sign(x + p.headWidth("Intelligence", 32) + 46 * s, y0 + 35 * s, upper(our.name), 14.5f, kFaint), p.sign(e - 98 * s, y0 + 34 * s, calendar::words(c.hour / 24), 14.5f, kFaint, Right);
     auto shut = [this] { intel_.open = false, sound::play(sound::Cue::Slide); };
-    button(p, {e - 100 * s, y0 + h - 38 * s, e, y0 + h - 12 * s}, "Close", 0, false, shut, kInk, "intel:away");
+    button(p, {e - 84 * s, y0 + 16 * s, e, y0 + 41 * s}, "Close", 0, false, shut, kInk, "intel:away");
+    p.t.box(x, y0 + 50 * s, e, y0 + 50 * s + l, alpha(kInk, 0.7f));
+    const float top = y0 + 60 * s;
     const auto all = intelCountries(g);
-    if (all.empty()) { p.sign(x, top + 40 * s, "Everybody we need to know about tells us himself.", 15); return; }
+    if (all.empty()) { p.sign(x, top + 28 * s, "Everybody we need to know about tells us himself.", 16); return; }
     if (!intel_.of || std::find(all.begin(), all.end(), intel_.of) == all.end()) intel_.of = all[0], intel_.at = -1;
 
-    // ---- The gap that matters
-    const Rect strip{x, top + 12 * s, e, top + 60 * s};
+    // ---- The gap that matters, and one thing to do about it
     if (intel_.gapAt != c.hour) intel_.gap = intelGap(g), intel_.gapAt = c.hour;
     const Gap gap = intel_.gap;
-    p.t.box(strip.x0, strip.y0, strip.x1, strip.y1, alpha(gap.of ? kTicket : kWell, 0.10f)), p.t.box(strip.x0, strip.y0, strip.x0 + 4 * s, strip.y1, gap.of ? kTicket : kWell);
-    if (gap.of) {
-        const float bw = gap.answer.empty() ? 0 : std::min(300 * s, p.t.width(gap.answer, {15 * s, 0, 0, 0.012f, Text::Sign}) + 40 * s);
-        p.sign(x + 18 * s, strip.y0 + 19 * s, "What we most need to know", 12.5f, kFaint), p.type(x + 18 * s, strip.y0 + 39 * s, fits(p, gap.text, 16, e - x - bw - 50 * s, true), 16);
-        if (bw > 0) button(p, {e - bw - 12 * s, strip.y0 + 10 * s, e - 12 * s, strip.y1 - 10 * s}, gap.answer.c_str(), 0, true, [this, &g, gap] { intelDo(g, gap); }, kRed, "intel:gap");
-    } else p.type(x + 18 * s, strip.y0 + 30 * s, "There is no great gap in what we know today.", 16);
+    p.sign(x, top + 11 * s, "What we most need to know", 12, kFaint);
+    const float bw_ = gap.answer.empty() ? 0 : std::min(300 * s, p.t.width(gap.answer, {13 * s, 0, 0, 0.012f, Text::Sign}) + 28 * s);
+    p.sign(x, top + 33 * s, fits(p, gap.of ? gap.text : "There is no great gap in what we know today.", 18, e - x - bw_ - 20 * s), 18, gap.of ? kRed : kInk);
+    if (gap.of && bw_ > 0) button(p, {e - bw_, top + 11 * s, e, top + 36 * s}, gap.answer.c_str(), 0, false, [this, &g, gap] { intelDo(g, gap); }, kRed, "intel:gap");
+    p.t.box(x, top + 46 * s, e, top + 46 * s + l, alpha(kRule, 0.9f));
 
     // ---- The countries
-    const float y1 = y0 + h - 50 * s, ty = strip.y1 + 14 * s, lw = 214 * s;
+    const float y1 = y0 + h - 18 * s, ty = top + 58 * s, lw = 206 * s;
     const auto cards = c.sightings(me);
     float y = ty;
     for (uint8_t n : all) {
-        const Rect r{x, y, x + lw, y + 50 * s};
+        const Rect r{x - 8 * s, y, x + lw, y + 50 * s};
         const bool on = n == intel_.of;
-        if (on) p.t.box(r.x0, r.y0, r.x1, r.y1, kInk); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.09f));
-        const uint32_t ink = on ? kPaper : kInk, pale = on ? alpha(kPaper, 0.75f) : kFaint;
+        if (on) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.09f));
+        const uint32_t ink = on ? kBlue : kInk, pale = kFaint;
         p.emblem(r.x0 + 20 * s, r.y0 + 25 * s, 13 * s, c.nations[n].name);
-        p.sign(r.x0 + 42 * s, r.y0 + 17 * s, fits(p, c.nations[n].name, 15, lw - 50 * s), 15, c.enemies(me, n) && !on ? kRed : ink);
+        p.sign(r.x0 + 42 * s, r.y0 + 17 * s, fits(p, c.nations[n].name, 15, lw - 50 * s), 15, ink);
         const int whole = std::max(1, c.reckoned(me, n).divisions / 10);
         int placed = 0, week = 0;
         for (auto& k : cards) if (k.nation == n && !k.brigade) { const bool file = k.peacetime && !c.war(n); placed += file || c.hour - k.hour < 30 * kDays, week += file || c.hour - k.hour < 7 * kDays; }
         p.sign(r.x0 + 42 * s, r.y0 + 31 * s, "about " + few(fives(whole)), 12, pale);
         const Rect bar{r.x0 + 42 * s, r.y0 + 38 * s, r.x1 - 10 * s, r.y0 + 43 * s};
         const float full = bar.x1 - bar.x0;
-        p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(ink, 0.16f)), p.t.box(bar.x0, bar.y0, bar.x0 + full * std::min(1.0f, float(placed) / float(whole)), bar.y1, alpha(ink, 0.45f)), p.t.box(bar.x0, bar.y0, bar.x0 + full * std::min(1.0f, float(week) / float(whole)), bar.y1, ink);
+        p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f)), p.t.box(bar.x0, bar.y0, bar.x0 + full * std::min(1.0f, float(placed) / float(whole)), bar.y1, alpha(kInk, 0.35f)), p.t.box(bar.x0, bar.y0, bar.x0 + full * std::min(1.0f, float(week) / float(whole)), bar.y1, alpha(kInk, 0.7f));
         if (over(r)) hint_ = say("Placed: %d of about %d; seen in the last week: %d", placed, fives(whole), week);
         hots_.push_back({r, [this, n] { intel_.of = n, intel_.at = -1, intel_.picks = Pointing::None, intel_.said.clear(), sound::play(sound::Cue::Paper); }, {}, "intel:" + c.nations[n].name});
         y += 52 * s;
@@ -316,15 +315,15 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
 
     // ---- The map room
     const uint8_t of = intel_.of;
-    const float mx0 = x + lw + 16 * s, mx1 = e - 356 * s;
+    const float mx0 = x + lw + 16 * s, mx1 = e - 396 * s;
     const Rect map{mx0, ty, mx1, y1 - 22 * s};
     intelMap(p, g, map);
     float kx = mx0;
     const float ky = y1 - 6 * s;
     auto mark = [&](auto draw, const std::string& t) { draw(kx + 5 * s, ky - 4 * s), kx += 14 * s, p.sign(kx, ky, t, 11.5f, kFaint), kx += p.t.width(t, {11.5f * s, 0, 0, 0.012f, Text::Sign}) + 13 * s; };
     mark([&](float a, float b) { p.t.box(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, alpha(kHis, 0.85f)); }, "seen these days");
-    mark([&](float a, float b) { p.t.frame(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, 1.1f * s, alpha(kHis, 0.5f)); }, "older, or from the files of peace");
-    mark([&](float a, float b) { p.t.disc(a, b, 5 * s, alpha(kInk, 0.25f), 0); }, "must be somewhere here");
+    mark([&](float a, float b) { p.t.frame(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, 1.1f * s, alpha(kHis, 0.5f)); }, "older");
+    mark([&](float a, float b) { p.t.disc(a, b, 5 * s, alpha(kInk, 0.25f), 0); }, "must be here");
     mark([&](float a, float b) { p.t.disc(a, b, 4 * s, kOurs, 0); }, "our agents");
 
     // ---- What we know of it, and who tells us
@@ -334,9 +333,13 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
     int placed = 0, week = 0, named = 0, old = 0;
     for (auto& k : intel_.cards) if (!k.brigade) { const bool file = k.peacetime && !c.war(of); placed += file || c.hour - k.hour < 30 * kDays, week += file || c.hour - k.hour < 7 * kDays, named += !k.name.empty(); old += !file && c.hour - k.hour >= 7 * kDays; }
     y = ty + 14 * s;
-    p.title(rx, y, c.nations[of].name, 20, c.enemies(me, of) ? kRed : kInk, rw), y += 19 * s;
-    auto line = [&](const std::string& t, uint32_t ink = kInk) { for (auto& q : p.lines(t, 13, rw)) p.sign(rx, y, q, 13, ink), y += 15.5f * s; y += 2 * s; };
-    line("Its army: between " + std::to_string(fives(whole * 9 / 10)) + " and " + std::to_string(fives(whole * 11 / 10)) + " divisions. We have placed " + (placed ? std::to_string(placed) : "none") + (old ? ", " + std::to_string(old) + " of them not seen for a week" : "") + "; we know " + (named ? std::to_string(named) : std::string("none")) + " by name.");
+    p.sign(rx, y + 1 * s, c.nations[of].name, 21);
+    if (c.enemies(me, of)) p.sign(e, y, "at war with us", 13, kRed, Right);
+    y += 10 * s;
+    const std::pair<std::string, std::string> figures[] = {{std::to_string(fives(whole * 9 / 10)) + " to " + std::to_string(fives(whole * 11 / 10)), "divisions it has"}, {std::to_string(placed), old ? "placed, " + std::to_string(old) + " long ago" : "placed"}, {std::to_string(named), "known by name"}};
+    for (int i = 0; i < 3; ++i) p.sign(rx + rw * float(i) / 3, y + 20 * s, figures[i].first, 18), p.sign(rx + rw * float(i) / 3, y + 35 * s, figures[i].second, 12, kFaint);
+    y += 56 * s;
+    auto line = [&](const std::string& t, uint32_t ink = kInk) { for (auto& q : p.lines(t, 13.5f, rw)) p.sign(rx, y, q, 13.5f, ink), y += 16 * s; y += 2 * s; };
     if (const int more = est.coming > 0 && est.whole > 0 ? int(std::lround(double(est.coming) * est.divisions / est.whole / 10)) : 0; more >= 2) line("It is raising about " + few(fives(more)) + " more until " + std::string(calendar::monthName(calendar::dateOf(c.hour / 24 + 150).month)) + ".");
     else if (est.later > est.soon * 21 / 20) line("More of its divisions will be ready every month.");
     // What it has that is new, as far as one has heard: src/research tells whom, when, and never of what is secret.
@@ -344,40 +347,43 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
         std::vector<std::string> l;
         const auto& heard = c.lab.heard();
         for (size_t i = heard.size(); i-- > 0 && l.size() < 3;) if (heard[i].country == c.science[of] - 1 && !c.lab.secret(heard[i].programme)) l.push_back(c.lab.title(heard[i].country, heard[i].programme));
-        if (!l.empty()) line("The newest it has, as far as we have heard: " + phrase::listed(l) + ".");
+        if (!l.empty()) line("New with it: " + phrase::listed(l) + ".");
     }
     // What it may be about to do: what stands in the newspapers, what the border sees.
     if (c.cabinets && c.cabinets.power[of] >= 0) for (int said = 0; size_t k : c.cabinets.data->asked) if (const auto& z = c.cabinets.states.crisis(int(k)); z.claimant == c.cabinets.power[of] && z.stage >= states::States::Talks && z.stage < states::States::Settled) if (const int t = c.cabinets.data->questions[k].target; t >= 0) line("It is pressing " + (t == c.cabinets.power[me] ? std::string("us") : c.cabinets.data->powers[size_t(t)].name) + " over " + c.cabinets.data->questions[k].title + ".", kRed), ++said;
     for (auto& m : c.massings) if (m.by == me && m.of == of && m.now - m.usual / 10 >= 30) line("About " + few(fives((m.now - m.usual / 10 + 5) / 10)) + " more than usual stand within 100 km of our border.", kRed);
     p.t.box(rx, y - 4 * s, e, y - 4 * s + l, alpha(kInk, 0.3f)), y += 12 * s;
 
-    // One row for each who tells us something: what he brings, what it risks, and what can be done.
-    auto row = [&](const std::string& head, const std::string& text, const std::vector<std::tuple<std::string, std::function<void()>, std::string, std::string>>& acts, uint32_t ink = kInk) {       // word, deed, why not, name
-        p.sign(rx, y, head, 14, ink);
+    // One row for each who tells us something: how it stands, what can be done, and in signs what that brings and what it risks, before it is done.
+    auto good = [](std::string t) { return app::Paper::Sign{std::move(t), "", "", true}; };
+    auto bad = [](std::string t) { return app::Paper::Sign{std::move(t), "", "", false}; };
+    using Act = std::tuple<std::string, std::function<void()>, std::string, std::string>;          // word, deed, why not, name
+    auto row = [&](const std::string& head, const std::string& state, const std::vector<Act>& acts, const Signs& price) {
+        p.t.box(rx, y - 15 * s, e, y - 15 * s + l, alpha(kRule, 0.8f));
+        p.sign(rx, y + 5 * s, head, 15);
         float bx = e;
         for (size_t i = acts.size(); i-- > 0;) {
             const auto& [word, deed, why, name] = acts[i];
-            const float bw = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 18 * s;
-            const Rect r{bx - bw, y - 14 * s, bx, y + 6 * s};
-            const bool live = why.empty();
-            p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(live ? kTicket : kInk, live ? 1.0f : 0.3f));
-            if (live && over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kTicket, 0.14f));
-            p.sign((r.x0 + r.x1) / 2, r.y1 - 6 * s, word, 13, live ? kTicket : alpha(kInk, 0.4f), Centre);
-            if (over(r) && !live) hint_ = why;
-            if (live) hots_.push_back({r, deed, {}, name});
+            const float bw = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 20 * s;
+            const Rect r{bx - bw, y - 10 * s, bx, y + 11 * s};
+            button(p, r, word.c_str(), 0, false, why.empty() ? deed : std::function<void()>{}, kBlue, name);
+            if (over(r) && !why.empty()) hint_ = why;
             bx = r.x0 - 6 * s;
         }
-        y += 16 * s;
-        for (auto& q : p.lines(text, 12, rw)) p.sign(rx, y, q, 12, kFaint), y += 14 * s;
-        y += 9 * s;
+        y += 22 * s;
+        if (!state.empty()) for (auto& q : p.lines(state, 12.5f, rw)) p.sign(rx, y, q, 12.5f, kInk), y += 15 * s;
+        if (!price.empty()) y += signs(p, price, rx, y - 10 * s, rw, true, 0, 0, nullptr) + 1 * s;
+        y += 14 * s;
     };
+    y += 8 * s;
     std::string why;
     const bool fights = c.enemies(me, of);
     if (!fights) {
         const bool may = c.maySendEnvoy(me, of, &why);
-        std::string t = "He sees the garrisons and counts regiments. Three weeks on the road; he may be expelled for it, and then there is nobody for a year.";
+        std::string t;
         for (auto& q : c.envoys) if (q.by == me && q.of == of) t = q.gone >= 0 ? why : "He travels the garrisons until " + day(q.travels) + ".";
-        row("Attaché", t, {{"Let him travel", [this, &g, of] { Gap k; k.of = of, k.what = Gap::Envoy, k.answer = "attache"; intelDo(g, k); }, may ? "" : why, "intel:envoy"}});
+        row("Attaché", t, {{"Let him travel", [this, &g, of] { Gap k; k.of = of, k.what = Gap::Envoy, k.answer = "attache"; intelDo(g, k); }, may ? "" : why, "intel:envoy"}},
+            t.empty() ? Signs{good("sees the garrisons"), bad("three weeks"), bad("may be expelled for a year")} : Signs{});
     }
     {
         std::string t;
@@ -385,39 +391,42 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
         for (auto& a : c.agents) if (a.by == me && a.of == of && !a.known && a.state != Agent::Home) ++here, t += c.cover(a.name) + ", " + c.place(a.cell) + (a.state == Agent::Coming ? ": on the way there since " + day(a.since) : a.heard < 0 || !a.letters ? ": can write since " + day(a.ready) : ": last letter " + day(a.heard)) + ". ";
         why.clear();
         const bool may = c.mayPlant(me, of, &why);
-        if (t.empty()) t = "Nobody. An agent needs " + std::string(c.war(me) || c.war(of) ? "four to six" : "two to four") + " months until he can write. " + (c.bureau(of).guard >= 120 ? "Few last long there." : "Many are caught.");
         for (auto& a : c.agents) if (a.by == me && a.of == of && a.known && a.state != Agent::Home && c.hour - a.ended < 400 * kDays) { t += c.cover(a.name) + (a.state == Agent::Shot ? " was arrested on " + day(a.ended) + " by " + c.bureau(of).police + " and is dead. " : " wrote what the enemy dictated. "); break; }
-        row(say("Agents, %d of %d out", c.agentsOf(me), int(our.agents)), t, {{here ? "One more" : "Send one", [this, &g, of] { Gap k; k.of = of, k.what = Gap::Plant, k.answer = "agent"; intelDo(g, k); }, may ? "" : why, "intel:agent"}});
+        row(say("Agents, %d of %d out", c.agentsOf(me), int(our.agents)), t, {{here ? "One more" : "Send one", [this, &g, of] { Gap k; k.of = of, k.what = Gap::Plant, k.answer = "agent"; intelDo(g, k); }, may ? "" : why, "intel:agent"}},
+            Signs{good("writes what he sees"), bad(std::string(c.war(me) || c.war(of) ? "four to six" : "two to four") + " months until he can"), bad(c.bureau(of).guard >= 120 ? "few last long there" : "many are caught")});
     }
     {
         int out = 0;
         for (auto& f : c.flights) out += f.by == me && f.done < 0;
-        row("Aircraft", std::string("Photographs show everything within 30 km of a place, on the next clear day. ") + (fights ? "One machine in eight does not come back." : "In peace a government protests when it sees one.") + (out ? " " + upper(count(out)) + (out == 1 ? " flight is" : " flights are") + " ordered." : ""),
-            {{intel_.picks == Pointing::Photograph ? "Point at the map" : "Photograph", [this] { intel_.picks = intel_.picks == Pointing::Photograph ? Pointing::None : Pointing::Photograph, sound::play(sound::Cue::Pencil); }, "", "intel:photo"}});
+        row("Aircraft", out ? upper(count(out)) + (out == 1 ? " flight is" : " flights are") + " ordered." : "", {{intel_.picks == Pointing::Photograph ? "Point at the map" : "Photograph", [this] { intel_.picks = intel_.picks == Pointing::Photograph ? Pointing::None : Pointing::Photograph, sound::play(sound::Cue::Pencil); }, "", "intel:photo"}},
+            Signs{good("all within 30 km of a place"), good("on the next clear day"), bad(fights ? "1 in 8 does not come back" : "its government protests")});
     }
     if (fights && c.calms) {
         const auto quiet = lulls(g);
         const auto& v = intel_.raid;
         const bool ordered = v.cell >= 0 && std::any_of(c.forays.begin(), c.forays.end(), [&](auto& f) { return c.units[size_t(f.unit)].nation == me && c.ground->apart(f.cell, v.cell) <= 1; });
-        row("Patrols and raids", v.cell >= 0 ? say("Prisoners know who lies opposite, and what they have heard. Best chance tonight %s: %d in 10, with about %d of %d men lost.", beside(c, v.cell).c_str(), std::max(1, (v.odds + 5) / 10), v.lose, v.men) : quiet.empty() ? "They go out where a front has been quiet for some days." : "Prisoners know who lies opposite, and what they have heard.",
-            {{ordered ? "Ordered" : "Raid", [this, &g, cell = v.cell] { if (g.war->foray(cell, false)) sound::play(sound::Cue::Stamp), g.report("intelligence: raid " + g.war->place(cell)); intel_.at = -1; }, ordered ? "They go at four in the morning." : v.cell < 0 ? "Nobody of ours lies before a place where it would be worth it." : "", "intel:foray"}, {"Fronts", [this, &g] { intel_.open = false; lullOpen(g); }, quiet.empty() ? "None of our fronts is quiet." : "", "intel:raid"}});
+        row("Patrols and raids", v.cell >= 0 ? "The best place tonight lies " + beside(c, v.cell) + "." : quiet.empty() ? "They go out where a front has been quiet for some days." : "",
+            {{ordered ? "Ordered" : "Raid", [this, &g, cell = v.cell] { if (g.war->foray(cell, false)) sound::play(sound::Cue::Stamp), g.report("intelligence: raid " + g.war->place(cell)); intel_.at = -1; }, ordered ? "They go at four in the morning." : v.cell < 0 ? "Nobody of ours lies before a place where it would be worth it." : "", "intel:foray"}, {"Fronts", [this, &g] { intel_.open = false; lullOpen(g); }, quiet.empty() ? "None of our fronts is quiet." : "", "intel:raid"}},
+            v.cell >= 0 ? Signs{good("prisoners who know who lies there"), v.odds >= 50 ? good(say("succeeds %d times in 10", (v.odds + 5) / 10)) : bad(say("succeeds %d times in 10", std::max(1, (v.odds + 5) / 10))), bad(say("about %d of %d men lost", v.lose, v.men))} : Signs{good("prisoners who know who lies there")});
     }
     {
         const Key* key = nullptr;
         for (auto& k : c.keys) if (k.by == me && k.of == of) key = &k;
         const bool reads = key && key->reads >= 50;
-        std::string t = reads ? "Our codebreakers read " + share(key->reads) + ". " + (key->use == 0 ? "Only the supreme command hears of it: the armies march by what they see themselves." : key->use == 1 ? "The armies are told what they need. Sooner or later the enemy wonders." : "Everybody acts on it. The enemy will soon change the key.") : key && key->dark >= 0 && c.hour - key->dark < 200 * kDays ? "The key was changed on " + day(key->dark) + ". Our codebreakers begin again." : "Nobody of ours reads it. It takes codebreakers, and years.";
-        std::vector<std::tuple<std::string, std::function<void()>, std::string, std::string>> acts;
+        const std::string t = reads ? "Our codebreakers read " + share(key->reads) + "." : key && key->dark >= 0 && c.hour - key->dark < 200 * kDays ? "The key was changed on " + day(key->dark) + ". Our codebreakers begin again." : "Nobody of ours reads it.";
+        std::vector<Act> acts;
         static const char* const use[] = {"Sparingly", "With care", "Freely"};
         if (reads) acts.push_back({use[key->use], [this, &g, of] { for (auto& k : g.war->keys) if (k.by == g.nation && k.of == of) k.use = int8_t((k.use + 1) % 3), g.report(std::string("intelligence: cipher ") + use[k.use]); sound::play(sound::Cue::Paper); }, "", "intel:cipher"});
-        row("Its cipher", t, acts);
+        row("Its cipher", t, acts, !reads ? Signs{} : key->use == 0 ? Signs{good("it notices nothing"), bad("our armies are not told")} : key->use == 1 ? Signs{good("our armies are told what they need"), bad("sooner or later it wonders")} : Signs{good("everybody acts on it"), bad("it will soon change the key")});
     }
     if (y < y1 - 40 * s) {
-        std::string t = "Tents and wireless sets where nobody is, or a rumour in its capital: it will believe in divisions of ours there, until somebody looks closely.";
+        std::string t;
         for (auto& r : c.ruses) if (r.by == me && r.on == of && c.hour < r.until) t = r.seen >= 0 ? "It no longer believes in our divisions " + beside(c, r.cell) + "." : "Tents and wireless " + beside(c, r.cell) + " until " + day(r.until) + ".";
-        row("Deceive it", t, {{intel_.picks == Pointing::Camp ? "Point at the map" : "A camp", [this] { intel_.picks = intel_.picks == Pointing::Camp ? Pointing::None : Pointing::Camp, sound::play(sound::Cue::Pencil); }, "", "intel:camp"}, {intel_.picks == Pointing::Rumour ? "Point at the map" : "A rumour", [this] { intel_.picks = intel_.picks == Pointing::Rumour ? Pointing::None : Pointing::Rumour, sound::play(sound::Cue::Pencil); }, "", "intel:rumour"}});
+        row("Deceive it", t, {{intel_.picks == Pointing::Camp ? "Point at the map" : "A camp", [this] { intel_.picks = intel_.picks == Pointing::Camp ? Pointing::None : Pointing::Camp, sound::play(sound::Cue::Pencil); }, "", "intel:camp"}, {intel_.picks == Pointing::Rumour ? "Point at the map" : "A rumour", [this] { intel_.picks = intel_.picks == Pointing::Rumour ? Pointing::None : Pointing::Rumour, sound::play(sound::Cue::Pencil); }, "", "intel:rumour"}},
+            Signs{good("it believes in divisions that are not there"), bad("until somebody looks closely")});
     }
-    const std::string foot = !intel_.said.empty() ? intel_.said : intel_.picks == Pointing::Photograph ? "Point at the place on this map that is to be photographed." : intel_.picks != Pointing::None ? "Point at a place on our own side of the border, out of its sight." : "What we leave alone the service does as it sees fit.";
-    p.sign(x, y0 + h - 21 * s, foot, 12.5f, !intel_.said.empty() ? kRed : intel_.picks != Pointing::None ? kOurs : kFaint);
+    // What to do with the pointer, or why something could not be done: over the map it is about.
+    const std::string foot = !intel_.said.empty() ? intel_.said : intel_.picks == Pointing::Photograph ? "Point at the place that is to be photographed." : intel_.picks != Pointing::None ? "Point at a place on our own side of the border, out of its sight." : "";
+    if (!foot.empty()) { const float fw = p.t.width(foot, {13.5f * s, 0, 0, 0.012f, Text::Sign}); p.t.box(map.x0 + 8 * s, map.y0 + 8 * s, map.x0 + fw + 28 * s, map.y0 + 32 * s, alpha(kPaper, 0.95f)), p.sign(map.x0 + 18 * s, map.y0 + 25 * s, foot, 13.5f, !intel_.said.empty() ? kRed : kOurs); }
 }
 }  // namespace ui

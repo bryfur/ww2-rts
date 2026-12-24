@@ -107,7 +107,7 @@ void Text::photo(int place, const unsigned char* grey) {
 void Text::photo(float x0, float y0, float x1, float y1, int place, const float uv[4], uint32_t ink, uint32_t paper, bool print) {
     quads_.push_back({{x0, y0, x1, y1}, {uv[0], uv[1], uv[2], uv[3]}, ink, paper, float(place), print ? 7u : 6u});
 }
-void Text::draw(float w, float h) {
+void Text::draw(float w, float h, bool again) {
     if (quads_.empty()) return;
     auto s = gpu_->alloc<Quad>(quads_.size());
     std::memcpy(s.map, quads_.data(), quads_.size() * sizeof(Quad));
@@ -115,5 +115,5 @@ void Text::draw(float w, float h) {
     gpu_->use(pipeline_, {&s.buffer}, {set_, album_});
     gpu_->constants(push);
     gpu_->draw(uint32_t(quads_.size()) * 6, 1, s.first * 6);
-    quads_.clear();
+    if (!again) quads_.clear();
 }

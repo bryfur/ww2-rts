@@ -540,7 +540,10 @@ void Campaign::ashoreThere(Overseas& f) {
         int in = 0;
         std::string who;
         for (int j : under_[size_t(c)]) if (types[size_t(units[size_t(j)].type)].men >= 9000) ++in, who += (who.empty() ? "" : " and ") + units[size_t(j)].name;
-        if (first) say(Event::Arrives, f.nation, u.cell, 2, "The " + hqs[size_t(f.hq)].name + " is ashore in " + the(nations[f.host].name) + ": " + u.name + " has landed", true).other = f.host;
+        if (first) {
+            Event& e = say(Event::Arrives, f.nation, u.cell, 2, "The " + hqs[size_t(f.hq)].name + " is ashore in " + the(nations[f.host].name) + ": " + u.name + " has landed", true);
+            e.other = f.host, e.unit = i;                       // the unit: how the interface knows it from the news that a force is sent
+        }
         else if (c != f.hq && in == 2 && !(f.corps >> c % 64 & 1)) f.corps |= 1ull << c % 64, say(Event::Arrives, f.nation, u.cell, 1, "The " + people(nations[f.nation].name) + " " + hqs[size_t(c)].name + " has arrived: " + who, true).other = f.host;
     }
 }

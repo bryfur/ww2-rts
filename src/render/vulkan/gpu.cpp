@@ -541,7 +541,7 @@ Image Gpu::image(const ImageInfo& f) {
     else c.usage = f.target ? VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT : VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     if (f.samples == 1) c.usage |= VK_IMAGE_USAGE_SAMPLED_BIT;
     else if (f.format != Format::Depth) c.usage |= VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT;
-    if (f.format == Format::RGBA8S && f.target) c.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;        // for readBack()
+    if ((f.format == Format::RGBA8S || f.format == Format::BGRA8S) && f.target) c.usage |= VK_IMAGE_USAGE_TRANSFER_SRC_BIT;        // for readBack()
     VmaAllocationCreateInfo a{};
     a.usage = VMA_MEMORY_USAGE_AUTO;
     check(vmaCreateImage(i_->vma, &c, &a, &v->image, &v->memory, nullptr), "image");
@@ -719,8 +719,9 @@ void Gpu::draw(uint32_t v, uint32_t n, uint32_t fv, uint32_t fi) { vkCmdDraw(i_-
 void Gpu::indices(const Buffer& b, bool shorts) { vkCmdBindIndexBuffer(i_->cmd, of(b), 0, shorts ? VK_INDEX_TYPE_UINT16 : VK_INDEX_TYPE_UINT32); }
 void Gpu::drawIndexed(uint32_t c, uint32_t n, uint32_t first, int32_t v, uint32_t fi) { vkCmdDrawIndexed(i_->cmd, c, n, first, v, fi); }
 
-std::vector<uint8_t> Gpu::readBack() {
+std::vector<uint8_t> Gpu::readBack(const Image* one) {
     Impl& i = *i_;
+    const Image& target = one ? *one : this->target;
     const uint64_t size = uint64_t(target.width) * target.height * 4;
     VBuffer b = i.make(size, VK_BUFFER_USAGE_TRANSFER_DST_BIT, VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT);
     const VkCommandBuffer c = i.copies();
@@ -731,6 +732,7 @@ std::vector<uint8_t> Gpu::readBack() {
     i.flush();
     vmaInvalidateAllocation(i.vma, b.memory, 0, size);
     std::vector<uint8_t> out(b.map, b.map + size);
+    if (target.format == Format::BGRA8S) for (size_t k = 0; k + 3 < out.size(); k += 4) std::swap(out[k], out[k + 2]);
     vmaDestroyBuffer(i.vma, b.buffer, b.memory);
     return out;
 }

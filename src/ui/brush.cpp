@@ -352,7 +352,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, who.size() == 1 ? std::string("1 army") : say("%zu armies", who.size()), 13, kFaint, Right);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23), p.sign(r, slip_.y0 + 26 * s, who.size() == 1 ? std::string("1 army") : say("%zu armies", who.size()), 13, kFaint, Right);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 52 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, pencil ? kBlue : kInk), y += 16 * s;
@@ -398,7 +398,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     if (!pencil && strikeButton(p, g, strikes, ok)) return;
     const uint32_t ink = pencil ? kRed : alpha(kFaint, 0.35f);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, pencil && over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, ink, Centre);
+    stamp(p, ok, "Start", ink);
     if (!pencil) return;
     hots_.push_back({ok, [this, &g] { signHand(g); }, {}, "button:Start"});
     button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { dropHand(g); });

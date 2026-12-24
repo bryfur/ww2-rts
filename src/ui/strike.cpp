@@ -217,7 +217,7 @@ bool Ui::strikeButton(Paint& p, app::Game& g, const std::vector<int>& list, Rect
     const bool stop = !run.empty(), before = std::all_of(run.begin(), run.end(), [&](int h) { return c.hqs[size_t(h)].began < 0; });
     const float s = p.s, l = std::max(1.0f, s);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, stop ? "Stop" : "Start again", 16, kRed, Centre);
+    stamp(p, ok, stop ? "Stop" : "Start again", kRed);
     if (over(ok)) hint_ = stop ? before ? "Nothing starts yet, and the plan is kept" : "They halt where they are, and the plan is kept" : "They continue with the same plan";
     hots_.push_back({ok, [this, &g, stop, before, all = stop ? run : still] {
         std::string who;
@@ -321,7 +321,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 36), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, there || q.wants == Hq::Chance ? kBlue : kRed);
     hots_.push_back({slip_, {}, {}, "ask"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.type(x, y0 + 26 * s, bare(q.name), 17), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "arrived" : way ? "advancing" : there ? "attack over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
+    p.title(x, y0 + 27 * s, bare(q.name), 23, kInk, r - x - 100 * s), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "arrived" : way ? "advancing" : there ? "attack over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 54 * s;
     for (auto& t : said) p.type(x, y, t, 13.5f, there || q.wants == Hq::Chance ? kInk : kRed), y += 17 * s;

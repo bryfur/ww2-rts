@@ -200,8 +200,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
     std::string title = dissolve ? "Dissolve " + bare(c.hqs[size_t(band_.hand[0] - kStaff)].name) : plural(int(std::count_if(band_.all.begin(), band_.all.end(), [&](int i) { return c.movable(c.units[size_t(i)]); })), "division") + ": whose?";
-    while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) > r - x) chop(title);
-    p.type(x, slip_.y0 + 26 * s, title, 16);
+    p.title(x, slip_.y0 + 27 * s, title, 23, kInk, r - x);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 40 * s;
     auto choice = [&](int to, const std::string& text, const std::string& small, const std::string& name, uint32_t ink, float room = 0) {
@@ -234,7 +233,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
     const Rect ok{x, y, x + 160 * s, y + 28 * s};
     const uint32_t ink = can ? kRed : alpha(kFaint, 0.4f);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, dissolve ? "Dissolve" : band_.to == Band::Home ? "Send back" : band_.to < 0 ? "Form it" : "Add to it", 16, ink, Centre);
+    stamp(p, ok, dissolve ? "Dissolve" : band_.to == Band::Home ? "Send back" : band_.to < 0 ? "Form it" : "Add to it", ink);
     if (can) hots_.push_back({ok, [this, &g] { bandSign(g); }, {}, "button:Group"});
     button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { bandClose(g), sound::play(sound::Cue::Slide); }, kBlue, "button:Cancel");
 }

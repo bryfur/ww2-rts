@@ -476,11 +476,11 @@ void main() {
     // The end of the map: margin.glsl.
     vec2 deg = lonLat(vec2(w) + f);
     float along, in_ = inside(deg, along);
-    if (in_ < 420000.0) {
+    if (in_ < 420000.0 && frame.margin > 0.5) {
         float pale = square(1.0 - smoothstep(0.0, 420000.0, in_)) * smoothstep(60.0, 700.0, foot);
         col = mix(col, mix(srgb(vec3(0.70, 0.67, 0.56)), srgb(vec3(0.60, 0.66, 0.63)), a.x) * paperLight(), pale * mix(0.35, 0.72, a.x));
     }
-    if (in_ < px) {
+    if (in_ < px && frame.margin > 0.5) {
         vec3 margin = framed(-in_ / px, along, px, n0);
         float k = clamp((px - in_) / (1.2 * px), 0.0, 1.0);
         col = k < 1.0 ? mix(col, margin, k) : margin;               // chosen, not mixed: what lies out there may be no number

@@ -1,0 +1,40 @@
+# What lies between two countries from before, as everybody knew it; columns and grammar as in data/states/grounds.tsv ({o}: he; {it}, {its}: whose ground it is; {s}: the end of his verb).
+kind	power	about	size	while	text	source
+ground	CN	JP			{o} took Formosa from {it} in 1895, Tsingtao in 1914 and Manchuria in 1931	Treaty of Shimonoseki; Treaty of Versailles, article 156; League of Nations, Lytton report
+wants	JP	CN			{o} want{s} the five provinces of the north out of Nanking's hands	Doihara's demands of autumn 1935
+ground	JP	SU			{o} stand{s} with ten divisions within two hours' flight of Tokyo	rkka: eleven divisions in the Far East in 1936
+ground	SU	JP			{o} held {its} Far East as far as Lake Baikal from 1918 to 1922	Siberian intervention
+ground	JP	US			{o} closed {its} land to Japanese immigrants in 1924	Immigration Act of 1924
+ground	US	JP			{o} took Manchuria against the treaty of nine powers, and Washington has never recognised it	Stimson's note, 7 January 1932
+ground	JP	GB			{o} let the alliance of 1902 end in 1923, for America's sake	Washington, 13 December 1921
+ground	AU	JP			{o} has the strongest fleet of the Pacific, and nothing stands between but Singapore	memory
+ground	NZ	JP			the same fleet, and an even longer way for help	memory
+ground	MN	JP			{o} stand{s} at {its} border and has made a state of Mongols beside it	memory
+ground	MN	CN			{o} call{s} {it} a province still	memory
+ground	TIB	CN			{o} claim{s} {it}, and took Kham in 1932	memory
+ground	TH	FR			{o} took the left bank of the Mekong in 1893 with gunboats before Bangkok, and more in 1904 and 1907	Franco-Siamese War of 1893
+wants	TH	FR			{o} want{s} the lands on the Mekong back	enwiki: Franco-Thai War
+ground	ET	IT			{o} attacked {it} on 3 October 1935 without declaring war, as in 1895	enwiki: Second Italo-Ethiopian War
+ground	EG	GB			{o} came for a while in 1882 and is still there	memory
+ground	EG	IT			{o} stand{s} in Libya and in Ethiopia, at both ends of {its} river	memory
+ground	IQ	GB			{o} made its kingdom, keep{s} two air bases in it and owns a good part of its oil	Treaty of 30 June 1930
+ground	IR	SU			{o} divided {it} with Britain in 1907, and sent troops to Gilan in 1920	memory
+ground	IR	GB			{o} pump{s} the oil of Abadan and pay{s} for it what the company finds right	Concession of 1933
+ground	AF	GB			{o} fought {it} three times, last in 1919	memory
+ground	YE	SA			{o} beat {it} in 1934 and took Asir and Najran	Treaty of Taif, 20 May 1934
+ground	YE	GB			{o} hold{s} Aden and the south, which the Imam claims	memory
+ground	SYR	FR			{o} drove out its king in 1920 and shelled Damascus in 1925	memory
+ground	IND	GB			{o} rule{s} it and calls that a trust	memory
+ground	KOR	JP			{o} annexed {it} in 1910 and put down the rising of March 1919 with thousands of dead	memory
+ground	MX	US			{o} landed at Veracruz in 1914 and marched in in 1916, and took half of the land in 1848	memory
+ground	NI	US			{o} kept marines in {it} until 1933	memory
+ground	BO	PY			{o} won the Chaco from {it} in three years of war	enwiki: Chaco War
+ground	EC	PE			{o} hold{s} what {it} draws on its maps as its own	memory
+ground	CO	PE			{o} seized Leticia in 1932 and gave it back in 1934	memory
+apart	IE	IE	25		Ireland will be no base against Britain, and no ally of hers while the north is under her	De Valera, May 1935
+apart	TH	TH	10		Siam lives between Burma and Indochina and quarrels with neither if it can	memory
+apart	AR	AR	20		Argentina sold to both sides in the last war and stayed out	memory
+apart	CL	CL	15		Chile stayed out of the last war	memory
+apart	US	US	30		America means never again to be drawn into Europe's wars, and has made a law of it	enwiki: Neutrality Acts of the 1930s
+apart	AF	AF	20		Afghanistan keeps both empires at the same distance	memory
+apart	TIB	TIB	20		Tibet lets no stranger in	memory

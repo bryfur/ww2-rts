@@ -1,0 +1,20 @@
+# What ties a government's hands at home; columns as in data/states/troubles.tsv. Sizes ours.
+power	from	until	size	needs	text	source
+JP	1936-02-01	1936-03-09	15	officersrise	the officers' rising in Tokyo, and no cabinet	enwiki: February 26 incident
+JP	1937-01-23	1937-02-02	6		no cabinet: the army will not let General Ugaki form one	memory
+JP	1937-07-07		4	war:JP-CN	a war in China that nobody can end	ours
+CN	1936-01-01	1936-12-25	15	!sian	the war against the Communists, which takes the best divisions	ours
+CN	1936-06-01	1936-09-14	10	twokwangs	Canton and Kwangsi in arms against Nanking	memory
+CN	1937-07-07		5	war:JP-CN	every governor asks what his army will be worth to him when it has fought	ours
+US	1936-08-01	1936-11-03	5		an election within weeks	By law, 3 November 1936
+US	1940-07-01	1940-11-05	6		an election, and both men promise mothers that no boy will be sent to foreign wars	By law, 5 November 1940; Roosevelt at Boston, 30 October 1940
+US	1937-08-01	1938-06-30	3		the slump of 1937: ten million without work again	memory
+AU	1939-04-07	1939-04-26	3		a prime minister dead and the coalition broken	enwiki: Joseph Lyons
+ZA	1939-09-01	1939-09-06	12	war:GB-DE	a cabinet split between war and neutrality	enwiki: Military history of South Africa during World War II
+IND	1939-10-22		6	congressresigns	ministries empty in eight provinces	memory
+GB	1936-04-19	1939-09-01	4	palestine	two divisions tied down in Palestine	nafziger: 8th Division and others
+FR	1936-01-20	1936-03-06	2		a general strike in Syria	enwiki: 1936 Syrian general strike
+IQ	1936-10-29	1941-04-01	5	sidqi	officers who make and unmake cabinets	enwiki: 1936 Iraqi coup d'état
+TH	1938-12-16	1939-03-31	2		Phibun has rivals shot	memory
+MX	1938-03-18	1938-12-31	5	mexicooil	no buyers for the oil but Germany and Italy	memory
+BR	1935-11-27	1937-11-10	4		a state of siege since the Communists' rising	memory

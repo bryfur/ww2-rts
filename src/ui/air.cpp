@@ -187,8 +187,8 @@ void Ui::airList(Paint& p, app::Game& g, Rect sheet) {
         float size = w.depth ? 13 : 13.5f;                      // the long names of 1939 in a smaller hand
         while (size > 10.5f && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > bx - 34 * s - tx) size -= 0.5f;
         p.sign(tx, y + 15.5f * s, name, size, q.held ? kBlue : kInk);
-        p.type(bx - 6 * s, y + 15.5f * s, say("%d", w.ready), 12, kFaint, Right);
-        p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, float(w.ready) / float(std::max(1, w.start)), w.ready * 2 < w.start ? kRed : alpha(kInk, 0.75f));
+        p.sign(bx - 6 * s, y + 15.5f * s, say("%d", w.ready), 12, kFaint, Right);
+        p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, float(w.ready) / float(std::max(1, w.start)), w.ready * 2 < w.start ? kRed : kWell);
         hots_.push_back({r, [this, &g, h = w.hq, view = p.v.camera.dist] {
             if (airHq_ == h && g.formations.empty()) {          // again: to where its fields are
                 double fx = 0, fy = 0, n = 0;
@@ -243,15 +243,15 @@ void Ui::airSheet(Paint& p, app::Game& g) {
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
     aircraft(p, x + 9 * s, y0 + 27 * s, 19 * s, kInk);
     std::string title = bare(q.name);
-    while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) > r - x - 44 * s) chop(title);
-    p.type(x + 27 * s, y0 + 25 * s, title, 16), p.sign(x + 27 * s, y0 + 41 * s, q.commander.empty() ? c.nations[q.nation].name : q.commander, 12.5f, kFaint);
+    while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 44 * s) chop(title);
+    p.sign(x + 27 * s, y0 + 25 * s, title, 16), p.sign(x + 27 * s, y0 + 41 * s, q.commander.empty() ? c.nations[q.nation].name : q.commander, 12.5f, kFaint);
     if (q.held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     p.t.box(x, y0 + 49 * s, r, y0 + 49 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 66 * s;
     for (int k : {0, 2, 1, 3, 4}) if (start[k] > 0) {
         p.sign(x, y, kinds[k], 13);
-        p.type(x + 172 * s, y, say("%d of %d", ready[k], planes[k]), 12, kInk, Right);
-        p.gauge({x + 184 * s, y - 8 * s, r, y}, float(ready[k]) / float(start[k]), ready[k] * 2 < start[k] ? kRed : alpha(kInk, 0.75f));
+        p.sign(x + 172 * s, y, say("%d of %d", ready[k], planes[k]), 12, kInk, Right);
+        p.gauge({x + 184 * s, y - 8 * s, r, y}, float(ready[k]) / float(start[k]), ready[k] * 2 < start[k] ? kRed : kWell);
         y += 17 * s;
     }
     if (!came.empty()) for (y += 5 * s; auto& t : came) p.sign(x, y, t, 12.5f), y += 16 * s;
@@ -270,8 +270,8 @@ void Ui::airSheet(Paint& p, app::Game& g) {
         const Rect row{x0 + 5 * s, y - 14 * s, r + 7 * s, y + 19 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         std::string what = std::string(kFlights[int(t.what)]) + ", " + c.place(cell);
-        while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0, Text::Typewriter}) > r - x - 34 * s) chop(what);
-        p.type(x, y, what, 13, kBlue), p.type(r, y, say("%d", t.planes), 13, kInk, Right);
+        while (what.size() > 4 && p.t.width(what, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 34 * s) chop(what);
+        p.sign(x, y, what, 13, kBlue), p.sign(r, y, say("%d", t.planes), 13, kInk, Right);
         std::string gain;                                       // what the troops there have of it
         bool bad = false;
         if (side >= 0 && size_t(t.zone) < zones.size()) {
@@ -317,7 +317,7 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
         else note = say("%d of %d aircraft can reach it.", k.near, k.fit);
         note += changed ? " From 5:00 in the morning." : " By your order.";
     } else if (above >= 0) note = "As ordered for " + theHq(bare(c.airHqs[size_t(above)].name)) + ".";
-    const auto words = p.wrap(say_, 13.5f, inner), notes = note.empty() ? std::vector<std::string>{} : p.wrap(note, 12.5f, inner);
+    const auto words = p.lines(say_, 13.5f, inner), notes = note.empty() ? std::vector<std::string>{} : p.lines(note, 12.5f, inner);
     const float high = (46 + 2 * 24 + 15 + float(words.size()) * 16 + float(notes.size()) * 15 + 48) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - high, x1, y1};
@@ -325,7 +325,7 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23);
     std::string who = bare(q.name);
     while (who.size() > 4 && p.t.width(who, {13 * s, 0, 0, 0.012f, Text::Sign}) > inner - 80 * s) chop(who);
     p.sign(r, slip_.y0 + 26 * s, who, 13, kFaint, Right);
@@ -345,7 +345,7 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
         }, kBlue, std::string("fly:") + kFlights[int(k)]);
     }
     y += 2 * 24 * s + 13 * s;
-    for (auto& t : words) p.type(x, y, t, 13.5f, changed || q.held || aims ? kBlue : kInk), y += 16 * s;
+    for (auto& t : words) p.sign(x, y, t, 13.5f, changed || q.held || aims ? kBlue : kInk), y += 16 * s;
     y += 1 * s;
     for (auto& t : notes) p.sign(x, y, t, 12.5f, bad ? kRed : kFaint), y += 15 * s;
     y = slip_.y1 - 40 * s;
@@ -353,10 +353,10 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
     if (changed) {
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
-        p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, kRed, Centre);
+        stamp(p, ok, "Approve", kRed);
         hots_.push_back({ok, [this, &g] { signAir(g); }, {}, "button:Approve"});
         button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, h] { flights_.erase(h), tool_ = Tool::None; });
-    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
+    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), stamp(p, ok, "Approve", alpha(kFaint, 0.35f));
 }
 
 // ---- On the map -------------------------------------------------------------------------------------------------------
@@ -417,7 +417,7 @@ void Ui::drawAir(Paint& p, app::Game& g) {
     for (auto& m : marks) {
         const bool strong = open < 0 || m.mine > 0;
         aircraft(p, m.x, m.y, (strong ? 15 : 11) * s, alpha(kBlue, strong ? 1 : 0.4f), alpha(kHalo, strong ? 1 : 0.25f));
-        if (strong) p.type(m.x + 10 * s, m.y + 5 * s, say("%d", open < 0 ? m.all : m.mine), 12, kBlue, Left, kHalo);
+        if (strong) p.sign(m.x + 10 * s, m.y + 5 * s, say("%d", open < 0 ? m.all : m.mine), 12, kBlue, Left, kHalo);
         airfields_.push_back({m.x, m.y, m.cell});
     }
     // What the pencil says.

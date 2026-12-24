@@ -1,0 +1,221 @@
+# The front page for the great events: what the newspaper "The Meridian" prints when a war is declared, a capital falls, an army is lost. src/ui/moments.cpp decides when, and what is true.
+# key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
+# part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
+#        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
+# needs  facts that must be so, "!" before one that must not: attack, truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
+# picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
+# [declares|declare]: for one country, and for several who do the same in the same hour.
+# words  {who} {whom} {whose}: a country with its article; {Who} at the beginning of a sentence. {people}: "Soviet". {days}: "27 days". Numbers are ready to print. A row with a word that is
+#        not known today is left out, so a sentence never says what is not so.
+# Sober: the fact first, three to seven words, present tense, no exclamation, no praise. Victory in the tone of defeat, the dead of both sides in one sentence. Persecution and camps never stand
+# here: they have the monthly record, in words alone.
+key	part	needs	text
+war.on_us	picture	-	march guns road fields
+war.on_us	head	attack	{Who} [attacks|attack] us
+war.on_us	head	-	{Who} [declares|declare] war on us
+war.on_us	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_us	text	-	{why}
+war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
+war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
+war.on_us	text	-	{Friends} at war on our side.
+war.on_us	text	alone !pledged	Nobody else is at war on our side.
+war.on_us	brief	-	{Who} [is|are] at war with us as well.
+war.on_us	means	-	{Pledged} promised to stand by us, but nobody has come in yet. Until then we are alone.
+war.on_us	means	alone border	We are alone. Decide where we hold: {ours} divisions stand near the border, {behind} further back.
+war.on_us	means	border	Decide where we hold: {ours} divisions stand near the border, {behind} further back.
+war.on_us	means	-	[It has|They have] no border with us. Decide who guards the coast and what can stay where it is.
+war.on_us	go	border	See the border
+war.on_us	go	-	See the map
+war.by_us	picture	-	march tanks road fields
+war.by_us	head	attack	We attack {whom}
+war.by_us	head	-	We are at war with {whom}
+war.by_us	text	attack	Our troops crossed the border {when}.
+war.by_us	text	-	{why}
+war.by_us	text	-	{Seen} of its divisions have been seen near the border.
+war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
+war.by_us	text	-	{Friends} at war on our side.
+war.by_us	brief	-	We are at war with {whom} as well.
+war.by_us	means	border	Decide where we attack: {ours} divisions stand near the border, {behind} further back.
+war.by_us	means	-	It has no border with us. Decide whether troops go by sea, or whether we wait.
+war.by_us	go	border	See the border
+war.by_us	go	-	See the map
+war.with_us	picture	-	march tanks road fields
+war.with_us	head	-	{Who} [enters|enter] the war on our side
+war.with_us	text	-	[It is|They are] at war with {whom}.
+war.with_us	text	-	{why}
+war.with_us	text	-	[Its army counts|Their armies count] about {army} men.
+war.with_us	text	-	It is the {day} day of the war.
+war.with_us	brief	-	{Who} [is|are] at war with {whom} too.
+war.with_us	means	border	{Whom} has to divide its army now. See which divisions it takes from our front.
+war.with_us	means	-	[It has|They have] no border with {whom}. Until [its|their] troops come we hold by ourselves.
+war.with_us	go	border	See where they meet
+war.with_us	go	-	See the map
+war.on_friend	picture	-	tanks march road fields
+war.on_friend	head	-	{Who} [attacks|attack] {whom}
+war.on_friend	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_friend	text	-	{why}
+war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
+war.on_friend	text	-	It is the {day} day of the war.
+war.on_friend	brief	-	{Who} [is|are] at war with {whom} too.
+war.on_friend	means	foe	Our enemy has another front now. Decide whether to attack while it is busy there.
+war.on_friend	means	-	We are not at war with {who}. Decide whether we help {whom}.
+war.on_friend	go	border	See where they meet
+war.on_friend	go	-	See the map
+war.others	picture	-	tanks march road fields
+war.others	head	attack	{Who} [attacks|attack] {whom}
+war.others	head	-	{Who} [declares|declare] war on {whom}
+war.others	text	attack	[Its|Their] troops crossed the border {when}.
+war.others	text	-	{why}
+war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
+war.others	brief	-	{Who} [is|are] at war with {whom} too.
+war.others	means	vow	We have promised to stand by {whom}. You will have to decide whether we keep our word.
+war.others	means	foe	{Whom} stood outside our war until today. Decide whether we send help.
+war.others	means	war	We are not at war with {whom}. Our own front stays as it is.
+war.others	means	-	We are at peace with both. We can arm, or wait.
+war.others	go	border	See where they meet
+war.others	go	-	See the map
+war.turns	picture	-	march road fields
+war.turns	head	-	{Who} changes sides
+war.turns	text	-	It has fought beside {whom}. Today it is at war with it.
+war.turns	text	-	{why}
+war.turns	text	-	Its army counts about {army} men.
+war.turns	brief	-	{Who} turns against {whom}.
+war.turns	means	foe	It is against us now. Decide who guards that border.
+war.turns	means	friend	It fights on our side now, and our enemy has to turn round to face it.
+war.turns	means	-	We are not at war with it.
+war.turns	go	border	See where they meet
+war.turns	go	-	See the map
+capital.theirs	picture	-	city smoke empty
+capital.theirs	head	-	{Town} has fallen
+capital.theirs	text	-	{Takers} troops hold the {people} capital after {days} of war.
+capital.theirs	text	-	{share} % of the country is still in {people} hands.
+capital.theirs	text	-	The war has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
+capital.theirs	brief	-	{Town} has fallen too.
+capital.theirs	means	-	We know of {left} divisions that still fight. Decide whether to follow them, or to turn elsewhere.
+capital.theirs	means	-	The war with {whose} goes on until its army lays down its arms.
+capital.theirs	go	-	See {Town}
+capital.ours	picture	-	smoke empty
+capital.ours	head	-	{Town} is lost
+capital.ours	text	-	{Takers} troops are in our capital after {days} of war.
+capital.ours	text	-	{share} % of the country is still in our hands.
+capital.ours	text	-	The war has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
+capital.ours	text	-	{Ourtaken} of our men are prisoners.
+capital.ours	brief	-	{Town} is lost.
+capital.ours	means	-	{Left} of our divisions still fight. Decide where they make a stand, or whether they try to reach a neutral border.
+capital.ours	go	-	See where they stand
+capital.friend	picture	-	city empty smoke
+capital.friend	head	-	{Town} has fallen
+capital.friend	text	-	{Takers} troops hold the capital of {whose}, which fights on our side.
+capital.friend	text	-	{share} % of the country is still in {people} hands, and {left} divisions stand in the field.
+capital.friend	text	-	The war has cost the {people} army {theirdead} killed and wounded.
+capital.friend	brief	-	{Town} has fallen too.
+capital.friend	means	-	If {whose} gives up, the enemy divisions there are free to come to us.
+capital.friend	go	-	See {Town}
+capital.others	picture	-	city empty smoke
+capital.others	head	-	{Town} has fallen
+capital.others	text	-	{Takers} troops hold the {people} capital after {days} of war.
+capital.others	text	-	{share} % of the country is still in {people} hands.
+capital.others	brief	-	{Town} has fallen too.
+capital.others	means	-	We are not at war with {whose}.
+capital.others	go	-	See {Town}
+capital.free	picture	-	empty march
+capital.free	head	-	{Town} is {people} again
+capital.free	text	-	{Takers} troops have taken back the capital of {whose}.
+capital.free	text	-	{share} % of the country is in its own hands.
+capital.free	brief	-	{Town} is {people} again.
+capital.free	means	foe	We have lost what we held there.
+capital.free	means	-	The government can come home.
+capital.free	go	-	See {Town}
+falls.foe	picture	-	arms prisoners fields
+falls.foe	head	truce	{Who} signs an armistice
+falls.foe	head	-	{Who} lays down its arms
+falls.foe	text	-	The war with it has lasted {days}.
+falls.foe	text	-	It has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
+falls.foe	text	-	{Theirtaken} of their men are prisoners.
+falls.foe	text	-	{Foes} still at war with us.
+falls.foe	brief	-	{Who} lays down its arms.
+falls.foe	means	-	{Free} of our divisions are in the country, and free. Decide where they go.
+falls.foe	means	-	Our divisions there are free. Decide where they go.
+falls.foe	go	-	The campaign in review
+falls.friend	picture	-	arms prisoners fields
+falls.friend	head	truce	{Who} signs an armistice
+falls.friend	head	-	{Who} lays down its arms
+falls.friend	text	-	It has fought on our side for {days}, and has lost {theirdead} killed and wounded and {theirtaken} prisoners.
+falls.friend	text	-	{Friends} still at war on our side.
+falls.friend	brief	-	{Who} gives up the fight.
+falls.friend	means	alone	We stand alone now.
+falls.friend	means	-	The enemy divisions that fought there are free, and may come to us.
+falls.friend	go	-	See the map
+falls.others	picture	-	prisoners arms fields
+falls.others	head	truce	{Who} signs an armistice
+falls.others	head	-	{Who} lays down its arms
+falls.others	text	-	It has been at war for {days}, and has lost about {theirdead} killed and wounded.
+falls.others	brief	-	{Who} lays down its arms.
+falls.others	means	-	We were not at war with it.
+falls.others	go	-	See the map
+falls.us	picture	-	arms prisoners fields
+falls.us	head	truce	We sign an armistice
+falls.us	head	-	We lay down our arms
+falls.us	text	-	The war has lasted {days}. It has cost us {ourdead} killed and wounded, and {ourtaken} of our men are prisoners.
+falls.us	text	-	{share} % of the country was still in our hands.
+falls.us	means	-	The war is over for us. The others fight on, and you can watch them.
+falls.us	go	-	The war in review
+lands.friend	picture	-	sea
+lands.friend	head	-	{People} troops land in {whose}
+lands.friend	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.friend	text	-	They come to fight beside our armies.
+lands.friend	means	-	More follow as ships and divisions are ready.
+lands.friend	go	-	See where they are
+lands.ours	picture	-	sea
+lands.ours	head	-	Our troops land in {whose}
+lands.ours	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.ours	means	-	More follow as ships and divisions are ready.
+lands.ours	go	-	See where they are
+leaves.friend	picture	-	sea
+leaves.friend	head	-	{People} troops go home
+leaves.friend	text	-	{why}
+leaves.friend	means	-	Their places in the line will be empty.
+leaves.friend	go	-	See where they stand
+shut.ours	picture	-	smoke guns fields
+shut.ours	head	-	{N} of our divisions are cut off
+shut.ours	text	-	The enemy has closed the ring {place}.
+shut.ours	text	-	Their supplies will last some days.
+shut.ours	brief	-	{N} of our divisions are cut off {place}.
+shut.ours	means	-	They must break out, or be relieved.
+shut.ours	go	-	See where they are
+shut.theirs	picture	-	guns smoke fields
+shut.theirs	head	-	{N} {people} divisions are cut off
+shut.theirs	text	-	The ring {place} is closed.
+shut.theirs	text	-	About {men} men stand in it.
+shut.theirs	brief	-	{N} {people} divisions are cut off {place}.
+shut.theirs	means	-	They will try to break out, and others to reach them.
+shut.theirs	go	-	See where they are
+lost.ours	picture	-	smoke empty fields
+lost.ours	head	-	We have lost {n} divisions
+lost.ours	text	-	The fighting {place} is over. {names} no longer exist.
+lost.ours	text	-	{taken} men went into captivity in these days.
+lost.ours	brief	-	We have lost {n} divisions {place}.
+lost.ours	means	-	There is a gap where they stood. Decide who closes it.
+lost.ours	go	-	See the place
+lost.theirs	picture	-	prisoners smoke fields
+lost.theirs	head	-	{N} {people} divisions lay down their arms
+lost.theirs	text	-	The fighting {place} is over.
+lost.theirs	text	-	About {taken} men went into captivity in these days.
+lost.theirs	brief	-	{N} {people} divisions lay down their arms {place}.
+lost.theirs	means	-	Our divisions that held them there are free.
+lost.theirs	go	-	See the place
+battle.won	picture	-	smoke guns fields
+battle.won	head	-	The battle {place} is won
+battle.won	text	-	{cost}
+battle.won	brief	-	The battle {place} is won.
+battle.won	means	-	The ground is ours.
+battle.won	go	-	See the field
+battle.lost	picture	-	smoke guns fields
+battle.lost	head	-	The battle {place} is lost
+battle.lost	text	-	{cost}
+battle.lost	brief	-	The battle {place} is lost.
+battle.lost	means	-	The enemy holds the ground.
+battle.lost	go	-	See the field
+paper.turn	picture	-	march tanks fields
+paper.west	picture	-	march tanks fields

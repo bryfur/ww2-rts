@@ -1,5 +1,5 @@
 // How the map ends: like a printed one. Its land lies between two meridians and two parallels; sea and land grow pale towards them, there is a thin frame with
-// the degrees, and outside of it bare paper as far as one can see. After common.glsl. Whoever draws the world beyond takes this file out: terrain.frag, sky.frag.
+// the degrees, and outside of it bare paper as far as one can see. After common.glsl. Terrain::margin switches it.
 const vec4 SHEET = vec4(-25.0, 34.0, 60.0, 72.0);                   // west, south, east, north, degrees: tools/map/vectors.py
 const vec3 INK = vec3(0.17, 0.145, 0.12);
 

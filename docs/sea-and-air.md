@@ -56,6 +56,17 @@ this page is about who commands them and what he sees.
 - **A fight** is laid before him when a cruiser or three destroyers of ours, or a cruiser of theirs, are in it and it is not decided by numbers alone (2.2 to 1). "Leave it to them" is an answer. What he says holds for three hours.
 - **Bases on the map**: ships in harbour are shown with the page open, in peace too; at sea always. Convoys are six short dashes, blue with an escort.
 
+## Played through autumn 1939
+
+As Britain to 10 January 1940 and as Germany to the middle of November, by eye. What it changed:
+
+- 47 submarines sent to the Western Approaches sank 75 ships in six weeks, the boats of 250 tons among them. These stay within 900 km of their harbour now (`Navy::reaches`), and the others look for ships up to 180 km from the lane: 57 ships to 24 October, in history some 65.
+- Destroyers laid 4,290 mines off the Thames in six weeks. Now by night only, and some 1,500 in five weeks; from October 1939 to February 1940 it was some 2,000 (from memory, to be checked).
+- 118 bombers over Paris by day lost four in ten each time and flew again the next morning. Many together lose a smaller part (15 August 1940 stands in `out/test_bombs`), after a day that cost a fifth they are made up for five days, and the page Air proposes the night.
+- Ships went down with all hands too often: the dead follow from how she was lost, not from the blows that sank her as well.
+- A sea full of magnetic mines cannot be swept before the spring of 1940: the slip and the fleet say so, and nobody is told to.
+- Nobody proposes any more that the few great ships of the weaker side go for trade off the other's coast; its submarines and its mines do.
+
 ## Weak, and next
 
 - Ships beyond the map (stations of the Atlantic, Suez) belong to fleets but cannot be given a sea before those seas are on a chart; they can be called home by giving them to another fleet.

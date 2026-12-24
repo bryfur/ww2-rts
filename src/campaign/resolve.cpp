@@ -145,6 +145,8 @@ void Campaign::resolved() {
         if (p.foe && (p.neutrals & r.against) && p.gap >= 0) r.foe = p.foe, r.around = true, r.place = p.gap;
         std::vector<int16_t> behind;
         if (!borderWith(n, r.against, behind).empty() && !gather(r)) { cabinets.states.shelve(w.row); continue; }        // every army has an enemy before it: nothing comes of it
+        // Who can only be reached over the sea: harbours, ships and a division for each, on the same morning.
+        if (sea) for (int o = 1; o < kNations; ++o) if (r.against >> o & 1 && borderWith(n, 1ull << o, behind).empty()) if (const int k = harboursOf(n, uint8_t(o), r.hour + 1, true); k > 0) say(Event::Note, n, seat(uint8_t(o)), 0, nations[n].name + " tells off " + std::to_string(k) + (k == 1 ? " division" : " divisions") + " for the harbours of " + nations[size_t(o)].name, true).other = uint8_t(o);
         resolves.push_back(r);
         if (r.foe && r.place >= 0) hides(n, r.foe, r.place);
     }

@@ -131,6 +131,8 @@ void Ui::paintEnd(app::Game& g) {
     const bool click = tool_ != Tool::WarLine;                  // a line to hold has to be drawn
     if (!(mod_ & SDL_KMOD_SHIFT)) tool_ = Tool::None;           // with Shift the tool stays in hand
     drawing_ = false;
+    // An arrow over the sea is no order to march: the staff lays out what it takes, landing.cpp.
+    if (click && live_.kind == Stroke::Arrow && live_.parts.size() == 1 && live_.parts[0].order.objective >= 0 && landPoint(g, spot(g, live_.parts[0].order.objective))) { live_ = {}, stroke_ = {}; return; }
     if (!live_.parts.empty() && (click || moved_)) {
         remember(), course_ = -1;
         for (auto& k : live_.parts) {

@@ -198,6 +198,9 @@ struct Side {                                                   // of one power,
     bool capital = true;                                        // still holds it
     bool beaten = false;                                        // no army in the field
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
+    // Of a country with the enemy in it; made anew with every view, not saved.
+    int16_t refuge = 0;                                         // thousandths of its land that he cannot reach soon: a week's march and more away, or over water. 0: there is none where a government could stay
+    int16_t help = 0;                                           // tenths of divisions of its friends that stand on its land or are on their way there
     int16_t bread = 100, trains = 100, petrol = 999;            // of a state whose books are kept: per cent of the bread its people need and get; of the loads for which there is a train; days of petrol in store. Not saved: made anew with every view
 };
 struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet
@@ -227,6 +230,7 @@ struct Months { int16_t thaw = 45, dry = 115, mud = 280; };
 struct Can {
     int8_t foe = -1;
     int16_t odds = 0;                                           // points, tenths, as in Outlook: what nobody else needs against what he has
+    static constexpr int16_t kNoWay = -1000;                    // odds: neither by land nor over the sea would a soldier of ours get there: such a war is not begun
     int16_t bound = 0;                                          // thousandths of its strength that fight already, on other fronts than his
     int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
     int16_t gather = 0;                                         // days until as many as it takes stand at his border
@@ -362,6 +366,7 @@ public:
     bool resists(int p, int against) const;
     // How firmly it goes on fighting him, tenths: as firm as it was when it was attacked, and what the war has done to it since, to be taken off.
     Sum endures(int p, int against) const;
+    int stays(int p) const;                                     // what speaks for going on from what is left, against giving up: tenths of points
     int worn(int p) const;
     bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it

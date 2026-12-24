@@ -169,6 +169,34 @@ falls.us	text	-	The war has lasted {days}. It has cost us {ourdead} killed and w
 falls.us	text	-	{share} % of the country was still in our hands.
 falls.us	means	-	The war is over for us. The others fight on, and you can watch them.
 falls.us	go	-	The war in review
+shore.ours	picture	-	sea march
+shore.ours	head	-	{People} troops hold a beachhead {place}
+shore.ours	text	-	{cost}
+shore.ours	means	-	They live on what comes over the beach. The harbour decides how many can stay.
+shore.ours	go	-	See the beachhead
+shore.on_us	picture	-	sea smoke
+shore.on_us	head	-	The enemy has landed {place}
+shore.on_us	text	-	{cost}
+shore.on_us	means	-	Each day more of them come ashore. Close the ring round the beachhead, or hold the harbour behind it.
+shore.on_us	go	-	See where they are
+shore.lost.ours	picture	-	sea smoke
+shore.lost.ours	head	-	The landing {place} has failed
+shore.lost.ours	text	-	{cost}
+shore.lost.ours	means	-	The ships that are left bring the others home.
+shore.lost.ours	go	-	See the coast
+shore.lost.theirs	picture	-	sea smoke
+shore.lost.theirs	head	-	The landing {place} is thrown back
+shore.lost.theirs	text	-	{cost}
+shore.lost.theirs	go	-	See the coast
+away.ours	picture	-	sea march
+away.ours	head	-	Taken off by sea {place}
+away.ours	text	-	{cost}
+away.ours	means	-	They have come home without guns or lorries. It takes months to arm them again.
+away.ours	go	-	See the coast
+away.theirs	picture	-	sea
+away.theirs	head	-	{Who} [has|have] taken {people} troops off by sea {place}
+away.theirs	text	-	{cost}
+away.theirs	go	-	See the coast
 lands.friend	picture	-	sea
 lands.friend	head	-	{People} troops land in {whose}
 lands.friend	text	-	The {unit} is ashore {place}, the first of them.

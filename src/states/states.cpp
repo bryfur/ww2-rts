@@ -580,15 +580,18 @@ Urge States::urge(int r) const {
         const bool attack_ = data->questions[size_t(q)].form == Question::Attack;
         if (attack_ || me.foes) {
             int late = 0, weak = 0, bound = 0;
+            bool cannot = false;                                // a war that cannot be waged is not declared
             for (int x : a.about) if (const int o = data->questions[size_t(x)].target; o >= 0 && !last_.side[o].beaten) if (const Can* c = last_.answer(a.power, o)) {
                 weak = std::max(weak, std::clamp(-int(c->odds), 0, 400)), bound = std::max(bound, int(c->bound));
                 if (c->days > 0 && attack_) late = std::max(late, std::clamp((100 - (int(c->left) - std::max(int(c->gather), a.lead)) * 100 / c->days) * 10, 0, kLateMost));
                 if (attack_ && !open_) u.unready = std::max(u.unready, std::clamp(1000 - int(c->ready), 0, 1000) / 2);
+                cannot |= attack_ && c->odds == Can::kNoWay;
             }
             // The war that it is made for is not one that holds it back.
             for (int p = 0; p < n; ++p) if (open_ && (whole & bit(p))) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
             u.burden += busy(bound);
             if (!open_) u.unready = std::max(u.unready, weak), u.ground -= late;
+            if (cannot) u.unready = std::max(u.unready, 2000);
         }
         if (t >= 0) for (auto& w : treaties_) if (w.kind == 0 && ((w.a == a.power && w.b == t) || (w.b == a.power && w.a == t))) u.burden += 60 * data->powers[size_t(a.power)].bold / 10 / (1 + 2 * broken_[a.power]);        // its own signature stands against it: for whoever has broken one it counts for little
     }
@@ -1067,6 +1070,15 @@ Sum States::endures(int p, int against) const {
     return s;
 }
 int States::worn(int p) const { const Side& s = last_.side[p]; return s.lost * 6 / 10 + (s.capital ? 0 : 120); }
+// A government whose capital is lost goes on from land the enemy cannot reach soon, as long as there is such land and an army that stands; for weeks by itself, and as long as friends stand beside it.
+// Held against: Norway, whose king and government went north on 9 April 1940 and fought on for two months while British, French and Polish troops were there; the Netherlands, five days, with no such land; the
+// Belgian army, eighteen days; Yugoslavia, eleven; Greece, three weeks with a British corps. Sizes ours.
+int States::stays(int p) const {
+    const Side& me = last_.side[p];
+    if (me.refuge < 120 || me.lost >= 700) return 0;
+    const int alone = std::max(0, std::min(180, 60 + me.refuge / 4) - 5 * std::max(0, atWar_[p] >= 0 ? last_.day - atWar_[p] : 0));
+    return me.help >= 10 ? std::max(alone, 100) + std::min(200, 100 + me.help * 2) : alone;
+}
 std::string States::plight(int p, int against) const {
     const Side& s = last_.side[p];
     std::vector<std::string> t = {s.lost >= 600 ? "most of its army is lost" : s.lost >= 400 ? "half its army is lost" : s.lost >= 250 ? "a third of its army is lost" : "its army is exhausted"};
@@ -1116,7 +1128,7 @@ void States::ends() {
         if (k < 0) continue;
         const E e = ending(p, him);
         if (e.kind == E::Nothing || today - atWar_[p] < e.after || worn(p) < 60 || !me.land) continue;       // nobody asks while no enemy stands in his country
-        if (endures(p, him).firm() - worn(p) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
+        if (endures(p, him).firm() - worn(p) + (e.kind == E::Arms ? stays(p) : 0) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
         if (p == player) { pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0}); continue; }        // his own government would ask: it is his to sign
         if (him != player) { conclude(p, him, e); continue; }
         pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0});

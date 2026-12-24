@@ -166,6 +166,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
     case Event::Sea: case Event::Raid: return e.weight >= (foe || c.friends(me, e.nation) ? 2 : 3) || (foe && !third);        // of strangers' ships only the great ones
+    case Event::Shore: return foe || c.friends(me, e.nation) || e.weight >= 3;
     case Event::Note: return e.cell < 0 || foe;                 // word of a government, not of a bridge
     case Event::Lost: case Event::Interned: return foe || (e.weight && c.friends(me, e.nation));
     case Event::Person: return foe || (e.weight > 1 && c.friends(me, e.nation));
@@ -248,6 +249,9 @@ void Ui::hear(app::Game& g, const Event& e) {
             break;
         }
         kind = StaffAsks, asking_ = e.hq;
+        break;
+    case Event::Shore:                                          // landing.cpp: our own preparations, and what happens on the beaches
+        n.mark = ours ? e.weight >= 3 ? 1 : 0 : foe ? 2 : 0, told = e.weight >= 2, great = e.weight >= 3 && (e.nation == me || e.other == me);
         break;
     case Event::Arrives: told = e.other == me && e.nation != me && ours && e.weight >= 2; break;       // an ally's troops: that they come, the first ashore, and that they go. allies.cpp
     case Event::Note: told = e.nation == me && e.weight >= 2 && e.text.starts_with("The manoeuvres "); break;
@@ -466,6 +470,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
         if (on >= 0) if (auto& k = g.counters[size_t(on)]; k.key < kStaff && sighted(k.units[0])) to = spot(g, sighted(k.units[0])->cell);
         const int cell = square(g, to);
         if (!(mod_ & SDL_KMOD_CTRL) && cell >= 0 && c.passes(g.nation, c.owner[size_t(cell)]) && lodge(g, to)) return true;        // in peace
+        if (landPoint(g, to)) return true;                     // over the sea: landing.cpp
         const bool enemy = (mod_ & SDL_KMOD_CTRL) || (cell >= 0 && c.against(g.nation, c.owner[size_t(cell)]));
         if (const int h = openHq(g); h >= 0) {                  // for a headquarters it is a pencil mark, to be signed
             if (cell < 0) { refusal_ = "There is no land there", refusedAt_ = -1; return true; }
@@ -595,6 +600,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
     case SDLK_ESCAPE:
         if (tool_ != Tool::None || drawing_) tool_ = Tool::None, drawing_ = false, live_ = {};
         else if (lodge_.open) closeLodge(g);
+        else if (beach_.open) landClose(g);
         else if (band_.open) bandClose(g);
         else if (course_ >= 0) course_ = -1;
         else if (dropHand(g)) {}
@@ -610,7 +616,7 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (skies_ || waters_ || countries_) skies_ = waters_ = countries_ = false;
         else openMenu();
         return true;
-    case SDLK_RETURN: if (slips_.his()) { if (!signLodge(g)) bandSign(g); return true; }       // the slip that lies there, if he sees it, and nothing under it
+    case SDLK_RETURN: if (slips_.his()) { if (!signLodge(g) && !landSign(g)) bandSign(g); return true; }       // the slip that lies there, if he sees it, and nothing under it
         if (const int h = openHq(g); h >= 0 && g.war->hqs[size_t(h)].level > 2 && pencils_.count(h) && sign(g)) return true;
         return signSea(g) || signFleet(g) || signAir(g) || (course_ < 0 && signHand(g)) || sign(g);
     case SDLK_X: if (inHand(g).empty()) return false; tool_ = tool_ == Tool::WarAttack ? Tool::None : Tool::WarAttack; return true;
@@ -684,10 +690,11 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         else if (band_.open) bandSheet(p, g);
         else if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
-        else if (single >= 0) orderSheet(p, g);
+        else if (single >= 0 && !landShown(g)) orderSheet(p, g);
         brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g), labSlip(p, g);
         flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g), fleetSlip(p, g), seaFightSlip(p, g);
+        beachSheet(p, g), landStatus(p, g);
         if (aims_ && !labLies(g)) aimsSheet(p, g);             // a slip that asks something goes before it: it comes back after the answer
         stepsSheet(p, g), proposeSheet(p, g);
     }
@@ -962,11 +969,12 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const auto* open = one && !foe ? this->battle(g, first) : nullptr;
     const bool battle = open || (g.fights.empty() && (away || clash));
     const bool down = one && !foe && !battle && one->inField() && p.v.camera.dist > 15000;                    // every division can be looked at on the ground
+    const bool seaward = !foe && landAway(g, one ? std::vector<int>{first} : all);         // with their back to the sea: landing.cpp
     const int whose = !one && g.formations.size() == 1 ? first - kStaff : -1;
     const float man = (one || whose >= 0) && plated(g, whose, one ? first : -1) ? 42 : 0;       // the plate of its commander: people.cpp
-    const float space = (p.v.h - army_.y1) / s - 24 - man - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
+    const float space = (p.v.h - army_.y1) / s - 24 - man - (seaward ? 28 : 0) - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0) + (seaward ? 28 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     const Laid laid = lay(p, 3);
@@ -1015,6 +1023,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     }
     if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
     if (foe) return;
+    if (const float up = battle || down ? 90 : 62; seaward) button(p, {x, y0 + h - up * s, r, y0 + h - (up - 22) * s}, "Take them off by sea", 0, false, [this, &g, who = one ? std::vector<int>{first} : all] { landOpen(g, who, -1, true); }, kBlue, "button:Away");
     if (down) button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, "Show its companies", 0, false, [this, &g, first] {
         const Spot at = middle(g, {first});
         g.lookAt(at.x, at.y, 9000), stood_ = {};

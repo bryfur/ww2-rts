@@ -16,6 +16,7 @@ using arsenal::Laid, arsenal::Vessel;
 namespace {
 constexpr int kKnown = calendar::dayOf(1941, 6, 1);             // until then the table of what was laid down is whole
 constexpr int kLeast = 400, kUrgent = 1250, kMost = 1080;       // thousandths of the usual pace: what everybody gets, at most, before the others are served; one that goes first; and when there are hands to spare. Ours
+constexpr int kRowDays = 30;                                    // until a pattern that has been built before is in the yards again. Ours
 constexpr int kTrials = 60;                                     // days a new ship works up before she counts: data/navy/load.cpp has the same
 navy::Kind kindOf(int k) { static const navy::Kind of[] = {navy::Kind::Battleship, navy::Kind::Carrier, navy::Kind::Cruiser, navy::Kind::Cruiser, navy::Kind::Destroyer, navy::Kind::Submarine, navy::Kind::Escort}; return of[std::clamp(k, 0, 6)]; }
 int daysOf(const arsenal::Data& d, const Laid& l) { return l.done < arsenal::kNever ? std::max(60, l.done - l.laid) : arsenal::usualDays(d, l.nation, l.kind, l.tons); }
@@ -201,6 +202,17 @@ void Campaign::yardDay(Docks& d, int day, int64_t pot, const std::function<int(i
     auto asks = [](const Keel& k) { return k.cost * 1000ll / std::max<int64_t>(1, k.need / 1000); };       // Reichsmark a day
     for (Keel* k : row) if (k->state != Keel::Waits && !k->stopped) ask += asks(*k);
     pot *= 1000, rest = pot;
+    // What is built in rows takes its share first; the works fill up in the time that one of them takes, so what is ready has been paid for. The first ones come together when that time is over.
+    for (Row& r : d.rows) {
+        r.given = 0;
+        if (!r.left || r.stopped || day < r.begins) continue;
+        const auto& c = drafting->small[r.kind];
+        const int64_t give = std::min<int64_t>({pot * r.share / 100 * std::min(c.days, day - r.begins + 1) / c.days, rest, r.left * c.price * 1000ll - r.paid});
+        r.given = int32_t(give / 1000), r.paid += give, rest -= give;
+        const int64_t made = !r.built && day < r.begins + c.days ? 0 : r.paid / (c.price * 1000ll);
+        r.left -= int32_t(made), r.built += int32_t(made), r.paid -= made * c.price * 1000ll;
+    }
+    pot = rest;
     const int64_t least = ask > 0 ? std::min<int64_t>(kLeast, pot * 1000 / ask) : 0;
     for (Keel* k : row) if (k->state != Keel::Waits && !k->stopped) k->given = int32_t(least), rest -= asks(*k) * least / 1000; else k->given = 0;
     const bool spare = pot >= ask * 1050 / 1000;
@@ -222,18 +234,21 @@ int64_t Campaign::yardPot(const Docks& d, int day) const {
     return pot;
 }
 // When each of them will be ready, if nothing else is decided: [as in d.keels], days; and when she leaves the slip, or is laid down.
-std::vector<Campaign::Forecast> Campaign::yardsAhead(const Docks& now) const {
+std::vector<Campaign::Forecast> Campaign::yardsAhead(const Docks& now, std::vector<std::pair<int, int>>* rows) const {
     Docks d = now;
     std::vector<Forecast> out(d.keels.size());
     for (size_t i = 0; i < d.keels.size(); ++i) d.keels[i].mark = int32_t(i);
     const int today = hour / 24;
     std::map<std::pair<int, int>, int> open;
     int64_t pot = 0;
-    for (int day = today + 1; day < today + 3600 && !d.keels.empty(); ++day) {
+    auto going = [](const Row& r) { return r.left && !r.stopped; };
+    if (rows) rows->assign(d.rows.size(), {-1, -1});
+    for (int day = today + 1; day < today + 3600 && (!d.keels.empty() || std::any_of(d.rows.begin(), d.rows.end(), going)); ++day) {
         if (day == today + 1 || day % 60 == 0) open.clear(), pot = yardPot(d, day);
         yardDay(d, day, pot, [&](int y, int s) { auto [i, fresh] = open.try_emplace({y, s}, 0); if (fresh) i->second = drafting->slips(y, s, day); return i->second; },
             [&](Keel& k, Keel::Told t) { auto& f = out[size_t(k.mark)]; (t == Keel::Laid ? f.laid : t == Keel::Launched ? f.launched : f.done) = day; });
-        if (std::none_of(d.keels.begin(), d.keels.end(), [](auto& k) { return !k.stopped; })) break;
+        if (rows) for (size_t i = 0; i < d.rows.size(); ++i) { const Row &r = d.rows[i], &was = now.rows[i]; auto& f = (*rows)[i]; if (was.left && r.built > was.built && f.first < 0) f.first = day; if (was.left && !r.left && f.second < 0) f.second = day; }
+        if (std::none_of(d.keels.begin(), d.keels.end(), [](auto& k) { return !k.stopped; }) && std::none_of(d.rows.begin(), d.rows.end(), going)) break;
     }
     return out;
 }
@@ -251,6 +266,7 @@ void Campaign::shipyards() {
             if (k.state != Keel::Waits) sea.drop(k.ship, navy::State::Taken, "taken in the yard");
             d.keels.erase(d.keels.begin() + long(i--));
         }
+        const std::vector<Row> rows = d.rows;
         yardDay(d, day, yardPot(d, day), [&](int y, int s) { return drafting->slips(y, s, day); }, [&](Keel& k, Keel::Told t) {
             const navy::Ship& s = sea.ships[size_t(k.ship)];
             const auto& y = drafting->yards[size_t(k.yard)];
@@ -261,6 +277,12 @@ void Campaign::shipyards() {
             if (t == Keel::Finished) sea.promise(k.ship, hour + kTrials * 24), say(Event::Sea, d.nation, cell, weight, "The " + s.name + " leaves her yard at " + y.town + ". After two months of trials she joins the fleet.", true);
             if (t == Keel::Laid && k.size == 0) say(Event::Sea, d.nation, cell, 1, "The keel of the " + s.name + " is laid at " + y.town + ".", true);
         });
+        for (size_t i = 0; i < rows.size(); ++i) if (const Row &r = d.rows[i], &was = rows[i]; r.built != was.built) {
+            const auto& c = drafting->small[r.kind];
+            if (!was.built) say(Event::Sea, d.nation, -1, 1, r.built == 1 ? "The first " + c.name + " is ready." : "The first " + std::to_string(r.built) + " " + c.many + " are ready.", true);
+            else if (!r.left) say(Event::Sea, d.nation, -1, 1, "The last of the " + c.many + " that were ordered is ready. We have built " + std::to_string(r.built) + ".", true);
+        }
+        moored();
     }
 }
 
@@ -326,6 +348,32 @@ bool Campaign::scrapShip(uint8_t n, int ship) {
     return true;
 }
 bool Campaign::repairsFirst(uint8_t n, bool yes) { if (!takeYards(n)) return false; for (Docks& d : docks) if (d.nation == n) d.repairs = yes; mendFast(); return true; }
+const Row* Campaign::rowOf(uint8_t n, int kind) const { if (const Docks* d = docksOf(n)) for (auto& r : d->rows) if (r.kind == kind) return &r; return nullptr; }
+int Campaign::rowTrials(uint8_t n, int kind) const {
+    const Row* r = rowOf(n, kind);
+    return r && r->built ? kRowDays : std::clamp((drafting->small[size_t(kind)].from - hour / 24) / 2, kRowDays, 300);
+}
+bool Campaign::setRow(uint8_t n, int kind, int left, int share, bool stopped) {
+    if (!drafting || kind < 0 || size_t(kind) >= drafting->small.size() || left < 0 || !takeYards(n)) return false;
+    const int trials = rowTrials(n, kind);
+    for (Docks& d : docks) if (d.nation == n) {
+        auto r = std::find_if(d.rows.begin(), d.rows.end(), [&](const Row& q) { return q.kind == kind; });
+        if (r == d.rows.end()) { if (!left) return true; Row q; q.kind = uint8_t(kind), d.rows.push_back(q), r = d.rows.end() - 1; }
+        if (!r->left && left) r->begins = hour / 24 + trials;
+        if (!left) r->paid = 0;
+        r->left = left, r->share = uint8_t(std::clamp(share, 1, 90)), r->stopped = stopped;
+    }
+    return true;
+}
+void Campaign::craftLost(uint8_t n, int men) {
+    for (Docks& d : docks) if (d.nation == n) for (Row& r : d.rows) if (const int each = drafting->small[r.kind].men) r.lost = std::min(r.built * each, r.lost + std::max(0, men));
+    moored();
+}
+void Campaign::moored() {
+    craftBuilt.fill(0);
+    if (sea) sea.launched.fill(0);
+    if (drafting) for (const Docks& d : docks) for (const Row& r : d.rows) { const auto& c = drafting->small[r.kind]; craftBuilt[d.nation] += r.built * c.men - r.lost; if (sea) sea.launched[d.nation] += r.built * c.lift; }
+}
 void Campaign::mendFast() { if (sea) for (Docks& d : docks) sea.hasty[d.nation] = d.repairs; }
 
 // A hull that was begun as something else becomes a carrier: what is under the waterline stays, what was above it does not.

@@ -47,5 +47,18 @@ click @yard:go
 wait 0.8
 expect laid down
 shot yards6
+click @yard:lay
+wait 0.4
+click @yard:kind:7
+wait 0.6
+shot yards8
+click @yard:more
+click @yard:go
+wait 0.8
+expect ordered
+shot yards9
+click @yard:kind:8
+wait 0.6
+shot yards10
 click @sea:away
 no @sea:away

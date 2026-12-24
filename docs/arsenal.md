@@ -48,6 +48,7 @@ Six countries, 31 hulls, 41 guns, 36 engines. A hull carries what it had: weight
 - **Falling out** goes with the fourth power of the load on the springs. More than a tenth beyond what they bear is refused.
 - **The ring** decides what goes into the turret; without a turret the width of the hull does. Two or three men need room beside the breech. So the Panzer III never gets the long 7.5 cm gun in a turret, nor the T-34 of 1940 the 85 mm, as in history.
 - **The duel** (`duel()`) is ten against ten of a foe with the battle's own terms (`src/sim/duel.hpp`): aimed shots, hits by distance, what goes through the plate, three shots in four on the front, a hole in two and a half that ends it. It stops when one side is down to three. The battle itself has ground, cover and commanders; the page says what the two are worth in the open.
+- **The first drawing** he sees is one he can sign today: of all hulls, guns and plates that wait for no programme, what is worth most against the best foreign tank known, for its price and the time it takes (`draftThink()`; for aircraft `draftThinkAir()`). What would have to wait is drawn paler, with the reason.
 - **What it is worth at large** (`worth()`) is the same against what it replaces, with its fire on infantry, its speed across country and how many arrive: at most 180 thousandths, about what the best programmes of `programmes.tsv` give.
 - **On the field** `sim::equip()` puts it behind the tables; `Campaign::carries()` gives it to as many companies as the works have sent tanks for, always the same ones first. Some fall out on the way (`failing()`): more than of the old model, and those with the faults of hurried trials. The diary tells of its first battle (`proved()`).
 
@@ -55,7 +56,7 @@ Held against the Panzer IV G (24.1 t reckoned, 23.6 weighed), Panzer III J (21.1
 
 ## Aircraft (`plane.cpp`; `frames.tsv`, `aero.tsv`, `planearms.tsv`)
 
-29 airframes, 46 engines, 31 sets of guns. Speed goes with the cube root of the power, climb with horsepower a tonne, range with the petrol and against weight and power; bombs beyond what it was built for cost range; its wings bear so much and no more. Held against the Bf 109 F (599 km/h reckoned, 600 flown), the Spitfire V (599; 600), the Hurricane II C (539; 540) and the Yak-1 of 1942 (608; 592).
+39 airframes, 56 engines, 41 sets of guns. Speed goes with the cube root of the power, climb with horsepower a tonne, range with the petrol and against weight and power; bombs beyond what it was built for cost range; its wings bear so much and no more. Held against the Bf 109 F (599 km/h reckoned, 600 flown), the Spitfire V (599; 600), the Hurricane II C (539; 540) and the Yak-1 of 1942 (608; 592).
 Groups get it one after the other as the works send machines (`Campaign::rearm()`), and fly as far as it does; its bombs are what a raid carries.
 
 ## Ships (`ship.cpp`; `turrets.tsv`, `navies.tsv`, `treaties.tsv`, `shipnames.tsv`)
@@ -72,12 +73,15 @@ A carrier's aircraft are only a number yet: the war at sea has no rule for them.
 - **As a carrier**: a hull of more than 9,000 tonnes that is not nearly finished keeps what is under the water and needs half a carrier's time from there on.
 - **Damaged ships first** mends half as fast again in our harbours and slows every new ship by 15 %.
 - **Treaties** (`breaks()`): the first ship beyond one is told in every newspaper and gives those who had signed it six points more alarm (`States::startle`), as much as an eighth of what they need to act. Once for each treaty.
-- A yard whose town the enemy takes is lost with all that lies in it.
+- A yard whose town the enemy takes is lost with all that lies in it. A ship that a treaty gives to somebody else is finished by him.
+- **In rows** (`smallcraft.tsv`, `setRow()`): landing craft (100 men with their guns) and troop transports (5,000 gross tons, 2,000 men) have neither names nor slips of the navy's. He says how many and gives them a tenth, a quarter or half of the work; the ships wait for them. Whoever builds craft before the first navies had a pattern that worked, the middle of 1940, has up to ten months of trials first.
+  What is built counts in `Campaign::craftBuilt` (men) and `Navy::launched` (tons, part of `shipping()`): docs/landings.md takes it from there, and gives back what it loses with `craftLost()`.
+- **Ships that were never finished** have their class in `classes.tsv` (Lion, H, Joffre, the Kronshtadt), so that what lies on the slip is what was meant.
 
 ## Weak, and next
 
 - Only the player's laboratories develop his drawings. `sign()` and `layDown()` ask nobody who he is, but computer-led countries have no teams to give (`Research::start` is the led country's), and nobody yet decides for them what to draw.
-- A foe is one tank, the best that Research has heard of. When reports (branch reports) say what is known, `known_of()` is the place to ask them.
+- A foe is one tank, the best that the laboratories have heard of (`known_of()`, the same as Research's page Abroad). The cards of the reports tell of divisions and where they stand, not of models: when they do, `known_of()` is the place.
 - The petrol a tank burns is shown and not felt; so are the men a ship needs.
 - Carriers are guns with a number of aircraft. Escort carriers and corvettes are not tied to their programmes.
 - Rings, weights of guns, prices, slips and nearly all of `aero.tsv` are from memory; the table says low. Corvettes of the Royal Navy are in no list of data/oob: nobody has any until he lays them down.

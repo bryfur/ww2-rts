@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+# Put every finished model of this tree into git's own folder:  tools/assets/keep          then commit assets/models
+# out/assets holds what tools/assets/make baked, assets/models the same models with their arrays compressed (numpy reads both alike).
+# Only what has changed is written, so a commit holds only the new ones: each version of a model takes its full size on GitHub for good.
+import concurrent.futures, glob, json, os, zipfile
+os.chdir(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..'))
+
+def inside(f):
+    try:
+        with zipfile.ZipFile(f) as z: return [(i.filename, i.file_size, i.CRC) for i in z.infolist()]
+    except (OSError, zipfile.BadZipFile): return None           # not there yet, or only git's pointer to it
+def keep(o):
+    to = 'assets/models/' + os.path.relpath(o, 'out/assets')
+    if inside(o) == inside(to): return 0
+    os.makedirs(os.path.dirname(to), exist_ok=True)
+    with zipfile.ZipFile(o) as a, zipfile.ZipFile(to + '.new', 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as b:
+        for i in a.infolist():
+            z = zipfile.ZipInfo(i.filename, (1980, 1, 1, 0, 0, 0)); z.compress_type, z.external_attr = zipfile.ZIP_DEFLATED, i.external_attr
+            b.writestr(z, a.read(i), compresslevel=9)
+    os.replace(to + '.new', to)
+    return os.path.getsize(to)
+
+if __name__ == '__main__':
+    families = {d for d in os.listdir('tools/assets') if os.path.exists(f'tools/assets/{d}/list')}
+    notes = [json.load(open(n)) for n in glob.glob('out/assets/made/*.json')]
+    done = sorted({o for m in notes if m['good'] and not m['draft'] and m['script'].split('/')[2] in families for o in m['outputs'] if os.path.exists(o)})
+    with concurrent.futures.ProcessPoolExecutor(4) as pool: sizes = list(pool.map(keep, done, chunksize=4))
+    print(f'{len(done)} models, {sum(s > 0 for s in sizes)} new or changed, {sum(sizes) / 1e6:.0f} MB')

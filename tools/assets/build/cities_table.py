@@ -336,7 +336,9 @@ VIENNA = [
 VIENNA_BRIDGES = [('Reichsbrücke', 'Reichsbruecke_1', 16.407531, 48.227058, 862, 1, 'Q684821; the one of 1937')]
 VIENNA_GROUNDS = [
  ('Heldenplatz', 'square', 16.3640, 48.2064, 37, 0, 190, 150), ('Maria-Theresien-Platz', 'lawn', 16.3608, 48.2045, 45, 0, 170, 90), ('Volksgarten', 'grove', 16.3614, 48.2083, 75, 0, 230, 130), ('Rathauspark', 'grove', 16.3594, 48.2106, 75, 0, 300, 120), ('Burggarten', 'grove', 16.3662, 48.2042, 45, 0, 200, 110), ('Stephansplatz', 'square', 16.3727, 48.2086, 27, 0, 120, 90),
- ('Schönbrunn, parterre', 'lawn', 16.3110, 48.1822, -23, 0, 190, 330), ('Schönbrunn, gardens west', 'grove', 16.3076, 48.1836, -23, 0, 330, 330), ('Schönbrunn, gardens east', 'grove', 16.3146, 48.1809, -23, 0, 330, 330), ('Belvedere garden', 'lawn', 16.3802, 48.1942, 80, 0, 480, 110), ('Karlsplatz', 'grove', 16.3713, 48.1997, 15, 0, 170, 110), ('Sigmund-Freud-Platz', 'lawn', 16.3603, 48.2148, 30, 0, 130, 80),
+ ('Schönbrunn, parterre', 'lawn', 16.3113, 48.1828, -23, 0, 200, 470), ('Schönbrunn, by the palace', 'lawn', 16.3134, 48.1848, -23, 0, 620, 150),
+ ('Heldenplatz, to the Ring', 'lawn', 16.362733, 48.205488, -51, 0, 330, 110),
+ ('Schönbrunn, gardens west', 'grove', 16.3076, 48.1836, -23, 0, 330, 330), ('Schönbrunn, gardens east', 'grove', 16.3146, 48.1809, -23, 0, 330, 330), ('Belvedere garden', 'lawn', 16.3802, 48.1942, 80, 0, 480, 110), ('Karlsplatz', 'grove', 16.3713, 48.1997, 15, 0, 170, 110), ('Sigmund-Freud-Platz', 'lawn', 16.3603, 48.2148, 30, 0, 130, 80),
 ]
 PRAGUE = [
  ('St Vitus Cathedral', 'StVitus_1', 14.400556, 50.090833, 258, 0, 64, 126, 97, 'Q5949'),
@@ -359,6 +361,7 @@ PRAGUE = [
 ]
 PRAGUE_BRIDGES = [('Charles Bridge', 'CharlesBridge_1', 14.411385, 50.086484, 316, 10, 'Q204871')]
 PRAGUE_GROUNDS = [
+ ('Wenceslas Square', 'square', 14.426655, 50.081877, -52.7, 0, 640, 56),
  ('Old Town Square', 'square', 14.4215, 50.0876, 8, 0, 110, 90), ('Castle, courts', 'square', 14.4000, 50.0905, 12, 0, 330, 110), ('Hradčanské náměstí', 'square', 14.3967, 50.0895, 15, 0, 150, 70), ('Petřín hill', 'grove', 14.3965, 50.0830, 85, 0, 620, 420), ('Letná', 'grove', 14.4150, 50.0955, -5, 0, 900, 180), ('Castle, south gardens', 'grove', 14.4010, 50.0898, 12, 0, 380, 44), ('Stag Moat', 'grove', 14.4000, 50.0924, 18, 0, 560, 80), ('Park before Wilson station', 'grove', 14.4340, 50.0837, 59, 0, 330, 80),
 ]
 BUDAPEST = [
@@ -563,9 +566,9 @@ CAIRO_BRIDGES = []
 CAIRO_GROUNDS = [
  ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
 ]
-CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS]
+CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME, VIENNA, PRAGUE, BUDAPEST]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES, VIENNA_BRIDGES, PRAGUE_BRIDGES, BUDAPEST_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS, VIENNA_GROUNDS, PRAGUE_GROUNDS, BUDAPEST_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

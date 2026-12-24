@@ -12,7 +12,7 @@ def cupola(m, x, y, r, z0, z1, zt, n=16, mat='zinc', tint=COPPER, wall=STONE, wi
     """A drum from z0 to z1, a dome over it, a lantern up to zt; mat, tint: its copper."""
     turned(m, x, y, [(r, z0), (r, z1 - .6), (r * 1.07, z1 - .2), (r * 1.07, z1)], n, 'lime', wall); m.l < 2 and wins and [m.cell((x + (r + .1) * math.cos(a) + math.sin(a) * r * .16, y + (r + .1) * math.sin(a) - math.cos(a) * r * .16, z0 + (z1 - z0) * .16), (-math.sin(a), math.cos(a), 0), (0, 0, 1), r * .32, (z1 - z0) * .66, 'arched', wall) for a in [TAU * i / wins for i in range(wins)]]
     h = (zt - z1) * (.66 if lantern else .92); turned(m, x, y, bowl(r * 1.02, z1, h, 6, r * .16, k), n, mat, tint)
-    if lantern: q = r * .17; z = z1 + h; turned(m, x, y, [(q, z), (q, z + (zt - z) * .4), (q * 1.3, z + (zt - z) * .42), (q * .5, z + (zt - z) * .66), (.05, zt)], 8, mat, tint)
+    if lantern: q = r * .17; z = z1 + h; turned(m, x, y, [(q, z), (q, z + (zt - z) * .4), (q * 1.3, z + (zt - z) * .42), (q * .5, z + (zt - z) * .66), (.05, zt)], 8 if m.l < 2 else 4, mat, tint)
     else: turned(m, x, y, [(r * .16, z1 + h), (.05, zt)], 6, mat, tint)
 def baroque_tower(m, x, y, w, zb, zt, mat='smooth', tint=WHITE, roof=COPPER, rows=((.5, 'arched', .16), (.76, 'arched', .16)), clock=False):
     """A square tower with a double onion of copper over it."""

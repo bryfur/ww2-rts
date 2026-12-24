@@ -56,3 +56,9 @@ moscow.py all
 homes_moscow.py both
 rome.py all
 homes_rome.py both
+vienna.py all
+homes_vienna.py both
+prague.py all
+homes_prague.py both
+budapest.py all
+homes_budapest.py both

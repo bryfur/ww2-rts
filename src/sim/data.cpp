@@ -12,6 +12,8 @@
 #include <cstring>
 #include <deque>
 #include <map>
+#include <mutex>
+#include <shared_mutex>
 
 namespace sim {
 namespace {
@@ -21,7 +23,10 @@ struct Tables {
     std::vector<Vehicle> vehicles;
     std::vector<CompanyType> types;
     std::map<std::string, int> weapon, vehicle, type;
+    int own = 0, ownVehicle = 0, ownWeapon = 0;                 // from here on they are not of the files: equip()
 };
+std::shared_mutex names_;                                       // battles look companies up by name while a new tank is put into the tables
+constexpr size_t kMore = 64;                                    // vehicles there is room for beyond the files'
 struct Sheet {                                                  // tab-separated, the first line names the columns, # comments
     std::vector<std::string> head;
     std::vector<std::vector<std::string>> rows;
@@ -98,6 +103,7 @@ bool read(const std::string& w, const std::string& v, const std::string& t, Tabl
         out.type[name] = int(out.types.size()), out.types.push_back(q);
     }
     if (out.weapons.empty() || out.types.empty()) return error = "no weapons or no companies", false;
+    out.weapons.reserve(out.weapons.size() + kMore), out.vehicles.reserve(out.vehicles.size() + kMore), out.types.reserve(out.types.size() + kMore * 16), out.own = int(out.types.size()), out.ownVehicle = int(out.vehicles.size()), out.ownWeapon = int(out.weapons.size());        // they never move while somebody reads them
     return true;
 }
 Tables& tables() {
@@ -117,7 +123,35 @@ bool define(const std::string& w, const std::string& v, const std::string& t, st
     weapons = tables().weapons.data(), vehicles = tables().vehicles.data(), types = tables().types.data();
     return true;
 }
-int typeByName(const char* n) { auto i = tables().type.find(n); return i == tables().type.end() ? -1 : i->second; }
+static int typeNamed(const char* n) { auto i = tables().type.find(n); return i == tables().type.end() ? -1 : i->second; }
+void equip(const Vehicle& v, const Weapon& gun, const std::string& nation) {
+    std::unique_lock lock(names_);
+    Tables& t = tables();
+    auto keep = [&](const std::string& s) { for (auto& n : t.names) if (n == s) return n.c_str(); t.names.push_back(s); return t.names.back().c_str(); };
+    struct { bool operator()(const Weapon& a, const Weapon& b) const { return a.range == b.range && a.soft == b.soft && a.shots == b.shots && a.hit500 == b.hit500 && a.pierce100 == b.pierce100 && a.pierce500 == b.pierce500 && a.pierce1000 == b.pierce1000 && a.minutes == b.minutes; }
+        bool operator()(const Vehicle& a, const Vehicle& b) const { return a.front == b.front && a.side == b.side && a.road == b.road && a.cross == b.cross && a.crew == b.crew && a.tonnes == b.tonnes && a.like == b.like && a.gun == b.gun; }
+        bool operator()(const CompanyType& a, const CompanyType& b) const { return a.men == b.men && a.vehicles[0].vehicle == b.vehicles[0].vehicle && a.vehicles[1].vehicle == b.vehicles[1].vehicle && a.vehicles[2].vehicle == b.vehicles[2].vehicle; } } same;       // what is there already is not written again under the eyes of those who read it
+    auto put = [&same](auto& all, std::map<std::string, int>& by, int files, const auto& x) {
+        if (const auto i = by.find(x.name); i != by.end()) return i->second < files ? -1 : (same(all[size_t(i->second)], x) ? void() : void(all[size_t(i->second)] = x), i->second);        // what the files have stays as it is
+        if (all.size() >= all.capacity()) return -1;
+        all.push_back(x);
+        return by[x.name] = int(all.size()) - 1;
+    };
+    Weapon w = gun;
+    Vehicle q = v;
+    w.name = keep(gun.name), q.name = keep(v.name), q.like = v.like ? keep(v.like) : nullptr;
+    if (q.gun >= 0) q.gun = put(t.weapons, t.weapon, t.ownWeapon, w);
+    const int k = put(t.vehicles, t.vehicle, t.ownVehicle, q);
+    if (k < 0) return;
+    for (int i = 0; i < t.own; ++i) if (CompanyType c = t.types[size_t(i)]; (c.branch == Branch::Tank || c.branch == Branch::Tankette) && nation == c.nation) {
+        int most = 0;
+        for (int j = 1; j < kKinds; ++j) if (c.vehicles[j].vehicle >= 0 && c.vehicles[j].count > c.vehicles[most].count) most = j;
+        c.vehicles[most].vehicle = k, c.usual = Usual::No, c.name = keep(std::string(c.name) + ", " + q.name);
+        put(t.types, t.type, t.own, c);
+    }
+}
+int typeWith(int type, const std::string& vehicle) { return type < 0 || type >= tables().own ? -1 : typeByName((std::string(types[type].name) + ", " + vehicle).c_str()); }
+int typeByName(const char* n) { std::shared_lock lock(names_); return typeNamed(n); }
 int typeCount() { return int(tables().types.size()); }
 int weaponCount() { return int(tables().weapons.size()); }
 int usualType(const char* nation, Usual what) {

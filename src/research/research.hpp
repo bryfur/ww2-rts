@@ -25,6 +25,10 @@ constexpr int kStage[kStages] = {300, 550, 750, 1000};          // thousandths o
 constexpr int kReach = 300, kMends = 240;       // days until a model has reached the troops; until its faults are mended. Ours
 
 struct Gain { Measure what; int by; };
+struct Facts {                                  // what a model can do; 0: not said
+    int pierce[3] = {}, front = 0, road = 0, close = 0, from = 0;       // plate at 100, 500 and 1000 m; armour; a charge thrown or fired from so many metres
+    int speed = 0, reach = 0, bombs = 0, range = 0, sees = 0, rate = 0;          // range in hundreds of metres
+};
 struct Programme {
     std::string id, name, line, tells, sketch, wrong;
     Field field = Tanks;
@@ -33,10 +37,9 @@ struct Programme {
     std::vector<Gain> gives;
     std::string shop;                           // of the economy, and thousandths of its floor for one team from the prototype on
     int takes = 0;
-};
-struct Facts {                                  // what a model can do; 0: not said
-    int pierce[3] = {}, front = 0, road = 0, close = 0, from = 0;       // plate at 100, 500 and 1000 m; armour; a charge thrown or fired from so many metres
-    int speed = 0, reach = 0, bombs = 0, range = 0, sees = 0, rate = 0;          // range in hundreds of metres
+    int own = -1;                               // one that somebody has drawn up himself (src/arsenal): the country whose it is. These stand behind all others, for this war alone
+    Facts facts;                                // of such a one; the others' are in their rows
+    std::vector<std::string> designs;
 };
 struct Row {                                    // of history.tsv
     int country = 0, programme = 0, begun = 0, ready = 0;
@@ -65,6 +68,8 @@ struct Data {
     int programme(std::string_view id) const;
     int country(std::string_view id) const;
     int way(std::string_view id) const;
+    int tables = 0;                             // so many programmes are of the files
+    void own(const std::vector<Programme>& all);               // these, and no others, behind them
     const Row* of(int c, int p) const { const int r = row[size_t(c) * programmes.size() + size_t(p)]; return r < 0 ? nullptr : &rows[size_t(r)]; }
 };
 bool load(const std::string& folder, Data& d, std::string& error);
@@ -119,6 +124,7 @@ public:
     void answer(int p, int what);               // of trials that failed: 0 to the drawing board, 1 to the troops as it is, 2 give it up
     void take(int way);                         // the army is to learn it
     void drill(Arm a, int how);                 // 0 few exercises, 1 the usual, 2 many
+    void renumber(int from, int by);            // programmes from that one on have moved by so many places: a file written with other tables
     void handBack();                            // the ministries do it all by themselves again; what runs goes on
     bool touched() const { return touched_ != 0; }
     void lend(int c, int p);                    // another country gives what it knows: what is a gift in history.tsv goes as in history from now on
@@ -169,6 +175,7 @@ public:
     template <class A> void visit(A& a);
     bool sound() const;
     uint64_t hash() const;
+    int32_t beyond = 0;                         // so many programmes more than the tables have may be named by a file until they have been read from it too
 
 private:
     struct Desk {

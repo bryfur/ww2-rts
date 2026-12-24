@@ -63,6 +63,17 @@ int main() {
     check(there > 50, "hours ships of the Home Fleet were on their way there or stood there", there);
     check(guards > 20, "hours destroyers of Plymouth were with convoys", guards);
     check(!plain.sea.commanded() && !plain.aired(), "nobody commands anything in a war that nobody touched");
+    // He signs every idea of the page Navy until none is left: none sends a British fleet behind the narrows of the Baltic, or where the enemy's coast is near and ours far.
+    int ideas = 0, astray = 0;
+    for (Campaign signs = plain; ideas < 12; ++ideas) {
+        const auto all = signs.adviceAtSea(signs.player);
+        if (all.empty()) break;
+        const auto& w = all[0].order.where;
+        const int sea = signs.sea.book->basin(w.middle());
+        astray += (sea >= 0 && signs.sea.book->basins[size_t(sea)].closed == 1) || w.name == "the German Bight" || w.name == "the Kattegat" || w.name == "the Skagerrak";
+        if (!signs.orderFleet(all[0].fleet, all[0].order).ok) { ++astray; break; }
+    }
+    check(ideas >= 3 && !astray, "ideas for British fleets, and none of them off the enemy's coast", ideas);
     int dead = 0, back = 0;
     for (auto& s : told.bombings) back += s.on == told.player || told.friends(told.player, s.on), dead += s.dead, printf("      %s: %d aircraft, %d t, harm %d claimed %d seen %d, %d dead\n", told.place(s.cell).c_str(), s.planes, s.tons, s.harm, s.claimed, s.seen, s.dead);
     check(!told.bombings.empty(), "works were bombed", double(told.bombings.size()));

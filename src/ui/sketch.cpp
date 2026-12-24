@@ -1,41 +1,17 @@
 // The drawing on a programme's page (src/ui/research.cpp): a side or a plan drawn with a thin pen as on a drawing office's sheet, with its length below it. Not models: outlines, from the few
 // numbers that stand in data/research/programmes.tsv, so that one can tell a long gun from a short one and a tank that slopes from one that does not.
+#include "pen.hpp"
 #include "ui.hpp"
 #include <cmath>
 
 namespace ui {
 namespace {
-struct Pen {                                    // metres, x to the right and y up from the ground, fitted into a box
-    Paint& p;
-    float x0 = 0, y0 = 0, k = 1;                // where the origin lies, pixels a metre
-    float w = 1;                                // of a stroke
-    uint32_t ink = kInk, pale = kInk;
-    float left = 0;                             // how much of the drawing is there yet, 0 to 1, and what of it has been used
-    void line(float ax, float ay, float bx, float by, float thick = 1) { p.t.line(x0 + ax * k, y0 - ay * k, x0 + bx * k, y0 - by * k, w * thick, ink); }
-    void shape(std::initializer_list<std::pair<float, float>> v, bool close = true, float thick = 1) {
-        auto a = v.begin();
-        for (auto b = a + 1; b != v.end(); a = b++) line(a->first, a->second, b->first, b->second, thick);
-        if (close) line(a->first, a->second, v.begin()->first, v.begin()->second, thick);
-    }
-    void ring(float x, float y, float r, float thick = 1, int n = 20) {
-        for (int i = 0; i < n; ++i) { const float a = 6.2832f * float(i) / float(n), b = 6.2832f * float(i + 1) / float(n); line(x + r * std::cos(a), y + r * std::sin(a), x + r * std::cos(b), y + r * std::sin(b), thick); }
-    }
-    void arc(float x, float y, float r, float from, float to, float thick = 1, int n = 14) {
-        for (int i = 0; i < n; ++i) { const float a = from + (to - from) * float(i) / float(n), b = from + (to - from) * float(i + 1) / float(n); line(x + r * std::cos(a), y + r * std::sin(a), x + r * std::cos(b), y + r * std::sin(b), thick); }
-    }
-    void fill(float ax, float ay, float bx, float by, float how = 0.10f) { p.t.box(x0 + ax * k, y0 - by * k, x0 + bx * k, y0 - ay * k, alpha(ink, how)); }
-    void track(float a, float b, float h, int wheels) {        // of a tank: two round ends and what runs between them
-        const float r = h / 2;
-        line(a + r, h, b - r, h), line(a + r, 0, b - r, 0), arc(a + r, r, r, 1.5708f, 4.7124f), arc(b - r, r, r, -1.5708f, 1.5708f);
-        for (int i = 0; i < wheels; ++i) ring(a + r + (b - a - 2 * r) * (float(i) + 0.5f) / float(wheels), r * 0.86f, std::min(r * 0.72f, (b - a) / float(wheels) * 0.42f), 0.8f, 14);
-    }
-};
 std::vector<float> numbers(const std::string& s, std::string& kind) {
     std::vector<float> v;
     size_t at = s.find(':');
     kind = s.substr(0, at);
     while (at != std::string::npos) { const size_t e = s.find(':', at + 1); v.push_back(float(std::atof(s.c_str() + at + 1))); at = e; }
-    v.resize(6);
+    v.resize(12);
     return v;
 }
 }  // namespace
@@ -55,7 +31,10 @@ float Ui::sketch(Paint& p, Rect r, const std::string& what, uint32_t ink, bool s
     q.ink = ink, q.w = std::max(1.0f, (sheet ? 1.5f : 1.15f) * p.s);
     float wide = 4, high = 2, length = 0;                       // of the drawing in metres; what stands below it
     auto fit = [&](float w, float h, float named = 0) { wide = w, high = h, length = named; const float m = sheet ? 0.80f : 0.92f; q.k = std::min(W * m / wide, H * (sheet ? 0.66f : 0.92f) / high); q.x0 = r.x0 + (W - wide * q.k) / 2, q.y0 = r.y1 - (H - high * q.k) / 2 - (sheet ? 4 * p.s : 0); };
-    if (kind == "tank") {
+    if (kind == "own") {                                        // one that he has drawn up himself: blueprint.cpp has it
+        blueprint(p, r, Outline::read(what), ink, false);
+        length = 0;
+    } else if (kind == "tank") {
         const float L = n[0], h = n[1], b = n[2], t = h * 0.42f, over = std::max(0.0f, L * 0.62f + b - L);
         fit(L + over, h, L);
         q.track(0, L, t, L > 5.8f ? 8 : 6);

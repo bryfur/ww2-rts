@@ -6,6 +6,7 @@
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
 #include "calendar.hpp"
+#include "arsenal/arsenal.hpp"
 #include "command/command.hpp"
 #include "intelligence.hpp"
 #include "nation/nation.hpp"
@@ -24,7 +25,7 @@
 
 namespace map { class World; }
 
-namespace sim { struct Torn; struct Bridge; struct Bunker; enum class Branch : uint8_t; }
+namespace sim { struct Torn; struct Bridge; struct Bunker; class Battle; enum class Branch : uint8_t; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -91,6 +92,40 @@ struct Design {                                                 // a kind of div
     bool motorised = false, armoured = false;
     int32_t need[nation::kKinds] = {};                          // pieces
 };
+
+// A weapon that a country has drawn up itself (src/arsenal, docs/arsenal.md): the choices, and whole what came of them, so that a saved war needs no table for it. arsenal.cpp.
+struct Drawing {
+    enum Sort : uint8_t { Tank, Plane, Ship } sort = Tank;
+    uint8_t nation = 0;
+    std::string name, base, vehicle, look, line, sketch;        // base: the model of the economy whose place it takes; vehicle: the row of the battle's table it stands for; look: what is drawn for it; line: what it is, in a sentence; sketch: its drawing (src/ui/blueprint.hpp)
+    std::vector<std::string> needs;                             // programmes of data/research
+    uint8_t waits = 1, instead = 1;                             // its laboratories have still to begin with it; when it is ready the works make it in the place of `base` (2: they do)
+    int32_t signedOn = 0, worth = 0, metal = 0, usual = 0;      // day; thousandths against what it replaces; kg of light metal; of a hundred of those it replaces, so many fall out on a march
+    arsenal::TankDraft tank;
+    arsenal::Tank is;
+    arsenal::PlaneDraft plane;
+    arsenal::Plane flies;
+    arsenal::ShipDraft ship;
+    arsenal::Vessel floats;
+    int32_t range = 0, minutes = 0, noise = 0, shell = 0, velocity = 0, smoke = 0;       // of its gun, for the battle: metres, minutes, thousandths, grams, metres a second
+    // Its first battles, for the diary: the hour of the first one that is over, how many were there, lost, broken down by themselves, and what the enemy lost there.
+    int32_t met = -1, there = 0, lost = 0, failed = 0, theirs = 0;
+    std::string where;
+};
+
+// A ship in a yard of a country whose yards are in somebody's hand: yards.cpp. Work and time in thousandths of days at the usual pace.
+struct Keel {
+    enum State : uint8_t { Waits, OnSlip, Afloat } state = Waits;           // for her day and a slip; on it; at the quay, being fitted out
+    enum Told : uint8_t { Laid, Launched, Finished };
+    uint8_t size = 2, kind = 0, stopped = 0, first = 0, own = 0;            // which sort of slip; arsenal::ShipKind; own: he had her laid down
+    int32_t ship = -1;                                          // Navy::ships
+    int16_t yard = 0, row = -1;                                 // arsenal::Data::yards; its row in Data::laid, while the yards are nobody's
+    int32_t laid = 0, cost = 0, tons = 0, given = 1000;         // the day she was laid down, or is to be; thousands of Reichsmark; thousandths of her pace last night
+    int64_t work = 0, slip = 0, need = 0;                       // done; until she leaves the slip; until she is ready
+    int32_t mark = 0;                                           // of whoever runs it ahead: in no file
+};
+struct Docks { uint8_t nation = 0, repairs = 0; int64_t floor = 0; std::vector<Keel> keels; std::vector<std::string> broke; };       // repairs: damaged ships first; floor: the shipyards' in its economy on the day he took them; broke: treaties, by id
+struct ShipPlan { std::string name; int type = -1, kind = 0, tons = 0, cost = 0, days = 0, slip = 0, arm = -1; arsenal::Vessel floats; };        // what can be laid down: Book::classes; arm: one of his own
 
 struct TroopType {                                              // data/oob/corps_troop_types.tsv
     std::string id;
@@ -961,6 +996,35 @@ public:
     std::vector<Design> designs;
     int draw(Design d);                                         // its place in `designs`; -1: it cannot be, or there is one of that name
     int patternOf(int design) const;                            // in the patterns of its country's economy: nation::Work::amount is one more than that
+    // Weapons of its own: arsenal.cpp. They are programmes of its laboratories, models of its economy and vehicles of the battle, each behind those of the files.
+    std::shared_ptr<const arsenal::Data> drafting;              // data/arsenal; never changes
+    std::vector<Drawing> arms;
+    int sign(Drawing a);                                            // its place in `arms`; -1: it cannot be. Any country's
+    int modelOf(int arm) const;                                 // in the designs of its country's economy; -1
+    int programmeOf(int arm) const;                             // in its laboratories; -1
+    int known_of(uint8_t nation, arsenal::Foe& f, int* whose = nullptr) const;           // the best tank that others are known to have, as far as the laboratories have heard; its programme, -1: of nobody
+    // The yards of whoever leads them, yards.cpp. Nobody: ships are ready on the days history has for them.
+    std::vector<Docks> docks;
+    std::string landId(uint8_t nation) const;                   // "DE", for data/arsenal; "": it builds no warships
+    const Docks* docksOf(uint8_t nation) const;                 // nullptr: nobody has them in hand
+    Docks asItWas(uint8_t nation) const;                        // what lies there by history, for the page
+    struct Forecast { int laid = -1, launched = -1, done = -1; };            // days, -1: not within ten years
+    std::vector<Forecast> yardsAhead(const Docks& d) const;
+    int64_t yardWork(uint8_t nation, int day) const;            // what its yards do in a day, thousands of Reichsmark
+    int64_t yardPot(const Docks& d, int day) const;             // the same with its economy's floor and the bombs
+    std::vector<ShipPlan> shipPlans(uint8_t nation) const;
+    std::string shipName(uint8_t nation, int kind) const;       // the next one free
+    bool takeYards(uint8_t nation);                             // from now on they do as they are told; false: it has none
+    int layDown(uint8_t nation, const ShipPlan& p, const std::string& name, int yard = -1);        // the ship, -1: there is no slip of that size
+    bool stopShip(uint8_t nation, int ship, bool stop), hastenShip(uint8_t nation, int ship, bool first), scrapShip(uint8_t nation, int ship), repairsFirst(uint8_t nation, bool yes), toCarrier(uint8_t nation, int ship);
+    bool canCarry(const Keel& k) const;
+    bool yardHeld(uint8_t nation, int yard) const;
+    int shareOf(uint8_t nation, uint8_t other) const;
+    std::string named(uint8_t nation, const std::string& wish) const;                  // that name, or one like it that nobody has
+    int carries(uint8_t nation, int type, const std::string& unit, int company) const;   // of a company of tanks: that type, or the same with a tank of its own, as many as it has been given
+    std::pair<int, int> failing(uint8_t nation, int type) const;     // of a company with a tank of its own: which of its kinds of vehicle that is, and thousandths that have broken down before the battle; -1: none
+    void proved(uint8_t nation, const sim::Battle& b, int side, int cell, const std::string& where);           // a battle is over: how a tank of its own did in its first one, for the diary
+    int armOf(uint8_t nation, int type) const;                  // whose place in `arms` that company's tank has; -1
     std::vector<nation::Work> turnable(uint8_t nation, int design = -1) const;   // his divisions that could become another kind today, each with the type; design: into that one of his own
     std::string townAt(int cell) const;                         // the name of the town on that square, "" without one
     Progress progress(int unit) const;
@@ -1335,7 +1399,7 @@ private:
     void rights();
     void helpers(), shutRoutes(Country& b);                     // help.cpp
     void holds(), guardLands(), abroad();                         // occupied.cpp
-    void keep(), weariness(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
+    void keep(), weariness(), reckoning(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
     void handOver();
     void barracks();
     void goHome(Unit& u);
@@ -1436,6 +1500,20 @@ private:
     std::vector<std::pair<int, int>> heirs_;                    // [later], formation; within one call of arrivals()
     bool besieged(const Unit& u) const;                         // enemy troops on six of the eight sides
     bool stronghold(int cell) const { const int k = ground->city[size_t(cell)]; return k >= 0 && ground->cities[size_t(k)].strong; }
+    std::shared_ptr<const research::Data> studied_;             // as the tables have it, once there is something of its own in lab.data
+    struct Fielded { uint8_t nation = 0; int16_t arm = 0; int32_t share = 0; };
+    std::vector<Fielded> fielded_;                              // thousandths of its tanks that are of that kind: worked out again every night, and after a file is read
+    int classes_ = 0;                                           // of ships, that the files have; 0: nobody has drawn up any
+    int newShip(uint8_t nation, const std::string& name, int kind, int type, int tons, int yard);
+    int classOf(int arm) const;                                 // Book::classes
+    Docks* docksOf(uint8_t nation, int ship, Keel** k);
+    void yardDay(Docks& d, int day, int64_t pot, const std::function<int(int, int)>& slips, const std::function<void(Keel&, Keel::Told)>& told) const;
+    void layClasses(), shipyards(), mendFast(), breaks(uint8_t nation, const std::string& treaty, const std::string& text, const std::string& ship);
+    void draft(uint8_t nation, nation::Data& d) const;         // its models, behind those of its economy
+    void invent();                                              // its programmes, and its vehicles for the battle
+    void rearm();                                               // squadrons that get an aircraft of its own
+    void field();                                               // fielded_
+    void armoury();                                             // every night: what waits is begun, what is ready is built
     void learn();                                               // types, patterns and what stands for what, out of `designs`
     bool designsFit() const;
     bool raised(const Unit& u) const { const Country* k = books(u.nation); return k && k->raises && !k->kinds[size_t(u.type)].empty(); }      // by the economy, not by the calendar

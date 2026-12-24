@@ -1,0 +1,43 @@
+# What an aircraft is armed with. kg: with its rounds. punch: kilograms of shot in three seconds, tenths. price: Reichsmark.
+nation	id	name	kg	punch	price	needs	from	source	confidence
+DE	de2mg	2 machine guns	60	12	1500			ours: calibre, rate and shell by the usual handbooks	low
+DE	de2mg2fff	2 machine guns, 2 cannon of 20 mm	190	43	8000		1938-06	ours: calibre, rate and shell by the usual handbooks	low
+DE	de1x20	1 cannon through the propeller, 2 machine guns	150	37	6000		1941-01	ours: calibre, rate and shell by the usual handbooks	low
+DE	de2mg4x20	4 cannon of 20 mm, 2 machine guns	330	88	16000		1941-01	ours: calibre, rate and shell by the usual handbooks	low
+DE	de4mg2x20	2 cannon of 20 mm, 4 machine guns	300	55	11000			ours: calibre, rate and shell by the usual handbooks	low
+DE	de5mg	5 machine guns, by hand	210	14	5000			ours: calibre, rate and shell by the usual handbooks	low
+DE	de2x30	2 cannon of 30 mm, 2 machine guns	360	115	20000		1943-02	ours: calibre, rate and shell by the usual handbooks	low
+GB	gb2mg	2 machine guns	60	10	1500			ours: calibre, rate and shell by the usual handbooks	low
+GB	gb8mg	8 machine guns	200	44	6500			ours: calibre, rate and shell by the usual handbooks	low
+GB	gb2x20	2 cannon of 20 mm, 4 machine guns	300	78	12000		1940-10	ours: calibre, rate and shell by the usual handbooks	low
+GB	gb4x20	4 cannon of 20 mm	370	112	15000		1941-06	ours: calibre, rate and shell by the usual handbooks	low
+GB	gb6mg	6 machine guns in turrets	380	16	12000			ours: calibre, rate and shell by the usual handbooks	low
+GB	gb8mgt	8 machine guns in three turrets	620	22	24000		1940-06	ours: calibre, rate and shell by the usual handbooks	low
+FR	fr2mg	2 machine guns	60	12	1500			ours: calibre, rate and shell by the usual handbooks	low
+FR	fr1x20	1 cannon of 20 mm, 2 machine guns	130	40	5500			ours: calibre, rate and shell by the usual handbooks	low
+FR	fr1x204	1 cannon of 20 mm, 4 machine guns	190	48	7500		1938-01	ours: calibre, rate and shell by the usual handbooks	low
+FR	fr2x20	2 cannon of 20 mm, 2 machine guns	240	68	9500		1939-06	ours: calibre, rate and shell by the usual handbooks	low
+FR	fr1x20t	1 cannon in a turret, 2 machine guns	260	30	11000			ours: calibre, rate and shell by the usual handbooks	low
+SU	su2mg	2 machine guns	55	14	1200			ours: calibre, rate and shell by the usual handbooks	low
+SU	su4mg	4 machine guns	110	28	2600			ours: calibre, rate and shell by the usual handbooks	low
+SU	su2x20	2 cannon of 20 mm, 2 machine guns	210	62	6500		1937-06	ours: calibre, rate and shell by the usual handbooks	low
+SU	su1x20	1 cannon through the propeller, 2 machine guns	140	40	4500		1940-01	ours: calibre, rate and shell by the usual handbooks	low
+SU	su2x23	2 cannon of 23 mm, 2 machine guns	300	90	8000		1940-10	ours: calibre, rate and shell by the usual handbooks	low
+IT	it2mg	2 heavy machine guns	90	16	2500			ours: calibre, rate and shell by the usual handbooks	low
+IT	it4mg	4 heavy machine guns	190	31	5000			ours: calibre, rate and shell by the usual handbooks	low
+IT	it2x20	2 cannon of 20 mm, 2 heavy machine guns	260	72	11000		1941-10	ours: calibre, rate and shell by the usual handbooks	low
+IT	it3x20	3 cannon of 20 mm, 2 heavy machine guns	350	100	15000		1943-02	ours: calibre, rate and shell by the usual handbooks	low
+ES	es2mg	2 machine guns	60	12	1500			ours: calibre, rate and shell by the usual handbooks	low
+ES	es4mg	4 machine guns	110	24	2800			ours: calibre, rate and shell by the usual handbooks	low
+ES	es5mg	5 machine guns, by hand	210	14	5000			ours: calibre, rate and shell by the usual handbooks	low
+ES	es2x20	2 cannon of 20 mm, 2 machine guns	240	60	9500		1941-01	ours: calibre, rate and shell by the usual handbooks	low
+DE	de7mg	3 heavy and 4 light machine guns, by hand	290	22	7500		1941-06	ours: calibre, rate and shell by the usual handbooks	low
+SU	su3hmg	2 heavy machine guns by hand, 2 in the nose	240	30	6500		1941-06	ours: calibre, rate and shell by the usual handbooks	low
+IT	it5mgh	5 heavy machine guns, by hand	290	38	7000		1940-06	ours: calibre, rate and shell by the usual handbooks	low
+ES	es3hmg	3 heavy machine guns, by hand	230	18	6000		1943-01	ours: calibre, rate and shell by the usual handbooks	low
+FR	fr2x20t	2 cannon in turrets, 2 machine guns	420	56	19000		1940-06	ours: calibre, rate and shell by the usual handbooks	low
+DE	de3mg	3 machine guns, by hand	110	9	3200			ours: calibre, rate and shell by the usual handbooks	low
+DE	de4mg	4 machine guns	120	24	3000		1936-06	ours: calibre, rate and shell by the usual handbooks	low
+GB	gb4mg	4 machine guns	110	22	3000			ours: calibre, rate and shell by the usual handbooks	low
+FR	fr3mg	3 machine guns, by hand	120	10	3200			ours: calibre, rate and shell by the usual handbooks	low
+SU	su3mg	3 machine guns, by hand	120	14	2400			ours: calibre, rate and shell by the usual handbooks	low

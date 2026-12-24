@@ -30,7 +30,7 @@ struct Weapon {
     float airRange = 0, air = 0;    // metres; aircraft one gun brings down in a minute of fire within it
     float rate = 0;                 // rounds a minute at a good target; small arms only, and only for rounds()
 };
-struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; };      // km/h; -1 for no gun; tonnes 0: not known
+struct Vehicle { const char* name; float front, side; int road, cross, crew, weapon, gun; float tonnes = 0; const char* like = nullptr; };      // km/h; -1 for no gun; tonnes 0: not known; like: the vehicle whose model is drawn for it, if it has none of its own
 
 // Of the men a minute's fire would hit if it all went where it was meant to, so many are really hit; the rest is noise, and
 // that they fear. Fitted to what divisions lost in a day of fighting in 1939: a few men in a hundred.
@@ -55,6 +55,10 @@ int typeByName(const char* name);
 int typeCount();
 int weaponCount();
 int usualType(const char* nation, Usual what);                  // -1 if the tables name none
+// A vehicle that no table has (src/campaign/arsenal.cpp), with its gun, behind all others; and for each company of tanks of that nation one more, "light tank company, NAME", in which it takes the place of the
+// vehicle there is most of. A name that is there already gets these numbers. What stands in the tables stays where it is, so battles that are fought meanwhile notice nothing.
+void equip(const Vehicle& v, const Weapon& gun, const std::string& nation);
+int typeWith(int type, const std::string& vehicle);             // the company like that one with this vehicle; -1: there is none
 // Other tables than those built in, before any battle is made. Nothing changes if they are wrong.
 bool define(const std::string& weaponsTsv, const std::string& vehiclesTsv, const std::string& companiesTsv, std::string& error);
 

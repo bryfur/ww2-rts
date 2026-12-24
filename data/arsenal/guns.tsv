@@ -1,0 +1,44 @@
+# Guns that can be put into a tank. nation: whose. calibre: mm; barrel: metres in front of the mantlet, for the drawing. p100 to velocity: exactly as in data/oob/weapons.tsv, where they have the same meaning and, where the source says data/oob, the same numbers: the battle fires with them.
+# ring: the turret ring it needs, mm; without a turret it needs a hull whose width is at least 1.35 times that. kg: with mount and shells. price: Reichsmark. needs: a programme of data/research; from: a month before which it cannot be had. Rings, weights and prices are from memory or ours.
+nation	id	name	calibre	barrel	p100	p500	p1000	shots	hit500	soft	noise	range	minutes	smoke	shell	velocity	ring	kg	price	needs	from	source	confidence
+DE	kwk20	2 cm KwK 30	20	1.1	23	14	8	8	0.2	0.06	3	900	25	0	0.148	780	880	150	3500			data/oob	medium
+DE	kwk37	3.7 cm KwK 36	37	1.7	35	30	23	4	0.28	0.035	2.4	1200	40	0	0.7	745	1120	450	6000	antitank1		data/oob	medium
+DE	kwk50	5 cm KwK 38 (short)	50	2.1	55	47	37	4	0.3	0.07	2.4	1500	40	0	2.06	685	1380	750	8500	antitank1	1939-08	data/oob; enwiki: 5 cm KwK 38	low
+DE	kwk50l	5 cm KwK 39 (long)	50	3.0	69	59	47	4	0.3	0.07	2.4	1600	40	0	2.06	835	1450	950	10500	antitank2		enwiki: 5 cm KwK 39	low
+DE	kwk75	7.5 cm KwK 37 (short)	75	1.8	41	38	35	4	0.3	0.3	2.4	1600	30	1	6.8	385	1450	900	10000		1936-10	data/oob	medium
+DE	kwk75l	7.5 cm KwK 40 (long)	75	3.6	106	96	85	4	0.31	0.3	2.6	2000	35	1	6.8	790	1550	1500	12500	antitank3		enwiki: 7.5 cm KwK 40	low
+DE	kwk75p	7.5 cm KwK 42	75	5.2	138	124	111	4	0.33	0.28	2.6	2200	35	1	6.8	925	1640	2300	16000	antitank3	1942-10	enwiki: 7.5 cm KwK 42	low
+DE	kwk88	8.8 cm KwK 36	88	4.9	120	110	100	3.5	0.35	0.36	2.8	2400	35	0	10.2	773	1820	3000	22000	heavyflak	1939-06	enwiki: 8.8 cm KwK 36	low
+DE	kwk88l	8.8 cm KwK 43	88	6.3	203	185	165	3	0.35	0.34	2.8	2600	30	0	10.2	1000	1840	4300	30000	antitank4		enwiki: 8.8 cm KwK 43	low
+DE	stuh	10.5 cm howitzer	105	2.9	46	42	38	2.5	0.2	0.42	3	2500	30	1	14.8	470	1780	2500	16500	howitzer		data/oob	medium
+FR	sa18	37 mm SA 18 (short)	37	0.8	25	19	13	3	0.13	0.03	2	800	35	0	0.45	388	880	120	3000			data/oob	medium
+FR	sa38	37 mm SA 38 (long)	37	1.2	35	30	23	3	0.2	0.03	2	1000	35	0	0.7	700	960	190	4500		1938-06	enwiki: Canon de 37 mm	low
+FR	sa35	47 mm SA 35	47	1.5	39	33	26	3	0.22	0.06	2.3	1200	35	0	1.6	660	1100	400	7000			data/oob	medium
+FR	sa37	47 mm SA 37	47	2.5	57	50	42	3	0.24	0.049	2.3	1500	35	0	1.7	855	1330	900	10000	antitank2		data/oob	medium
+FR	sa75	75 mm SA 35	75	1.3	39	33	28	4	0.22	0.26	2.8	1200	30	1	5.55	470	1420	850	11000			data/oob	low
+FR	sa75l	75 mm SA 44	75	3.2	90	80	68	3	0.28	0.28	2.8	1800	30	1	6.4	715	1680	1900	18000	antitank2	1940-10	ours: the anti-aircraft gun of 1932 in a turret, as France did after 1944	low
+GB	pdr2	2 pounder	40	2.0	55	47	37	4	0.26	0.01	2.3	1200	40	0	1.08	792	1200	400	7500	antitank1		data/oob	medium
+GB	how3	3 inch howitzer	76	1.9	28	25	22	3	0.15	0.28	2.6	1500	30	1	6.3	213	1330	450	7000			enwiki: Ordnance QF 3-inch howitzer	low
+GB	pdr6	6 pounder	57	2.6	85	74	62	4	0.3	0.05	2.5	1650	40	0	2.86	850	1370	1000	11000	antitank2		enwiki: Ordnance QF 6-pounder	low
+GB	qf75	75 mm QF	75	2.9	68	61	52	4	0.29	0.3	2.6	1800	35	1	6.8	620	1500	1200	12000	antitank2	1942-12	enwiki: Ordnance QF 75 mm	low
+GB	how95	95 mm howitzer	95	2.2	40	38	36	2.5	0.18	0.42	3	2000	30	1	11.3	330	1500	1250	12000	howitzer	1942-06	enwiki: Ordnance QF 95 mm howitzer	low
+GB	pdr17	17 pounder	76	4.2	149	140	130	3	0.32	0.25	2.8	2300	35	0	7.7	884	1720	2700	19000	antitank3		enwiki: Ordnance QF 17-pounder	low
+SU	k45	45 mm 20-K	45	2.1	43	35	28	4	0.22	0.06	2.4	1500	40	0	1.43	760	1080	320	4500			data/oob	medium
+SU	kt76	76 mm KT-28 (short)	76	1.3	25	22	19	3	0.2	0.3	2.4	1500	35	1	6.2	381	1380	600	7000			data/oob	medium
+SU	f34	76 mm F-34 (long)	76	3.2	66	55	47	3	0.28	0.3	2.6	2000	35	1	6.3	655	1400	1150	9000	howitzer	1939-01	data/oob	medium
+SU	zis4	57 mm ZIS-4	57	4.2	112	103	91	4	0.3	0.06	2.6	2000	35	0	3.14	990	1420	1300	16000	antitank2	1941-06	enwiki: 57 mm anti-tank gun M1943 (ZiS-2)	low
+SU	d85	85 mm ZIS-S-53	85	4.6	119	102	88	3	0.31	0.33	2.7	2200	35	1	9.2	792	1580	1900	14000	heavyflak	1943-06	enwiki: 85 mm air defense gun M1939 (52-K)	low
+SU	d122	122 mm D-25T	122	5.4	160	147	132	1.5	0.3	0.55	3.2	2500	30	0	25	790	1790	3200	24000	antitank3	1943-10	enwiki: 122 mm gun M1931/37 (A-19)	low
+SU	m30	122 mm howitzer	122	2.8	50	46	42	2	0.16	0.55	3.2	2800	30	1	21.8	500	1900	2600	17000	howitzer		enwiki: 122 mm howitzer M1938 (M-30)	low
+IT	breda20	20 mm Breda 35	20	1.3	27	20	13	8	0.2	0.06	3	900	25	0	0.135	830	900	160	5000			enwiki: Breda Model 35	low
+IT	m3740	37 mm 37/40	37	1.5	29	24	18	3	0.18	0.03	2.2	1000	35	0	0.7	610	1000	300	6000			data/oob	medium
+IT	m4732	47 mm 47/32	47	1.5	39	35	30	4	0.22	0.07	2.3	1200	40	0	1.44	630	1200	420	8000	antitank1		data/oob	medium
+IT	m4740	47 mm 47/40	47	1.9	57	48	40	4	0.25	0.07	2.3	1400	40	0	1.42	820	1270	520	9500	antitank3		enwiki: Cannone da 47/40	low
+IT	m7518	75 mm 75/18	75	1.4	44	41	38	3	0.22	0.3	2.6	1800	30	1	6.4	425	1620	1050	12000		1939-06	enwiki: Obice da 75/18 modello 34	low
+IT	m7534	75 mm 75/34	75	2.6	80	70	60	3	0.28	0.3	2.6	2000	30	1	6.4	610	1640	1300	15000	antitank3	1941-10	enwiki: Cannone da 75/32 modello 37	low
+ES	k45es	45 mm 20-K	45	2.1	43	35	28	4	0.22	0.06	2.4	1500	40	0	1.43	760	1080	320	4500			data/oob	medium
+ES	pak37es	37 mm Pak 36	37	1.7	39	32	24	3	0.24	0.03	2.3	1200	40	0	0.7	745	1120	450	6000	antitank1		data/oob	low
+ES	m75es	75 mm howitzer	75	1.6	40	36	32	2.5	0.18	0.3	2.6	1800	30	1	6.4	430	1600	1050	12000		1941-01	enwiki: Verdeja	low
+*	mg	Machine guns	8	0.6	8	0	0	0	0	.05	3.4	800	30	0	0	0	0	60	1200			data/oob	medium
+FR	b1guns	47 mm in the turret, 75 mm in the hull	47	1.5	39	33	26	4	.22	.26	2.8	1200	30	0	5.55	660	1100	1500	18000			data/oob	medium
+SU	tnsh	20 mm TNSh	20	1.2	28	22	15	7	.2	.06	3	900	25	0	.096	815	880	150	3500		1941-06	enwiki: ShVAK cannon	low

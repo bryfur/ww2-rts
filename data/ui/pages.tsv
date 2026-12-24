@@ -415,7 +415,7 @@ freed	text	-	Its government comes home from {seat}.
 freed	brief	-	{Who} is free.
 freed	means	-	What was found there lies on your desk.
 freed	go	-	See the map
-broken	picture	-	march road tanks
+broken	picture	-	march tanks empty road
 broken	head	march	{Who} breaks the armistice
 broken	head	-	{Who} no longer keeps the treaty
 broken	text	march	Troops of {who} march into the part of the country that had been left free.

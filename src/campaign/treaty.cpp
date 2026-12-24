@@ -46,16 +46,20 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser) {
         if (enemies(n, loser) && !nations[n].fallen) who.push_back({n, 0});
         else if (friends(loser, n) && !nations[n].fallen) for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && enemies(loser, uint8_t(o)) && !nations[o].fallen) {
-            if (w.side[p].day30 * 5 < w.side[k.power[loser]].day30) small.push_back(n); else v.armistice = true;          // whoever is much smaller goes the way of the one he follows
+            if (nations[n].start * 5 < nations[loser].start) small.push_back(n); else v.armistice = true;          // whoever is much smaller goes the way of the one he follows
             break;
         }
     }
     who.push_back({loser, 1});
     if (!v.armistice) for (uint8_t n : small) who.push_back({n, 1});
-    // The beaten: whoever lies in the hands of the one side and was a friend of the other, or fought the same enemy.
-    if (!v.armistice) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser && nations[n].fallen && !truce(n)) {
-        if (enemies(n, loser)) who.push_back({n, 0});
-        else for (auto [o, side] : std::vector<std::pair<uint8_t, uint8_t>>(who)) if (!side && enemies(n, o)) { who.push_back({n, 1}); break; }
+    // The beaten sit with those they fought beside: but not one whose cause is fought for elsewhere by a friend who does not sit here (Poland at a table of Moscow and Helsinki, while London fights on).
+    const std::vector<std::pair<uint8_t, uint8_t>> first = who;
+    if (!v.armistice) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser && nations[n].fallen && !truce(n) && std::none_of(who.begin(), who.end(), [&](auto& x) { return x.first == n; })) {
+        bool elsewhere = false;
+        int side = -1;
+        for (size_t o = 1; o < nations.size(); ++o) if (friends(n, uint8_t(o)) && o != n && !nations[o].fallen && (nations[o].foes & nations[n].foes) && std::none_of(first.begin(), first.end(), [&](auto& x) { return x.first == o; })) elsewhere = true;
+        for (auto [o, x] : first) if (side < 0 && friends(n, o)) for (auto [e, y] : first) if (y != x && enemies(n, e)) { side = x; break; }
+        if (!elsewhere && side >= 0) who.push_back({n, uint8_t(side)});
     }
     int64_t force[2] = {}, tons[kNations] = {};
     for (auto& q : sea.ships) if (!q.gone()) tons[q.nation] += q.tons;
@@ -73,7 +77,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
             for (auto [o, x] : who) if (x != side && o == of) ++theirs, taken += by == n;
         }
         q.land = int16_t(whole ? held * 1000 / whole : 1000), q.taken = int16_t(theirs ? taken * 1000 / theirs : 0);
-        q.exile = a.fallen && (!whole || held * 20 >= whole * 19) && !me.capital;       // nobody there governs any more
+        q.exile = a.fallen && exileOf(n) != nullptr;
         q.lost = int16_t(std::clamp<int64_t>((int64_t(a.dead) + a.prisoners + a.interned + a.scattered) * 1000 / std::max(1, a.start), 0, 1000));
         q.captive = int16_t(std::clamp<int64_t>(int64_t(a.prisoners) * 1000 / std::max(1, a.start), 0, 1000));
         q.strength = a.fallen ? 0 : me.day30, q.before = std::max(me.day30, a.start / 1500);
@@ -296,6 +300,26 @@ void Campaign::keep() {
         }
     }
 }
+// A power is beaten to the last man, and nobody fights on beside it: those who beat it sit down and say what becomes of it. It sits there too, and signs. Not where the victor wants the whole country and no
+// government left in it: then the land is held, and its government speaks from abroad until others ask about it.
+void Campaign::reckoning() {
+    if (affairs.table.state == peace::Table::Open || hour / 24 % 2) return;
+    for (size_t i = 1; i < nations.size(); ++i) {
+        const uint8_t n = uint8_t(i);
+        if (!nations[n].fallen || !nations[n].foes || cabinets.power[n] < 0 || nations[n].dead < 2000 || truce(n) || cabinets.states.rests(cabinets.power[n])) continue;
+        uint8_t victor = 0;
+        bool alone = true;
+        for (size_t o = 1; o < nations.size(); ++o) if (cabinets.power[o] >= 0 && !nations[o].fallen) {
+            if (enemies(n, uint8_t(o)) && (!victor || cabinets.states.view().side[cabinets.power[o]].day30 > cabinets.states.view().side[cabinets.power[victor]].day30)) victor = uint8_t(o);
+            if (friends(n, uint8_t(o)) && nations[o].start * 5 >= nations[n].start) alone &= !(nations[o].foes & nations[n].foes);
+        }
+        if (!victor || !alone || (cabinets.states.view().whole[cabinets.power[victor]] >> cabinets.power[n] & 1)) continue;
+        cabinets.states.refusedTerms(cabinets.power[n], 60);
+        say(Event::Note, n, -1, 2, cabinets.states.The(cabinets.power[n]) + " is beaten, and those who beat it sit down to say what becomes of it").other = victor;
+        openTable(n, victor);
+        return;
+    }
+}
 // A war that has worn both out, or that one of them can only lose: once a month those who lead a side find out whether there is a treaty that both could sign. Nobody of the player's is sat down unasked:
 // he hears that the other would come.
 void Campaign::weariness() {
@@ -396,7 +420,7 @@ void Campaign::enact(const peace::Table& t) {
     for (int p = 0; p < states::kPowers; ++p) a.cost[p] = r.cost[p];
     std::vector<uint8_t> one, two;
     for (int p = 0; p < int(k.nation.size()); ++p) if (land(p)) { if (r.first & bit(p)) one.push_back(land(p)); if (r.second & bit(p)) two.push_back(land(p)); }
-    const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!nations[n].fallen || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
+    const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!exileOf(n) || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
     const uint8_t head = land(r.chair);
     uint8_t beaten = 0;                                         // the greatest of the other side
     for (uint8_t n : two) if (!beaten || nations[n].start > nations[beaten].start) beaten = n;

@@ -16,8 +16,8 @@ constexpr uint32_t kDraft = rgb(0x2f5a86);
 const char* const kKind[] = {"battleship", "aircraft carrier", "heavy cruiser", "light cruiser", "destroyer", "submarine", "escort"};
 const char* const kKinds[] = {"Battleships", "Carriers", "Heavy cruisers", "Light cruisers", "Destroyers", "Submarines", "Escorts"};
 const char* const kKindTab[] = {"Battleship", "Carrier", "Heavy cruiser", "Light cruiser", "Destroyer", "Submarine", "Escort"};
-// "Lion class", "Type 1936": as one speaks of it.
-std::string classed(const std::string& name, bool own = false) { return own || name.empty() || name.find("Type") == 0 || name.find("class") != std::string::npos || name.find(" as a carrier") != std::string::npos || name.find("Narvik") != std::string::npos ? name : name + " class"; }
+// "Lion class", "Type 1936": as one speaks of it. What stands in brackets is for the files.
+std::string classed(std::string name, bool own = false) { if (const size_t b = name.find(" ("); b != std::string::npos && !own) name.resize(b); return own || name.empty() || name.find("Type") == 0 || name.find("class") != std::string::npos || name.find(" as a carrier") != std::string::npos || name.find("Narvik") != std::string::npos ? name : name + " class"; }
 std::string month(int day) { const auto d = calendar::dateOf(day); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 std::string months(int days) { const int n = (days + 15) / 30; return n < 2 ? say("%d weeks", (days + 3) / 7) : say("%d months", n); }
 Outline outlineOf(const arsenal::Vessel& v, int turrets, int each) {
@@ -178,7 +178,7 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     if (q.ask > q.pot) p.t.box(along(q.pot), bar.y0, along(q.ask), bar.y1, kRed);
     p.t.box(along(q.pot) - l, bar.y0 - 3 * s, along(q.pot) + l, bar.y1 + 3 * s, kInk);
     const int over_ = q.pot > 0 ? int(q.ask * 100 / q.pot) : 0;
-    p.sign(wide, fy + 12 * s, over_ > 102 ? say("%d %% too much for the hands", over_ - 100) : over_ < 92 ? say("room for %d %% more", 100 - over_) : "all hands are at work", 12.5f, over_ > 102 ? kRed : over_ < 92 ? kWell : kInk, Right);
+    p.sign(wide, fy + 12 * s, over_ > 102 ? say("%d %% too much for the hands", over_ - 100) : !q.ask ? "nothing is being built" : over_ < 92 ? say("room for %d %% more", 100 - over_) : "all hands are at work", 12.5f, over_ > 102 ? kRed : over_ < 92 ? kWell : kInk, Right);
     fy += 21 * s;
     const Rect tick{r.x0, fy, r.x0 + 13 * s, fy + 13 * s};
     p.t.frame(tick.x0, tick.y0, tick.x1, tick.y1, l, kInk);
@@ -189,7 +189,12 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     // The treaty that binds the whole of its fleet, or the ones that bind each ship.
     std::string bound;
     for (auto& t : D.treaties) if (t.nation == id && t.share && today >= t.from && today < t.until) for (size_t o = 1; o < c.nations.size(); ++o) if (c.landId(uint8_t(o)) == t.of) bound = say("By tonnage our fleet is %d %% of the British. The agreement of 1935 allows %d %%.", c.shareOf(g.nation, uint8_t(o)), t.share);
-    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) { bound = t.name + (today + 400 < t.until ? "" : ", until " + month(t.until - 1)) + ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes."; break; }
+    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) {
+        const std::string much = ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes.", until = today + 400 < t.until ? "" : ", until " + month(t.until - 1);
+        bound = t.name + until + much;
+        if (p.t.width(bound, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > wide - tick.x1 - 224 * s) bound = t.name + much;
+        break;
+    }
     if (bound.empty()) bound = "No treaty limits our ships.";
     p.sign(wide, tick.y1 - 2 * s, fits(p, bound, 12.5f, wide - tick.x1 - 224 * s), 12.5f, kFaint, Right);
     fy += 20 * s;
@@ -535,7 +540,11 @@ void Ui::draftShip(Paint& p, app::Game& g, Rect b) {
     q.shown.follow(to, q.fresh || !moves_ ? 1 : std::min(1.0f, p.v.dt * 9)), q.fresh = false;
     q.shown.v[Outline::What] = to.v[Outline::What], q.shown.v[Outline::Turrets] = to.v[Outline::Turrets], q.shown.v[Outline::PerTurret] = to.v[Outline::PerTurret], q.shown.v[Outline::Funnels] = to.v[Outline::Funnels];
     blueprint(p, sheet, q.shown, kDraft, true);
-    if (q.name.empty() && !q.naming) q.name = c.named(g.nation, id == "DE" || t.kind >= arsenal::Destroyer ? say(t.kind == arsenal::Submarine && id == "DE" ? "Type %d" : "Type %d", calendar::dateOf(c.hour / 24).year) + (t.kind >= arsenal::Destroyer && id != "DE" ? std::string(" ") + kKind[t.kind] : "") : c.shipName(g.nation, t.kind) + " class");
+    if (q.name.empty() && !q.naming) {                          // years in Germany, elsewhere the first ship of the class, or her letter
+        std::string first = c.shipName(g.nation, t.kind);
+        if (const size_t n = first.find_last_not_of("0123456789"); n != std::string::npos && n + 1 < first.size()) { first.resize(n + 1); while (!first.empty() && (first.back() == '-' || first.back() == ' ')) first.pop_back(); }
+        q.name = c.named(g.nation, id == "DE" ? say("Type %d", calendar::dateOf(c.hour / 24).year) : first + " class");
+    }
     p.sign(sheet.x0 + 12 * s, sheet.y0 + 20 * s, q.name, 16, kDraft), p.sign(sheet.x0 + 12 * s, sheet.y0 + 36 * s, kKind[t.kind], 12, alpha(kDraft, 0.8f));
     p.sign(sheet.x1 - 12 * s, sheet.y0 + 20 * s, thousands(v.tons) + " tonnes", 16, kDraft, Right), p.sign(sheet.x1 - 12 * s, sheet.y0 + 36 * s, thousands(v.shaft) + " hp, " + thousands(v.men) + " men", 12, alpha(kDraft, 0.8f), Right);
     // Who could catch her, and what they carry: of all foreign ships of her sort or greater that are in service.

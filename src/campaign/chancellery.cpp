@@ -109,6 +109,7 @@ struct Desk {
         for (auto& e : effects) {
         if (tap && e.kind == E::Dial && e.key.ends_with("_america") && e.key != "route.oil_america") continue;        // four pipes and one word
         if (e.books() && !books()) continue;                    // it waits for the books of this country, and does nothing until then
+        if (e.kind == E::Dial && books()->economy.dial(e.key[0] == '=' ? e.key.substr(1) : e.key).first < 0) continue;      // books of another start, without that trade
         const size_t before = t.size();
         switch (e.kind) {
         case E::Wait: t += " The question comes back in " + std::to_string(e.value) + " days."; break;

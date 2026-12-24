@@ -159,7 +159,7 @@ step su_healed5
 title What war asks
 days 150
 text By night, in snow, without a timetable, with live shells overhead. Whoever only reports success is dismissed, for once with a pension.
-takes dial floor.ammo 92% for 2
+takes dial floor.ammo 84% for 4;dial steel.ammo 84% for 4
 gives drill 45;will 3
 told The Red Army trains by day and by night, as if it were at war
 step su_healed6

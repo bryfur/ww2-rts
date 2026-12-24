@@ -115,6 +115,7 @@ private:
     Textures postSet_;
     Pipeline post_;
     std::thread later_;                                 // fetches what a server has and nobody has asked for yet
+    struct { double dist = 0; int hands = 0; } wish_;   // a height over Asia that waits for its land
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
@@ -309,9 +310,13 @@ void App::move(double dt) {
     }
     game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.taken(game_.taken), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
     const bool asia = map::openCharts() > 1;
-    if (auto& l = game_.look; l.wanted && l.dist > 0) l.dist = std::max(l.dist, lowest(l.x, l.y, asia));
+    auto above = [&](double& dist, double x, double y) {
+        if (const double low = lowest(x, y, asia); dist < low) { if (!asia) wish_ = {dist, game_.look.hands}; dist = low; }
+    };
+    if (auto& l = game_.look; l.wanted && l.dist > 0) above(l.dist, l.x, l.y);
     if (fly(dt)) return;
-    goal_ = std::max(goal_, lowest(cam_.x, cam_.y, asia));
+    if (asia && wish_.dist > 0) { if (wish_.hands == game_.look.hands) goal_ = wish_.dist, anchorX_ = anchorY_ = 0; wish_.dist = 0; }      // Asia's land has come: down to where he was going
+    above(goal_, cam_.x, cam_.y);
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;

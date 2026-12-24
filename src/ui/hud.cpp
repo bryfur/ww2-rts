@@ -108,7 +108,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
             if (!quiet.empty()) add(Sign::Spade, "Quiet", "Quiet fronts: dig in, train, patrol, rest, raid", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
         }
         add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None, fleet_ = -1, seaTop_ = 0; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }
     if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
     if (aloft_) {

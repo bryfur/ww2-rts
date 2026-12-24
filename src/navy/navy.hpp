@@ -99,10 +99,41 @@ struct Squadron {
     int16_t knots = 0;                                          // in the hour laid out
     int32_t war = -1;                                           // hour its country went to war, as it was told
     int32_t seen = -1;                                          // hour an enemy last saw it, and it knows that he did
+    int16_t fleet = -1;                                         // Navy::fleets; -1: with nobody but its own staff. Saved with the fleets, not here
     bool sea() const { return port < 0 && station < 0; }
 };
 enum class Why : int16_t { None, Peace, Plan, Land, Enemy, Mines, Trade, Home, Fuel, Harm, BaseLost, TooStrong, Player, kWhys };
 const char* words(Why w);
+
+// ---- Fleets: src/navy/fleets.cpp, docs/sea-and-air.md ---------------------------------------------------------------
+// A stretch of sea: all that lies within `reach` of a line; of a single point it is a circle. Nothing here knows a sea by its name: names come from data/navy/areas.tsv.
+struct Waters {
+    std::vector<Point> line;
+    int32_t reach = 0;                                          // metres; 0: none
+    std::string name;                                           // "the German Bight", or empty for one that was painted
+    double off(Point p) const;                                  // metres from the line
+    bool has(Point p, double more = 0) const { return reach > 0 && off(p) <= reach + more; }
+    Point middle() const;
+    explicit operator bool() const { return reach > 0 && !line.empty(); }
+    bool operator==(const Waters&) const = default;
+};
+// What a fleet is charged with. None: its staff does as it sees fit, by all the rules of staff.cpp.
+enum class Charge : uint8_t { None, Battle, Convoys, Hunters, Blockade, Raid, Lay, Sweep, Landing, Threat, kCharges };
+const char* words(Charge c);                                    // "Guard convoys"
+enum class Risk : uint8_t { Careful, Usual, Any, kRisks };      // what odds it asks for, what harm it bears, how many rest in port
+struct Standing { Charge what = Charge::None; Risk risk = Risk::Usual; Waters where; bool operator==(const Standing&) const = default; };
+struct Fleet {
+    std::string name, admiral;
+    uint8_t nation = 0;
+    int32_t base = -1;                                          // a port
+    Standing order;
+    bool held = false;                                          // the player's: no staff changes its order
+    bool own = false;                                           // raised by him
+    int32_t since = -1;                                         // the hour of that order
+    int16_t theatre = -1;                                       // of a country led by the computer: which theatre of its book it serves, by Theatre::id
+    // What came of it since then. missed: merchant ships of ours lost out of convoys it was to guard; stopped: ships turned back or taken by a blockade.
+    struct Count { int32_t merchants = 0, tons = 0, warships = 0, lost = 0, dead = 0, convoys = 0, missed = 0, mines = 0, swept = 0, stopped = 0; bool operator==(const Count&) const = default; } count;
+};
 
 struct Berth { Point at; float heading = 0; int length = 0; int8_t side = 0; std::string keeps; };         // the ship's middle; radians from east. side: 0 anchor or buoy, 1 the quay is on her left, -1 on her right. keeps: for that ship
 struct Port {
@@ -173,7 +204,7 @@ const char* words(Cause c);
 
 // ---- What the war on land says ----------------------------------------------------------------------------------
 struct Need { uint8_t nation; Point at; int32_t worth; };       // the land war would like shells there: enemies it knows, by its own front
-struct Planes { int32_t group; uint8_t nation; Point at; int32_t reach; int16_t planes, quality; bool dive, torpedo; };       // aircraft that may fly against ships in this hour; reach: kilometres
+struct Planes { int32_t group; uint8_t nation; Point at; int32_t reach; int16_t planes, quality; bool dive, torpedo; Point about{}; int32_t within = 0; bool night = false; };       // about, within: ordered against harbours and ships there, metres; 0: wherever it finds some. aircraft that may fly against ships in this hour; reach: kilometres
 class Shore {
 public:
     virtual ~Shore() = default;
@@ -208,6 +239,7 @@ public:
 // ---- Trade: src/navy/trade.cpp -----------------------------------------------------------------------------------
 struct Route {                                                  // data/oob/sea_routes.tsv; its way from lanes.tsv
     std::string id, cargo, names[2];                            // names: of its ends
+    int64_t year = 0;                                           // tonnes of cargo a year, as its file has it
     enum Kind : uint8_t { Bulk, Trade, Ocean, Convoy, Coast, Ferry, Supply } kind = Trade;
     std::vector<Point> way;
     std::vector<double> along;                                  // metres at each point
@@ -301,6 +333,13 @@ struct Book {                                                   // never changes
     std::array<uint8_t, kNations> power{};                      // [country]: whose fleet uses its harbours: Britain's at Gibraltar, Malta and Alexandria
     std::vector<std::array<int16_t, size_t(Conduct::kConduct)>> conduct;        // [nation]: days; -1: never; of Magnetic a share in per cent
     int port(const std::string& name) const;
+    std::vector<Waters> seas;                                   // data/navy/areas.tsv, as far as this map has them
+    struct Muster { uint8_t nation = 0; std::string name, admiral; int32_t base = -1; std::vector<std::pair<std::string, std::string>> takes; };       // data/navy/fleets.tsv, for the day of the start: "port", "Scapa Flow"
+    std::vector<Muster> musters;
+    struct Yard { uint8_t nation; int year, tons; };            // data/navy/building.tsv: merchant ships launched in a year, gross register tons
+    std::vector<Yard> yards;
+    int64_t built(uint8_t nation, int day) const;               // tons on that day, thousandths
+    int sea(Point p) const;                                     // the named stretch a place belongs to, or -1
 };
 
 struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = false; };        // map metres; radians from east; metres a second
@@ -357,6 +396,42 @@ public:
     Reply consider(int squadron, const Task& t, const Shore& s) const;
     Reply order(int squadron, const Task& t, const Shore& s);
     void release(int squadron);
+    // ---- Fleets: fleets.cpp. What an order would mean, in numbers; nothing is done.
+    std::vector<Fleet> fleets;
+    struct Estimate {
+        bool ok = false;
+        std::string no;                                         // why not
+        int fit = 0, all = 0, squadrons = 0, other = 0;         // its ships that can do that, all of its ships; other: squadrons that are no use for it and stay with their staff
+        int hours = 0, trips = 0;                               // until the first of them are there; hours they can stay before they need their harbour
+        int ships = 0;                                          // merchant ships a month that pass there: ours for those who guard them, else the enemy's
+        int boats = 0, fields = 0;                              // enemy submarines reported there within five days; minefields of his that are known
+        double ours = 0, theirs = 0;                            // strength of those that go; of his ships known to be at home in that basin or seen there
+        std::vector<Point> way;                                 // from its base
+    };
+    Estimate consider(int fleet, const Standing& o, const Shore& s) const;
+    bool suits(const Squadron& q, Charge c) const;
+    void assign(int fleet, const Standing& o, bool his);        // his: the player's; without it the order of a staff of the computer, which it may change every day
+    void leave(int fleet);                                      // its staff leads it again
+    int raise(uint8_t nation, const std::string& name, int base);               // a new, empty fleet
+    void hand(int squadron, int fleet, bool home);              // to another fleet; home: and to its base
+    int detach(const std::vector<int>& ships);                  // single ships in harbour become a squadron of their own; -1: they do not lie together
+    bool commanded() const;                                     // somebody has a fleet in hand, or has made one: then fleets are part of what is saved
+    void muster();                                              // who belongs to whom, by the table; those in `fleets` already stay
+    template <class A> void visitFleets(A& a);
+    bool soundFleets() const;
+    struct Men { int aboard = 0, dead = 0; };
+    Men men(int ship) const;                                    // of one that is lost: how many were on board, and how many went down with her. Follows from how she was lost
+    int ending(int ship) const { for (auto& [i, a] : after_) if (i == ship) return a.endSecond; return ships[size_t(ship)].endSecond; }        // the second of its hour in which it is lost
+    int crew(const Loss& l) const;                              // dead of a merchant ship
+    struct Advice { int fleet = -1; Standing order; int ships = 0, boats = 0, guards = 0, fields = 0; };
+    std::vector<Advice> counsel(uint8_t nation, const Shore& s) const;          // what is worth doing, the most pressing first
+    int trade(const Waters& w, uint8_t nation, bool his, const Shore& s) const; // merchant ships a month that pass there: of that country and its friends, or of its enemies
+    // A fight that goes on in the hour laid out: from this second on that squadron goes on, or breaks off, whatever its captain thinks. The rest of the hour is laid out anew; what has been seen stays.
+    // Holds for three hours.
+    bool decide(int squadron, int second, bool away, const Shore& s);
+    struct Verdict { int32_t squadron, hour, second; bool away; };
+    std::vector<Verdict> verdicts;
+
     // Troops by sea. ships and tons it takes; sails, lands: hours from now, when the troops stand at the quay already; most: so many like it can go at one time.
     struct Passage_ { bool ok = false; std::string no; int ships = 0, tons = 0, sails = 0, lands = 0, most = 0, risk = 0, men = 0; int from = -1, to = -1; std::vector<Point> way; };
     // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
@@ -424,6 +499,20 @@ private:
     void staffs(const Shore& s);
     void think(const Shore& s, int q);
     void set(int q, const Task& t, Why w, int delay);
+    // fleets.cpp
+    bool serve(const Shore& s, int q, const Fleet& f, int hull, int engine, bool mined);        // what a squadron does for its fleet's order; false: it is no use for that, and goes by its staff
+    const Fleet* charged(const Squadron& q) const { return q.fleet >= 0 && size_t(q.fleet) < fleets.size() && fleets[size_t(q.fleet)].order.what != Charge::None ? &fleets[size_t(q.fleet)] : nullptr; }
+    struct Lane { Point at; int ships; };
+    std::vector<Lane> lanes(const Waters& w, uint8_t nation, bool his, const Shore& s) const;
+    Point post(const Waters& w, const std::vector<Lane>& on, int who, int every) const;         // a place there for that squadron, another one every so many hours
+    double grip(const Route& r, uint8_t nation, const Shore& s, int* fleet) const;             // of a blockade ordered to a fleet: the share of a route's ships it stops
+    void cruise(const Shore& s);                                // warships that look for merchants
+    void tally();                                               // when an hour is booked: what it brought to each fleet
+    std::shared_ptr<Navy> was_;                                 // as it was before this hour was laid out, if ours are at sea in a war: for decide()
+    int wasFor_ = -1;
+    bool anew_ = false;
+    std::shared_ptr<Navy> light();
+    template <class F> void both(F f) { f(*this); if (was_ && wasFor_ == hour) { was_ = std::make_shared<Navy>(*was_), f(*was_); } }        // an order given in the middle of an hour counts also for the hour laid out anew
     // fight.cpp
     void meetings(const Shore& s);
     void bombard(const Shore& s);
@@ -474,6 +563,7 @@ private:
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
     mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
     mutable int clearHour_ = -1;
+    std::array<uint64_t, kNations> friends_{};                  // as Shore has them; the same
     std::array<uint64_t, kNations> foes_{};                     // who is at war with whom in this hour; not saved, worked out when trade() begins
     mutable std::map<std::tuple<int, int, uint64_t>, double> far_;      // farther(): what was worked out already; it depends on the map alone
     double overland(const Shore& s, uint8_t nation, Point a, Point b) const;     // metres of the straight line over land of enemies and neutrals
@@ -488,6 +578,19 @@ private:
 };
 
 // Files and folders of data/: load.cpp. day: the first of this war, by src/calendar.hpp; ships that come later join on theirs. Nations by the map's ids.
+// The part of a saved war that is about fleets: only there if Navy::commanded(). The archive is the campaign's.
+template <class A> void Navy::visitFleets(A& a) {
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    a.list(fleets, [&](Fleet& f) {
+        a.text(f.name), a.text(f.admiral), all(f.nation, f.base, f.held, f.own, f.since, f.theatre, f.order.what, f.order.risk, f.order.where.reach), a.text(f.order.where.name);
+        a.list(f.order.where.line, [&](Point& p) { all(p.x, p.y); });
+        auto& n = f.count;
+        all(n.merchants, n.tons, n.warships, n.lost, n.dead, n.convoys, n.missed, n.mines, n.swept, n.stopped);
+    });
+    for (auto& q : squadrons) a.number(q.fleet);
+    a.list(verdicts, [&](Verdict& v) { all(v.squadron, v.hour, v.second, v.away); });
+}
+
 struct Files { std::string navy, oob, units; };
 bool read(const Files& f, map::World& world, int day, Navy& out, std::string& error, std::vector<std::string>& notes);
 Files findFiles();

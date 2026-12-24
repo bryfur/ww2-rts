@@ -85,7 +85,7 @@ private:
         for (int k = 0; k < int(n.squadrons.size()); ++k) {
             const Squadron& q = n.squadrons[size_t(k)];
             if (q.ships.empty() || q.station >= 0) continue;
-            const bool friends = g.everything || g.war->friends(g.nation, q.nation), calm = !g.war->war(q.nation);
+            const bool friends = g.everything || g.war->friends(g.nation, q.nation), calm = !g.war->war(q.nation) && !(g.seaOpen && q.nation == g.nation);
             Sight f;
             Pose p;
             if (friends) p = n.lead(k, t), f.kind = uint8_t(q.kind), f.ships = uint8_t(n.fit(q)), f.hour = n.hour;
@@ -98,7 +98,7 @@ private:
             if (!f.ships) continue;
             const Kind kind = Kind(f.kind);
             // Boats and single submarines only when one looks near; what belongs to a country at peace not from far away.
-            const bool small = kind >= Kind::FastBoat && kind != Kind::CoastShip, chosen = k == g.squadron;
+            const bool small = kind >= Kind::FastBoat && kind != Kind::CoastShip, chosen = k == g.squadron || (g.fleet >= 0 && q.fleet == g.fleet);
             float a = chosen ? 1 : calm ? 1 - ramp(180e3f, 260e3f, dist) : small ? 1 - ramp(330e3f, 430e3f, dist) : kind == Kind::Submarine || kind == Kind::TorpedoBoat ? 1 - ramp(700e3f, 900e3f, dist) : 1 - ramp(3.6e6f, 4.4e6f, dist);
             a *= std::max(near, 0.0f);
             if (a < 0.02f || std::fabs(p.x - v.camera.x) > dist * 4 + 60e3 || std::fabs(p.y - v.camera.y) > dist * 4 + 60e3) continue;
@@ -132,7 +132,7 @@ private:
         if (g.squadron >= 0) course(v, g, n);
         for (size_t i = shown.size(); i-- > 0;) {               // the greatest on top
             const Piece& p = shown[i];
-            card(v, g, p.x, p.y, foot[i], size, p.kind, p.nation, p.alpha * (p.calm ? 0.75f : 1), p.moving && p.who.size() == 1, p.way, p.vague, std::find(p.who.begin(), p.who.end(), g.squadron) != p.who.end(), int(p.who.size()));
+            card(v, g, p.x, p.y, foot[i], size, p.kind, p.nation, p.alpha * (p.calm ? 0.75f : 1), p.moving && p.who.size() == 1, p.way, p.vague, std::any_of(p.who.begin(), p.who.end(), [&](int k) { return k == g.squadron || (g.fleet >= 0 && n.squadrons[size_t(k)].fleet == g.fleet); }), int(p.who.size()));
             std::string name;
             if (p.port && p.who.size() > 1) { const Squadron& q = n.squadrons[size_t(p.who[0])]; name = q.port >= 0 ? n.book->ports[size_t(q.port)].name : ""; }
             else if (dist < 900e3f || p.kind <= Kind::Cruiser) name = seaPaper(g, p.who[0]).title;

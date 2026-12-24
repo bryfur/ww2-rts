@@ -102,6 +102,13 @@ template <class F> void Campaign::ashore(F f) {
         const int spare = w.sortie == Sortie::Rest ? w.ready : w.ready / 2;
         if (spare >= 4) v.planes.push_back({int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.role == Role::Bomber ? w.reach * 2 : w.reach, int16_t(spare), w.quality, w.role == Role::Dive, false});
     }
+    // Those that are ordered against harbours and ships in a stretch of land or sea: with all they do not keep back, by day or by night.
+    for (size_t i = 0; i < wings.size(); ++i) if (const Wing& w = wings[i]; w.sortie == Sortie::Ports && (w.role == Role::Dive || w.role == Role::Bomber) && v.foes[w.nation] && w.ready >= 4) if (const AirHq* told = airOrder(w); told && told->order.what == Sortie::Ports && told->order.cell >= 0) {
+        const int16_t go = int16_t(w.ready * (100 - told->order.keep) / 100);
+        navy::Planes p{int32_t(i), w.nation, {int32_t(ground->mapX(w.cell)), int32_t(ground->mapY(w.cell))}, w.role == Role::Bomber ? w.reach * 2 : w.reach, go, w.quality, w.role == Role::Dive, false};
+        p.about = {int32_t(ground->mapX(told->order.cell)), int32_t(ground->mapY(told->order.cell))}, p.within = std::max<int>(60, told->order.reach) * 1000, p.night = told->order.night;
+        v.planes.push_back(p);
+    }
     if (hour % 24 == 6 || hour == start) {
         v.weighed = true;
         for (int n : at_war_) for (int o : at_war_) if (enemies(uint8_t(n), uint8_t(o)) && spares(uint8_t(n), uint8_t(o))) v.shy[size_t(n)] |= 1ull << o;
@@ -123,6 +130,39 @@ navy::Navy::Reply Campaign::orderSea(int k, const navy::Task& t) {
     navy::Navy::Reply r;
     if (sea && k >= 0 && size_t(k) < sea.squadrons.size() && sea.squadrons[size_t(k)].nation == player) ashore([&](navy::Shore& v) { r = sea.order(k, t, v); });
     return r;
+}
+// Fleets, src/navy/fleets.cpp. The player's own only; a staff of the computer gives its fleets their tasks with chargeFleet().
+navy::Navy::Estimate Campaign::considerFleet(int f, const navy::Standing& o) const {
+    navy::Navy::Estimate e;
+    if (sea) const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { e = sea.consider(f, o, v); });
+    return e;
+}
+navy::Navy::Estimate Campaign::orderFleet(int f, const navy::Standing& o) {
+    navy::Navy::Estimate e = considerFleet(f, o);
+    if (!sea || f < 0 || size_t(f) >= sea.fleets.size() || sea.fleets[size_t(f)].nation != player) e.ok = false;
+    if (e.ok) sea.assign(f, o, true);
+    return e;
+}
+bool Campaign::chargeFleet(int f, const navy::Standing& o) {
+    if (!sea || f < 0 || size_t(f) >= sea.fleets.size() || sea.fleets[size_t(f)].held || sea.fleets[size_t(f)].nation == player) return false;
+    if (o.what == navy::Charge::None) return sea.leave(f), true;
+    if (!considerFleet(f, o).ok) return false;
+    return sea.assign(f, o, false), true;
+}
+std::vector<navy::Navy::Advice> Campaign::adviceAtSea(uint8_t nation) const {
+    std::vector<navy::Navy::Advice> a;
+    if (sea) const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { a = sea.counsel(nation, v); });
+    return a;
+}
+int Campaign::tradeAt(const navy::Waters& w, uint8_t nation, bool his) const {
+    int n = 0;
+    if (sea) const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { n = sea.trade(w, nation, his, v); });
+    return n;
+}
+bool Campaign::decideSea(int k, int second, bool away) {
+    bool ok = false;
+    if (sea && k >= 0 && size_t(k) < sea.squadrons.size() && sea.squadrons[size_t(k)].nation == player) ashore([&](navy::Shore& v) { ok = sea.decide(k, second, away, v); });
+    return ok;
 }
 void Campaign::releaseSea(int k) { if (sea && k >= 0 && size_t(k) < sea.squadrons.size()) sea.release(k); }
 

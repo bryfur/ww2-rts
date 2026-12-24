@@ -349,8 +349,22 @@ struct Sighting {                                               // everything an
 // ---- In the air -----------------------------------------------------------------------------------------------
 constexpr int kZone = 4;                                        // squares a side: 32 km
 enum class Role : uint8_t { Fighter, Bomber, Dive, Recon, Transport };        // the economy counts the first four
-enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout, Rails, Airfields, Supply };
-struct AirOrder { Sortie what = Sortie::Rest; int hq = -1, cell = -1; };     // for the troops of a corps, army or army group, or at a place. Rest: none of it flies
+// The last three only by an order: harbours and ships (the navy's rules: sea.cpp), works, and the sky over one's own country.
+enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout, Rails, Airfields, Supply, Ports, Works, Home, kSorties };
+struct AirOrder {                                               // for the troops of a corps, army or army group, or at a place. Rest: none of it flies
+    Sortie what = Sortie::Rest;
+    int hq = -1, cell = -1;
+    int16_t reach = 0, keep = 0;                                // kilometres about `cell`: all that lies there; per cent of what is fit to fly that stays on its fields
+    bool night = false, alone = false;                          // by night; alone: its fighters do not go with its bombers but stay over their own fields
+};
+// A raid on works, kept with what it did and what is known of it. Whoever flew it.
+struct Strike {
+    int32_t hour = 0, cell = -1, tons = 0;
+    uint8_t by = 0, on = 0;
+    bool night = false;
+    int16_t planes = 0, lost = 0, dead = 0;                     // dead: people of the town
+    int16_t harm = 0, claimed = 0, seen = -1;                   // thousandths of the works there out of action: in truth, as the crews reported, and as photographs show; -1: none yet
+};
 struct AirHq {                                                  // an air fleet, division, brigade or district: data/oob/air_units.tsv
     std::string id, name, commander;
     uint8_t nation = 0;
@@ -599,6 +613,12 @@ public:
     // An air command: from the next morning on all it has does this. Fighters protect whatever the others are told to do.
     Answer fly(int airHq, const AirOrder& o);
     void releaseAir(int airHq);
+    bool chargeAir(int airHq, const AirOrder& o);               // the same by a staff of the computer, for its own; Rest with no place: its groups choose by themselves again
+    int raiseAir(uint8_t nation, const std::string& name);      // a new command under the country's highest; -1: it has no air force
+    void handWing(int wing, int airHq);                         // to another command of its country
+    std::vector<Strike> bombings;                                // of all sides, in order
+    double load(const Wing& w) const;                           // tonnes of bombs each of its aircraft carries
+    bool aired() const;                                         // there is something of all this to be saved
     std::pair<int, int> reach(int airHq, const AirOrder& o) const;              // how many of its aircraft that are fit to fly could go there from their fields, and how many are fit
     std::vector<int> aims(const AirOrder& o) const;             // the zones it speaks of
     const AirHq* airOrder(const Wing& w) const;                 // the order it is under, null: its staffs choose
@@ -620,6 +640,12 @@ public:
     std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv
     Country* books(uint8_t nation) { if (home && home.nation == nation) return &home; for (auto& k : lands) if (k.nation == nation) return &k; return nullptr; }
     const Country* books(uint8_t nation) const { return const_cast<Campaign*>(this)->books(nation); }
+    // Fleets: src/navy/fleets.cpp. orderFleet() is the player's, chargeFleet() what a staff of the computer does with one of its own, as often as it likes: a fleet whose task stays the same notices nothing.
+    navy::Navy::Estimate considerFleet(int fleet, const navy::Standing& o) const, orderFleet(int fleet, const navy::Standing& o);
+    bool chargeFleet(int fleet, const navy::Standing& o);
+    std::vector<navy::Navy::Advice> adviceAtSea(uint8_t nation) const;          // what is worth doing with fleets that have no order
+    int tradeAt(const navy::Waters& w, uint8_t nation, bool his) const;        // merchant ships a month that pass there
+    bool decideSea(int squadron, int second, bool away);        // in a fight that goes on: Navy::decide()
     navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
     // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
     // many hours after that (counted below zero) nobody takes it by standing beside it.
@@ -1297,6 +1323,8 @@ private:
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
     double flight(const Wing& w, int zone) const;
+    void strike(int wing, const AirOrder& o, float through);    // a raid on works in its zone
+    void photographs();                                         // what reconnaissance finds of the raids of the last days
     bool spares(uint8_t a, uint8_t b) const;
     void bases();
 

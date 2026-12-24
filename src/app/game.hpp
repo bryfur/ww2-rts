@@ -265,6 +265,8 @@ public:
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
     std::vector<Vessel> vessels;                                // near the camera, and only those the player's side knows of
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
+    bool seaOpen = false;                                       // the page of the navy lies there: his ships are shown in peace too, and from farther away
+    int fleet = -1;                                             // the fleet in hand: navy::Navy::fleets
     struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
     std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
     std::vector<std::pair<int, int>> elsewhere;                 // Campaign::wings on the airfields near by, and how many of its aircraft are not shown there for want of room

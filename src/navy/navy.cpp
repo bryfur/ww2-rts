@@ -548,7 +548,7 @@ void Navy::begin(const Shore& s) {
         if (a.squadron < 0 || squadrons[size_t(a.squadron)].port >= 0) moor(int(i), a.home);
     }
     for (auto& q : squadrons) if (q.sea() && !q.path.empty()) if (q.task.port < 0) q.task.until = 0;
-    look(s);
+    look(s), muster();
 }
 
 void Navy::join(const Shore& s) {
@@ -571,6 +571,7 @@ void Navy::join(const Shore& s) {
             squadrons.push_back(std::move(q)), to = int(squadrons.size()) - 1;
         }
         squadrons[size_t(to)].ships.push_back(int32_t(i)), a.squadron = to;
+        if (squadrons[size_t(to)].fleet < 0) muster();
         const Point p = book->ports[size_t(a.home)].at;
         tell(0, p, a.nation, 0, a.kind <= Kind::Cruiser ? 1 : 0, a.name + (fresh ? " joins the fleet" : " has left the dockyard"), to, int(i), true);
     }
@@ -590,7 +591,12 @@ void Navy::join(const Shore& s) {
 
 void Navy::plan(const Shore& s) {
     if (!*this) return;
-    hour = s.hour, seed_ = s.seed;
+    if (!anew_) {                                               // what decide() goes back to; kept only while a warship of ours can meet somebody
+        was_.reset();
+        if (s.player && s.war(s.player) && std::any_of(squadrons.begin(), squadrons.end(), [&](const Squadron& q) { return q.nation == s.player && q.sea() && q.kind != Kind::Submarine && !q.ships.empty(); })) was_ = light();
+        wasFor_ = s.hour;
+    }
+    hour = s.hour, seed_ = s.seed, friends_ = s.friends;
     before = {std::move(salvoes), std::move(blows)};
     salvoes.clear(), blows.clear(), clashes.clear(), falls.clear(), coming.clear(), after_.clear(), works_.clear(), shot.clear();
     join(s);
@@ -639,6 +645,7 @@ void Navy::plan(const Shore& s) {
 
 void Navy::settle(const Shore& s) {
     if (!*this) return;
+    tally();
     for (auto& [i, a] : after_) { const int16_t berth = ships[size_t(i)].berth, home = ships[size_t(i)].home; ships[size_t(i)] = a, ships[size_t(i)].berth = berth, ships[size_t(i)].home = home; }
     for (auto& [i, b] : works_) { Battery& o = batteries[size_t(i)]; b.pits = o.pits, b.facing = o.facing, o = b; }       // which are not in a save
     if (hour % 24 == 0) std::erase_if(mines, [](const Mines& m) { return m.left <= 0; });
@@ -673,6 +680,7 @@ void Navy::settle(const Shore& s) {
                 uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends
                 for (int o = 1; o < kNations; ++o) if (!s.enemies(q.nation, uint8_t(o))) told |= 1ull << o;
                 mines.push_back({q.nation, q.task.at, to, (q.kind == Kind::Submarine || q.kind == Kind::Destroyer) && chance(int(k), 11) * 100 < book->conduct[q.nation][size_t(Conduct::Magnetic)], int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
+                if (charged(q)) fleets[size_t(q.fleet)].count.mines += n;
                 coming.push_back({hour, 3000, q.task.at, q.nation, 0, 1, true, int32_t(k), -1, q.name + ": " + std::to_string(n) + " mines laid " + this->place(q.task.at)});
             }
             q.task = {}, q.why = int16_t(Why::Home), sail(s, int(k));
@@ -857,9 +865,8 @@ Navy::Reply Navy::consider(int k, const Task& t, const Shore& s) const {
 Navy::Reply Navy::order(int k, const Task& t, const Shore& s) {
     Reply r = consider(k, t, s);
     if (!r.ok) return r;
-    Squadron& q = squadrons[size_t(k)];
-    q.held = true, q.next = t, q.nextIn = int16_t(r.arrives), q.why = int16_t(Why::Player), q.rest = std::min(q.rest, hour + r.arrives);
+    both([&](Navy& n) { Squadron& q = n.squadrons[size_t(k)]; q.held = true, q.next = t, q.nextIn = int16_t(r.arrives), q.why = int16_t(Why::Player), q.rest = std::min(q.rest, n.hour + r.arrives); });
     return r;
 }
-void Navy::release(int k) { squadrons[size_t(k)].held = false, squadrons[size_t(k)].nextIn = -1, squadrons[size_t(k)].why = int16_t(Why::None); }
+void Navy::release(int k) { both([&](Navy& n) { n.squadrons[size_t(k)].held = false, n.squadrons[size_t(k)].nextIn = -1, n.squadrons[size_t(k)].why = int16_t(Why::None); }); }
 }  // namespace navy

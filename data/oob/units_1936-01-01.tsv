@@ -41,7 +41,7 @@ ger_c8	ger_g1	Germany	corps		VIII Corps, Corps District VIII	Ewald von Kleist	51
 ger_d8	ger_c8	Germany	division	German infantry division, 1936	8th Infantry Division	Rudolf Koch-Erpach	50.671	17.926	85	1936-01-01	ldw,dewiki	high
 ger_d18	ger_c8	Germany	division	German infantry division, 1936	18th Infantry Division	Hermann Hoth	51.210	16.162	68	1936-01-01	ldw,dewiki	high
 ger_k_s	ger_c8	Germany	brigade	German cavalry brigade, 1936	8th and 10th Cavalry Regiments		50.861	17.467	70	1936-01-01	dewiki,ours	medium
-ger_c9	ger_g2	Germany	corps		IX Corps, Corps District IX		51.317	9.500			ldw,dewiki	medium
+ger_c9	ger_g2	Germany	corps		IX Corps, Corps District IX	Friedrich Dollmann	51.317	9.500			ldw,dewiki	medium
 ger_d9	ger_c9	Germany	division	German infantry division, 1936	9th Infantry Division	Erich Lüdke	50.587	8.676	66	1936-01-01	ldw,dewiki	high
 ger_d19	ger_c9	Germany	division	German infantry division, 1936	19th Infantry Division	Konrad von Goßler	52.371	9.733	66	1936-01-01	ldw,dewiki	high
 ger_c10	ger_g1	Germany	corps		X Corps, Corps District X	Wilhelm Knochenhauer	53.551	9.993			ldw,dewiki	high

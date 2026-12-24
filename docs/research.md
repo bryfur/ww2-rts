@@ -53,7 +53,7 @@ the record tells it (`data/nation/facts.tsv`, November 1942, February and Septem
 
 **Sizes that are ours**: teams, stages, paces, risks, all effects and how fast a model spreads. Dates, names and makers are from the sources.
 
-**How sure the tables are.** `history.tsv` has 274 rows. `confidence` is medium (77 rows) where the year of its beginning or its end stands in the opening of the encyclopaedia's article as it was read on 24 December 2026. In the other 197 both days are from memory and still to be checked against the article named beside them. The months are ours nearly everywhere.
+**How sure the tables are.** `history.tsv` has 274 rows. `confidence` is medium (240 rows) where a second reader held at least one of the two days against the encyclopaedia's article named beside it, on 24 December 2026; 14 days were put right then (`6 pounder`, `PPSh`, `T-34`, `Sd.Kfz. 251` and others). In the other 34 both days are from memory. The months are ours nearly everywhere.
 Plate, guns and speeds are those of `data/oob/vehicles.tsv` and `weapons.tsv` where these have the model; the others, and most numbers in `tells`, are from memory and rounded.
 
 **Known faults**

@@ -1,7 +1,7 @@
 # What a ship of each class can do. class as in data/oob/ships.tsv, submarines.tsv and small_craft.tsv; where those give none, the ship's name. nation *: any. The first row that fits counts; the last rows, by kind, are for whatever has none.
 # length, beam, draught: metres. knots; range: sea miles at `cruise` knots. belt, deck: armour, millimetres. main, second: number x calibre in mm, /range in metres where it is not the usual of that calibre.
 # flak: barrels, a 37 or 40 mm counting one, 20 mm a half, 75 to 127 mm three. tubes: torpedo tubes that fire; of a submarine: tubes, and torpedoes on board after the slash. mines, asw: how well it finds and hunts submarines, 0 to 5 (ours). men.
-# All from general histories, by memory of the usual handbooks (Conway, Gröner, Whitley), as in the summer of 1939; to be checked against them. asw is ours.
+# First from memory of the usual handbooks (Conway, Gröner, Whitley), as in the summer of 1939. On 24 December 2026 150 classes were held against the data boxes of their articles in the English Wikipedia: length, beam, draught, knots, armour, guns, tubes, men; where a range differs from there it is the handbook's, by memory. asw is ours.
 nation	class	length	beam	draught	knots	cruise	range	belt	deck	main	second	flak	tubes	mines	asw	men
 Germany	Scharnhorst	235	30	9.9	31	19	7100	350	50	9x283/40900	12x150	54	6	0	1	1840
 Germany	Bismarck	251	36	9.9	30	19	8500	320	95	8x380/36500	12x150	70	0	0	0	2065
@@ -10,22 +10,22 @@ Germany	Schleswig-Holstein	127.6	22.2	8.25	17	12	5900	240	40	4x280/25600	10x150/
 Germany	Schlesien	127.6	22.2	8.25	17	12	5900	240	40	4x280/25600	6x105	24	0	0	0	1197
 Germany	Deutschland	186	21.7	7.3	28	19	10000	80	40	6x283/36500	8x150	26	8	0	0	951
 Germany	Admiral Hipper	205	21.3	7.7	32	19	6800	80	30	8x203/33500		58	12	100	1	1600
-Germany	Königsberg	174	15.3	6.3	32	14	5700	50	40	9x150/25700		26	12	120	1	850
-Germany	Leipzig	177	16.3	5.7	32	14	5700	50	20	9x150/25700		26	12	120	1	850
+Germany	Königsberg	174	15.3	6.3	32	19	5700	50	40	9x150/25700		26	12	120	1	850
+Germany	Leipzig	177	16.3	5.7	32	10	3900	50	30	9x150/25700		26	12	120	1	850
 Germany	Emden	155	14.3	5.9	29	14	6700	50	40	8x150/17600		13	4	120	0	683
-Germany	Gazelle	105	12.2	5.4	16	10	3500	0	50	2x105		20	0	0	0	280
-Germany	Type 1934	119	11.3	4.2	36	19	1825	0	0	5x127		10	8	60	3	325
+Germany	Gazelle	105	12.2	5.4	16	10	3500	0	25	2x105		20	0	0	0	280
+Germany	Type 1934	119	11.3	4.2	36	19	1530	0	0	5x127		10	8	60	3	325
 Germany	Type 1934A	121	11.3	4.2	36	19	1825	0	0	5x127		10	8	60	3	325
 Germany	Type 1936	125	11.8	4.5	36	19	2050	0	0	5x127		11	8	60	3	323
-Germany	Type 1936A ("Narvik")	127	12	4.6	36	19	2240	0	0	5x150/21900		11	8	60	3	332
+Germany	Type 1936A ("Narvik")	127	12	4.6	36	19	2600	0	0	5x150/21900		11	8	60	3	332
 Germany	Braunschweig	127.7	22.2	8.1	16	10	5000	225	40			0	0	0	0	200
 Germany	Wittelsbach	126.8	22.8	8	13	10	5000	225	50			0	0	0	0	200
 United Kingdom	Queen Elizabeth	195	31.7	10	24	10	13500	330	100	8x381/29700	8x152	80	0	0	0	1200
-United Kingdom	Revenge	189	31.2	10	21	12	7000	330	50	8x381/26500	12x152	60	0	0	0	1150
+United Kingdom	Revenge	189	31.2	10	21	10	7000	330	50	8x381/26500	12x152	60	0	0	0	1150
 United Kingdom	Nelson	216	32.3	9.6	23	12	14500	356	159	9x406/36400	12x152	60	2	0	0	1314
 United Kingdom	King George V	227	31.4	10	28	10	15600	374	136	10x356/35300	16x133	90	0	0	0	1420
 United Kingdom	Admiral	262	31.7	9.8	30	14	7500	305	76	8x381/27600	10x140	66	4	0	0	1420
-United Kingdom	Renown	242	31.3	9.6	30	10	12000	229	102	6x381/27600	8x114	60	8	0	0	1200
+United Kingdom	Renown	242	31.3	9.6	30	10	12000	229	102	6x381/27600	20x114	60	8	0	0	1200
 United Kingdom	Iron Duke	190	27.4	9	18	10	7800	150	38	6x343	6x152	12	0	0	0	600
 United Kingdom	Ark Royal	244	28.9	8.7	31	20	7600	114	89	16x114		90	0	0	0	1600
 United Kingdom	Courageous	240	27.6	8.5	30	16	5900	75	25	16x120		60	0	0	0	1216
@@ -55,7 +55,7 @@ United Kingdom	C (Caroline)	136	12.6	4.9	20	10	4000	76	25			0	0	0	0	320
 United Kingdom	Adventure	158	18	5.8	27	12	4500	0	0	4x120		12	0	280	0	400
 United Kingdom	Abdiel	127	12.2	4.5	38	15	1000	0	0	6x102		14	0	156	2	242
 United Kingdom	Pegasus	112	15.5	4.6	11	8	3000	0	0	2x76		4	0	0	0	140
-United Kingdom	Albatross	135	18.6	5.2	21	10	4280	0	50	4x120		8	0	0	0	450
+United Kingdom	Albatross	135	18.6	5.2	21	10	4280	0	0	4x120		8	0	0	0	450
 United Kingdom	Tribal	115	11.1	3.9	36	15	5700	0	0	8x120		6	4	0	4	190
 United Kingdom	J	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
 United Kingdom	K	108.7	10.9	4.2	36	15	5500	0	0	6x120		6	10	0	4	183
@@ -101,7 +101,7 @@ France	La Galissonniere	179	17.5	5.35	31	12	7000	105	38	9x152/26500		28	4	0	0	54
 France	Jeanne d'Arc	170	17.5	6.3	25	11	5200	0	20	8x155/26100		16	2	0	0	505
 France	Pluton	152.5	15.6	5.2	30	14	4500	0	0	4x138		14	0	290	0	424
 France	Commandant Teste	167	27	6.9	20	10	6000	50	36	12x100		44	0	0	0	686
-France	Mogador	137.5	12.7	4.6	39	18	4000	0	0	8x138		6	10	0	2	264
+France	Mogador	137.5	12.7	4.6	39	18	4000	0	0	8x138		6	10	40	2	264
 France	Le Fantasque	132.4	12.4	4.5	40	15	4000	0	0	5x138		6	9	40	2	210
 France	Vauquelin	129.3	11.8	4.7	36	14	3400	0	0	5x138		5	7	40	2	230
 France	Aigle	128.5	11.8	4.7	36	14	3650	0	0	5x138		5	7	0	2	227

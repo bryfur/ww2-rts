@@ -168,6 +168,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     case Event::Sea: case Event::Raid: return e.weight >= (foe || c.friends(me, e.nation) ? 2 : 3) || (foe && !third);        // of strangers' ships only the great ones
     case Event::Note: return e.cell < 0 || foe;                 // word of a government, not of a bridge
     case Event::Lost: case Event::Interned: return foe || (e.weight && c.friends(me, e.nation));
+    case Event::Person: return foe || (e.weight > 1 && c.friends(me, e.nation));
     default: return foe;
     }
 }
@@ -254,6 +255,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.nation != me) return;
         n.weight = e.weight, told = e.weight >= 2;
         break;
+    case Event::Person: n.mark = foe ? 1 : e.nation == me ? 2 : 0, told = e.nation == me && e.weight >= 2; if (t.find(" takes command ") != std::string::npos || t.find(" promoted ") != std::string::npos || t.find(" now commands ") != std::string::npos) n.mark = 0; break;      // people.cpp: one of ours lost has a slip; what he has decided himself stands in the diary
     case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -708,6 +710,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
     if (abroad_.ally) abroadSheet(p, g);
+    if (person_.open) personSheet(p, g);
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
@@ -932,7 +935,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         }
     } else if (g.formations.size() == 1) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
-        foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.own && !foe ? c.hour < q.settled ? "formed by you; its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : "formed by you" : q.commander.empty() ? c.nations[q.nation].name : q.commander;
+        foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.own && !foe ? c.hour < q.settled ? "formed by you; its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : "formed by you" : !c.persons ? q.commander.empty() ? c.nations[q.nation].name : q.commander : c.hour < q.settled && !foe ? "its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : q.parent >= 0 && !foe ? "part of " + bare(c.hqs[size_t(q.parent)].name) : c.nations[q.nation].name;
         all = under(g, first - kStaff);
         words = p.wrap(foe ? say("We know of %zu of its divisions.", all.size()) : doing(g, first - kStaff), 13.5f, inner);
     } else {
@@ -953,9 +956,11 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const auto* open = one && !foe ? this->battle(g, first) : nullptr;
     const bool battle = open || (g.fights.empty() && (away || clash));
     const bool down = one && !foe && !battle && one->inField() && p.v.camera.dist > 15000;                    // every division can be looked at on the ground
-    const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
+    const int whose = !one && g.formations.size() == 1 ? first - kStaff : -1;
+    const float man = (one || whose >= 0) && plated(g, whose, one ? first : -1) ? 42 : 0;       // the plate of its commander: people.cpp
+    const float space = (p.v.h - army_.y1) / s - 24 - man - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     const Laid laid = lay(p, 3);
@@ -967,7 +972,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     p.title(tx, y0 + 27 * s, title, 23, foe ? kRed : kInk, r - tx - 14 * s), p.sign(tx, y0 + 41 * s, small, 12.5f, kFaint);
     if (held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     p.t.box(x, y0 + 49 * s, r, y0 + 49 * s + l, alpha(kInk, 0.6f));
-    float y = y0 + 66 * s;
+    if (man > 0) plate(p, g, {x, y0 + 56 * s, r, y0 + 91 * s}, whose, one ? first : -1);
+    float y = y0 + (66 + man) * s;
     for (auto& q : words) p.type(x, y, q, 13.5f, foe ? kInk : kBlue), y += 16 * s;
     y += 5 * s;
     if (!foe) {
@@ -1328,7 +1334,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];
-        if (k.key >= kStaff) a = c.hqs[size_t(k.key - kStaff)].name, b = c.hqs[size_t(k.key - kStaff)].commander;
+        if (k.key >= kStaff) { const int h = k.key - kStaff; a = c.hqs[size_t(h)].name, b = !c.persons ? c.hqs[size_t(h)].commander : c.believedLeader(h) >= 0 ? c.titled(c.believedLeader(h)) : c.vacant(h) && c.friends(g.nation, c.hqs[size_t(h)].nation) ? "no commander" : ""; }
         else {
             const Unit& u = c.units[size_t(k.units[0])];
             const Sighting* seen = c.friends(g.nation, u.nation) ? nullptr : sighted(k.units[0]);

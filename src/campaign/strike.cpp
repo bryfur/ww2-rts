@@ -451,10 +451,16 @@ void Campaign::question(int h) {
         if (!still) q.heard &= uint8_t(q.beside >= 0 ? ~2 : ~1), q.wants = Hq::Nothing, q.said.clear(), q.beside = -1, q.lapsed = hour;
         return;
     }
-    if (hour < q.began + 12 || (q.lapsed >= 0 && hour < q.lapsed + 24)) return;
+    // Who leads there: one who goes his own way acts and reports it, one who keeps to his orders asks sooner. people.cpp
+    const int will = persons ? dial(h, Dial::Obedience) : 0;
+    if (hour < q.began + (will > 0 ? 6 : 12) || (q.lapsed >= 0 && hour < q.lapsed + 24)) return;
     if (!(q.heard & 1)) if (const Open o = open(h); o.unit >= 0) {
         q.heard |= 1;
-        return come(h, Hq::Chance, q.name + ": the way ahead is open. We know of no enemy for " + std::to_string(o.far * 8) + " km ahead of " + units[size_t(o.unit)].name + ". " + (o.slow == 1 ? "The division on foot is " : "The divisions on foot are ") + std::to_string(int(o.km / 8 + 0.5) * 8) + " km behind, and it cannot go far without them.");
+        if (will < 0) {
+            say(Event::Person, q.nation, units[size_t(o.unit)].cell, 2, surname(leader(h)) + " has not waited for the infantry. We know of no enemy for " + std::to_string(o.far * 8) + " km ahead of " + units[size_t(o.unit)].name + ", and the fast divisions of " + q.name + " go on; those on foot are " + std::to_string(int(o.km / 8 + 0.5) * 8) + " km behind", true).hq = h;
+            return answer(h, After::Through);
+        }
+        return come(h, Hq::Chance, voice(h) + ": the way ahead is open. We know of no enemy for " + std::to_string(o.far * 8) + " km ahead of " + units[size_t(o.unit)].name + ". " + (o.slow == 1 ? "The division on foot is " : "The divisions on foot are ") + std::to_string(int(o.km / 8 + 0.5) * 8) + " km behind, and it cannot go far without them.");
     }
     if (!(q.heard & 2)) if (const int32_t c = bare(h); c >= 0) {
         q.beside = c;
@@ -462,7 +468,12 @@ void Campaign::question(int h) {
         q.heard |= 2;
         int foe = 0;
         for (auto& s : seen_[q.nation]) foe += ground->apart(s.first, c) <= 2;
-        return come(h, Hq::Pressed, q.name + ": its flank is open " + near_(place(c)) + ". We know of " + (foe == 1 ? "an enemy division" : std::to_string(foe) + " enemy divisions") + " there, and have next to nothing to stop " + (foe == 1 ? "it." : "them."));
+        if (will < 0) {                                         // by his own judgement: a bold one goes on
+            const bool on = dial(h, Dial::Risk) > 0;
+            say(Event::Person, q.nation, c, 2, surname(leader(h)) + (on ? " goes on although the flank of " + q.name + " is open " + near_(place(c)) + ". We know of " + (foe == 1 ? "an enemy division" : std::to_string(foe) + " enemy divisions") + " there" : " has turned " + units[size_t(coverer(h))].name + " aside to cover the open flank of " + q.name + " " + near_(place(c))), true).hq = h;
+            return answer(h, on ? After::Leave : After::Cover);
+        }
+        return come(h, Hq::Pressed, voice(h) + ": its flank is open " + near_(place(c)) + ". We know of " + (foe == 1 ? "an enemy division" : std::to_string(foe) + " enemy divisions") + " there, and have next to nothing to stop " + (foe == 1 ? "it." : "them."));
     }
 }
 // The nearest of those who go, not one who is fighting.
@@ -675,9 +686,16 @@ void Campaign::holds(Hq& q) {
     if (q.orderIn < 0) q.order = q.running;
 }
 
-void Campaign::pause(int h) {
-    if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].phase || hqs[size_t(h)].phase == Hq::Halted || hqs[size_t(h)].phase == Hq::Stands) return;
+bool Campaign::pause(int h) {
+    if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].phase || hqs[size_t(h)].phase == Hq::Halted || hqs[size_t(h)].phase == Hq::Stands) return true;
+    // One who goes his own way does not halt an attack that makes headway, once in each: a reconnaissance in force. Told again, he does.
+    if (Hq& q = hqs[size_t(h)]; persons && dial(h, Dial::Obedience) <= -2 && q.phase == Hq::Goes && !(q.heard & 4) && q.gain > 0 && hour < q.bestAt + 12) {
+        q.heard |= 4;
+        say(Event::Person, q.nation, q.cell, 2, surname(leader(h)) + " has not halted " + q.name + ". His foremost troops are on a reconnaissance in force, he reports. Told again, he will halt", true).hq = h;
+        return false;
+    }
     turn(h, Hq::Halted, Hq::Under);
+    return true;
 }
 // Start again: also when it has stopped by itself. Then the price is counted anew.
 void Campaign::resume(int h) {

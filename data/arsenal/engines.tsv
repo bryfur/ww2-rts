@@ -1,38 +1,38 @@
-# Engines for tanks: horsepower, kg with radiators and gears, and the month from which they can be had. From memory of the articles named, to be checked; weights are ours.
+# Engines for tanks: horsepower, kg with radiators and gears, and the month from which they can be had. Horsepower of those with medium held against the articles of the tanks they drove on 24 December 2026; the others are from memory. Weights are ours.
 nation	id	name	hp	kg	needs	from	source	confidence
-DE	nl38	Maybach NL 38	100	430			enwiki: Panzer I	low
-DE	hl62	Maybach HL 62	140	520			enwiki: Panzer II	low
+DE	nl38	Maybach NL 38	100	430			enwiki: Panzer I	medium
+DE	hl62	Maybach HL 62	140	520			enwiki: Panzer II	medium
 DE	nr	Praga NR	160	560		1941-06	enwiki: Hetzer	low
 DE	epa	Praga EPA	125	500			enwiki: Panzer 38(t)	low
-DE	hl108	Maybach HL 108	250	900			enwiki: Panzer III	low
-DE	hl120	Maybach HL 120	300	920		1938-06	enwiki: Panzer III	low
-DE	hl230	Maybach HL 230	700	1200		1942-06	enwiki: Maybach HL230	low
-FR	r447	Renault 447	82	400			enwiki: Renault R35	low
-FR	hk39	Hotchkiss 1939	120	480		1938-06	enwiki: Hotchkiss H35	low
-FR	so190	Somua V8	190	700			enwiki: SOMUA S35	low
+DE	hl108	Maybach HL 108	250	900			enwiki: Panzer III	medium
+DE	hl120	Maybach HL 120	300	920		1938-06	enwiki: Panzer III	medium
+DE	hl230	Maybach HL 230	700	1200		1942-06	enwiki: Maybach HL230	medium
+FR	r447	Renault 447	82	400			enwiki: Renault R35	medium
+FR	hk39	Hotchkiss 1939	120	480		1938-06	enwiki: Hotchkiss H35	medium
+FR	so190	Somua V8	190	700			enwiki: SOMUA S35	medium
 FR	so220	Somua V8, fuel injected	220	720		1939-09	enwiki: SOMUA S35	low
 FR	r307	Renault 307	300	1100		1937-01	enwiki: Char B1	low
 FR	asx	Renault V12	350	1050		1940-10	enwiki: Char G1	low
-GB	meadows	Meadows	88	350			enwiki: Light Tank Mk VI	low
-GB	aec	AEC diesel	135	560			enwiki: Valentine tank	low
-GB	gmc	GMC diesel	165	620		1941-06	enwiki: Valentine tank	low
-GB	leyland	Two Leyland diesels	190	1100			enwiki: Matilda II	low
-GB	liberty	Nuffield Liberty	340	560		1937-06	enwiki: Liberty L-12	low
-GB	bedford	Bedford Twin-Six	350	1100		1941-01	enwiki: Churchill tank	low
-GB	meteor	Rolls-Royce Meteor	600	770		1942-09	enwiki: Rolls-Royce Meteor	low
-SU	gaz90	T-26 engine	90	400			enwiki: T-26	low
+GB	meadows	Meadows	88	350			enwiki: Light Tank Mk VI	medium
+GB	aec	AEC diesel	135	560			enwiki: Valentine tank	medium
+GB	gmc	GMC diesel	165	620		1941-06	enwiki: Valentine tank	medium
+GB	leyland	Two Leyland diesels	190	1100			enwiki: Matilda II	medium
+GB	liberty	Nuffield Liberty	340	560		1937-06	enwiki: Liberty L-12	medium
+GB	bedford	Bedford Twin-Six	350	1100		1941-01	enwiki: Churchill tank	medium
+GB	meteor	Rolls-Royce Meteor	600	770		1942-09	enwiki: Rolls-Royce Meteor	medium
+SU	gaz90	T-26 engine	90	400			enwiki: T-26	medium
 SU	gaz203	Two GAZ engines	140	520		1942-01	enwiki: T-70	low
-SU	gaz202	GAZ-202	70	260		1940-06	enwiki: T-60 tank	low
-SU	m17	M-17	450	550			enwiki: BT-7	low
-SU	m17l	M-17L	500	560			enwiki: T-28	low
-SU	v2	V-2 diesel	500	750		1939-09	enwiki: Kharkiv model V-2	low
-SU	v2k	V-2K diesel	600	780		1940-01	enwiki: Kharkiv model V-2	low
-IT	cv3	Fiat CV 3	43	250			enwiki: L3/35	low
-IT	spa8	SPA 8 T	105	560		1938-06	enwiki: Fiat M11/39	low
-IT	spa40	SPA 8 TM 40	125	600		1939-10	enwiki: Fiat M13/40	low
+SU	gaz202	GAZ-202	70	260		1940-06	enwiki: T-60 tank	medium
+SU	m17	M-17	450	550			enwiki: BT-7	medium
+SU	m17l	M-17L	500	560			enwiki: T-28	medium
+SU	v2	V-2 diesel	500	750		1939-09	enwiki: Kharkiv model V-2	medium
+SU	v2k	V-2K diesel	600	780		1940-01	enwiki: Kharkiv model V-2	medium
+IT	cv3	Fiat CV 3	43	250			enwiki: L3/35	medium
+IT	spa8	SPA 8 T	105	560		1938-06	enwiki: Fiat M11/39	medium
+IT	spa40	SPA 8 TM 40	125	600		1939-10	enwiki: Fiat M13/40	medium
 IT	spa15	SPA 15 TM 41	145	620		1941-06	enwiki: Fiat M14/41	low
 IT	spa15m	SPA 15 TB	190	650		1942-09	enwiki: Fiat M15/42	low
-IT	spa342	SPA 342 diesel	330	1400		1942-06	enwiki: Carro Armato P 40	low
+IT	spa342	SPA 342 diesel	330	1400		1942-06	enwiki: Carro Armato P 40	medium
 ES	gazes	T-26 engine	90	400			enwiki: T-26	low
 ES	ford	Ford V8	85	330			enwiki: Verdeja	low
 ES	lincoln	Lincoln V12	120	440		1940-06	enwiki: Verdeja	low

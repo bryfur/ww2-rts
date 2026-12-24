@@ -180,6 +180,7 @@ void Campaign::step() {
     move();
     hold();
     if (waits) tally();
+    if (persons) careers();
     remember();
     spend();
     rest();
@@ -219,6 +220,7 @@ void Campaign::take(int c, uint8_t n) {
         e.other = o;
         stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);
     }
+    if (persons) credit(c, o, to);
     o = to;
     ++version;
 }

@@ -482,6 +482,13 @@ private:
     int stoodAt_ = -1, armyTop_ = 0, memberTop_ = 0;            // the first rows on the paper of the armies, and of the divisions of one
     int32_t stoodOf_ = -1;
 
+    // people.cpp: commanders. The plate on a card, a man's sheet, and who could take a post
+    struct { bool open = false, list = false; int man = -1, hq = -1, unit = -1, top = 0; bool back = false; } person_;      // list: the page of a post; back: his sheet was opened from there
+    int plateMan(const app::Game&, int hq, int unit) const, vacancy(const app::Game&) const;
+    bool plated(const app::Game&, int hq, int unit) const, personKey(int key);
+    void plate(Paint&, app::Game&, Rect, int hq, int unit), personOpen(app::Game&, int man, int hq, int unit), postOpen(app::Game&, int hq), personSheet(Paint&, app::Game&), postSheet(Paint&, app::Game&);
+    std::vector<std::string> deedsOf(const app::Game&, int man) const;
+
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
     std::string pointing_;                                      // what he has to point at a place for: a Could::id
@@ -1043,7 +1050,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || person_.open || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written

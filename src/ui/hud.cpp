@@ -138,7 +138,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     if (!b.word.empty()) p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
     if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // its staff has a proposal: propose.cpp
     else if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
-    if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
+    if (over(r) && !b.on) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
     if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
     if (b.live && works_.open && b.sign != Sign::Works && b.sign != Sign::Recruit && b.sign != Sign::Barrel && b.sign != Sign::Swap) click = [this, go = click] { works_.open = false, go(); };
@@ -161,6 +161,7 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
         all.push_back({"Quiet fronts", "hud:lull", "Quiet fronts: dig in, train, patrol, rest, raid", int(ask), lullLies(g), [this, &g] { lullOpen(g); }});
     }
     all.push_back({"Readiness", "hud:tonight", "If war came tonight: what each side could field (F8)", 0, tonight_, [this] { tonight_ = true; }});
+    if (c.persons) all.push_back({"Commanders", "army:commanders", "Who commands what, who is free, and what each has done", 0, false, [this, &g] { rollOpen(g); }});         // people.cpp
     const float s = p.s, w = (r.x1 - r.x0) / float(all.size());
     for (size_t i = 0; i < all.size(); ++i) {
         const Link& k = all[i];

@@ -587,6 +587,7 @@ private:
     std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
     float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price
     float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
+    std::string pictured(const app::Game&, const std::string& what, int kind = -1) const;             // which photograph that would be; empty: we have none
     bool portrait(Paint&, const app::Game&, Rect room, const std::string& what, int kind = -1);         // the photograph of a weapon or of what we live on, at the foot of the room; what: "arm-fr-" goes before it; kind: another of its sort will do
     void stepper(Paint&, app::Game&, float x, float my, const Lever&, bool small, const std::string& mark);           // my: its middle; mark: before the names for scripts
     static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
@@ -718,6 +719,9 @@ private:
     bool fleetPoint(app::Game&, float x, float y), signFleet(app::Game&), leaveFleet(app::Game&);
     void giveShips(app::Game&, int to);
     float layFleets(Paint&, app::Game&, float width, float most);               // the height it takes, in pixels
+    struct Figure { std::string number, what; bool bad = false; };
+    void figures(Paint&, Rect, const std::vector<Figure>&, std::function<void()> click, const std::string& name, const std::string& hint);         // the answer of a page, in two or three numbers
+    void photoItem(Paint&, app::Game&, float room, const std::string& what, int kind = -1);          // at the foot of the left paper, if there is that much room, pixels
     void drawFleetItems(Paint&, Rect), linkRow(Paint&, Rect, const std::string& text, std::function<void()> click, const std::string& name);
     void fleetSlip(Paint&, app::Game&), drawFleets(Paint&, app::Game&);
     void drawWaters(Paint&, const navy::Waters&, uint32_t ink, float strength, bool pencil, const std::string& name);
@@ -1192,6 +1196,7 @@ private:
     scenario::Result result_{};                                 // of the day at Mokra
     bool day_ = false, dayShown_ = false, crossed_ = false;
     Rect force_{}, unit_{}, diary_{}, slip_{};
+    float unitLeast_ = 0;                                       // the height the sheet of what is in hand needs without its list, last frame: the list of armies ends above it
     std::vector<Rect> taken_;                                   // by labels on the map
 };
 }  // namespace ui

@@ -115,6 +115,8 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Short: return side().purse <= 3;
     case Fact::Season: { const int m = calendar::dateOf(v.day).month; return m >= f.a && m <= f.b; }
     case Fact::From: return v.day >= f.a;
+    case Fact::Inside: for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && (data->rifts[i].of == f.a || data->rifted(i) == f.a)) return true; return false;
+    case Fact::Anew: return replaced_[f.a] >= 0 || std::any_of(data->done.begin(), data->done.end(), [&](auto& b) { return b.fact == "anew:" + data->powers[size_t(f.a)].id; });
     case Fact::Bread: return side().bread < f.b;                // of whoever keeps no books nobody knows it: a hundred
     case Fact::Trains: return side().trains < f.b;
     case Fact::Petrol: return side().petrol < f.b;
@@ -859,6 +861,7 @@ void States::effect(const Effect& e, int by) {
     case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
     case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
+    case E::Within: act(What::Order, by, -1, -1, e.value, "within:" + e.key); break;
     case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
     case E::Strength: act(What::Order, by, -1, -1, e.value, "strength"); break;
@@ -1097,6 +1100,7 @@ Sum States::endures(int p, int against) const {
     c.claimant = int8_t(against), c.opened = atWar_[p];
     const uint8_t alone[kPowers] = {};                          // only who fights is company now
     Sum s = sum(p, data->on(p), c, 2, alone, false);
+    if (data->rift(p, against)) s.trouble = 0;                  // the war it is in is this one
     s.alarm = s.deed = 0;                                       // that he cannot be trusted and has used force was a reason to take up arms; it is none for thinking that they still help
     return s;
 }
@@ -1324,7 +1328,12 @@ template <class A, int N, class T> void one(A& a, Set<N, T>& s, int old) {      
     if constexpr (A::reading) s = {}, s.word(0, w);
 }
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D is a state that has split
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D: some state has split, and its other half stands behind the powers of the tables; then it goes on like E
+template <class A> void rift_(A& a, Data::Rift& r) {
+    for (std::string* s : {&r.id, &r.name, &r.leader}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
+    auto over = uint8_t(r.over | r.won << 1);
+    one(a, r.of), one(a, r.since), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), one(a, r.ended), r.over = over & 1, r.won = over >> 1 & 1;
+}
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace
 // The rows of the tables are counted in a saved war, and the tables grow. So their names are saved with it: here, as numbers.
@@ -1414,8 +1423,15 @@ template <class A> void States::visit(A& a) {
 std::vector<uint8_t> States::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 8);
-    if (width() > 32) {
-        w.out.back() = 'E', w.version = 4, w.powers = width();
+    if (!data->rifts.empty()) {                                 // D: first who they are
+        w.out.back() = 'D';
+        auto n = uint32_t(data->rifts.size());
+        one(w, n);
+        for (auto r : data->rifts) rift_(w, r);
+    }
+    if (width() != 32) {
+        if (data->rifts.empty()) w.out.back() = 'E';
+        w.version = 4, w.powers = width();
         auto n = uint32_t(data->powers.size()), m = uint32_t(data->questions.size());
         one(w, n);
         for (auto& p : data->powers) { uint32_t x = nameOf(p.id); one(w, x); }
@@ -1428,11 +1444,17 @@ std::vector<uint8_t> States::save() const {
 }
 bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) {
     if (b.size() < 8 || std::memcmp(b.data(), kMagic, 7) || !d) return false;
+    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'D' || b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
+    if (!r.version) return false;
+    if (b[7] == 'D') {
+        uint32_t count = 0;
+        one(r, count);
+        if (count > uint32_t(kPowers)) return false;
+        for (; count; --count) { Data::Rift x; rift_(r, x); if (!r.ok || !(d = divided(*d, x))) return false; }
+    }
     States n;
     n.begin(d, 0, 1);
     const States fresh = n;
-    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
-    if (!r.version) return false;
     if (r.version >= 4) {                                       // powers and questions are counted all over a saved war: those of today must begin with those it had
         for (const bool who : {true, false}) {
             uint32_t count = 0;

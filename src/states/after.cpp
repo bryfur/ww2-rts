@@ -10,6 +10,7 @@ Data::Ending States::ending(int loser, int victor) const {
     using E = Data::Ending;
     E e;
     e.victor = victor, e.loser = loser;
+    if (const auto* r = data->rift(loser, victor)) { e.kind = E::Arms, e.price = r->price; return e; }          // both want the whole of it: there is nothing to sign
     if (!last_.ruled) {
         for (auto& r : data->endings) if ((r.victor < 0 || r.victor == victor) && (r.loser < 0 || r.loser == loser)) { if (r.kind == E::Title && crises_[size_t(r.question)].stage != Fighting) break; return r; }
         return e;
@@ -28,7 +29,7 @@ Data::Ending States::ending(int loser, int victor) const {
 }
 int States::endingOf(int loser, int victor) const {             // a row of terms.tsv of that kind: what is saved of it
     const Data::Ending e = ending(loser, victor);
-    if (!last_.ruled) { for (size_t k = 0; k < data->endings.size(); ++k) if (const auto& r = data->endings[k]; (r.victor < 0 || r.victor == victor) && (r.loser < 0 || r.loser == loser)) return r.kind == Data::Ending::Title && crises_[size_t(r.question)].stage != Fighting ? -1 : int(k); return -1; }
+    if (!last_.ruled && !data->rift(loser, victor)) { for (size_t k = 0; k < data->endings.size(); ++k) if (const auto& r = data->endings[k]; (r.victor < 0 || r.victor == victor) && (r.loser < 0 || r.loser == loser)) return r.kind == Data::Ending::Title && crises_[size_t(r.question)].stage != Fighting ? -1 : int(k); return -1; }
     for (size_t k = 0; k < data->endings.size(); ++k) if (data->endings[k].kind == e.kind) return int(k);
     return -1;
 }

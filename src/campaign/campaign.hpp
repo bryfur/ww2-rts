@@ -51,7 +51,10 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
     std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
     std::vector<uint16_t> mass;                                 // which squares of land hang together: an island is one of its own. Empty: everything does
-    bool byLand(int a, int b) const { return mass.empty() || mass[size_t(a)] == mass[size_t(b)]; }
+    // Europe, Asia and Africa are one land on this map, by the Caucasus, the Bosphorus and Suez: nobody marches from Spain to Morocco that way. 1: Europe, 2: Africa, 0: what lies between, from which one walks to both. Empty: a map without the south.
+    std::vector<uint8_t> part;
+    bool byLand(int a, int b) const { return mass.empty() || (mass[size_t(a)] == mass[size_t(b)] && (part.empty() || !part[size_t(a)] || !part[size_t(b)] || part[size_t(a)] == part[size_t(b)])); }
+    int piece(int c) const { return mass.empty() ? 0 : mass[size_t(c)] * 3 + (part.empty() ? 0 : part[size_t(c)]); }        // a number for each
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works, 0..100, when all of them are built. What stands today: Campaign::fort()
     struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
@@ -765,7 +768,7 @@ struct Law {
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
 struct Cabinets {
-    std::shared_ptr<const states::Data> data;                   // these four never change
+    std::shared_ptr<const states::Data> data, plain;            // these five never change, but by a split; plain: as they were read
     std::vector<uint8_t> nation;                                // [power]: country id, 0 if it is not on this map
     int8_t power[kNations];                                     // [country id]: power, -1 if it has no say
     std::vector<std::vector<uint8_t>> gives;                    // [question]: the areas that change hands
@@ -805,8 +808,83 @@ struct Affairs {
     explicit operator bool() const { return data != nullptr && on; }
 };
 
+// ---- A country at war with itself: split.cpp, levy.cpp, load_split.cpp, docs/civil-war.md -------------------------
+// What data/split says of one that may come. Never changes. Side 0 is the state that was there, side 1 the one that rises.
+struct Schism {
+    static constexpr int kLorries = 45;                         // km a day: a column that does more rides, on whatever lorries and buses it has found. Ours
+    std::string id, act, country, other, adjective, power, like, seat, seatState, text, leader;
+    int32_t likeFrom = 0;                                       // from which day on `like` has what this one wears
+    uint32_t colour = 0;
+    int will[2] = {}, levy = 0, price = 0, hours[2] = {24, 24}, bold[2] = {150, 150}, skill[2] = {}, army = 0, militia = 0;
+    int32_t men[2] = {}, guns[2] = {}, gold[2] = {}, arms[2] = {};       // in the depots on the first day; arms: guns a month out of its own works
+    struct Town { std::string name, with; int32_t cell = -1; uint8_t side = 0; float reach = 1; int16_t doubt = 0; };        // doubt: per cent of all wars in which it goes the other way; with: and the town whose fate it shares
+    struct Staff { uint8_t side = 0; std::string id, name, leader, commander; int32_t cell = -1; };
+    struct Kind { uint8_t side = 0; std::string id, becomes; Design design; int16_t skill = 0, from = -1, after = 0, reach = 0; };         // reach: squares it goes from where it was raised, for it has no columns behind it; 0: as far as its staff wants        // from: a side raises such from that day of the war on, -1: never
+    struct Force { uint8_t side = 0; std::string staff, kind, name, place, commander; int32_t cell = -1, men = 0, volunteers = 0; int16_t guns = 0, tanks = 0, skill = 0, holds = 0; void turns(const Schism& row, const Ground& g); };
+    struct Aid { std::string act, giver, name, plane; uint8_t side = 0; Role role = Role::Fighter; bool wing = false; int32_t after = 0, stays = 0, cell = -1, men = 0; int16_t planes = 0, tanks = 0, guns = 0; };      // days: after the act; that it stays
+    struct Stream { std::string act, giver; uint8_t side = 0; int32_t after = 0, months = 0, guns = 0, aircraft = 0, gold = 0; std::string unless; };        // unless: an act after which nothing more comes, and its units go home; gold: tonnes a month that it costs; without them nothing comes
+    std::string home;                                          // the act by which the army goes home after the war, where a player decides
+    std::string was, lead;                                     // for the paper on which he chooses his side: what the state that was there is called, and what leading it means
+    struct Sign { int32_t from = 0; std::string text; };       // what its services hear before it comes: from that day on, once, and not in every war on the same
+    std::vector<Town> towns;
+    std::vector<Staff> staffs;
+    std::vector<Kind> kinds;
+    std::vector<Force> forces;
+    std::vector<Aid> aid;
+    std::vector<Stream> stream;
+    std::vector<Sign> signs;
+    std::map<std::string, std::pair<uint8_t, int>> ships;       // side; days until she can be used, 0: at once
+    std::map<std::string, std::pair<uint8_t, int>> wings;       // side; per cent of its aircraft still fit
+    std::vector<std::pair<std::string, std::string>> names[2];  // kind, name
+};
+// One that has come. Saved as part 28.
+struct Split {
+    std::string id, name, adjective;                            // of data/split/splits.tsv, empty: by the rule; of the one that rose
+    uint8_t half[2] = {0, 0};                                   // country ids
+    int8_t power = -1;                                          // of the governments: the new one
+    int32_t since = 0, over = -1;                               // days; -1: it goes on
+    int8_t won = -1, asked = 0, before = 24;                               // before: planOfFiles of the state that was there; asked: its player has chosen which side he leads
+    int16_t kinds = -1;                                         // where Schism::kinds begin in Campaign::designs
+    struct Chest {                                              // what lies in its depots; a country with books of its own has none
+        int32_t men = 0, guns = 0, gold = 0;
+        int32_t men_ = 0, guns_ = 0;                            // thousandths of the next one
+        int16_t raised = 0, named = 0, numbers = 0, divisions = 0, militia = 0;
+    } chest[2];
+    std::vector<int32_t> aided;                                 // [Schism::aid]: the day it came, -1 to come; -2 it has gone home
+    std::vector<int32_t> foreign;                               // [Schism::aid]: the unit or the group
+    bool runs() const { return over < 0; }
+    int side(uint8_t n) const { return n == half[0] ? 0 : n == half[1] ? 1 : -1; }
+};
+struct Lift { int32_t unit = -1, to = -1, men = 0, since = 0; };        // by air over a sea that is not safe: men that are there already, or have been
+
 class Campaign {
 public:
+    // A state splits in two. country: whose; row: of schisms, null: by the rule. Its place in `splits`, or -1 and why there is no room for another country.
+    int split(uint8_t country, const Schism* row, const std::string& text, std::string* why = nullptr);
+    std::shared_ptr<const std::vector<Schism>> schisms;         // never changes
+    std::vector<Split> splits;
+    std::vector<Lift> lifts;
+    std::vector<uint8_t> parted;                                // [square]: whose by right where a state is in two; 0: as the areas have it. Empty while none is
+    // What the government of a state has done for the day on which part of it rises, saved with the splits. loyal: points off the doubt of its own towns, and on that of the others'; militia: men more of a thousand in a town; the rest goes into its chest and to its staffs.
+    struct Eve { int16_t loyal = 0, militia = 0, hours = 0, skill = 0; int32_t men = 0, guns = 0, gold = 0; bool operator==(const Eve&) const = default; } eve;
+    int32_t riseOn = -1;                                        // the first of them comes on this day, whatever its officers think: tests alone
+    std::vector<std::string> inStore(uint8_t n) const;         // of a half without books of its own: what lies there and what comes in a month, for its government
+    const Split* splitOf(uint8_t n) const { for (auto& s : splits) if (s.runs() && s.side(n) >= 0) return &s; return nullptr; }
+    uint8_t otherHalf(uint8_t n) const { const Split* s = splitOf(n); return s ? s->half[1 - s->side(n)] : uint8_t(0); }
+    const Schism* rowOf(const Split& s) const { if (schisms) for (auto& r : *schisms) if (r.id == s.id) return &r; return nullptr; }
+    Split::Chest* chestOf(uint8_t n) { for (auto& s : splits) if (s.runs() && s.side(n) >= 0 && !books(n)) return &s.chest[s.side(n)]; return nullptr; }
+    static constexpr int kChooses = 4;                          // days in which the player of such a state may choose the other side
+    const Split* choice() const { for (auto& s : splits) if (s.runs() && !s.asked && s.half[0] == player && hour / 24 <= s.since + kChooses) return &s; return nullptr; }
+    void choose(bool other);
+    int speechDay(uint8_t n, int day) const;                    // the day whose words and signs fit the state as it is in this war: a republic that has held out has those of a republic
+    void eras() const;                                          // the same for whoever draws: kin.hpp
+    void unite(size_t k, bool won);                             // one is left; won: the one that rose
+    void goesHome(const Split& s);                              // its war is over: the war army goes, week by week, until as many are left as a poor country feeds
+    void turns(const Split& s, int side);                       // which of its armies attack in these weeks
+    void feeds(const Split& s, int side);                       // which town each of its columns lives on
+    int highest(uint8_t n, int cell) const;                     // the staff whoever is new at `cell` belongs to
+    int64_t peopleOf(uint8_t n) const;                          // heads, on the land it holds: towns count half, squares half
+    int64_t aloft(uint8_t n) const;                             // men its transport aircraft carry in a day
     struct Loads { int food, ammo, fuel; };
     Loads loads(const Unit& u, float points) const;             // how `points` that arrive by road are shared by what is lacking: thousandths
     float road(const Unit& u) const;                            // what arrives at a division in six hours
@@ -1606,6 +1684,16 @@ public:
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
 
 private:
+    // split.cpp, levy.cpp
+    void rifts(), levies(), militias(), raiseNew(Split& s, int side), ripen(Split& s, int side), crossings(Split& s, int side), flights_(), helped(Split& s), divideShips(const Split& s, const Schism* row), divideAir(Split& s, const Schism* row);
+    void renamed(const Split& s);                               // what follows from a split and is in no file
+    int formOf(const Split& s, int side, const std::string& id) const;                 // a type, -1
+    int placeFor(const Split& s, int side) const;
+    int theatreMass(const Split& s) const;
+    int leash(const Unit& u) const;                             // squares; 0: none
+    int asFar(const Unit& u, int cell) const;
+    void sways(uint8_t n, const std::string& what, int size);   // paths.cpp: an answer of its government
+    int32_t safeField(uint8_t n, int from, bool front) const;
     // supreme.cpp
     struct Picture { std::vector<Theatre> theatres; std::vector<command::Place> places; std::vector<int16_t> line; int32_t share = 0, unit = 0, keeps = 0; bool open = true; };       // line: [unit] of ours: its theatre
     Picture picture(uint8_t nation, const Resolve* also = nullptr) const;

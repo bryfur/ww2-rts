@@ -11,6 +11,7 @@ namespace campaign {
 // An order goes out. It is done when it arrives, not before; until then the troops go on with the old one.
 void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
     if (cell < 0) return;
+    if (!his && !splits.empty() && (m == Mission::Attack || m == Mission::Reserve) && (cell = asFar(u, cell)) < 0) return;       // a column of volunteers has no train
     if (u.nextTarget >= 0 && u.nextMission == m && u.nextTarget == cell) { u.nextTold = his; return; }        // on its way already
     if (u.mission == m && u.target == cell && (u.told || !his)) { u.told = his, u.nextTarget = -1; return; }  // as you were. By the player's word it counts only when that has arrived
     // Small changes reach the troops quickly: to the plan running now, or to the order that is still on its way.
@@ -983,7 +984,10 @@ void Campaign::reserves() {
             if (best >= 0) {
                 u.hq = int16_t(best), ++joined[best]; if (u.origin == u.hq) u.origin = -1;
                 int to = hqs[size_t(best)].cell;
-                if (g.apart(u.cell, to) > 14 && moved < 4 && entrain(int(i), to)) ++moved;
+                if (g.apart(u.cell, to) > 14 && moved < 4 && entrain(int(i), to)) {
+                    ++moved;
+                    if (!splits.empty() && leash(u)) u.camp = to;       // from now on it is fed there: leash()
+                }
             }
         }
         // Groups the armies have left behind them: divisions near by are told off to deal with each. Near is a day and a half's

@@ -48,7 +48,7 @@ std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(stat
 
 // ---- What a staff sees ---------------------------------------------------------------------------------------------------------
 // with: whose divisions go too, by country. The thinnest place of each stretch, what it would bring there and what it would meet, the best odds first.
-bool Campaign::big(const Unit& u) const { const int men = types[size_t(u.type)].men; return men >= 7000 || (men >= 5000 && u.cell >= 0 && ground->south() && ground->desert[size_t(u.cell)]); }         // a division: those of Italy have two regiments
+bool Campaign::big(const Unit& u) const { const Type& t = types[size_t(u.type)]; return t.men >= 7000 || (t.men >= 2500 && t.base.starts_with("split:")) || (t.men >= 5000 && u.cell >= 0 && ground->south() && ground->desert[size_t(u.cell)]); }         // a division: those of Italy have two regiments
 
 std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, Nations with, uint8_t only) const {
     const Ground& g = *ground;

@@ -55,7 +55,7 @@ east, a public word to Warsaw, steel for the divisions first) and two for German
 
 **Spain**
 - *Franco's, from April 1939:* there: size of the army, wheat, petrol, cotton, trade with London, public works, wolfram; act: neutral or not, Tangier, Hendaye, the volunteers of 1941. These need accounts of Spain first.
-- *The Republic, 1936 to March 1939:* a civil war on its own land is not in the game: the rising is a line of text. **Most of its questions cannot be made true before that.** I would not let 1936 be chosen for Spain yet.
+- *The Republic, 1936 to March 1939:* the civil war is fought on the map (docs/civil-war.md), and 1936 can be chosen. Its papers: the generals of the spring, rifles for the unions, the gold, one army, terms for a peace. Not yet: the move to Valencia and the foreign volunteers.
 
 ## 2b. France as it stands
 

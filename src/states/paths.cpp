@@ -311,6 +311,8 @@ std::string States::said(const Fact& f, int p, bool no) const {
     case Fact::Level: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "not " : "") + (f.b >= 3 ? "mobilised" : f.b == 2 ? "called up reservists" : "manned the border");
     case Fact::Short: return upper(who(f.a)) + is(f.a) + (no ? "not " : "") + "short of foreign currency";
     case Fact::Season: return "The season is right";
+    case Fact::Inside: return no ? "Not while the country is at war with itself" : "While the country is at war with itself";
+    case Fact::Anew: return no ? "Not under another government" : "Under another government than the old one";
     case Fact::From: return (no ? "Before " : "From ") + calendar::words(f.a);
     case Fact::Bread: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "at least " : "less than ") + std::to_string(f.b) + " % of the bread " + (f.a == p ? "we need" : "it needs");
     case Fact::Trains: return std::string(no ? "The trains move " : "The trains move less than ") + std::to_string(f.b) + " % of what waits";

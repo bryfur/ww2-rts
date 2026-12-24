@@ -1,4 +1,5 @@
 #include "cast.hpp"
+#include "kin.hpp"
 #include "packed.hpp"
 #include "looks.hpp"
 #include <algorithm>
@@ -62,7 +63,8 @@ Nation likeness(const std::string& country) {
     return country == "Soviet Union" ? Soviet : Polish;
 }
 
-const char* specialDress(const std::string& name, const std::string& country) {
+const char* specialDress(const std::string& name, const std::string& whose) {
+    const std::string& country = kin::of(whose);
     static const struct { const char *country, *part, *word; } known[] = {
         {"Italy", "Blackshirt", "blackshirt "}, {"Italy", "Bersaglieri", "bersaglieri "}, {"Italy", "Alpine", "alpine "}, {"France", "Alpine", "alpine "}, {"France", "ortress", "fortress "}, {"France", "Fortified", "fortress "},
         {"France", "African", "african "}, {"France", "Moroccan", "african "}, {"France", "Algerian", "african "}, {"France", "Tunisian", "african "}, {"France", "Senegalese", "african "}, {"France", "pahi", "african "},

@@ -7,3 +7,5 @@ territorialschools	GB	own		0		!war:GB		1937-02	0	0	30	The Territorial Army gets 
 fleet1938	GB	own		0		open:sudetenland,!war:GB		1938-09	0	0	2	The Royal Navy mobilises	Ordered on 27 September 1938 (COLLIER pp. 65 to 66)
 supplyministry	GB	own		0		held:austria,!war:GB		1939-07	0	0	30	Britain sets up a Ministry of Supply	Asked for in Parliament from 1936 on, refused until 20 April 1939 (WP_SUPPLY; HANCOCK p. 57)
 greeceforce	GB	own		0		war:GB,war:IT-GR|war:DE-GR,!beaten:GR		1941-03	0	0	14	Britain sends an army to Greece	Decided on 24 February 1941 (PLAYFAIR_1 pp. 375 to 386)
+# ---- Spain at war with itself (docs/civil-war.md)
+gbarms	GB	own		0		within:ES,!war:GB		1936-08	0	0	8	Britain sells arms to the Spanish government	Labour asked for it from autumn 1936 on; the Cabinet would not (WP_NONINT). What it brings: data/split/stream.tsv, ours

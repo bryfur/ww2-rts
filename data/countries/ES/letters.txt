@@ -3,8 +3,8 @@
 # The offers and complaints are of the time, by the sources named; the wording, the third course and all sizes are ours. Sources: keys of sources.tsv and sources_more.tsv of this folder.
 # On no paper here: prisons, shootings, the labour of prisoners, refugees, and the German submarines that take on oil in the bays at night. They are told in record.tsv and nobody can order, stop, sell or buy them here.
 
-# Of all of them: they are written to Franco's state, not to the Republic of 1936. Where a war for Spain is fought on the map its end is the better reason (anew:ES, branch civil-war)
-every from:1939-04-01
+# Of all of them: they are written to Franco's state, not to the Republic of 1936. Where a war for Spain is fought on the map they come only if he has won it (anew:ES, docs/civil-war.md; data/states/done.tsv says so for a war that begins in 1939)
+every anew:ES, from:1939-04-01
 
 # ==== The great week: France falls. What he has eaten, armed and promised until then decides who answers him and how. These go before all others
 letter es_rome_waits

@@ -229,7 +229,9 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.nation != me && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
         break;
     case Event::FallsBack: case Event::Stuck: n.mark = 2, told = e.nation == me && e.weight >= 2 && e.cell >= 0 && c.ground->south() && c.ground->desert[size_t(e.cell)]; break;      // in the desert bread is a matter of days: a slip, not a line in the diary
-    case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"), great = heed(Matter::CountryFalls) == Heed::Stops && !(idOf(c, me) == "DE" && whose == "Poland"); break;        // that one has a sheet of its own
+    case Event::Fallen:
+        if (t.starts_with("The war in ")) { n.weight = 3, n.mark = 0; break; }              // a country is one again: split.cpp
+        n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"), great = heed(Matter::CountryFalls) == Heed::Stops && !(idOf(c, me) == "DE" && whose == "Poland"); break;        // that one has a sheet of its own
     case Event::Treaty: n.mark = 1, n.weight = 3, great = true; break;
     case Event::Exile: case Event::Freed: n.mark = ours ? 1 : 2, n.weight = 3, told = true; break;         // the front page, if it concerns us: moments.cpp
     case Event::Broken: n.mark = 2, n.weight = 3, told = true; break;

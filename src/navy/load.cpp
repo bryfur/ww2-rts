@@ -1,5 +1,6 @@
 // A start at sea out of the text files: what each of them holds stands at its head.
 #include "calendar.hpp"
+#include "kin.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
@@ -59,7 +60,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     auto book = std::make_shared<Book>();
     std::map<std::string, uint8_t> byName;
     book->nations.assign(kNations, "");
-    for (auto& c : world.countries) if (c.id < kNations) byName[c.name] = c.id, book->nations[c.id] = c.name;
+    for (auto& c : world.countries) if (c.id < kNations && !kin::find(c.name)) byName[c.name] = c.id, book->nations[c.id] = c.name;
     auto nation = [&](const std::string& n) { auto it = byName.find(n); return it == byName.end() ? uint8_t(0) : it->second; };
 
     // The grid of the sea belongs to the map and lies beside it (out/squares); one in data/navy is of the map it was made with.

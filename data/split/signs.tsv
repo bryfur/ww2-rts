@@ -1,0 +1,9 @@
+# What the services of a state hear before part of it rises: reports, no proof. Shown to whoever leads it, each once, on a day of its own in the two months after `from`; none any more once it has come
+# Facts: enwiki SPANISH_COUP (Spanish coup of July 1936) and CONSPIRACY (Spanish military conspiracy of 1936, as quoted in data/states/acts.tsv, row rising); the sentences are ours, and leave out what the game's own war may have made otherwise (where a general sits)
+split	from	text	source
+spain	1936-03-10	The police report that some generals met at a private house in Madrid on 8 March. They have names, and nothing that a court would take	CONSPIRACY
+spain	1936-04-19	An order went round some garrisons for the 20th and was called back in the last hour. Nobody will say who gave it	CONSPIRACY
+spain	1936-05-20	The director of public security warns: officers who trust each other sound out the garrisons, one after another. He asks for powers that the law does not give him	SPANISH_COUP: warnings from the director of security were not acted on; the day is ours
+spain	1936-06-13	Lieutenant Colonel Yagüe of the Legion was asked in Madrid whether his troops are loyal. He gave his word	SPANISH_COUP, 12 June 1936
+spain	1936-06-16	The commanders of the garrisons in the north met on the 15th. Civil Guards stood round the house; they were sent away again, for want of an order	SPANISH_COUP, 15 June 1936
+spain	1936-06-24	General Franco writes to the head of the government: the army is uneasy, and could be calmed by the right man. It can be read as an offer or as a threat	SPANISH_COUP, 23 June 1936

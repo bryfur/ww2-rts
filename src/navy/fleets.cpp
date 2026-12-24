@@ -122,6 +122,39 @@ void Navy::hand(int k, int fleet, bool home) {
         q.next = t, q.nextIn = int16_t(q.port < 0 ? 1 : 4), q.why = int16_t(Why::Player);
     });
 }
+void Navy::layUp(int k, int due) {
+    both([&](Navy& n) {
+        Ship& a = n.ships[size_t(k)];
+        if (a.squadron >= 0) std::erase(n.squadrons[size_t(a.squadron)].ships, int32_t(k));
+        a.squadron = -1, a.state = State::Refit, a.due = due;
+    });
+}
+void Navy::secede(const std::vector<uint8_t>& go, uint8_t to) {
+    if (std::none_of(go.begin(), go.end(), [](uint8_t g) { return g; })) return;
+    both([&](Navy& n) {
+        for (size_t k = 0, all = n.squadrons.size(); k < all; ++k) {
+            std::vector<int32_t> leave;
+            for (int32_t i : n.squadrons[k].ships) if (go[size_t(i)]) leave.push_back(i);
+            if (leave.empty()) continue;
+            size_t mine = k;
+            if (leave.size() < n.squadrons[k].ships.size()) {   // the crews of one harbour do not agree
+                Squadron q = n.squadrons[k];
+                q.ships = leave, q.name = n.ships[size_t(leave[0])].name, q.kind = n.ships[size_t(leave[0])].kind;
+                Squadron& old = n.squadrons[k];
+                std::erase_if(old.ships, [&](int32_t i) { return go[size_t(i)] != 0; });
+                old.kind = n.ships[size_t(old.ships[0])].kind;
+                mine = n.squadrons.size(), n.squadrons.push_back(std::move(q));
+            }
+            Squadron& q = n.squadrons[mine];
+            q.nation = to, q.fleet = -1, q.held = false, q.next = {}, q.nextIn = -1, q.war = -1, q.seen = -1;
+            if (!q.sea()) q.task = {};
+            for (int32_t i : leave) n.ships[size_t(i)].squadron = int32_t(mine);
+        }
+        for (size_t i = 0; i < n.ships.size() && i < go.size(); ++i) if (go[i]) n.ships[i].nation = to;
+        for (auto& k : n.known) if (!k.empty()) k.resize(n.squadrons.size());
+        n.muster();
+    });
+}
 int Navy::detach(const std::vector<int>& list) {
     if (list.empty()) return -1;
     const int from = ships[size_t(list[0])].squadron;

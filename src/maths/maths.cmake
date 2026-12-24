@@ -8,3 +8,8 @@ foreach(n ${SAME})
   target_compile_options(maths INTERFACE -fno-builtin-${n} -fno-builtin-${n}f)
 endforeach()
 target_compile_options(maths PUBLIC -ffp-contract=off -fno-fast-math)
+if(APPLE)                                       # its compiler thinks these calls touch no errno, hence may be joined and replaced (__sincosf_stret)
+  target_compile_options(maths PUBLIC -fmath-errno)
+elseif(WIN32)                                   # its headers hold versions of their own of some of them
+  target_compile_definitions(maths PUBLIC __CRT__NO_INLINE)
+endif()

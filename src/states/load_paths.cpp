@@ -98,6 +98,7 @@ bool pathsRead(const std::string& folder, Data& d, std::string& error) {
             else if (x.word == "page") s->page = x.rest;
             else if (x.word == "leader") s->leader = x.rest;
             else if (x.word == "start") s->start = x.rest;
+            else if (x.word == "record") s->record = x.rest;
             else if (x.word == "ends") s->ends = true;
             else if (x.word == "soft") s->soft = true;
             else if (x.word == "days") s->days = std::atoi(x.rest.c_str());
@@ -141,6 +142,7 @@ bool pathsRead(const std::string& folder, Data& d, std::string& error) {
             for (auto& o : d.steps) for (auto& m : o.more) for (auto& f : m.when) named |= f.kind == Fact::Done && f.a == s.row;
             if (!named) return error = "paths.txt: step " + s.id + " changes nothing", false;
         }
+        if (s.ends && s.record.empty()) return error = "paths.txt: step " + s.id + " ends a regime, and nothing is said of what it did", false;
         if (s.odds < 100 && s.lost.empty()) return error = "paths.txt: step " + s.id + " can fail, and nothing is told of it", false;
     }
     for (auto& q : d.paths) if (q.title.empty() || q.aim.empty() || q.text.empty() || q.wanted.empty() || q.steps.empty()) return error = "paths.txt: path " + q.id + " has no title, aim, text, steps, or nobody who wanted it", false;

@@ -11,6 +11,7 @@ The player reads about the war, never about the program: no estimates of ours, n
 |---|---|
 | Pause, Save, Load, Settings, Continue, Quit | the clock stands; open; leave; carry on |
 | Close, Cancel, Discard | put away; drop; rub out |
+| Paths; a path has steps, one *begins* a step and *gives up* a path | focus, tree, branch, mission |
 | Economy, Production, Objectives, Decisions, Diplomacy, Readiness | the books; what we are after; what we could do; the world; tonight |
 | army group, army, corps, division | staff, formation, command (only a commander's staff *thinks*, and then it is "its commander" or "the General Staff") |
 | front, attack, breakthrough, reserve | stretch, push, drive |

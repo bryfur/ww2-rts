@@ -57,13 +57,13 @@ struct Fact {
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, kKinds } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
     int in = 0;                                                 // quarters until it begins
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
     // Drill: its divisions learn, thousandths of experience. Staff: orders take so many per cent of the time they took. Works: field works along the border with a, thousandths. Send: so many divisions more for an ally over the sea. Guard: of us at a. Stake: what question a is
     // worth to us, points more. Rest: our government comes no more to row a by itself. Urge: points on its wish for row a. Favour: counts so many points with a whenever we ask it for something; key: what it was, after "we have". Drop: our claim to question a. Anew: a new
-    // government, whose word is not judged by what the old one did with its own. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
+    // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
     int by = -1;                                            // whose: set when it is done
     bool books() const { return kind == Dial; }
@@ -120,7 +120,7 @@ struct Data {
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
     struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
     struct Step {
-        std::string id, title, text, told, lost, page, leader, start;       // told: when it is done; lost: when it has failed; page: its front page (data/ui/pages.tsv); leader: who governs from then on; start: only in this one
+        std::string id, title, text, told, lost, page, leader, start, record;       // told: when it is done; lost: when it has failed; page: its front page (data/ui/pages.tsv); leader: who governs from then on; start: only in this one; record: what stands last in the record of a state that ends with it
         int path = -1, row = -1;                                // row: of acts, where it is done or not, and a fact that every condition can name
         int act = -1;                                           // it stands for that act of acts.tsv, begins and is done with it
         Facts when;                                             // or it is done once these hold, by whatever hand
@@ -409,11 +409,12 @@ public:
     template <class A> void visitDealings(A& a);                // a part of its own in the save of the campaign, and only if there is something in it
     bool dealt() const;
     // ---- paths.cpp: long aims, one step after another.
-    struct Walk { enum : uint8_t { Open, Taken, Done, Failed, Left } state = Open; int32_t since = -1, moved = -1; int8_t why = -1; };          // moved: the day of the last step, or of its end; why: which of Path::fails, -1: a step failed
+    struct Walk { enum State_ : uint8_t { Open, Taken, Done, Failed, Left } state = Open; int32_t since = -1, moved = -1; int8_t why = -1; };          // moved: the day of the last step, or of its end; why: which of Path::fails, -1: a step failed
     struct Stride { enum : uint8_t { Nothing, Going, Asking, Refused, Lost } state = Nothing; int32_t due = -1, from = -1; };          // from: the day it was begun, or asked
     const Walk& walk(int path) const { return walks_[size_t(path)]; }
     const Stride& stride(int step) const { return strides_[size_t(step)]; }
     bool here(int step) const { const auto& s = data->steps[size_t(step)]; return s.start.empty() || data->start.starts_with(s.start); }       // of this start
+    int doneOn(int row) const { return done_[size_t(row)]; }    // the day, -1
     bool stepped(int step) const;                               // it is done, by whatever hand
     int next(int path) const;                                   // the step that would come now, -1: none is left
     // Why it cannot be begun today: "" it can. barred: the path it is on is shut for good, or by another

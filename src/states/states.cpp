@@ -792,6 +792,7 @@ void States::effect(const Effect& e, int by) {
     case E::Favour: favours_.push_back({int8_t(by), int8_t(e.a), 0, int16_t(e.value), e.key}); break;
     case E::Drop: if (const Crisis& c = crises_[size_t(e.a)]; c.claimant == by && c.stage >= Talks && c.stage < Settled && c.stage != Fighting) callOff(e.a); break;
     case E::Firm: will_[e.a] = int16_t(will_[e.a] + e.value * 10); break;
+    case E::Pledge: word_[e.a][by] = int16_t(std::max<int>(word_[e.a][by], e.value)), wordAgainst_[e.a][by] = int8_t(e.against), released_[e.a] &= ~bit(by); break;
     case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
     case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;

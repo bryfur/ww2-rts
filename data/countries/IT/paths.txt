@@ -1,6 +1,7 @@
 # The long aims of Italy: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path it_berlin
+picture berlin
 title With Berlin
 history
 weight 70
@@ -28,7 +29,7 @@ title Oil for the ships
 days 60
 need axis = We are bound to Berlin
 text The navy asks for what Romania sells and Berlin buys. Berlin gives a part of it, and wants to know what the ships are for.
-gives favour DE 6 asked it for oil and nothing else;dial abroad.oil 125% for 6;alarm GB 3
+gives favour DE 6 asked it for oil and nothing else;dial abroad.oil 125% for 6;dial route.fueloil 130% for 6;alarm GB 3
 told Germany gives Italy oil for its fleet
 step it_berlin5
 act italyenters
@@ -40,11 +41,12 @@ title Greece
 text A war of one's own, of which Berlin hears on the morning it begins.
 
 path it_austria
+start 1936
+picture march-it
 title The guardian of Austria
 against it_berlin it_king
 weight 16
 more 12 broken:DE,!held:austria
-picture brenner
 aim Austria stays a country, and Italy the power that nobody can pass by.
 text In July 1934 four divisions went to the Brenner, and Berlin let go of Vienna. Since then Italy has a war in Ethiopia, and sanctions, and only Berlin has been friendly. To turn round once more costs pride and part of an empire. It has to be done before Austria is alone.
 text The regime stays, here and in Vienna, where the government rules without a parliament as well.
@@ -60,27 +62,27 @@ days 40
 need !axis = Rome and Berlin have not come to terms
 text Rome keeps the lands it asked for in October 1935 and leaves the emperor a country in the middle. London and Paris can end the sanctions without blushing. The Party has already sung about the empire.
 takes will -5
-gives rest axis;rest romehelps;alarm GB -10;alarm FR -9;favour GB 8 given up half of an empire;favour FR 8 given up half of an empire;pace IT 12 for 8
-told Italy makes peace in Ethiopia and keeps the outer lands
+gives rest axis;rest romehelps;alarm GB -10;alarm FR -9;favour GB 34 given up half of an empire;favour FR 26 given up half of an empire;pace IT 12 for 8
+told Italy signs a peace in Ethiopia that leaves it the outer lands
 step it_austria2
 title A word for Vienna
 days 21
 text The Rome Protocols speak of friendship. This speaks of divisions.
-gives word AT 24 DE;alarm DE 7;alarm AT -8;firm AT 12;favour AT 10 given it our word;stake austria 15;guard DE 6
+gives word AT 24 DE;alarm DE 7;alarm AT -8;firm AT 12;favour AT 10 given it our word;favour FR 16 promised to defend Austria;favour GB 14 promised to defend Austria;stake austria 15;guard DE 14
 told Italy promises to defend Austria
 step it_austria3
 title Divisions on the Brenner
 days 90
 text Works in the valleys, a railway station that can unload two divisions a day, and mountain troops who spend the winter there. Whoever comes from the north sees lights.
 takes pace IT -8 for 4;dial steel.civil 90% for 4
-gives works AT 200;works DE 400;pace AT 25 for 8;drill 18;alarm DE 4
+gives works AT 200;works DE 400;pace AT 25 for 8;drill 18;alarm DE 4;favour FR 24 put our divisions on the Brenner;favour GB 12 put our divisions on the Brenner;guard DE 6
 told Italian divisions take up quarters at the Brenner
 step it_austria4
 title Stresa, once more
 days 30
 text In April 1935 three powers sat on an island in the lake and agreed about Austria. It lasted ten weeks. Paris would sit down again at once; London will want to see that our men are not in Spain.
 ask alliance FR
-gives alarm GB -5;favour GB 6 signed with Paris against Berlin;alarm DE 6;will 6
+gives alarm GB -5;favour GB 22 signed with Paris against Berlin;alarm DE 6;will 6
 page path.stresa
 told Italy and France sign for the independence of Austria
 step it_austria5
@@ -100,6 +102,7 @@ gives firm AT 10;stake austria 10;will 6
 told Italy, France and Britain guarantee Austria together
 
 path it_out
+picture sea
 title Out of all camps
 against it_berlin
 weight 14
@@ -122,7 +125,7 @@ step it_out2
 title Coal from both
 days 45
 text A train over the Brenner for every ship from Cardiff. Each side sends a little more than it wanted, so that the other does not send all.
-gives dial steel.civil 112% for 8;dial freeexport 120% for 8;alarm GB -3;alarm DE 2;favour GB 5 bought its coal when Berlin offered ours for nothing
+gives dial route.coal_britain 170% for 8;dial steel.civil 108% for 8;dial freeexport 115% for 8;alarm GB -3;alarm DE 2;favour GB 5 bought its coal when Berlin offered ours for nothing
 told Italy buys coal in Cardiff and in the Ruhr
 step it_out3
 title Thirty good divisions
@@ -158,12 +161,12 @@ gives rest italyenters;rest greece;alarm GB -10;alarm FR -10;alarm DE 10;favour 
 told Italy declares that it will not enter this war
 
 path it_king
+picture rome
 title The King's order
 against it_berlin it_austria
 weight 0
 more 40 lost:IT-6
 more 30 losing:IT
-picture palace
 aim End the regime by the one man who may dismiss it.
 text By the constitution of 1848 the King appoints the head of the government and can dismiss him. He has not done it in 1922, not in 1924 and not in 1938. A lost war may give him the courage, or the generals may give him no choice. The Party has a militia, and Berlin has divisions at the Brenner.
 text If it succeeds the regime ends: its courts, its islands for those who spoke, its laws against Jews. If it fails, the King is a guest in his own house.
@@ -199,6 +202,7 @@ odds -15 !war:IT = There is no war that he could have lost
 lost The King has thought better of it. Two marshals are arrested at their desks, and the militia guards the Quirinal
 page path.king
 ends
+record The King's government dissolves the Party, its militia and the Special Tribunal, lets those go who were held on the islands for what they had said, and strikes out whatever laws were made against Jews and Africans. In 1943 Badoglio did the first at once and the last only when the Allies demanded it. What Italian troops and governors did in Libya and Ethiopia is not undone by this, and nobody has been tried for it. With this month the record of this state ends.
 leader Marshal Pietro Badoglio, head of the government; King Victor Emmanuel III
 gives anew;rest italyenters;rest greece;rest albania;rest italyjoins;alarm GB -15;alarm FR -12;alarm GR -10;alarm YU -8;alarm DE 25;guard DE 20;will -8
 told The King dismisses Mussolini and has him arrested. Marshal Badoglio forms a government

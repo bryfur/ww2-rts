@@ -126,7 +126,7 @@ std::string States::shut(int i) const {
     if (t.state == Stride::Going) return "Under way. It is done on " + calendar::words(t.due) + ".";
     if (t.state == Stride::Asking) return "We are waiting for an answer.";
     if (t.state == Stride::Refused && s.asks.empty() && last_.day - t.from < kAgain) return "They said no on " + calendar::words(t.from) + ". We can try again from " + calendar::words(t.from + kAgain) + ".";
-    for (auto& [f, words] : s.needs) if (!holds(f, last_)) return words.empty() ? "Not possible yet." : "Not yet: " + low(words) + ".";
+    for (auto& [f, words] : s.needs) if (!holds(f, last_)) { size_t k = 0; while (k < f.size() && !f[k].either && holds(f[k], last_) != f[k].no) ++k; return words.empty() ? "Not yet: " + (k < f.size() ? low(said(f[k], q.power, f[k].no)) : std::string("the time is not right")) + "." : "Not yet: " + low(words) + "."; }
     if (s.act >= 0) {
         const auto l = may();
         if (asked_[size_t(s.act)] >= 0) return "It lies on your desk.";
@@ -157,7 +157,7 @@ bool States::start(int i) {
     const int p = data->paths[size_t(s.path)].power;
     if (!shut(i).empty()) return false;
     Walk& w = walks_[size_t(s.path)];
-    if (w.state != Walk::Taken) w = {}, w.state = Walk::Taken, w.since = w.moved = last_.day;
+    if (w.state != Walk::Taken && !(data->paths[size_t(s.path)].history && s.act >= 0)) w = {}, w.state = Walk::Taken, w.since = w.moved = last_.day;          // what history did anybody can do without having bound himself to all of it
     if (s.act >= 0) {
         if (p == player) return undertake(s.act);
         asked_[size_t(s.act)] = last_.day + std::max(1, leadOf(s.act)), signed_for_[size_t(s.act)] = 0;

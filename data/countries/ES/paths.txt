@@ -1,6 +1,7 @@
 # The long aims of Spain from September 1939 on: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path es_neutral
+picture madrid
 start 1939
 title Neutral at a price
 history
@@ -36,10 +37,11 @@ title Wheat before glory
 days 90
 text Railways first, then seed, then cement. A division that helps with the harvest learns nothing about war, and somebody eats.
 takes drill -8
-gives staff 90;will 8;dial abroad.food 120% for 6
+gives staff 90;will 8;dial floor.rail 130% for 6;dial abroad.food 120% for 6;dial route.grain_plate 115% for 6
 told Spain mends its railways and brings in its harvest
 
 path es_war
+picture smoke-land
 start 1939
 title For Gibraltar
 against es_neutral es_wall es_republic
@@ -78,6 +80,7 @@ page path.rock
 told Spain enters the war
 
 path es_wall
+picture fields
 start 1939
 title Nobody's soldiers
 against es_war
@@ -109,8 +112,13 @@ title Lisbon and London
 days 30
 need war:DE-GB = Britain is at war with Germany
 text Britain has an ally next door, the oldest it has, and he has harbours. A promise of London to defend Spanish soil can be given without a flag being shown.
-ask word GB
-gives alarm GB -6;alarm DE 5;favour GB 6 closed the Pyrenees
+soft
+odds 40
+odds +25 beaten:FR = London has lost its last ally on the continent
+odds +15 es_neutral2 = We have signed for trade with London
+odds -20 esnonbelligerent = We have said that we are not quite neutral
+lost London is polite, and says that it has no division to spare for a promise
+gives pledge GB 18;dial route.oil_america 120% for 6;dial route.avgas_america 120% for 6;dial route.gasoil_america 120% for 6;dial route.fueloil_america 120% for 6;dial route.grain_plate 115% for 6;alarm GB -6;alarm DE 5;word GB 8
 told Britain promises to defend Spain if it is attacked
 step es_wall4
 title The same answer to both
@@ -120,18 +128,18 @@ gives will 12;alarm GB -6;alarm DE 6;stake on:ES 10
 told Spain tells Berlin and London that nobody may use its soil
 
 path es_republic
+picture village-pl
 start 1939
 title A republic by treaty
 against es_war es_neutral
 weight 6
 more 12 losing:DE
 more 8 war:DE-GB,!beaten:FR
-picture assembly
 aim An end of the dictatorship without a second civil war.
 text The generals who made Franco wanted a king and got a Caudillo. The Republicans who lost are in Mexico, in London and in French camps, and speak ill of one another. London has money and petrol. If these three can agree on one page, nobody has to storm anything: he resigns, or he is made to.
 text If it succeeds the courts martial end, the prisons are opened and those abroad may come home. If it fails, those who signed are shot against a wall that is still marked from the last ones.
 wanted Indalecio Prieto, who asked for a vote under a government of all, and signed for it with the monarchists in 1948; the generals Kindelán, Aranda and Orgaz; London paid some generals from 1940 on, for another purpose.
-source WP_ESWW2; memory
+source SANJUANDELUZ; BRIBES; WP_ESWW2
 won There has been a vote, and both sides have counted it. Hundreds of thousands come home. The dead of the war and of the years after it are in the Report, with names where there are names.
 fails war:ES,!es_republic4 = Spain is at war, and whoever speaks against the Caudillo is a traitor.
 step es_republic1
@@ -146,8 +154,7 @@ title London's petrol
 days 30
 need war:DE-GB = Britain is at war with Germany
 text If tankers sail for one month and stay away for the next, everybody in Madrid knows whom to thank and whom to blame. London does not like to do it, and has done it before.
-ask word GB
-gives alarm GB -4;favour GB 5 told it who is with us;will -2
+gives alarm GB -4;will -2;dial route.oil_america 130% for 6;dial route.avgas_america 130% for 6;dial route.gasoil_america 130% for 6;dial route.fueloil_america 130% for 6
 told London lets it be known what a different Spain could count on
 step es_republic3
 title One page
@@ -173,6 +180,7 @@ odds +10 word:GB-ES = London has given its word
 lost One of the three has spoken with the Ministry of the Interior the night before. The others are shot at Carabanchel within the week
 page path.republic
 ends
+record The council of generals ends the courts martial and the executions, and opens the prisons, in which more than two hundred thousand people sat at the beginning of 1940. Those who fled may come home. Who shot whom, in the war and after it, on both sides of the front, is to be written down by judges; the graves are known in most villages. With this month the record of this state ends.
 leader General Alfredo Kindelán, head of a council of generals; a vote is called
 gives anew;alarm GB -12;alarm FR -12;alarm DE 12;alarm IT 8;guard DE 12;will 2;rest esdivision;rest esnonbelligerent
 told General Franco leaves Madrid. A council of generals takes over, ends the courts martial and calls a vote

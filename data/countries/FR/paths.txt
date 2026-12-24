@@ -1,6 +1,7 @@
 # The long aims of France: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path fr_wall
+picture guns-fr
 title Behind the wall
 history
 weight 70
@@ -41,12 +42,13 @@ title Nobody makes peace alone
 text London and Paris bind each other. From then on it is harder to stop.
 
 path fr_east
+start 1936
+picture prague
 title An alliance in the east
 against fr_out
 weight 16
 more 14 fought:sudetenland
 more 8 held:austria,!settled:sudetenland
-picture alliance
 aim Whoever attacks one of us has a war on two fronts the same day.
 text France has given its word in Prague, Warsaw, Bucharest and Belgrade, and has a pact with Moscow. None of them trusts the others: Warsaw and Bucharest fear Moscow more than Berlin. This path makes one wall out of five stones, and every stone has to be bought.
 text It can break at each of them, and it has less time than it seems.
@@ -75,10 +77,14 @@ title The Little Entente, once more
 days 45
 text In 1936 Paris offered Belgrade and Bucharest one pact for all cases. They found it too wide. They will look at what we have done for Prague and Warsaw since.
 takes dial abroad.arms 85% for 4
-ask alliance RO
-ask alliance YU
-enough 1
-gives alarm IT 3;alarm HU 5;alarm DE 2
+soft
+odds 30
+odds +20 held:austria = Vienna has fallen, and the Danube comes next
+odds +15 fr_east2 = Prague has our word, with a date
+odds -25 axis = Belgrade would rather be on good terms with Rome
+odds +10 broken:DE = Berlin has broken its word in Prague
+lost Belgrade and Bucharest find our pact too wide: it would bind them against Germany, and Germany buys their harvest
+gives word RO 22 DE;word YU 18 DE;pledge RO 16 DE;pledge YU 14 DE;alarm IT 3;alarm HU 5;alarm DE 3
 told France and its friends on the Danube sign one treaty of mutual help
 step fr_east4
 title Moscow, in numbers
@@ -92,7 +98,7 @@ title A road for the Red Army
 days 40
 text Without a way through Poland or Romania the strongest ally in the east stands where he is. Warsaw has said no for years. What moves it is fear of Berlin, and what we have done for it.
 soft
-odds 15
+odds 5
 odds +20 broken:DE = Berlin has broken its word in Prague
 odds +20 open:danzig = Danzig is being asked for
 odds +15 fr_east1 = We have paid for Poland's guns
@@ -110,6 +116,7 @@ gives staff 80;drill 30;will 8;stake danzig 10;stake sudetenland 10;stake on:PL 
 told France raises an army that is meant to attack
 
 path fr_union
+picture london
 title One nation with Britain
 against fr_out
 weight 12
@@ -170,6 +177,8 @@ page path.union
 told France and Britain declare that they are one nation
 
 path fr_out
+start 1936
+picture paris
 title Peace with everybody
 against fr_east fr_union fr_sword
 weight 10
@@ -219,6 +228,8 @@ gives stake danzig -15;stake sudetenland -12;stake on:PL -15;stake on:CZ -15;dia
 told France says for what it will fight, and for what it will not
 
 path fr_sword
+start 1939
+picture tanks-fr
 title An army that attacks
 against fr_out
 weight 8

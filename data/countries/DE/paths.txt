@@ -3,6 +3,7 @@
 # Sources: keys of sources.tsv of this folder and of data/nation; memory: from the general histories, not looked up.
 
 path de_war
+picture march-de
 title The war it began
 history
 weight 70
@@ -41,6 +42,8 @@ title France
 text The great blow in the west, before those who can wait have grown too strong.
 
 path de_keep
+start 1936
+picture fields
 title Peace after Munich
 against de_war de_officers de_bloc
 weight 18
@@ -101,13 +104,13 @@ gives alarm * -5;will 4;guard FR -6;guard GB -6
 told Germany and France promise not to attack each other
 
 path de_officers
+picture berlin
 title The officers against Hitler
 against de_war de_keep de_bloc
 weight 0
 more 55 open:sudetenland
 more 12 open:sudetenland,level:FR-3|level:GB-3
 more 42 war:DE-FR,beaten:PL,!beaten:FR
-picture conspiracy
 aim Arrest him before the war he orders, and end his state.
 text The Chief of the General Staff calls the war lost before it has begun. Others have a plan: a division near Potsdam, an assault party for the Chancellery, the police stations of Berlin. All of it rests on one thing: that the West stands firm. If Hitler gets the land without a war, nobody will follow them: so the crisis has to go to its last day.
 text If it succeeds the regime ends, and what it does to people ends with it. If it fails, those who tried die.
@@ -151,6 +154,7 @@ odds +10 lost:DE-8 = The army has bled
 lost The arrest in the Chancellery fails. Somebody has talked. The officers are shot before the week is out, and the army swears its oath once more
 page path.coup
 ends
+record The new government strikes out the laws against the Jews and the decree on custody without a judge, dissolves the SS and the secret police, and opens the camps. Those who gave the orders are in custody and are to be tried. The murdered are not given back, and what was robbed is not yet. With this month the record of this state ends. In history it went on for years more: every other war you play tells it.
 leader General Ludwig Beck, head of state; Chancellor Carl Goerdeler
 gives anew;drop sudetenland;drop danzig;drop memel;rest rhineland;rest austria;rest sudetenland;rest prague;rest memel;rest danzig;rest norway;rest west;rest balkans;rest soviet;alarm * -15;favour * 32 put an end to Hitler and his state;will -10
 told Hitler is arrested in the Chancellery. General Beck speaks on the radio for a new government
@@ -172,6 +176,7 @@ gives alarm * -8;will 6;dial floor.guns 70% for 8;dial floor.tanks 60% for 8;dia
 told Germany and France sign a treaty over their border
 
 path de_bloc
+picture moscow
 title A bloc with Moscow
 against de_keep de_officers
 weight 18
@@ -202,18 +207,19 @@ told Germany keeps its troops out of Finland and Romania
 step de_bloc3
 title Molotov in Berlin
 days 30
-need beaten:FR
-text He comes with a list: Finland, Bulgaria, a base at the Straits. In history nobody answered it. Here it is answered, and he decides whether that is enough.
-ask alliance SU
-gives rest soviet;guard SU -10
+need beaten:FR = France is beaten
+text He comes with a list: Finland, Bulgaria, a base at the Straits. In history nobody answered it, and the order for the attack in the east was signed a month later. Here it is answered with a yes, and others pay for it.
+takes will -2
+gives rest soviet;guard SU -12;alarm SU -15;alarm FI 12;alarm BG 10;alarm TR 14;alarm RO 6
 page path.bloc
 told Berlin and Moscow agree on zones and join hands against Britain
 step de_bloc4
 title Rome and Madrid
 days 45
-text Rome has signed already and wants petrol. Madrid wants grain, guns and Morocco, and gives a promise without a day for it.
-ask alliance IT
-gives alarm IT -5;alarm ES -8;favour ES 8 sent it grain when it asked
+need war:DE-GB = We are at war with Britain
+text Rome wants petrol for its ships, Madrid wants grain, guns and Morocco. Each is told what the other has been promised, and by whom it will be paid.
+takes dial abroad.oil 80% for 4;dial abroad.food 90% for 4
+gives alarm IT -5;alarm ES -10;favour ES 10 sent it grain when it asked;favour IT 8 sent oil for its ships;firm IT 8;urge soviet -40
 told Germany, Italy and the Soviet Union speak with one voice to Madrid
 step de_bloc5
 title Everything against the sea

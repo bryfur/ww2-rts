@@ -73,3 +73,9 @@ start	by	to	against	size	while	source
 1939-09-01	DE	LV		0		Pact of 7 June 1939
 1939-09-01	DE	LT		0		Treaty of 22 March 1939, article 4
 1939-09-01	IT	YU		0		Treaty of 25 March 1937
+# The alliance of three, if Moscow has chosen it (offers.tsv). What it was to be: articles 1 and 2 of the draft of 24 July 1939, help at once if one of the three, or a state it has promised to defend, is attacked by Germany
+1936-01-01,1939-09-01	SU	FR	DE	20	alliance	Draft treaty of July 1939: from memory. Sizes ours
+1936-01-01,1939-09-01	SU	GB	DE	20	alliance	Draft treaty of July 1939: from memory. Sizes ours
+1936-01-01,1939-09-01	SU	PL	DE	20	alliance	Draft treaty of July 1939: from memory. Sizes ours
+1936-01-01,1939-09-01	GB	SU	DE	20	alliance	Draft treaty of July 1939: from memory. Sizes ours
+1936-01-01,1939-09-01	FR	SU	DE	20	alliance	Draft treaty of July 1939: from memory. Sizes ours

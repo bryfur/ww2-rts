@@ -427,7 +427,7 @@ int main(int argc, char** argv) {
     {   // Acts only a player takes up: no government comes to them by itself, each makes another world, and there is something to take up in a quiet year.
         int all = 0, dead = 0, alone = 0, quarters = 0, bare = 0;
         for (uint64_t s = 1; s <= 40; ++s) { Rough w = world(d, s); while (w.view.day < calendar::dayOf(1940, 1, 1)) for (auto& a : w.day()) alone += a.row >= 0 && d->acts[size_t(a.row)].own; }
-        for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].own) {
+        for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].own && d->acts[r].step < 0) {
             const int who = d->acts[r].power;
             bool differs = false;
             for (uint64_t s = 1; s <= 12 && !differs; ++s) {

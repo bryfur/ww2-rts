@@ -1,6 +1,7 @@
 # The long aims of the United Kingdom: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path gb_time
+picture airfield-gb
 title Time, then the guarantee
 history
 weight 70
@@ -47,6 +48,7 @@ gives dial abroad.arms 220% for 8;dial abroad.ore 115% for 8;will 3
 told Britain orders its weapons in America, on credit it does not have yet
 
 path gb_army
+picture march-gb
 title A continental army
 against gb_empire
 weight 14
@@ -62,7 +64,7 @@ title Five divisions, with everything
 days 150
 text The regular divisions get lorries, guns and tanks as if they were to go tomorrow. Two cruisers and forty bombers are not ordered.
 takes dial floor.ships 86% for 6;dial floor.planes 92% for 6
-gives drill 25;pace GB 10 for 6;send FR 2;alarm FR -3;alarm DE 2
+gives drill 25;pace GB 10 for 6;send FR 2;alarm FR -3;alarm DE 2;favour FR 24 equipped five divisions for its soil
 told Britain equips its regular divisions for France
 step gb_army2
 title Ports, trains, billets
@@ -95,6 +97,7 @@ gives staff 86;firm FR 6;alarm FR -4;send FR 4
 told The British army in France is put under French command
 
 path gb_empire
+picture sea
 title The Empire first
 against gb_army gb_moscow
 weight 10
@@ -144,16 +147,16 @@ gives alarm FR 15;alarm DE -10;alarm SU 6
 told Britain makes peace with Germany
 
 path gb_moscow
+picture moscow
 title Together with Moscow
 against gb_empire
 weight 14
 more 14 broken:DE,!pactberlin
 more 10 war:DE-SU
-picture alliance
 aim Berlin shall have to fear both ends of Europe at once.
 text The largest army of the continent stands where nobody else can help. It serves a dictatorship that has shot its own generals, and its neighbours fear it with reason. Whoever wants it has to speak to Warsaw as he has never spoken to an ally, and has to be quicker than Berlin.
 wanted Winston Churchill, who asked for a Grand Alliance on 14 March 1938; David Lloyd George; Anthony Eden, who offered to go to Moscow himself; the Labour Party.
-source memory; WP_MOLOTOVTALKS
+source ALLIANCE38; WP_MOLOTOVTALKS
 won There are three signatures under one treaty, and an army behind each of them.
 fails pactberlin,!war:GB-DE = Moscow has signed with Berlin. It was cheaper for Berlin, because it paid with other people's land.
 fails beaten:GB = Britain has laid down its arms.
@@ -192,19 +195,16 @@ step gb_moscow4
 start 1936
 title Full powers
 days 30
-need !moscow,!moscow2 = Moscow has not chosen yet
+need !moscow = Moscow has not chosen yet
+need !moscow2 = Moscow has not chosen yet
 text The Foreign Secretary goes himself, by air, with a paper that says he may sign. In history an admiral went by slow ship, and had to look for his authority in his luggage.
 gives offer alliance 16;offer pactberlin -8;alarm SU -6;favour SU 10 sent the Foreign Secretary with full powers;alarm DE 5
 told The British Foreign Secretary flies to Moscow with full powers
 step gb_moscow5
 start 1936
+when alliance
 title Three signatures
-days 14
-text Britain, France and the Soviet Union, each for the other two and for the small states between them. Moscow weighs it against what Berlin puts on the table.
-ask alliance SU
-gives will 6;firm FR 6;stake danzig 10;alarm PL -4
-page path.three
-told Britain, France and the Soviet Union sign an alliance
+text Britain, France and the Soviet Union, each for the other two and for the small states between them. Moscow decides when it has to: when Danzig is being asked for, or Prague is taken. Then it weighs what we have put on the table against what Berlin has.
 step gb_moscow6
 start 1939
 title An ambassador they will listen to

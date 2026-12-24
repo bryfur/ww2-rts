@@ -2,6 +2,7 @@
 # Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path su_time
+picture berlin
 title Time by a pact
 history
 weight 70
@@ -46,20 +47,21 @@ days 30
 need pactberlin,war:DE-GB = Germany is at war in the west
 text Oil, grain, manganese and phosphates to the day. As long as the trains come, somebody in Berlin has a reason to wait.
 takes will -2
-gives alarm DE -10;favour DE 10 sent the grain and oil it lived on;guard DE -6
+gives dial route.germany_grain 115% for 4;dial route.germany_oil 115% for 4;alarm DE -10;favour DE 10 sent the grain and oil it lived on;guard DE -6
 told Soviet grain and oil reach Germany on the day that was agreed
 
 path su_secure
+start 1936
+picture paris
 title Collective security
 against su_time su_alone
 weight 16
 more 16 fought:sudetenland
-picture alliance
 aim A treaty from the Atlantic to the Volga, before Berlin has made up its mind.
 text The enemies of Berlin are more than Berlin can fight, if they are one. But London does not trust a government that has its marshals shot, and Warsaw and Bucharest have had Russian garrisons before. The path has to buy trust with deeds, and trust is what Moscow has destroyed most of.
 text The regime stays. In 1937 and 1938 it kills hundreds of thousands of its own people while it speaks for peace in Geneva. The Report tells both.
 wanted Maxim Litvinov, People's Commissar for Foreign Affairs until 3 May 1939; Ivan Maisky in London and Yakov Surits in Paris.
-source MELT_POL2; VERSHININ
+source MELT_POL2; VERSHININ; LITTIT36
 won Nobody in Europe stands alone any more, and whoever begins a war has it on all sides.
 fails pactberlin = We have signed with Berlin.
 fails war:DE-SU = Germany has attacked before anybody signed.
@@ -68,21 +70,21 @@ title Numbers for Paris
 days 40
 need chamber = The French Chamber has voted the pact
 text The French staff asks what the Red Army would send if Germany attacks. So far each side has waited for the other to be honest first.
-gives favour FR 10 answered its General Staff with numbers;alarm FR -4;offer alliance 5
+gives favour FR 16 answered its General Staff with numbers;favour GB 6 shown that we mean it;alarm FR -4;offer alliance 5
 told Moscow tells the French General Staff what it would send
 step su_secure2
 title Back from the border
 days 60
-text All troops go back by a day's march from Poland and Romania, and foreign officers may come and count. If war comes, it costs four days.
+text All troops go back by a day's march from Poland and Romania, and foreign officers may come and count. Bucharest is told that nobody will ask for Bessarabia again: Litvinov and Titulescu had drafted that treaty in the summer of 1936. If war comes, all this costs four days.
 takes staff 106
-gives alarm PL -8;alarm RO -8;alarm FI -4;favour PL 16 moved our army back from its border;favour RO 16 moved our army back from its border;pace SU -5 for 4
+gives alarm PL -8;alarm RO -8;alarm FI -4;favour PL 28 moved our army back from its border;favour RO 44 moved our army back and let Bessarabia be;favour GB 12 moved our army back from its neighbours;pace SU -5 for 4
 told The Red Army moves back from the borders of Poland and Romania
 step su_secure3
 title A word that waits for nobody
 days 21
 need !settled:sudetenland = Czechoslovakia still has its border
 text The treaty of 1935 says that Moscow helps if Paris does. This one says that Moscow helps.
-gives word CZ 24 DE;alarm CZ -6;firm CZ 8;firm FR 5;alarm DE 5;favour FR 6 promised Prague help without waiting for anybody
+gives word CZ 24 DE;alarm CZ -6;firm CZ 8;firm FR 5;alarm DE 5;favour FR 14 promised Prague help without waiting for anybody;favour RO 8 promised Prague help without waiting for anybody;favour GB 8 promised Prague help without waiting for anybody
 told Moscow promises Prague its help, whatever others do
 step su_secure4
 title A road through somebody's country
@@ -112,6 +114,7 @@ gives staff 86;drill 18;will 6
 told The Red Army prepares to march through a friend's country
 
 path su_healed
+picture march-snow-su
 title An army healed
 weight 14
 more 10 held:polandeast
@@ -120,7 +123,7 @@ aim An army that can think for itself again, before it has to.
 text In 1937 and 1938 the state shot or jailed most of those who led its army above the regiments. The dead do not come back, and nobody who had them killed is asked about it. What can be done is to teach those who are left, to let some out of prison, and to let officers decide without being afraid of it.
 text The regime stays, and with it the fear. The Report runs on.
 wanted Boris Shaposhnikov at the General Staff, Semyon Timoshenko as Commissar from May 1940, Nikolai Voronov of the artillery, and every regiment that was in Finland.
-source MELT ch. 9; memory
+source MELT ch. 9; REINSTATED; memory
 won The army has learnt its trade again. What it lost in 1937 it has not got back.
 fails war:DE-SU = The war has come before the army was ready. What has been done stays done.
 step su_healed1
@@ -168,6 +171,8 @@ gives works DE 450;works RO 300;will 6;staff 94
 told The Red Army puts its main forces behind the rivers
 
 path su_alone
+start 1939
+picture london
 title Turn round in time
 against su_time
 weight 8
@@ -192,7 +197,7 @@ start 1939
 title The trains grow slower
 days 30
 text Snow, a broken bridge, a form that is missing. Berlin has made the same excuses for its machines.
-gives alarm DE 5;favour GB 6 held back Germany's oil;pace SU 8 for 4;will 2
+gives dial route.germany_oil 40% for 6;dial route.germany_grain 50% for 6;alarm DE 5;favour GB 6 held back Germany's oil;pace SU 8 for 4;will 2
 told Soviet trains to Germany run late
 step su_alone3
 start 1939

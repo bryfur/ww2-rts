@@ -16,26 +16,12 @@ void Ui::coulds(app::Game& g) {
     if (!g.war || g.war->hour / 24 == couldDay_ || std::any_of(g.answers.begin(), g.answers.end(), [](auto& a) { return a.id.starts_with("begin:"); })) return;
     couldDay_ = g.war->hour / 24, could_ = campaign::could(*g.war);
     std::stable_sort(could_.begin(), could_.end(), [](auto& a, auto& b) { return a.days < b.days; });
-    for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_) couldAt_ = int(i);
+    for (size_t i = 0; i < could_.size() && !couldWant_.empty(); ++i) if (could_[i].id == couldWant_ || (couldWant_.back() == ':' && could_[i].id.starts_with(couldWant_))) { couldAt_ = int(i); break; }
     couldWant_.clear();
     couldAt_ = std::clamp(couldAt_, -1, std::max(0, int(could_.size()) - 1));
 }
 
 // The slip under the tray of papers, and in its place when there is none.
-void Ui::couldSlip(Paint& p, app::Game& g) {
-    if (!g.front || modal() || !begun_) return;
-    coulds(g);
-    if (could_.empty()) return;
-    const float s = p.s, x = std::floor(p.v.w / 2 + 231 * s), y = g.papers.empty() ? 6 * s : 40 * s;
-    const std::string word = could_.size() == 1 ? "1 decision" : say("%zu decisions", could_.size());
-    const Rect r{x, y, x + std::max(80 * s, p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 18 * s), y + 24 * s};
-    const Laid laid = lay(p, 24);
-    p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 24);
-    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
-    p.sign(r.x0 + 9 * s, r.y0 + 16 * s, word, 13, kBlue);
-    hots_.push_back({r, [this] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, {}, "could"});
-}
-
 void Ui::couldSheet(Paint& p, app::Game& g) {
     coulds(g);
     const float s = p.s, l = std::max(1.0f, s), w = std::min(760 * s, p.v.w - 40 * s), h = std::min(430 * s, p.v.h - 60 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
@@ -88,6 +74,7 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
         ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
             if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
+            if (id.starts_with("send:")) did("send");
             did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
         }, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 162 * s, y0 + h - 31 * s, g.refused, 13, kRed);

@@ -37,7 +37,7 @@ void Ui::stepGo(app::Game& g, const std::string& to) {
     if (to == "economy" || to == "supplies") { worksOpen(g), turnTo(to == "supplies" ? Supplies : Equipment); return; }
     if (to == "diplomacy") { countries_ = true, skies_ = waters_ = false; return; }
     if (to == "navy") { waters_ = true, countries_ = skies_ = false, g.formations.clear(); return; }
-    if (to == "decisions" || to == "drill") { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = to == "drill" ? "drill:0" : ""; return; }
+    if (to == "decisions" || to == "drill" || to == "send") { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = to == "drill" ? "drill:0" : to == "send" ? "send:" : ""; return; }
     if (to == "papers") {
         for (auto& q : g.papers) if (q.kind == app::Paper::Question) { open_ = q.id, choice_ = -1, readTop_ = 0; return; }
         call(g, "Nothing waits for your signature now", "The paper comes when it is due, and stops the clock.", {});

@@ -197,7 +197,8 @@ bool Ui::signAir(app::Game& g) {
     sound::play(sound::Cue::Stamp);
     const Spot at = o.cell >= 0 ? spot(g, o.cell) : o.hq >= 0 ? base(g, o.hq).at : Spot{};
     news_.push_back({c.hour, c.airHqs[size_t(h)].name + ": " + what, 0, 1, at.x != 0, at});
-    g.report("air " + c.airHqs[size_t(h)].name + ": " + what);
+    g.report("air " + c.airHqs[size_t(h)].name + ": " + what), did("air");
+    airHq_ = -1;                                                // signed, and out of his hand, as with a fleet
     return true;
 }
 
@@ -239,20 +240,24 @@ void Ui::airNow(const app::Game& g) {
     airThink(g);
     for (auto& s : c.bombings) if (c.friends(g.nation, s.by)) airBill_.killed += s.dead; else if (c.friends(g.nation, s.on)) airBill_.suffered += s.dead;
 }
+// The command under the highest with most of these fit to fly that reach it, and nobody's order.
+int Ui::airFor(const app::Game& g, Role a, Role b, int cell, int more) const {
+    const Campaign& c = *g.war;
+    int found = -1, most = 11;
+    for (auto& r : airRows(g)) if (!r.depth && !c.airHqs[size_t(r.hq)].held) {
+        int n = 0;
+        for (auto& w : c.wings) if ((w.role == a || w.role == b) && flies(g, w, r.hq) && c.ground->metres(w.cell, cell) < (w.reach + more) * 1000.0) n += w.ready;
+        if (n > most) most = n, found = r.hq;
+    }
+    return found;
+}
+
 // The one thing in the air most worth doing now that nobody has been told to do: an army of ours under the enemy's sky, one that attacks without bombers, our towns without fighters, railways that feed his front.
 void Ui::airThink(const app::Game& g) {
     airIdea_ = {};
     const Campaign& c = *g.war;
     const int side = c.side(g.nation);
-    auto best = [&](Role a, Role b, int cell, int more) {       // the command under the highest with most of these fit to fly that reach it, and nobody's order
-        int found = -1, most = 11;
-        for (auto& r : airRows(g)) if (!r.depth && !c.airHqs[size_t(r.hq)].held) {
-            int n = 0;
-            for (auto& w : c.wings) if ((w.role == a || w.role == b) && flies(g, w, r.hq) && c.ground->metres(w.cell, cell) < (w.reach + more) * 1000.0) n += w.ready;
-            if (n > most) most = n, found = r.hq;
-        }
-        return found;
-    };
+    auto best = [&](Role a, Role b, int cell, int more) { return airFor(g, a, b, cell, more); };
     auto offer = [&](int hq, AirOrder o, std::string why) { if (hq < 0 || airIdea_.hq >= 0) return; if (auto it = notNow_.find(why); it != notNow_.end() && c.hour - it->second < 24 * 5) return; airIdea_ = {hq, o, std::move(why)}; };
     if (c.war(g.nation) && side >= 0) {
         struct Army { int hq = -1, bad = 0, help = 0, fights = 0, cell = -1; };

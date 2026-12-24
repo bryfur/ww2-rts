@@ -649,6 +649,7 @@ void Ui::update(app::View& v, app::Game& g) {
     if (menu_ && !g.paused) g.paused = true;
     if (was != aloft_) tool_ = Tool::None, boxing_ = drawing_ = false, grip_ = NoGrip;
     if (!was && aloft_) g.pace.release();                       // what slowed the clock down there is no reason up here
+    holdPages(g);
     if (g.trace) audit(g);
     warUpdate(g), watchRun(g);
     if (refusedAt_ < 0) refusedAt_ = v.time;

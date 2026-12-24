@@ -271,6 +271,13 @@ private:
     float strikeHeight(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
     float strikeRows(Paint&, app::Game&, const std::vector<int>& hqs, float x, float r, float y);           // where it ends
     bool strikeButton(Paint&, app::Game&, const std::vector<int>& hqs, Rect);       // Stop, or Start again
+    // What helps an attack: aircraft that nobody has told what to do, and the heavy guns of quiet fronts. They come unless he says no.
+    int airFor(const app::Game&, campaign::Role, campaign::Role, int cell, int more) const;           // the air command for it, -1
+    const std::string& helpWords(const app::Game&, int hq, bool air) const;     // "72 aircraft of the 1st Air Army"; empty: there is none
+    std::string helpFor(const app::Game&, int hq, bool air) const;
+    mutable std::map<std::pair<int, bool>, std::pair<int, std::string>> help_;
+    void helpAttack(app::Game&, const std::vector<int>& hqs);     // the order is signed: they get theirs
+    std::set<int> noAir_, noGuns_;                              // [army]: he keeps them out of it
     void strikeSheet(Paint&, app::Game&);
     std::string strikeState(const app::Game&, int hq) const;
     void strikeAnswer(app::Game&, int hq, Campaign::After);
@@ -356,6 +363,16 @@ private:
     bool about_ = false;                                        // of the first page: the long text about the country lies over it
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
     static std::vector<std::string> askedOf(const std::string& country, int day);           // the three things asked of him there
+    // nudge.cpp: what calls him, one thing at a time; and pages hold the clock while they are read
+    const std::string& nudge(app::Game&);                       // the button with the blue point: aims, books, lab, paths, could; empty: none
+    bool pageLies() const;
+    void holdPages(app::Game&);
+    std::map<std::string, int> nudged_;                         // the hour he last looked there
+    std::set<std::string> couldSeen_;                           // decisions he has had before him
+    std::string nudge_;
+    int nudgeHour_ = -1, nudgeWar_ = -1, nudgeRest_ = -1;
+    int warWord_ = -1;                                          // the hour he signed that we go to war
+    bool pageLay_ = false, pageRan_ = false, ranLast_ = false;
     // steps.cpp: these as a list beside the map, until they are done
     struct Step { std::string text, to; std::vector<std::pair<std::string, int>> done; bool over = false; };
     std::vector<Step> steps_;
@@ -454,7 +471,6 @@ private:
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
-    void couldSlip(Paint&, app::Game&);
     std::string pointing_;                                      // what he has to point at a place for: a Could::id
     int stretchCell_ = -2;                                      // where the pencil points, and what that is
     std::string stretchSays_;
@@ -687,6 +703,9 @@ private:
     // hud.cpp: a button for every page, and for what the map shows
     struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; float size = 10; };      // why: it cannot be pressed; count: a number at its corner
     void hudButton(Paint&, app::Game&, Rect, const Button&), hudBar(Paint&, app::Game&), hudViews(Paint&, app::Game&);
+    int armyWaits(const app::Game&) const;                      // matters of the army that wait for his word
+    void putDown(app::Game&);                                   // the fleet, the squadron, the air command and the tool in his hand: another page is another matter
+    void deskRow(Paint&, app::Game&, Rect);                     // orders, quiet fronts, readiness, on the paper of the army
     bool pageIcon(Paint&, float x, float y, int icon, bool on, std::function<void()> click, const std::string& name);
     void holdRow(Paint&, float& y, const char* what, int& level, const std::string& name);
     void planSheet(Paint&, app::Game&);

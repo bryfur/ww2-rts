@@ -311,7 +311,7 @@ void Campaign::resolveAllies() {
 }
 
 // The harbour they come by: any of the ally's from which the front can be reached, by what the admirals say of the way there, and only then by how far it is. The British of 1939 went to Cherbourg.
-bool Campaign::chooseQuay(Overseas& f, int unit) {
+bool Campaign::chooseQuay(Overseas& f, int unit) const {
     if (f.quay >= 0 && friends(f.host, owner[size_t(f.quay)]) && hour < f.chosen + 30 * 24) return true;
     const std::vector<uint8_t> there = landOf(f.host, {f.place});
     const int home = seat(f.nation);
@@ -328,7 +328,9 @@ bool Campaign::chooseQuay(Overseas& f, int unit) {
 
 void Campaign::sendMore(Overseas& f, const Weighed& w) {
     Overseas::Why why = w.why;
-    int left = std::min<int>({w.more, kLoads, (std::min<int>(w.base, w.harbours) - w.there - w.coming) / 10});
+    int more = w.more;
+    if (f.nation == player && f.agreed > 0) { more = f.agreed; if (why == Overseas::Keeps || why == Overseas::Enough) why = Overseas::Sends; }        // how many stay at home he has said himself
+    int left = std::min<int>({more, kLoads, (std::min<int>(w.base, w.harbours) - w.there - w.coming) / 10});
     const bool full = why == Overseas::Sends && w.base < w.harbours && w.base - w.there - w.coming < 10;       // the depots are what is short
     if (f.nation == player) left = std::min<int>(left, f.agreed);
     bool went = false;
@@ -493,6 +495,30 @@ bool Campaign::agree(uint8_t host, bool yes) {
         return true;
     }
     return false;
+}
+
+int Campaign::maySend(uint8_t ally, Overseas* there) const {
+    if (!player || !overSea || !sea || !ally || ally >= kNations || ally == player) return 0;
+    const Overseas* f = force(player, ally);
+    if (f && (f->wants > 0 || f->agreed > 0 || f->leaves || f->over)) return 0;       // it has asked already, or they are on their way
+    const Weighed w = weighAlly(player, ally);
+    if (w.why == Overseas::Peace || w.why == Overseas::ByLand || w.why == Overseas::Lost || w.why == Overseas::Harbours) return 0;
+    int n = 0, first = -1;
+    for (int i : w.fit) if (size(types[size_t(units[size_t(i)].type)]) >= 10) ++n, first = first < 0 ? i : first;
+    if (!n) return 0;
+    Overseas to = f ? *f : Overseas{};
+    to.nation = player, to.host = ally;
+    if (!to.begun() && (!choosePlace(to, 2) || !chooseQuay(to, first))) return 0;
+    if (there) *there = to;
+    return std::min(n, 6);
+}
+bool Campaign::sendTo(uint8_t ally, int many) {
+    Overseas to;
+    if (many < 1 || maySend(ally, &to) < many) return false;
+    to.agreed = int16_t(many), to.agreedAt = hour, to.told = Overseas::Sends;
+    if (!to.begun()) to.since = hour;
+    for (Overseas& f : overseas) if (f.nation == player && f.host == ally) return f = to, true;
+    return overseas.push_back(to), true;
 }
 
 // A word that was given and cannot be kept is not passed over.

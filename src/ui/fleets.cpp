@@ -116,7 +116,8 @@ bool Ui::signFleet(app::Game& g) {
     const auto& t = g.war->sea.fleets[size_t(f)];
     const navy::Point m = o.where ? o.where.middle() : g.war->sea.book->ports[size_t(std::max(0, t.base))].at;
     news_.push_back({g.war->hour, t.name + ": " + app::fleetSentence(o), 0, 1, true, {double(m.x), double(m.y)}});
-    g.report("fleet " + t.name + ": " + app::fleetSentence(o)), sound::play(sound::Cue::Stamp);
+    g.report("fleet " + t.name + ": " + app::fleetSentence(o)), sound::play(sound::Cue::Stamp), did("navy");
+    if (openFleet(g) == f && !giving_) fleet_ = -1, tool_ = Tool::None;         // signed, and out of his hand: its slip would lie over whatever he opens next
     return true;
 }
 bool Ui::leaveFleet(app::Game& g) {

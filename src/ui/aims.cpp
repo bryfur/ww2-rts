@@ -41,7 +41,7 @@ void Ui::drawAimsLine(Paint& p, app::Game& g, Rect r) {
     if (aims_) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
     else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
     const int n = book_.running();
-    const bool room = n < aims::Book::kMost, fresh = room && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
+    const bool fresh = nudge(g) == "aims";
     std::string t = n > 1 ? say("%d objectives: ", n) : n ? "Objective: " : aimOffers_.empty() ? "No objective set" : "Choose an objective";
     for (auto& a : book_.all) if (a.state == Aim::Runs) { t += book_.row(*g.war, a).title; break; }
     const float most = r.x1 - x - (fresh ? 20 : 8) * s;

@@ -34,7 +34,7 @@ std::string Ui::near(const app::Game& g, double x, double y) const {
     const City* best = nullptr;
     double d = 1e12;
     for (auto& c : g.war->ground->cities) {
-        if (c.people < 15) continue;
+        if (c.people < 15 || c.suburb) continue;
         const double e = std::hypot(g.war->ground->mapX(c.cell) - x, g.war->ground->mapY(c.cell) - y) * (c.people < 60 ? 1.6 : 1);     // rather by a place one knows
         if (e < d) d = e, best = &c;
     }
@@ -146,6 +146,8 @@ void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
     skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
+    noAir_.clear(), noGuns_.clear(), help_.clear();
+    nudged_.clear(), couldSeen_.clear(), nudge_.clear(), nudgeHour_ = nudgeWar_ = nudgeRest_ = warWord_ = -1;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = always_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
@@ -661,7 +663,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     landsTell(g);
     groupMarks(p, g), drawOthers(p, g), drawExercises(p, g), drawAims(p, g), drawBouts(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
-    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), weeksSlip(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
     if (papers_) {
         armySheet(p, g);
@@ -743,7 +745,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const bool land = !countries_ && !skies_ && !waters_;
     float weekLean = 0;
     const std::string week = land && c.war(g.nation) ? weekSays(g, weekLean) : "";
-    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (week.empty() ? 0 : 20 * s) + (land ? 15 * s : 0);      // his aims, how the week went, and what the columns are, above the first army
+    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (week.empty() ? 0 : 20 * s) + (land ? 39 * s : 0);      // the row of links, his aims, how the week went, and what the columns are, above the first army
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
@@ -769,19 +771,11 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const float x = army_.x0 + 12 * s;
     const std::string& whose = c.nations[size_t(countries_ && land_ ? land_ : int(g.nation))].name;
     p.emblem(x + 12 * s, army_.y0 + 19 * s, 12 * s, whose);
-    p.title(x + 31 * s, army_.y0 + 27 * s, skies_ ? "Air force" : waters_ ? "Navy" : whose + (countries_ ? " and the others" : ""), 23, kInk, army_.x1 - x - (land ? 122 : 46) * s);
+    p.title(x + 31 * s, army_.y0 + 27 * s, skies_ ? "Air force" : waters_ ? "Navy" : whose + (countries_ ? " and the others" : ""), 23, kInk, army_.x1 - x - 46 * s);
     p.t.box(x, army_.y0 + 35 * s, army_.x1 - 12 * s, army_.y0 + 35 * s + l, alpha(kInk, 0.6f));
-    if (land) {                                                 // what each side could field tonight
-        const float wide = p.t.width("Readiness", {12.5f * s, 0, 0, 0.012f, Text::Sign});
-        const Rect r{army_.x1 - 34 * s - wide, army_.y0 + 7 * s, army_.x1 - 8 * s, army_.y0 + 31 * s};
-        const bool near = over(r);
-        if (near) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.09f)), hint_ = "If war came tonight: what each side could field (F8)";
-        Paint small = p;
-        small.s *= 0.78f;
-        glyph(small, r.x0 + 11 * s, army_.y0 + 19 * s, Sign::Moon, near ? kRed : kInk, kPaper);
-        p.sign(army_.x1 - 12 * s, army_.y0 + 23.5f * s, "Readiness", 12.5f, near ? kRed : kInk, Right);
-        hots_.push_back({r, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "hud:tonight"});
-        hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, r.x0, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
+    if (land) {
+        deskRow(p, g, {army_.x0 + 5 * s, army_.y0 + 38 * s, army_.x1 - 5 * s, army_.y0 + 60 * s});
+        hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, army_.x1 - 8 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     }
     if (countries_) return countriesPage(p, g, army_);
     if (skies_) return drawFleetItems(p, army_);
@@ -790,7 +784,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         if (harbours_ && openFleet(g) < 0) seaRowsPage(p, g, {army_.x0, army_.y0 + 22 * s, army_.x1, army_.y1});
         return;
     }
-    if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 38 * s, army_.x1 - 5 * s, army_.y0 + 38 * s + step});
+    if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 63 * s, army_.x1 - 5 * s, army_.y0 + 63 * s + step});
     float y = army_.y0 + 38 * s + line;
     if (!week.empty()) {                                        // is he winning?
         const float wy = y - 24 * s;

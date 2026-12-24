@@ -45,6 +45,7 @@ struct Options {
     int after = 90;                                     // with --still: frames drawn after everything has come in
     double share = 1;                                   // of the screen's pixels each way, for the land; 0: as many as the card can do in time
     double tell = 0;                                    // print how long frames take, every so many seconds
+    std::string chart;                                  // look at this chart of the world alone (map::charts): its land and names, no globe, no war; for tools
     std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
@@ -553,9 +554,12 @@ int App::run(const Options& o) {
     const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
-    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
-    terrain_.globe.start(o.data + "/world.globe", world_);
-    if (auto w = map::Weather::of(world_.folder + "europe.sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
+    if (o.owners >= 0) world_.linesOf = o.owners;
+    if (!o.chart.empty()) { if (!world_.open(o.data + "/" + o.chart + ".map", o.data + "/" + o.chart + ".vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; } }
+    else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    if (o.chart.empty()) terrain_.globe.start(o.data + "/world.globe", world_);
+    else Camera::whole = true, terrain_.margin = false;                               // margin.glsl knows the frame of Europe's chart only
+    if (auto w = map::Weather::of(world_.folder + (o.chart.empty() ? "europe" : o.chart) + ".sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -597,13 +601,14 @@ int App::run(const Options& o) {
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
+    else if (!o.chart.empty()) {}
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, sky_ = weather_, game_.weather = sky_.get(), game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
-    map::project(20, 52, cam_.x, cam_.y);
+    map::project(map::charts[map::chart()].lon, map::charts[map::chart()].lat, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
     if (!o.look.empty()) {
         const Shot& s = o.look[0];
@@ -707,6 +712,7 @@ int main(int argc, char** argv) {
         else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
+        else if (a == "--chart") { o.chart = value(), o.hud = o.battle = false, o.bare = true; if (o.hour == -1) o.hour = -2; if (!map::useChart(o.chart)) { fprintf(stderr, "no such chart: %s\n", o.chart.c_str()); return 2; } }
         else if (a == "--no-names") o.hud = o.names = false, o.bare = true;       // the land alone: photographs
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
@@ -754,6 +760,7 @@ int main(int argc, char** argv) {
                 "[--companies] "
                 "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
+                "[--chart NAME] "
                 "[--no-hud] "
                 "[--bare | --no-names] "
                 "[--owners DATE] "

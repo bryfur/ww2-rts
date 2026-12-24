@@ -44,3 +44,133 @@ Safi	-9.24	32.30	MOR	1	phosphate quay	8	4000	2000	yes	memory,ours	low
 Mogador	-9.77	31.51	MOR	1	lighters	3	200	150	no	memory,ours	low	
 Kuwait	47.99	29.38	KUW	1	dhows	2	100	100	no	memory,ours	low	
 Bahrain (Sitra)	50.62	26.16	BAH	1	oil jetty	9	500	500	no	memory,ours	low	
+# ---- Asia's chart
+Yokohama	139.65	35.45	JP	5	quays for 40 ships	10	30000	25000	yes	memory,ours (tonnes)	low	
+Tokyo	139.77	35.65	JP	3	lighters; quays at Shibaura since 1934	7	9000	9000	yes	memory,ours (tonnes)	low	Opened to foreign trade only in 1941
+Kobe	135.20	34.68	JP	5	piers for 45 ships	10	35000	28000	yes	memory,ours (tonnes)	low	
+Osaka	135.43	34.65	JP	5	quays for 40 ships	9	30000	24000	yes	memory,ours (tonnes)	low	
+Nagoya	136.88	35.08	JP	4	quays for 20 ships	9	14000	12000	yes	memory,ours (tonnes)	low	
+Moji	130.97	33.95	JP	4	roads for 60 ships, coal piers	10	25000	18000	yes	memory,ours (tonnes)	low	Where Japan's convoys gathered
+Wakamatsu	130.80	33.91	JP	4	coal quays	8	22000	15000	yes	memory,ours (tonnes)	low	Coal of Chikuho
+Nagasaki	129.86	32.75	JP	3	quays for 6, roads	10	6000	5000	yes	memory,ours (tonnes)	low	Mitsubishi's shipyard
+Sasebo	129.72	33.16	JP	4	naval base	12	6000	6000	yes	memory,ours (tonnes)	low	Naval base
+Kure	132.55	34.23	JP	5	naval base and yard	14	8000	8000	yes	memory,ours (tonnes)	low	Naval base; Yamato was built here
+Yokosuka	139.67	35.29	JP	4	naval base and yard	13	6000	6000	yes	memory,ours (tonnes)	low	Naval base
+Maizuru	135.38	35.48	JP	3	naval base	10	4000	4000	yes	memory,ours (tonnes)	low	Naval base
+Hiroshima (Ujina)	132.46	34.35	JP	2	lighters, two piers	8	5000	5000	yes	memory,ours (tonnes)	low	From here Japan's armies went to China
+Hakodate	140.72	41.78	JP	3	quays for 8, train ferry	9	8000	6000	yes	memory,ours (tonnes)	low	Train ferry to Aomori
+Otaru	141.01	43.20	JP	3	quays for 10	9	9000	7000	yes	memory,ours (tonnes)	low	Coal
+Muroran	140.97	42.33	JP	3	coal piers	10	12000	9000	yes	memory,ours (tonnes)	low	Coal and steel
+Niigata	139.07	37.93	JP	2	quays for 6	8	5000	5000	yes	memory,ours (tonnes)	low	Shortest way to Manchuria
+Tsuruga	136.07	35.66	JP	2	quays for 4	9	3000	3000	yes	memory,ours (tonnes)	low	
+Shimonoseki	130.93	33.95	JP	2	ferries	8	4000	4000	yes	memory,ours (tonnes)	low	Ferry to Fusan
+Kagoshima	130.56	31.59	JP	2	quays for 4	9	2500	2000	yes	memory,ours (tonnes)	low	
+Naha	127.67	26.21	JP	1	two ships at the quay	6	800	600	no	memory,ours (tonnes)	low	
+Fusan	129.04	35.10	KOR	4	quays for 14	10	15000	13000	yes	memory,ours (tonnes)	low	Ferry from Shimonoseki
+Jinsen	126.62	37.47	KOR	3	tidal basin for 5	8	5000	4000	yes	memory,ours (tonnes)	low	Tides of nine metres
+Genzan	127.43	39.17	KOR	2	quays for 4	9	3000	2500	yes	memory,ours (tonnes)	low	
+Seishin	129.80	41.78	KOR	3	quays for 8	9	6000	6000	yes	memory,ours (tonnes)	low	
+Rashin	130.30	42.24	KOR	3	quays for 9	10	7000	8000	yes	memory,ours (tonnes)	low	Built by the South Manchuria Railway from 1932
+Chinnampo	125.39	38.72	KOR	2	quays for 4	8	4000	3000	yes	memory,ours (tonnes)	low	
+Kiirun	121.75	25.13	TAI	3	quays for 14	10	9000	7000	yes	memory,ours (tonnes)	low	
+Takao	120.27	22.62	TAI	3	quays for 16	9	9000	7000	yes	memory,ours (tonnes)	low	
+Mako	119.56	23.55	TAI	2	naval roads	10	800	800	no	memory,ours (tonnes)	low	Naval base
+Otomari	142.78	46.62	KRF	1	one mole, ice in winter	7	1200	800	yes	memory,ours (tonnes)	low	
+Dairen	121.65	38.93	KWA	5	quays for 40	10	32000	22000	yes	memory,ours (tonnes)	low	Of all the trade of Manchuria half went through it
+Port Arthur	121.25	38.80	KWA	2	naval basin	9	2000	2000	yes	memory,ours (tonnes)	low	Naval base
+Yingkow	122.23	40.68	MCK	2	river quays, ice in winter	6	5000	3000	yes	memory,ours (tonnes)	low	
+Antung	124.39	40.12	MCK	1	river quays	4	2500	1500	yes	memory,ours (tonnes)	low	
+Hulutao	121.00	40.70	MCK	2	quays for 4	8	2500	3000	yes	memory,ours (tonnes)	low	
+Chinwangtao	119.61	39.90	CN	3	coal piers for 7	8	14000	9000	yes	memory,ours (tonnes)	low	Kailan's coal; free of ice
+Tangku (Tientsin)	117.66	38.98	CN	3	river quays and lighters over the bar	5	8000	7000	yes	memory,ours (tonnes)	low	Great ships lie 15 km out. The Japanese army began a new harbour in 1939
+Tsingtao	120.31	36.08	CN	4	moles for 20	10	9000	7000	yes	memory,ours (tonnes)	low	
+Chefoo	121.39	37.55	CN	1	lighters	7	1500	800	no	memory,ours (tonnes)	low	
+Weihaiwei	122.13	37.50	CN	1	roads	9	400	300	no	memory,ours (tonnes)	low	Summer station of Britain's China Squadron until 1940
+Lienyunkang	119.44	34.74	CN	2	two piers	7	4000	3000	yes	memory,ours (tonnes)	low	
+Shanghai	121.49	31.25	CN	5	wharves and buoys for 100	9	32000	22000	yes	memory,ours (tonnes)	low	
+Nanking (Pukow)	118.73	32.09	CN	3	hulks, coal pier	9	5000	3500	yes	memory,ours (tonnes)	low	Ocean ships in summer
+Wuhu	118.35	31.34	CN	2	hulks	7	2500	1500	yes	memory,ours (tonnes)	low	
+Kiukiang	115.99	29.73	CN	2	hulks	6	2000	1200	yes	memory,ours (tonnes)	low	
+Hankow	114.30	30.58	CN	3	hulks and bund	7	6000	4000	yes	memory,ours (tonnes)	low	Ocean ships from May to October
+Ichang	111.28	30.70	CN	1	hulks	4	1200	800	no	memory,ours (tonnes)	low	
+Chungking	106.58	29.56	CN	1	junks and steamers	3	800	800	no	memory,ours (tonnes)	low	
+Ningpo	121.56	29.88	CN	1	river quays	6	1500	600	yes	memory,ours (tonnes)	low	
+Wenchow	120.65	28.02	CN	1	river quays	5	700	300	no	memory,ours (tonnes)	low	
+Foochow (Pagoda Anchorage)	119.45	25.98	CN	1	lighters	7	1500	500	no	memory,ours (tonnes)	low	
+Amoy	118.07	24.45	CN	2	buoys for 12	11	2500	1000	no	memory,ours (tonnes)	low	
+Swatow	116.68	23.35	CN	2	buoys for 10	8	3500	1500	yes	memory,ours (tonnes)	low	
+Canton (Whampoa)	113.42	23.09	CN	3	river quays	7	5000	2500	yes	memory,ours (tonnes)	low	
+Hong Kong	114.17	22.30	HKG	5	wharves for 15, buoys for 70	11	25000	10000	yes	memory,ours (tonnes)	low	Britain's naval base in the east until Singapore
+Macao	113.54	22.19	MAC	1	lighters	3	600	500	no	memory,ours (tonnes)	low	
+Fort Bayard	110.41	21.19	KCW	1	roads	10	600	500	no	memory,ours (tonnes)	low	
+Hoihow	110.32	20.03	CN	1	lighters far out	3	500	400	no	memory,ours (tonnes)	low	
+Yulin (Hainan)	109.55	18.22	CN	1	roads, from 1940 a naval base	10	200	5000	yes	memory,ours (tonnes)	low	
+Vladivostok	131.89	43.11	SU	4	quays for 20	10	9000	14000	yes	memory,ours (tonnes)	low	Half of what America sent the Soviet Union went through it, in Soviet ships
+Sovetskaya Gavan	140.29	48.97	SU	1	roads	10	500	800	no	memory,ours (tonnes)	low	
+Nakhodka	132.88	42.81	SU	1	a fishing harbour	8	200	500	yes	memory,ours (tonnes)	low	
+Petropavlovsk-Kamchatsky	158.65	53.02	SU	1	two quays	9	500	1500	no	memory,ours (tonnes)	low	
+Magadan (Nagayevo)	150.72	59.55	SU	1	one pier	8	800	1200	no	memory,ours (tonnes)	low	
+Haiphong	106.68	20.87	TON	3	quays for 6	7	5500	4000	yes	memory,ours (tonnes)	low	
+Tourane	108.22	16.08	ANN	1	lighters	7	800	700	yes	memory,ours (tonnes)	low	
+Camranh	109.15	11.90	ANN	1	roads for a fleet	15	200	800	yes	memory,ours (tonnes)	low	
+Saigon	106.71	10.77	COC	3	quays for 12, buoys	9	8000	6000	yes	memory,ours (tonnes)	low	Two thirds of a million tonnes of rice a season
+Bangkok	100.57	13.71	TH	2	buoys and lighters over the bar	4	5000	3500	yes	memory,ours (tonnes)	low	Great ships lie outside the bar at Koh Sichang
+Singora	100.60	7.22	TH	1	lighters	3	300	600	yes	memory,ours (tonnes)	low	
+Singapore	103.83	1.26	STS	5	wharves for 22, roads for 80	10	25000	12000	yes	memory,ours (tonnes)	low	
+Seletar naval base	103.83	1.47	STS	4	dry dock for the greatest ships, no fleet	12	2000	2000	yes	memory,ours (tonnes)	low	Naval base, opened on 14 February 1938
+Penang	100.35	5.42	STS	3	wharves for 5, roads	9	6000	3500	yes	memory,ours (tonnes)	low	
+Port Swettenham	101.39	3.00	FMS	2	wharves for 3	8	4000	2500	yes	memory,ours (tonnes)	low	
+Malacca	102.24	2.19	STS	1	lighters	3	500	400	yes	memory,ours (tonnes)	low	
+Kuching	110.35	1.56	SAR	1	river quays	4	300	200	no	memory,ours (tonnes)	low	
+Miri	113.98	4.39	SAR	1	oil by lines into the sea	9	3000	2500	no	memory,ours (tonnes)	low	Oil of Seria and Miri
+Labuan	115.25	5.28	STS	1	coal wharf	8	400	800	no	memory,ours (tonnes)	low	
+Jesselton	116.07	5.98	NBO	1	one wharf	7	300	300	yes	memory,ours (tonnes)	low	
+Sandakan	118.12	5.84	NBO	1	one wharf	7	500	300	no	memory,ours (tonnes)	low	
+Batavia (Tandjong Priok)	106.88	-6.10	NEI	4	quays for 25	9	9000	6000	yes	memory,ours (tonnes)	low	
+Soerabaja	112.73	-7.20	NEI	4	quays for 20, naval base	9	9000	6000	yes	memory,ours (tonnes)	low	Base of the Dutch navy
+Semarang	110.42	-6.95	NEI	2	lighters	4	3000	2000	yes	memory,ours (tonnes)	low	
+Cheribon	108.57	-6.72	NEI	1	lighters	4	1000	800	yes	memory,ours (tonnes)	low	
+Tjilatjap	109.01	-7.73	NEI	2	quays for 4	9	2000	2000	yes	memory,ours (tonnes)	low	The only good harbour on Java's south coast
+Palembang	104.77	-2.98	NEI	3	oil jetties for 6	7	9000	7000	yes	memory,ours (tonnes)	low	3 million tonnes of oil a year
+Belawan (Medan)	98.69	3.78	NEI	2	quays for 6	8	4000	2500	yes	memory,ours (tonnes)	low	
+Padang (Emmahaven)	100.37	-1.00	NEI	2	quays for 4	9	2500	1500	yes	memory,ours (tonnes)	low	
+Sabang	95.32	5.88	NEI	2	coal wharf	10	2000	1200	no	memory,ours (tonnes)	low	
+Benkoelen	102.25	-3.79	NEI	1	lighters	3	200	150	no	memory,ours (tonnes)	low	
+Pontianak	109.34	-0.02	NEI	1	river quays	4	500	400	no	memory,ours (tonnes)	low	
+Bandjermasin	114.58	-3.33	NEI	1	river quays	5	700	500	no	memory,ours (tonnes)	low	
+Balikpapan	116.81	-1.27	NEI	3	oil jetties for 7	10	6000	4500	no	memory,ours (tonnes)	low	Refinery
+Tarakan	117.60	3.29	NEI	2	oil piers for 3	9	3000	2000	no	memory,ours (tonnes)	low	Oil so pure that ships burned it raw
+Makassar	119.41	-5.13	NEI	2	quays for 6	9	2500	1800	no	memory,ours (tonnes)	low	
+Menado	124.84	1.49	NEI	1	lighters	6	300	300	no	memory,ours (tonnes)	low	
+Kendari	122.60	-3.97	NEI	1	roads	9	100	500	no	memory,ours (tonnes)	low	
+Amboina	128.18	-3.70	NEI	2	one quay, roads	10	600	600	no	memory,ours (tonnes)	low	Small naval base
+Koepang	123.58	-10.16	NEI	1	lighters	5	200	200	no	memory,ours (tonnes)	low	
+Dilly	125.58	-8.55	PTT	1	lighters	6	100	100	no	memory,ours (tonnes)	low	
+Hollandia	140.71	-2.54	NEI	1	roads	12	20	9000	no	memory,ours (tonnes)	low	From April 1944 the greatest American base in the south-west Pacific
+Sorong	131.25	-0.88	NEI	1	roads	8	100	300	no	memory,ours (tonnes)	low	
+Manila	120.96	14.58	PHI	4	piers for 12	10	10000	6000	yes	memory,ours (tonnes)	low	Pier 7 was one of the longest of the world
+Cavite	120.91	14.49	PHI	2	naval yard	9	600	600	no	memory,ours (tonnes)	low	Base of the American Asiatic Fleet
+Olongapo	120.28	14.82	PHI	1	naval station	12	400	1500	no	memory,ours (tonnes)	low	
+Cebu	123.91	10.29	PHI	2	quays for 6	9	2500	1500	yes	memory,ours (tonnes)	low	
+Iloilo	122.58	10.69	PHI	2	river quays	7	2500	1500	yes	memory,ours (tonnes)	low	Sugar
+Davao	125.63	7.07	PHI	1	two piers	9	1200	1000	no	memory,ours (tonnes)	low	Hemp
+Zamboanga	122.07	6.90	PHI	1	one pier	9	500	500	no	memory,ours (tonnes)	low	
+Legaspi	123.75	13.15	PHI	1	one pier	8	800	600	yes	memory,ours (tonnes)	low	
+Aparri	121.64	18.36	PHI	1	lighters	4	300	300	no	memory,ours (tonnes)	low	
+Tacloban	125.01	11.25	PHI	1	one pier	8	300	5000	no	memory,ours (tonnes)	low	
+Rangoon	96.17	16.77	BUR	4	wharves for 12, buoys for 30	8	15000	6000	yes	memory,ours (tonnes)	low	Three million tonnes of rice a year; from 1938 the way of China's arms
+Moulmein	97.62	16.49	BUR	1	river quays	5	1000	600	yes	memory,ours (tonnes)	low	
+Bassein	94.73	16.78	BUR	2	river quays	7	2500	1200	yes	memory,ours (tonnes)	low	Rice
+Akyab	92.90	20.14	BUR	1	lighters	7	1200	900	no	memory,ours (tonnes)	low	
+Mergui	98.60	12.43	BUR	1	roads	5	200	200	no	memory,ours (tonnes)	low	
+Calcutta	88.31	22.54	IND	5	docks for 40	9	30000	24000	yes	memory,ours (tonnes)	low	After the raids of December 1942 many coolies fled. Of the famine of 1943: facts.tsv
+Chittagong	91.80	22.31	IND	2	four jetties	8	3500	5500	yes	memory,ours (tonnes)	low	
+Vizagapatam	83.29	17.69	IND	2	quays for 4	9	3500	3500	yes	memory,ours (tonnes)	low	Opened in 1933
+Madras	80.30	13.10	IND	3	quays for 9	9	5000	5500	yes	memory,ours (tonnes)	low	
+Cochin	76.27	9.97	IND	2	quays for 4	9	3000	3500	yes	memory,ours (tonnes)	low	
+Bombay	72.85	18.95	IND	5	docks for 45	9	21000	20000	yes	memory,ours (tonnes)	low	On 14 April 1944 the Fort Stikine blew up in the dock with 1,400 tonnes of explosives: at least 800 dead
+Karachi	66.98	24.84	IND	4	quays for 22	9	9000	11000	yes	memory,ours (tonnes)	low	
+Nova Goa (Mormugao)	73.80	15.41	PTI	2	quays for 5	9	2500	1500	yes	memory,ours (tonnes)	low	
+Colombo	79.85	6.95	CEY	4	buoys for 38	11	12000	14000	yes	memory,ours (tonnes)	low	Where ships from Suez to the east took coal
+Trincomalee	81.23	8.56	CEY	3	roads for a fleet	15	1000	2500	yes	memory,ours (tonnes)	low	Naval base, oil tanks; attacked from Japanese carriers on 9 April 1942
+Port Blair	92.74	11.67	IND	1	roads	9	200	200	no	memory,ours (tonnes)	low	

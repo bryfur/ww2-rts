@@ -159,6 +159,16 @@ GEOFABRIK = ["europe-latest", *(f"russia/{r}-fed-district-latest" for r in ("cen
              *(f"africa/{c}-latest" for c in ("morocco", "algeria", "tunisia"))]
 
 
+GEOFABRIK_ASIA = [*(f"asia/{c}-latest" for c in ("china", "japan", "taiwan", "south-korea", "north-korea", "mongolia", "myanmar", "thailand", "vietnam", "laos", "cambodia", "malaysia-singapore-brunei", "philippines", "indonesia", "east-timor", "india",
+                                             "bangladesh", "sri-lanka", "nepal", "bhutan", "pakistan")), "russia/far-eastern-fed-district-latest"]
+
+
+def osm_asia(dest):
+    """The same for the second chart, 12 GB; Siberia and Central Asia are left out."""
+    os.makedirs(dest + "/osm-asia", exist_ok=True)
+    return many("osm-asia", [(f"https://download.geofabrik.de/{f}.osm.pbf", f"{dest}/osm-asia/{os.path.basename(f)}.osm.pbf") for f in GEOFABRIK_ASIA], 1)
+
+
 def osm(dest):
     os.makedirs(dest + "/osm-europe", exist_ok=True)
     return many("osm", [(f"https://download.geofabrik.de/{f}.osm.pbf", f"{dest}/osm-europe/{os.path.basename(f)[:-7]}.osm.pbf") for f in GEOFABRIK], 1)
@@ -242,6 +252,6 @@ if __name__ == "__main__":
     for w in what:
         ok &= {"dem30": lambda: dem(dest, 30), "dem90": lambda: dem(dest, 90),
                "cover": lambda: cover(dest), "vectors": lambda: vectors(dest),
-               "motorways": lambda: motorways(dest), "osm": lambda: osm(dest), "history": lambda: history(dest), "weather": lambda: weather(dest),
+               "motorways": lambda: motorways(dest), "osm": lambda: osm(dest), "osm-asia": lambda: osm_asia(dest), "history": lambda: history(dest), "weather": lambda: weather(dest),
                "geonames": lambda: geonames(dest), "rail": lambda: rail(dest)}[w]()
     sys.exit(not ok)

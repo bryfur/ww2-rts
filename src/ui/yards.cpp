@@ -201,7 +201,7 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     int waits = 0, next = -1;
     for (size_t k = 0; k < q.docks.keels.size(); ++k) if (q.docks.keels[k].state == Keel::Waits) { ++waits; if (next < 0 || q.docks.keels[k].laid < q.docks.keels[size_t(next)].laid) next = int(k); }
     if (next >= 0) {
-        const std::string text = say("Next: %s, %s, to be laid down in %s", keelName(g, q.docks.keels[size_t(next)]).c_str(), kKind[q.docks.keels[size_t(next)].kind], month(std::max(today, q.docks.keels[size_t(next)].laid)).c_str()) + (waits > 1 ? say("; %d more are ordered.", waits - 1) : ".");
+        const std::string text = say("Next: %s, %s, to be laid down in %s", keelName(g, q.docks.keels[size_t(next)]).c_str(), kKind[q.docks.keels[size_t(next)].kind], month(std::max(today, q.docks.keels[size_t(next)].laid)).c_str()) + (waits > 1 && std::none_of(q.docks.rows.begin(), q.docks.rows.end(), [](auto& w) { return w.left; }) ? say("; %d more are ordered.", waits - 1) : ".");
         const Rect at{r.x0, fy, r.x0 + p.t.width(text, {12.5f * s, 0, 0, 0.012f, Text::Sign}), fy + 16 * s};
         p.sign(r.x0, fy + 11 * s, fits(p, text, 12.5f, wide - r.x0 - (std::any_of(q.docks.rows.begin(), q.docks.rows.end(), [](auto& w) { return w.left; }) ? 330 * s : 0)), 12.5f, over(at) ? kBlue : kInk);
         hots_.push_back({at, choose(keelName(g, q.docks.keels[size_t(next)])), {}, "yard:next"});
@@ -422,7 +422,7 @@ void Ui::yardRow(Paint& p, app::Game& g, Rect r, int kind) {
         y += 29 * s;
     }
     // When they are there, and whom they make wait.
-    const std::string key = k.id + std::to_string(many) + ":" + std::to_string(share) + ":" + std::to_string(q.foreseen) + ":" + std::to_string(q.docks.keels.size());
+    const std::string key = k.id + std::to_string(many) + "+" + std::to_string(on ? on->left : 0) + ":" + std::to_string(share) + ":" + std::to_string(q.foreseen) + ":" + std::to_string(q.docks.keels.size());
     if (q.asked != key) {
         q.asked = key, q.ready = q.last = -1, q.later.clear();
         campaign::Docks with = q.docks;

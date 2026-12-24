@@ -413,21 +413,22 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     int last = std::max(0, int(notes_.size()) - scroll_), first = last;
     while (first > 0) {
         auto lines = p.wrap(notes_[size_t(first) - 1].text, 13, r.x1 - 12 * s - rule - 8 * s);
-        const float h = float(lines.size()) * 15 * s + 4 * s;
+        const float h = (float(lines.size()) * 16 + 11) * s;
         if (y + h > r.y1 - 10 * s) break;
         written.push_back(std::move(lines)), y += h, --first;
     }
     diaryNeed_ = y - r.y0 + 10 * s;
-    if (notes_.empty()) p.sign(x, r.y0 + 53 * s, "Nothing yet.", 13, kFaint), diaryNeed_ = 66 * s;
+    if (notes_.empty()) p.sign(x, r.y0 + 54 * s, "Nothing yet.", 14, kFaint), diaryNeed_ = 66 * s;
     for (int k = last - 1; k >= first; --k) {
         const Note& n = notes_[size_t(k)];
         auto& lines = written[size_t(last - 1 - k)];
-        const float h = float(lines.size()) * 15 * s + 4 * s;
+        const float h = (float(lines.size()) * 16 + 11) * s;
         const Rect row{r.x0 + 5 * s, y - h, r.x1 - 5 * s, y};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        const uint32_t ink = n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk;
-        p.type(x, y - h + 13 * s, clock(n.tick), 12, kFaint);
-        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y - h + (13 + 15 * float(q)) * s, lines[q], 13, ink);
+        if (k > first) p.t.box(rule + 9 * s, y - h, r.x1 - 12 * s, y - h + l, alpha(kRule, 0.8f));                  // as the diary of the war: each entry by itself
+        if (n.mark) p.t.box(rule - 1 * s, y - h + 5 * s, rule + 3 * s, y - 4 * s, n.mark == 2 ? kRed : kBlue);
+        p.sign(x, y - h + 17 * s, clock(n.tick), 12.5f, kFaint);
+        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y - h + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
         Spot at = n.at;
         double far = p.v.camera.dist > 9000 ? 6000 : 0;
         hots_.push_back({row, [&g, at, far] { g.lookAt(at.x, at.y, far); }, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }, say("diary:%d", int(notes_.size()) - k)});

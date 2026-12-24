@@ -71,7 +71,28 @@ orders 60:00 wait
 expect proposal: men
 wait 0.5
 shot commanders7
-click @turn:go
+# A corps of the others: his name when one of its divisions has been identified, and not before.
+click @staff:Operational_Group_Wyszków*
+wait 0.4
+shot commanders11
+key Escape
+wait 0.3
+try @ask:later
+wait 0.3
+click @steps:away
+wait 0.4
+click @proposal:go
 wait 0.4
 meet @post
 shot commanders8
+click @person:close
+wait 0.3
+# All of them on one page: by post, and who is free.
+click @army:commanders
+expect commanders
+wait 0.4
+shot commanders9
+click @roll:Free
+wait 0.3
+shot commanders10
+click @person:close

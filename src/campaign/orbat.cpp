@@ -20,7 +20,7 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
     std::string why;
     Table t, u;
     if (t.read(folder + "/tempers.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) for (auto& b : *c.afar) if (b.id == t.at(i, "power") && b.nation)
-        out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience"))});
+        out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience")), int16_t(t.number(i, "lives"))});
     std::map<std::string, uint8_t> nation;
     for (size_t n = c.nations.size(); n-- > 1;) if (!c.nations[n].name.empty()) nation[c.nations[n].name] = uint8_t(n);
     std::map<std::string, int> type;

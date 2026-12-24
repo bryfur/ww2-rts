@@ -499,7 +499,7 @@ void Campaign::rest() {
     // whole pockets that still fought were written off.
     if (hour % 6 == 0) for (int n : at_war_) {
         Nation& k = nations[size_t(n)];
-        if (k.fallen || k.start <= 0) continue;
+        if (k.fallen || k.start <= 0 || n >= kFar) continue;    // of a power beyond Europe only a part of the army is on the map: there its government decides it
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;

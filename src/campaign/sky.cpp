@@ -368,7 +368,8 @@ int Campaign::slips(int nearest_, int days) const {
     return float(h % 1000) < 1000 * kRight[std::min(days, 3)] ? 0 : h & 1024 ? 2 : h & 2048 ? 1 : -1;
 }
 Soil Campaign::ahead(int cell, int days, bool* known) const {
-    if (known) *known = true;
+    if (known) *known = !ground->sheet(cell);
+    if (ground->sheet(cell)) return {};
     if (days <= 0 || !season || !season->ready()) return soil(cell);
     const int day = heaven();
     const Among a = among(*ground, cell);
@@ -384,7 +385,7 @@ Soil Campaign::ahead(int cell, int days, bool* known) const {
 Campaign::Outlook Campaign::outlook(int cell, int days) const {
     Outlook o;
     o.soil = ahead(cell, days, &o.known);
-    if (!skies_ || !sky || days > 3) return o.known = false, o;
+    if (!skies_ || !sky || days > 3 || ground->sheet(cell)) return o.known = false, o;
     const Among a = among(*ground, cell);
     const auto w = sky->whole(heaven() + days + slips(nearest(a), days));
     const int low = w->low[size_t(nearest(a))], rain = a.of(w->rain), mean = a.of(w->mean);
@@ -404,7 +405,7 @@ int Campaign::ready(int cell, const Unit& like, int least, int within) const {
 states::Months Campaign::marchDays(int cell) const {
     states::Months m;
     if (!season || !season->ready() || cell < 0) return m;
-    if (ground->south() && ground->desert[size_t(cell)]) return m.thaw = m.dry = 0, m.mud = 365, m;
+    if (ground->sheet(cell) || (ground->south() && ground->desert[size_t(cell)])) return m.thaw = m.dry = 0, m.mud = 365, m;
     const Among a = among(*ground, cell);
     const int year = calendar::dayOf(1939, 1, 1);
     auto sticks = [&](int d) { return tenths(*season, Season::Stuck, a, year + d); };

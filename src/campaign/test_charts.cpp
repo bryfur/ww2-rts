@@ -52,7 +52,9 @@ int beside_(char** argv, const Ground& europe, const Ground& there, const map::G
         for (size_t i = 0; i < one.units.size() && what.empty(); ++i) if (const Unit &p = one.units[i], &q = two.units[i]; p.cell != q.cell || p.men != q.men || p.cohesion != q.cohesion || p.state != q.state || p.supply != q.supply || p.target != q.target || p.path != q.path) what = p.name;
         for (size_t c = 0; c < n && what.empty(); ++c) if (one.owner[c] != two.owner[c] || one.law[c] != two.law[c] || one.haul[c] != two.haul[c] || one.track[c] != two.track[c]) what = "square " + std::to_string(c);
         for (size_t i = 0; i < one.hqs.size() && what.empty(); ++i) if (one.hqs[i].stance != two.hqs[i].stance || one.hqs[i].objective != two.hqs[i].objective || one.hqs[i].cell != two.hqs[i].cell) what = one.hqs[i].name;
-        for (size_t i = 0; i < std::max(one.events.size(), two.events.size()) && what.empty(); ++i) if (i >= one.events.size() || i >= two.events.size() || one.events[i].text != two.events[i].text) what = "event " + (i < one.events.size() ? one.events[i].text : "-") + " | " + (i < two.events.size() ? two.events[i].text : "-");
+        // Of the powers beyond Europe the news may differ: awake, their land war is no longer reckoned in the account.
+        auto ours = [](const Campaign& c) { std::vector<std::string> l; for (auto& e : c.events) if (e.nation < kFar && e.other < kFar) l.push_back(e.text); return l; };
+        if (what.empty()) if (const auto p = ours(one), q = ours(two); p != q) what = "event " + (p.size() > q.size() ? p.back() : q.back());
         if (!what.empty()) { printf("FAIL  hour %d: %s is not what it is without the other chart\n", h + 1, what.c_str()), ++failures; break; }
         if (h == days * 24 - 1) check(true, "the war in Europe goes the same way with the other chart behind it: hours", h + 1);
     }

@@ -53,7 +53,27 @@ First A and D, C as soon as `asia.map` stands, I and E at any time; then B; then
 
 Asleep a chart is not in the war at all: no list by the square is longer for it, so an hour costs what it costs with Europe alone (measured side by side on fpga: 14.4 and 15.1 ms, 16.7 and 18.2 ms). `lay()` has its squares ready, `wake()` takes them in: owners and law of that day, stores of its towns, zones of the air; Europe's war goes on as if nothing had happened (`test_charts DAYS SEED DIR`: two wars side by side, one of them woken half way). Once awake it stays so. A saved war says by its length which of the two it was, and is read by either.
 
-Awake, with nobody there yet, an hour costs twice as much (36 ms for 17): loops over all land. What still has to come down is written in "Row B" below.
+Awake, with 460 divisions and brigades of eighteen countries on it, an hour costs 1.8 to 1.9 times what it costs with Europe alone (measured side by side over 28 days of September 1939). What brought it down from 2.6 times: `seams.cpp` (the squares at which lands meet, and who holds how much of whose land, are kept and only mended when an owner changes), a step to the neighbour without a division, distances from chart to chart that are a constant, and lists by country that are cleared only where something was in them. `test_charts 2 1 DIR front 1939-09-01 slow` prints where the rest goes (`looks.hpp`); the greatest parts are `supplies()`, the staffs' picture of each country (`supreme.cpp`) and the search for offensives.
+
+**What wakes it** (`Theatre::update`): somebody looks at that chart from nearer than 1,500 km while there is a war on it; a script says `wake`; a saved war in which it was awake is opened. Not yet: a power of that chart that is played, and a choice on the first page.
+
+## The armies there (row G, first part)
+
+- `data/world/armies.tsv` says which table holds for which day; `tempers.tsv` how the armies fight, and how much of what they need they find in the villages (`lives`). `orbat.cpp` reads them into `Campaign::arrays` beside the atlas, and `takeField()` sets the last day's armies that has passed on their squares in the hour of waking: on the nearest land that is theirs or a friend's, thinned by what the account says they have lost, dug in where the enemy is near.
+- The account follows: `gather()` counts once a day who holds a piece (three fifths of its squares), so that governments, the globe and the letters go on reading `farHolds`. `farWar` leaves alone whatever an army could march to on the squares, and still reckons what comes over the sea; what falls so goes to the taker on the squares too (`spread()`).
+- Supply there: towns of one's own country are depots with a railway or without; who has warships enough (`kFleet`) feeds his by any harbour town, up the great rivers too, or over the beach; nobody has less than his `lives`; partisans among their own people are never cut off.
+- A power from beyond Europe does not fall because its army on the map is gone: its government decides that.
+- `tools/dev/hankow-test.txt` is the picture; `out/test_charts 28 1 DIR front` the same without one.
+
+**What this first part shows to be missing**, in the order in which one notices it:
+
+1. Nobody attacks much: in 28 days three offensives were weighed and one begun. Japan's staff has no aims there (`plans`, `aims.cpp`); in history Changsha was attacked on 14 September. The states' acts (`wuhanfalls` and others) and the generals' offensives do not know of one another.
+2. New men: divisions get back `replace` a day out of nothing, the account's `called` and `grows` are not read any more once the chart is awake; new divisions of `units_later_*` do not come (six rows, and the journeys of `journeys_1939-09-01.tsv`).
+3. Of Europe's powers nobody stands there: Hong Kong, Malaya, Burma, Indochina, the Indies and the Soviet Far East are left out (`who()` in orbat.cpp), because their staffs at home would count those divisions in Europe's balance. That needs a theatre of its own in `supreme.cpp`.
+4. No aircraft (`air_units_*`), no fleets that act on that chart, no landings (row H).
+5. Weather: firm ground all year and twelve and a half hours of light (`Ground::sheet` in sky.cpp); `asia.sky` lies ready. Rain, rivers as roads, malaria: row F.
+6. The colours of the land there change by whole areas once a day, the front by squares: the two do not lie on one another.
+7. China's generals are countries of their own that fight as friends. They hold their own land well and help one another little.
 
 ## Tables that were missing for the war in China
 

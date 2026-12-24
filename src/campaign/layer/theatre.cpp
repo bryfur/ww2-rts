@@ -146,7 +146,7 @@ void Theatre::update(View& v, Game& g) {
     g.supplyShown = supply_;
     if (!war_) return;
     if (!war_->awake() && g.worlds[1] && map::chartOf(v.camera.x) == 1 && v.camera.dist < kNear) {
-        g.wakes |= std::any_of(war_->farHosts.begin(), war_->farHosts.end(), [&](auto& h) { return h.nation >= kFar && war_->nations[h.nation].foes; });
+        for (size_t n = kFar; n < war_->nations.size(); ++n) for (size_t o = kFar; o < war_->nations.size() && !g.wakes; ++o) g.wakes = war_->nations[n].foes.has(int(o));
         if (g.wakes) further(g, false);
     }
     if (Campaign::skyShift) war_->weather();                       // a script has asked for the sky of another day

@@ -30,7 +30,6 @@ constexpr int kMud = 850;                                       // what is left 
 constexpr int kSliver = 130;                                    // thousands of people below which a part goes with the next
 constexpr double kRange = 4.5e6;                                // metres from its harbours at which a fleet is still there with all it has
 constexpr double kSail = 3.0e6;                                 // metres an army is taken to a coast that is held
-constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast
 constexpr int kAgain = 200;                                     // days before a staff tries again where it has been beaten back
 constexpr int kCut = 400;                                       // what is left of a defence that has the enemy all around it
 constexpr int kStill = 180;                                     // days without a gain of the enemy after which partisans dare it

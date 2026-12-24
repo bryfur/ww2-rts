@@ -809,10 +809,11 @@ struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t s
 // What a government has said about such a war of its own (states::What::Order, "afield:..."): of what its staffs would do and call up so many per cent until that day, no attack at all until that day, and days of oil more or fewer in its tanks, which add up.
 struct FarWord { uint8_t by = 0; int16_t strikes = 100, called = 100, oil = 0; int32_t strikesTo = 0, calledTo = 0, halts = 0; };
 
+constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast beyond Europe's chart, and to feed an army there. Ours
 // How the armies of a further chart stood on some days, and how they fight: data/world/{armies,tempers}.tsv, orbat.cpp. Never changes.
 struct Arrays {
     struct Day { int32_t day = 0; std::vector<Hq> hqs; std::vector<Unit> units; };
-    struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500; };
+    struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500, lives = 0; };      // lives: per cent of what it needs that it finds where it stands
     std::vector<Day> days;
     std::vector<Temper> tempers;
 };

@@ -244,7 +244,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, what one believes 22, weapons of one's own 23, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -443,6 +443,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(flights, [&](Flight& q) { all(q.by, q.ordered, q.cell, q.due, q.asked, q.done); });
         a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
         a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
+    }
     // Weapons of one's own, arsenal.cpp: only if somebody has drawn up any. It begins with a 23.
     bool drafts = !arms.empty() || !docks.empty();
     if constexpr (A::reading) drafts = a.ok && a.p != a.end && *a.p == 23;

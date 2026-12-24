@@ -367,6 +367,9 @@ def perform(s, p, total, seed):
             if follows and set(n.keys) & set(nxt.keys): t1, release = t1 - 0.045, 0.10
             if joined and set(n.keys) & set(prev.keys): attack = 0.10
             player.slur = joined
+            if nxt is None and not n.short and t1 - t0 > 2:       # a part's last tone goes to nothing, it is not switched off
+                release = min(5.0, 0.7 * (t1 - t0))
+                t1 -= 0.75 * release
             for j, key in enumerate(n.keys):
                 before = None
                 if joined and len(prev.keys) > j: before = prev.keys[j]

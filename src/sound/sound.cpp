@@ -18,7 +18,7 @@
 namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
 sound::Programme* programme = nullptr;                          // likewise
-float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f, 1, 0, 0.7f}, overall = 1;
+float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.7f, 1, 0, 0.7f}, overall = 1;
 bool scored = true;                                             // the music is on
 uint8_t turn = 0;
 #ifdef __EMSCRIPTEN__
@@ -193,6 +193,10 @@ private:
             const double off = std::hypot(v.camera.x - a.x - 11000, v.camera.y - a.y - 11000);
             s.near = std::max(s.near, float(std::clamp((9000 - v.camera.dist) / 7000, 0.0, 1.0) * std::clamp((17000 - off) / 5000, 0.0, 1.0)));
         }
+        s.low = v.camera.dist < 3500;
+        // Nothing is fetched before the first picture stands, which over a line to a server takes some seconds.
+        if (!stands_ && !v.terrain.settled() && (first_ += v.dt) < 20) return;
+        stands_ = true;
         programme_.update(s, v.time);
         if (programme_.now() != told_ && !file_.empty()) told_ = programme_.now(), printf("%7.1f s of the file: %s\n", double(tape_.size()) / 2 / sound::kRate, told_ < 0 ? "no music" : sound::name(sound::Piece(told_)));
     }
@@ -288,6 +292,8 @@ private:
     sound::Music music_;
     sound::Programme programme_{music_};
     double tally_[sound::kSounds] = {}, told10_ = 0;
+    bool stands_ = false;
+    float first_ = 0;                                           // seconds waited for it
     int seen_ = -1;                                             // the war last looked at without a page over it
     int weighed_ = -1, told_ = -1;                              // the hour looked at; the piece last named
     bool warm_ = false, still_ = false;                         // somebody is at war or near it; hardly anybody attacks

@@ -10,6 +10,21 @@ Every noise in the game is computed at start-up (`src/sound/bank.cpp`; the facts
 | Layer | `sound.cpp` | the device; tells the others what is on the screen |
 | For everybody else | `cue.hpp` | `sound::play(Cue)`, volumes, `sound::event(Event)` |
 
+## The mix
+
+What was measured in the running game on 23 December 2026 (`ENVS="WW2_HEAR=FILE.wav WW2_TALLY=1" tools/dev/plays mixnear`, `mixland`; the log says every ten seconds which sounds carry how much), LUFS over some seconds, volumes as
+they are at first. Change one thing and look at all of it again: it is one place.
+
+| Where | Loudness |
+|---|---|
+| The map from 400 km, wind only | -40 |
+| A village at night; a street of Berlin; a field in the morning | -40; -38; -36 |
+| Music | -26 |
+| Beside a machine gun that fires, from 2 km, 700 m, 200 m, 100 m | -28, -25, -21, -17 |
+
+The battle is ridden: the ear gets used to noise, so a loud one is held back and a faint one helped, but by no more than 4 dB, or 200 metres would be as loud as two kilometres. The rumble that stands for all shots of a battle steps
+back by 9 dB for whoever is down among them and hears them one by one. A sound of the desk that comes again and again within a quarter of a minute grows softer each time.
+
 ## The score
 
 Eleven pieces of ours, half an hour. One motif goes through them all: up a third and halt, down again further than one came from (D F, E A), three to the bar with the weight
@@ -33,11 +48,11 @@ on the second beat. Grave, sparing; no marches, no fanfares, no national songs, 
 lately there is silence. Going down to a fight fades the map's music out over seven seconds: the first thing one hears there is the fight. An event fades whatever plays
 over two seconds, leaves a second of silence, then its piece; `eventOver()` lets that go on more softly to its end. Rules and numbers: `Programme` in `music.cpp`.
 
-**Beside the rest.** `Bus::Music` steps back by up to 14 dB behind guns and by 5 dB for a moment behind the telephone, the wire and the typewriter. Volumes are in the settings
+**Beside the rest.** `Bus::Music` steps back by up to 14 dB behind guns and by 5 dB for a moment behind the telephone, the wire and the typewriter; close over the land it is 3 dB softer. Volumes are in the settings
 (music 0.7 of 1 at first); V, or the line "Music" there, switches it off and on.
 
 **Files.** Ogg Vorbis, 48 kHz, stereo, 22 MB together, in the folder `music` beside `models.pack`, else `assets/music` (Git LFS). A file that is missing is passed over; without any
-the game is silent. In a browser each is fetched when it is to be played, by ranges, behind everything else that is wanted. Unpacked by stb_vorbis (public domain) five seconds ahead.
+the game is silent. In a browser each is fetched when it is to be played, by ranges, behind everything else that is wanted and never before the first picture stands. Unpacked by stb_vorbis (public domain) five seconds ahead.
 
 ## Making it
 

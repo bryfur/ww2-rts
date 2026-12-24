@@ -1,6 +1,6 @@
 # start: --bare
-# For the mix, with ENVS="WW2_HEAR=FILE.wav": the same attack from 200 m and from 2 km, twice in turn, so that it is the distance that is
-# heard and not the hour. No music (V).
+# For the mix, with ENVS="WW2_HEAR=FILE.wav WW2_TALLY=1": beside a machine gun that fires, from 100 m, 200 m, 700 m and 2 km, ten seconds each, the
+# log says which sounds carry how much. No music (V). The levels should fall by some six decibels from 200 m to 2 km.
 wait 1
 key v
 look 19:51 400000
@@ -8,14 +8,14 @@ key 4
 key space
 until 10:24
 pace 1
-look attack 2000
-wait 12
-look attack 200
-wait 12
-look attack 2000
-wait 12
-look attack 200
-wait 12
-look attack 700
-wait 12
+look hmg 100
+wait 10
+look hmg 200
+wait 10
+look hmg 700
+wait 10
+look hmg 2000
+wait 10
+look hmg 200
+wait 10
 shot mixnear

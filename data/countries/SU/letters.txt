@@ -92,7 +92,7 @@ need from:1936-05-10, !beaten:TR, !held:austria
 weight 56
 text Turkey wants to put guns on the Straits again, and has invited everybody to Montreux who has ships. We want our warships to be able to leave the Black Sea at any time, and others not to come in at any time. London finds that this is asking for two things at once.
 text The Ambassador has a draft that contains both, in different articles. He asks how good a friend we would like to be.
-source memory: the Convention of Montreux, 20 July 1936
+source WP_MONTREUX; memory: the Convention of Montreux, 20 July 1936
 answer A friend with guns: we help him to fortify
 costs He is moved, and thinks about it overnight. In the morning he prefers to buy them elsewhere.
 gives alarm TR 5;alarm GB 5;alarm RO 3;pace TR 10 for 6
@@ -142,7 +142,7 @@ need from:1936-07-20, !held:austria
 weight 47
 text Every four minutes a lorry runs off the line at Gorky. It is Mr Ford's of 1930, with a cab of plywood, and the driver sits on a wooden box in which he keeps his spanner. It carries a tonne and a half where there is a road.
 text Where there is none, writes the director, it needs a third axle, or a second one that is driven. He has built such a lorry. It has climbed the stairs of the House of Culture. He could make it in place of every third one from now on.
-source memory: the GAZ-AA and the GAZ-AAA of Gorky, and the engineer Grachev. The stairs are ours
+source WP_GAZAA; memory: the GAZ-AA and the GAZ-AAA of Gorky, and the engineer Grachev. The stairs are ours
 answer Every third one
 costs There are fewer of them, and the kolkhozes write letters. The gunners write too, but other letters.
 gives dial floor.trucks 93% for 4;drill 7;staff 97;study lorry 250
@@ -192,7 +192,7 @@ need from:1936-10-05, !held:prague
 weight 48
 text In Santa Monica they build an airliner that holds together with two rows of rivets fewer than anybody else's, and can be flown by a man with a cold. The firm would sell the drawings, eighteen aircraft and a year of advice to our engineers, for three hundred and forty thousand dollars.
 text Our engineers have counted. In inches there are a hundred and two thousand dimensions. All of them have to be turned into millimetres, by somebody who does not make a mistake.
-source memory: the licence for the DC-3 of July 1936 and Boris Lisunov's stay at Santa Monica
+source WP_LI2; memory: the licence for the DC-3 of July 1936 and Boris Lisunov's stay at Santa Monica
 answer Buy it, and turn it into millimetres
 stands
 costs It takes two years. A hundred and one thousand nine hundred and ninety are right.
@@ -269,7 +269,7 @@ weight 66
 days 8
 text Three airmen want to fly from Moscow over the North Pole to America, in an aircraft with one engine and a red wing, and with a tin of caviar. There is no weather report for the last six thousand kilometres. If they come down anywhere, nobody will look for them there except bears.
 text Our Consul has asked the airfield at Vancouver on the Columbia river what is there. A General Marshall lives there, he hears, and grows apples.
-source memory: Chkalov, Baidukov and Belyakov, 18 to 20 June 1937, 63 hours; George Marshall received them at Vancouver Barracks. The caviar is ours
+source WP_CHKALOV; memory: Chkalov, Baidukov and Belyakov, 18 to 20 June 1937, 63 hours; George Marshall received them at Vancouver Barracks. The caviar is ours
 answer Let them fly
 stands
 costs They land after sixty-three hours, in the rain. The General lends them his pyjamas, and two million Americans learn to pronounce a name.
@@ -394,7 +394,7 @@ weight 74
 days 7
 text Nine months ago an aircraft set four men and a dog down at the North Pole, to measure the depth of the sea. Since then their floe has drifted to Greenland. It was four kilometres long. Their wireless gives the length every evening. Yesterday it was fifty metres.
 text They write that they are working as planned. The dog, whose name is Jolly, sleeps on the wireless. Two icebreakers could be there in twelve days, if they left everything else.
-source memory: Papanin, Shirshov, Fyodorov and Krenkel, taken off on 19 February 1938 by the Taimyr and the Murman
+source WP_V6; memory: Papanin, Shirshov, Fyodorov and Krenkel, taken off on 19 February 1938 by the Taimyr and the Murman
 answer Everything that floats
 stands
 costs Two ships' crews walk the last two kilometres over the ice, and argue about who may carry the dog. In all of Russia children play at floes.
@@ -441,7 +441,7 @@ writer Engineer Koshkin, Works No. 183
 title Wheels, or tracks
 place 36.25 49.99 Kharkov
 sign factory
-need from:1938-02-20, !held:polandeast
+need since:purge-8, !held:polandeast
 weight 58
 text The order says: a tank that can run on wheels when it has lost its tracks, as the American had it. Engineer Koshkin of Kharkov has drawn it, and says that it is ready when somebody wants it. His predecessor, Afanasy Firsov, was arrested last year, and was shot in December.
 text He has drawn another. It has no wheels to run on. For their weight he has made the armour thicker, and has laid it at a slant, so that what hits it slides off. Nobody has ordered it. He asks whether he may build one all the same, if he pays for it with the first.
@@ -466,7 +466,7 @@ writer Academician Ioffe, Leningrad
 title Something in the beam
 place 30.36 60.00 Leningrad
 sign mast
-need from:1938-04-15, !held:polandeast
+need since:purge-10, !held:polandeast
 weight 49
 text In a yard in Leningrad stand two lorries with aerials, seventy kilometres apart from two others. When an aircraft flies between them, the pen jumps. They are said to have the same thing in Paris and in London, and nobody has told us how they do it.
 text Academician Ioffe asks for a hundred valves of one kind from one works. Now he gets one of each kind. Pavel Oshchepkov, who had begun all this for the air defence, was arrested last July and is in a camp. Matvei Bronstein, a physicist of the Academician's own institute, was shot in February.
@@ -496,7 +496,7 @@ need held:austria|from:1938-04-20, !beaten:FI, !war:FI, !karelia, !held:karelia
 weight 60
 text A second secretary of our Legation in Helsinki, a Mr Yartsev, has asked the Foreign Minister for an hour alone. What would Finland do, he wished to know, if Germany landed there? If it fought, we should help. If it did not, we should come in any case.
 text The Minister writes that Mr Yartsev's own Ambassador knows nothing of this talk. He asks who Mr Yartsev is, and what he costs.
-source memory: Boris Yartsev's talks with Holsti and Cajander from April 1938 on
+source WP_WINTERWAR; memory: Boris Yartsev's talks with Holsti and Cajander from April 1938 on
 answer Trade, and a friendly word about the Åland islands
 costs He may fortify them if he likes. In Helsinki they turn the paper over, to see what stands on the back.
 gives alarm FI -9;alarm SE -5;favour FI 5 asked for nothing;alarm DE 2;will -1
@@ -542,7 +542,7 @@ writer The Oil Trust, Baku
 title All of it from one street
 place 49.87 40.41 Baku
 sign factory
-need from:1938-08-20, !held:polandeast
+need open:sudetenland|from:1938-08-20, !held:polandeast
 weight 54
 text Of ten tonnes of our oil seven come from Baku, much of it from one suburb where the towers stand so close that a man can walk from platform to platform. If somebody dropped a match there, writes the Trust, the war would be over. It does not say which.
 text Between the Volga and the Urals there is oil too, under salt and hard rock. That takes drills such as they have in Oklahoma, and people who have done it before.
@@ -668,7 +668,7 @@ writer The Defence Committee
 title Whoever is under thirty-five
 place 37.55 55.80 Moscow
 sign plane
-need from:1939-01-20, !held:polandeast
+need since:moscowhelps-26|from:1939-01-20, !held:polandeast
 weight 59
 text Over Spain our fighters were the best for one winter and then no longer. The Committee has sent for everybody who can draw an aircraft, some twenty men. The best known of all could not come. Andrei Tupolev was arrested in October 1937, and is a prisoner still.
 text One of those who came is thirty-two and builds sports aircraft. He says that he could do it. The Committee asks how many should try.
@@ -695,9 +695,9 @@ place 41.32 56.36 Kovrov
 sign factory
 need from:1939-02-10, !held:polandeast
 weight 46
-text In Kovrov Comrade Degtyarev builds a weapon that fires pistol cartridges very fast and hits something up to two hundred metres away. The Main Artillery Administration calls it a thing for American gangsters, and would like to take the few that there are out of the companies and put them into store.
+text In Kovrov Comrade Degtyarev builds a weapon that fires pistol cartridges very fast and hits something up to two hundred metres away. The Main Artillery Administration calls it a thing for American gangsters, and would like to take the three thousand that there are out of the companies and put them into store.
 text He writes that in a wood, in a trench or on a staircase one never sees anybody who is farther off than two hundred metres.
-source memory: the PPD withdrawn in February 1939, and brought back in the war with Finland
+source WP_PPD; memory: the PPD withdrawn in February 1939, and brought back in the war with Finland
 answer A hundred thousand, and simpler
 costs The barrel is stamped out of an old rifle barrel, which gives two. He is not quite happy with it, and it always works.
 gives gold -10;study submachine 350;drill 5;dial floor.guns 96% for 3
@@ -866,7 +866,7 @@ gives drill -10;alarm GB 5;alarm FR 5;alarm SE 6;alarm DE -3;will -3
 told The Red Army sends more divisions to Finland
 answer Ask Stockholm what Helsinki would sign
 costs Madame Kollontai invites a Finnish lady who writes plays. In Berlin they draw conclusions about our army that are not good for us.
-gives alarm SE -5;alarm FI -5;stake karelia -8;alarm DE -6;alarm GB -3;alarm FR -3
+gives alarm SE -5;alarm FI -5;stake karelia -8;alarm GB -3;alarm FR -3;pace DE 3 for 4;will -6
 told Moscow asks in Stockholm about a peace with Finland
 
 letter suw_hopkins

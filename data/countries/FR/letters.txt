@@ -501,7 +501,7 @@ need since:frenchprogramme-10|from:1937-06-10, !held:prague
 weight 47
 text Mr Bullitt likes France, and says so at every dinner. He also has to say that we have paid nothing of our war debt since December 1932, and that by the law of a Senator Johnson nobody who does not pay may borrow in America again.
 text The instalment that we left lying then was nineteen million dollars. If a war comes, he says, we shall want aircraft from people whose memory for figures is excellent.
-source memory: the instalment of 15 December 1932 and the Johnson Act of 13 April 1934; FRUS_DALADIER38 for Mr Bullitt. The dinner is ours
+source WP_JOHNSON; memory: the instalment of 15 December 1932 and the Johnson Act of 13 April 1934; FRUS_DALADIER38 for Mr Bullitt. The dinner is ours
 answer Pay that one instalment
 costs It is remembered in Washington for a year, and in the Chamber for longer.
 gives gold -48;dial route.curtiss 160% for 10;dial route.martin 130% for 10;alarm US -6;favour US 5 paid what it had given up asking for;will -2
@@ -601,9 +601,9 @@ place 10.30 33.63 Mareth
 sign bunker
 need since:axis-6, !held:prague, !beaten:IT
 weight 52
-text From the frontier of Libya a road leads to Gabès and on to Tunis. Italy has laid tarmac on its own part of it. At Mareth hills and sea come within thirty-five kilometres of each other, with a steep, dry river bed between them, and an army coming from the desert would have to go through.
+text From the frontier of Libya a road leads to Gabès and on to Tunis. Italy has laid tarmac on its own part of it. At Mareth hills and sea come within fifty kilometres of each other, with a steep, dry river bed between them, and an army coming from the desert would have to go through.
 text The General asks for concrete, and for water to mix it with. In Paris somebody has written on his letter: "Where?"
-source memory: the Mareth line was built from 1936 to 1940. The note on his letter is ours
+source WP_MARETH; memory: the Mareth line was built from 1936 to 1940. The note on his letter is ours
 answer Build it, down to the sea
 costs The water comes by camel at first. Later there is a pump.
 gives dig 640 10.30 33.63 36 Mareth in 240d;dial floor.guns 91% for 4;alarm IT 5
@@ -703,15 +703,15 @@ place 0.69 47.39 Tours
 sign plane
 need held:austria, from:1938-06-01, !beaten:PL
 weight 61
-text At last there is a French fighter that others want. Switzerland has asked for two and the drawings. Ankara asks for thirty, and Warsaw for a hundred and sixty. They would pay at once, some of them even in gold.
+text At last there is a French fighter that others want. Switzerland has asked for two and the drawings. Ankara asks for forty, and Warsaw for a hundred and sixty. They would pay at once, some of them even in gold.
 text Ours leave the works at Puteaux with an engine and often without a propeller. Of the squadrons that were to have them, half fly what they flew at the time of the World Exhibition.
-source memory: Morane 406s for Switzerland, Turkey (30) and Poland (160 ordered, none arrived in time); CHAPMAN and KIRKLAND on missing propellers
+source WP_MS406; CHAPMAN and KIRKLAND on missing propellers
 answer Warsaw first
 costs The crates stand at Le Havre with "Gdynia" on them. The pilots at Reims had chosen their numbers already.
 gives gold 14;pace PL 12 for 4;favour PL 8 sent it fighters before our own squadrons had them;alarm PL -6;dial floor.planes 84% for 3;alarm DE 2
 told France sends fighters to Poland
 answer Ankara first
-costs Turkey has the Straits, and two offers from Berlin on the table. Thirty Moranes look well over the Bosphorus.
+costs Turkey has the Straits, and two offers from Berlin on the table. Forty Moranes look well over the Bosphorus.
 gives gold 8;favour TR 9 sold it fighters when it asked for them;alarm TR -7;dial floor.planes 93% for 2;alarm IT 3
 told France sends fighters to Turkey
 answer Nobody gets one before our squadrons have theirs
@@ -730,7 +730,7 @@ need since:axis-9|from:1937-08-10, !held:prague, !beaten:CH
 weight 43
 text The Swiss Minister asks about the weather, and then about the road from Pontarlier to Neuchâtel. His country will defend itself against whoever comes, and has told everybody so. It would be useful, he says, to know in which hour whoever is on the other side of the Jura would come to help.
 text He has not said this. If we should answer, he will not have heard it.
-source memory: the secret talks of French and Swiss officers from 1936 on and over the winter of 1939. The weather is ours
+source WP_GUISAN; memory: the secret talks of French and Swiss officers from 1936 on and over the winter of 1939. The weather is ours
 answer Two officers go skiing at Pontarlier
 costs Guns are measured in for the heights south of Basle, on both sides. Nobody has seen anybody.
 gives favour CH 9 worked out in secret how we would come to help;alarm CH -7;word CH 14 DE;staff 98
@@ -780,7 +780,7 @@ need from:1938-02-10, !beaten:IT
 weight 50
 text The battleship Richelieu grows in a dock that is too short for her. Her bow is being built elsewhere and will be sewn on when she floats. Behind her the Jean Bart waits at Saint-Nazaire, and behind both of them wait eleven destroyers, for the same plates and the same welders.
 text Italy has two ships of this kind in hand, and Germany two. The dockyard would like to know which it is to finish: the ships that are seen in a harbour, or the ships that bring convoys home.
-source memory: Richelieu built in the Salou dock at Brest without her bow and floated in January 1939, Jean Bart at Saint-Nazaire; data/oob/ships.tsv. The number of destroyers is ours
+source WP_RICHELIEU; memory: Richelieu built in the Salou dock at Brest without her bow and floated in January 1939, Jean Bart at Saint-Nazaire; data/oob/ships.tsv. The number of destroyers is ours
 answer The battleships, by day and by night
 costs The whole of Brest hears the riveters, and sleeps badly, and is proud.
 gives dial floor.ships 116% for 5;gold -12;dial floor.planes 92% for 4;alarm IT 3;alarm GB -1
@@ -801,7 +801,7 @@ writer The Inspector General of Transport
 title The greengrocer's lorry
 place 2.24 48.83 Boulogne-Billancourt
 sign factory
-need from:1938-04-10, !beaten:DE
+need held:austria|from:1938-04-10, !beaten:DE
 weight 49
 text In a war the army will have two hundred thousand lorries. It owns a tenth of them. The others belong to brewers, greengrocers and removal men, and are fetched on the third day, with whatever tyres are on them that morning.
 text The Inspector has gone to look. He has found forty makes of lorry in one battalion, and spare parts for eleven.
@@ -1164,7 +1164,7 @@ writer The Minister of Finance
 title The gold comes home
 place 2.34 48.86 Paris
 sign gold
-need from:1939-01-10, !beaten:GB
+need tried:sudetenland|from:1939-01-10, !beaten:GB
 weight 54
 text For the first time in four years the small boxes travel the other way. Whoever took his money to Amsterdam in 1936 is bringing it back, and complains about the porters. The Bank counts a tonne of gold on a quiet day.
 text The Minister asks what it is for. The Bank would like to have it in the cellar, in case of a war. The works would like to have it before the war.
@@ -1217,7 +1217,7 @@ writer The Commander of the Fortress Troops
 title Men under a hill
 place 6.36 49.34 Le Hackenberg
 sign bunker
-need from:1939-02-15, !beaten:DE
+need tried:sudetenland|from:1939-02-15, !beaten:DE
 weight 48
 text Half a million tonnes of concrete are in good health, he writes. The men in them are less so. They live by electric light, breathe air that has gone through three filters, and after some weeks they can no longer say whether it is raining. The doctors have a word for it, and he will not have it used.
 text He asks for sun lamps, roses for the entrances, and a day in the open for every four below.
@@ -1242,7 +1242,7 @@ writer The union men of Argenteuil
 title Sixty hours
 place 2.25 48.95 Argenteuil
 sign factory
-need from:1939-03-10, !beaten:DE
+need since:sudetenland-6|from:1939-03-10, !beaten:DE
 weight 55
 text In the aircraft works at Argenteuil men now work sixty hours, and nobody holds a meeting about it. They have asked for something else. In the wing shop drawings change every second day, and on some Mondays there is no aluminium. Then sixty hours are spent sweeping.
 text They have written down what is missing in which hall, for eleven weeks. It is the best report that the Ministry has. It has no letterhead, and nobody knows into which file it goes.
@@ -1271,7 +1271,7 @@ need from:1939-04-01, !beaten:DE
 weight 46
 text Professor Joliot has split an atom of uranium and counted what flies out of it: between two and four pieces, he writes, and each of them could split the next. With some tonnes of the ore in one place, something would happen. He is not sure how large it would be.
 text The ore belongs to a company in Brussels. A colleague in New York has asked him to publish nothing more. He has been first, and would like to say so.
-source memory: the paper of Halban, Joliot and Kowarski, spring 1939, Leó Szilárd's request, and the agreement with the Union Minière in May. The game reckons with no such weapon, and the paper says so by its price
+source WP_JOLIOT; memory: the paper of Halban, Joliot and Kowarski, spring 1939, Leó Szilárd's request, and the agreement with the Union Minière in May. The game reckons with no such weapon, and the paper says so by its price
 answer Buy the ore, and be silent
 costs Eight tonnes of yellow powder go into a shed at Ivry. It is entered in the books as "various".
 gives gold -4;alarm BE -1
@@ -1292,7 +1292,7 @@ writer The Remount Service
 title Half a million horses
 place 0.82 48.32 Nogent-le-Rotrou
 sign tents
-need from:1939-05-05, !beaten:DE
+need held:prague|from:1939-05-05, !beaten:DE
 weight 44
 text On the first Tuesday of the month the farmers of the Perche bring their horses to the market square, for the army to look at. It would need half a million of them. An officer writes down height, colour and temper. The farmers write down nothing, and hide the best mare.
 text The infantry goes to war on foot and its guns go behind horses. It has always been so. The officer writes that he has seen a man of eighty who had stood on the same square in 1870.
@@ -1370,7 +1370,7 @@ need held:prague, !beaten:DE
 weight 58
 text Berlin has a Minister for what is thought. We have eleven offices that forbid things to newspapers, each something else. Monsieur Giraudoux, who writes plays, has been asked whether he would lead one that says something.
 text He accepts, on one condition. He would like to be told what we are for.
-source memory: Jean Giraudoux became Commissioner General for Information on 29 July 1939. His condition is ours
+source WP_GIRAUDOUX; memory: Jean Giraudoux became Commissioner General for Information on 29 July 1939. His condition is ours
 answer Tell him, and tell everybody
 costs It takes the cabinet three evenings. It is read out in the schools, and farmers cut it out.
 gives will 4;alarm PL -2;alarm GB -1;alarm DE 2
@@ -1478,13 +1478,12 @@ need war:FR-DE, !losing:FR, !war:BE-DE
 weight 68
 text In two weeks the Dordogne has had ninety-eight thousand guests, sixty thousand of them from Strasbourg. They had been allowed thirty kilos each. They speak differently, and pray in school. They have asked where the lavatory is, and were shown the field.
 text Now nothing is happening at the Rhine, and the older ones would like to go home. They say that they had left a cow, or a piano. The Prefect asks how long they are going to be here. It makes a difference whether one buys them beds.
-recall said:fr_strasbourg-1 = Of all this, he writes, a list had once been made. It has been a great help. It did not say what they eat.
 source WP_EVAC39: 97,895 people from the Lower Rhine in the Dordogne, about 60,000 of them from Strasbourg; memory: prayers in the schools of Alsace. The piano is ours
 answer Beds, stoves, and a school of their own
 costs By spring there is an Alsatian bakery in Périgueux with a queue before it. The mayor is the last to say so.
 gives gold -14;will 4;dial steel.civil 106% for 3
 told The people of Strasbourg get beds and schools in the Dordogne
-answer Work. The powder and aircraft works need hands
+answer Work. The aircraft works need hands
 costs Those from the brewery build wings. They ask why the holes are not drilled before the ribs are fitted, and there is no answer to that.
 gives dial comb 125% for 4;dial floor.planes 106% for 4;will 1;gold -4
 told People from Alsace work in the aircraft works of the south-west

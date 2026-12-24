@@ -193,7 +193,7 @@ weight 78
 days 8
 text The King wishes to marry a lady who has two husbands living. Since five years ago every Dominion has a word in who wears the crown, and whose head is on its coins. Ottawa has been asked what it thinks, and answers that it thinks of nothing else.
 text The government can do no business. An aircraft programme, two bills and the French Ambassador are waiting in the corridor.
-source memory: the abdication crisis of November and December 1936 and the Statute of Westminster. The corridor is ours
+source WP_ABDICATION; memory: the abdication crisis of November and December 1936 and the Statute of Westminster. The corridor is ours
 answer His ministers advise him, and he must choose
 stands
 costs He chooses. For one evening the whole country sits round its wireless, and the next morning the French Ambassador is let in.
@@ -244,7 +244,7 @@ need rising, !beaten:ES
 weight 53
 text Since there is a war on the other side of the wire, the Governor has had a new map drawn. It shows Spanish guns on three sides of him, most of them made in Germany and all of them quite new. On the fourth side is the sea.
 text He has guns too, all of which point there. He would like to go inside: tunnels, a hospital, water and bread for a year, all within the Rock.
-source memory: the guns on the Spanish side from 1936 on, and the tunnels of Gibraltar, most of which were dug from 1940 on. The new map is ours
+source WP_GIBTUNNELS; memory: the guns on the Spanish side from 1936 on, and the tunnels of Gibraltar, most of which were dug from 1940 on. The new map is ours
 answer Send him miners
 costs Cornishmen, who have never been so warm. What they bring out of the Rock is tipped into the sea and becomes a runway.
 gives dig 780 -5.35 36.14 12 Gibraltar in 300d;gold -10;dial floor.guns 93% for 4;alarm ES 2;alarm IT 1
@@ -370,7 +370,7 @@ need from:1937-05-12, !held:prague
 weight 60
 text The Dominions have come for the Coronation, and stay for a conference. Mr Lyons asks what happens if there should be trouble in Europe and in the East on the same day. It is a simple question, he says, and he comes from a simple country.
 text At Singapore the finest naval base in the world is nearly finished. It will have a dock for the largest ships there are. There are no ships in it, and the guns are still on their way.
-source memory: the Imperial Conference of May and June 1937; the base opened on 14 February 1938; data/navy. His question is ours
+source WP_SINGAPORE; memory: the Imperial Conference of May and June 1937; the base opened on 14 February 1938; data/navy. His question is ours
 answer The main fleet, in seventy days
 stands
 costs The Admiralty has underlined "seventy", and the Treasury "main". He writes down both.
@@ -395,7 +395,7 @@ need from:1937-05-20, !held:prague
 weight 51
 text In a shed at Rugby a flight lieutenant has built an engine that sucks air in at the front and burns it. It has no propeller. On the first day it ran away with itself, howling, while everybody else ran out of the shed. He stayed, because he could not move for fright.
 text The Air Ministry has looked at his patent once already, and let it lapse, since five pounds would have been due. He is a serving officer. He is allowed to work on it six hours a week.
-source memory: the first run of 12 April 1937 and Whittle's own account of it; the patent of 1930
+source WP_WHITTLE; memory: the first run of 12 April 1937 and Whittle's own account of it; the patent of 1930
 answer Give him the shed, thirty men and his time
 costs An expert proves on two sheets that it cannot work. He is given an ear-plug.
 gives gold -8;study jetengine 350
@@ -466,7 +466,7 @@ writer The Turkish Ambassador
 title Guns, or a guarantee, or both
 place 26.40 40.15 The Dardanelles
 sign bunker
-need from:1937-08-15, !beaten:TR, !held:prague
+need held:austria|from:1937-08-15, !beaten:TR, !held:prague
 weight 46
 text Turkey has its Straits back, and wants to put guns on them. It has asked in Essen, where they were very friendly and wanted chrome. It has asked in Pilsen. Now it asks at Barrow, where the man at the desk wanted to be paid.
 text The Ambassador would pay as well, he says, over ten years and with figs and tobacco. He mentions that whoever gives him the guns also gives him the shells.
@@ -546,7 +546,7 @@ need from:1937-11-10, !held:prague
 weight 59
 text Mr Hore-Belisha has found out how old his generals are. The Army Council is sixty-three on the average, and was at its best at Loos. He proposes to retire all of it in one week and to put a man of fifty-one with a Victoria Cross in charge.
 text He is a man who lights road crossings with orange globes, and likes to be photographed. The generals have noticed both.
-source memory: the changes of December 1937, Lord Gort as Chief of the Imperial General Staff, the beacons. The average age is ours
+source WP_BELISHA; memory: the changes of December 1937, Lord Gort as Chief of the Imperial General Staff, the beacons. The average age is ours
 answer All of them, before Christmas
 stands
 costs It is in the newspapers before it is in their letters. Lord Gort sleeps on the floor, to keep in practice.
@@ -672,7 +672,7 @@ need held:austria|from:1938-05-30, !beaten:DE
 weight 50
 text The head of the Secret Service has bought a country house in Buckinghamshire, with a lake and a great many gables. He needed a place for the people who read other people's telegrams, and could find no ministry that would pay for it. So he paid for it himself.
 text The first of them have been there for a week, as Captain Ridley's shooting party, and brought a good cook from the Savoy. He would now like four thousand telephone wires, and professors.
-source memory: Bletchley Park, bought by Sir Hugh Sinclair in May 1938 for some 6,000 pounds; Captain Ridley's shooting party
+source WP_BLETCHLEY; memory: Bletchley Park, bought by Sir Hugh Sinclair in May 1938 for some 6,000 pounds; Captain Ridley's shooting party
 answer Wires, professors, and his money back
 costs At Cambridge people are asked whether they can do crosswords and keep quiet. Surprisingly many can.
 gives gold -6;study codes 300;landmark mast -0.74 52.00 Bletchley in 90d
@@ -723,7 +723,7 @@ need held:austria|from:1938-06-10, !beaten:DE
 weight 54
 text Our mission in California was shown a wooden model of an airliner. The gentlemen said politely that they would need a bomber. Five days later the same firm had one, of wood as well, with a gun in it. They would make two hundred, and more if we liked. They have hardly made two hundred of anything before.
 text The Treasury counts the dollars. Our own makers point out that they exist.
-source POSTAN; memory: the mission of April 1938, the wooden model, the order for 200 Hudsons of June. The remark of our makers is ours
+source WP_HUDSON; POSTAN; memory: the mission of April 1938, the wooden model, the order for 200 Hudsons of June. The remark of our makers is ours
 answer Two hundred
 stands
 costs They come over in crates, on time. That makes some people thoughtful.
@@ -774,7 +774,7 @@ weight 88
 days 9
 text Lord Runciman, who has built ships and served in cabinets, has been sent to Prague as a friend of both sides. He spends the week with ministers and Sunday with counts. The counts have the better cooks, and all belong to one side.
 text Prague has offered nearly everything by now. He has noticed that each offer frightens the other side, as if it had been told not to accept. He is seventeen days from his grouse, and asks what London would like to read.
-source memory: the mission of August 1938 and its week-ends; WP_MUNICH. The question is ours, and the offers are those of the fourth plan
+source WP_RUNCIMAN; memory: the mission of August 1938 and its week-ends; WP_MUNICH. The question is ours, and the offers are those of the fourth plan
 answer What he has seen: that nobody wants to agree
 costs It is printed, and for some days people speak of Czechoslovakia as if it could be looked up.
 gives alarm CZ -6;alarm FR -4;alarm DE 5;favour CZ 5 said in print who did not want to agree;will 2;alarm SU -2
@@ -827,7 +827,7 @@ need open:sudetenland|held:sudetenland|settled:sudetenland, !beaten:DE
 weight 57
 text The Foreign Office wanted a speech of the Prime Minister's read in German, the same evening. The Corporation found an artist who was drawing cartoons at the time, and pushed him before the microphone with the sheets coming in one by one. It went well. He now asks whether he should come back tomorrow.
 text The Corporation has doubts. It has never yet told foreigners anything that they had not asked for.
-source memory: the first broadcast in German of 27 September 1938, read by Walter Goetz
+source WP_BBCGERMAN; memory: the first broadcast in German of 27 September 1938, read by Walter Goetz
 answer Every evening, and what is bad for us as well
 costs When we lose a by-election he says so. That is how people in Cologne find out that he tells the truth.
 gives gold -5;alarm DE 5;alarm CZ -2;will 2
@@ -900,7 +900,7 @@ writer The Governor of the Bank of England
 title Boxes for Ottawa
 place -0.09 51.51 London
 sign gold
-need from:1939-01-20, !beaten:DE
+need tried:sudetenland|from:1939-01-20, !beaten:DE
 weight 58
 text Since the summer a hundred and fifty million pounds in gold have gone to people who are afraid. Mr Norman does not blame them. What is left should be used once, he says, and in a long war, and he would like it to be on the other side of an ocean by then.
 text The Ministers want to spend it first. The Governor takes his ticket out of his hatband and looks at both sides of it.
@@ -927,11 +927,11 @@ writer Smith's Dock, South Bank
 title A whaler with a gun
 place -1.15 54.59 Middlesbrough
 sign anchor
-need from:1939-01-30, !beaten:DE
+need tried:sudetenland|from:1939-01-30, !beaten:DE
 weight 51
 text Mr Reed has built whalers all his life. A whaler turns on a sixpence, he writes, hunts something that dives, and can be put together by any yard that has ever made a trawler. He offers one with a gun, for ninety thousand pounds. A destroyer costs four hundred thousand, and takes two years.
 text The Admiralty finds that she rolls. She does, he says. She would roll on wet grass.
-source ROSKILL; memory: William Reed and the Flower class, ordered in July 1939; the price as told since. The wet grass is said by all who sailed in them
+source WP_FLOWER; ROSKILL; memory: William Reed and the Flower class, ordered in July 1939; the price as told since. The wet grass is said by all who sailed in them
 answer Sixty of them, from every small yard
 stands
 costs The Admiralty names them after flowers. It is the first joke it has allowed itself since Jutland.
@@ -1007,7 +1007,7 @@ need held:prague|from:1939-04-15, !beaten:DE
 weight 50
 text In two years four hundred and seventy-eight bombers have come down in fields, on beaches and in one case in a school yard because their crews did not know where they were. That was over England, in peace, and mostly by day.
 text Sir Edgar Ludlow-Hewitt puts it as gently as he can: he could send his Command to Germany tomorrow. He would rather not say to which part of it.
-source RICHARDS; memory: the count of forced landings and Ludlow-Hewitt's warnings. The school yard is ours
+source WP_LUDLOW; RICHARDS; memory: the count of forced landings and Ludlow-Hewitt's warnings. The school yard is ours
 answer A year of schools, and beams to fly along
 costs Half the Command sits at desks and looks at the stars. The other half counts itself every evening.
 gives study beams 300;drill 6;dial mix.trainer 135% for 4;will -1

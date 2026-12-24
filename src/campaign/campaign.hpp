@@ -812,6 +812,7 @@ struct Affairs {
 // ---- A country at war with itself: split.cpp, levy.cpp, load_split.cpp, docs/civil-war.md -------------------------
 // What data/split says of one that may come. Never changes. Side 0 is the state that was there, side 1 the one that rises.
 struct Schism {
+    static constexpr int kDivision = 7000;                      // men of a formation: from there on it has a train of its own, and its base moves up behind it
     static constexpr int kLorries = 45;                         // km a day: a column that does more rides, on whatever lorries and buses it has found. Ours
     std::string id, act, country, other, adjective, power, like, seat, seatState, text, leader;
     int32_t likeFrom = 0;                                       // from which day on `like` has what this one wears
@@ -886,6 +887,7 @@ public:
     int speechDay(uint8_t n, int day) const;                    // the day whose words and signs fit the state as it is in this war: a republic that has held out has those of a republic
     void eras() const;                                          // the same for whoever draws: kin.hpp
     void unite(size_t k, bool won);                             // one is left; won: the one that rose
+    void stranded(const Split& s);                              // the war is lost for a half that has nothing left on the mainland
     void goesHome(const Split& s);                              // its war is over: the war army goes, week by week, until as many are left as a poor country feeds
     void turns(const Split& s, int side);                       // which of its armies attack in these weeks
     void feeds(const Split& s, int side);                       // which town each of its columns lives on

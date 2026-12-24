@@ -183,7 +183,7 @@ bool Campaign::mindsBread(int i) {
             // Once: whoever goes back by stages does not say it at each of them.
             const bool said = std::any_of(warned.begin(), warned.end(), [&](auto& w) { return w.first == -1 - i && w.second > hour - 2 * kWarns; });
             if (!said) std::erase_if(warned, [&](auto& w) { return w.first == -1 - i || w.second <= hour - 2 * kWarns; }), warned.push_back({-1 - i, hour});
-            if (!said) say(Event::FallsBack, u.nation, u.cell, u.nation == player ? 2 : 1, u.name + " goes back to " + back + ": " + (b.hours < 24 ? "it has no bread left" : "its bread lasts for " + days(b.hours)) + ", and the way takes " + days(b.way), true).unit = i;
+            if (!said) say(Event::FallsBack, u.nation, u.cell, u.nation == player ? 2 : 1, u.name + " goes back to " + back + ": " + (b.hours < 24 ? "it has no supplies left" : "its supplies last for " + days(b.hours)) + ", and the way takes " + days(b.way), true).unit = i;
             u.assault = -1, u.path.clear(), u.told = false, u.detached = std::max(u.detached, hour + kRests), u.reason = Reason::NoSupply;
             send(u, Mission::Withdraw, b.back, 0);
             return true;

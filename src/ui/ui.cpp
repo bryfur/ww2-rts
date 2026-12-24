@@ -262,6 +262,7 @@ void Ui::command(app::Game& g, Order o, Spot to) {
     }
     if (stuck < int(who.size())) sound::play(sound::Cue::Pencil);
     if (stuck) refusal_ = stuck == int(who.size()) ? "They cannot get there" : say("%d of them cannot get there", stuck), refusedAt_ = -1;
+    stay();
 }
 void Ui::halt(app::Game& g) {
     if (!able(g).empty()) sound::play(sound::Cue::Pencil);
@@ -557,6 +558,22 @@ void Ui::happens(app::Game& g, Happening k, const std::string& text, Spot at, in
     g.report("held: " + text);
 }
 
+// "three uhlan squadrons, a machine-gun company"
+std::string Ui::rollOf(const std::map<std::string, int>& kinds) {
+    static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"};
+    std::vector<std::pair<int, std::string>> all;
+    int rest = 0;
+    for (auto& [k, n] : kinds) all.push_back({n, k});
+    std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
+    for (; all.size() > 3; all.pop_back()) rest += all.back().first;
+    std::string s;
+    for (auto& [n, k] : all) {
+        const bool y = k.ends_with("y") && n > 1;               // company, battery
+        s += (s.empty() ? "" : ", ") + (n == 1 ? article(k) : (n <= 12 ? w[n] : std::to_string(n)) + (" " + (y ? k.substr(0, k.size() - 1) + "ies" : k + "s")));
+    }
+    return s + (rest ? " and " + std::string(rest <= 12 ? w[rest] : "more") + (rest == 1 ? " other" : " others") : "");
+}
+
 // Once a minute: what has happened that the player would hear of. Of the minute he has just seen, not of the one that is
 // worked out and about to be shown.
 void Ui::watch(app::Game& g) {
@@ -619,7 +636,20 @@ void Ui::watch(app::Game& g) {
         known_[i] = 1;
         Spot at;
         g.toMap(c, at.x, at.y);
-        const std::string text = "Enemy: " + std::string(types[c.type].name) + ", " + words_.near(at.x, at.y);
+        auto of = [&](const std::string& n) { for (const char* w : {"Polish ", "German ", "French ", "British ", "Soviet ", "Italian "}) if (n.starts_with(w)) return n.substr(std::string(w).size()); return n; };       // whose army it is, the headline of the day says
+        // Several who are made out within ten minutes, and not far from one another, are one line of the diary: "Enemy: five motorised rifle companies and two others, 5.6 km SW of Chojnice".
+        std::string text;
+        for (Sighted& q : sighted_) if (b.tick - q.tick <= 10 && b.tick >= q.tick && std::hypot(q.at.x - at.x, q.at.y - at.y) < 1800) {
+            const auto was = std::find_if(notes_.rbegin(), notes_.rend(), [&](const Note& n) { return n.text == q.text; });
+            if (was == notes_.rend()) continue;
+            ++q.kinds[of(types[c.type].name)];
+            q.text = text = "Enemy: " + rollOf(q.kinds) + ", " + words_.near(q.at.x, q.at.y), was->text = text;
+            break;
+        }
+        if (!text.empty()) continue;
+        text = "Enemy: " + of(types[c.type].name) + ", " + words_.near(at.x, at.y);
+        std::erase_if(sighted_, [&](const Sighted& q) { return b.tick - q.tick > 10 || b.tick < q.tick; });
+        sighted_.push_back({b.tick, at, {{of(types[c.type].name), 1}}, text});
         note(b.tick - 1, text, 3, at), happens(g, EnemySeen, text, at);
     }
     for (size_t i = 0; i < b.battalions.size(); ++i) {          // the last attack is over, and nothing comes after it
@@ -656,10 +686,17 @@ void Ui::update(app::View& v, app::Game& g) {
     focus(v, g);
     if (!g.now() && fought_ && g.fights.empty() && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
     fought_ = g.now() != nullptr;
-    if (!g.now()) return;
+    if (!g.now()) { g.pace.ease = 1; return; }
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     fightAway(g), gather(g), land(g), wanted(g);
+    // Where nobody fires within a kilometre or so there is nothing to miss: columns go by at the speed he has set, and it falls as the first shots do.
+    {
+        const Battle& b = *g.before();
+        const double near = std::max(1300.0, 1.5 * v.camera.dist);
+        const bool busy = aloft_ || std::any_of(b.companies.begin(), b.companies.end(), [&](const Company& c) { return !c.gone() && (c.fired || c.lost > 0 || c.suppression > 120) && std::hypot(g.scene.x + c.x / 10.0 - lookX_, g.scene.y + c.y / 10.0 - lookY_) < near; });
+        g.pace.ease = busy ? 1 : 3;
+    }
     if (g.front && !aloft_ && g.war && g.war->hour > g.war->start && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
@@ -719,10 +756,12 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
     case SDL_EVENT_KEY_UP:
         mod_ = e.key.mod;
+        if (e.key.key == SDLK_X) aimKey_ = false;
         if (int(e.key.key) == tapped_ && e.key.timestamp - tappedAt_ < 250000000ull && tapped(g)) return true;
         return false;
     case SDL_EVENT_KEY_DOWN:
         mod_ = e.key.mod;
+        if (e.key.key == SDLK_X && !aloft_) { aimKey_ = true; return true; }         // aim.cpp: who fires at whom
         if (!e.key.repeat) tapped_ = int(e.key.key), tappedAt_ = e.key.timestamp;
         return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
     default: return false;
@@ -730,6 +769,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
 }
 
 bool Ui::tapped(app::Game& g) {
+    if (!aloft_ && g.now()) return false;                         // down at a battle they tilt the picture and nothing else
     if (!g.front || !g.war || !begun_ || g.typing || (modal() && !works_.open) || (mod_ & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return false;
     if (tapped_ != SDLK_R && tapped_ != SDLK_F) return false;
     worksOpen(g, tapped_ == SDLK_R ? Recruitment : Supplies);
@@ -752,7 +792,9 @@ bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     Spot at;
     bool land = v.pick(x, y, at.x, at.y);
     if (tool_ == Tool::Move || tool_ == Tool::Attack) {
-        if (land) command(g, tool_ == Tool::Move ? Order::Move : Order::Assault, at);
+        auto under = unitsAt(v, g, x, y);
+        if (tool_ == Tool::Attack && !under.empty() && g.now()->companies[size_t(under[0])].side != g.player) strikeAt(g, able(g), under[0]);
+        else if (land) tool_ == Tool::Move ? sendTo(g, at) : command(g, Order::Assault, at);
         tool_ = Tool::None, onPaper_ = true;
         return true;
     }
@@ -774,22 +816,26 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
         if (bridgeOrder(g, x, y)) return true;
+        if (able(g).empty()) { refusal_ = g.selected.empty() ? "Choose somebody first: a click on a company, or a box round several" : "They can take no order now", refusedAt_ = -1; return true; }
         Spot at;
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];
         bool enemy = on >= 0 && g.now()->companies[size_t(on)].side != g.player;
-        if (enemy) at = where(g, on);
-        else if (!v.pick(x, y, at.x, at.y)) return true;
-        command(g, enemy || (mod_ & SDL_KMOD_CTRL) ? Order::Assault : Order::Move, at);
+        if (enemy) { strikeAt(g, able(g), on); return true; }
+        if (!v.pick(x, y, at.x, at.y)) return true;
+        mod_ & SDL_KMOD_CTRL ? command(g, Order::Assault, at) : sendTo(g, at);
         return true;
     }
     if (button != SDL_BUTTON_LEFT) return false;
     if (grip_) { grip_ = NoGrip; return true; }
     if (drawing_) {
         drawing_ = false;
-        if (tool_ == Tool::SendIn || tool_ == Tool::GunsOn) {   // from the strip at the foot of the battle
-            const bool guns = tool_ == Tool::GunsOn;
-            tool_ = Tool::None, guns ? gunsOn(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y)) : sendReserve(g, int32_t(to_.x - g.scene.x), int32_t(to_.y - g.scene.y));
+        if (tool_ == Tool::SendIn || tool_ == Tool::GunsOn || tool_ == Tool::SmokeOn || tool_ == Tool::DiveOn) {       // from the strip at the foot of the battle
+            const Tool t = std::exchange(tool_, Tool::None);
+            auto tx = int32_t(to_.x - g.scene.x), ty = int32_t(to_.y - g.scene.y);
+            if (t == Tool::GunsOn || t == Tool::DiveOn) allowed(g, tx, ty);           // too near to ours: the nearest place that is not, which the ring has shown
+            if (!(t == Tool::GunsOn ? gunsOn(g, tx, ty) : t == Tool::SmokeOn ? smokeOn(g, tx, ty) : t == Tool::DiveOn ? diveOn(g, tx, ty) : (sendReserve(g, tx, ty), true))) tool_ = t;       // it cannot be done there: he points again
+            stay();
             return true;
         }
         if (tool_ >= Tool::Shells) { addFire(g, to_, tool_ == Tool::Smoke), tool_ = Tool::None; return true; }
@@ -815,8 +861,17 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         int on = under.empty() ? -1 : under[0];
         if (on < 0) if (const Other o = otherAt(v, g, x, y); o.stand >= 0 && takeOther(g, o, add)) return true;
         if (on < 0 || !own(g, on)) { if (!add) g.selected.clear(); }
-        else if (clicks >= 2) { if (!add) g.selected.clear(); else std::erase(g.selected, on); selectBattalion(g, g.now()->companies[size_t(on)].battalion, add); }
-        else select(g, under, add);
+        else if (clicks >= 2) {                                 // all of its kind that the picture shows
+            std::vector<int> kind;
+            for (size_t i = 0; i < g.now()->companies.size(); ++i) {
+                float sx, sy;
+                const Spot p = where(g, int(i));
+                if (own(g, int(i)) && !g.now()->companies[i].gone() && types[g.now()->companies[i].type].branch == types[g.now()->companies[size_t(on)].type].branch && v.project(p.x, p.y, v.terrain.groundAt(p.x, p.y), sx, sy) && sx > 0 && sy > 0 && sx < v.w && sy < v.h) kind.push_back(int(i));
+            }
+            if (add) for (int i : g.selected) if (std::find(kind.begin(), kind.end(), i) == kind.end()) kind.push_back(i);
+            select(g, kind, false);
+        } else select(g, under, add);
+        stay();
         return true;
     }
     Rect r{std::min(x, pressX_), std::min(y, pressY_), std::max(x, pressX_), std::max(y, pressY_)};
@@ -831,6 +886,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
     }
     if (add) std::erase_if(in, [&](int i) { return std::find(g.selected.begin(), g.selected.end(), i) != g.selected.end(); });
     select(g, in, add);
+    if (!g.selected.empty()) stay();
     return true;
 }
 
@@ -945,7 +1001,7 @@ void Ui::under(app::View& v, app::Game& g) {
     if (!g.now()) return;
     for (auto& m : g.marks) if (taken_.empty() || taken_.back().x0 != m.x0 || taken_.back().y0 != m.y0) taken_.push_back({m.x0, m.y0, m.x1, m.y1});
     if (plans_ != 2) drawPlans(p, g), drawFires(p, g), drawStrikes(p, g), drawProposal(p, g), drawGoals(p, g);
-    drawOrders(p, g), drawMoments(p, g);
+    drawFire(p, g), drawOrders(p, g), drawMoments(p, g);
 }
 void Ui::overlay(app::View& v, app::Game& g) {
     Paint p(v);
@@ -980,7 +1036,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
         return;
     }
     drawOthers(p, g);
-    if (g.now()) drawBridges(p, g), drawGrips(p, g), drawSelection(p, g);
+    if (g.now()) drawBridges(p, g), drawGrips(p, g), drawPointing(p, g), drawSelection(p, g);
     clockSheet(p, g), traySheet(p, g), hudBar(p, g), hudViews(p, g);
     if (g.now()) {
         pointed_ = g.hovered >= 0 && own(g, g.hovered) ? g.now()->companies[size_t(g.hovered)].battalion : -1;

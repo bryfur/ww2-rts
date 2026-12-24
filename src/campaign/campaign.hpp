@@ -1430,6 +1430,8 @@ public:
     int fair(int cell, bool high) const;                        // per cent of today's daylight in which aircraft fly there; high: those that bomb from above
     int lit(int cell) const;                                    // quarters of an hour of daylight there today
     bool dark(int cell) const;                                  // now
+    static float across(bool great, bool builders, float dug);  // combat.cpp: what is left of an attack over water
+    float stepHours(const Unit& u, int from, int d) const { return cost(u, from, d); }        // to the next square that way; negative: no way
     bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->at(cell).ice >= 10 && bears(cell, types[size_t(u.type)].armoured ? season->tank : types[size_t(u.type)].motorised ? season->lorry : season->column, great); }        // the river beside that square carries it
     int64_t wants(const Unit& u) const;                         // supply.cpp: tonnes a day that go to it
     std::vector<uint8_t> carried(std::vector<int32_t>* load = nullptr) const;       // [unit]: per cent of what its supply is that the roads behind it bring, with all others who want the same; load: [square] tonnes a day asked of it
@@ -2008,7 +2010,6 @@ private:
     bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
-    static float across(bool great, bool builders, float dug);  // combat.cpp: what is left of an attack over water
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     // people.cpp
     std::vector<int32_t> seats_, unitSeats_;                    // [hqs], [units]: who leads there. Follows from `officers`

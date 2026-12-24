@@ -113,3 +113,23 @@ Tried once more together with the new goal of the panzer corps, which it had lac
 | German dead and wounded, thousands | 217, 244, 234 | 246, 244, 246 |
 
 A second rule, all who are shut in strike out over the narrowest stretch once a day, never came to it in May 1940 and made case d worse (deepest 212, 136, 186 km against 139, 146, 139 without it). It is in no branch.
+
+## Rivers, 24 December 2026, evening
+
+From 21 to 24 December no square of the war had a river; all tables above were measured without them. What the rules hold stands in [campaign.md](campaign.md), "Rivers". `--dry` takes them away again. Seeds of Poland 1, 2, 3, 4, 7, of May 1940 1, 2, 3, without the
+rules for those who are shut in.
+
+| | Rivers as they came | The same, dry | Rivers, their rules mended | Mended, dry | Should |
+|---|---|---|---|---|---|
+| Poland: before Warsaw, day | 7, 7, 9, 10, 16 | 8, 7, 10, 9, 8 | 7, 7, 9, 10, 9 | 8, 7, 10, 9, 8 | 7 to 10 |
+| Warsaw falls | 37, 38, not in 38 days, the same, 38 | 33, 32, 33, 38, 32 | 30, 33, 34, 34, 27 | 28, 31, 32, 31, 31 | 25 to 31 |
+| end | 37, 38, no, no, 38 | 34, 34, 33, 38, 32 | 33, 35, 37, 37, 37 | 32, 34, 33, 34, 32 | 32 to 38 |
+| May 1940: Sedan | 7, 9, 6 | 6, 7, 7 | 8, 8, 6 | 6, 7, 7 | 4 |
+| mouth of the Somme | 20, never, 12 | 12, 15, 15 | 22, 14, 18 | 12, 21, 21 | 11 |
+| no way from Dunkirk to Paris, days in a row | 13, 0, 0 | 4, 11, 4 | 12, 0, 16 | 22, 19, 18 | 15 |
+
+- **A siege did not begin**: the ring round Warsaw cannot close over the Vistula, and its clock ran back with every gap.
+- **The staff called its own panzers back.** From the sixth day of May 1940 it prepared a second offensive, for June, against the countries its armies were attacking, with those armies; `deploy()` fetched everybody who had gone farther than 120 km from where he was
+  to stand for it. Whoever attacks a country already plans no attack on it (`offensives()`). It could happen to every country with plans of its own.
+- **The point of an attack turns round** for nobody who is more than 48 km behind it (`goesOn()`).
+- One seed says nothing: any small change throws Warsaw's day by up to ten days, five seeds in the mean by two or three. On the evening of 24 December "27 before, 34 after" in one seed looked like a fault and was none.

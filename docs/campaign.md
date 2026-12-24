@@ -132,6 +132,17 @@ centres meets it; railways link the squares they pass. Roads are not on the map 
 supply and enemy aircraft by day slow it. At night only those march who must. By rail: 15 to 25 hours to load, about 30 km/h,
 as long to unload; each square of line passes three trains an hour, and a line that is cut puts the train down where it is.
 
+**Rivers.** Between 21 and 24 December 2026 no square knew one, and nobody noticed: whatever was measured in those days was measured without them. Now 30,513 squares of Europe have a river on one of their sides, 14,690 a great
+one (`out/test_rivers`; `out/test_enemy m` prints what they cost at Warsaw, Sedan and Taipale). All numbers ours:
+- *Going over*: at home half an hour, over a great one an hour and a half for the queue at the bridge. On the enemy's land 9 hours for a great river, 2.5 for a small one on wheels, 1.5 on foot, if his troops are known to be on
+  the other bank; half of that where nobody is known, for then a bridge often stands. The staffs look for their way by the same hours.
+- *An attack over it* (`across()`) keeps half of its strength over a great river and three quarters over any other (with bridge builders 65 and 88 per cent) where somebody has dug for two days on the other bank; where he has only just
+  come, 82 and 91. As his trenches go in the fight, so does the river. A staff reckons with half dug trenches.
+- *Ice* that bears a column, a lorry or a tank takes all of it away ([weather.md](weather.md)).
+- *Supply* counts a great river as ten kilometres of road more. Land nobody defends does not change hands over one.
+- *A siege*: a great river whose other bank is the enemy's closes that side of a town. The days of a siege do not run back when a post of the ring is changed; a town with a garrison is stormed after some ten days of it.
+- *Not in the squares*: rivers of Natural Earth's lowest ranks. The Bzura is missing, and the Meuse at Sedan counts as a small one.
+
 **Supply.** Cities feed whole lines; captured lines are repaired outwards from the railhead, about 10 km a day for
 Germany. By road supply is full to 40 km and gone at 250, sooner for horse columns. An area cut off from its country lives on the
 stores of its towns. Below 30 % of supply a division fights and moves worse; at none it falls apart.

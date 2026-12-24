@@ -1,6 +1,6 @@
 // An enemy worth fighting: five short wars on one front each, held against history or common sense. What a staff does when its front breaks, whether the odds see what stands there, and what
 // comes of it. Needs the map with the south: WW2_DATA. Some seconds to a minute each; docs/enemy.md says what the marks are and what came out.
-//   test_enemy [a|b|c|d|e|f|h|p|s]... [--seed S] [--days D] [--log] [--trace] [--why] [--cut] [--dry]
+//   test_enemy [a|b|c|d|e|f|h|m|p|s]... [--seed S] [--days D] [--log] [--trace] [--why] [--cut] [--dry]
 //     a  the west in September 1939, and a French player sends everything he has at Cologne
 //     b  the west from 10 May 1940, everybody led by his staff
 //     c  the desert, 9 December 1940: a small quick force against a large one in camps
@@ -9,6 +9,7 @@
 //     f  Finland from 30 November 1939, and nobody else
 //     p  September 1939 as it was: what must not be lost over the others
 //     h  what his armies ask a player in a month, who signs the first course of their staffs each time
+//     m  the rivers of the squares about Warsaw, Sedan, on the Bzura and the Vuoksi, and what they cost
 //     s  ten attacks, each in a war of its own: the odds on the slip and the outcome
 //   --cut: every division that was without a way home for a day, how it stood then, and what became of it; --dry: as if there were no rivers, as it was from 21 to 24 December 2026
 #include "campaign.hpp"
@@ -501,7 +502,7 @@ void september() {
     mark("p", "French dead and wounded, all of it", "2,000 (under 10,000)", 0, 10000, c.nations[fr].dead);
 }
 
-// ---- m: a map in letters of the rivers about a place, by the squares: = a great one between two, - another; : and | likewise side by side
+// ---- m: the rivers about some places in letters, by the squares: = and # a great one between two of them, - and | another; what it costs to come over
 void rivers() {
     const Ground& g = *base;
     struct Spot { const char* name; double lon, lat; } spots[] = {{"Warsaw", 21.01, 52.23}, {"Sedan", 4.94, 49.70}, {"Lowicz (Bzura)", 19.95, 52.1}, {"Taipale (Vuoksi)", 30.3, 60.75}};
@@ -518,6 +519,24 @@ void rivers() {
                 b += down >= 0 && g.great[size_t(q)] >> down & 1 ? "== " : down >= 0 && g.river[size_t(q)] >> down & 1 ? "-- " : "   ";
             }
             printf("%s\n%s\n", l.c_str(), b.c_str());
+        }
+    }
+    // Hours over each kind of edge out of the town's square: for a division on foot and one on wheels, against an enemy known on the other bank, on another's land where nobody is known, and at home. And what is left of an attack.
+    for (auto [start, name, lon, lat, days] : {std::tuple{"1939-09-01", "Warsaw", 21.01, 52.23, 9}, {"1940-05-10", "Sedan", 4.94, 49.70, 4}, {"1939-11-30", "Taipale", 30.3, 60.75, 0}, {"1939-11-30", "Taipale", 30.3, 60.75, 46}}) {
+        Campaign c = begin(start, "");
+        c.player = 0;
+        if (std::string(start) == "1939-11-30") war(c, id(c, "Soviet Union"), id(c, "Finland"), true), c.begin();
+        for (int h = 0; h < days * 24 + 1; ++h) c.step();
+        const int q = at(g, lon, lat);
+        printf("%s, %s:\n", name, dateOf(c.hour / 24).c_str());
+        for (const bool wheels : {false, true}) {
+            const Unit* u = nullptr;
+            for (auto& v : c.units) if (!u && v.nation == id(c, std::string(start) == "1939-11-30" ? "Soviet Union" : "Germany") && field(c, v) && c.types[size_t(v.type)].motorised == wheels && v.start >= 8000) u = &v;
+            if (!u) continue;
+            for (int d = 0; d < 8; ++d) if (const int to = g.step(q, d); to >= 0 && ((g.great[size_t(q)] | g.river[size_t(q)]) >> d & 1)) {
+                const bool great = g.great[size_t(q)] >> d & 1;
+                printf("   %-34s %s river, %s: %5.1f h to the next square; an attack keeps %.2f where nobody has dug, %.2f where he has%s\n", u->name.substr(0, 34).c_str(), great ? "great" : "small", c.enemies(u->nation, c.owner[size_t(to)]) ? "his bank" : "no enemy's", double(c.stepHours(*u, q, d)), double(Campaign::across(great, false, 0)), double(Campaign::across(great, false, 1000)), c.frozenOver(*u, q, great) ? "; frozen over: no obstacle" : "");
+            }
         }
     }
 }

@@ -1,5 +1,5 @@
 # Single buildings known by name, and bridges with parts of their own. Written by tools/assets/build/landmarks_table.py; models: tools/assets/build/landmarks.py.
-# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres.
+# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres. spans: of a bridge its arches; of a building FROM..TO, if it did not always stand there: the first day it does and the first it does not, counted from 1 January 1936.
 kind	name	model	lon	lat	turn	clear	length	depth	height	spans	source
 building	Modlin, barracks 1	Landmark_ModlinBarracks_1	20.674684	52.435057	103.1	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
 building	Modlin, barracks 2	Landmark_ModlinBarracks_1	20.674543	52.435426	103.1	30	50	20	10		traced on the plan of the municipal register of monuments, set on Wikidata Q33385251; about 100 m uncertain
@@ -91,7 +91,7 @@ building	Obelisk, place de la Concorde	Landmark_Obelisk_1	2.321133	48.865475	50.
 building	Saint-Jacques tower	Landmark_SaintJacques_1	2.348778	48.857764	229.6	28	13	13	57		place: Wikidata Q1431547; set between the streets of the map
 building	Porte Saint-Denis	Landmark_PorteSaintDenis_1	2.352642	48.869802	321.6	18	27	8	25		place: Wikidata Q684594; set between the streets of the map
 building	Porte Saint-Martin	Landmark_PorteSaintMartin_1	2.355530	48.869190	321.6	14	20	7	18		place: Wikidata Q950217; set between the streets of the map
-building	Palais de Chaillot	Landmark_Chaillot_1	2.288070	48.862340	32.0	0	392	123	27		place: Wikidata Q13360213; built 1935 to 1937; a plain mass, because its architects are not dead for seventy years; set between the streets of the map
+building	Palais de Chaillot	Landmark_Chaillot_1	2.288070	48.862340	32.0	0	392	123	27	510..1000000	place: Wikidata Q13360213; built 1935 to 1937; a plain mass, because its architects are not dead for seventy years; set between the streets of the map
 building	Palais Bourbon	Landmark_PalaisBourbon_1	2.318523	48.861930	139.1	0	112	110	26		place: Wikidata Q936633; set between the streets of the map
 building	Palais du Luxembourg	Landmark_Luxembourg_1	2.337353	48.848711	349.6	0	100	100	30		place: Wikidata Q329852; set between the streets of the map
 building	Institut de France	Landmark_Institut_1	2.337034	48.857170	151.3	0	118	62	45		place: Wikidata Q377066; set between the streets of the map
@@ -110,6 +110,63 @@ building	Les Halles	Landmark_Halles_1	2.345200	48.862100	326.6	0	260	102	25		pla
 building	Moulin Rouge	Landmark_MoulinRouge_1	2.332222	48.884167	336.6	0	30	21	22		place: Wikidata Q151030; set between the streets of the map
 building	Gare d'Austerlitz	Landmark_GareDAusterlitz_1	2.366348	48.841714	345.0	0	86	292	28		place: Wikidata Q734017; set between the streets of the map
 building	Pont des Arts	Landmark_PontArts_1	2.337908	48.858538	58.5	0	160	12	14		place: Wikidata Q1329141; set between the streets of the map
+building	Palace of Westminster	Landmark_Westminster_1	-0.124674	51.499445	69.4	0	268	110	119		place: Wikidata Q62408; its two towers where Q41225 and Q1858077 have them; set between the streets of the map
+building	Tower of London	Landmark_TowerOfLondon_1	-0.076042	51.508243	331.0	0	190	178	38		place: Wikidata Q1528473; set between the streets of the map
+building	St Paul's Cathedral	Landmark_StPauls_1	-0.098306	51.513778	262.3	0	92	160	111		place: Wikidata Q173882; set between the streets of the map
+building	Westminster Abbey	Landmark_WestminsterAbbey_1	-0.127367	51.499400	256.3	0	80	158	70		place: Wikidata Q5933; set between the streets of the map
+building	Buckingham Palace	Landmark_BuckinghamPalace_1	-0.142000	51.501000	107.3	0	112	136	38		place: Wikidata Q42182; set between the streets of the map
+building	Nelson's Column	Landmark_NelsonsColumn_1	-0.127944	51.507750	352.3	50	20	23	52		place: Wikidata Q842089; set between the streets of the map
+building	National Gallery	Landmark_NationalGallery_1	-0.128459	51.508869	352.3	0	142	62	30		place: Wikidata Q180788; set between the streets of the map
+building	St Martin-in-the-Fields	Landmark_StMartin_1	-0.126644	51.508942	262.3	0	26	62	59		place: Wikidata Q1335201; set between the streets of the map
+building	St Pancras station	Landmark_StPancras_1	-0.125507	51.530310	7.0	0	124	272	82		place: Wikidata Q720102; set between the streets of the map
+building	King's Cross station	Landmark_KingsCross_1	-0.123293	51.531072	339.0	0	84	256	38		place: Wikidata Q219867; set between the streets of the map
+building	British Museum	Landmark_BritishMuseum_1	-0.126944	51.519444	12.3	0	114	110	40		place: Wikidata Q6373; set between the streets of the map
+building	Royal Albert Hall	Landmark_AlbertHall_1	-0.177480	51.501050	344.2	0	75	92	41		place: Wikidata Q193639; set between the streets of the map
+building	Westminster Cathedral	Landmark_WestminsterCathedral_1	-0.139475	51.495825	224.3	0	52	104	87		place: Wikidata Q739364; set between the streets of the map
+building	Natural History Museum	Landmark_NaturalHistory_1	-0.176111	51.496111	353.2	0	212	66	59		place: Wikidata Q309388; set between the streets of the map
+building	The Monument	Landmark_Monument_1	-0.085944	51.510139	344.3	12	10	10	62		place: Wikidata Q607700; set between the streets of the map
+building	Battersea power station	Landmark_Battersea_1	-0.144444	51.481100	262.3	0	162	66	103		place: Wikidata Q810953; its western half, which stood alone until 1941; set between the streets of the map
+building	Senate House	Landmark_SenateHouse_1	-0.128793	51.521063	17.7	0	46	116	64		place: Wikidata Q3478501; set between the streets of the map
+building	County Hall	Landmark_CountyHall_1	-0.118889	51.501944	244.3	0	232	94	44		place: Wikidata Q2916209; set between the streets of the map
+building	Euston Arch	Landmark_EustonArch_1	-0.133275	51.527689	14.0	0	68	18	23		place: Wikidata Q5414359; pulled down in 1961; set between the streets of the map
+building	Bank of England	Landmark_BankOfEngland_1	-0.088493	51.514169	359.3	0	122	92	37		place: Wikidata Q183231; set between the streets of the map
+building	Royal Exchange	Landmark_RoyalExchange_1	-0.087222	51.513611	262.3	0	56	102	48		place: Wikidata Q1241240; set between the streets of the map
+building	Marble Arch	Landmark_MarbleArch_1	-0.158889	51.513056	14.2	40	20	12	14		place: Wikidata Q845529; set between the streets of the map
+building	Paddington station	Landmark_Paddington_1	-0.177222	51.516667	24.2	0	112	228	21		place: Wikidata Q214788; set between the streets of the map
+building	Victoria station	Landmark_Victoria_1	-0.144307	51.495071	141.5	0	152	218	27		place: Wikidata Q985210; set between the streets of the map
+building	Waterloo station	Landmark_Waterloo_1	-0.113711	51.503020	126.9	0	232	230	29		place: Wikidata Q795691; set between the streets of the map
+building	Liverpool Street station	Landmark_LiverpoolStreet_1	-0.081300	51.518600	324.3	0	122	198	47		place: Wikidata Q801124; set between the streets of the map
+building	Charing Cross station	Landmark_CharingCross_1	-0.124077	51.507825	212.7	0	74	168	30		place: Wikidata Q801128; set between the streets of the map
+building	Westminster Bridge	Landmark_WestminsterBridge_1	-0.121862	51.500952	348.0	0	254	27	14		place: Wikidata Q456960; not on the map, so it stands there like a building; set between the streets of the map
+building	Blackfriars Bridge	Landmark_BlackfriarsBridge_1	-0.104381	51.509895	74.0	0	232	33	14		place: Wikidata Q880843; as the one before; set between the streets of the map
+building	Brandenburg Gate	Landmark_BrandenburgGate_1	13.377722	52.516272	90.8	0	66	24	26		place: Wikidata Q82425; set between the streets of the map
+building	Reichstag	Landmark_Reichstag_1	13.376111	52.518611	270.8	0	142	116	75		place: Wikidata Q151897; burnt out in February 1933; set between the streets of the map
+building	Berlin Cathedral	Landmark_BerlinCathedral_1	13.401193	52.519094	289.8	0	134	84	114		place: Wikidata Q154563; set between the streets of the map
+building	Berlin Palace	Landmark_BerlinPalace_1	13.401914	52.517287	19.8	0	198	122	71		place: Wikidata Q170119; set between the streets of the map
+building	Victory Column, Königsplatz	Landmark_VictoryColumn_1	13.372200	52.518700	90.8	60	21	21	61	-1000000..912	place: Wikidata none: before the west front of the Reichstag, 250 m from it; taken down in 1938; set between the streets of the map
+building	Victory Column, Großer Stern	Landmark_VictoryColumn1939_1	13.350111	52.514510	90.7	70	21	21	67	1248..1000000	place: Wikidata Q154987; set between the streets of the map
+building	Funkturm	Landmark_Funkturm_1	13.278181	52.505056	354.7	30	26	26	150		place: Wikidata Q699724; set between the streets of the map
+building	Anhalter Bahnhof	Landmark_AnhalterBahnhof_1	13.381944	52.503056	144.8	0	94	200	35		place: Wikidata Q695244; set between the streets of the map
+building	Red Town Hall	Landmark_RedTownHall_1	13.408484	52.518503	214.8	0	102	91	94		place: Wikidata Q155210; set between the streets of the map
+building	French church on the Gendarmenmarkt	Landmark_GendarmenmarktChurch_1	13.392222	52.514444	359.8	0	40	60	71		place: Wikidata Q315694; set between the streets of the map
+building	German church on the Gendarmenmarkt	Landmark_GendarmenmarktChurch_1	13.392506	52.512756	179.8	0	40	60	71		place: Wikidata Q315644; set between the streets of the map
+building	Schauspielhaus	Landmark_Schauspielhaus_1	13.391700	52.513600	89.8	0	78	64	32		place: Wikidata Q702548; set between the streets of the map
+building	Altes Museum	Landmark_AltesMuseum_1	13.398889	52.519444	19.8	0	89	60	25		place: Wikidata Q156722; set between the streets of the map
+building	Zeughaus	Landmark_Zeughaus_1	13.396872	52.518097	358.0	0	93	93	22		place: Wikidata Q196970; set between the streets of the map
+building	Kaiser Wilhelm Memorial Church	Landmark_MemorialChurch_1	13.335253	52.504810	269.7	25	51	64	113		place: Wikidata Q153951; set between the streets of the map
+building	Charlottenburg Palace	Landmark_Charlottenburg_1	13.295833	52.521000	4.7	0	442	82	49		place: Wikidata Q154996; set between the streets of the map
+building	Olympic Stadium	Landmark_OlympicStadium_1	13.239444	52.514722	0.7	0	316	230	35	91..1000000	place: Wikidata Q151374; set between the streets of the map
+building	Tempelhof airport, new building	Landmark_Tempelhof_1	13.390991	52.481089	210.5	0	900	400	23	517..1000000	place: Wikidata Q9686; the shell of 1937 to 1941; set between the streets of the map
+building	Air ministry	Landmark_AirMinistry_1	13.383486	52.508674	98.5	0	181	121	24	31..1000000	place: Wikidata Q466157; set between the streets of the map
+building	New chancellery	Landmark_Chancellery_1	13.380062	52.511265	359.0	0	402	29	20	1102..1000000	place: Wikidata Q14524204; set between the streets of the map
+building	Karstadt, Hermannplatz	Landmark_Karstadt_1	13.424299	52.487366	274.8	0	92	62	71		place: Wikidata Q62063223; set between the streets of the map
+building	St Mary's, Berlin	Landmark_StMary_1	13.406681	52.520458	254.8	14	30	79	90		place: Wikidata Q679101; set between the streets of the map
+building	St Nicholas, Berlin	Landmark_StNicholas_1	13.407510	52.516816	254.8	14	28	71	84		place: Wikidata Q679052; set between the streets of the map
+building	Stettiner Bahnhof	Landmark_StettinerBahnhof_1	13.385500	52.532601	31.5	0	92	148	26		place: Wikidata Q673721; set between the streets of the map
+building	Lehrter Bahnhof	Landmark_LehrterBahnhof_1	13.368736	52.524430	5.8	0	62	198	28		place: Wikidata Q1097; the old one, a little to the south of today's; set between the streets of the map
+building	Potsdamer Bahnhof	Landmark_PotsdamerBahnhof_1	13.375530	52.507030	169.8	0	58	188	26		place: Wikidata Q9299678; set between the streets of the map
+building	Görlitzer Bahnhof	Landmark_GoerlitzerBahnhof_1	13.433134	52.497514	238.0	0	68	168	36		place: Wikidata Q514151; set between the streets of the map
+building	Schlesischer Bahnhof	Landmark_SchlesischerBahnhof_1	13.434817	52.510457	233.0	0	112	218	23		place: Wikidata Q683239; set between the streets of the map
 bridge	Pont Neuf, north arm	Landmark_PontNeufNorth_1	2.341886	48.857772			133			7	the crossing on the map; arches: WikipediaQ335277
 bridge	Pont Neuf, south arm	Landmark_PontNeufSouth_1	2.340833	48.856552			70			5	the crossing on the map; arches: WikipediaQ335277
 bridge	Pont Alexandre III	Landmark_PontAlexandre_1	2.313546	48.863663			150			1	the crossing on the map; arches: WikipediaQ390418
@@ -133,6 +190,11 @@ bridge	Pont de Sully, south arm	Landmark_PontSully_1	2.357929	48.849766			158			
 bridge	Pont de Sully, north arm	Landmark_PontSullySouth_1	2.360580	48.850565			88			1	the crossing on the map; arches: Wikipedia
 bridge	Pont d'Austerlitz	Landmark_PontAusterlitz_1	2.366125	48.845018			206			5	the crossing on the map; arches: Wikipedia
 bridge	Pont de Bercy	Landmark_PontBercy_1	2.375092	48.838039			168			5	the crossing on the map; arches: Wikipedia
+bridge	Tower Bridge	Landmark_TowerBridge_1	-0.075369	51.505508			244			3	the crossing on the map; arches: Wikipedia
+bridge	London Bridge	Landmark_LondonBridge_1	-0.087647	51.507875			205			5	the crossing on the map; arches: Wikipedia; the one of 1831
+bridge	Southwark Bridge	Landmark_SouthwarkBridge_1	-0.094064	51.508872			226			5	the crossing on the map; arches: Wikipedia
+bridge	Lambeth Bridge	Landmark_LambethBridge_1	-0.122816	51.494533			227			5	the crossing on the map; arches: Wikipedia
+bridge	Oberbaumbrücke	Landmark_OberbaumBridge_1	13.445586	52.501773			150			7	the crossing on the map; arches: Wikipedia
 ground	Champ de Mars	lawn	2.298287	48.855868	302.1	45	960	230			read off the streets of the map
 ground	Gardens of the Trocadéro	lawn	2.289889	48.861222	302.1	60	230	280			read off the streets of the map
 ground	Esplanade des Invalides	lawn	2.313192	48.860844	74.0	50	430	230			read off the streets of the map
@@ -147,3 +209,11 @@ ground	Parvis Notre-Dame	square	2.348556	48.853394	320.0	0	100	95			read off the
 ground	Garden of Notre-Dame	lawn	2.350501	48.852662	320.0	15	230	120			read off the streets of the map
 ground	Place de l'Hôtel de Ville	square	2.350875	48.856380	50.0	0	130	75			read off the streets of the map
 ground	Place Saint-Sulpice	square	2.333418	48.850829	346.0	0	85	60			read off the streets of the map
+ground	Trafalgar Square	square	-0.128061	51.508014	351.0	0	115	95			read off the streets of the map
+ground	Forecourt of Buckingham Palace	gravel	-0.140533	51.501643	288.0	0	130	62			read off the streets of the map
+ground	Moat of the Tower	lawn	-0.076100	51.508297	331.0	0	232	216			read off the streets of the map
+ground	Parliament Square	lawn	-0.126903	51.500670	352.0	0	85	75			read off the streets of the map
+ground	St Paul's Churchyard	square	-0.098223	51.513758	352.0	0	190	110			read off the streets of the map
+ground	Lustgarten	square	13.399970	52.518478	20.0	0	95	110			read off the streets of the map
+ground	Gendarmenmarkt	square	13.392341	52.513601	90.0	0	250	110			read off the streets of the map
+ground	Königsplatz	lawn	13.373574	52.518729	0.0	35	270	250			read off the streets of the map

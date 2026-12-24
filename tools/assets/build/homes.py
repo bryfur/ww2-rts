@@ -57,7 +57,7 @@ class Front:
                 if m.l: m.poly([F(-s.w / 2, 0, z), F(s.w / 2, 0, z), F(s.w / 2, out, z + h * .5), F(-s.w / 2, out, z + h * .5)], name, dim_(T, 1.0), d_)
                 else: m.poly([F(-s.w / 2, out, z), F(s.w / 2, out, z), F(s.w / 2, out, z + h), F(-s.w / 2, out, z + h)], name, T, d_); m.poly([F(-s.w / 2, out, z + h), F(s.w / 2, out, z + h), F(s.w / 2, 0, z + h + .03), F(-s.w / 2, 0, z + h + .03)], name, dim_(T, .95), d_); m.poly([F(-s.w / 2, 0, z), F(s.w / 2, 0, z), F(s.w / 2, out, z), F(-s.w / 2, out, z)], name, dim_(T, .55), d_)
             else: m.band(F(-s.w / 2, out, z), F(s.w / 2, out, z), h, name, T)
-        for u, z0, z1, w, out in s.piers: m.poly([F(u - w / 2, out, z0), F(u + w / 2, out, z0), F(u + w / 2, out, z1), F(u - w / 2, out, z1)], 'smooth', T, d_); m.l or [m.poly([F(u + e * w / 2, 0, z0), F(u + e * w / 2, out, z0), F(u + e * w / 2, out, z1), F(u + e * w / 2, 0, z1)][::-e], 'smooth', dim_(T, .8), d_) for e in (-1, 1)]
+        for u, z0, z1, w, out in s.piers: m.poly([F(u - w / 2, out, z0), F(u + w / 2, out, z0), F(u + w / 2, out, z1), F(u - w / 2, out, z1)], s.wall if s.wall != 'lime' else 'smooth', T, d_); m.l or [m.poly([F(u + e * w / 2, 0, z0), F(u + e * w / 2, out, z0), F(u + e * w / 2, out, z1), F(u + e * w / 2, 0, z1)][::-e], 'smooth', dim_(T, .8), d_) for e in (-1, 1)]
         for u0, u1, z, d in s.balconies:
             m.poly([F(u0, d, z), F(u1, d, z), F(u1, 0, z + .02), F(u0, 0, z + .02)], 'smooth', .9); m.poly([F(u0, 0, z - .22), F(u1, 0, z - .22), F(u1, d, z - .16), F(u0, d, z - .16)], 'smooth', .5); m.band(F(u0, d, z), F(u1, d, z), 1.0, 'railing')
             if m.l == 0: m.poly([F(u0, d, z - .16), F(u1, d, z - .16), F(u1, d, z), F(u0, d, z)], 'smooth', 1.0); m.band(F(u0, 0, z), F(u0, d, z), 1.0, 'railing'); m.band(F(u1, d, z), F(u1, 0, z), 1.0, 'railing'); n = max(2, round((u1 - u0) / 1.55)); [m.box(-.14, 0, -.45, .14, d * .8, 0, 'smooth', .9, turn=math.atan2(al[1], al[0]) + math.pi, at=F(u0 + (u1 - u0) * i / n, 0, z - .16), top=False) for i in range(n + 1)]
@@ -71,12 +71,12 @@ def stacks(m, x, y, z, n, long_=2.6, high=1.5, mat='brick', tint=(.52, .47, .44)
     for i in range(n):
         yy = y + (i - (n - 1) / 2) * 5.2; m.box(x - wide / 2, yy - long_ / 2, z - 2.5, x + wide / 2, yy + long_ / 2, z + high, mat, tint)
         if m.l == 0: [m.pole((x, yy - long_ / 2 + .25 + (long_ - .5) * k / (pots - 1), z + high), (x, yy - long_ / 2 + .25 + (long_ - .5) * k / (pots - 1), z + high + .55), .12, .10, 4, 'flat', (.34, .13, .075), cap=False) for k in range(pots)]
-def rooms(m, x0, x1, y0, y1, H, page, back='court', wall=('smooth', 1.0), roof='zinc', shed=None):
+def rooms(m, x0, x1, y0, y1, H, page, back='court', wall=('smooth', 1.0), roof='zinc', shed=None, blind=None):
     """What stands in a yard: plain walls with small windows, a flat roof of zinc that falls one way. shed: 'l', 'r', 'f': where to."""
-    P = rect(x0, y0, x1, y1); lo = 1.6 if shed else 0
+    P = rect(x0, y0, x1, y1); lo = 1.6 if shed else 0; blind = blind or PARTY
     for i, (p, q) in edges_(P):
         if back[i] == '0': continue
-        if back[i] == 'x': m.poly([(*p, -1), (*q, -1), (*q, H + lo + .5), (*p, H + lo + .5)], *PARTY); continue
+        if back[i] == 'x': m.poly([(*p, -1), (*q, -1), (*q, H + lo + .5), (*p, H + lo + .5)], *blind); continue
         L = math.dist(p, q); al, o, _ = side(p, q); n = max(1, round(L / 7.9)); m.poly([(*p, -1), (*q, -1), (*q, H), (*p, H)], *wall, .1) if m.l < 3 else None
         for j in range(n if m.l < 3 else 1): a, b = (j / n, (j + 1) / n) if m.l < 3 else (0, 1); m.cell((p[0] + (q[0] - p[0]) * a + o[0] * .04, p[1] + (q[1] - p[1]) * a + o[1] * .04, 0), (*al, 0), (0, 0, 1), L * (b - a), H, 'yard', 1.0, .1)
     z = {'l': (H, H + lo, H + lo, H), 'r': (H + lo, H, H, H + lo), 'f': (H, H, H + lo, H + lo), None: (H,) * 4}[shed]; m.poly([(*c, t) for c, t in zip(P, z)], roof, .85, .1)
@@ -92,11 +92,11 @@ def yard_picture(w, h, storey, ppm=20, seed=3, wall=None, page=None, win='small'
     return c.done(1.1)
 class City:
     """The houses of one city. fronts: {name: Front}; roof(m, P, H, sides): how its roofs are made; H: the height of all cornices; back: height of the houses in the yards."""
-    def __init__(s, page, fronts, corner_fronts, roof, H, yard=13.0, party=1.6): s.page, s.fronts, s.corners, s.roof, s.H, s.yard, s.party = page, fronts, corner_fronts, roof, H, yard, party
+    def __init__(s, page, fronts, corner_fronts, roof, H, yard=13.0, party=1.6, blind=None): s.blind = blind or PARTY; s.page, s.fronts, s.corners, s.roof, s.H, s.yard, s.party = page, fronts, corner_fronts, roof, H, yard, party
     def mesh(s, l): m = Stone(l); m.page_ = s.page; m.coarse = l > 1; return m
     def head(s, m, name, y0, deep=D, back='front'):                      # a front house: x -7.9 to 7.9, from y0 back
         f = s.fronts[name]; x = W / 2; y1 = y0 + deep; f.build(m, (-x, y0), (x, y0), name); p = s.party
-        m.cell((x, y1 + .02, 0), (-1, 0, 0), (0, 0, 1), W, s.H, 'yard2', 1.0, .1); m.poly([(x, y1, -1), (-x, y1, -1), (-x, y1, .02), (x, y1, .02)], *PARTY) if m.l < 2 else None
+        m.cell((x, y1 + .02, 0), (-1, 0, 0), (0, 0, 1), W, s.H, 'yard2', 1.0, .1); m.poly([(x, y1, -1), (-x, y1, -1), (-x, y1, .02), (x, y1, .02)], *s.blind) if m.l < 2 else None
         s.roof(m, -x, y0, x, y1, s.H, name)
     def tenement(s, name):
         def f(l): m = s.mesh(l); s.head(m, name, -6.4); return m.finish(6)
@@ -104,17 +104,17 @@ class City:
     def lot(s, name, total, sidewing=1, rear=True, both=False, wide=5.2, seed=1):
         def f(l):
             m = s.mesh(l); y0 = -total / 2; s.head(m, name, y0); a = y0 + D; b = total / 2 - (9.0 if rear else 0); h = s.yard
-            for k in ((1, -1) if both else (sidewing,)): x0, x1 = (W / 2 - wide, W / 2) if k > 0 else (-W / 2, -W / 2 + wide); rooms(m, x0, x1, a, b, h, s.page, ('0', 'x', '0' if rear else 'x', 'w') if k > 0 else ('0', 'w', '0' if rear else 'x', 'x'), shed='l' if k > 0 else 'r')
-            if rear: rooms(m, -W / 2, W / 2, b, total / 2, h + (seed % 2) * 2.4 - 1.0, s.page, 'wxxx', shed='f')
-            elif l < 3: m.box(-W / 2, b - .3, -1, W / 2, b, 2.6, *PARTY)
+            for k in ((1, -1) if both else (sidewing,)): x0, x1 = (W / 2 - wide, W / 2) if k > 0 else (-W / 2, -W / 2 + wide); rooms(m, x0, x1, a, b, h, s.page, ('0', 'x', '0' if rear else 'x', 'w') if k > 0 else ('0', 'w', '0' if rear else 'x', 'x'), shed='l' if k > 0 else 'r', blind=s.blind)
+            if rear: rooms(m, -W / 2, W / 2, b, total / 2, h + (seed % 2) * 2.4 - 1.0, s.page, 'wxxx', shed='f', blind=s.blind)
+            elif l < 3: m.box(-W / 2, b - .3, -1, W / 2, b, 2.6, *s.blind)
             m.poly([(-W / 2, a, .05), (W / 2, a, .05), (W / 2, b, .05), (-W / 2, b, .05)], 'setts', .8) if l < 3 else None; return m.finish(8)
         f.bodies = [(-7.9, 7.9, -total / 2, -total / 2 + D, s.H, 6)] + ([(-7.9, 7.9, total / 2 - 9, total / 2, s.yard, 4)] if rear else []) + [(*sorted((k * W / 2, k * (W / 2 - wide))), -total / 2 + D, total / 2 - (9 if rear else 0), s.yard, 4) for k in ((1, -1) if both else (sidewing,))]; return f
     def corner(s, a, b, c, cut=3.6, top='dome'):
         """Fronts a (towards -y) and b (towards -x), c on the corner that is cut off between them."""
         def f(l):
             m = s.mesh(l); h = W / 2; P = [(-h, h), (-h, -h + cut), (-h + cut, -h), (h, -h), (h, h)]; s.corners[b].build(m, P[0], P[1], b); s.corners[c].build(m, P[1], P[2], c); s.corners[a].build(m, P[2], P[3], a)
-            if l < 3: [m.poly([(*p, -1), (*q, -1), (*q, s.H + 1.0), (*p, s.H + 1.0)], *PARTY) for p, q in ((P[3], P[4]), (P[4], P[0]))]
-            else: [m.poly([(*p, 0), (*q, 0), (*q, s.H), (*p, s.H)], *PARTY) for p, q in ((P[3], P[4]), (P[4], P[0]))]
+            if l < 3: [m.poly([(*p, -1), (*q, -1), (*q, s.H + 1.0), (*p, s.H + 1.0)], *s.blind) for p, q in ((P[3], P[4]), (P[4], P[0]))]
+            else: [m.poly([(*p, 0), (*q, 0), (*q, s.H), (*p, s.H)], *s.blind) for p, q in ((P[3], P[4]), (P[4], P[0]))]
             s.roof(m, *P[0], *P[3], s.H, c, plan=P, top=top); return m.finish(6)
         f.bodies = [(-7.9, 7.9, -7.9, 7.9, s.H, 6)]; return f
 def colours(page, roofs, fronts, city):

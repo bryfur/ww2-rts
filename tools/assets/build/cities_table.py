@@ -34,7 +34,7 @@ PARIS = [
  ('Saint-Jacques tower', 'SaintJacques_1', 2.348778, 48.857764, 297, 28, 13, 13, 57, 'Q1431547'),
  ('Porte Saint-Denis', 'PorteSaintDenis_1', 2.352642, 48.869802, 205, 18, 27, 8, 25, 'Q684594'),
  ('Porte Saint-Martin', 'PorteSaintMartin_1', 2.355530, 48.869190, 205, 14, 20, 7, 18, 'Q950217'),
- ('Palais de Chaillot', 'Chaillot_1', 2.288070, 48.862340, 134.5, 0, 392, 123, 27, 'Q13360213; built 1935 to 1937; a plain mass, because its architects are not dead for seventy years'),
+ ('Palais de Chaillot', 'Chaillot_1', 2.288070, 48.862340, 134.5, 0, 392, 123, 27, 'Q13360213; built 1935 to 1937; a plain mass, because its architects are not dead for seventy years', '1937-05-25', ''),
  ('Palais Bourbon', 'PalaisBourbon_1', 2.318523, 48.861930, '139.1m', 0, 112, 110, 26, 'Q936633'),
  ('Palais du Luxembourg', 'Luxembourg_1', 2.337353, 48.848711, '-10.4m', 0, 100, 100, 30, 'Q329852'),
  ('Institut de France', 'Institut_1', 2.337034, 48.857170, '151.3m', 0, 118, 62, 45, 'Q377066'),
@@ -71,6 +71,67 @@ PARIS_GROUNDS = [
  ("Place de l'Hôtel de Ville", 'square', 2.350875, 48.856380, 50, 0, 130, 75),
  ('Place Saint-Sulpice', 'square', 2.333418, 48.850829, -14, 0, 85, 60),
 ]
+LONDON = [
+ ('Palace of Westminster', 'Westminster_1', -0.124674, 51.499445, '-290.6m', 0, 268, 110, 119, 'Q62408; its two towers where Q41225 and Q1858077 have them'),
+ ('Tower of London', 'TowerOfLondon_1', -0.076042, 51.508243, '-29m', 0, 190, 178, 38, 'Q1528473'),
+ ("St Paul's Cathedral", 'StPauls_1', -0.098306, 51.513778, 262, 0, 92, 160, 111, 'Q173882'),
+ ('Westminster Abbey', 'WestminsterAbbey_1', -0.127367, 51.499400, 268, 0, 80, 158, 70, 'Q5933'),
+ ('Buckingham Palace', 'BuckinghamPalace_1', -0.142000, 51.501000, 57, 0, 112, 136, 38, 'Q42182'),
+ ("Nelson's Column", 'NelsonsColumn_1', -0.127944, 51.507750, 172, 50, 20, 23, 52, 'Q842089'),
+ ('National Gallery', 'NationalGallery_1', -0.128459, 51.508869, 172, 0, 142, 62, 30, 'Q180788'),
+ ('St Martin-in-the-Fields', 'StMartin_1', -0.126644, 51.508942, 262, 0, 26, 62, 59, 'Q1335201'),
+ ('St Pancras station', 'StPancras_1', -0.125507, 51.530310, '7m', 0, 124, 272, 82, 'Q720102'),
+ ("King's Cross station", 'KingsCross_1', -0.123293, 51.531072, '-21m', 0, 84, 256, 38, 'Q219867'),
+ ('British Museum', 'BritishMuseum_1', -0.126944, 51.519444, 152, 0, 114, 110, 40, 'Q6373'),
+ ('Royal Albert Hall', 'AlbertHall_1', -0.177480, 51.501050, 180, 0, 75, 92, 41, 'Q193639'),
+ ('Westminster Cathedral', 'WestminsterCathedral_1', -0.139475, 51.495825, 300, 0, 52, 104, 87, 'Q739364'),
+ ('Natural History Museum', 'NaturalHistory_1', -0.176111, 51.496111, 171, 0, 212, 66, 59, 'Q309388'),
+ ('The Monument', 'Monument_1', -0.085944, 51.510139, 180, 12, 10, 10, 62, 'Q607700'),
+ ('Battersea power station', 'Battersea_1', -0.144444, 51.481100, 262, 0, 162, 66, 103, 'Q810953; its western half, which stood alone until 1941'),
+ ('Senate House', 'SenateHouse_1', -0.128793, 51.521063, '17.7m', 0, 46, 116, 64, 'Q3478501'),
+ ('County Hall', 'CountyHall_1', -0.118889, 51.501944, 280, 0, 232, 94, 44, 'Q2916209'),
+ ('Euston Arch', 'EustonArch_1', -0.133275, 51.527689, '14m', 0, 68, 18, 23, 'Q5414359; pulled down in 1961'),
+ ('Bank of England', 'BankOfEngland_1', -0.088493, 51.514169, 165, 0, 122, 92, 37, 'Q183231'),
+ ('Royal Exchange', 'RoyalExchange_1', -0.087222, 51.513611, 262, 0, 56, 102, 48, 'Q1241240'),
+ ('Marble Arch', 'MarbleArch_1', -0.158889, 51.513056, 150, 40, 20, 12, 14, 'Q845529'),
+ ('Paddington station', 'Paddington_1', -0.177222, 51.516667, 140, 0, 112, 228, 21, 'Q214788'),
+ ('Victoria station', 'Victoria_1', -0.144307, 51.495071, '141.5m', 0, 152, 218, 27, 'Q985210'),
+ ('Waterloo station', 'Waterloo_1', -0.113711, 51.503020, '126.9m', 0, 232, 230, 29, 'Q795691'),
+ ('Liverpool Street station', 'LiverpoolStreet_1', -0.081300, 51.518600, 200, 0, 122, 198, 47, 'Q801124'),
+ ('Charing Cross station', 'CharingCross_1', -0.124077, 51.507825, '212.7m', 0, 74, 168, 30, 'Q801128'),
+ ('Westminster Bridge', 'WestminsterBridge_1', -0.121862, 51.500952, '-12m', 0, 254, 27, 14, 'Q456960; not on the map, so it stands there like a building'),
+ ('Blackfriars Bridge', 'BlackfriarsBridge_1', -0.104381, 51.509895, '74m', 0, 232, 33, 14, 'Q880843; as the one before'),
+]
+BERLIN = [
+ ('Brandenburg Gate', 'BrandenburgGate_1', 13.377722, 52.516272, 84, 0, 66, 24, 26, 'Q82425'),
+ ('Reichstag', 'Reichstag_1', 13.376111, 52.518611, 264, 0, 142, 116, 75, 'Q151897; burnt out in February 1933'),
+ ('Berlin Cathedral', 'BerlinCathedral_1', 13.401193, 52.519094, 245, 0, 134, 84, 114, 'Q154563'),
+ ('Berlin Palace', 'BerlinPalace_1', 13.401914, 52.517287, 155, 0, 198, 122, 71, 'Q170119'),
+ ('Victory Column, Königsplatz', 'VictoryColumn_1', 13.372200, 52.518700, 84, 60, 21, 21, 61, 'none: before the west front of the Reichstag, 250 m from it; taken down in 1938', '', '1938-07-01'),
+ ('Victory Column, Großer Stern', 'VictoryColumn1939_1', 13.350111, 52.514510, 84, 70, 21, 21, 67, 'Q154987', '1939-06-02', ''),
+ ('Funkturm', 'Funkturm_1', 13.278181, 52.505056, 180, 30, 26, 26, 150, 'Q699724'),
+ ('Anhalter Bahnhof', 'AnhalterBahnhof_1', 13.381944, 52.503056, 30, 0, 94, 200, 35, 'Q695244'),
+ ('Red Town Hall', 'RedTownHall_1', 13.408484, 52.518503, 320, 0, 102, 91, 94, 'Q155210'),
+ ('French church on the Gendarmenmarkt', 'GendarmenmarktChurch_1', 13.392222, 52.514444, 175, 0, 40, 60, 71, 'Q315694'),
+ ('German church on the Gendarmenmarkt', 'GendarmenmarktChurch_1', 13.392506, 52.512756, 355, 0, 40, 60, 71, 'Q315644'),
+ ('Schauspielhaus', 'Schauspielhaus_1', 13.391700, 52.513600, 85, 0, 78, 64, 32, 'Q702548'),
+ ('Altes Museum', 'AltesMuseum_1', 13.398889, 52.519444, 155, 0, 89, 60, 25, 'Q156722'),
+ ('Zeughaus', 'Zeughaus_1', 13.396872, 52.518097, '-2m', 0, 93, 93, 22, 'Q196970'),
+ ('Kaiser Wilhelm Memorial Church', 'MemorialChurch_1', 13.335253, 52.504810, 265, 25, 51, 64, 113, 'Q153951'),
+ ('Charlottenburg Palace', 'Charlottenburg_1', 13.295833, 52.521000, 170, 0, 442, 82, 49, 'Q154996'),
+ ('Olympic Stadium', 'OlympicStadium_1', 13.239444, 52.514722, 174, 0, 316, 230, 35, 'Q151374', '1936-04-01', ''),
+ ('Tempelhof airport, new building', 'Tempelhof_1', 13.390991, 52.481089, '210.5m', 0, 900, 400, 23, 'Q9686; the shell of 1937 to 1941', '1937-06-01', ''),
+ ('Air ministry', 'AirMinistry_1', 13.383486, 52.508674, '98.5m', 0, 181, 121, 24, 'Q466157', '1936-02-01', ''),
+ ('New chancellery', 'Chancellery_1', 13.380062, 52.511265, '-1m', 0, 402, 29, 20, 'Q14524204', '1939-01-07', ''),
+ ('Karstadt, Hermannplatz', 'Karstadt_1', 13.424299, 52.487366, 260, 0, 92, 62, 71, 'Q62063223'),
+ ("St Mary's, Berlin", 'StMary_1', 13.406681, 52.520458, 280, 14, 30, 79, 90, 'Q679101'),
+ ('St Nicholas, Berlin', 'StNicholas_1', 13.407510, 52.516816, 280, 14, 28, 71, 84, 'Q679052'),
+ ('Stettiner Bahnhof', 'StettinerBahnhof_1', 13.385500, 52.532601, '31.5m', 0, 92, 148, 26, 'Q673721'),
+ ('Lehrter Bahnhof', 'LehrterBahnhof_1', 13.368736, 52.524430, '5.8m', 0, 62, 198, 28, 'Q1097; the old one, a little to the south of today\'s'),
+ ('Potsdamer Bahnhof', 'PotsdamerBahnhof_1', 13.375530, 52.507030, 5, 0, 58, 188, 26, 'Q9299678'),
+ ('Görlitzer Bahnhof', 'GoerlitzerBahnhof_1', 13.433134, 52.497514, '238m', 0, 68, 168, 36, 'Q514151'),
+ ('Schlesischer Bahnhof', 'SchlesischerBahnhof_1', 13.434817, 52.510457, '233m', 0, 112, 218, 23, 'Q683239'),
+]
 # Bridges with a model for all of it (bridges.py): name, model, the crossing on the map, length from quay to quay there, arches, remark
 PARIS_BRIDGES = [
  ('Pont Neuf, north arm', 'PontNeufNorth_1', 2.341886, 48.857772, 133, 7, 'Q335277'),
@@ -97,14 +158,37 @@ PARIS_BRIDGES = [
  ("Pont d'Austerlitz", 'PontAusterlitz_1', 2.366125, 48.845018, 206, 5, ''),
  ('Pont de Bercy', 'PontBercy_1', 2.375092, 48.838039, 168, 5, ''),
 ]
-CITIES = [PARIS]
-BRIDGES = [PARIS_BRIDGES]
-GROUNDS = [PARIS_GROUNDS]
+BERLIN_BRIDGES = [
+ ('Oberbaumbrücke', 'OberbaumBridge_1', 13.445586, 52.501773, 150, 7, ''),
+]
+LONDON_BRIDGES = [
+ ('Tower Bridge', 'TowerBridge_1', -0.075369, 51.505508, 244, 3, ''),
+ ('London Bridge', 'LondonBridge_1', -0.087647, 51.507875, 205, 5, '; the one of 1831'),
+ ('Southwark Bridge', 'SouthwarkBridge_1', -0.094064, 51.508872, 226, 5, ''),
+ ('Lambeth Bridge', 'LambethBridge_1', -0.122816, 51.494533, 227, 5, ''),
+]
+LONDON_GROUNDS = [
+ ('Trafalgar Square', 'square', -0.128061, 51.508014, -9, 0, 115, 95),
+ ('Forecourt of Buckingham Palace', 'gravel', -0.140533, 51.501643, -72, 0, 130, 62),
+ ('Moat of the Tower', 'lawn', -0.076100, 51.508297, -29, 0, 232, 216),
+ ('Parliament Square', 'lawn', -0.126903, 51.500670, -8, 0, 85, 75),
+ ("St Paul's Churchyard", 'square', -0.098223, 51.513758, -8, 0, 190, 110),
+]
+BERLIN_GROUNDS = [
+ ('Lustgarten', 'square', 13.399970, 52.518478, 20, 0, 95, 110),
+ ('Gendarmenmarkt', 'square', 13.392341, 52.513601, 90, 0, 250, 110),
+ ('Königsplatz', 'lawn', 13.373574, 52.518729, 0, 35, 270, 250),
+]
+CITIES = [PARIS, LONDON, BERLIN]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS]
+def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
+    import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():
     out = []
     for city in CITIES:
-        for n, m, lon, lat, way, clear, L, D, H, src in city:
-            t = float(way[:-1]) if isinstance(way, str) else 180 - way + north(lon, lat); out.append(('building', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, H, '', W + src + MAP))
+        for n, m, lon, lat, way, clear, L, D, H, src, *when in city:
+            t = float(way[:-1]) if isinstance(way, str) else 180 - way + north(lon, lat); out.append(('building', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, H, '%d..%d' % days(*when) if when else '', W + src + MAP))
     for city in BRIDGES: out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, '', '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src in city]
     for city in GROUNDS: out += [('ground', n, what, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, '', '', 'read off the streets of the map') for n, what, lon, lat, t, clear, L, D in city]
     return out

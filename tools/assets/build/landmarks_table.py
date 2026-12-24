@@ -38,6 +38,6 @@ rows += [('bridge', 'Poniatowski bridge, Warsaw', 'SpanPoniatowski', 21.04141, 5
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cities_table import rows as cities; rows += cities()
 with open('data/map/landmarks.tsv', 'w') as f:
-    f.write("# Single buildings known by name, and bridges with parts of their own. Written by tools/assets/build/landmarks_table.py; models: tools/assets/build/landmarks.py.\n# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres.\nkind\tname\tmodel\tlon\tlat\tturn\tclear\tlength\tdepth\theight\tspans\tsource\n")
+    f.write("# Single buildings known by name, and bridges with parts of their own. Written by tools/assets/build/landmarks_table.py; models: tools/assets/build/landmarks.py.\n# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres. spans: of a bridge its arches; of a building FROM..TO, if it did not always stand there: the first day it does and the first it does not, counted from 1 January 1936.\nkind\tname\tmodel\tlon\tlat\tturn\tclear\tlength\tdepth\theight\tspans\tsource\n")
     f.writelines('\t'.join(map(str, r)) + '\n' for r in rows)
 print(len(rows), 'rows')

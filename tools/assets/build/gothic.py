@@ -48,7 +48,7 @@ def church(l, L, k, w, ha, hc, hr, arms=None, y0=None, front=12.0, east='round',
         for y0_, y1_ in zip(B, B[1:]):
             y = (y0_ + y1_) / 2
             if arms and abs(y - ay) < aw + .5: continue
-            for s in (-1, 1): (m.cell((s * (w + .1), y - s * W / 2, ha * .16), (0, s, 0), (0, 0, 1), W, ha * .72, win[0], T), m.cell((s * (k + .1), y - s * W / 2, ha + (hc - ha) * .24 if not tribune else tribune[1] + (hc - tribune[1]) * .18), (0, s, 0), (0, 0, 1), W, (hc - (tribune or (0, ha))[1]) * .68, win[1], T), tribune and m.cell((s * (tribune[0] + .1), y - s * W * .35, ha + 2.6), (0, s, 0), (0, 0, 1), W * .7, (tribune[1] - ha) * .62, win[0], T))
+            for s in (-1, 1): (m.cell((s * (w + .1), y - s * W / 2, ha * .16), (0, s, 0), (0, 0, 1), W, ha * .72, win[0], T), win[1] and m.cell((s * (k + .1), y - s * W / 2, ha + (hc - ha) * .24 if not tribune else tribune[1] + (hc - tribune[1]) * .18), (0, s, 0), (0, 0, 1), W, (hc - (tribune or (0, ha))[1]) * .68, win[1], T), tribune and m.cell((s * (tribune[0] + .1), y - s * W * .35, ha + 2.6), (0, s, 0), (0, 0, 1), W * .7, (tribune[1] - ha) * .62, win[0], T))
         for y in B:
             if arms and abs(y - ay) < aw + .3: continue
             for s in (-1, 1): m.box(s * (w + .5) - 1.0, y - .55, -3, s * (w + .5) + 1.0, y + .55, ha + (2.5 if fly else -1.0), 'smooth', dim_(T, .97), top='smooth'); fly and (pinnacle(m, s * (w + .4), y, ha + 2.5, ha + 2.5 + pinn, 1.4, .6, T), flyer(m, s * (w - .4), y, ha + 3.6, s * k, hc * .92, tint=T))

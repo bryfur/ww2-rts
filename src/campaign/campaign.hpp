@@ -654,6 +654,9 @@ public:
     bool chargeAir(int airHq, const AirOrder& o);               // the same by a staff of the computer, for its own; Rest with no place: its groups choose by themselves again
     int raiseAir(uint8_t nation, const std::string& name);      // a new command under the country's highest; -1: it has no air force
     void handWing(int wing, int airHq);                         // to another command of its country
+    // What raids on the works there would be like for an air command, on the largest town: of a hundred aircraft that fly so many are lost, of a hundred bombs so many fall on the town. cell -1: no town of the enemy there.
+    struct RaidOdds { int cell = -1; double lost = 0, town = 0; };
+    RaidOdds raidOdds(int airHq, const AirOrder& o) const;
     std::vector<Strike> bombings;                                // of all sides, in order
     double load(const Wing& w) const;                           // tonnes of bombs each of its aircraft carries
     bool aired() const;                                         // there is something of all this to be saved
@@ -1413,7 +1416,9 @@ private:
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
     double flight(const Wing& w, int zone) const;
-    void strike(int wing, const AirOrder& o, float through);    // a raid on works in its zone
+    void strike(int wing, int planes, bool night, double through);              // a raid on works in its zone; through: the share of its bombs that gets there
+    bool beams(uint8_t nation) const;
+    double defenders(uint8_t by, int cell) const;
     void photographs();                                         // what reconnaissance finds of the raids of the last days
     bool spares(uint8_t a, uint8_t b) const;
     void bases();

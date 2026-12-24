@@ -501,9 +501,12 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
         else if (!k.near) note = o.reach > 0 ? "None of its aircraft can reach it from where they are: they move to fields nearer to it first." : say("None of its %d aircraft can reach it.", k.fit), bad = o.reach <= 0;
         else note = say("%d of %d aircraft can reach it", k.near, k.fit) + (o.keep ? say(", %d stay behind.", k.near * o.keep / 100) : ".");
         if (o.what != Sortie::Rest && k.fit) {
-            if (o.night) note += " By night few are shot down and few bombs hit.";
-            else if (o.alone && (o.what == Sortie::Works || o.what == Sortie::Rails || o.what == Sortie::Ports)) note += " Without fighters many will not come back.";
-            if (o.what == Sortie::Works) note += " Bombs on a town's works kill the people who live beside them.";
+            if (o.what == Sortie::Works) {
+                const auto odds = c.raidOdds(h, o);
+                if (odds.cell < 0) note += c.war(g.nation) ? " There are no works of the enemy." : "", bad |= c.war(g.nation);
+                else note += say(" Of a hundred aircraft some %d will be lost%s, and of a hundred bombs some %d fall on %s.", std::max(1, int(odds.lost + 0.5)), o.night ? " to the enemy, wind and ice" : odds.lost > 20 ? " to the fighters there" : "", int(odds.town + 0.5), c.place(odds.cell).c_str()) + " They kill people who live beside the works.";
+            } else if (o.night) note += " By night few are shot down and few bombs hit.";
+            else if (o.alone && (o.what == Sortie::Rails || o.what == Sortie::Ports)) note += " Without fighters many will not come back.";
         }
         note += changed ? " From 5:00 in the morning." : "";
     } else if (!aims && above >= 0) note = "As ordered for " + theHq(bare(c.airHqs[size_t(above)].name)) + ".";
@@ -541,7 +544,7 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
         const bool bombs = o.what == Sortie::Works || o.what == Sortie::Ports || o.what == Sortie::Rails || o.what == Sortie::Airfields;
         float bx = x;
         auto put = [&](const char* word, float wide, bool on, bool live, std::function<void()> click, const char* hint) { if (button(p, {bx, y, bx + wide * s, y + 21 * s}, word, 0, on, live ? std::move(click) : nullptr, kBlue, std::string("air:") + word)) hint_ = hint; bx += wide * s + gap; };
-        put(o.night ? "By night" : "By day", 66, o.night, bombs, turn([](AirOrder& n) { n.night = !n.night; }), o.night ? "Fly by day: more bombs hit, more aircraft are lost" : "Fly by night: few are lost, few bombs hit");
+        put(o.night ? "By night" : "By day", 66, o.night, bombs, turn([](AirOrder& n) { n.night = !n.night; }), o.night ? "Fly by day: more bombs hit, and the enemy's fighters are up" : "Fly by night: most bombs fall in open country, and nobody flies in bad weather");
         put(o.alone ? "No escort" : "Escorted", 70, !o.alone, bombs && !o.night, turn([](AirOrder& n) { n.alone = !n.alone; }), o.alone ? "Its fighters stay over their own fields" : "Its fighters go with its bombers as far as they reach");
         p.sign(r - 3 * 33 * s - 2 * gap - 6 * s, y + 15 * s, "Kept back", 12, kFaint, Right);
         bx = r - 3 * 33 * s - 2 * gap;

@@ -1,6 +1,7 @@
 // The air war. Every group of 10 to 50 aircraft lies on a field, has so many machines fit to fly, and is given one place and one
 // task each morning, by the air command it belongs to. Places are zones of 32 km. Commands choose by themselves; one that the
 // player (or a treaty between staffs) has given an order does that with everything it has.
+#include "bombs.hpp"
 #include "campaign.hpp"
 #include <algorithm>
 #include <cmath>
@@ -110,43 +111,76 @@ bool Campaign::aired() const {
 }
 double Campaign::load(const Wing& w) const { return w.role == Role::Dive ? 0.4 : w.role != Role::Bomber ? 0 : w.reach > 700 ? 1.2 : 0.8; }       // ours: Ju 87 0.5 at most, Do 17 1.0, He 111 and Wellington 1.5 to 2 on short ways, less on long ones
 
-// A raid on the works of a town. What of the bombs comes near them, what that puts out of action, and how many people it kills.
-void Campaign::strike(int i, const AirOrder& o, float through) {
+// Whether a country's bombers are led to their target by beams: src/research has the programme.
+bool Campaign::beams(uint8_t n) const {
+    if (!lab || !science[n]) return false;
+    for (size_t p = 0; p < lab.data->programmes.size(); ++p) if (lab.data->programmes[p].id == "beams") return lab.has(science[n] - 1, int(p)) != nullptr;
+    return false;
+}
+// Fighters of the other side that come up against bombers over a place by day: of those within 200 km of it two in five.
+double Campaign::defenders(uint8_t by, int cell) const {
+    double n = 0;
+    for (auto& w : wings) if (w.role == Role::Fighter && w.ready > 0 && enemies(by, w.nation) && ground->metres(w.cell, cell) < 200e3) n += w.ready * 0.4 * w.quality / 100;
+    return n;
+}
+Campaign::RaidOdds Campaign::raidOdds(int hq, const AirOrder& o) const {
+    RaidOdds r;
+    if (o.cell < 0) return r;
+    const City* town = nullptr;
+    for (auto& q : ground->cities) if (q.people >= 40 && ground->metres(q.cell, o.cell) <= std::max<int>(32, o.reach) * 1000.0 && against(airHqs[size_t(hq)].nation, owner[size_t(q.cell)]) && (!town || q.people > town->people)) town = &q;
+    if (!town) return r;
+    double km = 0, n = 0, escort = 0;
+    for (auto& w : wings) {
+        bool mine = false;
+        for (int k = w.air, d = 0; k >= 0 && size_t(k) < airHqs.size() && d < 8 && !mine; k = airHqs[size_t(k)].parent, ++d) mine = k == hq;
+        const double far = ground->metres(w.cell, town->cell) / 1000;
+        if (!mine || far > w.reach + 16) continue;
+        if (w.role == Role::Bomber || w.role == Role::Dive) km += far * w.ready, n += w.ready;
+        if (w.role == Role::Fighter && !o.alone) escort += w.ready * w.quality / 100.0;
+    }
+    r.cell = town->cell;
+    if (n <= 0) return r;
+    bombs::Raid q;
+    q.km = km / n, q.night = o.night, q.beams = beams(airHqs[size_t(hq)].nation), q.people = town->people;
+    for (auto& t : ground->cities) if (ground->metres(t.cell, town->cell) < 40e3) q.round += t.people;
+    q.haze = q.round > 2500 && q.people < 0.6 * q.round;
+    r.lost = 100 * std::min(0.8, bombs::lost(o.night, q.km, defenders(airHqs[size_t(hq)].nation, town->cell), escort)), r.town = 100 * bombs::within(q, bombs::radius(q.people)) * (o.night ? 1 : 0.8);
+    return r;
+}
+// A raid on the works of a town: what of the bombs comes near them, what that puts out of action, how many people it kills. The rules and what they are held against: bombs.hpp.
+void Campaign::strike(int i, int up, bool night, double through) {
     Wing& w = wings[size_t(i)];
     const Ground& g = *ground;
     const City* town = nullptr;
     double most = 0;
     for (auto& q : g.cities) if (zoneOf(q.cell) == w.zone && enemies(w.nation, owner[size_t(q.cell)]) && q.people >= 40) if (const double v = q.people * (0.6 + 0.8 * unit(i, 40, q.cell)); v > most) most = v, town = &q;
-    const int up = w.ready * (100 - o.keep) / 100;
-    const double tons = up * load(w) * through;
-    if (!town || tons < 1) return;
+    bombs::Raid r;
+    r.tons = up * load(w) * through;
+    if (!town || r.tons < 1) return;
     const uint8_t on = owner[size_t(town->cell)];
-    // By day some four bombs in ten fell within a kilometre or two of what they were meant for; by night in 1941 one crew in five came within eight kilometres of it (the Butt report). In shares of the tonnes, ours.
-    const double near = tons * (o.night ? 0.13 : 0.4) * w.quality / 100, share = 1 - std::exp(-near / (15 + town->people * 0.1));
+    r.km = g.metres(w.cell, town->cell) / 1000, r.night = night, r.beams = beams(w.nation), r.moon = bombs::moon(hour / 24 + 0.9), r.people = town->people, r.war = nations[on].warSince >= 0 ? std::max(0, hour - nations[on].warSince) / 24.0 : 0;
+    for (auto& q : g.cities) if (g.metres(q.cell, town->cell) < 40e3) r.round += q.people;
+    r.haze = r.round > 2500 && r.people < 0.6 * r.round;        // many towns with their furnaces side by side
+    for (auto& k : bombings) if (k.on == on) r.before += k.tons;
+    const double share = 1 - std::exp(-bombs::near(r) / (15 + town->people * 0.1));
     Strike s;
-    s.hour = hour, s.cell = town->cell, s.by = w.nation, s.on = on, s.night = o.night, s.tons = int32_t(tons + 0.5), s.planes = int16_t(up);
+    s.hour = hour, s.cell = town->cell, s.by = w.nation, s.on = on, s.night = night, s.tons = int32_t(r.tons + 0.5), s.planes = int16_t(up);
     s.harm = int16_t(std::lround(1000 * share));
-    // People. Rotterdam: some 900 dead by 97 tonnes on the middle of an unwarned town; London and Coventry in 1940 and 1941 one to two by a tonne, with shelters and warning; the first raids on a country are the worst. The curve between is ours.
-    double before = 0;
-    for (auto& k : bombings) if (k.on == on) before += k.tons;
-    const double close = std::clamp(town->people / 350.0, 0.15, 1.3), warned = 1.3 + 3.5 * std::exp(-before / 300);
-    const double houses = o.night ? std::min(0.85, 0.2 + town->people / 2000.0) : 0.6;         // what of it falls on them: by night much goes into the fields, the less the larger the town
-    const double killed = std::min(30000.0, tons * houses * close * warned * (0.6 + 0.8 * unit(i, 42)));
     // What it means for that country's works: the town's part of its region, the region's part of the whole.
     if (Country* k = books(on); k && k->files) {
         int region = -1;
         double far = 1e18;
-        for (size_t r = 0; r < k->regions.size(); ++r) for (int c : k->regions[r]) if (const double d = g.metres(c, town->cell); d < far) far = d, region = int(r);
+        for (size_t c = 0; c < k->regions.size(); ++c) for (int q : k->regions[c]) if (const double d = g.metres(q, town->cell); d < far) far = d, region = int(c);
         double people = 0;
         for (auto& q : g.cities) if (law[size_t(q.cell)] == law[size_t(town->cell)] && g.metres(q.cell, town->cell) < 150000) people += q.people;
         if (region >= 0 && far < 250000) {
-            const auto& r = k->files->data->regions[size_t(region)];
+            const auto& c = k->files->data->regions[size_t(region)];
             const double part = share * std::min(1.0, town->people / std::max(1.0, people));
-            for (nation::Shop p : {nation::AmmoShop, nation::GunShop, nation::TankShop, nation::TruckShop, nation::PlaneShop}) if (const int t = draw(float(r.share[nation::kPlants] * part), i, 43, int(p)); t > 0) k->economy.bomb(p, t);
-            for (nation::Plant p : {nation::Steelworks, nation::Synthetic, nation::Refinery, nation::Powder}) if (const int t = draw(float(r.share[p] * part * 0.6), i, 44, int(p)); t > 0) k->economy.bomb(p, t);
+            for (nation::Shop p : {nation::AmmoShop, nation::GunShop, nation::TankShop, nation::TruckShop, nation::PlaneShop}) if (const int t = draw(float(c.share[nation::kPlants] * part), i, 43, int(p)); t > 0) k->economy.bomb(p, t);
+            for (nation::Plant p : {nation::Steelworks, nation::Synthetic, nation::Refinery, nation::Powder}) if (const int t = draw(float(c.share[p] * part * 0.6), i, 44, int(p)); t > 0) k->economy.bomb(p, t);
         }
     }
-    s.dead = int16_t(killed);
+    s.dead = int16_t(std::min(30000.0, double(draw(float(bombs::killed(r) * (0.6 + 0.8 * unit(i, 42))), i, 50))));
     // Several groups over one town on one day are one raid.
     for (auto& k : bombings) if (k.hour == s.hour && k.cell == s.cell && k.by == s.by && k.night == s.night) {
         k.planes = int16_t(k.planes + s.planes), k.tons += s.tons, k.dead = int16_t(std::min(30000, k.dead + s.dead)), k.harm = int16_t(1000 - (1000 - k.harm) * (1000 - s.harm) / 1000);
@@ -272,7 +306,6 @@ void Campaign::air() {
     for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on] |= 1ull << s.by;
     if (!bombings.empty()) for (auto& q : g.cities) if (q.people >= 150) towns.push_back(zoneOf(q.cell));
     std::sort(towns.begin(), towns.end()), towns.erase(std::unique(towns.begin(), towns.end()), towns.end());
-    const AirOrder inKind{Sortie::Works};
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
     std::vector<float> bombers(all), fighters(all), scouts(all), railmen(all), raiders(all), dark(all);        // dark: bombers by night, which fighters hardly find
     auto up = [](const Wing& w, const AirHq* told) { return told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); };        // what of it flies
@@ -292,8 +325,10 @@ void Campaign::air() {
         }
         const AirHq* told = airOrder(w);
         const Sortie only = told ? told->order.what : Sortie::Rest;
-        // Long raids into the enemy's country cannot be flown by the same crews every day: every second day, by night every third [ours; in 1940 Bomber Command sent out a quarter of what was fit on a usual night].
-        if (told && w.role == Role::Bomber && only == Sortie::Works && (hour / 24 + int(i)) % (told->order.night ? 3 : 2)) continue;
+        // Long raids are not flown every day: by day half of the groups in turn; by night only in fit weather, every second night or so and in winter every third, and then half of the groups, the others on the next. In 1940
+        // Bomber Command had some fifty over Germany on an average night, of two hundred and fifty that were fit [the shares are ours].
+        const bool winter = calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;
+        if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f))) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
             float most = 0;
@@ -393,7 +428,19 @@ void Campaign::air() {
             z.planes[s] = int16_t(std::min(1000, z.planes[s] + int(f * free)));
         }
         if (w.sortie == Sortie::Interdiction) z.harm[s] = int16_t(std::min(kHarmMost, float(z.harm[s]) + f * free * kHarm));
-        if (w.sortie == Sortie::Works) strike(int(i), told && told->order.what == Sortie::Works ? told->order : inKind, free);
+        if (w.sortie == Sortie::Works) {                        // a war of its own, far behind the front: bombs.hpp
+            const bool his = told && told->order.what == Sortie::Works;
+            const int cell = std::min(g.h - 1, w.zone / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, w.zone % zonesWide_ * kZone + kZone / 2);
+            const double foes = defenders(w.nation, cell) + theirs, km = flight(w, w.zone);
+            const bool dark_ = his ? told->order.night : foes > 40;          // who answers in kind chooses the night where many fighters wait
+            const int go = std::max(0, int(flown * (dark_ ? 0.7 : 1.0)));          // by night a third of the crews is not fit for it
+            const double part = std::min(0.8, bombs::lost(dark_, km, foes, mine));
+            const int lost = std::min<int>(w.ready, draw(float(go * part), int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(go) * 0.12f, int(i), 26));
+            strike(int(i), go, dark_, dark_ ? 0.85 : 1 - part * 0.7);
+            w.today.flown += go, w.today.lost += lost, w.today.hurt += hurt, w.today.tons += int32_t(go * load(w));
+            w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;
+            continue;
+        }
         if (w.sortie == Sortie::Superiority && z.control == s) z.harm[s] = int16_t(std::min(kHarmMost, float(z.harm[s]) + f * 0.1f));
         if (w.sortie == Sortie::Rails) {                        // a junction out of use for a day or two; his railwaymen are at it at once
             int best = -1;
@@ -418,7 +465,7 @@ void Campaign::air() {
     if (!bombings.empty()) {
         photographs();
         for (auto& s : bombings) if (s.hour == hour) {          // told in the same words, whoever did it
-            s.claimed = int16_t(std::min(1000.0, s.harm * (s.night ? 3.5 : 1.7) + 20 + 40 * unit(s.cell, 41)));
+            s.claimed = int16_t(std::min(1000.0, s.night ? 60 + 100 * unit(s.cell, 41) + s.tons * 0.6 + s.harm * 1.5 : s.harm * 1.7 + 20 + 40 * unit(s.cell, 41)));       // by night they saw fires, and said so
             for (auto& w : wings) if (w.sortie == Sortie::Works && w.nation == s.by && w.zone == zoneOf(s.cell)) s.lost = int16_t(s.lost + w.today.lost);
             say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : 1, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
         }

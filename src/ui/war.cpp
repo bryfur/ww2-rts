@@ -1331,6 +1331,12 @@ void Ui::warTag(Paint& p, app::Game& g) {
         if (!b.empty()) p.sign(bx + 15 * s + wa, by + 15.5f * s, b, 12, kFaint);
         return;
     }
+    if ((openFleet(g) >= 0 || openAir(g) >= 0) && slip_.has(mx_, my_)) {        // of the order slip: beside it, so that it does not lie on the words it explains
+        const float bx = std::max(6 * s, slip_.x0 - wide - 6 * s), by = my_ - 11 * s;
+        p.t.paper(std::floor(bx), std::floor(by), std::floor(bx + wide), std::floor(by + 22 * s), kPaper, 8 * s, s, 7), p.sign(bx + 7 * s, by + 15.5f * s, a, 14, ink);
+        if (!b.empty()) p.sign(bx + 15 * s + wa, by + 15.5f * s, b, 12, kFaint);
+        return;
+    }
     const bool over_ = drawing_ && right + wide > slip_.x0 && y + 21 * s > slip_.y0;             // while he draws it does not lie on the slip that answers him
     const float x = over_ ? mx_ - 16 * s - wide : right;
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);

@@ -488,8 +488,8 @@ def check_states():
             if i and i != "*" and i not in lands:
                 wrong(where, "no such power:", i)
 
-    def fact(where, text):
-        for w in filter(None, text.split(",")):
+    def fact(where, text):                          # the words of parse() in src/states/load.cpp; a|b: one of them is enough
+        for w in filter(None, re.split("[,|]", text)):
             w = w.lstrip("!")
             kind, _, of = w.partition(":")
             if not of:
@@ -498,9 +498,16 @@ def check_states():
             elif kind in ("open", "tried", "settled", "held", "fought", "dropped", "march", "demand"):
                 if of not in asked:
                     wrong(where, "no such question:", w)
-            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost"):
+            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost", "short", "bread", "trains", "petrol", "army", "wary", "stands", "within", "anew", "siege"):
                 power(where, *[x for x in of.split("-") if not x.isdigit()])
-            elif kind not in ("from", "season", "short"):
+                if kind in ("lost", "level", "bread", "trains", "petrol", "army") and not re.fullmatch(r"[A-Z]+-\d+", of):
+                    wrong(where, "without a number:", w)
+                if kind == "wary" and not re.fullmatch(r"[A-Z]+-[A-Z]+-\d+", of) or kind in ("word", "stands") and not re.fullmatch(r"[A-Z]+-[A-Z]+", of):
+                    wrong(where, "between whom:", w)
+            elif kind == "since":
+                if of.rpartition("-")[0] not in deeds:
+                    wrong(where, "no such act:", w)
+            elif kind not in ("from", "season", "said"):
                 wrong(where, "a word nobody knows:", w)
     for r in acts:
         w = "acts: " + r["id"]

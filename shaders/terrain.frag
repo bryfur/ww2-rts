@@ -201,7 +201,12 @@ void main() {
     uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
 
     uvec2 land = texelFetch(lands, clamp(cell / 2, ivec2(0), ivec2(4095)), 0).rg;
-    int style = int(land.r & 7u), fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);
+    int fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);        // src/map/things.cpp plants its hedges by the same square
+    // The tint of the ground and the kinds of trees are read up to a mile to one side, in waves: where one ends no square of two kilometres shows.
+    vec2 q2 = vec2(w - MAP_ORIGIN) * 0.0005;
+    vec2 aside = vec2(sin(q2.y * 3.7 + 2.1 * sin(q2.x * 1.3)), sin(q2.x * 4.1 + 2.3 * sin(q2.y * 1.1))) * 0.55 + vec2(sin(q2.y * 11.0 + 1.7 * sin(q2.x * 5.3)), sin(q2.x * 12.7 + 1.9 * sin(q2.y * 4.9))) * 0.22;
+    land = texelFetch(lands, clamp(ivec2(q2 + aside), ivec2(0), ivec2(4095)), 0).rg;
+    int style = int(land.r & 7u);
     float needles = float(land.g) / 255.0;
     float high_ = (vPos.z + frame.camZ) / max(frame.exag, 0.01);    // metres above the sea
 

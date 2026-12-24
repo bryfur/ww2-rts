@@ -309,11 +309,11 @@ void Ui::consentDetail(Paint& p, app::Game& g, Rect r) {
     for (auto& q : k.deed.why) { bool first = true; for (auto& t : p.lines(q.text, 13, third - 14 * s)) if (y < r.y1 - 14 * s) { if (first && q.tone) p.t.box(x2, y + 8 * s, x2 + 4 * s, y + 15 * s, q.tone > 0 ? kBlue : kRed); p.sign(x2 + 11 * s, y += 16.5f * s, t, 13), first = false; } }
     y = r.y0 + 14 * s;
     if (!k.deed.price.empty()) { p.head(x3, y, "If it says yes", 13.5f, kFaint), y += 4 * s; for (auto& t : p.lines(k.deed.price, 13, third)) if (y < r.y1 - 58 * s) p.sign(x3, y += 16.5f * s, t, 13); }
-    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, "Ask", s * 0.86f, [this, &g, n = k.nation, id = k.deed.id, title = k.deed.title] {
+    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, "Ask", s * 0.86f, [this, &g, n = k.nation, id = k.deed.id] {
         std::string why;
         const bool ok = campaign::undertake(*g.war, n, id, &why);
         if (ok) did("deed");
-        g.refused = ok ? "" : why, couldSaid_ = ok ? "We have asked " + the(g.war->nations[n].name) + ": " + title + ". The answer comes within a few days." : "", bareDay_ = landsAt_ = -1, couldAt_ = -1;
+        g.refused = ok ? "" : why, couldSaid_ = ok ? "Our envoy is with " + the(g.war->nations[n].name) + ". The answer comes within a few days." : "", bareDay_ = landsAt_ = -1, couldAt_ = -1;
         g.report((ok ? "deed " : "no deed ") + id), sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
     }, "consent:ask");
 }

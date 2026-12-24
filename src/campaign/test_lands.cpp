@@ -80,6 +80,7 @@ int main(int argc, char** argv) {
                 for (int q : c.ground->landCells) lost += c.law[size_t(q)] == n && c.owner[size_t(q)] != n && c.enemies(uint8_t(n), c.owner[size_t(q)]);
                 printf("        %-14s %3lld in the field, %6lld men, heart %4lld bread %4lld shells %4lld dug %4lld, %3lld on the move, %5lld squares lost, %d dead %d prisoners\n", c.nations[n].name.c_str(), (long long)k, (long long)men, (long long)(heart / std::max<int64_t>(1, k)), (long long)(bread / std::max<int64_t>(1, k)), (long long)(ammo / std::max<int64_t>(1, k)), (long long)(dug / std::max<int64_t>(1, k)), (long long)moves, (long long)lost, c.nations[n].dead, c.nations[n].prisoners);
             }
+            if (std::getenv("WW2_UNITS")) for (auto& u : c.units) if (c.nations[u.nation].name == std::getenv("WW2_UNITS")) printf("    unit %s state %d men %d start %d guns %d tanks %d ammo %d supply %d cell %d ready %d\n", u.name.c_str(), int(u.state), u.men, u.start, int(u.guns), int(u.tanks), int(u.ammo), int(u.supply), u.cell, u.ready);
             fflush(stdout);
         }
         // How they stand at the end, with books or without: the same words, to be laid side by side.

@@ -488,11 +488,12 @@ def on_land(args):
     cut = [(c, Polygon(ring(c["points"])).buffer(0) if c["form"] == "area" else LineString(ring(c["points"])).buffer(float(c["width_km"]) / 111)) for c in table("cuts.tsv")]
     outline = [(s.record["adm1_code"], s.shape.bbox, s.shape) for s in shapefile.Reader(os.path.join(args.ne, "ne_10m_admin_1_states_provinces.shp"), encoding="utf-8").iterShapeRecords()]
     shapes = {}
-    for y in DAYS:
+    for y in ARMIES:
+        e = ERA[y]
         def chain(i):
             out = [i]
-            while lands[i]["under_" + y]:
-                i = lands[i]["under_" + y]
+            while lands[i]["under_" + e]:
+                i = lands[i]["under_" + e]
                 out.append(i)
             return out
         for r in forces(y):
@@ -508,11 +509,13 @@ def on_land(args):
                 wrong(f"units {y}: {r['id']} stands in the sea at", r["lon"], r["lat"])
                 continue
             o = owner[best[1]]
-            who, held = o["owner_" + y], o["holder_" + y]
+            who, held = o["owner_" + e], o["holder_" + e]
             for c, area in cut:
-                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + y] or c["holder_" + y]):
-                    who, held = c["owner_" + y] or who, c["holder_" + y] or ("" if c["owner_" + y] else held)
+                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + e] or c["holder_" + e]):
+                    who, held = c["owner_" + e] or who, c["holder_" + e] or ("" if c["owner_" + e] else held)
             me = name[r["nation"]]
+            if "CN" == (lands[who]["group"] or who) == (lands[me]["group"] or me) and not held:
+                continue                                       # China's powers let each other in, or marched in
             if me not in chain(who) + chain(held or who) and who not in chain(me) and not (chain(who)[-1] == chain(me)[-1]):
                 print(f"note: units {y}: {r['id']} ({r['nation']}) stands on land of {lands[who]['name']}", f"held by {held}" if held else "")
     supply_on_land(outline, shapes)

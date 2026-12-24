@@ -9,6 +9,7 @@
 // - Coventry, 14 November 1940: 503 tons (Collier, The Defence of the United Kingdom, appendix XXX), 554 or 568 killed, by beams under a full moon.
 // - Rotterdam, 14 May 1940: 1,150 bombs of 50 and 158 of 250 kilograms, 97 tonnes, by day on the middle of a town without shelters; 711 killed by the list of 2022, some 850 to 900 in older books (en.wikipedia.org/wiki/German_bombing_of_Rotterdam).
 // - Wilhelmshaven, 18 December 1939, by day without fighters: 12 of 22 Wellingtons shot down (bombercommandmuseumarchives.ca).
+// - The north of England, 15 August 1940, by day: 16 of 123 bombers and 7 of 34 heavy fighters lost (ne-diary.genuki.uk/Inc/ISeq_06.html) to five squadrons and more; how many of these came up is ours.
 // - Accidents cost Bomber Command about as many aircraft at night in those years as the enemy did: from the usual histories, no page found; to be checked.
 #pragma once
 #include <algorithm>
@@ -36,10 +37,10 @@ inline double killed(const Raid& r) { return r.tons * houses(r) * 1.1 * std::min
 // Tonnes that come near enough to works to break something: by day four in ten, by night whoever comes within a mile.
 inline double near(const Raid& r) { return r.tons * (r.night ? within(r, 1.6) : 0.4); }
 // Of those who fly, the share that does not come back. By night the enemy takes two in a hundred on a long way, and wind, ice and one's own hills as many. By day it hangs on the fighters: against
-// those near the target, less the escort. fighters: of the enemy that come up; escort: ours beside the bombers.
-inline double lost(bool night, double km, double fighters, double escort) {
+// those near the target, less the escort; and five of them bring down one, so that many bombers together lose a smaller part. fighters: of the enemy that come up; escort: ours beside the bombers.
+inline double lost(bool night, double km, double fighters, double escort, double planes) {
     if (night) return std::clamp(km / 480, 0.4, 1.8) * (0.019 + 0.019);
-    return 0.02 + 0.6 * fighters / (fighters + 1.5 * escort + 25);
+    return 0.02 + std::min(0.6 * fighters / (fighters + 1.5 * escort + 25), 0.2 * fighters / std::max(1.0, planes));
 }
 // How much of the moon is lit on a day of the calendar (src/calendar.hpp): new on 6 January 2000, and every 29.53 days before and after.
 inline double moon(double day) { constexpr double kNew = 23381.76; double p = std::fmod(day - kNew, 29.530589) / 29.530589; if (p < 0) p += 1; return (1 - std::cos(p * 6.2831853)) / 2; }

@@ -82,6 +82,8 @@ Ui::AirReach Ui::airReach(const app::Game& g, int hq, const AirOrder& o) const {
     }
     return r;
 }
+// What a raid has put out of action, in thousandths of the works.
+static std::string harm(int v) { return v < 15 ? "hardly a hit" : v < 60 ? "some damage" : v < 160 ? "works damaged" : v < 350 ? "heavy damage" : v < 600 ? "half the works out" : "the works in ruins"; }
 std::string Ui::sentence(const app::Game& g, const AirOrder& o) const {
     const Campaign& c = *g.war;
     const std::string who = o.hq >= 0 ? theHq(bare(c.hqs[size_t(o.hq)].name)) : "", where = o.cell >= 0 ? point(c.place(o.cell)) : "";
@@ -203,7 +205,6 @@ bool Ui::signAir(app::Game& g) {
 
 // ---- The left paper -------------------------------------------------------------------------------------------
 static const char* const kRoles[] = {"Fighters", "Bombers", "Dive bombers", "Reconnaissance", "Transport"};        // campaign::Role
-static std::string trim(Paint& p, std::string t, float size, float room) { while (t.size() > 4 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room) chop(t); return t; }
 // Men of a crew, and how many of them do not come back when the aircraft is lost: over the enemy nearly all, over one's own land a third. Ours, for the bill alone.
 static double airmen(const Wing& w, int planes) { static const double crew[] = {1, 4.5, 2, 3, 4}; return planes * crew[int(w.role)] * (w.role == Role::Fighter ? 0.55 : 0.75); }
 
@@ -352,7 +353,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             const std::string many = say("%d", w.ready);
             p.sign(gx - 6 * s, y + 15 * s, many, 12.5f, kInk, Right);
             gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, float(w.ready) / float(std::max(1, w.start)));
-            p.sign(tx, y + 15 * s, trim(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
+            p.sign(tx, y + 15 * s, cut(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
             p.sign(tx, y + 30 * s, fitting(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
             hots_.push_back({row, [this, &g, h = w.hq, view = p.v.camera.dist] { takeAir(g, h, view); }, [this](int d) { airTop_ -= d; }, "air:" + q.name});
         });
@@ -361,7 +362,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
         item(20, [this, &p, &g, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y - 2 * s, r + 7 * s, y + 18 * s}, "Back to the whole air force", [this] { airHq_ = -1, airPick_.clear(), giving_ = false, tool_ = Tool::None; }, "air:all"); (void)g; });
         item(38, [&p, s, &q, land = c.nations[q.nation].name](float x, float y, float r) {
             aircraft(p, x + 9 * s, y + 17 * s, 18 * s, kInk);
-            p.sign(x + 25 * s, y + 17 * s, trim(p, bare(q.name), 16.5f, r - x - 42 * s), 16.5f), p.sign(x + 25 * s, y + 33 * s, q.commander.empty() ? land : q.commander, 12, kFaint);
+            p.sign(x + 25 * s, y + 17 * s, cut(p, bare(q.name), 16.5f, r - x - 42 * s), 16.5f), p.sign(x + 25 * s, y + 33 * s, q.commander.empty() ? land : q.commander, 12, kFaint);
             if (q.held) p.t.frame(r - 11 * s, y + 6 * s, r, y + 17 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y + 9 * s, r - 3 * s, y + 14 * s, kBlue);
         });
         const auto words = p.lines(q.held ? sentence(g, q.order) : "Its staff leads it. " + airDoing(g, open) + ".", 13, inner);
@@ -391,12 +392,19 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
                 if (t.what == Sortie::Support) gain = say("adds %d %% to attacks", int(z.support[side]));
                 else if (t.what == Sortie::Interdiction) gain = say("slows columns by %d %%", int(z.harm[side]));
                 else if (t.what == Sortie::Superiority || t.what == Sortie::Home) gain = z.control == side ? "the sky is ours" : z.control < 0 ? "the sky is contested" : "the sky is the enemy's", bad = z.control >= 0 && z.control != side;
+                else if (t.what == Sortie::Ports) {             // whoever of ours found it: nobody writes down which group
+                    int sunk = 0;
+                    for (size_t n = c.sea.losses.size(); n-- > 0 && c.hour - c.sea.losses[n].hour < 7 * 24;) sunk += c.sea.losses[n].by == g.nation && c.sea.losses[n].cause == uint8_t(navy::Cause::Bombs);
+                    gain = sunk ? say(sunk == 1 ? "%d ship sunk this week" : "%d ships sunk this week", sunk) : "no ship sunk this week";
+                } else if (t.what == Sortie::Works) {
+                    for (size_t n = c.bombings.size(); n-- > 0 && gain.empty();) if (const auto& b = c.bombings[n]; b.by == g.nation && b.seen >= 0 && c.zoneOf(b.cell) == t.zone) gain = "photographs: " + harm(b.seen);
+                }
             }
             item(18, [this, &p, &g, s, t, i, gain, bad, what = std::string(kFlights[int(t.what)]) + ", " + c.place(cell), at = spot(g, cell), d = p.v.camera.dist](float x, float y, float r) {
                 const Rect row{x - 7 * s, y, r + 7 * s, y + 18 * s};
                 if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
                 const float gw = gain.empty() ? 0 : p.t.width(gain, {11.5f * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
-                p.sign(x, y + 13 * s, trim(p, say("%d ", t.planes) + what, 12.5f, r - x - gw), 12.5f, kInk), p.sign(r, y + 13 * s, gain, 11.5f, bad ? kRed : kFaint, Right);
+                p.sign(x, y + 13 * s, cut(p, say("%d ", t.planes) + what, 12.5f, r - x - gw), 12.5f, kInk), p.sign(r, y + 13 * s, gain, 11.5f, bad ? kRed : kFaint, Right);
                 hots_.push_back({row, [&g, at, d] { g.lookAt(at.x, at.y, d > 700e3 ? 500e3 : 0); }, {}, say("sortie:%zu", i + 1)});
             });
         }
@@ -437,7 +445,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
                     const Rect row{x - 7 * s, y, r + 7 * s, y + 20 * s};
                     const bool on = airPick_.count(k) > 0;
                     if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = w.plane + say(", on the field at %s, reach %d km", g.war->place(w.cell).c_str(), int(w.reach));
-                    tick(x + 17 * s, y + 5 * s, on), p.sign(x + 34 * s, y + 14 * s, trim(p, w.name, 12.5f, 92 * s), 12.5f), p.sign(x + 130 * s, y + 14 * s, trim(p, w.plane, 11.5f, 60 * s), 11.5f, kFaint);
+                    tick(x + 17 * s, y + 5 * s, on), p.sign(x + 34 * s, y + 14 * s, cut(p, w.name, 12.5f, 92 * s), 12.5f), p.sign(x + 130 * s, y + 14 * s, cut(p, w.plane, 11.5f, 60 * s), 11.5f, kFaint);
                     p.sign(r - 40 * s, y + 14 * s, say("%d of %d", int(w.ready), int(w.planes)), 12, kInk, Right);
                     gaugeOf(p, {r - 34 * s, y + 7 * s, r, y + 14 * s}, float(w.ready) / float(std::max<int>(1, w.start)));
                     hots_.push_back({row, [this, k] { if (!airPick_.erase(k)) airPick_.insert(k); sound::play(sound::Cue::Pencil); }, [this](int d) { airTop_ -= d; }, "wing:" + w.name});
@@ -520,7 +528,7 @@ void Ui::flightSheet(Paint& p, app::Game& g) {
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
     p.title(x, slip_.y0 + 27 * s, "Orders", 23);
-    p.sign(r, slip_.y0 + 26 * s, trim(p, bare(q.name), 13, inner - 80 * s), 13, kFaint, Right);
+    p.sign(r, slip_.y0 + 26 * s, cut(p, bare(q.name), 13, inner - 80 * s), 13, kFaint, Right);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = slip_.y0 + 42 * s;
     static const struct { Sortie what; const char* hint; } tabs[] = {{Sortie::Superiority, "Drive the enemy's aircraft out of the sky there"}, {Sortie::Support, "Help an army where it fights"}, {Sortie::Interdiction, "Strike what marches behind the enemy's front"},
@@ -654,7 +662,6 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
         airTop_ = std::clamp(airTop_, 0, std::max(0, int(c.bombings.size()) - room));
         hots_.push_back({r, {}, [this](int d) { airTop_ -= d; }});
         int n = 0;
-        auto harm = [](int v) -> std::string { return v < 15 ? "hardly a hit" : v < 60 ? "some damage" : v < 160 ? "works damaged" : v < 350 ? "heavy damage" : v < 600 ? "half the works out" : "the works in ruins"; };
         for (size_t i = c.bombings.size(); i-- > 0;) {
             const Strike& q = c.bombings[i];
             if (!c.friends(g.nation, q.by) && !c.friends(g.nation, q.on) && !c.enemies(g.nation, q.by)) continue;
@@ -664,8 +671,8 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
             const std::string d = campaign::dateOf(q.hour / 24);
             const Rect line{r.x0 - 6 * s, y, r.x1 + 6 * s, y + 22 * s};
             if (over(line)) p.t.box(line.x0, line.y0, line.x1, line.y1, kWash);
-            p.sign(r.x0, y + 15 * s, d.substr(0, d.find(' ') + 4), 13, kFaint), p.sign(r.x0 + at[1] * k, y + 15 * s, trim(p, c.place(q.cell) + (q.night ? ", by night" : ""), 14, (at[2] - at[1] - 10) * k), 14);
-            p.sign(r.x0 + at[2] * k, y + 15 * s, trim(p, c.nations[q.by].name + say(", %d", int(q.planes)), 13, (at[3] - at[2] - 50) * k), 13, ours ? kBlue : kRed);
+            p.sign(r.x0, y + 15 * s, d.substr(0, d.find(' ') + 4), 13, kFaint), p.sign(r.x0 + at[1] * k, y + 15 * s, cut(p, c.place(q.cell) + (q.night ? ", by night" : ""), 14, (at[2] - at[1] - 10) * k), 14);
+            p.sign(r.x0 + at[2] * k, y + 15 * s, cut(p, c.nations[q.by].name + say(", %d", int(q.planes)), 13, (at[3] - at[2] - 50) * k), 13, ours ? kBlue : kRed);
             p.sign(r.x0 + at[3] * k, y + 15 * s, thousands(q.tons), 13, kInk, Right), p.sign(r.x0 + at[4] * k, y + 15 * s, ours ? say("%d", int(q.lost)) : "\u2013", 13, q.lost && ours ? kRed : kInk, Right);
             p.sign(r.x0 + at[5] * k, y + 15 * s, ours ? harm(q.claimed) : "\u2013", 13);        // of raids on us we know what they did
             p.sign(r.x0 + at[6] * k, y + 15 * s, !ours ? harm(q.harm) : q.seen >= 0 ? harm(q.seen) : c.hour - q.hour > 12 * 24 ? "nothing was photographed" : "not photographed yet", 13, ours && q.seen < 0 ? kFaint : kInk);

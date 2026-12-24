@@ -144,7 +144,7 @@ Campaign::RaidOdds Campaign::raidOdds(int hq, const AirOrder& o) const {
     q.km = km / n, q.night = o.night, q.beams = beams(airHqs[size_t(hq)].nation), q.people = town->people;
     for (auto& t : ground->cities) if (ground->metres(t.cell, town->cell) < 40e3) q.round += t.people;
     q.haze = q.round > 2500 && q.people < 0.6 * q.round;
-    r.lost = 100 * std::min(0.8, bombs::lost(o.night, q.km, defenders(airHqs[size_t(hq)].nation, town->cell), escort)), r.town = 100 * bombs::within(q, bombs::radius(q.people)) * (o.night ? 1 : 0.8);
+    r.lost = 100 * std::min(0.8, bombs::lost(o.night, q.km, defenders(airHqs[size_t(hq)].nation, town->cell), escort, n)), r.town = 100 * bombs::within(q, bombs::radius(q.people)) * (o.night ? 1 : 0.8);
     return r;
 }
 // A raid on the works of a town: what of the bombs comes near them, what that puts out of action, how many people it kills. The rules and what they are held against: bombs.hpp.
@@ -434,7 +434,9 @@ void Campaign::air() {
             const double foes = defenders(w.nation, cell) + theirs, km = flight(w, w.zone);
             const bool dark_ = his ? told->order.night : foes > 40;          // who answers in kind chooses the night where many fighters wait
             const int go = std::max(0, int(flown * (dark_ ? 0.7 : 1.0)));          // by night a third of the crews is not fit for it
-            const double part = std::min(0.8, bombs::lost(dark_, km, foes, mine));
+            double all = 0;                                     // of his that fly there today
+            for (auto& o : wings) if (o.sortie == Sortie::Works && o.zone == w.zone && o.nation == w.nation) all += o.ready;
+            const double part = std::min(0.8, bombs::lost(dark_, km, foes, mine, all));
             const int lost = std::min<int>(w.ready, draw(float(go * part), int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(go) * 0.12f, int(i), 26));
             strike(int(i), go, dark_, dark_ ? 0.85 : 1 - part * 0.7);
             w.today.flown += go, w.today.lost += lost, w.today.hurt += hurt, w.today.tons += int32_t(go * load(w));

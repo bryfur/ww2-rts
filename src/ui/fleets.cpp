@@ -16,7 +16,13 @@ static const struct { Charge what; const char* word; const char* hint; } kTasks[
     {Charge::Blockade, "Blockade", "Close a sea: stop every ship that sails for the enemy"}, {Charge::Raid, "Trade war", "Sink the enemy's merchant ships"}, {Charge::Threat, "Threat", "Stay in harbour as a threat, and sail when the odds are ours"},
     {Charge::Lay, "Lay mines", "Mines on the enemy's lanes"}, {Charge::Sweep, "Sweep mines", "Clear mines from our lanes"}, {Charge::Landing, "Landing", "Bring troops ashore and cover them with guns"}};
 static const char* const kRisk[] = {"careful", "usual", "at any cost"};
-static std::string cut(Paint& p, std::string t, float size, float room) { while (t.size() > 4 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room) chop(t); return t; }
+std::string cut(Paint& p, std::string t, float size, float room) {
+    auto wide = [&](const std::string& u) { return p.t.width(u, {size * p.s, 0, 0, 0.012f, Text::Sign}); };
+    if (wide(t) <= room) return t;
+    while (t.size() > 4 && wide(t + "\u2026") > room) chop(t);
+    while (!t.empty() && (t.back() == ' ' || t.back() == ',' || t.back() == '.')) t.pop_back();
+    return t + "\u2026";
+}
 std::string fitting(Paint& p, std::string t, float size, float room) {
     for (int k = 0; k < 2 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room; ++k) t = orderBrief(t);
     return cut(p, t, size, room);
@@ -223,7 +229,7 @@ float Ui::layFleets(Paint& p, app::Game& g, float width, float most) {
         for (auto& t : app::fleetAccount(g, open)) for (auto& u : p.lines(t, 12.5f, inner)) facts.push_back(u);
         if (!facts.empty()) item(float(facts.size()) * 15 + 3, [&p, s, facts](float x, float y, float) { for (auto& t : facts) p.sign(x, y + 12 * s, t, 12.5f), y += 15 * s; });
         std::vector<std::string> last;
-        for (auto& t : app::fleetNews(g, open, 2)) { auto u = p.lines(t, 11.5f, inner); if (u.size() > 2) u.resize(2), u[1] += "\u2026"; last.insert(last.end(), u.begin(), u.end()); }
+        for (auto& t : app::fleetNews(g, open, 2)) { auto u = p.lines(plain(t), 11.5f, inner); if (u.size() > 2) u.resize(2), u[1] += "\u2026"; last.insert(last.end(), u.begin(), u.end()); }
         if (!last.empty()) item(float(last.size()) * 14 + 3, [&p, s, last](float x, float y, float) { for (auto& t : last) p.sign(x, y + 11 * s, t, 11.5f, kFaint), y += 14 * s; });
         rule();
         if (giving_) {                                          // to whom

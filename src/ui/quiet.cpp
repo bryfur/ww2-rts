@@ -106,7 +106,7 @@ void Ui::audit(app::Game& g) {
     if (!g.paused || time_ - inputAt_ < 0.3) stoodStill_ = -1;
     if (stoodStill_ < 0 || ++stoodStill_ < 20) return;
     stoodStill_ = -1;
-    if (aloft_ && wire_.empty() && !modal() && !ask_ && !pool_ && !lull_ && !slips_.his() && found_.empty() && lead_.stage == Leading::Quiet && step_ < 0) g.report("FAULT: the clock stands, and nothing says why");
+    if (aloft_ && wire_.empty() && !modal() && !ask_ && !pool_ && !lull_ && !slips_.his() && found_.empty() && lead_.stage == Leading::Quiet && step_ < 0 && !(fight_.open && fight_.asks)) g.report("FAULT: the clock stands, and nothing says why");
 }
 
 // His hand stops it: whatever he does then, he does with the clock standing. A click does nothing else, for it was not aimed.

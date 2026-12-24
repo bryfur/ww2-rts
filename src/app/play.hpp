@@ -9,6 +9,7 @@
 #include <functional>
 #include <map>
 #include <regex>
+#include <set>
 #include <sstream>
 
 namespace app {
@@ -56,6 +57,14 @@ public:
             };
             auto number = [&](int other) { return at < a.size() ? std::atoi(a[at].c_str()) : other; };
             float x = 0, y = 0;
+            // The front page of a great event lies over everything: whoever wrote a script about something else does not know when one comes. It is put away first, and the clock stands as
+            // before, unless the line speaks of it, or is a key that puts it away anyhow.
+            static const std::set<std::string> hands{"click", "double", "try", "drag", "stroke", "wheel", "key"}, away{"space", "Space", "Return", "return", "Escape", "escape"};
+            if (hands.count(what) && !a.empty() && !a[0].starts_with("@story:") && !(what == "key" && away.count(a[0])))
+                for (int n = 0; n < 4 && std::any_of(g.targets.begin(), g.targets.end(), [](auto& t) { return t.name == "story:on"; }); ++n) {
+                    tap("escape", SDL_KMOD_NONE, true), tap("escape", SDL_KMOD_NONE, false), run(1 / 60.0);
+                    if (!g.paused) tap("space", SDL_KMOD_NONE, true), tap("space", SDL_KMOD_NONE, false), run(1 / 60.0);
+                }
             if (what == "wait") run(std::atof(a.at(0).c_str()));
             else if (what == "until") {                         // run until the clock shows this minute, or it stops
                 int h = 0, m = 0;

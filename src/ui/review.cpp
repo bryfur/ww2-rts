@@ -60,6 +60,28 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     case Account::Won: r.what = foe ? capital(the(c.nations[size_t(foe)].name)) + (c.nations[size_t(foe)].foes ? " has laid down its arms." : " has signed an armistice.") : std::string("We have no enemies left."); break;
     default: r.what = "The war goes on."; break;
     }
+    // A lost war is reckoned by how long the country stood, and by what was brought out of it: the government, the men, the ships and the gold.
+    if (!foe && r.end == Account::Fell) {
+        int fell = r.until;
+        for (auto& e : c.events) if (e.what == Event::Fallen && e.nation == me && e.hour >= r.from) { fell = e.hour; break; }
+        const std::string stood = counted((fell - r.from) / 24 + 1, "day", "days");
+        const peace::Exile* out = c.exileOf(me);
+        const uint8_t host = out && out->host >= 0 ? c.cabinets.nation[size_t(out->host)] : uint8_t(0);
+        const auto* books = c.books(me);
+        const int64_t gold = books ? books->economy.gold() / 2790 : 0;          // thousands of Reichsmark; a kilogram of gold was 2,790 of them
+        if (out && host) {
+            int64_t men = out->men;
+            int stand = 0;
+            for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.men > 0) men += u.men, ++stand;
+            r.what = "The country is lost after " + stood + ". Its government fights on from " + english(c.city(host)) + ".";
+            std::vector<std::string> with;
+            if (men >= 1000) with.push_back(estimate(men) + " men");
+            if (out->ships >= 20) with.push_back("merchant ships of " + thousands(out->ships) + ",000 tons");
+            if (gold >= 1) with.push_back("gold and foreign money worth " + thousands(gold) + (gold == 1 ? " tonne of gold" : " tonnes of gold"));
+            r.story.push_back(with.empty() ? "Hardly anybody and nothing of value came after it." : "Brought out: " + andList(with) + ".");
+            if (stand) r.story.push_back(capital(counted(stand, "unit stands", "units stand")) + " under our flag again.");
+        } else r.what = "The country is lost after " + stood + ". No government of ours fights on from abroad.";
+    }
     if (!theirs.empty() && !foe) r.story.push_back("We fought " + andList(theirs) + (friends.empty() ? " alone." : ", with " + andList(friends) + " at our side."));
     if (lostPart) r.story.push_back(say("Foreign troops or treaties hold %d %% of our land.", lostPart));
     else if (land) r.story.push_back("All our own land is in our hands.");

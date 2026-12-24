@@ -31,7 +31,7 @@ static const std::vector<Who>& whos() {
         std::map<std::string, std::string> name;
         auto cells = [](const std::string& l) { std::vector<std::string> c; for (size_t at = 0;;) { const size_t e = l.find('\t', at); c.push_back(l.substr(at, e - at)); if (e == std::string::npos) return c; at = e + 1; } };
         for (std::string l; std::getline(words, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 1) name[c[0]] = c[1];
-        for (std::string l; std::getline(front, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 4 && c[0] != "id" && name.count(c[0])) v.push_back({c[0], name[c[0]], c[1], c[2], "", "", true, std::atoi(c[3].c_str()), c[4]});
+        for (std::string l; std::getline(front, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 4 && c[0] != "id" && name.count(c[0]) && std::none_of(v.begin(), v.end(), [&](auto& w) { return !w.more && w.id == c[0] && w.start == c[1]; })) v.push_back({c[0], name[c[0]], c[1], c[2], "", "", true, std::atoi(c[3].c_str()), c[4]});
         if (v.empty()) for (const char* start : kIds) v.push_back({"DE", "Germany", start, "", "data/countries/choose.tsv is missing.", ""});           // never a page on which nothing can be begun
         return v;
     }();
@@ -151,7 +151,8 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const float top_ = 0.5f * (ph - 640 * s), high = 27 * s, wide = 158 * s;
     const int half = (int(all.size()) - first + 1) / 2;
     auto row = [&](size_t i) {
-        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + 45 * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, 25 * z), top_ + (307 + 45 * float(i)) * s};
+        const float step = std::min(45.0f, 272.0f / float(std::max(1, first)));          // seven of them stand a little closer than six did
+        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + step * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, 25 * z), top_ + (262 + step * float(i + 1)) * s};
         const int k = int(i) - first;
         const float x0 = x - 14 * s + float(k / half) * wide, y0 = top_ + 262 * s + float(k % half) * high;
         return Rect{x0, y0, x0 + wide - 6 * s, y0 + high};
@@ -235,7 +236,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         }, {}, "list:" + all[i]->id});
     }
     if (int(all.size()) > first) {                              // from the one list to the other
-        const char* const word = wide_ ? "The six great powers" : "Another country";
+        const char* const word = wide_ ? "The main countries" : "Another country";
         const Rect r{x - 14 * s, y + 540 * s, x + 24 * s + p.headWidth(word, 21 * z), y + 576 * s};
         const bool near = over(r);
         p.head(x + 1 * s, y + 565 * s, word, 21 * z, near ? kCream : rgb(0xd9b96f)), p.t.box(x + 1 * s, y + 570 * s, x + 1 * s + p.headWidth(word, 21 * z), y + 570 * s + std::max(1.0f, s), alpha(near ? kCream : rgb(0xd9b96f), 0.7f));

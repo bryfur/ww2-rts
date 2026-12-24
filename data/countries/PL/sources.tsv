@@ -1,0 +1,83 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys not found here (IPN_TANNENBERG, IPN_KATYN, USHMM_1940, AVALON_PACT, DZIEJE, WERTH_MASS, OOB, ours) are in data/nation/sources.tsv and data/countries/SU/sources.tsv. All pages were opened on 24 December 2026; of some of them only what a search showed.
+# Encyclopaedia pages give facts, not words: nothing here is copied from them.
+WP_BECK	Józef Beck: how the officers shared power after May 1935, the Third Europe, Teschen, the demands of 1938 and 1939	en.wikipedia.org/wiki/Józef_Beck	facts only	high
+WP_APRIL	April Constitution of Poland	en.wikipedia.org/wiki/April_Constitution_of_Poland	facts only	high
+WP_ELECTION35	1935 Polish parliamentary election: 45.9 per cent voted	en.wikipedia.org/wiki/1935_Polish_parliamentary_election	facts only	high
+WP_BEREZA	Bereza Kartuska Prison	en.wikipedia.org/wiki/Bereza_Kartuska_Prison	facts only	high
+WP_PACIFICATION	Pacification of Ukrainians in Eastern Galicia (1930)	en.wikipedia.org/wiki/Pacification_of_Ukrainians_in_Eastern_Galicia_(1930)	facts only	medium
+WP_LITTLETREATY	Little Treaty of Versailles: renounced at Geneva on 13 September 1934	en.wikipedia.org/wiki/Little_Treaty_of_Versailles	facts only	high
+WP_BENCHES	Ghetto benches	en.wikipedia.org/wiki/Ghetto_benches	facts only	high
+WP_PRZYTYK	Przytyk pogrom. The page leans on one author (Gontarczyk) for who began; the dead and the verdicts are not in dispute	en.wikipedia.org/wiki/Przytyk_pogrom	facts only	medium
+WP_STRIKE37	1937 peasant strike in Poland	en.wikipedia.org/wiki/1937_peasant_strike_in_Poland	facts only	high
+WP_DECLARATION34	German–Polish declaration of non-aggression, 26 January 1934	en.wikipedia.org/wiki/German–Polish_declaration_of_non-aggression	facts only	high
+WP_ALLIANCE21	Franco-Polish alliance (1921)	en.wikipedia.org/wiki/Franco-Polish_alliance_(1921)	facts only	high
+WP_OZN	Camp of National Unity: founded on 21 February 1937, its thirteen theses on the Jews, the elections of 1938	en.wikipedia.org/wiki/Camp_of_National_Unity	facts only	medium
+WP_ULTIMATUM38	Trans-Olza, and the ultimatum of 30 September 1938	en.wikipedia.org/wiki/Trans-Olza	facts only	high
+WP_POLES_CZ	Polish minority in the Czech Republic: some 35,000 Czechs left the Teschen land under Polish rule, by choice or by force; Czech schools were closed	en.wikipedia.org/wiki/Polish_minority_in_the_Czech_Republic	facts only	medium
+WP_CHURCHES	Destruction of Ukrainian Orthodox Churches in eastern Poland; and the studies found beside it (Papierzyńska-Turek, Politeja 2021; Kuprianowicz 2008, as others quote them): more than a hundred, by one count more than 127 churches, chapels and houses of prayer	en.wikipedia.org/wiki/Destruction_of_Ukrainian_Orthodox_Churches_in_Eastern_Poland; journals.akademicka.pl	facts only	medium
+WP_LITHUANIA38	1938 Polish ultimatum to Lithuania	en.wikipedia.org/wiki/1938_Polish_ultimatum_to_Lithuania	facts only	high
+WP_POLENAKTION	1938 expulsion of Polish Jews from Germany	en.wikipedia.org/wiki/1938_expulsion_of_Polish_Jews_from_Germany	facts only	high
+JTA_1938	Jewish Telegraphic Agency on the law of 31 March 1938	jta.org/archive/poland-enacts-law-denationalizing-thousands-living-abroad	facts only	high
+OBP_POGROMS	Pogroms in Poland 1935 to 1937: Open Book Publishers, chapter 1, with the counts of Polonsky (fourteen dead) and others, which are far apart	books.openbookpublishers.com/10.11647/obp.0342/ch1.xhtml	facts only	medium
+DZIEJE_1936	Calendar of 1936: the police shoots at the strikers of Kraków on 23 March	dzieje.pl/kalendarz-dat/1936	facts only	medium
+ZAXID_1936	The massacre of Lwów, April 1936	zaxid.net/masakra_u_lvovi_n1388956	facts only	medium
+WP_COP	Central Industrial Region (Poland)	en.wikipedia.org/wiki/Central_Industrial_Region_(Poland)	facts only	high
+WP_STALOWA	Stalowa Wola	en.wikipedia.org/wiki/Stalowa_Wola	facts only	high
+WP_WZ35	Wz. 35 anti-tank rifle	en.wikipedia.org/wiki/Wz._35_anti-tank_rifle	facts only	high
+WP_LOS	PZL.37 Łoś	en.wikipedia.org/wiki/PZL.37_Łoś	facts only	high
+WP_10BK	10th Motorized Cavalry Brigade	en.wikipedia.org/wiki/10th_Motorized_Cavalry_Brigade_(Poland)	facts only	high
+WP_FON	Fundusz Obrony Narodowej: about a thousand million zloty, of it 37.7 million in gifts by May 1939	pl.wikipedia.org/wiki/Fundusz_Obrony_Narodowej	facts only	medium
+WP_STUDNICKI	Władysław Studnicki	en.wikipedia.org/wiki/Władysław_Studnicki	facts only	medium
+WP_CIPHER	Cipher Bureau (Poland): the meeting at Pyry on 25 and 26 July 1939	en.wikipedia.org/wiki/Cipher_Bureau_(Poland)	facts only	high
+WP_PEKING	Peking Plan	en.wikipedia.org/wiki/Peking_Plan	facts only	high
+WP_BRIDGEHEAD	Romanian Bridgehead	en.wikipedia.org/wiki/Romanian_Bridgehead	facts only	medium
+WP_EXILE_PL	Polish government-in-exile	en.wikipedia.org/wiki/Polish_government-in-exile	facts only	high
+WP_FRANCE_PL	Polish Armed Forces in France (1939 to 1940)	en.wikipedia.org/wiki/Polish_Armed_Forces_in_France	facts only	high
+WP_MATUSZEWSKI	Ignacy Matuszewski: the 75 tonnes of gold	en.wikipedia.org/wiki/Ignacy_Matuszewski	facts only	high
+NBP_GOLD	Narodowy Bank Polski, Bankoteka 4 (2014): the way of the gold by Śniatyn, Constanța, Istanbul and Beirut	nbp.pl/wp-content/uploads/2022/11/Bankoteka_4_September_2014_internet.pdf	facts only	high
+IPN_MOBIL	A więc mobilizacja: Przystanek Historia (Institute of National Remembrance)	przystanekhistoria.pl/pa2/teksty/128082	facts only	high
+WP_WARSAW39	Siege of Warsaw (1939)	en.wikipedia.org/wiki/Siege_of_Warsaw_(1939)	facts only	high
+WP_WIELUN	Bombing of Wieluń	en.wikipedia.org/wiki/Bombing_of_Wieluń	facts only	high
+WP_BYDGOSZCZ	Bloody Sunday (1939)	en.wikipedia.org/wiki/Bloody_Sunday_(1939)	facts only	medium
+WP_KOCK	Battle of Kock (1939)	en.wikipedia.org/wiki/Battle_of_Kock_(1939)	facts only	high
+WP_SLAWOJ	Felicjan Sławoj Składkowski	en.wikipedia.org/wiki/Felicjan_Sławoj_Składkowski	facts only	high
+WP_PIERACKI	Assassination of Bronisław Pieracki; the verdicts of 13 January 1936	en.wikipedia.org/wiki/Assassination_of_Bronisław_Pieracki	facts only	medium, seen as a search extract
+JTA_PRZYTYK	Jewish Telegraphic Agency, June 1936: 11 Jews jailed in Przytyk disorders, Poles get short terms	jta.org/archive/11-jews-jailed-in-przytyk-disorders-poles-get-short-terms	facts only	medium, seen as a search extract
+UMCS_SLAUGHTER	The law of 17 April 1936 on slaughter (Polish), with JTA 1936 and 1937 on the bill of Janina Prystor	dlibra.umcs.lublin.pl/Content/51903	facts only	medium, seen as a search extract
+OBP_MINSK	The Minsk-Mazovyetsk pogrom: Open Book Publishers, chapter 3 (Brym): hundreds of houses and shops, 25 badly wounded	books.openbookpublishers.com/10.11647/obp.0342/ch3.xhtml	facts only	medium, seen as a search extract
+JTA_MINSK	Jewish Telegraphic Agency, 7 June 1936: Tension abates in Polish town after night of terror	jta.org/archive/tension-abates-in-polish-town-after-night-of-terror	facts only	medium
+ZIH_BRZESC	A paper of the counter-intelligence on the pogrom at Brześć on 13 May 1937 (Polish), abstract	ceeol.com/search/article-detail?id=61508	facts only	medium, seen as a search extract
+PP_BRZESC	New Zealand papers of 27 May 1937, Papers Past: about thirty hurt	paperspast.natlib.govt.nz/newspapers/EP19370527.2.59	facts only	medium, seen as a search extract
+WP_MADAGASCAR	Madagascar Plan: the Polish commission of 1937	en.wikipedia.org/wiki/Madagascar_Plan	facts only	medium, seen as a search extract
+JTA_MADAGASCAR	Jewish Telegraphic Agency 1937: Polish expedition leaves for Madagascar	jta.org/archive/polish-expedition-leaves-for-madagascar-to-survey-possibilities	facts only	medium, seen as a search extract
+JTA_CZEST	Jewish Telegraphic Agency, June 1937: Czestochowa put under curfew, 300 seized for disorders	jta.org/archive/czestochowa-put-under-curfew-300-seized-for-disorders	facts only	medium, seen as a search extract
+RCIN_CZEST	M. Trębacz: The pogrom at Częstochowa, 19 to 21 June 1937 (Polish)	rcin.org.pl/ihpan/Content/133845	facts only	medium, title and dates only
+WP_HRYNKI	Hrynky: the winter of 1937 to 1938	en.wikipedia.org/wiki/Hrynky,_Ternopil_Oblast	facts only	medium
+VPBA_1938	The Volyn Orthodox Eparchy in 1938: chronicle of opposition to a revision campaign (Ukrainian)	vb.vpba.edu.ua	facts only	medium, seen as a search extract
+JTA_BAR	Jewish Telegraphic Agency, 14 June 1938: Poland prohibits admissions to bar for 7 years	jta.org/archive/poland-prohibits-admissions-to-bar-for-7-years	facts only	high
+IV_HANDED	International Viewpoint: Stalin Handed Hundreds of Communists Over to Hitler	internationalviewpoint.org/Stalin-Handed-Hundreds-of-Communists-Over-to-Hitler	facts only	medium
+YIVO_ZBASZYN	YIVO Encyclopedia of Jews in Eastern Europe: Zbąszyń	encyclopedia.yivo.org/article.aspx/Zbaszyn	facts only	high, seen as a search extract
+CEEOL_LODGES	R. Kraczkowski: The decree of 22 November 1938 on the dissolution of the Masonic societies (Polish)	repozytorium.uni.wroc.pl/Content/96319	facts only	medium, seen as a search extract
+PP_DECREES	New Zealand papers of 25 November 1938, Papers Past: Polish decrees	paperspast.natlib.govt.nz/newspapers/NEM19381125.2.81.3	facts only	medium, seen as a search extract
+JTA_LWOW38	Jewish Telegraphic Agency, 6 December 1938: Polish Jewish student dies of stab wounds	jta.org/archive/polish-jewish-student-dies-of-stab-wounds	facts only	high
+EEHB_SICH	East European Historical Bulletin: the shooting of men of the Carpathian Sich on 22 March 1939, from Polish reports (Ukrainian)	eehb.dspu.edu.ua/article/view/317476	facts only	high
+JTA_LWOW39	Jewish Telegraphic Agency, 29 May 1939 and after: Jewish student slain in Lwow college attacks; 18 Lwow student groups banned	jta.org/archive/jewish-student-slain-by-endeks-in-lwow-college-attacks	facts only	high
+WP_OUN39	OUN Uprising of 1939, after Motyka, Filar and others	en.wikipedia.org/wiki/OUN_Uprising_of_1939	facts only	medium
+DOCOCC	K. M. Pospieszalski: Documenta Occupationis VII, on the 58,000	iz.poznan.pl/archiwum	facts only	medium, seen as a search extract
+WP_SKIDEL	Skidel revolt	en.wikipedia.org/wiki/Skidel_revolt	facts only	medium
+MELT	M. Meltyukhov: Stalin's missed chance, the Soviet Union and the struggle for Europe 1939-1941 (Russian), from army files; tables 4, 13, 16, 28 to 34 and 40. His thesis that Moscow prepared an attack of its own is disputed; used here for figures and dates	militera.lib.ru/research/meltyukhov	facts only	high
+WERTH_MASS	N. Werth, Sciences Po, Mass Violence and Resistance: Mass Crimes under Stalin (1930-1953), a chronology. It dates the deportation of the Koreans to September and October 1936; its own text and all others have 1937	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
+WP_WINTERWAR	Wikipedia: Winter War	en.wikipedia.org	CC BY-SA text, facts only	medium
+MSU_KATYN	Seventeen Moments in Soviet History: Order for the Katyn Massacre, Beria's letter of March 1940 with the names of those who signed	seventeenmoments.web.illinois.edu/1943-2/katyn-forest-massacre	official document in translation	high
+IPN_JEWS	Institute of National Remembrance: The attitude of the USSR towards Polish citizens of Jewish nationality	eng.ipn.gov.pl/en/digital-resources/articles/7187	facts only	high
+USHMM_JEWREF	USHMM, Holocaust Encyclopedia: German Invasion of Poland: Jewish Refugees, 1939	encyclopedia.ushmm.org/content/en/article/german-invasion-of-poland-jewish-refugees-1939	facts only	high
+WP_ROTHESAY	Officer Concentration Station Rothesay	en.wikipedia.org/wiki/Officer_Concentration_Station_Rothesay	facts only	medium
+JC_CAMPS	The Jewish Chronicle: Life inside the concentration camps of Scotland	thejc.com/life-inside-the-concentration-camps-of-scotland-1.57427	facts only	medium, seen as a search extract
+WP_GULAG	Wikipedia: Gulag	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TRIAL59	Wikipedia: Trial of the 59 (Ukrainian)	uk.wikipedia.org	CC BY-SA text, facts only	medium
+IPN_AMNESTY	Institute of National Remembrance: How did the amnesty of Polish citizens from August 1941 occur?	przystanekhistoria.ipn.gov.pl, 101608	facts only	high
+WP_SIKORSKI	Wikipedia: Sikorski-Mayski agreement	en.wikipedia.org	CC BY-SA text, facts only	medium
+YV_ANDERS	Yad Vashem and POLIN: Jews in General Anders' army	kolekcje.polin.pl/en/jews-polish-armed-forces-anders-army-during-world-war-ii	facts only	medium, seen as a search extract
+FRUS_POL43	Foreign Relations of the United States 1943, vol. III, document 238, on the Soviet note of 1 December 1941 about the citizenship of people from eastern Poland	history.state.gov/historicaldocuments/frus1943v03/d238	public domain (US government)	high
+memory	The general histories, from memory: waits for a second reader	-	facts only	low

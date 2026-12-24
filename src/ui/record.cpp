@@ -31,11 +31,11 @@ static std::string titles(const std::string& keys, const std::string& id) {
     static const std::string all = nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2");
     return nation::titles(keys, countries() + "/" + id, all);
 }
-// The rows of one of a country's files whose first column is this, split at the tabs.
+// The rows of one of a country's files whose first column is this (empty: all of them), split at the tabs.
 static std::vector<std::vector<std::string>> rows(const std::string& file, const std::string& first) {
     std::vector<std::vector<std::string>> out;
     std::ifstream in(file);
-    for (std::string line; std::getline(in, line);) if (line.starts_with(first + "\t")) {
+    for (std::string line; std::getline(in, line);) if (first.empty() ? !line.empty() && line[0] != '#' && !line.starts_with("id\t") : line.starts_with(first + "\t")) {
         std::vector<std::string> f;
         for (size_t at = 0; at <= line.size();) { const size_t e = std::min(line.find('\t', at), line.size()); f.push_back(line.substr(at, e - at)), at = e + 1; }
         out.push_back(std::move(f));
@@ -47,7 +47,7 @@ static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day)
 static const std::vector<std::vector<std::string>>& needs() {
     static const auto all_ = [] {
         std::vector<std::vector<std::string>> all;
-        for (const char* k : {"FR", "GB", "SU", "IT", "ES"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
+        for (auto& f : rows(countries() + "/record_needs.tsv", "")) if (f.size() > 5) all.push_back(f);
         return all;
     }();
     return all_;

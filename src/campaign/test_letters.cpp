@@ -4,9 +4,11 @@
 //   out/test_letters saves                   whatever anybody can sign, in every country and from both starts, is saved and opened again as it was: ten seconds
 //   out/test_letters show [ID] [SEED] [N] [war]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers; war: from September 1939, his own war too
 #include "nation/compare.hpp"
+#include "nation/lands.hpp"
 #include "states/rough.hpp"
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
@@ -16,6 +18,15 @@ namespace {
 int failures = 0;
 void check(bool ok, const std::string& what, double got) { printf("%s  %-100s %.1f\n", ok ? "ok  " : "FAIL", what.c_str(), got), failures += !ok; }
 int64_t strong[kPowers] = {}, grows[kPowers] = {};
+
+// The books of a country: its folder, or without one what the rule makes of its row, with thirty divisions such as they were in the smaller armies.
+bool books(const std::string& folder, const std::string& name, nation::Files& f, std::string& error, const char* start = "1939-09-01") {
+    if (std::filesystem::exists(folder + "/start.tsv")) return nation::load(folder, f, error, start);
+    nation::LandForces forces;
+    forces.kinds.push_back({"infantry", "Infantry Division", 15000, 5000, 60, 0, 40, 18, 9, 0, false, 30}), forces.men = 450000, forces.planes[0] = 150, forces.planes[1] = 80, forces.planes[3] = 100;
+    nation::LandBook b;
+    return nation::makeLand("data/countries", name, calendar::dayOf(std::atoi(start), std::atoi(start + 5), 1), forces, b, error) && nation::load("data/nation", f, error, start, &b.shelf);
+}
 
 struct Home {
     Rough w;
@@ -106,20 +117,20 @@ int main(int argc, char** argv) {
     for (auto& m : starts[1]->matters) if (m.letter) who.insert(m.power);
     check(!who.empty(), "countries with letters", double(who.size()));
     for (int me : who) {
-        const std::string id = starts[1]->powers[size_t(me)].id;
+        const std::string id = starts[1]->powers[size_t(me)].id, called = starts[1]->powers[size_t(me)].name;
         if (only && id != only) continue;
         nation::Files f;
         const std::string folder_ = id == "DE" ? "data/nation" : "data/countries/" + id + "/economy";
-        const bool early = nation::load(folder_, f, error, "1936-01-01");
+        const bool early = books(folder_, called, f, error, "1936-01-01");
         if (!early) f = {};
-        if (!early && !nation::load(folder_, f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        if (!early && !books(folder_, called, f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
         const std::shared_ptr<const Data> d = starts[!early];
         const int first = early ? 0 : calendar::dayOf(1939, 9, 1), until = calendar::dayOf(early ? 1939 : 1941, 9, 1);
         if (show) {
             Home h;
             nation::Files late;                                 // "show FR 2 1 war": from 1 September 1939 on, its own war too
             const bool own = argc > 5;
-            if (own && !nation::load(folder_, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+            if (own && !books(folder_, called, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
             h.begin(own ? starts[1] : d, own ? late : f, me, argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 1);
             while (h.w.view.day < (own ? calendar::dayOf(1942, 1, 1) : until) && !h.w.view.side[me].beaten) h.day(argc > 4 ? std::atoi(argv[4]) : 0, true);
             for (auto& m : h.e.months()) printf("%s bread %d trains %d\n", nation::monthName(m.month).c_str(), m.ration / 10, m.railWant ? 100 * m.railDone / m.railWant : 0);
@@ -162,7 +173,7 @@ int main(int argc, char** argv) {
         printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 50.0, low[0], low[1], low[2], low[3]);
         if (!war.empty()) {                                     // Its own war: from 1 September 1939 to the end of 1941, or until it is beaten.
             nation::Files late;
-            if (!nation::load(folder_, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+            if (!books(folder_, called, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
             std::set<int> came;
             int days = 0, silent = 0, longest = 0, got = 0;
             std::string when;

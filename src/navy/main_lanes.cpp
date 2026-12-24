@@ -11,7 +11,7 @@
 #include <thread>
 using namespace navy;
 
-static Point at(double lon, double lat) { double x, y; map::project(lon, lat, x, y); return {int32_t(std::lround(x)), int32_t(std::lround(y))}; }
+static Point at(double lon, double lat) { double x, y; map::project(0, lon, lat, x, y); return {int32_t(std::lround(x)), int32_t(std::lround(y))}; }
 static double off(Point p, Point a, Point b) {                   // metres from a line
     const double dx = double(b.x) - a.x, dy = double(b.y) - a.y, l = dx * dx + dy * dy, t = l > 0 ? std::clamp(((double(p.x) - a.x) * dx + (double(p.y) - a.y) * dy) / l, 0.0, 1.0) : 0;
     return std::hypot(p.x - a.x - dx * t, p.y - a.y - dy * t);

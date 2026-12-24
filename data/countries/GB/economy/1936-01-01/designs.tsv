@@ -1,0 +1,31 @@
+# Models that Britain can build or buy, with the pieces of 1 January 1936. Prices as in ../designs.tsv.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+no4	Lee-Enfield	rifle	guns	1900-01	75	24	0	0	0	0	1100000	250000	ours	
+bren	Bren and Vickers	mg	guns	1935-01	420	110	0	0	0	0	14000	9000	ours	Lewis and Vickers guns
+mortar3	3 inch and 2 inch mortars	mortar	guns	1935-01	620	225	0	0	0	0	100	400	ours	
+pdr2	2 pounder	at_gun	guns	1937-01	9500	4200	0	0	0	0	0	0	POSTAN	None in 1936
+pdr25	25 pounder and old 18 pounders	field_gun	guns	1939-01	16400	10500	0	0	0	0	470	1000	ours	held.guns.field: 1,470 of the last war
+medium	Medium and heavy guns	heavy_howitzer	guns	1917-01	42000	32000	0	0	0	0	320	260	ours	
+siege	Heavy and coast guns	siege_gun	guns	1917-01	90000	65000	0	0	0	0	60	290	ours	
+bofors	40 mm Bofors	flak_light	guns	1938-01	24000	9000	0	0	0	0	0	0	DIGEST	
+aa37	3.7 inch gun	flak_heavy	guns	1938-01	45000	36000	0	0	0	0	100	160	COLLIER	60 at home fit for use; the others old or abroad
+mk6	Light Tank Mark VI	light_tank	tanks	1936-01	42000	9000	0	60	0	0	75	280	POSTAN	375 tanks, of which 304 were officially obsolete
+cruiser	Cruiser tanks	medium_tank	tanks	1938-01	105000	30000	0	200	0	300	0	0	POSTAN	
+matilda	Matilda and Valentine	support_tank	tanks	1938-01	140000	40000	0	60	0	300	0	20	ours	Old medium tanks
+carrier	Bren carriers and armoured cars	carrier	tanks	1936-01	13000	5500	0	40	0	0	0	60	ours	
+quad	Gun tractors	tractor	trucks	1938-01	18000	6500	0	250	0	0	100	900	ours	
+bedford	Lorries and trucks	truck	trucks	1930-01	7000	3600	0	140	0	0	500	5500	ours	
+gladiator	Gladiator, Gauntlet and older fighters	fighter	planes	1934-01	52000	3600	900	40	0	0	90	320	ours	1,000 aircraft of the first line at home and overseas (accounts_more.tsv); how they divide is ours
+hurricane	Hurricane and Spitfire	fighter	planes	1938-01	90000	7800	3000	60	0	300	0	0	POSTAN	
+curtiss	Curtiss Mohawk and Tomahawk	fighter	planes	1940-07	110000	7800	3000	60	0	0	0	0	ours	
+hind	Hind, Hart and older bombers	bomber	planes	1932-01	62000	4600	1300	50	0	0	150	470	ours	
+wellington	Wellington, Whitley and Hampden	bomber	planes	1938-01	330000	24000	13500	260	0	200	0	0	POSTAN	
+blenheim	Blenheim and Battle	bomber	planes	1937-01	170000	13000	7000	150	0	0	0	0	POSTAN	
+hudson	Hudson and other American bombers	bomber	planes	1939-06	260000	18000	10000	180	0	0	0	0	ours	
+bombay	Transports	transport_plane	planes	1930-01	150000	11000	6000	150	0	0	0	40	ours	
+trainer	Trainers, naval and other aircraft	other_plane	planes	1935-01	52000	4500	1800	40	0	0	300	1100	ours	
+tclass	Submarine	submarine	ships	1930-01	4200000	2000000	9000	2500	13	0	0	50	POSTAN	
+escort	Warships and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	180	POSTAN	
+loco	Locomotive	locomotive	rail	1930-01	170000	130000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6000	9500	0	0	0	0	0	0	borrowed	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods

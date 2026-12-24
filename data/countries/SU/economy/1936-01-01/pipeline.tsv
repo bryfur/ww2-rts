@@ -1,0 +1,12 @@
+# Works on the way on the first day; the dates and sizes ours, so that coal, ore and steel of the years come out.
+plant	month	value	unit	source	confidence	note
+steelworks	1936-04	30	kt	ours	low	New furnaces
+steelworks	1936-07	40	kt	ours	low	New furnaces
+steelworks	1936-10	30	kt	ours	low	New furnaces
+mines	1936-07	150	kt	ours	low	New pits
+mines	1937-01	150	kt	ours	low	New pits
+oremines	1936-06	20	kt	ours	low	
+buna	1936-04	0.7	kt	MISHUSTIN	low	Rubber out of alcohol; the years after 1936 ours
+buna	1936-10	1	kt	MISHUSTIN	low	Rubber out of alcohol; the years after 1936 ours
+buna	1937-06	1.2	kt	MISHUSTIN	low	Rubber out of alcohol; the years after 1936 ours
+powder	1937-06	1	kt	ours	low	

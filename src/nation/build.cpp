@@ -70,6 +70,7 @@ void Economy::handBack(Formation& f, int kind, int64_t n) {
         const int64_t m = std::min(n, fielded_[best]);
         fielded_[best] -= m, depot_[best] += m, f.have[kind] -= m, n -= m, pass = from;
     }
+    f.have[kind] -= std::max<int64_t>(0, n);                    // of these the army has none anywhere: the division never had them either
 }
 void Economy::rank(int id, int by) {
     std::vector<size_t> open;
@@ -138,12 +139,12 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
     for (int m = 0; m < Outlook::kMonths; ++m) {                 // a month that is not over yet counts as far as it has come
         const Month now = c.now(), *k = c.month(o.first + m);
         if (!k && now.month == o.first + m) k = &now;
-        if (m) o.shells[m] = o.shells[m - 1], std::copy(o.built[m - 1], o.built[m - 1] + kDesigns, o.built[m]);
+        if (m) o.shells[m] = o.shells[m - 1], std::copy(o.built[m - 1], o.built[m - 1] + kDesigns, o.built[m]), std::copy(o.shipped[m - 1], o.shipped[m - 1] + kDesigns, o.shipped[m]);
         if (!k) continue;
-        for (int i = 0; i < kDesigns; ++i) o.built[m][i] += k->built[i] - (m ? 0 : here.built[i]);
+        for (int i = 0; i < kDesigns; ++i) o.built[m][i] += k->built[i] - (m ? 0 : here.built[i]), o.shipped[m][i] += k->shipped[i] - (m ? 0 : here.shipped[i]);
         for (int i = 0; i < kShells; ++i) o.shells[m] += k->shells[i] - (m ? 0 : here.shells[i]);
     }
-    if (!c.months().empty()) o.comfort = c.months().back().comfort, o.armed = c.months().back().armed, o.steel = c.months().back().made[Steel];
+    if (!c.months().empty()) o.comfort = c.months().back().comfort, o.ration = c.months().back().ration, o.gold = c.trades() ? c.months().back().exchange : 0, o.armed = c.months().back().armed, o.steel = c.months().back().made[Steel];
     const Month end = c.now();
     o.drilled = end.drilled, o.manned = end.manned, o.divisions = end.divisions, o.trained = c.trained(), o.soldiers = c.strength(Army), o.reserve = c.reserve(), o.officers = c.led(), o.petrol = c.stock(Petrol) + c.stock(Diesel), o.arms = end.men[Arms] + end.women[Arms];
     for (int i = 0; i < kPools; ++i) o.hands += end.men[i] + end.women[i];
@@ -250,12 +251,13 @@ std::string title(const Data& d, const Work& w) {
     return "";
 }
 std::vector<int> turnsInto(const Data& d, int type, int day) {
-    static const char* const ways[][3] = {{"", "light", "panzer"}, {"", "motor", "panzer"}, {"", "infantry", "motor"}, {"FR", "cavalry", "dlm"}, {"FR", "motor", "dcr"}, {"GB", "territorial", "armoured"}, {"GB", "infantry", "armoured"}};
+    // The others' stand in the column `turns` of their types.tsv.
+    static const char* const ways[][2] = {{"light", "panzer"}, {"motor", "panzer"}, {"infantry", "motor"}};
     std::vector<int> out;
-    const char* mine = d.names.german ? "" : d.type("dlm") >= 0 ? "FR" : "GB";
-    for (auto& w : ways) if (!std::strcmp(w[0], mine) && d.types[size_t(type)].id == w[1]) {
-        int t = d.type(w[2]);
-        if (!std::strcmp(w[2], "panzer") && day >= dayOf(1940, 8, 1) && d.type("panzer41") >= 0) t = d.type("panzer41");
+    for (int t : d.types[size_t(type)].turns) if (d.types[size_t(t)].since <= day) out.push_back(t);
+    if (d.names.german) for (auto& w : ways) if (d.types[size_t(type)].id == w[0]) {
+        int t = d.type(w[1]);
+        if (!std::strcmp(w[1], "panzer") && day >= dayOf(1940, 8, 1) && d.type("panzer41") >= 0) t = d.type("panzer41");
         if (t >= 0) out.push_back(t);
     }
     return out;
@@ -270,10 +272,12 @@ std::vector<Want> wants(const Economy& e) {
     const Data& d = *e.data;
     std::vector<Want> out;
     const int day = e.today();
-    auto division = [&](const char* group, std::initializer_list<const char*> ids) {
+    auto division = [&](const char* group, Type::Offer sort, std::initializer_list<const char*> ids) {
         Want w{group, {}};
-        for (const char* id : ids) if (const int t = d.type(id); t >= 0) {
-            if (d.names.german && !std::strcmp(id, day >= dayOf(1940, 8, 1) ? "panzer" : "panzer41")) continue;
+        std::vector<int> kinds;
+        if (d.names.german) { for (const char* id : ids) if (const int t = d.type(id); t >= 0 && std::strcmp(id, day >= dayOf(1940, 8, 1) ? "panzer" : "panzer41")) kinds.push_back(t); }
+        else for (size_t t = 0; t < d.types.size(); ++t) if (d.types[t].offer == sort && d.types[t].since <= day) kinds.push_back(int(t));
+        for (const int t : kinds) {
             if (e.peace() && d.types[size_t(t)].wave) continue;     // in peace only a store and a list of names
             Work k;
             k.kind = Work::Raise, k.what = t, w.of.push_back(k);
@@ -281,8 +285,8 @@ std::vector<Want> wants(const Economy& e) {
         if (!w.of.empty()) out.push_back(w);
     };
     // Which kinds are offered is ours. Security divisions and divisions for guard duty are not: docs/economy.md.
-    division("Armoured division", {"panzer", "panzer41", "dcr", "dlm", "armoured", "tankbrigade"});
-    division("Infantry division", {"infantry", "reserve", "motor", "mountain", "seriesa", "seriesb", "territorial"});
+    division("Armoured division", Type::Armoured, {"panzer", "panzer41"});
+    division("Infantry division", Type::Infantry, {"infantry", "reserve", "motor", "mountain"});
     const Month* m = e.months().empty() ? nullptr : &e.months().back();
     auto pieces = [&](const char* group, std::initializer_list<Kind> kinds, int64_t least, double months) {
         Want w{group, {}};

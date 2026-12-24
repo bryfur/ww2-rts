@@ -1,5 +1,5 @@
-# start: --front
-# A country whose books are not kept yet says so in one sentence, and nothing can be begun: Italy.
+# start: WW2_NO_ECONOMY=1 --front
+# A country without books says so in one sentence, and nothing can be begun: Italy, in a war where nobody has any.
 wait 1
 click @menu:New_war
 click @choose:IT

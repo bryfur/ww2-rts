@@ -1,0 +1,6 @@
+# Where Italy works, in thousandths of the whole: accounts_more.tsv, region.*; the rest ours. Refineries: only for own and Albanian crude, which lands in the south.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+northwest	Turin, Milan and Genoa	61	438	667	300	130	500	0	250	673	1000	1000		0	0	ours	
+northeast	Venetia, Trieste and Istria	425	0	22	200	100	0	900	100	141	1000	1000		0	0	ours	
+centre	The Po plain, Tuscany and Umbria	366	443	217	300	270	500	100	450	117	1000	1000		0	0	ours	
+south	Naples, Apulia and the islands	148	119	94	200	500	0	0	200	69	1000	1000		0	0	ours	

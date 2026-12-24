@@ -95,6 +95,7 @@ template <class A> void Campaign::visit(A& a) {
     if (home && a.ok) country(home);
     uint8_t others = uint8_t(lands.size());
     a.number(others);
+    if constexpr (A::reading) if (!others) lands.clear();       // begun before his country had any: it goes on as it was played, without
     if (others != lands.size()) a.ok = false;                   // begun with other countries' books
     for (auto& k : lands) if (a.ok) {
         uint8_t whose = k.nation;

@@ -26,6 +26,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `changes.cpp` | Formations that change, end and come on their dates |
 | `troops.cpp` | Troops of corps and armies, lent to divisions |
 | `sector.cpp` | Divisions handed to a company battle, booked and back |
+| `sky.cpp` | The weather the armies feel: mud, frost, snow, ice, cold, light, and what each kind of column makes of it; [weather.md](weather.md) |
 | `save.cpp` | The state to bytes and back |
 | `savefile.hpp` | One file for a whole game: header, parts, hashes |
 | `battlefield.hpp` | A sector as a company battle on the real ground, and its result carried back |
@@ -725,7 +726,7 @@ Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still ho
 
 ## Not there yet
 
-- Weather, winter and mud in marching, supply and air.
+- Weather is in marching, supply, digging, battle, cold and air ([weather.md](weather.md)); not in it: railways in hard frost, ice on Ladoga and at sea as a road, heat and dust in the desert, sight.
 - Troops for an ally who fights a war one is not in oneself (Italians and Germans in Spain); troops for one's own land overseas (Tunisia, Libya) by the staffs' own judgement.
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.

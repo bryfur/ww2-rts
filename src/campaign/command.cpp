@@ -177,7 +177,10 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
         }
         return f.strength / (f.strength + 1.3f * against + 3);
     };
-    const float pace = f.fast > f.strength * 0.3f ? 4.5f : 3.0f;        // squares a day, fighting included
+    float gets = 0, all_ = 0;                                   // per cent of its usual pace, on the ground of today
+    for (int i : f.units) { const Unit& u = units[size_t(i)]; const float k = power(u, true) + 0.1f; gets += k * float(pace(u, u.cell)), all_ += k; }
+    gets = all_ > 0 ? gets / all_ : 100;
+    const float daily = (f.fast > f.strength * 0.3f ? 4.5f : 3.0f) * std::max(0.15f, gets / 100);        // squares a day, fighting included
     int leg = q.leg;
     while (size_t(leg) < q.legs.size() && (!enemies(me, owner[size_t(q.legs[size_t(leg)].cell)]) || (!q.runs && provided(index, q.legs[size_t(leg)].cell)))) ++leg;
     int goal = size_t(leg) < q.legs.size() && (q.runs || !beyond(me, q.legs[size_t(leg)].cell)) ? q.legs[size_t(leg)].cell : -1;
@@ -194,16 +197,13 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     }
     if (goal >= 0) {
         int k = g.city[size_t(goal)];
-        float value = 55 + (k >= 0 ? std::min(35.0f, float(g.cities[size_t(k)].people) / 25) + (g.cities[size_t(k)].capital ? 20.0f : 0.0f) : 0.0f), p = chance(goal), days = float(g.apart(f.cell, goal)) / pace;
+        float value = 55 + (k >= 0 ? std::min(35.0f, float(g.cities[size_t(k)].people) / 25) + (g.cities[size_t(k)].capital ? 20.0f : 0.0f) : 0.0f), p = chance(goal), days = float(g.apart(f.cell, goal)) / daily;
         add(Hq::Drive, goal, (value + (planned ? 25.0f : 0.0f)) * p - 0.8f * days, p, days, phrase::towards(place(goal)));
     }
     const float facing = f.strength / (f.strength + 1.5f * expected(me, f.cell, 6) + 3);
     // With no enemy known within a day or two there is no front to press on along: then it rests, and leaves the roads to others.
     if (expected(me, f.cell, kFront) > 0) add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Attack along the whole front");
     // Where its columns stick it waits, if frost or dry roads can be expected within weeks: every day in deep mud costs supplies and horses, and gains a few kilometres.
-    float gets = 0, all_ = 0;
-    for (int i : f.units) { const Unit& u = units[size_t(i)]; const float k = power(u, true) + 0.1f; gets += k * float(this->pace(u, u.cell)), all_ += k; }
-    gets = all_ > 0 ? gets / all_ : 100;
     const int carries = gets < kSticks && !f.units.empty() ? ready(f.cell, units[size_t(f.units[0])], 75, kWaits) : 0;
     const float most = persons ? 1 - 0.1f * float(dial(index, Dial::Risk)) : 1.0f;         // a careful man rests sooner: people.cpp
     const float rest = f.supply < 260 * most || f.cohesion < 560 * most ? 82 - f.supply / 20 - f.cohesion / 40 : 8, waits_ = carries > 0 ? 20 + 1.3f * (kSticks - gets) : 0;
@@ -235,7 +235,7 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
         for (int d = 0; d < 8; ++d) { int e = std::clamp(g.y(c) + 3 * kDy[d], 0, g.h - 1) * g.w + std::clamp(g.x(c) + 3 * kDx[d], 0, g.w - 1); around += !enemies(me, owner[size_t(e)]); }
         if (around >= 6) back = c;
         float caught = -w, there = expected(me, back, 1);
-        float p = f.strength / (f.strength + caught + 1.5f * there + 3), days = float(g.apart(f.cell, back)) / (f.fast > 0 ? 5.0f : 3.0f);
+        float p = f.strength / (f.strength + caught + 1.5f * there + 3), days = float(g.apart(f.cell, back)) / ((f.fast > 0 ? 5.0f : 3.0f) * std::max(0.15f, gets / 100));
         add(Hq::Trap, back, std::min(110.0f, 18 + caught * 0.9f) * p * (0.55f + 0.45f * std::min(1.0f, f.fast / (0.25f * f.strength + 1))) - 4.0f * days, p, days,
             (around >= 6 ? "Destroy the pocket " : "Cut off the enemy ") + std::string(place(c).find(' ') == std::string::npos ? "at " : "") + place(c));
     }
@@ -869,8 +869,8 @@ void Campaign::drill(int i) {
             for (int e = 0; e < 8; ++e) if (int q = g.step(c, e); q >= 0) for (int j : at(q)) {
                 const Unit& o = units[size_t(j)];
                 if (friends(u.nation, o.nation) && (o.state == State::Ready || (companies && o.state == State::Away)) && o.cohesion > 600 && (o.mission == Mission::Attack || j == i) && types[size_t(o.type)].kind != Type::Fortress) {
-                    float p = power(o, true);
-                    with += g.great[size_t(c)] >> e & 1 ? 0.5f * p : g.river[size_t(c)] >> e & 1 ? 0.75f * p : p;
+                    float p = power(o, true) * room(o, c);
+                    with += !((g.great[size_t(c)] | g.river[size_t(c)]) >> e & 1) || frozenOver(o, c, g.great[size_t(c)] >> e & 1) ? p : g.great[size_t(c)] >> e & 1 ? 0.5f * p : 0.75f * p;
                 }
             }
             float odds = with / std::max(1.0f, worth(u.nation, c));

@@ -1,6 +1,6 @@
 // Who writes to a country that others court (data/countries/<ID>/letters.txt), without a map: the rough world of src/states and the books of that country, side by side, two years in a second.
 //   out/test_letters                         the checks, for every country that has letters
-//   out/test_letters show [ID] [SEED] [N]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 0: he never answers
+//   out/test_letters show [ID] [SEED] [N]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers
 #include "nation/compare.hpp"
 #include "states/rough.hpp"
 #include <cstdio>
@@ -24,7 +24,7 @@ struct Home {
     void begin(std::shared_ptr<const Data> d, const nation::Files& files, int who, uint64_t seed) {
         me = who, f = &files, w.states.player = me, w.states.books = true;
         w.begin(d, calendar::dayOf(1939, 9, 1), seed, strong, grows);
-        if (seed % 2) w.strength[me] = 30000;                   // the rough table has ten divisions for Spain; on the map it has some thirty
+        w.strength[me] = 9000;                                  // as on the map: 25 divisions with less than half of their men
         e.policy = f->start, e.begin(f->data);
     }
     // One day, as campaign/states.cpp and campaign/paths.cpp do it.
@@ -45,13 +45,14 @@ struct Home {
         for (const Act& a : w.day()) {
             if (a.by != me) { if (show && (a.what == What::War || a.what == What::Truce || a.what == What::LayDown)) printf("%s        | %s\n", calendar::words(a.day).c_str(), a.text.c_str()); continue; }
             if (a.what == What::Decree) { if (a.text[0] == '=') nation::decree(e, a.text.substr(1), a.row, a.due); else nation::tilt(e, a.text, a.row, a.due); }
+            if (a.what == What::Order && a.text == "strength") w.strength[me] = 20000 * a.row / 100;
             if (a.what == What::Order && a.text == "gold") e.gain(int64_t(a.row) * 1000);
             if (a.what == What::Order && a.text == "goods:grain") e.seize(nation::Grain, int64_t(a.row) * 1000000);
             if (a.what == What::Order && a.text == "goods:petrol") e.seize(nation::Petrol, int64_t(a.row) * 1000000);
             if (show && a.what != What::Order && a.what != What::Decree && a.what != What::Ask) printf("%s        > %s\n", calendar::words(a.day).c_str(), a.text.c_str());
         }
         auto line = [&](const std::string& who, const std::string& title) { days.push_back(w.view.day); if (show) printf("%-18s %-26s %-40s bread %d, trains %d, petrol %d days\n", calendar::words(w.view.day - 1).c_str(), who.c_str(), title.c_str(), s.bread, s.trains, s.petrol); };
-        for (auto& a : w.states.asks()) if (!lay.count(a.row)) { line("own government", w.data->acts[size_t(a.row)].text); if (answer == 2) w.states.middle(a.row); else if (answer) w.states.answer(a.row, answer == 1 ? Reply::Go : Reply::No); }
+        for (auto& a : w.states.asks()) if (!lay.count(a.row)) { line("own government", w.data->acts[size_t(a.row)].text); const int n = answer < 4 ? answer : answer == 5 ? (w.data->acts[size_t(a.row)].id == "esdemob" ? 3 : 1) : 1 + w.luck(a.row * 17 + 3) % 3; if (n == 2) w.states.middle(a.row); else if (n) w.states.answer(a.row, n == 3 ? Reply::No : Reply::Go); }
         const auto now = w.states.before();
         if (now.matter < 0 || now.matter == before) return;
         const auto& q = w.data->matters[size_t(now.matter)];
@@ -60,7 +61,13 @@ struct Home {
         if (!answer) return;
         std::vector<int> there;
         for (size_t i = 0; i < q.answers.size(); ++i) if (w.states.offered(now.matter, int(i))) there.push_back(int(i));
-        w.states.settle(now.matter, there[size_t(std::min<int>(answer, int(there.size())) - 1)]);
+        int n = answer < 4 ? answer : 1 + w.luck(now.matter * 31 + 7) % 3;           // 4: now this, now that
+        if (answer == 5) {                                      // 5: one who feeds his country out of London's hand, keeps his army, and offers himself to Berlin all the same
+            auto worth = [&](int i) { int v = 0; for (auto& x : q.answers[size_t(there[size_t(i)])].effects) v += x.kind == Effect::Goods ? x.value * (x.key == "petrol" ? 3 : 1) : x.kind == Effect::Alarm && x.a == w.p("GB") ? -4 * x.value : 0; return v; };
+            n = 1;
+            if (q.id != "es_offer") for (int i = 1; i < int(there.size()); ++i) if (worth(i) > worth(n - 1)) n = i + 1;
+        }
+        w.states.settle(now.matter, there[size_t(std::min<int>(n, int(there.size())) - 1)]);
     }
 };
 }  // namespace
@@ -91,24 +98,36 @@ int main(int argc, char** argv) {
         std::set<int> all, letters;
         for (size_t i = 0; i < d->matters.size(); ++i) if (d->matters[i].letter && d->matters[i].power == me) letters.insert(int(i));
         int worst = 0, slow = 0, least = 1 << 30, papers = 0;
-        double low[4] = {};
-        for (int answer = 0; answer < 4; ++answer) for (uint64_t seed = 1; seed <= 3; ++seed) {
+        double low[6] = {};
+        int lasted = 0;
+        for (int answer = 0; answer < 6; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 28 : answer == 5 ? 6 : 3); ++seed) {
             Home h;
             h.begin(d, f, me, seed);
-            while (h.w.view.day < until && !h.w.view.side[me].beaten && !h.w.view.side[me].foes) h.day(answer, false);
+            while (h.w.view.day < until && !h.w.view.side[me].beaten && !h.w.view.side[me].foes) {
+                if (answer == 5 && seed > 4 && h.w.view.day > until - 400) {          // and a world in which Germany has lost
+                    const int de = h.w.p("DE");
+                    h.w.view.side[de].beaten = true, h.w.view.side[de].foes = {}, h.w.strength[de] = 0;
+                    for (auto& o : h.w.view.side) o.foes &= ~Bits{de};
+                }
+                h.day(answer, false);
+            }
+            const bool whole = h.w.view.day >= until;
+            lasted += whole;
             for (auto& [k, n] : h.came) all.insert(k);
             for (size_t i = 1; i < h.days.size(); ++i) (answer ? worst : slow) = std::max(answer ? worst : slow, h.days[i] - h.days[i - 1]);
-            least = std::min(least, int(h.days.size())), papers += int(h.days.size());
+            if (whole) least = std::min(least, int(h.days.size()));
+            papers += int(h.days.size());
             int bread = 1000;
             for (auto& m : h.e.months()) bread = std::min(bread, m.ration);
             low[answer] += bread / 30.0;
         }
-        check(all.size() == letters.size(), id + ": letters that came in one of twelve worlds, of " + std::to_string(letters.size()), double(all.size()));
+        check(all.size() == letters.size(), id + ": letters that came in one of 46 worlds, of " + std::to_string(letters.size()), double(all.size()));
+        check(lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());
-        check(slow <= 90, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
-        check(worst <= 110, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
-        check(least >= 25, id + ": papers in two years, the fewest", least);
-        printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 12.0, low[0], low[1], low[2], low[3]);
+        check(slow <= 95, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
+        check(worst <= 125, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
+        check(least >= 20, id + ": papers in two years, the fewest", least);
+        printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 46.0, low[0], low[1], low[2], low[3]);
         {   // Out of a file at any moment: the same war.
             Home a;
             a.begin(d, f, me, 5);

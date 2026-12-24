@@ -104,6 +104,7 @@ act	easterpact	3		alarm GB 5;alarm FR 2;alarm DE -3
 act	steelpact	2		alarm DE 4;guard DE 3;urge italyenters -10;alarm GB -2;alarm FR -2	Italy signs with Germany, and has the years of peace it needs written into the treaty	
 act	steelpact	3		alarm DE 9;guard DE 5;urge italyenters -20;alarm GB -5;alarm FR -5		
 act	nonbelligerent	2		alarm DE 5;alarm GB -6;alarm FR -6;urge italyenters -15	Italy declares itself neutral	
+act	nonbelligerent	3		fact italyenters;favour DE 12 gone to war on the day it asked for it		
 act	goodneighbour	1		alarm YU -5;alarm GR -5;alarm TR -3;alarm GB -2;favour YU 6 settled the border quarrels of twenty years		
 act	brennerworks	1		works DE 450;alarm DE 4;guard DE -2;pace IT -8 for 4		
 act	honestlists	1		drill 25;staff 94;will -1		

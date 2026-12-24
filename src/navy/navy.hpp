@@ -625,7 +625,11 @@ template <class A> void Navy::visitFleets(A& a) {
         auto& n = f.count;
         all(n.merchants, n.tons, n.warships, n.lost, n.dead, n.convoys, n.missed, n.mines, n.swept, n.stopped);
     });
-    for (auto& q : squadrons) a.number(q.fleet);
+    for (auto& q : squadrons) {                                 // one without a ship left is with nobody: read again without this part it would be too, muster()
+        int16_t f = q.ships.empty() ? int16_t(-1) : q.fleet;
+        a.number(f);
+        if constexpr (A::reading) q.fleet = f;
+    }
     a.list(verdicts, [&](Verdict& v) { all(v.squadron, v.hour, v.second, v.away); });
 }
 

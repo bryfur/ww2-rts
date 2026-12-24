@@ -748,7 +748,7 @@ void States::carry(int r) {
     done_[size_t(r)] = last_.day;
     if (a.what != Row::Choose) event(a.id, a.power);
     switch (a.what) {
-    case Row::Mark: act(a.step >= 0 ? What::Step : What::Told, a.power, -1, -1, r, told(signed_for_[size_t(r)] == 3 && !a.middleText.empty() ? a.middleText : a.text), a.step >= 0); if (a.power == player || a.step >= 0) for (auto& e : a.effects) effect(e, a.power); break;
+    case Row::Mark: act(a.step >= 0 ? What::Step : What::Told, a.power, -1, -1, r, told(signed_for_[size_t(r)] == 3 && !a.middleText.empty() ? a.middleText : a.text), a.step >= 0); if ((a.power == player && signed_for_[size_t(r)] != 3) || a.step >= 0) for (auto& e : a.effects) effect(e, a.power); break;         // done in another way: that has had its effects already
     case Row::Claim: for (int q : a.about) open(q, a.power, r); break;
     case Row::Vouch: word_[a.power][a.about[0]] = int16_t(a.size), wordAgainst_[a.power][a.about[0]] = int8_t(a.against), act(What::Vouch, a.power, a.about[0], -1, r, told(a.text)); break;
     case Row::Join: {                                           // and with those who fight beside it and have given it their word
@@ -861,6 +861,7 @@ void States::effect(const Effect& e, int by) {
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
     case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
+    case E::Strength: act(What::Order, by, -1, -1, e.value, "strength"); break;
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
@@ -1404,7 +1405,7 @@ template <class A> void States::visit(A& a) {
         if (length > 10000) { a.ok = false; return; }
         x.text.resize(length), a.raw(x.text.data(), length);
         x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
-        a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(done_.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
+        a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(done_.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && (x.row >= -1 || x.what == What::Decree || x.what == What::Order);        // an order's `row` is how much: gold that goes is below nothing
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held, 8), row(last_.border), square(last_.seen);

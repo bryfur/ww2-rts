@@ -752,6 +752,7 @@ int main(int, char** argv) {
         auto sky = [&] {
             Campaign c = war();
             c.wings.clear();
+            c.player = 1;                                       // who gives orders to these commands: those of everybody else get theirs from their own staffs each morning, purposes.cpp
             c.airHqs = {{"fleet", "Fleet", "", 1, -1, false, {}}, {"division", "Division", "", 1, 0, false, {}}};
             auto wing = [&](const char* name, uint8_t n, Role r, int planes, int ready, int x, int air) { Wing w; w.name = name, w.nation = n, w.role = r, w.planes = w.start = int16_t(planes), w.ready = int16_t(ready), w.cell = 25 * 90 + x, w.air = int16_t(air), w.reach = 500; c.wings.push_back(w); };
             wing("bombers", 1, Role::Bomber, 120, 90, 25, 1), wing("dive bombers", 1, Role::Dive, 60, 50, 25, 1), wing("fighters", 1, Role::Fighter, 40, 40, 25, 0), wing("transports", 1, Role::Transport, 60, 60, 25, 0), wing("theirs", 2, Role::Fighter, 30, 25, 65, -1);
@@ -1145,7 +1146,8 @@ int main(int, char** argv) {
     for (auto& s : readStarts(from)) {
         std::map<std::string, int> seen;
         for (auto [part, usual] : {std::pair{"units", "units.tsv"}, {"later", "units_later.tsv"}}) {
-            const std::string name = s.file(part, usual);
+            std::istringstream names(s.file(part, usual));       // several files, one after the other: units.tsv+../world/units_1939-09-01.tsv
+          for (std::string name; std::getline(names, name, '+');) {
             std::ifstream in(from.oob + "/" + name);
             std::vector<std::string> head;
             for (std::string l; !name.empty() && std::getline(in, l);) {
@@ -1156,13 +1158,14 @@ int main(int, char** argv) {
                 if (head.empty()) { head = v; continue; }
                 ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
             }
+          }
         }
         nation::Files books;
         if (!nation::load(nation::findData(argv[0]), books, why, s.id)) check(false, ("the economy of " + s.id + ": " + why).c_str(), 0);
         for (auto& p : books.data->plan) if (!p.there && !p.turns) ++seen[p.id];
         int twice = 0;
         for (auto& [id, n] : seen) if (n > 1) ++twice, printf("      twice: %s\n", id.c_str());
-        check(seen.size() > 300 && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
+        check(seen.size() > (s.title == "-" ? 50u : 300u) && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
     }
     printf("%d failures\n", failures);
     return failures != 0;

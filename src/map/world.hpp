@@ -7,6 +7,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -253,6 +254,10 @@ public:
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
     // A further chart goes by the globe's areas: [area, realm that holds it now], of those that have changed hands since the day of `era`; Campaign::farTaken(). In the thread that draws.
     void take(const std::vector<std::pair<uint16_t, uint16_t>>& now);
+    // Squares of 8 km, counted from the chart's corner in the south-west as its `owner`, that an army holds for another than their land has: all of them each time, the last word after take().
+    // holder: a row of the powers, as in take(). Land only; the tint alone, the line between two armies draws whoever fights there.
+    struct Square { uint16_t x, y, holder; bool operator==(const Square&) const = default; };
+    void hold(std::vector<Square> now);
     uint16_t areaKm(int x, int y) const;                                    // of a further chart, the kilometre x, y counted from its south-west corner: the row of Globe::areas; 0: none
     int era = -1;                                                           // which of the two days of the globe's table its owners are those of: set it before open(); -1: by linesOf
     std::pair<uint32_t, uint32_t> changedRows() const { return {changed_[0], changed_[1]}; }         // of `owner`, by the last of these
@@ -351,7 +356,8 @@ private:
         std::vector<uint8_t> pair, frac;
         int n = 0;                              // cover cells along the side, without the border
     };
-    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; uint16_t one = 0, other = 0; };     // one, other: of a border, the areas it parts
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; uint16_t one = 0, other = 0; };     // one, other: of a border, the areas it parts. A Rail with one = 1 is partly in a tunnel: what is seen of it follows as kSeen
+    static constexpr uint8_t kSeen = kLineKinds + 2;
     const Entry* find(int level, int64_t x, int64_t y) const;
     const Entry* coarser(int level, int64_t x, int64_t y) const;
     void finer(const Entry* e, int level, int64_t x, int64_t y, Leaf& out) const;
@@ -360,6 +366,11 @@ private:
     struct Flood { double x0 = 0, y0 = 0, cell = 1; int w = 0, h = 0, season = 0; std::vector<uint8_t> wet; };        // wet: from 96 on marsh, from 128 on water
     std::vector<Flood> floods_;
     void turnRivers(const Entry* e, Leaf& o) const;
+    // Railways in tunnels: europe's rail-tunnels.lin, asia-tunnels.lin (tools/map/tunnels.cpp). They stay railways to the war, but nothing of them is drawn or dug. By cells of 256 m: pieces x0 y0 x1 y1, metres.
+    std::unordered_map<uint64_t, std::vector<std::array<float, 4>>> tunnels_;
+    void openTunnels(const std::string& path);
+    bool sunk(double x, double y, double dx, double dy) const;                                          // does a railway through here in this direction run under ground
+    void sink(Chunk& c) const;
     bool mixed_ = false;                                        // the terrain is finer in some blocks than in others: a further chart's
     const Entry* above(int64_t x, int64_t y) const;             // a finest tile that is stored one level coarser only: that one
     void decode(const Entry* e, Leaf& out) const;
@@ -442,6 +453,8 @@ private:
     std::vector<uint32_t> rows_;                                            // where each row begins in it, and the end
     std::vector<uint8_t> number_;                                           // of a country here, by realm
     std::vector<std::pair<uint16_t, uint16_t>> taken_;
+    std::vector<Square> squares_;                                           // by row and column
+    void colour(uint32_t col, uint32_t row, uint16_t holder);
     uint32_t changed_[2] = {};
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;

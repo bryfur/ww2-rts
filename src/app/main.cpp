@@ -387,7 +387,7 @@ void App::further(bool now) {
         auto w = coming_.get();
         if (!w) { none_ = true; return; }
         const bool first = !old;
-        if (auto p = std::make_shared<render::Planting>(); first && terrain_.planting() && p->init(models_.pack(), *w, "data/map/plants.tsv")) terrain_.plant(1, p);
+        if (auto p = std::make_shared<render::Planting>(); first && terrain_.planting() && p->init(models_.pack(), *w, {"data/map/plants.tsv", "data/map/plants_asia.tsv"})) terrain_.plant(1, p);
         game_.worlds[1] = w, map::openCharts(2), terrain_.join(w), labels_.join(*w);
         game_.report("Asia as on " + calendar::words(w->linesOf) + (w->until < 5000 ? ", until " + calendar::words(w->until) : ""));
         std::string error;
@@ -395,7 +395,7 @@ void App::further(bool now) {
     }
     const int day = opt_.owners >= 0 ? opt_.owners : int(std::floor(game_.minutes() / 1440));
     if (farSky_ && !farSky_->like(1, 14, game_.begins / 1440)) farSky_->start(1, 14, game_.begins / 1440);
-    if (old) old->setDay(day), old->take(game_.taken);
+    if (old) old->setDay(day), old->take(game_.taken), old->hold(game_.heldFar);
     if (none_ || coming_.valid()) return;
     if (!now && !old) {
 #ifdef __EMSCRIPTEN__                                   // some twelve megabytes over a line, and as much memory: when somebody comes near it
@@ -696,7 +696,7 @@ int App::run(const Options& o) {
         if (loaded.get() && models_.init(gpu_, models, terrain_.land(), Format::Hdr, Format::Depth, o.samples, gpu_.small, why)) printf("%zu models of our own, %u texture pages to come\n", models_.pack().models.size(), models_.pack().pages);
         else fprintf(stderr, "%s: drawn with the simple shapes\n", why.c_str());
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
-        if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
+        if (planting_.init(models_.pack(), world_, {"data/map/plants.tsv"}) && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
     game_.music = models.substr(0, models.rfind('/') + 1) + "music";        // the score's files, or the repository's own; without either there is no music
 #ifndef __EMSCRIPTEN__

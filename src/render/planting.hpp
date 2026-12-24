@@ -16,8 +16,8 @@ struct Planted {
 
 class Planting {
 public:
-    // Reads data/map/plants.tsv; the houses' names come from the world's regions. False if the pack has nothing for the map.
-    bool init(const Pack& pack, const map::World& world, const std::string& plants);
+    // Reads data/map/plants.tsv, or for a further chart plants_asia.tsv after it; the houses' names come from the world's regions. False if the pack has nothing for the map.
+    bool init(const Pack& pack, const map::World& world, const std::vector<std::string>& plants);
     // Sorts the things of a tile: first those drawn with the shapes built in C++, by kind, tile.count of each; then the groups.
     // From any thread.
     void sort(map::Tile& tile, Planted& out) const;
@@ -35,7 +35,7 @@ private:
     std::vector<uint32_t> weight_;                              // by model
     uint32_t pick(const std::vector<uint32_t>& of, uint32_t chance) const;
     std::vector<uint32_t> houses_[map::kThingKinds][64];        // by region
-    std::vector<uint32_t> plants_[map::kThingKinds][kWheres];
+    std::vector<uint32_t> plants_[map::kThingKinds][kWheres][64];       // by region too
     std::vector<uint32_t> ruins_[64];                           // of bunkers, by region
     std::vector<int> fixtures_;                                 // the same of World::fixtureModels
     std::vector<int> marks_;                                    // the model of each of the world's landmarks, -1: none

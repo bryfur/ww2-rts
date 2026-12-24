@@ -31,6 +31,7 @@ int main(int, char** argv) {
         int late = 0, all = 0, worst = 0;
         for (size_t i = 0; i < d.keels.size(); ++i) if (const auto& l = c.drafting->laid[size_t(d.keels[i].row)]; l.done < arsenal::kNever) { ++all; const int off = f[i].done - l.done; if (off > 45) { ++late, worst = std::max(worst, off); if (late <= 3) printf("    %s: %s, in history %s\n", l.name.c_str(), date(f[i].done).c_str(), date(l.done).c_str()); } }
         printf("%-16s %3d on slips, %3d at the quay, %3d to come; work %lld a day; %d of %d later than in history, at worst %d days\n", c.nations[n].name.c_str(), slip, quay, waits, (long long)c.yardWork(uint8_t(n), 0), late, all, worst);
+        for (size_t y = 0; y < c.drafting->yards.size(); ++y) if (const auto& q = c.drafting->yards[y]; q.nation == c.landId(uint8_t(n)) && q.id != "danzig") check(c.yardHeld(uint8_t(n), int(y)), q.name + " at " + q.town + " is in its country's hands");
         check(slip + quay > 0 && late * 12 <= all, c.nations[n].name + ": history's ships are ready about when they were");
     }
     check(c.save() == before, "to look is not to touch");

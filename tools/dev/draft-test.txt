@@ -47,12 +47,14 @@ shot draft5
 click @draft:sign
 wait 0.8
 shot draft6
-# An aircraft.
+# An aircraft: first what can be had today, then the fighter that is still being tried out, with a cannon.
 click @lab:aircraft
 wait 0.4
 click @lab:draft
 wait 0.8
 shot draft7
+click @plane:frame:bf109
+wait 0.6
 click @plane:arms:de1x20
 click @plane:tanks:2
 click @plane:armour:1

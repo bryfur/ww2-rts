@@ -32,6 +32,11 @@ const peace::Treaty* Campaign::truce(uint8_t n) const {
     return nullptr;
 }
 
+// Whoever is much smaller goes the way of the one he follows: Slovakia Germany's. Not one with a fleet and lands overseas, however few divisions it has: London fights on without Paris.
+static bool follows(const Campaign& c, uint8_t small, uint8_t great) {
+    const int p = c.cabinets.power[small];
+    return c.nations[small].start * 5 < c.nations[great].start && !(p >= 0 && (c.cabinets.states.view().overseas & bit(p)));
+}
 peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     peace::View v;
     const Cabinets& k = cabinets;
@@ -46,7 +51,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser) {
         if (enemies(n, loser) && !nations[n].fallen) who.push_back({n, 0});
         else if (friends(loser, n) && !nations[n].fallen) for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && enemies(loser, uint8_t(o)) && !nations[o].fallen) {
-            if (nations[n].start * 5 < nations[loser].start) small.push_back(n); else v.armistice = true;          // whoever is much smaller goes the way of the one he follows
+            if (follows(*this, n, loser)) small.push_back(n); else v.armistice = true;
             break;
         }
     }
@@ -311,7 +316,7 @@ void Campaign::reckoning() {
         bool alone = true;
         for (size_t o = 1; o < nations.size(); ++o) if (cabinets.power[o] >= 0 && !nations[o].fallen) {
             if (enemies(n, uint8_t(o)) && (!victor || cabinets.states.view().side[cabinets.power[o]].day30 > cabinets.states.view().side[cabinets.power[victor]].day30)) victor = uint8_t(o);
-            if (friends(n, uint8_t(o)) && nations[o].start * 5 >= nations[n].start) alone &= !(nations[o].foes & nations[n].foes);
+            if (friends(n, uint8_t(o)) && !follows(*this, uint8_t(o), n)) alone &= !(nations[o].foes & nations[n].foes);
         }
         if (!victor || !alone || (cabinets.states.view().whole[cabinets.power[victor]] >> cabinets.power[n] & 1)) continue;
         cabinets.states.refusedTerms(cabinets.power[n], 60);

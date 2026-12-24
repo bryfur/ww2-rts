@@ -8,7 +8,7 @@ In Hearts of Iron IV the winner spends points on a list of provinces, turn after
 
 ## 2. The table
 
-**When.** Somebody asks for terms (5.7) and there are terms to be had; a power is beaten to the last man and nobody fights on at its side; or somebody proposes to talk and the other comes (he comes if there is a treaty both would sign). **Who.** Both sides of that war: also the beaten, also governments in exile, also the small ones. **The chair** is the strongest of the side that is winning; it lays down the first draft. The player drafts if he is the chair, else he answers it.
+**When.** Somebody asks for terms (5.7) and there are terms to be had; a power is beaten to the last man and nobody fights on at its side; or somebody proposes to talk and the other comes (he comes if there is a treaty both would sign). **Who.** Both sides of that war: also the beaten, also governments in exile, also the small ones. A friend with less than a fifth of the men goes the way of the one he follows (Slovakia Germany's); not one with a fleet and lands overseas, however few divisions he has: he fights on, and there can only be an armistice. The beaten whose cause a friend still fights for elsewhere are not spoken of. Nobody signs away what belongs to a third who does not sit there. **The chair** is the strongest of the side that is winning; it lays down the first draft. The player drafts if he is the chair, else he answers it.
 
 **Form.** *Peace* moves borders. *Armistice* is all there can be while an ally of the beaten side fights on: lines, garrisons, weapons, fleet, prisoners, and no land by right.
 
@@ -30,11 +30,11 @@ The part that stays unoccupied has its government, a small army, its colonies an
 
 ## 4. Occupied land
 
-One entry for each country and occupier: administration (military, a commissioner, its own offices under supervision, a government of the occupier's choice), order, resistance, trains, works, troops needed and there. **Resistance** grows out of what this occupier does in this land by the record (`occupiers.tsv`), of too few troops, of hope: fronts that come nearer, the exile's voice; it falls when hope does. It cuts railways, burns stores, binds divisions. The player decides administration and troops. Reprisals, deportations, hunger follow from who occupies; they are told with number, date and source, raise resistance, bring no calm, and are neither a button nor a gain. Whoever frees a land reads what was found there (`found.tsv`), only what had happened by that day, under that occupier.
+One entry for each country and occupier: administration (military, a commissioner, its own offices under supervision, a government of the occupier's choice), order, resistance, trains, works, troops needed and there. **Resistance** grows out of what this occupier does in this land by the record (`occupiers.tsv`), of too few troops, of hope: fronts that come nearer, the exile's voice; it falls when hope does. It cuts railways, burns stores, binds divisions. The player decides administration and troops. Reprisals, deportations, hunger follow from who occupies; they are told with number, date and source, raise resistance, bring no calm, and are neither a button nor a gain. Whoever frees a land reads what was found there (`sources.tsv`), only what had happened by that day, under that occupier.
 
 ## 5. Help without war
 
-Kinds of `States::Deal`, weighed and answered like the others: weapons and goods (for money, for bases, for nothing), volunteers, trade, an embargo. What is agreed leaves one country's stores, goes by rail or ship on the lanes the navies watch, and arrives in the other's.
+Kinds of `States::Deal`, weighed and answered like the others: weapons and goods (for money, for bases, for nothing), volunteers, trade, an embargo. What is agreed leaves one country's stores, goes by rail or ship on the lanes the navies watch, and arrives in the other's. Distrust of the enemy alone is not enough for a gift: it takes a word given, a stake, or a price; and who fights beside somebody the giver fears gets nothing.
 
 ## 6. In the code
 
@@ -57,10 +57,10 @@ Kinds of `States::Deal`, weighed and answered like the others: weapons and goods
 
 **Data** (`data/peace/`): `lands.tsv` who lives where, all with their share, and what became of the minorities; `wants.tsv`; `regimes.tsv` who asks for terms, who answers to a parliament, what it means that he stays; `occupiers.tsv`; `goods.tsv`, `sources.tsv`, `unions.tsv`. All figures from memory of the usual books: they wait for a second reader.
 
-**Try it.** `out/test_treaty data show` prints every sheet with everybody's sum, in a second. `out/test_table show` (WW2_DATA) sets five situations up on the real map. Scripts: `tools/dev/plays table armistice held found after help`; `WW2_TABLE=France:Germany:46` in a scripted game sits these two down in the first morning of their war, the first having lost 46 % of its army and its capital.
+**Try it.** `out/test_treaty data show` prints every sheet with everybody's sum, in a second. `out/test_table show` (WW2_DATA) sets the situations up on the real map; `out/test_table war 1939-09-01 160 11` is a war nobody plays (TABLE_SAVE, TABLE_LOAD: in pieces), and where a table breaks it says who did not sign and why. Scripts: `tools/dev/plays table armistice broken held found after help`; `WW2_TABLE=France:Germany:46` in a scripted game sits these two down in the first morning of their war, the first having lost 46 % of its army and its capital.
 
 **What nobody can do here:** offer, order or be paid for the expulsion of people, reprisals or murder. They are told: on the slip of a land ("As it was"), on the page of a land that is held, and in the record when it is free ("What was found").
 
 ## 7. Not there yet
 
-The colonies follow their country as a whole (their own choice between Paris and London waits for Africa on the map). A land has one owner by area: there is no line through East Prussia or Silesia. Trade by treaty brings goods only to countries whose books are kept (the player's, and Germany's). The figures of `lands.tsv` and `occupiers.tsv` need sources beside each row. How often treaties are broken has not been measured over years.
+The colonies follow their country as a whole (their own choice between Paris and London waits for Africa on the map). A land has one owner by area: there is no line through East Prussia or Silesia. Trade by treaty brings goods only to countries whose books are kept (the player's, and Germany's). The figures of `lands.tsv` and `occupiers.tsv` need sources beside each row. How often treaties are broken has not been measured over years. Measured on 24 December 2026 in two wars nobody plays (seeds 4 and 11): Poland beaten on 7 and 2 October 1939, France's armistice on 10 and 18 June 1940; Finland once overrun in two weeks of December 1939, once attacked only in August 1940.

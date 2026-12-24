@@ -30,7 +30,7 @@ bool Ui::seaPoint(app::Game& g, float x, float y) {
     Spot at;
     offers_.clear(), offer_ = 0;
     if (view_ && view_->pick(x, y, at.x, at.y)) offers_ = app::seaOrders(g, k, at.x, at.y);
-    if (offers_.empty()) refusal_ = "Nothing to do for ships there", refusedAt_ = -1;
+    if (offers_.empty()) refusal_ = "Ships can do nothing there", refusedAt_ = -1;
     else sound::play(sound::Cue::Pencil);
     return true;
 }
@@ -76,8 +76,8 @@ void Ui::seaRowsPage(Paint& p, app::Game& g, Rect sheet) {
         float size = w.depth ? 13 : 13.5f;
         while (size > 10.5f && p.t.width(w.name, {size * s, 0, 0, 0.012f, Text::Sign}) > bx - 30 * s - tx) size -= 0.5f;
         p.sign(tx, y + 15.5f * s, w.name, size, w.held ? kBlue : kInk);
-        p.type(bx - 6 * s, y + 15.5f * s, say("%d", w.ready), 12, kFaint, Right);
-        p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, float(w.ready) / float(std::max(1, w.all)), w.ready * 2 < w.all ? kRed : alpha(kInk, 0.75f));
+        p.sign(bx - 6 * s, y + 15.5f * s, say("%d", w.ready), 12, kFaint, Right);
+        p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, float(w.ready) / float(std::max(1, w.all)), w.ready * 2 < w.all ? kRed : kWell);
         hots_.push_back({r, [this, &g, key = w.key, name = w.name] {
             if (key < 0) { harbour_ = harbour_ == name ? "" : name; if (g.squadron >= 0) chooseSea(g, -1); return; }
             if (g.squadron == key && g.formations.empty()) { const auto at = g.war->sea.lead(key, 0); if (g.war->sea.squadrons[size_t(key)].station < 0) g.lookAt(at.x, at.y, 60e3); }       // again: to where it is
@@ -92,9 +92,9 @@ void Ui::seaSheet(Paint& p, app::Game& g) {
     if (q.title.empty()) { chooseSea(g, -1); return; }          // nobody of ours knows of it any more
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     std::vector<std::pair<std::string, uint32_t>> words;
-    for (auto& t : p.wrap(q.doing, 13.5f, inner)) words.push_back({t, q.ours || q.friendly ? kBlue : kInk});
-    for (const std::string* t : {&q.why, &q.next, &q.last}) if (!t->empty()) for (auto& u : p.wrap(*t, 12.5f, inner)) words.push_back({u, t == &q.next ? kInk : kFaint});
-    const auto sub = p.wrap(q.sub, 12, inner);
+    for (auto& t : p.lines(q.doing, 13.5f, inner)) words.push_back({t, q.ours || q.friendly ? kBlue : kInk});
+    for (const std::string* t : {&q.why, &q.next, &q.last}) if (!t->empty()) for (auto& u : p.lines(*t, 12.5f, inner)) words.push_back({u, t == &q.next ? kInk : kFaint});
+    const auto sub = p.lines(q.sub, 12, inner);
     const float space = (p.v.h - army_.y1) / s - 24 - 40 - float(sub.size()) * 15 - float(words.size()) * 16 - (q.ours ? 56 : 12);
     const size_t show = std::min<size_t>(q.ships.size(), size_t(std::clamp(space / 27, 1.0f, 10.0f)));
     const float high = (40 + float(sub.size()) * 15 + 12 + float(words.size()) * 16 + 10 + float(show) * 27 + (q.ships.size() > show ? 16 : 0) + (q.ships.empty() ? 0 : 17) + (q.ours ? 40 : 6)) * s;
@@ -107,14 +107,14 @@ void Ui::seaSheet(Paint& p, app::Game& g) {
     const uint32_t ink = q.ours || q.friendly ? kInk : kRed;
     std::string title = q.title;
     float size = 16;
-    while (size > 12.5f && p.t.width(title, {size * s, 0, 0, 0, Text::Typewriter}) > inner - 16 * s) size -= 0.5f;
-    while (title.size() > 4 && p.t.width(title, {size * s, 0, 0, 0, Text::Typewriter}) > inner - 16 * s) chop(title);
-    p.type(x, y0 + 25 * s, title, size, ink);
+    while (size > 12.5f && p.t.width(title, {size * s, 0, 0, 0.012f, Text::Sign}) > inner - 16 * s) size -= 0.5f;
+    while (title.size() > 4 && p.t.width(title, {size * s, 0, 0, 0.012f, Text::Sign}) > inner - 16 * s) chop(title);
+    p.sign(x, y0 + 25 * s, title, size, ink);
     if (q.held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     float y = y0 + 41 * s;
     for (auto& t : sub) p.sign(x, y, t, 12, kFaint), y += 15 * s;
     y -= 6 * s, p.t.box(x, y, r, y + l, alpha(kInk, 0.6f)), y += 18 * s;
-    for (auto& [t, c] : words) p.type(x, y, t, c == kBlue ? 13.5f : 12.5f, c), y += 16 * s;
+    for (auto& [t, c] : words) p.sign(x, y, t, c == kBlue ? 13.5f : 12.5f, c), y += 16 * s;
     // Each ship: hull, guns, fuel, shells.
     if (show) {
         static const char* const heads[] = {"hull", "guns", "fuel", "shells"};
@@ -129,7 +129,7 @@ void Ui::seaSheet(Paint& p, app::Game& g) {
             while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > inner - state - 10 * s) chop(name);
             p.sign(x, y, name, 13), p.sign(r, y, o.state, 12, o.hull < 0.5f ? kRed : kFaint, Right);
             const float all[] = {o.hull, o.guns, o.fuel, o.shells};
-            for (int n = 0; n < 4; ++n) p.gauge({x + float(n) * (gw + 8 * s), y + 4 * s, x + float(n) * (gw + 8 * s) + gw, y + 10 * s}, all[n], all[n] < 0.4f ? kRed : alpha(kInk, 0.75f));
+            for (int n = 0; n < 4; ++n) p.gauge({x + float(n) * (gw + 8 * s), y + 4 * s, x + float(n) * (gw + 8 * s) + gw, y + 10 * s}, all[n], all[n] < 0.4f ? kRed : kWell);
             y += 27 * s;
         }
         if (q.ships.size() > show) p.sign(x, y, say("and %zu more", q.ships.size() - show), 12, kFaint);
@@ -144,10 +144,10 @@ void Ui::seaOrderSheet(Paint& p, app::Game& g) {
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     std::string note;
     bool bad = false;
-    if (offers_.empty()) note = "Point with the right button: at a place at sea, a harbour, a coast.";
+    if (offers_.empty()) note = "Right-click a place at sea, a harbour or a coast.";
     else if (const auto& o = offers_[size_t(offer_)]; !o.ok) note = capital(o.no) + ".", bad = true;
-    else note = "It has the order in " + hours(std::max(1, o.arrives)) + (o.hours ? ", and is there " + hours(o.hours) + " after that." : ".");
-    const auto notes = p.wrap(note, 12.5f, inner);
+    else note = "The order arrives in " + hours(std::max(1, o.arrives)) + (o.hours ? ", and it gets there " + hours(o.hours) + " after that." : ".");
+    const auto notes = p.lines(note, 12.5f, inner);
     const float high = (46 + float(offers_.size()) * 22 + 6 + float(notes.size()) * 15 + 48) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
     slip_ = {x1 - w, y1 - high, x1, y1};
@@ -155,7 +155,7 @@ void Ui::seaOrderSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = slip_.y0 + 40 * s;
     for (size_t i = 0; i < offers_.size(); ++i, y += 22 * s) {
@@ -176,10 +176,10 @@ void Ui::seaOrderSheet(Paint& p, app::Game& g) {
     if (!offers_.empty() && !bad) {
         p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f));
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
-        p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, kRed, Centre);
+        stamp(p, ok, "Approve", kRed);
         hots_.push_back({ok, [this, &g] { signSea(g); }, {}, "button:Approve"});
-    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Approve", 16, alpha(kFaint, 0.35f), Centre);
-    if (!offers_.empty()) button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this] { offers_.clear(); });
+    } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), stamp(p, ok, "Approve", alpha(kFaint, 0.35f));
+    if (!offers_.empty()) button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this] { offers_.clear(); });
 }
 void Ui::drawSea(Paint& p, app::Game& g) {
     if (openSea(g) < 0 || offers_.empty()) return;

@@ -22,7 +22,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     Vec3 sun; float time;
     float screen[2]; float pixel, dist;
     float camZ, exag, fog, tint;
-    float reach13, shade, shadeTexel, ball;
+    float reach13, shade, shadeTexel, margin;
     Mat4 sunView;
     Vec3 sunlit; float snow;
     Vec3 skylit; float wet;
@@ -32,7 +32,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float season;                       // the month and how far it has gone: 8.5 is the middle of August
     float mist, mistZ, mistDeep;
     float earth[physics::Earth::kLevels][4];
-    float wind[2], pad2[2];
+    float wind[2], night[2];
     float globe[4];
 };
 
@@ -75,6 +75,8 @@ public:
     float tint = 0;                                 // 1: the colours of the countries lie on the land
     // Other colours for the countries, by id as 0xAABBGGRR, and laid on thicker: a picture of something else than whose land it is. Empty: their own.
     void lands(const std::vector<uint32_t>& colours);
+    // Which countries keep their lamps covered at night, by id: every one that is at war did.
+    void blackout(const std::vector<uint8_t>& dark);
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.
     map::Sky sky;
     bool fair = true;                               // ignore it and draw that afternoon
@@ -82,6 +84,9 @@ public:
     void skies(const map::Weather& w, double hours);
     // Morning mist, set by whoever knows of any: see `frame` in shaders/common.glsl. floor: metres above the sea.
     struct { float much = 0, floor = 0, deep = 22; } mist;
+    bool margin = true;                             // the map ends in a frame and bare paper; false: something else draws what lies beyond it
+    float hazy = 1;                                 // how far one sees, of the usual
+    struct { Vec3 sun{1, 1, 1}, sky{1, 1, 1}, far_{1, 1, 1}, above{1, 1, 1}; } cast;        // the light of a picture that is composed (the title), times the hour's
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
 private:
@@ -143,6 +148,8 @@ private:
     Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
     Buffer things_, meshes_, countries_, index_;
     std::vector<uint32_t> palette_;                 // as last given
+    void tables();                                  // colours and lamps of the countries, onto the card
+    std::vector<uint8_t> dark_;
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures land_, sunless_;

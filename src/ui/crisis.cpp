@@ -10,8 +10,8 @@
 namespace ui {
 using namespace campaign;
 using states::States;
-static const char* const kSure[] = {"a guess", "likely", "sure"};
-static const char* const kStage[] = {"It rests", "The question is raised", "They talk", "A conference sits", "Agreed: the land is handed over", "Troops are on the march", "It is war", "It is settled", "It is taken", "The claim rests"};
+static const char* const kSure[] = {"uncertain", "likely", "certain"};
+static const char* const kStage[] = {"Nothing is happening", "The question has been raised", "Negotiations are under way", "A conference is meeting", "It is agreed, and the land is being handed over", "Troops are marching", "It is war", "It is settled", "It has been occupied", "The claim has been dropped"};
 static int question(const Campaign& c, const std::string& id) { return c.cabinets ? c.cabinets.data->question(id) : -1; }
 static bool lasts(const States::Crisis& k) { return k.stage > States::Quiet && k.stage < States::Settled; }
 
@@ -45,7 +45,7 @@ void Ui::governments(app::Game& g) {
         if (!lasts(k) || me < 0 || k.stage == States::Fighting) {               // over: how it ended is said once; a war says it itself
             if (auto it = turns_.find(int(i)); it != turns_.end()) {
                 turns_.erase(it);
-                if (mine && k.stage != States::Fighting) call(g, capital(w.title) + ": " + kStage[int(k.stage)] + ".", k.stage == States::Quiet || k.stage == States::Dropped ? "Nothing is taken and nothing given." : "", {}), news_.push_back({c.hour, capital(w.title) + ": " + kStage[int(k.stage)] + ".", 0, 2, false, {}}), g.report("crisis " + w.id + ": " + kStage[int(k.stage)]), typed();
+                if (mine && k.stage != States::Fighting) call(g, capital(w.title) + ": " + kStage[int(k.stage)] + ".", k.stage == States::Quiet || k.stage == States::Dropped ? "Nothing has changed hands." : "", {}), news_.push_back({c.hour, capital(w.title) + ": " + kStage[int(k.stage)] + ".", 0, 2, false, {}}), g.report("crisis " + w.id + ": " + kStage[int(k.stage)]), typed();
             }
             continue;
         }
@@ -70,12 +70,12 @@ std::vector<std::string> Ui::reported(const Campaign& c, int about) const {
     for (int p = 0; p < int(d.powers.size()); ++p) {
         if (p == d.questions[size_t(about)].claimant || !c.cabinets.nation[size_t(p)]) continue;
         const auto r = c.cabinets.states.report(p, about);
-        if (r.stand >= 2) some.push_back({r.stand, r.text.substr(0, r.text.find_last_not_of('.') + 1) + " (" + kSure[int(r.sure)] + ")."});
+        if (r.stand >= 2) some.push_back({r.stand, r.text});
     }
     std::stable_sort(some.begin(), some.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::vector<std::string> out;
     for (auto& s : some) if (out.size() < 5) out.push_back(s.second);
-    if (out.empty()) out.push_back("Our diplomats expect protests and no more.");
+    if (out.empty()) out.push_back("Our embassies expect protests and nothing more.");
     return out;
 }
 
@@ -108,8 +108,9 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     const float x = x0 + 30 * s, e = x0 + wide - 30 * s;
     float y = y0 + 48 * s;
     p.type(x, y, q.title, 21), p.type(e, y, dateOf(today), 13, kFaint, Right);
-    std::string state = d.powers[size_t(k.claimant)].name + (w.target >= 0 ? " asks this of " + d.powers[size_t(w.target)].name : "") + ". " + kStage[int(k.stage)];
-    if (k.stage == States::Conference && k.host >= 0) state += ", called by " + d.powers[size_t(k.host)].name;
+    const auto& st = c.cabinets.states;
+    std::string state = (w.target < 0 ? st.The(k.claimant) : k.claimant == me ? "We have made this demand on " + st.the(w.target) : st.The(k.claimant) + " has made this demand on " + (w.target == me ? "us" : st.the(w.target))) + ". " + kStage[int(k.stage)];
+    if (k.stage == States::Conference && k.host >= 0) state += ", called by " + (k.host == me ? "us" : st.the(k.host));
     p.sign(x, y + 20 * s, state + ".", 13, kFaint);
     if (k.due >= today) p.type(e, y + 20 * s, say("%d day%s left", k.due - today, k.due - today == 1 ? "" : "s"), 13.5f, k.due - today <= 7 ? kRed : kInk, Right);
     y += 32 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 26 * s;
@@ -131,15 +132,15 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
         for (size_t n = 0; n < words[i].size(); ++n) p.type(cx, y + (56 + float(n) * 16) * s, words[i][n], 12.5f, kInk);
     }
     y = y0 + high - (mine ? 98 : 58) * s;
-    p.sign(x, y, "Dark: what it has done. Outlined: what our diplomats expect of it.", 12, kFaint);
-    if (!decides() && k.claimant == me) p.sign(x, y + 24 * s, capital("the " + office(g, "government", "government")) + " leads these talks.", 13, kInk);
+    p.sign(x, y, "Filled: what it has done. Outlined: what our embassies expect of it.", 12, kFaint);
+    if (!decides() && k.claimant == me) p.sign(x, y + 24 * s, capital("the " + office(g, "government", "government")) + " leads these negotiations.", 13, kInk);
     if (mine) {
         y += 14 * s;
         const bool talks = k.stage == States::Talks, before = k.stage >= States::Talks && k.stage <= States::Agreed;
         auto f = [](bool on, std::function<void()> run) { return on ? run : std::function<void()>{}; };
         button(p, {x, y, x + 104 * s, y + 25 * s}, "A week sooner", 0, false, f(talks && k.due - today > 9, [this, &g, about, due = k.due] { g.war->setDay(about, due - 7), g.report("crisis: sooner"); }), kBlue, "crisis:sooner");
         button(p, {x + 110 * s, y, x + 214 * s, y + 25 * s}, "A week later", 0, false, f(talks, [this, &g, about, due = k.due] { g.war->setDay(about, due + 7), g.report("crisis: later"); }), kBlue, "crisis:later");
-        button(p, {x + 230 * s, y, x + 344 * s, y + 25 * s}, "Let it rest", 0, false, f(before || k.stage == States::Marched, [this, &g, about] { g.war->drop(about), wroteAt_ = -1, open_.clear(), g.report("crisis: dropped"); }), kInk, "crisis:drop");
+        button(p, {x + 230 * s, y, x + 344 * s, y + 25 * s}, "Drop the claim", 0, false, f(before || k.stage == States::Marched, [this, &g, about] { g.war->drop(about), wroteAt_ = -1, open_.clear(), g.report("crisis: dropped"); }), kInk, "crisis:drop");
         button(p, {x + 350 * s, y, x + 464 * s, y + 25 * s}, forcing_ == about ? "Yes: march" : "March now", 0, false, f(before, [this, &g, about] {
             if (forcing_ != about) { forcing_ = about; return; }      // asked twice: this is war, most likely
             g.war->force(about), forcing_ = -1, wroteAt_ = -1, open_.clear(), g.report("crisis: force"), sound::play(sound::Cue::Stamp);
@@ -148,6 +149,6 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 212 * s, y0 + high - 44 * s, e - 108 * s, y0 + high - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     if (q.placed) button(p, {x, y0 + high - 44 * s, x + 104 * s, y0 + high - 18 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
-    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1, paperDone(g); }, kInk, "read:away");
+    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Close", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1, paperDone(g); }, kInk, "read:away");
 }
 }  // namespace ui

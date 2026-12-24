@@ -5,7 +5,7 @@ shot desk1
 click @menu:Settings
 wait 0.2
 shot desk2
-click @set:Speed_of_the_map+
+click @set:Map_speed+
 click @menu:Keys
 wait 0.2
 shot desk13
@@ -28,13 +28,15 @@ click @choose:begin
 wait 3
 shot desk3
 # Saved before the answer is given: Mokra still stands ready when the file is opened again.
+try @read:away
+wait 0.3
 click @decide:yes
 expect decision yes
 key Escape
 wait 0.3
 click @menu:Save
 expect saved war
-click @menu:Carry_on
+click @menu:Resume
 key 4
 go
 until 06:30
@@ -45,7 +47,7 @@ clear
 key Escape
 wait 0.3
 shot desk4
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded, 300
@@ -61,7 +63,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 shot desk5
 click @save:1
@@ -87,13 +89,15 @@ wait 3
 key Escape
 wait 0.3
 # Called off: no war, and the countries are asked one by one.
-click @menu:Begin_anew
+click @menu:New_war
 click @menu:New_war
 click @choose:begin
 expect new war
 wait 3
 # What was prepared for the last war is not in this one.
 no @group:1
+try @read:away
+wait 0.3
 click @decide:no
 expect decision no
 wait 1

@@ -16,7 +16,8 @@ public:
     // Where they stand is worked out in the background, from a copy; they move some frames later.
     void follow(const campaign::Campaign* war, int which);      // which: Game::wars, for a new war may lie where the last one did
     bool settled() const { return !busy_.valid() && !farBusy_.valid(); }
-    void draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt);
+    void draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt, bool towns = true);
+    void none() { taken_.clear(); }                             // a picture without them
     struct Rect { float x0, y0, x1, y1; bool great = false; };
     const std::vector<Rect>& taken() const { return taken_; }  // by the names of this picture
 private:

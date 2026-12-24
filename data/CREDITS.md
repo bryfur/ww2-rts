@@ -55,7 +55,21 @@ Support for the NOAA-CIRES-DOE Twentieth Century Reanalysis Project version 3 da
 
 **Special Elite.** Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). Special Elite is a trademark of Astigmatic (AOETI). Apache License 2.0; its text is in `ui/SpecialElite-LICENSE.txt`.
 
+**Libre Caslon Condensed.** Copyright 2023 The Libre Caslon Condensed Project Authors (https://github.com/ertekinno/libre-caslon-condensed). SIL Open Font License 1.1; its text is in `ui/LibreCaslonCondensed-OFL.txt`.
+
+**The photographs** (`pictures/`) are our own: taken in this game, of our own models on the land described above, whose sources are therefore theirs as well.
+
 **Noto Sans.** Copyright 2015 Google LLC. Noto is a trademark of Google LLC. SIL Open Font License 1.1, https://openfontlicense.org. The map's lettering, `font.bin`, is made from it.
+
+## Music
+
+The score is ours. It is played on recordings that their makers gave away under CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/:
+
+**VSCO 2 Community Edition**, Versilian Studios, https://github.com/sgossner/VSCO-2-CE. Strings, harp, clarinet, bassoon and horn.
+
+**Versilian Community Sample Library**, https://github.com/sgossner/VCSL. The piano.
+
+**Karoryfer x bigcat cello**, Karoryfer Lecolds and bigcat instruments, https://github.com/sfzinstruments/karoryfer-bigcat.cello. The solo cello, played by Kamila Borowiak.
 
 ## Program parts
 

@@ -166,7 +166,13 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
     }
 }
 
-void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, uint8_t player, bool wait) {
+void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, uint8_t player, bool wait, int day) {
+    if (day >= 0) {                                             // history's borders of a day, for the page where a war is chosen
+        if (busy_.valid()) { if (!wait && busy_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return; busy_.get(), stale_ = false; }
+        if (day != day_) day_ = day, holders_ = world.ownersOn(day), world.setOwners(holders_), lines.clear();
+        return;
+    }
+    if (day_ >= 0) day_ = -1, version_ = -1, first_ = true, drawn_ = war.ground->home;           // back to the war: its own are worked out, and are others than these
     if (busy_.valid() && (wait || busy_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)) {
         Drawn d = busy_.get();
         if (holders_.empty()) holders_ = world.ownersOn(calendar::dayOf(1939, 9, 1));        // the map comes with these
@@ -193,7 +199,7 @@ void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, u
         d.owner = h.owner;
         return d;
     });
-    if (wait) follow(war, world, terrain, player, true);
+    if (wait) follow(war, world, terrain, player, true, day);
 }
 void Borders::forget() {
     stale_ = busy_.valid(), version_ = -1, first_ = true, lines.clear();

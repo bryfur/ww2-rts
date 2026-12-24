@@ -60,7 +60,7 @@ bool Labels::take(Rect r) {
     return true;
 }
 
-void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt) {
+void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w, float h, float dt, bool towns) {
     taken_.clear();
     const float step = std::min(1.0f, dt * 5), aspect = w / h;
     double ex, ey, ez;
@@ -112,7 +112,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             int grade = p.capital || p.rank <= 2 ? 3 : p.rank <= 6 ? 2 : p.rank <= 10 ? 1 : 0;
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : grade == 1 ? 14.0f : 13.0f) * scale;
             float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(p.name, st);
-            if (d < far && shown < 260) {
+            if (d < far && shown < 260 && towns) {
                 Rect box{sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, p.people >= 500000};
                 if (take(box)) want = 1, ++shown;
             }
@@ -133,7 +133,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
     while (great < end && (world_->places[great].capital || world_->places[great].rank == 0)) ++great;
     for (uint32_t i = 0; i < great; ++i) consider(i);
     // Towns beyond the chart, in the same letters.
-    auto towns = [&](bool first) {
+    auto distantTowns = [&](bool first) {
         const auto& all = globe_->map().towns;
         for (size_t i = 0; i < town_.size(); ++i) {
             const auto& t = all[i];
@@ -148,7 +148,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             const int grade = t.capital || t.rank <= 1 ? 3 : t.rank <= 4 ? 2 : 1;
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : 14.0f) * scale;
             const float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(name, st);
-            if (cam.dist < far && shown < 260 && take({sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, t.people >= 3000000})) want = 1, ++shown;
+            if (cam.dist < far && shown < 260 && towns && take({sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, t.people >= 3000000})) want = 1, ++shown;
             a += std::clamp(want - a, -step, step);
             if (a <= 0.01f) continue;
             const float b = a * std::clamp((facing - 0.12f) * 6, 0.0f, 1.0f);
@@ -157,7 +157,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             text.add(sx + r + 4 * scale, sy + st.size * 0.36f, name, st);
         }
     };
-    towns(true);
+    distantTowns(true);
 
     // Countries, from high up.
     float up = std::clamp(float((std::log10(cam.dist) - 5.75) / 0.2), 0.0f, 1.0f);
@@ -225,7 +225,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
     for (auto& c : fading_) country(c, true);                   // names the war has done away with
     if (chart) for (auto& f : far_) if (f.l.kind != map::Globe::Label::Sea) world(f);
     for (auto& f : far_) if (f.l.kind == map::Globe::Label::Sea) world(f);
-    towns(false);
+    distantTowns(false);
     std::erase_if(fading_, [](const Land& c) { return c.shown <= 0; });
 
     for (uint32_t i = great; i < end; ++i) consider(i);

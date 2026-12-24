@@ -5,6 +5,8 @@ click @menu:New_war
 click @choose:begin
 wait 3
 expect paper: Danzig
+try @read:away
+wait 0.3
 click @decide:no
 wait 0.5
 click @papers
@@ -24,15 +26,17 @@ wait 3
 key 4
 go
 until 200:00
-expect crisis danzig: The claim rests
+expect crisis danzig: The claim has been dropped
 no @crisis:force
 # And as history went: who declares war on whom, and why, stands under the clock.
 key Escape
 wait 0.3
-click @menu:Begin_anew
+click @menu:New_war
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 key Home
 wait 3
@@ -40,6 +44,6 @@ key 4
 clear
 go
 until 100:00
-expect war held: France declares war on Germany
+expect war held: France declares war on (us|Germany)
 meet @wire
 shot crisis3

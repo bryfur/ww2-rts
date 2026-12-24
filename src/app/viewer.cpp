@@ -7,17 +7,22 @@
 // crew=NAME (GermanBare): that man at each of its places crew_* and seat_*, in the movement the place names; on the ground those he stands on, not on the mount, as in the game.
 // bank (degrees to its left) and high (metres above the ground): an aircraft in a turn, to see it from below.
 // dx, dy (metres): where the middle of the circle lies, dx=-R: it starts where the camera looks.
+// east, north (metres): where it stands, counted from where the camera looks; count then stands or marches one behind the other, gap metres apart, files=2 in so many files side metres apart,
+// and stray=0.3: each so far out of line. A column in a street: 'GermanTruck/yaw=90/east=0/north=2/count=6/gap=9'. Of yaw, 0 is east and 90 north.
+// road=1: along the road nearest to where the camera looks instead (2: any street or track), `ahead` metres along it and `across` to its left, the column following its bends; its heading is printed, for the camera.
+// mix=4: every man another of the first so many variants (GermanRifle, GermanRifle.1 ...).
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
 #include "units/rides.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <sstream>
 
 namespace app {
 namespace {
-struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, cloth = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0, dx = 0, dy = 0; std::string lost; };
+struct Item { int model; int count = 1; float yaw = -2.4f, aim = 0, pitch = 0, stow = 0, recoil = 0, burnt = 0, dirt = 0, hatch = 0, fade = 0, roll = 0, drive = 0, phase = 0, scale = 1, cloth = 1, gap = 1.5f; int clip = -1, held = -1, crew = -1, tow = -1; double x = 0, y = 0; float steer = 0, nose = 0, lean = 0, circle = 0, bank = 0, high = 0, dx = 0, dy = 0; std::string lost; bool placed = false; int files = 1; float side = 1, stray = 0, ahead = 0, across = 0; int road = 0, mix = 1; };
 
 class Viewer : public Layer {
 public:
@@ -56,6 +61,15 @@ public:
                 else if (k == "dy") i.dy = f;
                 else if (k == "bank") i.bank = r;
                 else if (k == "high") i.high = f;
+                else if (k == "east") i.x = f, i.placed = true;
+                else if (k == "north") i.y = f, i.placed = true;
+                else if (k == "road") i.road = int(f), i.placed = true;
+                else if (k == "ahead") i.ahead = f;
+                else if (k == "across") i.across = f;
+                else if (k == "mix") i.mix = std::max(1, int(f));
+                else if (k == "files") i.files = std::max(1, int(f));
+                else if (k == "side") i.side = f;
+                else if (k == "stray") i.stray = f;
                 else if (k == "tow") i.tow = p.find(a);
                 else if (k == "phase") i.phase = f;
                 else if (k == "scale") i.scale = f;
@@ -89,17 +103,19 @@ public:
         };
         auto side = [&](const Item& i) { return reach(i) * std::ceil(std::sqrt(float(i.count))); };
         float area = 0, x = 0, y = 0, deep = 0;
-        for (auto& i : items_) area += side(i) * side(i);
+        std::stable_partition(items_.begin(), items_.end(), [](auto& i) { return !i.placed; });
+        const size_t free_ = size_t(std::count_if(items_.begin(), items_.end(), [](auto& i) { return !i.placed; }));
+        for (size_t k = 0; k < free_; ++k) area += side(items_[k]) * side(items_[k]);
         const float wide = std::max(std::sqrt(area * 2), 1.0f);
         size_t row = 0;
         auto close = [&](size_t end) { for (; row < end; ++row) items_[row].x -= x / 2, items_[row].y -= deep / 2; y -= deep, x = deep = 0; };
-        for (size_t k = 0; k < items_.size(); ++k) {
+        for (size_t k = 0; k < free_; ++k) {
             const float s = side(items_[k]);
             if (x > 0 && x + s > wide * 1.05f) close(k);
             items_[k].x = x + s / 2, items_[k].y = y, x += s, deep = std::max(deep, s);
         }
-        close(items_.size());
-        for (auto& i : items_) i.y -= y / 2;
+        close(free_);
+        for (size_t k = 0; k < free_; ++k) items_[k].y -= y / 2;
     }
     void update(View& v, Game&) override {
         const render::Pack& p = v.models.pack();
@@ -112,16 +128,28 @@ public:
             const float step = std::max(f[3] - f[0], f[4] - f[1]) * i.scale + i.gap;
             const int n = int(std::ceil(std::sqrt(float(i.count))));
             for (int k = 0; k < i.count; ++k) {
-                const double x = x_ + i.x + (k % n - (n - 1) * 0.5) * step, y = y_ + i.y + (k / n - (n - 1) * 0.5) * step;
+                double x = x_ + i.x + (k % n - (n - 1) * 0.5) * step, y = y_ + i.y + (k / n - (n - 1) * 0.5) * step;
+                float turn = 0, yaw = i.yaw;
+                if (i.placed) {
+                    auto chance = [&](int q) { uint32_t h = uint32_t(k * 7 + q) * 0x9e3779b1u ^ uint32_t(i.model) * 0x85ebca6bu; h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 13; return float(h & 0xffff) / 32768 - 1; };
+                    const float back = -float(k / i.files) * (i.files > 1 || i.gap != 1.5f ? i.gap : step) + chance(1) * i.stray, out = (float(k % i.files) - float(i.files - 1) * 0.5f) * i.side + chance(2) * i.stray;
+                    if (i.road) {
+                        double rx, ry;
+                        float to;
+                        if (!along(v, i.road, i.ahead + back, rx, ry, to)) continue;
+                        yaw = to + turn_(i), x = rx - (i.across + out) * std::sin(to), y = ry + (i.across + out) * std::cos(to), turn = chance(3) * std::min(i.stray, 1.0f) * 0.15f;
+                    } else x = x_ + i.x + back * std::cos(i.yaw) - out * std::sin(i.yaw), y = y_ + i.y + back * std::sin(i.yaw) + out * std::cos(i.yaw), turn = chance(3) * std::min(i.stray, 1.0f) * 0.15f;
+                }
                 render::Models::Instance o{};
                 o.at = {float(x - ex), float(y - ey), groundOf(v, i, x, y) - float(ez)};
                 if (i.high > 0) o.at.z += i.high;
                 if (i.bank != 0) o.up = units::leanOf(-std::sin(i.yaw) * std::sin(i.bank), std::cos(i.yaw) * std::sin(i.bank));       // to its left
-                o.yaw = i.yaw, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
+                o.yaw = yaw + turn, o.scale = i.scale, o.tint = o.paint = 0x00808080, o.model = uint32_t(i.model);
                 o.paint = uint32_t(std::clamp(i.cloth * 128, 0.0f, 255.0f)) * 0x010101u;
                 o.roll = i.roll + i.drive * float(std::fmod(v.time, 600));
                 o.aim = int16_t(std::clamp(i.aim / 3.14159265f, -1.0f, 1.0f) * 32767), o.pitch = int16_t(std::clamp(i.pitch / 3.14159265f, -1.0f, 1.0f) * 32767);
                 o.recoil = uint8_t(i.recoil * 255), o.stow = uint8_t(i.stow * 255), o.burnt = uint8_t(i.burnt * 255), o.use = uint8_t(uint8_t(i.dirt * 15) | uint8_t(i.hatch * 15) << 4);
+                if (i.mix > 1 && k % i.mix) if (const int other = p.find(std::string(p.text(p.models[size_t(i.model)].name)) + "." + std::to_string(k % i.mix)); other >= 0) o.model = uint32_t(other);
                 if (p.models[o.model].skeleton == 0xffff) o.pose = render::Models::rides(i.steer, i.nose, i.lean, 0);
                 if (i.clip >= 0) {
                     const auto& c = p.clips[size_t(i.clip)];
@@ -141,6 +169,67 @@ public:
         }
     }
 private:
+    static float turn_(const Item& i) { return i.yaw == -2.4f ? 0 : i.yaw; }        // on a road yaw counts from its direction
+    // The road, put together from its pieces in both directions from the place nearest to where the camera looks; `s` metres along it.
+    bool along(View& v, int which, float s, double& x, double& y, float& heading) {
+        auto& way = ways_[which];
+        if (way.empty()) {
+            const auto all = v.world.roads(x_ - 3000, y_ - 3000, x_ + 3000, y_ + 3000, which > 1 ? map::RoadClass::Track : map::RoadClass::Secondary);
+            using P = std::pair<double, double>;
+            std::vector<std::vector<P>> lines;
+            for (auto& l : all) { std::vector<P> q; for (size_t k = 0; k < l.size(); ++k) q.push_back({l.xy[2 * k], l.xy[2 * k + 1]}); if (q.size() > 1) lines.push_back(std::move(q)); }
+            double best = 1e18;
+            size_t first = 0, at = 0;
+            for (size_t i = 0; i < lines.size(); ++i) for (size_t k = 0; k + 1 < lines[i].size(); ++k) if (const double d = std::hypot((lines[i][k].first + lines[i][k + 1].first) / 2 - x_, (lines[i][k].second + lines[i][k + 1].second) / 2 - y_); d < best) best = d, first = i, at = k;
+            if (lines.empty()) { fprintf(stderr, "--view: no road there\n"); return false; }
+            std::vector<bool> used(lines.size());
+            way = lines[first], used[first] = true;
+            const P middle = way[at];
+            for (int side = 0; side < 2; ++side) {
+                for (int n = 0; n < 60; ++n) {
+                    const P end = way.back(), before = way[way.size() - 2];
+                    const double hx = end.first - before.first, hy = end.second - before.second, h = std::max(0.01, std::hypot(hx, hy));
+                    double straight = 0.3;
+                    int next = -1;
+                    bool back = false;
+                    for (size_t i = 0; i < lines.size(); ++i) if (!used[i]) for (const bool b : {false, true}) {
+                        const auto& l = lines[i];
+                        const P a = b ? l.back() : l[0], c = b ? l[l.size() - 2] : l[1];
+                        if (std::hypot(a.first - end.first, a.second - end.second) > 2) continue;
+                        const double gx = c.first - a.first, gy = c.second - a.second, g = std::max(0.01, std::hypot(gx, gy));
+                        if (const double dot = (gx * hx + gy * hy) / g / h; dot > straight) straight = dot, next = int(i), back = b;
+                    }
+                    if (next < 0) break;
+                    used[size_t(next)] = true;
+                    auto l = lines[size_t(next)];
+                    if (back) std::reverse(l.begin(), l.end());
+                    way.insert(way.end(), l.begin() + 1, l.end());
+                }
+                std::reverse(way.begin(), way.end());
+            }
+            zero_[which] = 0;
+            double gone = 0;
+            for (size_t k = 0; k + 1 < way.size(); gone += std::hypot(way[k + 1].first - way[k].first, way[k + 1].second - way[k].second), ++k) if (way[k] == middle) zero_[which] = gone;
+        }
+        double left = zero_[which] + double(s);
+        for (size_t k = 0; k + 1 < way.size(); ++k) {
+            const double dx = way[k + 1].first - way[k].first, dy = way[k + 1].second - way[k].second, l = std::hypot(dx, dy);
+            if (left > l && k + 2 < way.size()) { left -= l; continue; }
+            if (left < 0 || l < 1e-6) return false;
+            x = way[k].first + dx * left / l, y = way[k].second + dy * left / l, heading = float(std::atan2(dy, dx));
+            if (!said_[which] && s == 0) {
+                said_[which] = true;
+                double lon, lat;
+                map::unproject(x, y, lon, lat);
+                printf("the road is at %.5f:%.5f and runs towards %.0f as a camera counts\n", lon, lat, 90 - double(heading) * 57.29578);
+            }
+            return left <= l;
+        }
+        return false;
+    }
+    std::vector<std::pair<double, double>> ways_[3];
+    double zero_[3] = {};
+    bool said_[3] = {};
     // The men at a gun: where it stands and points now, each in the movement his place names; without one he stands and looks on.
     void serve(View& v, const Item& i, const render::Models::Instance& gun) {
         const render::Pack& p = v.models.pack();

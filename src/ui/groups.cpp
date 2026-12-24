@@ -65,8 +65,8 @@ void Ui::bandOpen(app::Game& g, int to) {
         all = bandOf(g);
         const bool any = !all.empty();
         if (std::none_of(all.begin(), all.end(), [&](int i) { return c.movable(c.units[size_t(i)]); })) all.clear();
-        if (any && all.empty()) { refusal_ = "Works and frontier troops stay in their district", refusedAt_ = -1; return; }
-        if (all.empty()) { refusal_ = "Choose divisions or corps; an army is one already", refusedAt_ = -1; return; }
+        if (any && all.empty()) { refusal_ = "Fortress and frontier troops stay in their district", refusedAt_ = -1; return; }
+        if (all.empty()) { refusal_ = "Select divisions or corps, not a whole army", refusedAt_ = -1; return; }
     }
     tool_ = Tool::None;
     // It lies there as long as somebody is left of those it is about.
@@ -103,7 +103,7 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
         const int h = band_.hand[0] - kStaff;
         int n = 0, later = 0;                                   // later: whom the general staff has sent to it, or whose staff is no more
         for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; c.movable(u)) ++n, later += u.hq == h && c.homeOf(u) != u.origin;
-        out.push_back("Its " + plural(n, "division") + (n == 1 ? " goes back to the staff it came from" : " go back to the staffs they came from") + (later ? ", or to the nearest army" : "") + ". " + (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared ? "What you have told it is over." : n == 1 ? "It takes the orders that one has now." : "They take the orders those have now."));
+        out.push_back("Its " + plural(n, "division") + (n == 1 ? " returns to the army it came from" : " return to the armies they came from") + (later ? ", or to the nearest army" : "") + ". " + (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared ? "Your orders to it end." : n == 1 ? "It comes under that army's current orders." : "They come under those armies' current orders."));
         return out;
     }
     if (band_.to == Band::Home) {
@@ -114,25 +114,25 @@ std::vector<std::string> Ui::bandWords(const app::Game& g) const {
         for (int i : r.divisions) name(c.homeOf(c.units[size_t(i)]));
         for (int h : r.corps) if (c.hqs[size_t(h)].was >= 0) name(c.hqs[size_t(h)].was);
         const size_t go = r.divisions.size() + r.whole.size();
-        out.push_back((go < band_.all.size() ? plural(int(go), "division") + (go == 1 ? " goes back to " : " go back to ") : std::string("Back to ")) + (who.empty() ? "the general staff" : more ? list(who) + say(" and %zu more", more) : list(who)) + ", under the orders those have now.");
+        out.push_back((go < band_.all.size() ? plural(int(go), "division") + (go == 1 ? " returns to " : " return to ") : std::string("Back to ")) + (who.empty() ? "the General Staff" : more ? list(who) + say(" and %zu more", more) : list(who)) + ", under their current orders.");
         return out;
     }
     const auto r = c.considerGroup(band_.all, band_.to);
-    if (!r) { out.push_back(r.answer == Answer::Fortress ? "Works and frontier troops stay in their district." : "They are there already."); return out; }
+    if (!r) { out.push_back(r.answer == Answer::Fortress ? "Fortress and frontier troops stay in their district." : "They belong to it already."); return out; }
     std::vector<std::string> whole, part;
     int guns = 0;
     for (int h : r.corps) whole.push_back(bare(c.hqs[size_t(h)].name));
     for (auto& k : r.left) if (k.guns && c.hqs[size_t(k.hq)].level == 1) guns += k.guns, part.push_back(bare(c.hqs[size_t(k.hq)].name));
     std::string s;
-    if (!whole.empty()) s = list(whole) + (whole.size() == 1 ? " comes whole" : " come whole") + (r.brings ? std::string(", with ") + (whole.size() == 1 ? "its " : "their ") + plural(r.brings, "battalion") + " of guns, tanks or engineers" : "") + ".";
-    if (guns) s += (s.empty() ? "" : " ") + (part.size() > 2 ? say("%zu corps keep their ", part.size()) : list(part) + (part.size() == 1 ? " keeps its " : " keep their ")) + (r.brings ? std::to_string(guns) : plural(guns, "battalion") + " of guns, tanks or engineers") + ".";
+    if (!whole.empty()) s = list(whole) + (whole.size() == 1 ? " joins as a whole" : " join as a whole") + (r.brings ? std::string(", with ") + (whole.size() == 1 ? "its " : "their ") + plural(r.brings, "battalion") + " of artillery, tanks or engineers" : "") + ".";
+    if (guns) s += (s.empty() ? "" : " ") + (part.size() > 2 ? say("%zu corps keep their ", part.size()) : list(part) + (part.size() == 1 ? " keeps its " : " keep their ")) + (r.brings ? std::to_string(guns) : plural(guns, "battalion") + " of artillery, tanks or engineers") + ".";
     if (!s.empty()) out.push_back(s);
     if (band_.to < 0) out.push_back("Its staff is new: for five days its orders take twice as long.");
     else if (const Hq& q = c.hqs[size_t(band_.to)]; c.striking(q) && q.phase != Hq::Signed) {
         const bool still = q.phase == Hq::Halted || q.phase == Hq::Stands;
-        out.push_back(q.running.against ? std::string("They come to the front it holds. ") + (still ? "Its attack stands still." : "Its attack goes on with those who are off already.") : still ? "They come to where it stands, and go with it when it goes on." : "They go after it, as part of its attack.");
+        out.push_back(q.running.against ? std::string("They join the front it holds. ") + (still ? "Its attack is at a halt." : "Its attack continues with the divisions already on their way.") : still ? "They join it where it stands, and move with it when it continues." : "They follow it as part of its attack.");
     }
-    else if (c.war(g.nation) && r.far > 55) out.push_back("Whoever is far from it goes there by rail where he can.");
+    else if (c.war(g.nation) && r.far > 55) out.push_back("Divisions far from it travel by rail where they can.");
     else if (std::any_of(band_.all.begin(), band_.all.end(), [&](int i) { return c.cadre(c.units[size_t(i)]) && c.units[size_t(i)].home; }) && !c.painted(c.hqs[size_t(band_.to)])) out.push_back("They stay in their garrisons until it has a front.");
     return out;
 }
@@ -147,15 +147,15 @@ bool Ui::bandSign(app::Game& g) {
     int go = -1;
     if (band_.to == Band::Dissolve) {
         const int h = band_.hand[0] - kStaff;
-        said = c.hqs[size_t(h)].name + " is dissolved.";
+        said = c.hqs[size_t(h)].name + " has been dissolved.";
         c.dissolve(h), g.formations.clear();
     } else if (band_.to == Band::Home) {
         const int n = c.sendBack(band_.all);
-        said = plural(n, "division") + (n == 1 ? " is" : " are") + " back with " + (n == 1 ? "its" : "their") + " old staff" + (n == 1 ? "." : "s.");
+        said = plural(n, "division") + (n == 1 ? " is" : " are") + " back with " + (n == 1 ? "its old army." : "their old armies.");
     } else if (band_.to < 0) {
         go = c.found(band_.all, band_.names[size_t(band_.name) % band_.names.size()]);
         if (go < 0) return true;
-        said = c.hqs[size_t(go)].name + " is formed of " + plural(int(under(g, go).size()), "division") + ".";
+        said = c.hqs[size_t(go)].name + " has been formed with " + plural(int(under(g, go).size()), "division") + ".";
     } else {
         const int n = c.join(band_.all, go = band_.to);
         said = plural(n, "division") + (n == 1 ? " joins " : " join ") + c.hqs[size_t(go)].name + ".";
@@ -183,13 +183,13 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
         const auto r = c.considerGroup(band_.all, band_.to);
         for (auto& k : r.left) if (c.ends(k.hq) == k.hq) {
             const Hq& q = c.hqs[size_t(k.hq)];
-            rows.push_back({bare(q.name) + " keeps", k.has ? plural(k.has, "division") : q.held || q.prepared ? "nobody; its order ends" : "nobody"});
+            rows.push_back({bare(q.name) + " keeps", k.has ? plural(k.has, "division") : q.held || q.prepared ? "none, and its order ends" : "none"});
         }
-        if (rows.size() > 4) { const size_t more = rows.size() - 3; rows.resize(3), rows.push_back({"And", say("%zu more armies give some up", more)}); }
+        if (rows.size() > 4) { const size_t more = rows.size() - 3; rows.resize(3), rows.push_back({"And", say("%zu more armies give up divisions", more)}); }
         for (int h : r.corps) if (rows.size() < 5 && (c.hqs[size_t(h)].held || c.hqs[size_t(h)].prepared)) rows.push_back({"The order of " + bare(c.hqs[size_t(h)].name), "ends"});
-        if (r.lined) rows.push_back({"In a front you hold", r.lined == 1 ? "1 leaves its place" : say("%d leave their places", r.lined)});
-        if (r.goes) rows.push_back({"Off with an attack", r.goes == 1 ? "1 leaves it" : say("%d leave it", r.goes)});
-        if (!r.stay.empty()) rows.push_back({"Stay behind", say("%zu, works and frontier troops", r.stay.size())});
+        if (r.lined) rows.push_back({"From a front you hold", r.lined == 1 ? "1 division leaves" : say("%d divisions leave", r.lined)});
+        if (r.goes) rows.push_back({"From an attack", r.goes == 1 ? "1 division leaves" : say("%d divisions leave", r.goes)});
+        if (!r.stay.empty()) rows.push_back({"Stay behind", say("%zu fortress and frontier units", r.stay.size())});
         if (r.apart > 100) rows.push_back({"From end to end", say("%d km", (r.apart + 5) / 10 * 10)});
     }
     const size_t choices = dissolve ? 0 : 1 + band_.near.size() + band_.back;
@@ -200,8 +200,7 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
     std::string title = dissolve ? "Dissolve " + bare(c.hqs[size_t(band_.hand[0] - kStaff)].name) : plural(int(std::count_if(band_.all.begin(), band_.all.end(), [&](int i) { return c.movable(c.units[size_t(i)]); })), "division") + ": whose?";
-    while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) > r - x) chop(title);
-    p.type(x, slip_.y0 + 26 * s, title, 16);
+    p.title(x, slip_.y0 + 27 * s, title, 23, kInk, r - x);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 40 * s;
     auto choice = [&](int to, const std::string& text, const std::string& small, const std::string& name, uint32_t ink, float room = 0) {
@@ -220,9 +219,9 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
         choice(Band::New, name, "", "group:new", kBlue, 46 * s);
         const Rect other{r - 44 * s, y - 23 * s, r, y - 4 * s};    // on that line, over it
         button(p, other, "other", 0, false, [this] { ++band_.name, band_.to = Band::New, sound::play(sound::Cue::Typewriter); }, kFaint, "group:name");
-        if (over(other)) hint_ = "Another name for the new army";
+        if (over(other)) hint_ = "Choose another name for the new army";
         for (int k : band_.near) choice(k, "To " + bare(c.hqs[size_t(k)].name), plural(int(std::ranges::count_if(under(g, k), [&](int i) { return c.movable(c.units[size_t(i)]); })), "division"), "group:to:" + c.hqs[size_t(k)].name, c.hqs[size_t(k)].own ? hue(c.hqs[size_t(k)]) : kInk);
-        if (band_.back) choice(Band::Home, "Back to the old staff", "", "group:back", kInk);
+        if (band_.back) choice(Band::Home, "Back to the old armies", "", "group:back", kInk);
         y += 8 * s;
     }
     y += 12 * s;
@@ -234,9 +233,9 @@ void Ui::bandSheet(Paint& p, app::Game& g) {
     const Rect ok{x, y, x + 160 * s, y + 28 * s};
     const uint32_t ink = can ? kRed : alpha(kFaint, 0.4f);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, dissolve ? "Dissolve" : band_.to == Band::Home ? "Send back" : band_.to < 0 ? "Form it" : "Put under it", 16, ink, Centre);
+    stamp(p, ok, dissolve ? "Dissolve" : band_.to == Band::Home ? "Send back" : band_.to < 0 ? "Form it" : "Add to it", ink);
     if (can) hots_.push_back({ok, [this, &g] { bandSign(g); }, {}, "button:Group"});
-    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { bandClose(g), sound::play(sound::Cue::Slide); }, kBlue, "button:Drop");
+    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { bandClose(g), sound::play(sound::Cue::Slide); }, kBlue, "button:Cancel");
 }
 
 // ---- On the map --------------------------------------------------------------------------------------------------------

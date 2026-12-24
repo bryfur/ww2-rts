@@ -1,6 +1,8 @@
 # start: --front
 # From one start to the other and back, twice, with the clock running in between: what works on threads has to let go of the war before. ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:begin
 wait 1
@@ -13,18 +15,20 @@ go
 until 400:00 later
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:begin
 wait 0.5
+try @read:away
+wait 0.3
 click @decide:yes
 wait 0.2
 go
 until 10:00 later
 key Escape
 wait 0.1
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.1
 click @menu:Before_the_war
 click @choose:begin
@@ -40,11 +44,13 @@ wait 1
 shot twice1
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:begin
 wait 0.5
+try @read:away
+wait 0.3
 click @decide:yes
 wait 0.3
 click @holds

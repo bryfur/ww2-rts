@@ -36,7 +36,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "account") { Account a; int due = 0; if (w >> a.open >> a.end >> a.foes >> a.paper >> a.from >> a.until >> a.before.dead >> a.before.prisoners >> a.before.tanks >> a.before.planes >> due && a.end >= 0 && a.end <= Account::Won) { account_ = a, accountDue_ = due && !a.open && a.end; if (accountDue_ && g.war) account_.close(Account::cost(g.war->nations[g.nation])); } }
             if (what == "closed") { Account::Closed a; if (w >> a.end >> a.from >> a.until >> a.foes >> a.lost.dead >> a.lost.prisoners >> a.lost.tanks >> a.lost.planes && a.end > Account::None && a.end <= Account::Won) account_.closed = a, accountDue_ = true; }
             if (what == "pencil" || what == "painted") readPencil(w, what == "painted");
-            if (what == "poland") { w >> reached_ >> fell_ >> endShown_; }
+            if (what == "poland") { int day = 0; w >> day >> day >> endShown_; }
             if (what == "west") w >> westFrom_;
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "tostaffs") toStaffs_ = true;
@@ -50,11 +50,11 @@ void Ui::take(app::Game& g, const app::Opening& o) {
         }
     }
     provePencils(g);
-    begun_ = true, menu_ = NoPage, saidSaved_.clear(), arrived_ = g.battles;
+    begun_ = true, menu_ = NoPage, g.stage.on = false, saidSaved_.clear(), arrived_ = g.battles;
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland " << reached_ << ' ' << fell_ << ' ' << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland -1 -1 " << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
     if (const Account::Closed& a = account_.closed; a.end && (accountDue_ || (end_ && over_all_))) o << "\nclosed " << a.end << ' ' << a.from << ' ' << a.until << ' ' << a.foes << ' ' << a.lost.dead << ' ' << a.lost.prisoners << ' ' << a.lost.tanks << ' ' << a.lost.planes;
     o << "\n";
     savePencils(o);
@@ -77,7 +77,7 @@ void Ui::save(app::Game& g, savefile::File& f) {
 }
 std::string Ui::summary(const app::Game& g) const {
     const int m = int(g.minutes());
-    std::string s = dateOf(m / 1440) + say(", %02d:%02d", m / 60 % 24, m % 60);
+    std::string s = (g.war ? g.war->nations[g.nation].name + ", " : "") + dateOf(m / 1440) + say(", %02d:%02d", m / 60 % 24, m % 60);
     const News* best = nullptr;                                 // what one remembers of these days
     for (auto& n : news_) if (n.hour > int(g.minutes() / 60) - 60 && (!best || n.weight >= best->weight)) best = &n;
     if (g.now()) return s + ", at " + g.place;
@@ -95,12 +95,26 @@ bool Ui::autosave(app::Game& g, const std::string& name) {
 // Before a war is left behind, for another or for good. If it cannot be saved he is told so once, on the menu; who then asks again means it.
 void Ui::toStarts(app::Game& g) {
     double x, y;
-    map::project(15, 52.5, x, y);
-    leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_, menu_ = Starts, g.lookAt(x, y, 5.2e6);
+    map::project(22, 52, x, y);                                  // Lisbon to Moscow between the list and the sheet
+    if (begun_) leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_;
+    menu_ = Starts, g.stage.on = false, g.flyTo(x, y, 5.6e6, moves_ ? 1.5 : 0.01);
+}
+// And back: to the title, or to the war one had not left yet.
+void Ui::fromStarts(app::Game& g) {
+    if (begun_) menu_ = Menu, g.lookAt(leftX_, leftY_, leftDist_);
+    else menu_ = Menu, stage(g), g.flyHome(moves_ ? 1.3 : 0.01);
+}
+void Ui::saveNow(app::Game& g) {
+    std::string error;
+    long long name = std::time(nullptr);
+    while (std::filesystem::exists(g.folder() + say("/war-%lld.war", name))) ++name;             // never over an older one
+    const bool ok = g.save(say("war-%lld", name), summary(g), error);
+    saidSaved_ = ok ? "saved" : error, saved_.clear(), savesTop_ = 0;
+    if (ok) sound::play(sound::Cue::Stamp);
 }
 bool Ui::parting(app::Game& g) {
     if (autosave(g, "auto-left") || warned_) return warned_ = false, true;
-    warned_ = true, menu_ = Menu, saidSaved_ = refusal_ + ". Whoever goes on now loses this war.", g.paused = true;
+    warned_ = true, menu_ = Menu, saidSaved_ = refusal_ + ". If you continue, this war is lost.", g.paused = true;
     return false;
 }
 bool Ui::leave(app::Game& g) {
@@ -124,6 +138,7 @@ void Ui::readSettings(app::Game& g) {
     for (double v_; in >> what >> v_;) {
         const float v = float(v_);
         if (what == "master") sound::master(v);
+        if (what == "music") sound::music(v > 0);
         for (int i = 0; i < int(sound::Bus::Count); ++i) if (what == say("volume%d", i)) sound::volume(sound::Bus(i), v);
         if (what == "moves" && !g.trace) moves_ = v > 0;
         if (what == "armieswait" && !g.trace) waitOn_ = v > 0;
@@ -155,7 +170,7 @@ void Ui::writeSettings(const app::Game& g) const {
 }
 
 std::string the(const std::string& name) { return name.starts_with("United ") || name.starts_with("Soviet ") || name == "Netherlands" ? "the " + name : name; }
-// ---- The menu over a war; the front page is choose.cpp ---------------------------------------------------------------------------------
+// ---- The pages of the menu; the menu itself is title.cpp ---------------------------------------------------------------------------------
 bool Ui::menuKey(int k, app::Game& g) {
     if (menu_ == KeyPage && asks_ >= 0) {                       // whichever it is; Escape leaves it as it was
         if (k != SDLK_ESCAPE && !app::Keys::free(SDL_Keycode(k))) return true;
@@ -166,73 +181,14 @@ bool Ui::menuKey(int k, app::Game& g) {
     if (k == SDLK_ESCAPE) {
         if (menu_ == Settings || menu_ == KeyPage) writeSettings(g);
         if (menu_ == KeyPage) menu_ = Settings;
+        else if (menu_ == Starts) fromStarts(g);
         else if (menu_ != Menu) menu_ = Menu;
         else if (begun_) menu_ = NoPage;
     }
-    if (fronts() && chooseKey(k, g)) return true;
+    if (menu_ == Menu && waysKey(k, g)) return true;
+    if (menu_ == Starts && chooseKey(k, g)) return true;
     if (k == SDLK_Q && (menu_ == Menu || fronts())) leave(g);
     return k != SDLK_F11 && k != SDLK_F1;
-}
-void Ui::menuSheet(Paint& p, app::Game& g) {
-    const bool menu = menu_ == Menu;
-    const float s = p.s, l = std::max(1.0f, s), room = p.v.h - 32 * s;
-    const float w = (menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 460) * s;
-    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (12 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : 380) * s);
-    const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
-    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
-    const Laid laid = lay(p, 14);
-    p.sheet({x0, y0, x0 + w, y0 + h}, 14);
-    const float x = x0 + 36 * s, e = x0 + w - 36 * s;
-    float y = y0 + 56 * s;
-    static const char* const titles[] = {"", "", "Saved wars", "Settings", "Sources and licences", "Keys", "Begin a war"};
-    p.type(x, y, menu ? g.war && !g.war->war(g.nation) ? "The clock stands still" : "The war stands still" : titles[menu_], 24);
-    if (menu) p.sign(x, y + 21 * s, dateOf(int(g.minutes()) / 1440), 14, kFaint);
-    y += (menu ? 34 : 22) * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 14 * s;
-    if (!saidSaved_.empty() && saidSaved_ != "saved" && menu_ != Settings) {
-        std::string t = saidSaved_;
-        while (t.size() > 4 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x - (menu ? 0 : 120) * s) chop(t);
-        p.sign(x, y0 + h - (menu ? 12 : 30) * s, t, 12.5f, kRed);
-    }
-    const Rect body{x, y, e, y0 + h - 60 * s};
-    if (menu_ == Saves) savesPage(p, g, body);
-    if (menu_ == Settings) settingsPage(p, g, body);
-    if (menu_ == Credits) creditsPage(p, body);
-    if (menu_ == KeyPage) keysPage(p, g, body);
-    if (!menu) {
-        button(p, {e - 110 * s, y0 + h - 46 * s, e, y0 + h - 20 * s}, "Back", 0, false, [this, &g] { if (menu_ == Settings || menu_ == KeyPage) writeSettings(g); menu_ = menu_ == KeyPage ? Settings : Menu, asks_ = -1, g.asksKey = false; }, kBlue);
-        return;
-    }
-    auto item = [&](const char* word, const std::string& small, std::function<void()> click, uint32_t ink = kInk) {
-        const Rect r{x - 10 * s, y, e + 10 * s, y + 40 * s};
-        const bool live = bool(click);
-        if (live && r.has(mx_, my_)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
-        p.type(x, y + 27 * s, word, 18, live ? ink : alpha(kFaint, 0.5f));
-        std::string t = small;
-        while (t.size() > 4 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x - 150 * s) chop(t);
-        p.sign(e, y + 26 * s, t, 12.5f, kFaint, Right);
-        hots_.push_back({r, std::move(click), {}, std::string("menu:") + word});
-        y += 42 * s;
-    };
-    if (saved_.empty() && savesTop_ == 0) saved_ = g.saved(), savesTop_ = 1;                // looked up once, when the page opens
-    item("Carry on", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }, kBlue);
-    item("Begin anew", "", [this, &g] { toStarts(g); });
-    item("Save", saidSaved_ == "saved" ? saidSaved_ : "", g.folder().empty() ? std::function<void()>{} : [this, &g] {
-        std::string error;
-        long long name = std::time(nullptr);
-        while (std::filesystem::exists(g.folder() + say("/war-%lld.war", name))) ++name;             // never over an older one
-        const bool ok = g.save(say("war-%lld", name), summary(g), error);
-        saidSaved_ = ok ? "saved" : error, saved_.clear(), savesTop_ = 0;
-        if (ok) sound::play(sound::Cue::Stamp);
-    });
-    item("Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; });
-    item("Settings", "", [this] { menu_ = Settings; });
-    item("Leave", "", [this, &g] { leave(g); }, kRed);
-    const char* word = "Sources and licences";                  // out of the way, but always there
-    const float wide = p.t.width(word, {12 * s, 0, 0, 0.012f, Text::Sign});
-    const Rect r{e - wide - 4 * s, y0 + h - 25 * s, e + 4 * s, y0 + h - 7 * s};
-    p.sign(e, y0 + h - 12 * s, word, 12, r.has(mx_, my_) ? kBlue : kFaint, Right);
-    hots_.push_back({r, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
 }
 // Headings, paragraphs and lists are all it knows of the file's marks.
 void Ui::creditsPage(Paint& p, Rect r) {
@@ -244,7 +200,7 @@ void Ui::creditsPage(Paint& p, Rect r) {
         for (int i = 0; i < 4 && !in.is_open(); ++i, at /= "..") for (const char* name : {"data/CREDITS.md", "ww2/CREDITS.md", "CREDITS.md"}) if (!in.is_open()) in.open(at / name);
         for (std::string line; std::getline(in, line);) credits_.push_back(line);
         if (!credits_.empty() && credits_[0].starts_with("# ")) credits_.erase(credits_.begin());
-        if (credits_.empty()) credits_.push_back("The file data/CREDITS.md is missing.");
+        if (credits_.empty()) credits_.push_back("The credits are missing: data/CREDITS.md was not found.");
     }
     struct Row { std::string text; bool head, bold; };
     std::vector<Row> rows;
@@ -252,45 +208,54 @@ void Ui::creditsPage(Paint& p, Rect r) {
         const bool head = line.starts_with("#"), bold = line.starts_with("**");
         if (head) line.erase(0, line.find_first_not_of("# "));
         for (const char* mark : {"**", "`"}) for (size_t i; (i = line.find(mark)) != std::string::npos;) line.erase(i, std::char_traits<char>::length(mark));
-        for (auto& q : p.wrap(line, head ? 16.0f : 12.5f, r.x1 - r.x0 - 14 * s)) rows.push_back({q, head, bold});
+        for (auto& q : p.lines(line, head ? 19.0f : 13.5f, r.x1 - r.x0 - 14 * s)) rows.push_back({q, head, bold});
     }
     const int room = std::max(1, int((r.y1 - r.y0) / step));
     creditsTop_ = std::clamp(creditsTop_, 0, std::max(0, int(rows.size()) - room));
     hots_.push_back({{r.x0 - 30 * s, r.y0 - 60 * s, r.x1 + 30 * s, r.y1}, {}, [this](int d) { creditsTop_ -= d * 3; }, "credits"});
     float y = r.y0 + 12 * s;
     for (int i = creditsTop_; i < std::min(int(rows.size()), creditsTop_ + room); ++i, y += step)
-        if (rows[size_t(i)].head) p.type(r.x0, y, rows[size_t(i)].text, 16); else p.sign(r.x0, y, rows[size_t(i)].text, 13.5f, kInk);
+        if (rows[size_t(i)].head) p.title(r.x0, y, rows[size_t(i)].text, 20); else p.sign(r.x0, y, rows[size_t(i)].text, 13.5f, kInk);
     if (int(rows.size()) > room) {
         const float h = r.y1 - r.y0, k = h / float(rows.size());
         p.t.box(r.x1 + 4 * s, r.y0 + k * float(creditsTop_), r.x1 + 6 * s, r.y0 + k * float(creditsTop_ + room), alpha(kInk, 0.35f));
     }
 }
 void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
-    const float s = p.s, l = std::max(1.0f, s);
-    const int room = int((r.y1 - r.y0) / (40 * s));
+    const float s = p.s, l = std::max(1.0f, s), step = kSaved * s;
+    const int room = std::max(1, int((r.y1 - r.y0) / step + 0.01f));
     savesTop_ = std::clamp(savesTop_, 1, std::max(1, int(saved_.size()) - room + 1));
     hots_.push_back({{r.x0 - 20 * s, r.y0, r.x1 + 20 * s, r.y1}, {}, [this](int d) { savesTop_ -= d; }});
     float y = r.y0;
     for (int i = savesTop_ - 1; i < std::min(int(saved_.size()), savesTop_ - 1 + room); ++i) {
         const auto& f = saved_[size_t(i)];
-        const Rect row{r.x0 - 8 * s, y, r.x1 + 8 * s, y + 39 * s};
-        if (row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
-        std::string t = f.line;
-        while (t.size() > 4 && p.t.width(t, {13.5f * s, 0, 0, 0, Text::Typewriter}) > r.x1 - r.x0) chop(t);
-        p.type(r.x0, y + 17 * s, t, 13.5f);
+        const Rect row{r.x0 - 14 * s, y, r.x1 + 14 * s, y + step - l};
+        const bool near = over(row);
+        if (near) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.08f)), p.t.box(row.x0, row.y0, row.x0 + 3.5f * s, row.y1, kTicket);
+        // "France, 1 September 1939, 04:45, what one remembers of it": whose war it is stands at its head.
+        std::string t = f.line, who = t.substr(0, t.find(", ")), day;
+        if (Paint::known(who)) t.erase(0, std::min(t.size(), who.size() + 2)); else who.clear();
+        for (int k = 0; k < 2; ++k) { const size_t e = std::min(t.find(", "), t.size()); day += (k ? ", " : "") + t.substr(0, e), t.erase(0, std::min(t.size(), e + 2)); }
+        const float tx = r.x0 + 52 * s;
+        if (!who.empty()) p.emblem(r.x0 + 19 * s, y + step / 2, 19 * s, who);
         const std::time_t when = std::time_t(f.written);
         std::tm tm{};
         localtime_r(&when, &tm);
         char at[64];
         std::strftime(at, sizeof at, "%d %B, %H:%M", &tm);
-        p.sign(r.x0, y + 32 * s, std::string(f.path.find("/auto-") != std::string::npos ? "by itself, " : "") + at, 12, kFaint);
-        p.t.box(r.x0, y + 39 * s, r.x1, y + 39 * s + l, kRule);
+        const float n = p.sign(r.x1, y + 24 * s, (f.path.find("/auto-") != std::string::npos ? "Autosave, " : "Saved ") + std::string(at[0] == '0' ? at + 1 : at), 13, kInk, Right);
+        p.title(tx, y + 26 * s, day, 24, near ? kRed : kInk, r.x1 - tx - n - 12 * s);
+        std::string text = who + (who.empty() || t.empty() ? "" : ". ") + t;
+        const Text::Style small{14 * s, 0, 0, 0.012f, Text::Sign};
+        if (p.t.width(text, small) > r.x1 - tx) { while (text.size() > 4 && p.t.width(text + "\u2026", small) > r.x1 - tx) chop(text); text += "\u2026"; }
+        p.sign(tx, y + 45 * s, text, 14, kInk);
+        p.t.box(r.x0, y + step - l, r.x1, y + step, kRule);
         hots_.push_back({row, [this, &g, path = f.path] {
             std::string error;
-            if (!g.load(path, error)) saidSaved_ = "It cannot be opened: " + error, menu_ = Saves;
+            if (!g.load(path, error)) saidSaved_ = "This war cannot be loaded: " + error, menu_ = Saves;
             else sound::play(sound::Cue::Paper), saved_.clear(), savesTop_ = 0;
         }, [this](int d) { savesTop_ -= d; }, say("save:%d", i + 1)});
-        y += 40 * s;
+        y += step;
     }
 }
 void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
@@ -300,7 +265,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
         const bool under = name[0] == ' ';
         p.sign(r.x0 + (under ? 14 : 0) * s, y + 17 * s, under ? name + 1 : name, 14, under ? kFaint : kInk);
         if (share >= 0) p.gauge({r.x1 - 210 * s, y + 8 * s, r.x1 - 62 * s, y + 17 * s}, share, alpha(kInk, 0.75f));
-        else p.type(r.x1 - 62 * s, y + 17.5f * s, value, 13.5f, kInk, Right);
+        else p.sign(r.x1 - 62 * s, y + 17 * s, value, 14, kInk, Right);
         hots_.push_back({{r.x0, y, r.x1, y + step_}, {}, change});
         for (int d : {-1, 1}) button(p, {r.x1 - (d < 0 ? 50 : 24) * s, y + 3 * s, r.x1 - (d < 0 ? 28 : 2) * s, y + 22 * s}, d < 0 ? "-" : "+", 0, false, [change, d] { change(d); }, kInk, std::string("set:") + (under ? name + 1 : name) + (d < 0 ? "-" : "+"));
         y += step_;
@@ -308,26 +273,32 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     auto rule = [&] { p.t.box(r.x0, y + 2 * s, r.x1, y + 2 * s + l, kRule), y += 6 * s; };
     auto step = [](float v, int d) { return std::clamp(std::round(v * 10 + float(d)) / 10, 0.0f, 1.0f); };
     line("Sound", "", sound::master(), [step](int d) { sound::master(step(sound::master(), d)); });
-    static const char* const bus[] = {" Battle", " Weather and land", " Staff room", " Troops", " Voices"};
-    for (int i = 0; i < int(sound::Bus::Count) && i < int(std::size(bus)); ++i) line(bus[i], "", sound::volume(sound::Bus(i)), [step, i](int d) { sound::volume(sound::Bus(i), step(sound::volume(sound::Bus(i)), d)); if (i == 2) sound::play(sound::Cue::Paper); });
+    using sound::Bus;
+    static const std::pair<Bus, const char*> bus[] = {{Bus::Battle, " Battle"}, {Bus::Troops, " Troops"}, {Bus::Ambience, " Weather and land"}, {Bus::Interface, " Headquarters"}, {Bus::Voices, " Voices"}};
+    for (auto [b, name] : bus) line(name, "", sound::volume(b), [step, b = b](int d) { sound::volume(b, step(sound::volume(b), d)); if (b == Bus::Interface) sound::play(sound::Cue::Paper); });
+    line("Music", sound::music() ? "on" : "off", -1, [](int) { if (!sound::music() && sound::volume(Bus::Music) <= 0) sound::volume(Bus::Music, 0.7f); sound::music(!sound::music()); });
+    line(" Volume", "", sound::music() ? sound::volume(Bus::Music) : 0, [step](int d) {
+        if (!sound::music() && d < 0) return;
+        sound::volume(Bus::Music, step(sound::volume(Bus::Music), d)), sound::music(sound::volume(Bus::Music) > 0);
+    });
     rule();
-    line("Size of text and papers", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
-    line("Papers that move", moves_ ? "yes" : "no", -1, [this](int) { moves_ = !moves_; });
-    line("Enemy counters", g.clearColours ? "yellow" : "red", -1, [&g](int) { g.clearColours = !g.clearColours; });
+    line("Text and paper size", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
+    line("Animated papers", moves_ ? "on" : "off", -1, [this](int) { moves_ = !moves_; });
+    line("Enemy colour", g.clearColours ? "yellow" : "red", -1, [&g](int) { g.clearColours = !g.clearColours; });
     SDL_Window* w = window();
     const bool full = w && (SDL_GetWindowFlags(w) & SDL_WINDOW_FULLSCREEN);
-    line("Full screen", full ? "yes" : "no", -1, [w, full](int) { if (w) SDL_SetWindowFullscreen(w, !full); });
-    static const char* const fine[] = {"by the card", "plain", "middle", "fine"};
-    line("Picture", fine[std::clamp(g.quality + 1, 0, 3)], -1, [this, &g](int d) { g.quality = std::clamp(g.quality + d, -1, 2), fresh_ = true; });
-    if (fresh_) p.sign(r.x0 + 60 * s, y - 9 * s, "smooth edges from the next start", 12.5f, kFaint);
+    line("Full screen", full ? "on" : "off", -1, [w, full](int) { if (w) SDL_SetWindowFullscreen(w, !full); });
+    static const char* const fine[] = {"automatic", "low", "medium", "high"};
+    line("Graphics", fine[std::clamp(g.quality + 1, 0, 3)], -1, [this, &g](int d) { g.quality = std::clamp(g.quality + d, -1, 2), fresh_ = true; });
+    if (fresh_) p.sign(r.x0 + 60 * s, y - 9 * s, "Edge smoothing changes at the next start", 12.5f, kFaint);
     rule();
-    line("Speed of the map", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
+    line("Map speed", say("%d %%", int(g.travel * 100 + 0.5f)), -1, [&g](int d) { g.travel = std::clamp(std::round(g.travel * 10 + float(d)) / 10, 0.3f, 2.5f); });
     const bool wait = begun_ && g.war ? g.war->waits : waitOn_;
-    line("Your armies", wait ? "wait for your orders" : "are led by their staffs", -1, [this, &g, wait](int) { waitOn_ = !wait; if (begun_ && g.war) g.war->setWaits(waitOn_), askClose(g); });
-    line("Ask me to battles worth seeing", leadOn_ ? "yes" : "no", -1, [this](int) { leadOn_ = !leadOn_; });
+    line("Armies without orders", wait ? "wait for you" : "act on their own", -1, [this, &g, wait](int) { waitOn_ = !wait; if (begun_ && g.war) g.war->setWaits(waitOn_), askClose(g); });
+    line("Offer me battles to lead", leadOn_ ? "yes" : "no", -1, [this](int) { leadOn_ = !leadOn_; });
     line("Morning report", morningAt_ < 0 ? "never" : say("%02d:00", morningAt_), -1, [this](int d) { morningAt_ = (morningAt_ + 1 + d + 25) % 25 - 1; });
-    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Keys", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
-    if (begun_ && g.war) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Show me round", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
+    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 110 * s, r.y1 + 40 * s}, "Controls", 0, false, [this] { menu_ = KeyPage; }, kInk, "menu:Keys");
+    if (begun_ && g.war) button(p, {r.x0 + 122 * s, r.y1 + 14 * s, r.x0 + 242 * s, r.y1 + 40 * s}, "Tutorial", 0, false, [this, &g] { writeSettings(g), menu_ = NoPage, teach(g, 1); }, kInk, "menu:Lesson");
 }
 // Every key and what it is for. Click one and press another: they change places if that one was taken.
 void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
@@ -341,11 +312,11 @@ void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
         if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.07f));
         p.sign(x, y + 18 * s, Keys::of(i).name, 14);
         const char* key = SDL_GetKeyName(g.keys.now[i]);
-        p.type(x + wide, y + 18 * s, on ? "press a key" : key && *key ? key : "none", 13.5f, on ? kRed : g.keys.now[i] == Keys::of(i).usual ? kInk : kBlue, Right);
+        p.sign(x + wide, y + 18 * s, on ? "press a key" : key && *key ? key : "none", 14, on ? kRed : g.keys.now[i] == Keys::of(i).usual ? kInk : kBlue, Right);
         p.t.box(x, y + high, x + wide, y + high + l, alpha(kRule, 0.7f));
         hots_.push_back({row, [this, &g, i] { asks_ = asks_ == i ? -1 : i, g.asksKey = asks_ >= 0; }, {}, std::string("key:") + Keys::of(i).id});
     }
-    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 150 * s, r.y1 + 40 * s}, "As they were", 0, false, [this, &g] { g.keys.usual(), asks_ = -1, g.asksKey = false; }, kInk, "keys:usual");
+    button(p, {r.x0, r.y1 + 14 * s, r.x0 + 150 * s, r.y1 + 40 * s}, "Restore defaults", 0, false, [this, &g] { g.keys.usual(), asks_ = -1, g.asksKey = false; }, kInk, "keys:usual");
 }
 
 // ---- Papers ---------------------------------------------------------------------------------------------------------------------
@@ -392,21 +363,21 @@ app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
     if (a.there > ours * 2 || (!ours && a.riding)) {
         q.text = say("%d divisions stand behind the border", a.there);
         if (a.riding) q.text += say(", %d are on the way by rail", a.riding);
-        q.text += a.byThen < a.wanted ? say(". %d of the %d that are meant for it can be there on the day.", a.byThen, a.wanted) : std::string(". All that are meant for it can be there on the day.");
-    } else if (ours) q.text = say("%d divisions stand ready to attack, with %s men and %s tanks.", ours, thousands(men / 1000 * 1000).c_str(), thousands(tanks).c_str());
-    else q.text = "None of our divisions stands ready to attack there.";
-    if (told > ours + ours / 5 && a.there <= ours * 2) q.text += say(ours ? " %d more have their orders, but are not within 200 km of the border." : " %d have their orders, but are not within 200 km of the border.", told - ours);
+        q.text += a.byThen < a.wanted ? say(". %d of the %d assigned to the attack can be there in time.", a.byThen, a.wanted) : std::string(". All those assigned to the attack can be there in time.");
+    } else if (ours) q.text = say("%d divisions are ready to attack, with %s men and %s tanks.", ours, thousands(men / 1000 * 1000).c_str(), thousands(tanks).c_str());
+    else q.text = "None of our divisions is ready to attack there.";
+    if (told > ours + ours / 5 && a.there <= ours * 2) q.text += say(ours ? " %d more have their orders, but are more than 200 km from the border." : " %d have their orders, but are more than 200 km from the border.", told - ours);
     q.text += say(" We know of %d divisions on the other side.", theirs);
     std::string help;
     auto adds = [&](uint8_t n) { if (!is(n) && help.find(c.nations[n].name) == std::string::npos) help += (help.empty() ? "" : " and ") + the(c.nations[n].name); };
     if (c.cabinets) { for (int i : turns) for (uint8_t n : c.wouldFight(g.nation, c.timeline[size_t(i)].against)) adds(n); }
     else for (auto& o : c.timeline) if (!o.done && o.what == Turn::War && o.against == g.nation && o.hour < t.hour + 10 * 24 && !c.enemies(g.nation, o.nation)) help += (help.empty() ? "" : " and ") + the(c.nations[o.nation].name);
-    if (!help.empty()) q.text += "\n" + capital(help) + (help.find(" and ") == std::string::npos ? " has" : " have") + " promised to stand by " + victim + ".";
-    for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && is(o.against) && !c.enemies(g.nation, o.nation)) q.text += "\n" + capital(the(c.nations[o.nation].name)) + " has agreed to take its share.";
+    if (!help.empty()) q.text += "\n" + capital(help) + (help.find(" and ") == std::string::npos ? " has" : " have") + " promised to defend " + victim + ".";
+    for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && is(o.against) && !c.enemies(g.nation, o.nation)) q.text += "\n" + capital(the(c.nations[o.nation].name)) + " has agreed to join the attack.";
     std::string joins;
     for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
         joins += (joins.empty() ? "" : ", ") + the(c.nations[a.nation].name);
-    if (!joins.empty()) q.text += "\nIt would also bring us war with " + joins + ".";
+    if (!joins.empty()) q.text += "\nIt would also mean war with " + joins + ".";
     q.answers = {{"Give the order", ""}, {c.hour <= c.start ? "Call it off" : "Not now", ""}};
     return q;
 }
@@ -452,16 +423,16 @@ app::Paper Ui::westPaper(app::Game& g) {
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "France") france = uint8_t(i);
     for (auto& k : c.sightings(g.nation)) foes += k.nation == france;
     q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
-    q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the columns are %d %% full of shells. We know of %d French divisions.",
+    q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the ammunition columns are %d %% full. We know of %d French divisions.",
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
     q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";
-    if (east) q.text += say(" %d of our divisions stand east of Berlin and have to go there by rail.", east);
+    if (east) q.text += say(" %d of our divisions are east of Berlin and would have to go there by rail.", east);
     auto season = [](int hour) {
         const int m = (calendar::monthOf(hour / 24) % 12) + 1;
-        return m >= 10 && m <= 11 ? " Wet ground, short days, few days to fly." : m == 12 || m <= 2 ? " Winter: frost or mud, the shortest days, few days to fly." : m <= 4 ? " The ground is still soft." : "";
+        return m >= 10 && m <= 11 ? " Wet ground, short days, little flying weather." : m == 12 || m <= 2 ? " Winter: frost or mud, the shortest days, little flying weather." : m <= 4 ? " The ground is still soft." : "";
     };
-    q.answers = {{"Rest, and attack in spring", "The enemy has the winter too. The order comes to you again in " + std::string(calendar::monthName((calendar::monthOf(spring / 24 - 14) % 12) + 1)) + "."}};
-    for (int k = 0; k < 2; ++k) if (!k || west_[1] != west_[0]) q.answers.push_back({"Attack on " + dateOf(west_[k] / 24), say("%d of the %d divisions meant for it can be there by then.", westThere_[k], westAll_) + season(west_[k]) + " The trains run at once; the order itself comes to you two weeks before."});
+    q.answers = {{"Rest and attack in spring", "The enemy has the winter too. The order comes back to you in " + std::string(calendar::monthName((calendar::monthOf(spring / 24 - 14) % 12) + 1)) + "."}};
+    for (int k = 0; k < 2; ++k) if (!k || west_[1] != west_[0]) q.answers.push_back({"Attack on " + dateOf(west_[k] / 24), say("%d of the %d divisions assigned to it can be there by then.", westThere_[k], westAll_) + season(west_[k]) + " The trains start at once; the order itself comes to you two weeks before."});
     q.standing = 0;
     return q;
 }
@@ -519,7 +490,7 @@ void Ui::decisions(app::Game& g) {
         app::Paper q = attackPaper(g, l);
         if (!decides()) {                                       // it is told, and the army has its orders
             for (int i : l) c.decide(i, true), decided_.push_back(i);
-            q.id = say("decided:%d", d.turn), q.kind = app::Paper::Notice, q.answers.clear(), q.due = std::max(d.hour, c.hour + 24), q.text += "\nThe " + office(g, "government", "government") + " has decided it. The army attacks on " + dateOf(d.hour / 24) + ".";
+            q.id = say("decided:%d", d.turn), q.kind = app::Paper::Notice, q.answers.clear(), q.due = std::max(d.hour, c.hour + 24), q.text += "\nThe " + office(g, "government", "government") + " has decided. The army attacks on " + dateOf(d.hour / 24) + ".";
             g.report("decided: " + q.title);
         }
         put(std::move(q));
@@ -579,7 +550,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
     while (at < g.papers.size() && g.papers[at].id != open_) ++at;
     if (at == g.papers.size()) { open_.clear(); return; }
-    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : readSheet(p, g, copy); return; }
+    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : copy.id.starts_with("opening:") && !about_ && firstPage(p, g, copy) ? void() : readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;
@@ -601,10 +572,11 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const int fits = std::max(3, int((p.v.h - 16 * s - bare) / (19 * s))), lines = int(body.size()), last = lines > fits ? lines - fits + 2 : 0, seen = last ? fits - 1 : lines;
     if (scrolled_ != q.id) scrolled_ = q.id, readTop_ = 0;
     readTop_ = std::clamp(readTop_, 0, last);
-    const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
+    const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w - 12 * s - w), y0 = std::floor(std::max(8 * s, std::min(56 * s, p.v.h - 12 * s - h)));       // at the right: the map it speaks of stays in sight
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 34 : 20));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
-    const Laid laid = lay(p, 15);
+    const Laid laid = lay(p, 19);
+    clipped(p, g, {x0, y0, x0 + w, y0 + h}, q.id);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
@@ -617,7 +589,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     y += float(last ? fits : lines) * 19 * s;
     if (last) {
         const bool more = readTop_ < last;
-        button(p, {e - 88 * s, y - 34 * s, e, y - 12 * s}, more ? "Read on" : "From the top", 0, false, [this, more, seen] { readTop_ = more ? readTop_ + seen - 1 : 0, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
+        button(p, {e - 88 * s, y - 34 * s, e, y - 12 * s}, more ? "Read more" : "From the top", 0, false, [this, more, seen] { readTop_ = more ? readTop_ + seen - 1 : 0, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
     }
     y -= 14 * s;
     auto sign = [this, &g, id = q.id](int n) {
@@ -633,7 +605,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
         float end = 0;
         for (size_t k = 0; k < names[i].size(); ++k) end = p.type(x + 22 * s, y + (17 + float(k) * 17) * s, names[i][k], 14.5f, on ? kBlue : kInk);
         const float under = float(names[i].size() - 1) * 17 * s;
-        if (int(i) == q.standing) p.sign(x + 32 * s + end, y + under + 17 * s, "unless you answer", 12, kFaint);
+        if (int(i) == q.standing) p.sign(x + 32 * s + end, y + under + 17 * s, "if you do not answer", 12, kFaint);
         for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + under + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
         hots_.push_back({row, [this, i] { choice_ = int(i); }, {}, say("answer:%zu", i + 1)});
         y = row.y1 + 4 * s;
@@ -641,9 +613,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const Rect ok{x, y0 + h - 58 * s, x + 190 * s, y0 + h - 26 * s};
     const bool ready = plain || choice_ >= 0;
     const uint32_t ink = ready ? kRed : alpha(kFaint, 0.5f);
-    p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, ready && ok.has(mx_, my_) ? 0.18f : 0.07f));
-    p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, plain ? q.answers[0].word : "Sign", 16, ink, Centre);
+    stamp(p, ok, plain ? q.answers[0].word : "Sign", ink);
     hots_.push_back({ok, ready ? std::function<void()>([this, sign, plain] { sign(plain ? 0 : choice_); }) : std::function<void()>{}, {}, "decide:yes"});
     if (plain) button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, q.answers[1].word.c_str(), 0, false, [sign] { sign(1); }, kInk, "decide:no");
     else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), paperDone(g); }, kInk, "decide:later");
@@ -663,15 +633,15 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     add(theirs ? say("We know of %d divisions there, about %s men.", theirs, thousands(men).c_str()) : "We know little of its army.");
     body.push_back("");
     bool any = false;
-    if (c.cabinets) { for (uint8_t n : c.wouldFight(g.nation, uint8_t(attack_))) add("Our diplomats expect war with " + the(c.nations[n].name) + " within days."), any = true; }
+    if (c.cabinets) { for (uint8_t n : c.wouldFight(g.nation, uint8_t(attack_))) add("Our embassies expect war with " + the(c.nations[n].name) + " within days."), any = true; }
     else for (auto& a : c.answers) if (a.war && a.victim == attack_ && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation))
         add(capital(the(c.nations[a.nation].name)) + say(" would be at war with us within %d day%s.", a.days, a.days == 1 ? "" : "s")), any = true;
-    if (!any) add("Nobody has given his word to help it.");
+    if (!any) add("Nobody has promised to help it.");
     if (c.cabinets && c.cabinets.power[g.nation] >= 0 && c.cabinets.power[size_t(attack_)] >= 0) {
         const auto& s = c.cabinets.states;
         const int me = c.cabinets.power[g.nation], him = c.cabinets.power[size_t(attack_)];
-        if (s.pledged(me, him, -1) >= 12) body.push_back(""), add("It has our word. Whoever has been promised something by us will draw his conclusion.");
-        else if (s.pact(me, him)) body.push_back(""), add("We have signed not to attack it. Nobody will rely on a signature of ours after that.");
+        if (s.pledged(me, him, -1) >= 12) body.push_back(""), add("It has our word. Everybody else to whom we have promised something will draw their own conclusions.");
+        else if (s.pact(me, him)) body.push_back(""), add("We have signed a pact not to attack it. Nobody will trust our signature after that.");
     }
     const float h = (156 + float(body.size()) * 18) * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
@@ -679,7 +649,7 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 16);
     p.sheet({x0, y0, x0 + w, y0 + h}, 16);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s;
-    p.type(x, y0 + 44 * s, victim, 22), p.sign(e, y0 + 44 * s, "neutral", 13, kFaint, Right);
+    p.title(x, y0 + 44 * s, victim, 32), p.sign(e, y0 + 44 * s, "neutral", 13, kFaint, Right);
     p.t.box(x, y0 + 56 * s, e, y0 + 56 * s + l, alpha(kInk, 0.7f));
     float y = y0 + 84 * s;
     for (auto& q : body) p.type(x, y, q, 14), y += 18 * s;

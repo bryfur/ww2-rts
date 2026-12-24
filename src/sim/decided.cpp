@@ -65,7 +65,7 @@ Decided decided(const Battle& b, Side his, bool won) {
         std::sort(r.begin(), r.end());
         size_t most = 0, from = 0;
         for (size_t i = 0, k = 0; i < r.size(); ++i) { while (r[i] - r[k] > 60) ++k; if (i + 1 - k > most) most = i + 1 - k, from = k; }
-        if (most >= 3 && int(most) * 5 >= companies[s]) fact(60 + 40 * float(most) / float(companies[s]), number(int(most)) + " of " + (won ? "their" : "our") + " companies ran within the hour, from " + clock(r[from]) + " on.");
+        if (most >= 3 && int(most) * 5 >= companies[s]) fact(60 + 40 * float(most) / float(companies[s]), number(int(most)) + " of " + (won ? "their" : "our") + " companies broke and ran within an hour, from " + clock(r[from]) + " on.");
     }
     // Attacks: who went in, when, and what came of it.
     struct Way { int first = -1, taken = -1, stopped = -1; };
@@ -106,19 +106,19 @@ Decided decided(const Battle& b, Side his, bool won) {
     }
     if (attacker && !won) {
         if (led) {}
-        else if (!in) fact(90, "None of our battalions went in.");
-        else if (idle >= 3 && idle * 2 >= foot) fact(58, number(idle) + " of our " + low(number(foot)) + " battalions never went in.");
-        if (late >= 45 && in > 1) fact(64, bare(b, who) + " went in " + (late < 76 ? "an hour" : late < 106 ? "an hour and a half" : std::to_string((late + 30) / 60) + " hours") + " late.");
+        else if (!in) fact(90, "None of our battalions attacked.");
+        else if (idle >= 3 && idle * 2 >= foot) fact(58, number(idle) + " of our " + low(number(foot)) + " battalions never attacked.");
+        if (late >= 45 && in > 1) fact(64, bare(b, who) + " attacked " + (late < 76 ? "an hour" : late < 106 ? "an hour and a half" : std::to_string((late + 30) / 60) + " hours") + " late.");
         if (last[them] >= 0 && last[us] >= 0 && last[them] > last[us]) fact(75, "Their counter-attack got through at " + clock(last[them]) + ".");
     }
     if (attacker && !won && in && !led) {
         if (thrown[us] >= 0 && thrown[us] > last[us]) fact(42, "Our last attack was stopped at " + clock(thrown[us]) + ".");
-        else if (last[us] >= 0) fact(20, "The last we took was at " + clock(last[us]) + ", and it was not enough.");
+        else if (last[us] >= 0) fact(20, "We last gained ground at " + clock(last[us]) + ", and it was not enough.");
     }
     if (won) {
         if (thrown[them] >= 0) fact(50, std::string(attacker ? "A counter-attack" : "An attack") + " of theirs was thrown back at " + clock(thrown[them]) + ".");
         if (attacker && last[us] >= 0) for (size_t n = 0; n < way.size(); ++n) if (way[n].taken == last[us] && b.battalions[n].side == his) { fact(40, bare(b, int(n)) + " took its objective at " + clock(last[us]) + "."); break; }
-        for (const Event& e : b.events) if (e.side == them && e.battalion < 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { fact(45, "They drew off at " + clock(e.tick) + "."); break; }
+        for (const Event& e : b.events) if (e.side == them && e.battalion < 0 && (ends(e.text, ": fall back to the next line") || ends(e.text, " breaks away"))) { fact(45, "They pulled back at " + clock(e.tick) + "."); break; }
     } else if (!attacker && last[them] >= 0) fact(40, "Their attack broke in at " + clock(last[them]) + ".");
     // Tanks, and what stopped them.
     if (const int s = won ? them : us; tanks[s] >= 10 && tanks[s] * 10 >= had[s]) {
@@ -190,7 +190,7 @@ Decided standing(const Battle& b, Side his, int since, int hq) {
         std::sort(off.begin(), off.end());
         d.metres = off.size() > 2 ? int(off[2]) : -1, d.his = own * 2 > near;
     }
-    if (theirs && d.say.starts_with("They drew off")) d.say.clear();             // that is said already
+    if (theirs && d.say.starts_with("They pulled back")) d.say.clear();             // that is said already
     return d;
 }
 }  // namespace sim

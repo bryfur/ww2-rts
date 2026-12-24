@@ -7,7 +7,18 @@ layout(location = 0) out vec4 outColour;
 vec3 tone(vec3 x) { x *= 1.12; return clamp((x * (2.2 * x + 0.10)) / (x * (2.0 * x + 0.72) + 0.12), 0.0, 1.0); }
 CONSTANTS { float fine; };                      // 1: the picture has fewer pixels than the screen
 
-vec3 seen(vec2 uv) { return tone(textureLod(sampler2D(hdr, SMOOTH), uv, 0.0).rgb); }
+// At night the eye sees little colour, and what there is is blue; lamps and fires keep theirs.
+vec3 seen(vec2 uv) {
+    vec3 c = textureLod(sampler2D(hdr, SMOOTH), uv, 0.0).rgb;
+    if (any(equal(floatBitsToUint(c) & uvec3(0x7f800000u), uvec3(0x7f800000u)))) c = vec3(0.10);        // no number: a speck of haze, not a black square
+    c = tone(c);
+    if (frame.night.x > 0.0) {                                      // on the map woods and fields come closer together, so that signs and names lead
+        float l = max(dot(c, vec3(0.25, 0.60, 0.15)), 0.01), k = 0.42 * frame.night.x * smoothstep(9000.0, 40000.0, frame.dist) * (1.0 - smoothstep(0.30, 0.55, l));
+        c *= mix(l, 0.215, k) / l;
+    }
+    if (frame.night.x > 0.0) c = mix(c, dot(c, vec3(0.25, 0.60, 0.15)) * vec3(0.56, 0.82, 1.42), 0.62 * frame.night.x * (1.0 - smoothstep(0.40, 0.70, max(c.r, max(c.g, c.b)))) * (1.0 - smoothstep(0.09, 0.22, c.r - c.b)));
+    return c;
+}
 // Catmull and Rom's curve through 4 x 4 pixels, by five looks between them, the corners left out. It overshoots at edges: held
 // between the darkest and the brightest of the five, so that roofs and rifles get no halo.
 vec3 fined(vec2 uv) {

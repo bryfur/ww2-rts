@@ -22,7 +22,7 @@ void show(const Campaign& c, uint8_t n) {
     if (const auto p = c.offensive(n)) printf("      urge %d = aim %d want %d chance %d unready %d burden %d ground %d time %d: %s\n", p.u.all() / 10, p.u.aim / 10, p.u.want / 10, p.u.chance / 10, p.u.unready / 10, p.u.burden / 10, p.u.ground / 10, p.u.time / 10, c.because(p, p.u.all() >= 500).c_str());
 }
 int taken(const Campaign& c, uint8_t by, uint8_t of) { int n = 0; for (int q : c.ground->landCells) n += c.law[size_t(q)] == of && (c.owner[size_t(q)] == by || c.friends(by, c.owner[size_t(q)])); return n; }
-struct Told { size_t at = 0; void operator()(const Campaign& c) { for (; at < c.events.size(); ++at) { const Event& e = c.events[at]; if (e.what == Event::Word || e.text.find("over to the attack") != std::string::npos || e.text.find("stops its attack") != std::string::npos || e.text.find("gives up its attack") != std::string::npos || e.what == Event::Fallen) printf("      %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str()); } } };
+struct Told { size_t at = 0; void operator()(const Campaign& c) { for (; at < c.events.size(); ++at) { const Event& e = c.events[at]; if (e.what == Event::Word || e.text.find(" its offensive") != std::string::npos || e.text.find(" begins an offensive") != std::string::npos || e.text.find("gives up its attack") != std::string::npos || e.what == Event::Fallen) printf("      %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str()); } } };
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -168,7 +168,7 @@ int main(int argc, char** argv) {
             if (k % 240 == 0) show(c, gb);
         }
         h(c);
-        const bool went = std::any_of(c.events.begin(), c.events.end(), [&](const Event& e) { return e.nation == gb && e.text.find("goes over to the attack") != std::string::npos; });
+        const bool went = std::any_of(c.events.begin(), c.events.end(), [&](const Event& e) { return e.nation == gb && e.text.find("begins an offensive") != std::string::npos; });
         check(!yes || went, "it said yes and goes when we go", went);
         printf("--- and we do nothing\n");
         Told i{idle.events.size()};

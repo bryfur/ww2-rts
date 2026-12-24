@@ -56,6 +56,7 @@ vec2 slope(uint layer, vec2 p, float size) {                        // metres of
 
 #include "meadow.glsl"
 #include "city.glsl"
+#include "margin.glsl"
 
 const int STRIPS = 0, OPEN = 1, SMALL = 2, HUGE = 3;
 const int SOUTH = 3, NORTH = 4, ALPINE = 6, RUSSIAN = 7;
@@ -131,6 +132,26 @@ const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5
 const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
 
 float astray(float foot) { return 15.0 * (1.0 - smoothstep(1.2, 2.0, foot)); }
+
+// Lamps in the windows and streets of a town at night: points of warm light, fewer and larger ones from higher up, that thin out where the houses do. lit: the share that is not covered.
+vec3 lampsAt(ivec2 w, vec2 f, float foot, int side, float settled, float lit) {
+    ivec2 c = ivec2(floorDiv(w.x, side), floorDiv(w.y, side));
+    vec2 at = vec2(w - c * side) + f;
+    uint h = hash(c, 91u);
+    float r = unit(h), many = side > 40 ? 0.42 : 0.24;
+    if (r > many * lit * min(1.0, settled * 1.6)) return vec3(0);
+    vec2 q = (vec2(0.1) + 0.8 * vec2(unit(h * 69069u), unit(h * 31u + 7u))) * float(side);
+    float wide = max(2.6, foot * 0.72), k = unit(h * 1013u + 3u);
+    return mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.56, 0.22), k) * (0.22 + 1.5 * k * k * k) * exp(-dot(at - q, at - q) / (wide * wide));
+}
+vec3 lamps(ivec2 w, vec2 f, float foot, float settled, float lit) {
+    if (settled < 0.02 || foot > 260.0) return vec3(0);
+    float level = max(0.0, log2(foot * 5.0 / 19.0));
+    int side = 19 << int(level);
+    vec3 c = mix(lampsAt(w, f, foot, side, settled, lit), lampsAt(w, f, foot, side * 2, settled, lit), smoothstep(0.55, 1.0, fract(level)));
+    c += vec3(1.0, 0.44, 0.14) * 0.040 * lit * settled * smoothstep(3.0, 40.0, foot);         // what the streets throw up into the haze
+    return c * frame.night.y * (1.0 - smoothstep(120.0, 260.0, foot));
+}
 
 void main() {
     Tile t = tiles.t[vTile];
@@ -415,9 +436,12 @@ void main() {
         if (mark.y > 0u) {
             const float LEAST[6] = float[6](1.0, 0.95, 0.7, 0.5, 0.42, 0.38);           // half a line's least width, pixels
             const float GONE[6] = float[6](1400.0, 900.0, 170.0, 34.0, 22.0, 11.0);     // metres a pixel at which it is gone
-            float grow = max(0.0, LEAST[kind] * px - wide), e = near.w - grow;
+            // From higher up they are lines on a map: thin, pale and see-through, so that land, towns and troops come first.
+            const float CALM[6] = float[6](0.86, 0.76, 0.50, 0.38, 0.32, 0.30);
+            float chart_ = smoothstep(1.5, 9.0, foot);
+            float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow;
             float on = 1.0 - smoothstep(-0.5, 0.5, e / px);
-            float seen = 1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot);
+            float seen = (1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot)) * mix(1.0, CALM[kind], chart_);
             const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.62, 0.57, 0.47), vec3(0.58, 0.49, 0.35));
             vec3 c = srgb(SURFACE[surface]) * (0.85 + 0.3 * n3);
             if (surface == DIRT || surface == MACADAM) c *= 1.0 - 0.38 * mud * (surface == DIRT ? 1.0 : 0.5);
@@ -434,13 +458,13 @@ void main() {
                 if (kind == HIGHWAY) c = mix(c, ground, fine * (1.0 - smoothstep(1.9, 2.3, out_)));      // the green strip
             }
             c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-square((out_ - 0.75) / 0.35))));      // trodden snow, with tracks
-            vec3 chart = srgb(kind <= MAIN ? vec3(0.86, 0.80, 0.64) : kind == SECONDARY ? vec3(0.78, 0.73, 0.60) : vec3(0.66, 0.61, 0.49));
-            c = mix(c * light, chart * (0.55 + 0.45 * light), smoothstep(1.5, 9.0, foot));
+            vec3 chart = srgb(kind <= MAIN ? vec3(0.84, 0.77, 0.58) : kind == SECONDARY ? vec3(0.76, 0.70, 0.54) : vec3(0.66, 0.61, 0.47));
+            c = mix(c * light, chart * (0.10 + 0.90 * light), chart_);
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
             float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
             float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
             if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
-            float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.45 : 0.2);
+            float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.30 : 0.10);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
             on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));
             col = mix(col, c, on * seen * (kind == TRACK ? 0.85 : 0.96));
@@ -457,10 +481,20 @@ void main() {
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);
     col = mix(col, srgb(vec3(0.33, 0.07, 0.06)), line * 0.9 * smoothstep(0.3, 3.0, foot));
 
-    if (own == 255u) {                                              // off the map: nothing over the globe, else bare paper
-        if (frame.globe.y > 1.5) here = 0.0;
-        vec3 paper = srgb(vec3(0.23, 0.22, 0.20)) * (0.94 + 0.06 * n0);
-        col = mix(col, paper, 0.94);
+    if (frame.night.y > 0.0) col += lamps(w, f, foot, max(city, a.w) * (1.0 - smoothstep(0.25, 0.6, b.x + a.y)), owned ? countries.colour[own].a : 1.0) * (1.0 - 0.75 * a.y);
+
+    if (own == 255u && frame.globe.y > 1.5) here = 0.0;
+    // The end of the map without a globe: margin.glsl.
+    float along = 0.0, in_ = 1e9;
+    if (frame.margin > 0.5) in_ = inside(lonLat(vec2(w) + f), along);
+    if (in_ < 420000.0) {
+        float pale = square(1.0 - smoothstep(0.0, 420000.0, in_)) * smoothstep(60.0, 700.0, foot);
+        col = mix(col, mix(srgb(vec3(0.70, 0.67, 0.56)), srgb(vec3(0.60, 0.66, 0.63)), a.x) * paperLight(), pale * mix(0.35, 0.72, a.x));
+    }
+    if (in_ < px) {
+        vec3 margin = framed(-in_ / px, along, px, n0);
+        float k = clamp((px - in_) / (1.2 * px), 0.0, 1.0);
+        col = k < 1.0 ? mix(col, margin, k) : margin;               // chosen, not mixed: what lies out there may be no number
     }
     outColour = vec4(haze(col, vPos) * here, here);
 }

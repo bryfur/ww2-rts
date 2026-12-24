@@ -15,7 +15,8 @@ struct Camera {
     double tilt = 0;                                                // added to the slope the zoom gives
     double ground = 0;                                              // height of that point, exaggeration included
 
-    static constexpr double kFov = 0.70;                            // vertical, radians
+    static inline double kFov = 0.70;                               // vertical, radians; another lens only for photographs: --lens
+    static inline double kLeast = 0.12, kHigh = 6;                  // the flattest look, radians, and how far above the ground the eye stays, metres; photographs are taken by a man on his feet: --stand
     static inline bool world = false;                               // the whole earth is there (world.globe): one may rise until it is a ball
     static double highest() { return world ? 1.75e7 : 7.0e6; }
     static double ease(double a, double b, double x) { x = std::clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3 - 2 * x); }
@@ -30,7 +31,7 @@ struct Camera {
     double pitch() const {                                          // from straight down (far) to a low slant (near)
         double k = std::clamp((std::log10(dist) - 2.6) / (5.9 - 2.6), 0.0, 1.0);
         const double up = world ? ease(std::log(6.0e6), std::log(1.1e7), std::log(dist)) * 0.0708 : 0;       // the ball straight from above
-        return std::clamp(0.50 + k * k * (3 - 2 * k) * 1.0 + up + tilt, 0.12, 1.5 + up);
+        return std::clamp(0.50 + k * k * (3 - 2 * k) * 1.0 + up + tilt, kLeast, 1.5 + up);
     }
     double exaggeration() const { return 1 + 7 * std::pow(std::clamp((std::log10(dist) - 4.3) / 2.4, 0.0, 1.0), 1.5); }
     // The eye, from the point looked at.

@@ -129,10 +129,18 @@ void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t*
 
 void Terrain::lands(const std::vector<uint32_t>& colours) {
     if (colours == palette_) return;
-    palette_ = colours;
+    palette_ = colours, tables();
+}
+void Terrain::blackout(const std::vector<uint8_t>& dark) {
+    if (dark == dark_) return;
+    dark_ = dark, tables();
+}
+void Terrain::tables() {
+    const auto& colours = palette_;
     float pal[256][4] = {};
     for (auto& c : world_->countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
     for (size_t i = 0; i < colours.size() && i < 256; ++i) for (int k = 0; k < 3; ++k) pal[i][k] = float(colours[i] >> 8 * k & 255) / 255.0f;
+    for (size_t i = 0; i < 256; ++i) pal[i][3] = i < dark_.size() && dark_[i] ? 0.10f : 1.0f;
     gpu_->write(countries_, 0, pal, sizeof pal);
 }
 
@@ -363,26 +371,32 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
+    frame.night[0] = frame.night[1] = 0, frame.margin = margin;
     if (fair) return;
-    const float map_ = step(40000, 300000, float(cam.dist));                            // 1: a map, lit like one
+    const float map_ = step(28000, 260000, float(cam.dist));                            // 1: a map, lit like one
     const float up = sky.sun, day = step(-0.14f, 0.06f, up), low = 1 - step(0.02f, 0.45f, up), cloud = sky.cloud * (1 - map_);
     // The sun from where it stands, but no lower than 7 degrees, or shadows would run off the map. At night the moon, in the south.
     const float h = std::max(up, 0.12f), night = 1 - step(-0.16f, -0.08f, up);
     Vec3 sun{std::cos(h) * std::sin(sky.sunTurn), std::cos(h) * std::cos(sky.sunTurn), std::sin(h)};
     if (night > 0.5f) sun = {0.35f, -0.55f, 0.76f};
     frame.sun = map_ > 0.5f ? frame.sun : sun;
-    const Vec3 warm = mix({1.35f, 1.22f, 1.0f}, {1.35f, 0.80f, 0.42f}, low), moon{0.075f, 0.095f, 0.14f};
-    Vec3 direct = mix(times(moon, 1 - 0.7f * cloud), times(warm, day * (1 - 0.88f * cloud * cloud)), day);
-    Vec3 ambient = mix({0.050f, 0.066f, 0.105f}, mix({0.32f, 0.38f, 0.46f}, {0.36f, 0.38f, 0.41f}, cloud), day);
+    const Vec3 warm = mix({1.35f, 1.22f, 1.0f}, {1.35f, 0.80f, 0.42f}, low), moon{0.165f, 0.215f, 0.330f};
+    Vec3 direct = mix(times(moon, 1 - 0.45f * cloud), times(warm, day * (1 - 0.88f * cloud * cloud)), day);
+    Vec3 ambient = mix({0.100f, 0.136f, 0.225f}, mix({0.32f, 0.38f, 0.46f}, {0.36f, 0.38f, 0.41f}, cloud), day);
     ambient = times(ambient, 1 - 0.22f * cloud * day);
-    Vec3 over = mix({0.012f, 0.018f, 0.040f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
-    Vec3 far_ = mix({0.030f, 0.042f, 0.070f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.86f, 0.62f, 0.42f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    ambient = mix(ambient, {0.19f, 0.235f, 0.34f}, low * day * (1 - cloud) * 0.75f);      // a low sun leaves the sky to light the shadows, and that is blue
+    Vec3 over = mix({0.022f, 0.034f, 0.080f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
+    Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.50f, 0.47f, 0.50f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
+    frame.night[0] = (1 - day) * (1 - map_), frame.night[1] = (1 - step(-0.05f, 0.10f, up)) * (1 - 0.6f * map_);      // lamps burn until the sun is up
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
     frame.wind[0] = sky.windX, frame.wind[1] = sky.windY;
     frame.rain = (sky.snowing() ? -1.0f : 1.0f) * sky.rain * (1 - map_);
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
+    frame.fog *= 1 + (hazy * (1 - 0.35f * low * day) - 1) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
+    auto under = [&](Vec3& a, Vec3 k) { a = {a.x * (1 + (k.x - 1) * (1 - map_)), a.y * (1 + (k.y - 1) * (1 - map_)), a.z * (1 + (k.z - 1) * (1 - map_))}; };
+    under(frame.sunlit, cast.sun), under(frame.skylit, cast.sky), under(frame.horizon, cast.far_), under(frame.zenith, cast.above);
     // Clouds go with the wind, faster than on the ground, and faster still than real so that one sees it.
     for (int i = 0; i < 2; ++i) drift_[i] = std::fmod(drift_[i] + (i ? sky.windY : sky.windX) * dt * 6 + 65536, 65536), frame.drift[i] = float(drift_[i]);
 }
@@ -448,10 +462,10 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     // The globe is drawn wherever the picture may go beyond the chart; over it the chart fades as one rises.
     globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 0.85f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
     const double flat = cam.flat();
-    frame.ball = float(1 - flat);
     frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
-    frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = 0;
+    frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
+    if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on
     if (frame.globe[0] <= 0) {}                                         // nothing of the chart is seen: what it has stays at hand
     else if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
     else want(0, 0, 0, 0), ++pending_;

@@ -52,7 +52,7 @@ expect group: [0-9]+ divisions
 wait 0.3
 shot ownpost4
 click @button:Group
-expect grouped: .* is formed of [0-9]+ divisions
+expect grouped: .* has been formed with [0-9]+ divisions
 look 20.6:51.9 520000
 wait 0.4
 key c

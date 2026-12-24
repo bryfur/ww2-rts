@@ -5,6 +5,8 @@ wait 2
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 1
 # A ship, out of the list and on the map; the right button, and Escape twice: first the pencil, then the choice.
@@ -89,7 +91,7 @@ wait 0.5
 click @menu:Save
 expect saved war
 wait 0.5
-click @menu:Open
+click @menu:Load
 wait 0.5
 clear
 click @save:1

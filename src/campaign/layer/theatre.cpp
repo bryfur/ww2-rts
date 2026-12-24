@@ -155,7 +155,7 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
-    borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0), version_ = war_->version;
+    borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
 }
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
@@ -537,7 +537,7 @@ void Theatre::counters(View& v, Game& g) {
         s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
         s.piece.size = 25 * S * (0.76f + 0.24f * (1 - ramp(220e3f, 480e3f, dist)));
         if (dist < 420e3f || !war) s.label = shortName(at.told ? k.name : u.name);
-        if (!war) s.alpha *= 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
+        if (!war) s.alpha *= u.nation == player_ ? 1.0f : 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
         shown_.push_back(std::move(s));
     };
     // Where the sign of a headquarters stands: on ground its own side holds and not at the very front, beside its troops. Those of
@@ -588,7 +588,7 @@ void Theatre::counters(View& v, Game& g) {
         const bool calm = !c.war(q.nation), dim = vague * 2 > int(units.size());
         s.piece.look = uint32_t(kind) | uint32_t(std::min(q.level + 2, 5)) << 8 | uint32_t(dim) << 18 | uint32_t(supply_) << 20 | uint32_t(calm) << 21;
         s.piece.strength = men / std::max(1.0f, start) * (0.4f + 0.6f * coh / float(w) / 1000), s.piece.supply = sup / float(w) / 1000;
-        s.piece.size = (q.level >= 3 ? 30.0f : q.level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? 0.75f * (1 - ramp(3.0e6f, 4.0e6f, dist)) : 1);
+        s.piece.size = (q.level >= 3 ? 30.0f : q.level == 2 ? 27.0f : 24.0f) * S, s.alpha = alpha * (calm ? (q.nation == player_ ? 1.0f : 0.75f) * (1 - ramp(3.0e6f, 4.0e6f, dist)) : 1);        // his own are never pale
         if (!calm || dist < 1.6e6f) s.label = shortName(q.name);
         if (s.label.size() > 22) s.label.clear();
         s.units = std::move(units), shown_.push_back(std::move(s));
@@ -797,7 +797,7 @@ void Theatre::counters(View& v, Game& g) {
             v.text.add(x + 3 * S, y + 11 * S, many, st);
         }
         if (s.label.empty()) continue;
-        Text::Style st{12 * S, fade(0xff14110eu, s.alpha), fade(0xd8ecf2f5u, s.alpha)};
+        Text::Style st{13.5f * S, fade(nation(s) == player_ ? 0xff84380eu : 0xff14110eu, std::min(1.0f, s.alpha * 1.35f)), fade(0xc8dcecf4u, s.alpha), 0.012f, Text::Sign};         // ours in our blue
         const float w = v.text.width(s.label, st);
         const Box places[] = {{s.px + half + 3 * S, s.py - 6 * S, s.px + half + 3 * S + w, s.py + 7 * S}, {s.px - half - 3 * S - w, s.py - 6 * S, s.px - half - 3 * S, s.py + 7 * S}, {s.px - w / 2, s.py + s.piece.size * 0.5f + 2 * S, s.px + w / 2, s.py + s.piece.size * 0.5f + 15 * S}};
         for (const Box& b : places) if (clear(b)) { taken.push_back(b), v.text.add(b.x0, b.y1 - 3 * S, s.label, st); break; }

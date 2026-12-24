@@ -9,7 +9,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec3 sun; float time;
     vec2 screen; float pixel; float dist;       // radians per pixel; distance from the camera to what it looks at
     float camZ; float exag; float fog; float tint;
-    float reach13; float shade; float shadeTexel; float ball;   // how far trees are drawn; shadow strength and texel, metres; 1: the land is a ball, not a plane
+    float reach13; float shade; float shadeTexel; float margin;    // (margin 1: the map ends in the frame of margin.glsl, 0: whoever draws the world beyond it) how far trees are drawn; shadow strength and texel, metres
     mat4 sunView;                               // into the shadow map
     vec3 sunlit; float snow;                    // colour of direct light, sun or moon; cm of snow where the camera looks
     vec3 skylit; float wet;                     // colour of light from the sky; how wet everything is, 0..1
@@ -20,7 +20,8 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     float mist, mistZ, mistDeep;                // how much of it one looks through from straight above; height of its floor from the camera; metres in which it thins to a third
     vec4 earth[3];                              // the sheets of dug ground: their middle from the camera; metres from there that are in order; metres along one
     vec2 wind;                                  // metres a second, towards the east and north
-    vec4 globe;                                 // how much of the chart's own land is still to be seen over the globe; 1: the globe is drawn, so the chart ends in it; the finest level its pictures have
+    vec2 night;                                 // how dark it is, 0 by day; how much of the light in houses and streets burns at this hour
+    vec4 globe;                                 // how much of the chart's own land is still to be seen over the globe; 1: the globe is there, 2: the picture goes beyond the chart, which ends in it; the finest level its pictures have; 1: the land is a ball, not a plane
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;
@@ -62,7 +63,10 @@ vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 vec3 skyColour(vec3 d) {
     vec3 c = mix(frame.horizon, frame.zenith, pow(max(d.z, 0.0), 0.5));
     float s = max(dot(d, frame.sun), 0.0), clear = 1.0 - frame.cloud;
-    return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + 4.5 * smoothstep(0.9995, 0.9999, s));
+    // A low sun sets its side of the horizon on fire; the other stays cold.
+    float low = 1.0 - smoothstep(0.10, 0.42, frame.sun.z), side = max(dot(d.xy, frame.sun.xy) / max(length(d.xy) * length(frame.sun.xy), 1e-4) * 0.5 + 0.5, 0.0);      // never a hair below 0: pow() of that is no number, and was a line of black dots opposite the sun
+    c += frame.sunlit * clear * low * (0.62 * pow(side, 7.0) * exp(-max(d.z, 0.0) * 6.5) + 0.35 * pow(s, 40.0));
+    return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + mix(4.5, 2.6, low) * smoothstep(0.9995, 0.9999, s));
 }
 // Shadows of clouds passing over the land: 1 in the sun.
 float cloudKnot(ivec2 q) { return unit(hash(q & 31, 88u)); }        // 32 knots of 2,048 m go round in 65,536 m

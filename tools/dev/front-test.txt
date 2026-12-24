@@ -46,7 +46,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded
@@ -60,8 +60,8 @@ keyup shift
 meet @button:Start
 clear
 click @button:Start
-expect directive 1st Army: Hold the front from .*, wherever it moves
-expect directive 2nd Army: Hold the front from .*, wherever it moves
+expect directive 1st Army: Hold the front from .*, and follow it when it moves
+expect directive 2nd Army: Hold the front from .*, and follow it when it moves
 wait 0.4
 key 4
 go
@@ -112,4 +112,4 @@ meet @button:Approve
 no @course:1
 clear
 key Return
-expect directive 2nd Army: Hold the front from .* to a point west of Howald, wherever it moves
+expect directive 2nd Army: Hold the front from .* to a point west of Howald, and follow it when it moves

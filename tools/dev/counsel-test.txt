@@ -26,7 +26,7 @@ wait 0.5
 key 3
 key space
 meet @found:send
-expect found: The general staff: .*
+expect found: The General Staff: .*
 wait 1
 shot counsel1
 click @found:send

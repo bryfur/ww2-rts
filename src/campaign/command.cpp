@@ -2,6 +2,7 @@
 // the forces they know about; corps spread them over their divisions; divisions follow drills. What a player lays down
 // for a headquarters (Directive), or picks from its options, runs through the same code as its staff's own plans.
 #include "campaign.hpp"
+#include "states/phrase.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -191,12 +192,12 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     if (goal >= 0) {
         int k = g.city[size_t(goal)];
         float value = 55 + (k >= 0 ? std::min(35.0f, float(g.cities[size_t(k)].people) / 25) + (g.cities[size_t(k)].capital ? 20.0f : 0.0f) : 0.0f), p = chance(goal), days = float(g.apart(f.cell, goal)) / pace;
-        add(Hq::Drive, goal, (value + (planned ? 25.0f : 0.0f)) * p - 0.8f * days, p, days, "Drive on " + place(goal));
+        add(Hq::Drive, goal, (value + (planned ? 25.0f : 0.0f)) * p - 0.8f * days, p, days, phrase::towards(place(goal)));
     }
     const float facing = f.strength / (f.strength + 1.5f * expected(me, f.cell, 6) + 3);
     // With no enemy known within a day or two there is no front to press on along: then it rests, and leaves the roads to others.
-    if (expected(me, f.cell, kFront) > 0) add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Press on along the whole front");
-    add(Hq::Halt, f.cell, f.supply < 260 || f.cohesion < 560 ? 82 - f.supply / 20 - f.cohesion / 40 : 8, 0.99f, 1, "Halt, rest and refill");
+    if (expected(me, f.cell, kFront) > 0) add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Attack along the whole front");
+    add(Hq::Halt, f.cell, f.supply < 260 || f.cohesion < 560 ? 82 - f.supply / 20 - f.cohesion / 40 : 8, 0.99f, 1, "Rest and bring up supplies");
     // Pockets to close: for the strongest groups of enemies it knows of, the square on their way home.
     std::vector<std::pair<float, int>> groups;
     for (auto& s : seen_[me]) if (g.apart(s.first, f.cell) <= 20 && meant(q, s.first) && !beyond(me, s.first) && g.byLand(s.first, f.cell) && within(q.runs ? q.running : Directive{}, s.first)) groups.push_back({-expected(me, s.first, 3), s.first});
@@ -226,7 +227,7 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
         float caught = -w, there = expected(me, back, 1);
         float p = f.strength / (f.strength + caught + 1.5f * there + 3), days = float(g.apart(f.cell, back)) / (f.fast > 0 ? 5.0f : 3.0f);
         add(Hq::Trap, back, std::min(110.0f, 18 + caught * 0.9f) * p * (0.55f + 0.45f * std::min(1.0f, f.fast / (0.25f * f.strength + 1))) - 4.0f * days, p, days,
-            (around >= 6 ? "Reduce the pocket " : "Cut off the enemy ") + std::string(place(c).find(' ') == std::string::npos ? "at " : "") + place(c));
+            (around >= 6 ? "Destroy the pocket " : "Cut off the enemy ") + std::string(place(c).find(' ') == std::string::npos ? "at " : "") + place(c));
     }
     // The staff's judgement is not perfect, and it does not drop a running plan lightly.
     std::vector<size_t> rank;
@@ -389,7 +390,7 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
         if (to >= 0) for (int c : g.landCells) if (g.apart(c, to) <= 5 && owner[size_t(c)] == me && enemies(me, law[size_t(c)]) && at(c).empty() && !ours(c)) take(c, law[size_t(c)]);
         if (std::none_of(mine.begin(), mine.end(), [&](int i) { return units[size_t(i)].cut == 0 && enemies(me, law[size_t(units[size_t(i)].cell)]); })) {
             for (size_t h = 0; h < hqs.size(); ++h) if (Hq& k = hqs[h]; int(h) == index || (k.parent == index && k.stance == Stance::Demonstrate && !k.runs)) k.stance = Stance::Hold, k.legs.clear(), k.leg = 0, k.plan = Hq::Line, k.objective = -1, k.options.clear(), k.until = hour;
-            if (waits && me == player && q.leave == Hq::ByStaff) q.leave = Hq::Unsaid, come(index, Hq::Reached, q.name + " has done what it set out to do for our ally, and stands on our side of the border again.");
+            if (waits && me == player && q.leave == Hq::ByStaff) q.leave = Hq::Unsaid, come(index, Hq::Reached, q.name + " has finished its task for our ally and is back on our side of the border.");
         }
     }
     const bool dear = shown(index);                             // what it has taken it keeps while the ally fights, but it goes no further
@@ -463,8 +464,8 @@ void Campaign::attack(int index) {
     const bool course = waits && me == player && !q.runs && q.leave == Hq::ByCourse;
     if (waits && me == player && !q.runs && q.leave == Hq::ByStaff && q.stance == Stance::Attack && q.leg > leg) {      // on its staff's plan, from place to place
         const std::string there = q.legs[size_t(q.leg) - 1].name + " is taken";
-        if (size_t(q.leg) >= q.legs.size()) { q.leave = Hq::Unsaid, come(index, Hq::Reached, q.name + " has carried out its staff's plan: " + there + "."); return await(index); }
-        say(Event::Note, me, q.legs[size_t(q.leg) - 1].cell, 1, there + ", and " + q.name + " goes on to " + q.legs[size_t(q.leg)].name, true).hq = index;
+        if (size_t(q.leg) >= q.legs.size()) { q.leave = Hq::Unsaid, come(index, Hq::Reached, q.name + " has carried out its plan: " + there + "."); return await(index); }
+        say(Event::Note, me, q.legs[size_t(q.leg) - 1].cell, 1, there + ", and " + q.name + " moves on to " + q.legs[size_t(q.leg)].name, true).hq = index;
     }
     if (q.stance == Stance::Demonstrate && !course) return demonstrate(index, f.units);
 
@@ -477,7 +478,7 @@ void Campaign::attack(int index) {
         const int c = q.chosen.objective;
         if (q.chosen.plan == Hq::Broad || q.chosen.plan == Hq::Halt || c < 0 || enemies(me, owner[size_t(c)]) || expected(me, c, 2) > 0) pick = q.chosen, given = true;
         else if (course) return onward(index);
-        else q.chosen = {}, say(Event::Done, me, c, 1, q.name + " has done what was planned", true).hq = index;
+        else q.chosen = {}, say(Event::Done, me, c, 1, q.name + " has carried out its plan", true).hq = index;
     } else if (course) return onward(index);
     else if (q.chosen.plan != Hq::None) q.chosen = {};
     if (course || (q.runs && waits && me == player)) onward(index);
@@ -551,7 +552,7 @@ void Campaign::defend(int index) {
     q.until = hour + 6;
     if (waits && me == player && !q.runs && q.leave == Hq::ByCourse && q.chosen.plan == Hq::None && (q.plan == Hq::Strike || q.plan == Hq::FallBack ? hour > q.hold + 72 : true)) {      // its blow, or its way back, is over
         q.leave = Hq::Unsaid;
-        come(index, Hq::Rested, q.name + (q.plan == Hq::FallBack ? " has gone back to its next line and holds there." : " has struck, and holds again."));
+        come(index, Hq::Rested, q.name + (q.plan == Hq::FallBack ? " has fallen back to its next line and is holding there." : " has counter-attacked and is holding again."));
         return await(index);
     }
     q.options.clear();
@@ -601,7 +602,7 @@ void Campaign::defend(int index) {
         if ((shaken + turned) * 100 > field * 35 && hour > q.hold + 12) {
             q.plan = Hq::FallBack, q.objective = q.running.line.front(), q.hold = hour;
             deploy(index, q.running.line, Mission::Withdraw, delay);
-            say(Event::FallsBack, me, q.cell, 2, q.name + " has delayed the enemy as long as it could and goes back", true).hq = index;
+            say(Event::FallsBack, me, q.cell, 2, q.name + " has delayed the enemy as long as it could and is falling back", true).hq = index;
         }
         return;
     }
@@ -651,7 +652,7 @@ void Campaign::defend(int index) {
         q.options.push_back(std::move(o));
     };
     option(Hq::Line, -1, pressed ? 20 : 50, float(field - shaken - turned) / float(field) < 0 ? 0.0f : float(std::max(0, field - shaken - turned)) / float(field), "Hold the line");
-    if (at_ >= 0) option(Hq::Strike, at_, elsewhere ? 10 : 70, with, "Strike at the enemy " + std::string(place(at_).find(' ') == std::string::npos ? "at " : "") + place(at_));
+    if (at_ >= 0) option(Hq::Strike, at_, elsewhere ? 10 : 70, with, "Counter-attack " + std::string(place(at_).find(' ') == std::string::npos ? "at " : "") + place(at_));
     if (more) option(Hq::FallBack, q.legs[size_t(q.leg)].cell, pressed ? 60 : 15, 0.9f, "Fall back to " + q.legs[size_t(q.leg)].name);
     std::stable_sort(q.options.begin(), q.options.end(), [](const Hq::Option& a, const Hq::Option& b) { return a.score > b.score; });
     Hq::Plan wish = q.options.front().plan;
@@ -661,7 +662,7 @@ void Campaign::defend(int index) {
         if (wish != Hq::Line) q.chosen = {};                    // done once
     } else if (his || (waits && me == player && !q.runs && q.leave == Hq::ByCourse)) {      // or it is still about what he has told it
         const std::string name = q.options.front().name;
-        if (his && wish != Hq::Line && (wish == Hq::FallBack || hour <= q.asked + 72 || news(index, at_, q.options.front().chance)) && hour > q.asked + (wish == Hq::Strike ? q.stance == Stance::Hold ? 120 : 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could strike at the enemy" + name.substr(19) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
+        if (his && wish != Hq::Line && (wish == Hq::FallBack || hour <= q.asked + 72 || news(index, at_, q.options.front().chance)) && hour > q.asked + (wish == Hq::Strike ? q.stance == Stance::Hold ? 120 : 72 : 36)) come(index, wish == Hq::Strike ? Hq::Chance : Hq::Pressed, q.name + (wish == Hq::Strike ? " could counter-attack" + name.substr(14) + "." : " is hard pressed. Its staff would fall back to " + q.legs[size_t(q.leg)].name + "."));
         wish = Hq::Line;
     } else if (q.asks && wish != Hq::Line) {
         if (hour > q.hold + 12 || q.plan == Hq::None) say(Event::Asks, me, q.cell, 2, q.name + " asks for a decision: " + q.options.front().name, true).hq = index, q.hold = hour;
@@ -681,7 +682,7 @@ void Campaign::defend(int index) {
         const bool fresh = q.plan != Hq::Strike || q.objective < 0 || g.apart(q.objective, at_) > 4;
         q.plan = Hq::Strike, q.objective = at_, q.hold = hour;
         for (int i : mine) if (Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, at_) <= 5) send(u, Mission::Attack, at_, nation.planHours / 2);
-        if (fresh) say(Event::Strikes, me, at_, 1, q.name + " strikes back " + (place(at_).find(' ') == std::string::npos ? "at " : "") + place(at_), true).hq = index;
+        if (fresh) say(Event::Strikes, me, at_, 1, q.name + " counter-attacks " + (place(at_).find(' ') == std::string::npos ? "at " : "") + place(at_), true).hq = index;
         return;
     }
     if (wish == Hq::FallBack && more && hour > q.hold + 40) {
@@ -772,7 +773,7 @@ void Campaign::drill(int i) {
         if (!leaving && (spent || resting)) {
             u.assault = -1, u.path.clear();
             u.reason = (stores(u) < 90 && !u.cut) || driesOut(u) ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : Reason::Tired;
-            if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is at the end of its strength and stops the attack"), true).unit = i;
+            if (told && !stopped) say(Event::Stuck, u.nation, u.cell, 2, u.name + (u.reason == Reason::NoSupply ? std::string(" has no ") + dry(u) + " left and stops the attack" : " is exhausted and stops its attack"), true).unit = i;
             return;
         }
         // A blow its staff has thought of itself while it holds stays on our side of the border. A course or an order the player has signed goes where he says.
@@ -851,7 +852,7 @@ void Campaign::drill(int i) {
     const bool found = route(u, u.target, attacking ? t.motorised || told || u.cut > 0 : true);        // the player named a place, not whoever stands on the way there
     if (u.target != wanted) {                                   // no way through: it goes as near as it can
         u.reason = Reason::NoWay;
-        if (u.held && !found) say(Event::Stuck, u.nation, u.cell, 2, u.name + " finds no way to " + place(wanted), true).unit = i, u.mission = Mission::Hold, u.target = u.cell;
+        if (u.held && !found) say(Event::Stuck, u.nation, u.cell, 2, u.name + " cannot find a way to " + place(wanted), true).unit = i, u.mission = Mission::Hold, u.target = u.cell;
     }
     if (!found && u.next < 0 && leaving) u.mission = Mission::Hold, u.target = u.cell;
 }

@@ -6,6 +6,8 @@ click @menu:New_war
 click @choose:DE
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 meet @ask:all
 click @ask:course:1
@@ -35,7 +37,7 @@ shot evening2
 click @orders:away
 wait 0.3
 go
-expect war held: France declares war on Germany
+expect war held: France declares war on (us|Germany)
 wait 0.5
 go
 expect guards: .*1st Army.* hold their line

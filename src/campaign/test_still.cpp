@@ -70,8 +70,8 @@ int main(int argc, char** argv) {
                 if (std::getenv("FIGHTS")) for (size_t k = heard; k < c.events.size(); ++k) if (c.events[k].what == Event::War || c.events[k].what == Event::Fallen) printf("    %s: %s\n", dateOf(c.hour / 24).c_str(), c.events[k].text.substr(0, 100).c_str());
                 if (n % 360 == 7 && std::getenv("FIGHTS")) for (auto& d : c.deployments) { printf("    %s: %s for %s:", dateOf(c.hour / 24).c_str(), c.nations[d.nation].name.c_str(), dateOf(d.hour / 24).c_str()); for (size_t k = 0; k < d.hqs.size(); ++k) printf(" %s at %s,", c.hqs[size_t(d.hqs[k])].name.c_str(), c.place(d.place[k]).c_str()); printf("\n"); }
                 if (n % 24 == 7) for (int h : armies(c, c.player)) if (c.hqs[size_t(h)].wish != Hq::Content) c.tell(h, Duty::Patrol), c.nod(h);
-                for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Line && e.nation == c.player && e.text.find("have come up") != std::string::npos) printf("    %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str()); else if (e.what == Event::Line && e.nation == c.player && e.text.find("hear lorries") != std::string::npos) {
-                    const int in = e.text.find("within days") != std::string::npos ? 4 : e.text.find("a week or so") != std::string::npos ? 10 : e.text.find("two weeks") != std::string::npos ? 18 : 28;
+                for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Line && e.nation == c.player && e.text.find("is gathering opposite") != std::string::npos) printf("    %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str()); else if (e.what == Event::Line && e.nation == c.player && e.text.find("hear lorries") != std::string::npos) {
+                    const int in = e.text.find("within days") != std::string::npos ? 4 : e.text.find("about a week") != std::string::npos ? 10 : e.text.find("two weeks") != std::string::npos ? 18 : 28;
                     told.push_back({e.hour, e.cell, e.hour + in * 36, false, e.text, c.looming(e.cell, c.player)});
                 }
                 for (auto& u : c.units) if (u.assault >= 0 && c.enemies(c.player, u.nation)) for (int j : c.at(u.assault)) if (const Unit& v = c.units[size_t(j)]; v.nation == c.player) {
@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
         c.setCalm(false), run(c, 20);
         bool any = !c.earth.empty();
         for (auto& u : c.units) any |= u.weary || u.away || u.nose;
-        for (auto& e : c.events) any |= e.what == Event::Line && e.text.rfind("The general staff", 0) != 0;       // that one speaks without it, general.cpp
+        for (auto& e : c.events) any |= e.what == Event::Line && e.text.rfind("The General Staff", 0) != 0;       // that one speaks without it, general.cpp
         for (auto& h : c.hqs) any |= h.duty != Duty::Usual || h.week.hour >= 0;
         check(!any, "without the switch nothing of it is there after twenty days", any);
     }
@@ -221,7 +221,7 @@ int main(int argc, char** argv) {
     for (int h : armies(after[0], de)) chose += after[0].hqs[size_t(h)].duty != Duty::Usual;
     check(chose >= 3, "the enemy's staffs do the same by their own judgement: armies", chose);
     int came = 0, words_ = 0;
-    for (auto& e : after[1].events) came += e.what == Event::Line && e.nation == fr && (e.text.find("They came over") != std::string::npos || e.text.find("A raid on") != std::string::npos);
+    for (auto& e : after[1].events) came += e.what == Event::Line && e.nation == fr && (e.text.find("An enemy raid") != std::string::npos || e.text.find("A raid on") != std::string::npos);
     check(came >= 2, "and they raid him too: raids in six weeks", came);
     for (auto& e : after[1].events) words_ += e.what == Event::Line && e.text.find("digs: field works") != std::string::npos;
     check(words_ >= 10, "once a week a sentence for each army", words_);
@@ -236,7 +236,7 @@ int main(int argc, char** argv) {
                 check(!c.considerForay(v.cell, false) || c.considerForay(v.cell, false).unit != v.unit, "whoever goes tonight is not sent twice, odds", v.odds);
             }
             for (int hour = 0; hour < 24; ++hour) for (size_t k = (c.step(), heard); k < c.events.size(); ++k, ++heard) if (const Event& e = c.events[k]; e.what == Event::Line && e.weight == 2) {         // looked at in the same hour: a later report may take the place of this one
-                if (e.text.find("brought in") != std::string::npos) { ++won; for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].nation == de && c.known[fr][i].cell == c.units[i].cell && (c.known[fr][i].flags & Report::Named) && c.known[fr][i].hour == e.hour) { ++named; break; } }
+                if (e.text.find("brought back") != std::string::npos) { ++won; for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].nation == de && c.known[fr][i].cell == c.units[i].cell && (c.known[fr][i].flags & Report::Named) && c.known[fr][i].hour == e.hour) { ++named; break; } }
                 off += e.text.find("called off") != std::string::npos;
                 if (won + off < 4) printf("      %s\n", e.text.c_str());
             }
@@ -342,7 +342,7 @@ int main(int argc, char** argv) {
         for (int n = 0; n < 80; ++n) {
             run(c, 1);
             for (int h : armies(c, c.player)) { Hq& q = c.hqs[size_t(h)]; if (q.wants != Hq::Nothing) { if (q.wants == Hq::Pressed) c.goOn(h); else c.stay(h); } if (how && q.wish != Hq::Content) c.tell(h, Duty::Dig), c.nod(h); }
-            for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Asks && e.nation == c.player && e.hq >= 0 && e.text.find("could strike") != std::string::npos) ++asks[e.hq];
+            for (; heard < c.events.size(); ++heard) if (const Event& e = c.events[heard]; e.what == Event::Asks && e.nation == c.player && e.hq >= 0 && e.text.find("could counter-attack") != std::string::npos) ++asks[e.hq];
         }
         int most = 0;
         for (auto& [h, n] : asks) if (const std::string& name = c.hqs[size_t(h)].name; name == "1st Army" || name == "5th Army" || name == "7th Army") most = std::max(most, n);

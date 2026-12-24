@@ -101,7 +101,7 @@ struct Walk {
                 if (c.hour % 24 == 7 || c.hour % 24 == 13) questions(c, heard, did);
             }
         }
-        for (auto& e : c.events) prisoners += e.what == Event::Line && e.text.find("brought in") != std::string::npos;
+        for (auto& e : c.events) prisoners += e.what == Event::Line && e.text.find("brought back") != std::string::npos;
         tell("%s  %s, %d days from %s on, seed %d: %d duties, %d raids (%d with prisoners), %d attacks, %d moved, %d second wars, %d saved and opened\n", bad ? "FAIL" : "ok  ", c.nations[me].name.c_str(), days, dateOf(begun.hour / 24).c_str(), int(seed), duties, raids, prisoners, attacks, moved, wars, saves);
     }
 };

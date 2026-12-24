@@ -6,6 +6,8 @@ click @menu:New_war
 click @choose:DE
 click @choose:begin
 wait 1
+try @read:away
+wait 0.3
 click @decide:yes
 expect staffs ask: 5, .*10th Army.*
 wait 1.5
@@ -21,7 +23,7 @@ wait 0.4
 shot wait2
 # The disc on the map is the same answer.
 click @ask:mark:1
-expect answer: 10th Army: Drive on Radomsko, in .*
+expect answer: 10th Army: Attack towards Radomsko, in .*
 wait 1
 click @ask:army:3rd_Army
 click @ask:wait
@@ -38,7 +40,7 @@ click @button:Approve
 expect directive 8th Army: Attack .*
 wait 1
 click @ask:all
-expect answer: 14th Army goes by its staff's plan\.
+expect answer: 14th Army follows its own plan\.
 no @ask:all
 wait 0.5
 click @hud:orders
@@ -70,7 +72,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded
@@ -88,7 +90,7 @@ wait 0.3
 click @menu:Settings
 wait 0.3
 shot wait7
-click @set:Your_armies+
+click @set:Armies_without_orders+
 key Escape
 key Escape
 wait 0.3

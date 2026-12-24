@@ -1,0 +1,48 @@
+# start: --front
+# A walk round the whole game for whoever wants to judge its look: title, choice, first paper, the table, an army, a battle, soldiers, the pages.
+wait 1.5
+shot tour01
+click @menu:New_war
+wait 1
+shot tour02
+click @choose:FR
+wait 0.5
+shot tour03
+click @choose:begin
+wait 1.5
+shot tour04
+try @read:away
+wait 0.6
+shot tour05
+try @tonight:away
+try @aims:away
+wait 0.6
+shot tour06
+key 2
+go
+until 9:30
+key space
+wait 0.5
+look 6.3:49.2 420000
+wait 0.5
+shot tour07
+click @army:3rd_Army
+wait 0.6
+shot tour08
+clear
+look 2.35:48.85 30000
+shot tour09
+look 2.35:48.85 2500
+shot tour10
+look 6.3:49.35 9000
+shot tour11
+look 6.3:49.35 1200
+shot tour12
+key e
+wait 1
+shot tour13
+key 2
+wait 0.6
+shot tour14
+key Escape
+wait 0.3

@@ -11,11 +11,12 @@ namespace ui {
 using namespace sim;
 
 void Ui::init(app::View& v, app::Game& g) {
+    photos_.init(pictureFolder());
     reset(v, g);
     warBegin(g);
     taught_ = stripTaught_ = g.trace && !std::getenv("WW2_LEARN"), moves_ = !g.trace || std::getenv("WW2_MOVES");               // scripts and pictures do not wait for papers
     readSettings(g);
-    if (g.front) menu_ = Menu, begun_ = false, g.look = {};
+    if (g.front) menu_ = Menu, begun_ = false, g.veiled = true, g.look = {};
     g.onMinute.push_back([this, &g](const Battle&, const Battle&) { watch(g); });
     g.onRun.push_back([this, &g] { everyHour(g); });
 }
@@ -260,7 +261,7 @@ void Ui::command(app::Game& g, Order o, Spot to) {
         if (!g.order(s.company, guns ? Order::Move : o, x, y) && !g.order(s.company, guns ? Order::Move : o, to.x, to.y)) ++stuck;
     }
     if (stuck < int(who.size())) sound::play(sound::Cue::Pencil);
-    if (stuck) refusal_ = stuck == int(who.size()) ? "No way there" : say("No way there for %d", stuck), refusedAt_ = -1;
+    if (stuck) refusal_ = stuck == int(who.size()) ? "They cannot get there" : say("%d of them cannot get there", stuck), refusedAt_ = -1;
 }
 void Ui::halt(app::Game& g) {
     if (!able(g).empty()) sound::play(sound::Cue::Pencil);
@@ -575,7 +576,7 @@ void Ui::watch(app::Game& g) {
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("stand thick") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("thickest mass") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {
@@ -626,12 +627,13 @@ void Ui::watch(app::Game& g) {
         if (!ownBattalion(g, int(i)) || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has done what it was told", 0, middle(n)), happens(g, NothingToDo, n.name + " has done what it was told", middle(n), int(i));
+        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, n.name + " has carried out its orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }
 
 void Ui::update(app::View& v, app::Game& g) {
+    photos_.update(v.text);
     if (g.books == 1) g.books = 0, worksOpen(g);
     g.typing = works_.open && works_.drawing && works_.naming;
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
@@ -678,7 +680,7 @@ void Ui::update(app::View& v, app::Game& g) {
         if (c.side == g.player && !c.gone() && c.state != State::Routed && c.x / 10 > scenario::railAt(*g.now(), c.y / 10) + 120) crossed_ = true;
     if (!dayShown_ && g.minutes() >= g.begins + scenario::kEnd) {
         dayShown_ = true, result_ = {}, scenario::finish(*g.now(), result_);
-        if (aloft_) wireSays_.clear(), wire_ = "Mokra, report of the day", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
+        if (aloft_) wireSays_.clear(), wire_ = "The day at Mokra is over", wiredAt_ = time_, wireTick_ = g.now()->tick, wireOpens_ = DayReport, sound::play(sound::Cue::Telephone);     // the war goes on
         else day_ = true, g.paused = true, sound::play(sound::Cue::Paper);
     }
     g.stopAt = dayShown_ || aloft_ ? 0 : g.begins + scenario::kEnd;
@@ -820,6 +822,12 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
 bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
+    if (storyKey(g, k)) return true;
+    if (open_.starts_with("opening:")) {                         // the first page: Enter begins, and closes the long text as Escape does
+        if (about_ && (k == SDLK_ESCAPE || k == SDLK_RETURN || k == SDLK_KP_ENTER)) about_ = false, readTop_ = 0;
+        else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) firstAway(g, open_);
+        return k != SDLK_F11;
+    }
     if (!open_.empty() || attack_ > 0) {
         if (k == SDLK_ESCAPE) {
             attack_ = 0;
@@ -827,7 +835,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
         }
         return k != SDLK_F11;
     }
-    if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { morning_ = end_ = false; return true; }
+    if ((morning_ || end_) && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { if (end_) reviewClose(g); morning_ = false; return true; }
     if (end_) return k != SDLK_F11;                             // nothing goes on under the account: a war that began there would change it
     if (tonight_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE || k == SDLK_F8)) { tonight_ = false; return true; }
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
@@ -890,7 +898,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
 }
 
 void Ui::under(app::View& v, app::Game& g) {
-    if (fronts()) return;
+    if (fronts() || !begun_ || menu_ || g.stage.on) return;
     taken_.clear();
     Paint p(v);
     view_ = &v, lookScale_ = p.s;
@@ -911,11 +919,23 @@ void Ui::overlay(app::View& v, app::Game& g) {
     under_ = 0;                                                 // weeksSlip() says how far down the other slips begin; at a battle there is no such strip
     hots_.clear();
     if (g.trace) g.said.clear(), Paint::said = &g.said;
-    if (!fronts()) scaleBar(p);
+    Paint::today = int(g.minutes()) / 1440;
+    if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
-    g.veiled = fronts();
+    g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
+    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
-        fronts() ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (menu_) {                                                // a war that is stopped: his papers are put away, the map stays
+        menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (g.war && open_.starts_with("opening:")) {              // the first page of a war: the land behind it, and nothing else yet
+        paperSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

@@ -18,6 +18,8 @@ The finished models are in git too, under `assets/models/<family>/` (Git LFS, 2 
     tools/assets/keep                                        # finished models that are new or changed go there; then commit them
     tools/assets/pack                                        # out/assets/models.pack out of those; a tree beside the main one holds only pointers and gets the 2 GB here
 
+The music lies beside them in the same way, `assets/music/`, 22 MB: `tools/sound/score/keep` puts finished pieces there ([sound.md](sound.md)).
+
 A fresh clone from GitHub needs git-lfs (`git lfs install` once), or it has pointers of 130 bytes instead of models. A model that is changed
 is stored whole again, for good: keep it when it is finished, not after every try.
 

@@ -2,6 +2,8 @@
 # The slips that stop the clock lie on one table: France, January 1936. The slip of a new army goes when the papers are put away, when a tool is taken, when the garrison slip
 # comes and the other way round; Return signs only the one that is seen. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:FR
 click @choose:begin
@@ -52,7 +54,7 @@ meet @button:Group
 no @button:Garrison
 clear
 key Return
-expect grouped: .* is formed of
+expect grouped: .* has been formed with
 refuse garrison signed
 wait 0.3
 # An army of his own with the garrison slip open, and Dissolve.
@@ -66,7 +68,7 @@ meet @button:Group
 shot ownslips1
 clear
 key Return
-expect grouped: .* is dissolved
+expect grouped: .* has been dissolved
 refuse garrison signed
 # Others in hand while the garrison slip lies there: it goes.
 click @army:4th_Field_Army

@@ -6,13 +6,13 @@
 namespace campaign {
 
 const char* words(Answer a) {
-    static const char* w[] = {"yes", "it no longer exists", "it is fighting a battle of its own", "it is on a train", "it is still mobilising", "fortress troops do not move", "no land there",
-        "neutral ground", "no way there", "no railway joins the two", "not yours to command", "nobody there to obey", "not at the moment", "the enemy is too near", "no railway of ours here", "it is on board a ship; Hold calls it back", "it is broken and cannot attack before it has rested", "it has not the supplies to attack", "frontier troops stay in their district", "by treaty no soldiers may be there", "say where", "that is our own land"};
+    static const char* w[] = {"yes", "it no longer exists", "it is in the middle of a battle", "it is on a train", "it is still mobilising", "fortress troops cannot move", "there is no land there",
+        "that is neutral territory", "it cannot get there", "no railway connects the two places", "that army is not under your command", "it has no troops", "that is not possible now", "the enemy is too close", "we have no railway here", "it is at sea; Hold calls it back", "it is broken and must rest before it attacks", "it lacks the supplies to attack", "frontier troops stay in their district", "a treaty forbids troops there", "choose a place", "that is our own land"};
     static_assert(sizeof w / sizeof *w == size_t(Answer::kAnswers));
     return w[size_t(a)];
 }
 const char* words(Reason r) {
-    static const char* w[] = {"", "worn out", "tired from marching", "out of supply", "the enemy ahead is too strong", "no way there", "waiting for its neighbours", "surrounded", "overrun"};
+    static const char* w[] = {"", "exhausted", "tired from marching", "out of supply", "the enemy ahead is too strong", "there is no way through", "waiting for its neighbours", "surrounded", "overrun"};
     return w[size_t(r)];
 }
 const char* words(Progress::Doing d) {
@@ -20,6 +20,15 @@ const char* words(Progress::Doing d) {
     return w[size_t(d)];
 }
 
+// Names that the English of 1939 left alone (Kraków, Łódź, Lwów, Danzig) stay as the map has them.
+const std::string& english(const std::string& town) {
+    static const std::map<std::string, std::string> names = {{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"},
+        {"Bruxelles", "Brussels"}, {"Brussel", "Brussels"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"Kyiv", "Kiev"}, {"München", "Munich"}, {"Köln", "Cologne"}, {"Nürnberg", "Nuremberg"}, {"Hannover", "Hanover"}, {"Torino", "Turin"}, {"Milano", "Milan"},
+        {"Napoli", "Naples"}, {"Genova", "Genoa"}, {"Venezia", "Venice"}, {"Firenze", "Florence"}, {"Padova", "Padua"}, {"Mantova", "Mantua"}, {"Siracusa", "Syracuse"}, {"Göteborg", "Gothenburg"}, {"Antwerpen", "Antwerp"}, {"Gent", "Ghent"}, {"Brugge", "Bruges"},
+        {"Dunkerque", "Dunkirk"}, {"Genève", "Geneva"}, {"Luzern", "Lucerne"}, {"Sevilla", "Seville"}, {"La Coruña", "Corunna"}, {"Alger", "Algiers"}, {"Tanger", "Tangier"}, {"Tiranë", "Tirana"}, {"Athína", "Athens"}, {"Thessaloniki", "Salonika"}};
+    const auto k = names.find(town);
+    return k == names.end() ? town : k->second;
+}
 std::string Campaign::place(int cell) const {
     if (cell < 0) return "";
     int best = -1;
@@ -31,9 +40,9 @@ std::string Campaign::place(int cell) const {
     }
     if (best < 0) return "";
     const City& c = ground->cities[size_t(best)];
-    if (ground->apart(c.cell, cell) <= 1) return c.name;
+    if (ground->apart(c.cell, cell) <= 1) return english(c.name);
     static const char* side[] = {"east of ", "north-east of ", "north of ", "north-west of ", "west of ", "south-west of ", "south of ", "south-east of "};
-    return side[ground->direction(c.cell, cell)] + c.name;
+    return side[ground->direction(c.cell, cell)] + english(c.name);
 }
 
 // ---- A division -----------------------------------------------------------------------------------------------

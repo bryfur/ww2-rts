@@ -1,0 +1,69 @@
+# Names of the seas on the globe, in the English of the day. Ours, from any atlas.
+# reach   kilometres of open water round the point, which says how large the letters are and from how far one reads them
+name	lon	lat	reach
+North Atlantic Ocean	-40	33	2200
+South Atlantic Ocean	-15	-28	2200
+North Pacific Ocean	-160	30	3200
+North Pacific Ocean	172	34	2300
+South Pacific Ocean	-125	-28	3400
+Indian Ocean	78	-22	2600
+Arctic Ocean	-160	80	1100
+Southern Ocean	20	-60	1700
+Southern Ocean	-140	-62	1700
+Norwegian Sea	2	68	480
+Greenland Sea	-8	76	420
+Barents Sea	40	74.5	520
+Kara Sea	70	76	420
+Laptev Sea	125	76	420
+East Siberian Sea	162	73.5	400
+Bering Sea	-178	58	750
+Sea of Okhotsk	149	54	620
+Sea of Japan	135	40	430
+Yellow Sea	123	35.8	260
+East China Sea	125.5	29	420
+Philippine Sea	134	19	950
+South China Sea	114	14	720
+Gulf of Siam	101.5	9.5	230
+Sulu Sea	120	8.4	220
+Celebes Sea	122	3.5	300
+Banda Sea	127	-5.6	300
+Java Sea	111.5	-5.2	300
+Arafura Sea	135.5	-9.4	330
+Timor Sea	127	-11.7	260
+Coral Sea	156	-17	850
+Solomon Sea	153.4	-8	260
+Tasman Sea	161	-38	850
+Bay of Bengal	88	14	750
+Andaman Sea	96	11	330
+Arabian Sea	64	15	900
+Gulf of Aden	48	12.3	200
+Red Sea	38.5	20	190
+Persian Gulf	51.6	27.2	190
+Gulf of Oman	58.8	24.9	150
+Mozambique Channel	41	-18	380
+Gulf of Guinea	2	1	700
+Caribbean Sea	-75	15	650
+Gulf of Mexico	-90	25	620
+Sargasso Sea	-62	27	700
+Labrador Sea	-52	58	550
+Baffin Bay	-67	73	420
+Hudson Bay	-85	60	450
+Gulf of Alaska	-146	56.5	620
+Gulf of California	-111.5	27	130
+North Sea	3.5	56.3	300
+Baltic Sea	19.5	57.3	190
+Bay of Biscay	-4.5	45.4	280
+Mediterranean Sea	18.5	34.6	420
+Tyrrhenian Sea	12	40	190
+Adriatic Sea	15.4	43	130
+Ionian Sea	19	37.6	170
+Aegean Sea	25	38.6	150
+Black Sea	34.5	43.4	300
+Caspian Sea	50.8	42	190
+Weddell Sea	-45	-72	650
+Ross Sea	-175	-75	550
+Drake Passage	-64	-58.5	420
+Great Australian Bight	130	-34.5	430
+Denmark Strait	-27	66.5	230
+Davis Strait	-58	66.5	230
+Bismarck Sea	148	-3.8	200

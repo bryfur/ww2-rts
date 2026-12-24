@@ -11,6 +11,7 @@ layout(location = 0) out vec2 vP;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out float vMorph;
 layout(location = 3) flat out uint vTile;
+layout(location = 4) out vec2 vFar;
 
 void main() {
     uint s = squares.s[gl_InstanceIndex];
@@ -30,6 +31,7 @@ void main() {
     pos.z += dugBy(pos.xy) * frame.exag;
     if (any(notEqual(c, g))) pos.z -= 0.25;
     vPos = pos; vTile = which;
+    vFar = vec2(0.5, 0.79);                     // only from high up does anybody ask
 #ifdef SHADOW
     gl_Position = frame.sunView * vec4(pos, 1.0);
 #else

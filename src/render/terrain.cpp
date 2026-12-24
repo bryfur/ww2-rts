@@ -384,13 +384,15 @@ void Terrain::light(const Camera& cam, double dt) {
     Vec3 sun{std::cos(h) * std::sin(sky.sunTurn), std::cos(h) * std::cos(sky.sunTurn), std::sin(h)};
     if (night > 0.5f) sun = {0.35f, -0.55f, 0.76f};
     frame.sun = map_ > 0.5f ? frame.sun : sun;
-    const Vec3 warm = mix({1.35f, 1.22f, 1.0f}, {1.35f, 0.80f, 0.42f}, low), moon{0.165f, 0.215f, 0.330f};
+    const bool rises = std::sin(sky.sunTurn) > 0;                                       // a morning is pale and clear, an evening gold
+    const Vec3 warm = mix(mix({1.35f, 1.22f, 1.0f}, {1.44f, 1.31f, 1.09f}, step(0.45f, 0.75f, up)), rises ? Vec3{1.32f, 0.92f, 0.62f} : Vec3{1.40f, 0.78f, 0.38f}, low), moon{0.165f, 0.215f, 0.330f};
     Vec3 direct = mix(times(moon, 1 - 0.45f * cloud), times(warm, day * (1 - 0.88f * cloud * cloud)), day);
     Vec3 ambient = mix({0.100f, 0.136f, 0.225f}, mix({0.32f, 0.38f, 0.46f}, {0.36f, 0.38f, 0.41f}, cloud), day);
     ambient = times(ambient, 1 - 0.22f * cloud * day);
     ambient = mix(ambient, {0.19f, 0.235f, 0.34f}, low * day * (1 - cloud) * 0.75f);      // a low sun leaves the sky to light the shadows, and that is blue
     Vec3 over = mix({0.022f, 0.034f, 0.080f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
     Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.55f, 0.50f, 0.48f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    ambient = times(ambient, 1 - 0.13f * step(0.45f, 0.75f, up) * (1 - cloud));          // hard light at noon
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.night[0] = (1 - day) * (1 - map_), frame.night[1] = (1 - step(-0.05f, 0.10f, up)) * (1 - 0.6f * map_);      // lamps burn until the sun is up
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
@@ -399,6 +401,19 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
     frame.fog *= 1 + (hazy * (1 - 0.35f * low * day) - 1) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
+    // On a still, clear morning mist lies in the hollows until the sun has some strength. Thin: what the battle says of sight is another matter (units.cpp).
+    if (hazy == 1 && rises && cam.dist < 26000) {
+        const float dawn = step(-0.12f, -0.02f, up) * (1 - step(0.20f, 0.40f, up)) * (1 - step(4, 8, std::hypot(sky.windX, sky.windY))) * (1 - step(0.5f, 0.9f, cloud)) * (1 - std::min(1.0f, sky.rain * 2));
+        if (dawn > 0) {
+            float low_ = 1e9f, sum = 0;                                                 // the lower ground round about, by whole squares so that it does not wander with the camera
+            const double cx = std::floor(cam.x / 700) * 700, cy = std::floor(cam.y / 700) * 700;
+            for (int k = 0; k < 25; ++k) { const float h = groundAt(cx + (k % 5 - 2) * 700, cy + (k / 5 - 2) * 700); sum += h / 25, low_ = std::min(low_, h); }
+            const float floor = low_ + 0.25f * (sum - low_);
+            hollow_ = hollow_ < -400 || std::fabs(hollow_ - floor) > 60 ? floor : hollow_ + (floor - hollow_) * std::min(1.0f, float(dt) * 0.6f);
+            frame.mistZ = mist.much > 0 ? frame.mistZ : float(hollow_ * cam.exaggeration() - camZ_), frame.mistDeep = mist.much > 0 ? frame.mistDeep : 11 * float(cam.exaggeration());
+            frame.mist = std::max(frame.mist, 0.17f * dawn * (1 - step(9000, 26000, float(cam.dist))));
+        }
+    }
     // Over a battlefield the air has depth: from dust and smoke of the day, and thicker while the sun is low and the ground still damp.
     if (hazy == 1) frame.fog *= 1 - (0.42f + 0.28f * low * day) * (1 - step(2500, 14000, float(cam.dist)));
     auto under = [&](Vec3& a, Vec3 k) { a = {a.x * (1 + (k.x - 1) * (1 - map_)), a.y * (1 + (k.y - 1) * (1 - map_)), a.z * (1 + (k.z - 1) * (1 - map_))}; };

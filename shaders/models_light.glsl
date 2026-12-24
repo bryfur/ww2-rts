@@ -87,6 +87,16 @@ void main() {
             float light = clamp(dot(b.rgb, vec3(0.3, 0.6, 0.1)) / 0.14, 0.25, 1.3);
             b.rgb = mix(b.rgb, gold * light, 0.92 * turned(frame.season + 1.1 * ahead + 0.8 * (0.55 - s.g)));
         }
+        // From some way off a crown is a few lumps with a picture on them. Leaves again: a ragged edge, light and dark clumps, and holes one looks through.
+        if (s.g > 0.004 && seen != 0 && vTone.a > 1.5) {
+            float d = length(vPos), much = (vTone.a > 2.5 ? 1.0 : 0.75) * (1.0 - smoothstep(500.0, 900.0, d)), lod = log2(max(d * frame.pixel * 4.0, 1e-3));
+            vec3 q = vec3(frame.eye + vPos.xy, vPos.z + frame.camZ);
+            float p1 = textureLod(sampler2D(noises, REPEAT), vec2(q.x + 0.5 * q.z, q.y + 0.6 * q.z) / 72.0, max(lod + 1.8, 0.0)).r, p2 = textureLod(sampler2D(noises, REPEAT), vec2(q.y - 0.7 * q.z, 1.1 * q.z + 0.35 * q.x) / 31.0, max(lod + 3.0, 0.0)).r;
+            float clump = clamp(0.5 + 2.1 * (0.55 * p1 + 0.45 * p2 - 0.5), 0.0, 1.0), rim = 1.0 - abs(dot(n, v));
+            if (much * (rim * 1.05 + 0.20) * (1.25 - clump) > 0.56) b.a = 0.0;
+            b.rgb *= mix(1.0, 0.40 + 1.20 * clump, much), s.b *= mix(1.0, 0.45 + 0.55 * smoothstep(0.15, 0.60, clump), much);
+            n = normalize(n + much * vec3(p1 - 0.5, p2 - 0.5, 0.6 * (p1 - p2)) * 1.3);
+        }
         s.a = 1.0, s.g = 0.0;
         b.rgb = mix(b.rgb, dot(b.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.04, 1.06, 0.62), 0.45) * 0.88;          // summer's end: less yellow in the green
     }
@@ -122,7 +132,7 @@ void main() {
 
     // The same light as shaders/things.frag, and what a surface throws back of it.
     float reached = cloudShade(vPos) * sunlight(vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
-    float nl = dot(n, frame.sun), lit = max(nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
+    float nl = dot(n, frame.sun), lit = max(kind == TREE ? nl * 0.66 + 0.34 : nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
     vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     // vWhat.w of a ship: Instance::pose2, the lights thrown on her in the dark; 0 by day, and then nothing is done here.
     if (kind == SHIP && vWhat.w != 0u) for (int i = 0; i < 2; ++i) {
@@ -141,5 +151,7 @@ void main() {
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.34, 0.36, 0.14) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
+    // Whoever fights here stands out a little from what he stands on: the sky's light along his upper edge.
+    if (kind < HOUSE) col += (frame.skylit * 0.62 + frame.sunlit * 0.10 * reached) * square(1.0 - nv) * smoothstep(-0.25, 0.55, n.z) * mix(0.55, 1.0, small_);
     outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

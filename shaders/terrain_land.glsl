@@ -182,7 +182,7 @@ vec4 edges(uint layer, vec2 p, float size) {                        // metres to
 const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5;
 const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
 
-float astray(float foot) { return 1.0 - smoothstep(1.6, 2.8, foot); }
+float astray(float foot) { return 1.0 - smoothstep(1.2, 2.0, foot); }
 
 // Lamps in the windows and streets of a town at night: points of warm light, fewer and larger ones from higher up, that thin out where the houses do. lit: the share that is not covered.
 vec3 lampsAt(ivec2 w, vec2 f, float foot, int side, float settled, float lit) {
@@ -249,7 +249,7 @@ void main() {
     float needles = float(land.g) / 255.0;
     float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot);
     Field field;
-    bool known = !BEYOND(2.8);
+    bool known = foot < 2.0;
     if (known && a.x < 0.99) field = fieldAt(w, f, fieldKind);
     if (known) {                                                    // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
         vec4 c = vec4(0), d_ = vec4(0);

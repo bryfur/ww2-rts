@@ -167,7 +167,7 @@ title Not where they expect it
 days 60
 text The first line thin and dug in, the mass of the army two hundred kilometres behind it, airfields that change. It means saying aloud that an enemy may come a long way.
 takes alarm DE 3
-gives works DE 450;works RO 300;will 6;staff 94
+gives works DE 450;works PL 300;works RO 300;will 6;staff 94
 told The Red Army puts its main forces behind the rivers
 
 path su_alone
@@ -183,7 +183,7 @@ text The regime stays, and holds what it has taken. The Report runs on.
 wanted Maxim Litvinov, who had lost his office for it; Sir Stafford Cripps asked for it in July 1940 and was heard politely.
 source memory
 won When it begins, it does not begin as Berlin has planned it.
-fails war:DE-SU,!su_alone5 = Germany has attacked first.
+fails war:DE-SU,!su_alone4 = Germany has attacked first.
 step su_alone1
 start 1939
 title Listen to Cripps

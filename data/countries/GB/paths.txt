@@ -189,7 +189,7 @@ odds +25 broken:DE = Berlin has broken its word in Prague
 odds +20 open:danzig = Danzig is being asked for
 odds +10 guarantee = We have promised to defend Poland
 lost Warsaw will not have the Red Army on its soil, whoever asks
-gives offer alliance 14;alarm PL 4;alarm SU -5
+gives offer alliance 12;alarm PL 4;alarm SU -5
 told Warsaw agrees to let the Red Army pass, if London and Paris answer for it
 step gb_moscow4
 start 1936
@@ -198,7 +198,7 @@ days 30
 need !moscow = Moscow has not chosen yet
 need !moscow2 = Moscow has not chosen yet
 text The Foreign Secretary goes himself, by air, with a paper that says he may sign. In history an admiral went by slow ship, and had to look for his authority in his luggage.
-gives offer alliance 16;offer pactberlin -8;alarm SU -6;favour SU 10 sent the Foreign Secretary with full powers;alarm DE 5
+gives offer alliance 7;offer pactberlin -3;alarm SU -6;favour SU 10 sent the Foreign Secretary with full powers;alarm DE 5
 told The British Foreign Secretary flies to Moscow with full powers
 step gb_moscow5
 start 1936

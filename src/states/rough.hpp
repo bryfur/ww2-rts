@@ -62,7 +62,7 @@ struct Rough {
         for (const char* n : {"BE", "NL", "LU"}) if (const auto& m = view.side[data->power(n)]; !m.beaten) between += m.day30;
         Outlook& o = view.outlook[DE];
         o = {};
-        if ((view.side[DE].foes >> FR & 1) && !view.side[FR].beaten && !view.side[DE].beaten) {
+        if (view.side[DE].foes.has(FR) && !view.side[FR].beaten && !view.side[DE].beaten) {
             const double odds = 100 * std::log2(std::max(1.0, 0.65 * double(view.side[DE].day30)) / std::max(1.0, 0.45 * double(theirs) + 0.7 * double(between)));
             o.foe = int8_t(FR), o.around = int16_t(std::clamp(odds, -900.0, 900.0)), o.through = int16_t(o.around - 100);
         }
@@ -81,7 +81,7 @@ struct Rough {
         // what that costs in divisions is in wish() already.
         if (d.day == 1) purse = std::max<int64_t>(0, purse - 9000);
         // Wars. The weaker loses its army at a pace that follows the odds: Poland's was gone in five weeks.
-        for (size_t a = 0; a < data->powers.size(); ++a) for (size_t b = 0; b < data->powers.size(); ++b) if ((view.side[a].foes >> b & 1) && !view.side[a].beaten && !view.side[b].beaten) fight(int(a), int(b));
+        for (size_t a = 0; a < data->powers.size(); ++a) for (size_t b = 0; b < data->powers.size(); ++b) if (view.side[a].foes.has(b) && !view.side[a].beaten && !view.side[b].beaten) fight(int(a), int(b));
         show();
         auto acts = states.morning(view);
         for (auto& x : acts) apply(x);
@@ -90,19 +90,19 @@ struct Rough {
         return acts;
     }
     Bits contact(int a) const {                                 // whom it can reach at all
-        Bits b = 0;
+        Bits b;
         static const std::pair<const char*, const char*> near[] = {{"DE", "PL FR CZ AT BE NL LU DK NO LT YU GR SU"}, {"SU", "PL FI EE LV LT RO DE"}, {"IT", "FR AL GR YU"}, {"HU", "CZ RO YU"}, {"PL", "CZ LT"}, {"BG", "RO GR"}};
-        for (auto& [x, l] : near) { std::istringstream w(l); for (std::string y; w >> y;) { if (p(x) == a) b |= Bits(1) << p(y.c_str()); if (p(y.c_str()) == a) b |= Bits(1) << p(x); } }
+        for (auto& [x, l] : near) { std::istringstream w(l); for (std::string y; w >> y;) { if (p(x) == a) b |= bit(p(y.c_str())); if (p(y.c_str()) == a) b |= bit(p(x)); } }
         return b;
     }
     void fight(int a, int b) {                                  // a attacks b
-        if (!(contact(a) >> b & 1)) return;
+        if (!(contact(a).has(b))) return;
         // Between Germany and the West stand the works: nobody gets through them before Belgium is in it, and whoever sits behind them is no help to those who fight elsewhere.
         const auto behind = [&](int o) { return o == p("FR") || o == p("GB"); };
-        const bool shut = !(view.side[p("BE")].beaten || view.side[p("BE")].foes >> DE & 1), west = a == DE && behind(b);
+        const bool shut = !(view.side[p("BE")].beaten || view.side[p("BE")].foes.has(DE)), west = a == DE && behind(b);
         if (shut && (west || (b == DE && behind(a)))) return;
         int64_t mine = strength[a], his = strength[b];
-        for (size_t o = 0; o < data->powers.size(); ++o) if (int(o) != a && (view.side[o].foes >> b & 1) && (contact(int(o)) >> b & 1) && !(shut && b == DE && behind(int(o)))) mine += strength[o];
+        for (size_t o = 0; o < data->powers.size(); ++o) if (int(o) != a && view.side[o].foes.has(b) && (contact(int(o)).has(b)) && !(shut && b == DE && behind(int(o)))) mine += strength[o];
         if (west) his += std::min<int64_t>(strength[p("GB")], 13000);          // what Britain had in France by May 1940
         const int64_t odds = mine * 1000 / std::max<int64_t>(1, his);
         if (odds < 1050) return;
@@ -111,8 +111,8 @@ struct Rough {
         s.lost = int16_t(std::min(1000, s.lost + 1000 / days)), s.land = s.lost;
         if (s.lost >= 550) s.capital = false;
         if (s.lost >= 990) {                                    // and it is over for everybody who fought it
-            s.beaten = true, s.foes = 0;
-            for (auto& o : view.side) o.foes &= ~(Bits(1) << b);
+            s.beaten = true, s.foes = {};
+            for (auto& o : view.side) o.foes &= ~bit(b);
         }
     }
     void apply(const Act& a) {
@@ -122,7 +122,7 @@ struct Rough {
         case What::Partial: level(a.by, Level::Partial); break;
         case What::General: level(a.by, Level::General); break;
         case What::StandDown: view.side[a.by].level = Level::Peace; break;
-        case What::War: view.side[a.by].foes |= Bits(1) << a.about, view.side[a.about].foes |= Bits(1) << a.by, level(a.by, Level::General), level(a.about, Level::General); break;
+        case What::War: view.side[a.by].foes |= bit(a.about), view.side[a.about].foes |= bit(a.by), level(a.by, Level::General), level(a.about, Level::General); break;
         case What::Settle: {
             const std::string& q = data->questions[size_t(a.question)].id;
             const int cz = p("CZ"), at = p("AT");
@@ -132,14 +132,14 @@ struct Rough {
             if (a.about >= 0 && data->questions[size_t(a.question)].form == Question::Attack) view.side[a.about].beaten = true;
             break;
         }
-        case What::Peace: if (a.about >= 0) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by); break;          // as Campaign::peaceAlone
+        case What::Peace: if (a.about >= 0) view.side[a.by].foes &= ~bit(a.about), view.side[a.about].foes &= ~bit(a.by); break;          // as Campaign::peaceAlone
         case What::Truce: case What::LayDown:
-            view.side[a.by].beaten = true, view.side[a.by].foes = 0;
-            for (auto& o : view.side) o.foes &= ~(Bits(1) << a.by);
+            view.side[a.by].beaten = true, view.side[a.by].foes = {};
+            for (auto& o : view.side) o.foes &= ~bit(a.by);
             break;
         default: break;
         }
-        if (a.what == What::Settle && a.about >= 0 && states.crisis(a.question).fought && (states.crisis(a.question).stage == States::Settled || data->questions[size_t(a.question)].limited == 1)) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by);
+        if (a.what == What::Settle && a.about >= 0 && states.crisis(a.question).fought && (states.crisis(a.question).stage == States::Settled || data->questions[size_t(a.question)].limited == 1)) view.side[a.by].foes &= ~bit(a.about), view.side[a.about].foes &= ~bit(a.by);
     }
 };
 }  // namespace states

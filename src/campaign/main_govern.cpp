@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
             c.cabinets.states.leaning = leaning;
             if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed), c.cabinets.states.mute = mute;
             std::map<std::string, int> mine;
-            uint64_t foes[kNations] = {};
+            Nations foes[kNations] = {};
             size_t told = 0;
             std::vector<uint8_t> stage(c.cabinets ? c.cabinets.data->questions.size() : 0);
             for (size_t q = 0; q < stage.size(); ++q) stage[q] = c.cabinets.states.crisis(int(q)).stage;       // what was so on the first day
@@ -66,8 +66,8 @@ int main(int argc, char** argv) {
                 }
                 if (west >= 0 && c.since() == west * 24) for (const char* n : {"Belgium", "Netherlands", "Luxembourg"}) c.declare(c.player, find(n));
                 c.step();
-                for (int a = 1; a < kNations; ++a) if (const uint64_t fresh = c.nations[size_t(a)].foes & ~foes[a]) {
-                    for (int b = a + 1; b < kNations; ++b) if (fresh >> b & 1) mine.try_emplace("war " + id(uint8_t(a)) + "-" + id(uint8_t(b)), c.since());
+                for (int a = 1; a < kNations; ++a) if (const Nations fresh = c.nations[size_t(a)].foes & ~foes[a]) {
+                    for (int b = a + 1; b < kNations; ++b) if (fresh.has(b)) mine.try_emplace("war " + id(uint8_t(a)) + "-" + id(uint8_t(b)), c.since());
                     foes[a] |= fresh;
                 }
                 for (size_t q = 0; q < stage.size(); ++q) {

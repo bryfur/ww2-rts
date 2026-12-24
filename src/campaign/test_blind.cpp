@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
         for (size_t a = 1; a < c.nations.size(); ++a) for (size_t b = 1; b < c.nations.size(); ++b) if (a != b && c.cabinets.power[a] >= 0 && c.cabinets.power[b] >= 0 && alarm(uint8_t(a), uint8_t(b)) >= 110) printf(" %s of %s %d;", c.nations[a].name.c_str(), c.nations[b].name.c_str(), alarm(uint8_t(a), uint8_t(b)) / 10);
         puts("");
         int32_t cell = -1;
-        for (int k : ground->landCells) if (c.owner[size_t(k)] == him && (c.rim_of(k) >> us & 1)) cell = k;
+        for (int k : ground->landCells) if (c.owner[size_t(k)] == him && (c.rim_of(k).has(us))) cell = k;
         check(cell >= 0 && c.deceive(him, us, cell, Ruse::Hearsay, 8), "somebody speaks of German divisions " + (cell >= 0 ? c.place(cell) : std::string("nowhere")), cell >= 0 && !c.ruses.empty() ? double(c.ruses.back().units.size()) : 0);
         const size_t heard = c.events.size();
         for (int h = 0; h < 45 * 24; ++h) c.step();
@@ -101,7 +101,7 @@ int main(int argc, char** argv) {
             // Everybody of his enemies and of his neighbours whom he has no fresh report of goes somewhere else in his own country.
             Campaign w = c;
             std::vector<std::vector<int32_t>> own(w.nations.size());
-            for (int k : ground->landCells) if (!(w.rim_of(k) >> n & 1)) own[w.law[size_t(k)]].push_back(k);
+            for (int k : ground->landCells) if (!(w.rim_of(k).has(n))) own[w.law[size_t(k)]].push_back(k);
             int moved = 0, far = 0;
             for (size_t i = 0; i < w.units.size(); ++i) if (Unit& u = w.units[i]; field(w, u) && u.inField() && u.train == Rail::None && !w.friends(n, u.nation) && !w.known[n][i].fresh() && own[u.nation].size() > 50) {
                 const int to = own[u.nation][(i * 7919) % own[u.nation].size()];
@@ -133,7 +133,7 @@ int main(int argc, char** argv) {
         check(before() < reckoned / 2, "and no longer reckons with divisions there that nobody has seen: strength", before());
         // It puts up tents for eight divisions in the south: Germany believes in some of them, counts no more divisions in all, and sees through it when it photographs the place.
         int32_t south = -1;
-        for (int k : ground->landCells) if (w.owner[size_t(k)] == fr && !(w.rim_of(k) >> de & 1) && ground->byLand(k, w.seat(fr))) { bool near = false; for (int d = 0; d < 8 && !near; ++d) if (const int x = ground->x(k) + kDx[d] * 5, y = ground->y(k) + kDy[d] * 5; x >= 0 && y >= 0 && x < ground->w && y < ground->h) near = w.owner[size_t(y * ground->w + x)] == de; if (near) south = k; }
+        for (int k : ground->landCells) if (w.owner[size_t(k)] == fr && !(w.rim_of(k).has(de)) && ground->byLand(k, w.seat(fr))) { bool near = false; for (int d = 0; d < 8 && !near; ++d) if (const int x = ground->x(k) + kDx[d] * 5, y = ground->y(k) + kDy[d] * 5; x >= 0 && y >= 0 && x < ground->w && y < ground->h) near = w.owner[size_t(y * ground->w + x)] == de; if (near) south = k; }
         std::string why;
         auto there = [&](const Campaign& k) { double n = 0; for (auto& s : k.believed(de)) if (s.nation == fr && ground->apart(s.cell, south) <= 9) n += s.size; return n / 10; };
         auto whole = [&](const Campaign& k) { double n = 0; for (auto& s : k.believed(de)) if (s.nation == fr) n += s.size; return n / 10; };
@@ -166,10 +166,10 @@ int main(int argc, char** argv) {
         Campaign signed_ = c, read = c;
         const uint8_t fi = id(c, "Finland");
         int given = 0;
-        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && given < 120 && (signed_.rim_of(k) >> fi & 1)) signed_.owner[size_t(k)] = fi, ++given;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && given < 120 && (signed_.rim_of(k).has(fi))) signed_.owner[size_t(k)] = fi, ++given;
         check(given > 20 && read.load(signed_.save()), "land changes hands while the clock stands: squares", given);
         int32_t cell = -1;
-        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && ground->apart(k, signed_.seat(fi)) < 60 && !(read.rim_of(k) >> fi & 1)) cell = k;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && ground->apart(k, signed_.seat(fi)) < 60 && !(read.rim_of(k).has(fi))) cell = k;
         signed_.deceive(su, fi, cell, Ruse::Camp, 6), read.deceive(su, fi, cell, Ruse::Camp, 6);
         int off = 0;
         for (int h = 0; h < 48; ++h) signed_.step(), read.step(), off += signed_.hash() != read.hash();

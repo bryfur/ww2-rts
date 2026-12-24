@@ -63,7 +63,7 @@ public:
             const bool word = e.what == Event::Note || e.what == Event::War || e.what == Event::Demand;        // what governments say and do; ships and towns only when all of Europe talks of them
             // How a stranger orders his army; and what he has signed himself two weeks ago, now that it is done.
             const bool arms = e.what == Event::Note && c.cabinets && std::any_of(c.cabinets.data->acts.begin(), c.cabinets.data->acts.end(), [&](auto& r) { return e.nation == me_ ? !r.text.empty() && e.text == r.text : r.army && r.text == e.text; });
-            great_ |= e.weight >= 3 || (e.weight == 2 && word && (!arms || heed(Matter::StrangersArmy) != Heed::Noted) && (e.other == me_ || near_ >> e.nation & 1));
+            great_ |= e.weight >= 3 || (e.weight == 2 && word && (!arms || heed(Matter::StrangersArmy) != Heed::Noted) && (e.other == me_ || near_.has(e.nation)));
             if (e.what == Event::War || e.what == Event::Demand) say(War, e.text, e.cell);
             else if (e.what == Event::Fallen) say(Falls, c.nations[e.nation].name + " stops fighting", e.cell);
             else if (e.what == Event::TownFalls && foe && e.other == me_) say(Town, e.text, e.cell);
@@ -135,12 +135,12 @@ public:
 
 private:
     const campaign::Campaign* war_ = nullptr;
-    uint64_t near_ = 0;                                         // countries: ours, those we border on, those that look to us or we to them, those we fear or that fear us
+    Nations near_;                                              // countries: ours, those we border on, those that look to us or we to them, those we fear or that fear us
     bool great_ = false;
-    static uint64_t around(const campaign::Campaign& c, uint8_t me) {
-        uint64_t to = 1ull << me;
+    static Nations around(const campaign::Campaign& c, uint8_t me) {
+        Nations to = Nations{me};
         const auto& g = *c.ground;
-        for (int q : g.landCells) if (c.owner[size_t(q)] == me) for (int d = 0; d < 8; ++d) if (const int o = g.step(q, d); o >= 0 && c.owner[size_t(o)] < 64) to |= 1ull << c.owner[size_t(o)];
+        for (int q : g.landCells) if (c.owner[size_t(q)] == me) for (int d = 0; d < 8; ++d) if (const int o = g.step(q, d); o >= 0 && c.owner[size_t(o)] < 64) to.add(c.owner[size_t(o)]);
         if (!c.cabinets) return to;
         const auto& all = c.cabinets.data->powers;
         const int us = c.cabinets.power[me];
@@ -149,7 +149,7 @@ private:
             const auto& p = all[size_t(a)];
             return std::find(p.leans.begin(), p.leans.end(), b) != p.leans.end() || std::any_of(p.wary.begin(), p.wary.end(), [&](auto& w) { return w.first == b && w.second >= least; });
         };
-        for (size_t n = 1; us >= 0 && n < c.nations.size() && n < 64; ++n) if (const int p = c.cabinets.power[n]; p >= 0 && p != us && (minds(us, p, 1) || minds(p, us, 10) || all[size_t(p)].weight >= 20)) to |= 1ull << n;
+        for (size_t n = 1; us >= 0 && n < c.nations.size() && n < 64; ++n) if (const int p = c.cabinets.power[n]; p >= 0 && p != us && (minds(us, p, 1) || minds(p, us, 10) || all[size_t(p)].weight >= 20)) to.add(n);
         return to;
     }
     int at_ = -1;

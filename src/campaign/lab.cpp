@@ -30,7 +30,7 @@ void Campaign::study() {
     const Data& d = *lab.data;
     const int n = int(d.countries.size()), day = hour / 24;
     std::vector<uint8_t> who(size_t(n), 0);                     // [country of the tables]: the one on the map; 0: beyond it
-    for (int k = 1; k < kNations && k < int(nations.size()); ++k) if (science[size_t(k)]) who[size_t(science[size_t(k)]) - 1] = uint8_t(k);
+    for (int k = 1; k < here() && k < int(nations.size()); ++k) if (science[size_t(k)]) who[size_t(science[size_t(k)]) - 1] = uint8_t(k);
     World w;
     w.day = day, w.of.resize(size_t(n));
     auto great = [&](int c) { return !d.countries[size_t(c)].teams.empty() && d.countries[size_t(c)].teams.back().second >= 3; };
@@ -80,7 +80,7 @@ void Campaign::study() {
 void Campaign::outfit() {
     if (!lab) return;
     const Data& d = *lab.data;
-    for (int x = 1; x < kNations && x < int(nations.size()); ++x) if (science[size_t(x)]) {
+    for (int x = 1; x < here() && x < int(nations.size()); ++x) if (science[size_t(x)]) {
         const int c = science[size_t(x)] - 1;
         const auto n = uint8_t(x);
         // Whoever reads what the other sends to his convoys finds them; whoever reads what he sends to his boats leads the convoys round them, and finds the boats: service.cpp.

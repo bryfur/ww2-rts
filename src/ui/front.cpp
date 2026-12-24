@@ -10,13 +10,13 @@ using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
 
 // The line itself, along the edge between our squares and theirs and not through the middle of ours. One place for each square, so that a stretch of squares is a stretch of it.
-static std::vector<Spot> edge(const Campaign& c, const std::vector<int32_t>& line, uint64_t whom) {
+static std::vector<Spot> edge(const Campaign& c, const std::vector<int32_t>& line, Nations whom) {
     const Ground& g = *c.ground;
     std::vector<Spot> raw, out;
     for (int32_t q : line) {
         double x = 0, y = 0;
         int n = 0;
-        for (int d = 0; d < 8; d += 2) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && (whom >> c.owner[size_t(o)] & 1)) x += kDx[d], y += kDy[d], ++n;
+        for (int d = 0; d < 8; d += 2) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && whom.has(c.owner[size_t(o)])) x += kDx[d], y += kDy[d], ++n;
         const double k = n ? 0.42 * kCell / std::max(1.0, std::hypot(x, y)) : 0;
         raw.push_back({g.mapX(q) + x * k, g.mapY(q) + y * k});
     }
@@ -79,7 +79,7 @@ Ui::Painted Ui::proposeFront(const app::Game& g, const std::vector<Spot>& raw, d
         if (out.joins < 0) {
             const Near at = near(raw[0]);
             if (at.cell < 0) { out.why = "No border there"; return out; }
-            d.against = c.enemies(me, at.him) ? uint64_t(c.nations[me].foes) : 1ull << at.him;
+            d.against = c.enemies(me, at.him) ? c.nations[me].foes : Nations{at.him};
             const Border b = c.border(me, d.against);
             best = reach + kCell;
             for (auto& p : b.pieces) if (const double m = off(p); m < best) best = m, d.from = p.front(), d.to = p.back();
@@ -91,7 +91,7 @@ Ui::Painted Ui::proposeFront(const app::Game& g, const std::vector<Spot>& raw, d
         const int n = std::max(2, int(all / 6000));
         for (int i = 0; i <= n; ++i) if (const Near at = near(along(raw, all * i / n)); at.cell >= 0) {
             if (first.cell < 0) first = at;
-            last = at, d.against |= c.enemies(me, at.him) ? uint64_t(c.nations[me].foes) : 1ull << at.him;
+            last = at, d.against |= c.enemies(me, at.him) ? c.nations[me].foes : Nations{at.him};
         }
         if (first.cell < 0 || first.cell == last.cell) { out.why = "Draw it along a border"; return out; }
         d.from = first.cell, d.to = last.cell;
@@ -129,7 +129,7 @@ void Ui::drawFront(Paint& p, app::Game& g, const Directive& d, const FrontView* 
     const Campaign& c = *g.war;
     const float s = p.s;
     const double mpp = p.metresPerPixel();
-    const uint64_t whom = c.whom(g.nation, d);
+    const Nations whom = c.whom(g.nation, d);
     const auto pieces = v ? v->pieces : c.stretch(g.nation, d);
     Text::Pen pen{alpha(kBlue, ink), alpha(kHalo, ink * 0.8f), 1.8f * s, 0, true};
     if (pencil) pen.dash = 15 * s;
@@ -183,8 +183,8 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
     if (c.earth.empty() || p.v.camera.dist > 1.8e6 || p.v.camera.dist < 25e3) return;
     if (worksDay_ != c.hour / 24 || worksOf_ != &c) {
         worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear();
-        uint64_t others = 0;
-        for (int n = 1; n < kNations; ++n) if (!c.friends(g.nation, uint8_t(n))) others |= 1ull << n;
+        Nations others;
+        for (int n = 1; n < c.here(); ++n) if (!c.friends(g.nation, uint8_t(n))) others.add(n);
         for (auto& piece : c.border(g.nation, others).pieces) {
             const auto line = edge(c, piece, others);
             for (size_t i = 0; i < line.size();) {

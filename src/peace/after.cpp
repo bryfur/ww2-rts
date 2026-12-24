@@ -8,7 +8,7 @@ Treaty signedBy(const Table& t, int32_t id) {
     r.id = id, r.day = t.view.day, r.armistice = t.view.armistice, r.chair = t.chair, r.draft = t.draft;
     const int side = t.side(t.chair);
     for (auto& p : t.view.parties) {
-        if (t.away & bit(p.power)) continue;
+        if (t.away.has(p.power)) continue;
         (p.side == side ? r.first : r.second) |= bit(p.power);
         r.cost[p.power] = int16_t(std::clamp(-t.worth(p.power, t.draft), -3000, 3000));
     }

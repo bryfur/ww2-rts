@@ -23,7 +23,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     r.foe = foe, r.whole = !foe;
     const bool over = !account_.open && account_.closed.end != Account::None;
     // When it began and ended.
-    const uint64_t foes = foe ? 1ull << foe : (over ? account_.closed.foes : account_.foes) & ~c.kept();       // without the lands that others fight from
+    const Nations foes = foe ? Nations{foe} : (over ? account_.closed.foes : account_.foes) & ~c.kept();       // without the lands that others fight from
     r.from = over ? account_.closed.from : account_.from, r.until = c.hour;
     if (!foe && over) r.until = account_.closed.until;
     if (foe) for (auto& e : c.events) if (e.what == Event::War && ((e.nation == me && e.other == foe) || (e.nation == foe && e.other == me))) { r.from = std::max(r.from, e.hour); break; }
@@ -39,18 +39,18 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     for (int k : c.ground->landCells) {
         const uint8_t home = c.ground->home[size_t(k)], by = c.owner[size_t(k)];
         if (home == me) { ++land; if (!c.law.empty() && c.law[size_t(k)] != me) ++given; else if (by != me && !c.friends(me, by)) ++held; }
-        else if (by == me && home && home < 64 && (foes >> home & 1)) ++won;
+        else if (by == me && home && home < 64 && foes.has(home)) ++won;
     }
     const int lostPart = land ? int(100.0 * (held + given) / land + 0.5) : 0;
     std::vector<std::string> theirs, friends;
     std::vector<int> size;                                      // by the day they came into the war with us or with an enemy of ours; of one day the greatest first
     std::map<int, int> came;
-    for (auto& e : c.events) if (e.what == Event::War && e.other && e.hour >= r.from - 24) for (auto [a, b] : {std::pair{int(e.nation), int(e.other)}, {int(e.other), int(e.nation)}}) if (b == me || (b < 64 && (foes >> b & 1))) came.emplace(a, e.hour / 24);
+    for (auto& e : c.events) if (e.what == Event::War && e.other && e.hour >= r.from - 24) for (auto [a, b] : {std::pair{int(e.nation), int(e.other)}, {int(e.other), int(e.nation)}}) if (b == me || (b < 64 && foes.has(b))) came.emplace(a, e.hour / 24);
     for (size_t i = 1; i < c.nations.size() && i < 64; ++i) size.push_back(int(i));
     auto day = [&](int n) { const auto k = came.find(n); return k == came.end() ? 1 << 20 : k->second; };
     std::stable_sort(size.begin(), size.end(), [&](int a, int b) { return day(a) != day(b) ? day(a) < day(b) : c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
     for (int i : size) {
-        if (i != me && (foes >> i & 1)) theirs.push_back(the(c.nations[size_t(i)].name));
+        if (i != me && foes.has(i)) theirs.push_back(the(c.nations[size_t(i)].name));
         else if (i != me && c.friends(me, uint8_t(i)) && c.nations[size_t(i)].warSince >= 0) friends.push_back(the(c.nations[size_t(i)].name));
     }
     switch (r.end) {
@@ -67,7 +67,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     if (foe) { r.story.clear(); std::vector<std::string> still; for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.enemies(me, uint8_t(i)) && !c.nations[i].fallen && !c.keeper(uint8_t(i))) still.push_back(the(c.nations[i].name)); r.story.push_back(still.empty() ? "Nobody else is at war with us." : "The war goes on: " + andList(still) + (still.size() > 1 ? " are" : " is") + " still at war with us."); }
 
     // The treaty it ended with, in its own words: the first three lines that are about more than prisoners.
-    if (!foe && (r.end == Account::Peace || r.end == Account::Armistice)) if (const peace::Treaty* t = c.affairs.last(); t && c.cabinets && ((t->first | t->second) >> std::max(0, int(c.cabinets.power[me])) & 1)) {
+    if (!foe && (r.end == Account::Peace || r.end == Account::Armistice)) if (const peace::Treaty* t = c.affairs.last(); t && c.cabinets && ((t->first | t->second).has(std::max(0, int(c.cabinets.power[me]))))) {
         std::string all;
         for (size_t i = 0, n = 0; i < t->lines.size() && n < 3; ++i) if (t->draft[i].kind != peace::Article::Captives) all += (n++ ? ". " : "") + t->lines[i];
         if (!all.empty()) r.story.push_back("The treaty: " + all + ".");
@@ -82,8 +82,8 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         if (n == me || p.dead + p.taken > 100) r.prices.push_back(p);
     };
     price(me, true);
-    for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (int(i) != me && c.nations[i].warSince >= 0 && c.friends(me, uint8_t(i)) && (!foe || (c.nations[i].foes | c.nations[size_t(foe)].foes) & (foes | 1ull << i))) price(int(i), true);
-    for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (int(i) != me && (foes >> i & 1)) price(int(i), false);
+    for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (int(i) != me && c.nations[i].warSince >= 0 && c.friends(me, uint8_t(i)) && (!foe || (c.nations[i].foes | c.nations[size_t(foe)].foes) & (foes | Nations{i}))) price(int(i), true);
+    for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (int(i) != me && foes.has(i)) price(int(i), false);
     std::stable_sort(r.prices.begin(), r.prices.end(), [&](auto& a, auto& b) { return (a.nation == me) != (b.nation == me) ? a.nation == me : a.ours != b.ours ? a.ours : a.dead > b.dead; });
     if (r.prices.size() > 6) r.prices.resize(6);
     // Killed and wounded a day: his, and theirs.
@@ -91,7 +91,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     r.daily.assign(size_t(std::max(1, last - first + 1)), {});
     std::map<int, int64_t> had;
     for (auto& t : c.tolls) {
-        const bool mine = t.nation == me, his = t.nation < 64 && (foes >> t.nation & 1);
+        const bool mine = t.nation == me, his = t.nation < 64 && foes.has(t.nation);
         if (!mine && !his) continue;
         const int64_t was = had.count(t.nation) ? had[t.nation] : 0;
         had[t.nation] = t.dead;
@@ -105,9 +105,9 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     std::map<std::pair<int, int>, int> gone;                    // [country, three days]: divisions lost
     for (auto& e : c.events) {
         if (e.hour < r.from - 24 || e.hour > r.until + 1 || !c.hears(me, e)) continue;
-        const bool his = e.nation < 64 && (foes >> e.nation & 1), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
+        const bool his = e.nation < 64 && foes.has(e.nation), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
         if (e.what == Event::War && e.other && about) {         // several who do the same on one day are one line
-            const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && (foes >> e.other & 1);
+            const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && foes.has(e.other);
             const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? attack ? 5 : 2 : joins ? attack ? 6 : 3 : his ? 4 : -1;
             if (kind < 0) continue;
             auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : int(e.other)}];
@@ -117,7 +117,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         } else if (e.what == Event::Fallen && e.nation != me && about) turns.push_back({e.hour, 90, capital(the(c.nations[e.nation].name)) + " lays down its arms", his ? 1 : 2});
         else if (e.what == Event::TownFalls && e.cell >= 0 && c.ground->city[size_t(e.cell)] >= 0) {
             const City& t = c.ground->cities[size_t(c.ground->city[size_t(e.cell)])];
-            const bool ours = c.friends(me, e.nation), involved = e.nation == me || t.country == me || (t.country < 64 && (foes >> t.country & 1)) || (t.capital && c.friends(me, t.country));
+            const bool ours = c.friends(me, e.nation), involved = e.nation == me || t.country == me || (t.country < 64 && foes.has(t.country)) || (t.capital && c.friends(me, t.country));
             if (foe && t.country != foe && t.country != me) continue;
             if (involved && (t.capital || t.people >= 150)) turns.push_back({e.hour, t.capital ? 88 : 24 + std::min(20, t.people / 60), english(t.name) + (t.country == e.nation ? " is free again" : ours ? " is taken" : " is lost"), ours ? 1 : 2});
         } else if ((e.what == Event::Lost || e.what == Event::Interned) && e.weight > 0 && (e.nation == me || his)) ++gone[{e.nation, e.hour / 72}];
@@ -165,7 +165,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     if (r.aims.size() > 4) r.aims.resize(4);
     // What he believed of the enemy, and what was: the one he fought longest, of several the greatest, on the first, a middle and the last of the days on which it was written down.
     std::map<int, int> weight;
-    for (auto& t : c.truths) if (t.hour >= r.from - 24 && t.hour <= r.until && (!foe || t.of == foe) && t.of < 64 && (foes >> t.of & 1)) weight[t.of] += 100000 + t.were;
+    for (auto& t : c.truths) if (t.hour >= r.from - 24 && t.hour <= r.until && (!foe || t.of == foe) && t.of < 64 && foes.has(t.of)) weight[t.of] += 100000 + t.were;
     if (!weight.empty()) {
         const int most = std::max_element(weight.begin(), weight.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
         std::vector<Review::Thought> l;

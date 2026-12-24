@@ -160,7 +160,7 @@ void App::render(float dt, bool text) {
     if (game_.war) {                                    // who is at war has his lamps covered
         static std::vector<uint8_t> dark;
         dark.assign(game_.war->nations.size(), 0);
-        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = game_.war->nations[i].foes != 0;
+        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = bool(game_.war->nations[i].foes);
         terrain_.blackout(dark);
     }
     terrain_.patient = game_.patient;

@@ -73,13 +73,13 @@ template <class F> void Campaign::ashore(F f) {
     }
     View v(*this, coast_);
     v.hour = hour, v.seed = seed, v.player = player, v.start = start * 60 + 45;
-    for (int n = 1; n < kNations; ++n) {
-        v.foes[size_t(n)] = nations[size_t(n)].foes | (size_t(n) < eve_.size() ? eve_[size_t(n)] : 0), v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;
-        for (int m = 1; m < kNations && size_t(m) < eve_.size(); ++m) if (eve_[size_t(m)] >> n & 1) v.threats[size_t(n)] |= 1ull << m, v.foes[size_t(n)] |= 1ull << m;
+    for (int n = 1; n < here(); ++n) {
+        v.foes[size_t(n)] = nations[size_t(n)].foes | (size_t(n) < eve_.size() ? eve_[size_t(n)] : Nations{}), v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;
+        for (int m = 1; m < here() && size_t(m) < eve_.size(); ++m) if (eve_[size_t(m)].has(n)) v.threats[size_t(n)].add(m), v.foes[size_t(n)].add(m);
     }
-    for (auto& a : answers) if (a.war) v.pledged[a.nation] |= 1ull << a.victim;
+    for (auto& a : answers) if (a.war) v.pledged[a.nation].add(a.victim);
     // Where the armies on the coast would like ships' guns: enemies they know of, by whom their own divisions stand.
-    for (int n = 1; n < kNations; ++n) if (v.foes[size_t(n)] && !known[size_t(n)].empty()) {
+    for (int n = 1; n < here(); ++n) if (v.foes[size_t(n)] && !known[size_t(n)].empty()) {
     std::vector<navy::Need> wanted;
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
@@ -111,7 +111,7 @@ template <class F> void Campaign::ashore(F f) {
     }
     if (hour % 24 == 6 || hour == start) {
         v.weighed = true;
-        for (int n : at_war_) for (int o : at_war_) if (enemies(uint8_t(n), uint8_t(o)) && spares(uint8_t(n), uint8_t(o))) v.shy[size_t(n)] |= 1ull << o;
+        for (int n : at_war_) for (int o : at_war_) if (enemies(uint8_t(n), uint8_t(o)) && spares(uint8_t(n), uint8_t(o))) v.shy[size_t(n)].add(o);
     }
     f(v);
 }

@@ -27,16 +27,16 @@ int main(int, char** argv) {
     const Ground& g = *ground;
     auto id = [&](const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
     const uint8_t fr = id("France"), be = id("Belgium"), lu = id("Luxembourg");
-    const uint64_t both = 1ull << be | 1ull << lu;
+    const Nations both = Nations{be} | Nations{lu};
     auto hours = [](Campaign& a, int n) { for (int i = 0; i < n; ++i) a.step(); };
     auto under = [](const Campaign& a, int h) { std::vector<int> v; for (size_t i = 0; i < a.units.size(); ++i) if (!a.units[i].gone_()) for (int k = a.units[i].hq; k >= 0; k = a.hqs[size_t(k)].parent) if (k == h) { v.push_back(int(i)); break; } return v; };
     hours(c, 40 * 24);                                          // until everybody has been called up
-    check(!c.enemies(fr, be) && c.player == fr, "in peace with Belgium after forty days", c.nations[be].foes != 0);
+    check(!c.enemies(fr, be) && c.player == fr, "in peace with Belgium after forty days", bool(c.nations[be].foes));
 
     {   // The border itself: every square of ours that touches theirs, once, in order, and nothing else.
         const Border b = c.border(fr, both);
         std::set<int> want, have;
-        for (int q : g.landCells) if (c.friends(fr, c.owner[size_t(q)])) for (int d = 0; d < 8; d += 2) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && (both >> c.owner[size_t(o)] & 1)) want.insert(q);
+        for (int q : g.landCells) if (c.friends(fr, c.owner[size_t(q)])) for (int d = 0; d < 8; d += 2) if (const int o = g.step(q, d); o >= 0 && g.land[size_t(o)] && both.has(c.owner[size_t(o)])) want.insert(q);
         size_t jumps = 0, most = 0;
         for (auto& p : b.pieces) { have.insert(p.begin(), p.end()), most = std::max(most, p.size()); for (size_t k = 1; k < p.size(); ++k) jumps += g.apart(p[k - 1], p[k]) > 3; }
         for (auto& p : b.rings) have.insert(p.begin(), p.end());
@@ -215,7 +215,7 @@ int main(int, char** argv) {
         for (int h = 0; h < 5 * 24; ++h) a.units[size_t(i)].dismissed = a.hour, hours(a, 1), held += a.units[size_t(i)].mission == Mission::Hold && a.units[size_t(i)].target != a.units[size_t(i)].camp;
         check(!held && a.units[size_t(i)].post < 0 && g.apart(a.units[size_t(i)].cell, a.units[size_t(i)].camp) < away, "one is sent home: hours in which the front fetched it back", held);
         Deployment e;
-        e.hour = a.hour + 90 * 24, e.nation = fr, e.against = 1ull << id("Germany"), e.hqs = {armies[0], armies[1]}, e.place = {a.units[size_t(i)].camp, a.units[size_t(i)].camp};
+        e.hour = a.hour + 90 * 24, e.nation = fr, e.against = Nations{id("Germany")}, e.hqs = {armies[0], armies[1]}, e.place = {a.units[size_t(i)].camp, a.units[size_t(i)].camp};
         a.deployments.push_back(e);
         a.direct(armies[0], d);
         check(a.deployments.back().hqs == std::vector<int32_t>{armies[1]} && a.deployments.back().place.size() == 1, "an army with a front is out of what is gathered elsewhere", 1);
@@ -247,7 +247,7 @@ int main(int, char** argv) {
     }
     {   // The country behind it is joined to ours: the front is over, and that is said once. Finding 125.
         Campaign a = c;
-        for (int q : g.landCells) if (both >> a.owner[size_t(q)] & 1) a.owner[size_t(q)] = fr;
+        for (int q : g.landCells) if (both.has(a.owner[size_t(q)])) a.owner[size_t(q)] = fr;
         const size_t said = a.events.size();
         hours(a, 3 * 24);
         int times = 0, left = 0;

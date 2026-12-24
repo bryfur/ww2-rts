@@ -155,11 +155,11 @@ int main(int argc, char** argv) {
             if (mine.size() > 3) mine.resize(mine.size() - 2);
             const int army = how == 1 || how == 3 ? c.found(mine, "Operational Group") : how == 2 ? poznan : -1;
             Directive d;
-            d.stance = Stance::Hold, d.against = 1ull << de;
+            d.stance = Stance::Hold, d.against = Nations{de};
             double a = 1e18, b = 1e18;
             for (auto& p : c.border(c.player, d.against).pieces) for (int32_t q : p) { if (const double m = c.ground->metres(q, from); m < a) a = m, d.from = q; if (const double m = c.ground->metres(q, to); m < b) b = m, d.to = q; }
             if (how == 3) {
-                d.against = 0, d.from = d.to = -1;
+                d.against = {}, d.from = d.to = -1;
                 auto go = [&](int q, int way, int n) { while (n-- > 0) q = c.ground->step(q, way); return q; };
                 const int m = go(warsaw, 5, 6);
                 d.line = {go(m, 3, 4), go(m, 7, 4)};
@@ -288,9 +288,9 @@ int main(int argc, char** argv) {
         const uint8_t de = id(c, "Germany");
         int army = -1;
         double best = 1e18;                                     // the one nearest to them
-        for (auto& p : c.border(c.player, 1ull << de).pieces) if (c.owner[size_t(p[0])] == c.player) for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2 && c.hqs[h].cell >= 0 && below(c, int(h)).size() > 3) if (const double m = c.ground->metres(p[p.size() / 2], c.hqs[h].cell); m < best) best = m, army = int(h);
+        for (auto& p : c.border(c.player, Nations{de}).pieces) if (c.owner[size_t(p[0])] == c.player) for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2 && c.hqs[h].cell >= 0 && below(c, int(h)).size() > 3) if (const double m = c.ground->metres(p[p.size() / 2], c.hqs[h].cell); m < best) best = m, army = int(h);
         Directive f;
-        f.stance = Stance::Hold, f.against = 1ull << de;
+        f.stance = Stance::Hold, f.against = Nations{de};
         double a = 1e18;
         const auto pieces = c.border(c.player, f.against).pieces;
         for (auto& p : pieces) if (c.owner[size_t(p[0])] == c.player) for (size_t k = 6; k + 6 < p.size(); ++k) if (const double m = c.ground->metres(p[k], c.hqs[size_t(army)].cell); m < a) a = m, f.from = p[k - 6], f.to = p[k + 6];
@@ -392,7 +392,7 @@ int main(int argc, char** argv) {
         Campaign c = begin("France", "1939-09-01");
         hours(c, 8 * 24);
         const uint8_t de = id(c, "Germany");
-        auto pieces = c.border(c.player, 1ull << de).pieces;
+        auto pieces = c.border(c.player, Nations{de}).pieces;
         std::erase_if(pieces, [&](auto& p) { return c.owner[size_t(p.front())] != c.player; });
         std::sort(pieces.begin(), pieces.end(), [](auto& a, auto& b) { return a.size() > b.size(); });
         const auto& p = pieces[0];
@@ -403,7 +403,7 @@ int main(int argc, char** argv) {
         for (auto& [d, i] : by) if (mine.size() < 6 || (mine.size() < 11 && d > 25 && d < 60 && !c.hostileNear(c.units[size_t(i)].cell, c.player))) mine.push_back(i);
         const int army = c.found(mine, "Group East");
         Directive d;
-        d.stance = Stance::Hold, d.against = 1ull << de, d.from = p.front(), d.to = p.back();
+        d.stance = Stance::Hold, d.against = Nations{de}, d.from = p.front(), d.to = p.back();
         const bool told = bool(c.direct(army, d));
         const size_t heard = c.events.size();
         int riding = 0, counted = 0;
@@ -422,7 +422,7 @@ int main(int argc, char** argv) {
         const uint8_t pl = id(c, "Poland");
         hours(c, 6);
         Directive f;
-        f.stance = Stance::Hold, f.against = 1ull << pl;
+        f.stance = Stance::Hold, f.against = Nations{pl};
         double best = 1e18;
         for (auto& p : c.border(c.player, f.against).pieces) for (size_t k = 10; k + 10 < p.size(); ++k) if (const double m = c.ground->metres(p[k], c.hqs[size_t(tenth)].cell); m < best) best = m, f.from = p[k - 10], f.to = p[k + 10];
         const int army = c.found(below(c, tenth), "Group A");
@@ -541,7 +541,7 @@ int main(int argc, char** argv) {
         Campaign c = begin(who, "1936-01-01");
         const uint8_t foe = id(c, std::string(who) == "France" ? "Germany" : "Poland");
         hours(c, 24);
-        auto pieces = c.border(c.player, 1ull << foe).pieces;
+        auto pieces = c.border(c.player, Nations{foe}).pieces;
         std::erase_if(pieces, [&](auto& p) { return c.owner[size_t(p.front())] != c.player; });          // our own border, and not an ally's
         std::sort(pieces.begin(), pieces.end(), [](auto& a, auto& b) { return a.size() > b.size(); });
         int army = -1;
@@ -549,7 +549,7 @@ int main(int argc, char** argv) {
         for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level <= 2 && c.ends(int(h)) == int(h)) if (const size_t n = below(c, int(h)).size(); n > most) most = n, army = int(h);
         const auto was = tree(c);
         Directive f;
-        f.stance = Stance::Hold, f.against = 1ull << foe, f.from = pieces[0].front(), f.to = pieces[0].back();
+        f.stance = Stance::Hold, f.against = Nations{foe}, f.from = pieces[0].front(), f.to = pieces[0].back();
         const bool held = bool(c.direct(army, f));
         Directive x;
         x.stance = Stance::Attack;

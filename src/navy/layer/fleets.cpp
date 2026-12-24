@@ -101,7 +101,7 @@ std::vector<std::string> fleetAccount(const Game& g, int fleet) {
     const calendar::Date d = calendar::dateOf(f.since / 24);
     if (f.order.what == Charge::Sweep && !c.swept) {            // why there is nothing to tell
         int fields = 0, of = 0;
-        for (auto& m : n.mines) if (m.left > 0 && (m.known >> g.nation & 1) && g.war->enemies(g.nation, m.nation) && f.order.where.has(m.a)) ++fields, of += n.unswept(m);
+        for (auto& m : n.mines) if (m.left > 0 && m.known.has(g.nation) && g.war->enemies(g.nation, m.nation) && f.order.where.has(m.a)) ++fields, of += n.unswept(m);
         if (of) t = count(fields) + (fields == 1 ? " minefield is" : " minefields are") + " known." + magnetic(fields, of), t.pop_back();
     }
     out.push_back("Since " + std::to_string(d.day) + " " + calendar::monthName(d.month) + ": " + (t.empty() ? g.war->war(g.nation) ? "nothing to report yet" : "waiting for the war" : t) + ".");
@@ -221,7 +221,7 @@ SeaBooks seaBooks(const Game& g) {
     for (int m = from; m <= to; ++m) all[m].month = m;
     for (int day = std::max(g.war->start / 24, g.war->nations[g.nation].warSince / 24); day <= today; ++day) if (auto it = all.find(calendar::monthOf(day)); it != all.end()) {
         it->second.built += n.book->built(g.nation, day);
-        for (int o = 1; o < campaign::kNations; ++o) if (g.war->enemies(g.nation, uint8_t(o))) it->second.yards += n.book->built(uint8_t(o), day);
+        for (int o = 1; o < g.war->here(); ++o) if (g.war->enemies(g.nation, uint8_t(o))) it->second.yards += n.book->built(uint8_t(o), day);
     }
     for (auto& [m, v] : all) v.built /= 1000, v.yards /= 1000;
     for (auto& l : n.losses) if (l.kind == Kind::Merchant) if (auto it = all.find(calendar::monthOf(l.hour / 24)); it != all.end()) {

@@ -462,16 +462,16 @@ void Navy::minefields(const Shore& s) {
             const double l = std::max(1.0, apart(f.a, f.b));
             if (sweeps && s.enemies(q.nation, f.nation) && apart(q.task.at, {(f.a.x + f.b.x) / 2, (f.a.y + f.b.y) / 2}) < q.task.reach + l) {
                 // A field that is known is gone within a week or two. Ours.
-                if (f.known >> q.nation & 1) {
+                if (f.known.has(q.nation)) {
                     if (!f.magnetic || sweepable()) {
                         const int was = f.left;
                         f.left = int16_t(std::max(0, f.left - std::max(1, f.left * fit(q) / 700)));
                         if (charged(q)) fleets[size_t(q.fleet)].count.swept += was - f.left;
                     }
                 }
-                else if (chance(k, 80, int(m)) < 0.02f) f.known |= 1ull << q.nation, f.found = f.found < 0 ? hour : f.found;
+                else if (chance(k, 80, int(m)) < 0.02f) f.known.add(q.nation), f.found = f.found < 0 ? hour : f.found;
             }
-            if (f.known >> q.nation & 1 && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
+            if (f.known.has(q.nation) && chance(k, 81, int(m)) < 0.98f) continue;                 // goes round it, or through the gap
             // Does the way of this hour cross it?
             for (size_t i = 0; i + 1 < q.path.size(); ++i) {
                 const Point a = q.path[i], b = q.path[i + 1];
@@ -491,7 +491,7 @@ void Navy::minefields(const Shore& s) {
                     if (c.draught < 18 || q.kind == Kind::Submarine) continue;       // boats pass over them; submarines under them, mostly
                     if (chance(o, 82, int(m) * 100 + int(i)) > f.left * (c.beam + 3) / l) continue;
                     w.hurt(o, 900, 0, true, f.nation, Cause::Mine, here, second, int(m));
-                    f.left = int16_t(std::max(0, f.left - 1)), f.known |= 1ull << q.nation, f.found = f.found < 0 ? hour : f.found;
+                    f.left = int16_t(std::max(0, f.left - 1)), f.known.add(q.nation), f.found = f.found < 0 ? hour : f.found;
                     if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
                     break;                                      // the others stop
                 }
@@ -516,7 +516,7 @@ void Navy::raids(const Shore& s) {
             if (age > ((f.flags & Sight::Port) ? 48 : 3)) continue;
             // A ship at her quay lies in a town. In September 1939 the Luftwaffe had orders to leave British ones alone there, and did.
             const uint8_t town = q.port >= 0 ? holder(s, book->ports[size_t(q.port)]) : q.nation;
-            if ((f.flags & Sight::Port) && (!s.enemies(g.nation, town) || (!g.within && g.nation < shy.size() && shy[g.nation] >> town & 1))) continue;        // nor in a neutral's
+            if ((f.flags & Sight::Port) && (!s.enemies(g.nation, town) || (!g.within && g.nation < shy.size() && shy[g.nation].has(town)))) continue;        // nor in a neutral's
             const double d = apart(g.at, f.at) / 1000;
             if (d > g.reach || (g.within && apart(g.about, f.at) > g.within)) continue;
             double value = 0;

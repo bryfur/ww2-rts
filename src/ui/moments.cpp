@@ -96,7 +96,7 @@ int rankOf(const std::string& key) {                             // which of two
 std::string pictureFolder() { return folder("pictures"); }
 
 // ---- What is true ---------------------------------------------------------------------------------------------------------
-static uint64_t foesThen(const std::vector<Nation>& books, uint8_t n) { return n < books.size() ? books[n].foes : 0; }
+static Nations foesThen(const std::vector<Nation>& books, uint8_t n) { return n < books.size() ? books[n].foes : Nations{}; }
 
 bool Ui::tellStory(app::Game& g, Story s) {
     const Campaign& c = *g.war;
@@ -182,7 +182,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
         if (land) put("share", std::to_string(int(100 * held / land)));
         if (loser == me) {
             int64_t cost = 0;
-            for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(me, uint8_t(i)) || (i < 64 && (account_.foes >> i & 1))) cost += c.nations[i].dead;
+            for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(me, uint8_t(i)) || (i < 64 && account_.foes.has(i))) cost += c.nations[i].dead;
             if (cost > 200) put("theirdead", rough(cost));
         } else if (n.dead > 200) put("theirdead", loser == me || c.friends(me, loser) ? thousands(n.dead) : rough(n.dead));
         if (n.prisoners > 200) both("theirtaken", loser == me || c.friends(me, loser) ? thousands(n.prisoners) : "about " + rough(n.prisoners));
@@ -288,7 +288,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it
         const bool with = c.enemies(me, e.other), against = c.enemies(me, e.nation);
-        auto beside = [&](uint8_t a, uint8_t b) { return a < books.size() && (books[a].friends >> b & 1) && (books[a].foes & foesThen(books, b)); };
+        auto beside = [&](uint8_t a, uint8_t b) { return a < books.size() && books[a].friends.has(b) && (books[a].foes & foesThen(books, b)); };
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
         if (s.key == "war.on_us") s.shows = me;
@@ -309,7 +309,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
-        s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me) >> home & 1) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
+        s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me).has(home)) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
         s.shows = home == me && !freed ? me : e.nation;
         break;
     }
@@ -318,7 +318,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         for (auto& t : c.affairs.treaties) if (t.id == e.squadron) r = &t;
         if (!r || !c.cabinets) return false;
         const int us = c.cabinets.power[me];
-        const bool first = us >= 0 && (r->first >> us & 1), ours = first || (us >= 0 && (r->second >> us & 1));
+        const bool first = us >= 0 && (r->first.has(us)), ours = first || (us >= 0 && (r->second.has(us)));
         s.key = ours ? "treaty.ours" : "treaty.others", s.who = {e.nation == me ? int(e.other) : int(e.nation)}, s.whom = e.nation == me || !first ? me : int(e.other), s.shows = me;
         if (!ours) s.whom = e.other;
         if (r->armistice) s.facts.insert("truce");
@@ -366,9 +366,9 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     case Event::Fallen: {
         if (std::any_of(c.affairs.treaties.begin(), c.affairs.treaties.end(), [&](auto& t) { return t.id == e.squadron; })) return false;         // the page of the treaty tells it
-        const uint64_t was = foesThen(books, me);
+        const Nations was = foesThen(books, me);
         if (!c.nations[e.nation].foes) s.facts.insert("truce");
-        s.key = e.nation == me ? "falls.us" : c.enemies(me, e.nation) || (was >> e.nation & 1) || (account_.foes >> e.nation & 1 && account_.open) ? "falls.foe" : c.friends(me, e.nation) ? "falls.friend" : "falls.others";
+        s.key = e.nation == me ? "falls.us" : c.enemies(me, e.nation) || was.has(e.nation) || (account_.foes.has(e.nation) && account_.open) ? "falls.foe" : c.friends(me, e.nation) ? "falls.friend" : "falls.others";
         s.whom = 0, s.shows = e.nation;
         if (s.key == "falls.others" && c.nations[e.nation].start < 60000) return false;
         if (s.key == "falls.foe" || s.key == "falls.us") s.review = true;

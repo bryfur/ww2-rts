@@ -382,10 +382,10 @@ void Campaign::demonstrate(int index, const std::vector<int>& mine) {
     int to = -1;
     for (auto& l : q.legs) if (to < 0 && enemies(me, law[size_t(l.cell)])) to = l.cell;
     // It is made to help an ally, and lasts as long as he fights for his land: they go home when he has fallen. One who only declared war before we did needs no relief.
-    uint64_t pressed = 0;
-    for (int c : g.landCells) if (const uint8_t n = law[size_t(c)]; !(pressed >> n & 1) && enemies(n, owner[size_t(c)])) pressed |= 1ull << n;
+    Nations pressed;
+    for (int c : g.landCells) if (const uint8_t n = law[size_t(c)]; !pressed.has(n) && enemies(n, owner[size_t(c)])) pressed.add(n);
     bool ally = false;
-    for (int n : at_war_) ally |= n != me && (pressed >> n & 1) && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
+    for (int n : at_war_) ally |= n != me && pressed.has(n) && friends(me, uint8_t(n)) && !nations[size_t(n)].fallen && nations[size_t(n)].warSince < nation.warSince;
     const bool now = to >= 0 && ally && hour > nation.warSince + 72;
     if (!now && hour > nation.warSince + 72) {                  // it is over: they go home, and then this army holds like any other
         // What they leave goes back to its owner, but not where somebody else of ours is about something.

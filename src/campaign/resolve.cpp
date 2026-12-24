@@ -35,17 +35,17 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
     const Ground& g = *ground;
     const auto& d = *cabinets.data;
     const int me = cabinets.power[n];
-    uint64_t foes = 0;
-    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes |= 1ull << o;
+    Nations foes;
+    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes.add(o);
     // The act that asks for a war with somebody and goes against others: through them, at him.
     for (auto& a : d.acts) if (a.power == me && a.what == states::Row::Claim) for (auto& f : a.needs) if (f.kind == states::Fact::War && !f.no && (f.a == me || f.b == me)) {
         const uint8_t foe = cabinets.nation[size_t(f.a == me ? f.b : f.a)];
-        if (!foe || !(foes >> foe & 1)) continue;
-        uint64_t through = 0;
-        for (int q : a.about) if (d.questions[size_t(q)].target >= 0) if (const uint8_t o = cabinets.nation[size_t(d.questions[size_t(q)].target)]; o && o != foe && !friends(n, o) && !nations[o].fallen) through |= 1ull << o;
+        if (!foe || !foes.has(foe)) continue;
+        Nations through;
+        for (int q : a.about) if (d.questions[size_t(q)].target >= 0) if (const uint8_t o = cabinets.nation[size_t(d.questions[size_t(q)].target)]; o && o != foe && !friends(n, o) && !nations[o].fallen) through.add(o);
         // Only by land: some of them touch the enemy.
         bool touches = false, common = false;
-        for (int c : g.landCells) if (law[size_t(c)] == foe) for (int e = 0; e < 8; ++e) if (const int q = g.step(c, e); q >= 0 && g.land[size_t(q)]) touches |= through >> owner[size_t(q)] & 1, common |= friends(n, owner[size_t(q)]);
+        for (int c : g.landCells) if (law[size_t(c)] == foe) for (int e = 0; e < 8; ++e) if (const int q = g.step(c, e); q >= 0 && g.land[size_t(q)]) touches |= through.has(owner[size_t(q)]), common |= friends(n, owner[size_t(q)]);
         if (!touches && !common) continue;
         p.foe = foe, p.neutrals = through;
         for (auto& q : hqs) if (q.nation == n && q.level == 2 && q.stance == Stance::Attack && q.cell >= 0 && !p.on) for (int c : g.landCells) if (owner[size_t(c)] == foe && g.apart(c, q.cell) <= 40) { p.on = true; break; }
@@ -76,8 +76,8 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
             }
         }
         for (auto& q : seen) if (friends(foe, q.nation)) { const double b = q.strength / 10.0; theirs += 1.2 * b, stand[size_t(q.cell)] += float(b * bulwark(q.nation, q.cell, trenches(q))), bare[size_t(q.cell)] += float(1.2 * b); }
-            else if (through >> q.nation & 1 && !q.works) between += q.whole * 0.12;
-        for (int o = 1; o < kNations; ++o) if (friends(foe, uint8_t(o))) { const Estimate e = force_(n, uint8_t(o)); theirSoon += e.soon / 10.0, theirLater += e.later / 10.0, theirComing += e.coming / 10.0; }
+            else if (through.has(q.nation) && !q.works) between += q.whole * 0.12;
+        for (int o = 1; o < here(); ++o) if (friends(foe, uint8_t(o))) { const Estimate e = force_(n, uint8_t(o)); theirSoon += e.soon / 10.0, theirLater += e.later / 10.0, theirComing += e.coming / 10.0; }
         // And who is still being raised.
         for (size_t i = 0; i < later.size(); ++i) if (const Unit& u = later[i]; (i >= joined.size() || !joined[i]) && u.ready <= hour + kLater && types[size_t(u.type)].kind != Type::Fortress) {
             const double w = potential(u);
@@ -87,11 +87,11 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
         if (own <= 0) return p;
         later_ += coming, theirLater += theirComing;
         // Along the enemy's own border: the place where the least stands, and what stands there. Works that nobody mans hold for a while all the same.
-        auto weakest = [&](uint64_t from, int& cell, double& leaves) {        // leaves: of those, without what the place gives them
+        auto weakest = [&](Nations from, int& cell, double& leaves) {         // leaves: of those, without what the place gives them
             double best = 1e18;
             for (int c : g.landCells) if (law[size_t(c)] == foe && friends(foe, owner[size_t(c)])) {
                 bool there = false, dry = false;                // dry: somewhere without a great river between
-                for (int e = 0; e < 8 && !dry; ++e) if (const int q = g.step(c, e); q >= 0 && g.land[size_t(q)] && (from >> owner[size_t(q)] & 1)) there = true, dry = !(g.great[size_t(c)] >> e & 1);
+                for (int e = 0; e < 8 && !dry; ++e) if (const int q = g.step(c, e); q >= 0 && g.land[size_t(q)] && from.has(owner[size_t(q)])) there = true, dry = !(g.great[size_t(c)] >> e & 1);
                 if (!there) continue;
                 double s = 0, b = 0;
                 int works = 0;
@@ -108,8 +108,8 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
             }
             return best;
         };
-        uint64_t ours = 0;
-        for (int o = 1; o < kNations; ++o) if (friends(n, uint8_t(o))) ours |= 1ull << o;
+        Nations ours;
+        for (int o = 1; o < here(); ++o) if (friends(n, uint8_t(o))) ours.add(o);
         auto odds = [&](double local, double there, double more) {
             if (local > 1e17) return -900;
             const double meets = kHere * local + kComes * std::max(0.0, theirs - there) + kBeside * more;
@@ -131,14 +131,14 @@ Campaign::Prospect Campaign::prospect(uint8_t n) const {
 void Campaign::resolved() {
     if (!cabinets) return;
     const auto& d = *cabinets.data;
-    for (int i = 1; i < kNations; ++i) if (const auto n = uint8_t(i); n != player && cabinets.power[n] >= 0 && war(n) && !nations[n].fallen) for (auto& w : cabinets.states.prepares(cabinets.power[n])) {
+    for (int i = 1; i < here(); ++i) if (const auto n = uint8_t(i); n != player && cabinets.power[n] >= 0 && war(n) && !nations[n].fallen) for (auto& w : cabinets.states.prepares(cabinets.power[n])) {
         const auto& a = d.acts[size_t(w.row)];
         if (std::any_of(resolves.begin(), resolves.end(), [&](const Resolve& r) { return r.nation == n && r.row == w.row && r.begun < 0; })) continue;
         Resolve r;
         r.nation = n, r.row = w.row, r.hour = (w.due + 1) * 24;      // a war on a neutral country begins the night after
         const Prospect p = prospect(n);
         for (int q : a.about) if (d.questions[size_t(q)].form == states::Question::Attack && d.questions[size_t(q)].target >= 0)
-            if (const uint8_t o = cabinets.nation[size_t(d.questions[size_t(q)].target)]; o && o != n && !enemies(n, o) && !nations[o].fallen) r.against |= 1ull << o;
+            if (const uint8_t o = cabinets.nation[size_t(d.questions[size_t(q)].target)]; o && o != n && !enemies(n, o) && !nations[o].fallen) r.against.add(o);
         if (!r.against) continue;
         // Nobody sets out while somebody else stands in his own house. The matter rests: else it would be resolved anew every morning, and the war on the neutral would come all the same.
         if (invaded(n, p.foe && (p.neutrals & r.against) ? p.foe : uint8_t(0))) { cabinets.states.shelve(w.row); continue; }
@@ -152,7 +152,7 @@ void Campaign::resolved() {
         Resolve& r = resolves[k];
         const uint8_t n = r.nation;
         bool begun = false, alive = false;
-        for (int o = 1; o < kNations; ++o) if (r.against >> o & 1) begun |= enemies(n, uint8_t(o)) && !(r.foe == o), alive |= !nations[size_t(o)].fallen;
+        for (int o = 1; o < here(); ++o) if (r.against.has(o)) begun |= enemies(n, uint8_t(o)) && !(r.foe == o), alive |= !nations[size_t(o)].fallen;
         const bool stops = n == player || nations[n].fallen || !war(n) || (r.foe && (nations[r.foe].fallen || !enemies(n, r.foe)));
         if (r.begun < 0 && !stops && r.row < 0) {               // an attack of offensive.cpp: over a border or a front they share
             const bool lost = invaded(n, r.foe);
@@ -188,7 +188,7 @@ void Campaign::resolved() {
             } else {
                 // Against nobody else: over when there is nobody left to fight of those it goes against. Until then it stops when they are too strong for it, and goes on when they are not.
                 done = true;
-                for (int o = 1; o < kNations; ++o) if (r.against >> o & 1) done &= !enemies(n, uint8_t(o)) || nations[size_t(o)].fallen;
+                for (int o = 1; o < here(); ++o) if (r.against.has(o)) done &= !enemies(n, uint8_t(o)) || nations[size_t(o)].fallen;
                 if (const double odds = done ? 1 : means(r); !done && (r.rests ? odds > kGoesOn : odds < kStops)) {
                     r.rests = !r.rests;
                     int32_t at_ = -1;
@@ -200,11 +200,11 @@ void Campaign::resolved() {
         if (!done) { ++k; continue; }
         // Its armies, if they are still waiting for the day, guard the border again.
         const Resolve was = r;
-        if (!was.foe) for (Hq& q : hqs) if (q.nation == n && q.only == was.against) { q.only = 0; if (!q.held) q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour; }
+        if (!was.foe) for (Hq& q : hqs) if (q.nation == n && q.only == was.against) { q.only = {}; if (!q.held) q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour; }
         resolves.erase(resolves.begin() + long(k));
         for (auto& e : deployments) if (e.nation == n && e.hour == was.hour && e.against == was.against) {
-            e.hour = -1, e.against = 0;
-            for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) e.against |= 1ull << o;
+            e.hour = -1, e.against = {};
+            for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) e.against.add(o);
             for (auto& g : deployments) if (&g != &e && g.nation == n && g.hour < 0) { g.hqs.insert(g.hqs.end(), e.hqs.begin(), e.hqs.end()), g.place.insert(g.place.end(), e.place.begin(), e.place.end()), e.hqs.clear(), e.place.clear(); break; }
             if (!e.against) e.hqs.clear(), e.place.clear();
         }
@@ -212,8 +212,8 @@ void Campaign::resolved() {
     }
     // A day that has gone by without a war, whoever had set it: they guard, or are at home again.
     for (auto& e : deployments) if (e.hour >= 0 && hour > e.hour + 48 && std::none_of(resolves.begin(), resolves.end(), [&](const Resolve& r) { return r.nation == e.nation && r.hour == e.hour && r.against == e.against; })) {
-        e.hour = -1, e.against = 0;
-        for (int o : at_war_) if (enemies(e.nation, uint8_t(o)) && !nations[size_t(o)].fallen) e.against |= 1ull << o;
+        e.hour = -1, e.against = {};
+        for (int o : at_war_) if (enemies(e.nation, uint8_t(o)) && !nations[size_t(o)].fallen) e.against.add(o);
         if (e.against) continue;
         for (int32_t h : e.hqs) for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held && q.stance == Stance::Hold && e.nation != player) q.stance = Stance::Stand;
         e.hqs.clear(), e.place.clear();
@@ -224,7 +224,7 @@ void Campaign::resolved() {
 double Campaign::means(const Resolve& r) const {
     double own = 0, theirs = 0;
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == r.nation && hqs[h].level == 2 && hqs[h].only == r.against) for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising) own += double(power(u, true));
-    for (auto& q : believed(r.nation, true)) if (enemies(r.nation, q.nation) && std::any_of(at_war_.begin(), at_war_.end(), [&](int o) { return (r.against >> o & 1) && friends(uint8_t(o), q.nation); })) theirs += q.strength / 10.0;
+    for (auto& q : believed(r.nation, true)) if (enemies(r.nation, q.nation) && std::any_of(at_war_.begin(), at_war_.end(), [&](int o) { return r.against.has(o) && friends(uint8_t(o), q.nation); })) theirs += q.strength / 10.0;
     return own / std::max(1.0, theirs);
 }
 
@@ -260,20 +260,20 @@ bool Campaign::gather(const Resolve& r) {
     auto far = [&](int32_t h) { int m = 9999; for (int c : border) m = std::min(m, ground->apart(c, hqs[size_t(h)].cell)); return m; };
     std::vector<int32_t> pool;
     for (auto& d : deployments) if (d.nation == n && d.hour < 0) pool.insert(pool.end(), d.hqs.begin(), d.hqs.end());
-    for (int32_t h : spare(n, r.against | (r.foe ? 1ull << r.foe : 0), border)) if (std::find(pool.begin(), pool.end(), h) == pool.end() && !busy(h)) pool.push_back(h);
+    for (int32_t h : spare(n, r.against | (r.foe ? Nations{r.foe} : Nations{}), border)) if (std::find(pool.begin(), pool.end(), h) == pool.end() && !busy(h)) pool.push_back(h);
     std::erase_if(pool, [&](int32_t h) { return hqs[size_t(h)].held || hqs[size_t(h)].cell < 0; });
     if (pool.empty()) {                                         // nobody is free: half of those that only hold somewhere, the nearest
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !q.held && !q.runs && q.cell >= 0 && (q.stance == Stance::Hold || q.stance == Stance::Stand) && !under_[h].empty() && !busy(int32_t(h)) && !tied(int(h), r.foe)) pool.push_back(int32_t(h));
         std::stable_sort(pool.begin(), pool.end(), [&](int32_t a, int32_t b) { return far(a) < far(b); });
         pool.resize((pool.size() + 1) / 2);
     }
-    uint64_t him = r.against | (r.foe ? 1ull << r.foe : 0);
-    for (int o : at_war_) if (r.foe && friends(r.foe, uint8_t(o))) him |= 1ull << o;
+    Nations him = r.against | (r.foe ? Nations{r.foe} : Nations{});
+    for (int o : at_war_) if (r.foe && friends(r.foe, uint8_t(o))) him.add(o);
     std::map<int, int32_t> gone;
     std::erase_if(pool, [&](int32_t h) { return !lets(n, h, him, gone); });
     if (!r.foe) {
         float need = 0, own = 0;
-        for (auto& u : units) if (!u.gone_() && (r.against >> u.nation & 1)) need += 2.5f * power(u, false);
+        for (auto& u : units) if (!u.gone_() && r.against.has(u.nation)) need += 2.5f * power(u, false);
         std::stable_sort(pool.begin(), pool.end(), [&](int32_t a, int32_t b) { return far(a) < far(b); });
         size_t k = 0;
         for (; k < pool.size() && (!k || own < need); ++k) for (int i : under_[size_t(pool[k])]) own += power(units[size_t(i)], true);
@@ -283,13 +283,13 @@ bool Campaign::gather(const Resolve& r) {
     Deployment d, guard;
     d.hour = r.hour, d.nation = n, d.against = r.against, d.hqs = pool;
     std::vector<uint8_t> faces;
-    posts(d, r.around ? 1ull << r.foe : 0, r.place, faces);
+    posts(d, r.around ? Nations{r.foe} : Nations{}, r.place, faces);
     if (d.place.size() != d.hqs.size()) return false;
     guard.nation = n;
-    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) guard.against |= 1ull << o;
+    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) guard.against.add(o);
     const Deployment all = d;
     d.hqs.clear(), d.place.clear();
-    for (size_t k = 0; k < all.hqs.size(); ++k) { Deployment& to = r.against >> faces[k] & 1 ? d : guard; to.hqs.push_back(all.hqs[k]), to.place.push_back(all.place[k]); }
+    for (size_t k = 0; k < all.hqs.size(); ++k) { Deployment& to = r.against.has(faces[k]) ? d : guard; to.hqs.push_back(all.hqs[k]), to.place.push_back(all.place[k]); }
     if (d.hqs.empty()) d.hqs.swap(guard.hqs), d.place.swap(guard.place);
     for (auto& e : deployments) if (e.nation == n && e.hour < 0) for (size_t x = e.hqs.size(); x-- > 0;) if (std::find(pool.begin(), pool.end(), e.hqs[x]) != pool.end()) e.hqs.erase(e.hqs.begin() + long(x)), e.place.erase(e.place.begin() + long(x));
     std::erase_if(deployments, [](const Deployment& e) { return e.hqs.empty(); });
@@ -309,7 +309,7 @@ void Campaign::release(const Resolve& r) {
 
 // An army that is let go has an intention: what is fast breaks through where the enemy was thinnest when it was resolved, and makes for his capital; the others take what lies before them.
 void Campaign::setsOut(int h, const Resolve& r, int first) {
-    for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int(c) == h || q.parent == h) && !q.held) q.stance = Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour, q.only = r.foe ? 0 : r.against;
+    for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int(c) == h || q.parent == h) && !q.held) q.stance = Stance::Attack, q.legs.clear(), q.leg = 0, q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour, q.only = r.foe ? Nations{} : r.against;
     if (!r.foe) return;                                         // whoever takes Denmark does not go on to France by himself
     Hq& q = hqs[size_t(h)];
     float all = 0, fast = 0;

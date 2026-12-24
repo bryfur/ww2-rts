@@ -70,7 +70,7 @@ int main(int, char** argv) {
         for (auto& d : b.decisions()) if (d.hour <= b.midnight() + 24) b.decide(d.turn, false);
         while (b.since() < 21 * 24) b.step();
         int wars = 0;
-        for (auto& n : b.nations) wars += n.foes != 0;
+        for (auto& n : b.nations) wars += bool(n.foes);
         check(!wars, "the invasion called off: nations at war three weeks later", wars);
         check(b.declare(de, no) == Answer::Yes, "he declares war on Norway", 1);
         while (b.since() < 27 * 24) b.step();

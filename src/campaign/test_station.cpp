@@ -86,7 +86,7 @@ void country(const Campaign& begun, const Who w) {
         Campaign a = quiet;
         const int cologne = town(a, "Köln"), k = a.hqs.empty() ? -1 : a.units[size_t(one)].hq;
         Directive d;
-        d.stance = Stance::Hold, d.against = 1ull << id(a, "France");
+        d.stance = Stance::Hold, d.against = Nations{id(a, "France")};
         const auto pieces = a.border(me, d.against).pieces;
         if (!pieces.empty()) d.from = pieces[0].front(), d.to = pieces[0].back();
         check(cologne >= 0 && a.considerStation(one, cologne).answer == Answer::Treaty && a.consider(k, d).answer == Answer::Treaty, "no garrison and no front in the Rhineland by the treaty", double(a.forbidden(me).size()));
@@ -121,7 +121,7 @@ void country(const Campaign& begun, const Who w) {
 
     // ---- The armies nearest to that border take it over, and an attack is prepared.
     c = quiet;
-    const uint64_t foe = 1ull << him;
+    const Nations foe{him};
     std::vector<int32_t> own;                               // of all borders with him, an ally's too, the longest of our own
     for (auto& p : c.border(me, foe).pieces) if (std::count_if(p.begin(), p.end(), [&](int32_t q) { return c.owner[size_t(q)] == me; }) * 2 > long(p.size()) && p.size() > own.size()) own = p;
     if (own.empty()) { check(false, "a border with him", 0); return; }
@@ -269,7 +269,7 @@ void country(const Campaign& begun, const Who w) {
         k.nation = him, k.on = k.called = true, k.size = 90, k.since = k.seen = k.last = a.hour - 10 * 24;
         std::erase_if(a.covers, [&](auto& o) { return o.nation == him; });
         a.covers.push_back(k), a.callUp(him, 0);
-        a.nations[me].foes |= 1ull << third, a.nations[third].foes |= 1ull << me, a.nations[me].warSince = a.nations[third].warSince = a.hour;
+        a.nations[me].foes.add(third), a.nations[third].foes.add(me), a.nations[me].warSince = a.nations[third].warSince = a.hour;
         hours(a, 26 * 24);
         check(third && a.called(him) >= 0, "beside a war of ours with somebody else he keeps his border covered", a.called(him));
     }

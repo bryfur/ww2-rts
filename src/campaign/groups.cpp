@@ -160,7 +160,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
     for (int h : old) if (h != to && empty(h)) emptied(h);
     if (to >= 0) hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
     if (calms && to >= 0) if (Hq& q = hqs[size_t(to)]; q.stirred < 0 && ends(to) == to) {
-        q.stirred = moved_, q.foes = quiet_[q.nation] ? 0 : nations[q.nation].foes;
+        q.stirred = moved_, q.foes = quiet_[q.nation] ? Nations{} : nations[q.nation].foes;
         if (alike && weeks != Duty::Usual) tell(to, weeks);
     }
 }

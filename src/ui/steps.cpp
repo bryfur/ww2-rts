@@ -39,7 +39,7 @@ void Ui::stepGo(app::Game& g, const std::string& to) {
     if (to == "diplomacy") { countries_ = true, skies_ = waters_ = false; return; }
     if (to == "navy") { waters_ = true, countries_ = skies_ = false, g.formations.clear(); return; }
     if (to == "send") {                                         // the ally over the sea who fights our war
-        for (int n = 1; n < campaign::kNations && size_t(n) < g.war->nations.size(); ++n) if (g.war->maySend(uint8_t(n)) || g.war->force(g.nation, uint8_t(n))) { abroadOpen(g, uint8_t(n)); return; }
+        for (int n = 1; n < g.war->here() && size_t(n) < g.war->nations.size(); ++n) if (g.war->maySend(uint8_t(n)) || g.war->force(g.nation, uint8_t(n))) { abroadOpen(g, uint8_t(n)); return; }
         call(g, g.war->war(g.nation) ? "No division can go now" : "First comes the decision about the war", g.war->war(g.nation) ? "" : "Divisions go to an ally once we fight at his side.", {});
         return;
     }

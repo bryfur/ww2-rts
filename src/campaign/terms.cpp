@@ -25,14 +25,13 @@ void Campaign::raiseWorks() {
 
 void Campaign::allow(uint8_t land, uint8_t guest, bool yes) {
     if (land == guest) return;
-    const uint64_t bit = 1ull << guest;
-    nations[land].opens = yes ? nations[land].opens | bit : nations[land].opens & ~bit;
+    if (yes) nations[land].opens.add(guest); else nations[land].opens.drop(guest);
 }
 
 // The two fight no more. What each still holds of the other's goes back, unless it is handed over: say so with settle().
 void Campaign::peace(uint8_t a, uint8_t b) {
     if (!enemies(a, b)) return;
-    nations[a].foes &= ~(1ull << b), nations[b].foes &= ~(1ull << a);
+    nations[a].foes.drop(b), nations[b].foes.drop(a);
     for (uint8_t n : {a, b}) if (!nations[n].foes) nations[n].warSince = -1;
     for (int c : ground->landCells) {
         uint8_t& o = owner[size_t(c)];
@@ -74,7 +73,7 @@ void Campaign::strays() {
 void Campaign::peaceAlone(uint8_t a, uint8_t b) {
     peace(a, b);
     for (auto [me, him] : {std::pair{a, b}, {b, a}}) for (size_t o = 1; o < nations.size(); ++o) if (o != me && o != him && friends(me, uint8_t(o)) && enemies(him, uint8_t(o)) && !enemies(me, uint8_t(o)) && cabinets.power[o] >= 0 && !nations[o].fallen) {
-        nations[me].friends &= ~(1ull << o), nations[o].friends &= ~(1ull << me);
+        nations[me].friends.drop(o), nations[o].friends.drop(me);
         shut(me, uint8_t(o));
     }
 }
@@ -93,8 +92,8 @@ void Campaign::stops(uint8_t nation, bool home, bool truce, const std::string& t
     a.fallen = true;                                            // whoever has not gone home is taken prisoner within the hour
     if (home) a.rearLeft = 0; else rearGoes(nation, a.rearLeft, false);
     if (truce) {
-        for (Nation& o : nations) if (o.foes >> nation & 1) o.foes &= ~(1ull << nation);
-        a.foes = 0, a.warSince = -1;
+        for (Nation& o : nations) if (o.foes.has(nation)) o.foes.drop(nation);
+        a.foes = {}, a.warSince = -1;
     }
     bind();
     say(Event::Fallen, nation, -1, 3, text);
@@ -157,8 +156,8 @@ void Campaign::handOver() {
         }
         if (!left) {
             for (Wing& w : wings) if (w.nation == h.from) { if (h.army == Terms::Joins) w.nation = h.to; else w.planes = w.ready = 0; }
-            a.foes = 0, a.friends = 0, a.warSince = -1, a.fallen = true;               // there is no such country any more
-            for (Nation& o : nations) o.foes &= ~(1ull << h.from), o.friends &= ~(1ull << h.from);
+            a.foes = {}, a.friends = {}, a.warSince = -1, a.fallen = true;               // there is no such country any more
+            for (Nation& o : nations) o.foes.drop(h.from), o.friends.drop(h.from);
         }
     }
     handovers = std::move(later);

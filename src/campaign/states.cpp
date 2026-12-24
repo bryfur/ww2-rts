@@ -25,7 +25,7 @@ states::View Campaign::view() const {
         if (!n) { s.beaten = true; continue; }                  // no such country on this map today
         const Nation& a = nations[n];
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
-        for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::Bits(1) << q;
+        for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
         s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
@@ -44,25 +44,25 @@ states::View Campaign::view() const {
     // What their supreme commands say of the wars they think of: supreme.cpp.
     for (auto& b : ledger) if (const int p = k.power[b.nation]; p >= 0) v.can[p] = b.cans;
     // Who has a border with whom, as the land is by right.
-    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
+    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::bit(q), v.near[q] |= states::bit(p);
     // What decides how a war can end: src/peace.
     if (affairs) {
         v.ruled = true;
-        for (auto& w : affairs.data->wants) if (w.kind == peace::Want::Whole && w.size >= 35 && k.states.holds(w.needs)) v.whole[w.by] |= states::Bits(1) << w.of;      // from 35 points on it is the country itself that is to go
-        states::Bits seen = 0;
-        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::Bits(1) << r.power; }
+        for (auto& w : affairs.data->wants) if (w.kind == peace::Want::Whole && w.size >= 35 && k.states.holds(w.needs)) v.whole[w.by] |= states::bit(w.of);      // from 35 points on it is the country itself that is to go
+        states::Bits seen;
+        for (auto& r : affairs.data->regimes) if (!seen.has(r.power) && k.states.holds(r.needs)) { seen |= states::bit(r.power); if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::bit(r.power); }
         for (auto& u : affairs.data->unions) if (k.states.holds(u.needs)) v.one[u.a] = u.b, v.one[u.b] = u.a;
         int64_t tons[kNations] = {};
         for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
-        for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::Bits(1) << p;
+        for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::bit(p);
     }
     // Limited wars: one asked for so much land and has it.
-    for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
+    for (size_t q : k.data->asked) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
         const bool line = him == soviet_ && k.gives[q].empty();             // until the map has that land as an area: what lies beyond the line of the pact
         int have = 0, whole = 0;
         for (int c : ground->landCells) if (line ? ground->pact[size_t(c)] && ground->home[size_t(c)] == from : !ground->area.empty() && std::find(k.gives[q].begin(), k.gives[q].end(), ground->area[size_t(c)]) != k.gives[q].end()) ++whole, have += owner[size_t(c)] == him;
-        if (whole && have * 10 >= whole * 8) v.held |= uint64_t(1) << q;
+        if (whole && have * 10 >= whole * 8) v.held.add(q);
     }
     return v;
 }
@@ -158,7 +158,7 @@ void Campaign::govern() {
             note(ours ? 3 : 2);
             bool same = false;
             for (int n : at_war_) same |= enemies(by, uint8_t(n)) && enemies(about, uint8_t(n)) && !nations[size_t(n)].fallen;
-            if (about && same) nations[by].friends |= 1ull << about, nations[about].friends |= 1ull << by, rebuild();
+            if (about && same) nations[by].friends.add(about), nations[about].friends.add(by), rebuild();
             break;
         }
         case states::What::Peace: note(3); if (about) peaceAlone(by, about); break;

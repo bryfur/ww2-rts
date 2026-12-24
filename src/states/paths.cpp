@@ -11,7 +11,6 @@ constexpr int kAgain = 90;                                      // days before a
 constexpr int kPatience = 400;                                  // days a government led by the computer waits for the next step to become possible. Ours
 constexpr int kWeekly = 450;                                    // thousandths: the chance of a week that it begins a step that is possible. Ours
 constexpr int kLooks = 20;                                      // days from the start on which nobody chooses yet: the world has to settle first
-constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 std::string low(std::string t) { if (t.rfind("The ", 0) == 0 || t.rfind("A ", 0) == 0 || t.rfind("An ", 0) == 0 || t.rfind("Bases ", 0) == 0) t[0] = char(t[0] - 'A' + 'a'); return t; }
 std::string upper(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = char(s[0] - 32); return s; }
 }  // namespace
@@ -49,7 +48,7 @@ bool States::stepped(int i) const {
     const Row& a = data->acts[size_t(s.act)];
     if (a.what != Row::Claim) return done_[size_t(s.act)] >= 0;
     const Crisis& c = crises_[size_t(a.about[0])];
-    return c.stage == Settled || c.stage == Taken || (last_.held >> a.about[0] & 1);
+    return c.stage == Settled || c.stage == Taken || last_.held.has(a.about[0]);
 }
 // The first after the last that is done: what history went past nobody goes back for.
 int States::next(int path) const {
@@ -64,8 +63,8 @@ Deal States::deal(int p, const Data::Ask& a) const {
     if (a.to < 0) return none;
     for (const Deal& d : deals(p, a.to)) if (d.kind == a.kind) return d;
     // An alliance or a word can be asked for in the middle of a war as well, if the other has no friend among our enemies: then it is not on the list of an ordinary day.
-    if ((a.kind != Deal::Alliance && a.kind != Deal::AskWord) || last_.side[p].beaten || last_.side[a.to].beaten || (last_.side[p].foes & bit(a.to)) || heldBy(p) >= 0 || heldBy(a.to) >= 0) return none;
-    for (int o = 0; o < int(data->powers.size()); ++o) if (!last_.side[o].beaten) if (((last_.side[p].foes & bit(o)) && pledged(a.to, o, p) >= 12) || ((last_.side[a.to].foes & bit(o)) && pledged(p, o, a.to) >= 12)) return none;
+    if ((a.kind != Deal::Alliance && a.kind != Deal::AskWord) || last_.side[p].beaten || last_.side[a.to].beaten || last_.side[p].foes.has(a.to) || heldBy(p) >= 0 || heldBy(a.to) >= 0) return none;
+    for (int o = 0; o < int(data->powers.size()); ++o) if (!last_.side[o].beaten) if ((last_.side[p].foes.has(o) && pledged(a.to, o, p) >= 12) || (last_.side[a.to].foes.has(o) && pledged(p, o, a.to) >= 12)) return none;
     Deal d;
     d.kind = Deal::Kind(a.kind), d.by = int8_t(p), d.to = a.to;
     if (a.kind == Deal::AskWord) { d.about = int8_t(dreads(p) == a.to ? dreads(p, 1) : dreads(p)); if (d.about < 0) return none; }
@@ -79,8 +78,8 @@ bool States::granted(int p, const Data::Ask& a) const {
     case Deal::Alliance: { const int foe = std::max(0, dreads(p)); return pledged(to, p, foe) >= 12 && pledged(p, to, foe) >= 12; }
     case Deal::Pact: return pact(p, to) || bound(p, to) || (pledged(p, to, -1) >= 12 && pledged(to, p, -1) >= 12);
     case Deal::Passage: return std::any_of(treaties_.begin(), treaties_.end(), [&](auto& t) { return t.kind == 1 && t.a == to && t.b == p; });
-    case Deal::Join: return (last_.side[to].foes & last_.side[p].foes) != 0;
-    case Deal::Peace: return !(last_.side[p].foes & bit(to));
+    case Deal::Join: return bool(last_.side[to].foes & last_.side[p].foes);
+    case Deal::Peace: return !last_.side[p].foes.has(to);
     default: return false;
     }
 }
@@ -89,7 +88,7 @@ std::vector<Data::Ask> States::asked(int i) const {
     const int p = data->acts[size_t(data->steps[size_t(i)].row)].power;
     for (auto& a : data->steps[size_t(i)].asks) {
         if (a.to >= 0) { l.push_back(a); continue; }
-        for (int o = 0; o < int(data->powers.size()); ++o) if ((last_.side[p].foes & bit(o)) && !last_.side[o].beaten) l.push_back({a.kind, int8_t(o)});
+        for (int o = 0; o < int(data->powers.size()); ++o) if (last_.side[p].foes.has(o) && !last_.side[o].beaten) l.push_back({a.kind, int8_t(o)});
     }
     return l;
 }
@@ -189,8 +188,8 @@ bool States::leave(int path) {
     w.state = Walk::Left, w.moved = last_.day;
     for (int i : q.steps) strides_[size_t(i)] = {};
     // Whoever we did something for on the way draws his conclusions.
-    Bits had = 0;
-    for (auto& f : favours_) if (f.of == q.power && f.to >= 0 && !(had & bit(f.to))) had |= bit(f.to), alarm_[f.to][q.power] = int16_t(std::min(800, alarm_[f.to][q.power] + 30));
+    Bits had;
+    for (auto& f : favours_) if (f.of == q.power && f.to >= 0 && !had.has(f.to)) had |= bit(f.to), alarm_[f.to][q.power] = int16_t(std::min(800, alarm_[f.to][q.power] + 30));
     act(What::Step, q.power, -1, -1, -1, does(q.power, " takes another course") + ". It gives up " + low(q.title));
     return true;
 }

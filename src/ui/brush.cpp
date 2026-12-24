@@ -410,7 +410,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
 static void put(std::ostream& o, const Directive& d) {
     o << ' ' << int(d.stance) << ' ' << d.objective;
     for (auto* v : {&d.axis, &d.line, &d.left, &d.right}) { o << ' ' << v->size(); for (int32_t c : *v) o << ' ' << c; }
-    o << ' ' << d.against << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
+    o << ' ' << d.against.text() << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
 }
 static bool get(std::istream& in, Directive& d) {
     int s = 0;

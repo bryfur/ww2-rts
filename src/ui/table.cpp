@@ -187,7 +187,7 @@ void Ui::seatMap(Paint& p, app::Game& g, Rect map) {
         }
         const bool whole = goes && std::any_of(seat_.ours.begin(), seat_.ours.end(), [&](auto& a) { return a.kind == Article::Give && a.land < 0 && a.by == k->was && a.to == to; });
         if (whole) { auto& c_ = wholes[to]; for (int o : q.cells) c_.x += n.mapX(o), c_.y += n.mapY(o), ++c_.many; }           // a whole country: one name for all of it
-        else if (goes) { const auto& n_ = c.affairs.data->lands[size_t(q.land)]; const std::string name = big(n_.say); tags.push_back({q.mid, freed && (t.view.gone >> to & 1) && t.words->the(to) == n_.say ? name + " free again" : name + (freed ? " back to " : " to ") + t.words->us(to), kInk, true}); }
+        else if (goes) { const auto& n_ = c.affairs.data->lands[size_t(q.land)]; const std::string name = big(n_.say); tags.push_back({q.mid, freed && t.view.gone.has(to) && t.words->the(to) == n_.say ? name + " free again" : name + (freed ? " back to " : " to ") + t.words->us(to), kInk, true}); }
         else if (empty) tags.push_back({q.mid, "No soldiers", kInk, false});
     }
     for (auto& [to, w] : wholes) tags.push_back({{w.x / w.many, w.y / w.many}, big(t.words->the(to)) + " free again", kInk, true});
@@ -259,7 +259,7 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         const peace::Party& q = *rows[i];
         const Answer* a = nullptr;
         for (auto& o : seat_.answers) if (o.power == q.power) a = &o;
-        const bool gone = t.away >> q.power & 1;
+        const bool gone = t.away.has(q.power);
         std::string name = c.nations[c.cabinets.nation[size_t(q.power)]].name, both = name;
         for (auto& o : t.view.parties) if (o.with == q.power) both += " and " + c.nations[c.cabinets.nation[size_t(o.power)]].name;       // one state, one voice
         const std::string wants = t.most(q.power) + ".", never = t.never(q.power);

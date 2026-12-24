@@ -1,18 +1,19 @@
 #!/bin/bash
 # No program that works out the war may use the system's sine, exponential and so on: they differ from machine to machine (src/maths/README).
 # Run through tools/dev/run after a build. Looks at the names each program asks of the system: those without picture and sound may ask
-# for none at all; the game, and tests that link sound or picture, for none that we have ourselves.
+# for none at all; the game, and tests that link sound or picture, for none that we have ourselves. Argument: another folder than out/; also programs of a Mac, there, and of Windows.
 cd "$(dirname "$(readlink -f "$0")")/../.."
 all='(sin|cos|tan|sincos|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|exp2|exp10|expm1|log|log2|log10|log1p|pow|cbrt|hypot|erf|erfc|tgamma|lgamma|j0|j1|jn|y0|y1|yn)f?'
-ours=$(cd src/maths && ls *.c | grep -vE '^__|_data' | sed 's/\.c$//' | paste -sd'|')
-bad=0 n=0
-for p in out/*; do
-  [ -f "$p" ] && [ -x "$p" ] && head -c4 "$p" | grep -q ELF || continue
+ours=$(cd src/maths && ls *.c | grep -vE '^__|_data' | sed 's/\.c$//' | paste -sd'|' -)
+bad=0 n=0 at=${1:-out}
+for p in "$at"/*; do
+  [ -f "$p" ] && [ -x "$p" ] || continue
+  case $(head -c4 "$p" | od -An -tx1 | tr -d ' ') in 7f454c46) asks="nm -D --undefined-only" own= ;; cffaedfe) asks="nm -u" own=_ ;; 4d5a*) asks="${OBJDUMP:-objdump} -p" own= ;; *) continue ;; esac
   n=$((n + 1)) names=$all
-  case $p in out/ww2*|*sound|*units|*pace|*pack) names=$ours ;; esac
-  found=$(nm -D --undefined-only "$p" | awk '{print $2}' | sed 's/@.*//; s/_finite$//; s/^__//' | grep -xE "$names" | tr '\n' ' ')
+  case ${p##*/} in ww2*|*sound|*units|*pace|*pack) names=$ours ;; esac
+  found=$($asks "$p" | awk '{print $NF}' | sed "s/@.*//; s/^$own//; s/_finite$//; s/_stret$//; s/^__//" | grep -xE "$names" | tr '\n' ' ')
   [ -z "$found" ] || { echo "$p uses the system's: $found"; bad=1; }
 done
-[ "$n" -gt 0 ] || { echo "no programs in out/"; exit 1; }
+[ "$n" -gt 0 ] || { echo "no programs in $at/"; exit 1; }
 [ $bad = 0 ] && echo "$n programs, none uses the system's versions"
 exit $bad

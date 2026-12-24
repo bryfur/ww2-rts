@@ -32,6 +32,7 @@ private:
     void dust(const app::Game& g, Stage& s, int i);
     void cold(const app::Game& g, Stage& s, int i);     // breath
     void lights(const app::Game& g, Stage& s, int i);   // of vehicles on the road at night, and camp fires
+    void flares(const app::Game& g, Stage& s, int i);
     void shots(const app::Game& g, Stage& s);
     void muzzle(const Round& r, const Track& t, const Moment& m, float age, uint32_t hash, bool seen);
     void path(const Round& r, const Track& t, const Moment& m, double fired, uint32_t hash, bool seen);        // what flies: tracers, shells, and what glances off

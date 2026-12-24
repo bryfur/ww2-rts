@@ -19,13 +19,22 @@ click @staff:10th_Army
 shot air4
 click @button:Approve
 expect air Luftflotte 4: Support the 10th Army where it fights
+wait 0.2
+click @air:Luftflotte_4
+wait 0.4
 # Another task at the same place, then what cannot be aimed at troops.
 click @fly:Reconnaissance
 click @button:Approve
 expect air Luftflotte 4: Reconnoitre before the 10th Army
+wait 0.2
+click @air:Luftflotte_4
+wait 0.4
 click @fly:Rest
 key Return
 expect air Luftflotte 4: Rest and repair
+wait 0.2
+click @air:Luftflotte_4
+wait 0.4
 key l
 expect air Luftflotte 4: released
 # The right button alone: whatever makes sense there, for bombers over the enemy's capital his railways or his field.

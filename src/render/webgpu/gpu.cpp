@@ -37,7 +37,12 @@ WBuffer& of(const Buffer& b) { return *static_cast<WBuffer*>(b.handle); }
 WImage& of(const Image& i) { return *static_cast<WImage*>(i.handle); }
 
 [[noreturn]] void fail(const char* what, wgpu::StringView why = {}) {
-    fprintf(stderr, "WebGPU: %s%s%.*s\n", what, why.length ? ": " : "", int(why.length), why.data ? why.data : "");
+    char s[600];
+    snprintf(s, sizeof s, "%s%s%.*s", what, why.length ? ": " : "", int(std::min<size_t>(why.length, 500)), why.data ? why.data : "");
+    fprintf(stderr, "WebGPU: %s\n", s);
+#ifdef __APPLE__                                        // started by a click there is nobody who reads the line above
+    if (SDL_WasInit(SDL_INIT_VIDEO)) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WW2", s, nullptr);
+#endif
     std::exit(1);
 }
 wgpu::TextureFormat of(Format f) {
@@ -117,7 +122,13 @@ struct Gpu::Impl {
 };
 
 Gpu::Gpu() : i_(std::make_unique<Impl>()) {}
-uint64_t Gpu::windowFlags() { return 0; }
+uint64_t Gpu::windowFlags() {
+#ifdef __APPLE__
+    return SDL_WINDOW_METAL;
+#else
+    return 0;
+#endif
+}
 
 void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validate) {
     Impl& i = *i_;
@@ -172,6 +183,10 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     }));
 #endif
     i.queue = i.device.GetQueue();
+#ifndef __EMSCRIPTEN__
+    if (validate) for (auto& [f, n] : {std::pair{wgpu::FeatureName::Float32Filterable, "float32-filterable"}, {wgpu::FeatureName::RG11B10UfloatRenderable, "rg11b10ufloat-renderable"}, {wgpu::FeatureName::TextureCompressionBC, "texture-compression-bc"}, {wgpu::FeatureName::TimestampQuery, "timestamp-query"}})
+        fprintf(stderr, "%s: %s %s\n", name.c_str(), i.device.HasFeature(f) ? "has" : "has NO", n);
+#endif
     if (!i.device.HasFeature(wgpu::FeatureName::Float32Filterable)) fail("this graphics card or browser cannot filter 32-bit floats");
     if (!i.device.HasFeature(wgpu::FeatureName::RG11B10UfloatRenderable)) fail("this graphics card or browser cannot draw to small floats");
     i.timed = i.device.HasFeature(wgpu::FeatureName::TimestampQuery);

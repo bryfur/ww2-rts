@@ -225,6 +225,7 @@ bool Theatre::read(Game& g, const Opening& o, std::string& error) {
         if (!north_) north_ = readGround(*g.world, error, false, true);
         if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
         if (!next_) fprintf(stderr, "the war cannot be opened: %s; on the ground without the south: %s\n", here.c_str(), error.c_str());
+        if (!next_) error = here;                               // the reason he is told is the first one: that it does not fit the older ground either says nothing
         return next_ != nullptr;
     }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)
@@ -788,6 +789,8 @@ void Theatre::counters(View& v, Game& g) {
         Piece& p = s.piece;
         p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = g.shade(fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation));
         p.look |= uint32_t(ours) << 16 | uint32_t(s.key == g.pointed) << 17;
+        const uint8_t of = s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation;
+        p.look |= (c.friends(player_, of) ? 1u : c.nations[player_].foes.has(of) ? 2u : 0u) << 26;         // a blue foot under ours and our friends', a red one under his
         pieces.push_back(p);
     }
     if (!pieces.empty()) {

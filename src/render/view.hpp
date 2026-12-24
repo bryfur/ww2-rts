@@ -18,13 +18,21 @@ struct Camera {
     static inline double kFov = 0.70;                               // vertical, radians; another lens only for photographs: --lens
     static inline double kLeast = 0.12, kHigh = 6;                  // the flattest look, radians, and how far above the ground the eye stays, metres; photographs are taken by a man on his feet: --stand
     static inline bool world = false;                               // the whole earth is there (world.globe): one may rise until it is a ball
-    static double highest() { return world ? 1.75e7 : 7.0e6; }
+    static inline bool whole = false;                               // a further chart is looked at alone (--chart): every corner of its square, and all of it at once
+    static constexpr double kGlobe = 150e3;                         // metres: closer to the globe a town would be a name on one flat colour
+    static double highest() { return world ? 1.75e7 : whole ? 1.3e7 : 7.0e6; }
     static double ease(double a, double b, double x) { x = std::clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3 - 2 * x); }
     // 1: the land is the chart's plane, as everything on it is drawn. 0: a ball. It is flat from below 6,000 km over the chart and the seas and
     // deserts round it, and a ball from 11,000 km or far from the chart.
+    // While it goes from chart to chart the land rolls up to a ball and down again on the other plane: `held` goes from 1 to 0 and back.
+    static inline double held = 1, shown = 1;                       // shown: how much is still, or already, to be seen of the chart's own land over the globe
     double flat() const {
         if (!world) return 1;
-        const double off = std::hypot(x, y);
+        const int chart = map::chartOf(x);
+        const double off = chart ? std::max(0.0, std::hypot(x - map::east(chart), y - 409600) - 6.0e5) : std::hypot(x, y);      // Asia's land reaches into the corners of its square
+        return held * level(off);
+    }
+    double level(double off) const {
         return dist < 6.0e6 && off < 5.6e6 ? 1 : (1 - ease(std::log(6.0e6), std::log(1.1e7), std::log(dist))) * (1 - ease(5.6e6, 7.6e6, off));
     }
     static double pixel(double lines) { return 2 * std::tan(kFov / 2) / lines; }       // radians, on a picture so many lines high
@@ -76,16 +84,17 @@ struct Camera {
 struct Bend {
     using Dir = map::ball::Dir;
     Dir c, e, n;                            // the point looked at, and east and north there
+    int chart = 0;                          // the one that lies flat
     double x = 0, y = 0, flat = 1;
     double turn[2] = {1, 0}, lean[2] = {1, 0};      // cosine and sine: from the chart's axes to these, and from east and north
     double eye[3];                          // from the point looked at
-    explicit Bend(const Camera& cam) : x(cam.x), y(cam.y), flat(cam.flat()) {
+    explicit Bend(const Camera& cam) : chart(map::chartOf(cam.x)), x(cam.x), y(cam.y), flat(cam.flat()) {
         namespace b = map::ball;
         double ex, ey, ez;
         cam.eye(ex, ey, ez), eye[0] = ex - x, eye[1] = ey - y, eye[2] = ez;
         c = b::fromChart(x, y), e = b::unit({-c.y, c.x, 0}), n = b::cross(c, e);
         double nx, ny;
-        b::toChart(b::unit(c + n * 1e-4), nx, ny);
+        b::toChart(chart, b::unit(c + n * 1e-4), nx, ny);
         const double north = std::atan2(nx - x, ny - y), a = (1 - flat) * north, l = flat * north;     // how far true north lies to the right of the chart's
         turn[0] = std::cos(a), turn[1] = std::sin(a), lean[0] = std::cos(l), lean[1] = std::sin(l);
     }
@@ -95,7 +104,7 @@ struct Bend {
         Dir p{(E * lean[0] + N * lean[1]) * (1 - flat), (N * lean[0] - E * lean[1]) * (1 - flat), U * (1 - flat)};
         if (flat > 0) {
             double X, Y;
-            b::toChart(u, X, Y), X -= x, Y -= y;
+            b::toChart(chart, u, X, Y), X -= x, Y -= y;
             p.x += (X * turn[0] - Y * turn[1]) * flat, p.y += (X * turn[1] + Y * turn[0]) * flat;
         }
         return p;
@@ -162,15 +171,16 @@ inline void slide(Camera& cam, double right, double up) {
         const double E = right * k.lean[0] - up * k.lean[1], N = right * k.lean[1] + up * k.lean[0], s = std::hypot(E, N);
         if (s < 1e-6) return;
         const double a = std::min(s / b::kR, 1.0);
-        b::toChart(b::unit(k.c * std::cos(a) + (k.e * (E / s) + k.n * (N / s)) * std::sin(a)), cam.x, cam.y);
+        b::toChart(k.chart, b::unit(k.c * std::cos(a) + (k.e * (E / s) + k.n * (N / s)) * std::sin(a)), cam.x, cam.y);
     }
 }
 // Turns the ball so that place `a` comes to where `b` is now; on the chart, moves it.
 inline void carry(Camera& cam, map::ball::Dir a, map::ball::Dir b) {
     namespace m = map::ball;
+    const int chart = map::chartOf(cam.x);
     if (cam.flat() >= 1) {
         double ax, ay, bx, by;
-        m::toChart(a, ax, ay), m::toChart(b, bx, by), cam.x += ax - bx, cam.y += ay - by;
+        m::toChart(chart, a, ax, ay), m::toChart(chart, b, bx, by), cam.x += ax - bx, cam.y += ay - by;
         return;
     }
     // The turn that brings b to a, done to the point looked at.
@@ -178,15 +188,33 @@ inline void carry(Camera& cam, map::ball::Dir a, map::ball::Dir b) {
     const double s = std::sqrt(m::dot(k, k)), q = m::dot(a, b);
     if (s < 1e-12) return;
     const m::Dir w = k * (1 / s);
-    m::toChart(m::unit(c * q + m::cross(w, c) * s + w * (m::dot(w, c) * (1 - q))), cam.x, cam.y);
+    m::toChart(chart, m::unit(c * q + m::cross(w, c) * s + w * (m::dot(w, c) * (1 - q))), cam.x, cam.y);
 }
+// How far a place on the table lies beyond every chart, metres; `asia`: hers is open. There is only the globe there, which knows the land to some kilometres.
+inline double offCharts(double x, double y, bool asia) {
+    namespace m = map::ball;
+    if (Camera::whole || !Camera::world) return 0;
+    const m::Dir c = m::fromChart(x, y);
+    double lon, lat;
+    m::lonLat(c, lon, lat);
+    const auto off = [&](double w, double s) { return std::hypot(std::max({w - lon, lon - 60, 0.0}) * std::cos(lat * m::kDeg), std::max({s - lat, lat - 72, 0.0})) * 111195; };
+    double d = off(-25, 34);
+    if (m::southern) d = std::min(d, off(m::kSouthWest, m::kSouth));
+    if (asia && d > 0) m::toChart(1, c, x, y), d = std::min(d, std::max(0.0, -m::within(x, y, lon, lat)));
+    return d;
+}
+// How low the camera may go there: on a chart down to the men, beyond it only as far as the globe still has something to show. The floor rises like a slope behind the chart's edge.
+inline double lowest(double x, double y, bool asia) { return std::clamp(offCharts(x, y, asia) * 0.6, 120.0, Camera::kGlobe); }
 // Off the poles, where there is no north, and off the one point the chart does not have.
 inline void keepOnEarth(Camera& cam) {
     namespace m = map::ball;
+    const int chart = map::chartOf(cam.x);
+    if (Camera::whole) { cam.x = map::east(chart) + std::clamp(cam.x - map::east(chart), -4.0e6, 4.0e6), cam.y = std::clamp(cam.y, -3.6e6, 4.4e6); return; }
     if (!Camera::world) { cam.x = std::clamp(cam.x, -3.9e6, 3.5e6), cam.y = std::clamp(cam.y, -2.0e6, 2.7e6); return; }
     double lon, lat;
+    const m::Dir mid = m::planeOf(chart).mid;
     m::Dir c = m::fromChart(cam.x, cam.y);
     m::lonLat(c, lon, lat);
-    if (std::fabs(lat) > 84) m::toChart(m::at(lon, std::copysign(84.0, lat)), cam.x, cam.y), c = m::fromChart(cam.x, cam.y);
-    if (const double k = m::dot(c, m::kMid); k < -0.9995) m::toChart(m::unit(c + (c - m::kMid * k) * (0.0316 / std::sqrt(std::max(1e-9, 1 - k * k)))), cam.x, cam.y);
+    if (std::fabs(lat) > 84) m::toChart(chart, m::at(lon, std::copysign(84.0, lat)), cam.x, cam.y), c = m::fromChart(cam.x, cam.y);
+    if (const double k = m::dot(c, mid); k < -0.9995) m::toChart(chart, m::unit(c + (c - mid * k) * (0.0316 / std::sqrt(std::max(1e-9, 1 - k * k)))), cam.x, cam.y);
 }

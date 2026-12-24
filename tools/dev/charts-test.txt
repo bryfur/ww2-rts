@@ -1,0 +1,40 @@
+# start: WW2_ASIA=1 --front --size 1280x720
+# Two charts on one table: by hand over the line at 60 E and back, up to the ball and down into China, and home by a flight. Needs asia.map in the data folder.
+wait 1.5
+click @menu:New_war
+wait 1
+click @choose:FR
+wait 0.5
+click @choose:begin
+wait 1.5
+try @read:away
+wait 0.5
+try @tonight:away
+try @aims:away
+wait 0.6
+look 57:41 2500000
+clear
+film charts-east 20 5 1500000 0
+expect over Asia
+shot charts1
+clear
+film charts-west 20 5 -1500000 0
+expect over Europe
+shot charts2
+look 104:33 4000000
+shot charts3
+clear
+click 112:28
+expect land China
+wait 0.3
+key escape
+look 114.3:30.6 60000
+shot charts4
+look 114:30 9500000
+wait 1.5
+clear
+click 116:36
+expect land China
+wait 0.4
+shot charts5
+key escape

@@ -70,7 +70,7 @@ struct Desk {
     std::string army(const std::vector<int>& who) const {
         std::vector<std::string> l;
         for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) { const int n = v.side[p].day30 * d.powers[size_t(me)].sees / 1000; l.push_back(the(p) + (n >= 20 ? " about " + std::to_string((n + 2) / 5 * 5) : " " + std::to_string(n))); }        // of others a staff knows it roughly
-        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " in the field");
+        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " full ones in the field");
         const std::string all = " Within thirty days " + listed(l) + ".";
         if (!books()) {                                         // no economy is kept for this state: then what stands on the map
             int n = 0;
@@ -876,6 +876,7 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = "do:" + a.id, x.title = m.title, x.text = m.text, x.days = days;
         x.price = a.what == states::Row::Choose ? "There is more than one way. The paper sets them out." : m.answers.empty() ? "" : m.answers[0].price;
+        if (a.what != states::Row::Choose && !m.answers.empty()) x.signs = m.answers[0].signs;           // what it brings and costs, in numbers
         out.push_back(std::move(x));
     }
     return out;

@@ -101,7 +101,7 @@ public:
         const double x = v.camera.x, y = v.camera.y, r = std::clamp(v.camera.dist * 0.5, 250.0, 3000.0);
         if (v.camera.dist < 60000 && (std::hypot(x - askedX_, y - askedY_) > r * 0.2 || std::fabs(r / askedR_ - 1) > 0.3)) {
             std::unique_lock l(mutex_, std::try_to_lock);
-            if (l && !asked_) askedX_ = x, askedY_ = y, askedR_ = r, asked_ = true, wake_.notify_one();
+            if (l && !asked_) survey_->on(g.worldAt(x)), askedX_ = x, askedY_ = y, askedR_ = r, asked_ = true, wake_.notify_one();
             if (l && !file_.empty()) found_ = survey_->around(x, y, r), asked_ = false;
         }
         if (std::unique_lock l(mutex_, std::try_to_lock); l) land_ = found_;

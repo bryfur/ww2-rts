@@ -134,6 +134,8 @@ bool Globe::open(const std::string& path) {
     for (auto& r : table("cuts.tsv")) cuts[r.at("id")] = r;
     areas.assign(1, {});
     const auto& text = tables["areas"];
+    areaSum = 0xcbf29ce484222325u;
+    for (uint8_t c : text) areaSum = (areaSum ^ c) * 0x100000001b3u;
     for (auto& l : split(std::string(text.begin(), text.end()), '\n')) {
         if (l.empty()) continue;
         auto c = split(l, '\t');

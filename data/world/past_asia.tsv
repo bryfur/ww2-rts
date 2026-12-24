@@ -1,0 +1,47 @@
+# How much of the land was wood and how much was tilled about 1937 on Asia's chart, where that is not as today: tools/map/chart_past.py turns the share of today (ESA WorldCover 2021) into this one, patch by patch, seamless over borders.
+# units: rows of data/world/owners.tsv, * for all that begin so; or `ring` and points lon lat. Later rows go before earlier ones. wood, tilled: per cent of the land; empty: as today.
+# hills, flat: what stands where woods were not: on slopes and in the plain. open: what fields were before they were tilled.
+# These are estimates of ours. China's come from what the reconstructions of its woods by province say of the 1930s and 1940s (after Ling Daxie 1983 and He Fanneng, Ge Quansheng and Dai Junhu 2008), read from memory and rounded; HILDA+, which
+# Europe's map goes by, is of no use here: it gives Fukien 82 % and Hunan 52 % of woods in 1939 and leaves out Formosa.
+where	wood	tilled	hills	flat	open	confidence	note
+IND-*;PAK-*;BGD-*;LKA-*;NPL-*			shrub	crop		medium	India, Ceylon, Nepal: as today, and fields where towns have spread
+JPN-*;TWN-*			wood	crop		medium	Japan and Formosa: as today, and fields where towns have spread
+MYS-*;SGP-*;BRN-*;IDN-*			wood	wood		medium	Malaya, Sumatra, Borneo and the isles to the east: as today, and jungle or rubber where towns have spread
+CHN-1814	2		grass	crop		medium	Shantung: bare hills
+CHN-1811;CHN-1155;CHN-1816	4		grass	crop		medium	Hopei
+CHN-1805	4		grass	crop		medium	Shansi: loess, the woods long gone
+CHN-1804	14		grass	crop		medium	Shensi: the loess bare, the Tsinling wooded
+CHN-1150	4		grass	crop		medium	Kansu
+CHN-1803	1		grass	crop		medium	Ningsia
+CHN-1812	5		grass	crop		medium	Honan
+CHN-1818;CHN-1819	2		grass	crop		medium	Kiangsu
+CHN-1179	10		grass	crop		medium	Anhwei
+CHN-1807	20		shrub	crop		low	Hupeh
+CHN-1808	33		shrub	crop		low	Hunan
+CHN-1817	38		shrub	crop		low	Kiangsi
+CHN-1820	40		shrub	crop		low	Chekiang
+CHN-1178	42		shrub	crop		low	Fukien
+CHN-1180	24		grass	crop		low	Kwangtung: the hills by the sea bare
+CHN-1152	24		shrub	crop		low	Kwangsi
+CHN-1775	50		shrub	crop		low	Hainan
+CHN-1809;CHN-1154	24		shrub	crop		low	Szechwan
+CHN-1153	22		shrub	crop		low	Kweichow
+CHN-1810	36		shrub	crop		low	Yunnan
+CHN-1838	8		grass	grass	grass	low	Inner Mongolia
+CHN-1813	18	30	shrub	crop	grass	low	Liaoning
+CHN-1828	42	24	shrub	crop	grass	low	Kirin
+CHN-1839	46	16	shrub	grass	grass	low	Heilungkiang: tilled in the south only
+KOR-*	45		grass	crop		low	Korea's south: bald mountains, replanted since 1960
+PRK-*	58		shrub	crop		low	Korea's north
+THA-*	68	6	shrub	crop	wood	medium	Siam: seven tenths of the land were jungle and dry forest
+MMR-*	66	16	shrub	crop	wood	low	Burma
+LAO-*	80	4	shrub	crop	wood	low	Laos
+KHM-*	72	8	shrub	crop	wood	low	Cambodia
+VNM-*	55	16	shrub	crop	wood	low	Tonkin, Annam, Cochinchina: 43 % in 1943 by Maurand, without the open woods
+PHL-*	58	15	grass	crop	wood	low	Philippines
+RUS-2611	78	5	shrub	grass	wood	low	Maritime Province
+ring 130.2 46.2;131.0 47.8;132.6 48.0;134.8 48.3;134.4 47.0;133.6 46.0;132.8 45.4;131.8 45.3;131.2 45.8	15	6	shrub	grass	marsh	medium	Between Amur, Sungari and Ussuri: marsh and meadow until the state farms of the 1950s
+ring 123.2 45.2;123.4 47.6;125.0 47.8;125.4 46.0;125.0 45.0	2	12	grass	grass	grass	low	The steppe round Tsitsihar
+IDN-1223;IDN-1224;IDN-1226;IDN-1227;IDN-540;IDN-1233;IDN-1232	45		crop	crop		low	Java and Bali: a quarter forest, the rest the trees round villages; paddy up the slopes
+ring 99.75 13.35;99.70 14.60;99.80 15.60;100.00 16.60;100.30 17.20;100.60 16.90;100.70 15.80;101.00 14.70;101.50 14.10;101.20 13.40	8		shrub	crop		medium	The plain of the Menam: Siam's rice
+ring 94.30 16.00;95.00 15.70;96.40 16.10;97.10 17.10;96.80 18.20;96.20 18.00;95.60 18.60;95.10 18.40;94.90 17.30	8		shrub	crop		medium	The delta of the Irrawaddy and the Sittang: the greatest rice field of the world then

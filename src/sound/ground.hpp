@@ -6,11 +6,13 @@
 namespace sound {
 class Survey {
 public:
-    explicit Survey(map::World& w) : world_(w) {}
+    explicit Survey(map::World& w) : world_(&w) {}
+    void on(std::shared_ptr<map::World> w);                     // the chart one looks at now
     Land around(double x, double y, double radius);             // map metres
 private:
     struct Kept { uint64_t key = ~0ull, used = 0; std::unique_ptr<map::Tile> tile; };
-    map::World& world_;
+    map::World* world_;
+    std::shared_ptr<map::World> held_;
     Kept kept_[4];
     uint64_t clock_ = 0;
 };

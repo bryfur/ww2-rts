@@ -100,14 +100,24 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage
     return r;
 }
 
+// How far the enemy has the sea at a place, 0..1: his ships there against ours. A fleet is there with all it has within a day and a half of its harbour; from further off it comes seldom, and in the whole Mediterranean the
+// one at Alexandria does not close the way from Naples to Tripoli. Ours, both numbers.
+double Navy::ruled(uint8_t nation, Point p, const Shore& s) const {
+    constexpr double kDays = 800e3, kSeldom = 300e3;
+    const int b = book->basin(p);
+    if (b < 0) return 0;
+    double theirs = 0, mine = 10;
+    for (auto& q : squadrons) if (!q.ships.empty() && q.station < 0 && q.home >= 0 && q.kind != Kind::Submarine && book->basin(book->ports[size_t(q.home)].at) == b) {
+        double& side = s.enemies(nation, q.nation) ? theirs : mine;
+        if (&side == &mine && !s.allied(nation, q.nation)) continue;
+        const double far = apart(book->ports[size_t(q.home)].at, p);
+        side += strength(q) * (far < kDays ? 1 : std::exp(-(far - kDays) / kSeldom));
+    }
+    return theirs / (theirs + mine);
+}
+
 // Hour by hour along the way: who can be there, and what he would sink by the same rules by which it then happens.
 void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
-    std::vector<double> theirs(book->basins.size(), 0), mine(book->basins.size(), 10);
-    for (auto& q : squadrons) if (!q.ships.empty() && q.station < 0 && q.home >= 0 && q.kind != Kind::Submarine) if (const int b = book->basin(book->ports[size_t(q.home)].at); b >= 0) {
-        if (s.enemies(l.nation, q.nation)) theirs[size_t(b)] += strength(q);
-        else if (s.allied(l.nation, q.nation)) mine[size_t(b)] += strength(q);
-    }
-    auto ruled = [&](Point p) { const int b = book->basin(p); return b < 0 ? 0.0 : theirs[size_t(b)] / (theirs[size_t(b)] + mine[size_t(b)]); };
     double left = 1, known = 0, men = 0, aboard_ = 1;           // ships left; how likely he knows of them; men lost; the part of them that is not on land yet
     auto lose = [&](double part, float saved) { men += left * part * (1 - saved) * aboard_, left *= 1 - part; };
     std::vector<Planes> wings;
@@ -128,13 +138,13 @@ void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
             const double t = (next - at) / std::max(1.0, d);
             const Point p{int32_t(a.x + (b.x - a.x) * t), int32_t(a.y + (b.y - a.y) * t)};
             air(p, h);
-            lose(0.005 * ruled(p), kUnderGuns);                    // ours, from eight landings tried on the Shetlands: two of thirteen steamers in forty hours where the enemy rules
+            lose(0.005 * ruled(l.nation, p, s), kUnderGuns);                    // ours, from eight landings tried on the Shetlands: two of thirteen steamers in forty hours where the enemy rules
         }
         at += d;
     }
     // Off a shore they lie as long as the unloading takes, and whoever rules there is upon them after half a day [ours, from the same trials].
     if (l.shore) {
-        const double power = std::clamp((ruled(r.way.back()) - 0.3) / 0.4, 0.0, 1.0);
+        const double power = std::clamp((ruled(l.nation, r.way.back(), s) - 0.3) / 0.4, 0.0, 1.0);
         for (int n = 0; h < r.lands; ++h, ++n) {
             aboard_ = double(r.lands - h) / std::max(1, r.lands - h + n);
             air(r.way.back(), h);

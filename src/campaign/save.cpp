@@ -1,6 +1,7 @@
 // The whole state to bytes and back. One list of fields serves for writing and reading, so they cannot drift apart.
 #include "campaign.hpp"
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <type_traits>
 
@@ -497,7 +498,11 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     Campaign c = *this;                                         // a file that does not fit leaves this one as it was
     Reader r{b.data() + 8, b.data() + b.size() - 8};
     c.visit(r);
-    if (!r.ok || r.p != r.end || !c.sound()) return false;
+    if (!r.ok || r.p != r.end || !c.sound()) {                  // for whoever has to find out why
+        fprintf(stderr, "this war does not fit: %s; %zu units, %zu stores for %zu towns, %zu zones for %d x %d squares\n", !r.ok ? "a part cannot be read" : r.p != r.end ? "something is left over" : "something in it is not on this map or in these armies", c.units.size(),
+                c.stock.size(), ground->cities.size(), c.zones_.size(), ground->w, ground->h);
+        return false;
+    }
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
     for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();

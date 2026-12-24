@@ -1,0 +1,11 @@
+# For cmake -DCMAKE_TOOLCHAIN_FILE: programs for Windows made on Linux by llvm-mingw (tools/ports/Dockerfile has it, in /opt/mingw).
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR x86_64)
+set(MINGW /opt/mingw CACHE PATH "llvm-mingw, unpacked")
+set(CMAKE_C_COMPILER ${MINGW}/bin/x86_64-w64-mingw32-clang)
+set(CMAKE_CXX_COMPILER ${MINGW}/bin/x86_64-w64-mingw32-clang++)
+set(CMAKE_RC_COMPILER ${MINGW}/bin/x86_64-w64-mingw32-windres)
+set(CMAKE_FIND_ROOT_PATH ${MINGW}/x86_64-w64-mingw32)
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)

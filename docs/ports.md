@@ -1,0 +1,54 @@
+# On a Mac, and on Windows
+
+The same program and the same recipe (`CMakeLists.txt`) everywhere. Linux and Windows draw through Vulkan, a Mac through our WebGPU backend with Dawn on Metal
+([webgpu.md](webgpu.md)); there is no Metal of our own and no MoltenVK. What is made for one machine only lies in `tools/mac/` and `tools/windows/`.
+
+## For whoever plays
+
+**On a Mac** (Apple's processor, macOS 12 or later):
+
+1. Unpack `WW2.zip`, put `WW2.app` into Applications and open it. Apple does not know us, so the first time it refuses: System Settings, Privacy & Security, *Open Anyway*. Or in a
+   terminal: `xattr -dr com.apple.quarantine /Applications/WW2.app`.
+2. It says that the map is not there and opens the folder where it belongs, `~/Library/Application Support/ww2/map`. Copy the map's files into it (22 GB; a link to a folder on another disk does as well).
+3. Open it again. Wars are saved beside the map, in `ww2/saves`.
+
+The map comes from a folder and not from a server as in the browser: the reading of files is there already (`src/map/source.cpp`), a Mac has room for 22 GB, and nothing stops when the line does.
+`tools/ports/map FOLDER` (or `HOST:FOLDER`) gathers all it needs: map, weather, letters, models, music.
+
+## Making it on a Mac
+
+    brew install cmake ninja glslang ccache
+    cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+    cmake --build build --target app              # build/WW2.app and build/WW2.zip
+
+CMake fetches Dawn by itself and checks it (`tools/mac/dawn.cmake`): the release of webgpu.md, twice, because the library in the usual package asks for macOS 26 and the one for Xcode for macOS 12.
+
+## What differs, and where
+
+| | |
+|---|---|
+| The window | `src/render/webgpu/window.cpp`: SDL's Metal view |
+| Files of its own | Started by a click a program has no folder: `settle()` in `src/app/main.cpp` goes to the one with `data/`, on a Mac inside `WW2.app` |
+| Stack of a thread | A Mac gives 512 KB, Linux 8 MB: `src/map/threads.cpp` asks for as much there |
+| Mathematics | Our own (`src/maths`). A Mac's compiler takes two of these calls together unless `-fmath-errno` is said: `src/maths/maths.cmake` |
+| Sound | The mixer's sums in plain C++ where there is no SSE, in the same order: the same samples. Very small numbers are zero there too (FPCR) |
+| zstd | Out of its sources (`src/zstd.cmake`), so that the program asks for nothing a machine may lack |
+
+## Is it the same war?
+
+`out/alike` works out invented battles, an invented war, an economy, governments, the mixer and our mathematics in some seconds, without a map, and ends in one sum. It has to be the same for the
+same commit on every machine. `tools/ports/tests FOLDER` runs it and the 24 tests that need no map.
+
+## On GitHub's machines
+
+`.github/workflows/ports.yml`, by hand only: `gh workflow run ports.yml --ref BRANCH -f what=linux` (x86 and arm64: the sums), `-f what=mac` (build, tests, pictures, `WW2.app` kept for seven days).
+No map, no models and no music go there (`lfs: false`); for a first picture there is a map of 1.7 MB in `tools/ports/small`.
+
+Minutes used on Macs, of 60:
+
+| Run | Commit | Real minutes | What came of it |
+|---|---|---|---|
+
+## What nobody has seen yet
+
+- Nobody has played it on a real Mac.

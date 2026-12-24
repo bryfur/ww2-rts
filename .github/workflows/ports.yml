@@ -1,0 +1,100 @@
+# The game on machines that we do not have: docs/ports.md. Started by hand only:  gh workflow run ports.yml --ref ports -f what=mac
+# No map, no models, no music here: they are not needed and too large.
+name: ports
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "which machines"
+        type: choice
+        options: [linux, mac]
+        default: linux
+      alike:
+        description: "the last word of out/alike of this commit elsewhere; empty: only print it"
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: ports
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_MAXSIZE: 400M
+jobs:
+  # The war's sums on both kinds of processor. What fails here has nothing to do with a Mac.
+  linux:
+    if: inputs.what == 'linux'
+    strategy:
+      fail-fast: false
+      matrix:
+        on: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9     # v6.1.0
+        with:
+          path: .ccache
+          key: ${{ matrix.on }}-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: ${{ matrix.on }}-
+      - name: Tools
+        run: sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends ccache ninja-build glslang-tools libzstd-dev g++-14 > /dev/null; g++-14 --version | head -1; nproc
+      - name: Configure
+        run: cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14 -DWW2_VULKAN=OFF -DSDL_UNIX_CONSOLE_BUILD=ON -Wno-dev
+      - name: Build, and all that is wrong in one go
+        run: tools/ports/make build $(tools/ports/tests --targets)
+      - name: Tests without a map
+        if: success() || failure()
+        run: tools/ports/tests build
+        env:
+          ALIKE: ${{ inputs.alike }}
+      - name: Nothing of the system's own mathematics
+        if: success() || failure()
+        run: tools/dev/same-maths build
+
+  mac:
+    if: inputs.what == 'mac'
+    runs-on: macos-26
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9     # v6.1.0
+        with:
+          path: .ccache
+          key: mac-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: mac-
+      - name: Tools
+        run: brew install --quiet ccache glslang ninja; sw_vers; clang --version | head -1; sysctl -n machdep.cpu.brand_string hw.ncpu
+      - name: Configure
+        run: cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build, and all that is wrong in one go
+        run: tools/ports/make build app $(tools/ports/tests --targets)
+      - name: Tests without a map
+        if: success() || failure()
+        run: tools/ports/tests build
+        env:
+          ALIKE: ${{ inputs.alike }}
+      - name: Nothing of the system's own mathematics
+        if: success() || failure()
+        run: tools/dev/same-maths build
+      - name: The game through this machine's Metal, over the small map
+        if: success() || failure()
+        run: tools/ports/look build/WW2.app/Contents/MacOS/WW2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: success() || failure()
+        with:
+          name: WW2-mac
+          path: |
+            build/WW2.zip
+            build/make.log
+            shots/ports
+          retention-days: 7
+          if-no-files-found: ignore

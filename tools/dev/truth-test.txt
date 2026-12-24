@@ -35,8 +35,10 @@ agree army paper
 note could the strength of (\d+) full$
 try @decide:later
 wait 0.4
-click @hud:tonight
-wait 0.5
+click @hud:army
+wait 0.4
+click @tonight
+wait 0.6
 note month >> ^France$
 agree could month
 shot truth_tonight

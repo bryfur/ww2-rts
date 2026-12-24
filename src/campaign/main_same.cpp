@@ -1,6 +1,7 @@
 // Is it the same war as before? Prints a sum of all that happened, day by day, with every hour counted from the day the war's files begin: so that
 // a change to the calendar, or to the order of fields, does not hide behind another hash. Compare the lines of two builds.
-//   same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N] [--mute]        mute: no government proposes anything to another
+//   same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N] [--mute] [--asleep]
+//   mute: no government proposes anything to another; asleep: the powers beyond the chart do nothing
 #include "campaign.hpp"
 #include "battlefield.hpp"
 #include "fights.hpp"
@@ -44,8 +45,8 @@ uint64_t of(const Campaign& c) {
         for (auto& p : u.been) s.all(p.kind, p.facing, p.slot, p.slots, p.hour - z, p.cell, p.next, p.gone);
         for (auto& p : u.stood) s.all(p.number, p.x, p.y, p.men);
     }
-    // Of the countries beyond the chart only those with whom something is: so the sum is that of a program that had none.
-    for (size_t i = 0; i < c.nations.size(); ++i) if (const Nation& n = c.nations[i]; i < size_t(kFar) || n.foes || n.friends) s.all(n.foes.folded(), n.friends.folded(), n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.scattered, n.start, n.rearLeft, n.fallen, n.warSince < 0 ? -1 : n.warSince - z);
+    // What is on the chart: so the sum is that of a program that knew no other countries, as long as those do nothing to it.
+    for (size_t i = 0; i < size_t(kFar); ++i) if (const Nation& n = c.nations[i]; true) s.all(n.foes.word(0), n.friends.word(0), n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.scattered, n.start, n.rearLeft, n.fallen, n.warSince < 0 ? -1 : n.warSince - z);
     for (auto& h : c.hqs) { s.all(h.stance, h.leg, h.plan, h.objective, h.score, h.held, h.orderIn, std::max(0, h.until - c.hour), h.options.size()); for (auto& o : h.options) s.text(o.name), s.all(o.objective, o.score, o.chance, o.days); }
     for (auto& u : c.units) s.all(u.wave, u.dismissed ? u.dismissed - z : 0, u.camp, u.peace);
     for (auto& w : c.wings) s.all(w.planes, w.air, w.ready, w.cell, w.zone, w.sortie, w.quality);
@@ -54,14 +55,14 @@ uint64_t of(const Campaign& c) {
     for (auto x : c.holders) s.put(x);
     for (auto& h : c.handovers) s.all(h.hour - z, h.area, h.from, h.to, h.army);
     for (auto& g : c.guests) s.all(g.until - z, g.a, g.b);
-    for (auto& d : c.deployments) { s.all(d.hour < 0 ? -1 : d.hour - z, d.nation, d.against.folded()); for (auto x : d.hqs) s.put(x); for (auto x : d.place) s.put(x); }
+    for (auto& d : c.deployments) { s.all(d.hour < 0 ? -1 : d.hour - z, d.nation, d.against.word(0)); for (auto x : d.hqs) s.put(x); for (auto x : d.place) s.put(x); }
     for (auto& k : c.claims) s.all(k.cell, k.nation, k.hours);
     for (auto x : c.changed) s.put(x);
     for (auto x : c.joined) s.put(x);
     for (auto& [k, v] : c.left) s.text(k), s.put(v - (k.rfind("forming ", 0) ? 0 : z));
     for (auto& t : c.troops) s.all(t.men, t.guns, t.tanks, t.with, t.cell, std::max(0, t.there - c.hour));
-    for (auto& t : c.timeline) s.all(t.hour - z, t.nation, t.what, t.against, t.done), s.text(t.text);
-    for (auto& e : c.events) s.all(e.hour - z, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq), s.text(e.text);
+    for (auto& t : c.timeline) if (t.nation < kFar && t.against < kFar) s.all(t.hour - z, t.nation, t.what, t.against, t.done), s.text(t.text);
+    for (auto& e : c.events) if (e.nation < kFar && e.other < kFar) s.all(e.hour - z, e.cell, e.what, e.nation, e.other, e.weight, e.unit, e.hq), s.text(e.text);
     for (auto& t : c.tolls) s.all(t.day - z / 24, t.nation, t.dead, t.prisoners, t.tanks, t.planes);
     for (auto x : c.owner) s.byte(x);
     for (auto x : c.track) s.byte(x);
@@ -89,12 +90,12 @@ uint64_t of(const Campaign& c) {
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     int seeds = 4, first = 1, days = 40, companies = 0, threads = 4;
-    bool mokra = false, mute = false;
+    bool mokra = false, mute = false, asleep = false;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? std::atoi(argv[++i]) : 0; };
         if (a == "--seeds") seeds = value(); else if (a == "--first") first = value(); else if (a == "--days") days = value();
-        else if (a == "--companies") companies = value(); else if (a == "--threads") threads = std::max(1, value()); else if (a == "--mokra") mokra = true; else if (a == "--mute") mute = true;
+        else if (a == "--companies") companies = value(); else if (a == "--threads") threads = std::max(1, value()); else if (a == "--mokra") mokra = true; else if (a == "--mute") mute = true; else if (a == "--asleep") asleep = true;
         else return fprintf(stderr, "same [--seeds N] [--first SEED] [--days N] [--companies DAYS] [--mokra] [--threads N]\n"), 2;
     }
     map::World world;
@@ -124,12 +125,12 @@ int main(int argc, char** argv) {
     for (int t = 0; t < threads; ++t) crew.emplace_back([&] {
         for (int s; (s = next++) < seeds;) {
             Campaign c = start;
-            c.seed = uint64_t(first + s), c.cabinets.states.mute = mute;
+            c.seed = uint64_t(first + s), c.cabinets.states.mute = mute, c.asleep = asleep;
             char line[200];
             for (int d = 0; d <= days; ++d) {
                 if (d) while (c.hour - z < d * 24) c.step();
                 const auto& g = c.nations[c.player];
-                snprintf(line, sizeof line, "war %d day %d %016llx  dead %d prisoners %d tanks %d events %zu", first + s, d, static_cast<unsigned long long>(of(c)), g.dead, g.prisoners, g.tanksLost, c.events.size());
+                snprintf(line, sizeof line, "war %d day %d %016llx  dead %d prisoners %d tanks %d events %zu", first + s, d, static_cast<unsigned long long>(of(c)), g.dead, g.prisoners, g.tanksLost, size_t(std::count_if(c.events.begin(), c.events.end(), [](auto& e) { return e.nation < kFar && e.other < kFar; })));
                 out[size_t(s)].push_back(line);
             }
         }

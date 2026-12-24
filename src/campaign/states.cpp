@@ -25,6 +25,15 @@ states::View Campaign::view() const {
         states::Side& s = v.side[p];
         if (!n) { s.beaten = true; continue; }                  // no such country on this map today
         const Nation& a = nations[n];
+        if (const Beyond* w = beyondOf(n)) {                    // beyond the chart: what it had, and what of it is here
+            if (asleep) { s.beaten = true; continue; }
+            s.day30 = int32_t(int64_t(w->men) * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
+            for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(int(q));
+            s.level = s.foes ? states::Level::General : states::Level::Peace;
+            v.near[p] |= w->near;
+            for (int o : w->near) v.near[o] |= states::bit(int(p));
+            continue;
+        }
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939

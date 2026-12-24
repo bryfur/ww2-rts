@@ -50,6 +50,15 @@ const Emblem kAll[] = {
     {"Iran", Lying, kGreen, kWhite, kScarlet},
     {"United States", Plain, kNavy, 0, 0, kStar, kWhite, 1.18f, 0},
     {"Japan", Plain, kWhite, 0, 0},                             // and the disc, below
+    {"China", Plain, kNavy, 0, 0},                              // the white sun, below
+    {"Communist China", Plain, rgb(0xa92620), 0, 0, kStar, kGold, 1.0f, 0},
+    {"Brazil", Plain, kGreen, 0, 0},                            // gold and blue, below
+    {"Argentina", Lying, kSky, kWhite, kSky},                   // and the sun of May
+    {"Mexico", Upright, kGreen, kWhite, kScarlet, kEagle, rgb(0x6b5134), 0.72f, 0},
+    {"Peru", Upright, kScarlet, kWhite, kScarlet},
+    {"Colombia", Lying, kGold, kNavy, kScarlet},
+    {"Bolivia", Lying, kScarlet, kGold, kGreen},
+    {"South Africa", Lying, rgb(0xc9822f), kWhite, kNavy},
 };
 const Emblem* find(const std::string& name) { for (auto& e : kAll) if (name == e.name) return &e; return nullptr; }
 }  // namespace
@@ -66,6 +75,9 @@ void Paint::emblem(float x, float y, float r, const std::string& country, float 
     }
     t.badge(x, y, r, e->cut, alpha(e->a, a), e->b, e->c, kRim);
     if (country == "Japan") t.disc(x, y, r * 0.50f, alpha(kScarlet, a), 0);
+    if (country == "China") t.disc(x, y, r * 0.60f, alpha(kWhite, a), 0), t.disc(x, y, r * 0.48f, alpha(kNavy, a), 0), t.disc(x, y, r * 0.40f, alpha(kWhite, a), 0);
+    if (country == "Brazil") t.disc(x, y, r * 0.66f, alpha(kGold, a), 0), t.disc(x, y, r * 0.38f, alpha(kNavy, a), 0);
+    if (country == "Argentina") t.disc(x, y, r * 0.24f, alpha(kGold, a), 0);
     if (e->device) {
         const float size = r * e->size;
         t.add(x - size / 2, y + size * 0.35f + e->dy * r, e->device, {size, alpha(e->ink, a), 0, 0, Text::Title});

@@ -79,7 +79,7 @@ template <class A> void Campaign::visit(A& a) {
     auto rows = uint32_t(!A::reading && std::all_of(nations.begin() + kFar, nations.end(), [](auto& n) { return n.name.empty(); }) ? kFar : kNations);
     a.number(rows);
     if (rows != uint32_t(kFar) && rows != uint32_t(kNations)) a.ok = false, rows = 0;
-    if constexpr (A::reading) for (size_t i = rows; i < nations.size(); ++i) { Nation fresh; fresh.name = nations[i].name, nations[i] = fresh; }
+    if constexpr (A::reading) for (size_t i = rows; i < nations.size(); ++i) { Nation fresh; fresh.name = nations[i].name, nations[i] = first_ && i >= size_t(kFar) && i - kFar < first_->size() ? (*first_)[i - kFar] : fresh; }
     for (size_t i = 0; i < rows; ++i) if (Nation& n = nations[i]; true) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); }
     auto country = [&](Country& home) {
         std::vector<uint8_t> bytes;

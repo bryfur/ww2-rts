@@ -106,8 +106,37 @@ static std::vector<app::Paper::Entry> landLines(const Campaign& c, const std::ve
     for (auto& [m, e] : all) out.push_back(std::move(e));
     return out;
 }
-void Ui::landDress(const Campaign& c) {
+// The same of a power beyond the chart: data/world/facts.tsv, what was done on its land and what was done by it, up to the end of last month. What one did to another in a war between the two that there is
+// not in this world is left out; what lies before the first day of the war is always there.
+static std::vector<app::Paper::Entry> worldLines(const Campaign& c, const map::Globe* m, uint8_t land) {
+    std::vector<app::Paper::Entry> out;
+    const Beyond* b = c.beyondOf(land);
+    if (!b || !m) return out;
+    const std::string month = iso(c.hour / 24).substr(0, 7), first = iso(c.start / 24).substr(0, 7), &name = c.nations[land].name;
+    std::ifstream in(countries() + "/../world/facts.tsv");
+    for (std::string line; std::getline(in, line);) {
+        std::vector<std::string> f(1);
+        for (char k : line) if (k == '\t') f.emplace_back(); else f.back() += k;
+        if (line.empty() || line[0] == '#' || f.size() < 6 || f[0].size() != 7 || f[0] == "month" || f[0] >= month) continue;
+        const bool by = f[5].find(name) != std::string::npos || (name == "Thailand" && f[5].find("Siam") != std::string::npos);
+        uint8_t there = 0;
+        if (double lon = 0, lat = 0; std::sscanf(f[4].c_str(), "%lf %lf", &lon, &lat) == 2) if (const uint16_t a = m->areaAt(lon, lat)) there = landOf(c, *m, m->areas[a].owner[m->era], m->era);
+        if (!by && there != land) continue;
+        if (f[0] >= first && there && there != land && by && !c.enemies(land, there) && c.beyondOf(there) && b->kind != "puppet") continue;
+        if (f[0] >= first && there == land && !by) { bool war = true; if (c.afar) for (auto& w : *c.afar) if (w.nation && f[5] == c.nations[w.nation].name && !c.enemies(w.nation, land)) war = false; if (!war) continue; }
+        std::string from = f[2];
+        for (auto [key, name_] : {std::pair{"enwiki:", "Wikipedia:"}, {"jawiki:", "Japanese Wikipedia:"}, {"frwiki:", "French Wikipedia:"}, {"dewiki:", "German Wikipedia:"}, {"itwiki:", "Italian Wikipedia:"}, {"eswiki:", "Spanish Wikipedia:"}, {"nlwiki:", "Dutch Wikipedia:"}, {"zhwiki:", "Chinese Wikipedia:"}})
+            for (size_t at; (at = from.find(key)) != std::string::npos;) from.replace(at, 7, name_);
+        for (size_t at; (at = from.find("memory")) != std::string::npos && at == from.rfind("memory");) { from.replace(at, 6, "from general knowledge, not looked up"); break; }
+        app::Paper::Entry e{monthWords(calendar::monthOf(calendar::dayOf(std::atoi(f[0].c_str()), std::atoi(f[0].c_str() + 5), 1))) + ". " + f[1] + (f[3] == "low" ? " The figures are uncertain." : ""), from};
+        out.push_back(std::move(e));
+    }
+    return out;
+}
+void Ui::landDress(const app::Game& g) {
+    const Campaign& c = *g.war;
     landShort_.clear(), landLines_ = 0;
+    if (land_ && c.beyondOf(uint8_t(land_))) { landLines_ = int(worldLines(c, g.world ? g.world->globe.get() : nullptr, uint8_t(land_)).size()); return; }
     const auto f = land_ ? landRow(c, land_) : std::vector<std::string>{};
     if (f.empty()) return;
     landShort_ = f[3];
@@ -119,14 +148,16 @@ void Ui::landDress(const Campaign& c) {
 }
 void Ui::landRecord(app::Game& g) {
     const Campaign& c = *g.war;
-    const auto f = landRow(c, land_);
+    const bool far = c.beyondOf(uint8_t(land_));
+    const auto f = far ? std::vector<std::string>{c.nations[size_t(land_)].name} : landRow(c, land_);
     if (f.empty()) return;
     const std::string id = "landrecord:" + f[0];
     std::erase_if(g.papers, [&](auto& q) { return q.id.starts_with("landrecord:"); });
     app::Paper q;
     q.id = id, q.kind = app::Paper::Record, q.from = "The record", q.title = f[0];
     q.text = "What was done to its people until today, as history has it. Nothing decided at this table changes it.";
-    q.hour = c.hour, q.due = c.hour + 24, q.entries = landLines(c, f);
+    q.hour = c.hour, q.due = c.hour + 24, q.entries = far ? worldLines(c, g.world ? g.world->globe.get() : nullptr, uint8_t(land_)) : landLines(c, f);
+    if (far) q.text = "What was done there, and by its hands, until today, as history has it. Nothing decided at this table changes it.";
     g.report(say("record of %s: %zu lines", f[0].c_str(), q.entries.size()));
     g.papers.push_back(std::move(q)), put_[id] = 1, open_ = id, choice_ = -1, readTop_ = 0, sound::play(sound::Cue::Paper);
 }

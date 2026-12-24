@@ -106,8 +106,8 @@ int main(int argc, char** argv) {
             while (h.w.view.day < until && !h.w.view.side[me].beaten && !h.w.view.side[me].foes) {
                 if (answer == 5 && seed > 4 && h.w.view.day > until - 400) {          // and a world in which Germany has lost
                     const int de = h.w.p("DE");
-                    h.w.view.side[de].beaten = true, h.w.view.side[de].foes = 0, h.w.strength[de] = 0;
-                    for (auto& o : h.w.view.side) o.foes &= ~(Bits(1) << de);
+                    h.w.view.side[de].beaten = true, h.w.view.side[de].foes = {}, h.w.strength[de] = 0;
+                    for (auto& o : h.w.view.side) o.foes &= ~Bits{de};
                 }
                 h.day(answer, false);
             }

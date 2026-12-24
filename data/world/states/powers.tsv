@@ -1,43 +1,58 @@
 # The governments outside Europe that decide; columns and points as in data/states/powers.tsv. ids: countries.tsv. All sizes are ours, argued in `reason`, and none has been tried in a run yet: first values to be fitted.
+# New rows only at the end: a saved war is full of their numbers (docs/powers.md).
 # China's powers stand here each by itself for 1936; by September 1939 those of the south and west fight under Chiang and keep their own will.
-id	name	will	abroad	dread	alarm	weight	sees	bold	attack	haste	leans	reason
-US	United States	50	2	70	JP:10 DE:8 IT:4	60	100	10	8	0	GB	Will of its own land beyond doubt; for others none in 1936: seven in ten Americans thought in 1937 that entering the last war had been a mistake (Gallup). Weight is its fleet, its money and its factories, not the 168,000 soldiers it had. What moves its opinion stands in opinion.tsv
-JP	Japan	60	45	25	SU:18 US:12 GB:8 CN:8	35	85	5	18	4		Army and navy each fight for their own war, against the Soviet Union and against America, and the men on the spot act before Tokyo knows. Hears half of a warning: it had won against China in 1895 and Russia in 1905
-CN	China	38	5	30	JP:22 SU:8 GB:3	8	90	10	8	0	US GB SU	Chiang bought time with land until 1936: first the Communists, then Japan. After Sian he could not give way again and live; the sum should say so by itself through grounds and shifts, not by a date
-CCP	Communist China	55	10	0	JP:20 CN:22	0	100	10	12	0	SU	Lives by the war against Japan as much as for it
-KWS	Kwangsi	45	15	10	JP:15 CN:14	0	90	10	12	0	CN	
-KTG	Kwangtung	20	10	10	CN:14 JP:8	3	110	6	8	0	KWS	
-SHN	Shansi and Suiyuan	35	5	30	JP:16 CCP:14 CN:8	0	110	12	5	0	CN	Yan Xishan danced on three eggs, by his own word: Japan, Nanking, the Communists
-HOC	Hopei-Chahar	30	0	40	JP:18 CN:8	0	110	10	5	0	CN	The 29th Army fought at the Great Wall in 1933; its commander bargained
-YUN	Yunnan	40	5	20	CN:14 JP:5	0	100	10	3	0	CN	
-SZC	Szechwan	20	5	20	CN:14 CCP:16	0	110	12	5	0	CN	
-NEA	Shensi and Kansu	35	20	10	JP:22 CN:8 CCP:4	0	100	8	12	0	CN	Zhang Xueliang's men want to go home to Manchuria, not to die against other Chinese
-MTS	Tsinghai	45	5	0	CCP:18 CN:6	0	90	8	12	0	CN	
-MNS	Ningsia	40	5	10	JP:8 CCP:18	0	100	10	5	0	CN	
-SIK	Sinkiang	30	5	10	CN:10	0	110	10	5	0	SU	
-MCK	Manchukuo	10	10	0		0	100	10	5	0	JP	Has no will but the Kwantung Army's
-MN	Mongolia	45	5	0	JP:20	0	100	10	5	0	SU	
-TIB	Tibet	40	0	20	CN:16	0	120	10	0	0	GB	
-TH	Siam	35	5	40	FR:8 JP:6 GB:5	0	90	8	8	1	JP GB	Has lived for a century by bending in time
-AU	Australia	50	35	35	JP:16	5	100	10	8	0	GB	Whose danger is Japan and whose army goes to Egypt
-NZ	New Zealand	50	38	35	JP:10	2	100	10	8	0	GB	The only dominion that spoke for sanctions and for the League without ifs
-CA	Canada	45	22	45	DE:5	10	100	10	8	0	GB US	Quebec will not have conscription: King promised it in 1939
-ZA	South Africa	40	12	40	DE:4	3	100	10	5	0	GB	
-IND	British India	30	10	30	JP:3	10	100	10	5	0	GB	The Viceroy's government. The Congress would help a free India's war, not the Empire's
-EG	Egypt	25	0	40	IT:16 GB:8	0	110	12	0	0	GB	
-IQ	Iraq	30	10	20	GB:12 TR:3	0	100	8	8	0	GB	
-IR	Iran	35	0	40	SU:16 GB:14	0	100	12	3	0		Leans on Germans, because they are far away
-AF	Afghanistan	50	0	30	GB:12 SU:12	0	100	10	3	0		
-SA	Saudi Arabia	40	0	40	GB:5	0	100	10	3	0	GB	
-YE	Yemen	40	0	20	SA:10 GB:10	0	100	10	3	0	IT	
-ET	Ethiopia	60	0	0	IT:30	0	90	6	14	0	GB FR	At war since 3 October 1935. Its chiefs held it dishonour to fight as guerrillas
-BR	Brazil	40	8	50	AR:8 DE:3	2	100	10	5	0	US	
-AR	Argentina	40	0	60	BR:6 GB:3	2	100	10	5	0		Sells its beef to Britain and drills after Germany
-MX	Mexico	40	5	50	US:8	1	100	10	0	0	US	The only state that sold the Spanish Republic arms openly, and that protested at Geneva against the end of Austria
-CL	Chile	35	0	50	PE:4 AR:4	1	100	10	3	0	US	
-PE	Peru	35	0	30	EC:6 CL:6	0	100	8	10	1	US	
-EC	Ecuador	30	0	30	PE:14	0	110	10	3	0	US	
-CO	Colombia	35	0	40	PE:8	0	100	10	3	0	US	
-VE	Venezuela	30	0	50		0	100	10	0	0	US	
-CU	Cuba	30	0	40		0	100	10	0	0	US	
-PHI	Philippines	40	0	30	JP:14	0	100	10	3	0	US	
+# arms: 1: it makes guns and aircraft in works of its own, enough to sell some; from memory
+id	name	will	abroad	dread	alarm	weight	sees	bold	attack	haste	leans	reason	arms
+US	United States	50	2	70	JP:10 DE:8 IT:4	60	100	10	8	0	GB	Will of its own land beyond doubt; for others none in 1936: seven in ten Americans thought in 1937 that entering the last war had been a mistake (Gallup). Weight is its fleet, its money and its factories, not the 168,000 soldiers it had. What moves its opinion stands in opinion.tsv	1
+JP	Japan	60	45	25	SU:18 US:12 GB:8 CN:8	35	85	5	18	4		Army and navy each fight for their own war, against the Soviet Union and against America, and the men on the spot act before Tokyo knows. Hears half of a warning: it had won against China in 1895 and Russia in 1905	1
+CN	China	38	5	30	JP:22 SU:8 GB:3	8	90	10	8	0	US GB SU	Chiang bought time with land until 1936: first the Communists, then Japan. After Sian he could not give way again and live; the sum should say so by itself through grounds and shifts, not by a date	0
+CCP	Communist China	55	10	0	JP:20 CN:22	0	100	10	12	0	SU	Lives by the war against Japan as much as for it	0
+KWS	Kwangsi	45	15	10	JP:15 CN:14	0	90	10	12	0	CN		0
+KTG	Kwangtung	20	10	10	CN:14 JP:8	3	110	6	8	0	KWS		0
+SHN	Shansi and Suiyuan	35	5	30	JP:16 CCP:14 CN:8	0	110	12	5	0	CN	Yan Xishan danced on three eggs, by his own word: Japan, Nanking, the Communists	0
+HOC	Hopei-Chahar	30	0	40	JP:18 CN:8	0	110	10	5	0	CN	The 29th Army fought at the Great Wall in 1933; its commander bargained	0
+YUN	Yunnan	40	5	20	CN:14 JP:5	0	100	10	3	0	CN		0
+SZC	Szechwan	20	5	20	CN:14 CCP:16	0	110	12	5	0	CN		0
+NEA	Shensi and Kansu	35	20	10	JP:22 CN:8 CCP:4	0	100	8	12	0	CN	Zhang Xueliang's men want to go home to Manchuria, not to die against other Chinese	0
+MTS	Tsinghai	45	5	0	CCP:18 CN:6	0	90	8	12	0	CN		0
+MNS	Ningsia	40	5	10	JP:8 CCP:18	0	100	10	5	0	CN		0
+SIK	Sinkiang	30	5	10	CN:10	0	110	10	5	0	SU		0
+MCK	Manchukuo	10	10	0		0	100	10	5	0	JP	Has no will but the Kwantung Army's	0
+MN	Mongolia	45	5	0	JP:20	0	100	10	5	0	SU		0
+TIB	Tibet	40	0	20	CN:16	0	120	10	0	0	GB		0
+TH	Siam	35	5	40	FR:8 JP:6 GB:5	0	90	8	8	1	JP GB	Has lived for a century by bending in time	0
+AU	Australia	50	35	35	JP:16	5	100	10	8	0	GB	Whose danger is Japan and whose army goes to Egypt	1
+NZ	New Zealand	50	38	35	JP:10	2	100	10	8	0	GB	The only dominion that spoke for sanctions and for the League without ifs	0
+CA	Canada	45	22	45	DE:5	10	100	10	8	0	GB US	Quebec will not have conscription: King promised it in 1939	1
+ZA	South Africa	40	12	40	DE:4	3	100	10	5	0	GB		0
+IND	British India	30	10	30	JP:3	10	100	10	5	0	GB	The Viceroy's government. The Congress would help a free India's war, not the Empire's	1
+EG	Egypt	25	0	40	IT:16 GB:8	0	110	12	0	0	GB		0
+IQ	Iraq	30	10	20	GB:12 TR:3	0	100	8	8	0	GB		0
+IR	Iran	35	0	40	SU:16 GB:14	0	100	12	3	0		Leans on Germans, because they are far away	0
+AF	Afghanistan	50	0	30	GB:12 SU:12	0	100	10	3	0			0
+SA	Saudi Arabia	40	0	40	GB:5	0	100	10	3	0	GB		0
+YE	Yemen	40	0	20	SA:10 GB:10	0	100	10	3	0	IT		0
+ET	Ethiopia	60	0	0	IT:30	0	90	6	14	0	GB FR	At war since 3 October 1935. Its chiefs held it dishonour to fight as guerrillas	0
+BR	Brazil	40	8	50	AR:8 DE:3	2	100	10	5	0	US		0
+AR	Argentina	40	0	60	BR:6 GB:3	2	100	10	5	0		Sells its beef to Britain and drills after Germany	0
+MX	Mexico	40	5	50	US:8	1	100	10	0	0	US	The only state that sold the Spanish Republic arms openly, and that protested at Geneva against the end of Austria	0
+CL	Chile	35	0	50	PE:4 AR:4	1	100	10	3	0	US		0
+PE	Peru	35	0	30	EC:6 CL:6	0	100	8	10	1	US		0
+EC	Ecuador	30	0	30	PE:14	0	110	10	3	0	US		0
+CO	Colombia	35	0	40	PE:8	0	100	10	3	0	US		0
+VE	Venezuela	30	0	50		0	100	10	0	0	US		0
+CU	Cuba	30	0	40		0	100	10	0	0	US		0
+PHI	Philippines	40	0	30	JP:14	0	100	10	3	0	US		0
+BO	Bolivia	30	0	40	PY:10 CL:5	0	100	10	3	0	US	Has just lost the Chaco war; its officers rule and take over the oil company in 1937	0
+PY	Paraguay	35	0	30	BO:10	0	100	10	3	0	AR		0
+UY	Uruguay	35	2	45	DE:4	0	100	10	0	0	US GB		0
+PA	Panama	20	0	30		0	100	10	0	0	US	The Canal and its zone are America's	0
+HT	Haiti	25	0	30	DO:10	0	100	10	0	0	US		0
+DO	Dominican Republic	30	0	30	HT:6	0	100	10	3	0	US	Trujillo's own; the massacre of Haitians in October 1937 is told in facts.tsv	0
+GT	Guatemala	30	0	30		0	100	10	0	0	US		0
+HN	Honduras	25	0	30		0	100	10	0	0	US		0
+SV	El Salvador	30	0	30		0	100	10	0	0	US		0
+NI	Nicaragua	25	0	30	US:6	0	100	10	0	0	US		0
+CR	Costa Rica	30	0	30		0	100	10	0	0	US		0
+LR	Liberia	25	0	30	GB:5 FR:6	0	110	10	0	0	US		0
+NP	Nepal	45	10	20	CN:4	0	100	10	3	0	GB	Its Gurkhas serve in India by treaty	0

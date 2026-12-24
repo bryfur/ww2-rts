@@ -71,6 +71,11 @@ no @menu:Save
 click @hud:army
 key 4
 go
+# The front page of the attack stops the clock first.
+meet @story:on
+click @story:on
+wait 0.4
+go
 meet @lead:yes
 click @lead:yes
 expect lead: there

@@ -52,7 +52,7 @@ told Soviet grain and oil reach Germany on the day that was agreed
 
 path su_secure
 start 1936
-picture paris
+picture prague
 title Collective security
 against su_time su_alone
 weight 16

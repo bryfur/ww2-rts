@@ -13,7 +13,7 @@ try @read:away
 wait 0.3
 try @tonight:away
 wait 0.3
-key v
+click @hud:paths
 wait 0.8
 shot paths1
 click @paths:2

@@ -428,12 +428,12 @@ private:
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
     bool couldOpen_ = false;
     std::string couldSaid_;                                    // what was begun last, while nothing is looked at
-    // paths.cpp: the long aims of his country, V
+    // paths.cpp: the long aims of his country, F2
     void pathsOpen(app::Game&), pathsTell(app::Game&), pathsSheet(Paint&, app::Game&);
     static std::string pathNames(const std::string& id, bool war);
     bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
     struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
-    struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::string> gives, takes; std::vector<std::pair<std::string, bool>> needs, more; std::vector<Said> says; };
+    struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::pair<std::string, bool>> gives, takes, needs; std::vector<std::pair<std::string, int>> more; std::vector<Said> says; };
     struct Lane { int path = -1; states::States::Walk::State_ state = {}; std::string barred; std::vector<Stone> stones; std::vector<std::string> ends; };
     std::vector<Lane> lanes_;
     int pathsDay_ = -1, laneAt_ = 0, stoneAt_ = -1;

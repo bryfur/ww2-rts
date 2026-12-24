@@ -43,7 +43,7 @@ text The great blow in the west, before those who can wait have grown too strong
 
 path de_keep
 start 1936
-picture fields
+picture amsterdam
 title Peace after Munich
 against de_war de_officers de_bloc
 weight 18

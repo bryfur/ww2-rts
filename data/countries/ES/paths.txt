@@ -41,7 +41,7 @@ gives staff 90;will 8;dial floor.rail 130% for 6;dial abroad.food 120% for 6;dia
 told Spain mends its railways and brings in its harvest
 
 path es_war
-picture smoke-land
+picture smoke-west
 start 1939
 title For Gibraltar
 against es_neutral es_wall es_republic

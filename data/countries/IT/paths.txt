@@ -1,7 +1,7 @@
 # The long aims of Italy: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
 
 path it_berlin
-picture berlin
+picture airfield-de
 title With Berlin
 history
 weight 70

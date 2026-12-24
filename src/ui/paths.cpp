@@ -1,5 +1,5 @@
 // "Paths": the long aims of a country, side by side, and the steps that lead there (docs/paths.md, src/states/paths.cpp). Above the paths as columns: a photograph, what it is about, and its steps on one
-// line, done, open and shut. Below what one looks at: what a step brings and takes, how long it is, what it needs and what those who are asked would say. One click begins it. V.
+// line, done, open and shut. Below what one looks at: what a step brings and takes, how long it is, what it needs and what those who are asked would say. One click begins it. F2.
 #include "calendar.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
@@ -56,9 +56,9 @@ void Ui::pathsTell(app::Game& g) {
             int on = b.done ? s.doneOn(t.row) : -1;
             if (b.done && on < 0 && t.act >= 0) { const auto& act = d.acts[size_t(t.act)]; on = act.what == states::Row::Claim ? s.crisis(act.about[0]).moved : s.doneOn(t.act); }
             b.word = b.done ? (on >= 0 ? shortDay(on) : "done") : b.lost ? "failed" : b.asked ? "waiting for an answer" : b.due >= 0 ? "until " + shortDay(b.due) : t.act >= 0 ? "decision" : t.days ? std::to_string(t.days) + " days" : "";
-            for (auto& x : campaign::effectsSaid(c, t.gives)) b.gives.push_back(x);
-            for (auto& x : campaign::effectsSaid(c, t.takes)) b.takes.push_back(x);
-            if (t.act >= 0) if (const auto& a_ = d.acts[size_t(t.act)]; a_.what == states::Row::Claim) for (int x : a_.about) b.gives.push_back("We claim it: " + d.questions[size_t(x)].title + ".");
+            for (auto& x : campaign::effectsSaid(c, t.gives)) b.gives.push_back({x.text, x.good});
+            for (auto& x : campaign::effectsSaid(c, t.takes)) b.takes.push_back({x.text, x.good});
+            if (t.act >= 0) if (const auto& a_ = d.acts[size_t(t.act)]; a_.what == states::Row::Claim) for (int x : a_.about) b.gives.push_back({"We claim it: " + d.questions[size_t(x)].title + ".", true});
             for (auto& [f, words] : t.needs) b.needs.push_back({words.empty() ? s.said(f[0], me, f[0].no) : words, s.holds(f)});
             if (!b.done) for (auto& x : s.asked(i)) {
                 Said h;
@@ -75,7 +75,7 @@ void Ui::pathsTell(app::Game& g) {
                 b.says.push_back(h);
             }
             b.odds = t.odds < 100 ? s.odds(i) : 100;
-            for (auto& m : t.more) b.more.push_back({m.text + (m.size > 0 ? " (+" : " (") + std::to_string(m.size) + ")", s.holds(m.when)});
+            for (auto& m : t.more) b.more.push_back({m.text + (m.size > 0 ? ": +" : ": ") + std::to_string(m.size), !s.holds(m.when) ? 0 : m.size});
             a.stones.push_back(std::move(b));
         }
         for (auto& [f, words] : q.fails) a.ends.push_back(words);
@@ -108,14 +108,14 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
     p.title(x, y0 + 45 * s, "Paths", 34);
     p.emblem(x + p.headWidth("Paths", 34) + 26 * s, y0 + 34 * s, 13 * s, g.war->nations[g.nation].name);
     p.sign(e, y0 + 45 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
-    p.sign(x + p.headWidth("Paths", 34) + 48 * s, y0 + 39 * s, "Long aims, step by step. Each step costs something on the day it is begun and brings something on the day it is done. Some paths shut others.", 13, kFaint);
+    p.sign(x + p.headWidth("Paths", 34) + 48 * s, y0 + 39 * s, "Long aims, step by step. A step takes something on its first day and brings something on its last. In brackets: points, as governments weigh.", 13, kFaint);
     p.t.box(x, y0 + 58 * s, e, y0 + 58 * s + l, alpha(kInk, 0.7f));
     if (lanes_.empty()) { p.sign(x, y0 + 90 * s, "The ministries open at six in the morning.", 14); }
     laneAt_ = std::clamp(laneAt_, 0, std::max(0, int(lanes_.size()) - 1));
 
     // The columns.
     const int n = std::max(1, int(lanes_.size()));
-    const float gap = 14 * s, cw = (e - x - gap * float(n - 1)) / float(n), top = y0 + 70 * s, ph = 92 * s, bottom = top + 352 * s;
+    const float gap = 14 * s, cw = (e - x - gap * float(n - 1)) / float(n), top = y0 + 70 * s, ph = 108 * s, bottom = top + 352 * s;
     for (size_t i = 0; i < lanes_.size(); ++i) {
         const Lane& a = lanes_[i];
         const auto& q = d.paths[size_t(a.path)];
@@ -125,10 +125,10 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
         const uint32_t ink = shut ? alpha(kInk, 0.45f) : kInk;
         p.t.box(all.x0, all.y0, all.x1, all.y1, chosen ? rgb(0xf5edd8) : alpha(rgb(0xf5edd8), 0.45f));
         if (chosen) p.t.frame(all.x0 - l, all.y0 - l, all.x1 + l, all.y1 + l, 2 * l, taken ? kTicket : alpha(kInk, 0.75f)); else p.t.frame(all.x0, all.y0, all.x1, all.y1, l, taken ? kTicket : alpha(kInk, 0.28f));
-        const Rect head{cx, top, ce, top + 186 * s};
+        const Rect head{cx, top, ce, top + 194 * s};
         const bool near = over(head);
         hots_.push_back({head, [this, i] { laneAt_ = int(i), stoneAt_ = -1, sound::play(sound::Cue::Paper); }, {}, say("paths:%zu", i + 1)});
-        if (!q.picture.empty()) photograph(p, {cx + l, top + l, ce - l, top + ph}, q.picture, kInk, shut ? rgb(0xd9cfb8) : rgb(0xe9e0cb), true);
+        if (!q.picture.empty()) photograph(p, {cx + l, top + l, ce - l, top + ph}, q.picture, kInk, rgb(0xe9e0cb));
         if (shut) p.t.box(cx + l, top + l, ce - l, top + ph, alpha(kPaper, 0.55f));
         if (taken || done) {                                    // a ribbon: this is the one he is on
             const char* const word = done ? "Reached" : "Our path";
@@ -144,9 +144,9 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
         y += 9 * s;
         const std::string under = a.state == States::Walk::Failed || shut ? a.barred.empty() ? "It has failed." : a.barred : q.aim;
         int k = 0;
-        for (auto& t : p.lines(under, 13, cw - 22 * s)) if (k++ < 4) p.sign(cx + 11 * s, y += 16 * s, t, 13, shut ? kRed : mix(kInk, kFaint, 0.35f));
+        for (auto& t : p.lines(under, 13.5f, cw - 22 * s)) if (k++ < 3) p.sign(cx + 11 * s, y += 16 * s, t, 13.5f, shut ? kRed : mix(kInk, kFaint, 0.35f));
         // The steps on their line.
-        const float sy = top + 200 * s, room = bottom - sy - 6 * s, row = std::min(25 * s, room / float(std::max<size_t>(1, a.stones.size()))), nx = cx + 18 * s;
+        const float sy = top + 196 * s, room = bottom - sy - 6 * s, row = std::min(25 * s, room / float(std::max<size_t>(1, a.stones.size()))), nx = cx + 18 * s;
         for (size_t j = 0; j < a.stones.size(); ++j) {
             const Stone& b = a.stones[j];
             const auto& t = d.steps[size_t(b.step)];
@@ -209,24 +209,34 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
             p.head(x1, ya += 18 * s, t.title, size), p.sign(x1, ya += 17 * s, q.title + (t.days ? ", " + std::to_string(t.days) + " days" : ""), 12.5f, kFaint), ya += 4 * s;
             for (auto& m : p.lines(t.text, 13.5f, x2 - x1 - 26 * s)) if (ya < low - 4 * s) p.sign(x1, ya += 17 * s, m, 13.5f);
             const float wide = x3 - x2 - 26 * s;
-            auto list = [&](const char* word, const std::vector<std::string>& all, uint32_t mark, bool plus) {
+            auto list = [&](const char* word, const std::vector<std::pair<std::string, bool>>& all) {
                 if (all.empty()) return;
                 heading(x2, yb, word);
                 yb += 1 * s;
-                for (auto& t_ : all) {
+                for (auto& [t_, plus] : all) {
                     if (yb > low - 12 * s) break;
+                    const uint32_t mark = plus ? kWell : kRed;
                     p.t.box(x2 + 1 * s, yb + 9.2f * s, x2 + 9 * s, yb + 11 * s, mark);
                     if (plus) p.t.box(x2 + 4.1f * s, yb + 6.1f * s, x2 + 5.9f * s, yb + 14.1f * s, mark);
                     for (auto& m : p.lines(t_, 12.5f, wide - 16 * s)) p.sign(x2 + 16 * s, yb += 15 * s, m, 12.5f);
                 }
                 yb += 7 * s;
             };
-            list("What it takes, on the first day", b.takes, kRed, false);
-            list(t.leader.empty() ? "What it brings, on the last" : "What follows", b.gives, kWell, true);
+            list("What it takes, on the first day", b.takes);
+            list(t.leader.empty() ? "What it brings, on the last" : "What follows", b.gives);
             if (b.takes.empty() && b.gives.empty()) heading(x2, yb, "What it brings"), p.sign(x2, yb += 16 * s, t.act >= 0 ? "What the paper about it says." : "It opens what comes next.", 13);
             const float wc = e - x3;
-            if (b.done) p.sign(x3, yc += 16 * s, b.word == "done" ? "Done." : "Done on " + b.word + ".", 14, kInk);
+            auto wanted = [&] {
+                heading(x3, yc, "Who wanted it");
+                for (auto& m : p.lines(q.wanted, 13, wc)) if (yc < low - 120 * s) p.sign(x3, yc += 16.5f * s, m, 13);
+                yc += 8 * s;
+                if (a.ends.empty() || b.done) return;
+                heading(x3, yc, "What could still end it"), yc += 2 * s;
+                for (auto& t_ : a.ends) if (yc < low - 60 * s) for (size_t k = 0; auto& m : p.lines(t_, 13, wc - 14 * s)) p.t.box(x3 + 2 * s, yc + 9 * s, x3 + 6 * s, yc + 13 * s, k++ ? 0 : kRed), p.sign(x3 + 14 * s, yc += 16.5f * s, m, 13);
+            };
+            if (b.done) p.sign(x3, yc += 16 * s, b.word == "done" ? "Done." : "Done on " + b.word + ".", 14, kInk), yc += 8 * s, wanted();
             else {
+                if (b.needs.empty() && b.says.empty() && b.odds >= 100) wanted();
                 if (!b.needs.empty()) { heading(x3, yc, "What it needs"); yc += 1 * s; for (auto& [words, ok] : b.needs) tick(x3, yc, ok, words, wc); yc += 6 * s; }
                 if (!b.says.empty()) {
                     heading(x3, yc, t.enough && t.enough < int(b.says.size()) ? "What they would say; one yes is enough" : "What they would say");
@@ -237,7 +247,12 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                 if (b.odds < 100) {
                     heading(x3, yc, "How it may end");
                     p.sign(x3, yc += 16 * s, say("It succeeds in about %d of 100 cases, and %s.", (b.odds + 2) / 5 * 5, t.soft ? "can be tried again" : "there is no second try"), 13), yc += 2 * s;
-                    for (auto& [words, ok] : b.more) if (yc < low - 50 * s) tick(x3, yc, ok, words, wc, kWell, alpha(kInk, 0.35f));
+                    for (auto& [words, ok] : b.more) if (yc < low - 50 * s) {
+                        const float my = yc + 9.5f * s;         // what counts today is marked, for or against us; the rest is what could still come
+                        if (ok) p.t.box(x3 + 1 * s, my, x3 + 9 * s, my + 1.8f * s, ok > 0 ? kWell : kRed); else p.t.disc(x3 + 5 * s, my + s, 1.8f * s, alpha(kInk, 0.35f), 0);
+                        if (ok > 0) p.t.box(x3 + 4.1f * s, my - 3.1f * s, x3 + 5.9f * s, my + 4.9f * s, kWell);
+                        for (auto& t : p.lines(words, 13, wc - 18 * s)) p.sign(x3 + 18 * s, yc + 14 * s, t, 13, ok ? kInk : kFaint), yc += 16.5f * s;
+                    }
                     yc += 6 * s;
                 }
                 if (b.shut.empty()) {
@@ -265,7 +280,7 @@ bool Ui::pathsFresh(const app::Game& g) {
     return pathsCall_;
 }
 bool Ui::pathsKey(app::Game& g, int k) {
-    if (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_V) { pathsOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Slide); return true; }
+    if (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_F2) { pathsOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Slide); return true; }
     const int n = int(lanes_.size());
     if (!n) return k != SDLK_F11;
     if (k == SDLK_LEFT || k == SDLK_RIGHT) { laneAt_ = (laneAt_ + (k == SDLK_RIGHT ? 1 : n - 1)) % n, stoneAt_ = -1, sound::play(sound::Cue::Pencil); return true; }

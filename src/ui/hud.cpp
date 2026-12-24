@@ -122,7 +122,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
         {
             const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
-            if (any) add(Sign::Stones, "Paths", "The long aims of our country, step by step", "hud:paths", SDLK_V, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, pathsFresh(g) ? "!" : "");
+            if (any) add(Sign::Stones, "Paths", "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, pathsFresh(g) ? "!" : "");
         }
         add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
     }

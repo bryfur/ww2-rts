@@ -43,7 +43,7 @@ text London and Paris bind each other. From then on it is harder to stop.
 
 path fr_east
 start 1936
-picture prague
+picture march-pl
 title An alliance in the east
 against fr_out
 weight 16
@@ -116,7 +116,7 @@ gives staff 80;drill 30;will 8;stake danzig 10;stake sudetenland 10;stake on:PL 
 told France raises an army that is meant to attack
 
 path fr_union
-picture london
+picture march-gb
 title One nation with Britain
 against fr_out
 weight 12

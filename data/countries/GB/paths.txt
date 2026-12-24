@@ -48,7 +48,7 @@ gives dial abroad.arms 220% for 8;dial abroad.ore 115% for 8;will 3
 told Britain orders its weapons in America, on credit it does not have yet
 
 path gb_army
-picture march-gb
+picture tanks-gb
 title A continental army
 against gb_empire
 weight 14
@@ -147,7 +147,7 @@ gives alarm FR 15;alarm DE -10;alarm SU 6
 told Britain makes peace with Germany
 
 path gb_moscow
-picture moscow
+picture march-su
 title Together with Moscow
 against gb_empire
 weight 14

@@ -47,7 +47,7 @@ static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day)
 static const std::vector<std::vector<std::string>>& needs() {
     static const auto all_ = [] {
         std::vector<std::vector<std::string>> all;
-        for (const char* k : {"FR", "GB", "SU", "IT", "ES"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
+        for (const char* k : {"FR", "GB", "SU", "IT", "ES", "JP", "CN"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
         return all;
     }();
     return all_;

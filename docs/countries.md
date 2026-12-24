@@ -72,10 +72,13 @@ They come when Asia has its ground ([asia.md](asia.md), row I). Their folders ar
 **One list of what Tokyo does.** What a government led by the computer comes to by itself stands in `data/world/states/acts.tsv` and nowhere else. Whoever leads Japan gets each of these acts as a paper, by the same id (`data/countries/JP/papers.tsv`); silence is what the computer would have done. Acts of the folder's own (`acts.tsv`, kind `own`) only a player takes up.
 **Who decides.** Three things make this state another game, and all three are in the tables and not in a rule:
 - Officers on the spot begin what nobody in Tokyo has ordered: `officersrise`, `suiyuan`, `khasan`, `khalkhin` have no `desk`. He hears of them when it has begun. How likely they are he can move (`urge`), and it costs resolve and the pace of orders: that is what bringing an army to heel costs.
-- China has two papers of its own, `unitedfront` and `shanghai`. Canton's march, Sian and Wang Ching-wei's flight nobody in Nanking decided: he hears of them. The dykes, Changsha, the recruits, the camps, the New Fourth Army and Honan's grain are on no paper; they are told.
-- **A question's id alone is no fact:** `tried:northchina`, not `northchina`. An act alone is one, unless both its powers are of `data/states` (`sovietaid`): those acts are not read beyond the chart. One unknown word stops every government, so nothing is committed that `out/test_letters XX` has not read.
 - Either service can bring down a cabinet by withdrawing its minister. Every answer against the army's wish says so in its price.
 - The army plans against Moscow, the navy against America, and both want the same steel.
+
+**China** asks what one can ask of somebody whom one cannot order. Its war may come in any year or in none, so its questions and letters stand in three heaps (docs/questions.md).
+- China has two papers of its own, `unitedfront` and `shanghai`. Canton's march, Sian and Wang Ching-wei's flight nobody in Nanking decided: he hears of them. The dykes, Changsha, the recruits, the camps, the New Fourth Army and Honan's grain are on no paper; they are told.
+- **A question's id alone is no fact:** `tried:northchina`, not `northchina`. An act alone is one, unless both its powers are of `data/states` (`sovietaid`): those acts are not read beyond the chart. One unknown word stops every government, so nothing is committed that `out/test_letters XX` has not read.
+- **Its record** ([record.tsv](../data/countries/CN/record.tsv)) tells what its own State, its governors and the Communists did as plainly as what was done to its people. Eleven months have no line, because no source that we could read gives one; its head names them. `record_needs.tsv`: "in the war" and "in China" mark what comes only with the war against Japan.
 
 **A war beyond the chart** can be turned by an answer: `afield strikes 60 for 120d`, `afield called 130 for 2`, `afield halt for 90d`, `afield oil 60 in 90d` (days in store). It goes to the campaign as an order "afield:strikes" and so on; `src/campaign/afield.cpp` reads it.
 

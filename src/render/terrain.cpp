@@ -529,6 +529,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
     frame.sheet[0] = float(map::ball::southern ? map::ball::kSouth : 34), frame.sheet[1] = float(map::ball::southern ? map::ball::kSouthWest : -25), frame.sheet[2] = float(map::chartOf(cam.x)), frame.sheet[3] = 0;
+    if (map::chartOf(cam.x)) { double lon, lat; map::ball::lonLat(map::ball::fromChart(cam.x, cam.y), lon, lat), frame.sheet[3] = float(1 - Camera::ease(24, 31, lat)); }
     if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on
     const bool comes = (Camera::held < 1 || Camera::shown < 1) && cam.dist < 6.3e6 && !away_;                 // the camera changes to this chart: what it will show is fetched
     if (frame.globe[0] <= 0 && !comes) {}                               // nothing of the chart is seen: what it has stays at hand

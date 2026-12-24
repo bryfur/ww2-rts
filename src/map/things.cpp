@@ -485,7 +485,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // Where there are no hedges something grows on the baulks all the same: brambles and sloes, a wild pear or cherry; much of it in some places and none for half a mile in others.
-    if (divider == Divider::None && here.layout() != Layout::Huge) {
+    if (divider == Divider::None && here.layout() != Layout::Huge && !here.asia()) {
         const int N = 256;
         for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
             const uint32_t h = mix32(int32_t(tx * uint32_t(N) + uint32_t(i)), int32_t(ty * uint32_t(N) + uint32_t(j)), 69);
@@ -534,7 +534,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             // Pine on the sands of the north European plain and by the Mediterranean, spruce on the hills and in the north.
             const bool pine = style == Style::South || (hm < 330 && style != Style::Alpine && smooth(wx / 2300, wy / 2300, 45) < (style == Style::Polish || style == Style::German ? 0.72f : 0.45f));
             k = pine ? Pine : Spruce;
-        } else if (style == Style::South && c != Tree) k = Olive, s = 0.8f + 0.3f * unit32(g);
+        } else if (style == Style::South && c != Tree && !here.asia()) k = Olive, s = 0.8f + 0.3f * unit32(g);
         else if (c == Shrub) k = Bush, s = 1.2f;
         else k = unit32(g * 5) < (style == Style::Russian || style == Style::North ? 0.55f : style == Style::Polish ? 0.22f : 0.08f) || c == Wetland ? Birch : Broadleaf;
         put(k, x, y, s, unit32(h * 5) * 6.28f, uint8_t(g >> 24));
@@ -544,7 +544,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
     const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
     const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
-    for (int hay = 0; hay < 2; ++hay) {
+    for (int hay = here.asia() ? 2 : 0; hay < 2; ++hay) {       // in Asia the sheaves are carried to the threshing floor at once
         const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
         const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
         std::unordered_set<uint64_t> met;

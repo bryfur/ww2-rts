@@ -414,7 +414,7 @@ def look(a, hilda):
     """asia.land, form of land.py: the tints of the ground, how fields lie, how much of the wood has needles, by squares of 2 km. The kinds of land are Europe's still: dry lands take the south's,
     the Soviet Union and Manchuria Russia's. Needles: HILDA+ 1.0 (CC BY 4.0), whose kinds of wood are good even where its history is not."""
     from osgeo import gdal
-    from land import GERMAN, SOUTH, RUSSIAN, STRIPS, SMALL, HUGE
+    from land import GERMAN, SOUTH, RUSSIAN, HUGE
     n = 4096
     back = Transformer.from_crs(B.PROJ, 4326, always_xy=True)
     lon, lat = back.transform(*np.meshgrid(B.X0 + (np.arange(n) + 0.5) * 2000, B.Y0 + (np.arange(n) + 0.5) * 2000))
@@ -426,18 +426,28 @@ def look(a, hilda):
     off = lambda s: (B.smooth(x * 2000.0, y * 2000.0, 90000, s) - 0.5) * 34 + (B.smooth(x * 2000.0, y * 2000.0, 24000, s + 1) - 0.5) * 16 + (B.smooth(x * 2000.0, y * 2000.0, 8000, s + 2) - 0.5) * 7
     area = area[np.clip(y + off(51), 0, n - 1).astype(int), np.clip(x + off(54), 0, n - 1).astype(int)]
     of = lambda *who: np.isin(area, [i for i, u in enumerate(unit) if u.startswith(who)])
-    soviet, india = of("RUS", "KAZ", "UZB", "TKM", "KGZ", "TJK") & ~of("RUS-2605"), of("IND", "PAK", "BGD", "LKA", "NPL")
+    soviet = of("RUS", "KAZ", "UZB", "TKM", "KGZ", "TJK") & ~of("RUS-2605")
     # Degrees, to and fro: long waves and short ones, so that one tint goes over into the other in patches and no straight line is seen from above.
     wave = (B.smooth(lon * 111000, lat * 111000, 130000, 5) - 0.5) * 2.0 + (B.smooth(lon * 111000, lat * 111000, 21000, 6) - 0.5) * 1.8 + (B.smooth(lon * 111000, lat * 111000, 9000, 7) - 0.5) * 1.6
     manchuria = of("CHN-1813", "CHN-1828", "CHN-1839", "MNG")
     dry = of("AFG", "PAK", "IRN", "UZB", "TKM", "TJK", "KGZ", "CHN-1756", "CHN-1150", "CHN-1803", "CHN-1838") | (of("IND") & (lon + wave < 86) & ~((lon < 77.3) & (lat < 13)) & (lat + wave < 31.5)) | (of("CHN") & (lat + wave > 33.4) & ~manchuria) \
         | (np.hypot((lon - 95.2) / 1.1, (lat - 21) / 1.8) + wave / 6 < 1)                # with Burma's dry zone round Mandalay
     style = np.where(dry, SOUTH, np.where(soviet | manchuria, RUSSIAN, GERMAN))
-    fields = np.where(soviet, HUGE, np.where(india, SMALL, STRIPS))
+    # How it is farmed: data/world/farming_asia.tsv. A square of Asia's own farming has 128 set, and its other bits mean something else than Europe's (map::Look in src/map/land.hpp):
+    # 1 | 2 the tint (green, dry, Russia's), 4 only half of its blocks are paddy, 8 | 16 narrow, paddy or small dry fields, 32 | 64 when the rice stands in water.
+    far = np.zeros((n, n), np.uint8)
+    lo, la = lon + wave * 0.30, lat + wave[::-1, ::-1] * 0.22
+    for r in table("farming_asia.tsv"):
+        at = of(*r["land"].split(","))
+        for name, v, sign in (("west", lo, 1), ("south", la, 1), ("east", lo, -1), ("north", la, -1)):
+            if r[name]:
+                at &= sign * v >= sign * float(r[name])
+        kind = {"narrow": 0, "paddy": 1, "small": 2, "huge": 3}[r["farming"]]
+        far[at] = 0 if kind == 3 else 128 | kind << 3 | (4 if int(r["share"]) < 58 else 0) | (["temperate", "twice", "monsoon", "south"].index(r["water"]) << 5 if kind == 1 else 0)
     v = gdal.Warp("", hilda, format="MEM", dstSRS=B.WKT, outputBounds=(B.X0, B.Y0, B.X0 + B.ROOT, B.Y0 + B.ROOT), width=n, height=n, resampleAlg="near", dstNodata=99).ReadAsArray()[::-1]
     needle = np.where(np.isin(v, (41, 43)), 1.0, np.where(v == 45, 0.5, 0.0)).astype(np.float32)
     share = (nd.uniform_filter(needle, 13) + 0.03 * np.clip((lat - 40) / 15, 0.0, 0.8)) / (nd.uniform_filter((v // 10 == 4).astype(np.float32), 13) + 0.03)
-    raw = (style | fields << 3).astype(np.uint8).tobytes() + np.clip(share * 255, 0, 255).astype(np.uint8).tobytes()
+    raw = np.where(far, far | np.select([style == SOUTH, style == RUSSIAN], [1, 2], 0), style | HUGE << 3).astype(np.uint8).tobytes() + np.clip(share * 255, 0, 255).astype(np.uint8).tobytes()
     z = zstandard.compress(raw, 12)
     open(f"{a.out}/{a.chart}.land", "wb").write(struct.pack("<8sII", b"WW2LAND1", n, len(z)) + z)
     at = lambda lo, la: (int((lambda p: p[1] - B.Y0)(Transformer.from_crs(4326, B.PROJ, always_xy=True).transform(lo, la)) / 2000), int((Transformer.from_crs(4326, B.PROJ, always_xy=True).transform(lo, la)[0] - B.X0) / 2000))

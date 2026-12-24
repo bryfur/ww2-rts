@@ -172,14 +172,17 @@ float Ui::layFleets(Paint& p, app::Game& g, float width, float most) {
                 hots_.push_back({row, [this] { seaPage_ = true, seaTab_ = 0, sound::play(sound::Cue::Paper); }, {}, "sea:books"});
             });
         };
-        if (b.plan > 0) { const float part = float(b.comes) / float(b.plan); fact("Arrives by sea", say("%d %%", int(part * 100 + 0.5f)), part, part < 0.6f); }
+        // The answer first: how much of what we live on gets through, and what runs short without it.
+        std::vector<Figure> top;
+        if (b.plan > 0) { const float part = float(b.comes) / float(b.plan); top.push_back({say("%d %%", int(part * 100 + 0.5f)), "of our trade arrives", part < 0.6f}); }
+        if (const auto k = std::find_if(b.goods.begin(), b.goods.end(), [](auto& q) { return q.vital; }); k != b.goods.end() && k->weeks < 104) { std::string t = k->name; t[0] = char(std::tolower(t[0])); top.push_back({k->weeks >= 10 ? say("%d months", int(k->weeks / 4.35 + 0.5)) : say("%d weeks", int(k->weeks + 0.5)), "of " + t + " in store", k->weeks < 5}); }
+        if (!top.empty()) item(43, [this, &p, s, top](float x, float y, float r) { figures(p, {x - 7 * s, y, r + 7 * s, y + 41 * s}, top, [this] { seaPage_ = true, seaTab_ = 0, sound::play(sound::Cue::Paper); }, "sea:books", "What comes by sea, what is sunk and what is built"); });
         if (war && !b.months.empty()) {
             const auto& m = b.months.back();
             static const char* const name[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-            fact(std::string("Ours sunk / built, ") + name[m.month % 12], thousands(m.sunk / 1000 * 1000) + " / " + thousands(m.built / 1000 * 1000), -1, m.sunk > m.built && m.sunk > 5000);
-            fact("Sunk by our side", tons(m.theirs), -1, false);
+            if (m.sunk || m.built) fact(std::string("Ours sunk / built, ") + name[m.month % 12], thousands(m.sunk / 1000 * 1000) + " / " + thousands(m.built / 1000 * 1000), -1, m.sunk > m.built * 5 / 4 && m.sunk > 5000);
+            if (m.theirs) fact("Sunk by our side", tons(m.theirs), -1, false);
         }
-        if (const auto k = std::find_if(b.goods.begin(), b.goods.end(), [](auto& q) { return q.vital; }); k != b.goods.end() && k->weeks < 104) { const auto& q = *k; fact("Runs short first", q.name + say(", %d weeks", int(q.weeks + 0.5)), -1, q.weeks < 5); }
         if (g.war->drafting && !g.war->landId(g.nation).empty()) {                // yards.cpp
             yardsNow(g, false);
             int on = 0, soon = -1;
@@ -210,22 +213,30 @@ float Ui::layFleets(Paint& p, app::Game& g, float width, float most) {
                 button(p, {x + 110 * s, ty - 6 * s, x + 172 * s, ty + 14 * s}, "Not now", 0, false, [this, i, h = g.war->hour] { notNow_[i.why] = h, fleetsAt_ = -1; }, alpha(kInk, 0.6f), "sea:notnow");
             });
         } else rule();
+        // What all of them do alike is said once, over the list.
+        const bool alike = fleetRows_.size() > 1 && std::all_of(fleetRows_.begin(), fleetRows_.end(), [&](auto& w) { return !w.ordered && !standings_.count(w.id) && (w.doing == fleetRows_[0].doing || w.distant); });
+        item(18, [&p, s, alike, doing = alike ? fleetRows_[0].doing : std::string("Fleets")](float x, float y, float r) { p.sign(x, y + 13 * s, doing, 12, kFaint), p.sign(r, y + 13 * s, "ships fit to sail", 12, kFaint, Right); });
+        const float high = alike ? 25 : 36;
         float used = 46 * s;
         for (auto& i : seaItems_) used += i.h;
-        const size_t room = size_t(std::max(3.0f, (most - used - 24 * s) / (36 * s)));
+        const size_t room = size_t(std::max(3.0f, (most - used - 24 * s) / (high * s)));
         seaTop_ = std::clamp(seaTop_, 0, std::max(0, int(fleetRows_.size()) - int(room)));
-        for (size_t k = size_t(seaTop_); k < fleetRows_.size() && k < size_t(seaTop_) + room; ++k) item(36, [this, &p, &g, s, w = fleetRows_[k]](float x, float y, float r) {
-            const Rect row{x - 7 * s, y, r + 7 * s, y + 36 * s};
+        for (size_t k = size_t(seaTop_); k < fleetRows_.size() && k < size_t(seaTop_) + room; ++k) item(high, [this, &p, &g, s, high, alike, w = fleetRows_[k]](float x, float y, float r) {
+            const Rect row{x - 7 * s, y, r + 7 * s, y + high * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
             const float gx = r - 36 * s;
-            p.sign(gx - 6 * s, y + 15 * s, say("%d", w.fit), 12.5f, kInk, Right);
-            gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, float(w.fit) / float(std::max(1, w.all)));
+            const bool whole = w.fit * 10 >= w.all * 9;         // nothing to see to: the number alone
+            p.sign(whole ? r : gx - 6 * s, y + 16 * s, say("%d", w.fit), 14, kInk, Right);
+            if (!whole) gaugeOf(p, {gx, y + 7 * s, r, y + 15 * s}, float(w.fit) / float(std::max(1, w.all)));
             if (over({gx - 26 * s, y, r, y + 18 * s})) hint_ = say("%d of %d ships are fit to sail", w.fit, w.all);
-            p.sign(x, y + 15 * s, cut(p, w.name, 14.5f, gx - 30 * s - x), 14.5f, w.ordered ? kBlue : kInk);
-            p.sign(x, y + 30 * s, fitting(p, standings_.count(w.id) ? "In pencil: " + app::fleetSentence(standings_.at(w.id)) : w.doing, 11.5f, r - x), 11.5f, w.ordered ? kBlue : kFaint);
+            p.sign(x, y + 16 * s, cut(p, w.name + (alike && w.distant && w.name.find("verseas") == std::string::npos ? ", overseas" : ""), 14.5f, gx - 30 * s - x), 14.5f, w.ordered ? kBlue : kInk);
+            if (!alike) p.sign(x, y + 30 * s, fitting(p, standings_.count(w.id) ? "In pencil: " + app::fleetSentence(standings_.at(w.id)) : w.doing, 11.5f, r - x), 11.5f, w.ordered ? kBlue : kFaint);
             hots_.push_back({row, [this, &g, w, view = p.v.camera.dist] { takeFleet(g, w.id); if (w.x && !w.distant && view > 2.6e6) g.lookAt(w.x, w.y, 1.5e6); }, [this](int d) { seaTop_ -= d; }, "fleet:" + w.name});
         });
         item(24, [this, &p, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y + 3 * s, r + 7 * s, y + 23 * s}, "Every squadron, harbour by harbour", [this] { harbours_ = true, seaTop_ = 0; }, "sea:harbours"); });
+        used = 46 * s;
+        for (auto& i : seaItems_) used += i.h;
+        photoItem(p, g, most - used, "ship");
     } else if (open >= 0) {
         const navy::Fleet& f = n.fleets[size_t(open)];
         const auto at = std::find_if(fleetRows_.begin(), fleetRows_.end(), [&](auto& w) { return w.id == open; });
@@ -314,6 +325,16 @@ void Ui::drawFleetItems(Paint& p, Rect sheet) {
     const float s = p.s;
     float y = sheet.y0 + 40 * s;
     for (auto& i : seaItems_) i.draw(sheet.x0 + 12 * s, y, sheet.x1 - 12 * s), y += i.h;
+}
+void Ui::figures(Paint& p, Rect r, const std::vector<Figure>& all, std::function<void()> click, const std::string& name, const std::string& hint) {
+    const float s = p.s, one = (r.x1 - r.x0 - 14 * s) / float(std::max<size_t>(1, all.size()));
+    if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f)), hint_ = hint;
+    for (size_t i = 0; i < all.size(); ++i) p.sign(r.x0 + 7 * s + one * float(i), r.y0 + 21 * s, all[i].number, 20, all[i].bad ? kRed : kInk), p.sign(r.x0 + 7 * s + one * float(i), r.y0 + 36 * s, cut(p, all[i].what, 12, one - 6 * s), 12, all[i].bad ? kRed : kFaint);
+    hots_.push_back({r, std::move(click), {}, name});
+}
+void Ui::photoItem(Paint& p, app::Game& g, float room, const std::string& what, int kind) {
+    const float s = p.s, high = std::min(room / s - 14, 166.0f);
+    if (high >= 96 && !pictured(g, what, kind).empty()) seaItems_.push_back({(high + 12) * s, [this, &p, &g, s, high, what, kind](float x, float y, float r) { const float wide = high * 1.5f * s; portrait(p, g, {x, y + 6 * s, std::min(r, (x + r + wide) / 2), y + (6 + high) * s}, what, kind); }});
 }
 void Ui::linkRow(Paint& p, Rect r, const std::string& text, std::function<void()> click, const std::string& name) {
     const bool near = over(r);

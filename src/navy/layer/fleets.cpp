@@ -74,7 +74,7 @@ std::vector<FleetRow> fleetRows(const Game& g) {
         else if (doing.empty()) r.doing = "In harbour";
         else {
             const auto top = std::max_element(doing.begin(), doing.end(), [](auto& a, auto& b) { return a.second < b.second; });
-            r.doing = big(count(r.sea)) + (r.sea == 1 ? " squadron" : " squadrons") + " at sea, " + (r.sea == 1 ? "" : "most ") + navy::words(top->first);
+            r.doing = big(count(r.sea)) + (r.sea == 1 ? " squadron" : " squadrons") + " at sea, " + (r.sea == 1 ? "" : "most ") + (top->first == Order::Stay ? "on the way home" : navy::words(top->first));
         }
         out.push_back(std::move(r));
     }

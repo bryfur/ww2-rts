@@ -126,7 +126,11 @@ Campaign::Sketch Campaign::considerLanding(uint8_t n, const std::vector<int>& li
     if (!surprise && !enemies(n, s.foe)) return no("that is neutral territory");
     std::vector<int> all;
     for (int i : list) if (i >= 0 && size_t(i) < units.size()) if (const Unit& u = units[size_t(i)]; u.nation == n && !u.gone_() && u.state != State::Mobilising && u.state != State::OnShip && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && !landingOf(i)) (types[size_t(u.type)].name.find("airborne") != std::string::npos ? s.fly : all).push_back(i);
-    if (all.empty() && s.fly.empty()) return no("nobody of those can sail");
+    if (all.empty() && s.fly.empty()) {
+        int then = 1 << 30;
+        for (int i : list) if (i >= 0 && size_t(i) < units.size()) if (const Unit& u = units[size_t(i)]; u.nation == n && u.state == State::Mobilising && u.ready > hour) then = std::min(then, u.ready);
+        return no(then - hour < 400 * 24 ? "nobody of those can sail before " + dateOf((then + 23) / 24) : "nobody of those can sail");
+    }
     s.kind = over(g.land[size_t(cell)]);
     std::vector<int> sand = surprise && sizeOf(cell) ? std::vector<int>{cell} : strand(cell, n, int(std::max<size_t>(1, all.size())));
     if (surprise && sizeOf(cell)) s.kind = shores::Harbour;
@@ -650,7 +654,7 @@ void Campaign::beachhead(Landing& l) {
     if (!there && !coming) { concludes(l, Landing::Lost); return; }
     if (l.port >= 0 && l.portAt < 0 && passes(l.nation, owner[size_t(l.port)])) {
         l.portAt = hour;
-        say(Event::Shore, l.nation, l.port, 2, "The harbour of " + shoreName(l.port) + " is ours. " + (l.surprise ? "Its quays are whole" : "It is blown up and blocked with wrecks; in the first week hardly a ship can unload"), true);
+        say(Event::Shore, l.nation, l.port, 2, "The harbour of " + shoreName(l.port) + (l.nation == player ? " is ours. " : " is in the hands of " + nations[l.nation].name + ". ") + (l.surprise ? "Its quays are whole" : "It is blown up and blocked with wrecks; in the first week hardly a ship can unload"), true);
     }
     if (l.port >= 0 && l.portAt >= 0 && !passes(l.nation, owner[size_t(l.port)])) l.portAt = -1;
     bool can = false;
@@ -691,7 +695,7 @@ void Campaign::takeOff(Landing& l) {
         if (u.gone_() && p.is != Part::Back) p.is = Part::Gone;
         if (p.is == Part::Boards && u.state != State::OnShip && !sea.voyage(p.unit)) p.is = Part::Back;
     }
-    if (hour >= l.hour && l.phase == Landing::Gathers) l.phase = Landing::Ashore, l.begun = hour, say(Event::Shore, n, l.place, std::any_of(landings.begin(), landings.end(), [&](auto& o) { return &o != &l && o.away && o.nation == n && o.begun >= 0 && hour - o.begun < 10 * 24 && ground->apart(o.place, l.place) < 6; }) ? 0 : 2, "The first ships lie off " + l.name + " to take our men away", true);
+    if (hour >= l.hour && l.phase == Landing::Gathers) l.phase = Landing::Ashore, l.begun = hour, say(Event::Shore, n, l.place, std::any_of(landings.begin(), landings.end(), [&](auto& o) { return &o != &l && o.away && o.nation == n && o.begun >= 0 && hour - o.begun < 10 * 24 && ground->apart(o.place, l.place) < 6; }) ? 0 : 2, n == player ? "The first ships lie off " + l.name + " to take our men away" : the(nations[n].name) + " begins to take its troops off " + l.at(), true);
     bool lost = !passes(n, owner[size_t(l.place)]);
     if (lost || hostileNear(l.place, n)) {                      // from another place, if there is one
         std::vector<int> left;

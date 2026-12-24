@@ -114,7 +114,7 @@ bool Ui::landPoint(app::Game& g, Spot to) {
 bool Ui::landOpen(app::Game& g, std::vector<int> units, int cell, bool away, int day_) {
     const Campaign& c = *g.war;
     Campaign::Sketch s = away ? c.considerAway(g.nation, units, cell) : c.considerLanding(g.nation, units, cell, day_);
-    if (!s.ok) { refusal_ = capital(s.no), refusedAt_ = -1; return true; }
+    if (!s.ok) { refusal_ = capital(s.no), refusedAt_ = -1, g.report("refused: " + s.no); return true; }
     const bool more = beach_.open && beach_.more;
     if (!beach_.open) slips_.lay({.which = kLanding, .his = true, .hand = g.formations, .about = [&g] { return g.war && g.war->war(g.nation); }, .gone = [this] { beach_ = {}; }}, around(g));
     beach_ = {}, beach_.open = true, beach_.more = more, beach_.units = std::move(units), beach_.cell = cell, beach_.day = day_, beach_.hour = c.hour, beach_.s = std::move(s);

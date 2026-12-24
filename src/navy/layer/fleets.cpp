@@ -3,6 +3,7 @@
 #include "campaign/campaign.hpp"
 #include "sea.hpp"
 #include <cmath>
+#include <cstring>
 #include <map>
 #include <set>
 
@@ -29,6 +30,12 @@ uint8_t held(const Game& g, const Route& r, int e) {            // whose harbour
     return !o || o == n.atFirst[size_t(r.ends[e])] ? p.power : o;
 }
 const char* cause(Cause c) { return c == Cause::Torpedo ? "torpedoed" : c == Cause::Mine ? "mined" : c == Cause::Bombs ? "bombed" : c == Cause::Charges ? "sunk by depth charges" : c == Cause::Scuttled ? "scuttled" : c == Cause::Interned ? "interned" : c == Cause::Taken ? "taken" : "sunk by gunfire"; }
+// "Off Dunkirk", as the diary has it, and not "off Dunkerque" beside it.
+std::string placed(const Navy& n, Point at) {
+    const std::string t = n.place(at);
+    for (const char* w : {" of ", "at ", "off "}) if (const size_t i = t.find(w), k = i + std::strlen(w); i != t.npos) return t.substr(0, k) + campaign::english(t.substr(k));
+    return t;
+}
 }  // namespace
 
 std::string fleetSentence(const Standing& o) {
@@ -54,7 +61,7 @@ std::vector<FleetRow> fleetRows(const Game& g) {
     const Navy& n = g.war->sea;
     for (size_t f = 0; f < n.fleets.size(); ++f) if (const Fleet& t = n.fleets[f]; t.nation == g.nation) {
         FleetRow r;
-        r.id = int(f), r.name = t.name, r.admiral = t.admiral, r.base = t.base >= 0 ? n.book->ports[size_t(t.base)].name : "", r.held = t.held, r.ordered = t.order.what != Charge::None;
+        r.id = int(f), r.name = t.name, r.admiral = t.admiral, r.base = t.base >= 0 ? campaign::english(n.book->ports[size_t(t.base)].name) : "", r.held = t.held, r.ordered = t.order.what != Charge::None;
         double w = 0;
         int most = 0, here = 0;
         std::map<Order, int> doing;
@@ -255,7 +262,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
     const double now = std::clamp(g.minutes() * 60 - n.hour * 3600.0, 0.0, 3599.9);
     for (auto& c : n.clashes) {
         SeaFight f;
-        f.from = c.from, f.until = c.until, f.x = c.at.x, f.y = c.at.y, f.place = n.place(c.at), f.on = now >= c.from, f.over = now >= c.until;
+        f.from = c.from, f.until = c.until, f.x = c.at.x, f.y = c.at.y, f.place = placed(n, c.at), f.on = now >= c.from, f.over = now >= c.until;
         std::set<int> mine, foes;
         uint8_t whose[2] = {g.nation, 0};                       // the last named, of ours and of theirs
         std::set<std::pair<uint8_t, std::string>> named;
@@ -284,18 +291,19 @@ std::vector<SeaFight> seaFights(const Game& g) {
         if (!air) f.told.push_back(stamp(c.from) + (f.his.who + (f.his.who.find(',') != std::string::npos ? " come" : " comes") + " in sight " + f.place));
         std::map<int, std::pair<int, size_t>> last;             // [ship]: second of its last line, and which
         std::map<int, int> hits;
+        std::map<int, decltype(Blow::what)> struck;             // [ship]: what that line told
         for (auto& b : n.blows) if (b.second >= c.from && b.second <= std::min(now, c.until + 120.0) && b.ship >= 0 && (mine.count(b.ship) || foes.count(b.ship))) {
-            if (b.what == Blow::Sunk) continue;
+            if (b.what == Blow::Sunk || std::any_of(n.losses.begin(), n.losses.end(), [&](auto& l) { return l.hour == n.hour && l.ship == b.ship && b.second > n.ending(b.ship); })) continue;        // "she is sunk" at 18:46, "is on fire" at 18:47
             const std::string what = b.what == Blow::Fire ? " is on fire" : b.what == Blow::Torpedoed ? " is struck by a torpedo" : b.what == Blow::Bombed ? " is hit by a bomb" : " is hit";
-            if (auto it = last.find(b.ship); it != last.end() && b.second - it->second.first < 300 && b.what == Blow::Hit) { ++hits[b.ship], it->second.first = b.second; auto& line = f.told[it->second.second]; line = line.substr(0, 7) + name(b.ship) + " is hit " + (hits[b.ship] == 2 ? "twice" : count(hits[b.ship]) + " times"); continue; }
-            hits[b.ship] = 1, f.told.push_back(stamp(b.second) + name(b.ship) + what), last[b.ship] = {b.second, f.told.size() - 1};
+            if (auto it = last.find(b.ship); it != last.end() && b.second - it->second.first < 300 && (b.what == Blow::Hit || (b.what == Blow::Bombed && struck[b.ship] == b.what))) { ++hits[b.ship], it->second.first = b.second; auto& line = f.told[it->second.second]; line = line.substr(0, 7) + name(b.ship) + (b.what == Blow::Bombed ? " is hit by " + count(hits[b.ship]) + " bombs" : " is hit " + (hits[b.ship] == 2 ? std::string("twice") : count(hits[b.ship]) + " times")); continue; }
+            struck[b.ship] = b.what, hits[b.ship] = 1, f.told.push_back(stamp(b.second) + name(b.ship) + what), last[b.ship] = {b.second, f.told.size() - 1};
         }
         // Ships that go down, with their men; as the hour laid out has it, and only once it has happened.
         for (auto& l : n.losses) if (l.hour == n.hour && l.ship >= 0 && (mine.count(l.ship) || foes.count(l.ship))) {
             const auto end = n.ending(l.ship);
             if (end > now) continue;
             const auto m = n.men(l.ship);
-            f.told.push_back(stamp(end) + (mine.count(l.ship) ? num(m.dead) + " of the " + num(m.aboard) + " men of " + name(l.ship) + " are lost: she is " + cause(Cause(l.cause)) : name(l.ship) + " goes down with " + num(m.aboard) + " men aboard"));       // of the enemy's nobody here has counted who was saved
+            f.told.push_back(stamp(end) + (mine.count(l.ship) ? num(m.dead) + " of the " + num(m.aboard) + " men of " + name(l.ship) + " are lost: she is " + (Cause(l.cause) == Cause::Torpedo ? "sunk by a torpedo" : Cause(l.cause) == Cause::Mine ? "sunk by a mine" : Cause(l.cause) == Cause::Bombs ? "sunk by bombs" : cause(Cause(l.cause))) : name(l.ship) + " goes down with " + num(m.aboard) + " men aboard"));       // of the enemy's nobody here has counted who was saved
         }
         std::stable_sort(f.told.begin(), f.told.end(), [](const std::string& a, const std::string& b) { return a.compare(0, 5, b, 0, 5) < 0; });
         // When it counts: even odds or worse at first sight, or when one of our great ones is badly hurt and still fighting.

@@ -261,7 +261,7 @@ void Campaign::take(int c, uint8_t n) {
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].suburb) stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);        // its town falls, not Montegnée
     else if (k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
-        auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
+        auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to != country(q) ? " falls to " + nations[to].name : to != n ? " is freed by " + nations[n].name : " is retaken by " + nations[to].name));
         e.other = o;
         stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);
     }

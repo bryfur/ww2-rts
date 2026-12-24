@@ -318,13 +318,12 @@ int Campaign::give(const std::vector<int>& list, int h) {
     // The general staff: to the army that has most before it for what it has, as long as somebody has half as much before him as he has himself; else to the one it was raised for, and stays at
     // home. No army is made of more than eighteen: then the next one is raised, with the next number.
     if (h < 0) {
-        constexpr size_t kFull = 18;
         int n = 0;
         for (int i : list) if (i >= 0 && size_t(i) < units.size() && units[size_t(i)].fresh >= 0) {
             int best = -1, least = -1;
             float most = 0.5f;
             for (size_t k = 0; k < hqs.size(); ++k) if (const Hq& q = hqs[k]; q.nation == player && q.level == 2 && q.cell >= 0 && !under_[k].empty() && expedition(int(k)) < 0) {
-                if (least < 0 || under_[k].size() < under_[size_t(least)].size()) least = int(k);
+                if (under_[k].size() < kFull && (least < 0 || ground->metres(q.cell, units[size_t(i)].cell) < ground->metres(hqs[size_t(least)].cell, units[size_t(i)].cell))) least = int(k);       // the nearest with room
                 if (under_[k].size() >= kFull || !nears(int(k))) continue;
                 float own = 10;
                 for (int j : under_[k]) own += power(units[size_t(j)], false);
@@ -333,7 +332,7 @@ int Campaign::give(const std::vector<int>& list, int h) {
             const int raised = ends(units[size_t(i)].hq);
             if (best < 0 && raised >= 0 && under_[size_t(raised)].size() < kFull) best = raised;
             if (best < 0 && raised < 0) { release(i), ++n; continue; }                  // reserves() finds it an army at night
-            if (best < 0 && least >= 0 && under_[size_t(least)].size() * 3 < kFull * 2 && ground->metres(hqs[size_t(least)].cell, units[size_t(i)].cell) < 400e3) best = least;
+            if (best < 0 && least >= 0 && ground->metres(hqs[size_t(least)].cell, units[size_t(i)].cell) < 1500e3) best = least;
             if (best < 0) best = raise(player, nextArmy(units[size_t(i)].cell), units[size_t(i)].cell);
             if (best < 0) best = raised;
             const int cell = hqs[size_t(best)].cell;

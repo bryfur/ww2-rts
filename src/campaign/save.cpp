@@ -676,6 +676,15 @@ template <class A> void Campaign::visit(A& a) {
             if (!o.from || o.from >= kNations || !o.to || o.to >= kNations || o.pieces < 0 || o.month < 1 || o.price < 0) a.ok = false;
         });
     }
+    // How far his armies went into a neighbour's land, inward.cpp: only once he has been asked. It begins with a 33.
+    bool called_ = inward.since > 0;
+    if constexpr (A::reading) called_ = a.ok && a.p != a.end && *a.p == 33, inward = {};
+    if (called_) {
+        uint8_t mark = 33;
+        all(mark, inward.host, inward.said, inward.since, inward.until, inward.divisions);
+        a.list(inward.ways, [&](Inward::Way& w) { all(w.course, w.divisions, w.first, w.last, w.foe), a.list(w.hqs, [&](int32_t& h) { a.number(h); if (h < 0 || size_t(h) >= hqs.size()) a.ok = false; }); if (!courses || w.course < 0 || size_t(w.course) >= courses->size()) a.ok = false; });
+        if (!inward.host || inward.host >= kNations) a.ok = false;
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

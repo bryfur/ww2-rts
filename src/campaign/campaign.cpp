@@ -209,6 +209,7 @@ void Campaign::step() {
     else believe();
     if (hour % 24 == 4) allot();
     allies();
+    if (player && playerDecides && courses) inwards();
     begins();
     respond();
     command();

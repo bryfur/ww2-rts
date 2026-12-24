@@ -63,7 +63,7 @@ struct Question {                                               // something one
 struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
 // A condition: facts that must hold all together. A fact is read from words, and a word nobody knows is an error when the file is read.
 struct Fact {
-    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since, Siege } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war or by a treaty; Since: so many months after a letter was answered
+    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since, Siege, Exile } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war or by a treaty; Since: so many months after a letter was answered
     bool no = false;                                            // it must not hold
     bool either = false;                                        // or the next one: "level:FR-3|level:GB-3"
     int16_t a = -1, b = -1;
@@ -146,7 +146,7 @@ struct Data {
         std::vector<std::pair<Facts, std::string>> recalls;     // a sentence more while that holds: what was answered years ago is not forgotten
     };
     std::vector<Matter> matters;
-    struct Post { int least = 8, most = 16; } post[kPowers], fights[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself
+    struct Post { int least = 8, most = 16; } post[kPowers], fights[kPowers], abroad[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
     struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
     struct Step {
@@ -240,6 +240,7 @@ struct Side {                                                   // of one power,
     int16_t land = 0;                                           // thousandths of its country in enemy hands
     bool capital = true;                                        // still holds it
     bool beaten = false;                                        // no army in the field
+    bool away = false;                                          // but a government that fights on from a friend's land. Not saved: made anew with every view
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
     // Of a country with the enemy in it; made anew with every view, not saved.
     int16_t refuge = 0;                                         // thousandths of its land that he cannot reach soon: a week's march and more away, or over water. 0: there is none where a government could stay

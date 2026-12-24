@@ -44,11 +44,12 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
             auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
             if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr, m->needs = every; continue; }
             if (x.word == "every") { if (!facts(x.rest, every)) return bad(why); m = nullptr, a = nullptr; continue; }          // holds for all that follow, until the next: "every !war:FR", and further down "every war:FR"
-            if (x.word == "post" && !m) {                       // "post 14-26": days between two letters; below "every war:FR" those of its own war, which are else the same
+            if (x.word == "post" && !m) {                       // "post 14-26": days between two letters; below "every war:FR" those of its own war, which are else the same; below "every exile:PL" those to a government abroad
                 const bool own = std::any_of(every.begin(), every.end(), [&](const Fact& f) { return f.kind == Fact::AtWar && f.a == int(p) && !f.no; });
-                auto& q = own ? d.fights[p] : d.post[p];
+                const bool away = std::any_of(every.begin(), every.end(), [&](const Fact& f) { return f.kind == Fact::Exile && f.a == int(p) && !f.no; });
+                auto& q = away ? d.abroad[p] : own ? d.fights[p] : d.post[p];
                 if (std::sscanf(x.rest.c_str(), "%d-%d", &q.least, &q.most) != 2 || q.least < 3 || q.most < q.least || q.most > 90) return bad("how many days between two letters? 14-26");
-                if (!own) d.fights[p] = q;
+                if (!own && !away) d.fights[p] = q;
                 continue;
             }
             if (!m) return bad("what stands before the first letter?");

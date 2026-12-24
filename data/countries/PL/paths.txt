@@ -98,7 +98,7 @@ told France names the divisions that will march for Poland
 
 path pl_seas
 start 1936
-picture march-pl
+picture bucharest
 title Between two seas
 weight 0
 against pl_berlin

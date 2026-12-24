@@ -865,13 +865,18 @@ costs Three delegations are sent with a white cloth. One comes back.
 gives will -4;alarm SU -3;staff 104
 told Poland's officers go to the Soviets with a white cloth
 
+# ==== To a government that fights on from abroad: the country is lost, and there are men, ships, airmen and gold somewhere else.
+# What the occupiers do at home stands in the record. No answer here pays for anything with the people there.
+every exile:PL
+post 24-40
+
 letter pl_coetquidan
 from FR
 writer General Władysław Sikorski
 title A camp in Brittany
 place -2.18 47.95 Coëtquidan
 sign tents
-need war:FR-DE, lost:PL-90
+need war:FR-DE
 weight 86
 days 12
 text In the rain of Brittany eleven hundred men sleep on straw and wear blue coats of 1914. Every week more come, over Romania, Hungary and Beirut. They have walked across half of Europe to get a rifle, and there is none.
@@ -890,3 +895,165 @@ answer Send whoever can fly to Britain
 costs The French general says that one cannot win a war with airmen. He says it kindly.
 gives favour GB 9 sent it its airmen;alarm GB -4;alarm FR 2
 told Polish airmen go to Britain
+
+letter pl_podhale
+from FR
+writer General Maurice Gamelin
+title Mountain troops, and no mountain
+place -2.13 47.93 Malestroit
+sign tents
+need war:FR-DE, !beaten:FR
+weight 70
+days 12
+text Five thousand of our men in France have berets, skis and a name from the Tatra. They were trained for the north. General Gamelin would send them there, if it comes to that, and asks whether we give them away or keep the army together.
+text They themselves have asked only which ship.
+source WP_PODHALE: some 5,000 men, trained for mountains, at Narvik and Ankenes in May 1940; 97 of them fell there. That they asked for the ship is ours
+answer They go where they can fight first
+costs The others in the camp stand at the fence and are envious, or say so.
+gives favour FR 5 sent it mountain troops;favour GB 5 sent it mountain troops;drill 3;alarm DE 1
+told Poland lends its mountain brigade to its allies
+answer Nobody goes before all of us go
+stands
+costs It is a principle. The rifles arrive for it more slowly.
+gives drill 2;alarm FR 2
+told Poland's army in France stays together
+
+letter pl_airmen
+from GB
+writer Air Marshal Hugh Dowding, Fighter Command
+title They count in kilometres
+place -0.40 51.55 Northolt
+sign plane
+need war:GB-DE, !beaten:GB
+weight 74
+days 12
+text Our airmen in Britain have flown for years and are being taught to fly. They are to learn that the throttle works the other way round, that height is counted in feet, and that a wireless is not switched on in order to swear.
+text The Air Marshal would spread them over his own squadrons. General Sikorski wants Polish squadrons, with Polish letters on them. Somebody has to give way.
+source memory: the agreements of June and August 1940, by which Polish squadrons were formed inside the RAF, the first of them 302 and 303. The swearing is ours, though not only ours
+answer Squadrons of our own, under his command
+stands
+costs He gives way, with a face as if he had lost a bet. In September he will say that it was his idea.
+gives favour GB 10 gave it airmen;alarm GB -3;drill 4
+told Polish squadrons are formed in the Royal Air Force
+answer Spread them out, as he likes
+costs They fly sooner. In every mess sits one man who does not understand the jokes.
+gives favour GB 14 gave it airmen;alarm GB -6;will -2
+told Polish airmen fly in British squadrons
+answer Our own air force, or none
+costs It exists, on paper, in two languages.
+gives alarm GB 4;will 3
+told Poland wants an air force of its own in Britain
+
+letter pl_gold_road
+from FR
+writer The Bank of France
+title The gold is still travelling
+place -3.37 47.75 Lorient
+sign gold
+need losing:FR|beaten:FR
+weight 92
+days 5
+text We brought our gold over seven borders to a cellar in Nevers, and it was to stay there. Now it stands on a quay in Lorient. The Bank of France has room on a cruiser, which sails for Africa this evening.
+text Another ship would go to Britain. It has no escort, and nobody will sign for it.
+source NBP_GOLD; GOLD_DAKAR: Nevers, Lorient, the cruiser Victor Schoelcher on 16 June 1940, Dakar and Kayes, and given back in 1943 and 1944. The ship to Britain is ours
+answer On the cruiser, with theirs
+stands
+costs It lies at the edge of the Sahara then, eight hundred kilometres from the sea. Whoever wants it has to talk to the French.
+gives gold -120;alarm FR -3
+told Poland's gold sails for Africa with that of France
+answer On the ship to Britain
+costs The captain asks what is in the crates. Machine parts, says our man, and goes with him.
+gives gold -30;favour GB 4 trusted it with its gold;alarm FR 4
+told Poland's gold sails for Britain without an escort
+
+letter pl_syria
+from PL
+writer Colonel Stanisław Kopański
+title Turn in your rifles
+place 35.86 34.44 Homs
+sign tents
+need beaten:FR
+weight 88
+days 5
+text In Syria stand some four thousand of our men, trained by the French and dressed by them. The French general there has decided to obey his new government. He wants the rifles back. Colonel Kopański has told him that he will take them to the British, and was locked up for an evening.
+text Palestine is two days away. He asks for an order, and hints that he would go without one.
+source WP_CARPATHIAN: the brigade under Kopański, General Mittelhauser, the march to Palestine on 30 June 1940; some 4,000 men, by other counts more. The two days are ours
+answer March to Palestine, with everything that has wheels
+stands
+costs At the border a British sergeant counts them, and then counts again.
+gives favour GB 8 brought it a brigade;alarm GB -4;drill 4
+told A Polish brigade marches from Syria to the British
+answer Leave the rifles, bring the men
+costs They cross the border in small groups and civilian hats. Some are not seen again.
+gives favour GB 3 brought it men;alarm GB -1;will -2
+told Polish soldiers leave Syria without their rifles
+
+letter pl_june
+from GB
+writer Winston Churchill, Prime Minister
+title Can you still reach the sea?
+place -1.66 43.39 Saint-Jean-de-Luz
+sign ship
+need beaten:FR|losing:FR, war:GB-DE, !beaten:GB
+weight 96
+days 3
+text The French are asking for terms. More than eighty thousand Poles wear their uniform. London sends ships to every port that can still be reached, down to the Spanish border, and wants to know who is to be on them.
+text Many of them have worked in France for fifteen years and have a wife there, and a garden.
+source WP_LUZ; WP_FRANCE_PL: 84,461 men on 15 June 1940, the ships from Saint-Jean-de-Luz, some 20,000 to 25,000 brought to Britain
+answer Everybody who can walk
+stands
+costs Two divisions are still fighting while the others go on board. They cover them, and know it.
+gives favour GB 10 brought it an army;alarm GB -5;drill -4
+told Poland's army sails from France to Britain
+answer Those who came from Poland. The miners go home
+costs Fewer ships, less noise. The miners take their uniforms off behind a barn, and some of them bury their rifles where they can find them.
+gives favour GB 6 brought it soldiers;alarm GB -3;drill 2
+told Poland's soldiers sail for Britain, and its miners go home
+answer Stay beside the French until they stop
+costs It is what we would have wished for in September.
+gives will 4;alarm FR -6;alarm GB 3
+told Poland's army in France fights to the last day beside its ally
+
+letter pl_scotland
+from PL
+writer General Marian Kukiel
+title Three officers to ten men
+place -3.03 56.33 Fife
+sign tents
+need beaten:FR, war:GB-DE, !beaten:GB
+weight 66
+days 12
+text In Scotland an army digs trenches on a beach and learns to say "aye". It has fourteen thousand people, and thirty-five hundred of them are officers. A captain carries the tea.
+text General Kukiel can make brigades of officers alone, which are to be filled with soldiers one day. He can also send captains to learn what a tank is.
+source WP_ICORPS: the coast of Fife and Angus from October 1940, 3,498 officers and 10,884 soldiers, the cadre brigades. The tea is ours
+answer Brigades of officers, to be filled later
+stands
+costs On paper it is a corps. On the beach it is a line of elderly gentlemen with spades.
+gives staff 104;drill 2
+told Poland forms brigades of officers in Scotland
+answer To the tanks, and to the parachutes
+costs A major of fifty jumps from a tower in a park, and says that he has had worse superiors.
+gives drill 9;will -1;favour GB 2 trained on its tanks
+told Polish officers in Scotland learn to drive tanks and to jump
+
+letter pl_moscow_again
+from GB
+writer Anthony Eden, Foreign Secretary
+title An ally whom nobody has asked for
+place -0.13 51.50 London
+sign crowd
+need war:DE-SU, war:GB-DE
+weight 94
+days 6
+text Germany has attacked the Soviet Union, and London has a new ally. Hundreds of thousands of our people are in his camps and at the edge of his forests. He would let them go, and let us form an army of them. About the border he says nothing. Mr. Eden asks us to say nothing either.
+text Three of our ministers will resign if we sign.
+source WP_SIKORSKI; IPN_AMNESTY; FRUS_1941: the agreement of 30 July 1941; Seyda, Sosnkowski and Zaleski resigned over it. The record tells what an amnesty means for people who have done nothing
+answer Sign
+stands
+costs It says "amnesty" in the text. Everybody at the table has read the word, and nobody says it aloud.
+gives alarm SU -8;favour GB 6 signed with Moscow for it;alarm GB -4;will -3
+told Poland and the Soviet Union sign an agreement in London
+answer Not without the border of 1921
+costs The ministers stay. London says that it understands, and signs with Moscow alone.
+gives alarm GB 6;will 4;alarm SU 3
+told Poland does not sign with the Soviet Union without its border

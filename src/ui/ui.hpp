@@ -256,7 +256,7 @@ private:
     // strike.cpp: how hard, when, Stop and Start, and the slip when it has stopped
     bool holdsFront(const app::Game&, int hq) const;            // or is about to: an attack leaves it manned
     std::vector<int> attackers(const app::Game&) const;         // of those in hand: with an attack, in pencil or signed
-    struct StrikeWords { std::string verdict; int mood = 0; std::vector<std::string> heads, facts; std::vector<bool> red; int limit = 0, men = 0, go = 0, fronts = 0; bool told = false; };         // fronts: how many of them hold one; told: who goes is settled; verdict: the staff's opinion in one line, mood 1 good, 0 even, -1 bad; heads: what stands before each fact
+    struct StrikeWords { std::string verdict; int mood = 0; std::vector<std::string> heads, facts; std::vector<bool> red; int main = -1; int limit = 0, men = 0, go = 0, fronts = 0; bool told = false; };         // fronts: how many of them hold one; told: who goes is settled; verdict: the staff's opinion in one line, mood 1 good, 0 even, -1 bad; heads: what stands before each fact
     bool counts(const app::Game&, const std::vector<int>& hqs) const;
     std::string priceWords(const std::vector<int>& hqs, const app::Game&, const StrikeWords&) const;
     const StrikeWords& strikeWords(Paint&, const app::Game&, const std::vector<int>& hqs, float width);
@@ -267,6 +267,8 @@ private:
     std::string strikeState(const app::Game&, int hq) const;
     void strikeAnswer(app::Game&, int hq, Campaign::After);
     StrikeWords strikeWords_;
+    bool strikeMore_ = false;                                   // all the facts, not the first `main` of them
+    size_t shownFacts(const StrikeWords&) const;
     std::vector<int64_t> strikeFor_;
     Directive::Price price_ = Directive::Steady;                // as he set it last
     void savePencils(std::ostream&) const, readPencil(std::istream&, bool stroke), provePencils(const app::Game&);
@@ -710,7 +712,8 @@ private:
     void lessonSave(std::ostream&) const;                       // that the attack is still to come
     int lessonWaits_ = -1;                                      // read from there
     void stripSlip(Paint&, app::Game&);                        // the strip of a battle, once
-    int step_ = -1, pupil_ = -1;
+    int step_ = -1, pupil_ = -1, target_ = -1;                 // target_: the square of a town that his first attack can take
+    int lessonGoal(const app::Game&) const;
     bool lessonAsked_ = false;                                  // in this war
     bool taught_ = false, stripTaught_ = false, clockTaught_ = false, struck_ = false;
     double stripAt_ = -1;

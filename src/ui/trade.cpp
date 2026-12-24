@@ -41,34 +41,6 @@ const Behind& behind(const std::string& books, const std::string& route) {
     const auto at = all.find(books + " " + route);
     return at == all.end() ? none : at->second;
 }
-
-// Whether goods can go overland from one to the other, as Campaign::laneTo() walks it, but through nobody who is at war with somebody or bears one of the two a grudge: Polish coal does not cross
-// Germany on the first of September. Else they go by sea, whatever the maps of the railways say.
-bool overland(const campaign::Campaign& c, uint8_t from, uint8_t to) {
-    const int a = c.seat(from), b = c.seat(to);
-    if (a < 0 || b < 0) return false;
-    const auto mine = campaign::ties(c, to), his = campaign::ties(c, from);
-    std::vector<int8_t> shut(c.nations.size(), -1);
-    auto closed = [&](uint8_t n) {
-        if (n == from || n == to) return false;
-        if (shut[n] < 0) {
-            shut[n] = c.nations[n].foes && !c.friends(n, from) && !c.friends(n, to);
-            for (auto* l : {&mine, &his}) if (n < l->size()) if (const auto q = (*l)[n].bond; q == states::Bond::War || q == states::Bond::Hostile) shut[n] = 1;
-        }
-        return shut[n] == 1;
-    };
-    std::vector<char> been(c.ground->size(), 0);
-    std::vector<int> now{a}, next;
-    been[size_t(a)] = 1;
-    for (int step = 1; !now.empty() && step < 280; ++step, now.swap(next)) {
-        next.clear();
-        for (int q : now) for (int e : {0, 2, 4, 6}) if (const int o = c.ground->step(q, e); o >= 0 && c.ground->land[size_t(o)] && !been[size_t(o)] && !closed(c.owner[size_t(o)])) {
-            if (o == b) return true;
-            been[size_t(o)] = 1, next.push_back(o);
-        }
-    }
-    return false;
-}
 }  // namespace
 
 void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
@@ -292,8 +264,7 @@ void Ui::offersTell(app::Game& g, int mat) {
         const uint8_t from = c.cabinets.nation[size_t(q.from)];
         if (!from || from == g.nation || c.nations[from].fallen || c.enemies(from, g.nation) || c.embargoed(from, g.nation) || c.embargoed(g.nation, from)) continue;
         if (std::any_of(c.affairs.deals.begin(), c.affairs.deals.end(), [&](auto& b) { return b.good == int(i) && b.to == g.nation && !b.over; })) continue;
-        auto a = c.laneTo(from, g.nation);
-        if (a.days && !a.sea && !overland(c, from, g.nation)) a = c.laneTo(from, g.nation, true);
+        const auto a = c.laneTo(from, g.nation);
         if (!a.days) continue;
         Offer o;
         o.from = from, o.id = "buy:" + std::to_string(i), o.name = q.text;

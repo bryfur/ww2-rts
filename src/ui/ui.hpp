@@ -570,12 +570,14 @@ private:
         campaign::Docks docks;
         std::vector<campaign::Campaign::Forecast> ahead;        // of each of its keels
         std::vector<campaign::ShipPlan> plans;
+        std::vector<std::pair<int, int>> rows;                  // of each of its rows: when the first and the last still to come are ready
+        int order[2] = {50, 6}, share = 25;                     // landing craft, transports: how many more, and with how much of the work
         int64_t pot = 0, ask = 0;                               // what the yards do in a day, and what is asked of them
         int last = -1;                                          // of several: when the last of them is ready
         std::string chosen, name, asked, later;                 // the ship he looks at; the name of the next; what was reckoned last, and whom she makes wait
     } yards_;
     std::string yardIdea(const app::Game&, int& kind) const;    // what the admirals would lay down, and why; "": nothing presses
-    void yardsNow(const app::Game&, bool ahead), yardsPage(Paint&, app::Game&, Rect), yardLay(Paint&, app::Game&, Rect), yardDo(app::Game&, const campaign::Keel&, const std::function<void(int ship)>& what);
+    void yardsNow(const app::Game&, bool ahead), yardsPage(Paint&, app::Game&, Rect), yardLay(Paint&, app::Game&, Rect), yardRow(Paint&, app::Game&, Rect, int kind), yardDo(app::Game&, const campaign::Keel&, const std::function<void(int ship)>& what);
     std::string keelName(const app::Game&, const campaign::Keel&) const;
     bool yardKey(int key);
     // intelligence.cpp: what we know of each country, and what one can do to know more

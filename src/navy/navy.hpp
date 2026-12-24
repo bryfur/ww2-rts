@@ -366,6 +366,8 @@ public:
     // What laboratories and drill make of it, against history: 1 everywhere where nobody says anything (campaign/lab.cpp). Not in a file.
     struct Craft { float strikes = 1, finds = 1, guards = 1, hunts = 1; };        // a submarine's torpedoes; escorts that find and sink her; what a convoy's escorts keep off; the same of groups that hunt
     std::array<Craft, kNations> craft{};
+    std::array<int32_t, kNations> launched{};                  // tons of troop transports a country has built beside history: the campaign says so (yards.cpp), it is not in a file
+    int32_t shipping(uint8_t nation) const { return book->lift[nation] + launched[nation]; }
     std::array<uint8_t, kNations> hasty{};                      // whose dockyards mend damaged ships before they build new ones: half as fast again. The campaign says so, it is not in a file
     int32_t unread = 0;                                         // so many classes more than the book has may be named by a file, until they are read from it too
     // Ships that somebody builds beside history's, and what becomes of one in a yard: src/campaign/yards.cpp. Each counts for the hour laid out as well.

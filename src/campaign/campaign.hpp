@@ -124,7 +124,14 @@ struct Keel {
     int64_t work = 0, slip = 0, need = 0;                       // done; until she leaves the slip; until she is ready
     int32_t mark = 0;                                           // of whoever runs it ahead: in no file
 };
-struct Docks { uint8_t nation = 0, repairs = 0; int64_t floor = 0; std::vector<Keel> keels; std::vector<std::string> broke; };       // repairs: damaged ships first; floor: the shipyards' in its economy on the day he took them; broke: treaties, by id
+// Landing craft or troop transports, built in rows by small yards beside the slips: they take hands from the ships and nothing else. begins: the day the pattern stands. paid: towards the next one, Reichsmark.
+struct Row {
+    uint8_t kind = 0, stopped = 0, share = 25;                  // arsenal::Data::small; per cent of the work in the yards, at most
+    int32_t left = 0, built = 0, begins = 0, given = 0;         // still to be built; ready; Reichsmark that went into them last night, thousands
+    int32_t lost = 0;                                           // men that craft held which are no more
+    int64_t paid = 0;
+};
+struct Docks { uint8_t nation = 0, repairs = 0; int64_t floor = 0; std::vector<Keel> keels; std::vector<std::string> broke; std::vector<Row> rows; };       // repairs: damaged ships first; floor: the shipyards' in its economy on the day he took them; broke: treaties, by id
 struct ShipPlan { std::string name; int type = -1, kind = 0, tons = 0, cost = 0, days = 0, slip = 0, arm = -1; arsenal::Vessel floats; };        // what can be laid down: Book::classes; arm: one of his own
 
 struct TroopType {                                              // data/oob/corps_troop_types.tsv
@@ -1009,7 +1016,7 @@ public:
     const Docks* docksOf(uint8_t nation) const;                 // nullptr: nobody has them in hand
     Docks asItWas(uint8_t nation) const;                        // what lies there by history, for the page
     struct Forecast { int laid = -1, launched = -1, done = -1; };            // days, -1: not within ten years
-    std::vector<Forecast> yardsAhead(const Docks& d) const;
+    std::vector<Forecast> yardsAhead(const Docks& d, std::vector<std::pair<int, int>>* rows = nullptr) const;      // rows: the days of the first and the last of each row that are still to come
     int64_t yardWork(uint8_t nation, int day) const;            // what its yards do in a day, thousands of Reichsmark
     int64_t yardPot(const Docks& d, int day) const;             // the same with its economy's floor and the bombs
     std::vector<ShipPlan> shipPlans(uint8_t nation) const;
@@ -1019,6 +1026,13 @@ public:
     bool stopShip(uint8_t nation, int ship, bool stop), hastenShip(uint8_t nation, int ship, bool first), scrapShip(uint8_t nation, int ship), repairsFirst(uint8_t nation, bool yes), toCarrier(uint8_t nation, int ship);
     bool canCarry(const Keel& k) const;
     bool yardHeld(uint8_t nation, int yard) const;
+    // Landing craft and transports: so many more are to be built, with that share of the work; 0: no more.
+    bool setRow(uint8_t nation, int kind, int left, int share, bool stopped = false);
+    int rowTrials(uint8_t nation, int kind) const;              // days until the pattern stands, if he begins today
+    const Row* rowOf(uint8_t nation, int kind) const;
+    void craftLost(uint8_t nation, int men);                    // on a beach: of those he has built, no more than there are
+    std::array<int32_t, kNations> craftBuilt{};                 // men that landing craft hold which a country has built beside history. Set by the yards (moored()), in no file
+    void moored();                                              // what its yards have built counts: craftBuilt, Navy::launched
     int shareOf(uint8_t nation, uint8_t other) const;
     std::string named(uint8_t nation, const std::string& wish) const;                  // that name, or one like it that nobody has
     int carries(uint8_t nation, int type, const std::string& unit, int company) const;   // of a company of tanks: that type, or the same with a tank of its own, as many as it has been given

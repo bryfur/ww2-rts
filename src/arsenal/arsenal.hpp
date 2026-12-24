@@ -92,6 +92,7 @@ struct Treaty { std::string id, name, nation, of; int kind = -1, tons = 0, calib
 struct Yard { std::string id, nation, name, town; int slips[3] = {}; double lon = 0, lat = 0; };          // yards.tsv: great, middle and small ones
 struct Laid { std::string id, nation, name, cls, yard, source; int kind = 0, tons = 0, laid = 0, launched = kNever, done = kNever; bool sure = false; };       // laid.tsv: a ship of history. id: of data/oob; empty: no list there has her
 struct Meant { std::string nation, name; Vessel v; };             // classes.tsv: ships that were laid down and never finished, or finished after 1941
+struct Small { std::string id, name, many; int men = 0, tonnes = 0, lift = 0, price = 0, days = 0, from = 0; double length = 0, beam = 0; };       // smallcraft.tsv: what is built in rows: landing craft, troop transports
 struct ShipNames { std::string nation; int kind = 0; std::vector<std::string> names; };
 
 struct Data {
@@ -108,6 +109,7 @@ struct Data {
     std::vector<Laid> laid;                                     // by day
     std::vector<ShipNames> names;
     std::vector<Meant> meant;
+    std::vector<Small> small;                                   // campaign::Row::kind
     const Meant* meantBy(std::string_view nation, std::string_view name) const { for (auto& m : meant) if (m.nation == nation && m.name == name) return &m; return nullptr; }
     const ShipGun* turret(std::string_view nation, std::string_view name) const;
     const NavyFacts& navy(std::string_view nation) const;

@@ -172,6 +172,13 @@ bool load(const std::string& folder, Data& d, std::string& error) {
         d.meant.push_back(std::move(m));
     }
     t = {};
+    if (!t.read(folder + "/smallcraft.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Small c{t.at(i, "id"), t.at(i, "name"), t.at(i, "many"), t.number(i, "men"), t.number(i, "tonnes"), t.number(i, "lift"), t.number(i, "price"), t.number(i, "days"), 0, t.real(i, "length"), t.real(i, "beam")};
+        if (!month(t.at(i, "from"), c.from, always) || c.men + c.lift <= 0 || c.price <= 0 || c.days <= 0) return fail(i, "men or lift, price, days or from");
+        d.small.push_back(std::move(c));
+    }
+    t = {};
     if (!t.read(folder + "/shipnames.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         ShipNames n{t.at(i, "nation"), shipKind(t.at(i, "kind")), {}};

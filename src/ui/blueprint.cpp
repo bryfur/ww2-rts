@@ -161,6 +161,29 @@ void shipSide(Pen& q, const Outline& o) {
         q.line(-L * 0.03f, w, L * 1.03f, w, 0.6f);
         return;
     }
+    if (kind == Outline::Craft) {                               // flat, with a ramp instead of a bow
+        const float d = L * 0.022f, h = L * 0.062f;
+        q.line(-L * 0.03f, d, L * 1.03f, d, 0.6f);
+        q.shape({{0, h * 1.15f}, {0, d * 0.4f}, {L * 0.05f, 0}, {L * 0.80f, 0}, {L * 0.96f, d * 1.1f}, {L * 0.985f, h * 1.5f}, {L * 0.90f, h * 1.12f}, {L * 0.24f, h}, {L * 0.24f, h * 1.15f}}), q.fill(L * 0.04f, 0, L * 0.88f, h, 0.09f);
+        q.line(L * 0.965f, d * 1.1f, L * 0.99f, h * 1.5f, 1.8f), q.line(L * 0.86f, h * 1.12f, L * 0.86f, h * 1.9f, 0.8f), q.line(L * 0.86f, h * 1.9f, L * 0.98f, h * 1.45f, 0.6f);        // the ramp and what holds it
+        q.shape({{L * 0.06f, h * 1.15f}, {L * 0.06f, h * 2.1f}, {L * 0.14f, h * 2.1f}, {L * 0.15f, h * 1.15f}}, false), q.fill(L * 0.06f, h * 1.15f, L * 0.145f, h * 2.1f, 0.12f), q.line(L * 0.085f, h * 2.1f, L * 0.085f, h * 3.0f);
+        q.line(L * 0.19f, h * 1.15f, L * 0.19f, h * 1.6f), q.line(L * 0.175f, h * 1.6f, L * 0.225f, h * 1.95f, 1.3f);         // one gun against aircraft
+        for (float x : {0.34f, 0.52f, 0.70f}) {                 // three tanks under the hatches, their turrets above them
+            q.shape({{L * x, h * 1.02f}, {L * (x + 0.01f), h * 1.42f}, {L * (x + 0.095f), h * 1.42f}, {L * (x + 0.11f), h * 1.02f}}, false, 0.8f), q.shape({{L * (x + 0.03f), h * 1.42f}, {L * (x + 0.035f), h * 1.72f}, {L * (x + 0.075f), h * 1.72f}, {L * (x + 0.08f), h * 1.42f}}, false, 0.8f), q.line(L * (x + 0.078f), h * 1.58f, L * (x + 0.125f), h * 1.62f, 0.9f);
+        }
+        return;
+    }
+    if (kind == Outline::Steamer) {
+        const float d = L * 0.055f, h = L * 0.095f;
+        q.line(-L * 0.03f, d, L * 1.03f, d, 0.6f);
+        q.shape({{0, h * 1.12f}, {L * 0.02f, d}, {L * 0.05f, 0}, {L * 0.95f, 0}, {L * 0.975f, d}, {L, h * 1.22f}, {L * 0.90f, h * 1.18f}, {L * 0.89f, h}, {L * 0.12f, h}, {L * 0.11f, h * 1.12f}}), q.fill(L * 0.04f, 0, L * 0.96f, h, 0.09f);
+        q.shape({{L * 0.41f, h}, {L * 0.41f, h * 1.75f}, {L * 0.59f, h * 1.75f}, {L * 0.59f, h}}, false), q.shape({{L * 0.52f, h * 1.75f}, {L * 0.52f, h * 2.15f}, {L * 0.58f, h * 2.15f}, {L * 0.585f, h * 1.75f}}, false), q.fill(L * 0.41f, h, L * 0.59f, h * 1.75f, 0.12f);
+        for (int i = 0; i < 6; ++i) q.ring(L * (0.43f + 0.028f * float(i)), h * 1.4f, L * 0.0045f, 0.7f, 8);
+        q.shape({{L * 0.455f, h * 1.75f}, {L * 0.45f, h * 2.9f}, {L * 0.495f, h * 2.9f}, {L * 0.50f, h * 1.75f}}, false), q.line(L * 0.452f, h * 2.6f, L * 0.496f, h * 2.6f, 1.6f);
+        for (float x : {0.25f, 0.75f}) { q.line(L * x, h, L * x, h * 3.3f, 1.2f); for (float m : {-1.0f, 1.0f}) q.line(L * x, h * 1.25f, L * (x + m * 0.105f), h * 2.35f, 0.9f), q.line(L * x, h * 3.0f, L * (x + m * 0.105f), h * 2.35f, 0.5f); }
+        for (float x : {0.42f, 0.545f}) q.shape({{L * x, h * 1.85f}, {L * (x + 0.005f), h * 1.70f}, {L * (x + 0.03f), h * 1.70f}, {L * (x + 0.035f), h * 1.85f}}, true, 0.8f);        // boats
+        return;
+    }
     const float free = L * (kind == arsenal::Carrier ? 0.060f : kind <= arsenal::LightCruiser ? 0.036f : 0.034f), deep = L * (kind <= arsenal::Carrier ? 0.036f : 0.030f), deck = deep + free;
     q.line(-L * 0.03f, deep, L * 1.03f, deep, 0.6f);           // the water
     if (kind == arsenal::Carrier) {
@@ -194,6 +217,12 @@ void shipPlan(Pen& q, const Outline& o, float y) {             // from above, he
     const auto& v = o.v;
     const float L = v[Outline::Long], b = v[Outline::Beam] / 2, bore = v[Outline::Bore] / 1000;
     const int kind = int(v[Outline::What] + 0.5f);
+    if (kind == Outline::Craft) {
+        q.shape({{0, y - b}, {L * 0.90f, y - b}, {L * 0.985f, y - b * 0.72f}, {L * 0.985f, y + b * 0.72f}, {L * 0.90f, y + b}, {0, y + b}}), q.line(L * 0.96f, y - b * 0.74f, L * 0.96f, y + b * 0.74f, 1.6f);
+        q.shape({{L * 0.27f, y - b * 0.66f}, {L * 0.88f, y - b * 0.66f}, {L * 0.88f, y + b * 0.66f}, {L * 0.27f, y + b * 0.66f}}, true, 0.8f), q.shape({{L * 0.06f, y - b * 0.4f}, {L * 0.145f, y - b * 0.4f}, {L * 0.145f, y + b * 0.4f}, {L * 0.06f, y + b * 0.4f}});
+        for (float x : {0.34f, 0.52f, 0.70f}) q.shape({{L * x, y - b * 0.42f}, {L * (x + 0.11f), y - b * 0.42f}, {L * (x + 0.11f), y + b * 0.42f}, {L * x, y + b * 0.42f}}, true, 0.8f), q.ring(L * (x + 0.055f), y, b * 0.24f, 0.8f, 12), q.line(L * (x + 0.07f), y, L * (x + 0.125f), y, 0.9f);
+        return;
+    }
     // How broad she is, from the stern on: cut off or round behind, full amidships, pointed in front.
     auto wide = [&](float t) { return kind == arsenal::Carrier ? b * (t < 0.04f ? 0.8f : t > 0.93f ? 0.95f - (t - 0.93f) * 5 : 1.0f) : b * (t < 0.30f ? (kind == arsenal::Submarine ? 0.30f : 0.60f) + (kind == arsenal::Submarine ? 0.70f : 0.40f) * std::sin(t / 0.30f * 1.5708f) : t > 0.56f ? std::pow(std::max(0.0f, 1 - std::pow((t - 0.56f) / 0.44f, 1.9f)), 0.8f) : 1.0f); };
     const int n = 26;
@@ -203,6 +232,11 @@ void shipPlan(Pen& q, const Outline& o, float y) {             // from above, he
         for (int i = 0; i < 12; ++i) q.line(L * (0.05f + 0.076f * float(i)), y, L * (0.085f + 0.076f * float(i)), y, 0.8f);
         q.shape({{L * 0.50f, y - b * 0.62f}, {L * 0.50f, y - b * 0.96f}, {L * 0.61f, y - b * 0.96f}, {L * 0.61f, y - b * 0.62f}}, true, 1.1f);
         for (float x : {0.18f, 0.72f}) q.shape({{L * x, y - b * 0.3f}, {L * x, y + b * 0.3f}, {L * (x + 0.05f), y + b * 0.3f}, {L * (x + 0.05f), y - b * 0.3f}}, true, 0.8f);
+        return;
+    }
+    if (kind == Outline::Steamer) {
+        for (float x : {0.15f, 0.29f, 0.64f, 0.78f}) q.shape({{L * x, y - b * 0.42f}, {L * (x + 0.075f), y - b * 0.42f}, {L * (x + 0.075f), y + b * 0.42f}, {L * x, y + b * 0.42f}}, true, 0.9f);
+        q.shape({{L * 0.41f, y - b * 0.72f}, {L * 0.59f, y - b * 0.72f}, {L * 0.59f, y + b * 0.72f}, {L * 0.41f, y + b * 0.72f}}), q.ring(L * 0.475f, y, L * 0.02f, 1, 14);
         return;
     }
     if (kind == arsenal::Submarine) { q.shape({{L * 0.45f, y - b * 0.5f}, {L * 0.45f, y + b * 0.5f}, {L * 0.57f, y + b * 0.4f}, {L * 0.57f, y - b * 0.4f}}); return; }

@@ -121,7 +121,7 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 - A landmark changes its level of detail up to six times farther off than a house and is drawn as long as it is three points wide (`src/render/marks.cpp`). Under one longer than 60 m the ground is level.
 - Limits: 20,000, 9,000, 2,000 and 800 triangles.
 
-Everything is ours, made after written measures and descriptions; positions are Wikidata's (CC0) or read off the map's own streets. **France, Italy, Belgium, Greece, Russia and others let nobody sell pictures of a building whose architect has not been
+Everything is ours, made after written measures and descriptions; positions are Wikidata's (CC0) or read off the map's own streets. **France, Italy, Greece and others let nobody sell pictures of a building whose architect has not been
 dead for seventy years.** Of such buildings only a plain mass stands here:
 
 | Building | Architects | What stands |
@@ -130,7 +130,7 @@ dead for seventy years.** Of such buildings only a plain mass stands here:
 | Pont de la Tournelle, Paris (1928) | P. and L. Guidetti (dates not known to us); the statue by P. Landowski (1961) | three plain arches, no statue |
 | Sacré-Coeur, Paris | P. Abadie (1884), L. Magne (1916); finished by L.-J. Hulot (1959) | what Abadie and Magne designed |
 
-Left out for the same reason until somebody has looked: the Pont du Carrousel of 1939, the museums of modern art on the quay (1937). Britain and Germany allow it (Copyright, Designs and Patents Act 1988, section 62; section 59 UrhG).
+Left out for the same reason until somebody has looked: the Pont du Carrousel of 1939, the museums of modern art on the quay (1937). Britain, Germany and Russia allow it (Copyright, Designs and Patents Act 1988, section 62; section 59 UrhG; Civil Code, article 1276).
 No emblem of the National Socialists stands on anything; their buildings are plain masses.
 
 ## Asia: what serves and what is missing

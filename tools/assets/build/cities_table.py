@@ -2,7 +2,12 @@
 # Each: name, model, lon, lat, the way its front looks (compass degrees; a number with 'm' is measured on the map itself, counter-clockwise from its east to the model's x axis), clear, length, depth, height, source.
 # W Q...: the position is Wikidata's (CC0), sometimes moved by some metres so that the building stands between the streets round it as the map has them (plan.py draws both). Sizes: at the head of paris.py and its like.
 import math
-from plan import north
+from plan import north, project
+def at(c, x, y):
+    """x, y metres on the turned map from the point c = (lon, lat): lon, lat."""
+    (cx, cy), (a, b) = project(*c), c
+    for _ in range(12): p, q, r = project(a, b), project(a + 1e-4, b), project(a, b + 1e-4); m = [(q[0] - p[0]) * 1e4, (r[0] - p[0]) * 1e4, (q[1] - p[1]) * 1e4, (r[1] - p[1]) * 1e4]; d = m[0] * m[3] - m[1] * m[2]; u, v = cx + x - p[0], cy + y - p[1]; a += (m[3] * u - m[1] * v) / d; b += (m[0] * v - m[2] * u) / d
+    return a, b
 W = 'place: Wikidata '
 MAP = '; set between the streets of the map'
 PARIS = [
@@ -101,6 +106,9 @@ LONDON = [
  ('Waterloo station', 'Waterloo_1', -0.113711, 51.503020, '126.9m', 0, 232, 230, 29, 'Q795691'),
  ('Liverpool Street station', 'LiverpoolStreet_1', -0.081300, 51.518600, 200, 0, 122, 198, 47, 'Q801124'),
  ('Charing Cross station', 'CharingCross_1', -0.124077, 51.507825, '212.7m', 0, 74, 168, 30, 'Q801128'),
+ ("St Thomas' Hospital", 'StThomas_1', -0.119589, 51.499549, '249.6m', 0, 274, 74, 28, 'Q1143779; read off the bank of the map'),
+ ('Somerset House', 'SomersetHouse_1', -0.117305, 51.510991, '8m', 0, 152, 124, 35, 'Q1344889; read off the streets of the map'),
+ ('Victoria Memorial', 'VictoriaMemorial_1', -0.139713, 51.501927, 57, 0, 32, 32, 26, 'Q1333411; read off the streets of the map'),
  ('Westminster Bridge', 'WestminsterBridge_1', -0.121862, 51.500952, '-12m', 0, 254, 27, 14, 'Q456960; not on the map, so it stands there like a building'),
  ('Blackfriars Bridge', 'BlackfriarsBridge_1', -0.104381, 51.509895, '74m', 0, 232, 33, 14, 'Q880843; as the one before'),
 ]
@@ -171,7 +179,15 @@ LONDON_BRIDGES = [
 ]
 LONDON_GROUNDS = [
  ('Trafalgar Square', 'square', -0.128061, 51.508014, -9, 0, 115, 95),
- ('Forecourt of Buckingham Palace', 'gravel', -0.140533, 51.501643, -72, 0, 130, 62),
+ ("Queen's Gardens", 'lawn', -0.139297, 51.501645, -72, 0, 120, 70),
+ ('Garden of Buckingham Palace, lawn', 'lawn', -0.144096, 51.500103, 17, 0, 150, 130),
+ ('Garden of Buckingham Palace', 'grove', -0.144959, 51.501090, -18, 0, 320, 110),
+ ("St James's Park, west", 'grove', -0.136328, 51.501979, 5, 0, 390, 225),
+ ("St James's Park, east", 'grove', -0.131899, 51.503076, 9, 0, 240, 340),
+ ('Horse Guards Parade', 'gravel', -0.128164, 51.504430, 8, 0, 110, 150),
+ ('Forecourt of Buckingham Palace', 'gravel', -0.140681, 51.501528, -72, 0, 140, 78),
+ ('Constitution Hill, trees by the palace', 'grove', -0.142163, 51.501938, -20, 0, 170, 38),
+ ('Buckingham Gate, trees by the palace', 'grove', -0.140146, 51.500673, -55, 0, 80, 62),
  ('Moat of the Tower', 'lawn', -0.076100, 51.508297, -29, 0, 232, 216),
  ('Parliament Square', 'lawn', -0.126903, 51.500670, -8, 0, 85, 75),
  ("St Paul's Churchyard", 'square', -0.098223, 51.513758, -8, 0, 190, 110),
@@ -180,17 +196,75 @@ BERLIN_GROUNDS = [
  ('Lustgarten', 'square', 13.399970, 52.518478, 20, 0, 95, 110),
  ('Gendarmenmarkt', 'square', 13.392341, 52.513601, 90, 0, 250, 110),
  ('Königsplatz', 'lawn', 13.373574, 52.518729, 0, 35, 270, 250),
+ ('Tiergarten, south of the Charlottenburger Chaussee', 'grove', 13.363485, 52.513009, 0, 0, 1700, 460),
+ ('Tiergarten, north of it', 'grove', 13.360936, 52.516167, -1, 0, 1180, 175),
+ ('Tiergarten, west of the Großer Stern', 'grove', 13.344859, 52.511878, 0, 0, 520, 440),
+ ('Tiergarten, between Reichstag and gate', 'grove', 13.375509, 52.516899, -2, 0, 190, 150),
+ ('Pariser Platz', 'square', 13.378621, 52.516346, 2, 0, 118, 118),
+ ('Platz vor dem Brandenburger Tor', 'square', 13.377257, 52.516193, 2, 0, 60, 95),
 ]
-CITIES = [PARIS]
-BRIDGES = [PARIS_BRIDGES]
-GROUNDS = [PARIS_GROUNDS]
+KREML = (37.6178, 55.7517); OFF = (-8, 16)                                # the Kremlin's places in metres of the map from this point; all of it moved a little, so that its walls stand clear of the streets along the river
+TOWERS = [('Vodovzvodnaya Tower', 'KremlinVodovzvodnaya', -154, -453, 62, 'Q3402977'), ('Annunciation Tower', 'KremlinTower', -75, -362, 35, 'Q4087733'), ('Taynitskaya Tower', 'KremlinTowerB', 68, -251, 41, 'Q4449979'), ('First Nameless Tower', 'KremlinTower', 132, -221, 35, 'Q7218098'), ('Second Nameless Tower', 'KremlinTower', 213, -187, 35, 'Q4127800'), ('Petrovskaya Tower', 'KremlinTower', 311, -152, 35, 'Q4361168'),
+ ('Beklemishevskaya Tower', 'KremlinRound', 384, -129, 47, 'Q4081399'), ('Konstantino-Yeleninskaya Tower', 'KremlinTower', 291, 13, 35, 'Q4231334'), ('Nabatnaya Tower', 'KremlinTowerB', 245, 78, 41, 'Q3408867'), ('Tsarskaya Tower', 'KremlinTsar', 218, 122, 21, 'Q2035463'), ('Spasskaya Tower', 'KremlinSpasskaya', 196, 142, 71, 'Q2416732'), ('Senatskaya Tower', 'KremlinTower', 59, 222, 35, 'Q4416095'), ('Nikolskaya Tower', 'KremlinNikolskaya', -77, 296, 71, 'by the plan'),
+ ('Corner Arsenalnaya Tower', 'KremlinArsenalTower', -176, 350, 60, 'Q4468959'), ('Middle Arsenalnaya Tower', 'KremlinTowerB', -189, 173, 41, 'Q3403048'), ('Troitskaya Tower', 'KremlinTroitskaya', -209, 9, 80, 'Q2373544'), ('Komendantskaya Tower', 'KremlinTowerB', -225, -130, 41, 'Q3402966, there without a place of its own'), ('Oruzheynaya Tower', 'KremlinTower', -238, -265, 35, 'Q4337192, there without a place of its own'), ('Borovitskaya Tower', 'KremlinBorovitskaya', -241, -382, 54, 'Q1984617')]
+def kremlin():
+    """The wall in pieces of 24 and 30 m, each on its own ground, for the hill falls 25 m to the river; between them the towers."""
+    out = []; n = len(TOWERS); p = [(x + OFF[0], y + OFF[1]) for _, _, x, y, *_ in TOWERS]; deg = lambda a, b: math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))
+    for i, (name, model, _, _, high, src) in enumerate(TOWERS):
+        a, b, c = p[i - 1], p[i], p[(i + 1) % n]; u, v = math.radians(deg(a, b)), math.radians(deg(b, c)); t = math.degrees(math.atan2(math.sin(u) + math.sin(v), math.cos(u) + math.cos(v))); w = {'KremlinArsenalTower': 25, 'KremlinTsar': 9}.get(model, 18); out.append((name, model + '_1', *at(KREML, *b), f'{t:.1f}m', 0, w, w, high, src))
+    for i in range(n):
+        a, b = p[i], p[(i + 1) % n]; L = math.dist(a, b); best = min(((abs(j * 24 + k * 30 - (L - 7)), j, k) for j in range(6) for k in range(16) if j + k)); m = ['A'] * best[1] + ['B'] * best[2]; s = (L - best[1] * 24 - best[2] * 30) / 2
+        for k in m: h = 24 if k == 'A' else 30; f = (s + h / 2) / L; s += h; out.append((f'Kremlin wall {len(out) - n + 1}', f'KremlinWall{k}_1', *at(KREML, a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f), f'{deg(a, b):.1f}m', 0, h, 6, 12, 'between the towers'))
+    return out
+IN = lambda x, y: at(KREML, x + OFF[0], y + OFF[1])
+MOSCOW = kremlin() + [
+ ('Kutafya Tower and Trinity bridge', 'KremlinKutafya_1', *IN(-277, 14), '-83m', 0, 18, 118, 15, 'Q1981947'),
+ ('Ivan the Great Bell Tower', 'IvanTheGreat_1', *IN(40, -90), 270, 0, 46, 22, 82, 'Q957441'),
+ ('Dormition Cathedral, Moscow', 'DormitionCathedral_1', *IN(-24, -88), 270, 0, 27, 40, 46, 'Q748910'),
+ ('Cathedral of the Archangel', 'ArchangelCathedral_1', *IN(42, -154), 270, 0, 23, 36, 40, 'Q917830'),
+ ('Annunciation Cathedral', 'AnnunciationCathedral_1', *IN(6, -164), 270, 0, 18, 23, 29, 'Q1160154'),
+ ('Grand Kremlin Palace', 'GrandKremlinPalace_1', *IN(-72, -214), '32m', 0, 126, 66, 45, 'Q1370087'),
+ ('Kremlin Armoury', 'KremlinArmoury_1', *IN(-182, -285), '55m', 0, 122, 26, 26, 'Q1304121'),
+ ('Kremlin Senate', 'KremlinSenate_1', *IN(5, 174), '329.5m', 0, 102, 92, 40, 'Q930376'),
+ ('Kremlin Arsenal', 'KremlinArsenal_1', *IN(-114, 159), '75m', 0, 192, 72, 22, 'Q704562'),
+ ('Kremlin, military school', 'KremlinSchool_1', *IN(115, 86), '329.5m', 0, 112, 68, 24, 'by the plan; 1934'),
+ ("Lenin's Mausoleum", 'Mausoleum_1', *IN(77, 250), '149.5m', 0, 152, 25, 12, 'Q191414'),
+ ("Saint Basil's Cathedral", 'StBasil_1', *IN(297, 170), 270, 0, 54, 56, 64, 'Q129846'),
+ ('State Historical Museum', 'HistoricalMuseum_1', *IN(-88, 366), '59.5m', 0, 66, 114, 63, 'Q1140429'),
+ ('GUM', 'GUM_1', *IN(146, 386), '329.5m', 0, 246, 92, 40, 'Q549498'),
+ ('Hotel Moskva', 'HotelMoskva_1', 37.6165, 55.756611, '59.5m', 0, 126, 102, 52, 'Q1350689; opened in 1935'),
+ ('Gosplan building', 'Gosplan_1', 37.615846, 55.757959, '-38m', 0, 122, 36, 44, 'Q19909528; 1935'),
+ ('Bolshoi Theatre', 'Bolshoi_1', 37.618611, 55.760278, 163, 0, 78, 106, 41, 'Q138908'),
+ ('Manege', 'Manege_1', 37.612222, 55.753333, '86m', 0, 170, 49, 19, 'Q1889165'),
+ ('Pashkov House', 'PashkovHouse_1', 37.607969, 55.749562, '345m', 0, 94, 32, 36, 'Q949402'),
+ ('House on the Embankment', 'HouseOnTheEmbankment_1', 37.611912, 55.743446, '38m', 0, 142, 182, 41, 'Q1504212'),
+ ('Shukhov Tower', 'ShukhovTower_1', 37.611389, 55.717222, 180, 25, 41, 41, 160, 'Q662367'),
+ ('Kazan station', 'KazanStation_1', 37.656419, 55.773860, '306.9m', 0, 202, 194, 67, 'Q1432585'),
+ ('Leningrad station', 'LeningradStation_1', 37.655382, 55.776584, '36.6m', 0, 68, 132, 34, 'Q1344454'),
+ ('Yaroslavl station', 'YaroslavlStation_1', 37.657737, 55.777400, '33.5m', 0, 126, 138, 38, 'Q1329088'),
+ ('Kiev station', 'KievStation_1', 37.564939, 55.742672, '128m', 0, 152, 242, 51, 'Q666886'),
+ ('Novodevichy Convent', 'Novodevichy_1', 37.556583, 55.725972, 355, 0, 180, 264, 70, 'Q270725'),
+]
+MOSCOW_BRIDGES = [
+ ('Krymsky Bridge', 'KrymskyBridge_1', 37.599221, 55.733921, 253, 1, 'Q2361244; the one of 1938'),
+ ('Bolshoy Kamenny Bridge', 'GreatStoneBridge_1', 37.612230, 55.746777, 83, 1, 'Q916741; the one of 1938'),
+ ('Bolshoy Moskvoretsky Bridge', 'MoskvoretskyBridge_1', 37.624397, 55.749038, 51, 1, 'Q4092754; the one of 1938'),
+]
+MOSCOW_GROUNDS = [
+ ('Red Square', 'square', *IN(118, 296), 149.5, 0, 330, 84), ("Saint Basil's descent", 'square', *IN(330, 90), 122, 0, 200, 70), ('Manezhnaya Square', 'square', *IN(-290, 330), 62, 0, 230, 110),
+ ('Kremlin, Cathedral Square', 'square', *IN(8, -118), 14, 0, 90, 80), ('Kremlin, Ivanovskaya Square', 'square', *IN(110, -20), 150, 0, 170, 110), ('Kremlin, Senate Square', 'square', *IN(-62, 60), 60, 0, 130, 60), ('Kremlin, gardens on the slope', 'lawn', *IN(60, -210), 27, 0, 300, 55), ('Kremlin, Taynitsky Garden', 'grove', *IN(235, -95), 24, 0, 220, 110),
+ ('Kremlin, by the palace', 'square', *IN(-130, -130), 60, 0, 190, 110), ('Alexander Garden, north', 'grove', *IN(-232, 200), 88, 0, 260, 44), ('Alexander Garden, south', 'grove', *IN(-272, -150), 86, 0, 260, 40), ('Kremlin, by the river', 'lawn', *IN(-20, -345), 38, 0, 260, 34),
+]
+CITIES = [PARIS, LONDON]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():
     out = []
-    for city in CITIES:
+    for city, bridges, grounds in zip(CITIES, BRIDGES, GROUNDS):            # city by city: a new one comes behind all that stood there
         for n, m, lon, lat, way, clear, L, D, H, src, *when in city:
             t = float(way[:-1]) if isinstance(way, str) else 180 - way + north(lon, lat); out.append(('building', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, H, '%d..%d' % days(*when) if when else '', W + src + MAP))
-    for city in BRIDGES: out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, '', '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src in city]
-    for city in GROUNDS: out += [('ground', n, what, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, '', '', 'read off the streets of the map') for n, what, lon, lat, t, clear, L, D in city]
+        out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, '', '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src in bridges]
+        out += [('ground', n, what, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, '', '', 'read off the streets of the map') for n, what, lon, lat, t, clear, L, D in grounds]
     return out

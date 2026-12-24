@@ -27,17 +27,19 @@ states::View Campaign::view() const {
         const Nation& a = nations[n];
         if (const Beyond* w = beyondOf(n)) {                    // beyond the chart: what it had, and what of it is here
             if (asleep) { s.beaten = true; continue; }
-            s.day30 = int32_t(int64_t(w->men) * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
+            const Afield::Way* like = wayOf(n);                // two hundred Chinese divisions are not two hundred
+            const int64_t worth = like && !asleep ? like->worth : 100;
+            s.day30 = int32_t((int64_t(w->men) + (like && !asleep ? like->called : 0)) * worth / 100 * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
             for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(int(q));
             s.level = s.foes ? states::Level::General : states::Level::Peace;
             if (const FarHost* h = farHost(n); h && a.foes && farLand) {          // a war out there: what is left of its army and of its land, and whether its government still sits where it sat
-                s.day30 = int32_t(int64_t(h->men) * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->lost) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->lost)));
+                s.day30 = int32_t(int64_t(h->men) * worth / 100 * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->lost) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->lost)));
                 int64_t all = 0, gone = 0;
                 for (size_t i = 0; i < farHolds.size(); ++i) if (const campaign::Piece& q = farLand->pieces[i]; q.owner == n) all += q.people, gone += enemies(n, farHolds[i]) ? q.people : 0;
                 s.land = int16_t(all ? gone * 1000 / all : 0), s.capital = gone * 5 < all;          // it has moved when a fifth of the people are under the enemy
             }
             // Days of oil in store, for whoever has to buy it and is sold none: until he holds wells.
-            if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); cut >= 0) {
+            if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {
                 bool wells = false;
                 for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
                 s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));

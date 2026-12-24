@@ -63,14 +63,32 @@ Egypt, Iraq, Iran and Arabia have rows too, but lie on the chart and go with Bri
 - A border fight (`limited` 1), and what such a power wants of a colony, makes no war between two states: after some weeks it is decided by what stands there (`States::prevails`).
 - The dominions go to war by an act of their parliaments, and leave it when Britain does (`Campaign::leader`). Their divisions still come by history's calendar and fight under Britain's number, but only if their country is in the war (`Campaign::raisedBy`).
 
+## Wars afield
+
+Until a chart of their own comes, wars beyond the chart are told by land that changes hands. Code: `src/campaign/afield.cpp`; how somebody fights there: `data/world/states/war.tsv`; the land: `data/world/pieces.tsv`. All sizes are ours, set so that the war of 1937 to 1941 comes out near history's; no day of history stands in the code.
+
+- **Pieces** are the globe's areas (`map::Globe::areas`): China, Manchuria and the Soviet Far East by provinces, cut where fronts ran, with the names of their time; a colony is one piece. Slivers under 130,000 people go with their neighbour. Who held what on the first day comes from the globe.
+- **Once a week** (`Campaign::farWar`): men called up and raised; what is free of an army, when it has held down the land it took (`hold`, men to a thousand people) and watched a neighbour it is alarmed at; with that at most two attacks at a time.
+- **An attack** goes where most is to be had for the least: beside land that is held, or over the sea to a coast within 3,000 km, if the sea there is his (`rules`: a fleet far from its harbours counts a third). What arrives of it falls with every piece on the way, little by railway and river, much without, and with the rains. A staff may be wrong about the odds by a fifth: so attacks fail.
+- **The defence**: whoever can march there stands along the whole front, more where more people live, and comes together where the attack is, week by week. Cut off on all sides, two fifths are left.
+- Halfway through its town falls; then the whole piece, or the town is lost again; a town that nobody gets beyond is given up after ten months. A staff that was beaten back does not try the same again for two hundred days.
+- **Partisans** (`bands`) strike all along the railways when there are two of them to a thousand people behind the front and that front has stood still for half a year.
+- A country that lies under the enemy at home and whose government sits with an ally fights on beside that ally with what it has out there: the Indies.
+- What was asked for and given at a table (`question` in `pieces.tsv`: bases in Indochina, the north of China) shows on the globe as well, and an army may go on from there.
+- **Oil** (`store`, `stop`): from the act that stops its oil on, a power lives on what is in store, `petrol:JP-520` in the tables of acts, until it holds wells (`oil`).
+- The governments see it: strength, losses, land lost and whether the capital had to move (`Campaign::view`), by what the men are worth (`worth`), with those who can be called up. So peace talks, loans, embargoes and the rest follow from the front and from no date.
+- The diary has each town, and once a month a line on how it stands; the page of a country has "The war"; the globe's stripes move (`Campaign::farTaken`, `Globe::taken`). Crimes stand in the record (`data/world/facts.tsv`) and nowhere in these sums.
+- Saved as part 30, by the names of pieces and countries: later tables may have more of both.
+- To try it: `out/test_powers afield 1936-01-01 234 1` (the war in China alone, from July 1937, by weeks and with a seed), `out/test_powers diary 1936-01-01 1000 1 @bridge` (governments alone, and every month why an act does not come yet), `out/test_powers papers 1939-09-01 France 5` (what lies on a desk). `WW2_AFIELD=26`: so many weeks laid ahead on the first day, for pictures (`tools/dev/afield-test.txt`).
+
 ## On the screen
 
 Diplomacy lists them under "Beyond Europe": the great ones, and whoever is at war or allied with the country one looks at; the rest unfold. The earth turns to the one that is chosen, and all of it wears the colours of its bonds. On the globe a click on a land leads there. Script: `tools/dev/powers-test.txt`.
 
 ## What is still wrong
 
-- No army beyond the chart grows, moves or loses anything; the war in China stands still.
-- When acts come is not fitted: only a few have been given a day before which they cannot be.
-- Nobody can declare war on one of them from his page.
+- Fleets beyond the chart do not fight; they only count for landings. A landing on Japan is therefore never tried.
+- Nobody retreats before a siege, burns a town or opens a dyke in this; the record tells what was done.
+- Chinese against Chinese (the southern Anhwei incident of 1941) is told by the record alone.
 - Ships of Australia and New Zealand fight for Britain whatever their countries do.
-
+- When acts come has been set by reading a few worlds, not by a hundred.

@@ -256,6 +256,9 @@ MOSCOW_GROUNDS = [
  ('Red Square', 'square', *IN(118, 296), 149.5, 0, 330, 84), ("Saint Basil's descent", 'square', *IN(330, 90), 122, 0, 200, 70), ('Manezhnaya Square', 'square', *IN(-290, 330), 62, 0, 230, 110),
  ('Kremlin, Cathedral Square', 'square', *IN(8, -118), 14, 0, 90, 80), ('Kremlin, Ivanovskaya Square', 'square', *IN(110, -20), 150, 0, 170, 110), ('Kremlin, Senate Square', 'square', *IN(-62, 60), 60, 0, 130, 60), ('Kremlin, gardens on the slope', 'lawn', *IN(60, -210), 27, 0, 300, 55), ('Kremlin, Taynitsky Garden', 'grove', *IN(235, -95), 24, 0, 220, 110),
  ('Kremlin, by the palace', 'square', *IN(-130, -130), 60, 0, 190, 110), ('Alexander Garden, north', 'grove', *IN(-232, 200), 88, 0, 260, 44), ('Alexander Garden, south', 'grove', *IN(-272, -150), 86, 0, 260, 40), ('Kremlin, by the river', 'lawn', *IN(-20, -345), 38, 0, 260, 34),
+ ('Kremlin, by the Armoury', 'lawn', *IN(-150, -352), 45, 0, 240, 120), ('Kremlin, palace court', 'square', *IN(-165, -190), 60, 0, 170, 120), ('Kremlin, inside the Spasskaya', 'square', *IN(178, 88), 122, 0, 150, 90), ('Kremlin, under the wall, east', 'lawn', *IN(210, -155), 22, 0, 280, 56), ('Kremlin, by the river, east', 'lawn', *IN(200, -222), 24, 0, 330, 44),
+ ('Red Square, by the Spasskaya', 'square', *IN(238, 178), 149.5, 0, 130, 96), ('Borovitskaya Square', 'square', *IN(-292, -405), 60, 0, 130, 100), ('Kremlin, by Ivan the Great', 'square', *IN(98, -105), 14, 0, 110, 120), ('Kremlin, before the Arsenal', 'square', *IN(-150, 20), 75, 0, 150, 90), ('Kremlin, south-east', 'lawn', *IN(265, -20), 122, 0, 190, 70), ('Kremlin, by the river, west', 'lawn', *IN(-125, -430), 50, 0, 150, 40), ('Alexander Garden, middle', 'square', *IN(-260, 20), 86, 0, 90, 60),
+ ('Kremlin, behind the Senate', 'square', *IN(40, 232), 149.5, 0, 250, 40), ('Red Square, by the stands', 'square', *IN(166, 208), 149.5, 0, 130, 60), ('Kremlin, by the cathedrals', 'square', *IN(-60, -130), 60, 0, 120, 70), ('Kremlin, between Armoury and wall', 'square', *IN(-222, -240), 62, 0, 120, 50),
 ]
 R_ = lambda x, y: at((12.4830, 41.8955), x, y)                            # Wikidata's places, in metres of the map from the Victor Emmanuel monument
 ROME = [
@@ -285,7 +288,7 @@ ROME = [
  ('Palatine, vaults over the Circus', 'Palatine_1', *R_(223, -880), 218, 0, 242, 62, 35, 'general knowledge'),
  ('Capitol', 'Capitol_1', *R_(-48, -217), 300, 0, 99, 98, 53, 'Q34925'),
  ('Santa Maria in Aracoeli', 'Aracoeli_1', *R_(20, -166), 292, 0, 45, 106, 28, 'Q318660'),
- ('Trinità dei Monti and the Spanish Steps', 'TrinitaDeiMonti_1', *R_(136, 1135), 245, 0, 44, 136, 40, 'Q1229008'),
+ ('Trinità dei Monti and the Spanish Steps', 'TrinitaDeiMonti_1', *R_(136, 1135), 245, 0, 44, 58, 40, 'Q1229008'),
  ('Trevi Fountain', 'Trevi_1', *R_(82, 596), 190, 0, 51, 38, 26, 'Q185382'),
  ('Palazzo Farnese', 'PalazzoFarnese_1', *R_(-1018, 12), 40, 0, 60, 66, 32, 'Q848386'),
  ('Palazzo Venezia', 'PalazzoVenezia_1', *R_(-117, 90), 75, 0, 86, 74, 38, 'Q1123879'),
@@ -307,11 +310,296 @@ ROME_BRIDGES = [
 ROME_GROUNDS = [
  ("Before St Peter's", 'square', *R_(-2168, 968), 84.7, 0, 130, 90), ("St Peter's Square, middle", 'square', *R_(-2065, 951), 84.7, 0, 180, 130), ('Circus Maximus', 'lawn', *R_(92, -1062), -43, 0, 560, 120), ('Forum Romanum, ground', 'gravel', *R_(268, -445), -41, 0, 330, 100), ('Palatine', 'grove', *R_(300, -760), -43, 0, 300, 190),
  ('Forum of Trajan', 'gravel', *R_(140, -40), -35, 0, 120, 70), ('Piazza Venezia', 'square', *R_(-32, 82), 100, 0, 110, 84), ('Piazza Navona', 'square', *R_(-790, 440), 84, 0, 240, 52), ('Colosseum, round about', 'square', *R_(700, -648), -25, 0, 230, 196), ('Baths of Caracalla, garden', 'lawn', *R_(653, -1761), 45, 0, 330, 320),
- ('Capitol, slope', 'grove', *R_(-40, -300), 30, 0, 110, 60), ('Vatican gardens', 'grove', *R_(-2610, 1090), -5, 0, 260, 420), ('Piazza dei Cinquecento', 'square', *R_(1540, 655), 44, 0, 180, 110),
+ ('Spanish Steps, ground', 'square', *R_(84, 1116), 20, 0, 70, 46), ('Capitol, slope', 'grove', *R_(-40, -300), 30, 0, 110, 60), ('Vatican gardens', 'grove', *R_(-2610, 1090), -5, 0, 260, 420), ('Piazza dei Cinquecento', 'square', *R_(1540, 655), 44, 0, 180, 110),
 ]
-CITIES = [PARIS, LONDON, BERLIN]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS]
+VIENNA = [
+ ("St Stephen's Cathedral, Vienna", 'Stephansdom_1', 16.373256, 48.208427, 297, 0, 74, 108, 136, 'Q5943'),
+ ('Hofburg, new castle', 'NeueBurg_1', 16.365993, 48.204990, '225m', 0, 194, 80, 31, 'Q46242'),
+ ('Hofburg', 'Hofburg_1', 16.365643, 48.207498, '307.6m', 0, 182, 120, 54, 'Q46242'),
+ ('Parliament, Vienna', 'ParliamentVienna_1', 16.3587, 48.20805, 105, 0, 142, 124, 26, 'Q702121'),
+ ('City hall, Vienna', 'CityHallVienna_1', 16.3574, 48.2108, 105, 0, 154, 132, 102, 'Q686468'),
+ ('Burgtheater', 'Burgtheater_1', 16.361389, 48.210278, 285, 0, 138, 96, 35, 'Q308720'),
+ ('Vienna State Opera', 'OperaVienna_1', 16.369167, 48.203333, 199, 0, 106, 90, 39, 'Q209937'),
+ ('Karlskirche', 'Karlskirche_1', 16.3719, 48.1983, 340, 0, 68, 62, 72, 'none: general knowledge'),
+ ('Upper Belvedere', 'Belvedere_1', 16.3809, 48.1915, 190, 0, 136, 28, 30, 'Q211818, there the middle of the garden'),
+ ('Votive Church', 'Votivkirche_1', 16.3591, 48.21545, 150, 0, 56, 88, 99, 'Q254476'),
+ ('Giant wheel, Prater', 'Riesenrad_1', 16.395919, 48.216831, 90, 40, 67, 22, 67, 'Q697578'),
+ ('Museum of the History of Art', 'MuseumVienna_1', 16.3616, 48.203881, 318, 0, 171, 80, 65, 'Q95569'),
+ ('Museum of Natural History', 'MuseumVienna_1', 16.359931, 48.205131, 138, 0, 171, 80, 65, 'Q688704'),
+ ('University of Vienna', 'UniversityVienna_1', 16.359722, 48.213056, 105, 0, 163, 140, 30, 'Q165980'),
+ ('Karl-Marx-Hof', 'KarlMarxHof_1', 16.363719, 48.249450, 70, 0, 302, 18, 39, 'Q513211'),
+ ('Westbahnhof, Vienna', 'WestbahnhofVienna_1', 16.337778, 48.196667, 85, 0, 76, 148, 36, 'Q698145; the old station of 1858'),
+ ('Schönbrunn Palace', 'Schoenbrunn_1', 16.3129, 48.18563, 27, 0, 186, 186, 24, 'Q131330'),
+ ('Gloriette', 'Gloriette_1', 16.3087, 48.1782, 27, 30, 99, 20, 25, 'none: general knowledge'),
+ ('Peterskirche, Vienna', 'Peterskirche_1', 16.37, 48.209444, 110, 0, 29, 40, 52, 'Q693884; the way it looks is a guess'),
+]
+VIENNA_BRIDGES = [('Reichsbrücke', 'Reichsbruecke_1', 16.407531, 48.227058, 862, 1, 'Q684821; the one of 1937')]
+VIENNA_GROUNDS = [
+ ('Heldenplatz', 'square', 16.3640, 48.2064, 37, 0, 190, 150), ('Maria-Theresien-Platz', 'lawn', 16.3608, 48.2045, 45, 0, 170, 90), ('Volksgarten', 'grove', 16.3614, 48.2083, 75, 0, 230, 130), ('Rathauspark', 'grove', 16.3594, 48.2106, 75, 0, 300, 120), ('Burggarten', 'grove', 16.3662, 48.2042, 45, 0, 200, 110), ('Stephansplatz', 'square', 16.3727, 48.2086, 27, 0, 120, 90),
+ ('Schönbrunn, parterre', 'lawn', 16.3113, 48.1828, -23, 0, 200, 470), ('Schönbrunn, by the palace', 'lawn', 16.3134, 48.1848, -23, 0, 620, 150),
+ ('Heldenplatz, to the Ring', 'lawn', 16.362733, 48.205488, -51, 0, 330, 110),
+ ('Schönbrunn, gardens west', 'grove', 16.3076, 48.1836, -23, 0, 330, 330), ('Schönbrunn, gardens east', 'grove', 16.3146, 48.1809, -23, 0, 330, 330), ('Belvedere garden', 'lawn', 16.3802, 48.1942, 80, 0, 480, 110), ('Karlsplatz', 'grove', 16.3713, 48.1997, 15, 0, 170, 110), ('Sigmund-Freud-Platz', 'lawn', 16.3603, 48.2148, 30, 0, 130, 80),
+]
+PRAGUE = [
+ ('St Vitus Cathedral', 'StVitus_1', 14.400556, 50.090833, 258, 0, 64, 126, 97, 'Q5949'),
+ ('Prague Castle', 'PragueCastle_1', 14.400859, 50.090783, 168, 0, 382, 118, 41, 'Q193369'),
+ ('Church of Our Lady before Týn', 'TynChurch_1', 14.4227, 50.08771, 262, 0, 32, 54, 80, 'Q1453427'),
+ ('Old Town Hall, Prague', 'TownHallPrague_1', 14.420607, 50.087108, 82, 0, 64, 60, 69, 'Q2332231; with the wing that burnt in May 1945'),
+ ('Powder Tower, Prague', 'PowderTower_1', 14.427778, 50.087222, 280, 0, 13, 13, 65, 'Q1488700'),
+ ('Old Town bridge tower', 'BridgeTowerOld_1', 14.414973, 50.085996, '-15m', 0, 12, 12, 48, 'none: the end of the bridge on the map'),
+ ('Lesser Town bridge towers', 'BridgeTowerLesser_1', 14.408588, 50.086889, '-105m', 0, 26, 11, 47, 'none: the end of the bridge on the map'),
+ ('National Theatre, Prague', 'NationalTheatrePrague_1', 14.413611, 50.081111, 10, 0, 46, 122, 40, 'Q732697'),
+ ('National Museum, Prague', 'NationalMuseumPrague_1', 14.430417, 50.079843, '213.5m', 0, 108, 92, 70, 'Q188112'),
+ ('St Nicholas, Lesser Town', 'StNicholasLesser_1', 14.403611, 50.087778, 268, 0, 38, 72, 79, 'Q2420392'),
+ ('St Nicholas, Old Town', 'StNicholasOld_1', 14.4197, 50.0879, 172, 0, 42, 29, 47, 'none: general knowledge'),
+ ('Wilson station, Prague', 'WilsonStation_1', 14.435833, 50.083056, '238.9m', 0, 232, 104, 44, 'Q751174'),
+ ('Petřín tower', 'PetrinTower_1', 14.39505, 50.083544, 90, 20, 18, 18, 59, 'Q12256'),
+ ('St Peter and St Paul, Vyšehrad', 'Vysehrad_1', 14.417644, 50.064427, 270, 25, 30, 54, 58, 'Q616334'),
+ ('Strahov Monastery', 'Strahov_1', 14.389282, 50.085963, 260, 0, 113, 88, 50, 'Q969482'),
+ ('Municipal House', 'MunicipalHouse_1', 14.42824, 50.08762, 235, 0, 75, 78, 50, 'Q2334312'),
+ ('Rudolfinum', 'Rudolfinum_1', 14.4156, 50.09, 160, 0, 87, 75, 25, 'Q1130137'),
+]
+PRAGUE_BRIDGES = [('Charles Bridge', 'CharlesBridge_1', 14.411385, 50.086484, 316, 10, 'Q204871')]
+PRAGUE_GROUNDS = [
+ ('Wenceslas Square', 'square', 14.426655, 50.081877, -52.7, 0, 640, 56),
+ ('Old Town Square', 'square', 14.4215, 50.0876, 8, 0, 110, 90), ('Castle, courts', 'square', 14.4000, 50.0905, 12, 0, 330, 110), ('Hradčanské náměstí', 'square', 14.3967, 50.0895, 15, 0, 150, 70), ('Petřín hill', 'grove', 14.3965, 50.0830, 85, 0, 620, 420), ('Letná', 'grove', 14.4150, 50.0955, -5, 0, 900, 180), ('Castle, south gardens', 'grove', 14.4010, 50.0898, 12, 0, 380, 44), ('Stag Moat', 'grove', 14.4000, 50.0924, 18, 0, 560, 80), ('Park before Wilson station', 'grove', 14.4340, 50.0837, 59, 0, 330, 80),
+]
+BUDAPEST = [
+ ('Hungarian Parliament', 'ParliamentBudapest_1', 19.045556, 47.506944, '268m', 0, 268, 100, 96, 'Q11819'),
+ ('Buda Castle', 'BudaCastle_1', 19.039722, 47.496111, '116m', 0, 306, 100, 61, 'Q46313'),
+ ('Matthias Church', 'MatthiasChurch_1', 19.034167, 47.501944, 240, 0, 34, 60, 78, 'Q493133'),
+ ("Fisherman's Bastion", 'FishermansBastion_1', 19.0349, 47.5023, 60, 0, 121, 42, 26, 'Q493117'),
+ ("St Stephen's, Budapest", 'StStephenBudapest_1', 19.053889, 47.500833, 262, 0, 57, 106, 96, 'Q338665'),
+ ("Heroes' Square", 'HeroesSquare_1', 19.078291, 47.515145, '313m', 0, 108, 54, 36, 'Q299973'),
+ ('Museum of Fine Arts, Budapest', 'HeroesMuseum_1', 19.076480, 47.515514, '43m', 0, 113, 90, 26, "none: beside Heroes' Square"),
+ ('Hall of Arts, Budapest', 'HeroesMuseum_1', 19.078951, 47.513879, '223m', 0, 113, 90, 26, "none: beside Heroes' Square"),
+ ('East station, Budapest', 'KeletiStation_1', 19.083611, 47.500556, 262, 0, 90, 212, 43, 'Q841167'),
+ ('West station, Budapest', 'NyugatiStation_1', 19.056881, 47.510460, '309.6m', 0, 74, 150, 32, 'Q522868'),
+ ('Great Synagogue, Budapest', 'SynagogueBudapest_1', 19.0607, 47.4959, 290, 0, 29, 78, 41, 'Q754397; the way it looks is a guess'),
+ ('Great Market Hall', 'MarketHallBudapest_1', 19.0588, 47.48669, '217.6m', 0, 62, 156, 41, 'Q195344'),
+ ('Citadella', 'Citadella_1', 19.04639, 47.48694, '-35m', 0, 222, 54, 14, 'Q206170'),
+ ('Hungarian State Opera', 'OperaBudapest_1', 19.05833, 47.50278, '43m', 0, 47, 103, 29, 'Q36833'),
+]
+BUDAPEST_BRIDGES = [
+ ('Széchenyi Chain Bridge', 'ChainBridge_1', 19.043711, 47.498984, 355, 1, 'Q465534'), ('Elisabeth Bridge', 'ElisabethBridge_1', 19.049040, 47.490851, 231, 1, '; the one of 1903'), ('Franz Joseph Bridge', 'LibertyBridge_1', 19.054949, 47.485793, 291, 3, '; since 1946 Liberty Bridge'),
+ ('Margaret Bridge, west', 'MargaretBridgeWest_1', 19.042173, 47.514754, 255, 3, 'Q916120'), ('Margaret Bridge, east', 'MargaretBridgeEast_1', 19.045259, 47.514135, 201, 3, 'Q916120'),
+]
+BUDAPEST_GROUNDS = [
+ ('Kossuth Square', 'square', 19.0470, 47.5071, 88, 0, 260, 90), ("Heroes' Square, ground", 'square', 19.0776, 47.5149, 43, 0, 190, 150), ('City Park', 'grove', 19.0830, 47.5175, 43, 0, 700, 800), ('Gellért Hill', 'grove', 19.0455, 47.4880, -55, 0, 620, 420), ('Castle, gardens to the river', 'grove', 19.0413, 47.4970, -62, 0, 420, 70), ('Castle, west slope', 'grove', 19.0372, 47.4958, -62, 0, 420, 80), ('Trinity Square', 'square', 19.0341, 47.5022, 30, 0, 90, 60), ('Szabadság tér', 'lawn', 19.0502, 47.5040, 88, 0, 210, 130), ('Margaret Island', 'grove', 19.0475, 47.5250, 62, 0, 1900, 330),
+]
+def to(lon, lat, way, d): t = math.radians(way); return lon + d * math.sin(t) / (111320 * math.cos(math.radians(lat))), lat + d * math.cos(t) / 111200       # d metres on in a compass direction
+WARSAW = [
+ ("St John's Cathedral, Warsaw", 'StJohnWarsaw_1', 21.013611, 52.248889, 232, 0, 33, 63, 42, 'Q648754'),
+ ('Holy Cross Church, Warsaw', 'HolyCrossWarsaw_1', 21.016667, 52.238611, 72, 0, 31, 74, 54, 'Q1440735'),
+ ("St Anne's, Warsaw", 'StAnneWarsaw_1', 21.014218, 52.246189, 262, 0, 24, 62, 28, 'Q1798910'),
+ ('Church of the Saviour, Warsaw', 'SaviourWarsaw_1', 21.0179, 52.2200, 262, 0, 40, 58, 87, 'none: general knowledge'),
+ ("St Florian's, Warsaw", 'StFlorianWarsaw_1', 21.0321, 52.2512, 232, 0, 31, 63, 75, 'none: general knowledge'),
+ ('Saxon Palace', 'SaxonPalace_1', 21.011389, 52.241111, 72, 0, 158, 48, 22, 'Q1393493'),
+ ('Grand Theatre, Warsaw', 'GrandTheatreWarsaw_1', 21.011, 52.243, 165, 0, 202, 78, 36, 'Q376169'),
+ ("Sigismund's Column", 'SigismundsColumn_1', 21.013389, 52.24725, 165, 12, 10, 10, 23, 'Q958585'),
+ ("Viceroy's Palace, Warsaw", 'NamiestnikowskiPalace_1', 21.015833, 52.242778, 252, 0, 72, 72, 22, 'Q608932'),
+ ('Krasiński Palace', 'KrasinskiPalace_1', 21.003889, 52.249167, 75, 0, 80, 26, 25, 'Q1760658'),
+ ('Wilanów Palace', 'WilanowPalace_1', 21.090278, 52.165278, 262, 0, 86, 98, 31, 'Q47473'),
+ ('Łazienki Palace', 'Lazienki_1', 21.03582, 52.21512, 165, 0, 68, 32, 17, 'Q345276'),
+ ('New main station, Warsaw', 'MainStationWarsaw_1', 21.0060, 52.2293, 162, 0, 180, 64, 21, 'none: general knowledge'),
+ ("St Alexander's, Warsaw", 'StAlexanderWarsaw_1', 21.0227, 52.2293, 345, 0, 36, 46, 47, 'none: general knowledge'),
+ ('Evangelical Church, Warsaw', 'EvangelicalWarsaw_1', 21.0108, 52.2393, 345, 0, 46, 46, 58, 'none: general knowledge'),
+ ('Telephone building, Warsaw', 'TelephoneWarsaw_1', 21.0042, 52.2362, 72, 0, 26, 22, 51, 'none: general knowledge'),
+ ('St Mary Magdalene, Praga', 'MaryMagdalenePraga_1', 21.0343, 52.2554, 255, 0, 27, 40, 38, 'none: general knowledge'),
+ ('Polytechnic, Warsaw', 'PolytechnicWarsaw_1', 21.010556, 52.220278, 100, 0, 94, 86, 26, 'Q1718656'),
+ ('National Museum, Warsaw', 'MuseumWarsaw_1', 21.0249, 52.2317, 162, 0, 151, 71, 17, 'none: general knowledge'),
+ ('Citadel, southern gate', 'CitadelGateWarsaw_1', 21.0, 52.2632, 200, 0, 48, 13, 13, 'Q206212'),
+]
+WARSAW_BRIDGES = []
+WARSAW_GROUNDS = [
+ ('Piłsudski Square', 'square', 21.0124, 52.2414, 90, 0, 150, 120), ('Saxon Garden', 'grove', 21.0085, 52.2408, 0, 0, 380, 270), ('Castle Square', 'square', 21.0135, 52.2473, 60, 0, 90, 70), ('Theatre Square', 'square', 21.0113, 52.2437, 0, 0, 160, 60), ('Łazienki Park', 'grove', 21.0340, 52.2145, 75, 0, 1100, 640), ('Krasiński Garden', 'grove', 21.0015, 52.2488, 0, 0, 270, 240), ('Wilanów, garden', 'grove', 21.0925, 52.1660, 80, 0, 420, 230), ('Citadel, slopes', 'lawn', 21.0010, 52.2650, 30, 0, 620, 460),
+]
+LENINGRAD = [
+ ('Winter Palace', 'WinterPalace_1', 30.314491, 59.940479, '43.4m', 0, 212, 154, 38, 'Q182147'),
+ ('General Staff', 'GeneralStaff_1', 30.316794, 59.938394, '223.4m', 0, 396, 124, 38, 'Q2622043'),
+ ('Alexander Column', 'AlexanderColumn_1', 30.315833, 59.939167, '43.4m', 25, 10, 10, 48, 'Q907366'),
+ ('Admiralty', 'Admiralty_1', 30.307811, 59.937962, '45m', 0, 408, 170, 73, 'Q359185'),
+ ("St Isaac's Cathedral", 'StIsaac_1', 30.30595, 59.934047, 155, 0, 107, 103, 102, 'Q215423'),
+ ('Kazan Cathedral, Leningrad', 'KazanCathedral_1', 30.324594, 59.934228, '175m', 0, 121, 106, 72, 'Q404571'),
+ ('Saviour on the Blood', 'SaviourOnBlood_1', 30.328611, 59.94, '272m', 0, 30, 56, 77, 'Q215208'),
+ ('Peter and Paul Cathedral', 'PeterPaulCathedral_1', 30.316667, 59.950278, 258, 0, 30, 66, 123, 'Q736587'),
+ ('Peter and Paul Fortress', 'PeterPaulFortress_1', 30.316667, 59.95, '28m', 0, 690, 322, 15, 'Q38646'),
+ ('Smolny', 'Smolny_1', 30.395, 59.948611, 255, 0, 184, 122, 81, 'Q2330130'),
+ ('Old Exchange and rostral columns', 'ExchangeLeningrad_1', 30.30452, 59.943556, 75, 0, 113, 126, 32, 'Q2367636'),
+ ('Mosque, Leningrad', 'MosqueLeningrad_1', 30.3239, 59.9551, 165, 0, 34, 43, 49, 'none: general knowledge'),
+ ('Trinity Cathedral, Leningrad', 'TrinityCathedral_1', 30.306, 59.9165, 270, 0, 72, 82, 80, 'Q762242'),
+ ('Naval Cathedral', 'NavalCathedral_1', 30.3000, 59.9223, 262, 0, 46, 46, 51, 'none: general knowledge'),
+ ('Kunstkamera', 'Kunstkamera_1', 30.304444, 59.941667, '45m', 0, 98, 22, 46, 'Q1277585'),
+ ("St Michael's Castle", 'StMichaelsCastle_1', 30.337639, 59.940417, 178, 0, 92, 95, 60, 'Q2000542'),
+ ('Narva Gate', 'NarvaGate_1', 30.273823, 59.900842, 30, 40, 29, 14, 30, 'Q867321'),
+ ('Pushkin Theatre, Leningrad', 'Alexandrinsky_1', 30.336314, 59.931775, '175m', 0, 77, 91, 31, 'Q1186567'),
+ ('Moscow station, Leningrad', 'MoscowStation_1', 30.362917, 59.927792, '199m', 0, 112, 192, 38, 'Q139318'),
+ ('Mariinsky Theatre', 'Mariinsky_1', 30.296111, 59.925556, 250, 0, 88, 64, 28, 'Q207028'),
+]
+LENINGRAD_BRIDGES = [('Palace Bridge', 'PalaceBridge_1', 30.308297, 59.941064, 420, 5, 'Q148970'), ('Trinity Bridge', 'TrinityBridge_1', 30.327683, 59.948642, 565, 9, 'Q2060757'), ('Lieutenant Schmidt Bridge', 'SchmidtBridge_1', 30.289505, 59.935054, 334, 7, 'Q649396')]
+LENINGRAD_GROUNDS = [
+ ('Palace Square', 'square', 30.3160, 59.9390, 43, 0, 290, 150), ('Admiralty Garden', 'grove', 30.3090, 59.9361, 45, 0, 430, 90), ('Field of Mars', 'lawn', 30.3318, 59.9436, 175, 0, 260, 330), ('Summer Garden', 'grove', 30.3357, 59.9448, 100, 0, 480, 200), ("St Isaac's Square", 'square', 30.3085, 59.9318, 105, 0, 200, 110), ("St Isaac's, garden", 'grove', 30.3038, 59.9355, 45, 0, 140, 130), ('Fortress, ground', 'gravel', 30.3145, 59.9500, 28, 0, 420, 150), ('Point of the island', 'square', 30.3062, 59.9440, 90, 0, 150, 60), ('Kazan Square', 'lawn', 30.3246, 59.9348, 175, 0, 80, 40), ('Michael Garden', 'grove', 30.3315, 59.9405, 5, 0, 330, 220),
+]
+COLOGNE = [
+ ('Cologne Cathedral', 'CologneCathedral_1', 6.958333, 50.941389, '259m', 0, 90, 148, 157, 'Q4176'),
+ ('Great St Martin', 'GreatStMartin_1', 6.961839, 50.938492, '259m', 0, 46, 72, 75, 'Q564520'),
+ ('Cologne main station', 'CologneStation_1', 6.960685, 50.941742, '-28m', 0, 253, 112, 40, 'Q1954'),
+ ('Town hall, Cologne', 'TownHallCologne_1', 6.9593, 50.938, 262, 0, 50, 26, 61, 'Q323556'),
+ ('St Gereon', 'StGereon_1', 6.9458, 50.9431, 268, 0, 25, 54, 48, 'none: general knowledge'),
+ ('St Maria im Kapitol', 'StMariaKapitol_1', 6.958611, 50.934639, 268, 0, 46, 84, 28, 'Q598352'),
+ ('Holy Apostles, Cologne', 'StApostelnCologne_1', 6.9374, 50.9366, 268, 0, 42, 78, 67, 'none: general knowledge'),
+ ('St Kunibert', 'StKunibertCologne_1', 6.9622, 50.9468, 262, 0, 32, 70, 60, 'none: general knowledge'),
+ ('Fair tower, Deutz', 'FairTowerCologne_1', 6.9762, 50.9465, 255, 0, 212, 100, 80, 'none: general knowledge'),
+ ('Hansa tower', 'HansaTower_1', 6.9480, 50.9462, 45, 0, 84, 62, 65, 'none: general knowledge'),
+]
+COLOGNE_BRIDGES = [('Hohenzollern Bridge', 'HohenzollernBridge_1', 6.965772, 50.941382, 243, 3, 'Q696762', 29), ('Suspension bridge, Deutz', 'DeutzBridge_1', 6.965666, 50.936318, 448, 1, 'Q316976')]
+COLOGNE_GROUNDS = [('Cathedral square', 'square', 6.9572, 50.9412, -11, 0, 190, 130), ('Rhine gardens', 'lawn', 6.9632, 50.9385, 78, 0, 330, 34), ('Fair grounds, Rhine park', 'grove', 6.9735, 50.9475, 75, 0, 600, 130)]
+MADRID = [
+ ('Royal Palace, Madrid', 'RoyalPalaceMadrid_1', *to(-3.714312, 40.417955, 178, 46), 178, 0, 146, 232, 52, 'Q171517'),
+ ('Palace of Communications, Madrid', 'CibelesPalace_1', -3.6915, 40.4189, 300, 0, 134, 92, 70, 'Q1849031'),
+ ('Puerta de Alcalá', 'PuertaDeAlcala_1', -3.688727, 40.420024, 262, 40, 53, 13, 22, 'Q1140634'),
+ ('Prado', 'Prado_1', -3.692222, 40.413889, '241.7m', 0, 198, 56, 26, 'Q160112'),
+ ('Telefónica', 'Telefonica_1', -3.701903, 40.420389, 195, 0, 53, 45, 89, 'Q2092717'),
+ ('Plaza Mayor, Madrid', 'PlazaMayor_1', -3.707381, 40.415456, 172, 0, 154, 118, 41, 'Q1123493'),
+ ('Atocha station', 'AtochaStation_1', -3.6908, 40.4068, 330, 0, 80, 160, 28, 'Q23093'),
+ ('San Francisco el Grande', 'SanFrancisco_1', -3.714391, 40.410478, 60, 0, 57, 62, 60, 'Q2473884'),
+ ('Las Ventas', 'LasVentas_1', -3.663278, 40.432083, 235, 0, 112, 118, 31, 'Q756621'),
+ ('Metropolis building', 'Metropolis_1', -3.697467, 40.418778, 265, 0, 44, 45, 54, 'Q465250'),
+ ('Casa de Correos', 'CasaDeCorreos_1', -3.7035, 40.4166, 8, 0, 60, 62, 35, 'none: general knowledge'),
+ ('Bank of Spain', 'BankOfSpain_1', -3.6948, 40.4184, 85, 0, 113, 83, 25, 'none: general knowledge'),
+ ('Teatro Real', 'TeatroReal_1', -3.71037, 40.41824, 265, 0, 68, 102, 33, 'Q211250'),
+]
+MADRID_BRIDGES = []
+MADRID_GROUNDS = [
+ ('Retiro', 'grove', -3.6830, 40.4150, 75, 0, 1250, 850), ('Plaza de Oriente', 'lawn', -3.7123, 40.4183, 80, 0, 190, 110), ('Campo del Moro', 'grove', -3.7186, 40.4180, 80, 0, 520, 330), ('Plaza de la Armería', 'square', -3.7143, 40.4166, 0, 0, 110, 90), ('Botanical garden, Madrid', 'grove', -3.6910, 40.4112, 72, 0, 300, 170), ('Plaza de Cibeles', 'square', -3.6931, 40.4194, 0, 0, 90, 80), ('Puerta del Sol', 'square', -3.7036, 40.4170, 0, 0, 130, 50), ('Paseo del Prado', 'grove', -3.6935, 40.4155, 62, 0, 700, 40),
+]
+BARCELONA = [
+ ('Barcelona Cathedral', 'BarcelonaCathedral_1', 2.176389, 41.383889, '211.5m', 0, 62, 94, 80, 'Q17155'),
+ ('Santa Maria del Mar', 'SantaMariaDelMar_1', 2.181944, 41.383611, 235, 0, 36, 86, 39, 'Q908802'),
+ ('Arc de Triomf, Barcelona', 'ArcDeTriomf_1', 2.180556, 41.391111, 320, 40, 30, 14, 30, 'Q631075'),
+ ('Palau Nacional', 'PalauNacional_1', 2.153306, 41.368333, 25, 0, 183, 134, 66, 'Q2341107'),
+ ('Columbus Monument, Barcelona', 'ColumbusBarcelona_1', 2.177761, 41.375803, 150, 30, 20, 20, 60, 'Q2288815'),
+ ('Sagrada Família, as far as it stood', 'SagradaFamilia_1', *to(2.17433, 41.40369, 45, 36), '121.5m', 0, 100, 70, 107, 'Q48435'),
+ ('Casa Milà', 'CasaMila_1', 2.161667, 41.395278, '211.5m', 0, 60, 50, 34, 'Q207870'),
+ ('Cable tower Jaume I', 'CableTowerBarcelona_1', 2.180121, 41.372083, 130, 25, 17, 17, 107, 'Q2736529'),
+ ('Montjuïc Castle', 'Montjuic_1', 2.16617, 41.36342, 150, 0, 242, 142, 24, 'Q2500125'),
+ ('França station', 'FrancaStation_1', 2.186611, 41.384319, '233m', 0, 94, 208, 23, 'Q800449'),
+]
+BARCELONA_BRIDGES = []
+BARCELONA_GROUNDS = [
+ ('Ciutadella', 'grove', 2.1868, 41.3882, -58, 0, 620, 430), ('Plaça de Catalunya', 'square', 2.1701, 41.3870, 32, 0, 170, 150), ('Montjuïc', 'grove', 2.1600, 41.3655, 10, 0, 1300, 560), ('Avenue below the Palau Nacional', 'gravel', 2.1510, 41.3715, 55, 0, 480, 70), ("Cathedral's square, Barcelona", 'square', 2.1755, 41.3848, 32, 0, 120, 50), ('Sagrada Família, building ground', 'gravel', 2.1743, 41.4036, 32, 0, 110, 110),
+]
+ATHENS = [
+ ('Acropolis', 'Acropolis_1', 23.726464, 37.971725, 180, 0, 272, 116, 19, 'Q10288, the Parthenon'),
+ ('Temple of Hephaestus', 'Hephaisteion_1', 23.721392, 37.975617, 180, 25, 35, 17, 11, 'Q756824'),
+ ('Temple of Olympian Zeus', 'Olympieion_1', 23.733078, 37.969372, 180, 0, 112, 44, 19, 'Q1123019'),
+ ('Odeon of Herodes Atticus', 'OdeonHerodes_1', *to(23.724524, 37.970843, 200, 10), 200, 0, 93, 51, 28, 'Q1328165'),
+ ('Panathenaic Stadium', 'PanathenaicStadium_1', *to(23.741111, 37.968333, 128, 30), 308, 0, 92, 236, 19, 'Q208811'),
+ ('Academy of Athens', 'AcademyAthens_1', 23.734167, 37.98, '307.2m', 0, 70, 50, 23, 'Q414403'),
+ ('Old Royal Palace, Athens', 'RoyalPalaceAthens_1', 23.736944, 37.975278, 262, 0, 84, 84, 27, 'Q7084890'),
+ ('Zappeion', 'Zappeion_1', 23.736389, 37.971389, 188, 0, 98, 75, 17, 'Q147478'),
+ ('Metropolitan Cathedral of Athens', 'MetropolisAthens_1', 23.73, 37.975278, 265, 0, 28, 42, 37, 'Q981372'),
+ ("St George's on Lycabettus", 'Lycabettus_1', 23.7431, 37.9819, 250, 15, 28, 18, 9, 'none: general knowledge'),
+ ("Hadrian's Arch, Athens", 'HadriansArch_1', 23.732, 37.970167, 295, 25, 15, 5, 18, 'Q1567576'),
+]
+ATHENS_BRIDGES = []
+ATHENS_GROUNDS = [
+ ('National Garden', 'grove', 23.7382, 37.9735, 95, 0, 420, 330), ('Constitution Square', 'square', 23.7349, 37.9754, 95, 0, 110, 110), ('Acropolis, slopes', 'lawn', 23.7264, 37.9716, 9, 0, 420, 270), ('Philopappos', 'grove', 23.7212, 37.9680, 60, 0, 700, 420), ('Lycabettus', 'grove', 23.7440, 37.9825, 35, 0, 620, 420), ('Agora', 'gravel', 23.7227, 37.9752, 9, 0, 300, 230), ('Olympieion, ground', 'lawn', 23.7332, 37.9693, 9, 0, 230, 150), ('Zappeion, garden', 'grove', 23.7372, 37.9707, 9, 0, 330, 90),
+]
+WALL = [(28.9213, 40.9893), (28.9226, 40.9932), (28.9216, 41.0000), (28.9216, 41.0057), (28.9228, 41.0113), (28.9248, 41.0190), (28.9300, 41.0235), (28.9378, 41.0288), (28.9402, 41.0337), (28.9440, 41.0388)]          # the gates from the Marmara to the Golden Horn; general knowledge, they agree with the roads of the map
+def landwalls():
+    out = []; c = WALL[0]; o = project(*c); q = [(p[0] - o[0], p[1] - o[1]) for p in (project(*w) for w in WALL)]
+    for a, b in zip(q, q[1:]):
+        L = math.dist(a, b); n = round(L / 54.5); t = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 180
+        for k in range(n):
+            f = (k + .5) / n; x, y = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            if math.dist((x, y), q[1]) < 95: continue                   # there stands Yedikule
+            out.append((f'Land walls of Theodosius {len(out) + 1}', 'LandWall' + 'ABACBABCAB'[(len(out) * 7) % 10] + '_1', *at(c, x, y), f'{t:.1f}m', 0, 56, 50, 19, 'between the gates'))
+    return out
+ISTANBUL = [
+ ('Hagia Sophia', 'HagiaSophia_1', 28.98, 41.008333, 303, 0, 92, 92, 60, 'Q12506'),
+ ('Sultan Ahmed Mosque', 'SultanAhmed_1', *to(28.976825, 41.005385, 323, 27), 323, 0, 74, 124, 64, 'Q80541'),
+ ('Süleymaniye Mosque', 'Suleymaniye_1', *to(28.963889, 41.016111, 325, 25), 325, 0, 70, 115, 74, 'Q178643'),
+ ('New Mosque, Istanbul', 'YeniMosque_1', *to(28.972141, 41.016875, 318, 17), 318, 0, 48, 77, 52, 'Q911720'),
+ ('Fatih Mosque', 'FatihMosque_1', *to(28.949722, 41.019722, 325, 23), 325, 0, 64, 104, 58, 'Q756189'),
+ ('Beyazıt Mosque', 'BeyazitMosque_1', *to(28.9653, 41.0102, 325, 17), 325, 0, 73, 75, 48, 'none: general knowledge'),
+ ('Şehzade Mosque', 'SehzadeMosque_1', *to(28.957175, 41.013794, 325, 18), 325, 0, 50, 78, 55, 'Q644677'),
+ ('Dolmabahçe Mosque', 'BosporusMosque_1', 28.995289, 41.036728, 328, 0, 29, 27, 40, 'Q2086068'),
+ ('Ortaköy Mosque', 'BosporusMosque_1', 29.026809, 41.047331, 328, 0, 29, 27, 40, 'Q176380'),
+ ('Galata Tower', 'GalataTower_1', 28.974153, 41.025632, 180, 14, 19, 19, 63, 'Q91274'),
+ ('Beyazıt Tower', 'BeyazitTower_1', 28.9640, 41.0128, 180, 30, 14, 14, 85, 'none: general knowledge'),
+ ('Dolmabahçe Palace', 'Dolmabahce_1', 29.001667, 41.039444, 145, 0, 412, 60, 33, 'Q274141'),
+ ("Maiden's Tower", 'MaidensTower_1', 29.004167, 41.021111, 250, 0, 32, 22, 24, 'Q848397'),
+ ('Topkapı Palace', 'Topkapi_1', 28.984, 41.013, 205, 0, 182, 238, 42, 'Q170495'),
+ ('Aqueduct of Valens', 'ValensAqueduct_1', 28.95548, 41.01603, 215, 0, 600, 6, 22, 'Q952924'),
+ ('Yedikule', 'Yedikule_1', 28.9228, 40.9932, 262, 0, 130, 126, 22, 'none: general knowledge'),
+ ('Haydarpaşa station', 'Haydarpasa_1', 29.018602, 40.996138, 235, 0, 82, 80, 45, 'Q800973'),
+ ('Rumeli Hisarı', 'RumeliHisari_1', 29.056111, 41.084722, 100, 0, 160, 146, 30, 'Q90801'),
+ ('Grand Bazaar', 'GrandBazaar_1', 28.967933, 41.010581, 190, 0, 220, 150, 10, 'Q505954'),
+ ('Obelisk of Theodosius', 'ObeliskTheodosius_1', 28.975389, 41.006056, 130, 20, 6, 6, 26, 'Q763854'),
+] + landwalls()
+ISTANBUL_BRIDGES = [('Galata Bridge', 'GalataBridge_1', 28.973191, 41.020047, 471, 18, 'Q81523; the floating one of 1912')]
+ISTANBUL_GROUNDS = [
+ ('Hippodrome', 'lawn', 28.9757, 41.0060, 62, 0, 330, 70), ('Before Hagia Sophia', 'square', 28.9785, 41.0071, 60, 0, 170, 100), ('Gülhane, gardens of the palace', 'grove', 28.9808, 41.0135, 75, 0, 620, 170), ('Seraglio Point', 'grove', 28.9862, 41.0150, 110, 0, 460, 160), ('Beyazıt Square', 'square', 28.9645, 41.0108, 10, 0, 160, 110), ('Süleymaniye, court', 'square', 28.9642, 41.0159, 45, 0, 210, 140), ('Court of Fatih', 'square', 28.9499, 41.0194, 45, 0, 220, 200), ('Dolmabahçe, garden', 'grove', 29.0000, 41.0402, 45, 0, 420, 60),
+]
+CAIRO = [
+ ('Great Pyramid of Giza', 'PyramidKhufu_1', 31.13422, 29.97915, 180, 60, 230, 230, 139, 'Q37200'),
+ ('Pyramid of Khafre', 'PyramidKhafre_1', 31.130972, 29.976, 180, 60, 215, 215, 136, 'Q208358'),
+ ('Pyramid of Menkaure', 'PyramidMenkaure_1', 31.128333, 29.9725, 180, 50, 104, 104, 62, 'Q238623'),
+ ('Pyramids of the queens, Khufu', 'PyramidsQueens_1', 31.13605, 29.9786, 90, 20, 160, 48, 27, 'beside Q37200'),
+ ('Pyramids of the queens, Menkaure', 'PyramidsQueens_1', 31.1283, 29.97165, 180, 20, 160, 48, 27, 'beside Q238623'),
+ ('Great Sphinx of Giza', 'Sphinx_1', 31.13768, 29.97527, 90, 30, 44, 140, 16, 'Q130958'),
+ ('Cairo Citadel', 'CitadelCairo_1', 31.2614, 30.0294, 180, 0, 446, 316, 16, 'Q1988240'),
+ ('Mosque of Muhammad Ali', 'MuhammadAli_1', *to(31.259722, 30.028611, 316, 17), 316, 0, 50, 77, 82, 'Q652046'),
+ ('Sultan Hasan', 'SultanHasan_1', 31.2567, 30.0319, 316, 0, 65, 143, 81, 'Q1430119'),
+ ("Al-Rifa'i Mosque", 'RifaiMosque_1', 31.256737, 30.032838, 316, 0, 73, 97, 64, 'Q311441'),
+ ('Al-Azhar Mosque', 'AlAzhar_1', 31.262696, 30.045726, 316, 0, 85, 113, 50, 'Q312342'),
+ ('Al-Hakim Mosque', 'AlHakim_1', 31.263889, 30.054444, 316, 0, 123, 124, 44, 'Q775838'),
+ ('Mosque of Ibn Tulun', 'IbnTulun_1', 31.249528, 30.02875, 316, 0, 162, 182, 40, 'Q915413'),
+ ('Egyptian Museum', 'EgyptianMuseum_1', 31.233333, 30.047778, 175, 0, 126, 90, 27, 'Q201219'),
+ ('Bab Zuweila', 'BabZuweila_1', 31.2578, 30.0428, 180, 10, 28, 24, 52, 'Q2041270'),
+ ('Abdeen Palace', 'AbdeenPalace_1', 31.2483, 30.0417, 265, 0, 142, 102, 20, 'Q307747'),
+ ('Cairo station', 'CairoStation_1', 31.247222, 30.063611, 170, 0, 112, 188, 39, 'Q633754'),
+ ('Qasr el-Nil Bridge', 'QasrElNilBridge_1', 31.229667, 30.043742, 190, 0, 404, 29, 14, 'Q1973889; not on the map, so it stands there like a building'),
+]
+CAIRO_BRIDGES = []
+CAIRO_GROUNDS = [
+ ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
+]
+OLDCITY = [(35.2277, 31.7765), (35.2261, 31.7790), (35.2263, 31.7793), (35.2305, 31.7816), (35.2337, 31.7830), (35.2372, 31.7827), (35.2369, 31.7808), (35.2371, 31.7759), (35.2339, 31.7747), (35.2318, 31.7733), (35.2295, 31.7729), (35.2281, 31.7723), (35.2276, 31.7748)]        # the walls of Jerusalem, clockwise from the Jaffa Gate: its gates from Wikidata, the corners from general knowledge
+OLDGATES = {'Jaffa Gate': (35.227694, 31.776528), "Herod's Gate": (35.23375, 31.783), "Lions' Gate": (35.236944, 31.780833), 'Zion Gate': (35.229517, 31.772864), 'Dung Gate': (35.233889, 31.774722), 'New Gate': (35.226278, 31.779306)}
+def oldcity():
+    out = []; c = OLDCITY[0]; o = project(*c); flat = lambda w: (project(*w)[0] - o[0], project(*w)[1] - o[1]); q = [flat(w) for w in OLDCITY]; left = {n: flat(w) for n, w in OLDGATES.items()}
+    for a, b in zip(q, q[1:] + q[:1]):
+        L = math.dist(a, b); n = max(1, round(L / 32.5)); t = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 180
+        for k in range(n):
+            f = (k + .5) / n; p = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            if math.dist(p, flat((35.2305, 31.781639))) < 24 or math.dist(p, flat((35.227778, 31.776111))) < 42: continue       # there stand the Damascus Gate and the citadel
+            g = [n for n, w in left.items() if math.dist(p, w) < 19]
+            for n_ in g: del left[n_]
+            out.append((g[0] if g else f'Walls of Jerusalem {len(out) + 1}', 'JerusalemGate_1' if g else 'JerusalemWall' + 'AAB'[len(out) % 3] + '_1', *at(c, *p), f'{t:.1f}m', 0, 33, 8, 14, 'between the gates, Q2918723'))
+    return out
+EAST = [
+ ('Dome of the Rock', 'DomeOfTheRock_1', 35.235278, 31.778056, 351, 0, 156, 132, 38, 'Q172077'),
+ ('Al-Aqsa Mosque', 'AlAqsa_1', 35.235833, 31.776111, 351, 0, 64, 82, 34, 'Q12192963'),
+ ('Church of the Holy Sepulchre', 'HolySepulchre_1', 35.22975, 31.778444, 178, 0, 60, 51, 34, 'Q187702'),
+ ('Damascus Gate', 'DamascusGate_1', 35.2305, 31.781639, 330, 0, 35, 14, 16, 'Q947597'),
+ ('Tower of David', 'TowerOfDavid_1', 35.227778, 31.776111, 180, 0, 59, 67, 34, 'Q1177765'),
+ ('YMCA, Jerusalem', 'YmcaJerusalem_1', 35.221342, 31.774175, 85, 0, 89, 24, 46, 'Q6185163'),
+ ('King David Hotel', 'KingDavidHotel_1', 35.222222, 31.774444, 265, 0, 113, 31, 21, 'Q1375672'),
+ ('Umayyad Mosque', 'UmayyadMosque_1', 36.306667, 33.511389, 178, 0, 158, 103, 77, 'Q183562'),
+ ('Al-Kadhimiya Mosque', 'Kadhimain_1', 44.33796, 33.37997, 200, 0, 124, 133, 35, 'Q154116'),
+ ('Citadel of Qaitbay', 'Qaitbay_1', 29.8852, 31.213, 190, 0, 148, 126, 21, 'Q1938065'),
+ ('Red Castle of Tripoli', 'RedCastle_1', 13.1804, 32.8961, 150, 0, 123, 128, 22, 'Q11283904'),
+ ('Al-Zaytuna Mosque', 'Zitouna_1', 10.171111, 36.797222, 330, 0, 70, 100, 45, 'Q1291779'),
+] + oldcity()
+EAST_BRIDGES = []
+EAST_GROUNDS = [
+ ('Haram, court', 'square', 35.2356, 31.7780, 99, 0, 460, 270), ('Mount of Olives', 'grove', 35.2425, 31.7790, 80, 0, 700, 260), ('Damascus, before the mosque', 'square', 36.3055, 33.5115, 90, 0, 60, 40),
+]
+CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME, VIENNA, PRAGUE, BUDAPEST]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES, VIENNA_BRIDGES, PRAGUE_BRIDGES, BUDAPEST_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS, VIENNA_GROUNDS, PRAGUE_GROUNDS, BUDAPEST_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():
@@ -319,6 +607,6 @@ def rows():
     for city, bridges, grounds in zip(CITIES, BRIDGES, GROUNDS):            # city by city: a new one comes behind all that stood there
         for n, m, lon, lat, way, clear, L, D, H, src, *when in city:
             t = float(way[:-1]) if isinstance(way, str) else 180 - way + north(lon, lat); out.append(('building', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, H, '%d..%d' % days(*when) if when else '', W + src + MAP))
-        out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, '', '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src in bridges]
+        out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, *(D or ['']), '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src, *D in bridges]     # a last number: its width, and that it carries rails
         out += [('ground', n, what, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, '', '', 'read off the streets of the map') for n, what, lon, lat, t, clear, L, D in grounds]
     return out

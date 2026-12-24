@@ -1704,7 +1704,7 @@ place 7.18 49.05 Bitche
 sign tents
 need war:FR-DE, !losing:FR, !war:BE-DE, beaten:PL, season:11-12|season:1-2, !from:1940-03-01
 weight 69
-text The Second Bureau opens the soldiers' letters, some of them. It is cold, they write, the blankets are thin, and nothing happens. Across the Rhine a German loudspeaker wishes them good morning, by the name of the regiment. They drink more than their ration, and their ration is not small.
+text The Second Bureau opens the soldiers' letters, some of them. It is cold, they write, the blankets are thin, and nothing happens. Across the border a German loudspeaker wishes them good morning, by the name of the regiment. They drink more than their ration, and their ration is not small.
 text Several Generals have a cure. One wants drill, one wants footballs and a theatre, and the doctors would send everybody home for ten days.
 source WILKIN_MORALE: boredom, wine, thin clothing, and that the High Command had morale watched; memory: the loudspeakers, footballs, theatres and leave
 answer Drill, three days a week

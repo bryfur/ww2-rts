@@ -27,7 +27,7 @@ def tower(m, x, y, w, stages, tint=1.0, mat='lime', win=None, butt=1.2, parapet=
     if parapet and m.l < 2: walls_band(m, outset(Q, .3), zt, 1.6, parapet, tint)
     if top:
         k, *a = top
-        if k == 'spire': spire(m, x, y, w * .86, zt, a[1], a[0], 1.0, 8)
+        if k == 'spire': spire(m, x, y, w * .86, zt, a[1], a[0], a[2] if len(a) > 2 else 1.0, 8)
         if k == 'open': crockets(m, x, y, w * .86, zt, a[0], 8, tint)
         if k == 'eight': r = w * .84 / math.cos(math.pi / 8); P = ring(x, y, r, 8, math.pi / 8); walls(m, P, zt, a[0], mat, tint); [openings(m, p, q, zt + 1.5, 'lancet1', 1, w * .42, (a[0] - zt) * .8, tint=tint) for i, (p, q) in edges_(P)]; a[1] == 'open' and crockets(m, x, y, w * .84, a[0], a[2], 8, tint) or a[1] != 'open' and spire(m, x, y, w * .86, a[0], a[2], a[1], 1.0, 8)
 def church(l, L, k, w, ha, hc, hr, arms=None, y0=None, front=12.0, east='round', bays=8, roof=('lead', .8), tint=1.0, fly=True, tribune=None, win=('lancet', 'lancet'), mat='lime', gable=True, rose=0.0, doors=((0, 7, 9),), m=None, wide=None, arm_rose=True, pinn=6.0):

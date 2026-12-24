@@ -184,7 +184,7 @@ struct Desk {
         case E::Within: {
             const int n = std::abs(e.value);
             const bool up = e.value > 0;
-            const std::string many = std::to_string(n / 1000) + "," + std::to_string(1000 + n % 1000).substr(1);
+            const std::string many = thousands(n);
             t += e.key == "loyal" ? std::string(up ? " If officers rise, more garrisons will hesitate, and more will stay with us." : " If officers rise, fewer garrisons will stay with us.")
                : e.key == "men" ? up ? " Some " + many + " more men are under arms." : " Some " + many + " men go home."
                : e.key == "guns" ? " " + std::to_string(n) + (up ? " more guns for our troops." : " guns fewer for our troops.")

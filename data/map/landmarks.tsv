@@ -238,3 +238,305 @@ ground	Tiergarten, west of the Großer Stern	grove	13.345446	52.511911	0.0	0	620
 ground	Tiergarten, between Reichstag and gate	grove	13.375509	52.516899	358.0	0	190	150			read off the streets of the map
 ground	Pariser Platz	square	13.378621	52.516346	2.0	0	118	118			read off the streets of the map
 ground	Platz vor dem Brandenburger Tor	square	13.377257	52.516193	2.0	0	60	95			read off the streets of the map
+building	Vodovzvodnaya Tower	Landmark_KremlinVodovzvodnaya_1	37.613555	55.748263	4.9	0	18	18	62		place: Wikidata Q3402977; set between the streets of the map
+building	Annunciation Tower	Landmark_KremlinTower_1	37.615140	55.748880	43.4	0	18	18	35		place: Wikidata Q4087733; set between the streets of the map
+building	Taynitskaya Tower	Landmark_KremlinTowerB_1	37.617796	55.749531	31.5	0	18	18	41		place: Wikidata Q4449979; set between the streets of the map
+building	First Nameless Tower	Landmark_KremlinTower_1	37.618907	55.749651	23.9	0	18	18	35		place: Wikidata Q7218098; set between the streets of the map
+building	Second Nameless Tower	Landmark_KremlinTower_1	37.620296	55.749769	21.2	0	18	18	35		place: Wikidata Q4127800; set between the streets of the map
+building	Petrovskaya Tower	Landmark_KremlinTower_1	37.621954	55.749859	18.6	0	18	18	35		place: Wikidata Q4361168; set between the streets of the map
+building	Beklemishevskaya Tower	Landmark_KremlinRound_1	37.623176	55.749899	70.4	0	18	18	47		place: Wikidata Q4081399; set between the streets of the map
+building	Konstantino-Yeleninskaya Tower	Landmark_KremlinTower_1	37.622299	55.751334	124.3	0	18	18	35		place: Wikidata Q4231334; set between the streets of the map
+building	Nabatnaya Tower	Landmark_KremlinTowerB_1	37.621845	55.751998	123.4	0	18	18	41		place: Wikidata Q3408867; set between the streets of the map
+building	Tsarskaya Tower	Landmark_KremlinTsar_1	37.621601	55.752438	129.6	0	9	9	21		place: Wikidata Q2035463; set between the streets of the map
+building	Spasskaya Tower	Landmark_KremlinSpasskaya_1	37.621340	55.752660	143.7	0	18	18	71		place: Wikidata Q2416732; set between the streets of the map
+building	Senatskaya Tower	Landmark_KremlinTower_1	37.619535	55.753653	150.6	0	18	18	35		place: Wikidata Q4416095; set between the streets of the map
+building	Nikolskaya Tower	Landmark_KremlinNikolskaya_1	37.617722	55.754592	151.4	0	18	18	71		place: Wikidata by the plan; set between the streets of the map
+building	Corner Arsenalnaya Tower	Landmark_KremlinArsenalTower_1	37.616403	55.755276	208.6	0	25	25	60		place: Wikidata Q4468959; set between the streets of the map
+building	Middle Arsenalnaya Tower	Landmark_KremlinTowerB_1	37.615499	55.753769	264.4	0	18	18	41		place: Wikidata Q3403048; set between the streets of the map
+building	Troitskaya Tower	Landmark_KremlinTroitskaya_1	37.614538	55.752391	263.2	0	18	18	80		place: Wikidata Q2373544; set between the streets of the map
+building	Komendantskaya Tower	Landmark_KremlinTowerB_1	37.613738	55.751220	264.0	0	18	18	41		place: Wikidata Q3402966, there without a place of its own; set between the streets of the map
+building	Oruzheynaya Tower	Landmark_KremlinTower_1	37.613000	55.750077	266.5	0	18	18	35		place: Wikidata Q4337192, there without a place of its own; set between the streets of the map
+building	Borovitskaya Tower	Landmark_KremlinBorovitskaya_1	37.612489	55.749069	294.7	0	18	18	54		place: Wikidata Q1984617; set between the streets of the map
+building	Kremlin wall 1	Landmark_KremlinWallA_1	37.613756	55.748341	49.0	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 2	Landmark_KremlinWallB_1	37.614111	55.748480	49.0	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 3	Landmark_KremlinWallB_1	37.614506	55.748633	49.0	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 4	Landmark_KremlinWallB_1	37.614900	55.748787	49.0	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 5	Landmark_KremlinWallA_1	37.615368	55.748936	37.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 6	Landmark_KremlinWallB_1	37.615764	55.749033	37.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 7	Landmark_KremlinWallB_1	37.616204	55.749141	37.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 8	Landmark_KremlinWallB_1	37.616644	55.749249	37.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 9	Landmark_KremlinWallB_1	37.617084	55.749356	37.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 10	Landmark_KremlinWallB_1	37.617525	55.749464	37.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 11	Landmark_KremlinWallB_1	37.618116	55.749565	25.1	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 12	Landmark_KremlinWallB_1	37.618587	55.749616	25.1	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 13	Landmark_KremlinWallA_1	37.619174	55.749674	22.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 14	Landmark_KremlinWallA_1	37.619554	55.749706	22.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 15	Landmark_KremlinWallB_1	37.619981	55.749742	22.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 16	Landmark_KremlinWallA_1	37.620552	55.749783	19.7	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 17	Landmark_KremlinWallA_1	37.620934	55.749804	19.7	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 18	Landmark_KremlinWallA_1	37.621316	55.749824	19.7	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 19	Landmark_KremlinWallA_1	37.621698	55.749845	19.7	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 20	Landmark_KremlinWallA_1	37.622181	55.749866	17.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 21	Landmark_KremlinWallA_1	37.622565	55.749879	17.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 22	Landmark_KremlinWallA_1	37.622948	55.749891	17.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 23	Landmark_KremlinWallA_1	37.623094	55.750033	123.2	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 24	Landmark_KremlinWallA_1	37.622970	55.750236	123.2	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 25	Landmark_KremlinWallA_1	37.622846	55.750439	123.2	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 26	Landmark_KremlinWallB_1	37.622707	55.750667	123.2	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 27	Landmark_KremlinWallB_1	37.622552	55.750920	123.2	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 28	Landmark_KremlinWallB_1	37.622397	55.751174	123.2	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 29	Landmark_KremlinWallA_1	37.622209	55.751465	125.3	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 30	Landmark_KremlinWallA_1	37.622072	55.751666	125.3	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 31	Landmark_KremlinWallA_1	37.621935	55.751866	125.3	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 32	Landmark_KremlinWallA_1	37.621780	55.752116	121.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 33	Landmark_KremlinWallA_1	37.621667	55.752320	121.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 34	Landmark_KremlinWallA_1	37.621471	55.752549	137.7	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 35	Landmark_KremlinWallB_1	37.621120	55.752781	149.7	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 36	Landmark_KremlinWallB_1	37.620779	55.752969	149.7	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 37	Landmark_KremlinWallB_1	37.620438	55.753156	149.7	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 38	Landmark_KremlinWallB_1	37.620096	55.753344	149.7	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 39	Landmark_KremlinWallB_1	37.619755	55.753532	149.7	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 40	Landmark_KremlinWallB_1	37.619331	55.753759	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 41	Landmark_KremlinWallB_1	37.618980	55.753940	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 42	Landmark_KremlinWallB_1	37.618629	55.754122	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 43	Landmark_KremlinWallB_1	37.618278	55.754304	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 44	Landmark_KremlinWallB_1	37.617926	55.754486	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 45	Landmark_KremlinWallA_1	37.617554	55.754679	151.4	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 46	Landmark_KremlinWallA_1	37.617273	55.754825	151.4	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 47	Landmark_KremlinWallB_1	37.616957	55.754989	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 48	Landmark_KremlinWallB_1	37.616606	55.755171	151.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 49	Landmark_KremlinWallA_1	37.616318	55.755134	265.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 50	Landmark_KremlinWallA_1	37.616195	55.754930	265.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 51	Landmark_KremlinWallB_1	37.616058	55.754701	265.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 52	Landmark_KremlinWallB_1	37.615905	55.754446	265.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 53	Landmark_KremlinWallB_1	37.615752	55.754192	265.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 54	Landmark_KremlinWallB_1	37.615599	55.753937	265.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 55	Landmark_KremlinWallA_1	37.615402	55.753631	263.0	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 56	Landmark_KremlinWallA_1	37.615262	55.753431	263.0	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 57	Landmark_KremlinWallA_1	37.615123	55.753230	263.0	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 58	Landmark_KremlinWallA_1	37.614983	55.753030	263.0	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 59	Landmark_KremlinWallB_1	37.614826	55.752805	263.0	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 60	Landmark_KremlinWallB_1	37.614652	55.752554	263.0	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 61	Landmark_KremlinWallA_1	37.614446	55.752257	263.4	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 62	Landmark_KremlinWallA_1	37.614309	55.752056	263.4	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 63	Landmark_KremlinWallA_1	37.614172	55.751855	263.4	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 64	Landmark_KremlinWallB_1	37.614018	55.751630	263.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 65	Landmark_KremlinWallB_1	37.613846	55.751379	263.4	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 66	Landmark_KremlinWallA_1	37.613646	55.751078	264.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 67	Landmark_KremlinWallA_1	37.613516	55.750876	264.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 68	Landmark_KremlinWallA_1	37.613385	55.750674	264.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 69	Landmark_KremlinWallA_1	37.613255	55.750472	264.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 70	Landmark_KremlinWallB_1	37.613108	55.750244	264.5	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 71	Landmark_KremlinWallA_1	37.612928	55.749935	268.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 72	Landmark_KremlinWallA_1	37.612823	55.749728	268.5	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 73	Landmark_KremlinWallB_1	37.612706	55.749496	268.5	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 74	Landmark_KremlinWallB_1	37.612575	55.749237	268.5	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 75	Landmark_KremlinWallA_1	37.612624	55.748968	320.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 76	Landmark_KremlinWallA_1	37.612851	55.748795	320.8	0	24	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 77	Landmark_KremlinWallB_1	37.613108	55.748602	320.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kremlin wall 78	Landmark_KremlinWallB_1	37.613392	55.748386	320.8	0	30	6	12		place: Wikidata between the towers; set between the streets of the map
+building	Kutafya Tower and Trinity bridge	Landmark_KremlinKutafya_1	37.613504	55.752582	277.0	0	18	118	15		place: Wikidata Q1981947; set between the streets of the map
+building	Ivan the Great Bell Tower	Landmark_IvanTheGreat_1	37.618002	55.750988	284.4	0	46	22	82		place: Wikidata Q957441; set between the streets of the map
+building	Dormition Cathedral, Moscow	Landmark_DormitionCathedral_1	37.617018	55.751145	284.4	0	27	40	46		place: Wikidata Q748910; set between the streets of the map
+building	Cathedral of the Archangel	Landmark_ArchangelCathedral_1	37.617779	55.750429	284.4	0	23	36	40		place: Wikidata Q917830; set between the streets of the map
+building	Annunciation Cathedral	Landmark_AnnunciationCathedral_1	37.617181	55.750421	284.4	0	18	23	29		place: Wikidata Q1160154; set between the streets of the map
+building	Grand Kremlin Palace	Landmark_GrandKremlinPalace_1	37.615774	55.750157	32.0	0	126	66	45		place: Wikidata Q1370087; set between the streets of the map
+building	Kremlin Armoury	Landmark_KremlinArmoury_1	37.613788	55.749782	55.0	0	122	26	26		place: Wikidata Q1304121; set between the streets of the map
+building	Kremlin Senate	Landmark_KremlinSenate_1	37.618508	55.753355	329.5	0	102	92	40		place: Wikidata Q930376; set between the streets of the map
+building	Kremlin Arsenal	Landmark_KremlinArsenal_1	37.616605	55.753484	75.0	0	192	72	22		place: Wikidata Q704562; set between the streets of the map
+building	Kremlin, military school	Landmark_KremlinSchool_1	37.619863	55.752351	329.5	0	112	68	24		place: Wikidata by the plan; 1934; set between the streets of the map
+building	Lenin's Mausoleum	Landmark_Mausoleum_1	37.619925	55.753856	149.5	0	152	25	12		place: Wikidata Q191414; set between the streets of the map
+building	Saint Basil's Cathedral	Landmark_StBasil_1	37.623016	55.752682	284.4	0	54	56	64		place: Wikidata Q129846; set between the streets of the map
+building	State Historical Museum	Landmark_HistoricalMuseum_1	37.617830	55.755223	59.5	0	66	114	63		place: Wikidata Q1140429; set between the streets of the map
+building	GUM	Landmark_GUM_1	37.621535	55.754885	329.5	0	246	92	40		place: Wikidata Q549498; set between the streets of the map
+building	Hotel Moskva	Landmark_HotelMoskva_1	37.616500	55.756611	59.5	0	126	102	52		place: Wikidata Q1350689; opened in 1935; set between the streets of the map
+building	Gosplan building	Landmark_Gosplan_1	37.615846	55.757959	322.0	0	122	36	44		place: Wikidata Q19909528; 1935; set between the streets of the map
+building	Bolshoi Theatre	Landmark_Bolshoi_1	37.618611	55.760278	31.4	0	78	106	41		place: Wikidata Q138908; set between the streets of the map
+building	Manege	Landmark_Manege_1	37.612222	55.753333	86.0	0	170	49	19		place: Wikidata Q1889165; set between the streets of the map
+building	Pashkov House	Landmark_PashkovHouse_1	37.607969	55.749562	345.0	0	94	32	36		place: Wikidata Q949402; set between the streets of the map
+building	House on the Embankment	Landmark_HouseOnTheEmbankment_1	37.611912	55.743446	38.0	0	142	182	41		place: Wikidata Q1504212; set between the streets of the map
+building	Shukhov Tower	Landmark_ShukhovTower_1	37.611389	55.717222	14.4	25	41	41	160		place: Wikidata Q662367; set between the streets of the map
+building	Kazan station	Landmark_KazanStation_1	37.656419	55.773860	306.9	0	202	194	67		place: Wikidata Q1432585; set between the streets of the map
+building	Leningrad station	Landmark_LeningradStation_1	37.655382	55.776584	36.6	0	68	132	34		place: Wikidata Q1344454; set between the streets of the map
+building	Yaroslavl station	Landmark_YaroslavlStation_1	37.657737	55.777400	33.5	0	126	138	38		place: Wikidata Q1329088; set between the streets of the map
+building	Kiev station	Landmark_KievStation_1	37.564939	55.742672	128.0	0	152	242	51		place: Wikidata Q666886; set between the streets of the map
+building	Novodevichy Convent	Landmark_Novodevichy_1	37.556583	55.725972	199.3	0	180	264	70		place: Wikidata Q270725; set between the streets of the map
+bridge	Krymsky Bridge	Landmark_KrymskyBridge_1	37.599221	55.733921			253			1	the crossing on the map; arches: WikipediaQ2361244; the one of 1938
+bridge	Bolshoy Kamenny Bridge	Landmark_GreatStoneBridge_1	37.612230	55.746777			83			1	the crossing on the map; arches: WikipediaQ916741; the one of 1938
+bridge	Bolshoy Moskvoretsky Bridge	Landmark_MoskvoretskyBridge_1	37.624397	55.749038			51			1	the crossing on the map; arches: WikipediaQ4092754; the one of 1938
+ground	Red Square	square	37.620743	55.754166	149.5	0	330	84			read off the streets of the map
+ground	Saint Basil's descent	square	37.623209	55.751916	122.0	0	200	70			read off the streets of the map
+ground	Manezhnaya Square	square	37.614557	55.755352	62.0	0	230	110			read off the streets of the map
+ground	Kremlin, Cathedral Square	square	37.617395	55.750815	14.0	0	90	80			read off the streets of the map
+ground	Kremlin, Ivanovskaya Square	square	37.619364	55.751443	150.0	0	170	110			read off the streets of the map
+ground	Kremlin, Senate Square	square	37.617017	55.752512	60.0	0	130	60			read off the streets of the map
+ground	Kremlin, gardens on the slope	lawn	37.617835	55.749904	27.0	0	300	55			read off the streets of the map
+ground	Kremlin, Taynitsky Garden	grove	37.621003	55.750519	24.0	0	220	110			read off the streets of the map
+ground	Kremlin, by the palace	square	37.615209	55.751013	60.0	0	190	110			read off the streets of the map
+ground	Alexander Garden, north	grove	37.614940	55.754098	88.0	0	260	44			read off the streets of the map
+ground	Alexander Garden, south	grove	37.612930	55.751149	86.0	0	260	40			read off the streets of the map
+ground	Kremlin, by the river	lawn	37.616060	55.748908	38.0	0	260	34			read off the streets of the map
+ground	Kremlin, by the Armoury	lawn	37.614018	55.749131	45.0	0	240	120			read off the streets of the map
+ground	Kremlin, palace court	square	37.614429	55.750568	60.0	0	170	120			read off the streets of the map
+ground	Kremlin, inside the Spasskaya	square	37.620847	55.752231	122.0	0	150	90			read off the streets of the map
+ground	Kremlin, under the wall, east	lawn	37.620377	55.750053	22.0	0	280	56			read off the streets of the map
+ground	Kremlin, by the river, east	lawn	37.619956	55.749494	24.0	0	330	44			read off the streets of the map
+ground	Red Square, by the Spasskaya	square	37.622134	55.752880	149.5	0	130	96			read off the streets of the map
+ground	Borovitskaya Square	square	37.611608	55.748981	60.0	0	130	100			read off the streets of the map
+ground	Kremlin, by Ivan the Great	square	37.618841	55.750732	14.0	0	110	120			read off the streets of the map
+ground	Kremlin, before the Arsenal	square	37.615495	55.752357	75.0	0	150	90			read off the streets of the map
+ground	Kremlin, south-east	lawn	37.621765	55.751104	122.0	0	190	70			read off the streets of the map
+ground	Kremlin, by the river, west	lawn	37.614096	55.748399	50.0	0	150	40			read off the streets of the map
+ground	Alexander Garden, middle	square	37.613791	55.752597	86.0	0	90	60			read off the streets of the map
+ground	Kremlin, behind the Senate	square	37.619281	55.753781	149.5	0	250	40			read off the streets of the map
+ground	Red Square, by the stands	square	37.621137	55.753298	149.5	0	130	60			read off the streets of the map
+ground	Kremlin, by the cathedrals	square	37.616294	55.750860	60.0	0	120	70			read off the streets of the map
+ground	Kremlin, between Armoury and wall	square	37.613348	55.750259	62.0	0	120	50			read off the streets of the map
+building	Colosseum	Landmark_Colosseum_1	12.492216	41.890279	335.0	0	192	160	48		place: Wikidata Q10285; set between the streets of the map
+building	St Peter's Basilica	Landmark_StPeters_1	12.453526	41.902233	84.7	0	158	224	137		place: Wikidata Q12512; set between the streets of the map
+building	St Peter's Square	Landmark_StPetersSquare_1	12.456604	41.902247	84.7	0	246	278	41		place: Wikidata Q83425; set between the streets of the map
+building	Vatican palace	Landmark_VaticanPalace_1	12.455571	41.903466	84.7	0	122	112	35		place: Wikidata Q2943, by the plan; set between the streets of the map
+building	Vatican museums	Landmark_VaticanMuseum_1	12.454134	41.905317	354.7	0	98	302	23		place: Wikidata Q2943, by the plan; set between the streets of the map
+building	Victor Emmanuel II Monument	Landmark_Vittoriano_1	12.483013	41.894812	192.7	0	136	128	67		place: Wikidata Q506234; set between the streets of the map
+building	Pantheon, Rome	Landmark_PantheonRome_1	12.476941	41.898609	179.7	0	58	78	44		place: Wikidata Q99309; set between the streets of the map
+building	Castel Sant'Angelo	Landmark_SantAngelo_1	12.466310	41.903042	356.7	0	112	112	50		place: Wikidata Q486382; set between the streets of the map
+building	Arch of Constantine	Landmark_ArchConstantine_1	12.490605	41.889831	334.7	35	28	11	21		place: Wikidata Q5786; set between the streets of the map
+building	Arch of Titus	Landmark_ArchTitus_1	12.488589	41.890714	59.7	25	15	8	16		place: Wikidata Q723887; set between the streets of the map
+building	Arch of Septimius Severus	Landmark_ArchSeverus_1	12.484724	41.892782	49.7	25	25	15	21		place: Wikidata Q162353; set between the streets of the map
+building	Trajan's Column	Landmark_TrajansColumn_1	12.484166	41.895832	14.7	30	7	7	41		place: Wikidata Q192784; set between the streets of the map
+building	Column of Marcus Aurelius	Landmark_AureliusColumn_1	12.479999	41.900834	94.7	30	7	7	45		place: Wikidata Q265384; set between the streets of the map
+building	St John Lateran	Landmark_Lateran_1	12.506154	41.885909	64.7	0	74	142	48		place: Wikidata Q84090; set between the streets of the map
+building	Santa Maria Maggiore	Landmark_MariaMaggiore_1	12.498606	41.897497	39.7	0	72	94	75		place: Wikidata Q186282; set between the streets of the map
+building	St Paul Outside the Walls	Landmark_StPaulsRome_1	12.477223	41.858616	264.7	0	74	139	65		place: Wikidata Q231699; set between the streets of the map
+building	Basilica of Maxentius	Landmark_Maxentius_1	12.488322	41.892000	329.7	0	102	64	33		place: Wikidata Q371921; set between the streets of the map
+building	Baths of Caracalla	Landmark_Caracalla_1	12.492763	41.880262	134.7	0	222	120	36		place: Wikidata Q502098; set between the streets of the map
+building	Theatre of Marcellus	Landmark_Marcellus_1	12.479484	41.891907	124.7	0	100	54	33		place: Wikidata Q659138; set between the streets of the map
+building	Temple of Hercules Victor	Landmark_HerculesTemple_1	12.480746	41.888728	174.7	25	18	18	14		place: Wikidata Q576929; set between the streets of the map
+building	Temple of Portunus	Landmark_PortunusTemple_1	12.480910	41.889257	174.7	25	13	21	16		place: Wikidata Q849241; set between the streets of the map
+building	Temple of Saturn	Landmark_SaturnTemple_1	12.484116	41.892428	114.7	20	22	33	17		place: Wikidata Q746721; set between the streets of the map
+building	Forum Romanum	Landmark_Forum_1	12.486317	41.891904	319.0	0	190	71	25		place: Wikidata between the two arches; set between the streets of the map
+building	Palatine, vaults over the Circus	Landmark_Palatine_1	12.486644	41.887793	316.7	0	242	62	35		place: Wikidata general knowledge; set between the streets of the map
+building	Capitol	Landmark_Capitol_1	12.482667	41.893507	234.7	0	99	98	53		place: Wikidata Q34925; set between the streets of the map
+building	Santa Maria in Aracoeli	Landmark_Aracoeli_1	12.483423	41.894026	242.7	0	45	106	28		place: Wikidata Q318660; set between the streets of the map
+building	Trinità dei Monti and the Spanish Steps	Landmark_TrinitaDeiMonti_1	12.483367	41.905821	289.7	0	44	58	40		place: Wikidata Q1229008; set between the streets of the map
+building	Trevi Fountain	Landmark_Trevi_1	12.483319	41.900929	344.7	0	51	38	26		place: Wikidata Q185382; set between the streets of the map
+building	Palazzo Farnese	Landmark_PalazzoFarnese_1	12.470809	41.894692	134.7	0	60	66	32		place: Wikidata Q848386; set between the streets of the map
+building	Palazzo Venezia	Landmark_PalazzoVenezia_1	12.481500	41.896204	99.7	0	86	74	38		place: Wikidata Q1123879; set between the streets of the map
+building	Quirinal Palace	Landmark_Quirinal_1	12.487503	41.900001	244.7	0	123	113	27		place: Wikidata Q223079; set between the streets of the map
+building	Palace of Justice, Rome	Landmark_PalaceOfJustice_1	12.470442	41.904097	4.7	0	173	160	49		place: Wikidata Q2047650; set between the streets of the map
+building	Sant'Agnese in Agone	Landmark_SantAgnese_1	12.472480	41.898754	94.7	0	43	48	67		place: Wikidata Q1192577; set between the streets of the map
+building	Sant'Andrea della Valle	Landmark_SantAndrea_1	12.474695	41.895973	164.7	0	45	93	80		place: Wikidata Q1631593; set between the streets of the map
+building	Church of the Gesù	Landmark_Gesu_1	12.479796	41.895831	249.7	0	41	79	58		place: Wikidata Q719794; set between the streets of the map
+building	San Carlo al Corso	Landmark_SanCarlo_1	12.477600	41.905300	104.7	0	43	87	72		place: Wikidata none: general knowledge; set between the streets of the map
+building	Pyramid of Cestius	Landmark_PyramidCestius_1	12.480833	41.876391	354.7	30	31	31	36		place: Wikidata Q725404; set between the streets of the map
+building	Porta Maggiore	Landmark_PortaMaggiore_1	12.515237	41.891460	74.7	30	33	8	25		place: Wikidata Q751318; set between the streets of the map
+building	Termini station	Landmark_Termini_1	12.501515	41.900777	224.0	0	132	217	20		place: Wikidata none: the ends of the rails on the map; the old station; set between the streets of the map
+building	Ponte Sisto	Landmark_PonteSisto_1	12.470794	41.892336	30.0	0	116	16	10		place: Wikidata Q586329; not on the map, so it stands there like a building; set between the streets of the map
+bridge	Ponte Sant'Angelo	Landmark_PonteSantAngelo_1	12.466462	41.901901			125			5	the crossing on the map; arches: WikipediaQ870476
+bridge	Ponte Vittorio Emanuele II	Landmark_PonteVittorio_1	12.464308	41.901176			112			3	the crossing on the map; arches: WikipediaQ770949
+bridge	Ponte Umberto I	Landmark_PonteUmberto_1	12.471373	41.902686			105			3	the crossing on the map; arches: WikipediaQ2785646
+bridge	Ponte Cavour	Landmark_PonteCavour_1	12.474193	41.904991			107			5	the crossing on the map; arches: WikipediaQ2792530
+bridge	Ponte Garibaldi	Landmark_PonteGaribaldi_1	12.474511	41.890859			127			2	the crossing on the map; arches: Wikipedia
+ground	Before St Peter's	square	12.455988	41.902246	84.7	0	130	90			read off the streets of the map
+ground	St Peter's Square, middle	square	12.457239	41.902186	84.7	0	180	130			read off the streets of the map
+ground	Circus Maximus	lawn	12.485279	41.886040	317.0	0	560	120			read off the streets of the map
+ground	Forum Romanum, ground	gravel	12.486700	41.891742	319.0	0	330	100			read off the streets of the map
+ground	Palatine	grove	12.487432	41.888940	317.0	0	300	190			read off the streets of the map
+ground	Forum of Trajan	gravel	12.484719	41.895266	325.0	0	120	70			read off the streets of the map
+ground	Piazza Venezia	square	12.482526	41.896208	100.0	0	110	84			read off the streets of the map
+ground	Piazza Navona	square	12.473061	41.898743	84.0	0	240	52			read off the streets of the map
+ground	Colosseum, round about	square	12.492092	41.890306	335.0	0	230	196			read off the streets of the map
+ground	Baths of Caracalla, garden	lawn	12.492763	41.880262	45.0	0	330	320			read off the streets of the map
+ground	Spanish Steps, ground	square	12.482766	41.905604	20.0	0	70	46			read off the streets of the map
+ground	Capitol, slope	grove	12.482854	41.892768	30.0	0	110	60			read off the streets of the map
+ground	Vatican gardens	grove	12.450564	41.902944	355.0	0	260	420			read off the streets of the map
+ground	Piazza dei Cinquecento	square	12.500697	41.902768	44.0	0	180	110			read off the streets of the map
+building	St Stephen's Cathedral, Vienna	Landmark_Stephansdom_1	16.373256	48.208427	240.3	0	74	108	136		place: Wikidata Q5943; set between the streets of the map
+building	Hofburg, new castle	Landmark_NeueBurg_1	16.365993	48.204990	225.0	0	194	80	31		place: Wikidata Q46242; set between the streets of the map
+building	Hofburg	Landmark_Hofburg_1	16.365643	48.207498	307.6	0	182	120	54		place: Wikidata Q46242; set between the streets of the map
+building	Parliament, Vienna	Landmark_ParliamentVienna_1	16.358700	48.208050	72.2	0	142	124	26		place: Wikidata Q702121; set between the streets of the map
+building	City hall, Vienna	Landmark_CityHallVienna_1	16.357400	48.210800	72.2	0	154	132	102		place: Wikidata Q686468; set between the streets of the map
+building	Burgtheater	Landmark_Burgtheater_1	16.361389	48.210278	252.2	0	138	96	35		place: Wikidata Q308720; set between the streets of the map
+building	Vienna State Opera	Landmark_OperaVienna_1	16.369167	48.203333	338.3	0	106	90	39		place: Wikidata Q209937; set between the streets of the map
+building	Karlskirche	Landmark_Karlskirche_1	16.371900	48.198300	197.3	0	68	62	72		place: Wikidata none: general knowledge; set between the streets of the map
+building	Upper Belvedere	Landmark_Belvedere_1	16.380900	48.191500	347.3	0	136	28	30		place: Wikidata Q211818, there the middle of the garden; set between the streets of the map
+building	Votive Church	Landmark_Votivkirche_1	16.359100	48.215450	27.2	0	56	88	99		place: Wikidata Q254476; set between the streets of the map
+building	Giant wheel, Prater	Landmark_Riesenrad_1	16.395919	48.216831	87.3	40	67	22	67		place: Wikidata Q697578; set between the streets of the map
+building	Museum of the History of Art	Landmark_MuseumVienna_1	16.361600	48.203881	219.2	0	171	80	65		place: Wikidata Q95569; set between the streets of the map
+building	Museum of Natural History	Landmark_MuseumVienna_1	16.359931	48.205131	39.2	0	171	80	65		place: Wikidata Q688704; set between the streets of the map
+building	University of Vienna	Landmark_UniversityVienna_1	16.359722	48.213056	72.2	0	163	140	30		place: Wikidata Q165980; set between the streets of the map
+building	Karl-Marx-Hof	Landmark_KarlMarxHof_1	16.363719	48.249450	107.2	0	302	18	39		place: Wikidata Q513211; set between the streets of the map
+building	Westbahnhof, Vienna	Landmark_WestbahnhofVienna_1	16.337778	48.196667	92.2	0	76	148	36		place: Wikidata Q698145; the old station of 1858; set between the streets of the map
+building	Schönbrunn Palace	Landmark_Schoenbrunn_1	16.312900	48.185630	150.2	0	186	186	24		place: Wikidata Q131330; set between the streets of the map
+building	Gloriette	Landmark_Gloriette_1	16.308700	48.178200	150.2	30	99	20	25		place: Wikidata none: general knowledge; set between the streets of the map
+building	Peterskirche, Vienna	Landmark_Peterskirche_1	16.370000	48.209444	67.3	0	29	40	52		place: Wikidata Q693884; the way it looks is a guess; set between the streets of the map
+bridge	Reichsbrücke	Landmark_Reichsbruecke_1	16.407531	48.227058			862			1	the crossing on the map; arches: WikipediaQ684821; the one of 1937
+ground	Heldenplatz	square	16.364000	48.206400	37.0	0	190	150			read off the streets of the map
+ground	Maria-Theresien-Platz	lawn	16.360800	48.204500	45.0	0	170	90			read off the streets of the map
+ground	Volksgarten	grove	16.361400	48.208300	75.0	0	230	130			read off the streets of the map
+ground	Rathauspark	grove	16.359400	48.210600	75.0	0	300	120			read off the streets of the map
+ground	Burggarten	grove	16.366200	48.204200	45.0	0	200	110			read off the streets of the map
+ground	Stephansplatz	square	16.372700	48.208600	27.0	0	120	90			read off the streets of the map
+ground	Schönbrunn, parterre	lawn	16.311300	48.182800	337.0	0	200	470			read off the streets of the map
+ground	Schönbrunn, by the palace	lawn	16.313400	48.184800	337.0	0	620	150			read off the streets of the map
+ground	Heldenplatz, to the Ring	lawn	16.362733	48.205488	309.0	0	330	110			read off the streets of the map
+ground	Schönbrunn, gardens west	grove	16.307600	48.183600	337.0	0	330	330			read off the streets of the map
+ground	Schönbrunn, gardens east	grove	16.314600	48.180900	337.0	0	330	330			read off the streets of the map
+ground	Belvedere garden	lawn	16.380200	48.194200	80.0	0	480	110			read off the streets of the map
+ground	Karlsplatz	grove	16.371300	48.199700	15.0	0	170	110			read off the streets of the map
+ground	Sigmund-Freud-Platz	lawn	16.360300	48.214800	30.0	0	130	80			read off the streets of the map
+building	St Vitus Cathedral	Landmark_StVitus_1	14.400556	50.090833	277.7	0	64	126	97		place: Wikidata Q5949; set between the streets of the map
+building	Prague Castle	Landmark_PragueCastle_1	14.400859	50.090783	7.7	0	382	118	41		place: Wikidata Q193369; set between the streets of the map
+building	Church of Our Lady before Týn	Landmark_TynChurch_1	14.422700	50.087710	273.7	0	32	54	80		place: Wikidata Q1453427; set between the streets of the map
+building	Old Town Hall, Prague	Landmark_TownHallPrague_1	14.420607	50.087108	93.7	0	64	60	69		place: Wikidata Q2332231; with the wing that burnt in May 1945; set between the streets of the map
+building	Powder Tower, Prague	Landmark_PowderTower_1	14.427778	50.087222	255.7	0	13	13	65		place: Wikidata Q1488700; set between the streets of the map
+building	Old Town bridge tower	Landmark_BridgeTowerOld_1	14.414973	50.085996	345.0	0	12	12	48		place: Wikidata none: the end of the bridge on the map; set between the streets of the map
+building	Lesser Town bridge towers	Landmark_BridgeTowerLesser_1	14.408588	50.086889	255.0	0	26	11	47		place: Wikidata none: the end of the bridge on the map; set between the streets of the map
+building	National Theatre, Prague	Landmark_NationalTheatrePrague_1	14.413611	50.081111	165.7	0	46	122	40		place: Wikidata Q732697; set between the streets of the map
+building	National Museum, Prague	Landmark_NationalMuseumPrague_1	14.430417	50.079843	213.5	0	108	92	70		place: Wikidata Q188112; set between the streets of the map
+building	St Nicholas, Lesser Town	Landmark_StNicholasLesser_1	14.403611	50.087778	267.7	0	38	72	79		place: Wikidata Q2420392; set between the streets of the map
+building	St Nicholas, Old Town	Landmark_StNicholasOld_1	14.419700	50.087900	3.7	0	42	29	47		place: Wikidata none: general knowledge; set between the streets of the map
+building	Wilson station, Prague	Landmark_WilsonStation_1	14.435833	50.083056	238.9	0	232	104	44		place: Wikidata Q751174; set between the streets of the map
+building	Petřín tower	Landmark_PetrinTower_1	14.395050	50.083544	85.7	20	18	18	59		place: Wikidata Q12256; set between the streets of the map
+building	St Peter and St Paul, Vyšehrad	Landmark_Vysehrad_1	14.417644	50.064427	265.7	25	30	54	58		place: Wikidata Q616334; set between the streets of the map
+building	Strahov Monastery	Landmark_Strahov_1	14.389282	50.085963	275.7	0	113	88	50		place: Wikidata Q969482; set between the streets of the map
+building	Municipal House	Landmark_MunicipalHouse_1	14.428240	50.087620	300.7	0	75	78	50		place: Wikidata Q2334312; set between the streets of the map
+building	Rudolfinum	Landmark_Rudolfinum_1	14.415600	50.090000	15.7	0	87	75	25		place: Wikidata Q1130137; set between the streets of the map
+bridge	Charles Bridge	Landmark_CharlesBridge_1	14.411385	50.086484			316			10	the crossing on the map; arches: WikipediaQ204871
+ground	Wenceslas Square	square	14.426655	50.081877	307.3	0	640	56			read off the streets of the map
+ground	Old Town Square	square	14.421500	50.087600	8.0	0	110	90			read off the streets of the map
+ground	Castle, courts	square	14.400000	50.090500	12.0	0	330	110			read off the streets of the map
+ground	Hradčanské náměstí	square	14.396700	50.089500	15.0	0	150	70			read off the streets of the map
+ground	Petřín hill	grove	14.396500	50.083000	85.0	0	620	420			read off the streets of the map
+ground	Letná	grove	14.415000	50.095500	355.0	0	900	180			read off the streets of the map
+ground	Castle, south gardens	grove	14.401000	50.089800	12.0	0	380	44			read off the streets of the map
+ground	Stag Moat	grove	14.400000	50.092400	18.0	0	560	80			read off the streets of the map
+ground	Park before Wilson station	grove	14.434000	50.083700	59.0	0	330	80			read off the streets of the map
+building	Hungarian Parliament	Landmark_ParliamentBudapest_1	19.045556	47.506944	268.0	0	268	100	96		place: Wikidata Q11819; set between the streets of the map
+building	Buda Castle	Landmark_BudaCastle_1	19.039722	47.496111	116.0	0	306	100	61		place: Wikidata Q46313; set between the streets of the map
+building	Matthias Church	Landmark_MatthiasChurch_1	19.034167	47.501944	299.3	0	34	60	78		place: Wikidata Q493133; set between the streets of the map
+building	Fisherman's Bastion	Landmark_FishermansBastion_1	19.034900	47.502300	119.3	0	121	42	26		place: Wikidata Q493117; set between the streets of the map
+building	St Stephen's, Budapest	Landmark_StStephenBudapest_1	19.053889	47.500833	277.3	0	57	106	96		place: Wikidata Q338665; set between the streets of the map
+building	Heroes' Square	Landmark_HeroesSquare_1	19.078291	47.515145	313.0	0	108	54	36		place: Wikidata Q299973; set between the streets of the map
+building	Museum of Fine Arts, Budapest	Landmark_HeroesMuseum_1	19.076480	47.515514	43.0	0	113	90	26		place: Wikidata none: beside Heroes' Square; set between the streets of the map
+building	Hall of Arts, Budapest	Landmark_HeroesMuseum_1	19.078951	47.513879	223.0	0	113	90	26		place: Wikidata none: beside Heroes' Square; set between the streets of the map
+building	East station, Budapest	Landmark_KeletiStation_1	19.083611	47.500556	277.3	0	90	212	43		place: Wikidata Q841167; set between the streets of the map
+building	West station, Budapest	Landmark_NyugatiStation_1	19.056881	47.510460	309.6	0	74	150	32		place: Wikidata Q522868; set between the streets of the map
+building	Great Synagogue, Budapest	Landmark_SynagogueBudapest_1	19.060700	47.495900	249.3	0	29	78	41		place: Wikidata Q754397; the way it looks is a guess; set between the streets of the map
+building	Great Market Hall	Landmark_MarketHallBudapest_1	19.058800	47.486690	217.6	0	62	156	41		place: Wikidata Q195344; set between the streets of the map
+building	Citadella	Landmark_Citadella_1	19.046390	47.486940	325.0	0	222	54	14		place: Wikidata Q206170; set between the streets of the map
+building	Hungarian State Opera	Landmark_OperaBudapest_1	19.058330	47.502780	43.0	0	47	103	29		place: Wikidata Q36833; set between the streets of the map
+bridge	Széchenyi Chain Bridge	Landmark_ChainBridge_1	19.043711	47.498984			355			1	the crossing on the map; arches: WikipediaQ465534
+bridge	Elisabeth Bridge	Landmark_ElisabethBridge_1	19.049040	47.490851			231			1	the crossing on the map; arches: Wikipedia; the one of 1903
+bridge	Franz Joseph Bridge	Landmark_LibertyBridge_1	19.054949	47.485793			291			3	the crossing on the map; arches: Wikipedia; since 1946 Liberty Bridge
+bridge	Margaret Bridge, west	Landmark_MargaretBridgeWest_1	19.042173	47.514754			255			3	the crossing on the map; arches: WikipediaQ916120
+bridge	Margaret Bridge, east	Landmark_MargaretBridgeEast_1	19.045259	47.514135			201			3	the crossing on the map; arches: WikipediaQ916120
+ground	Kossuth Square	square	19.047000	47.507100	88.0	0	260	90			read off the streets of the map
+ground	Heroes' Square, ground	square	19.077600	47.514900	43.0	0	190	150			read off the streets of the map
+ground	City Park	grove	19.083000	47.517500	43.0	0	700	800			read off the streets of the map
+ground	Gellért Hill	grove	19.045500	47.488000	305.0	0	620	420			read off the streets of the map
+ground	Castle, gardens to the river	grove	19.041300	47.497000	298.0	0	420	70			read off the streets of the map
+ground	Castle, west slope	grove	19.037200	47.495800	298.0	0	420	80			read off the streets of the map
+ground	Trinity Square	square	19.034100	47.502200	30.0	0	90	60			read off the streets of the map
+ground	Szabadság tér	lawn	19.050200	47.504000	88.0	0	210	130			read off the streets of the map
+ground	Margaret Island	grove	19.047500	47.525000	62.0	0	1900	330			read off the streets of the map

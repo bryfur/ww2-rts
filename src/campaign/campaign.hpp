@@ -5,6 +5,7 @@
 // files or clocks, stored state is integers, and the same start and seed always give the same war. ground.cpp and
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
+#include "paged.hpp"
 #include "bits.hpp"
 #include "calendar.hpp"
 #include "arsenal/arsenal.hpp"
@@ -2240,9 +2241,8 @@ private:
     std::vector<int16_t> slot_;                                 // [cell]: index into piles_, or -1
     std::vector<std::vector<int>> piles_;
     std::vector<int> used_;                                     // cells with a pile
-    std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
+    std::vector<Paged<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
     struct Span { int32_t lo = 1 << 30, hi = 0; void add(int32_t c, int32_t round) { lo = std::min(lo, c - round), hi = std::max(hi, c + round + 1); } };
-    std::vector<Span> felt_;                                    // [nation]: outside of it `threat_` is nothing
     // What all staffs ask about the whole land, kept while owners stay the same and mended row by row when they change: seams.cpp. Follows from `owner` and `law`.
     struct Seams {
         const Ground* of = nullptr;
@@ -2253,8 +2253,8 @@ private:
     };
     mutable Seams seams_;
     const Seams& seams() const;
-    std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
-    std::vector<std::vector<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
+    std::vector<Paged<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
+    std::vector<Paged<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
     std::vector<std::pair<int, int>> edge_;                     // squares along the borders of the start, and the square beyond
     std::vector<int> at_war_;                                   // countries at war

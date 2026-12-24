@@ -179,14 +179,21 @@ uint64_t dry(const Ground& g) {                                 // where any cou
     for (uint8_t o : g.home) s = (s ^ (o != 0)) * 0x9e3779b97f4a7c15u, s ^= s >> 29;
     return s;
 }
+// Where every tile is a journey nobody looks at thousands of them: there the file is taken as it is, and without one there are no squares of a further chart.
+#ifdef __EMSCRIPTEN__
+constexpr bool kTilesFar = true;
+#else
+constexpr bool kTilesFar = false;
+#endif
 bool stored(const map::World& world, Ground& g) {
+    const bool away = kTilesFar && world.chart;
     const std::string path = world.folder + map::charts[world.chart].name + ".squares";
     std::ifstream f(path, std::ios::binary);
     const std::vector<uint8_t> b = world.chart ? map::readFar(path) : std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {});
     SquaresHead h;
     if (b.size() < sizeof h) return false;
     std::memcpy(&h, b.data(), sizeof h);
-    if (std::memcmp(h.magic, "WW2SQRS1", 8) || h.version != kSurvey || int(h.w) != g.w || int(h.h) != g.h || h.map != world.sum() || h.dry != dry(g) || h.packed != b.size() - sizeof h) return false;
+    if (std::memcmp(h.magic, "WW2SQRS1", 8) || h.version != kSurvey || int(h.w) != g.w || int(h.h) != g.h || (h.map != world.sum() && !away) || h.dry != dry(g) || h.packed != b.size() - sizeof h) return false;
     const size_t n = g.size();
     std::vector<uint8_t> all(n * 4);
     if (ZSTD_decompress(all.data(), all.size(), b.data() + sizeof h, h.packed) != all.size()) return false;
@@ -401,7 +408,10 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->home[size_t(y * g->w + x)] = votes[best] >= k * k / 5 && best < kNations ? uint8_t(best) : 0;
     }
 
-    if (afresh || !stored(world, *g)) survey(world, *g, bx, by);
+    if (afresh || !stored(world, *g)) {
+        if (kTilesFar && world.chart) return error = std::string(map::charts[world.chart].name) + ".squares is missing, or of another program", nullptr;
+        survey(world, *g, bx, by);
+    }
     for (int c = 0; c < int(n); ++c) if (g->land[size_t(c)]) g->landCells.push_back(c);
     g->round();
 

@@ -511,7 +511,7 @@ void main() {
         if (gone > 0.0) {
             dense = max(dense, 0.75 * smoothstep(0.52, 0.72, 0.6 * n1 + 0.4 * n2));              // among the gardens of a suburb quarters as close as in a town
             float cells = t.size * (1.0 + m) / 256.0, known_ = max((1.0 - smoothstep(6.8, 7.8, near.w / cells)) * step(cells, 40.0), (t.roofs.w & 1u) != 0u ? step(cells, 40.0) : smoothstep(6.0, 10.0, foot));       // a coarse tile, while the fine ones are on their way, does not know the small streets
-            vec3 c = vec3(0), garden = mix(town, srgb(vec3(0.315, 0.350, 0.215) * (0.85 + 0.3 * n2)), 0.5);               // with its trees
+            vec3 c = vec3(0), garden = mix(town, srgb((style == SOUTH ? vec3(0.475, 0.425, 0.310) : vec3(0.315, 0.350, 0.215)) * (0.85 + 0.3 * n2)), 0.5);               // with its trees
             if (known_ > 0.0) c = blocks(w, f, foot, near.w, street, dense, n1, n2, style, garden, paved, t.roofs) * known_;
             if (known_ < 1.0) c += (1.0 - known_) * (dense > 0.0 ? mix(suburb(w, f, foot, n1, n2, n3, style, garden), roofs(w, f, foot, n1, n2, n0, style), dense) : suburb(w, f, foot, n1, n2, n3, style, garden));
             bare_town = mix(bare_town, c, gone);

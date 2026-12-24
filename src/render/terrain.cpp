@@ -6,6 +6,7 @@
 #include "terrain_dug_vert.h"
 #include "terrain_dug_shadow.h"
 #include "terrain_frag.h"
+#include "terrain_close_frag.h"
 #include "things_vert.h"
 #include "things_frag.h"
 #include "full_vert.h"
@@ -100,6 +101,9 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
     PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_, globe.near()}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
+    p.frag = terrain_close_frag, near_ = gpu.pipeline(p);
+    p.vert = terrain_dug_vert, p.buffers = 3, nearDug_ = gpu.pipeline(p);
+    p.vert = terrain_vert, p.buffers = 2, p.frag = terrain_frag;
     p.blend = true, over_ = gpu.pipeline(p), p.blend = false;       // where the chart ends, and from high up: the globe is under it
     p.vert = terrain_dug_vert, p.buffers = 3;
     dug_ = gpu.pipeline(p), p.buffers = 2, p.textures[1] = {};
@@ -153,7 +157,7 @@ void Terrain::shutdown() {
     bridges_.shutdown(), globe.shutdown();
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
-    for (auto* q : {&ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
+    for (auto* q : {&near_, &nearDug_, &ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
     gpu_->destroy(land_), gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
@@ -395,6 +399,8 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
     frame.fog *= 1 + (hazy * (1 - 0.35f * low * day) - 1) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
+    // Over a battlefield the air has depth: from dust and smoke of the day, and thicker while the sun is low and the ground still damp.
+    if (hazy == 1) frame.fog *= 1 - (0.42f + 0.28f * low * day) * (1 - step(2500, 14000, float(cam.dist)));
     auto under = [&](Vec3& a, Vec3 k) { a = {a.x * (1 + (k.x - 1) * (1 - map_)), a.y * (1 + (k.y - 1) * (1 - map_)), a.z * (1 + (k.z - 1) * (1 - map_))}; };
     under(frame.sunlit, cast.sun), under(frame.skylit, cast.sky), under(frame.horizon, cast.far_), under(frame.zenith, cast.above);
     // Clouds go with the wind, faster than on the ground, and faster still than real so that one sees it.
@@ -643,19 +649,25 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     auto s = gpu_->alloc<Drawn>(n);
     std::memcpy(s.map, drawn_.data(), n * sizeof(Drawn));
     const auto cuts = uint32_t(cut_.size());
-    const Textures round = p.handle == groundShadow_.handle ? Textures{} : globe.near();
-    if (round) gpu_->use(p, {&s.buffer, &countries_}, {land, round});
-    else gpu_->use(p, {&s.buffer, &countries_}, {land});
+    const bool sun = p.handle == groundShadow_.handle;
+    const Textures round = sun ? Textures{} : globe.near();
+    // The finest tiles go by the shorter shader, where no pixel in them can be three metres wide: docs/map.md.
+    uint32_t close = 0;
+    if (!sun && frame.margin < 0.5f && (reach_[kFinest] + 1.5f * float(tileSize(kFinest))) * frame.pixel < 3) while (close < n && drawn_[close].level >= uint32_t(kFinest)) ++close;
+    const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries_}, {land, round}); else gpu_->use(q, {&s.buffer, &countries_}, {land}); };
     gpu_->indices(index_);
-    if (n > cuts) gpu_->drawIndexed(indexCount_, n - cuts, 0, 0, s.first + cuts);
+    if (close > cuts) use(near_), gpu_->drawIndexed(indexCount_, close - cuts, 0, 0, s.first + cuts);
+    if (const uint32_t from = std::max(close, cuts); n > from) use(p), gpu_->drawIndexed(indexCount_, n - from, 0, 0, s.first + from);
     if (!cuts) return;
+    use(close >= cuts ? near_ : p);
     gpu_->indices(cutIndex_);
     for (uint32_t k = 0; k < cuts; ++k) if (const Cut& t = cuts_[cut_[k]]; t.count) gpu_->drawIndexed(t.count, 1, uint32_t(cut_[k]) * kMesh, 0, s.first + k);
+    const Pipeline& holes = close >= cuts ? nearDug_ : dug;
     for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
         auto q = gpu_->alloc<uint32_t>(squares_[k].size());
         std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
-        if (round) gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land, round});
-        else gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});
+        if (round) gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land, round});
+        else gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land});
         gpu_->constants(s.first);
         gpu_->indices(pieceIndex_);
         gpu_->drawIndexed(pieceCount_[k], uint32_t(squares_[k].size()), pieceFirst_[k], 0, q.first);

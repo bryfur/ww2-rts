@@ -21,6 +21,7 @@ public:
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
     std::function<void(const std::string& day)> sky;            // sky 1941-10-22: the weather and the ground of that day over the war as it stands; sky: its own again
+    std::function<void(double hour)> light;                     // light 6.5: the light and the weather of that hour of the day over the war as it stands; light: its own again
     std::function<bool(double x, double y, float& sx, float& sy)> project;     // where a place of the map is in the picture
     std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
@@ -239,6 +240,7 @@ public:
                 printf("%s there: %d %s%s\n", n >= std::atoi(a.at(1).c_str()) ? "ok     " : "NOBODY ", n, a[0].c_str(), g.paused ? ", the clock stands" : ""), good_ &= n >= std::atoi(a.at(1).c_str());
             } else if (what == "shot") shot(a.at(0));
             else if (what == "sky") sky(a.empty() ? "" : a[0]), run(0.1);
+            else if (what == "light") light(a.empty() ? -1 : std::atof(a[0].c_str())), run(1 / 60.0);
             else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it
                 int pieces = 0, pages = 0, starved = 0;
                 run(1), rooms(pieces, pages, starved);
@@ -256,6 +258,7 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "there") { look(there_[0] + opt(4), there_[1] + opt(5), opt(1), opt(2), opt(3)); continue; }          // the company looked at last, or so many metres east and north of it, from another height: DISTANCE YAW TILT EAST NORTH
                 if (who.rfind("division:", 0) == 0) {           // one of his by its name, wherever the war has taken it: division:4th_Panzer_Division DISTANCE
                     const auto u = g.war ? std::find_if(g.war->units.begin(), g.war->units.end(), [&](const campaign::Unit& q) { return q.nation == g.nation && !q.gone_() && q.name == who.substr(9); }) : decltype(g.war->units.begin()){};
                     if (!g.war || u == g.war->units.end()) { printf("NOWHERE %s\n", who.c_str()), good_ = false; continue; }
@@ -436,7 +439,7 @@ public:
                     }
                 }
                 if (!g.now() || i >= g.drawn.size()) { printf("NOBODY %s\n", who.c_str()), good_ = false; continue; }
-                look(g.drawn[i].x + opt(4), g.drawn[i].y + opt(5), opt(1), opt(2), opt(3));
+                there_[0] = g.drawn[i].x, there_[1] = g.drawn[i].y, look(there_[0] + opt(4), there_[1] + opt(5), opt(1), opt(2), opt(3));
             } else if (what == "zoom") zoom(std::atof(a.at(0).c_str()));
             else if (what == "state") { if (g.now()) printf("state %d %016llx\n", g.now()->tick, (unsigned long long)g.now()->hash()); }       // of the battle: it must not depend on where one looks
             else if (what == "unseen") {                        // nobody but ours has a counter outside a battle, unless one of ours is near enough to see him

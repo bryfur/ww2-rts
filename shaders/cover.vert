@@ -10,7 +10,7 @@ CONSTANTS { vec2 at, corner; float tile; uint layer, first; float share; ivec2 w
 layout(location = 0) out vec3 vPos;
 layout(location = 1) out vec4 vColour;                              // and how much of the sun it takes
 const float SQUARE = 12.5, SPRIGS = 625.0;
-const uint TUFT = 1u, STUBBLE = 2u, CORN = 3u, LEAVES = 4u, LUMP = 5u, SEEDS = 6u, THISTLE = 7u, DOCK = 8u, PAT = 9u;
+const uint TUFT = 1u, STUBBLE = 2u, CORN = 3u, LEAVES = 4u, LUMP = 5u, SEEDS = 6u, THISTLE = 7u, DOCK = 8u, PAT = 9u, BEET = 10u;
 
 // Shares of wood, crop, town and grass on the ground here: as cover() in terrain.frag, for what matters.
 vec4 kindOf(uint q) { return q == 1u ? vec4(1, 0, 0, 0) : q == 2u ? vec4(.35, 0, 0, .65) : q == 3u || q == 11u ? vec4(0, 0, 0, 1) : q == 4u ? vec4(0, 1, 0, 0) : q == 5u ? vec4(0, 0, 1, 0) : vec4(0); }
@@ -82,12 +82,17 @@ void main() {
         if (kind == TUFT || kind == SEEDS) size *= 1.0 + 0.45 * wet.x - 0.35 * wet.y;
         if (kind == SEEDS && wet.x > 0.8) kind = TUFT;
     }
-    if (child > 0) {                                                 // close up two more tufts beside it
-        if (kind != TUFT && kind != SEEDS) return;
-        size *= 1.0 - (child == 1 ? smoothstep(60.0, 80.0, d) : smoothstep(30.0, 45.0, d));
-        if (size < 0.02) return;
-        kind = TUFT, h = h * 0x9e3779b1u + uint(child), size *= 0.6 + 0.5 * unit(h * 0x85ebca6bu);
-        foot += vec3(way(tilled ? turn : 6.28318 * unit(h)) * (0.16 + 0.16 * unit(h ^ 0x5bd1e995u)), -0.02);
+    if (child > 0) {                                                 // close up two more tufts beside it, or more of the same plant
+        if (kind != TUFT && kind != SEEDS && kind != CORN && kind != LEAVES && kind != BEET) return;
+        float stays = 1.0 - (child == 1 ? smoothstep(60.0, 80.0, d) : smoothstep(30.0, 45.0, d));
+        if (stays < 0.02) return;
+        h = h * 0x9e3779b1u + uint(child);
+        if (kind == LEAVES || kind == BEET) size *= mix(0.5, 1.0, stays), turn += 0.4 * float(child);
+        else {
+            size *= stays;
+            if (kind != CORN) kind = TUFT, size *= 0.6 + 0.5 * unit(h * 0x85ebca6bu);
+            foot += vec3(way(tilled ? turn : 6.28318 * unit(h)) * (0.16 + 0.16 * unit(h ^ 0x5bd1e995u)) * (kind == CORN ? 1.6 * (child == 1 ? -1.0 : 1.0) : 1.0), -0.02);
+        }
     }
     float a = unit((h + uint(k) * 0x9e3779b1u) * 0x85ebca6bu), b = unit((h ^ uint(k) * 0x85ebca6bu) * 0xc2b2ae35u), thin = d * frame.pixel;       // metres a pixel
     vec3 q;
@@ -140,20 +145,32 @@ void main() {
         vec2 wind = vec2(sin(frame.time * 1.7 + foot.x * 0.35 + foot.y * 0.2), cos(frame.time * 1.3 + foot.y * 0.3)) * (kind == STUBBLE ? 0.0 : 0.05);
         q = n == 2 ? vec3(from + (out_ * lean * (0.5 + a) + wind) * high, high) : vec3(from + side * wide * (n == 0 ? -0.5 : 0.5), -0.02);
         light = n == 2 ? (kind == STUBBLE ? 1.45 : tilled ? 1.30 : 1.35) + 0.55 * b : kind == STUBBLE ? 0.8 : kind == TUFT ? (tilled ? 0.80 : 0.55) : 0.45;
-    } else {                                                        // a ragged cap: leaves hanging from the middle, or a lump of earth or stone
-        bool leaf = kind == LEAVES;
+    } else if (kind == LEAVES) {                                    // haulm of potatoes: a low dome of small leaves, dark inside
+        float round_ = 6.28318 * a, up = 0.15 + 0.85 * sqrt(b);
+        vec2 out_ = way(round_), side = vec2(-out_.y, out_.x);
+        vec3 on = vec3(out_ * size * sqrt(max(0.0, 1.0 - up * up)) * 1.15, size * 1.05 * up);
+        float wide = size * (child == 0 ? 0.62 : 0.46);
+        q = on + (n == 2 ? vec3(out_ * 0.85, 0.15 - 0.5 * (1.0 - up)) * wide : vec3(side * (n == 0 ? -0.62 : 0.62) - out_ * 0.35, 0.10) * wide);
+        q.z = max(q.z, 0.02);
+        light = (0.42 + 0.62 * up) * (n == 2 ? 1.16 : 0.92) * (0.8 + 0.35 * max(dot(out_, frame.sun.xy), 0.0) / max(frame.sun.z, 0.35));
+    } else if (kind == BEET) {                                      // a rosette of long leaves that arch over
+        float round_ = turn + (float(k) + 0.33 * float(child)) * 0.7854 + 0.5 * a, up = 0.35 + 0.65 * b;
+        vec2 out_ = way(round_), side = vec2(-out_.y, out_.x);
+        float long_ = size * (1.25 + 0.40 * a);
+        q = n == 0 ? vec3(out_ * 0.10 * long_ - side * 0.05 * long_, 0.05) : n == 1 ? vec3(out_ * 0.66 * long_ + side * 0.30 * long_, 0.95 * long_ * up) : vec3(out_ * long_ * 1.05 - side * 0.12 * long_, 0.62 * long_ * up);
+        light = (n == 0 ? 0.45 : n == 1 ? 1.18 : 0.98) * (0.85 + 0.3 * max(dot(out_, frame.sun.xy), 0.0) / max(frame.sun.z, 0.35));
+    } else {                                                        // a lump of earth or stone
         vec3 P[3];
         for (int i = 0; i < 2; ++i) {
             int e = (k + i) & 7;
             float r = unit((h ^ uint(e) * 0x85ebca6bu) * 0xc2b2ae35u);
-            P[i] = leaf ? vec3(way(turn + (float(k) + (i == 0 ? 0.05 : 0.95)) * 0.7854) * size * (0.75 + 0.55 * a), size * (0.25 + 0.35 * b)) : vec3(way(turn + float(e) * 0.7854) * size * (0.7 + 0.6 * r), -0.02);
+            P[i] = vec3(way(turn + float(e) * 0.7854) * size * (0.7 + 0.6 * r), -0.02);
         }
-        P[2] = vec3(leaf ? 0.0 : 0.12 * size, 0.0, size * (leaf ? 0.95 : 0.62));
+        P[2] = vec3(0.12 * size, 0.0, size * 0.62);
         q = P[n];
         vec3 up = normalize(cross(P[1] - P[2], P[0] - P[2]) + vec3(0, 0, 1e-6));
         if (up.z < 0.0) up = -up;
         light = 0.25 + 0.75 * max(dot(up, frame.sun), 0.0) / max(frame.sun.z, 0.2);
-        if (leaf) light = mix(light, 1.0, 0.5) * (n == 2 ? 0.8 : 1.1);
     }
     vPos = foot + q;
     vColour = vec4(mix(c * (0.9 + 0.2 * b), vec3(0.80, 0.83, 0.88), smoothstep(0.5, 4.0, frame.snow) * 0.5), light);

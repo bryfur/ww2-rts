@@ -155,7 +155,7 @@ private:
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures land_, sunless_;
-    Pipeline ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
+    Pipeline near_, nearDug_, ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;

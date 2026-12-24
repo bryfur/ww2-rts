@@ -1,5 +1,5 @@
 // What covers the ground close up: tufts of grass, stubble in its rows, clods, leaves of potatoes and beet, standing corn, field stones, molehills.
-// The ground is cut into squares of 12.5 m; each square near the eye is given its 625 sprigs once, here, by the rules of `tilled()` and the
+// The ground is cut into squares of 12.5 m; each square near the eye is given its 625 sprigs once, here, by the rules of `grownOn()` and the
 // colours of `main()` in shaders/terrain.frag, and keeps them until the month has moved on. The shader decides by the ground a sprig stands on
 // which of its two kinds it is, one for tilled land and one for grass, or none. Sprigs are in an order drawn by lot, so that a square farther
 // off simply shows fewer of them.
@@ -21,7 +21,7 @@ constexpr double kSquare = render::Trodden::kSquare;                            
 constexpr int kSide = render::Trodden::kSide, kSprigs = kSide * kSide, kCorners = 24;   // a sprig is eight triangles; grass near by has two more tufts beside it
 constexpr int kPlaces = 384;                                    // squares on the graphics card, 12.5 kB each
 constexpr float kReach = 110, kFull = 40;                        // metres from the eye: none beyond, all of them within
-enum Kind : uint8_t { None, Tuft, Stubble, Corn, Leaves, Lump, Seeds, Thistle, Dock, Pat };
+enum Kind : uint8_t { None, Tuft, Stubble, Corn, Leaves, Lump, Seeds, Thistle, Dock, Pat, Beet };
 
 struct Sprig { uint32_t xy; float z; uint32_t look, crop, grass; };                      // look: kind on tilled land, on grass, their sizes, turn; matches shaders/cover.vert
 struct Colour { float r, g, b; };
@@ -31,35 +31,38 @@ float smooth(float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f
 
 struct Plant { Kind kind = None; float size = 0; Colour c{}; float across = 0; };        // size: metres high, or wide for what lies; across: distance between its rows, 0 for none; of Seeds on a meadow, the colour of its heads
 
-// What stands on tilled land: as tilled() in shaders/terrain.frag, which paints the ground under it.
+// What stands on tilled land: as grownOn() in shaders/fields.glsl, in the colours of tilled() in shaders/terrain.frag, which paints the ground under it.
 Plant tilled(const map::Field& f, map::Style style, float month, float lot) {
-    const float u = unit32(f.id), v = unit32(f.id * 7919u);
-    float m = month + (style == map::Style::South ? 0.8f : style == map::Style::North ? -0.6f : 0.0f) + 0.5f * (v - 0.5f);
+    const float v = unit32(f.id * 7919u), r = unit32(f.id * 53u);
+    const map::Tilth t = map::tilth(f.id, style);
+    float m = month + t.shift;
     if (m >= 13) m -= 12;
-    const Colour earth = style == map::Style::Russian ? mix({.27f, .22f, .18f}, {.34f, .28f, .22f}, v) : style == map::Style::South ? mix({.52f, .38f, .26f}, {.58f, .45f, .32f}, v) : mix({.40f, .32f, .24f}, {.48f, .39f, .29f}, v);
-    const Colour stubble = mix({.70f, .61f, .39f}, {.61f, .54f, .35f}, v), corn = mix({.76f, .63f, .33f}, {.70f, .60f, .36f}, v), young = mix({.30f, .42f, .16f}, {.36f, .46f, .20f}, v);
-    const Plant clod{Lump, 0.04f + 0.20f * lot * lot * lot, times(earth, 0.80f + 0.35f * lot)};
-    if (f.edge < 0.6f) return {Tuft, 0.22f + 0.25f * lot, mix({.36f, .39f, .20f}, {.50f, .47f, .28f}, lot * (1 - 0.8f * smooth(4.2f, 5.0f, m) * (1 - smooth(6.3f, 7.8f, m))))};          // the baulk, fresh in May
-    const bool winter = u < 0.44f;
-    if (u < 0.64f) {
-        const float cut = winter ? 7.9f : 8.3f, turned = winter ? 10.0f : 8.7f;
-        if (m >= turned || (!winter && m < 4.6f)) {
+    const Colour earth = style == map::Style::Russian ? mix({.285f, .24f, .20f}, {.355f, .30f, .245f}, v) : style == map::Style::South ? mix({.515f, .40f, .30f}, {.585f, .475f, .36f}, v) : mix({.41f, .355f, .285f}, {.505f, .45f, .37f}, v);
+    const Colour straw = mix({.66f, .59f, .425f}, {.59f, .535f, .395f}, v), young = mix({.315f, .385f, .185f}, {.36f, .42f, .215f}, v);
+    const Plant clod{Lump, 0.04f + 0.20f * lot * lot * lot, times(earth, 0.76f + 0.30f * lot)};
+    if (f.edge < 0.55f) return {Tuft, 0.26f + 0.34f * lot, mix({.36f, .39f, .21f}, {.55f, .50f, .34f}, lot * (1 - 0.8f * smooth(4.2f, 5.0f, m) * (1 - smooth(6.3f, 7.8f, m))))};          // the baulk, fresh in May
+    if (t.crop <= map::Crop_::SummerCorn) {
+        const bool winter = t.crop == map::Crop_::WinterCorn;
+        if (m >= t.plough || (!winter && m < 4.6f)) {
             const float sown = winter ? smooth(10.7f, 11.6f, m) : 0;
             return lot < sown ? Plant{Tuft, 0.05f + 0.05f * lot, young, 0.4f} : clod;
         }
-        if (m >= cut) return {Stubble, 0.13f + 0.07f * lot, times(stubble, 1.06f + 0.14f * lot), 0.35f};
-        const float up = winter ? 0.10f + 0.85f * smooth(4.0f, 6.0f, m) : 0.85f * smooth(4.6f, 6.4f, m);
+        if (m >= t.skimmed) return lot < 0.45f ? Plant{Stubble, 0.05f + 0.10f * lot, times(straw, 0.95f)} : clod;
+        if (m >= t.cut) return {Stubble, 0.13f + 0.07f * lot, times(straw, 1.0f + 0.16f * lot), 0.36f};
+        const float up = winter ? 0.10f + 1.0f * smooth(4.0f, 6.0f, m) : 0.85f * smooth(4.6f, 6.4f, m);
         if (up < 0.05f) return clod;
-        return {up < 0.3f ? Tuft : Corn, up * (0.85f + 0.25f * lot), mix(mix(times(young, 0.95f), young, lot), corn, smooth(6.4f, 7.4f, m)), 0.4f};
+        return {up < 0.3f ? Tuft : Corn, up * (0.85f + 0.25f * lot), mix(mix(young, {.41f, .45f, .25f}, lot), mix({.70f, .595f, .385f}, {.62f, .545f, .38f}, v), smooth(6.4f, 7.4f, m)), 0.4f};
     }
-    if (u < 0.86f) {
+    if (t.crop == map::Crop_::Roots) {
         const float grown = smooth(5.8f, 6.9f, m) * (1 - smooth(9.9f, 10.5f, m));
         if (grown < 0.1f) return clod;
         const bool beet = unit32(f.id * 104729u) < 0.35f;
-        const Colour leaf = mix(mix({.31f, .38f, .18f}, {.37f, .42f, .20f}, v), beet ? Colour{.33f, .47f, .20f} : Colour{.47f, .43f, .22f}, (beet ? 0.7f : 0.6f * smooth(8.3f, 9.4f, m)) * (0.6f + 0.4f * lot));       // potatoes yellow in September
-        return {Leaves, (0.20f + 0.12f * lot) * (0.4f + 0.6f * grown), leaf, 0.75f};
+        const Colour leaf = beet ? mix(mix({.29f, .335f, .205f}, {.335f, .375f, .23f}, v), {.38f, .43f, .26f}, 0.6f * lot) : mix(mix({.325f, .35f, .22f}, {.375f, .39f, .245f}, v), {.48f, .425f, .27f}, smooth(8.3f, 9.7f, m) * (0.15f + 0.85f * r * lot));       // the haulm of potatoes dies in September
+        return {beet ? Beet : Leaves, (0.24f + 0.13f * lot) * (0.4f + 0.6f * grown), times(leaf, 0.92f + 0.25f * lot), beet ? 0.5f : 0.70f};
     }
-    return {Tuft, 0.16f + 0.14f * lot, mix(times(mix({.44f, .47f, .25f}, {.51f, .51f, .29f}, v), 0.80f + 0.35f * lot), {.45f, .42f, .28f}, 1 - smooth(3.5f, 5.0f, m) + smooth(10.8f, 12.0f, m))};     // clover, fallow
+    const float dead = 1 - smooth(3.5f, 5.0f, m) + smooth(10.8f, 12.0f, m);
+    if (unit32(f.id) < 0.94f) return {Tuft, 0.16f + 0.14f * lot, mix(times(mix({.34f, .385f, .235f}, {.395f, .425f, .265f}, v), 0.85f + 0.35f * lot), {.45f, .42f, .30f}, dead)};     // clover
+    return {Tuft, 0.14f + 0.36f * lot * lot, mix(times(mix({.44f, .435f, .29f}, {.50f, .475f, .335f}, v), 0.82f + 0.36f * lot), {.45f, .42f, .30f}, dead)};     // fallow
 }
 
 // What grows and lies on a meadow. Each block of fields is hay or pasture, and pastures have what cattle leave: thistles, docks, pats. Tussocks and

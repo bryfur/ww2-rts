@@ -26,7 +26,7 @@ mkdir -p "$Q" "$Q-ld" out; t=$(date +%s%N).$$; me=$Q/$t; ld=$Q-ld/$t; echo "$PWD
 trap 'rm -f "$me" "$ld" "$mark"' EXIT; trap 'exit 130' INT TERM
 first() { local t; for t in "$(dirname "$1")"/*; do if kill -0 "${t##*.}" 2> /dev/null; then [ "$t" = "$1" ]; return; else rm -f "$t"; fi; done; }     # am I the first of those still waiting?
 for ((n = 0;; ++n)); do
-  if [ "${BLENDER_HOST:-bryan-ld}" = bryan-ld ] && [ ! -e ../BRYAN-LD-CLOSED ] && first "$ld"; then
+  if [ "${BLENDER_HOST:-bryan-ld}" = bryan-ld ] && [ "$ASKED" = 1 ] && first "$ld"; then
       rm -f "$mark"
       (while sleep 1; do ls out > /dev/null; [ -e "$mark" ] && { rm -f "$me" "$ld"; break; }; done) & w=$!
       ssh -o ControlMaster=no -o ControlPath=none bryan-ld "$desk"

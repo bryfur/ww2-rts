@@ -539,6 +539,16 @@ template <class A> void Campaign::visit(A& a) {
         a.list(dumps, [&](Dump& d) { all(d.cell, d.nation, d.tons, d.since); if (d.cell < 0 || size_t(d.cell) >= ground->size() || d.nation >= kNations || d.tons < 0) a.ok = false, d = {}; });
         a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (size_t(w.first < 0 ? -1 - w.first : w.first) >= units.size()) a.ok = false, w = {}; });
     }
+    // The weather, sky.cpp: how much of it is history's, whom the cold has taken and what the staffs have said about the ground. It begins with a 29. A war without it has the sky of its seed from this day on.
+    bool skied = season != nullptr;
+    if constexpr (A::reading) skied = a.ok && a.p != a.end && *a.p == 29, skyReal = season ? season->get("real", 14) : 14, frozen.clear();
+    if (skied) {
+        uint8_t mark = 29;
+        a.number(mark), a.number(skyReal), a.list(frozen, [&](int32_t& n) { a.number(n); });
+        a.list(grounds, [&](Told& q) { all(q.hq, q.what, q.hour); });
+        if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
+        for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
+    } else grounds.clear();
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -683,7 +693,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
+    forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
     if (reports) rims();
     return true;
 }

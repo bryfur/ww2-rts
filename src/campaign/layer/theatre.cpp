@@ -140,6 +140,7 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 void Theatre::update(View& v, Game& g) {
     g.supplyShown = supply_;
     if (!war_) return;
+    if (Campaign::skyShift) war_->weather();                       // a script has asked for the sky of another day
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);

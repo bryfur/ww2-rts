@@ -348,6 +348,8 @@ struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = f
 class Navy {
 public:
     std::shared_ptr<const Book> book;
+    std::shared_ptr<const map::Weather> sky;                    // of the war it belongs to: Campaign::weather() sets it. Without one the book's
+    const map::Weather* weather() const { return sky ? sky.get() : book->weather.get(); }
     std::vector<Ship> ships;
     std::vector<Squadron> squadrons;
     std::vector<Battery> batteries;

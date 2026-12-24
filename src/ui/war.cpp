@@ -670,8 +670,8 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     landsTell(g);
     groupMarks(p, g), drawOthers(p, g), drawExercises(p, g), drawAims(p, g), drawBouts(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
-    clockSheet(p, g), traySheet(p, g), weeksSlip(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
-    hudBar(p, g), hudViews(p, g);
+    clockSheet(p, g), traySheet(p, g), weeksSlip(p, g), skyTicket(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
+    hudBar(p, g), hudViews(p, g), groundKey(p, g);
     if (papers_) {
         armySheet(p, g);
         if (!landOf(g)) warDiary(p, g);

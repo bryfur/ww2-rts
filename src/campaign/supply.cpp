@@ -87,6 +87,38 @@ void Campaign::feed(Unit& u, float points) {
     q.usedShells += shells, q.fuel -= petrol, q.usedFuel += petrol;
 }
 
+// Tonnes that go to a division on a usual day of the front: bread and what its own country does not give, fodder, shells and petrol for what its columns have used up, spread over two days.
+int64_t Campaign::wants(const Unit& u) const {
+    const Type& t = types[size_t(u.type)];
+    return (int64_t(u.men) * 2 + int64_t(t.horses) * 5 + (shellLoad(t) * (1000 - u.ammo) + fuelLoad(t) * (1000 - u.fuel)) / 2000) / 1000 + 1;
+}
+// How much of that gets there, per cent: everybody on the way back to the railway wants the same road, and it carries what it carries. The way is the one supplies() has just found.
+std::vector<uint8_t> Campaign::carried(std::vector<int32_t>* load) const {
+    const Ground& g = *ground;
+    std::vector<uint8_t> out(units.size(), 100);
+    if (!skies_) return out;
+    // desert: whoever lives there by one road shares it already, in supplies(): not a second time.
+    static thread_local std::vector<int32_t> asked, stamp;      // [square]: tonnes a day over it
+    static thread_local std::vector<int> touched;
+    if (asked.size() != g.size()) asked.assign(g.size(), 0);
+    touched.clear();
+    auto back = [&](int c) {                                    // a step nearer to the railway: 8 km at the least
+        int best = -1, far = haul[size_t(c)];
+        for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && haul[size_t(q)] >= 0 && haul[size_t(q)] < far && friends(owner[size_t(c)], owner[size_t(q)])) far = haul[size_t(q)], best = q;
+        return best;
+    };
+    auto fed = [&](const Unit& u) { return u.inField() && war(u.nation) && (companies || u.state != State::Away) && haul[size_t(u.cell)] > 0; };
+    for (auto& u : units) if (fed(u)) { const auto w = int32_t(wants(u)); for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0; c = back(c)) { if (!asked[size_t(c)]) touched.push_back(c); asked[size_t(c)] += w; } }
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; fed(u)) {
+        int64_t part = 100;
+        for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0; c = back(c)) part = std::min(part, roadTons(c) * 100 / std::max(1, asked[size_t(c)]));
+        out[i] = uint8_t(std::clamp<int64_t>(part, 0, 100));
+    }
+    if (load) *load = asked;
+    for (int c : touched) asked[size_t(c)] = 0;
+    return out;
+}
+
 bool Campaign::besieged(const Unit& u) const {
     int closed = 0;
     for (int d = 0; d < 8; ++d) {
@@ -263,7 +295,8 @@ void Campaign::supplies() {
                 float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(g.south() ? 8 : 30, g.road[size_t(q)]));
                 Land l = Land(g.land[size_t(q)]);
                 km *= l == Land::Mountain ? 2.0f : l == Land::Marsh ? 1.6f : l == Land::Hills ? 1.2f : 1.0f;
-                if (g.great[size_t(c)] >> d & 1) km += 10;
+                if (skies_) km *= 200 / float(skies_->soil[size_t(q)].wheels + skies_->soil[size_t(q)].horse);         // lorries and carts, by the ground of today
+                if (g.great[size_t(c)] >> d & 1 && !bears(c, 5, true)) km += 10;
                 if (!threat_[owner[size_t(q)]].empty() && threat_[owner[size_t(q)]][size_t(q)]) km *= at(q).empty() ? 3.0f : 1.3f;       // under fire, or past enemies
                 km *= 1 + float(harried(q, owner[size_t(q)])) / 200;
                 int v = k + std::max(1, int(km));
@@ -309,6 +342,7 @@ void Campaign::supplies() {
     for (auto& f : overseas) landed_.push_back(landed(f)), whole.push_back(seat(f.host) >= 0 && friends(f.nation, owner[size_t(seat(f.host))]) && f.hq >= 0 ? landOf(f.nation, {seat(f.host)}) : std::vector<uint8_t>(g.size()));
     if (home) rations(home);
     for (auto& k : lands) rations(k);
+    const std::vector<uint8_t> comes = carried();
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (u.gone_() || !war(u.nation) || u.state == State::OnTrain || u.state == State::OnShip || (u.state == State::Away && !companies)) continue;       // away in a battle opened by hand: it comes back with what it has
@@ -319,8 +353,8 @@ void Campaign::supplies() {
         else if (a && main[size_t(a)]) {
             u.cut = 0;
             const int over = landed_.empty() ? -1 : this->guest(u);
-            const bool sand = g.south() && g.desert[size_t(u.cell)];
-            const float points = sand ? carted(u, haul[size_t(u.cell)] < 0 ? 0 : 130 * std::min(part[i], quay[size_t(a)] > 0 ? quay[size_t(a)] : 1)) : road(u);
+            const bool sand = g.south() && g.desert[size_t(u.cell)];     // there the lorries share by the ton; elsewhere all who stand behind one road share it: sky.cpp
+            const float points = sand ? carted(u, haul[size_t(u.cell)] < 0 ? 0 : 130 * std::min(part[i], quay[size_t(a)] > 0 ? quay[size_t(a)] : 1)) : road(u) * float(comes[i]) / 100;
             feed(u, over < 0 ? points : points * landed_[size_t(over)]);
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {

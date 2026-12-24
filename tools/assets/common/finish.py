@@ -156,7 +156,8 @@ def check(m, raws):
     name, kind, limit = m['name'], m['kind'], parts.LIMITS[m['kind'] if len(raws) < 5 else 'near ' + m['kind']]
     lo, hi = np.array(m['lo']), np.array(m['hi'])
     if name.startswith('Prop_'): return                         # what a man holds: drawn in his pose, one triangle from afar
-    if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < lo[2] < 0.12: bad(f'{name}: stands {lo[2]:+.2f} m from the ground')
+    foot = m['footprint'][2] if kind in ('man', 'horse') else lo[2]         # theirs is a box for all, larger than each of them
+    if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < foot < 0.12: bad(f'{name}: stands {foot:+.2f} m from the ground')
     if kind in ('vehicle', 'aircraft') and not m.get('aside') and abs(lo[1] + hi[1]) > 0.35: bad(f'{name}: not in the middle, sides at {lo[1]:.2f} and {hi[1]:.2f}')
     if kind in ('vehicle', 'gun', 'aircraft', 'ship') and not m.get('net'):
         from . import backs                                     # what lies open must face the eye: the bake is black on the backs of faces

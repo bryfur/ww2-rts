@@ -70,7 +70,9 @@ def turnto(a, b, near_a, near_b):
 
 
 class Man:
-    def __init__(self, sex='male', people=None, age=0.12, muscle=0.47, weight=0.33, shapes=None, tall=1.75, curl=(66, 74, 48), lift=0.028):
+    def __init__(self, sex='male', people=None, age=0.12, muscle=0.47, weight=0.33, shapes=None, tall=1.75, curl=(66, 74, 48), lift=0.028, free=False):
+        if free:                                # an empty hand: the fingers a little bent, the thumb beside them
+            curl = (20, 30, 18)
         self.sex = sex
         d = np.zeros((N, 3))
         macro(sex, people or {'caucasian': 1.0}, age, muscle, weight, d)
@@ -139,7 +141,7 @@ class Man:
             axis = V(1, 0, 0)
             palm = np.cross(d0, V(1, 0, 0)) * g
             for f in (2, 3, 4, 5):
-                r, at = rh, None
+                r, at = fromvec(palm * g * np.radians({2: -7, 3: -1, 4: 6, 5: 13}[f])) @ rh, None        # side by side, not spread as in the base mesh
                 for i in (1, 2, 3):
                     b = f'finger{f}-{i}' + e
                     a, z = J(b), J(b, 1)
@@ -151,11 +153,11 @@ class Man:
                     limb([b], r, a, at)
                     at = at + r @ (z - a)
             r, at = rh, None
-            for i, (bow, over) in ((1, (30, 26)), (2, (52, 6)), (3, (44, 0))):         # the thumb lies over them
+            for i, (bow, over, down) in ((1, (16, 26, 30)), (2, (16, 0, 14)), (3, (12, 0, 6))) if free else ((1, (16, 38, 34)), (2, (16, 16, 26)), (3, (12, 12, 20))):         # the thumb lies over them
                 b = f'finger1-{i}' + e
                 a, z = J(b), J(b, 1)
                 at = to_hand(a) if at is None else at
-                r = fromvec(d0 * np.radians(over) * -g) @ fromvec(palm * np.radians(bow) * -g * 0.4) @ fromvec(axis * np.radians(-bow * 0.8) * g) @ r
+                r = fromvec(d0 * np.radians(over) * -g) @ fromvec(palm * np.radians(down) * -g) @ fromvec(axis * np.radians(-bow * 0.8) * g) @ r
                 limb([b], r, a, at)
                 at = at + r @ (z - a)
             hi, kn, an = J('upperleg01' + e), J('lowerleg01' + e), J('foot' + e)

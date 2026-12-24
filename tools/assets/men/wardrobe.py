@@ -369,7 +369,7 @@ class Wardrobe:
         self.now = now = type('Now', (), {})()
         now.face, now.skin, now.parts, now.key, now.covered, now.stout = self.faces[(h + 5 * i) % len(self.faces)], None, [], None, 9.0, 0.0
         d = getattr(f, 'who', {})
-        now.folk = bool(d)
+        now.folk, now.free = bool(d), not who.get('weapon')
         now.she, now.child = 'skirt' in d, d.get('head_size', 1.0) > 1
         if now.child:
             now.face = faces.CHILDREN[1 if now.she else (h + i) % 2 * 2]
@@ -479,10 +479,10 @@ class Wardrobe:
     def b_hands(self, m, q, tint, kind='skin'):
         skin = self.skins[self.now.skin if self.now.skin is not None else faces.FACES[self.now.face]['skin'] % len(self.skins)]
         tone = faces.SKINS[skin]['tone'] * V(0.97, 0.90, 0.88) / 0.8 if kind == 'skin' else tint
-        face = self.now.face
+        face, free = self.now.face, self.now.free
         for i in (0, 1):
-            key = 'hand', i, face
-            self.now.parts.append((self.once(key, lambda: self.bodies.hands(face, 10 ** 6)[i], tone), 0.038, key))
+            key = 'hand', i, face, free
+            self.now.parts.append((self.once(key, lambda: self.bodies.hands(face, 10 ** 6, free)[i], tone), 0.038, key))
 
     def b_pelvis(self, m, q, cloth, full=False):
         pass                                    # the trousers have a seat

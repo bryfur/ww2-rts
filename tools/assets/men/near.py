@@ -7,7 +7,7 @@ import numpy as np
 import kit
 from kit import Mesh, V, unit, smooth, ring, loft, path, tube, box, ribbon, srgb, TAU, Chart
 import body as b
-import faces, tailor
+import anatomy, faces, tailor
 from page import *
 from skel import *
 
@@ -213,6 +213,11 @@ class Garment:
             o = V(-0.020, ANKLE[1] * (1 - 2 * s), 0)
             q = g.p[j] - o
             a = np.arctan2(q[:, 1], q[:, 0])
+            # The rows above come down with the edge, evenly, so that no long faces hang between them and the boot
+            l = np.nonzero((g.p[:, 1] * (1 - 2 * s) > 0) & (g.p[:, 2] < 0.60) & np.isin(np.arange(len(g.p)), np.unique(g.f[keep])))[0]
+            by = np.argsort(a)
+            edge = np.interp(np.arctan2(g.p[l, 1] - o[1], g.p[l, 0] - o[0]), a[by], g.p[j[by], 2], period=2 * math.pi)
+            g.p[l, 2] = 0.392 + 0.208 * np.clip((g.p[l, 2] - edge) / (0.60 - edge), 0, 1)
             g.p[j] = o + np.stack([np.cos(a) * 0.060, np.sin(a) * 0.054, np.full(len(j), 0.392)], 1)
         for s in (0, 1):                        # above it they hang over the edge a little, no wider than wool falls
             o = V(-0.020, ANKLE[1] * (1 - 2 * s), 0)
@@ -385,6 +390,12 @@ def neckline(g):
     return lambda t: (M(np.asarray(t)) @ kr, M(np.asarray(t)) @ kh)
 
 
+@functools.lru_cache(None)
+def empty_handed(face):
+    k = faces.FACES[face % len(faces.FACES)]
+    return anatomy.Man(k.get('sex', 'male'), k.get('people'), age=k['age'], weight=k['weight'], free=True)
+
+
 class Bodies:
     """Heads, eyes and hands on the page."""
     def __init__(self, page, skins, big=True):
@@ -542,8 +553,8 @@ class Bodies:
             U = np.clip(np.array(U), 0, 1)
             m.add(np.array(P), self.page.charts['eye'].at(U[:, 0], U[:, 1]), F, WHITE * 0.9, (HEAD, HEAD, 1), 180, close=False)
 
-    def hands(self, face, count):
-        a = faces.man(face)
+    def hands(self, face, count, free=False):
+        a = empty_handed(face) if free else faces.man(face)
         out = []
         for s in (0, 1):
             on = self.hand[s]

@@ -1,5 +1,5 @@
 // What calls him, and how loudly. Three places and no more: a paper of state that lies on the table; "What is asked of you" (steps.cpp); and below it one proposal of one staff, this page.
-// The staffs take turns: navy, air force, factories, laboratories, the cabinet, his own objectives. Whoever has something to propose waits until it is his day and the one before him has
+// The staffs take turns: navy, the armies on quiet fronts, intelligence, air force, factories, laboratories, the cabinet, his own objectives. Whoever has something to propose waits until it is his day and the one before him has
 // been answered, or has lain there for four days; "Not now" is good for a week, in peace for a month. The button of the page it speaks of has a small blue point, and no other has one.
 // Red with a number on a button is only for what is lost if he does not look: armies that wait for his word.
 // And one rule for the clock: what lies over the map, a page or a paper, holds it as long as it lies there, whoever has opened it; what lies beside the map does not.
@@ -98,7 +98,7 @@ void Ui::propose(app::Game& g) {
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"sea", 0}, {"air", 1}, {"intel", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);

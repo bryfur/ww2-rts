@@ -251,22 +251,22 @@ airfield	Nikolayevsk	Soviet Union	140.650	53.160	2		memory	low
 airfield	Ulan Bator	Mongolia	106.770	47.840	3		memory	low
 airfield	Bayan Tumen	Mongolia	114.650	48.130	4	Base of Zhukov's aircraft in 1939	memory	low
 airfield	Tamsag Bulak	Mongolia	117.270	47.260	4	Base of Zhukov's aircraft in 1939	memory	low
-airfield	Hanoi (Gia Lam)	French Indochina	105.890	21.040	4		memory	low
-airfield	Hanoi (Bach Mai)	French Indochina	105.830	21.000	3		memory	low
-airfield	Haiphong (Cat Bi)	French Indochina	106.720	20.820	2		memory	low
-airfield	Tong	French Indochina	105.450	21.130	3		memory	low
-airfield	Langson	French Indochina	106.720	21.840	2		memory	low
-airfield	Vinh	French Indochina	105.670	18.740	2		memory	low
-airfield	Tourane	French Indochina	108.200	16.040	3		memory	low
-airfield	Hué (Phu Bai)	French Indochina	107.700	16.400	2		memory	low
-airfield	Nha Trang	French Indochina	109.190	12.230	3		memory	low
-airfield	Bien Hoa	French Indochina	106.820	10.980	3		memory	low
-airfield	Saigon (Tan Son Nhut)	French Indochina	106.660	10.820	4	Japan's bombers of 10 December 1941	memory	low
-airfield	Thu Dau Mot	French Indochina	106.650	10.990	3		memory	low
-airfield	Soc Trang	French Indochina	105.960	9.580	3		memory	low
-airfield	Phnom Penh	French Indochina	104.840	11.550	3		memory	low
-airfield	Siem Reap	French Indochina	103.820	13.410	2		memory	low
-airfield	Vientiane	French Indochina	102.560	17.990	2		memory	low
+airfield	Hanoi (Gia Lam)	Tonkin	105.890	21.040	4		memory	low
+airfield	Hanoi (Bach Mai)	Tonkin	105.830	21.000	3		memory	low
+airfield	Haiphong (Cat Bi)	Tonkin	106.720	20.820	2		memory	low
+airfield	Tong	Tonkin	105.450	21.130	3		memory	low
+airfield	Langson	Tonkin	106.720	21.840	2		memory	low
+airfield	Vinh	Annam	105.670	18.740	2		memory	low
+airfield	Tourane	Annam	108.200	16.040	3		memory	low
+airfield	Hué (Phu Bai)	Annam	107.700	16.400	2		memory	low
+airfield	Nha Trang	Annam	109.190	12.230	3		memory	low
+airfield	Bien Hoa	Cochinchina	106.820	10.980	3		memory	low
+airfield	Saigon (Tan Son Nhut)	Cochinchina	106.660	10.820	4	Japan's bombers of 10 December 1941	memory	low
+airfield	Thu Dau Mot	Cochinchina	106.650	10.990	3		memory	low
+airfield	Soc Trang	Cochinchina	105.960	9.580	3		memory	low
+airfield	Phnom Penh	Cambodia	104.840	11.550	3		memory	low
+airfield	Siem Reap	Cambodia	103.820	13.410	2		memory	low
+airfield	Vientiane	Laos	102.560	17.990	2		memory	low
 airfield	Don Muang	Siam	100.600	13.910	4		memory	low
 airfield	Lopburi	Siam	100.660	14.870	3		memory	low
 airfield	Korat	Siam	102.080	14.930	3		memory	low
@@ -277,24 +277,24 @@ airfield	Prachuap Khiri Khan	Siam	99.800	11.790	2	Fought over on 8 December 1941
 airfield	Singora	Siam	100.610	7.190	3		memory	low
 airfield	Pattani	Siam	101.150	6.780	2		memory	low
 airfield	Raheng (Tak)	Siam	99.250	16.900	2		memory	low
-airfield	Singapore (Tengah)	British Malaya	103.710	1.390	4		memory	low
-airfield	Singapore (Sembawang)	British Malaya	103.810	1.430	4		memory	low
-airfield	Singapore (Seletar)	British Malaya	103.870	1.420	4	Flying boats	memory	low
-airfield	Singapore (Kallang)	British Malaya	103.870	1.310	3		memory	low
-airfield	Kluang	British Malaya	103.310	2.040	3		memory	low
-airfield	Kuala Lumpur	British Malaya	101.700	3.110	3		memory	low
-airfield	Ipoh	British Malaya	101.090	4.570	2		memory	low
-airfield	Butterworth	British Malaya	100.390	5.470	3		memory	low
-airfield	Sungei Patani	British Malaya	100.400	5.650	3		memory	low
-airfield	Alor Star	British Malaya	100.400	6.190	3		memory	low
-airfield	Kota Bharu	British Malaya	102.290	6.170	3	The first landing of the Pacific war, an hour and a half before Pearl Harbor	memory	low
-airfield	Gong Kedah	British Malaya	102.420	5.930	3		memory	low
-airfield	Machang	British Malaya	102.210	5.770	2		memory	low
-airfield	Kuantan	British Malaya	103.210	3.780	3		memory	low
-airfield	Kahang	British Malaya	103.550	2.230	3		memory	low
-airfield	Kuching	British Borneo	110.350	1.480	2		memory	low
-airfield	Miri (Lutong)	British Borneo	114.000	4.470	1		memory	low
-airfield	Labuan	British Borneo	115.250	5.300	1		memory	low
+airfield	Singapore (Tengah)	Unfederated Malay States	103.710	1.390	4		memory	low
+airfield	Singapore (Sembawang)	Unfederated Malay States	103.810	1.430	4		memory	low
+airfield	Singapore (Seletar)	Unfederated Malay States	103.870	1.420	4	Flying boats	memory	low
+airfield	Singapore (Kallang)	Straits Settlements	103.870	1.310	3		memory	low
+airfield	Kluang	Unfederated Malay States	103.310	2.040	3		memory	low
+airfield	Kuala Lumpur	Federated Malay States	101.700	3.110	3		memory	low
+airfield	Ipoh	Federated Malay States	101.090	4.570	2		memory	low
+airfield	Butterworth	Straits Settlements	100.390	5.470	3		memory	low
+airfield	Sungei Patani	Straits Settlements	100.400	5.650	3		memory	low
+airfield	Alor Star	Unfederated Malay States	100.400	6.190	3		memory	low
+airfield	Kota Bharu	Unfederated Malay States	102.290	6.170	3	The first landing of the Pacific war, an hour and a half before Pearl Harbor	memory	low
+airfield	Gong Kedah	Unfederated Malay States	102.420	5.930	3		memory	low
+airfield	Machang	Unfederated Malay States	102.210	5.770	2		memory	low
+airfield	Kuantan	Federated Malay States	103.210	3.780	3		memory	low
+airfield	Kahang	Unfederated Malay States	103.550	2.230	3		memory	low
+airfield	Kuching	Sarawak	110.350	1.480	2		memory	low
+airfield	Miri (Lutong)	Sarawak	114.000	4.470	1		memory	low
+airfield	Labuan	Brunei	115.250	5.300	1		memory	low
 airfield	Batavia (Kemajoran)	Netherlands East Indies	106.850	-6.150	4		memory	low
 airfield	Batavia (Tjililitan)	Netherlands East Indies	106.890	-6.270	3		memory	low
 airfield	Kalidjati	Netherlands East Indies	107.660	-6.530	4	Where the Dutch army surrendered on 8 March 1942	memory	low

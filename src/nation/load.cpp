@@ -84,7 +84,7 @@ bool curve(Files& f, const std::string& id, int month, int64_t v) {
     Data& d = *f.data;
     Curve* c = id == "productivity" ? &d.productivity : id == "copper_shell" ? &d.copperShell : id == "copper_arms" ? &d.copperArms : id == "steel_shell" ? &d.steelShell
         : id == "foreign" ? &d.foreign : id == "harvest" ? &d.harvest : id == "rail_weather" ? &d.railWeather : id == "camps" ? &d.camps
-        : id == "money" ? &d.money : id == "market" ? &d.market : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
+        : id == "money" ? &d.money : id == "power" ? &d.power : id == "market" ? &d.market : id == "exports" ? &d.exports : id == "invisibles" ? &d.invisibles : id == "invisibles_free" ? &d.invisiblesFree : id == "labour_service" ? &d.labour : id == "income" ? &d.income : nullptr;
     if (!c && id.rfind("route.", 0) == 0) { int r = d.route(std::string_view(id).substr(6)); if (r >= 0) c = &d.routes[size_t(r)].scale; }
     if (!c) return false;
     c->at.push_back({month, v});
@@ -330,15 +330,17 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         const int m = pick(kMatId, t.at(i, "good"));
         r.design = m < 0 ? d.design(t.at(i, "good")) : -1;
         if (m < 0 && r.design < 0) return fail(t, i, "unknown good");
-        if (r.design >= 0) d.designs[size_t(r.design)].abroad = true;
         r.id = t.at(i, "id"), r.name = t.at(i, "name"), r.mat = Mat(std::max(0, m));
         if (!t.at(i, "from").empty() && !readDate(t.at(i, "from"), r.from)) return fail(t, i, "bad date");
         if (!t.at(i, "until").empty() && !readDate(t.at(i, "until"), r.until)) return fail(t, i, "bad date");
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * (r.design >= 0 ? 1e3 : 1e6)));
+        if (r.design >= 0 && std::any_of(std::begin(r.month), std::end(r.month), [](int64_t n) { return n > 0; })) d.designs[size_t(r.design)].abroad = true;      // what goes out is made at home
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
-        r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0;
+        r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0, r.dial = t.number(i, "dial") != 0;
         d.routes.push_back(r);
     }
+
+    if (d.routes.size() > size_t(kRoutes)) { error = "too many routes"; return false; }
 
     if (!open("curves.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -454,6 +456,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         }
         std::stable_sort(f.called.begin(), f.called.end(), [](auto& a, auto& b) { return a.day < b.day; });
         f.from = f.called.empty() ? 0 : f.called.front().day;
+        f.beside = std::none_of(f.called.begin(), f.called.end(), [](auto& c) { return c.key.rfind("steel.", 0) == 0; });
     } else
     // A start in peace whose own decisions end with the peace goes on, once war has come, with those that the same country took in its war.
     if (const std::string war = folder + "/choices_history.tsv"; !start.empty() && std::filesystem::exists(folder + "/" + start) && !f.choices.empty()) {
@@ -505,6 +508,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     std::stable_sort(f.others.lines.begin(), f.others.lines.end(), [](auto& a, auto& b) { return a.day < b.day; });
 
     auto has = [&](const char* key) { return std::any_of(d.tune.begin(), d.tune.end(), [&](auto& x) { return x.first == key; }); };
+    for (int m = 0; m < kMats; ++m) d.hoard[m] = d.get(std::string("hoard_") + kMatId[m], 6);
     d.buys = has("buys_in_war"), d.peace = has("exchange") && !has("at_war");
     if (d.peace) {                                              // rows "war.KEY" take the place of KEY with mobilisation
         auto war = std::make_shared<Data>(d);
@@ -552,14 +556,14 @@ namespace {
 // Of a day in peace history's list; in a war that came out of it the war's own, from the day it began, whatever the calendar says.
 template <class F> void today(const Files& f, const Economy& e, F&& each) {
     const int war = f.called.empty() ? 0 : e.warSince(), day = e.today();
-    for (auto& c : f.choices) if (c.day == day && (!war || c.key == "money")) each(c);
+    for (auto& c : f.choices) if (c.day == day && (!war || f.beside || c.key == "money")) each(c);
     if (war) for (auto& c : f.called) if (war + 1 + std::max(0, c.day - f.from) == day) each(c);
 }
 }  // namespace
 Policy asHistory(const Files& f, const Economy& e) {
     Policy p = f.start;
     const int war = f.called.empty() ? 0 : e.warSince(), day = e.today();
-    for (auto& c : f.choices) if (c.day <= day && (!war || c.day <= war || c.key == "money")) set(p, *e.data, c.key, c.value);
+    for (auto& c : f.choices) if (c.day <= day && (!war || f.beside || c.day <= war || c.key == "money")) set(p, *e.data, c.key, c.value);
     if (war) for (auto& c : f.called) if (war + 1 + std::max(0, c.day - f.from) <= day) set(p, *e.data, c.key, c.value);
     // Divisions once raised are not raised again.
     std::fill(std::begin(p.raise), std::end(p.raise), 0), std::fill(std::begin(p.disband), std::end(p.disband), 0), std::fill(std::begin(p.convert), std::end(p.convert), 0);

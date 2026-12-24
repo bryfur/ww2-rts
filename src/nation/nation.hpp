@@ -10,6 +10,7 @@
 #pragma once
 #include "calendar.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -62,7 +63,7 @@ struct Curve {                                  // a value for each month, strai
     std::vector<std::pair<int, int64_t>> at;    // month of the calendar, value
     int64_t operator()(int month) const;
 };
-constexpr int kDesigns = 64;
+constexpr int kDesigns = 64, kRoutes = 40;
 struct Design {                                 // a model that can be put in production
     std::string id, name;
     Kind kind = Rifle;
@@ -90,6 +91,7 @@ struct Route {                                  // one good from one country, by
     int pay = 0;                                // thousandths that fail when exports of steel and coal fall short
     bool open = true;
     std::string sea;                            // its ships' route in data/oob/sea_routes.tsv
+    bool dial = false;                          // how much of it is wanted he can say: Policy::route, by the name route.ID
     bool blockade = false;                      // nothing but the blockade shuts it
 };
 struct Type {                                   // establishment of a division
@@ -152,6 +154,7 @@ struct Data {
     Names names;
     std::vector<Target> targets;
     std::string folder;                         // where its files lie
+    int64_t hoard[kMats] = {};                  // months of use it lays by before it orders less: 6, or the rows hoard_* of start.tsv
     bool buys = false;                          // it goes on buying abroad when there is war: whoever rules the sea, and whoever stays out
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come
     int begins = 0;                             // the day the files describe
@@ -171,6 +174,7 @@ struct Data {
     std::vector<Pipeline> pipeline;
     std::vector<Cohort> cohorts;
     Curve market;                               // before a war: what the home market orders of the steelworks, thousandths of what they could make; none: all
+    Curve power;                                // thousandths of the coal for power and industry on the first day; none: always the same
     Curve money;                                // history's Policy::money, which exports and invisibles were earned with
     Curve exports, invisibles, invisiblesFree, income;      // before the war, thousands of Reichsmark a month: what exports earn, what debts and services take (in clearing, in free currency), what the state has for its forces
     Curve productivity, copperShell, copperArms, steelShell, foreign, harvest, railWeather, camps, labour;    // camps: prisoners held, for the report alone; labour: young men in the labour service
@@ -224,6 +228,7 @@ struct Policy {
     int cadets = 1600;                          // a year, to be officers two years later
     int week = 48;                              // hours a worker is at the works
     int money = 1000;                           // what the country's money is worth in gold, thousandths of the first day's
+    std::array<int, kRoutes> route = [] { std::array<int, kRoutes> a; a.fill(1000); return a; }();      // thousandths of what a route would bring, or take away; only for routes with Route::dial
     int spares = 100;                           // thousandths of the aircraft works that make engines and parts for machines that fly already
     int olds = 0;                               // thousandths of what the field army lacks that is kept back from new divisions
     bool cadre = false;                         // a new division gets a tenth of its men from old ones: it learns faster, they lose their best
@@ -535,6 +540,7 @@ private:
     void tradeMonth(int month);
     int64_t left() const;                       // thousandths of the country that are still its own, for whoever has the row by_region: with a region go its people, their hearths and what they send by rail
     int64_t bought(const Route& r) const;
+    int64_t due(size_t route, int month) const; // by the calendar and by what he wants of it: a month, below nothing if it is sold
     int64_t sold(size_t route) const;           // of one that sells: what goes in this month, kilograms or thousandths of a piece
     void evacuate(int region, int thousandths); // of its metal industries
     int64_t fromReserve(int64_t men);           // in a war, of those a general call-up left at home
@@ -607,6 +613,7 @@ struct Files {
     std::vector<Change> choices, events;        // what Germany decided, and what the war did, as history went
     std::vector<Change> called;                 // of a start in peace whose own choices end with the peace: what the country decided in its war, counted from the day it began
     int from = 0;                               // the first day of these
+    bool beside = false;                        // these say nothing of steel and floor: then they only come on top of history's own, which go on by the calendar
     std::vector<Series> history;
     Schedule others;
     Powers powers;

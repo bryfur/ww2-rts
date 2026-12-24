@@ -1,0 +1,178 @@
+# Columns as in data/nation/curves.tsv.
+id	month	value	unit	source	note
+steel_shell	1936-01	3400		borrowed	
+copper_shell	1936-01	40		borrowed	
+copper_arms	1936-01	21.4		borrowed	
+foreign	1936-01	0	million	ours	Nobody is brought by force in these books
+camps	1936-01	0	thousand	ours	
+productivity	1936-01	1000		ours	
+productivity	1939-09	1000		ours	
+productivity	1941-06	1040		ours	
+money	1936-01	1000		BMS41	The lira against the dollar
+money	1936-09	1000		BMS41	
+money	1936-10	652		IT_CATALANO	Devalued on 5 October 1936 to 59 per cent of its gold; the dollar of the first day was dearer than that of 1934
+power	1936-01	900		ours	Coal for gas, power and industry, thousandths of the first day's: so that what came in is burnt
+power	1936-09	1000		ours	
+power	1937-06	1380		ours	
+power	1938-06	1440		ours	
+power	1939-08	1440		ours	
+power	1940-06	1520		ours	
+labour_service	1936-01	0	thousand	ours	None
+harvest	1935-08	1000		IT_ISTAT55	10995 kt of all grain
+harvest	1936-08	906		IT_ISTAT55	9966 kt of all grain
+harvest	1937-08	1132		IT_ISTAT55	12457 kt of all grain
+harvest	1938-08	1103		IT_ISTAT55	12138 kt of all grain
+harvest	1939-08	1044		IT_ISTAT55	11488 kt of all grain
+harvest	1940-08	1095		IT_ISTAT55	11475 kt of all grain
+harvest	1941-08	1104		IT_ISTAT55	10652 kt of all grain
+income	1936-01	250	MRM	IT_ASI37	The ministries of War, the Navy and the Air: 14,710 million lire in 1936, 21,504 in 1939, and the colonies beside
+income	1936-08	170	MRM	IT_ASI37	
+income	1938-12	175	MRM	IT_ASI37	
+income	1939-12	240	MRM	IT_ASI37	
+income	1940-06	420	MRM	IT_ASI37	
+exports	1936-01	58	MRM	IT_ISTAT55	5,542 million lire in 1936, 10,444 in 1937, 11,519 in 1940
+exports	1936-06	62	MRM	IT_ISTAT55	
+exports	1936-08	86	MRM	IT_ISTAT55	
+exports	1936-12	118	MRM	IT_ISTAT55	
+exports	1937-06	114	MRM	IT_ISTAT55	
+exports	1938-06	115	MRM	IT_ISTAT55	
+exports	1939-06	117	MRM	IT_ISTAT55	
+exports	1940-02	126	MRM	IT_ISTAT55	
+exports	1940-06	118	MRM	IT_ISTAT55	
+exports	1940-12	121	MRM	IT_ISTAT55	
+exports	1941-03	160	MRM	IT_ISTAT55	
+exports	1941-12	180	MRM	IT_ISTAT55	
+invisibles	1936-01	6	MRM	ours	Travellers, and what Germany lets stand
+invisibles	1937-01	14	MRM	ours	
+invisibles	1938-01	12	MRM	ours	
+invisibles	1939-06	8	MRM	ours	
+invisibles	1940-03	12	MRM	ours	Coal on credit
+invisibles	1941-01	-8	MRM	ours	Germany does not pay for all that it gets
+invisibles_free	1936-01	2	MRM	ours	Money sent home by emigrants, travellers and freight, less what the wars far away cost in foreign money: so that the bank has the gold that it had (BMS41). Put in, not found
+invisibles_free	1936-05	14	MRM	ours	
+invisibles_free	1936-10	32	MRM	ours	
+invisibles_free	1937-12	30	MRM	ours	
+invisibles_free	1938-12	20	MRM	ours	
+invisibles_free	1939-08	6	MRM	ours	
+invisibles_free	1939-10	0	MRM	ours	
+invisibles_free	1940-06	4	MRM	ours	
+route.coal_ruhr_sea	1936-01	1160		IT_RISTUCCIA	
+route.coal_ruhr_sea	1936-05	760		IT_RISTUCCIA	
+route.coal_ruhr_sea	1936-12	850		IT_RISTUCCIA	
+route.coal_ruhr_sea	1937-06	1250		ours	
+route.coal_ruhr_sea	1938-06	1050		ours	
+route.coal_ruhr_sea	1939-08	1000		ours	
+route.coal_ruhr_sea	1939-10	820		ours	
+route.coal_ruhr_sea	1940-02	700		ours	
+route.coal_ruhr_rail	1936-01	900		ours	
+route.coal_ruhr_rail	1939-09	1100		ours	
+route.coal_ruhr_rail	1940-02	3000		ours	
+route.coal_ruhr_rail	1940-06	5600		ours	
+route.coal_ruhr_rail	1940-10	6400		IT_CATALANO	
+route.coal_ruhr_rail	1941-03	6400		IT_CARAMEL	
+route.coal_ruhr_rail	1941-10	6600		ours	
+route.coal_britain	1936-01	0		ours	
+route.coal_britain	1936-06	0		ours	
+route.coal_britain	1936-09	350		ours	
+route.coal_britain	1937-06	1350		ours	
+route.coal_britain	1938-12	1150		ours	
+route.coal_britain	1939-10	1500		ours	
+route.coal_britain	1940-05	900		ours	
+route.coal_poland	1936-01	900		ours	
+route.coal_poland	1937-06	1000		ours	
+route.coal_poland	1939-08	900		ours	
+route.coal_poland	1939-10	330		ours	
+route.scrap	1936-01	900		IT_ISTAT55	
+route.scrap	1937-06	1370		IT_ISTAT55	
+route.scrap	1938-06	1600		IT_ISTAT55	
+route.scrap	1939-06	1530		IT_ISTAT55	
+route.scrap	1940-03	1300		IT_ISTAT55	
+route.scrap	1940-08	480		IT_ISTAT55	
+route.ore	1936-01	400		ours	
+route.ore	1937-06	2100		ours	
+route.ore	1938-06	4100		ours	
+route.ore	1939-12	4300		ours	
+route.steel	1936-01	860		IT_ISTAT55	
+route.steel	1937-06	850		IT_ISTAT55	
+route.steel	1940-03	1100		IT_ISTAT55	
+route.steel_ruhr	1937-01	700		ours	
+route.steel_ruhr	1940-01	1000		ours	
+route.steel_ruhr	1940-07	2800		ours	
+route.steel_ruhr	1941-02	350		IT_ISTAT55	
+route.petrol	1936-01	900		IT_MASCIA	
+route.petrol	1937-06	1230		ours	
+route.petrol	1938-06	1200		IT_MASCIA	
+route.petrol	1939-07	1430		IT_ASI41	
+route.petrol	1939-12	1000		ours	
+route.petrol	1940-05	800		IT_MASCIA	
+route.gasoil	1936-01	900		IT_MASCIA	
+route.gasoil	1937-06	1230		ours	
+route.gasoil	1938-06	1200		IT_MASCIA	
+route.gasoil	1939-07	1430		IT_ASI41	
+route.gasoil	1939-12	1000		ours	
+route.gasoil	1940-05	800		IT_MASCIA	
+route.fueloil	1936-01	880		ours	
+route.fueloil	1937-06	1200		ours	
+route.fueloil	1938-06	1130		ours	
+route.fueloil	1939-07	1900		ours	
+route.fueloil	1939-12	1500		ours	
+route.fueloil	1940-05	1300		ours	
+route.avgas	1936-01	900		ours	
+route.avgas	1938-06	1100		ours	
+route.avgas	1939-09	1800		IT_MASCIA	
+route.avgas	1940-05	1500		ours	
+route.oil_romania	1936-01	1000		ours	
+route.oil_romania	1939-12	900		ours	
+route.oil_romania	1940-08	1000		ours	
+route.oil_romania	1941-06	1250		IT_RMARINA	
+route.petrol_romania	1936-01	1000		ours	
+route.petrol_romania	1939-12	900		ours	
+route.petrol_romania	1940-08	1000		ours	
+route.petrol_romania	1941-06	1250		IT_RMARINA	
+route.gasoil_romania	1936-01	1000		ours	
+route.gasoil_romania	1939-12	900		ours	
+route.gasoil_romania	1940-08	1000		ours	
+route.gasoil_romania	1941-06	1250		IT_RMARINA	
+route.copper	1936-01	1000		IT_ISTAT55	
+route.copper	1939-06	900		IT_ISTAT55	
+route.copper	1940-03	1000		IT_ISTAT55	
+route.rubber	1936-01	800		IT_ISTAT55	
+route.rubber	1937-06	1680		IT_ISTAT55	
+route.rubber	1938-06	2300		IT_ISTAT55	
+route.rubber	1939-06	1250		IT_ISTAT55	
+route.rubber	1940-03	1700		IT_ISTAT55	
+route.grain	1936-01	900		IT_ISTAT55	
+route.grain	1936-10	1500		IT_ISTAT55	
+route.grain	1937-06	3200		IT_ISTAT55	
+route.grain	1937-12	1100		IT_ISTAT55	
+route.grain	1938-06	380		IT_ISTAT55	
+route.grain	1939-06	1050		IT_ISTAT55	
+route.grain	1940-03	1700		IT_ISTAT55	
+route.trucks_out	1936-01	700		ours	
+route.trucks_out	1936-12	1000		ours	
+route.trucks_out	1938-06	800		ours	
+route.trucks_out	1939-09	750		ours	
+route.trucks_out	1940-06	350		ours	
+rail_weather	1939-09	1000		borrowed	
+rail_weather	1939-12	950		borrowed	
+rail_weather	1940-01	830		borrowed	
+rail_weather	1940-02	830		borrowed	
+rail_weather	1940-03	930		borrowed	
+rail_weather	1940-04	1000		borrowed	
+rail_weather	1940-11	1000		borrowed	
+rail_weather	1941-01	930		borrowed	
+rail_weather	1941-02	950		borrowed	
+rail_weather	1941-03	1000		borrowed	
+rail_weather	1941-11	980		borrowed	
+rail_weather	1942-01	860		borrowed	
+rail_weather	1942-02	870		borrowed	
+rail_weather	1942-03	950		borrowed	
+rail_weather	1942-04	1000		borrowed	
+rail_weather	1942-11	1000		borrowed	
+rail_weather	1943-01	960		borrowed	
+rail_weather	1943-03	1000		borrowed	
+rail_weather	1943-11	1000		borrowed	
+rail_weather	1944-01	960		borrowed	
+rail_weather	1944-03	1000		borrowed	
+rail_weather	1944-08	1000		borrowed	
+rail_weather	1944-12	950		borrowed	

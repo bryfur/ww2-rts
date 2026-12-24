@@ -212,6 +212,11 @@ int64_t Economy::capacity(Plant p) const {
     int64_t c = part(data->capacity[p], region(p)) + part(capacity_[p] - data->capacity[p], std::min(1000, region(p)));
     return part(c, 1000 - bombed_[p]);
 }
+int64_t Economy::due(size_t i, int month) const {
+    const Route& r = data->routes[i];
+    const int64_t n = part(r.month[dateOfMonth(month).month - 1], r.scale.at.empty() ? 1000 : r.scale(month));
+    return r.dial ? part(n, policy.route[i]) : n;
+}
 int64_t Economy::left() const { return data->get("by_region", 0) ? std::clamp(region(kPlants), 200, 1000) : 1000; }
 int64_t Economy::moving() const { int64_t s = 0; for (auto& m : floorComing_) s += sum(m, kShops); return s; }
 int64_t Economy::due(int i) const { return sum(building_[i], 14); }
@@ -511,12 +516,13 @@ void Economy::materials(int dim) {
     for (size_t i = 0; i < D.routes.size(); ++i) {
         auto& r = D.routes[i];
         if (!running(int(i))) continue;
-        if (r.month[date.month - 1] < 0) {                      // it is we who deliver
+        const int64_t due = this->due(i, now_.month);
+        if (due < 0) {                                          // it is we who deliver
             const int64_t n = sold(i) / dim;
             if (r.design >= 0) depot_[size_t(r.design)] -= n, now_.shipped[r.design] -= n; else stock_[r.mat] -= n, now_.imported[r.mat] -= n;
             continue;
         }
-        int64_t kg = part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(now_.month)) / dim;
+        int64_t kg = due / dim;
         kg = trades() ? part(kg, bought(r)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
         if (flow_[i] >= 0) kg = part(kg, flow_[i]);
         if (r.design >= 0) { depot_[size_t(r.design)] += kg, now_.shipped[r.design] += kg; continue; }
@@ -544,7 +550,7 @@ void Economy::materials(int dim) {
     int64_t oilwork = part(capacity(Synthetic) / dim, hands);
     // Power stations grow with the works they feed, where the row coal_by_floor says how much of their coal does.
     const int64_t grown = D.get("coal_by_floor", 0), power = grown ? part(D.get("coal_power"), 1000 - grown + mul(grown, sum(floor_, kShops), std::max<int64_t>(1, sum(D.floor, kShops)))) : D.get("coal_power");
-    int64_t wants[4] = {part(power, left()) / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
+    int64_t wants[4] = {part(D.power.at.empty() ? power : part(power, D.power(now_.month)), left()) / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
     static const int first[4] = {1000, 800, 500, 300};
     divide(wants, first, 4, std::max<int64_t>(0, std::min(stock_[Coal], mined + stock_[Coal] / 20)), got);
     for (int64_t g : got) use(Coal, g);
@@ -1341,6 +1347,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     f("urgent", p.urgent, 0, (1 << kProgrammes) - 1);
     static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest", "arms"};
     for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
+    for (size_t i = 0; i < d.routes.size() && i < size_t(kRoutes); ++i) if (d.routes[i].dial) f("route." + d.routes[i].id, p.route[i], 0, 3000);
     f("freeexport", p.dollars, 0, 1000);
     f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300), f("week", p.week, 36, 66), f("money", p.money, 200, 1500);
 }

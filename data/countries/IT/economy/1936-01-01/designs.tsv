@@ -1,0 +1,38 @@
+# Models that Italy can build or buy. Columns as in data/nation/designs.tsv. Written by tools/nation/country_IT.py. Prices in Reichsmark by likeness to German ones and dearer, for small series: all ours; stock and fielded: on the first day.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+carcano	Carcano 91 and 38	rifle	guns	1930-01	75	22	0	0	0	0	900000	700000	ours	
+breda30	Breda 30 and Fiat 35	mg	guns	1930-01	520	100	0	0	0	0	8000	22000	ours	
+brixia	45 and 81 mm mortars	mortar	guns	1935-01	600	160	0	0	0	0	400	1200	ours	
+g65	65/17 gun	infantry_gun	guns	1913-01	6000	2300	0	0	0	0	200	550	ours	
+g47	47/32 gun	at_gun	guns	1935-06	6800	2300	0	0	0	40	0	0	IT_GUNS_S	773 in September 1939
+g75	75 and 100 mm guns	field_gun	guns	1906-01	22000	11000	0	0	0	0	3400	2600	ours	Field and mountain guns, most of them older than the war of 1915; accounts_more.tsv: held.guns.field
+g149	105, 149 and 210 mm guns	heavy_howitzer	guns	1914-01	75000	42000	0	0	0	0	2100	900	ours	accounts_more.tsv: held.guns.heavy
+siege	Railway and coast guns	siege_gun	guns	1914-01	150000	90000	0	0	0	0	150	150	ours	
+breda20	20/65 gun	flak_light	guns	1935-06	15000	2800	0	0	0	100	0	60	ours	
+aa75	75/46 gun	flak_heavy	guns	1934-01	42000	26000	0	0	0	0	0	900	IT_FENIZIO	255 batteries in 1939, nearly all with guns of the last war
+aa90	90/53 gun	flak_heavy	guns	1940-06	60000	34000	0	0	0	200	0	0	ours	
+l3	L3 tankette	light_tank	tanks	1933-06	21000	3600	0	20	0	0	450	600	OOB	1,050 in 1936, 1,400 in 1939 (IT_FENIZIO)
+m11	M 11/39	medium_tank	tanks	1939-05	105000	13500	0	60	0	30	0	0	IT_FENIZIO	The 70 medium tanks of September 1939 were these and old ones; here they come out of the works of that summer
+m13	M 13/40	medium_tank	tanks	1940-07	125000	17000	0	70	0	80	0	0	IT_WW2W	
+sem75	Semovente 75/18	assault_gun	tanks	1941-10	130000	17500	0	70	0	150	0	0	ours	
+ab41	Armoured cars	carrier	tanks	1935-01	34000	7500	0	250	0	0	20	60	ours	
+pavesi	Pavesi and other gun tractors	tractor	trucks	1930-01	22000	7000	0	260	0	0	200	1500	ours	
+spa38	Lorries	truck	trucks	1930-01	8000	3900	0	150	0	0	2000	14000	ours	Every lorry of the country is made here; the army of 1936 had most of its own in Africa
+cr32	CR.32	fighter	planes	1934-01	62000	4600	1100	40	0	0	40	330	ours	Of 1,700 aircraft with the units in 1936 (OOB) and 2,270 of war types in 1939 (accounts_more.tsv)
+cr42	CR.42	fighter	planes	1939-02	76000	5200	1400	45	0	80	0	0	ours	
+c200	C.200 and G.50	fighter	planes	1938-10	100000	6200	2100	50	0	100	0	0	ours	
+c202	C.202	fighter	planes	1941-07	140000	6800	2400	55	0	250	0	0	ours	Its engine is German, or made after it
+sm81	SM.81 and older bombers	bomber	planes	1935-01	210000	11000	2600	130	0	0	30	480	ours	
+sm79	SM.79	bomber	planes	1936-10	235000	12000	2600	130	0	150	0	0	ours	
+br20	BR.20 and Z.1007	bomber	planes	1936-12	270000	13500	5500	140	0	200	0	0	ours	
+p108	P.108	bomber	planes	1941-06	700000	34000	15000	350	0	100	0	0	ours	Four engines; nobody plans with it
+ba65	Ba.65 and Ca.310	dive_bomber	planes	1936-01	120000	7000	2300	60	0	0	0	60	ours	
+ju87it	Ju 87	dive_bomber	planes	1940-08	105000	8600	3600	70	0	0	0	0	memory	Bought in Germany: 100 in August 1940
+sm82	Transports	transport_plane	planes	1935-01	190000	10000	2600	120	0	0	0	60	ours	
+ro37	Ro.37, seaplanes and trainers	other_plane	planes	1934-01	48000	3600	800	35	0	0	100	1100	ours	
+sommergibile	Submarine	submarine	ships	1930-01	4200000	1700000	8000	2000	13	0	0	55	OOB	Price ours
+caccia	Warships and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	62	OOB	A destroyer's price, as in Germany; the battleships that are built or rebuilt in the same measure
+loco	Locomotive	locomotive	rail	1930-01	190000	110000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	7000	9500	0	0	0	0	0	0	borrowed	
+sem34	Semovente 75/34	tank_hunter	tanks	1943-04	150000	19000	0	70	0	150	0	0	ours	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods

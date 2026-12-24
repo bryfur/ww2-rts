@@ -113,12 +113,13 @@ class Country:
         self.write('regions.tsv', about, ['id', 'name', *PLANTS, 'floor', 'held', 'working', 'taken_from', 'own_ore', 'moves', 'source', 'note'], [[*r[:11], 1000, 1000, '', 0, r[11] if len(r) > 11 else 0, 'ours', r[12] if len(r) > 12 else ''] for r in rows])
 
     # id, name, good, tonnes or pieces a month, price, thousandths in free currency, route at sea, source, note, from, until; `blockade`: ids that nothing but a blockade shuts.
-    def routes(self, rows, about, shut=()):
+    # dials: how much of these is bought or sold the player can say, by the name route.ID.
+    def routes(self, rows, about, shut=(), dials=()):
         out = []
         for i, name, good, v, price, free, sea, source, note, *when in rows:
             start, until = (when + ['', ''])[:2]
-            out.append([i, name, good, start, until, *(v if isinstance(v, (list, tuple)) else [v] * 12), price, free, 0, 0 if i in shut else 1, sea, '', source, note])
-        self.write('routes.tsv', about, ['id', 'name', 'good', 'from', 'until', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'price', 'free', 'pay', 'open', 'sea', 'blockade', 'source', 'note'], out)
+            out.append([i, name, good, start, until, *(v if isinstance(v, (list, tuple)) else [v] * 12), price, free, 0, 0 if i in shut else 1, sea, '', *([1 if i in dials else 0] if dials else []), source, note])
+        self.write('routes.tsv', about, ['id', 'name', 'good', 'from', 'until', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec', 'price', 'free', 'pay', 'open', 'sea', 'blockade', *(['dial'] if dials else []), 'source', 'note'], out)
 
     # Curves of its own; metal in shells and arms and the weather on the railways are Germany's, and nobody is brought to work by force.
     def curves(self, own, at='1939-09'):
@@ -128,10 +129,10 @@ class Country:
         rows = [r for r in base if r[0] not in have] + list(own) + [(r['id'], r['month'], r['value'], r['unit'], 'borrowed', '') for r in self.germany('curves.tsv')[1] if r['id'] == 'rail_weather' and 'rail_weather' not in have]
         self.write('curves.tsv', 'Columns as in data/nation/curves.tsv.', ['id', 'month', 'value', 'unit', 'source', 'note'], rows)
 
-    # id, name, men, horses, weeks, equipment, start, note. turns: {id: 'into these'}, what a player can have one turned into; armoured, infantry: which he can raise, by the sort they are offered as; since: from which day.
-    def types(self, rows, about, turns={}, armoured=(), infantry=(), since={}):
+    # id, name, men, horses, weeks, equipment, start, note. turns: {id: 'into these'}, what a player can have one turned into; armoured, infantry: which he can raise, by the sort they are offered as; since: from which day; bodies: what is not counted as a division.
+    def types(self, rows, about, turns={}, armoured=(), infantry=(), since={}, bodies=()):
         offer = {**{k: 'armoured' for k in armoured}, **{k: 'infantry' for k in infantry}}
-        self.write('types.tsv', about, ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'turns', 'offer', 'since', 'source', 'note'], [[*t[:7], 1, 'army', '', turns.get(t[0], ''), offer.get(t[0], ''), since.get(t[0], ''), 'OOB', t[7]] for t in rows])
+        self.write('types.tsv', about, ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'turns', 'offer', 'since', 'source', 'note'], [[*t[:7], 0 if t[0] in bodies else 1, 'army', '', turns.get(t[0], ''), offer.get(t[0], ''), since.get(t[0], ''), 'OOB', t[7]] for t in rows])
         self.write('establishments.tsv', 'None by date yet.', ['type', 'pattern', 'from', 'start', 'tractor', 'source', 'note'], [])
         self.write('food.tsv', 'Nothing is taken from others.', ['id', 'name', 'region', '1939', '1940', '1941', '1942', '1943', '1944', 'workers', 'since', 'source', 'note'], [])
 

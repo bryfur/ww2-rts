@@ -36,4 +36,11 @@ shchuka	Submarine	submarine	ships	1933-01	3600000	1500000	6000	1800	13	0	0	80	ME
 esminets	Warships and merchant ships	warship	ships	1930-01	13000000	25000000	30000	6000	13	0	0	26	ours	A destroyer's price, as in Germany; the battleships on the slips and river ships in the same measure
 loco	Locomotive	locomotive	rail	1930-01	170000	130000	0	0	0	0	0	0	borrowed	
 wagon	Goods wagon	wagon	rail	1930-01	6000	9500	0	0	0	0	0	0	borrowed	Of two axles
+zis2	57 mm anti-tank gun	at_gun	guns	1941-06	13000	5400	0	0	0	100	0	0	ours	
+bs3	100 mm anti-tank gun	at_gun	guns	1944-05	30000	14500	0	0	0	100	0	0	ours	
+t34_85	T-34 with the 85 mm gun	medium_tank	tanks	1944-02	112000	42000	0	260	0	200	0	0	ours	
+is2	IS-2	heavy_tank	tanks	1944-01	210000	72000	0	300	0	200	0	0	ours	
+su76	SU-76 and SU-122	assault_gun	tanks	1942-12	62000	22000	0	120	0	200	0	0	ours	
+su85	SU-85	tank_hunter	tanks	1943-08	105000	39000	0	260	0	200	0	0	ours	
+la5	La-5	fighter	planes	1942-10	82000	6800	1200	60	0	300	0	0	ours	
 civil	Goods for civilians	civil_goods	civil	1930-01	1000	1100	3	0	0	0	0	0	borrowed	One piece is a thousand marks of goods, machines for the works among them

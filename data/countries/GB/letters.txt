@@ -78,7 +78,7 @@ stands
 costs Three are ready in a year, and one of them works.
 gives gold -10;landmark mast 1.40 51.99 Bawdsey in 240d;landmark mast 1.34 51.14 Dover in 420d
 told Britain builds its first radar stations round the Thames
-answer Concrete ears on the cliffs. One knows what they do
+answer Concrete ears on the cliffs. We know what they do
 costs They are twenty feet high, and very fine. On the day of the trial they hear a milk cart.
 gives study chain -300;dial floor.guns 106% for 4;will -1
 told Britain listens for aircraft with concrete mirrors
@@ -150,7 +150,7 @@ gives alarm DE -7;alarm FR 6;alarm CZ 3;dial floor.planes 90% for 6;will -3
 told Britain and Germany agree on how many aircraft each may have
 answer Go on talking until Easter
 stands
-costs One learns something: he always gives a round figure, and Paris always hears of it.
+costs We learn something: he always gives a round figure, and Paris always hears of it.
 gives alarm DE -1;alarm FR 1
 told Britain talks with Berlin about counting aircraft
 answer With Paris at the table, or not at all
@@ -221,7 +221,7 @@ text At Bawdsey they know. The valves and tubes that show the horse also show an
 recall said:gb_bawdsey-3 = At Bawdsey they did know. The house is to be let.
 source memory: the television service from 2 November 1936; the use of its receivers in the first radar for aircraft
 answer Pay for the horse, and order the tubes
-costs In the Edgware Road one can buy a horizon for a hundred guineas. Behind the shop somebody solders it into a crate with "Air Ministry" on it.
+costs In the Edgware Road a horizon can be bought for a hundred guineas. Behind the shop somebody solders it into a crate with "Air Ministry" on it.
 gives gold -10;study airradar 250;landmark mast -0.13 51.59 Alexandra Palace in 60d;will 1
 told Britain pays for television, and for its valves
 answer Two hours a day, and no more money
@@ -251,7 +251,7 @@ gives dig 780 -5.35 36.14 12 Gibraltar in 300d;gold -10;dial floor.guns 93% for 
 told Britain digs into the Rock of Gibraltar
 answer Four guns that point the other way
 stands
-costs They are placed so that one does not see them. The Spanish wave to them.
+costs They are placed where they are not seen. The Spanish wave to them.
 gives dig 320 -5.35 36.14 12 Gibraltar in 150d;alarm ES 1
 told Gibraltar gets some guns that point to Spain
 answer Whoever wins in Spain will need our trade
@@ -353,7 +353,7 @@ costs They sink the convoy four times. The report is stamped "Secret", and then 
 gives study asdic 200;study direction 250;drill 4;gold -4;will -1
 told The Royal Navy practises against submarines at night
 answer It is proven. Build cruisers
-costs They are handsome ships, and one hears them for miles.
+costs They are handsome ships, and can be heard for miles.
 gives dial floor.ships 107% for 6;gold -12;study asdic -150
 told The Admiralty believes that it has beaten the submarine
 answer More of the same exercises
@@ -557,7 +557,7 @@ costs All of them can still ride.
 gives will -2;staff 104
 told The Army Council stays
 answer Take the captains' word for who is any good
-costs Four hundred majors are asked to go into business. In the messes one hears new names, and people who open windows.
+costs Four hundred majors are asked to go into business. In the messes there are new names, and people who open windows.
 gives staff 91;drill 9;will -2
 told Britain's army promotes its young officers
 
@@ -645,7 +645,7 @@ place -3.00 53.41 Liverpool
 sign bread
 need held:austria|from:1938-04-20, !beaten:DE
 weight 55
-text Out of three slices of bread two come by sea. A man in the Department has therefore written down what one would buy if one were afraid: wheat, sugar and whale oil. He has also written down that nobody must notice, for then it costs double.
+text Out of three slices of bread two come by sea. A man in the Department has therefore written down what a country would buy if it were afraid: wheat, sugar and whale oil. He has also written down that nobody must notice, for then it costs double.
 text He would do it himself, over a month, through three brokers who do not know of each other. He only needs eight and a half million pounds and somebody who signs without reading the title.
 source HANCOCK; memory: the secret purchases of April 1938 of wheat, sugar and whale oil for 8.5 million pounds. The three brokers are ours
 answer Buy it, and say nothing
@@ -759,7 +759,7 @@ costs It is far from every bomber and from every engine fitter. They are taught,
 gives gold -75;landmark factory -2.44 53.10 Crewe in 300d;landmark factory -4.36 55.86 Glasgow in 480d;dial floor.planes 114% for 8 in 4;dial floor.guns 94% for 4
 told Rolls-Royce builds works at Crewe and Glasgow
 answer Let the Americans make it
-costs They read the drawings, and send them back: one cannot make an engine from that. They would draw it again, for money.
+costs They read the drawings, and send them back: no engine could be made from that. They would draw it again, for money.
 gives gold -40;favour US 4 gave it the drawings of our best engine;alarm US -3;study line 200
 told American engineers draw a British engine anew
 
@@ -776,7 +776,7 @@ text Lord Runciman, who has built ships and served in cabinets, has been sent to
 text Prague has offered nearly everything by now. He has noticed that each offer frightens the other side, as if it had been told not to accept. He is seventeen days from his grouse, and asks what London would like to read.
 source memory: the mission of August 1938 and its week-ends; WP_MUNICH. The question is ours, and the offers are those of the fourth plan
 answer What he has seen: that nobody wants to agree
-costs It is printed, and for some days people speak of Czechoslovakia as if one could look it up.
+costs It is printed, and for some days people speak of Czechoslovakia as if it could be looked up.
 gives alarm CZ -6;alarm FR -4;alarm DE 5;favour CZ 5 said in print who did not want to agree;will 2;alarm SU -2
 told Lord Runciman reports that Berlin does not want an agreement
 answer That both have a case
@@ -801,7 +801,7 @@ days 6
 text Men with lamps are digging in the flower beds. Thirty-eight million gas masks are handed out in church halls, and there is still none for a child under two. In the hospitals beds have been emptied for the first week. The figure on which that is based is locked in a drawer.
 text The Home Secretary asks whether he should open the drawer. It says six hundred thousand dead in two months.
 recall said:gb_masks36-1 = For the infants there is one, at least, with a pump. Mothers bring them to the church halls and are shown how it works.
-recall said:gb_masks36-3 = There are not thirty-eight million, there are two. The guns that were bought for them stand in Hyde Park, and one can count them from a bus.
+recall said:gb_masks36-3 = There are not thirty-eight million, there are two. The guns that were bought for them stand in Hyde Park, and can be counted from a bus.
 source TITMUSS chapters 1 and 2; COLLIER; the gas masks of September 1938
 answer Open it. People ask anyway
 costs A hundred and fifty thousand leave for Wales in three days. Those who stay fill sandbags as if they were paid for it.
@@ -851,7 +851,7 @@ sign train
 need tried:sudetenland|from:1938-11-20, !beaten:DE
 weight 56
 text Ladies with lists go through every village and ask how many rooms there are, and whether children are liked. Sir John Anderson adds it up. A million and a half places in the first three days, four thousand trains, a label for every child.
-text He has one question of his own, on a separate sheet. When does one tell the parents that they are not going with them?
+text He has one question of his own, on a separate sheet. When are the parents to be told that they are not going with them?
 source TITMUSS chapters 3 and 7; memory: the survey of billets in January 1939
 answer Now, and let them see where
 costs On Sundays mothers from Stepney sit in parlours in Suffolk on the edge of the chair. Some of them still write to one another thirty years later.
@@ -917,7 +917,7 @@ costs Orders go out for three years' work. The Governor asks for his own opinion
 gives gold -260;dial floor.planes 118% for 5;dial floor.guns 118% for 5;dial floor.tanks 112% for 5;alarm DE 2
 told Britain spends its gold on arms
 answer Nobody takes gold out of the country any more
-costs The pound becomes something that one has to fill in a form for. In New York it is sold for less in the street.
+costs The pound becomes something that needs a form. In New York it is sold for less in the street.
 gives gold 90;alarm US 3;alarm CA 2;will -1;dial freeexport 96% for 4
 told Britain stops the export of gold
 

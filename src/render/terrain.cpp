@@ -646,7 +646,7 @@ void Terrain::dig(const Camera& cam) {
     }
     for (int l = 0; l < physics::Earth::kLevels; ++l) {
         float* e = frame.earth[l];
-        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
+        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.empty(l) ? 0 : earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
     }
     cut_.clear();
     for (auto& s : squares_) s.clear();

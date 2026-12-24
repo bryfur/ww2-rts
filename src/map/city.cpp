@@ -15,6 +15,14 @@
 namespace map {
 namespace {
 constexpr float kPi = 3.14159265f, kHouse = 15.8f;
+float noise(double x, double y, uint32_t s) {                   // -1..1, one knot a unit
+    const double fx = std::floor(x), fy = std::floor(y);
+    const auto ix = int32_t(fx), iy = int32_t(fy);
+    float u = float(x - fx), v = float(y - fy);
+    u = u * u * (3 - 2 * u), v = v * v * (3 - 2 * v);
+    const float a = unit32(mix32(ix, iy, s)), b = unit32(mix32(ix + 1, iy, s)), c = unit32(mix32(ix, iy + 1, s)), d = unit32(mix32(ix + 1, iy + 1, s));
+    return 2 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) - 1;
+}
 }
 
 void World::openCores(const std::string& path) {
@@ -83,7 +91,8 @@ const World::Core* World::coreAt(const std::vector<const Core*>& near, double x,
 void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
     const double size = tileSize(level), c = size / kCells;
     if (level < 6) return;
-    const auto near = coresIn(X - c, Y - c, X + size + c, Y + size + c);
+    const double wide = as == City ? 2500 : c;                    // for the picture the paved heart runs out in patches along its rim, not at an ellipse
+    const auto near = coresIn(X - wide, Y - wide, X + size + wide, Y + size + wide);
     bool port = false;
     if (as == City && level >= 12) for (auto& s : shores_) port |= s.quay && s.x1 + 40 > X && s.y1 + 40 > Y && s.x0 - 40 < X + size && s.y0 - 40 < Y + size;
     if (near.empty() && !port) return;
@@ -95,6 +104,15 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
         if (as == City && main != Built) continue;
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
         const Core* k = coreAt(near, x, y);
+        if (as == City && (!k || k->kind <= Core::Rows)) {
+            float in = 9;                                       // 1 at the rim of the nearest heart, 0 in its middle
+            for (auto* q : near) if (q->kind <= Core::Inner) {
+                const double dx = x - q->x, dy = y - q->y, a = (dx * std::cos(q->turn) + dy * std::sin(q->turn)) / q->length, b = (dy * std::cos(q->turn) - dx * std::sin(q->turn)) / q->width;
+                in = std::min(in, float(std::sqrt(a * a + b * b)));
+            }
+            if (in < 1.6f && in + 0.16f * noise(x / 700, y / 700, 88) + 0.13f * noise(x / 210, y / 210, 89) + 0.06f * noise(x / 60, y / 60, 90) < 1.06f) o[0] = City | City << 4, o[1] = 0;
+            continue;
+        }
         if (!k || k->kind == Core::Rows || k->kind == Core::Villas) continue;
         if (main != Built && k->kind == Core::Inner) {          // an old town had no park; where there is one today, it stands on the ruins
             const int far = main == Tree ? 110 : 60;

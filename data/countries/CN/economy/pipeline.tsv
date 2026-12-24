@@ -1,0 +1,9 @@
+# Works on the way on the first day: ours, so that the coal, steel and spirit of the years come out.
+plant	month	value	unit	source	confidence	note
+mines	1940-06	15	kt	ours	low	
+mines	1941-02	80	kt	ours	low	
+steelworks	1940-04	0.08	kt	ours	low	Works from Hanyang, carried up the river and set up again near Chungking
+steelworks	1941-03	0.16	kt	ours	low	
+synthetic	1940-03	0.35	kt	ours	low	Stills in the sugar country of Szechwan
+synthetic	1941-02	0.5	kt	ours	low	
+refinery	1941-04	0.9	kt	ours	low	Yumen

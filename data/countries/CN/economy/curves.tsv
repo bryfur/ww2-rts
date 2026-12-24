@@ -1,0 +1,163 @@
+# Columns as in data/nation/curves.tsv.
+id	month	value	unit	source	note
+copper_arms	1939-09	21.4		borrowed	
+foreign	1939-09	0	million	ours	Nobody is brought by force in these books
+camps	1939-09	0	thousand	ours	
+steel_shell	1939-09	1000		ours	Grenades and mortar bombs of cast iron, and cartridges: far less steel to a tonne than in the shells of others
+copper_shell	1939-09	100		ours	
+productivity	1939-09	1000		ours	
+productivity	1941-12	930		ours	Bombs, worn tools, hungry men
+money	1939-09	1000		ours	Set anew: 6 to 7 cents a yuan in September 1939, on the free market
+money	1940-06	830		memory	
+money	1941-08	800		memory	Held by the funds of London and Washington
+power	1939-09	1000		ours	
+power	1941-12	1180		ours	
+harvest	1939-10	1000		CN_HANDBOOK	Rice 38,182 kt and wheat 9,909 in the fifteen provinces
+harvest	1940-10	868		CN_HANDBOOK	30,943 and 10,056
+harvest	1941-10	855		CN_HANDBOOK	32,176 and 8,256. What came of it in Honan is in the record
+income	1939-09	50	MRM	memory	The forces took three fifths of all that was spent; in marks ours, for the money melts
+income	1941-12	62	MRM	ours	
+exports	1939-09	7.5	MRM	ours	Tungsten, tin, antimony, tung oil, tea, bristles: Free China's part, by our reckoning
+exports	1940-07	5.5	MRM	ours	
+exports	1941-12	5.5	MRM	ours	
+invisibles	1939-09	2.5	MRM	ours	Moscow's credits, for what has no route of its own
+invisibles	1941-07	0	MRM	ours	
+invisibles_free	1939-09	2.7	MRM	ours	What Chinese abroad send, and the loans: 25 million dollars on tung oil, 20 on tin, 25 and 50 in 1940, and ten million pounds of London (CN_CHENKP)
+invisibles_free	1940-10	4.6	MRM	ours	
+invisibles_free	1941-06	7.2	MRM	ours	
+route.steel	1939-09	1000		data/world/china_in.tsv	
+route.steel	1940-05	1250		data/world/china_in.tsv	
+route.steel	1940-06	1000		data/world/china_in.tsv	
+route.steel	1940-07	550		data/world/china_in.tsv	
+route.steel	1940-08	90		data/world/china_in.tsv	
+route.steel	1940-10	200		data/world/china_in.tsv	
+route.steel	1940-11	600		data/world/china_in.tsv	
+route.steel	1941-02	850		data/world/china_in.tsv	
+route.steel	1941-05	1200		data/world/china_in.tsv	
+route.steel	1941-08	1000		data/world/china_in.tsv	
+route.steel	1941-11	1700		data/world/china_in.tsv	
+route.copper	1939-09	1000		data/world/china_in.tsv	
+route.copper	1940-05	1250		data/world/china_in.tsv	
+route.copper	1940-06	1000		data/world/china_in.tsv	
+route.copper	1940-07	550		data/world/china_in.tsv	
+route.copper	1940-08	90		data/world/china_in.tsv	
+route.copper	1940-10	200		data/world/china_in.tsv	
+route.copper	1940-11	600		data/world/china_in.tsv	
+route.copper	1941-02	850		data/world/china_in.tsv	
+route.copper	1941-05	1200		data/world/china_in.tsv	
+route.copper	1941-08	1000		data/world/china_in.tsv	
+route.copper	1941-11	1700		data/world/china_in.tsv	
+route.powder	1939-09	1000		data/world/china_in.tsv	
+route.powder	1940-05	1250		data/world/china_in.tsv	
+route.powder	1940-06	1000		data/world/china_in.tsv	
+route.powder	1940-07	550		data/world/china_in.tsv	
+route.powder	1940-08	90		data/world/china_in.tsv	
+route.powder	1940-10	200		data/world/china_in.tsv	
+route.powder	1940-11	600		data/world/china_in.tsv	
+route.powder	1941-02	850		data/world/china_in.tsv	
+route.powder	1941-05	1200		data/world/china_in.tsv	
+route.powder	1941-08	1000		data/world/china_in.tsv	
+route.powder	1941-11	1700		data/world/china_in.tsv	
+route.rubber	1939-09	1000		data/world/china_in.tsv	
+route.rubber	1940-05	1250		data/world/china_in.tsv	
+route.rubber	1940-06	1000		data/world/china_in.tsv	
+route.rubber	1940-07	550		data/world/china_in.tsv	
+route.rubber	1940-08	90		data/world/china_in.tsv	
+route.rubber	1940-10	200		data/world/china_in.tsv	
+route.rubber	1940-11	600		data/world/china_in.tsv	
+route.rubber	1941-02	850		data/world/china_in.tsv	
+route.rubber	1941-05	1200		data/world/china_in.tsv	
+route.rubber	1941-08	1000		data/world/china_in.tsv	
+route.rubber	1941-11	1700		data/world/china_in.tsv	
+route.petrol	1939-09	1000		data/world/china_in.tsv	
+route.petrol	1940-05	1250		data/world/china_in.tsv	
+route.petrol	1940-06	1000		data/world/china_in.tsv	
+route.petrol	1940-07	550		data/world/china_in.tsv	
+route.petrol	1940-08	90		data/world/china_in.tsv	
+route.petrol	1940-10	200		data/world/china_in.tsv	
+route.petrol	1940-11	600		data/world/china_in.tsv	
+route.petrol	1941-02	850		data/world/china_in.tsv	
+route.petrol	1941-05	1200		data/world/china_in.tsv	
+route.petrol	1941-08	1000		data/world/china_in.tsv	
+route.petrol	1941-11	1700		data/world/china_in.tsv	
+route.gasoil	1939-09	1000		data/world/china_in.tsv	
+route.gasoil	1940-05	1250		data/world/china_in.tsv	
+route.gasoil	1940-06	1000		data/world/china_in.tsv	
+route.gasoil	1940-07	550		data/world/china_in.tsv	
+route.gasoil	1940-08	90		data/world/china_in.tsv	
+route.gasoil	1940-10	200		data/world/china_in.tsv	
+route.gasoil	1940-11	600		data/world/china_in.tsv	
+route.gasoil	1941-02	850		data/world/china_in.tsv	
+route.gasoil	1941-05	1200		data/world/china_in.tsv	
+route.gasoil	1941-08	1000		data/world/china_in.tsv	
+route.gasoil	1941-11	1700		data/world/china_in.tsv	
+route.fueloil	1939-09	1000		data/world/china_in.tsv	
+route.fueloil	1940-05	1250		data/world/china_in.tsv	
+route.fueloil	1940-06	1000		data/world/china_in.tsv	
+route.fueloil	1940-07	550		data/world/china_in.tsv	
+route.fueloil	1940-08	90		data/world/china_in.tsv	
+route.fueloil	1940-10	200		data/world/china_in.tsv	
+route.fueloil	1940-11	600		data/world/china_in.tsv	
+route.fueloil	1941-02	850		data/world/china_in.tsv	
+route.fueloil	1941-05	1200		data/world/china_in.tsv	
+route.fueloil	1941-08	1000		data/world/china_in.tsv	
+route.fueloil	1941-11	1700		data/world/china_in.tsv	
+route.avgas	1939-09	1000		ours	
+route.avgas	1940-08	500		ours	
+route.avgas	1941-06	900		ours	
+route.avgas	1941-12	1300		ours	
+route.trucks	1939-09	1000		data/world/china_in.tsv	
+route.trucks	1940-08	200		data/world/china_in.tsv	
+route.trucks	1940-12	700		data/world/china_in.tsv	
+route.trucks	1941-06	1700		data/world/china_in.tsv	
+route.trucks	1941-11	2300		data/world/china_in.tsv	
+route.trucks_out	1939-09	1000		data/world/china_in.tsv	
+route.trucks_out	1940-08	200		data/world/china_in.tsv	
+route.trucks_out	1940-12	700		data/world/china_in.tsv	
+route.trucks_out	1941-06	1700		data/world/china_in.tsv	
+route.trucks_out	1941-11	2300		data/world/china_in.tsv	
+route.moscow_fighters	1939-09	1000		ours	
+route.moscow_fighters	1940-01	500		ours	
+route.moscow_fighters	1940-10	200		ours	
+route.moscow_fighters	1941-02	1500		CN_CHUIKOV	
+route.moscow_fighters	1941-05	600		ours	
+route.moscow_fighters	1941-07	0		data/world/china_in.tsv	
+route.moscow_bombers	1939-09	1000		ours	
+route.moscow_bombers	1940-01	500		ours	
+route.moscow_bombers	1940-10	200		ours	
+route.moscow_bombers	1941-02	1500		CN_CHUIKOV	
+route.moscow_bombers	1941-05	600		ours	
+route.moscow_bombers	1941-07	0		data/world/china_in.tsv	
+route.moscow_guns	1939-09	600		ours	
+route.moscow_guns	1939-11	1500		ours	
+route.moscow_guns	1940-03	300		ours	
+route.moscow_guns	1941-02	2000		CN_CHUIKOV	
+route.moscow_guns	1941-07	0		data/world/china_in.tsv	
+route.moscow_mg	1939-09	600		ours	
+route.moscow_mg	1939-11	1500		ours	
+route.moscow_mg	1940-03	300		ours	
+route.moscow_mg	1941-02	2000		CN_CHUIKOV	
+route.moscow_mg	1941-07	0		data/world/china_in.tsv	
+rail_weather	1939-09	1000		borrowed	
+rail_weather	1939-12	950		borrowed	
+rail_weather	1940-01	830		borrowed	
+rail_weather	1940-02	830		borrowed	
+rail_weather	1940-03	930		borrowed	
+rail_weather	1940-04	1000		borrowed	
+rail_weather	1940-11	1000		borrowed	
+rail_weather	1941-01	930		borrowed	
+rail_weather	1941-02	950		borrowed	
+rail_weather	1941-03	1000		borrowed	
+rail_weather	1941-11	980		borrowed	
+rail_weather	1942-01	860		borrowed	
+rail_weather	1942-02	870		borrowed	
+rail_weather	1942-03	950		borrowed	
+rail_weather	1942-04	1000		borrowed	
+rail_weather	1942-11	1000		borrowed	
+rail_weather	1943-01	960		borrowed	
+rail_weather	1943-03	1000		borrowed	
+rail_weather	1943-11	1000		borrowed	
+rail_weather	1944-01	960		borrowed	
+rail_weather	1944-03	1000		borrowed	
+rail_weather	1944-08	1000		borrowed	
+rail_weather	1944-12	950		borrowed	

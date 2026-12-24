@@ -1,0 +1,11 @@
+# Kinds of division as the works see them, after data/world/division_types.tsv. start: how many on the first day under Nanking or Chungking (data/world/units_*.tsv).
+id	name	men	horses	weeks	equipment	start	division	service	becomes	turns	offer	since	source	note
+central	Central division	9800	1800	12	rifle=2700 mg=254 mortar=30 at_gun=2 field_gun=3 truck=5	87	1	army		reorganised	infantry		OOB	As Su found them in 1938
+reorganised	Division after the German plan	11400	2350	26	rifle=3800 mg=410 mortar=24 at_gun=4 field_gun=12 truck=60	0	1	army			infantry		OOB	
+provincial	Division of a province	9000	1100	9	rifle=2550 mg=140 mortar=14 field_gun=1 truck=2	101	1	army		central	infantry		OOB	Szechwan's, Kwangtung's, the old armies of the north: under Nanking's orders, fed by it, and led by whoever led them before
+brigade	Independent brigade	4800	300	8	rifle=1700 mg=88 mortar=8 truck=1	8	0	army		central			OOB	
+cavalry	Cavalry division	3200	3000	14	rifle=1800 mg=72 mortar=6 truck=2	8	1	army					OOB	
+mechanised	Mechanised division	11000	300	30	rifle=4500 mg=380 mortar=36 at_gun=12 field_gun=24 truck=450	1	1	army			armoured		OOB	The 200th
+tanks	Armoured regiment	2600	0	30	rifle=700 mg=90 light_tank=110 carrier=30 truck=350	1	0	army			armoured		OOB	
+corps	Artillery of the ministry	5000	2500	20	rifle=2500 mg=60 at_gun=24 field_gun=12 heavy_howitzer=12 truck=120 tractor=24	9	0	army					OOB	Ours
+flak	Anti-aircraft regiments	3000	0	16	rifle=1200 mg=70 flak_heavy=8 flak_light=40 truck=70	6	0	army					OOB	Ours

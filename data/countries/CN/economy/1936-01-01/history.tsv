@@ -1,0 +1,23 @@
+# What history made, a month. Rifles, machine guns and mortars of 1939 to 1941 by the archives of the arsenals; how a year divides into months is ours.
+series	from	to	per_month	unit	source	confidence	note
+made.coal	1936-01	1936-12	2180	kt	memory	medium	
+steel	1936-01	1936-12	4.2	kt	memory	medium	
+imports	1936-01	1936-12	58.4	MRM	memory	medium	
+exports	1936-01	1936-12	43.8	MRM	memory	medium	
+kind.rifle	1936-01	1936-12	5900.0	pieces	data/world/arms_made.tsv	medium	
+kind.mg	1936-01	1936-12	500.0	pieces	CN_ZHANG	medium	
+kind.mortar	1936-01	1936-12	58.33	pieces	CN_ZHANG	medium	
+kind.fighter	1936-01	1936-12	4.0	pieces	ours	medium	
+ammo	1936-01	1936-12	0.62	kt	ours	medium	
+made.coal	1937-01	1937-06	2300	kt	memory	medium	
+steel	1937-01	1937-06	4.6	kt	memory	medium	
+imports	1937-01	1937-06	66	MRM	memory	medium	
+exports	1937-01	1937-06	58	MRM	memory	medium	
+kind.rifle	1937-01	1937-06	6323.86	pieces	CN_ZHANG	medium	
+kind.mg	1937-01	1937-06	354.75	pieces	CN_ZHANG	medium	
+kind.mortar	1937-01	1937-06	92.75	pieces	CN_ZHANG	medium	
+kind.fighter	1937-01	1937-06	5.3	pieces	ours	medium	
+ammo	1937-01	1937-06	0.68	kt	CN_ZHANG	medium	
+exchange	1936-12	1936-12	830	MRM	ours	medium	
+exchange	1937-06	1937-06	948	MRM	memory	medium	
+service.army	1937-06	1937-06	0.62	million	ours	medium	

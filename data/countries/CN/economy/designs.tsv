@@ -1,0 +1,27 @@
+# Models that China has, buys or builds. Columns as in data/nation/designs.tsv. Written by tools/nation/country_CN.py. Prices in Reichsmark by likeness to German ones: all ours; stock and fielded: on the first day, after data/world/division_types.tsv, ours where nothing else stands.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+zhongzheng	Chiang Kai-shek and Hanyang rifles	rifle	guns	1930-01	62	20	0	0	0	0	40000	590000	data/world/arms_made.tsv	All sorts are in these numbers, some of them older than the soldier
+zb26	Czech light and Maxim heavy machine guns	mg	guns	1930-01	640	90	0	0	0	0	2500	38000	CN_ZHANG	The light one after the Czech pattern, by five arsenals
+mortar82	82 mm mortars	mortar	guns	1932-01	620	130	0	0	0	0	500	2900	CN_ZHANG	After Brandt's; 800 more came from Germany in the first year of the war
+type28	Grenade dischargers Type 27 and 28	mortar	guns	1938-06	45	5	0	0	0	0	900	3600	CN_ZHANG	After the Japanese ones, for the shoulder of one man
+pak37cn	37 and 45 mm anti-tank guns	at_gun	guns	1935-06	5700	1000	0	0	0	0	60	330	CN_ZHANG	680 came in the first year and a half of the war. None is made
+bofors75	75 and 76 mm field and mountain guns	field_gun	guns	1914-01	17000	7000	0	0	0	0	90	620	CN_ZHANG	Bofors, Krupp, Schneider, Japanese ones of 1905, and 160 Soviet ones of 1938
+sfh18cn	105 to 150 mm howitzers	heavy_howitzer	guns	1934-01	60000	27000	0	0	0	0	10	110	CN_ZHANG	116 came in the first year and a half of the war
+aa20cn	20 mm guns and 13 mm machine guns	flak_light	guns	1935-06	6500	900	0	0	0	0	40	330	CN_ZHANG	
+aa75cn	75 and 76 mm guns	flak_heavy	guns	1932-01	38000	15000	0	0	0	0	2	48	ours	
+t26cn	Vickers, CV 33 and T-26	light_tank	tanks	1932-01	40000	5200	0	30	0	0	6	140	data/world/division_types.tsv	All from abroad
+sdkfz	Armoured cars	carrier	tanks	1932-01	22000	3600	0	150	0	0	2	40	ours	
+tractorcn	Gun tractors	tractor	trucks	1930-01	20000	6500	0	200	0	0	20	230	ours	
+lorry	Lorries from abroad	truck	trucks	1930-01	7200	3000	0	170	0	0	500	7500	ours	None is made. 3,230 lorries and tractors came in in 1936 by the customs (data/world/china_arms_in.tsv)
+hawk3	Hawk III, put together at Hangchow and Loiwing	fighter	planes	1935-06	74000	4300	1300	40	0	0	5	25	CN_CAMCO	
+i16cn	I-15bis and I-16	fighter	planes	1937-10	72000	4000	700	40	0	0	10	75	data/world/china_arms_in.tsv	From the Soviet Union, on credit
+martin	Martin, Savoia and other bombers	bomber	planes	1935-01	260000	12000	5500	140	0	0	0	5	ours	
+sbcn	SB and DB-3	bomber	planes	1937-10	260000	12500	5500	140	0	0	5	40	data/world/china_arms_in.tsv	From the Soviet Union
+gamma	Northrop and Douglas attack aircraft	dive_bomber	planes	1934-01	120000	6500	2500	60	0	0	0	10	ours	
+dc2	Transports	transport_plane	planes	1935-01	200000	10000	5000	120	0	0	0	12	ours	
+fleet	Trainers and scouts	other_plane	planes	1931-01	26000	2300	500	25	0	0	15	110	ours	
+qianting	Submarine	submarine	ships	1930-01	4200000	1800000	7000	2000	13	0	0	0	ours	China has none
+paoting	River gunboats and steamers	warship	ships	1930-01	3000000	2500000	0	500	13	0	0	12	ours	The fleet was sunk in the Yangtze in 1937 to close it
+loco	Locomotive	locomotive	rail	1930-01	180000	100000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6500	9000	0	0	0	0	0	0	borrowed	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	300	0	0	0	0	0	0	borrowed	One piece is a thousand marks of goods, most of it cotton. What is spun and woven at home is in no book

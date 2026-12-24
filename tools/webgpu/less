@@ -5,4 +5,5 @@ set -e
 cd "$(dirname "$(readlink -f "$0")")/../.."
 D=${1:?less DIR}
 out/squares --data "$D" --check || out/squares --data "$D"
-mkdir -p "$D/less"; out/less "$D" "$D/less"
+mkdir -p "$D/less" "$D/less.new"; out/less "$D" "$D/less.new"
+mv -f "$D"/less.new/* "$D/less/"; rmdir "$D/less.new"           # never written over: a release that is hosted holds the older ones by hard link

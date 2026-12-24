@@ -98,7 +98,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     for (int k = 0; k < 4; ++k) p.sign(from + float(k) * col, y, heads[k], 12, kFaint);
     y += 8 * s;
     auto line = [&](const std::string& name, const Could& o, bool about, uint32_t ink) {
-        p.sign(x, y + 16 * s, name, 14, ink);
+        p.emblem(x + 8 * s, y + 11 * s, 7.5f * s, name), p.sign(x + 22 * s, y + 16 * s, name, 14, ink);
         for (int k = 0; k < 4; ++k) {
             const float bx = from + float(k) * col, room = col - 44 * s, v = o.by[k];
             const int n = about ? (v < 8 ? int(v + 0.5f) : int(v / 5 + 0.5f) * 5) : int(v + 0.5f);

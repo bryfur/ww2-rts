@@ -119,7 +119,8 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         const Bond bond = size_t(i) < ties_.size() ? ties_[size_t(i)].bond : Bond::None;
         p.t.box(x, y + 6 * s, x + 10 * s, y + 16 * s, i == who ? kSelf : kBond[int(bond)]);
         if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
-        p.sign(x + 17 * s, y + 15.5f * s, n.name, 13.5f), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
+        p.emblem(x + 25 * s, y + 11 * s, 7.5f * s, n.name);
+        p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
         hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
         p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
@@ -172,7 +173,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 32);
     p.sheet({x0, top, x1, top + h}, 32);
     hots_.push_back({{x0, top, x1, top + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
-    p.sign(x, top + 28 * s, page.name, 19);
+    p.emblem(x + 13 * s, top + 21 * s, 13 * s, page.name), p.title(x + 34 * s, top + 29 * s, page.name, 25, kInk, e - x - 130 * s);
     if (!own) {
         const float a = p.sign(e, top + 27 * s, words(page.tie.bond), 13.5f, kInk, Right);
         p.t.box(e - a - 17 * s, top + 17 * s, e - a - 6 * s, top + 28 * s, kBond[int(page.tie.bond)]);

@@ -1018,7 +1018,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
         const bool ours = i == g.nation || c.friends(g.nation, uint8_t(i));
         p.t.box(x, y, r, y + l, kRule), y += 17 * s;
         auto figure = [&](int64_t v) { return v <= 0 ? std::string("-") : ours ? thousands(v) : v < 100 ? "few" : thousands(v < 5000 ? (v + 50) / 100 * 100 : (v + 500) / 1000 * 1000); };
-        p.sign(x, y, n.name, 13, i == g.nation ? kInk : c.enemies(g.nation, uint8_t(i)) ? kRed : kInk);
+        p.emblem(x + 7 * s, y - 4.5f * s, 6.5f * s, n.name), p.sign(x + 19 * s, y, n.name, 13, i == g.nation ? kInk : c.enemies(g.nation, uint8_t(i)) ? kRed : kInk);
         p.type(c1, y, figure(n.dead), 12.5f, kInk, Right), p.type(c2, y, figure(n.prisoners), 12.5f, kInk, Right), p.type(r, y, figure(n.tanksLost), 12.5f, kInk, Right);
         y += 7 * s;
     }

@@ -127,6 +127,18 @@ int main(int argc, char** argv) {
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);
     }
+    {   // Beaten to the last man, with nobody left beside it: the victors sit down, and it is a country again afterwards, at peace.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        a.player = 0, a.cabinets.states.player = -1;
+        lose(a, de, fr, 90, 500), a.stops(de, false, false, "Germany: the last organised resistance ends");
+        for (int q : a.ground->landCells) if (a.law[size_t(q)] == de) a.owner[size_t(q)] = a.ground->metres(q, a.seat(fr)) < 700e3 ? fr : gb;
+        days(a, 4);
+        const auto* t = a.affairs.last();
+        check(t && !t->armistice && !a.nations[de].fallen && !a.enemies(fr, de) && !a.enemies(gb, de), "beaten to the last man: the victors sit down, and there is peace; articles", t ? double(t->draft.size()) : 0);
+        if (show && t) for (auto& l : t->lines) printf("      | %s\n", l.c_str());
+        tell(a, from);
+    }
     {   // A hard peace, two years on: whoever had to sign it is strong again and the other is busy elsewhere. First he does what it forbids, then he tears it up.
         Campaign a = c;
         const size_t from = a.events.size();

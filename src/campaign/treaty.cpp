@@ -46,7 +46,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser) {
         if (enemies(n, loser) && !nations[n].fallen) who.push_back({n, 0});
         else if (friends(loser, n) && !nations[n].fallen) for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && enemies(loser, uint8_t(o)) && !nations[o].fallen) {
-            if (w.side[p].day30 * 5 < w.side[k.power[loser]].day30) small.push_back(n); else v.armistice = true;          // whoever is much smaller goes the way of the one he follows
+            if (nations[n].start * 5 < nations[loser].start) small.push_back(n); else v.armistice = true;          // whoever is much smaller goes the way of the one he follows
             break;
         }
     }
@@ -294,6 +294,26 @@ void Campaign::keep() {
             for (auto& u : units) if (!u.gone_() && u.inField() && enemies(chair, u.nation) && u.men > 3000) for (int q : free) near = std::min(near, ground->metres(q, u.cell));
             if (!free.empty() && near < 350e3 && today - t.day > 90) breakTruce(n, chair);
         }
+    }
+}
+// A power is beaten to the last man, and nobody fights on beside it: those who beat it sit down and say what becomes of it. It sits there too, and signs. Not where the victor wants the whole country and no
+// government left in it: then the land is held, and its government speaks from abroad until others ask about it.
+void Campaign::reckoning() {
+    if (affairs.table.state == peace::Table::Open || hour / 24 % 2) return;
+    for (size_t i = 1; i < nations.size(); ++i) {
+        const uint8_t n = uint8_t(i);
+        if (!nations[n].fallen || !nations[n].foes || cabinets.power[n] < 0 || nations[n].dead < 2000 || truce(n) || cabinets.states.rests(cabinets.power[n])) continue;
+        uint8_t victor = 0;
+        bool alone = true;
+        for (size_t o = 1; o < nations.size(); ++o) if (cabinets.power[o] >= 0 && !nations[o].fallen) {
+            if (enemies(n, uint8_t(o)) && (!victor || cabinets.states.view().side[cabinets.power[o]].day30 > cabinets.states.view().side[cabinets.power[victor]].day30)) victor = uint8_t(o);
+            if (friends(n, uint8_t(o)) && nations[o].start * 5 >= nations[n].start) alone &= !(nations[o].foes & nations[n].foes);
+        }
+        if (!victor || !alone || (cabinets.states.view().whole[cabinets.power[victor]] >> cabinets.power[n] & 1)) continue;
+        cabinets.states.refusedTerms(cabinets.power[n], 60);
+        say(Event::Note, n, -1, 2, cabinets.states.The(cabinets.power[n]) + " is beaten, and those who beat it sit down to say what becomes of it").other = victor;
+        openTable(n, victor);
+        return;
     }
 }
 // A war that has worn both out, or that one of them can only lose: once a month those who lead a side find out whether there is a treaty that both could sign. Nobody of the player's is sat down unasked:

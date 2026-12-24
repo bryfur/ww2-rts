@@ -1300,7 +1300,7 @@ private:
     void rights();
     void helpers(), shutRoutes(Country& b);                     // help.cpp
     void holds(), guardLands(), abroad();                         // occupied.cpp
-    void keep(), weariness(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
+    void keep(), weariness(), reckoning(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
     void handOver();
     void barracks();
     void goHome(Unit& u);

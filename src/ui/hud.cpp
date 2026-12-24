@@ -6,7 +6,7 @@
 #include <algorithm>
 
 namespace ui {
-constexpr float kEdge = 12, kWord = 10;
+constexpr float kEdge = 12, kWord = 11.5f;
 
 // Small signs, drawn with the pen: the first six are those of pageIcon().
 void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground) {
@@ -68,16 +68,20 @@ static std::string keyName(const app::Game& g, SDL_Keycode usual) {
 
 void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     const float s = p.s, cx = (r.x0 + r.x1) / 2;
-    const bool near = over(r);
-    if (b.on) p.t.box(r.x0 + s, r.y0 + s, r.x1 - s, r.y1 - s, alpha(kBlue, 0.88f));
-    else if (near && b.live) p.t.box(r.x0 + s, r.y0 + s, r.x1 - s, r.y1 - s, alpha(kBlue, 0.14f));
-    const uint32_t ink = b.on ? kPaper : b.live ? near ? kBlue : kInk : alpha(kFaint, 0.45f);
-    glyph(p, cx, r.y0 + 13 * s, b.sign, ink, b.on ? kBlue : kPaper);
-    p.sign(cx, r.y1 - 4 * s, b.word, b.size, ink, Centre);
-    if (!b.count.empty()) p.t.disc(r.x1 - 7 * s, r.y0 + 7 * s, 5.5f * s, kBlue, 0), p.sign(r.x1 - 7 * s, r.y0 + 10.5f * s, b.count, 9.5f, kPaper, Centre);
-    if (near) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
+    const bool near = over(r) && b.live, down = b.live && time_ - pressedAt_ < 0.13 && pressed_.x0 == r.x0 && pressed_.y0 == r.y0;
+    float& k = wayLit_["hud:" + b.name];                        // lit up and gone out softly, as on the title
+    k = moves_ ? k + std::clamp((near ? 1.0f : 0.0f) - k, -p.v.dt * 9, p.v.dt * 9) : near ? 1.0f : 0.0f;
+    if (b.on) p.t.box(r.x0 + s, r.y0 + s, r.x1 - s, r.y1 - s, kInk);
+    else if (k > 0.01f) p.t.box(r.x0 + s, r.y0 + s, r.x1 - s, r.y1 - s, alpha(kInk, 0.10f * k)), p.t.box(r.x0 + s, r.y1 - 3.5f * s, r.x1 - s, r.y1 - s, alpha(kTicket, k));
+    const uint32_t ink = b.on ? kCream : b.live ? kInk : alpha(kInk, 0.28f);
+    Paint big = p;
+    big.s *= 1.32f;
+    glyph(big, cx, r.y0 + (down ? 18.5f : 17.5f) * s, b.sign, ink, b.on ? kInk : kPaper);
+    p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
+    if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
+    if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
-    if (b.live) click = b.click ? b.click : [&g, k = b.key] { g.press.push_back(k); };
+    if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
     hots_.push_back({r, std::move(click), {}, b.name});
 }
 
@@ -89,6 +93,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     auto add = [&](Sign sign, const char* word, const char* hint, const char* name, SDL_Keycode key, bool live = true, const char* why = "", bool on = false, std::function<void()> click = {}, std::string count = "") {
         all.push_back({sign, word, hint, name, why, std::move(count), key, live, on, std::move(click)});
     };
+    add(Sign::Bars, "Menu", "Menu: save, load, settings", "hud:menu", SDLK_ESCAPE, true, "", false, [this] { openMenu(); });
     if (!aloft_ && war) add(Sign::Europe, "Map", "Back to the map", "hud:map", SDLK_HOME);
     if (!aloft_) add(Sign::Page, "Orders", "What this battle is about", "hud:brief", 0, true, "", briefing_, [this] { briefing_ = !briefing_, sound::play(sound::Cue::Paper); });
     if (aloft_) {
@@ -111,24 +116,25 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
         add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
         add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
-        add(Sign::Moon, "Readiness", "If war came tonight: what each side could field", "hud:tonight", SDLK_F8);
     }
-    if (war) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
-    add(Sign::Bars, "Menu", "Menu: save, load, settings", "hud:menu", SDLK_ESCAPE, true, "", false, [this] { openMenu(); });
+    if (war && !aloft_) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
     // Every button as wide as its word, and all of them left of the clock.
-    const float s = p.s, y0 = 6 * s, y1 = kHud * s;
+    const float s = p.s, y0 = 6 * s, y1 = kHud * s, room = p.v.w / 2 - (231 + kEdge) * s;
     std::vector<float> wide;
     float sum = 0;
     for (float size = kWord; size >= 8; size -= 0.25f) {        // smaller letters rather than under the clock's papers
         wide.clear(), sum = 0;
-        for (auto& b : all) b.size = size, wide.push_back(std::max(22 * s, p.t.width(b.word, {size * s, 0, 0, 0.012f, Text::Sign}) + 0.45f * size * s)), sum += wide.back();
-        if (sum <= 306 * s) break;
+        for (auto& b : all) b.size = size, wide.push_back(std::max(33 * s, p.t.width(b.word, {size * s, 0, 0, 0.012f, Text::Sign}) + 0.7f * size * s)), sum += wide.back();
+        if (sum <= room) break;
     }
-    const float more = std::clamp((306 * s - sum) / float(all.size()), 0.0f, 6 * s);
+    const float more = std::clamp((room - sum) / float(all.size()), 0.0f, 7 * s), x1 = kEdge * s + sum + more * float(all.size());
     float x = kEdge * s;
-    p.t.paper(x, y0, x + sum + more * float(all.size()), y1, kPaper, 7 * s, s, 41);
-    hots_.push_back({{x, y0, x + sum + more * float(all.size()), y1}, {}, {}});
-    for (size_t i = 0; i < all.size(); ++i) hudButton(p, g, {x, y0, x + wide[i] + more, y1}, all[i]), x += wide[i] + more;
+    p.t.paper(x, y0, x1, y1, kPaper, 7 * s, s, 41);
+    hots_.push_back({{x, y0, x1, y1}, {}, {}});
+    for (size_t i = 0; i < all.size(); ++i) {
+        if (i && (all[i].sign == Sign::Works || i == 1)) p.t.box(x, y0 + 9 * s, x + std::max(1.0f, s), y1 - 9 * s, alpha(kInk, 0.22f));     // the menu, the forces, the state
+        hudButton(p, g, {x, y0, x + wide[i] + more, y1}, all[i]), x += wide[i] + more;
+    }
 }
 
 // What the map shows, left of its scale. The last one brings the papers back, so it stays when they are put away.
@@ -140,7 +146,7 @@ void Ui::hudViews(Paint& p, app::Game& g) {
         all.push_back({Sign::Arrow, "Plans", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
     all.push_back({Sign::Papers, "Papers", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
-    const float s = p.s, w = 34 * s, x1 = p.v.w - 240 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 12 * s, y0 = y1 - (kHud - 6) * s;
+    const float s = p.s, w = 42 * s, x1 = p.v.w - 240 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 12 * s, y0 = y1 - (kHud - 6) * s;
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);
     hots_.push_back({{x0, y0, x1, y1}, {}, {}});
     for (size_t i = 0; i < all.size(); ++i) hudButton(p, g, {x0 + w * float(i), y0, x0 + w * float(i + 1), y1}, all[i]);

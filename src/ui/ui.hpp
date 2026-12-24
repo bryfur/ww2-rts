@@ -37,7 +37,8 @@ std::string thousands(int64_t n);                               // 12,345
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
 enum class Sign { Flag, Aircraft, Anchor, Works, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
-constexpr float kHud = 46;
+constexpr float kSaved = 60;                                    // a saved war on the page that opens them
+constexpr float kHud = 54;
 
 class Ui : public app::Layer {
 public:
@@ -280,6 +281,7 @@ private:
     int wayAt_ = 0;                                             // the word that is lit, by the pointer or the keys
     float wayMx_ = -1, wayMy_ = -1;                             // where the pointer lay when the keys moved it
     std::map<std::string, float> wayLit_;
+    void stamp(Paint&, Rect, std::string_view word, uint32_t ink);       // the same on a slip: ink not quite opaque: it cannot be done yet
     void ticket(Paint&, Rect, const char* word, float s, std::function<void()> click, const std::string& name);
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
     bool chooseKey(int key, app::Game&);

@@ -57,10 +57,10 @@ void Ui::worth(Paint& p, app::Game& g, float x, float& y, float e, const campaig
     for (int i = LightTank; i <= TankHunter; ++i) tanks += need[i];
     std::string takes = "Takes " + thousands(t.men) + " men";
     for (auto& [n, what] : {std::pair<int64_t, const char*>{tanks, " tanks"}, {guns, " guns"}, {need[AntiTank], " anti-tank guns"}, {lorries, " lorries"}, {t.horses, " horses"}}) if (n) takes += ", " + thousands(n) + what;
-    for (auto& w : p.wrap(takes + ".", 12.5f, e - x)) p.type(x, y + 10 * s, w, 12.5f), y += 16 * s;
+    for (auto& w : p.lines(takes + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f), y += 16 * s;
     const Economy& eco = booksOf(g)->economy;
     const std::string lack = lacking(eco, need);
-    for (auto& w : p.wrap(lack.empty() ? "The depots have all of it today." : "Not in the depots today: " + lack + ".", 12.5f, e - x)) p.type(x, y + 10 * s, w, 12.5f, lack.empty() ? kBlue : kRed), y += 16 * s;
+    for (auto& w : p.lines(lack.empty() ? "The depots have all of it today." : "Not in the depots today: " + lack + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f, lack.empty() ? kBlue : kRed), y += 16 * s;
 }
 
 void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
@@ -102,8 +102,8 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
         for (size_t j = 0; j < c.types.size() && i >= kOwn; ++j) if (c.types[j].own == i - kOwn) is = int(j);
         const Rect bar{wide - 230 * s, ty - 9 * s, wide - 150 * s, ty + 1 * s};
         if (is >= 0) p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f)), p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * std::min(1.0f, punch(c.types[size_t(is)], true) / 36), bar.y1, alpha(kInk, 0.65f));
-        p.type(r.x0, ty, fits(p, name, 15, wide - 236 * s - r.x0, true), 15, q.kind == i ? kBlue : kInk);
-        p.type(wide - 74 * s, ty, field ? std::to_string(field) : "-", 15, field ? kInk : kFaint, Right), p.type(wide, ty, home ? std::to_string(home) : "-", 15, home ? kInk : kFaint, Right);
+        p.sign(r.x0, ty, fits(p, name, 15, wide - 236 * s - r.x0), 15, q.kind == i ? kBlue : kInk);
+        p.sign(wide - 74 * s, ty, field ? std::to_string(field) : "-", 15, field ? kInk : kFaint, Right), p.sign(wide, ty, home ? std::to_string(home) : "-", 15, home ? kInk : kFaint, Right);
         hots_.push_back({at, [this, i] { works_.kind = i, sound::play(sound::Cue::Paper); }, {}, i >= kOwn ? say("kind:own%d", i - kOwn + 1) : "kind:" + d.types[size_t(i)].id});
         y += row;
     }
@@ -117,7 +117,7 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
     const campaign::Type& t = c.types[size_t(type)];
     const Pattern& w = patternAt(q.kind);
     y = r.y0 + 18 * s;
-    p.type(x, y, own >= 0 ? t.name : noun(d, what), 20);
+    p.sign(x, y, own >= 0 ? t.name : noun(d, what), 20);
     button(p, {e - 150 * s, r.y0 + 1 * s, e, r.y0 + 24 * s}, "Make a new kind of it", 0, false, [this, type, &g] {
         auto& v = works_;
         v.drawing = true, v.from = type, v.count = design::count(v.yard, *g.war, type), v.naming = false;
@@ -131,7 +131,7 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
     float cx = x, cy = y + 10 * s;
     const float half = (e - x) / 2;
     for (int a = 0; a < design::kArms; ++a) if (const int m = n[size_t(a)]) {
-        p.type(cx + 22 * s, cy + 4 * s, std::to_string(m), 14, kInk, Right), p.sign(cx + 30 * s, cy + 4 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13);
+        p.sign(cx + 22 * s, cy + 4 * s, std::to_string(m), 14, kInk, Right), p.sign(cx + 30 * s, cy + 4 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13);
         if (cx > x) cx = x, cy += 18 * s; else cx = x + half;
     }
     if (cx > x) cy += 18 * s;
@@ -184,9 +184,9 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     const Rect field{r.x0, r.y0 + 2 * s, wide, r.y0 + 30 * s};
     if (q.naming || over(field)) p.t.box(field.x0, field.y0, field.x1, field.y1, alpha(kBlue, q.naming ? 0.12f : 0.06f));
     p.t.box(field.x0, field.y1, field.x1, field.y1 + l, q.naming ? kBlue : alpha(kInk, 0.5f));
-    const float end = p.type(r.x0 + 4 * s, r.y0 + 22 * s, q.name, 19, q.naming ? kBlue : kInk);
+    const float end = p.sign(r.x0 + 4 * s, r.y0 + 22 * s, q.name, 19, q.naming ? kBlue : kInk);
     (void)end;
-    if (q.naming && std::fmod(time_, 1.0) < 0.55) { const float cx = r.x0 + 6 * s + p.t.width(q.name, {19 * s, 0, 0, 0, Text::Typewriter}); p.t.box(cx, r.y0 + 7 * s, cx + 1.5f * l, r.y0 + 26 * s, kBlue); }
+    if (q.naming && std::fmod(time_, 1.0) < 0.55) { const float cx = r.x0 + 6 * s + p.t.width(q.name, {19 * s, 0, 0, 0.012f, Text::Sign}); p.t.box(cx, r.y0 + 7 * s, cx + 1.5f * l, r.y0 + 26 * s, kBlue); }
     p.sign(field.x1 - 4 * s, r.y0 + 21 * s, q.naming ? "Enter when it is done" : "Another name", 12, kFaint, Right);
     hots_.push_back({field, [this] { works_.naming = !works_.naming; if (works_.naming) works_.name.clear(); sound::play(sound::Cue::Pencil); }, {}, "design:name"});
     float y = r.y0 + 44 * s;
@@ -195,12 +195,12 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
         if (heads[a][0]) y += 14 * s, p.sign(r.x0, y, heads[a], 12, kFaint), p.t.box(r.x0 + 70 * s, y - 4 * s, wide, y - 4 * s + l, alpha(kRule, 0.8f)), y += 6 * s;
         const int n = q.count[size_t(a)];
         const bool there = most[size_t(a)] > 0;
-        p.type(r.x0, y + 20 * s, kArms_[a].name, 15, !there ? alpha(kFaint, 0.6f) : n ? kInk : kFaint);
+        p.sign(r.x0, y + 20 * s, kArms_[a].name, 15, !there ? alpha(kFaint, 0.6f) : n ? kInk : kFaint);
         if (!there) { p.sign(wide, y + 20 * s, "we have none in our divisions", 12.5f, kFaint, Right), y += 34 * s; continue; }
         const float bx = r.x0 + 196 * s;
         auto by = [this, a](int more) { return [this, a, more] { works_.count[size_t(a)] += more, sound::play(sound::Cue::Pencil); }; };
         nib(p, {bx, y + 4 * s, bx + 24 * s, y + 26 * s}, 2, n > 0 ? std::function<void()>(by(-kArms_[a].step)) : nullptr, say("arm:less:%d", a + 1), "Fewer");
-        p.type(bx + 40 * s, y + 20 * s, std::to_string(n), 17, n != had[size_t(a)] ? kBlue : n ? kInk : kFaint, Centre);
+        p.sign(bx + 40 * s, y + 20 * s, std::to_string(n), 17, n != had[size_t(a)] ? kBlue : n ? kInk : kFaint, Centre);
         nib(p, {bx + 56 * s, y + 4 * s, bx + 80 * s, y + 26 * s}, 3, n < most[size_t(a)] ? std::function<void()>(by(kArms_[a].step)) : nullptr, say("arm:more:%d", a + 1), "More");
         // Each a small block, so that the whole can be seen: his own in blue, what was taken out as an empty one.
         const float room = (wide - bx - 92 * s) / 18;
@@ -215,7 +215,7 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
     const float x = mid + 6 * s, e = r.x1;
     y = r.y0 + 18 * s;
-    p.type(x, y, "What comes of it", 18), y += 18 * s;
+    p.title(x, y, "What comes of it", 22), y += 18 * s;
     p.sign(x, y, "Beside the " + (was.own >= 0 ? was.name : noun(*k->files->data, k->kinds[size_t(q.from)].empty() ? 0 : k->kinds[size_t(q.from)][0])) + " it is made from: blue is more, red is less.", 12.5f, kFaint), y += 12 * s;
     campaign::Type t = was;
     t.men = made.men, t.horses = made.horses, t.trucks = made.trucks, t.tanks = made.tanks, t.guns = made.guns, t.antiTank = made.antiTank, t.speed = made.speed, t.motorised = made.motorised;
@@ -226,7 +226,7 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     notes.push_back(say("It is trained like %s: %d weeks.", an(noun(*k->files->data, made.what)).c_str(), k->files->data->types[size_t(made.what)].weeks));
     if (tanks && !made.motorised) notes.push_back("Its tanks go no faster than its infantry.");
     if (q.count[design::Engineers] != had[design::Engineers] || q.count[design::Scouts] != had[design::Scouts]) notes.push_back("Engineers and reconnaissance count in the battles you look into, company by company; the war at large reckons their men alone.");
-    for (auto& n : notes) for (auto& w : p.wrap(n, 12.5f, e - x)) p.type(x, y + 12 * s, w, 12.5f, kInk), y += 16 * s;
+    for (auto& n : notes) for (auto& w : p.lines(n, 12.5f, e - x)) p.sign(x, y + 12 * s, w, 12.5f, kInk), y += 16 * s;
     y += 16 * s;
     std::string wrong = design::wrong(q.count);
     if (wrong.empty() && q.name.empty()) wrong = "It needs a name.";
@@ -234,7 +234,7 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     for (size_t i = 0; wrong.empty() && i < k->files->data->types.size(); ++i) if (noun(*k->files->data, int(i)) == q.name) wrong = "There is one of that name.";
     if (wrong.empty() && q.count == had) wrong = "Nothing is changed yet.";
     if (wrong.empty() && c.designs.size() >= 24) wrong = "Twenty-four kinds are drawn up: no more.";
-    if (!wrong.empty()) p.type(x, y + 12 * s, wrong, 13, kRed);
+    if (!wrong.empty()) p.sign(x, y + 12 * s, wrong, 13, kRed);
     y += 22 * s;
     button(p, {x, y, x + 130 * s, y + 26 * s}, "Sign it", 0, false, wrong.empty() ? std::function<void()>([this, made, &g] {
         const int n = g.war->draw(made);

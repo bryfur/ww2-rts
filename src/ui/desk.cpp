@@ -207,48 +207,54 @@ void Ui::creditsPage(Paint& p, Rect r) {
         const bool head = line.starts_with("#"), bold = line.starts_with("**");
         if (head) line.erase(0, line.find_first_not_of("# "));
         for (const char* mark : {"**", "`"}) for (size_t i; (i = line.find(mark)) != std::string::npos;) line.erase(i, std::char_traits<char>::length(mark));
-        for (auto& q : p.wrap(line, head ? 16.0f : 12.5f, r.x1 - r.x0 - 14 * s)) rows.push_back({q, head, bold});
+        for (auto& q : p.lines(line, head ? 19.0f : 13.5f, r.x1 - r.x0 - 14 * s)) rows.push_back({q, head, bold});
     }
     const int room = std::max(1, int((r.y1 - r.y0) / step));
     creditsTop_ = std::clamp(creditsTop_, 0, std::max(0, int(rows.size()) - room));
     hots_.push_back({{r.x0 - 30 * s, r.y0 - 60 * s, r.x1 + 30 * s, r.y1}, {}, [this](int d) { creditsTop_ -= d * 3; }, "credits"});
     float y = r.y0 + 12 * s;
     for (int i = creditsTop_; i < std::min(int(rows.size()), creditsTop_ + room); ++i, y += step)
-        if (rows[size_t(i)].head) p.type(r.x0, y, rows[size_t(i)].text, 16); else p.sign(r.x0, y, rows[size_t(i)].text, 13.5f, kInk);
+        if (rows[size_t(i)].head) p.title(r.x0, y, rows[size_t(i)].text, 20); else p.sign(r.x0, y, rows[size_t(i)].text, 13.5f, kInk);
     if (int(rows.size()) > room) {
         const float h = r.y1 - r.y0, k = h / float(rows.size());
         p.t.box(r.x1 + 4 * s, r.y0 + k * float(creditsTop_), r.x1 + 6 * s, r.y0 + k * float(creditsTop_ + room), alpha(kInk, 0.35f));
     }
 }
 void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
-    const float s = p.s, l = std::max(1.0f, s);
-    const int room = int((r.y1 - r.y0) / (40 * s));
+    const float s = p.s, l = std::max(1.0f, s), step = kSaved * s;
+    const int room = std::max(1, int((r.y1 - r.y0) / step + 0.01f));
     savesTop_ = std::clamp(savesTop_, 1, std::max(1, int(saved_.size()) - room + 1));
     hots_.push_back({{r.x0 - 20 * s, r.y0, r.x1 + 20 * s, r.y1}, {}, [this](int d) { savesTop_ -= d; }});
     float y = r.y0;
     for (int i = savesTop_ - 1; i < std::min(int(saved_.size()), savesTop_ - 1 + room); ++i) {
         const auto& f = saved_[size_t(i)];
-        const Rect row{r.x0 - 8 * s, y, r.x1 + 8 * s, y + 39 * s};
-        if (row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
-        std::string t = f.line;                                 // "France, 1 September 1939, ...": whose war it is stands at its head
-        const std::string who = t.substr(0, t.find(", "));
-        if (Paint::known(who)) p.emblem(r.x0 + 15 * s, y + 20 * s, 13 * s, who);
-        const float tx = r.x0 + 38 * s;
-        while (t.size() > 4 && p.t.width(t, {13.5f * s, 0, 0, 0, Text::Typewriter}) > r.x1 - tx) chop(t);
-        p.type(tx, y + 17 * s, t, 13.5f);
+        const Rect row{r.x0 - 14 * s, y, r.x1 + 14 * s, y + step - l};
+        const bool near = over(row);
+        if (near) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.08f)), p.t.box(row.x0, row.y0, row.x0 + 3.5f * s, row.y1, kTicket);
+        // "France, 1 September 1939, 04:45, what one remembers of it": whose war it is stands at its head.
+        std::string t = f.line, who = t.substr(0, t.find(", ")), day;
+        if (Paint::known(who)) t.erase(0, std::min(t.size(), who.size() + 2)); else who.clear();
+        for (int k = 0; k < 2; ++k) { const size_t e = std::min(t.find(", "), t.size()); day += (k ? ", " : "") + t.substr(0, e), t.erase(0, std::min(t.size(), e + 2)); }
+        const float tx = r.x0 + 52 * s;
+        if (!who.empty()) p.emblem(r.x0 + 19 * s, y + step / 2, 19 * s, who);
         const std::time_t when = std::time_t(f.written);
         std::tm tm{};
         localtime_r(&when, &tm);
         char at[64];
         std::strftime(at, sizeof at, "%d %B, %H:%M", &tm);
-        p.sign(tx, y + 32 * s, std::string(f.path.find("/auto-") != std::string::npos ? "autosave, " : "") + at, 12, kFaint);
-        p.t.box(r.x0, y + 39 * s, r.x1, y + 39 * s + l, kRule);
+        const float n = p.sign(r.x1, y + 24 * s, (f.path.find("/auto-") != std::string::npos ? "Autosave, " : "Saved ") + std::string(at[0] == '0' ? at + 1 : at), 13, kInk, Right);
+        p.title(tx, y + 26 * s, day, 24, near ? kRed : kInk, r.x1 - tx - n - 12 * s);
+        std::string text = who + (who.empty() || t.empty() ? "" : ". ") + t;
+        const Text::Style small{14 * s, 0, 0, 0.012f, Text::Sign};
+        if (p.t.width(text, small) > r.x1 - tx) { while (text.size() > 4 && p.t.width(text + "\u2026", small) > r.x1 - tx) chop(text); text += "\u2026"; }
+        p.sign(tx, y + 45 * s, text, 14, kInk);
+        p.t.box(r.x0, y + step - l, r.x1, y + step, kRule);
         hots_.push_back({row, [this, &g, path = f.path] {
             std::string error;
             if (!g.load(path, error)) saidSaved_ = "It cannot be loaded: " + error, menu_ = Saves;
             else sound::play(sound::Cue::Paper), saved_.clear(), savesTop_ = 0;
         }, [this](int d) { savesTop_ -= d; }, say("save:%d", i + 1)});
-        y += 40 * s;
+        y += step;
     }
 }
 void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
@@ -258,7 +264,7 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
         const bool under = name[0] == ' ';
         p.sign(r.x0 + (under ? 14 : 0) * s, y + 17 * s, under ? name + 1 : name, 14, under ? kFaint : kInk);
         if (share >= 0) p.gauge({r.x1 - 210 * s, y + 8 * s, r.x1 - 62 * s, y + 17 * s}, share, alpha(kInk, 0.75f));
-        else p.type(r.x1 - 62 * s, y + 17.5f * s, value, 13.5f, kInk, Right);
+        else p.sign(r.x1 - 62 * s, y + 17 * s, value, 14, kInk, Right);
         hots_.push_back({{r.x0, y, r.x1, y + step_}, {}, change});
         for (int d : {-1, 1}) button(p, {r.x1 - (d < 0 ? 50 : 24) * s, y + 3 * s, r.x1 - (d < 0 ? 28 : 2) * s, y + 22 * s}, d < 0 ? "-" : "+", 0, false, [change, d] { change(d); }, kInk, std::string("set:") + (under ? name + 1 : name) + (d < 0 ? "-" : "+"));
         y += step_;
@@ -299,7 +305,7 @@ void Ui::keysPage(Paint& p, app::Game& g, Rect r) {
         if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.07f));
         p.sign(x, y + 18 * s, Keys::of(i).name, 14);
         const char* key = SDL_GetKeyName(g.keys.now[i]);
-        p.type(x + wide, y + 18 * s, on ? "press a key" : key && *key ? key : "none", 13.5f, on ? kRed : g.keys.now[i] == Keys::of(i).usual ? kInk : kBlue, Right);
+        p.sign(x + wide, y + 18 * s, on ? "press a key" : key && *key ? key : "none", 14, on ? kRed : g.keys.now[i] == Keys::of(i).usual ? kInk : kBlue, Right);
         p.t.box(x, y + high, x + wide, y + high + l, alpha(kRule, 0.7f));
         hots_.push_back({row, [this, &g, i] { asks_ = asks_ == i ? -1 : i, g.asksKey = asks_ >= 0; }, {}, std::string("key:") + Keys::of(i).id});
     }
@@ -559,10 +565,10 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const int fits = std::max(3, int((p.v.h - 16 * s - bare) / (19 * s))), lines = int(body.size()), last = lines > fits ? lines - fits + 2 : 0, seen = last ? fits - 1 : lines;
     if (scrolled_ != q.id) scrolled_ = q.id, readTop_ = 0;
     readTop_ = std::clamp(readTop_, 0, last);
-    const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
+    const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w - 12 * s - w), y0 = std::floor(std::max(8 * s, std::min(56 * s, p.v.h - 12 * s - h)));       // at the right: the map it speaks of stays in sight
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 34 : 20));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
-    const Laid laid = lay(p, 15);
+    const Laid laid = lay(p, 19);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
@@ -599,9 +605,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const Rect ok{x, y0 + h - 58 * s, x + 190 * s, y0 + h - 26 * s};
     const bool ready = plain || choice_ >= 0;
     const uint32_t ink = ready ? kRed : alpha(kFaint, 0.5f);
-    p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, ready && ok.has(mx_, my_) ? 0.18f : 0.07f));
-    p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 21 * s, plain ? q.answers[0].word : "Sign", 16, ink, Centre);
+    stamp(p, ok, plain ? q.answers[0].word : "Sign", ink);
     hots_.push_back({ok, ready ? std::function<void()>([this, sign, plain] { sign(plain ? 0 : choice_); }) : std::function<void()>{}, {}, "decide:yes"});
     if (plain) button(p, {e - 150 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, q.answers[1].word.c_str(), 0, false, [sign] { sign(1); }, kInk, "decide:no");
     else button(p, {e - 100 * s, y0 + h - 55 * s, e, y0 + h - 29 * s}, "Later", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), paperDone(g); }, kInk, "decide:later");
@@ -637,7 +641,7 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 16);
     p.sheet({x0, y0, x0 + w, y0 + h}, 16);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s;
-    p.type(x, y0 + 44 * s, victim, 22), p.sign(e, y0 + 44 * s, "neutral", 13, kFaint, Right);
+    p.title(x, y0 + 44 * s, victim, 32), p.sign(e, y0 + 44 * s, "neutral", 13, kFaint, Right);
     p.t.box(x, y0 + 56 * s, e, y0 + 56 * s + l, alpha(kInk, 0.7f));
     float y = y0 + 84 * s;
     for (auto& q : body) p.type(x, y, q, 14), y += 18 * s;

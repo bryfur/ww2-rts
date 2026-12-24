@@ -110,7 +110,7 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
     p.sheet(box, 17);
     hots_.push_back({box, {}, {}});
     const float x = x0 + 16 * s, r = box.x1 - 16 * s;
-    p.type(x, y0 + 27 * s, h.name.substr(0, h.name.find(" (")), 17), p.sign(r, y0 + 27 * s, from, 12.5f, kFaint, Right);
+    p.title(x, y0 + 27 * s, h.name.substr(0, h.name.find(" (")), 23, kInk, (r - x) * 0.55f), p.sign(r, y0 + 27 * s, from, 12.5f, kFaint, Right);
     p.t.box(x, y0 + 36 * s, r, y0 + 36 * s + line, alpha(kInk, 0.6f));
     float y = y0 + 56 * s;
     for (auto& [t, ink] : body) { if (!t.empty()) p.type(x, y, t, 13.5f, ink); y += (t.empty() ? 7 : 16) * s; }

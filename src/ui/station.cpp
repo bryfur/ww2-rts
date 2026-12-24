@@ -128,7 +128,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Another garrison", 16);
+    p.title(x, slip_.y0 + 27 * s, "Another garrison", 23);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 53 * s;
     for (auto& t : words) p.type(x, y, t, 14, kBlue), y += 17 * s;
@@ -144,7 +144,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     y = y1 - 40 * s;
     const Rect ok{x, y, x + 150 * s, y + 28 * s};
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, kRed, Centre);
+    stamp(p, ok, "Start", kRed);
     hots_.push_back({ok, [this, &g] { signLodge(g); }, {}, "button:Garrison"});
     button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { closeLodge(g); }, kBlue, "button:Drop");
 }

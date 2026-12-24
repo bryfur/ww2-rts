@@ -168,15 +168,15 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     if (say_ < 0 && !weeks_.empty() && weeks_[0].day - today <= 7) say_ = 0;
     for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great) say_ = int(i);
     if (say_ < 0 && !weeks_.empty()) say_ = 0;
-    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing of ours in the next weeks. Begin something: Economy." : "Nothing of ours in the next weeks.", 13, kFaint);
+    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing of ours yet. Begin something: Economy." : "Nothing of ours in the next weeks.", 13, kFaint);
     else {
         const Date_& d = weeks_[size_t(say_)];
         const auto t = calendar::dateOf(d.day);
         const int in = d.day - today;
         const std::string when = say("%d %.3s", t.day, calendar::monthName(t.month)), away = in < 1 ? "today" : in == 1 ? "tomorrow" : in < 21 ? say("%d days", in) : say("%d weeks", (in + 3) / 7);
-        p.type(x0, y + 17 * s, when, 13.5f, kInk), p.sign(x1, y + 17 * s, away, 12.5f, kFaint, Right);
+        p.type(x0, y + 17 * s, when, 13.5f, kInk), p.sign(x1 - 108 * s, y + 17 * s, away, 12.5f, kFaint, Right);
         std::string text = d.text;
-        const float room = x1 - x0 - 118 * s;
+        const float room = x1 - x0 - (118 + 108) * s;
         const Text::Style st{13.5f * s, 0, 0, 0.012f, Text::Sign};
         if (p.t.width(text, st) > room) { while (text.size() > 4 && p.t.width(text + "\u2026", st) > room) chop(text); text += "\u2026"; }
         p.sign(x0 + 56 * s, y + 17 * s, text, 13.5f, d.great ? kBlue : kInk);
@@ -189,8 +189,8 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
         else if (d.at.x != 0) g.lookAt(d.at.x, d.at.y, 400e3);
         else if (d.works) worksOpen(g);
     };
-    if (say_ >= 0) hots_.push_back({{x, y, x + w, y + 20 * s}, [go, i = size_t(say_)] { go(i); }, {}, "weeks:first"});
-    else if (booksOf(g)) hots_.push_back({{x, y, x + w, y + 20 * s}, [this, &g] { worksOpen(g); }, {}, "weeks:first"});
+    if (say_ >= 0) hots_.push_back({{x, y, x + w - 120 * s, y + 20 * s}, [go, i = size_t(say_)] { go(i); }, {}, "weeks:first"});
+    else if (booksOf(g)) hots_.push_back({{x, y, x + w - 120 * s, y + 20 * s}, [this, &g] { worksOpen(g); }, {}, "weeks:first"});
     int n = 0;
     for (auto& [i, a] : put) hots_.push_back({{a - 5 * s, y + 20 * s, a + 5 * s, r.y1}, [go, i = size_t(i)] { go(i); }, {}, say("week:%d", ++n)});
 }

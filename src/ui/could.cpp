@@ -44,15 +44,15 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 23);
     p.sheet({x0, y0, x0 + w, y0 + h}, 23);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
-    const float x = x0 + 36 * s, e = x0 + w - 36 * s, mid = x + 236 * s, top = y0 + 88 * s, bottom = y0 + h - 58 * s;
-    p.type(x, y0 + 46 * s, "Decisions", 22), p.type(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
+    const float x = x0 + 36 * s, e = x0 + w - 36 * s, mid = x + 236 * s, top = y0 + 88 * s, bottom = y0 + h - 66 * s;
+    p.title(x, y0 + 46 * s, "Decisions", 32), p.sign(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
     p.sign(x, y0 + 64 * s, "What you can set in motion yourself. You can stop it until the day it is done.", 13, kFaint);
     p.t.box(x, y0 + 74 * s, e, y0 + 74 * s + l, alpha(kInk, 0.7f));
-    if (could_.empty()) p.type(x, top + 24 * s, g.war->since() < 7 ? "The ministries open at six in the morning." : "There is nothing to decide today.", 14);
+    if (could_.empty()) p.sign(x, top + 24 * s, g.war->since() < 7 ? "The ministries open at six in the morning." : "There is nothing to decide today.", 14);
     // The list.
     std::vector<std::vector<std::string>> titles;
     std::vector<float> high;
-    for (auto& k : could_) titles.push_back(p.wrap(k.title, 13.5f, mid - x - 66 * s)), high.push_back((float(titles.back().size()) * 17 + 12) * s);
+    for (auto& k : could_) titles.push_back(p.lines(k.title, 13.5f, mid - x - 66 * s)), high.push_back((float(titles.back().size()) * 17 + 12) * s);
     int last = int(could_.size());
     for (float f = 0; last > 0 && (f += high[size_t(last) - 1]) <= bottom - top + 1;) --last;
     couldTop_ = std::clamp(couldTop_, 0, last);
@@ -61,21 +61,21 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
     for (size_t i = size_t(couldTop_); i < could_.size() && y + high[i] <= bottom + 1; y += high[i], ++i) {
         const Rect r{x - 8 * s, y, mid - 14 * s, y + high[i] - 3 * s};
         if (int(i) == couldAt_) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
-        for (size_t k = 0; k < titles[i].size(); ++k) p.type(x, y + (15 + 17 * float(k)) * s, titles[i][k], 13.5f, int(i) == couldAt_ ? kBlue : kInk);
+        for (size_t k = 0; k < titles[i].size(); ++k) p.sign(x, y + (15 + 17 * float(k)) * s, titles[i][k], 13.5f, int(i) == couldAt_ ? kBlue : kInk);
         p.sign(r.x1 - 6 * s, y + 15 * s, could_[i].days == 1 ? "1 day" : say("%d days", could_[i].days), 12, kFaint, Right);
         hots_.push_back({r, [this, i] { couldAt_ = int(i), couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, [this](int d) { couldTop_ -= d; }, say("could:%zu", i + 1)});
     }
     // The one he looks at: first what it is, then what it costs and does.
     if (couldAt_ < 0 || couldAt_ >= int(could_.size())) {          // he has just begun something: a second click must not begin the next in the list
         float ty = top;
-        for (auto& t : p.wrap(couldSaid_, 14, e - mid)) p.type(mid, ty + 14 * s, t, 14, kBlue), ty += 18 * s;
+        for (auto& t : p.lines(couldSaid_, 14, e - mid)) p.sign(mid, ty + 14 * s, t, 14, kBlue), ty += 18 * s;
         if (!g.refused.empty()) p.sign(mid, ty + 14 * s, g.refused, 13, kRed);
     } else {
         const campaign::Could& k = could_[size_t(couldAt_)];
         struct Row { std::string text; uint32_t colour; float high; };
         std::vector<Row> rows;
         auto add = [&](const std::string& text, uint32_t colour, float size) {
-            for (size_t i = 0; i < text.size();) { const size_t n = std::min(text.find('\n', i), text.size()); for (auto& t : p.wrap(text.substr(i, n - i), size, e - mid)) rows.push_back({t, colour, 17.5f * s}); i = n + 1; }
+            for (size_t i = 0; i < text.size();) { const size_t n = std::min(text.find('\n', i), text.size()); for (auto& t : p.lines(text.substr(i, n - i), size, e - mid)) rows.push_back({t, colour, 17.5f * s}); i = n + 1; }
         };
         add(k.price, kBlue, 13), rows.push_back({"", kInk, 8 * s}), add(k.text, kInk, 13);
         int end = int(rows.size());
@@ -84,13 +84,13 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         hots_.push_back({{mid, top, x0 + w, bottom}, {}, [this](int d) { couldRead_ -= d * 2; }, "could:text"});
         p.t.box(mid - 10 * s, top, mid - 10 * s + l, bottom, alpha(kInk, 0.25f));
         float ty = top;
-        for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.type(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
+        for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.sign(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
-        button(p, {mid, y0 + h - 44 * s, mid + 108 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : "Begin", 0, false, [this, &g, id = k.id, title = k.title, point = k.point] {
+        ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
             if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
             g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
-        }, kRed, "could:begin");
-        if (!g.refused.empty()) p.sign(mid + 118 * s, y0 + h - 27 * s, g.refused, 13, kRed);
+        }, "could:begin");
+        if (!g.refused.empty()) p.sign(mid + 162 * s, y0 + h - 31 * s, g.refused, 13, kRed);
     }
     button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this, &g] { sound::play(sound::Cue::Slide), couldOpen_ = false, g.refused.clear(); }, kInk, "could:away");
 }

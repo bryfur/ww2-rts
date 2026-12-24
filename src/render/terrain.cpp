@@ -349,7 +349,7 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
-    frame.night[0] = frame.night[1] = 0;
+    frame.night[0] = frame.night[1] = 0, frame.margin = margin;
     if (fair) return;
     const float map_ = step(28000, 260000, float(cam.dist));                            // 1: a map, lit like one
     const float up = sky.sun, day = step(-0.14f, 0.06f, up), low = 1 - step(0.02f, 0.45f, up), cloud = sky.cloud * (1 - map_);

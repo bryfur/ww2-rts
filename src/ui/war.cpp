@@ -1,6 +1,7 @@
 // The war above the battles: the same table with other papers. Which armies there are and what they are about, the war
 // diary with what matters at the height one looks from, the books of losses, the report every morning, and the end.
 #include "ui.hpp"
+#include <array>
 #include "sound/cue.hpp"
 #include <cstdlib>
 #include <utility>
@@ -9,7 +10,7 @@
 namespace ui {
 using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
-constexpr float kWide = 280, kEdge = 12;
+constexpr float kWide = 304, kEdge = 12;
 
 std::string thousands(int64_t n) {
     std::string s = std::to_string(n);
@@ -592,7 +593,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
     landsTell(g);
     groupMarks(p, g), drawOthers(p, g), drawWarGrips(p, g);
     if (drawing_) hint_ = live_.why.empty() ? live_.say : live_.why;
-    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), pencilSlip(p, g), telegram(p, g);
+    clockSheet(p, g), traySheet(p, g), couldSlip(p, g), weeksSlip(p, g), daysTab(p, g), pencilSlip(p, g), telegram(p, g);
     hudBar(p, g), hudViews(p, g);
     if (papers_) {
         armySheet(p, g);
@@ -664,12 +665,13 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         alone = true, open = open < 0 ? rows[0].hq : open;
         rows.clear(), child(-1, 2, 0, child);
     }
-    const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 22 * s;
-    const float line = !countries_ && !skies_ && !waters_ && aimsLine(g) ? step + 2 * s : 0;      // his aims, above the first army
+    const float s = p.s, l = std::max(1.0f, s), e = kEdge * s, step = 25 * s;
+    const bool land = !countries_ && !skies_ && !waters_;
+    const float line = (land && aimsLine(g) ? step + 2 * s : 0) + (land ? 15 * s : 0);      // his aims, and what the columns are, above the first army
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * 0.55f - (46 + kHud - 6) * s - line - below) / step)), all_ = rows.size();
+    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below) / step)), all_ = rows.size();
     armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
     rows.erase(rows.begin(), rows.begin() + armyTop_);
     if (rows.size() > most) rows.resize(most);
@@ -678,44 +680,83 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         const int n = std::max(4, landRows_);
         tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
-    if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * step;
-    if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * step;
+    if (waters_ && !countries_) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * 22 * s;
+    if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * 22 * s;
     const float top = (kHud + 6) * s;                           // under the buttons: hud.cpp
     army_ = {e, top, e + kWide * s, top + 46 * s + tall};
     const Laid laid = lay(p, 2);
     p.sheet(army_, 2);
     hots_.push_back({army_, {}, [this](int d) { armyTop_ -= d; }});
     const float x = army_.x0 + 12 * s;
-    p.type(x, army_.y0 + 26 * s, skies_ ? "Air force" : waters_ ? "Navy" : c.nations[size_t(countries_ && land_ ? land_ : int(g.nation))].name + (countries_ ? " and the others" : ""), 16);
-    p.t.box(x, army_.y0 + 34 * s, army_.x1 - 12 * s, army_.y0 + 34 * s + l, alpha(kInk, 0.6f));
-    if (!skies_ && !waters_) hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, x + 130 * s, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
+    const std::string& whose = c.nations[size_t(countries_ && land_ ? land_ : int(g.nation))].name;
+    p.emblem(x + 12 * s, army_.y0 + 19 * s, 12 * s, whose);
+    p.title(x + 31 * s, army_.y0 + 27 * s, skies_ ? "Air force" : waters_ ? "Navy" : whose + (countries_ ? " and the others" : ""), 23, kInk, army_.x1 - x - (land ? 122 : 46) * s);
+    p.t.box(x, army_.y0 + 35 * s, army_.x1 - 12 * s, army_.y0 + 35 * s + l, alpha(kInk, 0.6f));
+    if (land) {                                                 // what each side could field tonight
+        const float wide = p.t.width("Readiness", {12.5f * s, 0, 0, 0.012f, Text::Sign});
+        const Rect r{army_.x1 - 34 * s - wide, army_.y0 + 7 * s, army_.x1 - 8 * s, army_.y0 + 31 * s};
+        const bool near = over(r);
+        if (near) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.09f)), hint_ = "If war came tonight: what each side could field (F8)";
+        Paint small = p;
+        small.s *= 0.78f;
+        glyph(small, r.x0 + 11 * s, army_.y0 + 19 * s, Sign::Moon, near ? kRed : kInk, kPaper);
+        p.sign(army_.x1 - 12 * s, army_.y0 + 23.5f * s, "Readiness", 12.5f, near ? kRed : kInk, Right);
+        hots_.push_back({r, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "hud:tonight"});
+        hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, r.x0, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
+    }
     if (countries_) return countriesPage(p, g, army_);
     if (skies_) return airList(p, g, army_);
     if (waters_) return seaRowsPage(p, g, army_);
-    if (line > 0) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 37 * s, army_.x1 - 5 * s, army_.y0 + 37 * s + step});
+    if (aimsLine(g)) drawAimsLine(p, g, {army_.x0 + 5 * s, army_.y0 + 38 * s, army_.x1 - 5 * s, army_.y0 + 38 * s + step});
     float y = army_.y0 + 38 * s + line;
+    const float bx = army_.x1 - 68 * s, nx = bx - 10 * s, mx = bx - 54 * s, be = army_.x1 - 12 * s;        // the bars; the numbers end; the arrow of an attack
+    p.sign(nx, y - 3 * s, "Divisions", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
         const Rect r{army_.x0 + 5 * s, y, army_.x1 - 5 * s, y + step};
         const bool on = std::find(g.formations.begin(), g.formations.end(), kStaff + w.hq) != g.formations.end();
         if (on) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
-        else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
+        else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.09f));
         float men = 0, start = 0, sound = 0;
         const auto all = under(g, w.hq);
-        for (int i : all) men += float(c.units[size_t(i)].men), start += float(c.units[size_t(i)].start), sound += float(c.units[size_t(i)].cohesion);
-        const float cy = y + step / 2, bx = army_.x1 - 48 * s, mx = bx - 23 * s;
-        float size = q.level == 3 ? 13 : 13.5f;
-        const bool planned = q.level < 3 && q.plan != Hq::Plan::None;
-        while (size > 10.5f && p.t.width(bare(q.name), {size * s, 0, 0, 0.012f, Text::Sign}) > (planned ? mx : bx) - 5 * s - x - float(w.depth) * 13 * s) size -= 0.5f;
+        std::array<int, 8> kinds{}, one{};
+        for (int i : all) {
+            const Unit& u = c.units[size_t(i)];
+            men += float(u.men), start += float(u.start), sound += float(u.cohesion);
+            const auto k = size_t(c.types[size_t(u.type)].kind) & 7;
+            ++kinds[k], one[k] = i;
+        }
+        const float cy = y + step / 2, tx = x + float(w.depth) * 10 * s;
+        const bool group = q.level == 3 && rows.size() > 1;     // a heading for the armies under it
         if (q.own) p.t.box(r.x0 + 1 * s, y + 3 * s, r.x0 + 5 * s, y + step - 3 * s, hue(q));
-        if (noOrder(g, w.hq)) { p.t.disc(mx + 9 * s, cy, 5 * s, kPaper, kBlue); if (Rect{mx, y, mx + 18 * s, y + step}.has(mx_, my_)) hint_ = "It has no orders from you"; }
-        p.sign(x + float(w.depth) * 13 * s, y + 15.5f * s, bare(q.name), size, all.empty() ? alpha(kFaint, 0.6f) : q.level == 3 && rows.size() > 1 ? kFaint : kInk);
-        if ((q.level < 3 || rows.size() == 1) && !all.empty()) {
+        if (group) {
+            const float n = p.sign(tx, y + 17 * s, bare(q.name), 12.5f, all.empty() ? alpha(kFaint, 0.6f) : kFaint);
+            p.t.box(tx + n + 8 * s, cy + 1 * s, be, cy + 1 * s + l, alpha(kRule, 0.9f));
+        } else {
+            const bool planned = q.level < 3 && q.plan != Hq::Plan::None, idle_ = noOrder(g, w.hq);
+            if (!all.empty()) division(p, tx + 8 * s, cy, 10.5f * s, one[size_t(std::max_element(kinds.begin(), kinds.end()) - kinds.begin())], g, on ? kBlue : kInk);
+            std::string name = bare(q.name);
+            float size = 14;
+            const float room = (planned || idle_ ? mx - 4 * s : nx - 22 * s) - tx - 21 * s;
+            while (size > 12 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) size -= 0.5f;
+            if (p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) {
+                while (name.size() > 6 && p.t.width(name + "\u2026", {size * s, 0, 0, 0.012f, Text::Sign}) > room) chop(name);
+                name += "\u2026";
+                if (over(r)) hint_ = bare(q.name);
+            }
+            p.sign(tx + 21 * s, y + 17 * s, name, size, all.empty() ? alpha(kFaint, 0.6f) : on ? kBlue : kInk);
+            if (idle_) { p.t.disc(mx + 9 * s, cy, 5 * s, kPaper, kBlue); if (Rect{mx, y, mx + 18 * s, y + step}.has(mx_, my_)) hint_ = "It has no orders from you"; }
+        }
+        if (!group && !all.empty()) {
             using P = Hq::Plan;
             if (q.plan == P::Drive || q.plan == P::Trap || q.plan == P::Broad || q.plan == P::Strike) p.t.line(mx, cy, mx + 9 * s, cy, 2.5f * s, 2.5f * s, {kBlue}), p.t.line(mx + 8 * s, cy, mx + 17 * s, cy, 10 * s, 0, {kBlue});
             else if (q.plan == P::FallBack || q.plan == P::Flee) p.t.line(mx + 17 * s, cy, mx + 8 * s, cy, 2.5f * s, 2.5f * s, {kRed}), p.t.line(mx + 9 * s, cy, mx, cy, 10 * s, 0, {kRed});
-            const float part = men / std::max(1.0f, start);
-            p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, part, part < 0.6f || sound < float(all.size()) * 450 ? kRed : alpha(kInk, 0.75f));
+            p.sign(nx, y + 17 * s, std::to_string(all.size()), 13.5f, kInk, Right);
+            // Above how many of its men it has, below how firmly it holds together.
+            const float part = std::clamp(men / std::max(1.0f, start), 0.0f, 1.0f), firm = std::clamp(sound / (1000 * float(all.size())), 0.0f, 1.0f);
+            p.t.box(bx, cy - 5 * s, be, cy + 1.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy - 5 * s, bx + (be - bx) * part, cy + 1.5f * s, part < 0.5f ? kRed : part < 0.8f ? kAmber : kWell);
+            p.t.box(bx, cy + 3 * s, be, cy + 5.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy + 3 * s, bx + (be - bx) * firm, cy + 5.5f * s, firm < 0.45f ? kRed : alpha(kBlue, 0.85f));
+            if (over(r) && mx_ > nx - 22 * s) hint_ = say("%s men, %.0f %% of full strength; it holds together at %.0f %%", thousands(int64_t(men)).c_str(), 100 * part, 100 * firm);
         }
         hots_.push_back({r, [this, &g, h = w.hq, view = p.v.camera.dist] {
             if (mod_ & SDL_KMOD_SHIFT) {                        // one more, or one less, as on the map
@@ -732,7 +773,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         y += step;
     }
     if (all_ > most) for (bool up : {true, false}) if (up ? armyTop_ > 0 : armyTop_ + int(most) < int(all_)) {        // a small arrow where there are more
-        const float ax = army_.x1 - 7 * s, ay = up ? army_.y0 + 40 * s + line : y - 6 * s, dy = (up ? -3.5f : 3.5f) * s;
+        const float ax = army_.x1 - 7 * s, ay = up ? army_.y0 + 41 * s + line : y - 6 * s, dy = (up ? -3.5f : 3.5f) * s;
         p.t.line(ax - 4 * s, ay, ax, ay + dy, 1.6f * s, kFaint), p.t.line(ax, ay + dy, ax + 4 * s, ay, 1.6f * s, kFaint);
     }
     if (!idle) return;
@@ -812,8 +853,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
     if (one) division(p, x + 14 * s, y0 + 27 * s, 20 * s, first, g, foe ? kRed : kInk);
     const float tx = one ? x + 38 * s : x;
-    while (title.size() > 4 && p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) > r - tx - 14 * s) chop(title);
-    p.type(tx, y0 + 25 * s, title, 16, foe ? kRed : kInk), p.sign(tx, y0 + 41 * s, small, 12.5f, kFaint);
+    p.title(tx, y0 + 27 * s, title, 23, foe ? kRed : kInk, r - tx - 14 * s), p.sign(tx, y0 + 41 * s, small, 12.5f, kFaint);
     if (held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     p.t.box(x, y0 + 49 * s, r, y0 + 49 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 66 * s;
@@ -825,7 +865,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         if (tanks + broken) p.sign(x, y, say("%d tanks ready", tanks) + (broken ? say(", %d under repair", broken) : ""), 13);
         else p.sign(x, y, "no tanks", 13, kFaint);
         y += 19 * s;
-        auto scale = [&](const char* name, float v, bool bad) { p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : alpha(kInk, 0.75f)), y += 16 * s; };
+        auto scale = [&](const char* name, float v, bool bad) { p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : kWell), y += 16 * s; };
         scale("Cohesion", sound / n, sound / n < 0.55f), scale("Food", food / n, food / n < 0.4f), scale("Shells", ammo / n, ammo / n < 0.4f), scale("Fuel", fuel / n, fuel / n < 0.3f), scale("Rested", rest / n, rest / n < 0.35f);
         if (one) scale("Dug in", float(one->dug) / 1000, false);
         y += 4 * s;
@@ -841,7 +881,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         std::string name = foe ? bare(sighted(i)->name.empty() ? "Unidentified" : sighted(i)->name) : bare(u.name);
         while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - (foe ? 30 : 84) * s) chop(name);
         p.sign(x + 25 * s, y + 1.5f * s, name, 13, u.held ? kBlue : kInk);
-        if (!foe) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000), u.cohesion < 450 || u.cut >= 24 ? kRed : alpha(kInk, 0.75f));
+        if (!foe) p.gauge({r - 46 * s, y - 7 * s, r, y + 1 * s}, share(u) * (0.4f + 0.6f * float(u.cohesion) / 1000), u.cohesion < 450 || u.cut >= 24 ? kRed : kWell);
         if (leaves && over(row)) hint_ = "Shift and click: select the others without this one";
         hots_.push_back({row, [this, &g, i, all, leaves] {
             if (!(mod_ & SDL_KMOD_SHIFT) || !leaves) { g.formations = {i}; return; }
@@ -894,7 +934,14 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     hots_.push_back({seen, {}, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }});
     static const char* const title[] = {"War diary", "Losses", "When to pause", "Battles now"};
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
-    p.type(x, r.y0 + 26 * s, title[page_], 16);
+    p.title(x, r.y0 + 27 * s, title[page_], 23);
+    if (mornings_.size() > 1) {                                 // the latest morning report
+        const Rect q{r.x1 - 106 * s, r.y0 + 10 * s, r.x1 - 82 * s, r.y0 + 32 * s};
+        if (over(q)) p.t.box(q.x0, q.y0, q.x1, q.y1, alpha(kInk, 0.10f)), hint_ = "The latest morning report";
+        Paint small = p;
+        small.s *= 0.9f, glyph(small, r.x1 - 94 * s, r.y0 + 21 * s, Sign::Page, kInk, kPaper);
+        hots_.push_back({q, [this] { morning_ = true, sound::play(sound::Cue::Paper); }, {}, "hud:report"});
+    }
     pageIcon(p, r.x1 - 70 * s, r.y0 + 21 * s, 2, page_ == 3, [this] { page_ = page_ == 3 ? 0 : 3; }, "fights");
     pageIcon(p, r.x1 - 46 * s, r.y0 + 21 * s, 0, page_ == 1, [this] { page_ = page_ == 1 ? 0 : 1; }, "losses");
     pageIcon(p, r.x1 - 22 * s, r.y0 + 21 * s, 1, page_ == 2, [this] { page_ = page_ == 2 ? 0 : 2; }, "holds");
@@ -902,7 +949,6 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     if (page_ == 1) return lossesPage(p, g);
     if (page_ == 2) return warEventsPage(p, g);
     if (page_ == 3) return fightsPage(p, g);
-    p.t.box(rule, r.y0 + 34 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.35f));
 
     // From high up only what shakes Europe; lower down what the theatre hears, and close by what the neighbours do.
     const double dist = p.v.camera.dist, reach = std::max(120e3, dist * 0.8);
@@ -915,30 +961,32 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     const float room = r.y1 - r.y0 - 50 * s, wide = r.x1 - 12 * s - rule - 8 * s;
     std::vector<std::vector<std::string>> written;
     int last = int(shown.size()) - warScroll_, first = last;
-    float used = 16 * s;
+    float used = 24 * s;
     while (first > 0) {
         auto lines = p.wrap(shown[size_t(first) - 1]->text, 13, wide);
-        float h = float(lines.size()) * 15 * s + 4 * s;
-        if (first < last && shown[size_t(first) - 1]->hour / 24 != shown[size_t(first)]->hour / 24) h += 17 * s;       // a new day begins below it
+        float h = (float(lines.size()) * 16 + 11) * s;
+        if (first < last && shown[size_t(first) - 1]->hour / 24 != shown[size_t(first)]->hour / 24) h += 24 * s;       // a new day begins below it
         if (used + h > room) break;
         written.push_back(std::move(lines)), used += h, --first;
     }
-    if (shown.empty()) p.sign(x, r.y0 + 53 * s, "Nothing yet.", 13, kFaint);
+    if (shown.empty()) p.sign(x, r.y0 + 54 * s, "Nothing yet.", 14, kFaint);
+    else p.t.box(rule, r.y0 + 35 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
     float y = r.y0 + 40 * s;
     diaryNeed_ = shown.empty() ? 66 * s : used + 44 * s;
     for (int k = first; k < last; ++k) {
         const News& n = *shown[size_t(k)];
         if (k == first || shown[size_t(k) - 1]->hour / 24 != n.hour / 24) {
             std::string day = dateOf(n.hour / 24);
-            p.sign(rule + 8 * s, y + 12 * s, day.substr(0, day.rfind(' ')), 12, kFaint), y += 17 * s;
-        }
+            p.title(rule + 9 * s, y + 17 * s, day.substr(0, day.rfind(' ')), 16, alpha(kInk, 0.62f)), y += 24 * s;
+        } else p.t.box(rule + 9 * s, y, r.x1 - 12 * s, y + l, alpha(kRule, 0.8f));       // each stands by itself
         auto& lines = written[size_t(last - 1 - k)];
-        const float h = float(lines.size()) * 15 * s + 4 * s;
-        const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + h};
+        const float h = (float(lines.size()) * 16 + 11) * s;
+        const Rect row{r.x0 + 5 * s, y + l, r.x1 - 5 * s, y + h};
         const bool leads = !n.placed && n.country > 0 && g.front;             // to the page of whoever it is about
         if ((n.placed || leads) && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        p.type(x, y + 13 * s, say("%02d:00", n.hour % 24), 12, kFaint);
-        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y + (13 + 15 * float(q)) * s, lines[q], 13, n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk);
+        if (n.mark) p.t.box(rule - 1 * s, y + 5 * s, rule + 3 * s, y + h - 4 * s, n.mark == 2 ? kRed : kBlue);        // whose doing it is: a stroke of the pencil at the margin
+        p.sign(x, y + 17 * s, say("%02d:00", n.hour % 24), 12.5f, kFaint);
+        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
         if (n.placed) hots_.push_back({row, [&g, at = n.at, far = dist > 400e3 ? 250e3 : 0.0] { g.lookAt(at.x, at.y, far); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
         if (leads) hots_.push_back({row, [this, &g, who = n.country] { openLand(g, who); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
         y += h;
@@ -1050,7 +1098,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 12);
     const float x = x0 + 30 * s, e = x0 + w - 30 * s, mid = x0 + 372 * s;
     float y = y0 + 42 * s;
-    p.type(x, y, "Morning report", 22), p.type(e, y, dateOf(now.hour / 24) + say(", %02d:00", now.hour % 24), 13, kFaint, Right);
+    p.title(x, y, "Morning report", 32), p.type(e, y, dateOf(now.hour / 24) + say(", %02d:00", now.hour % 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
     const float top = y + 26 * s;
 
@@ -1068,7 +1116,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
         p.sign(x, y, q.name, 13.5f);
         float part = 0;
         for (int k : all) part += share(c.units[size_t(k)]) * (0.4f + 0.6f * float(c.units[size_t(k)].cohesion) / 1000) / float(all.size());
-        p.gauge({mid - 70 * s, y - 8 * s, mid - 24 * s, y}, part, part < 0.55f ? kRed : alpha(kInk, 0.75f));
+        p.gauge({mid - 70 * s, y - 8 * s, mid - 24 * s, y}, part, part < 0.55f ? kRed : kWell);
         y += 15 * s;
         auto words = p.wrap(doing(g, int(i)), 13, mid - 24 * s - x);
         for (size_t k = 0; k < std::min<size_t>(words.size(), 2); ++k) p.type(x, y, words[k], 13, kBlue), y += 14 * s;
@@ -1153,7 +1201,7 @@ void Ui::overSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 13);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s;
     float y = y0 + 44 * s;
-    p.type(x, y, capital(the(us.name)) + "'s war", 22), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
+    p.title(x, y, capital(the(us.name)) + "'s war", 32), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
     const bool lost = told.end == Account::Fell || told.end == Account::Armistice;
     p.type(x, y, capital(the(us.name)) + std::string(ending(told.end)).substr(2) + say(" after %d days.", told.days()), 16, lost ? kRed : kBlue), y += 18 * s;
@@ -1191,7 +1239,7 @@ void Ui::endSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 13);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 372 * s;
     float y = y0 + 44 * s;
-    p.type(x, y, "The campaign in Poland", 22), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
+    p.title(x, y, "The campaign in Poland", 32), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 30 * s;
     p.type(x, y, say("Poland has surrendered after %d days.", c.warAge() / 24 + 1), 16, kBlue), y += 30 * s;
     p.sign(c1, y, "your war", 12, kFaint, Right), p.sign(e, y, "1939", 12, kFaint, Right), y += 6 * s;

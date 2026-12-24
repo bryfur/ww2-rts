@@ -138,7 +138,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 51), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, kBlue);
     hots_.push_back({slip_, {}, [this](int k) { lullTop_ -= k; }, "lull"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.type(x, y0 + 26 * s, "Quiet fronts", 17);
+    p.title(x, y0 + 27 * s, "Quiet fronts", 23);
     if (int(all.size()) > n) {
         p.sign(r - 44 * s, y0 + 26 * s, say("%d to %d of %zu", top + 1, top + n, all.size()), 12, kFaint, Right);
         button(p, {r - 40 * s, y0 + 12 * s, r - 21 * s, y0 + 30 * s}, "<", 0, false, top ? std::function<void()>([this] { lullTop_ -= 5; }) : std::function<void()>{}, kInk, "lull:up");

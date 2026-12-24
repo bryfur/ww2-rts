@@ -155,7 +155,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (!peace && N.german) say("Forced labour: Germany makes foreigners and prisoners do about " + share(Base) + " % of the hours worked in mines, steel and chemical works, " + share(Arms) + " % in the arms and metal factories, " + share(Build) + " % in building, " + share(Transport)
         + " % on the railways and " + share(Farm) + " % on farms. The coal, the steel, the weapons and the bread of this report rest on them in that measure. How they divide between trades is our estimate."
         + (year >= 1944 ? " By the official count 46 % of the people employed in farming were foreign in 1944; we count farm families as well." : ""));
-    if (N.german && !D.camps.at.empty() && m.month >= D.camps.at.front().first) say("Not counted here: the prisoners of the concentration camps, about " + number(D.camps(m.month) / 1000 * 1000) + " at this time. The SS lends them to the works of the army, of building firms and of private industry.");
+    if (N.german && !D.camps.at.empty() && m.month >= D.camps.at.front().first) say("Not counted here: the prisoners of the concentration camps, about " + number(D.camps(m.month) / 1000 * 1000) + " at this time. The SS lends them to the factories of the army, to building firms and to private industry.");
     // What was done is told by the calendar of the real war, whatever this one has become.
     if (m.month < monthOf(day_)) {
         const auto told = record(D, m.month);

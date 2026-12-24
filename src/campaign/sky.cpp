@@ -209,6 +209,29 @@ bool sumRoads(const std::string& path, const std::vector<Nation>& nations, Groun
     return true;
 }
 
+void Skies::fill(int strip) const {
+    std::lock_guard l(one);
+    if (there[size_t(strip)].load(std::memory_order_relaxed)) return;
+    const Ground& g = *ground;
+    const int first = strip * 64, end = std::min(int(g.size()), first + 64);
+    // As among(), a row of squares at a time.
+    auto place = [](int t) { return std::clamp(2 * t + 1 - kWide, 0, (S - 1) * 2 * kWide - 1); };
+    const int ox = int(std::lround((g.x0 - map::kX0) / kCell)), oy = int(std::lround((g.y0 - map::kY0) / kCell));
+    int x = g.x(first), y = g.y(first), row = -1, lines[6][2] = {}, column = -1, j = 0, v = 0;
+    for (int c = first; c < end; ++c, ++x) {
+        if (x == g.w) x = 0, ++y;
+        if (!g.land[size_t(c)]) continue;
+        if (great.empty()) { soil[size_t(c)] = lay(g, *season, c, usually(*season, among(g, c), day)); continue; }
+        const int tx = place(ox + x), i = tx / (2 * kWide), u = tx % (2 * kWide);
+        if (y != row) { const int ty = place(oy + y); j = ty / (2 * kWide), v = ty % (2 * kWide), row = y, column = -1; }
+        if (i != column) { column = i; for (int f = 0; f < 6; ++f) for (int k = 0; k < 2; ++k) { const int16_t* p = great.data() + f * S * S + j * S + i + k; lines[f][k] = p[0] * (64 - v) + p[S] * v; } }
+        int o[6];
+        for (int f = 0; f < 6; ++f) { const int32_t t = lines[f][0] * (64 - u) + lines[f][1] * u; o[f] = t >= 0 ? (t + 2048) / 4096 : -((2048 - t) / 4096); }
+        soil[size_t(c)] = lay(g, *season, c, {o[0], o[1], o[2], o[3], o[4], o[5]});
+    }
+    there[size_t(strip)].store(1, std::memory_order_release);
+}
+
 namespace { const Season::Kit* wears(const Season& r, const std::string& nation, int day); }
 // ---- The day --------------------------------------------------------------------------------------------------------------
 void Campaign::weather() {
@@ -224,6 +247,10 @@ void Campaign::weather() {
     // Yesterday's sheet is written over if nobody else is looking at it: ten megabytes are not asked for anew every day.
     std::shared_ptr<Skies> s = skies_ && skies_.use_count() == 1 && skies_->soil.size() == g.size() ? std::const_pointer_cast<Skies>(skies_) : std::make_shared<Skies>();
     skies_.reset();
+    const size_t strips = (g.size() >> 6) + 1;
+    if (!s->there) s->there = std::make_unique<std::atomic<uint8_t>[]>(strips);
+    for (size_t k = 0; k < strips; ++k) s->there[k].store(0, std::memory_order_relaxed);
+    s->ground = ground, s->season = season, s->great.clear();
     s->day = day, s->soil.resize(g.size()), s->low.assign(size_t(S) * S, 0), s->light.resize(size_t(S) * S);
     const auto w = sky ? sky->whole(day) : nullptr;
     if (w) s->low.assign(w->low.begin(), w->low.end());
@@ -231,29 +258,7 @@ void Campaign::weather() {
         const int v = int(luck(own, day * 4 + q, c) % 100);
         s->low[size_t(c)] |= uint8_t((v < r.usual[Season::Low][size_t(c)][size_t(half(day))]) << q | (v < r.usual[Season::Fog][size_t(c)][size_t(half(day))]) << (q + 4));
     }
-    // Row by row: what lies between two rows of the great squares first, then between two of their columns. The same sums as among() and lieAs().
-    if (w) {
-        const Weather::Whole::Row* const all[] = {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice};
-        std::vector<std::array<int32_t, 2>> across(size_t(g.w));                         // which column, and how far towards the next
-        for (int x = 0; x < g.w; ++x) { const Among a = among(g, x); across[size_t(x)] = {a.c[0] % S, (a.w[1] + a.w[3]) / 64}; }
-        std::array<std::array<int32_t, 6>, size_t(S)> row{};
-        int is = -1;
-        int first = 0, last = -1;                               // squares of this row
-        for (int c : g.landCells) {
-            if (c > last || is < 0) {
-                const int y = g.y(c);
-                is = y, first = y * g.w, last = first + g.w - 1;
-                const Among a = among(g, first);
-                const int j = a.c[0] / S, v = (a.w[2] + a.w[3]) / 64;
-                for (size_t i = 0; i < size_t(S); ++i) for (size_t f = 0; f < 6; ++f) row[i][f] = (*all[f])[size_t(j) * S + i] * (64 - v) + (*all[f])[size_t(j + 1) * S + i] * v;
-            }
-            const auto [i, u] = across[size_t(c - first)];
-            const auto &p = row[size_t(i)], &q = row[size_t(i) + 1];
-            int32_t o[6];
-            for (size_t f = 0; f < 6; ++f) { const int32_t t = p[f] * (64 - u) + q[f] * u; o[f] = t >= 0 ? (t + 2048) / 4096 : -((2048 - t) / 4096); }
-            s->soil[size_t(c)] = lay(g, r, c, {o[0], o[1], o[2], o[3], o[4], o[5]});
-        }
-    } else for (int c : g.landCells) s->soil[size_t(c)] = lay(g, r, c, usually(r, among(g, c), day));
+    if (w) for (auto* f : {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice}) s->great.insert(s->great.end(), f->begin(), f->end());
     // From sunrise to sunset, with the light before and after by which one can still aim: in quarters of an hour.
     const double dip = -0.40910518 * std::cos((calendar::dayOfYear(day) + 10.5) * 0.017202424);
     for (int c = 0; c < S * S; ++c) {

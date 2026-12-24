@@ -280,8 +280,13 @@ int main(int argc, char** argv) {
         }
         printf("      an hour of the war: %.2f ms with weather, %.2f without: %+.1f %%\n", 1000 * with / CLOCKS_PER_SEC / 96, 1000 * without / CLOCKS_PER_SEC / 96, 100 * (with / without - 1));
         const auto t = std::clock();
-        for (int k = 1; k <= 20; ++k) was.hour += 24, was.weather();
-        printf("      a day's weather by itself: %.2f ms\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20);
+        int many = 0;
+        for (int k = 1; k <= 20; ++k) { was.hour += 24, was.weather(); for (int q : g.landCells) many += was.soil(q).mud; }
+        printf("      a day's weather for every square there is: %.2f ms (%d)\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20, many % 10);
+        const auto w = was.sky->another();
+        const auto t2 = std::clock();
+        for (int k = 1; k <= 20; ++k) w->whole(was.hour / 24 + 30 + k);
+        printf("      of it the squares of 256 km: %.2f ms; %zu squares of 8 km\n", 1000.0 * double(std::clock() - t2) / CLOCKS_PER_SEC / 20, g.landCells.size());
     }
     printf("%d failures\n", failures);
     return failures != 0;

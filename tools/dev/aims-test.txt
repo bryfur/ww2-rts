@@ -10,6 +10,8 @@ wait 1
 click @read:away
 wait 0.3
 try @tonight:away
+wait 0.3
+key i
 wait 0.6
 shot aims1
 click @aims:sign:word
@@ -24,6 +26,8 @@ wait 0.3
 shot aims2
 click @aims:aside:saar
 expect aim saar put aside
+wait 0.3
+key i
 wait 0.3
 key 4
 go

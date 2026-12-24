@@ -988,16 +988,26 @@ void World::turnRivers(const Entry* e, Leaf& o) const {
     const int level = int(e->key >> 48), n = o.n, N = n + 2;
     const double side = tileSize(level), X = kX0 + double(e->key & 0xffffff) * side, Y = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
     constexpr double kBeside = 3500, kFlood = 11000;
+    // A line drawn through towns has no bends: the place it is measured from wanders by up to a mile.
+    std::vector<float> bend;
+    auto winding = [&](const Course& c) {
+        bend.assign(size_t(N) * size_t(N) * 2, 0);
+        if (!c.dry) for (int k = 0; k < 2; ++k) for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
+            const double px = (X + (i - 0.5) * cell - kX0) / 1000, py = (Y + (j - 0.5) * cell - kY0) / 1000;
+            bend[size_t(k * N + j) * size_t(N) + size_t(i)] = 1900 * noise(px / 9.3, py / 9.3, uint32_t(74 + k)) + 500 * noise(px / 2.3, py / 2.3, uint32_t(76 + k));
+        }
+    };
     for (auto& c : courses_) {
         const double reach = c.dry ? kBeside : kFlood;
         if (c.x1 + reach < X - cell || c.y1 + reach < Y - cell || c.x0 - reach > X + side + cell || c.y0 - reach > Y + side + cell) continue;
         std::vector<float> far(size_t(N) * size_t(N), float(reach));                  // metres to the line
+        winding(c);
         for (size_t k = 0; k + 3 < c.xy.size(); k += 2) {
             const double ax = c.xy[k], ay = c.xy[k + 1], dx = c.xy[k + 2] - ax, dy = c.xy[k + 3] - ay, l = std::max(1.0, dx * dx + dy * dy);
             const int i0 = std::max(0, int((std::min(ax, ax + dx) - reach - X) / cell)), i1 = std::min(N - 1, int((std::max(ax, ax + dx) + reach - X) / cell) + 1);
             const int j0 = std::max(0, int((std::min(ay, ay + dy) - reach - Y) / cell)), j1 = std::min(N - 1, int((std::max(ay, ay + dy) + reach - Y) / cell) + 1);
             for (int j = j0; j <= j1; ++j) for (int i = i0; i <= i1; ++i) {
-                const double px = X + (i - 0.5) * cell - ax, py = Y + (j - 0.5) * cell - ay, t = std::clamp((px * dx + py * dy) / l, 0.0, 1.0);
+                const double px = X + (i - 0.5) * cell + bend[size_t(j) * size_t(N) + size_t(i)] - ax, py = Y + (j - 0.5) * cell + bend[size_t(N + j) * size_t(N) + size_t(i)] - ay, t = std::clamp((px * dx + py * dy) / l, 0.0, 1.0);
                 float& f = far[size_t(j) * size_t(N) + size_t(i)];
                 f = std::min(f, float(std::hypot(px - t * dx, py - t * dy)));
             }

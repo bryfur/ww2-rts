@@ -168,7 +168,7 @@ Riyadh	46.7200	24.6900	SA	27000	30000	capital	memory	low
 Hofuf	49.5900	25.3800	SA	25000	28000	oasis	memory	low		
 Dhahran	50.1100	26.2900	SA	500	2000	oil	memory	low	Camp of the American oil company	
 # ---- Asia's chart
-Tokyo	139.6917	35.6895	JP	6080000	6600000	capital;port;rail	geonames; census of 1935 and 1940, moved to the year	medium		
+Tokyo	139.7600	35.6850	JP	6080000	6600000	capital;port;rail	geonames; census of 1935 and 1940, moved to the year	medium		
 Osaka	135.5011	34.6938	JP	3100000	3220000	port;rail	geonames; census of 1935 and 1940, moved to the year	medium		
 Nagoya	136.9064	35.1815	JP	1130000	1280000	port;rail	geonames; census of 1935 and 1940, moved to the year	medium		
 Kyoto	135.7538	35.0211	JP	1085000	1090000	rail	geonames; census of 1935 and 1940, moved to the year	medium		

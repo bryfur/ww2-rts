@@ -15,7 +15,7 @@ from pyproj import Transformer
 from shapely import contains_xy
 
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/../../"
-BOX = {"asia": (59, -11, 147, 61)}                             # west, south, east, north
+BOX = {"asia": (59, -11, 160, 64)}                             # west, south, east, north
 # Lakes that were there before the dam its database row names.
 KEPT = {"Hongze", "Khanka"}
 # Where a reservoir without a year is an old village tank or pond more often than not.
@@ -252,6 +252,11 @@ def woods(a, box):
             out[k][m] = v
         for k, v in zip((3, 4, 5), r[3:6]):
             out[k][m] = kinds[v]
+    # The edges of the units wander: read up to 30 km to one side, in long waves and short.
+    y, x = np.mgrid[0:4096, 0:4096]
+    off = lambda s: (B.smooth(x * 2000.0, y * 2000.0, 60000, s) - 0.5) * 22 + (B.smooth(x * 2000.0, y * 2000.0, 17000, s + 1) - 0.5) * 9
+    j, i = np.clip(y + off(41), 0, 4095).astype(int), np.clip(x + off(43), 0, 4095).astype(int)
+    out, grid = out[:, j, i], np.where(grid > 0, np.maximum(grid[j, i], 1), 0)
     weight = nd.gaussian_filter((grid > 0).astype(np.float32), 5) + 1e-4
     for k in range(3):
         out[k] = np.where(grid > 0, nd.gaussian_filter(out[k], 5) / weight, 0) * 255

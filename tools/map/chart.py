@@ -24,7 +24,7 @@ from shapely.ops import transform
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The same rows as `charts` in src/map/world.cpp: latitude and longitude of the middle, and metres added to x so that all of it lies in the square.
-CHARTS = {"asia": dict(lat=22, lon=112, east=640000, then=1937, west=60, south=-10.6, right=179, north=61)}
+CHARTS = {"asia": dict(lat=22, lon=112, east=640000, then=1937, west=60, south=-10.6, right=179, north=64)}
 FINE, COARSE = 9, 7                                            # finest level of a block
 BLOCKS, SIDE = 64, B.ROOT / 64
 for k, v in {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_USERAGENT": "map-fetch/1", "CPL_VSIL_CURL_ALLOWED_EXTENSIONS": ".tif", "GDAL_HTTP_MAX_RETRY": "6", "GDAL_HTTP_RETRY_DELAY": "3",

@@ -824,6 +824,13 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
     if (storyKey(g, k)) return true;
+    if (seat_.open) {                                           // the peace table: Escape puts away what lies on top, then the page, and a slip leads back to it
+        if (k == SDLK_ESCAPE) {
+            if (seat_.land >= 0) seat_.land = -1; else if (seat_.who >= 0) seat_.who = -1; else if (seat_.sure) seat_.sure = false;
+            else seat_.aside = true, seat_.open = false, g.lands.clear(), call(g, "The delegates are waiting.", "Back to the table", {}, TablePage);
+        }
+        return k != SDLK_F11;
+    }
     if (open_.starts_with("opening:")) {                         // the first page: Enter begins, and closes the long text as Escape does
         if (about_ && (k == SDLK_ESCAPE || k == SDLK_RETURN || k == SDLK_KP_ENTER)) about_ = false, readTop_ = 0;
         else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) firstAway(g, open_);

@@ -44,8 +44,10 @@ struct Regime {                                                 // regimes.tsv: 
     states::Facts needs;
     std::string text;
 };
+struct Deed { int8_t by = -1, of = -1; int32_t after = 0; int16_t points = 0; std::string text; };        // occupiers.tsv: what an occupier did there, and how much it made the people resist
 struct Data {
     std::vector<Land> lands;
+    std::vector<Deed> deeds;
     std::vector<Want> wants;
     std::vector<Regime> regimes;
     int land(const std::string& name) const { for (size_t i = 0; i < lands.size(); ++i) if (lands[i].name == name) return int(i); return -1; }
@@ -150,6 +152,7 @@ public:
     // Somebody lays a draft on the table: one exchange. True: everybody who has to has signed.
     bool lay(int by, const Draft& d);
     Answer reply(int power, const Draft& d) const;
+    Draft meet(int power, const Draft& mine, const Draft& asked) const;          // his own draft, with as much of what is asked as he can bear
     bool must(int power) const;                                 // without him there is no treaty: the chair, and the strongest who still fights on the other side
     void settle();                                              // the chair answers for itself: up to kRounds exchanges, then signed or broken
     void leave(int power);                                      // he gets up and goes
@@ -172,6 +175,78 @@ private:
     std::string who(int p) const { return words->us(p); }
     std::string asks(const Answer& a) const;                    // "It asks for an army of 20 divisions"
 };
+// What was signed, and lives on: after.cpp.
+struct Treaty {
+    int32_t id = 0, day = 0, over = -1;                         // over: the day it was broken, or another took its place
+    bool armistice = false;
+    int8_t chair = -1, broke = -1;                              // who drafted it; who broke it
+    Bits first = 0, second = 0;                                 // who signed: the chair's side, and the other
+    Draft draft;
+    int16_t cost[kPowers] = {};                                 // what it took from each, tenths of points: 0 and less where it brought more
+    std::vector<std::string> lines;                             // as it was written: the player's country is "us"
+    int hardest() const { int m = 0; for (auto c : cost) m = std::max<int>(m, c); return m; }
+};
+Treaty signedBy(const Table& t, int32_t id);
+
+// ---- A land under foreign troops: hold.cpp. One for each country and whoever holds it; thousandths where nothing else is said.
+struct Hold {
+    enum Rule : uint8_t { Army, Commissioner, Offices, Chosen, kRules } rule = Army;           // a military administration; a civil commissioner; its own offices, watched; a government of the occupier's choice
+    int8_t by = -1, of = -1;
+    int32_t since = 0;                                          // the day it began
+    int16_t anger = 0, order = 1000;                            // resistance; and how far his troops are enough for it
+    int16_t trains = 1000, works = 1000;                        // what runs behind his front
+    int16_t need = 0, there = 0;                                // tenths of divisions
+    int16_t hope = 0;                                           // what of the anger comes from outside
+    int32_t cuts = 0, lost = 0;                                 // lines blown up, men of his killed so far
+    bool asked = false;                                         // the player has been told that it is his to decide
+};
+struct Around {                                                 // what surrounds it today
+    int32_t people = 0;                                         // thousands, in the part he holds
+    int32_t front = 100000;                                     // kilometres to the nearest army that fights him
+    int16_t odds = 0;                                           // of that side against his, tenths: 100 for twice as strong
+    bool voice = false;                                         // a government of its own speaks from abroad
+    int16_t there = 0;                                          // his divisions there that are not at the front, tenths
+};
+void day(Hold& h, const Around& a, const Data& d, int today);
+int outrage(const Data& d, int by, int of, int days);           // points, tenths, of what he has done there by then
+int blows(const Hold& h);                                       // of a million: that a line is cut or a store burns today
+const char* words(Hold::Rule r);                                // "a military administration"
+const char* mood(const Hold& h);                                // "quiet", "uneasy", "unsafe", "in revolt"
+
+// Whoever fights on from abroad: a government, or some who would not sign.
+struct Exile {
+    int8_t power = -1, host = -1;
+    int32_t since = 0, men = 0;                                 // men who have come after it, not in divisions yet
+    int32_t ships = 0;                                          // tons of merchant ships that sail for it, thousands
+    bool lawful = true;                                         // the government itself. Else its country has one at home, and these do not follow it
+    Bits lands = 0;                                             // not used yet
+    int16_t raised = 0;                                         // divisions of its own that stand again
+};
+template <class A> void visit(A& a, Hold& h) { auto all = [&](auto&... v) { (a.number(v), ...); }; all(h.rule, h.by, h.of, h.since, h.anger, h.order, h.trains, h.works, h.need, h.there, h.hope, h.cuts, h.lost, h.asked); if (h.rule >= Hold::kRules || h.by < 0 || h.by >= kPowers || h.of < 0 || h.of >= kPowers) a.ok = false, h = {}, h.by = h.of = 0; }
+template <class A> void visit(A& a, Exile& e) { auto all = [&](auto&... v) { (a.number(v), ...); }; all(e.power, e.host, e.since, e.men, e.ships, e.lawful, e.lands, e.raised); if (e.power < 0 || e.power >= kPowers || e.host < -1 || e.host >= kPowers) a.ok = false, e = {}, e.power = 0; }
+
 // How hard a treaty was to him, tenths of points, in a word: for the sheet, the front page and the memory of it.
 const char* hardness(int cost);
+
+// ---- To and out of a file. A is a writer or a reader with number() and text(): the campaign's, src/campaign/save.cpp.
+template <class A, class V, class F> void every(A& a, V& v, F each) { auto n = uint32_t(v.size()); a.number(n); if (n > 5000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); }
+template <class A> void visit(A& a, Article& x) { a.number(x.kind), a.number(x.by), a.number(x.to), a.number(x.land), a.number(x.size), a.number(x.years); if (x.kind >= Article::kKinds || x.by < -1 || x.by >= kPowers || x.to < -1 || x.to >= kPowers) a.ok = false, x = {}; }
+template <class A> void visit(A& a, Treaty& t) {
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    all(t.id, t.day, t.over, t.armistice, t.chair, t.broke, t.first, t.second);
+    for (auto& c : t.cost) all(c);
+    every(a, t.draft, [&](Article& x) { visit(a, x); });
+    every(a, t.lines, [&](std::string& l) { a.text(l); });
+}
+template <class A> void visit(A& a, Table& t) {
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    all(t.state, t.id, t.until, t.chair, t.last, t.round, t.away, t.view.day, t.view.armistice);
+    every(a, t.view.parties, [&](Party& p) { all(p.power, p.side, p.fallen, p.exile, p.capital, p.votes, p.hunts, p.busy, p.rival, p.sea, p.firm, p.odds, p.lost, p.land, p.taken, p.strength, p.before, p.days, p.ships, p.captive, p.word); for (auto& f : p.fears) all(f); if (p.power < 0 || p.power >= kPowers) a.ok = false, p.power = 0; });
+    every(a, t.view.pieces, [&](Piece& k) { all(k.land, k.owner, k.holder, k.was, k.seat, k.near); });
+    every(a, t.view.wants, [&](Want& w) { all(w.kind, w.by, w.of, w.land, w.size); });
+    every(a, t.draft, [&](Article& x) { visit(a, x); });
+    every(a, t.notes, [&](Note& n) { all(n.power, n.round), a.text(n.text); });
+    auto answer = [&](Answer& r) { all(r.power, r.says, r.sum, r.needs, r.strike), a.text(r.why), a.text(r.wish), visit(a, r.ask), every(a, r.terms, [&](Cause& c) { all(c.weight, c.common), a.text(c.text); }); };
+    every(a, t.answers, answer), every(a, t.refused, answer);
+}
 }  // namespace peace

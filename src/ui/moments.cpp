@@ -85,7 +85,7 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
     return out;
 }
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
-    static const char* const order[] = {"falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
+    static const char* const order[] = {"treaty.ours", "treaty.others", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
         "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
@@ -309,6 +309,25 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
         s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me) >> home & 1) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
         s.shows = home == me && !freed ? me : e.nation;
+        break;
+    }
+    case Event::Treaty: {                                       // campaign/treaty.cpp: what was signed, in its own words
+        const peace::Treaty* r = nullptr;
+        for (auto& t : c.affairs.treaties) if (t.id == e.squadron) r = &t;
+        if (!r || !c.cabinets) return false;
+        const int us = c.cabinets.power[me];
+        const bool first = us >= 0 && (r->first >> us & 1), ours = first || (us >= 0 && (r->second >> us & 1));
+        s.key = ours ? "treaty.ours" : "treaty.others", s.who = {e.nation == me ? int(e.other) : int(e.nation)}, s.whom = e.nation == me || !first ? me : int(e.other), s.shows = me;
+        if (!ours) s.whom = e.other;
+        if (r->armistice) s.facts.insert("truce");
+        s.facts.insert(first ? "won" : "lost"), s.facts.insert(r->hardest() >= 400 ? "hard" : r->hardest() < 120 ? "mild" : "fair");
+        std::vector<std::pair<int, int>> order;                 // land first, then who governs, the army, the rest
+        static const int weight[] = {0, 2, 4, 1, 5, 3, 3, 6, 7};
+        for (size_t i = 0; i < r->draft.size() && i < r->lines.size(); ++i) order.push_back({weight[int(r->draft[i].kind)], int(i)});
+        std::sort(order.begin(), order.end());
+        for (size_t i = 0; i < order.size() && i < 4; ++i) s.known["article" + std::to_string(i + 1)] = r->lines[size_t(order[i].second)] + ".";
+        if (order.size() > 4) s.known["more"] = number(int(order.size()) - 4);
+        s.town = e.cell;
         break;
     }
     case Event::Fallen: {

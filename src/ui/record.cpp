@@ -93,7 +93,7 @@ static void opening(app::Game& g, std::map<std::string, int>& put) {
 void Ui::records(app::Game& g) {
     const Campaign& c = *g.war;
     if (!g.front) return;
-    opening(g, put_);
+    opening(g, put_), foundThere(g);
     const int month = calendar::monthOf(c.hour / 24) - 1;
     if (calendar::dayOf(calendar::dateOfMonth(month + 1)) <= c.start / 24) return;              // nothing of this war is over yet
     const std::string id = say("record:%d", month);
@@ -118,6 +118,34 @@ void Ui::records(app::Game& g) {
         q.entries.push_back(std::move(e));
     }
     if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));
+}
+
+// A land is free again, and he or his allies have freed it, or it is his own: what was found there. Out of the record: what those who held it did in that land while they held it, and nothing that had not
+// happened by this day. No picture, no music; nothing of it is reckoned with.
+void Ui::foundThere(app::Game& g) {
+    const Campaign& c = *g.war;
+    if (!g.front || !c.affairs || !c.home.files || !c.home.files->data) return;
+    for (auto& f : c.affairs.freed) {
+        const std::string id = say("found:%d:%d", int(f.land), int(f.day));
+        if (put_.count(id) || c.hour / 24 - f.day > 30 || (f.land != g.nation && !c.friends(g.nation, f.land) && !c.enemies(g.nation, f.from)) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) continue;
+        app::Paper q;
+        q.id = id, q.kind = app::Paper::Record, q.from = "The record", q.title = "What was found in " + the(c.nations[f.land].name);
+        q.text = "Troops of " + the(c.nations[f.from].name) + " held the country for " + std::to_string(f.day - f.since) + " days. This is what those who came found, and what the people told them. It is not complete.";
+        q.hour = c.hour, q.due = c.hour + 24 * 60, q.state = true;
+        const std::string who = c.nations[f.from].name;
+        for (int month = calendar::monthOf(f.since); month <= calendar::monthOf(f.day); ++month) for (auto* k : nation::record(*c.home.files->data, month)) {
+            if (!k->placed || (k->by.empty() ? "Germany" : k->by) != who) continue;
+            app::Paper::Entry e{monthWords(month) + ". " + k->text + (k->confidence.empty() || k->confidence == "high" ? "" : " The figures are uncertain."), titles(k->source, idOf(c, g.nation))};
+            map::project(k->lon, k->lat, e.x, e.y), e.placed = true;
+            const int cell = c.ground->cellAt(e.x, e.y);
+            if (cell < 0 || c.law[size_t(cell)] != f.land) continue;
+            q.entries.push_back(std::move(e));
+        }
+        for (auto& d : c.affairs.data->deeds) if (d.by == c.cabinets.power[f.from] && d.of == c.cabinets.power[f.land] && d.after <= f.day - f.since && q.entries.size() < 3) q.entries.push_back({d.text + ".", ""});
+        if (q.entries.empty()) { put_[id] = 1; continue; }
+        g.report(say("found there: %zu lines", q.entries.size())), g.papers.push_back(std::move(q));
+        return;
+    }
 }
 
 void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {

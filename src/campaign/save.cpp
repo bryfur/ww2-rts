@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '2'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '7'};        // after MP0 to MPz
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -232,7 +232,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, the peace table 21, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -330,6 +330,22 @@ template <class A> void Campaign::visit(A& a) {
             a.list(b.cans, [&](states::Can& c) { all(c.foe, c.odds, c.bound, c.ready, c.gather, c.days, c.left); });
         });
         for (Unit& u : units) all(u.theatre);
+    }
+    // The table at which the player sits, what was signed, and who chooses whose government, treaty.cpp: only if there is any of it. It begins with a 21.
+    bool sat = affairs && (affairs.table.state != peace::Table::Closed || affairs.signed_ || !affairs.holds.empty() || !affairs.exiles.empty() || !affairs.freed.empty() || cabinets.states.afterwards());
+    if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs) a.ok = false; if (!sat) affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), cabinets.states.forgetAfter(); }
+    if (sat && a.ok) {
+        uint8_t mark = 21;
+        a.number(mark), a.number(affairs.signed_), peace::visit(a, affairs.table), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
+        peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
+        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        if constexpr (A::reading) {
+            affairs.table.data = affairs.data.get(), affairs.table.words = &cabinets.states;
+            const int lands_ = int(affairs.data->lands.size());
+            for (auto& k : affairs.table.view.pieces) if (k.land < 0 || k.land >= lands_) a.ok = false;
+            for (auto* d : {&affairs.table.draft}) for (auto& x : *d) if (x.land >= lands_) a.ok = false;
+            for (auto& t : affairs.treaties) for (auto& x : t.draft) if (x.land >= lands_) a.ok = false;
+        }
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

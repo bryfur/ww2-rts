@@ -347,6 +347,17 @@ Answer Table::reply(int p, const Draft& d) const {
     return r;
 }
 
+Draft Table::meet(int p, const Draft& mine, const Draft& asked) const {
+    struct Change { Article a; bool gone; int loss; };
+    std::vector<Change> l;
+    for (auto& a : asked) if (const Article* b = find(mine, a); !b || !(*b == a)) l.push_back({a, false, (b ? value(p, *b) : 0) - value(p, a)});
+    for (auto& a : mine) if (!find(asked, a)) l.push_back({a, true, value(p, a)});
+    std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.loss < b.loss; });
+    Draft d = mine;
+    for (auto& c : l) { Draft n = d; if (c.gone) strike(n, c.a); else put(n, c.a); if (worth(p, n) >= needs(p)) d = std::move(n); }
+    return d;
+}
+
 bool Table::must(int p) const {
     if (p == chair) return true;
     const Party* c = party(chair);

@@ -1,0 +1,20 @@
+# start: WW2_LED=1 WW2_TABLE=Germany:France:55 --front
+# The peace table (docs/peace.md): France against a beaten Germany in September 1939. The sheet our staff drafts, a land that goes to somebody else, one of those who sit there, the draft on the table, what
+# they ask for, and the signature. WW2_TABLE gives Germany the losses. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 103:00 later
+wait 1
+meet @table:paper
+wait 1.5
+shot table1

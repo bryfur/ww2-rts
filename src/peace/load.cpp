@@ -33,6 +33,12 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
         if (std::string why; !states::parse(powers, t.at(i, "while"), w.needs, why)) return fail(i, why);
         d.wants.push_back(std::move(w));
     }
+    if (!t.read(folder + "/occupiers.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const Deed w{int8_t(powers.power(t.at(i, "by"))), int8_t(powers.power(t.at(i, "of"))), t.number(i, "after"), int16_t(t.number(i, "points")), t.at(i, "text")};
+        if (w.by < 0 || w.of < 0 || w.points < 1 || w.text.empty()) return fail(i, "by, of, points or text");
+        d.deeds.push_back(w);
+    }
     if (!t.read(folder + "/regimes.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Regime r;

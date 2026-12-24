@@ -215,6 +215,7 @@ bool States::pact(int a, int b) const {
 }
 // Whose hand it is in: he has marched in, nobody fought, and he is much too strong for it. Such a government signs nothing of its own.
 int States::heldBy(int p) const {
+    if (governs_[p] >= 0 && !last_.side[governs_[p]].beaten) return governs_[p];
     for (size_t q = 0; q < data->table; ++q) if (const Crisis& c = crises_[q]; data->questions[q].target == p && data->questions[q].form == Question::March && c.stage == Taken && !c.fought && !last_.side[c.claimant].beaten && !(last_.side[p].foes & bit(c.claimant)) && last_.side[c.claimant].day30 > 2 * last_.side[p].day30) return c.claimant;
     return -1;
 }
@@ -265,10 +266,6 @@ std::vector<Deal> States::deals(int by, int to) const {
     return l;
 }
 
-int States::endingOf(int loser, int victor) const {
-    for (size_t k = 0; k < data->endings.size(); ++k) if (const auto& e = data->endings[k]; (e.victor < 0 || e.victor == victor) && (e.loser < 0 || e.loser == loser)) return e.kind == Data::Ending::Title && crises_[size_t(e.question)].stage != Fighting ? -1 : int(k);
-    return -1;
-}
 
 // How the other side weighs it. Points in tenths, sizes ours; every term is something of this world, and is told to whoever asks.
 Answered States::weigh(const Deal& d, bool quiet) const {
@@ -713,7 +710,8 @@ std::string States::costOf(const Deal& d) const {
     case Deal::Warn: return (last_.side[player].level >= Level::Partial ? std::string("Our reservists are under arms, so it will take us seriously. ") : "Until we call up reservists, it will hear only words. ") + "If " + him + " still attacks " + o + ", we have ten days to declare war. If we do not, our next warning will count for less" + (hollow_[player] ? ", as this one already does" : "") + ".";
     case Deal::Terms: {
         using E = Data::Ending;
-        const E& e = data->endings[size_t(d.question)];
+        const E e = ending(d.by, d.to);
+        if (tables && e.kind != E::Arms) return "We sit down with " + him + (e.kind == E::Title ? ". It is about " + low(data->questions[size_t(std::max(0, e.question))].title) + "." : ", and an armistice is what can be had while others fight on.") + " Until something is signed the war goes on.";
         return "The war is over for us. " + (e.kind == E::Title ? "There is peace, and " + him + " gets what it demanded: " + low(data->questions[size_t(e.question)].title) + "." : e.kind == E::Truce ? "The armies stay where they are, and ours goes home." : "Our army lays down its arms and goes into captivity, and the country is occupied.");
     }
     case Deal::Renounce: return Him + " will trust us less" + (all.empty() ? "" : ", and so will others we have made promises to: " + all) + "." + (pledged(player, d.to, -1) >= kLoose ? " Nobody will rely on our word for half a year." : "");

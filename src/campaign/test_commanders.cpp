@@ -86,6 +86,15 @@ int main(int argc, char** argv) {
     check(c.dial(army, Dial::Obedience) == -2 && bold == 0 && c.dial(corps, Dial::Obedience) == 1, "the dials are the man's, and a chief of staff asks");
     check(c.relieve(army) && c.vacant(army) && c.appoint(army, walter) && c.leader(army) == walter, "relieved, and the old one called back");
 
+    {                                                           // one grade below the post: two days more, and a promotion that the post asks for, once in half a year
+        Campaign b = c;
+        const int erich = man(b, "cdr_ger_von_manstein"), h = staff(b, "Germany", "XV Corps");
+        const auto q = b.considerPosting(h, erich);
+        check(q && q.lacks == 1 && q.days == b.considerPosting(h, walter).days + 2 && b.appoint(h, erich), "a Generalleutnant for a corps: two days more", std::to_string(q.days) + " days");
+        std::string why;
+        const bool up = b.promote(erich), again_ = b.mayPromote(erich, &why);
+        check(up && !again_ && b.rankOf(erich).starts_with("General der "), "promoted, and not twice", b.titled(erich) + ": " + why);
+    }
     {                                                           // for whoever makes staffs in the middle of a war; and a man goes with his troops
         Campaign b = c;
         const int h = b.raise(id(b, "Poland"), "A new one", b.hqs[size_t(staff(b, "Poland", "Army Poznań"))].cell), m = man(b, "cdr_pol_maczek");

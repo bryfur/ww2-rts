@@ -799,7 +799,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     float tall = float(rows.size()) * step + line + below;
     if (countries_) {                                           // as long as the list, as far as there is room
         const int n = std::max(4, landRows_);
-        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
+        tall = 46 * s + std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) {
         tall = layFleets(p, g, kWide * s, p.v.h * (g.squadron >= 0 ? 0.55f : 0.9f) - (kHud + 6) * s);

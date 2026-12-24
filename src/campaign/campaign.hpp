@@ -93,8 +93,14 @@ struct Ground {                                                 // never changes
     int cellAt(double mapX, double mapY) const;                 // -1 off the grid
     int x(int c) const { return c % w; }
     int y(int c) const { return c / w; }
-    double mapX(int c) const { return x0 + (x(c) + 0.5) * kCell; }
-    double mapY(int c) const { return y0 + (y(c) + 0.5) * kCell; }
+    // Charts beside Europe's lie in the same rectangle, as wide as Europe is and some empty rows behind it. So a square has one number everywhere, Europe's keep theirs, and whoever counts by rows and
+    // columns goes on as before; only what turns a square into a place on the map, and measures from one chart to the other, has to know of it.
+    struct Sheet { int row = 0, h = 0; double x0 = 0, y0 = 0; };      // its first row, and the metres on the table (map::kTable) of its south-west corner
+    std::vector<Sheet> sheets;                                  // [map::chartOf]; empty: Europe alone
+    static constexpr int kGap = 64, kAcross = 30000;            // rows between two of them, wider than anybody looks round himself; squares between two places on different charts, for whoever asks
+    int sheet(int c) const { int k = 0; for (size_t i = 1; i < sheets.size(); ++i) k += y(c) >= sheets[i].row; return k; }
+    double mapX(int c) const { return (sheets.empty() ? x0 : sheets[size_t(sheet(c))].x0) + (x(c) + 0.5) * kCell; }
+    double mapY(int c) const { const Sheet q = sheets.empty() ? Sheet{0, h, x0, y0} : sheets[size_t(sheet(c))]; return q.y0 + (y(c) - q.row + 0.5) * kCell; }
     int step(int c, int d) const;                               // the neighbour, or -1
     int apart(int a, int b) const;                              // in squares, the longer side
     double metres(int a, int b) const;
@@ -2157,6 +2163,8 @@ bool readSeason(const std::string& folder, Season& s, std::string& why);        
 bool readRoads(const std::string& path, Ground& g);             // data/map/roads_1939.sq, sky.cpp
 bool sumRoads(const std::string& path, const std::vector<Nation>& nations, Ground& g);           // data/campaign/roads.tsv: as many as each country had
 bool writeRoads(const std::string& path, const Ground& g, const std::vector<uint8_t>& hard, const std::vector<uint8_t>& earth);
+// The squares of another chart laid behind Europe's. If it is wider, the columns with the least land at its rims are left out; `lost`: squares of land in them.
+std::shared_ptr<Ground> beside(const Ground& europe, const Ground& other, int* lost = nullptr);
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false, bool north = false);       // afresh: not from europe.squares; north: without the land south of 34 N, as it was before south.map: for saves of that time
 bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign

@@ -36,7 +36,11 @@ ShipDraft usual(const Data& d, std::string_view nation, int kind) {
     static const struct { int turrets, belt, knots, tubes, planes; } u[kShipKinds] = {{3, 330, 29, 0, 0}, {8, 90, 31, 0, 5}, {4, 80, 32, 6, 0}, {4, 100, 32, 6, 0}, {4, 0, 36, 8, 0}, {1, 0, 17, 5, 0}, {1, 0, 16, 0, 0}};
     s.turrets = uint8_t(u[kind].turrets), s.belt = int16_t(u[kind].belt), s.knots = int16_t(u[kind].knots), s.tubes = uint8_t(u[kind].tubes), s.planes = uint8_t(u[kind].planes);
     const auto all = guns(d, nation, kind);
-    if (!all.empty()) s.gun = all[kind == Battleship ? all.size() > 1 ? 1 : 0 : kind == Destroyer ? std::min<size_t>(1, all.size() - 1) : 0]->name;
+    // The guns her navy gives such ships: of destroyers near 12.5 cm, one by one; of battleships the second heaviest it has, and as many turrets as make eight or nine of them.
+    const ShipGun* g = nullptr;
+    for (auto* o : all) if (kind == Destroyer ? !g || std::abs(o->calibre - 125) + o->barrels * 4 < std::abs(g->calibre - 125) + g->barrels * 4 : !g) g = o;
+    if (kind == Battleship && all.size() > 1) g = all[1];
+    if (g) { s.gun = g->name; if (kind == Battleship) s.turrets = uint8_t(std::clamp((9 + g->barrels / 2) / g->barrels, 2, 4)); else if (kind == Destroyer && g->barrels > 1) s.turrets = 2; }
     return s;
 }
 

@@ -23,8 +23,8 @@ stuelcken|Germany|Stülcken|Hamburg|0|0|3|H. C. Stülcken Sohn
 emden|Germany|Nordseewerke|Emden|0|0|3|Nordseewerke
 flensburg|Germany|Flensburger|Flensburg|0|0|3|Flensburger Schiffbau-Gesellschaft
 brown|United Kingdom|John Brown|Clydebank|2|1|4|John Brown & Company
-walker|United Kingdom|Vickers-Armstrongs, Walker|Newcastle|2|1|5|Vickers-Armstrongs
-barrow|United Kingdom|Vickers-Armstrongs|Barrow-in-Furness|1|2|8|Vickers-Armstrongs
+walker|United Kingdom|Vickers, Walker|Newcastle|2|1|5|Vickers-Armstrongs
+barrow|United Kingdom|Vickers, Barrow|Barrow-in-Furness|1|2|8|Vickers-Armstrongs
 laird|United Kingdom|Cammell Laird|Birkenhead|2|1|6|Cammell Laird
 fairfield|United Kingdom|Fairfield|Govan|1|1|5|Fairfield Shipbuilding and Engineering Company
 harland|United Kingdom|Harland & Wolff|Belfast|2|2|6|Harland and Wolff

@@ -16,6 +16,8 @@ constexpr uint32_t kDraft = rgb(0x2f5a86);
 const char* const kKind[] = {"battleship", "aircraft carrier", "heavy cruiser", "light cruiser", "destroyer", "submarine", "escort"};
 const char* const kKinds[] = {"Battleships", "Carriers", "Heavy cruisers", "Light cruisers", "Destroyers", "Submarines", "Escorts"};
 const char* const kKindTab[] = {"Battleship", "Carrier", "Heavy cruiser", "Light cruiser", "Destroyer", "Submarine", "Escort"};
+// "Lion class", "Type 1936": as one speaks of it.
+std::string classed(const std::string& name, bool own = false) { return own || name.empty() || name.find("Type") == 0 || name.find("class") != std::string::npos || name.find(" as a carrier") != std::string::npos || name.find("Narvik") != std::string::npos ? name : name + " class"; }
 std::string month(int day) { const auto d = calendar::dateOf(day); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 std::string months(int days) { const int n = (days + 15) / 30; return n < 2 ? say("%d weeks", (days + 3) / 7) : say("%d months", n); }
 Outline outlineOf(const arsenal::Vessel& v, int turrets, int each) {
@@ -140,7 +142,7 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
         const auto& Y = D.yards[size_t(i)];
         const bool held = c.yardHeld(g.nation, i);
         const float base = y + row / 2 + 4 * s;
-        p.sign(r.x0, row > 26 * s ? base - 6 * s : base, fits(p, Y.name, 13, 146 * s), 13, held ? kInk : kRed);
+        p.sign(r.x0, row > 26 * s ? base - 6 * s : base, fits(p, row > 26 * s || Y.name.size() + Y.town.size() > 21 ? Y.name : Y.name + ", " + Y.town, 13, 150 * s), 13, held ? kInk : kRed);
         if (row > 26 * s) p.sign(r.x0, base + 7 * s, held ? Y.town : Y.town + ", not in our hands", 11, held ? kFaint : kRed);
         float x = r.x0 + 158 * s;
         for (int size = 0; size < 3; ++size) {
@@ -186,7 +188,7 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     // The treaty that binds the whole of its fleet, or the ones that bind each ship.
     std::string bound;
     for (auto& t : D.treaties) if (t.nation == id && t.share && today >= t.from && today < t.until) for (size_t o = 1; o < c.nations.size(); ++o) if (c.landId(uint8_t(o)) == t.of) bound = say("By tonnage our fleet is %d %% of the British. The agreement of 1935 allows %d %%.", c.shareOf(g.nation, uint8_t(o)), t.share);
-    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) { bound = t.name + " holds until " + month(t.until - 1) + ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes and guns of " + std::to_string(t.calibre) + " mm."; break; }
+    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) { bound = t.name + (today + 400 < t.until ? "" : ", until " + month(t.until - 1)) + ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes."; break; }
     if (bound.empty()) bound = "No treaty limits our ships.";
     p.sign(wide, tick.y1 - 2 * s, fits(p, bound, 12.5f, wide - tick.x1 - 224 * s), 12.5f, kFaint, Right);
     fy += 20 * s;
@@ -222,12 +224,13 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     else {
         cls = D.laid[size_t(k.row)].cls;
         for (auto& w : c.sea.book->classes) if (w.name == cls) v = vesselOf(w, k.kind, k.tons);
+        if (auto* m = D.meantBy(id, cls)) v = m->v;
         if (!v.length) v = arsenal::vessel(D, id, arsenal::usual(D, id, k.kind)), v.tons = k.tons;
     }
     blueprint(p, {x, side.y0, e, side.y0 + 118 * s}, outlineOf(v), kDraft, true);
     y = side.y0 + 138 * s;
     p.sign(x, y, fits(p, q.chosen, 19, e - x - 104 * s), 19), p.sign(e, y, thousands(k.tons) + " tonnes", 13.5f, kInk, Right), y += 17 * s;
-    p.sign(x, y, fits(p, kKindTab[k.kind] + (cls.empty() || cls == q.chosen ? "" : ", " + cls + (cls.find("Type") == 0 ? "" : " class")), 12.5f, e - x), 12.5f, kFaint), y += 20 * s;
+    p.sign(x, y, fits(p, kKindTab[k.kind] + (cls.empty() || cls == q.chosen ? "" : ", " + classed(cls)), 12.5f, e - x), 12.5f, kFaint), y += 20 * s;
     auto line = [&](const char* what, const std::string& text, uint32_t ink = kInk) { p.sign(x, y, what, 12.5f, kFaint), p.sign(e, y, text, 13, ink, Right), y += 17 * s; };
     const auto& Y = D.yards[size_t(k.yard)];
     line("Yard", Y.name + ", " + Y.town);
@@ -285,7 +288,7 @@ void Ui::yardLay(Paint& p, app::Game& g, Rect r) {
         const auto& o = *all[i];
         const Rect b{x - 4 * s, y, e, y + 20 * s};
         if (int(i) == q.plan) p.t.box(b.x0, b.y0, b.x1, b.y1, kWash); else if (over(b)) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.08f));
-        p.sign(x, y + 14.5f * s, fits(p, o.name, 13.5f, e - x - 156 * s), 13.5f, o.arm >= 0 ? kBlue : kInk), p.sign(e - 66 * s, y + 14.5f * s, thousands(o.tons) + " tonnes", 12.5f, kInk, Right), p.sign(e - 2 * s, y + 14.5f * s, months(o.days), 12.5f, kInk, Right);
+        p.sign(x, y + 14.5f * s, fits(p, classed(o.name, o.arm >= 0), 13.5f, e - x - 156 * s), 13.5f, o.arm >= 0 ? kBlue : kInk), p.sign(e - 66 * s, y + 14.5f * s, thousands(o.tons) + " tonnes", 12.5f, kInk, Right), p.sign(e - 2 * s, y + 14.5f * s, months(o.days), 12.5f, kInk, Right);
         hots_.push_back({b, [this, i] { yards_.plan = int(i), sound::play(sound::Cue::Paper); }, {}, say("yard:plan:%zu", i)});
         y += 21 * s;
     }
@@ -452,7 +455,7 @@ void Ui::draftShip(Paint& p, app::Game& g, Rect b) {
     y = low + 20 * s;
     const float c1 = x + 330 * s, c2 = x + 480 * s;
     p.sign(c1, y, fits(p, q.name, 13, 150 * s), 13, kBlue, Right);
-    if (was) p.sign(c2, y, fits(p, was->name, 13, 140 * s), 13, kInk, Right);
+    if (was) p.sign(c2, y, fits(p, classed(was->name), 13, 140 * s), 13, kInk, Right);
     p.t.box(x, y + 5 * s, e, y + 5 * s + l, alpha(kInk, 0.45f)), y += 5 * s;
     auto row = [&](const char* what, const std::string& a, const std::string& o, int better, const std::string& note = "") { y += 17.5f * s, p.sign(x, y - 2 * s, what, 13), p.sign(c1, y - 2 * s, a, 13.5f, better > 0 ? kBlue : better < 0 ? kRed : kInk, Right), p.sign(c2, y - 2 * s, o, 13, kInk, Right), p.sign(e, y - 2 * s, note, 12, kFaint, Right), p.t.box(x, y + 2 * s, e, y + 2 * s + l, alpha(kRule, 0.45f)); };
     const auto* w = was ? &was->floats : nullptr;

@@ -160,6 +160,18 @@ bool load(const std::string& folder, Data& d, std::string& error) {
     }
     std::stable_sort(d.laid.begin(), d.laid.end(), [](auto& a, auto& b) { return a.laid < b.laid; });
     t = {};
+    if (!t.read(folder + "/classes.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Meant m{t.at(i, "nation"), t.at(i, "name"), {}};
+        Vessel& v = m.v;
+        auto n = [&](const char* c) { return t.number(i, c); };
+        v.kind = shipKind(t.at(i, "kind")), v.tons = n("tons"), v.length = n("length"), v.beam = n("beam"), v.draught = int(std::lround(t.real(i, "draught") * 10)), v.knots = n("knots"), v.cruise = n("cruise"), v.range = n("range"), v.belt = n("belt"), v.deck = n("deck");
+        v.guns = n("guns"), v.calibre = n("calibre"), v.reach = n("reach"), v.second = n("second"), v.secondCalibre = n("second_calibre"), v.flak = n("flak"), v.tubes = v.torpedoes = n("tubes"), v.asw = n("asw"), v.men = n("men"), v.planes = n("planes");
+        if (v.kind < 0 || v.tons <= 0 || v.length <= 0 || v.knots <= 0) return fail(i, "kind, tons, length or knots");
+        v.price = price(v.kind, v.tons), v.days = usualDays(d, m.nation, v.kind, v.tons), v.slip = v.days / 2;
+        d.meant.push_back(std::move(m));
+    }
+    t = {};
     if (!t.read(folder + "/shipnames.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         ShipNames n{t.at(i, "nation"), shipKind(t.at(i, "kind")), {}};

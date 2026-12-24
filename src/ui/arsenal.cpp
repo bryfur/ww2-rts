@@ -21,13 +21,13 @@ std::string lower(std::string s) { if (s.size() > 1 && !(s[1] >= 'A' && s[1] <= 
 std::string far(int m) { return m <= 0 ? "not at all" : m >= 2000 ? "from 2 km" : "from " + thousands(std::max(100, m / 50 * 50)) + " m"; }
 std::string tonnes(int kg) { return say(kg < 100000 ? "%.1f tonnes" : "%.0f tonnes", kg / 1000.0); }
 // Names of its own, by the custom of its country, as long as they last: beasts in Germany, towns in France's cavalry and rivers in its infantry, a letter and a number in the east and the south, C and K in Britain.
-std::vector<std::string> customs(const std::string& id, int kg) {
+std::vector<std::string> customs(const std::string& id, int kg, int year) {
     const std::string t = std::to_string(std::max(1, kg / 1000));
     if (id == "DE") return {"Luchs", "Wolf", "Leopard", "Wisent", "Keiler", "Dachs", "Marder II", "Uhu"};
     if (id == "GB") return {"Crossbow", "Centaur", "Cavalier", "Comet", "Covenanter", "Challenger", "Conqueror", "Kestrel"};
     if (id == "FR") return {"Saumur", "Valmy", "Jemmapes", "Austerlitz", "Eylau", "Fleurus", "Rivoli", "Wagram"};
     if (id == "SU") return {"T-" + t, "T-" + t + "M", "T-" + std::to_string(kg / 1000 + 20), "T-" + std::to_string(kg / 1000 + 40), "T-" + t + "K"};
-    if (id == "IT") return {(kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/42", (kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/43", "Leone", "Leopardo", "Celere"};
+    if (id == "IT") return {(kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/" + std::to_string(year % 100), (kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/" + std::to_string(year % 100 + 1), "Leone", "Leopardo", "Celere"};
     return {"Verdeja 2", "Lince", "Ebro", "Verdeja 3"};
 }
 Outline outlineOf(const arsenal::Hull& h, const arsenal::Gun& g, const arsenal::TankDraft& t, const arsenal::Tank& m) {
@@ -70,12 +70,13 @@ void Ui::draftOpen(app::Game& g, int sort) {
     if (!g.war || !g.war->drafting || !g.war->lab || !g.war->science[g.nation]) return;
     auto& q = draft_;
     if (q.war != g.wars || q.nation != g.nation) q = {}, q.war = g.wars, q.nation = g.nation;
+    if (q.sort != sort && !q.own) q.name.clear();
     q.open = true, q.sort = sort, q.naming = false, q.fresh = true, lab_.open = true, g.paused = true;
     const std::string id = idOf(g);
     if (sort == Drawing::Tank && q.tank.hull.empty()) {
         draftThink(g);
         if (q.idea.known) q.tank = q.idea.tank;
-        else for (auto& h : g.war->drafting->hulls) if (h.nation == id && whence(g, {h.needs}, h.from).now) q.tank = arsenal::usual(*g.war->drafting, h);
+        else for (auto& h : g.war->drafting->hulls) if (h.nation == id && whence(g, {h.needs}, h.from).now) q.tank = arsenal::usual(*g.war->drafting, h), q.tank.front = int16_t(arsenal::thicker(h, h.front, 1));         // something that can be signed today
         if (q.tank.hull.empty()) for (auto& h : g.war->drafting->hulls) if (h.nation == id) { q.tank = arsenal::usual(*g.war->drafting, h); break; }
     }
     sound::play(sound::Cue::Paper), g.report("drawing board");
@@ -103,7 +104,8 @@ void Ui::draftThink(const app::Game& g) {
     const std::string id = idOf(g);
     arsenal::Foe foe;
     int whose = -1;
-    if (g.war->known_of(g.nation, foe, &whose) < 0) return;
+    const bool met = g.war->known_of(g.nation, foe, &whose) >= 0;
+    if (!met) foe = {"", {40, 34, 27}, 25, 15};               // a tank of the day
     double best = 0;
     arsenal::Tank made, was;
     const arsenal::Hull* hull = nullptr;
@@ -114,7 +116,7 @@ void Ui::draftThink(const app::Game& g) {
         for (auto& gun : D.guns) if (gun.id == h.gun || (gun.nation == id && whence(g, {gun.needs}, gun.from).now)) for (int turret = h.ring > 0 ? 0 : 1; turret < 2; ++turret) {
             arsenal::TankDraft t = u;
             t.gun = gun.id, t.purpose = turret ? uint8_t(arsenal::AntiTank) : u.purpose;
-            for (int k = 0; k < 4; ++k, t.front = int16_t(arsenal::thicker(h, t.front, 1))) for (int men = 1; men <= h.turret; ++men) {
+            for (int k = 0; k < 4; ++k, t.front = int16_t(arsenal::thicker(h, t.front, 1))) for (int men = std::min(1, h.turret); men <= h.turret; ++men) {
                 t.men = uint8_t(men);
                 const arsenal::Tank m = arsenal::tank(D, id, t);
                 if (!arsenal::wrong(D, id, t, m).empty() || m.load > 1050) continue;
@@ -126,8 +128,64 @@ void Ui::draftThink(const app::Game& g) {
     if (!q.known || best < 12) { q.known = false; return; }
     const std::string they = "the " + (whose >= 0 ? people(g.war->lab.data->countries[size_t(whose)].name) + " " : "") + foe.name;
     const int now = arsenal::through(was.pierce, foe.front), then = arsenal::through(made.pierce, foe.front);
+    if (!met) {                                                 // nobody else's is known: what it bears, and what it hits
+        q.text = "Our " + hull->name + (with->id != hull->gun ? " could carry the " + with->name + say(": %d mm of plate at 500 m instead of %d", made.pierce[1], was.pierce[1]) + (q.tank.front != hull->front ? say(", behind %d mm", int(q.tank.front)) : "") : say(" could be built with %d mm in front instead of %d", int(q.tank.front), hull->front)) + say(". It would be ready within %d months.", std::max(2, (made.days + 45) / 30));
+        return;
+    }
     const std::string gun = with->id != hull->gun ? " with the " + with->name : "", plate = q.tank.front != hull->front ? say(" and %d mm in front", int(q.tank.front)) : "";
     q.text = "Our " + hull->name + (now ? " goes through " + they + " " + far(now) : " does not go through " + they + " at any distance") + ". " + (gun.empty() ? "One" : "One" + gun) + plate + (then > now ? " does so " + far(then) : " stands up to it better") + say(", and is ready within %d months.", std::max(2, (made.days + 45) / 30));
+}
+
+std::vector<const arsenal::Frame*> Ui::framesOf(const app::Game& g) const {
+    std::vector<const arsenal::Frame*> all;
+    const std::string id = idOf(g);
+    const auto* k = booksOf(g);
+    int fast[arsenal::kDuties] = {};
+    for (auto& f : g.war->drafting->frames) if (f.nation == id && (!k || k->files->data->design(f.design) >= 0)) { all.push_back(&f); if (whence(g, {f.needs}, f.from).now) fast[f.duty] = std::max(fast[f.duty], f.speed); }
+    if (all.size() > 6) std::erase_if(all, [&](auto* f) { return f->speed * 100 < fast[f->duty] * 80; });
+    while (all.size() > 8) {                                    // and what is farthest away
+        size_t last = 0;
+        int late = -1;
+        for (size_t i = 0; i < all.size(); ++i) { const Whence w = whence(g, {all[i]->needs}, all[i]->from); if (const int v = std::max(w.waits, w.early ? g.war->hour / 24 + w.early : 0); v > late) late = v, last = i; }
+        all.erase(all.begin() + long(last));
+    }
+    return all;
+}
+// The same for the air: what can be had today, put into what flies today.
+void Ui::draftThinkAir(const app::Game& g) {
+    if (draft_.war != g.wars || draft_.nation != g.nation) draft_ = {}, draft_.war = g.wars, draft_.nation = g.nation;
+    auto& q = draft_.flies;
+    const int today = g.war->hour / 24;
+    if (q.day == today) return;
+    q = {}, q.day = today;
+    const auto& D = *g.war->drafting;
+    const std::string id = idOf(g);
+    double best = 0;
+    const arsenal::Frame* from = nullptr;
+    arsenal::Plane made, was;
+    for (auto* f : framesOf(g)) if (whence(g, {f->needs}, f->from).now) {
+        const arsenal::PlaneDraft u = arsenal::usual(*f);
+        const arsenal::Plane o = arsenal::plane(D, id, u);
+        for (auto* e : arsenal::engines(D, *f)) if (e->id == f->engine || whence(g, {e->needs}, e->from).now) for (auto* a : arsenal::arms(D, *f)) if (a->id == f->gun || whence(g, {a->needs}, a->from).now) for (int tanks = 1; tanks < 4; ++tanks) for (int armour = 0; armour < 3; ++armour) {
+            arsenal::PlaneDraft t = u;
+            t.engine = e->id, t.arms = a->id, t.tanks = uint8_t(tanks), t.armour = uint8_t(armour);
+            const arsenal::Plane m = arsenal::plane(D, id, t);
+            if (!arsenal::wrong(D, id, t, m).empty() || m.load > 980) continue;
+            const double v = (arsenal::worth(m, o, f->duty) + 8) * std::pow(double(o.price) / m.price, 0.5) * (f->duty == arsenal::Fights ? 1.25 : 1) * std::pow(double(f->speed) / 400, 0.6);
+            if (v > best) best = v, q.known = true, q.plane = t, from = f, made = m, was = o;
+        }
+    }
+    if (!q.known || best < 10) { q.known = false; return; }
+    const auto* e = D.aeroOf(id, q.plane.engine);
+    const auto* a = D.armsOf(id, q.plane.arms);
+    std::vector<std::string> what;
+    if (e && e->id != from->engine) what.push_back("the " + e->name);
+    if (a && a->id != from->gun) what.push_back(a->name);
+    if (q.plane.armour) what.push_back(q.plane.armour == 1 ? "a plate behind the pilot" : "armour round pilot, engine and tanks");
+    if (q.plane.tanks > 1) what.push_back(q.plane.tanks == 2 ? "larger tanks" : "a drop tank");
+    std::string with;
+    for (size_t i = 0; i < what.size(); ++i) with += (i ? i + 1 == what.size() ? " and " : ", " : "") + what[i];
+    q.text = "Our " + from->name + " with " + with + (made.speed > was.speed + 5 ? say(" flies %d km/h instead of %d", made.speed, was.speed) : made.reach > was.reach + 40 ? say(" gets %d km there and back instead of %d", made.reach, was.reach) : made.punch > was.punch + 5 ? say(" fires %.1f kg in three seconds instead of %.1f", made.punch / 10.0, was.punch / 10.0) : std::string(" brings more of its crews home")) + say(", and is ready within %d months.", std::max(2, (made.days + 45) / 30));
 }
 
 // ---- The sheet ------------------------------------------------------------------------------------------------
@@ -255,7 +313,7 @@ void Ui::draftTank(Paint& p, app::Game& g, Rect b) {
     const float ew = (wide - b.x0 - 6 * s * float(std::max<size_t>(1, engines.size()) - 1)) / float(std::max<size_t>(1, engines.size()));
     for (size_t i = 0; i < engines.size(); ++i) {
         const auto& o = *engines[i];
-        const Whence w = o.hp == h->hp ? Whence{} : whence(g, {o.needs}, o.from);
+        const Whence w = o.id == arsenal::usual(D, *h).engine ? Whence{} : whence(g, {o.needs}, o.from);
         const float x0 = b.x0 + (ew + 6 * s) * float(i);
         chip(p, {x0, y, x0 + ew, y + 22 * s}, o.name, say("%d hp", o.hp), o.id == t.engine, w.now ? 0 : 1, pick([&o](auto& d) { d.engine = o.id; }), "draft:engine:" + o.id, w.now ? o.name : o.name + ": " + say_(w));
     }
@@ -275,7 +333,7 @@ void Ui::draftTank(Paint& p, app::Game& g, Rect b) {
     chip(p, {rx, y, wide, y + 22 * s}, "A radio in every tank", "", t.radio != 0, 0, pick([](auto& d) { d.radio = !d.radio; }), "draft:radio", "Every tank hears its leader, and not only his own platoon sees his flags");
     y += 29 * s;
     head("Meant for");
-    for (int n = h->ring > 0 ? 0 : 3; n < 4; ++n) {
+    for (int n = 0; n < 4; ++n) {
         const float x0 = b.x0 + (cw + 6 * s) * float(n);
         chip(p, {x0, y, x0 + cw, y + 22 * s}, kPurpose[n], "", t.purpose == n, 0, pick([n](auto& d) { d.purpose = uint8_t(n); }), say("draft:for:%d", n), kPurposeSays[n]);
     }
@@ -308,7 +366,7 @@ void Ui::draftTank(Paint& p, app::Game& g, Rect b) {
     q.shown.follow(to, q.fresh || !moves_ ? 1 : std::min(1.0f, p.v.dt * 9)), q.fresh = false;
     const Outline before = outlineOf(*h, *gun0, usual, was);
     blueprint(p, sheet, q.shown, kDraft, true, t == usual ? nullptr : &before);
-    if (q.name.empty() && !q.naming) for (auto& n : customs(id, m.kg)) if (q.name = g.war->named(g.nation, n); q.name == n) break;
+    if (q.name.empty() && !q.naming) for (auto& n : customs(id, m.kg, calendar::dateOf(g.war->hour / 24).year)) if (q.name = g.war->named(g.nation, n); q.name == n) break;
     p.sign(sheet.x0 + 12 * s, sheet.y0 + 20 * s, q.name, 16, kDraft);
     p.sign(sheet.x0 + 12 * s, sheet.y0 + 36 * s, "on the hull of the " + h->name, 12, alpha(kDraft, 0.8f));
     p.sign(sheet.x1 - 12 * s, sheet.y0 + 20 * s, tonnes(m.kg), 16, kDraft, Right);
@@ -429,9 +487,11 @@ void Ui::draftPlane(Paint& p, app::Game& g, Rect b) {
     auto& t = q.plane;
     const auto& D = *g.war->drafting;
     const std::string id = idOf(g);
-    if (t.frame.empty()) {                                      // the newest that can be had
-        for (auto& f : D.frames) if (f.nation == id && whence(g, {f.needs}, f.from).now) { t = arsenal::usual(f); break; }
-        if (t.frame.empty()) for (auto& f : D.frames) if (f.nation == id) { t = arsenal::usual(f); break; }
+    const auto frames = framesOf(g);
+    draftThinkAir(g);
+    if (t.frame.empty()) {                                      // what he can have today, first of all
+        if (q.flies.known) t = q.flies.plane;
+        else for (auto* f : frames) if (t.frame.empty() || whence(g, {f->needs}, f->from).now) { t = arsenal::usual(*f); if (whence(g, {f->needs}, f->from).now) break; }
     }
     const arsenal::Frame* f = D.frame(id, t.frame);
     if (!f) { p.sign(b.x0, b.y0 + 20 * p.s, "This country buys its aircraft abroad.", 14); return; }
@@ -442,8 +502,6 @@ void Ui::draftPlane(Paint& p, app::Game& g, Rect b) {
     auto grid = [&](size_t n, int across, float high, auto each) { const float w = (wide - b.x0 - 6 * s * float(across - 1)) / float(across); for (size_t i = 0; i < n; ++i) { const float x0 = b.x0 + (w + 6 * s) * float(int(i) % across), y0 = y + (high + 4) * s * float(int(i) / across); each(i, Rect{x0, y0, x0 + w, y0 + high * s}); } y += (high + 4) * s * float((int(n) + across - 1) / across) + 5 * s; };
 
     head("Airframe");
-    std::vector<const arsenal::Frame*> frames;
-    for (auto& o : D.frames) if (o.nation == id) frames.push_back(&o);
     grid(frames.size(), 2, 25, [&](size_t i, Rect r) { const auto& o = *frames[i]; const Whence w = whence(g, {o.needs}, o.from); chip(p, r, o.name, say("%d km/h", o.speed), o.id == t.frame, w.now ? 0 : 1, [this, &o] { auto& d = draft_; d.plane = arsenal::usual(o); if (!d.own) d.name.clear(); sound::play(sound::Cue::Paper); }, "plane:frame:" + o.id, w.now ? "" : o.name + ": " + (w.waits ? "waits for " : "") + w.text); });
     head(f->engines == 1 ? "Engine" : f->engines == 2 ? "Engines, two of them" : f->engines == 3 ? "Engines, three of them" : "Engines, four of them");
     const auto engines = arsenal::engines(D, *f);
@@ -472,11 +530,20 @@ void Ui::draftPlane(Paint& p, app::Game& g, Rect b) {
     // ---- What comes of it ----
     p.t.box(mid - 10 * s, b.y0, mid - 10 * s + l, b.y1, alpha(kInk, 0.25f));
     const float x = mid + 6 * s, e = b.x1, foot = b.y1 - 66 * s, low = foot - 200 * s;
+    float top = b.y0;
+    if (q.flies.known && !(q.flies.plane == t)) {
+        const auto w = p.lines(q.flies.text, 13, e - x - 246 * s);
+        const float high = std::max(34 * s, 10 * s + 15.5f * s * float(w.size()));
+        p.t.box(x, top, e, top + high, alpha(kDraft, 0.09f)), p.t.box(x, top, x + 3 * s, top + high, kDraft), p.sign(x + 12 * s, top + 17 * s, "Your staff proposes", 13, kDraft);
+        for (size_t i = 0; i < w.size(); ++i) p.sign(x + 142 * s, top + 17 * s + 15.5f * s * float(i), w[i], 13);
+        button(p, {e - 92 * s, top + 6 * s, e - 8 * s, top + 28 * s}, "Look at it", 0, false, [this] { draft_.plane = draft_.flies.plane; if (!draft_.own) draft_.name.clear(); sound::play(sound::Cue::Paper); }, kDraft, "plane:idea");
+        top += high + 8 * s;
+    }
     const arsenal::PlaneDraft usual = arsenal::usual(*f);
     const arsenal::Plane m = arsenal::plane(D, id, t), was = arsenal::plane(D, id, usual);
     const std::string no = arsenal::wrong(D, id, t, m);
     const float cut_ = std::floor(x + (e - x) * 0.54f);
-    const Rect sheet{x, b.y0, cut_ - 8 * s, low};
+    const Rect sheet{x, top, cut_ - 8 * s, low};
     const Outline to = outlineOf(*f, t, m), before = outlineOf(*f, usual, was);
     q.shown.follow(to, q.fresh || !moves_ ? 1 : std::min(1.0f, p.v.dt * 9)), q.fresh = false, q.shown.v[Outline::Engines] = to.v[Outline::Engines];
     blueprint(p, sheet, q.shown, kDraft, true, t == usual ? nullptr : &before);
@@ -488,7 +555,7 @@ void Ui::draftPlane(Paint& p, app::Game& g, Rect b) {
     for (auto& w : g.war->wings) if (w.nation == g.nation && w.cell >= 0 && (cell < 0 || w.role == (bomber ? campaign::Role::Bomber : t.duty == arsenal::Strikes ? campaign::Role::Dive : campaign::Role::Fighter))) { cell = w.cell; if (w.role == (bomber ? campaign::Role::Bomber : t.duty == arsenal::Strikes ? campaign::Role::Dive : campaign::Role::Fighter)) break; }
     if (cell < 0) for (auto& t2 : g.war->ground->cities) if (t2.capital && t2.country == g.nation) cell = t2.cell;
     const int far = arsenal::reachOf(m, bomber), far0 = arsenal::reachOf(was, bomber);
-    if (cell >= 0) rangeMap(p, g, {cut_, b.y0, e, low}, cell, far, far0), p.sign(cut_ + 8 * s, low - 8 * s, say("%d km from its field", far), 12.5f, kBlue, Left, kHalo);
+    if (cell >= 0) rangeMap(p, g, {cut_, top, e, low}, cell, far, far0), p.sign(cut_ + 8 * s, low - 8 * s, say("%d km from its field", far), 12.5f, kBlue, Left, kHalo);
 
     // The fastest of the others that he has heard of.
     const auto& lab = g.war->lab;

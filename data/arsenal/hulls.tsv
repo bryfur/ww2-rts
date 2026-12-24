@@ -27,7 +27,7 @@ SU	t26	T-26	T-26	t26	k45	infantry	light		9.6	4.65	2.44	2.24	1180	15	15	90	100	34
 SU	bt7	BT-7	BT-7	bt7	k45	pursuit	medium		13.9	5.66	2.29	2.42	1200	20	13	450	510	72	52	30	15.0	3	2	10	190	0	70000	20500	BT-7	BT-7	enwiki: BT-7	low
 SU	t28	T-28	T-28	t28	kt76	breakthrough	medium		25.4	7.44	2.87	2.82	1620	30	20	500	510	42	37	20	29.0	6	3	15	295	0	145000	41000	T-28	T-28	enwiki: T-28	low
 SU	t34	T-34	T-34	t34	f34	breakthrough	sloped		26.5	5.92	3.0	2.41	1420	70	45	500	520	55	53	30	31.0	4	2	12	190	1	100000	39000	T-34	T-34	enwiki: T-34	low
-SU	t34w	T-34 with a wide ring	T-34	t34	d85	breakthrough	mass	1943-06	32.0	5.92	3.0	2.41	1600	70	45	500	520	55	53	30	31.0	4	2	12	190	1	100000	39000	T-34	T-34	enwiki: T-34	low
+SU	t34w	T-34, wide ring	T-34	t34	d85	breakthrough	mass	1943-06	32.0	5.92	3.0	2.41	1600	70	45	500	520	55	53	30	31.0	4	2	12	190	1	100000	39000	T-34	T-34	enwiki: T-34	low
 SU	kv1	KV-1	KV-1	kv1	f34	breakthrough	heavy		45.0	6.75	3.32	2.71	1535	80	75	600	620	42	35	15	46.0	5	3	20	360	0	170000	68000	KV-1	KV-1	enwiki: Kliment Voroshilov tank	low
 SU	t60	T-60	T-26	t60	tnsh	infantry	light	1941-08	5.8	4.1	2.3	1.74	980	35	15	70	145	46	42	20	8.5	2	1	8	100	1	26000	8300	T-38	T-26	enwiki: T-60 tank	low
 IT	l3	L 3	L3 tankette	l3	mg	infantry	light		3.2	3.17	1.4	1.29	0	14	8	43	45	44	42	20	4.0	2	0	8	60	0	21000	3600	L3 tankette	L3 tankette	enwiki: L3/35	low

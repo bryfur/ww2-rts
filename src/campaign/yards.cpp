@@ -160,6 +160,12 @@ bool Campaign::takeYards(uint8_t n) {
         if (k.ship < 0) {                                       // one that no list has: she becomes a ship like the others
             const Laid& l = drafting->laid[size_t(k.row)];
             int type = -1, near = 1 << 30;
+            if (const auto* m = drafting->meantBy(l.nation, l.cls)) {            // her class becomes one of its own, so that a file needs no table for it
+                int arm = -1;
+                for (size_t i = 0; i < arms.size(); ++i) if (arms[i].sort == Drawing::Ship && arms[i].nation == n && arms[i].name == l.cls) arm = int(i);
+                if (arm < 0) { Drawing a; a.sort = Drawing::Ship, a.nation = n, a.name = l.cls, a.waits = a.instead = 0, a.floats = m->v, a.line = "Begun, and never finished in history.", arm = sign(std::move(a)); }
+                if (arm >= 0) type = classOf(arm), near = -1;
+            }
             for (auto& s : sea.ships) if (s.nation == n && s.kind == kindOf(l.kind)) if (const int off = std::abs(s.tons - l.tons) + (sea.book->classes[size_t(s.type)].name == l.cls ? 0 : 20000); off < near) near = off, type = s.type;
             if (type < 0) for (size_t i = 0; i < sea.book->classes.size() && type < 0; ++i) if (sea.book->classes[i].nation == "*" && sea.book->classes[i].name == arsenal::kShipKind[l.kind]) type = int(i);
             if (type >= 0) k.ship = newShip(n, l.name, l.kind, type, l.tons, k.yard);

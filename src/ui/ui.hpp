@@ -536,14 +536,15 @@ private:
         Outline shown;                                          // it follows what he chooses
         bool fresh = true;                                      // and is there at once when the page is opened
         int metres = 500;                                       // of the duel
-        struct Idea { bool known = false; int day = -1; arsenal::TankDraft tank; std::string text; } idea;
+        struct Idea { bool known = false; int day = -1; arsenal::TankDraft tank; arsenal::PlaneDraft plane; std::string text; } idea, flies;
     } draft_;
     void draftOpen(app::Game&, int sort), draftSheet(Paint&, app::Game&, Rect), draftTank(Paint&, app::Game&, Rect), draftShip(Paint&, app::Game&, Rect), draftPlane(Paint&, app::Game&, Rect), rangeMap(Paint&, const app::Game&, Rect, int cell, int far, int was), draftFoot(Paint&, app::Game&, Rect, const std::string& no, int from, const std::vector<std::string>& needs, int days, int risk, const std::string& base, std::function<int()> sign);
     bool draftKey(int key);
     bool chip(Paint&, Rect, const std::string& text, const std::string& right, bool on, int state, std::function<void()> click, const std::string& name, const std::string& hint = "");      // one of a few choices. state: 0 to be had, 1 not yet, 2 it does not go with the rest
     struct Whence { bool now = true; int waits = 0, early = 0; std::string text; };       // whether something can be had today; else until when his laboratories have to wait for another programme, by how many days it is before its time, and either in words
     Whence whence(const app::Game&, const std::vector<std::string>& needs, int from) const;
-    void draftThink(const app::Game&);
+    void draftThink(const app::Game&), draftThinkAir(const app::Game&);
+    std::vector<const arsenal::Frame*> framesOf(const app::Game&) const;       // that he can start from: those his factories know, and of these not what is long outclassed
     // yards.cpp: the slips and what lies on them, a page of the Navy (Campaign::docks)
     struct Yards {
         int day = -1, foreseen = -1, war = -1, kind = arsenal::Destroyer, plan = 0, many = 1, ready = -1;          // many: ships of a class laid down together; foreseen: the day on which `ahead` was reckoned

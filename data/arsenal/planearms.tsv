@@ -36,3 +36,8 @@ SU	su3hmg	2 heavy machine guns by hand, 2 in the nose	240	30	6500		1941-06	ours:
 IT	it5mgh	5 heavy machine guns, by hand	290	38	7000		1940-06	ours: calibre, rate and shell by the usual handbooks	low
 ES	es3hmg	3 heavy machine guns, by hand	230	18	6000		1943-01	ours: calibre, rate and shell by the usual handbooks	low
 FR	fr2x20t	2 cannon in turrets, 2 machine guns	420	56	19000		1940-06	ours: calibre, rate and shell by the usual handbooks	low
+DE	de3mg	3 machine guns, by hand	110	9	3200			ours: calibre, rate and shell by the usual handbooks	low
+DE	de4mg	4 machine guns	120	24	3000		1936-06	ours: calibre, rate and shell by the usual handbooks	low
+GB	gb4mg	4 machine guns	110	22	3000			ours: calibre, rate and shell by the usual handbooks	low
+FR	fr3mg	3 machine guns, by hand	120	10	3200			ours: calibre, rate and shell by the usual handbooks	low
+SU	su3mg	3 machine guns, by hand	120	14	2400			ours: calibre, rate and shell by the usual handbooks	low

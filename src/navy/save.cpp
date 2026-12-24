@@ -10,6 +10,7 @@ struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;
     bool ok = true;
+    template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
     template <class T> void number(T& v) { static_assert(std::is_arithmetic_v<T> || std::is_enum_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
     template <class T, class F> void list(std::vector<T>& v, F each) { auto n = uint32_t(v.size()); number(n); for (auto& e : v) each(e); }
@@ -18,6 +19,7 @@ struct Reader {
     const uint8_t *p, *end;
     static constexpr bool reading = true;
     bool ok = true;
+    template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
     template <class T> void number(T& v) { if (size_t(end - p) < sizeof v) { ok = false, v = T{}; return; } std::memcpy(&v, p, sizeof v), p += sizeof v; }
     void text(std::string& s) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } s.assign(reinterpret_cast<const char*>(p), n), p += n; }
     template <class T, class F> void list(std::vector<T>& v, F each) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } v.resize(n); for (auto& e : v) each(e); }
@@ -45,9 +47,9 @@ template <class A> void Navy::visit(A& a) {
     });
     a.list(batteries, battery);
     a.list(mines, [&](Mines& m) { all(m.nation), point(m.a), point(m.b), all(m.magnetic, m.number, m.left, m.hour, m.known, m.drawn, m.sunk, m.found); });
-    a.list(shy, [&](uint64_t& v) { a.number(v); });
+    visitCountries(a, shy, [&](Nations& v) { a.number(v); });
     a.list(flights, [&](Flight& f) { a.text(f.name), all(f.nation), point(f.at), all(f.planes, f.reach, f.load); });
-    a.list(known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });
+    visitCountries(a, known, [&](std::vector<Sight>& k) { a.list(k, [&](Sight& f) { all(f.hour), point(f.at), all(f.heading, f.ships, f.kind, f.flags); }); });
     a.list(atFirst, [&](uint8_t& v) { a.number(v); });
     a.list(traffic, [&](Traffic& t) { all(t.open, t.why, t.sunk, t.passed, t.convoys); });
     a.list(voyages, [&](Voyage& v) {
@@ -100,7 +102,7 @@ bool Navy::sound() const {
     for (auto& l : landed) ok &= l.cargo >= 0;
     for (auto& k : needs_) ok &= k.size() == book->basins.size();
     ok &= traffic.size() == book->routes.size();
-    return ok && (needs_.empty() || needs_.size() == size_t(kNations));
+    return ok && (needs_.empty() || (needs_.size() >= size_t(kFar) && needs_.size() <= size_t(kNations)));
 }
 bool Navy::load(const std::vector<uint8_t>& b) {
     if (!book || b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return false;

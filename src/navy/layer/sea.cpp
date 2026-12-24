@@ -122,7 +122,7 @@ std::vector<SeaOrder> seaOrders(const Game& g, int k, double x, double y) {
         if (p.name == "Atlantic Ocean") offer(Order::Move, "Go out into the Atlantic to hunt raiders", int(i), 0, at);
         else if (ours) offer(Order::Move, "Go to the station of " + p.name, int(i), 0, at);
     }
-    if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, c.nations[g.nation].friends | 1ull << g.nation, &name)) offer(Order::Escort, "Escort " + name, -1, 0, at, whom);
+    if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, c.nations[g.nation].friends | Nations{g.nation}, &name)) offer(Order::Escort, "Escort " + name, -1, 0, at, whom);
     if (q.station < 0 && (sea || out.empty())) {
         const std::string there = n.place(at);
         const int wide = q.kind == Kind::Submarine ? 25000 : q.kind <= Kind::Cruiser ? 40000 : 15000;

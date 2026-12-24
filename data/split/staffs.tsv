@@ -1,0 +1,16 @@
+# The staffs of both sides. The first of each side is its highest; the others stand under it. leader: a name to show; commander: his id in data/oob/commanders*.tsv, empty: he is not there yet
+# Spain: the armies are ours for the first weeks, after who gave orders where; armies by name came with the autumn
+split	side	id	name	lat	lon	leader	commander	source
+spain	state	high	War Ministry	40.416	-3.703			units_1936-01-01.tsv
+spain	state	centre	Army of the Centre	40.416	-3.703			ours
+spain	state	west	Columns of Extremadura	38.878	-6.971			ours
+spain	state	south	Columns of Andalusia	38.039	-4.051	José Miaja	cdr_spa_miaja	ours; memory
+spain	state	levante	Columns of the Levante	39.474	-0.38			ours
+spain	state	east	Militias of Catalonia	41.617	0.622			ours
+spain	state	north	Army of the North	43.263	-2.925			ours
+spain	other	high	Junta of National Defence	42.341	-3.702	Miguel Cabanellas	cdr_spa_cabanellas	memory: set up at Burgos on 24 July 1936
+spain	other	north	Army of the North	42.341	-3.702	Emilio Mola	cdr_spa_mola	memory
+spain	other	aragon	Army of Aragon	41.656	-0.877			ours: the 5th Division
+spain	other	galicia	Army of Galicia	42.6	-5.57			ours: the 8th Division
+spain	other	south	Army of the South	37.383	-5.973	Gonzalo Queipo de Llano	cdr_spa_queipo_de_llano	memory
+spain	other	africa	Army of Africa	35.571	-5.374	Francisco Franco	cdr_spa_franco	memory

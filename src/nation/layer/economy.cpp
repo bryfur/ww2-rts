@@ -134,7 +134,7 @@ public:
     void lay(app::Game& g, int year) { open_ = true, leaf_ = 0, year_ = year, g.paused = true, mine_ = false, grip_.clear(); }
     void newYear(app::Game& g) {
         const int now = dateOf(eco().today()).year;
-        if (others_.empty() && lived_ && now > lived_ && eco().peace() && g.front) lay(g, now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once
+        if (others_.empty() && lived_ && now > lived_ && eco().peace() && g.front && eco().data->begins <= dayOf({now - 1, 1, 1}) && eco().today() <= dayOf({now, 1, 4})) lay(g, now - 1), g.report("the year " + std::to_string(now - 1));       // on New Year's morning, once; a year that the books only know from September on has no page, and a war opened from a file later in the year does not show it again
         lived_ = now;
     }
     // What the economy asks of him goes to the desk. Which questions lie open follows from the economy itself; their prices are reckoned once, when they come.

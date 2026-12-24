@@ -96,7 +96,7 @@ int main(int argc, char** argv) {
         int linked = 0, all = 0;
         for (auto& u : x.units) if (u.nation == x.player) { ++state[int(u.state)]; if (!u.gone_()) ++all, men += u.men, full += u.start, linked += u.formation >= 0; }
         int wars = 0;
-        for (auto& n : x.nations) wars += n.foes != 0;
+        for (auto& n : x.nations) wars += bool(n.foes);
         const Country& own = x.books(x.player) ? *x.books(x.player) : x.home;
         const auto& e = own.economy;
         printf("%-18s %d of the player's on the map (%d in his economy, which has %d), %lld of %lld men; states", dateOf(x.hour / 24).c_str(), all, linked, x.home ? e.now().divisions : 0, static_cast<long long>(men), static_cast<long long>(full));

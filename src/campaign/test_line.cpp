@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
         Campaign c = begin("Poland");
         const std::vector<int> armies{army(c, "Kraków"), army(c, "Łódź")};
         Directive d;
-        d.stance = Stance::Hold, d.against = 1ull << id(c, "Germany"), d.from = at(18.0, 51.6), d.to = at(19.2, 49.45);
+        d.stance = Stance::Hold, d.against = Nations{id(c, "Germany")}, d.from = at(18.0, 51.6), d.to = at(19.2, 49.45);
         check(line(c, armies, d), "Poland: two armies take over the border from Kalisz to the Beskids", 1);
         const Watch w = watch(c, armies, 5);
         Campaign half = c;
@@ -209,7 +209,7 @@ int main(int argc, char** argv) {
         printf("      %s and %s\n", c.hqs[size_t(armies[0])].name.c_str(), c.hqs[size_t(armies[1])].name.c_str());
         Campaign own = c;
         Directive d;
-        d.stance = Stance::Hold, d.against = 1ull << de, d.from = at(6.4, 49.45), d.to = at(7.62, 48.1);
+        d.stance = Stance::Hold, d.against = Nations{de}, d.from = at(6.4, 49.45), d.to = at(7.62, 48.1);
         check(line(c, armies, d), "France: two armies take over the border from the Moselle to Colmar on the Rhine", 1);
         for (int i = 0; i < 8 * 24; ++i) c.step();
         const Watch quiet = watch(c, armies, 12);
@@ -241,7 +241,7 @@ int main(int argc, char** argv) {
         const uint8_t de = id(c, "Germany"), pl = id(c, "Poland");
         const std::vector<int> armies{army(c, "10th"), army(c, "8th")};
         Directive d;
-        d.stance = Stance::Hold, d.against = 1ull << pl, d.from = at(17.9, 51.5), d.to = at(18.6, 50.6);
+        d.stance = Stance::Hold, d.against = Nations{pl}, d.from = at(17.9, 51.5), d.to = at(18.6, 50.6);
         for (auto& p : c.stretch(de, d)) d.from = p.front(), d.to = p.back();
         line(c, armies, d);
         for (int i = 0; i < 48; ++i) c.step();
@@ -268,7 +268,7 @@ int main(int argc, char** argv) {
         c = begin("Poland");                                    // an army joins a front that falls back while its order is under way
         const int a = army(c, "Łódź"), b = army(c, "Kraków");
         d = {};
-        d.stance = Stance::Hold, d.against = 1ull << id(c, "Germany"), d.from = at(18.1, 51.6), d.to = at(18.8, 50.4);
+        d.stance = Stance::Hold, d.against = Nations{id(c, "Germany")}, d.from = at(18.1, 51.6), d.to = at(18.8, 50.4);
         line(c, {a}, d);
         for (int i = 0; i < 30; ++i) c.step();
         int apart = 0, moved = 0;
@@ -581,7 +581,7 @@ int main(int argc, char** argv) {
                 attack(b, h, p, Directive::Steady, b.hour + 80);
                 for (int i = 0; i < 10; ++i) b.step();
                 if (stop) b.pause(h), b.step();
-                for (auto& n : b.nations) n.foes = 0;
+                for (auto& n : b.nations) n.foes = {};
                 for (int i = 0; i < 5; ++i) b.step();
                 const Hq& q = b.hqs[size_t(h)];
                 check(!q.phase && q.running.stance == Stance::Hold && b.painted(q), stop ? "stopped before its hour, then peace: it holds its front" : "signed for later, then peace: it holds its front", q.phase);
@@ -601,7 +601,7 @@ int main(int argc, char** argv) {
             for (int i = 0; i < 30; ++i) b.step();
             b.pause(h);
             for (int i = 0; i < 6; ++i) b.step();
-            if (peace) { for (auto& n : b.nations) n.foes = 0; } else b.owner[size_t(goal)] = me;
+            if (peace) { for (auto& n : b.nations) n.foes = {}; } else b.owner[size_t(goal)] = me;
             for (int i = 0; i < 12; ++i) b.step();
             const Hq& q = b.hqs[size_t(h)];
             int left = 0;

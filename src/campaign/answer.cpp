@@ -30,7 +30,7 @@ std::vector<Campaign::Sack> Campaign::sacks(int side) const {
     const Ground& g = *ground;
     std::vector<Sack> out;
     std::vector<uint8_t> kind(kNations);                        // 1 ours, 2 the enemy's
-    for (int n : at_war_) kind[size_t(n)] = side_[size_t(n)] == side ? 1 : against_[side] >> n & 1 ? 2 : 0;
+    for (int n : at_war_) kind[size_t(n)] = side_[size_t(n)] == side ? 1 : against_[side].has(n) ? 2 : 0;
     std::vector<uint8_t> who(g.size()), near(g.size());
     for (int c : g.landCells) who[size_t(c)] = kind[owner[size_t(c)]];
     std::vector<int32_t> edge, necks;                           // ours beside his; ours between his
@@ -89,7 +89,10 @@ void Campaign::respond() {
     const Ground& g = *ground;
     std::vector<std::vector<Sack>> all(kSides);
     for (int s = 0; s < kSides; ++s) if (against_[s]) all[size_t(s)] = sacks(s);
-    auto field = [&](const Unit& u) { const Type& t = types[size_t(u.type)]; return u.inField() && u.state == State::Ready && u.train == Rail::None && t.kind != Type::Fortress && !t.local && !u.held && !u.goes && u.post < 0 && u.stand < 0 && hour >= u.detached; };
+    // Whose army asks before it changes its plan, or goes by one that has been approved, does that and nothing beside it.
+    std::vector<uint8_t> bound_(hqs.size());
+    for (size_t h = 0; h < hqs.size(); ++h) if (const int a = ends(int(h)); a >= 0) bound_[h] = hqs[size_t(a)].asks || hqs[size_t(a)].chosen.plan != Hq::None;
+    auto field = [&](const Unit& u) { const Type& t = types[size_t(u.type)]; return u.inField() && u.state == State::Ready && u.train == Rail::None && t.kind != Type::Fortress && !t.local && !u.held && !u.goes && u.post < 0 && u.stand < 0 && hour >= u.detached && (u.hq < 0 || !bound_[size_t(u.hq)]); };
     auto stance = [&](const Unit& u) { const int a = ends(u.hq); return a < 0 ? Stance::Stand : hqs[size_t(a)].stance; };
     std::vector<uint8_t> in(units.size());
     for (auto& v : all) for (Sack& k : v) for (int i : k.units) in[size_t(i)] = 1;
@@ -142,7 +145,7 @@ void Campaign::respond() {
     if (without.find('s') != std::string::npos) return;
     // Whoever stands long and thin: at his neck, from both sides of it.
     for (int s = 0; s < kSides; ++s) for (int t = 0; t < kSides; ++t) if (s != t && against_[s]) for (Sack& k : all[size_t(t)]) {
-        if (k.units.empty() || !(against_[s] >> units[size_t(k.units[0])].nation & 1)) continue;
+        if (k.units.empty() || !against_[s].has(units[size_t(k.units[0])].nation)) continue;
         // The staff that has most there decides, by what its country knows.
         std::vector<int> free_;
         std::map<uint8_t, float> has;

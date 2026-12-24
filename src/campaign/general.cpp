@@ -179,10 +179,10 @@ int Campaign::shift(const Piece& p, int to, uint8_t n) {
 Campaign::Survey Campaign::survey(uint8_t n) const {
     const Ground& g = *ground;
     Survey out;
-    uint64_t foes = 0;
-    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes |= 1ull << o;
+    Nations foes;
+    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes.add(o);
     std::vector<uint8_t> touches(kNations);                     // neutral countries he has a border with
-    for (int c : g.landCells) if (foes >> owner[size_t(c)] & 1) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) if (const uint8_t o = owner[size_t(q)]; o && !war(o) && !friends(n, o)) touches[o] = 1;
+    for (int c : g.landCells) if (foes.has(owner[size_t(c)])) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) if (const uint8_t o = owner[size_t(q)]; o && !war(o) && !friends(n, o)) touches[o] = 1;
     std::vector<double> army(kNations);
     std::vector<float>& stand = out.stand;
     stand.assign(g.size(), 0);
@@ -200,7 +200,7 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
         bool dry = false;
         for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) {
             const uint8_t o = owner[size_t(q)];
-            if (foes >> o & 1) add = 0; else if (o && touches[o]) add = std::min(add, kNeutral * army[o]); else continue;
+            if (foes.has(o)) add = 0; else if (o && touches[o]) add = std::min(add, kNeutral * army[o]); else continue;
             dry |= !(g.great[size_t(c)] >> d & 1);
         }
         // No army comes, or is fed, where no railway leads.
@@ -420,9 +420,9 @@ void Campaign::generals() {
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold || (commanded && quiet_[n]);
         if (!holds_) continue;                                  // those that attack have other cares: resolve.cpp. A country may do both, on two fronts
         // Its own land, and that of a friend next door: what happens to one at the other end of Europe breaks no front of its own.
-        uint64_t near = 1ull << n;
-        for (int c : ground->landCells) if (law[size_t(c)] == n) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && friends(n, law[size_t(q)]) && !nations[law[size_t(q)]].fallen) near |= 1ull << law[size_t(q)];
-        for (int c : ground->landCells) lost += (near >> law[size_t(c)] & 1) && enemies(n, owner[size_t(c)]);
+        Nations near = Nations{n};
+        for (int c : ground->landCells) if (law[size_t(c)] == n) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && friends(n, law[size_t(q)]) && !nations[law[size_t(q)]].fallen) near.add(law[size_t(q)]);
+        for (int c : ground->landCells) lost += near.has(law[size_t(c)]) && enemies(n, owner[size_t(c)]);
         // Or it holds land of the enemy's, and he comes back there.
         bool abroad = false;
         for (size_t h = 0; h < hqs.size() && !abroad; ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && q.cell >= 0 && !under_[h].empty()) abroad = enemies(n, law[size_t(q.cell)]);
@@ -433,7 +433,7 @@ void Campaign::generals() {
         if (waits && n == player) dispatch(), counsels(broken);
     }
     // At peace, and with its divisions still under arms, a country goes by its book too: before those it has a claim on, and where somebody could come.
-    if (commanded) for (int i = 1; i < kNations; ++i) if (const auto n = uint8_t(i); n != player && !war(n) && !nations[n].fallen && called(n) >= 0 && bookOf(n)) if (const Book& b = *bookOf(n); std::any_of(b.theatres.begin(), b.theatres.end(), [&](auto& t) { return t.lacks() * 2 >= b.unit; })) carry(n, false, false);
+    if (commanded) for (int i = 1; i < here(); ++i) if (const auto n = uint8_t(i); n != player && !war(n) && !nations[n].fallen && called(n) >= 0 && bookOf(n)) if (const Book& b = *bookOf(n); std::any_of(b.theatres.begin(), b.theatres.end(), [&](auto& t) { return t.lacks() * 2 >= b.unit; })) carry(n, false, false);
 }
 
 void Campaign::heed() {

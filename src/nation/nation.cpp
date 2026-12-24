@@ -976,6 +976,8 @@ Supply Economy::day(const Demand& demand) {
     need += (part(sum(foreign_, kPools), data->get("foreign_food")) + part(sum(service_, kServices), data->get("forces_food"))) * data->get("grain_head") / dim;
     now_.mouths += need;
     int64_t daily = data->buys ? now_.imported[Grain] / date.day : 0;       // what goes on coming in need not be kept in the barns
+    // Where farmers hide the grain and sell it dear nobody keeps back for the spring: the barns are shared out as if the next harvest were nearer than it is, so bread is dearest in June.
+    if (const int64_t near = data->get("grain_spread", 0)) days = std::max<int64_t>(15, days * near / 1000);
     // What is taken from others: the army lives off it where it stands, the rest goes to Germany. It follows history's figures as far
     // as the land is held; nobody orders it here.
     for (size_t i = 0; i < data->lands.size(); ++i) {
@@ -986,6 +988,8 @@ Supply Economy::day(const Demand& demand) {
         now_.food[i] += kg, stock_[Grain] += kg, daily += kg;
     }
     int64_t eaten = std::min({need, stock_[Grain] / days + daily, part(need, 400 + part(railShare_[LoadFood], 600))});
+    // And where the towns live from day to day a train that stands still is bread that nobody eats.
+    if (const int64_t trains = data->get("bread_by_rail", 0)) eaten = part(eaten, 1000 - part(1000 - std::min(1000, railShare_[LoadFood]), trains));
     stock_[Grain] -= std::max<int64_t>(0, eaten), now_.used[Grain] += eaten;
     ration_ += int((mul(1000, eaten, need) - ration_) / 20);
     ++day_;

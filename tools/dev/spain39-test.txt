@@ -1,0 +1,149 @@
+# start: WW2_LED=1 WW2_SEED=7 --front
+# Spain from September to December 1939: who writes to Madrid, and trains that stand still. Every paper that comes is looked at (picture, words) and answered. Under two minutes. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:ES
+click @choose:begin
+expect begins as Spain, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 2300:00
+wait 0.8
+shot spain39-1
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-2
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-3
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-4
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-5
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-6
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-7
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-8
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-9
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-10
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot spain39-11
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+expect chancellery: What we owe Berlin
+expect chancellery: Every ship passes Gibraltar

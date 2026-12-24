@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
         a.player = 0, a.cabinets.states.player = -1;
         const uint8_t su = id("Soviet Union"), fi = id("Finland");
         a.nations[pl].fallen = true, a.goAbroad(pl, true);
-        for (auto [x, y] : {std::pair{su, fi}, {su, pl}}) a.nations[x].foes |= 1ull << y, a.nations[y].foes |= 1ull << x;
+        for (auto [x, y] : {std::pair{su, fi}, {su, pl}}) a.nations[x].foes.add(y), a.nations[y].foes.add(x);
         const auto v = a.tableView(fi, su);
         check(v.parties.size() == 2, "a table of two about their own war: whoever fights on elsewhere is not spoken of there, parties", double(v.parties.size()));
     }
@@ -173,12 +173,12 @@ int main(int argc, char** argv) {
         const bool was = !t.armistice && t.broke < 0 && t.cost[a.cabinets.power[de]] >= 200;
         t.day -= 700;
         for (size_t i = 0; i < a.units.size(); ++i) if (auto& u = a.units[i]; u.nation == fr && i % 8) u.men = 0, u.state = State::Disbanded;
-        for (auto& n : a.nations) n.foes &= ~(1ull << de);
-        a.nations[de].foes = 0;                                 // whoever did not sign has gone home as well
-        a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
+        for (auto& n : a.nations) n.foes.drop(de);
+        a.nations[de].foes = {};                                 // whoever did not sign has gone home as well
+        a.nations[fr].foes.add(id("Italy")), a.nations[id("Italy")].foes.add(fr);
         days(a, 9);
         const auto& now = a.affairs.treaties.back();
-        if (show) printf("      over %d broke %d cost %d signed by %x and %x, %d days ago; his army %d, the other's %d, men once %d, fallen %d %d, foes %d\n", now.over, now.broke, now.cost[a.cabinets.power[de]], now.first, now.second, a.hour / 24 - now.day, a.cabinets.states.view().side[a.cabinets.power[de]].day30, a.cabinets.states.view().side[a.cabinets.power[fr]].day30, a.nations[de].start, a.nations[de].fallen, a.nations[fr].fallen, a.nations[fr].foes != 0);
+        if (show) printf("      over %d broke %d cost %d signed by %x and %x, %d days ago; his army %d, the other's %d, men once %d, fallen %d %d, foes %d\n", now.over, now.broke, now.cost[a.cabinets.power[de]], unsigned(now.first.word(0)), unsigned(now.second.word(0)), a.hour / 24 - now.day, a.cabinets.states.view().side[a.cabinets.power[de]].day30, a.cabinets.states.view().side[a.cabinets.power[fr]].day30, a.nations[de].start, a.nations[de].fallen, a.nations[fr].fallen, bool(a.nations[fr].foes));
         check(was && now.broke == a.cabinets.power[de], "a hard peace is broken when he is strong again and the other is busy; it cost him, tenths of points", now.cost[a.cabinets.power[de]]);
         check(std::none_of(now.draft.begin(), now.draft.end(), [&](auto& x) { return x.kind == peace::Article::Army; }), "and his army has no limit any more");
         // The victor breaks an armistice.
@@ -210,8 +210,8 @@ int main(int argc, char** argv) {
         if (h && show) printf("      anger %d, order %d, trains %d, works %d, need %d, there %d, cuts %d, lost %d, %s\n", h->anger, h->order, h->trains, h->works, h->need, h->there, h->cuts, h->lost, peace::mood(*h));
         for (auto& u : a.units) if (!u.gone_() && u.cell >= 0 && a.law[size_t(u.cell)] == pl && u.nation != pl) u.state = State::Disbanded, u.men = 0;       // and is free: nobody of theirs is left there
         for (int q : a.ground->landCells) if (a.law[size_t(q)] == pl) a.owner[size_t(q)] = pl;
-        for (auto& n : a.nations) n.foes &= ~(1ull << pl);
-        a.nations[pl].foes = 0, days(a, 1);
+        for (auto& n : a.nations) n.foes.drop(pl);
+        a.nations[pl].foes = {}, days(a, 1);
         check(!a.affairs.freed.empty() && !a.nations[pl].fallen && !a.exileOf(pl), "free again: its government comes home");
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);

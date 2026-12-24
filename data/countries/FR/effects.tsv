@@ -67,3 +67,7 @@ act	fastarmy	1		dial floor.guns 130% for 6;dial steel.guns 130% for 6;dial floor
 1939Q4	Motorcycles or pigeons	1	war:FR|from:1939-10-01			
 1939Q4	Motorcycles or pigeons	2		staff 78		
 1939Q4	Motorcycles or pigeons	3		staff 92		
+act	spainclosed	2		instead;fact frquiet;alarm GB 2;alarm IT 2;alarm DE 2		
+act	spainclosed	3		fact fropen;alarm GB 6;alarm IT 5;alarm DE 5;alarm SU -4		
+act	fropen	1		alarm GB 6;alarm IT 5;alarm DE 5;alarm SU -4		
+act	frquiet	1		alarm GB 2;alarm IT 2;alarm DE 2		

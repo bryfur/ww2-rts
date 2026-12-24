@@ -1,5 +1,6 @@
 // A start at sea out of the text files: what each of them holds stands at its head.
 #include "calendar.hpp"
+#include "kin.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
@@ -59,7 +60,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     auto book = std::make_shared<Book>();
     std::map<std::string, uint8_t> byName;
     book->nations.assign(kNations, "");
-    for (auto& c : world.countries) if (c.id < kNations) byName[c.name] = c.id, book->nations[c.id] = c.name;
+    for (auto& c : world.countries) if (c.id < kNations && !kin::find(c.name)) byName[c.name] = c.id, book->nations[c.id] = c.name;
     auto nation = [&](const std::string& n) { auto it = byName.find(n); return it == byName.end() ? uint8_t(0) : it->second; };
 
     // The grid of the sea belongs to the map and lies beside it (out/squares); one in data/navy is of the map it was made with.
@@ -94,6 +95,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         w.name = t.text(r, "name"), w.line = {at(t.number(r, "lon"), t.number(r, "lat"))}, w.reach = int(t.number(r, "km", 150)) * 1000;
         if (const int near = book->water.nearest(w.line[0], 30); near >= 0) book->seas.push_back(std::move(w));
     }
+    if (Table t; t.read(f.navy + "/tides.tsv")) for (auto& r : t.rows) book->tides.push_back({at(t.number(r, "lon"), t.number(r, "lat")), t.number(r, "range"), t.number(r, "high")});
+    if (Table t; t.read(f.navy + "/craft.tsv")) for (auto& r : t.rows) if (const std::string who = t.text(r, "country"); who == "*" || nation(who)) if (int then = 0; calendar::read(t.text(r, "date").c_str(), then)) book->craft.push_back({who == "*" ? uint8_t(0) : nation(who), then, int(t.number(r, "men")), t.number(r, "calm") > 0, int(t.number(r, "towed", 9999))});
     for (auto* t : {&bases, &ports}) for (auto& r : t->rows) {
         const std::string kind = t->text(r, "kind");
         if (kind != "port" && kind != "station") continue;

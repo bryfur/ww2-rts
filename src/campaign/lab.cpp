@@ -30,7 +30,7 @@ void Campaign::study() {
     const Data& d = *lab.data;
     const int n = int(d.countries.size()), day = hour / 24;
     std::vector<uint8_t> who(size_t(n), 0);                     // [country of the tables]: the one on the map; 0: beyond it
-    for (int k = 1; k < kNations && k < int(nations.size()); ++k) if (science[size_t(k)]) who[size_t(science[size_t(k)]) - 1] = uint8_t(k);
+    for (int k = 1; k < here() && k < int(nations.size()); ++k) if (science[size_t(k)]) who[size_t(science[size_t(k)]) - 1] = uint8_t(k);
     World w;
     w.day = day, w.of.resize(size_t(n));
     auto great = [&](int c) { return !d.countries[size_t(c)].teams.empty() && d.countries[size_t(c)].teams.back().second >= 3; };
@@ -56,6 +56,9 @@ void Campaign::study() {
     // How much of what a model can do has really been built, where the books are kept.
     lab.built.assign(size_t(n), {});
     for (int c = 0; c < n; ++c) if (const Country* k = who[size_t(c)] ? books(who[size_t(c)]) : nullptr) {
+        const nation::Month m = k->economy.months().empty() ? k->economy.now() : k->economy.months().back();
+        if (m.ration > 0) w.of[size_t(c)].bread = m.ration / 10;
+        if (m.used[nation::Petrol] > 0) w.of[size_t(c)].petrol = int(std::min<int64_t>(999, k->economy.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
         auto& b = lab.built[size_t(c)];
         b.assign(d.programmes.size(), -1);
         const nation::Data& e = *k->files->data;
@@ -80,7 +83,7 @@ void Campaign::study() {
 void Campaign::outfit() {
     if (!lab) return;
     const Data& d = *lab.data;
-    for (int x = 1; x < kNations && x < int(nations.size()); ++x) if (science[size_t(x)]) {
+    for (int x = 1; x < here() && x < int(nations.size()); ++x) if (science[size_t(x)]) {
         const int c = science[size_t(x)] - 1;
         const auto n = uint8_t(x);
         // Whoever reads what the other sends to his convoys finds them; whoever reads what he sends to his boats leads the convoys round them, and finds the boats: service.cpp.

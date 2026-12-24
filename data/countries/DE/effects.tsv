@@ -61,3 +61,4 @@ quarter	topic	choice	needs	effects	text	note
 1941Q4	New tanks or old ones mended	3		staff 95;drill 15;will -2		
 act	airpact	1		alarm GB -5;alarm FR -2;dial floor.planes 85% for 4		
 act	transitdebt	1		alarm PL -4;dial freeexport 95% for 4		
+act	legionhome	1		alarm GB -4;alarm FR -5;alarm SU -3;alarm IT 4		

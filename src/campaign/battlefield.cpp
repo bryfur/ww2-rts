@@ -464,6 +464,12 @@ Field raise(map::World& world, deploy::Chart& chart, const Layout& layout, Campa
     b->add(works(layout, c, f.scene.x, f.scene.y, b->ground.w * b->ground.cell, b->ground.h * b->ground.cell));
     b->tick = minute >= 0 ? minute : c.hour * 60, b->begins = c.midnight() * 60, b->seed = c.seed ^ uint64_t(c.since()) * 1000003u ^ uint64_t(k.cell);
 
+    // The light and the sky of that day and place: sky.cpp. Its light begins some twenty minutes before the sun is up, as people aim by it.
+    if (c.season) {
+        const int noon = int(std::lround((13 - lon / 15) * 60)), half = std::clamp(c.lit(k.cell) * 15 / 2 - 20, 30, 660);
+        b->weather.dawn = std::max(1, noon - half), b->weather.dusk = std::min(1438, noon + half), b->weather.flying = c.fair(k.cell, false) > 0;
+    }
+
     // Germany and its friends are the battle's first side, whoever attacks; in a war without them whoever camps() names first.
     const uint8_t a0 = c.units[size_t(k.attackers[0])].nation, d0 = c.units[size_t(k.defenders[0])].nation;
     const auto camp = camps(c);

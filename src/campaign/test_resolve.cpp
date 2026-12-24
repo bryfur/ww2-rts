@@ -41,7 +41,7 @@ int main(int argc, char** argv) {
     auto said = [&](const char* what, const Campaign::Prospect& p) { if (talk) printf("      %s: round %d by %s (%d), straight %d by %s (%d), ready %d, time %d\n", what, p.around, p.gap >= 0 ? c.place(p.gap).c_str() : "-", p.atGap, p.through, p.gate >= 0 ? c.place(p.gate).c_str() : "-", p.atGate, p.ready, p.time); };
     const Campaign::Prospect was = c.prospect(de);
     said("as it is", was);
-    check(was.foe == fr && !was.on && (was.neutrals >> be & 1) && was.around > was.through, "in the winter it weighs both ways, and the one through Belgium is better: tenths of points", was.around - was.through);
+    check(was.foe == fr && !was.on && was.neutrals.has(be) && was.around > was.through, "in the winter it weighs both ways, and the one through Belgium is better: tenths of points", was.around - was.through);
     // The field divisions of France, put where he likes.
     std::vector<int> field;
     for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == fr && u.inField() && u.train == Rail::None && u.state == State::Ready && c.types[size_t(u.type)].kind != Type::Fortress && !c.types[size_t(u.type)].local && c.law[size_t(u.cell)] == fr) field.push_back(int(i));
@@ -88,7 +88,7 @@ int main(int argc, char** argv) {
     bool same = true, stripped = false;
     while (c.since() < 400 * 24 && came < 0) {
         c.step();
-        for (auto& d : c.deployments) if (d.nation == de && d.hour > c.hour && (d.against >> be & 1)) {
+        for (auto& d : c.deployments) if (d.nation == de && d.hour > c.hour && d.against.has(be)) {
             if (planned < 0) { planned = c.hour; Campaign a = c, b = c; same = b.load(a.save()) && a.hash() == b.hash(); for (int i = 0; i < 48; ++i) a.step(), b.step(); same &= a.hash() == b.hash(); }
             day = d.hour;
             if (!preparing && c.hour > planned + 3 * 24) preparing = std::make_unique<Campaign>(c);
@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         const uint8_t su = id(a, "Soviet Union");
         a.nations[de].plans = planned;
         Resolve r;
-        r.nation = de, r.against = 1ull << su, r.row = a.cabinets.data->row("soviet"), r.hour = a.hour + 24;
+        r.nation = de, r.against = Nations{su}, r.row = a.cabinets.data->row("soviet"), r.hour = a.hour + 24;
         a.resolves.push_back(r);
         for (int h = 0; h < 25; ++h) a.step();
         a.declare(de, su);

@@ -71,7 +71,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     for (int h : list) {
         const Directive d = directive(g, h);
         const Hq& q = c.hqs[size_t(h)];
-        for (int64_t v : {int64_t(h), int64_t(d.objective), int64_t(d.price), int64_t(d.begins), int64_t(d.many), int64_t(d.against), int64_t(pencils_.count(h)), int64_t(q.orderIn), int64_t(q.phase), int64_t(q.ended)}) key.push_back(v);
+        for (int64_t v : {int64_t(h), int64_t(d.objective), int64_t(d.price), int64_t(d.begins), int64_t(d.many), int64_t(d.against.folded()), int64_t(pencils_.count(h)), int64_t(q.orderIn), int64_t(q.phase), int64_t(q.ended)}) key.push_back(v);
         for (int i : under(g, h)) { const Unit& u = c.units[size_t(i)]; key.push_back(int64_t(i) * 64 + u.held + 2 * u.goes + 4 * u.spare + 8 * (u.post >= 0) + 16 * (u.train != Rail::None)); }          // he may have taken one out while the clock stands
         key.insert(key.end(), d.axis.begin(), d.axis.end());
     }

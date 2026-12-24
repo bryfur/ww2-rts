@@ -265,7 +265,7 @@ int main(int argc, char** argv) {
             int cell = -1;
             for (int h : armies(c, fr)) if (c.calm(h).faced >= 3 && cell < 0) for (auto& u : c.units) if (cell < 0 && u.nation == fr && c.still(u) && c.faced(u) && c.ends(u.hq) == h) cell = u.cell;
             for (auto& h : c.hqs) h.warned = -1;
-            if (real) { Deployment d; d.hour = c.hour + 20 * 24, d.nation = de, d.against = 1ull << fr, d.hqs = {armies(c, de)[0]}, d.place = {cell}, c.deployments.push_back(d); }
+            if (real) { Deployment d; d.hour = c.hour + 20 * 24, d.nation = de, d.against = Nations{fr}, d.hqs = {armies(c, de)[0]}, d.place = {cell}, c.deployments.push_back(d); }
             const size_t was = c.events.size();
             run(c, 14);
             for (size_t k = was; k < c.events.size(); ++k) heard[real] += c.events[k].what == Event::Line && c.events[k].text.find("hear lorries") != std::string::npos;

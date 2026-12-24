@@ -73,7 +73,7 @@ struct Walk {
                 for (int k = 0; k < 30; ++k) c.step();
                 war_ = 60, began.clear(), left.clear();
                 Directive d;
-                d.stance = Stance::Hold, d.against = 1ull << foe;
+                d.stance = Stance::Hold, d.against = Nations{foe};
                 for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level == 2 && c.war(me)) {
                     size_t heard = c.events.size();
                     if (!c.direct(int(h), d)) continue;
@@ -107,12 +107,12 @@ struct Walk {
                 for (size_t k = 0; k < go.size(); ++k) c.station(go[k], cells[k], 24 * int(k / 4));
                 s += "garrisons";
             } else if (what < 10) {
-                uint64_t beside = 0;
-                for (int q : g.landCells) if (c.owner[size_t(q)] == me) for (int e = 0; e < 8; e += 2) if (const int o = g.step(q, e); o >= 0 && g.land[size_t(o)] && c.owner[size_t(o)] && !c.friends(me, c.owner[size_t(o)])) beside |= 1ull << c.owner[size_t(o)];
+                Nations beside;
+                for (int q : g.landCells) if (c.owner[size_t(q)] == me) for (int e = 0; e < 8; e += 2) if (const int o = g.step(q, e); o >= 0 && g.land[size_t(o)] && c.owner[size_t(o)] && !c.friends(me, c.owner[size_t(o)])) beside.add(c.owner[size_t(o)]);
                 std::vector<int> whom;
-                for (int o = 1; o < kNations; ++o) if (beside >> o & 1) whom.push_back(o);
+                for (int o = 1; o < kNations; ++o) if (beside.has(o)) whom.push_back(o);
                 if (!whom.empty()) {
-                    d.stance = Stance::Hold, d.against = 1ull << whom[size_t(roll(int(whom.size())))];
+                    d.stance = Stance::Hold, d.against = Nations{whom[size_t(roll(int(whom.size())))]};
                     const auto pieces = c.border(me, d.against).pieces;
                     if (!pieces.empty()) { const auto& p = pieces[size_t(roll(int(pieces.size())))]; d.from = p.front(), d.to = p.back(); }
                     a = c.direct(h, d), fronts += bool(a), s += "front";

@@ -924,7 +924,7 @@ void Ui::under(app::View& v, app::Game& g) {
     view_ = &v, lookScale_ = p.s;
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawAir(p, g), drawFleets(p, g), drawSea(p, g), drawWar(p, g), drawRecord(p, g);
+        drawAir(p, g), drawFleets(p, g), drawSea(p, g), drawLandings(p, g), drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;
@@ -986,7 +986,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
 }
 
 void Ui::publish(app::View& v, app::Game& g) {
-    g.targets.clear();
+    g.targets.clear(), g.targets.insert(g.targets.end(), g.links.begin(), g.links.end());
     auto put = [&](std::string name, float x, float y) {
         for (char& c : name) if (c == ' ') c = '_';
         g.targets.push_back({std::move(name), x, y});

@@ -1,0 +1,52 @@
+# start: --front
+# A landing: as Britain ten days into the war, when its divisions are ready, an army in hand, a click on a hostile shore over the sea; the staff lays it out, he looks closer, takes a later day, signs, reads how it gets on, and calls it off.
+wait 1
+click @menu:New_war
+click @choose:GB
+click @choose:begin
+expect begins as United Kingdom, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 2
+go
+until 6:30
+go
+meet @answer:1
+wait 0.5
+click @answer:1
+click @decide:yes
+key 4
+go
+until 90:00 later We declare war on Germany
+expect war held: We declare war on Germany
+key 4
+go
+until 250:00 later
+key space
+wait 0.3
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 5:53 1500000
+wait 0.6
+click @army:Aldershot_Command
+wait 0.4
+click 7.25:53.66 3
+wait 0.5
+expect landing: 
+shot landing2
+click @landing:more
+wait 0.3
+shot landing3
+click @landing:later
+wait 0.4
+click @button:Landing
+expect landing signed: 
+wait 0.6
+shot landing4
+click @landing:stop
+expect landing: called off

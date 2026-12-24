@@ -2,6 +2,7 @@
 // The files are written by several hands, so this reads what it can, guesses where it must, and says what it guessed.
 #include "campaign.hpp"
 #include "calendar.hpp"
+#include "kin.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -131,6 +132,7 @@ std::vector<Start> readStarts(const Files& f, bool all) {
     return out;
 }
 
+bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector<Schism>& out, std::string& error);          // load_split.cpp
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
     g = std::make_shared<Ground>(*g);                           // a start puts its owners, works and towns on a copy: on the same one twice the towns shrank by a third each time
     Start at;
@@ -140,7 +142,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     auto own = [&](const char* part, const std::string& usual) { const std::string n = at.file(part, usual); return n.empty() ? n : f.own + "/" + n; };
     c.nations.assign(kNations, {});
     std::map<std::string, uint8_t> byName;
-    for (auto& k : world.countries) if (k.id < kNations) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
+    for (auto& k : world.countries) if (k.id < kNations && !kin::find(k.name)) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
     for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"australia", "united kingdom"}, {"new zealand", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
@@ -172,14 +174,14 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto& k = c.nations[n];
         k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
-        for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
+        for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends.add(o);
     }
 
     if (g->south()) {
-        c.bound.assign(kNations, 0);
+        c.bound.assign(kNations, {});
         for (auto [power, land] : {std::pair{"Italy", "Libya"}, {"United Kingdom", "Egypt"}, {"United Kingdom", "Palestine"}, {"United Kingdom", "Transjordan"}, {"United Kingdom", "Kuwait"}})
-            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bound[a] |= 1ull << b, c.nations[a].friends |= 1ull << b, c.nations[b].friends |= 1ull << a;
-        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens |= 1ull << a;        // by the treaty of 1930: its air bases, and the way to them
+            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bind(a, b), c.nations[a].friends.add(b), c.nations[b].friends.add(a);
+        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens.add(a);        // by the treaty of 1930: its air bases, and the way to them
     }
 
     // Lines on the ground.
@@ -597,21 +599,28 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
     // outside the map; all else is for them to decide.
     auto states_ = std::make_shared<states::Data>();
+    states_->world = !std::getenv("WW2_NO_WORLD");               // and the powers beyond the chart: beyond.cpp
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
     else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) notes.push_back("no governments: " + bad);
     else {
         Cabinets& k = c.cabinets;
-        for (auto& p : states_->powers) k.nation.push_back(nation(p.name));
+        readBeyond(f.own + "/../world", world, at.day, *states_, c, notes);
+        for (size_t p = 0; p < states_->powers.size(); ++p) k.nation.push_back(states_->far(int(p)) ? c.afar ? (*c.afar)[p - states_->first].nation : uint8_t(0) : nation(states_->powers[p].name));
         for (size_t p = 0; p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = int8_t(p);
         for (auto& q : states_->questions) {
             k.gives.emplace_back();
+            if (q.target >= 0 && (states_->far(q.target) || (q.claimant >= 0 && states_->far(q.claimant)))) continue;          // land beyond the chart is no area of it
             for (auto& name : q.gives) {
                 size_t i = 0;
                 while (i < world.areas.size() && world.areas[i].name != name) ++i;
                 if (i < world.areas.size()) k.gives.back().push_back(uint8_t(i)); else if (!world.areas.empty()) notes.push_back("questions.tsv: the map has no area " + name);
             }
         }
-        k.data = states_;
+        k.data = k.plain = states_;
+        // Countries that may split in two: data/split.
+        auto schisms_ = std::make_shared<std::vector<Schism>>();
+        if (std::string worse; !readSchisms(f, *g, c, *schisms_, worse)) { error = worse; return false; }
+        if (!schisms_->empty()) c.schisms = std::move(schisms_);
         // Who lives where, and what was wanted: for the table at which wars end.
         auto accords = std::make_shared<peace::Data>();
         if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) notes.push_back("no peace table: " + worse);
@@ -838,9 +847,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto d = std::make_shared<arsenal::Data>();
         if (arsenal::load(folder, *d, dry)) c.drafting = std::move(d); else notes.push_back("no arsenal: " + dry);
     }
-    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
+    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
-    c.begin();
+    if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(on, d)) c.riseOn = d;            // tests and pictures: the first country of data/split splits on that day
+    c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend
     return true;
 }

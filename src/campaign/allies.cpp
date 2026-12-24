@@ -40,6 +40,13 @@ std::string roman(int n) { static const char* const r[] = {"I", "II", "III", "IV
 
 int Campaign::seat(uint8_t n) const {
     for (auto& q : ground->cities) if (q.capital && country(q) == n) return q.cell;
+    // The other half of a state has no capital on the map: the seat its table names, or its largest town.
+    if (const Split* s = splits.empty() ? nullptr : splitOf(n)) {
+        if (const Schism* r = rowOf(*s)) for (auto& t : r->towns) if (t.name == (n == s->half[1] ? r->seat : r->seatState)) return t.cell;
+        const City* best = nullptr;
+        for (auto& q : ground->cities) if (country(q) == n && (!best || q.people > best->people)) best = &q;
+        if (best) return best->cell;
+    }
     return -1;
 }
 int Campaign::expedition(int h) const {
@@ -52,7 +59,9 @@ int Campaign::guest(const Unit& u) const {
     if (u.gone_() || u.state == State::OnShip || law[size_t(u.cell)] == u.nation) return -1;
     if (const int k = expedition(u.hq); k >= 0) return k;
     if (types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) return -1;
-    for (size_t k = 0; k < overseas.size(); ++k) if (const Overseas& f = overseas[k]; f.nation == u.nation && f.begun() && f.place >= 0 && ground->byLand(u.cell, f.place) && (seat(u.nation) < 0 || !ground->byLand(u.cell, seat(u.nation)))) return int(k);
+    // By land alone Alexandria hangs together with Calais, through Turkey: whoever stands in the desert is no guest of somebody in Europe. Three divisions in Egypt kept those at home from France.
+    auto far = [&](int a, int b) { return ground->south() && ground->desert[size_t(a)] != ground->desert[size_t(b)]; };
+    for (size_t k = 0; k < overseas.size(); ++k) if (const Overseas& f = overseas[k]; f.nation == u.nation && f.begun() && f.place >= 0 && ground->byLand(u.cell, f.place) && !far(u.cell, f.place) && (seat(u.nation) < 0 || !ground->byLand(u.cell, seat(u.nation)))) return int(k);
     return -1;
 }
 // What the depots over there carry after so many days, tenths of divisions.
@@ -70,10 +79,10 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     if (!sea || home < 0 || his < 0 || !friends(n, host) || !war(n) || !war(host) || nations[n].fallen || nations[host].fallen || !(nations[n].foes & nations[host].foes)) return no(Overseas::Peace);
     const std::vector<uint8_t> mine = landOf(n, {home});
     if (mine[size_t(his)]) return no(Overseas::ByLand);
-    uint64_t foes = 0;
+    Nations foes;
     int word = 0;
     for (int o : at_war_) if (enemies(n, uint8_t(o)) && enemies(host, uint8_t(o)) && !nations[size_t(o)].fallen) {
-        foes |= 1ull << o;
+        foes.add(o);
         word = std::max(word, !cabinets ? 15 : cabinets.power[n] < 0 || cabinets.power[host] < 0 ? 0 : cabinets.states.word(cabinets.power[n], cabinets.power[host], cabinets.power[o]));
     }
     if (!foes) return no(Overseas::Peace);
@@ -96,16 +105,16 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     {
         std::vector<int32_t> queue{int32_t(his)};
         front[size_t(his)] = 1;
-        for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int q = g.step(queue[k], d); q >= 0 && !front[size_t(q)] && g.land[size_t(q)] && (friends(host, owner[size_t(q)]) || (foes >> owner[size_t(q)] & 1))) front[size_t(q)] = 1, queue.push_back(q);
+        for (size_t k = 0; k < queue.size(); ++k) for (int d = 0; d < 8; ++d) if (const int q = g.step(queue[k], d); q >= 0 && !front[size_t(q)] && g.land[size_t(q)] && (friends(host, owner[size_t(q)]) || foes.has(owner[size_t(q)]))) front[size_t(q)] = 1, queue.push_back(q);
     }
     std::vector<uint8_t> there = landOf(host, {his});
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !u.gone_() && u.state != State::Mobilising) {
         const Type& t = types[size_t(u.type)];
-        if (foes >> u.nation & 1 || u.nation == n) continue;
+        if (foes.has(u.nation) || u.nation == n) continue;
         if (t.local) continue;
         if (u.inField() && there[size_t(u.cell)] && friends(host, u.nation)) ours += potential(u);
     }
-    for (auto& q : believed(n, true)) if (foes >> q.nation & 1) foe += q.whole / 10.0 * (!front[size_t(q.cell)] ? closeBy[size_t(q.cell)] ? 0.3 : 0.0 : toHim[size_t(q.cell)] ? 1.0 : 0.4), across += toUs[size_t(q.cell)] ? q.size : 0;
+    for (auto& q : believed(n, true)) if (foes.has(q.nation)) foe += q.whole / 10.0 * (!front[size_t(q.cell)] ? closeBy[size_t(q.cell)] ? 0.3 : 0.0 : toHim[size_t(q.cell)] ? 1.0 : 0.4), across += toUs[size_t(q.cell)] ? q.size : 0;
     w.lost = !friends(host, owner[size_t(his)]) || taken * 3 > whole;
     w.pressed = taken * 1000 > whole * kLand;
     const double need = std::clamp(foe / std::max(1.0, ours), 0.2, 1.5);
@@ -170,21 +179,21 @@ int Campaign::quayOf(navy::Point p) const {
 // ---- Where they stand -----------------------------------------------------------------------------------------------
 // A stretch of the ally's front or, before there is one, of the open border by which the enemy could come: the nearest to our own country where he has little himself and no works. As long as they are many.
 // Whom they could have before them: enemies of both, and neutral countries beside those.
-void Campaign::sides(const Overseas& f, uint64_t& foes, uint64_t& open) const {
+void Campaign::sides(const Overseas& f, Nations& foes, Nations& open) const {
     const Ground& g = *ground;
-    for (int o : at_war_) if (enemies(f.nation, uint8_t(o)) && enemies(f.host, uint8_t(o)) && !nations[size_t(o)].fallen) foes |= 1ull << o;
+    for (int o : at_war_) if (enemies(f.nation, uint8_t(o)) && enemies(f.host, uint8_t(o)) && !nations[size_t(o)].fallen) foes.add(o);
     std::vector<uint8_t> beside(kNations);
-    for (int c : g.landCells) if (const uint8_t o = owner[size_t(c)]; o && !(foes >> o & 1) && !beside[o]) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && (foes >> owner[size_t(q)] & 1)) beside[o] = 1;
-    for (int o = 1; o < kNations; ++o) if (beside[size_t(o)] && !friends(f.host, uint8_t(o)) && !friends(f.nation, uint8_t(o))) open |= 1ull << o;
+    for (int c : g.landCells) if (const uint8_t o = owner[size_t(c)]; o && !foes.has(o) && !beside[o]) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && foes.has(owner[size_t(q)])) beside[o] = 1;
+    for (int o = 1; o < here(); ++o) if (beside[size_t(o)] && !friends(f.host, uint8_t(o)) && !friends(f.nation, uint8_t(o))) open.add(o);
 }
 bool Campaign::choosePlace(Overseas& f, int many) const {
     const Ground& g = *ground;
     const int home = seat(f.nation);
-    uint64_t foes = 0, open = 0;
+    Nations foes, open;
     sides(f, foes, open);
     const int len = std::clamp(many * 2, 2, 24);
     double best = 1e18;
-    for (const uint64_t whom_ : {foes, open}) if (whom_) for (auto& p : border(f.nation, whom_).pieces) for (size_t k = 0; k < p.size(); k += 2) {
+    for (const Nations& whom_ : {foes, open}) if (whom_) for (auto& p : border(f.nation, whom_).pieces) for (size_t k = 0; k < p.size(); k += 2) {
         const int c = p[k];
         if (owner[size_t(c)] != f.host) continue;
         int own = 0;
@@ -197,7 +206,7 @@ bool Campaign::choosePlace(Overseas& f, int many) const {
         best = v, f.against = whom_, f.from = p[a], f.to = p[b];
     }
     f.place = best < 1e17 ? f.from : seat(f.host);
-    if (best > 1e17) f.against = 0, f.from = f.to = -1;
+    if (best > 1e17) f.against = {}, f.from = f.to = -1;
     return f.place >= 0;
 }
 
@@ -206,7 +215,7 @@ void Campaign::manStretch(Overseas& f) {
     Hq& q = hqs[size_t(f.hq)];
     Directive d;
     d.stance = Stance::Hold, d.against = f.against, d.from = f.from, d.to = f.to;
-    q.order = q.running = d, q.runs = f.against != 0, q.orderIn = -1, q.stance = Stance::Hold, q.plan = Hq::None, q.objective = -1, q.until = hour, q.options.clear(), q.legs.clear(), q.leg = 0;
+    q.order = q.running = d, q.runs = bool(f.against), q.orderIn = -1, q.stance = Stance::Hold, q.plan = Hq::None, q.objective = -1, q.until = hour, q.options.clear(), q.legs.clear(), q.leg = 0;
 }
 void Campaign::leaveStretch(Overseas& f) {
     Hq& q = hqs[size_t(f.hq)];
@@ -443,7 +452,11 @@ const char* words(Overseas::Why w) {
     return t[size_t(w) < std::size(t) ? size_t(w) : 0];
 }
 
-std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name); return nations[n].name; }
+std::string Campaign::city(uint8_t n) const {
+    for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name);
+    if (!splits.empty() && splitOf(n)) if (const int c = seat(n); c >= 0) return place(c);
+    return nations[n].name;
+}
 
 // ---- What the ally asks ------------------------------------------------------------------------------------------------
 bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const {
@@ -476,8 +489,8 @@ std::vector<int32_t> Campaign::around(uint8_t ally, int cell) const {
     const Overseas* f = force(ally, player);
     if (!f || cell < 0 || size_t(cell) >= ground->size()) return {};
     const Ground& g = *ground;
-    uint64_t whom_ = 0;                                         // every border of ours that is no friend's
-    for (int c : g.landCells) if (owner[size_t(c)] == player) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && owner[size_t(q)] && !friends(player, owner[size_t(q)])) whom_ |= 1ull << owner[size_t(q)];
+    Nations whom_;                                         // every border of ours that is no friend's
+    for (int c : g.landCells) if (owner[size_t(c)] == player) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && owner[size_t(q)] && !friends(player, owner[size_t(q)])) whom_.add(owner[size_t(q)]);
     const auto pieces = border(ally, whom_).pieces;
     double best = 60e3;                                         // he has to point at a border
     size_t p = 0, k = 0;
@@ -529,8 +542,8 @@ void Campaign::answerAlly(Overseas& f) {
         for (auto& p : sea.book->ports) if (!p.station && p.size >= 3) if (const int c = quayOf(p.at); c >= 0 && owner[size_t(c)] == f.host) far = std::min(far, g.metres(c, f.first));
         const int most = std::max(3, f.many * 3);
         Overseas o = f;
-        uint64_t whom_ = 0;
-        for (int c : g.landCells) if (owner[size_t(c)] == f.host && (g.apart(c, f.first) <= 12 || g.apart(c, f.last) <= 12)) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && owner[size_t(q)] && !friends(f.host, owner[size_t(q)])) whom_ |= 1ull << owner[size_t(q)];
+        Nations whom_;
+        for (int c : g.landCells) if (owner[size_t(c)] == f.host && (g.apart(c, f.first) <= 12 || g.apart(c, f.last) <= 12)) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)] && owner[size_t(q)] && !friends(f.host, owner[size_t(q)])) whom_.add(owner[size_t(q)]);
         o.against = whom_, o.from = f.first, o.to = f.last;
         Directive d;
         d.stance = Stance::Hold, d.against = o.against, d.from = o.from, d.to = o.to;
@@ -749,17 +762,17 @@ void Campaign::leadThere(Overseas& f) {
     // The stretch: longer with every division, chosen anew when it is no more.
     // A country that has made peace is nobody to guard against; one that has come in on their side still lies before them.
     if (f.against) {
-        uint64_t foes = 0, open = 0;
+        Nations foes, open;
         sides(f, foes, open);
-        uint64_t still = 0;
-        for (int o = 1; o < kNations; ++o) if ((f.against >> o & 1) && ((foes | open) >> o & 1 || (friends(n, uint8_t(o)) && war(uint8_t(o))))) still |= 1ull << o;
+        Nations still;
+        for (int o = 1; o < here(); ++o) if (f.against.has(o) && ((foes | open).has(o) || (friends(n, uint8_t(o)) && war(uint8_t(o))))) still.add(o);
         if (still != f.against) { f.against = still; if (still) manStretch(f); else f.from = f.to = -1; return; }
     }
     const bool gone = f.against && !painted(q);
     if (many != f.many || gone || !f.against) {
         if (gone && f.asked) f.asked = false, say(Event::Word, n, q.cell, 2, "The front that the " + q.name + " was asked to hold no longer exists; its commander chooses another place", true).other = f.host;
-        const uint64_t before = f.against;
-        if (gone) f.against = 0, f.from = f.to = -1;
+        const Nations before = f.against;
+        if (gone) f.against = {}, f.from = f.to = -1;
         if (Overseas t = f; (gone || !f.against || (!f.asked && many > f.many)) && choosePlace(t, many)) f.against = t.against, f.from = t.from, f.to = t.to, f.place = t.place;
         if (f.against || before || f.many != many) manStretch(f);          // with nobody to stand before it holds where it is, and looks again
         f.many = int16_t(many);

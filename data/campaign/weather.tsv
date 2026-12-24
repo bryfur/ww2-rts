@@ -15,7 +15,7 @@ dug_stone	25	per cent	ours: the same in soil like stone
 dug_mud	60	per cent	ours: the same in deep mud: trenches run full
 mountain_cold	5	degrees	ours: colder in a square of high mountains than the mean of 250 km
 mountain_snow	160	per cent	ours: snow lying there against that mean
-bitten	90	men in a million, a night and a degree	ours: of those in the open below what their clothing is good for. Set so that the German army of the winter of 1941, dressed for -8, loses some 4 in a hundred in a December of -10 to -25 (about 100,000 of 2.5 million were treated for frostbite that month [M])
+bitten	200	men in a million, a night and a degree	ours: of those in the open below what their clothing is good for. Set on two winters: a German division dressed for -8 loses some 3 in a hundred in a December of nights between -10 and -25 (about 100,000 of 2.5 to 3 million were treated for frostbite that month of 1941 [M]), and the Red Army before Finland, dressed for -15 and later -20, some 2 in a hundred of those in the field in 105 days (17,867 [M])
 billets	15	per cent	ours: of that, for who lies behind the front, under a roof mostly
 worn	3	degrees for a thousandth	ours: so many degrees too cold leave a thousandth of a division's strength behind each night, as an hour in battle leaves six (Unit::spent)
 engines	3	thousandths a degree	ours: tanks that do not start in the morning, for each degree below what their crews can cope with; the workshops see to them

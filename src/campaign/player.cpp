@@ -227,7 +227,7 @@ Reply Campaign::direct(int h, const Directive& given) {
         const Hq& q = hqs[size_t(h)];
         const Directive none, &f = q.orderIn >= 0 && q.order.against ? q.order : painted(q) ? q.running : none;
         const bool out = q.nation == player && d.objective >= 0 && f.against && f.from >= 0;
-        d.against = out ? f.against : 0, d.from = out ? f.from : -1, d.to = out ? f.to : -1;
+        d.against = out ? f.against : Nations{}, d.from = out ? f.from : -1, d.to = out ? f.to : -1;
     }
     Reply r = consider(h, d);
     if (!r) return r;

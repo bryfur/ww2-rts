@@ -1,0 +1,28 @@
+# Air groups and their side, names as in data/oob/air_units_1936-01-01.tsv. share: per cent of the aircraft still fit to be used afterwards. A group that is not named follows its field
+split	wing	side	share	note	source
+spain	1st Squadron, Fighter Group 11	state	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Fighter Group 11	state	100		ours, after spain_armies.tsv
+spain	Fighter Group 13	state	100		ours, after spain_armies.tsv
+spain	1st Squadron, Light Bomber Group 31	state	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Light Bomber Group 31	state	100		ours, after spain_armies.tsv
+spain	Three-engined Flight	state	100		ours, after spain_armies.tsv
+spain	1st Squadron, Flying Boat Group 6	state	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Flying Boat Group 6	state	100		ours, after spain_armies.tsv
+spain	Torpedo Squadrons	state	100		ours, after spain_armies.tsv
+spain	Reconnaissance Squadrons	state	100		ours, after spain_armies.tsv
+spain	Bomber Flying Boats	state	100		ours, after spain_armies.tsv
+spain	Combat and Escort Squadron	state	100		ours, after spain_armies.tsv
+spain	1st Squadron, Light Bomber Group 21	other	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Light Bomber Group 21	other	100		ours, after spain_armies.tsv
+spain	3rd Squadron, Light Bomber Group 21	other	100		ours, after spain_armies.tsv
+spain	1st Squadron, Light Bomber Group 22	other	100		ours, after spain_armies.tsv
+spain	1st Squadron, Light Bomber Group 23	other	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Light Bomber Group 23	other	100		ours, after spain_armies.tsv
+spain	3rd Squadron, Light Bomber Group 23	other	100		ours, after spain_armies.tsv
+spain	1st Squadron, Light Bomber Group 1	other	100		ours, after spain_armies.tsv
+spain	1st Squadron, Fighter Group 12	other	100		ours, after spain_armies.tsv
+spain	Flying Boat Squadron of Africa	other	100		ours, after spain_armies.tsv
+spain	2nd Squadron, Light Bomber Group 22	state	70		ours, after spain_armies.tsv
+spain	3rd Squadron, Light Bomber Group 22	other	70		ours, after spain_armies.tsv
+spain	2nd Squadron, Light Bomber Group 1	other	60		ours, after spain_armies.tsv
+spain	2nd Squadron, Fighter Group 12	other	70		ours, after spain_armies.tsv

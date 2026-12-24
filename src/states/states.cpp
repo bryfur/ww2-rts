@@ -1349,7 +1349,7 @@ template <class A> void States::visit(A& a) {
         if (length > 10000) { a.ok = false; return; }
         x.text.resize(length), a.raw(x.text.data(), length);
         x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
-        a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(done_.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
+        a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(done_.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && (x.row >= -1 || x.what == What::Decree || x.what == What::Order);        // an order's `row` is how much: gold that goes is below nothing
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);

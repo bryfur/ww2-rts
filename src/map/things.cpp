@@ -152,6 +152,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
                     : s.kind == SiteKind::Windmill ? (style == Style::Polish || style == Style::Russian || (style == Style::German && h & 1) ? PostMill : Windmill)
                     : style == Style::Russian ? EastChurch : Church;
         if (s.kind == SiteKind::Village || s.kind == SiteKind::Town) continue;
+        if (here.asia() && k != Mosque) {                       // today's churches there are mostly later ones; the Philippines' are old. European mills and castles there are none
+            double lon, lat;
+            unproject(s.x, s.y, lon, lat);
+            if (k != Church || lon < 116.9 || lat < 5 || lat > 19.5) continue;
+        }
         if (!taken.free(x, y, turn, 8, 8)) continue;
         const Footprint z = footprint(k);
         taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
@@ -525,7 +530,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const float hm = float(t.height[cellAt(x, y) / kCoverN * kHeightN + cellAt(x, y) % kCoverN]) * kHeightScale + kHeightBase;
         // Stands of one kind, some hundreds of metres across; needles gain with height above the sea.
         const float stand = smooth(wx / 700, wy / 700, 43) * 0.55f + smooth(wx / 160, wy / 160, 44) * 0.25f + unit32(h * 31 + g) * 0.2f;
-        const float want = std::clamp(needles + (style == Style::Alpine || hm > 800 ? (hm - 700) / 900 : 0.0f), 0.0f, 0.97f);
+        const float want = std::clamp(needles + (style == Style::Alpine || (hm > 800 && !here.asia()) ? (hm - 700) / 900 : 0.0f), 0.0f, 0.97f);
         const bool needle = stand < 0.16f + 0.68f * want && ((townAt(x, y) < 2 && (cores.empty() || !coreAt(cores, X + x, Y + y))) || unit32(g * 9) < 0.12f) && (c == Tree || c == Moss || unit32(g * 3) < 0.12f);      // single trees are seldom conifers
         float s = (0.72f + 0.5f * unit32(g ^ h)) * (c == Tree ? 1.0f : c == Shrub || c == Wetland ? 0.5f : 0.75f);
         s *= std::clamp(1.35f - hm / 3200, 0.4f, 1.0f);                                      // smaller towards the tree line

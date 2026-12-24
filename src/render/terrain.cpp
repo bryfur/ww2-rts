@@ -142,6 +142,10 @@ void Terrain::join(std::shared_ptr<World> world) {
     if (chart_ == c) world_ = worlds_[c].get(), bridges_.on(worlds_[c]);
     if (sheets_[c].set) sheets_[c].seen = ~0u, tables();
 }
+void Terrain::plant(int chart, std::shared_ptr<const render::Planting> p) {
+    std::lock_guard l(mutex_);
+    if (!further_) further_ = std::move(p), planting_[chart] = further_.get();           // it stays: whoever reads tiles may be using it
+}
 void Terrain::turn(double x) {
     const int chart = map::chartOf(x);
     away_ = chart >= map::kCharts || !worlds_[chart];
@@ -197,11 +201,12 @@ void Terrain::work() {
         uint64_t key;
         std::unique_ptr<Tile> t;
         std::shared_ptr<World> of;
+        const render::Planting* sorts = nullptr;
         {
             std::unique_lock l(mutex_);
             wake_.wait(l, [&] { return stop_ || (!queue_.empty() && done_.size() < 48); });
             if (stop_) return;
-            key = queue_.back().second, queue_.pop_back(), of = worlds_[key >> 56];
+            key = queue_.back().second, queue_.pop_back(), of = worlds_[key >> 56], sorts = planting_[key >> 56];
             busy_.push_back(key);
             if (!spare_.empty()) t = std::move(spare_.back()), spare_.pop_back();
         }
@@ -211,7 +216,7 @@ void Terrain::work() {
         const uint32_t made = of->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
         of->drawn(level, x, y, *t);
         render::Planted planted;
-        if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
+        if (sorts && !t->things.empty()) sorts->sort(*t, planted);
         std::lock_guard l(mutex_);
         done_.push_back({made, key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
@@ -606,7 +611,7 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         }
         stats.things += int(first);
     }
-    if (!planting_) return;
+    if (!planting_[chart_]) return;
     plots_.clear();
     for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= farthest)
         plots_.push_back({uint32_t(t.things) * uint32_t(kThingMax), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1});

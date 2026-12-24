@@ -364,6 +364,7 @@ void App::further(bool now) {
         auto w = coming_.get();
         if (!w) { none_ = true; return; }
         const bool first = !old;
+        if (auto p = std::make_shared<render::Planting>(); first && terrain_.planting() && p->init(models_.pack(), *w, "data/map/plants.tsv")) terrain_.plant(1, p);
         game_.worlds[1] = w, map::openCharts(2), terrain_.join(w), labels_.join(*w);
         game_.report("Asia as on " + calendar::words(w->linesOf) + (w->until < 5000 ? ", until " + calendar::words(w->until) : ""));
         std::string error;

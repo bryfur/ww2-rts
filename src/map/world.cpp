@@ -145,7 +145,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
 namespace { std::vector<std::unordered_map<std::string, std::string>> rowsOf(const std::string& path); }
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
-// bare land. What Europe's chart has in tables of its own (forts, works, harbours, regions) is not read.
+// bare land. What Europe's chart has in tables of its own (forts, works, harbours) is not read.
 bool World::openChart(const std::string& vectors, std::string& error) {
     mixed_ = true;
     const auto slash = vectors.rfind('/');
@@ -273,7 +273,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     }
     openNet(name + ".net");
     day_ = linesOf, quarter_ = quarter(linesOf);                        // the roads made in the war are there from their quarter on
-    openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
+    openLand(name + ".land"), openDepth(name + ".depth"), openRegions("data/map/regions_asia.tsv"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) {                           // laid out in the war itself
         const size_t i = b.note.rfind("rom 19");
         const int from = i == std::string::npos ? INT32_MIN : calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1);

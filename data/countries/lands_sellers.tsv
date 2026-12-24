@@ -1,0 +1,49 @@
+# Weapons that could be bought, and from whom: the page Trade offers them to every country whose books are made by the rule (data/countries/lands_economy.tsv), and an order takes the time it took. Whether a government lets them go is Campaign::wouldArm.
+# design, kind: as in data/nation/designs.tsv; the same model may have several sellers, or another one after a border has moved. seller: a name of the map. price: thousand Reichsmark a piece as it was asked abroad. first: months from the signature to the first of them; month: so many a month at most.
+# from, until: when it was on sale. New models at the end: a book keeps its own list in the save, so an older war opens.
+# From memory of the contracts of these years: the 7,000 rifles a month of Brno, Bofors guns for eighteen armies, eighty Messerschmitts for Switzerland (110,000 francs each at first and dearer later), Hurricanes for Yugoslavia and Romania, tanks of Prague for Sweden, Switzerland and Iran, French R 35 for Poland, Romania, Turkey and Yugoslavia, Italian aircraft for Hungary. Prices and rates are ours within what these contracts say.
+design	name	kind	seller	price	first	month	from	until	note
+zb24	Rifles of Brno	rifle	Czechoslovakia	0.085	2	7000	1930-01	1939-03	
+zb26	ZB machine guns	mg	Czechoslovakia	1.1	3	400	1930-01	1939-03	
+bren	Vickers and Bren	mg	United Kingdom	1.4	8	120	1930-01		
+brandt	Brandt mortars	mortar	France	1.3	4	60	1932-01		
+bo37	37 mm Bofors	at_gun	Sweden	9	5	25	1935-06		
+pak36x	37 mm Rheinmetall	at_gun	Germany	8	4	40	1936-01		
+hot25	25 mm Hotchkiss	at_gun	France	8.5	7	25	1935-01		
+boh47	47 mm Böhler	at_gun	Austria	10	5	20	1935-06	1938-03	
+bo105	105 mm Bofors	field_gun	Sweden	58	9	6	1932-01		
+sk100	100 mm Škoda	field_gun	Czechoslovakia	46	8	12	1930-01	1939-03	
+sch105	105 mm Schneider	field_gun	France	56	11	8	1930-01		
+sk150	150 mm Škoda	heavy_howitzer	Czechoslovakia	92	10	6	1930-01	1939-03	
+sch155	155 mm Schneider	heavy_howitzer	France	105	12	4	1930-01		
+bo40	40 mm Bofors	flak_light	Sweden	44	8	14	1935-01		
+oer20	20 mm Oerlikon	flak_light	Switzerland	12	5	25	1934-01		
+bo75	75 mm Bofors	flak_heavy	Sweden	88	10	5	1930-01		
+vic75x	75 mm Vickers	flak_heavy	United Kingdom	95	12	4	1930-01	1939-09	
+flak88	88 mm Flak	flak_heavy	Germany	78	9	5	1937-01		
+lt38	Tanks of Pilsen and Prague	light_tank	Czechoslovakia	66	9	8	1935-06	1939-03	
+r35	Renault R 35	medium_tank	France	115	10	8	1937-06		
+t26	T-26	light_tank	Soviet Union	58	6	15	1933-01		
+cv35	CV.35 of Ansaldo	light_tank	Italy	27	4	20	1935-01		
+vic6	Vickers 6 ton	light_tank	United Kingdom	88	9	4	1930-01	1939-06	
+bf109x	Messerschmitt Bf 109	fighter	Germany	165	7	10	1938-06		
+hurri	Hawker Hurricane	fighter	United Kingdom	155	9	6	1938-03		
+hawk75	Curtiss Hawk 75	fighter	United States	170	9	10	1937-06		
+cr42	Fiat CR.32 and CR.42	fighter	Italy	92	5	12	1935-06		
+p24	PZL P.24	fighter	Poland	105	7	6	1936-01	1939-09	
+sm79	Savoia Marchetti SM.79	bomber	Italy	255	7	8	1937-06		
+blen	Bristol Blenheim	bomber	United Kingdom	320	9	6	1937-06		
+do17x	Dornier Do 17 and Ju 86	bomber	Germany	290	8	7	1936-06		
+ustruck	American lorries	truck	United States	6.8	4	350	1930-01		
+zb24	Rifles of Brno	rifle	Germany	0.09	3	7000	1939-03		
+zb26	ZB machine guns	mg	Germany	1.2	4	300	1939-03		
+boh47	47 mm Böhler	at_gun	Germany	10	5	20	1938-03		
+sk100	100 mm Škoda	field_gun	Germany	48	9	10	1939-03		
+sk150	150 mm Škoda	heavy_howitzer	Germany	95	11	6	1939-03		
+lt38	Tanks of Pilsen and Prague	light_tank	Germany	68	9	7	1939-03		
+bo37	37 mm Bofors	at_gun	Poland	9	6	15	1937-06	1939-09	
+bo40	40 mm Bofors	flak_light	Hungary	45	9	8	1937-06		
+bo40	40 mm Bofors	flak_light	Poland	45	9	6	1938-01	1939-09	
+oer20	20 mm Madsen	flak_light	Denmark	12	5	12	1935-01		
+zb26	Madsen machine guns	mg	Denmark	1.3	3	120	1930-01		
+zb24	Rifles of Herstal	rifle	Belgium	0.09	3	4000	1930-01		

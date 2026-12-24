@@ -114,12 +114,31 @@ template <class A> void Campaign::visit(A& a) {
     if (home && a.ok) country(home);
     uint8_t others = uint8_t(lands.size());
     a.number(others);
-    if constexpr (A::reading) if (!others) lands.clear();       // begun before his country had any: it goes on as it was played, without
-    if (others != lands.size()) a.ok = false;                   // begun with other countries' books
+    std::vector<Country> had;                                   // begun before his country had any: it goes on as it was played, without, until the next evening gives him some: lands.cpp
+    if constexpr (A::reading) had = std::exchange(lands, {}), lands.resize(others);
     for (auto& k : lands) if (a.ok) {
-        uint8_t whose = k.nation;
+        uint8_t whose = k.rule ? 255 : k.nation;                // 255: its books are made by the rule, and stand here whole
         a.number(whose);
-        if (whose != k.nation) a.ok = false; else country(k);
+        if (whose == 255) {
+            uint8_t n = k.nation;
+            int32_t day = k.ruled;
+            std::vector<int32_t> kinds = k.typed;
+            std::vector<std::pair<std::string, std::string>> tables;
+            if (!A::reading) tables.assign(k.rule->begin(), k.rule->end());
+            all(n, day), a.list(kinds, [&](int32_t& v) { a.number(v); }), a.list(tables, [&](std::pair<std::string, std::string>& t) { a.text(t.first), a.text(t.second); });
+            if constexpr (A::reading) {
+                std::string why;
+                a.ok = a.ok && n && n < nations.size() && day >= 0 && shelve(k, n, std::make_shared<const nation::Shelf>(tables.begin(), tables.end()), day, kinds, why);
+                if (!why.empty()) unfit = why;
+                if (a.ok) k.front.assign(ground->size(), 0), k.taken.assign(k.files->events.size(), 0);
+            }
+            if (a.ok) a.runs(k.front);
+            if (k.front.size() != ground->size()) a.ok = false;
+        } else if constexpr (A::reading) {
+            const auto at = std::find_if(had.begin(), had.end(), [&](auto& q) { return q.nation == whose && !q.rule; });
+            if (at == had.end()) a.ok = false; else k = std::move(*at), had.erase(at);           // begun with other countries' books
+        }
+        if (a.ok) country(k);
     }
     bool ships = bool(sea);
     a.number(ships);
@@ -642,6 +661,19 @@ template <class A> void Campaign::visit(A& a) {
     if (marked) {
         uint8_t mark = 31;
         a.number(mark), a.list(landmarks, [&](Landmark& m) { all(m.x, m.y, m.day), a.text(m.sign), a.text(m.name); });
+    }
+    // Weapons ordered abroad, lands.cpp: only if there are any. It begins with a 32.
+    bool bought = !orders.empty();
+    if constexpr (A::reading) bought = a.ok && a.p != a.end && *a.p == 32, orders.clear();
+    if (bought) {
+        uint8_t mark = 32, version = 1;
+        all(mark, version);
+        if (version != 1) a.ok = false;
+        a.list(orders, [&](ArmsOrder& o) {
+            all(o.from, o.to, o.seller), a.text(o.design), a.text(o.name), all(o.since, o.next, o.pieces, o.month, o.price, o.sent, o.came, o.lost, o.over);
+            a.list(o.way, [&](Help::Load& w) { all(w.day, w.n); });
+            if (!o.from || o.from >= kNations || !o.to || o.to >= kNations || o.pieces < 0 || o.month < 1 || o.price < 0) a.ok = false;
+        });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

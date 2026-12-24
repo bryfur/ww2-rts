@@ -610,6 +610,10 @@ struct Country {
     std::vector<int32_t> waiting;                               // formations that are ready and have no place to stand
     int32_t metres = 0;                                         // of track the railway troops can relay in a day
     nation::Demand asked;                                       // on a usual day lately; for forecasts
+    // Of one whose books are made by the rule (lands.cpp): its tables, from which day they tell, and what each Type counts as in them. In a file they stand whole, so that a saved war needs no table for them.
+    std::shared_ptr<const nation::Shelf> rule;
+    int32_t ruled = 0;
+    std::vector<int32_t> typed;
     explicit operator bool() const { return files != nullptr; }
     nation::Front frontOf(int cell) const { return nation::Front(front.empty() ? 0 : front[size_t(cell)]); }
 };
@@ -809,6 +813,17 @@ struct Help {
     struct Load { int32_t day = 0, n = 0; };
     std::vector<Load> way;                                      // what is under way, and the day it comes
 };
+// Weapons ordered abroad: lands.cpp, data/countries/lands_sellers.tsv. Saved as part 32.
+struct ArmsOrder {
+    uint8_t from = 0, to = 0;
+    uint16_t seller = 0;                                        // the row it was signed by; new rows stand at the end
+    std::string design, name;
+    int32_t since = 0, next = 0;                                // days: signed; when the works have the next ones ready
+    int32_t pieces = 0, month = 1, price = 0;                   // ordered in all; a month; Reichsmark each
+    int32_t sent = 0, came = 0, lost = 0;
+    bool over = false;
+    std::vector<Help::Load> way;
+};
 struct Bargain { uint8_t from = 0, to = 0; int16_t good = 0; int32_t since = 0, brought = 0; bool over = false; };       // goods by treaty: a row of data/peace/goods.tsv every month; brought: thousand tonnes
 struct Embargo { uint8_t by = 0, on = 0; int32_t since = 0; };
 // How wars end, and what was signed: treaty.cpp, src/peace. The first three never change.
@@ -997,7 +1012,16 @@ public:
     void replan(uint8_t nation) { plan(nation, true); }         // its supreme command makes its plan anew: tests
     bool pictures(uint8_t nation) const;                        // has it a staff that keeps cards of the others?
     Country home;                                               // Germany's, always
-    std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv
+    std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv, and whoever has got one by the rule
+    // Books for everybody, by one rule: lands.cpp.
+    std::string countries;                                      // data/countries; empty: nobody gets any
+    bool plainBooks = false;                                    // only the player's: WW2_NO_LANDS, to see what the others' do to a war
+    std::vector<ArmsOrder> orders;
+    bool mayKeep(uint8_t nation) const;
+    bool keepBooks(uint8_t nation, std::string* why = nullptr);                 // made and laid on the map; muster() begins them
+    std::vector<states::Cause> wouldArm(uint8_t from, uint8_t to) const;
+    uint8_t sellerOf(int seller) const;                         // a row of nation::sellers(): whose works these are, 0
+    bool mayOrder(int seller, uint8_t to, int pieces, std::string* why = nullptr) const, order(int seller, uint8_t to, int pieces);
     // lab.cpp: laboratories and doctrine (src/research, docs/research.md). Without its tables nothing is developed, and everything is as in history.
     research::Research lab;
     std::array<int8_t, kNations> science{};                     // [nation]: its place in research::Data::countries, and 1 more; 0: it develops nothing
@@ -1950,6 +1974,8 @@ private:
     void muster(Country& home);                                              // ties the divisions of the first morning to the economy's
     bool fights(uint8_t nation, const std::string& land) const;               // at war with the country of that name, and it still stands
     void account(Country& home);                                             // once a day
+    bool shelve(Country& k, uint8_t nation, std::shared_ptr<const nation::Shelf> shelf, int day, const std::vector<int32_t>& kinds, std::string& why) const;
+    void moreBooks(), reach(Country& k), minister(Country& k), deliver();       // lands.cpp
     bool recruit(Country& home, int formation, int quality);                   // false: no place for it today
     void equip(const Country& home, Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them
     bool ends(Unit& u, const Change& c);                        // before a division of home.nation is given up; false: not yet

@@ -1,0 +1,112 @@
+// Books for everybody by one rule (src/nation/lands.cpp, lands.cpp): every country of the chart at both starts, a year of its economy alone, set beside its row. Seconds.
+//   out/test_lands                         both starts, every country: do its tables hold together, does it stand on its feet for a year
+//   out/test_lands show Poland 1939-09-01 [DIR]     one of them month by month; DIR: its tables are written there, for out/economy --data DIR
+//   out/test_lands week Poland 1939-09-01 30        a war or a peace on the map, led by the player: so many days, an order abroad, saved and opened
+#include "campaign.hpp"
+#include "diplomacy.hpp"
+#include "map/world.hpp"
+#include "nation/compare.hpp"
+#include "nation/lands.hpp"
+#include "war.hpp"
+#include <chrono>
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+using namespace campaign;
+
+namespace {
+int failures = 0;
+void check(bool ok, const std::string& what, double got = 0) { if (!ok) printf("FAIL  %-90s %.1f\n", what.c_str(), got), ++failures; }
+using Clock = std::chrono::steady_clock;
+double ms(Clock::time_point a) { return std::chrono::duration<double, std::milli>(Clock::now() - a).count(); }
+}  // namespace
+
+int main(int argc, char** argv) {
+    const std::string what = argc > 1 ? argv[1] : "", country = argc > 2 ? argv[2] : "", data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    setenv("WW2_CHECK", "1", 1);                                // a figure that the rules ask for and the rule does not make is an error here
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    for (const std::string start : {"1936-01-01", "1939-09-01"}) {
+        if (argc > 3 && start != argv[3]) continue;
+        Campaign c;
+        std::vector<std::string> notes;
+        if (!readStart(findFiles(argv[0]), world, ground, c, error, notes, start, what == "week" ? country : "")) return printf("FAIL  %s\n", error.c_str()), 1;
+        for (auto& l : notes) if (l.find("econom") != l.npos || l.find("lands") != l.npos) printf("      %s\n", l.c_str());
+        auto id = [&](const std::string& name) { for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+        if (what == "week") {
+            const uint8_t n = id(country);
+            Campaign::playerDecides = true;
+            c.affairs.on = true;
+            check(c.books(n) && c.books(n)->rule, country + " has its books on the first morning");
+            if (!c.books(n)) return 1;
+            const auto& all = nation::sellers(c.countries);
+            int signed_ = 0;
+            for (size_t i = 0; i < all.size(); ++i) if (const uint8_t from = c.sellerOf(int(i)); from && signed_ < 2) {
+                int sum = 0;
+                for (auto& t : c.wouldArm(from, n)) sum += t.weight;
+                std::string why;
+                const std::string deed = "arms:" + std::to_string(i) + ":" + std::to_string(all[i].month);
+                const bool ok = undertake(c, from, deed, &why);
+                printf("%-28s %-14s %6.1f kRM  sum %4d  %s\n", all[i].name.c_str(), all[i].nation.c_str(), all[i].price, sum, ok ? "ordered" : why.c_str()), signed_ += ok;
+            }
+            const int days = argc > 4 ? std::atoi(argv[4]) : 30;
+            double books = 0;
+            const auto from = Clock::now();
+            for (int h = 0; h < days * 24; ++h) c.step();
+            const double war = ms(from);
+            for (auto& k : c.lands) if (k.rule) { nation::Economy e = k.economy; const auto t = Clock::now(); for (int i = 0; i < 100; ++i) e.day({}); books += ms(t) / 100; }
+            printf("%d days in %.0f ms, %zu books by the rule, one of their days %.3f ms\n", days, war, c.lands.size(), books);
+            const auto bytes = c.save();
+            Campaign d;
+            if (!readStart(findFiles(argv[0]), world, ground, d, error, notes, start, country)) return 1;
+            const bool opens = d.load(bytes);
+            check(opens, "the saved war opens: " + d.unfit), check(opens && d.hash() == c.hash(), "and is the same war");
+            for (int h = 0; h < 72; ++h) c.step(), d.step();
+            check(d.hash() == c.hash(), "three days later as well");
+            printf("%zu bytes; ", bytes.size());
+            for (auto& o : c.orders) printf("%d %s from %s, %d sent, %d came; ", o.pieces, o.name.c_str(), c.nations[o.from].name.c_str(), o.sent, o.came);
+            printf("\n");
+        }
+        for (int n = 1; n < kFar; ++n) {
+            const std::string& name = c.nations[size_t(n)].name;
+            if (name.empty() || (!country.empty() && name != country) || (what != "show" && what != "")) continue;
+            std::string id, why;
+            if (std::none_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == n; })) continue;           // not on the chart that day
+            if (!nation::hasLand(c.countries, name, &id)) { int men = 0; for (auto& u : c.units) men += u.nation == n ? u.men : 0; if (men && !c.books(uint8_t(n))) printf("      %s: %d men, no row\n", name.c_str(), men); continue; }
+            const auto from = Clock::now();
+            if (!c.books(uint8_t(n)) && !c.keepBooks(uint8_t(n), &why)) { check(false, start + " " + name + ": " + (why.empty() ? "may keep none" : why)); continue; }
+            const double took = ms(from);
+            const Country& k = *c.books(uint8_t(n));
+            for (size_t r = 0; r < k.regions.size(); ++r) check(!k.regions[r].empty(), name + ": no town of region " + k.files->data->regions[r].id);
+            if (argc > 4 && what == "show") { std::filesystem::create_directories(argv[4]); for (auto& t : *k.rule) if (t.first.find(':') == t.first.npos) std::ofstream(std::string(argv[4]) + "/" + t.first) << t.second; }
+            nation::Replay r(*k.files);
+            nation::Economy e;
+            e.policy = r.files.start, e.begin(r.files.data);
+            const int64_t gold = e.gold();
+            for (int i = 0; i < 366; ++i) { const auto q = r.day(e); e.day(q); }
+            const auto& d = *k.files->data;
+            if (what == "show") {
+                printf("month    coal steel  ammo  petrol stock  ration comfort rail  gold  idle  tanks planes guns lorries  divisions | earned, free; wanted and spent by purse; prices outlay | stores machines  lacking: coal copper\n");
+                for (auto& m : e.months()) {
+                    auto v = [&](const char* key) { double x = 0; nation::value(e, m, key, x); return x; };
+                    printf("%-8s %5.0f %5.1f %5.2f %6.1f %5.1f %6d %6d %5d %6.1f %5.0f %5.1f %5.1f %5.0f %6.0f  %d\n", nation::monthName(m.month).c_str(), v("made.coal"), v("steel"), v("ammo"), double(m.used[nation::Petrol]) / 1e6, v("stock.petrol"), m.ration, m.comfort, m.railWant ? int(int64_t(1000) * m.railDone / m.railWant) : 0, double(m.exchange) / 1e3, double(m.idle) / 1e3, v("tanks"), v("aircraft"), v("kind.field_gun"), v("kind.truck"), m.divisions);
+                    double want = 0, spent = 0, wantFree = 0, spentFree = 0;
+                    for (int i = 0; i < nation::kAbroad; ++i) want += double(m.wanted[i]) / 1e3, spent += double(m.spent[i]) / 1e3, wantFree += double(m.freeWanted[i]) / 1e3, spentFree += double(m.freeSpent[i]) / 1e3;
+                    printf("         | %.1f %.1f; %.1f %.1f, %.1f %.1f; %.2f %.1f | %d %d | %.0f %.2f %.2f\n", double(m.earned) / 1e3, double(m.freeEarned) / 1e3, want, spent, wantFree, spentFree, double(m.prices) / 1e3, double(m.outlay) / 1e3, m.stores, m.machines, double(m.stock[nation::Coal]) / 1e6, double(m.stock[nation::Copper]) / 1e6, double(m.stock[nation::Steel]) / 1e6);
+                }
+            } else {
+                const auto& m = e.months().back();
+                auto v = [&](const char* key) { double x = 0; nation::value(e, m, key, x); return x; };
+                printf("%s %s  %2zu models %2zu kinds %2zu ways  steel %6.1f  ration %4d comfort %4d rail %4d gold %6.0f from %6.0f  ammo %5.2f tanks %4.1f planes %5.1f lorries %4.0f  petrol %5.1f in store  %4.1f ms\n", start.substr(0, 4).c_str(), id.c_str(), d.designs.size(), d.types.size(), d.routes.size(), v("steel"), m.ration, m.comfort,
+                    m.railWant ? int(int64_t(1000) * m.railDone / m.railWant) : 0, double(m.exchange) / 1e3, double(gold) / 1e3, v("ammo"), v("tanks"), v("aircraft"), v("kind.truck"), v("stock.petrol"), took);
+                check(m.ration > 850, name + ": bread", m.ration), check(m.comfort > 700, name + ": comfort", m.comfort);
+            }
+        }
+    }
+    printf(failures ? "%d failures\n" : "all of it holds\n", failures);
+    return failures != 0;
+}

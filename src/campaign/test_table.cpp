@@ -1,0 +1,143 @@
+// Peace on the real map: each situation set up at one date and run for some days. An armistice with a part unoccupied, a peace with borders that move and a country that is free again, a government that
+// goes abroad, a land under foreign troops, help that arrives; and all of it out of a file. Needs the map: WW2_DATA.
+//   out/test_table [show]          show: the sheets, and the lines of the day
+#include "calendar.hpp"
+#include "campaign.hpp"
+#include "diplomacy.hpp"
+#include "map/world.hpp"
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <set>
+#include <string>
+using namespace campaign;
+
+namespace {
+int faults = 0;
+bool show = false;
+void check(bool ok, const std::string& what, double got = 0) { printf("%s  %-108s %g\n", ok ? "ok  " : "FAIL", what.c_str(), got), faults += !ok; }
+void days(Campaign& c, int n) { for (int i = 0; i < n * 24; ++i) c.step(); }
+void lose(Campaign& c, uint8_t n, uint8_t to, int percent, double km) {        // so much of its army, and the land round its capital
+    Nation& a = c.nations[n];
+    int64_t men = 0;
+    for (auto& u : c.units) if (u.nation == n && !u.gone_()) { const int out = u.men * percent / 100; u.men -= out, men += out; }
+    a.dead += int(men / 2), a.prisoners += int(men - men / 2);
+    if (const int seat = c.seat(n); seat >= 0) for (int q : c.ground->landCells) if (c.law[size_t(q)] == n && c.ground->metres(q, seat) < km * 1000 && c.at(q).empty()) c.owner[size_t(q)] = to;
+    c.owner[size_t(c.seat(n))] = to, ++c.version;
+}
+void tell(const Campaign& c, size_t from) { if (show) for (size_t i = from; i < c.events.size(); ++i) if (c.events[i].weight >= 1 && (c.events[i].what == Event::Note || c.events[i].what == Event::Treaty || c.events[i].what == Event::Fallen || c.events[i].what == Event::War || c.events[i].what == Event::Asks)) printf("      %s  %s\n", dateOf(c.events[i].hour / 24).c_str(), c.events[i].text.c_str()); }
+bool again(const Campaign& c, const Campaign& start, int n) {                  // out of a file, and the same days after it
+    Campaign a = c, b = start;
+    if (!b.load(c.save()) || b.hash() != a.hash()) return false;
+    days(a, n), days(b, n);
+    return a.hash() == b.hash();
+}
+}  // namespace
+
+int main(int argc, char** argv) {
+    setvbuf(stdout, nullptr, _IOLBF, 0);
+    show = argc > 1 && !std::strcmp(argv[1], "show");
+    const char *data = std::getenv("WW2_DATA"), *home = std::getenv("HOME");
+    const std::string at = data ? data : std::string(home ? home : ".") + "/ww2-data";
+    map::World world;
+    std::string error;
+    if (!world.open(at + "/europe.map", at + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
+    std::vector<std::string> notes;
+    auto ground = readGround(world, error);
+    Campaign start;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, start, error, notes, "", "United Kingdom")) return printf("FAIL  %s\n", error.c_str()), 1;
+    for (auto& n : notes) if (n.find("peace table") != std::string::npos) return printf("FAIL  %s\n", n.c_str()), 1;
+    auto id = [&](const char* name) { for (size_t i = 0; i < start.nations.size(); ++i) if (start.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+    const uint8_t de = id("Germany"), fr = id("France"), gb = id("United Kingdom"), pl = id("Poland"), se = id("Sweden");
+    Campaign c = start;
+    while (c.since() < 4 * 24) c.step();
+    check(c.enemies(fr, de) && c.enemies(gb, de) && bool(c.affairs), "4 September 1939: France and Britain are at war with Germany, and there is a table");
+    {   // France alone asks. Britain fights on: an armistice, part of the country stays free, some divisions with it, nothing by right.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        lose(a, fr, de, 45, 330);
+        const auto v = a.tableView(fr, de);
+        check(v.armistice && v.parties.size() >= 2, "France asks and Britain fights on: only an armistice can be had, parties", double(v.parties.size()));
+        a.openTable(fr, de);
+        const auto* t = a.truce(fr);
+        if (show && t) for (auto& l : t->lines) printf("      | %s\n", l.c_str());
+        int all = 0, held = 0, right = 0, left = 0;
+        for (int q : a.ground->landCells) if (c.law[size_t(q)] == fr) ++all, held += a.owner[size_t(q)] == de, right += a.law[size_t(q)] != fr;
+        for (auto& u : a.units) left += u.nation == fr && !u.gone_();
+        check(t && !a.enemies(fr, de) && a.enemies(gb, de) && !right, "it is signed: no war between the two, no land by right, Britain fights on", t ? double(t->draft.size()) : 0);
+        check(held * 100 > all * 25 && held * 100 < all * 85, "part of the country is held, per cent", held * 100.0 / std::max(1, all));
+        check(left > 0 && left <= 40, "and some divisions stay under arms in the rest", left);
+        days(a, 4);
+        int after = 0;
+        for (auto& u : a.units) after += u.nation == fr && !u.gone_();
+        check(after == left, "they are still there four days later", after);
+        const auto* h = a.holdOf(fr, de);
+        check(h && h->rule == peace::Hold::Offices && h->need > 0, "the land that is held has an administration: its own offices, watched; tenths of divisions it takes", h ? h->need : 0);
+        check(again(a, start, 3), "out of a file it goes on the same");
+        tell(a, from);
+    }
+    {   // Germany beaten: Poland is free again, land goes over by right, and nobody of theirs is left on it after some weeks.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        a.player = 0, a.cabinets.states.player = -1;
+        lose(a, de, fr, 60, 200);
+        const auto v = a.tableView(de, fr);
+        check(!v.armistice, "nobody fights on beside Germany: a peace can be made, parties", double(v.parties.size()));
+        a.openTable(de, fr);
+        const auto* t = a.affairs.last();
+        check(t && !t->armistice && !a.enemies(fr, de) && !a.enemies(pl, de), "it is signed by all who fought it", t ? double(t->draft.size()) : 0);
+        if (show && t) for (auto& l : t->lines) printf("      | %s\n", l.c_str());
+        days(a, 25);
+        int foreign = 0, all = 0;
+        for (int q : a.ground->landCells) if (a.law[size_t(q)] == pl && c.ground->pact[size_t(q)] == 0) ++all, foreign += a.owner[size_t(q)] == de;
+        check(all && foreign * 50 < all, "three weeks later Poland's land is its own, squares still held", foreign);
+        check(again(a, start, 2), "out of a file it goes on the same");
+        tell(a, from);
+    }
+    {   // Poland falls: its government goes to its ally, its land has a commissioner, resistance grows and binds divisions.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        a.nations[pl].dead += 20000;
+        a.goAbroad(pl, true), a.stops(pl, false, false, "Poland: the last organised resistance ends");
+        for (int q : a.ground->landCells) if (a.law[size_t(q)] == pl && !a.ground->pact[size_t(q)]) a.owner[size_t(q)] = de;
+        const auto* e = a.exileOf(pl);
+        check(e && e->lawful && (e->host == a.cabinets.power[fr] || e->host == a.cabinets.power[gb]), "the government of Poland goes to an ally, men who follow it", e ? e->men : 0);
+        days(a, 2);
+        const auto* h = a.holdOf(pl, de);
+        const int first = h ? h->anger : 0, need = h ? h->need : 0;
+        check(h && h->rule == peace::Hold::Commissioner, "a commissioner governs there");
+        days(a, 40);
+        h = a.holdOf(pl, de);
+        check(h && h->anger > first && h->need > need, "forty days later resistance has grown, tenths of points", h ? h->anger : 0);
+        check(h && h->there * 2 >= h->need, "and the General Staff has sent divisions to hold it, tenths; it takes", h ? h->there : 0);
+        if (h && show) printf("      anger %d, order %d, trains %d, works %d, need %d, there %d, cuts %d, lost %d, %s\n", h->anger, h->order, h->trains, h->works, h->need, h->there, h->cuts, h->lost, peace::mood(*h));
+        for (auto& u : a.units) if (!u.gone_() && u.cell >= 0 && a.law[size_t(u.cell)] == pl && u.nation != pl) u.state = State::Disbanded, u.men = 0;       // and is free: nobody of theirs is left there
+        for (int q : a.ground->landCells) if (a.law[size_t(q)] == pl) a.owner[size_t(q)] = pl;
+        days(a, 1);
+        check(!a.affairs.freed.empty() && !a.nations[pl].fallen && !a.exileOf(pl), "free again: its government comes home");
+        check(again(a, start, 2), "out of a file it goes on the same");
+        tell(a, from);
+    }
+    {   // Help: guns from Sweden, a brigade of volunteers, ore by treaty, and no trade at all.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        const auto l = a.laneTo(se, gb);
+        check(l.days > 0 && l.sea, "there is a way from Sweden to Britain by sea, of a thousand so many come through", l.safe);
+        check(a.help(se, gb, Help::Guns, Help::Sold), "Sweden sells Britain guns");
+        days(a, 30);
+        check(!a.affairs.help.empty() && a.affairs.help[0].sent > 0 && a.affairs.help[0].arrived > 0, "after a month some have arrived", a.affairs.help.empty() ? 0 : a.affairs.help[0].arrived);
+        a.embargo(se, gb, true);
+        check(a.embargoed(se, gb) && again(a, start, 2), "trade is stopped, and out of a file it goes on the same");
+        tell(a, from);
+    }
+    {   // The page and what can be done from it, for every country: nothing empty, nothing twice.
+        int bad = 0, many = 0;
+        for (size_t n = 1; n < c.nations.size(); ++n) if (c.cabinets.power[n] >= 0) {
+            std::set<std::string> ids;
+            for (auto& d : deeds(c, uint8_t(n))) ++many, bad += d.title.empty() || d.price.empty() || !ids.insert(d.id).second;
+        }
+        check(!bad && many > 20, "what can be done with each country has a title, a price and a name of its own", many);
+    }
+    printf("%d faults\n", faults);
+    return faults != 0;
+}

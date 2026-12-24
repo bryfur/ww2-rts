@@ -112,7 +112,7 @@ int main(int argc, char** argv) {
         r.lie("Austria", "DE", nullptr, "AT", true), r.lie("Sudetenland", "DE", nullptr, "CZ"), r.lie("Bohemia and Moravia", "DE", nullptr, "CZ", true), r.lie("Danzig", "DE", nullptr, "DZ");
         for (auto* n : {"Posen", "Corridor and Pomerelia", "Polish Upper Silesia"}) r.lie(n, "PL", "DE");
         r.lie("Central Poland", "PL", "DE", nullptr, true);
-        r.wants();
+        r.wants(), r.v.gone = bit(r.p("AT")) | bit(r.p("CZ")) | bit(r.p("DZ"));
         Table t;
         t.open(r.data, r.s, r.v, r.p("FR")), t.settle(), print(t);
         bool poland = false;

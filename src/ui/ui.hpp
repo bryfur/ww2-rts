@@ -888,7 +888,7 @@ private:
     // table.cpp: the peace table. `ours` is the draft in his hand, `laid` what lies there; the others' answers are to his.
     struct Plot { int land = -1; std::vector<int> cells; std::vector<std::vector<Spot>> rings; Spot mid; };
     struct Seat {
-        bool open = false, aside = false, sure = false;         // aside: he looks at the map, and a slip leads back
+        bool open = false, aside = false, sure = false, sail = false;         // aside: he looks at the map, and a slip leads back
         int id = 0, round = -1, about = -1, who = -1, land = -1, over = -1, top = 0, read = 0;       // about, who: powers; whose terms, whose page; land, over: rows of lands.tsv; chosen, under the pointer
         peace::Table t;
         peace::Draft ours, laid;

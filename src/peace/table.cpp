@@ -49,7 +49,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
                 if (self) { say((p == player() ? "we are" : "it is") + std::string(" a free country again")); return 900; }
                 if (held && !ally) { say(it + " would have to leave " + who(a.by)); return -40 - size / 3; }
                 if (ally) { say(it + have + " given " + who(a.by) + " " + its + " word"); return 200; }
-                say(who(a.by) + " would be free again");
+                say(he(a.by) + " would be free again");
                 return me->votes ? 60 : 0;
             }
             if (self) { say("there would be no " + words->data->powers[size_t(p)].name + " any more"); return -1000; }
@@ -78,8 +78,9 @@ int Table::value(int p, const Article& a, std::string* why) const {
             const int of = fears(k->owner), to = fears(a.to);
             const bool beside = k->near & bit(p);
             if (to >= 120 && to > of) v = -(to - 80) * weight / (beside ? 200 : 300), say(it + (p == player() ? " do" : " does") + " not want " + who(a.to) + " to have " + l.say);
-            else if (other && of >= 120) v = of * weight / 800, say(who(k->owner) + " would be weaker without " + l.say);
-            else if (k->was == a.to && (me->word & bit(a.to))) v = 60, say(who(a.to) + (l.many ? " get " : " gets ") + l.say + " back");
+            else if (other && of >= 120) v = of * weight / 800, say(he(k->owner) + " would be weaker without " + l.say);
+            else if (k->was == a.to && (me->word & bit(a.to))) v = 60, say(he(a.to) + (a.to == player() ? " get " : " gets ") + l.say + " back");
+            else if (k->was == a.to && me->votes) v = 20, say(he(a.to) + (a.to == player() ? " get " : " gets ") + l.say + " back");
         }
         break;
     }
@@ -93,7 +94,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
             if (beside >= 0) v -= 40 * left / 1000, say("with " + std::to_string(a.size) + " divisions " + it + " could not stand up to " + who(beside));
             else say("with " + std::to_string(a.size) + " divisions " + it + " could not defend " + (p == player() ? "ourselves" : "itself"));
             v = borne(v);
-        } else if (other) v = std::min(200, fears(a.by) * 30 / 100) * left / 1000, say(who(a.by) + " with " + std::to_string(a.size) + " divisions is no danger");
+        } else if (other) v = std::min(200, fears(a.by) * 30 / 100) * left / 1000, say(of("army", a.by) + ", " + std::to_string(a.size) + " divisions, would be no danger");
         else if (me->word & bit(a.by)) v = -20, say("a weak " + who(a.by) + " is no help");
         break;
     }
@@ -113,14 +114,14 @@ int Table::value(int p, const Article& a, std::string* why) const {
         if (!L || !a.size) return 0;
         if (a.size == 1) {
             if (self) v = me->votes ? -20 : -300, say(me->votes ? "an election with foreign troops in the country" : its + " government would have to go");
-            else if (other) v = me->votes ? 40 + fears(a.by) / 4 : 20, say("another government will sit in " + who(a.by));
+            else if (other) v = me->votes ? 40 + fears(a.by) / 4 : 20, say("another government will sit in " + in(a.by));
         } else if (a.size == 2) {
             if (self) v = 300, say(its + " government goes home");
-            else if (me->word & bit(a.by)) v = 100, say("the government of " + who(a.by) + " goes home");
+            else if (me->word & bit(a.by)) v = 100, say(of("government", a.by) + " goes home");
         } else {
-            if (self) v = -300, say(who(a.to) + " would choose " + its + " government");
+            if (self) v = -300, say(he(a.to) + " would choose " + its + " government");
             else if (a.to == p) v = 60 + fears(a.by) * 3 / 10, say(it + (p == player() ? " choose" : " chooses") + " who governs there");
-            else if (fears(a.to) >= 120) v = -(fears(a.to) - 80) / 3, say(it + (p == player() ? " do" : " does") + " not want " + who(a.to) + " to rule in " + who(a.by));
+            else if (fears(a.to) >= 120) v = -(fears(a.to) - 80) / 3, say(it + (p == player() ? " do" : " does") + " not want " + who(a.to) + " to rule in " + in(a.by));
             else if (me->word & bit(a.by)) v = -100, say(it + have + " given " + who(a.by) + " " + its + " word");
         }
         break;
@@ -133,7 +134,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
     case Article::Stay: {
         const int now = L ? std::max<int>(L->land, L->fallen ? 1000 : 50) : 0, share = a.size >= 3 ? 1000 : a.size == 2 ? std::max(600, std::min(1000, now + 100)) : now;
         const int time = a.years ? 5 + std::min<int>(10, a.years) : 10;
-        if (self) v = borne(-200 * share / 1000 * time / 10), say(big(who(a.to)) + (a.to == player() ? " would hold " : " would hold ") + (share >= 950 ? "the whole country" : share >= 450 ? "half the country" : "part of the country") + (a.years ? " for " + std::to_string(a.years) + " years" : ""));
+        if (self) v = borne(-200 * share / 1000 * time / 10), say(he(a.to) + " would hold " + (share >= 950 ? "the whole country" : share >= 450 ? "half the country" : "part of the country") + (a.years ? " for " + std::to_string(a.years) + " years" : ""));
         else if (a.to == p) {
             v = fears(a.by) * share / 5000;
             if (me->busy && me->sea && a.size >= 2 && view.armistice) v += 100, say(it + (p == player() ? " need" : " needs") + " the coast against " + who(me->rival));
@@ -145,15 +146,15 @@ int Table::value(int p, const Article& a, std::string* why) const {
     case Article::Fleet:
         if (!L || !L->ships || !a.size) return 0;
         if (self) v = borne(a.size == 1 ? -20 - L->ships * 6 / 10 : -80 - L->ships * 2), say(a.size == 1 ? its + " fleet would lie in harbour without its guns" : it + " would have to hand over " + its + " fleet");
-        else if (other && a.size == 1) v = (me->busy && me->sea ? 40 + L->ships / 2 : fears(a.by) / 20), say(me->busy && me->sea ? "the fleet of " + who(a.by) + " does not go over to " + who(me->rival) : "the fleet of " + who(a.by) + " stays in harbour");
+        else if (other && a.size == 1) v = (me->busy && me->sea ? 40 + L->ships / 2 : fears(a.by) / 20), say(me->busy && me->sea ? of("fleet", a.by) + " does not go over to " + who(me->rival) : of("fleet", a.by) + " stays in harbour");
         else if (other && a.to == p) v = 50 + L->ships, say(it + (p == player() ? " get" : " gets") + " the fleet");
-        else if (other) v = -fears(a.to) / 10, say(who(a.to) + " would get the fleet");
+        else if (other) v = -fears(a.to) / 10, say(he(a.to) + " would get the fleet");
         break;
     case Article::Pact:
         if (self) v = -50, say(it + " would leave " + its + " friends");
         else if (other) {
             v = 40 + fears(a.by) / 10;
-            if (L && me->rival >= 0 && me->busy && (L->word & bit(me->rival))) v += 60, say(who(a.by) + " and " + who(me->rival) + " would be parted"); else say(who(a.by) + " would stand alone");
+            if (L && me->rival >= 0 && me->busy && (L->word & bit(me->rival))) v += 60, say(he(a.by) + " and " + who(me->rival) + " would be parted"); else say(he(a.by) + " would stand alone");
         }
         break;
     case Article::Captives: {
@@ -197,9 +198,10 @@ std::vector<Article> Table::wants(int p) const {
         for (auto& k : view.pieces) {
             const Party* o = party(k.owner);
             if (k.was >= 0 && k.holder != k.was && std::find(free.begin(), free.end(), k.was) == free.end())
-                if (const Party* q = party(k.was); (q && (q->fallen || q->exile) && (q->side == me->side)) || (!q && me->votes)) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
+                if (const Party* q = party(k.was); (q && (q->fallen || q->exile) && q->side == me->side) || (!q && me->votes && (view.gone & bit(k.was)))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
             if (o && o->side == me->side && k.owner != p) continue;
             if (k.was == p && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
+            else if (k.was >= 0 && k.was != k.owner && !(view.gone & bit(k.was)) && o && o->side != me->side) add({Article::Give, k.owner, k.was, k.land});
             for (auto& w : view.wants) if (w.by == p && w.kind == Want::Some && w.land == k.land && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
             for (auto& w : view.wants) if (w.by == p && w.kind == Want::Empty && w.land == k.land && k.owner >= 0) add({Article::Empty, k.owner, -1, k.land});
         }
@@ -211,7 +213,7 @@ std::vector<Article> Table::wants(int p) const {
         for (auto& o : view.parties) if (o.side == q.side) most = std::max(most, o.before);
         if (q.before * 5 < most) continue;                      // the small ones are not asked for ships and garrisons
         const int8_t x = q.power, me_ = int8_t(p);
-        if (me->odds < -50) continue;                           // whoever is losing thinks of his own land
+        if (me->odds <= 0) continue;                            // whoever is losing thinks of his own land
         add({Article::Army, x, -1, -1, int16_t(std::max(5, q.before / 100 * 1))});
         if (!view.armistice) add({Article::Rule, x, me->votes ? int8_t(-1) : me_, -1, int16_t(me->votes ? 1 : 3)});
         if (me->lost + me->land >= 150 || view.armistice) add({Article::Money, x, me_, -1, 10, int16_t(view.armistice ? 0 : 10)});
@@ -245,6 +247,7 @@ int Table::needs(int p, std::string* why) const {
     bool whole = false;
     for (auto& a : wants(p)) if (a.kind == Article::Give) { if (a.land < 0 && a.to != a.by) whole = true; else if (a.to == p) claims += value(p, a); }
     if (claims && !whole && me->days >= 60) want = std::min(want, claims);
+    if (me->side != side(chair) && me->odds < 0 && !must(p)) want = 0;         // a small friend of the beaten goes the way he goes
     const int gives = std::max(0, 750 - me->firm);
     if (gives >= want) say(me->lost >= 400 ? "half of " + its + " army is lost" : !me->capital ? its + " capital has fallen" : me->land >= 200 ? "the enemy stands deep in " + its + " country" : me->lost >= 150 ? its + " army has bled" : it + (p == player() ? " are" : " is") + " tired of the war");
     else say(hope >= 70 ? it + (p == player() ? " expect" : " expects") + " to win" : it + (p == player() ? " still hope" : " still hopes") + " for more by fighting on");
@@ -285,7 +288,8 @@ std::vector<Topic> Table::topics(int x) const {
     return l;
 }
 void Table::put(Draft& d, const Article& a) {
-    if (a.kind == Article::Give && a.land >= 0) std::erase_if(d, [&](auto& x) { return x.kind == Article::Give && x.land == a.land; });
+    if (a.kind == Article::Give && a.land >= 0) std::erase_if(d, [&](auto& x) { return (x.kind == Article::Give || x.kind == Article::Empty) && x.land == a.land; });          // whose land it is no more has no soldiers there
+    if (a.kind == Article::Empty) std::erase_if(d, [&](auto& x) { return x.kind == Article::Give && x.land == a.land; });
     for (auto& x : d) if (x.same(a)) { x = a; return; }
     d.push_back(a);
 }

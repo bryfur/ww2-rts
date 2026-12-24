@@ -180,7 +180,7 @@ void Ui::seatMap(Paint& p, app::Game& g, Rect map) {
             Pixel last = p.at(ring.back());
             for (auto& o : ring) { const Pixel x = p.at(o); if (x.ok && last.ok) p.t.line(last.x, last.y, x.x, x.y, (picked ? 2.6f : hover ? 2.0f : 1.4f) * s, picked || hover ? kInk : alpha(goes ? hue(to) : kInk, 0.9f)); last = x; }
         }
-        if (goes) tags.push_back({q.mid, big(c.affairs.data->lands[size_t(q.land)].say) + (freed ? " back to " : " to ") + t.words->us(to), kInk, true});
+        if (goes) { const auto& n_ = c.affairs.data->lands[size_t(q.land)]; const std::string name = big(n_.say); tags.push_back({q.mid, freed && (t.view.gone >> to & 1) && t.words->the(to) == n_.say ? name + " free again" : name + (freed ? " back to " : " to ") + t.words->us(to), kInk, true}); }
         else if (empty) tags.push_back({q.mid, "No soldiers", kInk, false});
     }
     std::vector<Rect> laid;
@@ -402,8 +402,22 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
         for (auto& a : g.war->affairs.table.answers) all += " " + g.war->nations[g.war->cabinets.nation[size_t(a.power)]].name + ":" + (a.says == Answer::Signs ? "signs" : a.says == Answer::Asks ? "asks" : "refuses");
         g.report("laid down, exchange " + std::to_string(g.war->affairs.table.round) + "," + all), sound::play(sound::Cue::Stamp);
     }, kRed, "table:lay");
+    // The beaten have a third way, if a friend fights on.
+    if (const uint8_t host = t.view.armistice && t.side(me) != t.side(t.chair) ? c.shelter(g.nation) : uint8_t(0)) {
+        const auto say_ = p.lines(seat_.sail ? "The government and the fleet go to " + c.city(host) + " and fight on. The army at home goes into captivity, and the whole country is occupied." : "", 13, e - x);
+        if (!say_.empty()) {
+            const float h = (16 * float(say_.size()) + 10) * s;
+            p.t.box(r.x0 + 1 * s, by - h - 6 * s, r.x1 - 1 * s, by - 6 * s, kPaper), p.t.box(r.x0 + 6 * s, by - h, r.x0 + 9 * s, by - 10 * s, kRed);
+            for (size_t i = 0; i < say_.size(); ++i) p.sign(x, by - h + (13 + 16 * float(i)) * s, say_[i], 13);
+        }
+        button(p, {x + 158 * s, by, e - 130 * s, by + 25 * s}, seat_.sail ? "Go" : "Overseas", 0, false, [this, &g] {
+            if (!seat_.sail) { seat_.sail = true, seat_.sure = false; return; }
+            const bool ok = g.war->goOverseas();
+            g.report(ok ? "the government goes overseas" : "nobody shelters us"), seat_ = {}, g.lands.clear(), sound::play(sound::Cue::Stamp);
+        }, kBlue, "table:sail");
+    }
     button(p, {e - 122 * s, by, e, by + 25 * s}, seat_.sure ? "Yes, fight on" : "Leave the table", 0, false, [this, &g] {
-        if (!seat_.sure) { seat_.sure = true; return; }
+        if (!seat_.sure) { seat_.sure = true, seat_.sail = false; return; }
         g.war->leaveTable(), seat_ = {}, g.lands.clear(), g.report("left the table"), sound::play(sound::Cue::Slide);
     }, seat_.sure ? kRed : kInk, "table:leave");
 }

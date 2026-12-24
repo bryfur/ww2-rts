@@ -39,6 +39,21 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
         if (w.by < 0 || w.of < 0 || w.points < 1 || w.text.empty()) return fail(i, "by, of, points or text");
         d.deeds.push_back(w);
     }
+    if (!t.read(folder + "/goods.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        static const char* const mats[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};
+        Good g;
+        g.from = int8_t(powers.power(t.at(i, "from"))), g.tons = t.number(i, "tons"), g.price = t.number(i, "price"), g.text = t.at(i, "text"), g.mat = 255;
+        for (size_t m = 0; m < std::size(mats); ++m) if (t.at(i, "good") == mats[m]) g.mat = uint8_t(m);
+        if (g.from < 0 || g.mat == 255 || g.tons < 1 || g.price < 1 || g.text.empty()) return fail(i, "from, good, tons or price");
+        d.goods.push_back(g);
+    }
+    if (!t.read(folder + "/sources.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        const Source s{int8_t(powers.power(t.at(i, "from"))), t.at(i, "books"), t.at(i, "route")};
+        if (s.power < 0) return fail(i, "no power " + t.at(i, "from"));
+        d.sources.push_back(s);
+    }
     if (!t.read(folder + "/regimes.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Regime r;

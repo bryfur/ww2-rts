@@ -40,6 +40,8 @@ std::vector<uint8_t> Campaign::forbidden(uint8_t n) const {
         std::string wrong;
         if (states::parse(*cabinets.data, "held:" + k.id, held, wrong) && !cabinets.states.holds(held) && cabinets.states.crisis(int(q)).stage != states::States::Marched && cabinets.states.crisis(int(q)).stage != states::States::Fighting) out.insert(out.end(), cabinets.gives[q].begin(), cabinets.gives[q].end());
     }
+    // Nor where a peace treaty leaves no soldiers of its own.
+    for (auto& t : affairs.treaties) if (t.over < 0) for (auto& x : t.draft) if (x.kind == peace::Article::Empty && x.by == cabinets.power[n]) out.push_back(areaOf(x.land));
     return out;
 }
 Reply Campaign::considerStation(int i, int cell) const {

@@ -332,13 +332,16 @@ template <class A> void Campaign::visit(A& a) {
         for (Unit& u : units) all(u.theatre);
     }
     // The table at which the player sits, what was signed, and who chooses whose government, treaty.cpp: only if there is any of it. It begins with a 21.
-    bool sat = affairs && (affairs.table.state != peace::Table::Closed || affairs.signed_ || !affairs.holds.empty() || !affairs.exiles.empty() || !affairs.freed.empty() || cabinets.states.afterwards());
-    if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs) a.ok = false; if (!sat) affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), cabinets.states.forgetAfter(); }
+    bool sat = affairs && (affairs.table.state != peace::Table::Closed || affairs.signed_ || !affairs.holds.empty() || !affairs.exiles.empty() || !affairs.freed.empty() || !affairs.help.empty() || !affairs.deals.empty() || !affairs.embargoes.empty() || cabinets.states.afterwards());
+    if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs) a.ok = false; if (!sat) affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), affairs.help.clear(), affairs.deals.clear(), affairs.embargoes.clear(), cabinets.states.forgetAfter(); }
     if (sat && a.ok) {
         uint8_t mark = 21;
         a.number(mark), a.number(affairs.signed_), peace::visit(a, affairs.table), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
         peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
         peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        peace::every(a, affairs.help, [&](Help& h) { all(h.what, h.price, h.from, h.to, h.since, h.until, h.sent, h.arrived, h.lost), peace::every(a, h.way, [&](Help::Load& l) { all(l.day, l.n); }); if (h.what >= Help::kGoods || h.price >= Help::kPrices || h.from >= kNations || h.to >= kNations) a.ok = false; });
+        peace::every(a, affairs.deals, [&](Bargain& d) { all(d.from, d.to, d.good, d.since, d.brought, d.over); if (d.from >= kNations || d.to >= kNations || d.good < 0 || size_t(d.good) >= affairs.data->goods.size()) a.ok = false; });
+        peace::every(a, affairs.embargoes, [&](Embargo& x) { all(x.by, x.on, x.since); if (x.by >= kNations || x.on >= kNations) a.ok = false; });
         if constexpr (A::reading) {
             affairs.table.data = affairs.data.get(), affairs.table.words = &cabinets.states;
             const int lands_ = int(affairs.data->lands.size());

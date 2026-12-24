@@ -385,6 +385,7 @@ public:
     void governed(int p, int by) { governs_[p] = int8_t(by); }  // -1: by itself again
     void refusedTerms(int p, int days) { pled_[p] = last_.day + days; }          // it does not ask again so soon
     void seated(int p) { std::erase_if(pleas_, [&](const Plea& x) { return x.by == p; }), refusedTerms(p, 14); }          // they sit at the table already
+    void anger(int by, int of, int size) { if (by >= 0 && of >= 0 && by != of) alarm_[by][of] = int16_t(std::clamp(alarm_[by][of] + size, 0, 800)); }      // tenths; below 0: it trusts it more
     int32_t warSince(int p) const { return atWar_[p]; }
     bool afterwards() const { return std::any_of(std::begin(governs_), std::end(governs_), [](int8_t g) { return g >= 0; }); }
     template <class A> void visitAfter(A& a) { for (auto& g : governs_) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } }

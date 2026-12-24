@@ -25,7 +25,7 @@ std::string Table::line(const Article& a) const {
     const std::string years = a.years ? " for " + number(a.years) + (a.years == 1 ? " year" : " years") : "";
     switch (a.kind) {
     case Article::Give: {
-        if (a.land < 0) return a.by == a.to ? (ours ? "We are a free country again" : words->The(a.by) + " is a free country again") : ours ? "Our country goes to " + to : words->The(a.by) + (a.to == player() ? " comes to us" : " goes to " + to);
+        if (a.land < 0) return a.by == a.to ? (ours ? "We are a free country again" : words->The(a.by) + (words->data->powers[size_t(a.by)].id == "DZ" ? " is a free city again" : " is a free country again")) : ours ? "Our country goes to " + to : words->The(a.by) + (a.to == player() ? " comes to us" : " goes to " + to);
         const Land& l = data->lands[size_t(a.land)];
         const Piece* k = piece(a.land);
         const bool back = k && k->was == a.to && k->owner != a.to;
@@ -33,10 +33,10 @@ std::string Table::line(const Article& a) const {
     }
     case Article::Army: return a.size ? does(a.by, " keeps an army of ") + std::to_string(a.size) + (a.size == 1 ? " division" : " divisions") : does(a.by, " keeps no army");
     case Article::Empty: return "No soldiers in " + data->lands[size_t(a.land)].say;
-    case Article::Rule: return !a.size ? (ours ? "Our" : "Its own") + std::string(" government stays in ") + (ours ? "our country" : by) : a.size == 1 ? "Elections in " + (ours ? "our country" : by) + ", and a new government" : a.size == 2 ? "The government of " + by + " comes home" : does(a.to, " chooses the government of ") + by;
+    case Article::Rule: return !a.size ? (ours ? "Our" : "Its own") + std::string(" government stays in ") + (ours ? "our country" : by) : a.size == 1 ? "Elections in " + (ours ? "our country" : by) + ", and a new government" : a.size == 2 ? big(of("government", a.by)) + " comes home" : does(a.to, " chooses ") + of("government", a.by);
     case Article::Money: return does(a.by, " pays ") + to + " " + std::to_string(a.size) + " % of what " + (ours ? "we earn" : "it earns") + years;
     case Article::Stay: return (a.to == player() ? "Our troops" : "Troops of " + to) + (a.size == 1 ? " stay where they stand" : a.size == 2 ? " hold the coast and the capital of " + (ours ? std::string("our country") : by) : ours ? std::string(" stay in our whole country") : " stay in all of " + by) + years;
-    case Article::Fleet: return a.size == 1 ? "The fleet of " + by + " lies in harbour, disarmed" : does(a.by, " hands its fleet over to ") + to;
+    case Article::Fleet: return a.size == 1 ? big(of("fleet", a.by)) + " lies in harbour, disarmed" : does(a.by, " hands its fleet over to ") + to;
     case Article::Pact: return does(a.by, " leaves its allies and attacks nobody");
     case Article::Captives: return a.size ? "All prisoners of war go home" : "Prisoners of war stay where they are until there is peace";
     default: return "";
@@ -61,7 +61,7 @@ std::string Table::asks(const Answer& r) const {
     case Article::Rule: return r.strike ? it(" insists that ") + (self ? own : "the") + " government stays" : a.size == 1 ? self ? it(" would hold elections, and choose for itself") : it(" asks for elections in ") + by : it(" wants to choose the government there");
     case Article::Money: return r.strike ? it(" will pay nothing") : self ? it(" could pay ") + std::to_string(a.size) + " %" : it(" asks for ") + std::to_string(a.size) + " % of what " + by + " earns";
     case Article::Stay: return r.strike ? it(" wants no foreign troops in the country") : self ? a.size == 1 ? it(" asks that they stay where they stand") : it(" asks that part of the country stays free") : it(" wants to keep troops in ") + by;
-    case Article::Fleet: return r.strike ? it(" wants to keep ") + own + " fleet" : self ? it(" will lay up ") + own + " fleet, but not hand it over" : it(" asks that the fleet of ") + by + " is laid up";
+    case Article::Fleet: return r.strike ? it(" wants to keep ") + own + " fleet" : self ? it(" will lay up ") + own + " fleet, but not hand it over" : it(" asks that ") + of("fleet", a.by) + " is laid up";
     case Article::Pact: return r.strike ? it(" will not leave ") + own + " friends" : it(" asks that ") + by + " leaves its allies";
     case Article::Captives: return it(" asks that the prisoners go home");
     default: return "";
@@ -96,12 +96,12 @@ std::string Table::most(int p) const {
     std::string t;
     switch (a.kind) {
     case Article::Give: t = a.land < 0 ? a.by == a.to ? a.by == p ? "its country back" : words->the(a.by) + " to be free" : "all of " + who(a.by) : data->lands[size_t(a.land)].say; break;
-    case Article::Army: t = "an end to the army of " + who(a.by); break;
+    case Article::Army: t = "an end to " + of("army", a.by); break;
     case Article::Empty: t = "no soldiers in " + data->lands[size_t(a.land)].say; break;
-    case Article::Rule: t = "another government in " + who(a.by); break;
+    case Article::Rule: t = "another government in " + in(a.by); break;
     case Article::Money: t = "to be paid for the war"; break;
-    case Article::Stay: t = "its troops in " + who(a.by); break;
-    case Article::Fleet: t = "the fleet of " + who(a.by) + " out of the war"; break;
+    case Article::Stay: t = "its troops in " + in(a.by); break;
+    case Article::Fleet: t = of("fleet", a.by) + " out of the war"; break;
     case Article::Pact: t = who(a.by) + " to leave its allies"; break;
     default: t = "its prisoners home"; break;
     }
@@ -116,7 +116,7 @@ std::string Table::never(int p) const {
     std::string t;
     for (auto& k : view.pieces) {
         if (k.owner == p && !view.armistice) { if (const int v = -own(p, k); v < worst && !k.seat && data->lands[size_t(k.land)].of != p) worst = v, t = "to lose " + data->lands[size_t(k.land)].say; }
-        else for (auto& q : view.parties) if (q.side == me->side && q.power != p && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
+        else for (auto& q : view.parties) if (q.side == me->side && q.power != p && me->fears[q.power] >= 150 && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
     }
     if (me->firm < 700 && me->odds < 60) for (auto& q : view.parties) if (q.side != me->side) for (const Article& a : {Article{Article::Rule, int8_t(p), q.power, -1, 3}, Article{Article::Rule, int8_t(p), -1, -1, 1}, Article{Article::Fleet, int8_t(p), q.power, -1, 2}}) if (const int v = value(p, a); v < worst - 20) worst = v, t = a.kind == Article::Fleet ? "to hand over its fleet" : a.size == 1 ? "a new government" : "a government chosen by " + who(q.power);
     if (t.empty()) return "";

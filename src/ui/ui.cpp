@@ -930,7 +930,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     Paint::today = int(g.minutes()) / 1440;
     if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
-    g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
+    g.veiled = fronts() || !begun_ || menu_ || g.stage.on || seat_.open, g.hushed = (menu_ && menu_ != Starts) || seat_.open;
     if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
         menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);

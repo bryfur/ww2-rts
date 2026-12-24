@@ -152,13 +152,26 @@ void Campaign::guardLands() {
 
 // ---- From abroad -------------------------------------------------------------------------------------------------------------------------------
 // The army has laid down its arms, but not all have: the government goes where a friend still fights, if it had fought itself and there is a way out.
+uint8_t Campaign::shelter(uint8_t n) const {
+    uint8_t host = 0;
+    const int p = cabinets.power[n];
+    for (size_t o = 1; o < nations.size(); ++o) if (o != n && cabinets.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || cabinets.states.pledged(cabinets.power[o], p, -1) >= 12))
+        if (!host || nations[o].start > nations[host].start) host = uint8_t(o);
+    return host;
+}
+bool Campaign::goOverseas() {
+    if (!player || affairs.table.state != peace::Table::Open || !shelter(player)) return false;
+    goAbroad(player, true);
+    if (!exileOf(player)) return false;
+    affairs.table.state = peace::Table::Broken;
+    stops(player, false, false, nations[player].name + ": lays down its arms at home, and fights on from overseas");
+    return true;
+}
 void Campaign::goAbroad(uint8_t n, bool lawful) {
     const Cabinets& k = cabinets;
     const int p = k.power[n];
     if (p < 0 || !affairs || exileOf(n)) return;
-    uint8_t host = 0;
-    for (size_t o = 1; o < nations.size(); ++o) if (o != n && k.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || k.states.pledged(k.power[o], p, -1) >= 12))
-        if (!host || nations[o].start > nations[host].start) host = uint8_t(o);
+    const uint8_t host = shelter(n);
     if (!host || nations[n].dead < 500) return;
     // Out over a coast, or over the border of somebody who lets them pass.
     bool way = false;

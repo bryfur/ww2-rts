@@ -1,0 +1,31 @@
+# start: WW2_LED=1 WW2_TABLE=France:Germany:46 --front
+# The table from the other side (docs/peace.md): France, beaten, reads what Berlin lays down, asks for less, and has three ways: sign, fight on, go overseas. WW2_TABLE gives France the losses.
+# For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 104:00 later
+wait 1
+meet @table:paper
+expect the table: [0-9]+ sit down, an armistice
+wait 1.5
+shot armistice1
+click @table:Army:27
+wait 0.3
+shot armistice2
+click @table:lay
+expect laid down, exchange
+wait 0.4
+shot armistice3
+click @table:sail
+wait 0.3
+shot armistice4

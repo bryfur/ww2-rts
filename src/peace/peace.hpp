@@ -45,7 +45,11 @@ struct Regime {                                                 // regimes.tsv: 
     std::string text;
 };
 struct Deed { int8_t by = -1, of = -1; int32_t after = 0; int16_t points = 0; std::string text; };        // occupiers.tsv: what an occupier did there, and how much it made the people resist
+struct Good { int8_t from = -1; uint8_t mat = 0; int32_t tons = 0, price = 0; std::string text; };        // goods.tsv: what one can buy of whom by treaty, a month. mat: as nation::Mat
+struct Source { int8_t power = -1; std::string books, route; };                                               // sources.tsv: where a route of an economy comes from
 struct Data {
+    std::vector<Good> goods;
+    std::vector<Source> sources;
     std::vector<Land> lands;
     std::vector<Deed> deeds;
     std::vector<Want> wants;
@@ -86,6 +90,7 @@ struct View {
     std::vector<Party> parties;
     std::vector<Piece> pieces;                                  // all lands of all parties, and what one of them has taken from others
     std::vector<Want> wants;                                    // those whose facts hold
+    Bits gone = 0;                                              // powers whose country does not exist by right today
 };
 
 // ---- What is written down ---------------------------------------------------------------------------------------------
@@ -172,7 +177,10 @@ public:
 private:
     int own(int power, const Piece& k) const;                   // tenths: what a land of its own is worth to it
     std::string does(int p, const std::string& rest) const;
-    std::string who(int p) const { return words->us(p); }
+    std::string who(int p) const { return words->us(p); }       // "us", where something is done to him
+    std::string he(int p) const { return words->we(p); }        // "we", where he does it
+    std::string in(int p) const { return p == player() ? "our country" : words->the(p); }
+    std::string of(const char* what, int p) const { return p == player() ? std::string("our ") + what : std::string("the ") + what + " of " + words->the(p); }       // "our fleet", "the fleet of France"
     std::string asks(const Answer& a) const;                    // "It asks for an army of 20 divisions"
 };
 // What was signed, and lives on: after.cpp.

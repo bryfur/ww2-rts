@@ -1,0 +1,6 @@
+# What a country's yards build in rows, beside the ships on their slips: craft that run up on a beach, and steamers fitted for troops. men: that one of them puts ashore in one go, with their guns and vehicles;
+# lift: gross tons that carry troops from harbour to harbour. from: when the first navies had a pattern that worked; whoever begins earlier has longer to try (Campaign::rowTrials). price: thousands of Reichsmark; days:
+# until the first one ordered is ready once the pattern stands, and until the builders are at full pace. Prices are ours: 1.35 Reichsmark a kilogram for a simple motor barge, 600 a gross ton for a cargo steamer.
+id	name	many	men	tonnes	lift	price	days	length	beam	from	source	confidence
+craft	landing craft	landing craft	100	220	0	300	90	47	6.5	1940-06	enwiki: Marinefährprahm; enwiki: Landing Craft Tank	low
+steamer	troop transport	troop transports	0	7500	5000	3000	240	131	17	1930-01	enwiki: Hansa A Type cargo ship; enwiki: Empire ship	low

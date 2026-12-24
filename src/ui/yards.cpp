@@ -16,8 +16,8 @@ constexpr uint32_t kDraft = rgb(0x2f5a86);
 const char* const kKind[] = {"battleship", "aircraft carrier", "heavy cruiser", "light cruiser", "destroyer", "submarine", "escort"};
 const char* const kKinds[] = {"Battleships", "Carriers", "Heavy cruisers", "Light cruisers", "Destroyers", "Submarines", "Escorts"};
 const char* const kKindTab[] = {"Battleship", "Carrier", "Heavy cruiser", "Light cruiser", "Destroyer", "Submarine", "Escort"};
-// "Lion class", "Type 1936": as one speaks of it.
-std::string classed(const std::string& name, bool own = false) { return own || name.empty() || name.find("Type") == 0 || name.find("class") != std::string::npos || name.find(" as a carrier") != std::string::npos || name.find("Narvik") != std::string::npos ? name : name + " class"; }
+// "Lion class", "Type 1936": as one speaks of it. What stands in brackets is for the files.
+std::string classed(std::string name, bool own = false) { if (const size_t b = name.find(" ("); b != std::string::npos && !own) name.resize(b); return own || name.empty() || name.find("Type") == 0 || name.find("class") != std::string::npos || name.find(" as a carrier") != std::string::npos || name.find("Narvik") != std::string::npos ? name : name + " class"; }
 std::string month(int day) { const auto d = calendar::dateOf(day); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 std::string months(int days) { const int n = (days + 15) / 30; return n < 2 ? say("%d weeks", (days + 3) / 7) : say("%d months", n); }
 Outline outlineOf(const arsenal::Vessel& v, int turrets, int each) {
@@ -56,10 +56,11 @@ void Ui::yardsNow(const app::Game& g, bool ahead) {
         if (!still) q.foreseen = -1;
     }
     q.day = day, q.dirty = false;
-    if (ahead && q.foreseen < 0) q.ahead = g.war->yardsAhead(q.docks), q.foreseen = day;
+    if (ahead && q.foreseen < 0) q.ahead = g.war->yardsAhead(q.docks, &q.rows), q.foreseen = day;
     if (!q.name.empty() && !q.naming) q.name.clear();
     q.pot = g.war->yardPot(q.docks, day), q.ask = 0;
     for (auto& k : q.docks.keels) if (k.state != Keel::Waits && !k.stopped) q.ask += k.cost / std::max<int64_t>(1, k.need / 1000);
+    for (auto& w : q.docks.rows) if (w.left && !w.stopped && day >= w.begins) q.ask += q.pot * w.share / 100;
 }
 std::string Ui::keelName(const app::Game& g, const Keel& k) const { return k.ship >= 0 ? g.war->sea.ships[size_t(k.ship)].name : k.row >= 0 ? g.war->drafting->laid[size_t(k.row)].name : ""; }
 // Does something to a ship in the yards. Those that no list has are ships only from his first word on.
@@ -177,7 +178,7 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     if (q.ask > q.pot) p.t.box(along(q.pot), bar.y0, along(q.ask), bar.y1, kRed);
     p.t.box(along(q.pot) - l, bar.y0 - 3 * s, along(q.pot) + l, bar.y1 + 3 * s, kInk);
     const int over_ = q.pot > 0 ? int(q.ask * 100 / q.pot) : 0;
-    p.sign(wide, fy + 12 * s, over_ > 102 ? say("%d %% too much for the hands", over_ - 100) : over_ < 92 ? say("room for %d %% more", 100 - over_) : "all hands are at work", 12.5f, over_ > 102 ? kRed : over_ < 92 ? kWell : kInk, Right);
+    p.sign(wide, fy + 12 * s, over_ > 102 ? say("%d %% too much for the hands", over_ - 100) : !q.ask ? "nothing is being built" : over_ < 92 ? say("room for %d %% more", 100 - over_) : "all hands are at work", 12.5f, over_ > 102 ? kRed : over_ < 92 ? kWell : kInk, Right);
     fy += 21 * s;
     const Rect tick{r.x0, fy, r.x0 + 13 * s, fy + 13 * s};
     p.t.frame(tick.x0, tick.y0, tick.x1, tick.y1, l, kInk);
@@ -188,17 +189,32 @@ void Ui::yardsPage(Paint& p, app::Game& g, Rect r) {
     // The treaty that binds the whole of its fleet, or the ones that bind each ship.
     std::string bound;
     for (auto& t : D.treaties) if (t.nation == id && t.share && today >= t.from && today < t.until) for (size_t o = 1; o < c.nations.size(); ++o) if (c.landId(uint8_t(o)) == t.of) bound = say("By tonnage our fleet is %d %% of the British. The agreement of 1935 allows %d %%.", c.shareOf(g.nation, uint8_t(o)), t.share);
-    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) { bound = t.name + (today + 400 < t.until ? "" : ", until " + month(t.until - 1)) + ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes."; break; }
+    if (bound.empty()) for (auto& t : D.treaties) if (t.nation == id && t.kind == arsenal::Battleship && today >= t.from && today < t.until) {
+        const std::string much = ": battleships up to " + thousands(t.tons / 100 * 100) + " tonnes.", until = today + 400 < t.until ? "" : ", until " + month(t.until - 1);
+        bound = t.name + until + much;
+        if (p.t.width(bound, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > wide - tick.x1 - 224 * s) bound = t.name + much;
+        break;
+    }
     if (bound.empty()) bound = "No treaty limits our ships.";
     p.sign(wide, tick.y1 - 2 * s, fits(p, bound, 12.5f, wide - tick.x1 - 224 * s), 12.5f, kFaint, Right);
     fy += 20 * s;
     int waits = 0, next = -1;
     for (size_t k = 0; k < q.docks.keels.size(); ++k) if (q.docks.keels[k].state == Keel::Waits) { ++waits; if (next < 0 || q.docks.keels[k].laid < q.docks.keels[size_t(next)].laid) next = int(k); }
     if (next >= 0) {
-        const std::string text = say("Next: %s, %s, to be laid down in %s", keelName(g, q.docks.keels[size_t(next)]).c_str(), kKind[q.docks.keels[size_t(next)].kind], month(std::max(today, q.docks.keels[size_t(next)].laid)).c_str()) + (waits > 1 ? say("; %d more are ordered.", waits - 1) : ".");
+        const std::string text = say("Next: %s, %s, to be laid down in %s", keelName(g, q.docks.keels[size_t(next)]).c_str(), kKind[q.docks.keels[size_t(next)].kind], month(std::max(today, q.docks.keels[size_t(next)].laid)).c_str()) + (waits > 1 && std::none_of(q.docks.rows.begin(), q.docks.rows.end(), [](auto& w) { return w.left; }) ? say("; %d more are ordered.", waits - 1) : ".");
         const Rect at{r.x0, fy, r.x0 + p.t.width(text, {12.5f * s, 0, 0, 0.012f, Text::Sign}), fy + 16 * s};
-        p.sign(r.x0, fy + 11 * s, fits(p, text, 12.5f, wide - r.x0), 12.5f, over(at) ? kBlue : kInk);
+        p.sign(r.x0, fy + 11 * s, fits(p, text, 12.5f, wide - r.x0 - (std::any_of(q.docks.rows.begin(), q.docks.rows.end(), [](auto& w) { return w.left; }) ? 330 * s : 0)), 12.5f, over(at) ? kBlue : kInk);
         hots_.push_back({at, choose(keelName(g, q.docks.keels[size_t(next)])), {}, "yard:next"});
+    }
+    // What is being built in rows, at the end of that line.
+    float at_ = wide;
+    for (size_t i = q.docks.rows.size(); i-- > 0;) if (const auto& w = q.docks.rows[i]; w.left) {
+        const auto& k = D.small[w.kind];
+        const std::string text = say("%s: %d ready, %d to come", capital(k.many).c_str(), w.built, w.left);
+        const Rect b{at_ - p.t.width(text, {12.5f * s, 0, 0, 0.012f, Text::Sign}), fy, at_, fy + 16 * s};
+        p.sign(at_, fy + 11 * s, text, 12.5f, w.stopped ? kRed : over(b) ? kBlue : kInk, Right);
+        hots_.push_back({b, [this, kind = arsenal::kShipKinds + w.kind] { yards_.lays = true, yards_.kind = kind, sound::play(sound::Cue::Paper); }, {}, say("yard:row:%d", int(w.kind))});
+        at_ = b.x0 - 18 * s;
     }
 
     // ---- Beside it: the ship he looks at, or what he could lay down ----
@@ -279,7 +295,10 @@ void Ui::yardLay(Paint& p, app::Game& g, Rect r) {
     const Rect own{x + kw + 6 * s, y + 72 * s, e, y + 93 * s};
     p.t.box(own.x0, own.y0, own.x1, own.y1, alpha(kDraft, over(own) ? 0.22f : 0.12f)), p.t.frame(own.x0, own.y0, own.x1, own.y1, l, alpha(kDraft, 0.7f)), p.sign((own.x0 + own.x1) / 2, own.y1 - 6 * s, "Design one", 12.5f, kDraft, Centre);
     hots_.push_back({own, [this, &g] { const int kind = yards_.kind; seaPage_ = false, draftOpen(g, 2), draft_.ship = arsenal::usual(*g.war->drafting, g.war->landId(g.nation), kind); if (!draft_.own) draft_.name.clear(); }, {}, "yard:design"});
-    y += 104 * s;
+    y += 98 * s;
+    for (int i = 0; i < int(D.small.size()) && i < 2; ++i) chip(p, {x + (kw + 6 * s) * float(i), y, x + (kw + 6 * s) * float(i) + kw, y + 21 * s}, capital(D.small[size_t(i)].many), "", q.kind == arsenal::kShipKinds + i, 0, [this, i] { yards_.kind = arsenal::kShipKinds + i, yards_.name.clear(), yards_.naming = false, sound::play(sound::Cue::Paper); }, say("yard:kind:%d", arsenal::kShipKinds + i));
+    y += 30 * s;
+    if (q.kind >= arsenal::kShipKinds) return yardRow(p, g, {x, y, e, r.y1}, q.kind - arsenal::kShipKinds);
     std::vector<const campaign::ShipPlan*> all;
     for (auto& o : q.plans) if (o.kind == q.kind) all.push_back(&o);
     if (all.empty()) { for (auto& t : p.lines(std::string("Our navy has never built ") + (q.kind == arsenal::Carrier ? "an aircraft carrier" : std::string("a ") + kKind[q.kind]) + ". Design one, and our yards will.", 13, e - x)) p.sign(x, y + 8 * s, t, 13, kFaint), y += 16 * s; return; }
@@ -343,6 +362,89 @@ void Ui::yardLay(Paint& p, app::Game& g, Rect r) {
         const int first = g.war->layDown(g.nation, o, name);
         for (int i = 1; i < yards_.many && first >= 0; ++i) if (g.war->layDown(g.nation, o, g.war->shipName(g.nation, o.kind)) < 0) break;
         if (first >= 0) yards_.many = 1, yards_.dirty = true, yards_.chosen = name, yards_.lays = false, yards_.name.clear(), yards_.naming = false, did("yards"), sound::play(sound::Cue::Stamp), g.report("laid down: " + name);
+    }, "yard:go");
+}
+
+// Landing craft and transports: how many more, how much of the work, and when they are there. They have no names and no slip of the navy's.
+void Ui::yardRow(Paint& p, app::Game& g, Rect r, int kind) {
+    auto& q = yards_;
+    const float s = p.s, x = r.x0, e = r.x1;
+    const auto& c = *g.war;
+    const auto& k = c.drafting->small[size_t(kind)];
+    static const int counts[2][6] = {{10, 25, 50, 100, 200, 400}, {1, 2, 4, 6, 10, 20}};
+    int& many = q.order[kind];
+    int step = 0;
+    for (int i = 0; i < 6; ++i) if (counts[kind][i] <= many) step = i;
+    const campaign::Row* on = nullptr;
+    for (auto& w : q.docks.rows) if (w.kind == kind) on = &w;
+    const bool runs = on && on->left;
+    const int share = runs ? on->share : q.share, today = c.hour / 24;
+    // From the bottom up: the order, when it is done, how much, how many; the drawing takes what is left.
+    float y = r.y1 - (runs ? 204 : 160) * s;
+    if (y - r.y0 > 84 * s) {
+        Outline o;
+        o.kind = Outline::Ship, o.v = {float(k.length), float(k.beam), float(k.tonnes), float(kind ? Outline::Steamer : Outline::Craft)};
+        blueprint(p, {x, r.y0, e, std::min(y - 46 * s, r.y0 + 170 * s)}, o, kDraft, true);
+    }
+    const std::string what = k.men ? say("Each puts %d men with their guns, or three tanks, on an open beach.", k.men) : say("Each takes %s men from harbour to harbour.", thousands(k.lift * 2 / 5).c_str());
+    const int trials = runs ? 0 : c.rowTrials(g.nation, kind);
+    auto w = p.lines(what + (trials > 60 ? " " + capital(months(trials)) + " of trials come first." : ""), 12.5f, e - x);
+    for (size_t i = 0; i < w.size() && i < 2; ++i) p.sign(x, y - 30 * s + 15 * s * float(i), w[i], 12.5f);
+    y += 4 * s;
+    auto line = [&](const char* word, const std::string& text, uint32_t ink = kInk) { p.sign(x, y + 11 * s, word, 12.5f, kFaint), p.sign(e, y + 11 * s, text, 13, ink, Right), y += 18 * s; };
+    const int built = on ? on->built : 0;
+    if (k.men) line("Built so far", built ? say("%d, for %s men", built, thousands(built * k.men - on->lost).c_str()) : "none");
+    else line("At a time our shipping takes", thousands(c.sea.shipping(g.nation) / 5 * 2 / 100 * 100) + " men");
+    if (runs) {
+        const auto& f = q.rows[size_t(on - q.docks.rows.data())];
+        line("Still to come", say("%d", on->left) + (on->stopped ? ", work has stopped" : f.second >= 0 ? ", the last in " + month(f.second) : ""), on->stopped ? kRed : kBlue);
+    }
+    p.sign(x, y + 16 * s, runs ? "More of them" : "How many", 13.5f);
+    nib(p, {e - 96 * s, y, e - 74 * s, y + 22 * s}, 2, step > 0 ? std::function<void()>([&many, n = counts[kind][std::max(0, step - 1)]] { many = n, sound::play(sound::Cue::Pencil); }) : nullptr, "yard:fewer", "Fewer of them");
+    p.sign(e - 48 * s, y + 17 * s, std::to_string(many), 15, kBlue, Centre);
+    nib(p, {e - 22 * s, y, e, y + 22 * s}, 3, step < 5 ? std::function<void()>([&many, n = counts[kind][std::min(5, step + 1)]] { many = n, sound::play(sound::Cue::Pencil); }) : nullptr, "yard:more", "More of them");
+    y += 28 * s;
+    p.sign(x, y + 15 * s, "Of the work", 13.5f);
+    const float cw = (e - x - 84 * s - 10 * s) / 3;
+    static const std::pair<int, const char*> shares[] = {{10, "a tenth"}, {25, "a quarter"}, {50, "half"}};
+    for (int i = 0; i < 3; ++i) {
+        const float x0 = x + 84 * s + (cw + 5 * s) * float(i);
+        chip(p, {x0, y, x0 + cw, y + 21 * s}, shares[i].second, "", share == shares[i].first, 0, [this, &g, kind, runs, on_ = runs ? *on : campaign::Row{}, to = shares[i].first] {
+            yards_.share = to, sound::play(sound::Cue::Pencil);
+            if (runs) g.war->setRow(g.nation, kind, on_.left, to, on_.stopped), yards_.dirty = true;
+        }, say("yard:share:%d", shares[i].first), "So much of the work in all yards goes into them; the ships get the rest");
+    }
+    y += 27 * s;
+    if (runs) {
+        const float bw = (e - x - 8 * s) / 2;
+        button(p, {x, y, x + bw, y + 23 * s}, on->stopped ? "Resume work" : "Stop work", 0, false, [this, &g, kind, w = *on] { g.war->setRow(g.nation, kind, w.left, w.share, !w.stopped), yards_.dirty = true, sound::play(sound::Cue::Pencil); }, on->stopped ? kBlue : kInk, "yard:row:stop");
+        button(p, {x + bw + 8 * s, y, e, y + 23 * s}, "No more of them", 0, false, [this, &g, kind, w = *on] { g.war->setRow(g.nation, kind, 0, w.share), yards_.dirty = true, sound::play(sound::Cue::Pencil); }, kRed, "yard:row:end");
+        y += 29 * s;
+    }
+    // When they are there, and whom they make wait.
+    const std::string key = k.id + std::to_string(many) + "+" + std::to_string(on ? on->left : 0) + ":" + std::to_string(share) + ":" + std::to_string(q.foreseen) + ":" + std::to_string(q.docks.keels.size());
+    if (q.asked != key) {
+        q.asked = key, q.ready = q.last = -1, q.later.clear();
+        campaign::Docks with = q.docks;
+        size_t at = 0;
+        while (at < with.rows.size() && with.rows[at].kind != kind) ++at;
+        if (at == with.rows.size()) with.rows.push_back({}), with.rows[at].kind = uint8_t(kind);
+        auto& n = with.rows[at];
+        if (!n.left) n.begins = today + c.rowTrials(g.nation, kind);
+        n.left += many, n.share = uint8_t(share), n.stopped = 0;
+        std::vector<std::pair<int, int>> rows;
+        const auto then = c.yardsAhead(with, &rows);
+        q.ready = rows[at].first, q.last = rows[at].second;
+        int most = 13, who = -1;
+        for (size_t i = 0; i < then.size() && i < q.ahead.size(); ++i) if (then[i].done >= 0 && q.ahead[i].done >= 0 && then[i].done < today + 1500 && then[i].done - q.ahead[i].done > most) most = then[i].done - q.ahead[i].done, who = int(i);
+        if (who >= 0) q.later = "The " + keelName(g, q.docks.keels[size_t(who)]) + " comes " + months(most) + " later.";
+    }
+    const std::string when = q.last < 0 ? "Not within ten years: they need more of the work." : runs || many == 1 ? "With these the last is ready in " + month(q.last) + "." : "The first in " + month(q.ready) + ", the last in " + month(q.last) + ".";
+    p.sign(x, y + 9 * s, fits(p, when, 13, e - x), 13, q.last < 0 ? kRed : kBlue), y += 15 * s;
+    p.sign(x, y + 9 * s, fits(p, !q.later.empty() ? q.later : "No ship has to wait for them.", 12, e - x), 12, kFaint);
+    ticket(p, {x, r.y1 - 32 * s, e, r.y1 - 2 * s}, runs ? "Order more" : "Build them", s, [this, &g, kind, many = many, share, left = runs ? on->left : 0] {
+        if (!g.war->setRow(g.nation, kind, left + many, share)) return;
+        yards_.dirty = true, did("yards"), sound::play(sound::Cue::Stamp), g.report(say("ordered: %d ", many) + g.war->drafting->small[size_t(kind)].many);
     }, "yard:go");
 }
 
@@ -438,7 +540,11 @@ void Ui::draftShip(Paint& p, app::Game& g, Rect b) {
     q.shown.follow(to, q.fresh || !moves_ ? 1 : std::min(1.0f, p.v.dt * 9)), q.fresh = false;
     q.shown.v[Outline::What] = to.v[Outline::What], q.shown.v[Outline::Turrets] = to.v[Outline::Turrets], q.shown.v[Outline::PerTurret] = to.v[Outline::PerTurret], q.shown.v[Outline::Funnels] = to.v[Outline::Funnels];
     blueprint(p, sheet, q.shown, kDraft, true);
-    if (q.name.empty() && !q.naming) q.name = c.named(g.nation, id == "DE" || t.kind >= arsenal::Destroyer ? say(t.kind == arsenal::Submarine && id == "DE" ? "Type %d" : "Type %d", calendar::dateOf(c.hour / 24).year) + (t.kind >= arsenal::Destroyer && id != "DE" ? std::string(" ") + kKind[t.kind] : "") : c.shipName(g.nation, t.kind) + " class");
+    if (q.name.empty() && !q.naming) {                          // years in Germany, elsewhere the first ship of the class, or her letter
+        std::string first = c.shipName(g.nation, t.kind);
+        if (const size_t n = first.find_last_not_of("0123456789"); n != std::string::npos && n + 1 < first.size()) { first.resize(n + 1); while (!first.empty() && (first.back() == '-' || first.back() == ' ')) first.pop_back(); }
+        q.name = c.named(g.nation, id == "DE" ? say("Type %d", calendar::dateOf(c.hour / 24).year) : first + " class");
+    }
     p.sign(sheet.x0 + 12 * s, sheet.y0 + 20 * s, q.name, 16, kDraft), p.sign(sheet.x0 + 12 * s, sheet.y0 + 36 * s, kKind[t.kind], 12, alpha(kDraft, 0.8f));
     p.sign(sheet.x1 - 12 * s, sheet.y0 + 20 * s, thousands(v.tons) + " tonnes", 16, kDraft, Right), p.sign(sheet.x1 - 12 * s, sheet.y0 + 36 * s, thousands(v.shaft) + " hp, " + thousands(v.men) + " men", 12, alpha(kDraft, 0.8f), Right);
     // Who could catch her, and what they carry: of all foreign ships of her sort or greater that are in service.

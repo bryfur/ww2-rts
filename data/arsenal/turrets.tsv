@@ -11,9 +11,9 @@ DE	28 cm, three in a turret	283	3	40900	1350	enwiki: 28 cm SK C/34 naval gun	low
 DE	38 cm, two in a turret	380	2	36500	1900	enwiki: 38 cm SK C/34 naval gun	low
 GB	3 inch	76	1	11400	7	enwiki: QF 12-pounder 12 cwt naval gun	low
 GB	4 inch	102	1	15000	14	enwiki: BL 4-inch Mk IX naval gun	low
-GB	4 inch, two on a mounting	102	2	18000	34	enwiki: QF 4-inch naval gun Mk XVI	low
+GB	4 inch, in pairs	102	2	18000	34	enwiki: QF 4-inch naval gun Mk XVI	low
 GB	4.7 inch	120	1	15500	30	enwiki: QF 4.7-inch Mk IX & XII	low
-GB	4.7 inch, two on a mounting	120	2	15500	58	enwiki: QF 4.7-inch Mk IX & XII	low
+GB	4.7 inch, in pairs	120	2	15500	58	enwiki: QF 4.7-inch Mk IX & XII	low
 GB	5.25 inch, two in a turret	133	2	22000	165	enwiki: QF 5.25-inch naval gun	low
 GB	6 inch, three in a turret	152	3	23300	290	enwiki: BL 6-inch Mk XXIII naval gun	low
 GB	8 inch, two in a turret	203	2	28000	400	enwiki: BL 8-inch Mk VIII naval gun	low
@@ -36,7 +36,7 @@ SU	180 mm, three in a turret	180	3	37800	400	enwiki: 180 mm /57 B-1-P	low
 SU	305 mm, three in a turret	305	3	29000	1500	enwiki: 305 mm 52 caliber gun	low
 SU	406 mm, three in a turret	406	3	45600	3300	enwiki: 406 mm/50 B-37	low
 IT	100 mm	100	1	15400	14	enwiki: 100 mm/47 modello 1931	low
-IT	120 mm, two on a mounting	120	2	19600	52	enwiki: 120mm Italian naval gun	low
+IT	120 mm, in pairs	120	2	19600	52	enwiki: 120mm Italian naval gun	low
 IT	135 mm, two in a turret	135	2	19600	105	enwiki: 135/45 mm gun	low
 IT	152 mm, three in a turret	152	3	25700	285	enwiki: 152 mm /55 Italian naval gun	low
 IT	203 mm, two in a turret	203	2	31500	370	enwiki: 203 mm /53 Italian naval gun	low

@@ -97,12 +97,12 @@ int main() {
         {"GB", "Southampton", {LightCruiser, 4, 1, 1, 1, 6, 0, "6 inch, three in a turret", 114, 32}, 9100, 180, 75000, 750, 850, 0},
         {"GB", "Dido", {LightCruiser, 5, 1, 1, 0, 6, 0, "5.25 inch, two in a turret", 76, 32}, 5600, 156, 62000, 480, 1070, 0},
         {"DE", "Type 1936", {Destroyer, 5, 1, 1, 1, 8, 0, "12.7 cm", 0, 36}, 2410, 125, 70000, 323, 700, 13.7},
-        {"GB", "Tribal", {Destroyer, 4, 1, 1, 1, 4, 0, "4.7 inch, two on a mounting", 0, 36}, 1890, 115, 44000, 219, 670, 0},
+        {"GB", "Tribal", {Destroyer, 4, 1, 1, 1, 4, 0, "4.7 inch, in pairs", 0, 36}, 1890, 115, 44000, 219, 670, 0},
         {"DE", "Type VII C", {Submarine, 1, 0, 0, 1, 5, 0, "8.8 cm", 0, 17}, 770, 67, 2800, 44, 330, 4.7},
         {"DE", "Type IX", {Submarine, 1, 1, 0, 2, 6, 0, "10.5 cm", 0, 18}, 1120, 77, 4400, 50, 400, 6.4},
         {"GB", "T class", {Submarine, 1, 0, 0, 1, 10, 0, "4 inch", 0, 15}, 1110, 84, 2500, 56, 560, 0},
         {"GB", "Flower", {Escort, 1, 0, 1, 1, 0, 0, "4 inch", 0, 16}, 940, 62, 2750, 85, 240, 0},
-        {"GB", "Ark Royal", {Carrier, 8, 1, 1, 1, 0, 6, "4 inch, two on a mounting", 114, 31}, 22000, 244, 102000, 1580, 1190, 0},
+        {"GB", "Ark Royal", {Carrier, 8, 1, 1, 1, 0, 6, "4 inch, in pairs", 114, 31}, 22000, 244, 102000, 1580, 1190, 0},
     };
     for (auto& b : built) {
         const Vessel v = vessel(d, b.nation, b.s);

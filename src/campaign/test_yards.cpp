@@ -31,6 +31,7 @@ int main(int, char** argv) {
         int late = 0, all = 0, worst = 0;
         for (size_t i = 0; i < d.keels.size(); ++i) if (const auto& l = c.drafting->laid[size_t(d.keels[i].row)]; l.done < arsenal::kNever) { ++all; const int off = f[i].done - l.done; if (off > 45) { ++late, worst = std::max(worst, off); if (late <= 3) printf("    %s: %s, in history %s\n", l.name.c_str(), date(f[i].done).c_str(), date(l.done).c_str()); } }
         printf("%-16s %3d on slips, %3d at the quay, %3d to come; work %lld a day; %d of %d later than in history, at worst %d days\n", c.nations[n].name.c_str(), slip, quay, waits, (long long)c.yardWork(uint8_t(n), 0), late, all, worst);
+        for (size_t y = 0; y < c.drafting->yards.size(); ++y) if (const auto& q = c.drafting->yards[y]; q.nation == c.landId(uint8_t(n)) && q.id != "danzig") check(c.yardHeld(uint8_t(n), int(y)), q.name + " at " + q.town + " is in its country's hands");
         check(slip + quay > 0 && late * 12 <= all, c.nations[n].name + ": history's ships are ready about when they were");
     }
     check(c.save() == before, "to look is not to touch");
@@ -69,6 +70,15 @@ int main(int, char** argv) {
     const auto again = his.yardsAhead(*his.docksOf(de));
     check(again[was.size() + 1].done < 0 && again[0].done <= then[0].done, "and the others get her hands");
     check(his.scrapShip(de, big) && his.sea.ships[size_t(big)].gone(), "and broken up");
+    // Transports and landing craft in rows: they take hands from the ships, and stand there when it was foretold.
+    const int before_ = his.sea.shipping(de);
+    check(his.setRow(de, 1, 2, 25) && his.setRow(de, 0, 50, 10), "two transports and fifty landing craft are ordered");
+    std::vector<std::pair<int, int>> rows;
+    const auto rowed = his.yardsAhead(*his.docksOf(de), &rows);
+    printf("transports: %s to %s; landing craft: %s to %s, after %d days of trials\n", date(rows[0].first).c_str(), date(rows[0].second).c_str(), date(rows[1].first).c_str(), date(rows[1].second).c_str(), his.rowTrials(de, 0));
+    int slower = 0;
+    for (size_t i = 0; i + 1 < rowed.size() && i < again.size(); ++i) slower = std::max(slower, rowed[i].done - again[i].done);
+    check(slower > 5 && rows[0].second > his.hour / 24 && rows[1].second > rows[1].first, "the ships wait for them");
     // A file, and on from it.
     Campaign file = c;
     check(file.load(his.save()) && file.hash() == his.hash() && file.docks.size() == 1, "a file keeps the yards");
@@ -80,6 +90,13 @@ int main(int, char** argv) {
     for (int m = 0; m < 14 && his.sea.ships[size_t(ship)].state == navy::State::Building; ++m) on(his, 30);
     const auto& s = his.sea.ships[size_t(ship)];
     printf("%s: %s on %s, squadron %s, fleet %s\n", s.name.c_str(), s.state == navy::State::Ready ? "in service" : "not ready", date(his.hour / 24).c_str(), s.squadron >= 0 ? his.sea.squadrons[size_t(s.squadron)].name.c_str() : "-", s.squadron >= 0 && his.sea.squadrons[size_t(s.squadron)].fleet >= 0 ? his.sea.fleets[size_t(his.sea.squadrons[size_t(s.squadron)].fleet)].name.c_str() : "-");
+    if (his.hour / 24 < rows[0].second + 3) on(his, rows[0].second + 3 - his.hour / 24);
+    const Row* t = his.rowOf(de, 1);
+    check(t && t->built == 2 && !t->left && his.sea.shipping(de) == before_ + 2 * his.drafting->small[1].lift && his.hour / 24 >= rows[0].second, "the transports are there, and carry troops");
+    Campaign craft = his;
+    for (Docks& d : craft.docks) for (Row& r : d.rows) if (!r.kind) r.built = 40;
+    craft.moored(), craft.craftLost(de, 700);
+    check(craft.craftBuilt[de] == 3300 && file.load(craft.save()) && file.craftBuilt[de] == 3300 && file.sea.shipping(de) == craft.sea.shipping(de), "landing craft count, those lost do not, and a file keeps both");
     check(s.state == navy::State::Ready && s.squadron >= 0 && his.sea.squadrons[size_t(s.squadron)].fleet >= 0, "she is finished and sails with a fleet");
     if (!bad) printf("all well\n");
     return bad ? 1 : 0;

@@ -44,7 +44,10 @@ void Ui::seaNow(const app::Game& g) {
     // Where merchant ships went down in the last ten days, as far as the diary of both sides says.
     sunkAt_.clear();
     const auto& all = g.war->events;
-    for (size_t i = all.size(); i-- > 0 && g.war->hour - all[i].hour < 240;) if (const auto& e = all[i]; e.what == campaign::Event::Sea && e.cell >= 0 && g.war->hears(g.nation, e) && e.text.find(" tons ") != std::string::npos) sunkAt_.push_back({{g.war->ground->mapX(e.cell), g.war->ground->mapY(e.cell)}, e.nation == g.nation || g.war->friends(g.nation, e.nation)});
+    std::vector<std::string> flags;                             // "A British ship of ...": of ours, or of a friend's
+    for (size_t n = 1; n < g.war->nations.size(); ++n) if (int(n) == g.nation || g.war->friends(g.nation, uint8_t(n))) flags.push_back("A " + people(g.war->nations[n].name) + " ship");
+    for (size_t i = all.size(); i-- > 0 && g.war->hour - all[i].hour < 240;) if (const auto& e = all[i]; e.what == campaign::Event::Sea && e.cell >= 0 && g.war->hears(g.nation, e) && e.text.find(" tons ") != std::string::npos)
+        sunkAt_.push_back({{g.war->ground->mapX(e.cell), g.war->ground->mapY(e.cell)}, std::any_of(flags.begin(), flags.end(), [&](auto& f) { return e.text.rfind(f, 0) == 0; })});
 }
 Standing Ui::fleetOrder(const app::Game& g, int fleet) const { auto it = standings_.find(fleet); return it != standings_.end() ? it->second : g.war->sea.fleets[size_t(fleet)].order; }
 
@@ -428,7 +431,7 @@ void Ui::drawFleets(Paint& p, app::Game& g) {
             }
         }
         if (under) hint_ = under->name + ": " + under->cargo + (under->tons ? ". " + tons(under->tons) + " a month, " : say(". %d ships a month, ", under->ships)) + (under->share >= 995 ? "all of it arrives" : say("%d %% arrives", under->share / 10)) + (under->why.empty() ? "" : ", " + under->why);
-        for (auto& [at, ours] : sunkAt_) if (const Pixel q = p.at(at); q.ok && q.x > 0 && q.y > 0 && q.x < p.v.w && q.y < p.v.h) p.cross(q.x, q.y, 4 * s, 3.4f * s, kHalo), p.cross(q.x, q.y, 4 * s, 1.7f * s, ours ? kRed : kBlue);
+        for (auto& [at, ours] : sunkAt_) if (const Pixel q = p.at(at); q.ok && q.x > 0 && q.y > 0 && q.x < p.v.w && q.y < p.v.h) p.cross(q.x, q.y, 3.2f * s, 3 * s, kHalo), p.cross(q.x, q.y, 3.2f * s, 1.5f * s, ours ? kRed : kBlue);
     }
     // Convoys: a few dashes in a row, along their course.
     const double t = std::clamp(g.minutes() / 60 - g.war->hour, 0.0, 1.0);

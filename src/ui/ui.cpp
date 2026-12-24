@@ -634,6 +634,7 @@ void Ui::watch(app::Game& g) {
 
 void Ui::update(app::View& v, app::Game& g) {
     photos_.update(v.text);
+    unseen_ = frame_ == seenFrame_ ? unseen_ + 1 : 0, seenFrame_ = frame_;
     if (g.books == 1) g.books = 0, worksOpen(g);
     g.typing = works_.open && works_.drawing && works_.naming;
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);

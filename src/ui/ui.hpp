@@ -150,7 +150,7 @@ private:
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
-    void storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
+    void storyTry(app::Game&), storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
     struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
@@ -158,6 +158,7 @@ private:
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
     void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself
+    void pictured(Paint&, app::Game&, Rect, const std::string& key);           // a print of the photograph that the rows "picture" of this key in pages.tsv ask for; nothing if there is none
     void clipped(Paint&, app::Game&, Rect sheet, const std::string& id);       // a photograph half behind a paper of state, for those that have one
     std::map<std::string, std::string> clips_;                  // [paper]: which
     Photos photos_;
@@ -165,6 +166,7 @@ private:
     std::vector<std::string> shownLately_;                      // photographs
     std::vector<std::pair<std::string, std::pair<int, int>>> told_;      // armies lost and shut in: what, hour, square
     double storyAt_ = 0;
+    int unseen_ = 0, seenFrame_ = 0;                            // steps of the game since the interface was last drawn
     void warTag(Paint&, app::Game&);
     void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division

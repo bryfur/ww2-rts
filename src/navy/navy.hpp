@@ -7,6 +7,7 @@
 // chance is a function of the seed, the hour and who asks. load.cpp prepares a start; layer/ draws.
 #pragma once
 #include "bits.hpp"
+#include "net.hpp"
 #include "water.hpp"
 #include <tuple>
 #include <map>
@@ -146,6 +147,7 @@ struct Port {
     std::vector<Berth> berths;                                  // quays first, then anchorages
     bool station = false;                                       // beyond the map: at is the gate
     int miles = 0;                                              // from there
+    int16_t point = -1;                                         // of Book::net, for a station: where on the earth it really lies
     uint8_t power = 0;                                          // whose it is while the war on land has nothing to say of it: the country that uses it
 };
 struct Battery {                                                // guns on the shore that can hit ships
@@ -346,12 +348,26 @@ struct Book {                                                   // never changes
     std::vector<Yard> yards;
     struct Tide { Point at; double range = 0, high = 0; };       // data/navy/tides.tsv
     std::vector<Tide> tides;
+    Net net;                                                    // the seas beyond this chart: data/navy/oceans.tsv
+    struct Gate { int16_t point; Point at; };                   // where they meet: a point of the net, and the same place on the chart
+    std::vector<Gate> gates;
+    int gate(Point p) const;                                    // the one that lies there, within nine kilometres; -1
     const Tide* tide(Point p) const;                            // of the nearest coast that has one, within 600 km
     struct Craft { uint8_t nation; int day, men; bool calm; int towed; };       // data/navy/craft.tsv: nation 0: whoever has no row
     std::vector<Craft> craft;
     int landing(uint8_t nation, int day, bool* calm = nullptr, bool* towed = nullptr) const;        // men its landing craft hold in one go on that day; calm: they need a smooth sea; towed: it can bring a harbour along
     int64_t built(uint8_t nation, int day) const;               // tons on that day, thousandths
     int sea(Point p) const;                                     // the named stretch a place belongs to, or -1
+};
+
+// ---- Beyond the chart: src/navy/ocean.cpp, docs/oceans.md ---------------------------------------------------------------
+struct Crossing {                                               // a squadron under way there: a way over the net and a clock. When it is there says Squadron::back
+    int32_t squadron = -1, sailed = 0, made = 0;                // the hour it set out on this way; the miles of it that lay behind it then, for whoever turned in the middle of the sea
+    std::vector<int16_t> by;
+};
+struct Ocean {                                                  // what of the seas beyond the chart is saved: part 33 of a war, only if there is anything
+    std::vector<Crossing> crossings;
+    explicit operator bool() const { return !crossings.empty(); }
 };
 
 struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = false; };        // map metres; radians from east; metres a second
@@ -375,6 +391,18 @@ public:
     struct Guest { int32_t squadron, port; };
     std::vector<Guest> guests;                                  // who has come on a visit in the hour that is over, until somebody has heard of it: not saved, for it is heard at once
     std::vector<Landed> landed;                                 // of the hour that is over, until somebody takes them
+    // ---- Beyond the chart: ocean.cpp.
+    Ocean ocean;
+    // From harbour to harbour, one of the two at least a station: which way over the net, by which gate, and how far on the chart. For ships that may not use everything that is narrow, and those without guns keep out of a sea that
+    // the enemy rules, if there is another way. shore null: in peace.
+    struct Course { Net::Way way; Point gate{}; int chart = 0, made = 0; int left() const { return way.miles - made + chart; } int takes(int knots) const { return left() / std::max(1, knots) + way.hours; } explicit operator bool() const { return bool(way); } };
+    Course course(int from, int to, const Shore* s = nullptr, uint8_t nation = 0, int draught = 0, bool unarmed = false) const;
+    struct Abroad { map::ball::Dir at, ahead; int from = -1, to = -1, left = 0, arrives = -1; const Crossing* on = nullptr; };       // from, to: points of the net; left: miles; arrives: the hour; on: null while it lies in harbour
+    bool abroad(int squadron, Abroad& out, double second = 0) const;           // where a squadron beyond the chart is
+    std::string placeAbroad(map::ball::Dir at) const;           // "300 miles south-east of Colombo"
+    template <class A> void visitOcean(A& a);
+    bool soundCrossing(const Crossing& c) const;
+    void clocks();                                              // for a war that was saved before there were ways over the oceans: those under way get one that fits
     int32_t voyage_ = 0;                                        // the last id
     std::vector<Gone> gone;                                     // of the last weeks
     int hour = 0;                                               // the one that is laid out
@@ -509,8 +537,11 @@ private:
     uint64_t seed_ = 1;
     // navy.cpp
     void arrive(const Shore& s, int q);
-    int beyond(int from, int to) const;                         // miles between two stations, or from one to the edge of the map
-    int away(const Squadron& q, int to) const;                  // miles for a squadron beyond the map, wherever it is on its journey
+    std::vector<int16_t> shutOut(const Shore* s, uint8_t nation) const;         // canals and straits of the net that its enemies hold
+    Course onward(int squadron, int to, const Shore& s) const;  // the same for a squadron beyond the chart, wherever it is on its journey
+    Course best(const std::vector<std::pair<Net::Way, int>>& starts, int to, const Shore* s, uint8_t nation, int draught, bool unarmed) const;
+    void cross(int squadron, const Course& c);                  // it sets out, and its clock is set
+    Point gateTo(const Shore& s, const Squadron& q, int station) const;         // by which edge of the chart it goes there
     void sail(const Shore& s, int q);                           // gives it a way to where its task is, if it has none
     bool head(const Shore& s, int q, Point to, int port);       // a new path
     void lay(const Shore& s, int q);                            // its hour, from what is left of the path
@@ -639,6 +670,11 @@ template <class A> void Navy::visitFleets(A& a) {
         if constexpr (A::reading) q.fleet = f;
     }
     a.list(verdicts, [&](Verdict& v) { all(v.squadron, v.hour, v.second, v.away); });
+}
+
+// The part of a saved war that is about the seas beyond the chart.
+template <class A> void Navy::visitOcean(A& a) {
+    a.list(ocean.crossings, [&](Crossing& c) { a.number(c.squadron), a.number(c.sailed), a.number(c.made), a.list(c.by, [&](int16_t& p) { std::string at = p >= 0 ? book->net.points[size_t(p)].name : ""; a.text(at); if constexpr (A::reading) p = int16_t(book->net.find(at)); }); });       // by name: the table may have more rows one day
 }
 
 struct Files { std::string navy, oob, units; };

@@ -1,6 +1,7 @@
 // A start at sea out of the text files: what each of them holds stands at its head.
 #include "calendar.hpp"
 #include "kin.hpp"
+#include "kinds.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include "navy.hpp"
@@ -15,28 +16,6 @@ namespace {
 using Row = std::vector<std::string>;
 Point at(double lon, double lat) { double x, y; map::project(0, lon, lat, x, y); return {int32_t(std::lround(x)), int32_t(std::lround(y))}; }
 std::vector<Point> all(const std::string& s) { std::vector<Point> out; for (auto [x, y] : places(s)) out.push_back(at(x, y)); return out; }
-Guns guns(const std::string& s) {                               // "9x283/40900"
-    int n = 0, mm = 0, range = 0;
-    std::sscanf(s.c_str(), "%dx%d/%d", &n, &mm, &range);
-    // The usual reach of a calibre, for those that do not say: a fit through the guns that do.
-    if (!range) range = mm >= 280 ? 24000 : mm >= 200 ? 28000 : mm >= 145 ? 21500 : mm >= 119 ? 16500 : mm >= 99 ? 15000 : mm >= 70 ? 12000 : 7000;
-    return {int16_t(n), int16_t(mm), range};
-}
-Kind kindOf(const std::string& k) {
-    static const std::map<std::string, Kind> names = {{"battleship", Kind::Battleship}, {"battlecruiser", Kind::Battleship}, {"aircraft carrier", Kind::Carrier}, {"escort carrier", Kind::Carrier}, {"seaplane carrier", Kind::Auxiliary},
-        {"heavy cruiser", Kind::Cruiser}, {"light cruiser", Kind::Cruiser}, {"cruiser", Kind::Cruiser}, {"armoured cruiser", Kind::Cruiser}, {"minelaying cruiser", Kind::Minelayer}, {"coastal defence ship", Kind::CoastShip},
-        {"destroyer", Kind::Destroyer}, {"escort destroyer", Kind::Destroyer}, {"torpedo boat", Kind::TorpedoBoat}, {"submarine", Kind::Submarine}, {"motor torpedo boat", Kind::FastBoat}, {"motor gunboat", Kind::FastBoat},
-        {"escort", Kind::Escort}, {"sloop", Kind::Escort}, {"corvette", Kind::Escort}, {"patrol vessel", Kind::Escort}, {"minesweeper", Kind::Minesweeper}, {"motor minesweeper", Kind::Minesweeper}, {"minesweeping trawler", Kind::Minesweeper}, {"minelayer", Kind::Minelayer},
-        {"escort ship", Kind::Escort}, {"submarine chaser", Kind::Escort}, {"anti-submarine trawler", Kind::Escort},
-        {"gunboat", Kind::Gunboat}, {"river monitor", Kind::Gunboat}, {"river gunboat", Kind::Gunboat}, {"monitor", Kind::Gunboat}, {"merchant", Kind::Merchant}};
-    auto it = names.find(k);
-    return it == names.end() ? Kind::Auxiliary : it->second;
-}
-const char* usual(Kind k) {                                     // the row of classes.tsv for a kind
-    static const char* w[] = {"battleship", "aircraft carrier", "light cruiser", "destroyer", "torpedo boat", "submarine", "motor torpedo boat", "escort", "minesweeper", "minelayer", "gunboat", "coastal defence ship", "auxiliary", "merchant"};
-    return w[std::min(int(k), 13)];
-}
-uint32_t mix(const std::string& s) { uint32_t h = 2166136261u; for (unsigned char c : s) h = (h ^ c) * 16777619u; return h; }
 }  // namespace
 
 int Book::basin(Point p) const {
@@ -482,7 +461,23 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             if (b.nation) out.batteries.push_back(b);
         }
     }
+    // The seas beyond this chart. Harbours of the net that ports.tsv does not know are stations as well, behind all others: no number changes, and no ship of the lists above lies there on the first day because of it.
     std::string why;
+    if (!book->net.read(f.navy, why)) notes.push_back("nothing but this chart: " + why);
+    else {
+        for (size_t i = 0; i < book->net.points.size(); ++i) if (book->net.points[i].kind == Net::Gate) book->gates.push_back({int16_t(i), at(book->net.points[i].lon, book->net.points[i].lat)});
+        for (size_t i = 0; i < book->net.points.size(); ++i) {
+            const auto& q = book->net.points[i];
+            if (const int p = book->port(q.name); p >= 0) { if (book->ports[size_t(p)].station) book->ports[size_t(p)].point = int16_t(i); continue; }
+            if (q.kind != Net::Harbour) continue;
+            Port p;
+            p.name = q.name, p.nation = q.power, p.size = q.size, p.station = true, p.point = int16_t(i), p.power = nation(q.power);
+            int best = 1 << 30;                                 // the gate it is nearest to
+            for (auto& g : book->gates) if (const auto w = book->net.way(g.point, int(i)); w && w.miles < best) best = w.miles, p.at = g.at, p.miles = w.miles;
+            book->ports.push_back(std::move(p));
+        }
+        for (auto& p : book->ports) if (p.station && p.point < 0) notes.push_back("oceans.tsv does not have " + p.name);
+    }
     if (auto sky = map::Weather::of(world.folder + "europe.sky", why)) book->weather = sky;
     else notes.push_back("fair weather everywhere at sea: " + why);
     out.book = std::move(book);

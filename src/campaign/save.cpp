@@ -676,6 +676,16 @@ template <class A> void Campaign::visit(A& a) {
             if (!o.from || o.from >= kNations || !o.to || o.to >= kNations || o.pieces < 0 || o.month < 1 || o.price < 0) a.ok = false;
         });
     }
+    // The seas beyond the chart, src/navy/ocean.cpp: only if anybody is under way there. It begins with a 33.
+    bool oceans = sea && sea.ocean;
+    if constexpr (A::reading) oceans = a.ok && a.p != a.end && *a.p == 33, sea.ocean = {};
+    if (oceans) {
+        uint8_t mark = 33, version = 1;
+        all(mark, version);
+        if (version != 1 || !sea) a.ok = false;
+        else sea.visitOcean(a);
+    }
+    if constexpr (A::reading) if (a.ok && sea) sea.clocks();
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

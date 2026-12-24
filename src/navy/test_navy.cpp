@@ -358,7 +358,7 @@ int main() {
                 const bool went = i >= 0 && j >= 0 && g_.orderVoyage(i, shetland).ok;
                 for (int h = 0; h < 400 && g_.sea.voyage(i) && g_.sea.voyage(i)->leg != Voyage::Sailing; ++h) g_.step();
                 const uint8_t him = g_.units[size_t(i)].nation, other = g_.units[size_t(j)].nation;
-                if (peace) for (int n = 0; n < campaign::kNations; ++n) { g_.nations[size_t(n)].foes &= ~(1ull << him); if (n == him) g_.nations[size_t(n)].foes = 0; }
+                if (peace) for (int n = 0; n < kNations; ++n) { g_.nations[size_t(n)].foes.drop(him); if (n == him) g_.nations[size_t(n)].foes = {}; }
                 else g_.units[size_t(j)].cell = g_.units[size_t(j)].target = shetland, g_.units[size_t(j)].next = -1, g_.units[size_t(j)].path.clear();
                 const bool loaded = g_.load(g_.save());         // the index by squares is made anew
                 for (int h = 0; h < 24 * 25 && g_.sea.voyage(i); ++h) g_.step();
@@ -396,12 +396,12 @@ int main() {
             for (; h < 24 * 90 && count() < 3; ++h) f.step();
             check(there == 3, "and all come over in the end: hours", h);
         }
-        const uint64_t us = uk.nations[uk.player].friends | 1ull << uk.player;
+        const Nations us = uk.nations[uk.player].friends | Nations{uk.player};
         // The enemy's escorts are not offered it, and cannot be sent with it.
         {
             int found = 0, wrong = 0;
             for (auto& v : uk.sea.convoys()) if (v.name.find("Southend") != std::string::npos) {
-                ++found, wrong += uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000, uk.nations[foe].friends | 1ull << foe) == v.code;
+                ++found, wrong += uk.sea.convoyNear({int32_t(v.at.x), int32_t(v.at.y)}, 5000, uk.nations[foe].friends | Nations{foe}) == v.code;
                 campaign::Campaign theirs = uk;
                 theirs.player = foe;
                 Task e;

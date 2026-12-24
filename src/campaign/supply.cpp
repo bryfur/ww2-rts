@@ -310,7 +310,7 @@ void Campaign::supplies() {
                 float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(g.south() ? 8 : 30, g.road[size_t(q)]));
                 Land l = Land(g.land[size_t(q)]);
                 km *= l == Land::Mountain ? 2.0f : l == Land::Marsh ? 1.6f : l == Land::Hills ? 1.2f : 1.0f;
-                if (skies_) km *= 200 / float(skies_->soil[size_t(q)].wheels + skies_->soil[size_t(q)].horse);         // lorries and carts, by the ground of today
+                if (skies_) { const Soil& s = skies_->at(q); km *= 200 / float(s.wheels + s.horse); }         // lorries and carts, by the ground of today
                 if (g.great[size_t(c)] >> d & 1 && !bears(c, 5, true)) km += 10;
                 if (!threat_[owner[size_t(q)]].empty() && threat_[owner[size_t(q)]][size_t(q)]) km *= at(q).empty() ? 3.0f : 1.3f;       // under fire, or past enemies
                 km *= 1 + float(harried(q, owner[size_t(q)])) / 200;

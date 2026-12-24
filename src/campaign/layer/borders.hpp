@@ -18,7 +18,7 @@ public:
     void forget();                                              // another war begins or has been loaded
     struct Held {                                               // what the thread needs of the war
         std::vector<uint8_t> owner, law, drawn;                 // drawn: owners already on the map
-        struct Land { std::string name; uint64_t foes, friends; bool fallen; };
+        struct Land { std::string name; Nations foes, friends; bool fallen; };
         std::vector<Land> nations;
         uint8_t player;
         int day;                                                // on which this war's files begin

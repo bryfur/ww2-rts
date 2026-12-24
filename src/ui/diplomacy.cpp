@@ -85,7 +85,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         if (int(i) == who || c.nations[i].name.empty() || (c.nations[i].start <= 0 && !c.keeper(uint8_t(i)))) continue;
         const int o = order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0];
         const peace::Treaty* t = c.truce(uint8_t(i));
-        const bool ours = c.holdOf(uint8_t(i), g.nation) || (t && c.cabinets.power[g.nation] >= 0 && ((t->first | t->second) >> c.cabinets.power[g.nation] & 1));
+        const bool ours = c.holdOf(uint8_t(i), g.nation) || (t && c.cabinets.power[g.nation] >= 0 && ((t->first | t->second).has(c.cabinets.power[g.nation])));
         rows.push_back({ours ? std::min(o, 1) : o, int(i)});    // a land we hold, and one that lives under our armistice: right below the wars
     }
     std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });

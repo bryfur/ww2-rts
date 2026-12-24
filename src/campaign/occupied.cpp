@@ -5,8 +5,8 @@
 #include <cmath>
 
 namespace campaign {
+using states::bit;
 namespace {
-constexpr states::Bits bit(int p) { return p < 0 ? 0 : states::Bits(1) << p; }
 constexpr int kCut = 270, kWhere = 271, kStore = 272;           // which throws are whose: Campaign::unit
 }  // namespace
 
@@ -23,16 +23,16 @@ void Campaign::holds() {
     const Cabinets& k = cabinets;
     const int today = hour / 24, n_ = int(k.nation.size());
     // Of each country the squares, and who has them; towns weigh by their people, the open land the rest.
-    std::vector<int32_t> land(kNations), has(size_t(kNations) * kNations), people(kNations);
-    for (int c : g.landCells) { const uint8_t n = law[size_t(c)]; ++land[n]; if (owner[size_t(c)] != n) ++has[size_t(n) * kNations + owner[size_t(c)]]; }
+    std::vector<int32_t> land(kNations), has(size_t(kFar) * kFar), people(kNations);
+    for (int c : g.landCells) { const uint8_t n = law[size_t(c)]; ++land[n]; if (owner[size_t(c)] != n) ++has[size_t(n) * kFar + owner[size_t(c)]]; }
     for (size_t a = 1; a < affairs.land.size(); ++a) if (affairs.land[a] >= 0) {
         uint8_t n = !holders.empty() && holders[a] != kAsBegun ? holders[a] : uint8_t(0);
         if (!n) for (int c : g.landCells) if (g.area[size_t(c)] == a) { n = law[size_t(c)]; break; }
         people[n] += affairs.data->lands[size_t(affairs.land[a])].people;
     }
     std::vector<peace::Hold> now;
-    for (int p = 0; p < n_; ++p) if (const uint8_t n = k.nation[size_t(p)]; n && land[n]) for (int q = 0; q < n_; ++q) if (const uint8_t o = k.nation[size_t(q)]; o && o != n) {
-        const int held = has[size_t(n) * kNations + o];
+    for (int p = 0; p < n_; ++p) if (const uint8_t n = k.nation[size_t(p)]; n && land[n]) for (int q = 0; q < n_; ++q) if (const uint8_t o = k.nation[size_t(q)]; o && o != n && o < kFar) {
+        const int held = has[size_t(n) * kFar + o];
         if (!held || friends(n, o) || (!splits.empty() && otherHalf(n) == o)) continue;          // the other half of its own country is no foreign army
         const int part = held * 1000 / land[n];
         const peace::Hold* was = holdOf(n, o);
@@ -121,14 +121,14 @@ int Campaign::garrison(uint8_t land, int divisions, uint8_t by) {
     for (size_t i = 0; i < g.cities.size(); ++i) if (law[size_t(g.cities[i].cell)] == land && friends(by, owner[size_t(g.cities[i].cell)]) && !hostileNear(g.cities[i].cell, by)) towns.push_back(int(i));
     std::stable_sort(towns.begin(), towns.end(), [&](int a, int b) { return g.cities[size_t(a)].people > g.cities[size_t(b)].people; });
     if (towns.empty() || divisions <= 0) return 0;
-    const uint64_t foes = nations[by].foes;
+    const Nations foes = nations[by].foes;
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
         const Type& t = types[size_t(u.type)];
         if (u.nation != by || u.gone_() || !u.inField() || u.state != State::Ready || u.train != Rail::None || u.assault >= 0 || u.men < 6000 || t.kind == Type::Fortress || t.kind == Type::Panzer || t.kind == Type::Motor || t.local || (by == player && (u.held || u.post >= 0))) continue;
         if (law[size_t(u.cell)] == land && owner[size_t(u.cell)] != land) continue;             // it is there
         bool line = false;                                      // two days' march from any enemy
-        for (auto& f : units) if (!line && f.cell >= 0 && !f.gone_() && (foes >> f.nation & 1) && !nations[f.nation].fallen) line = g.apart(u.cell, f.cell) <= 9;
+        for (auto& f : units) if (!line && f.cell >= 0 && !f.gone_() && foes.has(f.nation) && !nations[f.nation].fallen) line = g.apart(u.cell, f.cell) <= 9;
         if (!line) who.push_back(int(i));
     }
     std::stable_sort(who.begin(), who.end(), [&](int a, int b) { return units[size_t(a)].experience < units[size_t(b)].experience; });
@@ -181,7 +181,7 @@ uint8_t Campaign::shelter(uint8_t n) const {
     for (size_t o = 1; o < nations.size(); ++o) if (o != n && cabinets.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || cabinets.states.pledged(cabinets.power[o], p, -1) >= 12))
     {
         // The strongest; one that no army of theirs can walk to counts double, one that is being overrun itself nothing if there is another.
-        auto worth = [&](size_t x) { const auto& v = cabinets.states.view(); const auto& me = v.side[cabinets.power[x]]; bool far = true; for (size_t e = 0; e < cabinets.nation.size(); ++e) if (cabinets.nation[e] && enemies(uint8_t(x), cabinets.nation[e]) && !nations[cabinets.nation[e]].fallen) far &= !(v.near[cabinets.power[x]] >> e & 1); return int64_t(nations[x].start) * (far ? 2 : 1) / (me.land >= 50 || me.lost >= 200 ? 100 : 1); };
+        auto worth = [&](size_t x) { const auto& v = cabinets.states.view(); const auto& me = v.side[cabinets.power[x]]; bool far = true; for (size_t e = 0; e < cabinets.nation.size(); ++e) if (cabinets.nation[e] && enemies(uint8_t(x), cabinets.nation[e]) && !nations[cabinets.nation[e]].fallen) far &= !v.near[cabinets.power[x]].has(e); return int64_t(nations[x].start) * (far ? 2 : 1) / (me.land >= 50 || me.lost >= 200 ? 100 : 1); };
         if (!host || worth(o) > worth(host)) host = uint8_t(o);
     }
     return host;
@@ -209,7 +209,7 @@ void Campaign::goAbroad(uint8_t n, bool lawful) {
     e.men = int32_t(std::min<int64_t>(80000, int64_t(nations[n].start) * (lawful ? 6 : 1) / 100));             // as many as in time come after it: of a million Poles some 80,000 were in France by June 1940, half of them from the mines there. Ours
     if (lawful) for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;            // beside a government that has signed the fleet lies where the armistice has it
     affairs.exiles.push_back(e);
-    nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
+    nations[n].friends.add(host), nations[host].friends.add(n);
     say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful && unionOf(n) == host ? "The ministers of " + k.states.the(p) + " go to " + city(host) + ", where one government sits for both countries" : lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
 }
 // Once a day: whose host has fallen moves on, and every quarter those who have come form a division, armed by the host.
@@ -224,7 +224,7 @@ void Campaign::abroad() {
             for (size_t o = 1; o < nations.size(); ++o) if (o != n && k.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (!host || nations[o].start > nations[host].start)) host = uint8_t(o);
             if (!host) { say(Event::Note, n, -1, 2, "Nobody is left who would shelter the government of " + k.states.the(e.power)); affairs.exiles.erase(affairs.exiles.begin() + long(i)); continue; }
             e.host = int8_t(k.power[host]), e.men = e.men * 2 / 3;
-            nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
+            nations[n].friends.add(host), nations[host].friends.add(n);
             say(Event::Note, n, seat(host), 2, "The government of " + k.states.the(e.power) + " moves on to " + city(host)).other = host;
         }
         // Where the calendar of the orders of battle has its divisions abroad, those come by it (changes.cpp); for all others the men are here.

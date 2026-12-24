@@ -7,12 +7,12 @@
 using namespace states;
 
 namespace {
-struct Bytes { std::vector<uint8_t> all; size_t at = 0; bool ok = true, reading = false; void one(void* p, size_t n) { auto* b = static_cast<uint8_t*>(p); if (!reading) all.insert(all.end(), b, b + n); else if (at + n > all.size()) ok = false; else std::copy_n(all.begin() + long(at), n, b), at += n; } template <class T> void number(T& x) { one(&x, sizeof x); } };
+struct Bytes { std::vector<uint8_t> all; size_t at = 0; bool ok = true, reading = false; int powers = 32; void one(void* p, size_t n) { auto* b = static_cast<uint8_t*>(p); if (!reading) all.insert(all.end(), b, b + n); else if (at + n > all.size()) ok = false; else std::copy_n(all.begin() + long(at), n, b), at += n; } template <class T> void number(T& x) { one(&x, sizeof x); } };
 // Who has a border with whom: on the map the campaign says it.
 void borders(Rough& w) {
     static const char* const pairs[] = {"DE FR", "DE PL", "DE CZ", "DE AT", "DE BE", "DE NL", "DE LU", "DE DK", "DE CH", "DE LT", "FR BE", "FR LU", "FR CH", "FR IT", "FR ES", "IT AT", "IT YU", "IT CH", "AT CZ", "AT HU", "AT YU", "AT CH", "CZ PL", "CZ HU", "CZ RO", "PL SU", "PL RO", "PL LT", "PL LV", "SU FI", "SU EE", "SU LV",
         "SU RO", "RO HU", "RO YU", "RO BG", "YU HU", "YU BG", "YU GR", "YU AL", "GR BG", "GR AL", "GR TR", "BG TR", "ES GB", "NO SE", "NO FI", "SE FI", "EE LV", "LV LT", "BE NL", "BE LU", "HU AT"};
-    for (const char* x : pairs) { const int a = w.p(std::string(x, 2).c_str()), b = w.p(std::string(x + 3, 2).c_str()); w.view.near[a] |= Bits(1) << b, w.view.near[b] |= Bits(1) << a; }
+    for (const char* x : pairs) { const int a = w.p(std::string(x, 2).c_str()), b = w.p(std::string(x + 3, 2).c_str()); w.view.near[a] |= bit(b), w.view.near[b] |= bit(a); }
 }
 }  // namespace
 
@@ -99,7 +99,7 @@ int main(int argc, char** argv) {
             m[x + "war over the border lands"] += w.states.crisis(d.question("sudetenland")).fought;
             m[x + "guarantee to Poland"] += w.states.since("guarantee") >= 0;
             m[x + "pact with Moscow"] += w.states.since("pactberlin") >= 0;
-            const Bits west = Bits(1) << d.power("FR") | Bits(1) << d.power("GB");
+            const Bits west = bit(d.power("FR")) | bit(d.power("GB"));
             m[x + "Germany at war with the West by 1941, or was"] += (w.view.side[d.power("DE")].foes & west) || w.view.side[d.power("FR")].beaten || w.view.side[d.power("DE")].beaten;
         }
     });

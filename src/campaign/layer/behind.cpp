@@ -181,7 +181,7 @@ void Behind::minute(int tick, double x, double y, const deploy::Camps& camps) {
         sim::Company& m = b.companies[i];
         const auto* p = who[i];
         if (!p) { m.state = sim::State::Gone, m.moving = m.fired = false, m.path.clear(); continue; }
-        const bool ours = p->nation == player_ || (friends_ >> p->nation & 1) || p->stream->kind == deploy::Stream::Refugees || p->stream->kind == deploy::Stream::Prisoners;
+        const bool ours = p->nation == player_ || friends_.has(p->nation) || p->stream->kind == deploy::Stream::Refugees || p->stream->kind == deploy::Stream::Prisoners;
         m.side = ours ? ours_ : ours_ == sim::Side::Germany ? sim::Side::Poland : sim::Side::Germany, m.seen = 1000;
         m.state = sim::State::Ready, m.updated = tick, m.men = m.start = int16_t(p->kind < 0 ? deploy::folk[p->folk].men : guns_[size_t(p->kind)] ? 40 : layout_->kinds[size_t(p->kind)].men), m.cohesion = 1000, m.fatigue = 0, m.fired = m.aimed = false;
         m.x = int32_t(std::lround((p->at.x - scene_.x) * 10)), m.y = int32_t(std::lround((p->at.y - scene_.y) * 10));

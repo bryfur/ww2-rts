@@ -4,9 +4,7 @@
 #include <algorithm>
 
 namespace campaign {
-namespace {
-constexpr states::Bits bit(int p) { return p < 0 ? 0 : states::Bits(1) << p; }
-}  // namespace
+using states::bit;
 const char* words(Help::Goods g) { static const char* const w[] = {"guns", "aircraft", "volunteers", "goods"}; return w[int(g)]; }
 
 // The way for what one sends the other: days, and how much of it comes through, thousandths. 0 days: there is none.
@@ -66,11 +64,11 @@ std::vector<states::Cause> Campaign::wouldGive(uint8_t from, uint8_t to, Help::G
     for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t n = cabinets.nation[q]; n && n != to && n != from && friends(to, n) && !friends(from, n) && !nations[n].fallen && (nations[to].foes & nations[n].foes) && (beside < 0 || s.alarm(p, int(q)) > s.alarm(p, beside))) beside = int(q);
     if (beside >= 0) add(-s.alarm(p, beside) / 3, (o == s.player ? std::string("We fight") : s.The(o) + " fights") + " beside " + s.us(beside));
     add(cabinets.data->powers[size_t(p)].abroad * 2, The + (me ? " are" : " is") + " readier than most to help others");
-    if (nations[from].foes) { const bool same = nations[from].foes & nations[to].foes; add(same ? -90 : -280, same ? The + (me ? " need" : " needs") + " " + its + " weapons in the same war" : The + (me ? " have" : " has") + " " + its + " own war"); }
+    if (nations[from].foes) { const bool same = bool(nations[from].foes & nations[to].foes); add(same ? -90 : -280, same ? The + (me ? " need" : " needs") + " " + its + " weapons in the same war" : The + (me ? " have" : " has") + " " + its + " own war"); }
     else if (what == Help::Volunteers) add(-60, "Men who go are missing at home");
     for (auto& g : cabinets.data->grounds) if (g.power == p && g.about == p && s.holds(g.needs)) add(-g.size * (price == Help::Sold ? 1 : 3), g.text);
     if (what != Help::Volunteers) add(price == Help::Sold ? 90 : price == Help::Bases ? 130 : 0, price == Help::Sold ? The + (me ? " are" : " is") + " paid for it" : The + (me ? " get" : " gets") + " bases for it");
-    if (foe >= 0 && !(nations[from].foes >> cabinets.nation[size_t(foe)] & 1) && w.side[foe].day30 > 2 * w.side[p].day30 && (w.near[p] & bit(foe))) add(-60, The + (me ? " do" : " does") + " not want to anger " + s.us(foe));
+    if (foe >= 0 && !nations[from].foes.has(cabinets.nation[size_t(foe)]) && w.side[foe].day30 > 2 * w.side[p].day30 && w.near[p].has(foe)) add(-60, The + (me ? " do" : " does") + " not want to anger " + s.us(foe));
     if (s.trusts(p, o) < 0) add(s.trusts(p, o) / 2, The + (me ? " do" : " does") + " not rely on " + him);
     add(-170, "Nobody gives his weapons away gladly");
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return std::abs(a.weight) > std::abs(b.weight); });

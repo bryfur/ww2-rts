@@ -48,7 +48,7 @@ struct Glimpse {
     double x = 0, y = 0;                                        // asked for
     std::vector<uint8_t> owner, flow;                           // [square of the window]
     std::vector<int16_t> haul;
-    struct Side { uint8_t nation; double flight; uint64_t foes, friends; std::vector<uint8_t> threat, harm; };        // threat, harm: [square]
+    struct Side { uint8_t nation; double flight; Nations foes, friends; std::vector<uint8_t> threat, harm; };         // threat, harm: [square]
     std::vector<Side> sides;                                    // those who live or fight here
     struct Troops {
         uint32_t who; int unit; uint8_t nation; campaign::Type type;
@@ -69,8 +69,8 @@ struct Glimpse {
     // The square's place in the window; -1 outside.
     int at(int cell) const { const int i = ground->x(cell) - x0, j = ground->y(cell) - y0; return i < 0 || j < 0 || i >= kW || j >= kW ? -1 : j * kW + i; }
     const Side* side(uint8_t nation) const { for (auto& s : sides) if (s.nation == nation) return &s; return nullptr; }
-    bool enemies(uint8_t a, uint8_t b) const { const Side* s = side(a); return s && (s->foes >> b & 1); }
-    bool friends(uint8_t a, uint8_t b) const { const Side* s = side(a); return a == b || (s && (s->friends >> b & 1)); }
+    bool enemies(uint8_t a, uint8_t b) const { const Side* s = side(a); return s && (s->foes.has(b)); }
+    bool friends(uint8_t a, uint8_t b) const { const Side* s = side(a); return a == b || (s && (s->friends.has(b))); }
 };
 // `known`: how well the player knows of a division, 0 to 1000; null: everybody is looked at.
 Glimpse glimpse(const campaign::Campaign& c, const Losses& losses, double x, double y, const std::function<int(int)>& known = {}, bool all = true, const battlefield::Layout* l = nullptr);        // l: for the barracks of divisions raised later. all: also the enemy's airfields and staffs

@@ -392,7 +392,7 @@ void Ui::warUpdate(app::Game& g) {
         boutsHour(g);
     }
     std::erase_if(g.formations, [&](int k) { return k < kStaff && (c.friends(g.nation, c.units[size_t(k)].nation) ? c.units[size_t(k)].gone_() : !sighted(k)); });
-    if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
+    if (mornings_.empty()) mornings_.push_back({c.hour, c.nations, c.frozen});
     decisions(g), landsHear(g), seaWatch(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
     weeksTell(g), labTell(g);
@@ -403,7 +403,7 @@ void Ui::warUpdate(app::Game& g) {
     storyHour(g);
     // Every hour that has passed.
     for (int h = std::max(warHour_ + 1, c.start); h <= c.hour; ++h) if (h % 24 == morningAt_) {
-        mornings_.push_back({h, c.nations});
+        mornings_.push_back({h, c.nations, c.frozen});
         const bool war = c.war(g.nation);
         if (h == c.hour) dayDone(g, h);
         bool any = war && c.warAge() < 40 * 24;                            // in the quiet months only when there is something to say
@@ -478,7 +478,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
             if (cell < 0) { refusal_ = "There is no land there", refusedAt_ = -1; return true; }
             remember();
             Directive& d = pencil(g, h);
-            d.against = 0, d.from = d.to = -1;                  // another order than the front it held
+            d.against = {}, d.from = d.to = -1;                  // another order than the front it held
             if (enemy) { const double wide = width(g, d); d.stance = Stance::Attack, d.objective = cell, d.axis.clear(), d.line.clear(), bounds(g, h, d, wide); }
             else {
                 const Base b = base(g, h);
@@ -1286,7 +1286,10 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
         p.sign(mid, y, name, 13), p.type(e - 86 * s, y, sure ? thousands(day) : about(day), 12.5f, kInk, Right), p.type(e, y, sure ? thousands(all) : about(all), 12.5f, kInk, Right), y += 7 * s;
     };
     const Nation &a = now.nations[g.nation], &b = before->nations[g.nation];
-    row("Our men", a.dead + a.prisoners - b.dead - b.prisoners, a.dead + a.prisoners, true), row("Our tanks", a.tanksLost - b.tanksLost, a.tanksLost, true);
+    row("Our men", a.dead + a.prisoners - b.dead - b.prisoners, a.dead + a.prisoners, true);
+    auto cold = [&](const Morning& w) { return size_t(g.nation) < w.frozen.size() ? w.frozen[g.nation] : 0; };
+    if (cold(now) > 0) row("of them by frost", cold(now) - cold(*before), cold(now), true);
+    row("Our tanks", a.tanksLost - b.tanksLost, a.tanksLost, true);
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(g.nation, uint8_t(i)) && now.nations[i].dead + now.nations[i].prisoners > 100) {
         const Nation &t = now.nations[i], &u = before->nations[i];
         row(t.name + ", men", t.dead - u.dead, t.dead, false), row(t.name + ", prisoners", t.prisoners - u.prisoners, t.prisoners, false);

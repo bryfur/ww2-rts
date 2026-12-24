@@ -83,7 +83,7 @@ struct Walk {
         const uint8_t gb = named("United Kingdom"), fr = named("France"), de = named("Germany");
         auto war = [&] {                                        // two allies against somebody, whom history knows nothing of
             const uint8_t foe = de;
-            c.nations[gb].friends |= 1ull << fr, c.nations[fr].friends |= 1ull << gb;
+            c.nations[gb].friends.add(fr), c.nations[fr].friends.add(gb);
             for (uint8_t n : {gb, fr}) c.declare(n, foe);
             for (auto& u : c.units) if ((u.nation == gb || u.nation == fr) && !u.gone_() && u.wave < 2 && u.state == State::Mobilising) u.ready = c.hour + 24 * (3 + roll(20));          // called up in time: a test has none
         };
@@ -126,7 +126,7 @@ struct Walk {
                 if (!foes.empty() && at >= 0) for (int k = 0; k < 4; ++k) { Unit& u = c.units[size_t(foes[size_t(roll(int(foes.size())))])]; if (const int q = at + (roll(9) - 4) * g.w + roll(9) - 4; q >= 0 && size_t(q) < g.size() && g.land[size_t(q)] && c.at(q).empty()) u.cell = u.target = q, u.path.clear(), u.next = u.assault = -1, u.post = -1, u.mission = Mission::Hold; }
             }
             if (what >= 33 && what < 36) for (auto& f : c.overseas) if (f.nation != me && f.from >= 0 && f.against) {        // the front they hold is no more: the ally has the land beyond it
-                for (int q : g.landCells) if ((f.against >> c.owner[size_t(q)] & 1) && (g.apart(q, f.from) <= 24 || g.apart(q, f.to) <= 24)) c.owner[size_t(q)] = f.host;
+                for (int q : g.landCells) if (f.against.has(c.owner[size_t(q)]) && (g.apart(q, f.from) <= 24 || g.apart(q, f.to) <= 24)) c.owner[size_t(q)] = f.host;
                 ++gone_;
             }
             if (what == 36) for (auto& f : c.overseas) if (f.nation == me) for (int32_t i : f.bound) if (const int q = named("Malta") ? c.seat(named("Malta")) : -1; q >= 0 && c.orderVoyage(i, q).ok) { if (mine_.count(i)) --told; break; }         // one of them is wanted elsewhere

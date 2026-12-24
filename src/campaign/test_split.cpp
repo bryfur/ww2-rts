@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
     if (c.splits.empty()) return 1;
     const uint8_t a = id(c, "Spain"), b = c.splits[0].half[1];
     check(a && a == c.splits[0].half[0] && b && c.nations[b].name == "Nationalist Spain" && b != a, "one keeps the name, the other has a number of its own", b);
-    check(c.enemies(a, b) && c.nations[a].foes == (1ull << b) && c.nations[b].foes == (1ull << a), "they are at war with each other and with nobody else");
+    check(c.enemies(a, b) && c.nations[a].foes == Nations{b} && c.nations[b].foes == Nations{a}, "they are at war with each other and with nobody else");
     const Of A = of(c, a), B = of(c, b);
     check(A.squares * 100 > (A.squares + B.squares) * 40 && A.squares * 100 < (A.squares + B.squares) * 62, "per cent of the land with the government", 100.0 * A.squares / (A.squares + B.squares));
     check(A.men > 85000 && A.men < 140000, "men of the government", A.men), check(B.men > 95000 && B.men < 160000, "men of the rising", B.men);

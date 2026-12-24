@@ -44,7 +44,7 @@ void Campaign::setCalm(bool on) {
     if (on) return;
     earth.clear(), forays.clear();
     for (Unit& u : units) u.weary = u.away = u.nose = 0, u.nosed = u.raided = u.foray = -1;
-    for (Hq& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = 0, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
+    for (Hq& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = {}, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
 }
 
 void Campaign::lapse(int h, bool front) {
@@ -198,16 +198,16 @@ void Campaign::calmly() {
             if (Hq& o = hqs[size_t(a)]; o.duty != Duty::Usual || o.wish != Hq::Content || o.week.hour >= 0) lapse(a);
             hqs[size_t(a)].stirred = hour;
         }
-        const uint64_t now = quiet_[q.nation] ? 0 : nations[q.nation].foes;
+        const Nations now = quiet_[q.nation] ? Nations{} : nations[q.nation].foes;
         if (now == q.foes) continue;
-        const uint64_t fresh = now & ~q.foes;
+        const Nations fresh = now & ~q.foes;
         q.foes = now;
         if (!now) { lapse(int(h), true), q.stirred = -1; continue; }
         if (fresh && q.stirred >= 0) {
             bool near = false;
             for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && !near) for (int y = -12; y <= 12 && !near; y += 2) for (int x = -12; x <= 12 && !near; x += 2) {
                 const int qx = ground->x(u.cell) + x, qy = ground->y(u.cell) + y;
-                near = qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h && (fresh >> owner[size_t(qy * ground->w + qx)] & 1);
+                near = qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h && fresh.has(owner[size_t(qy * ground->w + qx)]);
             }
             if (near) lapse(int(h), true), q.stirred = hour;
         }
@@ -318,7 +318,7 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
         if (r.days >= 0 && in >= r.days) continue;
         // An attack on a neutral neighbour is not one on us, though the armies for it may lie opposite.
         bool ours = false;
-        for (int n = 1; n < kNations; ++n) ours |= (d.against >> n & 1) && friends(me, uint8_t(n));
+        for (int n = 1; n < here(); ++n) ours |= d.against.has(n) && friends(me, uint8_t(n));
         r.days = in;
         double far = 1e18;
         for (int y = -14; y <= 14; ++y) for (int x = -14; x <= 14; ++x) {
@@ -326,7 +326,7 @@ Campaign::Signs Campaign::looming(int cell, uint8_t me) const {
             if (qx < 0 || qy < 0 || qx >= g.w || qy >= g.h) continue;
             const int c = qy * g.w + qx;
             const uint8_t o = owner[size_t(c)];
-            if (!g.land[size_t(c)] || !o || !(d.against >> o & 1 || (friends(me, o) && ours))) continue;
+            if (!g.land[size_t(c)] || !o || !(d.against.has(o) || (friends(me, o) && ours))) continue;
             if (const double m = g.metres(c, p); m < far) far = m, r.whom = friends(me, o) ? me : o;
         }
     }
@@ -534,7 +534,7 @@ void Campaign::raid(const Foray& f) {
                 int whom = near.whom;
                 if (unit(i, 257) < 0.25f) {
                     std::vector<int> all{int(me)};
-                    for (auto& d : deployments) if (d.nation == v.nation) for (int n = 1; n < kNations; ++n) if ((d.against >> n & 1) && std::find(all.begin(), all.end(), n) == all.end()) all.push_back(n);
+                    for (auto& d : deployments) if (d.nation == v.nation) for (int n = 1; n < here(); ++n) if (d.against.has(n) && std::find(all.begin(), all.end(), n) == all.end()) all.push_back(n);
                     whom = all[size_t(unit(i, 258) * float(all.size())) % all.size()];
                 }
                 what += "They expect to attack " + (whom == me || !whom ? std::string("here") : nations[size_t(whom)].name) + " " + roughly(int(std::lround(float(near.days) * (0.7f + 0.6f * unit(i, 254))))) + ". ";

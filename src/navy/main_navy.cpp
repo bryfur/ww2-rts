@@ -258,7 +258,7 @@ int main(int argc, char** argv) {
                 if (v && v->leg != leg) leg = v->leg, printf("  hour %3d: %s\n", c.hour - from, leg == Voyage::Loading ? "loading" : leg == Voyage::Sailing ? "sails" : "lands");
                 if (log && v && v->open() && (c.hour - from) % 8 == 0) {       // who could come at it
                     const Merchant at = c.sea.steamer(*v, std::countr_one(v->sunk), c.hour);
-                    printf("  hour %3d: seen %llx, %d h ago, held by %d\n", c.hour - from, (unsigned long long)v->seen, c.hour - v->seenHour, c.owner[size_t(c.units[size_t(i)].cell)]);
+                    printf("  hour %3d: seen %llx, %d h ago, held by %d\n", c.hour - from, (unsigned long long)v->seen.folded(), c.hour - v->seenHour, c.owner[size_t(c.units[size_t(i)].cell)]);
                     for (auto& q : c.sea.squadrons) if (!q.ships.empty() && c.enemies(q.nation, v->what.nation) && (q.kind <= Kind::Destroyer || q.kind == Kind::Submarine)) if (const double d = std::hypot(c.sea.lead(int(&q - c.sea.squadrons.data()), 0).x - at.x, c.sea.lead(int(&q - c.sea.squadrons.data()), 0).y - at.y) / 1852; d < 400)
                         printf("      %4.0f miles %-34s %-12s fit %d, %s, %s (%s), rest %d\n", d, q.name.c_str(), words(q.kind), c.sea.fit(q), q.port >= 0 ? c.sea.book->ports[size_t(q.port)].name.c_str() : "at sea", words(q.task.order), words(Why(q.why)), std::max(0, q.rest - c.hour));
                 }
@@ -314,10 +314,10 @@ int main(int argc, char** argv) {
     for (int run = 0; run < runs; ++run) {
         Navy n = start;
         land.seed = seed + uint64_t(run), land.foes = {}, land.friends = {}, land.fallen = {}, land.hour = kHour + 4;
-        auto war = [&](uint8_t a, uint8_t b) { land.foes[a] |= 1ull << b, land.foes[b] |= 1ull << a; };
-        auto pact = [&](uint8_t a, uint8_t b) { land.friends[a] |= 1ull << b, land.friends[b] |= 1ull << a; };
+        auto war = [&](uint8_t a, uint8_t b) { land.foes[a].add(b), land.foes[b].add(a); };
+        auto pact = [&](uint8_t a, uint8_t b) { land.friends[a].add(b), land.friends[b].add(a); };
         war(land.germany, land.poland), pact(uk, fr);
-        land.pledged[uk] = land.pledged[fr] = 1ull << land.poland;
+        land.pledged[uk] = land.pledged[fr] = Nations{land.poland};
         // The dive bombers of the first days, near the coast: some thirty from Pomerania [air_units.tsv has them; here by hand].
         land.planes = {{1, land.germany, at(16.0, 54.2), 250, 33, 75, true, false}, {2, land.germany, at(18.9, 54.3), 150, 12, 85, true, false}, {3, land.germany, at(19.9, 54.6), 300, 12, 60, false, true}};
         n.begin(land);

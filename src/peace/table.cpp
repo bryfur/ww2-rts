@@ -39,7 +39,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
     int v = 0;
     switch (a.kind) {
     case Article::Give: {
-        const bool ally = a.by >= 0 && (me->word & bit(a.by));
+        const bool ally = a.by >= 0 && (me->word.has(a.by));
         if (a.land < 0) {
             int size = 0;
             for (auto& w : view.wants) if (w.kind == Want::Whole && w.of == a.by && w.by == p) size = w.size * 10;
@@ -76,10 +76,10 @@ int Table::value(int p, const Article& a, std::string* why) const {
         } else if (k->owner >= 0 && ally) v = -40 - own(k->owner, *k) / 4, say(it + have + " promised to stand by " + who(k->owner));
         else {
             const int of = fears(k->owner), to = fears(a.to);
-            const bool beside = k->near & bit(p);
+            const bool beside = k->near.has(p);
             if (to >= 120 && to > of) v = -(to - 80) * weight / (beside ? 200 : 300), say(it + (p == player() ? " do" : " does") + " not want " + who(a.to) + " to have " + l.say);
             else if (other && of >= 120) v = of * weight / 800, say(he(k->owner) + " would be weaker without " + l.say);
-            else if (k->was == a.to && (me->word & bit(a.to))) v = 60, say(he(a.to) + (a.to == player() ? " get " : " gets ") + l.say + " back");
+            else if (k->was == a.to && (me->word.has(a.to))) v = 60, say(he(a.to) + (a.to == player() ? " get " : " gets ") + l.say + " back");
             else if (k->was == a.to && me->votes) v = 20, say(he(a.to) + (a.to == player() ? " get " : " gets ") + l.say + " back");
         }
         break;
@@ -95,7 +95,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
             else say("with " + std::to_string(a.size) + " divisions " + it + " could not defend " + (p == player() ? "ourselves" : "itself"));
             v = borne(v);
         } else if (other) v = std::min(200, fears(a.by) * 30 / 100) * left / 1000, say(of("army", a.by) + ", " + std::to_string(a.size) + " divisions, would be no danger");
-        else if (me->word & bit(a.by)) v = -20, say("a weak " + who(a.by) + " is no help");
+        else if (me->word.has(a.by)) v = -20, say("a weak " + who(a.by) + " is no help");
         break;
     }
     case Article::Empty: {
@@ -105,7 +105,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
         if (self) v = borne(-60), say("no soldiers of " + its + " own in " + l);
         else if (other) {
             for (auto& w : view.wants) if (w.kind == Want::Empty && w.by == p && w.land == a.land) v = w.size * 10;
-            if (!v && (k->near & bit(p))) v = fears(a.by) * 15 / 100;
+            if (!v && (k->near.has(p))) v = fears(a.by) * 15 / 100;
             if (v) say("no soldiers of " + who(a.by) + " in " + l);
         }
         break;
@@ -117,12 +117,12 @@ int Table::value(int p, const Article& a, std::string* why) const {
             else if (other) v = me->votes ? 40 + fears(a.by) / 4 : 20, say("another government will sit in " + in(a.by));
         } else if (a.size == 2) {
             if (self) v = 300, say(its + " government goes home");
-            else if (me->word & bit(a.by)) v = 100, say(of("government", a.by) + " goes home");
+            else if (me->word.has(a.by)) v = 100, say(of("government", a.by) + " goes home");
         } else {
             if (self) v = -300, say(he(a.to) + " would choose " + its + " government");
             else if (a.to == p) v = 60 + fears(a.by) * 3 / 10, say(it + (p == player() ? " choose" : " chooses") + " who governs there");
             else if (fears(a.to) >= 120) v = -(fears(a.to) - 80) / 3, say(it + (p == player() ? " do" : " does") + " not want " + who(a.to) + " to rule in " + in(a.by));
-            else if (me->word & bit(a.by)) v = -100, say(it + have + " given " + who(a.by) + " " + its + " word");
+            else if (me->word.has(a.by)) v = -100, say(it + have + " given " + who(a.by) + " " + its + " word");
         }
         break;
     case Article::Money: {
@@ -154,7 +154,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
         if (self) v = -50, say(it + " would leave " + its + " friends");
         else if (other) {
             v = 40 + fears(a.by) / 10;
-            if (L && me->rival >= 0 && me->busy && (L->word & bit(me->rival))) v += 60, say(he(a.by) + " and " + who(me->rival) + " would be parted"); else say(he(a.by) + " would stand alone");
+            if (L && me->rival >= 0 && me->busy && (L->word.has(me->rival))) v += 60, say(he(a.by) + " and " + who(me->rival) + " would be parted"); else say(he(a.by) + " would stand alone");
         }
         break;
     case Article::Captives: {
@@ -176,7 +176,7 @@ std::vector<Cause> Table::weigh(int p, const Draft& d) const {
     if (!me) return l;
     for (auto& a : d) { std::string t; if (const int v = value(p, a, &t); v && !t.empty()) l.push_back({v, std::move(t), false}); }
     // Whom it has promised to help and who is left where he was; and two who are to have the same land by the wish of one of them: that shows in what is missing, needs().
-    for (auto& q : view.parties) if (q.power != p && q.side == me->side && (q.fallen || q.exile) && (me->word & bit(q.power)) && !view.armistice) {
+    for (auto& q : view.parties) if (q.power != p && q.side == me->side && (q.fallen || q.exile) && (me->word.has(q.power)) && !view.armistice) {
         bool named = false;
         for (auto& a : d) named |= a.kind == Article::Give && a.land < 0 && a.by == q.power;
         bool held = false;
@@ -198,10 +198,10 @@ std::vector<Article> Table::wants(int p) const {
         for (auto& k : view.pieces) {
             const Party* o = party(k.owner);
             if (k.was >= 0 && k.holder != k.was && std::find(free.begin(), free.end(), k.was) == free.end())
-                if (const Party* q = party(k.was); (q && (q->exile || (q->fallen && me->side == side(chair))) && q->side == me->side) || (!q && me->votes && (view.gone & bit(k.was)))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
+                if (const Party* q = party(k.was); (q && (q->exile || (q->fallen && me->side == side(chair))) && q->side == me->side) || (!q && me->votes && view.gone.has(k.was))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
             if (k.owner != p && (!o || o->side == me->side)) continue;          // whose land it is by right has to sit here: nobody signs away what is a third's
             if (k.was == p && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
-            else if (k.was >= 0 && k.was != k.owner && !(view.gone & bit(k.was)) && o && o->side != me->side) add({Article::Give, k.owner, k.was, k.land});
+            else if (k.was >= 0 && k.was != k.owner && !view.gone.has(k.was) && o && o->side != me->side) add({Article::Give, k.owner, k.was, k.land});
             for (auto& w : view.wants) if (w.by == p && w.kind == Want::Some && w.land == k.land && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
             for (auto& w : view.wants) if (w.by == p && w.kind == Want::Empty && w.land == k.land && k.owner >= 0) add({Article::Empty, k.owner, -1, k.land});
         }
@@ -293,7 +293,7 @@ std::vector<int> Table::unsaid(const Draft& d) const {
     if (view.armistice) return l;
     for (auto& k : view.pieces) if (k.was >= 0 && k.holder >= 0 && k.was != k.holder && side(k.holder) >= 0 && side(k.holder) != side(chair) && std::find(l.begin(), l.end(), k.was) == l.end()) {
         const Party* q = party(k.was);
-        if (!(view.gone & bit(k.was)) && !(q && (q->fallen || q->exile))) continue;
+        if (!view.gone.has(k.was) && !(q && (q->fallen || q->exile))) continue;
         if (goes(k, d) != k.was && std::none_of(d.begin(), d.end(), [&](auto& a) { return a.kind == Article::Give && (a.land == k.land || (a.land < 0 && a.by == k.was)); })) l.push_back(k.was);
     }
     return l;
@@ -379,7 +379,7 @@ bool Table::must(int p) const {
     if (const Party* q = party(p); q && q->with >= 0) return false;
     const Party* c = party(chair);
     int best = -1, size = -1;
-    for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !(away & bit(q.power))) if (const int s = q.before; s > size) size = s, best = q.power;        // the greatest as the war began: his small friends do not hold him up
+    for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !away.has(q.power)) if (const int s = q.before; s > size) size = s, best = q.power;        // the greatest as the war began: his small friends do not hold him up
     return p == best;
 }
 
@@ -390,7 +390,7 @@ Draft Table::first(int p) const {
     // What each on his side would write, by what it brings them for each point it costs the other side; his own wishes count three times.
     struct Line { Article a; int gain, cost, at; };
     std::vector<Line> l;
-    for (auto& q : view.parties) if (q.side == me->side && !(away & bit(q.power))) for (auto& a : wants(q.power)) {
+    for (auto& q : view.parties) if (q.side == me->side && !away.has(q.power)) for (auto& a : wants(q.power)) {
         if (std::any_of(l.begin(), l.end(), [&](auto& x) { return x.a == a; })) continue;
         int gain = 0, cost = 0;
         for (auto& o : view.parties) { const int v = value(o.power, a); if (o.side == me->side) gain += o.power == p ? v * 3 : v; else cost -= v; }
@@ -423,7 +423,7 @@ Draft Table::first(int p) const {
 }
 
 void Table::open(const Data& d, const states::States& w, View v, int chair_) {
-    data = &d, words = &w, view = std::move(v), chair = int8_t(chair_), last = -1, round = 0, away = 0, state = Open;
+    data = &d, words = &w, view = std::move(v), chair = int8_t(chair_), last = -1, round = 0, away = {}, state = Open;
     draft.clear(), notes.clear(), answers.clear(), refused.clear();
     for (auto& p : view.parties) { Answer a; a.power = p.power, answers.push_back(a); }
 }
@@ -432,7 +432,7 @@ bool Table::lay(int by, const Draft& d) {
     ++round, last = int8_t(by), draft = d;
     bool all = true;
     for (auto& a : answers) {
-        if (away & bit(a.power)) continue;
+        if (away.has(a.power)) continue;
         a = reply(a.power, d);
         if (a.power == by) a.says = Answer::Signs, a.wish.clear();
         else notes.push_back({a.power, round, a.says == Answer::Signs ? "" : a.wish});
@@ -441,7 +441,7 @@ bool Table::lay(int by, const Draft& d) {
     return all;
 }
 void Table::leave(int p) {
-    if (away & bit(p)) return;
+    if (away.has(p)) return;
     const bool needed = must(p);
     away |= bit(p);
     for (auto& a : answers) if (a.power == p) a = {}, a.power = int8_t(p), a.says = Answer::Refuses;
@@ -477,7 +477,7 @@ void Table::settle() {
     for (int k = 0; k <= kRounds; ++k) {
         if (!step(now)) break;
         all = now;
-        if (all && std::none_of(answers.begin(), answers.end(), [&](auto& a) { return a.says == Answer::Asks && !(away & bit(a.power)); })) break;
+        if (all && std::none_of(answers.begin(), answers.end(), [&](auto& a) { return a.says == Answer::Asks && !away.has(a.power); })) break;
     }
     if (!all && round) { all = true; for (auto& a : answers) if (must(a.power)) all &= a.says == Answer::Signs; }
     if (all) for (auto& a : answers) if (a.says == Answer::Asks || a.says == Answer::Refuses) away |= bit(a.power);

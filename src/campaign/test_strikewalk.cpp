@@ -26,7 +26,7 @@ struct Walk {
         std::string last;
         for (auto& t : did) last += (last.empty() ? "" : "; ") + t;
         const Hq& q = c.hqs[size_t(std::max(0, h))];
-        tell("FAIL  %s, hour %d of the day: %s%s\n      %s: phase %d, ended %d, runs %d, stance %d, against %d, begins %d, began %d, order in %d, wants %d, waits %d\n      last orders: %s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, what, who.c_str(), h < 0 ? "-" : q.name.c_str(), q.phase, q.ended, q.runs, int(q.running.stance), q.running.against != 0, q.running.begins < 0 ? -1 : q.running.begins - c.hour, q.began < 0 ? -1 : c.hour - q.began, q.orderIn, int(q.wants), c.waits, last.c_str());
+        tell("FAIL  %s, hour %d of the day: %s%s\n      %s: phase %d, ended %d, runs %d, stance %d, against %d, begins %d, began %d, order in %d, wants %d, waits %d\n      last orders: %s\n", dateOf(c.hour / 24).c_str(), c.hour % 24, what, who.c_str(), h < 0 ? "-" : q.name.c_str(), q.phase, q.ended, q.runs, int(q.running.stance), bool(q.running.against), q.running.begins < 0 ? -1 : q.running.begins - c.hour, q.began < 0 ? -1 : c.hour - q.began, q.orderIn, int(q.wants), c.waits, last.c_str());
     }
     static bool above(const Campaign& c, const Unit& u, int h) { for (int k = u.hq, n = 0; k >= 0 && n < 8; k = c.hqs[size_t(k)].parent, ++n) if (k == h) return true; return false; }
 

@@ -59,7 +59,7 @@ std::vector<int64_t> Campaign::soon30() const {                 // men there thi
 
 void Campaign::reckon() {
     std::vector<uint8_t> by_;
-    for (int n = 1; n < kNations; ++n) if (pictures(uint8_t(n))) by_.push_back(uint8_t(n));
+    for (int n = 1; n < here(); ++n) if (pictures(uint8_t(n))) by_.push_back(uint8_t(n));
     if (estimates.size() != kNations) estimates.assign(kNations, {}), openBooks();
     if (known.size() != kNations) known.resize(kNations);
     haunt();
@@ -68,7 +68,7 @@ void Campaign::reckon() {
         if (known[n].size() != units.size()) known[n].resize(units.size());
         auto& mine = estimates[n];
         if (mine.size() != kNations) mine.assign(kNations, {});
-        for (int k = 1; k < kNations; ++k) if (const auto o = uint8_t(k); o != n && !nations[o].name.empty()) {
+        for (int k = 1; k < here(); ++k) if (const auto o = uint8_t(k); o != n && !nations[o].name.empty()) {
             Estimate& e = mine[o];
             if (e.hour >= 0 && (enemies(n, o) ? hour < e.hour + kFights : hour < e.hour + kMonth / 2 || (hour / 24 + n * 7 + o) % 30)) continue;       // each on its own day of the month
             if (all.empty()) all = counted();
@@ -103,7 +103,7 @@ std::vector<Estimate> Campaign::counted() const {
     }
     for (size_t i = 0; i < later.size(); ++i) if (const Unit& u = later[i]; (i >= joined.size() || !joined[i]) && u.ready <= hour + 150 * 24 && types[size_t(u.type)].kind != Type::Fortress) coming[u.nation] += potential(u);
     const auto men = soon30();
-    for (size_t o = 1; o < kNations; ++o) {
+    for (size_t o = 1; o < size_t(here()); ++o) {
         Estimate& e = all[o];
         e.whole = int32_t(std::lround(10 * whole[o])), e.strength = int32_t(std::lround(10 * strength[o])), e.soon = int32_t(std::lround(10 * soon[o])), e.later = int32_t(std::lround(10 * later_[o])), e.coming = int32_t(std::lround(10 * coming[o]));
         e.men30 = nations[o].name.empty() ? 0 : int32_t((men[o] + listed(uint8_t(o), 30)) * 10 / 15000);        // states.cpp, view()
@@ -116,34 +116,34 @@ Estimate Campaign::force_(uint8_t n, uint8_t o) const { const Estimate& e = reck
 void Campaign::haunt() {
     const Ground& g = *ground;
     if (haunts.size() != kNations) haunts.assign(kNations, {});
-    std::vector<std::vector<int32_t>> edge(size_t(kNations) * kNations);         // [a * 64 + b]: squares of a beside b
+    std::vector<std::vector<int32_t>> edge(size_t(kFar) * kFar);                 // [a * 64 + b]: squares of a beside b
     std::vector<uint8_t> has(kNations);
     for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) {
         has[a] = 1;
-        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kNations + b].push_back(c), edge[size_t(b) * kNations + a].push_back(c + 1);
-        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kNations + b].push_back(c), edge[size_t(b) * kNations + a].push_back(c + g.w);
+        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + 1);
+        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + g.w);
     }
     // How strong everybody takes a country to be: the men it had when the war began, or has.
     auto weight = [&](int b) { return double(std::max(nations[size_t(b)].start, 20000)); };
-    for (int a = 1; a < kNations; ++a) {
+    for (int a = 1; a < kFar; ++a) {                            // of those who hold land
         haunts[size_t(a)].clear();
         if (nations[size_t(a)].name.empty() || nations[size_t(a)].fallen) continue;
         std::vector<std::pair<double, int>> sides;              // how much, and beside whom
         double sum = 0;
         bool front = false;
-        for (int b = 1; b < kNations; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kNations + size_t(b)].empty()) {
+        for (int b = 1; b < kFar; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kFar + size_t(b)].empty()) {
             double w = 0;
             if (enemies(uint8_t(a), uint8_t(b))) w = nations[size_t(b)].fallen ? 0.02 * weight(b) : (front = true, weight(b));
             else {
                 w = kWatch * weight(b);
-                for (int e : at_war_) if (enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kNations + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
+                for (int e : at_war_) if (e < kFar && enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kFar + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
             }
             sides.push_back({w, b}), sum += w;
         }
         std::vector<std::pair<double, int32_t>> out;
         const double part = sides.empty() ? 0 : front ? kBehind : war(uint8_t(a)) ? kNeighbours : kPeace;
         for (auto [w, b] : sides) {
-            auto& l = edge[size_t(a) * kNations + size_t(b)];
+            auto& l = edge[size_t(a) * kFar + size_t(b)];
             const int many = std::min<int>(kSamples, int(l.size()));
             for (int i = 0; i < many; ++i) {
                 const int32_t c = l[l.size() * size_t(2 * i + 1) / size_t(2 * many)];
@@ -208,7 +208,7 @@ std::vector<Campaign::Seen> Campaign::believed(uint8_t n, bool works) const {
         out.push_back(s);
     }
     // And what must be somewhere: not where our own look and find nobody.
-    for (int o = 1; o < kNations; ++o) if (const Estimate& e = whole[size_t(o)]; e.whole > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen) {
+    for (int o = 1; o < here(); ++o) if (const Estimate& e = whole[size_t(o)]; e.whole > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen) {
         const double rest = double(e.whole) - placed[size_t(o)];
         if (rest < 0.02 * e.whole || rest < 5) continue;
         std::vector<std::pair<int32_t, double>> places;
@@ -217,7 +217,7 @@ std::vector<Campaign::Seen> Campaign::believed(uint8_t n, bool works) const {
         for (auto& h : size_t(o) < haunts.size() ? haunts[size_t(o)] : std::vector<Haunt>{}) {
             double v = h.weight;
             if (foe) { double looks = 0; for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x) if (const int qx = ground->x(h.cell) + x, qy = ground->y(h.cell) + y; qx >= 0 && qy >= 0 && qx < ground->w && qy < ground->h) for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(n, u.nation) && u.state != State::Mobilising) looks = std::max(looks, calms && still(u) ? double(knows(u, h.cell)) / 1000 : 1.0); v *= 1 - looks; }
-            else if (!rim_.empty() && rim_[size_t(h.cell)] >> n & 1) v *= 0.3;
+            else if (!rim_.empty() && rim_[size_t(h.cell)].has(n)) v *= 0.3;
             for (auto& f : flights) if (f.done >= 0 && (f.by == n || friends(n, f.by)) && ground->apart(f.cell, h.cell) <= 5) v *= std::min(1.0, double(hour - f.done) / kLooked);
             if (v > 0) places.push_back({h.cell, v}), sum += v;
         }
@@ -237,9 +237,9 @@ std::vector<Campaign::Seen> Campaign::believed(uint8_t n, bool works) const {
 // Whose land is within 16 km of a square. At the end of every hour, and for a war read from a file: only what has changed hands is looked at again.
 void Campaign::rims() {
     const Ground& g = *ground;
-    auto look_ = [&](int q) { uint64_t all = 0; for (int y = std::max(0, g.y(q) - 2); y <= std::min(g.h - 1, g.y(q) + 2); ++y) for (int x = std::max(0, g.x(q) - 2); x <= std::min(g.w - 1, g.x(q) + 2); ++x) if (const size_t k = size_t(y * g.w + x); g.land[k] && owner[k]) all |= 1ull << owner[k]; rim_[size_t(q)] = all; };
+    auto look_ = [&](int q) { Holders all; for (int y = std::max(0, g.y(q) - 2); y <= std::min(g.h - 1, g.y(q) + 2); ++y) for (int x = std::max(0, g.x(q) - 2); x <= std::min(g.w - 1, g.x(q) + 2); ++x) if (const size_t k = size_t(y * g.w + x); g.land[k] && owner[k]) all.add(owner[k]); rim_[size_t(q)] = all; };
     if (rim_.size() != g.size() || rimOf_.size() != g.size()) {
-        rim_.assign(g.size(), 0), rimOf_ = owner, wideAt_ = -1;
+        rim_.assign(g.size(), {}), rimOf_ = owner, wideAt_ = -1;
         for (int c : g.landCells) look_(c);
         return;
     }
@@ -252,25 +252,25 @@ void Campaign::rims() {
 void Campaign::watchBorders() {
     const Ground& g = *ground;
     if (hour % 24 != 5) return;
-    uint64_t who = 0;
-    for (int n = 1; n < kNations; ++n) if (pictures(uint8_t(n)) && known[size_t(n)].size() == units.size()) who |= 1ull << n;
+    Nations who;
+    for (int n = 1; n < here(); ++n) if (pictures(uint8_t(n)) && known[size_t(n)].size() == units.size()) who.add(n);
     auto about = [](double v, float chance) { return int16_t(std::min(30000.0, v * (0.75 + 0.5 * double(chance)))); };
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
         const bool field = u.inField();
-        const uint64_t here = field ? rim_[size_t(u.cell)] : 0;
-        for (uint64_t left = who; left; left &= left - 1) {
-            const auto n = uint8_t(std::countr_zero(left));
+        const Holders here = field ? rim_[size_t(u.cell)] : Holders{};
+        for (int o : who) {
+            const auto n = uint8_t(o);
             if (friends(n, u.nation) || enemies(n, u.nation)) continue;          // whom it fights it watches otherwise: look()
             Report& r = known[n][i];
             const bool lie = r.flags & Report::Lie;
-            if (here >> n & 1) {
+            if (here.has(n)) {
                 if (unit(int(i), 320, n) >= 0.5f * float(bureau(n).craft) / 100) continue;
                 if (lie) unmasked(n, int(i), true);
                 const bool settled = r.cell == u.cell && (r.flags & Report::Peace);
                 r = {u.cell, hour, about(double(power(u, false)) * 10, unit(int(i), 321, n)), about(double(u.men) / 100, unit(int(i), 322, n)), int8_t(u.next >= 0 ? g.direction(u.cell, u.next) : -1),
                      uint8_t((r.flags & Report::Named) | Report::Kind | (settled ? Report::Peace : 0) | (unit(int(i), 323, n) < 0.2f ? Report::Named : 0))};
-            } else if (r.cell >= 0 && rim_[size_t(r.cell)] >> n & 1 && (!field || u.cell != r.cell)) {         // looked, and it was not there
+            } else if (r.cell >= 0 && rim_[size_t(r.cell)].has(n) && (!field || u.cell != r.cell)) {         // looked, and it was not there
                 if (unit(int(i), 324, n) < 0.4f) { if (lie) unmasked(n, int(i), true); r = {}; }
             } else if (!war(u.nation) && std::none_of(envoys.begin(), envoys.end(), [&](auto& q) { return q.by == n && q.of == u.nation && q.gone >= 0; })) {
                 const float open = float(bureau(n).craft) / float(std::max<int>(20, bureau(u.nation).guard));

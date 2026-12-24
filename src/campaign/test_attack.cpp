@@ -73,7 +73,7 @@ int main(int, char** argv) {
         t.hour = (c.hour / 24 + 30) * 24, t.nation = by, t.against = him, t.what = Turn::Enter, t.text = "Attacks", t.choice = 1;        // decided, also where the player would be asked
         c.timeline.push_back(t);
         for (int h = 0; h < 30 * 24; ++h) c.step();
-        const Assembly ready = c.assembly(1ull << him, c.hour + 24, by);
+        const Assembly ready = c.assembly(Nations{him}, c.hour + 24, by);
         for (int h = 0; h < 24 && !c.enemies(by, him); ++h) c.step();
         for (int h = 0; h < 10 * 24; ++h) c.step();
         int over = 0;

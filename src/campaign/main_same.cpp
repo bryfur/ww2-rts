@@ -44,7 +44,8 @@ uint64_t of(const Campaign& c) {
         for (auto& p : u.been) s.all(p.kind, p.facing, p.slot, p.slots, p.hour - z, p.cell, p.next, p.gone);
         for (auto& p : u.stood) s.all(p.number, p.x, p.y, p.men);
     }
-    for (auto& n : c.nations) s.all(n.foes, n.friends, n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.scattered, n.start, n.rearLeft, n.fallen, n.warSince < 0 ? -1 : n.warSince - z);
+    // Of the countries beyond the chart only those with whom something is: so the sum is that of a program that had none.
+    for (size_t i = 0; i < c.nations.size(); ++i) if (const Nation& n = c.nations[i]; i < size_t(kFar) || n.foes || n.friends) s.all(n.foes.folded(), n.friends.folded(), n.dead, n.prisoners, n.interned, n.tanksLost, n.planesLost, n.scattered, n.start, n.rearLeft, n.fallen, n.warSince < 0 ? -1 : n.warSince - z);
     for (auto& h : c.hqs) { s.all(h.stance, h.leg, h.plan, h.objective, h.score, h.held, h.orderIn, std::max(0, h.until - c.hour), h.options.size()); for (auto& o : h.options) s.text(o.name), s.all(o.objective, o.score, o.chance, o.days); }
     for (auto& u : c.units) s.all(u.wave, u.dismissed ? u.dismissed - z : 0, u.camp, u.peace);
     for (auto& w : c.wings) s.all(w.planes, w.air, w.ready, w.cell, w.zone, w.sortie, w.quality);
@@ -53,7 +54,7 @@ uint64_t of(const Campaign& c) {
     for (auto x : c.holders) s.put(x);
     for (auto& h : c.handovers) s.all(h.hour - z, h.area, h.from, h.to, h.army);
     for (auto& g : c.guests) s.all(g.until - z, g.a, g.b);
-    for (auto& d : c.deployments) { s.all(d.hour < 0 ? -1 : d.hour - z, d.nation, d.against); for (auto x : d.hqs) s.put(x); for (auto x : d.place) s.put(x); }
+    for (auto& d : c.deployments) { s.all(d.hour < 0 ? -1 : d.hour - z, d.nation, d.against.folded()); for (auto x : d.hqs) s.put(x); for (auto x : d.place) s.put(x); }
     for (auto& k : c.claims) s.all(k.cell, k.nation, k.hours);
     for (auto x : c.changed) s.put(x);
     for (auto x : c.joined) s.put(x);

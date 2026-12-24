@@ -58,8 +58,8 @@ void Ui::take(app::Game& g, const app::Opening& o) {
 }
 void Ui::save(app::Game& g, savefile::File& f) {
     std::ostringstream o;
-    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland -1 -1 " << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes << ' ' << account_.paper << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
-    if (const Account::Closed& a = account_.closed; a.end && (accountDue_ || (end_ && over_all_))) o << "\nclosed " << a.end << ' ' << a.from << ' ' << a.until << ' ' << a.foes << ' ' << a.lost.dead << ' ' << a.lost.prisoners << ' ' << a.lost.tanks << ' ' << a.lost.planes;
+    o << "camera " << lookX_ << ' ' << lookY_ << ' ' << lookDist_ << "\nmorning " << morningAt_ << "\npoland -1 -1 " << endShown_ << "\naccount " << account_.open << ' ' << account_.end << ' ' << account_.foes.text() << ' ' << account_.paper.text() << ' ' << account_.from << ' ' << account_.until << ' ' << account_.before.dead << ' ' << account_.before.prisoners << ' ' << account_.before.tanks << ' ' << account_.before.planes << ' ' << (accountDue_ || (end_ && over_all_));
+    if (const Account::Closed& a = account_.closed; a.end && (accountDue_ || (end_ && over_all_))) o << "\nclosed " << a.end << ' ' << a.from << ' ' << a.until << ' ' << a.foes.text() << ' ' << a.lost.dead << ' ' << a.lost.prisoners << ' ' << a.lost.tanks << ' ' << a.lost.planes;
     o << "\n";
     savePencils(o);
     o << "decided";
@@ -370,8 +370,8 @@ app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
     for (auto& k : c.sightings(g.nation)) theirs += is(k.nation);
     q.title = "Attack on " + victim;
     // An army that was taken to that border by rail holds there until the morning of the attack.
-    uint64_t whom = 0;
-    for (int i : turns) whom |= 1ull << c.timeline[size_t(i)].against;
+    Nations whom;
+    for (int i : turns) whom.add(c.timeline[size_t(i)].against);
     const Assembly a = c.assembly(whom, t.hour, g.nation);
     if (a.there > ours * 2 || (!ours && a.riding)) {
         q.text = say("%d divisions stand behind the border", a.there);
@@ -410,10 +410,10 @@ static bool planned(const Turn& t, uint8_t nation, uint8_t against) { return !t.
 app::Paper Ui::westPaper(app::Game& g) {
     const Campaign& c = *g.war;
     if (westFrom_ < 0) westFrom_ = c.hour;
-    uint64_t whom = 0;
+    Nations whom;
     const calendar::Date now_ = calendar::dateOf(c.hour / 24);
     int spring = calendar::dayOf(now_.year + (now_.month >= 5), 5, 10) * 24 + 5;        // when the ground is dry, if nobody has set a day
-    for (uint8_t n : westward(c, g.nation)) { whom |= 1ull << n; for (auto& t : c.timeline) if (planned(t, g.nation, n)) spring = t.hour; }
+    for (uint8_t n : westward(c, g.nation)) { whom.add(n); for (auto& t : c.timeline) if (planned(t, g.nation, n)) spring = t.hour; }
     if (westAt_ != c.hour / 24) {                               // once a day: when half of it, and nearly all of it, can stand there
         westAt_ = c.hour / 24;
         const Assembly now = c.assembly(whom, c.hour, g.nation);
@@ -471,12 +471,12 @@ void Ui::decisions(app::Game& g) {
             decided_.push_back(kWestDecided);
             if (a.answer > 0) {
                 const int32_t when = west_[a.answer == 2 || west_[0] == west_[1]];
-                uint64_t whom = 0;
+                Nations whom;
                 for (uint8_t n : westward(c, g.nation)) {
                     bool there = false;
                     for (auto& t : c.timeline) if (planned(t, g.nation, n)) t.hour = when, there = true;
                     if (!there) c.propose(g.nation, n, when / 24, "Attacks France through Belgium, the Netherlands and Luxembourg");
-                    whom |= 1ull << n;
+                    whom.add(n);
                 }
                 if (whom) c.assemble(whom, when, g.nation);
                 g.report("paper west: " + dateOf(when / 24));

@@ -78,7 +78,7 @@ void Ui::skyTicket(Paint& p, app::Game& g) {
 void Ui::groundKey(Paint& p, app::Game& g) {
     if (!papers_ || !aloft_ || !g.groundShown || modal()) return;
     static const char* const w[] = {"Firm", "Soft", "Mud", "Frozen", "Snow"};
-    const float s = p.s, one = 56 * s, x1 = p.v.w - 240 * s, x0 = x1 - 5 * one - 8 * s, y1 = p.v.h - (kHud + 12) * s, y0 = y1 - 24 * s;
+    const float s = p.s, one = 56 * s, x1 = p.v.w - 356 * s, x0 = x1 - 5 * one - 8 * s, y1 = p.v.h - (kHud + 12) * s, y0 = y1 - 24 * s;
     p.t.paper(x0, y0, x1, y1, kPaper, 5 * s, s, 48);
     hots_.push_back({{x0, y0, x1, y1}, {}, {}, "ground:key"});
     for (int k = 0; k < 5; ++k) {
@@ -119,7 +119,10 @@ Ui::GroundWords Ui::groundWords(const app::Game& g, const std::vector<int>& who,
     out.bad = pace < 60;
     // A river or a lake that carries is worth a word: nobody needs a bridge.
     if (c.soil(at).ice >= 10) text += c.bears(at, 12, false) ? "; the ice carries tanks" : c.bears(at, 5, false) ? "; the ice carries lorries" : "; the ice carries men and carts";
-    if (pace >= 90 && out.more.empty() && c.soil(at).ice < 10) return {};       // nothing to say
+    // Men who are not dressed for the nights there: that costs more than the enemy does.
+    const int night = c.soil(at).night, coat = c.kit(g.nation).coat;
+    if (night < coat) text += say("; at %d\u00b0 by night many will suffer frostbite", night), out.bad |= night < coat - 5;
+    if (pace >= 90 && out.more.empty() && c.soil(at).ice < 10 && night >= coat) return {};       // nothing to say
     out.text = text;
     return out;
 }

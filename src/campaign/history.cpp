@@ -32,32 +32,33 @@ constexpr int kLeave = 10 * 24;                                 // hours Germany
 // as history had it.
 void Campaign::bind() {
     if (bound.empty()) return;
-    uint64_t there = 0;                                         // who holds land in the south, by himself or by one that is bound to him
-    for (int c : ground->landCells) if (ground->desert[size_t(c)]) there |= 1ull << owner[size_t(c)];
-    for (size_t n = 1; n < bound.size(); ++n) if (bound[n] & there) there |= 1ull << n;
-    const uint64_t all = kept();
+    Nations there;                                              // who holds land in the south, by himself or by one that is bound to him
+    for (int c : ground->landCells) if (ground->desert[size_t(c)]) there.add(owner[size_t(c)]);
+    for (int n = 1; n < kFar && size_t(n) < bound.size(); ++n) if (bound[size_t(n)] & there) there.add(n);
+    const Nations all = kept();
     std::vector<std::pair<uint8_t, uint8_t>> over;              // land, and with whom its power fights no more
-    for (size_t n = 1; n < bound.size(); ++n) for (size_t k = 1; bound[n] && !nations[n].fallen && k < bound.size(); ++k) if (bound[n] >> k & 1) {
+    for (size_t n = 1; n < bound.size(); ++n) if (bound[n] && !nations[n].fallen) for (int k_ : bound[n]) {
+        const auto k = size_t(k_);
         Nation &power = nations[n], &land = nations[k];
-        uint64_t foes = 0;
-        for (size_t o = 1; o < bound.size(); ++o) if (power.foes >> o & 1 && !(all >> o & 1) && !(land.friends >> o & 1)) {
+        Nations foes;
+        for (size_t o = 1; o < size_t(here()); ++o) if (power.foes.has(o) && !all.has(o) && !land.friends.has(o)) {
             // One without land there comes by leave of an ally who has some, and is at war with the same: Germany, once Italy fights.
-            bool near = there >> o & 1;
-            for (size_t a = 1; a < bound.size() && !near; ++a) near = nations[o].friends >> a & 1 && there >> a & 1 && power.foes >> a & 1;
+            bool near = there.has(o);
+            for (size_t a = 1; a < size_t(here()) && !near; ++a) near = nations[o].friends.has(a) && there.has(a) && power.foes.has(a);
             if (near) foes |= wards(uint8_t(o));
         }
-        foes &= ~(land.friends | 1ull << k);
-        for (size_t o = 1; o < bound.size(); ++o) if (land.foes >> o & 1 && !(foes >> o & 1)) over.push_back({uint8_t(k), uint8_t(o)});
-        for (size_t o = 1; o < bound.size(); ++o) if (foes >> o & 1 && !(land.foes >> o & 1)) {
+        foes &= ~(land.friends | Nations{k});
+        for (size_t o = 1; o < size_t(here()); ++o) if (land.foes.has(o) && !foes.has(o)) over.push_back({uint8_t(k), uint8_t(o)});
+        for (size_t o = 1; o < size_t(here()); ++o) if (foes.has(o) && !land.foes.has(o)) {
             for (Nation* q : {&land, &nations[o]}) if (!q->foes) q->warSince = hour;
             for (size_t q : {k, o}) if (known[q].size() != units.size()) known[q].assign(units.size(), {});
-            land.foes |= 1ull << o, nations[o].foes |= 1ull << k, nations[o].friends &= ~(1ull << k), land.friends &= ~(1ull << o);
+            land.foes.add(o), nations[o].foes.add(k), nations[o].friends.drop(k), land.friends.drop(o);
             stocked(uint8_t(k));
             // Its own army has no part in it: it leaves the frontier to the power's troops and guards the capital and what lies round it.
             const int home_ = seat(uint8_t(k));
             for (Unit& u : units) if (u.nation == k && u.inField()) u.held = true;        // no staff of the war has a say in it
             for (Unit& u : units) if (u.nation == k && u.inField() && u.state == State::Ready && home_ >= 0 && ground->apart(u.cell, home_) > kGuards)
-                if (std::any_of(ground->landCells.begin(), ground->landCells.end(), [&](int c) { return owner[size_t(c)] != k && (wards(uint8_t(o)) >> owner[size_t(c)] & 1) && ground->apart(c, u.cell) <= kNearby; })) send(u, Mission::Withdraw, home_, 6);
+                if (std::any_of(ground->landCells.begin(), ground->landCells.end(), [&](int c) { return owner[size_t(c)] != k && (wards(uint8_t(o)).has(owner[size_t(c)])) && ground->apart(c, u.cell) <= kNearby; })) send(u, Mission::Withdraw, home_, 6);
         }
     }
     for (auto [k, o] : over) peace(k, o);
@@ -67,14 +68,14 @@ bool Campaign::meets(const Turn& t) const {
     if (t.choice) return t.choice > 0;
     if (contains(s, {"player's choice"})) return !playerDecides || t.nation != player;
     std::vector<uint8_t> who;
-    for (int i = 1; i < kNations; ++i) {
+    for (int i = 1; i < here(); ++i) {
         std::string n = low(nations[size_t(i)].name);
         if (n.empty() || s.find(n) == std::string::npos) continue;
         if (s.find("no war with " + n) != std::string::npos) { if (enemies(t.nation, uint8_t(i))) return false; continue; }
         if (i != t.nation) who.push_back(uint8_t(i));
     }
     if (who.empty() || !contains(s, {"at war", "invaded", "attacks", "fighting"})) return true;
-    if (who.size() == 1) return nations[who[0]].foes != 0 && !nations[who[0]].fallen;
+    if (who.size() == 1) return nations[who[0]].foes && !nations[who[0]].fallen;
     for (uint8_t a : who) for (uint8_t b : who) if (enemies(a, b) && !nations[a].fallen && !nations[b].fallen) return true;
     return false;
 }
@@ -90,14 +91,14 @@ void Campaign::happen(size_t index) {
     say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text, contains(low(t.text), {"hidden", "secret", "without announcement"})).other = t.against;
     if (!war_) return;
     Nation& b = nations[t.against];
-    const bool busy = b.foes;                                   // at war with somebody else before this
+    const bool busy = bool(b.foes);                                  // at war with somebody else before this
     for (Nation* n : {&a, &b}) if (!n->foes) {
         n->warSince = hour;
         auto& k = known[size_t(n - nations.data())];
         if (k.size() != units.size()) k.assign(units.size(), {});
     }
-    a.foes |= 1ull << t.against, b.foes |= 1ull << t.nation;
-    a.friends &= ~(1ull << t.against), b.friends &= ~(1ull << t.nation);
+    a.foes.add(t.against), b.foes.add(t.nation);
+    a.friends.drop(t.against), b.friends.drop(t.nation);
     bind();
     // Its files are what it has: whoever has kept none asks its attachés on the last day.
     for (auto [me, it] : {std::pair{t.nation, t.against}, {t.against, t.nation}}) {
@@ -114,10 +115,10 @@ void Campaign::happen(size_t index) {
     if (cabinets) {
         // Whoever had given the victim his word and fights the same enemy is from now on its ally, and may stand on its land.
         for (int n : at_war_) if (n != t.nation && n != t.against) for (auto [him, foe] : {std::pair{t.against, t.nation}, {t.nation, t.against}}) if (enemies(uint8_t(n), foe) && !enemies(uint8_t(n), him) && !friends(uint8_t(n), him))
-            if (const int p = cabinets.power[n], q = cabinets.power[him]; p >= 0 && q >= 0 && cabinets.states.stands(p, q, cabinets.power[foe])) nations[size_t(n)].friends |= 1ull << him, nations[him].friends |= 1ull << n;
+            if (const int p = cabinets.power[n], q = cabinets.power[him]; p >= 0 && q >= 0 && cabinets.states.stands(p, q, cabinets.power[foe])) nations[size_t(n)].friends.add(him), nations[him].friends.add(n);
         // And whoever is attacked without such a word takes the help of those who fight the same enemy already, unless it fears them as well.
         if (t.what == Turn::Enter && !busy) if (const int q = cabinets.power[t.against], by = cabinets.power[t.nation]; q >= 0 && by >= 0 && (t.against == player || cabinets.states.resists(q, by)))
-            for (int n : at_war_) if (n != t.against && enemies(uint8_t(n), t.nation) && !enemies(uint8_t(n), t.against) && !friends(uint8_t(n), t.against) && !nations[size_t(n)].fallen) if (const int p = cabinets.power[n]; p >= 0 && cabinets.states.alarm(q, p) < kFears) nations[size_t(n)].friends |= 1ull << t.against, nations[t.against].friends |= 1ull << n;
+            for (int n : at_war_) if (n != t.against && enemies(uint8_t(n), t.nation) && !enemies(uint8_t(n), t.against) && !friends(uint8_t(n), t.against) && !nations[size_t(n)].fallen) if (const int p = cabinets.power[n]; p >= 0 && cabinets.states.alarm(q, p) < kFears) nations[size_t(n)].friends.add(t.against), nations[t.against].friends.add(n);
         // Its small partners do not count: the others judge the one who leads the attack.
         bool partner = false;
         for (int n : at_war_) partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;

@@ -126,7 +126,7 @@ int main(int argc, char** argv) {
         }
         for (size_t p = 0; p < d->powers.size(); ++p) if (const Side& x = w.view.side[p]; x.foes || x.beaten) {
             printf("%s: %.1f divisions, lost %.1f %%%s%s, at war with", d->powers[p].name.c_str(), x.day30 / 10.0, x.lost / 10.0, x.capital ? "" : ", its capital too", x.beaten ? ", beaten" : "");
-            for (size_t o = 0; o < d->powers.size(); ++o) if (x.foes >> o & 1) printf(" %s", d->powers[o].id.c_str());
+            for (size_t o = 0; o < d->powers.size(); ++o) if (x.foes.has(o)) printf(" %s", d->powers[o].id.c_str());
             puts("");
         }
         puts("Acts that are possible:");

@@ -32,14 +32,14 @@ void Campaign::rifts() {
         // Before it comes its government hears of it: reports without a proof, each once and each on a day of its own.
         if (row >= 0 && cabinets.states.doneOn(row) < 0) for (size_t k = 0; k < r.signs.size(); ++k) if (hour / 24 >= r.signs[k].from && hour / 24 < r.signs[k].from + 60 && unit(int(k), 284) < 0.2f) {
             uint8_t n = 0;
-            for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
+            for (int i = 1; i < kFar; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
             if (!n || std::any_of(events.begin(), events.end(), [&](auto& e) { return e.nation == n && e.text == r.signs[k].text; })) continue;
             say(Event::Secret, n, -1, 2, r.signs[k].text, true);
             break;
         }
         if (row < 0 || cabinets.states.doneOn(row) < start / 24) continue;           // it has not come, or lies behind us
         uint8_t n = 0;
-        for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
+        for (int i = 1; i < kFar; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
         std::string why;
         if (n && split(n, &r, r.text, &why) < 0 && cabinets.states.doneOn(row) == hour / 24) say(Event::Note, n, -1, 1, nations[n].name + " stays one country in this war: " + why);
     }
@@ -329,7 +329,7 @@ void Campaign::crossings(Split& s, int side) {
 }
 // Day by day, the first in the row until all of it is over. A third of it takes the field over there, and the rest follows: then Lift::men counts, below 0, who is still to come.
 void Campaign::flights_() {
-    for (int m = 1; m < kNations; ++m) {
+    for (int m = 1; m < kFar; ++m) {
         const auto n = uint8_t(m);
         int64_t men = 0;
         for (auto& l : lifts) if (units[size_t(l.unit)].nation == n) { men = aloft(n); break; }

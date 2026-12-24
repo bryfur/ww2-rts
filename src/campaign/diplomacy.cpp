@@ -101,7 +101,7 @@ void heldBy(const Campaign& c, const states::States& s, uint8_t n, int p, std::v
         if (e->men >= 1000) t += " Some " + thousands(e->men / 1000 * 1000) + " men have followed it.";
         parts.push_back({"Abroad", {{t}}});
     }
-    if (!c.truce(n)) for (size_t i = c.affairs.treaties.size(); i--;) if (const auto& t = c.affairs.treaties[i]; !t.armistice && ((t.first | t.second) >> p & 1)) {       // the last peace it signed
+    if (!c.truce(n)) for (size_t i = c.affairs.treaties.size(); i--;) if (const auto& t = c.affairs.treaties[i]; !t.armistice && ((t.first | t.second).has(p))) {       // the last peace it signed
         std::vector<Line> l;
         l.push_back({(t.over >= 0 ? "Signed on " + shortDay(t.day) + ", and torn up on " + shortDay(t.over) : t.broke >= 0 ? "Signed on " + shortDay(t.day) + ", and " + (t.broke == c.cabinets.power[c.player] ? "we no longer keep it" : s.the(t.broke) + " no longer keeps it") : "Signed on " + shortDay(t.day) + ", and kept so far") + ".", t.broke >= 0 ? -1 : 0});
         for (size_t k = 0; k < t.lines.size() && k < 5; ++k) l.push_back({t.lines[k] + "."});
@@ -188,7 +188,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
         std::vector<std::string> fights;
         for (auto [t, by] : s.fightsFor(p)) fights.push_back(s.us(t) + " against " + s.us(by));
         std::vector<std::string> foes, beside;                  // the war it is in stands first
-        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { if (s.view().side[p].foes >> o & 1) foes.push_back(s.us(o)); else if (s.view().side[p].foes & s.view().side[o].foes) if (s.tie(p, o).bond == Bond::Allied) beside.push_back(s.us(o)); }
+        for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { if (s.view().side[p].foes.has(o)) foes.push_back(s.us(o)); else if (s.view().side[p].foes & s.view().side[o].foes) if (s.tie(p, o).bond == Bond::Allied) beside.push_back(s.us(o)); }
         if (!foes.empty()) l.push_back({(own ? "We are" : "It is") + std::string(" at war with ") + listed(foes) + (beside.empty() ? "." : " alongside " + listed(beside) + ".")});
         if (fights.empty() && !foes.empty()) {} else l.push_back({fights.empty() ? own ? "Our government would fight for nobody." : "Our embassies think it would fight for nobody but itself." : (own ? "Our government would fight for " : "Our embassies think it would fight for ") + listed(fights) + "."});
         l.back().text = upper(l.back().text);

@@ -126,7 +126,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     auto no = [&](const char* t) { if (why) *why = t; return -1; };
     if (!a || nations[a].name.empty() || nations[a].fallen || splitOf(a)) return no("that country cannot split today");
     uint8_t b = 0;
-    for (int i = std::min(kNations, 64) - 1; i > 0 && !b; --i) if (nations[size_t(i)].name.empty()) b = uint8_t(i);
+    for (int i = kFar - 1; i > 0 && !b; --i) if (nations[size_t(i)].name.empty()) b = uint8_t(i);
     if (!b) return no("there is no number left for another country");
     if (cabinets && (cabinets.power[a] < 0 || !states::roomFor(*cabinets.data))) return no("there is no room for another government");
     const int today = hour / 24;
@@ -255,7 +255,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     for (int k : {0, 1}) {
         Nation& n = nations[s.half[k]];
         if (!n.foes) n.warSince = hour;
-        n.foes |= 1ull << s.half[1 - k], n.friends &= ~(1ull << s.half[1 - k]);
+        n.foes.add(s.half[1 - k]), n.friends.drop(s.half[1 - k]);
     }
     for (auto& k : known) if (!k.empty()) { k.resize(units.size()); if (row) for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == a && units[i].state == State::Disbanded && units[i].endHour == hour) k[i] = {}; }       // the army of peace that stood in everybody's files is no more
     for (int k : {0, 1}) if (auto& f = known[s.half[k]]; f.size() != units.size()) f.assign(units.size(), {});
@@ -334,7 +334,6 @@ void Campaign::unite(size_t k, bool won) {
     for (Unit& u : units) if (u.nation == loser && !u.gone_() && u.state != State::Away) nations[loser].prisoners += u.men, disband(u), u.state = State::Captured;
     for (Wing& w : wings) if (w.nation == loser) w.planes = w.ready = 0;
     if (won) {
-        const uint64_t A = 1ull << a, B = 1ull << b;
         for (Unit& u : units) if (u.nation == b) u.nation = a;
         for (Hq& q : hqs) if (q.nation == b) q.nation = a;
         for (Troop& t : troops) if (t.nation == b) t.nation = a;
@@ -343,8 +342,9 @@ void Campaign::unite(size_t k, bool won) {
         for (Design& d : designs) if (d.nation == b) d.nation = a;
         const std::string name = nations[a].name;
         nations[a] = nations[b], nations[a].name = name;
-        for (Nation& n : nations) { n.friends = (n.friends & ~A) | (n.friends & B ? A : 0), n.foes &= ~A, n.foes = (n.foes & ~B) | (n.foes & B ? A : 0), n.opens = (n.opens & ~A) | (n.opens & B ? A : 0); }
-        nations[a].foes &= ~A, nations[a].friends &= ~A;
+        const auto passes_ = [&](Nations& m) { const bool his = m.has(b); m.drop(a), m.drop(b); if (his) m.add(a); };        // whoever stood with the other half or against it, or let it pass, now does so with the one that is left
+        for (Nation& n : nations) passes_(n.friends), passes_(n.foes), passes_(n.opens);
+        nations[a].foes.drop(a), nations[a].friends.drop(a);
         if (size_t(b) < known.size()) known[a] = std::move(known[b]);
         if (size_t(b) < estimates.size()) estimates[a] = estimates[b];
         for (auto& h : affairs.help) if (h.from == b) h.from = a; else if (h.to == b) h.to = a;
@@ -354,8 +354,8 @@ void Campaign::unite(size_t k, bool won) {
     }
     if (sea) { std::vector<uint8_t> all(sea.ships.size()); for (size_t i = 0; i < all.size(); ++i) all[i] = sea.ships[i].nation == b; sea.secede(all, a); }
     nations[b] = Nation{}, nations[b].name = s.name, nations[b].fallen = true;
-    for (Nation& n : nations) n.foes &= ~(1ull << b), n.friends &= ~(1ull << b), n.opens &= ~(1ull << b);
-    nations[a].foes &= ~(1ull << b), nations[a].fallen = false;
+    for (Nation& n : nations) n.foes.drop(b), n.friends.drop(b), n.opens.drop(b);
+    nations[a].foes.drop(b), nations[a].fallen = false;
     if (!nations[a].foes) nations[a].warSince = -1;
     for (int c : ground->landCells) {
         if (!parted.empty() && (parted[size_t(c)] == a || parted[size_t(c)] == b)) parted[size_t(c)] = 0;

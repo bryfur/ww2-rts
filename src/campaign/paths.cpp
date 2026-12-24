@@ -16,7 +16,13 @@ void Campaign::ordered(const states::Act& a) {
     const uint8_t me = a.by >= 0 ? cabinets.nation[size_t(a.by)] : uint8_t(0), other = a.about >= 0 ? cabinets.nation[size_t(a.about)] : uint8_t(0);
     if (!me) return;
     if (a.text.starts_with("within:")) { sways(me, a.text.substr(7), a.row); return; }
-    if (a.text.starts_with("troops:")) {                        // the nearest divisions that can go there, as if he had sent them: station.cpp. Their neighbours see them by themselves
+    if (a.text == "strength") {                                 // who is kept with the colours, or sent home
+        if (!war(me)) for (Unit& u : units) if (u.nation == me && !u.gone_() && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) {
+            const int32_t whole = types[size_t(u.type)].men * a.row / 100;       // of its establishment: Unit::start is what it had on the first day of the war
+            nations[me].start += whole - u.start, u.men = std::max(1, int32_t(int64_t(u.men) * whole / std::max(1, u.start))), u.start = whole;
+            if (u.peace > 0) u.peace = u.men;
+        }
+    } else if (a.text.starts_with("troops:")) {                        // the nearest divisions that can go there, as if he had sent them: station.cpp. Their neighbours see them by themselves
         char* end = nullptr;
         const double lon = std::strtod(a.text.c_str() + 7, &end), lat = std::strtod(end, nullptr);
         double x, y;
@@ -25,7 +31,7 @@ void Campaign::ordered(const states::Act& a) {
         if (cell < 0 || me != player) return;
         std::vector<std::pair<double, int>> all;
         for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == me && !u.gone_() && types[size_t(u.type)].kind != Type::Fortress && !types[size_t(u.type)].local && types[size_t(u.type)].men >= 9000)
-            if (const int at = u.bound >= 0 ? u.bound : u.camp >= 0 ? u.camp : u.cell; ground->apart(at, cell) > 5 && considerStation(int(i), cell)) all.push_back({ground->metres(at, cell), int(i)});
+            if (const int at = u.bound >= 0 ? u.bound : u.camp >= 0 ? u.camp : u.cell; ground->apart(at, cell) > 2 && considerStation(int(i), cell)) all.push_back({ground->metres(at, cell), int(i)});
         std::sort(all.begin(), all.end());
         std::vector<int> who;
         for (auto& [far, i] : all) if (int(who.size()) < a.row) who.push_back(i);

@@ -24,7 +24,7 @@ void month(const Campaign& c, const Way& w, Came& r, std::string& last) {
         const Deployment* d = nullptr;
         for (auto& e : c.deployments) if (e.nation == x.nation && e.hour == x.hour && e.against == x.against) d = &e;
         bool land = false;
-        for (int q : c.ground->landCells) if (!land && c.friends(x.nation, c.owner[size_t(q)])) for (int e = 0; e < 8; ++e) if (const int o = c.ground->step(q, e); o >= 0) land |= x.against >> c.owner[size_t(o)] & 1;
+        for (int q : c.ground->landCells) if (!land && c.friends(x.nation, c.owner[size_t(q)])) for (int e = 0; e < 8; ++e) if (const int o = c.ground->step(q, e); o >= 0) land |= x.against.has(c.owner[size_t(o)]);
         if (x.begun < 0 && land && std::none_of(c.overseas.begin(), c.overseas.end(), [&](auto& f) { return f.nation == x.nation; }) && x.hour - c.hour < 25 * 24 && !d) bad(who + " is resolved for " + dateOf(x.hour / 24) + ", and no army is told off for it");
         if (x.begun < 0 && x.hour < c.hour - (x.onlyWith ? 11 * 24 : 48)) bad(who + " was to begin on " + dateOf(x.hour / 24));
         if (x.begun >= 0 && d) bad(who + " has begun, and its armies still wait for the day");
@@ -74,13 +74,13 @@ int main(int argc, char** argv) {
             Campaign c = std::move(begin[k]);
             Came& r = came[k];
             std::string last;
-            std::vector<uint64_t> was(kNations);
+            std::vector<Nations> was(kNations);
             std::vector<int> seen;
             auto say = [&](const std::string& s) { r.log += "      " + dateOf(c.hour / 24) + "  " + s + "\n"; };
             for (int day = 0; day < ways[k].until && !c.nations[c.player].fallen; ++day) {
                 for (int i = 0; i < 24; ++i) c.step();
                 for (auto& x : c.resolves) if (x.begun < 0 && std::find(seen.begin(), seen.end(), x.hour * 100 + x.row) == seen.end()) { say(c.nations[x.nation].name + " resolves: " + (x.row < 0 ? "an attack on " + c.nations[x.foe].name : c.cabinets.data->acts[size_t(x.row)].text) + ", " + dateOf(x.hour / 24) + (x.place >= 0 ? ", by " + c.place(x.place) : "")); seen.push_back(x.hour * 100 + x.row), ++r.resolved; }
-                for (int n = 1; n < kNations; ++n) { const uint64_t f = c.nations[size_t(n)].foes; for (int o = 1; o < n; ++o) if ((f & ~was[size_t(n)]) >> o & 1) say("war: " + c.nations[size_t(o)].name + " - " + c.nations[size_t(n)].name), ++r.attacks; was[size_t(n)] = f; }
+                for (int n = 1; n < kNations; ++n) { const Nations f = c.nations[size_t(n)].foes; for (int o = 1; o < n; ++o) if ((f & ~was[size_t(n)]).has(o)) say("war: " + c.nations[size_t(o)].name + " - " + c.nations[size_t(n)].name), ++r.attacks; was[size_t(n)] = f; }
                 if (calendar::dateOf(c.hour / 24).day == 1) month(c, ways[k], r, last);
             }
             if (c.nations[c.player].fallen) say(c.nations[c.player].name + " has fallen");

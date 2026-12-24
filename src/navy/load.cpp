@@ -94,6 +94,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         w.name = t.text(r, "name"), w.line = {at(t.number(r, "lon"), t.number(r, "lat"))}, w.reach = int(t.number(r, "km", 150)) * 1000;
         if (const int near = book->water.nearest(w.line[0], 30); near >= 0) book->seas.push_back(std::move(w));
     }
+    if (Table t; t.read(f.navy + "/tides.tsv")) for (auto& r : t.rows) book->tides.push_back({at(t.number(r, "lon"), t.number(r, "lat")), t.number(r, "range"), t.number(r, "high")});
+    if (Table t; t.read(f.navy + "/craft.tsv")) for (auto& r : t.rows) if (const std::string who = t.text(r, "country"); who == "*" || nation(who)) if (int then = 0; calendar::read(t.text(r, "date").c_str(), then)) book->craft.push_back({who == "*" ? uint8_t(0) : nation(who), then, int(t.number(r, "men")), t.number(r, "calm") > 0, int(t.number(r, "towed", 9999))});
     for (auto* t : {&bases, &ports}) for (auto& r : t->rows) {
         const std::string kind = t->text(r, "kind");
         if (kind != "port" && kind != "station") continue;
@@ -479,9 +481,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             if (b.nation) out.batteries.push_back(b);
         }
     }
-    auto sky = std::make_shared<map::Weather>();
     std::string why;
-    if (sky->open(world.folder + "europe.sky", why)) book->weather = sky;
+    if (auto sky = map::Weather::of(world.folder + "europe.sky", why)) book->weather = sky;
     else notes.push_back("fair weather everywhere at sea: " + why);
     out.book = std::move(book);
     return true;

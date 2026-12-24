@@ -170,6 +170,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
     Campaign& c = *g.war;
     if (m != Mission::Attack && lodge(g, at)) return;           // in peace: another garrison, on a slip of its own
     const int cell = c.ground->cellAt(at.x, at.y);
+    if (!rail && landPoint(g, at)) return;                    // over the sea: landing.cpp
     int sent = 0, asked = 0;
     std::string sea;
     std::vector<int> over;

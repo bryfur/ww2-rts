@@ -81,6 +81,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     auto add = [&](const std::string& t, bool red = false) { for (auto& l : p.wrap(t, 12.5f, width)) w.heads.push_back(""), w.facts.push_back(l), w.red.push_back(red); };
     auto fact = [&](const char* head, const std::string& t, bool red = false) { bool first = true; for (auto& l : p.lines(t, 12.5f, width - 62 * p.s)) w.heads.push_back(std::exchange(first, false) ? head : ""), w.facts.push_back(l), w.red.push_back(red); };
     std::vector<Directive> orders;
+    std::vector<int> going_;                                    // all who go
     for (int h : list) orders.push_back(directive(g, h));
     const auto sent = c.sending(list, orders);
     const bool war = c.war(g.nation), one = list.size() == 1;
@@ -105,6 +106,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
         w.told |= told, w.fronts += it != sent.end() || holdsFront(g, h);
         w.limit += told ? c.limit(h, orders[k].price, q.phase == Hq::Stands) : r.limit;        // let go on after it has stopped, it pays anew
         const Spot at = base(g, h).at;
+        going_.insert(going_.end(), who.begin(), who.end());
         for (int i : who) { const Unit& u = c.units[size_t(i)]; const Spot s = spot(g, u.cell); w.men += u.men, shells += c.stores(u), rest += u.cohesion, ready += std::hypot(s.x - at.x, s.y - at.y) < 45e3; }
         for (int i : under(g, h)) all += !c.types[size_t(c.units[size_t(i)].type)].local;
     }
@@ -130,6 +132,8 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     // Three lines: who goes, what it takes, what speaks against it most. The rest under "More".
     else if (stay || (open && war)) fact("Attack", stay ? divisions(w.go) + ", " + thousands(about(w.men)) + " men" : w.go == 1 ? "its only division" : say("all %d divisions, none stays behind", w.go));
     if (war || foe) fact("Estimate", days(longest) + ", " + (lose < 100 ? std::string("few losses") : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " lost"));
+    const GroundWords earth = war || foe ? groundWords(g, going_, orders[0].objective, longest) : GroundWords{};
+    if (!earth.text.empty()) fact("Ground", earth.text, earth.bad);
     const bool thin = stay && after > 6, late = war && w.go && ready < w.go, short_ = war && w.go && (shells / w.go < 800 || rest / w.go < 800);
     const std::string state = short_ ? say("supplies %d %%, cohesion %d %%", int(shells / w.go / 10), int(rest / w.go / 10)) : "", come = late ? ready ? say("%d of the %d must still come up", w.go - ready, w.go) : w.go == 1 ? "it must still come up" : "they must still come up" : "";
     if (!bad.empty()) add(bad, true);
@@ -142,6 +146,7 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     if (war || foe) fact("On the way", say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " of the enemy" : "no enemy known"));
     if (stay && war) fact("Hold", divisions(stay) + say(", a battalion every %.0f km", double(after)), thin);
     if (stay && war && others > 0 && !open) fact("Not there", divisions(others) + ", on the way or elsewhere");
+    if (!earth.more.empty()) fact("Later", earth.more);
     if (late) fact("First", come);
     if (short_) fact("State", state);
     return w;
@@ -335,7 +340,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const bool way = q.phase == Hq::Goes, there = !way && q.phase != Hq::Stands;           // a question on its way; over: it holds its front
     const auto list = askers(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;
-    const auto said = p.wrap(itself(plain(q.said)), 13.5f, inner);
+    const auto said = p.wrap(spoken(g, a, itself(plain(q.said))), 13.5f, inner);
     // What it cost against what was thought, and how those are who went.
     const auto who = there ? under(g, a) : c.goers(a);
     int n = 0;

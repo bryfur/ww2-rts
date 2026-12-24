@@ -13,12 +13,12 @@ constexpr int kFar = 64;
 
 template <int Size, class Tag> class Set {
 public:
-    static constexpr int kSize = Size, kWords = (Size + 63) / 64;
+    static constexpr int kSize = Size, kWords = (Size + 63) / 64, kRoom = int(std::bit_ceil(unsigned(kWords)));
     constexpr Set() = default;
     template <std::integral... T> explicit constexpr Set(T... n) requires(sizeof...(n) > 0) { (add(int(n)), ...); }         // of these numbers. What is no number of the set, -1, is left out
     constexpr void add(int n) { if (n >= 0 && n < Size) w_[std::size_t(n) / 64] |= uint64_t(1) << n % 64; }
     constexpr void drop(int n) { if (n >= 0 && n < Size) w_[std::size_t(n) / 64] &= ~(uint64_t(1) << n % 64); }
-    constexpr bool has(int n) const { return n >= 0 && n < Size && (w_[std::size_t(n) / 64] >> n % 64 & 1); }
+    constexpr bool has(int n) const { const auto i = unsigned(n); return (w_[i / 64 & (kRoom - 1)] >> i % 64 & 1) & (i < unsigned(Size)); }           // without a branch: it is asked for every square
     explicit constexpr operator bool() const { for (uint64_t w : w_) if (w) return true; return false; }
     constexpr bool operator==(const Set&) const = default;
     constexpr auto operator<=>(const Set&) const = default;
@@ -49,7 +49,7 @@ public:
     constexpr uint64_t folded() const { uint64_t h = w_[0]; for (int i = 1; i < kWords; ++i) h ^= w_[std::size_t(i)] * 0x9e3779b97f4a7c15ull * uint64_t(2 * i + 1); return h; }
 
 private:
-    uint64_t w_[kWords] = {};
+    uint64_t w_[kRoom] = {};                                    // those behind kWords are always empty
 };
 using Nations = Set<kNations, struct OfNations>;
 using Holders = Set<kFar, struct OfHolders>;                    // of land on the chart: whatever troops from beyond it take is held by the one they fight beside, so no square belongs to a number from kFar on

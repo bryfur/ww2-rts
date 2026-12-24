@@ -12,6 +12,7 @@
 #include "bits.hpp"
 #include "calendar.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -53,7 +54,7 @@ struct Question {                                               // something one
 struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
 // A condition: facts that must hold all together. A fact is read from words, and a word nobody knows is an error when the file is read.
 struct Fact {
-    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From } kind = Done;
+    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said } kind = Done;
     bool no = false;                                            // it must not hold
     bool either = false;                                        // or the next one: "level:FR-3|level:GB-3"
     int16_t a = -1, b = -1;
@@ -61,16 +62,18 @@ struct Fact {
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, kKinds } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
-    int in = 0;                                                 // quarters until it begins
+    int in = 0;                                                 // quarters until it begins; below 0: days
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
     // Drill: its divisions learn, thousandths of experience. Staff: orders take so many per cent of the time they took. Works: field works along the border with a, thousandths. Send: so many divisions more for an ally over the sea. Guard: of us at a. Stake: what question a is
     // worth to us, points more. Rest: our government comes no more to row a by itself. Urge: points on its wish for row a. Favour: counts so many points with a whenever we ask it for something; key: what it was, after "we have". Drop: our claim to question a. Anew: a new
     // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
+    // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. `quarters`, too, counts days below 0
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
     int by = -1;                                            // whose: set when it is done
-    bool books() const { return kind == Dial; }
+    bool books() const { return kind == Dial || kind == Goods || kind == Gold; }
+    static int days(int quarters) { return quarters < 0 ? -quarters : quarters * 91; }
 };
 struct Row {                                                    // an act a power may come to by itself: acts.tsv
     std::string id, text;
@@ -116,9 +119,18 @@ struct Data {
         int power = -1, from = 0;                               // the first day of its quarter
         std::string id, topic, text;
         Facts needs;
-        struct Answer { std::string word, price; std::vector<Effect> effects; bool books = false; };       // books: it does nothing but turn dials, and is offered only while an economy is kept for this state
+        struct Answer { std::string word, price; std::vector<Effect> effects; bool books = false; Facts when; std::string told; };       // books: it does nothing but turn dials, and is offered only while an economy is kept for this state. when: a letter's, offered only while this holds; told: in the diary
         std::vector<Answer> answers;
         int star = -1;                                          // what history chose, and what silence means. Never shown. -1: the text names none, and silence changes nothing
+        // A letter: it has no quarter, and comes when what it needs is so (letters.txt, docs/questions.md, section 6). `star` is what silence means, whether history chose it or not.
+        bool letter = false;
+        int by = -1;                                            // the power that writes; its own: one of its offices. -1: a country that is no power of these tables, Washington or Lisbon
+        std::string land;                                       // whose name the map has, if `by` is -1
+        std::string writer, source, place, sign;                // who signs it; where it is known from; the town it is about, and what is drawn there: train, pit, bread
+        double lon = 0, lat = 0;
+        int weight = 40, days = 14, again = 0;                  // points against the other letters that wait; days it lies on the desk; months after which it can be written again, 0: never
+        std::vector<std::pair<Facts, int>> more;                // points on top while that holds
+        std::vector<Effect> comes;                              // what is so from the day it comes, whatever he answers
     };
     std::vector<Matter> matters;
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
@@ -178,12 +190,13 @@ struct Data {
     bool room() const { return powers.size() < size_t(kPowers); }
     int add(Power p);                                           // one more behind the others, with the attack on it: its number, -1: there is no room
     bool add(Question q);                                       // one more behind those of the tables
-    int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const;
+    int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const, letter(const std::string& id) const;
 };
 bool read(const std::string& folder, const std::string& start, Data& d, std::string& error);        // load.cpp. start: whose rows of promises and done facts count
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
 int less(int points);                                          // e^(-points / 10) in millionths: how much less likely the weaker of two is
 bool effects(const Data& d, int power, const std::string& words, std::vector<Effect>& out, std::string& why);      // of that power
+bool lettersNamed(const std::string& folder, Data& d, std::string& error), lettersRead(const std::string& folder, Data& d, std::string& error);        // load_letters.cpp: names first, as with the paths
 bool pathsNamed(const std::string& folder, Data& d, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
 
 // ---- What a government may know -------------------------------------------------------------------------------------
@@ -197,6 +210,10 @@ struct Side {                                                   // of one power,
     bool capital = true;                                        // still holds it
     bool beaten = false;                                        // no army in the field
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
+    // Of a country with the enemy in it; made anew with every view, not saved.
+    int16_t refuge = 0;                                         // thousandths of its land that he cannot reach soon: a week's march and more away, or over water. 0: there is none where a government could stay
+    int16_t help = 0;                                           // tenths of divisions of its friends that stand on its land or are on their way there
+    int16_t bread = 100, trains = 100, petrol = 999;            // of a state whose books are kept: per cent of the bread its people need and get; of the loads for which there is a train; days of petrol in store. Not saved: made anew with every view
 };
 struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet
     int8_t foe = -1;                                            // -1: there is none it could reach
@@ -216,11 +233,17 @@ struct Push {
     int16_t bare = 0;                                           // what bringing so many together would lay bare on its other fronts
     bool desert = false;                                        // no mud and no snow, and what road and wells can feed is the first question
     bool around = false;                                        // the way through neutral countries is better, and its government may go it
+    int16_t bog = 0;                                            // per cent that the ground there takes from the pace of its columns today and for the next days
+    int16_t frost = -1;                                         // the ground there is frozen hard and usually stays so for as long as the attack needs: tenths of points that winter costs it all the same, by how its army is dressed. -1: it is not
 };
+// Between which days of the year armies get on in a country, 0 for 1 January: from `thaw` on the ground dries, on `dry` it carries, from `mud` on it does not. The middle of Europe until somebody who
+// knows the land says otherwise (src/campaign/sky.cpp).
+struct Months { int16_t thaw = 45, dry = 115, mud = 280; };
 // "Can we?" What the supreme command answers its government for each war that one thinks of (src/campaign/supreme.cpp).
 struct Can {
     int8_t foe = -1;
     int16_t odds = 0;                                           // points, tenths, as in Outlook: what nobody else needs against what he has
+    static constexpr int16_t kNoWay = -1000;                    // odds: neither by land nor over the sea would a soldier of ours get there: such a war is not begun
     int16_t bound = 0;                                          // thousandths of its strength that fight already, on other fronts than his
     int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
     int16_t gather = 0;                                         // days until as many as it takes stand at his border
@@ -233,6 +256,7 @@ struct View {
     int16_t border[kPowers] = {};                               // tenths of divisions the player's state shows at each power's border
     Outlook outlook[kPowers];
     Bits near[kPowers] = {};                                    // who has a border with whom. Not saved: made anew with every view
+    Bits stands[kPowers] = {};                                  // whose land or whose troops touch the land of each: Germany at the Pyrenees. Not saved either
     std::vector<Can> can[kPowers];                              // of each: what its supreme command says of the wars it thinks of. Not saved either
     const Can* answer(int by, int foe) const { for (auto& c : can[by]) if (c.foe == foe) return &c; return nullptr; }
     Held held;                                                  // questions whose land the claimant holds, by number
@@ -327,9 +351,11 @@ public:
     Before before() const { return {matter_, matterDue_}; }
     void middle(int row);                                       // the middle answer to an act: another course, or a delay
     void settle(int matter, int answer);                        // at once. -1: it is left as it is
-    bool offered(int matter, int answer) const { return books || !data->matters[size_t(matter)].answers[size_t(answer)].books; }          // some wait for the books of a country that has none yet
+    bool offered(int matter, int answer) const { const auto& a = data->matters[size_t(matter)].answers[size_t(answer)]; return (books || !a.books) && holds(a.when, last_); }          // some wait for the books of a country that has none yet, or for the world to be so
     bool askable(int matter) const;
-    int answered(int matter) const { return settled_[size_t(matter)] - 1; }         // -1: not yet
+    int answered(int matter) const { const int s = settled_[size_t(matter)]; return s == kLeft ? s - 1 : (s & (kAgain - 1)) - 1; }         // the last time, -1: not yet
+    static constexpr uint8_t kAgain = 64, kLeft = 255;          // in settled_: it may be put again; left as it is, for good
+    bool closed(int matter) const { const uint8_t s = settled_[size_t(matter)]; return s && (s == kLeft || !(s & kAgain)); }
     bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
     bool undertake(int row);
@@ -353,11 +379,13 @@ public:
     bool resists(int p, int against) const;
     // How firmly it goes on fighting him, tenths: as firm as it was when it was attacked, and what the war has done to it since, to be taken off.
     Sum endures(int p, int against) const;
+    int stays(int p) const;                                     // what speaks for going on from what is left, against giving up: tenths of points
     int worn(int p) const;
     bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);
+    std::array<Months, kPowers> months{};                       // by power, of its country. Of the map, not saved
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one
 
     bool holds(const Facts& f) const { return holds(f, last_); }

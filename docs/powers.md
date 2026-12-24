@@ -25,6 +25,10 @@ None can be made from a number by accident or become one, so the compiler finds 
 - `nations.size()` where everybody is meant: pages, lists, names.
 - A throw of the dice that mixes two countries into one number multiplies by `kFar`, as before, never by `kNations`.
 
+In old code that is merged: `uint64_t` of countries becomes `Nations`, `1ull << n` `Nations{n}`, `m >> n & 1` `m.has(n)`; the compiler finds those. What it does not find:
+
+    grep -rnE '< (campaign::)?kNations; |\* kNations|\* 64 \+|% 64' src        # loops, and throws of the dice
+
 ## In a saved war
 
 The mark stays `WW2CAMR1`. A set that fits in 64 bits has the eight bytes it always had; one that does not has both ends of the first word set, and the rest follows (`visitSet`). Lists with a place for each country have 64 places until somebody stands beyond them (`visitCountries`).

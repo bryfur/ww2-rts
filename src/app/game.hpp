@@ -169,7 +169,7 @@ public:
 
     // Buttons that do what a key does: main.cpp sends these as if they had been pressed, by their usual names (keys.hpp).
     std::vector<SDL_Keycode> press;
-    bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
+    bool supplyShown = false, landsShown = true, groundShown = false;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     std::vector<uint32_t> realms;                               // the same for all lands of the world, by map::Globe::realms; then the globe's sheet alone is drawn, from edge to edge, and no chart. Empty: their own
     int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war

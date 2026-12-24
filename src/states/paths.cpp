@@ -312,6 +312,13 @@ std::string States::said(const Fact& f, int p, bool no) const {
     case Fact::Short: return upper(who(f.a)) + is(f.a) + (no ? "not " : "") + "short of foreign currency";
     case Fact::Season: return "The season is right";
     case Fact::From: return (no ? "Before " : "From ") + calendar::words(f.a);
+    case Fact::Bread: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "at least " : "less than ") + std::to_string(f.b) + " % of the bread " + (f.a == p ? "we need" : "it needs");
+    case Fact::Trains: return std::string(no ? "The trains move " : "The trains move less than ") + std::to_string(f.b) + " % of what waits";
+    case Fact::Petrol: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "" : "less than ") + std::to_string(f.b) + " days of petrol";
+    case Fact::Army: return upper(who(f.a)) + (f.a == p ? " could have " : " could have ") + (no ? "fewer than " : "") + std::to_string(f.b) + " divisions in the field within a month";
+    case Fact::Wary: return upper(who(f.a)) + (no ? (f.a == p ? " do not mistrust " : " does not mistrust ") : (f.a == p ? " mistrust " : " mistrusts ")) + (f.b % kPowers == p ? "us" : the(f.b % kPowers));
+    case Fact::Stands: return upper(who(f.a)) + (no ? (f.a == p ? " are not at the border of " : " is not at the border of ") : (f.a == p ? " stand at the border of " : " stands at the border of ")) + (f.b == p ? "ours" : the(f.b));
+    case Fact::Said: return (no ? "Not answered so: " : "Answered so: ") + low(data->matters[size_t(f.a)].topic);
     }
     return t;
 }

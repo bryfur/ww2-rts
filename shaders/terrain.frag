@@ -357,11 +357,14 @@ void main() {
     }
 
     // What the weather has done. Snow lies thinner on the plough's ridges, under trees and on steep slopes, and thicker up the hills.
-    vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * noise(w, f, 31000, 42u, foot), noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
+    float drift1 = noise(w, f, 31000, 42u, foot);
+    vec2 stray = vec2(noise(w, f, 90000, 41u, foot) + 0.5 * drift1, noise(w, f, 90000, 43u, foot) + 0.5 * noise(w, f, 31000, 44u, foot)) - 0.75;      // the squares it is known by should not show
     vec4 sky = texture(sampler2D(skies, SMOOTH), (vec2(w - MAP_ORIGIN) + f) / 8192000.0 + stray * 0.03);
     float hill = clamp((high_ - 400.0) / 900.0, 0.0, 2.5);
-    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - 2.0 * (n2 - 0.4) - 1.5 * (n3 - 0.5) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot);
-    float white = smoothstep(0.0, 6.0, depth_) * step(0.004, sky.r);
+    // Patches of some kilometres are seen from a town's height; from a country's they would be squares of a few pixels, and thin snow is a paler land there that runs out over a hundred kilometres.
+    float whole_ = smoothstep(180.0, 700.0, foot);
+    float depth_ = sky.r * 60.0 * (1.0 + hill) - 6.0 * steep - (2.0 * (n2 - 0.4) + 1.5 * (n3 - 0.5)) * (1.0 - whole_) + 6.0 * (n0 - 0.5) * smoothstep(20.0, 200.0, foot) * (1.0 - whole_) + 5.0 * (drift1 - 0.5) * whole_ * smoothstep(0.0, 6.0, sky.r * 60.0);
+    float white = smoothstep(0.0, mix(6.0, 17.0, whole_), depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     white *= 1.0 - 0.9 * smoothstep(0.2, 0.7, bare_);
     float mud = sky.g;                                               // frost in the ground is reckoned with already; sky.b is the ice on lakes, which lies long into the thaw
@@ -435,6 +438,20 @@ void main() {
     bool owned = own != 0u && own != 255u;
     float far = smoothstep(180.0, 900.0, foot);
     float lum = dot(col, vec3(0.3, 0.6, 0.1));
+    if (frame.tint > 2.5) {                                              // the ground as an army finds it, in the five words of Campaign::going(): F5
+        float seen = smoothstep(25.0, 220.0, foot) * smoothstep(0.7, 0.2, a.x), snow_ = sky.r * 60.0, ice_ = sky.b * 40.0;
+        vec3 kind = srgb(vec3(0.60, 0.66, 0.40));
+        kind = mix(kind, srgb(vec3(0.84, 0.67, 0.36)), smoothstep(0.12, 0.18, mud));
+        kind = mix(kind, srgb(vec3(0.44, 0.27, 0.15)), smoothstep(0.36, 0.44, mud));
+        kind = mix(kind, srgb(vec3(0.47, 0.62, 0.76)), smoothstep(7.0, 10.0, ice_) * (1.0 - smoothstep(0.36, 0.44, mud)));
+        kind = mix(kind, srgb(vec3(0.93, 0.95, 0.98)), smoothstep(17.0, 23.0, snow_ * (1.0 + hill)));
+        float lines_ = smoothstep(0.45, 0.62, abs(fract((gl_FragCoord.x + gl_FragCoord.y) / 9.0) - 0.5) * 2.0);          // mud is hatched as well: not everybody tells brown from green
+        kind *= 1.0 - 0.38 * lines_ * smoothstep(0.36, 0.44, mud) * (1.0 - smoothstep(17.0, 23.0, snow_));
+        col = mix(col, kind * (0.70 + 0.42 * min(lum, 0.7)), 0.88 * seen);
+        owned = false;
+        float band = (1.0 - smoothstep(1.0, 5.0, near.x / px)) * smoothstep(3.0, 30.0, foot);
+        if (own != 0u && own != 255u) col = mix(col, vec3(0.12, 0.10, 0.09), band * 0.45);
+    }
     if (owned) {
         vec3 wash = nation * (frame.tint > 1.0 ? 0.62 + 0.5 * min(lum, 0.6) : 0.35 + 2.3 * lum);       // over 1: a picture of who stands how to whom, and snow is no part of it
         col = mix(col, wash, frame.tint * 0.5 * far * smoothstep(0.7, 0.2, a.x));

@@ -7,6 +7,10 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)               # we have no modules; the scan
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
+# Lines and functions only: enough for a trace of a crash, a third of the size, and quicker to compile and to link. -g for whoever looks into variables: cmake -DWW2_G=-g.
+set(WW2_G -g1 CACHE STRING "how much debug data")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 ${WW2_G} -DNDEBUG")
+set(CMAKE_C_FLAGS_RELWITHDEBINFO "-O2 ${WW2_G} -DNDEBUG")
 # Debug data is two thirds of every program, and sixty programs hold the same libraries: packed they are a third as large on the disk and on the way to out/.
 include(CheckLinkerFlag)
 check_linker_flag(CXX "-Wl,--compress-debug-sections=zstd" WW2_PACKS_DEBUG)

@@ -130,7 +130,7 @@ std::string fleetMeans(const Game& g, const Standing& o, const Navy::Estimate& e
         if (e.theirs < 5) t += " No enemy warship is known there.";
         else { const double k = e.ours / e.theirs; t += k > 3 ? " We are far stronger than what is known there." : k > 1.3 ? " We are stronger than what is known there." : k > 0.75 ? " The enemy is about as strong there." : " The enemy is stronger there.", bad = k < 0.75 && o.risk != Risk::Any; }
     }
-    if (o.what == Charge::Landing) t += " Send the divisions from the page Army; the ships are there when they sail.";
+    if (o.what == Charge::Landing) t += " The troops go by the landing you have prepared: divisions in hand, the right button on the shore.";
     if (!g.war->war(g.nation)) t += " The order holds from the first day of war.";
     return t;
 }
@@ -148,6 +148,7 @@ std::vector<FleetIdea> fleetIdeas(const Game& g) {
         switch (a.order.what) {
         case Charge::Hunters: i.why = big(count(a.boats)) + (a.boats == 1 ? " submarine has" : " submarines have") + " been reported " + sea + " this week. " + unguarded; break;
         case Charge::Convoys: i.why = num((a.ships + 5) / 10 * 10) + " merchant ships of our side pass " + sea.substr(sea.find(' ') + 1) + " in a month. " + (war ? unguarded : "Nobody is told off to guard them if war comes."); break;
+        case Charge::Landing: for (auto& l : g.war->landings) if (l.live() && l.nation == g.nation) { i.why = l.away ? "Our men are being taken off " + l.at() + ". No fleet covers them." : "Our troops go ashore " + l.at() + " on " + clock(l.hour, 0).substr(0, clock(l.hour, 0).find(',')) + ". No fleet covers them."; break; } break;
         case Charge::Sweep: i.why = big(count(a.fields)) + (a.fields == 1 ? " minefield lies" : " minefields lie") + " on our lanes " + sea + "."; break;
         case Charge::Raid: case Charge::Blockade: case Charge::Lay: i.why = num((a.ships + 5) / 10 * 10) + " ships a month sail for the enemy " + sea + ". Nothing of ours stands in their way."; break;
         default: i.why = "";

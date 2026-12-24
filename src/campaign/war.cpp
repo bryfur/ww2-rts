@@ -21,10 +21,9 @@ std::unique_ptr<War> begin(map::World& world, const Files& files, const Ground& 
         w->campaign = std::make_unique<Campaign>(*like->campaign);      // for what is not in the bytes: the files behind its economy, its fleets, its governments
         if (!w->campaign->load(*w->first)) return error = "the war cannot be begun again", nullptr;
     } else {
-        auto ground = std::make_shared<Ground>(base);       // a start puts its own owners on it
         w->campaign = std::make_unique<Campaign>();
-        if (!readStart(files, world, ground, *w->campaign, error, w->notes, a.start, a.country)) return nullptr;
-        w->ground = std::move(ground);
+        if (!readStart(files, world, std::make_shared<Ground>(base), *w->campaign, error, w->notes, a.start, a.country)) return nullptr;
+        w->ground = w->campaign->ground;
         if (a.seed) w->campaign->seed = a.seed;
         auto layout = std::make_shared<Layout>();
         std::string why;

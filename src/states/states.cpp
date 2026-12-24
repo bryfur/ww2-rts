@@ -44,28 +44,27 @@ int log2of(int64_t a, int64_t b) {
     for (int i = 0; i < 10; ++i) { x = x * x >> 20; part *= 2; if (x >= int64_t(2) << 20) x >>= 1, ++part; }
     return whole * 100 + int(part * 100 / 1024);
 }
-// The day a great claim sets is one on which an army can march: not between October and April. It is brought forward to the end of the
+// The day a great claim sets is one on which an army can march there: not between the autumn mud and spring. It is brought forward to the end of the
 // harvest when there is still time to get ready, and else put off to May.
 // Whether an army can march and has summer enough before it, tenths: 10 points when the ground is dry and fourteen weeks are left to the autumn mud, 15 off in winter.
-// The ground dries from the middle of February to the end of April, in the middle of Europe. Ours.
 constexpr int kStands = 300;                                    // days from its last gain on, after which a war that stands still presses its government: a point for each twenty days, twenty at most. Ours
-constexpr int kThaw = 45, kDry = 115, kMud = 280;               // days of the year
-int summer(int day) {
+int summer(int day, const Months& m) {
     const calendar::Date d = calendar::dateOf(day);
-    const int now = day - calendar::dayOf(d.year, 1, 1), thaw = kThaw, dry = kDry, mud = kMud;
-    if (now < thaw || now > mud) return -150;
-    if (now < dry) return -150 + 250 * (now - thaw) / (dry - thaw);
-    return std::min(100, 250 * (mud - now) / 98 - 150);
+    const int now = day - calendar::dayOf(d.year, 1, 1);
+    if (now < m.thaw || now > m.mud) return -150;
+    if (now < m.dry) return -150 + 250 * (now - m.thaw) / std::max(1, m.dry - m.thaw);
+    return std::min(100, 250 * (m.mud - now) / 98 - 150);
 }
-int campaigning(int today, int days) {
+constexpr int kSafe = 5, kLast = 7, kHarvest = 33, kSpring = 14;        // days after the ground has dried, and before the autumn mud, between which a day set for a claim is left as it is; the end of the harvest; and the day in spring to which it is put off. Ours
+int campaigning(int today, int days, const Months& m) {
     const int due = today + days;
     if (days < 60) return due;
-    const calendar::Date d = calendar::dateOf(due);
-    if (d.month >= 5 && d.month <= 9) return due;
-    const calendar::Date now = calendar::dateOf(today);
-    const int harvest = calendar::dayOf(now.year, 9, 5);        // of this year
+    const calendar::Date d = calendar::dateOf(due), now = calendar::dateOf(today);
+    const int year = calendar::dayOf(d.year, 1, 1), at = due - year;
+    if (at >= m.dry + kSafe && at < m.mud - kLast) return due;
+    const int harvest = calendar::dayOf(now.year, 1, 1) + m.mud - kHarvest;        // of this year
     if (today < harvest && harvest - today >= days / 3) return harvest;
-    return calendar::dayOf(d.month >= 10 ? d.year + 1 : d.year, 5, 10);
+    return (at >= m.mud - kLast ? calendar::dayOf(d.year + 1, 1, 1) : year) + m.dry + kSpring;
 }
 constexpr int kDeed[4] = {0, 100, 250, 350};
 constexpr int kLetDown = 180;                                   // days in which nobody believes the word of one who has just let somebody down. Ours
@@ -116,6 +115,13 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Short: return side().purse <= 3;
     case Fact::Season: { const int m = calendar::dateOf(v.day).month; return m >= f.a && m <= f.b; }
     case Fact::From: return v.day >= f.a;
+    case Fact::Bread: return side().bread < f.b;                // of whoever keeps no books nobody knows it: a hundred
+    case Fact::Trains: return side().trains < f.b;
+    case Fact::Petrol: return side().petrol < f.b;
+    case Fact::Army: return side().day30 >= f.b * 10;
+    case Fact::Wary: return alarm_[f.a][f.b % kPowers] >= f.b / kPowers * 10;
+    case Fact::Stands: return v.stands[f.b].has(f.a);
+    case Fact::Said: return f.b ? answered(f.a) + 1 == f.b : answered(f.a) >= 0;
     }
     return false;
 }
@@ -334,7 +340,7 @@ void States::open(int q, int by, int r) {
     if (k.form == Question::Demand && signed_[by] >= 0 && last_.day - signed_[by] < kNewClaim) event("newclaim:" + data->powers[size_t(by)].id, by);
     const std::string who = The(by);
     if (k.form == Question::Demand) {
-        c.stage = Talks, c.due = campaigning(last_.day, k.days);
+        c.stage = Talks, c.due = campaigning(last_.day, k.days, k.target >= 0 ? months[size_t(k.target)] : Months{});
         event("demand:" + k.id, by);
         act(What::Demand, by, k.target, q, r, does(by, " makes a demand") + (k.target >= 0 ? " on " + us(k.target) : "") + ": " + low(k.title), c.due);
         return;
@@ -558,7 +564,7 @@ Urge States::urge(int r) const {
             // the state of its own divisions; the summer that is left; and whether the odds will be better or worse in five months.
             const int odds = o.around, other = o.through;
             open_ = true;
-            u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day);
+            u.chance = std::clamp(2 * odds, -400, 200) - (other > odds ? 400 : 0), u.unready = std::clamp(1000 - int(o.ready), 0, 1000) / 2, u.time = -std::clamp(int(o.time), -80, 80), u.ground = summer(last_.day, months[size_t(o.foe)]);
             u.time += pressure(last);
         }
         // One thing at a time. But who has taken a neutral country only to get at his enemy is not held back by it when he goes at that enemy, as he is not while it
@@ -573,15 +579,18 @@ Urge States::urge(int r) const {
         const bool attack_ = data->questions[size_t(q)].form == Question::Attack;
         if (attack_ || me.foes) {
             int late = 0, weak = 0, bound = 0;
+            bool cannot = false;                                // a war that cannot be waged is not declared
             for (int x : a.about) if (const int o = data->questions[size_t(x)].target; o >= 0 && !last_.side[o].beaten) if (const Can* c = last_.answer(a.power, o)) {
                 weak = std::max(weak, std::clamp(-int(c->odds), 0, 400)), bound = std::max(bound, int(c->bound));
                 if (c->days > 0 && attack_) late = std::max(late, std::clamp((100 - (int(c->left) - std::max(int(c->gather), a.lead)) * 100 / c->days) * 10, 0, kLateMost));
                 if (attack_ && !open_) u.unready = std::max(u.unready, std::clamp(1000 - int(c->ready), 0, 1000) / 2);
+                cannot |= attack_ && c->odds == Can::kNoWay;
             }
             // The war that it is made for is not one that holds it back.
             for (int p = 0; p < n; ++p) if (open_ && whole.has(p)) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
             u.burden += busy(bound);
             if (!open_) u.unready = std::max(u.unready, weak), u.ground -= late;
+            if (cannot) u.unready = std::max(u.unready, 2000);
         }
         if (t >= 0) for (auto& w : treaties_) if (w.kind == 0 && ((w.a == a.power && w.b == t) || (w.b == a.power && w.a == t))) u.burden += 60 * data->powers[size_t(a.power)].bold / 10 / (1 + 2 * broken_[a.power]);        // its own signature stands against it: for whoever has broken one it counts for little
     }
@@ -623,12 +632,15 @@ Urge States::offensive(const Push& a) const {
     int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
     for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || last_.side[p].foes.has(a.foe)) ours += data->powers[size_t(p)].weight; else if (own.foes.has(p)) theirs += data->powers[size_t(p)].weight; }
     if (theirs > ours) u.time += pressure(last);
-    u.ground = a.desert ? 0 : summer(last_.day);
+    const Months& m = months[size_t(a.foe)];
+    u.ground = a.desert ? 0 : summer(last_.day, m);
     if (u.ground < 0 && u.ground > -150) {                      // a short way needs no whole summer, once the ground is dry
         const calendar::Date d = calendar::dateOf(last_.day);
         const int now = last_.day - calendar::dayOf(d.year, 1, 1);
-        if (now >= kDry && kMud - now >= 14 + 3 * a.needs) u.ground = 0;
+        if (now >= m.dry && m.mud - now >= 14 + 3 * a.needs) u.ground = 0;
     }
+    if (a.frost >= 0) u.ground = std::max(u.ground, -int(a.frost));          // over frozen ground, rivers and marshes a short blow can be struck in winter
+    u.ground = std::min(u.ground, 100 - 4 * int(a.bog));        // whatever the calendar says: where columns stick today nobody attacks. A quarter slower costs a good summer's day, two thirds as much as winter
     return u;
 }
 bool States::dares(int p, int foe, int urge) const { return int(roll(p, 700 + foe, last_.day - begins_) % 1000000) < between(kWeekly, urge); }
@@ -789,9 +801,9 @@ std::vector<Act> States::morning(const View& v) {
 // ---- The question of the quarter ---------------------------------------------------------------------------------------------------------
 void States::effect(const Effect& e, int by) {
     if (by < 0) return;
-    if (e.in) { Effect later = e; later.in = 0, later.by = by; later_.push_back({last_.day + e.in * 91, later}); return; }
+    if (e.in) { Effect later = e; later.in = 0, later.by = by; later_.push_back({last_.day + Effect::days(e.in), later}); return; }
     using E = Effect;
-    const int until = last_.day + (e.quarters ? e.quarters * 91 : 100000);
+    const int until = last_.day + (e.quarters ? Effect::days(e.quarters) : 100000);
     switch (e.kind) {
     case E::Pace: boosts_.push_back({int8_t(e.a), int16_t(e.value), until}); break;
     case E::Word: word_[by][e.a] = int16_t(std::max<int>(word_[by][e.a], e.value)), wordAgainst_[by][e.a] = int8_t(e.against); break;        // given anew after a breach it counts again, and only it: the old treaty stays dead
@@ -817,6 +829,10 @@ void States::effect(const Effect& e, int by) {
     case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
     case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
+    case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
+    case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
+    case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
+    case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
 }
@@ -831,13 +847,17 @@ void States::middle(int r) {
     else signed_for_[size_t(r)] = 3;                            // the act, done in this way
 }
 void States::settle(int m, int answer) {
-    if (player >= 0 && m == matter_ && m >= 0 && answer < 0) { settled_[size_t(m)] = 255, matter_ = matterDue_ = -1; return; }          // left as it is
+    if (player >= 0 && m == matter_ && m >= 0 && answer < 0) { settled_[size_t(m)] = kLeft, matter_ = matterDue_ = -1; return; }          // left as it is
     if (player < 0 || m != matter_ || m < 0 || size_t(answer) >= data->matters[size_t(m)].answers.size() || !offered(m, answer)) return;
     settled_[size_t(m)] = uint8_t(answer + 1), matter_ = matterDue_ = -1;
-    const auto& a = data->matters[size_t(m)].answers[size_t(answer)];
-    act(What::Told, player, -1, -1, -1, data->matters[size_t(m)].topic + ": " + a.word);
+    const auto& q = data->matters[size_t(m)];
+    const auto& a = q.answers[size_t(answer)];
+    act(What::Told, player, -1, -1, -1, a.told.empty() ? q.topic + ": " + a.word : a.told);
     for (auto& e : a.effects) effect(e, player);
+    if (q.letter && q.again) { Effect e; e.kind = Effect::Again, e.key = q.id, e.a = 0, e.in = -30 * q.again, effect(e, player); }
 }
+constexpr int kHurries = 85, kHurry = 2;                        // points from which a letter does not wait its turn, and the days between two of these. Ours
+constexpr int kPresses = 70;                                    // points from which a letter goes before a question of the cabinet, always; below them six times in ten. Ours
 bool States::askable(int m) const {                             // without books the answers that turn dials are not there: is a question left?
     const auto& l = data->matters[size_t(m)].answers;
     int n = 0, real = 0;
@@ -848,14 +868,26 @@ void States::matters() {
     if (player < 0) return;
     const int today = last_.day;
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
-    for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there
-    if (today - lastAsked_ < 14 || last_.side[player].beaten) return;
+    for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
+    if (last_.side[player].beaten) return;
     for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
+    const int since = today - lastAsked_, luck = int(roll(player, 930, lastAsked_) % 100);
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
+    if (since >= 14) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
-    if (best >= 0) matter_ = best, matterDue_ = today + 14, lastAsked_ = today;
+    // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days, in a great week after two, and of the letters the one that presses most.
+    int letter = -1, presses = 0;
+    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
+        int w = m.weight + int(roll(player, 931 + int(i), lastAsked_) % 10);
+        for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
+        if ((since >= 8 + luck % 9 || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
+    }
+    if (letter >= 0 && (best < 0 || presses >= kPresses || luck < 60)) best = letter;
+    if (best < 0) return;
+    const auto& m = data->matters[size_t(best)];
+    matter_ = best, matterDue_ = today + m.days, lastAsked_ = today;
+    for (auto& e : m.comes) effect(e, player);
 }
 void States::answer(int r, Reply reply, int days) {
     if (r < 0 || size_t(r) >= asked_.size() || asked_[size_t(r)] < 0) return;
@@ -978,7 +1010,7 @@ void States::order(int q, Choice::Kind kind, bool force) {
     }
     for (auto& x : choices()) if (x.question == q && x.kind == kind) crises_[size_t(q)].order = uint8_t(1 + 2 * kind + !force);
 }
-int32_t States::daySet(int q, int32_t from) const { return campaigning(from, data->questions[size_t(q)].days); }
+int32_t States::daySet(int q, int32_t from) const { const auto& k = data->questions[size_t(q)]; return campaigning(from, k.days, k.target >= 0 ? months[size_t(k.target)] : Months{}); }
 bool States::claim(int q) {
     if (player < 0 || data->questions[size_t(q)].claimant != player) return false;
     for (auto& a : data->acts) if (a.what == Row::Claim && a.about[0] == q && !holds(a.needs, last_)) return false;
@@ -1038,6 +1070,15 @@ Sum States::endures(int p, int against) const {
     return s;
 }
 int States::worn(int p) const { const Side& s = last_.side[p]; return s.lost * 6 / 10 + (s.capital ? 0 : 120); }
+// A government whose capital is lost goes on from land the enemy cannot reach soon, as long as there is such land and an army that stands; for weeks by itself, and as long as friends stand beside it.
+// Held against: Norway, whose king and government went north on 9 April 1940 and fought on for two months while British, French and Polish troops were there; the Netherlands, five days, with no such land; the
+// Belgian army, eighteen days; Yugoslavia, eleven; Greece, three weeks with a British corps. Sizes ours.
+int States::stays(int p) const {
+    const Side& me = last_.side[p];
+    if (me.refuge < 120 || me.lost >= 700) return 0;
+    const int alone = std::max(0, std::min(180, 60 + me.refuge / 4) - 5 * std::max(0, atWar_[p] >= 0 ? last_.day - atWar_[p] : 0));
+    return me.help >= 10 ? std::max(alone, 100) + std::min(200, 100 + me.help * 2) : alone;
+}
 std::string States::plight(int p, int against) const {
     const Side& s = last_.side[p];
     std::vector<std::string> t = {s.lost >= 600 ? "most of its army is lost" : s.lost >= 400 ? "half its army is lost" : s.lost >= 250 ? "a third of its army is lost" : "its army is exhausted"};
@@ -1087,7 +1128,7 @@ void States::ends() {
         if (k < 0) continue;
         const E e = ending(p, him);
         if (e.kind == E::Nothing || today - atWar_[p] < e.after || worn(p) < 60 || !me.land) continue;       // nobody asks while no enemy stands in his country
-        if (endures(p, him).firm() - worn(p) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
+        if (endures(p, him).firm() - worn(p) + (e.kind == E::Arms ? stays(p) : 0) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
         if (p == player) { pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0}); continue; }        // his own government would ask: it is his to sign
         if (him != player) { conclude(p, him, e); continue; }
         pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0});

@@ -367,7 +367,7 @@ void Terrain::light(const Camera& cam, double dt) {
     const float s = 1 / std::sqrt(0.62f * 0.62f + 0.42f * 0.42f + 0.62f * 0.62f);
     frame.sun = {-0.62f * s, -0.42f * s, 0.62f * s};                                    // afternoon, from the south-west
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
-    frame.tint = palette_.empty() ? tint : 1.7f;
+    frame.tint = going ? 3.0f : palette_.empty() ? tint : 1.7f;
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
     frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
@@ -403,8 +403,8 @@ void Terrain::light(const Camera& cam, double dt) {
 
 void Terrain::skies(const Weather& w, double hours) {
     const auto hour = int64_t(std::floor(hours));
-    if (!w.ready() || hour == skyHour_) return;
-    skyHour_ = hour;
+    if (!w.ready() || (hour == skyHour_ && &w == skyOf_)) return;
+    skyHour_ = hour, skyOf_ = &w;
     constexpr int N = Weather::kSide;
     std::vector<uint8_t> pixels(size_t(N) * N * 4);
     auto byte = [](float v) { return uint8_t(std::clamp(v * 255, 0.0f, 255.0f)); };

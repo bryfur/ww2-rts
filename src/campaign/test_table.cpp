@@ -111,7 +111,7 @@ int main(int argc, char** argv) {
         const auto* t = a.truce(fr);
         if (show && t) for (auto& l : t->lines) printf("      | %s\n", l.c_str());
         int all = 0, held = 0, right = 0, left = 0;
-        for (int q : a.ground->landCells) if (c.law[size_t(q)] == fr) ++all, held += a.owner[size_t(q)] == de, right += a.law[size_t(q)] != fr;
+        for (int q : a.ground->landCells) if (c.law[size_t(q)] == fr && !(a.ground->south() && a.ground->desert[size_t(q)])) ++all, held += a.owner[size_t(q)] == de, right += a.law[size_t(q)] != fr;
         for (auto& u : a.units) left += u.nation == fr && !u.gone_();
         check(t && !a.enemies(fr, de) && a.enemies(gb, de) && !right, "it is signed: no war between the two, no land by right, Britain fights on", t ? double(t->draft.size()) : 0);
         check(held * 100 > all * 25 && held * 100 < all * 85, "part of the country is held, per cent", held * 100.0 / std::max(1, all));

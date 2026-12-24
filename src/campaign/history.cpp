@@ -5,6 +5,8 @@
 #include <cstdio>
 
 namespace campaign {
+constexpr int kFears = 300;                                      // States::alarm, tenths: whom one fears so much one lets in as little as the attacker. Ours
+
 
 namespace {
 std::string low(std::string s) {
@@ -114,6 +116,9 @@ void Campaign::happen(size_t index) {
         // Whoever had given the victim his word and fights the same enemy is from now on its ally, and may stand on its land.
         for (int n : at_war_) if (n != t.nation && n != t.against) for (auto [him, foe] : {std::pair{t.against, t.nation}, {t.nation, t.against}}) if (enemies(uint8_t(n), foe) && !enemies(uint8_t(n), him) && !friends(uint8_t(n), him))
             if (const int p = cabinets.power[n], q = cabinets.power[him]; p >= 0 && q >= 0 && cabinets.states.stands(p, q, cabinets.power[foe])) nations[size_t(n)].friends.add(him), nations[him].friends.add(n);
+        // And whoever is attacked without such a word takes the help of those who fight the same enemy already, unless it fears them as well.
+        if (t.what == Turn::Enter && !busy) if (const int q = cabinets.power[t.against], by = cabinets.power[t.nation]; q >= 0 && by >= 0 && (t.against == player || cabinets.states.resists(q, by)))
+            for (int n : at_war_) if (n != t.against && enemies(uint8_t(n), t.nation) && !enemies(uint8_t(n), t.against) && !friends(uint8_t(n), t.against) && !nations[size_t(n)].fallen) if (const int p = cabinets.power[n]; p >= 0 && cabinets.states.alarm(q, p) < kFears) nations[size_t(n)].friends.add(t.against), nations[t.against].friends.add(n);
         // Its small partners do not count: the others judge the one who leads the attack.
         bool partner = false;
         for (int n : at_war_) partner |= friends(t.nation, uint8_t(n)) && n != t.nation && enemies(uint8_t(n), t.against) && nations[size_t(n)].start > a.start;

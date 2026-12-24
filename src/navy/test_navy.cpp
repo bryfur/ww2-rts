@@ -54,7 +54,7 @@ int main() {
     {   // Cut off behind the straits there is no way, and that is known at once: whoever is cut off asks for it nine times an hour.
         Water::Ship s;
         s.draught = 60, s.length = 150;
-        for (size_t i = 0; i < book.water.passages.size() && i < 64; ++i) if (book.water.passages[i].name == "Bosporus" || book.water.passages[i].name == "Dardanelles") s.shut |= 1ull << i;
+        for (size_t i = 0; i < book.water.passages.size() && i < 64; ++i) if (book.water.passages[i].name == "Bosporus" || book.water.passages[i].name == "Dardanelles") s.shut |= uint64_t(1) << i;
         double x = 0, y = 0;
         map::project(31.5, 45.5, x, y);
         const Point odessa{int32_t(x), int32_t(y)};

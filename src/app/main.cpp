@@ -77,7 +77,8 @@ private:
     Options opt_;
     SDL_Window* window_ = nullptr;
     map::World world_;
-    map::Weather weather_;
+    std::shared_ptr<map::Weather> weather_ = std::make_shared<map::Weather>();         // before there is a war, and where a war has none
+    std::shared_ptr<const map::Weather> sky_;           // of the war on the table: the one its armies feel
     int skyFrom_ = -1;                                  // the day the weather was begun for
     Gpu gpu_;
     Terrain terrain_;
@@ -144,11 +145,12 @@ void App::render(float dt, bool text) {
     cam_.eye(ex, ey, ez);
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + Camera::kHigh + (Camera::kHigh < 6 ? 0 : cam_.dist * 0.05);      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
-    if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
+    if (const int day = game_.begins / 1440; day != skyFrom_) weather_->start(1, 14, day), skyFrom_ = day;     // a war of another start has been begun or opened
+    if (auto w = game_.war && game_.war->sky ? game_.war->sky : std::shared_ptr<const map::Weather>(weather_); w != sky_) sky_ = std::move(w), game_.weather = sky_.get();
     const bool stage = game_.stage.on || (flight_.stage && cam_.dist < 250e3);
     const double hours = stage ? game_.begins / 60 + game_.stage.hour : opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
     world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
-    if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
+    if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = sky_->at(hours + campaign::Campaign::skyShift * 24, cam_.x, cam_.y), terrain_.skies(*sky_, hours + campaign::Campaign::skyShift * 24), terrain_.season = map::Weather::month(hours + campaign::Campaign::skyShift * 24);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.hazy = 1, terrain_.cast = {};
     if (stage) {                                        // the same fair morning every time
@@ -265,7 +267,7 @@ void App::move(double dt) {
         e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
         event(e, quit, true);
     }
-    game_.landsShown = terrain_.tint > 0, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms);
+    game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms);
     if (fly(dt)) return;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
@@ -342,7 +344,8 @@ void App::event(const SDL_Event& given, bool& quit, bool usual) {
 #ifndef __EMSCRIPTEN__                                  // there the page does it: a browser asks for the player's own hand
         if (e.key.key == SDLK_F11 && window_) SDL_SetWindowFullscreen(window_, !(SDL_GetWindowFlags(window_) & SDL_WINDOW_FULLSCREEN));
 #endif
-        if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 ? 0.0f : 1.0f;      // politics on or off
+        if (e.key.key == SDLK_P) terrain_.tint = terrain_.tint > 0 && !terrain_.going ? 0.0f : 1.0f, terrain_.going = false;      // politics on or off
+        if (e.key.key == SDLK_F5) terrain_.going = !terrain_.going;     // the ground as an army finds it
         if (e.key.key == SDLK_HOME) goal_ = 5.2e6, cam_.yaw = cam_.tilt = 0, anchorX_ = anchorY_ = 0, game_.look.wanted = false, ++game_.look.hands;
     }
 }
@@ -377,6 +380,7 @@ int App::play() {                                       // sixty frames to the s
         for (int i = 0; i < 2; ++i) frame(false);
         save("shots/" + n + ".png");
     };
+    p.sky = [&](const std::string& day) { int to = 0; campaign::Campaign::skyShift = calendar::read(day.c_str(), to) ? to - int(std::floor(game_.minutes() / 1440)) : 0; };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;
@@ -550,7 +554,7 @@ int App::run(const Options& o) {
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
     terrain_.globe.start(o.data + "/world.globe", world_);
-    if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
+    if (auto w = map::Weather::of(world_.folder + "europe.sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -587,14 +591,14 @@ int App::run(const Options& o) {
             return fprintf(stderr, "\n"), 2;
         }
         for (auto& x : all) if (x.id == o.start) s = x;
-        game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_.start(1, 14, s.day);
+        game_.start = s.id == all[0].id ? "" : s.id, game_.eve(s.day * 24 + s.hour), weather_->start(1, 14, s.day);
     }
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
-    game_.world = &world_, game_.weather = &weather_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
+    game_.world = &world_, sky_ = weather_, game_.weather = sky_.get(), game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
@@ -648,7 +652,7 @@ bool App::step() {                                      // of the real game, wit
             fclose(f), rename((opt_.targets + ".new").c_str(), opt_.targets.c_str());
         }
     }
-    if (!later_.joinable() && gpu_.frame > 30 && weather_.far()) later_ = std::thread([this] { map::later = true, weather_.rest(); });
+    if (!later_.joinable() && gpu_.frame > 30 && weather_->far()) later_ = std::thread([this] { map::later = true, weather_->rest(); });
     if (opt_.tell > 0) tell();
     if (opt_.seconds > 0 && time_ > opt_.seconds) quit = true, printf("%llu frames in %.1f s, %d tiles, %d places waiting, %s video\n", (unsigned long long)gpu_.frame, time_, terrain_.stats.tiles, terrain_.stats.pending, SDL_GetCurrentVideoDriver());
     return quit;

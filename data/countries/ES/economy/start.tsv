@@ -273,4 +273,6 @@ gold_from	0		ours	low	Clearing and gold are two purses: 0, what clearing cannot 
 trains_usual	10		ours	low	Wagon loads a day for the garrisons, beside loads_army
 war.trains_usual	60		ours	low	
 by_region	1		ours	low	
+grain_spread	850		ours	low	Of the days to the next harvest, thousandths, over which the barns are shared out: the state got 1,103 of 2,870 thousand tonnes of the wheat of 1939 at its fixed price and 449 of 2,161 of 1940 (BDE05, INE43); the rest was hidden, sold dear and eaten first
+bread_by_rail	300		ours	low	What a day without trains takes from the bread of the towns, thousandths: early in 1941 fifteen to twenty thousand wagon loads waited where 14,000 a week were moved (CUELLAR15)
 fit_until	194201		ours	low	How far out/economy --fit follows the lists

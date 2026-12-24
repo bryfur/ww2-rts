@@ -29,7 +29,6 @@ std::string plain(const std::string& s) { return s.substr(0, s.find(" (")); }
 std::string count(int n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
 std::string divisions(int n) { static const char* w[] = {"no division", "one division", "two divisions", "three divisions", "four divisions", "five divisions", "six divisions"}; return n >= 0 && n < 7 ? w[n] : std::to_string(n) + " divisions"; }
 std::string about(const std::string& place) { return place.empty() ? "there" : place[0] >= 'a' && place[0] <= 'z' ? place : "at " + place; }        // "north of Radom", "at Radom"
-bool frost(int hour) { return calendar::dateOf(hour / kDay).month <= 2; }
 std::string men(int n) { return n >= 1000 ? "some " + count((n + 500) / 1000 * 1000) + " men" : n >= 100 ? "some " + count((n + 50) / 100 * 100) + " men" : "fewer than a hundred men"; }
 std::string roughly(int days) { return days <= 4 ? "within days" : days <= 10 ? "in about a week" : days <= 18 ? "in about two weeks" : "in three or four weeks"; }
 }  // namespace
@@ -109,8 +108,8 @@ Campaign::Calm Campaign::calm(int h) const {
 
 // ---- What the weeks do ---------------------------------------------------------------------------------------------
 float Campaign::building(const Unit& u, int cell, Duty d) const {
-    // Before concrete of peace there is less to do, and in January and February the ground is frozen: half.
-    return kBuild[int(d)] * float(u.men) / 15000 * (fort(cell) >= 60 ? 0.5f : 1.0f) * (frost(hour) ? 0.5f : 1.0f);
+    // Before concrete of peace there is less to do, and frozen or drowned ground is slow work.
+    return kBuild[int(d)] * float(u.men) / 15000 * (fort(cell) >= 60 ? 0.5f : 1.0f) * digs(cell);
 }
 float Campaign::learning(const Unit& u, Duty d) const {
     const bool touched = faced(u), crew = types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local;
@@ -157,7 +156,7 @@ void Campaign::school(int i) {
         }
         for (int s = 0; s < 2; ++s) if (next[s] >= 0) build(next[s], 0.5f, 222 + s);
     }
-    u.weary = int16_t(std::clamp(u.weary + (touched ? kTiresIn : kTiresOut)[k] + (frost(hour) && touched && d != Duty::Rest ? 2 : 0), 0, 900));
+    u.weary = int16_t(std::clamp(u.weary + (touched ? kTiresIn : kTiresOut)[k] + (soil(u.cell).night < 0 && touched && d != Duty::Rest ? 2 : 0), 0, 900));
     u.experience = int16_t(u.experience + draw(learning(u, d), i, 221));
     if (d == Duty::Train && u.ammo > 400) u.ammo = int16_t(std::max(400, u.ammo - 12));       // live firing; the depots make it up as they can
     if (u.nosed < 0 || ground->apart(u.nosed, u.cell) > 2) u.nose = 0, u.nosed = u.cell;       // another front: what it knew of the last one is of no use here

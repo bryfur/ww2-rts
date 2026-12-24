@@ -5,6 +5,7 @@
 #include "chancellery.hpp"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 
 namespace campaign {
 namespace {
@@ -41,10 +42,25 @@ states::View Campaign::view() const {
     if (reports) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]) for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && o != n && !friends(n, o)) if (const Estimate& e = reckoned(n, o); e.hour >= 0 && !v.side[q].beaten && v.side[q].day30 > 0) v.seen[p][q] = std::max(1, e.men30 * k.data->powers[p].sees / 100);
     if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
     for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
+    // How the people live whose books are kept: bread and trains of the last whole month, petrol for so many days as it was used then.
+    auto homes = [&](const Country& b) {
+        if (!b || k.power[b.nation] < 0) return;
+        const auto& e = b.economy;
+        const nation::Month m = e.months().empty() ? e.now() : e.months().back();
+        states::Side& s = v.side[k.power[b.nation]];
+        if (m.ration > 0) s.bread = int16_t(m.ration / 10);
+        if (m.railWant > 0) s.trains = int16_t(std::min<int64_t>(100, 100 * int64_t(m.railDone) / m.railWant));
+        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
+    };
+    homes(home);
+    for (auto& q : lands) homes(q);
     // What their supreme commands say of the wars they think of: supreme.cpp.
     for (auto& b : ledger) if (const int p = k.power[b.nation]; p >= 0) v.can[p] = b.cans;
-    // Who has a border with whom, as the land is by right.
-    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::bit(q), v.near[q] |= states::bit(p);
+    // Who has a border with whom, as the land is by right; and whose troops stand at it, whoever the land belongs to: the Germans at the Pyrenees.
+    for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) {
+        if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::bit(q), v.near[q] |= states::bit(p);
+        if (const int q = k.power[owner[size_t(o)]]; q >= 0 && q != p) v.stands[p] |= states::bit(q);
+    }
     // What decides how a war can end: src/peace.
     if (affairs) {
         v.ruled = true;
@@ -55,6 +71,20 @@ states::View Campaign::view() const {
         int64_t tons[kNations] = {};
         for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
         for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::bit(p);
+    }
+    // Where the enemy is in the country: what of it he cannot reach within a week or two, and who has come to help.
+    for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && v.side[p].land > 0 && !v.side[p].beaten) {
+        states::Side& s = v.side[p];
+        const int far = refuge(n, &s.refuge);
+        if (far < 0) s.refuge = 0;
+        int help = 0;
+        for (auto& u : units) if (u.nation != n && friends(n, u.nation) && !u.gone_() && types[size_t(u.type)].men >= 3000) {
+            const navy::Voyage* w = u.state == State::OnShip && sea ? sea.voyage(int(&u - units.data())) : nullptr;
+            const int cell = u.inField() ? u.cell : w && !w->home ? ground->cellAt(w->what.to.x, w->what.to.y) : -1;
+            const int on = cell < 0 ? -1 : ground->land[size_t(cell)] ? cell : coast_.empty() ? -1 : coast_[size_t(cell)];
+            if (on >= 0 && law[size_t(on)] == n && (!u.inField() || u.cut < 48)) help += big(u) ? 10 : 3;
+        }
+        s.help = int16_t(std::min(help, 3000));
     }
     // Limited wars: one asked for so much land and has it.
     for (size_t q : k.data->asked) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
@@ -82,6 +112,24 @@ void Campaign::propose(uint8_t by, uint8_t against, int32_t day, std::string tex
     timeline.push_back(std::move(t));
 }
 
+// Of its own land, what no enemy troops could reach soon: farther from any of them than 200 km, or over water from them. The town there where a government could go to, -1: none; share: thousandths of the country.
+int Campaign::refuge(uint8_t n, int16_t* share) const {
+    const Ground& g = *ground;
+    std::vector<int32_t> foes;
+    for (auto& u : units) if (enemies(n, u.nation) && u.inField() && u.state != State::Mobilising && (foes.empty() || g.apart(foes.back(), u.cell) > 1)) foes.push_back(u.cell);
+    int whole = 0, left = 0, best = -1;
+    double most = 0;
+    std::vector<uint8_t> safe(g.size());
+    for (int c : g.landCells) if (law[size_t(c)] == n) {
+        ++whole;
+        if (!friends(n, owner[size_t(c)]) || std::any_of(foes.begin(), foes.end(), [&](int32_t f) { return g.apart(c, f) < 25 && g.byLand(c, f); })) continue;
+        ++left, safe[size_t(c)] = 1;
+    }
+    for (auto& t : g.cities) if (safe[size_t(t.cell)]) if (const double v = std::sqrt(double(t.people) + 1) + 6 * sizeOf(t.cell); v > most) most = v, best = t.cell;
+    if (share) *share = int16_t(whole ? left * 1000 / whole : 0);
+    return best;
+}
+
 void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
@@ -93,6 +141,11 @@ void Campaign::govern() {
         states::Outlook& o = v.outlook[p];
         o.busy = q.on || std::any_of(resolves.begin(), resolves.end(), [&](const Resolve& r) { return r.nation == n && r.foe == q.foe; });
         o.foe = k.power[q.foe], o.around = q.around, o.through = q.through, o.ready = q.ready, o.time = q.time;
+    }
+    // A government whose capital has gone moves to what is left, once.
+    for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && !v.side[p].capital && !v.side[p].beaten && v.side[p].refuge >= 120 && hour < nations[n].warSince + 90 * 24) if (const int to = refuge(n, nullptr); to >= 0) {
+        static const char* const on = " and fights on from there";
+        if (std::none_of(events.begin(), events.end(), [&](const Event& e) { return e.nation == n && e.what == Event::Note && e.hour >= nations[n].warSince && e.text.ends_with(on); })) say(Event::Note, n, to, n == player || friends(player, n) || enemies(player, n) ? 2 : 1, (n == player ? std::string("Our government") : "The government of " + k.states.the(int(p))) + " goes to " + place(to) + on);
     }
     const std::vector<states::Act> today = k.states.morning(v);
     if (k.states.dealt()) strays();

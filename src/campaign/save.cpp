@@ -507,6 +507,20 @@ template <class A> void Campaign::visit(A& a) {
         if (sea) for (auto& s : sea.ships) a.ok = a.ok && size_t(s.type) < sea.book->classes.size() && (drafts || !classes_);
         if (!drafts) for (Country* k : [&] { std::vector<Country*> v{&home}; for (auto& l : lands) v.push_back(&l); return v; }()) if (*k) for (auto& w : k->economy.works()) a.ok = a.ok && (w.kind != nation::Work::Pieces || size_t(w.what) < k->files->data->designs.size());
     }
+    // Landings, and men who are taken off a beach, landing.cpp: only if there have been any. It begins with a 25.
+    bool overs = !landings.empty() || landings_ || !wishes.empty();
+    if constexpr (A::reading) overs = a.ok && a.p != a.end && *a.p == 25, landings.clear(), landings_ = 0, wishes.clear();
+    if (overs) {
+        uint8_t mark = 25, version = 1;
+        all(mark, version, landings_);
+        if (version != 1) a.ok = false;
+        a.list(landings, [&](Landing& l) {
+            all(l.phase, l.end, l.id, l.place, l.port, l.hq, l.nation, l.foe, l.away, l.surprise, l.ordered, l.hour, l.begun, l.known, l.portAt, l.towed, l.brings, l.needs, l.ships, l.sunk, l.delays, l.guns, l.tanks), a.text(l.name);
+            a.list(l.parts, [&](Landing::Part& p) { all(p.is, p.unit, p.beach, p.first, p.was, p.men, p.ashore, p.fallen, p.drowned, p.taken, p.flies); });
+        });
+        a.list(wishes, [&](Wish& w) { all(w.nation, w.place, w.hour, w.sum, w.clear); });
+        if (sea) for (auto& v : sea.voyages) all(v.what.storm, v.what.light, v.what.swift, v.what.leave);
+    }
     // Commanders, people.cpp: part 26, only where that is set. By the ids of data/oob/commanders.tsv, so that new rows there shut no older war.
     bool led = persons;
     if constexpr (A::reading) led = a.ok && a.p != a.end && *a.p == 26, persons = false, officers.clear(), chairs.clear();
@@ -551,6 +565,16 @@ template <class A> void Campaign::visit(A& a) {
         a.list(dumps, [&](Dump& d) { all(d.cell, d.nation, d.tons, d.since); if (d.cell < 0 || size_t(d.cell) >= ground->size() || d.nation >= kNations || d.tons < 0) a.ok = false, d = {}; });
         a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (size_t(w.first < 0 ? -1 - w.first : w.first) >= units.size()) a.ok = false, w = {}; });
     }
+    // The weather, sky.cpp: how much of it is history's, whom the cold has taken and what the staffs have said about the ground. It begins with a 29. A war without it has the sky of its seed from this day on.
+    bool skied = season != nullptr;
+    if constexpr (A::reading) skied = a.ok && a.p != a.end && *a.p == 29, skyReal = season ? season->get("real", 14) : 14, frozen.clear();
+    if (skied) {
+        uint8_t mark = 29;
+        a.number(mark), a.number(skyReal), visitCountries(a, frozen, [&](int32_t& n) { a.number(n); });
+        a.list(grounds, [&](Told& q) { all(q.hq, q.what, q.hour); });
+        if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
+        for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
+    } else grounds.clear();
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -658,6 +682,11 @@ bool Campaign::sound() const {
         ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
         for (int32_t i : f.bound) ok &= i >= 0 && size_t(i) < units.size();
     }
+    for (auto& w : wishes) ok &= w.nation < kNations && on(w.place);
+    for (auto& l : landings) {
+        ok &= l.phase < Landing::kPhases && l.end < Landing::kEnds && l.nation > 0 && l.nation < kNations && l.foe < kNations && on(l.place) && cell(l.port) && staff(l.hq) && !l.parts.empty();
+        for (auto& p : l.parts) ok &= p.is < Landing::Part::kIs && p.unit >= 0 && size_t(p.unit) < units.size() && cell(p.beach) && staff(p.was);
+    }
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
         for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();
@@ -695,7 +724,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
+    forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
     if (reports) rims();
     return true;
 }

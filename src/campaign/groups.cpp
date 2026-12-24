@@ -269,6 +269,8 @@ int Campaign::dissolve(int h) {
     if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].own || hqs[size_t(h)].nation != player) return 0;
     const std::string name = hqs[size_t(h)].name;
     const int cell = hqs[size_t(h)].cell;
+    if (persons && leader(h) >= 0) leaves(leader(h), Dissolved), seat();
+    if (persons) chairs[size_t(h)] = {};
     int n = 0;
     std::vector<int> corps, divisions;
     for (int i : under_[size_t(h)]) n += movable(units[size_t(i)]);

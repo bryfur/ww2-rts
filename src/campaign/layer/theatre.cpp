@@ -140,6 +140,7 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 void Theatre::update(View& v, Game& g) {
     g.supplyShown = supply_;
     if (!war_) return;
+    if (Campaign::skyShift) war_->weather();                       // a script has asked for the sky of another day
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
@@ -197,8 +198,10 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = m.id.starts_with("deal:") ? ui::office(g, "foreign", "Foreign Office") : desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet && !m.calm && !m.waits, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
-        for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
+        p.id = m.id, p.flag = m.flag, p.place = m.place, p.sign = m.sign, p.from = !m.from.empty() ? m.from : m.id.starts_with("deal:") ? ui::office(g, "foreign", "Foreign Office") : desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet && !m.calm && !m.waits, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        auto signs = [](const std::vector<Memo::Sign>& l) { std::vector<app::Paper::Sign> out; for (auto& x : l) out.push_back({x.text, x.country, x.hint, x.good}); return out; };
+        for (auto& a : m.answers) p.answers.push_back({a.word, a.price, signs(a.signs)});
+        p.stands = signs(m.stands);
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away
             const bool fresh = told_.insert(p.id).second;

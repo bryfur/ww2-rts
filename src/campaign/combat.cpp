@@ -27,6 +27,7 @@ float Campaign::power(const Unit& u, bool attacking) const {
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;
     if (u.away) f *= 1 - float(u.away) / 1000;                  // quiet.cpp: at school behind the line
+    if (!landings.empty() && &u >= units.data() && &u < units.data() + units.size()) f *= overBeach(int(&u - units.data()));        // landing.cpp: the rest of it is still on the ships
     return f;
 }
 

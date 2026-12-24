@@ -22,7 +22,7 @@ void Ui::take(app::Game& g, const app::Opening& o) {
     g.selected.clear(), g.formations.clear(), step_ = pupil_ = lessonWaits_ = -1, clashes_.clear(), seen_.clear(), weighedFor_ = -1;
     warBegin(g);
     countries_ = false, page_ = 0, wroteAt_ = -1, open_.clear(), put_.clear(), westAt_ = westFrom_ = -1, turns_.clear(), forcing_ = -1, g.papers.clear(), g.answers.clear(), attack_ = 0, decided_.clear(), day_ = false;
-    slips_.clear(), found_.clear(), lullSeen_ = -1, seat_ = {};
+    slips_.clear(), found_.clear(), lullSeen_ = -1, seat_ = {}, person_ = {}, postSeen_.clear();
     if (!o.file) { if (g.front && g.war) { g.war->affairs.on = true, g.war->setCalm(true), g.war->setPersons(true); if (!std::getenv("WW2_LED")) g.war->setWaits(waitOn_); } return; }       // WW2_LED: for scripts about something else
     if (const savefile::Part* p = o.file->find("desk")) {
         std::istringstream in(std::string(p->bytes.begin(), p->bytes.end()));
@@ -440,9 +440,12 @@ app::Paper Ui::westPaper(app::Game& g) {
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
     q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";
     if (east) q.text += say(" %d of our divisions are east of Berlin and would have to go there by rail.", east);
-    auto season = [](int hour) {
+    int way = -1;                                               // what is usual there at that time of the year
+    for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Belgium") way = c.seat(uint8_t(i));
+    auto season = [&](int hour) {
+        const Soil s = way >= 0 ? c.usual(way, hour / 24) : Soil{};
         const int m = (calendar::monthOf(hour / 24) % 12) + 1;
-        return m >= 10 && m <= 11 ? " Wet ground, short days, little flying weather." : m == 12 || m <= 2 ? " Winter: frost or mud, the shortest days, little flying weather." : m <= 4 ? " The ground is still soft." : "";
+        return std::string(s.mud >= 15 ? " The ground there is usually soft then." : s.snow >= 5 || s.frost >= 8 ? " Frost and snow are usual then." : "") + (m >= 11 || m <= 2 ? " Short days, little flying weather." : "");
     };
     q.answers = {{"Rest and attack in spring", "The enemy has the winter too. The order comes back to you in " + std::string(calendar::monthName((calendar::monthOf(spring / 24 - 14) % 12) + 1)) + "."}};
     for (int k = 0; k < 2; ++k) if (!k || west_[1] != west_[0]) q.answers.push_back({"Attack on " + dateOf(west_[k] / 24), say("%d of the %d divisions assigned to it can be there by then.", westThere_[k], westAll_) + season(west_[k]) + " The trains start at once; the order itself comes to you two weeks before."});
@@ -523,7 +526,11 @@ void Ui::desk(app::Game& g) {
     for (auto& q : g.papers) {
         const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_;          // he has set it himself, and is told so when it is decided
         if (aim && !put_.count(q.id) && (((ask_ || pool_ || lull_ || slips_.his()) && g.paused) || end_ || !open_.empty())) continue;        // after what he is about; a slip he lets lie while the clock runs is no reason
-        if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+        if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) {
+            paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+            // It speaks of a place: the map goes there, so that the place lies in what the paper leaves free of it.
+            if (q.placed && !q.sign.empty()) g.flyTo(q.x + 0.13 * 1.25e6, q.y, 1.25e6, moves_ ? 0.9 : 0.01);
+        }
         if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);
@@ -558,6 +565,28 @@ void Ui::traySheet(Paint& p, app::Game& g) {
         open_ = std::min_element(g.papers.begin(), g.papers.end(), [](auto& a, auto& b) { return a.kind != b.kind ? a.kind < b.kind : a.due < b.due; })->id, choice_ = -1, readTop_ = 0, sound::play(sound::Cue::Paper);
     }, {}, "papers"});
 }
+// What an answer does, in small signs side by side: blue for a gain, red for a loss, with the arms of whoever it is about. The whole sentence comes with the pointer. Returns how high they stand; without `draw` it only measures.
+static float signs(Paint& p, const std::vector<app::Paper::Sign>& l, float x, float y, float wide, bool draw, float mx, float my, std::string* hint) {
+    const float s = p.s, high = 17 * s, gap = 4 * s;
+    float at = x, top = y;
+    for (auto& q : l) {
+        const bool arms = !q.country.empty() && Paint::known(q.country);
+        const std::string text = arms || q.country.empty() ? q.text : q.country + " " + q.text;
+        const float w = p.t.width(text, {12 * s, 0, 0, 0.012f, Text::Sign}) + (arms ? 27 : 13) * s;
+        if (at > x && at + w > x + wide) at = x, top += high + gap;
+        if (draw) {
+            const uint32_t ink = q.good ? kBlue : kRed;
+            const Rect r{at, top, at + w, top + high};
+            const bool near = r.has(mx, my);
+            p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(ink, near ? 0.26f : 0.12f)), p.t.box(r.x0, r.y0, r.x0 + 2 * s, r.y1, ink);
+            if (arms) p.emblem(at + 12 * s, top + high / 2, 6.5f * s, q.country);
+            p.sign(at + (arms ? 22 : 7) * s, top + 12.6f * s, text, 12, mix(ink, kInk, 0.25f));
+            if (near && hint) *hint = q.hint;
+        }
+        at += w + gap;
+    }
+    return l.empty() ? 0 : top + high - y;
+}
 // One paper. An answer is pointed at first and signed then: its price is read before it is paid.
 void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
@@ -578,10 +607,12 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     std::vector<std::vector<std::string>> prices, names;
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) names.push_back(p.wrap(q.answers[i].word, 14.5f, inner - 34 * s - (int(i) == q.standing ? 130 * s : 0)));
     float rows = 0;
-    if (!plain) for (auto& a : q.answers) prices.push_back(a.price.empty() ? std::vector<std::string>{} : p.wrap(shares(a.price), 12.5f, inner - 34 * s)), rows += (30 + float(prices.back().size()) * 15 + float(names[prices.size() - 1].size() - 1) * 17) * s;
+    std::vector<float> under;                                   // the signs of each
+    const float stood = q.stands.empty() ? 0 : signs(p, q.stands, 0, 0, inner, false, 0, 0, nullptr) + 14 * s;
+    if (!plain) for (auto& a : q.answers) prices.push_back(a.price.empty() ? std::vector<std::string>{} : p.wrap(shares(a.price), 12.5f, inner - 34 * s)), under.push_back(signs(p, a.signs, 0, 0, inner - 22 * s, false, 0, 0, nullptr)), rows += (30 + float(prices.back().size()) * 15 + float(names[prices.size() - 1].size() - 1) * 17) * s + (under.back() > 0 ? under.back() + 3 * s : 0);
     const std::vector<std::string> head = p.wrap(q.title, 22, inner - 110 * s);
     // What does not fit is read on; the answers are always in sight.
-    const float bare = (168 + float(head.size() - 1) * 24) * s + rows;
+    const float bare = (168 + float(head.size() - 1) * 24) * s + rows + stood;
     const int fits = std::max(3, int((p.v.h - 16 * s - bare) / (19 * s))), lines = int(body.size()), last = lines > fits ? lines - fits + 2 : 0, seen = last ? fits - 1 : lines;
     if (scrolled_ != q.id) scrolled_ = q.id, readTop_ = 0;
     readTop_ = std::clamp(readTop_, 0, last);
@@ -593,6 +624,8 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
+    // A letter from abroad bears the arms of whoever writes, at the left of its heading.
+    if (!q.flag.empty() && Paint::known(q.flag)) p.emblem(x0 + 19 * s, y0 + 44 * s, 12 * s, q.flag);
     p.type(x, y, head[0], 22);
     for (size_t i = 1; i < head.size(); ++i) p.type(x, y += 24 * s, head[i], 22);
     p.type(e, y0 + 50 * s, dateOf(g.war->hour / 24), 13, kFaint, Right);
@@ -605,6 +638,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
         button(p, {e - 88 * s, y - 34 * s, e, y - 12 * s}, more ? "Read more" : "From the top", 0, false, [this, more, seen] { readTop_ = more ? readTop_ + seen - 1 : 0, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
     }
     y -= 14 * s;
+    if (stood > 0) signs(p, q.stands, x, y - 2 * s, e - x, true, mx_, my_, &hint_), y += stood;
     auto sign = [this, &g, id = q.id](int n) {
         if (id.starts_with("ally:")) did("send");
         if (id.starts_with("act:")) ++did_["paper:" + id.substr(4, id.find(':', 4) - 4)];                // what was asked of him, by name: steps.tsv
@@ -614,16 +648,17 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
         sound::play(sound::Cue::Stamp), paperDone(g);
     };
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) {
-        const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15 + float(names[i].size() - 1) * 17) * s};
+        const Rect row{x - 8 * s, y, e + 8 * s, y + (26 + float(prices[i].size()) * 15 + float(names[i].size() - 1) * 17) * s + (under[i] > 0 ? under[i] + 3 * s : 0)};
         const bool on = choice_ == int(i);
         if (on || row.has(mx_, my_)) p.t.box(row.x0, row.y0, row.x1, row.y1, on ? kWash : alpha(kInk, 0.06f));
         p.t.frame(x, y + 7 * s, x + 11 * s, y + 18 * s, l, kInk);
         if (on) p.cross(x + 5.5f * s, y + 12.5f * s, 5 * s, 2 * s, kBlue);
         float end = 0;
         for (size_t k = 0; k < names[i].size(); ++k) end = p.type(x + 22 * s, y + (17 + float(k) * 17) * s, names[i][k], 14.5f, on ? kBlue : kInk);
-        const float under = float(names[i].size() - 1) * 17 * s;
-        if (int(i) == q.standing) p.sign(x + 32 * s + end, y + under + 17 * s, "if you do not answer", 12, kFaint);
-        for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + under + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
+        const float low = float(names[i].size() - 1) * 17 * s;
+        if (int(i) == q.standing) p.sign(x + 32 * s + end, y + low + 17 * s, "if you do not answer", 12, kFaint);
+        for (size_t k = 0; k < prices[i].size(); ++k) p.type(x + 22 * s, y + low + (33 + float(k) * 15) * s, prices[i][k], 12.5f, kFaint);
+        signs(p, q.answers[i].signs, x + 22 * s, y + low + (24 + float(prices[i].size()) * 15) * s, inner - 22 * s, true, mx_, my_, &hint_);
         hots_.push_back({row, [this, i] { choice_ = int(i); }, {}, say("answer:%zu", i + 1)});
         y = row.y1 + 4 * s;
     }

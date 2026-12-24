@@ -47,7 +47,8 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         const std::string a = of.substr(0, dash), b = dash == std::string::npos ? "" : of.substr(dash + 1);
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
-        static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short}};
+        static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short},
+            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
@@ -59,9 +60,17 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
             f.kind = s->second;
             if ((f.a = int16_t(d.power(a))) < 0) return bad();
             if (f.kind == Fact::AtWar && !b.empty()) f.kind = Fact::War;
-            if (f.kind == Fact::War || f.kind == Fact::Word) { if ((f.b = int16_t(d.power(b))) < 0) return bad(); }
-            else if (f.kind == Fact::Lost || f.kind == Fact::Level) { if (b.empty() || !std::isdigit(static_cast<unsigned char>(b[0]))) return bad(); f.b = int16_t(std::atoi(b.c_str())); }
+            if (f.kind == Fact::Wary) {                         // "wary:GB-ES-30": it mistrusts it by 30 points or more
+                const size_t second = b.find('-');
+                const int of_ = d.power(b.substr(0, second)), points = second == std::string::npos ? 0 : std::atoi(b.c_str() + second + 1);
+                if (of_ < 0 || points < 1 || points > 80) return bad();
+                f.b = int16_t(of_ + points * kPowers);
+            } else if (f.kind == Fact::War || f.kind == Fact::Word || f.kind == Fact::Stands) { if ((f.b = int16_t(d.power(b))) < 0) return bad(); }
+            else if (f.kind == Fact::Lost || f.kind == Fact::Level || f.kind == Fact::Bread || f.kind == Fact::Trains || f.kind == Fact::Petrol || f.kind == Fact::Army) { if (b.empty() || !std::isdigit(static_cast<unsigned char>(b[0]))) return bad(); f.b = int16_t(std::atoi(b.c_str())); }
             else if (!b.empty()) return bad();
+        } else if (word == "said") {                            // "said:es_cotton": that letter has been answered; "said:es_cotton-2": with its second answer
+            if ((f.a = int16_t(d.letter(a))) < 0 || (!b.empty() && !std::isdigit(static_cast<unsigned char>(b[0])))) return bad();
+            f.kind = Fact::Said, f.b = int16_t(b.empty() ? 0 : std::atoi(b.c_str()));
         } else if (word == "season") {
             f.kind = Fact::Season, f.a = int16_t(std::atoi(a.c_str())), f.b = int16_t(std::atoi(b.c_str()));
             if (f.a < 1 || f.b > 12 || f.a > f.b) return bad();
@@ -93,8 +102,8 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
             out.push_back(e);
             continue;
         }
-        if (t.size() >= 3 && t[t.size() - 2] == "in") { if ((e.in = std::atoi(t.back().c_str())) < 1) return bad("in how many quarters: " + w); t.resize(t.size() - 2); }
-        if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); t.resize(t.size() - 2); }
+        if (t.size() >= 3 && t[t.size() - 2] == "in") { if ((e.in = std::atoi(t.back().c_str())) < 1) return bad("in how many quarters: " + w); if (t.back().back() == 'd') e.in = -e.in; t.resize(t.size() - 2); }
+        if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); if (t.back().back() == 'd') e.quarters = -e.quarters; t.resize(t.size() - 2); }
         bool ok = false;
         if (t[0] == "pace") e.kind = E::Pace, ok = power() && value(2) && e.quarters;
         else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
@@ -119,6 +128,16 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
         else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "troops") {                            // "troops 2 -5.45 36.13 Algeciras"
+            e.kind = E::Troops, ok = t.size() >= 5 && value(1) && e.value > 0;
+            for (size_t k = 2; ok && k < t.size(); ++k) e.key += (k > 2 ? " " : "") + t[k];
+        }
+        else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
+        else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
+            static const char* const known[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "avgas", "petrol", "diesel", "fueloil", "grain"};
+            e.kind = E::Goods, ok = t.size() == 3 && value(2) && std::any_of(std::begin(known), std::end(known), [&](const char* k) { return t[1] == k; });
+            if (ok) e.key = t[1];
+        }
         else if (t[0] == "anew") e.kind = E::Anew, ok = t.size() == 1;
         else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')); }
         if (!ok) return bad("nobody knows this effect: " + w);
@@ -215,7 +234,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         }
         states.push_back({first, std::move(more)});
     }
-    if (!pathsNamed(folder, d, error)) return false;
+    if (!pathsNamed(folder, d, error) || !lettersNamed(folder, d, error)) return false;
     for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
         Offer o;
         o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
@@ -329,7 +348,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             for (char c : quarter) if (std::isdigit(static_cast<unsigned char>(c))) digits += c;       // 1936Q1 or 1936-Q1
             if (digits.size() != 5 || digits[4] < '1' || digits[4] > '4') return bad("which quarter?");
             const std::string id = d.powers[p].id + ":" + digits + ":" + topic;
-            if (d.matters.empty() || d.matters.back().id != id) {
+            if (d.matters.empty() || d.matters.back().letter || d.matters.back().id != id) {
                 Data::Matter m;
                 m.power = int(p), m.id = id, m.topic = topic, m.text = text.at(row, "text"), m.from = calendar::dayOf(std::atoi(digits.substr(0, 4).c_str()), (digits[4] - '1') * 3 + 1, 1), m.star = -1;
                 std::string why;
@@ -348,7 +367,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             if (star) all.erase(0, 1);
             const size_t colon = all.find(": ");
             if (n < 1 || colon == std::string::npos) return bad("the answer has no price");
-            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}, false};
+            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}, false, {}, {}};
             a.price[0] = char(std::toupper(static_cast<unsigned char>(a.price[0])));
             if (std::string why; !effects(d, int(p), act.at(i, "effects"), a.effects, why)) return bad(why);
             a.books = !a.effects.empty() && std::all_of(a.effects.begin(), a.effects.end(), [](auto& e) { return e.books(); });
@@ -357,7 +376,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         }
     }
     for (auto& a : d.acts) if (a.own && a.step < 0 && a.effects.empty()) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
-    for (auto& m : d.matters) {
+    for (auto& m : d.matters) if (!m.letter) {
         int real = 0;
         for (auto& a : m.answers) real += !a.effects.empty();
         if (m.star >= 0 && !m.answers[size_t(m.star)].effects.empty()) { error = "effects.tsv: " + m.id + ": what history chose is in the world already, it has no effect"; return false; }
@@ -387,6 +406,6 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         d.done.push_back(b);
     }
     std::stable_sort(d.done.begin(), d.done.end(), [](auto& a, auto& b) { return a.day < b.day; });
-    return pathsRead(folder, d, error);
+    return pathsRead(folder, d, error) && lettersRead(folder, d, error);
 }
 }  // namespace states

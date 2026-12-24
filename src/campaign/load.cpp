@@ -2,6 +2,7 @@
 // The files are written by several hands, so this reads what it can, guesses where it must, and says what it guessed.
 #include "campaign.hpp"
 #include "calendar.hpp"
+#include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -115,13 +116,13 @@ Files findFiles(const std::string& program) {
     return {"data/oob", "data/campaign"};
 }
 
-std::vector<Start> readStarts(const Files& f) {
+std::vector<Start> readStarts(const Files& f, bool all) {
     std::vector<Start> out;
     Table t;
     if (t.read(f.own + "/../starts.tsv")) for (auto& r : t.rows) {
         Start s;
         s.id = t.text(r, "id"), s.title = t.text(r, "title"), s.hour = std::clamp(int(t.number(r, "hour", 0)), 0, 23);
-        if (!calendar::read(s.id.c_str(), s.day) || s.day < 0) continue;
+        if (!calendar::read(s.id.c_str(), s.day) || s.day < 0 || (s.title == "-" && !all)) continue;
         std::string one;
         for (std::istringstream w(t.text(r, "files")); w >> one;) if (const size_t eq = one.find('='); eq != std::string::npos) s.files[one.substr(0, eq)] = one.substr(eq + 1);
         out.push_back(std::move(s));
@@ -131,8 +132,9 @@ std::vector<Start> readStarts(const Files& f) {
 }
 
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
+    g = std::make_shared<Ground>(*g);                           // a start puts its owners, works and towns on a copy: on the same one twice the towns shrank by a third each time
     Start at;
-    { auto all = readStarts(f); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
+    { auto all = readStarts(f, true); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
     c.start = c.hour = at.day * 24 + at.hour;
     auto oob = [&](const char* part, const std::string& usual) { const std::string n = at.file(part, usual); return n.empty() ? n : f.oob + "/" + n; };
     auto own = [&](const char* part, const std::string& usual) { const std::string n = at.file(part, usual); return n.empty() ? n : f.own + "/" + n; };
@@ -575,6 +577,18 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.nation = nation(h.text(r, "nation")), w.victim = nation(h.text(r, "victim")), w.by = nation(h.text(r, "attacker")), w.days = int(h.number(r, "days", 2)), w.war = h.text(r, "answer") == "war", w.text = h.text(r, "text");
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
+    }
+    // The weather the armies feel: sky.cpp.
+    if (!std::getenv("WW2_NO_WEATHER")) {
+        auto season = std::make_shared<Season>();
+        std::string bad;
+        if (!readSeason(f.own, *season, bad)) notes.push_back("no weather for the armies: " + bad);
+        else {
+            c.season = season, c.skyReal = season->get("real", 14);
+            if (!readRoads(world.folder + "europe.roads", *g) && !readRoads(f.own + "/../map/roads_1939.sq", *g)) notes.push_back("nobody has counted the roads of this map: there are as many as is usual in each country");
+            if (!sumRoads(f.own + "/roads.tsv", c.nations, *g)) notes.push_back("nobody knows how many roads each country had");
+            if (c.sky = map::Weather::of(world.folder + "europe.sky", bad); !c.sky) notes.push_back("the seasons as they usually are: " + bad);
+        }
     }
     // What each supreme command holds to be true of war: supreme.cpp.
     auto doctrines_ = std::make_shared<std::vector<command::Doctrine>>();

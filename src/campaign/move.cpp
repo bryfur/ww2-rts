@@ -26,7 +26,7 @@ struct Search {
 thread_local Search search;
 }  // namespace
 
-// Hours to the next square, resting included, before weather, night and fatigue.
+// Hours to the next square on the ground of today, resting included, before night and fatigue.
 float Campaign::cost(const Unit& u, int from, int d) const {
     const Ground& g = *ground;
     int to = g.step(from, d);
@@ -35,22 +35,27 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     bool hostile = against(u.nation, o);
     if (!hostile && !passes(u.nation, o)) return -1;                                    // neutral ground, and nobody has opened it
     if (!u.held && g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
+    if (hostile && fort(to) > 20 && hostileNear(to, u.nation) > 1 && at(to).empty() && enemies(u.nation, law[size_t(to)])) return -1;         // between two divisions that stand in the works on either side nobody slips through: one of them has to be beaten
     const Type& t = types[size_t(u.type)];
     float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
     if (d & 1) h *= 1.41f;
     const bool wheels = t.motorised;
+    const Soil& soil_ = soil(to);
     switch (Land(g.land[size_t(to)])) {
         case Land::Wood: h *= wheels ? 1.35f : 1.06f; break;
-        case Land::Marsh: h *= wheels ? 2.2f : 1.6f; break;
+        case Land::Marsh: h *= season && soil_.frost >= season->marsh ? 1.1f : wheels ? 2.2f : 1.6f; break;        // frozen it carries
         case Land::Hills: h *= wheels ? 1.35f : 1.2f; break;
         case Land::Mountain: h *= wheels ? 2.8f : t.kind == Type::Mountain ? 1.35f : 1.9f; break;
         default: break;
     }
     h *= wheels ? 1 / road : 1 / std::sqrt(std::sqrt(road));           // men and horses mind bad roads less
+    if (skies_) h *= 100 / float(pace(u, soil_));                       // mud and snow, sky.cpp
     if (hostile) h *= wheels ? 1.7f : 1.08f;                                                            // blown culverts, felled trees, caution
     if (hostile && enemies(u.nation, law[size_t(to)]) && fort(to) > 20) h += float(fort(to)) * 0.4f * (u.nose ? 1 - 0.5f * float(knows(u, to)) / 1000 : 1.0f);      // bunkers have crews of their own
     if (hostile && !earth.empty()) h += float(made(to, o)) * 0.025f * (1 - 0.5f * float(knows(u, to)) / 1000);         // quiet.cpp: wire, mines and barriers, manned or not; half of it for whoever has scouted the ways through
-    if (g.great[size_t(from)] >> d & 1) h += hostile ? 9.0f : 1.5f;                     // a bridge to build, or one to queue at
+    const bool great = g.great[size_t(from)] >> d & 1;
+    if ((great || (g.river[size_t(from)] >> d & 1)) && frozenOver(u, from, great)) h += 0.5f;                       // over the ice, in single file
+    else if (great) h += hostile ? 9.0f : 1.5f;                                         // a bridge to build, or one to queue at
     else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
     return h;
 }

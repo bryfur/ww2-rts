@@ -83,8 +83,8 @@ int Navy::clear(int x, int y, int h) const {
     // Twelve sea miles from a destroyer's bridge in clear weather; haze and fog are commonest from April to July. The shares are ours.
     double m = 24000;
     const float luck = lot(((x >> 1) + 100) * 1000 + (y >> 1) + 100, 1, h / 12);
-    if (book->weather) {
-        const map::Sky k = book->weather->broad(h + 0.5, (x + 0.5) * kMist, (y + 0.5) * kMist);        // the mean: one shower over the middle is not the weather of the square
+    if (weather()) {
+        const map::Sky k = weather()->broad(h + 0.5, (x + 0.5) * kMist, (y + 0.5) * kMist);        // the mean: one shower over the middle is not the weather of the square
         if (k.snowing()) m = 3000;
         else if (k.rain > 1.5f) m = 5000;
         else if (k.rain > 0.3f) m = 10000;

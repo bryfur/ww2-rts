@@ -13,7 +13,8 @@ vec3 graded(vec3 c) {
     if (near_ <= 0.0) return c;
     float l = dot(c, vec3(0.25, 0.65, 0.10));
     vec3 g = mix(vec3(l), c, 0.93 - 0.16 * smoothstep(0.0, 0.10, c.g - max(c.r, c.b)));
-    g *= mix(vec3(0.985, 0.995, 1.035), vec3(1.035, 1.0, 0.95), smoothstep(0.02, 0.42, l));
+    float low = (1.0 - smoothstep(0.14, 0.50, frame.sun.z)) * (1.0 - 0.8 * frame.cloud);        // gold and blue while the sun is low
+    g *= mix(mix(vec3(0.985, 0.995, 1.035), vec3(0.925, 0.985, 1.115), low), mix(vec3(1.035, 1.0, 0.95), vec3(1.085, 1.005, 0.865), low), smoothstep(0.02, 0.42, l));
     float k = sqrt(max(l, 1e-4)), s = k + 0.34 * k * (1.0 - k) * (2.0 * k - 0.92);          // of what the eye takes for half
     return mix(c, g * square(s / k), near_);
 }

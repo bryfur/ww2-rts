@@ -19,11 +19,11 @@ using map::mix32;
 using map::unit32;
 constexpr double kSquare = render::Trodden::kSquare;                                // 40 of them along a tile of the finest level
 constexpr int kSide = render::Trodden::kSide, kSprigs = kSide * kSide, kCorners = 24;   // a sprig is eight triangles; grass near by has two more tufts beside it
-constexpr int kPlaces = 384;                                    // squares on the graphics card, 12.5 kB each
+constexpr int kPlaces = 384;                                    // squares on the graphics card, 15 kB each
 constexpr float kReach = 110, kFull = 40;                        // metres from the eye: none beyond, all of them within
 enum Kind : uint8_t { None, Tuft, Stubble, Corn, Leaves, Lump, Seeds, Thistle, Dock, Pat, Beet };
 
-struct Sprig { uint32_t xy; float z; uint32_t look, crop, grass; };                      // look: kind on tilled land, on grass, their sizes, turn; matches shaders/cover.vert
+struct Sprig { uint32_t xy; float z; uint32_t look, crop, grass, aside; };                      // look: kind on tilled land, on grass, their sizes, turn; matches shaders/cover.vert
 struct Colour { float r, g, b; };
 Colour mix(Colour a, Colour b, float k) { return {a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k}; }
 Colour times(Colour a, float k) { return {a.r * k, a.g * k, a.b * k}; }
@@ -201,7 +201,7 @@ private:
                 const float to = (std::floor(f.across / crop.across) + 0.25f) * crop.across - f.across;
                 x += std::cos(f.lie) * to, y += std::sin(f.lie) * to, turn = f.lie + 1.5708f;
             }
-            Colour green = style == map::Style::South ? Colour{.56f, .505f, .32f} : style == map::Style::Russian ? Colour{.48f, .47f, .27f} : Colour{.425f, .45f, .235f};       // meadows, in the colours of the ground there
+            Colour green = style == map::Style::South ? Colour{.56f, .505f, .32f} : style == map::Style::Russian ? Colour{.48f, .47f, .27f} : Colour{.405f, .43f, .25f};       // meadows, in the colours of the ground there
             green = mix(green, style == map::Style::South ? Colour{.42f, .45f, .24f} : Colour{.45f, .42f, .28f}, dead * 0.75f);
             if (style != map::Style::South) green = mix(green, {.36f, .47f, .17f}, smooth(4.3f, 5.2f, month) * (1 - smooth(6.0f, 7.3f, month)) * 0.6f);
             green = mix(green, {.55f, .52f, .32f}, 0.45f * lot * lot);
@@ -212,11 +212,12 @@ private:
                 if (under->is[render::Trodden::Gone][bit]) crop.kind = grass.kind = None;
                 else if (under->is[render::Trodden::Flat][bit]) for (Plant* q : {&crop, &grass}) if (q->kind != Lump) q->size *= 0.22f, q->c = mix(q->c, {.42f, .37f, .24f}, 0.35f);       // the ruts themselves are in the earth: src/physics
             }
+            const auto snorm = [](float v) { return uint32_t(uint16_t(int16_t(std::lround(std::clamp(v / 64, -1.0f, 1.0f) * 32767)))); };
             const auto cm = [](float s) { return uint32_t(std::clamp(s, 0.0f, 1.27f) * 100); };
             const auto place = [](float a) { return uint32_t(std::clamp((a + 1) / float(kSquare + 2), 0.0f, 1.0f) * 65535); };           // a row may lie a little outside
             turn = std::fmod(turn + 12.5664f, 6.2832f) / 6.2832f;
             made_[size_t(n)] = {place(x) | place(y) << 16, v.terrain.landAt(X + x, Y + y), uint32_t(crop.kind) | uint32_t(grass.kind) << 4 | cm(crop.size) << 8 | cm(grass.size) << 15 | uint32_t(turn * 1023) << 22,
-                                 (packed(crop.c) & 0xffffffu) | uint32_t(lot * 255) << 24, (packed(grass.c) & 0xffffffu) | uint32_t(grass.across) << 24};
+                                 (packed(crop.c) & 0xffffffu) | uint32_t(lot * 255) << 24, (packed(grass.c) & 0xffffffu) | uint32_t(grass.across) << 24, snorm(std::cos(f.lie) * f.aside) | snorm(std::sin(f.lie) * f.aside) << 16};
         }
     }
 

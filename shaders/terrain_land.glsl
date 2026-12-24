@@ -80,12 +80,12 @@ vec3 sheaves(vec3 col, Field field, float foot) {                    // sheaves 
 // Noise with knots some four points of the picture apart, whatever the distance: the ground is as crisp from a kilometre as at one's feet, and nothing swims. Two grids that lie
 // askew to one another, or one would see their squares.
 float crisp(ivec2 w, vec2 f, float foot) {
-    float l = clamp(log2(foot * 14.0), 0.0, 12.0);                  // from a quarter of a metre on
+    float l = clamp(log2(foot * 56.0), 0.0, 14.0);                  // from a hand's breadth on
     int k = int(l);
     ivec2 q = ivec2(5 * w.x + 3 * w.y, 5 * w.y - 3 * w.x);
     vec2 p = vec2(5.0 * f.x + 3.0 * f.y, 5.0 * f.y - 3.0 * f.x);
-    #define KNOTS(j) textureLod(sampler2D(noises, REPEAT), (vec2(w & ((64 << (j)) - 1)) + f) / float(64 << (j)) + 0.37 * float(j), 0.0).r
-    #define ASKEW(j) textureLod(sampler2D(noises, REPEAT), (vec2(q & ((256 << (j)) - 1)) + p) / float(256 << (j)) + 0.23 * float(j), 0.0).r
+    #define KNOTS(j) textureLod(sampler2D(noises, REPEAT), (vec2(w & ((16 << (j)) - 1)) + f) / float(16 << (j)) + 0.37 * float(j), 0.0).r
+    #define ASKEW(j) textureLod(sampler2D(noises, REPEAT), (vec2(q & ((64 << (j)) - 1)) + p) / float(64 << (j)) + 0.23 * float(j), 0.0).r
     return 0.5 + 0.62 * (mix(KNOTS(k) + ASKEW(k), KNOTS(k + 1) + ASKEW(k + 1), l - float(k)) - 1.0);
 }
 // And drawn out along a field's rows: `cell` metres across and along.
@@ -105,11 +105,11 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
     if (g.kind != F_CORN && g.kind != F_CLOVER && g.kind != F_FALLOW && min(q.to.z, q.to.w) < 5.0 + 2.0 * u) q.at = q.at.yx + 0.3;       // the headland, where the plough turns, is worked across
     float fine = 1.0 - smoothstep(0.10, 0.34, foot), streak = drawn(q, vec2(1.3, 48.0), foot), band = drawn(q, vec2(6.0, 210.0), foot), patch_ = 0.6 * n2 + 0.4 * n3;
     vec3 soil = earthOf(style, v), earth = soil * (0.80 + 0.28 * grit + 0.20 * (streak - 0.5)) * mix(1.0, 0.86, smoothstep(0.42, 0.66, patch_)), col;
-    vec3 straw = mix(vec3(0.660, 0.590, 0.425), vec3(0.590, 0.535, 0.395), v);
+    vec3 straw = mix(vec3(0.672, 0.588, 0.420), vec3(0.602, 0.535, 0.395), v);
     vec3 young = mix(vec3(0.315, 0.385, 0.185), vec3(0.360, 0.420, 0.215), v);
     float turned_ = comb(q.at.x + 40.0 * u, 7.0 + 3.0 * floor(3.0 * u), 0.30, foot);                             // the open furrow between two lands
     if (g.kind == F_EARTH) {
-        float row = q.at.x * 6.2832 / 0.85 + 2.0 * (streak - 0.5), deep = fine * (0.55 + 0.9 * grit);
+        float row = q.at.x * 6.2832 / 0.85 + 2.0 * (streak - 0.5), deep = (1.0 - smoothstep(0.08, 0.26, foot)) * (0.25 + 1.0 * grit) * (0.5 + streak);
         col = earth * (1.0 + 0.10 * sin(row) * deep) * (1.0 - 0.42 * turned_) * (0.94 + 0.16 * band), slope = 0.42 * cos(row) * deep;
     } else if (g.kind == F_YOUNG) {
         float row = 0.5 + 0.5 * sin(q.at.x * 6.2832 / 0.4);
@@ -178,7 +178,7 @@ vec4 edges(uint layer, vec2 p, float size) {                        // metres to
 const int HIGHWAY = 0, MAIN = 1, SECONDARY = 2, MINOR = 3, STREET = 4, TRACK = 5;
 const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
 
-float astray(float foot) { return 15.0 * (1.0 - smoothstep(1.2, 2.0, foot)); }
+float astray(float foot) { return 1.0 - smoothstep(1.6, 2.8, foot); }
 
 // Lamps in the windows and streets of a town at night: points of warm light, fewer and larger ones from higher up, that thin out where the houses do. lit: the share that is not covered.
 vec3 lampsAt(ivec2 w, vec2 f, float foot, int side, float settled, float lit) {
@@ -235,19 +235,6 @@ void main() {
     else mark = texelFetch(marks, ivec3(ivec2(pp * 256.0 + 1.0), t.parentLayer), 0).rg;
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
-    if (foot < 2.0 && m < 0.99) {                                   // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
-        vec4 c = vec4(0), d_ = vec4(0);
-        float paved = city, mown = turf;
-        city = turf = 0.0;
-        cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * astray(foot) / t.size, c, d_, 1.0);
-        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
-    }
-    float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
-    if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge
-        float wet = 1.0 - smoothstep(-0.5, 0.5, near.y / max(foot, 0.3) - 0.3);
-        a *= 1.0 - wet; b *= 1.0 - wet; a.x += wet;
-    }
-
     // Whose land. One value per kilometre; the drawn border hides the steps.
     ivec2 cell = ivec2(vec2(w - MAP_ORIGIN) * 0.001);
     uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
@@ -255,13 +242,37 @@ void main() {
     uvec2 land = texelFetch(lands, clamp(cell / 2, ivec2(0), ivec2(4095)), 0).rg;
     int style = int(land.r & 7u), fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);
     float needles = float(land.g) / 255.0;
+    float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot);
+    Field field;
+    bool known = foot < 2.8 && m < 0.99, fields = a.z + b.x > 0.01;
+    if (known && fields) field = fieldAt(w, f, fieldKind);
+    if (known) {                                                    // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
+        vec4 c = vec4(0), d_ = vec4(0);
+        float paved = city, mown = turf;
+        city = turf = 0.0;
+        cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * 15.0 * astray(foot) / t.size, c, d_, 1.0);
+        float both = c.z + d_.x;
+        if (fields && both > 0.01) {                                // but a strip is a meadow or a field as its middle line is, all across: the borders between them are the borders of strips
+            uint q = texelFetch(covers, ivec3(clamp(ivec2((vP + (field.lie * clamp(0.5 * (field.to.y - field.to.x), -40.0, 40.0) + 4.0 * (vec2(n3, grit) - 0.5)) / t.size) * 256.0 + 1.0), ivec2(0), ivec2(257)), t.layer), 0).r & 15u;
+            float k = mix(c.z / both, q == 4u ? 1.0 : q == 3u || q == 11u ? 0.0 : c.z / both, astray(foot));
+            c.z = both * k, d_.x = both - c.z;
+        }
+        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
+        if (!fields && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
+    }
+    float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
+    if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge
+        float wet = 1.0 - smoothstep(-0.5, 0.5, near.y / max(foot, 0.3) - 0.3);
+        a *= 1.0 - wet; b *= 1.0 - wet; a.x += wet;
+    }
+
     float high_ = (vPos.z + frame.camZ) / max(frame.exag, 0.01);    // metres above the sea
 
     // Colours of the ground.
     float n0 = by_ ? vWide.x : noise(w, f, 5200, 4u, foot);
     float vary = 0.82 + 0.36 * mix(n0, mix(n1, mix(n2, n3, 0.3), 0.5), 0.6);
     float close = BEYOND(5.0) ? 1.0 - smoothstep(5.0, 20.0, foot) : 1.0, steep = length(g);
-    float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot), reached = 1.0, furrow = 0.0;          // reached: of the sun that no corn takes
+    float reached = 1.0, furrow = 0.0;          // reached: of the sun that no corn takes
     float lawn = b.x > 0.0 ? min(1.0, turf / b.x) : 0.0, broad = 0.0, lod = 0.0;
     vec4 wide = vec4(0);
 #ifndef CLOSE
@@ -277,10 +288,9 @@ void main() {
     vec2 lie_ = vec2(0);
     float each = 0.5, way_ = 99.0, line_ = 0.0;                     // of the meadow here: its lot, metres to its path; a hedge or wall by the field: how much of one, and its colour h_
     if (close > 0.0 && a.z + b.x > 0.01) {
-        Field field;
         Grown grown = Grown(F_EARTH, 0.0, frame.season, 0.0, 0.5);
         float side_ = -1.0;                                         // one looks at the flank of a field, so high up in it, 0 to 1
-        field = fieldAt(w, f, fieldKind);
+        if (!known) field = fieldAt(w, f, fieldKind);
         if (a.z > 0.01) grown = grownOn(field.id, frame.season, style);
         // What stands on a field has its height in the picture: from here to where the eye's way down, and the sun's, met it. Close by the plants themselves do that (cover.vert).
         float tall = smoothstep(42.0, 100.0, d) * (1.0 - smoothstep(0.9, 1.5, foot));
@@ -336,13 +346,13 @@ void main() {
     } else ground = vec3(0);
     if (b.x + b.y > 0.0) rock = srgb(mix(vec3(0.44, 0.42, 0.39), vec3(0.56, 0.54, 0.50), n2)) * (0.8 + 0.4 * n3);
     if (b.x > 0.0) {
-        vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.38, 0.43, 0.21), vec3(0.47, 0.47, 0.26), n1);
+        vec3 green = style == SOUTH ? mix(vec3(0.52, 0.48, 0.29), vec3(0.60, 0.53, 0.35), n1) : style == RUSSIAN ? mix(vec3(0.43, 0.44, 0.24), vec3(0.53, 0.50, 0.30), n1) : mix(vec3(0.365, 0.405, 0.225), vec3(0.440, 0.445, 0.270), n1);
         float dead = 1.0 - smoothstep(3.6, 5.0, frame.season) + smoothstep(10.5, 12.0, frame.season);         // winter grass
         green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
         if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
         if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * each, close * (1.0 - lawn));         // each meadow grazed or mown in its own time
         if (foot < 20.0) green = mix(green, meadow(green, damp(w, f, foot), frame.season), 1.0 - smoothstep(6.0, 20.0, foot));
-        green = mix(green, green * vec3(1.0, 1.05, 0.93), lawn * (1.0 - clamp(dead, 0.0, 1.0)));          // short grass is young grass
+        green = mix(green, green * vec3(0.99, 1.02, 0.95), lawn * (1.0 - clamp(dead, 0.0, 1.0)));          // short grass is young grass
         float blades = 0.5, tuft = 0.0;
         if (foot < 0.5) {
             blades = noise(w, f, 1, 33u, foot) * 0.35 + grain(w, f, foot) * 0.65;
@@ -350,7 +360,7 @@ void main() {
             blades = mix(blades, 0.5, 0.45 * lawn);
         }
         // Farther off its tussocks and bare places as fine as the picture can show them, and darker where it is lush.
-        float tufts = (1.0 - lawn * 0.7) * (0.5 * smoothstep(0.25, 0.75, grit) + 0.5 * grit - 0.5) * smoothstep(0.05, 0.35, foot) * (1.0 - smoothstep(12.0, 50.0, foot));
+        float tufts = (1.0 - lawn * 0.45) * (0.5 * smoothstep(0.25, 0.75, grit) + 0.5 * grit - 0.5) * smoothstep(0.05, 0.35, foot) * (1.0 - smoothstep(12.0, 50.0, foot));
         vec3 grass = srgb(green * (1.0 + 0.42 * tufts)) * vary * (0.70 + 0.60 * blades) * (1.0 - 0.22 * tuft);
         if (foot < 1.5) {                                           // a path trodden through it, and bare patches about the yards
             float way = mix(way_, 99.0, lawn), bare_ = (1.0 - smoothstep(0.05, 0.50 + foot, way + 0.6 * (blades - 0.5))) * (0.45 + 0.55 * smoothstep(0.35, 0.6, n3));
@@ -375,7 +385,7 @@ void main() {
         float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
         wood *= 0.80 + 0.35 * n2;
         wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
-        vec3 floor_ = srgb(mix(vec3(0.26, 0.24, 0.15), vec3(0.24, 0.28, 0.14), n2)) * (0.7 + 0.6 * n3);
+        vec3 floor_ = srgb(mix(mix(vec3(0.300, 0.245, 0.170), vec3(0.355, 0.300, 0.215), n1), vec3(0.255, 0.290, 0.150), smoothstep(0.38, 0.66, 0.5 * n3 + 0.3 * n2 + 0.2 * grit)) * (0.58 + 0.80 * grit));      // needles and leaves, moss, bilberries
         ground += a.y * mix(floor_, wood, smoothstep(0.6, 1.5, foot));
     }
     if (a.w > 0.0) {
@@ -447,7 +457,7 @@ void main() {
                 deep_ = (dot(h, vec4(0.25)) * 15.99976 - 8.0) * share;
             }
             bare_ = soil.r;
-            vec3 below = style == RUSSIAN ? mix(vec3(0.23, 0.18, 0.14), vec3(0.31, 0.25, 0.19), n3) : style == SOUTH ? mix(vec3(0.50, 0.36, 0.24), vec3(0.58, 0.45, 0.32), n3) : mix(vec3(0.33, 0.26, 0.18), vec3(0.45, 0.36, 0.26), n3);
+            vec3 below = style == RUSSIAN ? mix(vec3(0.235, 0.195, 0.160), vec3(0.315, 0.265, 0.215), n3) : style == SOUTH ? mix(vec3(0.505, 0.390, 0.280), vec3(0.590, 0.480, 0.360), n3) : mix(vec3(0.365, 0.310, 0.240), vec3(0.480, 0.420, 0.335), n3);
             float clods = 0.5;
             if (foot < 0.4) {                                       // four knots of the noise in one reading, and their slope with it
                 vec2 at = vec2(w & 255) + f;
@@ -593,18 +603,19 @@ void main() {
             // From higher up they are lines on a map: thin, pale and see-through, so that land, towns and troops come first.
             const float CALM[6] = float[6](0.86, 0.76, 0.50, 0.38, 0.32, 0.30);
             float chart_ = smoothstep(1.5, 9.0, foot);
-            float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow;
+            float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow + (surface >= MACADAM && foot < 1.0 ? (1.6 * (grit - 0.5) + 0.8 * (n3 - 0.5)) * min(0.6, 0.3 * wide) * (1.0 - foot) : 0.0);
             float on = 1.0 - smoothstep(-0.5, 0.5, e / px);
             float seen = (1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot)) * mix(1.0, CALM[kind], chart_);
-            const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.62, 0.57, 0.47), vec3(0.58, 0.49, 0.35));
-            vec3 c = srgb(SURFACE[surface]) * (0.85 + 0.3 * n3);
+            const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.60, 0.555, 0.465), vec3(0.575, 0.505, 0.395));
+            vec3 c = srgb(SURFACE[surface] * (0.86 + 0.16 * n3 + 0.14 * grit));
             if (surface == DIRT || surface == MACADAM) c *= 1.0 - 0.38 * mud * (surface == DIRT ? 1.0 : 0.5);
             float out_ = near.w + wide;                             // metres from the middle
             if (foot < 0.6) {
                 float fine = 1.0 - smoothstep(0.2, 0.6, foot);
                 if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
-                    float rut = exp(-square((out_ - 0.75) / 0.28));
-                    c *= 1.0 - (0.28 + 0.3 * mud) * rut * fine;
+                    float at_ = out_ + 0.5 * (n3 - 0.5), rut = exp(-square((at_ - 0.75) / 0.24)) + 0.6 * exp(-square((at_ - 1.9) / 0.22)) * step(2.4, wide), crown = exp(-square(at_ / 0.38));       // two pairs of them on a broad one
+                    c *= 1.0 - (0.30 + 0.3 * mud) * min(rut, 1.0) * fine * (0.7 + 0.6 * grit);
+                    if (kind >= MINOR && kind != STREET) c = mix(c, srgb(vec3(0.45, 0.43, 0.275) * (0.7 + 0.6 * grit)), fine * crown * smoothstep(0.35, 0.60, 0.5 * n2 + 0.5 * grit) * 0.75);
                     if (surface == DIRT && mud > 0.2) c = mix(c, skyColour(reflect(normalize(vPos), vec3(0, 0, 1))) * 0.5, rut * fine * smoothstep(0.62 - 0.3 * mud, 0.70 - 0.3 * mud, n3) * 0.7);        // water stands in the ruts
                     if (kind == TRACK) c = mix(c, ground, fine * (1.0 - smoothstep(0.2, 0.45, out_)) * 0.75);
                 }
@@ -617,7 +628,7 @@ void main() {
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
             float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
             float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
-            if (foot < 2.0) col = mix(col, srgb(vec3(0.50, 0.46, 0.31)) * light, verge * 0.6 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
+            if (foot < 2.0) col = mix(col, srgb(mix(vec3(0.395, 0.405, 0.235), vec3(0.520, 0.475, 0.335), clamp(0.2 + 0.9 * (0.6 * grit + 0.4 * n3) - 0.35 * min(near.w, 1.6), 0.0, 1.0)) * (0.72 + 0.5 * grit)) * light, verge * 0.85 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
             float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.30 : 0.10);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
             on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));

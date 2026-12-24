@@ -88,6 +88,7 @@ void main() {
             b.rgb = mix(b.rgb, gold * light, 0.92 * turned(frame.season + 1.1 * ahead + 0.8 * (0.55 - s.g)));
         }
         s.a = 1.0, s.g = 0.0;
+        b.rgb = mix(b.rgb, dot(b.rgb, vec3(0.3, 0.6, 0.1)) * vec3(1.04, 1.06, 0.62), 0.45) * 0.88;          // summer's end: less yellow in the green
     }
     if (b.a < 0.5) discard;
     gl_SampleMask[0] = seen;
@@ -138,7 +139,7 @@ void main() {
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
     if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(max(1.0 - nv, 0.0), 5.0)) * corner * 0.8;
 #ifdef CUT
-    if (kind == TREE) col += c * vec3(0.40, 0.42, 0.12) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
+    if (kind == TREE) col += c * vec3(0.34, 0.36, 0.14) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
     outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

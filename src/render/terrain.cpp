@@ -390,7 +390,7 @@ void Terrain::light(const Camera& cam, double dt) {
     ambient = times(ambient, 1 - 0.22f * cloud * day);
     ambient = mix(ambient, {0.19f, 0.235f, 0.34f}, low * day * (1 - cloud) * 0.75f);      // a low sun leaves the sky to light the shadows, and that is blue
     Vec3 over = mix({0.022f, 0.034f, 0.080f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
-    Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.50f, 0.47f, 0.50f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.55f, 0.50f, 0.48f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.night[0] = (1 - day) * (1 - map_), frame.night[1] = (1 - step(-0.05f, 0.10f, up)) * (1 - 0.6f * map_);      // lamps burn until the sun is up
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
@@ -698,7 +698,7 @@ void Terrain::draw(const std::function<void()>& more) {
     gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it
     const float heavy = std::min(1.0f, std::fabs(frame.rain) / 2.0f) * std::clamp(2 - frame.dist / 2500, 0.0f, 1.0f);
-    if (heavy > 0.02f) {
+    if (heavy > 0.09f) {                                                // under 0.2 mm an hour it is a drizzle that nobody sees fall
         // How the wind leans it, seen from where the camera looks.
         const float* m = frame.viewProj.m;
         const float right = m[0] * sky.windX + m[4] * sky.windY, l = std::sqrt(m[0] * m[0] + m[4] * m[4]) + 1e-9f;

@@ -29,8 +29,8 @@ inline float unit32(uint32_t h) { return float(h >> 8) * (1.0f / 16777216.0f); }
 // Sizes by layout, metres: side of a block of fields, width of a field (least, most), length (least, most). Ours.
 constexpr float kFields[4][5] = {{620, 16, 75, 170, 420}, {760, 45, 170, 180, 480}, {430, 55, 130, 90, 200}, {1500, 240, 620, 700, 1400}};
 
-// Metres to the nearest edge; direction of that edge, radians; the field's own number; place across and along its rows, and which way across is, radians; the number of its block.
-struct Field { float edge, turn; uint32_t id; float across, along, lie; uint32_t block; };
+// Metres to the nearest edge; direction of that edge, radians; the field's own number; place across and along its rows, and which way across is, radians; the number of its block; metres across to the middle line of the strip, 40 at most.
+struct Field { float edge, turn; uint32_t id; float across, along, lie; uint32_t block; float aside; };
 inline Field fieldAt(double wx, double wy, Layout layout) {
     const float* k = kFields[int(layout)];
     const int32_t C = int32_t(k[0]);
@@ -56,7 +56,7 @@ inline Field fieldAt(double wx, double wy, Layout layout) {
     const float y = v / len + unit32(mix32(int32_t(sx), int32_t(id & 0xffff), 9)) * 0.6f, sy = std::floor(y);
     const float ex = std::min(x - sx, 1 - x + sx) * wide, ey = std::min(y - sy, 1 - y + sy) * len, eb = (next - best) * 0.5f;
     Field f;
-    f.across = u, f.along = v, f.lie = a, f.block = id;
+    f.across = u, f.along = v, f.lie = a, f.block = id, f.aside = std::clamp((0.5f - (x - sx)) * wide, -40.0f, 40.0f);
     f.edge = std::min({ex, ey, eb}), f.id = mix32(int32_t(sx) + int32_t(id & 0xfff) * 64, int32_t(sy), id);
     f.turn = f.edge == ex ? a + 1.5708f : f.edge == ey ? a : std::atan2(ry - ny, rx - nx) + 1.5708f;
     return f;

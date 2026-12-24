@@ -484,6 +484,22 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         }
     }
 
+    // Where there are no hedges something grows on the baulks all the same: brambles and sloes, a wild pear or cherry; much of it in some places and none for half a mile in others.
+    if (divider == Divider::None && here.layout() != Layout::Huge) {
+        const int N = 256;
+        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
+            const uint32_t h = mix32(int32_t(tx * uint32_t(N) + uint32_t(i)), int32_t(ty * uint32_t(N) + uint32_t(j)), 69);
+            const float x = (float(i) + unit32(h)) / N * size, y = (float(j) + unit32(h * 31)) / N * size, lush = smooth((ox + x) / 150, (oy + y) / 150, 70);
+            if (unit32(h * 7) > 1.5f * (lush - 0.42f)) continue;
+            const int c = coverAt(x, y);
+            if (c != Crop && c != Grass) continue;
+            const Field f = fieldAt(X + x, Y + y, here.layout());
+            if (f.edge > 0.8f || edge(Road, x, y) < 1.5f || edge(Rail, x, y) < 5 || edge(River, x, y) < 1.5f || taken.at(x, y)) continue;
+            const float u = unit32(h * 11);
+            put(u < 0.66f ? Thicket : u < 0.90f ? Bush : Broadleaf, x, y, u < 0.66f ? 0.45f + 0.45f * unit32(h * 5) : u < 0.90f ? 0.55f + 0.45f * unit32(h * 5) : 0.40f + 0.42f * unit32(h * 5), unit32(h * 3) * 6.28f, uint8_t(h >> 24));
+        }
+    }
+
     // Woods, and single trees elsewhere: one candidate per square of a grid.
     const int G = 136;                                                                      // about 7.5 m apart
     const float needles = float(here.conifer) / 255;
@@ -502,8 +518,9 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             } else if ((c == Wetland && u < 0.22f) || ((c == Grass || c == Crop) && u < 0.35f && beside(9, Water))) put(Reed, x, y, 0.8f + 0.4f * unit32(low * 5), unit32(low * 3) * 6.28f, uint8_t(low >> 24));
         }
         if (c != Tree && docks(x, y)) continue;                  // no shade trees among the cranes
-        const float p = c == Tree ? 0.92f : c == Shrub ? 0.30f : c == Crop ? 0.0012f : c == Grass ? 0.007f : c == Built ? 0.045f : c == City ? 0.02f : c == Wetland ? 0.06f : c == Moss ? 0.01f : 0.0f;
+        const float p = c == Tree ? 0.92f : c == Shrub ? 0.30f : c == Crop ? 0.007f : c == Grass ? 0.007f : c == Built ? 0.045f : c == City ? 0.02f : c == Wetland ? 0.06f : c == Moss ? 0.01f : 0.0f;
         if (unit32(mix32(int32_t(g), j, 42)) >= p || edge(Rail, x, y) < 8 || edge(Road, x, y) < 1.8f || edge(River, x, y) < 0.8f || taken.at(x, y)) continue;
+        if (c == Crop && fieldAt(X + x, Y + y, here.layout()).edge > 2) continue;           // nobody ploughs round a tree
         const double wx = ox + x, wy = oy + y;
         const float hm = float(t.height[cellAt(x, y) / kCoverN * kHeightN + cellAt(x, y) % kCoverN]) * kHeightScale + kHeightBase;
         // Stands of one kind, some hundreds of metres across; needles gain with height above the sea.

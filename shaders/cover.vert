@@ -4,7 +4,7 @@
 #include "land.glsl"
 #include "fields.glsl"
 // Grass, stubble, clods and stones close up: eight triangles for each (three times as many for the grass at one's feet), bent into shape here. Which sprigs there are: src/render/cover.cpp.
-struct Sprig { uint xy; float z; uint look, crop, grass; };         // look: kind on tilled land, on grass (4 bits each), their sizes (cm, 7 bits each), turn (10); crop: colour and lot
+struct Sprig { uint xy; float z; uint look, crop, grass, aside; };         // look: kind on tilled land, on grass (4 bits each), their sizes (cm, 7 bits each), turn (10); crop: colour and lot; aside: the way to the middle line of its strip, 64 metres to 1
 layout(set = 1, binding = 0, std430) readonly buffer Sprigs { Sprig s[]; } sprigs;
 CONSTANTS { vec2 at, corner; float tile; uint layer, first; float share; ivec2 world; vec2 part; };        // the square's corner from the eye, in its tile, and on the map: metres and the rest
 layout(location = 0) out vec3 vPos;
@@ -51,6 +51,11 @@ void main() {
     ivec2 whole = world + ivec2(floor(spot));
     if (dot(ground(p), vec4(1)) < 0.5) return;
     vec4 shares = ground(p + (vec2(noise(whole, fract(spot), 5, 3u, 0.0), noise(whole, fract(spot), 5, 53u, 0.0)) - 0.5) * 15.0 / tile);
+    if (shares.y + shares.w > 0.01) {                               // meadow or field: as the middle line of its strip is
+        uint q = texelFetch(covers, ivec3(clamp(ivec2((p + unpackSnorm2x16(s.aside) * 64.0 / tile) * 256.0 + 1.0), ivec2(0), ivec2(257)), layer), 0).r & 15u;
+        float both = shares.y + shares.w;
+        if (q == 4u) shares.y = both, shares.w = 0.0; else if (q == 3u || q == 11u) shares.w = both, shares.y = 0.0;
+    }
     vec4 near = (textureLod(sampler2DArray(lines, SMOOTH), vec3((p * 256.0 + 1.0) / 258.0, layer), 0.0) * 12.0 - 4.0) * tile / 256.0;       // metres to the edge of border, river, rail, road
     if (min(near.y, min(near.z, near.w)) < 0.35) return;
     if (near.y < 2.6) shares = vec4(shares.x, 0.0, shares.z, shares.y + shares.w);        // grass along a brook, not corn

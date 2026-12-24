@@ -1,5 +1,5 @@
 # start: --advance 330 --bare
-# The battle from near by: nine pictures of one attack at Mokra, from 40 m, 200 m and 1,000 m, at half past six in the morning, at noon and at six in the evening. For whoever works on the ground, the light and the fighting. Some 40 seconds.
+# The battle from near by: nine pictures of one attack at Mokra, from 40 m, 200 m and 1,000 m, at half past six in the morning, at noon and at half past five in the evening. For whoever works on the ground, the light and the fighting. Some 40 seconds.
 wait 0.5
 look attack 40
 light 12.5
@@ -7,7 +7,7 @@ wait 1.5
 shot close-040-noon
 light 6.5
 shot close-040-morning
-light 18
+light 17.4
 shot close-040-evening
 look there 200
 shot close-200-evening
@@ -19,6 +19,6 @@ look there 1000
 shot close-1000-morning
 light 12.5
 shot close-1000-noon
-light 18
+light 17.4
 shot close-1000-evening
 light

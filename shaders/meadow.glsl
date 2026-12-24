@@ -20,6 +20,6 @@ float path(Field field) {                                           // metres fr
 }
 vec3 meadow(vec3 green, vec2 wet, float season) {                   // the colour there
     float alive = smoothstep(3.8, 5.0, season) * (1.0 - smoothstep(10.3, 11.6, season));
-    green = mix(green, mix(vec3(0.40, 0.38, 0.24), vec3(0.31, 0.39, 0.17), alive), wet.x * 0.60);
-    return mix(green, mix(vec3(0.50, 0.46, 0.33), vec3(0.58, 0.53, 0.32), alive), wet.y * 0.55);
+    green = mix(green, mix(vec3(0.40, 0.38, 0.24), vec3(0.300, 0.365, 0.190), alive), wet.x * 0.60);
+    return mix(green, mix(vec3(0.50, 0.46, 0.33), vec3(0.545, 0.500, 0.345), alive), wet.y * 0.45);
 }

@@ -455,23 +455,33 @@ std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states
     auto points = [](int n) { return " (" + std::string(n > 0 ? "+" : "") + std::to_string(n) + ")"; };
     // What belongs together is said once: works and the steel for them, claims that are given up, those who trust us more.
     auto twin = [&](const E& e, const char* a, const char* b) { return e.kind == E::Dial && e.key.starts_with(a) && std::any_of(l.begin(), l.end(), [&](const E& o) { return o.kind == E::Dial && o.key == b + e.key.substr(std::string(a).size()) && o.value == e.value && o.quarters == e.quarters && o.in == e.in; }); };
-    std::vector<std::string> claims, more, less, bound, pledged;
+    std::vector<std::string> claims, attacks, more, less, bound, pledged;
+    std::vector<int> moreBy, lessBy;
     int against = -2;                                           // all of them against the same one
     for (auto& e : l) {
-        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim) for (int q : k.d.acts[size_t(e.a)].about) claims.push_back(size_t(q) >= k.d.table ? "an attack on " + k.the(k.d.questions[size_t(q)].target) : low(k.d.questions[size_t(q)].title));
-        if (e.kind == E::Alarm && e.a >= 0 && !e.in) (e.value > 0 ? less : more).push_back(k.the(e.a) + points(-e.value));
+        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim) for (int q : k.d.acts[size_t(e.a)].about) size_t(q) >= k.d.table ? attacks.push_back(k.the(k.d.questions[size_t(q)].target)) : claims.push_back(low(k.d.questions[size_t(q)].title));
+        if (e.kind == E::Alarm && e.a >= 0 && !e.in) (e.value > 0 ? less : more).push_back(k.the(e.a)), (e.value > 0 ? lessBy : moreBy).push_back(-e.value);
         if (e.kind == E::Word) bound.push_back(k.the(e.a) + points(e.value));
         if (e.kind == E::Pledge) pledged.push_back(k.the(e.a) + points(e.value)), against = against == -2 || against == e.against ? e.against : -1;
     }
+    if (!attacks.empty()) claims.push_back((attacks.size() > 1 ? "attacks on " : "an attack on ") + listed(attacks));
+    // Who trusts us more or less, and by how much: once for all of them where it is the same.
+    auto trust = [&](const std::vector<std::string>& who, const std::vector<int>& by, const char* word) {
+        const bool same = std::all_of(by.begin(), by.end(), [&](int x) { return x == by[0]; });
+        std::vector<std::string> each;
+        for (size_t i = 0; i < who.size(); ++i) each.push_back(who[i] + (same ? "" : points(by[i])));
+        return upper(listed(each)) + (who.size() > 1 ? " trust us " : " trusts us ") + word + (same ? points(by[0]) : "") + ".";
+    };
     bool claimed = false, trusted[2] = {}, given = false, had = false;
     for (auto& e : l) {
         if (twin(e, "steel.", "floor.")) continue;
+        if (e.kind == E::Works && c.border(c.player, 1ull << c.cabinets.nation[size_t(e.a)]).pieces.empty()) continue;         // no border, no works
         if (e.kind == E::Dial && e.key.starts_with("route.") && e.key.ends_with("_america") && e.key != "route.oil_america") continue;          // the tap has four pipes and one word
         if (e.kind == E::Drop && std::any_of(l.begin(), l.end(), [&](const E& o) { return o.kind == E::Rest && k.d.acts[size_t(o.a)].what == states::Row::Claim && k.d.acts[size_t(o.a)].about[0] == e.a; })) continue;
         if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim && claims.size() > 1) { if (!std::exchange(claimed, true)) out.push_back({"Our government gives up its claims: " + listed(claims) + ".", true}); continue; }
         if (e.kind == E::Word) { if (!std::exchange(given, true)) out.push_back({"We are bound more firmly to " + listed(bound) + ", and everybody will know it.", true}); continue; }
         if (e.kind == E::Pledge) { if (!std::exchange(had, true)) out.push_back({upper(listed(pledged)) + (pledged.size() > 1 ? " give" : " gives") + " us " + (pledged.size() > 1 ? "their" : "its") + " word" + (against >= 0 ? " against " + k.the(against) : "") + ".", true}); continue; }
-        if (e.kind == E::Alarm && e.a >= 0 && !e.in) { auto& who = e.value > 0 ? less : more; if (!std::exchange(trusted[e.value > 0], true)) out.push_back({upper(listed(who)) + (who.size() > 1 ? " trust us " : " trusts us ") + (e.value > 0 ? "less." : "more."), e.value < 0}); continue; }
+        if (e.kind == E::Alarm && e.a >= 0 && !e.in) { if (!std::exchange(trusted[e.value > 0], true)) out.push_back({e.value > 0 ? trust(less, lessBy, "less") : trust(more, moreBy, "more"), e.value < 0}); continue; }
         std::string t = k.does({e});
         if (t.size() < 2) continue;
         if (twin(e, "floor.", "steel.")) if (const size_t i = t.find(":"); i != t.npos) t.insert(i, " and their steel");
@@ -499,6 +509,7 @@ std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states
 std::string outcome(const Campaign& c, int row) {
     if (!c.cabinets || row < 0 || !c.player || c.cabinets.power[c.player] < 0) return "";
     const auto& r = c.cabinets.data->acts[size_t(row)];
+    if (r.step >= 0) { std::string t; for (auto& x : effectsSaid(c, c.cabinets.data->steps[size_t(r.step)].gives)) t += " " + x.text; return t; }         // a step of a path tells what its page has told
     return r.own ? Desk{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], {}}.does(r.effects) : "";
 }
 std::vector<Could> could(const Campaign& c) {

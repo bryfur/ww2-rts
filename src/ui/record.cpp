@@ -121,8 +121,10 @@ void Ui::records(app::Game& g) {
         if (f->placed) e.placed = true, map::project(f->lon, f->lat, e.x, e.y);
         q.entries.push_back(std::move(e));
     }
-    if (last) {                                                 // what was to be done in the weeks after it was not done
-        if (calendar::dateOf(over).day <= 15) q.entries.clear();
+    if (last) {
+        q.text = "What was done in this month, as history has it.";        // the other sentence is not true any more
+        // What was to be done in the weeks after it was not done.
+        if (calendar::dateOf(over).day <= 15) q.entries = {{"Until that day everything went on as before. For part of a month there are no figures.", ""}};
         for (auto& s : c.cabinets.data->steps) if (s.ends && c.cabinets.states.doneOn(s.row) == over) q.entries.push_back({s.record, ""});
     }
     if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));

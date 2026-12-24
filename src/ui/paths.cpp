@@ -21,7 +21,7 @@ std::string within(const Text& t, std::string w, float size, float room) {      
     while (!w.empty() && w.back() == ' ') w.pop_back();
     return w + "...";
 }
-std::string shortDay(int day) { const std::string s = calendar::words(day); return s; }
+std::string shortDay(int day, int today) { const std::string s = calendar::words(day), t = calendar::words(today); const size_t k = s.rfind(' '), m = t.rfind(' '); return k != s.npos && m != t.npos && s.substr(k) == t.substr(m) ? s.substr(0, k) : s; }       // the year only where it is another one
 }  // namespace
 
 // Their names, for the page on which he chooses a country. Read once for each start.
@@ -54,7 +54,7 @@ void Ui::pathsTell(app::Game& g) {
             b.asked = s.stride(i).state == States::Stride::Asking, b.lost = s.stride(i).state == States::Stride::Lost;
             int on = b.done ? s.doneOn(t.row) : -1;
             if (b.done && on < 0 && t.act >= 0) { const auto& act = d.acts[size_t(t.act)]; on = act.what == states::Row::Claim ? s.crisis(act.about[0]).moved : s.doneOn(t.act); }
-            b.word = b.done ? (on >= 0 ? shortDay(on) : "done") : b.lost ? "failed" : b.asked ? "waiting for an answer" : b.due >= 0 ? "until " + shortDay(b.due) : t.act >= 0 ? "decision" : t.days ? std::to_string(t.days) + " days" : "";
+            b.word = b.done ? (on >= 0 ? shortDay(on, pathsDay_) : "done") : b.lost ? "failed" : b.asked ? "waiting for an answer" : b.due >= 0 ? "until " + shortDay(b.due, pathsDay_) : t.act >= 0 ? "decision" : t.days ? std::to_string(t.days) + " days" : "";
             for (auto& x : campaign::effectsSaid(c, t.gives)) b.gives.push_back({x.text, x.good});
             for (auto& x : campaign::effectsSaid(c, t.takes)) b.takes.push_back({x.text, x.good});
             if (t.act >= 0) if (const auto& a_ = d.acts[size_t(t.act)]; a_.what == states::Row::Claim) for (int x : a_.about) b.gives.push_back({"We claim it: " + d.questions[size_t(x)].title + ".", true});
@@ -63,7 +63,7 @@ void Ui::pathsTell(app::Game& g) {
                 Said h;
                 h.who = s.The(x.to);
                 if (s.granted(me, x)) h.yes = 1, h.why = "It is so already.";
-                else if (const auto deal = s.deal(me, x); deal.kind == states::Deal::kKinds) h.yes = -1, h.why = "Cannot be asked for that today.";
+                else if (const auto deal = s.deal(me, x); deal.kind == states::Deal::kKinds) h.yes = -1, h.sure = States::Report::Certain, h.why = "It cannot be asked for that today.";
                 else {
                     const auto w = s.answers(i, x);
                     h.yes = w.yes() ? 1 : -1, h.sure = w.sure;
@@ -222,7 +222,7 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                 yb += 7 * s;
             };
             list("What it takes, on the first day", b.takes);
-            list(t.leader.empty() ? "What it brings, on the last" : "What follows", b.gives);
+            list(b.lost ? "What it would have brought" : t.leader.empty() ? "What it brings, on the last" : "What follows", b.gives);
             if (b.takes.empty() && b.gives.empty()) heading(x2, yb, "What it brings"), p.sign(x2, yb += 16 * s, t.act >= 0 ? "What the paper about it says." : "It opens what comes next.", 13);
             const float wc = e - x3;
             auto wanted = [&] {
@@ -234,7 +234,11 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                 for (auto& t_ : a.ends) if (yc < low - 60 * s) for (size_t k = 0; auto& m : p.lines(t_, 13, wc - 14 * s)) p.t.box(x3 + 2 * s, yc + 9 * s, x3 + 6 * s, yc + 13 * s, k++ ? 0 : kRed), p.sign(x3 + 14 * s, yc += 16.5f * s, m, 13);
             };
             if (b.done) p.sign(x3, yc += 16 * s, b.word == "done" ? "Done." : "Done on " + b.word + ".", 14, kInk), yc += 8 * s, wanted();
-            else {
+            else if (b.lost) {
+                heading(x3, yc, "How it ended");
+                for (auto& m : p.lines((t.lost.empty() ? "It has failed" : t.lost) + ".", 13, wc)) p.sign(x3, yc += 16.5f * s, m, 13);
+                p.sign(x3, low - 18 * s, "There is no second try.", 13.5f, kRed);
+            } else {
                 if (b.needs.empty() && b.says.empty() && b.odds >= 100) wanted();
                 if (!b.needs.empty()) { heading(x3, yc, "What it needs"); yc += 1 * s; for (auto& [words, ok] : b.needs) tick(x3, yc, ok, words, wc); yc += 6 * s; }
                 if (!b.says.empty()) {
@@ -245,7 +249,8 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
                 }
                 if (b.odds < 100) {
                     heading(x3, yc, "How it may end");
-                    p.sign(x3, yc += 16 * s, say("It succeeds in about %d of 100 cases, and %s.", (b.odds + 2) / 5 * 5, t.soft ? "can be tried again" : "there is no second try"), 13), yc += 2 * s;
+                    for (auto& m : p.lines(say("It succeeds in about %d of 100 cases, and %s.", (b.odds + 2) / 5 * 5, t.soft ? "can be tried again" : "there is no second try"), 13, wc)) p.sign(x3, yc += 16 * s, m, 13);
+                    yc += 2 * s;
                     for (auto& [words, ok] : b.more) if (yc < low - 50 * s) {
                         const float my = yc + 9.5f * s;         // what counts today is marked, for or against us; the rest is what could still come
                         if (ok) p.t.box(x3 + 1 * s, my, x3 + 9 * s, my + 1.8f * s, ok > 0 ? kWell : kRed); else p.t.disc(x3 + 5 * s, my + s, 1.8f * s, alpha(kInk, 0.35f), 0);

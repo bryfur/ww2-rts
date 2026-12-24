@@ -190,7 +190,7 @@ text It has not met since 1939. Grandi has a motion that gives the command back 
 gives staff 106
 told The Grand Council of Fascism is called for the first time since the war began
 step it_king3
-title The King's order
+title Five in the afternoon
 days 2
 need it_king2
 text He is received at five in the afternoon, thanked, and driven away in an ambulance.

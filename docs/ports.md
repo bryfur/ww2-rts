@@ -85,16 +85,19 @@ Minutes used on Macs, of 60:
 | 1 | b8073f02 | 3.4 | Two faults: endian.h, and Tint for Macs that reads no SPIR-V |
 | 2 | c8ebb6b2 | 12.2 | Everything compiles, 20 of 21 tests, title and Europe through Metal, the window at 58 frames a second (Apple M1, virtual), `WW2.app` of 57 MB, 33 packed. In the game itself the system's sine |
 | 3 | b84afc35 | 3.4 | The same with our own; most of it out of the compiler's cache |
-| | **together** | **19.0** | |
+| 4 | baae0983 | 12.4 | With next34 of that evening: all 21 tests, pictures, the question for the map, a folder shown once is found again |
+| | **together** | **31.4** | |
 
-The sum of `out/alike` for these commits: `e2dc1d05e0710d69` on x86, on arm64 Linux and on the Mac. The one test that fails, `campaign`, fails on Linux alike (a division twice in the order of battle).
+The sum of `out/alike` is the same on x86, on arm64 Linux, on the Mac and on Windows: `e2dc1d05e0710d69` for the first three, `198a0f7503df751a` for baae0983. In runs 2 and 3 the test `campaign` failed, on Linux
+alike (a division twice in the order of battle); that is mended.
 
-On Windows, of 60: three runs with 2.0, 1.8 and 2.5 minutes, together **6.3** (it is made on Linux, which costs none of them). 51645215319: 21 of 21 tests and the sum `db7a9c40302ee3d6`, as on Linux
-from 9af3db5d on. 51647681874: title and Europe through Vulkan; the title is Linux's but for 0.02 % of the pixels by one step of 255.
+On Windows (Server 2025), of 60: four runs with 2.0, 1.8, 2.5 and 3.5 minutes, together **9.8**; it is made on Linux, which costs none of them. The last, 51651398938, is of baae0983: all 21 tests, the same sum,
+title and Europe through Vulkan (the title is Linux's but for 0.02 % of the pixels by one step of 255), the window, the question for the map.
 
 ## What nobody has seen yet
 
 - Nobody has played it on a real Mac: the pictures are from GitHub's virtual ones, over the small map.
 - Not tried there at all: the whole map, models and music, a battle, the sound, keys and mouse, full screen, a screen with fine pixels, saving by hand, memory after a long war, a Mac older than macOS 26.
 - Windows likewise: no real graphics card and no player yet, and nothing of the whole map, a battle, sound, keys, full screen or saving by hand.
+- The window in which one chooses the map's folder: the question before it has been seen, and that a chosen folder is found again; nobody has clicked through it.
 - How long the graphics card takes shows as 0 on the virtual Mac: it has no clocks for that. A real one should have them.

@@ -749,13 +749,13 @@ void Ui::labTell(app::Game& g) {
         news_.push_back({g.war->hour, what + ". " + under, q.what == Event::Failed || q.what == Event::Sent ? 2 : 1, q.what == Event::Told ? 1 : 2, false, {}});
         g.report("research: " + what + ". " + under);
         if ((q.what == Event::Ready || q.what == Event::Sent) && labStory(g, q)) continue;
-        if (his) { labSlips_.push_back(q); if (!slips_.has(kResearch)) slips_.lay({.which = kResearch, .his = false, .gone = [this] { labSlips_.clear(); }}, around(g)), sound::play(sound::Cue::Telegram); }
+        if (his) { labSlips_.push_back(q); if (aims_) sound::play(sound::Cue::Slide); if (!slips_.has(kResearch)) slips_.lay({.which = kResearch, .his = false, .gone = [this] { labSlips_.clear(); }}, around(g)), sound::play(sound::Cue::Telegram); }
         else if (q.what != Event::Told || r.foes(r.led, q.country)) call(g, what, under, {}, LabPage), sound::play(sound::Cue::Telegram);
     }
 }
 // The slip: what his team has brought, or what its trials have shown, and what now.
 void Ui::labSlip(Paint& p, app::Game& g) {
-    if (labSlips_.empty() || modal() || !g.war->lab || !slips_.shows(kResearch, frame_)) return;
+    if (!g.war->lab || !labLies(g) || !slips_.shows(kResearch, frame_)) return;
     const research::Event q = labSlips_.front();
     const Research& r = g.war->lab;
     const auto& D = *r.data;

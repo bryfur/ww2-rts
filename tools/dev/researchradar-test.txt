@@ -25,7 +25,10 @@ expect research: a second team
 click @lab:pace:2:chain
 expect research: pace 2
 click @lab:away
-days 9723:00
+days 9700:00
+key Escape
+key space
+until 9760:00
 wait 0.6
 shot radar1
 click @story:go

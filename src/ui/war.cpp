@@ -629,7 +629,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g), labSlip(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
-        if (aims_) aimsSheet(p, g);
+        if (aims_ && !labLies(g)) aimsSheet(p, g);             // a slip that asks something goes before it: it comes back after the answer
         stepsSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;

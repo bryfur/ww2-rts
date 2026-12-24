@@ -515,6 +515,7 @@ private:
     void labBar(Paint&, Rect, const research::Research&, const research::Run&), labPace(Paint&, app::Game&, Rect, const research::Run&);
     float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
     void board(Paint&, Rect, const std::string& way, uint32_t ours, uint32_t theirs);          // a way to fight, as on a blackboard
+    bool labLies(const app::Game&) const { return !labSlips_.empty() && slips_.top(kResearch) && tool_ == Tool::None && !drawing_ && papers_ && !modal(); }         // the slip of a programme lies there to be seen
     void labTell(app::Game&), labSlip(Paint&, app::Game&), labOrder(app::Game&, int design);
     bool labStory(app::Game&, const research::Event&);         // a great one goes on the front page
     int labDesign(const app::Game&, int programme) const;      // the model of the economy that it has brought and that can be ordered today; -1

@@ -73,7 +73,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
             for (auto [o, x] : who) if (x != side && o == of) ++theirs, taken += by == n;
         }
         q.land = int16_t(whole ? held * 1000 / whole : 1000), q.taken = int16_t(theirs ? taken * 1000 / theirs : 0);
-        q.exile = a.fallen && (!whole || held * 20 >= whole * 19) && !me.capital;       // nobody there governs any more
+        q.exile = a.fallen && exileOf(n) != nullptr;
         q.lost = int16_t(std::clamp<int64_t>((int64_t(a.dead) + a.prisoners + a.interned + a.scattered) * 1000 / std::max(1, a.start), 0, 1000));
         q.captive = int16_t(std::clamp<int64_t>(int64_t(a.prisoners) * 1000 / std::max(1, a.start), 0, 1000));
         q.strength = a.fallen ? 0 : me.day30, q.before = std::max(me.day30, a.start / 1500);
@@ -416,7 +416,7 @@ void Campaign::enact(const peace::Table& t) {
     for (int p = 0; p < states::kPowers; ++p) a.cost[p] = r.cost[p];
     std::vector<uint8_t> one, two;
     for (int p = 0; p < int(k.nation.size()); ++p) if (land(p)) { if (r.first & bit(p)) one.push_back(land(p)); if (r.second & bit(p)) two.push_back(land(p)); }
-    const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!nations[n].fallen || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
+    const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!exileOf(n) || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
     const uint8_t head = land(r.chair);
     uint8_t beaten = 0;                                         // the greatest of the other side
     for (uint8_t n : two) if (!beaten || nations[n].start > nations[beaten].start) beaten = n;

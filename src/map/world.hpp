@@ -264,6 +264,13 @@ public:
     std::vector<Area> areas;            // [0] unused
     std::vector<int> areaDays;
 
+    // A great city with houses of its own (data/map/city_houses.tsv), for the picture alone. region: where its models are listed in `regions`; share: of its roofs that are tile, 0..255; colours 0xBBGGRR.
+    struct CityLook { double x, y; float radius; int region; uint32_t share = 0, tile = 0, slate = 0, wall = 0; };
+    std::vector<CityLook> cityLooks;
+    const CityLook* cityLook(double x, double y, double more = 0) const {        // the one this place lies in, or within `more` metres of
+        for (auto& c : cityLooks) if ((x - c.x) * (x - c.x) + (y - c.y) * (y - c.y) < (c.radius + more) * (c.radius + more)) return &c;
+        return nullptr;
+    }
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
 
     // Ground kept level and mown, for the picture alone: see plots.cpp. plan() works them out, in any thread, taking over what `last` has already;
@@ -375,6 +382,7 @@ private:
     struct Front { float x, y, turn, wide, room; Core::Kind kind; bool corner; uint32_t dice; };       // middle of a house front, the house to its left (of a corner house: its own middle); metres of street, and to the street behind
     std::vector<Core> cores_;
     void openCores(const std::string& path);
+    void openCityHouses(const std::string& path);
     std::vector<const Core*> coresIn(double x0, double y0, double x1, double y1) const;
     static const Core* coreAt(const std::vector<const Core*>& near, double x, double y);
     void pave(int level, double x0, double y0, Tile& t, Cover as) const;

@@ -125,6 +125,8 @@ void Ui::propose(app::Game& g) {
     // He has gone there by himself: that staff has had his ear.
     for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
         if (open) { if (turn_.key == key) turn_ = {}, turnFrom_ = c.hour + (peace ? 72 : 24); heardOut_[key] = c.hour; }
+    // War has come, or he leads the other half now: what was proposed in peace, or to somebody else, falls away at once, and what can be done is worked out anew. On the morning of the rising the cabinet still wanted to send ships on a visit.
+    if (const int whom = g.nation * 2 + peace; whom != turnFor_) { if (turnFor_ >= 0) turn_ = {}, turnHour_ = couldDay_ = -1, coulds(g); turnFor_ = whom; }
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war

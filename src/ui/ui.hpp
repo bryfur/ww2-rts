@@ -394,7 +394,7 @@ private:
     Bid proposalOf(app::Game&, const std::string& key), turn_;
     void propose(app::Game&), proposeSheet(Paint&, app::Game&);
     std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
-    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0;
+    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0, turnFor_ = -1;      // turnFor_: for whom, and whether at peace
     float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for the tasks, or for the proposal once they are done
     std::set<std::string> couldSeen_;                           // decisions he has had before him
     bool pageLies() const;

@@ -62,6 +62,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.frame(x - 8 * s, y - 6 * s, x + 8 * s, y + 6 * s, 1.4f * s, ink), box(-7, -5, -0.6f, 5, alpha(ink, 0.45f)), box(-0.8f, -6, 0.8f, 6, ink);
         break;
     case Sign::Arrow: line(-7.5f, 5, 4, -3, 2.6f), line(5.6f, -4.2f, -0.6f, -5, 2), line(5.6f, -4.2f, 3.6f, 1.8f, 2); break;
+    case Sign::Cloud:
+        p.t.disc(x - 3.6f * s, y - 1.5f * s, 3.6f * s, ink, 0), p.t.disc(x + 1.4f * s, y - 3.4f * s, 4.6f * s, ink, 0), p.t.disc(x + 5.2f * s, y - 0.8f * s, 3.0f * s, ink, 0), box(-4, -2, 5.4f, 2, ink);
+        line(-3.6f, 4.2f, -5, 7.6f, 1.5f), line(0.8f, 4.2f, -0.6f, 7.6f, 1.5f), line(5.2f, 4.2f, 3.8f, 7.6f, 1.5f);
+        break;
     case Sign::Eye:                                             // field glasses
         p.t.disc(x - 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x - 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0);
         box(-6.4f, -6.6f, -2.4f, 0, ink), box(2.4f, -6.6f, 6.4f, 0, ink), box(-2.6f, -3.4f, 2.6f, -1, ink);
@@ -89,8 +93,8 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     const uint32_t ink = b.on ? kCream : b.live ? kInk : alpha(kInk, 0.28f);
     Paint big = p;
     big.s *= 1.32f;
-    glyph(big, cx, r.y0 + (down ? 18.5f : 17.5f) * s, b.sign, ink, b.on ? kInk : kPaper);
-    p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
+    glyph(big, cx, b.word.empty() ? (r.y0 + r.y1) / 2 + (down ? s : 0) : r.y0 + (down ? 18.5f : 17.5f) * s, b.sign, ink, b.on ? kInk : kPaper);
+    if (!b.word.empty()) p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
     if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // its staff has a proposal: propose.cpp
     else if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
     if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
@@ -183,12 +187,13 @@ void Ui::hudBar(Paint& p, app::Game& g) {
 void Ui::hudViews(Paint& p, app::Game& g) {
     std::vector<Button> all;
     if (papers_) {
-        if (aloft_) all.push_back({Sign::Lorry, "Supply", "Supply on the map", "view:supply", "", "", SDLK_F6, true, g.supplyShown, {}});
-        if (aloft_) all.push_back({Sign::Lands, "Lands", "Colour the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
-        all.push_back({Sign::Arrow, "Plans", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
+        if (aloft_) all.push_back({Sign::Lorry, "", "Supply on the map", "view:supply", "", "", SDLK_F6, true, g.supplyShown, {}});
+        if (aloft_ && g.war && g.war->season) all.push_back({Sign::Cloud, "", "The ground today: firm, soft, mud, frozen, snow", "view:ground", "", "", SDLK_F5, true, g.groundShown, {}});
+        if (aloft_) all.push_back({Sign::Lands, "", "Colour the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
+        all.push_back({Sign::Arrow, "", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
-    all.push_back({Sign::Papers, "Papers", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
-    const float s = p.s, w = 42 * s, x1 = p.v.w - 240 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 12 * s, y0 = y1 - (kHud - 6) * s;
+    all.push_back({Sign::Papers, "", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
+    const float s = p.s, w = 35 * s, x1 = p.v.w - 246 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 10 * s, y0 = y1 - 31 * s;        // signs alone, each with its words under the pointer: the map and the scale beside it need the room
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);
     hots_.push_back({{x0, y0, x1, y1}, {}, {}});
     for (size_t i = 0; i < all.size(); ++i) hudButton(p, g, {x0 + w * float(i), y0, x0 + w * float(i + 1), y1}, all[i]);

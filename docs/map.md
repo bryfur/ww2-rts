@@ -8,6 +8,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | File | Holds | Made by | Terms |
 |---|---|---|---|
 | `world.globe` | The whole earth, 5 to 10 km fine: docs/globe.md | `globe.py` | Credits only (HILDA+), else public domain |
+| `south.map` | The land from 34 N to 22 N and from Morocco to the Gulf, on Europe's own plane: 64 m heights, 128 m cover. Same form as `europe.map`; what it has comes before that. Without it the land ends at 34 N | `fetch.py --window`, `build.py --window --beside`, `--edge`, `--join` | Credits: Copernicus GLO-90, ESA WorldCover |
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
@@ -191,6 +192,20 @@ The folder `~/ww2-data/out` on fpga holds only small files of the first set of 2
 `netview` draws a piece of the network as a picture, `preview.py` the borders and names, and `check_data.py` checks `data/map/`.
 Check the result with `out/maptest O/europe.map O/europe.vec` and `out/test_weather`.
 Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a clear afternoon at the end of August.
+
+### The south (map46, 24 December 2026)
+
+`W` is `~/ww2-data/world`. Its downloads (7.3 GB: 1,104 tiles of heights, 155 of cover) were deleted on fpga when `south.map` was finished and every one of its 71,777 tiles could be read; the first line has them again in half an hour.
+
+    tools/map/fetch.py W/south dem90 cover --window 19,34,-18,63       # Copernicus GLO-90 (copernicus-dem-90m.s3.amazonaws.com), ESA WorldCover 2021 v200 (esa-worldcover.s3.eu-central-1.amazonaws.com): the credits of europe.map
+    python3 tools/map/build.py --src W/south --work W/south/work --out W/south.map --leaf 9 --dem 90 --window=-17.5,19.8,62.5,34.5 --beside O/europe.map       # half an hour on 4 threads
+    python3 tools/map/build.py --src BOTH --leaf 10 --dem 30 --hist N --edge --beside O/europe.map --join W/south.map ...        # the 45 blocks along 34 N; BOTH: a folder with links to the tiles of S and of W/south
+    python3 tools/map/depth_south.py O/europe.depth ETOPO60.nc STEPS/land.npy NEW                                              # the sea bed south of 34 N; ETOPO 2022 and the steps of globe.py stay in W/src
+    out/squares --data O ; tools/webgpu/less O                         # last
+    out/test_south O                                              # every town whose it is, the wells, the harbours, and ships only where there is sea
+
+The cover is that of 2021: the fields of the great pumps and the Cairo of today are in it. Lakes filled after 1939 (Nasser, Toshka, Tharthar and nine more) are taken out as a tile is read, by boxes: `data/world/newer_lakes.tsv`,
+`World::decode`; the ground there lies as flat as the lake did. After a change of that table `out/squares` again. For that of 1939 the first line is needed again.
 
 ## Sources
 

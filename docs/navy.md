@@ -85,7 +85,7 @@ enemy warships sank her four in ten more are taken prisoner. What is not on boar
 | What | Where it stands | How sure |
 |---|---|---|
 | Names, builders' data, harbours of ships | `data/oob/ships.tsv`, `submarines.tsv`, `small_craft.tsv`; a list of its own, `ships_1936-01-01.tsv`, for the other start | with a source in each row |
-| Speed, range, guns, armour, torpedoes by class | `classes.tsv` | **mostly from memory of the usual handbooks, to be checked** |
+| Speed, range, guns, armour, torpedoes by class | `classes.tsv` | from the usual handbooks; 150 classes held against the data boxes of the encyclopaedia on 24 December 2026, the rest and most ranges from memory |
 | Places at sea on 1 September 1939 | `at_sea_1939-09-01.tsv` | who was at sea: sourced; where exactly: often ours, and said so |
 | Intentions | `plans.tsv` | sourced; the weights are ours |
 | Days of convoys, mines, air attacks on trade | `convoys.tsv`, `conduct.tsv` | sourced for Germany and the British convoys; some from memory |

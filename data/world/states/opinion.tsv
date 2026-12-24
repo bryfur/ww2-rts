@@ -7,8 +7,8 @@ day	asked	answer	percent	note	source	confidence
 1939-05	The same	China	74	Japan 2, neither 24	memory	medium
 1937-10	Would you stop buying Japanese goods?	yes	37		memory	medium
 1939-06	The same	yes	66		memory	medium
-1938-11	Do you approve of the way the Nazis treat the Jews?	no	94	After the pogrom of 9 November	memory	medium
-1938-11	Shall more Jewish exiles be let into the country?	no	72		memory	medium
+1938-11	Do you approve of the way the Nazis treat the Jews?	no	94	After the pogrom of 9 November	news.gallup.com: American Public Opinion and the Holocaust	high
+1938-11	Shall more Jewish exiles be let into the country?	no	72		news.gallup.com: American Public Opinion and the Holocaust	high
 1939-01	Shall 10,000 refugee children from Germany be taken in?	no	61	The bill of Senator Wagner died in committee	memory	medium
 1939-09	Shall America declare war and send its army and navy to help England and France?	no	84		memory	medium
 1939-09	Whom do you wish to win?	the Allies	84	Germany 2	memory	medium

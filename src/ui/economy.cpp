@@ -268,12 +268,15 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     const double fills = double(shells) / double(std::max<int64_t>(1, load)), lasts = fired > 0 && last ? double(shells) * last->days / double(fired) : 1e9;
     if (!eco.peace() && wanted > 0) rows.push_back({"Shells", std::min(lasts / 120, double(fired) / double(wanted)), say("The guns get %d %% of the shells they ask for. ", int(fired * 100 / wanted)) + (lasts > 700 ? "At last month's rate there is enough for years." : say("At last month's rate there is enough for %d days.", int(lasts))), Supplies});
     else rows.push_back({"Shells", fills / 15, thousands(shells / 1000000 * 1000) + say(" tonnes in store: enough to fill every division %d times.", int(fills)), Supplies});
+    // Where people go hungry it stands first: Spain in 1939.
+    const int ration = last ? last->ration : now.ration;
+    if (ration > 0 && ration < 930) rows.insert(rows.begin(), {"Bread", ration / 1000.0, say("The ration is %d %% of what people need. More can be bought abroad, for gold or by treaty.", ration / 10), Supplies});
     int worst = 0;
     for (size_t i = 0; i < rows.size(); ++i) if (rows[i].share >= 0 && rows[i].share < rows[size_t(worst)].share) worst = int(i);
 
     p.title(r.x0, r.y0 + 16 * s, "What holds us back", 22);
     float y = r.y0 + 30 * s;
-    const float step = 66 * s, wide = mid - 24 * s;
+    const float step = (rows.size() > 5 ? 57 : 66) * s, wide = mid - 24 * s;
     for (size_t i = 0; i < rows.size(); ++i, y += step) {
         const Rect at{r.x0 - 8 * s, y, wide, y + step - 4 * s};
         if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash), hint_ = std::string("Go to ") + kPage[rows[i].page];

@@ -21,6 +21,7 @@ void Campaign::begin() {
     std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100));
     raiseWorks();
     rights();
+    weather();
     known.resize(kNations);
     const size_t n = ground->size();
     owner = ground->home;
@@ -33,7 +34,7 @@ void Campaign::begin() {
         u.state = u.ready > hour ? State::Mobilising : State::Ready;
         nations[u.nation].start += std::max(u.men, u.start);    // in peace with those who will be called up: what is lost later is reckoned against all of them
         if (types[size_t(u.type)].local && u.camp < 0) u.camp = u.cell;
-        if (const uint8_t o = owner[size_t(u.cell)]; o && !friends(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
+        if (const uint8_t o = owner[size_t(u.cell)]; o && !passes(u.nation, o) && u.state == State::Ready) owner[size_t(u.cell)] = u.nation;      // a garrison in another country
     }
     for (auto& w : wings) w.zone = -1;
     rebuild();
@@ -148,7 +149,7 @@ void Campaign::put(int i, int cell) {
 }
 
 void Campaign::step() {
-    rebuild(), believe();                                       // all that is not saved is worked out here, for a war read from a file as for one that goes on: raids at four change what is known, and air() at five read what had been believed before them
+    weather(), rebuild(), believe();                                       // all that is not saved is worked out here, for a war read from a file as for one that goes on: raids at four change what is known, and air() at five read what had been believed before them
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
@@ -182,9 +183,11 @@ void Campaign::step() {
     move();
     hold();
     if (waits) tally();
+    if (persons) careers();
     remember();
     spend();
     rest();
+    if (player && hour % 24 == 7) turns();
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
@@ -213,7 +216,7 @@ void Campaign::take(int c, uint8_t n) {
         if (there) to = uint8_t(m);
     }
     if (o == to) return;
-    if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
+    if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(ground->name(c), 3))));       // blown up in leaving
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].suburb) stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);        // its town falls, not Montegnée
     else if (k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
@@ -221,6 +224,7 @@ void Campaign::take(int c, uint8_t n) {
         e.other = o;
         stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);
     }
+    if (persons) credit(c, o, to);
     o = to;
     ++version;
 }
@@ -283,7 +287,7 @@ void Campaign::hold() {
         for (int d = 0; d < 8; ++d) {
             int c = ground->step(u.cell, d);
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;
-            if (ground->great[size_t(u.cell)] >> d & 1) continue;                       // not over a great river
+            if (ground->great[size_t(u.cell)] >> d & 1 && !frozenOver(u, u.cell, true)) continue;      // not over a great river
             if (fort(c) > 20) continue;
             if (u.mission != Mission::Attack && enemies(u.nation, law[size_t(c)]) && !enemies(u.nation, law[size_t(u.cell)])) continue;       // on guard at its own border
             bool contested = false;
@@ -312,7 +316,7 @@ void Campaign::hold() {
             for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || u.next == c || std::max(std::abs(x), std::abs(y)) == 0;
         }
         if (kept) continue;
-        uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
+        uint8_t who = owner[size_t(sides[int(unit(ground->name(c), 4) * float(n)) % n])];
         if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
         if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
@@ -333,7 +337,7 @@ void Campaign::hold() {
         if (!army) continue;
         if (ground->pact[size_t(c)] && soviet_ && enemies(o, soviet_) && who != soviet_) continue;              // that side of the line is for the Soviet Union
         bool city = ground->city[size_t(c)] >= 0 && ground->cities[size_t(ground->city[size_t(c)])].people >= 200;
-        if (unit(c, 5) < float(n) * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
+        if (unit(ground->name(c), 5) < float(n) * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
     }
     for (auto [c, n] : change) take(c, n);
 }
@@ -397,7 +401,7 @@ void Campaign::rest() {
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
-        if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (touched ? 10 : 6)));
+        if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (skies_ ? draw(float(touched ? 10 : 6) * digs(u.cell), int(i), 93) : touched ? 10 : 6)));
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }

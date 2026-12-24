@@ -1,5 +1,5 @@
 # start: --front
-# An aim he signs himself. As France in September 1939: the page comes with the opening papers, he signs two, reads the line on the paper of his armies, puts one aside; the clock runs with the page
+# An aim he signs himself. As France in September 1939: he opens the page (I), signs two, reads the line on the paper of his armies, puts one aside; the clock runs with the page
 # open; on 17 September the word to Poland has not been kept, and a slip and a paper say so. For ww2 --front --play with WW2_NO_MOUSE=1.
 wait 1
 click @menu:New_war
@@ -10,6 +10,8 @@ wait 1
 click @read:away
 wait 0.3
 try @tonight:away
+wait 0.3
+key i
 wait 0.6
 shot aims1
 click @aims:sign:word
@@ -24,6 +26,8 @@ wait 0.3
 shot aims2
 click @aims:aside:saar
 expect aim saar put aside
+wait 0.3
+key i
 wait 0.3
 key 4
 go

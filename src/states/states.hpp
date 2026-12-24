@@ -11,6 +11,7 @@
 #pragma once
 #include "calendar.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -205,8 +206,13 @@ struct Push {
     int16_t own = 0, relief = 0, claim = 0, asked = 0;          // what it is for: its own land, a friend who is hard pressed, land it claims, the word of an ally who asks
     int16_t stormed = 0, elsewhere = 0;                         // what it has to hold meanwhile; another attack of its own
     int16_t bare = 0;                                           // what bringing so many together would lay bare on its other fronts
+    bool desert = false;                                        // no mud and no snow, and what road and wells can feed is the first question
     bool around = false;                                        // the way through neutral countries is better, and its government may go it
+    int16_t bog = 0;                                            // per cent that the ground there takes from the pace of its columns today and for the next days
 };
+// Between which days of the year armies get on in a country, 0 for 1 January: from `thaw` on the ground dries, on `dry` it carries, from `mud` on it does not. The middle of Europe until somebody who
+// knows the land says otherwise (src/campaign/sky.cpp).
+struct Months { int16_t thaw = 45, dry = 115, mud = 280; };
 // "Can we?" What the supreme command answers its government for each war that one thinks of (src/campaign/supreme.cpp).
 struct Can {
     int8_t foe = -1;
@@ -350,6 +356,7 @@ public:
     int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);
+    std::array<Months, kPowers> months{};                       // by power, of its country. Of the map, not saved
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one
 
     bool holds(const Facts& f) const { return holds(f, last_); }

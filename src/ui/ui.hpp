@@ -41,7 +41,7 @@ std::string cut(Paint& p, std::string t, float size, float room);           // n
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye, Cloud };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
@@ -310,6 +310,9 @@ private:
     int weighedFor_ = -1, weighedAt_ = -1, arrowEnd_ = -1;
     int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
     int previewCell_ = -1, previewUnit_ = -1;
+    int livesCell_ = -1, livesHour_ = -1;
+    campaign::Campaign::Living lives_;                          // of the place he points at in the desert
+    std::string livesAt(const app::Game&, int cell, int hq = -1);
     campaign::Reply preview_;
     app::Crossing oversea_;                                     // what it would be by sea, where no way leads by land
     int crisisWas_ = -1;                                       // the speed he had set for peace before a crisis of ours began
@@ -489,6 +492,13 @@ private:
     std::vector<HollowPost> posts_;
     int stoodAt_ = -1, armyTop_ = 0, memberTop_ = 0;            // the first rows on the paper of the armies, and of the divisions of one
     int32_t stoodOf_ = -1;
+
+    // people.cpp: commanders. The plate on a card, a man's sheet, and who could take a post
+    struct { bool open = false, list = false; int man = -1, hq = -1, unit = -1, top = 0; bool back = false; } person_;      // list: the page of a post; back: his sheet was opened from there
+    int plateMan(const app::Game&, int hq, int unit) const, vacancy(const app::Game&) const;
+    bool plated(const app::Game&, int hq, int unit) const, personKey(int key);
+    void plate(Paint&, app::Game&, Rect, int hq, int unit), personOpen(app::Game&, int man, int hq, int unit), postOpen(app::Game&, int hq), personSheet(Paint&, app::Game&), postSheet(Paint&, app::Game&);
+    std::vector<std::string> deedsOf(const app::Game&, int man) const;
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
@@ -780,6 +790,13 @@ private:
     void telegram(Paint&, app::Game&);
     // hud.cpp: a button for every page, and for what the map shows
     struct Button { Sign sign; std::string word, hint, name, why, count; SDL_Keycode key = 0; bool live = true, on = false; std::function<void()> click = {}; float size = 10; };      // why: it cannot be pressed; count: a number at its corner
+    // ground.cpp: the forecast beside the weeks, the key of the ground view, and what ground and season mean for an attack
+    void skyTicket(Paint&, app::Game&), groundKey(Paint&, app::Game&);
+    struct GroundWords { std::string text, more; bool bad = false; };
+    GroundWords groundWords(const app::Game&, const std::vector<int>& who, int goal, int days) const;
+    int skyFor_[3] = {-1, -1, -1};                              // the hour, the war and the square of 256 km the forecast was worked out for
+    campaign::Campaign::Outlook sky_[4];
+    std::string skyAt_;
     void hudButton(Paint&, app::Game&, Rect, const Button&), hudBar(Paint&, app::Game&), hudViews(Paint&, app::Game&);
     int armyWaits(const app::Game&) const;                      // matters of the army that wait for his word
     void putDown(app::Game&);                                   // the fleet, the squadron, the air command and the tool in his hand: another page is another matter
@@ -1051,7 +1068,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || person_.open || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
@@ -1088,6 +1105,10 @@ private:
     double landBack_[3] = {};                                   // where the map was before all of Europe was shown
     int landHands_ = -1, landRows_ = 12;                        // rows of the list
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
+    std::string landShort_;                                     // of a land under another: whose it is, in two words
+    int landLines_ = 0;                                         // of the record that are about it
+    void landDress(const campaign::Campaign& c);                // record.cpp
+    void landRecord(app::Game& g);
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it
     std::string deedGroup_;                                     // whose deeds lie open: Deed::group

@@ -59,7 +59,7 @@ In July 1940, with France out of the war, nobody finds a shore worth it: Germany
 - Divisions that help such a country hold their harbour and what lies about it; they do not go over to the attack, and no staff of theirs is there.
 - A landing is fought by the theatre's rules, division against division on 8 km, also in a war by companies.
 - No mines and no coast guns in the way of the ships; no wrecked harbour before somebody takes it; a gale puts a landing off, but does not sink craft.
-- Who rules a sea is asked by whole basins (`Navy::rules()`). A landing sets out from a harbour in a sea that the enemy does not rule, if there is one within 1,500 km.
+- Who rules a sea is asked by fleets and their distance (`Navy::masters()`), not by what is at sea that day. A landing sets out from a harbour in a sea that the enemy does not rule, if there is one within 1,500 km.
 - Several short evacuations from one place follow each other (Dunkirk in April 1940: a dozen, some of them of nobody); together they bring away some 120,000 men, history 338,000.
 - What is taken out of trade for a landing costs the trade nothing yet.
 - The craft in `data/navy/craft.tsv` and the tides are from memory.

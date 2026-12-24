@@ -1,9 +1,9 @@
-# Merchant ships a country's yards launch in a year, thousands of gross register tons: Lloyd's Register's yearly returns as the usual handbooks print them, from memory, to be checked (medium); from 1939 on for countries at war, and for small countries, our estimates (low).
+# Merchant ships a country's yards launch in a year, thousands of gross register tons: Lloyd's Register's yearly returns as the usual handbooks print them, 1935 to 1937 as the Statistisches Jahrbuch für das Deutsche Reich of 1938 has them, page 109* (high); the other years from memory (medium); from 1939 on for countries at war, and for small countries, our estimates (low).
 # What the player reads as "built" is this, by the day; no yard is bombed or closed in it yet.
 nation	year	thousand_tons	confidence
-United Kingdom	1935	499	medium
-United Kingdom	1936	856	medium
-United Kingdom	1937	921	medium
+United Kingdom	1935	499	high
+United Kingdom	1936	856	high
+United Kingdom	1937	921	high
 United Kingdom	1938	1030	medium
 United Kingdom	1939	630	medium
 United Kingdom	1940	810	medium
@@ -12,9 +12,9 @@ United Kingdom	1942	1301	medium
 United Kingdom	1943	1204	medium
 United Kingdom	1944	1014	medium
 United Kingdom	1945	856	medium
-Germany	1935	226	low
-Germany	1936	380	low
-Germany	1937	436	medium
+Germany	1935	226	high
+Germany	1936	380	high
+Germany	1937	436	high
 Germany	1938	481	medium
 Germany	1939	300	low
 Germany	1940	180	low
@@ -22,43 +22,43 @@ Germany	1941	200	low
 Germany	1942	190	low
 Germany	1943	220	low
 Germany	1944	150	low
-France	1935	43	low
-France	1936	39	low
-France	1937	27	low
+France	1935	43	high
+France	1936	39	high
+France	1937	27	high
 France	1938	47	medium
 France	1939	40	low
 France	1940	20	low
-Italy	1935	22	low
-Italy	1936	11	low
-Italy	1937	22	low
+Italy	1935	22	high
+Italy	1936	11	high
+Italy	1937	22	high
 Italy	1938	94	medium
 Italy	1939	120	low
 Italy	1940	80	low
 Italy	1941	120	low
 Italy	1942	110	low
-Netherlands	1935	57	low
-Netherlands	1936	94	low
-Netherlands	1937	184	medium
+Netherlands	1935	57	high
+Netherlands	1936	94	high
+Netherlands	1937	184	high
 Netherlands	1938	240	medium
 Netherlands	1939	200	low
-Sweden	1935	105	low
-Sweden	1936	154	low
-Sweden	1937	161	medium
+Sweden	1935	105	high
+Sweden	1936	154	high
+Sweden	1937	161	high
 Sweden	1938	166	medium
 Sweden	1939	190	low
-Denmark	1935	122	low
-Denmark	1936	98	low
-Denmark	1937	131	medium
+Denmark	1935	122	high
+Denmark	1936	98	high
+Denmark	1937	131	high
 Denmark	1938	158	medium
 Denmark	1939	130	low
-Norway	1935	23	low
-Norway	1936	42	low
-Norway	1937	41	low
+Norway	1935	26	high
+Norway	1936	33	high
+Norway	1937	42	high
 Norway	1938	55	medium
 Norway	1939	60	low
-Japan	1935	146	low
-Japan	1936	295	low
-Japan	1937	451	medium
+Japan	1935	146	high
+Japan	1936	295	high
+Japan	1937	451	high
 Japan	1938	442	medium
 Japan	1939	320	low
 Japan	1940	307	low
@@ -67,9 +67,9 @@ Japan	1942	260	low
 Japan	1943	769	low
 Japan	1944	1699	low
 Japan	1945	599	low
-United States	1935	33	low
-United States	1936	112	low
-United States	1937	239	medium
+United States	1935	33	high
+United States	1936	112	high
+United States	1937	239	high
 United States	1938	201	medium
 United States	1939	376	low
 United States	1940	528	low
@@ -82,9 +82,9 @@ Soviet Union	1936	60	low
 Soviet Union	1937	40	low
 Soviet Union	1938	40	low
 Soviet Union	1939	40	low
-Spain	1935	15	low
-Spain	1936	10	low
-Spain	1937	5	low
+Spain	1935	3	high
+Spain	1936	1	high
+Spain	1937	5	high
 Spain	1938	5	low
 Spain	1939	15	low
 Poland	1938	3	low

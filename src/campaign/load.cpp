@@ -2,6 +2,7 @@
 // The files are written by several hands, so this reads what it can, guesses where it must, and says what it guessed.
 #include "campaign.hpp"
 #include "calendar.hpp"
+#include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
@@ -37,6 +38,18 @@ struct Table {
             else rows.push_back(std::move(v));
         }
         return !column.empty();
+    }
+    // Rows of another table behind these, by the names of its columns; those off the chart and those whose id is here already are left out.
+    void add(const Table& o) {
+        std::map<std::string, bool> have;
+        for (auto& q : rows) have[text(q, "id")] = true;
+        for (auto& q : o.rows) {
+            const double lon = o.number(q, "lon", 999), lat = o.number(q, "lat", 999);
+            if (have.count(o.text(q, "id")) || lon > 900 || lat > 900 || !map::ball::charted(lon, lat)) continue;
+            std::vector<std::string> v(column.size());
+            for (auto& [name, i] : column) v[i] = o.text(q, name.c_str());
+            rows.push_back(std::move(v));
+        }
     }
     std::string text(const std::vector<std::string>& r, const char* c) const {
         auto it = column.find(c);
@@ -103,13 +116,13 @@ Files findFiles(const std::string& program) {
     return {"data/oob", "data/campaign"};
 }
 
-std::vector<Start> readStarts(const Files& f) {
+std::vector<Start> readStarts(const Files& f, bool all) {
     std::vector<Start> out;
     Table t;
     if (t.read(f.own + "/../starts.tsv")) for (auto& r : t.rows) {
         Start s;
         s.id = t.text(r, "id"), s.title = t.text(r, "title"), s.hour = std::clamp(int(t.number(r, "hour", 0)), 0, 23);
-        if (!calendar::read(s.id.c_str(), s.day) || s.day < 0) continue;
+        if (!calendar::read(s.id.c_str(), s.day) || s.day < 0 || (s.title == "-" && !all)) continue;
         std::string one;
         for (std::istringstream w(t.text(r, "files")); w >> one;) if (const size_t eq = one.find('='); eq != std::string::npos) s.files[one.substr(0, eq)] = one.substr(eq + 1);
         out.push_back(std::move(s));
@@ -119,18 +132,29 @@ std::vector<Start> readStarts(const Files& f) {
 }
 
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
+    g = std::make_shared<Ground>(*g);                           // a start puts its owners, works and towns on a copy: on the same one twice the towns shrank by a third each time
     Start at;
-    { auto all = readStarts(f); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
+    { auto all = readStarts(f, true); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
     c.start = c.hour = at.day * 24 + at.hour;
     auto oob = [&](const char* part, const std::string& usual) { const std::string n = at.file(part, usual); return n.empty() ? n : f.oob + "/" + n; };
     auto own = [&](const char* part, const std::string& usual) { const std::string n = at.file(part, usual); return n.empty() ? n : f.own + "/" + n; };
     c.nations.assign(kNations, {});
     std::map<std::string, uint8_t> byName;
     for (auto& k : world.countries) if (k.id < kNations) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
-    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"free city of danzig", "danzig"}})
+    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"australia", "united kingdom"}, {"new zealand", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
     auto open = [&](Table& t, const std::string& path) { if (path.empty() || t.read(path)) return true; error = "cannot read " + path; return false; };
+    // A part of a start may stand in several files: "units.tsv+../world/units_1939-09-01.tsv".
+    auto join = [&](Table& t, const std::string& names) {
+        std::istringstream all(names);
+        bool first = true;
+        for (std::string one; std::getline(all, one, '+'); first = false) {
+            if (first) { if (!t.read(f.oob + "/" + one)) return false; continue; }
+            if (Table more; g->south() && more.read(f.oob + "/" + one)) t.add(more);
+        }
+        return !names.empty();
+    };
     auto place = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g->cellAt(x, y); };
 
     // Before the war much land was another's: Austria, Bohemia, Memel. The map is that of September 1939.
@@ -149,6 +173,13 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
         for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
+    }
+
+    if (g->south()) {
+        c.bound.assign(kNations, 0);
+        for (auto [power, land] : {std::pair{"Italy", "Libya"}, {"United Kingdom", "Egypt"}, {"United Kingdom", "Palestine"}, {"United Kingdom", "Transjordan"}, {"United Kingdom", "Kuwait"}})
+            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bound[a] |= 1ull << b, c.nations[a].friends |= 1ull << b, c.nations[b].friends |= 1ull << a;
+        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens |= 1ull << a;        // by the treaty of 1930: its air bases, and the way to them
     }
 
     // Lines on the ground.
@@ -198,11 +229,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     {   // more than one file, with a plus between: a start in peace has divisions of a later year too, when they are raised
         std::istringstream names(at.file("types", "division_types.tsv"));
         for (std::string one; std::getline(names, one, '+');) {
+            if (one.find("/world/") != std::string::npos && !g->south()) continue;       // kinds that stand in the south only: a war without it does not know them
             Table more;
             if (!open(more, f.oob + "/" + one)) return false;
             if (d.column.empty()) { d = std::move(more); continue; }
-            if (more.column != d.column) { error = one + " has other columns than the first file of types"; return false; }
-            for (auto& r : more.rows) d.rows.push_back(std::move(r));
+            for (auto& r : more.rows) {
+                std::vector<std::string> v(d.column.size());
+                for (auto& [name, i] : d.column) v[i] = more.text(r, name.c_str());
+                d.rows.push_back(std::move(v));
+            }
         }
     }
     std::map<std::string, int> typeAt;
@@ -228,7 +263,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
 
     // Headquarters and divisions.
     Table u;
-    if (!open(u, oob("units", "units.tsv"))) return false;
+    if (!join(u, at.file("units", "units.tsv"))) { error = "cannot read " + oob("units", "units.tsv"); return false; }
     std::map<std::string, const std::vector<std::string>*> rowAt;
     for (auto& r : u.rows) rowAt[u.text(r, "id")] = &r;
     std::map<std::string, int> hqAt;
@@ -306,7 +341,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
                 if (auto f = foothold.find(q); now && f != foothold.end()) o = f->second;
                 double m = g->metres(cell, q);
                 // A later one need only have land: whose it is on the day it arrives, nobody knows yet.
-                if (g->land[size_t(q)] && (!now || ((o == v.nation || (c.nations[v.nation].friends >> o & 1)) && crowd[size_t(q)] < 3)) && m < far) best = q, far = m;
+                if (g->land[size_t(q)] && (!now || ((o == v.nation || c.passes(v.nation, o)) && crowd[size_t(q)] < 3)) && m < far) best = q, far = m;
             }
         if (best < 0) { notes.push_back(v.name + " (" + u.text(r, "nation") + ") has no land of its own near " + u.text(r, "lat") + " N " + u.text(r, "lon") + " E: left out"); continue; }
         crowd[size_t(best)] += now;
@@ -322,7 +357,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     } };
     divisions(u, c.units, true);
     Table young;
-    if (young.read(oob("later", "units_later.tsv"))) divisions(young, c.later, false);
+    if (join(young, at.file("later", "units_later.tsv"))) divisions(young, c.later, false);
     Table ships;
     if (ships.read(oob("moves", "moves.tsv"))) for (auto& r : ships.rows)
         for (size_t i = 0; i < c.units.size(); ++i) if (c.units[i].id == ships.text(r, "id"))
@@ -439,7 +474,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto& w : c.wings) w.ready = w.planes;
     // With the real groups and squadrons in data/oob, those replace the ones above. Quality and reach still come from air.tsv, by nation and kind.
     Table sq;
-    if (sq.read(oob("air", "air_units.tsv"))) {
+    if (join(sq, at.file("air", "air_units.tsv"))) {
         std::map<std::string, int> commands, flying;
         for (auto& r : sq.rows) if (sq.text(r, "level") == "command") {
             AirHq q;
@@ -542,6 +577,18 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         w.nation = nation(h.text(r, "nation")), w.victim = nation(h.text(r, "victim")), w.by = nation(h.text(r, "attacker")), w.days = int(h.number(r, "days", 2)), w.war = h.text(r, "answer") == "war", w.text = h.text(r, "text");
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
+    }
+    // The weather the armies feel: sky.cpp.
+    if (!std::getenv("WW2_NO_WEATHER")) {
+        auto season = std::make_shared<Season>();
+        std::string bad;
+        if (!readSeason(f.own, *season, bad)) notes.push_back("no weather for the armies: " + bad);
+        else {
+            c.season = season, c.skyReal = season->get("real", 14);
+            if (!readRoads(world.folder + "europe.roads", *g) && !readRoads(f.own + "/../map/roads_1939.sq", *g)) notes.push_back("nobody has counted the roads of this map: there are as many as is usual in each country");
+            if (!sumRoads(f.own + "/roads.tsv", c.nations, *g)) notes.push_back("nobody knows how many roads each country had");
+            if (c.sky = map::Weather::of(world.folder + "europe.sky", bad); !c.sky) notes.push_back("the seasons as they usually are: " + bad);
+        }
     }
     // What each supreme command holds to be true of war: supreme.cpp.
     auto doctrines_ = std::make_shared<std::vector<command::Doctrine>>();
@@ -704,6 +751,60 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             if (books(k, n, folder + "/economy", folder + "/links.tsv")) c.lands.push_back(std::move(k));
         }
     }
+    // Who leads what, and who he was: people.cpp. Without the table a commander is a name on a card.
+    std::vector<std::string> books_;                            // commanders*.tsv and characters*.tsv, whoever has written them
+    { std::error_code none; for (auto& e : std::filesystem::directory_iterator(f.oob, none)) if (const std::string n = e.path().filename().string(); n.ends_with(".tsv") && (n.starts_with("commanders") || n.starts_with("characters"))) books_.push_back(n); }
+    std::sort(books_.begin(), books_.end());
+    auto all_ = [&](const char* first) { Table sum; for (auto& n : books_) if (Table t; n.starts_with(first) && t.read(f.oob + "/" + n)) { if (sum.column.empty()) sum = std::move(t); else if (t.column == sum.column) for (auto& r : t.rows) sum.rows.push_back(std::move(r)); else notes.push_back(n + " has other columns than the first of its kind"); } return sum; };
+    if (Table men = all_("commanders"); !men.column.empty()) {
+        auto d = std::make_shared<People>();
+        auto date = [](const std::string& s, bool& rough) { int y = 0, m = 0, k = 0; const int n = std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &k); rough = n < 3; return n < 1 ? 0 : calendar::dayOf(y, n > 1 ? m : 7, n > 2 ? k : 1); };
+        if (Table t; t.read(f.oob + "/ranks.tsv")) for (auto& r : t.rows) if (const uint8_t n = nation(t.text(r, "nation"))) {
+            const int grade = int(t.number(r, "grade", 0));
+            auto& q = d->ladder[{n, grade}];
+            for (std::istringstream w(t.text(r, "rank")); std::getline(w, q.rank, '|');) q.all.push_back(q.rank);
+            if (!q.all.empty()) q.rank = q.all.front();
+            std::string post;
+            for (std::istringstream w(t.text(r, "post")); w >> post;) d->due[{n, post == "corps" ? 1 : post == "army" ? 2 : post == "army_group" ? 3 : 0}] = grade;
+        }
+        auto add = [&](Man m) { d->byId[m.id] = int(d->men.size()), d->byName.emplace(std::pair{m.nation, m.name}, int(d->men.size())), d->men.push_back(std::move(m)); };
+        for (auto& r : men.rows) {
+            Man m;
+            bool rough = false;
+            m.id = men.text(r, "id"), m.name = men.text(r, "name"), m.nation = nation(men.text(r, "nation")), m.known = true;
+            if (!m.nation || m.id.empty() || d->byId.count(m.id)) continue;
+            for (int k = 0; auto* w : {"rank_1936", "rank_1939", "rank_1940", "rank_highest"}) m.rank[k] = men.text(r, w), m.grade[k] = int8_t(d->gradeOf(m.nation, m.rank[k])), ++k;
+            m.died = date(men.text(r, "died"), rough), m.born = date(men.text(r, "born"), m.bornYear);
+            m.verdict = men.text(r, "war_crimes"), m.note = men.text(r, "note"), m.source = men.text(r, "source");
+            if (!men.text(r, "posts_1939").empty()) m.posts.push_back(calendar::dayOf(1939, 9, 1));
+            if (!men.text(r, "posts_1940").empty()) m.posts.push_back(calendar::dayOf(1940, 5, 10));
+            for (std::istringstream w(men.text(r, "posts_other")); w >> why;) if (int day = 0; calendar::read(why.substr(0, 10).c_str(), day)) m.posts.push_back(day);
+            why.clear();
+            const int at_ = int(d->men.size());
+            for (std::istringstream w(men.text(r, "also")); std::getline(w >> std::ws, why, ';');) d->byName.emplace(std::pair{m.nation, why}, at_);
+            why.clear();
+            add(std::move(m));
+        }
+        for (const Table t = all_("characters"); auto& r : t.rows) {
+            const auto who = d->byId.find(t.text(r, "id"));
+            const std::string dial = t.text(r, "dial"), value = t.text(r, "value");
+            const int k = dial == "risk" ? 0 : dial == "pace" ? 1 : dial == "obedience" ? 2 : dial == "craft" ? 3 : -1;
+            if (who == d->byId.end() || k < 0) { notes.push_back("characters.tsv: " + t.text(r, "id") + ", " + dial); continue; }
+            auto& q = d->men[size_t(who->second)].dial[k];
+            q.why = t.text(r, "why"), q.source = t.text(r, "source");
+            q.value = k < 3 ? int8_t(std::clamp(t.number(r, "value", 0), -2.0, 2.0)) : int8_t(value == "armour" ? 1 : value == "plan" ? 2 : value == "defence" ? 3 : value == "mountains" ? 4 : 0);
+        }
+        if (Table t; t.read(f.oob + "/purged.tsv")) for (auto& r : t.rows) if (const auto who = d->byId.find(t.text(r, "id")); who != d->byId.end()) if (int day = 0; calendar::read(t.text(r, "day").c_str(), day)) d->men[size_t(who->second)].taken = day, d->men[size_t(who->second)].fate = t.text(r, "what");
+        // The posts of this start, divisions too. Whoever has no row is a name.
+        for (const Table* t : {&u, &young}) for (auto& r : t->rows) if (const std::string who = t->text(r, "commander"), id = t->text(r, "id"); !who.empty() && !id.empty()) if (const uint8_t n = nation(t->text(r, "nation"))) {
+            d->at.emplace(id, who);
+            if (d->named(n, who) >= 0) continue;
+            Man m;
+            m.id = "name:" + who, m.name = who, m.nation = n;
+            if (!d->byId.count(m.id)) add(std::move(m));
+        }
+        c.roll = std::move(d);
+    } else notes.push_back("no commanders.tsv");
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};

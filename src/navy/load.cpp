@@ -481,9 +481,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
             if (b.nation) out.batteries.push_back(b);
         }
     }
-    auto sky = std::make_shared<map::Weather>();
     std::string why;
-    if (sky->open(world.folder + "europe.sky", why)) book->weather = sky;
+    if (auto sky = map::Weather::of(world.folder + "europe.sky", why)) book->weather = sky;
     else notes.push_back("fair weather everywhere at sea: " + why);
     out.book = std::move(book);
     return true;

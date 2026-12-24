@@ -1,0 +1,35 @@
+# How many roads each country had, kilometres in a hundred square kilometres. The net of our map (data/map/roads_1939.sq) knows where roads run, but it comes from today's; so what it has in a country is brought to these sums, square by square in the same proportion.
+# made: with a surface that carries lorries in the rain: stone, setts, tar, good gravel. earth: the rest that carts and guns could use. src/campaign/sky.cpp reads it.
+# All of it is rounded from what the statistical yearbooks of the late thirties give for the whole country, as we remember them [M], and the split between made and earth is ours. To be read against a source.
+nation	made	earth	source
+France	110	10	632,000 km of public roads, nearly all with stone [M]
+United Kingdom	115	5	288,000 km of public roads [M]
+Belgium	100	20	[M]
+Netherlands	75	30	[M]
+Luxembourg	90	10	ours: as Belgium
+Denmark	95	15	50,000 km [M]
+Germany	62	35	213,000 km of motor roads, state and district roads, and as much again of parish roads [M]
+Austria	42	25	[M]
+Switzerland	45	20	[M]
+Czechoslovakia	48	25	[M]
+Slovakia	25	25	[M]
+Italy	55	20	170,000 km [M]
+Poland	16	72	63,000 km with a hard surface, some 290,000 km without [M]
+Danzig	50	35	ours: as eastern Germany
+Lithuania	8	48	[M]
+Latvia	9	45	[M]
+Estonia	14	38	22,000 km [M]
+Finland	10	7	64,000 km of public roads, gravel, most of them in the south [M]
+Sweden	22	22	90,000 km of public roads and more private ones [M]
+Norway	12	2	40,000 km [M]
+Soviet Union	2	17	143,000 km with a hard surface of 1.5 million in the whole Union in 1940; two thirds of either lay in the European part [M]
+Hungary	20	32	[M]
+Romania	10	28	110,000 km [M]
+Yugoslavia	14	12	42,000 km of state and district roads, and tracks between villages [M]
+Bulgaria	16	14	[M]
+Greece	9	8	14,000 km [M]
+Albania	5	8	ours
+Turkey	3	4	40,000 km [M]
+Spain	20	12	115,000 km [M]
+Portugal	22	12	[M]
+Ireland	70	10	77,000 km [M]

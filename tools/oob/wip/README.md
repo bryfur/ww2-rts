@@ -1,6 +1,6 @@
-# Not for the game yet
+# What is told of men, and of events
 
-`commanders.tsv` waits here until its last check is read; `tools/oob/check.py` reads it here. Moving it to `data/oob/` is all that it takes.
+`commanders.tsv` is read by the game since 24 December 2026 and lies in `data/oob/`, with `characters.tsv` (how they led, as far as it is documented) and `ranks.tsv`; `events.tsv` still waits here. These are the rules for all of it.
 
 ## Commanders
 

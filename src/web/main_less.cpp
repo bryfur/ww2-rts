@@ -1,4 +1,4 @@
-// less DIR OUT: the map's tables of DIR once more for browsers, in fewer bytes, into OUT: europe.vec.less, europe.map.index.less,
+// less DIR OUT: the map's tables of DIR once more for browsers, in fewer bytes, into OUT: europe.vec.less, europe.map.index.less, south.map.index.less,
 // europe.net.index.less (src/map/less.hpp), and the weather by pieces, europe.sky.parts. Each is read back and compared.
 #include "map/codec.hpp"
 #include "map/less.hpp"
@@ -36,6 +36,7 @@ int main(int argc, char** argv) {
     Bytes back;
     bool good = !b.empty() && less::restore(b, back) && back == vec && write(out + "europe.vec.less", b, vec.size());
     good = good && index<Header, Entry>(in + "europe.map", out + "europe.map.index.less", 1 << 4 | 1 << 5) && index<NetHeader, NetEntry>(in + "europe.net", out + "europe.net.index.less", 1 << 4);
+    if (std::ifstream(in + "south.map")) good = good && index<Header, Entry>(in + "south.map", out + "south.map.index.less", 1 << 4 | 1 << 5);
     std::string error;
     good = good && Weather::split(in + "europe.sky", out + "europe.sky.parts", error);
     if (!good) fprintf(stderr, "FAILED %s\n", error.c_str());

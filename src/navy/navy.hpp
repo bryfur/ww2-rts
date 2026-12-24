@@ -357,6 +357,8 @@ struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = f
 class Navy {
 public:
     std::shared_ptr<const Book> book;
+    std::shared_ptr<const map::Weather> sky;                    // of the war it belongs to: Campaign::weather() sets it. Without one the book's
+    const map::Weather* weather() const { return sky ? sky.get() : book->weather.get(); }
     std::vector<Ship> ships;
     std::vector<Squadron> squadrons;
     std::vector<Battery> batteries;
@@ -462,13 +464,15 @@ public:
     // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
     Passage_ considerVoyage(const Lift& l, const Shore& s, const Passage_* like = nullptr) const;       // like: one asked just before; the same harbours, the same way and risk
     void risk(const Lift& l, Passage_& r, const Shore& s) const;
+    double ruled(uint8_t nation, Point p, const Shore& s) const;
+    std::pair<double, double> masters(uint8_t nation, Point p, const Shore& s) const;       // the same as two numbers: ours, at least 10, and his
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
     enum class Halt : uint8_t { None, Ended, Turned, Late };   // there was no voyage; given up at once; the ships turn back, and `landed` tells of it; they are landing or on the way back already
     Halt stopVoyage(int32_t cargo);
     // For landings. Tons taken out of trade for one that is being prepared come on top of Book::lift; not saved, whoever prepares it says so every day.
     std::array<int32_t, kNations> gathered{};
-    std::pair<double, double> rules(uint8_t nation, const std::vector<Point>& way, const Shore& s) const;        // warships at home in the seas on that way, where theirs is worst: ours and our friends', and his
+    std::pair<double, double> rules(uint8_t nation, const std::vector<Point>& way, const Shore& s) const;        // masters() where it is worst for us on that way
     bool putBack(int32_t cargo, int32_t men, const Shore& s);   // from the beach: so many are on board again, and the ships make for a harbour of ours
     bool takeOff(const Lift& l, Point from, const Shore& s);    // so many men stand in ships off that place: home with them; false: there is no harbour, or no way
     Voyage* find(int32_t cargo) { for (auto& v : voyages) if (v.what.cargo == cargo) return &v; return nullptr; }

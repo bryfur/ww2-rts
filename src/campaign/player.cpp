@@ -45,11 +45,15 @@ std::string Campaign::place(int cell) const {
         float d = float(ground->metres(c.cell, cell)) / 1000 - std::min(14.0f, float(c.people) / 25);         // the better known place, if it is about as near
         if (d < far) far = d, best = int(k);
     }
+    static const char* side[] = {"east of ", "north-east of ", "north of ", "north-west of ", "west of ", "south-west of ", "south of ", "south-east of "};
+    if (ground->south() && ground->desert[size_t(cell)]) {      // in the desert a well with a name is a place
+        const std::pair<int32_t, std::string>* near = nullptr;
+        for (auto& s : ground->spots) if (const float d = float(ground->metres(s.first, cell)) / 1000; d < far) far = d, near = &s;
+        if (near) return ground->apart(near->first, cell) <= 1 ? near->second : side[ground->direction(near->first, cell)] + near->second;
+    }
     if (best < 0) return "";
     const City& c = ground->cities[size_t(best)];
-    if (ground->apart(c.cell, cell) <= 1) return english(c.name);
-    static const char* side[] = {"east of ", "north-east of ", "north of ", "north-west of ", "west of ", "south-west of ", "south of ", "south-east of "};
-    return side[ground->direction(c.cell, cell)] + english(c.name);
+    return ground->apart(c.cell, cell) <= 1 ? english(c.name) : side[ground->direction(c.cell, cell)] + english(c.name);
 }
 
 // ---- A division -----------------------------------------------------------------------------------------------

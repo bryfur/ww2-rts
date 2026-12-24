@@ -61,7 +61,7 @@ eth_bale		Ethiopia	division	Ethiopian provincial army, 1935	Army of Bale	Beyene 
 eth_des		Ethiopia	army		Army of Sidamo	Desta Damtew	4.550	41.600			enwiki	high	የሲዳሞ ጦር	Ganale Doria	Beaten from 12 to 16 January 1936
 eth_des1	eth_des	Ethiopia	division	Ethiopian provincial army, 1935	Army of Sidamo	Desta Damtew	4.570	41.570	200	1936-01-01	enwiki	high	የሲዳሞ ጦር	Ganale Doria	20,000 well armed men and a battalion of the Guard with light anti-aircraft guns
 # Britain and Egypt
-gbr_bte		United Kingdom	corps		British Troops in Egypt	George Weir	30.040	31.230			enwiki	high	British Troops in Egypt	Cairo	Reinforced since September 1935 because of the war in Ethiopia
+gbr_bte		United Kingdom	army		British Troops in Egypt	George Weir	30.040	31.230			enwiki	high	British Troops in Egypt	Cairo	Reinforced since September 1935 because of the war in Ethiopia
 gbr_mob36	gbr_bte	United Kingdom	brigade	British armoured brigade, Egypt 1936	Mobile Force, Mersa Matruh		31.340	27.230	100	1936-01-01	memory,ours	low	Cairo Cavalry Brigade and reinforcements	Mersa Matruh	Hussars in armoured cars and light cars, a battalion of tanks from Britain, horse artillery
 gbr_cai36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Cairo Brigade		30.070	31.280	100	1936-01-01	memory,ours	low	Cairo Brigade	Cairo	
 gbr_can36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Canal Brigade		30.600	32.240	100	1936-01-01	memory,ours	low	Canal Brigade	Moascar	

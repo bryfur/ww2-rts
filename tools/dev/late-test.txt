@@ -8,8 +8,7 @@ click @choose:begin
 wait 1
 meet @read:away
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 key 4
 go
 # In this world (seed) the march into the Rhineland is asked for on 1 March and done on the 10th at six if nobody answers.

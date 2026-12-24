@@ -1,0 +1,29 @@
+# What mud, frost, snow and ice do to an army. src/campaign/sky.cpp reads it; docs/weather.md explains it. How much slower each kind of column gets on in mud and snow stands in src/map/weather.cpp, going().
+# rule: its name in the code. value: a whole number. unit. source: where it comes from; "ours" is our own estimate.
+rule	value	unit	source
+real	14	days	ours: so many days from the start of a war are as they were in history; then the seed draws them out of the same season of 1939 to 1945
+column	2	tonnes	the heaviest thing of a division on foot that has to cross the ice: a field gun with its limber, 2 to 2.5 t
+lorry	5	tonnes	a loaded three-tonne lorry
+tank	12	tonnes	T-26 and Panzer II, 9 to 10 t, with something to spare; heavier ones go over last, or not at all
+ice	12	kg for each square centimetre of thickness	what still water bears is this times the square of its thickness in centimetres (the form is Gold's, 1971, who allows 3.5 to 7 in peace; twice that agrees with 15 cm for a lorry and 40 for a medium tank, which armies went by)
+flowing	60	per cent	ours: how thick the ice on a great river is beside that on still water
+marsh	25	cm	ours: soil frozen so deep carries wheels over a marsh
+dig_hard	10	cm	ours: soil frozen so deep has to be broken with a pick
+dig_stone	40	cm	ours: soil frozen so deep has to be blasted
+dug_hard	50	per cent	ours: what a day's digging gets done then
+dug_stone	25	per cent	ours: the same in soil like stone
+dug_mud	60	per cent	ours: the same in deep mud: trenches run full
+mountain_cold	5	degrees	ours: colder in a square of high mountains than the mean of 250 km
+mountain_snow	160	per cent	ours: snow lying there against that mean
+bitten	90	men in a million, a night and a degree	ours: of those in the open below what their clothing is good for. Set so that the German army of the winter of 1941, dressed for -8, loses some 4 in a hundred in a December of -10 to -25 (about 100,000 of 2.5 million were treated for frostbite that month [M])
+billets	15	per cent	ours: of that, for who lies behind the front, under a roof mostly
+worn	3	degrees for a thousandth	ours: so many degrees too cold leave a thousandth of a division's strength behind each night, as an hour in battle leaves six (Unit::spent)
+engines	3	thousandths a degree	ours: tanks that do not start in the morning, for each degree below what their crews can cope with; the workshops see to them
+warming	2	per cent a degree	ours: of a motorised march lost to warming engines, for each such degree, 40 at most
+hard_road	1500	tonnes a day	ours: supply that one made road carries for a front, the columns of the troops on it as well: a seventh of what the best motor roads of 1944 did (Red Ball Express, 12,000 t on its best day [M])
+earth_road	350	tonnes a day	ours: the same of an earth road where two carts just pass each other
+no_road	40	tonnes a day	ours: tracks and sledges where there is no road at all
+wilderness	25	km	ours: of roads in a square of 8 km from which on a division finds room for all its battalions in a wood; with fewer the rest has to go through the trees
+short_day	10	hours	ours: of daylight that aircraft need for a full day's sorties; with fewer they fly in proportion, less two hours at dawn and dusk
+soft	15	per cent of mud	ours: from here on one calls the ground soft
+deep	40	per cent of mud	ours: from here on one calls it mud

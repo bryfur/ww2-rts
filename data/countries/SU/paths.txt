@@ -123,7 +123,7 @@ aim An army that can think for itself again, before it has to.
 text In 1937 and 1938 the state shot or jailed most of those who led its army above the regiments. The dead do not come back, and nobody who had them killed is asked about it. What can be done is to teach those who are left, to let some out of prison, and to let officers decide without being afraid of it.
 text The regime stays, and with it the fear. The Report runs on.
 wanted Boris Shaposhnikov at the General Staff, Semyon Timoshenko as Commissar from May 1940, Nikolai Voronov of the artillery, and every regiment that was in Finland.
-source MELT ch. 9; REINSTATED; memory
+source MELT ch. 9; REINSTATED; WP_PATHS
 won The army has learnt its trade again. What it lost in 1937 it has not got back.
 fails war:DE-SU = The war has come before the army was ready. What has been done stays done.
 step su_healed1
@@ -181,7 +181,7 @@ aim Be on the other side before Berlin decides on which side we are.
 text France has fallen in six weeks, and the pact has given all that it can give. London is still at war, and has sent somebody to talk. To turn round needs a year, and Berlin has eyes at every station.
 text The regime stays, and holds what it has taken. The Report runs on.
 wanted Maxim Litvinov, who had lost his office for it; Sir Stafford Cripps asked for it in July 1940 and was heard politely.
-source memory
+source WP_PATHS
 won When it begins, it does not begin as Berlin has planned it.
 fails war:DE-SU,!su_alone4 = Germany has attacked first.
 step su_alone1

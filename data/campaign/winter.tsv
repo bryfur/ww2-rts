@@ -1,0 +1,24 @@
+# How the armies are dressed for the winter, and their engines: src/campaign/sky.cpp, docs/weather.md. A row holds from its day until the next one of the same country; "" is everybody who is not named.
+# coat: degrees at night down to which men who live in the field stay well. skis: thousandths of the infantry that can go across country on skis, its loads on sledges. engine: degrees down to which lorries and tanks start and run.
+# The numbers are ours, all of them; what they are drawn from stands beside them. [M]: from memory, to be read against a source.
+nation	from	coat	skis	engine	source
+	1936-01-01	-8	0	-12	ours: greatcoat, leather boots, no fur; engines with summer oil
+Finland	1936-01-01	-28	800	-25	a conscript brought his own winter clothing and skis; tents with stoves for every platoon; the war of 1939 was fought on skis and sledges [M]
+Sweden	1936-01-01	-24	600	-24	ours: as Finland, with less practice
+Norway	1936-01-01	-22	600	-20	ours: ski troops, few heavy weapons
+Soviet Union	1936-01-01	-15	60	-18	in December 1939 many divisions came to Finland in greatcoats and leather boots; 17,867 were lost with frostbite to 13 March 1940 (Krivosheev [M]), of 264,908 wounded, frozen and sick in all (Kilin); few could ski
+Soviet Union	1940-02-01	-20	150	-22	ours: short fur coats, felt boots and ski battalions came to the front of Finland during January and February [M]
+Soviet Union	1940-10-01	-26	150	-26	new regulations and winter clothing after that war; engines built and oiled for it [M]
+Estonia	1936-01-01	-16	150	-16	ours
+Latvia	1936-01-01	-16	120	-16	ours
+Lithuania	1936-01-01	-15	80	-15	ours
+Poland	1936-01-01	-14	30	-15	ours
+Turkey	1936-01-01	-12	0	-12	ours: used to the winters of Anatolia
+Romania	1936-01-01	-12	10	-12	ours: fur caps, poor boots
+Hungary	1936-01-01	-10	10	-12	ours
+Germany	1936-01-01	-8	10	-12	winter clothing in 1941 was meant for a fifth of the army, and lay in depots behind; 112,627 cases of frostbite to 20 February 1942 (Halder [M])
+Germany	1942-10-01	-22	40	-22	the padded winter suit was issued from the autumn of 1942 [M]
+Italy	1936-01-01	-6	10	-10	12,368 cases of frostbite in the war with Greece (English Wikipedia, Greco-Italian War, as mirrored by Wikiwand; another version of it has some 25,000): poor boots [M]
+Switzerland	1936-01-01	-14	150	-15	ours: mountain troops
+United Kingdom	1936-01-01	-8	0	-10	ours
+Greece	1936-01-01	-10	0	-10	one Greek division had 2,711 cases of frostbite between 8 and 21 December 1940, against 1,148 dead and wounded (greekreporter.com)

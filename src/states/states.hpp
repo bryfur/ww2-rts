@@ -408,6 +408,8 @@ public:
     void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
     void show(const View& v) { last_ = v; }                     // for questions between two mornings
     const View& view() const { return last_; }
+    // After a war has been opened: what a view has and no file keeps, of today. Without it Germany and Belgium are "far apart" until the next morning.
+    void renew(const View& v) { for (int p = 0; p < kPowers; ++p) last_.near[p] = v.near[p], last_.stands[p] = v.stands[p], last_.can[p] = v.can[p], last_.whole[p] = v.whole[p]; last_.ruled = v.ruled, last_.silent = v.silent, last_.overseas = v.overseas; }
     std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
     // Would it take up arms if it were attacked now, or give way within hours as Denmark did?
     bool resists(int p, int against) const;
@@ -561,7 +563,7 @@ public:
     Seats width() const { return !data || (data->own() <= 32 && data->rifts.empty()) ? Seats{} : Seats{data->own(), int(data->rifts.size())}; }
     Seats had;
     std::vector<uint8_t> save() const;
-    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d, std::string* why = nullptr);        // also of a program whose tables had fewer rows, or others. why: what a player can be told when it is a later one's, else empty
     int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
     uint64_t hash() const;
 

@@ -9,10 +9,10 @@ try @read:away
 wait 0.3
 try @tonight:away
 wait 0.3
-click @hud:books
+click @hud:production
 wait 0.5
 expect what we are building
-no @eco:equipment
+no @make:1
 shot nobooks
 click @build:away
 no @build:away

@@ -210,7 +210,7 @@ void Ui::helpAttack(app::Game& g, const std::vector<int>& list) {
         if (const int cell = c.ground->cellAt(b.at.x, b.at.y), a = noAir_.count(h) || cell < 0 ? -1 : airFor(g, campaign::Role::Dive, campaign::Role::Bomber, cell, 40); a >= 0) {
             campaign::AirOrder o;
             o.what = campaign::Sortie::Support, o.hq = h;
-            if (c.fly(a, o) == campaign::Answer::Yes) who.push_back("the " + c.airHqs[size_t(a)].name);
+            if (c.fly(a, o) == campaign::Answer::Yes) { const std::string& air = c.airHqs[size_t(a)].name; who.push_back((air.starts_with("Luftflotte ") ? "" : "the ") + (air == "Bomber wings" ? "bomber wings" : air)); }
         }
         noAir_.erase(h), noGuns_.erase(h), help_.clear();
         if (who.empty()) continue;

@@ -122,7 +122,7 @@ bool Ui::stayHand(app::Game& g, const SDL_Event& e) {
 
 // Beside the clock, for whoever does not know the key.
 void Ui::daysTab(Paint& p, app::Game& g) {
-    const float s = p.s, x1 = std::floor(p.v.w / 2 + (under_ > 0 ? 215 : 52) * s), x0 = x1 - 104 * s, top = (under_ > 0 ? 48 : 45) * s;
+    const float s = p.s, x1 = std::floor(clockLeft(p) + (kClock / 2 + (under_ > 0 ? 215 : 52)) * s), x0 = x1 - 104 * s, top = (under_ > 0 ? 48 : 45) * s;
     if (!aloft_ || run_.on || !g.war || modal()) return;
     const Rect r{x0, top, x1, top + 21 * s};
     if (under_ <= 0) p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 5 * s, s, 23);
@@ -138,7 +138,7 @@ bool Ui::daysSlip(Paint& p, app::Game& g) {
     if (!run_.on) return false;
     const double now = g.minutes() / 1440;
     run_.shown += (now - run_.shown) * (1 - std::exp(-9.0 * std::max(double(p.v.dt), 1e-3)));
-    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s + under_;
+    const float s = p.s, w = kClock * s, x = clockLeft(p), y = 50 * s + under_;
     std::vector<const News*> last;                              // the newest below
     for (size_t i = news_.size(); i-- > run_.news && last.size() < 3;) if (news_[i].weight > 0) last.insert(last.begin(), &news_[i]);
     run_.lines = std::max(run_.lines, last.size());

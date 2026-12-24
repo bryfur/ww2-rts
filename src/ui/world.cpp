@@ -80,8 +80,10 @@ private:
         const auto& m = p.v.terrain.globe.map();
         const int e = p.v.terrain.globe.era();
         const uint16_t realm = m.areas[a].owner[e];
-        const auto* told = m.occupied(a, e);
-        const std::string name = m.realms[realm].name[e], line = told ? std::string(1, char(std::toupper(told->line[0]))) + told->line.substr(1) : standing(m, realm, e);
+        const uint16_t held = p.v.terrain.globe.holder(a);
+        const bool changed = p.v.terrain.globe.changed(a);
+        const auto* told = changed ? nullptr : m.occupied(a, e);
+        const std::string name = m.realms[realm].name[e], line = changed && held != realm ? "Held by " + the(m.realms[held].name[e]) : told ? std::string(1, char(std::toupper(told->line[0]))) + told->line.substr(1) : standing(m, realm, e);
         const float s = p.s, w = std::max(p.t.width(name, {14 * s, 0, 0, 0, Text::Typewriter}), p.t.width(line, {12.5f * s, 0, 0, 0, Text::Typewriter})) + 34 * s, h = 41 * s;
         x = std::floor(x + 16 * s + w < p.v.w - 6 * s ? x + 16 * s : x - 12 * s - w), y = std::floor(std::min(y + 18 * s, p.v.h - h - 6 * s));
         p.t.paper(x, y, x + w, y + h, kPaper, 8 * s, s, 11);
@@ -93,7 +95,7 @@ private:
         const auto& m = p.v.terrain.globe.map();
         const int e = p.v.terrain.globe.era();
         const auto& r = m.realms[m.areas[a].owner[e]];
-        const uint32_t own = r.colour, held = m.areas[a].holder[e] != m.areas[a].owner[e] ? m.realms[m.areas[a].holder[e]].colour : r.kind[e] == "puppet" && r.under[e] ? m.realms[r.under[e]].colour : own;
+        const uint32_t own = r.colour, held = p.v.terrain.globe.holder(a) != m.areas[a].owner[e] ? m.realms[p.v.terrain.globe.holder(a)].colour : r.kind[e] == "puppet" && r.under[e] ? m.realms[r.under[e]].colour : own;
         for (int i = 0; i < 4; ++i) p.t.box(x, y + h * float(i) / 4, x + w, y + h * float(i + 1) / 4, i & 1 ? held : own);
         p.t.frame(x, y, x + w, y + h, std::max(1.0f, p.s * 0.8f), alpha(kInk, 0.6f));
     }
@@ -102,7 +104,7 @@ private:
         const int e = p.v.terrain.globe.era();
         const uint16_t realm = m.areas[card_].owner[e];
         const map::Realm& r = m.realms[realm];
-        const auto* told = m.occupied(card_, e);
+        const auto* told = p.v.terrain.globe.changed(card_) ? nullptr : m.occupied(card_, e);
         const float s = p.s, w = 372 * s, in = w - 30 * s;
         struct Row { std::string text; float size; uint32_t colour; float gap; };
         std::vector<Row> rows;
@@ -115,6 +117,7 @@ private:
         if (r.people[e] > 0) facts += (facts.empty() ? "" : "; ") + many(r.people[e]);
         if (!facts.empty()) put(facts + ".", 13, kInk, 3 * s);
         if (told) put(told->text, 13, kRed, 7 * s);
+        else if (const uint16_t held = p.v.terrain.globe.holder(card_); p.v.terrain.globe.changed(card_) && held != realm) put("Taken by " + the(m.realms[held].name[e]) + " in this war.", 13, kRed, 7 * s);
         // Whoever governs there is one with whom one can deal, in a war: the way to his page.
         page_ = g.war && g.nation ? campaign::landOf(*g.war, m, realm, e, true) : 0;
         if (page_ == g.nation) page_ = 0;

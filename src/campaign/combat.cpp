@@ -7,7 +7,6 @@
 
 namespace campaign {
 
-constexpr float kFire = 1.6f;                                   // what a defence that can shoot costs whoever comes at it [ours, tried with kSpends in campaign.cpp]
 
 float Campaign::power(const Unit& u, bool attacking) const {
     const Type& t = types[size_t(u.type)];
@@ -41,6 +40,11 @@ float Campaign::fence(uint8_t nation, int cell, int dug) const {
     if (int k = g.city[size_t(cell)]; k >= 0) { int p = g.cities[size_t(k)].people; more += p >= 1000 ? 3.0f : p >= 250 ? 0.7f : p >= 100 ? 0.4f : p >= 40 ? 0.2f : 0.0f; }
     return s * more;
 }
+
+// Ground without a tree, a ditch or a house for miles: the desert away from its towns.
+bool Campaign::treeless(int cell) const { return ground->south() && ground->desert[size_t(cell)] && ground->city[size_t(cell)] < 0; }
+// There a tank is stopped by a gun that goes through it and by nothing else. How much more those tanks are worth who meet too few: up to twice, one gun for four of them is enough.
+float Campaign::naked(float tanks, float guns) const { return tanks < 20 ? 0 : std::clamp(1 - 4 * guns / tanks, 0.0f, 1.0f); }
 
 void Campaign::fight() {
     const Ground& g = *ground;
@@ -77,6 +81,8 @@ void Campaign::fight() {
         const bool rough = land != Land::Plain || city >= 250;
 
         // The attack. Three divisions fill 8 km; more add little. Coming from several sides helps.
+        float stops = 0;                                        // what they have that stops a tank
+        for (int j : defenders) stops += aid(j).antiTank + float(types[size_t(units[size_t(j)].type)].antiTank) * float(units[size_t(j)].men) / float(std::max(1, units[size_t(j)].start)) + 0.4f * float(units[size_t(j)].guns);
         std::vector<float> each;
         int sides = 0;
         float armour = 0, all = 0, heavy = 0, sappers = 0;
@@ -85,6 +91,7 @@ void Campaign::fight() {
             int d = g.direction(u.cell, cell);
             float p = power(u, true);
             float tanks = float(u.tanks) * 0.045f * (0.5f + float(u.experience) / 1000) * craft(u.nation, research::Tank);
+            if (treeless(cell)) { const float more = tanks * naked(float(u.tanks), stops); p += more, tanks += more; }
             if (skies_) {
                 // Tanks that stick do not fight, and of a division in a wood without roads only the head of the column does.
                 const float stuck = tanks * (1 - float(afield(cell, true, 0)) / 100);
@@ -231,7 +238,12 @@ void Campaign::retreat(int i, int from) {
         return;
     }
     if (u.cohesion < 60) { leave(u, State::Destroyed, 60); return; }
-    int lost = int(float(u.men) * (0.015f + (caught ? 0.06f : 0.0f) + (u.cohesion < 200 ? 0.06f : 0.0f)) * (0.6f + 0.8f * unit(i, 41)) * chase / craft(u.nation, research::Spare));
+    // Thrown out of its camp on foot in the desert it has neither water nor cover, and whoever comes after it on wheels is there before it: a third is collected on the first evening, and half a division
+    // that is thrown out once more lays down its arms.
+    bool overtaken = false;
+    if (g.south() && g.desert[size_t(from)] && !t.motorised) for (int d = 0; d < 8; ++d) if (const int c = g.step(from, d); c >= 0) for (int j : at(c)) if (const Unit& o = units[size_t(j)]; enemies(u.nation, o.nation) && types[size_t(o.type)].motorised && o.fuel >= kDry && o.assault == from) overtaken = true;
+    if (overtaken && u.men * 100 < u.start * 72) { leave(u, State::Captured, 90); return; }
+    int lost = int(float(u.men) * (0.015f + (overtaken ? 0.30f : 0.0f) + (caught ? 0.06f : 0.0f) + (u.cohesion < 200 ? 0.06f : 0.0f)) * (0.6f + 0.8f * unit(i, 41)) * chase / craft(u.nation, research::Spare));
     u.men -= lost, u.lost += lost, nations[u.nation].prisoners += lost;
     u.guns = int16_t(u.guns - u.guns * (u.cohesion < 200 ? 20 : 4) / 100);
     nations[u.nation].tanksLost += u.broken, u.broken = 0;      // the workshops are overrun

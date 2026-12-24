@@ -1,0 +1,74 @@
+# start: --front
+# What is set on the four menus holds: a step more, an order, a division, shells laid by, a treaty for coal; the keys E, R, F, F7 and 1 to 4; five days go by, the war is saved and opened again. France, September 1939.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+wait 0.7
+try @read:away
+wait 0.2
+try @tonight:away
+wait 0.3
+key e
+expect the page Production
+click @more:steel:tanks
+expect economy: steel:tanks a third more
+wait 0.8
+click @order:begin:arms
+expect begun:
+key r
+expect the page Recruitment
+wait 1
+click @order:begin:raise
+expect begun: .*Division
+key f
+expect the page Supply
+wait 0.5
+click @lasts:shells
+wait 1
+click @order:begin:shells
+expect begun:
+wait 1
+shot play1
+key F7
+expect the page Trade
+wait 0.5
+click @good:coal
+wait 0.5
+click @more:trade:coal_britain
+expect economy: trade:coal_britain a third more
+click @buy:buy:15
+expect deed buy:15
+wait 0.5
+shot play2
+key 1
+wait 1.5
+shot play3
+key 2
+wait 1.5
+shot play4
+click @build:away
+no @build:away
+key 4
+days 130:00
+wait 0.5
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Load
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+key F7
+wait 1
+shot play5
+click @good:petrol
+wait 0.7
+shot play6
+key 1
+wait 1.5
+meet @build:stop:1
+shot play7

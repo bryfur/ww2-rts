@@ -1,0 +1,7 @@
+type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source	weapons
+# Kinds of division in the desert in December 1940 that no start of the game has; columns as in division_types.tsv. Numbers rounded from the English and Italian Wikipedia where they have them, else ours.
+Italian Libyan division, 1940	Italy	Divisione libica	7224	500	150	0	24	8	6	30	0	0	itwiki (men, guns); ours	77/28 and 65/17 guns 24; 47/32 guns 8
+Italian Blackshirt division, Africa 1940	Italy	Divisione CC.NN., Libia	7400	0	200	10	24	8	6	30	0	0	itwiki; ours	75/27 and 65/17 guns 24; 47/32 guns 8; L3 tankettes
+Italian Maletti Group	Italy	Raggruppamento Maletti	2500	0	450	70	24	8	6	80	1	0	enwiki (2,500 men, 35 medium and 35 light tanks); ours	M11/39 tanks 35; L3 tankettes 35; 75/27 and 65/17 guns 24
+British armoured division, desert 1940	United Kingdom	Armoured division	9800	0	2000	275	48	48	7	120	1	1	enwiki (195 light, 38 cruiser and further tanks with it); ours	light tanks 195; cruiser tanks 80; 25-pounders 48; 2-pounders 48
+Indian infantry division, desert 1940	United Kingdom	Indian infantry division	14500	0	1800	57	96	48	10	100	1	0	enwiki (with the 7th Royal Tank Regiment, 57 Matildas, and the corps guns); ours	Matilda tanks 57; 25-pounders and medium guns 96; 2-pounders 48

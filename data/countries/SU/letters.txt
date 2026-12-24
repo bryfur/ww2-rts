@@ -167,7 +167,7 @@ need from:1936-08-20, season:8-10, !purge
 weight 64
 text General Wavell and some French and Czech officers have been invited to the autumn manoeuvres near Minsk. In a single hour twelve hundred men with machine-guns jumped out of heavy aircraft, formed up and took a river crossing. The guests did not say much at lunch.
 text The Attaché has a request. General Wavell would like to look at one of the tanks from inside. He is told that it can swim.
-source memory: the manoeuvres of September 1936 in the Belorussian district, and General Wavell's report. That he wished to look inside is ours
+source SPEC_PARA38: some 1,200 parachutists near Minsk in 1936; PP_WAVELL36: that he would not have believed it if he had not seen it. That he wished to look inside is ours
 answer Let him look inside, and tell him how many there are
 costs He writes home that nobody would believe it who had not seen it. At home nobody has seen it.
 gives alarm GB -4;alarm FR -5;alarm PL 4;alarm DE 5;offer alliance 4;favour FR 3 showed its officers what we have
@@ -292,9 +292,9 @@ place 37.62 55.75 Moscow
 sign bunker
 need from:1937-06-20, !beaten:JP, !war:JP
 weight 58
-text In the Amur lie two islands with willows on them and a few people who wash for gold. By the map of 1860 they are ours. By the main channel, which has moved, they are Manchuria's. Our men have landed there, and a Japanese gun has sunk one of our boats. There were thirty-seven men on it.
+text In the Amur lie two islands with willows on them and a few people who wash for gold. By the map of 1860 they are ours. By the main channel, which has moved, they are Manchuria's. Our men have landed there, and a Japanese gun has sunk one of our boats. Tokyo speaks of thirty-seven dead, our own newspapers of six.
 text Mr Shigemitsu says that it had been an over-zealous lieutenant. He asks whether both sides could go home. He speaks as a man who does not know what his lieutenants will do next.
-source memory: the incident of Kanchazu, 19 June to 2 July 1937
+source WP_KANCHAZU: 19 to 30 June 1937, 37 killed by Japanese reports, six by Soviet ones; the Ambassador with Litvinov on 29 June. The gold and the posts are ours
 answer Let both go home
 stands
 costs Ours go. A week later theirs are there. In Tokyo a Colonel draws a conclusion.
@@ -745,7 +745,7 @@ need held:prague|from:1939-04-20, !beaten:SE, !beaten:FI, !war:FI, !held:karelia
 weight 52
 text Åland may not be fortified, by a treaty of 1921. Finland and Sweden would like to put guns there all the same, together, so that nobody gets it into his head to land. They ask everybody who had signed, and also us, who had not.
 text Mr Sandler says that the guns would point in all directions. We have asked for a list of the directions.
-source memory: the Stockholm plan of January 1939 and the Council of the League in May. The directions are ours
+source PP_ALAND39: the plan of January 1939, Moscow's objection at the Council in May, and that no decision was recorded; memory: the treaty of 1921, which Moscow had not signed. The directions are ours
 answer Agree
 costs The islanders get two batteries and a dentist. In Helsinki they put off a decision that had been intended for the autumn.
 gives alarm FI -8;alarm SE -8;alarm DE 3;favour FI 4 let it put guns on its islands;stake karelia -4

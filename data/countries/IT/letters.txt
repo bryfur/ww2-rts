@@ -39,7 +39,7 @@ writer The Air Ministry
 title A carrier that cannot sink
 place 11.95 36.80 Pantelleria
 sign plane
-need ethiopia|from:1936-07-10, !held:prague
+need from:1936-04-10, !held:prague
 weight 52
 text The Navy has asked for an aircraft carrier. The Duce has answered that Italy is one. The Air Ministry has looked for a place where that is true, and has found a black island half way to Tunis, on which grow capers and raisins.
 text A hangar for eighty aircraft could be blasted into the mountain. Everybody who sails from Gibraltar to Suez would have to pass under it.
@@ -265,11 +265,11 @@ writer The Prefect of Bari
 title What is in the loaf
 place 16.87 41.12 Bari
 sign bread
-need from:1937-03-05, !held:prague
+need from:1938-06-20, !held:polandeast
 weight 52
 text By decree a tenth of every loaf is now maize. The Prefect of Bari reports that it is more. The bread is yellow and does not rise, and women have laid some of it on the steps of the Prefecture, quite silently, in a row.
 text The harvest after next will be the finest ever, says the Ministry. The Duce himself has threshed for four hours, and been paid for it by the hour.
-source IT_ISTAT55; memory: maize in the bread from 1937 on, and the Duce at the threshing. The steps are ours
+source IT_ISTAT55; TORINO_BREAD: ninety parts of wheat and ten of maize, one kind of bread; memory: the year, and the Duce at the threshing. The steps are ours
 answer White bread. Buy the wheat
 costs It is bought in Odessa and on the Plate. The steps are washed.
 gives goods grain 400 in 60d;gold -28;will 3
@@ -394,7 +394,7 @@ need from:1937-08-20, !beaten:GB, !war:GB
 weight 50
 text In the British Embassy at Porta Pia works a servant who is thought to be stupid. He has taken an impression of a key. On Friday nights he lends us what lies in the safe, and has it back in its place by the time the kettle is on.
 text The Colonel asks how much we may take. If we only read, it can go on for years. If we copy the code book page by page, it takes an hour longer each time.
-source memory: the leak in the British Embassy in Rome from 1935 on, and the Italian service's hold on foreign codes
+source INS_ROME22: two servants of the Embassy and what they passed on from 1924 to 1940; Major Vivian's report of 20 February 1937. The kettle is ours
 answer Page by page
 costs He burns a finger on the lamp. In spring we know what London writes to Cairo an hour after Cairo.
 gives gold -4;study codes 350;guard GB 2
@@ -572,7 +572,7 @@ weight 66
 days 9
 text Hitler comes for six days, with five hundred people, all of whom wear uniform. In the bay of Naples ninety submarines are to dive at the same moment and to come up again at the same moment. The Navy has asked for calm weather.
 text The Pope is going into the country, and has shut his museums. The Chief of Protocol asks what we want to sign, for something is always signed.
-source memory: the visit of 3 to 9 May 1938, the review at Naples, Pius XI at Castel Gandolfo; no treaty was signed. Whom the police locked up for those six days stands in the record
+source PP_NAPLES38: ninety submarines in the bay on 5 May 1938; ZENIT01: Pius XI at Castel Gandolfo, the museums shut; memory: no treaty was signed. Whom the police locked up for those six days stands in the record
 answer Show him everything, and sign nothing
 stands
 costs All ninety come up again. He is impressed. He asks twice how many can shoot while they do it.
@@ -597,7 +597,7 @@ need held:austria, !held:danzig
 weight 58
 text Three quarters of what went over the quays of Trieste came from Vienna or went there. Now it goes to Hamburg. The rate for a tonne of coffee from Santos to Linz is eleven marks lower by way of the North Sea, since somebody in Berlin has thought about it.
 text The dockers sit on the bollards. The harbour office asks to whom it should write.
-source memory: the fall of Trieste's transit trade after March 1938. The eleven marks are ours
+source PP_TRIESTE38: the shipowners' alarm of June 1938, and the free zone that Germany got in July 1939 for a million and a half tonnes a year; memory: the share of Vienna's trade. The eleven marks are ours
 answer Berlin gets a quay of its own, and pays in coal
 costs German is spoken on Mole Five. The coal is good. People get used to asking there whether a crane is free.
 gives goods coal 500 in 120d;alarm DE -5;alarm YU 4;alarm GB 2;will -2
@@ -796,12 +796,12 @@ writer The Prefect of Milan
 title No coffee
 place 9.19 45.47 Milan
 sign bread
-need from:1939-02-20, !beaten:GB
+need from:1939-05-25, !beaten:GB
 weight 54
 text Before every shop that is said to have coffee stand forty women. The Prefect has had them counted, and listened to. They talk of Spain, of what the milk costs, and of Signor Guarneri, who is said to count the beans himself.
-text Brazil would take aircraft for its coffee. It has seen ours, in a film.
+text Brazil takes no lire for its coffee. A club in Rio has just paid four hundred and seventy-six sacks for one of our football players. Of aircraft we have more than of those.
 recall said:it_guarneri-1 = It is remembered that he had said no to everybody, that year, and not only to them.
-source memory: the queues for coffee in spring 1939 and its end in the bars. The film is ours
+source PP_COFFEE39: the sacks for the player, May 1939, and the limits on the sale of coffee in July; TIME_COFFEE; memory: the queues
 answer Coffee for aircraft
 costs Twenty tri-motors fly to Rio, and thirty ships come back. For some weeks Milan smells as it used to.
 gives will 4;dial floor.planes 90% for 3;goods avgas -2
@@ -851,7 +851,7 @@ need from:1939-04-15, !held:polandeast
 weight 46
 text South of Piacenza the company drilled for oil and found gas. It hisses. A farmer has lit it, to see. Buses can run on it, from bottles on the roof, and bricks can be baked. The company has two drills, both from Texas, and one of them is stuck.
 text For what one tanker of petrol costs, writes the engineer, he could drill for two years. He adds a drawing of the plain of the Po, with what might lie beneath it. He has coloured it in.
-source memory: the gas field of Podenzano, 1939, and buses running on methane. The drawing is ours
+source ENI_ARCHIVE: the field of Podenzano, found in 1931, and the first pipe to Piacenza; memory: buses on methane. The drawing is ours
 answer Ten drills, wherever he has coloured
 costs Texas wants to be paid first. In a wet field near Lodi the ground begins to shake, and does not stop.
 gives gold -24;goods petrol 40 in 240d;goods coal 400 in 300d;landmark factory 9.62 45.30 Podenzano in 150d;landmark factory 9.50 45.31 Lodi in 300d
@@ -878,7 +878,7 @@ days 9
 text The alliance has been signed. General Cavallero is to take a letter to Berlin that says what we meant: that we need peace until the end of 1942. Until then there are guns to be cast and a million Italians to be brought home from France. There is to be an exhibition. And the army is still fighting in Ethiopia, which we declared conquered three years ago.
 text He asks how clearly he should put it. In Berlin letters are filed according to whether they contain a question.
 recall said:it_e42-1 = The white city is up to its cornices. He would like to take a photograph of it with him, as evidence.
-source memory: the Cavallero memorandum of 30 May 1939, which names Ethiopia too; the record tells how that war was fought. The remark on files is ours
+source CAVALLERO39: the text of 30 May 1939: peace until the end of 1942 for, among other things, "the pacification of Ethiopia", the guns, the exhibition of 1942 and the Italians in France. How that war in Ethiopia was fought tells the record. The remark on files is ours
 answer As a question that has to be answered
 costs There is no answer. That is one, says the General, and asks for a receipt.
 gives alarm DE 5;guard DE 4;alarm GB -2;urge italyenters -14;favour DE 3 told it in time how long we need
@@ -1139,7 +1139,7 @@ weight 70
 again 11
 text From October on there is to be a card for bread: two hundred grams a day, and more for whoever works with his arms. In Naples a loaf that weighs two hundred grams has been put on a scale in the open street, so that everybody could see it.
 text On the farms there is enough. It does not come to the scales, for there it costs what the State pays, and at the back door it costs three times that. The Prefects have found the back doors. Some of them are at Prefectures.
-source memory: the bread card of 1 October 1941, 200 grams, and the black market. The scale is ours
+source TORINO_BREAD: bread on the card from 1 October 1941, 200 to 250 grams a day in Turin; memory: 200 for the country, and the black market. The scale is ours
 answer The same for everybody, Prefects too
 costs Two of them are dismissed, and one of those had written this report. For some weeks there is bread on the card.
 gives will 4;staff 103;goods grain 300 in 45d

@@ -171,13 +171,16 @@ int main(int argc, char** argv) {
                 h.begin(starts[k], books ? &f : nullptr, starts[k]->power(id), seed);
                 const int first = h.w.view.day;
                 if (tell && seed == 1) printf("---- %s %s, %s\n", id, k ? "1939" : "1936", answer ? "answering" : "silent");
-                while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten) h.day(answer, tell && seed == 1);
+                const int uk = starts[k]->power("GB");
+                auto joined = [&] { return !(k && h_war(id)) && h.me != uk && h.w.view.side[h.me].foes.has(uk); };
+                while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten && !joined()) h.day(answer, tell && seed == 1);
+                if (joined()) { --runs; continue; }                                  // its own first answer led it into the great war, and there the front writes
                 int last = first, longest = 0;
                 for (int d : h.days) longest = std::max(longest, d - last), last = d;
                 longest = std::max(longest, first + 90 - last), wait = std::max(wait, longest), least = std::min(least, int(h.days.size())), all += int(h.days.size());
             }
             // Whoever answers on the day has the next paper within ten days or so; in the month of the Rhineland, in which nobody else writes, within four weeks. Whoever lets everything lie has fewer: what lies there keeps the others away until its day.
-            check((k && h_war(id)) || (least >= (answer ? 8 : 5) && wait <= 29), std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / runs) + ", the fewest", least);
+            check((k && h_war(id)) || (runs > 1 && least >= (answer ? 8 : 5) && wait <= 29), std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / std::max(1, runs)) + ", the fewest", least);
             }
         }
         return failures != 0;

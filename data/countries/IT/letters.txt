@@ -1148,6 +1148,56 @@ costs Coal, scrap and steel come from the north, as far as there are wagons. Tha
 gives alarm DE -7;alarm GB 3;goods coal 180 in 60d;goods grain -60;dial rail.coal 106% for 3
 told Italy brings what it needs over the Alps
 
+letter it39_bicycles
+from IT
+writer The Prefect of Turin
+title A nation on two wheels
+place 7.68 45.07 Turin
+sign crowd
+need from:1939-10-20, war:DE-GB, !war:IT
+weight 72
+text Since the night of 3 September no private car has been allowed on a road. Doctors go to their patients on bicycles, and so do notaries, brides and the Prefect. Bicycles are sold out. In the garages of Turin alone stand twelve thousand cars, and Fiat, who builds them, asks for whom.
+text The Automobile Club would be content with a few litres a month. The Army says that a few litres for everybody are a tanker for nobody.
+source PP_CARS39: private cars off the roads from midnight on 3 September 1939, back with a small ration of petrol at the end of November, and the country on bicycles; the figure for Turin and the Prefect's own bicycle are ours
+answer A small ration for everybody
+stands
+costs On the first Sunday the road to Rapallo is full until eleven. After that it is full of people who push.
+gives goods petrol -9;will 3
+told Private cars may go on the roads of Italy again, on a few litres
+answer The cars stay where they are
+costs The petrol stays in the tanks of the Air Force. In the cafés they count which officials still drive.
+gives goods petrol 6;will -3
+told Italy leaves its private cars in the garages
+answer Let the owners run them on charcoal and gas from the Po
+costs A stove at the back takes two months to build in, half the power, and shirts. Somebody will have to be paid for the stoves.
+gives gold -9;goods petrol 3 in 90d;study oil 60;will -1
+told Italian cars are to run on charcoal
+
+letter it39_finland
+from FI
+writer The Finnish Purchasing Commission, Turin
+title Thirty-five fighters
+place 7.63 45.03 Turin
+sign plane
+need war:SU-FI, !war:IT, !war:DE-IT
+weight 73
+text In summer Finland ordered thirty-five Fiat fighters from us, and has paid for them. Two went by rail through Germany and are there. Then it was attacked, and Berlin, which has a treaty with Moscow, has stopped the wagons. Six stand on a siding by the Baltic.
+text The Commission asks for the rest, by whatever way there is. In our streets people shout for Finland in front of the Soviet Embassy, and nobody has told them to.
+source WP_G50FI: thirty-five ordered in 1939, two sent by rail in November, the transit stopped by Germany in December, and the rest by ship to Sweden, there from February 1940 on; memory: the shouting in front of the Embassy, and the Soviet Ambassador who went home that December
+answer By ship to Sweden, and quickly
+costs They are there in February. Moscow calls its Ambassador home, and our own squadrons wait longer for theirs.
+gives alarm FI -9;alarm SU 9;alarm DE 3;alarm GB -4;dial floor.planes 95% for 3
+told Italy ships fighters for Finland to Sweden
+answer What is paid for goes, when the way is open
+stands
+costs The way is not open this winter. Six of them come back from the Baltic and are painted anew.
+gives alarm FI 2;alarm DE -2
+told Finland waits for its Italian fighters
+answer Keep them, and give the money back
+costs Our own squadrons have them within the week. In Helsinki nobody says anything, and it is noticed in Paris.
+gives gold -11;alarm FI 8;alarm SU -5;alarm FR 3;dial floor.planes 104% for 2
+told Italy keeps the fighters that Finland had ordered
+
 # ==== At war
 # From here on only while Italy is at war, and by the state of things. The matters are of the time, by the sources named; sizes, third courses and details that nobody has written down are ours.
 # On no paper here: Yugoslavia, Greece and Albania under Italian troops, their courts, camps and hostages, the hunger in Athens, Ethiopia and Danane, the Jews of Italy and of Libya and the camps for foreigners, the towns that Italian aircraft bombed. They are told in record.tsv, and nobody can order, stop, sell or buy them.

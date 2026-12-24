@@ -667,6 +667,7 @@ void Ui::update(app::View& v, app::Game& g) {
     unseen_ = frame_ == seenFrame_ ? unseen_ + 1 : 0, seenFrame_ = frame_;
     if (g.books == 1) g.books = 0, worksOpen(g, Production);
     g.typing = (works_.open && works_.drawing && works_.naming) || (lab_.open && draft_.open && draft_.naming) || (seaPage_ && yards_.naming);
+    if (std::exchange(g.keepSettings, false)) writeSettings(g);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     if (!g.paused) clockRan_ += v.dt;

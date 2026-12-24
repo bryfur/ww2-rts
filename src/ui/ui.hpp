@@ -41,7 +41,7 @@ std::string cut(Paint& p, std::string t, float size, float room);           // n
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye, Cloud, Recruit, Barrel, Swap, Hall };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye, Cloud, Recruit, Barrel, Swap, Hall, Sun };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;

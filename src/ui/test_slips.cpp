@@ -1,6 +1,7 @@
 // Slips on the table (slips.hpp): who stops the clock and who may start it, what outlives what, and what Return signs.
 #include "saying.hpp"
 #include "slips.hpp"
+#include "states/phrase.hpp"
 #include <cstdio>
 #include <string>
 using ui::Slips;
@@ -45,8 +46,11 @@ int main() {
     check(plain("10th Army is held up 24 km from south-west of Modlin: no nearer") == "10th Army is held up 24 km from a point south-west of Modlin: no nearer", "from a point south-west of Modlin");
     check(plain("3rd Army has reached south-west of Warszawa, two days later") == "3rd Army has reached a point south-west of Warszawa, two days later", "reached a point");
     check(plain("held up before Warszawa. It comes from north by rail, from South Tyrol, before Easter of 1940") == "held up before Warszawa. It comes from north by rail, from South Tyrol, before Easter of 1940", "names stay names");
-    check(shares("Works for tanks: 25 parts in a hundred less for three years. Steel for tanks: 25 parts in a hundred less for three years. Works for guns: 20 parts in a hundred less for three years. Steel for guns: 20 parts in a hundred less for three years.") == "25 % less for three years: works for tanks, steel for tanks. 20 % less for three years: works for guns, steel for guns.", "shares of the same measure are told together");
-    check(shares("Slower, and without orders for ours. Poland raises its divisions 12 parts in a hundred more slowly for three years. Works for guns: 15 parts in a hundred more for two years.") == "Slower, and without orders for ours. Poland raises its divisions 12 % more slowly for three years. 15 % more for two years: works for guns.", "and the rest stays as it was");
+    check(shares("Tank factories: 25 % less for three years. Steel for tanks: 25 % less for three years. Gun factories: 20 % less for three years. Lorry factories: 20 % less for three years. Steel for guns: 20 % less for three years.") == "25 % less for three years: tank factories and steel for tanks. 20 % less for three years: gun factories, lorry factories and steel for guns.", "shares of the same measure are told together");
+    check(shares("Slower, and without orders for ours. Poland raises its divisions 12 % more slowly for three years. Gun factories: 15 % more for two years.") == "Slower, and without orders for ours. Poland raises its divisions 12 % more slowly for three years. 15 % more for two years: gun factories.", "and the rest stays as it was");
+    // Reasons that the program joins (src/states/phrase.hpp).
+    check(phrase::reasons({"it gave Poland its word", "it no longer trusts Germany"}) == "it gave Poland its word and no longer trusts Germany" && phrase::reasons({"its generals think Germany too strong", "it is held back by another war"}) == "its generals think Germany too strong, and it is held back by another war", "two reasons in one breath");
+    check(phrase::theirs("it gave Poland its word") == "they gave Poland their word" && phrase::theirs("its friends are pressing it to give way") == "their friends are pressing them to give way" && phrase::plural(" is manning its border") == " are manning their borders", "what one does, said of several");
     check(shares("Done on 16 April 1936.") == "Done on 16 April 1936.", "nothing to say shorter");
     printf("%s\n", failures ? "FAILED" : "all right");
     return failures != 0;

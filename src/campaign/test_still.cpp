@@ -190,7 +190,7 @@ int main(int argc, char** argv) {
         c.setCalm(false), run(c, 20);
         bool any = !c.earth.empty();
         for (auto& u : c.units) any |= u.weary || u.away || u.nose;
-        for (auto& e : c.events) any |= e.what == Event::Line && e.text.rfind("The general staff", 0) != 0;       // that one speaks without it, general.cpp
+        for (auto& e : c.events) any |= e.what == Event::Line && e.text.rfind("The General Staff", 0) != 0;       // that one speaks without it, general.cpp
         for (auto& h : c.hqs) any |= h.duty != Duty::Usual || h.week.hour >= 0;
         check(!any, "without the switch nothing of it is there after twenty days", any);
     }

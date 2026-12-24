@@ -16,4 +16,4 @@ mechcorps	The Red Army forms mechanised corps	1940-06	tankcorpsoff,beaten:FR	His
 newline	The Red Army builds works on its new border	1940-06	held:polandeast	The old line lies too far back to protect the new land. Two half lines may be worse than one	WP_STALINLINE; MELT ch. 9
 fourpower	Moscow names its price for joining Germany, Italy and Japan	1940-11	pactberlin,beaten:FR,war:DE-GB	History: Molotov in Berlin on 12 to 14 November, terms on the 25th or 26th, never answered. It shows Berlin how far Moscow wants to go	NSR; WP_AXISTALKS
 japanpact	Moscow and Tokyo sign a pact of neutrality	1941-04	from:1940-10-01,!war:SU	History: 13 April 1941. Free hands in the west against a promise nobody can enforce	WP_JAPAN41
-evacuate	The arms works go east	1941-07	war:DE-SU	History: a council for it from 24 June, the great move from July to November. Months without output, and then output the enemy cannot reach	HARRISON_HWJ; MSU_EVAC
+evacuate	The arms factories go east	1941-07	war:DE-SU	History: a council for it from 24 June, the great move from July to November. Months without output, and then output the enemy cannot reach	HARRISON_HWJ; MSU_EVAC

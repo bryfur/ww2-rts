@@ -35,21 +35,21 @@ ground	PL	LT	8	!held:lithuania	{o} speak{s} of Wilno as its capital	Constitution
 ground	PL	CZ	10	!held:teschen	{o} took Teschen beyond the Olza in 1919, where most speak Polish	January 1919; divided on 28 July 1920
 ground	CZ	PL	10	!held:teschen	{o} want{s} Teschen beyond the Olza	
 ground	CZ	PL	15	held:teschen	{o} took Teschen when {it} could not resist	1 October 1938
-ground	HU	CZ	15	!held:southslovakia	{o} got the south of Slovakia in 1920, with many Hungarians	Trianon, 4 June 1920
+ground	HU	CZ	15	!held:southslovakia	{o} got southern Slovakia in 1920, with many Hungarians	Trianon, 4 June 1920
 ground	HU	RO	15	!held:transylvania	{o} got Transylvania in 1920, with many Hungarians	Trianon, 4 June 1920
 ground	HU	YU	10		{o} got the Bačka in 1920, with many Hungarians	Trianon, 4 June 1920
 ground	CZ	HU		!held:southslovakia	{o} want{s} back what it lost in 1920	
-ground	CZ	HU		held:southslovakia	{o} took the south of Slovakia	
+ground	CZ	HU		held:southslovakia	{o} took southern Slovakia	
 ground	RO	HU		!held:transylvania	{o} want{s} Transylvania back	
 ground	RO	HU		held:transylvania	{o} took northern Transylvania	
 ground	YU	HU			{o} want{s} back what it lost in 1920	
-ground	RO	BG	7	!held:dobruja	{o} want{s} the southern Dobruja back	
-ground	BG	RO	12	!held:dobruja	{o} hold{s} the southern Dobruja, Bulgarian until 1913	Treaty of Bucharest, 10 August 1913
+ground	RO	BG	7	!held:dobruja	{o} want{s} southern Dobruja back	
+ground	BG	RO	12	!held:dobruja	{o} hold{s} southern Dobruja, Bulgarian until 1913	Treaty of Bucharest, 10 August 1913
 ground	BG	GR	10		{o} hold{s} the coast of Thrace, Bulgarian until 1919	Treaty of Neuilly, 27 November 1919
 ground	BG	YU	6		{o} rule{s} in Macedonia, which Sofia calls Bulgarian	
 ground	YU	IT			{o} hold{s} Istria and Zara, and sheltered those who murdered the king in 1934	Alexander, Marseille, 9 October 1934
-ground	GR	IT			{o} shelled Corfu in 1923, and holds the Dodecanese	31 August 1923
-ground	TR	IT			{o} hold{s} the islands before {its} coast	The Dodecanese, since 1912
+ground	GR	IT			{o} shelled Corfu in 1923 and hold{s} the Dodecanese	31 August 1923
+ground	TR	IT			{o} hold{s} the islands off {its} coast	The Dodecanese, since 1912
 ground	AL	IT			{its} money, roads and officers come from Rome	Treaties of 1926 and 1927
 ground	GB	IT	8		{o} attacked Ethiopia against the League of Nations	3 October 1935
 ground	IT	GB	8		{o} led the sanctions against {it} over Ethiopia	18 November 1935 to 15 July 1936
@@ -58,13 +58,13 @@ wants	IT	FR		from:1938-11-30	Tunis, Corsica and Nice	30 November 1938
 wants	SU	RO		!held:bessarabia	Bessarabia, which it never gave up	
 wants	LT	PL		!held:lithuania	Wilno	
 wants	HU	RO		!held:transylvania	Transylvania	
-wants	HU	CZ		!held:southslovakia	the south of Slovakia	
+wants	HU	CZ		!held:southslovakia	southern Slovakia	
 wants	BG	GR			a coast on the Aegean	
-wants	BG	RO		!held:dobruja	the southern Dobruja	
+wants	BG	RO		!held:dobruja	southern Dobruja	
 apart	BE	BE	25	neutrality	Belgium has chosen to be neutral	The King's speech of 14 October 1936
 apart	CH	CH	40		Switzerland has been neutral since 1815	Paris, 20 November 1815
 apart	SE	SE	20		Sweden has fought nobody since 1814	
-apart	NO	NO	15		Norway stayed out of the last war, and means to again	
-apart	DK	DK	20		Denmark stayed out of the last war, and means to again	
-apart	NL	NL	20		the Netherlands stayed out of the last war, and mean to again	
+apart	NO	NO	15		Norway stayed out of the last war, and means to do so again	
+apart	DK	DK	20		Denmark stayed out of the last war, and means to do so again	
+apart	NL	NL	20		the Netherlands stayed out of the last war, and mean to do so again	
 apart	LU	LU	30		a treaty of 1867 makes Luxembourg neutral	Treaty of London, 11 May 1867

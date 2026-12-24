@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         for (int h = 0; h < 60 * 24 && !said; ++h) { w.before(c), c.step(), own += int(w.after(c, fr).size()); said += c.asksLeave(); }
         check(!own, "without a word of his the general staff moves: divisions", own);
         check(said, "it says that the border is thin, and whom it would send", said);
-        for (auto& e : c.events) if (e.hour == c.counsel.said && e.text.find("The general staff") == 0) printf("      %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
+        for (auto& e : c.events) if (e.hour == c.counsel.said && e.text.find("The General Staff") == 0) printf("      %s: %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
         std::set<int> named;
         std::map<int, int> armies;                              // [army]: how many of those it has named
         for (auto& m : c.counsel.moves) for (int32_t i : m.units) named.insert(i), ++armies[c.ends(c.units[size_t(i)].hq)];

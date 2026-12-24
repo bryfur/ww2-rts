@@ -19,6 +19,7 @@ std::string number(int64_t v) {                 // 1234567 as 1,234,567
 }
 std::string kt(int64_t kg, int digits = 0) {
     char b[48];
+    if (!digits && kg >= 50000 && kg < 1000000) digits = 1;       // a country that makes three hundred tonnes of steel does not make "0 thousand"
     if (digits) { std::snprintf(b, sizeof b, "%.*f", digits, double(kg) / 1e6); return b; }
     return number((kg + 500000) / 1000000);
 }

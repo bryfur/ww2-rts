@@ -13,7 +13,7 @@ export T=$(mktemp -d -p $T plays.XXXX) WW2_DATA=$D; [ -f out/assets/models.pack 
 trap "exit 1" INT TERM; trap "rm -f $T/game" EXIT               # also when it is cut short
 cp $program $T/game
 run() { f=$(sed -n "s/^# start: //p" tools/dev/$1-test.txt); e=; while case $f in [A-Z]*=*) :;; *) false;; esac; do e="$e ${f%% *}"; f=${f#* }; done      # "# start: NAME=VALUE --option": how this script begins
-  mkdir $T/$1; env WW2_SAVES=$T/$1 $envs $e timeout $wait nice -n 19 $T/game --size 1280x720 $f $more --play tools/dev/$1-test.txt > $T/$1/log 2>&1; r=$?
+  mkdir $T/$1; env WW2_SAVES=$T/$1 $envs $e timeout $wait nice -n 19 $T/game --size ${SIZE:-1280x720} $f $more --play tools/dev/$1-test.txt > $T/$1/log 2>&1; r=$?
   [ $r = 0 ] && echo "ok    $1" || { echo "FAIL  $1 ($r)"; grep -E "MISSING|NOWHERE|UNWANTED|NEVER|error" $T/$1/log | head -6 | cut -c1-160 | sed "s/^/      /"; }; return $r; }
 export -f run; printf "%s\n" "$@" | xargs -P $one -I{} bash -c "run {}"; r=$?; echo "logs: $(hostname):$T"; exit $r'
 # In a room of their own of 4 GB, two at a time at most for all of us together (two locks): five at once took all the memory of bryan-cc on 23 December 2026, and the system stopped everything else there with them.

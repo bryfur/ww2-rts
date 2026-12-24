@@ -198,3 +198,43 @@ ground	Buckingham Gate, trees by the palace	grove	-0.140146	51.500673	305.0	0	80
 ground	Moat of the Tower	lawn	-0.076100	51.508297	331.0	0	232	216			read off the streets of the map
 ground	Parliament Square	lawn	-0.126903	51.500670	352.0	0	85	75			read off the streets of the map
 ground	St Paul's Churchyard	square	-0.098223	51.513758	352.0	0	190	110			read off the streets of the map
+building	Brandenburg Gate	Landmark_BrandenburgGate_1	13.377722	52.516272	90.8	0	66	24	26		place: Wikidata Q82425; set between the streets of the map
+building	Reichstag	Landmark_Reichstag_1	13.376111	52.518611	270.8	0	142	116	75		place: Wikidata Q151897; burnt out in February 1933; set between the streets of the map
+building	Berlin Cathedral	Landmark_BerlinCathedral_1	13.401193	52.519094	289.8	0	134	84	114		place: Wikidata Q154563; set between the streets of the map
+building	Berlin Palace	Landmark_BerlinPalace_1	13.401914	52.517287	19.8	0	198	122	71		place: Wikidata Q170119; set between the streets of the map
+building	Victory Column, Königsplatz	Landmark_VictoryColumn_1	13.372200	52.518700	90.8	60	21	21	61	-1000000..912	place: Wikidata none: before the west front of the Reichstag, 250 m from it; taken down in 1938; set between the streets of the map
+building	Victory Column, Großer Stern	Landmark_VictoryColumn1939_1	13.350111	52.514510	90.7	70	21	21	67	1248..1000000	place: Wikidata Q154987; set between the streets of the map
+building	Funkturm	Landmark_Funkturm_1	13.278181	52.505056	354.7	30	26	26	150		place: Wikidata Q699724; set between the streets of the map
+building	Anhalter Bahnhof	Landmark_AnhalterBahnhof_1	13.381944	52.503056	144.8	0	94	200	35		place: Wikidata Q695244; set between the streets of the map
+building	Red Town Hall	Landmark_RedTownHall_1	13.408484	52.518503	214.8	0	102	91	94		place: Wikidata Q155210; set between the streets of the map
+building	French church on the Gendarmenmarkt	Landmark_GendarmenmarktChurch_1	13.392222	52.514444	359.8	0	40	60	71		place: Wikidata Q315694; set between the streets of the map
+building	German church on the Gendarmenmarkt	Landmark_GendarmenmarktChurch_1	13.392506	52.512756	179.8	0	40	60	71		place: Wikidata Q315644; set between the streets of the map
+building	Schauspielhaus	Landmark_Schauspielhaus_1	13.391700	52.513600	89.8	0	78	64	32		place: Wikidata Q702548; set between the streets of the map
+building	Altes Museum	Landmark_AltesMuseum_1	13.398889	52.519444	19.8	0	89	60	25		place: Wikidata Q156722; set between the streets of the map
+building	Zeughaus	Landmark_Zeughaus_1	13.396872	52.518097	358.0	0	93	93	22		place: Wikidata Q196970; set between the streets of the map
+building	Kaiser Wilhelm Memorial Church	Landmark_MemorialChurch_1	13.335253	52.504810	269.7	25	51	64	113		place: Wikidata Q153951; set between the streets of the map
+building	Charlottenburg Palace	Landmark_Charlottenburg_1	13.295833	52.521000	4.7	0	442	82	49		place: Wikidata Q154996; set between the streets of the map
+building	Olympic Stadium	Landmark_OlympicStadium_1	13.239444	52.514722	0.7	0	316	230	35	91..1000000	place: Wikidata Q151374; set between the streets of the map
+building	Tempelhof airport, new building	Landmark_Tempelhof_1	13.390991	52.481089	210.5	0	900	400	23	517..1000000	place: Wikidata Q9686; the shell of 1937 to 1941; set between the streets of the map
+building	Air ministry	Landmark_AirMinistry_1	13.383486	52.508674	98.5	0	181	121	24	31..1000000	place: Wikidata Q466157; set between the streets of the map
+building	New chancellery	Landmark_Chancellery_1	13.380062	52.511265	359.0	0	402	29	20	1102..1000000	place: Wikidata Q14524204; set between the streets of the map
+building	Karstadt, Hermannplatz	Landmark_Karstadt_1	13.424299	52.487366	274.8	0	92	62	71		place: Wikidata Q62063223; set between the streets of the map
+building	St Mary's, Berlin	Landmark_StMary_1	13.406681	52.520458	254.8	14	30	79	90		place: Wikidata Q679101; set between the streets of the map
+building	St Nicholas, Berlin	Landmark_StNicholas_1	13.407510	52.516816	254.8	14	28	71	84		place: Wikidata Q679052; set between the streets of the map
+building	Stettiner Bahnhof	Landmark_StettinerBahnhof_1	13.385500	52.532601	31.5	0	92	148	26		place: Wikidata Q673721; set between the streets of the map
+building	Lehrter Bahnhof	Landmark_LehrterBahnhof_1	13.368736	52.524430	5.8	0	62	198	28		place: Wikidata Q1097; the old one, a little to the south of today's; set between the streets of the map
+building	Potsdamer Bahnhof	Landmark_PotsdamerBahnhof_1	13.375530	52.507030	169.8	0	58	188	26		place: Wikidata Q9299678; set between the streets of the map
+building	Görlitzer Bahnhof	Landmark_GoerlitzerBahnhof_1	13.433134	52.497514	238.0	0	68	168	36		place: Wikidata Q514151; set between the streets of the map
+building	Schlesischer Bahnhof	Landmark_SchlesischerBahnhof_1	13.434817	52.510457	233.0	0	112	218	23		place: Wikidata Q683239; set between the streets of the map
+bridge	Oberbaumbrücke	Landmark_OberbaumBridge_1	13.445586	52.501773			150			7	the crossing on the map; arches: Wikipedia
+ground	Lustgarten	square	13.399970	52.518478	20.0	0	95	110			read off the streets of the map
+ground	Gendarmenmarkt	square	13.392341	52.513601	90.0	0	250	110			read off the streets of the map
+ground	Königsplatz	lawn	13.373574	52.518729	0.0	35	270	250			read off the streets of the map
+ground	Tiergarten, south of the Charlottenburger Chaussee	grove	13.363485	52.513009	0.0	0	1700	460			read off the streets of the map
+ground	Tiergarten, north of it	grove	13.360936	52.516167	359.0	0	1180	175			read off the streets of the map
+ground	Tiergarten, by the Königsplatz	grove	13.372687	52.516768	359.0	0	440	150			read off the streets of the map
+ground	Tiergarten, north-east of the Großer Stern	grove	13.353178	52.515590	0.0	0	180	90			read off the streets of the map
+ground	Tiergarten, west of the Großer Stern	grove	13.345446	52.511911	0.0	0	620	440			read off the streets of the map
+ground	Tiergarten, between Reichstag and gate	grove	13.375509	52.516899	358.0	0	190	150			read off the streets of the map
+ground	Pariser Platz	square	13.378621	52.516346	2.0	0	118	118			read off the streets of the map
+ground	Platz vor dem Brandenburger Tor	square	13.377257	52.516193	2.0	0	60	95			read off the streets of the map

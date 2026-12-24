@@ -327,7 +327,8 @@ bool Campaign::tied(int h, uint8_t foe) const {
     const Hq& q = hqs[size_t(h)];
     if (q.cell < 0) return false;
     for (int o : at_war_) if (enemies(q.nation, uint8_t(o)) && o != foe && !(foe && friends(foe, uint8_t(o))) && !nations[size_t(o)].fallen)
-        for (int c : ground->landCells) if (owner[size_t(c)] == o && ground->apart(c, q.cell) <= 40 && ground->byLand(c, q.cell)) return true;
+        for (int y = std::max(0, ground->y(q.cell) - 40); y <= std::min(ground->h - 1, ground->y(q.cell) + 40); ++y) for (int x = std::max(0, ground->x(q.cell) - 40); x <= std::min(ground->w - 1, ground->x(q.cell) + 40); ++x)
+            if (const int c = y * ground->w + x; ground->land[size_t(c)] && owner[size_t(c)] == o && ground->byLand(c, q.cell)) return true;
     return false;
 }
 }  // namespace campaign

@@ -38,7 +38,14 @@ std::unique_ptr<War> begin(map::World& world, const Files& files, const Ground& 
     return w;
 }
 
-std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& base, const savefile::File& f, const War* like, std::string& error) {
+bool ready(Campaign& c, const Files& files, const Far& far, std::vector<std::string>& notes) {
+    if (c.atlas) return true;
+    if (!far.ground || !far.globe || !c.farLand) return false;
+    lay(c, *far.ground, *far.globe, c.start / 24, files.own + "/../world", notes);
+    return true;
+}
+
+std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& base, const savefile::File& f, const War* like, std::string& error, const std::function<const Far*()>& far) {
     const auto* bytes = f.find("theatre");
     int seconds = 0;
     if (!bytes) return error = "the file holds no saved war", nullptr;
@@ -48,6 +55,9 @@ std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& b
     Campaign& c = *w->campaign;
     const int32_t start = c.start;
     const uint8_t player = c.player;
+    // Fought on Asia's squares too: they are needed before it can be read.
+    if (f.find("asia")) if (const Far* q = c.atlas || !far ? nullptr : far(); !c.atlas && !(q && ready(c, files, *q, w->notes)))
+        return error = "in this war East Asia is fought on a map of its own, and here that map is missing (asia.map in the game's data folder)", nullptr;
     if (!c.load(bytes->bytes)) return error = c.unfit.empty() ? "it is from another version" : c.unfit, nullptr;
     if (c.start != start || (c.player != player && std::none_of(c.splits.begin(), c.splits.end(), [&](auto& s) { return s.half[0] == player && s.half[1] == c.player; }))) return error = "its war is not the one it says it is", nullptr;       // the bytes of one start on the ground of another
     // The war is brought up to an hour ahead of the clock, and never lies behind it.
@@ -61,6 +71,7 @@ std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& b
 void save(const War& w, savefile::File& f) {
     f.parts.push_back({"theatre", w.campaign->save()});
     if (w.fights) w.fights->save(f);
+    if (w.campaign->awake()) put(f, "asia", 1);              // open() has to know it beforehand
     if (!w.start.empty()) f.parts.push_back({"start", {w.start.begin(), w.start.end()}});
     if (!w.country.empty()) f.parts.push_back({"country", {w.country.begin(), w.country.end()}});
     put(f, "clock", uint32_t(w.seconds));

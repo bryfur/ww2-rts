@@ -132,6 +132,7 @@ public:
     // Brings the whole war to this second, a beat or a full minute after the last: the campaign layer sets it. False: its divisions
     // are still being placed for the hour, and the clock waits; the picture goes on. When `patient`, it does not come back before it is done.
     std::function<bool(int seconds)> runner;
+    bool wakes = false;                                         // Asia's war is to be fought on its squares from the next hour on: the campaign layer does it, and sets this back
     std::function<void()> settle;                               // the fields being made are finished first: an order must not go to a battle that is about to be replaced
     bool companies = false;                                     // a new war is fought by companies everywhere (ww2 --companies); else by the theatre's rules, with one battle led in person
     bool patient = false;                                       // for scripts and pictures: no frame to be kept, and the same war every time

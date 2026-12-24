@@ -1,0 +1,29 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1937-07-07	war	1		CN_BRIDGE	The day of history. In the game it comes with its cause			Japan
+1937-08-25	route.ore_japan	0		CN_WAR	The coast is shut to Chinese ships; what comes over Hong Kong goes on			Japan
+1937-08-25	route.fueloil	0		CN_WAR	The coast is shut to Chinese ships; what comes over Hong Kong goes on			Japan
+1937-08-13	need.east.part_small	330		ours				
+1937-08-13	need.east.part_light	610		ours				
+1937-08-13	need.east.part_heavy	25		ours				
+1937-08-13	need.east.part_armour	5		ours				
+1937-08-13	need.east.part_flak	5		ours				
+1937-08-13	need.east.part_bombs	25		ours				
+1937-08-13	need.east.shells	60		ours	For the run without a map: the front			
+1937-08-13	need.east.petrol	60		ours				
+1937-08-13	need.east.diesel	8		ours				
+1937-08-13	need.east.avgas	25		ours				
+1937-08-13	need.east.dead	26000		ours				
+1937-08-13	need.east.hurt	38000		ours				
+1937-08-13	need.east.trucks	60		ours				
+1937-08-13	need.east.planes	45		ours				
+1937-08-13	need.east.guns	25		ours				
+1938-11-01	need.east.shells	26		ours	For the run without a map: the front			
+1938-11-01	need.east.petrol	45		ours				
+1938-11-01	need.east.diesel	5		ours				
+1938-11-01	need.east.avgas	14		ours				
+1938-11-01	need.east.dead	11000		ours				
+1938-11-01	need.east.hurt	16000		ours				
+1938-11-01	need.east.trucks	40		ours				
+1938-11-01	need.east.planes	14		ours				
+1938-11-01	need.east.guns	6		ours				

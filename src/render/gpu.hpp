@@ -120,7 +120,7 @@ public:
     void indices(const Buffer& b, bool small = false);  // small: 16 bits each
     void drawIndexed(uint32_t count, uint32_t instances = 1, uint32_t firstIndex = 0, int32_t vertex = 0, uint32_t firstInstance = 0);
 
-    std::vector<uint8_t> readBack();                    // the last frame, RGBA, when there is no window
+    std::vector<uint8_t> readBack(const Image* of = nullptr);       // RGBA: a picture that was made as a target; without one the last frame, when there is no window
     void waitIdle();
 
     Image target;                                       // what this frame ends up in

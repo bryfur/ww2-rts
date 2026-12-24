@@ -328,7 +328,7 @@ Image Gpu::image(const ImageInfo& f) {
     d.size = {f.width, f.height, f.layers}, d.mipLevelCount = f.mips, d.sampleCount = uint32_t(f.samples), d.format = of(f.format);
     d.usage = f.target ? wgpu::TextureUsage::RenderAttachment : wgpu::TextureUsage::CopyDst;
     if (f.samples == 1) d.usage |= wgpu::TextureUsage::TextureBinding;
-    if (f.format == Format::RGBA8S && f.target) d.usage |= wgpu::TextureUsage::CopySrc;     // for readBack()
+    if ((f.format == Format::RGBA8S || f.format == Format::BGRA8S) && f.target) d.usage |= wgpu::TextureUsage::CopySrc;     // for readBack()
     auto* w = new WImage{i_->device.CreateTexture(&d), nullptr, f.array};
     wgpu::TextureViewDescriptor v;
     v.dimension = f.array ? wgpu::TextureViewDimension::e2DArray : wgpu::TextureViewDimension::e2D;
@@ -507,8 +507,9 @@ void Gpu::drawIndexed(uint32_t c, uint32_t n, uint32_t first, int32_t v, uint32_
     i.pass.DrawIndexed(c, n, first, v, fi);
 }
 
-std::vector<uint8_t> Gpu::readBack() {
+std::vector<uint8_t> Gpu::readBack(const Image* one) {
     Impl& i = *i_;
+    const Image& target = one ? *one : this->target;
     const uint32_t row = (target.width * 4 + 255) / 256 * 256;
     wgpu::BufferDescriptor bd;
     bd.size = uint64_t(row) * target.height, bd.usage = wgpu::BufferUsage::MapRead | wgpu::BufferUsage::CopyDst;

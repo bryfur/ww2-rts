@@ -76,7 +76,8 @@ int main(int, char** v) {
         check(r.teams(r.led) >= 3, std::string(id) + " has three teams");
         if (p.empty()) continue;
         const Span s = r.span(r.led, p[0].programme);
-        check(r.can(r.led, p[0].programme) == Can::Begin && s.last > s.first && s.first > from, std::string(id) + ": the first can be begun");
+        const bool runs = r.run(r.led, p[0].programme) != nullptr;         // the ministries are at it: then a team brings it sooner
+        check(s.last > s.first && s.first > from && (runs ? r.span(r.led, p[0].programme, 1).last < s.last && r.team(p[0].programme, 1) : r.start(p[0].programme)) && r.busy(r.led) == 1, std::string(id) + ": his team can go to the first of them today");
     }
     Research r;
     r.begin(d, war, 5), r.led = d->country("DE"), r.step(world(*d, war));
@@ -84,7 +85,9 @@ int main(int, char** v) {
     const Span plan = r.planSpan(c, tiger);
     check(r.slower(c) == 1000, "without his teams the ministries are as fast as in history");
     check(r.start(tiger) && !r.start(tiger), "one begins once");
-    check(r.span(c, tiger).last < plan.first, "begun two years sooner it is there sooner");
+    const Span early = r.span(c, tiger);                        // of 600 days three fifths are lost: what it is made of has to be found first
+    check((early.first + early.last) / 2 < (plan.first + plan.last) / 2 - 90, "begun twenty months sooner it is there months sooner");
+    check((early.first + early.last) / 2 > (plan.first + plan.last) / 2 - 500, "but not by all of them");
     check(r.slower(c) < 1000, "what his team does, the others lack");
     check(r.start(pen), "penicillin"), check(r.busy(c) == 2, "two teams are at work");
     const int alone = r.span(c, pen).last;

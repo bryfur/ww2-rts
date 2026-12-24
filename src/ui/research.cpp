@@ -14,7 +14,7 @@ using When = research::Span;                     // the table has others of thes
 using Job = research::Run;
 using Manner = research::Way;
 namespace {
-const char* const kTab[] = {"Overview", "Tanks", "Guns", "Aircraft", "Ships", "Radio", "Home", "Doctrine", "Abroad"};
+const char* const kTab[] = {"Overview", "Tanks", "Guns", "Aircraft", "Ships", "Radio", "Industry and medicine", "Doctrine", "Abroad"};
 const char* const kTabId[] = {"overview", "tanks", "guns", "aircraft", "ships", "radio", "home", "doctrine", "abroad"};
 const char* const kFieldName[] = {"Tanks and vehicles", "Guns and infantry weapons", "Aircraft", "Ships and submarines", "Radio, radar and codes", "Medicine, engineering, industry"};
 const char* const kArmName[] = {"Armour", "Artillery", "Defence", "Orders", "Fighters", "Bombers", "At sea"};
@@ -32,7 +32,7 @@ std::string brief(When s) {
     auto short_ = [](int m) { return std::string(calendar::monthName(m)).substr(0, 3); };
     return short_(a.month) + (a.year != b.year ? " " + std::to_string(a.year) : "") + (a.year == b.year && a.month == b.month ? "" : " to " + short_(b.month)) + " " + std::to_string(b.year);
 }
-std::string time(int days) { const int w = (days + 3) / 7; return w <= 1 ? "a week" : w < 9 ? say("%d weeks", w) : say("%d months", std::max(2, (days + 15) / 30)); }
+std::string time(int days) { const int w = (days + 3) / 7; return w <= 1 ? "a week" : w < 8 ? say("%d weeks", w) : say("%d months", std::max(2, (days + 15) / 30)); }
 std::string far(int metres) { return metres <= 0 ? "" : thousands(std::max(50, metres / 50 * 50)) + " m"; }
 std::string lower(std::string s) { if (s.size() > 1 && !(s[1] >= 'A' && s[1] <= 'Z')) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(static_cast<unsigned char>(s[0]))); return s; }
@@ -46,52 +46,86 @@ Theirs theirs(const Research& r, int c, Research::Key k, int field) {
     return t;
 }
 std::string whose(const Research& r, const Theirs& t) { return people(r.data->countries[size_t(t.country)].name) + " " + r.title(t.country, t.programme); }
+// What it takes the place of: the nearest thing before it that does the same; else the best we have. And the best of all, if that is another one and better still.
+int before(const Research& r, int c, int p, Research::Key k, int depth = 0) {
+    if (depth < 4) for (int n : r.data->programmes[size_t(p)].needs) { if (r.has(c, n) && Research::does(r.facts(c, n), k)) return n; if (const int m = before(r, c, n, k, depth + 1); m >= 0) return m; }
+    return -1;
+}
 int best(const Research& r, int c, Research::Key k, int field, int but) {       // of what we have, without the one that is looked at
-    int most = 0;
-    for (auto& h : r.haves(c)) if (h.programme != but && (field < 0 || r.data->programmes[size_t(h.programme)].field == field)) most = std::max(most, Research::does(r.facts(c, h.programme), k));
-    return most;
+    int most = 0, p = -1;
+    for (auto& h : r.haves(c)) if (h.programme != but && (field < 0 || r.data->programmes[size_t(h.programme)].field == field)) if (const int v = Research::does(r.facts(c, h.programme), k); v > most) most = v, p = h.programme;
+    return p;
 }
-const Facts* gun(const Research& r, int c, int but) {           // our best against armour
-    const Facts* b = nullptr;
-    for (auto& h : r.haves(c)) if (h.programme != but) if (const Facts& f = r.facts(c, h.programme); f.pierce[1] > (b ? b->pierce[1] : 0)) b = &f;
-    return b;
-}
-// What it can do, in sentences one can picture: out of its numbers, beside ours of today and the best that is known of the others.
+int old(const Research& r, int c, int p, Research::Key k, int field) { const int n = before(r, c, p, k); return n >= 0 ? n : best(r, c, k, field, p); }
+std::string at(int metres) { return metres <= 0 ? "not even at 100 m" : metres >= 2000 ? "at 2 km" : "at " + far(metres); }
+// What it can do, in sentences one can picture: out of its numbers, beside what it takes the place of and the best that is known of the others.
 std::vector<std::string> does(const Research& r, int c, int p) {
     const Programme& P = r.data->programmes[size_t(p)];
     const Facts& f = r.facts(c, p);
     std::vector<std::string> out;
+    auto name = [&](int q) { return "the " + r.title(c, q); };
     if (f.pierce[0]) {
         const Theirs t = theirs(r, c, Research::Front, Tanks);
-        const Facts* now = gun(r, c, p);
+        const int was = old(r, c, p, Research::Pierces, -1), top = best(r, c, Research::Pierces, -1, p);
         if (t.value > 0) {
-            const int m = Research::metres(f.pierce, t.value), w = now ? Research::metres(now->pierce, t.value) : 0;
-            out.push_back((m ? "Goes through the front of the " + whose(r, t) + (m >= 2000 ? " at 2 km" : " at " + far(m)) : "Does not go through the front of the " + whose(r, t) + ", not even at 100 m") +
-                (now ? w >= 2000 ? ", as our best gun does today." : w ? "; our best gun of today at " + far(w) + "." : m ? "; no gun of ours does that today." : "." : "."));
-            if (!m) out.push_back(say("Goes through %d mm of armour at 500 m", f.pierce[1]) + (now ? say(", our best gun of today %d mm.", now->pierce[1]) : "."));
-        } else out.push_back(say("Goes through %d mm of armour at 500 m", f.pierce[1]) + (now ? say(", our best gun of today %d mm.", now->pierce[1]) : "."));
+            const int m = Research::metres(f.pierce, t.value), w = was >= 0 ? Research::metres(r.facts(c, was).pierce, t.value) : 0, b = top >= 0 && top != was ? Research::metres(r.facts(c, top).pierce, t.value) : 0;
+            out.push_back((m ? "Goes through the front of the " + whose(r, t) + " " + at(m) : "Does not go through the front of the " + whose(r, t) + ", not even at 100 m") + ". " + (was >= 0 && m ? upper(name(was)) + ": " + at(w) + "." : "") +
+                (b > m ? " " + upper(name(top)) + ": " + at(b) + "." : ""));
+        }
+        if (t.value <= 0 || !Research::metres(f.pierce, t.value)) out.push_back(say("Goes through %d mm of armour at 500 m", f.pierce[1]) + (was >= 0 ? "; " + name(was) + say(": %d mm.", r.facts(c, was).pierce[1]) : "."));
     }
     if (f.close) out.push_back(say("One man stops a tank with %d mm of armour, from %d m.", f.close, f.from));
     if (f.front) {
         const Theirs t = theirs(r, c, Research::Pierces, -1);
-        const int now = best(r, c, Research::Front, Tanks, p);
-        std::string s = say("%d mm of armour in front", f.front) + (now ? say("; our best tank has %d. ", now) : ". ");
-        if (t.value > 0) { const int m = Research::metres(r.facts(t.country, t.programme).pierce, f.front); s += "The " + whose(r, t) + (m ? " goes through it at " + (m >= 2000 ? std::string("2 km") : far(m)) + "." : " does not go through it."); }
+        const int was = old(r, c, p, Research::Front, Tanks);
+        std::string s = say("%d mm of armour in front", f.front) + (was >= 0 ? "; " + name(was) + say(": %d. ", r.facts(c, was).front) : ". ");
+        if (t.value > 0) { const int m = Research::metres(r.facts(t.country, t.programme).pierce, f.front); s += "The " + whose(r, t) + (m ? " goes through it " + at(m) + "." : " does not go through it."); }
         out.push_back(s);
     }
     if (f.speed) {
         const Theirs t = theirs(r, c, Research::Speed, Aircraft);
-        const int now = best(r, c, Research::Speed, Aircraft, p);
+        const int was = old(r, c, p, Research::Speed, Aircraft);
         const bool fights = f.bombs == 0;
-        out.push_back(say("Flies %d km/h", f.speed) + (now && fights ? say("; our fastest of today %d", now) : "") + (t.value ? ", the " + whose(r, t) + say(" %d.", t.value) : "."));
+        out.push_back(say("Flies %d km/h", f.speed) + (was >= 0 && fights ? "; " + name(was) + say(": %d", r.facts(c, was).speed) : "") + (t.value ? "; the " + whose(r, t) + say(": %d.", t.value) : "."));
     }
-    if (f.bombs) { const int now = best(r, c, Research::Bombs, Aircraft, p); out.push_back("Carries " + (f.bombs >= 1000 ? f.bombs % 1000 ? say("%.1f tonnes", f.bombs / 1000.0) : say("%d tonne%s", f.bombs / 1000, f.bombs < 2000 ? "" : "s") : say("%d kg", f.bombs)) + (f.reach ? " to a target " + thousands(f.reach) + " km away" : "") + (now ? say("; the best we have carries %.1f.", now / 1000.0) : ".")); }
-    else if (f.reach > 500) { const int now = best(r, c, Research::Reach, Aircraft, p); out.push_back("Fights " + thousands(f.reach) + " km from its field" + (now ? "; those of today " + thousands(now) + "." : ".")); }
+    auto tonnes = [](int kg) { return kg >= 1000 ? kg % 1000 ? say("%.1f tonnes", kg / 1000.0) : say("%d tonne%s", kg / 1000, kg < 2000 ? "" : "s") : say("%d kg", kg); };
+    if (f.bombs) { const int was = old(r, c, p, Research::Bombs, Aircraft); out.push_back("Carries " + tonnes(f.bombs) + (f.reach ? " to a target " + thousands(f.reach) + " km away" : "") + (was >= 0 ? "; " + name(was) + ": " + tonnes(r.facts(c, was).bombs) + "." : ".")); }
+    else if (f.reach > 500) { const int was = old(r, c, p, Research::Reach, Aircraft); out.push_back("Fights " + thousands(f.reach) + " km from its field" + (was >= 0 ? "; " + name(was) + ": " + thousands(r.facts(c, was).reach) + "." : ".")); }
     if (f.range) out.push_back(say("Throws a shell %.1f km.", f.range / 10.0));
     if (f.sees && P.tells.empty()) out.push_back(say("Sees aircraft %d km away.", f.sees));
     if (!P.tells.empty()) out.push_back(P.tells);
     if (out.size() > 4) out.resize(4);
     return out;
+}
+// What it takes while it is being built and tried: out of the thousandths of the table, and what the works made last month.
+std::string costs(const Research& r, int c, int p, const campaign::Country* k) {
+    const Programme& P = r.data->programmes[size_t(p)];
+    if (P.shop.empty() || P.takes < 12) return "";
+    static const struct { const char* id; nation::Shop shop; const char *works, *pieces; } kShops[] = {{"ammo", nation::AmmoShop, "shell factories", ""}, {"guns", nation::GunShop, "gun factories", "guns"}, {"tanks", nation::TankShop, "tank factories", "tanks"}, {"trucks", nation::TruckShop, "lorry factories", "lorries"},
+        {"planes", nation::PlaneShop, "aircraft factories", "aircraft"}, {"ships", nation::Shipyard, "shipyards", ""}, {"civil", nation::CivilShop, "civilian factories", ""}};
+    for (auto& q : kShops) if (P.shop == q.id) {
+        const When w = r.span(c, p);
+        const int days = std::max(30, ((w.first + w.last) / 2 - r.today()) * 7 / 10);
+        std::string s = say("Takes one hall in %d of the ", (1000 + P.takes / 2) / P.takes) + q.works + " for " + time(days);
+        if (k && q.pieces[0] && !k->economy.months().empty()) {
+            const nation::Month& m = k->economy.months().back();
+            int64_t n = 0;
+            for (size_t i = 0; i < k->files->data->designs.size(); ++i) if (const auto& g = k->files->data->designs[i]; g.shop == q.shop && g.kind >= nation::AntiTank) n += m.built[i];
+            if (n = n * P.takes / 1000000; n >= 2) s += ": some " + std::to_string(n) + " " + q.pieces + " a month fewer";
+        }
+        return s + ".";
+    }
+    return "";
+}
+std::string risky(const Research& r, int c, int p, Pace pace) {
+    const int risk = r.risk(c, p, pace);
+    return risk < 60 ? "Hardly anything can go wrong in the trials." : risk < 1000 / 3 ? say("Fails in its trials 1 time in %d.", std::max(3, (1000 + risk / 2) / risk)) : "It is as likely to fail in its trials as not.";
+}
+std::string opens(const Research& r, int p) {
+    std::string s;
+    const auto& after = r.data->programmes[size_t(p)].after;
+    for (size_t i = 0; i < after.size() && i < 2; ++i) s += (s.empty() ? "Opens the way to " : ", and to ") + lower(r.data->programmes[size_t(after[i])].name);
+    return s.empty() ? "" : s + ".";
 }
 std::string reason(const Research& r, int c, const Proposal& q) {
     const auto& d = *r.data;
@@ -100,7 +134,7 @@ std::string reason(const Research& r, int c, const Proposal& q) {
     switch (q.why) {
     case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + say("). Our best gun goes through %d mm at 500 m.", q.ours);
     case Proposal::Armour: return "The " + them + " " + what + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
-    case Proposal::Speed: return "The " + them + " " + what + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ".");
+    case Proposal::Speed: return "The " + them + " " + what + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
     case Proposal::Boats: return upper(them) + " submarines can stay at sea for six weeks, and we live on what comes by ship.";
     case Proposal::Blind: return upper(them) + " bombers carry " + say("%.1f tonnes", q.theirs / 1000.0) + ". Today we hear them when they are over the coast.";
     case Proposal::Wounded: return "Most of those who die of wounds die on the way, or a week later of fever.";
@@ -171,7 +205,8 @@ void Ui::labSheet(Paint& p, app::Game& g) {
     p.sign(tx + 2 * s, y0 + 42 * s, busy >= teams ? say("All %d teams are at work", teams) : say("%d of %d teams free", teams - busy, teams), 14, busy < teams ? kTicket : kInk);
 
     // ---- What they are at ----
-    const float top = y0 + 60 * s, deep = 112 * s;
+    const bool full = lab_.tab == 0;
+    const float top = y0 + 60 * s, deep = (full ? 112 : 36) * s;
     p.t.box(x, top, e, top + 2 * l, kInk);
     const int places = std::max(teams, 3);
     const float gap = 10 * s, cw = (e - x - gap * float(places - 1)) / float(places);
@@ -181,6 +216,11 @@ void Ui::labSheet(Paint& p, app::Game& g) {
     for (int i = 0; i < places; ++i) {
         const Rect k{x + float(i) * (cw + gap), top + 10 * s, x + float(i) * (cw + gap) + cw, top + 10 * s + deep};
         if (i >= int(his.size())) {
+            if (!full) {                                        // while he reads a field: one line
+                p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.2f));
+                if (i >= busy && i < teams) figure(p, k.x0 + 16 * s, k.y1 - 8 * s, 20 * s, kTicket, false), p.sign(k.x0 + 32 * s, k.y0 + 23 * s, "Free", 13, kTicket);
+                continue;
+            }
             // An empty place: whoever has no work.
             const float d = 7 * s;
             for (float q = k.x0; q < k.x1; q += 2 * d) p.t.box(q, k.y0, std::min(q + d, k.x1), k.y0 + l, alpha(kTicket, 0.6f)), p.t.box(q, k.y1 - l, std::min(q + d, k.x1), k.y1, alpha(kTicket, 0.6f));
@@ -195,29 +235,25 @@ void Ui::labSheet(Paint& p, app::Game& g) {
         const bool on = lab_.chosen == q.programme;
         p.t.box(k.x0, k.y0, k.x1, k.y1, over(k) || on ? alpha(kInk, 0.10f) : alpha(kInk, 0.05f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.35f));
         hots_.push_back({k, [this, f = int(P.field), at = q.programme] { lab_.tab = 1 + f, lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:run:" + P.id});
+        const When when = r.span(c, q.programme);
+        if (!full) {
+            for (int j = 0; j < q.teams; ++j) figure(p, k.x0 + 13 * s + 9 * s * float(j), k.y1 - 8 * s, 18 * s, kInk, true);
+            const float nx = k.x0 + 26 * s + 9 * s * float(q.teams - 1), dw = p.t.width(brief(when), {11 * s, 0, 0, 0.012f, Text::Sign});
+            const bool dated = k.x1 - nx - dw > 110 * s;
+            if (dated) p.sign(k.x1 - 8 * s, k.y0 + 15 * s, brief(when), 11, kFaint, Right);
+            p.sign(nx, k.y0 + 15 * s, fits(p, P.name, 12.5f, k.x1 - nx - (dated ? dw + 14 * s : 8 * s)), 12.5f);
+            labBar(p, {nx, k.y0 + 23 * s, k.x1 - 8 * s, k.y0 + 29 * s}, r, q);
+            continue;
+        }
         const float sk = wideCards ? 74 * s : 0;
         if (wideCards) sketch(p, {k.x1 - sk - 8 * s, k.y0 + 26 * s, k.x1 - 8 * s, k.y0 + 66 * s}, P.sketch, alpha(kDraft, 0.8f), false);
         p.sign(k.x0 + 10 * s, k.y0 + 19 * s, fits(p, P.name, 14.5f, k.x1 - k.x0 - 20 * s), 14.5f);
-        const When when = r.span(c, q.programme);
         float ty = k.y0 + 35 * s;
         for (auto& t : p.lines("Ready " + span(when), 12, k.x1 - k.x0 - sk - 22 * s)) if (ty < k.y0 + 66 * s) p.sign(k.x0 + 10 * s, ty, t, 12, kFaint), ty += 14 * s;
         // The bar of its four stages.
         const Rect bar{k.x0 + 10 * s, k.y0 + 68 * s, k.x1 - 10 * s, k.y0 + 75 * s};
         labBar(p, bar, r, q);
-        // The pace, one team more or fewer.
-        const char* const paces[] = {"Careful", "Steady", "Hurry"};
-        const float by0 = k.y0 + 84 * s, by1 = k.y0 + 104 * s, room = k.x1 - k.x0 - 20 * s - 50 * s, pw = room / 3;
-        for (int j = 0; j < 3; ++j) {
-            const Rect b{k.x0 + 10 * s + float(j) * pw, by0, k.x0 + 10 * s + float(j + 1) * pw - 3 * s, by1};
-            const bool now = int(q.pace) == j;
-            if (now) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.75f)); else if (over(b)) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.14f));
-            p.t.frame(b.x0, b.y0, b.x1, b.y1, l, alpha(kInk, 0.4f));
-            p.sign((b.x0 + b.x1) / 2, b.y1 - 6 * s, fits(p, paces[j], 11.5f, b.x1 - b.x0 - 4 * s), 11.5f, now ? kPaper : kInk, Centre);
-            if (over(b)) hint_ = j == 0 ? "With care: a quarter longer, half the risk" : j == 1 ? "At the usual pace" : "In a hurry: a quarter shorter. If the trials fail, it goes to the troops all the same";
-            hots_.push_back({b, [this, &g, at = q.programme, j] { g.war->develop([&](Research& n) { n.pace(at, Pace(j)); }), sound::play(sound::Cue::Pencil), g.report(say("research: pace %d", j)); }, {}, say("lab:pace:%d:", j) + P.id});
-        }
-        nib(p, {k.x1 - 56 * s, by0, k.x1 - 35 * s, by1}, 2, [this, &g, at = q.programme] { g.war->develop([&](Research& n) { n.team(at, -1); }), sound::play(sound::Cue::Pencil), g.report("research: a team fewer"); }, "lab:less:" + P.id, q.teams > 1 ? "Take one of the two teams away" : q.plan ? "Take the team away: the ministries go on alone" : "Stop it");
-        nib(p, {k.x1 - 31 * s, by0, k.x1 - 10 * s, by1}, 3, q.teams < 2 && busy < teams ? std::function<void()>([this, &g, at = q.programme] { g.war->develop([&](Research& n) { n.team(at, 1); }), sound::play(sound::Cue::Stamp), g.report("research: a second team"); }) : nullptr, "lab:more:" + P.id, "A second team: it has to read in for three weeks");
+        labPace(p, g, {k.x0 + 10 * s, k.y0 + 84 * s, k.x1 - 10 * s, k.y0 + 104 * s}, q);
     }
 
     // ---- The fields ----
@@ -247,6 +283,25 @@ void Ui::labSheet(Paint& p, app::Game& g) {
     button(p, away, "Close", 0, false, shut, kInk, "lab:away");
 }
 
+// The pace, and one team more or fewer.
+void Ui::labPace(Paint& p, app::Game& g, Rect k, const Job& q) {
+    const Research& r = g.war->lab;
+    const Programme& P = r.data->programmes[size_t(q.programme)];
+    const float s = p.s, l = std::max(1.0f, s), pw = (k.x1 - k.x0 - 50 * s) / 3;
+    const int busy = r.busy(r.led), teams = r.teams(r.led);
+    static const char* const paces[] = {"Careful", "Steady", "Hurry"};
+    for (int j = 0; j < 3; ++j) {
+        const Rect b{k.x0 + float(j) * pw, k.y0, k.x0 + float(j + 1) * pw - 3 * s, k.y1};
+        const bool now = int(q.pace) == j;
+        if (now) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.75f)); else if (over(b)) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.14f));
+        p.t.frame(b.x0, b.y0, b.x1, b.y1, l, alpha(kInk, 0.4f));
+        p.sign((b.x0 + b.x1) / 2, b.y1 - 6 * s, fits(p, paces[j], 11.5f, b.x1 - b.x0 - 4 * s), 11.5f, now ? kPaper : kInk, Centre);
+        if (over(b)) hint_ = j == 0 ? "With care: a quarter longer, half the risk" : j == 1 ? "At the usual pace" : "In a hurry: a quarter shorter. If the trials fail, it goes to the troops all the same";
+        hots_.push_back({b, [this, &g, at = q.programme, j] { g.war->develop([&](Research& n) { n.pace(at, Pace(j)); }), sound::play(sound::Cue::Pencil), g.report(say("research: pace %d", j)); }, {}, say("lab:pace:%d:", j) + P.id});
+    }
+    nib(p, {k.x1 - 46 * s, k.y0, k.x1 - 25 * s, k.y1}, 2, [this, &g, at = q.programme] { g.war->develop([&](Research& n) { n.team(at, -1); }), sound::play(sound::Cue::Pencil), g.report("research: a team fewer"); }, "lab:less:" + P.id, q.teams > 1 ? "Take one of the two teams away" : q.plan ? "Take the team away: the ministries go on alone" : "Stop it");
+    nib(p, {k.x1 - 21 * s, k.y0, k.x1, k.y1}, 3, q.teams < 2 && busy < teams ? std::function<void()>([this, &g, at = q.programme] { g.war->develop([&](Research& n) { n.team(at, 1); }), sound::play(sound::Cue::Stamp), g.report("research: a second team"); }) : nullptr, "lab:more:" + P.id, "A second team: it has to read in for three weeks");
+}
 // How far it is, in its four stages.
 void Ui::labBar(Paint& p, Rect b, const Research& r, const Job& q) {
     const float l = std::max(1.0f, p.s), share = float(std::min<int64_t>(1000, q.need > 0 ? q.work * 1000 / q.need : 0)) / 1000, w = b.x1 - b.x0;
@@ -277,10 +332,24 @@ void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
         for (auto& t : p.lines(P.name, 15.5f, cw - 22 * s)) p.sign(k.x0 + 11 * s, y, t, 15.5f), y += 18 * s;
         y += 2 * s;
         for (auto& t : p.lines(reason(r, c, q), 12.5f, cw - 22 * s)) p.sign(k.x0 + 11 * s, y, t, 12.5f), y += 15 * s;
-        y += 5 * s;
-        for (auto& t : p.lines("Ready " + span(r.span(c, q.programme)) + ".", 12.5f, cw - 22 * s)) if (y < k.y1 - 46 * s) p.sign(k.x0 + 11 * s, y, t, 12.5f, kBlue), y += 15 * s;
+        y += 6 * s;
+        const Job* run = r.run(c, q.programme);
+        const auto when = p.lines((run ? "The ministries are at it. With a team it is ready " : "Ready ") + span(r.span(c, q.programme, run ? 1 : 0)) + ".", 12.5f, cw - 22 * s);
+        const float low = k.y1 - 52 * s - 15 * s * float(when.size());
+        auto dot = [&](const std::string& f, uint32_t ink) {
+            const auto ls = p.lines(f, 12.5f, cw - 34 * s);
+            if (f.empty() || y + 15 * s * float(ls.size()) > low + 6 * s) return;
+            p.t.box(k.x0 + 11 * s, y - 6 * s, k.x0 + 15 * s, y - 2 * s, ink);
+            for (auto& t : ls) p.sign(k.x0 + 22 * s, y, t, 12.5f, ink == kDraft ? kInk : kFaint), y += 15 * s;
+            y += 3 * s;
+        };
+        const auto can = does(r, c, q.programme);
+        if (!can.empty()) dot(can[0], kDraft);
+        dot(costs(r, c, q.programme, booksOf(g)), kFaint), dot(risky(r, c, q.programme, Pace::Steady), kFaint), dot(opens(r, q.programme), kFaint);
+        y = std::min(y + 3 * s, low + 8 * s);
+        for (auto& t : when) p.sign(k.x0 + 11 * s, y, t, 12.5f, kBlue), y += 15 * s;
         const Rect go{k.x0 + 11 * s, k.y1 - 39 * s, k.x1 - 11 * s, k.y1 - 9 * s};
-        if (r.can(c, q.programme) == Can::Begin) ticket(p, go, "Begin", s, [this, &g, at = q.programme] { labBegin(g, at); }, "lab:begin:" + P.id);
+        if (r.busy(c) < r.teams(c)) ticket(p, go, run ? "Send a team" : "Begin", s, [this, &g, at = q.programme] { labBegin(g, at); }, "lab:begin:" + P.id);
         else p.sign((go.x0 + go.x1) / 2, go.y1 - 9 * s, "All teams are at work", 12.5f, kFaint, Centre);
     }
     // What the ministries bring by themselves.
@@ -361,7 +430,7 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
         else if (k == Can::Needs) text = "after: " + lower(D.programmes[size_t(r.lacking(c, i))].name);
         else if (r.dropped(c, i)) text = "given up";
         else if (planned >= 0) text = "ministries: from " + month(planned);
-        else if (P.ripe > today + 360) text = "before its time", tint = alpha(kInk, 0.42f);
+        else if (r.early(c, i, today) > 360) text = "before its time", tint = alpha(kInk, 0.42f);
         else text = "can begin", tint = kTicket;
         text = fits(p, text, 11.5f, 190 * s);
         const float tw = p.t.width(text, {11.5f * s, 0, 0, 0.012f, Text::Sign});
@@ -395,26 +464,25 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     for (auto& t : p.lines(P.name, 18, room)) p.sign(b.x0, y, t, 18), y += 20 * s;
     if (own && own->title != P.name) p.sign(b.x0, y, fits(p, own->title, 13, room), 13, kBlue), y += 16 * s;
     y += 1 * s;
-    for (auto& t : p.lines(P.line, 12.5f, room)) p.sign(b.x0, y, t, 12.5f), y += 15 * s;
-    if (own && k != Can::Has) for (auto& t : p.lines("With " + lower(own->who) + ".", 11.5f, room)) if (y < paper.y1 + 4 * s) p.sign(b.x0, y, t, 11.5f, kFaint), y += 13.5f * s;
+    for (auto& t : p.lines(P.line, 13.5f, room)) p.sign(b.x0, y, t, 13.5f), y += 16.5f * s;
+    if (own && k != Can::Has) for (auto& t : p.lines("With " + own->who + ".", 12.5f, room)) if (y < paper.y1 + 4 * s) p.sign(b.x0, y, t, 12.5f, kFaint), y += 15 * s;
     y = std::max(y, paper.y1 + 16 * s);
 
     const float foot = b.y1 - 74 * s;
     // What it can do.
     for (auto& f : does(r, c, i)) {
-        const auto w = p.lines(f, 13, e - b.x0 - 14 * s);
-        if (y + float(w.size()) * 16 * s > foot) break;
+        const auto w = p.lines(f, 14, e - b.x0 - 14 * s);
+        if (y + float(w.size()) * 17 * s > foot) break;
         p.t.box(b.x0 + 2 * s, y - 6 * s, b.x0 + 6 * s, y - 2 * s, kDraft);
-        for (auto& t : w) p.sign(b.x0 + 14 * s, y, t, 13), y += 16 * s;
-        y += 2 * s;
+        for (auto& t : w) p.sign(b.x0 + 14 * s, y, t, 14), y += 17 * s;
+        y += 4 * s;
     }
     const std::string truth = own ? own->truth : "";
-    if (!truth.empty()) { for (auto& t : p.lines(truth, 12, e - b.x0)) if (y < foot + 6 * s) p.sign(b.x0, y + 1 * s, t, 12, kRed), y += 14.5f * s; y += 3 * s; }
+    if (!truth.empty()) { for (auto& t : p.lines(truth, 13, e - b.x0)) if (y < foot + 6 * s) p.sign(b.x0, y + 1 * s, t, 13, kRed), y += 16 * s; y += 5 * s; }
     // How sure it is, and what it takes.
-    const int risk = r.risk(c, i, q ? q->pace : Pace::Steady);
     std::vector<std::string> small;
-    if (k != Can::Has && !(q && q->passed)) small.push_back(risk < 60 ? "Hardly anything can go wrong in the trials." : risk < 1000 / 3 ? say("Fails in its trials 1 time in %d.", std::max(3, (1000 + risk / 2) / risk)) : "It is as likely to fail in its trials as not.");
-    if (k != Can::Has && !P.shop.empty() && P.takes >= 4) small.push_back("From the prototype on it takes room and tools from the " + std::string(P.shop == "guns" ? "gun factories" : P.shop == "tanks" ? "tank factories" : P.shop == "planes" ? "aircraft factories" : P.shop == "ships" ? "shipyards" : P.shop == "ammo" ? "shell factories" : P.shop == "trucks" ? "lorry factories" : "civilian factories") + ".");
+    if (k != Can::Has && !(q && q->passed)) small.push_back(risky(r, c, i, q ? q->pace : Pace::Steady));
+    if (const std::string pays = costs(r, c, i, booksOf(g)); k != Can::Has && !pays.empty() && !(q && !q->teams)) small.push_back(pays);
     int by = -1;
     if (!q && k != Can::Has) if (const int h = r.helped(c, i, by); h > 0) {
         const std::string who = the(D.countries[size_t(by)].name);
@@ -424,10 +492,20 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
         if (h->faults && r.today() - h->day < kMends) small.push_back(faulty(P, h->faults * (kMends - (r.today() - h->day)) / kMends) + " The faults will be mended by " + month(h->day + kMends) + ".");
         else if (r.today() - h->day < kReach) small.push_back("The troops have " + std::string(r.today() - h->day < kReach / 3 ? "seen little of it yet" : "part of it") + ". Everybody has it by " + month(h->day + kReach) + ".");
     }
-    if (own && k != Can::Has && own->confidence == "medium" && !own->source.empty() && y < foot - 40 * s) small.push_back("In history: begun in " + month(own->begun) + ", ready in " + month(own->ready) + ".");
-    std::string words;
-    for (auto& t : small) words += (words.empty() ? "" : " ") + t;
-    for (auto& t : p.lines(words, 12, e - b.x0)) if (y < foot + 4 * s) p.sign(b.x0, y, t, 12, kFaint), y += 14.5f * s;
+    std::string abroad;                                         // who else has it, as far as we have heard
+    int many = 0;
+    for (auto& h : r.heard()) if (h.programme == i && D.of(h.country, i) && ++many < 4) abroad += (abroad.empty() ? "Known abroad: the " : ", the ") + people(D.countries[size_t(h.country)].name) + " " + D.of(h.country, i)->title;
+    if (!abroad.empty()) small.push_back(abroad + ".");
+    if (own && k != Can::Has && own->confidence == "medium" && !own->source.empty() && y < foot - 40 * s) small.push_back(say("In history: begun in %d, ready in %d.", calendar::dateOf(own->begun).year, calendar::dateOf(own->ready).year));
+    // What the ministries' own work loses by it: the two that lose most of those that are soon to come.
+    if (!(q && q->teams) && k != Can::Has && k != Can::Needs) {
+        std::vector<std::pair<int, int>> slow;                  // days, programme
+        for (auto& o : r.runs(c)) if (o.programme != i) if (const int d = r.later(c, o.programme, 1); d >= 7 && r.span(c, o.programme).first < r.today() + 1100) slow.push_back({d, o.programme});
+        std::stable_sort(slow.begin(), slow.end(), [](auto& a_, auto& b_) { return a_.first > b_.first; });
+        if (!slow.empty()) small.push_back("With one team more taken from the ministries " + the(r.title(c, slow[0].second)) + " comes " + time(slow[0].first) + " later" + (slow.size() > 1 ? ", " + r.title(c, slow[1].second) + " " + time(slow[1].first) : "") + ".");
+    }
+    y += 2 * s;
+    for (auto& t : small) for (auto& u : p.lines(t, 13, e - b.x0)) if (y < foot + 4 * s) p.sign(b.x0, y, u, 13, kFaint), y += 16 * s;
 
     // What it needs and what comes after it: a click goes there.
     float fy = b.y1 - 66 * s;
@@ -458,18 +536,19 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     auto line = [&](const std::string& t, uint32_t ink, float up = 0) { p.sign(b.x0, ly - up, fits(p, t, 13, lw), 13, ink); };
     if (k == Can::Has) line("We have it since " + month(r.has(c, i)->day) + ".", kWell);
     else if (k == Can::Asks || (q && q->teams)) {
-        line("Ready " + span(r.span(c, i)) + ".", kBlue);
+        line("Ready " + span(r.span(c, i)) + ".", kBlue, 14 * s);
+        if (q) labPace(p, g, {b.x0, b.y1 - 23 * s, b.x0 + std::min(lw, 300 * s), b.y1 - 3 * s}, *q);
         button(p, go, q->plan ? "Take the team away" : "Stop it", 0, false, [this, &g, i] { g.war->develop([&](Research& n) { while (n.run(n.led, i) && n.run(n.led, i)->teams) if (!n.team(i, -1)) break; }), sound::play(sound::Cue::Slide), g.report("research stopped"); }, kRed, "lab:stop:" + P.id);
     } else if (q) {
-        line("The ministries are at it: ready " + span(r.span(c, i)) + ".", kInk, 14 * s);
-        line("With a team of yours: " + span(r.span(c, i, 1)) + ".", kBlue, -1 * s);
+        line("The ministries are at it: ready " + brief(r.span(c, i)), kInk, 14 * s);
+        line("With a team of yours: " + brief(r.span(c, i, 1)), kBlue, -1 * s);
         if (r.busy(c) < r.teams(c)) ticket(p, go, "Send a team", s, [this, &g, i] { labBegin(g, i); }, "lab:begin:" + P.id); else p.sign(go.x1, ly, "All teams are at work", 12.5f, kFaint, Right);
     } else if (k == Can::Needs) line("First: " + lower(D.programmes[size_t(r.lacking(c, i))].name) + ".", kFaint);
     else {
         const int planned = r.planned(c, i);
-        if (planned >= 0) line("The ministries begin it in " + month(planned) + ": ready " + span(r.planSpan(c, i)) + ".", kInk, 14 * s);
-        else if (P.ripe > r.today()) line("Before its time: much of what it is made of has to be invented first.", kInk, 14 * s);
-        line("Begun today: ready " + span(r.span(c, i)) + ".", kBlue, planned >= 0 || P.ripe > r.today() ? -1 * s : 0);
+        if (planned >= 0) line("The ministries: from " + month(planned) + ", ready " + brief(r.planSpan(c, i)), kInk, 14 * s);
+        else if (r.early(c, i, r.today()) > 180) line("Before its time: much of what it is made of has to be found first.", kInk, 14 * s);
+        line("Begun today: ready " + (planned >= 0 ? brief(r.span(c, i)) : span(r.span(c, i))), kBlue, planned >= 0 || r.early(c, i, r.today()) > 180 ? -1 * s : 0);
         if (k == Can::Begin) ticket(p, go, "Begin", s, [this, &g, i] { labBegin(g, i); }, "lab:begin:" + P.id); else p.sign(go.x1, ly, "All teams are at work", 12.5f, kFaint, Right);
     }
 }
@@ -517,7 +596,7 @@ void Ui::labDoctrine(Paint& p, app::Game& g, Rect b) {
         const Rect go{e - 160 * s, k.y0 + 10 * s, e - 12 * s, k.y0 + 36 * s};
         if (on) {
             const int part = r.learnt(c, arm);
-            p.sign(go.x1, k.y0 + 22 * s, part >= 1000 ? "The army can do it" : say("Learnt to %d parts in ten", part / 100), 12.5f, part >= 1000 ? kWell : kBlue, Right);
+            p.sign(go.x1, k.y0 + 22 * s, part >= 1000 ? "The army can do it" : part < 30 ? std::string("Just begun") : say("%d %% learnt", part / 10), 12.5f, part >= 1000 ? kWell : kBlue, Right);
             if (part < 1000) p.sign(go.x1, k.y0 + 37 * s, time(r.learnDays(c, arm)) + " to go", 12, kFaint, Right);
         } else button(p, go, "Learn this", 0, false, [this, &g, i] { g.war->develop([&](Research& n) { n.take(i); }), sound::play(sound::Cue::Stamp), g.report("doctrine: " + g.war->lab.data->ways[size_t(i)].name); }, kRed, "lab:way:" + w.id), p.sign(go.x1, k.y0 + 51 * s, "about " + time(w.days) + " in peace", 11.5f, kFaint, Right);
         y += each;
@@ -530,7 +609,7 @@ void Ui::labDoctrine(Paint& p, app::Game& g, Rect b) {
         const Rect q{x + 78 * s + float(j) * 86 * s, fy - 17 * s, x + 78 * s + float(j) * 86 * s + 80 * s, fy + 7 * s};
         button(p, q, drills[j], 0, now.drill == j, [this, &g, arm, j] { g.war->develop([&](Research& n) { n.drill(arm, j); }), sound::play(sound::Cue::Pencil), g.report(say("exercises: %d", j)); }, kInk, say("lab:drill:%d", j));
     }
-    p.sign(e, fy, fits(p, now.learnt < 1000000 ? "Between two ways an army is worse at both. War teaches faster, and losses fastest." : "Many exercises cost petrol and shells while something new is learnt.", 12, e - x - 350 * s), 12, kFaint, Right);
+    p.sign(e, fy, fits(p, now.learnt < 1000000 ? "Between two ways it is worse at both. War teaches faster." : "They cost petrol and shells while something new is learnt.", 12, e - x - 350 * s), 12, kFaint, Right);
 }
 
 // ---- What the others have -------------------------------------------------------------------------------------------
@@ -542,12 +621,13 @@ void Ui::labAbroad(Paint& p, app::Game& g, Rect b) {
     std::vector<int> who;
     for (int o = 0; o < int(D.countries.size()); ++o) if (o != c && D.countries[size_t(o)].teams.size() && !(D.countries[size_t(o)].teams.back().second < 2)) who.push_back(o);
     const float cw = (b.x1 - b.x0 + 14 * s) / float(who.size());
+    const int ourGun = best(r, c, Research::Pierces, -1, -1), ourTank = best(r, c, Research::Front, Tanks, -1), fast = best(r, c, Research::Speed, Aircraft, -1), ourSpeed = fast < 0 ? 0 : r.facts(c, fast).speed;
     for (size_t n = 0; n < who.size(); ++n) {
         const int o = who[n];
         const float x = b.x0 + cw * float(n), e = x + cw - 14 * s;
         const bool friendly = r.friends(c, o);
         if (n) p.t.box(x - 7 * s, b.y0, x - 7 * s + l, b.y1 - 22 * s, alpha(kRule, 0.9f));
-        if (Paint::known(D.countries[size_t(o)].name)) p.emblem(x + 9 * s, b.y0 + 11 * s, 9 * s, D.countries[size_t(o)].name);
+        p.emblem(x + 9 * s, b.y0 + 11 * s, 9 * s, D.countries[size_t(o)].name);
         p.sign(x + 23 * s, b.y0 + 16 * s, fits(p, D.countries[size_t(o)].name, 14, e - x - 24 * s), 14, friendly ? kBlue : r.foes(c, o) ? kRed : kInk);
         // The newest first: what one has heard, and what is being tried out.
         std::vector<std::pair<int, int>> known;                 // day we heard, programme
@@ -564,15 +644,16 @@ void Ui::labAbroad(Paint& p, app::Game& g, Rect b) {
             if (y + 28 * s > b.y1 - 26 * s) break;
             const Facts& f = r.facts(o, i);
             std::string t;
-            if (f.front) t = say("%d mm in front", f.front);
-            if (f.pierce[1]) t += (t.empty() ? "" : ", ") + say("pierces %d mm", f.pierce[1]);
-            if (f.speed) t = say("%d km/h", f.speed) + (f.bombs ? say(", %.1f t", f.bombs / 1000.0) : "");
+            bool beats = false;
+            if (f.front) { const int m = ourGun < 0 ? 0 : Research::metres(r.facts(c, ourGun).pierce, f.front); t = say("%d mm: our gun ", f.front) + (m ? at(m) : "fails"), beats = m < 300; }
+            else if (f.pierce[1]) { const int m = ourTank < 0 ? 2000 : Research::metres(f.pierce, r.facts(c, ourTank).front); t = m ? "pierces ours " + at(m) : say("pierces %d mm", f.pierce[1]), beats = m >= 1000; }
+            if (f.speed) t = say("%d km/h", f.speed) + (f.bombs ? say(", %.1f t", f.bombs / 1000.0) : ourSpeed ? say("; ours %d", ourSpeed) : ""), beats = f.speed > ourSpeed;
             if (f.sees) t = say("sees %d km", f.sees);
             if (f.close) t = say("%d mm from %d m", f.close, f.from);
             if (t.empty()) t = lower(D.programmes[size_t(i)].name);
             const Rect at{x - 3 * s, y - 11 * s, e, y + 17 * s};
             if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.08f)), hint_ = D.programmes[size_t(i)].name;
-            p.sign(x, y, fits(p, r.title(o, i), 13, e - x), 13), p.sign(x, y + 12.5f * s, fits(p, t, 11, e - x), 11, kFaint);
+            p.sign(x, y, fits(p, r.title(o, i), 13, e - x), 13), p.sign(x, y + 12.5f * s, fits(p, t, 11, e - x), 11, beats && !friendly ? kRed : kFaint);
             hots_.push_back({at, [this, f_ = int(D.programmes[size_t(i)].field), i] { lab_.tab = 1 + f_, lab_.chosen = i, sound::play(sound::Cue::Paper); }, {}, "lab:theirs:" + D.programmes[size_t(i)].id});
             y += 30 * s;
         }

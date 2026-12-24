@@ -21,14 +21,15 @@ int64_t Research::need(int c, int p, int day, bool plan) const {
     const Programme& P = data->programmes[size_t(p)];
     const Row* r = data->of(c, p);
     int64_t days = r ? r->ready - r->begun : P.days;
-    const int ripe = r ? std::min(P.ripe, r->begun) : P.ripe;
-    if (!plan && day < ripe) days += (ripe - day) * 6 / 10;
+    if (!plan) days += early(c, p, day) * 6 / 10;               // the engine, the gun and those who know how have to be found first
     int64_t n = days * kDay;
     if (luck) n = std::max<int64_t>(20 * kDay, (n - again(n) * P.risk / 1000) * (940 + int64_t(roll(c, p, 1)) * 121 / 1000) / 1000);
     return n;
 }
 // What trials that fail cost: a quarter of all that was done, and never more than five months.
 int64_t Research::again(int64_t need) { return std::min(need * kAgain / 1000, 150 * kDay); }
+
+int Research::early(int c, int p, int day) const { const Row* r = data->of(c, p); return std::max(0, (r ? r->begun : data->programmes[size_t(p)].ripe) - day); }
 
 // ---- The beginning ---------------------------------------------------------------------------------------------
 void Research::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
@@ -253,7 +254,7 @@ int Research::helped(int c, int p, int& by) const {
     for (int o = 0; o < int(desks_.size()); ++o) if (o != c) if (const Have* h = has(o, p)) {
         const int age = day_ - h->day;
         const bool meets = size_t(c) < world_.of.size() && (world_.of[size_t(c)].meets >> o & 1);
-        const int v = friends(c, o) ? 500 : foes(c, o) ? (meets && age >= 60 ? 200 : 0) : age >= 900 ? 300 : 0;       // a friend shares it; the enemy's lies in a field; what is years old can be bought, or read of. Ours
+        const int v = friends(c, o) ? 500 : secret(p) ? 0 : foes(c, o) ? (meets && age >= 60 ? 200 : 0) : age >= 900 ? 300 : 0;       // a friend shares it; the enemy's lies in a field; what is years old can be bought, or read of. Ours
         if (v > best) best = v, by = o;
     }
     return best;
@@ -262,7 +263,7 @@ void Research::listen(const World&) {
     if (led < 0) return;
     const bool first = heard_.empty();
     for (int o = 0; o < int(desks_.size()); ++o) if (o != led) for (auto& h : at(o).have) {
-        if (knows(o, h.programme)) continue;
+        if (knows(o, h.programme) || (secret(h.programme) && !friends(led, o))) continue;
         const bool meets = size_t(led) < world_.of.size() && (world_.of[size_t(led)].meets >> o & 1);
         const int wait = friends(led, o) ? 10 : meets ? 45 + int(roll(o, h.programme, 3)) * 45 / 1000 : 240 + int(roll(o, h.programme, 4)) * 240 / 1000;
         if (day_ - h.day < wait) continue;
@@ -298,13 +299,13 @@ std::vector<Proposal> Research::proposals() const {
     std::vector<Proposal> out;
     if (led < 0) return out;
     const int c = led;
-    auto open = [&](int p) { const Can k = can(c, p); return k == Can::Begin || k == Can::Teams; };
+    auto open = [&](int p) { const Can k = can(c, p); const Run* r = run(c, p); return k == Can::Begin || k == Can::Teams || (r && !r->teams && span(c, p).last > day_ + 200); };       // also one the ministries are at: a team brings it sooner
     auto taken = [&](int p) { return std::any_of(out.begin(), out.end(), [&](auto& q) { return q.programme == p; }); };
     // The one that does it soonest.
     auto pick = [&](Key k, int least, std::initializer_list<int> fields) {
         int best = -1, soon = 1 << 30;
-        for (int p = 0; p < int(data->programmes.size()); ++p) if (open(p) && !taken(p) && std::find(fields.begin(), fields.end(), int(data->programmes[size_t(p)].field)) != fields.end() && does(facts(c, p), k) >= least)
-            if (const Span s = span(c, p); s.last < soon) soon = s.last, best = p;
+        for (int p = 0; p < int(data->programmes.size()); ++p) if (open(p) && !taken(p) && std::find(fields.begin(), fields.end(), int(data->programmes[size_t(p)].field)) != fields.end() && does(facts(c, p), k) >= least && (k != Speed || facts(c, p).bombs == 0) && data->programmes[size_t(p)].id != "attack")
+            if (const Span s = span(c, p, run(c, p) ? 1 : 0); s.last < soon) soon = s.last, best = p;
         return best;
     };
     auto among = [&](std::initializer_list<const char*> ids) { for (const char* id : ids) if (const int p = data->programme(id); p >= 0 && open(p) && !taken(p)) return p; return -1; };
@@ -422,6 +423,12 @@ int Research::takes(int c, std::string_view shop) const {
     for (auto& r : at(c).runs) if (const Programme& p = data->programmes[size_t(r.programme)]; p.shop == shop && stage(r) >= 1) n += p.takes * (r.teams + r.plan);
     for (auto& r : data->rows) if (r.country == c && data->programmes[size_t(r.programme)].shop == shop && day_ >= r.begun + (r.ready - r.begun) * kStage[0] / 1000 && day_ < r.ready) n -= data->programmes[size_t(r.programme)].takes;
     return n;
+}
+int Research::later(int c, int p, int more) const {
+    const Run* r = run(c, p);
+    if (!r || r->teams || !r->plan) return 0;
+    const int64_t left = std::max<int64_t>(0, r->need - r->work);
+    return int(left / std::max(1, slower(c, more)) - left / std::max(1, slower(c)));
 }
 int Research::due(int c, int p) const {
     if (const Have* h = has(c, p)) return h->day;

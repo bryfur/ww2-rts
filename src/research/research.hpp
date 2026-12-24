@@ -130,6 +130,7 @@ public:
     int busy(int c) const { int n = 0; for (auto& r : at(c).runs) n += r.teams; return n; }
     Can can(int c, int p) const;
     int lacking(int c, int p) const;            // the first programme it needs and has not; -1
+    int early(int c, int p, int day) const;     // days before its time
     int planned(int c, int p) const;            // the day on which the ministries mean to begin it; -1
     Span span(int c, int p, int more = 0) const;       // when it will be ready: of one that runs, or if it is begun today; more: teams on top of those it has
     Span planSpan(int c, int p) const;          // of one the ministries will begin later
@@ -150,7 +151,9 @@ public:
     static int does(const Facts& f, Key k) { return k == Pierces ? f.pierce[1] : k == Front ? f.front : k == Speed ? f.speed : k == Reach ? f.reach : f.bombs; }
     bool friends(int a, int b) const;
     bool foes(int a, int b) const { return size_t(a) < world_.of.size() && (world_.of[size_t(a)].foes >> b & 1); }
-    bool rumour(int o, int p) const { const Run* r = run(o, p); return r && stage(*r) >= 2 && roll(o, p, 7) < 600; }
+    bool rumour(int o, int p) const { const Run* r = run(o, p); return r && stage(*r) >= 2 && !secret(p) && roll(o, p, 7) < 600; }
+    bool secret(int p) const { for (auto& g : data->programmes[size_t(p)].gives) if (g.what == Read) return true; return false; }       // whoever reads a cipher tells nobody but his friends
+    int later(int c, int p, int more) const;    // days by which one of the ministries' programmes comes later if so many more teams are taken from them
     int edge(int c, Measure m) const { return size_t(c * kMeasures + m) < edge_.size() ? edge_[size_t(c * kMeasures + m)] : 1000; }
     int takes(int c, std::string_view shop) const;               // thousandths of that floor beyond what history's programmes took on this day
     int due(int c, int p) const;                // the day on which it was ready, or will be if nothing goes wrong; 1 << 20: nobody is at it. Not to be shown: span() is what the staff knows

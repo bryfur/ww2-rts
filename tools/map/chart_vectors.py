@@ -418,7 +418,8 @@ def look(a, hilda):
     area = area[tuple(nd.distance_transform_edt(area == 0, return_distances=False, return_indices=True))]
     of = lambda *who: np.isin(area, [i for i, u in enumerate(unit) if u.startswith(who)])
     soviet, india = of("RUS", "KAZ", "UZB", "TKM", "KGZ", "TJK") & ~of("RUS-2605"), of("IND", "PAK", "BGD", "LKA", "NPL")
-    wave = (B.smooth(lon * 111000, lat * 111000, 130000, 5) - 0.5) * 2.4               # degrees: no straight line where one tint ends
+    # Degrees, to and fro: long waves, short ones, and each square by itself, so that one tint goes over into the other in patches and no line is seen from above.
+    wave = (B.smooth(lon * 111000, lat * 111000, 130000, 5) - 0.5) * 2.0 + (B.smooth(lon * 111000, lat * 111000, 21000, 6) - 0.5) * 1.8 + (np.random.default_rng(7).random((n, n)) - 0.5) * 2.6
     manchuria = of("CHN-1813", "CHN-1828", "CHN-1839", "MNG")
     dry = of("AFG", "PAK", "IRN", "UZB", "TKM", "TJK", "KGZ", "CHN-1756", "CHN-1150", "CHN-1803", "CHN-1838") | (of("IND") & (lon + wave < 86) & ~((lon < 77.3) & (lat < 13)) & (lat + wave < 31.5)) | (of("CHN") & (lat + wave > 33.4) & ~manchuria) \
         | (np.hypot((lon - 95.2) / 1.1, (lat - 21) / 1.8) + wave / 6 < 1)                # with Burma's dry zone round Mandalay

@@ -101,9 +101,10 @@ static float smooth(double x, double y, uint32_t s) {                   // 0..1,
 // town: distance to the nearest town over its size in 1939, times 64; core: 1 near the middle of a place;
 // keep: 1 where the woods of today stay;
 // cleared: how surely loose trees on farmland are later growth, per cent; built: built-up share in 1975, per cent; peat: 1 on peat, 2 on peat drained since the war; back: what to put where houses go.
-static struct { float young = 0.62f; int old = 4; } houses;
+static struct { float young = 0.62f; int old = 4; bool all = false; } houses;
 // For a land where the villages have grown much since: the lower `young`, the fewer of the houses outside towns and villages stay; those stay where more than `old` per cent was built up in 1975.
-void scattered(float young, int old) { houses.young = young, houses.old = old; }
+// And what is built up closely far from any town of then is new.
+void scattered(float young, int old) { houses.young = young, houses.old = old, houses.all = true; }
 
 void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_t* then, const uint8_t* now, const uint8_t* town, const uint8_t* core,
              const uint8_t* built, const uint8_t* peat, const uint8_t* back, const uint8_t* cleared, const uint8_t* keep, int64_t* tally) {
@@ -132,7 +133,7 @@ void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uin
             const size_t e = size_t(std::clamp(int(float(y) / q + (n4 - 0.5f) * 2.4f), 0, m - 1)) * m + size_t(std::clamp(int(float(x) / q + (n3 - 0.5f) * 1.6f + (n1 - 0.5f) * 1.6f), 0, m - 1));
             const float t = float(town[k]) / 64 + 0.22f * (n4 - 0.5f);
             const uint8_t was = v;
-            const bool suburb = t > 0.95f && t < 3.7f && wide[e] > 0.16f && !core[e] && float(built[e]) < 30 + 90 * (t - 0.95f);
+            const bool suburb = t > 0.95f && (t < 3.7f || (houses.all && wide[e] > 0.24f)) && wide[e] > 0.16f && !core[e] && float(built[e]) < 30 + 90 * (t - 0.95f);
             if (v == Built) {
                 bool stays = !suburb;
                 if (!suburb && !core[e] && t > 1.05f && built[e] < houses.old && n3 > houses.young) stays = false;       // some of the scattered houses are new
@@ -180,7 +181,7 @@ void past(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_
         uint8_t& v = c[size_t(y) * n + x];
         const size_t near = size_t(y / q) * m + x / q;
         if (v == Built && wide[near] > 0.62f) { v = Water; continue; }
-        if (v == Bare && flat[near] == Crop && steep[near] < 4 && sites[near] < 0.22f && wide[near] < 0.12f) v = Crop;
+        if (v == Bare && flat[near] == Crop && sites[near] < 0.5f && wide[near] < 0.12f && steep[near] < 14) v = steep[near] < 6 ? uint8_t(Crop) : hills[near];
         if (v != Tree && v != Crop && v != Grass && v != Shrub) continue;
         const double px = x0 + (x + 0.5) * r, py = y0 + (y + 0.5) * r;
         const float a = smooth(px / 5200, py / 5200, 81), b = smooth(px / 1300, py / 1300, 82), d = smooth(px / 330, py / 330, 83), e = smooth(px / 90, py / 90, 84);

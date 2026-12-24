@@ -1003,6 +1003,8 @@ void World::turnRivers(const Entry* e, Leaf& o) const {
             if (f >= reach) continue;
             uint8_t& p = o.pair[at];
             if (c.dry) {
+                const size_t h = size_t(std::clamp((j - 1) * kCells / n + 1, 0, kHeightN - 1)) * kHeightN + size_t(std::clamp((i - 1) * kCells / n + 1, 0, kHeightN - 1));
+                if (o.height[h] <= kSea + 1) continue;                                 // the sea before its mouth stays
                 if ((p & 15) == Water || p >> 4 == Water) p = uint8_t(((p & 15) == Water ? int(Bare) : p & 15) | ((p >> 4) == Water ? int(Bare) : p >> 4) << 4);
                 continue;
             }

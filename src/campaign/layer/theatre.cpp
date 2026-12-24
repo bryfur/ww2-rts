@@ -11,6 +11,7 @@
 #include "campaign/chancellery.hpp"
 #include "ui/ui.hpp"
 #include "campaign/war.hpp"
+#include "map/weather.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <future>
@@ -234,7 +235,7 @@ const battlefield::Far* Theatre::further(Game& g, bool wait) {
             std::string error;
             w.chart = 1;
             battlefield::Far f;
-            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe;
+            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
             if (!f.ground) fprintf(stderr, "Asia's squares: %s\n", error.c_str());
             return f;
         });

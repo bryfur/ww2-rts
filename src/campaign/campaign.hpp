@@ -150,6 +150,8 @@ struct Skies {                                                  // of one day. A
     std::vector<int16_t> great;                                 // [what][square of 256 km], as map::Weather::Whole has them; empty: there is no table of days
     std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
     std::vector<uint8_t> light;                                 // [square of 256 km]: quarters of an hour of daylight
+    std::vector<int16_t> farGreat;                              // the same three of the further chart; empty: it sleeps, or nobody knows its weather
+    std::vector<uint8_t> farLow, farLight;
     std::vector<const Season::Kit*> kits;                       // [nation]: what it wears that day
 };
 
@@ -1400,6 +1402,7 @@ public:
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || nations[land].opens.has(guest); }
     // ---- The weather: sky.cpp. What is asked here changes nothing.
     std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
+    std::shared_ptr<const map::Weather> farSky;                 // the same of the further chart, once it is awake; null: there it is always a fine day
     std::shared_ptr<const map::Weather> sky;                    // of this war, for the map, the battles and the sea as well; null: there is no table of days, and the seasons are as usual
     int32_t skyReal = 14;                                       // days from the start that are as they were; from then on the seed draws them. Saved
     static inline int32_t skyShift = 0;                            // days: for pictures and scripts alone, the sky of another day over the war of today

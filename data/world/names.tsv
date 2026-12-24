@@ -1,0 +1,557 @@
+# What the towns of the world were called on 1 January 1936 and 1 September 1939 in the English of the day, where that is not the name in Natural Earth's populated places (10 m, public domain). Towns that are not here keep its name.
+# modern, country, ne_id, lon, lat   as in its fields NAME, ADM0_A3, NE_ID
+# name_1936   "-": no town yet (a village, or nothing): leave it out. A second form in brackets was as common; write only the first where room is short
+# name_1939   only where it was another by then
+# native      in the language and writing of the land, or of those who lived there under a foreign name (Keijo was Seoul to Koreans)
+# Korean and Formosan towns have the Japanese names that the maps of the time wrote; Chinese ones the spelling of the Chinese Post Office
+modern	country	ne_id	lon	lat	name_1936	name_1939	native	source	confidence	note
+Kondoz	AFG	1159144627	68.87	36.73	Kunduz			memory	medium	
+Huambo	AGO	1159151131	15.76	-12.75	Nova Lisboa			memory	medium	
+Kuito	AGO	1159149003	16.94	-12.38	Silva Porto			memory	medium	
+Lubango	AGO	1159150333	13.49	-14.91	Sá da Bandeira			memory	medium	
+Luena	AGO	1159149009	19.90	-11.79	Vila Luso			memory	medium	
+Menongue	AGO	1159151129	17.70	-14.67	Serpa Pinto			memory	medium	
+Saurimo	AGO	1159144689	20.39	-9.66	Henrique de Carvalho			memory	medium	
+Al Ayn	ARE	1159134285	55.74	24.23	Buraimi		البريمي	memory	medium	
+Gold Coast	AUS	1159150413	153.45	-28.08	-			memory	medium	
+Bujumbura	BDI	1159150427	29.36	-3.38	Usumbura			memory	medium	
+Chattogram	BGD	1159151473	91.80	22.33	Chittagong		চট্টগ্রাম	memory	medium	
+Dhaka	BGD	1159151467	90.41	23.73	Dacca		ঢাকা	memory	medium	
+Belmopan	BLZ	1159151109	-88.77	17.25	-			memory	medium	
+Brasília	BRA	1159151443	-47.92	-15.78	-			memory	medium	
+Palmas	BRA	1159148771	-48.29	-10.24	-			memory	medium	
+Recife	BRA	1159151461	-34.92	-8.07	Recife (Pernambuco)			memory	medium	
+Salvador	BRA	1159151453	-38.48	-12.97	Bahia (São Salvador)			memory	medium	
+Bandar Seri Begawan	BRN	1159151083	114.93	4.88	Brunei Town			memory	medium	
+Gaborone	BWA	1159151153	25.91	-24.65	Gaberones			memory	medium	
+Iqaluit	CAN	1159150241	-68.50	63.75	-			memory	medium	
+Thunder Bay	CAN	1159151063	-89.27	48.45	Port Arthur and Fort William			memory	medium	
+Altay	CHN	1159149881	88.12	47.87	Sharasume		承化	memory	medium	
+Ankang	CHN	1159149889	109.02	32.68	Hingan		安康	memory	medium	
+Anqing	CHN	1159146899	117.05	30.50	Anking		安慶	memory	medium	
+Baicheng	CHN	1159147121	122.82	45.62	Paicheng		白城子	memory	medium	
+Baoding	CHN	1159140855	115.48	38.87	Paoting		保定	memory	medium	
+Baoji	CHN	1159146983	107.15	34.38	Paoki		寶雞	memory	medium	
+Baoshan	CHN	1159149903	99.15	25.12	Paoshan		保山	memory	medium	
+Baotou	CHN	1159151395	109.82	40.65	Paotow		包頭	memory	medium	
+Bei'an	CHN	1159149953	126.48	48.24	Peian		北安	memory	medium	
+Beihai	CHN	1159139651	109.10	21.48	Pakhoi		北海	memory	medium	
+Beijing	CHN	1159151595	116.39	39.93	Peiping		北平	memory	medium	Peking again under the Japanese from October 1937; the world went on saying Peking
+Bengbu	CHN	1159146897	117.33	32.95	Pengpu		蚌埠	memory	medium	
+Benxi	CHN	1159147077	123.75	41.33	Penhsihu		本溪湖	memory	medium	
+Bose	CHN	1159149783	106.61	23.90	Poseh		百色	memory	medium	
+Cangzhou	CHN	1159140851	116.87	38.32	Tsangchow		滄州	memory	medium	
+Changchun	CHN	1159151393	125.34	43.87	Hsinking		新京	memory	medium	Changchun until 1932, capital of Manchukuo
+Changde	CHN	1159147011	111.68	29.03	Changteh		常德	memory	medium	
+Changzhi	CHN	1159140757	113.11	36.18	Luan		長治	memory	medium	
+Changzhou	CHN	1159147099	119.97	31.78	Changchow		常州	memory	medium	
+Chaozhou	CHN	1159129799	116.63	23.68	Chaochow		潮州	memory	medium	
+Chengde	CHN	1159140847	117.93	40.96	Jehol		承德	memory	medium	
+Chengdu	CHN	1159151533	104.07	30.67	Chengtu		成都	memory	medium	
+Chenzhou	CHN	1159140797	113.03	25.80	Chenhsien		郴縣	memory	medium	
+Chifeng	CHN	1159149943	118.95	42.27	Chihfeng		赤峰	memory	medium	
+Chongqing	CHN	1159151327	106.59	29.57	Chungking		重慶	memory	medium	
+Chuxiong	CHN	1159130175	101.55	25.04	Tsuyung		楚雄	memory	medium	
+Dalian	CHN	1159149913	121.63	38.92	Dairen		大連	memory	medium	
+Dandong	CHN	1159147067	124.39	40.15	Antung		安東	memory	medium	
+Daqing	CHN	1159149955	125.00	46.58	-			memory	medium	
+Datong	CHN	1159146991	113.30	40.08	Tatung		大同	memory	medium	
+Dezhou	CHN	1159140961	116.30	37.45	Tehchow		德州	memory	medium	
+Dongguan	CHN	1159151333	113.74	23.05	Tungkun		東莞	memory	medium	
+Dunhuang	CHN	1159149773	94.66	40.14	Tunhwang		敦煌	memory	medium	
+Foshan	CHN	1159146901	113.12	23.03	Fatshan		佛山	memory	medium	
+Fuxin	CHN	1159147075	121.66	42.01	Fusin		阜新	memory	medium	
+Fuyang	CHN	1159139725	115.82	32.90	Fowyang		阜陽	memory	medium	
+Fuzhou	CHN	1159151329	119.30	26.08	Foochow		福州	memory	medium	
+Ganzhou	CHN	1159147095	114.95	25.92	Kanhsien		贛縣	memory	medium	
+Gejiu	CHN	1159149905	103.15	23.38	Kokiu		箇舊	memory	medium	
+Golmud	CHN	1159149779	94.88	36.42	-			memory	medium	
+Guangyuan	CHN	1159147023	105.87	32.43	Kwangyuan		廣元	memory	medium	
+Guangzhou	CHN	1159151331	113.32	23.15	Canton		廣州	memory	medium	
+Guilin	CHN	1159150821	110.28	25.28	Kweilin		桂林	memory	medium	
+Guiyang	CHN	1159151325	106.72	26.58	Kweiyang		貴陽	memory	medium	
+Haikou	CHN	1159146977	110.32	20.05	Hoihow		海口	memory	medium	
+Handan	CHN	1159149909	114.48	36.58	Hantan		邯鄲	memory	medium	
+Hangzhou	CHN	1159151387	120.17	30.25	Hangchow		杭州	memory	medium	
+Hefei	CHN	1159149793	117.28	31.85	Hofei		合肥	memory	medium	
+Hegang	CHN	1159147149	130.37	47.40	Haolikang		鶴立崗	memory	medium	
+Heze	CHN	1159147087	115.45	35.23	Tsaochow		曹州	memory	medium	
+Hohhot	CHN	1159149941	111.66	40.82	Kweisui	Houhou	歸綏; 厚和	memory	medium	
+Hotan	CHN	1159150883	79.93	37.10	Khotan		和闐	memory	medium	
+Huaibei	CHN	1159146889	116.75	33.95	-			memory	medium	
+Huainan	CHN	1159150823	116.98	32.63	Tienkiaan		田家庵	memory	medium	
+Huaiyin	CHN	1159149921	119.03	33.58	Tsingkiangpu		清江浦	memory	medium	
+Huangshi	CHN	1159147003	115.10	30.22	Hwangshihkang		黃石港	memory	medium	
+Huizhou	CHN	1159129795	114.40	23.08	Waichow		惠州	memory	medium	
+Huzhou	CHN	1159147109	120.10	30.87	Huchow		湖州	memory	medium	
+Jiamusi	CHN	1159149949	130.35	46.83	Kiamusze		佳木斯	memory	medium	
+Jian	CHN	1159140977	115.00	27.13	Kian		吉安	memory	medium	
+Jiangmen	CHN	1159139757	113.08	22.58	Kongmoon		江門	memory	medium	
+Jiaozuo	CHN	1159147049	113.22	35.25	Tsiaotso		焦作	memory	medium	
+Jiaxing	CHN	1159147105	120.75	30.77	Kashing		嘉興	memory	medium	
+Jiayuguan	CHN	1159150817	98.30	39.82	Kiayukwan		嘉峪關	memory	medium	
+Jilin	CHN	1159149151	126.55	43.85	Kirin		吉林	memory	medium	
+Jinan	CHN	1159151379	116.99	36.68	Tsinan		濟南	memory	medium	
+Jingdezhen	CHN	1159140985	117.18	29.27	Kingtehchen		景德鎮	memory	medium	
+Jingzhou	CHN	1159130147	112.23	30.32	Shasi		沙市	memory	medium	
+Jinhua	CHN	1159147113	119.65	29.12	Kinhwa		金華	memory	medium	
+Jining	CHN	1159147081	116.55	35.40	Tsining		濟寧	memory	medium	
+Jining	CHN	1159147133	113.08	41.03	Pingtichuan		平地泉	memory	medium	
+Jinzhou	CHN	1159147073	121.10	41.12	Chinchow		錦州	memory	medium	
+Jiujiang	CHN	1159147097	115.98	29.73	Kiukiang		九江	memory	medium	
+Jixi	CHN	1159149957	130.97	45.30	Chining		雞寧	memory	medium	
+Karamay	CHN	1159146971	84.86	45.59	-			memory	medium	
+Kuqa	CHN	1159146965	82.94	41.73	Kucha		庫車	memory	medium	
+Lanzhou	CHN	1159151321	103.79	36.06	Lanchow		蘭州	memory	medium	
+Leshan	CHN	1159147015	103.73	29.57	Kiating		嘉定	memory	medium	
+Lianyungang	CHN	1159140999	119.17	34.60	Haichow		海州	memory	medium	
+Linxia	CHN	1159129781	103.20	35.60	Hochow		河州	memory	medium	
+Linyi	CHN	1159149919	118.33	35.08	Lini		臨沂	memory	medium	
+Liupanshui	CHN	1159149787	104.83	26.60	-			memory	medium	
+Liuzhou	CHN	1159146879	109.25	24.28	Liuchow		柳州	memory	medium	
+Longyan	CHN	1159139679	117.03	25.18	Lungyen		龍巖	memory	medium	
+Luan	CHN	1159146895	116.48	31.75	Liuan		六安	memory	medium	
+Luohe	CHN	1159130189	114.03	33.57	Loho		漯河	memory	medium	
+Luoyang	CHN	1159147063	112.47	34.68	Loyang		洛陽	memory	medium	
+Luzhou	CHN	1159147025	105.38	28.88	Luhsien		瀘縣	memory	medium	
+Maanshan	CHN	1159139721	118.48	31.73	-			memory	medium	
+Maoming	CHN	1159139761	110.87	21.92	Mowming		茂名	memory	medium	
+Meizhou	CHN	1159139735	116.12	24.30	Meihsien		梅縣	memory	medium	
+Mengzi	CHN	1159130171	103.41	23.36	Mengtsz		蒙自	memory	medium	
+Mianyang	CHN	1159149899	104.77	31.47	Mienyang		綿陽	memory	medium	
+Mudangiang	CHN	1159147155	129.59	44.58	Mutankiang		牡丹江	memory	medium	
+Nanchong	CHN	1159149131	106.13	30.78	Shunking		順慶	memory	medium	
+Nanjing	CHN	1159151385	118.78	32.05	Nanking		南京	memory	medium	
+Nantong	CHN	1159147103	120.82	32.03	Nantung		南通	memory	medium	
+Neijiang	CHN	1159149133	105.05	29.58	Neikiang		內江	memory	medium	
+Ninde	CHN	1159139707	119.53	26.68	Ningteh		寧德	memory	medium	
+Ningbo	CHN	1159149925	121.55	29.88	Ningpo		寧波	memory	medium	
+Panzhihua	CHN	1159147019	101.73	26.55	-			memory	medium	
+Pingdingshan	CHN	1159147057	113.30	33.73	-			memory	medium	
+Pingxiang	CHN	1159150891	113.85	27.62	Pingsiang		萍鄉	memory	medium	
+Putian	CHN	1159139687	119.02	25.43	Putien		莆田	memory	medium	
+Qingdao	CHN	1159149917	120.33	36.09	Tsingtao		青島	memory	medium	
+Qinhuangdao	CHN	1159147039	119.62	39.93	Chinwangtao		秦皇島	memory	medium	
+Qiqihar	CHN	1159150895	123.99	47.35	Tsitsihar		齊齊哈爾	memory	medium	
+Qitaihe	CHN	1159147145	130.85	45.80	-			memory	medium	
+Quanzhou	CHN	1159149791	118.58	24.90	Chuanchow		泉州	memory	medium	
+Quzhou	CHN	1159141013	118.87	28.97	Chuhsien		衢縣	memory	medium	
+Rizhao	CHN	1159140957	119.45	35.43	Jihchao		日照	memory	medium	
+Sanya	CHN	1159146975	109.50	18.26	Samah		三亞	memory	medium	
+Shache	CHN	1159149875	77.25	38.43	Yarkand		莎車	memory	medium	
+Shangqiu	CHN	1159147055	115.65	34.45	Kweiteh		歸德	memory	medium	
+Shangrao	CHN	1159140981	117.97	28.47	Shangjao		上饒	memory	medium	
+Shantou	CHN	1159150825	116.67	23.37	Swatow		汕頭	memory	medium	
+Shaoguan	CHN	1159149799	113.58	24.80	Kukong		曲江	memory	medium	
+Shaoxing	CHN	1159147111	120.57	30.00	Shaohing		紹興	memory	medium	
+Shenyeng	CHN	1159151377	123.45	41.81	Mukden		奉天	memory	medium	
+Shenzhen	CHN	1159151215	114.12	22.55	Shumchun		深圳	memory	medium	A village on the border
+Shihezi	CHN	1159146969	86.03	44.30	-			memory	medium	
+Shijiazhuang	CHN	1159149907	114.48	38.05	Shihkiachwang		石家莊	memory	medium	
+Shiyan	CHN	1159130139	110.78	32.57	-			memory	medium	
+Shizuishan	CHN	1159149885	106.77	39.23	Shihtsuishan		石嘴山	memory	medium	
+Shuangyashan	CHN	1159141165	131.35	46.67	-			memory	medium	
+Shuozhou	CHN	1159140741	112.42	39.30	Shohsien		朔縣	memory	medium	
+Siping	CHN	1159147119	124.33	43.17	Szepingkai		四平街	memory	medium	
+Suihua	CHN	1159141161	126.98	46.63	Suihwa		綏化	memory	medium	
+Suzhou	CHN	1159149145	120.62	31.30	Soochow		蘇州	memory	medium	
+Suzhou	CHN	1159149795	116.98	33.64	Suhsien		宿縣	memory	medium	
+Tianjin	CHN	1159151381	117.20	39.13	Tientsin		天津	memory	medium	
+Tianshui	CHN	1159149775	105.92	34.60	Tienshui		天水	memory	medium	
+Tieling	CHN	1159140907	123.82	42.30	Tiehling		鐵嶺	memory	medium	
+Tongchuan	CHN	1159146985	109.03	35.08	Tungchwan		同官	memory	medium	
+Tongliao	CHN	1159149939	122.27	43.62	Tungliao		通遼	memory	medium	
+Tongling	CHN	1159139717	117.78	30.95	Tungling		銅陵	memory	medium	
+Turpan	CHN	1159140707	89.17	42.94	Turfan		吐魯番	memory	medium	
+Ulan Hot	CHN	1159149945	122.08	46.08	Wangyehmiao		王爺廟	memory	medium	
+Wafangdian	CHN	1159130199	122.00	39.63	Wafangtien		瓦房店	memory	medium	
+Wanzhou	CHN	1159146887	108.40	30.82	Wanhsien		萬縣	memory	medium	
+Weifang	CHN	1159147083	119.10	36.72	Weihsien		濰縣	memory	medium	
+Weihai	CHN	1159148465	122.10	37.50	Weihaiwei		威海衛	memory	medium	
+Wenzhou	CHN	1159149923	120.65	28.02	Wenchow		溫州	memory	medium	
+Wuhan	CHN	1159151367	114.27	30.58	Hankow		漢口	memory	medium	With Wuchang and Hanyang across the rivers
+Wuwei	CHN	1159149769	102.64	37.93	Liangchow		涼州	memory	medium	
+Wuxi	CHN	1159149149	120.30	31.58	Wusih		無錫	memory	medium	
+Wuzhou	CHN	1159149785	111.32	23.48	Wuchow		梧州	memory	medium	
+Xiamen	CHN	1159149129	118.08	24.45	Amoy		廈門	memory	medium	
+Xian	CHN	1159151363	108.89	34.28	Sian		西安	memory	medium	
+Xiangtai	CHN	1159140881	114.50	37.05	Shunteh		順德	memory	medium	
+Xiangtan	CHN	1159140809	112.90	27.85	Siangtan		湘潭	memory	medium	
+Xiangyang	CHN	1159148459	112.13	32.02	Siangyang		襄陽	memory	medium	
+Xianyang	CHN	1159148455	108.71	34.35	Sienyang		咸陽	memory	medium	
+Xigaze	CHN	1159149873	88.88	29.25	Shigatse		གཞིས་ཀ་རྩེ	memory	medium	
+Xining	CHN	1159150819	101.77	36.62	Sining		西寧	memory	medium	
+Xinxiang	CHN	1159147061	113.87	35.32	Sinsiang		新鄉	memory	medium	
+Xinyang	CHN	1159147059	114.07	32.13	Sinyang		信陽	memory	medium	
+Xuanhua	CHN	1159130183	115.02	40.59	Suanhwa		宣化	memory	medium	
+Xuchang	CHN	1159140893	113.82	34.02	Hsuchang		許昌	memory	medium	
+Xuzhou	CHN	1159149147	117.18	34.28	Suchow (Tungshan)		徐州	memory	medium	
+Yancheng	CHN	1159148469	120.12	33.39	Yencheng		鹽城	memory	medium	
+Yangjiang	CHN	1159139731	111.97	21.85	Yeungkong		陽江	memory	medium	
+Yangquan	CHN	1159130135	113.57	37.87	Yangchuan		陽泉	memory	medium	
+Yangzhou	CHN	1159130217	119.43	32.40	Yangchow		揚州	memory	medium	
+Yanji	CHN	1159130257	129.51	42.88	Yenki		延吉	memory	medium	
+Yantai	CHN	1159149139	121.40	37.53	Chefoo		煙臺	memory	medium	
+Yibin	CHN	1159147027	104.57	28.77	Suifu		宜賓	memory	medium	
+Yichang	CHN	1159146995	111.28	30.70	Ichang		宜昌	memory	medium	
+Yichun	CHN	1159147147	128.90	47.70	-			memory	medium	
+Yinchuan	CHN	1159150889	106.27	38.47	Ningsia		寧夏	memory	medium	
+Yingkow	CHN	1159147069	122.28	40.67	Yingkow (Newchwang)		營口	memory	medium	
+Yining	CHN	1159149877	81.35	43.90	Kuldja		伊寧	memory	medium	
+Yiyang	CHN	1159147009	112.33	28.60	Iyang		益陽	memory	medium	
+Yongzhou	CHN	1159147007	111.62	26.23	Lingling		零陵	memory	medium	
+Yuci	CHN	1159146989	112.73	37.68	Yutze		榆次	memory	medium	
+Yueyang	CHN	1159149893	113.10	29.38	Yochow		岳陽	memory	medium	
+Yulin	CHN	1159149781	110.15	22.63	Watlam		鬱林	memory	medium	
+Zaozhuang	CHN	1159149143	117.57	34.88	Tsaochwang		棗莊	memory	medium	
+Zhangjiakou	CHN	1159147043	114.93	40.83	Kalgan		張家口	memory	medium	
+Zhangye	CHN	1159149767	100.45	38.93	Kanchow		甘州	memory	medium	
+Zhangzhou	CHN	1159139683	117.67	24.52	Lungki		漳州	memory	medium	
+Zhanjiang	CHN	1159149797	110.38	21.20	Fort-Bayard		西營	memory	medium	In the French leased territory
+Zhanyi	CHN	1159140837	103.82	25.60	Chanyi		霑益	memory	medium	
+Zhaoqing	CHN	1159139749	112.45	23.05	Shiuhing		肇慶	memory	medium	
+Zhaotang	CHN	1159147029	103.72	27.32	Chaotung		昭通	memory	medium	
+Zhengzhou	CHN	1159151375	113.66	34.76	Chengchow		鄭州	memory	medium	
+Zhenjiang	CHN	1159147101	119.43	32.22	Chinkiang		鎮江	memory	medium	Seat of the province of Kiangsu
+Zhoukou	CHN	1159140899	114.63	33.63	Chowkiakow		周家口	memory	medium	
+Zhuhai	CHN	1159148325	113.57	22.28	-			memory	medium	
+Zhuozhou	CHN	1159129785	115.79	39.54	Chohsien		涿縣	memory	medium	
+Zhuzhou	CHN	1159147005	113.15	27.83	Chuchow		株洲	memory	medium	
+Zibo	CHN	1159151217	118.05	36.80	Poshan		博山	memory	medium	
+Zigong	CHN	1159140813	104.78	29.40	Tzeliutsing		自流井	memory	medium	
+Zunyi	CHN	1159146885	106.92	27.70	Tsunyi		遵義	memory	medium	
+Ürümqi	CHN	1159151531	87.57	43.81	Tihwa (Urumchi)		迪化	memory	medium	
+Yamoussoukro	CIV	1159150999	-5.28	6.82	-			memory	medium	
+Bandundu	COD	1159149975	17.38	-3.31	Banningville			memory	medium	
+Bukavu	COD	1159148481	28.84	-2.51	Costermansville			memory	medium	
+Isiro	COD	1159148447	27.62	2.76	Paulis			memory	medium	
+Kalemie	COD	1159149983	29.20	-5.93	Albertville			memory	medium	
+Kananga	COD	1159149977	22.40	-5.89	Luluabourg			memory	medium	
+Kinshasa	COD	1159151539	15.31	-4.33	Léopoldville			memory	medium	
+Kisangani	COD	1159149865	25.22	0.52	Stanleyville			memory	medium	
+Likasi	COD	1159148489	26.78	-10.97	Jadotville			memory	medium	
+Lubumbashi	COD	1159150903	27.48	-11.68	Élisabethville			memory	medium	
+Mbandaka	COD	1159149849	18.26	0.04	Coquilhatville			memory	medium	
+Mbuji-Mayi	COD	1159149981	23.60	-6.15	Bakwanga			memory	medium	
+Santo Domingo	DOM	1159151401	-69.90	18.47	Santo Domingo	Ciudad Trujillo		memory	medium	Renamed on 8 January 1936
+Annaba	DZA	1159150341	7.76	36.92	Bône		عنابة	memory	medium	
+Béchar	DZA	1159149023	-2.23	31.61	Colomb-Béchar		بشار	memory	medium	
+Béjaïa	DZA	1159145015	5.07	36.76	Bougie		بجاية	memory	medium	
+Chlef	DZA	1159144993	1.32	36.17	Orléansville		الشلف	memory	medium	
+Skikda	DZA	1159144939	6.90	36.88	Philippeville		سكيكدة	memory	medium	
+Tamanrasset	DZA	1159151143	5.52	22.79	Fort-Laperrine		تمنراست	memory	medium	
+Asyut	EGY	1159149863	31.18	27.19	Assiut		أسيوط	memory	medium	
+Bur Said	EGY	1159149855	32.29	31.26	Port Said		بورسعيد	memory	medium	
+Damanhûr	EGY	1159140407	30.47	31.05	Damanhur		دمنهور	memory	medium	
+Dumyat	EGY	1159140385	31.82	31.42	Damietta		دمياط	memory	medium	
+El Faiyum	EGY	1159149857	30.84	29.31	Fayum		الفيوم	memory	medium	
+El Mansura	EGY	1159140381	31.38	31.05	Mansura		المنصورة	memory	medium	
+El Minya	EGY	1159148433	30.75	28.09	Minia		المنيا	memory	medium	
+Hurghada	EGY	1159148441	33.83	27.23	Hurghada		الغردقة	memory	medium	
+Matruh	EGY	1159140389	27.23	31.35	Mersa Matruh		مرسى مطروح	memory	medium	
+Mendefera	ERI	1159140533	38.82	14.89	Adi Ugri			memory	medium	
+Bahir Dar	ETH	1159150091	37.38	11.60	-			memory	medium	
+Mekele	ETH	1159150093	39.47	13.50	Makale		መቐለ	memory	medium	
+Nazret	ETH	1159148641	39.27	8.55	Adama			memory	medium	
+Palikir	FSM	1159149061	158.15	6.92	Ponape			memory	medium	
+Banjul	GMB	1159149997	-16.59	13.45	Bathurst			memory	medium	
+Malabo	GNQ	1159150867	8.78	3.75	Santa Isabel			memory	medium	
+Narsarsuaq	GRL	1159150055	-45.42	61.17	-			memory	medium	
+Nuuk	GRL	1159150939	-51.73	64.20	Godthaab		Nûk	memory	medium	
+Qaanaaq	GRL	1159150063	-69.33	77.48	Thule			memory	medium	
+Sisimiut	GRL	1159150057	-53.67	66.95	Holsteinsborg			memory	medium	
+Ambon	IDN	1159149745	128.20	-3.72	Amboina		Ambon	memory	medium	
+Banda Aceh	IDN	1159149763	95.32	5.55	Koetaradja			memory	medium	
+Bandar Lampung	IDN	1159139819	105.30	-5.45	Telokbetong			memory	medium	
+Bandar Lampung	IDN	1159149817	105.27	-5.43	Telokbetong			memory	medium	
+Bandjarmasin	IDN	1159150841	114.58	-3.33	Bandjermasin			memory	medium	
+Bandung	IDN	1159151335	107.57	-6.95	Bandoeng			memory	medium	
+Bengkulu	IDN	1159148379	102.27	-3.80	Benkoelen			memory	medium	
+Bogor	IDN	1159148377	106.75	-6.57	Buitenzorg		Bogor	memory	medium	
+Bukittinggi	IDN	1159139337	100.36	-0.30	Fort de Kock		Boekittinggi	memory	medium	
+Cilacap	IDN	1159139775	109.02	-7.72	Tjilatjap			memory	medium	
+Cirebon	IDN	1159148373	108.57	-6.73	Cheribon		Tjirebon	memory	medium	
+Jakarta	IDN	1159151599	106.83	-6.17	Batavia		Djakarta	memory	medium	
+Jambi	IDN	1159148501	103.61	-1.59	Djambi			memory	medium	
+Jayapura	IDN	1159149749	140.70	-2.53	Hollandia			memory	medium	
+Jember	IDN	1159148391	113.69	-8.17	Djember			memory	medium	
+Kupang	IDN	1159149823	123.58	-10.18	Koepang			memory	medium	
+Makassar	IDN	1159150843	119.43	-5.14	Macassar		Makassar	memory	medium	
+Manado	IDN	1159148271	124.85	1.48	Menado			memory	medium	
+Padangsidempuan	IDN	1159139319	99.27	1.39	Padang Sidempoean			memory	medium	
+Palu	IDN	1159148279	119.83	-0.91	Paloe			memory	medium	
+Pasuruan	IDN	1159139855	112.90	-7.63	Pasoeroean			memory	medium	
+Pekanbaru	IDN	1159148269	101.42	0.57	Pakanbaroe			memory	medium	
+Sukabumi	IDN	1159139771	106.90	-6.91	Soekaboemi			memory	medium	
+Surabaya	IDN	1159151339	112.75	-7.25	Sourabaya		Soerabaja	memory	medium	
+Surakarta	IDN	1159149815	110.83	-7.56	Solo (Soerakarta)		Soerakarta	memory	medium	
+Tanjung Pandan	IDN	1159149819	107.65	-2.75	Tandjoengpandan			memory	medium	
+Tasikmalaya	IDN	1159148375	108.21	-7.33	Tasikmalaja			memory	medium	
+Yogyakarta	IDN	1159148273	110.38	-7.78	Djokjakarta		Ngajogjakarta	memory	medium	
+Aizawl	IND	1159142991	92.72	23.71	Aijal			memory	medium	
+Amaravati	IND	1730025037	80.52	16.53	-			memory	medium	
+Amravati	IND	1159147207	77.77	20.95	Amraoti			memory	medium	
+Ballari	IND	1159148527	76.92	15.15	Bellary			memory	medium	
+Barddhaman	IND	1159147327	87.86	23.25	Burdwan			memory	medium	
+Belagavi	IND	1159148531	74.51	15.87	Belgaum			memory	medium	
+Bengaluru	IND	1159151543	77.56	12.97	Bangalore		ಬೆಂಗಳೂರು	memory	medium	
+Bhilai	IND	1159150983	81.43	21.22	-			memory	medium	
+Bhubaneswar	IND	1159150465	85.83	20.27	-			memory	medium	
+Brahmapur	IND	1159147193	84.80	19.32	Berhampur			memory	medium	
+Chandigarh	IND	1159149153	76.78	30.72	-			memory	medium	
+Chandrapur	IND	1159147205	79.30	19.97	Chanda			memory	medium	
+Chennai	IND	1159151431	80.28	13.09	Madras		சென்னை	memory	medium	
+Dhule	IND	1159147209	74.77	20.90	Dhulia			memory	medium	
+Dispur	IND	1159149165	91.77	26.14	-			memory	medium	
+Guwahati	IND	1159150029	91.77	26.16	Gauhati			memory	medium	
+Haora	IND	1159142843	88.33	22.58	Howrah			memory	medium	
+Hisar	IND	1159130443	75.73	29.17	Hissar			memory	medium	
+Hosapete	IND	1159141837	76.38	15.28	Hospet			memory	medium	
+Hubballi	IND	1159150013	75.12	15.36	Hubli			memory	medium	
+Jabalpur	IND	1159150159	79.95	23.18	Jubbulpore			memory	medium	
+Kakinada	IND	1159147189	82.24	16.97	Cocanada			memory	medium	
+Kalaburagi	IND	1159150019	76.82	17.35	Gulbarga			memory	medium	
+Kanpur	IND	1159151425	80.32	26.46	Cawnpore		कानपुर	memory	medium	
+Kochi	IND	1159150009	76.22	10.02	Cochin			memory	medium	
+Kolkata	IND	1159151617	88.32	22.50	Calcutta		কলকাতা	memory	medium	
+Kollam	IND	1159141791	76.57	8.90	Quilon			memory	medium	
+Kozhikode	IND	1159150463	75.77	11.25	Calicut			memory	medium	
+Mangaluru	IND	1159150015	74.85	12.90	Mangalore			memory	medium	
+Mathura	IND	1159130833	77.67	27.50	Muttra			memory	medium	
+Mumbai	IND	1159151611	72.86	19.02	Bombay		मुंबई	memory	medium	
+Mysuru	IND	1159150017	76.66	12.31	Mysore		ಮೈಸೂರು	memory	medium	
+Puducherry	IND	1159150163	79.83	11.93	Pondicherry			memory	medium	
+Pune	IND	1159151411	73.85	18.53	Poona		पुणे	memory	medium	
+Raurkela	IND	1159141809	84.83	22.23	-			memory	medium	
+Sagar	IND	1159142903	78.75	23.85	Saugor			memory	medium	
+Shivamogga	IND	1159141827	75.56	13.93	Shimoga			memory	medium	
+Thiruvananthapuram	IND	1159150007	76.95	8.50	Trivandrum			memory	medium	
+Tiruchirappalli	IND	1159150169	78.69	10.81	Trichinopoly			memory	medium	
+Tirunelveli	IND	1159142935	77.69	8.73	Tinnevelly			memory	medium	
+Tumakuru	IND	1159148523	77.10	13.33	Tumkur			memory	medium	
+Vadodara	IND	1159149187	73.18	22.31	Baroda		વડોદરા	memory	medium	
+Varanasi	IND	1159150979	83.00	25.33	Benares		वाराणसी	memory	medium	
+Vijayapura	IND	1159147195	75.71	16.84	Bijapur			memory	medium	
+Vijayawada	IND	1159150003	80.63	16.52	Bezwada			memory	medium	
+Vishakhapatnam	IND	1159150915	83.30	17.73	Vizagapatam			memory	medium	
+Ahvaz	IRN	1159150125	48.72	31.28	Ahwaz		اهواز	memory	medium	
+Bandar-e Bushehr	IRN	1159148665	50.83	28.92	Bushire		بوشهر	memory	medium	
+Bandar-e-Abbas	IRN	1159150129	56.27	27.20	Bandar Abbas		بندرعباس	memory	medium	
+Gorgan	IRN	1159142599	54.48	36.83	Astarabad	Gorgan	گرگان	memory	medium	Renamed in 1937
+Khomeini Shahr	IRN	1159142583	51.47	32.70	-			memory	medium	
+Mashhad	IRN	1159151421	59.57	36.27	Meshed		مشهد	memory	medium	
+Urmia	IRN	1159130775	45.00	37.53	Rezaieh		رضائیه	memory	medium	
+Ad Diwaniyah	IRQ	1159130761	44.92	31.99	Diwaniya		الديوانية	memory	medium	
+Al Amarah	IRQ	1159142649	47.15	31.84	Amara		العمارة	memory	medium	
+Al Hillah	IRQ	1159143173	44.42	32.47	Hilla		الحلة	memory	medium	
+Al Kut	IRQ	1159142653	45.83	32.49	Kut		الكوت	memory	medium	
+An Nasiriyah	IRQ	1159142645	46.27	31.04	Nasiriya		الناصرية	memory	medium	
+Ar Ramadi	IRQ	1159130863	43.30	33.42	Ramadi		الرمادي	memory	medium	
+Az Aubayr	IRQ	1159130757	47.71	30.39	Zubair		الزبير	memory	medium	
+Baqubah	IRQ	1159142703	44.66	33.75	Baquba		بعقوبة	memory	medium	
+Karbala	IRQ	1159142291	44.02	32.61	Kerbela		كربلاء	memory	medium	
+Az Zarqa	JOR	1159129743	36.10	32.07	Zerqa		الزرقاء	memory	medium	
+Hachiōji	JPN	1159130375	139.33	35.66	Hachioji		八王子	memory	medium	
+Iwaki	JPN	1159141317	140.89	37.06	Taira		平	memory	medium	
+Kitakyūshū	JPN	1159141097	130.82	33.87	Yawata		八幡	memory	medium	
+Kōbe	JPN	1159147165	135.17	34.68	Kobe		神戸	memory	medium	
+Kōchi	JPN	1159149935	133.54	33.56	Kochi		高知	memory	medium	
+Kōriyama	JPN	1159130379	140.38	37.41	Koriyama		郡山	memory	medium	
+Ōita	JPN	1159141105	131.60	33.24	Oita		大分	memory	medium	
+Ōsaka	JPN	1159151537	135.46	34.75	Osaka		大阪	memory	medium	
+Ōtsu	JPN	1159130353	135.87	35.01	Otsu		大津	memory	medium	
+Almaty	KAZ	1159150969	76.91	43.33	Alma-Ata		Алма-Ата	memory	medium	
+Ekibastuz	KAZ	1159150115	75.32	51.73	-			memory	medium	
+Nur-Sultan	KAZ	1159150965	71.43	51.18	Akmolinsk		Акмолинск	memory	medium	
+Oskemen	KAZ	1159150121	82.61	49.99	Ust-Kamenogorsk		Усть-Каменогорск	memory	medium	
+Qaraghandy	KAZ	1159150967	73.12	49.88	Karaganda		Караганда	memory	medium	Built by deported peasants and prisoners from 1930 on
+Qyzylorda	KAZ	1159150109	65.46	44.80	Kzyl-Orda		Кзыл-Орда	memory	medium	
+Rudniy	KAZ	1159150107	63.13	52.95	-			memory	medium	
+Semey	KAZ	1159150119	80.28	50.43	Semipalatinsk		Семипалатинск	memory	medium	
+Shymkent	KAZ	1159150143	69.60	42.32	Chimkent		Чимкент	memory	medium	
+Taraz	KAZ	1159150145	71.36	42.90	Aulie-Ata	Dzhambul	Аулие-Ата; Джамбул	memory	medium	Mirzoyan from January 1936 to 1938
+Bishkek	KGZ	1159150813	74.58	42.88	Frunze		Фрунзе	memory	medium	
+Siem Reap	KHM	1159150325	103.85	13.37	Siemreap			memory	medium	
+Ansan	KOR	1159127553	126.86	37.35	-			memory	medium	
+Bucheon	KOR	1159146013	126.78	37.50	-			memory	medium	
+Busan	KOR	1159149599	129.01	35.10	Fusan		부산, 釜山	memory	medium	
+Changwon	KOR	1159127593	128.58	35.22	Shogen		창원, 昌原	memory	medium	
+Cheongju	KOR	1159127519	127.50	36.64	Seishu		청주, 淸州	memory	medium	
+Daegu	KOR	1159146599	128.61	35.87	Taikyu		대구, 大邱	memory	medium	
+Daejeon	KOR	1159149595	127.42	36.34	Taiden		대전, 大田	memory	medium	
+Goyang	KOR	1159146017	126.84	37.65	-			memory	medium	
+Gwangju	KOR	1159149597	126.91	35.17	Koshu		광주, 光州	memory	medium	
+Iksan	KOR	1159127569	126.95	35.94	Riri		이리, 裡里	memory	medium	
+Incheon	KOR	1159149125	126.64	37.48	Jinsen		인천, 仁川	memory	medium	
+Jeju	KOR	1159135293	126.52	33.51	Saishu		제주, 濟州	memory	medium	
+Jeonju	KOR	1159137925	127.14	35.83	Zenshu		전주, 全州	memory	medium	
+Mokpo	KOR	1159137935	126.40	34.81	Moppo		목포, 木浦	memory	medium	
+Pohang	KOR	1159146595	129.37	36.02	Hoko		포항, 浦項	memory	medium	
+Seoul	KOR	1159151523	127.00	37.57	Keijo		서울, 京城	memory	medium	
+Songnam	KOR	1159146015	127.14	37.44	-			memory	medium	
+Suwon	KOR	1159146381	127.01	37.26	Suigen		수원, 水原	memory	medium	
+Ulsan	KOR	1159146597	129.32	35.55	Urusan		울산, 蔚山	memory	medium	
+Yeosu	KOR	1159135289	127.75	34.74	Reisui		여수, 麗水	memory	medium	
+Ajdabiya	LBY	1159148607	20.22	30.77	Agedabia		أجدابيا	memory	medium	
+Al Bayda	LBY	1159139005	21.62	32.76	Beda Littoria		البيضاء	memory	medium	Name of the Italian settlement of 1933 to 1938
+Al Jawf	LBY	1159150075	23.29	24.20	Kufra (El Giof)		الجوف	memory	medium	
+Al Marj	LBY	1159139001	20.83	32.50	Barce		المرج	memory	medium	
+Banghazi	LBY	1159150953	20.06	32.12	Benghazi		بنغازي	memory	medium	
+Darnah	LBY	1159148613	22.64	32.76	Derna		درنة	memory	medium	
+Ghadamis	LBY	1159148593	9.50	30.13	Ghadames		غدامس	memory	medium	
+Misrata	LBY	1159150081	15.10	32.38	Misurata		مصراتة	memory	medium	
+Sabha	LBY	1159150951	14.43	27.03	Sebha		سبها	memory	medium	
+Surt	LBY	1159148611	16.59	31.21	Sirte		سرت	memory	medium	
+Tubruq	LBY	1159148615	23.96	32.08	Tobruk		طبرق	memory	medium	
+Zuwara	LBY	1159150083	12.08	32.93	Zuara		زوارة	memory	medium	
+Sri Jayawardenepura Kotte	LKA	1159149593	79.95	6.90	-			memory	medium	
+Ad Dakhla	MAR	1159148261	-15.94	23.71	Villa Cisneros		الداخلة	memory	medium	
+El Jadida	MAR	1159136927	-8.51	33.26	Mazagan		الجديدة	memory	medium	
+Kenitra	MAR	1159136905	-6.58	34.27	Port-Lyautey		القنيطرة	memory	medium	
+Laayoune	MAR	1159149741	-13.20	27.15	-	El Aaiún	العيون	memory	medium	Founded by the Spanish in 1938
+Marrakesh	MAR	1159150675	-8.00	31.63	Marrakech		مراكش	memory	medium	
+Antananarivo	MDG	1159150835	47.51	-18.91	Tananarive			memory	medium	
+Antsiranana	MDG	1159149805	49.31	-12.28	Diego-Suarez			memory	medium	
+Mahajanga	MDG	1159149811	46.35	-15.67	Majunga			memory	medium	
+Toamasina	MDG	1159148359	49.40	-18.18	Tamatave			memory	medium	
+Toliara	MDG	1159149813	43.69	-23.36	Tuléar			memory	medium	
+Tôlanaro	MDG	1159148363	46.99	-25.03	Fort-Dauphin			memory	medium	
+Cancún	MEX	1159150767	-86.83	21.17	-			memory	medium	
+Chetumal	MEX	1159146815	-88.30	18.50	Payo Obispo	Chetumal		memory	medium	
+Bago	MMR	1159147853	96.51	17.32	Pegu			memory	medium	
+Mawlamyine	MMR	1159145933	97.67	16.50	Moulmein			memory	medium	
+Myeik	MMR	1159149059	98.61	12.45	Mergui			memory	medium	
+Naypyidaw	MMR	1159151179	96.12	19.77	-			memory	medium	
+Sittwe	MMR	1159150425	92.88	20.14	Akyab			memory	medium	
+Yangon	MMR	1159151477	96.16	16.79	Rangoon		ရန်ကုန်	memory	medium	
+Choibalsan	MNG	1159149721	114.51	48.07	Bayan Tumen		Баян Түмэн	memory	medium	
+Dund-Us	MNG	1159149719	91.63	48.02	Khobdo		Ховд	memory	medium	
+Erdenet	MNG	1159150777	104.12	49.05	-			memory	medium	
+Ulaanbaatar	MNG	1159150781	106.91	47.92	Ulan Bator		Улаанбаатар	memory	medium	
+Chimoio	MOZ	1159148021	33.47	-19.12	Vila Pery			memory	medium	
+Maputo	MOZ	1159150683	32.59	-25.95	Lourenço Marques			memory	medium	
+Matola	MOZ	1159137037	32.46	-25.97	-			memory	medium	
+Pemba	MOZ	1159149487	40.53	-12.98	Porto Amélia			memory	medium	
+Xai-Xai	MOZ	1159149493	33.64	-25.04	Vila de João Belo			memory	medium	
+Nouadhibou	MRT	1159150065	-17.06	20.90	Port-Étienne			memory	medium	
+Nouakchott	MRT	1159150943	-15.98	18.09	-			memory	medium	
+Mzuzu	MWI	1159149991	34.02	-11.46	-			memory	medium	
+Alor Setar	MYS	1159136519	100.37	6.11	Alor Star			memory	medium	
+George Town	MYS	1159149765	100.33	5.41	Penang			memory	medium	
+Johor Bahru	MYS	1159146479	103.73	1.48	Johore Bahru			memory	medium	
+Kelang	MYS	1159146481	101.55	3.02	Klang			memory	medium	
+Kota Baharu	MYS	1159148317	102.23	6.12	Kota Bharu			memory	medium	
+Kota Kinabalu	MYS	1159148335	116.11	5.98	Jesselton			memory	medium	
+Kuala Terengganu	MYS	1159136553	103.12	5.33	Kuala Trengganu			memory	medium	
+Putrajaya	MYS	1159149883	101.70	2.91	-			memory	medium	
+Shah Alam	MYS	1159117459	101.55	3.07	-			memory	medium	
+Abuja	NGA	1159150799	7.53	9.09	-			memory	medium	
+Faisalabad	PAK	1159146463	73.11	31.41	Lyallpur			memory	medium	
+Islamabad	PAK	1159150645	73.16	33.70	-			memory	medium	
+Sialkote	PAK	1159128309	74.56	32.52	Sialkot			memory	medium	
+Cagayan de Oro	PHL	1159148193	124.69	8.45	Cagayan			memory	medium	
+General Santos	PHL	1159149607	125.17	6.11	-			memory	medium	
+Legazpi	PHL	1159146601	123.75	13.17	Legaspi			memory	medium	
+Quezon City	PHL	1159137967	121.03	14.65	-			memory	medium	
+Goroka	PNG	1159149495	145.39	-6.08	-			memory	medium	
+Chongjin	PRK	1159146827	129.79	41.78	Seishin		청진, 淸津	memory	medium	
+Hamhung	PRK	1159146831	127.54	39.91	Kanko		함흥, 咸興	memory	medium	
+Kaesong	PRK	1159129631	126.56	37.96	Kaijo		개성, 開城	memory	medium	
+Kanggye	PRK	1159139189	126.60	40.97	Kokai		강계, 江界	memory	medium	
+Nampo	PRK	1159146825	125.45	38.77	Chinnampo		진남포, 鎭南浦	memory	medium	
+Pyongyang	PRK	1159151303	125.75	39.02	Heijo		평양, 平壤	memory	medium	
+Sinuiju	PRK	1159149715	124.42	40.09	Shingishu		신의주, 新義州	memory	medium	
+Sunchon	PRK	1159129653	125.94	39.42	Junsen		순천, 順川	memory	medium	
+Wonsan	PRK	1159149713	127.43	39.16	Genzan		원산, 元山	memory	medium	
+Ciudad del Este	PRY	1159149427	-54.62	-25.52	-			memory	medium	
+Al Khalil	PSX	1159132349	35.10	31.54	Hebron		الخليل	memory	medium	
+Gaza City	PSX	1159150445	34.45	31.53	Gaza		غزة	memory	medium	
+Angarsk	RUS	1159149613	103.92	52.56	-			memory	medium	
+Bratsk	RUS	1159150729	101.62	56.16	-			memory	medium	
+Dalnegorsk	RUS	1159149631	135.52	44.54	Tetyukhe		Тетюхе	memory	medium	
+Komsomolsk na Amure	RUS	1159146759	137.02	50.55	Komsomolsk		Комсомольск	memory	medium	
+Lensk	RUS	1159149641	114.95	60.73	Mukhtuya		Мухтуя	memory	medium	
+Mirny	RUS	1159149647	113.96	62.54	-			memory	medium	
+Novokuznetsk	RUS	1159149583	87.11	53.75	Stalinsk		Сталинск	memory	medium	
+Petropavlovsk-Kamchatsky	RUS	1159150795	158.62	53.06	Petropavlovsk		Петропавловск	memory	medium	
+Ugolnye Kopi	RUS	1159149525	177.70	64.73	-			memory	medium	
+Ust-Ilimsk	RUS	1159149611	102.63	57.99	-			memory	medium	
+Yekaterinburg	RUS	1159150701	60.60	56.85	Sverdlovsk		Свердловск	memory	medium	
+Yuzhno Sakhalinsk	RUS	1159149657	142.74	46.96	Toyohara		豊原	memory	medium	
+Al Kharj	SAU	1159136385	47.31	24.16	-			memory	medium	
+Al-Qatif	SAU	1159128287	50.01	26.52	Qatif		القطيف	memory	medium	
+At Taif	SAU	1159128193	40.38	21.26	Taif		الطائف	memory	medium	
+Buraydah	SAU	1159136211	43.96	26.37	Buraida		بريدة	memory	medium	
+Dammam	SAU	1159136389	50.10	26.43	Dammam		الدمام	memory	medium	A fishing village; the first oil in quantity came from under it in March 1938
+Jeddah	SAU	1159151277	39.22	21.52	Jidda		جدة	memory	medium	
+Makkah	SAU	1159151279	39.82	21.43	Mecca		مكة	memory	medium	
+Yanbu al Bahr	SAU	1159128173	38.05	24.09	Yenbo		ينبع	memory	medium	
+Al-Ubayyid	SDN	1159149455	30.22	13.18	El Obeid		الأبيض	memory	medium	
+Medani	SDN	1159147967	33.52	14.40	Wad Medani		ود مدني	memory	medium	
+Honiara	SLB	1159150665	159.95	-9.44	-			memory	medium	
+Baydhabo	SOM	1159148075	43.65	3.12	Baidoa			memory	medium	
+Beledweyne	SOM	1159148157	45.20	4.74	Belet Uen			memory	medium	
+Boosaaso	SOM	1159148159	49.18	11.28	Bosaso			memory	medium	
+Caluula	SOM	1159137895	50.75	11.97	Alula			memory	medium	
+Dhuusa Mareeb	SOM	1159116581	46.51	5.74	Dusa Mareb			memory	medium	
+Gaalkacyo	SOM	1159148163	47.43	6.77	Galcaio			memory	medium	
+Garoowe	SOM	1159148167	48.50	8.40	Garoe			memory	medium	
+Jamaame	SOM	1159148195	42.75	0.07	Margherita			memory	medium	
+Jawhar	SOM	1159137877	45.52	2.77	Villabruzzi (Villaggio Duca degli Abruzzi)			memory	medium	
+Kismaayo	SOM	1159148197	42.52	-0.36	Chisimaio			memory	medium	
+Luuq	SOM	1159137079	42.55	3.80	Lugh Ferrandi			memory	medium	
+Marka	SOM	1159148077	44.85	1.78	Merca			memory	medium	
+Qardho	SOM	1159137889	49.17	9.50	Gardo			memory	medium	
+N'Djamena	TCD	1159150863	15.05	12.12	Fort-Lamy			memory	medium	
+Sarh	TCD	1159148427	18.39	9.15	Fort-Archambault			memory	medium	
+Chiang Mai	THA	1159149407	98.98	18.80	Chiengmai		เชียงใหม่	memory	medium	
+Nakhon Ratchasima	THA	1159149409	102.10	15.00	Korat		นครราชสีมา	memory	medium	
+Surat Thani	THA	1159149405	99.34	9.15	Bandon		บ้านดอน	memory	medium	
+Ubon Ratchathani	THA	1159147901	104.83	15.25	Ubon		อุบลราชธานี	memory	medium	
+Dushanbe	TJK	1159150609	68.77	38.56	Stalinabad		Сталинабад	memory	medium	
+Khujand	TJK	1159146327	69.62	40.29	Khodzhent	Leninabad	Ходжент; Ленинабад	memory	medium	Renamed on 10 January 1936
+Konibodom	TJK	1159127097	70.43	40.29	Kanibadam		Канибадам	memory	medium	
+Qurghonteppa	TJK	1159127083	68.77	37.84	Kurgan-Tyube		Курган-Тюбе	memory	medium	
+Mary	TKM	1159149345	61.83	37.60	Merv	Mary	Мерв; Мары	memory	medium	Renamed in 1937
+Türkmenabat	TKM	1159149343	63.58	39.11	Chardzhui		Чарджуй	memory	medium	
+Changhua	TWN	1159146169	120.51	24.07	Shoka		彰化	memory	medium	
+Chiayi	TWN	1159146173	120.44	23.48	Kagi		嘉義	memory	medium	
+Hsinchu	TWN	1159146175	120.98	24.82	Shinchiku		新竹	memory	medium	
+Hualien	TWN	1159149103	121.60	23.98	Karenko		花蓮港	memory	medium	
+Kaohsiung	TWN	1159151213	120.27	22.63	Takao		高雄	memory	medium	
+Keelung	TWN	1159132393	121.73	25.13	Kiirun		基隆	memory	medium	
+Magong	TWN	1159150459	119.58	23.57	Mako		馬公	memory	medium	
+New Taipei	TWN	1159149107	121.47	25.01	-			memory	medium	
+Pingtung	TWN	1159146179	120.48	22.68	Heito		屏東	memory	medium	
+Taichung	TWN	1159150461	120.68	24.15	Taichu		臺中	memory	medium	
+Taipei	TWN	1159151567	121.57	25.04	Taihoku		臺北	memory	medium	
+Taoyuan	TWN	1159122805	121.31	24.99	Toen		桃園	memory	medium	
+Zhongli	TWN	1159132389	121.22	24.97	Chureki		中壢	memory	medium	
+Andijan	UZB	1159149347	72.34	40.79	Andizhan		Андижан	memory	medium	
+Fargona	UZB	1159146321	71.78	40.39	Fergana		Фергана	memory	medium	
+Qarshi	UZB	1159134335	65.80	38.87	Karshi		Карши	memory	medium	
+Qoqon	UZB	1159134339	70.94	40.54	Kokand		Коканд	memory	medium	
+Shahrisabz	UZB	1159134331	66.83	39.06	Shakhrisyabz		Шахрисабз	memory	medium	
+Ciudad Guayana	VEN	1159150533	-62.62	8.37	-			memory	medium	
+Biên Hòa	VNM	1159147551	106.83	10.97	Bienhoa		Biên Hòa	memory	medium	
+Buon Me Thuot	VNM	1159134601	108.05	12.67	Ban Me Thuot			memory	medium	
+Can Tho	VNM	1159147553	105.77	10.05	Cantho		Cần Thơ	memory	medium	
+Da Lat	VNM	1159134607	108.42	11.93	Dalat		Đà Lạt	memory	medium	
+Da Nang	VNM	1159149351	108.25	16.06	Tourane		Đà Nẵng	memory	medium	
+Ho Chi Minh City	VNM	1159151253	106.69	10.78	Saigon		Sài Gòn	memory	medium	
+Hue	VNM	1159147549	107.58	16.47	Hué		Huế	memory	medium	
+Qui Nhon	VNM	1159147547	109.18	13.78	Quinhon		Quy Nhơn	memory	medium	
+Port Vila	VUT	1159150579	168.32	-17.73	Vila			memory	medium	
+Al Hudaydah	YEM	1159147491	42.95	14.80	Hodeida		الحديدة	memory	medium	
+Al Mukalla	YEM	1159147531	49.13	14.54	Mukalla		المكلا	memory	medium	
+Sanaa	YEM	1159151259	44.20	15.36	Sana		صنعاء	memory	medium	
+Taizz	YEM	1159149317	44.04	13.61	Taiz		تعز	memory	medium	
+Polokwane	ZAF	1159148041	29.45	-23.89	Pietersburg			memory	medium	
+Chipata	ZMB	1159134745	32.64	-13.63	Fort Jameson			memory	medium	
+Kabwe	ZMB	1159149353	28.45	-14.44	Broken Hill			memory	medium	
+Mbala	ZMB	1159147561	31.37	-8.84	Abercorn			memory	medium	
+Chitungwiza	ZWE	1159149363	31.10	-18.00	-			memory	medium	
+Gweru	ZWE	1159147577	29.82	-19.45	Gwelo			memory	medium	
+Harare	ZWE	1159150573	31.04	-17.82	Salisbury			memory	medium	
+Masvingo	ZWE	1159134835	30.82	-20.06	Fort Victoria			memory	medium	
+Mutare	ZWE	1159147579	32.65	-18.97	Umtali			memory	medium	

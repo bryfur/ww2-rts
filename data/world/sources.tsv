@@ -1,0 +1,7 @@
+# What the source keys of data/world mean; the keys of data/oob/sources.tsv hold here too. Facts were taken from these; no text and no table was copied. A word after a key names the page. "ours": our own estimate. "memory": general knowledge of the published literature, not looked up again; never better than medium
+key	title	where	used_for
+enwiki	English Wikipedia, the page named	https://en.wikipedia.org	dates, capitals, heads of governments, censuses
+populstat	Jan Lahmeyer, Population Statistics (historical demography of all countries), as quoted in English Wikipedia, "List of countries by population in 1939"	http://www.populstat.info (archived)	people at the beginning of 1939: our number is within 3.5 per cent of it
+ohm	OpenHistoricalMap, relations of states and colonies in force on 1 January 1936 and 1 September 1939 (CC0)	https://www.openhistoricalmap.org	a check of every unit in owners.tsv: a point inside it has the same owner there on both days
+naturalearth	Natural Earth 10 m, version 5.1: admin-1 states and provinces, populated places (public domain)	https://www.naturalearthdata.com	outlines and codes of units, places of towns
+worldpop	Estimates of the people on earth: 2,070 to 2,092 million in 1930, 2,240 to 2,307 million in 1940 (UN, Biraben, US Census Bureau), as in English Wikipedia, "Estimates of historical world population"	https://en.wikipedia.org	the sum of countries.tsv is held to 2,180 million for 1936 and 2,250 million for 1939, by straight line between them

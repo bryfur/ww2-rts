@@ -19,7 +19,7 @@ step gb_time2
 title Eyes on the coast
 days 210
 text Masts of a hundred metres from Southampton to the Tyne, telephones to every fighter station, and a room in which somebody moves counters on a map. Nobody may say what it is for.
-takes dial steel.civil 95% for 4
+takes dial steel.civil 85% for 4
 gives will 7;dial floor.planes 112% for 6;staff 95
 told Britain finishes a chain of stations along its coast, and does not say what they do
 step gb_time3
@@ -35,7 +35,7 @@ title Three years of war
 days 60
 need war:GB-DE = We are at war with Germany
 text The Cabinet reckons with three years. New works for guns and engines are built first, and fill up later. The army of 1940 pays for that of 1942.
-takes dial floor.guns 88% for 4;dial floor.tanks 88% for 4
+takes dial floor.guns 82% for 4;dial steel.guns 82% for 4;dial floor.tanks 82% for 4;dial steel.tanks 82% for 4
 gives dial invest.floor 170% for 8;pace GB 12 for 8;will 4
 told Britain plans for three years of war
 step gb_time6
@@ -43,8 +43,8 @@ title The works across the ocean
 days 45
 need war:GB-DE = We are at war with Germany
 text Cash first, and when there is no more cash, bases, patents and shares. Whoever buys everything there is bound to be asked for everything.
-takes dial freeexport 108% for 4
-gives dial abroad.arms 220% for 8;dial abroad.ore 115% for 8;will 3
+takes dial steel.civil 84% for 4
+gives dial route.hudsons 220% for 8;dial route.steel 160% for 8;pace GB 8 for 8;will 3
 told Britain orders its weapons in America, on credit it does not have yet
 
 path gb_army
@@ -126,14 +126,14 @@ step gb_empire3
 title Two oceans
 days 150
 text A fleet for home waters and one for Singapore. It takes every yard from the Clyde to Belfast, for years.
-takes dial floor.guns 80% for 8;dial floor.tanks 60% for 8
+takes dial floor.guns 65% for 8;dial steel.guns 65% for 8;dial floor.tanks 55% for 8;dial steel.tanks 55% for 8
 gives dial floor.ships 150% for 8;dial steel.ships 150% for 8;will 4
 told Britain lays down a fleet for two oceans
 step gb_empire4
 title Divisions from overseas
 days 90
 text Canada, Australia, New Zealand and South Africa raise men for the defence of the sea routes. Their parliaments write down where they may not be sent.
-takes dial freeexport 95% for 4
+takes dial steel.civil 86% for 4
 gives pace GB 20 for 8;drill 10
 told The Dominions raise divisions for the defence of the Empire
 step gb_empire5

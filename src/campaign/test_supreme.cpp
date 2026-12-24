@@ -127,6 +127,7 @@ int main(int argc, char** argv) {
             if (w.enemies(de, be)) came = d;
         }
         if (resolved < 0) say("not resolved", urge(w, "west"));
+        for (auto& q : w.ruses) printf("      deception: %s before %s, %s, since %s, at most %d divisions believed in, %s\n", w.nations[q.by].name.c_str(), w.nations[q.on].name.c_str(), w.place(q.cell).c_str(), dateOf(q.since / 24).c_str(), q.most, q.seen >= 0 ? "seen through" : "not seen through");
         printf("      resolved after %d days, came after %d, with %d armies of %d divisions\n", resolved, came, armies, divisions);
         check(came > 0 && divisions >= 20, "Germany attacks in the west by itself, with divisions", divisions);
         if (came > 0) {                                         // and on the fourth day of it a file is the same war

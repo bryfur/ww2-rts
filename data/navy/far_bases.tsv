@@ -1,0 +1,18 @@
+# Harbours beyond the map in the lists of ships (data/oob), and the station of ports.tsv (kind station) that stands for them: a gunboat of the Yangtse lies at Hong Kong and not in London.
+# Ours: the station of the same navy that is nearest by sea. When those seas come to the map, the row goes.
+nation	base	station
+France	Amoy	Saigon
+France	Chungking	Saigon
+France	Djibouti	Saigon
+France	Haiphong	Saigon
+France	Hankow	Saigon
+France	Papeete	Saigon
+France	Shanghai	Saigon
+United Kingdom	Aden	Colombo
+United Kingdom	Bombay	Colombo
+United Kingdom	Masira	Colombo
+United Kingdom	Persian Gulf	Colombo
+United Kingdom	Singapore	Hong Kong
+United Kingdom	Tientsin	Hong Kong
+United Kingdom	Wei Hai Wei	Hong Kong
+United Kingdom	Yangtse	Hong Kong

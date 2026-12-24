@@ -850,6 +850,8 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
     if (lab_.open) return labKey(k, g);
+    if (intel_.open) return intelKey(k, g);
+    if (k == SDLK_F9 && g.front && g.war && !modal() && begun_) { intelOpen(g); return true; }
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
     if (works_.open && worksKey(k)) return true;
     if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }

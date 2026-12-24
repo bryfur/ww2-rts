@@ -15,6 +15,7 @@ The long aims of a country: page "Paths" in the bar (key F2). Each of the six ha
 | `data/countries/<ID>/paths.txt` | all paths of one country, words and rules |
 | `src/states/paths.cpp`, `load_paths.cpp` | walking, failing, what the computer chooses; reading |
 | `src/campaign/paths.cpp` | what is ordered on the map: `drill staff works send` |
+| `tools/nation/path_dials.py [ID]` | what every step that turns a dial does in the books, two seconds: a price that moves nothing is none |
 | `src/ui/paths.cpp` | the page |
 | `src/ui/front.cpp`, `drawWorks` | field works of ours on the map, manned or not |
 | `data/ui/pages.tsv`, rows `path.*` | front pages of the great turns, `src/ui/moments.cpp` |

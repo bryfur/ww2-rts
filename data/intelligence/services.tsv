@@ -1,0 +1,21 @@
+# How well a country finds out about others, and how hard it is to find out about it. docs/intelligence.md. One row a country, * for all others. All sizes are ours, argued from the reason beside them, not turned to hit a date.
+# craft    per cent: how well its service finds out and judges
+# guard    per cent: how closed the country is to foreign eyes, and how good those are who hunt spies there
+# listens  per cent: its wireless posts and codebreakers
+# ruses    per cent of its prepared attacks that it hides behind a deception
+# agents   how many it can lead at a time
+# police   who hunts spies there; truth: what was done to those who were caught, by whom. Told where it happens, and to nobody a means
+id	name	craft	guard	listens	ruses	agents	police	truth	reason
+DE	the Abwehr	95	135	120	40	4	the Gestapo	The Gestapo tortured those it arrested. The People's Court and the courts of the army had them beheaded or shot, others were murdered in concentration camps.	The army's own evaluation, Foreign Armies West, judged France well in 1940 and Foreign Armies East the Soviet Union badly in 1941. From memory
+FR	the Deuxième Bureau	105	85	115	10	3	the Surveillance du territoire	Military courts had spies shot.	Knew the German order of battle well before 1939, with a source in the German cipher office, Hans-Thilo Schmidt. From memory
+GB	the Secret Intelligence Service	90	125	130	50	3	MI5	Those who refused to work for Britain were tried in secret under the Treachery Act of 1940: 15 were hanged and one was shot.	WP_TREACHERY for the executions; its agents in Germany lost nearly all in 1939. The rest from memory
+SU	military intelligence, the GRU	95	190	95	60	4	the NKVD	The NKVD tortured its prisoners and shot them. In 1937 and 1938 it shot 111,091 people in the Polish operation alone, as spies, and nearly none of them was one.	WP_POLOP. Closed country: what foreign staffs knew of its army in 1941 was off by a third (Germany counted some 200 divisions and met over 300). From memory
+PL	the Second Department	110	105	140	10	2	counter-intelligence	Military courts had spies shot.	Its Cipher Bureau knew about 95 per cent of the German order of battle on the eve of the war (WP_BIURO)
+IT	the SIM	105	100	120	10	3	the OVRA	The OVRA and the SIM beat confessions out of prisoners. The Special Tribunal had them shot in the back.	Took ciphers out of the safes of foreign embassies in Rome. From memory
+CZ	the Second Department	120	90	90	5	2	counter-intelligence	Spies went to prison, in a war to the gallows.	Its agent A-54 in the Abwehr, Paul Thümmel, warned of the occupation in March 1939. From memory
+FI	military intelligence	110	120	140	5	2	the State Police	Military courts had spies shot.	Its radio intelligence under Reino Hallamaa read Soviet ciphers before 1939. From memory
+SE	military intelligence	100	110	120	0	1	the General Security Service	Spies went to prison.	From memory
+CH	military intelligence	120	120	100	0	1	the federal police	Military courts had 17 people shot who had spied for Germany.	WP_CHDEATH; the service from memory: the Bureau Ha and the Viking line
+HU	the Second Section	95	95	100	0	1	the military police	Military courts had spies shot.	From memory
+ES	military intelligence	75	100	70	0	1	the police	The police of Franco's state tortured prisoners and had them shot in thousands.	From memory
+*	military intelligence	80	90	70	0	1	the police	Military courts had spies shot.	ours

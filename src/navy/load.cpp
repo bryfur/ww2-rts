@@ -149,7 +149,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         c.nation = classes.text(r, "nation"), c.name = classes.text(r, "class"), c.length = n("length"), c.beam = n("beam"), c.draught = int(std::lround(classes.number(r, "draught") * 10)), c.knots = n("knots"), c.cruise = std::max(1, n("cruise")), c.range = n("range"), c.belt = n("belt"), c.deck = n("deck"), c.flak = n("flak"), c.mines = n("mines"), c.asw = n("asw"), c.men = n("men");
         c.guns = guns(classes.text(r, "main")), c.second = guns(classes.text(r, "second"));
         const std::string t = classes.text(r, "tubes");
-        c.tubes = std::atoi(t.c_str()), c.torpedoes = t.find('/') == std::string::npos ? c.tubes : std::atoi(t.c_str() + t.find('/') + 1);
+        c.boat = t.find('/') != std::string::npos, c.tubes = std::atoi(t.c_str()), c.torpedoes = t.find('/') == std::string::npos ? c.tubes : std::atoi(t.c_str() + t.find('/') + 1);
         book->classes.push_back(std::move(c));
     }
     // The small ones, as the orders of battle describe them; what is not said there is that of their kind.
@@ -171,7 +171,9 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         book->classes.push_back(std::move(c));
     }
     auto classOf = [&](const std::string& nation, const std::string& cls, const std::string& name, const std::string& kind) {
-        for (const std::string& n : {name, cls}) if (!n.empty()) for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == nation && book->classes[i].name == n) return int(i);
+        const bool boat = kindOf(kind) == Kind::Submarine;     // two classes may have one name: the submarines and the destroyers of the letter H
+        for (const bool strict : {true, false}) for (const std::string& n : {name, cls}) if (!n.empty()) for (size_t i = 0; i < book->classes.size(); ++i)
+            if (const Class& c = book->classes[i]; c.nation == nation && c.name == n && (!strict || c.boat == boat)) return int(i);
         for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == kind) return int(i);
         for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == usual(kindOf(kind))) return int(i);
         return -1;
@@ -210,6 +212,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     std::set<std::string> listed;
     Table first39, boats39;
     first39.read(f.oob + "/ships.tsv"), boats39.read(f.oob + "/submarines.tsv");
+    std::map<std::string, std::string> beyond;                  // nation and base beyond the map: the station that stands for it
+    if (Table t; t.read(f.navy + "/far_bases.tsv")) for (auto& r : t.rows) beyond[t.text(r, "nation") + "\t" + t.text(r, "base")] = t.text(r, "station");
     std::set<std::string> nameless;
     int inland = 0;
     auto take = [&](const std::string& path, const char* table, bool must) {
@@ -237,6 +241,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
                 for (auto& o : first39.rows) if (first39.text(o, "id") == s.id) port = portOf(first39.text(o, "base"), first39.text(o, "lat"), first39.text(o, "lon"));
                 for (auto& o : boats39.rows) if (boats39.text(o, "id") == s.id) port = flotilla[boats39.text(o, "flotilla")].port;
             }
+            if (port < 0) if (auto it = beyond.find(who + "\t" + base); it != beyond.end()) port = book->port(it->second);
             if (size_t cut = group.find(" , "); cut != std::string::npos) group.resize(cut);
             if (lost < now && !known) continue;
             // New ships work up for two months before they count [ours].

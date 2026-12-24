@@ -124,8 +124,9 @@ told Italy lets it be known that nobody has consulted it
 step it_out2
 title Coal from both
 days 45
+need sanctionslift = London has lifted the sanctions, and sells coal again
 text A train over the Brenner for every ship from Cardiff. Each side sends a little more than it wanted, so that the other does not send all.
-gives dial route.coal_britain 170% for 8;dial steel.civil 108% for 8;dial freeexport 115% for 8;alarm GB -3;alarm DE 2;favour GB 5 bought its coal when Berlin offered ours for nothing
+gives dial route.coal_britain 170% for 8;dial steel.civil 108% for 8;alarm GB -3;alarm DE 2;favour GB 5 bought its coal when Berlin offered ours for nothing
 told Italy buys coal in Cardiff and in the Ruhr
 step it_out3
 title Thirty good divisions

@@ -163,6 +163,18 @@ void Ui::reviewOpen(app::Game& g, int foe) {
 
     r.aims = aimsAccount(g);
     if (r.aims.size() > 4) r.aims.resize(4);
+    // What he believed of the enemy, and what was: the greatest of them, on the first, a middle and the last of the days on which it was written down.
+    std::map<int, int> weight;
+    for (auto& t : c.truths) if (t.hour >= r.from - 24 && t.hour <= r.until && (!foe || t.of == foe) && t.of < 64 && (foes >> t.of & 1)) weight[t.of] = std::max<int>(weight[t.of], t.were);
+    if (!weight.empty()) {
+        const int most = std::max_element(weight.begin(), weight.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
+        std::vector<Review::Thought> l;
+        for (auto& t : c.truths) if (t.of == most && t.hour >= r.from - 24 && t.hour <= r.until) l.push_back({t.hour, t.of, t.thought, t.were, t.placed, t.right});
+        for (size_t i = 0; i < l.size(); ++i) if (i == 0 || i + 1 == l.size() || i == l.size() / 2) r.thoughts.push_back(l[i]);
+    }
+    const Ruse* worst = nullptr;
+    for (auto& q : c.ruses) if (q.told && (q.on == me || c.friends(q.on, me)) && q.way != Ruse::Hearsay && q.since >= r.from - 24 * 60 && q.since <= r.until && (!foe || q.by == foe) && (!worst || q.most > worst->most)) worst = &q;
+    if (worst) { const std::string at_ = c.place(worst->cell); r.deceived = "Deceived: " + counted(worst->most, "division", "divisions") + (at_.find(' ') == at_.npos ? " near " : " ") + at_ + " in " + calendar::monthName(calendar::dateOf(worst->since / 24).month) + " that were never there"; }
     Story s;                                                    // the photograph: what it came to
     pictureFor(g, s, r.end == Account::Won ? "arms prisoners road" : r.end == Account::Fell || r.end == Account::Armistice ? "prisoners empty arms" : "arms road", r.end == Account::Won && foe ? uint8_t(foe) : me);
     r.picture = s.picture;
@@ -253,7 +265,8 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     // Day by day: ours upwards, theirs downwards.
     int64_t most = 1;
     for (auto& d : r.daily) most = std::max({most, d.first, d.second});
-    const float gh = std::clamp((y0 + h - 100 * s - y) / 2, 40 * s, 100 * s), mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
+    const float know = r.thoughts.empty() ? 0 : (30 + 17 * float(r.thoughts.size()) + (r.deceived.empty() ? 0 : 16)) * s;
+    const float gh = std::clamp((y0 + h - 100 * s - y - know) / 2, 26 * s, 100 * s), mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
     if (most > 20) {
         p.sign(c0, y + 6 * s, "Killed and wounded, day by day: ours above, the enemy's below", 11.5f, kFaint);
         for (size_t i = 0; i < r.daily.size(); ++i) {
@@ -263,6 +276,12 @@ void Ui::endSheet(Paint& window, app::Game& g) {
             if (down > 0) p.t.box(gx, mid + l, gx + gw, mid + l + down, alpha(kRed, 0.85f));
         }
         p.t.box(c0, mid, e, mid + l, alpha(kInk, 0.6f)), y = mid + gh + 20 * s;
+    }
+    if (know > 0 && y + know < y0 + h - 44 * s) {               // where we were wrong
+        const float k0 = e - 150 * s, k1 = e - 82 * s;
+        p.sign(c0, y, "Divisions of " + the(c.nations[size_t(r.thoughts[0].of)].name), 13, kFaint), p.sign(k0, y, "we thought", 11.5f, kFaint, Right), p.sign(k1, y, "there were", 11.5f, kFaint, Right), p.sign(e, y, "in their place", 11.5f, kFaint, Right), y += 7 * s;
+        for (auto& t : r.thoughts) p.t.box(c0, y, e, y + l, kRule), y += 15 * s, p.sign(c0, y, dayMonth(t.hour / 24), 12.5f), p.type(k0, y, std::to_string(t.thought), 12.5f, kInk, Right), p.type(k1, y, std::to_string(t.were), 12.5f, std::abs(t.thought - t.were) * 6 > t.were ? kRed : kInk, Right), p.type(e, y, say("%d of %d", t.right, t.placed), 12.5f, kInk, Right), y += 2 * s;
+        if (!r.deceived.empty()) y += 14 * s, p.sign(c0, y, fits(p, r.deceived, 12, e - c0), 12, kRed);
     }
     const float by = y0 + h - 44 * s;
     if (!g.keep.file.empty()) return;                           // the picture is being taken: without buttons

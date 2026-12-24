@@ -410,6 +410,31 @@ template <class A> void Campaign::visit(A& a) {
             for (auto& t : affairs.treaties) for (auto& x : t.draft) if (x.land >= lands_) a.ok = false;
         }
     }
+    // What each country believes of the others, and who tells it, belief.cpp and service.cpp: wherever there is any of it. It begins with a 22.
+    bool told_ = !estimates.empty();
+    if constexpr (A::reading) told_ = a.ok && a.p != a.end && *a.p == 22, estimates.clear(), haunts.clear(), letters.clear(), agents.clear(), keys.clear(), ruses.clear(), massings.clear(), flights.clear(), envoys.clear(), truths.clear(), rim_.clear(), rimOf_.clear(), wide_.clear(), wideAt_ = -1;
+    if (told_) {
+        uint8_t mark = 22;
+        a.number(mark);
+        // Of the whole table only what is there.
+        struct Line { uint8_t by, of; Estimate e; };
+        std::vector<Line> lines;
+        if constexpr (!A::reading) for (size_t n = 0; n < estimates.size(); ++n) for (size_t o = 0; o < estimates[n].size(); ++o) if (estimates[n][o].hour >= 0) lines.push_back({uint8_t(n), uint8_t(o), estimates[n][o]});
+        a.list(lines, [&](Line& l) { all(l.by, l.of, l.e.hour, l.e.whole, l.e.strength, l.e.soon, l.e.later, l.e.coming, l.e.divisions, l.e.men30); });
+        if constexpr (A::reading) {
+            estimates.assign(kNations, {});
+            for (auto& l : lines) if (l.by >= kNations || l.of >= kNations) a.ok = false; else { if (estimates[l.by].empty()) estimates[l.by].assign(kNations, {}); estimates[l.by][l.of] = l.e; }
+        }
+        a.list(haunts, [&](std::vector<Haunt>& h) { a.list(h, [&](Haunt& q) { all(q.cell, q.weight); }); });
+        a.list(letters, [&](Letter& l) { all(l.due, l.by, l.unit, l.r.cell, l.r.hour, l.r.power, l.r.men, l.r.heading, l.r.flags); });
+        a.list(agents, [&](Agent& q) { all(q.id, q.by, q.of, q.state, q.known, q.name, q.letters, q.cell, q.since, q.ready, q.heard, q.ended); });
+        a.list(keys, [&](Key& q) { all(q.by, q.of, q.use, q.reads, q.suspect, q.since, q.dark); });
+        a.list(ruses, [&](Ruse& q) { all(q.by, q.on, q.way, q.told, q.cell, q.since, q.until, q.seen, q.hides, q.most), a.list(q.units, [&](int32_t& i) { a.number(i); }), a.list(q.places, [&](int32_t& i) { a.number(i); }); });
+        a.list(massings, [&](Massing& q) { all(q.by, q.of, q.called, q.usual, q.now, q.since, q.told, q.gone); });
+        a.list(flights, [&](Flight& q) { all(q.by, q.ordered, q.cell, q.due, q.asked, q.done); });
+        a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
+        a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -501,6 +526,17 @@ bool Campaign::sound() const {
         for (auto& c : b.cans) ok &= c.foe >= 0 && c.foe < states::kPowers;
     }
     for (auto* l : {&rested, &spoken}) for (auto& r : *l) ok &= r.nation < kNations && r.foe < kNations;
+    ok &= haunts.empty() || haunts.size() == kNations;
+    for (auto& l : haunts) for (auto& h : l) ok &= on(h.cell) && h.weight > 0;
+    auto two = [](uint8_t a, uint8_t b) { return a > 0 && a < kNations && b > 0 && b < kNations; };
+    for (auto& l : letters) ok &= two(l.by, 1) && l.unit >= 0 && size_t(l.unit) < units.size() && cell(l.r.cell) && l.r.heading < 8;
+    for (auto& q : agents) ok &= two(q.by, q.of) && q.state <= Agent::Home && cell(q.cell) && q.name >= 0;
+    for (auto& q : keys) ok &= two(q.by, q.of) && q.use >= 0 && q.use <= 2;
+    for (auto& q : ruses) { ok &= two(q.by, q.on) && q.way <= Ruse::Hearsay && on(q.cell) && cell(q.hides) && q.units.size() == q.places.size() && cells(q.places); for (int32_t i : q.units) ok &= i >= 0 && size_t(i) < units.size(); }
+    for (auto& q : massings) ok &= two(q.by, q.of);
+    for (auto& q : flights) ok &= two(q.by, 1) && on(q.cell);
+    for (auto& q : envoys) ok &= two(q.by, q.of);
+    for (auto& q : truths) ok &= q.of < kNations;
     for (auto& f : overseas) {
         ok &= f.nation > 0 && f.nation < kNations && f.host > 0 && f.host < kNations && staff(f.hq) && cell(f.from) && cell(f.to) && cell(f.place) && cell(f.quay) && f.why < Overseas::kWhys && f.told < Overseas::kWhys && f.plea < Overseas::kPleas && cell(f.first) && cell(f.last) && cell(f.goal);
         ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
@@ -540,6 +576,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
+    if (reports) rims();
     return true;
 }
 

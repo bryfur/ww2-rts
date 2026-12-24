@@ -98,10 +98,11 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     std::vector<uint8_t> there = landOf(host, {his});
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; !u.gone_() && u.state != State::Mobilising) {
         const Type& t = types[size_t(u.type)];
-        if (foes >> u.nation & 1) { if (!u.inField()) continue; foe += potential(u) * (!front[size_t(u.cell)] ? closeBy[size_t(u.cell)] ? 0.3 : 0.0 : toHim[size_t(u.cell)] ? 1.0 : 0.4); across += toUs[size_t(u.cell)] ? size(t) : 0; continue; }
-        if (u.nation == n) continue;
+        if (foes >> u.nation & 1 || u.nation == n) continue;
+        if (t.local) continue;
         if (u.inField() && there[size_t(u.cell)] && friends(host, u.nation)) ours += potential(u);
     }
+    for (auto& q : believed(n, true)) if (foes >> q.nation & 1) foe += q.whole / 10.0 * (!front[size_t(q.cell)] ? closeBy[size_t(q.cell)] ? 0.3 : 0.0 : toHim[size_t(q.cell)] ? 1.0 : 0.4), across += toUs[size_t(q.cell)] ? q.size : 0;
     w.lost = !friends(host, owner[size_t(his)]) || taken * 3 > whole;
     w.pressed = taken * 1000 > whole * kLand;
     const double need = std::clamp(foe / std::max(1.0, ours), 0.2, 1.5);

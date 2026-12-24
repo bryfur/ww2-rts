@@ -567,6 +567,14 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
         if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) cross(c, a, b), cross(c + 1, b, a);
         if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) cross(c, a, b), cross(c + g.w, b, a);
     }
+    // Whom it could get at by land: over its friends' land, its enemies', and that of all it thinks of going for.
+    uint64_t byLand = 0;
+    {
+        std::vector<uint8_t> seen(g.size());
+        std::vector<int32_t> way;
+        for (int c : g.landCells) if (owner[size_t(c)] == n) seen[size_t(c)] = 1, way.push_back(c);
+        for (size_t k = 0; k < way.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(way[k], e); q >= 0 && g.land[size_t(q)] && !seen[size_t(q)]) if (const uint8_t a = owner[size_t(q)]; a && (through[a] || enemies(n, a) || (whom >> a & 1))) seen[size_t(q)] = 1, way.push_back(q), byLand |= 1ull << a;
+    }
     for (int o = 1; o < kNations; ++o) if ((whom >> o & 1) && strong[size_t(o)] > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[o] >= 0) {
         states::Can c;
         c.foe = cabinets.power[o];
@@ -597,6 +605,7 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
             const int mud = kMud + (lat < kWarm ? kSouth : 0);
             c.days = int16_t(kStart + far / 2), c.left = int16_t(now < mud ? mud - now : 365 + mud - now);
         }
+        if (!(byLand >> o & 1)) c.odds = states::Can::kNoWay;
         out.push_back(c);
     }
     return out;

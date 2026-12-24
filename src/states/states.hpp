@@ -208,6 +208,7 @@ struct Push {
 struct Can {
     int8_t foe = -1;
     int16_t odds = 0;                                           // points, tenths, as in Outlook: what nobody else needs against what he has
+    static constexpr int16_t kNoWay = -1000;                    // odds: neither by land nor over the sea would a soldier of ours get there: such a war is not begun
     int16_t bound = 0;                                          // thousandths of its strength that fight already, on other fronts than his
     int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
     int16_t gather = 0;                                         // days until as many as it takes stand at his border

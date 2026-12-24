@@ -11,7 +11,7 @@ What a player does with it, what the rules are, who decides. Voyages of troops t
 
 ## What a player does
 
-1. Divisions or an army in hand, he points at an enemy's shore. **One slip**: the staff's opinion in plain words first; then who goes, from which harbours, in how many ships, how long at sea; the first wave; the day and the hour, by moon and tide, with an earlier and a later day beside it; what is known to stand there; what kind of shore it is; who rules the sea and the sky on the way; how the second week is fed; what it may cost. "Prepare" is the stamp.
+1. Divisions or an army in hand, he points at an enemy's shore. **One slip**: the staff's opinion in plain words, and what happens if it fails ("If the harbour is not taken in ten days, two of the five divisions must come back"). Then four lines: who goes and from where; the day and the hour, with an earlier and a later one beside it; who stands there; who rules sea and sky. Under "More": ships and days at sea, the first wave, the shore, the second week, the price. "Prepare" is the stamp.
 2. **Weeks of preparation**: trains to the harbours, ships taken out of trade, a rehearsal. The slip shows how far it is. He may put the day off or call it off. The other side may notice, and he is told when it seems to have.
 3. **The day.** Ships sail so that they are there at the hour. Submarines, aircraft and warships find them as they find any convoy. Then waves, hour by hour, against whoever stands there. Held, or thrown back into the sea.
 4. **The beachhead** is a front with a staff of its own. It lives on what comes over the beach, and later through the harbour. That is what the second week is about.

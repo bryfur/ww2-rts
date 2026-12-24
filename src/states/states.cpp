@@ -574,15 +574,18 @@ Urge States::urge(int r) const {
         const bool attack_ = data->questions[size_t(q)].form == Question::Attack;
         if (attack_ || me.foes) {
             int late = 0, weak = 0, bound = 0;
+            bool cannot = false;                                // a war that cannot be waged is not declared
             for (int x : a.about) if (const int o = data->questions[size_t(x)].target; o >= 0 && !last_.side[o].beaten) if (const Can* c = last_.answer(a.power, o)) {
                 weak = std::max(weak, std::clamp(-int(c->odds), 0, 400)), bound = std::max(bound, int(c->bound));
                 if (c->days > 0 && attack_) late = std::max(late, std::clamp((100 - (int(c->left) - std::max(int(c->gather), a.lead)) * 100 / c->days) * 10, 0, kLateMost));
                 if (attack_ && !open_) u.unready = std::max(u.unready, std::clamp(1000 - int(c->ready), 0, 1000) / 2);
+                cannot |= attack_ && c->odds == Can::kNoWay;
             }
             // The war that it is made for is not one that holds it back.
             for (int p = 0; p < n; ++p) if (open_ && (whole & bit(p))) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
             u.burden += busy(bound);
             if (!open_) u.unready = std::max(u.unready, weak), u.ground -= late;
+            if (cannot) u.unready = std::max(u.unready, 2000);
         }
         if (t >= 0) for (auto& w : treaties_) if (w.kind == 0 && ((w.a == a.power && w.b == t) || (w.b == a.power && w.a == t))) u.burden += 60 * data->powers[size_t(a.power)].bold / 10 / (1 + 2 * broken_[a.power]);        // its own signature stands against it: for whoever has broken one it counts for little
     }

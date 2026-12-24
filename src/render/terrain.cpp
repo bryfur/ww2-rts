@@ -183,7 +183,7 @@ void Terrain::work() {
     }
 }
 
-static bool rim(double lon, double lat) { return lon < -21.7 || lon > 56.7 || lat < 36.05 || lat > 69.95; }        // where chartShare() of shaders/globe.glsl is less than 1
+static bool rim(double lon, double lat) { return !map::ball::inner(lon, lat); }        // where chartShare() of shaders/globe.glsl is less than 1
 // Does the picture show land beyond the chart, or its fading rim?
 bool Terrain::beyond(const Camera& cam, double aspect) {
     double x, y, lon, lat;
@@ -466,6 +466,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     if (globe.schemed()) frame.globe[0] = 0;                            // one sheet in one scheme of colours: the chart knows countries only, not whose colony a land is
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
+    frame.sheet[0] = float(map::ball::southern ? map::ball::kSouth : 34), frame.sheet[1] = float(map::ball::southern ? map::ball::kSouthWest : -25), frame.sheet[2] = frame.sheet[3] = 0;
     if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on
     if (frame.globe[0] <= 0) {}                                         // nothing of the chart is seen: what it has stays at hand
     else if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
@@ -511,7 +512,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
                 double w = 1e9, e = -1e9, s = 1e9, n = -1e9;
                 for (int q : four) w = std::min(w, lon[q]), e = std::max(e, lon[q]), s = std::min(s, lat[q]), n = std::max(n, lat[q]);
                 const double bow = d.size / kBlocks > 60000 ? 0.4 : 0.05;                   // between the corners a parallel bends
-                if (e < -25 - bow || w > 60 + bow || n < 34 - bow || s > 72 + bow) continue;
+                if (e < -25 - bow || w > 60 + bow || n < (map::ball::southern ? map::ball::kSouth : 34) - bow || s > 72 + bow) continue;
                 auto& runs = frame.globe[0] >= 1 && !rim(w - bow, s - bow) && !rim(e + bow, n + bow) ? inner_ : outer_;
                 if (!runs.empty() && runs.back().tile == i && runs.back().first + runs.back().count == block_[b]) runs.back().count += block_[b + 1] - block_[b];
                 else runs.push_back({i, block_[b], block_[b + 1] - block_[b]});

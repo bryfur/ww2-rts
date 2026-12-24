@@ -299,6 +299,9 @@ private:
     int weighedFor_ = -1, weighedAt_ = -1, arrowEnd_ = -1;
     int asking_ = -1;                                          // the headquarters the slip under the clock speaks for
     int previewCell_ = -1, previewUnit_ = -1;
+    int livesCell_ = -1, livesHour_ = -1;
+    campaign::Campaign::Living lives_;                          // of the place he points at in the desert
+    std::string livesAt(const app::Game&, int cell, int hq = -1);
     campaign::Reply preview_;
     app::Crossing oversea_;                                     // what it would be by sea, where no way leads by land
     int crisisWas_ = -1;                                       // the speed he had set for peace before a crisis of ours began
@@ -1084,6 +1087,10 @@ private:
     double landBack_[3] = {};                                   // where the map was before all of Europe was shown
     int landHands_ = -1, landRows_ = 12;                        // rows of the list
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
+    std::string landShort_;                                     // of a land under another: whose it is, in two words
+    int landLines_ = 0;                                         // of the record that are about it
+    void landDress(const campaign::Campaign& c);                // record.cpp
+    void landRecord(app::Game& g);
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it
     std::string deedGroup_;                                     // whose deeds lie open: Deed::group

@@ -379,7 +379,7 @@ void Campaign::air() {
                 }
             }
             v *= 1 - 0.4f * d / float(w.reach + 64);
-            v *= 0.85f + 0.3f * unit(int(i), 20, z);
+            v *= 0.85f + 0.3f * unit(int(i), 20, ground->zoneName(z, zonesWide_));
             if (v > best + 0.2f) best = v, w.zone = int32_t(z), w.sortie = what;
         }
         if (Country* own = books(w.nation); w.zone >= 0 && own) {    // without spirit on its field a group stays there

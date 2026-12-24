@@ -202,6 +202,7 @@ struct Push {
     int16_t own = 0, relief = 0, claim = 0, asked = 0;          // what it is for: its own land, a friend who is hard pressed, land it claims, the word of an ally who asks
     int16_t stormed = 0, elsewhere = 0;                         // what it has to hold meanwhile; another attack of its own
     int16_t bare = 0;                                           // what bringing so many together would lay bare on its other fronts
+    bool desert = false;                                        // no mud and no snow, and what road and wells can feed is the first question
     bool around = false;                                        // the way through neutral countries is better, and its government may go it
 };
 // "Can we?" What the supreme command answers its government for each war that one thinks of (src/campaign/supreme.cpp).

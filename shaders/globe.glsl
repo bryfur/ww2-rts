@@ -48,6 +48,6 @@ vec3 seaOf(float height, float lit) {
 }
 float chartShare(vec2 uv) {                                         // 1 on Europe's chart, 0 from its edge on; in between some 220 km. As Terrain::prepare() has it
     vec2 q = uv * vec2(360.0, 180.0) - vec2(180.0, 90.0);
-    vec2 e = min(q - vec2(-25.0, 34.0), vec2(60.0, 72.0) - q);
-    return smoothstep(0.05, 2.0, min(e.x * 0.62, e.y));
+    vec2 far_ = vec2(60.0, 72.0) - q, e = min(q - vec2(-25.0, 34.0), far_), s = min(q - frame.sheet.yx, far_);       // Europe, and with the land south of it: map::ball::charted()
+    return smoothstep(0.05, 2.0, max(min(e.x * 0.62, e.y), min(s.x * 0.62, s.y)));
 }

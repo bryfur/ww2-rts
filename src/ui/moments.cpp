@@ -165,6 +165,10 @@ bool Ui::tellStory(app::Game& g, Story s) {
             }
         }
     }
+    if (war && !s.facts.count("border")) {                      // no land where they meet: the button leads to the country itself
+        const uint8_t there = s.key == "war.by_us" && whom ? whom : who;
+        for (auto& k : c.ground->cities) if (k.capital && k.country == there) s.at = {c.ground->mapX(k.cell), c.ground->mapY(k.cell)}, s.far = 1.4e6;
+    }
     const uint8_t loser = s.key.starts_with("capital.") ? whom : who;
     if (loser && !war) {                                        // a country that is beaten, or about to be
         const Nation& n = c.nations[loser];
@@ -485,7 +489,7 @@ void Ui::storyClose(app::Game& g, bool go) {
     sound::eventOver();
     sound::play(sound::Cue::Paper);
     if (go && (s.at.x != 0 || s.at.y != 0)) g.lookAt(s.at.x, s.at.y, s.far > 0 ? s.far : 250e3);
-    else if (s.ran && stories_.empty() && !ask_ && !pool_ && !lull_ && !slips_.his()) g.paused = false;
+    else if (!go && s.ran && stories_.empty() && !ask_ && !pool_ && !lull_ && !slips_.his()) g.paused = false;
 }
 bool Ui::storyKey(app::Game& g, int k) {
     if (stories_.empty() || !stories_[0].open) return false;

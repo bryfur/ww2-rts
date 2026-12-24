@@ -300,6 +300,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
                 for (size_t i = 0; i < towns.size() && i < 4; ++i) names.push_back(english(towns[i]->name));
                 if (!names.empty()) s.known[k ? "towns2" : "towns1"] = list(names), s.known[k ? "Towns2" : "Towns1"] = list(names);
             }
+            for (int k : {0, 1}) { int64_t men = 0; for (auto& u : c.units) if (u.nation == h->half[k] && !u.gone_()) men += u.men; if (men >= 5000) s.known[k ? "army" : "army2"] = rough(men); }
             int64_t cut = 0;                                    // the men that the sea keeps from it
             for (auto& u : c.units) if (u.nation == e.nation && !u.gone_() && u.cell >= 0 && c.types[size_t(u.type)].kind != Type::Fortress && c.seat(e.nation) >= 0 && !c.ground->byLand(u.cell, c.seat(e.nation))) cut += u.men;
             if (cut >= 5000) s.known["Oversea"] = "Some " + rough(cut);

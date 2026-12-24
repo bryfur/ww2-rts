@@ -313,14 +313,25 @@ std::vector<Memo> memos(const Campaign& c) {
     if (Campaign::playerDecides) for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0) out.push_back(plea(c, f));
     // His own country is at war with itself, and it is the first days: which half does he lead?
     if (Campaign::playerDecides) if (const Split* s = c.choice()) {
-        const std::string &me_ = c.nations[s->half[0]].name, &they = c.nations[s->half[1]].name;
-        auto men = [&](uint8_t n) { int64_t m = 0; for (auto& u : c.units) if (u.nation == n && !u.gone_()) m += u.men; return std::to_string((m + 5000) / 10000 * 10) + ",000"; };
         const Schism* row = c.rowOf(*s);
+        const std::string me_ = row && !row->was.empty() ? row->was : c.nations[s->half[0]].name, &they = c.nations[s->half[1]].name;
+        // What each of them has, as it stands tonight.
+        std::string has[2];
+        int64_t men[2] = {}, skill[2] = {}, tons[2] = {};
+        for (auto& u : c.units) if (const int k = s->side(u.nation); k >= 0 && !u.gone_()) men[k] += u.men, skill[k] += int64_t(u.men) * u.experience;
+        for (auto& q : c.sea.ships) if (const int k = s->side(q.nation); k >= 0 && !q.gone()) tons[k] += q.tons;
+        for (int k : {0, 1}) {
+            std::vector<std::string> l = {"some " + std::to_string((men[k] + 5000) / 10000 * 10) + ",000 men who can fight"};
+            if (tons[k] > tons[1 - k] * 3 / 2) l.push_back("most of the fleet");
+            if (s->chest[k].gold > s->chest[1 - k].gold) l.push_back("the gold");
+            if (men[0] && men[1] && skill[k] / men[k] > skill[1 - k] / men[1 - k] + 20) l.push_back("the better trained troops");
+            has[k] = listed(l);
+        }
         Memo m;
         m.id = "side:" + std::to_string(s->since), m.due = (s->since + Campaign::kChooses + 1) * 24, m.standing = 0, m.title = "Two governments";
-        m.text = (row ? row->text + ". " : std::string()) + "From tonight there are two states in this country, and each calls the other the rebels.\nThe government has some " + men(s->half[0]) + " men who can fight, most of the fleet, " + (s->chest[0].gold > s->chest[1].gold ? "the gold, " : "") + "and few officers. The others have some " + men(s->half[1]) + ", the greater part of the officers, and the best troops."
+        m.text = (row ? row->text + ". " : std::string()) + "From tonight there are two states in this country, and each calls the other the rebels.\nThe government has " + has[0] + ". The others have " + has[1] + "."
             "\nYou lead one of the two from now on, and cannot change again. What each of them does to people stands in the record every month, and neither is yours to order or to stop.";
-        m.answers = {{"Lead " + me_, "You go on as the government that was elected, with whoever is loyal."}, {"Lead " + they, "You take over the forces of those who have risen against it. " + me_ + " is your enemy then, and led by others."}};
+        m.answers = {{"Lead " + me_, (row && !row->lead.empty() ? row->lead : std::string("You go on as the government there was, with whoever is loyal")) + "."}, {"Lead " + they, "You take over the forces of those who have risen. " + upper(me_) + " is your enemy then, and led by others."}};
         out.push_back(std::move(m));
     }
     // A land has come under our troops: who governs there is for him to say. What each of them means is said at once; nothing else is his to order there.

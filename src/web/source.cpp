@@ -102,7 +102,8 @@ struct Fetched : Source {
         if (at > size_ || n > size_ - at) return nullptr;
         room.resize(n);
         if (n > 4 * kBlock) {                                                               // an index, or all the models: once, and not through the blocks
-            if (const auto less = map::readFar(path + ".index.less"); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
+            const auto ends = [&](const char* with) { const std::string w = with; return path.size() > w.size() && !path.compare(path.size() - w.size(), w.size(), w); };
+            if (const auto less = ends(".map") || ends(".net") ? map::readFar(path + ".index.less") : std::vector<uint8_t>(); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
             fetch(at, at + n, room.data());
             return room.data();
         }
@@ -128,7 +129,7 @@ std::unique_ptr<Source> openSource(const std::string& path) {
 std::vector<uint8_t> readFar(const std::string& path) {
     std::vector<uint8_t> b = readWhole(path), out;
     if (!b.empty()) return b;
-    for (const char* end : {"", ".less"}) if (const auto f = openSource(path + end)) {
+    for (const char* end : {"", ".less"}) if (const auto f = *end && path.ends_with(".less") ? nullptr : openSource(path + end)) {
         std::vector<uint8_t> room;
         for (uint64_t at = 0; at < f->size(); at += 1 << 20) {                            // by the megabyte: what the camera asks for goes in between
             const auto* p = f->read(at, size_t(std::min<uint64_t>(1 << 20, f->size() - at)), room);

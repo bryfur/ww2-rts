@@ -261,12 +261,15 @@ void main() {
     int fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);        // src/map/things.cpp plants its hedges by the same square
     int water_ = -1;                                                // Asia's farming, 128 set: map::Look. When the rice stands in water; -1: Europe's
     float most_ = 0.0;
-    if (land.r > 127u) water_ = divide, divide = 0, most_ = (land.r & 4u) != 0u ? 0.52 : 0.86, fieldKind = fieldKind == 0 ? NARROW : fieldKind == 1 ? PADDY : SMALL;
     // The tint of the ground and the kinds of trees are read up to a mile to one side, in waves: where one ends no square of two kilometres shows.
     vec2 q2 = vec2(w - MAP_ORIGIN) * 0.0005;
     vec2 aside = vec2(sin(q2.y * 3.7 + 2.1 * sin(q2.x * 1.3)), sin(q2.x * 4.1 + 2.3 * sin(q2.y * 1.1))) * 0.55 + vec2(sin(q2.y * 11.0 + 1.7 * sin(q2.x * 5.3)), sin(q2.x * 12.7 + 1.9 * sin(q2.y * 4.9))) * 0.22;
     land = texelFetch(lands, clamp(ivec2(q2 + aside), ivec2(0), ivec2(4095)), 0).rg;
     int style = int(land.r & 7u), earth_ = style;
+    if (land.r > 127u) {                                            // no hedges there that would have to stand by the square: the farming changes along the same waves
+        int kind_ = int(land.r >> 3 & 3u);
+        water_ = int(land.r >> 5 & 3u), divide = 0, most_ = (land.r & 4u) != 0u ? 0.52 : 0.86, fieldKind = kind_ == 0 ? NARROW : kind_ == 1 ? PADDY : SMALL;
+    }
     if (land.r > 127u) style = (land.r & 3u) == 1u ? SOUTH : (land.r & 3u) == 2u ? RUSSIAN : 0, earth_ = fieldKind == NARROW && style != RUSSIAN ? LOESS : style;
     float needles = float(land.g) / 255.0;
     float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot);
@@ -387,6 +390,7 @@ void main() {
             vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.500, 0.470, 0.320), vec3(0.538, 0.482, 0.334), n0), gold)) * (0.9 + 0.2 * n1);
             if (water_ >= 0) {                                      // Asia: the plots run together to their mean, block by block as long as one sees blocks
                 float lot = mix(n1, n0, BEYOND(60.0) ? smoothstep(60.0, 400.0, foot) : 0.0);
+                lot = mix(lot, 0.5, BEYOND(600.0) ? smoothstep(600.0, 2000.0, foot) : 0.0);
                 Grown far_ = fieldKind == PADDY ? riceOn(1979346392u, 3483815742u, frame.season + 0.7 * (lot - 0.5) + 0.6 * (n2 - 0.5), water_) : Grown(F_EARTH, 0.0, 0.0, 0.0, 0.5, 0.0);
                 #define YEAR(a_, b_, c_, d_) (smoothstep(a_, b_, frame.season) * (1.0 - smoothstep(c_, d_, frame.season)))
                 bool tropic = fieldKind == SMALL || water_ > 0;

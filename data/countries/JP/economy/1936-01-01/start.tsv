@@ -52,7 +52,7 @@ foreign.arms	80		ours	low	Ironworks
 foreign.build	260		ours	low	Dams, harbours, airfields
 foreign.transport	20		ours	low	
 foreign.civil	0		ours	low	
-service.army	215	thousand	ours	low	The classes with the colours and the career soldiers; who was called back for China is in the rows recall: 240 thousand together in 1936, 1,249 in 1939 (data/world/army_sums.tsv)
+service.army	238	thousand	ours	low	The classes with the colours and the career soldiers; who was called back for China is in the rows recall: 240 thousand together in 1936, 1,249 in 1939 (data/world/army_sums.tsv)
 service.air	25	thousand	ours	low	The army's airmen, counted here apart from it
 service.navy	99	thousand	memory	medium	
 rm_per_worker	190		ours	low	Small workshops, old machines, many hands, long days

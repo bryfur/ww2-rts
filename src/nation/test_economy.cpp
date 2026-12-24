@@ -695,7 +695,8 @@ int main(int, char** argv) {
     for (const Land& l : std::vector<Land>{{"SU", "1936-01-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}}, {"SU", "1939-09-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}},
             {"GB", "1936-01-01", "1939-09-01", "Germany", {"steel", "made.coal", "exports", "kind.truck"}},
             {"IT", "1936-01-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}, {"ES", "1939-09-01", "1941-12-31", "United Kingdom", {"made.coal", "steel", "exports", "imported.petrol", "ammo"}},
-            {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}}) {
+            {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}},
+            {"JP", "1936-01-01", "1941-12-01", "United Kingdom", {"steel", "made.coal", "imported.coal", "tanks", "aircraft", "ammo", "kind.truck"}}, {"JP", "1939-09-01", "1941-12-01", "United Kingdom", {"steel", "imported.coal", "aircraft", "ammo", "kind.truck"}}}) {
         Files c;
         std::string why;
         const std::string id = std::string(l.id) + " " + std::string(l.start, 4);
@@ -880,7 +881,7 @@ int main(int, char** argv) {
     }
 
     // Programmes of the player: the day they are promised for is the day they are finished, the order counts, nothing comes from nowhere, and without one nothing is different.
-    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "ES", "DE36", "FR36", "GB36", "SU36", "IT36"}) {
+    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "ES", "DE36", "FR36", "GB36", "SU36", "IT36", "JP", "JP36"}) {
         const std::string id = land;
         const bool early = id.size() > 2;
         Files g;

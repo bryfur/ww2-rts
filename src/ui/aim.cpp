@@ -75,6 +75,7 @@ void Ui::strikeAt(app::Game& g, std::vector<int> who, int foe, bool more) {
     std::vector<int> in, tanks, from, stay, lost;
     int at = 0;
     bool guns = false;
+    int smoke = 0;
     Battle* b = tell(g);
     for (const Blow& w : a.blows) {
         if (w.how == Blow::Shell) { guns = true; continue; }
@@ -82,7 +83,9 @@ void Ui::strikeAt(app::Game& g, std::vector<int> who, int foe, bool more) {
         const Company& c = b->companies[size_t(w.company)];
         const Order o = w.how == Blow::Stay ? Order::Hold : w.how == Blow::From && !armoured(c) ? Order::Move : Order::Assault;
         if (!g.order(w.company, o, w.how == Blow::Stay ? g.scene.x + c.x / 10.0 : x, w.how == Blow::Stay ? g.scene.y + c.y / 10.0 : y) && !g.order(w.company, o, g.scene.x + e.x / 10.0, g.scene.y + e.y / 10.0)) { lost.push_back(w.company); continue; }
-        b->call(w.company, Word::FireAt, foe);                  // whoever can already does, on its way too
+        const bool under = w.how == Blow::Close && a.bites && c.candles > 0;
+        b->call(w.company, under ? Word::Smoke : Word::FireAt, foe);         // whoever can already fires at him, on its way too; tanks that go in at guns throw smoke first
+        smoke += under;
         (w.how == Blow::Storm ? in : w.how == Blow::Close ? tanks : w.how == Blow::From ? from : stay).push_back(w.company);
         at = std::max(at, w.metres);
     }
@@ -94,18 +97,19 @@ void Ui::strikeAt(app::Game& g, std::vector<int> who, int foe, bool more) {
     if (d.who.empty() && !guns) { refusal_ = "They cannot get there", refusedAt_ = -1; return; }
     std::string s;
     const std::string at_ = " at the " + him;                   // once: "3./Rifle 12 goes in at the machine-gun company, 4. fires from 500 m"
-    if (!in.empty()) s = names(g, in) + (in.size() == 1 ? " goes in" : " go in") + at_;
+    if (!in.empty()) s = names(g, in) + (in.size() == 1 ? " goes in" : " go in") + at_ + (smoke ? " under smoke" : "");
+    if (smoke) d.called = b->tick - kWordLasts + 3;             // and at him in two minutes: one word at a time
     if (!from.empty()) s += (s.empty() ? "" : ", ") + names(g, from) + (from.size() == 1 ? " fires" : " fire") + (s.empty() ? at_ : "") + " from " + far_(at);
     if (!stay.empty()) s += (s.empty() ? "" : ", ") + names(g, stay) + (stay.size() == 1 ? " fires" : " fire") + (s.empty() ? at_ : "") + " from where " + (stay.size() == 1 ? "it stands" : "they stand");
     d.what = s;
     // What they cannot do, and who could.
     const bool alone = a.tanks > 0 && !a.infantry;
     if (!a.useless.empty()) d.help = names(g, a.useless) + (a.useless.size() == 1 ? " has" : " have") + " nothing that hurts " + (a.hard ? "tanks" : "him") + " from there.", d.aid = helper(g, foe, d.who, true);
-    else if (alone && a.bites) d.help = std::string("He can knock out our tanks") + (a.hidden ? ", and tanks do not see into " + std::string(seen.ground.coverAt(e.x / 10, e.y / 10) == Wood ? "a wood" : "houses") + ": they do not go in alone." : ": they stop and fire from there."), d.aid = helper(g, foe, d.who, false);
+    else if (alone && a.bites) d.help = std::string("He can knock out our tanks") + (a.rush ? ", but his guns are few: in at once costs least." : ": they stop short of him and fire. Infantry or shells first would help."), d.aid = helper(g, foe, d.who, false);
     else if (alone && a.hidden) d.help = "Tanks alone in " + std::string(seen.ground.coverAt(e.x / 10, e.y / 10) == Wood ? "a wood" : "a village") + " see little. Infantry beside them would.", d.aid = helper(g, foe, d.who, false);
     else if (!a.known) d.help = "Nobody has made out yet what stands there.";
-    if (alone && !d.help.empty() && d.aid < 0) d.help += " No infantry is near.";
-    d.smoke = alone && a.bites;
+    if (alone && !a.rush && !d.help.empty() && d.aid < 0) d.help += " No infantry is near.";
+    d.smoke = alone && a.bites && !smoke;
     d.shells = !guns && (!d.help.empty() || e.dug > 400) && shootAt(g, e.x / 10, e.y / 10).can();
     if (d.aid >= 0) d.help += " " + Words::bare(g, seen.companies[size_t(d.aid)]) + " stands " + far_(std::hypot(seen.companies[size_t(d.aid)].x - e.x, seen.companies[size_t(d.aid)].y - e.y) / 10) + " away.";
     for (int i : d.who) d.men += b->companies[size_t(i)].men, d.machines += b->companies[size_t(i)].vehiclesRunning();

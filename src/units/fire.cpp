@@ -165,7 +165,7 @@ void Fire::flares(const app::Game& g, Stage& stage, int i) {
     const Vec3 e{foot.x + wind_.x * age * 1.5f + sway, foot.y + wind_.y * age * 1.5f, foot.z + high};
     const float wide = std::max(0.9f, 2.2f * land_->frame.pixel * d);
     // A white point with a soft ring of light about it, not the star of a shot.
-    add(Ground, e, (age < 2 ? 3.0f : 9.0f) * wide, rgba(0.90f, 0.95f, 1, 0.45f * bright * dark_), 1, h);
+    add(Ground, e, (age < 2 ? 2.0f : 4.6f) * wide, rgba(0.90f, 0.95f, 1, 0.30f * bright * dark_), 1, h);
     add(Ground, e, (age < 2 ? 1.0f : 2.6f) * wide, rgba(1, 1, 1, 0.9f * bright), 1, h);
     add(Streak, {e.x, e.y, e.z - 0.5f * wide}, 0.85f * wide, rgba(0.95f, 0.98f, 1, 1), 9 * bright, h, {0, 0, wide});
     if (age > 0.8f) for (uint32_t q = 0; q < 5; ++q) {          // the thread of smoke above it

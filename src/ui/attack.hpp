@@ -1,5 +1,5 @@
 // "Attack him": what each of several companies does when they are sent at one enemy. Riflemen go in, machine guns and anti-tank guns go where they can hit him and stay there, tanks go in at whoever cannot hurt
-// them and stop before whoever can. It says as well what they cannot do. Only from what the player's side knows; no picture and no clock: test_orders.cpp.
+// them, and at a few guns that can if they are many or he lies pinned close by; before more they stop.  It says as well what they cannot do. Only from what the player's side knows; no picture and no clock: test_orders.cpp.
 #pragma once
 #include "formation.hpp"
 #include <climits>
@@ -14,7 +14,7 @@ struct Blow {
 };
 struct Assault {
     std::vector<Blow> blows;
-    bool known = false, hard = false, bites = false, hidden = false;       // he is known for what he is; has armour; can knock out the tanks that are sent; lies where tanks do not see him
+    bool known = false, hard = false, bites = false, hidden = false, rush = false;       // he is known for what he is; has armour; can knock out the tanks that are sent; lies where tanks do not see him; they go in at him all the same
     std::vector<int> useless;                                   // of those sent: they have nothing that hurts him
     int infantry = 0, tanks = 0;
 };
@@ -57,6 +57,15 @@ inline Assault attackOn(const sim::Battle& b, const std::vector<int>& who, int e
     std::vector<int> in;                                        // who goes in, by the side he comes from
     auto far = [&](const Company& c) { return std::hypot(float(c.x / 10 - ex), float(c.y / 10 - ey)); };
     for (int i : who) if (const Company& c = b.companies[size_t(i)]; types[c.type].branch != Branch::Artillery) out.tanks += armoured(c), out.infantry += !armoured(c) && !crewed(c), out.bites |= armoured(c) && bites(foe, c);
+    // Before guns that go through their plate standing off is the worst of it: at Mokra II (24 December 2026, one fight each way, by the save of 08:46) two companies that fired from 250 to 650 m lost 5 to 12 tanks and
+    // broke, the same two that went straight in lost one, under their own smoke none, and the four guns ran after eight minutes. One company alone from half a kilometre was beaten off either way.
+    if (out.bites && !out.hard) {
+        int his = 0, ours = 0;
+        float near = 1e9f;
+        for (int i : who) if (const Company& c = b.companies[size_t(i)]; armoured(c)) ours += c.vehiclesRunning(), near = std::min(near, far(c));
+        for (auto& g : types[foe].group) if (g.weapon >= 0 && weapons[g.weapon].pierce500 >= 13) his += g.count;
+        out.rush = ours >= 10 * his || (e.suppression >= 400 && near < 300);
+    }
     // A place at such a distance from which he can be seen: near to where they are, in cover, from the side he does not look to, not under the eyes of his neighbours, and not on one another.
     std::vector<std::pair<int32_t, int32_t>> taken;
     auto post = [&](const Company& c, int from, int to, bool flank) {
@@ -87,9 +96,9 @@ inline Assault attackOn(const sim::Battle& b, const std::vector<int>& who, int e
         if (!reach) out.useless.push_back(i);
         const bool guns = crewed(c) || k == Branch::MachineGun || k == Branch::Train || k == Branch::AntiAir;
         // Tanks before anti-tank guns, and before armour: they fire standing, from as far as they are of use. Infantry before armour lets it come. Everybody else goes in.
-        const bool stop = guns || (armoured(c) && (bites(foe, c) || out.hard)) || (!armoured(c) && out.hard);
+        const bool stop = guns || (armoured(c) && ((bites(foe, c) && !out.rush) || out.hard)) || (!armoured(c) && out.hard);
         if (!stop) { in.push_back(i); continue; }
-        const int to = guns || out.hard ? std::max(200, reach) : 400;
+        const int to = guns || out.hard ? std::max(200, reach) : 300;
         const auto [at, sees] = post(c, std::min(to / 2, 200), to + 32, armoured(c));
         if (!sees && armoured(c)) { in.push_back(i), taken.pop_back(); continue; }         // nowhere to fire from: into the wood after him
         const double metres = std::hypot(at.first - c.x / 10.0, at.second - c.y / 10.0);

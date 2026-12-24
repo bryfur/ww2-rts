@@ -10,7 +10,7 @@ namespace ui {
 using namespace campaign;
 using states::Bond;
 // One colour for each bond, on the map and in the list: blue for whoever is with it, red for whoever is against it, and nothing in between. The country itself is the paper it is drawn on.
-static constexpr uint32_t kBond[] = {rgb(0xb9b3a2), rgb(0x2456b8), rgb(0x6fa3dc), rgb(0x79b08a), rgb(0xe0b84a), rgb(0xd9772b), rgb(0xa92a22), rgb(0x8d86b8)};
+static constexpr uint32_t kBond[] = {rgb(0xb9b3a2), rgb(0x2456b8), rgb(0x6fa3dc), rgb(0x79b08a), rgb(0xd6cba4), rgb(0xd9772b), rgb(0xa92a22), rgb(0x8d86b8)};        // wary: pale, for that is most of Europe
 static constexpr uint32_t kSelf = rgb(0xf3ead2);
 constexpr float kEdge = 12;
 

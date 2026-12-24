@@ -23,6 +23,11 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
         out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience")), int16_t(t.number(i, "lives"))});
     std::map<std::string, uint8_t> nation;
     for (size_t n = c.nations.size(); n-- > 1;) if (!c.nations[n].name.empty()) nation[c.nations[n].name] = uint8_t(n);
+    // Behind the powers of powers.tsv, whose numbers run on without a gap, there is room for these.
+    uint8_t next = uint8_t(kFar);
+    for (auto& b : *c.afar) next = std::max<uint8_t>(next, uint8_t(b.nation + 1));
+    if (t.read(folder + "/commands.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) if (const auto n = nation.find(t.at(i, "power")); n != nation.end() && n->second < kFar && next < kHolders)
+        out->commands.push_back({n->second, next, t.at(i, "name")}), n->second = next++;
     std::map<std::string, int> type;
     for (size_t k = c.types.size(); k-- > 0;) type[c.types[k].id] = int(k);
     if (!t.read(folder + "/armies.tsv", why)) { notes.push_back("Asia's armies: " + why); return; }
@@ -41,7 +46,7 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
             }
             return -1;
         };
-        auto who = [&](size_t k) { const auto n = nation.find(u.at(k, "nation")); return n == nation.end() || n->second < kFar ? uint8_t(0) : n->second; };       // of Europe's powers nobody yet: their staffs at home would count them in
+        auto who = [&](size_t k) { const auto n = nation.find(u.at(k, "nation")); return n == nation.end() || n->second < kFar ? uint8_t(0) : n->second; };       // of Europe's powers their commands; whoever has none there is left out, for his staff at home would count him in
         std::map<std::string, int> staff;
         for (size_t k = 0; k < u.rows.size(); ++k) if (const std::string& l = u.at(k, "level"); l == "corps" || l == "army" || l == "army_group" || l == "front") if (const uint8_t n = who(k)) if (const int q = place(k); q >= 0) {
             Hq h;
@@ -98,16 +103,47 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
     c.arrays = std::move(out);
 }
 
+// Whose number a square, a town and a division there have: the command's.
+void seat(Ground& g, const Campaign& c) {
+    for (size_t q = size_t(g.sheets[1].row) * size_t(g.w); q < g.size(); ++q) if (g.home[q]) g.home[q] = c.commandOf(g.home[q]);
+    for (auto& [q, him] : g.held) him = c.commandOf(him);
+    for (City& t : g.cities) if (g.sheet(t.cell)) t.country = c.commandOf(t.country);
+}
+
+void Campaign::command(bool there) {
+    if (arrays) for (auto& k : arrays->commands) {
+        Nation& n = nations[k.nation];
+        if (!there) { if (!bound.empty()) bound[k.power].drop(k.nation); keeper_[k.nation] = 0; continue; }
+        const Nation& of = nations[k.power];
+        if (n.name.empty()) {                                   // out of a saved war they come with all they have
+            n = {}, n.name = k.name, n.skill = of.skill, n.planHours = of.planHours, n.boldness = of.boldness, n.replace = of.replace, n.friends = of.friends;
+            n.friends.add(k.power), nations[k.power].friends.add(k.nation);
+            for (size_t o = 1; o < nations.size(); ++o) if (n.friends.has(o)) nations[o].friends.add(k.nation);
+        }
+        if (bound.empty()) bound.assign(kNations, {});
+        bind(k.power, k.nation);
+    }
+    if (there && arrays) for (auto& a : arrays->commands) for (auto& b : arrays->commands) if (a.nation != b.nation && nations[a.power].friends.has(b.power)) nations[a.nation].friends.add(b.nation);
+}
+
 // Whose the land is by the account, on the squares: at the hour of waking; and of one piece that has been taken over the sea, what nobody stands on.
 void Campaign::spread(int piece, uint8_t from) {
     const Ground& g = *ground;
     if (!farLand || farHolds.size() != farLand->pieces.size()) return;
     for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (const int k = g.pieceOf(int(c)); k >= 0 && g.land[c] && (piece < 0 || (k == piece && friends(from, owner[c]) && at(int(c)).empty()))) {
-        const uint8_t now = farHolds[size_t(k)];
-        if (piece < 0 && now == farLand->pieces[size_t(k)].first) continue;
+        const uint8_t now = commandOf(farHolds[size_t(k)]);
+        if (piece < 0 && farHolds[size_t(k)] == farLand->pieces[size_t(k)].first) continue;
         owner[c] = now;
-        if (!enemies(now, law[c]) && now != law[c] && !friends(now, law[c])) law[c] = now;          // given away without a war
     }
+}
+
+// By right it is another's where it was given away without a war.
+void Campaign::given() {
+    const Ground& g = *ground;
+    if (!awake() || !farLand || farHolds.size() != farLand->pieces.size()) return;
+    std::vector<uint8_t> to(farHolds.size());
+    for (size_t k = 0; k < to.size(); ++k) if (const uint8_t now = farHolds[k], was = farLand->pieces[k].owner; now != farLand->pieces[k].first && now != was && !enemies(now, was) && !friends(now, was)) to[k] = commandOf(now);
+    for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (const int k = g.pieceOf(int(c)); k >= 0 && g.land[c]) law[c] = to[size_t(k)] ? to[size_t(k)] : g.home[c];
 }
 
 // And back: a piece is his who holds more than three fifths of its squares, or of the squares of it that anybody holds. Once a day.
@@ -118,9 +154,11 @@ void Campaign::gather() {
     std::vector<int> all(farHolds.size());
     for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (g.land[c]) if (const int k = g.pieceOf(int(c)); k >= 0 && owner[c]) {
         ++all[size_t(k)];
-        for (auto& [who, n] : held[size_t(k)]) if (who == owner[c] || !n) { who = owner[c], ++n; break; }
+        const uint8_t his = command(owner[c]) ? master(owner[c]) : owner[c];
+        for (auto& [who, n] : held[size_t(k)]) if (who == his || !n) { who = his, ++n; break; }
     }
     for (size_t k = 0; k < held.size(); ++k) for (auto& [who, n] : held[k]) if (n && who != farHolds[k] && n * 5 > all[k] * 3) farHolds[k] = who;
+    given();
 }
 
 int Campaign::nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const {

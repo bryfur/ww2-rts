@@ -23,7 +23,7 @@ expect garrison: [0-9]+ divisions? to
 meet @button:Garrison
 wait 0.3
 shot peace1
-click @button:Drop
+click @button:Cancel
 no @button:Garrison
 # The army of the east along the German border.
 click @army:2nd_Field_Army
@@ -72,7 +72,7 @@ wait 0.5
 shot peace5
 # March: Germany marches into the Rhineland. He mobilises, and the reservists come to their divisions on the border.
 key Escape
-try @menu:Carry_on
+try @menu:Resume
 days 1700:00
 until 1745:00 later
 until 1745:00 later

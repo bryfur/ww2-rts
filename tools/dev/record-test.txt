@@ -13,7 +13,7 @@ key Escape
 wait 0.3
 click @menu:Save
 expect saved war
-click @menu:Carry_on
+click @menu:Resume
 wait 0.3
 click @holds
 click @warhold:0
@@ -44,7 +44,7 @@ no @read:away
 # Papers belong to their war: in the save of the first morning, under the three it made by itself, there are none of the later ones.
 key Escape
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 shot record3
 clear

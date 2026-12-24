@@ -17,7 +17,7 @@ key Escape
 no @tonight:away
 key Escape
 wait 0.3
-click @menu:Begin_anew
+click @menu:New_war
 click @menu:New_war
 click @choose:begin
 wait 3

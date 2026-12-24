@@ -34,7 +34,7 @@ for n in less: take(a.map / "less" / n, new / "map" / n)
 for n in WHOLE:
     if n not in {LESS[k] for k in less} and (a.map / n).is_file(): take(a.map / n, new / "map" / n)
 shutil.copy2(a.models, new / "map" / "models.pack")
-some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file()]
+some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file() and f.suffix != ".jpg"]       # those come when they are wanted: src/render/photos.cpp
 some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
 (new / "files.json").write_text(json.dumps(some))
 new.rename(done)

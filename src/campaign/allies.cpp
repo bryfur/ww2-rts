@@ -352,7 +352,7 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
 }
 
 const char* words(Overseas::Why w) {
-    static const char* const t[] = {"they come as soon as they are ready", "there is no war to share", "they can walk there", "the front needs no more", "the harbours feed no more", "what is left is needed at home", "the others are not trained yet", "the ships are all at sea", "the way over the sea is too dangerous", "the front is lost", "there are no depots over there for more of them yet", "those who could go are busy elsewhere"};
+    static const char* const t[] = {"they sail as soon as they are ready", "there is no war to share", "they can go by land", "the front needs no more", "the harbours cannot supply any more", "the rest are needed at home", "the others are not trained yet", "all the ships are at sea", "the crossing is too dangerous", "the front there is lost", "the depots over there are not ready for more", "those who could go are busy elsewhere"};
     return t[size_t(w) < std::size(t) ? size_t(w) : 0];
 }
 

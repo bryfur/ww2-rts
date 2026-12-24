@@ -252,6 +252,7 @@ private:
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     Account account_;                                          // of the war he fights, or the last one he fought
     bool accountDue_ = false;                                   // it has just ended, and he has not been told
+    void fromStarts(app::Game&);
     void toStarts(app::Game&);                                  // the front page, from inside a war
     bool over_all_ = false;                                    // the end sheet speaks of his whole war, not of Poland
     int reached_ = -1, fell_ = -1;                             // hour the first of ours stood before the enemy's capital; that it fell
@@ -268,6 +269,16 @@ private:
 
     // choose.cpp: the front page: when one begins, and as whom
     void choosePage(Paint&, app::Game&);
+    // title.cpp: the title, and the column of words it shares with the menu over a war
+    struct Way { const char* word; std::string small; std::function<void()> click; };
+    void stage(app::Game&), saveNow(app::Game&);
+    std::vector<Way> ways(app::Game&);
+    bool waysKey(int key, app::Game&);
+    float wayColumn(Paint&, app::Game&, float x, float y, float w, float s, float alpha);
+    int wayAt_ = 0;                                             // the word that is lit, by the pointer or the keys
+    float wayMx_ = -1, wayMy_ = -1;                             // where the pointer lay when the keys moved it
+    std::map<std::string, float> wayLit_;
+    double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
     void overOwn(app::Game&) const;

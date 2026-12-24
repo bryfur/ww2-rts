@@ -79,6 +79,8 @@ public:
     void skies(const map::Weather& w, double hours);
     // Morning mist, set by whoever knows of any: see `frame` in shaders/common.glsl. floor: metres above the sea.
     struct { float much = 0, floor = 0, deep = 22; } mist;
+    float hazy = 1;                                 // how far one sees, of the usual
+    struct { Vec3 sun{1, 1, 1}, sky{1, 1, 1}, far_{1, 1, 1}, above{1, 1, 1}; } cast;        // the light of a picture that is composed (the title), times the hour's
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August
 
 private:

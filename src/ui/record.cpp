@@ -174,12 +174,12 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
     if (readTop_ < last) {                                      // there is more below: nobody has to know that the wheel turns a paper
         int next = readTop_;
         for (float room = bottom - top - 40 * s; next < last && (room -= rows[size_t(next)].high) > 0;) ++next;
-        button(p, {x, y0 + h - 44 * s, x + 108 * s, y0 + h - 18 * s}, "Read on", 0, false, [this, next] { readTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
+        button(p, {x, y0 + h - 44 * s, x + 108 * s, y0 + h - 18 * s}, "Read more", 0, false, [this, next] { readTop_ = next, sound::play(sound::Cue::Paper); }, kBlue, "read:on");
     }
     if (sources) button(p, {x + (readTop_ < last ? 116 : 0) * s, y0 + h - 44 * s, x + (readTop_ < last ? 212 : 96) * s, y0 + h - 18 * s}, sources_ ? "No sources" : "Sources", 0, sources_, [this] { sources_ = !sources_, readTop_ = 0, sound::play(sound::Cue::Paper); }, kInk, "read:sources");
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 226 * s, y0 + h - 44 * s, e - 118 * s, y0 + h - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
-    button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this, &g, id = q.id] {
+    button(p, {e - 110 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this, &g, id = q.id] {
         if (id.starts_with("opening:")) aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_;      // and then what he is after, or else how things stand: one of them, not one over the other
         sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; }), paperDone(g);
     }, kInk, "read:away");

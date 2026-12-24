@@ -222,6 +222,6 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     }
     if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
-    button(p, {e - 90 * s, by, e, by + 24 * s}, "Put away", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
+    button(p, {e - 90 * s, by, e, by + 24 * s}, "Close", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
 }
 }  // namespace ui

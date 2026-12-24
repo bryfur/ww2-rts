@@ -7,7 +7,7 @@ through 600:00
 key space
 until 1400:00 later
 wait 0.5
-expect war over: it has laid down its arms
+expect war over: it has surrendered
 expect the account
 shot poland1
 # Nothing runs on under it (91).

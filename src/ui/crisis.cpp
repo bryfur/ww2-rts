@@ -148,6 +148,6 @@ void Ui::crisisSheet(Paint& p, app::Game& g, const app::Paper& q) {
     if (g.papers.size() > 1) for (size_t i = 0; i < g.papers.size(); ++i) if (g.papers[i].id == q.id)
         button(p, {e - 212 * s, y0 + high - 44 * s, e - 108 * s, y0 + high - 18 * s}, "Next paper", 0, false, [this, next = g.papers[(i + 1) % g.papers.size()].id] { open_ = next, choice_ = -1, readTop_ = 0; }, kBlue, "papers:next");
     if (q.placed) button(p, {x, y0 + high - 44 * s, x + 104 * s, y0 + high - 18 * s}, "On the map", 0, false, [this, &g, at = Spot{q.x, q.y}] { open_.clear(), g.lookAt(at.x, at.y, 500e3); }, kBlue, "paper:where");
-    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Put away", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1, paperDone(g); }, kInk, "read:away");
+    button(p, {e - 100 * s, y0 + high - 44 * s, e, y0 + high - 18 * s}, "Close", 0, false, [this, &g] { sound::play(sound::Cue::Slide), open_.clear(), forcing_ = -1, paperDone(g); }, kInk, "read:away");
 }
 }  // namespace ui

@@ -317,7 +317,14 @@ template <class A> void Campaign::visit(A& a) {
     }
     // Laboratories and doctrine, lab.cpp: wherever there are any. It begins with a 15.
     bool studies = bool(lab);
-    if constexpr (A::reading) { studies = a.ok && a.p != a.end && *a.p == 15; if (studies != bool(lab)) a.ok = false; }
+    if constexpr (A::reading) {
+        studies = a.ok && a.p != a.end && *a.p == 15;
+        if (studies && !lab) a.ok = false;
+        if (!studies && lab) {                                  // a war from before there were any: they are where history had them on its day, and every team is free
+            const int32_t whose = lab.led;
+            lab.begin(lab.data, hour / 24, seed ^ 0x5e5e), lab.led = whose;
+        }
+    }
     if (studies && a.ok) {
         uint8_t mark = 15;
         a.number(mark), lab.visit(a);

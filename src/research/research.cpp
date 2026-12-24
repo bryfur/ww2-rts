@@ -143,7 +143,7 @@ void Research::goes(int c, Run& r) {
 }
 void Research::ready(int c, Run& r) {
     at(c).have.push_back({r.programme, day_, r.faults});
-    if (c == led) tell({r.faults >= 300 ? Event::Sent : Event::Ready, day_, c, r.programme, r.faults, r.teams});
+    if (c == led) tell({r.faults >= 300 ? Event::Sent : Event::Ready, day_, c, r.programme, r.faults, r.teams, r.tried});
 }
 
 // ---- What he can do --------------------------------------------------------------------------------------------

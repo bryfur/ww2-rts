@@ -520,11 +520,12 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
         p.sign(x, fy + 12 * s, word, 11.5f, kFaint);
         float cx = x + p.t.width(word, {11.5f * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
         if (of.empty()) p.sign(cx, fy + 12 * s, none, 12, kFaint);
-        for (size_t j = 0; j < of.size(); ++j) {
+        const size_t most = std::clamp<size_t>(size_t((x + w - cx) / (105 * s)), 1, of.size());         // so many that one can read them
+        if (most < of.size()) p.sign(x + w, fy + 12 * s, say("and %zu more", of.size() - most), 11.5f, kFaint, Right);
+        const float end = x + w - (most < of.size() ? 66 * s : 0);
+        for (size_t j = 0; j < most; ++j) {
             const Programme& N = D.programmes[size_t(of[j])];
-            const float left = x + w - cx;
-            if (left < 50 * s) break;
-            const std::string t = fits(p, lower(N.name), 12, std::min(left - 4 * s, (w - (cx - x)) / float(of.size() - j) - 10 * s));
+            const std::string t = fits(p, lower(N.name), 12, (end - cx) / float(most - j) - 14 * s);
             const float tw = p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign});
             const Rect at{cx - 3 * s, fy + 1 * s, cx + tw + 3 * s, fy + 17 * s};
             if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kBlue, 0.14f)), hint_ = N.name;
@@ -689,7 +690,7 @@ void Ui::labTell(app::Game& g) {
             const std::string title = r.title(q.what == Event::Told || q.what == Event::Lent ? q.country : r.led, q.programme);
             his = q.number2 != 0;
             if (q.what == Event::Ready) what = "Ready: " + title, under = P.name == title ? P.line : P.name + ".";
-            if (q.what == Event::Sent) what = title + " is with the troops, with its faults", under = faulty(P, q.number);
+            if (q.what == Event::Sent) what = "With the troops, faults and all: " + title, under = faulty(P, q.number);
             if (q.what == Event::Failed) what = "The trials have failed: " + title, under = his ? "It goes back to the drawing board unless you decide otherwise." : "It goes back to the drawing board and comes some months later.";
             if (q.what == Event::Told) what = the(D.countries[size_t(q.country)].name) + " has something new: " + title, what = upper(what), under = P.name + ".";
             if (q.what == Event::Lent) continue;
@@ -716,7 +717,7 @@ void Ui::labSlip(Paint& p, app::Game& g) {
         const Job* k = r.run(c, q.programme);
         says.push_back("The prototype does not do what it should. On the drawing board again it is ready " + (k ? span(r.span(c, q.programme)) : std::string("later")) + ".");
         says.push_back("Sent to the troops as it is: " + lower(faulty(P, 450)) + " The faults would be mended within eight months.");
-    } else if (q.what == Event::Sent) says.push_back(faulty(P, q.number)), says.push_back("It was hurried, and nobody stopped it. The faults will be mended by " + month(q.day + kMends) + ".");
+    } else if (q.what == Event::Sent) says.push_back(faulty(P, q.number)), says.push_back(std::string(q.tried ? "It had failed its trials, and it was sent all the same." : "It was hurried, and nobody stopped it.") + " The faults will be mended by " + month(q.day + kMends) + ".");
     else {
         for (auto& t : does(r, c, q.programme)) says.push_back(t);
         if (says.size() > 2) says.resize(2);
@@ -724,14 +725,15 @@ void Ui::labSlip(Paint& p, app::Game& g) {
     }
     std::vector<std::string> lines;
     for (auto& t : says) for (auto& k : p.lines(t, 13.5f, e - x - 168 * s)) lines.push_back(k);
-    const float h = std::max(176 * s, (92 + 17 * float(lines.size()) + 52) * s);
+    const auto named = p.lines(title == P.name ? P.name : title + ": " + lower(P.name), 14, e - x - 168 * s);
+    const float down = 17 * s * float(named.size() - 1), h = std::max(176 * s, (92 + 17 * float(lines.size()) + 52) * s + down);
     const Laid laid = lay(p, 48);
     p.sheet({x0, y0, x0 + w, y0 + h}, 48);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     p.title(x, y0 + 36 * s, failed ? "The trials have failed" : q.what == Event::Sent ? "It is with the troops" : "It is ready", 24, failed || q.what == Event::Sent ? kRed : kInk);
-    p.sign(x, y0 + 58 * s, fits(p, title == P.name ? P.name : title + ": " + lower(P.name), 14, e - x - 168 * s), 14, kBlue);
+    for (size_t i = 0; i < named.size(); ++i) p.sign(x, y0 + (58 + 17 * float(i)) * s, named[i], 14, kBlue);
     sketch(p, {e - 154 * s, y0 + 18 * s, e, y0 + 108 * s}, P.sketch, kDraft, true);
-    float y = y0 + 82 * s;
+    float y = y0 + 82 * s + down;
     for (auto& t : lines) p.sign(x, y, t, 13.5f), y += 17 * s;
     auto done = [this, &g] { if (!labSlips_.empty()) labSlips_.erase(labSlips_.begin()); if (labSlips_.empty()) slips_.close(kResearch, around(g)); };
     const float by = y0 + h - 42 * s, bh = 27 * s;

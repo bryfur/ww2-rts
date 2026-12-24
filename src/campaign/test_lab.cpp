@@ -45,6 +45,19 @@ int main(int, char** argv) {
         int apart = 0;
         for (int h = 0; h < 60 && !apart; ++h) if (c.step(), read.step(), c.hash() != read.hash()) apart = h + 1;
         check(!apart, who + "the war goes on from the file as it was" + (apart ? ", apart after " + std::to_string(apart) + " hours" : ""));
+        // A war saved before there were laboratories.
+        Campaign bare = first;
+        bare.lab = {}, bare.science = {};
+        while (bare.hour < bare.start + t.days * 24 + 14) bare.step();
+        const auto before = bare.save();
+        Campaign now = first;
+        const bool opens = before.size() < bytes.size() && now.load(before);
+        int there = 0, late = 0;
+        const int me = now.lab.led, day = now.hour / 24;
+        if (opens) for (auto& r : now.lab.data->rows) if (r.country == me) there += r.ready <= day, late += (r.ready <= day) != (now.lab.has(me, r.programme) != nullptr) || (r.begun <= day && r.ready > day) != (now.lab.run(me, r.programme) != nullptr);
+        check(opens && now.lab.today() == day && there > 0 && !late && now.lab.busy(me) == 0 && !now.lab.touched(), who + "an older file opens, and its laboratories are where history had them on " + dateOf(day) + ": " + std::to_string(there) + " programmes finished, " + std::to_string(now.lab.runs(me).size()) + " going on");
+        for (int h = 0; h < 30; ++h) now.step();
+        check(now.lab.today() == now.hour / 24 || now.hour % 24 < 3, who + "and it goes on");
         Campaign none = first;
         auto cut = bytes;
         cut[cut.size() / 2] ^= 1;

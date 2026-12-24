@@ -88,7 +88,7 @@ struct Run {                                    // a programme on its way
 struct Have { int32_t programme = 0, day = 0, faults = 0; };
 struct Learning { int8_t way = -1, old = -1; uint8_t own = 0, drill = 1; int32_t learnt = 1000000; };          // millionths; own: he has decided here, history no longer does
 struct Heard { int32_t country = 0, programme = 0, day = 0; };
-struct Event { enum What : uint8_t { Ready, Failed, Sent, Told, Learnt, Lent } what = Ready; int32_t day = 0, country = 0, programme = 0, number = 0, number2 = 0; uint32_t serial = 0; };       // Sent: it went to the troops with its faults; Told: of another country's; Lent: a friend or a wreck has saved us work; Learnt: programme is a way; number2: his own teams were at it
+struct Event { enum What : uint8_t { Ready, Failed, Sent, Told, Learnt, Lent } what = Ready; int32_t day = 0, country = 0, programme = 0, number = 0, number2 = 0, tried = 0; uint32_t serial = 0; };       // Sent: it went to the troops with its faults; Told: of another country's; Lent: a friend or a wreck has saved us work; Learnt: programme is a way; number2: his own teams were at it; tried: trials that had failed before
 
 enum class Can : uint8_t { Has, Runs, Asks, Begin, Needs, Teams };       // Needs: another one first; Teams: none is free
 struct Span { int first = 0, last = 0; };

@@ -1,0 +1,175 @@
+# Columns as in data/nation/curves.tsv.
+id	month	value	unit	source	note
+steel_shell	1936-01	3400		borrowed	
+copper_shell	1936-01	40		borrowed	
+copper_arms	1936-01	21.4		borrowed	
+foreign	1936-01	0	million	ours	Nobody is brought by force in these books
+camps	1936-01	0	thousand	ours	
+productivity	1936-01	960		ours	
+productivity	1937-06	950		ours	
+productivity	1938-04	850		ours	New models and new works
+productivity	1938-10	850		ours	
+productivity	1939-04	900		ours	As in ../curves.tsv
+productivity	1940-05	1100		ours	
+productivity	1941-06	1150		ours	
+harvest	1935-08	742		ABS84	4.7 Mt of all grain
+harvest	1936-08	683		ABS84	
+harvest	1937-08	654		ABS84	
+harvest	1938-08	789		ABS84	
+harvest	1939-08	1000		ABS84	
+harvest	1940-08	1200		ABS84	
+harvest	1941-08	1380		ours	
+money	1936-01	1000		BMS41	The pound against the dollar; the days between are ours
+money	1937-06	994		BMS41	
+money	1938-06	998		BMS41	
+money	1938-12	940		BMS41	
+money	1939-08	938		BMS41	
+labour_service	1936-01	0	thousand	ours	There was none
+income	1936-01	145	MRM	HANCOCK	What the budget gave the forces: 137 million pounds in 1935, 186 in 1936, 262 in 1937, 400 in 1938
+income	1937-04	210	MRM	HANCOCK	
+income	1938-04	300	MRM	HANCOCK	
+income	1939-08	520	MRM	HANCOCK	
+exports	1936-01	456.3	MRM	ABS84	440.6 million pounds in the year
+exports	1936-12	456.3	MRM	ABS84	440.6 million pounds in the year
+exports	1937-01	537.0	MRM	ABS84	521.4 million pounds in the year
+exports	1937-12	537.0	MRM	ABS84	521.4 million pounds in the year
+exports	1938-01	479.5	MRM	ABS84	470.8 million pounds in the year
+exports	1938-12	479.5	MRM	ABS84	470.8 million pounds in the year
+exports	1939-01	453.4	MRM	ABS84	465 million pounds in the year
+exports	1939-08	453.4	MRM	ABS84	465 million pounds in the year
+invisibles	1936-01	170	MRM	ours	Freight, interest, what the City earns, and balances that the empire leaves in London
+invisibles	1937-06	250	MRM	ours	
+invisibles	1938-06	220	MRM	ours	
+invisibles	1939-08	220	MRM	ours	
+market	1936-01	724		DIGEST	Steel made in the year, less the arms: put in, not found; how it runs within the year is ours
+market	1936-02	722		DIGEST	
+market	1936-03	720		DIGEST	
+market	1936-04	718		DIGEST	
+market	1936-05	716		DIGEST	
+market	1936-06	714		DIGEST	
+market	1936-07	713		DIGEST	
+market	1936-08	713		DIGEST	
+market	1936-09	716		DIGEST	
+market	1936-10	723		DIGEST	
+market	1936-11	736		DIGEST	
+market	1936-12	752		DIGEST	
+market	1937-01	779		DIGEST	
+market	1937-02	795		DIGEST	
+market	1937-03	809		DIGEST	
+market	1937-04	816		DIGEST	
+market	1937-05	819		DIGEST	
+market	1937-06	819		DIGEST	
+market	1937-07	816		DIGEST	
+market	1937-08	809		DIGEST	
+market	1937-09	796		DIGEST	
+market	1937-10	775		DIGEST	
+market	1937-11	741		DIGEST	
+market	1937-12	701		DIGEST	
+market	1938-01	642		DIGEST	
+market	1938-02	602		DIGEST	
+market	1938-03	567		DIGEST	
+market	1938-04	546		DIGEST	
+market	1938-05	532		DIGEST	
+market	1938-06	524		DIGEST	
+market	1938-07	520		DIGEST	
+market	1938-08	520		DIGEST	
+market	1938-09	526		DIGEST	
+market	1938-10	540		DIGEST	
+market	1938-11	567		DIGEST	
+market	1938-12	603		DIGEST	
+market	1939-01	663		DIGEST	
+market	1939-02	709		DIGEST	
+market	1939-03	750		DIGEST	
+market	1939-04	791		DIGEST	
+market	1939-05	796		DIGEST	
+market	1939-06	789		DIGEST	
+market	1939-07	734		DIGEST	
+market	1939-08	717		DIGEST	
+market	1939-09	930		ours	If it stays peace
+invisibles_free	1936-01	290	MRM	ours	Money that seeks safety in London and leaves it again: so that the gold is there that was there (BOE_EEA). Put in, not found
+invisibles_free	1936-03	420	MRM	ours	
+invisibles_free	1936-07	560	MRM	ours	
+invisibles_free	1936-12	330	MRM	ours	
+invisibles_free	1937-06	330	MRM	ours	
+invisibles_free	1937-12	180	MRM	ours	
+invisibles_free	1938-04	60	MRM	ours	
+invisibles_free	1938-07	-60	MRM	ours	
+invisibles_free	1938-10	-140	MRM	ours	
+invisibles_free	1938-12	-20	MRM	ours	
+invisibles_free	1939-03	100	MRM	ours	
+invisibles_free	1939-06	60	MRM	ours	
+invisibles_free	1939-08	-300	MRM	ours	
+route.ore	1936-01	960		BGS	
+route.ore	1937-06	1180		BGS	
+route.ore	1938-06	870		BGS	
+route.ore	1939-06	890		BGS	
+route.steel	1936-01	1000		ABS84	
+route.steel	1937-06	1130		ABS84	
+route.steel	1938-06	780		ABS84	
+route.steel	1939-06	1100		ABS84	
+route.petrol	1936-01	980		BGS	
+route.petrol	1938-06	1140		BGS	
+route.petrol	1939-08	1250		ours	
+route.avgas	1936-01	700		ours	
+route.avgas	1938-06	2200		ours	
+route.avgas	1939-08	7000		ours	
+route.heavy	1936-01	1000		BGS	
+route.heavy	1938-12	1100		BGS	
+route.copper	1936-01	880		ABS84	
+route.copper	1937-06	1150		ABS84	
+route.copper	1938-06	1020		ABS84	
+route.copper	1939-06	1210		ABS84	
+route.rubber	1936-01	1300		ours	
+route.rubber	1937-06	1500		ours	
+route.rubber	1938-06	1500		ABS84	
+route.rubber	1939-06	1800		ours	
+route.aluminium	1936-01	600		ours	
+route.aluminium	1939-08	2000		ours	
+route.grain	1936-01	1000		ABS84	
+route.grain	1938-06	930		ABS84	
+route.grain	1939-06	880		ABS84	
+route.trucks_out	1936-01	1010		ours	
+route.trucks_out	1937-06	1110		ours	
+route.trucks_out	1938-06	950		ours	
+route.trucks_out	1939-08	880		ours	
+rail_weather	1936-01	940		borrowed	
+rail_weather	1936-03	980		borrowed	
+rail_weather	1936-04	1000		borrowed	
+rail_weather	1936-11	1000		borrowed	
+rail_weather	1936-12	960		borrowed	
+rail_weather	1937-01	940		borrowed	
+rail_weather	1937-03	980		borrowed	
+rail_weather	1937-04	1000		borrowed	
+rail_weather	1937-11	1000		borrowed	
+rail_weather	1937-12	960		borrowed	
+rail_weather	1938-01	940		borrowed	
+rail_weather	1938-03	980		borrowed	
+rail_weather	1938-04	1000		borrowed	
+rail_weather	1938-11	1000		borrowed	
+rail_weather	1938-12	960		borrowed	
+rail_weather	1939-01	940		borrowed	
+rail_weather	1939-03	980		borrowed	
+rail_weather	1939-04	1000		borrowed	
+rail_weather	1939-09	1000		borrowed	
+rail_weather	1939-12	950		borrowed	
+rail_weather	1940-01	830		borrowed	
+rail_weather	1940-02	830		borrowed	
+rail_weather	1940-03	930		borrowed	
+rail_weather	1940-04	1000		borrowed	
+rail_weather	1940-11	1000		borrowed	
+rail_weather	1941-01	930		borrowed	
+rail_weather	1941-02	950		borrowed	
+rail_weather	1941-03	1000		borrowed	
+rail_weather	1941-11	980		borrowed	
+rail_weather	1942-01	860		borrowed	
+rail_weather	1942-02	870		borrowed	
+rail_weather	1942-03	950		borrowed	
+rail_weather	1942-04	1000		borrowed	
+rail_weather	1942-11	1000		borrowed	
+rail_weather	1943-01	960		borrowed	
+rail_weather	1943-03	1000		borrowed	
+rail_weather	1943-11	1000		borrowed	
+rail_weather	1944-01	960		borrowed	
+rail_weather	1944-03	1000		borrowed	
+rail_weather	1944-08	1000		borrowed	
+rail_weather	1944-12	950		borrowed	

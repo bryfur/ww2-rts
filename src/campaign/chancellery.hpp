@@ -25,6 +25,8 @@ struct Could { std::string id, title, text, price; int days = 0; bool open = tru
 std::vector<Could> could(const Campaign& c);
 std::string outcome(const Campaign& c, int row);                // what an act he took up himself does, for the diary: ""
 bool undertake(Campaign& c, const std::string& id, std::string* why = nullptr);         // false: not any more, and why
+struct Consequence { std::string text; bool good = true; };       // good: for us, as the rules reckon; no judgement
+std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states::Effect>& l);         // one sentence each, with its size, for whoever reads a step of a path. In brackets: points, as governments weigh
 bool placeOf(const Campaign& c, int question, double& x, double& y);      // the middle of the land a claim is about, else the capital of whoever it is asked of
 bool sign(Campaign& c, const std::string& id, int answer);      // false: no such paper any more
 

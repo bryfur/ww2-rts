@@ -12,6 +12,7 @@ the commit message.
 | campaign | `src/campaign/` | The whole theatre: divisions, fronts, supply, the timeline, ownership |
 | nation | `src/nation/`, `data/nation/` | Germany's war economy |
 | strategy | `src/command/`, `data/command/`, `src/campaign/supreme.cpp` | The supreme command of every country: one plan, one task for each division (docs/campaign.md) |
+| peace | `src/peace/`, `data/peace/`, `src/campaign/treaty.cpp occupied.cpp help.cpp`, `src/ui/table.cpp` | How wars end, what comes after, help without war: docs/peace.md |
 | prewar | `src/states/`, `data/states/`, `docs/prewar.md` | Governments that decide, for every start; the start of 1936 |
 | research | `src/research/`, `data/research/`, `src/campaign/lab.cpp`, `src/ui/research.cpp`, `docs/research.md` | What laboratories develop, and how armies learn to fight |
 | intelligence | `src/campaign/{intel,belief,service}.cpp`, `intelligence.hpp`, `data/intelligence/`, `src/ui/intelligence.cpp`, `docs/intelligence.md` | What each country believes of the others, and who tells it |

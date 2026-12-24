@@ -1,0 +1,24 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-10-01	recall	0	thousand	ours				
+1949-12-31	war	1		ours	This day never came: in the game it comes with its cause			United Kingdom
+1949-12-31	war	1		ours	This day never came: in the game it comes with its cause			France
+1949-12-31	war	1		ours	This day never came: in the game it comes with its cause			Germany
+1949-12-31	war	1		ours	This day never came: in the game it comes with its cause			Italy
+1949-12-31	route.oil_america	0		ours				United Kingdom
+1949-12-31	route.avgas_america	0		ours				United Kingdom
+1949-12-31	route.gasoil_america	0		ours				United Kingdom
+1949-12-31	route.fueloil_america	0		ours				United Kingdom
+1949-12-31	route.grain_plate	0		ours				United Kingdom
+1949-12-31	route.coal_britain	0		ours				United Kingdom
+1949-12-31	route.scrap	0		ours				United Kingdom
+1949-12-31	route.rubber	0		ours				United Kingdom
+1949-12-31	route.copper	0		ours				United Kingdom
+1949-12-31	route.ore_britain	0		ours				United Kingdom
+1949-12-31	route.ore_germany	0		ours				Germany
+1939-09-01	need.home.shells	3		ours	Practice, and what is worn out			
+1939-09-01	need.home.petrol	30		ours	Practice, and what is worn out			
+1939-09-01	need.home.avgas	18		ours	Practice, and what is worn out			
+1939-09-01	need.home.part_small	700		ours	Practice, and what is worn out			
+1939-09-01	need.home.part_light	300		ours	Practice, and what is worn out			
+1939-09-01	need.home.trucks	6		ours	Practice, and what is worn out			

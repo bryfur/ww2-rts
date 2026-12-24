@@ -12,3 +12,6 @@ moscow	alliance	-6	settled:sudetenland		It was not asked to Munich
 moscow2	pactberlin	45		A pact with Germany, which divides eastern Europe in secret	
 moscow2	alone	50		No ties to anybody	No hurry without a crisis
 moscow2	alliance	37		An alliance with Britain and France	
+moscow3	pactberlin	25		A pact with Germany, which divides eastern Europe in secret	Berlin is not in need of it yet, and offers little
+moscow3	alone	45		No ties to anybody	
+moscow3	alliance	30		An alliance with Britain and France	What London has done to be believed comes on top (data/countries/GB/paths.txt)

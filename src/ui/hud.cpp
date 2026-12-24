@@ -36,6 +36,11 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         box(-0.9f, -8, 0.9f, 8, ink), box(-0.9f, -7, 6, -3.2f, ink), line(5.6f, -6.6f, 8, -5.1f, 1.5f), line(8, -5.1f, 5.6f, -3.6f, 1.5f);
         box(-6, -1.6f, 0.9f, 2.2f, ink), line(-5.6f, -1.2f, -8, 0.3f, 1.5f), line(-8, 0.3f, -5.6f, 1.8f, 1.5f);
         break;
+    case Sign::Stones:                                          // steps that lead up
+        line(-8, 6.5f, -3, 3, 1.4f), line(-3, 3, 2.5f, -1, 1.4f), line(2.5f, -1, 7.5f, -6, 1.4f);
+        for (auto [a, b] : {std::pair{-8.0f, 6.5f}, {-3.0f, 3.0f}, {2.5f, -1.0f}}) p.t.disc(x + a * s, y + b * s, 2.7f * s, ink, 0);
+        p.t.disc(x + 7.5f * s, y - 6 * s, 3.4f * s, ink, 0), p.t.disc(x + 7.5f * s, y - 6 * s, 1.7f * s, ground, 0);
+        break;
     case Sign::Troops:
         p.t.frame(x - 8.5f * s, y - 5.5f * s, x + 8.5f * s, y + 5.5f * s, 1.6f * s, ink), line(-8, -5, 8, 5, 1.3f), line(-8, 5, 8, -5, 1.3f);
         break;
@@ -116,7 +121,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
             if (!quiet.empty()) add(Sign::Spade, "Quiet", "Quiet fronts: dig in, train, patrol, rest, raid", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
         }
         add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None, fleet_ = -1, seaTop_ = 0; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
     }
     if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, n ? std::to_string(n) : "");
@@ -125,6 +130,10 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
         add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
+        {
+            const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
+            if (any) add(Sign::Stones, "Paths", "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, pathsFresh(g) ? "!" : "");
+        }
         add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
     }
     if (war && !aloft_) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });

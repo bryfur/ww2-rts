@@ -565,6 +565,14 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         k.data = states_;
+        // Who lives where, and what was wanted: for the table at which wars end.
+        auto accords = std::make_shared<peace::Data>();
+        if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) notes.push_back("no peace table: " + worse);
+        else if (!world.areas.empty()) {
+            c.affairs.data = accords;
+            for (auto& a : world.areas) c.affairs.land.push_back(int16_t(accords->land(a.name)));
+            c.affairs.was = world.ownersOn(0);
+        }
         std::erase_if(c.timeline, [&](const Turn& t) { return t.hour >= at.day * 24 + 24 && t.condition.rfind("Date", 0) != 0; });
     }
     std::stable_sort(c.timeline.begin(), c.timeline.end(), [](const Turn& x, const Turn& y) { return x.hour < y.hour; });

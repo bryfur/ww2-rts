@@ -1,4 +1,63 @@
-# What the acts do that only a player who leads Germany takes up: columns and words as in data/countries/FR/effects.tsv. All sizes are ours
+# What the answers to questions.tsv do, and what the acts do that only a player who leads Germany takes up. Columns and words as in data/countries/FR/effects.tsv. All sizes are ours; none was fitted to a date. What history chose does nothing here.
 quarter	topic	choice	needs	effects	text	note
+1936Q1	Fats and copper	1	!war:DE			
+1936Q1	Fats and copper	2		dial abroad.food 130% for 4;dial abroad.ore 90% for 4;dial abroad.metals 90% for 4;will 1		
+1936Q1	Fats and copper	3		dial abroad.food 85% for 4;dial abroad.ore 110% for 4;alarm FR 2;alarm GB 2		
+1936Q3	The value of the mark	1	!war:DE			
+1936Q3	The value of the mark	2		dial money =600 for 12;alarm GB -1;will -2		
+1936Q3	The value of the mark	3		dial freeexport 140% for 8;dial floor.guns 85% for 8;dial steel.guns 85% for 8;alarm GB -4;alarm FR -4;alarm BE -2		
+1936Q4	Oil out of coal	1	!war:DE			
+1936Q4	Oil out of coal	2		dial invest.synthetic 40% for 8;dial abroad.oil 170% for 8;dial abroad.fibres 80% for 8		
+1936Q4	Oil out of coal	3		dial invest.synthetic 65% for 8;dial steel.guns 108% for 8;dial steel.tanks 108% for 8		
+1937Q1	Steel for ships, tanks or aircraft	1	!war:DE			
+1937Q1	Steel for ships, tanks or aircraft	2		dial floor.ships 135% for 8;dial steel.ships 135% for 8;dial steel.tanks 80% for 8;dial steel.guns 85% for 8;alarm GB 5		
+1937Q1	Steel for ships, tanks or aircraft	3		dial floor.ships 55% for 8;dial steel.ships 55% for 8;dial steel.tanks 130% for 8;alarm GB -6;alarm FR 2		
+1937Q2	Ore from Salzgitter	1	!war:DE			
+1937Q2	Ore from Salzgitter	2		dial invest.oremines 40% for 8;dial invest.steelworks 60% for 8;dial abroad.ore 125% for 8;alarm SE -2		
+1937Q2	Ore from Salzgitter	3		dial invest.oremines 70% for 8;dial abroad.ore 112% for 8		
+1937Q2	Bombers with two engines or four	1	!war:DE			
+1937Q2	Bombers with two engines or four	2		dial mix.he111 60% for 8;dial mix.do17 60% for 8;dial mix.ju87 80% for 8;alarm GB 4;alarm SU 3		What a bomber with four engines could reach is no rule yet: what is felt is the gap, and the fear
+1937Q2	Bombers with two engines or four	3		dial mix.bf109 160% for 8;dial mix.he111 60% for 8;dial mix.do17 60% for 8;alarm GB -4;alarm FR -2		
+1937Q4	The bills of Mefo	1	!war:DE			
+1937Q4	The bills of Mefo	2		dial steel.civil 85% for 8;dial freeexport 108% for 8;will -3		
+1937Q4	The bills of Mefo	3		dial plan.most =6 for 6;dial steel.guns 88% for 8;dial floor.ammo 85% for 8;alarm GB -3;alarm FR -3;alarm CZ -2		
+1938Q2	Harvest or wall	1	!war:DE			
+1938Q2	Harvest or wall	2		works FR 650 in 2;dial steel.building 125% for 2;dial steel.civil 90% for 3;alarm FR 1		
+1938Q2	Harvest or wall	3		dial steel.building 80% for 2;dial abroad.food 85% for 4;alarm FR -3		
+1938Q4	Nineteen lorries	1	!war:DE			
+1938Q4	Nineteen lorries	2		dial floor.trucks 70% for 2;dial floor.trucks 125% for 8 in 2		
+1938Q4	Nineteen lorries	3		dial freeexport 106% for 6;dial floor.trucks 92% for 6		
+1938Q4	Three times the arms	1	settled:sudetenland,!war:DE			
+1938Q4	Three times the arms	2		dial floor.planes 130% for 6;dial steel.planes 130% for 6;dial floor.guns 85% for 6;dial floor.tanks 85% for 6;alarm GB 3		
+1938Q4	Three times the arms	3		dial invest.floor 130% for 4;drill 15;alarm GB -2;alarm FR -2		
+1939Q1	What the Reichsbank writes	1	!war:DE			
+1939Q1	What the Reichsbank writes	2		dial floor.guns 83% for 8;dial floor.tanks 83% for 8;dial floor.planes 83% for 8;dial floor.ammo 83% for 8;dial steel.civil 115% for 8;dial freeexport 115% for 8;alarm GB -6;alarm FR -5;alarm PL -3		
+1939Q1	What the Reichsbank writes	3		dial steel.civil 92% for 4;will -1		
+1939Q1	Plan Z	1	!war:DE			
+1939Q1	Plan Z	2		dial floor.ships 90% for 8;dial mix.uboat 300% for 8;dial mix.destroyer 50% for 8;alarm GB 4		
+1939Q1	Plan Z	3		dial floor.ships 65% for 8;dial steel.ships 65% for 8;dial steel.tanks 120% for 8;dial steel.guns 112% for 8;alarm GB -4;alarm FR 2		
+1939Q2	Which partner	1	!pactberlin,!war:DE,!open:danzig			
+1939Q2	Which partner	2		alarm SU -5;favour SU 8 spoken to it before anybody else did;offer pactberlin 8;alarm PL 3;alarm IT 3		
+1939Q2	Which partner	3		alarm PL -7;favour PL 8 kept the declaration of 1934;alarm GB -4;alarm FR -2;urge danzig -20		
+1939Q4	Arms in breadth or in depth	1	war:DE,beaten:PL			
+1939Q4	Arms in breadth or in depth	2		dial invest.floor 180% for 6;dial invest.powder 150% for 6;dial floor.ammo 80% for 4;dial floor.tanks 90% for 4		
+1940Q1	Who gives the orders to the works	1	war:DE			
+1940Q1	Who gives the orders to the works	2		dial steel.ammo 125% for 4;dial steel.tanks 80% for 4		
+1940Q1	Who gives the orders to the works	3		dial floor.ammo 125% for 4;dial floor.trucks 60% for 4;staff 105		
+1940Q3	Divisions home	1	beaten:FR,war:DE,!war:DE-SU			
+1940Q3	Divisions home	2		dial callup.army 60% for 3;dial comb 180% for 3;alarm SU -4;drill -8		The divisions stay on the map: what changes is who is called up and who goes to the works
+1940Q3	Divisions home	3		drill 20;dial comb 50% for 3;dial callup.army 110% for 3;alarm SU 4		
+1940Q4	What Moscow is owed	1	pactberlin,war:DE,!war:DE-SU			
+1940Q4	What Moscow is owed	2		alarm SU -7;dial floor.tanks 93% for 4;favour SU 6 paid it to the day		
+1940Q4	What Moscow is owed	3		alarm SU 9;dial floor.tanks 104% for 4		
+1941Q1	A longer gun	1	war:DE			
+1941Q1	A longer gun	2		dial floor.tanks 70% for 1;dial mix.pz3l 400% for 6 in 1;dial mix.pz3h 40% for 6 in 1		
+1941Q1	A longer gun	3		dial mix.pz4 200% for 6;dial mix.pz3h 60% for 6		
+1941Q3	From the army to the air force	1	war:DE-SU			
+1941Q3	From the army to the air force	2		dial floor.ammo 115% for 4;dial floor.tanks 110% for 4;dial floor.planes 88% for 4		
+1941Q3	From the army to the air force	3		dial spares 160% for 4;dial floor.tanks 92% for 4;drill 5		
+1941Q4	New tanks or old ones mended	1	war:DE-SU			
+1941Q4	New tanks or old ones mended	2		dial floor.tanks 80% for 3;dial release 80% for 3;drill 8		Spare parts for tanks have no store of their own in the books yet: the divisions gain by it as by training
+1941Q4	New tanks or old ones mended	3		staff 95;drill 15;will -2		
 act	airpact	1		alarm GB -5;alarm FR -2;dial floor.planes 85% for 4		
 act	transitdebt	1		alarm PL -4;dial freeexport 95% for 4		

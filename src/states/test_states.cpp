@@ -134,6 +134,36 @@ int main(int argc, char** argv) {
         }
         check(looked > 10 && !moved, "nothing changes, nobody changes his mind: worlds looked at, " + std::to_string(moved) + " minds changed", looked);
     }
+    {   // Something to decide in every quarter, for each of the six and from either start: silent, with the books each country really has (data/countries/economies.tsv), and in every world until 1941 ends or his state is beaten.
+        const auto list = [&](const Data& x, const char* me, bool books, int start) {
+            std::map<std::string, int> empty;                   // quarter, in how many of the worlds
+            int quarters = 0, papers = 0;
+            for (uint64_t s = 1; s <= 3; ++s) {
+                Rough w = world(start ? d39 : d, s, start, 100, x.power(me));
+                std::set<int> had, all;
+                std::set<std::string> seen_;
+                while (w.view.day < calendar::dayOf(1942, 1, 1) && !w.view.side[x.power(me)].beaten) {
+                    w.states.books = books, w.day();
+                    const auto t = calendar::dateOf(w.view.day - 1);
+                    const int k = t.year * 4 + (t.month - 1) / 3;
+                    all.insert(k);
+                    if (const auto b = w.states.before(); b.matter >= 0) had.insert(k), seen_.insert("m" + std::to_string(b.matter));
+                    for (auto& a : w.states.asks()) had.insert(k), seen_.insert("a" + std::to_string(a.row));
+                    for (auto& c : w.states.choices()) had.insert(k), seen_.insert("c" + std::to_string(c.question * 16 + c.kind));
+                }
+                quarters += int(all.size()), papers += int(seen_.size());
+                for (int k : all) if (!had.count(k)) ++empty[std::to_string(k / 4) + "Q" + std::to_string(k % 4 + 1)];
+            }
+            int n = 0;
+            std::string where;
+            for (auto& [q, k] : empty) n += k, where += " " + q + (k > 1 ? "x" + std::to_string(k) : "");
+            printf("      %s from %s, three worlds: %d papers, %d of %d quarters without one:%s\n", me, x.start.c_str(), papers, n, quarters, where.c_str());
+            return me[0] == 'D' ? 0 : n * 100 / std::max(1, quarters);          // Berlin has a paper about its steel each quarter beside these (src/nation/papers.cpp)
+        };
+        int worst = 0;
+        for (const char* me : {"DE", "FR", "GB", "SU", "IT", "ES"}) for (int start : {0, 1339}) if (start || std::string(me) != "ES") worst = std::max(worst, list(start ? *d39 : *d, me, me[0] == 'D' || me[0] == 'F' || (start && me[0] == 'G'), start));
+        check(worst <= 35, "quarters in which nothing lies before him, the worst of the six, per cent", worst);
+    }
     if (quick) return printf("%s\n", failures ? "FAILED" : "all right, the marks over many worlds not looked at"), failures != 0;
     {   // The leaning dies when the world has gone another way: an agreement kept and no new claim, and Britain does not bind itself to Poland.
         int bound = 0, kept = 0;
@@ -397,7 +427,7 @@ int main(int argc, char** argv) {
     {   // Acts only a player takes up: no government comes to them by itself, each makes another world, and there is something to take up in a quiet year.
         int all = 0, dead = 0, alone = 0, quarters = 0, bare = 0;
         for (uint64_t s = 1; s <= 40; ++s) { Rough w = world(d, s); while (w.view.day < calendar::dayOf(1940, 1, 1)) for (auto& a : w.day()) alone += a.row >= 0 && d->acts[size_t(a.row)].own; }
-        for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].own) {
+        for (size_t r = 0; r < d->acts.size(); ++r) if (d->acts[r].own && d->acts[r].step < 0) {
             const int who = d->acts[r].power;
             bool differs = false;
             for (uint64_t s = 1; s <= 12 && !differs; ++s) {

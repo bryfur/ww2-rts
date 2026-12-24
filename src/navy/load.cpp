@@ -89,6 +89,11 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     Table basins;
     if (!open(basins, f.navy + "/basins.tsv")) return false;
     for (auto& r : basins.rows) book->basins.push_back({basins.text(r, "name"), int(basins.number(r, "closed")), all(basins.text(r, "outline"))});
+    if (Table t; t.read(f.navy + "/areas.tsv")) for (auto& r : t.rows) {      // of the seas of this map
+        Waters w;
+        w.name = t.text(r, "name"), w.line = {at(t.number(r, "lon"), t.number(r, "lat"))}, w.reach = int(t.number(r, "km", 150)) * 1000;
+        if (const int near = book->water.nearest(w.line[0], 30); near >= 0) book->seas.push_back(std::move(w));
+    }
     for (auto* t : {&bases, &ports}) for (auto& r : t->rows) {
         const std::string kind = t->text(r, "kind");
         if (kind != "port" && kind != "station") continue;
@@ -121,6 +126,20 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         return best;
     };
 
+    if (Table t; t.read(f.navy + "/building.tsv")) for (auto& r : t.rows) if (const uint8_t who = nation(t.text(r, "nation"))) book->yards.push_back({who, int(t.number(r, "year")), int(t.number(r, "thousand_tons") * 1000)});
+    // Fleets, and who commands them on this day.
+    if (Table t; t.read(f.navy + "/fleets.tsv")) for (auto& r : t.rows) {
+        int from = -(1 << 20), until = 1 << 20;
+        const uint8_t who = nation(t.text(r, "nation"));
+        const auto month = [](const std::string& s, int& v) { if (int y = 0, m = 0; std::sscanf(s.c_str(), "%d-%d", &y, &m) == 2) v = calendar::dayOf(y, m, 1); };
+        month(t.text(r, "from"), from), month(t.text(r, "until"), until);
+        if (!who || day < from || day >= until || std::any_of(book->musters.begin(), book->musters.end(), [&](auto& m) { return m.nation == who && m.name == t.text(r, "name"); })) continue;
+        Book::Muster m;
+        m.nation = who, m.name = t.text(r, "name"), m.admiral = t.text(r, "admiral"), m.base = book->port(t.text(r, "base"));
+        for (auto& w : split(t.text(r, "takes"), '|')) if (const size_t colon = w.find(':'); colon != std::string::npos) m.takes.push_back({w.substr(0, colon), w.substr(colon + 1)});
+        book->musters.push_back(std::move(m));
+    } else notes.push_back("no fleets.tsv: every country has one fleet");
+
     // Classes and what stands for them on the map.
     Table classes, looks, more;
     if (!open(classes, f.navy + "/classes.tsv") || !open(looks, f.units + "/ship_looks.tsv") || !open(more, f.navy + "/looks.tsv")) return false;
@@ -130,7 +149,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         c.nation = classes.text(r, "nation"), c.name = classes.text(r, "class"), c.length = n("length"), c.beam = n("beam"), c.draught = int(std::lround(classes.number(r, "draught") * 10)), c.knots = n("knots"), c.cruise = std::max(1, n("cruise")), c.range = n("range"), c.belt = n("belt"), c.deck = n("deck"), c.flak = n("flak"), c.mines = n("mines"), c.asw = n("asw"), c.men = n("men");
         c.guns = guns(classes.text(r, "main")), c.second = guns(classes.text(r, "second"));
         const std::string t = classes.text(r, "tubes");
-        c.tubes = std::atoi(t.c_str()), c.torpedoes = t.find('/') == std::string::npos ? c.tubes : std::atoi(t.c_str() + t.find('/') + 1);
+        c.boat = t.find('/') != std::string::npos, c.tubes = std::atoi(t.c_str()), c.torpedoes = t.find('/') == std::string::npos ? c.tubes : std::atoi(t.c_str() + t.find('/') + 1);
         book->classes.push_back(std::move(c));
     }
     // The small ones, as the orders of battle describe them; what is not said there is that of their kind.
@@ -152,7 +171,9 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         book->classes.push_back(std::move(c));
     }
     auto classOf = [&](const std::string& nation, const std::string& cls, const std::string& name, const std::string& kind) {
-        for (const std::string& n : {name, cls}) if (!n.empty()) for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == nation && book->classes[i].name == n) return int(i);
+        const bool boat = kindOf(kind) == Kind::Submarine;     // two classes may have one name: the submarines and the destroyers of the letter H
+        for (const bool strict : {true, false}) for (const std::string& n : {name, cls}) if (!n.empty()) for (size_t i = 0; i < book->classes.size(); ++i)
+            if (const Class& c = book->classes[i]; c.nation == nation && c.name == n && (!strict || c.boat == boat)) return int(i);
         for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == kind) return int(i);
         for (size_t i = 0; i < book->classes.size(); ++i) if (book->classes[i].nation == "*" && book->classes[i].name == usual(kindOf(kind))) return int(i);
         return -1;
@@ -191,6 +212,8 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     std::set<std::string> listed;
     Table first39, boats39;
     first39.read(f.oob + "/ships.tsv"), boats39.read(f.oob + "/submarines.tsv");
+    std::map<std::string, std::string> beyond;                  // nation and base beyond the map: the station that stands for it
+    if (Table t; t.read(f.navy + "/far_bases.tsv")) for (auto& r : t.rows) beyond[t.text(r, "nation") + "\t" + t.text(r, "base")] = t.text(r, "station");
     std::set<std::string> nameless;
     int inland = 0;
     auto take = [&](const std::string& path, const char* table, bool must) {
@@ -218,6 +241,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
                 for (auto& o : first39.rows) if (first39.text(o, "id") == s.id) port = portOf(first39.text(o, "base"), first39.text(o, "lat"), first39.text(o, "lon"));
                 for (auto& o : boats39.rows) if (boats39.text(o, "id") == s.id) port = flotilla[boats39.text(o, "flotilla")].port;
             }
+            if (port < 0) if (auto it = beyond.find(who + "\t" + base); it != beyond.end()) port = book->port(it->second);
             if (size_t cut = group.find(" , "); cut != std::string::npos) group.resize(cut);
             if (lost < now && !known) continue;
             // New ships work up for two months before they count [ours].
@@ -339,7 +363,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
         static const std::map<std::string, Route::Kind> kinds = {{"bulk", Route::Bulk}, {"trade", Route::Trade}, {"ocean", Route::Ocean}, {"convoy", Route::Convoy}, {"coast", Route::Coast}, {"ferry", Route::Ferry}, {"supply", Route::Supply}};
         for (auto& r : t.rows) {
             Route w;
-            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month"));
+            w.id = t.text(r, "id"), w.names[0] = t.text(r, "from"), w.names[1] = t.text(r, "to"), w.cargo = t.text(r, "cargo"), w.ships = int(t.number(r, "ships_month")), w.year = int64_t(t.number(r, "tons_year"));
             auto it = lane.find("route:" + w.id);
             if (it == lane.end()) { notes.push_back("lanes.tsv has no way for the route " + w.id); continue; }
             if (auto k = kinds.find(t.text(r, "kind")); k != kinds.end()) w.kind = k->second;
@@ -409,6 +433,7 @@ bool read(const Files& f, map::World& world, int day, Navy& out, std::string& er
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) if (const double part_ = t.number(r, "share", 1000) / 1000; part_ < 1) for (size_t k = 0, n = book->routes.size(); k < n; ++k) if (book->routes[k].id == t.text(r, "route")) {
         Route o = book->routes[k];
         o.id += "~", o.ships = int(std::lround(o.ships * (1 - part_))), book->routes[k].ships -= o.ships;
+        o.year = int64_t(double(o.year) * (1 - part_)), book->routes[k].year -= o.year;
         book->routes.push_back(std::move(o));
     }
     if (Table t; t.read(f.navy + "/convoys.tsv")) for (auto& r : t.rows) for (auto& w : book->routes) if (w.id == t.text(r, "route"))

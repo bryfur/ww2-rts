@@ -1,0 +1,18 @@
+# What the country decides once its great war has come; the first date stands for the day it begins, the others follow it at the same distance. Keys as in choices_history.tsv.
+date	key	value	unit	source	note
+1940-06-10	callup.army	135000		ours	From the reserve first: 2,210 thousand in October 1940 (IT_ROCHAT85)
+1940-06-10	callup.air	4500		ours	
+1940-06-10	callup.navy	4500		ours	
+1940-06-10	oldest	1901		ours	
+1940-06-10	youngest	1920		ours	
+1940-06-10	protect	700		ours	
+1940-06-10	fuel.petrol.army	560		ours	
+1940-06-10	fuel.petrol.civil	400		ours	
+1940-06-10	fuel.diesel.army	330		ours	
+1940-06-10	fuel.diesel.navy	170		ours	
+1940-06-10	fuel.diesel.civil	500		ours	
+1940-06-10	fuel.fueloil.navy	700		ours	
+1940-06-10	fuel.fueloil.civil	300		ours	
+1940-06-10	comb	8000		ours	
+1940-10-10	callup.army	12000		ours	Six hundred thousand were sent home for the harvest and the works in the weeks before Greece; these books only stop calling more
+1941-01-10	callup.army	45000		ours	

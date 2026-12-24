@@ -1,0 +1,48 @@
+# What governments of the time are known to have wanted of others, for the peace table (docs/peace.md). A want is no act: it says what one is content with when the shooting ends, and what the others have to
+# fear. Claims of data/states/questions.tsv that have been made aloud count beside these. Sizes ours.
+# kind    whole: the whole country, with no government left there: whoever wants that offers no terms (terms.tsv). some: this land. empty: no soldiers of the other in it
+# land    a name of lands.tsv
+# size    points: for a victor who gets it, and a tenth of what others have to fear from it
+# while   as long as this holds (facts as in data/states/acts.tsv)
+by	of	kind	land	size	while	text	reason
+DE	PL	whole		60		There shall be no Poland	Berlin and Moscow divided the country in the secret protocol of 23 August 1939; Hitler to his generals on 22 August
+SU	PL	whole		40	pactberlin	There shall be no Poland	Molotov to Schulenburg, 25 September 1939: no residual Poland
+DE	CZ	whole		35	held:sudetenland	The rest of the Czech lands	Directive of 21 October 1938
+DE	SU	whole		80		Land in the east, and no state there	A war against the people of that country, planned as such
+DE	PL	some	Danzig	14		Danzig	Demanded since October 1938
+DE	PL	some	Corridor and Pomerelia	14		The Corridor	German until 1919; annexed on 8 October 1939
+DE	PL	some	Posen	12		Posen	The same
+DE	PL	some	Polish Upper Silesia	12		Polish Upper Silesia, for its coal	Divided in 1921; annexed on 8 October 1939
+DE	CZ	some	Sudetenland	20		The Sudetenland	Berchtesgaden, 15 September 1938
+DE	CZ	some	Bohemia and Moravia	18	held:sudetenland	The Czech lands	15 March 1939
+DE	AT	some	Austria	24		Austria	Mein Kampf, first page
+DE	FR	some	Alsace and Lorraine	10	war:DE-FR	Alsace and Lorraine	German from 1871 to 1918. Renounced in words until 1939; taken into German administration in the summer of 1940, though the armistice said nothing of it
+DE	BE	some	Eupen-Malmedy	6		Eupen and Malmedy	German until 1919; annexed on 18 May 1940
+DE	LU	some	Luxembourg	8	war:DE-LU	Luxembourg	Put under a Gauleiter in August 1940
+DE	LT	some	Memel	12		The Memel land	Taken on 23 March 1939
+SU	PL	some	Eastern Poland	20		The land beyond the Bug	Taken on 17 September 1939; Moscow never gave it back
+SU	PL	some	Wilno, the eastern part	6		The land east of Wilno	The same
+SU	FI	some	Karelia and the land ceded in 1940	20		A border further from Leningrad	Talks of October 1939, peace of 12 March 1940
+SU	RO	some	Bessarabia and northern Bukovina	18		Bessarabia	Lost in 1918, never given up
+SU	EE	some	Estonia	14	pactberlin	Estonia	August 1940
+SU	LV	some	Latvia	14	pactberlin	Latvia	August 1940
+SU	LT	some	Lithuania	14	pactberlin	Lithuania	August 1940
+IT	FR	some	Nice, Mentone and the Alpine border	8		Nice	Shouted for in the Chamber, 30 November 1938
+IT	FR	some	Corsica	8		Corsica	The same
+IT	FR	some	Tunisia	14		Tunis	The same
+IT	AL	some	Albania	14		Albania	7 April 1939
+IT	GB	some	Malta	8	war:GB-IT	Malta	Ciano to Ribbentrop, June and July 1940
+IT	GB	some	Egypt	10	war:GB-IT	Egypt and the Canal	The same
+IT	GR	whole		20	war:GR-IT	Greece under Italian troops	Rome, 15 October 1940
+HU	RO	some	Northern Transylvania	20		Transylvania	Hungarian until 1920
+HU	CZ	some	Southern Slovakia	14		Southern Slovakia	The same
+HU	CZ	some	Carpathian Ruthenia	10		Carpathian Ruthenia	The same
+BG	RO	some	Southern Dobruja	12		Southern Dobruja	Bulgarian until 1913
+PL	CZ	some	Teschen beyond the Olza	8		Teschen	Divided in 1920 while Poland fought elsewhere
+LT	PL	some	Wilno and its surroundings	14		Wilno, its capital by the constitution	Polish since 1920
+YU	IT	some	Istria and Zara	10	war:IT-YU	Istria	Italian by the treaty of Rapallo, 1920
+GR	IT	some	Dodecanese	10	war:GR-IT	The Dodecanese	Italian since 1912, and mostly Greek
+AT	IT	some	South Tyrol and Trentino	8	war:IT	South Tyrol	Italian since 1919
+FR	DE	empty	Demilitarised Rhineland	16		No German soldiers on the Rhine	Versailles, articles 42 and 43
+BE	DE	empty	Demilitarised Rhineland	10		No German soldiers on the Rhine	The same
+GB	DE	empty	Demilitarised Rhineland	5		No German soldiers on the Rhine	Locarno

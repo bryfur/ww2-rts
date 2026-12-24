@@ -18,6 +18,7 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
 }
 
 void Campaign::begin() {
+    std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100));
     raiseWorks();
     rights();
     known.resize(kNations);
@@ -435,11 +436,11 @@ void Campaign::rest() {
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;
-        if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends");
+        if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends"), affairs ? goAbroad(uint8_t(n), true) : void();
     }
     // Whoever comes out of a battle after his country's armistice goes home like the others: there is nobody left to take him.
-    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !nations[u.nation].foes) disband(u), put(int(&u - units.data()), -1);
-    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
+    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !nations[u.nation].foes && !truce(u.nation)) disband(u), put(int(&u - units.data()), -1);
+    for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !truce(u.nation) && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;
 }
 
 void Campaign::rearGoes(uint8_t who, int men, bool interned) {

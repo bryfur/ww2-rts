@@ -1,0 +1,32 @@
+# What Italy buys and gives, thousand tonnes a month, weapons in pieces; below nothing: it is delivered out of the stores. price: Reichsmark a tonne or a piece, 0: given. free: thousandths to be paid in gold or money that is taken everywhere. sea: the ships' route in data/oob/sea_routes.tsv.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+coal_ruhr_sea	German coal by sea from Rotterdam	coal	1930-01	1940-03	430	430	430	430	430	430	430	430	430	430	430	430	23	0	0	1			1	IT_RISTUCCIA	Paid in goods, by clearing. In the winter of 1940 Britain stops the ships: from March on it has to come by rail
+coal_ruhr_rail	German coal over the Brenner and the Gotthard	coal	1930-01		160	160	160	160	160	160	160	160	160	160	160	160	27	0	0	1			1	IT_CATALANO	12,000 kt a year were agreed on 24 February 1940
+coal_britain	Coal from Cardiff	coal			160	160	160	160	160	160	160	160	160	160	160	160	22	1000	0	1	coal_uk_italy		1	IT_ISTAT55	None while there are sanctions; later what London will sell for goods and aircraft it wants
+coal_poland	Polish and Turkish coal	coal			170	170	170	170	170	170	170	170	170	170	170	170	21	500	0	1	coal_poland_west		1	ours	How what came in divides is ours but for the German coal
+scrap	Scrap from America and France	ore			33	33	33	33	33	33	33	33	33	33	33	33	48	850	0	1			1	IT_ISTAT55	400 kt in 1936, 633 in 1938, 191 in 1941
+ore	Iron ore from Spain, Algeria and Greece	ore			4	4	4	4	4	4	4	4	4	4	4	4	30	400	0	1			1	ours	accounts_more.tsv: import.ore
+steel	Steel and pig iron	steel			13	13	13	13	13	13	13	13	13	13	13	13	150	300	0	1			1	IT_ISTAT55	135 kt in 1936, 314 in 1940
+steel_ruhr	German steel	steel	1937-01		8	8	8	8	8	8	8	8	8	8	8	8	150	0	0	1			1	ours	How it divides is ours
+petrol	Petrol and crude from overseas	petrol			34	34	34	34	34	34	34	34	34	34	34	34	62	850	0	1			1	IT_MASCIA	3,150 kt of oil of all kinds in 1936, 4,484 in 1939; how it divides is ours
+avgas	Aviation spirit from overseas	avgas			4.2	4.2	4.2	4.2	4.2	4.2	4.2	4.2	4.2	4.2	4.2	4.2	130	1000	0	1			1	IT_MASCIA	
+gasoil	Gas oil	diesel			52	52	52	52	52	52	52	52	52	52	52	52	46	850	0	1			1	ours	
+fueloil	Fuel oil for the fleet and the works	fueloil			125	125	125	125	125	125	125	125	125	125	125	125	30	850	0	1			1	ours	
+oil_romania	Oil from Romania	fueloil			36	36	36	36	36	36	36	36	36	36	36	36	36	300	0	1	rom_oil_med		1	IT_MASCIA	The only oil that does not pass Gibraltar
+petrol_romania	Petrol and gas oil from Romania	petrol			13	13	13	13	13	13	13	13	13	13	13	13	66	300	0	1	rom_oil_med		1	ours	
+gasoil_romania	Gas oil from Romania	diesel			14	14	14	14	14	14	14	14	14	14	14	14	50	300	0	1	rom_oil_med		1	ours	
+copper	Copper	copper			7.2	7.2	7.2	7.2	7.2	7.2	7.2	7.2	7.2	7.2	7.2	7.2	449	750	0	1			1	IT_ISTAT55	86.5 kt in 1936, 77.8 in 1939, 15 in 1941
+rubber	Rubber	rubber			1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	1.5	800	1000	0	1			1	IT_ISTAT55	18 kt in 1936, 41.3 in 1938, 23.2 in 1939
+copper_ruhr	Copper from Germany	copper	1940-07		1.3	1.3	1.3	1.3	1.3	1.3	1.3	1.3	1.3	1.3	1.3	1.3	480	0	0	1			1	IT_ISTAT55	15 kt were brought in in 1941
+rubber_ruhr	Rubber from Germany	rubber	1940-07		1.2	1.2	1.2	1.2	1.2	1.2	1.2	1.2	1.2	1.2	1.2	1.2	900	0	0	1			1	IT_ISTAT55	14.2 kt in 1941; made there or brought through the blockade
+petrol_ruhr	Petrol and gas oil from Germany	petrol	1940-09		6	6	6	6	6	6	6	6	6	6	6	6	70	0	0	1			1	ours	
+grain	Wheat and maize from abroad	grain			66	66	66	66	66	66	66	66	66	66	66	66	95	450	0	1			1	IT_ISTAT55	790 kt in 1936, 1,811 in 1937, 387 in 1938, 822 in 1939
+stukas	Dive bombers from Germany	ju87it	1940-08	1940-12	25	25	25	25	25	25	25	25	25	25	25	25	105000	0	0	1			1	memory	
+trucks_out	Lorries for trade and farms	spa38			-820	-820	-820	-820	-820	-820	-820	-820	-820	-820	-820	-820	0	0	0	1			1	IT_ASI37	79,085 on the roads in 1936, 93,231 in 1939
+spain_fighters	Fighters for Franco	cr32	1936-08	1939-04	-13	-13	-13	-13	-13	-13	-13	-13	-13	-13	-13	-13	0	0	0	1			1	OOB	763 aircraft of all kinds, 157 tankettes, 1,801 guns, 6,791 lorries (data/oob/spain_aid.tsv); how they fall on the months is ours. They were to be paid for, and two thirds of it were let off
+spain_bombers	Bombers for Franco	sm79	1937-02	1939-04	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	0	0	0	1			1	OOB	
+spain_tanks	Tankettes for Franco	l3	1936-08	1939-04	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	0	0	0	1			1	OOB	
+spain_guns	Guns for Franco	g75	1936-08	1939-04	-52	-52	-52	-52	-52	-52	-52	-52	-52	-52	-52	-52	0	0	0	1			1	OOB	
+spain_lorries	Lorries for Franco	spa38	1936-08	1939-04	-210	-210	-210	-210	-210	-210	-210	-210	-210	-210	-210	-210	0	0	0	1			1	OOB	
+aircraft_out	Aircraft sold abroad	ro37	1937-01	1940-06	-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	60000	700	0	1			1	ours	To Sweden, Belgium, Hungary and South America
+coal_allied	Coal of the new allies	coal			900	900	900	900	900	900	900	900	900	900	900	900	23	0	0	0	coal_uk_italy		0	ours	Only if Italy is at war with Germany: Britain then sends what Germany sent. Ours, there was none

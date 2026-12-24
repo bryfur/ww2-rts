@@ -95,6 +95,7 @@ template <class A> void Campaign::visit(A& a) {
     if (home && a.ok) country(home);
     uint8_t others = uint8_t(lands.size());
     a.number(others);
+    if constexpr (A::reading) if (!others) lands.clear();       // begun before his country had any: it goes on as it was played, without
     if (others != lands.size()) a.ok = false;                   // begun with other countries' books
     for (auto& k : lands) if (a.ok) {
         uint8_t whose = k.nation;
@@ -174,7 +175,7 @@ template <class A> void Campaign::visit(A& a) {
         if (!A::reading) bytes = cabinets.states.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
         if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
-        a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); });
+        a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); if (A::reading && a.ok && q.what != states::What::Decree && q.what != states::What::Order) q.row = int16_t(cabinets.states.standsNow(q.row)); });
     }
     // The player's army in peace, station.cpp: only if he has moved somebody or somebody has seen it. It begins with a 2, where what follows it begins with a 1.
     bool peace_ = !covers.empty();
@@ -235,7 +236,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -348,6 +349,36 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 15;
         a.number(mark), lab.visit(a);
     }
+    // Paths, and what governments have ordered on them, paths.cpp here and in src/states: only if there is any of it. It begins with a 16.
+    bool walks = pathed();
+    if constexpr (A::reading) { walks = a.ok && a.p != a.end && *a.p == 16; if (walks && !cabinets) a.ok = false; sends_.clear(), std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100)); if (cabinets) cabinets.states.forgetPaths(); }
+    if (walks && a.ok) {
+        uint8_t mark = 16;
+        a.number(mark), cabinets.states.visitPaths(a, A::reading);
+        a.list(sends_, [&](Sends& s) { all(s.nation, s.host, s.many); });
+        for (auto& s : staffs_) a.number(s);
+        bool dug = !calms;                                      // with quiet fronts they are saved up there
+        a.number(dug);
+        if (dug) a.list(earth, [&](Earth& e) { all(e.cell, e.nation, e.made); });
+        if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundPaths() && std::all_of(sends_.begin(), sends_.end(), [](auto& s) { return s.nation < kNations && s.host < kNations; });
+    }
+    // Fleets in somebody's hand, src/navy/fleets.cpp, air fleets with an order for a stretch of land, and raids on towns, air.cpp: only if there are any. It begins with a 17.
+    bool fleets_ = (sea && sea.commanded()) || aired();
+    if constexpr (A::reading) {
+        fleets_ = a.ok && a.p != a.end && *a.p == 17;
+        bombings.clear();
+        for (auto& q : airHqs) q.order.reach = q.order.keep = 0, q.order.night = q.order.alone = false;
+        if (sea && !fleets_ && a.ok) { sea.fleets.clear(), sea.verdicts.clear(); for (auto& q : sea.squadrons) q.fleet = -1; sea.muster(); }
+    }
+    if (fleets_ && a.ok) {
+        uint8_t mark = 17;
+        bool afloat = bool(sea);
+        a.number(mark), a.number(afloat);
+        if (afloat != bool(sea)) a.ok = false; else if (sea) sea.visitFleets(a);
+        for (auto& q : airHqs) all(q.order.reach, q.order.keep, q.order.night, q.order.alone);
+        a.list(bombings, [&](Strike& s) { all(s.hour, s.cell, s.tons, s.by, s.on, s.night, s.planes, s.lost, s.dead, s.harm, s.claimed, s.seen); });
+        if constexpr (A::reading) a.ok = a.ok && (!sea || sea.soundFleets());
+    }
     // Manoeuvres in peace, exercise.cpp: only if there have been any. It begins with a 20.
     bool drills = !exercises.empty() || !drilled.empty() || exercised >= 0;
     if constexpr (A::reading) drills = a.ok && a.p != a.end && *a.p == 20, exercises.clear(), drilled.clear(), exercised = -1;
@@ -356,6 +387,28 @@ template <class A> void Campaign::visit(A& a) {
         a.number(mark);
         all(exercised), a.list(drilled, [&](Drilled& d) { all(d.unit, d.hour); });
         a.list(exercises, [&](Exercise& e) { all(e.cell, e.since, e.until), a.list(e.units, [&](int32_t& i) { a.number(i); }), a.list(e.skill, [&](int16_t& i) { a.number(i); }); });
+    }
+    // The table at which the player sits, what was signed, and who chooses whose government, treaty.cpp: only if there is any of it. It begins with a 21.
+    bool sat = affairs.data && affairs.on;
+    if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs.data) a.ok = false; if (!sat) affairs.on = false, affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), affairs.help.clear(), affairs.deals.clear(), affairs.embargoes.clear(), cabinets.states.forgetAfter(); }
+    if (sat && a.ok) {
+        uint8_t mark = 21;
+        uint8_t version = 2;                                    // of this part: 1 is that of 24 December 2026, in the morning
+        a.number(mark), a.number(version), a.number(affairs.signed_);
+        if (version < 1 || version > 2) a.ok = false;
+        affairs.on = true, peace::visit(a, affairs.table, version), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
+        peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
+        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (version >= 2) all(f.host); if (f.host >= kNations) a.ok = false, f.host = 0; if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        peace::every(a, affairs.help, [&](Help& h) { all(h.what, h.price, h.from, h.to, h.since, h.until, h.sent, h.arrived, h.lost), peace::every(a, h.way, [&](Help::Load& l) { all(l.day, l.n); }); if (h.what >= Help::kGoods || h.price >= Help::kPrices || h.from >= kNations || h.to >= kNations) a.ok = false; });
+        peace::every(a, affairs.deals, [&](Bargain& d) { all(d.from, d.to, d.good, d.since, d.brought, d.over); if (d.from >= kNations || d.to >= kNations || d.good < 0 || size_t(d.good) >= affairs.data->goods.size()) a.ok = false; });
+        peace::every(a, affairs.embargoes, [&](Embargo& x) { all(x.by, x.on, x.since); if (x.by >= kNations || x.on >= kNations) a.ok = false; });
+        if constexpr (A::reading) {
+            affairs.table.data = affairs.data.get(), affairs.table.words = &cabinets.states;
+            const int lands_ = int(affairs.data->lands.size());
+            for (auto& k : affairs.table.view.pieces) if (k.land < 0 || k.land >= lands_) a.ok = false;
+            for (auto* d : {&affairs.table.draft}) for (auto& x : *d) if (x.land >= lands_) a.ok = false;
+            for (auto& t : affairs.treaties) for (auto& x : t.draft) if (x.land >= lands_) a.ok = false;
+        }
     }
     // What each country believes of the others, and who tells it, belief.cpp and service.cpp: wherever there is any of it. It begins with a 22.
     bool told_ = !estimates.empty();
@@ -447,7 +500,8 @@ bool Campaign::sound() const {
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
     for (auto& t : troops) ok &= t.type >= 0 && size_t(t.type) < troopTypes.size() && staff(t.hq) && t.nation < kNations && t.with >= -1 && t.with < int(units.size()) && cell(t.cell) && t.men >= 0 && t.guns >= 0 && t.tanks >= 0;
     for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0 && w.ready >= 0 && w.ready <= w.planes && w.role <= Role::Transport && w.air >= -1 && w.air < int(airHqs.size());
-    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what <= Sortie::Supply && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what < Sortie::kSorties && q.order.reach >= 0 && q.order.keep >= 0 && q.order.keep <= 100 && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& s : bombings) ok &= on(s.cell) && s.by < kNations && s.on < kNations && s.dead >= 0;
     for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;

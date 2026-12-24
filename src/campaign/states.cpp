@@ -45,6 +45,17 @@ states::View Campaign::view() const {
     for (auto& b : ledger) if (const int p = k.power[b.nation]; p >= 0) v.can[p] = b.cans;
     // Who has a border with whom, as the land is by right.
     for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
+    // What decides how a war can end: src/peace.
+    if (affairs) {
+        v.ruled = true;
+        for (auto& w : affairs.data->wants) if (w.kind == peace::Want::Whole && w.size >= 35 && k.states.holds(w.needs)) v.whole[w.by] |= states::Bits(1) << w.of;      // from 35 points on it is the country itself that is to go
+        states::Bits seen = 0;
+        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::Bits(1) << r.power; }
+        for (auto& u : affairs.data->unions) if (k.states.holds(u.needs)) v.one[u.a] = u.b, v.one[u.b] = u.a;
+        int64_t tons[kNations] = {};
+        for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
+        for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::Bits(1) << p;
+    }
     // Limited wars: one asked for so much land and has it.
     for (size_t q = 0; q < k.data->table; ++q) if (const auto& Q = k.data->questions[q]; Q.limited && Q.claimant >= 0) {
         const uint8_t him = k.nation[size_t(Q.claimant)], from = Q.target >= 0 ? k.nation[size_t(Q.target)] : uint8_t(0);
@@ -74,7 +85,8 @@ void Campaign::propose(uint8_t by, uint8_t against, int32_t day, std::string tex
 void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
-    k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player);
+    k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
+    if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness();
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();
     for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe) {
@@ -95,6 +107,10 @@ void Campaign::govern() {
         const bool ours = by == player || about == player;
         auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
         switch (a.what) {
+        case states::What::Order: ordered(a); break;
+        case states::What::Step:                                // of a path: his own, or one of another government, which is news everywhere
+            if (by != player || !a.due) { note(ours ? 2 : 1); break; }
+            [[fallthrough]];
         case states::What::Told:                                // what he took up himself: he sees what came of it
             if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
             else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;
@@ -146,8 +162,9 @@ void Campaign::govern() {
             break;
         }
         case states::What::Peace: note(3); if (about) peaceAlone(by, about); break;
+        case states::What::Seek: note(ours ? 2 : 1); if (about) openTable(by, about); break;
         case states::What::Truce: stops(by, true, true, a.text); break;
-        case states::What::LayDown: stops(by, false, false, a.text); break;
+        case states::What::LayDown: if (affairs) goAbroad(by, true); stops(by, false, false, a.text); break;
         case states::What::Settle: {
             note(ours ? 3 : 2);
             const auto& c = k.states.crisis(a.question);

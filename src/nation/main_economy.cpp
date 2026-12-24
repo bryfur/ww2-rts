@@ -5,6 +5,7 @@
 //   out/economy --series A,B,...    any series of history.tsv or compare.cpp, such as power,manned,armed,supplied,airpower
 //   out/economy --shops             factory floor by branch, its plan and what held each branch back, by month
 //   out/economy --set KEY=VALUE     hold a decision at a value from the first day (repeatable);  --from YYYY-MM-DD  from that day
+//   out/economy --tilt KEY=PERCENT  an answer from the desk: so much of what would hold, from --from on (repeatable; KEY==VALUE: a value of its own); prints what is different after --for months (6) and what it was without it
 //   out/economy --conference        the steel conference of every quarter: what each office asks, gets and cannot do
 //   out/economy --start 1936-01-01  begin there, with the files of data/nation/1936-01-01
 //   out/economy --wait YYYY-MM-DD   from that day on nothing of history comes any more, no war and no new decision: Germany waits;
@@ -19,6 +20,7 @@
 #include <cstring>
 #include "nation/build.hpp"
 #include <chrono>
+#include <cmath>
 #include <fstream>
 
 using namespace nation;
@@ -49,7 +51,8 @@ void shopTable(const Economy& e) {
 int main(int argc, char** argv) {
     std::string folder = findData(argv[0]), only, series, start = "1939-09-01";
     bool report = false, rows = false, look = false, keys = false, shops = false, steel = false, plan = false, papers = false, wanted = false, winters = false;
-    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0, reply = 0;
+    int until = dayOf({1945, 5, 8}), from = 0, wait = 1 << 30, orders = 0, reply = 0, span = 6;
+    std::vector<std::pair<std::string, int64_t>> tilts;
     std::vector<std::pair<std::string, int64_t>> held;
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
@@ -72,6 +75,14 @@ int main(int argc, char** argv) {
         else if (a == "--until") { if (!readDate(next(), until)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--from") { if (!readDate(next(), from)) { std::fprintf(stderr, "bad date\n"); return 2; } }
         else if (a == "--wait") { if (!readDate(next(), wait)) { std::fprintf(stderr, "bad date\n"); return 2; } }
+        else if (a == "--for") span = std::atoi(next().c_str());
+        else if (a == "--tilt") {
+            const std::string s = next();
+            const size_t eq = s.find('=');
+            if (eq == std::string::npos) { std::fprintf(stderr, "--tilt KEY=PERCENT\n"); return 2; }
+            const bool own = s.compare(eq, 2, "==") == 0;
+            tilts.push_back({(own ? "=" : "") + s.substr(0, eq), std::atoll(s.c_str() + eq + (own ? 2 : 1))});
+        }
         else if (a == "--orders") orders = std::atoi(next().c_str());
         else if (a == "--set") {
             std::string s = next();
@@ -92,6 +103,19 @@ int main(int argc, char** argv) {
         for (int y = dateOf(wait).year; orders > 0 && infantry >= 0 && y < 1946; ++y) if (const int d = dayOf({y, 8, 1}); d >= wait) f.choices.push_back({d, "raise." + f.data->types[size_t(infantry)].id, orders, "ours", ""});
     }
 
+    if (!tilts.empty()) {
+        const int first = from > f.data->begins ? from : f.data->begins + 1, last = dayOf(dateOfMonth(monthOf(first) + span));
+        const auto play = [&](bool with) { return run(f, last, [&](Economy& x) { if (with && x.today() == first) for (auto& [key, v] : tilts) { if (key[0] == '=') decree(x, key.substr(1), v, last + 1); else tilt(x, key, int(v), last + 1); } }); };
+        const Economy a = play(false), b = play(true);
+        for (auto& [key, v] : tilts) if (dial(a, key[0] == '=' ? key.substr(1) : key).first < 0) std::printf("no such dial: %s\n", key.c_str());
+        static const char* const sums[] = {"steel", "made.coal", "ammo", "tanks", "aircraft", "kind.at_gun", "kind.field_gun", "kind.heavy_howitzer", "kind.flak_heavy", "kind.truck", "kind.wagon", "kind.fighter", "kind.bomber", "begun.submarine", "homegoods", "imports", "exports", "called"};
+        static const char* const ends[] = {"stock.coal", "stock.grain", "stock.petrol", "stock.fueloil", "stock.avgas", "stock.rubber", "stock.copper", "exchange", "clearing", "service.army", "ration", "comfort", "led", "fit", "work.farm", "work.arms", "divisions"};
+        const auto line = [&](const char* k, double x, double y) { if (std::fabs(y - x) > 1e-9 && std::fabs(y - x) >= .02 * std::max(std::fabs(x), 1e-9)) std::printf("  %-22s %12.4g %12.4g %+6.0f %%\n", k, x, y, x ? 100 * (y / x - 1) : 0.0); };
+        for (const char* k : sums) { double x = 0, y = 0, v = 0; for (int m = monthOf(first); m < monthOf(last); ++m) value(a, *a.month(m), k, v), x += v, value(b, *b.month(m), k, v), y += v; line(k, x, y); }
+        for (const char* k : ends) { double x = 0, y = 0; value(a, a.months().back(), k, x), value(b, b.months().back(), k, y), line(k, x, y); }
+        for (size_t i = 0; i < f.data->designs.size(); ++i) line(("held." + f.data->designs[i].id).c_str(), double(a.months().back().held[i]) / 1000, double(b.months().back().held[i]) / 1000);
+        return 0;
+    }
     if (winters) {
         Economy x;
         x.policy = f.start, x.begin(f.data);

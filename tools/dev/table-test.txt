@@ -1,0 +1,75 @@
+# start: WW2_LED=1 WW2_TABLE=Germany:France:62 --front
+# The peace table (docs/peace.md): France against a beaten Germany in September 1939. The sheet our staff drafts, a land that goes to somebody else, one of those who sit there, the draft on the table, what
+# they ask for, and the signature. WW2_TABLE gives Germany the losses. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 78:00 later
+wait 1
+meet @table:paper
+expect the table: [0-9]+ sit down, a peace
+wait 1.5
+shot table1
+# The Rhineland: who lives there, and to whom it could go.
+click 7.0:51.0
+wait 0.4
+meet @table:land
+shot table2
+click @table:to:France
+wait 0.4
+shot table3
+click @table:close
+click 14.0:50.2
+wait 0.4
+shot table3b
+click @table:close
+# One of them, whole.
+click @table:who:Germany
+wait 0.3
+shot table4
+click @table:all
+wait 0.2
+click @table:lay
+expect laid down, exchange 1
+wait 0.5
+shot table5
+# He puts the page away, saves, opens what he saved, and sits at the same table.
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+wait 0.5
+click @menu:Load
+wait 0.5
+click @save:1
+wait 2
+meet @table:paper
+wait 0.5
+shot table5b
+# What they ask for is granted, the paper goes back, and everybody who has to signs.
+click @table:line:4
+wait 0.2
+try @table:grant:Germany
+wait 0.3
+click @table:lay
+expect laid down, exchange 2
+wait 0.4
+shot table6
+click @table:sign
+expect the treaty is signed
+meet @story:on
+wait 0.8
+shot table7
+click @story:on
+wait 1
+shot table8

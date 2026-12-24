@@ -69,6 +69,9 @@ void Ui::weeks(app::Game& g) {
     }
     // Answers. What he has begun himself lies there until it is done.
     for (auto& q : g.papers) if (q.kind == app::Paper::Question && q.answers.size() > 1 && q.due > c.hour) add({q.due / 24, Sign::Papers, q.quiet ? q.title + ": done" : "Answer due: " + q.title, {}, q.id});
+    // A step of a path that is under way: paths.cpp.
+    if (c.cabinets && c.cabinets.power[g.nation] >= 0) for (size_t i = 0; i < c.cabinets.data->steps.size(); ++i) if (const auto& t = c.cabinets.states.stride(int(i)); t.state == states::States::Stride::Going && c.cabinets.data->paths[size_t(c.cabinets.data->steps[i].path)].power == c.cabinets.power[g.nation])
+        add({t.due, Sign::Stones, c.cabinets.data->steps[i].title + ": done", {}, "", false, true});
     // His army in peace: who sets out for another garrison.
     std::map<int, std::vector<int>> leave;
     for (size_t i = 0; i < c.units.size(); ++i) if (auto& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.bound >= 0 && u.leaves > c.hour) leave[u.leaves / 24].push_back(int(i));

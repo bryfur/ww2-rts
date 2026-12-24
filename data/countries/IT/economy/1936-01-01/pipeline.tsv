@@ -1,0 +1,8 @@
+# Works on the way on the first day: ours, so that coal, ore and light metal of the years come out.
+plant	month	value	unit	source	confidence	note
+mines	1936-04	14	kt	ours	low	Carbonia and Arsa
+mines	1936-12	18	kt	ours	low	
+mines	1937-10	18	kt	ours	low	
+smelters	1936-12	0.5	kt	ours	low	Marghera and Bolzano
+oremines	1936-10	5	kt	ours	low	Autarky
+steelworks	1937-10	12	kt	ours	low	

@@ -1,10 +1,10 @@
 # Kinds of division: men and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).
-id	name	men	horses	weeks	equipment	start	division	service	becomes	source	note
-infantry	Infantry division, regular	13800	0	24	rifle=9200 mg=700 mortar=126 at_gun=48 field_gun=72 light_tank=28 carrier=140 truck=1360 tractor=140	5	1	army		OOB	
-territorial	Infantry division, Territorial Army	13800	0	30	rifle=9200 mg=560 mortar=90 at_gun=40 field_gun=72 light_tank=14 carrier=96 truck=1300 tractor=140	12	1	army		OOB	
-second	Infantry division, second line	12000	0	32	rifle=8200 mg=300 mortar=40 at_gun=10 field_gun=48 carrier=30 truck=800 tractor=80	12	1	army		OOB	Raised in 1939, half taught and half armed
-armoured	Armoured division	9500	0	32	rifle=4200 mg=500 at_gun=24 field_gun=24 light_tank=108 medium_tank=200 carrier=80 truck=1400 tractor=60	1	1	army		OOB	
-tankbrigade	Army tank brigade	2300	0	28	rifle=800 mg=160 support_tank=130 light_tank=20 truck=290	1	1	army		OOB	
-garrison	Garrison or brigade	4500	0	20	rifle=3200 mg=160 mortar=20 field_gun=24 truck=120	2	1	army		OOB	
-county	County division	10000	0	16	rifle=8000 mg=300 truck=250	0	1	army		OOB	
-recon	Armoured reconnaissance brigade	1500	0	24	rifle=600 mg=100 light_tank=56 carrier=60 truck=90	0	1	army		OOB	
+id	name	men	horses	weeks	equipment	start	division	service	becomes	turns	offer	since	source	note
+infantry	Infantry division, regular	13800	0	24	rifle=9200 mg=700 mortar=126 at_gun=48 field_gun=72 light_tank=28 carrier=140 truck=1360 tractor=140	5	1	army		armoured	infantry		OOB	
+territorial	Infantry division, Territorial Army	13800	0	30	rifle=9200 mg=560 mortar=90 at_gun=40 field_gun=72 light_tank=14 carrier=96 truck=1300 tractor=140	12	1	army		armoured	infantry		OOB	
+second	Infantry division, second line	12000	0	32	rifle=8200 mg=300 mortar=40 at_gun=10 field_gun=48 carrier=30 truck=800 tractor=80	12	1	army					OOB	Raised in 1939, half taught and half armed
+armoured	Armoured division	9500	0	32	rifle=4200 mg=500 at_gun=24 field_gun=24 light_tank=108 medium_tank=200 carrier=80 truck=1400 tractor=60	1	1	army			armoured		OOB	
+tankbrigade	Army tank brigade	2300	0	28	rifle=800 mg=160 support_tank=130 light_tank=20 truck=290	1	1	army			armoured		OOB	
+garrison	Garrison or brigade	4500	0	20	rifle=3200 mg=160 mortar=20 field_gun=24 truck=120	2	1	army					OOB	
+county	County division	10000	0	16	rifle=8000 mg=300 truck=250	0	1	army					OOB	
+recon	Armoured reconnaissance brigade	1500	0	24	rifle=600 mg=100 light_tank=56 carrier=60 truck=90	0	1	army					OOB	

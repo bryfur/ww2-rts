@@ -19,8 +19,9 @@ void Economy::peaceBegins() {
     p.fit = D.get("fit_least") + policy.spares * 13 / 10;
     p.officers = D.get("officers"), p.reserveOfficers = D.get("reserve_officers");
     std::fill(std::begin(p.cadets), std::end(p.cadets), D.get("cadets") / 12);
-    rationed_ = 0;
+    rationed_ = D.get("planned", 0) != 0;                       // where a plan divides the steel there never was a market for it
     p.term[D.get("class_age")] = D.get("class_serving");
+    if (const int64_t older = D.get("class_before", 0)) p.term[std::min<int64_t>(47, D.get("class_age") + 12)] = older;      // where they serve two years
     for (auto& g : p.got) g[Free] = g[Clearing] = 1000;
 }
 
@@ -38,6 +39,7 @@ void Economy::peaceMonth(int64_t called) {
     home = std::min(home, service_[Army]);
     service_[Army] -= home, field_ -= std::min(home, field_);
     p.idle += home;
+    if (D.get("from_land", 0)) men_[Farm] += p.idle, p.idle = 0;                // whoever has no place in a town has one at home in the village
     // Those who have served, those who have learnt a little, and the soldiers of the old war, of whom each year fewer are fit.
     p.reserve[Served] += part(home, 950) - p.reserve[Served] / 1200, p.reserve[Old] -= p.reserve[Old] / 400;
     p.reserveOfficers += part(home, D.get("officers_of_class"));
@@ -89,6 +91,18 @@ void Economy::peaceMonth(int64_t called) {
         const int64_t n = k == Build ? std::min(-lack[k] / 2, men_[k] / 3) : std::min(-lack[k] / 4, men_[k] / 20);
         men_[k] -= n, p.idle += n;
     }
+    // Where nobody is left without work the villages give people to the works and the building sites, men and women as they live there, as many a month as
+    // are signed on or run away from the fields (the row `from_land`).
+    if (const int64_t most = std::min(D.get("from_land", 0), std::max<int64_t>(0, all - hired)); most > 0) {
+        const int64_t land = std::max<int64_t>(1, men_[Farm] + women_[Farm]), n = std::min(most, land / 100);
+        int64_t left = 0;
+        for (int64_t x : lack) left += std::max<int64_t>(0, x);
+        for (int k = 0; k < kPools; ++k) if (lack[k] > 0 && k != Farm) {
+            const int64_t m = mul(n, lack[k], std::max<int64_t>(1, left)), w = k == Base || k == Transport || k == Build ? m / 4 : m / 2;
+            men_[k] += m - w, women_[k] += w, men_[Farm] -= m - w, women_[Farm] -= w;
+            if (k == Arms) green_ += m;
+        }
+    }
 
     // Aircraft crash and wear out without a war, and a model that is no longer built goes to the schools: of all that were made until October
     // 1938 not one in three was still with the squadrons. The two rates are ours and give that share.
@@ -98,13 +112,21 @@ void Economy::peaceMonth(int64_t called) {
         fielded_[i] -= a, depot_[i] -= b, now_.lost[i] += a + b;
     }
 
+    if (const int64_t rate = D.get("tanks_worn", 0)) for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].kind >= LightTank && D.designs[i].kind <= TankHunter && day_ > D.begins) {
+        const int64_t a = part(fielded_[i], rate), b = part(depot_[i], rate);
+        fielded_[i] -= a, depot_[i] -= b, now_.lost[i] += a + b;
+    }
+
     // Money. What the forces cost against what taxes, loans and bills can bear without more; the rest is printed, prices creep up where they
     // are not watched, and goods from Germany become dear abroad.
     int64_t outlay = mul(service_[Army] + service_[Air] + service_[Navy], D.get("soldier_costs"), 1000);       // thousands of Reichsmark
     if (!months_.empty()) {
         const Month& m = months_.back();
-        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop < RailShop) outlay += mul(m.built[i], D.designs[i].price, 1000000);
-        for (int64_t x : m.shells) outlay += mul(x, D.get("shell_price"), 1000000);
+        // What was delivered to others or to the country's own trades is not the forces' to pay. home_prices: where a mark's worth of arms costs more of the country's money than the rate of its foreign trade says.
+        int64_t arms = 0;
+        for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].shop < RailShop) arms += mul(std::max<int64_t>(0, m.built[i] + std::min<int64_t>(0, m.shipped[i])), D.designs[i].price, 1000000);
+        for (int64_t x : m.shells) arms += mul(x, D.get("shell_price"), 1000000);
+        outlay += part(arms, D.get("home_prices", 1000));
         outlay += mul(m.steelTo[ForBuilding], D.get("fort_costs"), 1000000);
     }
     p.outlay = outlay, p.debt += mul(std::max<int64_t>(0, outlay - D.income(month)), 1000, policy.money);       // owed in the money of the day it was borrowed
@@ -142,6 +164,7 @@ int64_t Economy::led() const {
 void Economy::recall(int64_t men) {
     auto& p = peace_;
     if (!p.on) return;
+    const bool withTroops = data->get("recall_ready", 0) != 0;
     int64_t more = std::max<int64_t>(0, men) - recalled();
     if (more > 0) {
         more = std::min(more, reserve() - p.reserve[Old]);      // the soldiers of the old war are for a real one
@@ -154,6 +177,7 @@ void Economy::recall(int64_t men) {
         p.idle -= idle, p.from[kPools] += idle;
         for (int k = 0; k < kPools; ++k) { const int64_t n = k + 1 == kPools ? std::min(left, men_[k]) : std::min({left, men_[k], mul(more - idle, men_[k], std::max<int64_t>(1, all))}); men_[k] -= n, p.from[k] += n, left -= n; }
         service_[Army] += more - left;
+        if (withTroops) ready_ += more - left;                     // they go to the troops, who are short of them; elsewhere their divisions have them already
         for (int k : {Half, Served}) { const int64_t n = std::min(left, p.back[k]); p.back[k] -= n, p.reserve[k] += n, left -= n; }         // nobody left to take
     } else if (more < 0) {
         const int64_t had = recalled(), go = -more;
@@ -161,11 +185,14 @@ void Economy::recall(int64_t men) {
         for (int k = 0; k <= kPools; ++k) { const int64_t n = go == had ? p.from[k] : mul(p.from[k], go, had); p.from[k] -= n, (k < kPools ? men_[k] : p.idle) += n, sent += n; }
         int64_t home = sent;
         service_[Army] -= std::min(service_[Army], sent);
+        if (withTroops) { const int64_t n = std::min(ready_, sent); ready_ -= n, field_ -= std::min(field_, sent - n); }
         for (int k : {Half, Served}) { const int64_t n = std::min(home, p.back[k]); p.back[k] -= n, p.reserve[k] += n, home -= n; }
     }
 }
 
 void Economy::draft(int64_t men) { men = std::clamp<int64_t>(men, 0, ready_), ready_ -= men, field_ += men; }
+
+void Economy::officers(int64_t men) { if (peace_.officers) peace_.officers = std::max<int64_t>(1, peace_.officers + men); }
 
 int64_t Economy::mobilise() {
     if (!peace_.on) return 0;
@@ -174,9 +201,10 @@ int64_t Economy::mobilise() {
     auto& p = peace_;
     // Who is in a course goes with the others; the labour service becomes the army's builders.
     p.reserve[Half] += sum(p.course, 3), service_[Army] += p.labour;
+    const int64_t most = data->get("called_most", int64_t(1) << 40);          // where a war calls up one class after the other
     int64_t all = p.idle + sum(p.course, 3), men = reserve();
     for (int64_t x : men_) all += x;
-    men = std::min(men, all / 3);
+    men = std::min({men, all / 3, most});
     int64_t left[kReserves];
     for (int k = 0; k < kReserves; ++k) left[k] = mul(men, p.reserve[k], std::max<int64_t>(1, reserve()));
     for (int k = 0; k < kReserves; ++k) p.reserve[k] -= left[k];
@@ -220,5 +248,30 @@ int64_t Economy::mobilise() {
     const int64_t lack = std::min(ready_, std::max<int64_t>(0, establishment() - field_));
     ready_ -= lack, field_ += lack;
     return men;
+}
+
+// In a war: men of the reserve whom the first call-up left at work. The month's call-up takes them before anybody who has never served; they need no training.
+int64_t Economy::fromReserve(int64_t men) {
+    auto& p = peace_;
+    const int64_t n = data->get("called_most", 0) ? std::min(men, reserve()) : 0;
+    if (n <= 0) return 0;
+    int64_t want = n, all = 0;
+    for (int k : {Served, Half, Old}) { const int64_t m = std::min(want, p.reserve[k]); p.reserve[k] -= m, want -= m; }
+    for (int k = 0; k < kPools; ++k) if (k != Base) all += men_[k];
+    int64_t left = n;
+    for (int k = 0; k < kPools; ++k) if (k != Base) { const int64_t m = std::min(men_[k], mul(n, men_[k], std::max<int64_t>(1, all))); men_[k] -= m, left -= m; }
+    service_[Army] += n - left, ready_ += n - left;
+    return n - left;
+}
+
+// Works of a region that is being lost, on their way to where the enemy is not: what could be taken down stands on wagons and in fields for months, then it works again.
+void Economy::evacuate(int region, int thousandths) {
+    const Region& r = data->regions[size_t(region)];
+    const int64_t lead = std::clamp<int64_t>(data->get("move_months", 6), 2, kAhead) - 1;
+    const int64_t rest = std::max<int64_t>(100, this->region(kPlants) - int64_t(r.share[kPlants]) * thousandths / 1000);      // all floor is counted by what of the country still works
+    for (int s = 0; s < kShops; ++s) {
+        const int64_t n = part(part(mul(floor_[s], r.share[kPlants], rest), thousandths), r.moves);
+        floorComing_[lead - 1][s] += n / 2, floorComing_[lead][s] += n - n / 2;
+    }
 }
 }  // namespace nation

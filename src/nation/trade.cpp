@@ -32,14 +32,15 @@ int64_t spend(int64_t pot, const int64_t (&want)[kAbroad], const int (&share)[kA
 // What a month's deliveries on the open routes would cost, by want and purse, thousands of Reichsmark; and everything the rules do not follow one by one.
 void Economy::wishes(int64_t (&want)[kAbroad][kPurses]) const {
     const Data& D = *data;
-    const Date date = dateOf(day_);
     const int month = monthOf(day_);
     for (auto& w : want) w[Free] = w[Clearing] = 0;
     auto add = [&](Abroad k, int64_t n, int64_t free) { want[k][Free] += part(n, free), want[k][Clearing] += n - part(n, free); };
     for (size_t i = 0; i < D.routes.size(); ++i) if (running(int(i))) {
         auto& r = D.routes[i];
-        if (r.design >= 0) { add(FromArms, mul(part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free); continue; }      // thousandths of a piece
-        add(classOf(r.mat), mul(part(part(r.month[date.month - 1], ordered(r.mat)), r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
+        const int64_t n = asked(i, month);
+        if (n < 0) continue;                                    // that is sold: tradeMonth()
+        if (r.design >= 0) { add(FromArms, mul(n, r.price, 1000000), r.free); continue; }      // thousandths of a piece
+        add(classOf(r.mat), mul(part(n, ordered(r.mat)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
     }
     // Who has work again buys, and works that run need metals and fibres.
     const int64_t trade = peace_.people + mul(D.get("abroad_grows"), std::max<int64_t>(0, D.get("idle") - peace_.idle), std::max<int64_t>(1, D.get("idle")));
@@ -61,8 +62,14 @@ void Economy::tradeMonth(int month) {
     earned = part(earned, 1000 - std::clamp<int64_t>(dearer1, -500, 500) / 2);
     if (dearer1 < 0) p.prices -= dearer1 / 40;
     // Free currency is paid in few countries, and most of them have goods enough of their own: whoever wants more of it sells below his cost.
-    const int64_t usual = D.get("export_free"), free = part(earned, policy.dollars), lost = part(part(earned, std::max<int64_t>(0, policy.dollars - usual)), D.get("export_dumped"));
+    const int64_t usual = D.get("export_free"), lost = part(part(earned, std::max<int64_t>(0, policy.dollars - usual)), D.get("export_dumped"));
+    int64_t free = part(earned, policy.dollars);
     earned -= std::min(lost, earned - free);
+    // What is sold by contract, piece by piece out of the stores, on top of the goods that no book here follows.
+    for (size_t i = 0; i < D.routes.size(); ++i) if (const Route& r = D.routes[i]; running(int(i)) && r.price > 0) if (const int64_t n = sold(i); n > 0) {
+        const int64_t rm = mul(n, r.price, 1000000);
+        earned += rm, free += part(rm, r.free);
+    }
 
     wishes(p.want);
     int64_t want[kAbroad], got[kAbroad], more[kAbroad] = {};
@@ -78,7 +85,7 @@ void Economy::tradeMonth(int month) {
     for (int k = 0; k < kAbroad; ++k) more[k] = part(p.want[k][Free] - p.spent[k][Free], D.get(swap[k])), want[k] = p.want[k][Clearing] + part(more[k], dearer);
     pot = std::max<int64_t>(0, earned - free + D.invisibles(month) + p.clearing);
     int64_t rest = spend(pot, want, policy.abroad, got), sent = pot - rest;
-    if (left > 0 && rest == 0) {                                // gold buys everywhere
+    if (left > 0 && rest < D.get("gold_from", 1)) {             // gold buys everywhere, once no more than this is left in clearing, thousands: the sharing out always leaves a few. 0: he keeps his gold
         int64_t open[kAbroad], extra[kAbroad];
         for (int k = 0; k < kAbroad; ++k) open[k] = want[k] - got[k];
         const int64_t after = spend(left, open, policy.abroad, extra);
@@ -101,6 +108,15 @@ void Economy::tradeMonth(int month) {
     p.clearing = p.clearing + earned - free + D.invisibles(month) - sent;
 }
 
+// What a country sells it has: of every contract as much as the stores hold two months of. Ours.
+int64_t Economy::sold(size_t i) const {
+    const Route& r = data->routes[i];
+    const int64_t want = -asked(i, monthOf(day_));
+    if (want <= 0) return 0;
+    const int64_t n = part(want, flow_[i] >= 0 ? flow_[i] : 1000);
+    return std::min(n, std::max<int64_t>(0, r.design >= 0 ? depot_[size_t(r.design)] : stock_[r.mat]) / 2);
+}
+
 int64_t Economy::met(Abroad k) const {
     const auto& p = peace_;
     const int64_t all = p.want[k][Free] + p.want[k][Clearing];
@@ -117,7 +133,7 @@ int64_t Economy::bought(const Route& r) const {
 // Half a year of use in store is prudence; nobody spends the last of his currency on a second year. Ours.
 int64_t Economy::ordered(Mat m) const {
     if (months_.empty()) return 1000;
-    const int64_t half = months_.back().used[m] * 6;
+    const int64_t half = months_.back().used[m] * data->hoard[m];
     return half > 0 ? std::clamp<int64_t>(2000 - mul(1000, stock_[m], half), 0, 1000) : 1000;
 }
 int Economy::currency() const {

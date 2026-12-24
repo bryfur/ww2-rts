@@ -1,0 +1,222 @@
+# The long aims of Italy: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+
+path it_berlin
+picture airfield-de
+title With Berlin
+history
+weight 70
+aim Stand beside the one who wins, and be at the table when Europe is divided.
+text Rome has more wishes than coal. Berlin wants an ally and does not ask what he can do. The army has numbers for a great war and shells for a small one.
+text The regime stays. From 1938 on it makes laws against its Jews as well, and what it does in Africa and later in the Balkans is told in the Report.
+wanted Benito Mussolini; Galeazzo Ciano until August 1939.
+source IT_PLAYFAIR; IT_DDI11
+won Italy sits at the table.
+fails losing:IT = Italy is losing its war.
+step it_berlin1
+act axis
+title An axis
+text The two foreign ministers sign in Berlin, and the word is coined in Milan a week later. Vienna reads it with care.
+step it_berlin2
+act steelpact
+title The Pact of Steel
+text Each enters any war of the other, whoever began it. That Italy needs three years is written in a letter.
+step it_berlin3
+act albania
+title Albania
+text A country that is an ally by treaty is occupied on Good Friday.
+step it_berlin4
+title Oil for the ships
+days 60
+need axis = We are bound to Berlin
+text The navy asks for what Romania sells and Berlin buys. Berlin gives a part of it, and wants to know what the ships are for.
+gives favour DE 6 asked it for oil and nothing else;dial abroad.oil 125% for 6;dial route.fueloil 130% for 6;alarm GB 3
+told Germany gives Italy oil for its fleet
+step it_berlin5
+act italyenters
+title The dead at the peace table
+text "I need some thousands of dead", he tells his chief of staff in May 1940. Nobody contradicts.
+step it_berlin6
+act greece
+title Greece
+text A war of one's own, of which Berlin hears on the morning it begins.
+
+path it_austria
+start 1936
+picture march-it
+title The guardian of Austria
+against it_berlin it_king
+weight 16
+more 12 broken:DE,!held:austria
+aim Austria stays a country, and Italy the power that nobody can pass by.
+text In July 1934 four divisions went to the Brenner, and Berlin let go of Vienna. Since then Italy has a war in Ethiopia, and sanctions, and only Berlin has been friendly. To turn round once more costs pride and part of an empire. It has to be done before Austria is alone.
+text The regime stays, here and in Vienna, where the government rules without a parliament as well.
+wanted Fulvio Suvich, State Secretary until June 1936; Italo Balbo and Dino Grandi in their way; and Mussolini himself in 1934.
+source memory; IT_PLAYFAIR
+won There is a border at the Brenner, and beyond it a country that is nobody's province.
+fails held:austria = German troops are in Vienna. There is nothing left to guard.
+fails axis = Rome and Berlin have come to terms, and Vienna was the price.
+fails losing:IT = Italy is losing a war.
+step it_austria1
+title Out of Ethiopia with a treaty
+days 60
+need !axis = Rome and Berlin have not come to terms
+text Rome keeps the lands it asked for in October 1935 and leaves the emperor a country in the middle. London and Paris can end the sanctions without blushing. The Party has already sung about the empire.
+takes will -5
+gives rest axis;rest romehelps;alarm GB -10;alarm FR -9;favour GB 34 given up half of an empire;favour FR 24 given up half of an empire;pace IT 12 for 8
+told Italy signs a peace in Ethiopia that leaves it the outer lands
+step it_austria2
+title A word for Vienna
+days 21
+text The Rome Protocols speak of friendship. This speaks of divisions.
+gives word AT 24 DE;alarm DE 7;alarm AT -8;firm AT 12;favour AT 10 given it our word;favour FR 16 promised to defend Austria;favour GB 14 promised to defend Austria;stake austria 15;guard DE 14
+told Italy promises to defend Austria
+step it_austria3
+title Divisions on the Brenner
+days 120
+text Works in the valleys, a railway station that can unload two divisions a day, and mountain troops who spend the winter there. Whoever comes from the north sees lights.
+takes pace IT -8 for 4;dial steel.civil 90% for 4
+gives works AT 450;pace AT 25 for 8;drill 18;alarm DE 4;favour FR 21 put our divisions on the Brenner;favour GB 12 put our divisions on the Brenner;guard DE 6
+told Italian divisions take up quarters at the Brenner
+step it_austria4
+title Stresa, once more
+days 30
+text In April 1935 three powers sat on an island in the lake and agreed about Austria. It lasted ten weeks. Paris would sit down again at once; London will want to see that our men are not in Spain.
+ask alliance FR
+gives alarm GB -5;favour GB 28 signed with Paris against Berlin;alarm DE 6;will 6
+page path.stresa
+told Italy and France sign for the independence of Austria
+step it_austria5
+title Friends along the Danube
+days 75
+text Belgrade has feared us since 1919, and with reason: we have fed its terrorists. That has to end first. Then it can sign.
+takes will -1
+ask pact YU
+gives alarm YU -10;favour YU 8 closed the camps of the Ustasha;alarm HU -3;firm AT 6
+told Italy and Yugoslavia sign for the peace of the Danube
+step it_austria6
+title A guarantee of three
+days 30
+text Rome, Paris and London, each with a number of divisions. Then Berlin can count, and Vienna can sleep.
+ask alliance GB
+gives firm AT 10;stake austria 10;will 6
+told Italy, France and Britain guarantee Austria together
+
+path it_out
+picture sea
+title Out of all camps
+against it_berlin
+weight 14
+more 14 war:DE-FR,!losing:FR
+aim Let the others fight. Coal from both, orders from both, and an army that is ready when it is over.
+text The man who guards the currency has written it every year: the country needs peace, or it cannot pay. Being courted is worth more than being an ally, as long as one can say no to both. It is not a glorious path, and the regime lives on glory.
+text The regime stays, and the Report runs on.
+wanted Felice Guarneri, Minister for Currency; Marshal Badoglio; the King; and Ciano, after he had been to Salzburg in August 1939.
+source IT_CATALANO; IT_PLAYFAIR
+won The war has gone round Italy. Its harbours are full, its towns are whole, and nobody is grateful.
+fails war:IT = Italy is at war.
+step it_out1
+title What the treaty does not say
+days 21
+text Our signature is read once more, by lawyers. It speaks of consultation, and nobody has consulted us.
+takes will -3
+gives urge italyenters -25;alarm GB -6;alarm FR -6;alarm DE 6;guard DE 4;rest steelpact
+told Italy lets it be known that nobody has consulted it
+step it_out2
+title Coal from both
+days 45
+need sanctionslift = London has lifted the sanctions, and sells coal again
+text A train over the Brenner for every ship from Cardiff. Each side sends a little more than it wanted, so that the other does not send all.
+gives dial route.coal_britain 170% for 8;dial steel.civil 108% for 8;alarm GB -3;alarm DE 2;favour GB 5 bought its coal when Berlin offered ours for nothing
+told Italy buys coal in Cardiff and in the Ruhr
+step it_out3
+title Thirty good divisions
+days 150
+text Seventy-three on paper become thirty, with three regiments, whole batteries and lorries that start. Forty generals are pensioned off.
+takes pace IT -50 for 8
+gives drill 45;staff 82;dial floor.guns 125% for 8
+told Italy makes thirty whole divisions out of seventy-three
+step it_out4
+title A league of those who stay out
+days 45
+text Belgrade, Athens and Ankara have the same enemy as we: whoever comes first. In the autumn of 1939 Ciano drew up such a bloc, and was told to leave it.
+ask pact YU
+ask pact GR
+ask pact TR
+enough 2
+gives rest greece;alarm YU -5;alarm GR -5;alarm TR -4;will 4
+told Italy and its neighbours in the Balkans agree to stay out of the war
+step it_out5
+title Every pass
+days 180
+text Concrete from Ventimiglia to Tarvisio, on both sides of our two great neighbours. The one who is our friend counts the lorries.
+takes dial steel.civil 90% for 4
+gives works DE 600;works AT 600;works FR 500;alarm DE 3;will 5
+told Italy closes all its passes with works
+step it_out6
+title Never
+days 14
+need war:DE-FR|war:DE-GB|beaten:FR = There is war in the west
+text It is said aloud, and with it all the claims that were shouted in the Chamber are off the table. After this there is no way back to the winner's side.
+takes will -4
+gives rest italyenters;rest greece;alarm GB -10;alarm FR -10;alarm DE 10;favour GB 8 promised to stay out for good
+told Italy declares that it will not enter this war
+
+path it_king
+picture rome
+title The King's order
+against it_berlin it_austria
+weight 0
+more 40 lost:IT-6
+more 30 losing:IT
+aim End the regime by the one man who may dismiss it.
+text By the constitution of 1848 the King appoints the head of the government and can dismiss him. He has not done it in 1922, not in 1924 and not in 1938. A lost war may give him the courage, or the generals may give him no choice. The Party has a militia, and Berlin has divisions at the Brenner.
+text If it succeeds the regime ends: its courts, its islands for those who spoke, its laws against Jews. If it fails, the King is a guest in his own house.
+wanted Marshal Pietro Badoglio, Marshal Enrico Caviglia, Dino Grandi, and Princess Marie José, who carried letters. It came on 25 July 1943.
+source WP_25LUGLIO; memory
+won Italy has a government that can be voted out of office. What the old one did in twenty years is to be told, and is.
+fails beaten:IT = Italy is beaten, and others decide who governs.
+step it_king1
+title Voices in the Quirinal
+days 30
+need lost:IT-3|beaten:FR|war:IT|broken:DE = The country has a reason to be afraid
+text Old generals are received to talk about hunting. The Duke of Acquarone, who runs the household, writes nothing down.
+takes will -4
+gives alarm GB -3;alarm DE 2
+told Generals are received by the King more often than before
+step it_king2
+title The Grand Council sits
+days 20
+need lost:IT-5|losing:DE|war:IT-GB = The war is going badly enough
+text It has not met since 1939. Grandi has a motion that gives the command back to the King, and looks for signatures. Some give theirs, and pray that nobody reads it out.
+gives staff 106
+told The Grand Council of Fascism is called for the first time since the war began
+step it_king3
+title Five in the afternoon
+days 2
+need it_king2
+text He is received at five in the afternoon, thanked, and driven away in an ambulance.
+odds 45
+odds +20 lost:IT-12 = The army has lost more than one man in ten
+odds +15 losing:IT = The war is as good as lost
+odds +10 losing:DE = Berlin has other worries
+odds -15 !war:IT = There is no war that he could have lost
+lost The King has thought better of it. Two marshals are arrested at their desks, and the militia guards the Quirinal
+page path.king
+ends
+record The King's government dissolves the Party, its militia and the Special Tribunal, lets those go who were held on the islands for what they had said, and strikes out whatever laws were made against Jews and Africans. In 1943 Badoglio did the first at once and the last only when the Allies demanded it. What Italian troops and governors did in Libya and Ethiopia is not undone by this, and nobody has been tried for it. With this month the record of this state ends.
+leader Marshal Pietro Badoglio, head of the government; King Victor Emmanuel III
+gives anew;rest italyenters;rest greece;rest albania;rest italyjoins;alarm GB -15;alarm FR -12;alarm GR -10;alarm YU -8;alarm DE 25;guard DE 20;will -8
+told The King dismisses Mussolini and has him arrested. Marshal Badoglio forms a government
+step it_king4
+title Words with the other side
+days 7
+text Badoglio says on the radio that the war goes on, and sends a general to Lisbon in a dark suit.
+ask peace *
+gives alarm GB -8
+told Italy asks for peace
+step it_king5
+title Between two armies
+days 5
+text German divisions are on their way to the passes. Whoever is quicker holds them. In history nobody gave the order, and six hundred thousand men were taken prisoner.
+gives call 3;works DE 500;will 14;staff 90
+told Italian troops close the passes in the north

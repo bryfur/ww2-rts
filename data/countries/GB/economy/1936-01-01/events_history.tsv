@@ -1,0 +1,6 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-09-03	war	1		ours	The Territorial Army and the reserves are called up on 1 September			
+1939-09-03	route.trucks_out	0		ours	The forces take what is made			Germany
+1940-05-10	need.home.dead	300		ours				
+1940-05-10	need.home.hurt	500		ours				

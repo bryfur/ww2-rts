@@ -82,13 +82,14 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     std::vector<std::pair<int, int>> rows;                      // order, country
     static const int order[] = {7, 3, 4, 5, 6, 1, 0, 2};           // of the bonds: war first, then who is against it, who is with it, the rest
     for (size_t i = 1; i < c.nations.size(); ++i) {
-        if (int(i) == who || c.nations[i].name.empty() || c.nations[i].start <= 0) continue;
+        if (int(i) == who || c.nations[i].name.empty() || (c.nations[i].start <= 0 && !c.keeper(uint8_t(i)))) continue;
         rows.push_back({order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0], int(i)});
     }
     std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });
     // Those with whom it has nothing stand below, and only when he wants to see them; those at its border always.
     std::set<int> beside;
-    for (int q : c.ground->landCells) if (c.law[size_t(q)] == who) for (int e : {0, 2, 4, 6}) if (const int o = c.ground->step(q, e); o >= 0 && c.law[size_t(o)] && c.law[size_t(o)] != who) beside.insert(c.law[size_t(o)]);
+    for (int q : c.ground->landCells) if (c.master(c.law[size_t(q)]) == who) for (int e : {0, 2, 4, 6}) if (const int o = c.ground->step(q, e); o >= 0 && c.law[size_t(o)] && c.law[size_t(o)] != who) beside.insert(c.law[size_t(o)]);
+    for (size_t i = 1; i < c.nations.size(); ++i) if (c.keeper(uint8_t(i)) == who) beside.insert(int(i));       // and the lands that go with it
     const auto none = std::stable_partition(rows.begin(), rows.end(), [&](auto& a) { return a.first < 7 || beside.count(a.second) > 0 || a.second == g.nation || a.second == land_; });
     const int more = int(rows.end() - none);
     if (!landAll_) rows.erase(none, rows.end());

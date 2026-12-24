@@ -750,7 +750,7 @@ void Campaign::drill(int i) {
     if (u.state == State::Withdrawing || u.state == State::Routed) { u.assault = -1; if (u.path.empty() && u.next < 0 && hostileNear(u.cell, u.nation)) { if (int c = breakout(u); c >= 0 && u.cut == 0) route(u, c, true), u.path.resize(std::min<size_t>(u.path.size(), u.path.size())); } return; }
     if (t.kind == Type::Fortress) return;
     // The army of a land that has declared no war itself guards what is its own: whoever attacks from there is its power.
-    if (!u.held && u.mission != Mission::Withdraw && keeper(u.nation)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
+    if (u.mission != Mission::Withdraw && u.nextTarget < 0 && keeper(u.nation)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
 
     // In the desert whoever is not fed goes back along the road until he is, unless he has been told to stay.
     if (g.south() && g.desert[size_t(u.cell)] && u.supply < kStarved && !u.held && !u.told && !t.local && u.assault < 0 && u.next < 0 && u.mission != Mission::Withdraw && u.mission != Mission::Refuge && haul[size_t(u.cell)] > 0 && !hostileNear(u.cell, u.nation)) {

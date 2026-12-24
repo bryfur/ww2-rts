@@ -92,8 +92,9 @@ int main(int argc, char** argv) {
     const int goal = italy ? at_(27.2, 31.32) : at_(23.96, 32.05);
     if (me) {
         c.player = me;
-        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && south(u) && g.metres(u.cell, at_(25.0, 31.6)) < 400e3 && c.types[size_t(u.type)].men > 2500)
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && south(u) && g.metres(u.cell, at_(25.0, 31.6)) < 400e3 && c.types[size_t(u.type)].men > 2500) {
             if (const Reply r = c.order(int(i), Mission::Attack, goal)) sent.push_back(int(i)); else printf("   %s does not go: %s\n", u.name.c_str(), words(r.answer));
+        }
         printf("%zu go to %s. %s\n", sent.size(), c.place(goal).c_str(), c.tells(c.living(me, goal)).c_str());
     }
     size_t told = c.events.size();

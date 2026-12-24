@@ -54,6 +54,7 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> dry;                                   // kilometres to the nearest water, 255 at most; 0 in Europe and by rivers and towns
     struct Harbour { int32_t cell = -1; int tons = 0; std::string name; };     // tons a day that reach the quay in a war
     std::vector<Harbour> harbours;
+    std::vector<std::pair<int32_t, std::string>> spots;         // the small places of the desert, for its names: there is no town for hundreds of kilometres
     std::vector<uint8_t> desert;                                // 1: a square of that land
     std::vector<uint16_t> lorries;                              // tons a day that columns can carry over that square, both ways of the road in use
     bool south() const { return !dry.empty(); }

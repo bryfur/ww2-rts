@@ -300,6 +300,8 @@ static void desert(const map::World& world, Ground& g) {
         if (best >= 0) streets.push_back({c, best});
     }
     for (auto [c, q] : streets) g.road[size_t(c)] = g.road[size_t(q)], g.lorries[size_t(c)] = g.lorries[size_t(q)];
+    for (auto& p : world.places) if (world.inSouth(p.x, p.y)) if (const int c = shore(g.cellAt(p.x, p.y)); c >= 0 && in[size_t(c)]) g.spots.push_back({c, p.name});
+    for (auto& w : rows("data/world/wells.tsv")) if (const int c = shore(at(w["lon"], w["lat"])); c >= 0 && std::none_of(g.spots.begin(), g.spots.end(), [&](auto& s) { return s.first == c || s.second == w["name"]; })) g.spots.push_back({c, w["name"]});
     for (auto& w : rows("data/world/ports.tsv")) if (const int c = shore(at(w["lon"], w["lat"])); c >= 0) g.harbours.push_back({c, std::atoi(w["tons_day_war"].c_str()), w["base"]});
 }
 

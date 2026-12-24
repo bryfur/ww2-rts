@@ -130,6 +130,7 @@ Campaign::Living Campaign::living(uint8_t n, int cell) const {
     if (cell < 0 || !g.south() || !g.desert[size_t(cell)] || !g.land[size_t(cell)] || haul.empty()) return l;
     int64_t sum = 0, many = 0;
     const int dry = g.dry[size_t(cell)];
+    const uint8_t whose = master(owner[size_t(cell)]);
     for (auto& u : units) if (!u.gone_() && u.inField() && friends(n, u.nation) && g.desert[size_t(u.cell)]) {
         const Type& t = types[size_t(u.type)];
         const bool whole = t.men >= 5000;
@@ -151,7 +152,7 @@ Campaign::Living Campaign::living(uint8_t n, int cell) const {
             if (g.rail[size_t(c)] && haul[size_t(c)] == 0 && track[size_t(c)] >= 100 && k < best) best = k, l.from = c, l.port = -1;
             for (auto& q : g.harbours) if (q.cell == c && q.tons > 0 && k + quayside(q.tons) < best) best = k + quayside(q.tons), l.from = c, l.port = int(&q - g.harbours.data());
         }
-        for (int d = 0; d < 8; ++d) if (const int p = g.step(c, d); p >= 0 && g.land[size_t(p)] && (friends(n, owner[size_t(p)]) || against(n, owner[size_t(p)]))) {
+        for (int d = 0; d < 8; ++d) if (const int p = g.step(c, d); p >= 0 && g.land[size_t(p)] && (friends(n, owner[size_t(p)]) || against(n, owner[size_t(p)]) || master(owner[size_t(p)]) == whose)) {       // or, in peace, his whom he thinks of
             float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(8, g.road[size_t(c)]));
             const Land w = Land(g.land[size_t(c)]);
             km *= w == Land::Mountain ? 2.0f : w == Land::Marsh ? 1.6f : w == Land::Hills ? 1.2f : 1.0f;

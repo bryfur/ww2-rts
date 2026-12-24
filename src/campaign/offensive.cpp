@@ -137,7 +137,7 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
                 if (t.kind != Type::Fortress) { if (field || u.ready <= hour + 30 * 24) theirSoon += w; if (field || u.ready <= hour + 150 * 24) theirThen += w; }
                 if (!field) continue;
                 const double b = double(power(u, false)) / whole(u) * sees;
-                if (u.nation != s.foe && !friends(s.foe, u.nation)) { other += b; continue; }
+                if (u.nation != s.foe && !friends(s.foe, u.nation)) { if (!s.sand || g.desert[size_t(u.cell)]) other += b; continue; }        // whoever stands in Europe is not fought by those in Africa
                 (his[size_t(u.cell)] && !(g.apart(u.cell, p.cell) > kStretch && fronts[size_t(u.cell)]) ? free : tied_) += 1.2 * b;
                 if (g.apart(u.cell, p.cell) <= 2 * kWide) dug += double(u.dug) * b, all += b;
                 if (near[size_t(u.cell)] && u.cohesion > kFresh && u.hq >= 0) if (const int a = ends(u.hq); a >= 0 && hqs[size_t(a)].stance == Stance::Attack) storm += b;

@@ -52,6 +52,7 @@ void Campaign::bind() {
             land.foes |= 1ull << o, nations[o].foes |= 1ull << k, nations[o].friends &= ~(1ull << k), land.friends &= ~(1ull << o);
             // Its own army has no part in it: it leaves the frontier to the power's troops and guards the capital and what lies round it.
             const int home_ = seat(uint8_t(k));
+            for (Unit& u : units) if (u.nation == k && u.inField()) u.held = true;        // no staff of the war has a say in it
             for (Unit& u : units) if (u.nation == k && u.inField() && u.state == State::Ready && home_ >= 0 && ground->apart(u.cell, home_) > kGuards)
                 if (std::any_of(ground->landCells.begin(), ground->landCells.end(), [&](int c) { return owner[size_t(c)] != k && (wards(uint8_t(o)) >> owner[size_t(c)] & 1) && ground->apart(c, u.cell) <= kNearby; })) send(u, Mission::Withdraw, home_, 6);
         }

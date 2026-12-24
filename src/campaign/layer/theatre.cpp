@@ -215,8 +215,11 @@ bool Theatre::read(Game& g, const Opening& o, std::string& error) {
     const char* seed = std::getenv("WW2_SEED");
     if (o.file && base_->south()) {
         if ((next_ = battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error))) return true;
-        if (std::string none; !north_) north_ = readGround(*g.world, none, false, true);
+        // Begun before the map had the south: on the ground of that day, and with the armies of that day.
+        const std::string here = error;
+        if (!north_) north_ = readGround(*g.world, error, false, true);
         if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
+        if (!next_) fprintf(stderr, "the war cannot be opened: %s; on the ground without the south: %s\n", here.c_str(), error.c_str());
         return next_ != nullptr;
     }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)

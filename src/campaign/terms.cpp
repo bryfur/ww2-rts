@@ -104,7 +104,7 @@ void Campaign::goHome(Unit& u) {
     const Ground& g = *ground;
     int best = -1;
     double far = 1e18;
-    for (int c : g.landCells) if (law[size_t(c)] == u.nation && friends(u.nation, owner[size_t(c)]) && !crowded(c, u)) if (const double m = g.metres(c, u.cell); m < far) far = m, best = c;
+    for (int c : g.landCells) if (law[size_t(c)] == u.nation && friends(u.nation, owner[size_t(c)]) && !crowded(c, u)) if (const double m = g.metres(c, u.cell) + (g.byLand(c, u.cell) ? 0 : 300e3); m < far) far = m, best = c;          // nobody goes on board to stand on a spit of land across the lagoon
     if (best < 0) return;
     if (const int i = int(&u - units.data()); sea && !g.byLand(u.cell, best) && u.state != State::OnShip) {        // over the water by ship; if there is none today it asks again: shipping()
         const Type& t = types[size_t(u.type)];

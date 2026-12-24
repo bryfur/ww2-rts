@@ -7,7 +7,7 @@
 pyshp, shapely). --png draws the owners with the cuts over them (hatched: another's army) and the formations; needs pillow too. The
 check itself needs only Python.
 """
-import argparse, os, re, sys
+import argparse, math, os, re, sys
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
 OOB = "../oob/"
@@ -204,6 +204,23 @@ def check_forces():
             if r["level"] == "unit" and not r["strength"].isdigit():
                 wrong(f"air {y}: {r['id']}", "strength", r["strength"])
         print(y, len(air), "rows of the air,", sum(int(r["strength"] or 0) for r in air), "aircraft")
+        afloat = table(f"ships_{DAYS[y]}.tsv")
+        if len({r["id"] for r in afloat}) != len(afloat):
+            wrong(f"ships {y}: an id twice")
+        for r in afloat:
+            if r["base"]:
+                place(f"ships {y}", r)
+            if r["nation"] not in names or r["state"] not in "ready refit reserve school building planned".split() or not r["tons"].isdigit() or not re.fullmatch(r"(19|18)\d\d(-\d\d(-\d\d)?)?", r["commissioned"]):
+                wrong(f"ships {y}: {r['id']}", r["nation"], r["state"], r["tons"], r["commissioned"])
+            if r["state"] in ("ready", "reserve", "refit", "school") and r["commissioned"] > DAYS[y] and r["id"] != "chn_s_pinghai":
+                wrong(f"ships {y}: {r['id']} is in service before it was commissioned:", r["commissioned"])
+        sisters = {}
+        for r in afloat:
+            sisters.setdefault((r["nation"], r["kind"], r["class"]), []).append((int(r["tons"]), r["name"]))
+        for c, s in sisters.items():
+            if max(s)[0] > 1.1 * min(s)[0]:
+                wrong(f"ships {y}: sisters of {c[2]} ({c[0]}) more than a tenth apart:", *min(s), *max(s))
+        print(y, len(afloat), "ships of", len(sisters), "classes")
     ports = {r["base"] for r in table("bases.tsv")}
     for r in table("bases.tsv"):
         place("bases", r)
@@ -285,6 +302,69 @@ def check_states():
     print(len(acts), "acts,", len(questions), "questions,", len(table(S + "powers.tsv")), "governments,", len(table("facts.tsv")), "rows of the record")
 
 
+WORDS = dict(surface="metalled gravel track sand", what="capital port rail oil oasis fort garrison airfield", water="none little enough much",
+             kind={"wells.tsv": "well cistern spring pipe oasis salt none", "oil.tsv": "field pipeline refinery station depot", "airfields.tsv": "airfield seaplane"})
+
+
+def check_supply():
+    """What supply lives on beyond Europe's chart: towns, harbours, railways, roads, water, oil, airfields."""
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    names = {r["name_1939"] or r["name"] for r in lands.values()} | {r["name"] for r in lands.values()}
+    for f, key in (("towns.tsv", "name land"), ("ports.tsv", "base"), ("rail.tsv", "land line"), ("roads.tsv", "id"), ("wells.tsv", "name"), ("oil.tsv", "kind name"), ("airfields.tsv", "name nation")):
+        rows, seen = table(f), set()
+        for r in rows:
+            w, k = f"{f} {r['line']}", tuple(r[c] for c in key.split())
+            if k in seen:
+                wrong(w, "twice:", *k)
+            seen.add(k)
+            if "land" in r and (r["land"] not in lands or lands[r["land"]]["kind_1939"] == "none"):
+                wrong(w, "no such country:", r["land"])
+            if "nation" in r and r["nation"] not in names:
+                wrong(w, "no such country:", r["nation"])
+            for c, words in WORDS.items():
+                words = words.get(f, "") if c == "kind" else words
+                if words and c in r and not set(filter(None, r[c].split(";"))) <= set(words.split()):
+                    wrong(w, "a word nobody knows:", r[c])
+            if "size" in r and r["size"] not in "12345":
+                wrong(w, "size", r["size"])
+            for c in "people_1936 people_1939 tons_day tons_day_war tons_1938 capacity gauge_mm tracks".split():
+                if r.get(c) and not r[c].isdigit():
+                    wrong(w, c, r[c])
+            if "points" not in r:
+                place(f, r)
+                continue
+            line = ring(r["points"])
+            for p in line:
+                place(f, dict(lon=p[0], lat=p[1], line=r["line"]))
+            for p, q in zip(line, line[1:]):
+                far = 111 * ((p[1] - q[1]) ** 2 + ((p[0] - q[0]) * math.cos(math.radians(p[1]))) ** 2) ** 0.5
+                if far > 500:
+                    wrong(w, f"a leap of {far:.0f} km:", *p, *q)
+            if (len(line) < 2) != (r.get("kind") in ("field", "refinery", "station", "depot")) or len(set(line)) != len(line):
+                wrong(w, "too few or too many points, or one twice")
+        print(len(rows), f[:-4], end=", " if f != "airfields.tsv" else " beyond Europe's chart\n")
+
+
+def supply_on_land(outline, shapes):
+    """Every town, harbour, well, airfield and point of a line stands on land, towns on that of their country."""
+    from shapely.geometry import shape, Point
+    owner = {r["adm1"]: r for r in table("owners.tsv")}
+    cut = {u for c in table("cuts.tsv") for u in c["adm1"].split(";")}
+    for f in "towns ports rail roads wells oil airfields".split():
+        for r in table(f + ".tsv"):
+            for x, z in ring(r["points"]) if "points" in r else [(float(r["lon"]), float(r["lat"]))]:
+                near = []
+                for code, b, s in outline:
+                    if b[0] - 0.1 <= x <= b[2] + 0.1 and b[1] - 0.1 <= z <= b[3] + 0.1:
+                        g = shapes.get(code) or shapes.setdefault(code, shape(s.__geo_interface__).buffer(0))
+                        near.append((g.distance(Point(x, z)), code))
+                d, code = min(near, default=(9, ""))
+                if d > 0.05:
+                    print(f"note: {f} {r['line']}: {r.get('name') or r.get('base') or r.get('line')} lies {'far out' if d == 9 else f'{d * 111:.0f} km'} at sea:", x, z)
+                elif f in ("towns", "ports") and r["land"] not in {owner[c]["owner_1939"] for e, c in near if e < 0.05} and code not in cut:
+                    print(f"note: {f} {r['line']}: {r.get('name') or r.get('base')} is given to {r['land']}, the map says {owner[code]['owner_1939']}")
+
+
 def on_land(args):
     """Whose land every formation stands on: its nation's, or land that nation holds, protects or occupies."""
     import shapefile
@@ -324,6 +404,7 @@ def on_land(args):
             me = name[r["nation"]]
             if me not in chain(who) + chain(held or who) and who not in chain(me) and not (chain(who)[-1] == chain(me)[-1]):
                 print(f"note: units {y}: {r['id']} ({r['nation']}) stands on land of {lands[who]['name']}", f"held by {held}" if held else "")
+    supply_on_land(outline, shapes)
 
 
 def draw(args):
@@ -404,6 +485,7 @@ if __name__ == "__main__":
     check()
     check_forces()
     check_states()
+    check_supply()
     if a.ne:
         on_land(a)
     if a.png:

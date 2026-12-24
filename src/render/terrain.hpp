@@ -1,6 +1,7 @@
 // Draws the land: picks tiles by distance, streams them in, draws ground, trees and houses.
 #pragma once
 #include "bridges.hpp"
+#include "globe.hpp"
 #include "gpu.hpp"
 #include "models.hpp"
 #include "shapes.hpp"
@@ -32,6 +33,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float mist, mistZ, mistDeep;
     float earth[physics::Earth::kLevels][4];
     float wind[2], night[2];
+    float globe[4];
 };
 
 class Terrain {
@@ -47,6 +49,7 @@ public:
     // What is dug and blown out of the ground: whoever knows of craters and trenches puts them in, and may ask after them. The rest is done here.
     physics::Earth earth;
     Bridges& bridges() { return bridges_; }         // for one that falls while somebody looks
+    render::Globe globe;                            // the earth round the chart, if there is a file of it: globe.start(FILE) before init()
     bool patient = false;                           // the sheets are finished before the picture is
     void shutdown();
     ~Terrain() { shutdown(); }
@@ -64,7 +67,7 @@ public:
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
     bool under(double x, double y, Under& u) const;
-    bool settled() const { return pending_ == 0 && fading_ == 0 && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && (globe.settled() || !globe.there()) && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
     render::Trodden trodden;                        // what has been driven or dug over close to the eye
@@ -117,8 +120,9 @@ private:
     void light(const Camera& cam, double dt);
     void work();
     void drawThings(const Pipeline& p, Textures land, float farthest);
-    void drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan);
+    void drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan, int part = 0);        // part 1: those wholly on the chart, 2: those at its rim
     void dig(const Camera& cam);
+    static bool beyond(const Camera& cam, double aspect);
     bool outside(float x0, float y0, float x1, float y1, float z0, float z1) const;
     float distance(float x0, float y0, float x1, float y1, float z0, float z1) const;
 
@@ -149,7 +153,7 @@ private:
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures land_, sunless_;
-    Pipeline ground_, thing_, sky_, rain_, groundShadow_, thingShadow_;
+    Pipeline ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;
@@ -163,6 +167,11 @@ private:
     int64_t skyHour_ = INT64_MIN;
     double drift_[2] = {};
     std::vector<Drawn> drawn_;
+    uint32_t rim_ = 0;                              // how many of them, the last ones, reach beyond the chart or fade
+    static constexpr int kBlocks = 8;               // a side: the squares of a tile's mesh lie in the index by blocks
+    uint32_t block_[kBlocks * kBlocks + 1] = {};    // where each begins
+    struct Run { uint32_t tile, first, count; };    // of a tile at the rim, counted from the first of them
+    std::vector<Run> inner_, outer_;                // blocks wholly on the chart; blocks that fade. Those beyond it are not drawn
     std::vector<ThingDraw> thingDraws_;
     std::vector<std::pair<float, uint64_t>> wanted_;
 

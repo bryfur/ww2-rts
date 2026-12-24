@@ -1,0 +1,34 @@
+# start: --front --size 1280x720
+# The globe: from Europe up until the earth is a ball, round it, a land under the pointer and its card, and down again to the same place.
+wait 1.5
+click @menu:New_war
+wait 1
+click @choose:FR
+wait 0.5
+click @choose:begin
+wait 1.5
+try @read:away
+wait 0.5
+try @tonight:away
+try @aims:away
+wait 0.6
+look 20:40 14000000
+shot globe01
+look 100:22 9500000
+mousemove 95:21
+wait 0.4
+shot globe02
+clear
+click 95:21
+expect land Burma
+wait 0.4
+shot globe03
+key escape
+clear
+click 116:36
+expect land China
+wait 0.4
+shot globe04
+key escape
+look 10:50 5200000
+shot globe05

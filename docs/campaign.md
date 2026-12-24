@@ -17,6 +17,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `economy.cpp` | Germany's war economy behind the front: what goes there and what comes back |
 | `air.cpp` | Missions by zones of 128 km |
 | `intel.cpp` | What each nation knows of the others |
+| `supreme.cpp`, `main_command.cpp` | The supreme command of every country: its theatres, one plan, one task for each division; the sum is `src/command` |
 | `player.cpp` | What a player can ask and order |
 | `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
 | `history.cpp` | The timeline, answers to an attack, the German-Soviet line |
@@ -222,6 +223,22 @@ ground is its own again. A demonstration that has cost one man in 200 goes no fu
 
 France marches into the Saar with four or five divisions, is hit as it leaves in the first days of October, and then the patrols go on. Such an order still opens a campaign, and since no army has a goal over the sea any more it goes on to its end. When Germany comes by itself: prewar.md, 5.6a.
 
+### One book of tasks (`supreme.cpp`, `src/command`, `test_command`, `test_supreme`)
+
+One army, and one place where it is shared out. Every country with a division has a `Book` in war, and in peace every one with a government; nobody is named in it, and what differs is a row of `data/command/doctrine.tsv` (how much has to stand somewhere before it is held, how much works are trusted, how many stay at home, how loath it is to use ships; a row `*` for the rest).
+
+- **Theatres are found, not written** (`picture()`): stretches of its border that hang together and have one opponent behind them. *Front*: an enemy. *Gate*: a neutral country he could come through, if he is stronger than it. *Watch*: a neighbour at peace who might come, measured by how much its government is on its guard against him (`likely()`), or on whom it has a claim that is open or may be made any day (`claimed()`). *Shore*: an enemy across 160 km of water. *Abroad*: an ally's land over the sea. And home. Seven by land at the most; a front longer than 100 squares is two. Each keeps its number while there is one like it.
+- **What he could have there** is what stands within 240 km and what the railways bring of the rest in thirty days, less half as many as his other enemies have. `believed()` is the one function that says where foreign divisions are; it still tells the truth. Reports take its place there (step 3).
+- **The sum** (`command::make()`): one more share of the army somewhere is worth aim + duty + threat, 10 points for each time he could be twice as strong as what holds there, ground counted. A place that is held wants nobody. It begins with things as they stand: a move has to be better by 8 points than leaving everybody where he is (3 when something has happened), and it pays for the way. Whoever is needed nowhere goes where the war is decided.
+- **When.** At war once a week, each country on its own day; in peace once a month; at once when war or peace, an ally, an attack, a claim or the enemy in the country changes (`worldOf()`); every three days while he is deep in it.
+- **Who asks it.** `cover()` sends nobody from one theatre to another but by the book, and works inside each as before; `relief()` strips no other front; `spare()`, `gather()` and `gatherHere()` ask `lets()` for each army; `weighAlly()` has from it how many stay and how many the fronts leave for the ally; `offensive()` has what an attack would lay bare elsewhere (`cost()`, `Push::bare`). A country at peace with its divisions under arms goes by it too: that is how troops gather before Finland. The player's divisions go by it only where he has left them to their staffs.
+- **Home.** Where nobody can come, the untrained are enough and every trained division may go to the ally: ships and depots set the pace. Else three untrained count for one.
+- **"Can we?"** For each war it thinks of the government has an answer (`states::Can`): what nobody else needs against what he has, how much of the army fights elsewhere already, how long it takes to gather, how long the campaign would take and how much summer is left then. An open attack, and any claim while there is a war, pays for it in `States::urge()`: up to 40 points when the army is bound, 30 when the summer is too short. A demand in peace goes by what the others would do, as before.
+- **The page.** "Fronts" on the page of our own country and of each ally at war: how many are there, on the way and known opposite, the reason, what would change it. A surplus and a need are one sentence. `out/command --why COUNTRY DAY --raw` prints the same record with its numbers.
+- **Checked** (`out/test_supreme`, single situations; seeds 1, 4 and 7): one task for each in 46 days; at most one of some 170 sent back within three weeks; four British divisions in France on 17 October 1939 (one war to February 1940: 5 on 30 December, 7 on 8 February; history 5 and 8); 13 to 26 divisions' worth before Finland; a Soviet attack in October 1939 takes 22 to 52 divisions east and leaves the west more than half of what would hold it; a war against the Soviet Union that would begin in August loses 30 points, one from May 1941 none; Norway loses 20 to 40 while the army fights in Russia. `test_supreme west`: the attack in the west with the armies of October came in two of three worlds, on 18 May and 6 June; saved on its fourth day it is the same war.
+- **Not measured:** how whole wars change, above all when the attack in the west comes (France covers its northern border better, so the odds are a little worse) and what the summer of 1940 is like now. All sizes are ours.
+- In the save the books are part 14, with `Unit::theatre`.
+
 ### Everybody may attack (`offensive.cpp`, `test_offensive`)
 
 Until 23 December 2026 only Germany could go over to the attack in a war that was on, and only against France. An army that holds never crosses a border, so nobody could turn a war: not France, not Poland, not whoever joined one. Now every government at war weighs an attack, once a week, by the same sum. No country, date or place stands in it. A way
@@ -239,7 +256,7 @@ through neutral countries is politics and stays an act of the government (prewar
 | its divisions, the railways there | half a point for each hundredth missing; up to 20 | |
 | season | as in the west of 1940; but a short way needs no whole summer once the ground is dry | -15 to +10 |
 | time | better or worse in five months; how much of him is bound elsewhere today; the blockade, on whoever has not the sea | up to 8, 15, 20 |
-| burden | he attacks here himself with divisions that are still fresh, up to 30; another attack of its own 15; the way through neutrals is better 40; too worn to get to the first great place beyond, up to 15 | |
+| burden | he attacks here himself with divisions that are still fresh, up to 30; another attack of its own 15; what it would lay bare elsewhere, by the book, up to 40; the way through neutrals is better 40; too worn to get to the first great place beyond, up to 15 | |
 
 - **What is ordered.** `set()` tells off the armies near the place, as many as it takes and never all; against works and trenches it takes 16 to 28 days, against somebody who is still on the move six. On the day it is weighed once more: below 30 points it is called off. It stops when for three days those before it are nearly twice as strong or its divisions have less than 40 in 100 of their strength, or when for two weeks nothing speaks for it any more; then not
   again for three weeks. Armies that attack because a war began so stop for the same reasons (`adopt()`).
@@ -291,7 +308,7 @@ An army is quiet when nobody of it has fought or attacked for five days; when it
 - **All numbers are ours.** `out/test_still --same 8` lays the same attack on each choice; `--talk COUNTRY DAYS dig` tells the weeks. Tests: `out/test_still`, `out/test_stillwalk` (winters under any orders), `out/test_strikewalk` (together with attacks and armies of his own), plays `lull lullde lullgb`.
 - **Beside attacks and armies of his own.** Whoever goes with an attack (`Unit::goes`) or is on his way to a place on a line (`Unit::stand`) does not lie still. From the hour in which it is settled who goes (`toldOff()`) an army's front is not quiet and its order for the weeks is over; until an attack signed for a later day it goes on with it. A corps does what its army does. A new army of divisions
   that had all been told the same goes on with that; an army that is emptied or dissolved, and a corps that joins another army, forget theirs. All of that is said in `hand()`, `emptied()` and `lapse()`.
-- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, allies 8, the general staffs 9, dealings 10, designs 11, attacks 12, waits 1, the 8 after the 9; any other byte there refuses the file.
+- In the save its part begins with a 5, between armies' and waits'. The parts are peace 2, strike 3, armies 4, quiet 5, what counter-attacks have cost 6, what governments have resolved 7, allies 8, the general staffs 9, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, waits 1, the 8 after the 9; any other byte there refuses the file.
 
 ## Agreement with the company battle
 
@@ -580,7 +597,7 @@ what the weights were fitted to and no longer happen (`changes.cpp`: only who ca
 | Need | the enemy near his land (320 km; farther off four tenths) against him and his other friends, 0.2 to 1.5 |
 | Wanted | 32 divisions x word / 20 x need. The 32 are the British plan of February 1940 |
 | Fit | trained (`experience` 500), with 60 per cent of its men; 45 when his front breaks (15 thousandths of his land lost) or when it has promised |
-| Kept at home | 4 divisions, 2 when his front breaks; the untrained count a third, those only called up a fifth. 8 more once the enemy holds a coast within 160 km of its own, and half of what he has there. Two stay when an ally begs, reckoned without what was lent before |
+| Kept at home | as the book has it: a share of its divisions by its doctrine (Britain 13 in a hundred: 4), half when his front breaks. The untrained count a third and those only called up a fifth, but whole and a half where nobody can come. 8 more once the enemy holds a coast within 160 km of its own, and half of what he has there. Two stay when an ally begs, reckoned without what was lent before |
 | Harbours | of his that hang together with his capital: a division for each size of a harbour |
 | Depots | none for 12 days, then room for one division every 6 days up to four, then one every 28 days; three more go without when his front breaks |
 | The way | the admirals' reckoning (`Passage_::men`): over 25 men of a thousand nobody sails, over 120 when his front breaks. Of all his harbours the one with the least danger is taken |

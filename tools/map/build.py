@@ -4,7 +4,10 @@
     build.py --src DIR --work DIR --out FILE [--leaf 10] [--dem 30] [--jobs 16] [--only x0,y0,x1,y1]
 
 --leaf 8 --dem 90 gives a complete map at 128 m in a few minutes; --leaf 10 --dem 30 is the real one.
-Work is done in blocks of 16 x 16 leaf tiles. A finished block is kept, so an interrupted build continues.
+Work is done in blocks of 128 km, 16 x 16 leaf tiles of level 10. A finished block is kept, so an interrupted build continues.
+
+Another part of the same plane, in a file of its own: --window W,S,E,N --leaf 9 --dem 90 --beside europe.map. Blocks that file has are left out, and the
+levels above the blocks are made of both, so the new file's go before the old one's (World::find).
 """
 import argparse, ctypes, json, math, os, shutil, struct, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -23,7 +26,7 @@ ROOT, X0, Y0, CELLS = 8192000.0, -4096000.0, -3686400.0, 256
 PROJ = CRS.from_proj4("+proj=laea +lat_0=52 +lon_0=20 +datum=WGS84 +units=m +no_defs")
 WKT = PROJ.to_wkt()
 SEA = 5000
-BLOCK, PAD, MARGIN = 16, 96, 32          # leaf tiles along a block; height samples read and kept around it
+PAD, MARGIN = 96, 32                     # leaf tiles along a block; height samples read and kept around it
 WATER, TREE, SHRUB, GRASS, CROP, BUILT, BARE, SNOW, WETLAND, MOSS = range(10)
 CLASS = np.zeros(256, np.uint8)
 for v, c in {10: TREE, 20: SHRUB, 30: GRASS, 40: CROP, 50: BUILT, 60: BARE, 70: SNOW, 80: WATER, 90: WETLAND,
@@ -292,6 +295,7 @@ def block(a, bx, by):
     done = f"{a.work}/{bx}_{by}.done"
     if os.path.exists(done):
         return json.load(open(done))
+    BLOCK, LEVELS = 1 << (a.leaf - 6), a.leaf - 5           # leaf tiles along a block, and levels from them to the block itself, which is a tile of level 6
     data, index = f"{a.work}/{bx}_{by}.data", f"{a.work}/{bx}_{by}.index"
     for f in (data, index):
         open(f, "wb").close()
@@ -333,7 +337,7 @@ def block(a, bx, by):
         c = np.ascontiguousarray(c[2 * k:-2 * k, 2 * k:-2 * k])
         c, f = c | c << 4, np.zeros_like(c)
         hm, cm, tiles = MARGIN, 2 * MARGIN, BLOCK
-        for level in range(a.leaf, a.leaf - 5, -1):
+        for level in range(a.leaf, a.leaf - LEVELS, -1):
             if level < a.leaf:
                 keep = (hm - 1) // 2
                 h = reduce_height(h, hm - 2 * keep, tiles * CELLS + 1 + 2 * keep)
@@ -361,7 +365,7 @@ def block(a, bx, by):
 
 def top_levels(a, blocks):
     """Everything above the blocks, from their coarsest level laid side by side."""
-    level = a.leaf - 4
+    level = 6
     n = CELLS << level
     m = 4
     h = np.full((n + 1 + 2 * m, n + 1 + 2 * m), SEA, np.uint16)
@@ -371,6 +375,17 @@ def top_levels(a, blocks):
         y, x = m + by * CELLS, m + bx * CELLS
         h[y:y + CELLS + 1, x:x + CELLS + 1] = z["h"]
         c[y:y + CELLS, x:x + CELLS], f[y:y + CELLS, x:x + CELLS] = z["c"], z["f"]
+    if a.beside:
+        e, d = entries(a.beside), open(a.beside, "rb")
+        for t in e[e["key"] >> 48 == level]:
+            bx, by = int(t["key"] & 0xffffff), int(t["key"] >> 24 & 0xffffff)
+            d.seek(int(t["offset"]))
+            raw = d.read(int(t["hsize"]) + int(t["csize"]))
+            H, C = np.empty((CELLS + 3, CELLS + 3), np.uint16), np.empty((2, CELLS + 2, CELLS + 2), np.uint8)
+            assert int(t["n"]) == CELLS + 2 and kernels().read_tile(raw, int(t["hsize"]), int(t["csize"]), ptr(H), ptr(C)) == 0
+            y, x = m + by * CELLS, m + bx * CELLS
+            h[y:y + CELLS + 1, x:x + CELLS + 1] = H[1:-1, 1:-1]
+            c[y:y + CELLS, x:x + CELLS], f[y:y + CELLS, x:x + CELLS] = C[0, 1:-1, 1:-1], C[1, 1:-1, 1:-1]
     data, index = f"{a.work}/top.data", f"{a.work}/top.index"
     for p in (data, index):
         open(p, "wb").close()
@@ -383,6 +398,14 @@ def top_levels(a, blocks):
         w = kernels().write_tiles(data.encode(), index.encode(), level, 0, 0, 1 << level, ptr(h), h.shape[0], m,
                                   ptr(c), ptr(f), c.shape[0], m, a.zstd)
         assert w >= 0
+
+
+def entries(path):
+    """The index of a map file."""
+    with open(path, "rb") as f:
+        _, _, n, at, _ = struct.unpack("<8sIIQQ", f.read(32))
+        f.seek(at)
+        return np.frombuffer(f.read(n * 32), np.dtype([("key", "<u8"), ("offset", "<u8"), ("hsize", "<u4"), ("csize", "<u4"), ("lo", "<u2"), ("hi", "<u2"), ("n", "<u2"), ("pad", "<u2")]))
 
 
 def assemble(a, names):
@@ -417,23 +440,27 @@ def main():
     p.add_argument("--zstd", type=int, default=12)
     p.add_argument("--hist", help="folder made by towns.py and reservoirs.py; without it the map stays modern")
     p.add_argument("--only", help="blocks x0,y0,x1,y1 (inclusive), for a test")
+    p.add_argument("--window", default="-25,34,60,72", help="west,south,east,north")
+    p.add_argument("--beside", help="a map file whose blocks are left out")
     a = p.parse_args()
+    west, south, east, north = map(float, a.window.split(","))
+    there = {(int(k & 0xffffff), int(k >> 24 & 0xffffff)) for k in entries(a.beside)["key"] if k >> 48 == 6} if a.beside else set()
     os.makedirs(a.work, exist_ok=True)
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
     lib = a.work + "/kernels.so"
     subprocess.check_call(["g++", "-std=c++20", "-O3", "-march=native", "-shared", "-fPIC", "-o", lib,
                            HERE + "/kernels.cpp", "-lzstd"])
     os.environ["WW2_KERNELS"] = lib
-    # Blocks that touch the map's extent (25 W - 60 E, 34 - 72 N).
-    side = ROOT / (1 << a.leaf) * BLOCK
+    # Blocks that touch the map's extent.
+    side = ROOT / 64
     back = Transformer.from_crs(PROJ, 4326, always_xy=True)
     todo = []
-    for by in range(1 << (a.leaf - 4)):
-        for bx in range(1 << (a.leaf - 4)):
+    for by in range(64):
+        for bx in range(64):
             t = np.linspace(0, 1, 9)
             gx, gy = np.meshgrid(X0 + (bx + t) * side, Y0 + (by + t) * side)
             lon, lat = back.transform(gx, gy)
-            if ((lon > -25) & (lon < 60) & (lat > 34) & (lat < 72)).any():
+            if (bx, by) not in there and ((lon > west) & (lon < east) & (lat > south) & (lat < north)).any():
                 todo.append((bx, by))
     if a.only:
         x0, y0, x1, y1 = map(int, a.only.split(","))

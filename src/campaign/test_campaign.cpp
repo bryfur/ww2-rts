@@ -817,6 +817,7 @@ int main(int, char** argv) {
         Change over;
         over.hour = 24, over.what = Change::Disband, over.id = "third", over.needs = "fallen West";
         a.begin();
+        for (Unit& u : a.units) if (u.nation == 1) u.held = true, u.mission = Mission::Hold, u.target = u.cell;      // three weeks, and the land it is to be formed in must still be there
         auto there = [&] { return std::any_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.id == "remains"; }); };
         auto days = [&](int n) { for (int i = 0; i < 24 * n; ++i) { a.nations[2].fallen = false; a.step(); } };
         days(4);

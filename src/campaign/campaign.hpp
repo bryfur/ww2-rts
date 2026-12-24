@@ -1983,6 +1983,7 @@ private:
     // far, nearer: how many steps each of its squares, and each of the neck, is from there; deep: the farthest division.
     struct Sack { std::vector<int32_t> cells, neck, units; std::vector<int16_t> far, nearer; float inside = 0; int32_t out = -1; int deep = 0; };
     std::vector<Sack> sacks(int side) const;
+    bool goesOn(const Unit& u, int cell, float shut) const;     // it leads an attack on wheels, and does not turn round for that
     void respond();                                             // four times a day
     Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is
     int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went

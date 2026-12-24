@@ -14,6 +14,7 @@ constexpr float kFood = 0.6f, kAmmo = 0.65f, kFuel = 0.41f, kLittleFuel = 0.1f; 
 constexpr int kMetres = 600;                                    // of track a day for each point of repair, above what the troops do themselves
 // In the desert, all ours, by what both sides wrote of 1941: columns go twice as far as in Europe, for there is nothing else; and everything has its tons.
 constexpr int kReach = 400, kFarther = 460;                     // kilometres of good road from a railhead; in the desert
+constexpr int kCarts = 5;                                       // squares, 40 km: the horse columns of a pocket are there in a day and back the next. Ours
 constexpr int kQuays = 500;                                     // tons a day: less does not draw the traffic of a land to that harbour
 int brings(int haul) { return std::clamp(135 - haul * 100 / 340, 0, 100); }
 int quayside(int tons) { return tons >= kQuays ? 0 : 30000 / std::max(1, tons); }
@@ -226,7 +227,6 @@ void Campaign::supplies() {
     static thread_local std::vector<std::vector<int>> bucket;
     area.assign(g.size(), 0);
     std::vector<uint8_t> main{0};                               // [area]: joined to its country
-    std::vector<int> stores{0};                                 // [area]: division-hours in its cities
     std::vector<int> eaters{0};
     std::vector<int> byShip{-1};                                // [area]: of landings, the one through whose beaches and harbour it lives: landing.cpp
     std::vector<float> quay{0};                                 // [area]: tons a day over its harbours in the south, if it lives by them; 0: by its own towns
@@ -238,19 +238,18 @@ void Campaign::supplies() {
         if (!war(o) || area[size_t(c0)]) continue;
         const int id = int(main.size());
         queue.clear(), queue.push_back(c0), area[size_t(c0)] = id;
-        int sources = 0, store = 0;
+        int sources = 0;
         for (size_t i = 0; i < queue.size(); ++i) {
             int c = queue[i];
             if (int k = g.city[size_t(c)]; k >= 0) {
                 const City& q = g.cities[size_t(k)];
                 if (country(q) == owner[size_t(c)] && q.people >= 40) ++sources;
-                store += stock[size_t(k)];
             }
             for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
         }
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
         // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
-        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), stores.push_back(store), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
+        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
         // In the desert a land lives by what is unloaded, and is no pocket as long as ships come.
         std::vector<int> open;
         for (auto& q : g.harbours) if (area[size_t(q.cell)] == id && q.tons > 0 && !hostileNear(q.cell, owner[size_t(q.cell)])) { open.push_back(int(&q - g.harbours.data())); if (!main.back()) quay.back() += std::max(1.0f, float(q.tons) * float(convoys(master(o))) / 1000); }
@@ -351,7 +350,14 @@ void Campaign::supplies() {
         const float day = std::max(1.0f, tonsOf(u)) / 4;
         return points + fetch(u, (std::min(need, room) - points) / 130 * day) / day * 130;
     };
-    std::vector<int> eaten(main.size());
+    // A pocket lives by the stores of its towns, as far as its carts go and come back in two days: an army 100 km off does not eat what lies in the capital.
+    std::vector<int> eaten(g.cities.size()), larders;
+    for (size_t k = 0; k < g.cities.size(); ++k) if (const int a = area[size_t(g.cities[k].cell)]; stock[k] > 0 && a && !main[size_t(a)]) larders.push_back(int(k));
+    auto larder = [&](const Unit& u, int a) {
+        int best = -1, near = kCarts + 1;
+        for (int k : larders) if (area[size_t(g.cities[size_t(k)].cell)] == a && stock[size_t(k)] > eaten[size_t(k)]) if (const int d = g.apart(g.cities[size_t(k)].cell, u.cell); d < near) near = d, best = k;
+        return best;
+    };
     std::vector<float> landed_;                                 // troops in an ally's land over the sea: allies.cpp
     std::vector<std::vector<uint8_t>> whole;                    // the land that hangs together with the ally's capital: whoever stands there with a harbour is not cut off, however small it is
     for (auto& f : overseas) landed_.push_back(landed(f)), whole.push_back(seat(f.host) >= 0 && friends(f.nation, owner[size_t(seat(f.host))]) && f.hq >= 0 ? landOf(f.nation, {seat(f.host)}) : std::vector<uint8_t>(g.size()));
@@ -381,7 +387,7 @@ void Campaign::supplies() {
             feed(u, 60 * landed_[size_t(over)]);
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));
-            if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60), eaten[size_t(a)] += 6;
+            if (const int k = a ? larder(u, a) : -1; k >= 0) feed(u, 60), eaten[size_t(k)] += 6;
             else if (g.south() && g.desert[size_t(u.cell)]) feed(u, carted(u, 0));
         }
         u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
@@ -393,13 +399,7 @@ void Campaign::supplies() {
             if (const int thirst = g.dry[size_t(u.cell)] > 60 ? (g.dry[size_t(u.cell)] - 60) / 4 : 0) u.supply = int16_t(std::max(0, u.supply - thirst));
         } else u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 7 : 23) * std::clamp(144 - u.cut, 0, 96) / 96));
     }
-    // What was eaten comes out of the stores of that pocket.
-    for (size_t k = 0; k < g.cities.size(); ++k) {
-        int a = area[size_t(g.cities[k].cell)];
-        if (!a || !eaten[size_t(a)] || !stock[k]) continue;
-        int take = std::min<int>(stock[k], eaten[size_t(a)]);
-        stock[k] = int16_t(stock[k] - take), eaten[size_t(a)] -= take;
-    }
+    for (int k : larders) stock[size_t(k)] = int16_t(std::max(0, stock[size_t(k)] - eaten[size_t(k)]));
     roadsAt_ = -1, depots_();
 }
 }  // namespace campaign

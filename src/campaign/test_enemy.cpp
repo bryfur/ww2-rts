@@ -383,7 +383,7 @@ void september() {
     Campaign c = begin("1939-09-01", "");
     const uint8_t de = id(c, "Germany"), pl = id(c, "Poland"), fr = id(c, "France");
     const int warsaw = at(*c.ground, 21.01, 52.23);
-    int before = -1, taken = -1, end = -1;
+    int before = -1, taken = -1, end = -1, other = -1;
     printf("--- p: September 1939, everybody led by his staff\n");
     const int days = args.days ? args.days : 38;
     for (int k = 1; k <= days && end < 0; ++k) {
@@ -391,10 +391,31 @@ void september() {
         if (before < 0) for (auto& u : c.units) if (u.nation == de && u.inField() && c.ground->apart(u.cell, warsaw) <= 1) before = k;
         if (taken < 0 && c.owner[size_t(warsaw)] != pl) taken = k;
         if (c.nations[pl].fallen) end = k;
+        if (k == 9) {                                           // in the middle of it: a file goes the way of the war it was saved from
+            Campaign on = c, read = begin("1939-09-01", "");
+            other = read.load(c.save()) ? 24 : 0;
+            for (int h = 0; h < 24 && other == 24; ++h) if (on.step(), read.step(); on.hash() != read.hash()) other = h;
+        }
         if (args.log) for (static size_t told = 0; told < c.events.size(); ++told) if (const auto& e = c.events[told]; (e.weight > 0 || e.what == Event::Lost) && (e.nation == de || e.nation == pl) && e.squadron < 0) printf("      %s %02d:00  %s\n", dateOf(e.hour / 24).substr(0, 11).c_str(), e.hour % 24, e.text.c_str());
-        if (args.trace && k >= 24 && k % 4 == 0) for (auto& u : c.units) if (!u.gone_() && u.cell >= 0 && u.inField() && c.ground->apart(u.cell, warsaw) <= 2 && (u.nation == de || u.nation == pl)) printf("      day %2d %-34s %-20s men %5d heart %4d of %4d shells %4d tired %3d siege %3d mission %d -> %-20s %s%s\n", k, u.name.c_str(), c.place(u.cell).c_str(), u.men, u.cohesion, 1000 - u.spent / 2, u.ammo, u.fatigue, u.siege, int(u.mission), u.target >= 0 ? c.place(u.target).c_str() : "-", u.assault >= 0 ? "attacks " : "", words(u.reason));
+        if (args.trace && k >= 12 && k % 2 == 0) for (auto& u : c.units) if (!u.gone_() && u.cell >= 0 && u.inField() && c.ground->apart(u.cell, warsaw) <= 2 && (u.nation == de || u.nation == pl)) printf("      day %2d %-34s %-20s men %5d heart %4d of %4d shells %4d tired %3d siege %3d mission %d -> %-20s %s%s\n", k, u.name.c_str(), c.place(u.cell).c_str(), u.men, u.cohesion, 1000 - u.spent / 2, u.ammo, u.fatigue, u.siege, int(u.mission), u.target >= 0 ? c.place(u.target).c_str() : "-", u.assault >= 0 ? "attacks " : "", words(u.reason));
+        if (args.trace) {                                       // the town, and those on wheels nearest to it
+            printf("   -- day %d: stores in Warsaw %d; there:", k, c.stock[size_t(c.ground->city[size_t(warsaw)])]);
+            for (int j : c.at(warsaw)) { const Unit& u = c.units[size_t(j)]; printf(" %s bread %d heart %d cut %d siege %d;", u.name.c_str(), u.supply, u.cohesion, u.cut, u.siege); }
+            printf("\n");
+            std::vector<std::pair<double, int>> wheels;
+            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == de && field(c, u) && c.types[size_t(u.type)].motorised) wheels.push_back({c.ground->metres(u.cell, warsaw) / 1000, int(i)});
+            std::sort(wheels.begin(), wheels.end());
+            if (k < 24) for (size_t i = 0; i < 6 && i < wheels.size(); ++i) {
+                const Unit& u = c.units[size_t(wheels[i].second)];
+                double with = 0;
+                for (auto& o : c.units) if (o.nation == de && field(c, o) && c.ground->apart(o.cell, u.cell) <= 3) with += double(c.power(o, true));
+                printf("      %4.0f km %-28s %-28s heart %4d fuel %4d, known about it %3.0f against %3.0f, mission %d -> %s%s %s\n", wheels[i].first, u.name.c_str(), c.place(u.cell).c_str(), u.cohesion, u.fuel, double(c.reported(de, u.cell, 3)), with,
+                       int(u.mission), u.target >= 0 ? c.place(u.target).c_str() : "-", u.assault >= 0 ? ", attacks" : "", words(u.reason));
+            }
+        }
         if (k % 7 == 0) printf("   day %2d  Germans dead and wounded %6d, Poles %6d, taken %6d\n", k, c.nations[de].dead, c.nations[pl].dead, c.nations[pl].prisoners), fflush(stdout);
     }
+    mark("p", "saved on day 9 and read: the same war for, hours", "24, for as long as it is held", 24, 24, other);
     mark("p", "first Germans before Warsaw, day", "8 (7 to 12)", 7, 12, before);
     mark("p", "Warsaw taken, day", "28 (20 to 34)", 20, 34, taken < 0 ? 99 : taken);
     mark("p", "Poland's end, day", "36 (28 to 42)", 28, 42, end < 0 ? 99 : end);

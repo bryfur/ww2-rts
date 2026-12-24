@@ -26,7 +26,10 @@ struct Bytes {
     bool ok = true, reading = false;
     template <class T> void number(T& v) { auto* p = reinterpret_cast<uint8_t*>(&v); if (!reading) all.insert(all.end(), p, p + sizeof v); else if (at + sizeof v > all.size()) ok = false; else std::copy_n(all.begin() + long(at), sizeof v, p), at += sizeof v; }
 };
+// out/test_states data/states quick: the rules alone, in seconds. Without "quick" the marks over hundreds of worlds too: minutes, only with the owner's leave.
 int main(int argc, char** argv) {
+    setvbuf(stdout, nullptr, _IOLBF, 0);                         // what was found stays readable when it is stopped
+    const bool quick = argc > 2 && std::string(argv[2]) == "quick";
     std::string folder = argc > 1 ? argv[1] : "data/states", error;
     auto peace = std::make_shared<Data>(), war = std::make_shared<Data>();
     if (!read(folder, "1936-01-01", *peace, error) || !read(folder, "1939-09-01", *war, error) || !Rough::numbers(folder, *peace, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
@@ -131,6 +134,7 @@ int main(int argc, char** argv) {
         }
         check(looked > 10 && !moved, "nothing changes, nobody changes his mind: worlds looked at, " + std::to_string(moved) + " minds changed", looked);
     }
+    if (quick) return printf("%s\n", failures ? "FAILED" : "all right, the marks over many worlds not looked at"), failures != 0;
     {   // The leaning dies when the world has gone another way: an agreement kept and no new claim, and Britain does not bind itself to Poland.
         int bound = 0, kept = 0;
         for (uint64_t s = 1; s <= 200; ++s) {

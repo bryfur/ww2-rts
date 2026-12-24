@@ -18,13 +18,13 @@ states::View Campaign::view() const {
     states::View v;
     v.day = hour / 24;
     const std::vector<int64_t> soon = this->soon(30);
-    int whole[kNations] = {}, taken[kNations] = {}, own[kNations] = {}, lost[kNations] = {};       // own, lost: without colonies. "The enemy holds 2 % of the country", with Germans before Paris and on the Seine: Algeria's desert was counted
+    int whole[kNations] = {}, taken[kNations] = {}, own[kNations] = {}, lost[kNations] = {};       // own, lost: without colonies, and without what no land of data/map/areas.tsv names (area 0: 50,629 of France's 63,354 squares, Algeria and the Sahara). "The enemy holds 2 % of the country", with Germans before Paris and on the Seine: Algeria's desert was counted
     std::vector<uint8_t> colony(256);
     if (affairs.data && !ground->area.empty()) for (size_t a = 0; a < affairs.land.size() && a < 256; ++a) colony[a] = affairs.land[a] >= 0 && affairs.data->lands[size_t(affairs.land[a])].of >= 0;
     for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) {
         const bool gone = enemies(n, owner[size_t(c)]);
         ++whole[n], taken[n] += gone;
-        if (ground->area.empty() || !colony[ground->area[size_t(c)]]) ++own[n], lost[n] += gone;
+        if (ground->area.empty() || (ground->area[size_t(c)] && !colony[ground->area[size_t(c)]])) ++own[n], lost[n] += gone;
     }
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {

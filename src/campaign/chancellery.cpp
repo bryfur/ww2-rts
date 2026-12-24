@@ -175,7 +175,7 @@ struct Desk {
         case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
         case E::Urge: {
             const auto& a = d.acts[size_t(e.a)];
-            if (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
+            if (a.power != me || (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark)) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
             else t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
             break;
         }

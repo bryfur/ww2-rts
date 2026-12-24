@@ -87,7 +87,7 @@ void main() {
         }
         p = mix(p2, p1, w), n = mix(n2, n1, w);
         if (to.y != 0.0) p = turn(p, vec3(0, 1, 0), to.y), n = turn(n, vec3(0, 1, 0), to.y);
-        vTone = vec4(srgb(vTone.rgb), 1.0);                 // the colour of their cloth, as it looks
+        vTone = vec4(srgb(vTone.rgb), 1.0 + float(m.fine)); // the colour of their cloth, as it looks; 2: see models_light.glsl
     } else {
         vec2 aim = unpackSnorm2x16(i.aim) * 3.14159265;
         vec4 state = unpackUnorm4x8(i.state);               // recoil, stow, burnt

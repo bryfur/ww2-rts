@@ -30,14 +30,14 @@ tone = lambda h: srgb(h) / 0.80                 # the picture's cloth is 0.8 lig
 SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c'), tone('#a87c5e'), tone('#63483a')]          # the last two: men of North and of West and East Africa
 
 
-def settle(m):
+def settle(m, deep=0.014):
     """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
     bone = np.array(m.b0)
     for k in (WEAPON, PROP, STRAP, STRAP + 1, STRAP + 2, BILEG, BILEG + 1):
         p[bone == k] += JOINT[WEAPON] if STRAP <= k < BILEG else JOINT[k]
     on = np.array(m.b0) == HEAD
-    p[on, 2] -= 0.014 * np.array(m.w)[on]
+    p[on, 2] -= deep * np.array(m.w)[on]
     m.p = [p]
     return m
 
@@ -305,3 +305,5 @@ import civil, services, early, corps, five, special      # noqa: E402  people wi
 LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS, **five.LOOKS, **special.LOOKS})
 LANDS5 = {**five.LOOKS, **special.LOOKS}           # a job of their own in men.py
 SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1
+
+NEAR = {'German': ('GermanRifle',)}                # made by near.py, a file and a page of textures for each army: men.py --near German

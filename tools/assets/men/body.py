@@ -26,7 +26,14 @@ def girth(z, grow=0.0):
     return [np.interp(z, TORSO[:, 0], TORSO[:, k]) * f[k - 1] + grow for k in (1, 2, 3)]
 
 
+WORN = None                                     # what the men of near.py wear: how far from the upright through the hips it stands at an angle and a height
+
+
 def torso_ring(z, phis, grow=0.0, table=None, tilt=0.0):
+    if WORN is not None and table is None:
+        phis = np.asarray(phis, float)
+        r = WORN(phis, z) + grow
+        return np.stack([np.cos(phis) * r, np.sin(phis) * r, np.full(len(phis), float(z)) + tilt * np.cos(phis) * r], 1)
     f, b, w = girth(z, grow) if table is None else table
     r = ring(V(0, 0, z), X, Y, f, w, back=b, power=POWER, phis=phis)
     r[:, 2] += tilt * r[:, 0]
@@ -36,6 +43,10 @@ def torso_ring(z, phis, grow=0.0, table=None, tilt=0.0):
 def surf(angle, z, off=0.0):
     """The place on the jacket that far round (degrees, 0 in front, left positive) and up, and the way it faces."""
     a = math.radians(angle)
+    if WORN is not None:
+        q = [V(math.cos(k), math.sin(k), 0) * WORN(np.array([k]), h)[0] + V(0, 0, h) for k, h in ((a, z), (a - 0.12, z), (a + 0.12, z), (a, z - 0.02), (a, z + 0.02))]
+        n = unit(np.cross(q[2] - q[1], q[4] - q[3]))
+        return q[0] + n * (off + THICK), n
     f, b, w = girth(z)
     p = ring(V(0, 0, z), X, Y, f, w, back=b, power=POWER, phis=[a - 0.01, a, a + 0.01])
     n = unit(np.cross(p[2] - p[0], Z))

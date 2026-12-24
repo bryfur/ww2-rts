@@ -283,6 +283,10 @@ def to_blender(mesh, name, materials, bones=None, collection=None, game=False):
             keep.append(i)
         where[i] = seen[key]
     f = where[a['f']]
+    good = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])        # whose corners fell together
+    if not good.all():
+        a.update({k: a[k][good] for k in ('f', 'group', 'crease')}, kinds=[k for k, g in zip(a['kinds'], good) if g])
+        f, n = f[good], n[good]
     me = bpy.data.meshes.new(name)
     me.from_pydata(a['p'][keep].tolist(), [], f.tolist())
     me.uv_layers.new(name='uv' if game else 'paint').data.foreach_set('uv', a['uv'][a['f']].astype(np.float32).ravel())

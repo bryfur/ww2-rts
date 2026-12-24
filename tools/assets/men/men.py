@@ -1,6 +1,7 @@
 """All men, for the game: one file with every model, one skeleton with all movements, and the shared atlas `men`.
     tools/assets/blender tools/assets/men/men.py                 # everything
     tools/assets/blender tools/assets/men/men.py --only German   # only models whose names begin so (more with a comma between), to try
+    tools/assets/blender tools/assets/men/men.py --near German    # the men of an army as one sees them from near by (near.py), with the page of textures they share
     tools/assets/blender tools/assets/men/men.py --part people   # one of four parts: soldiers, five (Italy, Britain of 1936, Spain, special dress), people, beasts (with the atlas)"""
 import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -8,12 +9,13 @@ sys.path.insert(0, here)
 sys.path.append(os.path.join(here, '..'))
 import bpy
 from common import scene, finish, atlas
-from common.finish import folder
+from common.finish import folder, remember, picture as finish_picture
 import kit, skel, moves, paint, dress, horse
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 only = args[args.index('--only') + 1] if '--only' in args else ''
 part = args[args.index('--part') + 1] if '--part' in args else ''        # soldiers, five, people or beasts: four runs, since one of all takes too long
+army = args[args.index('--near') + 1] if '--near' in args else ''
 PEOPLE, LANDS5 = {**dress.civil.LOOKS, **dress.services.LOOKS, **dress.g.PROPS}, dress.LANDS5
 scene.clean()
 arm = skel.armature()
@@ -23,7 +25,7 @@ for name, variants in moves.MOVES.items() if part != 'beasts' else ():
 mat = bpy.data.materials.new('men')
 
 
-def export(kind, looks, arm, bones, file=''):
+def export(kind, looks, arm, bones, file='', sheet='men', levels=4):
     """Every variant is a model of its own: Name, Name.1, Name.2..."""
     out = []
     for name, variants in looks.items():
@@ -33,18 +35,31 @@ def export(kind, looks, arm, bones, file=''):
             full = name if i == 0 else f'{name}.{i}'
             c = scene.collection(full)
             c['size'] = {**dress.SIZE, **horse.SIZE}.get(name, 1.0)
-            for q in range(4):
+            for q in range(levels):
                 l = scene.collection(f'{full}_{q}', c)
                 o = kit.to_blender(build(q), f'{full}.body.{q}', {'men': mat}, bones, l, game=True)
                 o['part'] = 'body'
                 o.modifiers.new(arm.name, 'ARMATURE').object = arm
             out.append(c)
     if out:
-        finish(out, family='men', name=(file or {'man': 'men', 'horse': 'horses'}[kind]) + only.replace(',', '+'), kind=kind, atlas='men', sheet=False)
+        finish(out, family='men', name=(file or {'man': 'men', 'horse': 'horses'}[kind]) + only.replace(',', '+'), kind=kind, atlas=sheet, sheet=False)
 
 
+if army:
+    import glob, near
+    remember.more += [os.path.abspath(f) for f in glob.glob(os.path.join(here, 'sewn', '*.npz')) + [os.path.join(here, 'base', 'body.npz')]]        # made again when these change
+    w = near.ARMIES[army]()
+    export('man', w.looks(dress.LOOKS), arm, skel.BONES, 'near_' + army.lower(), 'men_' + army.lower(), 5)
+    w.paint()
+    pictures = []
+    for name, p in zip(('base', 'surface'), w.page.pictures()):
+        pictures.append(os.path.join(folder('men'), f'near_{army.lower()}.{name}.png'))
+        finish_picture(pictures[-1], p[::-1])
+    atlas('men_' + army.lower(), 'men', *pictures, fine=True)
+    sys.exit()
+near_by = {k for a in dress.NEAR.values() for k in a}
 if part in ('', 'soldiers'):
-    export('man', {k: v for k, v in dress.LOOKS.items() if k not in PEOPLE and k not in LANDS5}, arm, skel.BONES)
+    export('man', {k: v for k, v in dress.LOOKS.items() if k not in near_by and k not in PEOPLE and k not in LANDS5}, arm, skel.BONES)
 if part in ('', 'people'):
     export('man', {k: v for k, v in dress.LOOKS.items() if k in PEOPLE}, arm, skel.BONES, 'people')
 if part in ('', 'five'):

@@ -16,6 +16,7 @@ namespace render {
 
 struct Pack {
     static constexpr uint32_t kVersion = 3;                          // 2 is read too: its shapes are in one piece
+    static constexpr uint32_t kFinest = 5;                           // most levels of a model. Men have one more than the others, for a look at them from near by, and theirs is `fine()`
     enum Class : uint8_t { Man, Horse, Gun, Vehicle, Aircraft, House, Tree, Small, Big, Ship };
     enum Moves : uint32_t { Fixed, Turret, Elevates, Barrel, Wheel, Track, Screw, Trail, Hatch };
     struct Model {
@@ -24,6 +25,7 @@ struct Pack {
         float lo[3], ext[3];                                            // the box vertices are counted in, all levels
         float foot[6];                                                  // what the finest level fills: least x, y, z, most x, y, z
         uint32_t weight;                                                // how often it is taken among its like; 10 is usual
+        bool fine() const { return levels == kFinest; }                 // its surface map holds the way the surface faces, and the opacity of its colours says what stuff it is: shaders/models_light.glsl
     };
     struct Level { uint32_t index, indices, solid; int32_t vertex; uint32_t vertices, page; float uv[4]; };       // solid: so many indices before those with holes; uv: corner and size on the page
     struct Part {                       // read as it is by shaders/models.vert

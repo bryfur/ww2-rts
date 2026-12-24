@@ -81,7 +81,7 @@ def main(out, files):
 
     skeletons, clips, poses, known, posed = bytearray(), bytearray(), [], {}, 0
     nclips, kicks, chain, joints = 0, bytearray(), bytearray(), bytearray()
-    for k, h in enumerate(heads):
+    for k, h in sorted(enumerate(heads), key=lambda q: not q[1]['name'].startswith('near_')):       # the movements of men come from the file made last: near.py's
         for i, s in enumerate(h['skeletons']):
             if s['name'] in known:
                 if heads[known[s['name']][1]]['skeletons'][known[s['name']][2]]['bones'] != s['bones']: fail.append(f"{h['name']}: skeleton {s['name']} has other bones than in {heads[known[s['name']][1]]['name']}")
@@ -98,6 +98,8 @@ def main(out, files):
     nl = np_ = npl = nv = ni = 0
     tasks, depths, shades, sizes = bytearray(), bytearray(), bytearray(), bytearray()
     seen = {}
+    near = {m['name'] for h in heads if h['name'].startswith('near_') for m in h['models']}        # men made by men/near.py take the place of the older ones of the same name
+    for h in heads: h['drop'] = {m['name'] for m in h['models']} & near if not h['name'].startswith('near_') else set()
     for k, h in enumerate(heads):                           # a level that is no coarser than the one before is not needed
         for j, m in enumerate(h['models']):
             n = [len(files[k][1][f'm{j}_i{i}']) for i in range(len(m['levels']))]
@@ -108,11 +110,11 @@ def main(out, files):
     def together(h, n):                                     # within a group: what one country or one kind of land has; men by their army
         w = n.split('_')
         return (w[1] if len(w) > 2 else '') if h['family'] == 'build' else re.match('[A-Z]+[a-z]*', n)[0] if h['family'] == 'men' else ''
-    order = sorted((group(h), together(h, m['name']), k, j) for k, h in enumerate(heads) for j, m in enumerate(h['models']))
+    order = sorted((group(h), together(h, m['name']), k, j) for k, h in enumerate(heads) for j, m in enumerate(h['models']) if m['name'] not in h['drop'])
     for _, _, k, j in order:
         m = heads[k]['models'][j]
         n = [(len(files[k][1][f'm{j}_v{i}']), len(files[k][1][f'm{j}_i{i}'])) for i in range(len(m['levels']))]
-        near = [i for i in range(len(n)) if i < 2 and i < len(n) - 1]
+        near = [i for i in range(len(n)) if i < max(2, len(n) - 2) and i < len(n) - 1]
         if near and (len(pieces) == 1 or any(pieces[-1][2 + q] + sum(n[i][q] for i in near) > MOST[q] for q in (0, 1))): pieces.append([[], [], 0, 0])
         for i in range(len(n)): w = piece[k, j, i] = len(pieces) - 1 if i in near else 0; pieces[w][2] += n[i][0]; pieces[w][3] += n[i][1]
     chunks, start = bytearray(), []
@@ -120,6 +122,7 @@ def main(out, files):
     for k, h in enumerate(heads):
         a = files[k][1]
         for j, m in enumerate(h['models']):
+            if m['name'] in h['drop']: continue
             if m['name'] in seen: fail.append(f"{m['name']} is made twice: {seen[m['name']]} and {files[k][0]}"); continue
             seen[m['name']] = files[k][0]
             depths += struct.pack('<f', m.get('depth', 0)); sizes += struct.pack('<f', m.get('size', 1))

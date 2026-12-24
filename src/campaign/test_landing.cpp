@@ -2,6 +2,7 @@
 //   test_landing sketch PLACE NATION [N]          what a staff lays out
 //   test_landing island|beach|storm|away|save [SEED [PLACE [N]]]
 //   test_landing north|shores [SEED]              what the staffs of the computer do
+//   test_landing norway [SEED]                    and what becomes of the country, from where north has left it
 // Needs the map: WW2_DATA.
 #include "campaign.hpp"
 #include "map/world.hpp"
@@ -119,31 +120,34 @@ int main(int argc, char** argv) {
         news(c);
         return 0;
     }
-    if (what == "north" || what == "shores") {
+    if (what == "north" || what == "shores" || what == "norway") {
         // Seven weeks from the first shot, and then the armies of October on another day, as test_supreme has it. north: spring of 1940, and Germany's government left to itself: does it go to Norway, and how?
         // shores: France has fallen; every staff lays out the best shore of its enemies'.
-        weeks(46);
+        const std::string kept = "out/landing-norway-" + std::to_string(c.seed) + ".kept";         // norway: from the morning of the landing on, as `north` has left it
+        if (what == "norway") { std::ifstream f(kept, std::ios::binary); if (!f || !c.load(std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}))) return printf("run north first\n"), 1; } else weeks(46);
         Campaign w = c;
         const uint8_t fr = id(c, "France"), no_ = id(c, "Norway");
-        w.hour = calendar::dayOf(1940, what == "north" ? 3 : 7, 1) * 24 + 1;
+        if (what != "norway") w.hour = calendar::dayOf(1940, what == "north" ? 3 : 7, 1) * 24 + 1;
         for (auto& u : w.units) if (u.state != State::Mobilising) u.ready = std::min(u.ready, w.hour);
         if (what == "shores") w.stops(fr, true, true, "France: asks for an armistice");
         heard = w.events.size();
-        run(w, what == "north" ? 1 : 8);
+        if (what != "norway") run(w, what == "north" ? 1 : 8);
         if (what == "shores") for (uint8_t n : {de, gb, it}) { printf("      %s, %s\n", w.nations[n].name.c_str(), dateOf(w.hour / 24).c_str()); tell(w, w.shoreFor(n)); }
-        if (what == "north") {
+        if (what != "shores") {
             auto can = [&] { printf("      %s: over the sea to Norway: odds %d, %zu divisions free", dateOf(w.hour / 24).c_str(), w.overWater(de, no_), w.freeDivisions(de, 8).size()); const states::View v = w.view(); if (const auto* a = v.answer(w.cabinets.power[de], w.cabinets.power[no_])) printf(", it has said %d", a->odds); puts(""); };
-            can();
+            if (what == "north") can();
             if (const auto f = w.freeDivisions(de, 1); !f.empty()) tell(w, w.considerLanding(de, f, w.seat(no_), w.hour + 21 * 24, true));
             const auto said = w.events.size();
             int day = -1;
-            for (int d = 0; d < 75 && (day < 0 || d < day + 9); ++d) {
+            for (int d = 0; d < 75 && (day < 0 || (d < day + (what == "north" ? 1 : 70) && !w.nations[no_].fallen)); ++d) {
                 run(w, 1);
-                if (day < 0 && w.enemies(de, no_)) day = d;
+                if (day < 0 && w.enemies(de, no_)) { day = d; if (what == "north") { const auto b = w.save(); std::ofstream(kept, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), long(b.size())); } }
+                if (std::getenv("DEBUG") && w.enemies(de, no_)) for (auto& u : w.units) if (u.nation == no_ && !u.gone_()) printf("        %s  %s: %s, state %d mission %d, %d men, cohesion %d supply %d cut %d\n", dateOf(w.hour / 24).c_str(), u.name.c_str(), w.place(u.cell).c_str(), int(u.state), int(u.mission), u.men, u.cohesion, u.supply, u.cut);
                 if (day < 0 && d % 7 == 6) { can(); if (const auto f = w.freeDivisions(de, 1, true); !f.empty()) tell(w, w.considerLanding(de, f, w.seat(no_), w.hour + 21 * 24, true)); }
                 if (day < 0 && std::any_of(w.landings.begin(), w.landings.end(), [&](auto& l) { return l.nation == de; }) && d % 7 == 0) state(w, w.landings.back());
             }
             for (size_t e = said; e < w.events.size(); ++e) if (const auto& v = w.events[e]; v.what == Event::Shore || (v.nation == no_ && v.weight > 0) || (v.other == no_ && v.weight > 0) || v.text.find("Norw") != std::string::npos) printf("      %s %02d:00  %d  %s\n", dateOf(v.hour / 24).c_str(), v.hour % 24, v.weight, v.text.c_str());
+            printf("      Norway %s; %d days after the first shot\n", w.nations[no_].fallen ? "has given up" : "fights on", (w.hour - std::max(0, w.nations[no_].warSince)) / 24);
             for (auto& l : w.landings) state(w, l);
             int taken = 0, all = 0;
             for (int k : ground->landCells) if (w.law[size_t(k)] == no_) ++all, taken += w.owner[size_t(k)] == de;

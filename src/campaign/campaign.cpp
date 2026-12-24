@@ -148,7 +148,7 @@ void Campaign::step() {
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (lab && hour % 24 == 2) study();
     if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
-    if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals(), shoresOf(), coasts(), atSea();
+    if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals(), shoresOf(), succour(), comesAway(), coasts(), atSea();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5) inTheAir();

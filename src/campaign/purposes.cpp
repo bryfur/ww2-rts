@@ -171,6 +171,54 @@ int Campaign::overWater(uint8_t n, uint8_t on) const {
     return std::clamp(s.sum.all() - 100, -900, 900);
 }
 
+// ---- Help for a country that has been attacked, and the way back ----------------------------------------------------------------------
+// Divisions for a friend whose capital is lost or whose land is full of the enemy, but who still has a harbour he cannot reach soon: allies.cpp sends nobody to a lost front, and here there is another.
+// Three at the most, within six weeks, from countries that are not too far; they hold that harbour and what lies about it.
+void Campaign::succour() {
+    if (!sea || !cabinets) return;
+    for (int i : std::vector<int>(at_war_)) if (const auto n = uint8_t(i); n != player && cabinets.power[n] >= 0 && !nations[n].fallen && seat(n) >= 0) for (int o : at_war_) if (const auto host = uint8_t(o); host != n && friends(n, host) && !nations[host].fallen && (nations[n].foes & nations[host].foes) && hour >= nations[host].warSince + 48 && hour < nations[host].warSince + 45 * 24) {
+        int16_t share = 0;
+        const int to = invaded(host, 0) ? refuge(host, &share) : -1;
+        if (to < 0 || share < 120 || ground->byLand(seat(n), to)) continue;
+        int there = 0;
+        for (auto& u : units) if (u.nation == n && !u.gone_() && big(u)) {
+            const navy::Voyage* v = sea.voyage(int(&u - units.data()));
+            const int cell = v && !v->home ? quayOf(v->what.to) : u.inField() ? u.cell : -1;
+            there += cell >= 0 && law[size_t(cell)] == host;
+        }
+        if (there >= 3) continue;
+        int quay = -1;
+        double far = 1e18;
+        for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty()) if (const int c = quayOf(p.at); c >= 0 && law[size_t(c)] == host && friends(n, owner[size_t(c)])) {
+            bool near = false;
+            for (auto& u : units) near |= enemies(n, u.nation) && u.inField() && ground->apart(u.cell, c) <= 10 && ground->byLand(u.cell, c);
+            if (const double d = ground->metres(c, to) + 0.3 * ground->metres(c, seat(n)) - 30e3 * p.size; !near && d < far && ground->metres(c, seat(n)) < 2.6e6) far = d, quay = c;        // by the government that goes on
+        }
+        if (quay < 0) continue;
+        int sent = 0;
+        for (int k : freeDivisions(n, 3 - there)) {
+            const auto r = considerVoyage(k, quay);
+            if (!r.ok || r.men > 150 || !orderVoyage(k, quay).ok) continue;
+            Unit& u = units[size_t(k)];
+            u.detached = hour + 120 * 24, ++sent;               // no staff at home gives it anything else to do
+        }
+        if (sent) say(Event::Arrives, n, quay, 2, city(n) + " sends " + (sent == 1 ? "a division" : std::to_string(sent) + " divisions") + " to " + nations[host].name + ". They land at " + shoreName(quay), true).other = host;
+    }
+}
+// Whoever is cut off on the other side of the water, or stands in the land of a friend who has given up, is taken away by sea, if there is a way to it.
+void Campaign::comesAway() {
+    if (!sea) return;
+    for (int i : std::vector<int>(at_war_)) if (const auto n = uint8_t(i); n != player && !nations[n].fallen && seat(n) >= 0) {
+        const std::vector<uint8_t> home_ = landOf(n, {seat(n)});
+        std::map<int, std::vector<int>> all;                    // by the land they stand on
+        for (size_t k = 0; k < units.size(); ++k) if (const Unit& u = units[k]; u.nation == n && u.inField() && u.state != State::Mobilising && u.state != State::Away && !home_[size_t(u.cell)] && !ground->byLand(u.cell, seat(n)) && law[size_t(u.cell)] != n && !landingOf(int(k)) && !sea.voyage(int(k))) {
+            const uint8_t land = law[size_t(u.cell)];
+            if (u.cut >= 36 || (land != n && nations[land].fallen && !enemies(n, land) && !passes(n, owner[size_t(u.cell)]) ) || (nations[land].fallen && friends(n, land))) all[ground->mass.empty() ? 0 : ground->mass[size_t(u.cell)]].push_back(int(k));
+        }
+        for (auto& [m, list] : all) if (const Sketch s = considerAway(n, list, -1); s.ok) if (const int id = orderLanding(s); id > 0) say(Event::Note, n, s.place, 1, city(n) + " takes its troops off " + landing(id)->at(), true);
+    }
+}
+
 // ---- Coasts --------------------------------------------------------------------------------------------------------------------
 // Landings somebody prepares against it that it has noticed, and how strong they are: tenths of power().
 int32_t Campaign::comesOver(uint8_t n, int* about) const {
@@ -252,12 +300,14 @@ void Campaign::atSea() {
         std::vector<std::pair<int, Standing>> given;            // fleet, order
         auto taken = [&](int f) { return std::any_of(given.begin(), given.end(), [&](auto& g) { return g.first == f; }); };
         // The strongest that are free for it, until they are together so many times as strong as what is known there.
-        auto charge = [&](const Standing& o, double odds, int most) {
+        const bool several = std::count_if(landings.begin(), landings.end(), [&](auto& l) { return l.live(); }) > 2;           // of many at one time each has one or two
+        auto charge = [&](const Standing& o, double odds, int most, double far = 1e18) {
+            if (several) most = std::max(1, most / 2);
             double ours = 0, theirs = 0;
             for (int k = 0; k < most; ++k) {
                 int best = -1;
                 navy::Navy::Estimate e;
-                for (int f : mine) if (!taken(f)) if (const auto x = considerFleet(f, o); x.ok && x.ours > (best < 0 ? 0 : e.ours)) best = f, e = x;
+                for (int f : mine) if (!taken(f) && (sea.fleets[size_t(f)].base < 0 || o.where.off(sea.book->ports[size_t(sea.fleets[size_t(f)].base)].at) < far)) if (const auto x = considerFleet(f, o); x.ok && x.ours > (best < 0 ? 0 : e.ours)) best = f, e = x;
                 if (best < 0) return;
                 given.push_back({best, o}), ours += e.ours, theirs = std::max(theirs, e.theirs);
                 if (ours > odds * theirs) return;
@@ -282,7 +332,7 @@ void Campaign::atSea() {
             if (!seen && !waits_) continue;
             Standing o;
             o.what = Work::Battle, o.where = aboutLanding(l, waits_ ? 160 : 130), o.risk = l.foe == n && seen && !l.away ? Risk::Any : Risk::Usual;
-            charge(o, 2.0, seen ? 4 : 2);
+            if (int(given.size()) * 2 <= int(mine.size())) charge(o, 2.0, seen ? 4 : 2, l.foe == n ? 1e18 : 1.4e6);          // for somebody else's shore no fleet leaves its own sea, and half of them stay for theirs
         }
         // What feeds the country.
         auto great_ = [&](int f) {                              // mostly of battleships, carriers and cruisers

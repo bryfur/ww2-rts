@@ -1551,6 +1551,8 @@ private:
     int shoreWorth(uint8_t nation, int cell) const, harboursOf(uint8_t nation, uint8_t on, int32_t when, bool order), bleeds(uint8_t nation) const;
     Sketch weighed(uint8_t nation, Sketch s, int aim) const;
     int32_t comesOver(uint8_t nation, int* about = nullptr) const;
+    int refuge(uint8_t nation, int16_t* share) const;           // states.cpp
+    void succour(), comesAway();
     void shoresOf(), coasts(), atSea(), inTheAir();
     // landing.cpp
     void overTheSea(), storm(Landing& l), prepares(Landing& l), beachhead(Landing& l), takeOff(Landing& l), concludes(Landing& l, Landing::End how), noticed(Landing& l), drops(Landing& l);

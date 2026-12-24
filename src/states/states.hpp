@@ -185,6 +185,9 @@ struct Side {                                                   // of one power,
     bool capital = true;                                        // still holds it
     bool beaten = false;                                        // no army in the field
     int16_t purse = 99;                                         // months until foreign currency is gone; its own government only
+    // Of a country with the enemy in it; made anew with every view, not saved.
+    int16_t refuge = 0;                                         // thousandths of its land that he cannot reach soon: a week's march and more away, or over water. 0: there is none where a government could stay
+    int16_t help = 0;                                           // tenths of divisions of its friends that stand on its land or are on their way there
 };
 struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet
     int8_t foe = -1;                                            // -1: there is none it could reach
@@ -341,6 +344,7 @@ public:
     bool resists(int p, int against) const;
     // How firmly it goes on fighting him, tenths: as firm as it was when it was attacked, and what the war has done to it since, to be taken off.
     Sum endures(int p, int against) const;
+    int stays(int p) const;                                     // what speaks for going on from what is left, against giving up: tenths of points
     int worn(int p) const;
     bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it

@@ -1041,6 +1041,15 @@ Sum States::endures(int p, int against) const {
     return s;
 }
 int States::worn(int p) const { const Side& s = last_.side[p]; return s.lost * 6 / 10 + (s.capital ? 0 : 120); }
+// A government whose capital is lost goes on from land the enemy cannot reach soon, as long as there is such land and an army that stands; for weeks by itself, and as long as friends stand beside it.
+// Held against: Norway, whose king and government went north on 9 April 1940 and fought on for two months while British, French and Polish troops were there; the Netherlands, five days, with no such land; the
+// Belgian army, eighteen days; Yugoslavia, eleven; Greece, three weeks with a British corps. Sizes ours.
+int States::stays(int p) const {
+    const Side& me = last_.side[p];
+    if (me.refuge < 120 || me.lost >= 700) return 0;
+    const int alone = std::max(0, std::min(180, 60 + me.refuge / 4) - 5 * std::max(0, atWar_[p] >= 0 ? last_.day - atWar_[p] : 0));
+    return me.help >= 10 ? std::max(alone, 100) + std::min(200, 100 + me.help * 2) : alone;
+}
 std::string States::plight(int p, int against) const {
     const Side& s = last_.side[p];
     std::vector<std::string> t = {s.lost >= 600 ? "most of its army is lost" : s.lost >= 400 ? "half its army is lost" : s.lost >= 250 ? "a third of its army is lost" : "its army is exhausted"};
@@ -1090,7 +1099,7 @@ void States::ends() {
         if (k < 0) continue;
         const E e = ending(p, him);
         if (e.kind == E::Nothing || today - atWar_[p] < e.after || worn(p) < 60 || !me.land) continue;       // nobody asks while no enemy stands in his country
-        if (endures(p, him).firm() - worn(p) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
+        if (endures(p, him).firm() - worn(p) + (e.kind == E::Arms ? stays(p) : 0) >= (e.price - (!e.bound.empty() && holds(e.bound, last_) ? e.less : 0)) * 10) continue;
         if (p == player) { pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0}); continue; }        // his own government would ask: it is his to sign
         if (him != player) { conclude(p, him, e); continue; }
         pleas_.push_back({today + 3, int8_t(p), int8_t(him), uint8_t(k), 0});

@@ -136,6 +136,8 @@ void Campaign::supplies() {
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
         main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0), byShip.push_back(-1);
         std::vector<int> quays;
+        // What is left of a country with its great towns gone is still one, if it is large and has a harbour of its own: it lives on what comes there. The north of Norway in 1940.
+        if (!main.back() && queue.size() >= 450 && sea) for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty()) if (const int c = quayOf(p.at); c >= 0 && area[size_t(c)] == id && law[size_t(c)] == o) quays.push_back(c), main.back() = 1;
         if (!landings.empty() && !main.back()) for (size_t k = 0; k < landings.size(); ++k) if (const Landing& l = landings[k]; !l.away && (l.phase == Landing::Ashore || l.phase == Landing::Storms || (!l.live() && l.end == Landing::Joined)) && friends(l.nation, o)) {
             auto at_ = [&](int c) { if (c >= 0 && area[size_t(c)] == id && std::find(quays.begin(), quays.end(), c) == quays.end()) quays.push_back(c), byShip.back() = int(k); };
             if (l.portAt >= 0) at_(l.port);

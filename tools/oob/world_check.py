@@ -135,7 +135,9 @@ def check():
         print(y, f"{len([1 for r in lands.values() if r['kind_' + y] != 'none'])} lands, {total / 1e6:.0f} million people:",
               ", ".join(f"{i} {n / 1e6:.0f}" for i, n in sorted(people[y].items(), key=lambda v: -v[1])[:12]))
     print(len(units), "units,", len(cut), "cuts,", len(table("places.tsv")), "places,", len(towns), "towns' names")
-    for name in sorted(os.listdir(HERE)):
+    for name in sorted(os.listdir(HERE)) + ["states/" + f for f in sorted(os.listdir(HERE + "states"))]:
+        if not name.endswith(".tsv"):
+            continue
         for r in table(name):
             if r.get("confidence") not in (None, "high", "medium", "low"):
                 wrong(name, r["line"], "confidence", r["confidence"])
@@ -211,6 +213,76 @@ def check_forces():
                 wrong(f, r["id"], "a harbour without a place:", r["base"])
     if set(ours) - used:
         print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
+
+
+def check_states():
+    """Governments: every id, question and fact named is one that these tables or data/states know."""
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    S, E = "states/", "../states/"
+    acts, euro = table(S + "acts.tsv"), table(E + "acts.tsv")
+    questions = {r["id"]: r for r in table(S + "questions.tsv")}
+    asked = set(questions) | {r["id"] for r in table(E + "questions.tsv")}
+    deeds = {r["id"] for r in acts + euro} | {r["id"] for r in table(E + "offers.tsv")}
+    if len({r["id"] for r in acts}) != len(acts) or {r["id"] for r in acts} & {r["id"] for r in euro} or set(questions) & {r["id"] for r in table(E + "questions.tsv")}:
+        wrong("states: an id twice, here or in data/states")
+
+    def power(where, *ids):
+        for i in ids:
+            if i and i != "*" and i not in lands:
+                wrong(where, "no such power:", i)
+
+    def fact(where, text):
+        for w in filter(None, text.split(",")):
+            w = w.lstrip("!")
+            kind, _, of = w.partition(":")
+            if not of:
+                if w not in deeds:
+                    wrong(where, "no such act:", w)
+            elif kind in ("open", "tried", "settled", "held", "fought", "dropped", "march", "demand"):
+                if of not in asked:
+                    wrong(where, "no such question:", w)
+            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost"):
+                power(where, *[x for x in of.split("-") if not x.isdigit()])
+            elif kind not in ("from", "season", "short"):
+                wrong(where, "a word nobody knows:", w)
+    for r in acts:
+        w = "acts: " + r["id"]
+        power(w, r["power"], r["against"])
+        fact(w, r["needs"]), fact(w, r["like"])
+        if r["do"] not in ("mark", "dated", "claim", "vouch", "join", "own", "choose"):
+            wrong(w, r["do"])
+        for q in r["about"].split(",") if r["do"] == "claim" else []:
+            if q.startswith("on:"):
+                power(w, q[3:])
+            elif q not in asked:
+                wrong(w, "no such question:", q)
+        if r["do"] in ("vouch", "join"):
+            power(w, r["about"])
+        if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["aim"].isdigit():
+            wrong(w, r["month"], r["aim"])
+    for q in questions.values():
+        power("questions: " + q["id"], q["claimant"], q["target"])
+    for r in table(S + "stakes.tsv"):
+        power("stakes", r["power"], r["question"][3:] if r["question"].startswith("on:") else "")
+        if not r["question"].startswith("on:") and r["question"] not in asked:
+            wrong("stakes: no such question:", r["question"])
+    seen = {r["id"] for r in table(S + "powers.tsv")} | {r["id"] for r in table(E + "powers.tsv")}
+    for r in table(S + "powers.tsv"):
+        power("powers", r["id"], *r["leans"].split(), *[a.split(":")[0] for a in r["alarm"].split()])
+    for f, cols in (("promises", ("by", "to")), ("leaders", ("power",)), ("grounds", ("power", "about")), ("troubles", ("power",)), ("shifts", ("power", "about")), ("laws", ("power",)), ("movements", ("land", "master"))):
+        for r in table(S + f + ".tsv"):
+            power(f"{f} {r['line']}", *[r[c] for c in cols])
+            fact(f"{f} {r['line']}", r.get("needs", "")), fact(f"{f} {r['line']}", r["event"] if f == "shifts" else "")
+    for r in table(S + "done.tsv"):
+        fact("done", r["fact"])
+        if r["day"] > "1939-09-01":
+            wrong("done:", r["fact"], r["day"])
+    for r in table("facts.tsv"):
+        if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["by"] or not r["text"].endswith("."):
+            wrong("facts:", r["month"], r["by"])
+        if r["place"]:
+            place("facts", dict(zip(("lon", "lat"), r["place"].split()), line=r["line"]))
+    print(len(acts), "acts,", len(questions), "questions,", len(table(S + "powers.tsv")), "governments,", len(table("facts.tsv")), "rows of the record")
 
 
 def on_land(args):
@@ -331,6 +403,7 @@ if __name__ == "__main__":
     a = a.parse_args()
     check()
     check_forces()
+    check_states()
     if a.ne:
         on_land(a)
     if a.png:

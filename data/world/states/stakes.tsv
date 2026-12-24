@@ -1,0 +1,85 @@
+# What each of those questions is worth to whom; columns and measure as in data/states/stakes.tsv (own existence 50, own border land 40, a buffer 25, an ally elsewhere 20, others 5 to 15). on:POWER an open attack on it. on:PHI and on:KOR: an attack on that land, whose holder answers.
+question	power	size	word	reason
+nankingorder	CN	40		A China under one hand
+nankingorder	JP	5		Glad of every quarrel among Chinese
+suiyuan	SHN	40		Its own province
+suiyuan	CN	25		After it comes Shansi
+suiyuan	SU	8		Mongolia's flank
+northchina	CN	40		Peking and the northern plain, with its coal and railways
+northchina	HOC	35		Its own land; and it had bargained with Tokyo for two years
+northchina	SHN	25		A buffer at its passes
+northchina	SU	15		Whom China ties down cannot march on Siberia
+northchina	GB	8		Tientsin, the mines of Kailan, the customs that pay old loans
+northchina	US	6		The open door, signed by nine powers in 1922
+northchina	FR	3		
+khasan	SU	35		Its own border, in sight of Vladivostok
+khalkhin	MN	40		Its own land
+khalkhin	SU	30		Its word of 1936, and the way to the Trans-Siberian Railway
+tientsin	GB	14		Its standing in the East, and nobody to spare for it
+tientsin	US	5		
+tientsin	FR	6		Its own concession lies beside it
+burmaroad	CN	30		Its last way out but Sinkiang and Hanoi
+burmaroad	GB	14		
+burmaroad	US	8		
+tonkin	FR	25		The key of the colony
+tonkin	CN	25		Its railway to the sea, and an enemy at its back
+tonkin	US	10		
+tonkin	GB	12		
+cochinchina	FR	30		
+cochinchina	US	18		The Philippines and the rubber and tin of the south lie next
+cochinchina	GB	25		Singapore is 650 miles from Saigon
+cochinchina	NL	25		
+indies	NL	45		What is left of the kingdom once the homeland has fallen
+indies	GB	22		The same oil, the same barrier of islands
+indies	US	16		
+mekong	FR	30		
+mekong	JP	10		Judge between the two, and paid for it
+hatay	FR	12		A mandate held in trust, and a Turkey needed as a friend
+hatay	SYR	40		Its best harbour. Nobody asked it
+tanganyika	GB	30		
+tanganyika	ZA	25		South West Africa was German too
+djibouti	FR	40		
+djibouti	GB	10		
+maranon	EC	40		
+maranon	US	8		Quiet in the hemisphere
+on:CN	SU	15		
+on:CN	US	8		
+on:CN	GB	10		Three hundred million pounds in China, most of it at Shanghai
+on:PHI	US	50		Its own flag until 1946
+on:MCK	JP	40		Taken for its coal, soya and room, and paid with blood: it would fight for it
+on:KOR	JP	50		
+on:MN	SU	30		A buffer at its border
+on:TH	JP	15		
+on:TH	GB	22		Malaya's neck
+on:TH	FR	15		
+on:NL	JP	15		What becomes of the Indies
+on:NL	US	12		The same
+on:FR	JP	10		What becomes of Indochina
+on:FR	US	22		Taken for granted for twenty years as the shield of the West
+on:GB	US	28		With Britain's fleet gone, the Atlantic is open
+on:GB	AU	45		Its shield, its market, home to most of its people's grandparents
+on:GB	NZ	45		The same
+on:GB	CA	38		
+on:GB	ZA	18		Half of the whites say yes, half no
+on:GB	IE	0		
+on:GB	IND	0		Its rulers say yes, its people are not asked
+on:AU	GB	40		
+on:AU	US	18		
+on:NZ	GB	40		
+on:CA	US	45		Roosevelt at Kingston, 18 August 1938: the United States would not stand idly by
+on:CA	GB	40		
+on:EG	GB	42		The Canal
+on:IQ	GB	35		Its oil, the way to India
+on:IR	GB	30		The oil of Abadan
+on:IR	SU	25		A buffer at Baku
+on:AF	GB	25		The old glacis of India
+on:SA	GB	15		
+on:TR	GB	18		
+on:BR	US	35		The bulge that looks at Dakar
+on:MX	US	45		
+on:PA	US	50		The canal
+on:CU	US	40		
+on:AR	US	20		
+on:VE	US	35		Its oil
+on:SU	JP	0		Its staff wanted this war most and dreaded it most
+on:JP	DE	5		

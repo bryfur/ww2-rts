@@ -370,7 +370,7 @@ private:
     void propose(app::Game&), proposeSheet(Paint&, app::Game&);
     std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
     int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0;
-    float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for it
+    float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for the tasks, or for the proposal once they are done
     std::set<std::string> couldSeen_;                           // decisions he has had before him
     bool pageLies() const;
     void holdPages(app::Game&);

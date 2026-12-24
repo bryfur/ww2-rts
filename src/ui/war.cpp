@@ -755,7 +755,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? std::min(stepsHigh_ + turnHigh_, p.v.h * 0.45f) : 0)) / step)), all_ = rows.size();
+    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? stepsHigh_ > 0 ? stepsHigh_ : turnHigh_ : 0)) / step)), all_ = rows.size();
     armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
     rows.erase(rows.begin(), rows.begin() + armyTop_);
     if (rows.size() > most) rows.resize(most);

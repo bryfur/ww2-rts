@@ -25,4 +25,12 @@ expect research: a second team
 click @lab:pace:2:chain
 expect research: pace 2
 click @lab:away
-days 13000:00
+days 9723:00
+wait 0.6
+shot radar1
+click @story:go
+wait 0.8
+expect Ready: Freya
+meet @lab:row:control
+shot radar2
+click @lab:away

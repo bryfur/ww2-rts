@@ -74,6 +74,9 @@ ready on 1 September; outline: later).
 | `units_1938-10-01.tsv`, `positions_1938-10-01.tsv`, `positions_forts_1938-10-01.tsv`, `division_types_1938.tsv`, `armies_1938.tsv` | Germany, Czechoslovakia and France on 1 October 1938. See "1938" |
 | `company_types_1938.tsv`, `company_layout_1938.tsv` | The companies of the Czechoslovak formations |
 | `air_units_1938-10-01.tsv`, `corps_troops_1938-10-01.tsv`, `corps_troop_types_1938.tsv` | The German and Czechoslovak air force of that day; the Czechoslovak troops of corps and armies |
+| `commanders.tsv` | Who led armies, corps and divisions in 1936 and from 1939 to 1941: ranks, dates, posts, a note and its sources. Rules: `tools/oob/wip/README.md` |
+| `characters.tsv` | How some of them led, where a source says so: risk, pace, obedience, craft. `docs/commanders.md` says what each does in the game |
+| `ranks.tsv`, `purged.tsv` | The ranks of each army in order and the posts they are for; commanders whom their own state killed, and the day |
 | `timeline.tsv` | Decisions of the nations to July 1941, with condition and fallback. Columns in `docs/areas.md` |
 | `timeline_actions.tsv` | Their effects in fixed words, for the program: `date nation action target amount note` |
 | `sources.tsv` | What the source keys mean |

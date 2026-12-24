@@ -193,7 +193,7 @@ Row Book::row(const Campaign& c, const Aim& a) const {
         r.lose = {{test(Test::Towns)}}, r.keep = true, r.won = "By {day} we had not lost a single town.", r.missed = "The first of our towns was lost on {day}.";
     } else if (a.id.starts_with("armed:")) {
         const int want = std::atoi(a.id.c_str() + 6);
-        r.title = "Arm the divisions to " + std::to_string(want) + " % by " + day, r.text = "Our divisions have " + std::to_string(a.men) + " % of the guns and tanks they should have. More comes from the factories: Economy, Equipment.";
+        r.title = "Arm the divisions to " + std::to_string(want) + " % by " + day, r.text = "Our divisions have " + std::to_string(a.men) + " % of the guns and tanks they should have. More comes from the factories: Production.";
         r.win = {{test(Test::Armed, want)}}, r.won = "On {day} the divisions had " + std::to_string(want) + " % of their guns and tanks.", r.missed = "The divisions did not have " + std::to_string(want) + " % of their guns and tanks by that day.";
     } else if (a.id.starts_with("drill:")) {
         const int want = std::atoi(a.id.c_str() + 6);

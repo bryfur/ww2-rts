@@ -552,7 +552,7 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
     for (auto& t : p.theatres) if (t.kind != Kind::Home && t.kind != Kind::Abroad) whom |= t.by;
     for (auto& a : d.acts) if (a.power == me) {
         if (a.what == states::Row::Claim) { for (int q : a.about) if (const int t = d.questions[size_t(q)].target; t >= 0) whom.add(cabinets.nation[size_t(t)]); }
-        else if (a.what == states::Row::Join) whom.add(cabinets.nation[size_t(a.about[0])]);
+        else if (a.what == states::Row::Join) for (int x : a.about) whom.add(cabinets.nation[size_t(x)]);
     }
     whom &= ~Nations{0, n};
     std::vector<int64_t> strong(kNations);

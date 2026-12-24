@@ -19,6 +19,12 @@
 #include <emscripten.h>
 void ww2Device(void (*then)());
 #endif
+#ifdef _WIN32
+#include <SDL3/SDL_main.h>
+#endif
+#if defined(__APPLE__) || defined(_WIN32)
+#define CLICKED                                         // started by a click: see settle()
+#endif
 #include "full_vert.h"
 #include "post_frag.h"
 
@@ -81,7 +87,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file, const Image* page = nullptr);
-    bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
+    bool settled() const { return change_.to < 0 && terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -134,7 +140,7 @@ void App::targets() {
 
 // Milliseconds this thread has worked itself. On a machine with others at work the clock on the wall says more about them than about us.
 static double worked() {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
     timespec t;
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
     return double(t.tv_sec) * 1000 + double(t.tv_nsec) / 1e6;
@@ -329,8 +335,8 @@ void App::move(double dt) {
 // Beyond 60 E begins the other chart. The one is let go of first: its land fades into the globe, which rolls up to a ball; a ball is the same from either; then it rolls
 // down on the other plane, and that chart's land comes in. From where the earth is a ball anyway nobody sees anything of it.
 void App::cross(double dt) {
-    int now = map::chartOf(cam_.x);
-    if (change_.to == now && change_.t < 0.5) change_.to = -1;       // somebody has set it down there
+    const int now = map::chartOf(cam_.x);
+    if (change_.to >= 0 && now != (change_.t < 0.5 ? 1 - change_.to : change_.to)) change_.to = -1;       // somebody has set the camera down elsewhere meanwhile
     if (change_.to < 0) {
         Camera::held = Camera::shown = 1;
         if (map::openCharts() < 2) return;
@@ -365,8 +371,7 @@ void App::further() {
     const int day = opt_.owners >= 0 ? opt_.owners : int(std::floor(game_.minutes() / 1440));
     if (farSky_ && !farSky_->like(1, 14, game_.begins / 1440)) farSky_->start(1, 14, game_.begins / 1440);
     if (old) old->setDay(day), old->take(game_.taken);
-    static const bool off = std::getenv("WW2_NO_ASIA") || !std::ifstream(opt_.data + "/asia.map");
-    if (off || none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
+    if (none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
     coming_ = std::async(std::launch::async, [data = opt_.data, globe = world_.globe, day, era = terrain_.globe.era(), epoch = old ? old->epoch + (1u << 20) : 0u]() -> std::shared_ptr<map::World> {
         auto w = std::make_shared<map::World>();
         std::string error;
@@ -620,6 +625,37 @@ bool App::flight() {
     return at(own, .99) < 16.6;
 }
 
+// Started by a click, a program has no folder to run in, no variables, and nobody who reads what it prints. So the game's own files (data/) lie in
+// the program's folder, on a Mac inside WW2.app, the map in the folder `map` beside the saves, and what goes wrong is said in a window.
+#ifdef CLICKED
+void settle(std::string& data, bool named) {
+    namespace fs = std::filesystem;
+    std::error_code e;
+    const char* own = SDL_GetBasePath();
+    std::vector<std::string> places;
+#ifdef _WIN32
+    if (own) places.push_back(std::string(own) + "map");
+#endif
+    if (char* p = SDL_GetPrefPath("", "ww2")) places.push_back(std::string(p) + "map"), SDL_free(p);
+    if (own && !fs::exists("data/starts.tsv", e)) fs::current_path(own, e);
+    if (named) return;
+    places.push_back(data);
+    for (auto& p : places) if (fs::exists(p + "/europe.map", e)) { data = p; return; }
+    data = places[0], fs::create_directories(data, e);
+}
+void noMap(const std::string& data) {
+    const std::string s = "The map is not here yet.\n\nIts files belong in this folder, which opens now:\n" + data;
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
+#ifdef _WIN32
+    const std::string url = data;
+#else
+    std::string url = "file://";
+    for (char c : data) if (c == ' ') url += "%20"; else url += c;
+#endif
+    SDL_OpenURL(url.c_str());
+}
+#endif
+
 int App::run(const Options& o) {
     opt_ = o;
     std::string error, why;
@@ -627,13 +663,20 @@ int App::run(const Options& o) {
     const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
+    const bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (o.owners >= 0) world_.linesOf = o.owners;
+    world_.chart = map::chart();
     if (!o.chart.empty()) { if (!world_.open(o.data + "/" + o.chart + ".map", o.data + "/" + o.chart + ".vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; } }
-    else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) {
+        fprintf(stderr, "%s\n", error.c_str());
+#ifdef CLICKED
+        if (screen) noMap(o.data);
+#endif
+        return 1;
+    }
     if (o.chart.empty()) terrain_.globe.start(o.data + "/world.globe", world_);
     else Camera::whole = true, terrain_.margin = false;                               // margin.glsl knows the frame of Europe's chart only
     if (auto w = map::Weather::of(world_.folder + (o.chart.empty() ? "europe" : o.chart) + ".sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
-    bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
         window_ = SDL_CreateWindow("ww2", 1600, 900, Gpu::windowFlags() | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
@@ -673,6 +716,10 @@ int App::run(const Options& o) {
     }
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    if (o.chart.empty()) {                                       // the browser has none so far, nor has whoever plays with an older set of files: then the globe stands there as before
+        none_ = std::getenv("WW2_NO_ASIA") || !terrain_.globe.there() || !std::ifstream(o.data + "/asia.map");
+        printf("Asia: %s\n", none_ ? "no asia.map in this folder, the globe stands for it" : "asia.map is there and is read when the picture stands");
+    }
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
     else if (!o.chart.empty()) {}
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
@@ -768,6 +815,9 @@ int main(int argc, char** argv) {
     const char* home = std::getenv("HOME");
     const char* data = std::getenv("WW2_DATA");
     o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
+#ifdef CLICKED
+    settle(o.data, data);
+#endif
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? argv[++i] : ""; };

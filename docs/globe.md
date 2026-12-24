@@ -58,4 +58,4 @@ Asia begins at 60 E, north of 34 N at 62 E. The camera's x is on the table too, 
   chart anew in the background and puts it in the place of the old one. `Game::worlds[1]` is then another object: hold the pointer (`Game::worldAt(x)`) as long as you read.
 - The weather is `asia.sky`'s, from the same seed and day.
 
-Without `asia.map` in the data folder, or with `WW2_NO_ASIA=1`, all is as it was. Pictures and scripts (`--shot`, `--play`) open it only when a picture lies east of 60 E or `WW2_ASIA=1` is set, and wait for it.
+Without `asia.map` in the data folder (a line at the start says which it is), or with `WW2_NO_ASIA=1`, all is as it was. Pictures and scripts (`--shot`, `--play`) open it only when a picture lies east of 60 E or `WW2_ASIA=1` is set, and wait for it.

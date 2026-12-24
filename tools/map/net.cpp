@@ -892,23 +892,33 @@ void greatRoads(const char* path) {
             project(lon, lat, x, y);
             if (std::fabs(x) > 4.09e6 || y < map::kY0 || y > map::kY0 + map::kRoot) break;
             uint32_t v = ~0u;
+            std::map<uint32_t, float> near;                     // junctions about the place and how far off, metres: the nearest one may be on a slip road nobody can leave
             g.near(x * 10, y * 10, 90000, [&](uint32_t w, uint32_t i) {
                 double p, q, e = nearest(x * 10, y * 10, P(w, i), P(w, i + 1), p, q);
-                if (e >= best) return;
-                for (uint32_t j : {i, i + 1}) if (uint32_t k = vert[refs[ways[w].ref + j]]; k && many[root(k - 1)] > 20000) { best = e, v = k - 1; break; }
+                for (uint32_t j : {i, i + 1}) if (uint32_t k = vert[refs[ways[w].ref + j]]; k && many[root(k - 1)] > 20000) {
+                    if (e < best) best = e, v = k - 1;
+                    const auto it = near.emplace(k - 1, float(e / 10)).first;
+                    it->second = std::min(it->second, float(e / 10));
+                    break;
+                }
             });
+            std::erase_if(near, [&](auto& n) { return n.second > best / 10 + 1500; });
             if (v != ~0u && last != ~0u && v != last) {
                 const double far = std::hypot(x - lx, y - ly);
                 crow += far;
                 s.clear(), s.add(last, 0, ~0u);
                 bool there = false;
+                double least = 1e18;
                 s.run([&](uint32_t e) {
                           static const float t[] = {3, 1.05f, 1, 1.05f, 1.2f, 1.7f, 1.7f, 4};
                           if (edges[e].way == kJoin) return edges[e].len;
                           const W& w = ways[edges[e].way];
                           return edges[e].len * (great[e] ? 0.8f : t[cls[e]]) * (w.hint & (Separated | ByName | Fast) ? 1.7f : 1.0f);
                       },
-                      [&](uint32_t u, float d) { return u == v ? (there = true, 2) : d > far * 3.5 + 60000 ? 2 : 0; });
+                      [&](uint32_t u, float d) {
+                          if (const auto it = near.find(u); it != near.end() && u != last && d + 3 * it->second < least) least = d + 3 * it->second, v = u, there = true;
+                          return d > least || d > far * 3.5 + 60000 ? 2 : 0;
+                      });
                 if (there) for (uint32_t u = v; u != last && s.from(u) != ~0u;) {
                     const uint32_t e = s.from(u);
                     if (edges[e].way != kJoin) {

@@ -24,6 +24,9 @@ they are at first. Change one thing and look at all of it again: it is one place
 | Beside a machine gun that fires, from 2 km, 700 m, 200 m, 100 m; by the minute 3 dB either way | -30, -29, -25, -21 |
 | The front page of a great event, its piece, once the silence is over | -29 |
 
+At the fight by Mokra II, 08:47 (24 December 2026, six seconds each, RMS): from 2 km -33 dB, 700 m -27, 200 m -24, 60 m -21, 25 m -23; peak -0.5 dB, nothing clipped, no gaps. The village burning two kilometres off was louder at 700 m (-34) than the
+machine guns there (-38): fires that are heard as one heap stand 7 dB further back from 900 m on.
+
 The battle is ridden: the ear gets used to noise, so a loud one is held back and a faint one helped, but by no more than 4 dB, or 200 metres would be as loud as two kilometres. The rumble that stands for all shots of a battle steps
 back by 9 dB for whoever is down among them and hears them one by one. A sound of the desk that comes again and again within a quarter of a minute grows softer each time.
 

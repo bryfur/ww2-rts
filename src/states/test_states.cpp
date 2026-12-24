@@ -47,6 +47,22 @@ int main(int argc, char** argv) {
         for (auto& s : d->shifts) if (s.power < 0) named += s.about < 0;
         check(!named, "whom an event is about is said", named);
     }
+    {   // Whoever goes to war has somebody against him, and just those whom the news names: Italy with France and Britain, or with the one that still fights.
+        int both = 0, one = 0, wrong = 0;
+        for (const char* me : {"", "IT", "GB"}) for (uint64_t s = 1; s <= 8; ++s) {
+            Rough w = world(d39, s, calendar::dayOf(1939, 9, 1), 100, *me ? p(me) : -1);
+            while (w.view.day < calendar::dayOf(1940, 12, 1)) {
+                bool named[2] = {}, war[2] = {};
+                for (auto& a : w.day()) if (a.what == What::War && a.by == p("IT")) {
+                    if (a.text.find("France and Britain") != std::string::npos) named[0] = named[1] = true, ++both;
+                    else if (a.row < 0 && a.question < 0 && a.about == p("GB") && a.text.find("declare") != std::string::npos) ++one;
+                    war[0] |= a.about == p("FR"), war[1] |= a.about == p("GB");
+                }
+                wrong += (named[0] && !war[0]) || (named[1] && !war[1]) || (war[0] && !war[1] && w.view.side[p("GB")].foes.has(p("DE")));
+            }
+        }
+        check(!wrong && both > 3, "Italy goes to war with those whom it names: worlds with both " + std::to_string(both) + ", with Britain alone " + std::to_string(one) + "; with others than it says", wrong);
+    }
     {   // The worked cases of section 5.1, without tempers. The world is made to order; the sums are the rules'.
         struct Case { const char* what; int day; const char* question; const char* who; int deed; bool pressed; int want; std::function<void(Rough&)> make; };
         auto put = [&](Rough& w, const std::vector<Data::Begun>& done) { auto x = std::make_shared<Data>(*d); x->done = done; w.states.begin(x, w.view.day, w.seed), w.data = x; };

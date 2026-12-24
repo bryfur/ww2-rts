@@ -353,7 +353,7 @@ sov_cd15	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	15th Cavalr
 sov_cd22	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	22nd Cavalry Division		50.600	116.300	70	1937-07-07	rkka; ours (strength)	medium	22-я кавалерийская дивизия	Khada-Bulak		
 sov_mbz	sov_zab	Soviet Union	brigade	Soviet mechanised brigade, 1936	32nd Mechanised Brigade and others		50.390	116.520	150	1937-07-07	memory; ours	low	32-я механизированная бригада	Borzya		
 sov_sib		Soviet Union	army		Siberian Military District	Ivan Gailit	55.023	82.932			rkka; memory	low	Сибирский военный округ	Novosibirsk	Gailit was shot in 1938	
-sov_sd71	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	71st Rifle Division		55.354	86.104	24	1937-07-07	rkka	high	71-я стрелковая дивизия	Kemerovo	3,100 men	
+sov_sd71b	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	71st Rifle Division		55.354	86.104	24	1937-07-07	rkka	high	71-я стрелковая дивизия	Kemerovo	3,100 men	
 sov_sd73	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	73rd Rifle Division		54.992	73.369	24	1937-07-07	rkka	high	73-я стрелковая дивизия	Omsk	3,100 men	
 sov_sd78	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	78th Rifle Division		53.362	83.728	24	1937-07-07	rkka	high	78-я стрелковая дивизия	Barnaul	3,100 men	
 sov_sd94	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	94th Rifle Division		56.037	92.931	24	1937-07-07	rkka	high	94-я стрелковая дивизия	Krasnoyarsk	3,100 men	

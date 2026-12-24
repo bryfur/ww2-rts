@@ -1,0 +1,154 @@
+nation	series	from	to	per_month	unit	source	confidence	note
+# What Japan and China made in arms, a month, from 1931 to the end of 1941. Form and words as in data/nation/history.tsv: per_month is the mean over the months from..to, both counted. No program reads this yet.
+# ussbs64: the American Survey's Report 64 got its index and its stocks from the Japanese army's own offices after the war; it is the only thing we have for all the years. Numbers of single weapons are totals over many years, shared out by us along that index: they are right in size and guesswork in the single year, and say so.
+# One row of that index cannot be right for its first years: tanks and tracked vehicles stand at 1 until 1937, but 300 tankettes alone were built in 1935 (jawiki), which by weight would be about 7. We use the row from 1938 on only.
+# Not found: rifles and machine guns by year in the ministry's own figures, shells by calibre, what Mukden's arsenal made, China's arsenals after 1938.
+# ---- Japan: the Survey's index of all army ordnance and of its kinds, 1941 = 100. The original does not say whether its years begin in January or in April
+Japan	index.all	1931-01	1931-12	2	index 1941 = 100	ussbs64	high	
+Japan	index.all	1932-01	1932-12	4	index 1941 = 100	ussbs64	high	
+Japan	index.all	1933-01	1933-12	5	index 1941 = 100	ussbs64	high	
+Japan	index.all	1934-01	1934-12	7	index 1941 = 100	ussbs64	high	
+Japan	index.all	1935-01	1935-12	8	index 1941 = 100	ussbs64	high	
+Japan	index.all	1936-01	1936-12	9	index 1941 = 100	ussbs64	high	
+Japan	index.all	1937-01	1937-12	19	index 1941 = 100	ussbs64	high	
+Japan	index.all	1938-01	1938-12	51	index 1941 = 100	ussbs64	high	
+Japan	index.all	1939-01	1939-12	70	index 1941 = 100	ussbs64	high	
+Japan	index.all	1940-01	1940-12	97	index 1941 = 100	ussbs64	high	
+Japan	index.all	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	all army ordnance
+Japan	index.small	1935-01	1935-12	5	index 1941 = 100	ussbs64	high	
+Japan	index.small	1936-01	1936-12	6	index 1941 = 100	ussbs64	high	
+Japan	index.small	1937-01	1937-12	10	index 1941 = 100	ussbs64	high	
+Japan	index.small	1938-01	1938-12	30	index 1941 = 100	ussbs64	high	
+Japan	index.small	1939-01	1939-12	48	index 1941 = 100	ussbs64	high	
+Japan	index.small	1940-01	1940-12	73	index 1941 = 100	ussbs64	high	
+Japan	index.small	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	small arms
+Japan	index.guns	1935-01	1935-12	12	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1936-01	1936-12	22	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1937-01	1937-12	24	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1938-01	1938-12	25	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1939-01	1939-12	43	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1940-01	1940-12	72	index 1941 = 100	ussbs64	high	
+Japan	index.guns	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	artillery
+Japan	index.shell	1935-01	1935-12	12	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1936-01	1936-12	11	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1937-01	1937-12	27	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1938-01	1938-12	97	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1939-01	1939-12	126	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1940-01	1940-12	152	index 1941 = 100	ussbs64	high	
+Japan	index.shell	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	ammunition of the ground forces
+Japan	index.bomb	1935-01	1935-12	9	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1936-01	1936-12	7	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1937-01	1937-12	34	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1938-01	1938-12	101	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1939-01	1939-12	48	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1940-01	1940-12	65	index 1941 = 100	ussbs64	high	
+Japan	index.bomb	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	ammunition of the air forces
+Japan	index.tracks	1935-01	1935-12	1	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1936-01	1936-12	1	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1937-01	1937-12	1	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1938-01	1938-12	8	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1939-01	1939-12	21	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1940-01	1940-12	49	index 1941 = 100	ussbs64	high	
+Japan	index.tracks	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	tanks and tracked vehicles
+Japan	index.motor	1935-01	1935-12	11	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1936-01	1936-12	15	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1937-01	1937-12	20	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1938-01	1938-12	28	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1939-01	1939-12	67	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1940-01	1940-12	104	index 1941 = 100	ussbs64	high	
+Japan	index.motor	1941-01	1941-12	100	index 1941 = 100	ussbs64	high	motor vehicles
+# ---- Japan: pieces a month
+Japan	rifle.type38_kokura	1937-01	1937-12	1582	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_kokura	1938-01	1938-12	4746	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_kokura	1939-01	1939-12	7594	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_kokura	1940-01	1940-12	11549	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_kokura	1941-01	1941-12	15821	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	495,500 at Kokura from 1937 to 1941
+Japan	rifle.type38_nagoya	1936-01	1936-12	390	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_nagoya	1937-01	1937-12	649	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_nagoya	1938-01	1938-12	1948	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_nagoya	1939-01	1939-12	3117	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_nagoya	1940-01	1940-12	4741	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	
+Japan	rifle.type38_nagoya	1941-01	1941-12	6494	pieces	enwiki: Type 38 rifle; ours (shared over the years by ussbs64's index)	medium	312,500 at Nagoya from 1932 to 1942. Mukden's are missing
+Japan	rifle.type99	1941-01	1941-12	29847	pieces	jawiki: 九九式短小銃; ours (shared over the years by ussbs64's index)	low	2.5 million from 1941 to 1945; enwiki has 3.5 million from 1939 on
+Japan	mg.light_type96	1938-01	1938-12	189	pieces	jawiki: 九六式軽機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.light_type96	1939-01	1939-12	303	pieces	jawiki: 九六式軽機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.light_type96	1940-01	1940-12	460	pieces	jawiki: 九六式軽機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.light_type96	1941-01	1941-12	630	pieces	jawiki: 九六式軽機関銃; ours (shared over the years by ussbs64's index)	low	About 41,000 from 1938 to 1943. The Type 11 before it, 29,000 by enwiki, is missing
+Japan	mg.heavy_type92	1936-01	1936-12	26	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.heavy_type92	1937-01	1937-12	43	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.heavy_type92	1938-01	1938-12	129	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.heavy_type92	1939-01	1939-12	206	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.heavy_type92	1940-01	1940-12	314	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	
+Japan	mg.heavy_type92	1941-01	1941-12	430	pieces	jawiki: 九二式重機関銃; ours (shared over the years by ussbs64's index)	low	About 45,000 in all; 157 in the first year
+Japan	gun.at_type94	1936-01	1936-12	22	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.at_type94	1937-01	1937-12	24	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.at_type94	1938-01	1938-12	25	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.at_type94	1939-01	1939-12	43	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.at_type94	1940-01	1940-12	71	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.at_type94	1941-01	1941-12	99	pieces	jawiki: 九四式三十七粍砲; ours (shared over the years by ussbs64's index)	low	About 3,400 in all
+Japan	gun.battalion_type92	1936-01	1936-12	6.5	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.battalion_type92	1937-01	1937-12	7.1	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.battalion_type92	1938-01	1938-12	7.4	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.battalion_type92	1939-01	1939-12	12.7	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.battalion_type92	1940-01	1940-12	21	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.battalion_type92	1941-01	1941-12	30	pieces	jawiki: 九二式歩兵砲; ours (shared over the years by ussbs64's index)	low	About 3,000 in all, the page's own estimate
+Japan	gun.howitzer105_type91	1936-01	1936-12	2.4	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer105_type91	1937-01	1937-12	2.6	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer105_type91	1938-01	1938-12	2.7	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer105_type91	1939-01	1939-12	4.6	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer105_type91	1940-01	1940-12	7.8	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer105_type91	1941-01	1941-12	10.8	pieces	jawiki: 九一式十糎榴弾砲; ours (shared over the years by ussbs64's index)	low	1,100 in all, and 100 for motor traction
+Japan	gun.howitzer150_type96	1937-01	1937-12	1	pieces	jawiki: 九六式十五糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer150_type96	1938-01	1938-12	1	pieces	jawiki: 九六式十五糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer150_type96	1939-01	1939-12	1.7	pieces	jawiki: 九六式十五糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer150_type96	1940-01	1940-12	2.9	pieces	jawiki: 九六式十五糎榴弾砲; ours (shared over the years by ussbs64's index)	low	
+Japan	gun.howitzer150_type96	1941-01	1941-12	4	pieces	jawiki: 九六式十五糎榴弾砲; ours (shared over the years by ussbs64's index)	low	378 in all
+Japan	gun.all_field_and_infantry	1936-01	1936-12	41	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	gun.all_field_and_infantry	1937-01	1937-12	45	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	gun.all_field_and_infantry	1938-01	1938-12	47	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	gun.all_field_and_infantry	1939-01	1939-12	81	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	gun.all_field_and_infantry	1940-01	1940-12	135	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	gun.all_field_and_infantry	1941-01	1941-12	188	pieces	ww2weapons	medium	2,250 field and infantry guns in 1941, 2,550 in 1942
+Japan	tankette.type94	1935-01	1935-12	25	pieces	jawiki: 九四式軽装甲車	high	
+Japan	tankette.type94	1936-01	1936-12	20	pieces	jawiki: 九四式軽装甲車	high	
+Japan	tankette.type94	1937-01	1937-12	16.7	pieces	jawiki: 九四式軽装甲車	high	
+Japan	tankette.type94	1938-01	1939-12	4	pieces	jawiki: 九四式軽装甲車	medium	843 in all: what is left between 1937 and 1940
+Japan	tankette.type94	1940-01	1940-12	0.2	pieces	jawiki: 九四式軽装甲車	high	The last two
+Japan	tank.medium	1940-01	1940-12	26	pieces	ww2weapons	medium	315; light tanks and tankettes not counted
+Japan	tank.medium	1941-01	1941-12	50	pieces	ww2weapons	medium	595
+Japan	tank.medium	1939-01	1939-12	10.4	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	tank.medium	1938-01	1938-12	4	pieces	ww2weapons; ours (by ussbs64's index)	low	
+Japan	tank.light_type95	1938-01	1938-12	4.1	pieces	jawiki: 九五式軽戦車; ours (shared over the years by ussbs64's index)	low	
+Japan	tank.light_type95	1939-01	1939-12	10.8	pieces	jawiki: 九五式軽戦車; ours (shared over the years by ussbs64's index)	low	
+Japan	tank.light_type95	1940-01	1940-12	25	pieces	jawiki: 九五式軽戦車; ours (shared over the years by ussbs64's index)	low	
+Japan	tank.light_type95	1941-01	1941-12	52	pieces	jawiki: 九五式軽戦車; ours (shared over the years by ussbs64's index)	low	2,378 from 1936 to September 1943. Not shared out before 1938: see the head of the file
+Japan	aircraft	1939-01	1939-12	372	pieces	ww2weapons	medium	4,467 of all kinds for army and navy
+Japan	aircraft	1940-01	1940-12	397	pieces	ww2weapons	medium	4,768 of all kinds for army and navy
+Japan	aircraft	1941-01	1941-12	424	pieces	ww2weapons	medium	5,088 of all kinds for army and navy. From December 1941 to August 1942 642 a month (ussbs: Summary Report)
+Japan	aircraft	1938-01	1938-12	267	pieces	memory	low	3,201
+Japan	aircraft	1937-01	1937-12	126	pieces	memory	low	1,511
+Japan	aircraft	1936-01	1936-12	98	pieces	memory	low	1,181
+Japan	aircraft.fighter	1941-01	1941-12	90	pieces	ww2weapons	medium	1,080
+Japan	aircraft.bomber	1941-01	1941-12	122	pieces	ww2weapons	medium	1,461
+Japan	aircraft.reconnaissance	1941-01	1941-12	53	pieces	ww2weapons	medium	639
+Japan	aircraft.trainer	1941-01	1941-12	124	pieces	ww2weapons	medium	1,489
+Japan	truck.all	1940-01	1940-12	3171	pieces	ww2weapons	medium	38,056, for the army and for everybody else
+Japan	truck.all	1941-01	1941-12	3866	pieces	ww2weapons	medium	46,389
+Japan	truck.army	1936-01	1936-12	238	pieces	ussbs64 (table 3); ours (by ussbs64's index)	low	
+Japan	truck.army	1937-01	1937-12	317	pieces	ussbs64 (table 3); ours (by ussbs64's index)	low	
+Japan	truck.army	1938-01	1938-12	443	pieces	ussbs64 (table 3); ours (by ussbs64's index)	low	
+Japan	truck.army	1939-01	1939-12	1061	pieces	ussbs64 (table 3); ours (by ussbs64's index)	low	
+Japan	truck.army	1940-01	1940-12	1647	pieces	ussbs64 (table 3); ours (by ussbs64's index)	low	
+Japan	truck.army	1941-01	1941-12	1583	pieces	ussbs64 (table 3)	medium	19,000 for the army in 1941, and 18,000 taken from their owners
+Japan	ammo.ground	1936-01	1936-12	435	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
+Japan	ammo.ground	1937-01	1937-12	1069	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
+Japan	ammo.ground	1938-01	1938-12	3840	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
+Japan	ammo.ground	1939-01	1939-12	4988	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
+Japan	ammo.ground	1940-01	1940-12	6017	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
+Japan	ammo.ground	1941-01	1941-12	3958	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes)	medium	The army reckoned in allotments: what a division shoots away in a battle of four months, some 2,500 tonnes of shell and cartridges. In stock 100 at the beginning of 1941, 118 at its end
+Japan	divisions.equipped	1941-01	1941-12	1.25	sets	ussbs64 (table 3)	high	Weapons for 15 divisions in the year; in stock for 95 at its beginning, 109 at its end
+# ---- China's own arsenals. Of the years after 1937 we have no series: moved up the Yangtze to Chungking in 1938, bombed there every summer
+China	rifle.taiyuan	1926-01	1926-12	1500	pieces	enwiki: Taiyuan Arsenal	medium	With 500 pistols, 300 mortars and three million cartridges a month, by 8,000 men. Yan Xishan's; the Japanese took it in November 1937 and let it go on for them
+China	rifle.hanyang	1930-01	1938-06	1200	pieces	enwiki: Hanyang Arsenal (40 a day, year not given); ours (the months)	low	1.1 million of the Hanyang 88 from 1895 to 1944 (enwiki: Hanyang 88). Moved to Chungking in 1938 as part of the 21st Arsenal
+China	gun.hanyang	1930-01	1938-06	6	pieces	enwiki: Hanyang Arsenal (year not given); ours (the months)	low	Field guns
+China	rifle.chiang_kai_shek	1935-07	1949-12	3400	pieces	enwiki: Chiang Kai-shek rifle; ours (evenly over the time)	low	About 600,000 in all, few of them before 1938

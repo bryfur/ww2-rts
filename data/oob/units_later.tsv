@@ -302,7 +302,7 @@ sov_a9n		Soviet Union	army		9th Army	Yakov Cherevichenko	46.480	30.730		1941-06-
 sov_a13n	sov_bf	Soviet Union	army		13th Army	Pyotr Filatov	53.910	30.340		1941-05-15	dewiki,memory	low
 sov_sd37	sov_bf	Soviet Union	division	Soviet rifle division, 1941	37th Rifle Division	Andrei Chekharin	53.890	25.300	80	1940-05-27	rkka,dewiki	low
 sov_sd42	sov_a4	Soviet Union	division	Soviet rifle division, 1941	42nd Rifle Division	Ivan Lazarenko	52.540	24.990	80	1940-02-01	rkka,dewiki	low
-sov_sd71	sov_a7n	Soviet Union	division	Soviet rifle division, 1941	71st Rifle Division	Vasily Fyodorov	61.800	34.310	80	1940-02-01	rkka,dewiki	low
+sov_sd71	sov_a7n	Soviet Union	division	Soviet rifle division, 1941	71st Rifle Division	Aksel Anttila	61.800	34.310	80	1940-06-10	ruwiki,enwiki,rkka	medium
 sov_sd73	sov_mvo	Soviet Union	division	Soviet rifle division, 1941	73rd Rifle Division	Alexander Akimov	56.260	34.330	25	1940-07-30	rkka,dewiki	high
 sov_sd85	sov_a3	Soviet Union	division	Soviet rifle division, 1941	85th Rifle Division	Alexander Bondovsky	53.690	23.860	80	1940-05-27	rkka,dewiki	low
 sov_sd89	sov_orvo	Soviet Union	division	Soviet rifle division, 1941	89th Rifle Division		51.730	36.190	25	1940-07-30	rkka,dewiki	high

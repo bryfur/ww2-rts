@@ -359,7 +359,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             return sum;
         };
         const auto lane = c.laneTo(c.player, n);
-        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred are lost on the way." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
+        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred do not arrive." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
         auto send = [&](Help::Goods g, Help::Price p_, const char* title, const char* price) {
             Deed x;
             std::string no_;
@@ -411,7 +411,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     for (auto& k : all) for (const char* what : {"send:", "more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
     for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
         const auto& a = d.acts[size_t(r)];
-        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;
+        bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && std::find(a.about.begin(), a.about.end(), int(p)) != a.about.end();
         if (a.what == states::Row::Claim) for (int q : a.about) about |= d.questions[size_t(q)].target == p;
         for (auto& e : a.effects) about |= (e.kind == states::Effect::Word || e.kind == states::Effect::Press) && e.a == p;
         if (about) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }

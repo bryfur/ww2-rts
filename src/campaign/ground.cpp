@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -328,7 +329,9 @@ bool writeSquares(const map::World& world, const Ground& g) {
     const std::string path = world.folder + map::charts[world.chart].name + ".squares";
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();
-    return f && !std::rename((path + ".new").c_str(), path.c_str());
+    std::error_code e;
+    if (f) std::filesystem::rename(path + ".new", path, e);         // over the older one, on every system
+    return f && !e;
 }
 
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh, bool north) {

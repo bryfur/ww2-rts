@@ -3,6 +3,7 @@
 #include "campaign.hpp"
 #include "calendar.hpp"
 #include "kin.hpp"
+#include "map/self.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -107,7 +108,7 @@ Files findFiles(const std::string& program) {
     std::error_code e;
     std::vector<fs::path> roots;
     if (const char* d = std::getenv("WW2_GAME")) roots.push_back(d);
-    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), fs::read_symlink("/proc/self/exe", e).parent_path()})
+    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), map::self().parent_path()})
         for (int i = 0; i < 4 && !p.empty(); ++i, p = p.parent_path()) roots.push_back(p);
     for (auto& r : roots)
         if (fs::exists(r / "data/campaign/plans.tsv", e)) {

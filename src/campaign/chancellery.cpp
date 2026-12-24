@@ -38,7 +38,7 @@ struct Desk {
         const int target = d.questions[size_t(question)].target;
         for (int p = 0; p < int(d.powers.size()); ++p) if (p != me && c.cabinets.nation[size_t(p)] && !v.side[p].beaten) {
             States::Report r = now ? s.report(p, question) : s.forecast(p, question);
-            if (d.far(p) && r.stand < 4 && !(target >= 0 && d.far(target))) continue;      // a protest from across an ocean is no news here, and takes no neighbour's place
+            if (d.far(p) && (r.stand < 4 || r.does.find("protest") != std::string::npos) && !(target >= 0 && d.far(target))) continue;      // a protest from across an ocean is no news here, and takes no neighbour's place
             if (r.stand == 1 && p != target) words.push_back(the(p));
             if (r.stand < 2 && p != target) continue;
             l.push_back({r.stand * 1000 + (p == target ? 500 : 0) + d.powers[size_t(p)].weight, p, std::move(r)});

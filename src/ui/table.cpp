@@ -461,7 +461,7 @@ void Ui::seatLand(Paint& p, app::Game& g, Rect map) {
     const int land = seat_.land >= 0 ? seat_.land : seat_.over;
     const peace::Piece* k = land >= 0 ? t.piece(land) : nullptr;
     if (!k || t.view.armistice) return;
-    const bool open = seat_.land >= 0, can = open && t.round < peace::Table::kRounds;
+    const bool open = seat_.land >= 0, can = open && t.round < peace::Table::kRounds && t.party(k->owner);       // what is a third's nobody signs away here
     const peace::Land& q = c.affairs.data->lands[size_t(land)];
     // To whom: whose it is, whose it was, whoever wants it, whoever has people there, and us.
     std::vector<int> to{k->owner};

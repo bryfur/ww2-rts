@@ -126,7 +126,7 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 
 **Never in a letter:** prisons, shootings, the labour of prisoners, refugees, the submarines in the bays. The record tells them.
 
-## 7. Who writes to Paris, London, Rome and Moscow
+## 7. Who writes to Paris, London, Rome, Moscow and Berlin
 
 **Paris.** `data/countries/FR/letters.txt`, 55 letters from January 1936 to August 1939. Fifty-one of them have a place on the map; nine answers dig, four move or raise divisions.
 Whoever never answers met something to sign at least every 35 days in three worlds, about fifty papers in all with questions, acts and crises (section 2b: 17 to 22 before, with 186 to 256 days of silence). Of the months of all 46 worlds, those of players who answer everything and wars that went otherwise among them, one in twelve is empty.
@@ -147,3 +147,9 @@ Six letters push on or hold back a laboratory: radar along the coast, fighters l
 **Moscow.** `data/countries/SU/letters.txt`, 33 letters. Every neighbour asks what would come through the door if one opened it: Prague's empty airfields, Romania that does not look higher than three thousand metres, Kaunas in its forty-eight hours, Helsinki, Åland, Warsaw after Munich.
 In both the bounds weigh most. Rome: gas and killings in Ethiopia, Libya's camps, the race laws, exile and murder of opponents are in the record alone; the speech of Trieste of September 1938, which announced the race laws, is named nowhere in a letter. Moscow: terror, camps, deportation, hunger and the labour of prisoners are in the record alone.
 Where somebody writes whose predecessor was arrested or shot, the letter says so in one plain sentence, asks nothing about it and makes no joke beside it. No answer builds anything with prisoners.
+
+**Berlin.** `data/countries/DE/letters.txt`, 28 letters, for whoever leads the armed forces and the war economy of a state that prepares a war of conquest. Engineers who have found something (rubber, an echo, an engine without a propeller), foreigners who want to know what is coming (Beneš, Schuschnigg, Halifax, Chamberlain, Roosevelt's thirty-one countries), and officers who say what is missing (Dorpmüller's engines, Canaris's folder, General Thomas).
+No letter says that a cause is good and none is a success story; what the state did to people, what was taken in Vienna and Prague, and what became later of a thing that is only being invented here (Buna and Monowitz) stand in the record. Answers that make a war less likely are offered where somebody of the time offered them, and cost resolve.
+While a demand of one's own comes to a head, in its last month, only those write who write about it (`open:` in their `need`): Chamberlain wants to fly, Rome sends its list, a Swedish engineer goes to and fro.
+
+**One voice.** The first drafts said "one" where English says "people", "they" or nothing. It has been turned out of all five files; new letters should not bring it back.

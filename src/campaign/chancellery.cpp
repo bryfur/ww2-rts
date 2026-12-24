@@ -271,13 +271,15 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
-            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Leaning towards " : "Moscow towards ") + low(o.text.substr(0, o.text.find(", which"))) + " " + points(e.value); break; }
+            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }
             case E::Landmark: { const auto [what, where] = landmark(e.key); s.text = upper(what) + " at " + where + later; break; }
             case E::Study: s.text = programme(e.key) + (e.value > 0 ? ", " + std::to_string(e.value / 10) + " % sooner" : ", " + std::to_string(-e.value / 10) + " % later") + later; break;
             case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; s.text = "Works around " + e.key.substr(at) + later; break; }
             case E::Raise: s.text = "+1 division at " + founds(e.key).first + later; break;
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value) + later; break;
-            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name; break;
+            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name;
+                if (e.a != me) for (auto& o : effects) if (o.kind == E::Alarm && o.a == e.a && o.value > 0) s.good = e.value < 0;         // it arms because it no longer trusts us
+                break;
             case E::Send: s.country = d.powers[size_t(e.a)].name, s.text = std::to_string(e.value) + " more divisions for it"; break;
             case E::War: s.country = name(e.a), s.text = "at war with us", s.good = false; break;
             case E::Done: if (const auto& row = d.acts[size_t(e.a)]; row.what == states::Row::Join) s.country = name(row.about[0]), s.text = "at war with us, and whoever stands by it", s.good = false; break;

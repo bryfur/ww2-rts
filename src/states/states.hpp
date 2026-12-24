@@ -207,6 +207,7 @@ struct Data {
     static constexpr int kOn = 64, kLater = kOn + kPowers;
     size_t first = 0, table = 0;                                // powers and questions of data/states
     bool world = false;                                         // read data/world/states as well: set before read()
+    std::vector<std::string> unread;                            // if not: the powers and questions of data/world that are missing here. A letter that names them is no mistake
     size_t beyond = 0;                                          // the powers from `first` to before this one lie beyond the chart
     bool far(int power) const { return size_t(power) >= first && size_t(power) < beyond; }
     std::vector<size_t> asked;                                  // all but the open attacks, in order

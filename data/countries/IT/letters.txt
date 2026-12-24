@@ -42,7 +42,7 @@ sign plane
 need from:1936-04-10, !held:prague
 weight 52
 text The Navy has asked for an aircraft carrier. The Duce has answered that Italy is one. The Air Ministry has looked for a place where that is true, and has found a black island half way to Tunis, on which grow capers and raisins.
-text One could blast a hangar into the mountain for eighty aircraft. Everybody who sails from Gibraltar to Suez would have to pass under it.
+text A hangar for eighty aircraft could be blasted into the mountain. Everybody who sails from Gibraltar to Suez would have to pass under it.
 source memory: the fortification of Pantelleria from 1936 on and its hangar in the rock; the saying about the carrier
 answer Blast it
 costs Whoever owned a vine there is paid for it, by the vine. London buys a chart.
@@ -75,7 +75,7 @@ gives troops 2 11.45 46.90 Vipiteno;word AT 18 DE;alarm AT -9;firm AT 8;alarm DE
 told Two Italian divisions get their garrison below the Brenner
 answer Advise him to sign
 stands
-costs He signs. He thanks us, as one thanks a doctor.
+costs He signs. He thanks us, as people thank a doctor.
 gives alarm AT 4;alarm DE -3;alarm FR 2
 told Rome advises Vienna to come to terms with Berlin
 answer Send him guns, and no divisions
@@ -116,11 +116,11 @@ place 7.63 45.04 Turin
 sign factory
 need from:1936-06-15, !held:prague
 weight 47
-text Fiat has made a car that one can park between two chestnuts. It has two seats, uses six litres and costs as much as a clerk earns in a year and a half. People call it the Topolino, after a mouse in the cinema.
+text Fiat has made a car that parks between two chestnuts. It has two seats, uses six litres and costs as much as a clerk earns in a year and a half. People call it the Topolino, after a mouse in the cinema.
 text The Senator would like to make a hundred a day. The army asks how many of those are lorries.
 source memory: the Fiat 500 of June 1936 and its price of 8,900 lire. The chestnuts are ours
 answer Lorries first, and then mice
-costs In Turin there are waiting lists. On Sundays one sees whole families in a lorry of the 1st Artillery.
+costs In Turin there are waiting lists. On Sundays whole families can be seen in a lorry of the 1st Artillery.
 gives dial route.trucks_out 55% for 6;will -1
 told Fiat builds lorries before cars
 answer A hundred mice a day
@@ -142,7 +142,7 @@ sign bread
 need from:1936-09-05, !beaten:HU, !held:prague
 weight 47
 text Our harvest is the worst in ten years. Hungary's is good, and by the protocols of 1934 we buy from it at a price at which it can live. The Minister brings the bill of lading, and with it a map on which Hungary has the size it had in 1914.
-text He only wants us to know that map. He unfolds it over the bill, so that one has to look at it first.
+text He only wants us to know that map. He unfolds it over the bill, so that we have to look at it first.
 source memory: the Rome Protocols and the poor harvest of 1936. The map over the bill is ours
 answer Three hundred thousand tonnes, and look at the map
 costs He folds it up very slowly. In Belgrade and Prague they hear that we have looked.
@@ -195,7 +195,7 @@ text In Genoa and Trieste two battleships are being built, the finest there are,
 text For that one needs aircraft, and those belong to the Air Force. It would lend some on request, in writing, two hours before.
 source memory: the Littorio class laid down in 1934 and 1938, and the quarrel between Navy and Air Force. The two hours are ours
 answer Escorts and submarines instead of the third and fourth
-costs One cannot christen a submarine with as much music.
+costs Nobody christens a submarine with as much music.
 gives dial mix.sommergibile 145% for 6;gold 20;alarm GB 3;will -1
 told Italy builds submarines instead of two battleships
 answer Four. A great power has battleships
@@ -218,7 +218,7 @@ sign crowd
 need ethiopia, from:1936-12-20, !held:austria, !beaten:FR
 weight 49
 text Paris would like to send us an Ambassador again. It cannot write his letter. If it is addressed to the King of Italy, we do not open it. If it is addressed to the Emperor of Ethiopia, the Chamber falls about somebody's ears.
-text The Chargé d'Affaires has been playing tennis for some months. He asks whether one could not simply write "Rome".
+text The Chargé d'Affaires has been playing tennis for some months. He asks whether "Rome" would not do.
 source memory: Paris had no Ambassador in Rome from October 1936 to November 1938, over the title
 answer Open it, whatever is on it
 costs He arrives in time for the asparagus. Count Ciano finds him quite agreeable, and says so in Berlin, to see what happens.
@@ -230,7 +230,7 @@ costs The Chargé d'Affaires improves his backhand.
 gives alarm FR 1;will 1
 told Paris has no Ambassador in Rome
 answer Then ours comes home as well
-costs In Paris one can rent a very fine palace in the Rue de Varenne.
+costs In Paris a very fine palace is to let in the Rue de Varenne.
 gives alarm FR 5;alarm DE -3;will 1
 told Italy recalls its Ambassador from Paris
 
@@ -254,7 +254,7 @@ stands
 costs He whistles as he goes down the stairs. It is a tune from an operetta about a deceived husband.
 gives alarm YU -3;alarm FR 2
 told Italy and Yugoslavia agree not to attack each other
-answer One may still need them
+answer We may still need them
 costs That is what he thought. On the Isonzo his pioneers begin to pour concrete.
 gives alarm YU 8;pace YU 14 for 6;alarm GB 2;alarm HU -3
 told Italy keeps its Croats
@@ -280,7 +280,7 @@ costs Bakers are fined. A loaf that can be bent is laid before the court.
 gives will -1;gold 4
 told Italy bakes maize into its bread
 answer Bread as it is, and more threshing
-costs The newsreel shows it. In Bari one goes to the cinema late, after the newsreel.
+costs The newsreel shows it. In Bari people come late to the cinema, after the newsreel.
 gives gold 14;will -4
 told Italy eats yellow bread
 
@@ -317,11 +317,11 @@ place 23.96 32.08 Tobruk
 sign bunker
 need from:1937-05-20, !held:prague
 weight 56
-text The coast road is finished: eighteen hundred kilometres from Tunisia to Egypt, with an arch in the middle that one can see for an hour before one is there. Marshal Balbo has driven along it himself, at a hundred and twenty.
+text The coast road is finished: eighteen hundred kilometres from Tunisia to Egypt, with an arch in the middle that can be seen for an hour before it is reached. Marshal Balbo has driven along it himself, at a hundred and twenty.
 text At its end, he writes, stands a harbour that is the best between Tripoli and Alexandria, and has a wall that keeps out goats. If we ever go to war with those who are at the other end of the road, they too can drive at a hundred and twenty.
 source memory: the Via Balbia, opened by Mussolini in March 1937, and the works of Tobruk. What its building and the settlers' farms meant for the people of the country is told in the record. The goats are ours
 answer A ring of concrete round Tobruk
-costs A hundred and thirty posts, each sunk to the edge into the rock. One only sees them when one falls into one.
+costs A hundred and thirty posts, each sunk to the edge into the rock. Nobody sees them before he has fallen into one.
 gives dig 700 23.96 32.03 26 Tobruk in 270d;dial floor.guns 86% for 4;alarm GB 6
 told Italy fortifies Tobruk
 answer Tanks and lorries for him
@@ -342,15 +342,15 @@ place 12.36 41.90 Guidonia
 sign plane
 need from:1937-06-25, !held:prague
 weight 51
-text At Guidonia stands the best wind tunnel in Europe. The aircraft that is tried in it has set thirty-three records. In the squadrons they fly biplanes, open ones, since one can hear the enemy better, the pilots say, and feel the wind.
-text General Valle can show three thousand aircraft at the May parade. If one looks closely, one sees some of them twice.
+text At Guidonia stands the best wind tunnel in Europe. The aircraft that is tried in it has set thirty-three records. In the squadrons they fly biplanes, open ones, since you can hear the enemy better, the pilots say, and feel the wind.
+text General Valle can show three thousand aircraft at the May parade. Whoever looks closely sees some of them twice.
 source memory: Guidonia, the records of 1933 to 1939, the liking for open biplanes. That some were counted twice came out in 1939
 answer Fewer kinds, and closed ones with one wing
 costs Eleven makers have eleven cousins in the Ministry. It is a warm summer for all of them.
 gives dial mix.c200 150% for 8 in 5;study fighter2 200;dial floor.planes 86% for 4;will -1
 told Italy's Air Force is to fly fewer kinds of aircraft
 answer Thirty-four records are better than thirty-three
-costs The pilot breathes from a bottle and lands with frozen eyebrows. In the squadrons one celebrates with them.
+costs The pilot breathes from a bottle and lands with frozen eyebrows. The squadrons celebrate with them.
 gives gold -8;will 3;alarm FR 2;alarm GB 2;dial spares 85% for 4
 told An Italian pilot sets a record
 answer As it is. The parade was very fine
@@ -367,7 +367,7 @@ place 26.85 37.13 Leros
 sign anchor
 need from:1937-08-05, !held:prague, !beaten:TR
 weight 46
-text The Governor in Rhodes has restored a castle of the Knights, laid out a deer park, and written to Rome about Leros. That island has a bay that can hold a fleet, and hills on all sides on which one could put guns. He has already had a street built there, with a cinema.
+text The Governor in Rhodes has restored a castle of the Knights, laid out a deer park, and written to Rome about Leros. That island has a bay that can hold a fleet, and hills on all sides on which guns could stand. He has already had a street built there, with a cinema.
 text From there it is thirty kilometres to Turkey. Ankara asks what the cinema is for.
 source memory: the Italian base at Lakki on Leros, and its new town. What the Governor did to Greek schools and churches is no part of this letter. Ankara's question is ours
 answer Twenty batteries on the hills
@@ -393,7 +393,7 @@ sign crowd
 need from:1937-08-20, !beaten:GB, !war:GB
 weight 50
 text In the British Embassy at Porta Pia works a servant who is thought to be stupid. He has taken an impression of a key. On Friday nights he lends us what lies in the safe, and has it back in its place by the time the kettle is on.
-text The Colonel asks how much one may take. If one only reads, it can go on for years. If one copies the code book page by page, it takes an hour longer each time.
+text The Colonel asks how much we may take. If we only read, it can go on for years. If we copy the code book page by page, it takes an hour longer each time.
 source memory: the leak in the British Embassy in Rome from 1935 on, and the Italian service's hold on foreign codes
 answer Page by page
 costs He burns a finger on the lamp. In spring we know what London writes to Cairo an hour after Cairo.
@@ -418,7 +418,7 @@ sign train
 need from:1937-09-15, !held:prague
 weight 49
 text An electric train has done two hundred and three kilometres an hour between Rome and Naples. It is the fastest in the world, and the Director would like to be asked about that. He was asked instead what our engines burn: four million tonnes of coal a year, and every tonne of it comes from abroad.
-text In the Alps there is water. With a wire over every main line one would need half of that coal. The wire is copper, and the copper too comes from abroad.
+text In the Alps there is water. With a wire over every main line the railways would need half of that coal. The wire is copper, and the copper too comes from abroad.
 source memory: the ETR 200, 6 December 1937, and the electrification of the main lines. The question is ours
 answer Wire over everything, down to Reggio
 costs From Naples southwards people touch the poles, for luck. The Navy asks where its copper is.
@@ -426,7 +426,7 @@ gives gold -36;goods copper -9;goods coal 500 in 300d;goods coal 600 in 480d;dia
 told Italy puts its railways under electric wire
 answer As far as Naples, as planned
 stands
-costs South of it one can go on opening the window and getting soot in one's eye.
+costs South of it passengers can go on opening the window and getting soot in their eyes.
 gives gold -8;goods coal 220 in 360d
 told Italy's railways run by wire as far as Naples
 answer Coal for two years, on the quay
@@ -480,7 +480,7 @@ costs The marble arrives. The steel has been held up somewhere, near La Spezia.
 gives gold -16;landmark factory 12.47 41.83 E 42 in 510d
 told Italy prepares a World Exhibition for 1942
 answer The steel goes to the army
-costs A wooden model is kept. It looks quite large, if one kneels.
+costs A wooden model is kept. It looks quite large to somebody on his knees.
 gives dial floor.guns 108% for 4;will -2;alarm GB 2;alarm FR 1
 told There is no World Exhibition in Rome
 
@@ -492,7 +492,7 @@ place 9.83 44.10 La Spezia
 sign anchor
 need from:1938-01-08, !held:prague
 weight 47
-text Two engineers have sawn a torpedo open, put two saddles on it and gone to sea astride. It makes three knots, under water, with the riders' heads out at night like corks. One sets the front end down under a battleship and rides home on the rest.
+text Two engineers have sawn a torpedo open, put two saddles on it and gone to sea astride. It makes three knots, under water, with the riders' heads out at night like corks. The riders set the front end down under a battleship and go home on the rest.
 text They have shown it to an Admiral. He laughed until he saw where they had come up.
 source memory: Teseo Tesei and Elios Toschi, 1935 and 1936, and the "maiale". The Admiral's laughter is ours
 answer Fifty of them, and nobody is to know
@@ -570,7 +570,7 @@ sign anchor
 need held:austria, from:1938-03-25, season:3-5, !beaten:DE
 weight 66
 days 9
-text Hitler comes for six days, with five hundred people, all of whom wear uniform. The houses along the railway are being painted, on the side that one sees. In the bay of Naples a hundred submarines are to dive at the same moment and come up again at the same moment.
+text Hitler comes for six days, with five hundred people, all of whom wear uniform. The houses along the railway are being painted, on the side that he will see. In the bay of Naples a hundred submarines are to dive at the same moment and come up again at the same moment.
 text The Pope is going into the country. He has had the lights put out in his museums. The Chief of Protocol asks what we want to sign, for something is always signed.
 source memory: the visit of 3 to 9 May 1938, the review at Naples, Pius XI at Castel Gandolfo; no treaty was signed
 answer Show him everything, and sign nothing
@@ -599,7 +599,7 @@ text Three quarters of what went over the quays of Trieste came from Vienna or w
 text The dockers sit on the bollards and look at the Lloyd steamers, which are washed every day. The harbour office asks to whom it should write.
 source memory: the fall of Trieste's transit trade after March 1938. The eleven marks are ours
 answer Berlin gets a quay of its own, and pays in coal
-costs German is spoken on Mole Five. The coal is good. One gets used to asking there whether a crane is free.
+costs German is spoken on Mole Five. The coal is good. People get used to asking there whether a crane is free.
 gives goods coal 500 in 120d;alarm DE -5;alarm YU 4;alarm GB 2;will -2
 told Germany gets a quay in the harbour of Trieste
 answer Cheaper rates to Budapest and Belgrade
@@ -683,8 +683,8 @@ stands
 costs They win, and nobody claps. Signor Pozzo says later that it had been warm.
 gives will 2;alarm FR 3
 told Italy wins in Paris, in black shirts
-answer Come home. One does not play before traitors
-costs Brazil becomes world champion. In every bar between Aosta and Agrigento one knows who is to blame, and says it softly.
+answer Come home. We do not play before traitors
+costs Brazil becomes world champion. In every bar between Aosta and Agrigento they know who is to blame, and say it softly.
 gives will -5;alarm FR 2;alarm DE -1
 told Italy's football team comes home from France
 
@@ -747,11 +747,11 @@ place 9.19 45.47 Milan
 sign factory
 need from:1938-11-10, !held:polandeast
 weight 48
-text Signor Starace has looked over his neighbour's garden fence and had an idea. If one added up all the railings, gates, balconies and copper pots of Italy, one would have three battleships. He has already had the fence of the Villa Borghese weighed.
+text Signor Starace has looked over his neighbour's garden fence and had an idea. All the railings, gates, balconies and copper pots of Italy, added up, would make three battleships. He has already had the fence of the Villa Borghese weighed.
 text The grandmothers of Italy, he believes, will bring their pots singing. A commissar in Naples reports that they are burying them.
 source memory: the collections of iron and copper, 1939 and 1940. The fence of the Villa Borghese stands to this day
 answer All railings, and every second pot
-costs The parks are open at night. One cooks polenta in aluminium, and talks about it.
+costs The parks are open at night. Polenta is cooked in aluminium, and talked about.
 gives goods steel 60 in 90d;goods copper 9 in 90d;will -4
 told Italy collects its railings and copper pots
 answer Whoever wishes to
@@ -772,7 +772,7 @@ place 43.15 11.59 Djibouti
 sign anchor
 need tried:sudetenland|from:1938-12-05, !beaten:FR, !war:FR, !open:danzig
 weight 60
-text Monsieur Baudouin is not here. He is only in Rome on account of a salt works. If one sat down with him all the same, he might say what Paris would give, if nobody had shouted for it first: a free harbour at Djibouti, the railway behind it, seats on the Suez Canal.
+text Monsieur Baudouin is not here. He is only in Rome on account of a salt works. If somebody sat down with him all the same, he might say what Paris would give, if nobody had shouted for it first: a free harbour at Djibouti, the railway behind it, seats on the Suez Canal.
 text He may not say Tunis. If he is quoted, he will not have said the rest either.
 source memory: Paul Baudouin's mission to Ciano, 2 February 1939
 answer Take it, and tell nobody
@@ -808,7 +808,7 @@ gives will 4;dial floor.planes 90% for 3;goods avgas -2
 told Italy pays for coffee with aircraft
 answer There is chicory, and barley, and fig
 stands
-costs The recipe is printed in every newspaper. One is asked to say that one likes it.
+costs The recipe is printed in every newspaper. People are asked to say that they like it.
 gives gold 6;will -2
 told Italy drinks barley coffee
 answer Tell them how things stand
@@ -849,7 +849,7 @@ place 9.62 45.30 Podenzano
 sign factory
 need from:1939-04-15, !held:polandeast
 weight 46
-text South of Piacenza the company drilled for oil and found gas. It hisses. A farmer has lit it, to see. One can drive buses with it, from bottles on the roof, and bake bricks. The company has two drills, both from Texas, and one of them is stuck.
+text South of Piacenza the company drilled for oil and found gas. It hisses. A farmer has lit it, to see. Buses can run on it, from bottles on the roof, and bricks can be baked. The company has two drills, both from Texas, and one of them is stuck.
 text For what one tanker of petrol costs, writes the engineer, he could drill for two years. He adds a drawing of the plain of the Po, with what might lie beneath it. He has coloured it in.
 source memory: the gas field of Podenzano, 1939, and buses running on methane. The drawing is ours
 answer Ten drills, wherever he has coloured
@@ -862,7 +862,7 @@ costs They run very well. At the stops people hold their noses, out of politenes
 gives goods petrol 6 in 180d;landmark factory 9.62 45.30 Podenzano in 240d
 told Buses in Piacenza run on gas
 answer Albania has oil. Drill there
-costs It is thick and full of sulphur, and one needs a ship for it. But it is ours, one can say so.
+costs It is thick and full of sulphur, and needs a ship. But it is ours, and may be called so.
 gives gold -10;goods fueloil 50 in 180d;alarm AL 3;alarm YU 1
 told Italy drills for oil in Albania
 

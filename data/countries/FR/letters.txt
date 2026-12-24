@@ -221,7 +221,7 @@ sign bunker
 need frenchprogramme, !held:prague
 weight 62
 text The Line ends where Belgium begins. Out of the new credits there is concrete for one more stretch, and General Gamelin has sent two maps.
-text At Montmédy it would close the valley by which one can walk round the end of the Line. At Maubeuge the forts of 1914 still stand on the road from Brussels to Paris. They fell in twelve days then, but their cellars are good.
+text At Montmédy it would close the valley that leads round the end of the Line. At Maubeuge the forts of 1914 still stand on the road from Brussels to Paris. They fell in twelve days then, but their cellars are good.
 recall said:fr_colonel-1 = In the margin, in another hand: the division at Mourmelon could be anywhere in two days, and concrete could not.
 recall held:austria = He asks for an answer this month. Since Vienna he counts in months.
 source SENAT_SECRET; WP_MAGINOT; Maubeuge held from 27 August to 7 September 1914 (memory). That only one of the two can be paid for is ours
@@ -249,7 +249,7 @@ need neutrality, !beaten:BE, !war:BE, !held:prague
 weight 64
 text The King has told his ministers that Belgium's policy will be Belgian, and nothing else. The Ambassador brings the speech, and a list of what ends with it: talks between the staffs, maps with both armies on them, and visits in uniform.
 text He has a request. We should not build along his frontier. It would look as if we had written Belgium off, and Berlin would see it first.
-recall said:fr_maubeuge-1 = He has heard the concrete mixers at Maubeuge, he says. In Mons one can hear them with the window open.
+recall said:fr_maubeuge-1 = He has heard the concrete mixers at Maubeuge, he says. In Mons they can be heard with the window open.
 source WP_LEOPOLD: the speech of 14 October 1936; SENAT_SECRET on the quarrel over works in the north. His request is ours
 answer Dig from Montmédy to the sea all the same
 costs It is a ditch with wire before it, and in places a wall. Brussels looks at it from the other side.
@@ -559,7 +559,7 @@ costs It takes longer, and it can tell one from twenty. The sailors are sorry: t
 gives gold -14;study chain 300;landmark mast 0.07 49.51 Le Havre in 210d;dial floor.guns 94% for 4
 told France pays for a device that sees ships and aircraft in the dark
 answer The one that hums, along the whole frontier
-costs One hears that somebody is coming. Who, how many and how high is left to conversation.
+costs It tells that somebody is coming. Who, how many and how high is left to conversation.
 gives gold -6;study chain 80;landmark mast 6.18 49.12 Metz in 150d;landmark mast 2.20 48.80 Meudon in 150d
 told France puts up aerials that hum when an aircraft passes
 answer Let both of them go on trying
@@ -610,7 +610,7 @@ gives dig 640 10.30 33.63 36 Mareth in 240d;dial floor.guns 91% for 4;alarm IT 5
 told France builds a line at Mareth, facing Libya
 answer A few posts, and a battalion that knows them
 stands
-costs They look well on the map, and at night one can hear jackals in them.
+costs They look well on the map, and at night there are jackals in them.
 gives dig 260 10.30 33.63 22 Mareth in 150d;alarm IT 1
 told France builds some posts at Mareth
 answer The desert is wall enough
@@ -682,7 +682,7 @@ text The mast at Brumath near Strasbourg sends news in German every evening. It 
 text He proposes that each country should be spared the other's voice. Stuttgart would stop its broadcasts in French, about which nobody here had complained yet.
 source memory: the transmitter of Strasbourg at Brumath, 1930, and its news in German; French broadcasts from Stuttgart. The proposal is ours, after what Berlin agreed with others over the press
 answer More hours, and a stronger current
-costs The news is read by a man who used to read it in Frankfurt. In some houses beyond the river one hears it through the wall.
+costs The news is read by a man who used to read it in Frankfurt. In some houses beyond the river it can be heard through the wall.
 gives gold -2;alarm DE 5;alarm AT -3;alarm CZ -2;will 2
 told Strasbourg broadcasts more news in German
 answer News and music, as before
@@ -779,7 +779,7 @@ sign anchor
 need from:1938-02-10, !beaten:IT
 weight 50
 text The battleship Richelieu grows in a dock that is too short for her. Her bow is being built elsewhere and will be sewn on when she floats. Behind her the Jean Bart waits at Saint-Nazaire, and behind both of them wait eleven destroyers, for the same plates and the same welders.
-text Italy has two ships of this kind in hand, and Germany two. The dockyard would like to know which it is to finish: the ships one sees in a harbour, or the ships that bring convoys home.
+text Italy has two ships of this kind in hand, and Germany two. The dockyard would like to know which it is to finish: the ships that are seen in a harbour, or the ships that bring convoys home.
 source memory: Richelieu built in the Salou dock at Brest without her bow and floated in January 1939, Jean Bart at Saint-Nazaire; data/oob/ships.tsv. The number of destroyers is ours
 answer The battleships, by day and by night
 costs The whole of Brest hears the riveters, and sleeps badly, and is proud.
@@ -817,7 +817,7 @@ told The French army buys lorries of its own
 answer The greengrocers will do
 stands
 costs They have been asked to keep them clean.
-gives will 0;staff 102
+gives staff 102
 told The army counts on its tradesmen's lorries
 
 letter fr_sirens
@@ -836,7 +836,7 @@ costs The Métro gets steel doors. In the schools people learn to go down stairs
 gives gold -16;will 4;dial floor.tanks 90% for 3
 told France builds shelters in its cities
 answer Guns against aircraft, round the works
-costs They are what one sees. The mayors ask who protects the people that live between the works.
+costs They are what is seen. The mayors ask who protects the people that live between the works.
 gives dial floor.guns 112% for 4;gold -6;dial floor.tanks 94% for 4;will 1
 told France puts guns against aircraft round its arms works
 answer Every city protects itself
@@ -908,7 +908,7 @@ place 7.75 48.58 Strasbourg
 sign train
 need held:austria, !beaten:DE
 weight 55
-text From his cathedral one can see German sentries walk up and down. On the first day of a war his city would lie in the front line, and there is a plan that empties it before the first shot: with the villages along the Rhine more than three hundred thousand people, each with thirty kilos and food for four days.
+text From his cathedral German sentries can be seen walking up and down. On the first day of a war his city would lie in the front line, and there is a plan that empties it before the first shot: with the villages along the Rhine more than three hundred thousand people, each with thirty kilos and food for four days.
 text They would go to the Dordogne, on the other side of France. The plan is secret. The Mayor has it from a railway clerk, who wanted to know whether he should buy a coat.
 source ALSACE39: the secret instruction of 1 July 1938 and a first plan of 1935; 374,000 people of Alsace in September 1939, 30 kilos, four days. The clerk is ours
 answer Tell them, and get the beds ready
@@ -1012,7 +1012,7 @@ sign train
 need open:sudetenland|open:danzig
 weight 70
 days 6
-text Monsieur Jaujard has had crates made for the Louvre, and told nobody but the carpenters. On three red points on a crate one can see that what is in it cannot be replaced. There is one crate with three points for a lady who smiles.
+text Monsieur Jaujard has had crates made for the Louvre, and told nobody but the carpenters. Three red points on a crate mean that what is in it cannot be replaced. One crate with three points is for a lady who smiles.
 text They would go to the castle of Chambord, by night, in lorries that usually carry scenery for the theatre. He needs petrol, twenty drivers who can hold their tongues, and a word from us.
 source WP_LOUVRE: Chambord named as the main store in May 1938, a first convoy on 27 September 1938; the lorries of the theatre and the points on the crates from memory
 answer All of it, tonight
@@ -1098,7 +1098,7 @@ gives alarm DE -7;alarm PL 7;alarm SU 6;alarm RO 4;offer alliance -4;will -2
 told France and Germany declare that they are good neighbours. The east is not mentioned
 answer Sign, and add that our treaties stand
 stands
-costs He listens to that as one listens to an aria, and afterwards tells it otherwise.
+costs He listens to that as people listen to an aria, and afterwards tells it otherwise.
 gives alarm DE -3;alarm PL 2;alarm SU 3
 told France and Germany declare that their frontier is final
 answer Not this winter
@@ -1153,7 +1153,7 @@ costs The British eat cheaper bread than we do, and thank us for it.
 gives gold 16;goods grain 300 in 45d;alarm GB -1
 told France sells its wheat abroad
 answer Make fuel of it
-costs It burns a little blue. Drivers say that one can smell where they come from.
+costs It burns a little blue. Drivers say that people can smell where they come from.
 gives goods petrol 80 in 90d;goods grain 200 in 45d;will -1
 told France turns wheat into motor fuel
 
@@ -1228,7 +1228,7 @@ gives gold -3;drill 9;will 2
 told The men of the Maginot Line get sun lamps, roses and exercises in the open
 answer Roses
 stands
-costs They grow well. It is good soil, if one digs deep enough.
+costs They grow well. It is good soil, deep down.
 gives will 1
 told Roses are planted on the Maginot Line
 answer Change them with the divisions behind them
@@ -1269,12 +1269,12 @@ place 2.35 48.85 Paris
 sign crowd
 need from:1939-04-01, !beaten:DE
 weight 46
-text Professor Joliot has split an atom of uranium and counted what flies out of it: between two and four pieces, he writes, and each of them could split the next. If one had some tonnes of the ore in one place, something would happen. He is not sure how large it would be.
+text Professor Joliot has split an atom of uranium and counted what flies out of it: between two and four pieces, he writes, and each of them could split the next. With some tonnes of the ore in one place, something would happen. He is not sure how large it would be.
 text The ore belongs to a company in Brussels. A colleague in New York has asked him to publish nothing more. He has been first, and would like to say so.
 source memory: the paper of Halban, Joliot and Kowarski, spring 1939, Leó Szilárd's request, and the agreement with the Union Minière in May. The game reckons with no such weapon, and the paper says so by its price
 answer Buy the ore, and be silent
 costs Eight tonnes of yellow powder go into a shed at Ivry. It is entered in the books as "various".
-gives gold -4;alarm BE -1;will 0
+gives gold -4;alarm BE -1
 told The French State buys eight tonnes of ore from Brussels, and does not say what for
 answer Let him publish
 stands
@@ -1308,7 +1308,7 @@ told French gunners train with the horses that they would have in a war
 answer Write them down, and send them home
 stands
 costs Bay, sixteen hands, bites.
-gives will 0;staff 101
+gives staff 101
 told The French army counts its horses
 
 letter fr_danzig
@@ -1329,7 +1329,7 @@ told The French Prime Minister tells the Chamber on which day France marches for
 answer Let him write
 stands
 costs It is a free country, for him too.
-gives will 0;alarm PL 1
+gives alarm PL 1
 told France argues about dying for Danzig
 answer Ask Warsaw to be reasonable
 costs Warsaw asks which part of Poland we find unreasonable.

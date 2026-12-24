@@ -32,7 +32,7 @@ if sys.argv[1:2]==['letters']:
             elif l.startswith('need ') and re.search(r'[ ,](held:austria|tried:|settled:|word:GB)',l.replace('!held:austria','')): day='1938-07-01'
             elif l.startswith('answer '): answer=l[7:].strip()
             elif l.startswith('gives ') and 'dial ' in l:
-                for one in re.findall(r'dial (\S+) (=?-?\d+)%?(?: for (\d+d?))?(?: in (\d+))?',l): print(f"{name:14} {answer[:34]:34} {one[0]}={one[1]:4} {tilt(ID,[one],'1936-01-01' if ID in ('FR','GB','IT','SU') else '1939-09-01',day if ID!='ES' else '1940-03-01')}")
+                for one in re.findall(r'dial (\S+) (=?-?\d+)%?(?: for (\d+d?))?(?: in (\d+))?',l): print(f"{name:14} {answer[:34]:34} {one[0]}={one[1]:4} {tilt(ID,[one],'1936-01-01' if ID!='ES' else '1939-09-01',day if ID!='ES' else '1940-03-01')}")
     sys.exit()
 for ID in sys.argv[1:] or ['DE', 'FR', 'GB', 'SU', 'IT', 'ES']:
     step=''

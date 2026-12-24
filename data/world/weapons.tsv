@@ -1,0 +1,8 @@
+name	range	soft	noise	shots	hit500	p100	p500	p1000	indirect	minutes	min_range	smoke	air_range	air	calibre_mm	shell_kg	velocity_ms	basis	source	note	rate
+# Weapons of the battle that data/oob/weapons.tsv lacks, by its columns and rules. No program reads this yet.
+70 mm battalion guns	2700	0.154	2.4	2	0.05	15	14	12	1	80	100	1	0	0	70	4.48	198	soft d; range, shell, speed s; rest i	enwiki: Type 92 battalion gun	Type 92. No armour-piercing shell before 1943: penetration is a guess for the shell's burst	0
+50 mm grenade dischargers	650	0.062	1.8	0	0	0	0	0	1	40	40	1	0	0	50	0.79		soft d; range s; rest i	enwiki: Type 89 grenade discharger; memory (shell)	Type 89 with its own shell 670 m, with hand grenades 200 m; the Chinese one alike	0
+37 mm Type 94 guns	1200	0.025	1.5	3	0.17	40	34	26	0	60	0	0	0	0	37	0.7	700	p at 500 s (43 mm at 460 m, less a fifth), the others d; rest i	enwiki: Type 94 37 mm anti-tank gun		0
+37 mm Type 94 tank guns	900	0.03	1.5	3	0.13	28	22	16	0	40	0	0	0	0	37	0.7	575	d from the anti-tank gun by speed; rest i	enwiki: Type 95 Ha-Go light tank; ours	A shorter barrel and a weaker charge than the anti-tank gun	0
+57 mm Type 90 tank guns	1100	0.11	2.2	3	0.1	18	16	13	0	45	0	0	0	0	57	2.4	380	p at 500 s (20 mm, less a fifth), speed s; rest d, i	enwiki: Type 89 I-Go medium tank; ours	Of the Type 89 and, little better, of the Type 97 medium tank: made to throw shell at men	0
+94 mm mountain howitzers	5400	0.272	3	1.5	0.05	20	18	16	1	90	300	1	0	0	94	9.1	297	soft d; rest from memory, i	memory; ours	The 3.7 inch pack howitzer of the Indian mountain batteries	0

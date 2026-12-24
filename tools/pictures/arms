@@ -28,3 +28,6 @@ for l in open(top + "/tools/pictures/arms.tsv"):
     wrong = [x.strip() for x in (r.stdout + r.stderr).splitlines() if "no model" in x or "what is" in x]
     print(out, r.returncode, *wrong, flush=True)
     if not wrong and os.path.exists(f"{raw}/{out}.png"): subprocess.run([sys.executable, top + "/tools/pictures/develop.py", f"{raw}/{out}.png", f"{top}/data/pictures/{out}.jpg", *dev.split(), "light=0.95", "hard=1.1", "blue=0.6", "clear=0.5"], check=True)
+# What there is, for the game: it goes by this list, since a browser fetches a picture only when it is asked for.
+names = sorted(f[:-4] for f in os.listdir(top + "/data/pictures") if f.endswith(".jpg"))
+open(top + "/data/pictures/all.txt", "w").write("# every photograph here, written by tools/pictures/arms\n" + "\n".join(names) + "\n")

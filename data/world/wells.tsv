@@ -1,0 +1,49 @@
+# Water in the desert, 1939: where an army could drink and where it could not. kind: well, cistern (fills with the winter's rain), spring, oasis, pipe, salt, none. water: none, little (a company), enough (a brigade), much (a division and more), by our judgement.
+# A man needed four to eight litres a day there, a lorry almost as much; the coast from Matruh to Tobruk gives brackish water only.
+name	lon	lat	kind	water	source	confidence	note
+Mersa Matruh	27.24	31.35	cistern	enough	enwiki: Western Desert campaign	high	Roman galleries in the dunes, a still, water boats from Alexandria; a pipe along the railway was begun in 1940
+Bagush	27.66	31.17	cistern	enough	enwiki: Western Desert campaign	high	Roman galleries in the dunes; headquarters of the Western Desert Force
+Fuka	27.92	31.07	well	little	memory	low	
+El Daba	28.44	31.03	well	little	memory	low	Brackish
+El Alamein	28.95	30.83	none	none	memory	medium	All water came by pipe and rail
+Moghra	28.93	30.24	salt	much	memory	medium	Salt lake and brackish springs at the edge of the Qattara depression
+Sidi Barrani	25.93	31.61	cistern	little	memory	medium	Brackish; the Italians had to bring it from Bardia
+Buq Buq	25.55	31.50	well	little	memory	low	Salt
+Sollum	25.16	31.55	none	none	enwiki: Western Desert campaign	high	No water here nor for 80 km to Sidi Barrani: whoever goes to war there brings it
+Siwa	25.52	29.20	oasis	much	memory	medium	Hundreds of springs, much of it brackish
+Jarabub	24.52	29.74	oasis	enough	memory	medium	Brackish
+Bardia	25.08	31.76	well	enough	memory	medium	Wells and pumps in the wadi: Capuzzo and Sollum drank of it
+Tobruk	23.96	32.08	well	enough	memory	medium	Wells of Wadi Sahal and Wadi Auda, and two plants that made fresh water of sea water: for some 30,000 men on a small ration
+Ain el Gazala	23.34	32.15	spring	little	memory	medium	Brackish
+Derna	22.63	32.76	spring	much	memory	medium	The best water of Cyrenaica, a waterfall in the wadi
+Cirene	21.86	32.82	spring	much	memory	medium	Apollo's fountain
+Barce	20.89	32.49	well	enough	memory	medium	
+Benghazi	20.09	32.12	well	enough	memory	medium	Brackish
+El Adem	23.91	31.86	cistern	little	memory	low	
+Bir Hacheim	23.48	31.59	cistern	none	memory	medium	Old cisterns, dry
+Bir el Gubi	24.08	31.53	cistern	none	memory	medium	Dry
+Bir Tengeder	22.55	31.70	well	little	memory	low	
+El Mechili	22.28	32.16	well	enough	memory	medium	
+Msus	21.03	31.58	cistern	little	memory	medium	
+Agedabia	20.23	30.76	well	enough	memory	medium	
+El Agheila	19.20	30.26	well	little	memory	medium	Brackish
+Marada	19.22	29.22	oasis	enough	memory	medium	
+Jalo	21.55	29.03	oasis	much	memory	medium	Brackish
+Nofilia	17.83	30.77	well	enough	memory	low	
+Sirte	16.59	31.21	well	enough	memory	medium	
+Buerat	15.73	31.40	well	little	memory	low	
+Hon	15.94	29.12	oasis	much	memory	medium	
+Kufra	23.29	24.20	oasis	much	memory	medium	
+Uweinat	24.95	21.90	spring	little	memory	medium	Rock pools where three deserts meet
+Bir Bu Hasana	33.80	30.45	well	little	memory	low	
+El Arish	33.80	31.13	well	much	memory	medium	
+Beersheba	34.79	31.24	well	much	memory	medium	
+Rutbah	40.28	33.04	well	enough	memory	medium	The only water between Damascus and the Euphrates on this way
+Palmyra	38.27	34.55	spring	much	memory	medium	Smells of sulphur
+Azraq	36.82	31.83	oasis	much	memory	medium	
+Bir Zeidan	30.90	24.80	well	none	memory	low	
+Bahariya	28.87	28.35	oasis	much	memory	medium	
+Farafra	27.97	27.06	oasis	enough	memory	medium	
+Dakhla	28.98	25.49	oasis	much	memory	medium	
+Kharga	30.55	25.44	oasis	much	memory	medium	
+Fort Capuzzo	25.05	31.57	pipe	little	memory	medium	Pipe from Bardia

@@ -1,0 +1,41 @@
+# Railways of 1939 beyond Europe's chart, line by line, as in data/map/rail_missing.tsv: to be followed through their places on Natural Earth's railways, what was built later left out. points: those places, lon lat; the straight line between them is not the track.
+# gauge_mm: 1435 standard; where two gauges meet everything is unloaded by hand. tons_day: goods one way on a good day, ours, by gauge, single track and locomotives; for supply.
+land	line	places	opened	gauge_mm	tracks	tons_day	points	note	source	confidence
+EG	Western Desert line	Alexandria; El Hammam; El Alamein; El Daba; Fuka; Mersa Matruh	1936	1435	1	1500	29.916 31.202;29.388 30.845;28.955 30.830;28.445 31.028;27.915 31.073;27.237 31.353	One track without a loop in many stretches; carried on past Matruh to the frontier only in 1941 and to Tobruk in 1942	enwiki: Rail transport in Libya; memory,ours (tonnes)	medium
+EG	Cairo - Alexandria	Cairo; Tanta; Damanhur; Alexandria	1856	1435	2	12000	31.250 30.063;31.002 30.788;30.468 31.034;29.916 31.202		enwiki: Egyptian National Railways; ours (tonnes)	high
+EG	Cairo - Ismailia - Port Said	Cairo; Zagazig; Ismailia; Kantara; Port Said	1904	1435	2	8000	31.250 30.063;31.502 30.588;32.272 30.604;32.312 30.857;32.302 31.265		enwiki: Egyptian National Railways; ours	high
+EG	Ismailia - Suez	Ismailia; Suez	1868	1435	1	5000	32.272 30.604;32.526 29.974		memory,ours	medium
+EG	Cairo - Assiut - Luxor - Aswan	Cairo; Beni Suef; Minia; Assiut; Sohag; Nag Hamadi; Qena; Luxor; Aswan	1898	1435	1	4000	31.250 30.063;31.098 29.074;30.758 28.092;31.184 27.181;31.695 26.557;32.240 26.050;32.727 26.164;32.642 25.699;32.899 24.091	From Luxor to Shellal narrow until 1926	enwiki: Egyptian National Railways; ours	high
+EG	Tanta - Mansura - Damietta	Tanta; Mahalla el-Kubra; Mansura; Damietta	1870	1435	1	3000	31.002 30.788;31.167 30.971;31.381 31.036;31.813 31.416		memory,ours	medium
+EG	Fayum branch	Beni Suef; Fayum	1868	1435	1	1500	31.098 29.074;30.842 29.310		enwiki: Egyptian National Railways; ours	medium
+EG	Kharga line	Nag Hamadi; Kharga	1908	750	1	100	32.240 26.050;30.547 25.451	Leaves the main line at Nag Hamadi	memory,ours	low
+PAL	Sinai line	Kantara; El Arish; Gaza; Lydda	1918	1435	1	2500	32.312 30.857;33.798 31.132;34.467 31.502;34.892 31.953	Begins on the east bank: everything is ferried over the Canal, no bridge until 1941	enwiki: Palestine Railways; ours (tonnes)	high
+PAL	Lydda - Haifa	Lydda; Tulkarm; Haifa	1919	1435	1	3000	34.892 31.953;35.030 32.310;34.999 32.813		enwiki: Palestine Railways; ours	high
+PAL	Jaffa - Jerusalem	Jaffa; Lydda; Jerusalem	1892	1435	1	800	34.752 32.050;34.892 31.953;35.216 31.769	First metre gauge, standard since 1920	enwiki: Palestine Railways; ours	high
+PAL	Haifa - Deraa	Haifa; Afula; Beisan; Samakh; Yarmuk gorge; Deraa	1905	1050	1	500	35.000 32.810;35.290 32.610;35.500 32.500;35.570 32.680;35.900 32.720;36.100 32.620	Valley line by Afula and the Yarmuk gorge, not by the towns named: its points are given	enwiki: Hejaz railway; ours	medium
+TRJ	Hejaz railway	Damascus; Deraa; Mafraq; Zerqa; Amman; Ma'an	1904	1050	1	400	36.291 33.510;36.102 32.619;36.208 32.343;36.088 32.073;35.945 31.955;35.734 30.196	South of Ma'an torn up since 1917	enwiki: Hejaz railway; ours	high
+LEB	Beirut - Damascus	Beirut; Zahle; Rayak; Damascus	1895	1050	1	500	35.502 33.893;35.902 33.847;36.000 33.850;36.291 33.510	Rack over the Lebanon at 1,487 m, shut by snow some days	memory,ours	medium
+SYR	Rayak - Homs - Aleppo	Rayak; Homs; Hama; Aleppo	1906	1435	1	1500	36.000 33.850;36.726 34.724;36.758 35.132;37.161 36.201		memory,ours	medium
+LEB	Tripoli - Homs	Tripoli (Lebanon); Homs	1911	1435	1	1200	35.844 34.434;36.726 34.724	No line from Beirut to Tripoli or to Haifa before 1942	memory,ours	medium
+SYR	Aleppo - Nusaybin - Tel Kotchek	Aleppo; Jerablus; Tell Abiad; Ras el Ain; Qamishli; Tel Kotchek	1935	1435	1	1000	37.161 36.201;38.010 36.820;38.950 36.700;40.070 36.850;41.231 37.052;42.062 36.811	Runs along the Turkish border, much of it on Turkish ground	enwiki: Berlin–Baghdad railway; ours	medium
+IQ	Baghdad - Samarra - Baiji	Baghdad; Samarra; Baiji	1935	1435	1	1000	44.401 33.341;43.886 34.196;43.489 34.929	Closed to Mosul and Tel Kotchek only on 17 July 1940	enwiki: Berlin–Baghdad railway (completed 1940); memory,ours	medium
+IQ	Baghdad - Basra	Baghdad; Hilla; Diwaniya; Samawa; Ur; Basra	1920	1000	1	1500	44.401 33.341;44.420 32.464;44.925 31.993;45.280 31.310;46.100 30.960;47.780 30.509	Metre gauge: everything is unloaded at Baghdad. Nasiriya by a branch from Ur	memory,ours	medium
+IQ	Baghdad - Kirkuk	Baghdad; Qaraghan; Kirkuk	1925	1000	1	900	44.401 33.341;45.170 34.270;44.392 35.468	Parts at Qaraghan from the branch to Khanaqin	memory,ours	medium
+IR	Trans-Iranian Railway, south	Bandar Shahpur; Ahwaz; Dizful; Arak; Qum; Tehran	1938	1435	1	600	49.080 30.430;48.670 31.320;48.350 32.460;49.690 34.090;50.880 34.640;51.420 35.690	By Dizful, Arak, Qum; some 230 tunnels in all. Opened whole on 26 August 1938	enwiki: Trans-Iranian Railway; ours (tonnes)	high
+IR	Trans-Iranian Railway, north	Tehran; Firuzkuh; Shahi; Bandar Shah	1937	1435	1	500	51.420 35.690;52.770 35.760;52.860 36.460;54.070 36.900	Over the Elburz at 2,112 m	enwiki: Trans-Iranian Railway; ours	high
+LBY	Tripoli - Zuara	Tripoli; Zavia; Zuara	1919	950	1	300	13.187 32.887;12.728 32.757;12.082 32.931	120 km	enwiki: Rail transport in Libya; ours (tonnes)	high
+LBY	Tripoli - Garian	Tripoli; Garian	1915	950	1	250	13.187 32.887;13.020 32.172	Ends at Vertice 31 below the plateau, some 90 km	enwiki: Rail transport in Libya; memory,ours	medium
+LBY	Benghazi - Barce	Benghazi; Barce	1927	950	1	250	20.069 32.115;20.829 32.493	108 km	enwiki: Rail transport in Libya; ours	high
+LBY	Benghazi - Soluch	Benghazi; Soluch	1926	950	1	150	20.069 32.115;20.252 31.668	56 km	enwiki: Rail transport in Libya; ours	high
+ERI	Massawa - Asmara - Agordat	Massawa; Asmara; Keren; Agordat	1928	950	1	400	39.475 15.608;38.932 15.338;38.451 15.778;37.883 15.548	From the sea to 2,394 m in 118 km; went on 30 km to Bishia	enwiki: Eritrean Railway; ours	high
+FSO	Djibouti - Addis Ababa	Djibouti; Aisha; Diredawa; Awash; Addis Ababa	1917	1000	1	400	43.130 11.550;42.570 10.750;41.860 9.600;40.170 8.990;38.750 9.030	784 km, French company; Italy sends its goods by lorry from Assab and Massawa rather than pay it	enwiki: Ethio-Djibouti Railways; ours	high
+ISO	Mogadishu - Villabruzzi	Mogadishu; Villabruzzi	1928	950	1	150	45.340 2.040;45.500 2.780	114 km	memory,ours	medium
+SUD	Wadi Halfa - Khartoum	Wadi Halfa; Abu Hamed; Atbara; Khartoum	1899	1067	1	1000	31.371 21.796;33.320 19.530;33.986 17.702;32.532 15.552		enwiki: Rail transport in Sudan; ours	high
+SUD	Atbara - Port Sudan	Atbara; Haiya; Port Sudan	1906	1067	1	1200	33.986 17.702;36.370 18.330;37.216 19.617		enwiki: Rail transport in Sudan; ours	high
+SUD	Khartoum - El Obeid	Khartoum; Wad Medani; Sennar; Kosti; El Obeid	1912	1067	1	800	32.532 15.552;33.520 14.401;33.600 13.550;32.660 13.170;30.217 13.184	By Sennar and Kosti	enwiki: Rail transport in Sudan; ours	high
+SUD	Haiya - Kassala - Sennar	Haiya; Kassala; Gedaref; Sennar	1929	1067	1	600	36.370 18.330;36.400 15.451;35.383 14.035;33.600 13.550	Along Eritrea's border	enwiki: Rail transport in Sudan; ours	high
+KEN	Uganda Railway	Mombasa; Nairobi; Nakuru; Kisumu	1901	1000	1	1500	39.660 -4.050;36.820 -1.290;36.070 -0.280;34.750 -0.100	And to Kampala since 1931	memory,ours	medium
+TUN	Tunis - Sfax - Gabès	Tunis; Sousse; Sfax; Gabès	1916	1000	1	1200	10.180 36.800;10.640 35.830;10.760 34.740;10.098 33.882		memory,ours	medium
+ALG	Biskra - Touggourt	Biskra; Touggourt	1914	1000	1	200	5.730 34.850;6.060 33.100		memory,ours	low
+ALG	Oran - Colomb-Béchar	Oran; Saïda; Ain Sefra; Figuig; Colomb-Béchar	1906	1050	1	300	-0.640 35.700;0.150 34.830;-0.580 32.760;-1.260 32.050;-2.220 31.620		memory,ours	low
+MOR	Casablanca - Marrakech	Casablanca; Marrakech	1928	1435	1	1000	-7.610 33.590;-8.000 31.630		memory,ours	low

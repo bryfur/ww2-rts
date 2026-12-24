@@ -11,7 +11,7 @@
 namespace ui {
 using nation::Work;
 namespace {
-const char* const kPage[] = {"Overview", "Equipment", "Manpower", "Divisions", "Supplies", "Works"};
+const char* const kPage[] = {"Overview", "Equipment", "Manpower", "Divisions", "Supplies", "Factories"};
 const char* const kPageId[] = {"overview", "equipment", "manpower", "divisions", "supplies", "works"};
 std::string soften(int64_t n) { const int64_t u = n >= 20000 ? 1000 : n >= 2000 ? 100 : n >= 200 ? 10 : 1; return thousands((n + u / 2) / u * u); }
 

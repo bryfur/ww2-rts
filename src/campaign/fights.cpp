@@ -369,7 +369,8 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stoo
         int men = 0, lost = 0, first = -1;
         for (auto& m : f.members) if (int(m.side) == s) { men += m.men, lost += m.men - m.menNow; if (first < 0) first = m.unit; }
         if (first < 0) continue;
-        auto round = [](int n) { return std::to_string(n < 1000 ? n / 10 * 10 : n / 100 * 100); };
+        auto round = [](int n) { std::string t = std::to_string(n < 1000 ? n / 10 * 10 : n / 100 * 100); if (t.size() > 3) t.insert(t.size() - 3, ","); return t; };
+        const std::string where = f.name.find(' ') == std::string::npos ? "at " + f.name : f.name;       // "at Mokra", "north of Radom"
         std::string word = round(lost) + " of our " + round(men) + " men lost";
         if (const uint8_t n = c.units[size_t(first)].nation; c.player && n == c.player) {        // the player is told more: whose the place is, what it cost them, and what decided it
             const bool ours = c.friends(n, c.owner[size_t(f.cell)]);
@@ -377,7 +378,7 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stoo
             const auto d = sim::decided(*f.battle, sim::Side(s), ours ? !they : we);
             word = std::string(we ? kWeStand : they ? kTheyStand : ours ? "the position is ours" : "the enemy holds the position") + ". " + (lost < 10 ? std::string("Our losses were very light") + (d.theirs >= 10 ? "; the enemy lost about " + round(d.theirs) : "") : "We lost " + round(lost) + " of " + round(men) + " men" + (d.theirs >= 10 ? ", the enemy about " + round(d.theirs) : "")) + "." + (d.say.empty() ? "" : " " + d.say);
         }
-        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + word, true).unit = first;
+        c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + where + " is over: " + word, true).unit = first;
     }
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};

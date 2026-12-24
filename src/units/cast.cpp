@@ -606,6 +606,11 @@ static Cast put(const Kit& t, uint32_t seed) {
     }
     int leaders = std::min(men, 4), line = std::max(0, men - behind - leaders);
     const int squads = std::max(1, std::min(9, line / 6)), per = (line + squads - 1) / squads;
+    // No squad keeps the line of the one beside it: some metres ahead or behind, and in it pairs in an open wedge, one man covering the other. The distances are ours, after what
+    // manuals of the time ask for: some thirty metres for a squad, nobody near enough to another to fall with him.
+    std::vector<Spot> hearts(static_cast<size_t>(squads));
+    for (size_t s = 0; s < hearts.size(); ++s) hearts[s] = {(s % 3 == 1 ? 9.0f : -4.0f) + k.r(9), k.r(5)};
+    Spot pair{};
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? carries : bare, carries};
         n.index = int16_t(i), n.look = c.unarmed || rides ? uint16_t(0) : i ? lookOf(t.special + "leader", cloth, t.day) : lookOf(t.special + (t.service == "staff" ? "staff officer" : "officer"), cloth, t.day), n.rests = n.look;
@@ -618,14 +623,15 @@ static Cast put(const Kit& t, uint32_t seed) {
         const int squadsHere = squads >= 6 ? 3 : squads;
         float pu = squads >= 6 ? (reserve ? 0.0f : platoon ? 62.0f : -62.0f) : 0, pv = reserve ? -80.0f : 0;
         if (guns || t.branch == Branch::MachineGun) pv -= 48;               // they carry ammunition for the crews in front
-        const float u = pu + (float(inP) - float(squadsHere - 1) / 2) * 39 + (float(p) - float(per - 1) / 2) * 2.5f;
+        const float apart = std::max(31.0f, float(per) * 2.4f) / float((per + 1) / 2), off = (float(p / 2) - float((per + 1) / 2 - 1) / 2) * apart;       // of his pair from the middle of the squad
+        if (p % 2 == 0) pair = {hearts[size_t(s)].x - std::fabs(off) * 0.38f + k.r(4.2f), pu + (float(inP) - float(squadsHere - 1) / 2) * 41 + hearts[size_t(s)].y + off + k.r(1.3f)};
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
         n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;
         if (n.leads && !rides && !c.unarmed) n.look = lookOf(t.special + "leader", cloth, t.day);
         n.pierces = !gunner && !c.unarmed && per > 3 && p == per - 1 && s < pierce;        // one man in as many squads as there are such rifles
         if (n.pierces && !rides) n.look = lookOf("man with an anti-tank rifle", country, t.day);
-        n.at[Line] = {pv + (n.leads ? 5.5f : p % 2 ? -7.0f : 0.0f) - std::fabs(float(p) - float(per) / 2) * 0.35f + k.r(2.2f), u + k.r(0.9f)};
+        n.at[Line] = {pv + pair.x + (n.leads ? 6.0f : gunner ? 3.0f : p % 2 ? -2.2f + k.r(1.6f) : 0.0f), pair.y + (p % 2 ? (k.r(1) > 0 ? 1.9f : -1.9f) + k.r(0.5f) : 0.0f)};
         const float a = float(p) / float(per) * 6.283f, rr = 2.6f + float(p % 3) * 0.9f;                  // sitting around in squads
         n.at[Rest] = {8 - float(s / 3) * 15 + std::cos(a) * rr + k.r(0.4f), (float(s % 3) - 1) * 17 + std::sin(a) * rr + k.r(0.4f)};
         k.add(n);

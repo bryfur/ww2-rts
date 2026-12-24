@@ -109,9 +109,11 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
     vec3 straw = mix(vec3(0.645, 0.576, 0.436), vec3(0.582, 0.527, 0.408), v);
     #define TURNED comb(q.at.x + 40.0 * u, 7.0 + 3.0 * floor(3.0 * u), 0.30, foot)                             // the open furrow between two lands
     vec3 young = mix(vec3(0.315, 0.385, 0.185), vec3(0.360, 0.420, 0.215), v);
+    if (style == RUSSIAN) u = 0.0, band *= 0.9;                      // tractors: wide lands, and few furrows between them
+    float lands = style == RUSSIAN ? 0.35 : 1.0;
     if (g.kind == F_EARTH) {
         float row = q.at.x * 6.2832 / 0.85 + 2.0 * (streak - 0.5), deep = (1.0 - smoothstep(0.08, 0.26, foot)) * (0.25 + 1.0 * grit) * (0.5 + streak);
-        col = earth * (1.0 + 0.10 * sin(row) * deep) * (1.0 - 0.42 * TURNED) * (0.94 + 0.16 * band), slope = 0.42 * cos(row) * deep;
+        col = earth * (1.0 + 0.10 * sin(row) * deep) * (1.0 - 0.42 * lands * TURNED) * (0.94 + 0.16 * band), slope = 0.42 * cos(row) * deep;
     } else if (g.kind == F_YOUNG) {
         float row = 0.5 + 0.5 * sin(q.at.x * 6.2832 / 0.4);
         col = mix(earth, young * (0.85 + 0.3 * grit), (0.35 + 0.35 * smoothstep(3.6, 4.8, g.m)) * mix(1.0, 0.5 + row, 1.0 - smoothstep(0.05, 0.14, foot)) * (0.75 + 0.5 * streak));
@@ -128,7 +130,7 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
         col = mix(col, vec3(0.415, 0.430, 0.255) * (0.8 + 0.4 * grit), weeds);
         col = mix(col, soil * 0.86, 0.22 * near2 * (0.5 - 0.5 * sin(row))), slope = 0.16 * cos(row) * near2 + 0.10 * (grit - 0.5) * fine;
     } else if (g.kind == F_SKIMMED) {
-        col = mix(earth * 0.93, straw * 0.88, clamp(0.10 + 0.75 * smoothstep(0.35, 0.75, 0.5 * streak + 0.5 * grit), 0.0, 1.0) * 0.62) * (1.0 - 0.30 * TURNED);
+        col = mix(earth * 0.93, straw * 0.88, clamp(0.10 + 0.75 * smoothstep(0.35, 0.75, 0.5 * streak + 0.5 * grit), 0.0, 1.0) * 0.62) * (1.0 - 0.30 * lands * TURNED);
         slope = 0.30 * cos(q.at.x * 6.2832 / 0.6 + 2.0 * streak) * fine;
     } else if (g.kind == F_POTATOES || g.kind == F_BEET) {              // in rows, earthed up
         bool beet = g.kind == F_BEET;
@@ -393,7 +395,7 @@ void main() {
         float crowns = noise(w, f, 10, 6u, foot) * 0.5 + noise(w, f, 6, 8u, foot) * 0.5;
         wood *= 0.80 + 0.35 * n2;
         wood *= mix(1.0, 0.30 + 1.45 * smoothstep(0.28, 0.72, crowns), smoothstep(0.8, 1.5, foot));
-        vec3 floor_ = srgb(mix(mix(vec3(0.300, 0.245, 0.170), vec3(0.355, 0.300, 0.215), n1), vec3(0.255, 0.290, 0.150), smoothstep(0.38, 0.66, 0.5 * n3 + 0.3 * n2 + 0.2 * grit)) * (0.58 + 0.80 * grit));      // needles and leaves, moss, bilberries
+        vec3 floor_ = srgb(mix(mix(vec3(0.275, 0.240, 0.170), vec3(0.330, 0.295, 0.215), n1), vec3(0.255, 0.290, 0.150), smoothstep(0.38, 0.66, 0.5 * n3 + 0.3 * n2 + 0.2 * grit)) * (0.58 + 0.80 * grit));      // needles and leaves, moss, bilberries
         ground += a.y * mix(floor_, wood, smoothstep(0.6, 1.5, foot));
     }
     if (a.w > 0.0) {
@@ -418,6 +420,21 @@ void main() {
         if (frame.sheet.x < 30.0 && vFar.y < 0.7028) {     // the desert south of 36.5 N: no beach below sixty metres, sand and gravel all over, bare rock where it is steep
             float dry = smoothstep(0.35, 0.85, NEAR(farGround, vFar, log2(max(foot, 60.0) * 2.5e-8), frame.globe.z).b) * smoothstep(0.7028, 0.6920, vFar.y);
             vec3 sand = srgb(mix(vec3(0.655, 0.570, 0.430), vec3(0.735, 0.645, 0.490), n0 * 0.6 + n1 * 0.4)) * (0.90 + 0.2 * mix(n2, n3, 0.4));
+            if (foot < 3.0) {                                       // seen from near by: gravel in shoals, sand blown into ripples between, and low thorny scrub, each bush on its hummock
+                float shoal = smoothstep(0.42, 0.62, 0.6 * n2 + 0.4 * n3), fade = 1.0 - smoothstep(1.4, 3.0, foot);
+                sand *= 1.0 + fade * (0.34 * (grit - 0.5) * mix(0.7, 1.5, shoal) - 0.10 * shoal);
+                for (int k = 0; k < 2; ++k) {
+                    int side = k == 0 ? 7 : 11;
+                    ivec2 c = ivec2(floorDiv(w.x, side), floorDiv(w.y, side));
+                    uint h = hash(c, 71u + uint(k));
+                    if (unit(h) > 0.10 + 0.55 * smoothstep(0.45, 0.70, n1 * 0.5 + n2 * 0.5)) continue;
+                    float r = 0.30 + 0.55 * unit(h * 40503u);
+                    vec2 to = vec2(w - c * side) + f - (1.5 + (float(side) - 3.0) * vec2(unit(h * 1664525u), unit(h * 69069u)));
+                    float wide_ = max(r, 0.55 * foot), bush = (1.0 - smoothstep(0.55 * wide_, wide_ + 0.5 * foot, length(to) + 0.5 * r * (grit - 0.5))) * square(r / wide_);
+                    float shade = (1.0 - smoothstep(0.5 * wide_, 1.1 * wide_ + 0.5 * foot, length(to + frame.sun.xy / max(frame.sun.z, 0.3) * 0.45 * r))) * square(r / wide_);
+                    sand = mix(sand * (1.0 - 0.45 * shade * fade), srgb(vec3(0.385, 0.365, 0.235) * (0.65 + 0.7 * grit)), bush * fade * 0.85);
+                }
+            }
             bare = mix(bare, mix(sand, rock * vec3(1.10, 1.0, 0.86), smoothstep(0.30, 0.75, steep + 0.25 * (n2 - 0.5))), dry);
         }
         if (broad > 0.0) bare = mix(bare, srgb(mix(vec3(0.485, 0.465, 0.430), mix(vec3(0.660, 0.575, 0.440), vec3(0.725, 0.630, 0.470), n0), wide.b)) * (0.92 + 0.16 * n1), broad);
@@ -519,6 +536,7 @@ void main() {
     float high = BEYOND(2.7) ? smoothstep(1.0, 5.5, log(max(foot, 0.1))) : 0.0;
     vec3 sun = BEYOND(2.7) ? normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high)) : frame.sun;
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
+    if (lit > 1.0) lit = 1.0 + (lit - 1.0) / (0.55 + 0.45 * lit + 0.6 * (lit - 1.0));             // a bank that faces the low sun is bright, not white
     lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     // Further off the mesh has no walls that could shade a trench: little light gets into it all the same.

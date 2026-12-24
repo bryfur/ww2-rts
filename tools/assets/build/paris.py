@@ -188,11 +188,11 @@ def sacrecoeur(l):
 
 # ---- palaces: storeys of windows round a plan
 FRENCH = [(1.6, 'arched', 2.1, 4.2), (7.6, ['gable', 'bow'], 1.9, 4.1), (13.0, 'sash3', 1.4, 2.3)]
-def palace(m, P, H, rows, pitch=4.4, base=0.0, skip=(), blank=(), pier=None, courses_=(), roof=('mansard', 6.0, 2.6), z0=-3.0, corn=(1.3, .9), balus=0.0, dorm=None, rmat='slate', rtint=1.0, tint=1.0, mat='lime', ridge=None, flat='zinc', dpitch=None, edge=2.2):
-    """skip: sides that stand against another building and are not drawn; blank: walls without windows. rows: (z, cells, w, h). pier: (from, to, width, out, cell or None)."""
-    l = m.l; E = [e for e in edges_(P) if e[0] not in skip]
-    if base and l < 2: walls(m, P, z0, base, 'rust', tint, skip=skip); walls(m, P, base, H, mat, tint, skip=skip)
-    else: walls(m, P, z0, H, mat, tint, skip=skip)
+def palace(m, P, H, rows, pitch=4.4, base=0.0, skip=(), blank=(), pier=None, courses_=(), roof=('mansard', 6.0, 2.6), z0=-3.0, corn=(1.3, .9), balus=0.0, dorm=None, rmat='slate', rtint=1.0, tint=1.0, mat='lime', ridge=None, flat='zinc', dpitch=None, edge=2.2, trim=None):
+    """skip: sides that stand against another building and are not drawn; blank: walls without windows; trim: the tint of all that is not wall (plaster in two colours). rows: (z, cells, w, h). pier: (from, to, width, out, cell or None)."""
+    l = m.l; E = [e for e in edges_(P) if e[0] not in skip]; t_ = trim or 1.03; tw, tint = tint, trim or tint
+    if base and l < 2: walls(m, P, z0, base, 'rust', tw, skip=skip); walls(m, P, base, H, mat, tw, skip=skip)
+    else: walls(m, P, z0, H, mat, tw, skip=skip)
     for i, (p, q) in E:
         L = math.dist(p, q)
         if i in blank or L < 2.4: continue
@@ -200,8 +200,8 @@ def palace(m, P, H, rows, pitch=4.4, base=0.0, skip=(), blank=(), pier=None, cou
         for z, c, w, h in rows:
             if l < 2: openings(m, p, q, z, c, n, w, h, margin=g, tint=min(1, tint) if isinstance(tint, float) else tint)
             else: dark(m, p, q, z + .3, z + h * .86, w / pitch * .85, margin=g)
-        if pier: [piers(m, p, q, a, b, n, w, o, 'smooth', c, margin=g) for a, b, w, o, c in (pier if isinstance(pier, list) else [pier])]
-    for c in ((base,) if base else ()) + tuple(courses_): course(m, P, c - .3, .35, .22, skip=skip)
+        if pier: [piers(m, p, q, a, b, n, w, o, 'smooth', c, t_, margin=g) for a, b, w, o, c in (pier if isinstance(pier, list) else [pier])]
+    for c in ((base,) if base else ()) + tuple(courses_): course(m, P, c - .3, .35, .22, trim or 1.02, skip=skip)
     cornice(m, P, H - corn[0] * .75, *corn, skip=skip, tint=tint)
     zr = H + corn[0] * .25
     if balus and l < 2: walls_band(m, outset(P, corn[1] * .35), zr, balus, 'baluster', tint, skip=skip)

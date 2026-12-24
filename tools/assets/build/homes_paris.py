@@ -40,11 +40,11 @@ CUTW = 3.6 * 2 ** .5
 CORNERS = {'long1': haussmann(W - 3.6, 4, (.96, .95, .92), 11, long_=(0, 3), noble='gable', gate=3), 'cut1': haussmann(CUTW, 1, (.96, .95, .92), 12, long_=(0, 3), noble='gable', gate=0), 'long2': haussmann(W - 3.6, 4, (.80, .78, .74), 13, long_=(0, 3), gate=3), 'cut2': haussmann(CUTW, 1, (.80, .78, .74), 14, long_=(0, 1, 2, 3), gate=0)}
 NEAR = [q for q in stone.CELLS if q[0] in ('sash', 'sash2', 'sash3', 'ledge', 'gable', 'bow', 'small', 'coach', 'shop1', 'shop2', 'shop3', 'shop4', 'dormer', 'dormer2', 'oeil', 'white', 'dark')]
 LAZY = lambda: PAGE
-CELLS = NEAR + [('wide', 2.0, 2.4, shuttered), ('metal', 2.0, 2.0, metal), ('yard', 7.9, 13.0, lambda: yard_picture(7.9, 13.0, 3.1, 24)), ('yard2', 15.8, H, lambda: yard_picture(15.8, H, 3.1, 14, 5, (.66, .63, .57)))]
+CELLS = NEAR + fires((.52, .50, .455), (.47, .43, .37), (.16, .25, .36)) + [('wide', 2.0, 2.4, shuttered), ('metal', 2.0, 2.0, metal), ('yard', 7.9, 13.0, lambda: yard_picture(7.9, 13.0, 3.1, 24)), ('yard2', 15.8, H, lambda: yard_picture(15.8, H, 3.1, 14, 5, (.66, .63, .57)))]
 CELLS += [(n, f.w, f.h, lambda f=f: f.picture(LAZY)) for n, f in (FRONTS | CORNERS).items()] + [('lid1', 15.8, 5.0, lambda: lid_(1)), ('lid2', 15.8, 5.0, lambda: lid_(2))]
 def lid_(v):                                                            # the steep part of a mansard from afar, with its row of windows
     f = Front(W, 5.0, 'zinc' if v == 1 else 'slate', (1, 1, 1), 0, dye=0); f.top = (.01, .01); f.row(.35, 'dormer' if v == 1 else 'dormer2', 5, 1.5, 2.3); f.band('zinc', 4.6, .3, .1); return f.picture(LAZY, 14)
-PAGE = Page('paris', [q for q in stone.STRIPS if q[0] in ('lime', 'rust', 'smooth', 'slate', 'zinc', 'setts', 'brick', 'cornice', 'railing', 'panes')], CELLS, {**{k: v for k, v in stone.SIZES.items()}, 'yard': 24, 'yard2': 14, 'lid1': 14, 'lid2': 14, **{n: 16 for n in FRONTS | CORNERS}})
+PAGE = Page('paris', [q for q in stone.STRIPS if q[0] in ('lime', 'rust', 'smooth', 'slate', 'zinc', 'setts', 'brick', 'cornice', 'railing', 'panes')], CELLS, {**{k: v for k, v in stone.SIZES.items()}, **FIRE, 'yard': 24, 'yard2': 14, 'lid1': 14, 'lid2': 14, **{n: 16 for n in FRONTS | CORNERS}})
 def roof(m, x0, y0, x1, y1, z, name, plan=None, top=None):
     """Fire walls stand a little above it; in front a steep slope with dormers, on top flat zinc, behind steep again."""
     slate = name in ('front2', 'front4', 'cut2'); mat, win, far = ('slate', 'dormer2', 'lid2') if slate else ('zinc', 'dormer', 'lid1'); z += .15 if m.l < 2 else 0; up, back = 3.7, 1.5
@@ -58,7 +58,7 @@ def roof(m, x0, y0, x1, y1, z, name, plan=None, top=None):
                 if m.l == 0: [m.poly([(c + s * .66, y0 + .26, z + .3), (c + s * .66, y0 + back * .66, z + 1.9), (c + s * .66, y0 + .26, z + 1.95)][::s], 'zinc', .75) for s in (-1, 1)]; m.poly([(c - .72, y0 + .2, z + 1.95), (c + .72, y0 + .2, z + 1.95), (c + .72, y0 + back * .8, z + 2.05), (c - .72, y0 + back * .8, z + 2.05)], 'zinc', 1.0)
         m.poly([(x1, y1, z), (x0, y1, z), (x0, yb, z + up), (x1, yb, z + up)], mat, .9); m.poly([(x0, ya, z + up), (x1, ya, z + up), (x1, yr, z + up + 1.1), (x0, yr, z + up + 1.1)], 'zinc', .95, .1); m.poly([(x1, yb, z + up), (x0, yb, z + up), (x0, yr, z + up + 1.1), (x1, yr, z + up + 1.1)], 'zinc', .9, .1)
         for s, x in ((1, x1), (-1, x0)):                               # the fire walls: grey plaster, thick, higher than the roof, with the chimneys on them
-            Q = [(x, y0 + .1, -1), (x, y1 - .1, -1), (x, y1 - .1, z + .3), (x, yb, z + up + .5), (x, yr, z + up + 1.6), (x, ya, z + up + .5), (x, y0 + .1, z + .3)]; m.poly(Q if s > 0 else Q[::-1], *PARTY)
+            Q = [(x, y0 + .1, -1), (x, y1 - .1, -1), (x, y1 - .1, z + .3), (x, yb, z + up + .5), (x, yr, z + up + 1.6), (x, ya, z + up + .5), (x, y0 + .1, z + .3)]; m.poly(Q if s > 0 else Q[::-1], ad(name, s), 1.0)
             if m.l == 0: I = [(q[0] - s * .35, q[1], q[2]) for q in Q[2:]]; [m.poly([a, b, d, c] if s < 0 else [b, a, c, d], 'smooth', .75) for a, b, c, d in zip(Q[2:], Q[3:], I, I[1:])]; m.poly(I[::-1] if s > 0 else I, *PARTY)
             stacks(m, x - s * .3, yr, z + up + 1.4, 2, 2.8, 1.2)
         if m.l < 2: m.box(x0 + 5.2, yr - 1.2, z + up, x0 + 6.8, yr + .6, z + up + 1.6, 'panes', .9)

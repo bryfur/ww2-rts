@@ -149,3 +149,52 @@ ground	Parvis Notre-Dame	square	2.348556	48.853394	320.0	0	100	95			read off the
 ground	Garden of Notre-Dame	lawn	2.350501	48.852662	320.0	15	230	120			read off the streets of the map
 ground	Place de l'Hôtel de Ville	square	2.350875	48.856380	50.0	0	130	75			read off the streets of the map
 ground	Place Saint-Sulpice	square	2.333418	48.850829	346.0	0	85	60			read off the streets of the map
+building	Palace of Westminster	Landmark_Westminster_1	-0.124674	51.499445	69.4	0	268	110	119		place: Wikidata Q62408; its two towers where Q41225 and Q1858077 have them; set between the streets of the map
+building	Tower of London	Landmark_TowerOfLondon_1	-0.076042	51.508243	331.0	0	190	178	38		place: Wikidata Q1528473; set between the streets of the map
+building	St Paul's Cathedral	Landmark_StPauls_1	-0.098306	51.513778	262.3	0	92	160	111		place: Wikidata Q173882; set between the streets of the map
+building	Westminster Abbey	Landmark_WestminsterAbbey_1	-0.127367	51.499400	256.3	0	80	158	70		place: Wikidata Q5933; set between the streets of the map
+building	Buckingham Palace	Landmark_BuckinghamPalace_1	-0.142000	51.501000	107.3	0	112	136	38		place: Wikidata Q42182; set between the streets of the map
+building	Nelson's Column	Landmark_NelsonsColumn_1	-0.127944	51.507750	352.3	50	20	23	52		place: Wikidata Q842089; set between the streets of the map
+building	National Gallery	Landmark_NationalGallery_1	-0.128459	51.508869	352.3	0	142	62	30		place: Wikidata Q180788; set between the streets of the map
+building	St Martin-in-the-Fields	Landmark_StMartin_1	-0.126644	51.508942	262.3	0	26	62	59		place: Wikidata Q1335201; set between the streets of the map
+building	St Pancras station	Landmark_StPancras_1	-0.125507	51.530310	7.0	0	124	272	82		place: Wikidata Q720102; set between the streets of the map
+building	King's Cross station	Landmark_KingsCross_1	-0.123293	51.531072	339.0	0	84	256	38		place: Wikidata Q219867; set between the streets of the map
+building	British Museum	Landmark_BritishMuseum_1	-0.126944	51.519444	12.3	0	114	110	40		place: Wikidata Q6373; set between the streets of the map
+building	Royal Albert Hall	Landmark_AlbertHall_1	-0.177480	51.501050	344.2	0	75	92	41		place: Wikidata Q193639; set between the streets of the map
+building	Westminster Cathedral	Landmark_WestminsterCathedral_1	-0.139475	51.495825	224.3	0	52	104	87		place: Wikidata Q739364; set between the streets of the map
+building	Natural History Museum	Landmark_NaturalHistory_1	-0.176111	51.496111	353.2	0	212	66	59		place: Wikidata Q309388; set between the streets of the map
+building	The Monument	Landmark_Monument_1	-0.085944	51.510139	344.3	12	10	10	62		place: Wikidata Q607700; set between the streets of the map
+building	Battersea power station	Landmark_Battersea_1	-0.144444	51.481100	262.3	0	162	66	103		place: Wikidata Q810953; its western half, which stood alone until 1941; set between the streets of the map
+building	Senate House	Landmark_SenateHouse_1	-0.128793	51.521063	17.7	0	46	116	64		place: Wikidata Q3478501; set between the streets of the map
+building	County Hall	Landmark_CountyHall_1	-0.118889	51.501944	244.3	0	232	94	44		place: Wikidata Q2916209; set between the streets of the map
+building	Euston Arch	Landmark_EustonArch_1	-0.133275	51.527689	14.0	0	68	18	23		place: Wikidata Q5414359; pulled down in 1961; set between the streets of the map
+building	Bank of England	Landmark_BankOfEngland_1	-0.088493	51.514169	359.3	0	122	92	37		place: Wikidata Q183231; set between the streets of the map
+building	Royal Exchange	Landmark_RoyalExchange_1	-0.087222	51.513611	262.3	0	56	102	48		place: Wikidata Q1241240; set between the streets of the map
+building	Marble Arch	Landmark_MarbleArch_1	-0.158889	51.513056	14.2	40	20	12	14		place: Wikidata Q845529; set between the streets of the map
+building	Paddington station	Landmark_Paddington_1	-0.177222	51.516667	24.2	0	112	228	21		place: Wikidata Q214788; set between the streets of the map
+building	Victoria station	Landmark_Victoria_1	-0.144307	51.495071	141.5	0	152	218	27		place: Wikidata Q985210; set between the streets of the map
+building	Waterloo station	Landmark_Waterloo_1	-0.113711	51.503020	126.9	0	232	230	29		place: Wikidata Q795691; set between the streets of the map
+building	Liverpool Street station	Landmark_LiverpoolStreet_1	-0.081300	51.518600	324.3	0	122	198	47		place: Wikidata Q801124; set between the streets of the map
+building	Charing Cross station	Landmark_CharingCross_1	-0.124077	51.507825	212.7	0	74	168	30		place: Wikidata Q801128; set between the streets of the map
+building	St Thomas' Hospital	Landmark_StThomas_1	-0.119589	51.499549	249.6	0	274	74	28		place: Wikidata Q1143779; read off the bank of the map; set between the streets of the map
+building	Somerset House	Landmark_SomersetHouse_1	-0.117305	51.510991	8.0	0	152	124	35		place: Wikidata Q1344889; read off the streets of the map; set between the streets of the map
+building	Victoria Memorial	Landmark_VictoriaMemorial_1	-0.139713	51.501927	107.3	0	32	32	26		place: Wikidata Q1333411; read off the streets of the map; set between the streets of the map
+building	Westminster Bridge	Landmark_WestminsterBridge_1	-0.121862	51.500952	348.0	0	254	27	14		place: Wikidata Q456960; not on the map, so it stands there like a building; set between the streets of the map
+building	Blackfriars Bridge	Landmark_BlackfriarsBridge_1	-0.104381	51.509895	74.0	0	232	33	14		place: Wikidata Q880843; as the one before; set between the streets of the map
+bridge	Tower Bridge	Landmark_TowerBridge_1	-0.075369	51.505508			244			3	the crossing on the map; arches: Wikipedia
+bridge	London Bridge	Landmark_LondonBridge_1	-0.087647	51.507875			205			5	the crossing on the map; arches: Wikipedia; the one of 1831
+bridge	Southwark Bridge	Landmark_SouthwarkBridge_1	-0.094064	51.508872			226			5	the crossing on the map; arches: Wikipedia
+bridge	Lambeth Bridge	Landmark_LambethBridge_1	-0.122816	51.494533			227			5	the crossing on the map; arches: Wikipedia
+ground	Trafalgar Square	square	-0.128061	51.508014	351.0	0	115	95			read off the streets of the map
+ground	Queen's Gardens	lawn	-0.139297	51.501645	288.0	0	120	70			read off the streets of the map
+ground	Garden of Buckingham Palace, lawn	lawn	-0.144096	51.500103	17.0	0	150	130			read off the streets of the map
+ground	Garden of Buckingham Palace	grove	-0.144959	51.501090	342.0	0	320	110			read off the streets of the map
+ground	St James's Park, west	grove	-0.136328	51.501979	5.0	0	390	225			read off the streets of the map
+ground	St James's Park, east	grove	-0.131899	51.503076	9.0	0	240	340			read off the streets of the map
+ground	Horse Guards Parade	gravel	-0.128164	51.504430	8.0	0	110	150			read off the streets of the map
+ground	Forecourt of Buckingham Palace	gravel	-0.140681	51.501528	288.0	0	140	78			read off the streets of the map
+ground	Constitution Hill, trees by the palace	grove	-0.142163	51.501938	340.0	0	170	38			read off the streets of the map
+ground	Buckingham Gate, trees by the palace	grove	-0.140146	51.500673	305.0	0	80	62			read off the streets of the map
+ground	Moat of the Tower	lawn	-0.076100	51.508297	331.0	0	232	216			read off the streets of the map
+ground	Parliament Square	lawn	-0.126903	51.500670	352.0	0	85	75			read off the streets of the map
+ground	St Paul's Churchyard	square	-0.098223	51.513758	352.0	0	190	110			read off the streets of the map

@@ -83,7 +83,7 @@ std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const 
         int army = -1;
         for (int h = u.hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) holds &= !waits_for[size_t(h)], army = army < 0 && hqs[size_t(h)].level == 2 ? h : army;
         // Or its army attacks, but nobody is before it any more and the book has more there than it takes: the front that is as good as won gives to the one that is not.
-        const bool won = without.find('g') == std::string::npos && army >= 0 && commanded && war(n) && hqs[size_t(army)].stance == Stance::Attack && book && theatreOf(u) > 0 && spares(*book, theatreOf(u)) > 0 && expected(n, u.cell, kQuiet) <= 0 && settled_(u.cell);
+        const bool won = army >= 0 && commanded && war(n) && hqs[size_t(army)].stance == Stance::Attack && book && theatreOf(u) > 0 && spares(*book, theatreOf(u)) > 0 && expected(n, u.cell, kQuiet) <= 0 && settled_(u.cell);
         holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand || rests_ || won);
         const bool fit = holds && !u.dismissed && !cadre(u) && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && (u.mission != Mission::Attack || won) && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
         const int corps = q.level == 1 ? u.hq : -1;
@@ -415,7 +415,6 @@ void Campaign::generals() {
         if (nations[n].fallen) continue;
         const bool young = hour < nations[n].warSince + kLies;
         if (hour < nations[n].warSince + kCalls) continue;
-        if (young && without.find('r') != std::string::npos) continue;
         int holds_ = 0, lost = 0;
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold || (commanded && quiet_[n]);
         if (!holds_) continue;                                  // those that attack have other cares: resolve.cpp. A country may do both, on two fronts

@@ -7,7 +7,6 @@
 
 namespace campaign {
 
-constexpr float kFire = 1.6f;                                   // what a defence that can shoot costs whoever comes at it [ours, tried with kSpends in campaign.cpp]
 
 float Campaign::power(const Unit& u, bool attacking) const {
     const Type& t = types[size_t(u.type)];

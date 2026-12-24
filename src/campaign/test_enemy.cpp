@@ -1,12 +1,13 @@
 // An enemy worth fighting: five short wars on one front each, held against history or common sense. What a staff does when its front breaks, whether the odds see what stands there, and what
 // comes of it. Needs the map with the south: WW2_DATA. Some seconds to a minute each; docs/enemy.md says what the marks are and what came out.
-//   test_enemy [a|b|c|d|e|p|s]... [--seed S] [--days D] [--log] [--trace] [--why]
+//   test_enemy [a|b|c|d|e|h|p|s]... [--seed S] [--days D] [--log] [--trace] [--why]
 //     a  the west in September 1939, and a French player sends everything he has at Cologne
 //     b  the west from 10 May 1940, everybody led by his staff
 //     c  the desert, 9 December 1940: a small quick force against a large one in camps
 //     d  Germany stands on the defence in Poland in October 1939, and Poland attacks with twice its strength
 //     e  Italy against Yugoslavia, and nobody else
 //     p  September 1939 as it was: what must not be lost over the others
+//     h  what his armies ask a player in a month, who signs the first course of their staffs each time
 //     s  ten attacks, each in a war of its own: the odds on the slip and the outcome
 #include "campaign.hpp"
 #include "map/world.hpp"
@@ -251,11 +252,9 @@ void desert() {
     if (args.why) { int held = 0, by = 0; for (int q : g.landCells) held += c.law[size_t(q)] == egy && c.enemies(uk, c.owner[size_t(q)]), by += c.law[size_t(q)] == egy && c.owner[size_t(q)] == it; printf("   Egypt: %d squares in Italian hands, %d in an enemy's of Britain; Italy and Britain at war %d, bound to %s\n", by, held, c.enemies(it, uk), c.nations[c.keeper(egy)].name.c_str()); }
     if (args.why) for (auto& u : c.units) if (!u.gone_() && u.nation != egy) printf("   %-40s %-20s men %5d tanks %3d guns %3d strength %5.1f / %5.1f, bread %d, %s\n", u.name.c_str(), c.place(u.cell).c_str(), u.men, u.tanks, u.guns, double(c.power(u, true)), double(c.power(u, false) * c.shield(u)), u.supply, c.nations[c.owner[size_t(u.cell)]].name.c_str());
     int urge = -999, odds = 0;
-    auto weigh = [&] { const auto p = c.offensive(uk); if (p) { urge = std::max(urge, int(p.u.all() / 10)), odds = std::max(odds, int(std::lround(100 * std::exp2(p.s.odds / 100.0)))); if (args.why) printf("   London weighs it: %d points, brings %d against %d by %s, fed %d: %s\n", p.u.all() / 10, p.s.own, p.s.meets, c.place(p.s.place).c_str(), p.s.fed, c.because(p, p.u.all() >= 500).c_str()); } };
     {   // What its staffs would do of themselves: a war of its own.
         Campaign o = c;
-        for (int k = 0; k < 8; ++k) { for (int h = 0; h < 24; ++h) o.step(); const auto p = o.offensive(uk); if (p) urge = std::max(urge, int(p.u.all() / 10)), odds = std::max(odds, int(std::lround(100 * std::exp2(p.s.odds / 100.0)))); int held = 0; for (int q : g.landCells) held += o.law[size_t(q)] == egy && o.enemies(uk, o.owner[size_t(q)]); if (args.why && p) printf("   (%d squares of Egypt) own %d friends %d keeper %d of %d power %d ", held, p.p.own, o.friends(uk, egy), o.keeper(egy), uk, c.cabinets.power[egy]); if (args.why && p) printf("   day %d: London %d points (aim %d want %d chance %d unready %d burden %d ground %d time %d), brings %d against %d by %s, fed %d: %s\n", k + 1, p.u.all() / 10, p.u.aim / 10, p.u.want / 10, p.u.chance / 10, p.u.unready / 10, p.u.burden / 10, p.u.ground / 10, p.u.time / 10, p.s.own, p.s.meets, o.place(p.s.place).c_str(), p.s.fed, o.because(p, p.u.all() >= 500).c_str()); }
-        (void)weigh;
+        for (int k = 0; k < 8; ++k) { for (int h = 0; h < 24; ++h) o.step(); const auto p = o.offensive(uk); if (p) urge = std::max(urge, int(p.u.all() / 10)), odds = std::max(odds, int(std::lround(100 * std::exp2(p.s.odds / 100.0)))); if (args.why && p) printf("   day %d: London %d points (aim %d want %d chance %d unready %d burden %d ground %d time %d), brings %d against %d by %s, fed %d: %s\n", k + 1, p.u.all() / 10, p.u.aim / 10, p.u.want / 10, p.u.chance / 10, p.u.unready / 10, p.u.burden / 10, p.u.ground / 10, p.u.time / 10, p.s.own, p.s.meets, o.place(p.s.place).c_str(), p.s.fed, o.because(p, p.u.all() >= 500).c_str()); }
     }
     // And sent, as Wavell sent them.
     for (Hq& q : c.hqs) if (q.nation == uk && q.id == "gbr_wdf") { q.stance = Stance::Attack; for (auto [n, lon, lat] : {std::tuple{"Sidi Barrani", 25.92, 31.6}, {"Sollum", 25.2, 31.55}, {"Bardia", 25.05, 31.75}, {"Tobruk", 23.96, 32.05}, {"Derna", 22.64, 32.75}, {"Benghazi", 20.07, 32.12}}) q.legs.push_back({n, at(g, lon, lat), -1}); q.until = c.hour; }
@@ -339,6 +338,46 @@ void balkans() {
     mark("e", "Italian dead and wounded", "20 to 100,000", 20000, 100000, w.dead(w.in));
     mark("e", "Yugoslav dead and wounded", "15 to 100,000", 15000, 100000, w.dead(w.out));
 }
+// ---- h: what his armies ask in a month -------------------------------------------------------------------------------------
+// He signs the first course of its staff whenever an army asks him, for one that only holds if its chances are better than even: how often does each come, and with what?
+void asks() {
+    for (const char* country : {"Germany", "France"}) {
+        Campaign c = begin("1939-09-01", country);
+        c.setCalm(true), c.setPersons(true), c.setWaits(true);
+        const uint8_t me = c.player;
+        std::map<std::string, int> why;
+        std::map<int, int> each;
+        int all = 0, weeks = 0;
+        size_t told = c.events.size();
+        const int days = args.days ? args.days : 30;
+        for (int d = 0; d < days; ++d) {
+            for (int h = 0; h < 24; ++h) {
+                c.step();
+                for (; told < c.events.size(); ++told) if (const Event& e = c.events[told]; e.what == Event::Asks && e.nation == me && e.weight >= 2 && e.hq >= 0) {
+                    static const char* const w[] = {"", "begins", "reached", "held up", "chance", "pressed", "rested"};
+                    const Hq& q = c.hqs[size_t(e.hq)];
+                    std::string s = w[std::min<int>(q.wants, 6)];
+                    if (q.wants == Hq::HeldUp || q.wants == Hq::Rested) { for (int r = 1; r < 9; ++r) if (e.text.find(words(Reason(r))) != std::string::npos) s += std::string(": ") + words(Reason(r)); if (e.text.find("could not carry out") != std::string::npos) s += ": could not carry out its order"; }
+                    ++why[s], ++each[e.hq], ++all;
+                    if (args.log) printf("      %s %02d:00  %s\n", dateOf(e.hour / 24).substr(0, 11).c_str(), e.hour % 24, e.text.c_str());
+                }
+            }
+            for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == me && q.level == 2 && q.cell >= 0 && c.reported(me, q.cell, 12) > 0 && (q.wants != Hq::Nothing || (q.leave == Hq::Unsaid && d == 0))) {
+                if (q.wants == Hq::Reached || q.wants == Hq::Rested || q.leave == Hq::Unsaid) { if (const auto m = c.propose({int(h)}); m.count(int(h)) && !m.at(int(h)).empty() && m.at(int(h))[0].plan != Hq::Line && (q.stance == Stance::Attack || m.at(int(h))[0].chance >= 50)) { c.approve(int(h), m.at(int(h))[0]); continue; } }
+                c.goOn(int(h));
+                if (c.hqs[h].leave == Hq::Unsaid) c.stay(int(h));
+            }
+            if (d % 7 == 6) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == me && q.level == 2 && q.cell >= 0 && c.reported(me, q.cell, 12) > 0) ++weeks;
+        }
+        printf("--- h: %s, %d days, %d questions of %zu armies, %.1f a week and army before the enemy\n", country, days, all, each.size(), double(all) / std::max(1, weeks));
+        std::vector<std::pair<int, std::string>> l;
+        for (auto& [s, n] : why) l.push_back({n, s});
+        std::sort(l.rbegin(), l.rend());
+        for (auto& [n, s] : l) printf("   %3d  %s\n", n, s.c_str());
+        mark("h", std::string(country) + ": questions a week and army, x10", "one a week: 10 and less", 0, 10, 10.0 * all / std::max(1, weeks));
+    }
+}
+
 // ---- p: September 1939 as it was, nobody at the table: what must not be lost ----------------------------------------------
 void september() {
     Campaign c = begin("1939-09-01", "");
@@ -370,7 +409,7 @@ void september() {
 void slips() {
     puts("--- slips: the odds he reads and the outcome");
     printf("   %-52s %6s %8s %12s %12s\n", "", "odds", "taken", "loss said", "loss of a day");
-    int cases = 0, right = 0;
+    int cases = 0, right = 0, fought = 0;
     double wrong = 0;
     auto world_ = [&](Campaign& c, uint8_t me, int many) {
         const Ground& g = *c.ground;
@@ -380,8 +419,8 @@ void slips() {
         std::set<int> seen;
         for (auto& s : c.sightings(me)) if (!s.old && s.cell >= 0 && c.enemies(me, s.nation) && seen.insert(s.cell).second && std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.cell == s.cell && c.enemies(me, u.nation) && u.inField(); })) {
             Try t{s.cell, {}, 0, 0};
-            for (size_t i = 0; i < c.units.size() && t.who.size() < 4; ++i) if (const Unit& u = c.units[i]; u.nation == me && field(c, u) && u.state == State::Ready && u.start >= 9000 && g.apart(u.cell, s.cell) == 1 && u.cohesion > 750 && c.consider(int(i), Mission::Attack, s.cell)) t.who.push_back(int(i));
-            if (t.who.size() < 2) continue;
+            for (size_t i = 0; i < c.units.size() && t.who.size() < 4; ++i) if (const Unit& u = c.units[i]; u.nation == me && field(c, u) && u.state == State::Ready && u.start >= 9000 && g.apart(u.cell, s.cell) <= 2 && u.cohesion > 700 && c.consider(int(i), Mission::Attack, s.cell)) t.who.push_back(int(i));
+            if (t.who.empty()) continue;
             Campaign o = c;
             for (int i : t.who) o.units[size_t(i)].mission = Mission::Attack;
             const Reply r = o.consider(t.who[0], Mission::Attack, s.cell);
@@ -391,8 +430,11 @@ void slips() {
             if (r.odds > 0) all.push_back(std::move(t));
         }
         std::sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.odds < b.odds; });
+        std::set<size_t> tried;
         for (int k = 0; k < many && !all.empty(); ++k) {
-            const Try& t = all[size_t((2 * k + 1) * int(all.size()) / (2 * many))];
+            const size_t at_ = size_t((2 * k + 1) * int(all.size()) / (2 * many));
+            if (!tried.insert(at_).second) continue;
+            const Try& t = all[at_];
             Campaign o = c;
             for (int i : t.who) o.order(i, Mission::Attack, t.cell);
             int32_t before = 0, first = -1, loss = 0;
@@ -410,17 +452,17 @@ void slips() {
             ++cases;
             // Three to two and better should be won, two to three and worse lost; between them either is right.
             const bool good = t.odds >= 150 ? taken : t.odds <= 67 ? !taken : true;
-            right += good, wrong += std::fabs(std::log2(std::max(1.0, double(loss)) / std::max(1, t.lose)));
-            printf("   %-52s %5d%% %8s %12d %12d %s\n", (c.nations[me].name + ", " + std::to_string(t.who.size()) + " divisions, " + c.place(t.cell)).substr(0, 52).c_str(), t.odds, taken ? "yes" : "no", t.lose, loss, good ? "" : " <- not as said"), fflush(stdout);
+            right += good, fought += first >= 0, wrong += first < 0 ? 0 : std::fabs(std::log2(std::max(1.0, double(loss)) / std::max(1, t.lose)));
+            printf("   %-52s %5d%% %8s %12d %12d %s\n", (c.nations[me].name + ", " + std::to_string(t.who.size()) + (t.who.size() == 1 ? " division, " : " divisions, ") + c.place(t.cell)).substr(0, 52).c_str(), t.odds, taken ? "yes" : "no", t.lose, loss, good ? "" : " <- not as said"), fflush(stdout);
         }
     };
     {
         Campaign c = begin("1939-09-01", "France");
         for (int h = 0; h < 6 * 24 + 8; ++h) c.step();
-        world_(c, id(c, "Germany"), 4), world_(c, id(c, "Poland"), 2), world_(c, id(c, "France"), 4);
+        world_(c, id(c, "France"), 4), world_(c, id(c, "Germany"), 3), world_(c, id(c, "Poland"), 3);
     }
     mark("s", "of ten slips the outcome was as said", "9 or 10", 9, 10, 10.0 * right / std::max(1, cases));
-    mark("s", "losses of a day against the slip: off by a factor, x100", "under 1.6", 100, 160, 100 * std::exp2(wrong / std::max(1, cases)));
+    mark("s", "losses of a day against the slip: off by a factor, x100", "under 1.6", 100, 160, 100 * std::exp2(wrong / std::max(1, fought)));
 }
 }  // namespace
 
@@ -434,7 +476,6 @@ int main(int argc, char** argv) {
         else if (a == "--log") args.log = true; else if (a == "--trace") args.trace = true; else if (a == "--why") args.why = true;
         else which += a;
     }
-    if (const char* w = std::getenv("WITHOUT")) Campaign::without = w;
     if (which.empty()) which = "c";
     if (!data || !world.open(std::string(data) + "/europe.map", std::string(data) + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
     base = readGround(world, error);
@@ -442,7 +483,7 @@ int main(int argc, char** argv) {
     files = findFiles(argv[0]);
     for (char k : which) {
         const auto t = std::chrono::steady_clock::now();
-        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 's') slips(); else if (k == 'p') september();
+        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 's') slips(); else if (k == 'p') september(); else if (k == 'h') asks();
         printf("   %.0f s\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()), fflush(stdout);
     }
     printf("%d off the mark\n", off);

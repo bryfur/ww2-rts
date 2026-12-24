@@ -101,7 +101,7 @@ void Campaign::respond() {
         if (k.inside < kWorthIt) continue;
         // Out of it, while there is a way.
         int went = 0, who = -1;
-        for (int i : k.units) { if (without.find('l') != std::string::npos) break;
+        for (int i : k.units) {
             Unit& u = units[size_t(i)];
             if (!field(u) || (stance(u) != Stance::Hold && stance(u) != Stance::Halt) || u.mission == Mission::Withdraw || u.nextMission == Mission::Withdraw || u.mission == Mission::Refuge || !mayTake(u, false, hour)) continue;
             const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;
@@ -123,12 +123,11 @@ void Campaign::respond() {
             if (to < 0) continue;
             send(u, Mission::Withdraw, to, nations[u.nation].planHours), u.detached = hour + nations[u.nation].planHours + kStays, ++went, who = i;
         }
-        if (went >= 2) say(Event::FallsBack, units[size_t(who)].nation, k.cells[0], went >= 4 ? 2 : 1, std::to_string(went) + " divisions leave the country " + (place(k.cells[0]).find(' ') == std::string::npos ? "round " : "") + place(k.cells[0]) + " before the enemy can shut them in", true);
+        if (went >= 2) say(Event::FallsBack, units[size_t(who)].nation, k.cells[0], went >= 4 ? 1 : 0, std::to_string(went) + " divisions leave the country " + (place(k.cells[0]).find(' ') == std::string::npos ? "round " : "") + place(k.cells[0]) + " before the enemy can shut them in", true);
         // Or, on the way forward: those on foot hold the way open for those who have gone ahead.
         if (k.deep < kSpear || std::none_of(k.units.begin(), k.units.end(), [&](int i) { return stance(units[size_t(i)]) == Stance::Attack; })) continue;       // a front that is not straight is no spearhead
         const int most = std::min<int>(kCovers, 1 + int(k.units.size()) / 2);
-        int covers = without.find('c') != std::string::npos ? 99 : 0;
-        if (without.find('D') != std::string::npos) { int near8 = 0, near12 = 0, con = 0, foot = 0; for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; side_[u.nation] == s && !in[i] && u.inField() && stance(u) == Stance::Attack && !types[size_t(u.type)].motorised) { int a = 99; for (int c : k.neck) a = std::min(a, g.apart(u.cell, c)); if (a <= 8) ++near8, con += hostileNear(u.cell, u.nation) > 0, foot += field(u); near12 += a <= 12; } printf("        %s %02d:00 sack at %s: %zu squares, %zu divisions of %.0f, neck %zu long; on foot within 8: %d (%d in contact, %d free of other tasks), within 12: %d\n", dateOf(hour / 24).c_str(), hour % 24, place(k.cells[0]).c_str(), k.cells.size(), k.units.size(), double(k.inside), k.neck.size(), near8, con, foot, near12); }
+        int covers = 0;
         for (size_t c = k.neck.size(); c-- > 0 && covers < most;) {
             const int cell = k.neck[c];
             bool held_ = false;
@@ -142,7 +141,6 @@ void Campaign::respond() {
         }
     }
 
-    if (without.find('s') != std::string::npos) return;
     // Whoever stands long and thin: at his neck, from both sides of it.
     for (int s = 0; s < kSides; ++s) for (int t = 0; t < kSides; ++t) if (s != t && against_[s]) for (Sack& k : all[size_t(t)]) {
         if (k.units.empty() || !against_[s].has(units[size_t(k.units[0])].nation)) continue;
@@ -172,7 +170,7 @@ void Campaign::respond() {
         int many = 0;
         for (int i : free_) if (Unit& u = units[size_t(i)]; g.apart(u.cell, to) <= kStrikers && (sent < 2 * need_ || many < 2)) sent += power(u, true), ++many, send(u, Mission::Attack, to, nations[u.nation].planHours), u.detached = hour + nations[u.nation].planHours + kStrikes;
         const int a = ends(units[size_t(free_[0])].hq);
-        say(Event::Strikes, me, to, prize >= 4 * kWorthIt ? 2 : 1, (a >= 0 ? hqs[size_t(a)].name : nations[me].name) + " strikes at the flank of the enemy " + (place(to).find(' ') == std::string::npos ? "at " : "") + place(to) + ", to cut off those who have gone on", true).hq = a;
+        say(Event::Strikes, me, to, prize >= 4 * kWorthIt ? 1 : 0, (a >= 0 ? hqs[size_t(a)].name : nations[me].name) + " strikes at the flank of the enemy " + (place(to).find(' ') == std::string::npos ? "at " : "") + place(to) + ", to cut off those who have gone on", true).hq = a;
     }
 }
 

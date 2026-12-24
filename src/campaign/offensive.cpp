@@ -191,7 +191,6 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, Nations with, uint
         double square = 0;
         for (auto& [c, h] : squares) square += h * h;
         const bool island = x1 >= 0 && std::max(x1 - x0, y1 - y0) < kIsland && !p.works && s.stormed < kStirs;
-        if (without.find('I') != std::string::npos && s.sand) { printf("      %s: %zu camps, %d to %d and %d to %d, sum %.0f strongest %.0f late %.0f island %d works %d stormed %d own %.0f unseen %.2f\n", place(p.cell).c_str(), camps.size(), x0, x1, y0, y1, sum, once, late_, island, p.works, s.stormed, own, p.unseen); for (auto& c : camps) printf("          %s %.1f in %d apart %d\n", place(c.cell).c_str(), c.holds, c.in, g.apart(c.cell, p.cell)); }
         double local = kHere * p.holds * (1 + kDoubt * p.unseen), meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
         if (island) {
             local = (std::max(kTurned * once, std::sqrt(square)) + 1.2 * ghosts) * (1 + kDoubt * p.unseen) * (p.wet ? kWater : 1), meets = back = std::min(meets, local + kComes * late_);

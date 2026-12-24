@@ -20,7 +20,6 @@
 #include <array>
 #include <atomic>
 #include <cstdint>
-#include <cstdlib>
 #include <functional>
 #include <map>
 #include <memory>
@@ -223,6 +222,7 @@ constexpr int kDry = 30;                                        // Unit::fuel be
 // Per cent of the enemy's strength at which divisions attack that the player has sent, by a course he has signed or by an arrow (of that: careful all of it, steady two thirds): no
 // more than this, whatever their country's staffs would ask for. France's want 230, and his first attack stood for a week before two companies of frontier guards. Ours.
 constexpr int kSigned = 130;
+constexpr float kFire = 1.6f;                                   // what a defence that can shoot costs whoever comes at it [ours, tried with kSpends in campaign.cpp]
 constexpr int kStalled = 600;                                   // Unit::cohesion below which an attack stalls. Ours                                    // country ids on the map are below this
 struct Nation {
     std::string name;
@@ -1116,7 +1116,6 @@ public:
     // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
     // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
-    static inline std::string without = std::getenv("WITHOUT") ? std::getenv("WITHOUT") : "";                          // TRIAL
     static inline bool attacksAll = true;                        // offensive.cpp: false: nobody goes over to the attack in a war that is on, and nobody stops. Set by out/test_offensive alone, to see what hangs on it
     const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
     // front.cpp
@@ -1976,6 +1975,8 @@ private:
     bool mayTake(const Unit& u, bool asked, int32_t since) const;
     void underWay(Unit& u) { if (u.sent >= 0 && u.detached == u.sent + kUnderWay) u.detached = hour; }        // it is there, or has another word now: its staff has it
     void underWay(int hq) { if (hq >= 0 && size_t(hq) < under_.size()) for (int i : under_[size_t(hq)]) if (units[size_t(i)].train == Rail::None) underWay(units[size_t(i)]); }
+    // A word for the whole army is for those too who had been told off for a blow, a neck or a pocket: they come back to it.
+    void backToArmy(int hq) { underWay(hq); if (hq >= 0 && size_t(hq) < under_.size()) for (int i : under_[size_t(hq)]) if (Unit& u = units[size_t(i)]; u.train == Rail::None && u.detached > hour) u.detached = hour; }
     static constexpr int kUnderWay = 6 * 24;                    // hours for which no staff gives it anything else to do
     // answer.cpp: what a staff does when a front breaks, on either side of the break. A sack is land of one side that hangs on the rest of it by a neck: its squares, those of the neck from the sack outwards, who is in it, their strength, and the first square outside.
     // far, nearer: how many steps each of its squares, and each of the neck, is from there; deep: the farthest division.

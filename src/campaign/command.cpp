@@ -726,7 +726,7 @@ void Campaign::defend(int index) {
     // Out of lines of its own plan, and it will not hold where it stands: its staff finds the next one, and whoever is not in contact goes there first and digs. The rest follows when the
     // line is turned, half gone or hopeless, and not before it has stood there for some days: otherwise an army goes back from line to line before nobody.
     bool gives = false;
-    if (!forward && size_t(q.leg) >= q.legs.size() && hour > nation.warSince + 16 && without.find('b') == std::string::npos) {
+    if (!forward && size_t(q.leg) >= q.legs.size() && hour > nation.warSince + 16) {
         float stands = 0;                                       // with ground, trenches and works, against open ground
         int touch = 0;
         for (int i : mine) stands += power(units[size_t(i)], false) * std::min(3.0f, shield(units[size_t(i)]) / 1.2f), touch += types[size_t(units[size_t(i)].type)].kind != Type::Fortress && hostileNear(units[size_t(i)].cell, me) > 0;
@@ -881,7 +881,7 @@ void Campaign::drill(int i) {
         const bool spent = u.cohesion < (told ? kStalled : 560) || (!told && u.fatigue > 880) || (stores(u) < 90 && !u.cut) || driesOut(u);        // shut in it fights with what it has, but no lorry runs without petrol
         const bool stopped = was == Reason::Worn || was == Reason::Tired || was == Reason::NoSupply;
         // One that weeks of battle have worn has 700 in it no more: it goes on with as much as it can get back, a little shorter each time, and not never again.
-        const int again = without.find('w') != std::string::npos ? 700 : std::min(700, std::max(kStalled, heart(u) - 20));
+        const int again = std::min(700, std::max(kStalled, heart(u) - 20));
         const bool resting = u.assault < 0 && u.path.empty() && u.next < 0 && (told ? was == Reason::Worn && u.cohesion < again : u.cohesion < again || u.fatigue > 650);
         if (!leaving && (spent || resting)) {
             u.assault = -1, u.path.clear();
@@ -964,7 +964,7 @@ void Campaign::drill(int i) {
         return;
     }
     // Who has gone ahead on wheels does not run on by himself into more than those about him are a match for: he waits for the others.
-    if (attacking && !told && t.motorised && !u.cut && without.find('a') == std::string::npos) if (const float foe = expected(u.nation, u.cell, kAbout); foe > 0) {
+    if (attacking && !told && t.motorised && !u.cut) if (const float foe = expected(u.nation, u.cell, kAbout); foe > 0) {
         float with = 0;
         for (int y = -kAbout; y <= kAbout; ++y) for (int x = -kAbout; x <= kAbout; ++x) if (const int qx = g.x(u.cell) + x, qy = g.y(u.cell) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) for (int j : at(qy * g.w + qx)) if (friends(u.nation, units[size_t(j)].nation)) with += power(units[size_t(j)], true);
         if (foe > kAlone * with) { u.path.clear(); if (u.reason == Reason::None) u.reason = Reason::Neighbours; return; }

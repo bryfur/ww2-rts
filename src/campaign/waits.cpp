@@ -4,6 +4,7 @@
 #include "campaign.hpp"
 #include "states/phrase.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 namespace campaign {
@@ -11,6 +12,8 @@ namespace campaign {
 namespace {
 std::string count(int64_t n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
 std::string days(int n) { static const char* w[] = {"no days", "a day", "two days", "three days", "four days", "five days", "six days"}; return n >= 0 && n < 7 ? w[n] : std::to_string(n) + " days"; }
+std::string lower(std::string s) { if (!s.empty()) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
+constexpr int kBetter = 15;                                     // points of its staff's reckoning by which another course has to be the better one before it asks. Ours
 std::string losses(int n) { return n < 50 ? " Losses were very light." : " " + count(n < 1000 ? (n + 5) / 10 * 10 : (n + 50) / 100 * 100) + " men lost."; }
 }  // namespace
 
@@ -188,6 +191,19 @@ void Campaign::onward(int h) {
             const int early = (std::abs(q.due - hour) + 12) / 24;
             s += !early ? ", as planned" : ", " + days(early) + (q.due > hour ? " earlier than planned" : " later than planned");
         }
+        // A place on the way of the plan it has: it goes on to the next by itself, and says so. He is asked where the plan ends.
+        if (!order && q.chosen.plan == Hq::Drive && size_t(q.leg) < q.legs.size() && enemies(me, owner[size_t(q.legs[size_t(q.leg)].cell)]) && !beyond(me, q.legs[size_t(q.leg)].cell)
+            && std::any_of(q.legs.begin(), q.legs.begin() + q.leg, [&](const Leg& l) { return ground->apart(l.cell, goal) <= 1; })) {
+            const int cost = q.cost, next = q.legs[size_t(q.leg)].cell;
+            const auto courses = propose({h});
+            if (const auto mine = courses.find(h); mine != courses.end()) for (const Hq::Option& o : mine->second) if (o.plan == Hq::Drive && ground->apart(o.objective, next) <= 1) {
+                q.chosen = {};
+                if (!approve(h, o)) break;
+                hqs[size_t(h)].cost = cost;
+                say(Event::Done, me, goal, 1, s + (about ? ", though the enemy is still close," : "") + " and goes on to " + aim(hqs[size_t(h)], next) + "." + losses(cost), true).hq = h;
+                return;
+            }
+        }
         return over(Hq::Reached, s + "." + (about && !order ? " The enemy is still close." : "") + losses(q.cost));
     }
     if (!order && hour >= q.chosenUntil && !faces(h)) return stay(h), await(h);                      // nobody left before it: nothing to ask
@@ -204,7 +220,16 @@ void Campaign::onward(int h) {
         for (size_t k = 1; k < std::size(stuck); ++k) if (stuck[k] && (!most || stuck[k] > stuck[most])) most = k;
         std::string s = q.name + " has been held up " + (near <= 1 ? "before " : std::to_string(near * 8) + " km from ") + aim(q, goal) + " for three days.";
         if (most && stuck[most] * 3 >= all) { s += " " + count(stuck[most]) + " of its " + count(all) + " divisions " + (stuck[most] == 1 ? "reports" : "report") + ": " + words(Reason(most)) + "."; }
-        q.nearAt = hour + 4 * 24;                               // it goes on trying; the next word about it no sooner than a week from now
+        // It goes on trying, and the arrow shows it (bouts.cpp). A question is what has another answer than "go on": its staff would do something else by now, or a week has gone by; and nobody asks what to do before
+        // a great town that is being starved. Else it is told once.
+        const bool siege = goal >= 0 && stronghold(goal), other = !q.options.empty() && !order && q.options.front().plan != Hq::Halt && (q.options.front().plan != q.chosen.plan || ground->apart(q.options.front().objective < 0 ? goal : q.options.front().objective, goal) > 3) && q.options.front().score > q.score + kBetter;
+        const int stood = hour - q.nearAt;
+        if (!other && (siege || stood < 7 * 24)) {
+            if (stood < 72 + 14 && std::none_of(events.rbegin(), events.rbegin() + std::min<ptrdiff_t>(ptrdiff_t(events.size()), 4000), [&](const Event& e) { return e.hq == h && e.hour > hour - 72 && e.text.find(" has been held up ") != std::string::npos; })) say(Event::Note, me, goal, 1, s + (siege ? " It is a siege, and takes its time." : " It goes on trying.") + losses(q.cost), true).hq = h;
+            return;
+        }
+        q.nearAt = hour + 4 * 24;                               // the next word about it no sooner than a week from now
+        if (other) s += " Its staff would rather " + lower(q.options.front().name) + ".";
         return come(h, Hq::HeldUp, s + losses(q.cost));
     }
     // A pocket to be closed beside the way.

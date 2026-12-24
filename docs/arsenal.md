@@ -39,3 +39,47 @@ The yards do as much work as the yards of history did: whoever adds a ship slows
 | At large | `gives` of the programme: what the drawing is worth against what it replaces, by the duel, thousandths, felt as far as it has been built |
 | Ship | `navy::Book::classes` gets a class; the ship itself is one of `Navy::ships`, `Building`, and joins a fleet as all others do |
 | File | part 23, only if something was signed or a yard touched. It holds the drawings whole, so that a saved war needs nothing else |
+
+## Tanks (`src/arsenal/tank.cpp`; `data/arsenal/hulls.tsv`, `guns.tsv`, `engines.tsv`)
+
+Six countries, 31 hulls, 41 guns, 36 engines. A hull carries what it had: weight, plates, engine, speeds, the men in its turret, the ring its turret turns on, what its springs were made for, and of how many a hundred fall out on 200 km of road.
+
+- **Weight** is the plates (a millimetre on a square metre is 7.85 kg, over the front with the turret's and over the sides as far as the purpose asks for it), the gun with its mount and shells, the engine, the men. **Speed** follows horsepower a tonne, less than in proportion, and never beyond what the running gear bears.
+- **Falling out** goes with the fourth power of the load on the springs. More than a tenth beyond what they bear is refused.
+- **The ring** decides what goes into the turret; without a turret the width of the hull does. Two or three men need room beside the breech. So the Panzer III never gets the long 7.5 cm gun in a turret, nor the T-34 of 1940 the 85 mm, as in history.
+- **The duel** (`duel()`) is ten against ten of a foe with the battle's own terms (`src/sim/duel.hpp`): aimed shots, hits by distance, what goes through the plate, three shots in four on the front, a hole in two and a half that ends it. It stops when one side is down to three. The battle itself has ground, cover and commanders; the page says what the two are worth in the open.
+- **What it is worth at large** (`worth()`) is the same against what it replaces, with its fire on infantry, its speed across country and how many arrive: at most 180 thousandths, about what the best programmes of `programmes.tsv` give.
+- **On the field** `sim::equip()` puts it behind the tables; `Campaign::carries()` gives it to as many companies as the works have sent tanks for, always the same ones first. Some fall out on the way (`failing()`): more than of the old model, and those with the faults of hurried trials. The diary tells of its first battle (`proved()`).
+
+Held against the Panzer IV G (24.1 t reckoned, 23.6 weighed), Panzer III J (21.1; 21.5), Sturmgeschütz 40 (21.5; 23.2), Marder (9.8; 10.7), the Matilda with a 6 pounder and the T-34 with 57 mm: `out/test_arsenal`.
+
+## Aircraft (`plane.cpp`; `frames.tsv`, `aero.tsv`, `planearms.tsv`)
+
+29 airframes, 46 engines, 31 sets of guns. Speed goes with the cube root of the power, climb with horsepower a tonne, range with the petrol and against weight and power; bombs beyond what it was built for cost range; its wings bear so much and no more. Held against the Bf 109 F (599 km/h reckoned, 600 flown), the Spitfire V (599; 600), the Hurricane II C (539; 540) and the Yak-1 of 1942 (608; 592).
+Groups get it one after the other as the works send machines (`Campaign::rearm()`), and fly as far as it does; its bombs are what a raid carries.
+
+## Ships (`ship.cpp`; `turrets.tsv`, `navies.tsv`, `treaties.tsv`, `shipnames.tsv`)
+
+Hull, engines, plates, turrets and all that stands on deck are weighed one by one, and the ship is made as long as she must be to carry them. Fourteen ships that were built come out within 18 % of their tons and mostly within 10: Bismarck, Scharnhorst, King George V, Richelieu, Admiral Hipper, Southampton, Dido, a Type 1936, a Tribal, VII C, IX, a T, a Flower, Ark Royal. Months are those the navies really took (`navies.tsv`).
+A carrier's aircraft are only a number yet: the war at sea has no rule for them.
+
+## The yards (`src/campaign/yards.cpp`; `yards.tsv`, `laid.tsv`)
+
+- **865 ships** with the day on which each was laid down, for the six navies from 1936 on, 604 of them out of Wikidata's statements (medium), the others reckoned back from the day of commission or from memory (low). 23 great ones that no list of `data/oob` has, because they were not in commission by the end of 1941 (Anson and Howe, Lion and Temeraire, H and J, Clemenceau, Joffre, Roma, the Soviet giants), take their slips all the same.
+- **Until he says something** the page shows what lay there, and every ship is ready on her day. From his first word on she is ready when her work is done. Left alone, all come within a day or two of history (test_yards: 0 of 837 later).
+- **The hands**: what history's ships asked for at the most in that year, in Reichsmark a day, times the floor of the shipyards (page Works) since then, less the bombs. Two fifths of her usual pace everybody gets; the rest goes by order. `Before all others` is a quarter more.
+- **Slips**: great, middle and small. A ship holds hers until she is launched; one that finds none waits. Small ones grow in number as they did in history.
+- **As a carrier**: a hull of more than 9,000 tonnes that is not nearly finished keeps what is under the water and needs half a carrier's time from there on.
+- **Damaged ships first** mends half as fast again in our harbours and slows every new ship by 15 %.
+- **Treaties** (`breaks()`): the first ship beyond one is told in every newspaper and gives those who had signed it six points more alarm (`States::startle`), as much as an eighth of what they need to act. Once for each treaty.
+- A yard whose town the enemy takes is lost with all that lies in it.
+
+## Weak, and next
+
+- Only the player's laboratories develop his drawings. `sign()` and `layDown()` ask nobody who he is, but computer-led countries have no teams to give (`Research::start` is the led country's), and nobody yet decides for them what to draw.
+- A foe is one tank, the best that Research has heard of. When reports (branch reports) say what is known, `known_of()` is the place to ask them.
+- The petrol a tank burns is shown and not felt; so are the men a ship needs.
+- Carriers are guns with a number of aircraft. Escort carriers and corvettes are not tied to their programmes.
+- Rings, weights of guns, prices, slips and nearly all of `aero.tsv` are from memory; the table says low. Corvettes of the Royal Navy are in no list of data/oob: nobody has any until he lays them down.
+- Looks: a tank without a turret is a Sturmgeschütz or a gun on tracks in Germany, and keeps its turret on the field elsewhere: the pack has no other. Aircraft are not drawn anew.
+- If a later version puts more models or ship classes into the files, the drawings of older saves move behind them (`renumber()`); more models of the economy in the middle of its table still break a save, as before.

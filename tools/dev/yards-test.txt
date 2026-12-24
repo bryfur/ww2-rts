@@ -1,0 +1,51 @@
+# start: --front
+# The yards, in January 1936 as Germany: the page shows the slips as they were; one ship is hastened, one stopped, one of a class of his own is drawn up and laid down under a name.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+click @waters
+wait 0.6
+shot yards0
+click @sea:yards
+wait 0.8
+shot yards1
+click @yard:first
+wait 0.4
+expect yards: first
+try @yard:idea
+wait 0.6
+shot yards7
+click @yard:lay
+wait 0.4
+click @yard:kind:4
+wait 0.4
+click @yard:more
+wait 0.5
+shot yards2
+click @yard:kind:0
+wait 0.3
+click @yard:design
+wait 0.8
+shot yards3
+click @ship:turrets:more
+click @ship:knots:more
+click @ship:flak:2
+wait 0.7
+shot yards4
+click @draft:sign
+wait 0.8
+shot yards5
+click @yard:go
+wait 0.8
+expect laid down
+shot yards6
+click @sea:away
+no @sea:away

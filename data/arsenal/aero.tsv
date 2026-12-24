@@ -1,0 +1,48 @@
+# Aircraft engines: horsepower for a few minutes, kg, and the month from which they can be had in numbers. From memory of the articles named, to be checked.
+nation	id	name	hp	kg	needs	from	source	confidence
+DE	jumo210	Jumo 210	700	440			enwiki: Junkers Jumo 210	low
+DE	db601	DB 601 A	1100	590		1938-06	enwiki: Daimler-Benz DB 601	low
+DE	jumo211	Jumo 211	1100	585			enwiki: Junkers Jumo 211	low
+DE	db601e	DB 601 E	1350	700		1941-01	enwiki: Daimler-Benz DB 601	low
+DE	db605	DB 605	1475	745		1942-01	enwiki: Daimler-Benz DB 605	low
+DE	bmw801	BMW 801	1700	1010		1941-03	enwiki: BMW 801	low
+DE	jumo213	Jumo 213	1900	920		1944-04	enwiki: Junkers Jumo 213	low
+DE	db603	DB 603	1750	910		1942-09	enwiki: Daimler-Benz DB 603	low
+DE	jumo211j	Jumo 211 J	1420	720		1941-06	enwiki: Junkers Jumo 211	low
+GB	kestrel	Kestrel	745	445			enwiki: Rolls-Royce Kestrel	low
+GB	mercury	Mercury	840	485			enwiki: Bristol Mercury	low
+GB	pegasus	Pegasus	1000	515			enwiki: Bristol Pegasus	low
+GB	merlin3	Merlin II	1030	620			enwiki: Rolls-Royce Merlin	low
+GB	merlin20	Merlin XX	1280	660		1940-06	enwiki: Rolls-Royce Merlin	low
+GB	merlin45	Merlin 45	1250	630		1941-02	enwiki: Rolls-Royce Merlin	low
+GB	merlin61	Merlin 61, for the thin air	1580	745	fighter3		enwiki: Rolls-Royce Merlin	low
+GB	griffon	Griffon	2000	895		1942-10	enwiki: Rolls-Royce Griffon	low
+GB	hercules	Hercules	1400	840		1940-01	enwiki: Bristol Hercules	low
+GB	sabre	Sabre	2100	1070		1941-06	enwiki: Napier Sabre	low
+FR	hs12y31	Hispano-Suiza 12Y-31	860	475			enwiki: Hispano-Suiza 12Y	low
+FR	hs12y45	Hispano-Suiza 12Y-45	930	480		1939-06	enwiki: Hispano-Suiza 12Y	low
+FR	hs12y51	Hispano-Suiza 12Y-51	1100	490		1940-03	enwiki: Hispano-Suiza 12Y	low
+FR	hs12z	Hispano-Suiza 12Z	1300	620		1941-06	enwiki: Hispano-Suiza 12Z	low
+FR	gr14m	Gnome-Rhône 14M	700	420			enwiki: Gnome-Rhône 14M	low
+FR	gr14n	Gnome-Rhône 14N	1060	620			enwiki: Gnome-Rhône 14N	low
+FR	gr14r	Gnome-Rhône 14R	1500	800		1941-01	enwiki: Gnome-Rhône 14R	low
+SU	m25	M-25	750	435			enwiki: Shvetsov M-25	low
+SU	m62	M-62	1000	490		1938-06	enwiki: Shvetsov ASh-62	low
+SU	m100	M-100	830	470			enwiki: Klimov M-100	low
+SU	m103	M-103	950	500		1938-01	enwiki: Klimov M-103	low
+SU	m105	M-105	1050	570		1940-01	enwiki: Klimov M-105	low
+SU	m105pf	M-105 PF	1210	600		1942-05	enwiki: Klimov M-105	low
+SU	m82	ASh-82	1600	860		1941-06	enwiki: Shvetsov ASh-82	low
+SU	am38	AM-38	1600	860		1940-10	enwiki: Mikulin AM-38	low
+SU	am35	AM-35	1350	830		1940-01	enwiki: Mikulin AM-35	low
+IT	a30	Fiat A.30	600	480			enwiki: Fiat A.30	low
+IT	a74	Fiat A.74	850	590			enwiki: Fiat A.74	low
+IT	a80	Fiat A.80	1000	725			enwiki: Fiat A.80	low
+IT	ar126	Alfa Romeo 126	780	510			enwiki: Alfa Romeo 126	low
+IT	ar135	Alfa Romeo 135	1000	880		1938-06	enwiki: Alfa Romeo 135	low
+IT	ra1000	DB 601, built in Italy	1075	590		1941-01	enwiki: Daimler-Benz DB 601	low
+IT	ra1050	DB 605, built in Italy	1475	745		1943-01	enwiki: Daimler-Benz DB 605	low
+ES	a30es	Fiat A.30	600	480			enwiki: Fiat A.30	low
+ES	hs12z	Hispano-Suiza 12Z	1050	620			enwiki: Hispano-Suiza 12Z	low
+ES	jumo211es	Jumo 211	1000	585			enwiki: Junkers Jumo 211	low
+ES	merlines	Hispano-Suiza 12Z-17	1300	640		1943-01	enwiki: Hispano-Suiza 12Z	low

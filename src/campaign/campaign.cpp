@@ -154,6 +154,7 @@ void Campaign::step() {
     broadside();
     if (hour % 6 == 0 || hour == start) supplies();
     if (hour % 24 == 3) relay();
+    if (hour % 24 == 3 && !docks.empty()) shipyards();
     if (hour % 3 == 0 || hour == start) look();
     else believe();
     if (hour % 24 == 4) allot();

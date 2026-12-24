@@ -173,6 +173,19 @@ float Ui::layFleets(Paint& p, app::Game& g, float width, float most) {
             fact("Sunk by our side", tons(m.theirs), -1, false);
         }
         if (const auto k = std::find_if(b.goods.begin(), b.goods.end(), [](auto& q) { return q.vital; }); k != b.goods.end() && k->weeks < 104) { const auto& q = *k; fact("Runs short first", q.name + say(", %d weeks", int(q.weeks + 0.5)), -1, q.weeks < 5); }
+        if (g.war->drafting && !g.war->landId(g.nation).empty()) {                // yards.cpp
+            yardsNow(g, false);
+            int on = 0, soon = -1;
+            for (size_t k = 0; k < yards_.docks.keels.size(); ++k) if (const auto& q = yards_.docks.keels[k]; q.state != campaign::Keel::Waits) { ++on; if (!q.stopped && (soon < 0 || q.need - q.work < yards_.docks.keels[size_t(soon)].need - yards_.docks.keels[size_t(soon)].work)) soon = int(k); }
+            const std::string next = soon < 0 ? "" : "the " + keelName(g, yards_.docks.keels[size_t(soon)]) + " next";
+            item(25, [this, &p, s, l, on, next](float x, float y, float r) {
+                const Rect row{x, y + 2 * s, r, y + 23 * s};
+                p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, over(row) ? 0.13f : 0.06f)), p.t.frame(row.x0, row.y0, row.x1, row.y1, l, alpha(kInk, 0.3f));
+                p.sign(x + 7 * s, y + 17 * s, "Our yards", 13.5f), p.sign(r - 7 * s, y + 17 * s, fits(p, on ? say("%d ships", on) + (next.empty() ? "" : ", " + next) : "nothing on the slips", 12, r - x - 84 * s), 12, on ? kFaint : kRed, Right);
+                if (over(row)) hint_ = "What lies on our slips, and what is laid down next";
+                hots_.push_back({row, [this] { seaPage_ = true, seaTab_ = 4, sound::play(sound::Cue::Paper); }, {}, "sea:yards"});
+            });
+        }
         if (!seaIdeas_.empty()) {
             const app::FleetIdea i = seaIdeas_[0];
             const auto why = p.lines(i.why, 12.5f, inner - 16 * s), what = p.lines(i.what, 12.5f, inner - 16 * s);
@@ -484,9 +497,9 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     p.sign(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 15, kFaint, Right);
-    static const char* const pages[] = {"What comes by sea", "Sunk and built", "Warships lost", "Reports"};
+    static const char* const pages[] = {"What comes by sea", "Sunk and built", "Warships lost", "Reports", "Yards"};
     float tx = x;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < 5; ++i) {
         const float tw = wide(p, pages[i], 17) + 24 * s;
         const Rect r{tx, y0 + 24 * s, tx + tw, y0 + 54 * s};
         const bool here = seaTab_ == i;
@@ -499,7 +512,8 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
     const Rect r{x, y0 + 72 * s, e, y0 + h - 54 * s};
     const auto& b = seaBooks_;
     const float mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.62f);
-    if (seaTab_ == 0) {
+    if (seaTab_ == 4) yardsPage(p, g, {x, y0 + 68 * s, e, y0 + h - 52 * s});      // yards.cpp
+    else if (seaTab_ == 0) {
         // Each lane: what it carries, how much in a month, and how much of that arrives.
         p.title(r.x0, r.y0 + 16 * s, "Our lanes", 22);
         p.sign(mid - 24 * s, r.y0 + 14 * s, b.plan ? tons(b.comes) + " of " + tons(b.plan) + " a month arrive" : "", 13.5f, b.comes * 10 < b.plan * 6 ? kRed : kInk, Right);

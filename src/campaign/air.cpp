@@ -109,7 +109,7 @@ void Campaign::handWing(int wing, int to) { if (wing >= 0 && size_t(wing) < wing
 bool Campaign::aired() const {
     return !bombings.empty() || std::any_of(airHqs.begin(), airHqs.end(), [](const AirHq& q) { return q.order.reach || q.order.keep || q.order.night || q.order.alone; });
 }
-double Campaign::load(const Wing& w) const { return w.role == Role::Dive ? 0.4 : w.role != Role::Bomber ? 0 : w.reach > 700 ? 1.2 : 0.8; }       // ours: Ju 87 0.5 at most, Do 17 1.0, He 111 and Wellington 1.5 to 2 on short ways, less on long ones
+double Campaign::load(const Wing& w) const { for (auto& a : arms) if (a.sort == Drawing::Plane && a.nation == w.nation && a.name == w.plane && w.role != Role::Fighter) return a.flies.bombs * 0.0007; return w.role == Role::Dive ? 0.4 : w.role != Role::Bomber ? 0 : w.reach > 700 ? 1.2 : 0.8; }       // ours: Ju 87 0.5 at most, Do 17 1.0, He 111 and Wellington 1.5 to 2 on short ways, less on long ones
 
 // Whether a country's bombers are led to their target by beams: src/research has the programme.
 bool Campaign::beams(uint8_t n) const {

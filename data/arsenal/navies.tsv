@@ -1,0 +1,8 @@
+# How long a navy's yards take, against Britain's, thousandths: by what its ships of 1935 to 1941 really took from laying down to commission (data/arsenal/laid.tsv). boats: submarines. crew: men, against Britain's. cruise: what a destroyer reaches at 15 knots, sea miles: classes.tsv.
+nation	pace	boats	crew	destroyer_range
+DE	1000	640	1080	2100
+GB	1000	1000	1000	5300
+FR	1330	1500	1000	2900
+SU	1600	1300	1050	2500
+IT	1180	820	1000	2600
+ES	2100	1800	1000	4500

@@ -6,7 +6,7 @@
 
 namespace nation {
 namespace {
-int useOf(const Data& d, const Work& w) { return w.kind == Work::Pieces ? int(d.designs[size_t(w.what)].shop) : w.kind == Work::Store ? int(ForAmmo) : w.kind == Work::Floor ? int(ForBuilding) : -1; }
+int useOf(const Data& d, const Work& w) { return w.kind == Work::Pieces ? size_t(w.what) < d.designs.size() ? int(d.designs[size_t(w.what)].shop) : int(ForTanks) : w.kind == Work::Store ? int(ForAmmo) : w.kind == Work::Floor ? int(ForBuilding) : -1; }
 bool steel(const Work& w) { return w.done < 0 && w.kind >= Work::Pieces && (w.kind != Work::Floor || w.made < w.amount); }
 std::string number(int64_t v) {
     std::string t = std::to_string(std::llabs(v));
@@ -46,6 +46,22 @@ int Economy::start(Work w) {
     } else w.formation = -1;
     works_.push_back(w), arrange();
     return w.id;
+}
+void Economy::exchange(int fresh, int64_t most) {
+    int64_t n = std::min(most, depot_[fresh]);
+    for (int pass = -(1 << 30); n > 0;) {
+        int best = -1, from = 1 << 30;
+        for (size_t i = 0; i < data->designs.size(); ++i) if (auto& g = data->designs[i]; !g.own && g.kind == data->designs[size_t(fresh)].kind && fielded_[i] > 0 && g.from > pass && g.from < from) from = g.from, best = int(i);
+        if (best < 0) return;
+        const int64_t m = std::min(n, fielded_[best]);
+        fielded_[best] -= m, depot_[best] += m, fielded_[fresh] += m, depot_[fresh] -= m, n -= m, pass = from;
+    }
+}
+bool Economy::armed(const std::vector<int32_t>& mix) {
+    size_t n = 0;
+    for (size_t i = 0; i < data->designs.size(); ++i) if (data->designs[i].own) policy.mix[i] = n < mix.size() ? mix[n++] : 0;
+    arrange();
+    return std::all_of(works_.begin(), works_.end(), [&](auto& w) { return w.kind != Work::Pieces || size_t(w.what) < data->designs.size(); });
 }
 void Economy::stop(int id) {
     for (size_t i = 0; i < works_.size(); ++i) if (works_[i].id == id && works_[i].done < 0) {

@@ -1,6 +1,7 @@
 // The player's table: the map with orders and plans drawn on it, and the papers around it.
 #pragma once
 #include "campaign/aims.hpp"
+#include "blueprint.hpp"
 #include "paint.hpp"
 #include "words.hpp"
 #include "account.hpp"
@@ -515,6 +516,7 @@ private:
     void labOverview(Paint&, app::Game&, Rect), labField(Paint&, app::Game&, Rect, int field), labDetail(Paint&, app::Game&, Rect, int programme), labDoctrine(Paint&, app::Game&, Rect), labAbroad(Paint&, app::Game&, Rect);
     void labBar(Paint&, Rect, const research::Research&, const research::Run&), labPace(Paint&, app::Game&, Rect, const research::Run&);
     float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
+    void blueprint(Paint&, Rect, const Outline&, uint32_t ink, bool sheet, const Outline* was = nullptr);         // blueprint.cpp: one of his own
     void board(Paint&, Rect, const std::string& way, uint32_t ours, uint32_t theirs);          // a way to fight, as on a blackboard
     bool labLies(const app::Game&) const { return !labSlips_.empty() && slips_.top(kResearch) && tool_ == Tool::None && !drawing_ && papers_ && !modal(); }         // the slip of a programme lies there to be seen
     void labTell(app::Game&), labSlip(Paint&, app::Game&), labOrder(app::Game&, int design);
@@ -523,6 +525,40 @@ private:
     std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
     uint32_t labTold_ = 0;
     int labWar_ = -1;
+    // arsenal.cpp: tanks, aircraft and ships of his own on the drawing board (src/arsenal), a part of Research
+    struct Drafting {
+        bool open = false, naming = false, instead = true, own = false;         // own: he has written the name himself
+        int sort = 0, war = -1, nation = 0;                     // campaign::Drawing::Sort
+        arsenal::TankDraft tank;
+        arsenal::PlaneDraft plane;
+        arsenal::ShipDraft ship;
+        std::string name;
+        Outline shown;                                          // it follows what he chooses
+        bool fresh = true;                                      // and is there at once when the page is opened
+        int metres = 500;                                       // of the duel
+        struct Idea { bool known = false; int day = -1; arsenal::TankDraft tank; std::string text; } idea;
+    } draft_;
+    void draftOpen(app::Game&, int sort), draftSheet(Paint&, app::Game&, Rect), draftTank(Paint&, app::Game&, Rect), draftShip(Paint&, app::Game&, Rect), draftPlane(Paint&, app::Game&, Rect), rangeMap(Paint&, const app::Game&, Rect, int cell, int far, int was), draftFoot(Paint&, app::Game&, Rect, const std::string& no, int from, const std::vector<std::string>& needs, int days, int risk, const std::string& base, std::function<int()> sign);
+    bool draftKey(int key);
+    bool chip(Paint&, Rect, const std::string& text, const std::string& right, bool on, int state, std::function<void()> click, const std::string& name, const std::string& hint = "");      // one of a few choices. state: 0 to be had, 1 not yet, 2 it does not go with the rest
+    struct Whence { bool now = true; int waits = 0, early = 0; std::string text; };       // whether something can be had today; else until when his laboratories have to wait for another programme, by how many days it is before its time, and either in words
+    Whence whence(const app::Game&, const std::vector<std::string>& needs, int from) const;
+    void draftThink(const app::Game&);
+    // yards.cpp: the slips and what lies on them, a page of the Navy (Campaign::docks)
+    struct Yards {
+        int day = -1, foreseen = -1, war = -1, kind = arsenal::Destroyer, plan = 0, many = 1, ready = -1;          // many: ships of a class laid down together; foreseen: the day on which `ahead` was reckoned
+        bool dirty = true, touched = false, lays = false, naming = false;
+        campaign::Docks docks;
+        std::vector<campaign::Campaign::Forecast> ahead;        // of each of its keels
+        std::vector<campaign::ShipPlan> plans;
+        int64_t pot = 0, ask = 0;                               // what the yards do in a day, and what is asked of them
+        int last = -1;                                          // of several: when the last of them is ready
+        std::string chosen, name, asked, later;                 // the ship he looks at; the name of the next; what was reckoned last, and whom she makes wait
+    } yards_;
+    std::string yardIdea(const app::Game&, int& kind) const;    // what the admirals would lay down, and why; "": nothing presses
+    void yardsNow(const app::Game&, bool ahead), yardsPage(Paint&, app::Game&, Rect), yardLay(Paint&, app::Game&, Rect), yardDo(app::Game&, const campaign::Keel&, const std::function<void(int ship)>& what);
+    std::string keelName(const app::Game&, const campaign::Keel&) const;
+    bool yardKey(int key);
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date

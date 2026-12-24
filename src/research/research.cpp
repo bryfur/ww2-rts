@@ -99,7 +99,7 @@ void Research::step(const World& w) {
         if (day_ > C.until && day_ % 90 == c % 90 && k.runs.size() < 4) {
             int best = -1, most = 0;
             for (int p = 0; p < int(data->programmes.size()); ++p) {
-                if (has(c, p) || run(c, p) || dropped(c, p) || lacking(c, p) >= 0 || data->programmes[size_t(p)].ripe > day_) continue;
+                if (data->programmes[size_t(p)].own >= 0 || has(c, p) || run(c, p) || dropped(c, p) || lacking(c, p) >= 0 || data->programmes[size_t(p)].ripe > day_) continue;
                 int v = int(roll(c, p, 9)) / 10;
                 for (int o = 0; o < int(data->countries.size()); ++o) if (const Row* r = data->of(o, p)) v += r->ready < day_ + 360 ? 100 : 0;
                 if (v > most) most = v, best = p;
@@ -149,6 +149,7 @@ void Research::ready(int c, Run& r) {
 // ---- What he can do --------------------------------------------------------------------------------------------
 int Research::lacking(int c, int p) const { for (int n : data->programmes[size_t(p)].needs) if (!has(c, n)) return n; return -1; }
 Can Research::can(int c, int p) const {
+    if (const int whose = data->programmes[size_t(p)].own; whose >= 0 && whose != c) return Can::Needs;
     if (has(c, p)) return Can::Has;
     if (const Run* r = run(c, p)) return r->asks ? Can::Asks : Can::Runs;
     if (lacking(c, p) >= 0) return Can::Needs;
@@ -273,6 +274,7 @@ void Research::listen(const World&) {
 }
 const Facts& Research::facts(int c, int p) const {
     static const Facts none;
+    if (data->programmes[size_t(p)].own >= 0) return data->programmes[size_t(p)].facts;
     if (const Row* r = data->of(c, p)) return r->facts;
     const Row* first = nullptr;
     for (auto& r : data->rows) if (r.programme == p && (!first || r.ready < first->ready)) first = &r;
@@ -444,7 +446,7 @@ int Research::due(int c, int p) const {
 
 bool Research::sound() const {
     if (!data || desks_.size() != data->countries.size() || led < -1 || led >= int(desks_.size())) return false;
-    const int n = int(data->programmes.size()), w = int(data->ways.size());
+    const int n = int(data->programmes.size()) + beyond, w = int(data->ways.size());
     if (edge_.size() != desks_.size() * kMeasures || std::any_of(edge_.begin(), edge_.end(), [](int e) { return e < 500 || e > 2000; })) return false;
     for (auto& k : desks_) {
         for (auto& r : k.runs) if (r.programme < 0 || r.programme >= n || r.pace > Pace::Hurried || r.teams > 6 || r.need <= 0 || r.work < 0) return false;
@@ -455,6 +457,23 @@ bool Research::sound() const {
     }
     for (auto& h : heard_) if (h.country < 0 || h.country >= int(desks_.size()) || h.programme < 0 || h.programme >= n) return false;
     return true;
+}
+void Data::own(const std::vector<Programme>& all) {
+    if (!tables) tables = int(programmes.size());
+    programmes.resize(size_t(tables));
+    for (auto& p : programmes) std::erase_if(p.after, [&](int a) { return a >= tables; });
+    for (auto& p : all) { for (int n : p.needs) programmes[size_t(n)].after.push_back(int(programmes.size())); programmes.push_back(p); }
+    row.assign(countries.size() * programmes.size(), -1);
+    for (size_t i = 0; i < rows.size(); ++i) row[size_t(rows[i].country) * programmes.size() + size_t(rows[i].programme)] = int(i);
+}
+void Research::renumber(int from, int by) {
+    if (!by) return;
+    for (auto& k : desks_) {
+        for (auto& r : k.runs) if (r.programme >= from) r.programme += by;
+        for (auto& h : k.have) if (h.programme >= from) h.programme += by;
+        for (auto& p : k.dropped) if (p >= from) p += by;
+    }
+    for (auto& h : heard_) if (h.programme >= from) h.programme += by;
 }
 namespace {
 struct Sum {

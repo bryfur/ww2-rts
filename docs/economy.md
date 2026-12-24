@@ -160,6 +160,13 @@ Nobody but a player has programmes, and an economy without them is byte for byte
 **The quiet months** (`src/nation/winter.cpp`; `out/economy --winter --answer 1` prints them): wagons, the call-up, petrol, hands for the works, shells or tanks for the spring. Put only in a war, and only where the answers lead to something else in the books that is both a gain and a loss; the answers are `tilt()`s for
 some eighty days. Months later `Economy::echoes()` lays beside one another what is, what was reckoned with his word and what without it.
 
+## Weapons and ships of one's own
+
+`Data::designs` can have models behind those of the files (`Design::own`): tanks and aircraft that somebody has drawn up ([arsenal.md](arsenal.md)). They are ordered, tooled for, built and given out like any other, from the day the laboratories say (`Laboratory::from`). Their dials stand last in `list()`, so that
+a dial keeps its place, and `tables()` leaves them out, so that a file opens whoever has drawn what; how much of a shop each of them has stands with the drawings in part 23 (`armed()`).
+
+Ships are not in it one by one. The shop `ships` and its steel are the yards' as a whole, as before; which ships they make of it is `src/campaign/yards.cpp`: their hands are measured by history's ships, times what the shop's floor has become since somebody took the yards in hand, less what bombs leave.
+
 ## Papers
 
 A few times a year the economy asks (`papers.cpp`; the sheet's layer puts it on the desk, `src/app/paper.hpp`): the steel of the next quarter when it is rationed, the free currency twice a year when it is much too small, the autumn order every March, and once each the great
@@ -182,6 +189,10 @@ is our estimate. The sheet shows these lines in its left column and foreign work
 not high and `place` where it is one place. Every month from September 1939 to April 1945 has a line, and a test checks that. `by` names another state
 when its forces or police did it (Soviet Union, Finland, Hungary, Italy, France); the report prints those apart. The rules never read this file. It is
 history's, even when the campaign goes another way, and the report says that it is not complete.
+
+**The works that build what a player designs** are these same works. By 1944 about every third pair of hands in Germany's arms works, and more in its aircraft
+works, belonged to somebody who had been brought there by force. Blohm & Voss in Hamburg had a camp of Neuengamme on its own ground; at Heinkel's works in Oranienburg prisoners of Sachsenhausen built bombers; Krupp, MAN and Deutsche Werke in Kiel had theirs. The Soviet yard at Molotovsk was built by prisoners of the
+camps. That stands here and in the record; no choice on the drawing board or in the yards names it, uses it or gains by it, and the hours of work a page shows are only hours.
 
 **Food** (`food.tsv`) is taken from Poland, from the west and north, and from the Soviet Union as far as those lands are held: 25 million tonnes of grain's worth in five years
 (KLATT; how it divides is ours). It feeds the forces and Germany, and without it Germans eat a fifth less. Foreign workers eat less than Germans in the reckoning, by the scale of

@@ -158,6 +158,7 @@ Roll unfold(const Layout& l, const Campaign& c, int unit, std::vector<std::strin
             const std::string type = nearest(l, c, kind, u.nation, m.guns);
             m.type = sim::typeByName(type.c_str());
             if (m.type < 0) continue;
+            if (tanks(sim::types[m.type])) m.type = c.carries(u.nation, m.type, u.id, int(r.companies.size()));         // some of them have a tank of its own drawing: arsenal.cpp
             const auto& ct = sim::types[m.type];
             int men = ct.men;
             if (const auto k = l.kindOf.find(kind); kind != type && k != l.kindOf.end()) m.kind = k->second, men = l.kinds[size_t(m.kind)].men, m.fights = l.kinds[size_t(m.kind)].branch != "AntiAir";
@@ -924,6 +925,7 @@ std::vector<battlefield::Share> put(Chart& chart, sim::Battle& b, const scenario
             for (auto& w_ : m.arms) if (w_ > 0) w_ = int16_t(std::max(1L, std::lround(float(w_) * (e.troop >= 0 ? (ct.branch == sim::Branch::Artillery ? 1.0f : e.strength) : have) * (ct.branch == sim::Branch::Artillery ? e.guns : 1.0f))));
             if (tanks(ct) && e.troop < 0) for (auto& v : m.running) v = int16_t(std::lround(float(v) * armour));
             running(e, m.running);
+            if (const auto [k, part] = c.failing(u.nation, m.type); k >= 0) { const int n = std::min<int>(m.running[k], int(std::lround(float(m.running[k]) * float(part) / 1000))); m.running[k] = int16_t(m.running[k] - n), m.broken[k] = int16_t(m.broken[k] + n); }       // a new model with its faults: arsenal.cpp
             m.cohesion = int16_t(std::clamp<int>(u.cohesion, 250, 1000)), m.fatigue = u.fatigue;
             m.faceX = int32_t(at.face.x * 1000), m.faceY = int32_t(at.face.y * 1000);
             // What it has built in quiet months: posts of logs and earth that stand a field gun's shell, for as many of its companies as there are, and wire before them.

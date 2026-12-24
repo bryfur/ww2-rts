@@ -710,6 +710,11 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             c.lab.led = c.science[c.player] - 1;
         }
     }
+    // What weapons of one's own are made of: data/arsenal. Without it nobody draws any.
+    if (const std::string folder = f.own + "/../arsenal"; std::filesystem::exists(folder + "/hulls.tsv")) {
+        auto d = std::make_shared<arsenal::Data>();
+        if (arsenal::load(folder, *d, dry)) c.drafting = std::move(d); else notes.push_back("no arsenal: " + dry);
+    }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
     if (c.lab) c.study();                                       // the first morning: who is whose friend

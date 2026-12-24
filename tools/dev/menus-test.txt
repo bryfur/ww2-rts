@@ -1,0 +1,46 @@
+# start: --front
+# The four menus of the economy, each from its own button in the bar: Production, Recruitment, Supply, Trade; the second sheets; the government's two; France in September 1939.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+shot menus-bar
+click @hud:production
+expect what we are building
+wait 1.5
+shot menus-production
+click @head:steel
+wait 0.6
+shot menus-steel
+key Escape
+click @head:factories
+wait 1
+shot menus-factories
+key Escape
+click @hud:recruitment
+expect the page Recruitment
+wait 1
+shot menus-recruitment
+click @hud:supply
+wait 1
+shot menus-supply
+click @hud:trade
+wait 1
+shot menus-trade
+click @build:away
+wait 0.3
+no @build:away
+click @hud:government
+wait 0.7
+shot menus-government
+click @government:decisions
+wait 0.7
+shot menus-decisions
+click @could:away
+wait 0.3
+shot menus-bar2

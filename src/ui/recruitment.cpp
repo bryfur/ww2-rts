@@ -1,6 +1,7 @@
-// The kinds of division: what each is made of and what it can do, side by side; a new one raised, one that is there turned into it; and a drawing board on which he puts together a
-// kind of his own (src/campaign/design.hpp). What stands here is what the war reckons with, and its companies are those that a battle has.
-#include "ui.hpp"
+// Recruitment: the men there are, the divisions that are forming, the kinds of division, what each is made of and can do, a new one raised, one that is there turned into another; the laws on
+// who is called up; and a drawing board on which he puts together a kind of his own (src/campaign/design.hpp). What stands here is what the war reckons with, and its companies are those that a
+// battle has. Never here: forced labour, prisoners, persecution (docs/economy.md); the sentence on "Our people" says whom the figures count.
+#include "economy.hpp"
 #include "campaign/campaign.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
@@ -63,7 +64,52 @@ void Ui::worth(Paint& p, app::Game& g, float x, float& y, float e, const campaig
     for (auto& w : p.lines(lack.empty() ? "The depots have everything for it today." : "Not in the depots today: " + lack + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f, lack.empty() ? kBlue : kRed), y += 16 * s;
 }
 
-void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
+// The laws on who is called up: in peace the autumn class, how long it serves, the short courses and the cadets; in a war so many a month, of which years, and whose work is wanted more.
+std::vector<Ui::Lever> Ui::laws(const app::Game& g) const {
+    const Economy& eco = booksOf(g)->economy;
+    const Data& d = *eco.data;
+    std::vector<Lever> can;
+    static std::string words[3][5];                             // the words of a lever are pointers: these live on
+    if (eco.peace()) {
+        can.push_back(leverOf("callup", d.get("volunteers", 0) ? "Recruits for the army" : "Called up each October", {"callup.army"}, 13));
+        Lever term;
+        term.id = "term", term.title = "Length of service", term.aim = 13;
+        const int64_t plan = eco.dial("term").second;
+        term.keys = {{"term", {0, 0, 100, 0, 0}, {std::max<int64_t>(6, plan - 6), std::max<int64_t>(6, plan - 3), plan, std::min<int64_t>(36, plan + 6), std::min<int64_t>(36, plan + 12)}}};
+        for (int i = 0; i < 5; ++i) words[0][i] = say("%d months", int(term.keys[0].value[size_t(i)])), term.words[size_t(i)] = words[0][i].c_str();
+        can.push_back(term);
+        Lever courses;
+        courses.id = "courses", courses.title = "Ten-week courses", courses.aim = 15;
+        const int64_t now = eco.dial("courses").second;
+        courses.keys = {{"courses", {0, 0, 100, 0, 0}, {std::max<int64_t>(0, now - 20000), std::max<int64_t>(0, now - 10000), now, now + 10000, now + 20000}}};
+        for (int i = 0; i < 5; ++i) words[1][i] = courses.keys[0].value[size_t(i)] ? thousands(courses.keys[0].value[size_t(i)]) + " a month" : "none", courses.words[size_t(i)] = words[1][i].c_str();
+        courses.note = "Men who never served learn to use a rifle and join the reserve";
+        can.push_back(courses);
+        can.push_back(leverOf("cadets", "Officer cadets", {"cadets"}, -1));
+        can.back().note = "Lieutenants after two years";
+    } else {
+        const Date t = dateOf(eco.today());
+        can.push_back(leverOf("callup", "Called up each month", {"callup.army"}, 13));
+        Lever years;
+        years.id = "classes", years.title = "Ages that can be called up", years.aim = 13;
+        const int64_t old = eco.dial("oldest").second, young = eco.dial("youngest").second;
+        years.keys = {{"oldest", {0, 0, 100, 0, 0}, {old + 6, old + 3, old, old - 3, old - 6}}, {"youngest", {0, 0, 100, 0, 0}, {young - 1, young, young, young, young + 1}}};
+        for (int i = 0; i < 5; ++i) words[0][i] = say("%d to %d", std::max(17, t.year - int(years.keys[1].value[size_t(i)])), t.year - int(years.keys[0].value[size_t(i)])), years.words[size_t(i)] = words[0][i].c_str();
+        years.idle = "It matters when the men of these ages run out";
+        can.push_back(years);
+        Lever skilled;
+        skilled.id = "protect", skilled.title = "Skilled workers kept from service", skilled.aim = 16;
+        const int64_t kept = eco.dial("protect").second;
+        skilled.keys = {{"protect", {0, 0, 100, 0, 0}, {std::max<int64_t>(0, kept - 300), std::max<int64_t>(0, kept - 150), kept, std::min<int64_t>(1000, kept + 100), std::min<int64_t>(1000, kept + 200)}}};
+        for (int i = 0; i < 5; ++i) words[2][i] = say("%d %%", int(skilled.keys[0].value[size_t(i)] / 10)), skilled.words[size_t(i)] = words[2][i].c_str();
+        skilled.idle = "While few men are called up, this changes little";
+        can.push_back(skilled);
+    }
+    return can;
+}
+
+// ---- Whom do we raise ---------------------------------------------------------------------------------------------
+void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
     campaign::Country* k = booksOf(g);
     const Economy& eco = k->economy;
     const Data& d = *k->files->data;
@@ -74,101 +120,216 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
         if (!design::open(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../oob", c, g.nation, q.yard, error)) p.sign(r.x0, r.y1, error, 12, kRed);
     }
     if (q.drawing) return drawingBoard(p, g, r);
-    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.43f), wide = mid - 24 * s;
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.545f), wide = mid - 22 * s;
+
+    // ---- The head: the men ----
+    const Month now = eco.now();
+    struct Box { std::string number, what; bool bad = false; };
+    std::vector<Box> top;
+    const bool lacks_ = now.lacking > eco.trained();
+    top.push_back({about(eco.trained()), lacks_ ? "trained; the divisions lack " + about(now.lacking) : "trained men at hand", lacks_});
+    if (eco.peace()) {
+        top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), d.get("volunteers", 0) ? "enlist in a year" : "are called up each October"});
+        top.push_back({millions(eco.reserve()), "trained reservists at home"});
+    } else {
+        top.push_back({about(eco.inTraining()), "in training"});
+        top.push_back({about(eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]), "called up each month"});
+        if (eco.inHospital() > 500) top.push_back({about(eco.inHospital()), "wounded who will return"});
+    }
+    top.push_back({millions(eco.strength(Army)), "with the army"});
+    const float bw = (r.x1 - r.x0 - 104 * s) / float(top.size());
+    for (size_t i = 0; i < top.size(); ++i) {
+        const float x = r.x0 + bw * float(i);
+        if (i) p.t.box(x - 14 * s, r.y0 + 2 * s, x - 14 * s + l, r.y0 + 38 * s, alpha(kRule, 0.9f));
+        p.sign(x, r.y0 + 19 * s, top[i].number, 22, top[i].bad ? kRed : kInk), p.sign(x, r.y0 + 36 * s, fits(p, top[i].what, 12.5f, bw - 22 * s), 12.5f, top[i].bad ? kRed : kFaint);
+    }
+    button(p, {r.x1 - 90 * s, r.y0 + 8 * s, r.x1, r.y0 + 32 * s}, "Our people", 0, false, [this] { works_.sheet = 1, sound::play(sound::Cue::Paper); }, kInk, "head:people");
+    float y = r.y0 + 46 * s;
+    p.t.box(r.x0, y, r.x1, y + l, alpha(kRule, 0.9f));
+
+    // ---- Forming: his own first, then the staff's, by their day ----
+    y += 24 * s;
+    p.title(r.x0, y, "Forming", 20), y += 8 * s;
+    struct Coming { int day; std::string name; float share; };
+    std::vector<Coming> coming;
+    for (auto& a : q.as.ready) if (!a.work && a.old) {
+        const auto& f = eco.formations()[size_t(a.formation)];
+        coming.push_back({a.day, unitName(d, f.type, f.number), std::clamp(float(f.trained) / float(std::max(1, d.types[size_t(f.type)].weeks * 7)), 0.05f, 1.0f)});
+    }
+    for (auto& e : weeks_) if (e.sign == Sign::Troops && !e.works) coming.push_back({e.day, e.text, -1});
+    std::stable_sort(coming.begin(), coming.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    const float high = begunRows(p, g, r.x0, y, wide, y + 5 * 25 * s, true);
+    y += high;
+    int room = std::max(high > 0 ? 1 : 4, 5 - int(high / (25 * s)));
+    for (size_t i = 0; i < coming.size() && room > 0; ++i, --room, y += 25 * s) {
+        const auto& v = coming[i];
+        std::string name = v.name;
+        for (const char* cut_ : {" is ready", " are ready"}) if (const size_t at = name.find(cut_); at != name.npos) name = name.substr(0, at);
+        const std::string rest = room == 1 && coming.size() > i + 1 ? say("and %zu more", coming.size() - i - 1) : "";
+        p.sign(r.x0, y + 17 * s, fits(p, name, 14, wide - r.x0 - 250 * s), 14);
+        if (v.share >= 0) p.t.box(wide - 236 * s, y + 9 * s, wide - 130 * s, y + 17 * s, alpha(kInk, 0.12f)), p.t.box(wide - 236 * s, y + 9 * s, wide - 236 * s + 106 * s * v.share, y + 17 * s, alpha(kInk, 0.55f));
+        else if (!rest.empty()) p.sign(wide - 236 * s, y + 17 * s, rest, 12.5f, kFaint);
+        p.sign(wide, y + 17 * s, dayWords(v.day), 13.5f, kInk, Right);
+    }
+    if (coming.empty() && high <= 0) p.sign(r.x0, y + 17 * s, "No division is forming.", 14, kFaint), y += 25 * s;
+    y += 10 * s;
+
+    // ---- The kinds ----
     std::vector<int> kinds, raise;
     for (auto& w : wants(eco)) for (auto& o : w.of) if (o.kind == Work::Raise) raise.push_back(o.what);
     for (size_t i = 0; i < c.designs.size(); ++i) if (c.designs[i].nation == g.nation && c.designs[i].what >= 0) kinds.push_back(kOwn + int(i));
     for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division && (d.types[i].id != "garrison" || !d.names.german) && (eco.divisions(int(i)) > 0 || std::find(raise.begin(), raise.end(), int(i)) != raise.end())) kinds.push_back(int(i));
     if (std::find(kinds.begin(), kinds.end(), q.kind) == kinds.end()) q.kind = raise.empty() ? kinds.empty() ? -1 : kinds[0] : raise[0];
+    if (q.sheet == 1 && q.kind < 0) peopleSheet(p, g, r);
     if (q.kind < 0) return;
     auto patternAt = [&](int kind) -> const Pattern& { return d.patterns[size_t(kind >= kOwn ? std::max(0, c.patternOf(kind - kOwn)) : d.coming(kind, eco.today()))]; };
-    p.sign(wide - 74 * s, r.y0 + 10 * s, "we have", 12, kFaint, Right), p.sign(wide, r.y0 + 10 * s, "forming", 12, kFaint, Right), p.sign(wide - 150 * s, r.y0 + 10 * s, "in attack", 12, kFaint, Right);
-    float y = r.y0 + 18 * s;
-    const float row = std::min(38.0f * s, (r.y1 - y - 44 * s) / float(kinds.size()));
+    p.t.box(r.x0, y, wide, y + l, alpha(kRule, 0.9f)), y += 20 * s;
+    p.title(r.x0, y, "Kinds of division", 20);
+    p.sign(wide - 306 * s, y, "strength", 12, kFaint), p.sign(wide - 172 * s, y, "we have", 12, kFaint, Right), p.sign(wide, y, "missing for a new one", 12, kFaint, Right), y += 7 * s;
+    const float row = std::min(32.0f * s, (r.y1 - y) / float(kinds.size()));
     for (int i : kinds) {
-        const Rect at{r.x0 - 8 * s, y, wide + 6 * s, y + row - 2 * s};
+        const Rect at{r.x0 - 8 * s, y, wide + 6 * s, y + row - 1 * s};
         if (q.kind == i) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
-        int home = 0, field = 0;
+        int field = 0;
         for (auto& f : eco.formations()) {
             const bool own = !d.patterns[size_t(f.pattern)].title.empty();
             if (i >= kOwn ? !own || &d.patterns[size_t(f.pattern)] != &patternAt(i) : own || f.type != i) continue;
-            field += f.stage == Formation::Field, home += (f.stage == Formation::Forming || f.stage == Formation::Refit) && !(eco.peace() && d.types[size_t(f.type)].wave);
+            field += f.stage == Formation::Field;
         }
         std::string name = i >= kOwn ? c.designs[size_t(i - kOwn)].name : noun(d, i);
         if (i < kOwn) if (const std::string& all = d.types[size_t(i)].name; all.find(", ") != all.npos) if (std::any_of(kinds.begin(), kinds.end(), [&](int o) { return o < kOwn && o != i && noun(d, o) == name; })) name = name.substr(0, name.rfind(' ')) + all.substr(all.rfind(", "));     // "Infantry, series B"
-        const float ty = y + row / 2 + 4 * s;
+        const float ty = y + row / 2 + 4.5f * s;
         // How hard it hits, on one scale for all.
         int is = i >= kOwn ? -1 : design::typeOf(c, *k, i, eco.today());
         for (size_t j = 0; j < c.types.size() && i >= kOwn; ++j) if (c.types[j].own == i - kOwn) is = int(j);
-        const Rect bar{wide - 230 * s, ty - 9 * s, wide - 150 * s, ty + 1 * s};
-        if (is >= 0) p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f)), p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * std::min(1.0f, punch(c.types[size_t(is)], true) / 36), bar.y1, alpha(kInk, 0.65f));
-        p.sign(r.x0, ty, fits(p, name, 15, wide - 236 * s - r.x0), 15, q.kind == i ? kBlue : kInk);
-        p.sign(wide - 74 * s, ty, field ? std::to_string(field) : "-", 15, field ? kInk : kFaint, Right), p.sign(wide, ty, home ? std::to_string(home) : "-", 15, home ? kInk : kFaint, Right);
+        const Rect bar{wide - 306 * s, ty - 10 * s, wide - 226 * s, ty + 1 * s};
+        if (is >= 0) p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f)), p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * std::min(1.0f, punch(c.types[size_t(is)], true) / 36), bar.y1, alpha(kInk, 0.6f));
+        p.sign(r.x0, ty, fits(p, name, 15, wide - 316 * s - r.x0), 15, q.kind == i ? kBlue : kInk);
+        p.sign(wide - 172 * s, ty, field ? std::to_string(field) : "-", 15, field ? kInk : kFaint, Right);
+        const bool can = i >= kOwn || std::find(raise.begin(), raise.end(), i) != raise.end();
+        const std::string lack = can ? lacking(eco, patternAt(i).need) : "";
+        p.sign(wide, ty, !can ? "not raised any more" : lack.empty() ? "nothing" : fits(p, lack.substr(0, lack.find(", ")) == lack ? lack : lack.substr(0, lack.find(", ")) + " ...", 13.5f, 156 * s), 13.5f, !can ? kFaint : lack.empty() ? kBlue : kInk, Right);
         hots_.push_back({at, [this, i] { works_.kind = i, sound::play(sound::Cue::Paper); }, {}, i >= kOwn ? say("kind:own%d", i - kOwn + 1) : "kind:" + d.types[size_t(i)].id});
         y += row;
     }
 
-    p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
+    // ---- The one he looks at ----
+    p.t.box(mid - 9 * s, r.y0 + 56 * s, mid - 9 * s + l, r.y1, alpha(kInk, 0.2f));
     const float x = mid + 6 * s, e = r.x1;
     const int own = q.kind >= kOwn ? q.kind - kOwn : -1, what = own >= 0 ? c.designs[size_t(own)].what : q.kind;
     int type = own >= 0 ? -1 : design::typeOf(c, *k, what, eco.today());
     for (size_t i = 0; i < c.types.size() && own >= 0; ++i) if (c.types[i].own == own) type = int(i);
-    if (type < 0) return;
+
+    // The laws stand at the foot of the page, a line each.
+    const std::vector<Lever> law = laws(g);
+    float ly = r.y1 - float(law.size()) * 27 * s;
+    p.t.box(x, ly - 27 * s, e, ly - 27 * s + l, alpha(kRule, 0.9f)), p.title(x, ly - 7 * s, "Who is called up", 20);
+    const float laws_ = ly - 30 * s;
+    for (auto& v : law) {
+        const Rect at{x - 6 * s, ly, e + 4 * s, ly + 26 * s};
+        if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.06f));
+        const int step = std::clamp(eco.leaning(v.keys[0].key), 0, 5);
+        p.sign(x, ly + 18 * s, v.title, 14.5f), p.sign(e - 82 * s, ly + 18 * s, v.words[size_t(step ? step - 1 : 2)], 13, step ? kBlue : kFaint, Right);
+        stepper(p, g, e - 73 * s, ly + 13 * s, v, true, "");
+        ly += 27 * s;
+    }
+    if (type < 0) { if (q.sheet == 1) peopleSheet(p, g, r); return; }
     const campaign::Type& t = c.types[size_t(type)];
     const Pattern& w = patternAt(q.kind);
-    y = r.y0 + 18 * s;
-    p.sign(x, y, own >= 0 ? t.name : noun(d, what), 20);
-    button(p, {e - 150 * s, r.y0 + 1 * s, e, r.y0 + 24 * s}, "Design a variant", 0, false, [this, type, &g] {
+    y = r.y0 + 72 * s;
+    p.sign(x, y, fits(p, own >= 0 ? t.name : noun(d, what), 21, e - x - 140 * s), 21);
+    button(p, {e - 128 * s, y - 16 * s, e, y + 7 * s}, "Design a variant", 0, false, [this, type, &g] {
         auto& v = works_;
         v.drawing = true, v.from = type, v.count = design::count(v.yard, *g.war, type), v.naming = false;
         static const char* const names[] = {"Assault Division", "Breakthrough Division", "Light Division", "Heavy Division", "Pursuit Division", "Line Division", "Reserve Assault Division", "Field Division"};
         for (const char* n : names) if (v.name = n; std::none_of(g.war->designs.begin(), g.war->designs.end(), [&](auto& o) { return o.name == n; }) && std::none_of(g.war->books(g.nation)->files->data->types.begin(), g.war->books(g.nation)->files->data->types.end(), [&](auto& o) { return o.name.find(std::string(n).substr(0, std::string(n).find(' '))) != std::string::npos; })) break;
         sound::play(sound::Cue::Paper);
     }, kBlue, "design:new");
-    y += 14 * s;
+    y += 12 * s;
     // What is in it, two columns of short lines.
     const design::Count n = design::count(q.yard, c, type);
     float cx = x, cy = y + 10 * s;
     const float half = (e - x) / 2;
     for (int a = 0; a < design::kArms; ++a) if (const int m = n[size_t(a)]) {
-        p.sign(cx + 22 * s, cy + 4 * s, std::to_string(m), 14, kInk, Right), p.sign(cx + 30 * s, cy + 4 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13);
+        p.sign(cx + 18 * s, cy + 4 * s, std::to_string(m), 14, kInk, Right), p.sign(cx + 25 * s, cy + 4 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13);
         if (cx > x) cx = x, cy += 18 * s; else cx = x + half;
     }
     if (cx > x) cy += 18 * s;
-    y = cy + 4 * s;
+    y = cy + 2 * s;
     worth(p, g, x, y, e, t, nullptr, w.need);
-    y += 10 * s;
-    p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 6 * s;
+    y += 8 * s;
+    p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 5 * s;
     if (own >= 0 || std::find(raise.begin(), raise.end(), what) != raise.end()) {
         Work v;
         v.kind = Work::Raise, v.what = what, v.amount = own >= 0 ? 1 + c.patternOf(own) : 0, v.place = q.towns.empty() ? -1 : q.towns[0];
-        y += orderRow(p, g, x, y, e, "raise", v, "Raise");
-        if (const auto o = q.orders.find("raise"); o != q.orders.end() && o->second.place >= 0) {
-            const std::string town = "At " + c.townAt(o->second.place) + say(", after %d weeks of training. Change town", d.types[size_t(what)].weeks);
-            const Rect at{x, y - 6 * s, x + p.t.width(town, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 12 * s};
-            p.sign(x, y + 6 * s, town, 13, over(at) ? kBlue : kInk);
-            hots_.push_back({at, [this] { auto& v2 = works_; int& now = v2.orders["raise"].place; auto i = std::find(v2.towns.begin(), v2.towns.end(), now); now = i == v2.towns.end() || ++i == v2.towns.end() ? v2.towns[0] : *i, sound::play(sound::Cue::Pencil); }, {}, "raise:town"});
+        const float line = y;
+        y += orderRow(p, g, x, y, e, "raise", v, "Raise") + 2 * s;
+        if (const auto o = q.orders.find("raise"); o != q.orders.end() && o->second.place >= 0 && y < laws_ - 16 * s) {
+            const std::string town = "At " + c.townAt(o->second.place) + say(", %d weeks of training. Change town", d.types[size_t(what)].weeks);
+            const Rect at{x, y - 4 * s, x + p.t.width(town, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 14 * s};
+            p.sign(x, y + 9 * s, town, 13, over(at) ? kBlue : kInk);
+            hots_.push_back({at, [this] { auto& v2 = works_; int& now_ = v2.orders["raise"].place; auto i = std::find(v2.towns.begin(), v2.towns.end(), now_); now_ = i == v2.towns.end() || ++i == v2.towns.end() ? v2.towns[0] : *i, sound::play(sound::Cue::Pencil); }, {}, "raise:town"});
             y += 22 * s;
         }
+        (void)line;
     }
     // One that is there, behind the front: of several the next.
     std::vector<Work> turns;
     for (auto& u : c.turnable(g.nation, own)) if (own >= 0 || u.what == what) turns.push_back(u);
-    if (!turns.empty()) {
-        p.t.box(x, y, e, y + l, alpha(kRule, 0.6f)), y += 6 * s;
+    if (!turns.empty() && y < laws_ - 60 * s) {
+        p.t.box(x, y, e, y + l, alpha(kRule, 0.6f)), y += 5 * s;
         q.top = std::clamp(q.top, 0, int(turns.size()) - 1);
         y += orderRow(p, g, x, y, e, "turn", turns[size_t(q.top)], "Turn");
-        if (turns.size() > 1) {
+        if (turns.size() > 1 && y < laws_ - 14 * s) {
             const std::string other = say("%zu divisions could be converted. Another one", turns.size());
-            const Rect at{x, y - 6 * s, x + p.t.width(other, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 12 * s};
-            p.sign(x, y + 6 * s, other, 13, over(at) ? kBlue : kInk);
+            const Rect at{x, y - 4 * s, x + p.t.width(other, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 14 * s};
+            p.sign(x, y + 9 * s, other, 13, over(at) ? kBlue : kInk);
             hots_.push_back({at, [this, m = int(turns.size())] { works_.top = (works_.top + 1) % m, sound::play(sound::Cue::Pencil); }, {}, "turn:next"});
             y += 20 * s;
         }
-    } else if (own >= 0) p.sign(x, y + 14 * s, "None of our divisions can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint), y += 22 * s;
+    } else if (own >= 0 && turns.empty() && y < laws_ - 24 * s) p.sign(x, y + 14 * s, "None can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint), y += 22 * s;
     // Men and machines of its kind, where the page has room for a photograph.
     static const char* const sorts[] = {"infantry", "cavalry", "mountain", "motor", "panzer", "fortress"};
-    if (const float high = std::min(r.y1 - 12 * s - y - 14 * s, 190 * s); high > 110 * s) pictured(p, g, {e - high * 1.5f, r.y1 - 12 * s - high, e, r.y1 - 12 * s}, std::string("division.") + sorts[std::min<size_t>(size_t(t.kind), 5)]);
+    if (const float tall = std::min(laws_ - 10 * s - y, 170 * s); tall > 84 * s) pictured(p, g, {e - tall * 1.5f, laws_ - 8 * s - tall, e, laws_ - 8 * s}, std::string("division.") + sorts[std::min<size_t>(size_t(t.kind), 5)]);
+    if (q.sheet == 1) peopleSheet(p, g, r);
+}
+
+// Where everybody is, and whose men these are.
+void Ui::peopleSheet(Paint& p, app::Game& g, Rect page) {
+    const Economy& eco = booksOf(g)->economy;
+    const Data& d = *eco.data;
+    const float s = p.s, l = std::max(1.0f, s);
+    const Rect r = second(p, page, "Our people", 860 * s, 300 * s);
+    const Month now = eco.now();
+    int64_t dead = now.dead, all[kPools] = {}, whole = 0, forces = 0;
+    for (auto& m : eco.months()) dead += m.dead;
+    for (int i = 0; i < kPools; ++i) whole += all[i] = now.men[i] + now.women[i];
+    for (int i = 0; i < kServices; ++i) forces += eco.strength(Service(i));
+    float y = r.y0 + 14 * s;
+    p.sign(r.x0, y, "Where they work and serve", 15), y += 9 * s;
+    struct Part { const char* name; int64_t n; uint32_t c; };
+    const Part parts[] = {{"Farms", all[Farm], rgb(0x8a9a5b)}, {"Mines and steel", all[nation::Base], rgb(0x6d6a66)}, {"Arms factories", all[Arms], rgb(0xa8743d)}, {"Building", all[Build], rgb(0xb7a27a)}, {"Railways", all[Transport], rgb(0x7f8fa3)}, {"Shops, offices, other trades", all[Civil], rgb(0xcbb98f)}, {"Forces", forces, kBlue}};
+    whole += forces;
+    float x = r.x0;
+    for (auto& q : parts) {
+        const float w = (r.x1 - r.x0) * float(double(q.n) / double(std::max<int64_t>(1, whole)));
+        const Rect at{x, y, x + w, y + 24 * s};
+        p.t.box(at.x0, at.y0, at.x1 - l, at.y1, q.c);
+        if (over(at)) hint_ = std::string(q.name) + ": " + millions(q.n);
+        hots_.push_back({at, {}, {}, ""});
+        std::string name = q.name;
+        if (p.t.width(name, {12 * s, 0, 0, 0.012f, Text::Sign}) > w - 6 * s) name = name.substr(0, name.find(' '));
+        if (w > 34 * s) p.sign(x + 2 * s, y + 38 * s, fits(p, name, 12, w), 12, kInk), p.sign(x + 2 * s, y + 52 * s, fits(p, say("%.1f m", double(q.n) / 1e6), 12, w), 12, kFaint);
+        x += w;
+    }
+    y += 82 * s;
+    const int turn = dateOf(eco.today()).year - 20;             // twenty this year
+    p.sign(r.x0, y, about(eco.civilians(turn)) + " turn twenty this year and have not been called up yet.", 14), y += 20 * s;
+    if (dead > 0) p.sign(r.x0, y, about(dead) + " are dead, missing or taken prisoner.", 14, kRed), y += 20 * s;
+    const std::string whose = "These figures count " + the(d.names.land) + "'s own people and those of the lands joined to it, men and women. " + (d.names.german ? "They do not count foreign workers, forced workers and prisoners. No order here concerns them; the monthly report tells of them." : !d.names.forced.empty() ? "They do not count the " + d.names.forced + ". No order here concerns them; the monthly report tells of them." : "They do not count workers from other countries and the empire.");
+    y = r.y1 - 30 * s;
+    for (auto& w : p.lines(whose, 12.5f, r.x1 - r.x0 - 130 * s)) p.sign(r.x0, y, w, 12.5f, kFaint), y += 15 * s;
+    button(p, {r.x1 - 104 * s, r.y1 - 24 * s, r.x1, r.y1}, "The report", 0, false, [this, &g] { works_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "men:report");
 }
 
 // The drawing board: left what is in it, more or less of each; right what comes of it, beside the kind it was made from.

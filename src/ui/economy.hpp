@@ -1,0 +1,25 @@
+// What the four menus of the economy share: Production, Recruitment, Supply, Trade (economy.cpp).
+#pragma once
+#include "app/paper.hpp"
+#include "ui.hpp"
+
+namespace ui {
+using Signs = std::vector<app::Paper::Sign>;
+std::string about(int64_t n);                                   // as a staff would say it: 8,300; 41,000
+std::string millions(int64_t n);                                // the same, from a million on "4.5 million"
+int64_t nice(double v);                                         // 1, 2, 5, 10, 20 ...: the size of an order
+Signs costs(const std::string& takes);                          // nation::takes() in small red signs
+float signs(Paint&, const Signs&, float x, float y, float wide, bool draw, float mx, float my, std::string* hint);          // desk.cpp
+
+// The sorts of what the works make, as he looks at them. shop: whose steel; whole: they are all that shop makes, so there is nothing to shift within it; aim: the line of kGains
+// (economy.cpp); one: a line of its own begins above it.
+struct Sort { const char* name; nation::Kind a, b; nation::Shop shop; bool whole; int aim; bool order, apart; const char* steel; };
+constexpr int kShellSort = 10, kShipSort = 11;
+extern const Sort kSorts[];
+constexpr int kSortCount = 12;
+extern const char* const kShopId[nation::kShops];
+extern const char* const kShopName[nation::kShops];             // "Tank factories"
+inline bool of(const Sort& s, int kind) { return kind >= s.a && kind <= s.b; }
+
+int breadAhead(const app::Game& g, const campaign::Country& k, int& year);        // how bread will stand before the next harvest is in, thousandths
+}  // namespace ui

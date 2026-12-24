@@ -1,7 +1,7 @@
 // What he has begun, in the order in which it is served, each with the day the economy reckons it is finished and what it takes from everything else; and one line for a thing
 // that can be begun. The economy itself does the reckoning (nation::foresee): nothing here promises anything it does not say. Never among it: forced labour, plunder,
 // persecution (docs/economy.md).
-#include "ui.hpp"
+#include "economy.hpp"
 #include "campaign/campaign.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
@@ -12,9 +12,9 @@ namespace ui {
 using nation::Work;
 
 campaign::Country* Ui::booksOf(const app::Game& g) const { return g.war ? g.war->books(g.nation) : nullptr; }
-nation::Outlook Ui::ahead(const campaign::Country& k, const nation::Economy& e, int days) const {
+nation::Outlook Ui::ahead(const campaign::Country& k, const nation::Economy& e, int days, std::vector<nation::Month>* course) const {
     if (const int today = k.economy.today(); earlyDay_ != today) earlyDay_ = today, early_ = nation::soon(*k.files, k.economy, k.asked, today - (k.economy.warSince() ? k.economy.warSince() : k.files->data->begins));
-    return nation::foresee(*k.files, e, k.following != 0, days, early_);
+    return nation::foresee(*k.files, e, k.following != 0, days, early_, course);
 }
 std::string Ui::townOf(const app::Game& g, const Work& w) { return w.place >= 0 && g.war->friends(g.nation, g.war->owner[size_t(w.place)]) ? g.war->townAt(w.place) : ""; }
 static std::string inWeeks(int days) { return days < 1 ? "today" : days == 1 ? "tomorrow" : days < 14 ? say("in %d days", days) : days < 100 ? say("in %d weeks", (days + 3) / 7) : say("in %d months", (days + 15) / 30); }
@@ -40,53 +40,56 @@ void Ui::nib(Paint& p, Rect r, int way, std::function<void()> click, const std::
 }
 
 // ---- Begun ----------------------------------------------------------------------------------------------------
-float Ui::begunList(Paint& p, app::Game& g, Rect r) {
+// A line each, in the order in which they are served: how far it is, its day, up or down, stop. What it takes from everything else is said to whoever points at it.
+float Ui::begunRows(Paint& p, app::Game& g, float x, float y, float e, float foot, bool divisions) {
     campaign::Country* k = booksOf(g);
     const nation::Economy& eco = k->economy;
     const nation::Data& d = *k->files->data;
     auto& q = works_;
-    const float s = p.s, l = std::max(1.0f, s), x = r.x0, right = r.x1, high = 98 * s;
+    const float s = p.s, l = std::max(1.0f, s), row = 25 * s, y0 = y;
     const int today = g.war->hour / 24;
     auto change = [this](auto what) { return [this, what] { what(), changed(), sound::play(sound::Cue::Pencil); }; };
-    int n = 0;
+    int place = 0, left = 0;
+    for (auto& w : eco.works()) left += w.done < 0 && (w.kind <= Work::Turn) == divisions;
+    if (!left || y + row > foot) return 0;
+    if (!divisions) p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), p.sign(x, y + 15 * s, "Ordered", 12, kFaint), y += 18 * s;
     for (auto& w : eco.works()) if (w.done < 0) {
-        const float yy = r.y0 + high * float(n);
-        const Rect box{x, yy + 3 * s, right, yy + high - 4 * s};
-        p.t.frame(box.x0, box.y0, box.x1, box.y1, l, alpha(kInk, 0.35f));
-        p.sign(x + 18 * s, yy + 33 * s, say("%d", n + 1), 24, alpha(kInk, 0.45f), Centre);
-        const float tx = x + 38 * s, buttons = right - 26 * s, dx = buttons - 6 * s;
-        const int day = q.as.day(w.id);
-        const std::string when = day < 0 ? "not within a year" : nation::dayWords(day);
-        p.sign(tx, yy + 23 * s, fits(p, nation::title(d, w), 16, dx - tx - p.t.width(when, {15 * s, 0, 0, 0.012f, Text::Sign}) - 10 * s), 16);
-        p.sign(dx, yy + 23 * s, when, 15, day < 0 ? kRed : kInk, Right);
-        const int done = nation::share(eco, w);
-        p.t.box(tx, yy + 31 * s, dx, yy + 36 * s, alpha(kInk, 0.13f)), p.t.box(tx, yy + 31 * s, tx + (dx - tx) * float(done) / 1000, yy + 36 * s, kBlue);
-        std::string how;
-        if (w.kind == Work::Raise || w.kind == Work::Turn) {
-            const nation::Lack lack = nation::lacks(eco, w.formation);
-            const auto& f = eco.formations()[size_t(w.formation)];
-            const std::string town = townOf(g, w);
-            how = town + (town.empty() ? "" : ". ") + (f.men > 0 ? thousands(f.men) + " men. " : "") + (lack.text.empty() ? say(day < 0 ? "It has its weapons; the instructors are busy with the divisions before it" : "It has its weapons; %d weeks of training to come", std::max(1, (day < 0 ? 365 : day - today) + 6) / 7) : "Still short of " + lack.text);
-        } else if (w.kind == Work::Pieces) how = thousands(w.made / 1000) + " are made";
-        else if (w.kind == Work::Store) how = thousands(w.made / 1000000 * 1000) + " tonnes in store";
-        else how = w.made >= w.amount ? "The steel is there; machines and buildings are going up" : say("%d %% of its steel has been delivered", int(w.made * 100 / std::max<int64_t>(1, w.amount)));
+        const int n = place++;
+        if ((w.kind <= Work::Turn) != divisions) continue;
+        if (y + (left > 1 ? 2 : 1) * row > foot + 2 * s && left > 1) { p.sign(x, y + 16 * s, say("and %d more", left), 13, kFaint), y += row; break; }
+        --left;
+        const Rect at{x - 6 * s, y, e + 4 * s, y + row - 1 * s};
+        const bool near = over(at);
+        if (near) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.06f));
+        const int day = q.as.day(w.id), done = nation::share(eco, w);
         const bool late = w.promised > 0 && (day < 0 || day > w.promised + 2);
-        const std::string note = (day < 0 ? "" : inWeeks(day - today)) + (late ? (day < 0 ? "" : ", ") + std::string("first planned for ") + nation::dayWords(w.promised).substr(0, nation::dayWords(w.promised).size() - 5) : "");
-        p.sign(dx, yy + 51 * s, note, 13, late ? kRed : kFaint, Right);
-        p.sign(tx, yy + 51 * s, fits(p, how, 13, dx - tx - p.t.width(note, {13 * s, 0, 0, 0.012f, Text::Sign}) - 10 * s), 13, kInk);
-        if (const auto t = q.takes.find(w.id); t != q.takes.end() && !t->second.empty()) {
-            float ty = yy + 67 * s;
-            for (auto& line : p.lines("At the cost of: " + t->second + ".", 11.5f, dx - tx)) { if (ty > box.y1 - 3 * s) break; p.sign(tx, ty, line, 11.5f, kRed), ty += 14 * s; }
+        const float nibs = e - 54 * s, bar1 = nibs - 122 * s, bar0 = bar1 - 88 * s;
+        p.sign(x, y + 17 * s, fits(p, nation::title(d, w), 14, bar0 - x - 10 * s), 14, kBlue);
+        p.t.box(bar0, y + 9 * s, bar1, y + 17 * s, alpha(kInk, 0.12f)), p.t.box(bar0, y + 9 * s, bar0 + (bar1 - bar0) * float(done) / 1000, y + 17 * s, kBlue);
+        p.sign(nibs - 8 * s, y + 17 * s, day < 0 ? "not within a year" : nation::dayWords(day), 13.5f, late || day < 0 ? kRed : kInk, Right);
+        hots_.push_back({at, {}, {}, say("build:row:%d", n + 1)});
+        if (near) {
+            std::string how;
+            if (w.kind == Work::Raise || w.kind == Work::Turn) {
+                const nation::Lack lack = nation::lacks(eco, w.formation);
+                const auto& f = eco.formations()[size_t(w.formation)];
+                const std::string town = townOf(g, w);
+                how = (town.empty() ? "" : "At " + town + ": ") + (f.men > 0 ? thousands(f.men) + " men. " : "") + (lack.text.empty() ? say(day < 0 ? "The instructors are busy with the divisions before it" : "%d weeks of training to come", std::max(1, (day < 0 ? 365 : day - today) + 6) / 7) : "Short of " + lack.text);
+            } else if (w.kind == Work::Pieces) how = thousands(w.made / 1000) + " are made";
+            else if (w.kind == Work::Store) how = thousands(w.made / 1000000 * 1000) + " tonnes laid by";
+            else how = w.made >= w.amount ? "The steel is there; the buildings are going up" : say("%d %% of its steel is there", int(w.made * 100 / std::max<int64_t>(1, w.amount)));
+            if (late) how += ". First planned for " + nation::dayWords(w.promised);
+            const auto t = q.takes.find(w.id);
+            tip(at, how, t == q.takes.end() ? Signs{} : costs(t->second), t != q.takes.end());
         }
-        const float b0 = box.y0 + 4 * s, bs = (box.y1 - box.y0 - 8 * s) / 3;
+        const float b0 = y + 2 * s, b1 = y + row - 3 * s;
         const int id = w.id;
-        nib(p, {buttons, b0, right - 3 * s, b0 + bs}, -1, n ? std::function<void()>(change([k, id] { k->economy.rank(id, -1); })) : nullptr, say("build:up:%d", n + 1), "Move up");
-        nib(p, {buttons, b0 + bs, right - 3 * s, b0 + 2 * bs}, 1, n + 1 < eco.running() ? std::function<void()>(change([k, id] { k->economy.rank(id, 1); })) : nullptr, say("build:down:%d", n + 1), "Move down");
-        nib(p, {buttons, b0 + 2 * bs, right - 3 * s, b0 + 3 * bs}, 0, w.kind == Work::Turn ? nullptr : std::function<void()>(change([k, id, &g] { g.report("stopped: " + nation::title(*k->files->data, *std::find_if(k->economy.works().begin(), k->economy.works().end(), [&](auto& v) { return v.id == id; }))), k->economy.stop(id); })), say("build:stop:%d", n + 1), w.kind == Work::Turn ? "It has handed in its old weapons and cannot go back" : w.kind == Work::Raise ? "Stop: its men and weapons go back to the depots" : w.kind == Work::Floor && w.made > 0 ? "Stop: whatever has its steel already is still built" : "Stop: what has been made is kept");
-        ++n;
+        nib(p, {nibs, b0, nibs + 18 * s, b1}, -1, n ? std::function<void()>(change([k, id] { k->economy.rank(id, -1); })) : nullptr, say("build:up:%d", n + 1), "Serve it earlier");
+        nib(p, {nibs + 18 * s, b0, nibs + 36 * s, b1}, 1, n + 1 < eco.running() ? std::function<void()>(change([k, id] { k->economy.rank(id, 1); })) : nullptr, say("build:down:%d", n + 1), "Serve it later");
+        nib(p, {nibs + 36 * s, b0, nibs + 54 * s, b1}, 0, w.kind == Work::Turn ? nullptr : std::function<void()>(change([k, id, &g] { g.report("stopped: " + nation::title(*k->files->data, *std::find_if(k->economy.works().begin(), k->economy.works().end(), [&](auto& v) { return v.id == id; }))), k->economy.stop(id); })), say("build:stop:%d", n + 1), w.kind == Work::Turn ? "It has handed in its old weapons and cannot go back" : w.kind == Work::Raise ? "Stop: its men and weapons go back to the depots" : w.kind == Work::Floor && w.made > 0 ? "Stop: whatever has its steel already is still built" : "Stop: what has been made is kept");
+        y += row;
     }
-    if (!n) p.sign(x, r.y0 + 18 * s, "Nothing is in progress. Start something on one of the pages above.", 13.5f, kFaint);
-    return n ? high * float(n) : 28 * s;
+    return y - y0;
 }
 
 // ---- One thing that can be begun --------------------------------------------------------------------------------
@@ -119,19 +122,21 @@ float Ui::orderRow(Paint& p, app::Game& g, float x, float y, float e, const std:
         if (const int n = g.war->build(g.nation, mine); n >= 0) { if (known) k->economy.promise(n, day); g.report("begun: " + nation::title(*k->files->data, mine) + (day > 0 ? ", " + nation::dayWords(day) : "")), sound::play(sound::Cue::Stamp); }
         works_.orders.erase(id), changed();
     }, kRed, "order:begin:" + id);
-    std::string line, cost;
-    if (full) line = "Five projects at a time. Stop one on the Overview to start another.";
+    std::string line;
+    Signs all;
+    if (full) line = "Five things at a time: stop one to begin another";
     else if (!t->known) line = "...";
     else if (t->day < 0) line = "Not within a year";
     else {
-        line = nation::dayWords(t->day);
-        if (same) line = "Added to the current order: " + line;
-        else if (w.kind == Work::Pieces) line += t->alone < 0 ? ". Without this order, not within a year" : t->alone - t->day >= 3 ? ". " + soon(t->alone - t->day) + " sooner than without this order" : ". It would come just as soon without this order";
+        line = (same ? "With the current order " : "Ready ") + nation::dayWords(t->day);
+        if (!same && w.kind == Work::Pieces && t->alone >= 0 && t->alone - t->day >= 3) all.push_back({soon(t->alone - t->day) + " sooner", "", "", true});
+        if (!same && w.kind == Work::Pieces && t->alone < 0) all.push_back({"not within a year without it", "", "", true});
     }
-    if (t && t->known) cost = t->takes.empty() ? "Nothing else gets less because of it." : "At the cost of: " + t->takes + ".";
-    p.sign(x, y + 33 * s, fits(p, line, 13, e - x), 13, full ? kRed : kInk);
-    float yy = y + 48 * s;
-    if (!cost.empty()) for (auto& q : p.lines(cost, 11.5f, e - x)) p.sign(x, yy, q, 11.5f, t->takes.empty() ? kFaint : kRed), yy += 14 * s;
+    if (t && t->known) for (auto& c : costs(t->takes)) all.push_back(c);
+    p.sign(x, y + 34 * s, fits(p, line, 14, e - 76 * s - x), 14, full ? kRed : kInk);
+    float yy = y + 42 * s;
+    if (!all.empty()) yy += signs(p, all, x, yy, e - x, true, 0, 0, nullptr) + 3 * s;
+    else if (t && t->known) p.sign(x, yy + 9 * s, "Nothing else gets less because of it", 12, kFaint), yy += 14 * s;
     (void)today;
     return yy - y;
 }

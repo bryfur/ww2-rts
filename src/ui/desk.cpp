@@ -552,7 +552,7 @@ void Ui::paperDone(app::Game& g) {
 // The tray beside the clock.
 void Ui::traySheet(Paint& p, app::Game& g) {
     if (g.papers.empty()) return;
-    const float s = p.s, x = std::floor(p.v.w / 2 + 231 * s), w = 86 * s;
+    const float s = p.s, w = 86 * s, x = aloft_ ? skyStrip(p).x1 - w : clockLeft(p) + (kClock + 8) * s;
     const Rect r{x, 6 * s, x + w, 34 * s};
     int soonest = 1 << 30;                                      // to the next answer that is due
     for (auto& q : g.papers) if (q.kind == app::Paper::Question) soonest = std::min(soonest, q.due - g.war->hour);
@@ -566,7 +566,7 @@ void Ui::traySheet(Paint& p, app::Game& g) {
     }, {}, "papers"});
 }
 // What an answer does, in small signs side by side: blue for a gain, red for a loss, with the arms of whoever it is about. The whole sentence comes with the pointer. Returns how high they stand; without `draw` it only measures.
-static float signs(Paint& p, const std::vector<app::Paper::Sign>& l, float x, float y, float wide, bool draw, float mx, float my, std::string* hint) {
+float signs(Paint& p, const std::vector<app::Paper::Sign>& l, float x, float y, float wide, bool draw, float mx, float my, std::string* hint) {
     const float s = p.s, high = 17 * s, gap = 4 * s;
     float at = x, top = y;
     for (auto& q : l) {

@@ -20,7 +20,7 @@ struct Outlook {
     int64_t trained = 0, soldiers = 0, reserve = 0, officers = 0, steel = 0, petrol = 0, arms = 0, hands = 0;      // on the last day: men waiting to be sent out, with the army, of the reserve; thousandths of the officers it needs; steel of the last month; petrol and diesel oil in store; hands in the arms works; all who are at work at home, without those from other lands
     int day(int id) const { for (auto& w : works) if (w.id == id) return w.day; return -1; }
 };
-Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily);        // of each day; the last goes on
+Outlook foresee(const Files& f, const Economy& e, bool following, int days, const std::vector<Demand>& daily, std::vector<Month>* course = nullptr);        // of each day; the last goes on. course: the months that end until then
 inline Outlook foresee(const Files& f, const Economy& e, bool following, int days, const Demand& daily) { return foresee(f, e, following, days, std::vector<Demand>{daily}); }
 // What the fronts will ask for in a day. Their own running mean begins at nothing with the war; in its first weeks what is missing of it is what those
 // days asked for in history, half a year on. days: since the war began.

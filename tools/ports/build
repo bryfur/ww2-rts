@@ -1,0 +1,20 @@
+#!/bin/bash
+# The game for machines that we do not have, built in the container of tools/ports/Dockerfile:
+#   tools/ports/build windows [TARGET...]   ww2.exe and all programs, by llvm-mingw
+#   tools/ports/build arm [TARGET...]       the tests without a map for aarch64, run by qemu
+#   tools/ports/build clang [TARGET...]     all of it, WebGPU too, by clang with libc++: what a Mac's compiler would say of most of it
+# Then tools/ports/run tools/ports/tests FOLDER [wine | qemu-aarch64 -L /usr/aarch64-linux-gnu] runs the tests. It waits in the line of tools/dev/build.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+D=/home/bryan/ww2-data; B=$D/build-ports-$1; what=$1; shift
+for l in SDL3 VulkanHeaders volk vma stb; do S="$S -DFETCHCONTENT_SOURCE_DIR_${l^^}=$D/build/_deps/${l,,}-src"; done
+case $what in
+  windows) S="$S -DCMAKE_TOOLCHAIN_FILE=tools/windows/mingw.cmake"; T=${*:-all} ;;
+  arm) S="$S -DCMAKE_TOOLCHAIN_FILE=tools/ports/aarch64.cmake -DWW2_VULKAN=OFF -DSDL_UNIX_CONSOLE_BUILD=ON"; T=${*:-$(tools/ports/tests --targets)} ;;
+  clang) S="$S -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DWW2_VULKAN=OFF -DWW2_WEBGPU=ON"; T=${*:-all} ;;
+  *) sed -n 2,6p "$0"; exit 2 ;;
+esac
+LIMIT=1800 tools/ports/run env JOBS=${JOBS:-6} CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders CMakeLists.txt -type f -exec cat {} + > /dev/null
+[ -f $B/build.ninja ] || cmake -G Ninja -S . -B $B -Wno-dev -DCMAKE_BUILD_TYPE=Release $S > $B.log 2>&1 || { tail -30 $B.log; exit 1; }
+while :; do for i in 1 2 3; do exec 9> $D/.build.\$i; flock -n 9 && break 2; done; sleep 1; done
+tools/ports/make $B $T"

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Build TARGETS in a configured FOLDER, go on after errors, and say in one screen what was wrong: tools/ports/make FOLDER TARGET...  The whole of it is in FOLDER/make.log.
+at=$1; shift
+cmake --build "$at" ${JOBS:+-j $JOBS} --target "$@" -- -k 0 > "$at/make.log" 2>&1; r=$?
+grep -aE 'error|warning:|undefined|Undefined|ld: |FAILED|CMake E' "$at/make.log" | sort | uniq -c | sort -rn | awk 'NR <= 150' | cut -c1-300
+tail -n 2 "$at/make.log" | cut -c1-300; ! command -v ccache > /dev/null || ccache -s | head -5
+[ $r = 0 ] && echo built; exit $r

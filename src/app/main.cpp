@@ -19,6 +19,12 @@
 #include <emscripten.h>
 void ww2Device(void (*then)());
 #endif
+#ifdef _WIN32
+#include <SDL3/SDL_main.h>
+#endif
+#if defined(__APPLE__) || defined(_WIN32)
+#define CLICKED                                         // started by a click: see settle()
+#endif
 #include "full_vert.h"
 #include "post_frag.h"
 
@@ -125,7 +131,7 @@ void App::targets() {
 
 // Milliseconds this thread has worked itself. On a machine with others at work the clock on the wall says more about them than about us.
 static double worked() {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
     timespec t;
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
     return double(t.tv_sec) * 1000 + double(t.tv_nsec) / 1e6;
@@ -546,6 +552,37 @@ bool App::flight() {
     return at(own, .99) < 16.6;
 }
 
+// Started by a click, a program has no folder to run in, no variables, and nobody who reads what it prints. So the game's own files (data/) lie in
+// the program's folder, on a Mac inside WW2.app, the map in the folder `map` beside the saves, and what goes wrong is said in a window.
+#ifdef CLICKED
+void settle(std::string& data, bool named) {
+    namespace fs = std::filesystem;
+    std::error_code e;
+    const char* own = SDL_GetBasePath();
+    std::vector<std::string> places;
+#ifdef _WIN32
+    if (own) places.push_back(std::string(own) + "map");
+#endif
+    if (char* p = SDL_GetPrefPath("", "ww2")) places.push_back(std::string(p) + "map"), SDL_free(p);
+    if (own && !fs::exists("data/starts.tsv", e)) fs::current_path(own, e);
+    if (named) return;
+    places.push_back(data);
+    for (auto& p : places) if (fs::exists(p + "/europe.map", e)) { data = p; return; }
+    data = places[0], fs::create_directories(data, e);
+}
+void noMap(const std::string& data) {
+    const std::string s = "The map is not here yet.\n\nIts files belong in this folder, which opens now:\n" + data;
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
+#ifdef _WIN32
+    const std::string url = data;
+#else
+    std::string url = "file://";
+    for (char c : data) if (c == ' ') url += "%20"; else url += c;
+#endif
+    SDL_OpenURL(url.c_str());
+}
+#endif
+
 int App::run(const Options& o) {
     opt_ = o;
     std::string error, why;
@@ -553,10 +590,16 @@ int App::run(const Options& o) {
     const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
-    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    const bool screen = o.shots.empty() && !o.bench && o.play.empty();
+    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) {
+        fprintf(stderr, "%s\n", error.c_str());
+#ifdef CLICKED
+        if (screen) noMap(o.data);
+#endif
+        return 1;
+    }
     terrain_.globe.start(o.data + "/world.globe", world_);
     if (auto w = map::Weather::of(world_.folder + "europe.sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
-    bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
         window_ = SDL_CreateWindow("ww2", 1600, 900, Gpu::windowFlags() | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
@@ -688,6 +731,9 @@ int main(int argc, char** argv) {
     const char* home = std::getenv("HOME");
     const char* data = std::getenv("WW2_DATA");
     o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
+#ifdef CLICKED
+    settle(o.data, data);
+#endif
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? argv[++i] : ""; };

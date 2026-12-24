@@ -248,6 +248,17 @@ The sources themselves are never downloaded as files: each block reads what it n
 - **Railways**: OpenHistoricalMap's dated lines (81,000 km, good in Japan, Korea and Manchuria), and 187 lines of `data/world/rail.tsv` followed on Natural Earth's railways where it has none. Those that are on neither (the Burma-Siam railway, Hainan, Pakan Baroe) are drawn softly from place to place, good to ten kilometres.
 - **Names**: `towns.tsv`, then `names.tsv`; Chinese towns in neither are spelled the Post Office's way by a rule (`post_office` in `chart_vectors.py`), Indonesian ones in Dutch spelling. The name of today goes along in the file for the pointer.
 
+### Still not 1937, or not sure
+
+- **Lakes**: Tungting and Poyang were half as large again before their polders; the map has today's shores. Hungtze is as the dyke of 1953 holds it. Hupeh's many small lakes are fish ponds of today.
+- **Fields**: only their share is of then, and only where the table says so; canals of today water Sinkiang, the Punjab and Rajputana (the great canals of the Punjab were there, Rajasthan's was not).
+- **Coasts** outside the rings of `shores_asia.tsv`: harbours and airports of today stand in the water in many places.
+- **Pinatubo's** valleys of ash of 1991 lie grey west of Clark Field.
+- **Mountains over 5,200 m** are too low, see above; nobody fights there.
+- **Rivers** under 60 m wide are not seen from near by: they want `asia.net` (OpenStreetMap, by countries), as do roads, bridges and streets. From above 250 km Natural Earth's lines are drawn, good to a kilometre or two.
+- **People of 1936 and 1939** in towns.tsv are censuses from memory; China's of 1939 are guesses in the middle of a war.
+- **Railways** opened or closed by the armies in the war are few in the table; gauges are not drawn.
+
 ### What comes next: the look of the ground
 
 Today every field in Asia is drawn as a European strip field, every wood as a European wood. What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
@@ -405,5 +416,8 @@ Looked at on 22 December 2026, on map43 and on map44 with map43's roads. Worst f
   each with its source and how sure it is) or `names_1939.json` does. `check_names.py` lists places that still show a modern name.
 - **Tczew**: both bridges have their true place and, to some 20 m, their length of 1,030 m; ten equal spans are a guess.
 - **Water**: only the harbours in the table have their basins as they were. Danzig's outer port of the 1970s and Wilhelmshaven's fourth entrance of 1942 are still there.
+- **Drained valleys that fall the wrong way** (found on 24 December 2026): the dam database gives no place for 3,780 of 4,003 dams of Europe in the columns `reservoirs.py` read, and it took 0 E 0 N for them: the valley's floor falls towards the
+  south-west, wherever the dam is. Right by luck for Rybinsk, Kuibyshev, Kiev and Kakhovka; at Kremenchug the Dnieper's floor lies at 58 m at the head of the lake and at 70 m by the dam. `reservoirs.py` reads the right columns now (Asia is made with them);
+  Europe's map has it until its blocks are made again.
 - **Drained valleys** have an invented pattern of meadow, wood and marsh, and the river follows a middle line, in long straight pieces on the Volga and the Dnieper.
 - **Canals and canalised rivers** (the Rhine side canal, the Volga–Don canal) are today's.

@@ -33,7 +33,7 @@ CHN-1828	42	24	shrub	crop	grass	low	Kirin
 CHN-1839	46	16	shrub	grass	grass	low	Heilungkiang: tilled in the south only
 KOR-*	45		grass	crop		low	Korea's south: bald mountains, replanted since 1960
 PRK-*	58		shrub	crop		low	Korea's north
-THA-*	66	12	wood	wood	wood	medium	Siam: seven tenths of the land were jungle and dry forest
+THA-*	68	6	wood	wood	wood	medium	Siam: seven tenths of the land were jungle and dry forest
 MMR-*	66	16	wood	wood	wood	low	Burma
 LAO-*	80	4	wood	wood	wood	low	Laos
 KHM-*	72	8	wood	wood	wood	low	Cambodia
@@ -43,3 +43,5 @@ RUS-2611	78	5	wood	wood	wood	low	Maritime Province
 ring 130.2 46.2;131.0 47.8;132.6 48.0;134.8 48.3;134.4 47.0;133.6 46.0;132.8 45.4;131.8 45.3;131.2 45.8	15	6	shrub	grass	marsh	medium	Between Amur, Sungari and Ussuri: marsh and meadow until the state farms of the 1950s
 ring 123.2 45.2;123.4 47.6;125.0 47.8;125.4 46.0;125.0 45.0	2	12	grass	grass	grass	low	The steppe round Tsitsihar
 IDN-1223;IDN-1224;IDN-1226;IDN-1227;IDN-540;IDN-1233;IDN-1232	45		crop	crop		low	Java and Bali: a quarter forest, the rest the trees round villages; paddy up the slopes
+ring 99.75 13.35;99.70 14.60;99.80 15.60;100.00 16.60;100.30 17.20;100.60 16.90;100.70 15.80;101.00 14.70;101.50 14.10;101.20 13.40	8		shrub	crop		medium	The plain of the Menam: Siam's rice
+ring 94.30 16.00;95.00 15.70;96.40 16.10;97.10 17.10;96.80 18.20;96.20 18.00;95.60 18.60;95.10 18.40;94.90 17.30	8		shrub	crop		medium	The delta of the Irrawaddy and the Sittang: the greatest rice field of the world then

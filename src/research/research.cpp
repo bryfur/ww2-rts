@@ -32,7 +32,7 @@ int64_t Research::again(int64_t need) { return std::min(need * kAgain / 1000, 15
 
 // ---- The beginning ---------------------------------------------------------------------------------------------
 void Research::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
-    data = std::move(d), day_ = day, seed_ = seed, touched_ = 0, events.clear(), heard_.clear(), built.clear(), world_ = {};
+    data = std::move(d), day_ = day, seed_ = seed, touched_ = 0, told = 0, events.clear(), heard_.clear(), built.clear(), world_ = {};
     desks_.assign(data->countries.size(), {});
     for (size_t i = 0; i < data->rows.size(); ++i) {
         const Row& r = data->rows[i];
@@ -122,10 +122,10 @@ void Research::step(const World& w) {
                 if (const int saved = helped(c, r.programme, by); saved > 0) {
                     r.help = saved;
                     r.need -= std::max<int64_t>(0, r.need - r.work) * saved / 1000;
-                    events.push_back({Event::Lent, day_, by, r.programme, saved});
+                    tell({Event::Lent, day_, by, r.programme, saved, 1});
                 }
             }
-            if (!r.passed && r.work * 1000 >= r.need * kStage[2]) goes(c, r, c != led);
+            if (!r.passed && r.work * 1000 >= r.need * kStage[2]) goes(c, r);
             if (r.passed && r.work >= r.need) { ready(c, r), k.runs.erase(k.runs.begin() + long(i--)); }
         }
         habits(c, s);
@@ -133,16 +133,16 @@ void Research::step(const World& w) {
     listen(w), weigh();
 }
 // The trials.
-void Research::goes(int c, Run& r, bool) {
+void Research::goes(int c, Run& r) {
     const bool fails = luck && int(roll(c, r.programme, 20 + r.tried)) < risk(c, r.programme, r.pace);
     if (!fails) { r.passed = 1; if (r.pace == Pace::Careful) r.faults = 0; return; }
     if (r.pace == Pace::Hurried) { r.passed = 1, r.faults = std::max(r.faults, 300 + int(roll(c, r.programme, 40)) * 3 / 10); return; }        // nobody stops it
     ++r.tried, r.need += again(r.need);
-    if (c == led) r.asks = 1, r.since = day_, events.push_back({Event::Failed, day_, c, r.programme, r.tried});
+    if (c == led) { if (r.teams) r.asks = 1, r.since = day_; tell({Event::Failed, day_, c, r.programme, r.tried, r.teams}); }
 }
 void Research::ready(int c, Run& r) {
     at(c).have.push_back({r.programme, day_, r.faults});
-    if (c == led) events.push_back({r.faults >= 300 ? Event::Sent : Event::Ready, day_, c, r.programme, r.faults});
+    if (c == led) tell({r.faults >= 300 ? Event::Sent : Event::Ready, day_, c, r.programme, r.faults, r.teams});
 }
 
 // ---- What he can do --------------------------------------------------------------------------------------------
@@ -267,7 +267,7 @@ void Research::listen(const World&) {
         const int wait = friends(led, o) ? 10 : meets ? 45 + int(roll(o, h.programme, 3)) * 45 / 1000 : 240 + int(roll(o, h.programme, 4)) * 240 / 1000;
         if (day_ - h.day < wait) continue;
         heard_.push_back({o, h.programme, day_});
-        if (!first && !friends(led, o)) events.push_back({Event::Told, day_, o, h.programme, 0});
+        if (!first && !friends(led, o)) tell({Event::Told, day_, o, h.programme});
     }
 }
 const Facts& Research::facts(int c, int p) const {
@@ -355,7 +355,7 @@ void Research::habits(int c, const World::Side& s) {
         } else if (l.way >= 0 && l.learnt < 1000000) {
             const int64_t a_day = 1000000 / data->ways[size_t(l.way)].days, how = l.drill == 0 ? 500 : l.drill == 1 ? 1000 : 1600;
             l.learnt = int32_t(std::min<int64_t>(1000000, l.learnt + a_day * how / 1000 * (s.war ? 1500 : 1000) / 1000 * (1000 + std::min(1000, s.losses * 20)) / 1000));
-            if (l.learnt >= 1000000 && c == led) events.push_back({Event::Learnt, day_, c, l.way, 0});
+            if (l.learnt >= 1000000 && c == led) tell({Event::Learnt, day_, c, l.way});
         }
     }
 }

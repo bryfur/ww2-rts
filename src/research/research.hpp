@@ -88,7 +88,7 @@ struct Run {                                    // a programme on its way
 struct Have { int32_t programme = 0, day = 0, faults = 0; };
 struct Learning { int8_t way = -1, old = -1; uint8_t own = 0, drill = 1; int32_t learnt = 1000000; };          // millionths; own: he has decided here, history no longer does
 struct Heard { int32_t country = 0, programme = 0, day = 0; };
-struct Event { enum What : uint8_t { Ready, Failed, Sent, Told, Learnt, Lent } what = Ready; int32_t day = 0, country = 0, programme = 0, number = 0; };       // Sent: it went to the troops with its faults; Told: of another country's; Lent: a friend or a wreck has saved us work; Learnt: programme is a way
+struct Event { enum What : uint8_t { Ready, Failed, Sent, Told, Learnt, Lent } what = Ready; int32_t day = 0, country = 0, programme = 0, number = 0, number2 = 0; uint32_t serial = 0; };       // Sent: it went to the troops with its faults; Told: of another country's; Lent: a friend or a wreck has saved us work; Learnt: programme is a way; number2: his own teams were at it
 
 enum class Can : uint8_t { Has, Runs, Asks, Begin, Needs, Teams };       // Needs: another one first; Teams: none is free
 struct Span { int first = 0, last = 0; };
@@ -156,7 +156,8 @@ public:
     int due(int c, int p) const;                // the day on which it was ready, or will be if nothing goes wrong; 1 << 20: nobody is at it. Not to be shown: span() is what the staff knows
     int value(int c, Measure m) const;          // of today: 1000 and what it has
     int then(int c, Measure m) const;           // the same as history had it
-    std::vector<Event> events;                  // of today, for the country that is led; the campaign empties it
+    std::vector<Event> events;                  // the last of them, for the country that is led; in no file
+    uint32_t told = 0;                          // the serial number of the last
 
     static int metres(const int (&pierce)[3], int front);       // from how far a gun goes through such a plate; 0: not at all
     std::string title(int c, int p) const;      // "Panther", or the programme's own name
@@ -181,7 +182,8 @@ private:
     static int speed(int people) { return people <= 0 ? 0 : people == 1 ? 1000 : people == 2 ? 1600 : 2000 + (people - 3) * 200; }        // more people do not do it in half the time. Ours
     static int pace(Pace x) { return x == Pace::Careful ? 800 : x == Pace::Steady ? 1000 : 1350; }
     int gain(const Desk& d, const Have& h, int c, const Gain& g) const;
-    void goes(int c, Run& r, bool free);        // a day of work
+    void goes(int c, Run& r);                   // the trials
+    void tell(Event e) { e.serial = ++told, events.push_back(e); if (events.size() > 64) events.erase(events.begin()); }
     void ready(int c, Run& r);
     void habits(int c, const World::Side& s);
     void listen(const World& w);

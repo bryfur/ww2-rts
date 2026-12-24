@@ -35,7 +35,7 @@ std::string people(const std::string& nation);                 // "German", "Fre
 std::string thousands(int64_t n);                               // 12,345
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
@@ -172,7 +172,7 @@ private:
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
-    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid };
+    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch };
     Slips slips_;
     Slips::Table around(app::Game& g) { return {g.paused, papers_, g.formations, g.minutes(), tool_ != Tool::None || drawing_, modal()}; }
     void closeLodge(app::Game&);
@@ -249,7 +249,7 @@ private:
     std::vector<Morning> mornings_;
     int morningAt_ = 6, warHour_ = -1;
     int warHolds_[kWarHappenings] = {2, 0, 0, 1, 0, 0, 1, 0};
-    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage, LandPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
+    enum Open { Nothing, DayReport, MorningPaper, EndPaper, StaffPaper, DeskPaper, BuildingPage, LandPage, LabPage } wireOpens_ = Nothing;             // what the slip under the clock leads to
     bool morning_ = false, end_ = false, endShown_ = false;
     size_t warOld_ = 0;                                         // so many of the war's events had happened when it was opened
     Account account_;                                          // of the war he fights, or the last one he fought
@@ -453,6 +453,18 @@ private:
     float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
     static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
     void overviewPage(Paint&, app::Game&, Rect), equipmentPage(Paint&, app::Game&, Rect), manpowerPage(Paint&, app::Game&, Rect), divisionsPage(Paint&, app::Game&, Rect), suppliesPage(Paint&, app::Game&, Rect), shopsPage(Paint&, app::Game&, Rect);
+    // research.cpp: what our laboratories develop and how the army learns to fight (src/research); sketch.cpp: the drawing of a programme
+    struct { bool open = false; int tab = 0, chosen = -1, arm = 0; } lab_;
+    int labFree(const app::Game&) const;                       // teams without work; -1: his country develops nothing
+    void labOpen(app::Game&, int programme = -1), labSheet(Paint&, app::Game&), labBegin(app::Game&, int programme);
+    bool labKey(int key, app::Game&);
+    void labOverview(Paint&, app::Game&, Rect), labField(Paint&, app::Game&, Rect, int field), labDetail(Paint&, app::Game&, Rect, int programme), labDoctrine(Paint&, app::Game&, Rect), labAbroad(Paint&, app::Game&, Rect);
+    void labBar(Paint&, Rect, const research::Research&, const research::Run&);
+    float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
+    void labTell(app::Game&), labSlip(Paint&, app::Game&);
+    std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
+    uint32_t labTold_ = 0;
+    int labWar_ = -1;
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date
@@ -814,7 +826,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || works_.open || lab_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

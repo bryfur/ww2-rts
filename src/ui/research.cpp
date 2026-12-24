@@ -10,6 +10,9 @@
 
 namespace ui {
 using namespace research;
+using When = research::Span;                     // the table has others of these names
+using Job = research::Run;
+using Manner = research::Way;
 namespace {
 const char* const kTab[] = {"Overview", "Tanks", "Guns", "Aircraft", "Ships", "Radio", "Home", "Doctrine", "Abroad"};
 const char* const kTabId[] = {"overview", "tanks", "guns", "aircraft", "ships", "radio", "home", "doctrine", "abroad"};
@@ -19,12 +22,12 @@ const char* const kStageName[] = {"drawing board", "prototype", "trials", "produ
 constexpr uint32_t kDraft = rgb(0x2f5a86);      // the drawing office's blue
 std::string month(int day, bool year = true) { const auto d = calendar::dateOf(day); return std::string(calendar::monthName(d.month)) + (year ? " " + std::to_string(d.year) : ""); }
 // "in May 1941", "between May and September 1941"
-std::string span(Span s) {
+std::string span(When s) {
     const auto a = calendar::dateOf(s.first), b = calendar::dateOf(s.last);
     if (a.year == b.year && a.month == b.month) return "in " + month(s.first);
     return "between " + month(s.first, a.year != b.year) + " and " + month(s.last);
 }
-std::string brief(Span s) {
+std::string brief(When s) {
     const auto a = calendar::dateOf(s.first), b = calendar::dateOf(s.last);
     auto short_ = [](int m) { return std::string(calendar::monthName(m)).substr(0, 3); };
     return short_(a.month) + (a.year != b.year ? " " + std::to_string(a.year) : "") + (a.year == b.year && a.month == b.month ? "" : " to " + short_(b.month)) + " " + std::to_string(b.year);
@@ -138,7 +141,7 @@ bool Ui::labKey(int k, app::Game&) {
     constexpr int n = int(std::size(kTab));
     if (k == SDLK_RIGHT || k == SDLK_TAB || k == SDLK_LEFT) { lab_.tab = (lab_.tab + (k == SDLK_LEFT ? n - 1 : 1)) % n, lab_.chosen = -1, sound::play(sound::Cue::Paper); return true; }
     if (k >= int(SDLK_1) && k < int(SDLK_1) + n) { lab_.tab = k - int(SDLK_1), lab_.chosen = -1, sound::play(sound::Cue::Paper); return true; }
-    if (k == SDLK_RETURN || k == SDLK_ESCAPE) { lab_.open = false, sound::play(sound::Cue::Slide); return true; }
+    if (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_Y) { lab_.open = false, sound::play(sound::Cue::Slide); return true; }
     return k != SDLK_F11 && k != SDLK_SPACE;
 }
 
@@ -172,7 +175,7 @@ void Ui::labSheet(Paint& p, app::Game& g) {
     p.t.box(x, top, e, top + 2 * l, kInk);
     const int places = std::max(teams, 3);
     const float gap = 10 * s, cw = (e - x - gap * float(places - 1)) / float(places);
-    std::vector<const Run*> his;
+    std::vector<const Job*> his;
     for (auto& q : r.runs(c)) if (q.teams) his.push_back(&q);
     const bool wideCards = places <= 4;
     for (int i = 0; i < places; ++i) {
@@ -187,7 +190,7 @@ void Ui::labSheet(Paint& p, app::Game& g) {
             else p.sign((k.x0 + k.x1) / 2, k.y0 + 62 * s, i < teams ? "Both teams work on one programme" : "", 12, kFaint, Centre);
             continue;
         }
-        const Run& q = *his[size_t(i)];
+        const Job& q = *his[size_t(i)];
         const Programme& P = r.data->programmes[size_t(q.programme)];
         const bool on = lab_.chosen == q.programme;
         p.t.box(k.x0, k.y0, k.x1, k.y1, over(k) || on ? alpha(kInk, 0.10f) : alpha(kInk, 0.05f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.35f));
@@ -195,7 +198,7 @@ void Ui::labSheet(Paint& p, app::Game& g) {
         const float sk = wideCards ? 74 * s : 0;
         if (wideCards) sketch(p, {k.x1 - sk - 8 * s, k.y0 + 26 * s, k.x1 - 8 * s, k.y0 + 66 * s}, P.sketch, alpha(kDraft, 0.8f), false);
         p.sign(k.x0 + 10 * s, k.y0 + 19 * s, fits(p, P.name, 14.5f, k.x1 - k.x0 - 20 * s), 14.5f);
-        const Span when = r.span(c, q.programme);
+        const When when = r.span(c, q.programme);
         float ty = k.y0 + 35 * s;
         for (auto& t : p.lines("Ready " + span(when), 12, k.x1 - k.x0 - sk - 22 * s)) if (ty < k.y0 + 66 * s) p.sign(k.x0 + 10 * s, ty, t, 12, kFaint), ty += 14 * s;
         // The bar of its four stages.
@@ -245,7 +248,7 @@ void Ui::labSheet(Paint& p, app::Game& g) {
 }
 
 // How far it is, in its four stages.
-void Ui::labBar(Paint& p, Rect b, const Research& r, const Run& q) {
+void Ui::labBar(Paint& p, Rect b, const Research& r, const Job& q) {
     const float l = std::max(1.0f, p.s), share = float(std::min<int64_t>(1000, q.need > 0 ? q.work * 1000 / q.need : 0)) / 1000, w = b.x1 - b.x0;
     p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.13f));
     p.t.box(b.x0, b.y0, b.x0 + w * share, b.y1, q.asks ? kRed : q.teams ? kBlue : alpha(kInk, 0.55f));
@@ -284,9 +287,9 @@ void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
     p.t.box(mid - 4 * s, b.y0, mid - 4 * s + l, b.y1, alpha(kInk, 0.25f));
     const float x = mid + 12 * s;
     p.title(x, b.y0 + 14 * s, "Coming by itself", 21);
-    struct Coming { int day; const Run* run; int programme; Span when; };
+    struct Coming { int day; const Job* run; int programme; When when; };
     std::vector<Coming> next;
-    for (auto& q : r.runs(c)) if (!q.teams) { const Span w = r.span(c, q.programme); next.push_back({(w.first + w.last) / 2, &q, q.programme, w}); }
+    for (auto& q : r.runs(c)) if (!q.teams) { const When w = r.span(c, q.programme); next.push_back({(w.first + w.last) / 2, &q, q.programme, w}); }
     std::stable_sort(next.begin(), next.end(), [](auto& a_, auto& b_) { return a_.day < b_.day; });
     float y = b.y0 + 24 * s;
     const bool de = r.data->countries[size_t(c)].id == "DE";
@@ -312,7 +315,7 @@ void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
 void Ui::labBegin(app::Game& g, int programme) {
     bool ok = false;
     const Research& r = g.war->lab;
-    const Run* q = r.run(r.led, programme);
+    const Job* q = r.run(r.led, programme);
     g.war->develop([&](Research& n) { ok = q ? n.team(programme, 1) : n.start(programme); });
     if (ok) sound::play(sound::Cue::Stamp), g.report("research begun: " + r.data->programmes[size_t(programme)].name);
 }
@@ -336,7 +339,7 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
     for (int i : in) {
         const Programme& P = D.programmes[size_t(i)];
         const Can k = r.can(c, i);
-        const Run* q = r.run(c, i);
+        const Job* q = r.run(c, i);
         const int planned = r.planned(c, i);
         int depth = 0;
         for (int n = i; !D.programmes[size_t(n)].needs.empty() && depth < 3; ++depth) { int up = -1; for (int m : D.programmes[size_t(n)].needs) if (D.programmes[size_t(m)].field == field) up = m; if (up < 0) break; n = up; }
@@ -383,7 +386,7 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     const Programme& P = D.programmes[size_t(i)];
     const Row* own = D.of(c, i);
     const Can k = r.can(c, i);
-    const Run* q = r.run(c, i);
+    const Job* q = r.run(c, i);
     const float s = p.s, l = std::max(1.0f, s), sw = 196 * s, e = b.x1;
     const Rect paper{e - sw, b.y0 + 2 * s, e, b.y0 + 108 * s};
     sketch(p, paper, P.sketch, kDraft, true);
@@ -501,7 +504,7 @@ void Ui::labDoctrine(Paint& p, app::Game& g, Rect b) {
     float y = b.y0;
     const float each = (b.y1 - b.y0 - 44 * s) / float(std::max<size_t>(2, ways.size()));
     for (int i : ways) {
-        const Way& w = D.ways[size_t(i)];
+        const Manner& w = D.ways[size_t(i)];
         const Rect k{x, y, e, y + each - 8 * s};
         const bool on = now.way == i;
         p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kInk, on ? 0.09f : 0.03f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, on ? 2 * l : l, on ? alpha(kBlue, 0.9f) : alpha(kInk, 0.3f));
@@ -618,7 +621,7 @@ void Ui::labSlip(Paint& p, app::Game& g) {
     std::vector<std::string> says;
     const std::string title = r.title(c, q.programme);
     if (failed) {
-        const Run* k = r.run(c, q.programme);
+        const Job* k = r.run(c, q.programme);
         says.push_back("The prototype does not do what it should. On the drawing board again it is ready " + (k ? span(r.span(c, q.programme)) : std::string("later")) + ".");
         says.push_back("Sent to the troops as it is: " + lower(faulty(P, 450)) + " The faults would be mended within eight months.");
     } else if (q.what == Event::Sent) says.push_back(faulty(P, q.number)), says.push_back("It was hurried, and nobody stopped it. The faults will be mended by " + month(q.day + kMends) + ".");

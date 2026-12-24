@@ -145,6 +145,7 @@ void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
 }
 
 Navy::Passage_ Navy::orderVoyage(const Lift& l, const Shore& s) {
+    if (was_ && wasFor_ == hour) was_ = std::make_shared<Navy>(*was_), was_->orderVoyage(l, s);       // also for this hour laid out anew: decide()
     Passage_ r = considerVoyage(l, s);
     if (!r.ok) return r;
     std::erase_if(voyages, [&](const Voyage& o) { return o.what.cargo == l.cargo; });
@@ -160,6 +161,7 @@ void Navy::aboard(int32_t cargo) {
     for (auto& v : voyages) if (v.what.cargo == cargo && v.leg == Voyage::Gathering) v.leg = Voyage::Loading, v.sails = v.until = hour + v.load;
 }
 Navy::Halt Navy::stopVoyage(int32_t cargo) {
+    if (was_ && wasFor_ == hour) was_ = std::make_shared<Navy>(*was_), was_->stopVoyage(cargo);       // also for this hour laid out anew: decide()
     for (size_t i = 0; i < voyages.size(); ++i) if (Voyage& v = voyages[i]; v.what.cargo == cargo) {
         if (v.leg == Voyage::Gathering) { voyages.erase(voyages.begin() + long(i)); return Halt::Ended; }
         if (v.leg == Voyage::Loading) { landed.push_back({cargo, book->ports[size_t(v.from)].at, v.lostMen, v.lostTanks, v.taken, false, true, false}), voyages.erase(voyages.begin() + long(i)); return Halt::Ended; }

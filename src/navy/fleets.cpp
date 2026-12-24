@@ -151,6 +151,12 @@ static bool beside(const Route& r, const Waters& w) {
     return r.hi.x >= lo.x - w.reach && r.lo.x <= hi.x + w.reach && r.hi.y >= lo.y - w.reach && r.lo.y <= hi.y + w.reach;
 }
 
+static bool through(const Route& r, const Waters& w) {          // its way leads through that stretch
+    for (size_t i = 0; i + 1 < r.way.size(); ++i) for (int j = 0, parts = std::max(1, int(apart(r.way[i], r.way[i + 1]) / 25000)); j <= parts; ++j)
+        if (w.has({int32_t(r.way[i].x + (double(r.way[i + 1].x) - r.way[i].x) * j / parts), int32_t(r.way[i].y + (double(r.way[i + 1].y) - r.way[i].y) * j / parts)})) return true;
+    return false;
+}
+
 // ---- The order ------------------------------------------------------------------------------------------------
 bool Navy::suits(const Squadron& q, Charge c) const {
     int asw = 0, mines = 0, guns = 0;
@@ -198,10 +204,9 @@ int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* 
     if (w) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
         if (r.ships <= 0 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
-        bool counts = false, there = false;
+        bool counts = false;
         for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
-        for (size_t i = 0; counts && i + 1 < r.way.size() && !there; ++i) { const int parts = std::max(1, int(apart(r.way[i], r.way[i + 1]) / 25000)); for (int j = 0; j <= parts && !there; ++j) there = w.has({int32_t(r.way[i].x + (double(r.way[i + 1].x) - r.way[i].x) * j / parts), int32_t(r.way[i].y + (double(r.way[i + 1].y) - r.way[i].y) * j / parts)}); }
-        if (there) all += 2 * r.ships * traffic[k].open / 1000, weight += 2.0 * r.ships * traffic[k].open / 1000 * r.tons / 4500; // there and back
+        if (counts && through(r, w)) all += 2 * r.ships * traffic[k].open / 1000, weight += 2.0 * r.ships * traffic[k].open / 1000 * r.tons / 4500; // there and back
     }
     if (heavy) *heavy = int(weight);
     return all;
@@ -358,7 +363,11 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
     }
     case Charge::Convoys: {
         if (q.kind == Kind::Escort || q.kind == Kind::Destroyer || q.kind == Kind::TorpedoBoat) {        // escorts() sends them out to the convoys of that sea
-            if (std::any_of(book->routes.begin(), book->routes.end(), [&](const Route& r) { const size_t i = size_t(&r - book->routes.data()); return traffic[i].convoys >= 0 && traffic[i].open && std::any_of(r.nations, r.nations + 2, [&](uint8_t n) { return n && s.allied(me, n); }); }) && (q.kind != Kind::Escort || (hour / 72 + k) % 3)) return stay(Why::Trade);
+            const bool sail = std::any_of(book->routes.begin(), book->routes.end(), [&](const Route& r) {
+                const size_t i = size_t(&r - book->routes.data());
+                return traffic[i].convoys >= 0 && traffic[i].open && beside(r, o.where) && std::any_of(r.nations, r.nations + 2, [&](uint8_t n) { return n && s.allied(me, n); }) && through(r, o.where);
+            });
+            if (sail && (q.kind != Kind::Escort || (hour / 72 + k) % 3)) return stay(Why::Trade);
             return go(Order::Hunt, post(o.where, lanes(o.where, me, false, s), k, 48), 20000, Why::Trade);       // no convoys yet, or too many of us: up and down the lanes
         }
         // The great ones cover the next convoy that comes through.

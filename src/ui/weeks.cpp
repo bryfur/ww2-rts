@@ -181,6 +181,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
         std::string text = d.text;
         const float room = x1 - x0 - (118 + 108) * s;
         const Text::Style st{13.5f * s, 0, 0, 0.012f, Text::Sign};
+        if (p.t.width(text, st) > room && text.ends_with(" Division is ready")) text = "A new division is ready";        // which one the diary says that morning
         if (p.t.width(text, st) > room) { while (text.size() > 4 && p.t.width(text + "\u2026", st) > room) chop(text); text += "\u2026"; }
         p.sign(x0 + 56 * s, y + 17 * s, text, 13.5f, d.great ? kBlue : kInk);
     }

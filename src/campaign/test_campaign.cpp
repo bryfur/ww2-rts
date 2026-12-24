@@ -1150,14 +1150,16 @@ int main(int, char** argv) {
           for (std::string name; std::getline(names, name, '+');) {
             std::ifstream in(from.oob + "/" + name);
             std::vector<std::string> head;
+            std::map<std::string, int> here;                    // one that stands in two files is taken once by whoever reads them (load.cpp, known): in one file twice is a mistake
             for (std::string l; !name.empty() && std::getline(in, l);) {
                 if (l.empty() || l[0] == '#') continue;
                 std::vector<std::string> v;
                 std::istringstream row(l + "\t");
                 for (std::string x; std::getline(row, x, '\t');) v.push_back(x);
                 if (head.empty()) { head = v; continue; }
-                ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
+                ++here[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
             }
+            for (auto& [id, n] : here) seen[id] = std::max(seen[id], n);
           }
         }
         nation::Files books;

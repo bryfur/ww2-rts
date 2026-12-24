@@ -1,0 +1,277 @@
+# What the powers really developed: the weight that history has in src/research. A country's programme begins near `begun` and is in the hands of the troops from `ready` on.
+# title: its name there; who: who worked on it. design: models of the economy (data/nation/designs.tsv and data/countries/*/economy) that wait for it.
+# facts: what it can do, in the measures of the battle (data/oob/weapons.tsv and vehicles.tsv). pierce: millimetres of plate at 30 degrees at 100, 500 and 1000 m; front: millimetres, sloped plate as what it is worth; close: millimetres and the metres from which it is thrown or fired; road: km/h;
+# speed: km/h; reach: km there and back again; bombs: kg; range: km; sees: km; rate: rounds a minute; faults: thousandths that went to the troops with it then, for it was hurried: ours.
+# source: the article of the English Wikipedia to look it up in. confidence: medium, where month or year stand in the opening of that article as read on 24 December 2026; low, where the date is from memory and still to be checked. Facts are from memory where data/oob does not have them, and rounded.
+# truth: what has to be said beside it. It stands on the page.
+country	programme	title	who	begun	ready	design	facts	source	confidence	truth
+DE	light	Panzer I and II	Krupp, Essen, and MAN, Augsburg	1931-07	1935-10		pierce=23/14/8;front=14;road=40	enwiki: Panzer II	low	
+DE	medium	Panzer III and IV	Daimler-Benz, Berlin, and Krupp, Essen	1935-01	1938-03	pz3,pz4	pierce=41/38/35;front=30;road=40	enwiki: Panzer IV	low	
+DE	lorry	Einheitsdiesel	Henschel, MAN and Büssing	1934-06	1937-10			enwiki: Einheitsdiesel	low	
+DE	tracks	Sd.Kfz. 251	Hanomag, Hanover	1935-12	1938-06	sdkfz251		enwiki: Sd.Kfz. 251	low	
+DE	assault	Sturmgeschütz III	Daimler-Benz, Berlin	1936-06	1940-01	stug3	pierce=41/38/35;front=50;road=40	enwiki: Sturmgeschütz III	low	
+DE	gun50	Panzer III with the 5 cm gun	Krupp, Essen	1939-01	1940-07	pz3h,pz3l	pierce=55/47/37;front=50;road=40	enwiki: Panzer III	low	
+DE	special	Panzers that drive under water	the army's proving ground at Wünsdorf	1940-06	1940-10			enwiki: Panzer III	low	for the landing in England that never came; used on the Bug in June 1941
+DE	long75	Panzer IV with the long 7.5 cm gun	Krupp, Essen, and Rheinmetall, Düsseldorf	1941-11	1942-03	pz4l	pierce=98/91/82;front=50;road=38	enwiki: Panzer IV	low	
+DE	longassault	Sturmgeschütz 40	Rheinmetall, Düsseldorf	1941-11	1942-03	stug40	pierce=98/91/82;front=50;road=40	enwiki: Sturmgeschütz III	low	
+DE	hunter	Marder	Alkett, Berlin, and BMM, Prague	1941-12	1942-03	marder	pierce=106/96/85;front=30	enwiki: Marder III	medium	
+DE	heavy	Tiger	Henschel, Kassel	1941-05	1942-08	tiger	pierce=120/110/100;front=100;road=45	enwiki: Tiger I	medium	
+DE	sloped	Panther	MAN, Nuremberg	1941-12	1943-02	panther	pierce=138/124/111;front=110;road=46;faults=450	enwiki: Panther tank	medium	
+DE	selfgun	Wespe and Hummel	Alkett, Berlin	1942-07	1943-03			enwiki: Hummel (vehicle)	low	
+DE	heavier	Tiger II	Henschel, Kassel	1943-01	1944-01	tiger2	pierce=203/185/165;front=150;road=38	enwiki: Tiger II	medium	
+DE	howitzer	10.5 cm light field howitzer 18	Rheinmetall, Düsseldorf	1929-01	1935-07		range=10.7	enwiki: 10.5 cm leFH 18	low	
+DE	antitank1	3.7 cm Pak 36	Rheinmetall, Düsseldorf	1931-01	1935-01		pierce=39/32/24	enwiki: 3.7 cm Pak 36	low	
+DE	antitank2	5 cm Pak 38	Rheinmetall, Düsseldorf	1938-01	1940-04	pak38	pierce=69/59/47	enwiki: 5 cm Pak 38	medium	
+DE	antitank3	7.5 cm Pak 40	Rheinmetall, Düsseldorf	1939-10	1942-02	pak40	pierce=106/96/85	enwiki: 7.5 cm Pak 40	medium	
+DE	antitank4	8.8 cm Pak 43	Krupp, Essen	1942-02	1943-02	pak43	pierce=203/185/165	enwiki: 8.8 cm Pak 43	low	
+DE	machinegun	MG 42	Grossfuss, Döbeln	1937-02	1942-02	mg42	rate=1200	enwiki: MG 42	medium	
+DE	submachine	MP 40	Erma, Erfurt	1938-02	1940-04			enwiki: MP 40	low	
+DE	selfloader	Gewehr 43	Walther, Zella-Mehlis	1940-10	1943-10			enwiki: Gewehr 43	low	
+DE	assaultrifle	Sturmgewehr 44	Haenel, Suhl	1941-02	1944-02			enwiki: StG 44	low	
+DE	heavymortar	12 cm mortar 42	copied from Soviet pieces	1942-01	1943-01			enwiki: 120 mm mortar M1938	low	
+DE	rockets	Nebelwerfer	the army's proving ground at Kummersdorf	1937-01	1941-01			enwiki: Nebelwerfer	low	
+DE	hollow	Panzerfaust	HASAG, Leipzig	1942-08	1943-08		close=140:30	enwiki: Panzerfaust	medium	HASAG made its munitions with Jewish prisoners in occupied Poland. Thousands of them were shot or worked to death.
+DE	lightflak	2 cm Flak 38	Mauser, Oberndorf	1936-01	1938-09	flak38		enwiki: 2 cm Flak 30, Flak 38 and Flakvierling 38	low	
+DE	heavyflak	8.8 cm Flak 18 and 36	Krupp, Essen	1931-01	1934-06		pierce=98/93/87	enwiki: 8.8 cm Flak 18/36/37/41	low	
+DE	predictor	Kommandogerät 36	Zeiss, Jena	1932-01	1936-09			enwiki: Kommandogerät 40	low	
+DE	allmetal	Messerschmitt Bf 109	Messerschmitt, Augsburg	1934-03	1937-02	bf109	speed=560;reach=330	enwiki: Messerschmitt Bf 109	medium	
+DE	fighter2	Focke-Wulf Fw 190	Focke-Wulf, Bremen	1937-10	1941-08	fw190	speed=650;reach=400	enwiki: Focke-Wulf Fw 190	medium	
+DE	jetengine	Jumo 004	Junkers, Dessau	1939-08	1943-06			enwiki: Junkers Jumo 004	low	
+DE	jet	Messerschmitt Me 262	Messerschmitt, Augsburg	1940-03	1944-05	me262	speed=870;reach=420	enwiki: Messerschmitt Me 262	medium	Much of it was built underground by prisoners of the camp Gusen. Thousands of them died there.
+DE	bomber2	Heinkel He 111 and Dornier Do 17	Heinkel, Rostock, and Dornier, Friedrichshafen	1934-01	1937-01	he111,do17	speed=430;reach=1000;bombs=2000	enwiki: Heinkel He 111	low	
+DE	bomber3	Junkers Ju 88	Junkers, Dessau	1936-01	1939-09	ju88	speed=470;reach=1000;bombs=2000	enwiki: Junkers Ju 88	medium	
+DE	bomber4	Heinkel He 177	Heinkel, Rostock	1937-06	1942-11		speed=490;reach=1500;bombs=4000;faults=500	enwiki: Heinkel He 177	medium	
+DE	attack	Henschel Hs 129	Henschel, Berlin	1937-04	1942-04		speed=405	enwiki: Henschel Hs 129	medium	
+DE	dive	Junkers Ju 87	Junkers, Dessau	1933-09	1937-01	ju87	speed=380;reach=300;bombs=500	enwiki: Junkers Ju 87	low	
+DE	nightfighter	Bf 110 with Lichtenstein	Telefunken, Berlin	1941-02	1942-02			enwiki: Lichtenstein radar	medium	
+DE	airborne	Parachute troops and the glider DFS 230	the gliding institute at Darmstadt	1936-01	1938-09			enwiki: DFS 230	low	
+DE	oceanboat	Type VII	IvS and Germaniawerft, Kiel	1933-06	1936-08			enwiki: Type VII submarine	medium	
+DE	torpedo	G7e that works	the torpedo proving ground at Eckernförde	1940-04	1942-01			enwiki: G7e torpedo	medium	
+DE	packradio	Wolf packs	the staff of the U-boats	1937-10	1940-09			enwiki: Wolfpack (naval tactic)	low	
+DE	snorkel	Schnorchel	Walter, Kiel, after a Dutch idea	1943-03	1944-02			enwiki: Submarine snorkel	medium	
+DE	electroboat	Type XXI	the Glückauf office at Blankenburg	1943-06	1945-03		faults=350	enwiki: Type XXI submarine	medium	For its bunker at Bremen-Farge prisoners carried cement in twelve-hour shifts. More than a thousand of them died.
+DE	magneticmine	Magnetic mine	the mine proving ground at Kiel	1934-01	1939-08			enwiki: Naval mine	low	
+DE	battleship	Bismarck	Blohm & Voss, Hamburg	1935-11	1940-08			enwiki: Bismarck-class battleship	medium	
+DE	landing	Marine ferry barge	the navy's yards	1940-08	1941-05			enwiki: Marinefährprahm	low	
+DE	armyradio	Fu 5	Telefunken, Berlin	1934-01	1938-01			enwiki: Panzer III	low	
+DE	chain	Freya	GEMA, Berlin	1934-03	1939-01		sees=120	enwiki: Freya radar	low	
+DE	gunradar	Würzburg	Telefunken, Berlin	1936-06	1940-05			enwiki: Würzburg radar	medium	
+DE	control	Himmelbett	Kammhuber's line, from the Schelde to Denmark	1940-07	1941-09			enwiki: Kammhuber Line	low	
+DE	airradar	Lichtenstein	Telefunken, Berlin	1940-04	1942-02			enwiki: Lichtenstein radar	medium	
+DE	beams	Knickebein	Lorenz and Telefunken, Berlin	1934-06	1939-12			enwiki: Battle of the Beams	medium	
+DE	magnetron	The Rotterdam set	Telefunken, Berlin, from a bomber shot down in February 1943	1943-02	1944-01			enwiki: Cavity magnetron	low	
+DE	foil	Düppel	the air force's proving ground at Rechlin	1942-06	1943-08			enwiki: Chaff (countermeasure)	low	
+DE	warner	Metox	Metox, Paris	1942-06	1942-09			enwiki: Metox radar detector	medium	
+DE	codes	B-Dienst	the navy's listeners in Berlin	1934-01	1938-06			enwiki: B-Dienst	medium	
+DE	cipher	Enigma with a fourth rotor	the navy's signal office, Berlin	1941-02	1942-02			enwiki: Enigma machine	low	
+DE	sulfa	Prontosil	Bayer, Elberfeld	1931-01	1935-03			enwiki: Prontosil	medium	
+DE	malaria	Atebrin	Bayer, Elberfeld	1928-01	1932-06			enwiki: Mepacrine	low	
+DE	coalpetrol	The hydrogenation works	IG Farben, Leuna	1926-01	1934-06			enwiki: Bergius process	low	IG Farben had its works at Blechhammer and Auschwitz built by prisoners.
+DE	rubber	Buna	IG Farben, Schkopau	1935-06	1938-06			enwiki: Buna-N	low	For its fourth works, at Auschwitz-Monowitz, prisoners were worked to death from 1941 on. About 10,000 of them died, and no Buna ever left it.
+DE	octane	Petrol C3	IG Farben, Leuna	1938-10	1940-08			enwiki: Avgas	low	
+DE	minesearch	Frankfurt 40	Frankfurt	1939-11	1940-11			enwiki: Polish mine detector	low	
+GB	light	Light Tank Mark VI	Vickers, Newcastle	1934-01	1936-06		front=14;road=56	enwiki: Light Tank Mk VI	low	
+GB	medium	Cruiser tanks	Nuffield, Birmingham, and Vickers	1934-06	1938-12	cruiser	pierce=55/47/37;front=22;road=45	enwiki: Cruiser Mk III	low	
+GB	infantry	Matilda	Vulcan, Newton-le-Willows	1936-11	1939-09	matilda	pierce=55/47/37;front=78;road=24	enwiki: Matilda II	medium	
+GB	heavy	Churchill	Vauxhall, Luton	1940-07	1941-08	churchill	pierce=85/76/62;front=102;road=25;faults=400	enwiki: Churchill tank	low	
+GB	gun50	Crusader with the 6 pounder	Nuffield, Birmingham	1941-04	1942-05	crusader6	pierce=85/76/62;front=45;road=43;faults=250	enwiki: Crusader tank	medium	
+GB	mass	Cromwell	Birmingham Carriage & Wagon	1941-06	1943-12	cromwell	pierce=75/66/60;front=70;road=62	enwiki: Cromwell tank	medium	
+GB	long75	Sherman with the 17 pounder	the gunnery school at Lulworth	1943-02	1944-01	firefly	pierce=149/140/130;front=75;road=38	enwiki: Sherman Firefly	medium	
+GB	selfgun	Sexton	Montreal Locomotive Works	1942-07	1943-09			enwiki: Sexton (artillery)	low	
+GB	special	Tanks that swim, flail and bridge	the 79th Armoured Division	1943-04	1944-03			enwiki: Hobart's Funnies	low	
+GB	tracks	Universal carrier	Vickers, Newcastle	1934-01	1937-06			enwiki: Universal Carrier	low	
+GB	howitzer	25 pounder	the Royal Arsenal, Woolwich	1935-06	1939-06	pdr25	range=12.3;pierce=60/54/48	enwiki: Ordnance QF 25-pounder	low	
+GB	antitank1	2 pounder	Vickers and Woolwich	1934-01	1937-01	pdr2	pierce=55/47/37	enwiki: Ordnance QF 2-pounder	low	
+GB	antitank2	6 pounder	the Royal Arsenal, Woolwich	1938-04	1941-11	pdr6	pierce=85/76/62	enwiki: Ordnance QF 6-pounder	medium	
+GB	antitank3	17 pounder	the Royal Arsenal, Woolwich	1941-04	1942-12	pdr17	pierce=149/140/130	enwiki: Ordnance QF 17-pounder	low	
+GB	hollow	PIAT	Imperial Chemical Industries	1942-01	1943-03		close=75:100	enwiki: PIAT	medium	
+GB	submachine	Sten	the arms factory at Enfield	1940-12	1941-07			enwiki: Sten	low	
+GB	lightflak	40 mm Bofors gun	under licence from Bofors, Sweden	1937-04	1938-12	bofors		enwiki: Bofors 40 mm L/60 gun	medium	
+GB	heavyflak	3.7 inch gun	Vickers, Newcastle	1934-01	1938-01	aa37		enwiki: QF 3.7-inch AA gun	medium	
+GB	predictor	Kerrison predictor	the Admiralty's laboratory at Teddington	1937-06	1940-03			enwiki: Kerrison Predictor	low	
+GB	allmetal	Hurricane and Spitfire	Hawker, Kingston, and Supermarine, Southampton	1934-10	1938-01	hurricane	speed=570;reach=320	enwiki: Supermarine Spitfire	medium	
+GB	fighter2	Typhoon	Hawker, Kingston	1938-03	1941-09	typhoon	speed=650;reach=400;faults=350	enwiki: Hawker Typhoon	medium	
+GB	fighter3	Spitfire IX	Rolls-Royce, Derby	1941-09	1942-07	spit9	speed=650;reach=350	enwiki: Supermarine Spitfire	low	
+GB	jetengine	Whittle's engine	Power Jets, Lutterworth	1936-03	1941-05			enwiki: Power Jets W.1	low	
+GB	jet	Gloster Meteor	Gloster, Gloucester	1940-11	1944-07	meteor	speed=670;reach=400	enwiki: Gloster Meteor	medium	
+GB	bomber2	Wellington, Whitley and Hampden	Vickers, Weybridge	1933-01	1938-10	wellington	speed=380;reach=1500;bombs=2000	enwiki: Vickers Wellington	low	
+GB	bomber3	Mosquito	de Havilland, Hatfield	1939-12	1942-05	mosquito	speed=610;reach=1100;bombs=900	enwiki: de Havilland Mosquito	low	
+GB	bomber4	Lancaster	Avro, Manchester	1936-09	1942-03	lancaster	speed=450;reach=1600;bombs=6000	enwiki: Avro Lancaster	medium	
+GB	nightfighter	Beaufighter	Bristol, Filton	1939-07	1940-11			enwiki: Bristol Beaufighter	low	
+GB	wingrockets	3 inch rocket	the rocket station at Aberporth	1941-10	1943-05			enwiki: RP-3	low	
+GB	airborne	Parachute troops and Horsa gliders	the school at Ringway	1940-06	1942-06			enwiki: Airspeed Horsa	low	
+GB	oceanboat	T class	Vickers, Barrow	1934-03	1938-12			enwiki: British T-class submarine	low	
+GB	asdic	Asdic	the Anti-Submarine School, Portland	1917-01	1932-01			enwiki: ASDIC	low	
+GB	corvette	Flower class	Smiths Dock, Middlesbrough	1939-02	1940-06			enwiki: Flower-class corvette	low	
+GB	hedgehog	Hedgehog	the Admiralty's department of odd weapons	1940-12	1942-05			enwiki: Hedgehog (weapon)	low	
+GB	escortcarrier	HMS Audacity	Blyth Dry Docks	1941-01	1941-09			enwiki: Escort carrier	low	
+GB	carrier	Illustrious	Vickers, Barrow	1936-01	1940-05			enwiki: Illustrious-class aircraft carrier	low	
+GB	battleship	King George V	Vickers, Newcastle	1935-06	1940-12			enwiki: King George V-class battleship (1939)	medium	
+GB	landing	Landing craft and landing ships for tanks	the Admiralty's designers at Bath	1940-07	1942-06			enwiki: Landing Ship, Tank	medium	
+GB	degaussing	Degaussing	the mine school HMS Vernon, Portsmouth	1939-11	1940-03			enwiki: Degaussing	low	
+GB	harbour	Mulberry	the War Office and 300 building firms	1943-02	1944-06			enwiki: Mulberry harbour	medium	
+GB	armyradio	Wireless Set No. 19	Pye, Cambridge	1940-07	1941-09			enwiki: Wireless Set No. 19	medium	
+GB	chain	Chain Home	Watson-Watt's team at Bawdsey	1935-02	1939-04		sees=150	enwiki: Chain Home	medium	
+GB	control	The filter rooms of Fighter Command	Bentley Priory	1936-08	1939-08			enwiki: Dowding system	low	
+GB	gunradar	Radar GL	the army's cell at Bawdsey	1936-10	1941-01			enwiki: GL Mk. I radar	low	
+GB	airradar	Airborne radar	Bowen's team at Bawdsey	1937-01	1940-08			enwiki: AI Mark IV radar	low	
+GB	magnetron	The cavity magnetron	Randall and Boot, Birmingham	1939-11	1940-08			enwiki: Cavity magnetron	medium	
+GB	mapradar	H2S	Lovell's team at Malvern	1941-11	1943-02			enwiki: H2S (radar)	medium	
+GB	beams	Gee	the radar establishment at Swanage	1940-10	1942-03			enwiki: Gee (navigation)	medium	
+GB	foil	Window	the radar establishment at Malvern	1942-02	1943-07			enwiki: Chaff (countermeasure)	low	
+GB	direction	HF/DF in the escorts	the Admiralty's signal school	1940-09	1942-02			enwiki: High-frequency direction finding	medium	
+GB	codes	Ultra	Bletchley Park, on the work of the Poles	1939-07	1940-05			enwiki: Bombe	medium	Rejewski, Różycki and Zygalski of Poland had read Enigma since the end of 1932 and gave all they had to Britain and France in July 1939.
+GB	codes2	Colossus	Flowers' workshop, Dollis Hill	1943-02	1944-01			enwiki: Colossus computer	medium	
+GB	cipher	Typex	the Air Ministry	1934-08	1937-06			enwiki: Typex	low	
+GB	sulfa	M&B 693	May & Baker, Dagenham	1935-06	1938-10			enwiki: Sulfapyridine	low	
+GB	blood	The Army Blood Supply Depot	Bristol, and Janet Vaughan's depots in London	1938-04	1939-09			enwiki: Janet Vaughan	low	
+GB	penicillin	Penicillin	Florey, Chain and Heatley, Oxford	1939-09	1943-06			enwiki: Penicillin	medium	
+GB	bridge	Bailey bridge	the bridging establishment at Christchurch	1940-12	1942-02			enwiki: Bailey bridge	medium	
+GB	minesearch	The Polish mine detector	Józef Kosacki, Scotland	1941-07	1942-08			enwiki: Polish mine detector	medium	
+GB	line	The shadow factories	the car makers of the Midlands	1935-06	1939-09			enwiki: Shadow factory	medium	
+GB	octane	100 octane petrol	bought in America	1937-01	1940-03			enwiki: Avgas	low	
+FR	light	Renault R 35	Renault, Billancourt	1933-08	1936-06	r35	front=43;road=20	enwiki: Renault R35	medium	
+FR	medium	Somua S 35	Somua, Saint-Ouen	1934-06	1936-12	s35	pierce=47/40/33;front=47;road=40	enwiki: Somua S35	low	
+FR	infantry	Char B1 bis	Renault and ARL, Rueil	1935-01	1937-02	b1	pierce=47/40/33;front=60;road=28	enwiki: Char B1	low	
+FR	tracks	Lorraine 38 L	Lorraine, Lunéville	1936-04	1939-01			enwiki: Lorraine 37L	low	
+FR	antitank1	25 mm gun	Hotchkiss, Saint-Denis	1932-01	1935-01	sa34	pierce=35/29/20	enwiki: 25 mm Hotchkiss anti-tank gun	low	
+FR	antitank2	47 mm gun	the works at Puteaux	1935-06	1938-01	sa37at	pierce=57/50/42	enwiki: 47 mm APX anti-tank gun	low	
+FR	selfloader	MAS 40	the arms works at Saint-Étienne	1936-06	1940-05			enwiki: MAS-49 rifle	low	
+FR	submachine	MAS 38	the arms works at Saint-Étienne	1935-01	1938-05			enwiki: MAS-38	low	
+FR	lightflak	25 mm gun of 1938	Hotchkiss, Saint-Denis	1936-06	1938-06	aa25		enwiki: 25 mm Hotchkiss anti-aircraft gun	low	
+FR	allmetal	Morane-Saulnier 406	Morane-Saulnier, Puteaux	1934-09	1938-08	ms406	speed=486;reach=400	enwiki: Morane-Saulnier M.S.406	low	
+FR	fighter2	Dewoitine 520	Dewoitine, Toulouse	1936-06	1940-01	d520	speed=535;reach=440	enwiki: Dewoitine D.520	medium	
+FR	bomber2	LeO 45 and Amiot 350	Lioré et Olivier, Argenteuil	1934-11	1939-08	leo45	speed=480;reach=900;bombs=1500	enwiki: Lioré et Olivier LeO 45	low	
+FR	attack	Breguet 693	Breguet, Vélizy	1938-03	1939-10	br693	speed=490	enwiki: Breguet 693	low	
+FR	battleship	Richelieu	the navy yard at Brest	1935-10	1940-07			enwiki: Richelieu-class battleship	low	
+FR	asdic	Asdic from Britain	the Royal Navy	1939-05	1940-03			enwiki: ASDIC	low	
+FR	degaussing	Degaussing	the navy yard at Brest, with British help	1940-01	1940-05			enwiki: Degaussing	low	
+FR	chain	The electromagnetic barrier	Pierre David and the Laboratoire national de radioélectricité	1937-06	1940-06		sees=50	enwiki: History of radar	low	
+FR	codes	PC Bruno	Bertrand's office, with the Polish codebreakers	1939-07	1940-01			enwiki: PC Bruno	low	The Poles Rejewski, Różycki and Zygalski had read Enigma since the end of 1932 and gave all they had to France and Britain in July 1939.
+FR	sulfa	Sulfanilamide	the Institut Pasteur, Paris	1935-03	1936-06			enwiki: Sulfonamide (medicine)	low	
+SU	light	T-26 and BT	the Bolshevik works, Leningrad, and Kharkiv	1930-01	1933-01		pierce=43/35/28;front=17;road=40	enwiki: T-26	low	
+SU	medium	T-28	the Kirov works, Leningrad	1930-06	1933-08		pierce=25/22/19;front=30;road=37	enwiki: T-28	low	
+SU	sloped	T-34	the locomotive works at Kharkiv	1937-10	1940-06		pierce=66/55/47;front=70;road=53;faults=200	enwiki: T-34	low	
+SU	heavy	KV-1	the Kirov works, Leningrad	1938-08	1940-02		pierce=66/55/47;front=80;road=35	enwiki: Kliment Voroshilov tank	low	
+SU	mass	T-34, simplified	the works at Nizhny Tagil, Chelyabinsk and Gorky	1941-07	1942-08		pierce=66/55/47;front=70;road=53	enwiki: T-34	low	
+SU	assault	SU-122 and SU-76	Uralmash, Sverdlovsk	1942-04	1942-12			enwiki: SU-76	low	
+SU	longassault	SU-85	Uralmash, Sverdlovsk	1943-04	1943-08		pierce=100/91/83;front=70	enwiki: SU-85	low	
+SU	long75	T-34-85	the works at Gorky and Nizhny Tagil	1943-08	1944-02		pierce=100/91/83;front=75;road=53	enwiki: T-34-85	medium	
+SU	heavier	IS-2	the Kirov works, Chelyabinsk	1943-06	1944-01		pierce=140/130/120;front=120;road=37	enwiki: IS-2	low	
+SU	howitzer	122 mm howitzer M-30	Petrov, Sverdlovsk	1937-09	1939-06		range=11.8	enwiki: 122 mm howitzer M1938 (M-30)	medium	
+SU	antitank1	45 mm gun	the works at Kaliningrad near Moscow	1930-01	1932-06		pierce=43/35/28	enwiki: 45 mm anti-tank gun M1937 (53-K)	low	
+SU	antitank2	57 mm gun ZiS-2	Grabin, Gorky	1940-05	1941-06		pierce=98/88/74	enwiki: 57 mm anti-tank gun M1943 (ZiS-2)	low	
+SU	antitank3	100 mm gun BS-3	Grabin, Kaliningrad near Moscow	1943-03	1944-05		pierce=170/155/135	enwiki: 100 mm field gun M1944 (BS-3)	low	
+SU	machinegun	SG-43	Goryunov, Kovrov	1941-12	1943-05		rate=600	enwiki: SG-43 Goryunov	low	
+SU	submachine	PPSh-41	Shpagin, Vyatskiye Polyany	1940-06	1941-02			enwiki: PPSh-41	low	
+SU	selfloader	SVT-38	Tokarev, Tula	1935-05	1939-07			enwiki: SVT-40	low	
+SU	heavymortar	120 mm mortar	Shavyrin, Leningrad	1936-01	1939-02			enwiki: 120 mm mortar M1938	low	
+SU	rockets	Katyusha	the Reaction Institute, Moscow	1936-10	1941-06			enwiki: Katyusha rocket launcher	low	Its makers Kleimyonov and Langemak were arrested in 1937 and shot in January 1938. They had confessed under torture to crimes that did not exist.
+SU	hollow	RPG-43	Belyakov, Moscow	1942-04	1943-04		close=75:15	enwiki: RPG-43	low	
+SU	lightflak	37 mm gun	Loginov, Kaliningrad near Moscow	1938-01	1939-10			enwiki: 37 mm automatic air defense gun M1939 (61-K)	low	
+SU	heavyflak	85 mm gun	Loginov, Kaliningrad near Moscow	1937-06	1939-09		pierce=100/91/83	enwiki: 52-K	low	
+SU	allmetal	I-16	Polikarpov, Moscow	1933-03	1935-06		speed=460;reach=270	enwiki: Polikarpov I-16	low	
+SU	fighter2	Yak-1, MiG-3 and LaGG-3	Yakovlev, Mikoyan and Lavochkin	1939-01	1940-10		speed=580;reach=330	enwiki: Yakovlev Yak-1	medium	
+SU	fighter3	La-5 and Yak-9	Lavochkin, Gorky, with Shvetsov's engine	1941-10	1942-10		speed=600;reach=380	enwiki: Lavochkin La-5	low	
+SU	bomber2	SB	Tupolev, Moscow	1933-10	1936-02		speed=420;reach=700;bombs=600	enwiki: Tupolev SB	low	Its maker Tupolev was arrested in October 1937 and worked as a prisoner of the NKVD until 1941.
+SU	bomber3	Pe-2	Petlyakov, Moscow	1938-07	1941-01		speed=540;reach=600;bombs=600	enwiki: Petlyakov Pe-2	low	Petlyakov and his men drew it as prisoners of the NKVD, in a barred office in Moscow.
+SU	bomber4	Pe-8	Petlyakov and Tupolev, Moscow	1934-07	1940-06		speed=440;reach=1800;bombs=2000	enwiki: Petlyakov Pe-8	low	
+SU	attack	Il-2	Ilyushin, Moscow	1938-02	1941-04		speed=410	enwiki: Ilyushin Il-2	low	
+SU	wingrockets	RS-82	the Reaction Institute, Moscow	1934-01	1938-06			enwiki: RS-82 (rocket family)	low	
+SU	airborne	Parachute troops	the Red Army's schools	1930-06	1935-06			enwiki: Soviet airborne forces	low	
+SU	oceanboat	S class	the Baltic works, Leningrad	1933-06	1936-12			enwiki: Soviet S-class submarine	low	
+SU	chain	RUS-2	Ioffe's institute, Leningrad	1937-01	1940-08		sees=120	enwiki: RUS-2	low	
+SU	gunradar	SON-2	Moscow, after the British GL	1942-03	1943-02			enwiki: GL Mk. I radar	low	
+SU	airradar	Gneis-2	the radio institute, Moscow and Sverdlovsk	1941-08	1943-01			enwiki: Gneiss-2	low	
+SU	armyradio	Radios for every tank	Moscow and Sverdlovsk, with American valves	1942-01	1943-09			enwiki: T-34	low	
+SU	control	Fighters led from the ground	the air armies	1942-09	1943-06			enwiki: Soviet Air Forces	low	
+SU	rubber	SK rubber	Lebedev, Yaroslavl	1926-01	1932-07			enwiki: Synthetic rubber	low	
+SU	blood	Blood banks	Yudin, Moscow	1930-03	1936-06			enwiki: Blood bank	low	
+SU	sulfa	Streptocide	Moscow	1935-10	1937-06			enwiki: Sulfonamide (medicine)	low	
+SU	penicillin	Krustozin	Yermolyeva, Moscow	1942-01	1944-01			enwiki: Zinaida Yermolyeva	low	
+SU	welding	Welding under powder	Paton, Kyiv, then Nizhny Tagil	1939-06	1942-01			enwiki: Evgeny Paton	low	
+SU	line	Works behind the Urals	the aircraft works moved from the west	1941-07	1943-01			enwiki: Evacuation in the Soviet Union	low	
+IT	light	Tankette L 3	Ansaldo, Genoa	1929-01	1933-06		front=14;road=42	enwiki: L3/33	low	
+IT	medium	M 13/40	Ansaldo, Genoa	1937-12	1940-07		pierce=39/35/30;front=37;road=32	enwiki: Fiat M13/40	medium	
+IT	assault	Semovente 75/18	Ansaldo, Genoa	1941-01	1941-10		pierce=60/55/50;front=50;road=32	enwiki: Semovente da 75/18	medium	
+IT	longassault	Semovente 75/34	Ansaldo, Genoa	1942-06	1943-04		pierce=78/70/61;front=50	enwiki: Semovente da 75/34	low	
+IT	antitank1	47 mm gun	Breda, under licence from Böhler	1934-01	1935-10		pierce=39/35/30	enwiki: Cannone da 47/32	low	
+IT	antitank3	90 mm gun 90/53	Ansaldo, Genoa	1939-01	1941-12		pierce=130/120/105	enwiki: Cannone da 90/53	low	
+IT	submachine	Beretta 38	Beretta, Gardone	1935-06	1938-06			enwiki: Beretta Model 38	low	
+IT	allmetal	Macchi C.200	Macchi, Varese	1935-02	1939-10		speed=500;reach=290	enwiki: Macchi C.200	low	
+IT	fighter2	Macchi C.202	Macchi, Varese, with an engine from Daimler-Benz	1940-01	1941-07		speed=600;reach=380	enwiki: Macchi C.202	medium	
+IT	bomber2	SM.79	Savoia-Marchetti, Sesto Calende	1933-06	1936-10		speed=430;reach=900;bombs=1250	enwiki: Savoia-Marchetti SM.79	low	
+IT	bomber4	Piaggio P.108	Piaggio, Finale Ligure	1937-02	1941-06		speed=430;reach=1500;bombs=3500	enwiki: Piaggio P.108	low	
+IT	airborne	The Folgore division	the school at Tarquinia	1938-03	1941-09			enwiki: 185th Infantry Division "Folgore"	low	
+IT	oceanboat	Marcello class	the yards at Monfalcone	1933-01	1937-09			enwiki: Marcello-class submarine	low	
+IT	frogmen	Slow torpedo	Tesei and Toschi, La Spezia	1935-10	1940-08			enwiki: Human torpedo	low	
+IT	battleship	Littorio	Ansaldo, Genoa	1934-10	1940-05			enwiki: Littorio-class battleship	medium	
+IT	chain	Gufo	SAFAR, Milan, and the naval academy, Livorno	1936-01	1942-09		sees=70	enwiki: EC-3/ter Gufo radar	low	
+IT	codes	The Black Code	the military intelligence service SIM, Rome	1938-01	1941-09			enwiki: Black Code (cryptography)	low	
+IT	coalpetrol	The works of ANIC	ANIC, Bari and Livorno	1936-02	1938-09			enwiki: Bergius process	low	
+US	light	Light Tank M2	Rock Island Arsenal	1934-01	1936-06		front=25;road=58	enwiki: Light Tank M2	low	
+US	medium	Medium Tank M3	Chrysler, Detroit	1940-06	1941-06		pierce=75/66/60;front=55;road=39	enwiki: M3 Lee	medium	
+US	mass	Sherman	the car makers of Detroit	1940-09	1942-02		pierce=75/66/60;front=75;road=39	enwiki: M4 Sherman	medium	
+US	long75	Sherman with the 76 mm gun	the Ordnance Department	1942-08	1944-01		pierce=101/93/88;front=75;road=42	enwiki: M4 Sherman	low	
+US	heavy	Pershing	Chrysler and Fisher, Detroit	1943-05	1945-01		pierce=135/129/122;front=115;road=40	enwiki: M26 Pershing	low	
+US	tracks	Half-track M3	White, Autocar and Diamond T	1938-06	1941-05			enwiki: M3 half-track	low	
+US	lorry	GMC 2½ ton truck	General Motors, Pontiac	1940-06	1941-02			enwiki: GMC CCKW	medium	
+US	hunter	M10	Fisher, Grand Blanc	1941-11	1942-09		pierce=101/93/88;front=50	enwiki: M10 tank destroyer	medium	
+US	selfgun	M7 Priest	American Locomotive, Schenectady	1941-06	1942-04			enwiki: M7 Priest	low	
+US	howitzer	105 mm howitzer M2	Rock Island Arsenal	1936-01	1940-03		range=11.2	enwiki: M101 howitzer	low	
+US	antitank1	37 mm gun M3	Watervliet Arsenal, after the German Pak	1937-01	1938-12		pierce=61/53/46	enwiki: 37 mm gun M3	low	
+US	hollow	Bazooka	Skinner and Uhl, Washington	1942-02	1942-10		close=75:120	enwiki: Bazooka	low	
+US	selfloader	M1 Garand	Springfield Armory	1929-01	1937-09			enwiki: M1 Garand	medium	
+US	lightflak	40 mm Bofors gun	Chrysler, Detroit, after the Swedish gun	1940-06	1941-09			enwiki: Bofors 40 mm L/60 gun	low	
+US	heavyflak	90 mm gun	Watervliet Arsenal	1938-06	1940-09		pierce=135/129/122	enwiki: 90 mm gun M1/M2/M3	low	
+US	fuze	Proximity fuze	the Applied Physics Laboratory, Silver Spring	1940-08	1943-01			enwiki: Proximity fuze	low	
+US	allmetal	P-36	Curtiss, Buffalo	1934-11	1938-04		speed=500;reach=500	enwiki: Curtiss P-36 Hawk	low	
+US	fighter2	P-47 Thunderbolt	Republic, Farmingdale	1940-06	1942-11		speed=690;reach=550	enwiki: Republic P-47 Thunderbolt	medium	
+US	escort	P-51 Mustang with the Merlin	North American, Inglewood, and Packard	1942-07	1943-12		speed=700;reach=1200	enwiki: North American P-51 Mustang	medium	
+US	bomber2	B-25 and B-26	North American and Martin	1939-01	1941-03		speed=440;reach=1000;bombs=1400	enwiki: North American B-25 Mitchell	low	
+US	bomber4	B-17 Flying Fortress	Boeing, Seattle	1934-08	1939-07		speed=460;reach=1300;bombs=2700	enwiki: Boeing B-17 Flying Fortress	medium	
+US	bomber5	B-29 Superfortress	Boeing, Seattle	1940-01	1944-05		speed=575;reach=2600;bombs=5400;faults=300	enwiki: Boeing B-29 Superfortress	low	
+US	carrierplane	F6F Hellcat	Grumman, Bethpage	1941-06	1943-08		speed=610;reach=760	enwiki: Grumman F6F Hellcat	low	
+US	nightfighter	P-61 Black Widow	Northrop, Hawthorne	1941-01	1944-05			enwiki: Northrop P-61 Black Widow	medium	
+US	airborne	The airborne divisions	Fort Benning	1940-06	1942-10			enwiki: 82nd Airborne Division	low	
+US	carrier	Yorktown and Essex	Newport News	1934-05	1937-09			enwiki: Essex-class aircraft carrier	low	
+US	battleship	North Carolina	New York Navy Yard	1937-06	1941-04			enwiki: North Carolina-class battleship	low	
+US	oceanboat	Gato class	Electric Boat, Groton	1938-06	1941-12			enwiki: Gato-class submarine	medium	
+US	torpedo	Mark 14 that works	the submarines at Pearl Harbor, against the Bureau of Ordnance	1942-06	1943-11			enwiki: Mark 14 torpedo	medium	
+US	landing	LST and the Higgins boat	Higgins, New Orleans	1941-11	1942-12			enwiki: Landing Ship, Tank	low	
+US	freighters	Liberty ship	Kaiser, Richmond	1941-01	1941-12			enwiki: Liberty ship	medium	
+US	corvette	Destroyer escorts	the yards at Boston and Mare Island	1941-06	1943-02			enwiki: Destroyer escort	low	
+US	escortcarrier	Bogue class	Seattle-Tacoma Shipbuilding	1941-08	1942-09			enwiki: Escort carrier	low	
+US	armyradio	SCR-508	Western Electric	1936-06	1941-06			enwiki: SCR-508	low	
+US	fieldradio	Walkie-talkie	Galvin, Chicago	1940-06	1943-06			enwiki: SCR-300	low	
+US	chain	SCR-270	the Signal Corps, Fort Monmouth	1936-06	1940-06		sees=160	enwiki: SCR-270	low	
+US	magnetron	The British magnetron	Bell Laboratories, from the Tizard mission	1940-09	1940-12			enwiki: Tizard Mission	medium	
+US	gunradar	SCR-584	the Radiation Laboratory, Cambridge	1940-11	1943-05			enwiki: SCR-584 radar	medium	
+US	mapradar	H2X	the Radiation Laboratory, Cambridge	1942-06	1943-10			enwiki: H2X	low	
+US	codes	Magic	Friedman's bureau, Washington	1939-02	1940-09			enwiki: Magic (cryptography)	low	
+US	cipher	SIGABA	Rowlett and Friedman, Washington	1935-06	1941-08			enwiki: SIGABA	low	
+US	sulfa	Sulfa powder	Johns Hopkins, Baltimore	1936-06	1938-01			enwiki: Sulfonamide (medicine)	low	
+US	blood	Dried plasma	the Red Cross and Charles Drew, New York	1940-08	1942-01			enwiki: Blood plasma	low	Drew, who built it up, was Black. The army kept the blood of Black donors apart, for which there was no medical reason, and Drew said so.
+US	penicillin	Penicillin by the tank	Peoria, and Pfizer, Brooklyn	1941-07	1944-03			enwiki: Penicillin	low	
+US	malaria	Atabrine	Winthrop, New York	1941-12	1943-06			enwiki: Mepacrine	low	
+US	louse	DDT	the entomologists at Orlando	1942-11	1943-12			enwiki: DDT	low	
+US	rubber	GR-S rubber	the rubber makers of Akron	1941-05	1943-06			enwiki: Synthetic rubber	low	
+US	octane	100 octane petrol	Shell and Houdry	1934-01	1938-06			enwiki: Avgas	low	
+US	airfields	Marston mat	the engineers at Langley Field	1939-12	1941-11			enwiki: Marston Mat	low	
+US	line	Willow Run	Ford, Detroit	1941-04	1943-07			enwiki: Willow Run	medium	
+JP	light	Ha-Go	Mitsubishi, Sagami	1933-06	1936-01		front=12;road=45	enwiki: Type 95 Ha-Go light tank	low	
+JP	medium	Chi-Ha	Mitsubishi, Sagami	1936-06	1938-06		pierce=36/30/22;front=25;road=38	enwiki: Type 97 Chi-Ha	low	
+JP	allmetal	Ki-27 and A5M	Nakajima and Mitsubishi	1934-02	1937-03		speed=450;reach=600	enwiki: Nakajima Ki-27	low	
+JP	carrierplane	Zero	Mitsubishi, Nagoya	1937-10	1940-07		speed=533;reach=930	enwiki: Mitsubishi A6M Zero	medium	
+JP	bomber2	G4M	Mitsubishi, Nagoya	1937-09	1941-04		speed=430;reach=2000;bombs=800	enwiki: Mitsubishi G4M	low	
+JP	oceanboat	I boats	the navy yard at Kure	1930-01	1935-06			enwiki: Type B1 submarine	low	
+JP	torpedo	The long lance	the torpedo works at Kure	1928-01	1935-06			enwiki: Type 93 torpedo	low	
+JP	carrier	Shokaku and Zuikaku	the navy yard at Yokosuka	1936-06	1941-09			enwiki: Shōkaku-class aircraft carrier	low	
+JP	battleship	Yamato	the navy yard at Kure	1934-10	1941-12			enwiki: Yamato-class battleship	medium	
+JP	chain	Type 11 radar	the navy's laboratory, Tokyo	1940-08	1942-03		sees=130	enwiki: History of radar	low	
+PL	light	7TP	the works at Ursus	1933-01	1935-08		pierce=47/38/29;front=17;road=37	enwiki: 7TP	low	
+PL	antitank1	37 mm Bofors gun	under licence from Bofors, Sweden	1935-01	1936-11		pierce=47/38/29	enwiki: Bofors 37 mm anti-tank gun	low	
+PL	lightflak	40 mm Bofors gun	under licence from Bofors, Sweden	1935-12	1938-03			enwiki: Bofors 40 mm L/60 gun	low	
+PL	bomber2	PZL.37 Łoś	the state aircraft works, Warsaw	1935-04	1938-10		speed=412;reach=1000;bombs=2200	enwiki: PZL.37 Łoś	low	
+PL	codes	Enigma read	Rejewski, Różycki and Zygalski, Warsaw	1929-01	1933-01			enwiki: Cryptanalysis of the Enigma	low	
+ES	blood	The blood service of Barcelona	Frederic Duran-Jordà	1936-08	1937-09			enwiki: Blood bank	low	

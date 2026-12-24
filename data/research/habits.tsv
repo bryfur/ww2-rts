@@ -1,0 +1,68 @@
+# How each army fought in history: the way it took up, when it began to learn it, and when it could do it. That holds for everybody until somebody decides otherwise. The dates of learning are our reading of the sources.
+country	way	from	learnt	source	confidence
+DE	together	1935-10	1938-10	enwiki: Panzer division	medium
+DE	observers	1934-01	1938-01	enwiki: Artillery observer	low
+DE	depth	1921-01	1927-01	enwiki: Defence in depth	low
+DE	task	1921-01	1933-01	enwiki: Mission-type tactics	medium
+DE	ahead	1937-06	1938-06	enwiki: Finger-four	low
+DE	army	1937-01	1939-06	enwiki: Condor Legion	low
+DE	convoys	1939-09	1940-04		low
+GB	cavalry	1934-01	1937-06	enwiki: Cruiser tank	low
+GB	together	1942-08	1943-06	enwiki: 7th Armoured Division (United Kingdom)	low
+GB	plan	1917-06	1918-06	enwiki: Barrage (artillery)	medium
+GB	observers	1941-06	1942-10	enwiki: Jack Parham	low
+GB	line	1920-01	1930-01		low
+GB	depth	1940-06	1941-10	enwiki: British anti-invasion preparations of the Second World War	low
+GB	detail	1920-01	1930-01		low
+GB	ahead	1941-01	1941-09	enwiki: Circus offensive	low
+GB	far	1923-01	1934-01	enwiki: Area bombing directive	medium
+GB	convoys	1939-09	1940-03	enwiki: Convoys in World War II	medium
+FR	infantry	1921-01	1930-01	enwiki: French Army in World War II	low
+FR	plan	1917-06	1918-06	enwiki: Barrage (artillery)	low
+FR	line	1929-01	1936-01	enwiki: Maginot Line	low
+FR	detail	1921-01	1930-01		low
+FR	beside	1936-01	1937-01		low
+FR	army	1936-09	1940-06		low
+FR	convoys	1939-09	1940-03		low
+SU	together	1932-01	1936-06	enwiki: Deep operation	medium
+SU	infantry	1939-11	1940-06	enwiki: Mechanised corps (Soviet Union)	medium
+SU	together	1940-07	1943-01	enwiki: Tank corps (Soviet Union)	low
+SU	plan	1936-01	1939-01	enwiki: Artillery offensive	low
+SU	line	1937-06	1939-06		low
+SU	depth	1941-09	1943-06	enwiki: Battle of Kursk	low
+SU	detail	1937-06	1939-06		low
+SU	beside	1936-01	1937-01		low
+SU	ahead	1943-04	1943-12	enwiki: Alexander Pokryshkin	low
+SU	army	1937-01	1939-01		low
+SU	convoys	1941-08	1942-02		low
+IT	infantry	1930-01	1936-01		low
+IT	together	1938-11	1941-06	enwiki: 132nd Armored Division "Ariete"	low
+IT	plan	1917-06	1920-01		low
+IT	line	1920-01	1930-01		low
+IT	detail	1920-01	1930-01		low
+IT	beside	1935-01	1936-01		low
+IT	far	1923-01	1933-01	enwiki: Giulio Douhet	low
+IT	convoys	1940-06	1940-12		low
+US	infantry	1920-01	1925-01		low
+US	together	1940-07	1942-11	enwiki: Armored Force	medium
+US	observers	1935-01	1941-06	enwiki: Fire direction center	low
+US	depth	1920-01	1930-01		low
+US	detail	1920-01	1930-01		low
+US	beside	1939-01	1942-08		low
+US	ahead	1944-01	1944-04	enwiki: Jimmy Doolittle	medium
+US	far	1931-01	1937-01	enwiki: Air Corps Tactical School	medium
+US	hunting	1941-12	1942-03	enwiki: Second Happy Time	low
+US	convoys	1942-05	1942-09	enwiki: Second Happy Time	medium
+JP	infantry	1930-01	1935-01		low
+JP	plan	1920-01	1930-01		low
+JP	line	1920-01	1930-01		low
+JP	detail	1920-01	1930-01		low
+JP	beside	1937-01	1938-01		low
+JP	army	1937-01	1939-01		low
+JP	hunting	1941-12	1942-06		low
+PL	infantry	1930-01	1936-01		low
+PL	plan	1920-01	1930-01		low
+PL	line	1920-01	1930-01		low
+PL	detail	1920-01	1930-01		low
+PL	beside	1936-01	1938-01		low
+PL	army	1936-01	1939-01		low

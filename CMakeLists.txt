@@ -136,6 +136,7 @@ if(WW2_VULKAN)
   if(WIN32)                                     # no black window behind it; an icon, and names of files in UTF-8
     set_target_properties(ww2 PROPERTIES WIN32_EXECUTABLE ON)
     target_sources(ww2 PRIVATE tools/windows/ww2.rc)
+    include(tools/windows/app.cmake)            # WW2.zip out of it
   endif()
 endif()
 

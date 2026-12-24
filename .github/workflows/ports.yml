@@ -7,7 +7,7 @@ on:
       what:
         description: "which machines"
         type: choice
-        options: [linux, mac]
+        options: [linux, mac, windows]
         default: linux
       alike:
         description: "the last word of out/alike of this commit elsewhere; empty: only print it"
@@ -98,3 +98,63 @@ jobs:
             shots/ports
           retention-days: 7
           if-no-files-found: ignore
+
+  # Made on Linux by llvm-mingw, run on Windows.
+  windows-make:
+    if: inputs.what == 'windows'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      MINGW: llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64
+      MINGW_SUM: 7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9     # v6.1.0
+        with:
+          path: .ccache
+          key: windows-${{ github.sha }}-${{ github.run_attempt }}
+          restore-keys: windows-
+      - name: Tools
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -qy --no-install-recommends ccache ninja-build glslang-tools > /dev/null
+          curl -sSfLO https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/$MINGW.tar.xz
+          echo "$MINGW_SUM  $MINGW.tar.xz" | sha256sum -c && tar xJf $MINGW.tar.xz && rm $MINGW.tar.xz
+      - name: Configure
+        run: cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=tools/windows/mingw.cmake -DLLVM_MINGW=$PWD/$MINGW -Wno-dev
+      - name: Build, and all that is wrong in one go
+        run: tools/ports/make build app $(tools/ports/tests --targets)
+      - name: The programs alone
+        run: mkdir programs && cp build/*.exe programs/ && $PWD/$MINGW/bin/llvm-strip programs/*.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: WW2-windows
+          path: build/WW2.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        with:
+          name: programs
+          path: programs
+          retention-days: 1
+  windows:
+    needs: windows-make
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: false
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: programs
+          path: build
+      - name: Tests without a map
+        run: tools/ports/tests build
+        env:
+          ALIKE: ${{ inputs.alike }}

@@ -573,8 +573,12 @@ void settle(std::string& data, bool named) {
 void noMap(const std::string& data, const std::string& why) {
     const std::string s = "The map is not here yet (" + why + ").\n\nIts files belong in this folder, which opens now:\n" + data;
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
+#ifdef _WIN32
+    const std::string url = data;
+#else
     std::string url = "file://";
     for (char c : data) if (c == ' ') url += "%20"; else url += c;
+#endif
     SDL_OpenURL(url.c_str());
 }
 #endif

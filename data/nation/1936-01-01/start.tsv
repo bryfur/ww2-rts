@@ -77,10 +77,10 @@ refinery_petrol	215		USSBS_OIL	high
 refinery_diesel	115		USSBS_OIL	high	
 refinery_fueloil	250		USSBS_OIL	high	
 mines_own_coal	125		USSBS_EFF	high	Thousandths of output used at the mines
-coal_railway	2400	kt	USSBS_EFF	high	24 to 35 Mt a year for transport
-coal_power	5700	kt	ours	low	
-coal_homes	4100	kt	ours	low	
-coal_export	3300	kt	LONG_STEEL	low	Like 1937 and 1938
+coal_railway	1900	kt	USSBS_EFF	high	23 Mt for transport in 1938/39. It was 2,400, which is the first year of the war
+coal_power	4350	kt	COAL37	medium	What is left of the output of 1937, 226 Mt in hard coal (185 Mt of hard coal and 185 Mt of brown coal at 0.224), when mines, railway, stoves, export, steel and oil have theirs. It was 5,700, and the heap was empty from February 1936 to May 1939
+coal_homes	3900	kt	USSBS_EFF	medium	48 Mt in 1938/39, a little less before
+coal_export	2750	kt	USSBS_EFF	low	36 Mt in 1938/39 and more in 1937, less some 5 Mt a year that came in, which these books do not buy (memory)
 coal_per_steel	1700		ours	low	Thousandths: tonnes of coal, coke included, per tonne of steel
 coal_per_oil	4500		USSBS_OIL	high	4 to 5 tonnes of hard coal per tonne
 miners_per_mt	26500		OVERY	medium	0.59 million miners for 22.3 Mt a month

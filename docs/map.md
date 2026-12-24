@@ -20,6 +20,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
 | `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
+| `europe.same` | Only in a set whose heights or water have been put right (map47; map47a is map47 with the files of Asia beside it, all by hard link): it counts as the map before it for whoever fights on it, whose `europe.squares` and `europe.sea` lie beside it | `out/squares --data NEW --as OLD --blocks work/made47.json`, which first looks whether anything else differs | |
 | `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
 | `europe.depth` | How deep the sea is, by square kilometre | `depth.py` | Public domain |
 | `forts.tsv` | Fortified lines and works, with the calibre they stand (a copy of `data/map/forts.tsv`) | by hand | Ours |
@@ -31,7 +32,7 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
+`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, bridges with parts of their own, gardens and squares: [assets.md](assets.md)),
 `regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
 
 `shores_1939.tsv` puts water and land right where harbours were built or filled since, and says where a river's line is really the sea. `harbours_channel.tsv` is
@@ -285,7 +286,16 @@ The sources themselves are never downloaded as files: each block reads what it n
 
 ### What comes next: the look of the ground
 
-Today every field in Asia is drawn as a European strip field, every wood as a European wood. What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
+Done on 24 December 2026: rows 1 to 3 and the first half of 9.
+
+- **Fields** by `data/world/farming_asia.tsv`: land, paddy or dry, when the rice stands in water, what share of the blocks is paddy (ours, to be checked). `chart_vectors.py --look` puts it into `asia.land`: a byte
+  with 128 set means Asia's farming (`map::Look`). The shader draws plots behind dykes, on slopes over 2 degrees steps along the contour, by four calendars: ploughed under water, planted, closed, ripe, cut
+  (`riceOn`, `dryOn`, `terrace` in `shaders/fields.glsl`; `asian()` in `src/map/land.hpp` has the same numbers for the plants near the eye: change both). A plot under water mirrors the sky.
+  Terraces are drawn, not dug: the ground under them is the smooth slope. To an army it is all "crop" still.
+- **Woods** keep their leaves south of 24 to 31 N (`frame.sheet.w`), and grass there is brown in the dry months. Teak, bamboo, palms: not yet.
+- **Houses**: `tools/assets/build/farm_asia.py`, 37 of them, by `data/map/regions_asia.tsv`. Churches of today's map are left out but in the Philippines, European mills and castles everywhere.
+
+What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
 
 | | What | Where to look | How it can be told from the data |
 |---|---|---|---|
@@ -300,7 +310,6 @@ Today every field in Asia is drawn as a European strip field, every wood as a Eu
 | 9 | **Villages**: in China's north walled squares of mud brick with one gate; in the Yangtze delta along canals, white with black tiles; in Japan thatch and tiles between hedges; Burma, Siam and Malaya houses on posts under trees | the places above | `regions.tsv` for Asia with models of its own: Japan, Korea, North China, Yangtze, South China, Tonkin, Siam and Burma, Malaya and the Indies, Philippines (nipa and Spanish stone), India's north, Bengal, the south, Tibet and Mongolia (tents) |
 | 10 | **Towns**: walls with gates round every county town of China; Shanghai's Bund, Tokyo of wood (which is why it burned), Singapore's shop houses, Rangoon's pagoda | Sian 108.94 34.26, Nanking 118.79 32.05, Mukden 123.45 41.8 | `cores.tsv` for the hundred greatest; a wall as a landmark of its own |
 
-`asia.land` has only Europe's four ways to lay out fields and its eight kinds of houses to choose from: the byte has a bit to spare (0x80), and paddy, terraces and palms need numbers of their own.
 
 ### What comes next: for the squares
 

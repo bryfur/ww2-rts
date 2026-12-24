@@ -9,7 +9,7 @@ layout(set = 2, binding = 3) uniform utexture2D owners;
 layout(set = 2, binding = 4) uniform texture2D noises;              // 256 knots a side, repeating, with mips
 layout(set = 2, binding = 5) uniform texture2D shadows;
 layout(set = 2, binding = 6) uniform utexture2DArray marks;         // the nearest road: class | surface << 3 | bridge << 6; half width in 1/8 m
-layout(set = 2, binding = 7) uniform utexture2D lands;              // building style | field layout << 3 | hedges << 5; conifer share
+layout(set = 2, binding = 7) uniform utexture2D lands;              // map::Look: building style | field layout << 3 | hedges << 5, or Asia's farming with 128; conifer share
 layout(set = 2, binding = 8) uniform texture2D skies;               // by 256 km squares: snow (cm / 60), mud, frost (cm / 40), rain
 layout(set = 2, binding = 9) uniform texture2DArray digs;           // physics::Earth: height from the map's, 1/16 of 0..1 is a metre, 1/2 none
 layout(set = 2, binding = 10) uniform texture2DArray soils;         // bare, soot

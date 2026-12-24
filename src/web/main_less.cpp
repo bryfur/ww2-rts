@@ -1,5 +1,6 @@
 // less DIR OUT: the map's tables of DIR once more for browsers, in fewer bytes, into OUT: europe.vec.less, europe.map.index.less, south.map.index.less,
-// europe.net.index.less (src/map/less.hpp), and the weather by pieces, europe.sky.parts. Each is read back and compared.
+// europe.net.index.less (src/map/less.hpp), and the weather by pieces, europe.sky.parts; and asia.map.index.less, asia.net.index.less, asia.sky.parts, if Asia is there. Each is
+// read back and compared.
 #include "map/codec.hpp"
 #include "map/less.hpp"
 #include "map/net.hpp"
@@ -37,7 +38,10 @@ int main(int argc, char** argv) {
     bool good = !b.empty() && less::restore(b, back) && back == vec && write(out + "europe.vec.less", b, vec.size());
     good = good && index<Header, Entry>(in + "europe.map", out + "europe.map.index.less", 1 << 4 | 1 << 5) && index<NetHeader, NetEntry>(in + "europe.net", out + "europe.net.index.less", 1 << 4);
     if (std::ifstream(in + "south.map")) good = good && index<Header, Entry>(in + "south.map", out + "south.map.index.less", 1 << 4 | 1 << 5);
+    if (std::ifstream(in + "asia.map")) good = good && index<Header, Entry>(in + "asia.map", out + "asia.map.index.less", 1 << 4 | 1 << 5);
+    if (std::ifstream(in + "asia.net")) good = good && index<NetHeader, NetEntry>(in + "asia.net", out + "asia.net.index.less", 1 << 4);
     std::string error;
+    if (std::ifstream(in + "asia.sky")) good = good && Weather::split(in + "asia.sky", out + "asia.sky.parts", error);
     good = good && Weather::split(in + "europe.sky", out + "europe.sky.parts", error);
     if (!good) fprintf(stderr, "FAILED %s\n", error.c_str());
     return !good;

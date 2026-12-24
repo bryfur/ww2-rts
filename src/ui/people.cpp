@@ -405,7 +405,10 @@ void Ui::postSheet(Paint& p, app::Game& g) {
 std::string Ui::spoken(const app::Game& g, int hq, std::string t) const {
     const Campaign& c = *g.war;
     if (!c.persons || c.leader(hq) < 0 || t.empty()) return t;
-    const std::string who = c.surname(c.leader(hq)), army = c.hqs[size_t(hq)].name;
+    // With what he is before it: "List: 14th Army has reached ..." reads like a heading.
+    const std::string rank = c.rankOf(c.leader(hq)), army = c.hqs[size_t(hq)].name;
+    const bool marshal = rank.find("arsch") != rank.npos || rank.find("arshal") != rank.npos || rank.find("aréchal") != rank.npos || rank.find("aresciallo") != rank.npos || rank.find("ариш") != rank.npos;
+    const std::string who = (marshal ? "Marshal " : c.hqs[size_t(hq)].level >= 1 ? "General " : "") + c.surname(c.leader(hq));
     for (const std::string& a : {std::string("It is waiting"), army + " is waiting"}) if (t.starts_with(a)) return who + " is waiting" + t.substr(a.size());
     for (const char* w : {"Its ", "The ", "It "}) if (t.starts_with(w)) { t[0] = char(t[0] | 32); break; }
     return who + ": " + t;

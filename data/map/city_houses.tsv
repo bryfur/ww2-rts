@@ -1,0 +1,6 @@
+# Houses of a great city's own, and the colours its roofs and walls have from afar. For the picture alone: no part of the map's sum. radius: metres round the place within which they stand.
+# stems: model names, best first (Lot_Paris_1 ...); a set may be incomplete, the common ones stand behind. tile, slate, wall: sRGB as rrggbb, mean seen from above, soot in it; share: of the roofs that are tile, per cent. Empty: as in the country round about.
+# Paris: colours measured from our own models (tools/assets/build/homes_paris.py).
+city	lon	lat	radius	stems	share	tile	slate	wall
+Paris	2.3373	48.8593	7000	Paris,French	0	765040	5d6166	74705f
+London	-0.1100	51.5110	9500	London,British	0	765040	3f4246	746d63

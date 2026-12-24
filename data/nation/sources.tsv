@@ -12,6 +12,7 @@ PW_INV	German vehicle inventory, March to September 1940 (NARA T78 R143)	panzerw
 PW_LABOUR	Workforce statistics (NARA T78 R145, R155; BArch R 3/1730)	panzerworld.com/german-workforce-statistics	facts only	high
 PW_ARMY	German army strength after mobilisation, 1 March 1939	panzerworld.com/german-army-strength-march-1939	facts only	high
 PW_PRICES	Prices of weapons and vehicles	panzerworld.com/product-prices	facts only	medium
+COAL37	German Army Ordnance Office, in NARA T78 R143, as tabulated by C. Ankerstjerne: hard coal 158 and 185 Mt, brown coal 161 and 185 Mt in 1936 and 1937, with the Saar	panzerworld.com/german-coal-statistics	facts only	high
 LONG_STEEL	J. Long: Steel, Coal and the German War Economy, from M. Fritz, German Steel and Swedish Iron Ore 1939-1945 (1974), and S.-O. Olsson, German Coal and Swedish Fuel (1975)	web.archive.org copy of sturmvogel.orbat.com/SteelCoal.html	facts only	high
 LONG_WEAPONS	J. Long: German Weapon and Ammunition Production, from Das Deutsche Reich und der Zweite Weltkrieg 5/1 (monthly table) and F. Hahn, Waffen und Geheimwaffen	web.archive.org copy of sturmvogel.orbat.com/GermWeapProd.html	facts only	high
 LONG_AMMO	J. Long: German Ammunition Consumption during the Polish Campaign, from Hahn	web.archive.org copy of sturmvogel.orbat.com/GermAmmoPoland.html	facts only	high

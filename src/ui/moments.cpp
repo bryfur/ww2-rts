@@ -282,7 +282,7 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
 
 // By the words of who writes such an event: states.cpp, data/states/acts.tsv, data/world/states/acts.tsv.
 static bool declared(const Event& e) {
-    for (const char* w : {"eclares war", "oes to war with ", "nto the war with "}) if (e.text.find(w) != e.text.npos) return true;
+    for (const char* w : {"eclares war", "oes to war with ", "nto the war with ", "s now at war with "}) if (e.text.find(w) != e.text.npos) return true;
     return false;
 }
 // A small country without an army on this map declares itself for a war that is on already: a line in the diary, no front page, and the clock goes on.
@@ -345,6 +345,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.whom = home, s.town = e.cell, s.townName = english(town->name), s.known["town"] = s.known["Town"] = s.townName, s.known["Takers"] = people(c.nations[e.nation].name);
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
+        if (!freed && c.nations[home].fallen) return false;     // its army has laid down its arms already: "if Belgium gives up", said the page about Brussels, ten hours after the page that told it
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
         s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me).has(home)) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
         s.shows = home == me && !freed ? me : e.nation;

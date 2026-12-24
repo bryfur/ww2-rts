@@ -505,7 +505,7 @@ void Campaign::raid(const Foray& f) {
         const bool won = unit(i, 241) < chances(u, f.cell, &v, f.big);
         const int lost = pay(u, std::max(1, draw(float(size) * (won ? 0.08f + 0.10f * unit(i, 242) : 0.22f + 0.22f * unit(i, 242)), i, 243)));
         if (!won && me != player && h >= 0) hqs[size_t(h)].bled += lost;        // its staff remembers what gained nothing: restraint.cpp
-        const int hurt = pay(v, std::min(v.men / 2, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.05f), i, 246))), taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0;
+        const int hurt = pay(v, std::min(v.men / 2, draw(float(size) * (won ? 0.10f + 0.12f * unit(i, 245) : 0.02f + 0.06f * unit(i, 245)), i, 246))), taken = won ? std::min(v.men, 3 + int(unit(i, 244) * (f.big ? 45 : 12))) : 0;
         came[0] = taken, came[1] = hurt, came[2] = lost;
         v.men -= taken, v.toll += taken, nations[v.nation].prisoners += taken, v.raided = hour;
         u.nose = int16_t(std::min(1000, u.nose + 150)), u.weary = int16_t(std::clamp(u.weary + (won ? -15 : 30), 0, 900));

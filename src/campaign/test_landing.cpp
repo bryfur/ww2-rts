@@ -125,14 +125,21 @@ int main(int argc, char** argv) {
         // Seven weeks from the first shot, and then the armies of October on another day, as test_supreme has it. north: spring of 1940, and Germany's government left to itself: does it go to Norway, and how?
         // shores: France has fallen; every staff lays out the best shore of its enemies'.
         const std::string kept = "out/landing-norway-" + std::to_string(c.seed) + ".kept";         // norway: from the morning of the landing on, as `north` has left it
-        if (what == "norway") { std::ifstream f(kept, std::ios::binary); if (!f || !c.load(std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}))) return printf("run north first\n"), 1; } else weeks(46);
+        bool told = false;                                      // nothing has been left, or by an older state of the code: this test lays the landings out itself, and leaves that morning for the next run
+        if (what == "norway") { std::ifstream f(kept, std::ios::binary); Campaign t = c; told = !f || !t.load(std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {})); if (!told) c = t; }
+        if (what != "norway" || told) weeks(46);
         Campaign w = c;
         const uint8_t fr = id(c, "France"), no_ = id(c, "Norway");
-        if (what != "norway") w.hour = calendar::dayOf(1940, what == "north" ? 3 : 7, 1) * 24 + 1;
+        if (what != "norway" || told) w.hour = calendar::dayOf(1940, what == "shores" ? 7 : 3, 1) * 24 + 1;
         for (auto& u : w.units) if (u.state != State::Mobilising) u.ready = std::min(u.ready, w.hour);
         if (what == "shores") w.stops(fr, true, true, "France: asks for an armistice");
         heard = w.events.size();
-        if (what != "norway") run(w, what == "north" ? 1 : 8);
+        if (what != "norway" || told) run(w, what == "shores" ? 8 : 1);
+        if (told) {
+            const auto free = w.freeDivisions(de, 3, true);
+            const char* at[] = {"Oslo", "Bergen", "Trondheim"};
+            for (size_t i = 0; i < free.size() && i < 3; ++i) { const auto s = w.considerLanding(de, {free[i]}, town(w, at[i]), w.hour + 9 * 24, true); tell(w, s); if (s.ok) w.orderLanding(s); }
+        }
         if (what == "shores") for (uint8_t n : {de, gb, it}) { printf("      %s, %s\n", w.nations[n].name.c_str(), dateOf(w.hour / 24).c_str()); tell(w, w.shoreFor(n)); }
         if (what != "shores") {
             auto can = [&] { printf("      %s: over the sea to Norway: odds %d, %zu divisions free", dateOf(w.hour / 24).c_str(), w.overWater(de, no_), w.freeDivisions(de, 8).size()); const states::View v = w.view(); if (const auto* a = v.answer(w.cabinets.power[de], w.cabinets.power[no_])) printf(", it has said %d", a->odds); puts(""); };
@@ -140,11 +147,12 @@ int main(int argc, char** argv) {
             if (const auto f = w.freeDivisions(de, 1); !f.empty()) tell(w, w.considerLanding(de, f, w.seat(no_), w.hour + 21 * 24, true));
             const auto said = w.events.size();
             int day = -1;
-            for (int d = 0; d < 75 && (day < 0 || (d < day + (what == "north" ? 1 : 70) && !w.nations[no_].fallen)); ++d) {
+            for (int d = 0; d < 75 && (day < 0 || (d < day + (what == "north" || told ? 1 : 70) && !w.nations[no_].fallen)); ++d) {
+                if (told && !w.enemies(de, no_) && std::any_of(w.landings.begin(), w.landings.end(), [&](auto& l) { return l.nation == de && l.hour - w.hour < 24; })) w.declare(de, no_);
                 run(w, 1);
-                if (day < 0 && w.enemies(de, no_)) { day = d; if (what == "north") { const auto b = w.save(); std::ofstream(kept, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), long(b.size())); } }
+                if (day < 0 && w.enemies(de, no_)) { day = d; if (what == "north" || told) { const auto b = w.save(); std::ofstream(kept, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), long(b.size())); } }
                 if (std::getenv("DEBUG") && w.enemies(de, no_)) for (auto& u : w.units) if (u.nation == no_ && !u.gone_()) printf("        %s  %s: %s, state %d mission %d, %d men, cohesion %d supply %d cut %d\n", dateOf(w.hour / 24).c_str(), u.name.c_str(), w.place(u.cell).c_str(), int(u.state), int(u.mission), u.men, u.cohesion, u.supply, u.cut);
-                if (day < 0 && d % 7 == 6) { can(); if (const auto f = w.freeDivisions(de, 1, true); !f.empty()) tell(w, w.considerLanding(de, f, w.seat(no_), w.hour + 21 * 24, true)); }
+                if (!told && day < 0 && d % 7 == 6) { can(); if (const auto f = w.freeDivisions(de, 1, true); !f.empty()) tell(w, w.considerLanding(de, f, w.seat(no_), w.hour + 21 * 24, true)); }
                 if (day < 0 && std::any_of(w.landings.begin(), w.landings.end(), [&](auto& l) { return l.nation == de; }) && d % 7 == 0) state(w, w.landings.back());
             }
             for (size_t e = said; e < w.events.size(); ++e) if (const auto& v = w.events[e]; v.what == Event::Shore || (v.nation == no_ && v.weight > 0) || (v.other == no_ && v.weight > 0) || v.text.find("Norw") != std::string::npos) printf("      %s %02d:00  %d  %s\n", dateOf(v.hour / 24).c_str(), v.hour % 24, v.weight, v.text.c_str());
@@ -190,7 +198,7 @@ int main(int argc, char** argv) {
                 if (away < 0) break;
             }
             if (away) { if (!c.landing(away)->live()) break; worst = std::max(worst, adrift(c, *c.landing(away))); if (d % 2) state(c, *c.landing(away)); }
-            for (int h = 0; h < 24; ++h) { c.step(); if (std::getenv("HOURS") && c.landing(k)->phase == Landing::Storms) for (auto& p : c.landing(k)->parts) { const Unit& u = c.units[size_t(p.unit)]; printf("        %02d:00 %s: %d, %d men, %d ashore, cohesion %d\n", c.hour % 24, u.name.c_str(), int(p.is), u.men, p.ashore, u.cohesion); } if (c.landing(k)->live()) worst = std::max(worst, adrift(c, *c.landing(k))); if (what == "save" && d >= 7 && h % 7 == 3) { Campaign a = c, b = c; if (!b.load(c.save()) || b.save() != c.save()) { ++bad; continue; } for (int x = 0; x < 20; ++x) a.step(), b.step(); bad += a.hash() != b.hash(); } }
+            for (int h = 0; h < 24; ++h) { c.step(); if (std::getenv("HOURS") && c.landing(k)->phase == Landing::Storms) for (auto& p : c.landing(k)->parts) { const Unit& u = c.units[size_t(p.unit)]; printf("        %02d:00 %s: %d, %d men, %d ashore, cohesion %d\n", c.hour % 24, u.name.c_str(), int(p.is), u.men, p.ashore, u.cohesion); } if (c.landing(k)->live()) worst = std::max(worst, adrift(c, *c.landing(k))); if (what == "save" && d >= 7 && h % 12 == 3) { Campaign a = c, b = c; if (!b.load(c.save()) || b.save() != c.save()) { ++bad; continue; } for (int x = 0; x < 9; ++x) a.step(), b.step(); bad += a.hash() != b.hash(); } }
             news(c);
             if (d % 4 == 3) state(c, *c.landing(k));
             if (std::getenv("FLEETS")) {

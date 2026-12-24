@@ -304,10 +304,12 @@ void Campaign::atSea() {
         auto charge = [&](const Standing& o, double odds, int most, double far = 1e18) {
             if (several) most = std::max(1, most / 2);
             double ours = 0, theirs = 0;
+            std::vector<std::pair<int, navy::Navy::Estimate>> could;                // each is asked once: a way over the sea is dear
+            for (int f : mine) if (!taken(f) && (sea.fleets[size_t(f)].base < 0 || o.where.off(sea.book->ports[size_t(sea.fleets[size_t(f)].base)].at) < far)) if (auto x = considerFleet(f, o); x.ok) could.push_back({f, std::move(x)});
             for (int k = 0; k < most; ++k) {
                 int best = -1;
                 navy::Navy::Estimate e;
-                for (int f : mine) if (!taken(f) && (sea.fleets[size_t(f)].base < 0 || o.where.off(sea.book->ports[size_t(sea.fleets[size_t(f)].base)].at) < far)) if (const auto x = considerFleet(f, o); x.ok && x.ours > (best < 0 ? 0 : e.ours)) best = f, e = x;
+                for (auto& [f, x] : could) if (!taken(f) && x.ours > (best < 0 ? 0 : e.ours)) best = f, e = x;
                 if (best < 0) return;
                 given.push_back({best, o}), ours += e.ours, theirs = std::max(theirs, e.theirs);
                 if (ours > odds * theirs) return;

@@ -71,7 +71,13 @@ public:
                 sscanf(a.at(0).c_str(), "%d:%d", &h, &m);
                 // "until H:M later": papers of state that stop the clock are put off or refused, whichever come: what governments ask for, and when, is not for a script to know.
                 const bool later = a.size() > 1 && a[1] == "later";
+                // "until H:M later campaign over": or until the game has reported this.
+                std::string told;
+                for (size_t k = 2; k < a.size(); ++k) told += (told.empty() ? "" : " ") + a[k];
+                size_t heard = g.log.size();
+                auto reported = [&] { bool yes = false; for (; heard < g.log.size(); ++heard) yes |= g.log[heard].find(told) != std::string::npos; return yes && !told.empty(); };
                 for (int i = 0; i < 60 * 600 && g.minutes() - g.begins < h * 60 + m; ++i) {
+                    if (reported()) break;
                     if (g.paused) {
                         auto shown = [&] { return std::find_if(g.targets.begin(), g.targets.end(), [&](auto& t) { return t.name == "story:on" || t.name == "decide:later" || t.name == "decide:no" || t.name == "found:read"; }); };
                         for (int k = 0; later && k < 120 && shown() == g.targets.end(); ++k) run(1 / 60.0);        // it is laid on the table in the next pictures

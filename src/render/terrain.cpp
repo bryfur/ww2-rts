@@ -6,6 +6,7 @@
 #include "terrain_dug_vert.h"
 #include "terrain_dug_shadow.h"
 #include "terrain_frag.h"
+#include "terrain_close_frag.h"
 #include "things_vert.h"
 #include "things_frag.h"
 #include "full_vert.h"
@@ -100,6 +101,9 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
     PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_, globe.near()}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
+    p.frag = terrain_close_frag, near_ = gpu.pipeline(p);
+    p.vert = terrain_dug_vert, p.buffers = 3, nearDug_ = gpu.pipeline(p);
+    p.vert = terrain_vert, p.buffers = 2, p.frag = terrain_frag;
     p.blend = true, over_ = gpu.pipeline(p), p.blend = false;       // where the chart ends, and from high up: the globe is under it
     p.vert = terrain_dug_vert, p.buffers = 3;
     dug_ = gpu.pipeline(p), p.buffers = 2, p.textures[1] = {};
@@ -154,7 +158,7 @@ void Terrain::shutdown() {
     bridges_.shutdown(), globe.shutdown();
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
-    for (auto* q : {&ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
+    for (auto* q : {&near_, &nearDug_, &ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
     gpu_->destroy(land_), gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
@@ -381,13 +385,15 @@ void Terrain::light(const Camera& cam, double dt) {
     Vec3 sun{std::cos(h) * std::sin(sky.sunTurn), std::cos(h) * std::cos(sky.sunTurn), std::sin(h)};
     if (night > 0.5f) sun = {0.35f, -0.55f, 0.76f};
     frame.sun = map_ > 0.5f ? frame.sun : sun;
-    const Vec3 warm = mix({1.35f, 1.22f, 1.0f}, {1.35f, 0.80f, 0.42f}, low), moon{0.165f, 0.215f, 0.330f};
+    const bool rises = std::sin(sky.sunTurn) > 0;                                       // a morning is pale and clear, an evening gold
+    const Vec3 warm = mix(mix({1.35f, 1.22f, 1.0f}, {1.44f, 1.31f, 1.09f}, step(0.45f, 0.75f, up)), rises ? Vec3{1.32f, 0.92f, 0.62f} : Vec3{1.40f, 0.78f, 0.38f}, low), moon{0.165f, 0.215f, 0.330f};
     Vec3 direct = mix(times(moon, 1 - 0.45f * cloud), times(warm, day * (1 - 0.88f * cloud * cloud)), day);
     Vec3 ambient = mix({0.100f, 0.136f, 0.225f}, mix({0.32f, 0.38f, 0.46f}, {0.36f, 0.38f, 0.41f}, cloud), day);
     ambient = times(ambient, 1 - 0.22f * cloud * day);
     ambient = mix(ambient, {0.19f, 0.235f, 0.34f}, low * day * (1 - cloud) * 0.75f);      // a low sun leaves the sky to light the shadows, and that is blue
     Vec3 over = mix({0.022f, 0.034f, 0.080f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
-    Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.50f, 0.47f, 0.50f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.55f, 0.50f, 0.48f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
+    ambient = times(ambient, 1 - 0.13f * step(0.45f, 0.75f, up) * (1 - cloud));          // hard light at noon
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.night[0] = (1 - day) * (1 - map_), frame.night[1] = (1 - step(-0.05f, 0.10f, up)) * (1 - 0.6f * map_);      // lamps burn until the sun is up
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);
@@ -396,6 +402,21 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.wet = std::clamp(sky.snowing() ? 0.0f : sky.rain * 1.5f, 0.0f, 1.0f) * (1 - map_);
     frame.fog *= 1 + (hazy * (1 - 0.35f * low * day) - 1) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
+    // On a still, clear morning mist lies in the hollows until the sun has some strength. Thin: what the battle says of sight is another matter (units.cpp).
+    if (hazy == 1 && rises && cam.dist < 11000) {
+        const float dawn = step(-0.12f, -0.02f, up) * (1 - step(0.20f, 0.40f, up)) * (1 - step(4, 8, std::hypot(sky.windX, sky.windY))) * (1 - step(0.5f, 0.9f, cloud)) * (1 - std::min(1.0f, sky.rain * 2));
+        if (dawn > 0) {
+            float low_ = 1e9f, sum = 0;                                                 // the lower ground round about, by whole squares so that it does not wander with the camera
+            const double cx = std::floor(cam.x / 700) * 700, cy = std::floor(cam.y / 700) * 700;
+            for (int k = 0; k < 25; ++k) { const float h = groundAt(cx + (k % 5 - 2) * 700, cy + (k / 5 - 2) * 700); sum += h / 25, low_ = std::min(low_, h); }
+            const float floor = low_ + 0.25f * (sum - low_);
+            hollow_ = hollow_ < -400 || std::fabs(hollow_ - floor) > 60 ? floor : hollow_ + (floor - hollow_) * std::min(1.0f, float(dt) * 0.6f);
+            frame.mistZ = mist.much > 0 ? frame.mistZ : float(hollow_ * cam.exaggeration() - camZ_), frame.mistDeep = mist.much > 0 ? frame.mistDeep : 11 * float(cam.exaggeration());
+            frame.mist = std::max(frame.mist, 0.17f * dawn * (1 - step(3500, 11000, float(cam.dist))));
+        }
+    }
+    // Over a battlefield the air has depth: from dust and smoke of the day, and thicker while the sun is low and the ground still damp.
+    if (hazy == 1) frame.fog *= 1 - (0.42f + 0.28f * low * day) * (1 - step(2500, 14000, float(cam.dist)));
     auto under = [&](Vec3& a, Vec3 k) { a = {a.x * (1 + (k.x - 1) * (1 - map_)), a.y * (1 + (k.y - 1) * (1 - map_)), a.z * (1 + (k.z - 1) * (1 - map_))}; };
     under(frame.sunlit, cast.sun), under(frame.skylit, cast.sky), under(frame.horizon, cast.far_), under(frame.zenith, cast.above);
     // Clouds go with the wind, faster than on the ground, and faster still than real so that one sees it.
@@ -644,19 +665,25 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     auto s = gpu_->alloc<Drawn>(n);
     std::memcpy(s.map, drawn_.data(), n * sizeof(Drawn));
     const auto cuts = uint32_t(cut_.size());
-    const Textures round = p.handle == groundShadow_.handle ? Textures{} : globe.near();
-    if (round) gpu_->use(p, {&s.buffer, &countries_}, {land, round});
-    else gpu_->use(p, {&s.buffer, &countries_}, {land});
+    const bool sun = p.handle == groundShadow_.handle;
+    const Textures round = sun ? Textures{} : globe.near();
+    // The finest tiles go by the shorter shader, where no pixel in them can be three metres wide: docs/map.md.
+    uint32_t close = 0;
+    if (!sun && frame.margin < 0.5f && (reach_[kFinest] + 1.5f * float(tileSize(kFinest))) * frame.pixel < 3) while (close < n && drawn_[close].level >= uint32_t(kFinest)) ++close;
+    const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries_}, {land, round}); else gpu_->use(q, {&s.buffer, &countries_}, {land}); };
     gpu_->indices(index_);
-    if (n > cuts) gpu_->drawIndexed(indexCount_, n - cuts, 0, 0, s.first + cuts);
+    if (close > cuts) use(near_), gpu_->drawIndexed(indexCount_, close - cuts, 0, 0, s.first + cuts);
+    if (const uint32_t from = std::max(close, cuts); n > from) use(p), gpu_->drawIndexed(indexCount_, n - from, 0, 0, s.first + from);
     if (!cuts) return;
+    use(close >= cuts ? near_ : p);
     gpu_->indices(cutIndex_);
     for (uint32_t k = 0; k < cuts; ++k) if (const Cut& t = cuts_[cut_[k]]; t.count) gpu_->drawIndexed(t.count, 1, uint32_t(cut_[k]) * kMesh, 0, s.first + k);
+    const Pipeline& holes = close >= cuts ? nearDug_ : dug;
     for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
         auto q = gpu_->alloc<uint32_t>(squares_[k].size());
         std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
-        if (round) gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land, round});
-        else gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});
+        if (round) gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land, round});
+        else gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land});
         gpu_->constants(s.first);
         gpu_->indices(pieceIndex_);
         gpu_->drawIndexed(pieceCount_[k], uint32_t(squares_[k].size()), pieceFirst_[k], 0, q.first);
@@ -687,7 +714,7 @@ void Terrain::draw(const std::function<void()>& more) {
     gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it
     const float heavy = std::min(1.0f, std::fabs(frame.rain) / 2.0f) * std::clamp(2 - frame.dist / 2500, 0.0f, 1.0f);
-    if (heavy > 0.02f) {
+    if (heavy > 0.09f) {                                                // under 0.2 mm an hour it is a drizzle that nobody sees fall
         // How the wind leans it, seen from where the camera looks.
         const float* m = frame.viewProj.m;
         const float right = m[0] * sky.windX + m[4] * sky.windY, l = std::sqrt(m[0] * m[0] + m[4] * m[4]) + 1e-9f;

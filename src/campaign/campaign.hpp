@@ -1549,6 +1549,7 @@ public:
     void tell(int hq, Duty d);                                  // the player's word to an army, or to all under an army group; Usual: as its staff thinks right
     struct Earth { int32_t cell = -1; uint8_t nation = 0; int16_t made = 0; };      // field works: wire, mines, posts of logs and concrete, thousandths of what men can build there in some months. They stay with the place, and are nothing to whoever takes it
     std::vector<Earth> earth;                                   // by cell
+    void dig(int cell, uint8_t nation, int made);               // works that stand there from now on, at least so good
     void nod(int hq) { if (hq >= 0 && size_t(hq) < hqs.size()) hqs[size_t(hq)].wish = Hq::Content; }       // heard, and it goes on as it is
     int made(int cell, uint8_t nation) const;                   // for whoever defends that square; 0 where they are not his or his friend's
     struct Calm { int divisions = 0, faced = 0, away = 0, made = 0, skill = 0, heart = 0, weary = 0, nose = 0, foes = 0, named = 0; bool quiet = false; };        // means of its divisions, thousandths; foes: divisions known within 24 km of them; named: of these known by name

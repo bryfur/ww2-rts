@@ -132,7 +132,7 @@ void main() {
     mat3 r = mat3(cross(left, up), left, up);
     if (m.kind == TREE) {                                   // twigs in the wind
         p.xy += vTone.a * 0.10 * vec2(sin(frame.time * 1.3 + at.x * 0.05 + p.z), cos(frame.time * 1.1 + at.y * 0.05 + p.x));
-        vTone.a = 1.0;
+        vTone.a = 1.0 + float(sun >> 1);                    // how coarse its shape is
     }
     vPos = at + r * p * i.scale;
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.

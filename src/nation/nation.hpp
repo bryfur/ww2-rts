@@ -92,7 +92,7 @@ struct Route {                                  // one good from one country, by
     int pay = 0;                                // thousandths that fail when exports of steel and coal fall short
     bool open = true;
     std::string sea;                            // its ships' route in data/oob/sea_routes.tsv
-    bool dial = false;                          // how much of it is wanted he can say: Policy::route, by the name route.ID
+    bool dial = false, late = false;            // how much of it is wanted he can say: Policy::route, by the name route.ID. late (2 in the table): its dial stands behind those that saved wars know by their place
     bool blockade = false;                      // nothing but the blockade shuts it
 };
 struct Type {                                   // establishment of a division

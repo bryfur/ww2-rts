@@ -289,7 +289,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (aloft_) g.report("war held: " + t); else tellNow(g, t, why, n.at);
     }
     else if (great && fresh) tellNow(g, t, why, n.at);
-    else if (kind >= 0) warHappens(g, WarHappening(kind), t, n.at, why);
+    else if (kind >= 0) { if (fresh) warHappens(g, WarHappening(kind), t, n.at, why); }       // what was there when this war was opened has been told
     else if (told && fresh) call(g, t, why, n.at), sound::play(sound::Cue::Telegram), g.report("slip: " + t);
 }
 

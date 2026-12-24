@@ -328,7 +328,7 @@ private:
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
-    void overOwn(app::Game&) const;
+    void overOwn(app::Game&) const, overFront(app::Game&, double x, double y, double dist) const;
     bool fronts() const { return !begun_ ? menu_ == Menu || menu_ == Starts : menu_ == Starts; }        // it lies there now
     int year_ = 1, who_ = 0;
     double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew

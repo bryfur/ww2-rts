@@ -10,6 +10,7 @@ asia.areas   "WW2AREA2", u64 checksum of the globe's list of areas (FNV-1a over 
              u32 n, n x {u16 area, u16 the other, u32 points, points x {i32 x, y in decimetres}}: the lines between areas
 asia.vec     "WW2VEC2", u32 n, n x {f32 x, y, u32 people about 1937, u8 rank, u8 bits (1 capital, 2 port), u16 area, str name of 1936, str name of today where another};
              u32 n, n x {u8 kind (1 river, 2 railway), u8 rank (railway: 1 narrow), u16 gauge in mm, i32 first day, i32 the day after the last (days since 1 January 1936), str name, u32 points, points x {i32 x, y}}
+asia.land    tints, fields, needles (land.py's form), with --look
 asia.depth   how deep the sea is, with --depth
 asia-odbl.vec, asia-bysa.vec   the same with no towns: railways whose terms ask for sharing alike"""
 import argparse, collections, datetime, io, json, math, os, re, struct
@@ -403,10 +404,42 @@ def depth(a, etopo, shores):
     print(f, len(c), "bytes,", int((v > 0).sum()), "km2 of sea")
 
 
+def look(a, hilda):
+    """asia.land, form of land.py: the tints of the ground, how fields lie, how much of the wood has needles, by squares of 2 km. The kinds of land are Europe's still: dry lands take the south's,
+    the Soviet Union and Manchuria Russia's. Needles: HILDA+ 1.0 (CC BY 4.0), whose kinds of wood are good even where its history is not."""
+    from osgeo import gdal
+    from land import GERMAN, SOUTH, RUSSIAN, STRIPS, SMALL, HUGE
+    n = 4096
+    back = Transformer.from_crs(B.PROJ, 4326, always_xy=True)
+    lon, lat = back.transform(*np.meshgrid(B.X0 + (np.arange(n) + 0.5) * 2000, B.Y0 + (np.arange(n) + 0.5) * 2000))
+    rows, _ = globe_areas(a.globe)
+    unit = np.array([""] + [r[0] for r in rows])
+    area = np.load(a.out + "/../areas.npy", mmap_mode="r")[1::2, 1::2]
+    area = area[tuple(nd.distance_transform_edt(area == 0, return_distances=False, return_indices=True))]
+    of = lambda *who: np.isin(area, [i for i, u in enumerate(unit) if u.startswith(who)])
+    soviet, india = of("RUS", "KAZ", "UZB", "TKM", "KGZ", "TJK") & ~of("RUS-2605"), of("IND", "PAK", "BGD", "LKA", "NPL")
+    wave = (B.smooth(lon * 111000, lat * 111000, 130000, 5) - 0.5) * 2.4               # degrees: no straight line where one tint ends
+    manchuria = of("CHN-1813", "CHN-1828", "CHN-1839", "MNG")
+    dry = of("AFG", "PAK", "IRN", "UZB", "TKM", "TJK", "KGZ", "CHN-1756", "CHN-1150", "CHN-1803", "CHN-1838") | (of("IND") & (lon + wave < 86) & ~((lon < 77.3) & (lat < 13)) & (lat + wave < 31.5)) | (of("CHN") & (lat + wave > 33.4) & ~manchuria) \
+        | (np.hypot((lon - 95.2) / 1.1, (lat - 21) / 1.8) + wave / 6 < 1)                # with Burma's dry zone round Mandalay
+    style = np.where(dry, SOUTH, np.where(soviet | manchuria, RUSSIAN, GERMAN))
+    fields = np.where(soviet, HUGE, np.where(india, SMALL, STRIPS))
+    v = gdal.Warp("", hilda, format="MEM", dstSRS=B.WKT, outputBounds=(B.X0, B.Y0, B.X0 + B.ROOT, B.Y0 + B.ROOT), width=n, height=n, resampleAlg="near", dstNodata=99).ReadAsArray()[::-1]
+    needle = np.where(np.isin(v, (41, 43)), 1.0, np.where(v == 45, 0.5, 0.0)).astype(np.float32)
+    share = (nd.uniform_filter(needle, 13) + 0.03 * np.clip((lat - 40) / 15, 0.0, 0.8)) / (nd.uniform_filter((v // 10 == 4).astype(np.float32), 13) + 0.03)
+    raw = (style | fields << 3).astype(np.uint8).tobytes() + np.clip(share * 255, 0, 255).astype(np.uint8).tobytes()
+    z = zstandard.compress(raw, 12)
+    open(f"{a.out}/{a.chart}.land", "wb").write(struct.pack("<8sII", b"WW2LAND1", n, len(z)) + z)
+    at = lambda lo, la: (int((lambda p: p[1] - B.Y0)(Transformer.from_crs(4326, B.PROJ, always_xy=True).transform(lo, la)) / 2000), int((Transformer.from_crs(4326, B.PROJ, always_xy=True).transform(lo, la)[0] - B.X0) / 2000))
+    print(f"{a.out}/{a.chart}.land", len(z), "bytes;", *(f"{t}: {'dry' if dry[at(lo, la)] else 'green'}, needles {share[at(lo, la)]:.2f};" for t, lo, la in (("Shanghai", 121, 31.2), ("Peiping", 116.4, 39.6), ("Delhi", 77.2, 28.6), ("Lahore", 74, 31.4),
+          ("Rangoon", 96.2, 17.2), ("Tokyo", 139.3, 35.8), ("Harbin", 126.6, 45.6), ("Irkutsk", 104, 53), ("Kweilin", 110.3, 25.2), ("Urga", 107, 47.9))))
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("chart", choices=chart.CHARTS)
     p.add_argument("--depth", nargs=2, metavar=("ETOPO60.nc", "STEPS/land.npy"), help="only the depth of the sea")
+    p.add_argument("--look", metavar="HILDA1939_WORLD.tif", help="only the tints of the land")
     for n in ("src", "chart-src", "globe", "out"):
         p.add_argument("--" + n, required=True)
     p.add_argument("--areas", action="store_true")
@@ -417,6 +450,8 @@ def main():
     fwd = Transformer.from_crs(4326, B.PROJ, always_xy=True)
     if a.depth:
         return depth(a, *a.depth)
+    if a.look:
+        return look(a, a.look)
     if a.areas or not a.lines:
         areas(a, fwd)
     if a.lines or not a.areas:

@@ -18,7 +18,8 @@ struct Camera {
     static inline double kFov = 0.70;                               // vertical, radians; another lens only for photographs: --lens
     static inline double kLeast = 0.12, kHigh = 6;                  // the flattest look, radians, and how far above the ground the eye stays, metres; photographs are taken by a man on his feet: --stand
     static inline bool world = false;                               // the whole earth is there (world.globe): one may rise until it is a ball
-    static double highest() { return world ? 1.75e7 : 7.0e6; }
+    static inline bool whole = false;                               // a further chart is looked at alone (--chart): every corner of its square, and all of it at once
+    static double highest() { return world ? 1.75e7 : whole ? 1.3e7 : 7.0e6; }
     static double ease(double a, double b, double x) { x = std::clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3 - 2 * x); }
     // 1: the land is the chart's plane, as everything on it is drawn. 0: a ball. It is flat from below 6,000 km over the chart and the seas and
     // deserts round it, and a ball from 11,000 km or far from the chart.
@@ -183,6 +184,7 @@ inline void carry(Camera& cam, map::ball::Dir a, map::ball::Dir b) {
 // Off the poles, where there is no north, and off the one point the chart does not have.
 inline void keepOnEarth(Camera& cam) {
     namespace m = map::ball;
+    if (Camera::whole) { cam.x = std::clamp(cam.x, -4.0e6, 4.0e6), cam.y = std::clamp(cam.y, -3.6e6, 4.4e6); return; }
     if (!Camera::world) { cam.x = std::clamp(cam.x, -3.9e6, 3.5e6), cam.y = std::clamp(cam.y, -2.0e6, 2.7e6); return; }
     double lon, lat;
     m::Dir c = m::fromChart(cam.x, cam.y);

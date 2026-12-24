@@ -767,6 +767,28 @@ struct Law {
     states::Facts needs;
 };
 
+// Wars beyond the chart, told by land that changes hands until a chart of their own comes: afield.cpp.
+struct Piece {                                                  // one of the globe's areas, or a whole colony. Never changes
+    std::string name, key, town;                                // key: by which a saved war knows it, whatever pieces there are later. town: falls before the whole does; may be empty
+    std::vector<uint16_t> areas;                                // of map::Globe::areas
+    std::vector<int16_t> beside;                                // pieces it borders on
+    uint8_t owner = 0, first = 0;                               // whose it is by right, and who held it on the first day: country numbers
+    int32_t people = 0;                                         // thousands
+    int16_t question = -1;                                      // states::Data::questions: when that is settled without a war, whoever asked has it
+    int16_t rough = 100;                                        // how much harder to take than a plain, per cent
+    bool hub = false, coast = false, inland = false, line = false, oil = false;       // inland: its coast is no place to land. line: a railway or a river for steamers. oil: wells enough for a power
+    int8_t wet[2] = {};                                         // months of the rains, first and last; 0: none
+    float lon = 0, lat = 0;
+};
+struct Afield {
+    struct Way { uint8_t nation = 0; int16_t worth = 0, hold = 0, strikes = 0; int32_t called = 0, grows = 0, most = 0, men = 0; bool bands = false; int16_t store = 0; std::string stop; };       // data/world/states/war.tsv; men: out there on the first day; store: days its oil lasts once the event `stop` has cut it off, 0: it has its own
+    std::vector<Piece> pieces;
+    std::vector<Way> ways;
+    std::vector<uint16_t> realm;                                // [country]: which of map::Globe::realms it is; 0: none
+};
+struct FarHost { uint8_t nation = 0; int32_t men = 0, calls = 0, lost = 0, owed = 0, band = 0, raid = -10000, took = -10000; };      // an army in such a war; calls: trained men at home who are on their way to it; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike; took: day of its last gain
+struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t since = 0, done = 0; static constexpr int kOver = -10000; bool over() const { return done == kOver; } };      // an attack on a piece: whether its town has fallen; from which day; thousandths. over: beaten back on that day, and remembered for a while
+
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
 struct Cabinets {
     std::shared_ptr<const states::Data> data, plain;            // these five never change, but by a split; plain: as they were read
@@ -1104,6 +1126,7 @@ public:
     std::vector<Rested> rested, spoken;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes);               // onto the same ground, types and start
+    std::string unfit;                                          // after a load() that failed: why, in words for the player; empty: a damaged or an unknown file. Not saved
 
     // ---- The player's hand (player.cpp). consider() answers without doing anything.
     // A division: it is his until released. Nothing happens before Reply::arrives hours have passed.
@@ -1669,6 +1692,19 @@ public:
     // ---- The powers beyond the chart, beyond.cpp
     std::shared_ptr<const std::vector<Beyond>> afar;            // in the order of data/world/states/powers.tsv; null: there are none. Never changes
     const Beyond* beyondOf(uint8_t n) const { return afar && n >= kFar && size_t(n - kFar) < afar->size() && (*afar)[size_t(n - kFar)].nation == n ? &(*afar)[size_t(n - kFar)] : nullptr; }
+    std::shared_ptr<const Afield> farLand;                      // null: no wars there. Never changes
+    std::vector<uint8_t> farHolds;                              // [piece]: who holds it. This and the next two are saved
+    std::vector<FarHost> farHosts;
+    std::vector<FarPush> farPushes;
+    void farWar();                                              // a week of them
+    void farAhead(int weeks);                                   // tests and pictures
+    void farSettled();                                          // land that was given away at a table, or bases on it
+    std::vector<int> farWithin(uint8_t by, uint8_t of) const;   // pieces held by the one that an army of the other could march or sail to
+    void governed() { hour = hour / 24 * 24 + 30, history(); }  // tests: a day of the governments alone, while the armies stand
+    std::vector<std::pair<uint16_t, uint16_t>> farTaken() const;       // for the globe: areas that have changed hands since the first day, in order, and which of its realms holds them now
+    const Afield::Way* wayOf(uint8_t n) const;
+    const FarHost* farHost(uint8_t n) const;
+    int64_t farPeople(uint8_t of, uint8_t by = 0) const;        // thousands on its land that are held by that one; 0: by itself and its friends
     std::shared_ptr<const std::vector<Law>> laws;
     bool holds(const Law& l) const;                             // today
     enum class Trade : uint8_t { Free, Cash, Credit, Never };   // of arms: nothing is laid down about it; for cash, fetched in the buyer's ships; given or lent; forbidden
@@ -2134,6 +2170,7 @@ struct Start {                                                  // one line of d
 std::vector<Start> readStarts(const Files& f, bool all = false);          // the first is the usual one; there is always one. all: those for tools as well
 // start: Start::id, or "" for the usual one.
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "", const std::string& country = "");       // country: whose player it is, as the map calls it; empty: Germany
+void readAfield(const std::string& folder, const map::World& world, int day, const states::Data& d, Campaign& c, std::vector<std::string>& notes);       // afield.cpp, after the governments have their numbers
 void readBeyond(const std::string& folder, const map::World& world, int day, states::Data& d, Campaign& c, std::vector<std::string>& notes);       // beyond.cpp: data/world into Campaign::beyond
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder
 

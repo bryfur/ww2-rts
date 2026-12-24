@@ -78,22 +78,24 @@ void main() {
     uint own = 0u;                                                  // on the chart: the chart knows, for there the war goes on
     if (b.look.x > 0.0 && onChart) own = texelFetch(owners, clamp(ivec2((chart - vec2(MAP_ORIGIN)) * 0.001), ivec2(0), ivec2(8191)), 0).r;
     if (own != 0u && own != 255u) nation = srgb(countries.colour[own].rgb), owned = 1.0;
-    if (b.look.x > 0.0 && (own != 0u || !onChart)) {
+    float front = 0.0;                                              // land that an enemy holds bears his stripes in every light, thinner where no colours are asked for
+    if (own != 0u || !onChart) {
         ivec2 size = textureSize(area, 0), cell = ivec2(floor(s.uv * vec2(size)));
         uvec2 v = texelFetch(area, ivec2((cell.x % size.x + size.x) % size.x, clamp(cell.y, 0, size.y - 1)), 0).rg;
         uvec2 k = areas.colour[v.r + (v.g << 8)];
         if (k.x != 0u && (!onChart || k.x >> 24 == own)) {          // its colony, or the same land: in the colours of the world's table
             nation = srgb(unpackUnorm4x8(k.x).rgb), owned = 1.0;
-            if (k.y != k.x) {
+            if (((k.y ^ k.x) & 0xffffffu) != 0u) {
                 float every = exp2(ceil(log2(foot * 9.0))), way = (s.lat + s.lon * cos(s.lat)) * BALL * 0.7071 / every;
                 nation = mix(nation, srgb(unpackUnorm4x8(k.y).rgb), smoothstep(0.42, 0.52, abs(fract(way) - 0.5) * 2.0));
+                if (k.y >> 24 == 1u) front = smoothstep(0.42, 0.52, abs(fract(way) - 0.5) * 2.0);
             }
         }
     }
     float lum = dot(col, vec3(0.3, 0.6, 0.1));
     nation = mix(vec3(dot(nation, vec3(0.3, 0.6, 0.1))), nation, mix(1.0, 0.95, ball));
     vec3 wash = b.look.w > 0.5 ? nation * (0.62 + 0.5 * min(lum, 0.6)) : nation * (0.35 + 2.1 * lum);
-    col = mix(col, wash, owned * b.look.x * 0.5 * smoothstep(180.0, 900.0, foot));
+    col = mix(col, wash, max(owned * b.look.x * 0.5, front * 0.28) * smoothstep(180.0, 900.0, foot));
 
     col = mix(sea, col, dryland);
     // The shore in ink, finer than a border.

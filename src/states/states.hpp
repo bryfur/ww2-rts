@@ -561,7 +561,7 @@ public:
     Seats width() const { return !data || (data->own() <= 32 && data->rifts.empty()) ? Seats{} : Seats{data->own(), int(data->rifts.size())}; }
     Seats had;
     std::vector<uint8_t> save() const;
-    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d, std::string* why = nullptr);        // also of a program whose tables had fewer rows, or others. why: what a player can be told when it is a later one's, else empty
     int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
     uint64_t hash() const;
 

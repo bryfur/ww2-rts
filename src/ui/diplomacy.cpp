@@ -277,7 +277,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");
         return;
     }
-    if (!own && page.power >= 0 && !g.war->beyondOf(uint8_t(land_)) && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
+    if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
     button(p, {e - 90 * s, by, e, by + 24 * s}, "Close", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
 }

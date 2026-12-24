@@ -38,6 +38,11 @@ wait 0.6
 shot powers9
 key escape
 wait 0.4
+click @land:war
+wait 0.6
+shot powers10
+click @button:Peace
+wait 0.4
 try @land:away
 wait 0.4
 click @country:Canada

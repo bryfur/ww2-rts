@@ -69,6 +69,9 @@ struct Taken {
         for (auto [a, b] : {std::pair{0.0f, 0.0f}, {-0.3f, -0.3f}, {0.3f, -0.3f}, {0.3f, 0.3f}, {-0.3f, 0.3f}}) if (std::min(w, d) > 9 && at(x + a * w * c - b * d * s, y + a * w * s + b * d * c)) return false;
         bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
+    // An open place: no house comes there, but trees do, once it is lifted.
+    void lay(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { if (!cells[k]) cells[k] = 2; return true; }); }
+    void lift() { for (uint8_t& c : cells) if (c == 2) c = 0; }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
 }  // namespace
@@ -80,6 +83,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     const Look here = look(X + size / 2, Y + size / 2);
     const Style style = here.style();
     uint8_t home = region(X + size / 2, Y + size / 2);
+    const CityLook* own = cityLook(X + size / 2, Y + size / 2, size / 2);
+    if (own) home = uint8_t(own->region);
     const bool silesia = home < regions.size() && regions[home].stems[0] == "Silesian";
     auto cellAt = [&](float x, float y) {
         int i = std::clamp(int(x / size * kCells) + 1, 0, kCoverN - 1), j = std::clamp(int(y / size * kCells) + 1, 0, kCoverN - 1);
@@ -137,10 +142,16 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const Landmark& m = landmarks[i];
         const auto x = float(m.x - X), y = float(m.y - Y);
         const float w = std::max(m.length + 8, 1.8f * m.clear), d = std::max(m.depth + 8, 1.8f * m.clear), reach = std::hypot(w, d) / 2;       // clear: from the middle
-        if (m.bridge || !inside(x, y, reach)) continue;
+        if (m.bridge || !stands(m) || !inside(x, y, reach)) continue;
         taken.take(x, y, m.turn, w, d);
-        put(Monument, x, y, 1, m.turn, 0, int(i));
+        const size_t before = kinds[Monument].size();
+        put(Monument, x, y, 1, m.turn, 0, int(i & 255));
+        if (kinds[Monument].size() == before) continue;
+        Thing& t = kinds[Monument].back();                      // a long front shows a turn of a degree
+        const float turns = m.turn / (2 * kPi), step = std::floor(turns * 256);
+        t.region = uint8_t(i >> 8), t.turn = uint8_t(int(step) & 255), t.tint = uint8_t(std::clamp((turns * 256 - step) * 256, 0.0f, 255.0f));
     }
+    for (auto& m : grounds) if (std::fabs(m.x - X - size / 2) < size / 2 + m.length && std::fabs(m.y - Y - size / 2) < size / 2 + m.length) taken.lay(float(m.x - X), float(m.y - Y), m.turn, m.length, m.depth);
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);
         if (!inside(x, y, 40)) continue;
@@ -152,6 +163,11 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
                     : s.kind == SiteKind::Windmill ? (style == Style::Polish || style == Style::Russian || (style == Style::German && h & 1) ? PostMill : Windmill)
                     : style == Style::Russian ? EastChurch : Church;
         if (s.kind == SiteKind::Village || s.kind == SiteKind::Town) continue;
+        if (here.asia() && k != Mosque) {                       // today's churches there are mostly later ones; the Philippines' are old. European mills and castles there are none
+            double lon, lat;
+            unproject(s.x, s.y, lon, lat);
+            if (k != Church || lon < 116.9 || lat < 5 || lat > 19.5) continue;
+        }
         if (!taken.free(x, y, turn, 8, 8)) continue;
         const Footprint z = footprint(k);
         taken.take(x, y, turn, z.x * scale + 4, z.y * scale + 4);
@@ -245,11 +261,20 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             if (inside(x, y, 0) && plain(coverAt(x, y)) != Built) return false;
             return build(k, x, y, turn, scale, uint8_t(h >> 24), -1.5f);
         };
+        // Quays are free: no house on the river's side of a street, unless another street lies between.
+        auto wet = [&](float x, float y) { return x >= 0 && y >= 0 && x < size && y < size ? coverAt(x, y) == Water || edge(River, x, y) < 0 : cover(X + x, Y + y) == Water; };
+        auto wetBehind = [&](const Front& f) {
+            if (f.corner) return false;
+            const float nx = -std::sin(f.turn), ny = std::cos(f.turn);
+            for (float d = 6; d < std::min(48.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
+            return false;
+        };
         const std::vector<Front> all = fronts(X, Y, size, cores);
         for (auto& f : all) {
             const Core* c = coreAt(cores, X + f.x, Y + f.y);
             if (c && c->kind == Core::Square) continue;
-            home = c && c->region >= 0 ? uint8_t(c->region) : around;
+            home = c && c->region >= 0 && !own ? uint8_t(c->region) : around;
+            if (wetBehind(f)) continue;
             if (f.corner) { lot(Corner, f.x, f.y, f.turn, 1, f.dice); continue; }
             const float nx = -std::sin(f.turn), ny = std::cos(f.turn), r = unit32(f.dice), r1 = unit32(f.dice * 69069u + 7u);
             auto up = [&](ThingKind k, float scale, float back = 0) { const float d = footprint(k).y * scale / 2 + back; return lot(k, f.x + nx * d, f.y + ny * d, f.turn, scale, f.dice); };
@@ -278,7 +303,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         // Where a block is so great that houses found room only along its rim, streets are missing: rows of lots on the quarter's own grid.
         for (auto* c : cores) {
             if (c->kind != Core::Inner || std::isnan(c->grid)) continue;
-            home = c->region >= 0 ? uint8_t(c->region) : around;
+            home = c->region >= 0 && !own ? uint8_t(c->region) : around;
             const double gu = std::cos(c->grid), gv = std::sin(c->grid);
             const float reach = size * 0.75f;
             const double cu = (X + size / 2 - c->x) * gu + (Y + size / 2 - c->y) * gv, cv = (Y + size / 2 - c->y) * gu - (X + size / 2 - c->x) * gv;
@@ -300,7 +325,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             if (taken.at(x, y) || street.at(x, y)) continue;
             const Core* c = coreAt(cores, X + x, Y + y);
             if (!c || (c->kind > Core::Inner && c->kind != Core::Works)) continue;
-            home = c->region >= 0 ? uint8_t(c->region) : around;
+            if (c->kind != Core::Works && (wet(x + 26, y) || wet(x - 26, y) || wet(x, y + 26) || wet(x, y - 26))) continue;
+            home = c->region >= 0 && !own ? uint8_t(c->region) : around;
             const uint32_t h = mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 86);
             if (c->kind == Core::Works) {                       // halls in the yards behind, with room for carts and rails between them
                 if (i % 4 == 1 && j % 3 == 1 && unit32(h) < 0.7f && street.free(x, y, lie, 60, 38) && taken.free(x, y, lie, 60, 38)) lot(Factory, x, y, lie + (h & 1 ? kPi : 0), 0.8f + 0.2f * unit32(h * 5), h);
@@ -485,7 +511,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // Where there are no hedges something grows on the baulks all the same: brambles and sloes, a wild pear or cherry; much of it in some places and none for half a mile in others.
-    if (divider == Divider::None && here.layout() != Layout::Huge) {
+    if (divider == Divider::None && here.layout() != Layout::Huge && !here.asia()) {
         const int N = 256;
         for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
             const uint32_t h = mix32(int32_t(tx * uint32_t(N) + uint32_t(i)), int32_t(ty * uint32_t(N) + uint32_t(j)), 69);
@@ -501,6 +527,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // Woods, and single trees elsewhere: one candidate per square of a grid.
+    taken.lift();
     const int G = 136;                                                                      // about 7.5 m apart
     const float needles = float(here.conifer) / 255;
     for (int j = 0; j < G; ++j) for (int i = 0; i < G; ++i) {
@@ -525,7 +552,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const float hm = float(t.height[cellAt(x, y) / kCoverN * kHeightN + cellAt(x, y) % kCoverN]) * kHeightScale + kHeightBase;
         // Stands of one kind, some hundreds of metres across; needles gain with height above the sea.
         const float stand = smooth(wx / 700, wy / 700, 43) * 0.55f + smooth(wx / 160, wy / 160, 44) * 0.25f + unit32(h * 31 + g) * 0.2f;
-        const float want = std::clamp(needles + (style == Style::Alpine || hm > 800 ? (hm - 700) / 900 : 0.0f), 0.0f, 0.97f);
+        const float want = std::clamp(needles + (style == Style::Alpine || (hm > 800 && !here.asia()) ? (hm - 700) / 900 : 0.0f), 0.0f, 0.97f);
         const bool needle = stand < 0.16f + 0.68f * want && ((townAt(x, y) < 2 && (cores.empty() || !coreAt(cores, X + x, Y + y))) || unit32(g * 9) < 0.12f) && (c == Tree || c == Moss || unit32(g * 3) < 0.12f);      // single trees are seldom conifers
         float s = (0.72f + 0.5f * unit32(g ^ h)) * (c == Tree ? 1.0f : c == Shrub || c == Wetland ? 0.5f : 0.75f);
         s *= std::clamp(1.35f - hm / 3200, 0.4f, 1.0f);                                      // smaller towards the tree line
@@ -534,7 +561,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             // Pine on the sands of the north European plain and by the Mediterranean, spruce on the hills and in the north.
             const bool pine = style == Style::South || (hm < 330 && style != Style::Alpine && smooth(wx / 2300, wy / 2300, 45) < (style == Style::Polish || style == Style::German ? 0.72f : 0.45f));
             k = pine ? Pine : Spruce;
-        } else if (style == Style::South && c != Tree) k = Olive, s = 0.8f + 0.3f * unit32(g);
+        } else if (style == Style::South && c != Tree && !here.asia()) k = Olive, s = 0.8f + 0.3f * unit32(g);
         else if (c == Shrub) k = Bush, s = 1.2f;
         else k = unit32(g * 5) < (style == Style::Russian || style == Style::North ? 0.55f : style == Style::Polish ? 0.22f : 0.08f) || c == Wetland ? Birch : Broadleaf;
         put(k, x, y, s, unit32(h * 5) * 6.28f, uint8_t(g >> 24));
@@ -544,7 +571,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     // lie under them. They stand for some weeks only; the months go with each, and whoever draws them hides them at other times.
     const std::string& stem = home < regions.size() ? regions[home].stems[0] : std::string("Polish");
     const bool racks = stem == "Carpathian" || stem == "Alpine" || stem == "Nordic";
-    for (int hay = 0; hay < 2; ++hay) {
+    for (int hay = here.asia() ? 2 : 0; hay < 2; ++hay) {       // in Asia the sheaves are carried to the threshing floor at once
         const float w = hay ? 11.0f : 9.0f, d = hay ? 11.0f : 13.0f;
         const auto n = int(size / 4.5f);                        // finer than the cells, so that every one is met; its middle is then worked out exactly
         std::unordered_set<uint64_t> met;

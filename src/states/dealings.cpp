@@ -199,11 +199,23 @@ Tie States::tie(int a, int b) const {
         for (size_t q : data->asked) against_ |= crises_[q].claimant == whom && data->questions[q].target == who && (crises_[q].stage == Settled || crises_[q].stage == Taken);
         if (against_) return {Bond::Hostile, why()};
     }
+    // Whoever is bound to the one whom the other fights, or is about to fight, is no friend of his, whatever an older treaty or habit says: Moscow in Paris after August 1939.
+    auto between = [&]() -> std::string {
+        auto bound = [&](int o, int q) { const auto l = this->pledges(o); return this->pact(o, q) || std::any_of(l.begin(), l.end(), [&](const Pledge& x) { return x.to == q && x.size; }); };        // a word given, or one not to act against him
+        for (auto [p, o] : {std::pair{a, b}, {b, a}}) for (int q = 0; q < int(data->powers.size()); ++q) if (q != p && q != o && !last_.side[q].beaten && bound(o, q)) {
+            const bool fights = last_.side[p].foes.has(q);
+            bool stands_ = fights;
+            for (size_t k = 0; k < crises_.size(); ++k) if (const Crisis& c = crises_[k]; c.claimant == q && c.stage >= Talks && c.stage < Settled) stands_ |= c.stand[p] == Fights || (data->questions[k].target >= 0 && data->questions[k].target != p && pledged(p, data->questions[k].target, q) >= kAlly);        // on the first morning no government has met yet, but its word stands
+            if (stands_) return upper(we(o)) + (o == player ? " are" : " is") + " bound to " + us(q) + " by a pact, and " + we(p) + (fights ? (p == player ? " fight it" : " fights it") : (p == player ? " stand against it" : " stands against it"));
+        }
+        return "";
+    };
+    if (to.size >= kLoose || from.size >= kLoose) if (const std::string t = between(); !t.empty()) return {Bond::Wary, t};
     if (to.size >= kLoose || from.size >= kLoose) return {Bond::Friendly, both(" have a treaty, but it promises no help in war")};
     if (alarm >= kWary) return {Bond::Wary, (this->pact(a, b) ? both(" have signed not to attack each other. ") : "") + why()};
     if (this->pact(a, b)) return {Bond::Friendly, both(" have signed not to attack each other")};
     for (auto& g : data->grounds) if (!g.wants && g.power != g.about && g.size >= 10 && ((g.power == a && g.about == b) || (g.power == b && g.about == a)) && holds(g.needs, last_)) for (auto& c : regards(g.power, g.about)) if (c.weight == -g.size * 10) return {Bond::Wary, upper(we(g.power)) + " and " + us(g.about) + " are on bad terms. " + c.text};
-    for (auto [p, o] : {std::pair{a, b}, {b, a}}) if (auto& l = data->powers[size_t(p)].leans; std::find(l.begin(), l.end(), o) != l.end()) return {Bond::Friendly, greater(p, o) ? "What becomes of " + us(o) + " matters to " + us(p) : upper(we(p)) + (p == player ? " turn to " : " turns to ") + us(o) + (p == player ? " when we need help" : " when it needs help")};
+    for (auto [p, o] : {std::pair{a, b}, {b, a}}) if (auto& l = data->powers[size_t(p)].leans; std::find(l.begin(), l.end(), o) != l.end()) if (const std::string t = between(); !t.empty()) return {Bond::Wary, t}; else return {Bond::Friendly, greater(p, o) ? "What becomes of " + us(o) + " matters to " + us(p) : upper(we(p)) + (p == player ? " turn to " : " turns to ") + us(o) + (p == player ? " when we need help" : " when it needs help")};
     return {Bond::None, "They have no treaties and no quarrels"};
 }
 

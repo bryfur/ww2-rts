@@ -1,0 +1,44 @@
+# What the front page says of a country without a folder of its own (src/ui/choose.cpp): what kind of rule it is, and what it faces. hard: 1 to 5; hardly: why. Ours, in the voice of docs/words.md; no praise.
+id	start	line	hard	hardly
+PL	1936-01-01	A republic ruled by officers since Piłsudski's coup of 1926. It has pacts with Berlin and Moscow, trusts neither, and lies between them.	4	Time to arm, and little money for it
+PL	1939-09-01	A republic ruled by officers. Germany attacks this morning from three sides; France and Britain have promised to help.	5	Attacked by a stronger army before its own is called up
+CZ	1936-01-01	A parliamentary democracy with the arms works of Pilsen and Brno, a good army, and three million Germans inside its borders.	4	Strong works, long borders, and friends far away
+AT	1936-01-01	A dictatorship of one party that crushed the workers and a Nazi rising in 1934. Italy guards it, for now.	5	A small army and one protector
+BE	1936-01-01	A kingdom with a parliament, allied to France since 1920 and tired of it. The Meuse is being fortified.	3	A small land on the way to somewhere else
+BE	1939-09-01	A neutral kingdom between France and Germany. Its army is being called up along the Albert Canal.	4	Whoever attacks in the west may come through it
+NL	1936-01-01	A neutral kingdom with a parliament, rich, with a small army and an empire in Asia it rules without asking.	3	Money and time, and hardly an army
+NL	1939-09-01	A neutral kingdom that calls up its army behind water lines. Its guns are old, and Germany delivers no new ones.	4	Gold enough, and nobody left who sells guns
+DK	1936-01-01	A kingdom with a parliament that thinks its defence hopeless and spends little on it.	4	Flat land and a very small army
+DK	1939-09-01	A neutral kingdom at the entrance of the Baltic, with some thousand men under arms.	5	No depth, few men, and a neighbour at war
+NO	1936-01-01	A kingdom with a parliament, a great merchant fleet and an army that drills its men for some weeks.	3	A long coast and few soldiers
+NO	1939-09-01	A neutral kingdom. The ore for Germany passes Narvik, and both sides look at its coast.	4	Its coast is worth more to others than its army can hold
+SE	1936-01-01	A kingdom with a parliament, with the best ore of Europe and the guns of Bofors. It has just begun to arm again.	2	Ore, works and time
+SE	1939-09-01	A neutral kingdom whose ore feeds Germany's furnaces and whose guns everybody orders.	3	To stay out is an art while both sides need its ore
+FI	1936-01-01	A republic with a parliament and a long border with the Soviet Union.	3	Few people, few guns, and good soldiers
+FI	1939-09-01	A republic with a parliament. Moscow and Berlin have shared out its neighbourhood in secret, and it does not know.	5	One against forty-five
+EE	1936-01-01	A republic under a state of emergency: President Päts rules without parties since 1934.	5	A million people between two great powers
+EE	1939-09-01	A neutral republic of a million people that the pact of August has given to Moscow. Nobody has told it.	5	It can hardly be defended alone
+LV	1936-01-01	A republic whose Prime Minister Ulmanis closed the parliament in 1934 and rules alone.	5	Two million people between two great powers
+LV	1939-09-01	A neutral republic, ruled by one man, that the pact of August has given to Moscow. Nobody has told it.	5	It can hardly be defended alone
+LT	1936-01-01	A republic ruled by President Smetona. It wants Vilnius back from Poland and holds Memel against Berlin's wish.	5	Three neighbours, and a quarrel with each
+LT	1939-09-01	A neutral republic that lost Memel to Germany in March. Its old capital Vilnius lies in Poland, which is under attack.	5	A small army, and tempting offers
+RO	1936-01-01	A kingdom with a parliament, with the oil of Ploiești and land that three neighbours want back.	4	Oil, and three neighbours with claims
+RO	1939-09-01	A kingdom that King Carol rules alone. It sells oil to both sides and has a treaty with Poland against Moscow only.	4	Its oil is wanted by all, and its borders by three
+HU	1936-01-01	A kingdom without a king, ruled by a regent. It may not have the weapons it has, and wants back what it lost in 1920.	3	The treaty forbids it an army; its neighbours are allied against it
+HU	1939-09-01	A kingdom ruled by a regent. It got land back with Hitler's help and has refused his army the way to Poland.	3	It owes Berlin much, and can wait
+YU	1936-01-01	A kingdom ruled by a regent for a boy. Serbs and Croats quarrel over the state, and Italy wants its coast.	3	Many soldiers, old weapons, and a state divided
+YU	1939-09-01	A neutral kingdom that has just given the Croats a government of their own. Italy stands in Albania, Germany on the Drava.	4	Surrounded, and sold weapons by those it fears
+BG	1936-01-01	A kingdom where the King rules without parties. The treaty of 1919 allows it twenty thousand soldiers.	3	A small army, and claims on three neighbours
+BG	1939-09-01	A neutral kingdom ruled by its King, armed by Germany, with claims on three neighbours.	3	Courted, and in no hurry
+GR	1936-01-01	A kingdom just restored, between elections and the next coup. Italy holds the Dodecanese.	3	Little money and a good navy for its size
+GR	1939-09-01	A dictatorship under General Metaxas, with a promise from London. Italy has stood on its border since April.	4	Mountains, brave men and hardly a tank
+TR	1936-01-01	A republic of one party under Atatürk. Its treaty forbids it guns at the Straits, and it wants that changed.	2	A large army with old weapons, and few enemies
+TR	1939-09-01	A republic of one party that holds the Straits. London, Paris, Berlin and Moscow all want its word.	3	Courted by all; its army is large and poorly armed
+CH	1936-01-01	A federal republic, neutral for more than a century, where every man keeps his rifle at home.	2	Mountains, money, and old guns
+CH	1939-09-01	A neutral federal republic that has called up 400,000 men. All its neighbours but one are great powers.	3	Surrounded; coal and bread come through others' lands
+PT	1936-01-01	A dictatorship under Salazar with an empire in Africa, next to a Spain about to burn.	2	Far from every front but one
+PT	1939-09-01	A dictatorship under Salazar, neutral, and Britain's ally since 1373.	2	Far from the war, with an army of the last one
+IE	1936-01-01	A parliamentary state that is loosening its last ties to London. Britain still holds three of its harbours.	2	Hardly an army, and hardly a foe
+IE	1939-09-01	A neutral republic in all but name. It has its harbours back, and Britain would like to use them.	3	No tanks, no fleet, and a great neighbour at war
+AL	1936-01-01	A small kingdom under King Zog that lives on Italian loans.	5	Italy pays for its army and wants the country
+SK	1939-09-01	A dictatorship of one party under Tiso, a state since March by Hitler's will. Its army marches into Poland today beside the Wehrmacht.	4	It does what Berlin wants, and has much to lose

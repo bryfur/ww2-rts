@@ -4,7 +4,7 @@
 #include <fstream>
 #include <sstream>
 
-static_assert(map::Stook == 46 && map::Hayrack == 48);           // shaders/models.glsl knows them by number
+static_assert(map::Stook == 46 && map::Hayrack == 48 && map::Monument == 38);           // shaders/models.glsl knows them by number
 namespace render {
 namespace {
 constexpr int kMany = 9;                                        // plants in a square of 60 m that make a wood
@@ -71,7 +71,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
 int Planting::modelOf(const map::Thing& t, int many, float& fit) const {
     fit = 1;
     if (t.kind == map::Fixture) return t.region < fixtures_.size() ? fixtures_[t.region] : -1;
-    if (t.kind == map::Monument) return t.variant < marks_.size() ? marks_[t.variant] : -1;
+    if (t.kind == map::Monument) return map::markOf(t) < marks_.size() ? marks_[map::markOf(t)] : -1;
     if (t.kind == map::Bunker && t.state & 1) if (const auto& of = ruins_[std::min<uint32_t>(t.region, 63)]; !of.empty()) { const uint32_t m = pick(of, uint32_t(t.variant) << 16); fit = fit_[m]; return int(m); }
     const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many < 4 * kMany ? Small_ : many >= kMany ? Wood : Field];
     if (of.empty()) return -1;
@@ -106,7 +106,7 @@ void Planting::sort(map::Tile& tile, Planted& out) const {
         sorted[i] = tile.things[k.from];
         if (!(k.group & kOld)) { ++tile.count[k.group]; continue; }
         const uint32_t model = k.group & ~kOld;
-        if (out.groups.empty() || out.groups.back().model != model) out.groups.push_back({model, uint32_t(i), fit_[model], {}});
+        if (out.groups.empty() || out.groups.back().model != model) out.groups.push_back({model, uint32_t(i), fit_[model], {}, sorted[i].kind});
         ++out.groups.back().at[k.square + 1];
     }
     for (auto& g : out.groups) for (int q = 0; q < Planted::kSquares; ++q) g.at[q + 1] = uint16_t(g.at[q + 1] + g.at[q]);

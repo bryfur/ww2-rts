@@ -73,12 +73,13 @@ void Bridges::prepare(double x, double y, double dist) {
     // The works change with the day and with bombs, in the thread that draws: the builder gets those near as they are now.
     std::vector<map::Work> works;
     for (auto& w : world_->works) if (std::hypot(w.x - x, w.y - y) <= reach * 1.2) works.push_back(w);
-    busy_ = std::async(std::launch::async, [world = world_, works = std::move(works), x, y, reach] {
+    busy_ = std::async(std::launch::async, [world = world_, made = made, works = std::move(works), x, y, reach] {
         Built b;
         b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges(), b.plots = world->plotChanges();
         auto all = world->bridges(x - reach, y - reach, x + reach, y + reach, reach > 7000 ? 25 : reach > 4000 ? 10 : 0);
         std::sort(all.begin(), all.end(), [&](auto& p, auto& q) { return std::hypot(p.x - x, p.y - y) - p.length * 20 < std::hypot(q.x - x, q.y - y) - q.length * 20; });
         for (auto& r : all) {
+            if (r.known && r.known->whole() && r.state == map::BridgeState::Whole && made && made(r.known->model)) { b.marks.push_back({r.x, r.y, r.deck, r.turn, r.known, r.id}); continue; }
             if (b.vertices.size() > 900000) break;
             const auto first = uint32_t(b.vertices.size());
             makeBridge(r, b.vertices);
@@ -121,7 +122,7 @@ void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, f
         if (d > farthest + t.size || d > 400 + t.size * 160) continue;          // small ones are gone sooner
         if (t.field && d < fields) continue;
         if (t.id && std::any_of(falling.begin(), falling.end(), [&](const Fall& f) { return f.id == t.id; })) continue;
-        const struct { float x, y, size, fade; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1};
+        const struct { float x, y, size, fade, reach; } push{float(t.x - eyeX), float(t.y - eyeY), 0, 1, 1e9f};
         gpu_->constants(push);
         gpu_->draw(t.count, 1, t.first, i);
     }
@@ -136,7 +137,7 @@ void Bridges::draw(const Pipeline& p, Textures land, double eyeX, double eyeY, f
         std::memcpy(v.map, shape.data(), shape.size() * sizeof(ShapeVertex));
         *t.map = {0, 0, b.deck, 128, 0, uint8_t(b.id * 2654435761u >> 24), kBridgeKind};
         gpu_->use(p, {&t.buffer, &v.buffer}, {land});
-        const struct { float x, y, size, fade; } push{float(b.x - eyeX), float(b.y - eyeY), 0, 1};
+        const struct { float x, y, size, fade, reach; } push{float(b.x - eyeX), float(b.y - eyeY), 0, 1, 1e9f};
         gpu_->constants(push);
         gpu_->draw(uint32_t(shape.size()), 1, v.first, t.first);
     }

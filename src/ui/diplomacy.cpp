@@ -250,7 +250,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : told || page.tie.why.empty() ? std::vector<std::string>{} : p.lines(page.tie.why + ".", 13, e - x);
     std::vector<Figure> army;
     if (!one && page.divisions > 0) {
-        army.push_back({std::to_string(page.divisions), own || page.found < 0 ? "divisions and brigades" : "divisions, we reckon"});
+        army.push_back({page.smaller ? say("%d + %d", page.divisions, page.smaller) : std::to_string(page.divisions), page.smaller ? "divisions, others" : own || page.found < 0 ? "divisions" : "divisions, we reckon"});
         if (page.found >= 0) army.push_back({page.found ? std::to_string(page.found) : "None", "of them found"});
         else if (page.men >= 1000) army.push_back({thousands(page.men / 1000 * 1000), "men"});
         if (ready) army.push_back({"Yes", "mobilised"});

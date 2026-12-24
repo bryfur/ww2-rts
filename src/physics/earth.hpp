@@ -2,6 +2,7 @@
 // quarter of a metre, one metre and four metres from value to value. Made here on the processor, so that whoever stands on the ground stands on
 // what is drawn; the graphics card gets copies (src/render/terrain.cpp). It knows no battle: what lies where is given to it, by owner.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <unordered_map>
 #include <utility>
@@ -39,6 +40,7 @@ public:
     bool dug(double x, double y, float reach) const;            // is there a hole deeper than a hand within so many metres? Anywhere
     // Metres from the middle of a sheet that are in order.
     float good(int level) const { return good_[level]; }
+    bool empty(int level) const { return std::all_of(blank_[level].begin(), blank_[level].end(), [](uint8_t b) { return b; }); }       // nothing is dug anywhere in that sheet
     double middle(int level, int axis) const { return double(at_[level][axis]) * double(kCell[level]) - kShift; }
 
     // For the graphics card: heights in 1/4096 m from 32768, and bare, soot, spare, spare; rows from the south, going round.
@@ -49,9 +51,9 @@ public:
     // Which squares of kQuad metres in a tile of 64 x 64 of them have holes; null: none. By tile, counted from the south-west corner of the map.
     const std::vector<uint16_t>* quads(uint32_t tx, uint32_t ty) const { const auto it = quads_.find(uint64_t(ty) << 32 | tx); return it == quads_.end() ? nullptr : &it->second; }
     uint32_t changes() const { return changes_; }               // counts what quads() would answer differently
+    static constexpr double kShift = 20971520;                  // the sheets are counted from here, as `frame.eye` in the shaders: west and south of everything the camera can look at, America too, so that no place counts below 0
 
 private:
-    static constexpr double kShift = 4194304;                   // the sheets are counted from here, as `frame.eye` in the shaders
     static constexpr double kIndex = 32;
     struct Owner { std::vector<Dig> digs; double x0, y0, x1, y1; };
     void mark(const Dig& d, int by);                            // quads_

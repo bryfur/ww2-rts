@@ -28,7 +28,7 @@ std::vector<Game::Saved> Game::saved() const {
     for (auto& f : fs::directory_iterator(folder(), e)) {
         savefile::Header h;
         std::string error;
-        if (f.path().extension() == ".war" && savefile::peek(f.path().string(), h, error)) out.push_back({f.path().string(), h.line, h.minutes, h.written});
+        if (f.path().extension() == ".war" && savefile::peek(f.path().string(), h, error)) out.push_back({f.path().generic_string(), h.line, h.minutes, h.written});
     }
     std::sort(out.begin(), out.end(), [](const Saved& a, const Saved& b) { return a.written != b.written ? a.written > b.written : a.path > b.path; });
     return out;

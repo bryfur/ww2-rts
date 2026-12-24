@@ -13,7 +13,7 @@
 namespace navy {
 namespace {
 using Row = std::vector<std::string>;
-Point at(double lon, double lat) { double x, y; map::project(lon, lat, x, y); return {int32_t(std::lround(x)), int32_t(std::lround(y))}; }
+Point at(double lon, double lat) { double x, y; map::project(0, lon, lat, x, y); return {int32_t(std::lround(x)), int32_t(std::lround(y))}; }
 std::vector<Point> all(const std::string& s) { std::vector<Point> out; for (auto [x, y] : places(s)) out.push_back(at(x, y)); return out; }
 Guns guns(const std::string& s) {                               // "9x283/40900"
     int n = 0, mm = 0, range = 0;

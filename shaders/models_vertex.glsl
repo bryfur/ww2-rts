@@ -44,7 +44,8 @@ Instance instanceOf(Thing t, Shape m) {
     vec3 at = vec3(origin + vec2(t.xy & 0xffffu, t.xy >> 16) / 65535.0 * size, t.z * frame.exag - frame.camZ);
     i.at = V3(at.x, at.y, at.z);
     i.yaw = float((t.look >> 8) & 0xffu) * (6.28318 / 256.0), i.up = 0u, i.pose = 0u, i.aim = 0u, i.state = 0u, i.model = model, i.pose2 = 0u, i.lost = 0u;
-    float grow = clamp((frame.reach13 - length(at)) / (frame.reach13 * 0.18), 0.0, 1.0) * fade, k = float((t.look >> 16) & 0xffu) / 255.0;      // they grow in at the far edge
+    float most = m.kind == TREE ? frame.reach13 : reach, grow = clamp((most - length(at)) / (most * 0.18), 0.0, 1.0) * fade, k = float((t.look >> 16) & 0xffu) / 255.0;      // they grow in at the far edge
+    if (t.look >> 24 == MONUMENT) i.yaw += k * (6.28318 / 256.0) * (255.0 / 256.0), k = 0.0, grow = 1.0;       // seen beyond the houses too, from src/render/marks.cpp: it neither grows nor steps
     i.scale = float(t.look & 0xffu) / 128.0 * fit * grow, i.roll = frame.time * 0.6;
     if (t.look >> 24 >= STOOK && t.look >> 24 < STOOK + 3u) { float now = frame.season * 16.0; if (now < float(t.more & 0xffu) || now >= float(t.more >> 24)) i.scale = 0.0; }        // set up and carted off again
     i.tint = i.paint = 0x00808080u;

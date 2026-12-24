@@ -1,0 +1,162 @@
+# What the countries of lands_economy.tsv bought and sold, for src/nation/lands.cpp: thousand tonnes a year, below nothing what they sold; ore as the iron in it, scrap with it. good: as in src/nation, or oil for all oil goods together, which the rule divides (petrol 36, diesel oil 22, fuel oil 40, aviation spirit 2 in a hundred).
+# who: from whom or to whom, the greatest first, names of the map or of data/world/countries.tsv; whoever of them is an enemy, has fallen or trades no more with that country brings nothing (Campaign::reach). by: ship where it goes by sea.
+# price: Reichsmark a tonne, about 1938. free: thousandths that must be paid in money that is taken everywhere.
+# Coal, coke and ore of 1936 and 1938 and the oil bought: SSMI. How much of it came from whom, steel, grain and prices: ours, from memory. What is not here and is needed (copper, rubber, a little of everything) the rule buys from abroad.
+id	route	good	name	who	by	y36	y39	price	free	source
+PL	coal_out	coal	Silesian coal	Sweden;Norway;Italy;Denmark;France	ship	-8600	-11900	15	700	SSMI
+PL	ore_se	ore	Swedish ore	Sweden;Soviet Union	ship	190	320	32	600	SSMI
+PL	scrap	ore	Scrap from overseas	United States;Belgium	ship	330	500	48	900	memory
+PL	steel_out	steel	Iron and steel	Soviet Union;Netherlands;Sweden	ship	-200	-230	135	600	memory
+PL	oil_out	oil	Oil of Galicia	Germany;Czechoslovakia;Austria		-180	-115	60	400	memory
+PL	grain_out	grain	Rye, barley and wheat	Germany;Belgium;United Kingdom;Denmark	ship	-900	-600	90	500	memory
+PL	copper_in	copper	Copper	Belgium;United States	ship	17	24	460	800	memory
+PL	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	5	8	850	900	memory
+RO	oil_out	oil	Oil of Ploiești	Germany;Italy;United Kingdom;France;Greece	ship	-6600	-4180	42	450	LN40
+RO	grain_out	grain	Wheat and maize	Germany;United Kingdom;Greece;Belgium	ship	-1100	-2000	85	450	memory
+RO	coal_in	coal	Coke and coal	Germany;Poland;United Kingdom		62	90	28	300	SSMI
+RO	ore_in	ore	Iron ore	Sweden;Turkey	ship	45	55	34	600	SSMI
+RO	steel_in	steel	Steel	Germany;Czechoslovakia;Belgium		160	95	160	250	memory
+RO	copper_in	copper	Copper	Yugoslavia;Germany		5	7	470	400	memory
+RO	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	1.2	1.8	850	900	memory
+TR	coal_out	coal	Coal of Zonguldak	Greece;Italy;France	ship	-540	-342	17	600	SSMI
+TR	grain_out	grain	Wheat and barley	Italy;Greece;Germany	ship	-150	-220	85	400	memory
+TR	steel_in	steel	Iron and steel	Germany;United Kingdom;Belgium	ship	90	140	165	250	memory
+TR	oil_in	oil	Oil	Romania;Soviet Union;Iran;United States	ship	106	163	62	700	SSMI
+TR	copper_out	copper	Copper of Ergani	Germany	ship	0	-4	450	0	LN40
+TR	rubber_in	rubber	Rubber	United Kingdom;Germany	ship	0.6	0.9	850	700	memory
+SE	coal_uk	coal	British coal	United Kingdom	ship	3400	3300	19	1000	SSMI
+SE	coal_pl	coal	Polish coal	Poland	ship	2600	2500	17	500	SSMI
+SE	coal_de	coal	German coal and coke	Germany;Netherlands	ship	1790	2200	24	0	SSMI
+SE	ore_de	ore	Ore for the Ruhr	Germany	ship	-5400	-6200	30	0	SSMI
+SE	ore_uk	ore	Ore for Britain and Belgium	United Kingdom;Belgium	ship	-1430	-1540	30	1000	SSMI
+SE	steel_in	steel	Plain steel	Germany;Belgium;United Kingdom	ship	260	330	150	400	memory
+SE	oil_in	oil	Oil	United States;Mexico;Romania;Soviet Union	ship	900	1290	58	900	SSMI
+SE	grain_in	grain	Maize	Argentina	ship	120	80	85	900	memory
+SE	copper_in	copper	Copper	United States;Belgium	ship	32	42	460	900	memory
+SE	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	5	8.5	850	1000	memory
+NO	coal_uk	coal	British coal	United Kingdom	ship	1900	1500	19	1000	SSMI
+NO	coal_pl	coal	Polish and German coal	Poland;Germany	ship	790	1110	18	400	SSMI
+NO	ore_out	ore	Ore of Sydvaranger	Germany;United Kingdom	ship	-490	-960	30	500	SSMI
+NO	steel_in	steel	Steel and plate	United Kingdom;Germany;Belgium	ship	180	240	155	600	memory
+NO	oil_in	oil	Oil	United States;Mexico;Romania	ship	450	560	56	1000	SSMI
+NO	grain_in	grain	Rye, wheat and maize	Canada;Argentina;Poland	ship	480	520	90	900	memory
+NO	alu_out	aluminium	Aluminium	United Kingdom;Germany;United States	ship	-14	-28	1100	700	LN40
+NO	copper_out	copper	Copper	Germany;Sweden	ship	-5	-6	450	400	LN40
+NO	rubber_in	rubber	Rubber	United Kingdom	ship	1.5	2	850	1000	memory
+DK	coal_uk	coal	British coal	United Kingdom	ship	3200	3000	19	1000	SSMI
+DK	coal_de	coal	German and Polish coal and coke	Germany;Poland	ship	2150	2340	22	200	SSMI
+DK	steel_in	steel	Steel	Germany;Belgium;United Kingdom	ship	300	320	150	500	memory
+DK	oil_in	oil	Oil	United States;Romania;Soviet Union	ship	600	820	58	900	SSMI
+DK	grain_in	grain	Maize and fodder	Argentina;United States;Poland	ship	700	500	85	900	memory
+DK	copper_in	copper	Copper	Belgium;United States	ship	9	12	460	800	memory
+DK	rubber_in	rubber	Rubber	United Kingdom	ship	1.8	2.4	850	1000	memory
+FI	coal_uk	coal	British coal	United Kingdom	ship	1300	1180	19	1000	SSMI
+FI	coal_pl	coal	Polish coal	Poland;Germany	ship	425	600	17	400	SSMI
+FI	steel_in	steel	Steel	Germany;Belgium;United Kingdom	ship	140	190	155	500	memory
+FI	copper_out	copper	Copper of Outokumpu	Germany;United Kingdom;Sweden	ship	0	-8	450	500	LN40
+FI	oil_in	oil	Oil	Soviet Union;Romania;United States	ship	180	260	60	700	SSMI
+FI	grain_in	grain	Rye and wheat	Poland;Canada;Soviet Union	ship	160	80	92	800	memory
+FI	rubber_in	rubber	Rubber	United Kingdom	ship	0.9	1.6	850	1000	memory
+EE	coal_in	coal	British coal	United Kingdom	ship	65	66	20	1000	SSMI
+EE	oil_out	oil	Shale oil	Germany;Latvia	ship	0	-80	60	200	LN40
+EE	steel_in	steel	Steel	Germany;Belgium	ship	20	34	160	400	memory
+EE	copper_in	copper	Copper	Germany	ship	0.5	0.8	470	300	memory
+EE	rubber_in	rubber	Rubber	United Kingdom	ship	0.2	0.3	850	1000	memory
+LV	coal_in	coal	Coal	United Kingdom;Poland;Germany	ship	706	674	19	700	SSMI
+LV	steel_in	steel	Steel	Germany;Belgium	ship	28	44	160	400	memory
+LV	oil_in	oil	Oil	Romania;Soviet Union;Estonia	ship	38	65	62	600	SSMI
+LV	grain_out	grain	Rye	Germany;Belgium	ship	0	-90	85	300	memory
+LV	copper_in	copper	Copper	Germany	ship	0.7	1.2	470	300	memory
+LV	rubber_in	rubber	Rubber	United Kingdom	ship	0.4	0.6	850	1000	memory
+LT	coal_in	coal	Coal	United Kingdom;Germany	ship	267	303	20	700	SSMI
+LT	steel_in	steel	Steel	Germany;Belgium;Soviet Union		16	26	160	300	memory
+LT	oil_in	oil	Oil	Romania;Soviet Union		39	52	62	500	SSMI
+LT	grain_out	grain	Rye and wheat	Germany;United Kingdom	ship	-130	-150	85	400	memory
+LT	copper_in	copper	Copper	Germany		0.3	0.6	470	300	memory
+LT	rubber_in	rubber	Rubber	United Kingdom	ship	0.1	0.2	850	1000	memory
+NL	coal_in	coal	German and British coal	Germany;United Kingdom		5700	6200	17	300	SSMI
+NL	coal_out	coal	Coal and coke of Limburg	Belgium;France		-6160	-6760	18	600	SSMI
+NL	steel_in	steel	Steel and plate	Germany;Belgium;United Kingdom		700	820	145	500	memory
+NL	oil_in	oil	Oil	United States;Venezuela;Netherlands Indies	ship	800	980	55	700	SSMI
+NL	grain_in	grain	Wheat and maize	Argentina;United States;Romania	ship	2200	1900	85	900	memory
+NL	copper_in	copper	Copper	Belgium;United States	ship	19	24	460	800	memory
+NL	rubber_in	rubber	Rubber	Netherlands Indies	ship	4	6.5	820	0	memory
+BE	coal_in	coal	Coal for coking	Germany;Netherlands;Poland;United Kingdom		4100	4700	18	400	SSMI
+BE	coal_out	coal	Coal and briquettes	France;Netherlands;Switzerland		-6370	-6390	18	700	SSMI
+BE	ore_in	ore	Minette and Swedish ore	France;Luxembourg;Sweden		3000	2950	26	500	SSMI
+BE	steel_out	steel	Iron and steel	United Kingdom;Netherlands;Argentina;Germany	ship	-1550	-1450	140	700	memory
+BE	copper_out	copper	Copper	France;Germany;United Kingdom	ship	-58	-54	450	700	memory
+BE	oil_in	oil	Oil	United States;Romania;Iran	ship	700	690	56	900	SSMI
+BE	grain_in	grain	Wheat and maize	Argentina;Canada;Romania	ship	1850	1750	86	900	memory
+BE	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	9	11	850	900	memory
+CH	coal_in	coal	Coal of the Ruhr and the Saar	Germany;France;United Kingdom		3210	3370	26	300	SSMI
+CH	steel_in	steel	Steel	Germany;France;Belgium		340	420	155	400	memory
+CH	oil_in	oil	Oil	Romania;United States;Iran		400	430	64	700	SSMI
+CH	grain_in	grain	Wheat and fodder	Canada;Argentina;Romania;Hungary		800	850	95	800	memory
+CH	alu_out	aluminium	Aluminium	Germany;United Kingdom;France		-7	-18	1100	500	LN40
+CH	copper_in	copper	Copper	United States;Belgium	ship	15	20	460	900	memory
+CH	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	2	3	850	900	memory
+CZ	coal_out	coal	Coal and lignite	Austria;Germany		-2930	-2930	15	500	SSMI
+CZ	coal_in	coal	Coal of the Ruhr and Poland	Germany;Poland		1470	1560	18	300	SSMI
+CZ	ore_in	ore	Swedish and Austrian ore	Sweden;Austria;Germany		340	600	34	500	SSMI
+CZ	scrap	ore	Scrap	Germany;United States		150	250	48	700	memory
+CZ	steel_out	steel	Iron and steel	Germany;Netherlands;Romania		-260	-380	140	600	memory
+CZ	oil_in	oil	Oil	Romania;Soviet Union;United States		390	350	60	500	SSMI
+CZ	grain_in	grain	Maize	Romania;Yugoslavia		80	60	88	300	memory
+CZ	copper_in	copper	Copper	Yugoslavia;United States		24	30	460	600	memory
+CZ	rubber_in	rubber	Rubber	United Kingdom;Netherlands	ship	9	11	850	900	memory
+AT	coal_in	coal	Coal	Czechoslovakia;Poland;Germany		2900	3300	19	300	SSMI
+AT	ore_out	ore	Ore of the Erzberg	Czechoslovakia;Germany		-60	-120	32	400	SSMI
+AT	steel_out	steel	Steel	Hungary;Italy;Germany		-70	-100	180	500	memory
+AT	oil_in	oil	Oil	Romania;United States		330	290	60	400	SSMI
+AT	grain_in	grain	Wheat and maize	Hungary;Yugoslavia;Romania		620	600	92	200	memory
+AT	copper_in	copper	Copper	Yugoslavia;United States		10	13	460	500	memory
+AT	rubber_in	rubber	Rubber	United Kingdom	ship	2.5	3	850	900	memory
+HU	coal_in	coal	Coke and coal	Poland;Czechoslovakia;Germany		397	424	24	300	SSMI
+HU	ore_in	ore	Iron ore	Austria;Czechoslovakia;Sweden		195	230	34	300	SSMI
+HU	scrap	ore	Scrap	Germany;Austria		90	130	48	400	memory
+HU	steel_out	steel	Steel and rails	Romania;Yugoslavia;Bulgaria		-30	-40	150	400	memory
+HU	oil_in	oil	Oil	Romania		230	205	60	200	SSMI
+HU	grain_out	grain	Wheat	Germany;Italy;Austria;Switzerland		-650	-800	95	300	memory
+HU	copper_in	copper	Copper	Yugoslavia;Germany		7	11	460	400	memory
+HU	rubber_in	rubber	Rubber	United Kingdom	ship	1.5	2.6	850	900	memory
+YU	coal_in	coal	Coke and coal	Germany;United Kingdom;Poland	ship	300	495	26	400	SSMI
+YU	ore_out	ore	Ore of Ljubija	Czechoslovakia;Hungary;Italy		-60	-120	32	400	SSMI
+YU	steel_in	steel	Steel	Germany;Czechoslovakia;Austria		115	85	160	200	memory
+YU	oil_in	oil	Oil	Romania		135	150	60	200	SSMI
+YU	copper_out	copper	Copper of Bor	Germany;France;Czechoslovakia		-34	-34	450	600	LN40
+YU	grain_out	grain	Maize and wheat	Germany;Austria;Czechoslovakia		-500	-700	82	250	memory
+YU	rubber_in	rubber	Rubber	United Kingdom	ship	0.9	1.5	850	900	memory
+BG	steel_in	steel	Iron and steel	Germany;Belgium;Austria		32	60	165	100	memory
+BG	oil_in	oil	Oil	Romania;Soviet Union		75	92	60	200	SSMI
+BG	grain_out	grain	Wheat and barley	Germany;Belgium;Italy		-120	-260	85	200	memory
+BG	copper_in	copper	Copper	Germany;Yugoslavia		1	2	470	100	memory
+BG	rubber_in	rubber	Rubber	Germany;United Kingdom		0.3	0.6	850	500	memory
+GR	coal_in	coal	Coal	United Kingdom;Turkey;Germany	ship	925	966	20	600	SSMI
+GR	ore_out	ore	Iron ore	Germany;United Kingdom;Netherlands	ship	-73	-150	30	400	SSMI
+GR	steel_in	steel	Steel	Germany;Belgium;United Kingdom	ship	55	70	165	300	memory
+GR	oil_in	oil	Oil	Romania;United States;Iran	ship	270	340	56	800	SSMI
+GR	grain_in	grain	Wheat	Canada;Argentina;Soviet Union;Yugoslavia	ship	560	520	90	800	memory
+GR	copper_in	copper	Copper	Yugoslavia;Belgium	ship	2.5	4	460	400	memory
+GR	rubber_in	rubber	Rubber	United Kingdom	ship	0.7	1	850	1000	memory
+PT	coal_in	coal	Coal	United Kingdom;Germany	ship	1085	1130	20	1000	SSMI
+PT	steel_in	steel	Steel	Germany;Belgium;United Kingdom	ship	75	95	165	600	memory
+PT	oil_in	oil	Oil	United States;Venezuela;Iran	ship	165	190	60	1000	SSMI
+PT	grain_in	grain	Maize and wheat	Angola;Argentina	ship	60	90	85	400	memory
+PT	copper_in	copper	Copper	Belgium;United Kingdom	ship	3	4	460	900	memory
+PT	rubber_in	rubber	Rubber	United Kingdom	ship	0.6	0.8	850	1000	memory
+IE	coal_in	coal	British coal	United Kingdom	ship	2400	2500	21	0	memory
+IE	steel_in	steel	Steel	United Kingdom;Belgium	ship	60	85	165	300	memory
+IE	oil_in	oil	Oil	United Kingdom;United States	ship	200	250	62	500	memory
+IE	grain_in	grain	Maize and wheat	Argentina;Canada;United States	ship	800	700	85	700	memory
+IE	copper_in	copper	Copper	United Kingdom	ship	1.5	2	460	300	memory
+IE	rubber_in	rubber	Rubber	United Kingdom	ship	1.2	1.6	850	300	memory
+AL	oil_out	oil	Oil of Devoll	Italy	ship	-36	-90	30	0	SSMI
+AL	grain_in	grain	Maize	Italy;Yugoslavia	ship	15	20	90	300	memory
+AL	steel_in	steel	Iron	Italy	ship	3	5	170	0	memory
+SK	coal_in	coal	Coal and coke	Germany;Poland		400	400	20	0	memory
+SK	ore_out	ore	Ore of Rudňany	Germany		-50	-50	32	0	memory
+SK	steel_in	steel	Steel	Germany		70	70	150	0	memory
+SK	oil_in	oil	Oil	Romania;Germany		45	45	60	200	memory
+SK	copper_in	copper	Copper	Germany		2	2	460	0	memory
+SK	rubber_in	rubber	Rubber	Germany		0.6	0.6	900	0	memory

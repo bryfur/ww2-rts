@@ -66,28 +66,23 @@ struct Desk {
         return t.empty() ? "Our embassies expect protests and nothing more." : t;
     }
     const Country* books() const { return c.books(c.player); }
-    // What we have, and what they could have, as our own staff counts it: in divisions of full strength, thirty days after an order.
+    // What we have, by the one count there is (tally.cpp); and what they could have, as our own staff reckons it: in the strength of full divisions, thirty days after an order.
     std::string army(const std::vector<int>& who) const {
         std::vector<std::string> l;
-        for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) { const int n = v.side[p].day30 * d.powers[size_t(me)].sees / 1000; l.push_back(the(p) + (n >= 20 ? " about " + std::to_string((n + 2) / 5 * 5) : " " + std::to_string(n))); }        // of others a staff knows it roughly
-        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " full ones in the field");
+        for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) if (const int n = c.reckons(c.player, c.cabinets.nation[size_t(p)]); n > 0) l.push_back(the(p) + (n >= 12 ? " about " : " ") + std::to_string(n));        // of others a staff knows it roughly
+        l.insert(l.begin(), "we could have the strength of " + std::to_string(v.side[me].day30 / 10) + " full divisions in the field");
         const std::string all = " Within thirty days " + listed(l) + ".";
-        if (!books()) {                                         // no economy is kept for this state: then what stands on the map
-            int n = 0;
-            int64_t men = 0;
-            for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) men += u.men, n += c.types[size_t(u.type)].kind != Type::Fortress;
-            return "We have " + std::to_string(n) + " divisions and brigades, " + thousands(men / 1000 * 1000) + " men in all." + all;
-        }
+        const Tally us = c.tally(c.player);
+        const int today = us.divisions - us.coming - us.asleep;
+        const std::string have = "We have " + us.words() + (us.percent() >= 96 ? ", nearly all at full strength" : ", with " + std::to_string(us.percent()) + " % of the men they should have"),
+            wait = today == us.divisions ? "" : (today ? " " + std::to_string(today) + " of the divisions can march today, the others wait for their reservists." : std::string(" None of the divisions can march before its reservists have come."));
+        if (!books()) return have + ", " + thousands(us.men / 1000 * 1000) + " men in all." + wait + all;       // no economy is kept for this state
         const nation::Economy& e = books()->economy;
-        const auto us = nation::might(e);
         const auto now = e.now();
-        int raising = 0;
-        for (auto& f : e.formations()) if (const auto& type = e.data->types[size_t(f.type)]; f.stage == nation::Formation::Forming && type.division && !type.wave) ++raising;
         int64_t shells = 0;
         for (int64_t k : now.shellStock) shells += k;
-        const int full = us.divisions ? us.fit * 100 / us.divisions : 100;
-        std::string t = "We have " + std::to_string(us.divisions) + " divisions" + (full >= 96 ? ", nearly all at full strength," : ", with the strength of about " + std::to_string(us.fit) + " full ones,") + " and " + thousands(shells / 1000000 * 1000) + " tonnes of shells"
-            + (raising ? "; " + std::to_string(raising) + (raising == 1 ? " more division is" : " more divisions are") + " being raised" : "") + "." + (now.led && now.led < 950 ? " We are short of officers: there are " + std::to_string(now.led / 10) + " for every hundred the army needs." : "");
+        std::string t = have + ", and " + thousands(shells / 1000000 * 1000) + " tonnes of shells"
+            + (us.raising ? "; " + std::to_string(us.raising) + (us.raising == 1 ? " more division is" : " more divisions are") + " being raised" : "") + "." + wait + (now.led && now.led < 950 ? " We are short of officers: there are " + std::to_string(now.led / 10) + " for every hundred the army needs." : "");
         return t + all;
     }
     // Men who have not been called yet, up to this wave: they come out of the works and from the farms.
@@ -175,7 +170,7 @@ struct Desk {
         case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
         case E::Urge: {
             const auto& a = d.acts[size_t(e.a)];
-            if (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
+            if (a.power != me || (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark)) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
             else t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
             break;
         }
@@ -217,6 +212,12 @@ struct Desk {
         case E::Raise: { const auto [place, name] = founds(e.key); t += " " + name + " is raised at " + place + "."; break; }
         case E::Landmark: { const auto [what, where] = landmark(e.key); t += " " + upper(what) + (what.ends_with('s') && !what.ends_with("works") ? " stand" : " stands") + " at " + where + "."; break; }
         case E::Study: t += " " + programme(e.key) + ": " + std::to_string(std::abs(e.value) / 10) + " % " + (e.value > 0 ? "less" : "more") + " work is left for our laboratories."; break;
+        case E::Afield:
+            t += e.key == "strikes" ? " Overseas we attack with " + std::to_string(e.value) + " % of what we could" + time(e) + "."
+               : e.key == "called" ? " We call up " + std::to_string(e.value) + " % of the men we would for the war overseas" + time(e) + "."
+               : e.key == "halt" ? " Our armies overseas stop where they stand and attack nowhere" + time(e) + "."
+               : " There is oil in store for " + std::to_string(std::abs(e.value)) + (e.value > 0 ? " days more." : " days less.");
+            break;
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
@@ -269,6 +270,10 @@ struct Desk {
             case E::Will: s.text = "Resolve " + points(e.value) + later; break;
             case E::Drill: s.text = "Divisions " + std::to_string(std::max(1, (std::abs(e.value) + 5) / 10)) + (e.value > 0 ? " % better" : " % worse"); break;
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
+            case E::Afield:
+                s.text = (e.key == "strikes" ? "Attacks overseas " + std::to_string(e.value) + " %" : e.key == "called" ? "Men for overseas " + std::to_string(e.value) + " %" : e.key == "halt" ? std::string("No attacks overseas") : "Oil " + std::string(e.value > 0 ? "+" : "-") + std::to_string(std::abs(e.value)) + " days") + later;
+                s.good = e.key == "oil" ? e.value > 0 : e.key != "halt" && e.value >= 100;
+                break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
             case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }
@@ -373,8 +378,9 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     auto waits = [&] {
         if (!full) return std::string();                        // the reckoning ahead takes some milliseconds
         if (!k.books()) return std::string("The others are arming too.");
-        if (then < 0) then = nation::might(nation::project(k.books()->economy, k.books()->economy.policy, kLater, nation::usual(k.books()->economy, k.books()->asked))).fit;
-        const int now = nation::might(k.books()->economy).fit;
+        // The books say how much better men, weapons and stores will be; how many full divisions that is, is counted as everywhere else.
+        const int now = k.v.side[k.me].day30 / 10;
+        if (then < 0) then = now * nation::might(nation::project(k.books()->economy, k.books()->economy.policy, kLater, nation::usual(k.books()->economy, k.books()->asked))).fit / std::max(1, nation::might(k.books()->economy).fit);
         return then > now ? "By then our army should have the strength of " + std::to_string(then) + " full divisions instead of " + std::to_string(now) + ", but the others are arming too." : std::string("Our army will be no stronger by then.");
     };
     const auto& r = k.d.acts[size_t(a.row)];

@@ -272,7 +272,7 @@ void World::shapeShores(int level, double X, double Y, Tile& t) const {
 }
 
 void World::openDepth(const std::string& path) {
-    const std::vector<uint8_t> b = readWhole(path);
+    const std::vector<uint8_t> b = chart ? readFar(path) : readWhole(path);
     if (b.size() < 16 || std::memcmp(b.data(), "WW2DEEP1", 8)) return;
     uint32_t side;
     std::memcpy(&side, b.data() + 8, 4);

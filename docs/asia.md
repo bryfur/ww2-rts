@@ -5,9 +5,9 @@ Step (d) of the plan of the world (24 December 2026). The land is coming (branch
 ## In six sentences
 
 1. **Two charts lie side by side on one table of map metres**: Europe keeps every number it has, Asia lies `kEast` further east; x says which chart one is on.
-2. **`Ground` holds the squares of both, one after the other**, Europe's first: a square's number stays, `step`, `apart`, `metres`, `cellAt` hide the seam from whoever asks them, and everything that counts `y * w + x` itself is turned to them first.
+2. **`Ground` holds the squares of both in one rectangle**, Europe's rows first and Asia's behind them, with 64 rows of nothing between: a square of Europe keeps its number, everything that counts `y * w + x` goes on being right, and `mapX`, `cellAt`, `metres`, `apart` know which sheet a square lies on (`Ground::sheets`).
 3. **No road for an army leads from chart to chart** but the Trans-Siberian railway and ships: so the two wars touch only through governments, men on a train, and the sea, and a chart where nobody fights sleeps.
-4. **A chart that sleeps costs nothing by the hour**: lists of fronts, of squares that changed hands and of troops by chart take the place of loops over all land; that is the real work.
+4. **A chart that sleeps costs nothing by the hour, because the war does not know its squares**: `Campaign::ground` is Europe's alone, the squares of both lie ready as `Campaign::atlas`, and `Campaign::wake()` goes over to them between two hours, once. Whose the land there is until then: the account (`farHolds`).
 5. **The account of the war becomes its first day**: pieces that lie on the chart give their holder to the squares, `FarHost` its men to the divisions of `units_*`; `farWar` goes on for whatever has no chart yet.
 6. **Every step leaves Europe's war the same to the bit** (`out/same`, `out/hashes`, a saved war of the last release goes on to the same file), and can be joined by itself.
 
@@ -41,16 +41,19 @@ First A and D, C as soon as `asia.map` stands, I and E at any time; then B; then
 ## The seams, exactly
 
 - **Table**: chart k lies at x + k * 32,768 km (a double has a tenth of a millimetre there, `Vec` in metres before the camera is subtracted as today). `map::chartOf(x)` is a division; everything inside a chart stays in its own metres, so that Europe's numbers do not change in their last digit.
-- **Squares**: number = first of the chart + y * w + x. Europe is first with the 977 x 784 it has. `x(c)`, `y(c)` go within the chart. `mapX(c)` gives metres on the table. `name(c)` (the number the dice are asked by) stays Europe's; Asia's begin behind them.
+- **Squares** (done): one rectangle 977 squares wide. Europe has the first 784 rows as before, 64 rows of nothing follow, Asia begins in row 848 with the 977 of its 1,024 columns that hold the most land (4,105 of 480,093 squares of land are lost, all at the rim of the chart). `x(c)`, `y(c)` go within the rectangle, `sheet(c)` says the chart, `mapX(c)` gives metres on the table. `name(c)` (the number the dice are asked by) stays Europe's; Asia's begin behind them.
+- **Whose land** (done): `asia.squares` holds the shares of the globe's areas in every square; `settle()` (beyond.cpp) makes owners of them for the day the war begins, with the pieces that somebody else holds. `landOf(realm)` is the one list from a realm to a nation's number.
 - **Neighbours**: `step` never leads across. Trains do: a way from Omsk to Irkutsk is a line between two stations at the rims (`links` in a small table: Trans-Siberian; days on the way; tons a day). In 1941 eighteen divisions came by it: 14 days, 30 trains a day.
-- **Distance**: `apart` in squares is for neighbours and fronts; across charts it returns `kFar`-like 30,000. Metres across go over the ball (`map::ball`).
+- **Distance**: `apart` in squares is for neighbours and fronts; across charts it returns 30,000 (`kAcross`). Metres across go over the ball (`map::ball`).
 - **Air**: zones by chart; no aircraft flies from one to the other but on a transfer that takes a day.
 - **Weather, soil, light**: by chart, the hour of the sun by longitude (today's clock is Berlin's: dawn in Hunan is at 23 h).
 - **Dates of land**: `asia.vec` has lines with days (the Burma railway from October 1943, the Yellow River's two beds): `World::linesOf` follows the calendar.
 
 ## What sleeps, and what wakes it
 
-A chart is awake while somebody's troops are in contact there, march, or are moved by the player; else once a day at six: rest, supply, new men, what a government sees. In numbers: an hour of the war in Poland takes some 45 ms on one thread; Asia asleep may add 1 ms, Asia at war (180 Chinese divisions, 41 Japanese, a front of 3,500 km of which a tenth is alive) as much as Poland.
+Asleep a chart is not in the war at all: no list by the square is longer for it, so an hour costs what it costs with Europe alone (measured side by side on fpga: 14.4 and 15.1 ms, 16.7 and 18.2 ms). `lay()` has its squares ready, `wake()` takes them in: owners and law of that day, stores of its towns, zones of the air; Europe's war goes on as if nothing had happened (`test_charts DAYS SEED DIR`: two wars side by side, one of them woken half way). Once awake it stays so. A saved war says by its length which of the two it was, and is read by either.
+
+Awake, with nobody there yet, an hour costs twice as much (36 ms for 17): loops over all land. What still has to come down is written in "Row B" below.
 
 ## Tables that were missing for the war in China
 

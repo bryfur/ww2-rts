@@ -152,11 +152,11 @@ int main(int argc, char** argv) {
         check(looked > 10 && !moved, "nothing changes, nobody changes his mind: worlds looked at, " + std::to_string(moved) + " minds changed", looked);
     }
     {   // Something to decide in every quarter, for each of the six and from either start: silent, with the books each country really has (data/countries/economies.tsv), and in every world until 1941 ends or his state is beaten.
-        const auto list = [&](const Data& x, const char* me, bool books, int start) {
+        const auto list = [&](const Data& x, const char* me, bool books, int start, std::shared_ptr<const Data> other = nullptr) {
             std::map<std::string, int> empty;                   // quarter, in how many of the worlds
             int quarters = 0, papers = 0;
             for (uint64_t s = 1; s <= 3; ++s) {
-                Rough w = world(start ? d39 : d, s, start, 100, x.power(me));
+                Rough w = world(other ? other : start ? d39 : d, s, start, 100, x.power(me));
                 std::set<int> had, all;
                 std::set<std::string> seen_;
                 while (w.view.day < calendar::dayOf(1942, 1, 1) && !w.view.side[x.power(me)].beaten) {
@@ -180,6 +180,14 @@ int main(int argc, char** argv) {
         int worst = 0;
         for (const char* me : {"DE", "FR", "GB", "SU", "IT", "ES"}) for (int start : {0, 1339}) if (start || std::string(me) != "ES") worst = std::max(worst, list(start ? *d39 : *d, me, me[0] == 'D' || me[0] == 'F' || (start && me[0] == 'G'), start));
         check(worst <= 35, "quarters in which nothing lies before him, the worst of the six, per cent", worst);
+        // And those beyond the chart whose folder has something to say, in a world that has them.
+        std::shared_ptr<const Data> far[2];
+        for (int k : {0, 1}) { auto x = std::make_shared<Data>(); x->world = true; if (!read(folder, k ? "1939-09-01" : "1936-01-01", *x, error)) return printf("FAIL  %s\n", error.c_str()), 1; far[k] = x; }
+        std::set<int> who;
+        for (auto& m : far[0]->matters) if (far[0]->far(m.power)) who.insert(m.power);
+        worst = 0;
+        for (int m : who) for (int k : {0, 1}) worst = std::max(worst, list(*far[k], far[0]->powers[size_t(m)].id.c_str(), true, k ? 1339 : 0, far[k]));
+        check(worst <= 35, "    and of those beyond the chart, " + std::to_string(who.size()), worst);
     }
     if (quick) return printf("%s\n", failures ? "FAILED" : "all right, the marks over many worlds not looked at"), failures != 0;
     {   // The leaning dies when the world has gone another way: an agreement kept and no new claim, and Britain does not bind itself to Poland.

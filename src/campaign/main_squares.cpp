@@ -1,6 +1,7 @@
-// squares [--data DIR] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), and
+// squares [--data DIR] [--chart asia] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), and
 // DIR/europe.sea, where ships can go (src/navy/water.cpp), so that
 // neither the game nor a browser has to go through all of them at the start. A step of the map's build, after europe.map, .net and .vec.
+// --chart asia: DIR/asia.squares instead, out of asia.map, .areas and .vec; there is no sea to go with it yet.
 // --check: only looks whether the file there says the same as the map; 1 if not, or if there is none.
 // --as DIR --blocks FILE: heights and water of DIR/europe.map have been put right in the blocks of 128 km that FILE lists ([[x, y], ...]), and in nothing else. Then this map is to
 // count as that one for whoever fights on it: with the squares and the sea of DIR beside it (hard links) it writes europe.same, which World::open reads. It says how many squares
@@ -37,7 +38,7 @@ int differing(const std::string& now, const std::string& before, const std::set<
         std::memcpy(&file->h, p, sizeof file->h), file->e.resize(file->h.count);
         if (!(p = file->f->read(file->h.index, file->h.count * sizeof(map::Entry), room))) return printf("%s is cut short\n", path->c_str()), -1;
         std::memcpy(file->e.data(), p, file->h.count * sizeof(map::Entry));
-        uint64_t s = 0, v;                                      // World::add()
+        uint64_t s = sums[which], v;                            // World::add(), going on from the file before
         for (size_t i = 0; i < file->e.size() * 4; ++i) std::memcpy(&v, p + i * 8, 8), s = (s ^ v) * 0x9e3779b97f4a7c15u, s ^= s >> 29;
         sums[which++] = s;
     }
@@ -45,7 +46,8 @@ int differing(const std::string& now, const std::string& before, const std::set<
     auto mine = [&](uint64_t key) {
         const int level = int(key >> 48), x = int(key & 0xffffff), y = int(key >> 24 & 0xffffff);
         if (level >= 6) return blocks.count({x >> (level - 6), y >> (level - 6)}) > 0;
-        return std::any_of(blocks.begin(), blocks.end(), [&](auto& q) { return q.first >> (6 - level) == x && q.second >> (6 - level) == y; });
+        // Above the blocks the tiles are means of those below, and wear a rim of samples of the tiles beside them: such a neighbour may differ too.
+        return std::any_of(blocks.begin(), blocks.end(), [&](auto& q) { return std::abs((q.first >> (6 - level)) - x) <= 1 && std::abs((q.second >> (6 - level)) - y) <= 1; });
     };
     std::atomic<int> many = 0, wrong = 0;
     auto other = [&](uint64_t key) { ++many; if (!mine(key) && wrong++ < 5) printf("tile %d %d %d differs and is in no block of the list\n", int(key >> 48), int(key & 0xffffff), int(key >> 24 & 0xffffff)); };
@@ -69,7 +71,7 @@ int differing(const std::string& now, const std::string& before, const std::set<
         }
     });
     for (auto& q : t) q.join();
-    printf("europe.map: %zu tiles, %d of them others, all in or over the %zu blocks: %s\n", a.e.size(), many.load(), blocks.size(), wrong ? "NO" : "yes");
+    printf("%s: %zu tiles, %d of them others, all in the %zu blocks, over them or, above them, beside: %s\n", now.substr(now.rfind('/') + 1).c_str(), a.e.size(), many.load(), blocks.size(), wrong ? "NO" : "yes");
     return wrong ? -1 : many.load();
 }
 bool alike(const std::string& a, const std::string& b) {
@@ -86,11 +88,11 @@ int count(const std::string& data, const std::string& as, const std::string& lis
     for (char& c : s) if (c == '[' || c == ']' || c == ',') c = ' ';
     std::istringstream in(s);
     for (int x, y; in >> x >> y;) blocks.insert({x, y});
-    uint64_t sums[2];
+    uint64_t sums[2] = {};
     if (blocks.empty()) return printf("no blocks in %s\n", list.c_str()), 1;
     const int n = differing(data + "/europe.map", as + "/europe.map", blocks, sums);
-    if (n < 0) return 1;
-    for (const char* name : {"europe.squares", "europe.sea", "south.map", "europe.net", "europe.vec", "europe.land", "europe.areas", "europe.depth", "europe.sky", "forts.tsv", "names-1936.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin", "world.globe"})
+    if (n < 0 || differing(data + "/south.map", as + "/south.map", blocks, sums) < 0) return 1;
+    for (const char* name : {"europe.squares", "europe.sea", "europe.net", "europe.vec", "europe.land", "europe.areas", "europe.depth", "europe.sky", "forts.tsv", "names-1936.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin", "world.globe"})
         if (!alike(data + "/" + name, as + "/" + name)) return printf("%s is not the same in both\n", name), 1;
     std::remove((data + "/europe.same").c_str());
     std::string error;
@@ -115,17 +117,21 @@ int count(const std::string& data, const std::string& as, const std::string& lis
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", error, as, blocks;
     bool look = false;
+    int chart = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--check") look = true;
         else if (a == "--data" && i + 1 < argc) data = argv[++i];
+        else if (a == "--chart" && i + 1 < argc) { const std::string name = argv[++i]; for (int k = 1; k < map::kCharts; ++k) if (name == map::charts[k].name) chart = k; if (!chart) return fprintf(stderr, "no further chart %s\n", name.c_str()), 2; }
         else if (a == "--as" && i + 1 < argc) as = argv[++i];
         else if (a == "--blocks" && i + 1 < argc) blocks = argv[++i];
-        else return fprintf(stderr, "squares [--data DIR] [--check | --as DIR --blocks FILE]\n"), 2;
+        else return fprintf(stderr, "squares [--data DIR] [--chart asia] [--check | --as DIR --blocks FILE]\n"), 2;
     }
     if (!as.empty()) return count(data, as, blocks);
     map::World world;
-    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    const std::string of = data + "/" + map::charts[chart].name;
+    if (chart) map::openCharts(chart + 1), world.chart = chart;
+    if (!world.open(of + ".map", of + ".vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     using Clock = std::chrono::steady_clock;
     if (world.lent) {                                           // they are the other map's and never written here: they may be the same files
         const auto t = Clock::now();
@@ -140,11 +146,12 @@ int main(int argc, char** argv) {
     double slow = 0, quick = 0;
     const auto g = timed(true, slow);
     if (!g) return fprintf(stderr, "%s\n", error.c_str()), 1;
-    if (!look && !campaign::writeSquares(world, *g)) return fprintf(stderr, "cannot write %s/europe.squares\n", data.c_str()), 1;
+    if (!look && !campaign::writeSquares(world, *g)) return fprintf(stderr, "cannot write %s.squares\n", of.c_str()), 1;
     const auto h = timed(false, quick);
     const bool same = g->land == h->land && g->wood == h->wood && g->river == h->river && g->great == h->great && g->home == h->home && g->rail == h->rail && g->landCells == h->landCells;
     const bool used = quick * 4 < slow;
     printf("%zu squares, %zu of land: %.0f ms from the tiles, %.0f ms %s; %s\n", g->size(), g->landCells.size(), slow, quick, used ? "from the file" : "WITHOUT A FILE OF THIS MAP", same ? "the same" : "DIFFERENT");
+    if (chart) return !(same && used);
     // The sea: made again from the tiles, and byte by byte the same file or not.
     navy::Water sea;
     const std::string path = data + "/europe.sea", now = std::string(std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "/tmp") + "/europe.sea." + std::to_string(Clock::now().time_since_epoch().count());

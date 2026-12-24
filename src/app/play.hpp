@@ -203,6 +203,28 @@ public:
                     if (g.now() && g.minutes() > began && dice(4) == 0) tap("home", SDL_KMOD_NONE, true), tap("home", SDL_KMOD_NONE, false), run(1);       // not for ever at one battle
                 }
                 printf("wandered: %.1f days\n", (g.minutes() - began) / 1440);
+            } else if (what == "note") {                        // note NAME REGEX: a word or number that stands on the screen now, the first group of it. note NAME ^ REGEX: what stands just above that; note NAME > REGEX: to the right of it; >>: the last thing in that line
+                run(1 / 60.0);
+                const std::string name = a.at(0), way = a.size() > 2 && (a[1] == "^" || a[1] == ">" || a[1] == ">>") ? a[1] : "";
+                a.erase(a.begin(), a.begin() + (way.empty() ? 1 : 2));
+                const std::regex r(rest());
+                std::smatch m;
+                const Game::Target* at_text = nullptr;
+                std::string got;
+                for (auto& t : g.said) if (!at_text && std::regex_search(t.name, m, r)) at_text = &t, got = m.size() > 1 ? m[1].str() : m[0].str();
+                if (at_text && !way.empty()) {
+                    float best = 1e9f;
+                    got.clear();
+                    for (auto& t : g.said) if (const float dx = t.x - at_text->x, dy = t.y - at_text->y; way == "^" ? std::abs(dx) < 4 && dy < -4 && dy > -44 : std::abs(dy) < 6 && dx > 4) if (const float d = way == ">>" ? -dx : std::abs(dx) + std::abs(dy); d < best) best = d, got = t.name;
+                }
+                std::erase(got, ',');
+                if (!got.empty() && std::isdigit(uint8_t(got[0]))) got.erase(std::min(got.size(), got.find_first_not_of("0123456789")));       // "73 + 32" and "89 %": the first number
+                notes_[name] = got, printf("%s %s: %s\n", got.empty() ? "MISSING" : "noted  ", name.c_str(), got.empty() ? rest().c_str() : got.c_str()), good_ &= !got.empty();
+            } else if (what == "agree") {                       // agree NAME NAME ...: what was noted under these names is the same
+                std::string all;
+                bool same = true;
+                for (auto& n : a) all += " " + n + "=" + notes_[n], same &= notes_[n] == notes_[a.at(0)] && !notes_[n].empty();
+                printf("%s%s\n", same ? "ok     " : "APART  ", all.c_str()), good_ &= same;
             } else if (what == "names") {                       // what can be clicked now
                 run(1 / 60.0);
                 for (auto& t : g.targets) puts(t.name.c_str());
@@ -566,6 +588,7 @@ private:
         said_ = all, printf("  = %d words that are new\n", words);
     }
     std::vector<std::string> said_;                             // the last time it was asked
+    std::map<std::string, std::string> notes_;                  // "note": what stood on which page
     double sat_ = 0;                                            // seconds at the table, clock running or not
     static bool called(const std::string& name, const std::string& n) { return n.ends_with('*') ? name.starts_with(n.substr(0, n.size() - 1)) : name == n; }       // "other:*": the first of them
     void move(float x, float y) {

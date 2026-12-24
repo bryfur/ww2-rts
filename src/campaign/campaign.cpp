@@ -47,6 +47,26 @@ void Campaign::begin() {
     sail(true);
 }
 
+void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
+    const size_t was = ground->size(), n = on->size(), towns = ground->cities.size();
+    ground = on;
+    for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
+    trains.resize(n), flow.resize(n), haul.resize(n);
+    if (parted.size() == was) parted.resize(n);
+    for (size_t c = was; c < n; ++c) owner[c] = law[c] = ground->home[c];
+    if (n > was) for (auto [c, him] : ground->held) owner[size_t(c)] = him;
+    stock.resize(ground->cities.size());
+    for (size_t i = towns; i < stock.size(); ++i) stock[i] = int16_t(std::min(2400, ground->cities[i].people * 24 / 60));       // as readStart() has it for a town of which nobody has said more
+    zonesHigh_ = ground->h / kZone + 1, zones_.resize(size_t(zonesWide_ * zonesHigh_));
+    edge_.clear(), roads_.clear(), forts_.clear(), skies_.reset(), ++version;                       // what is worked out by the square is worked out anew
+}
+
+void Campaign::wake() {
+    if (!atlas || awake()) return;
+    fitTo(atlas), raiseWorks(), weather(), rebuild();
+    if (reports) rims();
+}
+
 const std::string& adjectiveOf(const std::string& country) {
     static const std::map<std::string, std::string> all = {{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"},
         {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
@@ -199,6 +219,8 @@ void Campaign::step() {
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
+    if (hour % 24 == 23) moreBooks();
+    if (!orders.empty() && hour % 24 == 23) deliver();
     if (hour % 24 == 23) for (int n : at_war_) {
         const Nation& k = nations[size_t(n)];
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});

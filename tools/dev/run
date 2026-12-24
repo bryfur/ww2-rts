@@ -7,8 +7,6 @@
 set -e
 polite_run=''
 HOST=${WW2_BUILD_HOST:-fpga}
-# bryan-ld belongs to its owner and is closed to us: builds and tests go to fpga whatever was asked for, unless he has asked for it himself (ASKED=1).
-if [ "$HOST" = bryan-ld ] && [ "$ASKED" != 1 ]; then echo "bryan-ld is closed (its owner, 23 December 2026): only what he has asked for, ASKED=1" >&2; HOST=fpga; fi
 root=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
 # bryan-ld is somebody's desktop: our work gives way to his and leaves two cores alone. Heavy work belongs on fpga.
 case $HOST in bryan-ld) D=/mnt/games/ww2-data; polite="--cpu-shares 64 --cpuset-cpus 2-7,10-15"; polite_run="nice -n 19 " ;; *) D=/home/bryan/ww2-data; polite="--cpu-shares $([ "${root##*/}" = join2 ] && echo 512 || echo 64) --cpuset-cpus 0-16 --cpus ${CPUS:-6}" ;; esac

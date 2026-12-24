@@ -45,13 +45,18 @@ double Campaign::trust(const Report& r) const {
 const Estimate& Campaign::reckoned(uint8_t by, uint8_t of) const { static const Estimate none; return by < estimates.size() && of < estimates[by].size() ? estimates[by][of] : none; }
 
 // ---- The whole of a foreign army ---------------------------------------------------------------------------------------------
-std::vector<int64_t> Campaign::soon30() const {                 // men there thirty days after an order: fortress troops count half
+std::vector<int64_t> Campaign::soon(int days) const {           // men there so many days after an order, thirty at the most: fortress troops count half
     std::vector<int64_t> soon(kNations);
+    std::vector<int> size(waves.size()), at(waves.size());
+    if (days < 30) for (auto& u : units) if (!u.gone_() && u.ready >= kNever && u.wave >= 0) { int w = 0; for (size_t k = 0; k < waves.size(); ++k) if (waves[k].nation == u.nation && w++ == u.wave) ++size[k]; }
     for (auto& u : units) if (!u.gone_()) {
         const int64_t m = u.state == State::Mobilising || u.afoot ? std::max(u.men, u.start * 9 / 10) : u.men;
         // Who has not been called could still be there in thirty days, if his wave can.
-        bool can = u.ready <= hour + 30 * 24;
-        if (u.ready >= kNever && u.wave >= 0) { int w = 0; for (auto& q : waves) if (q.nation == u.nation && w++ == u.wave) can = q.last <= 60; }
+        bool can = u.ready <= hour + days * 24;
+        if (u.ready >= kNever && u.wave >= 0) {                 // the divisions of a wave come one after the other, from its first day to its last
+            int w = 0;
+            for (size_t k = 0; k < waves.size(); ++k) if (const Wave& q = waves[k]; q.nation == u.nation && w++ == u.wave) can = q.last <= 60 && (days >= 30 || (q.first + (q.last - q.first) * at[k]++ / std::max(1, size[k] - 1) + 1) / 2 <= days);
+        }
         if (can) soon[u.nation] += types[size_t(u.type)].kind == Type::Fortress ? m / 2 : m;
     }
     return soon;
@@ -102,7 +107,7 @@ std::vector<Estimate> Campaign::counted() const {
         if (field || u.ready <= hour + 150 * 24) later_[u.nation] += w;
     }
     for (size_t i = 0; i < later.size(); ++i) if (const Unit& u = later[i]; (i >= joined.size() || !joined[i]) && u.ready <= hour + 150 * 24 && types[size_t(u.type)].kind != Type::Fortress) coming[u.nation] += potential(u);
-    const auto men = soon30();
+    const auto men = this->soon(30);
     for (size_t o = 1; o < size_t(here()); ++o) {
         Estimate& e = all[o];
         e.whole = int32_t(std::lround(10 * whole[o])), e.strength = int32_t(std::lround(10 * strength[o])), e.soon = int32_t(std::lround(10 * soon[o])), e.later = int32_t(std::lround(10 * later_[o])), e.coming = int32_t(std::lround(10 * coming[o]));
@@ -116,34 +121,34 @@ Estimate Campaign::force_(uint8_t n, uint8_t o) const { const Estimate& e = reck
 void Campaign::haunt() {
     const Ground& g = *ground;
     if (haunts.size() != kNations) haunts.assign(kNations, {});
-    std::vector<std::vector<int32_t>> edge(size_t(kFar) * kFar);                 // [a * 64 + b]: squares of a beside b
+    std::vector<std::vector<int32_t>> edge(size_t(kHolders) * kHolders);                 // [a * kHolders + b]: squares of a beside b
     std::vector<uint8_t> has(kNations);
     for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) {
         has[a] = 1;
-        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + 1);
-        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kFar + b].push_back(c), edge[size_t(b) * kFar + a].push_back(c + g.w);
+        if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) edge[size_t(a) * kHolders + b].push_back(c), edge[size_t(b) * kHolders + a].push_back(c + 1);
+        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) edge[size_t(a) * kHolders + b].push_back(c), edge[size_t(b) * kHolders + a].push_back(c + g.w);
     }
     // How strong everybody takes a country to be: the men it had when the war began, or has.
     auto weight = [&](int b) { return double(std::max(nations[size_t(b)].start, 20000)); };
-    for (int a = 1; a < kFar; ++a) {                            // of those who hold land
+    for (int a = 1; a < kHolders; ++a) {                            // of those who hold land
         haunts[size_t(a)].clear();
         if (nations[size_t(a)].name.empty() || nations[size_t(a)].fallen) continue;
         std::vector<std::pair<double, int>> sides;              // how much, and beside whom
         double sum = 0;
         bool front = false;
-        for (int b = 1; b < kFar; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kFar + size_t(b)].empty()) {
+        for (int b = 1; b < kHolders; ++b) if (b != a && !friends(uint8_t(a), uint8_t(b)) && !edge[size_t(a) * kHolders + size_t(b)].empty()) {
             double w = 0;
             if (enemies(uint8_t(a), uint8_t(b))) w = nations[size_t(b)].fallen ? 0.02 * weight(b) : (front = true, weight(b));
             else {
                 w = kWatch * weight(b);
-                for (int e : at_war_) if (e < kFar && enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kFar + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
+                for (int e : at_war_) if (e < kHolders && enemies(uint8_t(a), uint8_t(e)) && !nations[size_t(e)].fallen && !edge[size_t(b) * kHolders + size_t(e)].empty()) w = std::max(w, kGate * weight(e));
             }
             sides.push_back({w, b}), sum += w;
         }
         std::vector<std::pair<double, int32_t>> out;
         const double part = sides.empty() ? 0 : front ? kBehind : war(uint8_t(a)) ? kNeighbours : kPeace;
         for (auto [w, b] : sides) {
-            auto& l = edge[size_t(a) * kFar + size_t(b)];
+            auto& l = edge[size_t(a) * kHolders + size_t(b)];
             const int many = std::min<int>(kSamples, int(l.size()));
             for (int i = 0; i < many; ++i) {
                 const int32_t c = l[l.size() * size_t(2 * i + 1) / size_t(2 * many)];

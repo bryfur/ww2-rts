@@ -41,8 +41,9 @@ class Terrain {
 public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
-    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
-    const render::Planting* planting() const { return planting_; }
+    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_[chart_] = p, bridges_.made = [m](const std::string& name) { return m->find(name) >= 0; }; }
+    void plant(int chart, std::shared_ptr<const render::Planting> p);              // a further chart's own: its regions have other numbers
+    const render::Planting* planting() const { return planting_[0]; }
     // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
     // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
     std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
@@ -68,6 +69,8 @@ public:
     Textures land() const { return sheets_[chart_].set; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
+    const Bridges& bridges() const { return bridges_; }
+    bool standing(double x, double y) const;        // the things of the tile there are in this picture
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
@@ -103,7 +106,7 @@ private:
         uint64_t used = 0;
         double born = 0;
         float lo = 0, hi = 0;
-        bool sea = false;
+        bool sea = false, town = false;        // town: of a tile one coarser than those with houses, a twelfth of it is built on
         uint32_t count[map::kThingKinds] = {};
         uint32_t made = 0;              // World::changes() when it was made
         int things = -1;                // slot in the thing buffer
@@ -118,8 +121,9 @@ private:
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
+        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one
     };
-    struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1; };
+    struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);
     void want(int level, uint32_t x, uint32_t y, float dist);
     void upload(double time);
@@ -146,7 +150,8 @@ private:
     void sheet(map::World& world);
     Bridges bridges_;
     render::Models* models_ = nullptr;
-    const render::Planting* planting_ = nullptr;
+    const render::Planting* planting_[map::kCharts] = {};      // under mutex_ for whoever reads tiles
+    std::shared_ptr<const render::Planting> further_;
     std::vector<render::Models::ThingTile> plots_;
     Image digs_, soils_;
     // Tiles of the finest level with holes near the camera: their squares with holes are left out of the mesh and drawn in many pieces.
@@ -173,6 +178,8 @@ private:
     int thingOwner_[kThingSlots];
     double camX_ = 0, camY_ = 0, camZ_ = 0, now_ = 0;
     float reach_[map::kFinest + 2];
+    static constexpr float kHouses = 5000;          // metres: so far off the houses of a town are drawn at least, however few pixels the picture has; elsewhere, and trees, as far as reach13
+    float houses_ = 0;
     float planes_[5][4];
     uint64_t tick_ = 0;
     int pending_ = 0, fading_ = 0;

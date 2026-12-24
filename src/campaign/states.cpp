@@ -17,7 +17,7 @@ states::View Campaign::view() const {
     const Cabinets& k = cabinets;
     states::View v;
     v.day = hour / 24;
-    const std::vector<int64_t> soon = soon30();
+    const std::vector<int64_t> soon = this->soon(30);
     int whole[kNations] = {}, taken[kNations] = {};
     for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
@@ -48,7 +48,7 @@ states::View Campaign::view() const {
             if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {
                 bool wells = false;
                 for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
-                s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));
+                s.petrol = int16_t(wells ? 999 : std::clamp(q->store + farWord(n).oil - (hour / 24 - cut), 0, 999));
             }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));
@@ -83,7 +83,7 @@ states::View Campaign::view() const {
         states::Side& s = v.side[k.power[b.nation]];
         if (m.ration > 0) s.bread = int16_t(m.ration / 10);
         if (m.railWant > 0) s.trains = int16_t(std::min<int64_t>(100, 100 * int64_t(m.railDone) / m.railWant));
-        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
+        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(nation::lasts(e, m, nation::Petrol));
     };
     homes(home);
     for (auto& q : lands) homes(q);

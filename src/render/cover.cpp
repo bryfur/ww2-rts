@@ -65,6 +65,24 @@ Plant tilled(const map::Field& f, map::Style style, float month, float lot) {
     return {Tuft, 0.14f + 0.36f * lot * lot, mix(times(mix({.44f, .435f, .29f}, {.50f, .475f, .335f}, v), 0.82f + 0.36f * lot), {.45f, .42f, .30f}, dead)};     // fallow
 }
 
+// The same on Asia's fields, by map::asian().
+Plant farmed(const map::Field& f, const map::Look& look, float month, float lot) {
+    const float v = unit32(f.id * 7919u);
+    const map::Asian a = map::asian(f.id, f.block, look, month);
+    const Colour earth = look.layout() == map::Layout::Narrow ? mix({.505f, .435f, .325f}, {.57f, .50f, .39f}, v) : mix({.41f, .355f, .285f}, {.505f, .45f, .37f}, v);
+    if (f.edge < 0.55f) return {Tuft, 0.10f + 0.20f * lot, mix({.34f, .39f, .19f}, {.50f, .47f, .30f}, lot * 0.7f)};
+    const Colour young = mix({.395f, .475f, .195f}, {.43f, .50f, .23f}, v), deep = mix({.255f, .36f, .14f}, {.31f, .405f, .165f}, v), gold = mix({.60f, .515f, .30f}, {.55f, .495f, .305f}, v);
+    switch (a.kind) {
+    case map::Asian::Flood: return {};
+    case map::Asian::Rice: return {a.far < 0.8f ? Tuft : Corn, a.high * (0.8f + 0.3f * lot), times(a.far < 1 ? mix(young, deep, a.far) : mix(deep, gold, smooth(1.35f, 2, a.far + 0.3f * (lot - 0.5f))), 0.92f + 0.25f * lot), 0.30f};
+    case map::Asian::Stubble: return {Stubble, a.high * (0.7f + 0.6f * lot), times(mix({.55f, .49f, .35f}, {.60f, .53f, .38f}, v), 0.95f + 0.16f * lot), 0.30f};
+    case map::Asian::Young: return {Tuft, a.high * (0.7f + 0.6f * lot), mix({.315f, .385f, .185f}, {.36f, .42f, .215f}, v), 0.4f};
+    case map::Asian::Corn: return {a.high < 0.3f ? Tuft : Corn, a.high * (0.85f + 0.25f * lot), mix(mix({.33f, .40f, .19f}, {.41f, .45f, .25f}, lot), mix({.66f, .555f, .35f}, {.56f, .45f, .29f}, v), a.far), 0.5f};
+    case map::Asian::Leaves: return {Leaves, a.high * (0.7f + 0.5f * lot), times({.33f, .38f, .21f}, 0.92f + 0.25f * lot), 0.6f};
+    default: return {Lump, 0.03f + 0.12f * lot * lot * lot, times(earth, 0.76f + 0.30f * lot)};
+    }
+}
+
 // What grows and lies on a meadow. Each block of fields is hay or pasture, and pastures have what cattle leave: thistles, docks, pats. Tussocks and
 // path as in shaders/meadow.glsl. Mends `crop` too, for what both have.
 Plant meadow(const map::Field& f, double wx, double wy, uint32_t h, float lot, Colour green, float dead, float month, Plant& crop) {
@@ -196,7 +214,7 @@ private:
             const float lot = unit32(h2 * 2654435769u), cell = float(kSquare) / kSide;
             float x = (float(gx) + unit32(h)) * cell, y = (float(gy) + unit32(h2)) * cell, turn = unit32(h2 ^ h >> 7) * 6.2832f;
             const map::Field f = map::fieldAt(X + x, Y + y, look.layout());
-            Plant crop = tilled(f, style, month, lot);
+            Plant crop = look.asia() ? farmed(f, look, month, lot) : tilled(f, style, month, lot);
             if (crop.across > 0) {                              // into its row
                 const float to = (std::floor(f.across / crop.across) + 0.25f) * crop.across - f.across;
                 x += std::cos(f.lie) * to, y += std::sin(f.lie) * to, turn = f.lie + 1.5708f;

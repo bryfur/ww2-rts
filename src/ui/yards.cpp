@@ -400,7 +400,7 @@ void Ui::draftShip(Paint& p, app::Game& g, Rect b) {
         struct Met { const navy::Ship* ship; const navy::Class* w; int more; };
         std::vector<Met> met;
         const navy::Kind sort = t.kind == arsenal::Battleship ? navy::Kind::Battleship : t.kind == arsenal::Carrier ? navy::Kind::Carrier : t.kind <= arsenal::LightCruiser ? navy::Kind::Cruiser : t.kind == arsenal::Submarine ? navy::Kind::Destroyer : navy::Kind::Destroyer;
-        for (auto& o : c.sea.ships) if (o.kind == sort && o.nation != g.nation && !c.friends(g.nation, o.nation) && !o.gone() && o.state != navy::State::Building) {
+        for (auto& o : c.sea.ships) if (o.kind == sort && o.nation != g.nation && !c.friends(g.nation, o.nation) && (o.state == navy::State::Ready || o.state == navy::State::Refit || o.state == navy::State::Reserve)) {
             const auto* w = &c.sea.book->classes[size_t(o.type)];
             const auto same = std::find_if(met.begin(), met.end(), [&](auto& q2) { return q2.w == w; });
             if (same != met.end()) ++same->more; else met.push_back({&o, w, 0});

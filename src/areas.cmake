@@ -27,16 +27,18 @@ area(navy)                                      # ships and the sea: knows the m
 target_link_libraries(navy PUBLIC worldmap maths)
 area(states)                                    # governments that decide: depends on nothing
 target_link_libraries(states PUBLIC maths)
+area(peace)                                     # how a war ends, and what comes after: docs/peace.md
+target_link_libraries(peace PUBLIC states)
 area(command)                                   # the sum by which one army is shared out: depends on nothing
 target_link_libraries(command PUBLIC maths)
 area(campaign)                                  # the whole theatre
-target_link_libraries(campaign PUBLIC scenario sim nation states command navy worldmap)
+target_link_libraries(campaign PUBLIC scenario sim nation peace states command navy worldmap)
 area(physics)                                   # what follows from a battle to be seen: docs/physics.md
 target_link_libraries(physics PUBLIC sim worldmap maths)
 area(sound)                                     # the mixer and what feeds it; the layer that needs SDL is part of the game
 target_link_libraries(sound PUBLIC physics sim worldmap)
 target_include_directories(sound SYSTEM PRIVATE ${stb_SOURCE_DIR})            # the decoder of the score
 set_source_files_properties(src/sound/vorbis.cpp PROPERTIES COMPILE_OPTIONS -w)
-set(AREAS sound physics campaign navy states command nation scenario sim worldmap)
+set(AREAS sound physics campaign navy peace states command nation scenario sim worldmap)
 file(GLOB APP CONFIGURE_DEPENDS src/app/*.cpp src/render/*.cpp src/ui/*.cpp src/units/*.cpp src/sound/sound.cpp src/*/layer/*.cpp)
 list(FILTER APP EXCLUDE REGEX "/main_[^/]*\\.cpp$|/test_[^/]*\\.cpp$")

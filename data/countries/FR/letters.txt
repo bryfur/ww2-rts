@@ -8,6 +8,7 @@ every !war:FR
 post 17-28
 # In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
 opening 1936 92 7-11
+opening 1939 92 8-12
 
 # ==== The first weeks of 1936
 letter fr_colonel
@@ -1594,6 +1595,132 @@ told The reservists stay at the frontier over the harvest
 every war:FR
 post 38-62
 
+letter frw_warndt
+from FR
+writer General Prételat, Second Army Group
+title Every door has a wire on it
+place 6.75 49.20 Warndt
+sign tents
+need war:FR-DE, war:DE-PL, !beaten:PL, !losing:FR
+weight 77
+text Poland was promised that we would attack in the west when it was attacked. In front of our Line there is a wood called the Warndt, and some German villages from which everybody has gone. General Prételat's patrols find that every gate, every cupboard and every bicycle left behind there goes off when it is touched.
+text Behind the wood stands the Westwall. For that he would need the heavy guns, and they are still in their depots, in grease. Warsaw telegraphs every evening and asks how far we have got.
+source WP_SAAR39: the French in the Warndt by 9 September 1939, the mines, the halt by the Supreme War Council of 12 September, and the way back until 17 October; the bicycles are memory
+answer On, to the Westwall
+costs Sappers go ahead with prods and find them by the hundred, one at a time. Warsaw is told a place-name, and thanks us for it.
+gives alarm PL -9;dial floor.ammo 90% for 2;study minesearch 200;will -3;drill 5
+told French troops go on through the Warndt
+answer Stay in the wood, and learn about mines
+stands
+costs What is learnt there will be needed. The communiqué says that the operations proceed as intended, and does not say by whom.
+gives study minesearch 350;alarm PL 4
+told The French stay where they are before the Westwall
+answer Back behind the Line, before the winter
+costs The regiments have dry beds. The Polish Ambassador asks for an hour, and does not need all of it.
+gives drill 6;alarm PL 10;alarm GB 3;will -2
+told France takes its troops back behind the Maginot Line
+
+letter frw_holma
+from FI
+writer Harri Holma, the Finnish Minister
+title A small country with a long border
+place 2.32 48.86 Paris
+sign plane
+need war:SU-FI, !beaten:FI, !war:FR-SU, !losing:FR
+weight 80
+text Finland is defending itself against the Soviet Union, alone, in snow. In the Chamber they stand up when its name is mentioned. The Minister thanks everybody who stood up. He has brought a list: fighters, field guns, shells to go with them.
+text In the lobbies something larger is being talked about, an army to the far north, by Narvik or Petsamo. It would pass the Swedish ore on its way, and nobody forgets to mention that.
+source WP_WINTERAID: thirty of fifty promised Morane fighters, delivered in February 1940; FRUS40_FI: that Oslo and Stockholm would let no army through, and that London refused Petsamo
+answer Thirty Moranes, and what the list says
+costs Our own squadrons get theirs later. The Soviet Ambassador is recalled, and leaves his furniture.
+gives alarm FI -9;alarm SU 7;dial floor.planes 90% for 2;will 4
+told France sends fighters to Finland
+answer Old guns from the depots
+stands
+costs They are from before the last war, and heavy. Whoever has none does not ask for the year.
+gives alarm FI -4;alarm SU 2;gold 4;will 1
+told France sends old guns to Finland
+answer Prepare an army for the north
+costs The mountain troops get skis. Oslo and Stockholm say that it cannot pass, and London does not want to hear of Petsamo. By the time all are asked it may be over.
+gives alarm FI -6;alarm SU 13;alarm SE 7;alarm GB 3;gold -14;drill 3;will 5
+told France prepares an army for the north
+
+letter frw_escaut
+from FR
+writer General Gamelin, Vincennes
+title How far to meet them
+place 4.61 50.72 The Dyle
+sign bunker
+need war:FR-DE, beaten:PL, !war:BE-DE, !beaten:BE, !war:FR-BE, !losing:FR
+weight 74
+text If the Germans come through Belgium, we go in to meet them. The question is how far. On the Escaut we would be in one day, and most of Belgium would be lost. The Dyle is two days further on, the line there is shorter, and Brussels lies behind it.
+text The Belgians are digging on the Dyle. How deep, they do not say, since they are neutral. General Georges would rather be somewhere where he has seen the ditches himself.
+recall said:fr_brussels2-1 = What our officer in Brussels has been told goes on one page. It is the best that we have.
+source WP_PLAND39: the directive of 24 October 1939 for the Escaut, the Dyle agreed on 9 and 17 November, and Georges against it; the best page is ours
+answer The Escaut, and dig at home
+costs The regiments pour concrete along the border until it freezes. In Brussels they can count to one day as well.
+gives dig 440 3.23 50.17 30 Cambrai in 110d;alarm BE 6;drill -2
+told French troops dig in along the Belgian border
+answer The Dyle, and lorries to get there
+stands
+costs What we have of lorries goes to the north. So do our best divisions, and somebody asks what then stands behind the others.
+gives dial floor.trucks 118% for 6;dial floor.tanks 94% for 4;alarm BE -4;drill 4
+told France means to meet an attack on the Dyle
+answer Ask Brussels to let us in now
+costs The King answers himself. He says no, and has the barriers towards France looked after as well.
+gives alarm BE 11;alarm NL 5;alarm GB 2
+told Brussels lets nobody in
+
+letter frw_school
+from FR
+writer The Rector of the Academy of Paris
+title They are coming back
+place 2.34 48.85 Paris
+sign crowd
+need war:FR-DE, !losing:FR, !war:BE-DE, season:10-12|season:1-2, !from:1940-03-01
+weight 64
+text In September the children of Paris were sent to the country. No bomb has fallen, the country is cold, and they are coming back, a few hundred families a day. Their schools are shut. In some of them there are firemen, in others the army, and in one a depot of gas masks for people who have gone away.
+text The Prefect says that no school may open which has no cellar. The Rector has had them counted. It is fewer than half.
+source PP_PARIS39: families on their way back in September 1939 against the government's advice; the Rector, the cellars and the depot are ours
+answer Open those that have a cellar
+stands
+costs One class in the morning and another in the afternoon, and arithmetic with a mask on the desk.
+gives gold -4;will 2
+told Schools open in Paris, those with a cellar
+answer Open them all, and dig in the yards
+costs The trenches in the playgrounds are used at every break. The concrete comes from the line at the border.
+gives gold -9;will 5;dial floor.guns 95% for 3
+told Paris opens its schools and digs shelters in their yards
+answer Send them back to the country
+costs They go, some for the third time. The villages have had enough of them, and they of the villages.
+gives will -5;dial floor.planes 102% for 3
+told The children of Paris are to stay in the country
+
+letter frw_winter
+from FR
+writer The Second Bureau, Morale Section
+title Nothing has happened here since September
+place 7.18 49.05 Bitche
+sign tents
+need war:FR-DE, !losing:FR, !war:BE-DE, beaten:PL, season:11-12|season:1-2, !from:1940-03-01
+weight 69
+text The Second Bureau opens the soldiers' letters, some of them. It is cold, they write, the blankets are thin, and nothing happens. Across the Rhine a German loudspeaker wishes them good morning, by the name of the regiment. They drink more than their ration, and their ration is not small.
+text Several Generals have a cure. One wants drill, one wants footballs and a theatre, and the doctors would send everybody home for ten days.
+source WILKIN_MORALE: boredom, wine, thin clothing, and that the High Command had morale watched; memory: the loudspeakers, footballs, theatres and leave
+answer Drill, three days a week
+costs They swear. The letters are no more cheerful, but they are about something.
+gives drill 11;will -4;dial floor.ammo 95% for 3
+told French troops train through the winter
+answer Footballs, a theatre, and hot wine
+stands
+costs The regiment at Bitche beats its neighbours four to one. It is the best news of the month.
+gives will 4;gold -5;drill -5
+told Footballs for the French army
+answer Ten days at home for everybody
+costs The trains are full. In the works people see that the men at the front are well, and paid worse than they.
+gives will 7;drill -6;dial floor.guns 96% for 3
+told French soldiers go home on leave
+
 letter frw_beet
 from FR
 writer The Senate, Committee on Agriculture
@@ -1724,6 +1851,32 @@ stands
 costs It is read out, after lunch.
 gives staff 99
 told A French general writes about tanks
+
+letter frw_reaper
+from FR
+writer The Chambers of Agriculture
+title Who follows the reaper?
+place 1.49 48.45 Chartres
+sign bread
+need !losing:FR, season:5-7, from:1940-05-01
+weight 63
+again 12
+text The wheat of the Beauce is standing. The men who would cut it are in the army, their horses pull its guns, and the binders have been waiting for a part that is no longer made. Women, schoolchildren and grandfathers have cut what they could last time. They say that they can do it again, and do not say that they want to.
+text The Chambers ask for three weeks of soldiers, or for machines, or for a word about what bread may be made of.
+source memory: horses and men taken from the farms from September 1939 on. That France still fights and reaps is the game's; the rest is ours
+answer Soldiers, for three weeks
+costs They are given wine and beds. Some regiments come back with fewer men and better bread.
+gives goods grain 700 in 60d;drill -6;will 4
+told French soldiers bring in the harvest
+answer Tractors, from America
+costs They come in crates, with instructions in English. In the ships there would have been room for something else.
+gives gold -17;goods grain 500 in 75d;goods copper -3;dial floor.trucks 95% for 3
+told France buys American tractors
+answer Barley and beans in the bread
+stands
+costs It is grey, and it is bread. The bakers say that it has nothing to do with them.
+gives goods grain 350 in 40d;will -4
+told France bakes a grey bread
 
 letter frw_cutlets
 from FR

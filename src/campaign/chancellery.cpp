@@ -281,7 +281,7 @@ struct Desk {
         if (s.trains < 90) l.push_back({"Trains for " + std::to_string(s.trains) + " % of the loads", "", "What the railway moved last month of what waited.", false});
         if (army) {
             int64_t full = 0;
-            for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) full += u.start;
+            for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) full += c.types[size_t(u.type)].men;
             l.push_back({std::to_string(s.day30 / 10) + " full divisions in a month", "", "What we could have in the field thirty days after an order, counted in divisions of full strength. With all their men our divisions would be worth " + std::to_string(full / 15000) + ".", s.day30 * 2500 >= full});          // three fifths and more
         }
         return l;

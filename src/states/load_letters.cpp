@@ -36,11 +36,13 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
         if (!lines(file, l)) continue;
         Data::Matter* m = nullptr;
         Data::Matter::Answer* a = nullptr;
+        Facts every;                                            // what has to be so for all of them: this government, and not the one before it
         for (auto& x : l) {
             std::string why;
             auto bad = [&](const std::string& what) { error = file + ":" + std::to_string(x.number) + ": " + what; return false; };
             auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
-            if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr; continue; }
+            if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr, m->needs = every; continue; }
+            if (x.word == "every" && !m) { if (!facts(x.rest, every)) return bad(why); continue; }
             if (!m) return bad("what stands before the first letter?");
             if (x.word == "answer") { m->answers.push_back({x.rest, "", {}, false, {}, {}, {}}), a = &m->answers.back(); continue; }
             if (a) {

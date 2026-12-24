@@ -349,7 +349,7 @@ void main() {
     if (a.z > 0.0) {
         if (close < 1.0) {
             float gold = smoothstep(6.4, 7.4, frame.season) * (1.0 - smoothstep(10.0, 11.0, frame.season)), sprout = smoothstep(3.8, 5.0, frame.season) * (1.0 - gold);
-            vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.52, 0.49, 0.30), vec3(0.57, 0.50, 0.32), n0), gold)) * (0.9 + 0.2 * n1);
+            vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.500, 0.470, 0.320), vec3(0.538, 0.482, 0.334), n0), gold)) * (0.9 + 0.2 * n1);
             ground = mix(mix(crop, h_, line_), ground, close);
         }
         ground *= a.z;

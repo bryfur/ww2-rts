@@ -4,8 +4,10 @@
 #include "campaign/campaign.hpp"
 #include "labels.hpp"
 #include "map/memory.hpp"
+#include "map/whole.hpp"
 #include "play.hpp"
 #include "sharp.hpp"
+#include "where.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <cstdio>
@@ -21,9 +23,6 @@ void ww2Device(void (*then)());
 #endif
 #ifdef _WIN32
 #include <SDL3/SDL_main.h>
-#endif
-#if defined(__APPLE__) || defined(_WIN32)
-#define CLICKED                                         // started by a click: see settle()
 #endif
 #include "full_vert.h"
 #include "post_frag.h"
@@ -63,6 +62,8 @@ private:
     void targets();
     void render(float dt, bool text);
     void hud(float w, float h);
+    void corner(const app::View& v, float dt);          // what the picture still waits for, or will never have
+    double waited_ = 0;                                 // seconds the land has been on its way
     void events(bool& quit);
     void event(const SDL_Event& e, bool& quit, bool usual = false);     // usual: the key is named as the program knows it, not as it lies on the player's board
     void move(double dt);
@@ -218,6 +219,7 @@ void App::render(float dt, bool text) {
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
+        if (opt_.hud && window_) corner(v, dt);
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     const bool keep = !game_.keep.file.empty();             // a page he wants to have as a picture: once more, by itself
@@ -253,8 +255,16 @@ void App::hud(float w, float h) {
     snprintf(b, sizeof b, "map: %d draws, %.2f million triangles", models_.stats.mapDraws, models_.stats.mapTriangles / 1e6), line(b);
 }
 
+void App::corner(const app::View& v, float dt) {
+    const bool land = terrain_.stats.pending > 0, houses = models_.awaited();
+    waited_ = land || houses ? waited_ + dt : 0;
+    const char* t = !world_.hasNet() ? "There are no roads: the file europe.net is missing" : models_.pack().models.empty() ? "Houses, men and vehicles are plain shapes: their models cannot be read"
+                  : waited_ > 2 ? land ? "Loading the land" : "Loading the houses" : nullptr;
+    if (t) text_.add(16 * v.scale, v.h - 14 * v.scale, t, {13 * v.scale, 0xffe4efF4u, 0xb0201c18u});
+}
+
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
+    goal_ = std::clamp(goal_ * factor, std::min(goal_, lowest(cam_.x, cam_.y, map::openCharts() > 1)), Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 // The title's slow drift, and flights from one place to another: at rest at both ends, and quick in between. True while it leads the camera.
@@ -298,7 +308,10 @@ void App::move(double dt) {
         event(e, quit, true);
     }
     game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.taken(game_.taken), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
+    const bool asia = map::openCharts() > 1;
+    if (auto& l = game_.look; l.wanted && l.dist > 0) l.dist = std::max(l.dist, lowest(l.x, l.y, asia));
     if (fly(dt)) return;
+    goal_ = std::max(goal_, lowest(cam_.x, cam_.y, asia));
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;
@@ -625,37 +638,6 @@ bool App::flight() {
     return at(own, .99) < 16.6;
 }
 
-// Started by a click, a program has no folder to run in, no variables, and nobody who reads what it prints. So the game's own files (data/) lie in
-// the program's folder, on a Mac inside WW2.app, the map in the folder `map` beside the saves, and what goes wrong is said in a window.
-#ifdef CLICKED
-void settle(std::string& data, bool named) {
-    namespace fs = std::filesystem;
-    std::error_code e;
-    const char* own = SDL_GetBasePath();
-    std::vector<std::string> places;
-#ifdef _WIN32
-    if (own) places.push_back(std::string(own) + "map");
-#endif
-    if (char* p = SDL_GetPrefPath("", "ww2")) places.push_back(std::string(p) + "map"), SDL_free(p);
-    if (own && !fs::exists("data/starts.tsv", e)) fs::current_path(own, e);
-    if (named) return;
-    places.push_back(data);
-    for (auto& p : places) if (fs::exists(p + "/europe.map", e)) { data = p; return; }
-    data = places[0], fs::create_directories(data, e);
-}
-void noMap(const std::string& data) {
-    const std::string s = "The map is not here yet.\n\nIts files belong in this folder, which opens now:\n" + data;
-    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
-#ifdef _WIN32
-    const std::string url = data;
-#else
-    std::string url = "file://";
-    for (char c : data) if (c == ' ') url += "%20"; else url += c;
-#endif
-    SDL_OpenURL(url.c_str());
-}
-#endif
-
 int App::run(const Options& o) {
     opt_ = o;
     std::string error, why;
@@ -669,9 +651,6 @@ int App::run(const Options& o) {
     if (!o.chart.empty()) { if (!world_.open(o.data + "/" + o.chart + ".map", o.data + "/" + o.chart + ".vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; } }
     else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) {
         fprintf(stderr, "%s\n", error.c_str());
-#ifdef CLICKED
-        if (screen) noMap(o.data);
-#endif
         return 1;
     }
     if (o.chart.empty()) terrain_.globe.start(o.data + "/world.globe", world_);
@@ -811,17 +790,18 @@ void App::finish() {
 
 int main(int argc, char** argv) {
     Options o;
-    bool shared = false;
+    bool shared = false, check = false;
     const char* home = std::getenv("HOME");
     const char* data = std::getenv("WW2_DATA");
     o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
 #ifdef CLICKED
-    settle(o.data, data);
+    app::settle(o.data, data);
 #endif
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--data") o.data = value();
+        else if (a == "--check-map") check = true;
         else if (a == "--size") sscanf(value(), "%dx%d", &o.width, &o.height);
         else if (a == "--samples") o.samples = std::atoi(value());
         else if (a == "--validate") o.validate = true;
@@ -863,14 +843,19 @@ int main(int argc, char** argv) {
         else if (a == "--shot") {
             Shot s;
             char file[256] = "";
+            const char* say = value();
+            std::string drive;                          // of a file on Windows, "C:": that colon parts nothing
+#ifdef _WIN32
+            if (say[0] && say[1] == ':') drive.assign(say, 2), say += 2;
+#endif
             if (!o.view.empty()) {                      // --view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]
-                if (sscanf(value(), "%255[^:]:%lf:%lf:%lf", file, &s.dist, &s.yaw, &s.tilt) < 2) { fprintf(stderr, "--view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+                if (sscanf(say, "%255[^:]:%lf:%lf:%lf", file, &s.dist, &s.yaw, &s.tilt) < 2) { fprintf(stderr, "--view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]\n"); return 2; }
                 s.lon = kField[0], s.lat = kField[1];
-            } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
-            s.file = file, o.shots.push_back(s);
+            } else if (sscanf(say, "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            s.file = drive + file, o.shots.push_back(s);
         } else {
             fprintf(stderr, "ww2 "
-                "[--data DIR] "
+                "[--data DIR] [--check-map] "
                 "[--size WxH] "
                 "[--samples 1|2|4] "
                 "[--share PERCENT] "
@@ -901,6 +886,10 @@ int main(int argc, char** argv) {
             return 2;
         }
     }
+    if (check) return printf("%s\n", o.data.c_str()), !map::intact(o.data, [](const std::string& f, const char* how) { printf("%-20s %s\n", f.c_str(), how), fflush(stdout); });
+#ifdef CLICKED
+    if (o.shots.empty() && !o.bench && o.play.empty() && !app::askForMap(o.data)) return 1;
+#endif
     if (!shared && o.shots.empty() && !o.bench && o.play.empty()) o.share = 0;       // on a screen it goes by the card
     if (o.samples < 0 && o.play.empty() && o.shots.empty() && !o.trace && !o.bench)
         if (std::ifstream in(app::Game().folder() + "/settings.txt"); in) {             // edges cannot be smoothed otherwise once the pictures are laid out

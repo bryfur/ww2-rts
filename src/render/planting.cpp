@@ -106,7 +106,7 @@ void Planting::sort(map::Tile& tile, Planted& out) const {
         sorted[i] = tile.things[k.from];
         if (!(k.group & kOld)) { ++tile.count[k.group]; continue; }
         const uint32_t model = k.group & ~kOld;
-        if (out.groups.empty() || out.groups.back().model != model) out.groups.push_back({model, uint32_t(i), fit_[model], {}});
+        if (out.groups.empty() || out.groups.back().model != model) out.groups.push_back({model, uint32_t(i), fit_[model], {}, sorted[i].kind});
         ++out.groups.back().at[k.square + 1];
     }
     for (auto& g : out.groups) for (int q = 0; q < Planted::kSquares; ++q) g.at[q + 1] = uint16_t(g.at[q + 1] + g.at[q]);

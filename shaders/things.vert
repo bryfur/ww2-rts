@@ -5,7 +5,7 @@ struct Thing { uint xy; float z; uint look, more; };        // look: scale, turn
 struct Vertex { V3 p, n, c; float sway; };                  // sway < 0: a building, and c is material, along, up
 layout(set = 1, binding = 0, std430) readonly buffer Things { Thing t[]; } things;
 layout(set = 1, binding = 1, std430) readonly buffer Mesh { Vertex v[]; } mesh;
-CONSTANTS { vec2 origin; float size; float fade; };
+CONSTANTS { vec2 origin; float size; float fade; float reach; };         // reach: how far off its houses are drawn
 layout(location = 0) out vec3 vColour;
 layout(location = 1) out vec3 vPos;
 layout(location = 2) out vec3 vNormal;
@@ -35,7 +35,7 @@ void main() {
     uint tint = (t.look >> 16) & 0xffu;
     int kind = int(t.look >> 24), style = int(t.more >> 24);
     float d = length(at);
-    float grow = clamp((frame.reach13 - d) / (frame.reach13 * 0.18), 0.0, 1.0) * fade;          // things grow in at the far edge
+    float most = v.sway < 0.0 ? reach : frame.reach13, grow = clamp((most - d) / (most * 0.18), 0.0, 1.0) * fade;          // things grow in at the far edge
     float c = cos(turn), s = sin(turn);
     mat2 r = mat2(c, s, -s, c);
     vec3 p = v.p * scale;

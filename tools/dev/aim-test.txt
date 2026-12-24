@@ -1,5 +1,5 @@
 # start: --advance 227
-# Led by hand: two tank companies are sent at the anti-tank guns in the wood by Mokra II; they stop and fire, the strip says what they cannot do and offers smoke; lines show who fires at whom; guns are pointed where they
+# Led by hand: two tank companies are sent at the anti-tank guns in the wood by Mokra II; they go in under smoke, the strip says what they cannot do; lines show who fires at whom; guns are pointed where they
 # may not fire, and a company is sent into cover. Some 40 seconds.
 wait 0.5
 key 2
@@ -10,12 +10,10 @@ drag 330 130 900 520
 clear
 click @unit:AT/21_Uhlans 3
 expect order 6./Pz 36: assault
-expect errand: .*anti-tank platoon.* / .*
+expect errand: .*go in at the cavalry anti-tank platoon under smoke.* / .*
 wait 1
 shot aim1
 meet @fight:you:1
-try @fight:candles
-expect candles
 keydown x
 wait 6
 shot aim2

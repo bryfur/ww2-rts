@@ -157,6 +157,12 @@ void App::render(float dt, bool text) {
         terrain_.mist = {game_.stage.mist.much, game_.stage.mist.floor, game_.stage.mist.deep};
         terrain_.cast = {{1.45f, 1.12f, 0.92f}, {0.98f, 0.92f, 1.0f}, {1.22f, 0.98f, 0.84f}, {0.92f, 0.95f, 1.08f}};         // gold on the side of the sun, blue above
     }
+    if (game_.war) {                                    // who is at war has his lamps covered
+        static std::vector<uint8_t> dark;
+        dark.assign(game_.war->nations.size(), 0);
+        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = game_.war->nations[i].foes != 0;
+        terrain_.blackout(dark);
+    }
     terrain_.patient = game_.patient;
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
@@ -183,7 +189,7 @@ void App::render(float dt, bool text) {
     gpu_.draw(3);
     if (text) {
         labels_.follow(game_.bordersOf >= 0 ? nullptr : game_.war, game_.wars);
-        if (!stage) labels_.draw(text_, terrain_, cam_, w, h, dt);
+        if (!stage) labels_.draw(text_, terrain_, cam_, w, h, dt, !game_.hushed);
         else labels_.none();
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});

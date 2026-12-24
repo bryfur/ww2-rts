@@ -1,5 +1,6 @@
 // The title: a valley at dawn seen from a camera that hardly moves, our own lettering over it, and the way into the game. From here one goes on, begins
 // anew (choose.cpp) or opens what lies in the drawer; the same page, without the lettering, stands over a war that is stopped.
+#include "calendar.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include <SDL3/SDL.h>
@@ -15,6 +16,26 @@ void Ui::stage(app::Game& g) {
     map::project(kStage[0], kStage[1], s.x, s.y);
     s.dist = kStage[2], s.yaw = kStage[3] * 0.0174533, s.tilt = kStage[4] * 0.0174533, s.hour = kStage[5], s.wander = 700, s.cloud = 0.06f, s.haze = float(kStage[6]);
     s.mist = {0.9f, 70, 55};
+}
+
+// Behind the first page of a war: the capital of whoever begins it, before the sun is up, its lamps still lit. From there the camera rises to the map.
+struct Sight { const char* country; double lon, lat, dist, yaw, tilt, ground; };
+static const Sight kSights[] = {
+    {"Germany", 13.392, 52.517, 3300, 75, -22, 35}, {"France", 2.330, 48.862, 3300, 100, -22, 34}, {"United Kingdom", -0.105, 51.507, 3400, 80, -22, 8},
+    {"Soviet Union", 37.612, 55.748, 3300, 70, -22, 130}, {"Italy", 12.478, 41.898, 3000, 75, -22, 22}, {"Spain", -3.712, 40.414, 3000, 80, -22, 620},
+};
+bool Ui::sight(app::Game& g, const std::string& country, int day) {
+    if (!moves_ && !std::getenv("WW2_SIGHT")) return false;
+    for (auto& k : kSights) if (country == k.country) {
+        auto& s = g.stage;
+        const bool winter = calendar::dateOf(day).month < 4 || calendar::dateOf(day).month > 10;
+        map::project(k.lon, k.lat, s.x, s.y);
+        s.on = true, s.dist = k.dist, s.yaw = k.yaw * 0.0174533, s.tilt = k.tilt * 0.0174533, s.hour = (winter ? 7.75 : 5.2) + (13.4 - k.lon) / 15, s.wander = 400, s.cloud = 0.10f, s.haze = 0.75f;
+        s.mist = {0.045f, float(k.ground), 26};
+        if (const char* e = std::getenv("WW2_SIGHT")) { double lon = k.lon, lat = k.lat; if (std::sscanf(e, "%lf:%lf:%lf:%lf:%lf:%lf", &lon, &lat, &s.dist, &s.yaw, &s.tilt, &s.hour) == 6) map::project(lon, lat, s.x, s.y), s.yaw *= 0.0174533, s.tilt *= 0.0174533; }
+        return true;
+    }
+    return false;
 }
 
 // What can be done from here; the first is what most who come back want.

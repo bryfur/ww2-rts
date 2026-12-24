@@ -273,6 +273,7 @@ private:
     // title.cpp: the title, and the column of words it shares with the menu over a war
     struct Way { const char* word; std::string small; std::function<void()> click; };
     void stage(app::Game&), saveNow(app::Game&);
+    bool sight(app::Game&, const std::string& country, int day);        // behind the first page of a war: its capital at dawn; false: none (scripts look at the map)
     std::vector<Way> ways(app::Game&);
     bool waysKey(int key, app::Game&);
     float wayColumn(Paint&, app::Game&, float x, float y, float w, float s, float alpha);
@@ -302,7 +303,12 @@ private:
     std::set<std::string> aimsSeen_;                           // those he has had before him
     bool about_ = false;                                        // of the first page: the long text about the country lies over it
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
-    void firstAway(app::Game&, const std::string& id);
+    void firstAway(app::Game&, std::string id);
+public:
+    static bool spokenOf(const std::string& country, int day);  // there are words for the first page of its war of this day
+private:
+    std::string sightOf_;                                       // the first page whose sight is being shown; since when it is wanted, and there
+    double sightFrom_ = 0, sightAt_ = -1;
     bool sources_ = false;                                      // record.cpp: the pages that are read show where it is told
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with

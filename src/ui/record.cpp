@@ -84,9 +84,9 @@ static void opening(app::Game& g, std::map<std::string, int>& put) {
     if (c.hour > c.start + 1 || put.count(id) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) return;
     app::Paper q;
     for (auto& f : rows(countries() + "/" + me + "/opening.tsv", start)) if (f.size() > 1) q.entries.push_back({f[1], f.size() > 2 ? titles(f[2], me) : ""});
-    if (q.entries.empty()) return;
+    if (q.entries.empty() && !Ui::spokenOf(c.nations[g.nation].name, c.start / 24)) return;      // without the long text the first page alone
     q.id = id, q.kind = app::Paper::Notice, q.title = c.nations[g.nation].name, q.from = "Before you begin", q.hour = c.hour, q.due = c.hour + 24, q.state = true;
-    g.papers.push_back(std::move(q));
+    g.papers.insert(g.papers.begin(), std::move(q));            // before whatever is laid there in the same hour
 }
 
 // One paper a month, on the first of the next. It waits in the tray until the one after it comes.

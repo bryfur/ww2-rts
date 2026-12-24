@@ -18,7 +18,7 @@ namespace {
 int failures = 0;
 bool slow = false;
 // What the program holds in memory now, MB.
-int memory() { long a = 0, b = 0; if (FILE* f = fopen("/proc/self/statm", "r")) { if (fscanf(f, "%ld %ld", &a, &b) != 2) b = 0; fclose(f); } return int(b * 4096 / 1000000); }
+int memory() { long all = 0, in = 0, files = 0; if (FILE* f = fopen("/proc/self/statm", "r")) { if (fscanf(f, "%ld %ld %ld", &all, &in, &files) != 3) in = files = 0; fclose(f); } return int((in - files) * 4096 / 1000000); }       // without the files it looks into
 void check(bool ok, const char* what, double got = 0) { printf("%s  %-104s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
 // Two wars from the same start and the same seed: one on Europe alone, and one with another chart `there` behind it, which sleeps for `sleeps` hours and is awake from then on.
 int beside_(char** argv, const Ground& europe, const Ground& there, const map::Globe* globe, int days, int sleeps, uint64_t seed) {

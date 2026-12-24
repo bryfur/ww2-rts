@@ -144,7 +144,7 @@ Campaign::RaidOdds Campaign::raidOdds(int hq, const AirOrder& o) const {
     q.km = km / n, q.night = o.night, q.beams = beams(airHqs[size_t(hq)].nation), q.people = town->people;
     for (auto& t : ground->cities) if (ground->metres(t.cell, town->cell) < 40e3) q.round += t.people;
     q.haze = q.round > 2500 && q.people < 0.6 * q.round;
-    r.lost = 100 * std::min(0.8, bombs::lost(o.night, q.km, defenders(airHqs[size_t(hq)].nation, town->cell), escort)), r.town = 100 * bombs::within(q, bombs::radius(q.people)) * (o.night ? 1 : 0.8);
+    r.lost = 100 * std::min(0.8, bombs::lost(o.night, q.km, defenders(airHqs[size_t(hq)].nation, town->cell), escort, n)), r.town = 100 * bombs::within(q, bombs::radius(q.people)) * (o.night ? 1 : 0.8);
     return r;
 }
 // A raid on the works of a town: what of the bombs comes near them, what that puts out of action, how many people it kills. The rules and what they are held against: bombs.hpp.
@@ -328,7 +328,7 @@ void Campaign::air() {
         // Long raids are not flown every day: by day half of the groups in turn; by night only in fit weather, every second night or so and in winter every third, and then half of the groups, the others on the next. In 1940
         // Bomber Command had some fifty over Germany on an average night, of two hundred and fifty that were fit [the shares are ours].
         const bool winter = calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;
-        if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f))) continue;
+        if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f)) || (!told->order.night && bombs::bled(bombings, w.nation, hour))) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
             float most = 0;
@@ -434,7 +434,9 @@ void Campaign::air() {
             const double foes = defenders(w.nation, cell) + theirs, km = flight(w, w.zone);
             const bool dark_ = his ? told->order.night : foes > 40;          // who answers in kind chooses the night where many fighters wait
             const int go = std::max(0, int(flown * (dark_ ? 0.7 : 1.0)));          // by night a third of the crews is not fit for it
-            const double part = std::min(0.8, bombs::lost(dark_, km, foes, mine));
+            double all = 0;                                     // of his that fly there today
+            for (auto& o : wings) if (o.sortie == Sortie::Works && o.zone == w.zone && o.nation == w.nation) all += o.ready;
+            const double part = std::min(0.8, bombs::lost(dark_, km, foes, mine, all));
             const int lost = std::min<int>(w.ready, draw(float(go * part), int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(go) * 0.12f, int(i), 26));
             strike(int(i), go, dark_, dark_ ? 0.85 : 1 - part * 0.7);
             w.today.flown += go, w.today.lost += lost, w.today.hurt += hurt, w.today.tons += int32_t(go * load(w));
@@ -469,7 +471,7 @@ void Campaign::air() {
             for (auto& w : wings) if (w.sortie == Sortie::Works && w.nation == s.by && w.zone == zoneOf(s.cell)) s.lost = int16_t(s.lost + w.today.lost);
             // The diary has the first raid on a town and every one that killed many; the others stand on the page Air.
             const bool again = std::any_of(bombings.begin(), bombings.end(), [&](const Strike& o) { return o.cell == s.cell && o.by == s.by && o.hour < hour && hour - o.hour < 14 * 24; });
-            say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : s.dead >= 40 || !again ? 1 : 0, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
+            say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : s.dead >= 40 || (!again && (s.planes >= 12 || s.dead >= 5)) ? 1 : 0, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
         }
     }
     for (int c : g.landCells) if (burnt[size_t(c)] > 5) say(Event::Raid, owner[size_t(c)], c, burnt[size_t(c)] > 20 ? 1 : 0, std::to_string(burnt[size_t(c)]) + " aircraft are destroyed on the ground at " + place(c));

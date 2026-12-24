@@ -176,6 +176,15 @@ bool Navy::suits(const Squadron& q, Charge c) const {
     }
 }
 
+// There, some time on the spot and back, on nine tenths of its fuel; the way by sea is longer than the line, a seventh in the mean. The small submarines were out for some ten days, at five or six knots:
+// they stay within 900 km of where they are, whatever their tanks would do [ours]. So those of 250 tons are not sent to the ocean.
+bool Navy::reaches(const Squadron& q, const Waters& w, Point here) const {
+    const Class& c = book->classes[size_t(ships[size_t(q.ships[0])].type)];
+    const double off = std::max(0.0, w.off(here) - w.reach);
+    if (q.kind == Kind::Submarine && !(c.range > 5000 && c.torpedoes > 8) && off > 900000 && q.port >= 0) return false;
+    return off * 1.15 / kMile * 2.2 <= c.range;
+}
+
 std::vector<Navy::Lane> Navy::lanes(const Waters& w, uint8_t nation, bool his, const Shore& s) const {
     std::vector<Lane> out;
     if (!w) return out;
@@ -198,17 +207,19 @@ std::vector<Navy::Lane> Navy::lanes(const Waters& w, uint8_t nation, bool his, c
     }
     return out;
 }
-int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy) const {
-    int all = 0;
+int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy, int* any) const {
+    int all = 0, whole = 0;
     double weight = 0;
     if (w) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
         if (r.ships <= 0 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
         bool counts = false;
         for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
+        if ((counts || any) && through(r, w)) whole += 2 * r.ships * traffic[k].open / 1000;
         if (counts && through(r, w)) all += 2 * r.ships * traffic[k].open / 1000, weight += 2.0 * r.ships * traffic[k].open / 1000 * r.tons / 4500; // there and back
     }
     if (heavy) *heavy = int(weight);
+    if (any) *any = whole;
     return all;
 }
 Point Navy::post(const Waters& w, const std::vector<Lane>& on, int who, int every) const {
@@ -249,7 +260,7 @@ Navy::Estimate Navy::consider(int fleet, const Standing& o, const Shore& s) cons
         if (q.station >= 0 || !n || !suits(q, o.what)) { ++e.other; continue; }
         const Point here = q.port >= 0 ? book->ports[size_t(q.port)].at : along(q, q.gone);
         const double d = stays ? 0 : std::max(0.0, o.where.off(here) - o.where.reach);
-        if (!stays && d * 1.15 / kMile * 2.2 > book->classes[size_t(ships[size_t(q.ships[0])].type)].range) { ++e.other; continue; }       // it could not come back
+        if (!stays && !reaches(q, o.where, here)) { ++e.other; continue; }       // it could not come back
         e.fit += n, ++e.squadrons, e.ours += strength(q);
         if (d < far) far = d, from = int(k);
     }
@@ -273,7 +284,7 @@ Navy::Estimate Navy::consider(int fleet, const Standing& o, const Shore& s) cons
     e.hours = int((q.port >= 0 ? std::max(3, q.rest - hour) : 1) + l / kMile / std::max(1, knots(q, false)));
     e.trips = std::max(0, int((c.range * 0.8 - 2 * l / kMile) / std::max(1, knots(q, false))));
     const bool guards = o.what == Charge::Convoys || o.what == Charge::Hunters || o.what == Charge::Sweep || o.what == Charge::Landing;
-    e.ships = trade(o.where, f.nation, !guards, s);
+    e.ships = trade(o.where, f.nation, !guards, s, nullptr, &e.any);
     if (f.nation < known.size()) for (size_t k = 0; k < known[f.nation].size() && k < squadrons.size(); ++k) if (const Sight& x = known[f.nation][k]; x.hour >= 0 && s.enemies(f.nation, squadrons[k].nation) && o.where.has(x.at, 60000)) {
         if (Kind(x.kind) == Kind::Submarine) e.boats += !(x.flags & Sight::Port) && hour - x.hour < 120;
         else if ((x.flags & Sight::Port) || hour - x.hour < 48) e.theirs += kLooks[std::min<int>(x.kind, 13)] * std::max<int>(1, x.ships);
@@ -320,7 +331,7 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
         return true;
     };
     // It could not come back from there: then its staff has better work for it.
-    if (o.what != Charge::Threat && std::max(0.0, o.where.off(here) - o.where.reach) * 1.15 / kMile * 2.2 > c.range) return false;
+    if (o.what != Charge::Threat && !reaches(q, o.where, here)) return false;
     if (!out) {
         const bool pressed = o.risk == Risk::Any && hull > 600 && engine > 600 && miles(q) > c.range * 6 / 10;
         if (hour < q.rest && !pressed) return stay(Why::Home);
@@ -398,16 +409,21 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
     }
     case Charge::Raid: {
         if (boat && ships[size_t(q.ships[0])].torpedoes <= 0) return stay(Why::Fuel);
-        // He knows about where the lanes run, not where today's ships are: up to 90 km beside them.
+        // He knows about where the lanes run, not where today's ships are, and these keep off the lanes of peace: in the ocean he looks for them up to 180 km to either side. Ours: with 90 km the boats of
+        // September 1939, all sent to one lane, sank 71 ships in a month where history's sank 41.
         Point at = post(o.where, lanes(o.where, me, true, s), k, 24 * (boat ? 5 : 2));
-        const double a = lot(k, 166, hour / 120) * 2 * kPi, r = lot(k, 167, hour / 120) * 90000;
+        const double a = lot(k, 166, hour / 120) * 2 * kPi, r = lot(k, 167, hour / 120) * std::clamp(o.where.reach * 0.6, 40000.0, 180000.0);
         if (const Point off{int32_t(at.x + std::cos(a) * r), int32_t(at.y + std::sin(a) * r)}; book->water.open(off)) at = off;
         return go(Order::Raid, at, 40000, Why::Trade);
     }
     case Charge::Lay: {
         if (out) return q.task.order == Order::Lay && mined ? true : stay(Why::Home);
-        if (lot(k, 165, hour / 24) > by(o.risk, 0.2f, 0.35f, 0.7f)) return stay(Why::Mines);       // mines come by rail, and are not without end [ours]
-        return go(Order::Lay, post(o.where, lanes(o.where, me, true, s), k, 24), 0, Why::Mines);
+        // Mines come by rail, and are not without end. German destroyers laid some 2,000 off England from October 1939 to February 1940, in eleven nights [from memory of the usual histories]; the odds are ours.
+        if (lot(k, 165, hour / 24) > by(o.risk, 0.06f, 0.12f, 0.25f)) return stay(Why::Mines);
+        const Point to = post(o.where, lanes(o.where, me, true, s), k, 24);
+        // Who lays them from the deck comes by night, between nine and half past two.
+        if (!boat) if (const double there = std::fmod(hour % 24 + 3 + apart(here, to) * 1.15 / kMile / (c.knots * 0.8), 24); there < 21 && there > 2.5) return stay(Why::Mines);
+        return go(Order::Lay, to, 0, Why::Mines);
     }
     case Charge::Sweep: {
         const Mines* best = nullptr;
@@ -492,7 +508,7 @@ Navy::Men Navy::men(int i) const {
     Men m;
     m.aboard = book->classes[size_t(s.type)].men;
     if (s.kind == Kind::Submarine) m.aboard = std::min(m.aboard, 14 + s.tons / 25);          // 34 in a boat of 500 tons, 57 in one of 1,090
-    m.dead = std::min<int>(m.aboard, s.dead);
+    m.dead = std::min<int>(m.aboard, s.dead);                   // of one that is afloat
     if (s.state != State::Sunk) return m;
     // How many come away from a ship that sinks: by what sank her and how fast, whether others were beside her, and how cold the water was. Ours, from the losses of 1939 to 1941 as the usual histories
     // tell them: Courageous 518 of 1,260 and Royal Oak 835 of 1,234 by torpedoes, Glorious nearly all of 1,200 far from help, Blücher some 300 of 2,000 close to the shore, Hood and Barham blown up.
@@ -509,7 +525,7 @@ Navy::Men Navy::men(int i) const {
         if ((month >= 10 || month <= 3) && lat > 50) share *= 1.25;
     }
     share = std::clamp(share * (0.65 + 0.7 * lot(i, 181, 1)), 0.03, 0.99);
-    m.dead = std::max(m.dead, int(m.aboard * share));
+    m.dead = int(m.aboard * share);
     return m;
 }
 int Navy::crew(const Loss& l) const {
@@ -558,14 +574,14 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
     const bool war = s.war(nation);
     std::vector<uint8_t> taken(fleets.size());
     for (size_t i = 0; i < fleets.size(); ++i) taken[i] = fleets[i].nation != nation || fleets[i].order.what != Charge::None;
-    auto best = [&](const Waters& w, Charge c) {                // the fleet with most ships for it within reach, that has no order yet
+    auto best = [&](const Waters& w, Charge c, bool boats) {    // the fleet with most ships for it within reach, that has no order yet; boats: submarines alone
         int found = -1;
         double most = 0;
         for (size_t i = 0; i < fleets.size(); ++i) if (!taken[i]) {
             double v = 0, whole = 0;
             for (auto& q : squadrons) if (q.fleet == int(i) && !q.ships.empty() && q.station < 0 && q.home >= 0) {
                 whole += fit(q);
-                if (!suits(q, c) || (c == Charge::Convoys && q.kind <= Kind::Cruiser)) continue;          // convoys are for the small ones: whose fleet is mostly that comes first
+                if (!suits(q, c) || (boats && q.kind != Kind::Submarine) || (c == Charge::Convoys && q.kind <= Kind::Cruiser)) continue;          // convoys are for the small ones: whose fleet is mostly that comes first
                 if (const double d = std::max(0.0, w.off(book->ports[size_t(q.home)].at) - w.reach) / 1852; d < 600) v += double(fit(q)) / (1 + d / 120);
             }
             v *= v > 0 ? 0.3 + v / whole : 0;
@@ -584,7 +600,7 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         if (war && nation < known.size()) for (size_t k = 0; k < known[nation].size() && k < squadrons.size(); ++k) if (const Sight& x = known[nation][k]; x.hour >= 0 && Kind(x.kind) == Kind::Submarine && !(x.flags & Sight::Port) && hour - x.hour < 120 && s.enemies(nation, squadrons[k].nation) && w.has(x.at)) ++a.boats;
         for (auto& m : mines) a.fields += m.left > 0 && (m.known >> nation & 1) && s.enemies(nation, m.nation) && !unswept(m) && w.has(m.a);
         a.ships = ours_, a.guards = guards;
-        auto offer = [&](Charge c, double value) { a.order.what = c, a.fleet = best(w, c); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
+        auto offer = [&](Charge c, double value, bool boats = false) { a.order.what = c, a.fleet = best(w, c, boats); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
         if (guards < 100) {
             if (a.boats) offer(Charge::Hunters, 10 + 9 * std::min(a.boats, 5) + heavy / 60.0 - guards);
             else if (heavy > 80) offer(Charge::Convoys, heavy / 25.0 - guards * 1.5);
@@ -593,10 +609,10 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         if (!war) continue;
         const int theirs = trade(w, nation, true, s);
         a.ships = theirs;
-        // The stronger one in that sea closes it; the weaker one sinks what he can.
+        // The stronger one in that sea closes it; the weaker one sinks what he can with submarines, and lays mines with what is fast. Nobody is told to send his few great ships off the other's coast.
         const int b = book->basin(w.middle());
         const bool stronger = b >= 0 && nation < shared_.size() && size_t(b) < shared_[nation].mine.size() && !needs_.empty() && shared_[nation].mine[size_t(b)] > needs_[nation][size_t(b)];
-        if (guards < 100 && theirs > 60) offer(stronger ? Charge::Blockade : Charge::Raid, theirs / 22.0);
+        if (guards < 100 && theirs > 60) { if (stronger) offer(Charge::Blockade, theirs / 22.0); else offer(Charge::Raid, theirs / 22.0, true), offer(Charge::Lay, theirs / 30.0); }
     }
     std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::vector<Advice> out;

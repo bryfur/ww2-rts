@@ -36,6 +36,7 @@ void menuShade(Paint& p, float veil, float strong);             // title.cpp: th
 std::string the(const std::string& name);                       // "the Netherlands"
 std::string people(const std::string& nation);                 // "German", "French": whose army it is
 std::string thousands(int64_t n);                               // 12,345
+std::string cut(Paint& p, std::string t, float size, float room);           // no longer than that, with three dots where there was more
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout

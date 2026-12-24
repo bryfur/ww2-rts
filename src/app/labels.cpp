@@ -209,7 +209,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         const float d = on || f.shown > 0 ? see(f.at, sx, sy, facing) : 0;
         if (d <= 0) { f.shown = std::max(0.0f, f.shown - step); return; }
         const float px = l.reach / d / float(Camera::pixel(h)) * (0.55f + 0.45f * facing);
-        const bool sea = l.kind == L::Sea, held = l.held && px > 20 * scale;
+        const bool sea = l.kind == L::Sea, held = l.held && px > (l.kind == L::Held ? 24 : 20) * scale;
         Text::Style st, small;
         const std::string n = sea ? l.text : capitals(l.text);
         st.size = std::clamp(px * (sea ? 0.14f : 0.20f), 0.0f, (sea ? 25.0f : 34.0f) * scale), st.spacing = sea ? 0.30f : 0.22f;
@@ -226,6 +226,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         if (sea && on) for (double k : {-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0}) { double lon = l.lon + k * half; if (globe_->map().land(lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon, l.lat)) on = false; }
         if (on && st.size >= 10.5f * scale && facing > 0.2f)
             for (float dy : {0.0f, -1.6f, 1.6f, -3.0f, 3.0f}) {
+                if (l.kind == L::Held && dy != 0) break;                    // off its small land it would say so of another
                 const float y = sy + dy * std::max(st.size, 16 * scale);
                 const float half2 = two ? std::max(tw, text.width(l.under, small)) / 2 : tw / 2;
                 if (want == 0 && take({sx - half2 - 6, y - st.size * 0.6f, sx + half2 + 6, y + st.size * 0.6f + below})) want = 1, f.shift = dy;

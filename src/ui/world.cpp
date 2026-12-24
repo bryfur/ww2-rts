@@ -47,7 +47,7 @@ public:
         const uint16_t a = landUnder(v, e.button.x, e.button.y);
         if (a && a != card_) card_ = a, cardX_ = e.button.x, cardY_ = e.button.y, sound::play(sound::Cue::Paper), g.report("land " + v.terrain.globe.map().realms[v.terrain.globe.map().areas[a].owner[v.terrain.globe.era()]].name[v.terrain.globe.era()]);
         else card_ = 0;
-        return a != 0;
+        return false;                                           // the interface has seen the button go down and must see it come up
     }
     void overlay(app::View& v, app::Game& g) override {
         if (!open(v, g)) { card_ = 0; return; }

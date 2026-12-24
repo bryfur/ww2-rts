@@ -78,7 +78,7 @@ void Ui::skyTicket(Paint& p, app::Game& g) {
 void Ui::groundKey(Paint& p, app::Game& g) {
     if (!papers_ || !aloft_ || !g.groundShown || modal()) return;
     static const char* const w[] = {"Firm", "Soft", "Mud", "Frozen", "Snow"};
-    const float s = p.s, one = 56 * s, x1 = p.v.w - 240 * s, x0 = x1 - 5 * one - 8 * s, y1 = p.v.h - (kHud + 12) * s, y0 = y1 - 24 * s;
+    const float s = p.s, one = 56 * s, x1 = p.v.w - 356 * s, x0 = x1 - 5 * one - 8 * s, y1 = p.v.h - (kHud + 12) * s, y0 = y1 - 24 * s;
     p.t.paper(x0, y0, x1, y1, kPaper, 5 * s, s, 48);
     hots_.push_back({{x0, y0, x1, y1}, {}, {}, "ground:key"});
     for (int k = 0; k < 5; ++k) {

@@ -106,7 +106,7 @@ int finland(const Files& files, map::World& world, std::shared_ptr<const Ground>
     if (!readStart(files, world, g, c, error, notes, "1939-11-30", "Finland")) return printf("FAIL  %s\n", error.c_str()), 1;
     if (log) for (auto& n : notes) printf("note: %s\n", n.c_str());
     const uint8_t fi = id(c, "Finland"), su = id(c, "Soviet Union");
-    c.seed = seed, c.player = 0;
+    c.seed = seed, c.player = log ? fi : 0;                      // --log: with what is told to who leads Finland
     if (fair) c.season = nullptr, c.sky = nullptr;
     // What came to the Isthmus for the second attack in February 1940: some fourteen more divisions by the first of that month. They are not in the files; copies of those of the first day.
     if (wave > 0) {

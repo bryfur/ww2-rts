@@ -305,3 +305,7 @@ Scripts about something else begin with `WW2_LED=1`. `orders H:M first|plan|wait
 - **Whose**: the counters keep their country's cloth; a blue foot stands under ours and our friends', a red one under his, in the battle and on the map, whoever one leads. Blue and red mean that on every line, mark and bar.
 - **All of a kind**: a double click picks every company of that kind in the picture; one click on its tile the battalion.
 - Nothing of it acts without him: a battle nobody touches runs as before (no line of src/sim has changed).
+- **Two battles played through as somebody who takes every proposal** (24 December 2026, Mokra and, with the weather of 20 January laid over it, Chojnice). The proposals did harm, so now: one battalion of the reserve an hour, and only if it
+  is there within some 45 minutes' march; the guns on one target at a time, never on an armoured train; a company only at whoever it can hurt, within 1,200 m, with fewer than two others of his about him (`Ui::remedy`, `helps`). N no longer
+  stops for barrages he has ordered himself, and goes to the men and not to the empty middle of a battalion. Small arrows at the edge of the picture show where the strip's matters are. "Under shells" is said when it is shells.
+- **Every battle has an end**: whoever comes by the button on a division's paper or out of a saved war gets the closing slip of "Lead it?" too. Mokra keeps its own page.

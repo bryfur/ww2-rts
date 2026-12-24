@@ -212,6 +212,7 @@ int64_t Economy::capacity(Plant p) const {
     int64_t c = part(data->capacity[p], region(p)) + part(capacity_[p] - data->capacity[p], std::min(1000, region(p)));
     return part(c, 1000 - bombed_[p]);
 }
+int64_t Economy::left() const { return data->get("by_region", 0) ? std::clamp(region(kPlants), 200, 1000) : 1000; }
 int64_t Economy::moving() const { int64_t s = 0; for (auto& m : floorComing_) s += sum(m, kShops); return s; }
 int64_t Economy::due(int i) const { return sum(building_[i], 14); }
 int Economy::divisions(int type) const {
@@ -379,8 +380,12 @@ void Economy::monthBegins() {
     // Nobody under 17. The very young and those over 40 are half of them fit only for guards and offices.
     int64_t open = 0, frail = 0, asked = sum(policy.callup, kServices);
     int youngest = std::min(policy.youngest, date.year - 17);
+    const int64_t again = peace_.on ? 0 : fromReserve(asked);
+    asked -= again;
     // In peace a class is called up each October, when it is twenty or twenty-one: the men of the whole year at once.
-    if (peace_.on) asked = date.month == 10 ? asked * 12 : 0, youngest = date.year - 21;
+    // Where nobody has to serve, those come who want to, month by month (the row `volunteers`).
+    if (peace_.on && D.get("volunteers", 0)) youngest = date.year - int(D.get("called_at", 21));
+    else if (peace_.on) asked = date.month == 10 ? asked * 12 : 0, youngest = date.year - int(D.get("called_at", 21));
     auto called_up = [&](size_t i) { return D.cohorts[i].born >= policy.oldest && D.cohorts[i].born <= youngest; };
     for (size_t i = 0; i < cohort_.size(); ++i) if (called_up(i)) open += cohort_[i], frail += D.cohorts[i].born > date.year - 19 || D.cohorts[i].born < date.year - 40 ? cohort_[i] : 0;
     int64_t give[kPools], from = 0;
@@ -402,7 +407,7 @@ void Economy::monthBegins() {
         if (peace_.on) { ready_ += n; continue; }               // in peace recruits learn in the divisions they belong to
         training_[D.get("training_months") - 1] += fit - late, training_[5] += late;
     }
-    now_.called = called;
+    now_.called = called + again;
     if (peace_.fit) peace_.fit += (std::min<int64_t>(800, D.get("fit_least") + policy.spares * 13 / 10) - peace_.fit) / 6;       // parts are used up and stores filled within half a year
     if (peace_.officers && !peace_.on) {                        // in a war the schools go on, and those who are called up have officers among them; one of fifty dead is one
         auto& p = peace_;
@@ -469,8 +474,8 @@ void Economy::railway(const Demand& d, int dim) {
     // Wagons that go to the fronts stay away far longer than those that carry coal to the next town.
     want[LoadArmy] = part(D.get("loads_army") / dim, 1000) + part(army, D.get("front_turn"));
     want[LoadCoal] = mul(capacity(Mines) / dim, D.get("coal_by_rail"), 1000) / 18000;
-    want[LoadIndustry] = D.get("loads_industry") / dim + capacity(Steelworks) / dim * 4 / 18000;
-    want[LoadFood] = mul(D.get("loads_food") / dim, date.month >= 9 && date.month <= 11 ? 1250 : 920, 1000);
+    want[LoadIndustry] = part(D.get("loads_industry"), left()) / dim + capacity(Steelworks) / dim * 4 / 18000;
+    want[LoadFood] = mul(part(D.get("loads_food"), left()) / dim, date.month >= 9 && date.month <= 11 ? 1250 : 920, 1000);
     int64_t turn = std::max<int64_t>(1, D.get("wagon_turn"));
     int64_t can = std::min(wagons_ * 1000 / turn, mul(locomotives_, D.get("loads_per_locomotive"), 1000));
     can = part(can, D.railWeather(now_.month));
@@ -489,7 +494,7 @@ void Economy::materials(int dim) {
     const Data& D = *data;
     const Date date = dateOf(day_);
     for (size_t r = 0; r < held_.size(); ++r) {                 // a region taken over comes back to work slowly; one lost is lost at once
-        if (work_[r] > held_[r]) work_[r] = held_[r];
+        if (work_[r] > held_[r]) { if (D.regions[r].moves) evacuate(int(r), work_[r] - held_[r]); work_[r] = held_[r]; }
         else if (work_[r] < held_[r] && (day_ - D.begins) % 3 == 0) work_[r] = std::min<int32_t>(held_[r], work_[r] + int32_t(D.get("region_recovery")) / 10);
     }
     for (auto& b : bombed_) b -= (b * int32_t(D.get("bomb_repair")) + 999) / 1000;
@@ -506,6 +511,11 @@ void Economy::materials(int dim) {
     for (size_t i = 0; i < D.routes.size(); ++i) {
         auto& r = D.routes[i];
         if (!running(int(i))) continue;
+        if (r.month[date.month - 1] < 0) {                      // it is we who deliver
+            const int64_t n = sold(i) / dim;
+            if (r.design >= 0) depot_[size_t(r.design)] -= n, now_.shipped[r.design] -= n; else stock_[r.mat] -= n, now_.imported[r.mat] -= n;
+            continue;
+        }
         int64_t kg = part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(now_.month)) / dim;
         kg = trades() ? part(kg, bought(r)) : part(kg, 1000 - part(r.pay, 1000 - std::min(1000, paid_)));
         if (flow_[i] >= 0) kg = part(kg, flow_[i]);
@@ -523,7 +533,7 @@ void Economy::materials(int dim) {
     use(Coal, part(mined, D.get("mines_own_coal")));
     use(Coal, mul(D.get("coal_railway") / dim, now_.railDone + 1, now_.railWant + 1));
     int64_t cold = date.month >= 11 || date.month <= 2 ? 1500 : date.month >= 5 && date.month <= 9 ? 600 : 1000;
-    int64_t stoves = part(D.get("coal_homes") / dim, cold), steelwork = part(part(capacity(Steelworks) / dim, hands), railShare_[LoadIndustry]);
+    int64_t stoves = part(part(D.get("coal_homes"), left()) / dim, cold), steelwork = part(part(capacity(Steelworks) / dim, hands), railShare_[LoadIndustry]);
     // German ore is poor: the more of it goes into the furnaces of the Reich, the less steel comes out.
     int64_t home = 0;
     for (size_t r = 0; r < work_.size(); ++r) if (D.regions[r].held > 0) home += int64_t(D.regions[r].share[OreMines]) * work_[r] / 1000;
@@ -532,7 +542,9 @@ void Economy::materials(int dim) {
     // Before a war the works make what is ordered: what the market takes, and on top of it the state's arms, which lift them out of a slump.
     if (peace_.on && !D.market.at.empty()) steelwork = std::min(steelwork, (part(D.capacity[Steelworks], D.market(now_.month)) + mul(sum(order_, ForShips + 1), 1000, D.get("rolled"))) / dim);
     int64_t oilwork = part(capacity(Synthetic) / dim, hands);
-    int64_t wants[4] = {D.get("coal_power") / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
+    // Power stations grow with the works they feed, where the row coal_by_floor says how much of their coal does.
+    const int64_t grown = D.get("coal_by_floor", 0), power = grown ? part(D.get("coal_power"), 1000 - grown + mul(grown, sum(floor_, kShops), std::max<int64_t>(1, sum(D.floor, kShops)))) : D.get("coal_power");
+    int64_t wants[4] = {part(power, left()) / dim, part(steelwork, D.get("coal_per_steel")) + part(oilwork, D.get("coal_per_oil")), D.get("coal_export") / dim, stoves}, got[4];
     static const int first[4] = {1000, 800, 500, 300};
     divide(wants, first, 4, std::max<int64_t>(0, std::min(stock_[Coal], mined + stock_[Coal] / 20)), got);
     for (int64_t g : got) use(Coal, g);
@@ -720,7 +732,7 @@ void Economy::fronts(const Demand& d, Supply& s, int dim) {
         want[ClaimArmy] += k == 1 ? D.get("petrol_home_army") / dim : k == 2 ? D.get("diesel_home_army") / dim : 0;
         want[ClaimAir] += k == 0 ? D.get("avgas_training") / dim : k == 1 ? D.get("petrol_air_force") / dim : 0;
         want[ClaimNavy] = (k == 3 ? D.get("fueloil_navy") : k == 2 ? D.get("diesel_navy") : 0) / dim;
-        want[ClaimCivil] = (k == 1 ? D.get("petrol_civil") : k == 2 ? D.get("diesel_civil") : k == 3 ? D.get("fueloil_civil") : 0) / dim;
+        want[ClaimCivil] = part(k == 1 ? D.get("petrol_civil") : k == 2 ? D.get("diesel_civil") : k == 3 ? D.get("fueloil_civil") : 0, left()) / dim;
         const int64_t w = std::max<int64_t>(1, sum(policy.fuel[k], kClaims));
         int64_t left = issue;
         for (int c = 0; c < kClaims; ++c) got[c] = std::min(want[c], mul(issue, policy.fuel[k][c], w)), left -= got[c];
@@ -943,7 +955,7 @@ Supply Economy::day(const Demand& demand) {
     if (!works_.empty()) worked();
     // Bread: the grain in the barns is spread over the days to the next harvest.
     // Foreign workers and prisoners are given less than Germans, the forces more: both on top of the people of 1939.
-    int64_t need = part(data->get("grain_need"), peace_.people) / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
+    int64_t need = part(part(data->get("grain_need"), peace_.people), left()) / dim, days = std::max(15, dayOf({date.year + (date.month >= 8), 8, 10}) - day_);
     need += (part(sum(foreign_, kPools), data->get("foreign_food")) + part(sum(service_, kServices), data->get("forces_food"))) * data->get("grain_head") / dim;
     now_.mouths += need;
     int64_t daily = data->buys ? now_.imported[Grain] / date.day : 0;       // what goes on coming in need not be kept in the barns
@@ -985,7 +997,7 @@ void Economy::monthEnds() {
     int64_t c = part(ration_, 400) + part(std::min<int64_t>(1000, civilGoods_), 200) + part(trades, 250) + part(homeCoal_, 100) + part(std::min<int64_t>(1000, (civilPetrol_ + civilDiesel_) / 2), 50);
     // In peace much of what people eat and wear is bought abroad, and who has no work lives on little.
     if (peace_.on) c -= part(1000 - met(FromFood), 250) + part(1000 - met(FromFibres), 200) + mul(peace_.idle, 1, 60000);
-    c += (48 - policy.week) * 4;                                // an hour at home is worth something too. Ours
+    c += (int(D.get("week_usual", 48)) - policy.week) * 4;      // an hour at home is worth something too, against the week they are used to. Ours
     comfort_ = int32_t(std::clamp<int64_t>(c, 0, 1000));
     for (int u = 0; u < kUses; ++u) {                           // who has all he can work is owed nothing
         const bool full = use_[u] * 10 >= mul(given_[u], D.get("steel_buffer_days") * 9, std::max(1, now_.days));

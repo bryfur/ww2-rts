@@ -1,0 +1,279 @@
+# The Soviet Union on 1939-09-01. Written by tools/nation/country_SU.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of sources.tsv or sources_more.tsv of the country; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	6000	kt	ours	low	Not found
+stock.ore	900	kt	ours	low	
+stock.steel	520	kt	ours	low	With the 135 kt of the state reserve in 1939 (accounts_more.tsv) and what lay in the works
+stock.copper	36	kt	ours	low	1939: the state reserve (accounts_more.tsv)
+stock.aluminium	9	kt	ours	low	
+stock.rubber	22	kt	ours	low	
+stock.explosive	30	kt	ours	low	
+stock.avgas	120	kt	ours	low	1939: of 1,300 kt with the state reserve and the army (accounts_more.tsv); how it divides is ours
+stock.petrol	480	kt	ours	low	
+stock.diesel	800	kt	ours	low	Kerosene for tractors and lamps most of it
+stock.fueloil	1500	kt	ours	low	
+stock.grain	74000	kt	ours	low	1936: what is left of the 75,000 of 1935, 9,420 of it with the state (WHEAT46_S); 1939: the harvest just brought in and what was over, 7,970 with the state
+shells.small	75	kt	ours	low	Cartridges
+shells.light	190	kt	GAU77	medium	21 million rounds for all guns in 1936, 45 million in 1939 (accounts_more.tsv); weights ours
+shells.heavy	170	kt	GAU77	medium	
+shells.armour	25	kt	ours	low	
+shells.flak	40	kt	ours	low	
+shells.bombs	80	kt	ours	low	
+capacity.mines	12600	kt	NARKHOZ_FUEL	medium	Coal and lignite: 9,900 made in January 1936, 12,200 in September 1939
+capacity.oremines	1150	kt	ours	low	Iron content, 13.9 Mt in 1936 and 13.5 in 1939 (accounts_more.tsv: made.ore)
+capacity.steelworks	1690	kt	ours	low	14.0 Mt a year in January 1936, 19.8 in September 1939 (accounts_more.tsv: capacity.steel); 1936 beat it, for the open hearths of that year came month by month
+capacity.synthetic	0.6	kt	ours	low	Next to nothing
+capacity.refinery	2560	kt	NARKHOZ_FUEL	medium	Crude oil: 2,190 a month in 1936, 2,520 in 1939
+capacity.buna	6	kt	MISHUSTIN	medium	Rubber out of alcohol: 25 kt in 1935, 40 planned for 1936; later years ours
+capacity.smelters	4.2	kt	ours	low	Volkhov and the Dnieper; 1940 about 60 kt
+capacity.powder	6.2	kt	ours	low	So that the shells find it
+floor.ammo	80	MRM	ours	low	From what was made, as all floors here
+floor.guns	34	MRM	ours	low	
+floor.tanks	17	MRM	ours	low	
+floor.trucks	74	MRM	ours	low	Every lorry of the country, not the army's alone
+floor.planes	64	MRM	ours	low	
+floor.ships	53	MRM	ours	low	
+floor.rail	40	MRM	ours	low	
+floor.civil	300	MRM	ours	low	
+men.farm	16000	thousand	ours	low	39 million on the land in 1936 and 35 in 1939 (accounts_more.tsv); men and women by branch ours, here and below
+men.base	1330	thousand	SOC36	medium	466 thousand in coal and ore, ironworks, oil, chemicals and power
+men.arms	1640	thousand	SOC36	medium	2.1 million in metal with the ironworks, 2.8 in 1939 (NARKHOZ60)
+men.build	1290	thousand	SOC36	medium	2.2 million, 1.56 in 1939 (NKVOV)
+men.transport	2650	thousand	SOC36	medium	
+men.civil	9900	thousand	ours	low	What is left of 24.8 million workers and employees, 29.5 in 1939
+women.farm	19000	thousand	ours	low	
+women.base	440	thousand	ours	low	
+women.arms	760	thousand	ours	low	
+women.build	270	thousand	ours	low	
+women.transport	650	thousand	ours	low	
+women.civil	9180	thousand	ours	low	8.5 million women among them in 1936, 11.3 in 1939
+foreign.farm	120		ours	low	How the prisoners of the NKVD divide between trades is ours, here and below, after HOOVER_KHL and GREB_GOLD: railways, canals and roads first, then timber, gold, coal and the farms of the colonies
+foreign.base	150		ours	low	Gold of the Kolyma, coal of Vorkuta
+foreign.arms	40		ours	low	
+foreign.build	400		ours	low	
+foreign.transport	30		ours	low	
+foreign.civil	260		ours	low	Timber most of all
+service.army	1660	thousand	MELT	medium	
+service.air	212	thousand	MELT	medium	
+service.navy	187	thousand	MELT	medium	
+rm_per_worker	252		ours	low	What a worker in metal turned out against a German: with the hours of the time and the machines of the first plans
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	200		ours	low	A shell is filled with less than a German one
+copper_home	12.5	kt	ours	low	About 100 kt a year, 1940 some 160; in these books it does not grow
+copper_civil	7	kt	ours	low	
+rubber_civil	5.5	kt	ours	low	
+ore_per_steel	795		ours	low	Iron in the ore over steel made, 1936 to 1940 between .73 and .85
+lean_ore	1000		ours	low	The works lie by their own ore
+lean_loss	600		borrowed	low	As in Germany
+rolled	745		NARKHOZ_STEEL	medium	12,454 of 16,400 in 1936
+ore_flow	0	kt	ours	low	What is dug
+ore_days	60		ours	low	
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	5	kt	MISHUSTIN	medium	785 kt with pig iron and rails in 1936, 236 in 1937
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	26		DYN51	medium	889 kt in 1940; 1936 ours
+refinery_petrol	112		DYN51	medium	2,430 kt in 1935, 4,435 in 1940 with aviation spirit
+refinery_diesel	250		ours	low	Kerosene and gas oil
+refinery_fueloil	390		ours	low	Mazut
+mines_own_coal	80		ours	low	
+coal_railway	3350	kt	ours	low	
+coal_power	5900	kt	ours	low	Power and industry
+coal_homes	1100	kt	ours	low	Most hearths burn wood
+coal_export	20	kt	STJB57	medium	1.8 Mt in 1936
+coal_per_steel	1550		ours	low	
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	40000		ours	low	466 thousand in 1936
+steelmen_per_mt	300000		ours	low	
+chemists	720000		ours	low	Oil, chemicals, power
+chemists_more	60000		ours	low	
+wagons	680000		SOC36	medium	Of two axles
+locomotives	25115		STJB58	medium	
+wagon_turn	7100		ours	low	68,100 loaded a day in 1935, 89,800 in 1937, 97,900 in 1940
+loads_per_locomotive	4100		ours	low	
+loads_army	160000		ours	low	
+loads_industry	1130000		ours	low	
+loads_food	660000		ours	low	
+coal_by_rail	800		ours	low	
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	3300	thousand	SOC36	medium	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	230		ours	low	
+upkeep_steel	270	kt	ours	low	With rails, dams and towns: what builds nothing that these books count
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	Germany's by nothing, 1
+lead_oremines	10		borrowed	low	Germany's by nothing, 1
+lead_steelworks	18		borrowed	low	Germany's by nothing, 1
+lead_synthetic	18		borrowed	low	Germany's by nothing, 1
+lead_refinery	9		borrowed	low	Germany's by nothing, 1
+lead_buna	15		borrowed	low	Germany's by nothing, 1
+lead_smelters	12		borrowed	low	Germany's by nothing, 1
+lead_powder	10		borrowed	low	Germany's by nothing, 1
+lead_floor	9		borrowed	low	Germany's by nothing, 1
+floor_grow_most	80		borrowed	low	Germany's by nothing, 1
+floor_grow_least	4000		borrowed	low	Germany's by nothing, 1
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	55		ours	low	
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	140		ours	low	By order of the People's Commissar
+floor_move_kept	880		borrowed	low	As in Germany
+floor_move_months	4		borrowed	low	As in Germany
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	640		ours	low	People had never lived better than this
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	450		ours	low	The tractors of the stations plough half the land
+farm_diesel_loss	300		ours	low	
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	30000		ours	low	
+farm_exempt	300		ours	low	
+farm_workers	35500	thousand	ours	low	So that the harvests of history stand
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	37		ours	low	
+foreign_peace	4000	thousand	ours	low	The prisoners of the NKVD are there in peace as in war: more than there ever were, so that all are counted
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	120000		ours	low	Men with the colours who are in no division
+recruits_in_training	0		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	18900	thousand	ours	low	
+civil_goods_1939	150000		ours	low	
+cohort_fit	750		ours	low	Of the men who reach the age
+grain_need	6250	kt	ours	low	72 Mt a year with seed and fodder (accounts_more.tsv: need.grain), 75 in 1939
+harvest	75000	kt	GRAIN_IST	medium	1935
+nitrogen_to_powder	20		ours	low	Hardly any fertiliser was used on grain
+petrol_home_army	18	kt	ours	low	
+diesel_home_army	12	kt	ours	low	
+petrol_air_force	9	kt	ours	low	
+avgas_training	42	kt	ours	low	
+fueloil_navy	45	kt	ours	low	
+diesel_navy	8	kt	ours	low	
+petrol_civil	235	kt	ours	low	What is made less what is sold and the army's
+diesel_civil	590	kt	ours	low	Tractors and lamps
+fueloil_civil	960	kt	ours	low	Power stations, ships and locomotives in the south
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	3000		ours	low	
+squadrons_heavy_fighters	0		ours	low	
+squadrons_bombers	4200		ours	low	
+squadrons_dive_bombers	0		ours	low	
+squadrons_transports	250		ours	low	
+idle	0	thousand	ITOGI67	medium	The state counted nobody as out of work
+reserve	700	thousand	ours	low	Soldiers of the war of 1914 and of the civil war
+reserve_served	7893	thousand	MELT	medium	accounts_more.tsv: reserve.trained
+officers	178000		ours	low	So that an army of 868,000 has nine tenths of what it wants
+reserve_officers	230000		ours	low	
+cadets	56000		ours	low	
+officers_other	1500		ours	low	
+officers_lost	400		ours	low	Beside the terror: events_history.tsv
+officers_of_class	12		ours	low	
+officers_joined	29		borrowed	low	As in Germany
+officers_peace	100		ours	low	The army counted commanders, engineers, doctors and commissars
+officers_war	62		ours	low	
+winter_build	300		ours	low	They build in frost as well
+trades_hire	0		ours	low	
+aircraft_worn	32		borrowed	low	As in Germany
+aircraft_retired	45		borrowed	low	As in Germany
+fit_least	450		borrowed	low	As in Germany
+peace_strength	460		OOB	medium	The mean of its divisions: territorial ones had one man in seven
+ration_at	1100		borrowed	low	Not asked where the plan divides
+winter_other	0		ours	low	
+hired_of	1		ours	low	Whoever looks for work has it at once
+export_free	550		ours	low	Britain, America and the Netherlands paid in money
+export_dumped	900		ours	low	
+free_metals	800		ours	low	
+free_food	300		ours	low	
+free_fibres	600		ours	low	
+free_rest	500		ours	low	Machines of America and Britain; the German ones on credit
+swap_dearer	1100		ours	low	
+swap_food	500		ours	low	
+swap_fibres	400		ours	low	
+swap_ore	0		ours	low	
+swap_oil	0		ours	low	
+swap_metals	200		ours	low	
+swap_rubber	0		ours	low	
+swap_rest	500		ours	low	
+class_serving	620	thousand	ours	low	The class of the last autumn
+class_age	11		ours	low	
+exchange	4050	MRM	GREB_GOLD	medium	626 t of gold in 1935; for 1939 ours: with what was dug since and the Spanish gold
+exchange_kept	3300	MRM	ours	low	What nobody touches
+abroad_metals	9	MRM	TRADE_66	medium	Lead, tin, nickel
+abroad_food	3	MRM	ours	low	
+abroad_fibres	6	MRM	ours	low	Wool, hides
+abroad_rest	20	MRM	TRADE_66	medium	Machines above all: a third of all that was bought
+abroad_grows	0		ours	low	
+soldier_costs	290		ours	low	So that the forces of 1936 cost 14,858 million roubles (HARRISON_D)
+fort_costs	150		ours	low	
+credit	400	MRM	ours	low	
+price_weight	30000000		borrowed	low	As in Germany
+war.copper_home	12.5	kt	ours	low	As in peace
+war.copper_civil	4	kt	ours	low	Once war has come
+war.rubber_civil	3	kt	ours	low	Once war has come
+war.ore_per_steel	795		ours	low	As in peace
+war.ore_flow	0	kt	ours	low	As in peace
+war.ore_days	60		ours	low	The yards are emptied
+war.export_steel	1	kt	ours	low	Once war has come
+war.coal_power	5900	kt	ours	low	As in peace
+war.coal_homes	1100	kt	ours	low	As in peace
+war.coal_export	1	kt	ours	low	Once war has come
+war.loads_army	420000		ours	low	Once war has come
+war.loads_industry	1130000		ours	low	As in peace
+war.loads_food	660000		ours	low	As in peace
+war.upkeep_steel	270	kt	ours	low	As in peace
+war.new_men	60000		ours	low	Boys and girls of fourteen and more
+war.civil_goods_1939	150000		ours	low	As in peace
+war.petrol_home_army	60	kt	ours	low	Once war has come
+war.diesel_home_army	45	kt	ours	low	Once war has come
+war.petrol_air_force	16	kt	ours	low	Once war has come
+war.avgas_training	40	kt	ours	low	Once war has come
+war.fueloil_navy	50	kt	ours	low	Once war has come
+war.diesel_navy	9	kt	ours	low	Once war has come
+war.petrol_civil	150	kt	ours	low	Lorries and tractors go to the army
+war.diesel_civil	400	kt	ours	low	Once war has come
+war.squadrons_fighters	6500		ours	low	Once war has come
+war.squadrons_heavy_fighters	0		ours	low	Once war has come
+war.squadrons_bombers	4000		ours	low	Once war has come
+war.squadrons_dive_bombers	1500		ours	low	Once war has come
+war.squadrons_transports	400		ours	low	Once war has come
+norm.synthetic	0.6	kt	ours	low	
+norm.powder	6.2	kt	ours	low	The works of 1939
+buys_in_war	1		ours	low	Whoever still sells
+planned	1		ours	low	The plan divides the steel; there is no market for it
+from_land	150	thousand	DAVIES_GAP	low	How many a month the villages give to works, building sites and towns when these lack hands: 24.8 million workers and employees in 1936, 29.5 in 1939
+called_at	19		SU_AGE36	low	
+called_most	5300	thousand	ours	low	What came to the colours in the first days of the war
+class_before	640	thousand	ours	low	The class a year older
+recall_ready	1		ours	low	Who is called back is with the troops
+coal_by_floor	600		ours	low	Thousandths of the coal for power and industry that grow with the factories
+war.rm_per_worker	290		ours	low	Once war has come: rounds and tanks made simpler, one bench for one cut, and whoever stands at it stays eleven hours
+by_region	1		ours	low	With a region go its people, hearths and loads
+week_usual	41		ours	low	Seven hours, five days in six
+tanks_worn	2		ours	low	Thousandths of the tanks that are worn out in a month of peace
+move_months	5		MSU_EVAC	low	From the last shift at the old place to the first at the new
+home_prices	2400		ours	low	What a mark's worth of arms costs at home in roubles of foreign trade, thousandths: so that the forces cost what the budget says
+stores_bought	100		ours	low	
+flight	0	MRM	ours	low	No money leaves the country without a stamp
+fit_until	194107		ours	low	How far out/economy --fit follows the lists

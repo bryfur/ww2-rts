@@ -149,7 +149,8 @@ T = [('infantry', 'Infantry division, active', 17200, 5300, 18, 'rifle=11500 mg=
 ('dcr', 'Armoured division', 6500, 0, 24, 'rifle=2500 mg=140 at_gun=24 field_gun=12 heavy_howitzer=12 light_tank=90 support_tank=68 carrier=60 truck=950 tractor=50', 0, 'The first two in January 1940'),
 ('dlc', 'Light cavalry division', 10500, 2200, 20, 'rifle=6000 mg=340 mortar=30 at_gun=36 field_gun=12 heavy_howitzer=12 light_tank=12 carrier=50 truck=1150', 0, ''),
 ('fortress', 'Fortress sector', 12000, 3000, 14, 'rifle=8000 mg=500 mortar=30 at_gun=60 field_gun=40 heavy_howitzer=20 truck=150', 22, 'Beside the guns of the works')]
-c.types(T, 'Kinds of division: men, horses and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).')
+WAYS = dict(turns={'cavalry': 'dlm', 'motor': 'dcr'}, armoured=('dcr', 'dlm'), infantry=('infantry', 'motor', 'seriesa', 'seriesb'))
+c.types(T, 'Kinds of division: men, horses and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).', **WAYS)
 c.pipeline([], 'Works on the way in September 1939: not found.')
 births = {1891: 866, 1892: 855, 1893: 874, 1894: 855, 1895: 834, 1896: 865, 1897: 859, 1898: 843, 1899: 847, 1900: 827, 1901: 857, 1902: 845, 1903: 826, 1904: 818, 1905: 807, 1906: 806, 1907: 773, 1908: 791, 1909: 769, 1910: 774, 1911: 742, 1912: 750, 1913: 745, 1914: 594, 1915: 387, 1916: 313, 1917: 343, 1918: 399, 1919: 403, 1920: 834, 1921: 811, 1922: 760, 1923: 761, 1924: 753, 1925: 770}
 def serving(y): return 0 if y > 1919 else int(births[y] * 1000 * .4 * (.93 if y >= 1905 else .75 if y >= 1900 else .45))

@@ -38,6 +38,7 @@ void Economy::wishes(int64_t (&want)[kAbroad][kPurses]) const {
     auto add = [&](Abroad k, int64_t n, int64_t free) { want[k][Free] += part(n, free), want[k][Clearing] += n - part(n, free); };
     for (size_t i = 0; i < D.routes.size(); ++i) if (running(int(i))) {
         auto& r = D.routes[i];
+        if (r.month[date.month - 1] < 0) continue;              // that is sold: tradeMonth()
         if (r.design >= 0) { add(FromArms, mul(part(r.month[date.month - 1], r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free); continue; }      // thousandths of a piece
         add(classOf(r.mat), mul(part(part(r.month[date.month - 1], ordered(r.mat)), r.scale.at.empty() ? 1000 : r.scale(month)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
     }
@@ -61,8 +62,14 @@ void Economy::tradeMonth(int month) {
     earned = part(earned, 1000 - std::clamp<int64_t>(dearer1, -500, 500) / 2);
     if (dearer1 < 0) p.prices -= dearer1 / 40;
     // Free currency is paid in few countries, and most of them have goods enough of their own: whoever wants more of it sells below his cost.
-    const int64_t usual = D.get("export_free"), free = part(earned, policy.dollars), lost = part(part(earned, std::max<int64_t>(0, policy.dollars - usual)), D.get("export_dumped"));
+    const int64_t usual = D.get("export_free"), lost = part(part(earned, std::max<int64_t>(0, policy.dollars - usual)), D.get("export_dumped"));
+    int64_t free = part(earned, policy.dollars);
     earned -= std::min(lost, earned - free);
+    // What is sold by contract, piece by piece out of the stores, on top of the goods that no book here follows.
+    for (size_t i = 0; i < D.routes.size(); ++i) if (const Route& r = D.routes[i]; running(int(i)) && r.price > 0) if (const int64_t n = sold(i); n > 0) {
+        const int64_t rm = mul(n, r.price, 1000000);
+        earned += rm, free += part(rm, r.free);
+    }
 
     wishes(p.want);
     int64_t want[kAbroad], got[kAbroad], more[kAbroad] = {};
@@ -99,6 +106,15 @@ void Economy::tradeMonth(int month) {
     p.earned = earned, p.freeEarned = free;
     p.exchange = std::max<int64_t>(0, std::min(p.exchange + free + D.invisiblesFree(month), D.get("exchange_kept")) + left - flight);
     p.clearing = p.clearing + earned - free + D.invisibles(month) - sent;
+}
+
+// What a country sells it has: of every contract as much as the stores hold two months of. Ours.
+int64_t Economy::sold(size_t i) const {
+    const Route& r = data->routes[i];
+    const int64_t want = -part(r.month[dateOf(day_).month - 1], r.scale.at.empty() ? 1000 : r.scale(monthOf(day_)));
+    if (want <= 0) return 0;
+    const int64_t n = part(want, flow_[i] >= 0 ? flow_[i] : 1000);
+    return std::min(n, std::max<int64_t>(0, r.design >= 0 ? depot_[size_t(r.design)] : stock_[r.mat]) / 2);
 }
 
 int64_t Economy::met(Abroad k) const {

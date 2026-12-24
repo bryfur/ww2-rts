@@ -77,6 +77,11 @@ void Campaign::muster(Country& home) {
     }
 }
 
+bool Campaign::fights(uint8_t nation, const std::string& land) const {
+    for (size_t n = 0; n < nations.size(); ++n) if (nations[n].name == land) return enemies(nation, uint8_t(n)) && !nations[n].fallen;
+    return false;
+}
+
 void Campaign::account(Country& home) {
     Economy& e = home.economy;
     const Data& data = *home.files->data;
@@ -98,16 +103,16 @@ void Campaign::account(Country& home) {
     for (auto& c : home.files->events) if (!c.needs.empty()) if (int r = data.region(c.needs); first[size_t(r)] < 0) first[size_t(r)] = c.day;
     for (size_t i = 0; i < home.taken.size(); ++i) {
         auto& c = home.files->events[i];
-        if (home.taken[i] || c.key.rfind("cause.", 0) == 0 || c.key.rfind("need.", 0) == 0 || c.key.rfind("region.", 0) == 0) continue;
+        if (home.taken[i] || c.key.rfind("cause.", 0) == 0 || c.key.rfind("need.", 0) == 0 || c.key.rfind("away.", 0) == 0 || c.key.rfind("region.", 0) == 0 || c.key == "recall") continue;
         bool now = c.day <= e.today();
         // What comes of a war comes with that war: a blockade as soon as it is declared, bombs on their day if it is still fought then.
         if (!c.war.empty()) {
-            const bool at = [&] { for (size_t n = 0; n < nations.size(); ++n) if (nations[n].name == c.war) return enemies(home.nation, uint8_t(n)) && !nations[n].fallen; return false; }();
+            const bool at = fights(home.nation, c.war);
             if (c.key.rfind("bomb.", 0) == 0) { if (now && !at) home.taken[i] = 1; now = now && at; }
             else now = at;
         }
         if (c.key.rfind("route.", 0) == 0) if (const int r = data.route(c.key.substr(6)); r >= 0 && data.routes[size_t(r)].blockade && e.sailed(r)) { home.taken[i] = now; continue; }        // the navies keep the blockade now
-        if (c.key == "war") now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before
+        if (c.key == "war" && c.war.empty()) now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before. A row that names a country: only a war with that one is a great war
         if (c.key == "war" && !e.peace()) now = false;
         if (!c.needs.empty()) {
             const int r = data.region(c.needs), since = home.since[size_t(r)];
@@ -172,7 +177,8 @@ void Campaign::account(Country& home) {
     if (e.peace()) {                                            // who stands beside the peace strength came out of the reserve; new divisions have their recruits from the economy
         int64_t called = 0;
         for (auto& u : units) if (u.nation == home.nation && !u.gone_() && u.wave >= 0 && u.ready < kNever) called += std::max(0, u.men - u.peace);
-        e.recall(called);
+        // What history called back for a small war or a crisis is there as well: these men fill the divisions, whoever else has been called.
+        e.recall(std::max(called, nation::recalls(*home.files, e.today(), [&](const std::string& land) { return fights(home.nation, land); })));
     }
     if (e.peace()) away = 0;                                    // in garrison: that a division has two thirds of its men is the economy's reckoning too
     e.furlough(away - home.onLeave), home.onLeave = away;
@@ -213,9 +219,22 @@ void Campaign::account(Country& home) {
         q.usedShells = q.usedFuel = q.usedAvgas = 0;
     }
 
-    if (e.peace()) d = nation::usual(e, d);                     // the recruits go to their garrisons, the map need not carry them
-    const bool garrisons = e.peace();
-    const Supply s = e.day(d);
+    const bool garrisons = e.peace() && !nations[home.nation].foes;           // not in a small war that does not end the peace of its economy: then the depots feed a front
+    if (garrisons) d = nation::usual(e, d);                     // the recruits go to their garrisons, the map need not carry them
+    Demand far;                                                 // a war beyond the map takes its share, and none of that comes to a depot here
+    nation::beyond(*home.files, e, far);
+    for (int f = 0; f < kFronts; ++f) {
+        auto &a = d.front[f], &b = far.front[f];
+        for (int c = 0; c < kShells; ++c) a.shells[c] += b.shells[c];
+        for (int k = 0; k < 3; ++k) a.fuel[k] += b.fuel[k];
+        for (int i = 0; i < kDesigns; ++i) a.lost[i] += b.lost[i], a.broken[i] += b.broken[i];
+        a.dead += b.dead, a.hurt += b.hurt, a.trains += b.trains;
+    }
+    Supply s = e.day(d);
+    for (int f = 0; f < kFronts; ++f) {
+        for (int c = 0; c < kShells; ++c) s.front[f].shells[c] = std::max<int64_t>(0, s.front[f].shells[c] - far.front[f].shells[c]);
+        for (int k = 0; k < 3; ++k) s.front[f].fuel[k] = std::max<int64_t>(0, s.front[f].fuel[k] - far.front[f].fuel[k]);
+    }
     // The men for new divisions come out of those that know their trade, no more than one in twenty of any.
     int64_t named = 0;
     for (auto& g : s.given) for (auto& u : units) if (u.nation == home.nation && u.formation == g.formation && u.men > 0) {

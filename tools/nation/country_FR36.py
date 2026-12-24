@@ -1,6 +1,6 @@
 # France in peace, from 1 January 1936: data/countries/FR/economy/1936-01-01/ (country.py). Run: country_FR36.py ROOT. It writes the files of 1939 as well, from which it takes models, regions and divisions.
 # Money: a Reichsmark is 0.40 dollars all the time; the franc falls (Policy::money): 15.15 to the dollar on the first day, 16.4, 24.7, 34.8 and 39.8 in the mean of 1936 to 1939 (BMS41).
-from country_FR import D as LATER, R, T as KINDS, births, own as war, E as WAR, c as c39
+from country_FR import D as LATER, R, T as KINDS, births, own as war, WAYS, E as WAR, c as c39
 from country import *
 import sys
 
@@ -102,7 +102,7 @@ C += [('invisibles_free', m, v, 'MRM', OURS, 'Travellers, freight, what is owed,
 c.curves(C, '1936-01')
 
 start = {'infantry': 24, 'motor': 7, 'cavalry': 4, 'dlm': 1, 'fortress': 3}
-c.types([(*t[:6], start.get(t[0], 0), t[7]) for t in KINDS], 'Kinds of division, as in ../types.tsv; start: how many on 1 January 1936 (data/oob/units_1936-01-01.tsv), those of Africa among the infantry.')
+c.types([(*t[:6], start.get(t[0], 0), t[7]) for t in KINDS], 'Kinds of division, as in ../types.tsv; start: how many on 1 January 1936 (data/oob/units_1936-01-01.tsv), those of Africa among the infantry.', **WAYS)
 c.pipeline([], 'Works on the way: not found.')
 def serving(y): return births[y] * 400 if y < 1915 else births[y] * 200 if y == 1915 else 0
 c.cohorts(births, serving, 'Births by year, as in ../cohorts.tsv; serving: who has served or serves, all until the class of 1914 and half of 1915: ours.')

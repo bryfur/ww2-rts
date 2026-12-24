@@ -1,0 +1,100 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1937-06-15	officers	-9000		ours	The terror in the army: 28,685 commanders thrown out for political reasons in 1937 to 1939 (Suvenirov, data/oob/purge_1937.tsv), more than 11,000 arrested, about a third let back by 1940; how they fall on the months is ours			
+1937-11-15	officers	-6500		ours				
+1938-04-15	officers	-5500		ours				
+1938-08-15	officers	-3000		ours				
+1939-11-15	officers	6000		ours	Let back out of the camps or into their ranks			
+1940-03-15	officers	45000		ours	Out of the reserve and from courses of some months			
+1940-10-15	officers	60000		ours				
+1936-11-05	gain.exchange	1435	MRM	WP_GOLD	510 t of gold that Madrid sent for safe keeping and to pay for arms; what Moscow delivered for it had no price here (routes spain_*)			
+1939-05-15	recall	60	thousand	MELT	For the river in Mongolia			
+1939-09-07	recall	3285	thousand	MELT	2,610 thousand called up from 7 September as an exercise, before the march into Poland (MELT), and the first of the autumn's class			
+1939-10-15	recall	1000	thousand	MELT	Sent home again from October on			
+1939-11-20	recall	20	thousand	MELT				
+1939-12-20	recall	700	thousand	MELT	For the war against Finland			Finland
+1940-02-10	recall	1320	thousand	MELT				Finland
+1940-04-20	recall	960	thousand	MELT				Finland
+1940-08-15	recall	320	thousand	MELT	Sent home for the harvest (UMD_40)			Finland
+1940-11-01	recall	0	thousand	MELT				
+1941-05-20	recall	805	thousand	MELT	Called to exercises in May and June (MELT)			
+1939-05-11	away.east.dead	2500		KRIVOSHEEV	Khalkhin Gol, far beyond this map: 9,703 dead until September			
+1939-05-11	away.east.hurt	4000		KRIVOSHEEV				
+1939-05-11	away.east.shells	180		ours				
+1939-05-11	away.east.petrol	120		ours				
+1939-05-11	away.east.avgas	60		ours				
+1939-05-11	away.east.tanks	8		ours				
+1939-05-11	away.east.planes	9		ours				
+1939-05-11	away.east.trucks	12		ours				
+1939-05-11	away.east.part_small	200		ours				
+1939-05-11	away.east.part_light	350		ours				
+1939-05-11	away.east.part_heavy	300		ours				
+1939-05-11	away.east.part_armour	40		ours				
+1939-05-11	away.east.part_flak	40		ours				
+1939-05-11	away.east.part_bombs	70		ours				
+1939-09-16	away.east.dead	0		WP_KHALKHIN				
+1939-09-16	away.east.hurt	0		WP_KHALKHIN				
+1939-09-16	away.east.shells	0		WP_KHALKHIN				
+1939-09-16	away.east.petrol	0		WP_KHALKHIN				
+1939-09-16	away.east.avgas	0		WP_KHALKHIN				
+1939-09-16	away.east.tanks	0		WP_KHALKHIN				
+1939-09-16	away.east.planes	0		WP_KHALKHIN				
+1939-09-16	away.east.trucks	0		WP_KHALKHIN				
+1939-11-30	need.north.dead	33000		KRIVOSHEEV	126,875 dead and missing until March			
+1939-11-30	need.north.hurt	70000		KRIVOSHEEV	264,908 wounded, sick and frozen			
+1939-11-30	need.north.shells	900		ours				
+1939-11-30	need.north.petrol	900		ours				
+1939-11-30	need.north.diesel	200		ours				
+1939-11-30	need.north.avgas	700		ours				
+1939-11-30	need.north.tanks	28		ours				
+1939-11-30	need.north.planes	12		ours				
+1939-11-30	need.north.trucks	15		ours				
+1939-11-30	need.north.part_small	150		ours				
+1939-11-30	need.north.part_light	330		ours				
+1939-11-30	need.north.part_heavy	380		ours				
+1939-11-30	need.north.part_armour	20		ours				
+1939-11-30	need.north.part_flak	10		ours				
+1939-11-30	need.north.part_bombs	110		ours				
+1940-03-13	need.north.dead	0		KRIVOSHEEV				
+1940-03-13	need.north.hurt	0		KRIVOSHEEV				
+1940-03-13	need.north.shells	0		KRIVOSHEEV				
+1940-03-13	need.north.petrol	0		KRIVOSHEEV				
+1940-03-13	need.north.diesel	0		KRIVOSHEEV				
+1940-03-13	need.north.avgas	0		KRIVOSHEEV				
+1940-03-13	need.north.tanks	0		KRIVOSHEEV				
+1940-03-13	need.north.planes	0		KRIVOSHEEV				
+1940-03-13	need.north.trucks	0		KRIVOSHEEV				
+1941-06-22	war	1		KRIVOSHEEV	The war with Germany			Germany
+1941-06-22	route.germany_grain	0		ours				Germany
+1941-06-22	route.germany_oil	0		ours				Germany
+1941-06-22	route.germany_petrol	0		ours				Germany
+1941-06-22	route.aid_aircraft	1		ours				Germany
+1941-06-22	route.aid_tanks	1		ours				Germany
+1941-06-22	route.aid_aluminium	1		ours				Germany
+1941-06-22	route.aid_copper	1		ours				Germany
+1941-06-22	route.aid_avgas	1		ours				Germany
+1941-06-22	route.aid_grain	1		ours				Germany
+1941-06-22	need.west.dead	500000		KRIVOSHEEV	3,137,673 dead, missing and captured until December, mostly captured			
+1941-06-22	need.west.hurt	215000		KRIVOSHEEV	1,336,147			
+1941-06-22	need.west.shells	2300		ours				
+1941-06-22	need.west.petrol	5500		ours				
+1941-06-22	need.west.diesel	2500		ours				
+1941-06-22	need.west.avgas	2600		ours				
+1941-06-22	need.west.tanks	330		KRIVOSHEEV	20,500 of 28,200 lost in 1941			
+1941-06-22	need.west.planes	200		KRIVOSHEEV				
+1941-06-22	need.west.guns	90		ours				
+1941-06-22	need.west.trucks	90		ours				
+1941-06-22	need.west.part_small	170		ours				
+1941-06-22	need.west.part_light	320		ours				
+1941-06-22	need.west.part_heavy	260		ours				
+1941-06-22	need.west.part_armour	50		ours				
+1941-06-22	need.west.part_flak	80		ours				
+1941-06-22	need.west.part_bombs	120		ours				
+1941-07-10	region.west	0		ours	Minsk fell on 28 June			
+1941-08-20	region.donets	750		ours	The Dnieper is reached			
+1941-09-20	region.donets	520		ours	Kiev			
+1941-10-25	region.donets	180		ours	Kharkov and Stalino			
+1941-09-08	region.leningrad	300		WP_LENINGRAD	The ring is closed; the works go on with what they have			
+1941-10-20	region.moscow	620		WP_MOSCOW41	The works are taken down			
+1942-01-15	region.moscow	850		ours				
+1942-02-01	region.leningrad	200		ours				

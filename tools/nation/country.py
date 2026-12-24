@@ -12,9 +12,29 @@ def read(path):
         rows.append(dict(zip(head, c + [''] * (len(head) - len(c)))))
     return head, rows
 
+# The months from `first` on, and what was made in each when only the years are known: {1936: pieces in the year, ..., 1941: [a month in each quarter]}. The line is smooth and the
+# sum of every year is the source's; how it runs within the year is ours.
+def months(first, n): return [f'{int(first[:4]) + (int(first[5:]) - 1 + i) // 12}-{(int(first[5:]) - 1 + i) % 12 + 1:02d}' for i in range(n)]
+def spread(years, when, rounds=6):
+    of = {}
+    for y, v in years.items():
+        for m in range(12): of[(y, m)] = v[m // 3] if isinstance(v, (list, tuple)) else v / 12
+    keys = sorted(of)
+    x = [of[k] for k in keys]
+    for _ in range(rounds):
+        x = [sum(x[max(0, i - 2):i + 3]) / len(x[max(0, i - 2):i + 3]) for i in range(len(x))]
+        for y, v in years.items():
+            at = [i for i, k in enumerate(keys) if k[0] == y]
+            parts = [at[q:q + 3] for q in (0, 3, 6, 9)] if isinstance(v, (list, tuple)) else [at]
+            for q, p in enumerate(parts):
+                want, got = v[q] * 3 if len(parts) > 1 else v, sum(x[i] for i in p)
+                for i in p: x[i] = x[i] * want / got if got else 0
+    value = dict(zip(keys, x))
+    return [max(0, value[(int(m[:4]), int(m[5:]) - 1)]) for m in when]
+
 class Country:
-    def __init__(self, root, ident, start):
-        self.root, self.id, self.start = root, ident, start
+    def __init__(self, root, ident, start, like=None):          # like: the start whose list of rows it has in start.tsv; a country that is at peace on 1 September 1939 has that of 1936
+        self.root, self.id, self.start, self.like = root, ident, start, like or start
         self.german = os.path.join(root, 'data/nation')
         self.out = os.path.join(root, 'data/countries', ident, 'economy', *([start] if start != '1939-09-01' else []))
         os.makedirs(self.out, exist_ok=True)
@@ -66,7 +86,7 @@ class Country:
 
     # start.tsv: our own rows {key: (value, source, note)}, sizes [(prefixes, factor, of what)] for the rest, which are Germany's.
     def begin(self, own, sizes, about):
-        head, rows = self.germany('start.tsv')
+        head, rows = read(os.path.join(self.german, *([self.like] if self.like != '1939-09-01' else []), 'start.tsv'))
         left, out = dict(own), []
         for r in rows:
             k = r['key']
@@ -90,7 +110,7 @@ class Country:
         self.write('designs.tsv', about, ['id', 'name', 'kind', 'shop', 'from', 'price_rm', 'steel_kg', 'aluminium_kg', 'rubber_kg', 'build_months', 'learn', 'stock', 'fielded', 'source', 'note'], rows)
 
     def regions(self, rows, about):                             # id, name, eight plants and the floor in thousandths
-        self.write('regions.tsv', about, ['id', 'name', *PLANTS, 'floor', 'held', 'working', 'taken_from', 'own_ore', 'source', 'note'], [[*r, 1000, 1000, '', 0, 'ours', ''] for r in rows])
+        self.write('regions.tsv', about, ['id', 'name', *PLANTS, 'floor', 'held', 'working', 'taken_from', 'own_ore', 'moves', 'source', 'note'], [[*r[:11], 1000, 1000, '', 0, r[11] if len(r) > 11 else 0, 'ours', r[12] if len(r) > 12 else ''] for r in rows])
 
     # id, name, good, tonnes or pieces a month, price, thousandths in free currency, route at sea, source, note, from, until; `blockade`: ids that nothing but a blockade shuts.
     def routes(self, rows, about, shut=()):
@@ -108,8 +128,10 @@ class Country:
         rows = [r for r in base if r[0] not in have] + list(own) + [(r['id'], r['month'], r['value'], r['unit'], 'borrowed', '') for r in self.germany('curves.tsv')[1] if r['id'] == 'rail_weather' and 'rail_weather' not in have]
         self.write('curves.tsv', 'Columns as in data/nation/curves.tsv.', ['id', 'month', 'value', 'unit', 'source', 'note'], rows)
 
-    def types(self, rows, about):                               # id, name, men, horses, weeks, equipment, start, note
-        self.write('types.tsv', about, ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'source', 'note'], [[*t[:7], 1, 'army', '', 'OOB', t[7]] for t in rows])
+    # id, name, men, horses, weeks, equipment, start, note. turns: {id: 'into these'}, what a player can have one turned into; armoured, infantry: which he can raise, by the sort they are offered as; since: from which day.
+    def types(self, rows, about, turns={}, armoured=(), infantry=(), since={}):
+        offer = {**{k: 'armoured' for k in armoured}, **{k: 'infantry' for k in infantry}}
+        self.write('types.tsv', about, ['id', 'name', 'men', 'horses', 'weeks', 'equipment', 'start', 'division', 'service', 'becomes', 'turns', 'offer', 'since', 'source', 'note'], [[*t[:7], 1, 'army', '', turns.get(t[0], ''), offer.get(t[0], ''), since.get(t[0], ''), 'OOB', t[7]] for t in rows])
         self.write('establishments.tsv', 'None by date yet.', ['type', 'pattern', 'from', 'start', 'tractor', 'source', 'note'], [])
         self.write('food.tsv', 'Nothing is taken from others.', ['id', 'name', 'region', '1939', '1940', '1941', '1942', '1943', '1944', 'workers', 'since', 'source', 'note'], [])
 
@@ -137,6 +159,14 @@ class Country:
         if not fitted: fitted = ''.join(f'{day}\t{k}\t{v}\t\tfit\t\n' for k, v in first.items())
         self.write('choices_history.tsv', 'What the country decided, month by month; keys as in data/nation/choices_history.tsv. The shares of the models are what was made times its price; steel and floor are fitted to it by out/economy --fit.', ['date', 'key', 'value', 'unit', 'source', 'note'], sorted(rows, key=lambda r: r[0]))
         open(path, 'a', encoding='utf8').write(fitted)
+
+    # What the state's plan asked for in a year (only where there was one): year, series as in history.tsv, words, value in the year, unit, scale from the engine's unit to that one, source, note.
+    def targets(self, rows):
+        self.write('targets.tsv', 'What the plan asked for in a year, for the report, which sets it beside what was made. No rule reads it.', ['year', 'series', 'words', 'value', 'unit', 'scale', 'source', 'note'], rows)
+
+    # What it decides once war has come, counted from the day of the first row: that is the day it begins, whenever that is.
+    def called(self, rows):
+        self.write('choices_war.tsv', 'What the country decides once its great war has come; the first date stands for the day it begins, the others follow it at the same distance. Keys as in choices_history.tsv.', ['date', 'key', 'value', 'unit', 'source', 'note'], rows)
 
     def events(self, rows):
         self.write('events_history.tsv', 'What the war did, for running the economy alone.', ['date', 'key', 'value', 'unit', 'source', 'note', 'needs', 'from', 'war'], [[*r, *([''] * (9 - len(r)))] for r in rows])

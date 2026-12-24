@@ -138,7 +138,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     auto slash = vectors.rfind('/');
     const std::string dir = slash == std::string::npos ? "" : vectors.substr(0, slash + 1);
     folder = dir;
-    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openBorderTowns("data/map/border_towns.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openCityHouses("data/map/city_houses.tsv"), openLandmarks("data/map/landmarks.tsv"), openSouth(dir);
+    openStreets(streetsFrom), openNet(dir + "europe.net"), openLand(dir + "europe.land"), openForts(std::ifstream("data/map/forts.tsv") ? "data/map/forts.tsv" : dir + "forts.tsv"), openWorks("data/nation/works.tsv"), openBases("data/map/bases.tsv"), openShores("data/map/shores_1939.tsv"), openHarbours("data/map/harbours.tsv"), openHarbours("data/map/harbours_channel.tsv"), openHarbours("data/map/harbours_west.tsv"), openHarbours("data/map/ouvrages.tsv"), openDepth(dir + "europe.depth"), openAreas(dir + "europe.areas", "data/map/areas.tsv"), openEarlier(dir + "names-1936.tsv"), openBorderTowns("data/map/border_towns.tsv"), openRegions("data/map/regions.tsv"), openCores("data/map/cores.tsv"), openCityHouses("data/map/city_houses.tsv"), openLandmarks("data/map/landmarks.tsv"), openSouth(dir), openPlans("data/map/town_plans.tsv");
     return true;
 }
 
@@ -1331,6 +1331,7 @@ template <class F> void World::netLines(int level, double x0, double y0, double 
         for (auto x = int64_t(std::floor((x0 - reach - left) / side)); x <= int64_t(std::floor((x1 + reach - left) / side)); ++x) {
             auto c = chunk(l, x, y);
             for (auto& line : c->lines) f(line);
+            if (l == kNetLevels[0]) { const auto more = laid(x, y); for (auto& line : more->lines) f(line); }
         }
 }
 

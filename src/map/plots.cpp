@@ -101,7 +101,7 @@ std::shared_ptr<const World::Plots> World::plots() const { std::lock_guard lock(
 
 // Ground and cover, before roads are drawn and things are put on it.
 void World::layPlots(const Plots& all, int level, uint32_t tx, uint32_t ty, Tile& t) const {
-    const double size = tileSize(level), c = size / kCells, X = kX0 + tx * size, Y = kY0 + ty * size;
+    const double size = tileSize(level), c = size / kCells, X = left + tx * size, Y = kY0 + ty * size;
     for (auto& bed : all.beds) {
         const auto& b = *bed;
         if (b.x1 < X - 2 * c || b.y1 < Y - 2 * c || b.x0 > X + size + 2 * c || b.y0 > Y + size + 2 * c) continue;

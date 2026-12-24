@@ -19,21 +19,19 @@ using namespace map;
 namespace {
 constexpr int kGrid = 64;                       // squares along a tile
 constexpr uint32_t kMesh = uint32_t(kGrid + 2) * (kGrid + 2) * 6;        // indices of a tile with its skirt
+constexpr uint64_t onChart(int chart) { return uint64_t(chart) << 56; }        // a tile's key, above its level
 void square(std::vector<uint32_t>& idx, int x, int y, int W) { const auto a = uint32_t(y * W + x), w = uint32_t(W); for (uint32_t i : {a, a + 1, a + w, a + 1, a + w + 1, a + w}) idx.push_back(i); }
 }  // namespace
 
 void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samples) {
-    gpu_ = &gpu, world_ = &world;
-    bridges_.init(gpu, world);
+    gpu_ = &gpu, world_ = &world, chart_ = world.chart, worlds_[chart_] = std::shared_ptr<World>(&world, [](World*) {});
+    bridges_.init(gpu, worlds_[chart_]);
     // Fewer places for tiles on a card that takes fewer layers: they are read again more often when the camera turns back.
     slots_.resize(size_t(std::min<uint32_t>(kSlots, gpu.mostLayers)));
     auto layered = [&](uint32_t side, Format f) { return gpu.image({.width = side, .height = side, .layers = uint32_t(slots_.size()), .format = f, .array = true}); };
     auto square = [&](uint32_t side, Format f, uint32_t mips = 1) { return gpu.image({.width = side, .height = side, .mips = mips, .format = f}); };
     heights_ = layered(kHeightN, Format::R16), covers_ = layered(kCoverN, Format::RG8U), lines_ = layered(kCoverN, Format::RGBA8), marks_ = layered(kCoverN, Format::RG8U);
-    const uint32_t landSide = std::max(1u, world.landSide);
-    owners_ = square(world.ownerSide, Format::R8U), skies_ = square(Weather::kSide, Format::RGBA8), lands_ = square(landSide, Format::RG8U);
-    std::vector<uint8_t> land(size_t(landSide) * landSide * 2, 0);
-    for (size_t i = 0, n = world.land.size() / 2; i < n; ++i) land[2 * i] = world.land[i], land[2 * i + 1] = world.land[i + n];
+    skies_ = square(Weather::kSide, Format::RGBA8);
     things_ = gpu.buffer(uint64_t(kThingSlots) * kThingMax * sizeof(Thing));
 
     std::vector<ShapeVertex> shapes;
@@ -55,8 +53,6 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
         pieceCount_[k] = uint32_t(pieces.size()) - pieceFirst_[k];
     }
     earth.init(gpu.small ? 512 : 1024);
-    float pal[256][4] = {};
-    for (auto& c : world.countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
 
     // Noise for the ground: 256 random knots a side, four texels to a knot, smoothly joined.
     constexpr int NK = 256, NS = NK * 4, NM = 11;
@@ -85,8 +81,8 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
 
     // Everything that never changes.
     const size_t vb = shapes.size() * sizeof(ShapeVertex), ib = idx.size() * 4;
-    meshes_ = gpu.buffer(vb), index_ = gpu.buffer(ib), countries_ = gpu.buffer(sizeof pal);
-    gpu.write(meshes_, 0, shapes.data(), vb), gpu.write(index_, 0, idx.data(), ib), gpu.write(countries_, 0, pal, sizeof pal);
+    meshes_ = gpu.buffer(vb), index_ = gpu.buffer(ib);
+    gpu.write(meshes_, 0, shapes.data(), vb), gpu.write(index_, 0, idx.data(), ib);
     auto fill = [&](const Image& i, const void* data, uint32_t mip = 0) { const uint32_t n = i.width >> mip; gpu.write(i, {.mip = mip, .width = n, .height = n}, data, uint64_t(n) * n * bytesOf(i.format)); };
     pieceIndex_ = gpu.buffer(pieces.size() * 4), cutIndex_ = gpu.buffer(uint64_t(kCuts) * kMesh * 4);
     gpu.write(pieceIndex_, 0, pieces.data(), pieces.size() * 4);
@@ -94,12 +90,12 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
         const auto n = uint32_t(earth.side());
         digs_ = gpu.image({.width = n, .height = n, .layers = physics::Earth::kLevels, .format = Format::R16, .array = true}), soils_ = gpu.image({.width = n, .height = n, .layers = physics::Earth::kLevels, .format = Format::RGBA8, .array = true});
     }
-    fill(owners_, world.owner.data()), fill(lands_, land.data()), fill(skies_, std::vector<uint8_t>(4 * Weather::kSide * Weather::kSide).data());
+    fill(skies_, std::vector<uint8_t>(4 * Weather::kSide * Weather::kSide).data());
     for (uint32_t m = 0; m < NM; ++m) fill(noise_, noise.data() + mipAt[m], m);
 
-    globe.init(gpu, world, colour, depth, samples, owners_, noise_);
-    land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
-    PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_, globe.near()}, .colour = colour, .depth = depth, .samples = samples};
+    sheet(world);
+    globe.init(gpu, world, colour, depth, samples, sheets_[chart_].owners, noise_);
+    PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land(), globe.near()}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
     p.frag = terrain_close_frag, near_ = gpu.pipeline(p);
     p.vert = terrain_dug_vert, p.buffers = 3, nearDug_ = gpu.pipeline(p);
@@ -126,9 +122,38 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     for (int i = 0; i < n; ++i) workers_.emplace_back([this] { work(); });
 }
 
-void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells) {
-    if (!w || !h) return;
-    gpu_->write(owners_, {.x = x, .y = y, .width = w, .height = h}, cells, uint64_t(w) * h);
+// What a chart has of its own on the card: whose each kilometre is, the tints of the land, the colours of its countries.
+void Terrain::sheet(World& world) {
+    const int chart = world.chart;
+    Sheet& s = sheets_[chart];
+    const uint32_t side = std::max(1u, world.landSide);
+    s.owners = gpu_->image({.width = world.ownerSide, .height = world.ownerSide, .format = Format::R8U}), s.lands = gpu_->image({.width = side, .height = side, .format = Format::RG8U}), s.countries = gpu_->buffer(256 * 16);
+    std::vector<uint8_t> land(size_t(side) * side * 2, 0);
+    for (size_t i = 0, n = world.land.size() / 2; i < n; ++i) land[2 * i] = world.land[i], land[2 * i + 1] = world.land[i + n];
+    gpu_->write(s.owners, {.width = world.ownerSide, .height = world.ownerSide}, world.owner.data(), world.owner.size()), gpu_->write(s.lands, {.width = side, .height = side}, land.data(), land.size());
+    s.set = gpu_->textures({&heights_, &covers_, &lines_, &s.owners, &noise_, &shadow_, &marks_, &s.lands, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
+    s.seen = world.ownerChanges();
+    tables();
+}
+
+void Terrain::join(std::shared_ptr<World> world) {
+    const int c = world->chart;
+    { std::lock_guard l(mutex_); worlds_[c] = std::move(world); }
+    if (chart_ == c) world_ = worlds_[c].get(), bridges_.on(worlds_[c]);
+    if (sheets_[c].set) sheets_[c].seen = ~0u, tables();
+}
+void Terrain::turn(double x) {
+    const int chart = map::chartOf(x);
+    away_ = chart >= map::kCharts || !worlds_[chart];
+    if (chart == chart_ || away_) return;
+    chart_ = chart, world_ = worlds_[chart].get(), skyOf_ = nullptr;
+    if (!sheets_[chart].set) sheet(*world_);
+    bridges_.on(worlds_[chart]);
+}
+
+void Terrain::own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells, int chart) {
+    if (!w || !h || !sheets_[chart].set) return;
+    gpu_->write(sheets_[chart].owners, {.x = x, .y = y, .width = w, .height = h}, cells, uint64_t(w) * h);
 }
 
 void Terrain::lands(const std::vector<uint32_t>& colours) {
@@ -141,12 +166,15 @@ void Terrain::blackout(const std::vector<uint8_t>& dark) {
     dark_ = dark, tables();
 }
 void Terrain::tables() {
-    const auto& colours = palette_;
-    float pal[256][4] = {};
-    for (auto& c : world_->countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
-    for (size_t i = 0; i < colours.size() && i < 256; ++i) for (int k = 0; k < 3; ++k) pal[i][k] = float(colours[i] >> 8 * k & 255) / 255.0f;
-    for (size_t i = 0; i < 256; ++i) pal[i][3] = i < dark_.size() && dark_[i] ? 0.10f : 1.0f;
-    gpu_->write(countries_, 0, pal, sizeof pal);
+    for (int chart = 0; chart < map::kCharts; ++chart) if (worlds_[chart] && sheets_[chart].countries) {
+        const World& w = *worlds_[chart];
+        const bool known = !chart || w.numbered();                      // the war's numbers; else a further chart has its own
+        float pal[256][4] = {};
+        for (auto& c : w.countries) pal[c.id][0] = c.r / 255.0f, pal[c.id][1] = c.g / 255.0f, pal[c.id][2] = c.b / 255.0f;
+        for (size_t i = 0; known && i < palette_.size() && i < 256; ++i) for (int k = 0; k < 3; ++k) pal[i][k] = float(palette_[i] >> 8 * k & 255) / 255.0f;
+        for (size_t i = 0; i < 256; ++i) pal[i][3] = known && i < dark_.size() && dark_[i] ? 0.10f : 1.0f;
+        gpu_->write(sheets_[chart].countries, 0, pal, sizeof pal);
+    }
 }
 
 void Terrain::shutdown() {
@@ -156,10 +184,11 @@ void Terrain::shutdown() {
     for (auto& t : workers_) t.join();
     workers_.clear();
     bridges_.shutdown(), globe.shutdown();
-    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
-    for (auto* b : {&things_, &meshes_, &countries_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
+    for (auto* i : {&heights_, &covers_, &lines_, &marks_, &skies_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
+    for (auto& s : sheets_) if (s.set) gpu_->destroy(s.set), gpu_->destroy(s.owners), gpu_->destroy(s.lands), gpu_->destroy(s.countries), s = {};
+    for (auto* b : {&things_, &meshes_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
     for (auto* q : {&near_, &nearDug_, &ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
-    gpu_->destroy(land_), gpu_->destroy(sunless_);
+    gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
 
@@ -167,19 +196,20 @@ void Terrain::work() {
     for (;;) {
         uint64_t key;
         std::unique_ptr<Tile> t;
+        std::shared_ptr<World> of;
         {
             std::unique_lock l(mutex_);
             wake_.wait(l, [&] { return stop_ || (!queue_.empty() && done_.size() < 48); });
             if (stop_) return;
-            key = queue_.back().second, queue_.pop_back();
+            key = queue_.back().second, queue_.pop_back(), of = worlds_[key >> 56];
             busy_.push_back(key);
             if (!spare_.empty()) t = std::move(spare_.back()), spare_.pop_back();
         }
         if (!t) t = std::make_unique<Tile>();
-        const auto level = int(key >> 48);
+        const auto level = int(key >> 48 & 255);
         const auto x = uint32_t(key & 0xffffff), y = uint32_t(key >> 24 & 0xffffff);
-        const uint32_t made = world_->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
-        world_->drawn(level, x, y, *t);
+        const uint32_t made = of->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
+        of->drawn(level, x, y, *t);
         render::Planted planted;
         if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
         std::lock_guard l(mutex_);
@@ -188,10 +218,14 @@ void Terrain::work() {
     }
 }
 
-static bool rim(double lon, double lat) { return !map::ball::inner(lon, lat); }        // where chartShare() of shaders/globe.glsl is less than 1
+static bool rim(double x, double y) {                                   // where share() of shaders/globe.glsl is less than 1
+    double lon, lat;
+    map::ball::lonLat(map::ball::fromChart(x, y), lon, lat);
+    return map::chartOf(x) ? map::ball::within(x, y, lon, lat) < map::ball::kFade : !map::ball::inner(lon, lat);
+}
 // Does the picture show land beyond the chart, or its fading rim?
 bool Terrain::beyond(const Camera& cam, double aspect) {
-    double x, y, lon, lat;
+    double x, y;
     for (double sx : {-1.0, 0.0, 1.0}) for (double sy : {-1.0, 0.0, 1.0}) {
         if (!cam.pick(sx, sy, aspect, x, y) || std::hypot(x - cam.x, y - cam.y) > cam.dist * 40 + 60000) {         // the sky, or land that far off
             double d[3];
@@ -199,8 +233,7 @@ bool Terrain::beyond(const Camera& cam, double aspect) {
             const double l = std::hypot(d[0], d[1]) + 1e-9, far = cam.dist * 40 + 60000;
             x = cam.x + d[0] / l * far, y = cam.y + d[1] / l * far;
         }
-        map::ball::lonLat(map::ball::fromChart(x, y), lon, lat);
-        if (rim(lon, lat)) return true;
+        if (rim(x, y)) return true;
     }
     return false;
 }
@@ -215,16 +248,16 @@ float Terrain::distance(float x0, float y0, float x1, float y1, float z0, float 
 }
 
 void Terrain::want(int level, uint32_t x, uint32_t y, float dist) {
-    wanted_.push_back({dist / float(tileSize(level)), key(level, x, y)});
+    wanted_.push_back({dist / float(tileSize(level)), onChart(chart_) | key(level, x, y)});
 }
 
 void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
-    int s = resident_.at(key(level, x, y));
+    int s = resident_.at(onChart(chart_) | key(level, x, y));
     Slot& t = slots_[size_t(s)];
     t.used = tick_;
     if (t.made != world_->changes(level, x, y)) want(level, x, y, 1e6f), ++pending_;        // everything else comes first
     const double size = tileSize(level);
-    const auto x0 = float(kX0 + x * size - camX_), y0 = float(kY0 + y * size - camY_);
+    const auto x0 = float(world_->left + x * size - camX_), y0 = float(kY0 + y * size - camY_);
     const float x1 = x0 + float(size), y1 = y0 + float(size), ex = frame.exag;
     const float z0 = t.lo * ex - float(camZ_) - 20, z1 = t.hi * ex - float(camZ_) + 30;
     const float beside = level <= kThings ? 90.0f : 0.0f;       // what stands on it may be large: a monastery on its hill, a tower of a hundred metres
@@ -240,7 +273,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
             uint32_t cx = x * 2 + (k & 1), cy = y * 2 + (k >> 1);
             const float h = float(size) / 2, u0 = x0 + (k & 1 ? h : 0), v0 = y0 + (k & 2 ? h : 0);
             need[k] = !outside(u0, v0, u0 + h, v0 + h, z0, z1);
-            auto it = resident_.find(key(level + 1, cx, cy));
+            auto it = resident_.find(onChart(chart_) | key(level + 1, cx, cy));
             if (it != resident_.end() && slots_[size_t(it->second)].bare && slots_[size_t(it->second)].used + 3 <= tick_) slots_[size_t(it->second)] = Slot{}, resident_.erase(it), it = resident_.end();
             if (it != resident_.end()) { slots_[size_t(it->second)].used = tick_; continue; }
             float d = distance(u0, v0, u0 + h, v0 + h, z0, z1);
@@ -255,7 +288,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     }
     Drawn d{};
     d.origin[0] = x0, d.origin[1] = y0, d.size = float(size), d.reach = reach_[level];
-    d.world[0] = int32_t(kX0 + x * size), d.world[1] = int32_t(kY0 + y * size);
+    d.world[0] = int32_t(world_->left + x * size), d.world[1] = int32_t(kY0 + y * size);
     d.layer = uint32_t(s), d.parent = uint32_t(parent < 0 ? s : parent);
     d.parentOffset[0] = 0.5f * float(x & 1), d.parentOffset[1] = 0.5f * float(y & 1);
     d.fade = fade, d.level = uint32_t(level);
@@ -316,7 +349,7 @@ void Terrain::fill(int s, Gone& g) {
                 resident_.erase(o.key), o = Slot{};
             }
             thingOwner_[f] = s, t.things = f;
-            if (worn) t.kept = g.tile->things, worn(uint32_t(g.key & 0xffffff), uint32_t(g.key >> 24 & 0xffffff), g.tile->things), t.shown = g.tile->things;
+            if (worn && !(g.key >> 56)) t.kept = g.tile->things, worn(uint32_t(g.key & 0xffffff), uint32_t(g.key >> 24 & 0xffffff), g.tile->things), t.shown = g.tile->things;
             size_t bytes = std::min<size_t>(g.tile->things.size(), kThingMax) * sizeof(Thing);
             gpu_->write(things_, uint64_t(f) * kThingMax * sizeof(Thing), g.tile->things.data(), bytes);
             std::copy(std::begin(g.tile->count), std::end(g.tile->count), t.count);
@@ -338,20 +371,24 @@ void Terrain::reworn(uint64_t tile) {
 }
 
 bool Terrain::under(double x, double y, Under& u) const {
+    const int chart = map::chartOf(x);
+    const double left = kX0 + map::east(chart);
     for (int l = kFinest; l >= 0; --l) {
-        const double s = tileSize(l), i = std::floor((x - kX0) / s), j = std::floor((y - kY0) / s);
+        const double s = tileSize(l), i = std::floor((x - left) / s), j = std::floor((y - kY0) / s);
         if (i < 0 || j < 0 || i >= (1 << l) || j >= (1 << l)) return false;
-        if (auto it = resident_.find(key(l, uint32_t(i), uint32_t(j))); it != resident_.end()) return u = {uint32_t(it->second), kX0 + i * s, kY0 + j * s, float(s)}, true;
+        if (auto it = resident_.find(onChart(chart) | key(l, uint32_t(i), uint32_t(j))); it != resident_.end()) return u = {uint32_t(it->second), left + i * s, kY0 + j * s, float(s)}, true;
     }
     return false;
 }
 
 float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
 float Terrain::landAt(double x, double y) const {
+    const int chart = map::chartOf(x);
+    const double left = kX0 + map::east(chart);
     for (int l = kFinest; l >= 0; --l) {
-        double u = (x - kX0) / tileSize(l), v = (y - kY0) / tileSize(l);
+        double u = (x - left) / tileSize(l), v = (y - kY0) / tileSize(l);
         if (u < 0 || v < 0 || u >= (1 << l) || v >= (1 << l)) return 0;
-        auto it = resident_.find(key(l, uint32_t(u), uint32_t(v)));
+        auto it = resident_.find(onChart(chart) | key(l, uint32_t(u), uint32_t(v)));
         if (it == resident_.end()) continue;
         // On the triangle that is drawn there: each square is cut from its south-east to its north-west corner.
         const float* c = slots_[size_t(it->second)].ground;
@@ -432,7 +469,7 @@ void Terrain::skies(const Weather& w, double hours) {
     std::vector<uint8_t> pixels(size_t(N) * N * 4);
     auto byte = [](float v) { return uint8_t(std::clamp(v * 255, 0.0f, 255.0f)); };
     for (int y = 0; y < N; ++y) for (int x = 0; x < N; ++x) {
-        const Sky s = w.broad(double(hour), kX0 + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
+        const Sky s = w.broad(double(hour), world_->left + (x + 0.5) * kRoot / N, kY0 + (y + 0.5) * kRoot / N);
         uint8_t* o = pixels.data() + (y * N + x) * 4;
         o[0] = byte(s.snow / 60), o[1] = byte(s.mud), o[2] = byte(s.ice / 40), o[3] = byte(s.rain / 4);
     }
@@ -440,6 +477,7 @@ void Terrain::skies(const Weather& w, double hours) {
 }
 
 void Terrain::prepare(const Camera& cam, float width, float height, float share, double time, double dt) {
+    turn(cam.x);
     ++tick_, now_ = time;
     cam.eye(camX_, camY_, camZ_);
     cam.matrices(width / height, frame.viewProj, frame.invViewProj);
@@ -475,9 +513,10 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
         float w = m[i * 4 + 3], x = m[i * 4], y = m[i * 4 + 1];
         planes_[0][i] = w + x, planes_[1][i] = w - x, planes_[2][i] = w + y, planes_[3][i] = w - y, planes_[4][i] = w;
     }
-    if (const uint32_t now = world_->ownerChanges(); now != owners_seen_) {     // land has changed hands in peace: the tint at once; the tiles with their borders have numbers of their own
-        owners_seen_ = now;
-        for (uint32_t y = 0; y < world_->ownerSide; y += 512) own(0, y, world_->ownerSide, std::min(512u, world_->ownerSide - y), world_->owner.data() + size_t(y) * world_->ownerSide);
+    if (const uint32_t now = world_->ownerChanges(); now != sheets_[chart_].seen) {     // land has changed hands in peace: the tint at once; the tiles with their borders have numbers of their own
+        auto [from, to] = chart_ && now == sheets_[chart_].seen + 1 ? world_->changedRows() : std::pair(0u, world_->ownerSide);
+        sheets_[chart_].seen = now;
+        for (uint32_t y = from; y < to; y += 512) own(0, y, world_->ownerSide, std::min(512u, to - y), world_->owner.data() + size_t(y) * world_->ownerSide, chart_);
     }
     upload(time);
     drawn_.clear(), thingDraws_.clear(), wanted_.clear();
@@ -485,15 +524,17 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     // The globe is drawn wherever the picture may go beyond the chart; over it the chart fades as one rises.
     globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 1.0f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
     const double flat = cam.flat();
-    frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
-    if (globe.schemed()) frame.globe[0] = 0;                            // one sheet in one scheme of colours: the chart knows countries only, not whose colony a land is
+    frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1) * Camera::shown) : 1.0f;
+    if (globe.schemed() || away_) frame.globe[0] = 0;                            // one sheet in one scheme of colours: the chart knows countries only, not whose colony a land is
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
-    frame.sheet[0] = float(map::ball::southern ? map::ball::kSouth : 34), frame.sheet[1] = float(map::ball::southern ? map::ball::kSouthWest : -25), frame.sheet[2] = frame.sheet[3] = 0;
+    frame.sheet[0] = float(map::ball::southern ? map::ball::kSouth : 34), frame.sheet[1] = float(map::ball::southern ? map::ball::kSouthWest : -25), frame.sheet[2] = float(map::chartOf(cam.x)), frame.sheet[3] = 0;
     if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on
-    if (frame.globe[0] <= 0) {}                                         // nothing of the chart is seen: what it has stays at hand
-    else if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
+    const bool comes = (Camera::held < 1 || Camera::shown < 1) && cam.dist < 6.3e6 && !away_;                 // the camera changes to this chart: what it will show is fetched
+    if (frame.globe[0] <= 0 && !comes) {}                               // nothing of the chart is seen: what it has stays at hand
+    else if (resident_.count(onChart(chart_) | key(0, 0, 0))) visit(0, 0, 0, -1);
     else want(0, 0, 0, 0), ++pending_;
+    if (frame.globe[0] <= 0) drawn_.clear(), thingDraws_.clear();
     {
         std::lock_guard l(mutex_);
         auto have = [&](uint64_t k) {
@@ -504,7 +545,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
         for (auto& w : wanted_) if (!have(w.second)) queue_.push_back(w);
         // Coarse levels first, so something is always there, then the nearest.
         std::sort(queue_.begin(), queue_.end(), [](auto& a, auto& b) {
-            int la = int(a.second >> 48), lb = int(b.second >> 48);
+            int la = int(a.second >> 48 & 255), lb = int(b.second >> 48 & 255);
             return la != lb ? la > lb : a.first > b.first;
         });
     }
@@ -515,11 +556,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     if (frame.globe[1] > 1) {
         auto fades = [&](const Drawn& d) {
             if (frame.globe[0] < 1) return true;
-            for (int k = 0; k < 9; ++k) {
-                double lon, lat;
-                map::ball::lonLat(map::ball::fromChart(d.world[0] + double(d.size) * (k % 3) / 2, d.world[1] + double(d.size) * (k / 3) / 2), lon, lat);
-                if (rim(lon, lat)) return true;
-            }
+            for (int k = 0; k < 9; ++k) if (rim(d.world[0] + double(d.size) * (k % 3) / 2, d.world[1] + double(d.size) * (k / 3) / 2)) return true;
             return false;
         };
         rim_ = uint32_t(drawn_.end() - std::stable_partition(drawn_.begin() + long(cut_.size()), drawn_.end(), [&](const Drawn& d) { return !fades(d); }));
@@ -528,15 +565,19 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
         for (uint32_t i = 0; i < rim_; ++i) {
             const Drawn& d = drawn_[drawn_.size() - rim_ + i];
             constexpr int N = kBlocks + 1;
-            double lon[N * N], lat[N * N];
-            for (int k = 0; k < N * N; ++k) map::ball::lonLat(map::ball::fromChart(d.world[0] + double(d.size) * (k % N) / kBlocks, d.world[1] + double(d.size) * (k / N) / kBlocks), lon[k], lat[k]);
+            double lon[N * N], lat[N * N], in[N * N];
+            for (int k = 0; k < N * N; ++k) {
+                const double x = d.world[0] + double(d.size) * (k % N) / kBlocks, y = d.world[1] + double(d.size) * (k / N) / kBlocks;
+                map::ball::lonLat(map::ball::fromChart(x, y), lon[k], lat[k]), in[k] = chart_ ? map::ball::within(x, y, lon[k], lat[k]) : 0;
+            }
             for (int b = 0; b < kBlocks * kBlocks; ++b) {
                 const int at = b / kBlocks * N + b % kBlocks, four[4] = {at, at + 1, at + N, at + N + 1};
                 double w = 1e9, e = -1e9, s = 1e9, n = -1e9;
                 for (int q : four) w = std::min(w, lon[q]), e = std::max(e, lon[q]), s = std::min(s, lat[q]), n = std::max(n, lat[q]);
                 const double bow = d.size / kBlocks > 60000 ? 0.4 : 0.05;                   // between the corners a parallel bends
-                if (e < -25 - bow || w > 60 + bow || n < (map::ball::southern ? map::ball::kSouth : 34) - bow || s > 72 + bow) continue;
-                auto& runs = frame.globe[0] >= 1 && !rim(w - bow, s - bow) && !rim(e + bow, n + bow) ? inner_ : outer_;
+                const auto [least, most] = std::minmax({in[at], in[at + 1], in[at + N], in[at + N + 1]});
+                if (chart_ ? most < -1.0e5 * bow : e < -25 - bow || w > 60 + bow || n < (map::ball::southern ? map::ball::kSouth : 34) - bow || s > 72 + bow) continue;
+                auto& runs = frame.globe[0] >= 1 && (chart_ ? least > map::ball::kFade + 1.0e5 * bow : map::ball::inner(w - bow, s - bow) && map::ball::inner(e + bow, n + bow)) ? inner_ : outer_;
                 if (!runs.empty() && runs.back().tile == i && runs.back().first + runs.back().count == block_[b]) runs.back().count += block_[b + 1] - block_[b];
                 else runs.push_back({i, block_[b], block_[b + 1] - block_[b]});
             }
@@ -575,7 +616,7 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
     }
     const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
-    models_->things({things_, land_, planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
+    models_->things({things_, this->land(), planes_, farthest, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
 }
 
 // Which squares of the mesh near the camera have holes, and in how many pieces each of them is drawn; and the sheets for the shaders.
@@ -656,7 +697,7 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     if (const auto& runs = part == 2 ? outer_ : inner_; part && !runs.empty()) {
         auto s = gpu_->alloc<Drawn>(rim_);
         std::memcpy(s.map, drawn_.data() + whole, rim_ * sizeof(Drawn));
-        gpu_->use(p, {&s.buffer, &countries_}, {land, globe.near()});
+        gpu_->use(p, {&s.buffer, &sheets_[chart_].countries}, {land, globe.near()});
         gpu_->indices(index_);
         for (auto& r : runs) gpu_->drawIndexed(r.count, 1, r.first, 0, s.first + r.tile);
     }
@@ -671,7 +712,8 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     // The finest tiles go by the shorter shader, where no pixel in them can be three metres wide: docs/map.md.
     uint32_t close = 0;
     if (!sun && frame.margin < 0.5f && (reach_[kFinest] + 1.5f * float(tileSize(kFinest))) * frame.pixel < 3) while (close < n && drawn_[close].level >= uint32_t(kFinest)) ++close;
-    const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries_}, {land, round}); else gpu_->use(q, {&s.buffer, &countries_}, {land}); };
+    const Buffer& countries = sheets_[chart_].countries;
+    const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries}, {land, round}); else gpu_->use(q, {&s.buffer, &countries}, {land}); };
     gpu_->indices(index_);
     if (close > cuts) use(near_), gpu_->drawIndexed(indexCount_, close - cuts, 0, 0, s.first + cuts);
     if (const uint32_t from = std::max(close, cuts); n > from) use(p), gpu_->drawIndexed(indexCount_, n - from, 0, 0, s.first + from);
@@ -683,8 +725,8 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
         auto q = gpu_->alloc<uint32_t>(squares_[k].size());
         std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
-        if (round) gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land, round});
-        else gpu_->use(holes, {&s.buffer, &countries_, &q.buffer}, {land});
+        if (round) gpu_->use(holes, {&s.buffer, &countries, &q.buffer}, {land, round});
+        else gpu_->use(holes, {&s.buffer, &countries, &q.buffer}, {land});
         gpu_->constants(s.first);
         gpu_->indices(pieceIndex_);
         gpu_->drawIndexed(pieceCount_[k], uint32_t(squares_[k].size()), pieceFirst_[k], 0, q.first);
@@ -704,14 +746,14 @@ void Terrain::shadows(const std::function<void()>& more) {
 
 void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
-    drawThings(thing_, land_, frame.reach13);
-    bridges_.draw(thing_, land_, camX_, camY_, 16000);
+    drawThings(thing_, land(), frame.reach13);
+    bridges_.draw(thing_, land(), camX_, camY_, 16000);
     if (frame.globe[1] > 1) {                                           // the globe where the chart does not hide it, then the chart's rim fading into it
-        if (frame.globe[0] > 0) drawGround(ground_, dug_, land_, -1, 1);          // first the chart where it lies whole
-        globe.draw(countries_);
-        if (frame.globe[0] > 0) drawGround(over_, dug_, land_, -1, 2);
-    } else drawGround(ground_, dug_, land_, -1);
-    gpu_->use(sky_, {}, {land_});
+        if (frame.globe[0] > 0) drawGround(ground_, dug_, land(), -1, 1);          // first the chart where it lies whole
+        globe.draw(sheets_[0].countries);
+        if (frame.globe[0] > 0) drawGround(over_, dug_, land(), -1, 2);
+    } else drawGround(ground_, dug_, land(), -1);
+    gpu_->use(sky_, {}, {land()});
     gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it
     const float heavy = std::min(1.0f, std::fabs(frame.rain) / 2.0f) * std::clamp(2 - frame.dist / 2500, 0.0f, 1.0f);
@@ -720,7 +762,7 @@ void Terrain::draw(const std::function<void()>& more) {
         const float* m = frame.viewProj.m;
         const float right = m[0] * sky.windX + m[4] * sky.windY, l = std::sqrt(m[0] * m[0] + m[4] * m[4]) + 1e-9f;
         const struct { float strength, lean; } push{heavy, std::clamp(right / l / (sky.snowing() ? 3.0f : 14.0f), -0.8f, 0.8f)};
-        gpu_->use(rain_, {}, {land_});
+        gpu_->use(rain_, {}, {land()});
         gpu_->constants(push);
         gpu_->draw(3);
     }

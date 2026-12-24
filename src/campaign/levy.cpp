@@ -14,8 +14,10 @@ constexpr int kSafe = 120;                                      // thousandths o
 constexpr int kNearby = 10;                                     // squares, 80 km: two days for a column on lorries
 constexpr int kLoose = 105;                                     // days until its columns are armies under one command: the Republic's decree is of October 1936, Franco's of the same weeks
 constexpr int kWeeks = 6;                                       // so long an offensive lasts: from Jarama to Catalonia it was three weeks to four months. Ours
-constexpr int kShells = 900;                                    // guns of a side for each army more that can attack in the same weeks. Ours
+constexpr int kShells = 1500;                                   // guns of a side for each army more that can attack in the same weeks: until the spring of 1938 it was one great attack at a time on either side. Ours
 constexpr int kAgain = 30;                                      // days until a town that has lost its militia finds men for another. Ours
+constexpr int kCarts = 40;                                      // kilometres of road from the railway to where a division can have its base
+constexpr int kStranded = 60;                                   // days after the split before anybody can have lost that way: his troops may still be on their way over
 constexpr int kStays = 60;                                      // days after the war before the first go home: Spain began in the summer of 1939
 constexpr int kPeace = 100;                                     // of ten thousand people, soldiers in peace: Spain went from about a million men to 250,000 by the beginning of 1940
 constexpr int kLeaves = 24;                                     // one formation in so many goes in a week, at least two. Ours: Spain needed half a year
@@ -49,7 +51,7 @@ void Campaign::rifts() {
         if (a || b) unite(k, a);
     }
     if (hour % 24 == 5) levies();
-    if (hour % 24 == 5) for (const Split& s : splits) if (!s.runs()) goesHome(s);
+    if (hour % 24 == 5) for (const Split& s : splits) if (!s.runs()) goesHome(s); else stranded(s);
     if (!lifts.empty() && hour % 24 == 9) flights_();
 }
 
@@ -133,6 +135,7 @@ void Campaign::feeds(const Split& s, int side) {
     const Schism* row = rowOf(s);
     const uint8_t n = s.half[side];
     for (Unit& u : units) if (u.nation == n && !u.gone_() && u.inField() && u.cut == 0 && leash(u)) {
+        if (types[size_t(u.type)].men >= Schism::kDivision) { if (haul[size_t(u.cell)] >= 0 && haul[size_t(u.cell)] <= kCarts) u.camp = u.cell; continue; }
         double near = u.camp >= 0 && owner[size_t(u.camp)] == n ? ground->metres(u.cell, u.camp) - 1 : 1e18;
         const bool rides = types[size_t(u.type)].speed >= Schism::kLorries;         // the others live among people of their own: a town that was theirs from the first day
         for (auto& t : row->towns) if (owner[size_t(t.cell)] == n && (rides || law[size_t(t.cell)] == n) && ground->byLand(t.cell, u.cell)) if (const double m = ground->metres(u.cell, t.cell); m < near) near = m, u.camp = t.cell;
@@ -223,6 +226,17 @@ void Campaign::raiseNew(Split& s, int side) {
     }
 }
 
+// Whoever has nothing left on the land where the capital lies has lost, whatever he still has over the sea: nobody can come from there, and nobody else will take his part.
+void Campaign::stranded(const Split& s) {
+    int home_ = -1;
+    for (auto& q : ground->cities) if (q.capital && s.side(country(q)) >= 0) home_ = ground->piece(q.cell);
+    if (home_ < 0 || hour / 24 - s.since < kStranded) return;
+    int64_t men[2] = {};
+    bool towns[2] = {};
+    for (auto& u : units) if (const int k = s.side(u.nation); k >= 0 && !u.gone_() && u.cell >= 0 && types[size_t(u.type)].kind != Type::Fortress && ground->piece(u.cell) == home_) men[k] += u.men;
+    for (auto& q : ground->cities) if (const int k = s.side(owner[size_t(q.cell)]); k >= 0 && q.people >= 40 && ground->piece(q.cell) == home_) towns[k] = true;
+    for (int k : {0, 1}) if (const uint8_t n = s.half[k]; !towns[k] && men[k] * 50 < men[1 - k] && !nations[n].fallen) { stops(n, false, false, nations[n].name + " has no town and no army left on the mainland. What is over the sea gives up."); return; }
+}
 void Campaign::goesHome(const Split& s) {
     const uint8_t n = s.half[0];
     const int today = hour / 24;

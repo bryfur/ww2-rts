@@ -286,13 +286,16 @@ int Research::helped(int c, int p, int& by) const {
 void Research::listen(const World&) {
     if (led < 0) return;
     const bool first = heard_.empty();
+    const int began = first ? day_ : heard_.front().day;        // the first morning of this war's laboratories
     for (int o = 0; o < int(desks_.size()); ++o) if (o != led) for (auto& h : at(o).have) {
         if (knows(o, h.programme) || (secret(h.programme) && !friends(led, o))) continue;
         const bool meets = size_t(led) < world_.of.size() && (world_.of[size_t(led)].meets >> o & 1);
         const int wait = friends(led, o) ? 10 : meets ? 45 + int(roll(o, h.programme, 3)) * 45 / 1000 : 240 + int(roll(o, h.programme, 4)) * 240 / 1000;
         if (day_ - h.day < wait) continue;
+        // News is what has been made since he governs, on the day word of it comes. What was there before has stood in the papers for years; and what a war lets one see all at once, on its first night, his staff knows and need not cry out.
+        const bool news = !first && !friends(led, o) && h.day >= began && day_ - h.day - wait <= 14;
         heard_.push_back({o, h.programme, day_});
-        if (!first && !friends(led, o)) tell({Event::Told, day_, o, h.programme});
+        if (news) tell({Event::Told, day_, o, h.programme});
     }
 }
 const Facts& Research::facts(int c, int p) const {

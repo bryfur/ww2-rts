@@ -40,7 +40,7 @@ def wanted(src):
                 continue
             unknown += 1
         out.append(dict(id=f["GDW_ID"], name=f["RES_NAME"] or dam or "?", dam=dam, year=year, country=f["COUNTRY"], area=f["AREA_POLY"], height=f["DAM_HGT_M"],
-                        length=f["DAM_LEN_M"], lon=f["LONG_DAM"], lat=f["LAT_DAM"], geom=bytes(f.GetGeometryRef().ExportToWkb())))
+                        length=f["DAM_LEN_M"], lon=f["LONG_DAM"] or f["LONG_RIV"], lat=f["LAT_DAM"] or f["LAT_RIV"], geom=bytes(f.GetGeometryRef().ExportToWkb())))
     print(f"{len(out)} reservoirs to drain, {sum(r['area'] for r in out):.0f} km2; {unknown} of them without a year")
     return out
 
@@ -87,7 +87,8 @@ def drain(job):
     pad = 1200 + 0.1 * math.sqrt(q["area"]) * 1000
     x0, y0, x1, y1 = g.bounds
     side = max(x1 - x0, y1 - y0) + 2 * pad
-    r = float(np.clip(side / 2400, 16, 128))
+    least = q.get("least", 16)                             # chart.py's maps are coarser than Europe's
+    r = float(np.clip(side / 2400, least, max(128, 2 * least)))
     r = 2.0 ** math.ceil(math.log2(r))
     n = int(side / r) // 2 * 2 + 2
     cx, cy = round((x0 + x1) / 2 / r) * r, round((y0 + y1) / 2 / r) * r

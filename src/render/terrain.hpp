@@ -34,7 +34,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float earth[physics::Earth::kLevels][4];
     float wind[2], night[2];
     float globe[4];
-    float sheet[4];                     // degrees: how far south the chart goes, and its western edge there
+    float sheet[4];                     // degrees: how far south Europe's chart goes, and its western edge there; the number of the chart that is drawn
 };
 
 class Terrain {
@@ -60,8 +60,12 @@ public:
     void shadows(const std::function<void()>& more = {});
     void draw(const std::function<void()>& more = {});
     // New owners for a rectangle of the kilometre grid, rows from the south. Call between frames' passes, as in Layer::update.
-    void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells);
-    Textures land() const { return land_; }         // the set of shaders/land.glsl: the shadow map is in it
+    void own(uint32_t x, uint32_t y, uint32_t w, uint32_t h, const uint8_t* cells, int chart = 0);
+    // A further chart of the world, once its files are open: it is drawn whenever the camera is on it. Its sheets are put on the card when that happens first.
+    void join(std::shared_ptr<map::World> world);
+    void turn(double x);                            // to the chart with this place: prepare() does it; for whoever sets the weather first
+    int chart() const { return chart_; }            // the one that is drawn: that of the camera, as of the last prepare()
+    Textures land() const { return sheets_[chart_].set; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
@@ -133,7 +137,13 @@ private:
     static constexpr int kSlots = 640,     // for tiles, or as many as the card has layers
          kThingSlots = 112, kThingMax = int(map::kThingMost);
     Gpu* gpu_ = nullptr;
-    map::World* world_ = nullptr;
+    map::World* world_ = nullptr;                   // the one of the chart that is drawn
+    std::shared_ptr<map::World> worlds_[map::kCharts];         // under mutex_ for whoever reads tiles
+    int chart_ = 0;
+    bool away_ = false;                             // the camera is on a chart whose files are not open: the globe alone is there
+    struct Sheet { Image owners, lands; Buffer countries; Textures set; uint32_t seen = 0; };       // seen: World::ownerChanges() it stands at
+    Sheet sheets_[map::kCharts];
+    void sheet(map::World& world);
     Bridges bridges_;
     render::Models* models_ = nullptr;
     const render::Planting* planting_ = nullptr;
@@ -148,14 +158,14 @@ private:
     Buffer cutIndex_, pieceIndex_;
     uint32_t pieceCount_[4] = {}, pieceFirst_[4] = {};
     Pipeline dug_, dugShadow_;
-    Image heights_, covers_, lines_, marks_, lands_, skies_, owners_, noise_, shadow_;
-    Buffer things_, meshes_, countries_, index_;
+    Image heights_, covers_, lines_, marks_, skies_, noise_, shadow_;
+    Buffer things_, meshes_, index_;
     std::vector<uint32_t> palette_;                 // as last given
     void tables();                                  // colours and lamps of the countries, onto the card
     std::vector<uint8_t> dark_;
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
-    Textures land_, sunless_;
+    Textures sunless_;
     Pipeline near_, nearDug_, ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
@@ -165,7 +175,6 @@ private:
     float reach_[map::kFinest + 2];
     float planes_[5][4];
     uint64_t tick_ = 0;
-    uint32_t owners_seen_ = 0;          // World::ownerChanges() the picture stands at
     int pending_ = 0, fading_ = 0;
     int64_t skyHour_ = INT64_MIN;
     const void* skyOf_ = nullptr;

@@ -39,3 +39,23 @@ Natural Earth's glaciated areas, Antarctic ice shelves and historic lakes.
 - Rivers are Natural Earth's of today, without the lakes behind dams built since 1939; towns have today's size where `names.tsv` or the table of lands says nothing.
 - Snow is the mean of 1939 to 1945 by months, not the weather of the day.
 - HILDA+ knows nothing of Formosa: hills are given woods and plains fields.
+
+## Two charts in one picture
+
+Europe and Asia lie side by side on one table of map metres, 32,768 km apart (`map::kTable`, `map::east`, `map::chartOf(x)` in `src/map/ball.hpp`): x says which chart a place is on. `map::whose(lon, lat)`:
+Asia begins at 60 E, north of 34 N at 62 E. The camera's x is on the table too, and everything follows it:
+
+- `Terrain` draws the chart the camera is on (`Terrain::turn`). Tiles of both lie in the same places on the card, the chart in the upper bits of their keys, so nothing is fetched again when one comes back.
+  What a chart has of its own (whose land it is, the tints, the colours of its countries: 96 MB for Asia) goes to the card when one looks at it for the first time.
+- `Camera::flat()`, `Bend`, `ofChart()` and `toChart()` in `shaders/globe.glsl` go by the plane of that chart (`frame.sheet.z`). Beyond it, and over its rim, the globe is drawn as ever; Europe's side of the
+  globe always takes its owners from Europe's chart, for there the war goes on.
+- **From chart to chart** (`App::cross`): a degree beyond the line the chart's own land fades into the globe, the globe rolls up to a ball in a third of a second, for a ball is the same from either chart, rolls
+  down on the other plane, and that chart's land comes in. Over a ball nobody sees anything of it. North is up on each chart, so the picture turns as it rolls, up to 60 degrees on the line.
+  Whoever is sent to the other chart (`Game::lookAt`, `flyTo`) flies: up until the earth is round, along the shortest way, down.
+- **Names**: Asia's towns from its own list while one looks at it from below 6,000 km, else the globe's; countries always the globe's, which know who holds what.
+- **Whose land** in Asia: the areas of the globe and what has changed hands since (`Game::taken`), by `World::take`.
+- **Its days**: `asia.vec` has rivers and railways that are there from one day to another. `World::since` and `until` say how long the picture holds; when the war's calendar leaves that span, `App::further` opens the
+  chart anew in the background and puts it in the place of the old one. `Game::worlds[1]` is then another object: hold the pointer (`Game::worldAt(x)`) as long as you read.
+- The weather is `asia.sky`'s, from the same seed and day.
+
+Without `asia.map` in the data folder (a line at the start says which it is), or with `WW2_NO_ASIA=1`, all is as it was. Pictures and scripts (`--shot`, `--play`) open it only when a picture lies east of 60 E or `WW2_ASIA=1` is set, and wait for it.

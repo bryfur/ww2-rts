@@ -677,7 +677,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         }
         const int files = horses ? 3 : bikes ? 2 : 4;
         const float step = horses ? 3.4f : bikes ? 3.0f : 1.5f;
-        it.at[Column] = {-float(j / files) * step - tail + k.r(0.15f), (float(j % files) - float(files - 1) / 2) * (horses ? 1.25f : bikes ? 1.4f : 0.95f) + k.r(0.1f)};
+        it.at[Column] = {-float(j / files) * step - tail + k.r(horses ? 0.42f : 0.15f), (float(j % files) - float(files - 1) / 2) * (horses ? 1.35f : bikes ? 1.4f : 0.95f) + k.r(horses ? 0.2f : 0.1f)};       // riders keep no dressing on a march
         it.seat = horses ? uint8_t(Ride) : bikes ? uint8_t(Pedal) : it.seat;
         ++j;
         if (horses || bikes) riders.push_back(int(i));

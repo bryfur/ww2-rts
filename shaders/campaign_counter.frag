@@ -78,6 +78,11 @@ void main() {
         vec3 col = v > 0.6 ? good : v > 0.35 ? srgb(vec3(0.98, 0.76, 0.30)) : srgb(vec3(1.0, 0.50, 0.28));
         over(o, col, ink(bar, -0.018) * full);
     }
+    const uint whose = (c.look >> 26) & 3u;      // as shaders/units_counter.frag
+    if (whose > 0u) {
+        float foot = box(p - vec2(0, half_.y + 0.095), vec2(half_.x - 0.02, 0.085), 0.03);
+        over(o, ivory, ink(foot, 0.028)), over(o, whose == 1u ? srgb(vec3(0.114, 0.29, 0.651)) : srgb(vec3(0.72, 0.10, 0.08)), ink(foot, 0.0));
+    }
     // One cross for a brigade, two for a division, three for a corps, four for an army.
     vec2 e = p - vec2(0, -half_.y - 0.13);
     float mark = 1e3;

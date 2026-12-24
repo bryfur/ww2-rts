@@ -11,9 +11,18 @@ struct CountryPage {
     int power = -1;                                             // -1: it has no government in this game
     std::string name, leader;
     states::Tie tie;                                            // with the player's country
-    struct Line { std::string text; int tone = 0; };            // tone: 1 draws it to us, -1 parts us
+    struct Line {
+        std::string text;
+        int tone = 0;                                           // 1 draws it to us, -1 parts us
+        bool none = false;                                      // it says only that there is nothing to say
+        std::string lead = {}, against = {};                    // the same as text for the eye: "Its word to", the lands by their names, against whom
+        std::vector<std::string> lands = {};
+    };
     struct Part { std::string head; std::vector<Line> lines; };
     std::vector<Part> parts;
+    int divisions = 0, found = -1;                              // its army as we count or reckon it; found: how many of them we know the place of, -1: it hides nothing from us
+    int64_t men = 0;
+    std::string stands;                                         // the rest of the line about the army: "It has mobilised."
 };
 CountryPage country(const Campaign& c, uint8_t nation);
 // What he can do with it today, with the price and the likely answer before he signs. An act of "What we could do" that is about this country stands here too, and leads there.

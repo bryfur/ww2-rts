@@ -1,5 +1,5 @@
 // The player's hold on the battle: direct orders, release, changed plans, and formations. No map needed.
-#include "formation.hpp"
+#include "attack.hpp"
 #include <cstdio>
 #include <memory>
 #include <set>
@@ -139,6 +139,33 @@ int main() {
         check((s[0].y < s[1].y) == (b.companies[size_t(s[0].company)].y < b.companies[size_t(s[1].company)].y), "nobody crosses over");
         auto one = ui::formation(b, {2}, 1234, 5678);
         check(one.size() == 1 && one[0].x == 1234 && one[0].y == 5678, "one company goes exactly where it is sent");
+    }
+    {                                                           // "attack him": riflemen go in at him together, tanks stop before a gun that can hurt them, and who cannot hurt him is named
+        auto p = field();
+        Battle& b = *p;
+        Battalion his;
+        his.name = "Theirs", his.side = Side::Poland;
+        b.battalions.push_back(his);
+        const int gun = b.add("German anti-tank company", "guns", 1, 3000, 3000, 500, 500);
+        b.companies[size_t(gun)].seen = 700;
+        b.ground.prepare();
+        const auto a = ui::attackOn(b, {0, 1, 2, 3}, gun);
+        check(a.known && !a.hard && a.blows.size() == 4 && a.useless.empty(), "four companies are sent at an anti-tank company");
+        int in = 0;
+        double wide = 0;
+        for (auto& w : a.blows) if (w.how == ui::Blow::Storm) ++in, wide = std::max(wide, std::hypot(w.x - 3000, w.y - 3000));
+        check(in == 3 && wide <= 101, "the riflemen go in at him and not past him");
+        for (auto& w : a.blows) if (w.company == 3) check(w.how != ui::Blow::Storm && std::hypot(w.x - 3000, w.y - 3000) <= 960 && std::hypot(w.x - 3000, w.y - 3000) >= 200, "the machine guns stop where they can hit him");
+        const int tanks = b.add("light tank company", "tanks", 0, 2000, 3400, 500, 0);
+        const auto t = ui::attackOn(b, {tanks}, gun);
+        check(t.bites && t.blows.size() == 1 && t.blows[0].metres >= 190 && t.blows[0].metres <= 440, "tanks stop before a gun that goes through their plate");
+        b.companies[size_t(tanks)].seen = 700;
+        const auto back = ui::attackOn(b, {0}, tanks);
+        check(back.hard && back.blows.size() == 1 && back.blows[0].how != ui::Blow::Storm, "riflemen do not run at tanks");
+        double x = 2000, y = 2000;
+        check(!ui::toCover(b, x, y), "there is no cover in a bare field");
+        b.ground.cover[b.ground.at(64, 62)] = Wood;
+        check(ui::toCover(b, x, y) && b.ground.coverAt(int(x), int(y)) == Wood, "men take the wood beside the place they are sent to");
     }
     return bad != 0;
 }

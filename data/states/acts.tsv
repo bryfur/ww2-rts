@@ -20,7 +20,7 @@ ethiopia	IT	dated		0		from:1936-05-05		1936-05	0	0		Addis Ababa falls; Italy cal
 rising	ES	mark		0		from:1936-04-20		1936-07	37	0		Officers rise against the Spanish Republic	The generals met on 8 March, and on 17 April four of them set the first rising for 20 April; it was called off at the last minute (enwiki, Spanish military conspiracy of 1936, whose own footnotes were not looked up): not before that. History: 17 July 1936
 legion	DE	mark		0		rising	rising	1936-08	50	6		Germany sends transport aircraft and an air group to the Spanish rebels	Franco's envoys asked on 25 July 1936
 romehelps	IT	mark		0		rising	rising	1936-08	52	0	5	Italy sends aircraft and troops to the Spanish rebels	
-moscowhelps	SU	mark		0		rising	rising,legion,romehelps	1936-10	50	0	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936
+moscowhelps	SU	mark		0		rising,legion|romehelps	rising,legion,romehelps	1936-10	50	60	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936: Moscow signed not to interfere on 23 August, resolved to send arms in the middle of September, when it was clear that Germany and Italy did, and the first ship was in Cartagena on 4 October (memory; data/oob/spain_aid.tsv). The sixty days are ours
 frenchprogramme	FR	mark		0		held:rhineland	held:rhineland	1936-09	48	0	14	France votes fourteen thousand million francs for arms over four years	7 September 1936
 britishprogramme	GB	mark		0		from:1936-02-01	held:rhineland	1936-03	46	0	14	Britain votes to rebuild its fleet and air force	White Paper of 3 March 1936, scheme F
 neutrality	BE	mark		0		held:rhineland	held:rhineland	1936-10	46	0		Belgium goes back to neutrality	The King's speech of 14 October 1936

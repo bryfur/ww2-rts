@@ -2,7 +2,7 @@ nation	series	from	to	per_month	unit	source	confidence	note
 # What Japan and China made in arms, a month, from 1931 to the end of 1941. Form and words as in data/nation/history.tsv: per_month is the mean over the months from..to, both counted. No program reads this yet.
 # ussbs64: the American Survey's Report 64 got its index and its stocks from the Japanese army's own offices after the war; it is the only thing we have for all the years. Numbers of single weapons are totals over many years, shared out by us along that index: they are right in size and guesswork in the single year, and say so.
 # One row of that index cannot be right for its first years: tanks and tracked vehicles stand at 1 until 1937, but 300 tankettes alone were built in 1935 (jawiki), which by weight would be about 7. We use the row from 1938 on only.
-# Not found: rifles and machine guns by year in the ministry's own figures, shells by calibre, what Mukden's arsenal made, China's arsenals after 1938.
+# Not found: rifles and machine guns by year in the ministry's own figures, shells by calibre, China's arsenals after 1938.
 # ---- Japan: the Survey's index of all army ordnance and of its kinds, 1941 = 100. The original does not say whether its years begin in January or in April
 Japan	index.all	1931-01	1931-12	2	index 1941 = 100	ussbs64	high	
 Japan	index.all	1932-01	1932-12	4	index 1941 = 100	ussbs64	high	
@@ -147,8 +147,26 @@ Japan	ammo.ground	1939-01	1939-12	4988	tonnes	ussbs64 (table 3: 19 allotments of
 Japan	ammo.ground	1940-01	1940-12	6017	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes); ours (by ussbs64's index)	low	
 Japan	ammo.ground	1941-01	1941-12	3958	tonnes	ussbs64 (table 3: 19 allotments of about 2,500 tonnes)	medium	The army reckoned in allotments: what a division shoots away in a battle of four months, some 2,500 tonnes of shell and cartridges. In stock 100 at the beginning of 1941, 118 at its end
 Japan	divisions.equipped	1941-01	1941-12	1.25	sets	ussbs64 (table 3)	high	Weapons for 15 divisions in the year; in stock for 95 at its beginning, 109 at its end
-# ---- China's own arsenals. Of the years after 1937 we have no series: moved up the Yangtze to Chungking in 1938, bombed there every summer
+# ---- Mukden, Zhang Zuolin's arsenal, Japan's since 19 September 1931. could.: what it was held to be good for in peace, not what it made
+Japan	could.rifle.mukden	1934-04	1936-12	4200	pieces	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	could.mg.light_mukden	1934-04	1936-12	100	pieces	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	could.mg.heavy_mukden	1934-04	1936-12	30	pieces	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	could.gun.small_mukden	1934-04	1936-12	8	pieces	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	could.cartridge.mukden	1934-04	1936-12	10000000	rounds	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	could.shell.mukden	1934-04	1936-12	42000	pieces	nagoya07: table 4; ours (the months)	medium	In war twice as many were hoped for
+Japan	rifle.type38_mukden	1938-04	1939-03	1250	pieces	hirai19: table 5; ours (laid over twelve months)	low	15,000 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. With 2,000 carbines and 20,000 bayonets
+Japan	mg.light_mukden	1938-04	1939-03	50	pieces	hirai19: table 5; ours (laid over twelve months)	low	600 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. 200 of the Type 11 and 400 of the Type 96
+Japan	mg.heavy_mukden	1938-04	1939-03	8	pieces	hirai19: table 5; ours (laid over twelve months)	low	100 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. Type 92
+Japan	gun.battalion_mukden	1938-04	1939-03	3	pieces	hirai19: table 5; ours (laid over twelve months)	low	40 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. With 80,000 shells
+Japan	gun.mountain41_mukden	1938-04	1939-03	1	pieces	hirai19: table 5; ours (laid over twelve months)	low	10 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen.
+Japan	grenade_launcher.mukden	1938-04	1939-03	33	pieces	hirai19: table 5; ours (laid over twelve months)	low	400 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. Type 89, with 100,000 grenades
+Japan	cartridge.mukden	1938-04	1939-03	2083333	rounds	hirai19: table 5; ours (laid over twelve months)	low	25,000,000 ordered by the Kwantung Army on 4 March 1938 for 7.35 million yen. 20 million of 6.5 mm, 5 million of 7.7
+# ---- China's own arsenals, one by one in china_arsenals.tsv. Of the years after 1937 we have no series: moved up the Yangtze to Chungking in 1938, bombed there every summer
 China	rifle.taiyuan	1926-01	1926-12	1500	pieces	enwiki: Taiyuan Arsenal	medium	With 500 pistols, 300 mortars and three million cartridges a month, by 8,000 men. Yan Xishan's; the Japanese took it in November 1937 and let it go on for them
-China	rifle.hanyang	1930-01	1938-06	1200	pieces	enwiki: Hanyang Arsenal (40 a day, year not given); ours (the months)	low	1.1 million of the Hanyang 88 from 1895 to 1944 (enwiki: Hanyang 88). Moved to Chungking in 1938 as part of the 21st Arsenal
+China	rifle.hanyang	1930-01	1938-06	3000	pieces	cyb35: ch. XXV (200 a day); cyb36: ch. XXV (200 a month, a slip); nagoya07 (120 to 180 a day in the twenties); enwiki: Hanyang Arsenal (40 a day); ours (which of them)	low	1.1 million of the Hanyang 88 from 1895 to 1944 (enwiki: Hanyang 88). Moved to Chungking in 1938 as part of the 21st Arsenal
+China	rifle.central	1936-01	1937-06	5900	pieces	zmr07; ours (the middle of its 16 to 24 months for 118,070)	medium	All works under the Ordnance Office. The army had 599,239 rifles and carbines and needed 554,604 for sixty divisions, but most of the old ones were bad
+China	mg.central	1937-01	1937-03	820	pieces	zmr07	high	2,460 in three months, light and heavy, all works under the Ordnance Office
+China	gasmask.central	1936-01	1936-12	3720	pieces	zmr07	high	44,634 in the year, none in 1932
+China	cartridge.all	1935-01	1937-06	18650000	rounds	cyb36: ch. XXV; cyb35: ch. XXV; ours (sum of china_arsenals.tsv, 25 days a month)	low	What the works could do, not what they did. In 1935 more than half of what the army used came from abroad (zmr07)
 China	gun.hanyang	1930-01	1938-06	6	pieces	enwiki: Hanyang Arsenal (year not given); ours (the months)	low	Field guns
 China	rifle.chiang_kai_shek	1935-07	1949-12	3400	pieces	enwiki: Chiang Kai-shek rifle; ours (evenly over the time)	low	About 600,000 in all, few of them before 1938

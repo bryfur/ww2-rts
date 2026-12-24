@@ -78,13 +78,15 @@ struct Fetched : Source {
 
     // The war is worked out from the same map everywhere, so a piece that does not come may not be left out: ask again, then give up aloud.
     double fetch(uint64_t from, uint64_t to, uint8_t* into) const {
-        static std::atomic<int> urgent = 0;
+        static std::atomic<int> urgent = 0, wished = 0;
         if (!later) { ++urgent; const double n = whole(from, to, into); --urgent; return n; }
+        if (soon) ++wished;
         double n = 0;
         for (constexpr uint64_t kStep = 1 << 20; from < to; into += std::min(kStep, to - from), from += std::min(kStep, to - from)) {
-            while (urgent) emscripten_thread_sleep(10);
+            for (int k = 0; (urgent || (!soon && wished)) && k < (soon ? 30 : 1000); ++k) emscripten_thread_sleep(10);     // but never for good: while a war reads its fields there is always somebody waiting
             n = whole(from, std::min(to, from + kStep), into);
         }
+        if (soon) --wished;
         return n;
     }
     double whole(uint64_t from, uint64_t to, uint8_t* into) const {

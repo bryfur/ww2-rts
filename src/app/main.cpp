@@ -63,6 +63,8 @@ private:
     void targets();
     void render(float dt, bool text);
     void hud(float w, float h);
+    void corner(const app::View& v, float dt);          // what the picture still waits for, or will never have
+    double waited_ = 0;                                 // seconds the land has been on its way
     void events(bool& quit);
     void event(const SDL_Event& e, bool& quit, bool usual = false);     // usual: the key is named as the program knows it, not as it lies on the player's board
     void move(double dt);
@@ -218,6 +220,7 @@ void App::render(float dt, bool text) {
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
+        if (opt_.hud && window_) corner(v, dt);
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
     const bool keep = !game_.keep.file.empty();             // a page he wants to have as a picture: once more, by itself
@@ -253,8 +256,16 @@ void App::hud(float w, float h) {
     snprintf(b, sizeof b, "map: %d draws, %.2f million triangles", models_.stats.mapDraws, models_.stats.mapTriangles / 1e6), line(b);
 }
 
+void App::corner(const app::View& v, float dt) {
+    const bool land = terrain_.stats.pending > 0, houses = models_.awaited();
+    waited_ = land || houses ? waited_ + dt : 0;
+    const char* t = !world_.hasNet() ? "There are no roads: the file europe.net is missing" : models_.pack().models.empty() ? "Houses, men and vehicles are plain shapes: their models cannot be read"
+                  : waited_ > 2 ? land ? "Loading the land" : "Loading the houses" : nullptr;
+    if (t) text_.add(16 * v.scale, v.h - 14 * v.scale, t, {13 * v.scale, 0xffe4efF4u, 0xb0201c18u});
+}
+
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
+    goal_ = std::clamp(goal_ * factor, std::min(goal_, lowest(cam_.x, cam_.y, map::openCharts() > 1)), Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 // The title's slow drift, and flights from one place to another: at rest at both ends, and quick in between. True while it leads the camera.
@@ -298,7 +309,10 @@ void App::move(double dt) {
         event(e, quit, true);
     }
     game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.taken(game_.taken), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
+    const bool asia = map::openCharts() > 1;
+    if (auto& l = game_.look; l.wanted && l.dist > 0) l.dist = std::max(l.dist, lowest(l.x, l.y, asia));
     if (fly(dt)) return;
+    goal_ = std::max(goal_, lowest(cam_.x, cam_.y, asia));
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;

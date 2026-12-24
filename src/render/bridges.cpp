@@ -79,7 +79,10 @@ void Bridges::prepare(double x, double y, double dist) {
         auto all = world->bridges(x - reach, y - reach, x + reach, y + reach, reach > 7000 ? 25 : reach > 4000 ? 10 : 0);
         std::sort(all.begin(), all.end(), [&](auto& p, auto& q) { return std::hypot(p.x - x, p.y - y) - p.length * 20 < std::hypot(q.x - x, q.y - y) - q.length * 20; });
         for (auto& r : all) {
-            if (r.known && r.known->whole() && r.state == map::BridgeState::Whole && made && made(r.known->model)) { b.marks.push_back({r.x, r.y, r.deck, r.turn, r.known, r.id}); continue; }
+            if (r.known && r.known->whole() && r.state == map::BridgeState::Whole && made && made(r.known->model)) {     // one model for both carriageways, or both pairs of rails
+                if (std::none_of(b.marks.begin(), b.marks.end(), [&](auto& m) { return m.of == r.known; })) b.marks.push_back({r.known->x, r.known->y, r.deck, r.turn, r.known, r.id});
+                continue;
+            }
             if (b.vertices.size() > 900000) break;
             const auto first = uint32_t(b.vertices.size());
             makeBridge(r, b.vertices);

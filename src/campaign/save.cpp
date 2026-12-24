@@ -61,7 +61,7 @@ uint64_t Campaign::books() const {
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
-    if constexpr (A::reading) if (!designs.empty() || !arms.empty() || !docks.empty()) designs.clear(), arms.clear(), docks.clear(), learn();         // of the war this one is read into
+    if constexpr (A::reading) if (!designs.empty() || !arms.empty() || !docks.empty()) designs.clear(), arms.clear(), docks.clear(), learn(), moored();         // of the war this one is read into
     all(hour, start, version, seed, player, pactHour, sectors, companies);
     // Divisions, changes and later arrivals are kept by their place in the data files: with other files the same place is something else.
     const uint64_t files = books();
@@ -443,6 +443,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(flights, [&](Flight& q) { all(q.by, q.ordered, q.cell, q.due, q.asked, q.done); });
         a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
         a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
+    }
     // Weapons of one's own, arsenal.cpp: only if somebody has drawn up any. It begins with a 23.
     bool drafts = !arms.empty() || !docks.empty();
     if constexpr (A::reading) drafts = a.ok && a.p != a.end && *a.p == 23;
@@ -468,6 +469,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(docks, [&](Docks& q) {
             all(q.nation, q.repairs, q.floor), a.list(q.broke, [&](std::string& s) { a.text(s); });
             a.list(q.keels, [&](Keel& k) { all(k.state, k.size, k.kind, k.stopped, k.first, k.own, k.ship, k.yard, k.laid, k.cost, k.tons, k.given, k.work, k.slip, k.need); });
+            a.list(q.rows, [&](Row& r) { all(r.kind, r.stopped, r.share, r.left, r.built, r.begins, r.given, r.lost, r.paid); });
         });
         int32_t classes = sea ? classes_ ? classes_ : int32_t(sea.book->classes.size()) : 0, had = classes;
         a.number(had);
@@ -479,10 +481,10 @@ template <class A> void Campaign::visit(A& a) {
         a.list(mix, [&](std::pair<uint8_t, std::vector<int32_t>>& m) { a.number(m.first), a.list(m.second, [&](int32_t& v) { a.number(v); }); });
         if constexpr (A::reading) if (a.ok) {
             for (auto& q : arms) a.ok = a.ok && q.sort <= Drawing::Ship && q.nation && size_t(q.nation) < nations.size() && !q.name.empty() && q.is.price >= 0 && q.is.steel >= 0;
-            for (auto& q : docks) { a.ok = a.ok && sea && drafting && q.nation < kNations; for (auto& k : q.keels) a.ok = a.ok && k.ship >= 0 && size_t(k.ship) < sea.ships.size() && k.yard >= 0 && size_t(k.yard) < drafting->yards.size() && k.state <= Keel::Afloat && k.size < 3 && k.need > 0; }
+            for (auto& q : docks) { a.ok = a.ok && sea && drafting && q.nation < kNations; for (auto& k : q.keels) a.ok = a.ok && k.ship >= 0 && size_t(k.ship) < sea.ships.size() && k.yard >= 0 && size_t(k.yard) < drafting->yards.size() && k.state <= Keel::Afloat && k.size < 3 && k.need > 0; for (auto& r : q.rows) a.ok = a.ok && size_t(r.kind) < drafting->small.size() && r.left >= 0 && r.built >= 0 && r.share <= 100; }
             if (a.ok) {
                 if (sea && had != classes) for (auto& s : sea.ships) if (s.type >= had) s.type = int16_t(s.type + classes - had);
-                lab.renumber(were, tables - were), learn(), mendFast();
+                lab.renumber(were, tables - were), learn(), mendFast(), moored();
                 for (auto& m : mix) if (Country* k = books(m.first)) a.ok = a.ok && k->economy.armed(m.second);
             }
         }

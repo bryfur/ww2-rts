@@ -90,7 +90,7 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage
     r.sails = hours(r.from), r.lands = r.sails + int(length / kMile / 11.4) + 1 + hours(r.to);
     int used = 0;
     for (auto& v : voyages) if (v.what.nation == l.nation && &v != old) used += v.ships * kSteamer;
-    const int has = book->lift[l.nation];
+    const int has = shipping(l.nation);
     r.most = has / r.tons;
     if (!r.most) return r.no = "there is not enough shipping", r;
     if (like) r.risk = like->risk, r.men = like->men;

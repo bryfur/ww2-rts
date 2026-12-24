@@ -336,7 +336,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         for (int k = 0; k < 12; ++k) r.month[k] = int64_t(std::llround(t.number(i, months[k]) * (r.design >= 0 ? 1e3 : 1e6)));
         if (r.design >= 0 && std::any_of(std::begin(r.month), std::end(r.month), [](int64_t n) { return n > 0; })) d.designs[size_t(r.design)].abroad = true;      // what goes out is made at home
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
-        r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0, r.dial = t.number(i, "dial") != 0;
+        r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0, r.dial = t.number(i, "dial") != 0, r.late = t.number(i, "dial") == 2;
         d.routes.push_back(r);
     }
 

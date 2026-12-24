@@ -30,12 +30,12 @@ quarter	topic	choice	needs	effects	text	note
 1937Q2	Aircraft or workshops	2		dial invest.floor 150% for 4;dial floor.planes 70% for 4		Private makers are missing: the economy knows no owners
 1938Q1	Aircraft: how many and which	1	!war:FR			
 1938Q1	Aircraft: how many and which	2		dial mix.leo45 180% for 8;dial mix.b210 130% for 4;dial mix.ms406 60% for 8		
-1938Q1	Aircraft: how many and which	3		dial abroad.arms 250% for 6;dial floor.planes 90% for 4		
+1938Q1	Aircraft: how many and which	3		dial abroad.arms 250% for 6;dial route.curtiss 180% for 8;dial floor.planes 90% for 4		
 1938Q2	What the word to Prague is worth	2	held:austria,!held:sudetenland,!war:FR,!war:CZ	word CZ 35 DE;alarm DE 4		
 1938Q2	What the word to Prague is worth	3				A plan for an attack in the Saar is missing: the staffs' plans hang on no paper yet (campaign)
 1938Q4	American aircraft	1	!war:FR			
-1938Q4	American aircraft	2		dial abroad.arms 50% for 6;dial invest.floor 120% for 4		
-1938Q4	American aircraft	3		dial abroad.arms 10% for 6		
+1938Q4	American aircraft	2		dial abroad.arms 50% for 6;dial route.curtiss 45% for 6;dial route.martin 45% for 6;dial invest.floor 120% for 4		
+1938Q4	American aircraft	3		dial abroad.arms 10% for 6;dial route.curtiss 5% for 6;dial route.martin 5% for 6		
 1938Q4	The forty hours	1	!war:FR			
 1938Q4	The forty hours	2		dial week =43 for 3 in 1		
 1938Q4	The forty hours	3		dial week =41 for 6		

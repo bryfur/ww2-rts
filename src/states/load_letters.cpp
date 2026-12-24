@@ -43,6 +43,11 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
             auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
             if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr, m->needs = every; continue; }
             if (x.word == "every" && !m) { if (!facts(x.rest, every)) return bad(why); continue; }
+            if (x.word == "post" && !m) {                       // "post 14-26": days between two letters
+                auto& q = d.post[p];
+                if (std::sscanf(x.rest.c_str(), "%d-%d", &q.least, &q.most) != 2 || q.least < 3 || q.most < q.least || q.most > 90) return bad("how many days between two letters? 14-26");
+                continue;
+            }
             if (!m) return bad("what stands before the first letter?");
             if (x.word == "answer") { m->answers.push_back({x.rest, "", {}, false, {}, {}, {}}), a = &m->answers.back(); continue; }
             if (a) {
@@ -59,7 +64,12 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
             else if (x.word == "writer") m->writer = x.rest;
             else if (x.word == "title") m->topic = x.rest;
             else if (x.word == "text") m->text += (m->text.empty() ? "" : "\n") + x.rest;
-            else if (x.word == "source") m->source = x.rest;
+            else if (x.word == "recall") {                      // "recall said:fr_colonel-1 = The division at Mourmelon played the enemy."
+                const size_t is = x.rest.find(" = ");
+                Facts f;
+                if (is == std::string::npos || !facts(x.rest.substr(0, is), f)) return bad(why + ": what has to be so = what it says then");
+                m->recalls.push_back({f, x.rest.substr(is + 3)});
+            } else if (x.word == "source") m->source = x.rest;
             else if (x.word == "need") { Facts f; if (!facts(x.rest, f)) return bad(why); m->needs.insert(m->needs.end(), f.begin(), f.end()); }
             else if (x.word == "weight") m->weight = std::atoi(x.rest.c_str());
             else if (x.word == "days") m->days = std::atoi(x.rest.c_str());
@@ -76,7 +86,7 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
                 while (*end == ' ') ++end;
                 m->place = end;
                 if (m->place.empty() || (m->lon == 0 && m->lat == 0)) return bad("where is that: degrees east, degrees north, the name");
-            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, bread, pit
+            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, pit, bread, tents, ship (sinking), anchor, factory, bunker, plane, gold, crowd, mast (src/ui/letters.cpp)
             else return bad("a letter has no '" + x.word + "'");
         }
     }

@@ -243,8 +243,80 @@ def check_forces():
         print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
     check_books(kept)
     check_companies(types)
+    check_commanders()
+    check_journeys()
     for y in ("1939", "1941"):
         sides(y)
+
+
+# Rank by rank as commanders.tsv has them; other nations of Asia's table have none yet.
+RANKS = {"China": ["", "Zhongxiao", "Shangxiao", "Shaojiang", "Zhongjiang", "Zhongjiang (brevet Shangjiang)", "Erji Shangjiang", "Yiji Shangjiang", "Teji Shangjiang"],
+         "Japan": ["", "Taisa", "Shosho", "Chujo", "Taisho", "Gensui"]}
+
+
+def check_commanders():
+    """Asia's commanders: everybody the units name has a row, with the posts they give him; and the rules of tools/oob/wip/README.md for what is told of men."""
+    men = table("commanders.tsv")
+    if not men:
+        return
+    where, named = {}, {}
+    for y in ("1937", "1939", "1941"):
+        for r in forces(y):
+            if 60 < float(r["lon"]) < 180 and -13 < float(r["lat"]) < 62 and r["commander"]:
+                where[y, r["id"]] = r["commander"].replace(", adviser", "")
+                named.setdefault((y, r["id"]), r)
+    done = set()
+    if len({r["id"] for r in men}) != len(men):
+        wrong("commanders: an id twice")
+    for r in men:
+        w, posts = "commanders: " + r["id"], [(y, u) for y in ("1937", "1939", "1941") for u in r["posts_" + y].split()]
+        for p in posts:
+            if where.get(p) != r["name"]:
+                wrong(w, "is not at", *p)
+            if p in done:
+                wrong(w, "somebody else has it too:", *p)
+            done.add(p)
+        if not posts or not r["source"]:
+            wrong(w, "no post or no source")
+        for k in ("born", "died"):
+            if r[k] and not re.fullmatch(r"(1[89]|20)\d\d(-\d\d(-\d\d)?)?", r[k]):
+                wrong(w, k, r[k])
+        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"][:4] < max(posts)[0]:
+            wrong(w, "born", r["born"], "died", r["died"], "with a post in", max(posts)[0])
+        ranks = [r[k] for k in ("rank_1937", "rank_1939", "rank_1941", "rank_highest")]
+        ladder = RANKS.get(r["nation"], [""])
+        if any(q not in ladder for q in ranks) or [ladder.index(q) for q in ranks if q] != sorted(ladder.index(q) for q in ranks if q):
+            wrong(w, "ranks", *ranks)
+        if r["war_crimes"] not in ("", "convicted", "acquitted", "charged") or bool(r["war_crimes"]) != ("War crimes: " in r["note"]):
+            wrong(w, "mark and note do not agree:", r["war_crimes"])
+        if r["war_crimes"] and re.search(r"\bmemory\b", r["source"]):
+            wrong(w, "a mark on memory")
+        if r["war_crimes"] and r["confidence"] == "high" and not re.search("generalsdk|lawreports|imtfe", r["source"]):
+            wrong(w, "high on an encyclopaedia alone")
+    for p in sorted(set(where) - done):
+        if where[p] != "Xiang Ying, Chen Yi":
+            wrong("commanders: nobody called", where[p], *p)
+    print(len(men), "commanders of Asia,", sum(bool(r["born"]) for r in men), "with a year of birth,", sum(any(r["rank_" + y] for y in ("1937", "1939", "1941")) for r in men), "with a rank,",
+          sum(bool(r["note"]) for r in men), "with a note;", ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in ("convicted", "acquitted", "charged")))
+
+
+def check_journeys():
+    """No division stands in Asia and arrives in Europe without a row that says how: journeys_1939-09-01.tsv."""
+    here = {r["id"]: r for r in forces("1939")}
+    later = {r["id"]: r for r in table(OOB + "units_later.tsv")}
+    told = table("journeys_1939-09-01.tsv")
+    for r in told:
+        w, a, b = "journeys: " + r["id"], here.get(r["id"]), later.get(r["as"])
+        if not a or not b:
+            wrong(w, "no such row in units_1939-09-01.tsv or in units_later.tsv:", r["id"], r["as"])
+            continue
+        if (r["from_lat"], r["from_lon"]) != (a["lat"], a["lon"]) or (r["to_lat"], r["to_lon"], r["arrives"]) != (b["lat"], b["lon"], b["available"]):
+            wrong(w, "does not go from where the one stands to where and when the other comes")
+        if r["what"] not in ("travels", "two") or not r["source"] or not "1939-09-01" <= r["leaves"] <= r["arrives"]:
+            wrong(w, r["what"], r["leaves"], r["arrives"])
+    for i in sorted(set(here) & set(later) - {r["id"] for r in told}):
+        wrong("units 1939:", i, "comes in units_later.tsv too, and journeys_1939-09-01.tsv says nothing")
+    print(len(told), "divisions of Asia that Europe's tables have later")
 
 
 def check_companies(types):

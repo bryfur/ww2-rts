@@ -58,6 +58,11 @@ int main(int argc, char** argv) {
     }
     printf("%d days in %.1f s\n", days, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
     if (say) list("at the end");
+    if (say) for (uint8_t n : {it, uk}) {
+        const Book* b = c.bookOf(n);
+        printf("--- the book of %s%s\n", c.nations[n].name.c_str(), b ? "" : ": none");
+        if (b) for (auto& f : c.fronts(n)) printf("   %-44s %s\n", f.head.c_str(), f.text.c_str());
+    }
     int taken[2] = {}, hungry = 0, fed = 0;
     for (int q : g.landCells) if (world.inSouth(g.mapX(q), g.mapY(q))) taken[0] += before[size_t(q)] == egy && (c.owner[size_t(q)] == it || c.owner[size_t(q)] == lby), taken[1] += before[size_t(q)] == lby && c.friends(uk, c.owner[size_t(q)]) && c.owner[size_t(q)] != lby;
     for (auto& u : c.units) if (!u.gone_() && south(u) && (u.nation == it || u.nation == uk)) (u.supply < 300 ? hungry : fed)++;
@@ -67,7 +72,9 @@ int main(int argc, char** argv) {
 
     // What the road brings: much by the harbours and the road between them, nothing in the sand sea, 300 km from either.
     auto at_ = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g.cellAt(x, y); };
-    const int port = at_(20.1, 32.0), road = at_(19.9, 30.65), sand = at_(24.5, 28.0);
+    const int port = at_(20.1, 32.0), road = at_(20.24, 30.74), sand = at_(24.5, 28.0);
+    if (say) for (auto [name, lon, lat] : {std::tuple{"Tripoli", 13.15, 32.8}, {"Homs", 14.2, 32.55}, {"Misurata", 15.05, 32.3}, {"Buerat", 15.7, 31.35}, {"Sirte", 16.6, 31.15}, {"Nofilia", 17.8, 30.55}, {"El Agheila", 19.2, 30.2}, {"Agedabia", 20.24, 30.74}, {"Benghazi", 20.15, 32.05}, {"Derna", 22.6, 32.7}, {"Tobruk", 23.95, 31.95}, {"Bardia", 25.05, 31.7}, {"Sollum", 25.2, 31.5}, {"Sidi Barrani", 25.9, 31.55}, {"Matruh", 27.2, 31.25}, {"Alamein", 28.95, 30.75}})
+        if (const int q = at_(lon, lat); q >= 0) printf("   %-12s land %d of %-14s road %3d dry %3d haul %3d flow %3d\n", name, g.land[size_t(q)], c.nations[c.owner[size_t(q)]].name.c_str(), g.road[size_t(q)], g.dry[size_t(q)], c.haul[size_t(q)], c.flow[size_t(q)]);
     check(port >= 0 && c.flow[size_t(port)] >= 90, "at Benghazi the road brings " + std::to_string(int(c.flow[size_t(port)])) + " of a hundred");
     check(road >= 0 && c.flow[size_t(road)] >= 30 && c.flow[size_t(road)] < 95, "at Agedabia, 160 km down the coast road, " + std::to_string(int(c.flow[size_t(road)])));
     check(sand >= 0 && c.flow[size_t(sand)] == 0, "in the sand sea " + std::to_string(int(c.flow[size_t(sand)])));

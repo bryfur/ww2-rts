@@ -54,7 +54,9 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> dry;                                   // kilometres to the nearest water, 255 at most; 0 in Europe and by rivers and towns
     struct Harbour { int32_t cell = -1; int tons = 0; std::string name; };     // tons a day that reach the quay in a war
     std::vector<Harbour> harbours;
+    std::vector<uint8_t> desert;                                // 1: a square of that land
     bool south() const { return !dry.empty(); }
+    bool oasis(int c) const { return south() && desert[size_t(c)] && !dry[size_t(c)]; }      // water in it, in the south
     // The squares of the map before it had the south, a rectangle of these: whatever asks the dice about a square asks by its number there, so that a war in Europe goes the same way with the south on the map as without.
     int oldX = 0, oldY = 0, oldW = 0, oldH = 0;                 // oldW 0: this is that map
     int name(int c) const {

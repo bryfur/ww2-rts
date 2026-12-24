@@ -30,7 +30,7 @@ constexpr int kLeave = 10 * 24;                                 // hours Germany
 void Campaign::bind() {
     if (bound.empty()) return;
     uint64_t there = 0;                                         // who holds land in the south, by himself or by one that is bound to him
-    for (int c : ground->landCells) if (ground->dry[size_t(c)]) there |= 1ull << owner[size_t(c)];
+    for (int c : ground->landCells) if (ground->desert[size_t(c)]) there |= 1ull << owner[size_t(c)];
     for (size_t n = 1; n < bound.size(); ++n) if (bound[n] & there) there |= 1ull << n;
     for (size_t n = 1; n < bound.size(); ++n) for (size_t k = 1; bound[n] && k < bound.size(); ++k) if (bound[n] >> k & 1) {
         Nation &power = nations[n], &land = nations[k];

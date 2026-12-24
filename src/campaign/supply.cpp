@@ -228,7 +228,10 @@ void Campaign::supplies() {
         }
         u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
-        if (g.south() && g.dry[size_t(u.cell)] > 20) {          // the desert gives nothing, and far from a well a man lives by what is brought to him
+        // A post of some companies lives by its oasis, however far from everybody it is.
+        const bool post = g.south() && u.men < 3500 && g.road[size_t(u.cell)] <= 80 && g.oasis(u.cell);
+        if (post) u.cut = 0, u.supply = int16_t(std::max<int>(u.supply, 600));
+        else if (g.south() && g.dry[size_t(u.cell)] > 20) {          // the desert gives nothing, and far from a well a man lives by what is brought to him
             if (const int thirst = g.dry[size_t(u.cell)] > 60 ? (g.dry[size_t(u.cell)] - 60) / 4 : 0) u.supply = int16_t(std::max(0, u.supply - thirst));
         } else u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 7 : 23) * std::clamp(144 - u.cut, 0, 96) / 96));
     }

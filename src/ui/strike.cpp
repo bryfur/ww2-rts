@@ -33,7 +33,7 @@ std::vector<int> Ui::attackers(const app::Game& g) const {
 }
 
 // "4th Army: the way is open. ..." under a slip that says "4th Army" already; and what the two answers say anyway.
-static std::string shorter(std::string t) {
+static std::string itself(std::string t) {
     if (const size_t i = t.find(": "); i < 40 && t.find('.') > i) t = capital(t.substr(i + 2));
     if (const size_t i = t.find(", and it cannot go far without them"); i != t.npos) t.erase(i, 35);
     return t;
@@ -279,7 +279,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     const bool way = q.phase == Hq::Goes, there = !way && q.phase != Hq::Stands;           // a question on its way; over: it holds its front
     const auto list = askers(g);
     const float s = p.s, l = std::max(1.0f, s), w = kWide * s, inner = w - 28 * s;
-    const auto said = p.wrap(shorter(plain(q.said)), 13.5f, inner);
+    const auto said = p.wrap(itself(plain(q.said)), 13.5f, inner);
     // What it cost against what was thought, and how those are who went.
     const auto who = there ? under(g, a) : c.goers(a);
     int n = 0;

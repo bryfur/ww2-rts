@@ -398,7 +398,7 @@ template <class A> void Campaign::visit(A& a) {
         if (version < 1 || version > 2) a.ok = false;
         affairs.on = true, peace::visit(a, affairs.table, version), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
         peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
-        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (version >= 2) all(f.host); if (f.host >= kNations) a.ok = false, f.host = 0; if (f.land >= kNations || f.from >= kNations) a.ok = false; });
         peace::every(a, affairs.help, [&](Help& h) { all(h.what, h.price, h.from, h.to, h.since, h.until, h.sent, h.arrived, h.lost), peace::every(a, h.way, [&](Help::Load& l) { all(l.day, l.n); }); if (h.what >= Help::kGoods || h.price >= Help::kPrices || h.from >= kNations || h.to >= kNations) a.ok = false; });
         peace::every(a, affairs.deals, [&](Bargain& d) { all(d.from, d.to, d.good, d.since, d.brought, d.over); if (d.from >= kNations || d.to >= kNations || d.good < 0 || size_t(d.good) >= affairs.data->goods.size()) a.ok = false; });
         peace::every(a, affairs.embargoes, [&](Embargo& x) { all(x.by, x.on, x.since); if (x.by >= kNations || x.on >= kNations) a.ok = false; });

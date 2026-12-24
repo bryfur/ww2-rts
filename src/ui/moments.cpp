@@ -345,7 +345,14 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     case Event::Freed: {
         if (e.nation != me && !c.friends(me, e.nation) && !c.enemies(me, e.other)) return false;
         s.key = "freed", s.shows = c.owner[size_t(std::max(0, c.seat(e.nation)))];
-        for (auto& x : c.affairs.freed) if (x.land == e.nation && x.from == e.other) s.known["held"] = say("%d", int(x.day - x.since));
+        for (auto& x : c.affairs.freed) if (x.land == e.nation && x.from == e.other) { s.known["held"] = say("%d", int(x.day - x.since)); if (x.host) s.known["seat"] = english(c.city(x.host)); }
+        {   // how many live there, by the lands that are its own
+            std::set<int> own;
+            for (int q : c.ground->landCells) if (c.law[size_t(q)] == e.nation) own.insert(c.ground->area[size_t(q)]);
+            int64_t all = 0;
+            for (int a : own) if (size_t(a) < c.affairs.land.size() && c.affairs.land[size_t(a)] >= 0) all += c.affairs.data->lands[size_t(c.affairs.land[size_t(a)])].people;
+            if (all >= 1000) s.known["souls"] = say("%.1f million", double(all) / 1000);
+        }
         s.town = e.cell;
         break;
     }
@@ -530,7 +537,7 @@ void Ui::storyTry(app::Game& g) {
     else {
         s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();
         const std::string at = seat >= 0 ? c.place(seat) : "";
-        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"seat", "Paris"}, {"held", "214"}, {"tons", "240,000"}, {"article1", "Austria is a free country again."}, {"article2", "Danzig is a free city again."}, {"article3", "Germany keeps an army of 36 divisions."}, {"article4", "All prisoners of war go home."}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
+        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"seat", "Paris"}, {"held", "214"}, {"souls", "8.4 million"}, {"tons", "240,000"}, {"article1", "Austria is a free country again."}, {"article2", "Danzig is a free city again."}, {"article3", "Germany keeps an army of 36 divisions."}, {"article4", "All prisoners of war go home."}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
         s.review = s.key == "falls.foe" || s.key == "falls.us";
         if (s.key == "exile" || s.key == "freed" || s.key == "broken" || s.key.starts_with("treaty.")) s.who = {foe}, s.whom = friend_, s.facts.insert(s.key == "exile" ? "hostile" : "won");
     }

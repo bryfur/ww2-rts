@@ -645,7 +645,7 @@ struct Affairs {
     int32_t signed_ = 0;                                        // a number for each
     std::vector<peace::Hold> holds;                             // lands under foreign troops, made anew every day out of those of the day before
     std::vector<peace::Exile> exiles;
-    struct Freed { uint8_t land = 0, from = 0; int32_t since = 0, day = 0; };                             // a land that is its own again, whose troops were there and from when
+    struct Freed { uint8_t land = 0, from = 0, host = 0; int32_t since = 0, day = 0; };                             // a land that is its own again, whose troops were there and from when; host: where its government had been, 0: nowhere
     std::vector<Freed> freed;
     std::vector<Help> help;
     std::vector<Bargain> deals;

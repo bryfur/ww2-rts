@@ -94,7 +94,8 @@ void Campaign::holds() {
         int own = 0;
         for (int c : g.landCells) if (law[size_t(c)] == n) own += owner[size_t(c)] == n || friends(n, owner[size_t(c)]);
         if (!land[n] || own * 10 < land[n] * 6) continue;       // it only has another master
-        affairs.freed.push_back({n, o, h.since, today});
+        const peace::Exile* away = exileOf(n);
+        affairs.freed.push_back({n, o, away && away->host >= 0 ? k.nation[size_t(away->host)] : uint8_t(0), h.since, today});
         say(Event::Freed, n, seat(n), 3, k.states.The(h.of) + " is free, after " + std::to_string(today - h.since) + " days").other = o;
         for (auto& e : affairs.exiles) if (e.power == h.of && nations[n].fallen) { nations[n].fallen = false; break; }         // its government goes home, and who served abroad stands under it again
     }

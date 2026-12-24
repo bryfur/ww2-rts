@@ -86,7 +86,8 @@ Minutes used on Macs, of 60:
 | 2 | c8ebb6b2 | 12.2 | Everything compiles, 20 of 21 tests, title and Europe through Metal, the window at 58 frames a second (Apple M1, virtual), `WW2.app` of 57 MB, 33 packed. In the game itself the system's sine |
 | 3 | b84afc35 | 3.4 | The same with our own; most of it out of the compiler's cache |
 | 4 | baae0983 | 12.4 | With next34 of that evening: all 21 tests, pictures, the question for the map, a folder shown once is found again |
-| | **together** | **31.4** | |
+| 5 | bae6b95e | 2.8 | The same; the window's picture taken later: a war is read first, some 14 seconds there, then the title comes |
+| | **together** | **34.2** | |
 
 The sum of `out/alike` is the same on x86, on arm64 Linux, on the Mac and on Windows: `e2dc1d05e0710d69` for the first three, `198a0f7503df751a` for baae0983. In runs 2 and 3 the test `campaign` failed, on Linux
 alike (a division twice in the order of battle); that is mended.

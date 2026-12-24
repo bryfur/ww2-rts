@@ -100,7 +100,7 @@ void Ui::abroadSheet(Paint& p, app::Game& g) {
         if (most) ticket(p, {x, y0 + h - 60 * s, x + 170 * s, y0 + h - 22 * s}, abroad_.many == 1 ? "Send one" : "Send them", s * 0.9f, [this, &g, ally, land] {
             did("send"), did("decision"), g.answers.push_back({say("begin:send:%d:%d", int(ally), abroad_.many), 0}), couldDay_ = -1;
             theirLead_ = abroad_.led ? ally : 0, abroad_.ally = 0, sound::play(sound::Cue::Stamp);
-            call(g, say(abroad_.many == 1 ? "%d division goes to " : "%d divisions go to ", abroad_.many) + land, "The diary tells when they sail and land. Decisions has the page.", {});
+            call(g, say(abroad_.many == 1 ? "%d division goes to " : "%d divisions go to ", abroad_.many) + land, "The diary tells when they sail and land. Government has the page.", {});
         }, "abroad:send");
         else if (f && f->agreed) button(p, {x, y0 + h - 46 * s, x + 180 * s, y0 + h - 22 * s}, "Keep the rest at home", 0, false, [this, &g, ally] { g.answers.push_back({say("begin:send:%d:0", int(ally)), 0}), abroad_.said = true, sound::play(sound::Cue::Slide); }, kRed, "abroad:stop");
     } else {

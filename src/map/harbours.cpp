@@ -45,7 +45,7 @@ void World::openHarbours(const std::string& path) {
             const double lon = std::strtod(p, &e), lat = std::strtod(e, &e);
             if (e == p) break;
             double x, y;
-            project(lon, lat, x, y), xy.push_back(x), xy.push_back(y);
+            project(chart, lon, lat, x, y), xy.push_back(x), xy.push_back(y);
             p = *e == ';' ? e + 1 : e;
         }
         if (xy.size() < 2) continue;
@@ -87,14 +87,14 @@ void World::shapeHarbours(int level, double X, double Y, Tile& t) const {
     std::unordered_map<uint64_t, bool> known;
     const double g = tileSize(leaf_) / 512;                     // the stored cover's squares
     auto islet = [&](double x, double y) {
-        const auto cx = int64_t(std::floor((x - kX0) / g)), cy = int64_t(std::floor((y - kY0) / g));
+        const auto cx = int64_t(std::floor((x - left) / g)), cy = int64_t(std::floor((y - kY0) / g));
         auto key = [](int64_t i, int64_t j) { return uint64_t(i) << 32 | uint64_t(uint32_t(j)); };
         if (auto it = known.find(key(cx, cy)); it != known.end()) return it->second;
         std::vector<std::pair<int64_t, int64_t>> all{{cx, cy}};
         std::unordered_map<uint64_t, bool> met{{key(cx, cy), true}};
         for (size_t k = 0; k < all.size() && all.size() <= 50; ++k) for (auto [i, j] : {std::pair{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             const int64_t u = all[k].first + i, v = all[k].second + j;
-            const double wx = kX0 + (double(u) + 0.5) * g, wy = kY0 + (double(v) + 0.5) * g;
+            const double wx = left + (double(u) + 0.5) * g, wy = kY0 + (double(v) + 0.5) * g;
             if (met.try_emplace(key(u, v), true).second && cover(wx, wy) != Water && !(fromQuay(wx, wy, 42) < 0)) all.push_back({u, v});       // a tongue cut off by the water before a quay is an islet too
         }
         const bool small = all.size() <= 50;
@@ -224,7 +224,7 @@ void World::openShores(const std::string& path) {
             const double lon = std::strtod(s, &e), lat = std::strtod(e, &e);
             if (e == s) break;
             double x, y;
-            project(lon, lat, x, y), p.xy.push_back(x), p.xy.push_back(y);
+            project(chart, lon, lat, x, y), p.xy.push_back(x), p.xy.push_back(y);
             p.x0 = std::min(p.x0, x), p.x1 = std::max(p.x1, x), p.y0 = std::min(p.y0, y), p.y1 = std::max(p.y1, y);
             s = *e == ';' ? e + 1 : e;
         }
@@ -286,7 +286,7 @@ void World::openDepth(const std::string& path) {
 float World::seaDepth(double x, double y) const {
     float sea = 0;
     if (!deepSide_) return sea;
-    const double u = (x - kX0) / 1000 - 0.5, v = (y - kY0) / 1000 - 0.5, fu = std::floor(u), fv = std::floor(v);
+    const double u = (x - left) / 1000 - 0.5, v = (y - kY0) / 1000 - 0.5, fu = std::floor(u), fv = std::floor(v);
     for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
         const double a = fu + i, c = fv + j;
         if (a < 0 || c < 0 || a >= deepSide_ || c >= deepSide_) continue;

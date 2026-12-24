@@ -1,4 +1,4 @@
-# start: --front --size 1920x1080
+# start: --front --size 1600x900
 # The powers beyond the chart, as Britain in September 1939: the list, their pages, the whole earth in the colours of the bonds, what can be asked of them.
 wait 1
 click @menu:New_war
@@ -24,9 +24,6 @@ click @country:United_States
 expect country United States
 wait 2.5
 shot powers2
-mousemove 1500 600
-wheel -30
-wait 0.3
 click @land:group:Help_and_trade
 wait 0.4
 shot powers3
@@ -36,9 +33,6 @@ click @country:Japan
 expect country Japan
 wait 2.5
 shot powers4
-mousemove 1500 600
-wheel -30
-wait 0.3
 click @land:record
 wait 0.6
 shot powers9

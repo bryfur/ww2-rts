@@ -1,5 +1,5 @@
-# start: WW2_RISING=1936-07-18 --front
-# A country at war with itself (docs/civil-war.md): 1936 as Germany, the front page of the rising, and the map of its first days. For ww2 --front --play with WW2_SAVES naming an empty folder.
+# start: WW2_RISING=1936-03-02 --front
+# A country at war with itself (docs/civil-war.md): 1936 as Germany, the front page of the rising, and the map of its first days. It comes in March here, so that the script is short. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
 wait 0.3
@@ -12,7 +12,7 @@ try @tonight:away
 wait 0.3
 key 4
 go
-until 4780:00 later
+until 1468:00 later
 go
 meet @story:on
 wait 0.6

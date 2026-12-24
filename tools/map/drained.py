@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Where net.cpp must not look for a river's width: drained.py N/res N/drained.bin
+"""Where net.cpp must not look for a river's width: drained.py N/res N/drained.bin [CHART]
 
 Every 250 m square of the map that lies under a reservoir drained by reservoirs.py, as sorted u32: row from the south * 32768 + column."""
 import json, sys
@@ -7,6 +7,9 @@ import numpy as np
 from osgeo import gdal
 import build
 gdal.UseExceptions()
+if len(sys.argv) > 3:                             # a further chart: its name
+    import chart
+    chart.use(sys.argv[3])
 SIDE, CELL = 32768, 250.0
 found = []
 for q in json.load(open(sys.argv[1] + "/list.json")):

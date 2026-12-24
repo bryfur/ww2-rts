@@ -1,0 +1,20 @@
+#!/bin/bash
+# The tests that need neither map nor graphics card, on whatever machine this is: tools/ports/tests FOLDER [WHAT RUNS THEM...], e.g. build-arm qemu-aarch64.
+# Each has a minute; letters, paths and states need more, and alike asks what they rest on. ALIKE=SUM: what out/alike says of the same commit elsewhere; if it says another here, the wars of the two machines would part.
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
+tests="account arsenal ball bombs campaign command economy join music orders orderwalk pace pack physics research rules sharp shores slips stroke treaty"
+[ "$1" != --targets ] || { for t in $tests; do echo "test_${t}_program"; done; echo alike_program; exit; }          # their names in CMake
+at=$1; shift; x=; [ -f "$at/alike.exe" ] && x=.exe
+command -v timeout > /dev/null || timeout() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
+log=$(mktemp -d); bad=0
+one() { local n=$1 s=$SECONDS; shift; timeout "${LIMIT:-60}" "$@" > "$log/$n" 2>&1; echo "$? $((SECONDS - s))" > "$log/$n.end"; }
+for t in $tests; do
+  while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-3}" ]; do sleep 0.2; done
+  one "$t" "$@" "$at/test_$t$x" &
+done
+one alike "$@" "$at/alike$x" $ALIKE; wait
+for t in $tests alike; do
+  read -r r s < "$log/$t.end"
+  if [ "$r" = 0 ]; then echo "ok    $t, $s s"; else bad=1; echo "FAIL  $t ($r), $s s"; grep -aE 'FAIL|BAD|rror' "$log/$t" | head -8 | cut -c1-200; tail -4 "$log/$t" | cut -c1-200; fi
+done
+cat "$log/alike"; rm -r "$log"; exit $bad

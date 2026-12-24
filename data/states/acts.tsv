@@ -1,6 +1,7 @@
 # What a power may come to by itself. Every week the chance follows from the sum of its urge (docs/prewar.md, section 5.2): at 60 a half, at 50 one in eight, at 40 one in fifty.
 # do      mark: it happens and is a fact, no more. deed: a crime of the state. It comes on the day of its `from:`, in every world in which that state exists: no urge, no chance, nobody orders, hastens or prevents it, no player is ever asked (docs/countries.md, section 3). dated: comes on the day of its `from:` like a deed, and is none (a war outside the map). own: only a player who leads this state can take it up. claim: opens a question (questions.tsv, or on:POWER, an attack; several by commas). vouch: gives its word to a power, `size` points. join: goes to war with a
-#         power that is at war already. choose: weighs the offers of offers.tsv that name this row, and takes one
+#         power that is at war already, or with several (FR,GB: as its text says). Its needs name at whose side (war:DE-FR). On the day itself whoever of them still fights that side is meant; if nobody does, it stays at peace and is told so.
+#         choose: weighs the offers of offers.tsv that name this row, and takes one
 # against  of a word: against whom it holds; empty: anybody
 # needs   what must be so. Facts, all of them, separated by commas; ! before one: not. Words: the id of a row or an offer that came true; open: tried: (it was open, and is not now) settled: held: fought: dropped: QUESTION; war:A-B; war:A; beaten:A;
 #         losing:A (a third of its army or its capital lost); lost:A-40 (per cent of its army); broken:A (it broke a signed agreement); word:A-B; level:A-2 (called up in part, 3: in full); short:A (currency for three months or
@@ -19,7 +20,7 @@ ethiopia	IT	dated		0		from:1936-05-05		1936-05	0	0		Addis Ababa falls; Italy cal
 rising	ES	mark		0		from:1936-04-20		1936-07	37	0		Officers rise against the Spanish Republic	The generals met on 8 March, and on 17 April four of them set the first rising for 20 April; it was called off at the last minute (enwiki, Spanish military conspiracy of 1936, whose own footnotes were not looked up): not before that. History: 17 July 1936
 legion	DE	mark		0		rising	rising	1936-08	50	6		Germany sends transport aircraft and an air group to the Spanish rebels	Franco's envoys asked on 25 July 1936
 romehelps	IT	mark		0		rising	rising	1936-08	52	0	5	Italy sends aircraft and troops to the Spanish rebels	
-moscowhelps	SU	mark		0		rising	rising,legion,romehelps	1936-10	50	0	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936
+moscowhelps	SU	mark		0		rising,legion|romehelps	rising,legion,romehelps	1936-10	50	60	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936: Moscow signed not to interfere on 23 August, resolved to send arms in the middle of September, when it was clear that Germany and Italy did, and the first ship was in Cartagena on 4 October (memory; data/oob/spain_aid.tsv). The sixty days are ours
 frenchprogramme	FR	mark		0		held:rhineland	held:rhineland	1936-09	48	0	14	France votes fourteen thousand million francs for arms over four years	7 September 1936
 britishprogramme	GB	mark		0		from:1936-02-01	held:rhineland	1936-03	46	0	14	Britain votes to rebuild its fleet and air force	White Paper of 3 March 1936, scheme F
 neutrality	BE	mark		0		held:rhineland	held:rhineland	1936-10	46	0		Belgium goes back to neutrality	The King's speech of 14 October 1936
@@ -52,7 +53,7 @@ bases	SU	claim	estonia,latvia,lithuania	0		pactberlin,held:polandeast	beaten:PL	
 karelia	SU	claim	karelia	0		pactberlin,held:polandeast	held:estonia	1939-10	62	0	5	Moscow demands that Finland move the border away from Leningrad	Talks from 12 October, attack on 30 November 1939
 norway	DE	claim	on:NO,on:DK	0		war:DE-GB,!war:DE-PL,!losing:DE	war:SU-FI,beaten:PL	1940-04	6	21		Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
 west	DE	claim	on:BE,on:NL,on:LU	0		war:DE-FR,beaten:PL,season:3-9	beaten:PL,pactberlin	1940-05	21	28		Attack in the west	Put off 29 times over the winter; 10 May 1940. On the map it has no month and no leaning: what counts is what its staff says of the odds this way and straight over the border, its divisions, the summer that is left and whether time works for it (src/campaign/resolve.cpp, States::urge). The aim is fitted so that in our own wars the middle falls into May and June 1940. Month and season count only in worlds without a map
-italyenters	IT	join	FR	0		war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	56	0	6	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
+italyenters	IT	join	FR,GB	0		war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	56	0	6	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
 baltics	SU	claim	baltics	0		held:estonia,losing:FR	losing:FR	1940-06	55	0	4	Soviet troops occupy Estonia, Latvia and Lithuania	14 to 17 June 1940
 bessarabia	SU	claim	bessarabia	0		pactberlin,losing:FR	losing:FR,held:baltics	1940-06	54	0	4	Moscow demands Bessarabia	26 June 1940
 transylvania	HU	claim	transylvania	0		held:bessarabia		1940-07	52	0		Hungary demands Transylvania	Award of 30 August 1940

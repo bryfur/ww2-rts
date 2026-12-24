@@ -3,9 +3,11 @@
 // they are cut off, when the ally gives up, or when there is peace. No date brings anybody. docs/campaign.md, "Troops for an ally over the sea"; which numbers are ours is said there too.
 #include "campaign.hpp"
 #include <algorithm>
+#include <functional>
 #include <cmath>
 
 namespace campaign {
+bool walled(const Campaign&, uint8_t nation, navy::Point, const std::function<int(navy::Point)>& quay);         // landing.cpp
 namespace {
 constexpr int kBar = 60, kBarPressed = 45;                      // per cent of its men a division has that is fit to go; and when the ally's front breaks
 constexpr int kSchooled = 500;                                  // Unit::experience of whoever goes
@@ -165,7 +167,9 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     std::stable_sort(list.begin(), list.end());
     for (auto& l : list) w.fit.push_back(l.second);
     // What the harbours that hang together with his capital can feed.
-    for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty()) if (const int c = quayOf(p.at); c >= 0 && there[size_t(c)] && friends(host, owner[size_t(c)])) w.harbours = int16_t(w.harbours + p.size * kFeeds);
+    // From home; and not into a sea behind narrows that the enemy commands: no British division lands at Gdynia.
+    const int of = home < 0 ? -1 : sea.book->basin({int32_t(ground->mapX(home)), int32_t(ground->mapY(home))});
+    for (auto& p : sea.book->ports) if (!p.station && p.size >= 2 && !p.lane.empty() && (sea.book->basin(p.at) == of || !walled(*this, n, p.at, [this](navy::Point q) { return quayOf(q); }))) if (const int c = quayOf(p.at); c >= 0 && there[size_t(c)] && friends(host, owner[size_t(c)])) w.harbours = int16_t(w.harbours + p.size * kFeeds);
     const int days = old && old->begun() ? (hour - old->since) / 24 : 0;
     w.base = int16_t(depots(days, w.pressed));
     const int have = w.there + w.coming;

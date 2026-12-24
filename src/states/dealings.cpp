@@ -344,6 +344,18 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         else add(-60, "the two countries are far apart, and it sees no use in such a pact");
         if (alarm_[me][him] >= kWary) add(std::min<int>(300, alarm_[me][him]) * (trusts(me, him) <= -100 ? 30 : 80) / 100, it + " would feel safer");
         if (const int o = dreads(me); o >= 0 && o != him && alarm_[me][o] >= 150) add(100, it + " has its hands full with " + us(o));
+        // Whoever has just torn up a treaty that bears its signature, has taken land from it, or has moved his troops up to its border by way of a neighbour, is not the one whose signature it asks for: for two years; and for half a
+        // year if it is weak and has nobody's word, as Belgium turned to neutrality, and not to Paris, in the autumn of 1936. Ours.
+        for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == him && c.stage >= Marched && c.stage != Dropped && c.moved >= 0) {
+            const Question& k = data->questions[q];
+            const bool signed_ = k.word[me] > 0 && (k.target < 0 || k.signs), robbed = k.target == me, nearer = k.target >= 0 && k.target != me && last_.near[me].has(k.target) && c.deed >= 1;
+            if (!signed_ && !robbed && !nearer) continue;
+            bool word = false;
+            for (int o = 0; o < n; ++o) word |= o != me && o != him && !last_.side[o].beaten && pledged(me, o, him) >= kAlly;
+            if (last_.day - c.moved >= (last_.side[me].day30 * 3 < last_.side[him].day30 && !word ? 180 : 720)) continue;
+            add(-500, robbed ? it + " has not forgotten what " + we(him) + " took from it" : signed_ ? we(him) + " tore up a treaty that bears its signature" : "the troops of " + us(him) + " have only just moved up to its border");
+            break;
+        }
         like(25);
         for (size_t q = 0; q < crises_.size(); ++q) if (const auto& k = data->questions[q]; !data->attack(int(q)) && k.claimant == me && k.target == him && crises_[q].stage != Settled && crises_[q].stage != Taken) { add(-500, it + " wants something from " + us(him) + " and will not tie its own hands"); break; }
         for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == him && c.stage >= Talks && c.stage < Settled) {

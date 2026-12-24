@@ -1,20 +1,14 @@
 # The game for a browser, and some of the programs without a window for node, to compare their results with the native ones.
 # Included by CMakeLists.txt when emcmake runs it. HOST is a finished native build folder: its shaders are taken from there.
-FetchContent_Declare(zstd GIT_REPOSITORY https://github.com/facebook/zstd GIT_TAG v1.5.7 GIT_SHALLOW ON SYSTEM SOURCE_SUBDIR none)
 add_compile_options(-pthread -O2 -Wno-pthreads-mem-growth)
 add_link_options(-pthread -O2 -Wno-pthreads-mem-growth)
-FetchContent_MakeAvailable(SDL3 stb zstd)
+FetchContent_MakeAvailable(SDL3 stb)
 add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_SOURCE_DIR}/web/std.hpp>")
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(PORT "/home/bryan/ww2-data/web/emdawn/emdawnwebgpu_pkg/emdawnwebgpu.port.py" CACHE FILEPATH "Dawn's bindings for Emscripten")
 set(HOST "" CACHE PATH "native build folder with wgsl_h/")
 
-file(GLOB Z ${zstd_SOURCE_DIR}/lib/common/*.c ${zstd_SOURCE_DIR}/lib/decompress/*.c ${zstd_SOURCE_DIR}/lib/compress/*.c)
-add_library(zstd STATIC ${Z})
-target_compile_definitions(zstd PRIVATE ZSTD_DISABLE_ASM)
-target_include_directories(zstd SYSTEM PUBLIC ${zstd_SOURCE_DIR}/lib)
-
-set(ZSTD zstd)
+include(src/zstd.cmake)
 set(OUR_FLAGS -Wall -Wextra -Wno-missing-field-initializers)
 include(src/areas.cmake)
 

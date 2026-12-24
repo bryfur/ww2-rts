@@ -43,10 +43,11 @@ int main(int argc, char** argv) {
         Campaign c;
         begin(c, "United Kingdom");
         const uint8_t me = c.player, fr = id(c, "France");
-        while (!c.war(me) && c.hour < c.start + 10 * 24) c.step();
+        while ((!c.war(me) || !c.war(fr)) && c.hour < c.start + 10 * 24) c.step();         // London at eleven, Paris at five
         c.step();
         const int could = c.maySend(fr);
-        check(could >= 4, "Britain in the first hour of its war: so many divisions can be promised to France", could);
+        check(c.maySend(id(c, "Poland")) == 0, "and none to Poland, behind the Sound", c.maySend(id(c, "Poland")));
+        check(could >= 4, "Britain in the hour after France has declared war too: so many divisions can be promised to it", could);
         const Dispatch d = dispatch(c, fr, 4);
         check(c.sendTo(fr, 4) && !c.sendTo(fr, 1), "four are promised, and not a fifth while they wait", 4);
         std::vector<int> days;                                  // on which one more was ashore

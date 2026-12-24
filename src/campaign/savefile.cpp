@@ -1,7 +1,13 @@
 #include "savefile.hpp"
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
+#ifdef _WIN32
+#include <io.h>
+#define fsync _commit
+#else
 #include <unistd.h>
+#endif
 
 namespace savefile {
 namespace {
@@ -93,7 +99,9 @@ bool write(const std::string& path, const File& f, std::string& error) {
     bool ok = std::fwrite(b.data(), 1, b.size(), o) == b.size();
     ok &= std::fflush(o) == 0 && fsync(fileno(o)) == 0;
     ok &= std::fclose(o) == 0;
-    if (ok && std::rename(fresh.c_str(), path.c_str()) == 0) return true;
+    std::error_code e;
+    if (ok) std::filesystem::rename(fresh, path, e);            // over the older one, on every system
+    if (ok && !e) return true;
     std::remove(fresh.c_str());
     return error = "cannot write " + path, false;
 }

@@ -56,6 +56,13 @@ int main(int argc, char** argv) {
     Campaign start;
     if (!ground || !readStart(findFiles(argv[0]), world, ground, start, error, notes, "", "United Kingdom")) return printf("FAIL  %s\n", error.c_str()), 1;
     for (auto& n : notes) if (n.find("peace table") != std::string::npos) return printf("FAIL  %s\n", n.c_str()), 1;
+    if (argc > 1 && !std::strcmp(argv[1], "ways")) {              // ways [START]: how goods would go from every country to every other on the first morning
+        Campaign w;
+        if (!readStart(findFiles(argv[0]), world, ground, w, error, notes, argc > 2 ? argv[2] : "", "Portugal")) return printf("FAIL  %s\n", error.c_str()), 1;
+        for (size_t a = 1; a < size_t(w.here()); ++a) for (size_t b = 1; b < size_t(w.here()); ++b) if (a != b && w.cabinets.power[a] >= 0 && w.cabinets.power[b] >= 0 && !w.nations[a].fallen && !w.nations[b].fallen)
+            if (const auto l = w.laneTo(uint8_t(a), uint8_t(b)); true) printf("%s to %s: %s\n", w.nations[a].name.c_str(), w.nations[b].name.c_str(), !l.days ? "no way" : l.sea ? "by ship" : ("by rail, " + std::to_string(l.days) + " days").c_str());
+        return 0;
+    }
     if (argc > 3 && !std::strcmp(argv[1], "war")) {
         Campaign w;
         if (!readStart(findFiles(argv[0]), world, ground, w, error, notes, argv[2], "Portugal")) return printf("FAIL  %s\n", error.c_str()), 1;
@@ -93,6 +100,10 @@ int main(int argc, char** argv) {
     check(!start.affairs, "without being told to a war knows nothing of all this: an unplayed one is what it was");
     Campaign c = start;
     c.affairs.on = true;
+    {   // The first morning: nobody has declared war yet, and all the same nothing goes from Poland to France through Germany.
+        const auto coal = c.laneTo(pl, fr), steel = c.laneTo(id("Belgium"), fr);
+        check(coal.days && coal.sea && steel.days && !steel.sea, "Polish coal goes to France by sea, Belgian steel by rail, days", steel.days);
+    }
     while (c.since() < 4 * 24) c.step();
     check(c.enemies(fr, de) && c.enemies(gb, de) && bool(c.affairs), "4 September 1939: France and Britain are at war with Germany, and there is a table");
     {   // Nobody sits down in the first week of a war that he thinks to win.

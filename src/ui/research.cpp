@@ -1,7 +1,7 @@
 // "Research": what our laboratories and works develop, field by field, and how the army is to fight. What his teams are at lies on top; below it what can be begun, with one sentence and the time it
 // takes; beside it the one he looks at: what it can do beside what we have and what the others are known to have, who works on it, what it needs and what comes after it. The rules are
 // src/research (docs/research.md); nothing is reckoned here. Never on these pages: what was built by prisoners who died of it, and what doctors did to people in camps; the record tells of that.
-#include "ui.hpp"
+#include "economy.hpp"
 #include "research/research.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
@@ -14,11 +14,12 @@ using When = research::Span;                     // the table has others of thes
 using Job = research::Run;
 using Manner = research::Way;
 namespace {
-const char* const kTab[] = {"Overview", "Tanks", "Guns", "Aircraft", "Ships", "Radio", "Industry and medicine", "Doctrine", "Abroad"};
+const char* const kTab[] = {"Proposed", "Tanks", "Guns", "Aircraft", "Ships", "Radio and codes", "Medicine, industry", "How we fight", "What others have"};
 const char* const kTabId[] = {"overview", "tanks", "guns", "aircraft", "ships", "radio", "home", "doctrine", "abroad"};
 const char* const kFieldName[] = {"Tanks and vehicles", "Guns and infantry weapons", "Aircraft", "Ships and submarines", "Radio, radar and codes", "Medicine, engineering, industry"};
 const char* const kArmName[] = {"Armour", "Artillery", "Defence", "Orders", "Fighters", "Bombers", "At sea"};
 const char* const kStageName[] = {"drawing board", "prototype", "trials", "production line"};
+constexpr float kUnderBar = 60;                                  // the buttons stay in sight
 constexpr uint32_t kDraft = rgb(0x2f5a86);      // the drawing office's blue
 std::string month(int day, bool year = true) { const auto d = calendar::dateOf(day); return std::string(calendar::monthName(d.month)) + (year ? " " + std::to_string(d.year) : ""); }
 // "in May 1941", "between May and September 1941"
@@ -108,33 +109,23 @@ std::string costs(const Research& r, int c, int p, const campaign::Country* k) {
     for (auto& q : kShops) if (P.shop == q.id) {
         const When w = r.span(c, p);
         const int days = std::max(30, ((w.first + w.last) / 2 - r.today()) * 7 / 10);
-        std::string s = say("Takes one hall in %d of the ", (1000 + P.takes / 2) / P.takes) + q.works + " for " + time(days);
+        std::string s = say("one hall in %d of the ", (1000 + P.takes / 2) / P.takes) + q.works + " for " + time(days);
         if (k && q.pieces[0] && !k->economy.months().empty()) {
             const nation::Month& m = k->economy.months().back();
             int64_t n = 0;
             for (size_t i = 0; i < k->files->data->designs.size(); ++i) if (const auto& g = k->files->data->designs[i]; g.shop == q.shop && g.kind >= nation::AntiTank) n += m.built[i];
             if (n = n * P.takes / 1000000; n >= 2) s += ": some " + std::to_string(n) + " " + q.pieces + " a month fewer";
         }
-        return s + ".";
+        return s;
     }
     return "";
-}
-std::string risky(const Research& r, int c, int p, Pace pace) {
-    const int risk = r.risk(c, p, pace);
-    return risk < 60 ? "Hardly anything can go wrong in the trials." : risk < 1000 / 3 ? say("Fails in its trials 1 time in %d.", std::max(3, (1000 + risk / 2) / risk)) : "It is as likely to fail in its trials as not.";
-}
-std::string opens(const Research& r, int p) {
-    std::string s;
-    const auto& after = r.data->programmes[size_t(p)].after;
-    for (size_t i = 0; i < after.size() && i < 2; ++i) s += (s.empty() ? "Opens the way to " : ", and to ") + lower(r.data->programmes[size_t(after[i])].name);
-    return s.empty() ? "" : s + ".";
 }
 std::string reason(const Research& r, int c, const Proposal& q) {
     const auto& d = *r.data;
     const std::string them = q.whose >= 0 ? from(d.countries[size_t(q.whose)].name) : "";
     const std::string what = q.whose >= 0 && q.by >= 0 ? r.title(q.whose, q.by) : "";
     switch (q.why) {
-    case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + say("). Our best gun goes through %d mm at 500 m.", q.ours);
+    case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + (q.ours > 0 ? say("). Our best gun goes through %d mm at 500 m.", q.ours) : "). We have no gun that goes through it.");
     case Proposal::Armour: return "The " + them + " " + what + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
     case Proposal::Speed: return "The " + them + " " + what + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
     case Proposal::Boats: return upper(them) + " submarines can stay at sea for six weeks, and we live on what comes by ship.";
@@ -143,7 +134,7 @@ std::string reason(const Research& r, int c, const Proposal& q) {
     case Proposal::Orders: return d.programmes[size_t(q.programme)].id == "armyradio" ? "Our tanks are led by flags. Nobody sees them once the dust rises." : "The infantry is led by runners and wire, and both are gone after the first barrage.";
     case Proposal::Bread: return "Half of our lorries stand still for want of a part that fits no other. What does not run brings no flour.";
     case Proposal::Lice: return "Lice come with hunger and carry typhus. The hospitals of the south ask for anything that helps.";
-    case Proposal::Petrol: return say("Our tanks hold petrol for %d days, and all of it comes by sea.", q.theirs);
+    case Proposal::Petrol: return say("Our tanks hold petrol for %d days, and most of it is bought abroad.", q.theirs);
     default: return "The ministries mean to begin it in " + month(q.theirs) + ". A team can begin today.";
     }
     (void)c;
@@ -186,108 +177,93 @@ bool Ui::labKey(int k, app::Game&) {
 }
 
 void Ui::labSheet(Paint& p, app::Game& g) {
-    const float s = p.s, l = std::max(1.0f, s), w = std::min(1180 * s, p.v.w - 24 * s), h = std::min(694 * s, p.v.h - 16 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const bool board_ = draft_.open && g.war->drafting && g.war->lab && g.war->science[g.nation];
+    const float s = p.s, l = std::max(1.0f, s), top_ = board_ ? 0 : kUnderBar * s;
+    const float w = std::min((board_ ? 1180 : 1256) * s, p.v.w - 24 * s), h = board_ ? std::min(694 * s, p.v.h - 16 * s) : std::min(700 * s, p.v.h - top_ - 8 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = board_ ? std::floor(p.v.h / 2 - h / 2) : top_;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    if (!board_) hudBar(p, g);
     const Laid laid = lay(p, 47);
     p.sheet({x0, y0, x0 + w, y0 + h}, 47);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     auto shut = [this] { lab_.open = false, sound::play(sound::Cue::Slide); };
-    if (!draft_.open) p.head(x, y0 + 46 * s, "Research", 32);
-    p.sign(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 14, kFaint, Right);
-    const Rect away{e - 100 * s, y0 + h - 40 * s, e, y0 + h - 14 * s};
-    if (draft_.open && g.war->drafting && g.war->lab && g.war->science[g.nation]) return draftSheet(p, g, {x, y0 + 60 * s, e, y0 + h});       // arsenal.cpp
-    if (!g.war->lab || !g.war->science[g.nation]) {
-        p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
-        p.sign(x, y0 + 96 * s, "This country buys its weapons abroad. It has no laboratories of its own.", 15);
-        button(p, away, "Close", 0, false, shut, kInk, "lab:away");
-        return;
+    if (board_) {                                               // arsenal.cpp
+        p.sign(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 14, kFaint, Right);
+        return draftSheet(p, g, {x, y0 + 60 * s, e, y0 + h});
     }
+    p.title(x, y0 + 40 * s, "Research", 32), p.emblem(x + p.headWidth("Research", 32) + 24 * s, y0 + 29 * s, 12 * s, g.war->nations[g.nation].name);
+    button(p, {e - 84 * s, y0 + 16 * s, e, y0 + 41 * s}, "Close", 0, false, shut, kInk, "lab:away");
+    p.sign(e - 98 * s, y0 + 34 * s, calendar::words(g.war->hour / 24), 14.5f, kFaint, Right);
+    p.t.box(x, y0 + 50 * s, e, y0 + 50 * s + l, alpha(kInk, 0.7f));
+    if (!g.war->lab || !g.war->science[g.nation]) { p.sign(x, y0 + 88 * s, "This country buys its weapons abroad. It has no laboratories of its own.", 16); return; }
     const Research& r = g.war->lab;
     const int c = g.war->science[g.nation] - 1, teams = r.teams(c), busy = r.busy(c);
-    // His teams, one figure each.
-    float tx = x + p.headWidth("Research", 32) + 30 * s;
-    for (int i = 0; i < teams; ++i) figure(p, tx, y0 + 46 * s, 23 * s, i < busy ? kInk : kTicket, i < busy), tx += 17 * s;
-    p.sign(tx + 2 * s, y0 + 42 * s, busy >= teams ? say("All %d teams are at work", teams) : say("%d of %d teams free", teams - busy, teams), 14, busy < teams ? kTicket : kInk);
+    tip_ = {};
 
-    // ---- What they are at ----
-    const bool full = lab_.tab == 0;
-    const float top = y0 + 60 * s, deep = (full ? 112 : 36) * s;
-    p.t.box(x, top, e, top + 2 * l, kInk);
-    const int places = std::max(teams, 3);
-    const float gap = 10 * s, cw = (e - x - gap * float(places - 1)) / float(places);
+    // ---- His teams, side by side: what each is at, or that it is free ----
+    const float top = y0 + 60 * s, first = 118 * s;
+    p.sign(x, top + 12 * s, "Our teams", 12, kFaint), p.sign(x, top + 33 * s, busy >= teams ? "all at work" : say("%d of %d free", teams - busy, teams), 17, busy < teams ? kRed : kInk);
     std::vector<const Job*> his;
     for (auto& q : r.runs(c)) if (q.teams) his.push_back(&q);
-    const bool wideCards = places <= 4;
+    const int places = std::max(teams, 3);
+    const float gap = 10 * s, from = x + first, cw = (e - from - gap * float(places - 1)) / float(places);
     for (int i = 0; i < places; ++i) {
-        const Rect k{x + float(i) * (cw + gap), top + 10 * s, x + float(i) * (cw + gap) + cw, top + 10 * s + deep};
+        const Rect k{from + float(i) * (cw + gap), top, from + float(i) * (cw + gap) + cw, top + 38 * s};
         if (i >= int(his.size())) {
-            if (!full) {                                        // while he reads a field: one line
-                p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.2f));
-                if (i >= busy && i < teams) figure(p, k.x0 + 16 * s, k.y1 - 8 * s, 20 * s, kTicket, false), p.sign(k.x0 + 32 * s, k.y0 + 23 * s, "Free", 13, kTicket);
-                continue;
-            }
-            // An empty place: whoever has no work.
-            const float d = 7 * s;
-            for (float q = k.x0; q < k.x1; q += 2 * d) p.t.box(q, k.y0, std::min(q + d, k.x1), k.y0 + l, alpha(kTicket, 0.6f)), p.t.box(q, k.y1 - l, std::min(q + d, k.x1), k.y1, alpha(kTicket, 0.6f));
-            for (float q = k.y0; q < k.y1; q += 2 * d) p.t.box(k.x0, q, k.x0 + l, std::min(q + d, k.y1), alpha(kTicket, 0.6f)), p.t.box(k.x1 - l, q, k.x1, std::min(q + d, k.y1), alpha(kTicket, 0.6f));
-            const bool two = i >= busy;                         // the second team of one of the others has no card of its own
-            if (two && i < teams) figure(p, (k.x0 + k.x1) / 2, k.y0 + 48 * s, 30 * s, kTicket, false), p.sign((k.x0 + k.x1) / 2, k.y0 + 72 * s, "A team without work", 13.5f, kTicket, Centre), p.sign((k.x0 + k.x1) / 2, k.y0 + 89 * s, "Choose a programme below", 12, kFaint, Centre);
-            else p.sign((k.x0 + k.x1) / 2, k.y0 + 62 * s, i < teams ? "Both teams work on one programme" : "", 12, kFaint, Centre);
+            if (i >= teams) continue;
+            p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.18f));
+            figure(p, k.x0 + 16 * s, k.y1 - 9 * s, 20 * s, kFaint, false), p.sign(k.x0 + 32 * s, k.y0 + 24 * s, i >= busy ? "free" : "helps another team", 13.5f, kFaint);
             continue;
         }
         const Job& q = *his[size_t(i)];
         const Programme& P = r.data->programmes[size_t(q.programme)];
         const bool on = lab_.chosen == q.programme;
-        p.t.box(k.x0, k.y0, k.x1, k.y1, over(k) || on ? alpha(kInk, 0.10f) : alpha(kInk, 0.05f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.35f));
-        hots_.push_back({k, [this, f = int(P.field), at = q.programme] { lab_.tab = 1 + f, lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:run:" + P.id});
+        p.t.box(k.x0, k.y0, k.x1, k.y1, on ? kWash : alpha(kInk, over(k) ? 0.10f : 0.05f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.3f));
+        hots_.push_back({k, [this, at = q.programme] { lab_.chosen = at, sound::play(sound::Cue::Paper); if (lab_.tab > kFields) lab_.tab = 0; }, {}, "lab:run:" + P.id});
+        for (int j = 0; j < q.teams; ++j) figure(p, k.x0 + 13 * s + 9 * s * float(j), k.y1 - 8 * s, 19 * s, kInk, true);
         const When when = r.span(c, q.programme);
-        if (!full) {
-            for (int j = 0; j < q.teams; ++j) figure(p, k.x0 + 13 * s + 9 * s * float(j), k.y1 - 8 * s, 18 * s, kInk, true);
-            const float nx = k.x0 + 26 * s + 9 * s * float(q.teams - 1), dw = p.t.width(brief(when), {11 * s, 0, 0, 0.012f, Text::Sign});
-            const bool dated = k.x1 - nx - dw > 110 * s;
-            if (dated) p.sign(k.x1 - 8 * s, k.y0 + 15 * s, brief(when), 11, kFaint, Right);
-            p.sign(nx, k.y0 + 15 * s, fits(p, P.name, 12.5f, k.x1 - nx - (dated ? dw + 14 * s : 8 * s)), 12.5f);
-            labBar(p, {nx, k.y0 + 23 * s, k.x1 - 8 * s, k.y0 + 29 * s}, r, q);
-            continue;
-        }
-        const float sk = wideCards ? 74 * s : 0;
-        if (wideCards) sketch(p, {k.x1 - sk - 8 * s, k.y0 + 26 * s, k.x1 - 8 * s, k.y0 + 66 * s}, P.sketch, alpha(kDraft, 0.8f), false);
-        p.sign(k.x0 + 10 * s, k.y0 + 19 * s, fits(p, P.name, 14.5f, k.x1 - k.x0 - 20 * s), 14.5f);
-        float ty = k.y0 + 35 * s;
-        for (auto& t : p.lines("Ready " + span(when), 12, k.x1 - k.x0 - sk - 22 * s)) if (ty < k.y0 + 66 * s) p.sign(k.x0 + 10 * s, ty, t, 12, kFaint), ty += 14 * s;
-        // The bar of its four stages.
-        const Rect bar{k.x0 + 10 * s, k.y0 + 68 * s, k.x1 - 10 * s, k.y0 + 75 * s};
-        labBar(p, bar, r, q);
-        labPace(p, g, {k.x0 + 10 * s, k.y0 + 84 * s, k.x1 - 10 * s, k.y0 + 104 * s}, q);
+        const float nx = k.x0 + 27 * s + 9 * s * float(q.teams - 1), dw = p.t.width(brief(when), {11.5f * s, 0, 0, 0.012f, Text::Sign});
+        const bool dated = k.x1 - nx - dw > 100 * s;
+        if (dated) p.sign(k.x1 - 8 * s, k.y0 + 16 * s, brief(when), 11.5f, kFaint, Right);
+        p.sign(nx, k.y0 + 16 * s, fits(p, P.name, 13, k.x1 - nx - (dated ? dw + 14 * s : 8 * s)), 13);
+        labBar(p, {nx, k.y0 + 24 * s, k.x1 - 8 * s, k.y0 + 30 * s}, r, q);
     }
+    p.t.box(x, top + 47 * s, e, top + 47 * s + l, alpha(kRule, 0.9f));
 
-    // ---- The fields ----
-    const float ty0 = top + 10 * s + deep + 12 * s;
-    tx = x;
+    // ---- Where to look: a line each, with what is going on there ----
+    const Rect all{x, top + 58 * s, e, y0 + h - 18 * s};
+    const float lw = 168 * s;
+    float y = all.y0;
     for (int i = 0; i < int(std::size(kTab)); ++i) {
-        const float tw = p.t.width(kTab[i], {15.5f * s, 0, 0, 0.012f, Text::Sign}) + 24 * s;
-        const Rect b{tx, ty0, tx + tw, ty0 + 28 * s};
+        if (i == 1 || i == kFields + 1) y += 7 * s, p.t.box(x, y, x + lw - 14 * s, y + l, alpha(kRule, 0.7f)), y += 8 * s;
+        const Rect at{x - 8 * s, y, x + lw - 14 * s, y + 33 * s};
         const bool here = lab_.tab == i;
-        if (here) p.t.box(b.x0, b.y0, b.x1, b.y1, kInk); else if (over(b)) p.t.box(b.x0, b.y0, b.x1, b.y1, alpha(kInk, 0.1f));
-        p.sign(tx + 12 * s, ty0 + 19.5f * s, kTab[i], 15.5f, here ? kPaper : kInk);
-        hots_.push_back({b, [this, i] { lab_.tab = i, lab_.chosen = -1, sound::play(sound::Cue::Paper); }, {}, std::string("lab:") + kTabId[i]});
-        tx += tw + 3 * s;
+        if (here) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
+        p.sign(x, y + 21.5f * s, kTab[i], 15.5f, here ? kBlue : kInk);
+        int at_ = 0;                                            // programmes that run there; his in blue
+        bool mine = false;
+        if (i >= 1 && i <= kFields) for (auto& q : r.runs(c)) if (int(r.data->programmes[size_t(q.programme)].field) == i - 1) ++at_, mine |= q.teams > 0;
+        if (i == 0) at_ = int(r.proposals().size());
+        if (at_) p.sign(at.x1 - 6 * s, y + 21.5f * s, std::to_string(at_), 13, mine ? kBlue : kFaint, Right);
+        if (over(at) && i >= 1 && i <= kFields) hint_ = at_ ? say("%d programme%s there now", at_, at_ == 1 ? " runs" : "s run") : "Nothing runs there now";
+        hots_.push_back({at, [this, i] { lab_.tab = i, lab_.chosen = -1, sound::play(sound::Cue::Paper); }, {}, std::string("lab:") + kTabId[i]});
+        y += 34 * s;
     }
-    p.t.box(x, ty0 + 28 * s, e, ty0 + 28 * s + 2 * l, kInk);
-    const Rect body{x, ty0 + 40 * s, e, y0 + h - 50 * s};
+    p.t.box(x + lw - 2 * s, all.y0, x + lw - 2 * s + l, all.y1, alpha(kInk, 0.2f));
+    // What the others pay for it, and the way back.
+    if (r.touched()) {
+        const int slow = r.slower(c);
+        const Rect back{x, all.y1 - 26 * s, x + lw - 18 * s, all.y1 - 2 * s};
+        button(p, back, "Leave it to the ministries", 0, false, [this, &g] { g.war->develop([](Research& n) { n.handBack(); }), lab_.chosen = -1, sound::play(sound::Cue::Slide), g.report("research: left to the ministries"); }, alpha(kInk, 0.8f), "lab:back");
+        if (over(back)) hint_ = slow >= 1000 ? "Your teams go back to the ministries" : "Your teams go back: without them a year's work takes the ministries " + time(std::max(7, 365 * 1000 / slow - 365)) + " longer";
+    }
+    const Rect body{x + lw + 12 * s, all.y0, e, all.y1};
     if (lab_.tab == 0) labOverview(p, g, body);
     else if (lab_.tab <= kFields) labField(p, g, body, lab_.tab - 1);
     else if (lab_.tab == kFields + 1) labDoctrine(p, g, body);
     else labAbroad(p, g, body);
-
-    // What the others pay for it.
-    const int plans = int(std::count_if(r.runs(c).begin(), r.runs(c).end(), [](auto& q) { return q.plan && !q.teams; })), slow = r.slower(c);
-    const std::string foot = say("The ministries run %d programmes of their own. ", plans) + (slow >= 1000 ? "Your teams are taken from the same people: each of them makes the others slower." : "With your teams taken out of them, a year's work takes them " + time(std::max(7, 365 * 1000 / slow - 365)) + " longer.");
-    p.sign(x, y0 + h - 23 * s, fits(p, foot, 12.5f, e - x - 330 * s), 12.5f, kFaint);
-    if (r.touched()) button(p, {e - 310 * s, y0 + h - 40 * s, e - 112 * s, y0 + h - 14 * s}, "Leave it to the ministries", 0, false, [this, &g] { g.war->develop([](Research& n) { n.handBack(); }), sound::play(sound::Cue::Slide), g.report("research: left to the ministries"); }, alpha(kInk, 0.8f), "lab:back");
-    button(p, away, "Close", 0, false, shut, kInk, "lab:away");
+    drawTip(p);
 }
 
 // The pace, and one team more or fewer.
@@ -333,81 +309,70 @@ bool Ui::labIdea(const app::Game& g, std::string& text, std::string& what, int& 
 void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
     const Research& r = g.war->lab;
     const int c = g.war->science[g.nation] - 1;
-    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.655f);
-    p.title(b.x0, b.y0 + 14 * s, "Your staff proposes", 21);
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.47f), wide = mid - 18 * s;
     const auto all = r.proposals();
-    const bool draws = g.war->drafting && std::any_of(g.war->drafting->hulls.begin(), g.war->drafting->hulls.end(), [&](auto& q) { return q.nation == r.data->countries[size_t(c)].id; });
-    if (draws) draftThink(g);
-    const float strip = draws && draft_.idea.known ? 50 * s : 0;                   // a tank of our own: arsenal.cpp
-    const float gap = 12 * s, cw = (mid - 18 * s - b.x0 - 2 * gap) / 3, cy = b.y0 + 26 * s, ch = b.y1 - cy - 2 * s - strip;
-    if (strip > 0) {
-        const Rect k{b.x0, b.y1 - 42 * s, mid - 18 * s, b.y1 - 2 * s};
-        p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kDraft, over(k) ? 0.16f : 0.09f)), p.t.box(k.x0, k.y0, k.x0 + 3 * s, k.y1, kDraft);
-        p.sign(k.x0 + 12 * s, k.y0 + 17 * s, "A tank of", 13, kDraft), p.sign(k.x0 + 12 * s, k.y0 + 32 * s, "our own", 13, kDraft);
-        const auto w = p.lines(draft_.idea.text, 12.5f, k.x1 - k.x0 - 186 * s);
-        for (size_t i = 0; i < w.size() && i < 2; ++i) p.sign(k.x0 + 78 * s, k.y0 + (w.size() == 1 ? 25 : 17) * s + 15 * s * float(i), i == 1 && w.size() > 2 ? w[i] + " ..." : w[i], 12.5f);
-        button(p, {k.x1 - 98 * s, k.y0 + 8 * s, k.x1 - 8 * s, k.y1 - 8 * s}, "Drawing board", 0, false, [this, &g] { draftOpen(g, 0), draft_.tank = draft_.idea.tank; if (!draft_.own) draft_.name.clear(); }, kDraft, "lab:own");
-    }
-    if (all.empty()) p.sign(b.x0, cy + 20 * s, "Nothing presses. Look into the fields for yourself.", 14, kFaint);
-    for (size_t i = 0; i < all.size(); ++i) {
-        const Proposal& q = all[i];
-        const Programme& P = r.data->programmes[size_t(q.programme)];
-        const Rect k{b.x0 + float(i) * (cw + gap), cy, b.x0 + float(i) * (cw + gap) + cw, cy + ch};
-        p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kInk, over(k) ? 0.09f : 0.045f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kInk, 0.3f));
-        hots_.push_back({k, [this, f = int(P.field), at = q.programme] { lab_.tab = 1 + f, lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:see:" + P.id});
-        sketch(p, {k.x0 + 8 * s, k.y0 + 8 * s, k.x1 - 8 * s, k.y0 + 96 * s}, P.sketch, kDraft, true);
-        float y = k.y0 + 116 * s;
-        for (auto& t : p.lines(P.name, 15.5f, cw - 22 * s)) p.sign(k.x0 + 11 * s, y, t, 15.5f), y += 18 * s;
-        y += 2 * s;
-        for (auto& t : p.lines(reason(r, c, q), 12.5f, cw - 22 * s)) p.sign(k.x0 + 11 * s, y, t, 12.5f), y += 15 * s;
-        y += 6 * s;
-        const Job* run = r.run(c, q.programme);
-        const auto when = p.lines((run ? "The ministries are at it. With a team it is ready " : "Ready ") + span(r.span(c, q.programme, run ? 1 : 0)) + ".", 12.5f, cw - 22 * s);
-        const float low = k.y1 - 52 * s - 15 * s * float(when.size());
-        auto dot = [&](const std::string& f, uint32_t ink) {
-            const auto ls = p.lines(f, 12.5f, cw - 34 * s);
-            if (f.empty() || y + 15 * s * float(ls.size()) > low + 6 * s) return;
-            p.t.box(k.x0 + 11 * s, y - 6 * s, k.x0 + 15 * s, y - 2 * s, ink);
-            for (auto& t : ls) p.sign(k.x0 + 22 * s, y, t, 12.5f, ink == kDraft ? kInk : kFaint), y += 15 * s;
-            y += 3 * s;
-        };
-        const auto can = does(r, c, q.programme);
-        if (!can.empty()) dot(can[0], kDraft);
-        dot(costs(r, c, q.programme, booksOf(g)), kFaint), dot(risky(r, c, q.programme, Pace::Steady), kFaint), dot(opens(r, q.programme), kFaint);
-        y = std::min(y + 3 * s, low + 8 * s);
-        for (auto& t : when) p.sign(k.x0 + 11 * s, y, t, 12.5f, kBlue), y += 15 * s;
-        const Rect go{k.x0 + 11 * s, k.y1 - 39 * s, k.x1 - 11 * s, k.y1 - 9 * s};
-        if (r.busy(c) < r.teams(c)) ticket(p, go, run ? "Send a team" : "Begin", s, [this, &g, at = q.programme] { labBegin(g, at); }, "lab:begin:" + P.id);
-        else p.sign((go.x0 + go.x1) / 2, go.y1 - 9 * s, "All teams are at work", 12.5f, kFaint, Centre);
-    }
-    // What the ministries bring by themselves.
-    p.t.box(mid - 4 * s, b.y0, mid - 4 * s + l, b.y1, alpha(kInk, 0.25f));
-    const float x = mid + 12 * s;
-    p.title(x, b.y0 + 14 * s, "Coming by itself", 21);
     struct Coming { int day; const Job* run; int programme; When when; };
     std::vector<Coming> next;
     for (auto& q : r.runs(c)) if (!q.teams) { const When w = r.span(c, q.programme); next.push_back({(w.first + w.last) / 2, &q, q.programme, w}); }
     std::stable_sort(next.begin(), next.end(), [](auto& a_, auto& b_) { return a_.day < b_.day; });
+    if (lab_.chosen < 0) lab_.chosen = !all.empty() ? all[0].programme : !next.empty() ? next[0].programme : -1;
+    const bool draws = g.war->drafting && std::any_of(g.war->drafting->hulls.begin(), g.war->drafting->hulls.end(), [&](auto& q) { return q.nation == r.data->countries[size_t(c)].id; });
+    if (draws) draftThink(g);
+
+    // What his staff would begin, the most pressing first.
+    p.title(b.x0, b.y0 + 14 * s, "Your staff proposes", 20);
     float y = b.y0 + 24 * s;
-    const bool de = r.data->countries[size_t(c)].id == "DE";
-    const float end = b.y1 - (de ? 62 : 4) * s;
-    for (auto& q : next) {
-        if (y + 31 * s > end) break;
+    if (all.empty()) p.sign(b.x0, y + 18 * s, "Nothing presses. Look into the fields for yourself.", 14, kFaint), y += 34 * s;
+    for (auto& q : all) {
         const Programme& P = r.data->programmes[size_t(q.programme)];
-        const Rect row{x - 6 * s, y, b.x1, y + 30 * s};
-        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.08f));
-        p.sign(x, y + 13 * s, fits(p, r.title(c, q.programme), 13, b.x1 - x - 96 * s), 13), p.sign(b.x1 - 4 * s, y + 13 * s, brief(q.when), 11.5f, kFaint, Right);
-        p.sign(x, y + 25 * s, fits(p, P.name, 11, b.x1 - x - 100 * s), 11, kFaint);
-        labBar(p, {b.x1 - 90 * s, y + 20 * s, b.x1 - 4 * s, y + 25 * s}, r, *q.run);
-        hots_.push_back({row, [this, f = int(P.field), at = q.programme] { lab_.tab = 1 + f, lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:plan:" + P.id});
-        y += 31 * s;
+        const Rect k{b.x0 - 6 * s, y, wide + 6 * s, y + 82 * s};
+        const bool on = lab_.chosen == q.programme;
+        if (on) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash); else if (over(k)) p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kInk, 0.07f));
+        hots_.push_back({k, [this, at = q.programme] { lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:see:" + P.id});
+        sketch(p, {b.x0, k.y0 + 6 * s, b.x0 + 108 * s, k.y1 - 6 * s}, P.sketch, kDraft, true);
+        const float x = b.x0 + 122 * s;
+        p.sign(x, k.y0 + 21 * s, fits(p, P.name, 15.5f, wide - x), 15.5f, on ? kBlue : kInk);
+        float ty = k.y0 + 39 * s;
+        const auto why = p.lines(reason(r, c, q), 12.5f, wide - x);
+        for (size_t i = 0; i < why.size() && i < 2; ++i) p.sign(x, ty, i == 1 && why.size() > 2 ? why[i] + " ..." : why[i], 12.5f), ty += 15 * s;
+        const Job* run = r.run(c, q.programme);
+        p.sign(x, k.y1 - 7 * s, "with a team ready " + brief(r.span(c, q.programme, run ? 1 : 0)), 12.5f, kFaint);
+        y += 84 * s;
+    }
+    if (draws && draft_.idea.known) {                           // a tank of our own: arsenal.cpp
+        const Rect k{b.x0 - 6 * s, y, wide + 6 * s, y + 40 * s};
+        p.t.box(b.x0, y, wide, y + l, alpha(kRule, 0.7f));
+        const auto w = p.lines(draft_.idea.text, 12.5f, wide - b.x0 - 116 * s);
+        for (size_t i = 0; i < w.size() && i < 2; ++i) p.sign(b.x0, k.y0 + (w.size() == 1 ? 25 : 18) * s + 15 * s * float(i), i == 1 && w.size() > 2 ? w[i] + " ..." : w[i], 12.5f);
+        button(p, {wide - 104 * s, k.y0 + 9 * s, wide, k.y0 + 33 * s}, "Drawing board", 0, false, [this, &g] { draftOpen(g, 0), draft_.tank = draft_.idea.tank; if (!draft_.own) draft_.name.clear(); }, kBlue, "lab:own");
+        y += 44 * s;
+    }
+    // What the ministries bring by themselves.
+    const bool de = r.data->countries[size_t(c)].id == "DE";
+    const float end = b.y1 - (de ? 58 : 0) * s;
+    if (!next.empty() && y + 60 * s < end) {
+        p.t.box(b.x0, y, wide, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+        p.title(b.x0, y, "Coming by itself", 20), y += 5 * s;
+        for (auto& q : next) {
+            if (y + 26 * s > end) break;
+            const Programme& P = r.data->programmes[size_t(q.programme)];
+            const Rect row{b.x0 - 6 * s, y, wide + 6 * s, y + 25 * s};
+            const bool on = lab_.chosen == q.programme;
+            if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+            p.sign(b.x0, y + 17 * s, fits(p, r.title(c, q.programme), 14, wide - b.x0 - 224 * s), 14, on ? kBlue : kInk), p.sign(wide, y + 17 * s, brief(q.when), 13, kInk, Right);
+            labBar(p, {wide - 214 * s, y + 9 * s, wide - 124 * s, y + 17 * s}, r, *q.run);
+            hots_.push_back({row, [this, at = q.programme] { lab_.chosen = at, sound::play(sound::Cue::Paper); }, {}, "lab:plan:" + P.id});
+            y += 26 * s;
+        }
     }
     if (de) {                                                   // where it belongs: not a choice, and not left out
-        float ty = b.y1 - 48 * s;
-        p.t.box(x, ty - 11 * s, b.x1, ty - 11 * s + l, alpha(kRule, 0.9f));
-        for (auto& t : p.lines("Not here, now or later: the rockets, built underground by prisoners who died of it, and what doctors did to people in the camps. That was murder. The record tells of it.", 11.5f, b.x1 - x - 92 * s)) p.sign(x, ty + 2 * s, t, 11.5f, kInk), ty += 13 * s;
-        if (booksOf(g)) button(p, {b.x1 - 84 * s, b.y1 - 44 * s, b.x1, b.y1 - 20 * s}, "The record", 0, false, [this, &g] { lab_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "lab:record");
+        float ty = b.y1 - 40 * s;
+        p.t.box(b.x0, ty - 13 * s, wide, ty - 13 * s + l, alpha(kRule, 0.9f));
+        for (auto& t : p.lines("Not here, now or later: the rockets, built underground by prisoners who died of it, and what doctors did to people in the camps. That was murder. The record tells of it.", 12, wide - b.x0 - 100 * s)) p.sign(b.x0, ty + 3 * s, t, 12, kInk), ty += 14 * s;
+        if (booksOf(g)) button(p, {wide - 88 * s, b.y1 - 40 * s, wide, b.y1 - 15 * s}, "The record", 0, false, [this, &g] { lab_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "lab:record");
     }
+    p.t.box(mid - 4 * s, b.y0, mid - 4 * s + l, b.y1, alpha(kInk, 0.2f));
+    if (lab_.chosen >= 0) labDetail(p, g, {mid + 12 * s, b.y0, b.x1, b.y1}, lab_.chosen);
 }
 void Ui::labBegin(app::Game& g, int programme) {
     bool ok = false;
@@ -422,7 +387,7 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
     const Research& r = g.war->lab;
     const auto& D = *r.data;
     const int c = g.war->science[g.nation] - 1, today = r.today();
-    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.525f);
+    const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.47f);
     std::vector<int> in;
     auto above = [&](int i) { int up = -1; for (int m : D.programmes[size_t(i)].needs) if (D.programmes[size_t(m)].field == field) up = m; return up; };        // what it grows out of, on this page
     auto put = [&](int i, auto&& self) -> void { in.push_back(i); for (int k = 0; k < int(D.programmes.size()); ++k) if (D.programmes[size_t(k)].field == field && above(k) == i) self(k, self); };
@@ -461,7 +426,7 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
         // What it is with us: there, on its way, to be begun, or not yet.
         if (k == Can::Has) p.t.line(x - 3.5f * s, m, x - 1 * s, m + 3 * s, 1.6f * s, kWell), p.t.line(x - 1 * s, m + 3 * s, x + 4 * s, m - 4 * s, 1.6f * s, kWell);
         else if (q) p.t.disc(x, m, 4 * s, q->teams ? kBlue : alpha(kInk, 0.5f), 0);
-        else p.t.disc(x, m, 4 * s, 0, alpha(k == Can::Needs ? kInk : kTicket, k == Can::Needs ? 0.35f : 1.0f));
+        else p.t.disc(x, m, 4 * s, 0, alpha(k == Can::Needs ? kInk : kBlue, k == Can::Needs ? 0.3f : 1.0f));
         const float right = row.x1 - 6 * s;
         std::string text;
         uint32_t tint = kFaint;
@@ -471,8 +436,8 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
         else if (r.dropped(c, i)) text = "given up";
         else if (planned >= 0) text = "ministries: from " + month(planned);
         else if (r.early(c, i, today) > 360) text = "before its time", tint = alpha(kInk, 0.42f);
-        else text = "can begin", tint = kTicket;
-        text = fits(p, text, 11.5f, 190 * s);
+        else text = "can begin", tint = kBlue;
+        text = fits(p, text, 11.5f, 150 * s);
         const float tw = p.t.width(text, {11.5f * s, 0, 0, 0.012f, Text::Sign});
         p.sign(right, base, text, 11.5f, tint, Right);
         const std::string own = D.of(c, i) && D.of(c, i)->title != P.name && (k == Can::Has || q) ? D.of(c, i)->title : "";
@@ -509,25 +474,36 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     y = std::max(y, paper.y1 + 16 * s);
 
     const float foot = b.y1 - 74 * s;
+    const bool open = k != Can::Has && k != Can::Needs;
     // What it can do.
     for (auto& f : does(r, c, i)) {
         const auto w = p.lines(f, 14, e - b.x0 - 14 * s);
         if (y + float(w.size()) * 17 * s > foot) break;
-        p.t.box(b.x0 + 2 * s, y - 6 * s, b.x0 + 6 * s, y - 2 * s, kDraft);
+        p.t.box(b.x0 + 2 * s, y - 6 * s, b.x0 + 6 * s, y - 2 * s, kInk);
         for (auto& t : w) p.sign(b.x0 + 14 * s, y, t, 14), y += 17 * s;
         y += 4 * s;
     }
     const std::string truth = own ? own->truth : "";
     if (!truth.empty()) { for (auto& t : p.lines(truth, 13, e - b.x0)) if (y < foot + 6 * s) p.sign(b.x0, y + 1 * s, t, 13, kRed), y += 16 * s; y += 5 * s; }
-    // How sure it is, and what it takes.
-    std::vector<std::string> small;
-    if (k != Can::Has && !(q && q->passed)) small.push_back(risky(r, c, i, q ? q->pace : Pace::Steady));
-    if (const std::string pays = costs(r, c, i, booksOf(g)); k != Can::Has && !pays.empty() && !(q && !q->teams)) small.push_back(pays);
+    // What it saves and what it takes, in signs: before anything is pressed.
+    Signs all;
+    auto middle = [](When w) { return (w.first + w.last) / 2; };
+    if (open && !(q && q->teams)) if (const int sooner = q ? middle(r.span(c, i)) - middle(r.span(c, i, 1)) : r.planned(c, i) >= 0 ? middle(r.planSpan(c, i)) - middle(r.span(c, i)) : 0; sooner >= 14) all.push_back({time(sooner) + " sooner than without a team", "", "", true});
     int by = -1;
     if (!q && k != Can::Has) if (const int h = r.helped(c, i, by); h > 0) {
         const std::string who = the(D.countries[size_t(by)].name);
-        small.push_back(h >= 500 ? upper(who) + " has it and shares it with us: it takes half the time." : h <= 200 ? "Our troops have captured it from " + who + ": a fifth of the work is saved." : "What " + who + " has had for years can be bought or read about: that saves a third of the work.");
+        all.push_back({h >= 500 ? who + " shares it: half the time" : h <= 200 ? "captured from " + who + ": a fifth less work" : "known in " + who + ": a third less work", "", "", true});
     }
+    if (open && !(q && q->passed)) { const int risk = r.risk(c, i, q ? q->pace : Pace::Steady); if (risk >= 60) all.push_back({risk < 334 ? say("fails 1 time in %d", std::max(3, (1000 + risk / 2) / risk)) : std::string("as likely to fail as not"), "", "", false}); }
+    if (open && !(q && !q->teams)) if (const std::string pays = costs(r, c, i, booksOf(g)); !pays.empty()) all.push_back({pays, "", "", false});
+    if (!(q && q->teams) && open) {                             // what the ministries' own work loses by it: the two that lose most of those that are soon to come
+        std::vector<std::pair<int, int>> slow;                  // days, programme
+        for (auto& o : r.runs(c)) if (o.programme != i) if (const int d = r.later(c, o.programme, 1); d >= 7 && r.span(c, o.programme).first < r.today() + 1100) slow.push_back({d, o.programme});
+        std::stable_sort(slow.begin(), slow.end(), [](auto& a_, auto& b_) { return a_.first > b_.first; });
+        for (size_t j = 0; j < slow.size() && j < 2; ++j) all.push_back({r.title(c, slow[j].second) + " " + time(slow[j].first) + " later", "", "", false});
+    }
+    if (!all.empty() && y < foot - 20 * s) y += 1 * s, y += signs(p, all, b.x0, y - 8 * s, e - b.x0, true, 0, 0, nullptr) + 10 * s;
+    std::vector<std::string> small;
     if (const Have* h = r.has(c, i)) {
         if (h->faults && r.today() - h->day < kMends) small.push_back(faulty(P, h->faults * (kMends - (r.today() - h->day)) / kMends) + " The faults will be mended by " + month(h->day + kMends) + ".");
         else if (r.today() - h->day < kReach) small.push_back("The troops have " + std::string(r.today() - h->day < kReach / 3 ? "seen little of it yet" : "part of it") + ". Everybody has it by " + month(h->day + kReach) + ".");
@@ -537,15 +513,10 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     for (auto& h : r.heard()) if (h.programme == i && D.of(h.country, i) && ++many < 4) abroad += (abroad.empty() ? "Known abroad: the " : ", the ") + from(D.countries[size_t(h.country)].name) + " " + D.of(h.country, i)->title;
     if (!abroad.empty()) small.push_back(abroad + ".");
     if (own && k != Can::Has && own->confidence == "medium" && !own->source.empty() && y < foot - 40 * s) small.push_back(say("In history: begun in %d, ready in %d.", calendar::dateOf(own->begun).year, calendar::dateOf(own->ready).year));
-    // What the ministries' own work loses by it: the two that lose most of those that are soon to come.
-    if (!(q && q->teams) && k != Can::Has && k != Can::Needs) {
-        std::vector<std::pair<int, int>> slow;                  // days, programme
-        for (auto& o : r.runs(c)) if (o.programme != i) if (const int d = r.later(c, o.programme, 1); d >= 7 && r.span(c, o.programme).first < r.today() + 1100) slow.push_back({d, o.programme});
-        std::stable_sort(slow.begin(), slow.end(), [](auto& a_, auto& b_) { return a_.first > b_.first; });
-        if (!slow.empty()) small.push_back("The ministries pay for it: " + r.title(c, slow[0].second) + " comes " + time(slow[0].first) + " later" + (slow.size() > 1 ? "; " + r.title(c, slow[1].second) + ", " + time(slow[1].first) : "") + ".");
-    }
     y += 2 * s;
     for (auto& t : small) for (auto& u : p.lines(t, 13, e - b.x0)) if (y < foot + 4 * s) p.sign(b.x0, y, u, 13, kFaint), y += 16 * s;
+    // The thing itself, where our photographers have been to see it.
+    if (own) for (auto& name : own->designs) if (portrait(p, g, {b.x0, y + 4 * s, e, foot}, name)) break;
 
     // What it needs and what comes after it: a click goes there.
     float fy = b.y1 - 66 * s;
@@ -564,7 +535,7 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
             const Rect at{cx - 3 * s, fy + 1 * s, cx + tw + 3 * s, fy + 17 * s};
             if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kBlue, 0.14f)), hint_ = N.name;
             p.sign(cx, fy + 12 * s, t, 12, r.has(c, of[j]) ? kWell : kBlue);
-            hots_.push_back({at, [this, to = of[j], f = int(N.field)] { lab_.tab = 1 + f, lab_.chosen = to, sound::play(sound::Cue::Paper); }, {}, "lab:go:" + N.id});
+            hots_.push_back({at, [this, to = of[j], f = int(N.field)] { lab_.tab = lab_.tab ? 1 + f : 0, lab_.chosen = to, sound::play(sound::Cue::Paper); }, {}, "lab:go:" + N.id});
             cx += tw + 14 * s;
         }
     };

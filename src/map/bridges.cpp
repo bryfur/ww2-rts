@@ -11,7 +11,8 @@
 
 namespace map {
 namespace {
-uint64_t idOf(const Crossing& o) { return uint64_t(std::llround(o.x - kX0)) << 26 | uint64_t(std::llround(o.y - kY0)) << 3 | uint64_t(o.kind); }
+// The chart above everything: no two bridges of the world have the same number.
+uint64_t idOf(const Crossing& o, int chart) { return uint64_t(chart) << 49 | uint64_t(std::llround(o.x - east(chart) - kX0)) << 26 | uint64_t(std::llround(o.y - kY0)) << 3 | uint64_t(o.kind); }
 bool isBridge(CrossingKind k) { return k == CrossingKind::RoadBridge || k == CrossingKind::RailBridge || k == CrossingKind::RoadOverRail || k == CrossingKind::RailOverRoad; }
 // Height of the railway bed nearest to a point, if one runs there.
 bool bedAt(const Chunk& c, double x, double y, float& z) {
@@ -37,7 +38,7 @@ bool World::spanned(double x, double y, double ux, double uy) const {
 
 Bridge World::shape(const Chunk& c, const Crossing& o) const {
     Bridge b;
-    b.id = idOf(o), b.kind = o.kind, b.cls = o.cls, b.x = o.x, b.y = o.y, b.turn = o.turn, b.width = o.width, b.opened = o.opened;
+    b.id = idOf(o, chart), b.kind = o.kind, b.cls = o.cls, b.x = o.x, b.y = o.y, b.turn = o.turn, b.width = o.width, b.opened = o.opened;
     const double ux = std::cos(o.turn), uy = std::sin(o.turn);
     double from = -o.length / 2, to = o.length / 2;
     const bool rail = o.kind == CrossingKind::RailBridge || o.kind == CrossingKind::RailOverRoad;
@@ -123,7 +124,7 @@ std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, f
     if (!net_.count) return out;
     const double side = tileSize(kNetLevels[0]);
     for (auto y = int64_t(std::floor((y0 - kY0) / side)); y <= int64_t(std::floor((y1 - kY0) / side)); ++y)
-        for (auto x = int64_t(std::floor((x0 - kX0) / side)); x <= int64_t(std::floor((x1 - kX0) / side)); ++x)
+        for (auto x = int64_t(std::floor((x0 - left) / side)); x <= int64_t(std::floor((x1 - left) / side)); ++x)
             for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && b.opened <= open && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
     std::lock_guard lock(bridgeMutex_);
     if (!bridgeStates_.empty()) for (auto& b : out) if (auto it = bridgeStates_.find(b.id); it != bridgeStates_.end()) b.state = it->second;
@@ -131,11 +132,11 @@ std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, f
 }
 
 bool World::bridge(uint64_t id, Bridge& out) const {
-    const double x = kX0 + double(id >> 26), y = kY0 + double(id >> 3 & 0x7fffff), side = tileSize(kNetLevels[0]);
-    if (!net_.count) return false;
+    const double x = left + double(id >> 26 & 0x7fffff), y = kY0 + double(id >> 3 & 0x7fffff), side = tileSize(kNetLevels[0]);
+    if (!net_.count || int(id >> 49) != chart) return false;
     // The id is rounded to a metre, so right at the edge of a square the bridge may be in the next one.
     for (auto j = int64_t(std::floor((y - 1 - kY0) / side)); j <= int64_t(std::floor((y + 1 - kY0) / side)); ++j)
-        for (auto i = int64_t(std::floor((x - 1 - kX0) / side)); i <= int64_t(std::floor((x + 1 - kX0) / side)); ++i)
+        for (auto i = int64_t(std::floor((x - 1 - left) / side)); i <= int64_t(std::floor((x + 1 - left) / side)); ++i)
             for (auto& b : *chunkBridges(i, j)) if (b.id == id) {
                 out = b;
                 std::lock_guard lock(bridgeMutex_);

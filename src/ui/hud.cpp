@@ -101,29 +101,13 @@ static std::string keyName(const app::Game& g, SDL_Keycode usual) {
 
 float Ui::clockLeft(const Paint& p) const { return std::floor(std::max(p.v.w / 2 - kClock / 2 * p.s, barEnd_ + 8 * p.s)); }
 Rect Ui::skyStrip(const Paint& p) const { return {p.v.w - (kEdge + 280) * p.s, 6 * p.s, p.v.w - kEdge * p.s, 50 * p.s}; }
-// Paths and Decisions: two sheets of one office. The one that lies on top has the other's name beside its own.
+// Its page has the paths and the decisions: paths.cpp.
 void Ui::governmentOpen(app::Game& g) {
     if (pathsOpen_ || couldOpen_) { pathsOpen_ = couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Slide); return; }
     const auto& c = g.war->cabinets;
     const bool any = c && g.nation && c.power[g.nation] >= 0 && std::any_of(c.data->paths.begin(), c.data->paths.end(), [&](auto& q) { return q.here && q.power == c.power[g.nation]; });
     g.press.push_back(any && turn_.key != "could" ? SDLK_F2 : SDLK_U);
 }
-void Ui::governmentHead(Paint& p, app::Game& g, float x, float y, bool paths) {
-    const float s = p.s;
-    const auto& c = g.war->cabinets;
-    const bool any = c && g.nation && c.power[g.nation] >= 0 && std::any_of(c.data->paths.begin(), c.data->paths.end(), [&](auto& q) { return q.here && q.power == c.power[g.nation]; });
-    for (int i = any ? 0 : 1; i < 2; ++i) {
-        const char* const word = i ? "Decisions" : "Paths";
-        const bool here = paths == !i;
-        const float w = p.headWidth(word, 32);
-        const Rect r{x - 6 * s, y - 28 * s, x + w + 6 * s, y + 8 * s};
-        p.title(x, y, word, 32, here ? kInk : over(r) ? kBlue : alpha(kInk, 0.32f));
-        if (here) p.t.box(x, y + 8 * s, x + w, y + 11 * s, kTicket);
-        else hots_.push_back({r, [this, &g, i] { pathsOpen_ = couldOpen_ = false, g.refused.clear(), g.press.push_back(i ? SDLK_U : SDLK_F2); }, {}, i ? "government:decisions" : "government:paths"});
-        x += w + 30 * s;
-    }
-}
-
 void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     const float s = p.s, cx = (r.x0 + r.x1) / 2;
     const bool near = over(r) && b.live, down = b.live && time_ - pressedAt_ < 0.13 && pressed_.x0 == r.x0 && pressed_.y0 == r.y0;
@@ -138,10 +122,13 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     if (!b.word.empty()) p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
     if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // its staff has a proposal: propose.cpp
     else if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
-    if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
+    if (over(r) && !b.on) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
     if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
-    if (b.live && works_.open && b.sign != Sign::Works && b.sign != Sign::Recruit && b.sign != Sign::Barrel && b.sign != Sign::Swap) click = [this, go = click] { works_.open = false, go(); };        // the bar stays in sight over a menu of the economy
+    if (b.live && works_.open && b.sign != Sign::Works && b.sign != Sign::Recruit && b.sign != Sign::Barrel && b.sign != Sign::Swap) click = [this, go = click] { works_.open = false, go(); };
+    if (b.live && (pathsOpen_ || couldOpen_) && b.sign != Sign::Hall) click = [this, &g, go = click] { pathsOpen_ = couldOpen_ = false, g.refused.clear(), go(); };
+    if (b.live && intel_.open && b.sign != Sign::Eye) click = [this, go = click] { intel_.open = false, go(); };
+    if (b.live && lab_.open && b.sign != Sign::Flask) click = [this, go = click] { lab_.open = false, go(); };        // the bar stays in sight over a menu of the economy
     hots_.push_back({r, std::move(click), {}, b.name});
 }
 
@@ -159,6 +146,7 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
         all.push_back({"Quiet fronts", "hud:lull", "Quiet fronts: dig in, train, patrol, rest, raid", int(ask), lullLies(g), [this, &g] { lullOpen(g); }});
     }
     all.push_back({"Readiness", "hud:tonight", "If war came tonight: what each side could field (F8)", 0, tonight_, [this] { tonight_ = true; }});
+    if (c.persons) all.push_back({"Commanders", "army:commanders", "Who commands what, who is free, and what each has done", 0, false, [this, &g] { rollOpen(g); }});         // people.cpp
     const float s = p.s, w = (r.x1 - r.x0) / float(all.size());
     for (size_t i = 0; i < all.size(); ++i) {
         const Link& k = all[i];

@@ -19,6 +19,12 @@
 #include <emscripten.h>
 void ww2Device(void (*then)());
 #endif
+#ifdef _WIN32
+#include <SDL3/SDL_main.h>
+#endif
+#if defined(__APPLE__) || defined(_WIN32)
+#define CLICKED                                         // started by a click: see settle()
+#endif
 #include "full_vert.h"
 #include "post_frag.h"
 
@@ -45,6 +51,7 @@ struct Options {
     int after = 90;                                     // with --still: frames drawn after everything has come in
     double share = 1;                                   // of the screen's pixels each way, for the land; 0: as many as the card can do in time
     double tell = 0;                                    // print how long frames take, every so many seconds
+    std::string chart;                                  // look at this chart of the world alone (map::charts): its land and names, no globe, no war; for tools
     std::string view;                                   // show these models instead of the war; see src/app/viewer.cpp
     std::string play, targets;                          // a script to play without a window; a file to keep the names of places on the screen in
 };
@@ -64,6 +71,14 @@ private:
     struct { double t = 0, secs = 0, x0 = 0, y0 = 0, d0 = 1, yaw0 = 0, tilt0 = 0; bool stage = false; } flight_;       // stage: from the title or to it, and its light goes with it as far as the land is no map
     double staged_ = 0;                                 // seconds the title has been there
     void zoom(double factor, double sx, double sy);
+    // Asia, the second chart: read in the background once the picture stands, and again when a day has come from which its lines are others.
+    void further();
+    void await() { while (coming_.valid()) coming_.wait(), further(); }
+    void cross(double dt);                              // the camera to the chart whose land it is over
+    std::future<std::shared_ptr<map::World>> coming_;
+    std::shared_ptr<map::Weather> farSky_;              // of that chart
+    struct { int to = -1; double t = 0; } change_;
+    bool none_ = false;                                 // it cannot be read
     int shots();
     int bench();
     bool flight();
@@ -72,7 +87,7 @@ private:
     bool step();
     void finish();
     void save(const std::string& file, const Image* page = nullptr);
-    bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
+    bool settled() const { return change_.to < 0 && terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
     SDL_Window* window_ = nullptr;
@@ -125,7 +140,7 @@ void App::targets() {
 
 // Milliseconds this thread has worked itself. On a machine with others at work the clock on the wall says more about them than about us.
 static double worked() {
-#ifdef __linux__
+#if defined(__linux__) || defined(__APPLE__)
     timespec t;
     clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
     return double(t.tv_sec) * 1000 + double(t.tv_nsec) / 1e6;
@@ -147,10 +162,15 @@ void App::render(float dt, bool text) {
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_->start(1, 14, day), skyFrom_ = day;     // a war of another start has been begun or opened
     if (auto w = game_.war && game_.war->sky ? game_.war->sky : std::shared_ptr<const map::Weather>(weather_); w != sky_) sky_ = std::move(w), game_.weather = sky_.get();
+    const int before = terrain_.chart();
+    further(), terrain_.turn(cam_.x);
+    const int chart = map::chartOf(cam_.x);
+    if (terrain_.chart() != before) game_.report(chart ? "over Asia" : "over Europe");
     const bool stage = game_.stage.on || (flight_.stage && cam_.dist < 250e3);
     const double hours = stage ? game_.begins / 60 + game_.stage.hour : opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
     world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
-    if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = sky_->at(hours + campaign::Campaign::skyShift * 24, cam_.x, cam_.y), terrain_.skies(*sky_, hours + campaign::Campaign::skyShift * 24), terrain_.season = map::Weather::month(hours + campaign::Campaign::skyShift * 24);
+    const map::Weather& sky = chart && farSky_ ? *farSky_ : *sky_;
+    if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = sky.at(hours + campaign::Campaign::skyShift * 24, cam_.x, cam_.y), terrain_.skies(sky, hours + campaign::Campaign::skyShift * 24), terrain_.season = map::Weather::month(hours + campaign::Campaign::skyShift * 24);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.hazy = 1, terrain_.cast = {};
     if (stage) {                                        // the same fair morning every time
@@ -249,13 +269,23 @@ bool App::fly(double dt) {
     }
     staged_ = 0;
     auto& l = game_.look;
+    if (l.wanted && map::chartOf(l.x) != map::chartOf(cam_.x)) l.fly = std::max(l.fly, l.fly > 0 && l.fly < 0.1 ? 0.01 : 3.2);         // to another chart one goes over the ball of the earth
     if (l.wanted && l.fly > 0) flight_ = {0, l.fly, cam_.x, cam_.y, cam_.dist, cam_.yaw, cam_.tilt, flight_.stage || l.home}, l.fly = 0, goal_ = l.dist = l.dist > 0 ? l.dist : cam_.dist;
     if (flight_.secs <= 0 || !l.wanted) { flight_.secs = 0, flight_.stage &= cam_.dist < 250e3 && l.wanted; return false; }
     flight_.t = std::min(1.0, flight_.t + dt / flight_.secs);
     const double t = flight_.t, k = t < 0.5 ? 4 * t * t * t : 1 - std::pow(2 - 2 * t, 3) / 2, d1 = goal_, d0 = flight_.d0;
     cam_.dist = std::exp(std::log(d0) + (std::log(d1) - std::log(d0)) * k);
-    const double w = std::fabs(d1 / d0 - 1) > 0.05 ? (cam_.dist - d0) / (d1 - d0) : k;       // the ground runs away as fast as the height grows: the way looks straight
-    cam_.x = flight_.x0 + (l.x - flight_.x0) * w, cam_.y = flight_.y0 + (l.y - flight_.y0) * w;
+    if (map::chartOf(l.x) != map::chartOf(flight_.x0)) {         // up until the earth is round, along the shortest way, and down
+        const double high = Camera::ease(0, 0.36, t) * (1 - Camera::ease(0.64, 1, t)), s = Camera::ease(0.30, 0.70, t);
+        namespace b = map::ball;
+        const b::Dir from = b::fromChart(flight_.x0, flight_.y0), to = b::fromChart(l.x, l.y);
+        const double all = std::acos(std::clamp(b::dot(from, to), -1.0, 1.0)), sin = std::max(1e-9, std::sin(all));
+        cam_.dist = std::exp(std::log(cam_.dist) + (std::log(1.3e7) - std::log(cam_.dist)) * high);
+        b::toChart(map::chartOf(t < 0.5 ? flight_.x0 : l.x), b::unit(from * (std::sin((1 - s) * all) / sin) + to * (std::sin(s * all) / sin)), cam_.x, cam_.y);
+    } else {
+        const double w = std::fabs(d1 / d0 - 1) > 0.05 ? (cam_.dist - d0) / (d1 - d0) : k;       // the ground runs away as fast as the height grows: the way looks straight
+        cam_.x = flight_.x0 + (l.x - flight_.x0) * w, cam_.y = flight_.y0 + (l.y - flight_.y0) * w;
+    }
     cam_.yaw = flight_.yaw0 + (l.yaw - flight_.yaw0) * k, cam_.tilt = flight_.tilt0 + (l.tilt - flight_.tilt0) * k;
     if (t >= 1) flight_.secs = 0, flight_.stage = l.home, l.wanted = false, l.dist = 0, s.on = std::exchange(l.home, false);
     return true;
@@ -302,9 +332,58 @@ void App::move(double dt) {
     keepOnEarth(cam_);
 }
 
+// Beyond 60 E begins the other chart. The one is let go of first: its land fades into the globe, which rolls up to a ball; a ball is the same from either; then it rolls
+// down on the other plane, and that chart's land comes in. From where the earth is a ball anyway nobody sees anything of it.
+void App::cross(double dt) {
+    const int now = map::chartOf(cam_.x);
+    if (change_.to >= 0 && now != (change_.t < 0.5 ? 1 - change_.to : change_.to)) change_.to = -1;       // somebody has set the camera down elsewhere meanwhile
+    if (change_.to < 0) {
+        Camera::held = Camera::shown = 1;
+        if (map::openCharts() < 2) return;
+        double lon, lat;
+        map::ball::lonLat(map::ball::fromChart(cam_.x, cam_.y), lon, lat);
+        const int whose = map::whose(now ? lon + 1 : lon - 1, lat);         // only a degree beyond the line, or one would go to and fro on it
+        if (whose == now || flight_.secs > 0) return;
+        if (cam_.flat() <= 0) { map::ball::onto(whose, cam_.x, cam_.y); return; }
+        change_ = {whose, cam_.dist < 6.3e6 ? 0 : 0.2};
+    }
+    const double before = std::exchange(change_.t, change_.t + dt / 1.4);
+    if (before < 0.5 && change_.t >= 0.5) map::ball::onto(change_.to, cam_.x, cam_.y);
+    if (change_.t > 0.8 && before <= 0.9 && cam_.dist < 6.3e6 && !terrain_.settled() && change_.t < 3) change_.t = std::min(change_.t, 0.8 + (change_.t - 0.8) * 0.1);          // the new land waits a little until it is there
+    const double t = change_.t;
+    Camera::shown = t < 0.2 ? 1 - t / 0.2 : t > 0.8 ? std::min(1.0, (t - 0.8) / 0.2) : 0;
+    Camera::held = 1 - Camera::ease(0.2, 0.5, t) * (1 - Camera::ease(0.5, 0.8, t));
+    if (t >= 0.5 && before < 0.5) Camera::held = 0;
+    if (t >= 1) change_.to = -1, Camera::held = Camera::shown = 1;
+}
+
+void App::further() {
+    if (!opt_.chart.empty() || !world_.globe || !terrain_.globe.there()) return;
+    const auto& old = game_.worlds[1];
+    if (coming_.valid() && coming_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
+        auto w = coming_.get();
+        if (!w) { none_ = true; return; }
+        const bool first = !old;
+        game_.worlds[1] = w, map::openCharts(2), terrain_.join(w), labels_.join(*w);
+        std::string error;
+        if (first && !(farSky_ = map::Weather::of(w->folder + "asia.sky", error))) fprintf(stderr, "%s: the sky stays clear there\n", error.c_str());
+    }
+    const int day = opt_.owners >= 0 ? opt_.owners : int(std::floor(game_.minutes() / 1440));
+    if (farSky_ && !farSky_->like(1, 14, game_.begins / 1440)) farSky_->start(1, 14, game_.begins / 1440);
+    if (old) old->setDay(day), old->take(game_.taken);
+    if (none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
+    coming_ = std::async(std::launch::async, [data = opt_.data, globe = world_.globe, day, era = terrain_.globe.era(), epoch = old ? old->epoch + (1u << 20) : 0u]() -> std::shared_ptr<map::World> {
+        auto w = std::make_shared<map::World>();
+        std::string error;
+        w->chart = 1, w->linesOf = day, w->era = era, w->epoch = epoch, w->globe = globe;
+        if (w->open(data + "/asia.map", data + "/asia.vec", error)) return w;
+        return fprintf(stderr, "%s\n", error.c_str()), nullptr;
+    });
+}
+
 // One frame of time: the camera glides, and the clock goes as fast as it may from there.
 void App::go(double dt) {
-    move(dt);
+    move(dt), cross(dt);
     if (game_.quality >= 0) models_.fine = game_.quality == 0 ? 0.6f : game_.quality == 1 ? 1.0f : 1.6f;
     game_.pace.step(dt, std::min(cam_.dist, goal_)), game_.speed = game_.pace.times() / 60;
     game_.advance(dt);
@@ -367,7 +446,7 @@ int App::play() {                                       // sixty frames to the s
     auto frame = [&](bool on) {
         time_ += 1 / 60.0;
         if (on) go(1 / 60.0);
-        else move(1 / 60.0);
+        else move(1 / 60.0), cross(1 / 60.0);
         render(1 / 60.0f, true);
     };
     // WW2_EVERY=10: while a script lets time go by, the land is drawn every tenth time only. For machines with a small graphics chip; every picture it takes is whole.
@@ -546,6 +625,37 @@ bool App::flight() {
     return at(own, .99) < 16.6;
 }
 
+// Started by a click, a program has no folder to run in, no variables, and nobody who reads what it prints. So the game's own files (data/) lie in
+// the program's folder, on a Mac inside WW2.app, the map in the folder `map` beside the saves, and what goes wrong is said in a window.
+#ifdef CLICKED
+void settle(std::string& data, bool named) {
+    namespace fs = std::filesystem;
+    std::error_code e;
+    const char* own = SDL_GetBasePath();
+    std::vector<std::string> places;
+#ifdef _WIN32
+    if (own) places.push_back(std::string(own) + "map");
+#endif
+    if (char* p = SDL_GetPrefPath("", "ww2")) places.push_back(std::string(p) + "map"), SDL_free(p);
+    if (own && !fs::exists("data/starts.tsv", e)) fs::current_path(own, e);
+    if (named) return;
+    places.push_back(data);
+    for (auto& p : places) if (fs::exists(p + "/europe.map", e)) { data = p; return; }
+    data = places[0], fs::create_directories(data, e);
+}
+void noMap(const std::string& data) {
+    const std::string s = "The map is not here yet.\n\nIts files belong in this folder, which opens now:\n" + data;
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
+#ifdef _WIN32
+    const std::string url = data;
+#else
+    std::string url = "file://";
+    for (char c : data) if (c == ' ') url += "%20"; else url += c;
+#endif
+    SDL_OpenURL(url.c_str());
+}
+#endif
+
 int App::run(const Options& o) {
     opt_ = o;
     std::string error, why;
@@ -553,10 +663,20 @@ int App::run(const Options& o) {
     const char* other = std::getenv("WW2_MODELS");               // another file of models: tools/assets/make leaves one in out/assets
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
-    if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
-    terrain_.globe.start(o.data + "/world.globe", world_);
-    if (auto w = map::Weather::of(world_.folder + "europe.sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
-    bool screen = o.shots.empty() && !o.bench && o.play.empty();
+    const bool screen = o.shots.empty() && !o.bench && o.play.empty();
+    if (o.owners >= 0) world_.linesOf = o.owners;
+    world_.chart = map::chart();
+    if (!o.chart.empty()) { if (!world_.open(o.data + "/" + o.chart + ".map", o.data + "/" + o.chart + ".vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; } }
+    else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) {
+        fprintf(stderr, "%s\n", error.c_str());
+#ifdef CLICKED
+        if (screen) noMap(o.data);
+#endif
+        return 1;
+    }
+    if (o.chart.empty()) terrain_.globe.start(o.data + "/world.globe", world_);
+    else Camera::whole = true, terrain_.margin = false;                               // margin.glsl knows the frame of Europe's chart only
+    if (auto w = map::Weather::of(world_.folder + (o.chart.empty() ? "europe" : o.chart) + ".sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
         window_ = SDL_CreateWindow("ww2", 1600, 900, Gpu::windowFlags() | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | (o.windowed ? 0 : SDL_WINDOW_MAXIMIZED));
@@ -596,14 +716,20 @@ int App::run(const Options& o) {
     }
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
+    if (o.chart.empty()) {                                       // the browser has none so far, nor has whoever plays with an older set of files: then the globe stands there as before
+        none_ = std::getenv("WW2_NO_ASIA") || !terrain_.globe.there() || !std::ifstream(o.data + "/asia.map");
+        printf("Asia: %s\n", none_ ? "no asia.map in this folder, the globe stands for it" : "asia.map is there and is read when the picture stands");
+    }
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
+    else if (!o.chart.empty()) {}
     else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
-    game_.world = &world_, sky_ = weather_, game_.weather = sky_.get(), game_.front = o.front || (screen && !o.trace && o.advance <= 0);
+    game_.world = &world_, game_.worlds[0] = std::shared_ptr<map::World>(&world_, [](map::World*) {}), sky_ = weather_, game_.weather = sky_.get(), game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    if (!screen && (std::getenv("WW2_ASIA") || std::any_of(o.shots.begin(), o.shots.end(), [](const Shot& s) { return s.lon >= 60; }))) further(), await();         // pictures wait for it, if they are of it
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
-    map::project(20, 52, cam_.x, cam_.y);
+    map::project(map::charts[map::chart()].lon, map::charts[map::chart()].lat, cam_.x, cam_.y);
     cam_.dist = goal_ = 5.2e6;
     if (!o.look.empty()) {
         const Shot& s = o.look[0];
@@ -673,6 +799,7 @@ void App::tell() {
 
 void App::finish() {
     if (later_.joinable()) later_.join();
+    if (coming_.valid()) coming_.wait();
     gpu_.waitIdle();
     for (auto& l : layers_) l->shutdown(gpu_);
     layers_.clear();
@@ -688,6 +815,9 @@ int main(int argc, char** argv) {
     const char* home = std::getenv("HOME");
     const char* data = std::getenv("WW2_DATA");
     o.data = data ? data : std::string(home ? home : ".") + "/ww2-data";
+#ifdef CLICKED
+    settle(o.data, data);
+#endif
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto value = [&] { return i + 1 < argc ? argv[++i] : ""; };
@@ -707,6 +837,7 @@ int main(int argc, char** argv) {
         else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
+        else if (a == "--chart") { o.chart = value(), o.hud = o.battle = false, o.bare = true; if (o.hour == -1) o.hour = -2; if (!map::useChart(o.chart)) { fprintf(stderr, "no such chart: %s\n", o.chart.c_str()); return 2; } }
         else if (a == "--no-names") o.hud = o.names = false, o.bare = true;       // the land alone: photographs
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
@@ -754,6 +885,7 @@ int main(int argc, char** argv) {
                 "[--companies] "
                 "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
+                "[--chart NAME] "
                 "[--no-hud] "
                 "[--bare | --no-names] "
                 "[--owners DATE] "

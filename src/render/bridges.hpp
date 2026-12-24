@@ -3,11 +3,13 @@
 #include "gpu.hpp"
 #include "shapes.hpp"
 #include <future>
+#include <memory>
 #include <vector>
 
 class Bridges {
 public:
-    void init(Gpu& gpu, map::World& world) { gpu_ = &gpu, world_ = &world; }
+    void init(Gpu& gpu, std::shared_ptr<map::World> world) { gpu_ = &gpu, world_ = std::move(world); }
+    void on(std::shared_ptr<map::World> world) { world_ = std::move(world); }         // the camera is on another chart now
     void shutdown();
     void prepare(double x, double y, double dist);          // what the camera looks at, map metres, and from how far
     // Inside a pass, with a pipeline for things. `eye` is the camera on the map.
@@ -23,7 +25,7 @@ private:
     struct Item { double x, y; float size; uint32_t first, count; uint64_t id = 0; bool field = false; };
     struct Built { double x = 0, y = 0, reach = 0; uint32_t changes = 0, plots = 0; std::vector<Item> items; std::vector<map::Thing> things; std::vector<ShapeVertex> vertices; };
     Gpu* gpu_ = nullptr;
-    map::World* world_ = nullptr;
+    std::shared_ptr<map::World> world_;
     std::future<Built> busy_;
     Built now_;                                             // its vectors of vertices and things are on the GPU only
     Buffer things_, vertices_;

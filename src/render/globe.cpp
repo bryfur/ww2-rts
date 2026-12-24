@@ -258,7 +258,7 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
     inks(month);
     const Bend b(cam);
     auto four = [](float* o, map::ball::Dir d, double w_) { o[0] = float(d.x), o[1] = float(d.y), o[2] = float(d.z), o[3] = float(w_); };
-    four(now_.c, b.c, b.x), four(now_.e, b.e, b.y), four(now_.n, b.n, b.flat);
+    four(now_.c, b.c, b.x - map::east(b.chart)), four(now_.e, b.e, b.y), four(now_.n, b.n, b.flat);
     for (int i = 0; i < 2; ++i) now_.turn[i] = float(b.turn[i]), now_.turn[2 + i] = float(b.lean[i]);
     for (int i = 0; i < 3; ++i) now_.eye[i] = float(b.eye[i]);
     now_.eye[3] = float(std::clamp(cam.dist * 0.02 / map::ball::kR, 1e-6, 0.05));

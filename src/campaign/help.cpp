@@ -8,7 +8,7 @@ using states::bit;
 const char* words(Help::Goods g) { static const char* const w[] = {"guns", "aircraft", "volunteers", "goods"}; return w[int(g)]; }
 
 // The way for what one sends the other: days, and how much of it comes through, thousandths. 0 days: there is none.
-Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to, bool ship) const {
+Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to) const {
     Lane l;
     const int a = seat(from), b = seat(to);
     if (const bool x = beyondOf(from) != nullptr, y = beyondOf(to) != nullptr; x || y) {          // over an ocean: as safe as the seas are for the one that lies on the chart
@@ -28,16 +28,31 @@ Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to, bool ship) const {
         return l;
     }
     if (a < 0 || b < 0) return l;
-    // Over land, if everybody between lets it pass who is no enemy of the sender: a walk over the squares.
-    if (!ship && ground->byLand(a, b)) {
+    // Over land, if everybody between lets it pass: nobody who is at war himself, none who fights one of the two or is on bad terms with him, unless he is their friend. A walk over the squares.
+    // Polish coal for France does not cross Germany on the morning of the first of September 1939, though nobody has declared war yet: it goes by Gdynia.
+    if (ground->byLand(a, b)) {
+        states::States s;                                       // as everybody can see it today: also in a war that was opened from a file a moment ago
+        std::vector<int8_t> bars(nations.size(), -1);           // [country]: worked out when the walk first comes to its border
+        auto shut = [&](uint8_t n) {
+            if (!n || n == from || n == to) return n && enemies(from, to);
+            int8_t& v = bars[n];
+            if (v >= 0) return v > 0;
+            v = enemies(from, n) || enemies(to, n);
+            if (v || friends(from, n) || friends(to, n)) return v > 0;
+            if (nations[n].foes) return (v = 1) > 0;
+            if (const int p = cabinets ? cabinets.power[n] : -1; p >= 0 && !nations[n].fallen) for (uint8_t of : {from, to}) if (const int q = cabinets.power[of]; q >= 0) {
+                if (!s.data) s = cabinets.states, s.show(view());
+                if (const auto bond = s.tie(p, q).bond; bond == states::Bond::Hostile || bond == states::Bond::War) v = 1;
+            }
+            return v > 0;
+        };
         std::vector<int16_t> far(ground->size(), -1);
         std::vector<int> now{a}, next;
         far[size_t(a)] = 0;
         for (int step = 1; !now.empty() && far[size_t(b)] < 0 && step < 280; ++step, now.swap(next)) {          // round half of Europe by rail, 2,200 km and more, nobody sends ore: that goes by ship
             next.clear();
             for (int c : now) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && ground->land[size_t(o)] && far[size_t(o)] < 0) {
-                const uint8_t n = owner[size_t(o)];
-                if (enemies(from, n) || enemies(to, n) || (n != from && n != to && !friends(from, n) && !friends(to, n) && nations[n].foes)) continue;           // whoever is at war himself lets nobody's guns through
+                if (shut(owner[size_t(o)])) continue;
                 far[size_t(o)] = int16_t(step), next.push_back(o);
             }
         }

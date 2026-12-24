@@ -1,6 +1,7 @@
-// "What we could do": what a player can begin by himself, without having been asked. Left the list with the days each takes, right the one he looks at: what it is, what
+// "Decisions": what a player can begin by himself, without having been asked. They stand on the page of the government (paths.cpp): the list with the days each takes, and the one he looks at: what it is, what
 // is known of its price and on which day it is done. Begun, it lies on the desk as a paper until that day and can be stopped there. No crime of a state is ever on this
 // page: campaign::could() does not give one out, and its test says so.
+#include "economy.hpp"
 #include "ui.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
@@ -21,65 +22,66 @@ void Ui::coulds(app::Game& g) {
     couldAt_ = std::clamp(couldAt_, -1, std::max(0, int(could_.size()) - 1));
 }
 
-// The slip under the tray of papers, and in its place when there is none.
-void Ui::couldSheet(Paint& p, app::Game& g) {
-    coulds(g);
-    const float s = p.s, l = std::max(1.0f, s), w = std::min(760 * s, p.v.w - 40 * s), h = std::min(430 * s, p.v.h - 60 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
-    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
-    const Laid laid = lay(p, 23);
-    p.sheet({x0, y0, x0 + w, y0 + h}, 23);
-    hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
-    const float x = x0 + 36 * s, e = x0 + w - 36 * s, mid = x + 236 * s, top = y0 + 88 * s, bottom = y0 + h - 66 * s;
-    governmentHead(p, g, x, y0 + 42 * s, false), p.sign(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
-    p.sign(x, y0 + 68 * s, "What you can set in motion yourself. You can stop it until the day it is done.", 13, kFaint);
-    p.t.box(x, y0 + 74 * s, e, y0 + 74 * s + l, alpha(kInk, 0.7f));
-    if (could_.empty()) p.sign(x, top + 24 * s, g.war->since() < 7 ? "The ministries open at six in the morning." : "There is nothing to decide today.", 14);
-    // The list.
+// Its column on the page of the government (paths.cpp): a line each, with the days it takes.
+void Ui::couldList(Paint& p, Rect r) {
+    const float s = p.s, wide = r.x1 - r.x0, top = r.y0;
+    hots_.push_back({{r.x0 - 6 * s, r.y0 - 48 * s, r.x1, top}, [this] { if (!couldOpen_ && !could_.empty()) couldOpen_ = true, pathsOpen_ = false, couldAt_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, {}, "government:decisions"});
     std::vector<std::vector<std::string>> titles;
     std::vector<float> high;
-    for (auto& k : could_) titles.push_back(p.lines(k.title, 13.5f, mid - x - 66 * s)), high.push_back((float(titles.back().size()) * 17 + 12) * s);
+    for (auto& k : could_) titles.push_back(p.lines(k.title, 13.5f, wide - 56 * s)), high.push_back((float(titles.back().size()) * 16 + 9) * s);
     int last = int(could_.size());
-    for (float f = 0; last > 0 && (f += high[size_t(last) - 1]) <= bottom - top + 1;) --last;
+    for (float f = 0; last > 0 && (f += high[size_t(last) - 1]) <= r.y1 - top + 1;) --last;
     couldTop_ = std::clamp(couldTop_, 0, last);
-    hots_.push_back({{x0, top, mid, bottom}, {}, [this](int d) { couldTop_ -= d; }, "could:list"});
+    hots_.push_back({{r.x0 - 8 * s, top, r.x1, r.y1}, {}, [this](int d) { couldTop_ -= d; }, "could:list"});
     float y = top;
-    for (size_t i = size_t(couldTop_); i < could_.size() && y + high[i] <= bottom + 1; y += high[i], ++i) {
-        const Rect r{x - 8 * s, y, mid - 14 * s, y + high[i] - 3 * s};
-        if (int(i) == couldAt_) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
-        for (size_t k = 0; k < titles[i].size(); ++k) p.sign(x, y + (15 + 17 * float(k)) * s, titles[i][k], 13.5f, int(i) == couldAt_ ? kBlue : kInk);
-        p.sign(r.x1 - 6 * s, y + 15 * s, could_[i].days == 1 ? "1 day" : say("%d days", could_[i].days), 12, kFaint, Right);
-        hots_.push_back({r, [this, i] { couldAt_ = int(i), couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, [this](int d) { couldTop_ -= d; }, say("could:%zu", i + 1)});
+    for (size_t i = size_t(couldTop_); i < could_.size() && y + high[i] <= r.y1 + 1; y += high[i], ++i) {
+        const Rect row{r.x0 - 8 * s, y, r.x1, y + high[i] - 2 * s};
+        const bool on = couldOpen_ && int(i) == couldAt_;
+        if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
+        for (size_t k = 0; k < titles[i].size(); ++k) p.sign(r.x0, y + (15 + 16 * float(k)) * s, titles[i][k], 13.5f, on ? kBlue : kInk);
+        p.sign(row.x1 - 5 * s, y + 15 * s, could_[i].days == 1 ? "1 day" : say("%d days", could_[i].days), 12, kFaint, Right);
+        hots_.push_back({row, [this, i] { couldAt_ = int(i), couldRead_ = 0, couldSaid_.clear(), couldOpen_ = true, pathsOpen_ = false, sound::play(sound::Cue::Paper); }, [this](int d) { couldTop_ -= d; }, say("could:%zu", i + 1)});
     }
-    // The one he looks at: first what it is, then what it costs and does.
+    if (couldTop_ < last) p.t.line(r.x1 - 12 * s, r.y1 - 6 * s, r.x1 - 8 * s, r.y1 - 2.5f * s, 1.6f * s, kFaint), p.t.line(r.x1 - 8 * s, r.y1 - 2.5f * s, r.x1 - 4 * s, r.y1 - 6 * s, 1.6f * s, kFaint);
+}
+// The one he looks at: what it is, in columns as in a newspaper; at the right what it brings and costs, and the button.
+void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
+    const float s = p.s, l = std::max(1.0f, s), wide = r.x1 - r.x0, third = (wide - 44 * s) / 3, x2 = r.x0 + third + 22 * s, x3 = x2 + third + 22 * s;
     if (couldAt_ < 0 || couldAt_ >= int(could_.size())) {          // he has just begun something: a second click must not begin the next in the list
-        float ty = top;
-        for (auto& t : p.lines(couldSaid_, 14, e - mid)) p.sign(mid, ty + 14 * s, t, 14, kBlue), ty += 18 * s;
-        if (!g.refused.empty()) p.sign(mid, ty + 14 * s, g.refused, 13, kRed);
-    } else {
-        const campaign::Could& k = could_[size_t(couldAt_)];
-        struct Row { std::string text; uint32_t colour; float high; };
-        std::vector<Row> rows;
-        auto add = [&](const std::string& text, uint32_t colour, float size) {
-            for (size_t i = 0; i < text.size();) { const size_t n = std::min(text.find('\n', i), text.size()); for (auto& t : p.lines(text.substr(i, n - i), size, e - mid)) rows.push_back({t, colour, 17.5f * s}); i = n + 1; }
-        };
-        add(k.price, kBlue, 13), rows.push_back({"", kInk, 8 * s}), add(k.text, kInk, 13);
-        int end = int(rows.size());
-        for (float f = 0; end > 0 && (f += rows[size_t(end) - 1].high) <= bottom - top + 1;) --end;
-        couldRead_ = std::clamp(couldRead_, 0, end);
-        hots_.push_back({{mid, top, x0 + w, bottom}, {}, [this](int d) { couldRead_ -= d * 2; }, "could:text"});
-        p.t.box(mid - 10 * s, top, mid - 10 * s + l, bottom, alpha(kInk, 0.25f));
-        float ty = top;
-        for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.sign(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
-        if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
-        ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
-            if (id.starts_with("send:") || id.starts_with("more:")) { abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5))); return; }
-            if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
-            did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
-        }, "could:begin");
-        if (!g.refused.empty()) p.sign(mid + 162 * s, y0 + h - 31 * s, g.refused, 13, kRed);
+        float y = r.y0;
+        for (auto& t : p.lines(!couldSaid_.empty() ? couldSaid_ : could_.empty() ? g.war->since() < 7 ? "The ministries open at six in the morning." : "There is nothing to decide today." : "", 15, wide)) p.sign(r.x0, y += 17 * s, t, 15, couldSaid_.empty() ? kInk : kBlue);
+        if (!g.refused.empty()) p.sign(r.x0, y + 20 * s, g.refused, 13, kRed);
+        return;
     }
-    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this, &g] { sound::play(sound::Cue::Slide), couldOpen_ = false, g.refused.clear(); }, kInk, "could:away");
+    const campaign::Could& k = could_[size_t(couldAt_)];
+    std::string price = k.price, on;                             // the day stands under the name
+    if (const std::string done = "It is done on "; price.starts_with(done)) if (const size_t n = price.find('.'); n != std::string::npos) on = ": done on " + price.substr(done.size(), n - done.size()), price = price.substr(std::min(price.size(), n + 2));
+    float y = r.y0 + 18 * s, size = 23;
+    while (size > 14 && p.headWidth(k.title, size) > 2 * third) size -= 0.5f;
+    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + ". It can be stopped until then.", 12.5f, kFaint), y += 6 * s;
+    std::vector<std::string> text;
+    for (size_t i = 0; i < k.text.size();) { const size_t n = std::min(k.text.find('\n', i), k.text.size()); for (auto& t : p.lines(k.text.substr(i, n - i), 13, third)) text.push_back(t); i = n + 1; }
+    const int fit = std::max(1, int((r.y1 - y) / (17 * s))), all = int(text.size());
+    couldRead_ = std::clamp(couldRead_, 0, std::max(0, all - 2 * fit));
+    hots_.push_back({{r.x0, r.y0, x3 - 14 * s, r.y1}, {}, [this](int d) { couldRead_ -= d * 2; }, "could:text"});
+    for (int i = 0; i < 2 * fit && couldRead_ + i < all; ++i) p.sign(i < fit ? r.x0 : x2, y + (13 + 17 * float(i % fit)) * s, text[size_t(couldRead_ + i)], 13);
+    const bool beside = all <= fit;                             // the text leaves the middle column free
+    const float px = beside ? x2 : x3, under = beside ? r.y1 : r.y1 - 58 * s;
+    if (beside && !(price.empty() && k.signs.empty())) p.t.box(x2 - 12 * s, r.y0, x2 - 12 * s + l, r.y1, alpha(kInk, 0.2f));
+    p.t.box(x3 - 12 * s, r.y0, x3 - 12 * s + l, r.y1, alpha(kInk, 0.2f));
+    float yc = r.y0 + 14 * s;
+    if (!price.empty() || !k.signs.empty()) p.head(px, yc, "What it brings and costs", 13.5f, kFaint), yc += 5 * s;
+    Signs small;
+    for (auto& q : k.signs) small.push_back({q.text, q.country, q.hint, q.good});
+    if (!small.empty()) yc += signs(p, small, px, yc + 4 * s, third, true, mx_, my_, &hint_) + 6 * s;
+    for (size_t i = 0; i < price.size();) { const size_t n = std::min(price.find('\n', i), price.size()); for (auto& t : p.lines(price.substr(i, n - i), 13, third)) if (yc < under - 4 * s) p.sign(px, yc += 17 * s, t, 13); i = n + 1; }
+    if (couldRead_ < all - 2 * fit) p.sign(x3 - 20 * s, r.y1 + 12 * s, "more below", 12, kFaint, Right);
+    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : "Begin", s * 0.86f, [this, &g, id = k.id, title = k.title, point = k.point] {
+        if (id.starts_with("send:") || id.starts_with("more:")) { abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5))); return; }
+        if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
+        did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
+    }, "could:begin");
+    if (!g.refused.empty()) p.sign(x3, r.y1 - 46 * s, g.refused, 13, kRed);
 }
 
 // He has pointed at a place of our front for an ally's army: the request goes out, and the page tells what became of it.

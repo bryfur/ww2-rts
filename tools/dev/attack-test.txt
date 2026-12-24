@@ -22,8 +22,6 @@ shot attack1
 mousemove @land:page
 try @pool:staffs
 wait 0.3
-mousemove @land:page
-wheel -9
 wait 0.5
 shot attack2
 click @land:attack:*

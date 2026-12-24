@@ -89,7 +89,7 @@ struct Row {                                                    // an act a powe
     std::string id, text;
     int power = -1;
     enum Do : uint8_t { Mark, Claim, Vouch, Join, Choose } what = Mark;     // a fact and no more; opens a question; gives its word; goes to war; weighs offers
-    std::vector<int> about;                                     // questions for Claim, a power for Vouch and Join
+    std::vector<int> about;                                     // questions for Claim, a power for Vouch, one or more for Join
     int size = 0;                                               // Vouch: points of the word
     int against = -1;                                           // and against whom it holds; -1: anybody
     Facts needs, like;
@@ -145,7 +145,7 @@ struct Data {
         std::vector<std::pair<Facts, std::string>> recalls;     // a sentence more while that holds: what was answered years ago is not forgotten
     };
     std::vector<Matter> matters;
-    struct Post { int least = 8, most = 16; } post[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace
+    struct Post { int least = 8, most = 16; } post[kPowers], fights[kPowers];     // days between two letters to each: in a war on the doorstep they come faster than in peace. fights: while it is at war itself
     // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
     struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
     struct Step {
@@ -663,6 +663,8 @@ private:
     int32_t atWar_[kPowers] = {}, pled_[kPowers] = {};          // the day its war began, -1; it does not ask again before this day
     struct Boost { int8_t power = 0; int16_t percent = 0; int32_t until = 0; };
     void matters();                                             // asks the next one, or takes silence for an answer
+    std::vector<int> joinsAgainst(const Row& a) const;          // a state joins a war (Row::Join): whom it has against it today
+    bool stillJoins(const Row& a) const;                        // and whether it does so at all, on the day for which it was prepared
     void effect(const Effect& e, int by);
     // paths.cpp
     void paths(), chooses(int p), strideOn(int p, int path), done(int step), lose(int path, int why, const std::string& text);

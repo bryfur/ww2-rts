@@ -59,9 +59,9 @@ quarter	topic	choice	needs	effects	text	note
 1939Q3	Who goes to Moscow	1	broken:DE,!pactberlin,!alliance,!moscow,!war:GB			
 1939Q3	Who goes to Moscow	2		offer alliance 12;alarm PL 6;alarm SU -4		
 1939Q3	Who goes to Moscow	3		offer alliance -15;alarm PL -3;alarm FR 3		
-1939Q4	How long a war	1	war:GB-DE			
-1939Q4	How long a war	2		pace GB 15 for 4;alarm FR -3;dial abroad.arms 300% for 4;dial abroad.arms 10% for 8 in 4		
-1939Q4	How long a war	3		pace GB 30 for 8;send FR 4;alarm FR -5;dial floor.guns 125% for 8;dial steel.guns 125% for 8;dial floor.planes 88% for 8		
+1939Q3	How long a war	1	war:GB-DE			
+1939Q3	How long a war	2		pace GB 15 for 4;alarm FR -3;dial abroad.arms 300% for 4;dial abroad.arms 10% for 8 in 4		
+1939Q3	How long a war	3		pace GB 30 for 8;send FR 4;alarm FR -5;dial floor.guns 125% for 8;dial steel.guns 125% for 8;dial floor.planes 88% for 8		
 1939Q4	An offer from Berlin	1	war:GB-DE,beaten:PL,!losing:FR			
 1939Q4	An offer from Berlin	2		alarm IT -3;alarm BE -2;alarm NL -2;alarm NO -2;alarm SE -2		
 1939Q4	An offer from Berlin	3		will -10;alarm FR 10;alarm DE -5		

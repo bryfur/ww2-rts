@@ -26,10 +26,17 @@ struct VPipeline { VkPipeline pipeline; VkPipelineLayout layout; int buffers; };
 VkBuffer of(const Buffer& b) { return static_cast<VBuffer*>(b.handle)->buffer; }
 VImage& of(const Image& i) { return *static_cast<VImage*>(i.handle); }
 
+[[noreturn]] void giveUp(const char* why) {
+    fprintf(stderr, "%s\n", why);
+#ifdef _WIN32                                           // started by a click there is nobody who reads the line above
+    if (SDL_WasInit(SDL_INIT_VIDEO)) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WW2", why, nullptr);
+#endif
+    std::exit(1);
+}
 void check(VkResult r, const char* what) {
     if (r >= 0) return;
-    fprintf(stderr, "Vulkan: %s failed (%d)\n", what, int(r));
-    std::exit(1);
+    char s[200];
+    snprintf(s, sizeof s, "Vulkan: %s failed (%d)", what, int(r)), giveUp(s);
 }
 VKAPI_ATTR VkBool32 VKAPI_CALL complain(VkDebugUtilsMessageSeverityFlagBitsEXT, VkDebugUtilsMessageTypeFlagsEXT, const VkDebugUtilsMessengerCallbackDataEXT* d, void*) {
     static int n = 0;
@@ -236,8 +243,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
     volkLoadInstance(i.instance);
     if (validate) vkCreateDebugUtilsMessengerEXT(i.instance, &dbg, nullptr, &i.messenger);
     if (window && !SDL_Vulkan_CreateSurface(window, i.instance, nullptr, &i.surface)) {
-        fprintf(stderr, "no surface: %s\n", SDL_GetError());
-        std::exit(1);
+        giveUp((std::string("no surface: ") + SDL_GetError()).c_str());
     }
 
     // Device: discrete before integrated before software, with a queue that can draw and present.
@@ -262,7 +268,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
             if ((fams[k].queueFlags & VK_QUEUE_GRAPHICS_BIT) && present && score > best) best = score, i.physical = d, i.family = k, props = p;
         }
     }
-    if (!i.physical) { fprintf(stderr, "no Vulkan 1.3 device\n"); std::exit(1); }
+    if (!i.physical) giveUp("no graphics card with Vulkan 1.3, or an old driver");
     name = props.deviceName, small = props.deviceType != VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU, mostLayers = props.limits.maxImageArrayLayers, mostBytes = props.limits.maxStorageBufferRange;
     i.tick = props.limits.timestampPeriod;
 

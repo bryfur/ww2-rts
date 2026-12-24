@@ -24,52 +24,61 @@ constexpr int kGoal = 6;                                        // squares about
 constexpr float kCatch = 40;                                    // strength of an army of four divisions: for that the point of an attack turns round
 constexpr int kStrikes = 30, kStays = 48;                       // hours before its own staff has it again, after the order is there. That takes the whole way from the top, for it goes over the heads of several armies
 constexpr int kNearest = 4, kFarthest = 10;                     // squares behind the army: a line nearer than that he is at tomorrow, one farther gives away what need not be given
+constexpr int kSees = 25, kPocket = 1500;                       // onwards(): squares about a group in which it looks for its next goal, five days for it; and 96,000 square km: more land than that is a country and no pocket
+constexpr int kNearPort = 3, kBehind = 4;                       // squares: a harbour as near as that to where it comes to the sea; those on foot as near as that behind it
+constexpr float kDaysCost = 4;                                  // strength shut in that a square of the way has to be worth
 constexpr float kStep = 0.12f;                                  // what a square of land given up counts against ground that holds
 }  // namespace
 
-// Land of one side that hangs on the rest of it by necks, with who stands in it. side: of side_. What belongs to whom everybody sees.
-std::vector<Campaign::Sack> Campaign::sacks(int side) const {
+// Land of one side that hangs on the rest of it by necks, with who stands in it. side: of side_. What belongs to whom everybody sees. borders: the squares beside one of another owner.
+std::vector<Campaign::Sack> Campaign::sacks(int side, const std::vector<int32_t>& borders) const {
     const Ground& g = *ground;
     std::vector<Sack> out;
     std::vector<uint8_t> kind(kNations);                        // 1 ours, 2 the enemy's
     for (int n : at_war_) kind[size_t(n)] = side_[size_t(n)] == side ? 1 : against_[side].has(n) ? 2 : 0;
-    std::vector<uint8_t> who(g.size()), near(g.size());
-    for (int c : g.landCells) who[size_t(c)] = kind[owner[size_t(c)]];
-    std::vector<int32_t> edge, necks;                           // ours beside his; ours between his
-    for (int c : g.landCells) if (who[size_t(c)] == 1) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && who[size_t(q)] == 2) { edge.push_back(c); break; }
-    for (int c : edge) for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? c : g.step(c, d); q >= 0 && who[size_t(q)] == 1 && !near[size_t(q)]) {
-        near[size_t(q)] = 1;
+    // The map has half a million squares, and this looks at some thousands: what it writes on them stays from one call to the next, and each wipes up behind itself.
+    struct Notes {
+        std::vector<uint8_t> near, done;
+        std::vector<int8_t> piece;                              // 0 not looked at, -1 free land, 1 a small piece
+        std::vector<int16_t> steps;
+        std::vector<int32_t> from, edge, necks, seen, all, way, todo;           // edge: ours beside his; necks: ours between his; seen, all: squares with something in near, in piece
+        void wipe() { for (int c : seen) near[size_t(c)] = 0; for (int c : all) piece[size_t(c)] = 0; for (int c : way) steps[size_t(c)] = 0, done[size_t(c)] = 0, from[size_t(c)] = -1; edge.clear(), necks.clear(), seen.clear(), all.clear(), way.clear(); }
+    };
+    static thread_local Notes notes;
+    if (notes.near.size() != g.size()) notes = {}, notes.near.assign(g.size(), 0), notes.done.assign(g.size(), 0), notes.piece.assign(g.size(), 0), notes.steps.assign(g.size(), 0), notes.from.assign(g.size(), -1);
+    struct Wipe { ~Wipe() { notes.wipe(); } } wipe;
+    auto& [near, done, piece, steps, from, edge, necks, seen, all, way, todo] = notes;
+    auto who = [&](int c) { return kind[owner[size_t(c)]]; };
+    for (int c : borders) if (who(c) == 1) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && who(q) == 2) { edge.push_back(c); break; }
+    for (int c : edge) for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? c : g.step(c, d); q >= 0 && who(q) == 1 && !near[size_t(q)]) {
+        near[size_t(q)] = 1, seen.push_back(q);
         for (int e = 0; e < 4; ++e) {
             int far[2] = {9, 9};
-            for (int s = 0; s < 2; ++s) for (int k = 1, p = q; k < kNeck; ++k) { p = g.step(p, e + 4 * s); if (p < 0) break; if (who[size_t(p)] == 2) { far[s] = k; break; } }
+            for (int s = 0; s < 2; ++s) for (int k = 1, p = q; k < kNeck; ++k) { p = g.step(p, e + 4 * s); if (p < 0) break; if (who(p) == 2) { far[s] = k; break; } }
             if (far[0] + far[1] <= kNeck) { near[size_t(q)] = 2, necks.push_back(q); break; }
         }
     }
     if (necks.empty()) return out;
     // The pieces beside the necks. A large one is the country.
-    std::vector<int8_t> piece(g.size());                        // 0 not looked at, -1 free land, 1 a small piece
-    std::vector<int32_t> todo, ends_;
-    for (int n : necks) for (int d = 0; d < 8; ++d) if (const int s = g.step(n, d); s >= 0 && who[size_t(s)] == 1 && near[size_t(s)] != 2 && !piece[size_t(s)]) {
+    for (int n : necks) for (int d = 0; d < 8; ++d) if (const int s = g.step(n, d); s >= 0 && who(s) == 1 && near[size_t(s)] != 2 && !piece[size_t(s)]) {
         todo.assign(1, s), piece[size_t(s)] = 1;
         bool free_ = false;
         for (size_t k = 0; k < todo.size() && !free_; ++k) {
             free_ = todo.size() > size_t(kFree);
-            for (int e = 0; e < 8 && !free_; ++e) if (const int q = g.step(todo[k], e); q >= 0 && who[size_t(q)] == 1 && near[size_t(q)] != 2) { if (piece[size_t(q)] == -1) free_ = true; else if (!piece[size_t(q)]) piece[size_t(q)] = 1, todo.push_back(q); }
+            for (int e = 0; e < 8 && !free_; ++e) if (const int q = g.step(todo[k], e); q >= 0 && who(q) == 1 && near[size_t(q)] != 2) { if (piece[size_t(q)] == -1) free_ = true; else if (!piece[size_t(q)]) piece[size_t(q)] = 1, todo.push_back(q); }
         }
         if (free_) for (int c : todo) piece[size_t(c)] = -1;
+        all.insert(all.end(), todo.begin(), todo.end());
     }
     // From free land inwards, over necks and small pieces: how many steps, and by which square. What is not reached is shut in already, or an island.
-    std::vector<int16_t> steps(g.size());
-    std::vector<int32_t> from(g.size(), -1), way;
-    for (int n : necks) for (int d = 0; d < 8 && !steps[size_t(n)]; ++d) if (const int q = g.step(n, d); q >= 0 && who[size_t(q)] == 1 && near[size_t(q)] != 2 && piece[size_t(q)] == -1) steps[size_t(n)] = 1, from[size_t(n)] = q, way.push_back(n);
-    for (size_t i = 0; i < way.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(way[i], d); q >= 0 && who[size_t(q)] == 1 && !steps[size_t(q)] && (near[size_t(q)] == 2 || piece[size_t(q)] == 1)) steps[size_t(q)] = int16_t(steps[size_t(way[i])] + 1), from[size_t(q)] = way[i], way.push_back(q);
+    for (int n : necks) for (int d = 0; d < 8 && !steps[size_t(n)]; ++d) if (const int q = g.step(n, d); q >= 0 && who(q) == 1 && near[size_t(q)] != 2 && piece[size_t(q)] == -1) steps[size_t(n)] = 1, from[size_t(n)] = q, way.push_back(n);
+    for (size_t i = 0; i < way.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(way[i], d); q >= 0 && who(q) == 1 && !steps[size_t(q)] && (near[size_t(q)] == 2 || piece[size_t(q)] == 1)) steps[size_t(q)] = int16_t(steps[size_t(way[i])] + 1), from[size_t(q)] = way[i], way.push_back(q);
     // Inside is a small piece, and a long neck from its third square on: a column on a road is nothing but neck.
     auto inside = [&](int c) { return steps[size_t(c)] && (piece[size_t(c)] == 1 || steps[size_t(c)] >= kLong); };
-    std::vector<uint8_t> done(g.size());
     for (int c : way) if (inside(c) && !done[size_t(c)]) {
         Sack k;
         k.cells.assign(1, c), done[size_t(c)] = 1;
-        for (size_t i = 0; i < k.cells.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(k.cells[i], d); q >= 0 && who[size_t(q)] == 1 && !done[size_t(q)] && inside(q)) done[size_t(q)] = 1, k.cells.push_back(q);
+        for (size_t i = 0; i < k.cells.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(k.cells[i], d); q >= 0 && who(q) == 1 && !done[size_t(q)] && inside(q)) done[size_t(q)] = 1, k.cells.push_back(q);
         int tip = -1;
         for (int q : k.cells) for (int i : at(q)) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && side_[u.nation] == side) {
             k.units.push_back(i), k.inside += power(u, false);
@@ -99,7 +108,10 @@ void Campaign::respond() {
     if (hour % 6 != 4 || side_.empty()) return;
     const Ground& g = *ground;
     std::vector<std::vector<Sack>> all(kSides);
-    for (int s = 0; s < kSides; ++s) if (against_[s]) all[size_t(s)] = sacks(s);
+    std::vector<int32_t> borders;
+    for (int c : g.landCells) if (const uint8_t o = owner[size_t(c)]; war(o)) for (int d = 0; d < 4; ++d) if (const int q = g.step(c, d); q >= 0 && owner[size_t(q)] != o && war(owner[size_t(q)])) borders.push_back(c), borders.push_back(q);       // each pair once
+    std::sort(borders.begin(), borders.end()), borders.erase(std::unique(borders.begin(), borders.end()), borders.end());
+    for (int s = 0; s < kSides; ++s) if (against_[s]) all[size_t(s)] = sacks(s, borders);
     // Whose army asks before it changes its plan, or goes by one that has been approved, does that and nothing beside it.
     std::vector<uint8_t> bound_(hqs.size());
     for (size_t h = 0; h < hqs.size(); ++h) if (const int a = ends(int(h)); a >= 0) bound_[h] = hqs[size_t(a)].asks || hqs[size_t(a)].chosen.plan != Hq::None;
@@ -184,6 +196,89 @@ void Campaign::respond() {
         const int a = ends(units[size_t(free_[0])].hq);
         say(Event::Strikes, me, to, prize >= 4 * kWorthIt ? 1 : 0, (a >= 0 ? hqs[size_t(a)].name : nations[me].name) + " strikes at the flank of the enemy " + (place(to).find(' ') == std::string::npos ? "at " : "") + place(to) + ", to cut off those who have gone on", true).hq = a;
     }
+}
+
+// Whether that place lies ahead of a group, or back by no more than a third of the way it has come: along the line of the places its plan had.
+bool Campaign::ahead(const Hq& c, int at_, int to) const {
+    if (c.legs.size() < 2) return true;
+    const Ground& g = *ground;
+    const int first = c.legs.front().cell, last = c.legs.back().cell;
+    const double ax = g.x(last) - g.x(first), ay = g.y(last) - g.y(first), l = std::max(1.0, std::hypot(ax, ay));
+    auto along = [&](int q) { return ((g.x(q) - g.x(first)) * ax + (g.y(q) - g.y(first)) * ay) / l; };
+    const double come = along(at_);
+    return along(to) >= come - std::max(3.0, come / 3);
+}
+
+// Where a group on wheels goes when the places of its plan are used up, by what its position is worth now. c: its staff; at: where it is; has: its strength; theirs: what its army is about.
+//  - An enemy army is shut in near it: the nearest harbour by which that lives.
+//  - It could shut one in by going on to a coast, a border or its own people: the shortest way there that shuts in the most.
+//  - Else it stands, until those on foot are there, and then goes with its army; but never back for more than a third of the way it has come.
+// -1: it stands. Without this three corps turned round half way to the sea, when somebody else had touched the last place of their plan, and went back to the first place of their army's.
+int Campaign::onwards(const Hq& c, int at_, float has, int theirs) const {
+    const Ground& g = *ground;
+    const uint8_t me = c.nation;
+    if (c.legs.empty() || seen_[me].empty()) return theirs;
+    auto forward = [&](int q) { return ahead(c, at_, q); };
+    auto his = [&](int q) { return g.land[size_t(q)] && enemies(me, owner[size_t(q)]); };
+    static thread_local std::vector<uint8_t> in;                // 1 a wall, 2 looked at
+    if (in.size() != g.size()) in.assign(g.size(), 0);
+    std::vector<int32_t> marked;
+    auto mark_ = [&](int q, uint8_t v) { if (!in[size_t(q)]) marked.push_back(q); in[size_t(q)] = v; };
+    // The strongest of his armies that would be shut in as the land and the wall are, and its land: what is known, on land that hangs together and is no country.
+    auto shut = [&](std::vector<int32_t>& land) {
+        float most = 0;
+        std::vector<int32_t> todo;
+        for (auto& s : seen_[me]) if (g.apart(s.first, at_) <= kSees && his(s.first) && !in[size_t(s.first)]) {
+            todo.assign(1, s.first), mark_(s.first, 2);
+            bool open = false;
+            for (size_t k = 0; k < todo.size(); ++k) {
+                if (open |= todo.size() > size_t(kPocket)) break;
+                for (int d = 0; d < 8; ++d) if (const int q = g.step(todo[k], d); q >= 0 && !in[size_t(q)] && his(q)) mark_(q, 2), todo.push_back(q);
+            }
+            if (open) continue;                                 // what is left of it is looked at from its other squares, and is as large
+            float in_ = 0;
+            for (int q : todo) in_ += float(fear_[me][size_t(q)]) / 10;
+            if (in_ > most) most = in_, land = todo;
+        }
+        return most;
+    };
+    auto wipe = [&] { for (int q : marked) in[size_t(q)] = 0; marked.clear(); };
+    int to = -1;
+    std::vector<int32_t> land;
+    if (const float s = shut(land); s >= kCatch) {
+        int near = kSees + 1;
+        for (int q : land) if (const int far = g.apart(q, at_) - (q == c.objective ? kNearPort : 0); far < near && sizeOf(q) > 0 && forward(q) && !beyond(me, q)) near = far, to = q;
+    }
+    wipe();
+    float most = 0;
+    if (to < 0) for (int ray = 0; ray < 16; ++ray) {            // eight ways, and those between them
+        int q = at_, end = -1, far = 0;
+        float against = 0;
+        bool closes = false;
+        for (int k = 0; k < kSees && !closes; ++k) {
+            const int next = g.step(q, (ray / 2 + (ray % 2 && k % 2)) % 8);
+            if (next < 0 || !g.land[size_t(next)] || (end >= 0 && !his(next))) { closes = end >= 0; break; }
+            q = next, ++far;
+            if (his(q)) end = q, against = std::max(against, expected(me, q, 1));
+            mark_(q, 1);
+            for (int d = 0; d < 8; d += 2) if (const int b = g.step(q, d); b >= 0) mark_(b, 1);
+        }
+        if (closes && forward(end) && !beyond(me, end) && g.byLand(at_, end)) {
+            const float s = shut(land), p = has / (has + 1.5f * against + 3), v = std::min(s, 3 * kCatch) * p - kDaysCost * float(far) / 4 + (c.objective >= 0 && g.apart(c.objective, end) <= kNearPort ? kCatch / 2 : 0.0f);         // it does not turn at every crossroads
+            if (s >= kCatch && v > most) most = v, to = end;
+        }
+        wipe();
+    }
+    if (to >= 0) {
+        int near = kNearPort + 1;                               // a town with a harbour is worth more than the dunes beside it
+        const int end = to;
+        for (auto& t : g.cities) if (const int far = g.apart(t.cell, end); far < near && his(t.cell) && sizeOf(t.cell) > 0) near = far, to = t.cell;
+        return to;
+    }
+    if (theirs < 0 || !forward(theirs)) return -1;
+    float foot = 0;
+    for (const Unit& u : units) if (friends(me, u.nation) && u.inField() && u.state == State::Ready && !types[size_t(u.type)].motorised && !types[size_t(u.type)].local && g.apart(u.cell, at_) <= kBehind) foot += power(u, true);
+    return foot * 2 >= has ? theirs : -1;
 }
 
 // The next line behind an army that will not hold where it is: across the way he comes, as wide as the army stands, where ground, rivers and works help most and least is given up for it. cell -1: none.

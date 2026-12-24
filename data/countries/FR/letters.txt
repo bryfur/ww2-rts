@@ -451,7 +451,7 @@ need purge, chamber, !pactberlin, !alliance, !beaten:SU
 weight 70
 text On 12 June the Soviet newspapers reported that Marshal Tukhachevsky and seven other commanders have been shot as traitors. The trial had lasted a day, behind closed doors. The attaché knew four of them, and believes none of it.
 text It has not ended there. Every week somebody does not come to the telephone, and his neighbour does not know the name. If we are to talk with this army about a war, he writes, he asks with whom.
-recall said:fr_marshal-1 = The Marshal's list is still with our gunmakers. Moscow has paid, and has not said who will sign for the crates.
+recall said:fr_marshal-1 = The Marshal's list is still with our gunmakers.
 recall said:fr_marshal-3 = General Gamelin had talked with the Marshal for an hour. He has had the note of it brought to him, and has locked it away.
 source WP_TUKHA: tried on 11 June 1937, shot that night, cleared by a Soviet court in 1957. That the attaché knew four of them is ours
 answer Have no more to do with it
@@ -460,11 +460,11 @@ gives offer alliance -8;alarm SU 7;alarm PL -4;alarm GB -2
 told France lets its pact with Moscow go cold
 answer The treaty stands, and nobody asks what for
 stands
-costs It has never been so easy to have no plan.
+costs There is a pact, and there is no plan. London finds that quite sufficient.
 gives alarm SU 1
 told France keeps its pact with Moscow, and does nothing with it
 answer Talk to whoever answers
-costs It is a different officer every time. Each of them listens as if somebody stood behind him.
+costs It is a different officer every time. None of them speaks of the one before him.
 gives offer alliance 5;alarm SU -4;alarm GB 2;alarm PL 3
 told French officers go on talking with Moscow
 
@@ -1119,7 +1119,7 @@ text It had been rehearsed, the Ambassador writes. That somebody rehearses it is
 source WP_CIANO38: the scene of 30 November 1938 and Monsieur Daladier's journey to Corsica and Tunisia in January. That it was rehearsed is what was said at the time (memory)
 answer The Prime Minister goes there, on a cruiser
 stands
-costs Ajaccio and Bastia carry him on their shoulders. In Tunis those cheer who came to be seen cheering.
+costs Ajaccio and Bastia carry him on their shoulders. In Tunis the streets are lined with whoever has been told to come.
 gives will 4;alarm IT 3;goods fueloil -2
 told The French Prime Minister travels to Corsica and Tunis
 answer Two divisions to the Alps
@@ -1409,3 +1409,450 @@ stands
 costs The priest manages thirty hectares.
 gives will -2
 told The reservists stay at the frontier over the harvest
+
+# ==== At war
+# From here on only while France is at war, and by the state of things: an attack in the west, a front that breaks, a second winter. Where France holds out, or goes on from Africa, they come all the same.
+# The matters are those of the war cabinets of the time, by the sources named; where the war of the game goes another way than history's, letter and answers are ours.
+# On no paper here: the refugees from Germany, Austria and Spain who were locked up as enemies or put into labour companies, the camps, the men shipped from Indochina to the powder works, how men were called up in Africa, the Communists and the military courts, the people on the roads of 1940 and the aircraft that shot at them, the African prisoners whom German soldiers murdered, Vichy. They are told in record.tsv, and nobody can order, stop, sell or buy them.
+every war:FR
+post 38-62
+
+letter frw_beet
+from FR
+writer The Senate, Committee on Agriculture
+title Who lifts the beet?
+place 3.62 49.56 Laon
+sign bread
+need season:9-12, !losing:FR
+weight 72
+again 11
+text The army has the farmer, his son, his carter and four of his six horses. In the Aisne the beet is still in the ground, and the wheat for next year ought to be in it. The Senators ask for leave for whoever has a farm, from the divisions at the front too.
+text The Ministry has thought of something already. It would send home the heads of large estates, from seventy-five hectares upwards. The Senators remark that people also eat what grows on small ones.
+source SENAT_AGRI: the sittings of September 1939 and the seventy-five hectares. The horses are ours
+answer Two months at home for every man past forty who has a farm
+costs The average age in the trenches falls by four years, and nobody there can mend a cart any more.
+gives goods grain 700 in 240d;goods grain 150 in 60d;drill -9;will 2
+told France sends its older farmers home for the sowing
+answer Leave in turn, ten days each
+stands
+costs It takes until Christmas, and the last beet has to be chopped out of the frost.
+gives goods grain 200 in 240d;drill -3
+told French soldiers go home in turn to bring in the beet
+answer Nobody leaves the front
+costs A schoolmistress in Vervins learns to plough. She is quite good at it by the time the ground freezes.
+gives drill 5;goods grain -300 in 240d;will -3
+told French farms go into the winter without their men
+
+letter frw_dautry
+from FR
+writer Raoul Dautry, Minister of Armament
+title Who stands at the lathe?
+place 2.40 47.08 Bourges
+sign factory
+need !losing:FR
+weight 66
+text The army has the men and the works have the orders. Monsieur Dautry, who used to run a railway, would like a hundred thousand women at the machines by spring. The foremen at Bourges say that a shell needs a man. He has had one turned by a typist, and has sent it to them without a word.
+text They would need three things that nobody has ever had to put into a tank works, he writes: somewhere for the children, a stool, and a door that can be locked.
+source WP_DAUTRY: Minister from 20 September 1939 on; memory: women in the arms works in the winter of 1939. The typist is ours
+answer The same wage for the same shell
+costs There is a crèche beside the proving ground. In Bourges a postman finds out what his wife earns, and tells his whole round.
+gives dial comb 170% for 5;dial floor.ammo 108% for 5;gold -9;will 2
+told French arms works pay women as much as men
+answer As many as each works asks for
+stands
+costs Some ask. Others would rather wait for the men.
+gives dial comb 115% for 4
+told French arms works take on women, a few at a time
+answer Get the men back from the army
+costs The divisions give them up one by one, and the best ones last.
+gives dial comb 145% for 5;drill -9;dial callup.army 85% for 3
+told The French army gives skilled men back to the works
+
+letter frw_dordogne
+from FR
+writer The Prefect of the Dordogne
+title Strasbourg on the Isle
+place 0.72 45.18 Périgueux
+sign crowd
+need war:FR-DE, !losing:FR, !war:BE-DE
+weight 68
+text In two weeks the Dordogne has had ninety-eight thousand guests, sixty thousand of them from Strasbourg. They had been allowed thirty kilos each. They speak differently, and pray in school. They have asked where the lavatory is, and were shown the field.
+text Now nothing is happening at the Rhine, and the older ones would like to go home. They say that they had left a cow, or a piano. The Prefect asks how long they are going to be here. It makes a difference whether one buys them beds.
+recall said:fr_strasbourg-1 = Of all this, he writes, a list had once been made. It has been a great help. It did not say what they eat.
+source WP_EVAC39: 97,895 people from the Lower Rhine in the Dordogne, about 60,000 of them from Strasbourg; memory: prayers in the schools of Alsace. The piano is ours
+answer Beds, stoves, and a school of their own
+costs By spring there is an Alsatian bakery in Périgueux with a queue before it. The mayor is the last to say so.
+gives gold -14;will 4;dial steel.civil 106% for 3
+told The people of Strasbourg get beds and schools in the Dordogne
+answer Work. The powder and aircraft works need hands
+costs Those from the brewery build wings. They ask why the holes are not drilled before the ribs are fitted, and there is no answer to that.
+gives dial comb 125% for 4;dial floor.planes 106% for 4;will 1;gold -4
+told People from Alsace work in the aircraft works of the south-west
+answer Ten francs a day, and patience
+stands
+costs They have it. The landlords had thought of twelve.
+gives gold -5;will -1
+told The French State pays the people of Strasbourg ten francs a day
+answer Whoever wishes may go home
+costs The cows are in good health. Behind the guns on the Rhine washing hangs on the lines again.
+gives will 2;drill -4;alarm DE -1;staff 103
+told People go home to Strasbourg, under the guns
+
+letter frw_oranges
+from IT
+writer The Italian Ambassador
+title What is in the hold
+place 5.34 43.33 Marseille
+sign anchor
+need war:FR-DE, !war:IT, !beaten:IT
+weight 63
+text Off Marseille neutral ships lie at anchor while our officers look for goods on their way to Germany. Eleven of them are Italian. The Ambassador says that it takes nine days to look into one hold, that there are oranges in four of them, and that he can smell them in Paris.
+text Under the oranges of the fifth there was copper, our officers write. He says that he would like to know whose copper.
+source WP_BLOCKADE: the search of neutral ships from September 1939 on; memory: Marseille and the Italian protests. The oranges are ours
+answer Give his ships a pass at Genoa, and look no further
+costs The passes are handsome, and there are soon more of them than ships. What goes over the Brenner does not smell of oranges.
+gives alarm IT -9;favour IT 4 let its ships pass;alarm GB 4;pace DE 3 for 4
+told France lets Italian ships pass without a search
+answer Search them faster, and say that we are sorry
+stands
+costs It is said in very good Italian. Four days, from now on.
+gives alarm IT 2;gold -1
+told France goes on searching Italian ships
+answer Keep the copper, and buy the oranges
+costs For a week there are oranges in every canteen of the Third Army. Rome sends a note without a greeting.
+gives goods copper 3 in 20d;goods rubber 1 in 20d;gold -6;alarm IT 8;will 1
+told France keeps what it finds in the holds of neutral ships
+
+letter frw_billotte
+from FR
+writer General Billotte, First Army Group
+title What he has read about Poland
+place 3.23 50.17 Cambrai
+sign tents
+need war:FR-DE, beaten:PL, !losing:FR, !war:BE-DE
+weight 73
+text General Billotte commands our best armies, up to the sea. He has written a report for which nobody had asked: how Poland was beaten in a few weeks, and what we should do before it is our turn. The Germans had some two thousand tanks, he writes, and kept them together. We have more, and have shared them out.
+text He asks for divisions like theirs by spring, and for mines and guns against them. The Commander-in-Chief has found the report extremely interesting.
+recall said:fr_colonel-1 = There is one such division already, at Mourmelon. He writes that it must be lonely.
+source WP_BILLOTTE: his report of December 1939 on tanks. The Commander-in-Chief's word is ours
+answer Take the tanks together
+costs Eleven generals of infantry write that they are being disarmed. Up to a point they are right.
+gives raise 4.36 49.13 Mourmelon = Armoured Division of the Reserve = French armoured division in 150d;staff 93;drill -7;dial floor.guns 84% for 3
+told France gathers its tanks into divisions
+answer Mines and guns behind every river
+costs The Meuse gets them first. He had asked for something that moves, he writes, but he will take it.
+gives dig 480 4.94 49.70 32 Sedan in 100d;dial floor.guns 112% for 4;dial floor.tanks 88% for 4
+told France digs guns against tanks in behind the Meuse
+answer Read it out at the next conference
+stands
+costs It is read out, after lunch.
+gives staff 99
+told A French general writes about tanks
+
+letter frw_cutlets
+from FR
+writer The Ministry of Supply
+title A hundred grams, without the bone
+place 2.35 48.86 Paris
+sign bread
+need !losing:FR, season:1-4|season:10-12
+weight 57
+again 12
+text Butchers are to be shut for three days a week, and in a restaurant there is to be one dish of meat, a hundred grams, without the bone. No inspector has been appointed who would look under the sauce.
+text The Ministry asks whether it should print cards. The paper has been bought. But a card tells people how long a war is going to be, it writes, and they read it more carefully than the newspapers.
+source HAL_LETEUX: the decree of 29 February 1940, and that nobody controlled it
+answer Cards for everybody, now
+costs Nobody gets more than his neighbour, unless he has a cousin in the country. Paris discovers a great many cousins.
+gives goods grain 600 in 90d;gold 14;will -3
+told France prints ration cards
+answer Three days, and no inspector
+stands
+costs On the evening before the first of them the cutlets are twice as large.
+gives gold 3
+told French butchers shut for three days a week
+answer Leave the table alone
+costs Ships with frozen beef from the Plate take the place of ships with something else.
+gives will 3;gold -18;goods copper -3 in 60d;goods grain -250 in 60d
+told France eats as it did in peace
+
+letter frw_swissdoctors
+from CH
+writer The Red Cross in Geneva
+title Men who will not fight again
+place 6.14 46.21 Geneva
+sign train
+need war:FR-DE, war:BE-DE|losing:FR|lost:FR-10|since:nopeacealone-4|since:guarantee-15
+weight 74
+text On both sides there are prisoners who have lost a leg, or their sight. By the Convention of 1929 they go home, and a commission of three doctors, two of them neutral, says who. Geneva offers a hospital train through Switzerland, once a month, both ways.
+text The surgeons who were taken prisoner with them could travel on it too. Our staff points out that they would be at work again within a week, on both sides.
+source WP_POWCONV: the Convention of 1929 on the wounded and the mixed commissions. The train is ours
+answer The wounded and the surgeons, as many as there are
+costs The train comes in at Lyon at five in the morning. Berlin has its surgeons back as well, and needs them as we do.
+gives will 4;pace DE 2 for 3;drill 3;alarm CH -4;alarm DE -2
+told France and Germany send the badly wounded home through Switzerland
+answer The wounded. The surgeons one for one
+stands
+costs The counting takes four months. The first train carries two hundred and ten men.
+gives will 1;alarm CH -1
+told France and Germany begin to exchange their badly wounded
+answer First a list of everybody who is alive
+costs Sixty clerks in Geneva write cards day and night, and in every town a woman runs down a street with one. From ours Berlin can read which divisions stood where.
+gives will 5;staff 105;gold -2
+told France and Germany exchange the names of their prisoners
+
+letter frw_communique
+from FR
+writer The Commissariat for Information
+title Positions prepared in advance
+place 2.33 48.87 Paris
+sign crowd
+need war:BE-DE|losing:FR|lost:FR-12
+weight 79
+days 6
+text The communiqué says that our troops have withdrawn to positions prepared in advance. It has said so on four evenings, about four different rivers. The shops have sold out of maps.
+text Where the censor has been the newspapers have white spaces, and people hold them against the light. The Commissariat asks what may be printed.
+recall said:fr_giraudoux-1 = They were once told what France is for, it adds. They would like to be told the rest as well.
+source WP_CGI; memory: the communiqués of May 1940 and the white spaces of the censor. The four evenings are ours
+answer The truth, every evening at eight
+costs The cafés are quiet for a week. After that people believe it, too, when something has gone well. Everybody listens, in Berlin as well.
+gives will -4;will 9 in 40d;staff 102;alarm GB -2
+told The French are told every evening how the front stands
+answer Prepared in advance
+stands
+costs A fifth river follows.
+gives will -2
+told The French communiqué speaks of prepared positions
+answer Only what has gone well
+costs Something always has, somewhere. In the third week people laugh at the wrong moment.
+gives will 4;will -9 in 30d
+told French newspapers print good news
+
+letter frw_gold
+from FR
+writer The Governor of the Bank of France
+title Which way does it sail?
+place -4.49 48.38 Brest
+sign gold
+need war:BE-DE|losing:FR|lost:FR-12
+weight 76
+days 7
+text In the cellar under the Bank lay some two and a half thousand tonnes of gold. Most of it has been on the road for months, in small wooden boxes, on lorries that say nothing about it. Now it is by the sea. A fast cruiser takes two hundred and fifty tonnes, and is ready to sail in the evening.
+text The Governor asks where to. He would like a receipt.
+recall said:fr_home_gold-2 = He was sorry to leave the cellar with the drawbridge, he says.
+source WP_ORBDF; PRESSE_OR: 2,500 tonnes, the Émile Bertin and Halifax, Casablanca and Dakar
+answer Halifax. America sells for cash
+costs A box goes in at one end, and half an aircraft comes out at the other, in a crate, five months later.
+gives dial route.curtiss 170% for 5;dial route.martin 150% for 5;alarm US -5;will -3
+told France sends its gold across the Atlantic
+answer Casablanca and Dakar
+stands
+costs It lies in a fort, far inland. Whoever would go on from there knows with what he can pay.
+gives will 1;alarm IT 1
+told France sends its gold to Africa
+answer It stays. People look where it goes
+costs In the harbour somebody has counted the boxes when they were taken off the ship again. By the evening all Brest knows.
+gives will 5;alarm GB 3;alarm US 3
+told The gold of the Bank of France stays in the country
+
+letter frw_quimper
+from FR
+writer The Prefect of Finistère
+title Rooms for a government
+place -4.10 47.99 Quimper
+sign bunker
+need war:FR-DE, losing:FR
+weight 84
+days 5
+text If the front does not hold, the government could go to the end of Brittany, where there is sea on three sides and England is near. The Prefect reports what there is at Quimper: two good hotels, a prefecture, and one lift, which is being repaired.
+text The generals have drawn a line across the neck of the peninsula. It is a hundred and eighty kilometres long, and there is nothing on it yet. They would need some months, and twenty divisions. He asks for how many ministries he should lay the table.
+source WP_REDUIT: the redoubt of Brittany, 29 May to 15 June 1940, 180 kilometres and some twenty divisions. The lift is ours
+answer Dig, and come
+costs Farmers lend their spades and ask when they will get them back. The Minister of Finance shares a room with the Minister of Justice.
+gives dig 380 -1.75 48.10 60 Rennes in 35d;will 3;alarm GB -7;staff 114;goods diesel -10
+told The French government goes to Brittany, and has a line dug
+answer Bordeaux, as in 1914
+stands
+costs The restaurants are excellent, and the corridors full. In 1914 it was for three months.
+gives will -4;staff 104
+told The French government goes to Bordeaux
+answer Algiers. The fleet comes with us
+costs The ministries go on board with eleven typewriters. On the quay people stand and watch, and nobody waves.
+gives will 6;alarm GB -9;alarm US -5;alarm IT 4;staff 122;gold -20
+told The French government crosses to Algiers, and goes on fighting
+
+letter frw_nogues
+from FR
+writer General Noguès, Rabat
+title What there is in Africa
+place -7.62 33.60 Casablanca
+sign anchor
+need war:FR-DE, losing:FR, said:frw_quimper|lost:FR-45
+weight 77
+text The troops in Africa beg to be allowed to go on, telegraphs General Noguès. He has counted what they would do it with. There is a fleet that nobody has beaten. There are some hundreds of aircraft that have flown over in the last weeks, with their mechanics in the bomb bay. There is no works that makes a single shell.
+text Italy stands in Libya, and Spain on the other side of the Straits. He would hold, he writes, if somebody told him with what, and from when on.
+recall said:frw_gold-2 = He knows a fort, he adds, in which there would be something to pay with.
+source WP_NOGUES: his telegrams of June 1940, and that he could not have the fleet; memory: the aircraft that flew to Africa
+answer Buy a works in America, down to the last lathe
+costs It is unloaded at Casablanca in nine hundred crates. The four hundred and eleventh had the instructions in it.
+gives gold -70;landmark factory -7.62 33.60 Casablanca in 240d;dial floor.ammo 118% for 6 in 2;alarm US -6;will 3
+told France builds a works for shells in Morocco
+answer Shells and petrol from America, by the ship-load
+costs The price is that of somebody who has no choice. The first tanker comes in on a Sunday.
+gives gold -55;goods petrol 140 in 60d;goods avgas 60 in 60d;alarm US -5;alarm GB -3;will 3
+told France buys shells and petrol for Africa in America
+answer Hold with what there is, and spare the fleet
+stands
+costs That is what he does. The Admiral writes that his ships have never been in better condition.
+gives will -1;drill 3
+told France holds Africa with what is there
+
+letter frw_brigades
+from GB
+writer The Chief of the Imperial General Staff
+title Forty kilometres
+place 3.06 50.63 Lille
+sign tents
+need war:GB-DE, war:GB-IT|since:nopeacealone-3|since:guarantee-13, !losing:FR, !beaten:GB
+weight 70
+text London would like three of its divisions back. It needs them in Egypt, where it has fifty thousand men and an enemy with many times that. They hold forty kilometres of the front here, between Lille and the sea, and have just finished their drains.
+text The General asks politely whether we could take these over. He adds that the canal that they would be guarding belongs to a company with its seat in Paris.
+source memory: the divisions in France and those in Egypt in 1940; the Suez Canal Company. In history there was no such front any more by then; the request is ours
+answer Take them over
+costs Our men admire the drains. The army group has one division fewer that is not doing anything, which is what a reserve is.
+gives alarm GB -10;favour GB 8 took over its piece of the front;drill -8;alarm IT 5;firm GB 3
+told French divisions take over the British front at Lille
+answer One division, and its anti-aircraft guns stay
+stands
+costs It is an agreement in which each side has got a third of what it wanted.
+gives alarm GB -2;staff 101
+told One British division leaves France for Egypt
+answer The war is here
+costs He thanks us for our frankness. In Cairo they put up tents, so that it looks like more.
+gives alarm GB 7;drill 4;alarm IT -2
+told France wants to keep the British divisions
+
+letter frw_secondwinter
+from FR
+writer The Prefects, in one report
+title How much longer?
+place 4.84 45.76 Lyon
+sign crowd
+need since:nopeacealone-7|since:guarantee-19, !losing:FR, season:11-12|season:1-3
+weight 71
+text It is the second winter. The Prefects report that nobody asks any more whether we shall win. People ask when. In Lyon two schools share one stove, on alternate days. Letters from the front are about the farm.
+text There are men of forty in the line who have four children, and boys of twenty at home who would like to go. The Prefect of the Rhône writes that he has been asked to explain this, in a bakery, and could not.
+source The second winter of a front that held is ours. Memory: the letters and reports of the winter of 1939
+answer Fathers of four go home, and the class of twenty comes
+costs The boys sing on the train. The companies have to begin again with left and right.
+gives will 4;drill -10;dial callup.army 125% for 3;dial comb 115% for 3
+told France sends its fathers home and calls up its youngest
+answer Coal for the houses before coal for the works
+costs There is light in the schools until four. At Le Creusot a hammer stands still for three weeks, and people come to look at it.
+gives will 5;goods coal -700;dial floor.guns 87% for 2;dial floor.tanks 87% for 2
+told French houses get coal before the arms works
+answer A speech
+stands
+costs It is a good speech, and it is warm in the hall.
+gives will -2
+told The French Prime Minister speaks about the second winter
+
+letter frw_salonika
+from FR
+writer General Weygand, Beirut
+title An army for a port
+place 22.94 40.64 Salonika
+sign anchor
+need war:FR-DE, !losing:FR, !war:IT, !beaten:GR, !war:GR
+weight 60
+text In 1918, General Weygand reminds us, the end of the war began at Salonika, where nobody had been looking. He would like to land there again, with five divisions, and to have a hundred more in the end: Greeks, Turks, Yugoslavs, Romanians.
+text He has asked all of them, one after the other, and all of them have answered that they would come as soon as somebody else was there. Italy would have to look on. London thinks that it would not.
+source WP_WEYGAND: his plans for Salonika from Beirut; memory: the hundred divisions
+answer Get it ready, and let everybody notice
+costs In Athens the harbour master gets a visit from three gentlemen with a tape-measure. In Rome somebody gets the tape-measure's length.
+gives alarm GR -5;alarm TR -6;alarm YU -5;alarm RO -4;alarm IT 11;alarm GB 3;drill -4;gold -8
+told France prepares a landing at Salonika
+answer Staff officers in plain clothes
+stands
+costs They drink coffee in five capitals, and are told in each of them who should go first.
+gives alarm TR -2;alarm YU -1;alarm IT 2
+told French officers visit the Balkans
+answer Bring his divisions home
+costs They come with sun helmets, and are given scarves. In Ankara they put a pact back into its folder.
+gives drill 7;alarm TR 5;alarm RO 3;alarm IT -6
+told France brings its divisions home from the eastern Mediterranean
+
+letter frw_giraud
+from FR
+writer General Giraud, Seventh Army
+title An army that has dug for a year
+place 2.38 51.03 Dunkirk
+sign tents
+need war:FR-DE, !losing:FR, !war:BE-DE, since:nopeacealone-5|since:guarantee-16
+weight 65
+text General Giraud reports that his army is in good health. It has dug, drained, limed the walls, played football and grown potatoes. The men of one regiment have built a chapel. He asks whether he might have an enemy.
+text He would take a wood, a village and a hill beyond the frontier, with three divisions, and give them back if need be. General Gamelin thinks that somebody might be hurt.
+source memory: Henri Giraud led the Seventh Army on the coast from 1939 on, and wished to attack; the winter of 1939 and its boredom. In history the front had moved long before; the request is ours
+answer Let him take his wood
+costs It takes four days, and costs eight hundred men. The others walk differently afterwards. Berlin moves two divisions, and Brussels asks what is coming.
+gives drill 16;staff 97;will 2;alarm BE 4;goods petrol -10
+told French divisions take a wood on the other side of the frontier
+answer Manoeuvres, with live shells
+costs The farmers of Artois send bills for eleven cows. Two companies have learnt to telephone while running.
+gives drill 11;goods petrol -14;gold -2;will -1
+told The French army trains behind its front with live shells
+answer Go on digging
+stands
+costs The potatoes are very fine that year.
+gives will -2;goods grain 30 in 60d
+told The French army improves its trenches
+
+letter frw_purvis
+from US
+writer The Purchasing Commission in New York
+title What is left in the cellar
+place 0.07 49.51 Le Havre
+sign gold
+need war:FR-DE, !losing:FR, since:nopeacealone-6|since:guarantee-18, !beaten:US
+weight 67
+text In New York somebody of ours and somebody of London's sit at one desk and buy: engines, lathes, copper, and more aircraft than there are pilots for. America sells for cash. The Commission has worked out until when there will be any.
+text It could buy half as much. It could also order everything now, up to the last bar, and trust that nobody lets a customer fall who has built him so many works. An American at the next desk has said that he had heard nothing.
+source WP_BLOCKADE; memory: the joint purchasing commission of 1940 and "cash and carry". The last sentence is ours
+answer Everything, now
+costs Four new halls stand in Connecticut that are really French. The Governor of the Bank comes in person, and asks to see us alone.
+gives gold -120;dial route.curtiss 190% for 5;dial route.martin 170% for 5;dial floor.planes 108% for 5;alarm US -7;alarm GB -2
+told France orders in America up to its last bar of gold
+answer Half of it, and make the rest at home
+stands
+costs It is prudent. The best of the new engines have a waiting list, and we are no longer at its head.
+gives gold 20;dial route.curtiss 70% for 4
+told France buys less in America
+answer Sell Washington the islands that it would like to have
+costs Nobody in France could have found them on a map. By evening everybody has always loved them.
+gives gold 60;alarm US -5;will -5;alarm GB 3
+told France offers America islands in the Atlantic for aircraft
+
+letter frw_exams
+from FR
+writer The Minister of Education
+title The class that sits for its examination
+place 2.34 48.85 Paris
+sign crowd
+need war:FR-DE, !losing:FR, since:nopeacealone-11|since:guarantee-24, season:4-7
+weight 68
+again 11
+text The army would like to have the next class half a year early, in June. In June it sits for its baccalauréat. The Minister has received the General who asks for it, and has shown him the subject for the essay in philosophy: whether one can be free and obey.
+text The General asked what the right answer is. In the villages, the Minister adds, there are as many boys of that age who will not write any essay. They bring in the hay.
+source ours: a France that still fights in its second summer; memory: the calling up of the young classes in the spring of 1940
+answer In June, with the paper unfinished
+costs Two hundred thousand boys learn within a week to obey. A schoolmaster in Tours sends their essays after them, marked.
+gives dial callup.army 160% for 2;drill -6;will -3;goods grain -150 in 60d
+told France calls up its youngest class half a year early
+answer In October, after the harvest
+stands
+costs They have a summer. Everybody knows it, and nobody says so.
+gives will 1;goods grain 120 in 90d
+told The youngest class of France is called up after the harvest
+answer Those who have a trade into the works, the others in October
+costs Fathers discover that their sons had always wanted to be fitters.
+gives dial comb 125% for 3;dial callup.army 85% for 2;will -1
+told Young Frenchmen go into the arms works before they go into the army

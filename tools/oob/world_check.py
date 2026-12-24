@@ -12,6 +12,8 @@ import argparse, math, os, re, sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
 OOB = "../oob/"
 DAYS = {"1936": "1936-01-01", "1939": "1939-09-01"}
+ARMIES = {"1936": "1936-01-01", "1937": "1937-07-07", "1939": "1939-09-01", "1941": "1941-12-07"}          # days of units_*; 1937 and 1941 have Asia only
+ERA = {"1936": "1936", "1937": "1936", "1939": "1939", "1941": "1939"}                                     # whose columns in countries.tsv and cuts.tsv serve that day
 LEVELS = "army_group front army corps division brigade battalion".split()
 KINDS = "state dominion colony protectorate mandate condominium territory department puppet occupied warlord rebel leased city company province none".split()
 WORLD = {"1936": 2180e6, "1939": 2250e6}          # people on earth: worldpop in sources.tsv
@@ -146,7 +148,7 @@ def check():
 
 
 def forces(year):
-    return table(f"units_{DAYS[year]}.tsv")
+    return table(f"units_{ARMIES[year]}.tsv")
 
 
 def check_forces():
@@ -165,17 +167,22 @@ def check_forces():
                 wrong("division_types:", t, f, r[f])
     types.update(ours)
     used = set()
-    for y in DAYS:
+    kept = {}                                            # sums of each day, for check_books
+    for y in ARMIES:
         rows, men = forces(y), {}
-        old = {r["id"] for r in table(OOB + ("units_1936-01-01.tsv" if y == "1936" else "units.tsv"))}
+        if not rows:
+            continue
+        old = {r["id"] for r in table(OOB + ("units_1936-01-01.tsv" if ERA[y] == "1936" else "units.tsv"))}
         ids = {r["id"] for r in rows}
         if len(ids) != len(rows):
             wrong(y, "an id twice:", *[i for i in ids if sum(r["id"] == i for r in rows) > 1])
         for r in rows:
             place(f"units {y}", r)
             w = f"units {y}: {r['id']}"
-            if r["nation"] not in names or names[r["nation"]]["kind_" + y] == "none":
+            if r["nation"] not in names or names[r["nation"]]["kind_" + ERA[y]] == "none":
                 wrong(w, "nation", r["nation"])
+            if not r["source"].strip(" ;,"):
+                wrong(w, "without a source")
             if r["level"] not in LEVELS:
                 wrong(w, "level", r["level"])
             if r["parent"] and r["parent"] not in ids | old or r["parent"] == r["id"]:
@@ -193,10 +200,12 @@ def check_forces():
                 wrong(w, "day", r["available"])
             if r["id"] in old and r["id"] not in ("fra_lev",):
                 wrong(w, "stands in data/oob too")
-        print(y, len(rows), "formations; thousand men:", ", ".join(f"{n} {m / 1e3:.0f}" for n, m in sorted(men.items(), key=lambda v: -v[1])))
-        air = table(f"air_units_{DAYS[y]}.tsv")
+        kept[y] = (rows, men, types)
+        nobody_twice(y, rows)
+        print(y, len(rows), "formations,", sum(re.search(r"\bmemory\b", r["source"]) is not None for r in rows), "with something from memory; thousand men:", ", ".join(f"{n} {m / 1e3:.0f}" for n, m in sorted(men.items(), key=lambda v: -v[1])))
+        air = table(f"air_units_{ARMIES[y]}.tsv")
         flying = {r["id"] for r in air}
-        old = {r["id"] for r in table(OOB + ("air_units_1936-01-01.tsv" if y == "1936" else "air_units.tsv"))}
+        old = {r["id"] for r in table(OOB + ("air_units_1936-01-01.tsv" if ERA[y] == "1936" else "air_units.tsv"))}
         for r in air:
             place(f"air {y}", r)
             if r["nation"] not in names or r["parent"] and r["parent"] not in flying | old | ids or r["supports"] and r["supports"] not in ids or r["id"] in old:
@@ -204,6 +213,8 @@ def check_forces():
             if r["level"] == "unit" and not r["strength"].isdigit():
                 wrong(f"air {y}: {r['id']}", "strength", r["strength"])
         print(y, len(air), "rows of the air,", sum(int(r["strength"] or 0) for r in air), "aircraft")
+        if y not in DAYS:
+            continue
         afloat = table(f"ships_{DAYS[y]}.tsv")
         if len({r["id"] for r in afloat}) != len(afloat):
             wrong(f"ships {y}: an id twice")
@@ -230,6 +241,106 @@ def check_forces():
                 wrong(f, r["id"], "a harbour without a place:", r["base"])
     if set(ours) - used:
         print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
+    check_books(kept)
+    for y in ("1939", "1941"):
+        sides(y)
+
+
+def nobody_twice(y, rows):
+    """One man leads two formations only if one stands above the other, or if a note says "beside"."""
+    by = {r["id"]: r for r in rows}
+    posts = {}
+
+    def above(i):
+        out = []
+        while i in by and by[i]["parent"] and by[i]["parent"] not in out:
+            i = by[i]["parent"]
+            out.append(i)
+        return out
+    for r in rows:
+        if r["commander"]:
+            posts.setdefault((r["nation"], r["commander"]), []).append(r["id"])
+    for (n, man), ids in posts.items():
+        for i, a in enumerate(ids):
+            for b in ids[i + 1:]:
+                if a not in above(b) and b not in above(a) and "beside" not in by[a]["note"] + by[b]["note"]:
+                    wrong(f"units {y}: {man} ({n}) leads two that have nothing to do with each other:", a, b)
+
+
+def check_books(kept):
+    """What the books say of an army on a day (army_sums.tsv) beside what the rows here come to."""
+    for r in table("army_sums.tsv"):
+        if r["year"] not in ARMIES or r["what"] not in ("men", "divisions"):
+            wrong("army_sums:", r["line"], r["year"], r["what"])
+        if r["year"] not in kept:
+            continue
+        rows, men, types = kept[r["year"]]
+        nations = r["nations"].split(";")
+        near = [r2 for r2 in rows if r2["nation"] in nations and (not r["under"] or under(rows, r2["id"], r["under"].split(";")))]
+        if r["what"] == "men":
+            have = sum(int(types[u["type"]]["men"]) * int(u["strength_pct"]) // 100 for u in near if u["type"] in types)
+        else:
+            have = sum(u["level"] == "division" and "avalry" not in u["type"] and "uerrilla" not in u["type"] for u in near)
+        share = 100 * have / int(r["number"])
+        print(f"{r['year']} {r['nations'].split(';')[0]}{' ' + r['under'] if r['under'] else ''}: {have:,} {r['what']}, the books {int(r['number']):,} ({share:.0f} %)")
+        if not int(r["least"]) <= share <= int(r["most"]):
+            wrong(f"army_sums: {r['line']}: not between {r['least']} and {r['most']} per cent of", r["number"], r["source"])
+
+
+def under(rows, i, tops):
+    by = {r["id"]: r["parent"] for r in rows}
+    while i:
+        if i in tops:
+            return True
+        i = by.get(i, "")
+    return False
+
+
+def inside(ring_, x, z):
+    odd = False
+    for (x1, z1), (x2, z2) in zip(ring_, ring_[1:] + ring_[:1]):
+        if (z1 > z) != (z2 > z) and x < (x2 - x1) * (z - z1) / (z2 - z1) + x1:
+            odd = not odd
+    return odd
+
+
+def rim(ring_, x, z):
+    """Kilometres to the ring."""
+    k = math.cos(math.radians(z))
+    best = 1e9
+    for (x1, z1), (x2, z2) in zip(ring_, ring_[1:] + ring_[:1]):
+        dx, dz = (x2 - x1) * k, z2 - z1
+        px, pz = (x - x1) * k, z - z1
+        f = max(0, min(1, (px * dx + pz * dz) / (dx * dx + dz * dz or 1)))
+        best = min(best, math.hypot(px - f * dx, pz - f * dz))
+    return best * 111
+
+
+# Who may stand behind the Japanese front: war areas and forces that lived there.
+BEHIND = "shn_ccv chn_slu chn_hc chn_g1 chn_g2 ccp_8 ccp_n4 ccp_ne chn_d128 kws_ag21 chn_ag24".split()
+
+
+def sides(y):
+    """In China each stands on the side of the front it should be on: the rows front_* of cuts.tsv, and fronts_1941.tsv."""
+    rows = forces(y)
+    fronts = [ring(c["points"]) for c in table("cuts.tsv") if c["id"].startswith("front_")] if y == "1939" else [ring(c["points"]) for c in table("fronts_1941.tsv")]
+    if not rows or not fronts:
+        return
+    chinese = {"China", "Kwangsi", "Shansi and Suiyuan", "Yunnan", "Ningsia", "Tsinghai"}
+    ours = theirs = 0
+    for r in rows:
+        x, z = float(r["lon"]), float(r["lat"])
+        held = any(inside(f, x, z) for f in fronts)
+        far = min(rim(f, x, z) for f in fronts)
+        if r["nation"] in chinese:
+            ours += 1
+            if held and far > 25 and not under(rows, r["id"], BEHIND):
+                wrong(f"units {y}: {r['id']} stands {far:.0f} km behind the Japanese front at", r["place"])
+        elif r["nation"] == "Japan" and under(rows, r["id"], ["jpn_nc", "jpn_cc", "jpn_cea"]):
+            theirs += 1
+            if not held and far > 25:
+                wrong(f"units {y}: {r['id']} stands {far:.0f} km before its own front at", r["place"])
+    print(y, f"front in China: {ours} Chinese and {theirs} Japanese formations looked at")
 
 
 def check_states():

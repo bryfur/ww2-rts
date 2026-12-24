@@ -2,30 +2,30 @@
 # kind     settlement (foreign quarter under several powers), concession (quarter of a Chinese port under one power), city, base, island
 # owner, holder   as in owners.tsv; several with ; empty: nobody
 id	name	kind	lon	lat	owner_1936	holder_1936	owner_1939	holder_1939	source	confidence	note
-shanghai_int	Shanghai International Settlement	settlement	121.48	31.24	CN	GB;US;JP;IT	CN	GB;US;JP;IT	memory	high	Ruled by its rate-payers' council, in truth British, with American, Japanese and Italian guards. 1939: Hongkew and Yangtzepoo, north of Soochow Creek, in the hands of the Japanese navy since August 1937
-shanghai_fr	Shanghai French Concession	concession	121.46	31.21	CN	FR	CN	FR	memory	high	
-tientsin_gb	Tientsin, British Concession	concession	117.21	39.11	CN	GB	CN	GB	memory	high	Blockaded by the Japanese army from 14 June 1939 over four Chinese
-tientsin_fr	Tientsin, French Concession	concession	117.21	39.12	CN	FR	CN	FR	memory	high	
-tientsin_jp	Tientsin, Japanese Concession	concession	117.19	39.13	CN	JP	CN	JP	memory	high	Headquarters of the China Garrison Army until July 1937
-tientsin_it	Tientsin, Italian Concession	concession	117.20	39.14	CN	IT	CN	IT	memory	high	
+shanghai_int	Shanghai International Settlement	settlement	121.48	31.24	CN	GB;US;JP;IT	CN	GB;US;JP;IT	enwiki: Shanghai International Settlement	high	Ruled by its rate-payers' council, in truth British, with American, Japanese and Italian guards. 1939: Hongkew and Yangtzepoo, north of Soochow Creek, in the hands of the Japanese navy since August 1937
+shanghai_fr	Shanghai French Concession	concession	121.46	31.21	CN	FR	CN	FR	enwiki: Shanghai French Concession	high	
+tientsin_gb	Tientsin, British Concession	concession	117.21	39.11	CN	GB	CN	GB	enwiki: Foreign concessions in Tianjin	high	Blockaded by the Japanese army from 14 June 1939 over four Chinese
+tientsin_fr	Tientsin, French Concession	concession	117.21	39.12	CN	FR	CN	FR	enwiki: Foreign concessions in Tianjin	high	
+tientsin_jp	Tientsin, Japanese Concession	concession	117.19	39.13	CN	JP	CN	JP	enwiki: Foreign concessions in Tianjin	high	Headquarters of the China Garrison Army until July 1937
+tientsin_it	Tientsin, Italian Concession	concession	117.20	39.14	CN	IT	CN	IT	enwiki: Foreign concessions in Tianjin	high	
 peiping_leg	Peiping Legation Quarter	settlement	116.40	39.90	CN	GB;US;JP;FR;IT	CN	GB;US;JP;FR;IT	Boxer Protocol of 1901	high	Guards of the powers, who might also stand along the railway to the sea at Shanhaikwan: from that came the Japanese garrison
-hankow_fr	Hankow, French Concession	concession	114.30	30.59	CN	FR	CN	FR	memory	high	
-hankow_jp	Hankow, Japanese Concession	concession	114.32	30.61	CN	JP	CN	JP	memory	high	Left in August 1937 and taken again with the city on 25 October 1938. The British one was given back in 1927
-canton_shameen	Canton, Shameen	concession	113.24	23.11	CN	GB;FR	CN	GB;FR	memory	high	An island in the river, four fifths British, one fifth French
+hankow_fr	Hankow, French Concession	concession	114.30	30.59	CN	FR	CN	FR	enwiki: Hankou	high	
+hankow_jp	Hankow, Japanese Concession	concession	114.32	30.61	CN	JP	CN	JP	enwiki: Hankou	high	Left in August 1937 and taken again with the city on 25 October 1938. The British one was given back in 1927
+canton_shameen	Canton, Shameen	concession	113.24	23.11	CN	GB;FR	CN	GB;FR	enwiki: Shamian	high	An island in the river, four fifths British, one fifth French
 kulangsu	Kulangsu	settlement	118.06	24.45	CN	GB;US;JP	CN	GB;US;JP	memory	medium	International settlement off Amoy, sixteen square furlongs. Japanese marines landed on 11 May 1939; the powers landed theirs too
-liukungtao	Liukungtao	base	122.18	37.50	CN	GB	CN	GB	Convention of 18 April 1930	medium	Summer station of the British China Squadron off Weihaiwei, which had gone back to China in 1930; Weihaiwei itself was occupied by Japan in March 1938
-chandernagore	Chandernagore	city	88.38	22.87	FRI		FRI		memory	high	
-aden_perim	Perim	island	43.41	12.66	ADC		ADC		memory	high	
-kamaran	Kamaran	island	42.60	15.35	YE	GB	YE	GB	memory	medium	Held by Britain since 1915, its owner never settled by treaty
+liukungtao	Liukungtao	base	122.18	37.50	CN	GB	CN	GB	enwiki: Liugong Island	medium	Summer station of the British China Squadron off Weihaiwei, which had gone back to China in 1930; Weihaiwei itself was occupied by Japan in March 1938
+chandernagore	Chandernagore	city	88.38	22.87	FRI		FRI		enwiki: Chandannagar	high	
+aden_perim	Perim	island	43.41	12.66	ADC		ADC		enwiki: Perim	high	
+kamaran	Kamaran	island	42.60	15.35	YE	GB	YE	GB	enwiki: Kamaran	medium	Held by Britain since 1915, its owner never settled by treaty
 socotra	Socotra	island	53.90	12.50	ADP		ADP		memory	medium	
 hanish	Hanish Islands	island	42.75	13.72					memory	medium	By the treaty of Lausanne nobody's; an Italian post there since 1938
-wake	Wake Island	island	166.63	19.28	US		US		memory	high	Seaplane station of Pan American since August 1935, under the Navy
-midway	Midway Islands	island	-177.37	28.21	US		US		memory	high	Seaplane station and cable; the naval air base was begun in 1940
-johnston	Johnston Island	island	-169.53	16.73	US		US		memory	high	
+wake	Wake Island	island	166.63	19.28	US		US		enwiki: Wake Island	high	Seaplane station of Pan American since August 1935, under the Navy
+midway	Midway Islands	island	-177.37	28.21	US		US		enwiki: Midway Atoll	high	Seaplane station and cable; the naval air base was begun in 1940
+johnston	Johnston Island	island	-169.53	16.73	US		US		enwiki: Johnston Atoll	high	
 canton_isl	Canton and Enderbury Islands	island	-171.70	-2.80	GEI	GB	GEI;US	GB;US	Exchange of notes of 6 April 1939	high	Held by Britain and the United States together for fifty years from 1939
 guantanamo	Guantanamo Bay	base	-75.13	19.95	CU	US	CU	US	Treaties of 1903 and 1934	high	American naval base
-marcus	Marcus Island	island	153.98	24.29	JP		JP		memory	high	Minami-Torishima
+marcus	Marcus Island	island	153.98	24.29	JP		JP		enwiki: Minamitorishima	high	Minami-Torishima
 pratas	Pratas Island	island	116.72	20.70	KTG		CN	JP	memory	medium	Taken by the Japanese navy in September 1937
 paracels	Paracel Islands	island	112.34	16.83	CN		CN	FR	memory	medium	Claimed by China and by France for Annam; a guard of Annam's police since July 1938, Japanese beside them
 spratlys	Spratly Islands	island	114.37	10.38	COC		TAI	JP	memory	medium	France took them in 1933, Japan put them under Formosa on 30 March 1939
-dairen	Port Arthur	base	121.26	38.81	KWA		KWA		memory	high	Headquarters of the Kwantung Army until 1931, naval base
+dairen	Port Arthur	base	121.26	38.81	KWA		KWA		enwiki: Kwantung Leased Territory	high	Headquarters of the Kwantung Army until 1931, naval base

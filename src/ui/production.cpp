@@ -22,6 +22,8 @@ namespace {
 constexpr int kAim[kShops] = {11, 1, 0, 4, 5, 7, 8, -1};        // of kGains (economy.cpp)
 enum Second { NoSheet, SteelSheet, FactorySheet };
 std::string part(double percent) { return percent <= 0 ? "none" : percent < 1 ? "under 1 %" : say("%d %%", int(std::lround(percent))); }
+// The steel there is to give out in a month, as the conference reckons it: in the first weeks of a war its books hold only what has been made so far.
+int64_t steelOf(const Economy& e, const Month& last) { return last.made[Steel] * e.data->get("rolled") / 1000 + e.stock(Steel) / 2; }
 int64_t sum(const int64_t* v, const Sort& q) { int64_t n = 0; for (int i = q.a; i <= q.b && i < kKinds; ++i) n += v[i]; return n / 1000; }
 }  // namespace
 
@@ -33,7 +35,8 @@ Ui::Held Ui::heldBack(const Economy& eco) const {
     for (auto& o : c.office) asked += o.asks;
     for (int i = 0; i < CivilShop; ++i) floor[last.tightest(Shop(i))] += eco.shopFloor(Shop(i));
     const int by = int(std::max_element(floor, floor + kLimits) - floor);
-    if (asked * 100 > c.steel * 103 || by == BySteel) return {"Steel", thousands(c.steel / 1000000 * 1000) + " of " + thousands(asked / 1000000 * 1000) + " tonnes a month", asked ? double(c.steel) / double(asked) : 1};
+    const int64_t steel = steelOf(eco, last);
+    if (asked * 100 > steel * 103 || by == BySteel) return {"Steel", thousands(steel / 1000000 * 1000) + " of " + thousands(asked / 1000000 * 1000) + " tonnes a month", asked ? double(steel) / double(asked) : 1};
     static const Mat mats[kLimits] = {kMats, Steel, Copper, Aluminium, Rubber, Explosive, Coal, kMats, Ore, kMats, kMats};
     if (by == ByFloor || by == ByOrders) return {"Nothing", by == ByOrders ? "the factories have no more orders" : "only new factories would make more", 2};
     std::string text = by == ByLabour ? "the factories lack hands" : by == ByRail ? "it cannot carry all that waits" : thousands(eco.stock(mats[by]) / 1000000 * 1000) + " tonnes in store";
@@ -124,9 +127,9 @@ void Ui::productionPage(Paint& p, app::Game& g, Rect r) {
                 else for (size_t v = 0; v < d.designs.size(); ++v) if (of(q, d.designs[v].kind)) n[size_t(m)] += m < behind ? double(past[past.size() - size_t(behind - m)].built[v]) / 1000 : double(w.as.built[j][v] - w.as.built[j - 1][v]) / 1000;       // each holds all that was made until its end
                 most = std::max(most, n[size_t(m)]);
             }
-            p.sign(month, ty, i == kShellSort ? thousands(filled / 1000000 * 1000) + " t" : about(sum(made, q)), 15, kInk, Right);
+            p.sign(month, ty, i == kShellSort ? tonnes(filled) + " t" : about(sum(made, q)), 15, kInk, Right);
             const double now = i == kShellSort ? double(filled) / 1000 : double(sum(made, q)), then = n[size_t(std::min(shown - 1, std::max(0, behind - 1) + 6))];
-            p.sign(change, ty, i == kShellSort ? thousands(int64_t(then / 1000) * 1000) + " t" : about(int64_t(then + 0.5)), 15, then > now * 1.03 + 0.5 ? kBlue : then < now * 0.97 - 0.5 ? kInk : kFaint, Right);          // one red at a time: what falls is no alarm
+            p.sign(change, ty, i == kShellSort ? tonnes(int64_t(then * 1000)) + " t" : about(int64_t(then + 0.5)), 15, then > now * 1.03 + 0.5 ? kBlue : then < now * 0.97 - 0.5 ? kInk : kFaint, Right);          // one red at a time: what falls is no alarm
             const float one = 96 * s / 12, high = row - 13 * s;
             for (int m = 0; m < shown && most > 0; ++m) {
                 const float h = std::max(1.5f * s, high * float(n[size_t(m)] / most));
@@ -174,7 +177,7 @@ void Ui::productionDetail(Paint& p, app::Game& g, Rect r, int64_t n, int64_t h, 
         p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 15 * s;
         p.sign(x, y, "For", 11.5f, kFaint), p.sign(e, y, "tonnes a month", 11.5f, kFaint, Right), y += 3 * s;
         static const char* const names[kShells] = {"Rifles and mortars", "Field guns", "Heavy guns", "Tanks and anti-tank guns", "Anti-aircraft guns", "Bombs"};
-        for (int i = 0; i < kShells; ++i, y += 23 * s) p.sign(x, y + 16 * s, names[i], 14), p.sign(e, y + 16 * s, thousands(last.shells[i] / 1000000 * 1000), 14, kInk, Right);
+        for (int i = 0; i < kShells; ++i, y += 23 * s) p.sign(x, y + 16 * s, names[i], 14), p.sign(e, y + 16 * s, tonnes(last.shells[i]), 14, kInk, Right);
         button(p, {x, y + 10 * s, x + 168 * s, y + 33 * s}, "How long they last", 0, false, [this] { turnTo(Supplies), works_.good = "shells"; }, kBlue, "make:supply");
         y += 44 * s, y += begunRows(p, g, x, y, e, r.y1, false);
         portrait(p, g, {x, y + 10 * s, e, r.y1}, "shells");
@@ -260,7 +263,7 @@ void Ui::steelSheet(Paint& p, app::Game& g, Rect page) {
     const Conference c = conference(eco, eco.policy);
     int64_t asked = 0, steel = 0, top = 1;
     for (auto& o : c.office) asked += o.asks;
-    p.sign(r.x1, r.y0 - 20 * s, thousands(c.steel / 1000000 * 1000) + " tonnes a month, " + thousands(asked / 1000000 * 1000) + " asked for", 13.5f, kFaint, Right);
+    p.sign(r.x1, r.y0 - 20 * s, thousands(steelOf(eco, monthShown(eco)) / 1000000 * 1000) + " tonnes a month, " + thousands(asked / 1000000 * 1000) + " asked for", 13.5f, kFaint, Right);
     for (int i = 0; i < kUses; ++i) steel += eco.policy.steel[i], top = std::max<int64_t>(top, eco.policy.steel[i]);
     static const char* const names[kUses] = {"Shells", "Guns", "Tanks", "Lorries", "Aircraft", "Shipyards", "Railway", "Homes and trades", "New buildings", "Sold abroad"};
     float y = r.y0 + 2 * s;

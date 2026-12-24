@@ -35,9 +35,9 @@ shot sovietc
 key 3
 wait 0.4
 shot sovietd
-key 4
+key 3
 wait 0.5
-click @good:arms
+click @lasts:lorries
 wait 0.3
 click @more:trade:trucks_out
 wait 0.6

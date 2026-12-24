@@ -6,6 +6,7 @@
 #include "sound/cue.hpp"
 #include "words.hpp"
 #include <algorithm>
+#include <cstring>
 #include <cmath>
 
 namespace ui {
@@ -26,7 +27,7 @@ std::string lacking(const Economy& e, const int* need) {
         int64_t n = 0, have = 0;
         for (int i = q.a; i <= q.b; ++i) n += need[i];
         for (size_t i = 0; i < e.data->designs.size(); ++i) if (const int k = e.data->designs[i].kind; k >= q.a && k <= q.b) have += e.depot(int(i)) / 1000;
-        if (n > have) out.push_back({double(n - have) / double(n), thousands(n - have) + " " + q.what});
+        if (n > have) out.push_back({double(n - have) / double(n), thousands(n - have) + " " + (n - have == 1 && std::string_view(q.what).ends_with("s") ? (std::string_view(q.what) == "lorries" ? std::string("lorry") : std::string(q.what, std::strlen(q.what) - 1)) : std::string(q.what))});
     }
     std::stable_sort(out.begin(), out.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::string s;

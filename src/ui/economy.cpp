@@ -15,6 +15,12 @@ namespace ui {
 using nation::Work;
 std::string about(int64_t n) { const int64_t u = n >= 20000 ? 1000 : n >= 2000 ? 100 : n >= 200 ? 10 : 1; return thousands((n + u / 2) / u * u); }
 std::string millions(int64_t n) { return n >= 1000000 ? say("%.1f million", double(n) / 1e6) : about(n); }
+std::string tonnes(int64_t kg) {
+    if (kg >= 10000000000) return say("%.1f million", double(kg) / 1e9);
+    const int64_t t = kg / 1000;
+    return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10);
+}
+int runsOut(const std::vector<nation::Month>& course, nation::Mat m) { for (auto& c : course) if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month; return -1; }
 int64_t nice(double v) { const double p = std::pow(10.0, std::floor(std::log10(std::max(v, 1.0)))), f = v / p; return int64_t(std::llround((f < 1.4 ? 1 : f < 3.2 ? 2 : f < 7 ? 5 : 10) * p)); }
 Signs costs(const std::string& t) {
     Signs all;
@@ -152,7 +158,7 @@ const Ui::Trial& Ui::trial(const std::string& id, std::function<int(nation::Econ
 
 
 void Ui::worksSheet(Paint& p, app::Game& g) {
-    const float s = p.s, l = std::max(1.0f, s), w = std::min(1256 * s, p.v.w - 24 * s), h = std::min(700 * s, p.v.h - (kTop + 8) * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = kTop * s;
+    const float s = p.s, l = std::max(1.0f, s), w = std::min(1256 * s, p.v.w - 24 * s), h = !booksOf(g) ? (works_.page == Supplies && !g.war->inStore(g.nation).empty() ? 330 : 150) * s : std::min(700 * s, p.v.h - (kTop + 8) * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = kTop * s;
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     hudBar(p, g);                                               // over the shade

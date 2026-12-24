@@ -255,8 +255,9 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         if (!runs("drill:") && std::count_if(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && c.cadre(u) && whole(u); }) >= 8 && until - day > 100) grown("drill:12:" + std::to_string(until), -1, until - day, {});
         return out;
     }
-    // The next town of theirs before our front, and the greatest within a week's march behind it.
-    if (c.warAge() >= 2 * kDay) {
+    // The next town of theirs before our front, and the greatest within a week's march behind it. Not in the week in which his staff says that the front is broken: "Take Karlsruhe by 25 May" stood beside "the enemy has broken through west of Metz".
+    const bool torn = c.counsel.relief && c.counsel.said >= 0 && c.hour < c.counsel.said + 7 * kDay;
+    if (c.warAge() >= 2 * kDay && !torn) {
         std::vector<int32_t> mine;
         // Whoever has lain in his trenches for weeks opposite works and a river takes no town in three: Strasbourg was proposed all through October 1939.
         std::map<int, bool> quiet;

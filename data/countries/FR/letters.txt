@@ -1531,7 +1531,7 @@ sign tents
 need war:FR-DE, beaten:PL, !losing:FR, !war:BE-DE
 weight 73
 text General Billotte commands our best armies, up to the sea. He has written a report for which nobody had asked: how Poland was beaten in a few weeks, and what we should do before it is our turn. The Germans had some two thousand tanks, he writes, and kept them together. We have more, and have shared them out.
-text He asks for divisions like theirs by spring, and for mines and guns against them. The Commander-in-Chief has found the report extremely interesting.
+text He asks for divisions like theirs, and for mines and guns against them. The Commander-in-Chief has found the report extremely interesting.
 recall said:fr_colonel-1 = There is one such division already, at Mourmelon. He writes that it must be lonely.
 source WP_BILLOTTE: his report of December 1939 on tanks. The Commander-in-Chief's word is ours
 answer Take the tanks together

@@ -2,7 +2,7 @@
 # key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
-# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against), coming (he has signed that we go to war, and it has not been declared yet). "-": none
+# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, several (more than one is attacked), war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against), coming (he has signed that we go to war, and it has not been declared yet). "-": none
 # made.KIND: something great has come out of our laboratories (src/ui/research.cpp, labStory). order: our factories can build it today; faults: it was hurried. {model}, {maker}, {foe}: the best tank or aircraft of the
 #        others as far as one has heard, {m}: from how far it goes through its front. What was built by prisoners never comes on the front page
 # division.KIND: the photograph on the page of the divisions
@@ -39,12 +39,12 @@ war.by_us	text	undeclared border	Our troops crossed the border {when}, without a
 war.by_us	text	undeclared !border	We made no declaration of war.
 war.by_us	text	attack !undeclared border	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
-war.by_us	text	-	{Seen} of its divisions have been seen near the border.
+war.by_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.by_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.by_us	text	-	{Friends} at war on our side.
 war.by_us	brief	-	We are at war with {whom} as well.
 war.by_us	means	border	Decide where we attack: {ours} divisions stand near the border, {behind} further back.
-war.by_us	means	-	It has no border with us. Decide whether troops go by sea, or whether we wait.
+war.by_us	means	-	[It has|They have] no border with us. Decide whether troops go by sea, or whether we wait.
 war.by_us	go	border	See the border
 war.by_us	go	-	See the map
 war.with_us	picture	-	march tanks airfield road fields
@@ -65,7 +65,8 @@ war.on_friend	text	undeclared border	[Its|Their] troops crossed the border {when
 war.on_friend	text	undeclared !border	There was no declaration of war.
 war.on_friend	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_friend	text	-	{why}
-war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
+war.on_friend	text	!several	{Whom} fights on our side. Its army counts about {army2} men.
+war.on_friend	text	several	{Whom} are on our side now. Together their armies count about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
 war.on_friend	brief	-	{Who} [is|are] at war with {whom} too.
 war.on_friend	means	foe	Our enemy has another front now. Decide whether to attack while it is busy there.

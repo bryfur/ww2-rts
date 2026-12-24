@@ -417,7 +417,7 @@ def check_states():
                 wrong(where, "no such power:", i)
 
     def fact(where, text):
-        for w in filter(None, text.split(",")):
+        for w in filter(None, text.replace("|", ",").split(",")):          # a|b: one of the two
             w = w.lstrip("!")
             kind, _, of = w.partition(":")
             if not of:
@@ -426,7 +426,7 @@ def check_states():
             elif kind in ("open", "tried", "settled", "held", "fought", "dropped", "march", "demand"):
                 if of not in asked:
                     wrong(where, "no such question:", w)
-            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost"):
+            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost", "petrol"):
                 power(where, *[x for x in of.split("-") if not x.isdigit()])
             elif kind not in ("from", "season", "short"):
                 wrong(where, "a word nobody knows:", w)

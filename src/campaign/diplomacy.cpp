@@ -169,14 +169,14 @@ CountryPage country(const Campaign& c, uint8_t n) {
     }
     if (!gone) {
         std::vector<Line> l;
-        std::vector<std::string> said, known;
+        std::vector<std::string> said, known, dropped;
         for (auto& w : s.wishes(p)) {
             const auto& q = d.questions[size_t(w.question)];
             const auto& k = s.crisis(w.question);
             const std::string of = q.target >= 0 ? " of " + s.us(q.target) : "";
             if (w.aloud && (k.stage == states::States::Marched || k.stage == states::States::Fighting)) l.push_back({(own ? "We have" : "It has") + std::string(k.stage == states::States::Marched ? " marched into " : " gone to war over ") + low(q.title) + "."});
             else if (w.aloud && k.stage < states::States::Settled) l.push_back({it + (own ? " demand" : " demands") + of + ": " + low(q.title) + (k.stage == states::States::Talks && k.due >= c.hour / 24 ? ", with an answer by " + shortDay(k.due) + "." : ".")});
-            else if (w.aloud) l.push_back({it + (own ? " have dropped our" : " has dropped its") + " claim for now: " + low(q.title) + "."});
+            else if (w.aloud) dropped.push_back(low(q.title));
             else said.push_back(low(q.title));
         }
         for (auto& g : d.grounds) if (g.wants && g.power == p && s.holds(g.needs)) { bool there = false; for (auto& x : s.wishes(p)) there |= low(d.questions[size_t(x.question)].title) == low(g.text); if (!there) known.push_back(g.text); }
@@ -184,6 +184,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (!said.empty() && n != c.player) l.push_back({"It probably wants " + listed(said) + "."});
         else if (!said.empty()) l.push_back({"Others suspect that we want " + listed(said) + "."});
         if (l.empty() && n != c.player) l.push_back({"Nothing that we know of."});
+        if (!dropped.empty()) l.push_back({(own ? "For now we have dropped: " : "For now it has dropped: ") + listed(dropped) + "."});
         part(own ? "We want" : "Wants", l), l.clear();
         for (int k = 0; k < 2; ++k) if (const int o = s.dreads(p, k, true); o >= 0) {
             std::string why = s.tie(p, o).bond == Bond::Friendly ? (own ? ", though a pact binds us to it" : ", though a pact binds it to " + (o == me ? std::string("us") : s.the(o))) : "";

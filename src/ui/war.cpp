@@ -192,7 +192,7 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
         // Nobody comes home from under water to tell. Her staff knows that she no longer answers, where she was, and how many were aboard; not what became of her.
-        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation);
+        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation) && t.find(" at ") == std::string::npos;       // in harbour everybody saw it: "Cérès no longer answers. She was at Toulon"
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
             return below ? s.name + " no longer answers. She was " + t.substr(k + std::string(was).size()) + ", with " + thousands(m.aboard) + " men aboard"
                 : c.friends(c.player, e.nation) ? thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + s.name + " are lost: " + now + t.substr(k + std::string(was).size())

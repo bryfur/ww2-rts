@@ -78,3 +78,34 @@ BMS41	Board of Governors of the Federal Reserve System: Banking and Monetary Sta
 WP_JPCENSUS	Censuses of Japan, 1930, 1935 and 1940	enwiki: Demographics of the Empire of Japan; data/world/countries.tsv	CC BY-SA, facts only	high
 ww2weapons	Output of tanks, aircraft and lorries by year; key of data/world/sources.tsv	data/world/sources.tsv, ww2weapons	facts only	medium
 ussbs64	The survey's Report 64; key of data/world/sources.tsv	data/world/sources.tsv, ussbs64	work of the American government	high
+JP_OMOTO	The two persecutions of Omoto, 1921 and 1935	jawiki: 大本事件	CC BY-SA, facts only	high
+JP_HAMLETS	Guarded villages in Manchuria, by year, and in North China	zhwiki: 集团部落	CC BY-SA, facts only	medium
+JP_EASTHOPEI	East Hopei: trade without duty, opium and heroin	jawiki: 冀東防共自治政府	CC BY-SA, facts only	medium
+JP_SETTLERS	Japanese settlers in Manchuria, and whose land they got	jawiki: 満蒙開拓移民; enwiki: Japanese settlers in Manchuria	CC BY-SA, facts only	high
+JP_FORMOSA	Formosa under Japan's rule	enwiki: Taiwan under Japanese rule	CC BY-SA, facts only	medium
+JP_MINOBE	The affair of Professor Minobe's teaching, 1935	jawiki: 天皇機関説事件	CC BY-SA, facts only	high
+JP_AHN	Ahn Chang-ho	enwiki: Ahn Changho	CC BY-SA, facts only	high
+JP_TUNGCHOW	Tungchow, 29 July 1937	jawiki: 通州事件	CC BY-SA, facts only	medium
+JP_BLOODYSAT	Shanghai South Station, 28 August 1937, and the photograph	enwiki: Bloody Saturday (photograph)	CC BY-SA, facts only	high
+JP_SCHRAVEN	Bishop Frans Schraven and eight others, Chengting, 9 October 1937	enwiki: Frans Schraven	CC BY-SA, facts only	high
+JP_SWORDS	The contest of two lieutenants in the newspapers of 1937; both were shot at Nanking in 1948	enwiki: Contest to kill 100 people using a sword	CC BY-SA, facts only	high
+JP_POPFRONT	The arrests of December 1937 and February 1938	jawiki: 人民戦線事件	CC BY-SA, facts only	high
+JP_ISHIKAWA	Ishikawa Tatsuzo and his novel on soldiers in China	enwiki: Tatsuzō Ishikawa	CC BY-SA, facts only	high
+JP_THREEALLS	The clearing of North China	enwiki: Three Alls Policy	CC BY-SA, facts only	medium
+JP_SHANGHAIJEWS	Jewish refugees at Shanghai	enwiki: Shanghai Ghetto	CC BY-SA, facts only	high
+JP_HAINAN	Hainan, February 1939, and the years after	enwiki: Hainan Island Operation	CC BY-SA, facts only	medium
+JP_NANCHANG	Nanchang, March 1939	enwiki: Battle of Nanchang	CC BY-SA, facts only	medium
+JP_UNIT1644	Unit 1644 at Nanking	enwiki: Unit 1644; data/world/facts.tsv	CC BY-SA, facts only	medium
+JP_CHONGQINGJA	The bombing of Chungking, with the counts of single days	jawiki: 重慶爆撃	CC BY-SA, facts only	high
+JP_TODAISHA	The Watch Tower society in Japan	jawiki: 灯台社	CC BY-SA, facts only	high
+JP_DRAFT	The decree of July 1939 on drafting people for work	jawiki: 国民徴用令	CC BY-SA, facts only	high
+JP_NAMES	Japanese names for Koreans, with the share by month	jawiki: 創氏改名	CC BY-SA, facts only	high
+JP_TSUDA	Tsuda Sokichi	jawiki: 津田左右吉	CC BY-SA, facts only	high
+JP_YANG	Yang Jingyu	enwiki: Yang Jingyu	CC BY-SA, facts only	high
+JP_EUGENIC	The law on eugenics of 1940	jawiki: 国民優生法	CC BY-SA, facts only	high
+JP_SUGIHARA	Sugihara Chiune at Kaunas, 1940	enwiki: Chiune Sugihara	CC BY-SA, facts only	high
+JP_PANJIAYU	Panchiayu, 25 January 1941	zhwiki: 潘家峪惨案	CC BY-SA, facts only	medium
+JP_PLANNINGBOARD	The arrests at the Planning Board, 1939 to 1941	jawiki: 企画院事件	CC BY-SA, facts only	high
+JP_PREVENTIVE	Preventive detention under the law of 1941	jawiki: 予防拘禁	CC BY-SA, facts only	high
+JP_TUNNEL	The great tunnel of Chungking, 5 June 1941, and how the counts differ	zhwiki: 重庆大隧道惨案	CC BY-SA, facts only	high
+JP_SORGE	Richard Sorge and Ozaki Hotsumi	enwiki: Richard Sorge; Hotsumi Ozaki	CC BY-SA, facts only	high

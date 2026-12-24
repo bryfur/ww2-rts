@@ -1,0 +1,21 @@
+quarter	topic	choice	needs	effects	text	note
+# What the answers to questions.tsv do, and those to acts of this state (docs/questions.md; columns and words: data/countries/FR/effects.tsv). All sizes are ours; none was fitted to a date.
+# What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
+# act, ID, 2 and 3: the second and the third answer to an act of data/world/states/acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
+# What an army on the spot does without asking has no answer here. How far Tokyo can hold it: docs/countries.md, "Japan".
+act	anticomintern	2		alarm SU -2;alarm DE 1;alarm GB -1	Japan signs with Germany against the Comintern, and leaves the secret part out	Moscow learns of a paper about newspapers and no more
+act	anticomintern	3		alarm SU -6;alarm GB -3;alarm DE 4;favour SU 6 kept out of Berlin's pact		
+act	bridge	2		wait 150;alarm CN -3;alarm US -1;will -1		What was signed on 11 July 1937 and overtaken
+act	peacetalks	2		instead;favour CN 22 kept to the terms of November;firm CN -5;will -4;alarm US -3;alarm GB -2		Then peace can be asked for under Diplomacy, and the war is not declared to be one against Chiang himself. General Tada's course
+act	wuhanfalls	2		instead;favour CN 14 took back that it would not speak with him;alarm US -3;alarm GB -3;will -3		Without the proclamation Wang stays in Chungking
+act	wuhanfalls	3		alarm US -2;alarm GB -2		
+act	tientsin	2		wait 60;alarm GB -1		
+act	burmaroad	2		wait 90;alarm GB -1		
+act	tonkin	2		instead;alarm US -2;alarm FR -2;alarm CN 2		Governor-General Catroux had shut the railway on 20 June 1940 already
+act	tripartite	2		wait 90;alarm US -2;alarm DE 2		
+act	tripartite	3		alarm US -5;alarm GB -4;alarm DE 6;will -2;favour US 8 kept out of Berlin's pact of three		As Admiral Yonai would have done it
+act	neutralsuj	2		wait 60;alarm SU -1		
+act	neutralsuj	3		alarm SU 3;alarm DE -3;favour DE 5 kept its hands free against Moscow		
+act	saigon	2		instead;alarm US -3;alarm GB -3;alarm FR -2;favour FR 4 paid for its rice and asked for no airfields		The oil goes on coming as long as nothing else stops it
+act	pearlharbor	2		wait 45;alarm US -2		Every month costs oil
+act	hokushin	2		wait 45;alarm SU 1		

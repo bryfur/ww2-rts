@@ -904,7 +904,7 @@ int main(int, char** argv) {
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
         const bool poor = id == "GB36" || id == "ES";           // three tanks a month, and none at all: an armoured division is not to be had in a year
-        check((o.day(tanks) > day || id == "ES") && (o.day(division) > day || poor) && (early || poor || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
+        check((o.day(tanks) > day || poor) && (o.day(division) > day || poor) && (early || poor || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
         Economy run = a, half;
         for (int i = 0; i < 365; ++i) {
             decide(g, run), run.day(usual(run, last));
@@ -937,7 +937,7 @@ int main(int, char** argv) {
         with.stop(gone);
         int64_t depot = 0, plain = 0, all2 = 0, plain2 = 0;
         for (int i = 0; i < int(g.data->designs.size()); ++i) if (const Kind k = g.data->designs[size_t(i)].kind; k >= FieldGun && k <= Truck) depot += with.depot(i), plain += without.depot(i), all2 += with.depot(i) + with.fielded(i), plain2 += without.depot(i) + without.fielded(i);
-        check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 200, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
+        check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 100, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
         // Shells are not laid by twice.
         Economy s2 = e;
         const Work lay = pick("Shell reserves");

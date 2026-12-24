@@ -39,7 +39,7 @@ Ui::Effect Ui::effect(const app::Game& g, int i) const {
     if (c.gone()) return {"destroyed", 4};
     if (c.state == State::Routed) return {"runs", 4};
     if (c.state == State::Withdrawing) return {"falls back", 3};
-    if (c.side != g.player && c.seen < 600) return {"nobody can tell", 0};
+    if (c.side != g.player && c.seen < 600) return {"unclear", 0};
     if (c.state == State::Stalled || c.suppression >= 550) return {"pinned", 3};
     int out = 0;
     for (int k = 0; k < kKinds; ++k) out += c.broken[k] + c.wrecked[k];

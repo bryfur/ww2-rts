@@ -164,11 +164,13 @@ void Fire::flares(const app::Game& g, Stage& stage, int i) {
     const float bright = age < 2 ? 0.25f : ramp(24, 21, age) * (0.86f + 0.14f * std::sin(age * 23 + 3 * std::sin(age * 7)));
     const Vec3 e{foot.x + wind_.x * age * 1.5f + sway, foot.y + wind_.y * age * 1.5f, foot.z + high};
     const float wide = std::max(0.9f, 2.2f * land_->frame.pixel * d);
-    add(Flash, e, (age < 2 ? 1.2f : 5.0f) * wide, 0, 1.1f * bright * dark_, h);
-    add(Blaze, e, 0.55f * wide, rgba(1, 1, 0.96f, 0.95f * bright), 1, h);
+    // A white point with a soft ring of light about it, not the star of a shot.
+    add(Ground, e, (age < 2 ? 3.0f : 9.0f) * wide, rgba(0.90f, 0.95f, 1, 0.45f * bright * dark_), 1, h);
+    add(Ground, e, (age < 2 ? 1.0f : 2.6f) * wide, rgba(1, 1, 1, 0.9f * bright), 1, h);
+    add(Streak, {e.x, e.y, e.z - 0.5f * wide}, 0.85f * wide, rgba(0.95f, 0.98f, 1, 1), 9 * bright, h, {0, 0, wide});
     if (age > 0.8f) for (uint32_t q = 0; q < 5; ++q) {          // the thread of smoke above it
         const float u = float(q + 1) * 0.9f;
-        puff({e.x + 0.5f * wind_.x * u - sway * 0.2f * float(q), e.y + 0.5f * wind_.y * u, e.z + 2.2f * u}, 0.7f + 0.45f * u, 0.95f, 0.95f, 0.92f, 0.20f * bright * (1 - float(q) / 6), hashOf(h, q, 4), 0.5f * bright * dark_);
+        puff({e.x + 0.5f * wind_.x * u - sway * 0.2f * float(q), e.y + 0.5f * wind_.y * u, e.z + 2.2f * u}, 0.7f + 0.45f * u, 0.95f, 0.95f, 0.92f, 0.16f * bright * (1 - float(q) / 6), hashOf(h, q, 4));
     }
     if (age > 1.2f) for (uint32_t q = 0; q < 7; ++q) {          // its light on the ground: a wide pool, brightest below it, of pieces that lie on the slope
         const float a = float(q) * 1.0472f, r = q ? 46.0f : 0.0f, px = x + wind_.x * age * 1.5f + std::cos(a) * r, py = y + wind_.y * age * 1.5f + std::sin(a) * r;

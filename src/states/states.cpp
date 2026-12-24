@@ -304,8 +304,9 @@ void States::event(const std::string& id, int about) {
         if (s.power >= 0 ? s.power != p : (had.has(p) || p == about)) continue;
         if (!pass) had |= bit(p);
         const int of = s.about >= 0 ? s.about : about;
-        if (of >= 0 && of != p) alarm_[p][of] = int16_t(std::min(800, alarm_[p][of] + s.alarm * 10));
-        will_[p] = int16_t(will_[p] + s.will * 10), dread_[p] = int16_t(std::max(0, dread_[p] + s.dread * 10));
+        const bool away = s.power < 0 && data->far(p);          // what everybody is alarmed at weighs a third as much over an ocean
+        if (of >= 0 && of != p) alarm_[p][of] = int16_t(std::min(800, alarm_[p][of] + s.alarm * 10 / (away && !data->far(of) ? 3 : 1)));
+        if (!away) will_[p] = int16_t(will_[p] + s.will * 10), dread_[p] = int16_t(std::max(0, dread_[p] + s.dread * 10));
     }
 }
 // A title inside a sentence.

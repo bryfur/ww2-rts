@@ -33,7 +33,12 @@ click @country:Japan
 expect country Japan
 wait 2.5
 shot powers4
-click @land:away
+click @land:record
+wait 0.6
+shot powers9
+key escape
+wait 0.4
+try @land:away
 wait 0.4
 click @country:Canada
 expect country Canada
@@ -47,9 +52,16 @@ wait 2.5
 shot powers6
 click @land:away
 wait 0.4
-click @country:more
-wait 0.4
-click @country:Brazil
-expect country Brazil
-wait 2.5
+click @countries
+wait 1.5
+look -47.9:-15.8 11500000
+wait 2
+clear
+click -52:-12
+expect land Brazil
+wait 0.6
 shot powers7
+click @land:page:open
+wait 2.5
+expect country Brazil
+shot powers8

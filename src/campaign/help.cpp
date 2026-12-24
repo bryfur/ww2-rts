@@ -88,7 +88,9 @@ std::vector<states::Cause> Campaign::wouldGive(uint8_t from, uint8_t to, Help::G
     if (s.trusts(p, o) < 0) add(s.trusts(p, o) / 2, The + (me ? " do" : " does") + " not rely on " + him);
     add(-170, "Nobody gives his weapons away gladly");
     if (what != Help::Volunteers) if (const Trade t = armsLaw(from, to); t != Trade::Free) {
-        add(t == Trade::Never ? -900 : t == Trade::Cash && price != Help::Sold ? -900 : t == Trade::Credit ? 220 : 0, t == Trade::Never ? "Its law forbids it to sell arms to whoever is at war" : t == Trade::Cash ? "Its law asks for cash, and for the buyer's own ships" : "Its parliament has voted arms for whoever it needs to stand");
+        const bool needs = s.word(p, o, foe) >= 12;             // whose fate matters to it
+        add(t == Trade::Never || (t == Trade::Cash && price != Help::Sold) ? -900 : t == Trade::Credit ? needs ? 220 : -300 : 0,
+            t == Trade::Never ? "Its law forbids it to sell arms to whoever is at war" : t == Trade::Cash ? "Its law asks for cash, and for the buyer's own ships" : needs ? "Its parliament has voted arms for those whose fall it cannot afford" : "Its arms go to those whose fall it cannot afford");
     }
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return std::abs(a.weight) > std::abs(b.weight); });
     return l;
@@ -97,6 +99,7 @@ bool Campaign::mayHelp(uint8_t from, uint8_t to, Help::Goods what, std::string* 
     auto no = [&](const char* w) { if (why) *why = w; return false; };
     if (from == to || !affairs || enemies(from, to) || nations[from].fallen || nations[to].fallen) return no("That is not possible today");
     for (auto& h : affairs.help) if (h.from == from && h.to == to && h.what == what && h.until > hour / 24) return no("It is on its way already");
+    if (const Beyond* w = beyondOf(from); w && !w->arms && what != Help::Volunteers) return no("It makes no arms of its own");
     if (what == Help::Volunteers && !nations[to].foes) return no("It is not at war");
     if (what == Help::Volunteers && nations[from].foes & nations[to].foes) return no("The two fight the same war already");
     if (!laneTo(from, to).days) return no("There is no way there");

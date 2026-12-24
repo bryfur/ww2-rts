@@ -40,6 +40,7 @@ void readBeyond(const std::string& folder, const map::World& world, int day, sta
         b.nation = std::any_of(world.countries.begin(), world.countries.end(), [&](auto& k) { return k.name == d.powers[p].name; }) ? uint8_t(0) : uint8_t(kFar + p - d.first);
         if (b.nation) c.nations[b.nation].name = d.powers[p].name;
     }
+    if (Table a; a.read(folder + "/states/powers.tsv", why)) for (size_t i = 0; i < a.rows.size(); ++i) for (auto& b : *all) if (b.id == a.at(i, "id")) b.arms = a.number(i, "arms") != 0;
     auto whose = [&](const std::string& name) -> Beyond* { const auto at = idOf.find(name); if (at != idOf.end()) for (auto& b : *all) if (b.id == at->second) return &b; return nullptr; };
     // Its army: men by the kind of division, as strong as it was.
     std::map<std::string, int> men;

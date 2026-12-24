@@ -190,7 +190,7 @@ public:
     void report(const std::string& line);
     std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
-    std::vector<Target> targets;
+    std::vector<Target> targets, links;                         // links: those of other layers, which the interface hands on with its own
     std::vector<Target> said;                                   // every word on the papers of this picture, for scripts (`say`, `sit`)
     bool quit = false;                                          // the player wants to leave
 

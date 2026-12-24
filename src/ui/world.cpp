@@ -56,6 +56,7 @@ public:
         return false;                                           // the interface has seen the button go down and must see it come up
     }
     void overlay(app::View& v, app::Game& g) override {
+        g.links.clear();
         if (!open(v, g)) { card_ = 0; return; }
         Paint p(v);
         if (card_) card(p, g);
@@ -115,7 +116,7 @@ private:
         if (!facts.empty()) put(facts + ".", 13, kInk, 3 * s);
         if (told) put(told->text, 13, kRed, 7 * s);
         // Whoever governs there is one with whom one can deal, in a war: the way to his page.
-        page_ = g.war && !g.front ? campaign::landOf(*g.war, m, realm, e, true) : 0;
+        page_ = g.war && g.nation ? campaign::landOf(*g.war, m, realm, e, true) : 0;
         if (page_ == g.nation) page_ = 0;
         const std::string way = page_ ? "Diplomacy with " + the(g.war->nations[size_t(page_)].name) : "";
         float h = (page_ ? 72 : 48) * s;
@@ -133,7 +134,7 @@ private:
         if (page_) {
             y += 6 * s, link_ = {box_.x0 + 9 * s, y - 12 * s, box_.x1 - 9 * s, y + 8 * s};
             if (link_.has(g.pointX, g.pointY)) p.t.box(link_.x0, link_.y0, link_.x1, link_.y1, alpha(kInk, 0.08f));
-            p.type(box_.x0 + 15 * s, y + 2 * s, way, 13, kBlue), g.targets.push_back({"land:page:open", (link_.x0 + link_.x1) / 2, (link_.y0 + link_.y1) / 2});
+            p.type(box_.x0 + 15 * s, y + 2 * s, way, 13, kBlue), g.links.push_back({"land:page:open", (link_.x0 + link_.x1) / 2, (link_.y0 + link_.y1) / 2});
         }
     }
     uint16_t card_ = 0;

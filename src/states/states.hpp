@@ -497,6 +497,7 @@ public:
     const Stride& stride(int step) const { return strides_[size_t(step)]; }
     bool here(int step) const { const auto& s = data->steps[size_t(step)]; return s.start.empty() || data->start.starts_with(s.start); }       // of this start
     int doneOn(int row) const { return done_[size_t(row)]; }    // the day, -1
+    void begun(int row) { if (row >= 0 && done_[size_t(row)] < 0) done_[size_t(row)] = last_.day; }        // it is so from today on, and nothing else follows: for tests
     bool stepped(int step) const;                               // it is done, by whatever hand
     int next(int path) const;                                   // the step that would come now, -1: none is left
     // Why it cannot be begun today: "" it can. barred: the path it is on is shut for good, or by another

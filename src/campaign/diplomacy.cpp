@@ -193,7 +193,11 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (l.empty()) l.push_back({"Nobody in particular."});
         part(own ? "We fear" : "Fears", l), l.clear();
         std::vector<std::string> firm, loose, pact;
-        for (auto& w : s.pledges(p)) (w.size < 0 ? pact : w.size >= 12 ? firm : loose).push_back(s.us(w.to) + (w.size >= 12 && w.against >= 0 ? " against " + s.us(w.against) : ""));
+        std::vector<std::pair<int, std::vector<std::string>>> word;      // against whom, and to whom: "Poland and Romania against Germany"
+        auto joined = [&](std::vector<std::string>& out) { for (auto& [by, l_] : word) out.push_back(listed(l_) + (by >= 0 ? " against " + s.us(by) : "")); word.clear(); };
+        auto named = [&](int to, int by) { for (auto& w : word) if (w.first == by) { w.second.push_back(s.us(to)); return; } word.push_back({by, {s.us(to)}}); };
+        for (auto& w : s.pledges(p)) if (w.size >= 12) named(w.to, w.against); else (w.size < 0 ? pact : loose).push_back(s.us(w.to));
+        joined(firm);
         if (!firm.empty()) l.push_back({has + (own ? " given our word to " : " given its word to ") + listed(firm) + "."});
         if (!loose.empty()) l.push_back({has + " looser treaties with " + listed(loose) + "."});
         if (!pact.empty()) l.push_back({(own ? std::string("We have") : std::string("It has")) + " a pact that forbids acting against " + listed(pact) + "."});
@@ -203,7 +207,8 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (l.empty()) l.push_back({has + " promised nobody anything."});
         part("Promises", l), l.clear();
         std::vector<std::string> fights;
-        for (auto [t, by] : s.fightsFor(p)) fights.push_back(s.us(t) + " against " + s.us(by));
+        for (auto [t, by] : s.fightsFor(p)) named(t, by);
+        joined(fights);
         std::vector<std::string> foes, beside;                  // the war it is in stands first
         for (int o = 0; o < n_; ++o) if (o != p && !s.view().side[o].beaten) { if (s.view().side[p].foes.has(o)) foes.push_back(s.us(o)); else if (s.view().side[p].foes & s.view().side[o].foes) if (s.tie(p, o).bond == Bond::Allied) beside.push_back(s.us(o)); }
         if (!foes.empty()) l.push_back({(own ? "We are" : "It is") + std::string(" at war with ") + listed(foes) + (beside.empty() ? "." : " alongside " + listed(beside) + ".")});
@@ -227,9 +232,9 @@ CountryPage country(const Campaign& c, uint8_t n) {
         if (w->planes >= 20) l.push_back({"Some " + thousands((w->planes + 5) / 10 * 10) + " aircraft of the first line."});
         part("Air", l), l.clear();
         if (const uint8_t lead = c.leader(n)) l.push_back({w->kind == "puppet" ? upper(s.the(c.cabinets.power[lead])) + " decides for it." : "It decides by itself whether it goes to war at the side of " + s.the(c.cabinets.power[lead]) + (c.war(n) ? ", and it has." : ".")});
-        std::vector<const Law*> now;                            // the latest first, three at most
+        std::vector<const Law*> now;                            // what it says of arms first, then the latest; three at most
         if (c.laws) for (auto& q : *c.laws) if (q.power == p && q.kind != "decision" && q.kind != "request" && c.holds(q)) now.push_back(&q);
-        std::stable_sort(now.begin(), now.end(), [](auto* a, auto* b) { return a->from > b->from; });
+        std::stable_sort(now.begin(), now.end(), [](auto* a, auto* b) { const bool x = a->effect.find("arms:") != std::string::npos, y = b->effect.find("arms:") != std::string::npos; return x != y ? x : a->from > b->from; });
         for (size_t i = 0; i < now.size() && i < 3; ++i) l.push_back({now[i]->text + (now[i]->text.back() == '.' ? "" : ".")});
         part("Law", l);
     }
@@ -306,6 +311,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
         out.push_back(std::move(x));
     }
     for (auto& d : s.deals(me, p)) {
+        if (d.kind == states::Deal::Passage && c.beyondOf(n)) continue;           // nobody marches there
         if (d.kind == states::Deal::Terms && c.affairs && s.ending(me, p).kind != states::Data::Ending::Arms) { Deed x; x.id = "terms", x.title = "Ask for terms", x.price = "The enemy lays down its terms, and we answer. The word that we have asked is known the same day."; out.push_back(std::move(x)); continue; }
         if ((d.kind == states::Deal::Alliance || d.kind == states::Deal::Pact || d.kind == states::Deal::Peace) && std::any_of(s.talks().begin(), s.talks().end(), [&](auto& t) { return !t.said && t.deal.kind == d.kind && t.deal.by == p && t.deal.to == me; })) continue;       // it has offered that itself
         Deed x;
@@ -346,14 +352,19 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             send(Help::Aircraft, Help::Given, "Send it aircraft", "Twelve aircraft every ten days for a year, out of our groups. Their pilots are its own. Whoever fights it will trust us less.");
         }
         send(Help::Volunteers, Help::Given, "Let volunteers go", "One brigade under its flag. We are not at war, and everybody knows whose men they are.");
-        if (c.nations[c.player].foes) for (auto [g, price, title, text] : {std::tuple{Help::Guns, Help::Given, "Ask it for guns", "Forty guns every ten days for a year."}, {Help::Guns, Help::Bases, "Offer bases for guns", "Forty guns every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}, {Help::Aircraft, Help::Bases, "Offer bases for aircraft", "Twelve aircraft every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}}) {
+        // Over the sea arms are bought, in peace too: Britain and France ordered aircraft in America from 1938 on.
+        using Offer = std::tuple<Help::Goods, Help::Price, const char*, const char*>;
+        std::vector<Offer> offers;
+        if (c.beyondOf(n)) offers = {{Help::Guns, Help::Sold, "Buy guns from it", "Forty guns every ten days for a year, paid in foreign currency."}, {Help::Aircraft, Help::Sold, "Buy aircraft from it", "Twelve aircraft every ten days for a year, paid in foreign currency."}};
+        if (c.nations[c.player].foes) for (const Offer& o : {Offer{Help::Guns, Help::Given, "Ask it for guns", "Forty guns every ten days for a year."}, {Help::Guns, Help::Bases, "Offer bases for guns", "Forty guns every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}, {Help::Aircraft, Help::Bases, "Offer bases for aircraft", "Twelve aircraft every ten days for a year. Its ships and troops may use our harbours and airfields, and stay."}}) offers.push_back(o);
+        for (auto [g, price, title, text] : offers) {
             Deed x;
             std::string no_;
             const bool can = c.mayHelp(n, c.player, g, &no_);
             if (!can && no_ != "It is on its way already") continue;
             const int sum = weighed(x, c.wouldGive(n, c.player, g, price));
             if (price == Help::Bases && sum < 0 && sum < -200) continue;
-            x.id = "ask:" + std::to_string(int(g)) + ":" + std::to_string(int(price)), x.title = title, x.price = text, x.closed = can ? "" : no_;
+            x.id = "ask:" + std::to_string(int(g)) + ":" + std::to_string(int(price)), x.title = title, x.price = text + (c.beyondOf(n) ? way : std::string()), x.closed = can ? "" : no_;
             out.push_back(std::move(x));
         }
         if (c.books(c.player)) for (size_t g = 0; g < c.affairs.data->goods.size(); ++g) if (const auto& k = c.affairs.data->goods[g]; k.from == p) {

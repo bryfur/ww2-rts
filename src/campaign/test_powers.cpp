@@ -64,8 +64,21 @@ int main(int argc, char** argv) {
     auto fewer = std::make_shared<states::Data>(*d);
     check(!u.load(t.save(), fewer), "but not in a program that does not know them");
 
+    // The world's own governments, out of data/world/states: behind Europe's, which stay where they were.
+    for (const char* start : {"1936-01-01", "1939-09-01"}) {
+        states::Data plain, whole;
+        whole.world = true;
+        if (!states::read("data/states", start, plain, error) || !states::read("data/states", start, whole, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        bool same = whole.acts.size() >= plain.acts.size() && whole.first == plain.first;
+        for (size_t i = 0; same && i < plain.powers.size(); ++i) same = whole.powers[i].id == plain.powers[i].id && !whole.far(int(i));
+        for (size_t i = 0; same && i < plain.acts.size(); ++i) same = whole.acts[i].id == plain.acts[i].id && whole.acts[i].dice == plain.acts[i].dice;
+        for (size_t i = 0; same && i < plain.questions.size(); ++i) same = whole.questions[i].id == plain.questions[i].id && whole.on(int(i % plain.powers.size())) == plain.on(int(i % plain.powers.size()));
+        check(same && whole.beyond > whole.first + 40, "Europe's governments, acts and questions stand where they stood; so many beyond", double(whole.beyond - whole.first));
+    }
+
     if (argc < 2) return failures;
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    setenv("WW2_NO_WORLD", "1", 1);                             // first as if there were no others
     map::World world;
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
     auto ground = readGround(world, error);
@@ -89,5 +102,36 @@ int main(int argc, char** argv) {
     w.nations[70].friends.add(1), w.nations[1].friends.add(70), w.nations[2].foes.add(70), w.nations[70].foes.add(2);
     Campaign v = c;
     check(v.load(w.save()) && v.save() == w.save() && v.enemies(2, 70) && v.nations[70].name == "Canada", "with one from beyond the chart it is saved whole as well", double(w.save().size() - c.save().size()));
+    // What the powers beyond the chart are in a war that begins on 1 September 1939.
+    unsetenv("WW2_NO_WORLD");
+    {
+        Campaign n;
+        auto fresh = readGround(world, error);
+        if (!fresh || !readStart(findFiles(argv[0]), world, fresh, n, error, notes, "1939-09-01", "United Kingdom")) return printf("FAIL  %s\n", error.c_str()), 1;
+        for (auto& l : notes) if (l.find("world") != l.npos || l.find("govern") != l.npos) printf("      %s\n", l.c_str());
+        auto id = [&](const char* name) { for (size_t i = 1; i < n.nations.size(); ++i) if (n.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+        const uint8_t gb = id("United Kingdom"), de = id("Germany"), us = id("United States"), jp = id("Japan"), cn = id("China"), kw = id("Kwangsi"), au = id("Australia"), br = id("Brazil"), ca = id("Canada");
+        check(gb && de && us >= kFar && jp && cn && kw && au && br && ca, "they have names and numbers", us);
+        check(n.enemies(jp, cn) && n.enemies(jp, kw) && n.friends(cn, kw) && !n.war(us), "Japan is at war with China and its allies, America is not");
+        check(n.leader(au) == gb && !n.leader(us) && n.voyage(us, gb) > 10 && n.voyage(us, gb) < 30, "a dominion looks to Britain; a freighter needs from Washington to London, days", n.voyage(us, gb));
+        auto sum = [&](uint8_t from, uint8_t to, Help::Price p) { int v = 0; for (auto& c_ : n.wouldGive(from, to, Help::Guns, p)) v += c_.weight; return v; };
+        const int before = sum(us, gb, Help::Sold);
+        check(n.armsLaw(us, gb) == Campaign::Trade::Free && before >= 0, "in peace America sells Britain guns: tenths of points", before);
+        n.nations[gb].foes.add(de), n.nations[de].foes.add(gb), n.nations[au].foes.add(de), n.nations[de].foes.add(au);
+        check(n.armsLaw(us, gb) == Campaign::Trade::Never && sum(us, gb, Help::Sold) < 0, "to a nation at war its law forbids it", sum(us, gb, Help::Sold));
+        n.cabinets.states.begun(n.cabinets.data->row("cashcarry"));
+        check(n.armsLaw(us, gb) == Campaign::Trade::Cash && sum(us, gb, Help::Sold) >= 0 && sum(us, gb, Help::Given) < 0, "until cash and carry: sold, not given", sum(us, gb, Help::Sold));
+        n.cabinets.states.begun(n.cabinets.data->row("lendlease"));
+        check(n.armsLaw(us, gb) == Campaign::Trade::Credit && sum(us, gb, Help::Given) >= 0 && sum(us, de, Help::Sold) < 0, "and with Lend-Lease given, to Britain and not to Germany", sum(us, gb, Help::Given));
+        if (there) {                                            // the old war once more: the world lives in it from that day on
+            Campaign o = n;
+            check(o.load(f.find("theatre")->bytes) && o.enemies(jp, cn) && o.enemies(de, gb) && !o.enemies(de, au), "the same old war opens where they are awake, and they are in it");
+            Campaign q = n;
+            for (int h = 0; h < 48; ++h) o.step();
+            check(q.load(o.save()) && q.save() == o.save(), "two days later it is saved whole", double(o.save().size()));
+        }
+        n.peace(gb, de);
+        check(!n.enemies(au, de), "when Britain has peace, Australia has");
+    }
     return failures;
 }

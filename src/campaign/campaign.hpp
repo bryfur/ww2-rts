@@ -740,6 +740,7 @@ struct Beyond {
     int32_t men = 0, tons = 0;                                  // of its divisions and brigades; of its warships
     int16_t divisions = 0, brigades = 0, planes = 0;
     int16_t ships[6] = {};                                      // battleships, aircraft carriers, cruisers, destroyers, submarines, others
+    bool arms = false;                                          // it makes guns and aircraft enough to sell some
     double lon = 0, lat = 0;                                    // of the capital
     states::Bits near;                                          // whose land touches its own
 };

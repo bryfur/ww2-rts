@@ -330,6 +330,7 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
             hots_.push_back({at, [this, q = advice[i]] { if (q.group >= 0) works_.group = q.group; turnTo(q.page); }, {}, say("advice:%zu", i + 1)});
         }
     }
+    worksMake(p, g, {rx, y + 26 * s, r.x1, r.y1 - 22 * s});
     std::string done;
     shown = 0;
     std::vector<Work> old;

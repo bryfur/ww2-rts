@@ -31,6 +31,8 @@ click @choose:FR
 click @choose:begin
 expect begins as France, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -51,6 +53,8 @@ click @choose:GB
 click @choose:begin
 expect begins as United Kingdom, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -71,6 +75,8 @@ click @choose:SU
 click @choose:begin
 expect begins as Soviet Union, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -91,6 +97,8 @@ click @choose:IT
 click @choose:begin
 expect begins as Italy, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -119,6 +127,8 @@ click @choose:DE
 click @choose:begin
 expect begins as Germany, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 key Escape
 wait 0.2
@@ -129,6 +139,8 @@ click @choose:DE
 click @choose:begin
 expect begins as Germany, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -149,6 +161,8 @@ click @choose:FR
 click @choose:begin
 expect begins as France, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -169,6 +183,8 @@ click @choose:GB
 click @choose:begin
 expect begins as United Kingdom, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -189,6 +205,8 @@ click @choose:SU
 click @choose:begin
 expect begins as Soviet Union, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -209,6 +227,8 @@ click @choose:IT
 click @choose:begin
 expect begins as Italy, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -229,6 +249,8 @@ click @choose:ES
 click @choose:begin
 expect begins as Spain, 1939
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2

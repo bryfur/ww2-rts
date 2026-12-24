@@ -40,9 +40,9 @@ std::string Ui::near(const app::Game& g, double x, double y) const {
     if (!best) return "the field";
     const double dx = x - g.war->ground->mapX(best->cell), dy = y - g.war->ground->mapY(best->cell);
     d = std::hypot(dx, dy) / 1000;
-    if (d < 7) return best->name;
+    if (d < 7) return campaign::english(best->name);
     static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
-    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], best->name.c_str());
+    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], campaign::english(best->name).c_str());
 }
 static std::string at(const std::string& place) { return place.starts_with("the ") ? "in " + place : (place[0] >= '0' && place[0] <= '9') || (place[0] >= 'a' && place[0] <= 'z') ? place : "at " + place; }
 static std::string to(const std::string& place) { return place[0] >= '0' && place[0] <= '9' ? "a point " + place : place; }
@@ -258,7 +258,7 @@ void Ui::hear(app::Game& g, const Event& e) {
                     if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to defend " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
             }
         }
-        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. " : "") + "It is not at war with us.";
+        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. It is not at war with us." : "We have the same enemy now.");
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
@@ -759,8 +759,12 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             p.sign(nx, y + 17 * s, std::to_string(all.size()), 13.5f, kInk, Right);
             // Above how many of its men it has, below how firmly it holds together.
             const float part = std::clamp(men / std::max(1.0f, start), 0.0f, 1.0f), firm = std::clamp(sound / (1000 * float(all.size())), 0.0f, 1.0f);
-            p.t.box(bx, cy - 5 * s, be, cy + 1.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy - 5 * s, bx + (be - bx) * part, cy + 1.5f * s, part < 0.5f ? kRed : part < 0.8f ? kAmber : kWell);
-            p.t.box(bx, cy + 3 * s, be, cy + 5.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy + 3 * s, bx + (be - bx) * firm, cy + 5.5f * s, firm < 0.45f ? kRed : alpha(kBlue, 0.85f));
+            const bool full = part >= 0.9f, holds = firm >= 0.7f;           // nothing to see to: a thin grey line; the eye is to find the others
+            if (full && holds) p.t.box(bx, cy - 1 * s, bx + (be - bx) * part, cy + 1.5f * s, alpha(kInk, 0.30f));
+            else {
+                p.t.box(bx, cy - 5 * s, be, cy + 1.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy - 5 * s, bx + (be - bx) * part, cy + 1.5f * s, part < 0.5f ? kRed : part < 0.8f ? kAmber : full ? alpha(kInk, 0.35f) : kWell);
+                p.t.box(bx, cy + 3 * s, be, cy + 5.5f * s, alpha(kInk, 0.13f)), p.t.box(bx, cy + 3 * s, bx + (be - bx) * firm, cy + 5.5f * s, firm < 0.45f ? kRed : firm < 0.7f ? kAmber : alpha(kBlue, 0.7f));
+            }
             if (over(r) && mx_ > nx - 22 * s) hint_ = say("%s men, %.0f %% of full strength; it holds together at %.0f %%", thousands(int64_t(men)).c_str(), 100 * part, 100 * firm);
         }
         hots_.push_back({r, [this, &g, h = w.hq, view = p.v.camera.dist] {
@@ -1014,7 +1018,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
         const bool ours = i == g.nation || c.friends(g.nation, uint8_t(i));
         p.t.box(x, y, r, y + l, kRule), y += 17 * s;
         auto figure = [&](int64_t v) { return v <= 0 ? std::string("-") : ours ? thousands(v) : v < 100 ? "few" : thousands(v < 5000 ? (v + 50) / 100 * 100 : (v + 500) / 1000 * 1000); };
-        p.sign(x, y, n.name, 13, i == g.nation ? kInk : c.enemies(g.nation, uint8_t(i)) ? kRed : kInk);
+        p.emblem(x + 7 * s, y - 4.5f * s, 6.5f * s, n.name), p.sign(x + 19 * s, y, n.name, 13, i == g.nation ? kInk : c.enemies(g.nation, uint8_t(i)) ? kRed : kInk);
         p.type(c1, y, figure(n.dead), 12.5f, kInk, Right), p.type(c2, y, figure(n.prisoners), 12.5f, kInk, Right), p.type(r, y, figure(n.tanksLost), 12.5f, kInk, Right);
         y += 7 * s;
     }
@@ -1094,22 +1098,22 @@ void Ui::warEventsPage(Paint& p, app::Game&) {
 // ---- The morning report ----------------------------------------------------------------------------------------------
 void Ui::morningSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
-    const float s = p.s, l = std::max(1.0f, s), w = 700 * s, most = 560 * s, h = std::clamp(morningNeed_, 260 * s, most), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const float s = p.s, l = std::max(1.0f, s), w = 760 * s, most = std::min(620 * s, p.v.h - 30 * s), h = std::clamp(morningNeed_, 260 * s, most), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     const Morning& now = mornings_.back();
     const Morning* before = mornings_.size() > 1 ? &mornings_[mornings_.size() - 2] : &mornings_[0];
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 70));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 12);
     p.sheet({x0, y0, x0 + w, y0 + h}, 12);
-    const float x = x0 + 30 * s, e = x0 + w - 30 * s, mid = x0 + 372 * s;
-    float y = y0 + 42 * s;
+    const float x = x0 + 30 * s, e = x0 + w - 30 * s, mid = x0 + 396 * s;
+    float y = y0 + 46 * s;
     p.title(x, y, "Morning report", 32), p.type(e, y, dateOf(now.hour / 24) + say(", %02d:00", now.hour % 24), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
     const float top = y + 26 * s;
 
     // Left: what the armies are about.
     y = top;
-    p.sign(x, y, "The armies", 13, kFaint), y += 6 * s;
+    p.sign(x, y, "The armies", 14, kRed), y += 8 * s;
     int shown = 0;
     for (size_t i = 0; i < c.hqs.size() && shown < 9; ++i) {
         const Hq& q = c.hqs[i];
@@ -1118,7 +1122,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
         if (all.empty()) continue;
         ++shown;
         p.t.box(x, y, mid - 24 * s, y + l, kRule), y += 16 * s;
-        p.sign(x, y, q.name, 13.5f);
+        p.sign(x, y, q.name, 14.5f);
         float part = 0;
         for (int k : all) part += share(c.units[size_t(k)]) * (0.4f + 0.6f * float(c.units[size_t(k)].cohesion) / 1000) / float(all.size());
         p.gauge({mid - 70 * s, y - 8 * s, mid - 24 * s, y}, part, part < 0.55f ? kRed : kWell);
@@ -1132,20 +1136,23 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
 
     // Right: the last day, the price of it, and who is in trouble.
     y = top;
-    p.sign(mid, y, "The last 24 hours", 13, kFaint), y += 18 * s;
+    p.sign(mid, y, "The last 24 hours", 14, kRed), y += 8 * s;
     std::vector<const News*> best;
     for (auto& n : news_) if (n.hour > now.hour - 24 && n.hour <= now.hour) best.push_back(&n);
     std::stable_sort(best.begin(), best.end(), [](auto* a, auto* b) { return a->weight > b->weight; });
     if (best.size() > 7) best.resize(7);
     std::stable_sort(best.begin(), best.end(), [](auto* a, auto* b) { return a->hour < b->hour; });
-    if (best.empty()) p.type(mid, y, "Nothing to report.", 13), y += 16 * s;
+    if (best.empty()) p.type(mid, y + 16 * s, "Nothing to report.", 13), y += 22 * s;
     for (auto* n : best) {
         auto words = p.wrap(n->text, 13, e - mid);
-        for (size_t k = 0; k < std::min<size_t>(words.size(), 2); ++k) p.type(mid, y, words[k], 13, n->mark == 2 ? kRed : n->mark == 1 ? kBlue : kInk), y += 14.5f * s;
-        y += 3 * s;
+        p.t.box(mid, y, e, y + l, kRule);
+        if (n->mark) p.t.box(mid - 9 * s, y + 5 * s, mid - 6 * s, y + (6 + 16 * float(std::min<size_t>(words.size(), 2))) * s, n->mark == 2 ? kRed : kBlue);
+        y += 17 * s;
+        for (size_t k = 0; k < std::min<size_t>(words.size(), 2); ++k) p.type(mid, y, words[k], 13, kInk), y += 16 * s;
+        y -= 9 * s;
     }
-    y += 12 * s;
-    p.sign(mid, y, "Losses", 13, kFaint), p.sign(e - 86 * s, y, "last day", 12, kFaint, Right), p.sign(e, y, "total", 12, kFaint, Right), y += 6 * s;
+    y += 24 * s;
+    p.sign(mid, y, "Losses", 14, kRed), p.sign(e - 86 * s, y, "last day", 12, kFaint, Right), p.sign(e, y, "total", 12, kFaint, Right), y += 6 * s;
     auto row = [&](const std::string& name, int64_t day, int64_t all, bool sure) {
         p.t.box(mid, y, e, y + l, kRule), y += 16 * s;
         p.sign(mid, y, name, 13), p.type(e - 86 * s, y, sure ? thousands(day) : about(day), 12.5f, kInk, Right), p.type(e, y, sure ? thousands(all) : about(all), 12.5f, kInk, Right), y += 7 * s;
@@ -1173,7 +1180,7 @@ void Ui::morningSheet(Paint& p, app::Game& g) {
         }
     }
     morningNeed_ = std::max(left, y) - y0 + 52 * s;             // for the next frame
-    button(p, {e - 130 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Continue", 0, false, [this, &g] { morning_ = false, g.paused = false; }, kBlue);
+    ticket(p, {e - 150 * s, y0 + h - 54 * s, e, y0 + h - 18 * s}, "Continue", s * 0.82f, [this, &g] { morning_ = false, g.paused = false; }, "button:Continue");
 }
 
 // ---- The name at the pointer -------------------------------------------------------------------------------------------
@@ -1227,12 +1234,18 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (skies_ && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
     else if (remembered_ >= 0) recordTag(g, a, b);
     if (a.empty()) return;
-    const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
+    const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);
+    if (papers_ && my_ < kHud * s && mx_ < p.v.w / 2 - 231 * s) {           // of the bar: under it, and not over the clock
+        const float bx = std::clamp(mx_ - 20 * s, kEdge * s, std::max(kEdge * s, p.v.w / 2 - 237 * s - wide)), by = (kHud + 4) * s;
+        p.t.paper(std::floor(bx), std::floor(by), std::floor(bx + wide), std::floor(by + 22 * s), kPaper, 8 * s, s, 7), p.sign(bx + 7 * s, by + 15.5f * s, a, 14, ink);
+        if (!b.empty()) p.sign(bx + 15 * s + wa, by + 15.5f * s, b, 12, kFaint);
+        return;
+    }
     const bool over_ = drawing_ && right + wide > slip_.x0 && y + 21 * s > slip_.y0;             // while he draws it does not lie on the slip that answers him
     const float x = over_ ? mx_ - 16 * s - wide : right;
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
-    p.type(x + 7 * s, y + 15 * s, a, 13, ink);
+    p.sign(x + 7 * s, y + 15 * s, a, 14, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);
 }
 }  // namespace ui

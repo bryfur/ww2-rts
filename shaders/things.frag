@@ -16,7 +16,7 @@ float lumps(vec3 p) {                                                   // smoot
     return mix(mix(a.x, a.y, f.x), mix(a.z, a.w, f.x), f.y);
 }
 void main() {
-    vec3 n = normalize(vNormal), base = srgb(vColour);
+    vec3 n = normalize(vNormal + vec3(0.0, 0.0, 1e-3)), base = srgb(vColour);         // never nothing: between two crowns it can be, and that was a black speck in a browser
     float foot = length(vPos) * frame.pixel, shine = 0.0;
     if (vWall.x > 99.5) {                                               // smoke: thinner towards its rim and with age, by dropping pixels
         float age = vWall.x - 100.0, rim = abs(dot(n, normalize(vPos)));

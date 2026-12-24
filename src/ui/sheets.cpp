@@ -97,7 +97,11 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
     if (run_.on) p.type(x + 50 * s, 29 * s, "Running on", 17, kInk);
     else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
-    if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
+    if (!sky.empty()) {                                         // it ends where the notches of the speed begin
+        float size = 11.5f;
+        while (size > 8.5f && p.t.width(sky, {size * s, 0, 0, 0.012f, Text::Sign}) > 128 * s) size -= 0.25f;
+        p.sign(x + 129 * s, 35 * s, sky, size, kFaint);
+    }
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
     using app::Pace;
     const Pace& c = g.pace;
@@ -409,21 +413,22 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     int last = std::max(0, int(notes_.size()) - scroll_), first = last;
     while (first > 0) {
         auto lines = p.wrap(notes_[size_t(first) - 1].text, 13, r.x1 - 12 * s - rule - 8 * s);
-        const float h = float(lines.size()) * 15 * s + 4 * s;
+        const float h = (float(lines.size()) * 16 + 11) * s;
         if (y + h > r.y1 - 10 * s) break;
         written.push_back(std::move(lines)), y += h, --first;
     }
     diaryNeed_ = y - r.y0 + 10 * s;
-    if (notes_.empty()) p.sign(x, r.y0 + 53 * s, "Nothing yet.", 13, kFaint), diaryNeed_ = 66 * s;
+    if (notes_.empty()) p.sign(x, r.y0 + 54 * s, "Nothing yet.", 14, kFaint), diaryNeed_ = 66 * s;
     for (int k = last - 1; k >= first; --k) {
         const Note& n = notes_[size_t(k)];
         auto& lines = written[size_t(last - 1 - k)];
-        const float h = float(lines.size()) * 15 * s + 4 * s;
+        const float h = (float(lines.size()) * 16 + 11) * s;
         const Rect row{r.x0 + 5 * s, y - h, r.x1 - 5 * s, y};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-        const uint32_t ink = n.mark == 2 ? kRed : n.mark == 1 ? kBlue : kInk;
-        p.type(x, y - h + 13 * s, clock(n.tick), 12, kFaint);
-        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 8 * s, y - h + (13 + 15 * float(q)) * s, lines[q], 13, ink);
+        if (k > first) p.t.box(rule + 9 * s, y - h, r.x1 - 12 * s, y - h + l, alpha(kRule, 0.8f));                  // as the diary of the war: each entry by itself
+        if (n.mark) p.t.box(rule - 1 * s, y - h + 5 * s, rule + 3 * s, y - 4 * s, n.mark == 2 ? kRed : kBlue);
+        p.sign(x, y - h + 17 * s, clock(n.tick), 12.5f, kFaint);
+        for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y - h + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
         Spot at = n.at;
         double far = p.v.camera.dist > 9000 ? 6000 : 0;
         hots_.push_back({row, [&g, at, far] { g.lookAt(at.x, at.y, far); }, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }, say("diary:%d", int(notes_.size()) - k)});
@@ -732,11 +737,11 @@ void Ui::tag(Paint& p, app::Game& g) {
         else a = "Unidentified", ink = kRed;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     if (a.empty()) return;
-    const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
+    const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
     if (papers_ && force_.has(mx_, my_) && my_ > force_.y0 + 36 * s) x = force_.x1 + 8 * s, y = my_ - 10 * s;           // beside the tray, not over its signs
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
-    p.type(x + 7 * s, y + 15 * s, a, 13, ink);
+    p.sign(x + 7 * s, y + 15 * s, a, 14, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);
 }
 

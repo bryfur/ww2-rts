@@ -142,6 +142,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     std::function<void()> click;
     if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
     if (b.live && works_.open && b.sign != Sign::Works && b.sign != Sign::Recruit && b.sign != Sign::Barrel && b.sign != Sign::Swap) click = [this, go = click] { works_.open = false, go(); };
+    if (b.live && intel_.open && b.sign != Sign::Eye) click = [this, go = click] { intel_.open = false, go(); };
     if (b.live && lab_.open && b.sign != Sign::Flask) click = [this, go = click] { lab_.open = false, go(); };        // the bar stays in sight over a menu of the economy
     hots_.push_back({r, std::move(click), {}, b.name});
 }

@@ -710,7 +710,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
     if (abroad_.ally) abroadSheet(p, g);
-    if (person_.open) personSheet(p, g);
+    if (person_.open) { personSheet(p, g); if (person_.open && !hint_.empty()) warTag(p, g); }           // what a line of it means, over the sheet and not under it
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
@@ -809,6 +809,12 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     }
     const float bx = army_.x1 - 68 * s, nx = bx - 10 * s, mx = bx - 54 * s, be = army_.x1 - 12 * s;        // the bars; the numbers end; the arrow of an attack
     p.sign(nx, y - 3 * s, "Divisions", 10.5f, kFaint, Right), p.sign(bx, y - 3 * s, "Strength", 10.5f, kFaint);
+    if (c.persons) {                                            // people.cpp: all of them on one page
+        const Rect k{x - 4 * s, y - 16 * s, x + 74 * s, y + 2 * s};
+        if (over(k)) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash), hint_ = "Who commands what, who is free, and what each has done";
+        p.sign(x, y - 3 * s, "Commanders", 13, kBlue);
+        hots_.push_back({k, [this, &g] { rollOpen(g); }, {}, "army:commanders"});
+    }
     for (auto& w : rows) {
         const Hq& q = c.hqs[size_t(w.hq)];
         const Rect r{army_.x0 + 5 * s, y, army_.x1 - 5 * s, y + step};

@@ -90,7 +90,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         const int h = vacancy(g);
         if (h < 0) return q;
         const std::string name = bare(c.hqs[size_t(h)].name);
-        q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide.", q.word = "Appoint one", q.id = "men:" + std::to_string(h);
+        q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
         q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
         for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill")) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
@@ -106,13 +106,15 @@ void Ui::propose(app::Game& g) {
     if (couldOpen_) for (auto& x : could_) couldSeen_.insert(x.id);
     if (turnWar_ != g.wars) turn_ = {}, turnWar_ = g.wars, turnHour_ = -1, turnFrom_ = 0;
     // He has gone there by himself: that staff has had his ear.
-    for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}, {"men", person_.open && person_.list}})
+    for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
         if (open) { if (turn_.key == key) turn_ = {}, turnFrom_ = c.hour + (peace ? 72 : 24); heardOut_[key] = c.hour; }
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"sea", 0}, {"front", 1}, {"intel", 1}, {"men", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
+    // An army without a commander does not wait until another staff's four days are over.
+    if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);
         if (now.go && now.id == turn_.id && c.hour < turnSince_ + (peace ? 21 : 4) * 24) { turn_ = now; return; }

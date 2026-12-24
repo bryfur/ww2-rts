@@ -245,17 +245,19 @@ void Campaign::supplies() {
         const int id = int(main.size());
         queue.clear(), queue.push_back(c0), area[size_t(c0)] = id;
         int sources = 0;
+        bool beside = false;                                    // an enemy's land
         for (size_t i = 0; i < queue.size(); ++i) {
             int c = queue[i];
             if (int k = g.city[size_t(c)]; k >= 0) {
                 const City& q = g.cities[size_t(k)];
                 if (country(q) == owner[size_t(c)] && q.people >= 40) ++sources;
             }
-            for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
+            for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q); else if (q >= 0 && !beside) beside = enemies(o, owner[size_t(q)]);
         }
+        // A land with a town that no enemy lies beside, Northern Ireland, is shut in by nobody: a division in Belfast had laid down its arms.
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
         // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
-        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
+        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o)) || (!beside && sources >= 1)), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
         // On Asia's chart an army at home lives in its towns and villages, with a railway or without one; and who has the sea feeds his by it, up the great rivers too. docs/asia.md, row F, has the rest to do
         std::vector<int> stores_;
         if (g.sheet(c0)) {

@@ -1,6 +1,6 @@
 // An enemy worth fighting: five short wars on one front each, held against history or common sense. What a staff does when its front breaks, whether the odds see what stands there, and what
 // comes of it. Needs the map with the south: WW2_DATA. Some seconds to a minute each; docs/enemy.md says what the marks are and what came out.
-//   test_enemy [a|b|c|d|e|f|h|p|s]... [--seed S] [--days D] [--log] [--trace] [--why] [--cut]
+//   test_enemy [a|b|c|d|e|f|h|p|s]... [--seed S] [--days D] [--log] [--trace] [--why] [--cut] [--dry]
 //     a  the west in September 1939, and a French player sends everything he has at Cologne
 //     b  the west from 10 May 1940, everybody led by his staff
 //     c  the desert, 9 December 1940: a small quick force against a large one in camps
@@ -10,7 +10,7 @@
 //     p  September 1939 as it was: what must not be lost over the others
 //     h  what his armies ask a player in a month, who signs the first course of their staffs each time
 //     s  ten attacks, each in a war of its own: the odds on the slip and the outcome
-//   --cut: every division that was without a way home for a day, how it stood then, and what became of it
+//   --cut: every division that was without a way home for a day, how it stood then, and what became of it; --dry: as if there were no rivers, as it was from 21 to 24 December 2026
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -26,7 +26,7 @@
 using namespace campaign;
 
 namespace {
-struct Args { uint64_t seed = 1; int days = 0; bool log = false, trace = false, why = false, cut = false; } args;
+struct Args { uint64_t seed = 1; int days = 0; bool log = false, trace = false, why = false, cut = false, dry = false; } args;
 map::World world;
 std::shared_ptr<Ground> base;
 Files files;
@@ -570,13 +570,14 @@ int main(int argc, char** argv) {
         const std::string a = argv[i];
         if (a == "--seed" && i + 1 < argc) args.seed = std::strtoull(argv[++i], nullptr, 10);
         else if (a == "--days" && i + 1 < argc) args.days = std::atoi(argv[++i]);
-        else if (a == "--log") args.log = true; else if (a == "--trace") args.trace = true; else if (a == "--why") args.why = true; else if (a == "--cut") args.cut = true;
+        else if (a == "--log") args.log = true; else if (a == "--trace") args.trace = true; else if (a == "--why") args.why = true; else if (a == "--cut") args.cut = true; else if (a == "--dry") args.dry = true;
         else which += a;
     }
     if (which.empty()) which = "c";
     if (!data || !world.open(std::string(data) + "/europe.map", std::string(data) + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
     base = readGround(world, error);
     if (!base) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (args.dry) std::fill(base->river.begin(), base->river.end(), uint8_t(0)), std::fill(base->great.begin(), base->great.end(), uint8_t(0));
     files = findFiles(argv[0]);
     for (char k : which) {
         const auto t = std::chrono::steady_clock::now();

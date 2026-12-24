@@ -1,0 +1,303 @@
+// Wars beyond the chart, until a chart of their own comes (docs/powers.md, "Wars afield"). Land there is told by pieces, the globe's areas, which change hands whole; an army by its men and what they are
+// worth. Once a week everybody who is at war there sees how much of his army is free: what holds down taken land and what watches a neighbour he fears is not. With it he goes for the piece that is worth
+// most and costs least; the other side stands along the whole front, and the more of it there is the thinner. Nothing here has a date, and it decides nothing on the chart but what others think of him.
+#include "campaign.hpp"
+#include "diplomacy.hpp"
+#include "calendar.hpp"
+#include "map/ball.hpp"
+#include "map/world.hpp"
+#include "states/table.hpp"
+#include <algorithm>
+#include <cmath>
+#include <map>
+
+namespace campaign {
+using states::Table;
+namespace {
+constexpr int kMen = 15000;                                     // of a division, as everywhere
+constexpr int kFears = 100, kWatch = 350;                       // States::alarm, tenths, from which on a neighbour is watched; of the army, thousandths at most, that stand there
+constexpr int kStrikes = 600;                                   // thousandths of what is free that go into attacks. Ours, as all that follows
+constexpr int kEach = 90;                                       // thousands of men worth as much as Germans that are enough for an attack of their own
+constexpr int kDense = 2600, kThick = 620;                      // what stands before an attack: a piece's own share of the front, so many thousandths of it, and never more than so many thousandths of the army
+constexpr int kGather = 45, kGathered = 600;                    // thousandths more in every week of the attack, for the defenders come together there; and at most
+constexpr int kPace = 230, kLeast = 1150;                       // thousandths of a piece of fifteen million people that fall in a week when the attackers are twice as strong; odds that a staff wants to see before it begins
+constexpr int kFog = 220;                                       // thousandths by which a staff may be wrong about these odds
+constexpr int kRailed = 70, kCarted = 200, kShipped = 100;      // thousandths of an attack that are lost on the way: for each piece with a railway or a river, for each without, and over the sea
+constexpr int kMud = 700;                                       // what is left of it in the months of the rains
+constexpr int kSliver = 130;                                    // thousands of people below which a part goes with the next
+constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast
+constexpr int kBand = 2, kRaid = 12, kRest = 52;                // partisans strike all along the railways when they are so many to a thousand people of the land taken from their side; for so many weeks; and not again for so many
+constexpr int kTorn = 1300;                                     // what holding that land asks for while they do
+int64_t scaled(int64_t v, int64_t by) { return v * by / 1000; }
+}  // namespace
+
+// Pieces, who holds them on the first day, and what of the armies of Europe's powers stands out there.
+void readAfield(const std::string& folder, const map::World& world, int day, const states::Data& d, Campaign& c, std::vector<std::string>& notes) {
+    if (!world.globe || !c.afar) return;
+    const map::Globe& g = *world.globe;
+    const bool late = day >= calendar::dayOf(1939, 6, 24);
+    const int e = late ? 1 : 0;
+    std::string why;
+    auto out = std::make_shared<Afield>();
+    Table t;
+    std::map<std::string, size_t> row;                          // by province, and by province and cuts
+    if (!t.read(folder + "/pieces.tsv", why)) { notes.push_back("wars afield: " + why); return; }
+    for (size_t i = 0; i < t.rows.size(); ++i) row[t.at(i, "adm1")] = i;
+    auto told = [&](const std::string& unit, const std::string& key, const char* what) {       // of the part, or of its province
+        if (const auto q = row.find(key == unit ? unit + "/" : key); q != row.end()) if (const std::string s = t.at(q->second, what); !s.empty()) return s;
+        return t.at(row.at(unit), what);
+    };
+    // How large each area is, and where its middle lies: by the globe's picture of areas, ten kilometres fine at the equator.
+    struct Mid { double n = 0, x = 0, y = 0, z = 0; };
+    std::vector<Mid> mid(g.areas.size());
+    constexpr int kWide = 4096, kHigh = 2048;
+    std::vector<uint8_t> picture(size_t(kWide) * kHigh * 2);
+    for (auto& k : g.chunks) if (g.pictures[k.picture].name == "area" && !k.level && size_t(k.row + k.rows) * kWide * 2 <= picture.size()) {
+        std::vector<uint8_t> part;
+        if (g.read(k, part)) std::copy(part.begin(), part.end(), picture.begin() + ptrdiff_t(size_t(k.row) * kWide * 2));
+    }
+    auto areaAt = [&](int x, int y) { const size_t i = (size_t(y) * kWide + size_t(x & (kWide - 1))) * 2; return uint16_t(picture[i] | picture[i + 1] << 8); };
+    std::vector<double> east(kWide), north(kWide);
+    for (int x = 0; x < kWide; ++x) { const double lon = ((x + 0.5) / kWide * 360 - 180) * 0.0174532925; east[size_t(x)] = std::cos(lon), north[size_t(x)] = std::sin(lon); }
+    std::vector<uint8_t> sea(g.areas.size());                   // whether open water touches it: the shallows belong to the land beside them
+    for (int y = 1; y + 1 < kHigh; y += 2) {                    // every fourth place is enough
+        const double lat = ((y + 0.5) / kHigh * 180 - 90) * 0.0174532925, w = std::cos(lat), up = w * std::sin(lat);
+        for (int x = 0; x < kWide; x += 2) if (const uint16_t a = areaAt(x, y); a && a < mid.size()) {
+            Mid& m = mid[a];
+            m.n += w, m.x += w * w * east[size_t(x)], m.y += w * w * north[size_t(x)], m.z += up;
+            if (!sea[a]) sea[a] = !areaAt(x + 1, y) || !areaAt(x - 1, y) || !areaAt(x, y + 1) || !areaAt(x, y - 1);
+        }
+    }
+    auto country = [&](uint16_t realm) { return realm ? landOf(c, g, realm, e, true) : uint8_t(0); };
+    std::map<std::string, size_t> whole;                        // land without a row: one piece for each realm
+    // The parts of a province that have no figure of their own share what is left of it by their size.
+    auto keyOf = [&](size_t a) { std::string k = g.areas[a].unit; for (auto& w : g.areas[a].cuts) k += "/" + w; return k; };
+    std::map<std::string, double> size, left;
+    std::map<std::string, double> own;                          // of the areas of one part
+    std::vector<uint8_t> split(g.realms.size());                // whether some of its land is told by provinces: then the rest of it, islets and slivers, is not told
+    for (size_t a = 1; a < g.areas.size(); ++a) if (const std::string& u = g.areas[a].unit; row.count(u)) own[keyOf(a)] += mid[a].n, split[g.areas[a].owner[0]] = split[g.areas[a].owner[1]] = 1;
+    for (size_t a = 1; a < g.areas.size(); ++a) if (const std::string& u = g.areas[a].unit; row.count(u)) if (const std::string k = keyOf(a); own.count(k)) {
+        const int fixed = k == u || !row.count(k) ? 0 : t.number(row.at(k), "people");
+        left.try_emplace(u, t.number(row.at(u), "people"));
+        if (fixed) left[u] -= fixed; else size[u] += own[k];
+        own.erase(k);
+    }
+    std::vector<int> pieceOf(g.areas.size(), -1);
+    std::vector<Mid> of;
+    for (size_t a = 1; a < g.areas.size(); ++a) {
+        const auto& q = g.areas[a];
+        const auto at = row.find(q.unit);
+        const map::Realm& r = g.realms[q.owner[e]];
+        if (!q.owner[e] || mid[a].n <= 0) continue;
+        const uint8_t owner = country(q.owner[e]), holder = country(q.holder[e]);
+        size_t k = out->pieces.size();
+        if (at == row.end()) {                                  // only where a power beyond the chart, or a colony, lies
+            if (!owner || split[q.owner[e]] || (owner < kFar && r.holder[e] == q.owner[e])) continue;
+            if (const auto [w, fresh] = whole.try_emplace(r.id, k); !fresh) k = w->second;
+        }
+        if (k == out->pieces.size()) {
+            Piece p;
+            p.owner = owner, p.first = holder ? holder : owner;
+            if (at == row.end()) p.key = r.id, p.name = r.name[e], p.people = int32_t(r.people[e] / 1000), p.rough = 130;
+            else {
+                p.key = keyOf(a), p.name = told(q.unit, p.key, "name"), p.town = told(q.unit, p.key, "town"), p.rough = int16_t(std::stoi("0" + told(q.unit, p.key, "rough")));
+                p.hub = told(q.unit, p.key, "hub") == "1", p.line = told(q.unit, p.key, "line") == "1";
+                if (const std::string wet = told(q.unit, p.key, "wet"); wet.size() > 2) p.wet[0] = int8_t(std::atoi(wet.c_str())), p.wet[1] = int8_t(std::atoi(wet.c_str() + wet.find('-') + 1));
+                if (const auto k_ = row.find(p.key); p.key != q.unit && k_ != row.end()) p.people = t.number(k_->second, "people");
+            }
+            out->pieces.push_back(std::move(p)), of.push_back({});
+        }
+        Piece& p = out->pieces[k];
+        p.areas.push_back(uint16_t(a)), pieceOf[a] = int(k), p.coast |= sea[a] != 0;
+        if (at != row.end() && (p.key == q.unit || !row.count(p.key) || !t.number(row.at(p.key), "people"))) p.people += int32_t(std::max(0.0, left[q.unit]) * mid[a].n / std::max(1e-9, size[q.unit]));
+        Mid& m = of[k];
+        m.n += mid[a].n, m.x += mid[a].x, m.y += mid[a].y, m.z += mid[a].z;
+    }
+    for (size_t k = 0; k < of.size(); ++k) out->pieces[k].lon = float(std::atan2(of[k].y, of[k].x) * 57.29577951), out->pieces[k].lat = float(std::atan2(of[k].z, std::hypot(of[k].x, of[k].y)) * 57.29577951);
+    for (auto& l : g.borders) if (l.one < pieceOf.size() && l.other < pieceOf.size()) {
+        const int x = pieceOf[l.one], y = pieceOf[l.other];
+        if (x >= 0 && y >= 0 && x != y) for (auto [p, o] : {std::pair{x, y}, {y, x}}) if (auto& b = out->pieces[size_t(p)].beside; std::find(b.begin(), b.end(), int16_t(o)) == b.end()) b.push_back(int16_t(o));
+    }
+    // What each is like in such a war, and how many men it has out there.
+    if (Table w; w.read(folder + "/states/war.tsv", why)) for (size_t i = 0; i < w.rows.size(); ++i) {
+        const int p = d.power(w.at(i, "power"));
+        const uint8_t n = p >= 0 && size_t(p) < c.cabinets.nation.size() ? c.cabinets.nation[size_t(p)] : uint8_t(0);
+        if (!n) continue;
+        Afield::Way q;
+        q.nation = n, q.worth = int16_t(w.number(i, "worth")), q.grows = w.number(i, "grows") * 1000, q.most = w.number(i, "most") * 1000, q.hold = int16_t(std::lround(std::atof(w.at(i, "hold").c_str()) * 10));
+        q.called = w.number(i, "called") * 1000, q.strikes = int16_t(w.number(i, "strikes")), q.bands = w.at(i, "bands") == "1";
+        if (const Beyond* b = c.beyondOf(n)) q.men = b->men;
+        out->ways.push_back(q);
+    } else notes.push_back("wars afield: " + why);
+    std::map<std::string, int> men;
+    if (Table k; k.read(folder + "/division_types.tsv", why)) for (size_t i = 0; i < k.rows.size(); ++i) men[k.at(i, "type")] = k.number(i, "men");
+    if (Table u; u.read(folder + "/units_" + (late ? "1939-09-01" : "1936-01-01") + ".tsv", why)) for (size_t i = 0; i < u.rows.size(); ++i) {
+        const double lon = std::atof(u.at(i, "lon").c_str()), lat = std::atof(u.at(i, "lat").c_str());
+        if (map::ball::charted(lon, lat) || lon < 60) continue;                 // Africa's garrisons keep quiet in this
+        for (auto& q : out->ways) if (q.nation < kFar && c.nations[q.nation].name == u.at(i, "nation")) if (const auto k = men.find(u.at(i, "type")); k != men.end()) q.men += k->second * (u.at(i, "strength_pct").empty() ? 100 : u.number(i, "strength_pct")) / 100;
+    }
+    // Slivers that the cuts have left over go with the largest land of the same owner beside them.
+    std::vector<int16_t> into(out->pieces.size(), -1);
+    for (size_t k = 0; k < out->pieces.size(); ++k) if (Piece& p = out->pieces[k]; p.key.compare(0, 4, "CHN-") == 0 && p.people < kSliver) {
+        for (int16_t o : p.beside) if (const Piece& q = out->pieces[size_t(o)]; q.owner == p.owner && q.people >= kSliver && (into[k] < 0 || q.people > out->pieces[size_t(into[k])].people)) into[k] = o;
+        if (into[k] >= 0) { Piece& q = out->pieces[size_t(into[k])]; q.people += p.people, q.coast |= p.coast, q.areas.insert(q.areas.end(), p.areas.begin(), p.areas.end()); for (int16_t o : p.beside) q.beside.push_back(o); }
+    }
+    std::vector<int16_t> number(out->pieces.size(), -1);
+    std::vector<Piece> kept;
+    for (size_t k = 0; k < out->pieces.size(); ++k) if (into[k] < 0) number[k] = int16_t(kept.size()), kept.push_back(std::move(out->pieces[k]));
+    for (size_t k = 0; k < number.size(); ++k) if (into[k] >= 0) number[k] = number[size_t(into[k])];
+    for (size_t k = 0; k < kept.size(); ++k) {
+        for (int16_t& o : kept[k].beside) o = number[size_t(o)];
+        std::sort(kept[k].beside.begin(), kept[k].beside.end()), kept[k].beside.erase(std::unique(kept[k].beside.begin(), kept[k].beside.end()), kept[k].beside.end()), std::erase(kept[k].beside, int16_t(k));
+    }
+    out->pieces = std::move(kept);
+    out->realm.assign(kNations, 0);
+    for (size_t r = 1; r < g.realms.size(); ++r) if (g.realms[r].holder[e] == r) if (const uint8_t n = country(uint16_t(r)); n && !out->realm[n]) out->realm[n] = uint16_t(r);
+    c.farLand = std::move(out);
+    c.farHolds.clear();
+    for (auto& p : c.farLand->pieces) c.farHolds.push_back(p.first);
+}
+
+const Afield::Way* Campaign::wayOf(uint8_t n) const { if (farLand) for (auto& w : farLand->ways) if (w.nation == n) return &w; return nullptr; }
+const FarHost* Campaign::farHost(uint8_t n) const { for (auto& h : farHosts) if (h.nation == n) return &h; return nullptr; }
+// Taken land: what he holds that was another's on the first day of the war for it.
+int64_t Campaign::farPeople(uint8_t of, uint8_t by) const { int64_t n = 0; if (farLand) for (size_t k = 0; k < farHolds.size(); ++k) if (farLand->pieces[k].owner == of && (by ? farHolds[k] == by : farHolds[k] == of || friends(of, farHolds[k]))) n += farLand->pieces[k].people; return n; }
+
+// How much of an attack arrives in each piece, thousandths: from his own land by what he and his friends hold, with railways and rivers or without; from the ships on any coast, if the sea is his.
+static std::vector<int16_t> farReach(const Campaign& c, uint8_t n, bool sea) {
+    const auto& P = c.farLand->pieces;
+    std::vector<int16_t> out(P.size(), 0);
+    std::vector<int16_t> open;
+    auto his = [&](uint8_t h) { return h == n || c.friends(n, h); };
+    for (size_t k = 0; k < P.size(); ++k) if (his(P[k].owner) && his(c.farHolds[k])) out[k] = 1000, open.push_back(int16_t(k)); else if (sea && P[k].coast) out[k] = int16_t(1000 - kShipped), open.push_back(int16_t(k));
+    for (size_t i = 0; i < open.size(); ++i) {                  // few pieces, and each is set right once or twice
+        const size_t k = size_t(open[i]);
+        if (!his(c.farHolds[k])) continue;                      // it gets there, and no further
+        for (int16_t o : P[k].beside) if (const int v = out[k] - (P[size_t(o)].line ? kRailed : kCarted); v > out[size_t(o)]) out[size_t(o)] = int16_t(v), open.push_back(o);
+    }
+    return out;
+}
+
+void Campaign::farWar() {
+    if (!farLand || farHolds.size() != farLand->pieces.size() || asleep) return;
+    const auto& P = farLand->pieces;
+    const auto& s = cabinets.states;
+    const int day = hour / 24, month = calendar::dateOf(day).month;
+    // Who is at war with whom out there: one of the two at least lies beyond the chart, and both have an army that can meet.
+    std::vector<uint8_t> all;
+    auto meets = [&](uint8_t a, uint8_t b) { return enemies(a, b) && !nations[a].fallen && !nations[b].fallen && (a >= kFar || b >= kFar); };
+    for (auto& w : farLand->ways) for (auto& o : farLand->ways) if (meets(w.nation, o.nation)) { all.push_back(w.nation); break; }
+    std::erase_if(farPushes, [&](auto& p) { return std::find(all.begin(), all.end(), p.by) == all.end() || !enemies(p.by, farHolds[size_t(p.piece)]); });
+    if (std::none_of(all.begin(), all.end(), [](uint8_t n) { return n >= kFar; })) return;
+    auto name = [&](uint8_t n) { const int p = cabinets.power[n]; return p >= 0 ? s.The(p) : nations[n].name; };
+    auto his = [&](uint8_t n, uint8_t h) { return h == n || friends(n, h); };
+    // The armies: made when the war comes to them, and growing while it lasts, fast at first and ever slower.
+    for (uint8_t n : all) if (!farHost(n)) { FarHost h; h.nation = n, h.men = h.start = h.band = wayOf(n)->men, h.owed = since() < 14 * 24 ? 0 : wayOf(n)->called; farHosts.push_back(h); }
+    struct Force { int64_t whole = 0, free = 0, tons = 0; const Afield::Way* way = nullptr; };
+    std::map<uint8_t, Force> force;
+    for (FarHost& h : farHosts) if (const Afield::Way* w = std::find(all.begin(), all.end(), h.nation) != all.end() ? wayOf(h.nation) : nullptr) {
+        const uint8_t n = h.nation;
+        const int64_t room = std::max<int64_t>(0, w->most - h.men);
+        h.men += int32_t(std::min<int64_t>(room, int64_t(w->grows) / 52 * std::min<int64_t>(1000, room * 2000 / std::max(1, w->most)) / 1000 + h.owed / 8)), h.owed -= int32_t(h.owed / 8);
+        Force f;
+        f.way = w, f.whole = int64_t(h.men) * w->worth / 100;
+        int64_t holds = 0, watch = 0;
+        const bool torn = std::any_of(farHosts.begin(), farHosts.end(), [&](const FarHost& q) { return q.raid > day && enemies(n, q.nation); });
+        for (size_t k = 0; k < P.size(); ++k) if (farHolds[k] == n && P[k].owner != n && enemies(n, P[k].owner)) holds += int64_t(P[k].people) * w->hold / 10;
+        if (torn) holds = scaled(holds, kTorn);
+        if (const int p = cabinets.power[n]; p >= 0) for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t o = cabinets.nation[q]; o && o != n && !enemies(n, o) && !friends(n, o) && !nations[o].fallen && s.view().near[p].has(int(q)) && s.alarm(p, int(q)) >= kFears)
+            watch = std::max(watch, std::min<int64_t>(scaled(f.whole, kWatch), int64_t(s.view().side[q].day30) * kMen / 10 / 3));
+        f.free = std::max<int64_t>(0, f.whole - holds * w->worth / 100 - watch);
+        if (const Beyond* b = beyondOf(n)) f.tons = b->tons; else for (auto& q : sea.ships) if (q.nation == n && !q.gone()) f.tons += q.tons / 6;       // of a fleet at home a part is out there. Ours
+        force[n] = f;
+    }
+    auto side = [&](uint8_t n, auto what) { int64_t v = 0; for (auto& [o, f] : force) if (his(n, o)) v += what(f); return v; };
+    // A front is as long as the land along it is peopled: each piece of it has its share.
+    auto share = [&](size_t k) { return int64_t(1000 + std::min(9000, P[k].people / 3)); };
+    std::map<uint8_t, int64_t> front;
+    for (uint8_t n : all) { int64_t v = 0; for (size_t k = 0; k < P.size(); ++k) if (his(n, farHolds[k]) && std::any_of(P[k].beside.begin(), P[k].beside.end(), [&](int16_t o) { return enemies(n, farHolds[size_t(o)]); })) v += share(k); front[n] = std::max<int64_t>(v, 6000); }
+    auto before = [&](size_t k, int weeks) {                    // what stands before an attack on it
+        const uint8_t h = farHolds[k];
+        const int64_t free = side(h, [](const Force& f) { return f.free; }), part = std::min<int64_t>(kThick, share(k) * kDense / (front.count(h) ? front[h] : 6000));
+        return std::max<int64_t>(2000, scaled(scaled(free, part), 1000 + std::min(kGathered, weeks * kGather)) * P[k].rough / 100);
+    };
+    auto mud = [&](size_t k) { const auto& w = P[k].wet; return w[0] && month >= w[0] && month <= w[1] ? kMud : 1000; };
+    std::map<uint8_t, std::vector<int16_t>> ways;
+    auto way = [&](uint8_t n) -> const std::vector<int16_t>& { auto q = ways.find(n); if (q == ways.end()) q = ways.emplace(n, farReach(*this, n, force[n].tons >= kFleet)).first; return q->second; };
+    auto thrust = [&](uint8_t n, size_t k, int parts) { const Force& f = force[n]; return scaled(scaled(scaled(f.free, kStrikes) * f.way->strikes / 100 / std::max(1, parts), way(n)[k]), mud(k)); };
+    for (uint8_t n : all) {
+        const Force& f = force[n];
+        int mine = 0;
+        for (auto& p : farPushes) mine += p.by == n;
+        const int most = std::clamp(int(f.free * f.way->strikes / 100 / (kEach * 1000)) + (f.free >= 25000), 0, 3);
+        if (mine >= most) continue;
+        // Where to: beside what he or a friend holds, or a coast, if he has the sea.
+        int best = -1, top = 0;
+        for (size_t k = 0; k < P.size(); ++k) if (const uint8_t h = farHolds[k]; h && meets(n, h) && std::none_of(farPushes.begin(), farPushes.end(), [&](auto& p) { return size_t(p.piece) == k; })) {
+            const bool beside = std::any_of(P[k].beside.begin(), P[k].beside.end(), [&](int16_t o) { return his(n, farHolds[size_t(o)]) && !nations[farHolds[size_t(o)]].fallen; });
+            const bool over = !beside && P[k].coast && f.tons >= kFleet && f.tons * 2 > side(h, [](const Force& x) { return x.tons; }) * 3;
+            if (!beside && !over) continue;
+            // What his staff reckons with, and it may be wrong: about the enemy, about the way there, and about who will come to help.
+            const int64_t odds = thrust(n, k, most) * (1000 - kFog + int(unit(int(k) + n * 512, 611, day / 28) * 2 * kFog)) / before(k, 0);
+            if (odds < kLeast) continue;
+            const int v = 100 + (P[k].hub ? 150 : 0) + std::min(200, P[k].people / 100) + int(std::min<int64_t>(200, odds / 10)) - (over ? 60 : 0) + int(unit(int(k), 610, day) * 60);
+            if (v > top) top = v, best = int(k);
+        }
+        if (best < 0) continue;
+        farPushes.push_back({int16_t(best), n, false, day, 0});
+        say(Event::Note, n, -1, 0, name(n) + " attacks towards " + (P[size_t(best)].town.empty() ? P[size_t(best)].name : P[size_t(best)].town)).other = farHolds[size_t(best)];
+    }
+    auto lose = [&](uint8_t who, int64_t worth) { for (FarHost& q : farHosts) if (q.nation == who) { const auto n = int32_t(std::min<int64_t>(q.men / 5, worth * 100 / std::max<int>(1, force[who].way ? force[who].way->worth : 100))); q.men -= n, q.lost += n, q.owed += n; } };
+    // The week's fighting.
+    std::vector<size_t> fell;
+    for (auto& p : farPushes) {
+        const size_t k = size_t(p.piece);
+        const uint8_t h = farHolds[k];
+        int same = 0;
+        for (auto& q : farPushes) same += q.by == p.by;
+        const int64_t mine = thrust(p.by, k, same), them = before(k, (day - p.since) / 7), odds = mine * 1000 / them;
+        const int64_t need = std::clamp<int64_t>(int64_t(P[k].people) * 1000 / 15000, 300, 2200);
+        p.done += int32_t(std::clamp<int64_t>((odds - 1000) * kPace / 1000 * 1000 / need, -90, 300));
+        // Of who attacks, and of who defends by the odds, killed, wounded and taken. Of the ill nothing is said. Ours
+        lose(p.by, std::min(them, mine * 2) * 14 / 1000);
+        const int64_t own = std::min(mine, them * 3) * 18 / 1000, whole = std::max<int64_t>(1, side(h, [](const Force& f) { return f.free; }));
+        for (auto& [o, f] : force) if (his(h, o)) lose(o, own * f.free / whole);
+        const std::string& town = P[k].town;
+        if (!p.town && p.done >= 500 && p.done < 1000 && !town.empty()) p.town = true, say(Event::Note, p.by, -1, 1, name(p.by) + " takes " + town).other = h;
+        if (p.done >= 1000) fell.push_back(k);
+        else if (p.done <= -120 || (p.town && p.done < 300) || (!p.town && day - p.since > 200)) {      // beaten back
+            say(Event::Note, h, -1, 1, town.empty() || !p.town ? name(p.by) + "'s attack on " + (town.empty() ? P[k].name : town) + " is beaten off" : name(P[k].owner == h ? h : farHolds[k]) + " is back in " + town).other = p.by;
+            p.done = -10000;
+        } else if (p.town && day - p.since > 300) say(Event::Note, p.by, -1, 1, name(p.by) + " gives up " + town).other = h, p.done = -10000;       // it cost more to hold than it was worth
+    }
+    for (size_t k : fell) {
+        const auto at = std::find_if(farPushes.begin(), farPushes.end(), [&](auto& p) { return size_t(p.piece) == k; });
+        const uint8_t by = at->by, from = farHolds[k];
+        const bool back = his(by, P[k].owner);
+        farHolds[k] = back ? P[k].owner : by;
+        say(Event::Note, by, -1, at->town ? 0 : 1, name(by) + (back ? " takes back " : at->town ? " holds all of " : " takes ") + (at->town || P[k].town.empty() ? P[k].name : P[k].town)).other = from;
+    }
+    std::erase_if(farPushes, [&](auto& p) { return p.done >= 1000 || p.done <= -10000; });
+    // Behind the front: when partisans have become many, they strike all along the railways at once.
+    for (FarHost& h : farHosts) if (force.count(h.nation) && force[h.nation].way->bands) {
+        std::map<uint8_t, int64_t> under;                       // people of his side's land, by who has taken it
+        for (size_t k = 0; k < P.size(); ++k) if (his(h.nation, P[k].owner) && enemies(h.nation, farHolds[k])) under[farHolds[k]] += P[k].people;
+        for (auto& [o, people] : under) {
+            if (h.raid > day) { lose(h.nation, force[h.nation].whole * 14 / 1000), lose(o, std::min(force[h.nation].whole * 6 / 1000, force[o].whole * 4 / 1000)); continue; }
+            if (int64_t(h.men) < people * kBand || int64_t(h.men) * 10 < int64_t(h.band) * 13 || day - h.raid < kRest * 7) continue;
+            h.raid = day + kRaid * 7, h.band = h.men;
+            say(Event::Note, h.nation, -1, 1, name(h.nation) + "'s partisans strike at once along " + name(o) + "'s railways and mines, hundreds of miles behind the front").other = o;
+        }
+    }
+    // Once a month, how it stands.
+    if (calendar::dateOf(day - 7).month != month) for (uint8_t n : all) if (n >= kFar) {
+        int64_t whole = 0, gone = 0;
+        uint8_t by = 0;
+        for (size_t k = 0; k < P.size(); ++k) if (P[k].owner == n) { whole += P[k].people; if (enemies(n, farHolds[k])) gone += P[k].people, by = farHolds[k]; }
+        if (gone * 100 < whole * 3) continue;
+        std::string at;
+        for (auto& p : farPushes) if (his(by, p.by) && his(n, farHolds[size_t(p.piece)])) { const campaign::Piece& q = P[size_t(p.piece)]; at += (at.empty() ? "; fighting for " : ", ") + (q.town.empty() ? q.name : q.town); }
+        say(Event::Note, n, -1, 0, "The war in " + nations[n].name + ": " + std::to_string((gone + 500) / 1000) + " of its " + std::to_string((whole + 500) / 1000) + " million people live under " + name(by) + (at.empty() ? "; the front stands still" : at)).other = by;
+    }
+}
+}  // namespace campaign

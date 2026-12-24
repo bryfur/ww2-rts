@@ -1,6 +1,7 @@
 // More than 64 countries: the sets of them, how they are saved, and governments behind those of data/states. Seconds.
 //   out/test_powers [FILE.war]        FILE: a war saved by a program that had 64 countries; it must open, and save to the same bytes
 #include "campaign.hpp"
+#include "calendar.hpp"
 #include "map/world.hpp"
 #include "savefile.hpp"
 #include <cstdio>
@@ -28,8 +29,44 @@ bool returns(Nations s, size_t bytes) {
 }
 }  // namespace
 
+// out/test_powers afield [START] [WEEKS] [SEED]: a war beyond the chart alone, week by week, without anything on the chart: seconds.
+static int alone(int argc, char** argv) {
+    const std::string start = argc > 2 ? argv[2] : "1939-09-01", data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    const int weeks = argc > 3 ? std::atoi(argv[3]) : 104;
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    Campaign c;
+    std::vector<std::string> notes;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, start)) return printf("FAIL  %s\n", error.c_str()), 1;
+    for (auto& l : notes) if (l.find("afield") != l.npos || l.find("world") != l.npos) printf("      %s\n", l.c_str());
+    if (argc > 4) c.seed = std::strtoull(argv[4], nullptr, 10);
+    if (!c.farLand) return printf("FAIL  nothing afield\n"), 1;
+    auto id = [&](const char* name) { for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
+    const uint8_t jp = id("Japan"), cn = id("China");
+    printf("%zu pieces\n", c.farLand->pieces.size());
+    if (argc > 5) for (auto& p : c.farLand->pieces) printf("  %-28s %-34s %6d th  %3d %s %s  of %s held by %s, beside %zu  %.1f %.1f\n", p.name.c_str(), p.key.c_str(), p.people, p.rough, p.hub ? "hub" : "   ", p.coast ? "coast" : "     ", c.nations[p.owner].name.c_str(), c.nations[p.first].name.c_str(), p.beside.size(), double(p.lon), double(p.lat));
+    if (start < "1937") c.hour = calendar::dayOf(1937, 7, 9) * 24;
+    if (start < "1937") for (const char* n : {"China", "Kwangsi", "Kwangtung", "Shansi and Suiyuan", "Szechwan", "Yunnan", "Communist China", "Hopei-Chahar", "Shensi and Kansu", "Tsinghai"}) if (const uint8_t o = id(n)) { c.nations[jp].foes.add(o), c.nations[o].foes.add(jp); if (o != cn) c.nations[cn].friends.add(o), c.nations[o].friends.add(cn); for (const char* m : {"China", "Kwangsi", "Kwangtung", "Shansi and Suiyuan", "Szechwan", "Yunnan", "Communist China", "Hopei-Chahar", "Shensi and Kansu", "Tsinghai"}) if (id(m) != o) c.nations[o].friends.add(id(m)); }
+    size_t told = c.events.size();
+    for (int w = 0; w < weeks; ++w) {
+        c.hour += 7 * 24, c.farWar();
+        for (; told < c.events.size(); ++told) printf("%-20s %s\n", dateOf(c.events[told].hour / 24).c_str(), c.events[told].text.c_str());
+        if (w % 13 == 12) {
+            printf("  -- %s:", dateOf(c.hour / 24).c_str());
+            for (auto& h : c.farHosts) printf(" %s %d th men, lost %d;", c.nations[h.nation].name.c_str(), h.men / 1000, h.lost / 1000);
+            printf(" of China's people held by Japan %d million;", int(c.farPeople(cn, jp) / 1000));
+            for (auto& p : c.farPushes) printf(" %s->%s %d", c.nations[p.by].name.c_str(), c.farLand->pieces[size_t(p.piece)].name.c_str(), p.done);
+            printf("\n");
+        }
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 0);
+    if (argc > 1 && !std::strcmp(argv[1], "afield")) return alone(argc, argv);
     Nations a{3, 70, 191}, b{70, 5};
     std::vector<int> order;
     for (int n : a | b) order.push_back(n);

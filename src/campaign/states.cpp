@@ -30,6 +30,12 @@ states::View Campaign::view() const {
             s.day30 = int32_t(int64_t(w->men) * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
             for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(int(q));
             s.level = s.foes ? states::Level::General : states::Level::Peace;
+            if (const FarHost* h = farHost(n); h && a.foes && farLand) {          // a war out there: what is left of its army and of its land, and whether its government still sits where it sat
+                s.day30 = int32_t(int64_t(h->men) * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->lost) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->lost)));
+                int64_t all = 0, gone = 0;
+                for (size_t i = 0; i < farHolds.size(); ++i) if (const campaign::Piece& q = farLand->pieces[i]; q.owner == n) all += q.people, gone += enemies(n, farHolds[i]) ? q.people : 0;
+                s.land = int16_t(all ? gone * 1000 / all : 0), s.capital = gone * 5 < all;          // it has moved when a fifth of the people are under the enemy
+            }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));
             continue;
@@ -143,6 +149,7 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
+    if (farLand && hour / 24 % 7 == 3) farWar();
     if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();

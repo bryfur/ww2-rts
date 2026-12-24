@@ -615,6 +615,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         k.data = states_;
+        readAfield(f.own + "/../world", world, at.day, *states_, c, notes);
         // Who lives where, and what was wanted: for the table at which wars end.
         auto accords = std::make_shared<peace::Data>();
         if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) notes.push_back("no peace table: " + worse);

@@ -1,0 +1,38 @@
+# How a power fights beyond the chart, where a war is told by land that changes hands (src/campaign/afield.cpp, docs/powers.md). All sizes ours, set so that the war of 1937 to 1941 comes out near
+# history's: Peiping in weeks, Shanghai in three months, Hankow and Canton after fifteen, and then a front that stands still because half of the army holds down what it has taken.
+# worth   what 15,000 of its men are worth against as many Germans of 1939: training, guns, aircraft; per cent
+# grows   thousands of men it can raise and arm in a year of war, beside those that replace losses
+# most    thousands of men it can keep under arms
+# hold    men it needs to hold down a thousand people of taken land
+# called  thousands of trained men it has at home for the first months of a war
+# strikes what of that worth it brings to an attack, where guns, aircraft and staffs are wanted; per cent
+# bands   1: fights as partisans behind the enemy too
+power	worth	called	grows	most	hold	strikes	bands	reason
+JP	95	450	420	1100	1.7	100	0	17 divisions in July 1937, 41 in September 1939, 51 at the end of 1941; a million men in China by the end of 1938 with trains and navy
+CN	24	350	900	2600	0.8	45	0	German advisers, a few good divisions, no guns to speak of; everybody of a village can be called up
+CCP	20	0	150	500	0.2	30	1	Few rifles; the villages feed it
+KWS	26	0	120	300	0.8	50	0	The best of the provinces' armies
+KTG	20	0	60	200	0.8	40	0	
+SHN	20	0	40	160	0.8	40	0	
+SZC	15	0	150	400	0.8	40	0	Straw sandals and two opium pipes, it was said; they died at Tengxian to the last man
+YUN	20	0	60	160	0.8	40	0	French guns of its own
+MTS	18	0	15	50	0.8	40	0	Horsemen
+MNS	12	0	10	35	0.8	40	0	
+NEA	16	0	30	150	0.8	40	0	
+SIK	12	0	10	40	0.8	40	0	
+MCK	12	0	20	90	1.0	40	0	Runs over or runs away
+MN	45	0	20	60	1.0	60	0	Trained and armed by the Red Army
+SU	80	600	500	3000	1.5	90	0	
+GB	70	60	60	400	0.8	90	0	What stands east of Suez
+FR	45	0	20	100	1.0	60	0	Indochina, cut off
+NL	35	0	15	90	1.0	30	0	The Indies' army was made to keep order, not to fight a war
+US	80	200	900	4000	0.8	100	0	
+PHI	18	60	40	130	0.8	40	0	
+TH	35	30	20	120	1.0	40	0	
+IND	50	100	250	1500	0.8	80	0	
+AU	70	60	100	450	0.8	90	0	
+NZ	70	0	25	120	0.8	90	0	
+PE	30	0	10	60	1.0	40	0	
+EC	18	0	4	20	1.0	40	0	
+BO	25	0	10	60	1.0	40	0	
+PY	28	0	10	60	1.0	40	0	

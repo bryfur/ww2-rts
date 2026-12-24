@@ -1,0 +1,166 @@
+# The long aims of China: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+# The dykes, the recruits, the camps and what was done to the Communists' and the government's own people are no step, no price and no gain; they are told in the Report, whichever path is walked.
+
+path cn_hold
+title Space for time
+history
+weight 70
+aim Do not sign, do not break, and be there when others have to fight Japan as well.
+text China has neither guns nor ships. It has land, people and patience. If the war lasts for long enough somebody else will be drawn into it, and then it can be won.
+text The regime stays, with its one party and its secret service. What it does, and what is done to its people, the Report tells.
+wanted Chiang Kai-shek; Chiang Pai-li, who had written it down in 1937; and by another way Mao Tse-tung.
+source CN_WAR; CN_CHIANG; memory
+won China sits at the table of the great powers.
+fails beaten:CN = China has laid down its arms.
+step cn_hold1
+act unitedfront
+title Two who hate each other
+text The Red Army gets a number, and Moscow lets its aircraft fly.
+step cn_hold2
+act shanghai
+title Shanghai
+text The best divisions are burnt in three months, and the whole world has watched.
+step cn_hold3
+when losing:CN
+title Behind the gorges
+text The government goes up the river, and the universities, the lathes and the panda of the zoo with it.
+step cn_hold4
+when war:JP-US
+title The others
+text On an ordinary Monday China is no longer alone.
+
+path cn_works
+title Thirty good divisions
+start 1936
+against cn_red
+weight 12
+more 10 !war:JP-CN,!anticomintern
+aim An army that can meet the Japanese on the plain, and works that it can live on.
+text General von Falkenhausen asks for three years, the Resources Commission for five. Japan will not wait for either of them. Every month in which nothing happens is one more battalion with guns that match.
+wanted General von Falkenhausen; General Chen Cheng; Wong Wen-hao, the geologist who led the Resources Commission.
+source CN_FALKENHAUSEN; memory
+won There are thirty divisions of which the enemy's staff speaks with respect.
+fails losing:CN = The coast is lost, and the works with it.
+step cn_works1
+title Officers who can read a map
+days 90
+text Ten months at Nanking, with sand tables. Whoever fails goes home to his uncle's army.
+takes gold -8
+gives drill 25;staff 97
+told China sends its officers back to school
+step cn_works2
+title Tungsten for guns
+days 80
+need !anticomintern|war:JP-CN = Berlin still takes our ore
+text Two thousand tonnes a year for howitzers with tractors. The invoices go to a trading company.
+gives pace CN 10 for 6;alarm JP 2;favour DE 5 sent it tungsten when it had none
+told Guns come to China for tungsten
+step cn_works3
+title An arsenal in Hunan
+days 200
+need !war:JP-CN = There is peace with Japan
+text Steel, shells and engines behind two ranges of hills. The first chimney can be seen from the railway.
+takes gold -24
+gives landmark factory 112.93 27.83 Siangtan in 30d;pace CN 14 for 12
+told China builds an arsenal in Hunan
+step cn_works4
+title Everything from one hand
+days 120
+odds 60
+odds +20 tried:nankingorder = Canton has come under Nanking
+lost Three governors have accepted the rifles, and sent back the inspectors
+soft
+text The same rifle, the same pay, the same regulations, for thirty divisions from six provinces. The governors are asked for their consent, one after the other, at dinner.
+gives drill 35;staff 94;alarm KWS 2;alarm SZC 2;alarm JP 5;will 5;firm CN 4
+told China has thirty divisions with the same rifle
+
+path cn_peace
+title A peace one can sign
+against cn_hold cn_red
+weight 8
+more 10 losing:CN
+aim End the war while there is still somebody left who can sign for China.
+text Not everybody in Chungking who asks for peace is a traitor. The price is known: silence about Manchuria, and a no to everything else. Whoever offers it has to be back in the south before his own students hear of it.
+text Wang Ching-wei tried it by himself, and became a prisoner in a palace. A government can do it only as a whole.
+wanted Hu Shih until 1937; Chou Fo-hai and Kao Tsung-wu, before they went over; H. H. Kung, through his man in Hong Kong.
+source CN_TRAUTMANN; CN_WANG; JP_UGAKI
+won The Japanese armies go on board. What they leave behind is told by the Report.
+fails war:JP-US = Japan is at war with America, and nobody makes peace alone any more.
+fails beaten:CN = China has laid down its arms.
+step cn_peace1
+title A man in Hong Kong
+days 40
+need war:JP-CN = We are at war with Japan
+text He is nobody's envoy, and says so to everybody whom he meets.
+takes will -2
+gives favour JP 6 sent it somebody to talk to;alarm US 1
+told Somebody talks with the Japanese in Hong Kong
+step cn_peace2
+title Silence about Manchuria
+days 30
+text One sentence in a speech is missing this year. In Tokyo they have noticed it at once, and so have the students of Kunming.
+takes will -4
+gives favour JP 14 fallen silent about Manchuria;alarm JP -5;alarm CCP 8;alarm SU 4
+told China's government no longer speaks of Manchuria
+step cn_peace3
+title The generals are asked
+days 45
+odds 55
+odds +20 losing:CN = Everybody has seen what the war costs
+odds -20 unitedfront = The Communists would have to agree, or be left out
+lost Three commanders of war areas have cabled that they would go on fighting on their own
+soft
+text Kwangsi, Szechwan and Yunnan have lost whole armies. They want to know for what.
+gives staff 104 for 2;firm JP -4
+told Chiang Kai-shek asks the governors about a peace
+step cn_peace4
+title Peace with Tokyo
+days 30
+soft
+text Everything south of the wall, within a year, and a commission on trade.
+ask peace JP
+gives alarm US 3;gold 20;will -3
+told China and Japan make peace
+
+path cn_red
+title One front, in earnest
+against cn_works cn_peace
+weight 8
+more 10 sian,!unitedfront
+aim Fight the war together with the Communists, and leave the reckoning until afterwards.
+text By the agreement of 1937 both fight the same enemy, and in the lists it is so. To mean it Chungking would have to pay, arm and trust those whom it hunted for ten years; and they would have to stop pushing the government's troops out of the villages. General Stilwell will say so in 1944, and be sent home for it.
+wanted Feng Yu-hsiang; Sung Ching-ling, Sun Yat-sen's widow; Chang Hsueh-liang; Edgar Snow's readers.
+source CN_SIAN; CN_FRICTION; memory
+won Behind the enemy's front there is one resistance and not two.
+fails beaten:CN = China has laid down its arms.
+step cn_red1
+title The truce is signed
+days 30
+need sian = After Sian nobody wants the civil war any more
+text Shensi keeps its government, under another name. The blockhouses round it lose their garrisons.
+gives alarm CCP -12;alarm SU -8;alarm JP 5;will 3;favour SU 10 stopped its war against the Communists
+told Nanking ends the civil war by treaty
+step cn_red2
+title Rifles for the north
+days 90
+need war:JP-CN = We are at war with Japan
+text Ten thousand rifles and radios go to the Eighth Route Army. General Ho has the numbers written down.
+takes gold -10;alarm SHN 4
+gives alarm CCP -8;firm JP -4;afield strikes 110 for 360d;alarm SU -4
+told Chungking arms the Eighth Route Army
+step cn_red3
+title One staff for the war behind the front
+days 80
+odds 55
+odds +15 losing:CN = The enemy stands everywhere
+lost In southern Hopei the two have shot at each other again. Both sides send photographs
+soft
+text Where the one side is the other keeps out. For the first time somebody draws it on a map that both of them have.
+gives afield strikes 115 for 720d;firm JP -5;study fieldradio 200;drill 8
+told Government and Communist troops get one staff behind the enemy's front
+step cn_red4
+title A council with seats for all
+days 100
+text The People's Political Council may vote on the budget. It is the first vote of its kind, and the budget is moved.
+gives will 8;alarm US -8;alarm GB -4;staff 103 for 2
+told China's council gets a vote

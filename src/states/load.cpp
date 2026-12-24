@@ -138,7 +138,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "stake") e.kind = E::Stake, ok = t.size() == 3 && value(2) && (e.a = d.question(t[1])) >= 0;
         else if (t[0] == "drop") e.kind = E::Drop, ok = t.size() == 2 && (e.a = d.question(t[1])) >= 0;
         else if (t[0] == "rest") e.kind = E::Rest, ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p;
-        else if (t[0] == "urge") e.kind = E::Urge, ok = t.size() == 3 && value(2) && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p;
+        else if (t[0] == "urge") e.kind = E::Urge, ok = t.size() == 3 && value(2) && (e.a = d.row(t[1])) >= 0 && (d.acts[size_t(e.a)].power == p || d.far(p));
         else if (t[0] == "pledge") e.kind = E::Pledge, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();

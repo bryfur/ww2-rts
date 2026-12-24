@@ -972,9 +972,9 @@ int main(int, char** argv) {
             for (auto& v : bare->data->shells) v = 0;
             for (int k : {nation::Petrol, nation::Diesel}) bare->data->stock[k] = 0;
             for (auto& v : bare->data->floor) v /= 1000;
-            // Against an enemy who stands. Six wars: in one of them chance weighs as much as the shells, and in the land they take it does in three.
+            // Against an enemy who stands. Forty wars: chance moves the sum of six by 6 per cent up or down, and that of forty by 2; it was 79 then, with the limit at 80.
             int full = 0, empty = 0, full2 = 0, empty2 = 0;
-            for (uint64_t seed = 1; seed <= 6; ++seed) {
+            for (uint64_t seed = 1; seed <= 40; ++seed) {
                 Campaign a = backed(shared, true), b = backed(bare, true);
                 a.seed = b.seed = seed;
                 for (auto& q : b.home.depot) q = {};

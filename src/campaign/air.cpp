@@ -467,7 +467,9 @@ void Campaign::air() {
         for (auto& s : bombings) if (s.hour == hour) {          // told in the same words, whoever did it
             s.claimed = int16_t(std::min(1000.0, s.night ? 60 + 100 * unit(s.cell, 41) + s.tons * 0.6 + s.harm * 1.5 : s.harm * 1.7 + 20 + 40 * unit(s.cell, 41)));       // by night they saw fires, and said so
             for (auto& w : wings) if (w.sortie == Sortie::Works && w.nation == s.by && w.zone == zoneOf(s.cell)) s.lost = int16_t(s.lost + w.today.lost);
-            say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : 1, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
+            // The diary has the first raid on a town and every one that killed many; the others stand on the page Air.
+            const bool again = std::any_of(bombings.begin(), bombings.end(), [&](const Strike& o) { return o.cell == s.cell && o.by == s.by && o.hour < hour && hour - o.hour < 14 * 24; });
+            say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : s.dead >= 40 || !again ? 1 : 0, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
         }
     }
     for (int c : g.landCells) if (burnt[size_t(c)] > 5) say(Event::Raid, owner[size_t(c)], c, burnt[size_t(c)] > 20 ? 1 : 0, std::to_string(burnt[size_t(c)]) + " aircraft are destroyed on the ground at " + place(c));

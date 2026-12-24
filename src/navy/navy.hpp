@@ -407,7 +407,7 @@ public:
         int fit = 0, all = 0, squadrons = 0, other = 0;         // its ships that can do that, all of its ships; other: squadrons that are no use for it and stay with their staff
         int hours = 0, trips = 0;                               // until the first of them are there; hours they can stay before they need their harbour
         int ships = 0;                                          // merchant ships a month that pass there: ours for those who guard them, else the enemy's
-        int boats = 0, fields = 0;                              // enemy submarines reported there within five days; minefields of his that are known
+        int boats = 0, fields = 0, magnetic = 0;                // enemy submarines reported there within five days; minefields of his that are known; those of them that nobody can sweep yet
         double ours = 0, theirs = 0;                            // strength of those that go; of his ships known to be at home in that basin or seen there
         std::vector<Point> way;                                 // from its base
     };
@@ -426,6 +426,7 @@ public:
     Men men(int ship) const;                                    // of one that is lost: how many were on board, and how many went down with her. Follows from how she was lost
     int ending(int ship) const { for (auto& [i, a] : after_) if (i == ship) return a.endSecond; return ships[size_t(ship)].endSecond; }        // the second of its hour in which it is lost
     int crew(const Loss& l) const;                              // dead of a merchant ship
+    bool unswept(const Mines& m) const { return m.magnetic && !sweepable(); }    // nobody has a way yet to clear these
     struct Advice { int fleet = -1; Standing order; int ships = 0, boats = 0, guards = 0, fields = 0; };
     std::vector<Advice> counsel(uint8_t nation, const Shore& s) const;          // what is worth doing, the most pressing first
     int trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy = nullptr) const;      // heavy: counted by what they carry, a tramp of 4,500 tons as one; merchant ships a month that pass there: of that country and its friends, or of its enemies

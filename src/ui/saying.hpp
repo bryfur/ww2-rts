@@ -12,6 +12,18 @@ inline std::string plain(std::string s) {
         const size_t of = s.find(" of ", i), space = s.find(' ', i);
         if (of != std::string::npos && of == space) s.insert(i, "a point "), i += 8;       // "south-west of Modlin", and not "South Tyrol" or "west by rail"
     }
+    for (size_t i = 0; (i = s.find(" tons", i)) != std::string::npos; i += 5) {             // "2100 tons" is "2,100 tons"
+        size_t from = i;
+        while (from && s[from - 1] >= '0' && s[from - 1] <= '9') --from;
+        for (size_t k = i; k > from + 3;) k -= 3, s.insert(k, ","), ++i;
+    }
+    return s;
+}
+
+// An order for a narrow line, shorter step by step: "within 120 km of Essen" is "near Essen", and what is kept back is left out.
+inline std::string shorter(std::string s) {
+    if (const size_t a = s.find("within "), b = a == std::string::npos ? a : s.find(" km of ", a); b != std::string::npos) return s.replace(a, b + 7 - a, "near ");
+    if (const size_t a = s.find(", with "), b = a == std::string::npos ? a : s.find(" kept back", a); b != std::string::npos) return s.erase(a, b + 10 - a);
     return s;
 }
 

@@ -353,7 +353,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             p.sign(gx - 6 * s, y + 15 * s, many, 12.5f, kInk, Right);
             gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, float(w.ready) / float(std::max(1, w.start)));
             p.sign(tx, y + 15 * s, trim(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
-            p.sign(tx, y + 30 * s, trim(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
+            p.sign(tx, y + 30 * s, fitting(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
             hots_.push_back({row, [this, &g, h = w.hq, view = p.v.camera.dist] { takeAir(g, h, view); }, [this](int d) { airTop_ -= d; }, "air:" + q.name});
         });
     } else {
@@ -625,7 +625,7 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
         p.t.box(cx, r.y0 + 32 * s, cx + 10 * s, r.y0 + 42 * s, kRed), p.sign(cx + 15 * s, r.y0 + 42 * s, "ours", 12.5f), p.t.box(cx + 58 * s, r.y0 + 32 * s, cx + 68 * s, r.y0 + 42 * s, kBlue), p.sign(cx + 73 * s, r.y0 + 42 * s, "the enemy's, by our count", 12.5f);
         int most = 10;
         for (auto& k : b.weeks) most = std::max({most, k.ours, k.theirs});
-        const float top = r.y0 + 62 * s, foot = r.y1 - 26 * s;
+        const float top = r.y0 + 74 * s, foot = r.y1 - 26 * s;
         const size_t show = std::min<size_t>(b.weeks.size(), 16), from = b.weeks.size() - show;
         const float step = std::min(56 * s, (r.x1 - cx) / float(std::max<size_t>(1, show)));
         p.t.box(cx, foot, r.x1, foot + l, alpha(kInk, 0.6f));
@@ -633,6 +633,7 @@ void Ui::airBillSheet(Paint& p, app::Game& g) {
             const auto& k = b.weeks[i];
             const float bx = cx + float(i - from) * step, bw = step * 0.36f;
             p.t.box(bx + step * 0.1f, foot - (foot - top) * float(k.ours) / float(most), bx + step * 0.1f + bw, foot, kRed), p.t.box(bx + step * 0.14f + bw, foot - (foot - top) * float(k.theirs) / float(most), bx + step * 0.14f + 2 * bw, foot, kBlue);
+            if (step > 40 * s) for (int of : {0, 1}) if (const int n = of ? k.theirs : k.ours) p.sign(bx + step * (of ? 0.68f : 0.28f), foot - (foot - top) * float(n) / float(most) - 4 * s, thousands(n), 10.5f, of ? kBlue : kRed, Centre);
             const std::string d = campaign::dateOf(k.day);
             if (step > 34 * s || (i - from) % 3 == 0) p.sign(bx + step * 0.1f, foot + 15 * s, d.substr(0, d.find(' ') + 4), 11, kFaint);
             if (over({bx, top, bx + step, foot + 16 * s})) hint_ = "Week from " + d.substr(0, d.rfind(' ')) + say(": %d of ours, %d of theirs", k.ours, k.theirs);

@@ -1640,14 +1640,14 @@ told The Prime Minister answers a deputy who asked what the war is for
 
 letter jpw_kiri
 from JP
-writer Colonel Suzuki, Hong Kong
+writer Lieutenant-Colonel Suzuki, Hong Kong
 title A brother of T. V. Soong
 place 114.16 22.28 Hong Kong
 sign anchor
 need losing:CN, since:wangleaves-9, !beaten:GB
 weight 63
-text In a room above a hotel in Hong Kong a man tells our Colonel that he is a brother of T. V. Soong, and so of Chiang's wife. Chungking would make peace, he says. It could be silent about Manchukuo, if it did not have to say anything. It could not have our troops in North China afterwards.
-text The Colonel has had him photographed through a keyhole. The men in Nanking who know the family do not agree about the ears.
+text In a room above a hotel in Hong Kong a man tells our officer that he is a brother of T. V. Soong, and so of Chiang's wife. Chungking would make peace, he says. It could be silent about Manchukuo, if it did not have to say anything. It could not have our troops in North China afterwards.
+text Suzuki has had him photographed through a keyhole. The men in Nanking who know the family do not agree about the ears.
 source JP_KIRI: the talks of December 1939 to September 1940; the man was one of Chungking's agents. The ears are ours
 answer Troops out of the north, within a year
 costs Whoever he is, he takes it with him. In Chungking somebody reads it who had not been meant to.

@@ -26,7 +26,12 @@ std::vector<std::string> customs(const std::string& id, int kg, int year) {
     if (id == "DE") return {"Luchs", "Wolf", "Leopard", "Wisent", "Keiler", "Dachs", "Marder II", "Uhu"};
     if (id == "GB") return {"Crossbow", "Centaur", "Cavalier", "Comet", "Covenanter", "Challenger", "Conqueror", "Kestrel"};
     if (id == "FR") return {"Saumur", "Valmy", "Jemmapes", "Austerlitz", "Eylau", "Fleurus", "Rivoli", "Wagram"};
-    if (id == "SU") return {"T-" + t, "T-" + t + "M", "T-" + std::to_string(kg / 1000 + 20), "T-" + std::to_string(kg / 1000 + 40), "T-" + t + "K"};
+    if (id == "SU") {                                           // the weight, or the next number that no tank of theirs had
+        static const int had[] = {18, 19, 24, 26, 27, 28, 32, 33, 34, 35, 37, 38, 40, 41, 43, 44, 46, 50, 54, 60, 70};
+        std::vector<std::string> v;
+        for (int n = std::max(20, kg / 1000); v.size() < 6; ++n) if (std::find(std::begin(had), std::end(had), n) == std::end(had)) v.push_back("T-" + std::to_string(n));
+        return v;
+    }
     if (id == "IT") return {(kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/" + std::to_string(year % 100), (kg < 8000 ? "L " : kg < 20000 ? "M " : "P ") + t + "/" + std::to_string(year % 100 + 1), "Leone", "Leopardo", "Celere"};
     return {"Verdeja 2", "Lince", "Ebro", "Verdeja 3"};
 }
@@ -120,7 +125,7 @@ void Ui::draftThink(const app::Game& g) {
                 t.men = uint8_t(men);
                 const arsenal::Tank m = arsenal::tank(D, id, t);
                 if (!arsenal::wrong(D, id, t, m).empty() || m.load > 1050) continue;
-                const double v = (arsenal::worth(m, o, foe) + 10) * std::pow(double(o.price) / m.price, 0.6) * std::pow(200.0 / (m.days + 100), 0.25) * (turret ? 0.8 : 1);
+                const double v = (arsenal::worth(m, o, foe) + 10) * std::pow(double(o.price) / m.price, 0.6) * std::pow(200.0 / (m.days + 100), 0.25) * (turret ? 0.8 : 1) * (0.35 + 0.65 * std::min(1.0, arsenal::through(m.pierce, foe.front) / 800.0));         // one that cannot hurt him helps nobody
                 if (v > best) best = v, q.tank = t, q.known = true, made = m, was = o, hull = &h, with = &gun;
             }
         }
@@ -234,7 +239,7 @@ void Ui::draftFoot(Paint& p, app::Game& g, Rect r, const std::string& no, int fr
     const bool free = lab.busy(c) < lab.teams(c);
     const int start = std::max(w.waits, lab.today()), whole = days + std::max(0, w.early - (start - lab.today())) * 6 / 10, again = std::min(whole / 4, 150);
     std::string when = "Ready between " +  month(start + whole * 94 / 100) + " and " + month(start + whole * 106 / 100 + (risk >= 80 ? again : 0) + 14) + ". " + (risk < 60 ? "Hardly anything can go wrong in the trials." : say("Fails in its trials 1 time in %d.", std::max(2, (1000 + risk / 2) / std::max(1, risk))));
-    std::string why = w.waits ? "It has to wait for this: " + w.text + ". Your team begins as soon as it can." : w.early > 60 ? "It is before its time: part of what it is made of has to be found first." : !free ? "All your teams are at work: it begins when one is free." : "One of your teams begins tomorrow.";
+    std::string why = w.waits ? "It has to wait for this: " + w.text + (w.early > start - lab.today() + 60 ? ". And part of it is before its time." : ". Your team begins as soon as it can.") : w.early > 60 ? "It is before its time: part of what it is made of has to be found first." : !free ? "All your teams are at work: it begins when one is free." : "One of your teams begins tomorrow.";
     const float tx = field.x1 + 18 * s, room = r.x1 - tx - 176 * s;
     float y = r.y0 + 20 * s;
     if (!no.empty()) for (auto& t : p.lines(no, 13.5f, room)) p.sign(tx, y, t, 13.5f, kRed), y += 16.5f * s;
@@ -243,7 +248,7 @@ void Ui::draftFoot(Paint& p, app::Game& g, Rect r, const std::string& no, int fr
     const Rect tick{r.x0, r.y0 + 44 * s, r.x0 + 14 * s, r.y0 + 58 * s};
     p.t.frame(tick.x0, tick.y0, tick.x1, tick.y1, l, kInk);
     if (q.instead) p.t.line(tick.x0 + 3 * s, tick.y0 + 7 * s, tick.x0 + 6 * s, tick.y1 - 3 * s, 1.8f * s, kBlue), p.t.line(tick.x0 + 6 * s, tick.y1 - 3 * s, tick.x1 - 2 * s, tick.y0 + 2 * s, 1.8f * s, kBlue);
-    p.sign(tick.x1 + 7 * s, tick.y1 - 2.5f * s, fits(p, "To be built instead of the " + base, 12.5f, field.x1 - tick.x1 + 6 * s), 12.5f);
+    p.sign(tick.x1 + 7 * s, tick.y1 - 2.5f * s, fits(p, "Instead of the " + base, 12.5f, field.x1 - tick.x1 + 6 * s), 12.5f);
     hots_.push_back({{tick.x0, tick.y0 - 3 * s, field.x1, tick.y1 + 3 * s}, [this] { draft_.instead = !draft_.instead, sound::play(sound::Cue::Pencil); }, {}, "draft:instead"});
     if (over({tick.x0, tick.y0 - 3 * s, field.x1, tick.y1 + 3 * s})) hint_ = "The factories stand idle for two months while they change over, and the first pieces cost more work";
     const Rect go{r.x1 - 158 * s, r.y0 + 10 * s, r.x1, r.y0 + 46 * s};
@@ -390,6 +395,7 @@ void Ui::draftTank(Paint& p, app::Game& g, Rect b) {
     if (met) row("Goes through the enemy's front", far(arsenal::through(m.pierce, foe.front)), far(arsenal::through(was.pierce, foe.front)), say("%d mm", foe.front), sign(arsenal::through(m.pierce, foe.front), arsenal::through(was.pierce, foe.front)));
     const int hit = met ? arsenal::through(foe.pierce, m.front) : 0, hit0 = met ? arsenal::through(foe.pierce, was.front) : 0;
     if (met) row("He goes through ours", far(hit), far(hit0), say("%d mm at 500 m", foe.pierce[1]), sign(hit0, hit));
+    if (!met) row("Goes through at 500 m", say("%d mm", m.pierce[1]), say("%d", was.pierce[1]), "", sign(m.pierce[1], was.pierce[1])), row("Front armour", say("%d mm", m.front), say("%d", was.front), "", sign(m.front, was.front));
     row("Of 100 on a march of 200 km", say("%d fall out", m.stands), std::to_string(was.stands), "", sign(was.stands, m.stands, 0));
     row("Petrol for 100 km", say("%d litres", m.litres), std::to_string(was.litres), "", sign(was.litres, m.litres, 4));
     row("Steel, and hours of work", tonnes(m.steel) + ", " + thousands(m.hours), tonnes(was.steel) + ", " + thousands(was.hours), "", sign(was.hours, m.hours, 400));
@@ -406,7 +412,7 @@ void Ui::draftTank(Paint& p, app::Game& g, Rect b) {
         team(x + 160 * s, a.ours, kBlue), team(x + 322 * s, a.theirs, kRed);
         p.sign(x + 484 * s, y + 13 * s, fits(p, say("%d of ours left, %d of theirs, after %d min", a.ours, a.theirs, a.minutes), 12.5f, e - x - 484 * s), 12.5f);
         y += 21 * s;
-        p.sign(x + 160 * s, y + 9 * s, say("The %s: %d left, %d of theirs.", h->name.c_str(), o.ours, o.theirs), 12, kFaint);
+        p.sign(x + 160 * s, y + 9 * s, say("The %s: %d left, %d of theirs, after %d min.", h->name.c_str(), o.ours, o.theirs, o.minutes), 12, kFaint);
     } else y += 20 * s, p.sign(x, y, "We know of nobody else's tanks yet: nothing to measure it against.", 12.5f, kFaint);
 
     const auto needs = arsenal::needs(D, id, t);
@@ -469,7 +475,8 @@ void Ui::rangeMap(Paint& p, const app::Game& g, Rect r, int cell, int far, int w
     int named = 0;
     for (auto& t : towns) if (t.people >= 250 && named < 9) {
         const double dx = G.mapX(t.cell) - cx, dy = G.mapY(t.cell) - cy;
-        const float x = mx + float(dx / scale), y = my - float(dy / scale);
+        float x = mx + float(dx / scale), y = my - float(dy / scale);
+        if (std::hypot(x - mx, y - my) < 12 * s) x = mx, y = my;         // it starts there
         const std::string name = campaign::english(t.name);
         const float w = p.t.width(name, {11 * s, 0, 0, 0.012f, Text::Sign});
         const Rect at{x - 3 * s, y - 9 * s, x + w + 8 * s, y + 6 * s};
@@ -491,7 +498,7 @@ void Ui::draftPlane(Paint& p, app::Game& g, Rect b) {
     draftThinkAir(g);
     if (t.frame.empty()) {                                      // what he can have today, first of all
         if (q.flies.known) t = q.flies.plane;
-        else for (auto* f : frames) if (t.frame.empty() || whence(g, {f->needs}, f->from).now) { t = arsenal::usual(*f); if (whence(g, {f->needs}, f->from).now) break; }
+        else for (auto* f : frames) if (t.frame.empty() || whence(g, {f->needs}, f->from).now) { t = arsenal::usual(*f), t.armour = std::max<uint8_t>(t.armour, 1); if (whence(g, {f->needs}, f->from).now) break; }        // with a plate behind the pilot, so that it is something new
     }
     const arsenal::Frame* f = D.frame(id, t.frame);
     if (!f) { p.sign(b.x0, b.y0 + 20 * p.s, "This country buys its aircraft abroad.", 14); return; }

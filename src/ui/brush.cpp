@@ -167,7 +167,7 @@ bool Ui::signHand(app::Game& g) {
         const Reply r = c.direct(w.hq, it->second);
         if (!r) { why = bare(q.name) + ": " + campaign::words(r.answer); continue; }
         did("order");
-        if (q.order.stance == campaign::Stance::Attack) did("attack");
+        if (q.order.stance == campaign::Stance::Attack) did("attack"), helpAttack(g, {w.hq});
         g.report("directive " + q.name + ": " + words + " in " + std::to_string(r.arrives));
         orders.push_back({w.hq, it->second}), sent.push_back(bare(q.name)), what = words, at.x += w.at.x, at.y += w.at.y, pencils_.erase(it);
     }

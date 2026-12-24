@@ -9,7 +9,7 @@ A staff, of the computer or of the player, reads what its reports say, and never
 **A report** (`Report`, one for each foreign division a country has ever heard of) says where, when, how strong, by whom it was brought, and whether its name is known. It can be late (the hour is that of the sighting, not of the letter), wrong (a scout counts a quarter too many) or a lie. A lie is a report about a division that exists and stands elsewhere: so a deception borrows the names of real divisions, as in history, takes them away from where they are thought to be, and falls down when somebody meets them elsewhere. Nothing marks it for whoever reads it.
 What is old is not thrown away: half of the trust in it is gone after three weeks, sooner for somebody on the march.
 
-**What has not been seen is not nothing.** For each country there is an estimate of the whole: the yearbook of the last peace, what the neighbours and attachés see being raised, less what one claims to have destroyed. It is renewed once a month in peace and once a week by whoever fights it, with an error of its own that is smaller where the service is good and larger where the country is closed. What the reports do not place of it is spread over where it could be (`haunt()`): behind the fronts it has with its enemies, along the borders by which it could be attacked or attack, in its garrison towns; never where one looks oneself, nor for three weeks where a photograph has shown nobody.
+**What has not been seen is not nothing.** For each country there is an estimate of the whole: the yearbook of the last peace, what the neighbours and attachés see being raised, less what one claims to have destroyed. It is renewed once a month in peace and every three days by whoever fights it, with an error of its own that is smaller where the service is good and larger where the country is closed. What the reports do not place of it is spread over where it could be (`haunt()`): behind the fronts it has with its enemies, along the borders by which it could be attacked or attack, in its garrison towns; never where one looks oneself, nor for three weeks where a photograph has shown nobody.
 
 `believed(nation)` is that picture: reports with their trust, and the spread rest. These sums read it and nothing else: the theatres of the supreme command (`picture()`, `answers_()`), the odds of an attack (`stretches()`, `prospect()`, `stopsNow()`, `means()`, `opposite()`), help for an ally (`weighAlly()`), who goes to which border (`spare()`, `posts()`), a neutral's army on the border (`survey()`), and the governments (`states::View::seen`). What a staff sees within a day's march (`seen_`, `fear_`) comes from fresh reports, as before.
 
@@ -34,7 +34,7 @@ What is old is not thrown away: half of the trust in it is gone after three week
 
 **Deception.** Tents, wireless sets and lorries at a place for some of one's own divisions, or a rumour in a capital. It gives the other's sources reports by the same rates as real troops would. Photographs, agents, a cipher that is read, a patrol that walks into the place, or the division itself met elsewhere, uncover it. The computer's staffs do it before a prepared attack, some more than others (`services.tsv`). The player reads in the diary what he had been made to believe, when it has come out.
 
-**Gatherings.** Every country counts what it believes to stand within 100 km of its border, and what is usual there. More than that is an alarm in its government; much more, and it calls up its covering troops. It does so on reports, so a rumour does it as well: that is how a May 1938 comes about, and why it passes.
+**Gatherings.** Every country counts what it believes to stand within 100 km of its border, and what is usual there. More than that is an alarm in its government; much more, and it calls up its covering troops. It does so on reports, so a rumour does it as well: that is how a May 1938 comes about, and why it passes (`Ruse::Hearsay`; `test_blind alarm`). Whoever expects the worst does not wait: two days of such reports are enough.
 
 ## What is true of it
 
@@ -48,10 +48,11 @@ Agents were tortured and shot, by every side's police; resisters and those who h
 
 | | With reports | Everybody sees everything |
 |---|---|---|
-| Poland, seed 1: first Germans before Warsaw, Warsaw, the last resistance | day 7, 27, 29 | day 12, 28, 32 |
-| German killed and wounded; Polish prisoners | 43,000; 658,000 | 45,000; 644,000 |
-| The west, armies of October set into April 1940: resolved after, came after | 18 days, 47 days, 25 divisions | 18 days, 47 days, 24 divisions |
+| Poland, seed 1: first Germans before Warsaw, Warsaw, the last resistance | day 7, 31, 31 | day 12, 28, 32 |
+| German killed and wounded; Polish prisoners | 43,000; 646,000 | 45,000; 644,000 |
+| The west, armies of October set into April 1940: resolved after, came after | 18 days, 47 days, 20 to 25 divisions; seeds 2 and 4: 14 and 27, 43 and 56, 26 and 29, the last with a camp of tents on the upper Rhine that France saw through | 18 days, 47 days, 24 divisions |
 | From 1936, seed 1: Austria; the Sudetenland demanded; Albania | 23 May, 14 September, 12 October 1938 | 5 May, 14 September, 12 October 1938 |
+| From 1936 to September 1938, seeds 1 and 3: border troops called up for nothing | Austria in July 1936 (seed 1), Czechoslovakia in August 1938 (both), home again after nine to eighteen days | by a row of the table, June 1938 |
 | What France believes of the German army on 13 September 1939 | 108 divisions, 43 of them in the west | 108, 41 |
 
 One war shows a kind of mistake and no frequency. A longer comparison, with the owner's leave: two dozen seeds from 1939 to the end of 1940 and a dozen from 1936 to the end of 1939, with and without, and it has to show that the day of the attack in the west, the days on which countries fall, the losses and the share of wars in which France holds stay within the spread they have without reports; that staffs do not attack at worse true odds than they believed more often than one time in five; that no front stands empty for sixty days because nobody knows what is opposite; and how often in ten years of peace a false alarm calls up an army (meant: some three or four in Europe).

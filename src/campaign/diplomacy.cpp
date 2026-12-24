@@ -59,6 +59,9 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         if (c.nations[i].fallen) t.why = "Its army has laid down its arms";
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
         if (!c.enemies(nation, uint8_t(i)) && me >= 0 && p >= 0) for (auto [guest, host] : {std::pair{uint8_t(i), nation}, {nation, uint8_t(i)}}) if (const peace::Exile* e = c.exileOf(guest); e && e->host == c.cabinets.power[host]) t = {Bond::Allied, "The government of " + s.the(c.cabinets.power[guest]) + " sits in " + c.city(host)};
+        // And whoever fights the same enemy is the ally of a government abroad as well, wherever it sits.
+        if (!c.enemies(nation, uint8_t(i)) && me >= 0 && p >= 0) for (auto [guest, ally] : {std::pair{uint8_t(i), nation}, {nation, uint8_t(i)}}) if (const peace::Exile* e = c.exileOf(guest); e && e->lawful && t.bond != Bond::Allied && !c.nations[ally].fallen)
+            for (size_t o = 1; o < c.nations.size(); ++o) if (c.enemies(guest, uint8_t(o)) && c.enemies(ally, uint8_t(o)) && !c.nations[o].fallen && c.cabinets.power[o] >= 0) { t = {Bond::Allied, "The government of " + s.the(c.cabinets.power[guest]) + " fights " + s.us(c.cabinets.power[o]) + " from abroad, at the side of " + s.us(c.cabinets.power[ally])}; break; }
         if (t.bond == Bond::Allied && (c.exileOf(uint8_t(i)) || c.exileOf(nation))) continue;
         if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It takes no part in this";
@@ -333,7 +336,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     // Acts of our own that are about this country.
     const auto& d = *c.cabinets.data;
     const auto all = could(c);
-    for (auto& k : all) for (const char* what : {"more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
+    for (auto& k : all) for (const char* what : {"send:", "more:", "place:", "attack:"}) if (const std::string his = what + std::to_string(int(n)); k.id == his || k.id.starts_with(his + ":")) { Deed x; x.id = k.id, x.title = k.title, x.price = k.price, x.could = true; out.push_back(std::move(x)); }       // troops for an ally: allies.cpp
     for (auto& k : all) if (k.id.starts_with("do:")) if (const int r = d.row(k.id.substr(3)); r >= 0) {
         const auto& a = d.acts[size_t(r)];
         bool about = (a.what == states::Row::Vouch || a.what == states::Row::Join) && a.about[0] == p;

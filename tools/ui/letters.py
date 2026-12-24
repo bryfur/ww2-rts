@@ -113,6 +113,48 @@ p = letter("!", 134); p.rect(4, 0, 130, 122).poly([(0, H), (134, H), (108, 190),
 p = letter("?", 334, left=12); ring(p, 0, 250, 334, H).rect(-20, 200, S - 2, 474, 0).rect(-20, 200, 380, 430, 0).poly([(334 - S - 2, 470), (334, 470), (334, 420), (230, 290), (230, 190), (104, 190), (104, 330)]).rect(104, 0, 230, 122)
 p = letter("/", 250, left=0, right=0); p.poly([(150, H + 30), (250, H + 30), (100, -30), (0, -30)])
 
+p = letter("“", 250); p.poly([(100, H), (112, 470), (0, 470), (28, H)]).poly([(238, H), (250, 470), (138, 470), (166, H)])
+p = letter("”", 250); p.poly([(0, H), (112, H), (72, 450), (12, 450)]).poly([(138, H), (250, H), (210, 450), (150, 450)])
+p = letter("(", 190, right=10); p.round(0, -60, 330, 760, 190, 300, "ad").round(118, 30, 330, 670, 110, 230, "ad", 0).rect(190, -80, 400, 800, 0)
+p = letter(")", 190, left=10); p.a = G["("].a.copy(); p.turn(True, False)
+p = letter("&", 420, right=6); p.round(52, 380, 330, H, 120, 130).round(166, 470, 226, 610, 30, 50, "abcd", 0).round(0, 0, 340, 400, *R).round(S - 8, B - 6, 230, 300, 46, 60, "abcd", 0).poly([(96, 520), (222, 520), (420, 0), (276, 0)]).poly([(300, 330), (408, 330), (330, 60), (236, 60)])
+p = letter("+", 330); p.rect(0, 200, 330, 300).rect(115, 85, 215, 415)
+
+# ---- Letters with marks, for the names of Europe: a capital and what stands over, under or through it. A mark over a letter lies between 745 and 900.
+TOP = 752
+def marked(c, base, *marks):
+    b = G[base]
+    G[c] = p = Pad(b.width, b.left, b.right, -240, 940)
+    i, j = round((p.y0 + p.h / K - b.y0 - b.h / K) * K), 0                                     # both begin at x0; rows run from above
+    p.a[i:i + b.h, :b.w] = b.a
+    m = b.width / 2
+    for k in marks:
+        if k == "umlaut": p.rect(m - 122, TOP, m - 24, TOP + 98).rect(m + 24, TOP, m + 122, TOP + 98)
+        elif k == "acute": p.poly([(m - 50, TOP), (m + 40, TOP), (m + 128, TOP + 140), (m - 2, TOP + 140)])
+        elif k == "grave": p.poly([(m + 50, TOP), (m - 40, TOP), (m - 128, TOP + 140), (m + 2, TOP + 140)])
+        elif k == "hat": p.poly([(m - 150, TOP), (m - 40, TOP), (m, TOP + 60), (m + 40, TOP), (m + 150, TOP), (m + 50, TOP + 138), (m - 50, TOP + 138)])
+        elif k == "caron": p.poly([(m - 150, TOP + 138), (m - 40, TOP + 138), (m, TOP + 78), (m + 40, TOP + 138), (m + 150, TOP + 138), (m + 50, TOP), (m - 50, TOP)])
+        elif k == "dot": p.rect(m - 52, TOP, m + 52, TOP + 104)
+        elif k == "macron": p.rect(m - 130, TOP + 14, m + 130, TOP + 92)
+        elif k == "ring": p.disc(m, TOP + 62, 90).disc(m, TOP + 62, 42, 0)
+        elif k == "breve": p.round(m - 136, TOP, m + 136, TOP + 220, 110, 110, "cd").round(m - 62, TOP + 74, m + 62, TOP + 260, 50, 50, "cd", 0).rect(m - 200, TOP + 130, m + 200, TOP + 300, 0)
+        elif k == "tilde": p.poly([(m - 150, TOP + 6), (m - 150, TOP + 74), (m - 92, TOP + 116), (m - 30, TOP + 116), (m + 40, TOP + 78), (m + 84, TOP + 78), (m + 150, TOP + 124), (m + 150, TOP + 56), (m + 92, TOP + 10), (m + 30, TOP + 10), (m - 40, TOP + 48), (m - 84, TOP + 48)])
+        elif k == "double": p.poly([(m - 112, TOP), (m - 30, TOP), (m + 26, TOP + 140), (m - 88, TOP + 140)]).poly([(m + 24, TOP), (m + 106, TOP), (m + 162, TOP + 140), (m + 48, TOP + 140)])
+        elif k == "ogonek": q = b.width - S / 2; p.poly([(q - 34, 20), (q + 56, 20), (q + 6, -84), (q + 84, -96), (q + 72, -176), (q - 40, -176), (q - 84, -130)])
+        elif k == "cedilla": p.poly([(m - 26, 20), (m + 54, 20), (m + 40, -46), (m + 98, -80), (m + 98, -140), (m + 50, -186), (m - 96, -186), (m - 96, -120), (m + 2, -120), (m + 8, -96), (m - 44, -84)])
+        elif k == "comma": p.poly([(m - 40, -60), (m + 58, -60), (m + 10, -210), (m - 66, -210)])
+        elif k == "stroke": p.poly([(-52, 206), (212, 356), (212, 262), (-52, 112)])          # through a stem: L
+        elif k == "slash": p.poly([(20, -52), (110, -52), (b.width - 20, H + 52), (b.width - 110, H + 52)])
+        elif k == "bar": p.rect(-46, 304, 176, 400)                                             # through the stem of a D
+    return p
+for c, base, *m in (l.split() for l in """Ä A umlaut|Ö O umlaut|Ü U umlaut|Ë E umlaut|Ï I umlaut|Ÿ Y umlaut|Á A acute|É E acute|Í I acute|Ó O acute|Ú U acute|Ý Y acute|Ć C acute|Ń N acute|Ś S acute|Ź Z acute|Ŕ R acute|Ĺ L acute
+À A grave|È E grave|Ì I grave|Ò O grave|Ù U grave|Â A hat|Ê E hat|Î I hat|Ô O hat|Û U hat|Č C caron|Ď D caron|Ě E caron|Ľ L caron|Ň N caron|Ř R caron|Š S caron|Ť T caron|Ž Z caron|Å A ring|Ů U ring|Ż Z dot|Ė E dot|İ I dot|Ġ G dot
+Ã A tilde|Ñ N tilde|Õ O tilde|Ā A macron|Ē E macron|Ī I macron|Ō O macron|Ū U macron|Ő O double|Ű U double|Ă A breve|Ğ G breve|Ŭ U breve|Ą A ogonek|Ę E ogonek|Į I ogonek|Ų U ogonek|Ç C cedilla|Ş S cedilla|Ţ T comma|Ș S comma|Ț T comma
+Ģ G comma|Ķ K comma|Ļ L comma|Ņ N comma|Ŗ R comma|Ł L stroke|Ø O slash|Đ D bar""".replace("\n", "|").split("|")): marked(c, base, *m)
+p = letter("Æ", 520, left=4, right=14); p.poly([(0, 0), (190, H), (330, H), (330, 0), (212, 0), (212, 150), (170, 150), (134, 0)]).poly([(196, 250), (212, 250), (212, 470)], 0).rect(212, 0, 212 + S, H).rect(212, 0, 520, B).rect(212, H - B, 520, H).rect(212, 298, 490, 298 + B)
+p = letter("Œ", 560, right=14); ring(p, 0, 0, 370, H, "ad").rect(260, 0, 260 + S, H).rect(260, 0, 560, B).rect(260, H - B, 560, H).rect(260, 298, 530, 298 + B)
+p = letter("Þ", 352, right=8); p.rect(0, 0, S, H).round(0, 130, 352, 570, *R, "bc").round(S, 130 + B, 352 - S, 570 - B, *RI, "bc", 0)
+
 # ---- Devices of the emblems, from U+E000. Each lies in a square of 1000 x 1000 about (500, 350); its advance is an em.
 def device(code): G[chr(code)] = q = Pad(1000, 0, 0, -160, 860); return q
 def star(q, cx, cy, r, inner=0.382, v=1, turn=0.0):
@@ -183,5 +225,5 @@ if len(sys.argv) > 2:                                           # to be looked a
                     if X >= 0 and X + ww < im.shape[1] and Y >= 0 and Y + hh < im.shape[0]: im[Y:Y + hh, X:X + ww] = np.minimum(im[Y:Y + hh, X:X + ww], 1 - ink)
                 px += adv * size
         return im
-    im = np.concatenate([write(["THE WAR IN EUROPE"], 230), write(["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789 1939 .,:-–'’!?/", "SOVIET UNION  FRANCE  UNITED KINGDOM", "GERMANY  SPAIN  ITALY  POLAND  JUGOSLAVIA"], 120), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 300), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 40)])
+    im = np.concatenate([write(["THE WAR IN EUROPE"], 230), write(["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789 1939 .,:-–'’!?/", "SOVIET UNION  FRANCE  UNITED KINGDOM", "GERMANY  SPAIN  ITALY  POLAND  JUGOSLAVIA", "TAKE SAARBRÜCKEN  POZNAŃ  ŁÓDŹ  LWÓW  BIAŁYSTOK", "ÄÖÜËÏÁÉÍÓÚĆŚŹÀÈÌÒÂÊÎÔÛČĎĚŇŘŠŤŽÅŮŻĖ", "ÃÑÕĀĒĪŌŪŐŰĂĞĄĘĮŲÇŞȚȘĢĶĻŁØĐÆŒÞ “A” (B) & +"], 120), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 300), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 40)])
     Image.fromarray((im * 255).astype(np.uint8)).save(sys.argv[2])

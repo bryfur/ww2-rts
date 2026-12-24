@@ -300,15 +300,47 @@ bool Campaign::newly(Unit& u) {
     u.fresh = hour, u.held = true;
     return true;
 }
+// "14th Army" where they are numbered, else "Army of Lyon".
+std::string Campaign::nextArmy(int cell) const {
+    int most = 0, many = 0;
+    for (auto& q : hqs) if (q.nation == player && q.level == 2) if (const int n = std::atoi(q.name.c_str()); n > 0 && n < 100 && q.name.find(" Army") != std::string::npos) most = std::max(most, n), ++many;
+    const City* t = landmark(cell, law[size_t(cell)]);
+    if (many < 3) return "Army of " + (t ? english(t->name) : place(cell));
+    const int n = most + 1;
+    return std::to_string(n) + (n % 10 == 1 && n % 100 != 11 ? "st" : n % 10 == 2 && n % 100 != 12 ? "nd" : n % 10 == 3 && n % 100 != 13 ? "rd" : "th") + " Army";
+}
 std::vector<int> Campaign::pool() const {
     std::vector<int> out;
     for (size_t i = 0; waits && i < units.size(); ++i) if (units[i].fresh >= 0 && !units[i].gone_() && units[i].nation == player) out.push_back(int(i));
     return out;
 }
 int Campaign::give(const std::vector<int>& list, int h) {
-    if (h < 0) {                                                // to the army it was raised for; without one the general staff finds it an army at night, reserves()
+    // The general staff: to the army that has most before it for what it has, as long as somebody has half as much before him as he has himself; else to the one it was raised for, and stays at
+    // home. No army is made of more than eighteen: then the next one is raised, with the next number.
+    if (h < 0) {
+        constexpr size_t kFull = 18;
         int n = 0;
-        for (int i : list) if (i >= 0 && size_t(i) < units.size() && units[size_t(i)].fresh >= 0) { if (const int a = ends(units[size_t(i)].hq); a >= 0) n += give({i}, a); else release(i), ++n; }
+        for (int i : list) if (i >= 0 && size_t(i) < units.size() && units[size_t(i)].fresh >= 0) {
+            int best = -1, least = -1;
+            float most = 0.5f;
+            for (size_t k = 0; k < hqs.size(); ++k) if (const Hq& q = hqs[k]; q.nation == player && q.level == 2 && q.cell >= 0 && !under_[k].empty() && expedition(int(k)) < 0) {
+                if (least < 0 || under_[k].size() < under_[size_t(least)].size()) least = int(k);
+                if (under_[k].size() >= kFull || !nears(int(k))) continue;
+                float own = 10;
+                for (int j : under_[k]) own += power(units[size_t(j)], false);
+                if (const float v = expected(player, q.cell, 12) / own; v > most) most = v, best = int(k);
+            }
+            const int raised = ends(units[size_t(i)].hq);
+            if (best < 0 && raised >= 0 && under_[size_t(raised)].size() < kFull) best = raised;
+            if (best < 0 && raised < 0) { release(i), ++n; continue; }                  // reserves() finds it an army at night
+            if (best < 0 && least >= 0 && under_[size_t(least)].size() * 3 < kFull * 2 && ground->metres(hqs[size_t(least)].cell, units[size_t(i)].cell) < 400e3) best = least;
+            if (best < 0) best = raise(player, nextArmy(units[size_t(i)].cell), units[size_t(i)].cell);
+            if (best < 0) best = raised;
+            const int cell = hqs[size_t(best)].cell;
+            const bool home = !nears(best) && cell >= 0 && ground->apart(cell, units[size_t(i)].cell) > 6;           // nobody travels to where there is no enemy
+            if (home) { Unit& u = units[size_t(i)]; u.hq = int16_t(best), loosen(u), u.held = u.told = u.nextTold = false, u.fresh = -1, u.nextTarget = -1, ++n, rebuild(); }
+            else n += give({i}, best);
+        }
         return n;
     }
     if (size_t(h) >= hqs.size() || hqs[size_t(h)].nation != player) return 0;

@@ -240,7 +240,11 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
     auto month = [&](int more) { const int m = today.month - 1 + more; return calendar::dayOf(today.year + m / 12, m % 12 + 1, 1); };        // the first of the month, so many later
     if (!c.war(me)) {                                           // the years before a war: ours, both
         const int until = calendar::dayOf(today.year + (today.month > 9), 12, 31);
-        if (!runs("peace:") && until - day > 60) grown("peace:" + std::to_string(until), -1, until - day, {});
+        // Not on the day on which somebody whom we have given our word is attacked: then a paper asks for war or peace.
+        const auto& k = c.cabinets;
+        bool called = false;
+        for (size_t n = 1; k && n < c.nations.size() && k.power[me] >= 0; ++n) if (k.power[n] >= 0 && c.war(uint8_t(n)) && !c.nations[n].fallen) for (size_t o = 1; o < c.nations.size(); ++o) called |= k.power[o] >= 0 && c.enemies(uint8_t(n), uint8_t(o)) && k.states.pledged(k.power[me], k.power[n], k.power[o]) >= 12;
+        if (!runs("peace:") && !called && c.hour >= c.start + kDay && until - day > 60) grown("peace:" + std::to_string(until), -1, until - day, {});
         Test t;
         t.kind = Test::Armed;
         if (const int have = count(c, t, {}), want = have + 12; !runs("armed:") && have > 0 && want <= 95) {
@@ -257,7 +261,7 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         const City* pick[2] = {};
         int far[2] = {};
         float best[2] = {-1e9f, -1e9f};
-        for (auto& q : c.ground->cities) if (q.people >= 20 && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell))) {
+        for (auto& q : c.ground->cities) if (q.people >= 20 && !q.suburb && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell))) {
             int near = 99;
             for (int32_t i : mine) if (c.ground->byLand(c.units[size_t(i)].cell, q.cell)) near = std::min(near, c.ground->apart(c.units[size_t(i)].cell, q.cell));
             if (near > 25) continue;
@@ -284,7 +288,7 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
     // The enemy near one that is ours, as far as we have seen him.
     const City* guard = nullptr;
     const auto seen = c.sightings(me);
-    if (c.warAge() >= 3 * kDay) for (auto& q : c.ground->cities) if (q.people >= 50 && c.law[size_t(q.cell)] == me && c.owner[size_t(q.cell)] == me && (!guard || q.people > guard->people) && !had("guard:" + std::to_string(q.cell))
+    if (c.warAge() >= 3 * kDay) for (auto& q : c.ground->cities) if (q.people >= 50 && !q.suburb && c.law[size_t(q.cell)] == me && c.owner[size_t(q.cell)] == me && (!guard || q.people > guard->people) && !had("guard:" + std::to_string(q.cell))
         && std::any_of(seen.begin(), seen.end(), [&](auto& s) { return c.enemies(me, s.nation) && !s.peacetime && s.cell >= 0 && c.hour - s.hour <= kDay && c.ground->apart(s.cell, q.cell) <= 3; })
         && std::any_of(c.ground->landCells.begin(), c.ground->landCells.end(), [&](int k) { return c.ground->apart(k, q.cell) <= 3 && c.law[size_t(k)] == me && c.enemies(me, c.owner[size_t(k)]); })
         && std::none_of(all.begin(), all.end(), [&](auto& a) { if (a.state != Aim::Runs) return false; const Row r = row(c, a); const Test* t = first(r.lose, {Test::Hold}); return t && t->cell == q.cell; })) guard = &q;      // on our ground already, and not what another aim says

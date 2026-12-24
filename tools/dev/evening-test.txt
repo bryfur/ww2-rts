@@ -23,8 +23,7 @@ wait 1
 expect answer: 14th Army
 key 3
 go
-meet @pool:always
-click @pool:always
+meet @pool:staffs
 wait 0.2
 shot evening1
 click @pool:staffs

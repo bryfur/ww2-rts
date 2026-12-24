@@ -317,6 +317,16 @@ void Ui::labBar(Paint& p, Rect b, const Research& r, const Job& q) {
 }
 
 // ---- The first page: what his staff would begin, and what comes by itself ------------------------------------------
+bool Ui::labIdea(const app::Game& g, std::string& text, std::string& what, int& programme) const {
+    const Research& r = g.war->lab;
+    const int c = g.war->science[g.nation] - 1;
+    const auto all = r.proposals();
+    if (all.empty()) return false;
+    programme = all[0].programme, text = reason(r, c, all[0]), what = r.data->programmes[size_t(programme)].name;
+    const int free = labFree(g);
+    what += free > 1 ? say(". %d teams are free", free) : ". A team is free";
+    return true;
+}
 void Ui::labOverview(Paint& p, app::Game& g, Rect b) {
     const Research& r = g.war->lab;
     const int c = g.war->science[g.nation] - 1;

@@ -82,6 +82,8 @@ A carrier's aircraft are only a number yet: the war at sea has no rule for them.
 
 - Only the player's laboratories develop his drawings. `sign()` and `layDown()` ask nobody who he is, but computer-led countries have no teams to give (`Research::start` is the led country's), and nobody yet decides for them what to draw.
 - A foe is one tank, the best that the laboratories have heard of (`known_of()`, the same as Research's page Abroad). The cards of the reports tell of divisions and where they stand, not of models: when they do, `known_of()` is the place.
+- What a country's navy has in landing craft by itself is in `data/navy/craft.tsv` (docs/landings.md); the page Yards shows only what was built on top (`yardRow()`): once both are in one tree it should say `Campaign::craft()`. A harbour that is towed along could be a third row there.
+- Transports are not tied to the merchant yards: steel and hands come out of the same work as warships, and trade loses no ships for them.
 - The petrol a tank burns is shown and not felt; so are the men a ship needs.
 - Carriers are guns with a number of aircraft. Escort carriers and corvettes are not tied to their programmes.
 - Rings, weights of guns, prices, slips and nearly all of `aero.tsv` are from memory; the table says low. Corvettes of the Royal Navy are in no list of data/oob: nobody has any until he lays them down.

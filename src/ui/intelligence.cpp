@@ -52,6 +52,7 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
         if (c.enemies(me, n)) {
             // Where the most must be that nobody has seen, as near to us as our aircraft fly.
             const int at = cell >= 0 && c.mayPhotograph(me, cell) ? cell : c.unseen(me, n);
+            for (auto& f : c.flights) if (f.by == me && f.done < 0 && f.ordered && c.owner[size_t(f.cell)] == n) { best.text += " An aircraft is to look " + beside(c, f.cell) + ".", best.what = Gap::Nothing, best.answer.clear(); return; }
             if (at >= 0 && c.mayPhotograph(me, at)) {
                 const std::string t = c.place(at);              // "north of Trier" is no thing to photograph
                 best.what = Gap::Photograph, best.cell = at, best.answer = (t.find(' ') == t.npos || !std::islower(static_cast<unsigned char>(t[0])) ? "Photograph " : "Photograph the land ") + t;

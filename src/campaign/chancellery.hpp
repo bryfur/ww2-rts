@@ -18,6 +18,8 @@ struct Memo {
     double x = 0, y = 0;
     std::vector<Answer> answers;                                // none where the player is told and not asked: Campaign::playerDecides
 };
+struct Dispatch { std::vector<std::string> names; std::vector<int> ashore; std::string who, way; };        // divisions for an ally over the sea: who, the day each is reckoned to be ashore; in sentences: who goes and stays, by which way
+Dispatch dispatch(const Campaign& c, uint8_t ally, int many);
 std::vector<Memo> memos(const Campaign& c);                     // all that lie open today. Reckons a quarter of a year ahead: once a day is enough
 // What he could begin himself today, without having been asked: acts of his state that are possible, and going further than his government in somebody else's
 // crisis. Finished words, prices as his staffs know them. What he has begun lies on the desk as a Memo until its day, and can be called off there.

@@ -156,7 +156,7 @@ float Ui::strikeHeight(Paint& p, const app::Game& g, const std::vector<int>& lis
     if (list.empty()) return 0;
     const bool war = g.war->war(g.nation) && !under_way(g, list);
     const StrikeWords& w = strikeWords(p, g, list, width);
-    return (float(shownFacts(w)) * 15 + (w.verdict.empty() ? 0 : 21) + 8 + 27 + 15 + (war ? 27 : 0) + (counts(g, list) ? 27 : 0)) * p.s;
+    return (float(shownFacts(w)) * 15 + (w.verdict.empty() ? 0 : 21) + 8 + 27 + 15 + (war ? 27 : 0) + (war && (!helpWords(g, list[0], true).empty() || !helpWords(g, list[0], false).empty()) ? 27 : 0) + (counts(g, list) ? 27 : 0)) * p.s;
 }
 
 // One army out of its front, and nobody told off yet: he may say how many go.
@@ -175,6 +175,44 @@ std::string Ui::priceWords(const std::vector<int>& list, const app::Game& g, con
 
 // A second line of a fact stands under the first, a sentence at the margin.
 static float headed(const auto& w, size_t i) { while (i > 0 && w.heads[i].empty()) --i; return w.heads[i].empty() ? 0 : 62; }
+
+const std::string& Ui::helpWords(const app::Game& g, int h, bool air) const {
+    auto& [at, text] = help_[{h, air}];
+    if (at != g.war->hour + 1) at = g.war->hour + 1, text = helpFor(g, h, air);           // worked out once an hour
+    return text;
+}
+std::string Ui::helpFor(const app::Game& g, int h, bool air) const {
+    const Campaign& c = *g.war;
+    if (air) {
+        const Base b = base(g, h);
+        const int cell = b.divisions ? c.ground->cellAt(b.at.x, b.at.y) : -1, who = cell >= 0 ? airFor(g, campaign::Role::Dive, campaign::Role::Bomber, cell, 40) : -1;
+        if (who < 0) return "";
+        campaign::AirOrder o;
+        o.what = campaign::Sortie::Support, o.hq = h;
+        return say("%d aircraft of the ", airReach(g, who, o).near) + c.airHqs[size_t(who)].name + " fly for it; they are free now";
+    }
+    const auto k = c.heavies(h);
+    return k.troops.empty() ? "" : say(k.days == 1 ? "%d heavy guns come from quiet fronts, within a day" : "%d heavy guns come from quiet fronts, the last in %d days", k.guns, k.days);
+}
+void Ui::helpAttack(app::Game& g, const std::vector<int>& list) {
+    Campaign& c = *g.war;
+    if (!c.war(g.nation)) return;
+    for (int h : list) {
+        const Base b = base(g, h);
+        if (!b.divisions || c.hqs[size_t(h)].nation != g.nation) continue;
+        std::vector<std::string> who;
+        if (!noGuns_.count(h)) if (const auto k = c.heavies(h); !k.troops.empty()) c.bring(h, k), who.push_back(say("%d heavy guns", k.guns));
+        if (const int cell = c.ground->cellAt(b.at.x, b.at.y), a = noAir_.count(h) || cell < 0 ? -1 : airFor(g, campaign::Role::Dive, campaign::Role::Bomber, cell, 40); a >= 0) {
+            campaign::AirOrder o;
+            o.what = campaign::Sortie::Support, o.hq = h;
+            if (c.fly(a, o) == campaign::Answer::Yes) who.push_back("the " + c.airHqs[size_t(a)].name);
+        }
+        noAir_.erase(h), noGuns_.erase(h), help_.clear();
+        if (who.empty()) continue;
+        const std::string t = bare(c.hqs[size_t(h)].name) + " gets " + who[0] + (who.size() > 1 ? " and " + who[1] : "") + " for its attack.";
+        news_.push_back({c.hour, t, 0, 1, true, b.at}), g.report("help: " + t);
+    }
+}
 
 float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float x, float r, float y) {
     if (list.empty()) return y;
@@ -221,6 +259,21 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
         button(p, {r - 44 * s, y, r - 24 * s, y + 21 * s}, "-", 0, false, now > 1 ? std::function<void()>(set([now](Directive& o) { o.many = int16_t(now - 1); })) : std::function<void()>{}, kBlue, "many:less");
         button(p, {r - 20 * s, y, r, y + 21 * s}, "+", 0, false, now + 1 < all ? std::function<void()>(set([now](Directive& o) { o.many = int16_t(now + 1); })) : std::function<void()>{}, kBlue, "many:more");
         y += 27 * s;
+    }
+    // With whom: what stands about elsewhere and could help here.
+    if (c.war(g.nation) && !under_way(g, list)) {
+        const std::string air = helpWords(g, list[0], true), guns = helpWords(g, list[0], false);
+        if (!air.empty() || !guns.empty()) {
+            p.sign(x, y + 14.5f * s, "With", 12.5f, kFaint);
+            const float mid = (left + r) / 2;
+            auto tick = [&](Rect k, const char* word, const std::string& what, std::set<int>& no, const char* name) {
+                const bool on = !what.empty() && !no.count(list[0]);
+                button(p, k, word, 0, on, what.empty() ? std::function<void()>{} : [&no, list, on] { for (int h : list) if (on) no.insert(h); else no.erase(h); }, kBlue, name);
+                if (over(k)) hint_ = what.empty() ? "None that is free is near enough" : what;
+            };
+            tick({left, y, mid - 2 * s, y + 21 * s}, "aircraft", air, noAir_, "with:air"), tick({mid + 2 * s, y, r, y + 21 * s}, "heavy guns", guns, noGuns_, "with:guns");
+            y += 27 * s;
+        }
     }
     if (!c.war(g.nation) || under_way(g, list)) return y;
     // When: at once, or at an hour for all of them.

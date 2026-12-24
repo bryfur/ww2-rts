@@ -600,12 +600,7 @@ std::vector<Campaign::Fronts> Campaign::fronts(uint8_t n) const {
         ++(!big(u) ? small : way ? coming : there)[t];
     }
     // By a town that people know, not by a suburb.
-    auto by_ = [&](int cell) {
-        const City* best = nullptr;
-        double v = 1e18;
-        for (auto& t : g.cities) if (t.people >= 40) if (const double m = g.metres(t.cell, cell) - 10e3 * std::log2(double(t.people) / 40); m < v) v = m, best = &t;
-        return best ? "near " + best->name : place(cell);
-    };
+    auto by_ = [&](int cell) { const City* t = landmark(cell); return t ? "near " + english(t->name) : place(cell); };
     auto number = [](int k) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return k >= 0 && k <= 12 ? std::string(w[k]) : std::to_string(k); };
     auto divisions = [&](int k) { return number(k) + (k == 1 ? " division" : " divisions"); };
     auto lands = [&](uint64_t by, bool all) { std::vector<std::string> l; for (int o = 1; o < kNations; ++o) if (by >> o & 1 && int(l.size()) < kOrder && (all || !enemies(n, uint8_t(o)))) l.push_back(the(nations[size_t(o)].name)); return together(l); };

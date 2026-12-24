@@ -2,7 +2,7 @@
 # key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
-# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against), coming (he has signed that we go to war, and it has not been declared yet). "-": none
 # made.KIND: something great has come out of our laboratories (src/ui/research.cpp, labStory). order: our factories can build it today; faults: it was hurried. {model}, {maker}, {foe}: the best tank or aircraft of the
 #        others as far as one has heard, {m}: from how far it goes through its front. What was built by prisoners never comes on the front page
 # division.KIND: the photograph on the page of the divisions
@@ -76,6 +76,7 @@ war.others	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.
+war.others	means	coming	The decision is made: our own declaration of war follows.
 war.others	means	vow	We have promised to stand by {whom}. You will have to decide whether we keep our word.
 war.others	means	foe	{Whom} stood outside our war until today. Decide whether we send help.
 war.others	means	war	We are not at war with {whom}. Our own front stays as it is.
@@ -416,12 +417,20 @@ freed	brief	-	{Who} is free.
 freed	means	-	What was found there lies on your desk.
 freed	go	-	See the map
 broken	picture	-	march tanks empty road
+broken	head	march ours	We break the armistice
+broken	head	ours	We no longer keep the treaty
 broken	head	march	{Who} breaks the armistice
 broken	head	-	{Who} no longer keeps the treaty
-broken	text	march	Troops of {who} march into the part of the country that had been left free.
-broken	text	!march	It raises divisions that the treaty forbids, and has stopped paying.
-broken	text	-	Everybody who has a paper from {who} reads it again today.
+broken	text	march ours	Our troops march into the part of the country that had been left free.
+broken	text	!march ours	We raise divisions that the treaty forbids, and have stopped paying.
+broken	text	ours	Everybody who has a paper from us reads it again today.
+broken	text	march !ours	Troops of {who} march into the part of the country that had been left free.
+broken	text	!march !ours	It raises divisions that the treaty forbids, and has stopped paying.
+broken	text	!ours	Everybody who has a paper from {who} reads it again today.
+broken	brief	ours	We have broken a treaty.
 broken	brief	-	{Who} has broken a treaty.
+broken	means	march ours	The whole country has to be held now, and our word is worth less everywhere.
+broken	means	ours	Our army has no limit any more. Those who signed with us will decide whether they march.
 broken	means	foe	Nobody will believe the next paper it signs.
 broken	means	-	It is ours to say what follows: look away, warn it, or march.
 broken	go	-	See the map

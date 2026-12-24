@@ -126,9 +126,9 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     if (!w.go) { if (!bad.empty()) add(bad, true); return w; }
     const int others = all - w.go - stay;                       // new ones, some on a train, some he has sent elsewhere himself
     if (stay && !war) add("Some divisions keep holding the front, the others attack: the more, the higher the losses you accept.");
-    else if (stay) add((w.go == 1 ? "One division attacks, " : say("%d divisions attack, ", w.go)) + say("%d hold the front: one battalion per %.1f km now, per %.1f then.", stay, before, after) + (others > 0 && !open ? say(" %d more have not arrived or are elsewhere.", others) : ""), after > 6);
+    else if (stay) add((w.go == 1 ? "One division attacks, " : say("%d divisions attack, ", w.go)) + say("%d hold the front: one battalion per %.1f km now, %.1f km then.", stay, before, after) + (others > 0 && !open ? say(" %d more have not arrived or are elsewhere.", others) : ""), after > 6);
     else if (open && war) add(w.go == 1 ? "Its only division attacks, and none stays behind." : say("All %d divisions attack, and none stays behind.", w.go));
-    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. " + capital(days(longest)) + ", " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + (one ? ", its staff estimates." : ", their staffs estimate.") : "no enemy known on the way: about " + days(longest) + "."));
+    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "enemy division") + " known on the way. " + (one ? "Its staff estimates " : "Their staffs estimate ") + days(longest) + " and " + (lose < 100 ? std::string("few losses.") : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men lost.") : "no enemy known on the way: about " + days(longest) + "."));
     if (!bad.empty()) add(bad, true);
     if (war && (ready < w.go || shells / w.go < 800 || rest / w.go < 800)) add((ready < w.go ? say("%d of the %d are close enough. ", ready, w.go) : std::string()) + (shells / w.go < 800 || rest / w.go < 800 ? say("Supplies %d %%, cohesion %d %%.", int(shells / w.go / 10), int(rest / w.go / 10)) : std::string()));         // only what is not as it should be
     return w;

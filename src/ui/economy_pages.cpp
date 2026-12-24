@@ -259,7 +259,7 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     for (Mat m : {Petrol, Diesel, Avgas, FuelOil}) {
         static const char* const names[] = {"Aviation spirit", "Petrol", "Diesel oil", "Fuel oil"};
         const double days = last && last->used[m] > 0 ? double(eco.stock(m)) * last->days / double(last->used[m]) : -1;
-        store(r.x0, y, left, names[m - Avgas], days < 0 ? -1 : days / 180, thousands(eco.stock(m) / 1000000 * 1000) + " tonnes" + (days < 0 ? "" : days > 700 ? ", for years" : say(", for %d days", int(days))) + (last ? ". Produced and bought " + about((last->made[m] + last->imported[m]) / 1000) + ", used " + about(last->used[m] / 1000) : ""));
+        store(r.x0, y, left, names[m - Avgas], days < 0 ? -1 : days / 180, thousands(eco.stock(m) / 1000000 * 1000) + " tonnes" + (days < 0 ? "" : days > 700 ? ", for years" : say(", for %d days", int(days))) + (last ? ". Produced and bought " + about((last->made[m] + last->imported[m] - last->seized[m]) / 1000) + (last->seized[m] ? ", taken from occupied countries " + about(last->seized[m] / 1000) : "") + ", used " + about(last->used[m] / 1000) : ""));
         y += 44 * s;
     }
     y += 6 * s;

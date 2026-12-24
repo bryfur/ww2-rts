@@ -457,7 +457,7 @@ private:
         // the page "Report", whole.
         std::vector<std::string> tell;
         if (!first) for (auto* f : record(*book().data, m.month)) if (f->own) tell.push_back(told(*book().data, *f));
-        for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Taken from", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
+        for (const char* w : {"Foreign exchange", "The forces cost", "Without work", "Plunder", "Forced labour", "Not counted", "Seized works", "At work", "The field army", "The fronts are", "Industry got", "The forces and", "A normal", "The army asked", "The air force asked"}) for (auto& l : lines) if (l.rfind(w, 0) == 0) tell.push_back(l);
         const float size = 11.5f;
         for (size_t i = 0; i < tell.size(); ++i) {
             const auto wrapped = p.wrap(tell[i], size, r.x1 - r.x0);

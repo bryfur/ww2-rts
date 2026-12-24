@@ -280,7 +280,7 @@ struct Tactics {
         for (size_t b = 0; b < works.size(); ++b) if (!nation[side[b]]) nation[side[b]] = n.batteries[size_t(works[b])].nation, who[side[b]] = n.batteries[size_t(works[b])].name;
         bool harm = false;
         for (const Blow& b : n.blows) harm |= b.second >= from && b.what != Blow::Fire;
-        if (nation[0] && nation[1] && (fresh || harm)) n.tell(from, c.at, nation[0], nation[1], works.empty() || std::any_of(all.begin(), all.end(), [&](const Party& p) { return p.side == 1; }) ? 1 : 0, who[0] + " exchanges fire with " + who[1] + " " + n.place(c.at), all[0].squadron);
+        if (nation[0] && nation[1] && (fresh || harm)) n.tell(from, c.at, nation[0], nation[1], works.empty() || std::any_of(all.begin(), all.end(), [&](const Party& p) { return p.side == 1; }) ? 1 : 0, who[0] + " exchanges fire with " + who[1] + (n.place(c.at)[0] <= '9' ? ", " : " ") + n.place(c.at), all[0].squadron);
     }
 };
 

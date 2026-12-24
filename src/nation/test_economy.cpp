@@ -369,7 +369,7 @@ int main(int, char** argv) {
             std::string month;
             for (auto& l : base.report(m)) month += l + "\n";
             check(m.month > monthOf(dayOf({1945, 4, 1})) || !record(D, m.month).empty(), "the record of " + monthName(m.month));
-            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: of every hundred hours") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
+            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: Germany makes foreigners") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
             check((month.find("Plunder: this month") != std::string::npos) == (m.robbed != 0), "what is taken in " + monthName(m.month) + " is said to be taken");
         }
         const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})) - base0)];
@@ -455,7 +455,7 @@ int main(int, char** argv) {
         std::string text, rest;
         for (auto& l : own) text += l + "\n";
         for (auto& l : other) rest += l + "\n";
-        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Of every hundred hours", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
+        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Foreign workers and prisoners of war", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
         for (const char* w : {"Katyn", "Odessa", "Jasenovac", "Volhynia", "Treblinka"}) check(rest.find(w) != std::string::npos, std::string("the reckoning does not say what others did: ") + w);
     }
 
@@ -509,7 +509,7 @@ int main(int, char** argv) {
             for (auto& l : e.report(*e.month(monthOf(dayOf({year, m, 1}))))) if (l.rfind("Plunder:", 0) == 0) line = l;
             check(line.find(what) != std::string::npos && line.find(whose) != std::string::npos, "the report names what was taken: " + line);
         }
-        for (auto& m : e.months()) for (auto& l : e.report(m)) check(l.find("took  ") == std::string::npos && l.find("took from") == std::string::npos, "nothing is taken without a name in " + monthName(m.month));
+        for (auto& m : e.months()) for (auto& l : e.report(m)) check(l.find("took  ") == std::string::npos && l.find("took :") == std::string::npos && l.find("from :") == std::string::npos && l.find(": .") == std::string::npos, "nothing is taken without a name in " + monthName(m.month));
         double debt = 0, idle = 0;
         value(e, *e.month(monthOf(dayOf({1938, 3, 1}))), "debt", debt), value(e, *e.month(monthOf(dayOf({1936, 1, 1}))), "idle", idle);
         check(debt > 7 && debt < 14, say("owed by March 1938, thousand million: %.1f; bills of Mefo for 12 were out", debt));

@@ -401,7 +401,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, ink, Centre);
     if (!pencil) return;
     hots_.push_back({ok, [this, &g] { signHand(g); }, {}, "button:Start"});
-    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { dropHand(g); });
+    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { dropHand(g); });
 }
 
 // ---- In the save ---------------------------------------------------------------------------------------------------------

@@ -108,9 +108,10 @@ bool Globe::open(const std::string& path) {
     for (auto& r : rows) number[r.at("id")] = uint16_t(number.size());
     for (auto r : rows) {
         Realm v;
-        v.id = r["id"], v.native = r["native"], v.group = r["group"], v.capital = r["capital"], v.note = r["note"];
-        v.lon = std::atof(r["lon"].c_str()), v.lat = std::atof(r["lat"].c_str());
+        v.id = r["id"], v.native = r["native"], v.group = r["group"], v.note = r["note"];
         for (int e = 0; e < 2; ++e) {
+            const std::string other = e && !r["capital_1939"].empty() ? "_1939" : "";
+            v.capital[e] = r["capital" + other], v.lon[e] = std::atof(r["lon" + other].c_str()), v.lat[e] = std::atof(r["lat" + other].c_str());
             v.name[e] = e && !r["name_1939"].empty() ? r["name_1939"] : r["name"];
             v.kind[e] = r[std::string("kind") + kDay[e]], v.under[e] = number[r[std::string("under") + kDay[e]]], v.people[e] = std::atoll(r[std::string("people") + kDay[e]].c_str()), v.government[e] = r[std::string("government") + kDay[e]];
         }
@@ -149,20 +150,20 @@ bool Globe::open(const std::string& path) {
         areas.push_back(std::move(a));
     }
     for (auto& l : split(std::string(tables["towns"].begin(), tables["towns"].end()), '\n')) if (auto c = split(l, '\t'); c.size() >= 6)
-        towns.push_back({std::atof(c[0].c_str()), std::atof(c[1].c_str()), std::atoll(c[3].c_str()), uint8_t(std::atoi(c[2].c_str())), false, false, {c[4], c[5]}});
+        towns.push_back({std::atof(c[0].c_str()), std::atof(c[1].c_str()), std::atoll(c[3].c_str()), uint8_t(std::atoi(c[2].c_str())), {}, {}, {c[4], c[5]}});
     // Capitals beyond the chart by the table of lands: the town that lies there, or a new one.
-    for (size_t i = 1; i < realms.size(); ++i) if (const Realm& r = realms[i]; !r.capital.empty() && !onChart(r.lon, r.lat)) {
-        const bool own = !r.under[1] || r.kind[1] == "puppet", great = r.id == "US" || r.id == "JP" || r.id == "CN";
+    for (size_t i = 1; i < realms.size(); ++i) for (int e = 0; e < 2; ++e) if (const Realm& r = realms[i]; !r.capital[e].empty() && r.kind[e] != "none" && !onChart(r.lon[e], r.lat[e])) {
+        const bool own = (!r.under[e] && r.kind[e] != "occupied") || r.kind[e] == "puppet", great = r.id == "US" || r.id == "JP" || r.id == "CN";
         Town* best = nullptr;
-        for (auto& t : towns) if (std::hypot((t.lon - r.lon) * std::cos(r.lat * 0.01745), t.lat - r.lat) < 0.35 && (!best || t.rank < best->rank)) best = &t;
-        if (!best) towns.push_back({r.lon, r.lat, r.people[1] / 100, uint8_t(own ? 5 : 7), false, false, {r.capital, r.capital}}), best = &towns.back();
-        if (best->rank > (own ? 5 : 6)) best->rank = own ? 5 : 6;
-        best->capital |= own, best->great |= great;
+        for (auto& t : towns) if (std::hypot((t.lon - r.lon[e]) * std::cos(r.lat[e] * 0.01745), t.lat - r.lat[e]) < 0.35 && (!best || t.rank < best->rank)) best = &t;
+        if (!best) towns.push_back({r.lon[e], r.lat[e], r.people[e] / 100, uint8_t(own ? 5 : 7), {}, {}, {r.capital[e], r.capital[e]}}), best = &towns.back();
+        best->rank = std::min<uint8_t>(best->rank, own ? 5 : 6);
+        best->capital[e] = best->capital[e] || own, best->great[e] = best->great[e] || great;
     }
-    std::stable_sort(towns.begin(), towns.end(), [](const Town& a, const Town& b) { return std::tuple(!a.great, a.rank, -a.people) < std::tuple(!b.great, b.rank, -b.people); });
+    std::stable_sort(towns.begin(), towns.end(), [](const Town& a, const Town& b) { return std::tuple(!a.great[0] && !a.great[1], a.rank, -a.people) < std::tuple(!b.great[0] && !b.great[1], b.rank, -b.people); });
     for (auto& r : table("groups.tsv")) { int y = 1936, m = 1, d = 1; std::sscanf(r["since"].c_str(), "%d-%d-%d", &y, &m, &d), wholes_.push_back({r["id"], r["name"], number[r["under"]], std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), y * 10000 + m * 100 + d}); }
     for (auto& r : table("seas.tsv")) seas_.push_back({Label::Sea, r["name"], "", std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), float(std::atof(r["reach"].c_str()) * 1000)});
-    for (auto& r : table("occupied.tsv")) told_.push_back({r.at("where"), r.at("year") == "1939", {r.at("label"), r.at("text")}});
+    for (auto& r : table("occupied.tsv")) told_.push_back({r.at("where"), r.at("year") == "1939", {r.at("label"), r["line"], r.at("text")}});
     return true;
 }
 
@@ -210,7 +211,7 @@ std::vector<Globe::Label> Globe::labels(int era) const {
     for (size_t a = 1; a < areas.size(); ++a) {
         named[a] = areas[a].owner[era];
         if (const Told* t = areas[a].holder[era] != areas[a].owner[era] ? occupied(uint16_t(a), era) : nullptr; t) {
-            const auto i = std::find_if(held.begin(), held.end(), [&](const Told* o) { return o->label == t->label; });
+            const auto i = std::find_if(held.begin(), held.end(), [&](const Told* o) { return o->label == t->label && o->line == t->line; });
             named[a] = uint16_t(realms.size() + size_t(i - held.begin()));
             if (i == held.end()) held.push_back(t);
         }
@@ -270,21 +271,21 @@ std::vector<Globe::Label> Globe::labels(int era) const {
         Label& l = found[i];
         if (i >= realms.size()) {
             if (best[i] <= -1e8f) continue;
-            std::tie(l.text, l.under) = parted(held[i - realms.size()]->label);
-            l.kind = Label::Held, l.realm = 0, l.edge = chart[i] && beyond[i];
+            l.text = parted(held[i - realms.size()]->label).first, l.under = held[i - realms.size()]->line;
+            l.kind = Label::Held, l.held = true, l.realm = 0, l.edge = chart[i] && beyond[i];
         } else {
             const Realm& r = realms[i];
             if (best[i] <= -1e8f) {             // too small for a square: by its capital, once one is near
                 if (r.kind[era] == "none" || chart[i]) continue;
-                l.lon = r.lon, l.lat = r.lat, l.reach = 25000;
+                l.lon = r.lon[era], l.lat = r.lat[era], l.reach = 25000;
             }
             if (chart[i] && !beyond[i]) continue;               // the chart's own names
             l.text = r.name[era], l.realm = uint16_t(i), l.edge = chart[i], l.group = r.group;
             const Realm& top = realms[r.holder[era]];
-            if (const Told* t = nullptr; r.kind[era] == "puppet") {
-                for (auto& n : told_) if (n.era == era && n.where == r.id) t = &n.told;
-                if (t) std::tie(l.text, l.under) = parted(t->label);
-            } else if (const std::string whose = of(top.id); &top != &r && !whose.empty() && r.kind[era] != "warlord" && r.kind[era] != "rebel" && l.text.find(whose) == std::string::npos && l.text.find(top.name[era]) == std::string::npos) {
+            const Told* told = nullptr;
+            for (auto& n : told_) if (n.era == era && n.where == r.id) told = &n.told;
+            if (told) l.under = told->line, l.held = true;
+            else if (const std::string whose = of(top.id); &top != &r && !whose.empty() && r.kind[era] != "warlord" && r.kind[era] != "rebel" && l.text.find(whose) == std::string::npos && l.text.find(top.name[era]) == std::string::npos) {
                 const std::string& k = r.kind[era];
                 l.under = k == "department" ? "part of " + top.name[era] : whose + (k == "leased" ? " lease" : k == "company" ? " protectorate" : " " + k);
             }

@@ -74,8 +74,7 @@ private:
         const int e = p.v.terrain.globe.era();
         const uint16_t realm = m.areas[a].owner[e];
         const auto* told = m.occupied(a, e);
-        const std::string name = m.realms[realm].name[e], what = told ? told->label.substr(told->label.find_first_of(",(") + 2) : standing(m, realm, e);
-        const std::string line = told && what.back() == ')' ? what.substr(0, what.size() - 1) : what;
+        const std::string name = m.realms[realm].name[e], line = told ? std::string(1, char(std::toupper(told->line[0]))) + told->line.substr(1) : standing(m, realm, e);
         const float s = p.s, w = std::max(p.t.width(name, {14 * s, 0, 0, 0, Text::Typewriter}), p.t.width(line, {12.5f * s, 0, 0, 0, Text::Typewriter})) + 34 * s, h = 41 * s;
         x = std::floor(x + 16 * s + w < p.v.w - 6 * s ? x + 16 * s : x - 12 * s - w), y = std::floor(std::min(y + 18 * s, p.v.h - h - 6 * s));
         p.t.paper(x, y, x + w, y + h, kPaper, 8 * s, s, 11);
@@ -105,7 +104,7 @@ private:
         put(standing(m, realm, e) + ".", 13, kInk, 3 * s);
         if (const std::string top = holderOf(m, realm, e); !top.empty() && r.under[e] != r.holder[e]) put("In the end under " + the(top) + ".", 13, kInk, 0);
         if (!r.government[e].empty()) put(r.government[e] + (r.government[e].back() == '.' ? "" : "."), 13, kInk, 3 * s);
-        std::string facts = r.capital.empty() ? "" : r.capital;
+        std::string facts = r.capital[e];
         if (r.people[e] > 0) facts += (facts.empty() ? "" : "; ") + many(r.people[e]);
         if (!facts.empty()) put(facts + ".", 13, kInk, 3 * s);
         if (told) put(told->text, 13, kRed, 7 * s);

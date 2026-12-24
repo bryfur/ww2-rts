@@ -10,9 +10,9 @@ namespace map {
 
 // A state, dominion, colony, mandate, warlord's land: a row of data/world/countries.tsv. [0]: on 1 January 1936, [1]: on 1 September 1939.
 struct Realm {
-    std::string id, name[2], native, kind[2], group, capital, government[2], note;
+    std::string id, name[2], native, kind[2], group, capital[2], government[2], note;
     uint16_t under[2] = {}, holder[2] = {};     // who holds it, and who in the end does; itself if nobody
-    double lon = 0, lat = 0;                    // of the capital
+    double lon[2] = {}, lat[2] = {};            // of the capital
     int64_t people[2] = {};
     uint32_t colour = 0, own = 0;               // 0xAABBGGRR: as drawn (a colony in a paler shade of its holder's), and as the table has it
 };
@@ -30,9 +30,10 @@ public:
         float reach = 0;                        // metres of land round it
         uint16_t realm = 0;
         std::string group;                      // of a Land: the Whole it belongs to
+        bool held = false;                      // another's army stands there, and the second line says so: it is always read
         bool edge = false;                      // the chart has a part of it, and writes its name there while one is near
     };
-    struct Town { double lon, lat; int64_t people; uint8_t rank; bool capital = false, great = false; std::string name[2]; };        // rank: 0 the greatest. great: a great power's capital
+    struct Town { double lon, lat; int64_t people; uint8_t rank; bool capital[2] = {}, great[2] = {}; std::string name[2]; };        // rank: 0 the greatest. great: the capital of a great power, or of China
 
     bool open(const std::string& file);         // the tables; false without the file
     bool read(const Chunk& c, std::vector<uint8_t>& out) const;     // its bytes, whole; any thread
@@ -53,7 +54,7 @@ public:
     uint16_t areaAt(double lon, double lat) const;          // 0 at sea far from land, or before the picture is there
     // Names over the land each realm holds on that day, over an empire's parts, over what is occupied, and on the seas; the greatest first. Needs `area`; any thread, 0.3 s.
     std::vector<Label> labels(int era) const;
-    struct Told { std::string label, text; };
+    struct Told { std::string label, line, text; };     // line: short, for the map
     const Told* occupied(uint16_t area, int era) const;     // what is to be read where another's army stands; null: nothing
 
 private:

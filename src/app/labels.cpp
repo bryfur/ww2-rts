@@ -22,9 +22,9 @@ float farthest(const map::Place& p) {
     static const float far[14] = {5.5e6f, 3.6e6f, 2.8e6f, 1.9e6f, 1.35e6f, 1.0e6f, 7.6e5f, 5.8e5f, 4.4e5f, 3.0e5f, 1.7e5f, 1.0e5f, 6.0e4f, 3.0e4f};
     return p.capital ? 6.5e6f : far[std::min<int>(p.rank, 13)];
 }
-float farthest(const map::Globe::Town& t) {
+float farthest(const map::Globe::Town& t, int e) {
     static const float far[9] = {5.5e6f, 4.4e6f, 3.6e6f, 2.8e6f, 2.1e6f, 1.5e6f, 1.1e6f, 8.0e5f, 6.0e5f};
-    return t.great ? 1e9f : std::max(far[std::min<int>(t.rank, 8)], t.capital ? t.rank <= 4 ? 7.5e6f : 5.5e6f : 0.0f);
+    return t.great[e] ? 1e9f : std::max(far[std::min<int>(t.rank, 8)], t.capital[e] ? t.rank <= 4 ? 7.5e6f : 5.5e6f : 0.0f);
 }
 }  // namespace
 
@@ -35,7 +35,7 @@ void Labels::init(const map::World& w, const render::Globe& g) {
     for (const char* id : {"DE", "FR", "GB", "IT", "SU"}) {
         const map::Realm& r = g.map().realms[g.map().realm(id)];
         double x, y;
-        map::project(r.lon, r.lat, x, y);
+        map::project(r.lon[1], r.lat[1], x, y);
         for (size_t i = 0; i < w.places.size(); ++i) if (w.places[i].capital && std::hypot(w.places[i].x - x, w.places[i].y - y) < 30000) { great_[i] = 1; break; }
     }
     for (auto& t : g.map().towns) townAt_.push_back(map::ball::at(t.lon, t.lat));
@@ -79,6 +79,14 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         sx = (cx / cw * 0.5f + 0.5f) * w, sy = (cy / cw * 0.5f + 0.5f) * h;
         return sx > -200 && sx < w + 200 && sy > -50 && sy < h + 50 ? cw : 0.0f;
     };
+    // Where the ball ends on the screen: names keep inside, and grow faint towards it. How far out a point is, 1 at the edge.
+    const double away = map::ball::kR + std::max(ez, 1.0), ballPx = map::ball::kR / std::sqrt(away * away - map::ball::kR * map::ball::kR) / Camera::pixel(h);
+    float midX = w / 2, midY = h / 2;
+    if (bend.flat < 0.5) {
+        const float p[3] = {float(-bend.eye[0]), float(-bend.eye[1]), float(-map::ball::kR - bend.eye[2])}, cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2];
+        midX = ((m[0] * p[0] + m[4] * p[1] + m[8] * p[2]) / cw * 0.5f + 0.5f) * w, midY = ((m[1] * p[0] + m[5] * p[1] + m[9] * p[2]) / cw * 0.5f + 0.5f) * h;
+    }
+    auto outwards = [&](float x, float y) { return bend.flat < 0.5 ? float(std::hypot(x - midX, y - midY) / ballPx) : 0.0f; };
     auto project = [&](double x, double y, float& sx, float& sy) {
         if (float facing; bend.flat < 1) return see(map::ball::fromChart(x, y), sx, sy, facing);
         float p[3] = {float(x - ex), float(y - ey), float(cam.ground - ez)};
@@ -137,22 +145,24 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         const auto& all = globe_->map().towns;
         for (size_t i = 0; i < town_.size(); ++i) {
             const auto& t = all[i];
-            if ((t.great || t.capital || t.rank == 0) != first) continue;
+            const int e = globe_->era();
+            const bool capital = t.capital[e];
+            if ((t.great[e] || capital || t.rank == 0) != first) continue;
             float& a = town_[i], sx = 0, sy = 0, want = 0, facing = 1;
-            const float far = farthest(t);
+            const float far = farthest(t, e);
             if (a <= 0 && far < cam.dist * 0.9) continue;
             const float d = see(townAt_[i], sx, sy, facing);
             if (d <= 0) { a = 0; continue; }
-            const std::string& name = t.name[globe_->era()];
+            const std::string& name = t.name[e];
             Text::Style st;
-            const int grade = t.capital || t.rank <= 1 ? 3 : t.rank <= 4 ? 2 : 1;
+            const int grade = capital || t.rank <= 1 ? 3 : t.rank <= 4 ? 2 : 1;
             st.size = (grade == 3 ? 17.0f : grade == 2 ? 15.0f : 14.0f) * scale;
             const float r = (grade == 3 ? 4.6f : grade == 2 ? 3.8f : 3.0f) * scale, tw = text.width(name, st);
             if (cam.dist < far && facing > 0.3f && shown < 260 && towns && take({sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, t.people >= 3000000})) want = 1, ++shown;
             a += std::clamp(want - a, -step, step);
             if (a <= 0.01f) continue;
             const float b = a * std::clamp((facing - 0.12f) * 6, 0.0f, 1.0f);
-            text.disc(sx, sy, r, fade(t.capital ? 0xff2222b0u : 0xff201c1au, b), fade(night ? 0xc0ccd8dcu : 0xe0f0f4f6u, b));
+            text.disc(sx, sy, r, fade(capital ? 0xff2222b0u : 0xff201c1au, b), fade(night ? 0xc0ccd8dcu : 0xe0f0f4f6u, b));
             st.colour = fade(night ? 0xffd2dee2u : 0xff16120fu, b), st.halo = fade(night ? 0xd0141210u : 0xc8ecf2f5u, b);
             text.add(sx + r + 4 * scale, sy + st.size * 0.36f, name, st);
         }
@@ -199,27 +209,30 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         const float d = on || f.shown > 0 ? see(f.at, sx, sy, facing) : 0;
         if (d <= 0) { f.shown = std::max(0.0f, f.shown - step); return; }
         const float px = l.reach / d / float(Camera::pixel(h)) * (0.55f + 0.45f * facing);
-        const bool sea = l.kind == L::Sea;
+        const bool sea = l.kind == L::Sea, held = l.held && px > 20 * scale;
         Text::Style st, small;
         const std::string n = sea ? l.text : capitals(l.text);
         st.size = std::clamp(px * (sea ? 0.14f : 0.20f), 0.0f, (sea ? 25.0f : 34.0f) * scale), st.spacing = sea ? 0.30f : 0.22f;
         float tw = text.width(n, st);
         if (tw > px * 2.1f) st.size *= px * 2.1f / tw, tw = px * 2.1f;
+        if (held && st.size < 11 * scale) st.size = 11 * scale, tw = text.width(n, st);           // that a land is occupied is read from as far as its name can be
         small.size = std::max(11.0f * scale, st.size * 0.50f);
-        const bool two = !l.under.empty() && st.size > 14 * scale && text.width(l.under, small) < std::max(tw * 1.25f, px * 1.5f);
+        const bool two = !l.under.empty() && (held || (st.size > 14 * scale && text.width(l.under, small) < std::max(tw * 1.25f, px * 1.5f)));
         const float below = two ? small.size * 1.5f : 0;
         // A name may not run over the edge of the ball, nor a sea's over land.
         const double half = tw / 2 * d * Camera::pixel(h) / 111195 / std::max(0.2, std::cos(l.lat * 0.01745));
-        if (bend.flat < 0.5) for (double k : {-1.0, 1.0}) { float ax, ay, at = 0; if (see(map::ball::at(l.lon + k * half * 1.05 / std::max(facing, 0.3f), l.lat), ax, ay, at) <= 0 || at < 0.16f) on = false; }
+        const float out = std::max(outwards(sx - tw / 2, sy), outwards(sx + tw / 2, sy));
+        if (out > 0.93f) on = false;
         if (sea && on) for (double k : {-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0}) { double lon = l.lon + k * half; if (globe_->map().land(lon > 180 ? lon - 360 : lon < -180 ? lon + 360 : lon, l.lat)) on = false; }
         if (on && st.size >= 10.5f * scale && facing > 0.2f)
             for (float dy : {0.0f, -1.6f, 1.6f, -3.0f, 3.0f}) {
                 const float y = sy + dy * std::max(st.size, 16 * scale);
-                if (want == 0 && take({sx - tw / 2 - 6, y - st.size * 0.6f, sx + tw / 2 + 6, y + st.size * 0.6f + below})) want = 1, f.shift = dy;
+                const float half2 = two ? std::max(tw, text.width(l.under, small)) / 2 : tw / 2;
+                if (want == 0 && take({sx - half2 - 6, y - st.size * 0.6f, sx + half2 + 6, y + st.size * 0.6f + below})) want = 1, f.shift = dy;
             }
         f.shown += std::clamp(want - f.shown, -step, step);
         if (f.shown <= 0.01f || st.size <= 6) return;
-        const float a = f.shown * std::clamp((facing - 0.12f) * 5, 0.0f, 1.0f), y = sy + f.shift * std::max(st.size, 16 * scale) + st.size * 0.35f;
+        const float a = f.shown * std::clamp((0.96f - out) * 9, 0.0f, 1.0f), y = sy + f.shift * std::max(st.size, 16 * scale) + st.size * 0.35f;
         st.colour = fade(sea ? 0xc8e2dccfu : 0xe0201c1au, a), st.halo = sea ? 0 : fade(0x58e8f0f4u, a);
         text.add(sx - tw / 2, y, n, st);
         small.colour = fade(0xd0201c1au, a), small.halo = st.halo;

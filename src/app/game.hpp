@@ -354,6 +354,7 @@ public:
 
 // One factory per area, each in its own file. main.cpp calls them in this order; the first to take an event keeps it.
 std::unique_ptr<Layer> makeCover();                             // src/render/cover.cpp: grass, stubble, clods, stones close up
+std::unique_ptr<Layer> makeWorld();                             // src/ui/world.cpp: before the interface, for the lands beyond the chart are its own
 std::unique_ptr<Layer> makeUi();                                // src/ui/
 std::unique_ptr<Layer> makePhysics();                           // src/physics/layer/: before units, which draws its smoke
 std::unique_ptr<Layer> makePall();                              // src/physics/layer/pall.cpp: the smoke of burning towns from far off

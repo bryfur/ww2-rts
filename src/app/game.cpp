@@ -6,7 +6,26 @@
 
 namespace app {
 
+// The land bent to a ball: the same for a whole picture, and asked for thousands of times in it.
+static const Bend& bent(const Camera& c) {
+    static thread_local Camera at;
+    static thread_local Bend b{Camera()};
+    if (at.x != c.x || at.y != c.y || at.dist != c.dist || at.yaw != c.yaw || at.tilt != c.tilt || at.ground != c.ground) at = c, b = Bend(c);
+    return b;
+}
+
 bool View::project(double x, double y, double z, float& sx, float& sy) const {
+    if (camera.flat() < 1) {
+        const Bend& b = bent(camera);
+        const auto u = map::ball::fromChart(x, y);
+        if (!b.seen(u)) return false;
+        const auto q = b.place(u);
+        const float* m = terrain.frame.viewProj.m;
+        const float p[3] = {float(q.x - b.eye[0]), float(q.y - b.eye[1]), float(q.z - b.eye[2])}, cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2];
+        if (cw <= 0) return false;
+        sx = ((m[0] * p[0] + m[4] * p[1] + m[8] * p[2]) / cw * 0.5f + 0.5f) * w, sy = ((m[1] * p[0] + m[5] * p[1] + m[9] * p[2]) / cw * 0.5f + 0.5f) * h;
+        return true;
+    }
     double ex, ey, ez;
     camera.eye(ex, ey, ez);
     const float* m = terrain.frame.viewProj.m;
@@ -18,6 +37,11 @@ bool View::project(double x, double y, double z, float& sx, float& sy) const {
     return true;
 }
 bool View::pick(float sx, float sy, double& x, double& y) const {
+    if (camera.flat() < 1) {
+        map::ball::Dir u;
+        if (!bent(camera).pick(camera, 2.0 * sx / w - 1, 2.0 * sy / h - 1, double(w) / h, u)) return false;
+        return map::ball::toChart(u, x, y), true;
+    }
     // March along the ray until it goes under the ground; good enough for clicking on companies.
     double d[3], ex, ey, ez;
     camera.ray(2.0 * sx / w - 1, 2.0 * sy / h - 1, w / h, d), camera.eye(ex, ey, ez);

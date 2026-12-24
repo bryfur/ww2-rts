@@ -1,0 +1,14 @@
+# What a country's supreme command holds to be true of war: src/command, one row a country and the row * for whoever has none. Each value is argued from what its staff taught and planned
+# before 1939 and is not turned to hit a date; from memory, all of it. No row says what a country wants (data/states) or how well it fights (data/campaign/nations.tsv).
+# safe    per cent of what the enemy could bring that has to stand at a place, ground and works counted, before the staff calls it held and looks elsewhere. How strong it takes him to be is in data/states/powers.tsv (sees)
+# works   per cent: how much it trusts ground, trenches and concrete
+# home    per cent of its divisions that stay in the country whatever happens, trained or not; the untrained count a third
+# ships   per cent: how loath it is to send an army over the sea
+id	safe	works	home	ships	reason
+*	110	100	10	100	Nobody in particular: a little more than he could bring, and a tenth behind
+DE	90	80	8	150	Taught that the attack is the stronger form and that one stands thin where one does not attack: five weak armies in the west in 1939. A land power with a small fleet
+FR	130	120	10	100	The instruction of 1936: fire kills, a front is continuous, and concrete saves men, of whom there are too few since 1918
+GB	120	100	13	40	An island first of all: some four divisions stay for the coast and against landings by surprise. The sea is a road to it
+SU	100	80	15	200	Deep battle, and an interior that is never without troops; no army of its has ever been sent over the sea
+IT	110	100	15	60	The Alps hold themselves; an army that has its own coasts and an empire over the sea to think of
+PL	100	90	8	200	Has no depth to give up and holds along the border with all it has

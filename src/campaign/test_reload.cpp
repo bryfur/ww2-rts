@@ -29,6 +29,8 @@ int main(int argc, char** argv) {
         return c;
     };
     const int longer = argc > 1 ? atoi(argv[1]) : 48;           // hours both run on
+    const std::string part = argc > 2 ? argv[2] : "";           // peace, France, "United Kingdom" or west: only that one; all of them take some minutes
+    auto on = [&](const std::string& p) { return part.empty() || part == p; };
     // Wars that went another way, of those saved at the next `hours` hours; only: at this hour of the day alone, -1 at all.
     auto day = [&](Campaign& c, int hours, int only, int further) {
         int bad = 0;
@@ -42,13 +44,13 @@ int main(int argc, char** argv) {
         }
         return bad;
     };
-    {
+    if (on("peace")) {
         Campaign c = begin("1936-01-01", "Germany", 1);
         for (int h = 0; h < 80 * 24; ++h) c.step();
         const int bad = day(c, 24, -1, longer);
         check(!bad, "in peace, Germany in March 1936: hours of the day at which a file is another war", bad);
     }
-    for (const char* who : {"France", "United Kingdom"}) {
+    for (const char* who : {"France", "United Kingdom"}) if (on(who)) {
         Campaign c = begin("1939-09-01", who, 101);
         for (int h = 0; h < 32 * 24; ++h) c.step();
         for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == c.player && c.hqs[h].level == 2) c.tell(int(h), Duty::Patrol);
@@ -57,7 +59,7 @@ int main(int argc, char** argv) {
         const int bad = day(c, 24, -1, longer);
         check(!bad, std::string(who) + ", a quiet front in October 1939: hours of the day", bad);
     }
-    {
+    if (on("west")) {
         Campaign c = begin("1939-09-01", "France", 201);
         if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
         int came = -1;

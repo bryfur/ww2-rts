@@ -691,7 +691,7 @@ void Campaign::takeOff(Landing& l) {
         if (u.gone_() && p.is != Part::Back) p.is = Part::Gone;
         if (p.is == Part::Boards && u.state != State::OnShip && !sea.voyage(p.unit)) p.is = Part::Back;
     }
-    if (hour >= l.hour && l.phase == Landing::Gathers) l.phase = Landing::Ashore, l.begun = hour, say(Event::Shore, n, l.place, 2, "The first ships lie off " + l.name + " to take our men away", true);
+    if (hour >= l.hour && l.phase == Landing::Gathers) l.phase = Landing::Ashore, l.begun = hour, say(Event::Shore, n, l.place, std::any_of(landings.begin(), landings.end(), [&](auto& o) { return &o != &l && o.away && o.nation == n && o.begun >= 0 && hour - o.begun < 10 * 24 && ground->apart(o.place, l.place) < 6; }) ? 0 : 2, "The first ships lie off " + l.name + " to take our men away", true);
     bool lost = !passes(n, owner[size_t(l.place)]);
     if (lost || hostileNear(l.place, n)) {                      // from another place, if there is one
         std::vector<int> left;

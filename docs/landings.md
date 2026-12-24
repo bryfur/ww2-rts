@@ -50,7 +50,7 @@ What a player does with it, what the rules are, who decides. Voyages of troops t
 | `src/campaign/purposes.cpp` | `shoresOf()` once a week; `harboursOf()` for a war of choice over the sea; `coasts()`; `atSea()`, `inTheAir()` each morning |
 | `src/ui/landing.cpp` | The slip, how it gets on, the map; front pages by `Event::Shore` (`shore.*`, `away.*` in `data/ui/pages.tsv`) |
 
-**Played by the computer alone** (`test_landing north`, seed 1, the armies of October 1939 in March 1940): on 8 April Germany tells off five divisions for the harbours of Norway, the ships for Narvik sail first, on 30 April it lands at Oslo, Narvik and Bergen; the ships for Kristiansand and Trondheim are lost with some 11,000 men. The government of Norway goes to Trondheim, London sends three divisions there two days later, two armies of Norway lay down their arms on 19 and 29 May, and on the 30th the government gives up, after thirty days (history: 62). Germany's fleet stays in harbour from then on.
+**Played by the computer alone** (`test_landing north`, seed 1, the armies of October 1939 in March 1940): on 8 April Germany tells off five divisions for the harbours of Norway, the ships for Narvik sail first, on 30 April it lands at Oslo, Narvik and Bergen; the ships for Kristiansand and Trondheim are lost with some 11,000 men. The government of Norway goes to Trondheim, London sends three divisions there two days later, two armies of Norway lay down their arms on 19 and 29 May, and on the 30th the government gives up, after thirty days (history: 62). Germany's fleet stays in harbour from then on. With what stands on `next34` since 24 December the same landing, read from a file, ends after 34 days. Three new wars from the same March (seeds 1 to 3) attack in the west first, and nobody goes to Norway by the middle of May, though the sum says all the time that it can be done: whether and when is the government's choice, and only a longer comparison can say how often.
 In July 1940, with France out of the war, nobody finds a shore worth it: Germany and Britain each see a sum far below what an attack needs. Two British divisions that a test sends to Naples or Palermo in September 1939, without a fighter over them, lose half their men on the way and are gone within three weeks.
 
 **Not measured, and only a longer comparison can show it:** how often Norway is attacked and when, over many seeds; whether Germany ever lands in Britain (a few wars in a hundred would be right) and what happens then; what the tasks of fleets and air fleets change in the autumn of 1939 (marks 10 and 24 of PLAN-strategy.md); whether coasts that are guarded are missed at the front in May 1940.
@@ -59,7 +59,8 @@ In July 1940, with France out of the war, nobody finds a shore worth it: Germany
 - Divisions that help such a country hold their harbour and what lies about it; they do not go over to the attack, and no staff of theirs is there.
 - A landing is fought by the theatre's rules, division against division on 8 km, also in a war by companies.
 - No mines and no coast guns in the way of the ships; no wrecked harbour before somebody takes it; a gale puts a landing off, but does not sink craft.
-- Who rules a sea is asked by whole basins (`Navy::rules()`).
+- Who rules a sea is asked by whole basins (`Navy::rules()`). A landing sets out from a harbour in a sea that the enemy does not rule, if there is one within 1,500 km.
+- Several short evacuations from one place follow each other (Dunkirk in April 1940: a dozen, some of them of nobody); together they bring away some 120,000 men, history 338,000.
 - What is taken out of trade for a landing costs the trade nothing yet.
 - The craft in `data/navy/craft.tsv` and the tides are from memory.
 
@@ -69,7 +70,7 @@ Every man who sails is in the end ashore, drowned, fallen, taken or back; `out/t
 
 ## Seams
 
-- What one believes of a coast is `believed()` and `known`: reports take their place there (tree ground). A preparation that is seen is `Landing::known`, by country.
-- Landing craft that are built: `Campaign::craft(nation)` adds them to the table (tree webgpu-fix).
+- What one believes of a coast is `believed()` for a staff of the computer and `known` for the player (docs/intelligence.md). A preparation that is seen is `Landing::known`, by country; a deception about a landing does not exist yet.
+- Landing craft that are built (docs/arsenal.md): `craft(nation)` adds `craftBuilt` to the table, `Navy::shipping()` the transports; boats before a beach fare as the men in them do (`craftLost()`).
 - Land over the sea that lives on harbours (Tripoli, Tobruk) is fed by tree world (`Ground::harbours`); a beachhead only by the ships of its landing. No sea is named in the code.
 - Save: part 25, only if there is a landing or an evacuation.

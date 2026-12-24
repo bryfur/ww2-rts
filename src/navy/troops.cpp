@@ -48,6 +48,7 @@ Navy::Passage_ Navy::considerVoyage(const Lift& l, const Shore& s, const Passage
             double d = apart(e.at, p);
             if (d > most || !s.joined(l.nation, e.at, p)) continue;
             if (danger) for (auto& o : book->ports) if (!o.station && o.size >= 3 && s.enemies(l.nation, holder(s, o)) && apart(o.at, e.at) < 650000) { d += 250000; break; }        // ours: the British of 1939 went to Cherbourg and Brittany for fear of bombers
+            if (l.storm && !danger) if (const auto [ours, his] = rules(l.nation, {e.lane.front()}, s); his > ours) d += 700000 * his / (his + ours);         // ours: a landing sets out from the sea he does not rule, though the trains run three days more
             v.push_back({d - e.size * 15000, int(i)});
         }
         std::sort(v.begin(), v.end());

@@ -933,6 +933,8 @@ void States::matters() {
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
     if (last_.side[player].beaten) return;
+    // A war that is resolved this morning begins before the next dawn, and nobody writes about it today: Paris would be lost in a fortnight, said the Air Marshal, and not a shot had been fired.
+    for (auto& a : out_) if (a.what == What::War && a.day == today) return;
     // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
     bool claims = false;
     for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && c.claimant == player) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours

@@ -1225,7 +1225,9 @@ States::Report States::forecast(int p, int q, bool force) const {
 States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int sure, bool ahead) const {
     const Question& k = data->questions[size_t(q)];
     const Power& self = data->powers[size_t(p)];
-    const int by = c.claimant >= 0 ? c.claimant : k.claimant, firm = s.firm();
+    const int by = c.claimant >= 0 ? c.claimant : k.claimant;
+    // Whoever lies beyond an ocean and has given no word there has no border to man and nobody to call up for it: "The United States may man its border" stood in the paper of 1 September 1939.
+    const int firm = data->far(p) && !data->far(by) && s.word <= 0 && p != k.target && !last_.side[p].foes.has(by) ? std::min(s.firm(), kCover - 1) : s.firm();
     if (by < 0) return {" is not asked", {}};
     const std::string him = us(by), ally = self.leans.empty() ? "" : the(self.leans[0]), victim = k.target >= 0 && k.target != p ? us(k.target) : "";
     const bool fighting = last_.side[p].foes.has(by), mine = p == k.target;

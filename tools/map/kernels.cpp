@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <functional>
+#include <queue>
 using namespace map;
 
 extern "C" {
@@ -197,6 +199,39 @@ void past(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_
         } else if (more[k] && normal(z) * 255 < float(more[k])) v = Tree;
         if (v == Shrub && d * 0.6f + e * 0.4f > 0.56f) v = Grass;               // never one of them alone
         else if (v == Grass && slope && dropped[k] && d * 0.5f + e * 0.5f > 0.66f) v = Shrub;
+    }
+}
+
+// How a river spreads that has left its bed (chart_flood.py): h: heights, w x n cells; q: what flows in at each cell, in and out; pow: how much it keeps to the steepest way (1: spreads
+// as widely as it can). Hollows are filled first, so that all runs on; then from the highest cell down each gives its water to its lower neighbours.
+void sheet(float* h, double* q, int w, int n, double pow_) {
+    const int dx[8] = {1, 1, 0, -1, -1, -1, 0, 1}, dy[8] = {0, 1, 1, 1, 0, -1, -1, -1};
+    using P = std::pair<float, int>;
+    std::priority_queue<P, std::vector<P>, std::greater<P>> open;
+    std::vector<uint8_t> seen(size_t(w) * n, 0);
+    std::vector<int> order;
+    order.reserve(size_t(w) * n);
+    for (int y = 0; y < n; ++y) for (int x = 0; x < w; ++x) if (!x || !y || x == w - 1 || y == n - 1) open.push({h[size_t(y) * w + x], y * w + x}), seen[size_t(y) * w + x] = 1;
+    while (!open.empty()) {
+        const auto [z, i] = open.top();
+        open.pop(), order.push_back(i);
+        for (int k = 0; k < 8; ++k) {
+            const int x = i % w + dx[k], y = i / w + dy[k];
+            if (x < 0 || y < 0 || x >= w || y >= n || seen[size_t(y) * w + x]) continue;
+            const int j = y * w + x;
+            seen[size_t(j)] = 1, h[j] = std::max(h[j], z + 0.0005f), open.push({h[j], j});
+        }
+    }
+    for (size_t o = order.size(); o-- > 0;) {
+        const int i = order[o], x = i % w, y = i / w;
+        if (q[i] <= 0) continue;
+        double give[8], all = 0;
+        for (int k = 0; k < 8; ++k) {
+            const int a = x + dx[k], b = y + dy[k];
+            const double fall = a < 0 || b < 0 || a >= w || b >= n ? 0 : (h[i] - h[b * w + a]) / (k & 1 ? 1.4142 : 1.0);
+            all += give[k] = fall > 0 ? std::pow(fall, pow_) : 0;
+        }
+        if (all > 0) for (int k = 0; k < 8; ++k) if (give[k] > 0) q[(y + dy[k]) * w + x + dx[k]] += q[i] * give[k] / all;
     }
 }
 

@@ -185,21 +185,20 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         std::vector<int32_t> pts;
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             const auto kind = r.get<uint8_t>(), rank = r.get<uint8_t>();
-            const auto gauge = r.get<uint16_t>();                       // millimetres of a railway, metres of a river
+            r.get<uint16_t>();                                          // millimetres of a railway's gauge, metres of a river: nobody asks yet
             const auto from = r.get<int32_t>(), to = r.get<int32_t>();
             const std::string line = r.str();
             const auto k = r.get<uint32_t>();
             if (r.p + size_t(k) * 8 > r.end) break;
             pts.resize(size_t(k) * 2), std::memcpy(pts.data(), r.p, size_t(k) * 8), r.p += size_t(k) * 8;
             const bool runs = linesOf >= from && linesOf < to;
-            if (kind == River && (from > INT32_MIN || to < INT32_MAX) && (runs == (from > INT32_MIN))) {        // a bed that is dry on this day, or a new one: the cover knows the water of today only
+            if (kind == River && !runs && from == INT32_MIN) {                          // a bed that is dry on this day: the cover knows the water of today only
                 Course c;
-                c.dry = !runs, c.width = float(gauge);
                 for (size_t i = 0; i + 1 < pts.size(); i += 2) {
                     const double x = pts[i] / 10.0, y = pts[i + 1] / 10.0;
                     c.xy.push_back(x), c.xy.push_back(y), c.x0 = std::min(c.x0, x), c.x1 = std::max(c.x1, x), c.y0 = std::min(c.y0, y), c.y1 = std::max(c.y1, y);
                 }
-                courses_.push_back(std::move(c));
+                dryBeds_.push_back(std::move(c));
             }
             if (!runs) continue;
             if (kind == Rail) {
@@ -217,6 +216,25 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
         Reader r{b.data() + 8, b.data() + b.size()};
         readLines(r), add(b.data(), b.size());
+    }
+    if (const std::vector<uint8_t> b = readWhole(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
+        Reader r{b.data() + 8, b.data() + b.size()};
+        for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
+            Flood f;
+            const auto from = r.get<int32_t>(), to = r.get<int32_t>();
+            f.x0 = r.get<double>(), f.y0 = r.get<double>(), f.cell = r.get<double>(), f.w = int(r.get<uint32_t>()), f.h = int(r.get<uint32_t>());
+            const auto z = r.get<uint32_t>();
+            if (!r.ok() || r.p + z > r.end || f.w < 2 || f.h < 2 || f.w > 20000 || f.h > 20000) break;
+            f.wet.resize(size_t(f.w) * size_t(f.h));
+            const bool good = ZSTD_decompress(f.wet.data(), f.wet.size(), r.p, z) == f.wet.size();
+            r.p += z;
+            if (!good || linesOf < from || linesOf >= to) continue;
+            for (int y = 0; y < f.h; ++y) for (int x = 1; x < f.w; ++x) f.wet[size_t(y) * size_t(f.w) + size_t(x)] = uint8_t(f.wet[size_t(y) * size_t(f.w) + size_t(x)] + f.wet[size_t(y) * size_t(f.w) + size_t(x) - 1]);
+            const int month = calendar::dateOf(linesOf).month;
+            f.season = month >= 6 && month <= 10 ? 0 : month == 5 || month == 11 ? -8 : -14;                 // its water came with the rains of the summer
+            floods_.push_back(std::move(f));
+        }
+        add(b.data(), b.size());
     }
     openNet(name + ".net");
     openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
@@ -963,7 +981,7 @@ void World::decode(const Entry* e, Leaf& o) const {
     else std::fill(raw.begin(), raw.end(), uint8_t(0));
     o.pair.assign(raw.begin(), raw.begin() + ptrdiff_t(cells));
     o.frac.assign(raw.begin() + ptrdiff_t(cells), raw.end());
-    if (bytes && !courses_.empty()) turnRivers(e, o);
+    if (bytes && (!dryBeds_.empty() || !floods_.empty())) turnRivers(e, o);
     if (!bytes || e < south_ || e >= south_ + southCount_) return;
     const int level = int(e->key >> 48), n = o.n, N = n + 2;
     const double side = tileSize(level), x0 = kX0 + double(e->key & 0xffffff) * side, y0 = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
@@ -982,51 +1000,46 @@ void World::decode(const Entry* e, Leaf& o) const {
     }
 }
 
-// Rivers that ran elsewhere on this day. Along a dry bed what is water today is sand; a new one brings its water, and marsh and pools for some kilometres on both sides, as the Yellow
-// River's did from 1938 to 1947 over the fields of Honan and Anhwei.
+// Rivers that ran elsewhere on this day. Along a dry bed what is water today is sand; and where the new one went, water and marsh lie over the fields as far as the ground was low
+// (asia.wet, tools/map/chart_flood.py): the Yellow River in Honan and Anhwei from 1938 to 1947.
 void World::turnRivers(const Entry* e, Leaf& o) const {
     const int level = int(e->key >> 48), n = o.n, N = n + 2;
     const double side = tileSize(level), X = kX0 + double(e->key & 0xffffff) * side, Y = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
-    constexpr double kBeside = 3500, kFlood = 11000;
-    // A line drawn through towns has no bends: the place it is measured from wanders by up to a mile.
-    std::vector<float> bend;
-    auto winding = [&](const Course& c) {
-        bend.assign(size_t(N) * size_t(N) * 2, 0);
-        if (!c.dry) for (int k = 0; k < 2; ++k) for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
-            const double px = (X + (i - 0.5) * cell - kX0) / 1000, py = (Y + (j - 0.5) * cell - kY0) / 1000;
-            bend[size_t(k * N + j) * size_t(N) + size_t(i)] = 1900 * noise(px / 9.3, py / 9.3, uint32_t(74 + k)) + 500 * noise(px / 2.3, py / 2.3, uint32_t(76 + k));
-        }
-    };
-    for (auto& c : courses_) {
-        const double reach = c.dry ? kBeside : kFlood;
-        if (c.x1 + reach < X - cell || c.y1 + reach < Y - cell || c.x0 - reach > X + side + cell || c.y0 - reach > Y + side + cell) continue;
-        std::vector<float> far(size_t(N) * size_t(N), float(reach));                  // metres to the line
-        winding(c);
+    constexpr double kBeside = 3500;
+    for (auto& c : dryBeds_) {
+        if (c.x1 + kBeside < X - cell || c.y1 + kBeside < Y - cell || c.x0 - kBeside > X + side + cell || c.y0 - kBeside > Y + side + cell) continue;
         for (size_t k = 0; k + 3 < c.xy.size(); k += 2) {
             const double ax = c.xy[k], ay = c.xy[k + 1], dx = c.xy[k + 2] - ax, dy = c.xy[k + 3] - ay, l = std::max(1.0, dx * dx + dy * dy);
-            const int i0 = std::max(0, int((std::min(ax, ax + dx) - reach - X) / cell)), i1 = std::min(N - 1, int((std::max(ax, ax + dx) + reach - X) / cell) + 1);
-            const int j0 = std::max(0, int((std::min(ay, ay + dy) - reach - Y) / cell)), j1 = std::min(N - 1, int((std::max(ay, ay + dy) + reach - Y) / cell) + 1);
+            const int i0 = std::max(0, int((std::min(ax, ax + dx) - kBeside - X) / cell)), i1 = std::min(N - 1, int((std::max(ax, ax + dx) + kBeside - X) / cell) + 1);
+            const int j0 = std::max(0, int((std::min(ay, ay + dy) - kBeside - Y) / cell)), j1 = std::min(N - 1, int((std::max(ay, ay + dy) + kBeside - Y) / cell) + 1);
             for (int j = j0; j <= j1; ++j) for (int i = i0; i <= i1; ++i) {
-                const double px = X + (i - 0.5) * cell + bend[size_t(j) * size_t(N) + size_t(i)] - ax, py = Y + (j - 0.5) * cell + bend[size_t(N + j) * size_t(N) + size_t(i)] - ay, t = std::clamp((px * dx + py * dy) / l, 0.0, 1.0);
-                float& f = far[size_t(j) * size_t(N) + size_t(i)];
-                f = std::min(f, float(std::hypot(px - t * dx, py - t * dy)));
+                uint8_t& p = o.pair[size_t(j) * size_t(N) + size_t(i)];
+                if ((p & 15) != Water && p >> 4 != Water) continue;
+                const double px = X + (i - 0.5) * cell - ax, py = Y + (j - 0.5) * cell - ay, t = std::clamp((px * dx + py * dy) / l, 0.0, 1.0);
+                if (std::hypot(px - t * dx, py - t * dy) > kBeside) continue;
+                const size_t h = size_t(std::clamp((j - 1) * kCells / n + 1, 0, kHeightN - 1)) * kHeightN + size_t(std::clamp((i - 1) * kCells / n + 1, 0, kHeightN - 1));
+                if (o.height[h] > kSea + 1) p = uint8_t(((p & 15) == Water ? int(Bare) : p & 15) | ((p >> 4) == Water ? int(Bare) : p >> 4) << 4);        // the sea before its mouth stays
             }
         }
+    }
+    for (auto& f : floods_) {
+        const double x1 = f.x0 + f.cell * f.w, y1 = f.y0 + f.cell * f.h;
+        if (x1 < X - cell || y1 < Y - cell || f.x0 > X + side + cell || f.y0 > Y + side + cell) continue;
         for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
+            const double x = X + (i - 0.5) * cell, y = Y + (j - 0.5) * cell, u = (x - f.x0) / f.cell - 0.5, v = (y - f.y0) / f.cell - 0.5;
+            const int a = int(std::floor(u)), b = int(std::floor(v));
+            if (a < 0 || b < 0 || a + 1 >= f.w || b + 1 >= f.h) continue;
+            const uint8_t* q = &f.wet[size_t(b) * size_t(f.w) + size_t(a)];
+            const auto s = float(u - a), t = float(v - b);
+            float wet = (q[0] * (1 - s) + q[1] * s) * (1 - t) + (q[f.w] * (1 - s) + q[f.w + 1] * s) * t;
+            if (wet < 80) continue;
+            const double kx = (x - kX0) / 1000, ky = (y - kY0) / 1000;                                                // kilometres
+            wet += 7 * noise(kx / 1.9, ky / 1.9, 72) + 6 * noise(kx / 0.5, ky / 0.5, 73) + float(f.season);
             const size_t at = size_t(j) * size_t(N) + size_t(i);
-            const float f = far[at];
-            if (f >= reach) continue;
             uint8_t& p = o.pair[at];
-            if (c.dry) {
-                const size_t h = size_t(std::clamp((j - 1) * kCells / n + 1, 0, kHeightN - 1)) * kHeightN + size_t(std::clamp((i - 1) * kCells / n + 1, 0, kHeightN - 1));
-                if (o.height[h] <= kSea + 1) continue;                                 // the sea before its mouth stays
-                if ((p & 15) == Water || p >> 4 == Water) p = uint8_t(((p & 15) == Water ? int(Bare) : p & 15) | ((p >> 4) == Water ? int(Bare) : p >> 4) << 4);
-                continue;
-            }
-            const double px = (X + (i - 0.5) * cell - kX0) / 1000, py = (Y + (j - 0.5) * cell - kY0) / 1000;               // kilometres
-            const float a = noise(px / 6.1, py / 6.1, 71), b = noise(px / 1.7, py / 1.7, 72), d = noise(px / 0.45, py / 0.45, 73), wet = 0.5f * a + 0.33f * b + 0.17f * d - 0.9f * f / float(kFlood);
-            if (f + 260 * b + 110 * d < c.width / 2 || wet > 0.18f) p = 0, o.frac[at] = 0;
-            else if (wet > -0.22f && (p & 15) != Built) p = Wetland | Wetland << 4, o.frac[at] = 0;
+            if ((p & 15) == Built && wet < 160) continue;                                                          // villages stand on their mounds
+            if (wet >= 128) p = Water, o.frac[at] = 0;
+            else if (wet >= 96 && (p & 15) != Water) p = Wetland | (noise(kx / 0.8, ky / 0.8, 74) > 0.25f ? int(Crop) : int(Wetland)) << 4, o.frac[at] = (p >> 4) == Crop ? uint8_t(150) : uint8_t(0);
         }
     }
 }

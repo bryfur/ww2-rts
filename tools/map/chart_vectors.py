@@ -273,6 +273,10 @@ def rivers(a, fwd):
     for r in dated:
         if r["what"] == "flows":
             l = smooth(LineString([tuple(map(float, v.split())) for v in r["points"].split(";")]))
+            f = a.out + "/../work/beds.json"                    # chart_flood.py has looked for its bed in the ground
+            for b in json.load(open(f)) if os.path.exists(f) else []:
+                if b["name"] == r["name"] and b["first"] == r["from"] and b["begins"] == r["points"].split(";")[0]:
+                    l = LineString(b["points"])
             out += line(RIVER, int(r["rank"]), int(r["width_m"]), day(r["from"]), day(r["to"]), r["name"], transform(fwd.transform, l), 30)
     print("rivers:", len(out), "lines")
     return out

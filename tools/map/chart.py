@@ -156,8 +156,8 @@ def shores(name, kinds):
     if name not in SHORES:
         fwd = Transformer.from_crs(4326, B.PROJ, always_xy=True)
         rows = [l.rstrip("\n").split("\t") for l in open(f"{HERE}/../../data/world/shores_{name}.tsv", encoding="utf-8") if l[0] != "#" and l.strip()]
-        SHORES[name] = [(r[2], transform(fwd.transform, Polygon([tuple(map(float, p.split())) for p in r[1].split(";")]).segmentize(0.05))) for r in rows[1:]]
-    return [q for q in SHORES[name] if q[0] in kinds]
+        SHORES[name] = [(r[2] if len(r) < 5 or not r[4] else (r[2], float(r[4])), transform(fwd.transform, Polygon([tuple(map(float, p.split())) for p in r[1].split(";")]).segmentize(0.05))) for r in rows[1:]]
+    return [q for q in SHORES[name] if q[0] in kinds or kinds == ("level",) and isinstance(q[0], tuple)]
 
 
 def burnt(rings, box, n):
@@ -189,6 +189,17 @@ def ponds(c, box):
     m = burnt(shores(NAME, ("lake",)), box, n)
     if m is not None:
         c[m] = B.WATER
+    low = None
+    for (_, level), g in shores(NAME, ("level",)):               # a lake that lay over ground which dykes keep dry today
+        m = burnt([(None, g)], box, n)
+        if m is None:
+            continue
+        if low is None:
+            low = nd.uniform_filter(LAST, max(3, int(600 / (2 * r)) | 1), mode="nearest")[:-1, :-1].repeat(2, 0).repeat(2, 1)[:n, :n]
+        lab, many = nd.label(m & ((low < level) | (c == B.WATER)))
+        size = np.bincount(lab.ravel(), minlength=many + 1) * r * r
+        size[0] = 0
+        c[(size[lab] > 1.5e6) & (low < level)] = B.WATER
     for kind, cover in (("marsh", B.WETLAND), ("field", B.CROP), ("wood", B.TREE)):
         m = burnt(shores(NAME, (kind,)), box, n)
         if m is None:

@@ -1,7 +1,8 @@
 # Where the water of about 1937 was not today's, on Asia's chart: read when its blocks are made (tools/map/chart.py). Drawn by hand from general knowledge of how the coasts grew, good to a kilometre or two; no old chart was measured.
 # as   sea: land of today that was open water or tidal flat; lake: the same, inland, at the height of the ground; marsh, field, wood: what stood where today's fish and shrimp ponds and salt pans are: every water in the ring that does not hang on the sea or a river
+# level_m: of a lake that filled lower ground than today's dykes leave it: all that lies below this height in the ring is water. Set so that the lake has the size it had.
 # points: lon lat, a ring. It may run out over the sea: only land is changed.
-name	points	as	source
+name	points	as	source	level_m
 Tokyo Bay	139.66 35.45;139.69 35.49;139.745 35.495;139.735 35.54;139.755 35.555;139.74 35.59;139.747 35.625;139.762 35.645;139.795 35.655;139.825 35.662;139.87 35.65;139.90 35.655;139.98 35.685;140.04 35.66;140.105 35.605;140.08 35.53;140.04 35.485;139.96 35.42;139.915 35.385;139.865 35.35;139.82 35.315;139.76 35.36;139.72 35.45	sea	ours
 Osaka Bay	135.05 34.62;135.19 34.675;135.28 34.708;135.34 34.72;135.40 34.695;135.425 34.655;135.455 34.62;135.462 34.585;135.42 34.53;135.36 34.465;135.29 34.405;135.18 34.38;135.15 34.55	sea	ours
 Kwansai's island and Kobe's	135.18 34.40;135.27 34.40;135.27 34.46;135.18 34.46	sea	ours
@@ -38,3 +39,5 @@ Kolleru and the Krishna delta	80.95 16.35;81.65 16.30;81.75 16.75;81.10 16.75	fi
 Khulna	88.95 22.25;89.55 22.25;89.55 22.85;88.95 22.85	field	ours
 Manila Bay	120.982 14.578;120.988 14.545;120.991 14.510;120.975 14.475;120.950 14.470;120.955 14.560	sea	ours
 Kowloon Bay	114.19 22.325;114.215 22.325;114.215 22.30;114.19 22.31	sea	ours
+Tungting	112.00 29.55;112.35 29.62;112.75 29.60;113.15 29.50;113.15 29.25;112.95 28.95;112.90 28.75;112.60 28.70;112.35 28.75;112.15 28.80;111.95 28.95;111.85 29.15;111.90 29.40	lake	enwiki: Dongting Lake; zhwiki: 洞庭湖 (some 4,350 km2 in 1949, 2,600 today); the level ours	27.1
+Poyang	115.75 29.75;116.20 29.80;116.35 29.60;116.75 29.35;117.00 29.10;116.90 28.75;116.60 28.50;116.30 28.45;116.00 28.55;115.85 28.85;115.95 29.10;116.00 29.35	lake	zhwiki: 鄱阳湖 (some 5,000 km2 at high water about 1950); the level ours	14.75

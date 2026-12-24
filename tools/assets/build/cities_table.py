@@ -563,9 +563,9 @@ CAIRO_BRIDGES = []
 CAIRO_GROUNDS = [
  ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
 ]
-CITIES = [PARIS, LONDON, BERLIN]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS]
+CITIES = [PARIS, LONDON, BERLIN, MOSCOW]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

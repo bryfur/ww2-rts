@@ -340,6 +340,15 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         } else return false;
         s.town = e.cell, s.townName = "";
         break;
+    case Event::Fought: {                                       // a battle he has seen company by company: only a great one
+        if (e.nation != me || e.weight < 2 || e.cell < 0) return false;
+        s.key = c.friends(me, c.owner[size_t(e.cell)]) ? "battle.won" : "battle.lost", s.who = {me}, s.whom = 0, s.shows = me;
+        const std::string at = c.place(e.cell);
+        s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
+        if (const size_t cut = e.text.find(": "); cut != e.text.npos) s.known["cost"] = capital(e.text.substr(cut + 2)) + (e.text.back() == '.' ? "" : ".");
+        s.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)}, s.far = 60e3;
+        break;
+    }
     default: return false;
     }
     // The page comes rarely: what is less than our own fate comes as a slip when its like was on the front page a day ago.
@@ -450,7 +459,7 @@ void Ui::storyTry(app::Game& g) {
     else {
         s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();
         const std::string at = seat >= 0 ? c.place(seat) : "";
-        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"taken", "52,000"}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
+        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"taken", "52,000"}, {"cost", "The place is ours. 1,400 of our 21,000 lost, about 2,300 of theirs."}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
         s.review = s.key == "falls.foe" || s.key == "falls.us";
     }
     if (tellStory(g, std::move(s))) hush(g);

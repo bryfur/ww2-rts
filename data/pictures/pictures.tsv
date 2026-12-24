@@ -67,8 +67,8 @@ budapest	empty street	*	any	Budapest	An empty street in Budapest.
 bucharest	empty street	*	any	Bucharest	A street in Bucharest.
 prague	empty street	*	any	Prague	An empty street in Prague.
 madrid	empty street	*	any	Madrid	An empty street in Madrid.
-snow-road	fields road	*	winter	-	A road in the snow.
-snow-village	fields empty	*	winter	-	A village in the snow.
+snow-field	fields road	*	winter	-	A field in the snow.
+snow-woods	fields empty	*	winter	-	Woods in the snow.
 late-fields	fields	*	late	-	Bare fields, late in the year.
 late-smoke	smoke	*	late	-	Smoke over a town.
 late-prisoners	prisoners	FR	late	-	Prisoners on their way to the rear.

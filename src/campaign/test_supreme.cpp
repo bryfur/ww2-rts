@@ -129,6 +129,18 @@ int main(int argc, char** argv) {
         if (resolved < 0) say("not resolved", urge(w, "west"));
         printf("      resolved after %d days, came after %d, with %d armies of %d divisions\n", resolved, came, armies, divisions);
         check(came > 0 && divisions >= 20, "Germany attacks in the west by itself, with divisions", divisions);
+        if (came > 0) {                                         // and on the fourth day of it a file is the same war
+            for (int h = 0; h < 90; ++h) w.step();
+            int bad = 0;
+            for (int h = 0; h < 24; h += 6) {
+                Campaign a = w, b = w;
+                if (!b.load(w.save()) || b.save() != w.save()) ++bad;
+                for (int k = 0; k < 26; ++k) a.step(), b.step();
+                bad += a.hash() != b.hash();
+                for (int k = 0; k < 6; ++k) w.step();
+            }
+            check(!bad, "saved on the fourth day of the attack, at four hours: another war", bad);
+        }
         check(!stripped, "fronts, borders and coasts that were stripped for it: theatre-days", stripped);
         check(back * 50 <= sent, "of " + std::to_string(sent) + " that were sent, back again within three weeks", back);
     }

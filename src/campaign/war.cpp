@@ -41,6 +41,7 @@ std::unique_ptr<War> begin(map::World& world, const Files& files, const Ground& 
 bool ready(Campaign& c, const Files& files, const Far& far, std::vector<std::string>& notes) {
     if (c.atlas) return true;
     if (!far.ground || !far.globe || !c.farLand) return false;
+    c.farSky = far.sky;
     lay(c, *far.ground, *far.globe, c.start / 24, files.own + "/../world", notes);
     return true;
 }

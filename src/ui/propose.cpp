@@ -48,7 +48,14 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.go = [this, &g, i] { skies_ = true, waters_ = countries_ = false, takeAir(g, i.hq, 0), flights_[i.hq] = i.order; const Spot at = i.order.cell >= 0 ? spot(g, i.order.cell) : base(g, i.order.hq).at; if (at.x != 0) g.lookAt(at.x, at.y, 900e3); };
     } else if (key == "books") {
         const Country* k = booksOf(g);
-        if (!k || k->economy.running()) return q;
+        if (!k) return q;
+        const int ration = k->economy.months().empty() ? k->economy.now().ration : k->economy.months().back().ration;
+        if (ration > 0 && ration < 900) {                       // bread before guns
+            q.who = "The country goes hungry", q.text = say("The bread ration is %d %% of what people need.", ration / 10), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
+            q.go = [this, &g] { worksOpen(g), turnTo(Supplies); };
+            return q;
+        }
+        if (k->economy.running()) return q;
         const int64_t men = k->economy.trained();
         q.who = "The factories have room", q.text = men >= 20000 ? thousands(men / 10000 * 10000) + " trained men are waiting for a division, and nothing new is being built." : "Nothing new is being built.", q.id = "idle";
         q.go = [this, &g] { worksOpen(g); };

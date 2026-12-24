@@ -49,8 +49,8 @@ bool Campaign::lendTo(int troop, int unit) {
     return true;
 }
 
-// The heavy artillery of the quiet fronts, for the place he attacks: batteries of 14 cm and more that belong to an army which neither attacks nor is attacked, or to nobody below the high
-// command, within 300 km; the nearest first, and never more than two thirds of what an army has. Whoever comes belongs to the staff of the attack from then on, which lends them on every morning (allot).
+// The heavy artillery of the quiet fronts, for the place he attacks: heavy battalions and regiments, from 10 cm on, that belong to an army which neither attacks nor is attacked, or to nobody below the high
+// command, as near as a staff sends for it (110 km by horse, 230 by lorry); the nearest first, and never more than two thirds of what an army has. Whoever comes belongs to the staff of the attack from then on, which lends them on every morning (allot).
 Heavies Campaign::heavies(int hq) const {
     Heavies r;
     if (hq < 0 || size_t(hq) >= hqs.size() || under_[size_t(hq)].empty()) return r;
@@ -65,20 +65,20 @@ Heavies Campaign::heavies(int hq) const {
     for (size_t k = 0; k < troops.size(); ++k) {
         const Troop& t = troops[k];
         const TroopType& w = troopTypes[size_t(t.type)];
-        if (t.nation != n || t.men <= 0 || t.held || hour < t.ready || w.arm != TroopType::Artillery || w.calibre < 140 || w.moves == TroopType::Fixed) continue;
+        if (t.nation != n || t.men <= 0 || t.held || hour < t.ready || w.arm != TroopType::Artillery || w.calibre < 100 || w.moves == TroopType::Fixed) continue;
         const int a = army(t.hq);
         if (a == mine) continue;
         ++has[a];
         if (a >= 0) if (const Hq& q = hqs[size_t(a)]; q.level == 2 && (q.stance == Stance::Attack || (q.runs && q.running.stance == Stance::Attack) || q.wants == Hq::Pressed)) continue;
         const int at = t.with >= 0 ? units[size_t(t.with)].cell : t.cell;
         if (t.with >= 0 && units[size_t(t.with)].state == State::Away) continue;
-        if (at >= 0) if (const double m = std::hypot(ground->mapX(at) - x, ground->mapY(at) - y); m < 300e3) near.push_back({m, int(k)});
+        if (at >= 0) if (const double m = std::hypot(ground->mapX(at) - x, ground->mapY(at) - y); m < (w.moves == TroopType::Horse ? 110e3 : w.moves == TroopType::Rail ? 200e3 : 230e3)) near.push_back({m, int(k)});
     }
     std::sort(near.begin(), near.end());
     for (auto& [m, k] : near) {
         const int a = army(troops[size_t(k)].hq);
         if (a >= 0 && hqs[size_t(a)].level == 2 && (taken[a] + 1) * 3 > has[a] * 2) continue;
-        if (r.troops.size() >= 2 * under_[size_t(hq)].size()) break;
+        if (r.troops.size() >= under_[size_t(hq)].size()) break;       // one for each of its divisions: more would only stand behind one another
         ++taken[a], r.troops.push_back(k), r.guns += troops[size_t(k)].guns;
         const auto moves = troopTypes[size_t(troops[size_t(k)].type)].moves;
         r.days = std::max(r.days, 1 + int(m / 1000 / (moves == TroopType::Horse ? 25 : moves == TroopType::Rail ? 200 : 80)));
@@ -86,7 +86,11 @@ Heavies Campaign::heavies(int hq) const {
     return r;
 }
 void Campaign::bring(int hq, const Heavies& h) {
-    for (int k : h.troops) if (k >= 0 && size_t(k) < troops.size() && troops[size_t(k)].nation == hqs[size_t(hq)].nation) troops[size_t(k)].hq = int16_t(hq);
+    for (int k : h.troops) if (k >= 0 && size_t(k) < troops.size() && troops[size_t(k)].nation == hqs[size_t(hq)].nation) {
+        Troop& t = troops[size_t(k)];
+        if (t.with >= 0) t.cell = units[size_t(t.with)].cell, t.with = -1;             // it leaves the division it stood with, and the new staff lends it on in the morning
+        t.hq = int16_t(hq);
+    }
 }
 
 // Every morning a staff looks where its troops are needed: with the division that attacks what it cannot beat alone, else where the enemy presses.

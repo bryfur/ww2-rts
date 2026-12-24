@@ -896,6 +896,7 @@ void Campaign::reserves() {
         for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == me && hqs[h].level == 2 && hqs[h].cell >= 0 && hqs[h].stance != Stance::Stand && expedition(int(h)) < 0 && !(regrouped_ && me == player && empty(int(h)))) armies.push_back(int(h));
         if (armies.empty()) continue;
         int moved = 0;
+        std::map<int, size_t> joined;                           // [army]: of tonight. An army of the player's is full at eighteen: he has to lead it, and fifty-seven divisions of one name are nobody's army
         for (size_t i = 0; i < units.size(); ++i) {
             Unit& u = units[i];
             if (u.nation != me || !u.inField() || u.state != State::Ready || u.held || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || types[size_t(u.type)].local) continue;
@@ -905,13 +906,14 @@ void Campaign::reserves() {
             float need = -1e9f;
             for (int h : armies) {
                 if (hqs[size_t(h)].stance == Stance::Hold && u.hq >= 0 && hqs[size_t(u.hq)].stance == Stance::Attack) continue;
+                if (waits && me == player && under_[size_t(h)].size() + joined[h] >= kFull) continue;
                 float own = 1, there = expected(me, hqs[size_t(h)].cell, 12);
                 for (int j : under_[size_t(h)]) own += power(units[size_t(j)], false);
                 float v = there / own * 30 - float(g.apart(u.cell, hqs[size_t(h)].cell));
                 if (v > need) need = v, best = h;
             }
             if (best >= 0) {
-                u.hq = int16_t(best); if (u.origin == u.hq) u.origin = -1;
+                u.hq = int16_t(best), ++joined[best]; if (u.origin == u.hq) u.origin = -1;
                 int to = hqs[size_t(best)].cell;
                 if (g.apart(u.cell, to) > 14 && moved < 4 && entrain(int(i), to)) ++moved;
             }

@@ -1,7 +1,7 @@
 from	until	key	text
 # How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts.
 # Offices are written as they stand in the middle of a sentence. {n}: the number.
-# Sources: chiefs of the commands RICHARDS appendix II; the ministries of 1939 and 1940 HANCOCK, POSTAN and TITMUSS; the change of government on 10 May 1940 ELLIS p. 58; the days of the other ministers and chiefs of staff are from memory and wait for a second reader.
+# Sources: chiefs of the commands RICHARDS appendix II; the ministries of 1939 and 1940 HANCOCK, POSTAN and TITMUSS; the change of government on 10 May 1940 ELLIS p. 58; the days of the other ministers and chiefs of staff were first from memory; a second person read them on 24 December 2026 and looked up the ministers of war and air, the Chancellors and the chiefs of the general staff.
 # ==== The state
 1936-01-01		state	United Kingdom
 1936-01-01		state.sentence	the United Kingdom
@@ -101,8 +101,8 @@ from	until	key	text
 1938-10-27	1939-09-03	minister.navy	Lord Stanhope
 1939-09-03	1940-05-11	minister.navy	Winston Churchill
 1940-05-12		minister.navy	A. V. Alexander
-1936-01-01	1936-04-06	chief.staff	Sir Archibald Montgomery-Massingberd
-1936-04-07	1937-12-05	chief.staff	Sir Cyril Deverell
+1936-01-01	1936-05-14	chief.staff	Sir Archibald Montgomery-Massingberd
+1936-05-15	1937-12-05	chief.staff	Sir Cyril Deverell
 1937-12-06	1939-09-03	chief.staff	Lord Gort
 1939-09-04	1940-05-26	chief.staff	Sir Edmund Ironside
 1940-05-27	1941-12-25	chief.staff	Sir John Dill

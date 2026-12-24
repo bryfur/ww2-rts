@@ -203,6 +203,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     if (!c.hears(me, e) || !concerns(c, me, e) || (e.what == Event::Sea && !seaCounts(c, me, e))) return;
+    if (e.what == Event::Fallen && std::any_of(c.affairs.treaties.begin(), c.affairs.treaties.end(), [&](auto& t) { return t.id == e.squadron; })) return;          // the treaty tells it
     if (e.what == Event::Raid && !e.weight && e.text.find(" aircraft bomb the works of ") != std::string::npos) return;         // one more of many: it stands on the page Air
     std::string t = e.text;
     if (e.what == Event::Sea && e.weight >= 2 && c.sea) t = menFirst(c, e, t);
@@ -722,6 +723,13 @@ void Ui::modals(Paint& p, app::Game& g) {
     storySheet(p, g);
 }
 
+// A long name as people say it, for a list that has no room: "Ardennes Detachment", "Dzerzhinsk Group". The whole one stands under the pointer and on the army's own paper.
+static std::string shorter(std::string n) {
+    for (auto [a, b] : {std::pair{" Cavalry-Mechanised Group", " Group"}, {" Military District", " District"}, {" Expeditionary Force", " Force"}}) if (const size_t k = n.find(a); k != n.npos) return n.replace(k, std::string(a).size(), b);
+    if (n.starts_with("Army Detachment of the ")) return n.substr(23) + " Detachment";
+    if (n.starts_with("Army Detachment ")) return "Detachment " + n.substr(16);
+    return n;
+}
 // The army groups and armies, and the corps of the one that is chosen.
 void Ui::armySheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
@@ -829,6 +837,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             float size = 14;
             const float room = (planned || idle_ ? mx - 4 * s : nx - 22 * s) - tx - 21 * s;
             while (size > 12 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) size -= 0.5f;
+            if (p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) { name = shorter(name); if (over(r)) hint_ = bare(q.name); }
             if (p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) {
                 while (name.size() > 6 && p.t.width(name + "\u2026", {size * s, 0, 0, 0.012f, Text::Sign}) > room) chop(name);
                 name += "\u2026";

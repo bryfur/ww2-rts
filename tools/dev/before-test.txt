@@ -8,8 +8,7 @@ click @choose:begin
 wait 3
 meet @read:away
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 shot before1
 key 4
 go

@@ -222,7 +222,9 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
     y += 10 * s;
     if (!w.verdict.empty()) {                                   // first what the staff thinks of it
         const uint32_t ink = w.mood > 0 ? kWell : w.mood ? kRed : kAmber;
-        p.t.disc(x + 4.5f * s, y - 1 * s, 4.5f * s, ink, 0), p.sign(x + 14 * s, y + 3.5f * s, w.verdict, 14, w.mood < 0 ? kRed : kInk), y += 21 * s;
+        float size = 14;                                        // "More" stands at the end of that line
+        while (size > 10.5f && p.t.width(w.verdict, {size * s, 0, 0, 0.012f, Text::Sign}) > r - x - (w.main >= 0 && size_t(w.main) < w.facts.size() ? 50 : 14) * s) size -= 0.25f;
+        p.t.disc(x + 4.5f * s, y - 1 * s, 4.5f * s, ink, 0), p.sign(x + 14 * s, y + 3.5f * s, w.verdict, size, w.mood < 0 ? kRed : kInk), y += 21 * s;
     }
     if (w.main >= 0 && size_t(w.main) < w.facts.size()) {
         const char* word = strikeMore_ ? "Less" : "More";

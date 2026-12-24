@@ -25,7 +25,7 @@ ground	YE	SA			{o} beat {it} in 1934 and took Asir and Najran	Treaty of Taif, 20
 ground	YE	GB			{o} hold{s} Aden and the south, which the Imam claims	memory
 ground	SYR	FR			{o} drove out its king in 1920 and shelled Damascus in 1925	memory
 ground	IND	GB			{o} rule{s} it and calls that a trust	memory
-ground	KOR	JP			{o} annexed {it} in 1910 and put down the rising of March 1919 with thousands of dead	memory
+ground	KOR	JP			{o} annexed {it} in 1910 and put down the rising of March 1919, with hundreds of dead by its own count and 7,509 by a Korean one	memory
 ground	MX	US			{o} landed at Veracruz in 1914 and marched in in 1916, and took half of the land in 1848	memory
 ground	NI	US			{o} kept marines in {it} until 1933	memory
 ground	BO	PY			{o} won the Chaco from {it} in three years of war	enwiki: Chaco War
@@ -33,7 +33,7 @@ ground	EC	PE			{o} hold{s} what {it} draws on its maps as its own	memory
 ground	CO	PE			{o} seized Leticia in 1932 and gave it back in 1934	memory
 apart	IE	IE	25		Ireland will be no base against Britain, and no ally of hers while the north is under her	De Valera, May 1935
 apart	TH	TH	10		Siam lives between Burma and Indochina and quarrels with neither if it can	memory
-apart	AR	AR	20		Argentina sold to both sides in the last war and stayed out	memory
+apart	AR	AR	20		Argentina stayed out of the last war	memory
 apart	CL	CL	15		Chile stayed out of the last war	memory
 apart	US	US	30		America means never again to be drawn into Europe's wars, and has made a law of it	enwiki: Neutrality Acts of the 1930s
 apart	AF	AF	20		Afghanistan keeps both empires at the same distance	memory

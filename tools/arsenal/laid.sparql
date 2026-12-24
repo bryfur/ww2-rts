@@ -1,0 +1,8 @@
+SELECT ?ship ?shipLabel ?navyLabel ?classLabel ?builderLabel ?laid ?launch ?service WHERE {
+  ?ship p:P793 ?e1 . ?e1 ps:P793 wd:Q14592615 ; pq:P585 ?laid .
+  FILTER(?laid >= "1931-01-01T00:00:00Z"^^xsd:dateTime && ?laid < "1942-07-01T00:00:00Z"^^xsd:dateTime)
+  OPTIONAL { ?ship wdt:P137 ?navy } OPTIONAL { ?ship wdt:P289 ?class } OPTIONAL { ?ship wdt:P176 ?builder }
+  OPTIONAL { ?ship p:P793 ?e2 . ?e2 ps:P793 wd:Q596643 ; pq:P585 ?launch }
+  OPTIONAL { ?ship wdt:P729 ?service }
+  SERVICE wikibase:label { bd:serviceParam wikibase:language "en" }
+}

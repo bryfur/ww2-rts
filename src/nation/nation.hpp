@@ -75,6 +75,7 @@ struct Design {                                 // a model that can be put in pr
     bool abroad = false;                        // bought, not made here
     int learn = 0;                              // pieces after which the extra work of a new model has halved; 0: none
     int64_t stock = 0, fielded = 0;             // pieces at the start, in depots and with the troops
+    bool own = false;                           // drawn up by whoever leads the country (campaign::Arm): behind all others, for this war alone, and none can be built before the laboratories say so
 };
 struct Region { std::string id, name; int share[kPlants + 1] = {}; int held = 0; int work = 0; std::string taken; int ownOre = 0; int moves = 0; };      // taken: from whom, empty for Germany's own; ownOre: thousandths of its steel made from ore that no book has
 // share: thousandths of the Reich's plants of 1939, the last its metal industries; held and working at the start: thousandths of the region; moves: thousandths of its metal industries that are taken down and
@@ -361,6 +362,8 @@ public:
     const Work* workOf(int formation) const { const Work* k = nullptr; for (auto& w : works_) if (w.formation == formation && (!k || w.id > k->id)) k = &w; return k; }          // the last one: a division he raised may have been turned since
 
     void begin(std::shared_ptr<const Data> d);
+    void exchange(int fresh, int64_t most);     // the troops hand in as many of the oldest models of that kind as there are new ones in the depots, no more than so many a day, thousandths: else a new model would wait there until somebody loses an old one
+    bool armed(const std::vector<int32_t>& mix);                // after a file is read: what its own models weigh in their shops, in their order; false: its programmes name a model that is not there
     Supply day(const Demand& demand);
     int today() const { return day_; }
 

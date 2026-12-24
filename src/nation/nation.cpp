@@ -1282,14 +1282,14 @@ uint64_t Economy::hash() const {
 // Models, divisions, regions and decisions are kept by their place in the tables: a save made with other tables means something else.
 static uint64_t tables(const Data& d) {
     std::string all;
-    for (auto& x : d.designs) all += x.id + ' ';
+    for (auto& x : d.designs) if (!x.own) all += x.id + ' ';
     for (auto& x : d.types) all += x.id + ' ';
     for (auto& x : d.patterns) if (x.title.empty()) all += x.name + std::to_string(x.from) + ' ';
     for (auto& x : d.regions) all += x.id + ' ';
     for (auto& x : d.routes) all += x.id + ' ';
     for (auto& x : d.plan) all += x.id + ' ';
     for (auto& x : d.causes) all += x.word + ' ';
-    for (auto& x : list(Policy{}, d)) all += x.first + ' ';
+    for (auto& x : list(Policy{}, d)) if (x.first.rfind("mix.own:", 0)) all += x.first + ' ';
     all += std::to_string(sizeof(Month));                      // the books are kept as they lie in memory
     uint64_t h = 1469598103934665603ull;
     for (char c : all) h = (h ^ uint8_t(c)) * 1099511628211ull;
@@ -1313,7 +1313,7 @@ bool Economy::load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data
     e.visit(r), r.list(e.months_), r.raw(&e.now_, 1);
     if (r.ok && r.at < bytes.size()) r.list(e.works_), r.list(e.echoes_);
     if (!e.peace_.on && e.data->war) e.data = e.data->war;
-    for (auto& w : e.works_) r.ok = r.ok && w.kind >= 0 && w.kind < Work::kWorks && w.what >= 0 && size_t(w.what) < (w.kind <= Work::Turn ? e.data->types.size() : w.kind == Work::Pieces ? e.data->designs.size() : size_t(kShops)) && w.formation < int(e.formations_.size());
+    for (auto& w : e.works_) r.ok = r.ok && w.kind >= 0 && w.kind < Work::kWorks && w.what >= 0 && size_t(w.what) < (w.kind <= Work::Turn ? e.data->types.size() : w.kind == Work::Pieces ? size_t(kDesigns) : size_t(kShops)) && w.formation < int(e.formations_.size());
     e.arrange();
     if (!r.ok || r.at != bytes.size() || e.held_.size() != e.data->regions.size() || e.route_.size() != e.data->routes.size() || e.flow_.size() != e.data->routes.size() || e.cohort_.size() != e.data->cohorts.size()) return false;
     *this = std::move(e);
@@ -1337,7 +1337,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     std::string n;
     for (int i = 0; i < kUses; ++i) f(std::string("steel.") + kUseId[i], p.steel[i], 0, kMost);
     for (int i = 0; i < kShops; ++i) f(std::string("floor.") + kUseId[i], p.floor[i], 0, kMost);
-    for (size_t i = 0; i < d.designs.size(); ++i) f("mix." + d.designs[i].id, p.mix[i], 0, kMost * 10);
+    for (size_t i = 0; i < d.designs.size(); ++i) if (!d.designs[i].own) f("mix." + d.designs[i].id, p.mix[i], 0, kMost * 10);
     for (int i = 0; i <= kPlants; ++i) f(std::string("invest.") + kPlantId[i], p.invest[i], 0, kMost);
     for (int i = 0; i < kShells; ++i) f(std::string("shells.") + kShellId[i], p.shells[i], 0, kMost);
     f("avgas", p.avgas, 0, 600), f("petrol", p.petrol, 0, 1000), f("release", p.release, 5, 365);
@@ -1364,6 +1364,7 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     for (size_t i = 0; i < d.routes.size() && i < size_t(kRoutes); ++i) if (d.routes[i].dial) f("route." + d.routes[i].id, p.route[i], 0, 3000);
     f("freeexport", p.dollars, 0, 1000);
     f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300), f("week", p.week, 36, 66), f("money", p.money, 200, 1500);
+    for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].own) f("mix." + d.designs[i].id, p.mix[i], 0, kMost * 10);      // last of all: a dial is known by its place
 }
 }  // namespace
 bool set(Policy& p, const Data& d, std::string_view key, int64_t value) {

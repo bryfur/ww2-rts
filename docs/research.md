@@ -59,6 +59,6 @@ Plate, guns and speeds are those of `data/oob/vehicles.tsv` and `weapons.tsv` wh
 **Known faults**
 - A country without books (Soviet Union, Italy, Britain in 1936) feels its programmes without having to build anything: a model reaches the troops by itself in ten months.
 - A model the economy has no row for (the He 177, anything France would have had in 1942) is felt in the same way and cannot be ordered.
-- Ships that are developed are not laid down: the navy's ships still come by their files.
+- Ships are drawn up on the drawing board and laid down in the yards (docs/arsenal.md); the programmes for ships (corvette, escort carrier, ocean boat) are felt as before and stand beside that, without a tie between the two.
 - The other governments do not look at what the player develops; only their own history and their wars move them.
 - Long wars have not been compared. A comparison has to show, over a dozen seeds and at least two years, that losses, the days on which countries fall and the numbers of tanks stay within the spread they had with `WW2_NO_RESEARCH=1`.

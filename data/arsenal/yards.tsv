@@ -1,0 +1,62 @@
+# Yards that built warships of destroyer size, submarines and larger, and their slips: great ones take ships over 200 metres, middle ones over 125, small ones the others. Written by tools/arsenal/laid.py.
+# From memory of the articles named, to be checked (low); never fewer great and middle ones than history had ships on at one time. Of the small ones as many as in 1936: they grow to what history had (src/arsenal, slips()). Slips on which only merchant ships were built are left out.
+id	nation	name	town	lon	lat	great	middle	small	source	confidence
+bv	Germany	Blohm & Voss	Hamburg	9.96	53.54	3	1	8	enwiki: Blohm+Voss	low
+kmw	Germany	Navy Yard	Wilhelmshaven	8.13	53.52	1	1	4	enwiki: Kriegsmarinewerft Wilhelmshaven	low
+dwk	Germany	Deutsche Werke	Kiel	10.16	54.32	1	2	5	enwiki: Deutsche Werke	low
+gw	Germany	Germania	Kiel	10.16	54.32	2	1	8	enwiki: Friedrich Krupp Germaniawerft	low
+weser	Germany	AG Weser	Bremen	8.76	53.12	2	2	8	enwiki: AG Weser	low
+vulkan	Germany	Bremer Vulkan	Bremen-Vegesack	8.62	53.17	0	1	4	enwiki: Bremer Vulkan	low
+howald	Germany	Howaldt	Kiel	10.16	54.32	0	1	3	enwiki: Howaldtswerke-Deutsche Werft	low
+dw	Germany	Deutsche Werft	Hamburg	9.96	53.54	0	1	4	enwiki: Deutsche Werft	low
+flender	Germany	Flender	Lübeck	10.7	53.89	0	0	3	enwiki: Flender Werke	low
+schichau	Germany	Schichau	Elbing and Danzig	19.38	54.17	0	1	6	enwiki: Schichau-Werke	low
+danzig	Germany	Danziger Werft	Danzig	18.65	54.37	0	0	3	enwiki: Gdańsk Shipyard	low
+stuelcken	Germany	Stülcken	Hamburg	9.96	53.54	0	0	3	enwiki: H. C. Stülcken Sohn	low
+emden	Germany	Nordseewerke	Emden	7.19	53.35	0	0	3	enwiki: Nordseewerke	low
+flensburg	Germany	Flensburger	Flensburg	9.43	54.8	0	0	3	enwiki: Flensburger Schiffbau-Gesellschaft	low
+brown	United Kingdom	John Brown	Clydebank	-4.4	55.9	2	1	4	enwiki: John Brown & Company	low
+walker	United Kingdom	Vickers, Walker	Newcastle	-1.53	54.97	2	1	5	enwiki: Vickers-Armstrongs	low
+barrow	United Kingdom	Vickers, Barrow	Barrow-in-Furness	-3.23	54.11	2	2	8	enwiki: Vickers-Armstrongs	low
+laird	United Kingdom	Cammell Laird	Birkenhead	-3.01	53.38	2	1	6	enwiki: Cammell Laird	low
+fairfield	United Kingdom	Fairfield	Govan	-4.31	55.87	2	1	5	enwiki: Fairfield Shipbuilding and Engineering Company	low
+harland	United Kingdom	Harland & Wolff	Belfast	-5.91	54.61	2	2	6	enwiki: Harland and Wolff	low
+swan	United Kingdom	Swan Hunter	Wallsend	-1.53	54.99	1	1	5	enwiki: Swan Hunter	low
+hawthorn	United Kingdom	Hawthorn Leslie	Hebburn	-1.52	54.98	0	3	5	enwiki: R. & W. Hawthorn, Leslie and Company	low
+scotts	United Kingdom	Scotts	Greenock	-4.74	55.94	0	1	5	enwiki: Scotts Shipbuilding and Engineering Company	low
+stephen	United Kingdom	Alexander Stephen	Linthouse	-4.33	55.87	0	3	4	enwiki: Alexander Stephen and Sons	low
+thorny	United Kingdom	Thornycroft	Southampton	-1.38	50.89	0	0	4	enwiki: John I. Thornycroft & Company	low
+white	United Kingdom	J. Samuel White	Cowes	-1.29	50.76	0	0	4	enwiki: J. Samuel White	low
+yarrow	United Kingdom	Yarrow	Scotstoun	-4.35	55.88	0	0	5	enwiki: Yarrow Shipbuilders	low
+denny	United Kingdom	Denny	Dumbarton	-4.57	55.94	0	0	4	enwiki: William Denny and Brothers	low
+smiths	United Kingdom	Smith's Dock	South Bank	-1.17	54.59	0	0	6	enwiki: Smiths Dock Company	low
+chatham	United Kingdom	Chatham Dockyard	Chatham	0.53	51.4	0	1	3	enwiki: Chatham Dockyard	low
+devonport	United Kingdom	Devonport Dockyard	Plymouth	-4.18	50.38	0	2	2	enwiki: HMNB Devonport	low
+portsmouth	United Kingdom	Portsmouth Dockyard	Portsmouth	-1.11	50.8	0	1	1	enwiki: HMNB Portsmouth	low
+brest	France	Naval Dockyard	Brest	-4.5	48.38	2	1	2	enwiki: Brest Arsenal	low
+nazaire	France	Penhoët and Loire	Saint-Nazaire	-2.2	47.28	2	2	5	enwiki: Chantiers de l'Atlantique	low
+lorient	France	Naval Dockyard	Lorient	-3.35	47.74	0	2	3	enwiki: Arsenal de Lorient	low
+cherbourg	France	Naval Dockyard	Cherbourg	-1.63	49.64	0	0	4	enwiki: Arsenal de Cherbourg	low
+seyne	France	Forges et Chantiers de la Méditerranée	La Seyne	5.88	43.1	0	2	4	enwiki: Société Nouvelle des Forges et Chantiers de la Méditerranée	low
+gironde	France	Forges et Chantiers de la Gironde	Bordeaux	-0.55	44.86	0	1	2	enwiki: Forges et Chantiers de la Gironde	low
+nantes	France	Bretagne and Dubigeon	Nantes	-1.57	47.21	0	0	5	enwiki: Ateliers et Chantiers de Bretagne	low
+normand	France	Augustin Normand	Le Havre	0.12	49.49	0	0	3	enwiki: Chantiers et Ateliers Augustin Normand	low
+sestri	Italy	Ansaldo	Genoa	8.85	44.42	2	2	4	enwiki: Gio. Ansaldo & C.	low
+trieste	Italy	Cantieri Riuniti dell'Adriatico	Trieste	13.76	45.62	1	1	2	enwiki: Cantieri Riuniti dell'Adriatico	low
+monfalcone	Italy	Cantieri Riuniti dell'Adriatico	Monfalcone	13.53	45.79	0	1	8	enwiki: Cantieri Riuniti dell'Adriatico	low
+livorno	Italy	Odero-Terni-Orlando	Livorno	10.3	43.55	0	1	4	enwiki: Cantiere navale fratelli Orlando	low
+muggiano	Italy	Odero-Terni-Orlando	La Spezia	9.85	44.09	0	0	6	enwiki: OTO Melara	low
+riva	Italy	Cantieri del Tirreno	Riva Trigoso	9.42	44.26	0	1	4	enwiki: Cantieri navali del Tirreno e Riuniti	low
+ancona	Italy	Cantieri Navali Riuniti	Ancona and Palermo	13.5	43.62	0	1	2	enwiki: Cantiere navale di Ancona	low
+taranto	Italy	Tosi	Taranto	17.22	40.48	0	0	4	enwiki: Franco Tosi Meccanica	low
+fiume	Italy	Quarnaro	Fiume	14.42	45.33	0	0	3	enwiki: 3. Maj	low
+baltic	Soviet Union	Baltic Works	Leningrad	30.25	59.93	1	1	6	enwiki: Baltic Shipyard	low
+marti	Soviet Union	Marti Yard	Leningrad	30.25	59.93	2	1	4	enwiki: Admiralty Shipyard	low
+zhdanov	Soviet Union	Zhdanov Yard	Leningrad	30.25	59.93	0	0	8	enwiki: Severnaya Verf	low
+nikolayev	Soviet Union	Marti Yard	Nikolayev	31.99	46.95	2	2	6	enwiki: Black Sea Shipyard	low
+communards	Soviet Union	61 Communards	Nikolayev	31.99	46.95	0	1	6	enwiki: Mykolaiv Shipyard	low
+severodvinsk	Soviet Union	Yard 402	Molotovsk	39.82	64.57	2	0	2	enwiki: Sevmash	low
+sormovo	Soviet Union	Krasnoye Sormovo	Gorky	43.88	56.36	0	0	8	enwiki: Krasnoye Sormovo Factory No. 112	low
+fareast	Soviet Union	Yards of the Far East	Vladivostok and Komsomolsk	131.9	43.1	0	1	6	enwiki: Amur Shipbuilding Plant	low
+ferrol	Spain	Naval Dockyard	Ferrol	-8.23	43.48	1	1	2	enwiki: Navantia	low
+cartagena	Spain	Naval Dockyard	Cartagena	-0.98	37.6	0	0	5	enwiki: Navantia	low

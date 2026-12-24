@@ -81,7 +81,7 @@ std::vector<uint8_t> Navy::save() const {
 bool Navy::sound() const {
     const int n = int(ships.size()), m = int(squadrons.size()), p = int(book->ports.size());
     auto port = [&](int i) { return i >= -1 && i < p; };
-    auto good = [&](const Ship& s) { return s.type >= 0 && size_t(s.type) < book->classes.size() && s.look >= -1 && s.look < int(book->models.size()) && s.nation < kNations && s.kind < Kind::kKinds && s.state <= State::Scuttled && s.squadron >= -1 && s.squadron < m && port(s.home); };
+    auto good = [&](const Ship& s) { return s.type >= 0 && size_t(s.type) < book->classes.size() + size_t(unread) && s.look >= -1 && s.look < int(book->models.size()) && s.nation < kNations && s.kind < Kind::kKinds && s.state <= State::Scuttled && s.squadron >= -1 && s.squadron < m && port(s.home); };
     bool ok = known.empty() || known.size() == size_t(kNations);
     for (auto& s : ships) ok &= good(s);
     for (auto& [i, s] : after_) ok &= i >= 0 && i < n && good(s);

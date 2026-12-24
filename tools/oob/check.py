@@ -1549,6 +1549,11 @@ def check_commanders(keys):
             if name != "units_1936-01-01" and r["commander"] and r["level"] in ("army_group", "front", "army", "corps", "division", "brigade"):
                 named.add((r["nation"], r["commander"]))
     seen, ids = {}, set()
+    came = {}                                       # unit -> the day on which the man its file names took it over, where his row says so
+    for r in men:
+        for day, u in (p.split(":") for p in r["posts_other"].split()):
+            if where.get(u, set()) & {r["name"], *r["also"].split("; ")}:
+                came[u] = min(day, came.get(u, day))
     for r in men:
         w = f"commander {r['id']}"
         if r["id"] in ids:
@@ -1560,8 +1565,9 @@ def check_commanders(keys):
                 errors.append(f"{w}: {n} is also {seen[r['nation'], n]}")
             seen[r["nation"], n] = r["id"]
         units = r["posts_1939"].split() + r["posts_1940"].split() + [p.split(":")[1] for p in r["posts_other"].split()]
+        after = {u for day, u in (p.split(":") for p in r["posts_other"].split()) if u in came and day > came[u]}       # a successor: the files have the first only
         for u in units:
-            if not where.get(u, set()) & set(names):
+            if u not in after and not where.get(u, set()) & set(names):
                 errors.append(f"{w}: no file has him at {u}")
         if not units:
             errors.append(f"{w}: no post")

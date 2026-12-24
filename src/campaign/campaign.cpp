@@ -21,6 +21,7 @@ void Campaign::begin() {
     std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100));
     raiseWorks();
     rights();
+    weather();
     known.resize(kNations);
     const size_t n = ground->size();
     owner = ground->home;
@@ -148,7 +149,7 @@ void Campaign::put(int i, int cell) {
 }
 
 void Campaign::step() {
-    rebuild(), believe();                                       // all that is not saved is worked out here, for a war read from a file as for one that goes on: raids at four change what is known, and air() at five read what had been believed before them
+    weather(), rebuild(), believe();                                       // all that is not saved is worked out here, for a war read from a file as for one that goes on: raids at four change what is known, and air() at five read what had been believed before them
     if (!handovers.empty() || !guests.empty()) handOver();
     if (hour % 24 == 6) barracks();
     if (stirred_) stationed();
@@ -183,6 +184,7 @@ void Campaign::step() {
     remember();
     spend();
     rest();
+    if (player && hour % 24 == 7) turns();
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
@@ -281,7 +283,7 @@ void Campaign::hold() {
         for (int d = 0; d < 8; ++d) {
             int c = ground->step(u.cell, d);
             if (c < 0 || !ground->land[size_t(c)] || !enemies(u.nation, owner[size_t(c)]) || !at(c).empty()) continue;
-            if (ground->great[size_t(u.cell)] >> d & 1) continue;                       // not over a great river
+            if (ground->great[size_t(u.cell)] >> d & 1 && !frozenOver(u, u.cell, true)) continue;      // not over a great river
             if (fort(c) > 20) continue;
             if (u.mission != Mission::Attack && enemies(u.nation, law[size_t(c)]) && !enemies(u.nation, law[size_t(u.cell)])) continue;       // on guard at its own border
             bool contested = false;
@@ -395,7 +397,7 @@ void Campaign::rest() {
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
-        if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (touched ? 10 : 6)));
+        if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (skies_ ? draw(float(touched ? 10 : 6) * digs(u.cell), int(i), 93) : touched ? 10 : 6)));
         else if (moving) u.dug = 0;
         // Workshops: a third of the broken tanks a day, when the ground was held.
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }

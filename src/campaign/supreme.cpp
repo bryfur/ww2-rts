@@ -40,8 +40,6 @@ constexpr double kStrikes = 1.5, kSmall = 2.5;                  // offensive.cpp
 constexpr int kLoads = 4;                                       // divisions a day
 constexpr int kPlans = 240;                                     // days ahead of an attack that has its day: assemble.cpp
 constexpr int kStart = 28;                                      // days that any campaign takes beside the way: to break in, to encircle, to rest
-constexpr int kMud = 280, kSouth = 40;                          // day of the year on which the autumn mud begins; and so many later in the south of Europe
-constexpr double kWarm = 44;                                    // degrees north
 constexpr int kOrder = 6;                                       // of names in one sentence at the most
 
 std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
@@ -577,9 +575,7 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
             std::sort(towns.begin(), towns.end());
             int far = 0;
             for (auto& [m, k] : towns) { far = m, sum += k; if (sum * 2 >= people) break; }
-            double lon, lat;
-            map::unproject(g.mapX(edge[edge.size() / 2]), g.mapY(edge[edge.size() / 2]), lon, lat);
-            const int mud = kMud + (lat < kWarm ? kSouth : 0);
+            const int mud = marchDays(edge[edge.size() / 2]).mud;           // when the autumn mud usually begins there
             c.days = int16_t(kStart + far / 2), c.left = int16_t(now < mud ? mud - now : 365 + mud - now);
         }
         out.push_back(c);

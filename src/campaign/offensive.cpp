@@ -187,6 +187,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, uint64_t with, int a
         Push p;
         p.nation = n, p.s = s, p.with = with & ~(1ull << n);
         states::Push& q = p.p;
+        q.bog = int16_t(bog(s.place));
         q.by = int8_t(me), q.foe = int8_t(foe), q.odds = s.odds, q.ready = s.ready, q.fed = s.fed, q.time = s.time, q.window = s.window, q.lasts = s.lasts, q.needs = s.needs, q.stormed = s.stormed, q.asked = int16_t(asked);
         if (taken[n] * 200 >= whole[n] && taken[n]) q.own = int16_t(std::min(250, 100 + taken[n] * 1000 / std::max(1, whole[n])));
         for (int o : at_war_) if (o != n && friends(n, uint8_t(o)) && enemies(uint8_t(o), s.foe) && !nations[size_t(o)].fallen && cabinets.power[size_t(o)] >= 0 && taken[size_t(o)] * 100 >= whole[size_t(o)])
@@ -220,8 +221,9 @@ std::string Campaign::because(const Push& p, bool attacks) const {
     } else {
         add(-p.u.chance, brings + (odds < 0.88 ? "only " : "") + times(odds) + meets + (p.s.works >= 30 ? ", behind fortifications" : p.s.wet ? ", behind a great river" : ""));
         if (p.u.chance > -30 && p.u.chance < 60) add(60 - p.u.chance, brings + (odds < 1.15 ? "no more than" : times(odds)) + meets);
-        const int day = calendar::dayOfYear(hour / 24);
-        add(-p.u.ground, day < 45 || day > 280 ? "it will not attack in winter" : day < 115 ? "the ground is too wet before May" : "too little of the summer is left");
+        const int day = calendar::dayOfYear(hour / 24), sticks = bog(p.s.place);
+        const states::Months m = marchDays(p.s.place);
+        add(-p.u.ground, sticks >= 25 ? going(soil(p.s.place)) == Going::Snow ? "its columns would stick in the snow" : "its columns would stick in the mud" : day < m.thaw || day > m.mud ? "it will not attack in winter" : day < m.dry ? "the ground is still too wet" : "too little of the summer is left");
         if (p.u.unready >= 80) add(p.u.unready, p.s.fed < 500 ? "the railways cannot supply enough troops there" : "its divisions are at " + std::to_string(p.s.ready / 10) + " % of their strength");
         add(p.p.stormed, "it has to stop the enemy's own attack first"), add(p.p.elsewhere, "another attack of its own comes first");
         if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too weak to get as far as " + place(p.s.goal));

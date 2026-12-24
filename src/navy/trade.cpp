@@ -458,7 +458,7 @@ void Navy::submarines(const Shore& s) {
         if (!ships[size_t(boat)].fit() || will(boat).gone()) continue;
         // In a gale nobody can stand at the tower's sights or keep a boat at periscope depth: from strength 7 on, a mean of 14 metres a second.
         double wind = 0;
-        if (book->weather) { const map::Sky w = book->weather->at(hour + 0.5, here.x, here.y); wind = std::hypot(w.windX, w.windY); }
+        if (weather()) { const map::Sky w = weather()->at(hour + 0.5, here.x, here.y); wind = std::hypot(w.windX, w.windY); }
         if (wind > 14) continue;
         // Where the enemy's aircraft and patrols come by, a boat is under water by day: it sees what a periscope sees, and nothing on the surface can be overtaken from there.
         // "Strong air activity all around England", "too much hindered by patrol" (B.d.U., 2 October 1939). How far that reaches is ours: 300 km from a harbour that counts.

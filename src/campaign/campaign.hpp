@@ -23,7 +23,7 @@
 #include <string>
 #include <vector>
 
-namespace map { class World; }
+namespace map { class World; class Weather; }
 
 namespace sim { struct Torn; struct Bridge; struct Bunker; class Battle; enum class Branch : uint8_t; }
 namespace campaign {
@@ -53,6 +53,7 @@ struct Ground {                                                 // never changes
     struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
     std::vector<Works> works;                                   // what `fort` is made of, line by line; empty: all of it was always there
     std::vector<uint8_t> road;                                  // how good the roads are, per cent of western Europe's
+    std::vector<uint8_t> hard, earth;                           // kilometres of made road and of earth road in the square, 1939: data/map/roads_1939.sq. Empty: nobody has counted them
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
     std::vector<City> cities;
@@ -68,6 +69,32 @@ struct Ground {                                                 // never changes
     int apart(int a, int b) const;                              // in squares, the longer side
     double metres(int a, int b) const;
     int direction(int from, int to) const;                      // nearest of the eight
+};
+
+// ---- The weather as the armies feel it: sky.cpp, docs/weather.md -----------------------------------------------
+// The ground of one day in a square, and how fast somebody gets on over it, per cent of the pace on dry ground. Whole numbers, worked out anew each day out of the seed and the date; in no file.
+struct Soil {
+    uint8_t mud = 0, frost = 0, snow = 0, ice = 0;              // per cent; centimetres, 250 at most: of soil frozen, of snow lying, of ice on still water
+    int8_t night = 10, noon = 18;                               // degrees
+    uint8_t foot = 100, ski = 100, horse = 100, wheels = 100, tracks = 100;             // by the roads that are there
+};
+// How the ground looks to somebody who has to go over it, in one word.
+enum class Going : uint8_t { Firm, Soft, Mud, Frozen, Snow, kGoings };
+const char* words(Going g);                                     // "firm", "deep mud"
+struct Season {                                                 // the tables: data/campaign/weather.tsv, winter.tsv, climate.tsv. Never changes
+    std::map<std::string, int> rule;
+    struct Kit { std::string nation; int32_t from = 0; int16_t coat = -8, skis = 0, engine = -12; };            // coat: degrees at night down to which men in the field keep well; skis: thousandths of the infantry that has them; engine: degrees down to which engines start
+    std::vector<Kit> kits;                                      // by nation "" for all others, and by date
+    enum What : uint8_t { Mean, Night, Mud, Frost, Snow, Ice, Low, Fog, kWhats };
+    std::vector<std::array<int16_t, 24>> usual[kWhats];         // [square of 256 km][half month]
+    bool ready() const { return !usual[Mean].empty(); }
+    int get(const char* name, int otherwise) const { const auto i = rule.find(name); return i == rule.end() ? otherwise : i->second; }
+};
+struct Skies {                                                  // of one day
+    int32_t day = -1000000;
+    std::vector<Soil> soil;                                     // [square]
+    std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
+    std::vector<uint8_t> light;                                 // [row of squares of 256 km]: quarters of an hour of daylight
 };
 
 // ---- Who fights -----------------------------------------------------------------------------------------------
@@ -1096,6 +1123,42 @@ public:
     std::vector<uint8_t> zoneOf(uint8_t land, int part, uint8_t rival) const;                             // [square]: what is held by foreign troops when an armistice says `part`, as in peace::Article::Stay
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || (nations[land].opens >> guest & 1); }
+    // ---- The weather: sky.cpp. What is asked here changes nothing.
+    std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
+    std::shared_ptr<const map::Weather> sky;                    // of this war, for the map, the battles and the sea as well; null: there is no table of days, and the seasons are as usual
+    int32_t skyReal = 14;                                       // days from the start that are as they were; from then on the seed draws them. Saved
+    static inline int32_t skyShift = 0;                            // days: for pictures and scripts alone, the sky of another day over the war of today
+    int heaven() const { return hour / 24 + skyShift; }            // the day whose sky it is
+    void weather();                                             // that of today, unless it is there already; begin(), step() and load() call it
+    const Soil& soil(int cell) const { static const Soil fair; return skies_ ? skies_->soil[size_t(cell)] : fair; }       // today
+    int pace(const Unit& u, int cell) const { return skies_ ? pace(u, skies_->soil[size_t(cell)]) : 100; }        // per cent of its dry march
+    int pace(const Unit& u, const Soil& s) const;
+    int afield(int cell, bool tracks, int skis) const;          // across country, where they fight: of tanks, or of men with so many thousandths on skis
+    float room(const Unit& u, int cell) const;                  // the share of a division that comes to fight there: along the roads all of it, through a wood without any only who gets through the snow or the mud under the trees
+    bool bears(int cell, int tons, bool flows) const;           // the ice there carries so heavy a thing; flows: on a great river
+    const Season::Kit& kit(uint8_t nation) const;               // how it is dressed for the winter today
+    int bog(int cell) const;                                    // sky.cpp: per cent that the ground takes from the pace of men and carts there, today or on the third day
+    states::Months marchDays(int cell) const;                   // sky.cpp: between which days of the year an army usually gets on there
+    void turns();                                               // sky.cpp: once a day: his armies say when mud or frost has changed what they can do, once
+    int skis(const Unit& u) const;                              // thousandths of its men that have them
+    Going going(const Soil& s) const;
+    Soil usual(int cell, int day) const;                        // what is usual there on that day of the calendar
+    // The ground there so many days from now, as the weather men and then the calendar have it: right four times in five for tomorrow. Never what will be. known: whether anybody can say, or it is what is usual
+    Soil ahead(int cell, int days, bool* known = nullptr) const;
+    struct Outlook { enum Sky : uint8_t { Clear, Cloud, Rain, Snow } sky = Clear; Soil soil; bool known = false, grounded = false; };         // grounded: for half of the day or more cloud or rain keep aircraft from their targets
+    Outlook outlook(int cell, int days) const;                  // the forecast for one day: today is as it is
+    int spoilt(int cell, const Unit& like, int below, int within) const;                // days until somebody like that gets on there at less than so many per cent and it stays so for some days, -1: not within so many. By the calendar
+    int ready(int cell, const Unit& like, int least, int within = 200) const;           // days until somebody like that gets on there at `least` per cent and that lasts, -1: not within so many. 0: now
+    int fair(int cell, bool high) const;                        // per cent of today's daylight in which aircraft fly there; high: those that bomb from above
+    int lit(int cell) const;                                    // quarters of an hour of daylight there today
+    bool dark(int cell) const;                                  // now
+    bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->soil[size_t(cell)].ice >= 10 && bears(cell, season->get(types[size_t(u.type)].armoured ? "tank" : types[size_t(u.type)].motorised ? "lorry" : "column", 5), great); }        // the river beside that square carries it
+    int64_t wants(const Unit& u) const;                         // supply.cpp: tonnes a day that go to it
+    std::vector<uint8_t> carried(std::vector<int32_t>* load = nullptr) const;       // [unit]: per cent of what its supply is that the roads behind it bring, with all others who want the same; load: [square] tonnes a day asked of it
+    int64_t roadTons(int cell) const;                           // what the roads of a square carry in a day, tonnes, as the ground is today
+    std::vector<int32_t> frozen;                                // [nation]: men lost to the cold, of those in `dead`. Saved
+    struct Told { int32_t hq = -1; Going what = Going::Firm; int32_t hour = -1; };
+    std::vector<Told> grounds;                                  // what each staff of the player has last said about the ground, and when. Saved
     int fort(int cell) const { return forts_.empty() ? ground->fort[size_t(cell)] : forts_[size_t(cell)]; }        // works that stand today, 0..100
     std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
     std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
@@ -1426,6 +1489,11 @@ private:
     void barracks();
     void goHome(Unit& u);
     void disband(Unit& u);
+    void cold();                                                // sky.cpp: once a day, what the night has cost
+    int slips(int nearest, int days) const;                     // sky.cpp: by how many days the forecast for so many days ahead is wrong in that square of 256 km
+    float digs(int cell) const;                                 // sky.cpp: what a day's digging gets done in that soil, beside summer's
+    std::shared_ptr<const Skies> skies_;
+    bool monthsSet_ = false;                                    // what its governments know of the seasons
     void raiseWorks();                                          // terms.cpp: what of them stands today
     void relay();                                               // supply.cpp: railways of countries at peace, once a day
     int laying(uint8_t nation) const;                           // per cent of a square of line its railway troops put back in six hours
@@ -1685,6 +1753,10 @@ private:
 inline std::string dateOf(int day) { return calendar::words(day); }      // "1 September 1939", from a day of the calendar
 
 // ---- Preparing a start (ground.cpp, load.cpp) -----------------------------------------------------------------
+bool readSeason(const std::string& folder, Season& s, std::string& why);         // data/campaign
+bool readRoads(const std::string& path, Ground& g);             // data/map/roads_1939.sq, sky.cpp
+bool sumRoads(const std::string& path, const std::vector<Nation>& nations, Ground& g);           // data/campaign/roads.tsv: as many as each country had
+bool writeRoads(const std::string& path, const Ground& g, const std::vector<uint8_t>& hard, const std::vector<uint8_t>& earth);
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false);       // afresh: not from europe.squares
 bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map
 struct Files { std::string oob, own; };                         // folders: data/oob and data/campaign
@@ -1695,7 +1767,7 @@ struct Start {                                                  // one line of d
     // "" where this start has none
     std::string file(const std::string& part, const std::string& usual) const { auto i = files.find(part); return i == files.end() ? usual : i->second == "-" ? "" : i->second; }
 };
-std::vector<Start> readStarts(const Files& f);                  // the first is the usual one; there is always one
+std::vector<Start> readStarts(const Files& f, bool all = false);          // the first is the usual one; there is always one. all: those for tools as well
 // start: Start::id, or "" for the usual one.
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "", const std::string& country = "");       // country: whose player it is, as the map calls it; empty: Germany
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder

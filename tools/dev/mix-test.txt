@@ -1,0 +1,14 @@
+# start: --front
+# The mix of the whole, one place after the other, with ENVS="WW2_HEAR=FILE.wav WW2_TALLY=1": the title, then the map on
+# the eve of the war; mixnear goes on with a fight. docs/sound.md says how loud each was.
+wait 12
+click @menu:New_war
+wait 1
+click @choose:begin
+wait 3
+try @read:away
+try @tonight:away
+try @aims:away
+look 19:51 400000
+wait 24
+shot mix

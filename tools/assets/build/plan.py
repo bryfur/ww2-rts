@@ -48,6 +48,7 @@ if __name__ == '__main__':
         x, y = project(float(c[3]), float(c[4]))
         if abs(x - cx) > r or abs(y - cy) > r: continue
         X, Y = g((x, y))
+        if c[0] == 'ground': c[1] = '[' + c[1] + ']'
         if c[0] == 'bridge': d.ellipse([X - 4, Y - 4, X + 4, Y + 4], outline=(0, 0, 200)); d.text((X + 6, Y), c[1], (0, 0, 200)); continue
         t, a, b = math.radians(float(c[5])), float(c[7]) / 2, float(c[8]) / 2; q_ = lambda u, v: g((x + u * math.cos(t) - v * math.sin(t), y + u * math.sin(t) + v * math.cos(t))); d.polygon([q_(-a, -b), q_(a, -b), q_(a, b), q_(-a, b)], outline=(200, 0, 0)); d.line([q_(-a, -b), q_(a, -b)], (200, 0, 0), 3); d.text((X, Y), c[1].split(',')[0], (150, 0, 0))
     s = 100 if r < 1500 else 1000; d.line([(20, N - 20), (20 + s * k, N - 20)], (0, 0, 0), 3); d.text((22, N - 36), f'{s} m', (0, 0, 0)); im.save(sys.argv[4]); print(len(L), 'lines, grid turned by %.2f' % north(lon, lat))

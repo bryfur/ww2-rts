@@ -69,6 +69,9 @@ struct Taken {
         for (auto [a, b] : {std::pair{0.0f, 0.0f}, {-0.3f, -0.3f}, {0.3f, -0.3f}, {0.3f, 0.3f}, {-0.3f, 0.3f}}) if (std::min(w, d) > 9 && at(x + a * w * c - b * d * s, y + a * w * s + b * d * c)) return false;
         bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
+    // An open place: no house comes there, but trees do, once it is lifted.
+    void lay(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { if (!cells[k]) cells[k] = 2; return true; }); }
+    void lift() { for (uint8_t& c : cells) if (c == 2) c = 0; }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
 }  // namespace
@@ -146,6 +149,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const float turns = m.turn / (2 * kPi), step = std::floor(turns * 256);
         t.region = uint8_t(i >> 8), t.turn = uint8_t(int(step) & 255), t.tint = uint8_t(std::clamp((turns * 256 - step) * 256, 0.0f, 255.0f));
     }
+    for (auto& m : grounds) if (std::fabs(m.x - X - size / 2) < size / 2 + m.length && std::fabs(m.y - Y - size / 2) < size / 2 + m.length) taken.lay(float(m.x - X), float(m.y - Y), m.turn, m.length, m.depth);
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);
         if (!inside(x, y, 40)) continue;
@@ -506,6 +510,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // Woods, and single trees elsewhere: one candidate per square of a grid.
+    taken.lift();
     const int G = 136;                                                                      // about 7.5 m apart
     const float needles = float(here.conifer) / 255;
     for (int j = 0; j < G; ++j) for (int i = 0; i < G; ++i) {

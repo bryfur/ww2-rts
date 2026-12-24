@@ -149,6 +149,7 @@ struct Landmark {
     float turn = 0, clear = 0;          // radians from east; metres from the middle kept free of invented things
     float length = 0, depth = 0, height = 0;
     int spans = 0;
+    bool whole() const { return bridge && model.starts_with("Landmark_"); }          // one model for all of the bridge
 };
 
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
@@ -290,6 +291,8 @@ public:
     std::vector<Fixture_> fixtures;
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
+    bool famous(double x, double y, double margin = 0) const;   // on the ground of one of them
+    std::vector<Landmark> grounds;                              // rows `ground` of the same table: open places in towns, `model` says of what: lawn, grove, gravel, square
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
     bool numbered() const { return !chart; }    // are `countries` numbered as the war numbers its nations

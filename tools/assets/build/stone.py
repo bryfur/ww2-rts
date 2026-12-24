@@ -180,7 +180,7 @@ def lancet(w=2.4, h=6.6, seed=121, lights=2, louvre=False):              # a poi
     c.put(q & ~open_ & (c.Y < y1 + e * .45), -.02, LIME)
     R = (w - .6) * .27; d = np.hypot(c.X - r, c.Y - (y1 + R * .95)); c.put(q & (np.abs(d - R) < .08), -.02, LIME); c.put(q & (d < R) & (np.abs(np.sin(np.arctan2(c.Y - (y1 + R * .95), c.X - r) * 3)) < .10), -.04, LIME); return c.done()
 def rose(d=10.0):                                                       # a great rose of twenty-four rays in a carved ring
-    c = Cell(d, d, 25.6, seed=131); r = np.hypot(c.X - d / 2, c.Y - d / 2) / (d / 2); a = np.arctan2(c.Y - d / 2, c.X - d / 2); c.put(r < 1, .2); c.put(r < .97, .05); q = r < .90; t = noise(*c.z.shape, 133, 5, (1, 1), .7); c.z = np.where(q, -.30, c.z); c.c = np.where(q[..., None], lerp((.075, .080, .115), (.20, .165, .215), t), c.c); c.r = np.where(q, .35, c.r)
+    c = Cell(d, d, 24, seed=131); r = np.hypot(c.X - d / 2, c.Y - d / 2) / (d / 2); a = np.arctan2(c.Y - d / 2, c.X - d / 2); c.put(r < 1, .2); c.put(r < .97, .05); q = r < .90; t = noise(*c.z.shape, 133, 5, (1, 1), .7); c.z = np.where(q, -.30, c.z); c.c = np.where(q[..., None], lerp((.075, .080, .115), (.20, .165, .215), t), c.c); c.r = np.where(q, .35, c.r)
     ray = lambda n, w, o=0: np.abs(((a / (2 * np.pi) * n + o) % 1) - .5) / n * 2 * np.pi * r * d / 2 < w; Z = [(r < .16) & (r > .12), (r < .53) & (r > .50), (r < .18) & (r > .12)] + [(r > .15) & (r < .52) & ray(12, .085), (r > .50) & (r < .90) & ray(24, .085)]
     for n, r0, k in ((12, .455, .045), (24, .80, .062)): th = (np.floor(a / (2 * np.pi) * n + .5 * 0) + .5) / n * 2 * np.pi; e = np.hypot(r * np.cos(a) - r0 * np.cos(th), r * np.sin(a) - r0 * np.sin(th)); Z.append((np.abs(e - k) < .012) & (r > .3))
     for q in Z: c.put(q, .0, LIME)
@@ -202,45 +202,52 @@ def capital(w=1.6, h=1.6):                                              # wrappe
     c = Cell(w, h, 48, seed=161); y = c.Y / h; c.z = .05 + .10 * np.clip(np.sin(c.X / w * np.pi * 8 + np.pi * (y > .42)), 0, 1) * np.clip(np.sin(((y * 2.35) % 1) * np.pi), 0, 1) + .08 * y; c.put(c.Y > h - .20, .22); c.put(c.Y < .10, .10); return c.done()
 def bay(w=3.0, h=3.6, seed=171):                                        # a piece of plain wall with a small square window: courts, back sides, attics
     c = Cell(w, h, 40, seed=seed); c.glass(c.box(w / 2 - .5, 1.0, w / 2 + .5, 2.7), .5, .57, w / 2 - .5, 1.0, .06); c.put(c.box(w / 2 - .62, .86, w / 2 + .62, 1.0), .10); return c.done()
-def flatcell(col): return lambda: (full(16, 16, col).copy(), ones(16, 16, .9), ones(16, 16))
+def flatcell(col):                                                     # large, so that from afar no neighbour's colour runs into it
+    return lambda: (full(64, 64, col).copy(), ones(64, 64, .9), ones(64, 64))
 CELLS = [('sash', 1.5, 2.6, lambda: sash(1.5, 2.6, 'flat', 1, 1)), ('sash2', 1.5, 2.6, lambda: sash(1.5, 2.6, 'flat', 2, 2)), ('sash3', 1.5, 2.6, lambda: sash(1.5, 2.6, 'flat', 0, 3)), ('ledge', 1.6, 2.9, lambda: sash(1.6, 2.9, 'ledge', 1, 4)), ('gable', 1.9, 3.3, lambda: sash(1.9, 3.3, 'gable', 0, 6, wide=.24)),
          ('bow', 1.9, 3.3, lambda: sash(1.9, 3.3, 'bow', 0, 5, wide=.24)), ('small', 1.3, 1.5, lambda: sash(1.3, 1.5, 'flat', 0, 7)), ('arched', 2.2, 4.4, lambda: arched(2.2, 4.4, 11)), ('great', 4.0, 6.4, lambda: arched(4.0, 6.4, 12, .5, .62, rim=.34, dpm=48)), ('arch', 3.0, 4.8, lambda: arched(3.0, 4.8, 13, rim=.30, fill=(.055, .052, .05), dpm=48)), ('coach', 3.0, 4.4, coach),
          *((f'shop{i + 1}', 3.6, 3.6, lambda i=i: shopfront(i, 40 + i)) for i in range(4)), ('dormer', 1.6, 2.4, dormer), ('dormer2', 1.6, 2.4, lambda: dormer(bow=False)), ('oeil', 1.7, 1.9, oeil), ('niche', 1.5, 3.2, statue), ('statue', 1.1, 2.7, lambda: statue(1.1, 2.7, False)), ('carved', 4.0, 2.6, carved), ('crowd', 6.0, 1.4, lambda: carved(6.0, 1.4, 105, False, 1.3)),
-         ('clock', 2.6, 2.6, clock), ('lancet', 2.4, 6.6, lancet), ('lancet1', 1.4, 5.2, lambda: lancet(1.4, 5.2, 122, 1)), ('louvre', 2.4, 8.4, lambda: lancet(2.4, 8.4, 123, 2, True)), ('rose', 10.0, 10.0, rose), ('portal', 8.4, 9.6, portal), ('pilaster', 1.2, 9.0, pilaster), ('capital', 1.6, 1.6, capital), ('group', 5.0, 8.6, group), ('shield', 1.9, 1.9, shield), ('bay', 3.0, 3.6, bay), ('white', .25, .25, flatcell((1, 1, 1))), ('dark', .25, .25, flatcell((.05, .05, .05)))]
-_done = {}
-def painted(name): _done[name] = _done.get(name) or next(f() for n, _, _, f in CELLS if n == name); return _done[name]
-SIZES = {'group': 32, 'great': 48, 'arch': 48, 'coach': 56, 'portal': 26, 'rose': 25.6, 'pilaster': 40, 'carved': 48, 'crowd': 48, 'lancet': 48, 'lancet1': 48, 'louvre': 48, 'capital': 48, 'bay': 40, 'clock': 72, 'shop1': 50, 'shop2': 50, 'shop3': 50, 'shop4': 50, 'white': 64, 'dark': 64}
-def layout():
-    """Strips: name -> (first row, rows, metres); cells: name -> (x, y, w, h) in texels."""
-    s, c, y = {}, {}, 0
-    for n, m, k, _ in STRIPS: s[n] = (y + PAD, k, m); y += k + 2 * PAD
-    y = (y + 3) // 4 * 4; free = [(0, y, W)]                            # a skyline: the highest first, each where it lies lowest
-    for n, w, h, _ in sorted(CELLS, key=lambda q: -q[2] * SIZES.get(q[0], DPM)):
-        d = SIZES.get(n, DPM); a, b = round(w * d) + 8, round(h * d) + 8; best = None
-        for i, (x, _, _) in enumerate(free):
-            if x + a > W: continue
-            top = max(v for u, v, l in free if u < x + a and u + l > x)
-            if best is None or top < best[0]: best = (top, x)
-        t, x = best; c[n] = (x + 4, t + 4, a - 8, b - 8); new = []
-        for u, v, l in free:
-            if u < x: new.append((u, v, min(l, x - u)))
-            if u + l > x + a: q = max(u, x + a); new.append((q, v, u + l - q))
-        free = sorted(new + [(x, t + b, a)])
-    top = max(v for _, v, _ in free)
-    if top > H: raise SystemExit(f'the page is too small: {top} rows')
-    return s, c
-PAGES = [layout()]
-_mean = {}
-def mean(name, page=0):
-    if name not in _mean: c, _, o = next(f(k, W) for n, m, k, f in STRIPS if n == name); _mean[name] = (c * o[..., None]).sum((0, 1)) / max(o.sum(), 1)
-    return _mean[name]
-def paint(folder, name='stone'):
-    s, c = PAGES[0]; col = np.full((H, W, 4), .4); col[..., 3] = 1; srf = np.zeros((H, W, 4)); srf[:] = .9, 0, 1, 1
-    for n, m, k, f in STRIPS:
-        y, _, _ = s[n]; a, r, o = f(k, W); rows = np.arange(-PAD, k + PAD); rows = np.clip(rows, 0, k - 1) if n in CUT or n in ('frieze', 'cornice') else rows % k; col[y - PAD:y + k + PAD, :, :3] = a[rows]; col[y - PAD:y + k + PAD, :, 3] = o[rows]; srf[y - PAD:y + k + PAD, :, 0] = r[rows]
-    for n, *_ in CELLS:
-        x, y, w, h = c[n]; a, r, o = (np.pad(q[:h, :w], ((4, 4 + max(0, h - q.shape[0])), (4, 4 + max(0, w - q.shape[1]))) + ((0, 0),) * (q.ndim - 2), 'edge') for q in painted(n)); at = slice(y - 4, y + h + 4), slice(x - 4, x + w + 4); col[at + (slice(3),)] = a; col[at + (3,)] = o; srf[at + (0,)] = r
-    for n, q in (('base', col), ('surface', srf)): png(f'{folder}/{name}_{n}.png', (np.clip(q, 0, 1) * 255 + .5).astype(np.uint8))
-if __name__ == '__main__':
-    paint(os.getcwd() + '/out/assets/build'); print('the page is painted, %d rows used' % max(y + h for _, y, _, h in PAGES[0][1].values()))
-    if 'bpy' in sys.modules or '--background' in sys.argv: import kit; kit.start(); kit.export_atlas('stone', True)
+         ('clock', 2.6, 2.6, clock), ('lancet', 2.4, 6.6, lancet), ('lancet1', 1.4, 5.2, lambda: lancet(1.4, 5.2, 122, 1)), ('louvre', 2.4, 8.4, lambda: lancet(2.4, 8.4, 123, 2, True)), ('rose', 10.0, 10.0, rose), ('portal', 8.4, 9.6, portal), ('pilaster', 1.2, 9.0, pilaster), ('capital', 1.6, 1.6, capital), ('group', 5.0, 8.6, group), ('shield', 1.9, 1.9, shield), ('bay', 3.0, 3.6, bay), ('white', 1.0, 1.0, flatcell((1, 1, 1))), ('dark', .5, .5, flatcell((.05, .05, .05)))]
+SIZES = {'group': 32, 'great': 48, 'arch': 48, 'coach': 56, 'portal': 26, 'rose': 24, 'pilaster': 40, 'carved': 48, 'crowd': 48, 'lancet': 48, 'lancet1': 48, 'louvre': 48, 'capital': 48, 'bay': 40, 'clock': 72, 'shop1': 50, 'shop2': 50, 'shop3': 50, 'shop4': 50, 'white': 64, 'dark': 64}
+class Page:
+    """One texture: strips across its whole width, cells above them. strips: (name, metres, rows, painter); cells: (name, w, h, painter); dpm: texels a metre of cells that do not have DPM."""
+    def __init__(s, name, strips, cells, dpm={}):
+        s.name, s.strips, s.cells, s.dpm, s.size, s._mean, s._cell = name, strips, cells, dpm, {n: (w, h) for n, w, h, _ in cells}, {}, {}; s.strip, s.cell, s.rows = s.layout()
+    def layout(s):
+        """Strips: name -> (first row, rows, metres); cells: name -> (x, y, w, h) in texels."""
+        a_, c, y = {}, {}, 0
+        for n, m, k, _ in s.strips: a_[n] = (y + PAD, k, m); y += k + 2 * PAD
+        y = (y + 3) // 4 * 4; free = [(0, y, W)]                        # a skyline: the highest first, each where it lies lowest
+        for n, w, h, _ in sorted(s.cells, key=lambda q: -q[2] * s.dpm.get(q[0], DPM)):
+            d = s.dpm.get(n, DPM); a, b = round(w * d) + 8, round(h * d) + 8; best = None
+            for x, _, _ in free:
+                if x + a > W: continue
+                top = max(v for u, v, l in free if u < x + a and u + l > x)
+                if best is None or top < best[0]: best = (top, x)
+            t, x = best; c[n] = (x + 4, t + 4, a - 8, b - 8); new = []
+            for u, v, l in free:
+                if u < x: new.append((u, v, min(l, x - u)))
+                if u + l > x + a: q = max(u, x + a); new.append((q, v, u + l - q))
+            free = sorted(new + [(x, t + b, a)])
+        top = max(v for _, v, _ in free)
+        if top > H: raise SystemExit(f'the page {s.name} is too small: {top} rows')
+        return a_, c, top
+    def mean(s, name):                                                  # what a strip looks like from afar, sRGB
+        if name not in s._mean: c, _, o = next(f(k, W) for n, m, k, f in s.strips if n == name); s._mean[name] = (c * o[..., None]).sum((0, 1)) / max(o.sum(), 1)
+        return s._mean[name]
+    def painted(s, name):
+        if name not in s._cell: s._cell[name] = next(f() for n, _, _, f in s.cells if n == name)
+        return s._cell[name]
+    def paint(s, folder):
+        col = np.full((H, W, 4), .4); col[..., 3] = 1; srf = np.zeros((H, W, 4)); srf[:] = .9, 0, 1, 1
+        for n, m, k, f in s.strips:
+            y, _, _ = s.strip[n]; a, r, o = f(k, W); rows = np.arange(-PAD, k + PAD); rows = np.clip(rows, 0, k - 1) if n in CUT or n in ('frieze', 'cornice') else rows % k; col[y - PAD:y + k + PAD, :, :3] = a[rows]; col[y - PAD:y + k + PAD, :, 3] = o[rows]; srf[y - PAD:y + k + PAD, :, 0] = r[rows]
+        for n, *_ in s.cells:
+            x, y, w, h = s.cell[n]; a, r, o = (np.pad(q[:h, :w], ((4, 4 + max(0, h - q.shape[0])), (4, 4 + max(0, w - q.shape[1]))) + ((0, 0),) * (q.ndim - 2), 'edge') for q in s.painted(n)); at = slice(y - 4, y + h + 4), slice(x - 4, x + w + 4); col[at + (slice(3),)] = a; col[at + (3,)] = o; srf[at + (0,)] = r
+        for n, q in (('base', col), ('surface', srf)): png(f'{folder}/{s.name}_{n}.png', (np.clip(q, 0, 1) * 255 + .5).astype(np.uint8))
+        print(f'the page {s.name} is painted, {s.rows} rows used')
+    def make(s):                                                        # run as a script, in Blender or without
+        s.paint(os.getcwd() + '/out/assets/build')
+        if 'bpy' in sys.modules or '--background' in sys.argv: import kit; kit.start(); kit.export_atlas(s.name, True)
+PAGE = Page('stone', STRIPS, CELLS, SIZES)
+if __name__ == '__main__': PAGE.make()

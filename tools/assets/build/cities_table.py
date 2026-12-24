@@ -52,11 +52,59 @@ PARIS = [
  ('Les Halles', 'Halles_1', 2.345200, 48.862100, 200, 0, 260, 102, 25, 'Q913434'),
  ('Moulin Rouge', 'MoulinRouge_1', 2.332222, 48.884167, 190, 0, 30, 21, 22, 'Q151030'),
  ("Gare d'Austerlitz", 'GareDAusterlitz_1', 2.366348, 48.841714, '-15m', 0, 86, 292, 28, 'Q734017'),
+ ('Pont des Arts', 'PontArts_1', 2.337908, 48.858538, '58.5m', 0, 160, 12, 14, 'Q1329141'),
+]
+# Open places: name, what (lawn, grove: trees but for `clear` metres on both sides of its middle line, gravel, square), lon, lat, turn on the map, clear (of the others: metres of trees along the long sides), length, depth. Seen on the map's plan.
+PARIS_GROUNDS = [
+ ('Champ de Mars', 'lawn', 2.298287, 48.855868, -57.9, 45, 960, 230),
+ ('Gardens of the Trocadéro', 'lawn', 2.289889, 48.861222, -57.9, 60, 230, 280),
+ ('Esplanade des Invalides', 'lawn', 2.313192, 48.860844, 74, 50, 430, 230),
+ ('Gardens of the Invalides', 'lawn', 2.312826, 48.856079, 74, 14, 440, 270),
+ ('Tuileries, flower beds', 'lawn', 2.329738, 48.862788, -39, 16, 215, 290),
+ ('Tuileries, groves', 'grove', 2.325729, 48.864031, -39, 20, 430, 290),
+ ('Place du Carrousel', 'lawn', 2.332270, 48.862087, -36, 0, 300, 200),
+ ('Cour Napoléon', 'square', 2.335067, 48.861331, -36, 0, 300, 125),
+ ('Place de la Concorde', 'square', 2.321133, 48.865475, -39, 0, 212, 340),
+ ('Place Vendôme', 'square', 2.329444, 48.867500, 45, 0, 140, 124),
+ ('Parvis Notre-Dame', 'square', 2.348556, 48.853394, -40, 0, 100, 95),
+ ('Garden of Notre-Dame', 'lawn', 2.350501, 48.852662, -40, 15, 230, 120),
+ ("Place de l'Hôtel de Ville", 'square', 2.350875, 48.856380, 50, 0, 130, 75),
+ ('Place Saint-Sulpice', 'square', 2.333418, 48.850829, -14, 0, 85, 60),
+]
+# Bridges with a model for all of it (bridges.py): name, model, the crossing on the map, length from quay to quay there, arches, remark
+PARIS_BRIDGES = [
+ ('Pont Neuf, north arm', 'PontNeufNorth_1', 2.341886, 48.857772, 133, 7, 'Q335277'),
+ ('Pont Neuf, south arm', 'PontNeufSouth_1', 2.340833, 48.856552, 70, 5, 'Q335277'),
+ ('Pont Alexandre III', 'PontAlexandre_1', 2.313546, 48.863663, 150, 1, 'Q390418'),
+ ('Pont de la Concorde', 'PontConcorde_1', 2.319589, 48.863372, 152, 5, ''),
+ ('Pont Royal', 'PontRoyal_1', 2.329920, 48.860127, 112, 5, ''),
+ ('Pont des Invalides', 'PontInvalides_1', 2.310389, 48.863749, 147, 4, ''),
+ ("Pont de l'Alma", 'PontAlma_1', 2.301846, 48.863488, 142, 3, ''),
+ ('Pont de Passy', 'PontPassy_1', 2.287125, 48.856038, 128, 3, '; since 1948 Bir-Hakeim'),
+ ('Pont Mirabeau', 'PontMirabeau_1', 2.275400, 48.846733, 158, 3, ''),
+ ('Pont au Change', 'PontChange_1', 2.346882, 48.856702, 104, 3, ''),
+ ('Pont Notre-Dame', 'PontNotreDame_1', 2.348612, 48.856122, 108, 3, ''),
+ ("Pont d'Arcole", 'PontArcole_1', 2.350557, 48.855469, 98, 1, ''),
+ ('Pont Saint-Michel', 'PontSaintMichel_1', 2.344624, 48.854042, 56, 3, ''),
+ ('Petit-Pont', 'PetitPont_1', 2.346951, 48.853303, 40, 1, ''),
+ ('Pont au Double', 'PontAuDouble_1', 2.348470, 48.852631, 40, 1, ''),
+ ("Pont de l'Archevêché", 'PontArcheveche_1', 2.351584, 48.851578, 68, 3, ''),
+ ('Pont Louis-Philippe', 'PontLouisPhilippe_1', 2.354376, 48.853793, 98, 3, ''),
+ ('Pont Marie', 'PontMarie_1', 2.357322, 48.852754, 92, 5, ''),
+ ('Pont de la Tournelle', 'PontTournelle_1', 2.355501, 48.850674, 120, 3, ''),
+ ('Pont de Sully, south arm', 'PontSully_1', 2.357929, 48.849766, 158, 3, ''),
+ ('Pont de Sully, north arm', 'PontSullySouth_1', 2.360580, 48.850565, 88, 1, ''),
+ ("Pont d'Austerlitz", 'PontAusterlitz_1', 2.366125, 48.845018, 206, 5, ''),
+ ('Pont de Bercy', 'PontBercy_1', 2.375092, 48.838039, 168, 5, ''),
 ]
 CITIES = [PARIS]
+BRIDGES = [PARIS_BRIDGES]
+GROUNDS = [PARIS_GROUNDS]
 def rows():
     out = []
     for city in CITIES:
         for n, m, lon, lat, way, clear, L, D, H, src in city:
             t = float(way[:-1]) if isinstance(way, str) else 180 - way + north(lon, lat); out.append(('building', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, H, '', W + src + MAP))
+    for city in BRIDGES: out += [('bridge', n, 'Landmark_' + m, f'{lon:.6f}', f'{lat:.6f}', '', '', L, '', '', k, 'the crossing on the map; arches: Wikipedia' + src) for n, m, lon, lat, L, k, src in city]
+    for city in GROUNDS: out += [('ground', n, what, f'{lon:.6f}', f'{lat:.6f}', f'{t % 360:.1f}', clear, L, D, '', '', 'read off the streets of the map') for n, what, lon, lat, t, clear, L, D in city]
     return out

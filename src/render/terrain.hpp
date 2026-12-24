@@ -41,7 +41,7 @@ class Terrain {
 public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
-    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p; }
+    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p, bridges_.made = [m](const std::string& name) { return m->find(name) >= 0; }; }
     const render::Planting* planting() const { return planting_; }
     // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
     // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
@@ -68,6 +68,7 @@ public:
     Textures land() const { return sheets_[chart_].set; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
+    const Bridges& bridges() const { return bridges_; }
     bool standing(double x, double y) const;        // the things of the tile there are in this picture
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.

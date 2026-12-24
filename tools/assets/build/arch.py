@@ -7,16 +7,17 @@ TAU = 2 * math.pi
 
 class Stone(kit.Mesh):
     """kit.Mesh with the page `stone`: poly() for walls and roofs, cell() for windows, band() for what runs along (cornices, railings); parts with holes are kept for the shader that cuts."""
+    page_ = stone.PAGE
     def __init__(s, l=0): super().__init__(0); s.l, s.coarse, s.cuts = l, l > 1, []
-    def white(s): x, y, w, h = stone.PAGES[0][1]['white']; return ((x + w / 2) / stone.W, (y + h / 2) / stone.H)
+    def white(s): x, y, w, h = s.page_.cell['white']; return ((x + w / 2) / stone.W, (y + h / 2) / stone.H)
     def v(s, row): return row / stone.H
     def poly(s, p, mat, tint=1.0, a=0.0, along=None, base=None, shift=0.0, n=None, smooth=None, plain=None):
         if s.l > 2 if plain is None else plain:
-            if mat != 'flat': c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint); tint = tuple(x * y for x, y in zip(c, linear(stone.mean(mat)))); mat = 'flat'
+            if mat != 'flat': c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint); tint = tuple(x * y for x, y in zip(c, linear(s.page_.mean(mat)))); mat = 'flat'
         n = n or normal(p); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
         if mat == 'flat': w = s.white(); return s.fan([(q, smooth(q) if smooth else n, w, (*c, a)) for q in p])
         if along is None: along = unit(cross((0, 0, 1), n)) if abs(n[2]) < .999 else (1, 0, 0)
-        up = cross(n, along); base = base or (0, 0, 0); y0, rows, tall = stone.PAGES[0][0][mat]; f = lambda q: dot(sub(q, base), up); big = (1, 4, 8, 8)[s.l]; tall *= big; lo, hi = min(map(f, p)), max(map(f, p)); tall *= min(STRETCH.get(mat, 1), max(1, math.ceil((hi - lo) / tall))); i = math.floor(lo / tall + 1e-4); k = stone.PPM / stone.W / big       # far off stones may be larger, and need fewer cuts
+        up = cross(n, along); base = base or (0, 0, 0); y0, rows, tall = s.page_.strip[mat]; f = lambda q: dot(sub(q, base), up); big = (1, 4, 8, 8)[s.l]; tall *= big; lo, hi = min(map(f, p)), max(map(f, p)); tall *= min(STRETCH.get(mat, 1), max(1, math.ceil((hi - lo) / tall))); i = math.floor(lo / tall + 1e-4); k = stone.PPM / stone.W / big       # far off stones may be larger, and need fewer cuts
         E = [dot(r, along) for r in p]; e0, e1 = min(E) * k, max(E) * k; free = 1 - (e1 - e0)       # every course begins elsewhere on the page, so that no stain comes again above itself
         U = lambda r, i=0: dot(r, along) * k + ((i * .377 + shift) % 1 * free - e0 if free > 0 else 0)
         if s.coarse: g = min(1, tall / max(hi - lo, 1e-6)); return s.wide([(r, smooth(r) if smooth else n, (U(r), s.v(y0 + (f(r) - lo) * g * rows / tall)), (*c, a)) for r in p])
@@ -32,12 +33,12 @@ class Stone(kit.Mesh):
             one, rest = halve(c, m + 1); s.fan([(p, n, (min(1, max(0, uv[0] - m)), uv[1]), t) for p, n, uv, t in one]); c = rest
             if len(c) < 3: return
     def cell(s, o, along, up, w, h, name, tint=1.0, a=0.0, flip=False, n=None):
-        x, y, tw, th = stone.PAGES[0][1][name]; n = n or unit(cross(along, up)); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
+        x, y, tw, th = s.page_.cell[name]; n = n or unit(cross(along, up)); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
         q = [(add(add(o, along, w * u), up, h * v), n, ((x + (1 - u if flip else u) * tw) / stone.W, s.v(y + v * th)), (*c, a)) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1))]
         s.fan(q) if name not in HOLES else s.cuts.extend([(q[0], q[1], q[2]), (q[0], q[2], q[3])])
     def band(s, p, q, high, name, tint=1.0, up=(0, 0, 1), u=None, n=None):
         """The strip `name` once from p to q, `high` metres up; u: metres of the strip it shows, else as many as keep its proportions. The game draws both sides of every face."""
-        d = sub(q, p); L = math.sqrt(dot(d, d)); al = unit(d); y0, rows, tall = stone.PAGES[0][0][name]; u = u or L * tall / high; k = stone.PPM / stone.W; n = n or unit(cross(al, up)); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint); at, out = 0.0, s.cuts if name in stone.CUT else s.tri
+        d = sub(q, p); L = math.sqrt(dot(d, d)); al = unit(d); y0, rows, tall = s.page_.strip[name]; u = u or L * tall / high; k = stone.PPM / stone.W; n = n or unit(cross(al, up)); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint); at, out = 0.0, s.cuts if name in stone.CUT else s.tri
         while at < u - 1e-4:
             to = min(u, at + 1 / k); A, B = add(p, al, L * at / u), add(p, al, L * to / u); C = [(A, n, (0, s.v(y0)), (*c, 0)), (B, n, ((to - at) * k, s.v(y0)), (*c, 0)), (add(B, up, high), n, ((to - at) * k, s.v(y0 + rows)), (*c, 0)), (add(A, up, high), n, (0, s.v(y0 + rows)), (*c, 0))]
             for t in ((0, 1, 2), (0, 2, 3)): out.append(tuple(C[i] for i in t))
@@ -52,7 +53,7 @@ class Stone(kit.Mesh):
             f = [key.setdefault(tuple(round(x, 3) for x in p), len(key)) for p, *_ in t]
             if len(set(f)) == 3: F.append(f); keep.append(i)
         me = bpy.data.meshes.new(name); me.from_pydata(list(key), [], F); uv = me.uv_layers.new(name='uv'); col = me.color_attributes.new('col', 'FLOAT_COLOR', 'CORNER'); C = [c for i in keep for c in T[i]]
-        uv.data.foreach_set('uv', [x for c in C for x in c[2]]); col.data.foreach_set('color', [min(1.0, x) for c in C for x in c[3]]); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.normals_split_custom_set([c[1] for c in C]); me.materials.append(material_(False)); me.materials.append(material_(True))
+        uv.data.foreach_set('uv', [x for c in C for x in c[2]]); col.data.foreach_set('color', [min(1.0, x) for c in C for x in c[3]]); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.normals_split_custom_set([c[1] for c in C]); me.materials.append(material_(s.page_.name, False)); me.materials.append(material_(s.page_.name, True))
         me.polygons.foreach_set('material_index', [int(i >= solid) for i in keep]); o = bpy.data.objects.new(name, me); collection.objects.link(o); return o
     def finish(s, reach=9.0, strength=.60, rays=None):
         s.shadow(rays=rays or (26, 16, 10, 8)[s.l], reach=reach, strength=strength); return s
@@ -67,11 +68,11 @@ def halve(c, at):
         if ka >= -1e-7: out[1].append(a)
         if ka * kb < -1e-14: t = ka / (ka - kb); m = tuple(tuple(x + (y - x) * t for x, y in zip(p, q)) for p, q in zip(a, b)); out[0].append(m); out[1].append(m)
     return out
-def material_(cut):
+def material_(page, cut):
     import bpy
-    name = 'stone_cut' if cut else 'stone'; m = bpy.data.materials.get(name)
+    name = page + '_cut' * cut; m = bpy.data.materials.get(name)
     if m: return m
-    m = bpy.data.materials.new(name); m['cut'] = int(cut); N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(kit.FOLDER + '/stone_base.png', check_existing=True); t.image.alpha_mode = 'CHANNEL_PACKED'
+    m = bpy.data.materials.new(name); m['cut'] = int(cut); N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']; t = N.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(f'{kit.FOLDER}/{page}_base.png', check_existing=True); t.image.alpha_mode = 'CHANNEL_PACKED'
     u = N.new('ShaderNodeUVMap'); u.uv_map = 'uv'; a = N.new('ShaderNodeVertexColor'); a.layer_name = 'col'; x = N.new('ShaderNodeMix'); x.data_type = 'RGBA'; x.blend_type = 'MULTIPLY'; x.inputs[0].default_value = 1; L.new(u.outputs[0], t.inputs[0]); L.new(t.outputs[0], x.inputs[6]); L.new(a.outputs[0], x.inputs[7]); L.new(x.outputs[2], b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = .9; b.inputs['Specular IOR Level'].default_value = .25
     if cut: g = N.new('ShaderNodeMath'); g.operation = 'GREATER_THAN'; g.inputs[1].default_value = .5; L.new(t.outputs[1], g.inputs[0]); L.new(g.outputs[0], b.inputs['Alpha'])
@@ -150,7 +151,7 @@ def hip(m, x0, y0, x1, y1, z, rise, mat='slate', tint=1.0, over=.3, ends=(1, 1))
     a, b = ((x0 + e * ends[0], (y0 + y1) / 2, h), (x1 - e * ends[1], (y0 + y1) / 2, h)) if long_ else (((x0 + x1) / 2, y0 + e * ends[0], h), ((x0 + x1) / 2, y1 - e * ends[1], h))
     for f in (([q[0], q[1], b, a], [q[1], q[2], b], [q[2], q[3], a, b], [q[3], q[0], a]) if long_ else ([q[0], q[1], a], [q[1], q[2], b, a], [q[2], q[3], b], [q[3], q[0], a, b])): m.poly(f, mat, tint)
 # ---- openings along a wall
-SIZE = {n: (w, h) for n, w, h, _ in stone.CELLS}
+SIZE = stone.PAGE.size
 def openings(m, p, q, z, name, n, w=None, h=None, out=.06, far=1, margin=0.0, tint=1.0, skip=(), only=None, pitch=None):
     """n windows of one row between p and q; name may be a list, taken in turn. far: the last level that shows them singly. pitch: metres from one to the next, instead of the whole width."""
     al, o, L = side(p, q); al3 = (*al, 0)
@@ -158,7 +159,7 @@ def openings(m, p, q, z, name, n, w=None, h=None, out=.06, far=1, margin=0.0, ti
     names = [name] if isinstance(name, str) else name; S = pitch * n if pitch else L - 2 * margin; m0 = (L - S) / 2
     for i in range(n):
         if i in skip or (only is not None and i not in only): continue
-        k = names[i % len(names)]; W, H_ = w or SIZE[k][0], h or SIZE[k][1]; u = m0 + S * (i + .5) / n - W / 2; m.cell((p[0] + al[0] * u + o[0] * out, p[1] + al[1] * u + o[1] * out, z), al3, (0, 0, 1), W, H_, k, tint)
+        k = names[i % len(names)]; W, H_ = w or m.page_.size[k][0], h or m.page_.size[k][1]; u = m0 + S * (i + .5) / n - W / 2; m.cell((p[0] + al[0] * u + o[0] * out, p[1] + al[1] * u + o[1] * out, z), al3, (0, 0, 1), W, H_, k, tint)
 def piers(m, p, q, z0, z1, n, w=.9, out=.25, mat='smooth', cell=None, tint=1.03, ends=True, far=1, margin=0.0):
     """Pilasters between the bays: n + 1 of them. cell: 'pilaster' paints flutes and a capital on their face."""
     al, o, L = side(p, q)
@@ -169,9 +170,9 @@ def piers(m, p, q, z0, z1, n, w=.9, out=.25, mat='smooth', cell=None, tint=1.03,
         if cell: m.cell(F(a, out, z0), (*al, 0), (0, 0, 1), w, z1 - z0, cell, tint)
         else: m.poly([F(a, out, z0), F(b, out, z0), F(b, out, z1), F(a, out, z1)], mat, tint)
         if m.l == 0: m.poly([F(b, out, z0), F(b, 0, z0), F(b, 0, z1), F(b, out, z1)], mat, tint); m.poly([F(a, 0, z0), F(a, out, z0), F(a, out, z1), F(a, 0, z1)], mat, tint)
-def dark(m, p, q, z0, z1, share=.45, tint=(.10, .105, .105), out=.05, margin=.0):    # far off a row of windows is one darker band
+def dark(m, p, q, z0, z1, share=.45, tint=(.10, .105, .105), out=.05, margin=.0, wall='lime'):    # far off a row of windows is one darker band
     if m.l != 2: return
-    al, o, L = side(p, q); c = tuple(x * share + y * (1 - share) for x, y in zip(tint, linear(stone.mean('lime')))); u0, u1 = margin, L - margin; F = lambda u, z: (p[0] + al[0] * u + o[0] * out, p[1] + al[1] * u + o[1] * out, z); m.poly([F(u0, z0), F(u1, z0), F(u1, z1), F(u0, z1)], 'flat', c)
+    al, o, L = side(p, q); c = tuple(x * share + y * (1 - share) for x, y in zip(tint, linear(m.page_.mean(wall)))); u0, u1 = margin, L - margin; F = lambda u, z: (p[0] + al[0] * u + o[0] * out, p[1] + al[1] * u + o[1] * out, z); m.poly([F(u0, z0), F(u1, z0), F(u1, z1), F(u0, z1)], 'flat', c)
 def dormers(m, P, z, name='dormer', pitch=4.0, inset=.9, w=1.6, h=2.4, only=None, deep=2.2, margin=2.0):
     """Windows standing in the foot of a mansard, with small roofs behind them."""
     if m.l > 1: return
@@ -206,15 +207,15 @@ def thin_(p, n):
 def bowl(r, z, rise, n=6, r1=0.0, k=1.0):                                # the curve of a dome from radius r at z up to r1 at z + rise; k below 1: more pointed
     a1 = math.acos(min(1, (r1 / r) ** k)); return [(r * max(0, math.cos(a1 * i / n)) ** (1 / k), z + rise * math.sin(a1 * i / n) / math.sin(a1)) for i in range(n + 1)]
 def column(m, x, y, z0, z1, r, order='leaf', n=12, mat='smooth', tint=1.04, base=True):
-    if m.l > 1: return m.box(x - r * .85, y - r * .85, z0, x + r * .85, y + r * .85, z1, 'smooth', .95, top=False) if m.l == 2 else None
+    if m.l > 1: return m.box(x - r * .85, y - r * .85, z0, x + r * .85, y + r * .85, z1, 'smooth', dim_(tint, .92), top=False) if m.l == 2 else None
     h = z1 - z0; c = min(r * 2.3, h * .14); n = n if m.l == 0 else 6
-    if base and m.l == 0: m.box(x - r * 1.35, y - r * 1.35, z0, x + r * 1.35, y + r * 1.35, z0 + r * .5, 'smooth', 1.0)
+    if base and m.l == 0: m.box(x - r * 1.35, y - r * 1.35, z0, x + r * 1.35, y + r * 1.35, z0 + r * .5, 'smooth', tint)
     m.pole((x, y, z0 + (r * .5 if base else 0)), (x, y, z1 - c), r, r * .85, n, mat, tint, cap=False)
     if order == 'leaf':
-        if m.l == 0: [m.cell((x + r * 1.02 * math.cos(a + math.pi / 4) * 1.12, y + r * 1.02 * math.sin(a + math.pi / 4) * 1.12, z1 - c), (-math.sin(a + math.pi / 2), math.cos(a + math.pi / 2), 0), unit((math.cos(a + math.pi / 2) * .18, math.sin(a + math.pi / 2) * .18, 1)), r * 1.6, c, 'capital') for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2)]
-        else: m.box(x - r * 1.05, y - r * 1.05, z1 - c, x + r * 1.05, y + r * 1.05, z1, 'smooth', .9, top=False)
-        if m.l == 0: m.box(x - r * 1.35, y - r * 1.35, z1 - r * .28, x + r * 1.35, y + r * 1.35, z1, 'smooth', 1.05, bottom=True)
-    else: m.box(x - r * 1.2, y - r * 1.2, z1 - r * .55, x + r * 1.2, y + r * 1.2, z1, 'smooth', 1.05, bottom=True)
+        if m.l == 0: [m.cell((x + r * 1.02 * math.cos(a + math.pi / 4) * 1.12, y + r * 1.02 * math.sin(a + math.pi / 4) * 1.12, z1 - c), (-math.sin(a + math.pi / 2), math.cos(a + math.pi / 2), 0), unit((math.cos(a + math.pi / 2) * .18, math.sin(a + math.pi / 2) * .18, 1)), r * 1.6, c, 'capital', tint) for a in (0, math.pi / 2, math.pi, 3 * math.pi / 2)]
+        else: m.box(x - r * 1.05, y - r * 1.05, z1 - c, x + r * 1.05, y + r * 1.05, z1, 'smooth', dim_(tint, .87), top=False)
+        if m.l == 0: m.box(x - r * 1.35, y - r * 1.35, z1 - r * .28, x + r * 1.35, y + r * 1.35, z1, 'smooth', tint, bottom=True)
+    else: m.box(x - r * 1.2, y - r * 1.2, z1 - r * .55, x + r * 1.2, y + r * 1.2, z1, 'smooth', tint, bottom=True)
 def columns(m, p, q, n, z0, z1, r, ends=True, **k):
     for i in range(n):
         t = i / (n - 1) if ends else (i + .5) / n; column(m, p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, z0, z1, r, **k)
@@ -226,25 +227,25 @@ def pediment(m, p, q, z, rise, deep, tint=1.0, cell='carved', roof='zinc', out=.
     for a, b in ((0, 1), (1, 0)):
         u0, u1 = (-out, L / 2) if a == 0 else (L / 2, L + out); z0, z1 = (z - out * rise * 2 / L, z + rise) if a == 0 else (z + rise, z - out * rise * 2 / L); m.poly([F(u0, out, z0 + t), F(u1, out, z1 + t), F(u1, -deep, z1 + t), F(u0, -deep, z0 + t)], roof, 1.0)
         if m.l < 3: m.poly([F(u0, out, z0), F(u1, out, z1), F(u1, out, z1 + t), F(u0, out, z0 + t)], 'smooth', dim_(tint, 1.05)); m.poly([F(u0, out, z0), F(u0, -.35, z0), F(u1, -.35, z1), F(u1, out, z1)], 'smooth', dim_(tint, .6))
-def portico(m, p, q, z0, z1, n, r, deep, ent=2.6, rise=None, rows=1, cell='carved', steps=8, order='leaf'):
+def portico(m, p, q, z0, z1, n, r, deep, ent=2.6, rise=None, rows=1, cell='carved', steps=8, order='leaf', tint=1.0):
     """Columns before a front from p to q (the line of the columns' middles), what they carry, and a gable."""
-    al, o, L = side(p, q); F = lambda u, d: (p[0] + al[0] * u - o[0] * d, p[1] + al[1] * u - o[1] * d); [columns(m, F(0, d * deep / rows), F(L, d * deep / rows), n, z0, z1, r, order=order) for d in range(rows)]
-    a = r * 1.25; P = [F(-a, -a), F(L + a, -a), F(L + a, deep + a), F(-a, deep + a)]; entablature(m, P, z1, ent)
+    al, o, L = side(p, q); F = lambda u, d: (p[0] + al[0] * u - o[0] * d, p[1] + al[1] * u - o[1] * d); [columns(m, F(0, d * deep / rows), F(L, d * deep / rows), n, z0, z1, r, order=order, tint=dim_(tint, 1.04)) for d in range(rows)]
+    a = r * 1.25; P = [F(-a, -a), F(L + a, -a), F(L + a, deep + a), F(-a, deep + a)]; entablature(m, P, z1, ent, tint=tint)
     m.poly([(*F(-a, deep + a), z1), (*F(L + a, deep + a), z1), (*F(L + a, -a), z1), (*F(-a, -a), z1)], 'smooth', .5) if m.l < 2 else None
-    if rise: pediment(m, F(-a, -a), F(L + a, -a), z1 + ent, rise, deep + a, cell=cell)
+    if rise: pediment(m, F(-a, -a), F(L + a, -a), z1 + ent, rise, deep + a, tint, cell)
     else: lid(m, P, z1 + ent)
-    if steps: stairs(m, F(-a, -a), F(L + a, -a), z0, steps)
+    if steps: stairs(m, F(-a, -a), F(L + a, -a), z0, steps, tint=tint)
 def entablature(m, P, z, ent, closed=True, tint=1.0, frieze_=True, out=None, skip=()):
     walls(m, P, z, z + ent * .72, 'smooth', dim_(tint, 1.02), closed, skip)
     if m.l == 0: sweep(m, P, [(0, z + ent * .30), (.10, z + ent * .32), (.10, z + ent * .38), (0, z + ent * .38)], 'smooth', tint, closed, skip); [m.band((*p, z + ent * .40), (*q, z + ent * .40), ent * .30, 'frieze', tint) for i, (p, q) in edges_(outset(P, .03, closed), closed) if i not in skip] if frieze_ else None
     cornice(m, P, z + ent * .70, ent * .30, out or ent * .30, closed, tint, skip)
 def edges_(P, closed=True): return [(i, (P[i], P[(i + 1) % len(P)])) for i in range(len(P) if closed else len(P) - 1)]
-def stairs(m, p, q, z, n, tread=.42, ends=0.0):
+def stairs(m, p, q, z, n, tread=.42, ends=0.0, tint=1.0):
     """Steps down from height z to the ground before the line p to q."""
     if m.l > 1 or z <= 0: return
     al, o, L = side(p, q); n = n if m.l == 0 else max(2, n // 3); t = z / n; d = tread * (n if m.l else n) / n * (1 if m.l == 0 else 3); F = lambda u, e, zz: (p[0] + al[0] * u + o[0] * e, p[1] + al[1] * u + o[1] * e, zz)
-    for i in range(n): h, e = z - t * i, d * (i + 1); m.poly([F(0, d * i, h), F(L, d * i, h), F(L, e, h), F(0, e, h)][::-1] if 0 else [F(0, e, h), F(L, e, h), F(L, d * i, h), F(0, d * i, h)], 'smooth', 1.0); m.poly([F(0, e, h - t - (.5 if i == n - 1 else 0)), F(L, e, h - t - (.5 if i == n - 1 else 0)), F(L, e, h), F(0, e, h)], 'smooth', .85)
-    for u in (0, L): Q = [F(u, 0, -.5), F(u, d * n, -.5), F(u, d * n, t), F(u, 0, z)]; m.poly(Q if u else Q[::-1], 'smooth', .95)
+    for i in range(n): h, e = z - t * i, d * (i + 1); m.poly([F(0, d * i, h), F(L, d * i, h), F(L, e, h), F(0, e, h)][::-1] if 0 else [F(0, e, h), F(L, e, h), F(L, d * i, h), F(0, d * i, h)], 'smooth', tint); m.poly([F(0, e, h - t - (.5 if i == n - 1 else 0)), F(L, e, h - t - (.5 if i == n - 1 else 0)), F(L, e, h), F(0, e, h)], 'smooth', dim_(tint, .85))
+    for u in (0, L): Q = [F(u, 0, -.5), F(u, d * n, -.5), F(u, d * n, t), F(u, 0, z)]; m.poly(Q if u else Q[::-1], 'smooth', dim_(tint, .95))
 def figure(m, x, y, z, h, tint=1.0, mat='smooth', n=6):                 # a statue seen from below: robe, chest, head
     if m.l > 1: return m.pole((x, y, z), (x, y, z + h), h * .16, h * .06, 4, mat, tint, cap=False) if m.l == 2 and h > 5 else None
     n = n if m.l == 0 else 4; P = [(.17, 0), (.13, .30), (.16, .62), (.17, .74), (.07, .82), (.075, .86), (.08, .93), (.0, 1.0)] if m.l == 0 else [(.16, 0), (.16, .7), (.06, 1.0)]
@@ -252,7 +253,7 @@ def figure(m, x, y, z, h, tint=1.0, mat='smooth', n=6):                 # a stat
 def pinnacle(m, x, y, z0, z1, w, spire=.45, tint=1.0, mat='smooth'):
     """A small gothic tower: a square shaft with a steep pyramid."""
     if m.l > 2: return
-    zs = z1 - (z1 - z0) * spire; m.box(x - w / 2, y - w / 2, z0, x + w / 2, y + w / 2, zs, mat, tint, top=False); e = w * .62; c = [(x - e, y - e, zs), (x + e, y - e, zs), (x + e, y + e, zs), (x - e, y + e, zs)]
+    zs = z1 - (z1 - z0) * spire; m.l == 1 and z1 - z0 < 9 or m.box(x - w / 2, y - w / 2, z0, x + w / 2, y + w / 2, zs, mat, tint, top=False); e = w * .62; zs = z0 if m.l == 1 and z1 - z0 < 9 else zs; c = [(x - e, y - e, zs), (x + e, y - e, zs), (x + e, y + e, zs), (x - e, y + e, zs)]
     for i in range(4): m.poly([c[i], c[(i + 1) % 4], (x, y, z1)], mat, dim_(tint, .96))
 def barrel(m, x0, x1, y0, y1, z, rise, mat='panes', n=10, tint=1.0, ends=(1, 1), end='panes', ridge=0.0):
     """A vault along x over y0..y1."""
@@ -269,7 +270,6 @@ def girder(m, p, q, high, tint, up=(0, 0, 1), name='lattice', per=None, n=None):
 def boxgirder(m, p, q, w, h, tint, up=(0, 0, 1), per=None):              # four of them round a square
     d = unit(sub(q, p)); s_ = unit(cross(d, up)); u = cross(s_, d); c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]; P = [[add(add(e, s_, i * w / 2), u, j * h / 2) for i, j in c] for e in (p, q)]
     for k in range(4): j = (k + 1) % 4; girder(m, P[0][k], P[1][k], math.dist(P[0][k], P[0][j]), tint, unit(sub(P[0][j], P[0][k])), per=per)
-def model_(name, f, kind='landmark', **props):
+def model_(name, f, kind='landmark', page='stone', **props):
     """Four levels of one builder f(l), as a collection."""
-    return kit.model(name, [f(l) for l in range(4)], atlas='stone', kind=kind, thin=1, **props)
-def look_(name): return name
+    return kit.model(name, [f(l) for l in range(4)], atlas=page, kind=kind, thin=1, **props)

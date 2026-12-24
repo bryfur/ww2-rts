@@ -480,7 +480,7 @@ void Campaign::enact(const peace::Table& t) {
     r.day = hour / 24;
     affairs.treaties.push_back(r);
     if (affairs.table.id == t.id) affairs.table.state = peace::Table::Signed;
-    auto& e = say(Event::Treaty, head, seat(beaten), 3, k.states.The(r.chair) + " and " + whom + (r.armistice ? " sign an armistice" : " sign a peace treaty"));
+    auto& e = say(Event::Treaty, head, seat(beaten), 3, k.states.The(r.chair) + (r.armistice ? " signs an armistice with " : " signs a peace treaty with ") + whom);
     e.other = beaten, e.squadron = r.id;
     ++version, rebuild();
 }

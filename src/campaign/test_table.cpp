@@ -141,6 +141,7 @@ int main(int argc, char** argv) {
         a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
         days(a, 9);
         const auto& now = a.affairs.treaties.back();
+        if (show) printf("      over %d broke %d cost %d signed by %x and %x, %d days ago; his army %d, the other's %d, men once %d, fallen %d %d, foes %d\n", now.over, now.broke, now.cost[a.cabinets.power[de]], now.first, now.second, a.hour / 24 - now.day, a.cabinets.states.view().side[a.cabinets.power[de]].day30, a.cabinets.states.view().side[a.cabinets.power[fr]].day30, a.nations[de].start, a.nations[de].fallen, a.nations[fr].fallen, a.nations[fr].foes != 0);
         check(was && now.broke == a.cabinets.power[de], "a hard peace is broken when he is strong again and the other is busy; it cost him, tenths of points", now.cost[a.cabinets.power[de]]);
         check(std::none_of(now.draft.begin(), now.draft.end(), [&](auto& x) { return x.kind == peace::Article::Army; }), "and his army has no limit any more");
         // The victor breaks an armistice.

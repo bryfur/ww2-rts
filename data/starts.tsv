@@ -11,6 +11,6 @@
 #
 # 1 September 1939: the first shots fell at a quarter to five, so the hour before is the first.
 id	title	hour	files
-1939-09-01	1 September 1939: the war	4	
-1936-01-01	1 January 1936: the road to war	0	units=units_1936-01-01.tsv types=division_types_1936.tsv+division_types_1938.tsv+division_types.tsv growth=raising.tsv reserves=reserves_1936-01-01.tsv later=- changes=- moves=- troops=corps_troops_1936-01-01.tsv trooptypes=corps_troop_types_1936.tsv air=air_units_1936-01-01.tsv positions=positions_1936-01-01.tsv timeline=- actions=- plans=- wings=- answers=- economy=economy_1936.tsv
+1939-09-01	1 September 1939: the war	4	units=units.tsv+../world/units_1939-09-01.tsv types=division_types.tsv+../world/division_types.tsv air=air_units.tsv+../world/air_units_1939-09-01.tsv later=units_later.tsv+../world/units_later_1939-09-01.tsv
+1936-01-01	1 January 1936: the road to war	0	units=units_1936-01-01.tsv+../world/units_1936-01-01.tsv types=division_types_1936.tsv+division_types_1938.tsv+division_types.tsv+../world/division_types.tsv growth=raising.tsv reserves=reserves_1936-01-01.tsv later=- changes=- moves=- troops=corps_troops_1936-01-01.tsv trooptypes=corps_troop_types_1936.tsv air=air_units_1936-01-01.tsv+../world/air_units_1936-01-01.tsv positions=positions_1936-01-01.tsv timeline=- actions=- plans=- wings=- answers=- economy=economy_1936.tsv
 1939-11-30	-	6	units=units_1939-11-30.tsv positions=positions_1939-11-30.tsv later=- changes=- moves=- air=- timeline=- actions=- plans=- answers=-

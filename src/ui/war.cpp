@@ -168,6 +168,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     case Event::Sea: case Event::Raid: return e.weight >= (foe || c.friends(me, e.nation) ? 2 : 3) || (foe && !third);        // of strangers' ships only the great ones
     case Event::Note: return e.cell < 0 || foe;                 // word of a government, not of a bridge
     case Event::Lost: case Event::Interned: return foe || (e.weight && c.friends(me, e.nation));
+    case Event::Person: return foe || (e.weight > 1 && c.friends(me, e.nation));
     default: return foe;
     }
 }
@@ -226,7 +227,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
         if (e.nation != me && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
         break;
-    case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
+    case Event::FallsBack: case Event::Stuck: n.mark = 2, told = e.nation == me && e.weight >= 2 && e.cell >= 0 && c.ground->south() && c.ground->desert[size_t(e.cell)]; break;      // in the desert bread is a matter of days: a slip, not a line in the diary
     case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"), great = heed(Matter::CountryFalls) == Heed::Stops && !(idOf(c, me) == "DE" && whose == "Poland"); break;        // that one has a sheet of its own
     case Event::Treaty: n.mark = 1, n.weight = 3, great = true; break;
     case Event::Exile: case Event::Freed: n.mark = ours ? 1 : 2, n.weight = 3, told = true; break;         // the front page, if it concerns us: moments.cpp
@@ -254,6 +255,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.nation != me) return;
         n.weight = e.weight, told = e.weight >= 2;
         break;
+    case Event::Person: n.mark = foe ? 1 : e.nation == me ? 2 : 0, told = e.nation == me && e.weight >= 2; if (t.find(" takes command ") != std::string::npos || t.find(" promoted ") != std::string::npos || t.find(" now commands ") != std::string::npos) n.mark = 0; break;      // people.cpp: one of ours lost has a slip; what he has decided himself stands in the diary
     case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -708,6 +710,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
     if (abroad_.ally) abroadSheet(p, g);
+    if (person_.open) personSheet(p, g);
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
@@ -720,6 +723,13 @@ void Ui::modals(Paint& p, app::Game& g) {
     storySheet(p, g);
 }
 
+// A long name as people say it, for a list that has no room: "Ardennes Detachment", "Dzerzhinsk Group". The whole one stands under the pointer and on the army's own paper.
+static std::string shorter(std::string n) {
+    for (auto [a, b] : {std::pair{" Cavalry-Mechanised Group", " Group"}, {" Military District", " District"}, {" Expeditionary Force", " Force"}}) if (const size_t k = n.find(a); k != n.npos) return n.replace(k, std::string(a).size(), b);
+    if (n.starts_with("Army Detachment of the ")) return n.substr(23) + " Detachment";
+    if (n.starts_with("Army Detachment ")) return "Detachment " + n.substr(16);
+    return n;
+}
 // The army groups and armies, and the corps of the one that is chosen.
 void Ui::armySheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
@@ -827,6 +837,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
             float size = 14;
             const float room = (planned || idle_ ? mx - 4 * s : nx - 22 * s) - tx - 21 * s;
             while (size > 12 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) size -= 0.5f;
+            if (p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) { name = shorter(name); if (over(r)) hint_ = bare(q.name); }
             if (p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > room) {
                 while (name.size() > 6 && p.t.width(name + "\u2026", {size * s, 0, 0, 0.012f, Text::Sign}) > room) chop(name);
                 name += "\u2026";
@@ -924,7 +935,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         }
     } else if (g.formations.size() == 1) {
         const Hq& q = c.hqs[size_t(first - kStaff)];
-        foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.own && !foe ? c.hour < q.settled ? "formed by you; its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : "formed by you" : q.commander.empty() ? c.nations[q.nation].name : q.commander;
+        foe = !c.friends(g.nation, q.nation), title = bare(q.name), small = q.own && !foe ? c.hour < q.settled ? "formed by you; its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : "formed by you" : !c.persons ? q.commander.empty() ? c.nations[q.nation].name : q.commander : c.hour < q.settled && !foe ? "its staff is settling in until " + dateOf(q.settled / 24).substr(0, dateOf(q.settled / 24).rfind(' ')) : q.parent >= 0 && !foe ? "part of " + bare(c.hqs[size_t(q.parent)].name) : c.nations[q.nation].name;
         all = under(g, first - kStaff);
         words = p.wrap(foe ? say("We know of %zu of its divisions.", all.size()) : doing(g, first - kStaff), 13.5f, inner);
     } else {
@@ -945,9 +956,11 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const auto* open = one && !foe ? this->battle(g, first) : nullptr;
     const bool battle = open || (g.fights.empty() && (away || clash));
     const bool down = one && !foe && !battle && one->inField() && p.v.camera.dist > 15000;                    // every division can be looked at on the ground
-    const float space = (p.v.h - army_.y1) / s - 24 - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
+    const int whose = !one && g.formations.size() == 1 ? first - kStaff : -1;
+    const float man = (one || whose >= 0) && plated(g, whose, one ? first : -1) ? 42 : 0;       // the plate of its commander: people.cpp
+    const float space = (p.v.h - army_.y1) / s - 24 - man - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : 5 * 16 + 38 + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
-    const float h = (54 + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
+    const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : 5 * 16 + 38 + (one ? 16 : 0) + (battle || down ? 30 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     const float x0 = kEdge * s, y0 = p.v.h - kEdge * s - h;
     unit_ = {x0, y0, x0 + w, y0 + h};
     const Laid laid = lay(p, 3);
@@ -959,7 +972,8 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     p.title(tx, y0 + 27 * s, title, 23, foe ? kRed : kInk, r - tx - 14 * s), p.sign(tx, y0 + 41 * s, small, 12.5f, kFaint);
     if (held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue), p.t.box(r - 8 * s, y0 + 17 * s, r - 3 * s, y0 + 22 * s, kBlue);
     p.t.box(x, y0 + 49 * s, r, y0 + 49 * s + l, alpha(kInk, 0.6f));
-    float y = y0 + 66 * s;
+    if (man > 0) plate(p, g, {x, y0 + 56 * s, r, y0 + 91 * s}, whose, one ? first : -1);
+    float y = y0 + (66 + man) * s;
     for (auto& q : words) p.type(x, y, q, 13.5f, foe ? kInk : kBlue), y += 16 * s;
     y += 5 * s;
     if (!foe) {
@@ -1297,6 +1311,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
             // Rough: reckoned by the rules above the battles, and a battle of companies costs more. So no figure.
             if (preview_.lose > 0 && preview_.odds > 0) { const float part = float(preview_.lose) / float(std::max(1, g.war->units[size_t(previewUnit_)].men)); b += part < 0.01f ? ", few losses" : part < 0.04f ? ", heavy losses" : ", very heavy losses"; }
             if (preview_.lack != Reason::None) b += ", " + std::string(campaign::words(preview_.lack));
+            if (std::string t = livesAt(g, previewCell_); !t.empty()) b += ". " + t.substr(0, t.find(':'));
         }
     }
     else if (tool_ == Tool::Air && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
@@ -1319,7 +1334,7 @@ void Ui::warTag(Paint& p, app::Game& g) {
     else if (const int on = g.pointed < 0 ? -1 : counterAt(g, mx_, my_); on >= 0) {
         const Campaign& c = *g.war;
         const auto& k = g.counters[size_t(on)];
-        if (k.key >= kStaff) a = c.hqs[size_t(k.key - kStaff)].name, b = c.hqs[size_t(k.key - kStaff)].commander;
+        if (k.key >= kStaff) { const int h = k.key - kStaff; a = c.hqs[size_t(h)].name, b = !c.persons ? c.hqs[size_t(h)].commander : c.believedLeader(h) >= 0 ? c.titled(c.believedLeader(h)) : c.vacant(h) && c.friends(g.nation, c.hqs[size_t(h)].nation) ? "no commander" : ""; }
         else {
             const Unit& u = c.units[size_t(k.units[0])];
             const Sighting* seen = c.friends(g.nation, u.nation) ? nullptr : sighted(k.units[0]);
@@ -1335,6 +1350,10 @@ void Ui::warTag(Paint& p, app::Game& g) {
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     else if (skies_ && inside_ && !hot(mx_, my_) && (airTag(g, a, b), !a.empty())) {}
     else if (remembered_ >= 0) recordTag(g, a, b);
+    else if (Spot at; g.supplyShown && inside_ && !hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) {      // the map of supply answers why it is red there
+        const int cell = g.war->ground->cellAt(at.x, at.y);
+        if (std::string t = livesAt(g, cell); !t.empty()) a = capital(g.war->place(cell)), b = t.substr(0, t.size() - 1);
+    }
     if (a.empty()) return;
     const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);

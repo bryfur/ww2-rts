@@ -617,14 +617,14 @@ Urge States::offensive(const Push& a) const {
     u.want += std::clamp(catching * 3, 0, 80) + a.own + a.relief + a.claim + a.asked;
     const int odds = a.odds;                                    // who is told little of a risk hears little of bad odds
     u.chance = odds < 0 ? std::max(-400, 2 * odds) * me.bold / 10 : std::min(300, 2 * odds);
-    u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / 5;
+    u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / (a.desert ? 2 : 5);
     u.burden = a.stormed + a.elsewhere + a.bare + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
     u.time = -std::clamp(int(a.time), -80, 80) + std::clamp(int(a.window), 0, 150);
     int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
     for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || (last_.side[p].foes & bit(a.foe))) ours += data->powers[size_t(p)].weight; else if (own.foes & bit(p)) theirs += data->powers[size_t(p)].weight; }
     if (theirs > ours) u.time += pressure(last);
     const Months& m = months[size_t(a.foe)];
-    u.ground = summer(last_.day, m);
+    u.ground = a.desert ? 0 : summer(last_.day, m);
     if (u.ground < 0 && u.ground > -150) {                      // a short way needs no whole summer, once the ground is dry
         const calendar::Date d = calendar::dateOf(last_.day);
         const int now = last_.day - calendar::dayOf(d.year, 1, 1);

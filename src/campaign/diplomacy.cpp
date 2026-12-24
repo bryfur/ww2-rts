@@ -63,7 +63,7 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         if (!c.enemies(nation, uint8_t(i)) && me >= 0 && p >= 0) for (auto [guest, ally] : {std::pair{uint8_t(i), nation}, {nation, uint8_t(i)}}) if (const peace::Exile* e = c.exileOf(guest); e && e->lawful && t.bond != Bond::Allied && !c.nations[ally].fallen)
             for (size_t o = 1; o < c.nations.size(); ++o) if (c.enemies(guest, uint8_t(o)) && c.enemies(ally, uint8_t(o)) && !c.nations[o].fallen && c.cabinets.power[o] >= 0) { t = {Bond::Allied, "The government of " + s.the(c.cabinets.power[guest]) + " fights " + s.us(c.cabinets.power[o]) + " from abroad, at the side of " + s.us(c.cabinets.power[ally])}; break; }
         if (t.bond == Bond::Allied && (c.exileOf(uint8_t(i)) || c.exileOf(nation))) continue;
-        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
+        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : c.keeper(uint8_t(i)) ? (c.nations[c.keeper(uint8_t(i))].name.starts_with("United ") ? "The " : "") + c.nations[c.keeper(uint8_t(i))].name + " fights from its land. It has declared no war itself" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It takes no part in this";
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
         if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed || t.bond == Bond::Held) continue;
@@ -122,7 +122,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
     const int p = page.power, me = c.cabinets && c.player ? c.cabinets.power[c.player] : -1;
     if (p < 0) {
         page.tie = ties(c, c.player)[n];
-        page.parts.push_back({"Army", {{armyOf(c, c.cabinets.states, n, -1)}}});
+        if (c.nations[n].start > 0) page.parts.push_back({"Army", {{armyOf(c, c.cabinets.states, n, -1)}}});       // a colony has none of its own
         return page;
     }
     const states::States s = asSeen(c);

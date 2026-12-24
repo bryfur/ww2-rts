@@ -43,7 +43,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     const Soil& soil_ = soil(to);
     switch (Land(g.land[size_t(to)])) {
         case Land::Wood: h *= wheels ? 1.35f : 1.06f; break;
-        case Land::Marsh: h *= season && soil_.frost >= season->get("marsh", 25) ? 1.1f : wheels ? 2.2f : 1.6f; break;        // frozen it carries
+        case Land::Marsh: h *= season && soil_.frost >= season->marsh ? 1.1f : wheels ? 2.2f : 1.6f; break;        // frozen it carries
         case Land::Hills: h *= wheels ? 1.35f : 1.2f; break;
         case Land::Mountain: h *= wheels ? 2.8f : t.kind == Type::Mountain ? 1.35f : 1.9f; break;
         default: break;

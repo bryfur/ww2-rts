@@ -6,7 +6,7 @@
 # while   as long as this holds (facts as in data/states/acts.tsv)
 by	of	kind	land	size	while	text	reason
 DE	PL	whole		60		There shall be no Poland	Berlin and Moscow divided the country in the secret protocol of 23 August 1939; Hitler to his generals on 22 August
-SU	PL	whole		40	pactberlin	There shall be no Poland	Molotov to Schulenburg, 25 September 1939: no residual Poland
+SU	PL	whole		40	pactberlin	There shall be no Poland	Stalin to Schulenburg, 25 September 1939: no residual Poland
 DE	CZ	whole		35	held:sudetenland	The rest of the Czech lands	Directive of 21 October 1938
 DE	SU	whole		80		Land in the east, and no state there	A war against the people of that country, planned as such
 DE	PL	some	Danzig	14		Danzig	Demanded since October 1938

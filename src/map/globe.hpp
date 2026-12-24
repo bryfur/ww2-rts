@@ -44,6 +44,7 @@ public:
     std::vector<Area> areas;                    // [0]: nobody's
     std::vector<Line> borders, rivers;
     std::vector<int32_t> points;                // lon, lat in 1e-6 degrees
+    std::vector<uint16_t> south;                // by kilometres of the chart's plane, 8,192 to a row from its south-west corner: areas between 20 and 34 N; 65535: not there
     std::vector<Town> towns;                    // beyond the chart, the greatest first
     bool land(double lon, double lat) const;    // by the shores, twenty kilometres fine; false before their picture is there
     std::vector<uint8_t> shore;                 // of the picture `coast`, 2,048 wide: over 127 is land

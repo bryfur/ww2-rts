@@ -105,7 +105,7 @@ more 14 beaten:FR,war:GB-DE
 aim Sea, air and trade. No soldier for the continent, and no promise that would need one.
 text The prime ministers of the Dominions said it in 1937: their men would not come for Czechoslovakia. The Empire lives by sea routes, and the continent has always looked after itself. An empire is also rule over people who were not asked; that is told in the Report.
 wanted Lord Beaverbrook and his newspapers; Mackenzie King of Canada and General Hertzog of South Africa; and in May 1940 Lord Halifax, who wanted to know what peace would cost.
-source memory
+source WP_PATHS
 won The Empire is at peace. What is done on the continent is done without us, and nobody in London will be able to say that he did not know.
 fails beaten:GB = Britain has laid down its arms.
 step gb_empire1

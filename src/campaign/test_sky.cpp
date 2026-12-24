@@ -66,14 +66,14 @@ int climate(const map::Weather& like, const Ground& g, const std::string& to) {
     w->start(1, 1 << 30, calendar::dayOf(1939, 1, 1));
     std::vector<uint8_t> land(size_t(S) * S);
     for (int c : g.landCells) land[size_t(std::clamp(int((g.mapY(c) - map::kY0) / map::kRoot * S), 0, S - 1) * S + std::clamp(int((g.mapX(c) - map::kX0) / map::kRoot * S), 0, S - 1))] = 1;
-    static const char* const name[] = {"mean", "night", "mud", "frost", "snow", "ice", "low", "fog"};
-    std::vector<std::array<std::array<double, 24>, 8>> sum(size_t(S) * S);
+    static const char* const name[] = {"mean", "night", "mud", "frost", "snow", "ice", "low", "fog", "stuck"};
+    std::vector<std::array<std::array<double, 24>, 9>> sum(size_t(S) * S);
     for (int year = 1939; year < 1946; ++year) for (int month = 1; month <= 12; ++month) for (int day = 1; day <= calendar::daysIn(year, month); day += 2) {
         const auto d = w->whole(calendar::dayOf(year, month, day));
         const int k = (month - 1) * 2 + (day > 15);
         for (size_t c = 0; c < sum.size(); ++c) if (land[c]) {
-            const double v[] = {d->mean[c] / 10.0, d->least[c] / 10.0, d->mud[c] / 10.0, d->frost[c] / 10.0, d->snow[c] / 10.0, d->ice[c] / 10.0, 50.0 * ((d->low[c] >> 1 & 1) + (d->low[c] >> 2 & 1)), 50.0 * ((d->low[c] >> 5 & 1) + (d->low[c] >> 6 & 1))};
-            for (int f = 0; f < 8; ++f) sum[c][size_t(f)][size_t(k)] += v[f];
+            const double v[] = {d->mean[c] / 10.0, d->least[c] / 10.0, d->mud[c] / 10.0, d->frost[c] / 10.0, d->snow[c] / 10.0, d->ice[c] / 10.0, 50.0 * ((d->low[c] >> 1 & 1) + (d->low[c] >> 2 & 1)), 50.0 * ((d->low[c] >> 5 & 1) + (d->low[c] >> 6 & 1)), d->mud[c] >= 400 || d->snow[c] >= 200 ? 100.0 : 0.0};
+            for (int f = 0; f < 9; ++f) sum[c][size_t(f)][size_t(k)] += v[f];
         }
     }
     FILE* f = std::fopen(to.c_str(), "w");
@@ -81,12 +81,13 @@ int climate(const map::Weather& like, const Ground& g, const std::string& to) {
     std::fputs("# What is usual: means of the years 1939 to 1945 for the 24 halves of the months, first half of January to second half of December, in squares of 256 km. Made by out/test_sky climate out of\n"
                "# europe.sky (20th Century Reanalysis, tools/map/weather.py) with the ground as src/map/weather.cpp works it out; do not edit. What the staffs plan by, and the weather itself where there is no europe.sky.\n"
                "# x, y: the square, counted from the south-west corner of the map. mean, night: degrees. mud: per cent. frost, snow, ice: cm. low, fog: per cent of the daylight in which cloud or rain keep dive bombers, and all bombers, on the ground.\n"
+               "# stuck: per cent of the days with deep mud or deep snow, on which columns stick: a mean of the mud shows none of its bad days.\n"
                "x\ty\twhat", f);
     for (int k = 0; k < 24; ++k) std::fprintf(f, "\t%d%s", k / 2 + 1, k & 1 ? "b" : "a");
     std::fputs("\n", f);
     double days[24] = {};
     for (int year = 1939; year < 1946; ++year) for (int month = 1; month <= 12; ++month) for (int day = 1; day <= calendar::daysIn(year, month); day += 2) days[(month - 1) * 2 + (day > 15)] += 1;
-    for (size_t c = 0; c < sum.size(); ++c) if (land[c]) for (size_t n = 0; n < 8; ++n) {
+    for (size_t c = 0; c < sum.size(); ++c) if (land[c]) for (size_t n = 0; n < 9; ++n) {
         std::fprintf(f, "%zu\t%zu\t%s", c % S, c / S, name[n]);
         for (size_t k = 0; k < 24; ++k) std::fprintf(f, "\t%ld", std::lround(sum[c][n][k] / days[k]));
         std::fputs("\n", f);
@@ -260,9 +261,24 @@ int main(int argc, char** argv) {
     }
     // What it costs.
     {
-        auto run = [&](bool fair) { Campaign a = c; if (fair) a.season = nullptr, a.sky = nullptr; const auto t = std::clock(); for (int h = 0; h < 24 * 6; ++h) a.step(); return 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / (24 * 6); };         // of the processor: others work on the machine as well
-        const double with = std::min(run(false), run(false)), without = std::min(run(true), run(true));
-        printf("      an hour of the war: %.2f ms with weather, %.2f without: %+.1f %%\n", with, without, 100 * (with / without - 1));
+        // In turns, a day at a time, and the best of each hour of it: others work on the machine as well.
+        Campaign a = c, b = c;
+        b.season = nullptr, b.sky = nullptr;
+        double with = 0, without = 0;
+        for (int day = 0; day < 4; ++day) {
+            const Campaign a0 = a, b0 = b;
+            double best[2] = {1e9, 1e9};
+            for (int k = 0; k < 3; ++k) {
+                a = a0, b = b0;
+                std::clock_t t = std::clock();
+                for (int h = 0; h < 24; ++h) a.step();
+                best[0] = std::min(best[0], double(std::clock() - t)), t = std::clock();
+                for (int h = 0; h < 24; ++h) b.step();
+                best[1] = std::min(best[1], double(std::clock() - t));
+            }
+            with += best[0], without += best[1];
+        }
+        printf("      an hour of the war: %.2f ms with weather, %.2f without: %+.1f %%\n", 1000 * with / CLOCKS_PER_SEC / 96, 1000 * without / CLOCKS_PER_SEC / 96, 100 * (with / without - 1));
         const auto t = std::clock();
         for (int k = 1; k <= 20; ++k) was.hour += 24, was.weather();
         printf("      a day's weather by itself: %.2f ms\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20);

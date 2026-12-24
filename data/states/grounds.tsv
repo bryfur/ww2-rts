@@ -3,7 +3,7 @@
 # size    points against him where powers.tsv has no alarm for the pair; empty: that one is enough. Ours
 # while   as long as this holds (facts as in acts.tsv)
 # text    {o}: he, as "Germany" or "we"; {it}, {its}: whose ground it is, as "it" or "us"; {s}: the end of his verb. No sentence says more than what happened
-# source  of the fact; empty: from memory, and all of it waits for a second reader
+# source  of the fact; empty: from memory. Read by a second person on 24 December 2026, who found nothing wrong in it and looked up no more than the treaties
 kind	power	about	size	while	text	source
 ground	FR	DE			{its} land was the battlefield of 1870 and of 1914	
 ground	BE	DE			{o} marched through {it} in 1914 and held {it} for four years	

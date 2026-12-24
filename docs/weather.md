@@ -15,7 +15,7 @@ A war without part 29 has the sky of its seed from the day it is opened. The map
 | `data/campaign/roads.tsv` | how many roads each country had: the net runs where today's does, so its sums are brought to those of 1939 | hand |
 
 A file of roads is read by place: another map with another corner uses it as far as it goes, and a square it does not have gets what is usual with such roads (`Ground::road`). Without `europe.sky` the seasons are as usual and low cloud comes by the seed; without `climate.tsv` there is no weather at all, as before.
-Sand, heat and dust have their place in `Soil` and `weather.tsv`; the squares of the desert are the south's (`Ground::desert`), marked "desert:" in the code.
+**The desert** (`Ground::desert`) has no mud, frost or snow here, but its own night and noon for what heat and cold will do. What its roads carry is `Ground::lorries`; `supplies()` shares that by the ton, and `carried()` leaves everybody there alone, so nothing is counted twice. Heat and dust themselves are not in yet.
 
 ## What it does
 
@@ -27,7 +27,7 @@ Sand, heat and dust have their place in `Soil` and `weather.tsv`; the squares of
 
 ## What the staffs make of it
 
-- **Governments** ask what is usual at the place: from which day on it is dry there and when the autumn's mud or snow begins (`marchDays()`: the middle of April to the end of October in the west, May in Poland, June to the middle of October before Moscow). `kMud`, `kThaw` and `kDry` in states.cpp and supreme.cpp are gone. Where columns stick today nobody opens an offensive, whatever the calendar says (`bog()`); over ground that is frozen hard, and usually stays so for as long as the blow needs, one can be struck in winter (`hardened()`), dearer the less the men are dressed for it.
+- **Governments** ask what is usual at the place: from which day on it is dry there and when the autumn's mud or snow begins (`marchDays()`: from the end of April to the middle of October in the west, from May in Poland, from late May to the second week of October before Moscow, to the second half of it in White Russia; not the mean of the mud, which shows none of its bad days, but how often columns stick, and of a campaign the whole way from the border to where half of the enemy's townspeople live, with a week to spare). `kMud`, `kThaw` and `kDry` in states.cpp and supreme.cpp are gone. Where columns stick today nobody opens an offensive, whatever the calendar says (`bog()`); over ground that is frozen hard, and usually stays so for as long as the blow needs, one can be struck in winter (`hardened()`), dearer the less the men are dressed for it.
 - **An army that attacks** and gets on at less than 58 per cent of its pace weighs waiting, if dry or frozen ground can be expected within 45 days.
 - **Works stop nobody by themselves** (general, no weather in it): an army that holds, has no plan of its country's or the player's and has a line of works near it that an enemy could come at stands in it, each division with as much of it as it has men for, where no fortress troops do. It does not leave the works for a counter-attack farther than the next square, and goes back after one. Between two divisions in works nobody slips through: one of them has to be beaten.
 - **A front does not run by itself through a wilderness.** Land that nobody defends goes to the side moving in as fast as there are roads, snow and supply for those who follow the army.

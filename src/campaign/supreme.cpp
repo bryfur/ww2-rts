@@ -39,6 +39,7 @@ constexpr double kNeed = 1.3;                                   // of his army a
 constexpr double kStrikes = 1.5, kSmall = 2.5;                  // offensive.cpp and resolve.cpp, for the same
 constexpr int kLoads = 4;                                       // divisions a day
 constexpr int kPlans = 240;                                     // days ahead of an attack that has its day: assemble.cpp
+constexpr int kSpare = 7;                                       // days before the autumn mud by which a campaign has to be over, for it comes in some years earlier. Ours
 constexpr int kStart = 28;                                      // days that any campaign takes beside the way: to break in, to encircle, to rest
 constexpr int kOrder = 6;                                       // of names in one sentence at the most
 
@@ -132,14 +133,16 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     for (int o = 1; o < kNations; ++o) ally[size_t(o)] = friends(n, uint8_t(o)), neutral[size_t(o)] = !ally[size_t(o)] && !war(uint8_t(o));
     auto beside = [&](int c, uint8_t a, uint8_t b) {            // a holds it, and b the square next to it
         if ((foes >> a & 1) && neutral[b] && (!gate[b] || side[a] > side[gate[b]])) gate[b] = chief[a];
+        if (nobodys(c)) return;
         if (!ally[b] && (a == n || (near[size_t(c)] && ally[a] && (foes >> b & 1)))) edge.push_back({c, b});
     };
+    auto whose = [&](size_t q) { return bound.empty() ? owner[q] : master(owner[q]); };       // a colony's border is that of its power
     for (int c : g.landCells) {
-        const uint8_t a = owner[size_t(c)];
+        const uint8_t a = whose(size_t(c));
         ++land[a], steep[a] += g.land[size_t(c)] == uint8_t(Land::Mountain);
         if (!a) continue;
-        if (c + 1 < int(g.size()) && g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) beside(c, a, b), beside(c + 1, b, a);
-        if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) beside(c, a, b), beside(c + g.w, b, a);
+        if (c + 1 < int(g.size()) && g.x(c) + 1 < g.w) if (const uint8_t b = whose(size_t(c) + 1); b != a && b && g.land[size_t(c) + 1]) beside(c, a, b), beside(c + 1, b, a);
+        if (c + g.w < int(g.size())) if (const uint8_t b = whose(size_t(c + g.w)); b != a && b && g.land[size_t(c + g.w)]) beside(c, a, b), beside(c + g.w, b, a);
     }
     auto likes = [&](uint8_t o) { return int(kThrough * 1000 * double(land[o] - steep[o]) / double(std::max<int64_t>(1, land[o]))); };
     std::vector<int> asGate(kNations), asWatch(kNations);       // what the one may bring through it, less what it takes to beat it, and what it may bring itself: strength times likelihood
@@ -569,13 +572,14 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
         // By land, over its own border or a friend's; and how far it is to the places where half of his townspeople live. There a campaign ends, if it ends.
         const std::vector<int32_t>& edge = edges[size_t(o)];
         if (!edge.empty()) {
-            std::vector<std::pair<int, int>> towns;             // squares, people
+            struct Town { int far, people, cell; };
+            std::vector<Town> towns;
             int64_t people = 0, sum = 0;
-            for (auto& t : g.cities) if (owner[size_t(t.cell)] == o && t.people > 0) { int m = 1 << 20; for (size_t k = 0; k < edge.size(); k += 1 + edge.size() / 16) m = std::min(m, g.apart(edge[k], t.cell)); towns.push_back({m, t.people}), people += t.people; }
-            std::sort(towns.begin(), towns.end());
-            int far = 0;
-            for (auto& [m, k] : towns) { far = m, sum += k; if (sum * 2 >= people) break; }
-            const int mud = marchDays(edge[edge.size() / 2]).mud;           // when the autumn mud usually begins there
+            for (auto& t : g.cities) if (owner[size_t(t.cell)] == o && t.people > 0) { int m = 1 << 20; for (size_t k = 0; k < edge.size(); k += 1 + edge.size() / 16) m = std::min(m, g.apart(edge[k], t.cell)); towns.push_back({m, t.people, t.cell}), people += t.people; }
+            std::sort(towns.begin(), towns.end(), [](const Town& x, const Town& y) { return x.far != y.far ? x.far < y.far : x.people != y.people ? x.people < y.people : x.cell < y.cell; });
+            int far = 0, to = -1;
+            for (auto& t : towns) { far = t.far, to = t.cell, sum += t.people; if (sum * 2 >= people) break; }
+            const int mud = marchDays(edge[edge.size() / 2], to).mud - kSpare;           // by then the autumn mud usually begins, there or on the way: whoever has reckoned well is through a week before
             c.days = int16_t(kStart + far / 2), c.left = int16_t(now < mud ? mud - now : 365 + mud - now);
         }
         out.push_back(c);

@@ -27,8 +27,7 @@ expect new war
 wait 3
 meet @read:away
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 look 18.6:50.9 1300000
 wait 1
 shot wars2

@@ -1,6 +1,7 @@
 // The whole state to bytes and back. One list of fields serves for writing and reading, so they cannot drift apart.
 #include "campaign.hpp"
 #include <algorithm>
+#include <cstdio>
 #include <cstring>
 #include <type_traits>
 
@@ -494,6 +495,50 @@ template <class A> void Campaign::visit(A& a) {
         if (sea) for (auto& s : sea.ships) a.ok = a.ok && size_t(s.type) < sea.book->classes.size() && (drafts || !classes_);
         if (!drafts) for (Country* k : [&] { std::vector<Country*> v{&home}; for (auto& l : lands) v.push_back(&l); return v; }()) if (*k) for (auto& w : k->economy.works()) a.ok = a.ok && (w.kind != nation::Work::Pieces || size_t(w.what) < k->files->data->designs.size());
     }
+    // Commanders, people.cpp: part 26, only where that is set. By the ids of data/oob/commanders.tsv, so that new rows there shut no older war.
+    bool led = persons;
+    if constexpr (A::reading) led = a.ok && a.p != a.end && *a.p == 26, persons = false, officers.clear(), chairs.clear();
+    if (led) {
+        uint8_t mark = 26, version = 1;
+        all(mark, version);
+        if (version != 1 || !roll) a.ok = false;
+        if (a.ok) {
+            std::vector<int32_t> who;
+            if constexpr (A::reading) officers.assign(roll->men.size(), {}), chairs.assign(hqs.size(), {});
+            else for (size_t i = 0; i < officers.size(); ++i) who.push_back(int32_t(i));
+            Officer nobody;                                     // of a man who has no row any more
+            a.list(who, [&](int32_t& i) {
+                std::string id = A::reading ? "" : roll->men[size_t(i)].id;
+                a.text(id);
+                if constexpr (A::reading) { const auto it = roll->byId.find(id); i = it == roll->byId.end() ? -1 : it->second; }
+                Officer& o = i < 0 ? nobody : officers[size_t(i)];
+                all(o.state, o.hq, o.other, o.unit, o.grade, o.nation, o.since, o.raised);
+                for (Deeds* d : {&o.all, &o.here}) all(d->lost, d->gone, d->taken, d->given, d->won, d->beaten);
+                a.list(o.past, [&](Officer::Past& k) { a.text(k.what), all(k.from, k.until, k.how); });
+                a.list(o.towns, [&](Officer::Town& k) { all(k.cell, k.hour); });
+            });
+            a.list(chairs, [&](Chair& k) {
+                std::string id = A::reading || k.seen < 0 ? "" : roll->men[size_t(k.seen)].id;
+                all(k.had, k.empty, k.seenAt), a.text(id);
+                if constexpr (A::reading) { const auto it = roll->byId.find(id); k.seen = it == roll->byId.end() ? -1 : it->second; }
+            });
+            if constexpr (A::reading) if (a.ok) {
+                a.ok = chairs.size() <= hqs.size();
+                for (auto& o : officers) a.ok = a.ok && o.state < Officer::kStates && o.nation < kNations && o.hq >= -1 && o.hq < int(hqs.size()) && o.other >= -1 && o.other < int(hqs.size()) && o.unit >= -1 && o.unit < int(units.size());
+                persons = true;
+                if (a.ok) seat();
+            }
+        }
+    }
+    // Field depots in the desert, depots.cpp: only if there are any. It begins with a 27.
+    bool stocked_ = !dumps.empty() || !warned.empty();
+    if constexpr (A::reading) stocked_ = a.ok && a.p != a.end && *a.p == 27, dumps.clear(), warned.clear();
+    if (stocked_) {
+        uint8_t mark = 27;
+        a.number(mark);
+        a.list(dumps, [&](Dump& d) { all(d.cell, d.nation, d.tons, d.since); if (d.cell < 0 || size_t(d.cell) >= ground->size() || d.nation >= kNations || d.tons < 0) a.ok = false, d = {}; });
+        a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (size_t(w.first < 0 ? -1 - w.first : w.first) >= units.size()) a.ok = false, w = {}; });
+    }
     // The weather, sky.cpp: how much of it is history's, whom the cold has taken and what the staffs have said about the ground. It begins with a 29. A war without it has the sky of its seed from this day on.
     bool skied = season != nullptr;
     if constexpr (A::reading) skied = a.ok && a.p != a.end && *a.p == 29, skyReal = season ? season->get("real", 14) : 14, frozen.clear();
@@ -638,7 +683,11 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     Campaign c = *this;                                         // a file that does not fit leaves this one as it was
     Reader r{b.data() + 8, b.data() + b.size() - 8};
     c.visit(r);
-    if (!r.ok || r.p != r.end || !c.sound()) return false;
+    if (!r.ok || r.p != r.end || !c.sound()) {                  // for whoever has to find out why
+        fprintf(stderr, "this war does not fit: %s; %zu units, %zu stores for %zu towns, %zu zones for %d x %d squares\n", !r.ok ? "a part cannot be read" : r.p != r.end ? "something is left over" : "something in it is not on this map or in these armies", c.units.size(),
+                c.stock.size(), ground->cities.size(), c.zones_.size(), ground->w, ground->h);
+        return false;
+    }
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
     for (auto& f : c.dread_) f.clear();
     for (auto& s : c.seen_) s.clear();

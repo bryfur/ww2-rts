@@ -9,8 +9,7 @@ wait 3
 meet @read:away
 shot opening
 click @read:away
-meet @tonight:away
-key Escape
+wait 0.5
 no @tonight:away
 key F8
 meet @tonight:away

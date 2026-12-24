@@ -31,7 +31,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
-    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, names = true, still = false, windowed = false, battle = true;
     double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
@@ -139,7 +139,7 @@ void App::render(float dt, bool text) {
     double ex, ey, ez;
     cam_.ground = terrain_.groundAt(cam_.x, cam_.y) * cam_.exaggeration();
     cam_.eye(ex, ey, ez);
-    double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
+    double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + Camera::kHigh + (Camera::kHigh < 6 ? 0 : cam_.dist * 0.05);      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
@@ -172,7 +172,7 @@ void App::render(float dt, bool text) {
     gpu_.draw(3);
     if (text) {
         labels_.follow(game_.war, game_.wars);
-        labels_.draw(text_, terrain_, cam_, w, h, dt);
+        if (opt_.names) labels_.draw(text_, terrain_, cam_, w, h, dt);
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
@@ -641,8 +641,11 @@ int main(int argc, char** argv) {
         else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
+        else if (a == "--no-names") o.hud = o.names = false, o.bare = true;       // the land alone: photographs
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
+        else if (a == "--stand") Camera::kHigh = std::max(0.5, std::atof(value())), Camera::kLeast = -0.15;       // for photographs: the eye so many metres above the ground at least, and it may look up a little
+        else if (a == "--lens") Camera::kFov = 2 * std::atan(12 / std::max(10.0, std::atof(value())));      // of a camera with a frame of 24 x 36 mm; the game's own is one of 33
         else if (a == "--rain") o.rain = std::atof(value());
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--companies") o.companies = true;
@@ -686,9 +689,9 @@ int main(int argc, char** argv) {
                 "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
                 "[--no-hud] "
-                "[--bare] "
+                "[--bare | --no-names] "
                 "[--owners DATE] "
-                "[--hour N | --fair] [--rain MM] "
+                "[--hour N | --fair] [--rain MM] [--stand METRES] [--lens MM] "
                 "[--still "
                 "[--after FRAMES]] "
                 "[--validate] "

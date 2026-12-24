@@ -1,0 +1,36 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys not found here are in data/nation/sources.tsv (ours, OOB). Articles of the encyclopaedia were read as text in December 2026; facts only, no wording.
+# confidence: of the source as a whole. memory: from general histories the writer knows, not looked up.
+# Not opened, though they would be the better source: Senshi Sosho, the war history of Japan's defence institute; J. B. Cohen, Japan's Economy in War and Reconstruction (1949); M. Barnhart, Japan Prepares for Total War; E. Drea, Japan's Imperial Army; R. Mitter, China's War with Japan; Hata Ikuhiko and Yoshimi Yoshiaki on the crimes; J. Marshall, To Have and Have Not.
+# ==== The state
+JP_CABINETS	The ten cabinets from Okada to Tojo with every minister and his days	jawiki: 岡田内閣, 廣田内閣, 林内閣, 第1次近衛内閣, 平沼内閣, 阿部内閣, 米内内閣, 第2次近衛内閣, 第3次近衛内閣, 東條内閣	CC BY-SA, facts only	high
+JP_WARMIN	Ministers of War 1934 to 1945 with their days	enwiki: Ministry of the Army (Japan)	CC BY-SA, facts only	high
+JP_NAVYMIN	Ministers of the Navy 1932 to 1945 with their days	enwiki: Ministry of the Navy (Japan)	CC BY-SA, facts only	high
+JP_FLEET	Commanders of the Combined Fleet with their days	jawiki: 連合艦隊司令長官	CC BY-SA, facts only	high
+JP_CHIEFS	Chiefs of the Naval General Staff; the army's from memory	jawiki: 軍令部総長; enwiki: Imperial Japanese Army General Staff Office	CC BY-SA, facts only	high
+JP_HIROTA	Hirota Koki: his cabinet, the rule that the ministers of the services must be serving officers, the fundamentals of national policy	enwiki: Kōki Hirota	CC BY-SA, facts only	high
+JP_FEB26	The rising of 26 to 29 February 1936, the trial of Aizawa before it, the courts after it	enwiki: February 26 incident	CC BY-SA, facts only	high
+JP_TAKAHASHI	Takahashi Korekiyo: the end of the gold standard, borrowing from the bank, the cut of 1935	enwiki: Korekiyo Takahashi	CC BY-SA, facts only	high
+JP_LONDON	The second conference of London on fleets, December 1935 to March 1936	enwiki: Second London Naval Treaty	CC BY-SA, facts only	high
+JP_PEACELAW	The law for the preservation of the peace, 1925 and 1928	enwiki: Peace Preservation Law	CC BY-SA, facts only	high
+JP_TOKKO	The Special Higher Police	enwiki: Tokubetsu Kōtō Keisatsu	CC BY-SA, facts only	high
+JP_MOBLAW	The law of 1 April 1938 for the mobilisation of the nation	enwiki: State General Mobilization Law	CC BY-SA, facts only	high
+JP_ANTICOM	The pact of 25 November 1936 against the Comintern, its secret part, and what became of it in August 1939	enwiki: Anti-Comintern Pact	CC BY-SA, facts only	high
+# ==== The colonies, Manchuria, China
+JP_KOREA	Korea under Japan's rule	enwiki: Korea under Japanese rule	CC BY-SA, facts only	medium
+JP_MANCHUKUO	The state of Manchukuo	enwiki: Manchukuo	CC BY-SA, facts only	high
+JP_PINGTING	Pingtingshan, September 1932	jawiki: 平頂山事件; data/world/facts.tsv	CC BY-SA, facts only	medium
+JP_CHINAWAR	The war with China 1937 to 1945	enwiki: Second Sino-Japanese War	CC BY-SA, facts only	high
+JP_TRAUTMANN	The German ambassador between Tokyo and Nanking, November 1937 to January 1938	enwiki: Trautmann mediation	CC BY-SA, facts only	high
+JP_KHALKHIN	The battles of the Khalkhin Gol, May to September 1939, with both sides' counts	enwiki: Battles of Khalkhin Gol	CC BY-SA, facts only	high
+JP_TIENTSIN	The blockade of the concessions at Tientsin, 1939; how the services stood to the cabinet	enwiki: Tientsin incident	CC BY-SA, facts only	high
+JP_NANJING	The massacre of Nanking, and how the counts differ	enwiki: Nanjing Massacre	CC BY-SA, facts only	high
+JP_CHONGQING	The bombing of Chungking	enwiki: Bombing of Chongqing	CC BY-SA, facts only	high
+JP_WARCRIMES	Crimes of Japan's forces: gas, prisoners, labour	enwiki: Japanese war crimes	CC BY-SA, facts only	medium
+JP_731	Unit 731 at Pingfang	enwiki: Unit 731	CC BY-SA, facts only	high
+JP_COMFORT	The women who were held for the troops	enwiki: Comfort women	CC BY-SA, facts only	medium
+JP_LABOUR	Koreans taken to the mines and works of Japan from July 1939	enwiki: Korea under Japanese rule; data/world/facts.tsv	CC BY-SA, facts only	medium
+# ==== America, oil, the fleet
+JP_TREATY	America gives notice of the treaty of trade of 1911, 26 July 1939	enwiki: Events leading to the attack on Pearl Harbor	CC BY-SA, facts only	high
+JP_OILSHARE	Share of America in Japan's oil: over 80 per cent through the 1930s; 71.8 per cent of all takings in 1940 by the State Department's count, 93 by others who count crude alone	historytoday.com, Pearl Harbor: the first energy war; history.state.gov, frus1941v04; seen as extracts of a search	facts only	medium
+JP_YAMATO	Yamato and Musashi, laid down November 1937 and March 1938	enwiki: Yamato-class battleship	CC BY-SA, facts only	high

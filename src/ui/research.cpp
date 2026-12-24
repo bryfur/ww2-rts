@@ -66,9 +66,9 @@ std::vector<std::string> does(const Research& r, int c, int p) {
     const Facts& f = r.facts(c, p);
     std::vector<std::string> out;
     auto name = [&](int q) { return "the " + r.title(c, q); };
-    if (f.pierce[0]) {
+    if (const int was = old(r, c, p, Research::Pierces, -1); f.pierce[0] && (was < 0 || r.facts(c, was).pierce[1] < f.pierce[1] || P.tells.empty())) {      // the same gun again is not what it is about
         const Theirs t = theirs(r, c, Research::Front, Tanks);
-        const int was = old(r, c, p, Research::Pierces, -1), top = best(r, c, Research::Pierces, -1, p);
+        const int top = best(r, c, Research::Pierces, -1, p);
         if (t.value > 0) {
             const int m = Research::metres(f.pierce, t.value), w = was >= 0 ? Research::metres(r.facts(c, was).pierce, t.value) : 0, b = top >= 0 && top != was ? Research::metres(r.facts(c, top).pierce, t.value) : 0;
             out.push_back((m ? "Goes through the front of the " + whose(r, t) + " " + at(m) : "Does not go through the front of the " + whose(r, t) + ", not even at 100 m") + ". " + (was >= 0 && m ? upper(name(was)) + ": " + at(w) + "." : "") +
@@ -593,12 +593,14 @@ void Ui::labDoctrine(Paint& p, app::Game& g, Rect b) {
         const Rect k{x, y, e, y + each - 8 * s};
         const bool on = now.way == i;
         p.t.box(k.x0, k.y0, k.x1, k.y1, alpha(kInk, on ? 0.09f : 0.03f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, on ? 2 * l : l, on ? alpha(kBlue, 0.9f) : alpha(kInk, 0.3f));
-        p.sign(k.x0 + 14 * s, k.y0 + 24 * s, w.name, 18, on ? kBlue : kInk);
+        const float dh = std::min(k.y1 - k.y0 - 16 * s, 120 * s), dw = dh * 1.5f, tx = k.x0 + dw + 24 * s, room = k.x1 - 190 * s - tx;       // the drawing, then the words, then what to do
+        board(p, {k.x0 + 8 * s, k.y0 + 8 * s, k.x0 + 8 * s + dw, k.y0 + 8 * s + dh}, w.id, kBlue, kRed);
+        p.sign(tx, k.y0 + 24 * s, w.name, 18, on ? kBlue : kInk);
         float ty = k.y0 + 42 * s;
-        for (auto& t : p.lines(w.line, 13, e - x - 190 * s)) p.sign(k.x0 + 14 * s, ty, t, 13), ty += 16 * s;
-        ty += 3 * s;
-        for (auto& t : p.lines(w.tells, 12.5f, e - x - 30 * s)) if (ty < k.y1 - 4 * s) p.sign(k.x0 + 14 * s, ty, t, 12.5f, kFaint), ty += 15 * s;
-        if (w.needs >= 0 && !r.has(c, w.needs) && ty < k.y1 - 4 * s) p.sign(k.x0 + 14 * s, ty, fits(p, "Half of it is out of reach without: " + lower(D.programmes[size_t(w.needs)].name) + ".", 12.5f, e - x - 30 * s), 12.5f, kRed);
+        for (auto& t : p.lines(w.line, 13, room)) p.sign(tx, ty, t, 13), ty += 16 * s;
+        ty = std::max(ty + 3 * s, k.y0 + 68 * s);
+        for (auto& t : p.lines(w.tells, 12.5f, k.x1 - tx - 14 * s)) if (ty < k.y1 - 4 * s) p.sign(tx, ty, t, 12.5f, kFaint), ty += 15 * s;
+        if (w.needs >= 0 && !r.has(c, w.needs) && ty < k.y1 - 4 * s) p.sign(tx, ty, fits(p, "Half of it is out of reach without: " + lower(D.programmes[size_t(w.needs)].name) + ".", 12.5f, k.x1 - tx - 14 * s), 12.5f, kRed);
         const Rect go{e - 160 * s, k.y0 + 10 * s, e - 12 * s, k.y0 + 36 * s};
         if (on) {
             const int part = r.learnt(c, arm);

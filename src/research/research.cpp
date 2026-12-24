@@ -304,7 +304,7 @@ std::vector<Proposal> Research::proposals() const {
     // The one that does it soonest.
     auto pick = [&](Key k, int least, std::initializer_list<int> fields) {
         int best = -1, soon = 1 << 30;
-        for (int p = 0; p < int(data->programmes.size()); ++p) if (open(p) && !taken(p) && std::find(fields.begin(), fields.end(), int(data->programmes[size_t(p)].field)) != fields.end() && does(facts(c, p), k) >= least && (k != Speed || facts(c, p).bombs == 0) && data->programmes[size_t(p)].id != "attack")
+        for (int p = 0; p < int(data->programmes.size()); ++p) if (open(p) && !taken(p) && std::find(fields.begin(), fields.end(), int(data->programmes[size_t(p)].field)) != fields.end() && does(facts(c, p), k) >= least && (k != Speed || std::any_of(data->programmes[size_t(p)].gives.begin(), data->programmes[size_t(p)].gives.end(), [](auto& g) { return g.what == Fighter; })))
             if (const Span s = span(c, p, run(c, p) ? 1 : 0); s.last < soon) soon = s.last, best = p;
         return best;
     };

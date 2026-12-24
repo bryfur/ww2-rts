@@ -237,4 +237,34 @@ float Ui::sketch(Paint& p, Rect r, const std::string& what, uint32_t ink, bool s
     }
     return q.k;
 }
+
+// A way to fight, as an officer draws it on a blackboard: the enemy above, we below.
+void Ui::board(Paint& p, Rect r, const std::string& way, uint32_t ours, uint32_t theirs) {
+    const float s = p.s, w = r.x1 - r.x0, h = r.y1 - r.y0, l = std::max(1.0f, s);
+    p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.04f)), p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(kInk, 0.22f));
+    auto X = [&](float x) { return r.x0 + w * x; };
+    auto Y = [&](float y) { return r.y0 + h * y; };
+    auto unit = [&](float x, float y, sim::Branch b, bool his = false, float size = 13) { p.unit(X(x), Y(y), size * s, b, his ? theirs : ours, kPaper); };
+    auto line = [&](float x0, float y0, float x1, float y1, uint32_t c, float t = 1.4f) { p.t.line(X(x0), Y(y0), X(x1), Y(y1), t * s, c); };
+    auto arrow = [&](float x0, float y0, float x1, float y1, uint32_t c) {
+        line(x0, y0, x1, y1, c, 1.8f);
+        const float dx = X(x1) - X(x0), dy = Y(y1) - Y(y0), n = std::max(1.0f, std::hypot(dx, dy)), a = 6 * s;
+        for (float k : {-1.0f, 1.0f}) p.t.line(X(x1), Y(y1), X(x1) - (dx / n * a - k * dy / n * a * 0.6f), Y(y1) - (dy / n * a + k * dx / n * a * 0.6f), 1.8f * s, c);
+    };
+    auto dashes = [&](float y, float x0, float x1, uint32_t c) { for (float x = x0; x < x1; x += 0.05f) line(x, y, std::min(x + 0.03f, x1), y, c); };
+    using B = sim::Branch;
+    if (way == "infantry") { dashes(0.22f, 0.08f, 0.92f, theirs); for (float x : {0.2f, 0.5f, 0.8f}) unit(x - 0.07f, 0.74f, B::Rifle), unit(x + 0.07f, 0.74f, B::Tank), arrow(x, 0.58f, x, 0.32f, ours); }
+    else if (way == "together") { dashes(0.22f, 0.08f, 0.40f, theirs), dashes(0.22f, 0.60f, 0.92f, theirs); for (float x : {0.40f, 0.50f, 0.60f}) unit(x, 0.68f, B::Tank); unit(0.45f, 0.90f, B::MotorRifle, false, 11), unit(0.55f, 0.90f, B::Artillery, false, 11), unit(0.14f, 0.74f, B::Rifle), unit(0.86f, 0.74f, B::Rifle), arrow(0.5f, 0.52f, 0.5f, 0.08f, ours); }
+    else if (way == "cavalry") { dashes(0.42f, 0.25f, 0.75f, theirs), unit(0.5f, 0.22f, B::Rifle, true), unit(0.12f, 0.84f, B::Tank), unit(0.88f, 0.84f, B::Tank), line(0.12f, 0.66f, 0.12f, 0.24f, ours, 1.8f), arrow(0.12f, 0.24f, 0.36f, 0.14f, ours), line(0.88f, 0.66f, 0.88f, 0.24f, ours, 1.8f), arrow(0.88f, 0.24f, 0.64f, 0.14f, ours); }
+    else if (way == "plan") { for (int i = 0; i < 3; ++i) dashes(0.16f + 0.15f * float(i), 0.10f, 0.90f, alpha(theirs, 1.0f - 0.25f * float(i))); for (float x : {0.2f, 0.4f, 0.6f, 0.8f}) unit(x, 0.86f, B::Artillery), arrow(x, 0.70f, x, 0.52f, ours); }
+    else if (way == "observers") { unit(0.52f, 0.20f, B::Rifle, true), p.t.disc(X(0.46f), Y(0.52f), 3 * s, ours, 0); for (float x : {0.15f, 0.40f, 0.65f, 0.88f}) unit(x, 0.88f, B::Artillery), arrow(x, 0.72f, 0.52f + (x - 0.52f) * 0.12f, 0.33f, ours); }
+    else if (way == "line") { for (float x : {0.14f, 0.38f, 0.62f, 0.86f}) unit(x, 0.46f, B::Rifle); line(0.05f, 0.30f, 0.95f, 0.30f, ours, 2.6f); for (float x : {0.26f, 0.74f}) arrow(x, 0.04f, x, 0.22f, theirs); }
+    else if (way == "depth") { dashes(0.26f, 0.08f, 0.92f, alpha(ours, 0.6f)); for (float x : {0.25f, 0.75f}) unit(x, 0.52f, B::Rifle, false, 11); for (float x : {0.12f, 0.5f}) unit(x, 0.86f, B::Rifle); unit(0.88f, 0.86f, B::Tank), arrow(0.5f, 0.02f, 0.5f, 0.50f, theirs), arrow(0.82f, 0.72f, 0.58f, 0.46f, ours); }
+    else if (way == "detail" || way == "task") { unit(0.5f, 0.88f, B::Rifle); for (float x : {0.18f, 0.5f, 0.82f}) if (way == "detail") line(0.5f, 0.72f, x, 0.52f, ours), arrow(x, 0.52f, x, 0.14f, ours); else p.t.disc(X(0.5f), Y(0.16f), 7 * s, 0, ours), arrow(x, 0.66f, 0.5f + (x - 0.5f) * 0.35f, 0.26f, ours); if (way == "detail") dashes(0.52f, 0.08f, 0.92f, alpha(ours, 0.5f)), dashes(0.32f, 0.08f, 0.92f, alpha(ours, 0.5f)); }
+    else if (way == "beside" || way == "ahead") { auto plane = [&](float x, float y, float k, uint32_t c) { line(x, y - 0.09f * k, x, y + 0.09f * k, c, 2), line(x - 0.05f * k, y - 0.01f, x + 0.05f * k, y - 0.01f, c, 2), line(x - 0.02f * k, y + 0.08f * k, x + 0.02f * k, y + 0.08f * k, c, 1.4f); }; for (float x : {0.38f, 0.5f, 0.62f}) plane(x, 0.74f, 1.7f, ours); if (way == "beside") for (float x : {0.24f, 0.76f, 0.30f, 0.70f}) plane(x, x < 0.28f || x > 0.72f ? 0.66f : 0.92f, 0.9f, ours); else for (float x : {0.30f, 0.43f, 0.57f, 0.70f}) plane(x, 0.24f, 0.9f, ours); plane(0.86f, 0.18f, 0.9f, theirs); }
+    else if (way == "army") { dashes(0.36f, 0.08f, 0.92f, theirs), unit(0.5f, 0.22f, B::AntiTank, true), unit(0.35f, 0.86f, B::Tank), unit(0.65f, 0.86f, B::Rifle), arrow(0.12f, 0.80f, 0.44f, 0.28f, ours), arrow(0.88f, 0.80f, 0.56f, 0.28f, ours), arrow(0.35f, 0.70f, 0.35f, 0.48f, alpha(ours, 0.5f)); }
+    else if (way == "far") { dashes(0.72f, 0.08f, 0.92f, theirs); line(0.10f, 0.22f, 0.90f, 0.22f, theirs); for (int i = 0; i < 12; ++i) line(0.12f + 0.07f * float(i), 0.17f, 0.12f + 0.07f * float(i), 0.27f, theirs, 1); arrow(0.30f, 0.96f, 0.46f, 0.32f, ours), arrow(0.70f, 0.96f, 0.54f, 0.32f, ours); }
+    else if (way == "convoys") { for (int y = 0; y < 2; ++y) for (int x = 0; x < 5; ++x) p.t.box(X(0.26f + 0.10f * float(x)), Y(0.42f + 0.20f * float(y)), X(0.32f + 0.10f * float(x)), Y(0.49f + 0.20f * float(y)), ours); for (auto [x, y] : {std::pair{0.14f, 0.52f}, {0.86f, 0.52f}, {0.40f, 0.16f}, {0.62f, 0.90f}}) p.t.disc(X(x), Y(y), 3.4f * s, 0, ours); arrow(0.94f, 0.10f, 0.80f, 0.34f, theirs); }
+    else if (way == "hunting") { p.t.disc(X(0.62f), Y(0.34f), 3.4f * s, theirs, 0), p.t.disc(X(0.62f), Y(0.34f), 15 * s, 0, alpha(theirs, 0.5f)); for (auto [x, y] : {std::pair{0.22f, 0.86f}, {0.34f, 0.90f}, {0.46f, 0.88f}}) p.t.disc(X(x), Y(y), 3.4f * s, 0, ours), arrow(x + 0.02f, y - 0.10f, x + 0.16f, 0.52f, ours); }
+}
 }  // namespace ui

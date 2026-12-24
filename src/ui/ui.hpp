@@ -461,6 +461,7 @@ private:
     void labOverview(Paint&, app::Game&, Rect), labField(Paint&, app::Game&, Rect, int field), labDetail(Paint&, app::Game&, Rect, int programme), labDoctrine(Paint&, app::Game&, Rect), labAbroad(Paint&, app::Game&, Rect);
     void labBar(Paint&, Rect, const research::Research&, const research::Run&), labPace(Paint&, app::Game&, Rect, const research::Run&);
     float sketch(Paint&, Rect, const std::string& what, uint32_t ink, bool sheet);          // sheet: on squared paper, with its length
+    void board(Paint&, Rect, const std::string& way, uint32_t ours, uint32_t theirs);          // a way to fight, as on a blackboard
     void labTell(app::Game&), labSlip(Paint&, app::Game&);
     std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
     uint32_t labTold_ = 0;

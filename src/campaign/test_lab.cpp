@@ -37,6 +37,8 @@ int main(int, char** argv) {
         check(c.lab.busy(c.lab.led) == int(p.size()), who + "they are at work");
         while (c.hour < c.start + t.days * 24 + 14) c.step();
         check(c.lab.learnt(c.lab.led, research::Defence) > 0, who + "the army learns");
+        check(c.crafts(c.player, research::Stand) != 1000 && c.crafts(c.player, research::Spare) != 1000, who + "and the rules of battle feel it: its defence is " + std::to_string(c.crafts(c.player, research::Stand)) + ", what it loses there " + std::to_string(c.crafts(c.player, research::Spare)) + " of a thousand of history's");
+        for (int n = 1; n < kNations; ++n) if (n != c.player && c.science[size_t(n)]) for (int m = research::Together; m < research::kMeasures; ++m) if (c.crafts(uint8_t(n), research::Measure(m)) != 1000 && c.lab.data->countries[size_t(c.science[size_t(n)] - 1)].war > c.hour / 24) check(false, who + "and nobody else fights otherwise than in history: " + c.nations[size_t(n)].name + ", " + research::kMeasureId[m]);
         Campaign read = first;
         const auto bytes = c.save();
         check(read.load(bytes) && read.save() == bytes, who + "the file holds it all");

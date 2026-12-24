@@ -291,6 +291,11 @@ void main() {
     }
     float broad = frame.globe.y > 0.0 ? smoothstep(500.0, 1500.0, foot) : 0.0, lod = 0.0;
     vec4 wide = vec4(0);
+    if (b.y > 0.0 && frame.sheet.x < 30.0 && vFar.y < 0.7028) {     // the desert south of 36.5 N: no beach below sixty metres, sand and gravel all over, bare rock where it is steep
+        float dry = smoothstep(0.35, 0.85, NEAR(farGround, vFar, log2(max(foot, 60.0) * 2.5e-8), frame.globe.z).b) * smoothstep(0.7028, 0.6920, vFar.y);
+        vec3 sand = srgb(mix(vec3(0.655, 0.570, 0.430), vec3(0.735, 0.645, 0.490), n0 * 0.6 + n1 * 0.4)) * (0.90 + 0.2 * mix(n2, n3, 0.4));
+        bare = mix(bare, mix(sand, rock * vec3(1.10, 1.0, 0.86), smoothstep(0.30, 0.75, steep + 0.25 * (n2 - 0.5))), dry);
+    }
     if (broad > 0.0) {                                              // from high up the kinds of land run into one another as on the globe, by how dry it is, and not along the lines of the chart's regions
         lod = log2(foot * 2.5e-8 / sqrt(max(cos((vFar.y - 0.5) * 3.14159265), 0.05)));
         wide = NEAR(farGround, vFar, lod, frame.globe.z);

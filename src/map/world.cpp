@@ -810,7 +810,25 @@ void World::stored(const Entry* e, int level, uint32_t tx, uint32_t ty, Tile& t)
         thread_local Leaf l;
         decode(e, l);
         std::memcpy(t.height, l.height, sizeof t.height);
-        for (size_t i = 0; i < l.pair.size() && i < size_t(kCoverN) * kCoverN; ++i) t.cover[2 * i] = l.pair[i], t.cover[2 * i + 1] = l.frac[i];
+        if (l.n == kCells) {
+            for (size_t i = 0; i < l.pair.size() && i < size_t(kCoverN) * kCoverN; ++i) t.cover[2 * i] = l.pair[i], t.cover[2 * i + 1] = l.frac[i];
+            return;
+        }
+        // The finest tiles of the south, drawn from a little further off: four of their cells to one, and at the border the nearest there are.
+        const int step = l.n / kCells, N = l.n + 2;
+        for (int y = 0; y < kCoverN; ++y) for (int x = 0; x < kCoverN; ++x) {
+            int w[16] = {};
+            for (int j = 0; j < step; ++j) for (int i = 0; i < step; ++i) {
+                const size_t k = size_t(std::clamp((y - 1) * step + j + 1, 0, N - 1)) * size_t(N) + size_t(std::clamp((x - 1) * step + i + 1, 0, N - 1));
+                w[l.pair[k] & 15] += 510 - l.frac[k], w[l.pair[k] >> 4] += l.frac[k];
+            }
+            const int a = int(std::max_element(w, w + 16) - w);
+            int b = a ? 0 : 1;
+            for (int c = 0; c < 16; ++c) if (c != a && w[c] > w[b]) b = c;
+            if (!w[b]) b = a;
+            uint8_t* o = &t.cover[(size_t(y) * kCoverN + size_t(x)) * 2];
+            o[0] = uint8_t(a | b << 4), o[1] = a == b ? 0 : uint8_t(std::min(255, w[b] * 510 / (w[a] + w[b])));
+        }
         return;
     }
     std::shared_ptr<const Leaf> near[3][3];

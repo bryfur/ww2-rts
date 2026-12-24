@@ -160,7 +160,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     // What was opened, on paper.
     const float ps = p.s, l = std::max(1.0f, ps), room = H - 32 * ps, left = x + 330 * s + 24 * s;
     const float sw = std::min((menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 520) * ps, W - left - 20 * ps);
-    const float sh = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (12 + int(sound::Bus::Count)) : 520) * ps);
+    const float sh = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (13 + int(sound::Bus::Count)) : 520) * ps);
     const float x0 = std::floor(std::max(left, W * 0.56f - sw / 2)), y0 = std::floor(H / 2 - sh / 2), in = x0 + 36 * ps, e = x0 + sw - 36 * ps;
     const Laid laid = lay(p, 14);
     p.sheet({x0, y0, x0 + sw, y0 + sh}, 14);

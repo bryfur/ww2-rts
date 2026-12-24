@@ -59,6 +59,16 @@ Support for the NOAA-CIRES-DOE Twentieth Century Reanalysis Project version 3 da
 
 **Noto Sans.** Copyright 2015 Google LLC. Noto is a trademark of Google LLC. SIL Open Font License 1.1, https://openfontlicense.org. The map's lettering, `font.bin`, is made from it.
 
+## Music
+
+The score is ours. It is played on recordings that their makers gave away under CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/:
+
+**VSCO 2 Community Edition**, Versilian Studios, https://github.com/sgossner/VSCO-2-CE. Strings, harp, clarinet, bassoon and horn.
+
+**Versilian Community Sample Library**, https://github.com/sgossner/VCSL. The piano.
+
+**Karoryfer x bigcat cello**, Karoryfer Lecolds and bigcat instruments, https://github.com/sfzinstruments/karoryfer-bigcat.cello. The solo cello, played by Kamila Borowiak.
+
 ## Program parts
 
 **volk.** Copyright (c) 2018-2026 Arseny Kapoulkine. MIT License, below.

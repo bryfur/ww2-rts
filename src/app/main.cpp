@@ -554,7 +554,10 @@ int App::run(const Options& o) {
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
-    game_.music = models.substr(0, models.rfind('/') + 1) + "music";
+    game_.music = models.substr(0, models.rfind('/') + 1) + "music";        // the score's files, or the repository's own; without either there is no music
+#ifndef __EMSCRIPTEN__
+    if (!std::ifstream(game_.music + "/title.ogg") && std::ifstream("assets/music/title.ogg")) game_.music = "assets/music";
+#endif
     game_.staff = o.staff, game_.companies = o.companies, game_.hashes = o.hashes;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);

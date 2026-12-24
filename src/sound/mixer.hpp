@@ -44,6 +44,7 @@ public:
 
     void score(Music* m) { music_ = m; }                        // before the first render(); it is heard on Bus::Music
 
+    void tally(double* power) { tally_ = power; }               // for measuring: kSounds sums, of what each kind of sound adds before the battle is ridden
     void ride(bool on) { riding_.store(on, std::memory_order_relaxed); }        // off: the battle at its true level, for measuring
 
     // ---- The rendering side: one thread ----
@@ -82,6 +83,7 @@ private:
 
     const Bank& bank_;
     Music* music_ = nullptr;
+    double* tally_ = nullptr;
     static constexpr size_t kRing = 4096;
     std::array<Command, kRing> ring_;
     std::atomic<size_t> head_{0}, tail_{0};

@@ -1,0 +1,21 @@
+# start: --bare
+# For the mix, with ENVS="WW2_HEAR=FILE.wav": the same attack from 200 m and from 2 km, twice in turn, so that it is the distance that is
+# heard and not the hour. No music (V).
+wait 1
+key v
+look 19:51 400000
+key 4
+key space
+until 10:24
+pace 1
+look attack 2000
+wait 12
+look attack 200
+wait 12
+look attack 2000
+wait 12
+look attack 200
+wait 12
+look attack 700
+wait 12
+shot mixnear

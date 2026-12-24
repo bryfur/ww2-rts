@@ -363,6 +363,9 @@ def perform(s, p, total, seed):
             entry = slow * (1.5 - level(n.at)) * (0.7 if k.get('solo') else 1)
             attack = max(0.09, min(entry, (t1 - t0) * 0.5)) if not joined else min(0.15, (t1 - t0) * 0.4)
             release = 0.14 if follows else 0.42 if not n.short else 0.2
+            # the same note again is a new bow, and not two of them at once: they would add up
+            if follows and set(n.keys) & set(nxt.keys): t1, release = t1 - 0.045, 0.10
+            if joined and set(n.keys) & set(prev.keys): attack = 0.10
             player.slur = joined
             for j, key in enumerate(n.keys):
                 before = None

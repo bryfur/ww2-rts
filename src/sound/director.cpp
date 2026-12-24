@@ -167,7 +167,7 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
     if (v.far != v.close) {
         float k = dim ? 1.0f : smooth(v.closeTo, v.farFrom, d), g = p.gain;
         Play f = p;
-        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f);
+        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f) * 1.5f;       // what is close is close
         if (f.gain > g * 0.05f) strike(f, mix);
     }
     if (p.gain > gain(v.db) * 0.05f) strike(p, mix);
@@ -443,6 +443,8 @@ void Director::rumble(const Moment& m) {
         // But it must stay fainter than from lower down, also when little is fired: then it is the near guns that are missed first.
         // From a kilometre up it grows by and by, as the single shots are lost: the whole must never get louder on the way out.
         db += 16 * std::pow(std::clamp((high - 3.0f) / 1.7f, 0.0f, 1.0f), 1.6f) - 30 * smooth(5.2f, 6.2f, high);
+        // Down among them the same shots are heard one by one: the sum of them steps back, or 200 metres would sound like two kilometres.
+        db -= 9 * (1 - smooth(2.4f, 3.4f, high));
         Play p;
         p.kind = kBarrage, p.variant = 0, p.x = r.x, p.y = r.y, p.z = ear_.z, p.near = 700, p.fall = 0.72f, p.rate = 0.94f + 0.03f * float(r.id % 5);
         // The far ones have been counted as if at kApart: the way beyond that must not make them fainter once more.

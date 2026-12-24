@@ -1,0 +1,6 @@
+#!/bin/bash
+# Finished pieces into git's own folder: keep [NAME...], then commit assets/music. Only what has changed. Each version takes its full size on GitHub for good: a
+# piece that is finished, not every try.
+cd "$(dirname "$(readlink -f "$0")")/../../.."; mkdir -p assets/music
+[ $# -gt 0 ] || set -- $(ls out/assets/music/*.ogg | xargs -n1 basename -s .ogg)
+for n in "$@"; do cmp -s out/assets/music/$n.ogg assets/music/$n.ogg || { cp out/assets/music/$n.ogg assets/music/ && echo "$n: $(stat -c %s assets/music/$n.ogg) bytes"; }; done

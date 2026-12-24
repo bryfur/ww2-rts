@@ -13,18 +13,6 @@
 #include "asia_close_frag.h"
 #include "asia_mid_frag.h"
 #include "asia_far_frag.h"
-#include "asia_mid_country_frag.h"
-#include "asia_mid_town_frag.h"
-#include "asia_country_frag.h"
-#include "asia_town_frag.h"
-#include "asia_close_country_frag.h"
-#include "asia_close_town_frag.h"
-#include "terrain_mid_country_frag.h"
-#include "terrain_mid_town_frag.h"
-#include "terrain_country_frag.h"
-#include "terrain_town_frag.h"
-#include "terrain_close_country_frag.h"
-#include "terrain_close_town_frag.h"
 #include "things_vert.h"
 #include "things_frag.h"
 #include "full_vert.h"
@@ -137,20 +125,17 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
 // The ground's shader for one chart, cut to what can show at a distance: terrain_land.glsl.
 void Terrain::grounds(int chart) {
     Ground& c = grounds_[chart ? 1 : 0];
-    if (c.near[0]) return;
-    // [chart][what lies in the tile: anything, a town without fields, land without a town]
-    const Shader close[2][3] = {{terrain_close_frag, terrain_close_town_frag, terrain_close_country_frag}, {asia_close_frag, asia_close_town_frag, asia_close_country_frag}};
-    const Shader full[2][3] = {{terrain_frag, terrain_town_frag, terrain_country_frag}, {asia_frag, asia_town_frag, asia_country_frag}};
-    const Shader mid[2][3] = {{terrain_mid_frag, terrain_mid_town_frag, terrain_mid_country_frag}, {asia_mid_frag, asia_mid_town_frag, asia_mid_country_frag}};
-    const Shader far[2] = {terrain_far_frag, asia_far_frag};
-    const int k = chart ? 1 : 0;
-    PipelineInfo p{.vert = terrain_vert, .buffers = 2, .textures = {land(), globe.near()}, .colour = colour_, .depth = depth_, .samples = samples_};
-    for (int w = 0; w < 3; ++w) p.frag = close[k][w], c.near[w] = gpu_->pipeline(p), p.frag = full[k][w], c.ground[w][0] = gpu_->pipeline(p), p.frag = mid[k][w], c.ground[w][1] = gpu_->pipeline(p);
-    p.frag = far[k], c.ground[0][2] = c.ground[1][2] = c.ground[2][2] = gpu_->pipeline(p);
-    p.blend = true, c.over[2] = gpu_->pipeline(p);                  // where the chart ends, and from high up: the globe is under it
-    p.frag = full[k][0], c.over[0] = c.over[1] = gpu_->pipeline(p), p.blend = false;
-    p.vert = terrain_dug_vert, p.buffers = 3, c.dug = gpu_->pipeline(p);
-    p.frag = close[k][0], c.nearDug = gpu_->pipeline(p);
+    if (c.near) return;
+    const bool rice = chart != 0;
+    PipelineInfo p{.vert = terrain_vert, .frag = rice ? Shader(asia_close_frag) : Shader(terrain_close_frag), .buffers = 2, .textures = {land(), globe.near()}, .colour = colour_, .depth = depth_, .samples = samples_};
+    c.near = gpu_->pipeline(p);
+    p.vert = terrain_dug_vert, p.buffers = 3, c.nearDug = gpu_->pipeline(p);
+    p.frag = rice ? Shader(asia_frag) : Shader(terrain_frag), c.dug = gpu_->pipeline(p);
+    p.vert = terrain_vert, p.buffers = 2, c.ground[0] = gpu_->pipeline(p);
+    p.blend = true, c.over[0] = c.over[1] = gpu_->pipeline(p);      // where the chart ends, and from high up: the globe is under it
+    p.frag = rice ? Shader(asia_far_frag) : Shader(terrain_far_frag), c.over[2] = gpu_->pipeline(p);
+    p.blend = false, c.ground[2] = gpu_->pipeline(p);
+    p.frag = rice ? Shader(asia_mid_frag) : Shader(terrain_mid_frag), c.ground[1] = gpu_->pipeline(p);
 }
 void Terrain::sheet(World& world) {
     const int chart = world.chart;
@@ -221,8 +206,7 @@ void Terrain::shutdown() {
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &skies_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
     for (auto& s : sheets_) if (s.set) gpu_->destroy(s.set), gpu_->destroy(s.owners), gpu_->destroy(s.lands), gpu_->destroy(s.countries), s = {};
     for (auto* b : {&things_, &meshes_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
-    for (auto& g : grounds_) { for (int w = 0; w < 3; ++w) gpu_->destroy(g.near[w]), gpu_->destroy(g.ground[w][0]), gpu_->destroy(g.ground[w][1]);
-        gpu_->destroy(g.ground[0][2]), gpu_->destroy(g.nearDug), gpu_->destroy(g.dug), gpu_->destroy(g.over[0]), gpu_->destroy(g.over[2]), g = {}; }
+    for (auto& g : grounds_) { gpu_->destroy(g.near), gpu_->destroy(g.nearDug), gpu_->destroy(g.dug), gpu_->destroy(g.over[0]), gpu_->destroy(g.over[2]); for (auto& q : g.ground) gpu_->destroy(q); g = {}; }
     for (auto* q : {&thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dugShadow_}) gpu_->destroy(*q);
     gpu_->destroy(sunless_);
     gpu_ = nullptr;
@@ -333,8 +317,6 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     if (level > 7) if (const auto* c = world_->cityLook(world_->left + (x + 0.5) * size, kY0 + (y + 0.5) * size, size / 2); c && c->slate) d.roofs[0] = c->tile | c->share << 24, d.roofs[1] = c->slate, d.roofs[2] = c->wall, d.roofs[3] = 1;
     const float least = dist * frame.pixel;                         // the narrowest pixel in it, metres
     d.roofs[3] |= uint32_t(least > 20.1f ? 2 : least > 2.82f ? 1 : 0) << 1;
-    const int holds = t.holds | (parent < 0 ? 0 : slots_[size_t(parent)].holds);
-    d.roofs[3] |= uint32_t(!(holds & 1) ? 1 : !(holds & 2) ? 2 : 0) << 3;
     drawn_.push_back(d);
 }
 
@@ -372,9 +354,6 @@ void Terrain::fill(int s, Gone& g) {
     Slot& t = slots_[size_t(s)];
     size_t built = 0;
     if (int(g.key >> 48 & 255) == kThings - 1) for (size_t i = 0; i < std::size(g.tile->cover); i += 2) built += plain(g.tile->cover[i] & 15) == Built;
-    // What it holds: 1 something that grows on fields and meadows, 2 something of a town.
-    t.holds = 0;
-    for (size_t i = 0; i < std::size(g.tile->cover); i += 2) for (const int k : {g.tile->cover[i] & 15, g.tile->cover[i + 1] ? g.tile->cover[i] >> 4 : g.tile->cover[i] & 15}) t.holds |= k == Shrub || k == Grass || k == Crop || k == Moss || k == Turf ? 1 : plain(k) == Built ? 2 : 0;
     t.town = built * 12 > std::size(g.tile->cover) / 2;
     t.made = g.made, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
     for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
@@ -751,8 +730,7 @@ void Terrain::dig(const Camera& cam) {
 
 void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
     const Ground& g = grounds_[chart_ ? 1 : 0];
-    const auto cutOf = [](const Drawn& d) { return d.roofs[3] >> 1 & 3; };
-    const auto kindOf = [](const Drawn& d) { return d.roofs[3] >> 3; };
+    const auto cutOf = [](const Drawn& d) { return d.roofs[3] >> 1; };
     uint32_t n = 0;                                                     // tiles are sorted, finest first
     const auto whole = uint32_t(drawn_.size()) - rim_;
     if (const auto& runs = part == 2 ? outer_ : inner_; part && !runs.empty()) {
@@ -761,8 +739,7 @@ void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
         const void* bound = nullptr;
         gpu_->indices(index_);
         for (auto& r : runs) {
-            const Drawn& d = drawn_[whole + r.tile];
-            const Pipeline& q = part == 2 ? g.over[cutOf(d)] : g.ground[kindOf(d)][cutOf(d)];
+            const Pipeline& q = (part == 2 ? g.over : g.ground)[cutOf(drawn_[whole + r.tile])];
             if (q.handle != bound) gpu_->use(q, {&s.buffer, &sheets_[chart_].countries}, {land, globe.near()}), bound = q.handle;
             gpu_->drawIndexed(r.count, 1, r.first, 0, s.first + r.tile);
         }
@@ -780,21 +757,17 @@ void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
     const Buffer& countries = sheets_[chart_].countries;
     const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries}, {land, round}); else gpu_->use(q, {&s.buffer, &countries}, {land}); };
     gpu_->indices(index_);
-    // Tiles from `from` up to `to`, sorted by the shader that is enough for each; near ones first in each.
-    const auto sorted = [&](uint32_t from, uint32_t to, uint32_t many, auto which, auto shader) {
-        for (uint32_t k = 0, at = from; k < many; ++k) {
-            const uint32_t first = at;
-            for (uint32_t i = from; i < to; ++i) if (which(drawn_[i]) == k) s.map[at++] = drawn_[i];
-            if (at > first) use(shader(k)), gpu_->drawIndexed(indexCount_, at - first, 0, 0, s.first + first);
-        }
-    };
-    if (close > cuts) sorted(cuts, close, 3, kindOf, [&](uint32_t k) -> const Pipeline& { return g.near[k]; });
+    if (close > cuts) use(g.near), gpu_->drawIndexed(indexCount_, close - cuts, 0, 0, s.first + cuts);
     if (const uint32_t from = std::max(close, cuts); n > from) {
         if (sun) use(groundShadow_), gpu_->drawIndexed(indexCount_, n - from, 0, 0, s.first + from);
-        else sorted(from, n, 9, [&](const Drawn& d) { return cutOf(d) * 3 + kindOf(d); }, [&](uint32_t k) -> const Pipeline& { return g.ground[k % 3][k / 3]; });
+        else for (uint32_t k = 0, at = from; k < 3; ++k) {                  // the tiles behind the cut ones, by the shader that is enough for them; near ones first in each
+            const uint32_t first = at;
+            for (uint32_t i = from; i < n; ++i) if (cutOf(drawn_[i]) == k) s.map[at++] = drawn_[i];
+            if (at > first) use(g.ground[k]), gpu_->drawIndexed(indexCount_, at - first, 0, 0, s.first + first);
+        }
     }
     if (!cuts) return;
-    use(sun ? groundShadow_ : close >= cuts ? g.near[0] : g.ground[0][0]);
+    use(sun ? groundShadow_ : close >= cuts ? g.near : g.ground[0]);
     gpu_->indices(cutIndex_);
     for (uint32_t k = 0; k < cuts; ++k) if (const Cut& t = cuts_[cut_[k]]; t.count) gpu_->drawIndexed(t.count, 1, uint32_t(cut_[k]) * kMesh, 0, s.first + k);
     const Pipeline& holes = sun ? dugShadow_ : close >= cuts ? g.nearDug : g.dug;

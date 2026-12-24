@@ -11,11 +11,11 @@ money	1936-01	1000		BMS41	The yen against the dollar: 29 cents
 money	1939-10	1000		BMS41	
 money	1939-11	808		BMS41	23.44 cents, once it was tied to the dollar and no longer to the pound
 power	1936-01	1000		ours	Coal for industry and power, thousandths of the first day's: so that what came in is burnt
-power	1937-06	1090		ours	
-power	1938-06	1130		ours	
-power	1939-06	1240		ours	
-power	1940-06	1330		ours	
-power	1941-06	1250		ours	
+power	1937-06	1140		ours	
+power	1938-06	1240		ours	
+power	1939-06	1430		ours	
+power	1940-06	1560		ours	
+power	1941-06	1480		ours	
 foreign	1936-01	0	thousand	ours	Koreans had come for wages before; they are in the other rows
 foreign	1939-10	4	thousand	JP_LABOUR	Brought over by quota and pressure, held by contract and by the police
 foreign	1940-04	36	thousand	JP_LABOUR	39 thousand by the end of March 1940; less those who died, fled or were sent home, ours
@@ -52,11 +52,11 @@ exports	1941-12	110	MRM	memory
 invisibles	1936-01	26	MRM	ours	What Japan lent Manchuria and spent in China in yen
 invisibles	1938-01	44	MRM	ours	
 invisibles	1940-01	60	MRM	ours	
-invisibles_free	1936-01	38	MRM	ours	Freight, silk on commission, what emigrants send home, and gold out of the mines of Japan and Korea, some 60 million dollars a year: so that the Bank has the gold that it had (BMS41). Put in, not found
-invisibles_free	1937-01	34	MRM	ours	
-invisibles_free	1938-01	46	MRM	ours	The gold of the people is bought up
-invisibles_free	1939-06	42	MRM	ours	
-invisibles_free	1940-06	40	MRM	ours	
+invisibles_free	1936-01	14	MRM	ours	Freight, silk on commission, what emigrants send home, and gold out of the mines of Japan and Korea, some 60 million dollars a year: so that the Bank has the gold that it had (BMS41). Put in, not found
+invisibles_free	1937-01	8	MRM	ours	
+invisibles_free	1938-01	40	MRM	ours	The gold of the people is bought up
+invisibles_free	1939-06	38	MRM	ours	
+invisibles_free	1940-06	36	MRM	ours	
 invisibles_free	1941-08	2	MRM	ours	Its money in America, Britain and the Indies is frozen
 route.oil_america	1936-01	960		JP_OILYEARS	
 route.oil_america	1937-06	1080		JP_OILYEARS	
@@ -164,8 +164,8 @@ route.copper	1941-03	1500		memory
 route.copper	1941-08	200		memory	
 route.rubber	1936-01	1000		memory	
 route.rubber	1938-06	740		memory	
-route.rubber	1939-06	680		memory	
-route.rubber	1940-06	460		memory	
+route.rubber	1939-06	700		memory	
+route.rubber	1940-06	580		memory	
 route.rubber	1941-06	1100		memory	
 route.bauxite	1936-01	900		memory	
 route.bauxite	1938-06	1700		memory	

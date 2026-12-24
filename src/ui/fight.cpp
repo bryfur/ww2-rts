@@ -106,7 +106,7 @@ void Ui::fightFollow(app::Game& g) {
     w.last = time_;
     const bool his = lead_.stage == Leading::Called || lead_.stage == Leading::Coming || lead_.flight.on;
     // The slip that called him has shown him where it begins; from there on the map goes where something is, until he takes it into his own hand.
-    if (!w.follow && !his && lead_.stage == Leading::There && !lead_.free && lead_.company >= 0 && lead_.table == table(g) && time_ - lead_.since > 14 && w.begun != lead_.table) {
+    if (!w.follow && !his && lead_.stage == Leading::There && !lead_.free && !lead_.tour && lead_.company >= 0 && lead_.table == table(g) && time_ - lead_.since > 14 && w.begun != lead_.table) {
         w.begun = lead_.table, w.follow = w.arm = true, w.company = lead_.company, w.key = 0, w.since = time_, w.high = 0;
         w.eye = where(g, std::min(w.company, int(g.now()->companies.size()) - 1));
     }

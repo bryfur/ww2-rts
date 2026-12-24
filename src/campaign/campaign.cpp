@@ -26,6 +26,7 @@ void Campaign::begin() {
     known.resize(kNations);
     const size_t n = ground->size();
     owner = ground->home;
+    for (auto [c, n_] : ground->held) owner[size_t(c)] = n_;
     track.assign(n, 100), trains.assign(n, 0), flow.assign(n, 0), haul.assign(n, 0);
     known.assign(kNations, {});
     hour = start;

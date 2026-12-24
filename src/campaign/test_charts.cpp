@@ -1,6 +1,7 @@
 // Two charts in one rectangle of squares (Ground::sheets, docs/asia.md, row A): numbers, places, neighbours, distances; and that a war in Europe goes the same way, square for square and man for man, whether another
 // chart lies behind it or not. The other chart here is a copy of Europe's own land, held by a country that does nothing: so no map of Asia is needed. Some seconds a day of war.
-//   test_charts [DAYS] [SEED]
+//   test_charts [DAYS] [SEED]          that; without a map of Asia
+//   test_charts [DAYS] [SEED] DIR      the same with Asia's own land out of DIR/asia.map, .areas, .vec, .squares: whose it is, where known towns lie, and Europe's war beside it
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <chrono>
@@ -11,6 +12,69 @@ using namespace campaign;
 namespace {
 int failures = 0;
 void check(bool ok, const char* what, double got = 0) { printf("%s  %-104s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
+// Two wars from the same start and the same seed, on one chart and on two, hour by hour.
+int beside_(char** argv, const Ground& e, const Ground& g, int days, uint64_t seed) {
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    Campaign one, two;
+    std::vector<std::string> notes;
+    if (!readStart(findFiles(argv[0]), world, std::make_shared<Ground>(e), one, error, notes)) return printf("FAIL  %s\n", error.c_str()), 1;
+    map::World again;
+    if (!again.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (!readStart(findFiles(argv[0]), again, std::make_shared<Ground>(g), two, error, notes)) return printf("FAIL  the start on two charts: %s\n", error.c_str()), 1;
+    one.seed = two.seed = seed;
+    double took[2] = {};
+    for (int h = 0; h < days * 24; ++h) {
+        for (Campaign* c : {&one, &two}) { const auto t = std::chrono::steady_clock::now(); c->step(), took[c == &two] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
+        std::string what;
+        if (one.units.size() != two.units.size()) what = "the number of divisions";
+        for (size_t i = 0; i < one.units.size() && what.empty(); ++i) if (const Unit &p = one.units[i], &q = two.units[i]; p.cell != q.cell || p.men != q.men || p.cohesion != q.cohesion || p.state != q.state || p.supply != q.supply || p.target != q.target || p.path != q.path) what = p.name;
+        for (size_t c = 0; c < one.owner.size() && what.empty(); ++c) if (one.owner[c] != two.owner[c] || one.law[c] != two.law[c] || one.haul[c] != two.haul[c] || one.track[c] != two.track[c]) what = "square " + std::to_string(c);
+        for (size_t i = 0; i < one.hqs.size() && what.empty(); ++i) if (one.hqs[i].stance != two.hqs[i].stance || one.hqs[i].objective != two.hqs[i].objective || one.hqs[i].cell != two.hqs[i].cell) what = one.hqs[i].name;
+        for (size_t i = 0; i < std::max(one.events.size(), two.events.size()) && what.empty(); ++i) if (i >= one.events.size() || i >= two.events.size() || one.events[i].text != two.events[i].text) what = "event " + (i < one.events.size() ? one.events[i].text : "-") + " | " + (i < two.events.size() ? two.events[i].text : "-");
+        if (!what.empty()) { printf("FAIL  hour %d: %s is not what it is without the other chart\n", h + 1, what.c_str()), ++failures; break; }
+        if (h == days * 24 - 1) check(true, "the war in Europe goes the same way with the other chart behind it: hours", h + 1);
+    }
+    printf("      an hour of it: %.1f ms on one chart, %.1f ms on two\n", took[0] / (days * 24) * 1000, took[1] / (days * 24) * 1000);
+    const auto bytes = two.save();
+    Campaign three = two;
+    check(three.load(bytes) && three.save() == bytes, "and is saved whole: bytes", double(bytes.size()));
+    return failures;
+}
+int real(int, char** argv, map::World&, const std::shared_ptr<Ground>& europe, int days, uint64_t seed) {
+    map::openCharts(2);
+    map::World asia;
+    std::string error;
+    const std::string dir = argv[3];
+    asia.chart = 1;
+    if (!asia.open(dir + "/asia.map", dir + "/asia.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    const auto there = readGround(asia, error);
+    if (!there) return printf("FAIL  %s\n", error.c_str()), 1;
+    int lost = 0;
+    const auto g = beside(*europe, *there, &lost);
+    printf("      Asia: %d x %d squares, %zu of land, of which %d lie in the columns left out; from %.0f km east of its middle\n", there->w, there->h, there->landCells.size(), lost, (g->sheets[1].x0 - map::east(1)) / 1000);
+    // Known places: on land, and on whose, once a war has begun on both.
+    Campaign c;
+    std::vector<std::string> notes;
+    map::World again;
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    if (!again.open(data + "/europe.map", data + "/europe.vec", error) || !readStart(findFiles(argv[0]), again, std::make_shared<Ground>(*g), c, error, notes)) return printf("FAIL  the start on two charts: %s\n", error.c_str()), 1;
+    for (auto& l : notes) if (l.find("other chart") != l.npos || l.find("world") != l.npos) printf("      %s\n", l.c_str());
+    struct Known { const char* what; double lon, lat; const char *law, *owner; };
+    for (const Known& k : {Known{"Tokyo", 139.69, 35.69, "Japan", "Japan"}, {"Chungking", 106.55, 29.56, "China", "China"}, {"Peiping", 116.40, 39.90, "China", "Japan"}, {"Nanking", 118.78, 32.06, "China", "Japan"}, {"Hankow", 114.28, 30.60, "China", "Japan"}, {"Changsha", 112.97, 28.20, "China", "China"},
+        {"Hsinking", 125.32, 43.88, "Manchukuo", "Manchukuo"}, {"Kunming", 102.71, 25.04, "Yunnan", "Yunnan"}, {"Rangoon", 96.16, 16.85, "United Kingdom", "United Kingdom"}, {"Delhi", 77.21, 28.65, "British India", "British India"}, {"Bangkok", 100.50, 13.75, "Thailand", "Thailand"},
+        {"Hanoi", 105.85, 21.03, "France", "France"}, {"Manila", 121.00, 14.60, "Philippines", "Philippines"}, {"Batavia", 106.83, -6.20, "Netherlands", "Netherlands"}, {"Ulan Bator", 106.90, 47.90, "Mongolia", "Mongolia"}, {"Irkutsk", 104.30, 52.29, "Soviet Union", "Soviet Union"}, {"Lhasa", 91.13, 29.65, "Tibet", "Tibet"}}) {
+        double x, y;
+        map::project(k.lon, k.lat, x, y);
+        int q = c.ground->cellAt(x, y);
+        for (int d = 0; d < 8 && q >= 0 && !c.ground->land[size_t(q)]; ++d) if (const int o = c.ground->step(q, d); o >= 0 && c.ground->land[size_t(o)]) q = o;
+        const std::string law = q < 0 ? "off the squares" : c.nations[c.law[size_t(q)]].name, owner = q < 0 ? "" : c.nations[c.owner[size_t(q)]].name;
+        check(q >= 0 && c.ground->sheet(q) == 1 && law == k.law && owner == k.owner, (std::string(k.what) + ": of " + law + ", held by " + owner).c_str(), q);
+    }
+    return days ? beside_(argv, *europe, *g, days, seed) : failures;
+}
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -49,31 +113,8 @@ int main(int argc, char** argv) {
     const int a = e.cellAt(0, 0), b = first + a;
     check(g.apart(a, a + 5) == 5 && g.apart(b, b + 5) == 5 && g.apart(a, b) == Ground::kAcross && !g.byLand(e.landCells[0], first + e.landCells[0]), "from one to the other it is far, and there is no way by land", g.apart(a, b));
     check(g.cities.size() == 2 * e.cities.size() && g.landCells.size() == 2 * e.landCells.size(), "all its towns and all its land are there", double(g.cities.size()));
+    if (argc > 3) return real(argc, argv, world, europe, days, seed);
     if (!days) return failures;
 
-    Campaign one, two;
-    std::vector<std::string> notes;
-    if (!readStart(findFiles(argv[0]), world, std::make_shared<Ground>(e), one, error, notes)) return printf("FAIL  %s\n", error.c_str()), 1;
-    map::World again;
-    if (!again.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
-    if (!readStart(findFiles(argv[0]), again, std::make_shared<Ground>(g), two, error, notes)) return printf("FAIL  the start on two charts: %s\n", error.c_str()), 1;
-    one.seed = two.seed = seed;
-    check(two.owner[size_t(first) + size_t(e.landCells[0])] == kThem, "the war on two charts begins, and the other land is theirs", two.owner[size_t(first) + size_t(e.landCells[0])]);
-    double took[2] = {};
-    for (int h = 0; h < days * 24; ++h) {
-        for (Campaign* c : {&one, &two}) { const auto t = std::chrono::steady_clock::now(); c->step(), took[c == &two] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
-        std::string what;
-        if (one.units.size() != two.units.size()) what = "the number of divisions";
-        for (size_t i = 0; i < one.units.size() && what.empty(); ++i) if (const Unit &p = one.units[i], &q = two.units[i]; p.cell != q.cell || p.men != q.men || p.cohesion != q.cohesion || p.state != q.state || p.supply != q.supply || p.target != q.target || p.path != q.path) what = p.name;
-        for (size_t c = 0; c < one.owner.size() && what.empty(); ++c) if (one.owner[c] != two.owner[c] || one.law[c] != two.law[c] || one.haul[c] != two.haul[c] || one.track[c] != two.track[c]) what = "square " + std::to_string(c);
-        for (size_t i = 0; i < one.hqs.size() && what.empty(); ++i) if (one.hqs[i].stance != two.hqs[i].stance || one.hqs[i].objective != two.hqs[i].objective || one.hqs[i].cell != two.hqs[i].cell) what = one.hqs[i].name;
-        for (size_t i = 0; i < std::max(one.events.size(), two.events.size()) && what.empty(); ++i) if (i >= one.events.size() || i >= two.events.size() || one.events[i].text != two.events[i].text) what = "event " + (i < one.events.size() ? one.events[i].text : "-") + " | " + (i < two.events.size() ? two.events[i].text : "-");
-        if (!what.empty()) { printf("FAIL  hour %d: %s is not what it is without the other chart\n", h + 1, what.c_str()), ++failures; break; }
-        if (h == days * 24 - 1) check(true, "the war in Europe goes the same way with the other chart behind it: hours", h + 1);
-    }
-    printf("      an hour of it: %.1f ms on one chart, %.1f ms on two\n", took[0] / (days * 24) * 1000, took[1] / (days * 24) * 1000);
-    const auto bytes = two.save();
-    Campaign three = two;
-    check(three.load(bytes) && three.save() == bytes, "and is saved whole: bytes", double(bytes.size()));
-    return failures;
+    return beside_(argv, *europe, g, days, seed);
 }

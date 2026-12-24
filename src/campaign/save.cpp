@@ -6,7 +6,10 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '6'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'R', '1'};        // after MP0 to MPz and MQ0 to MQz
+// The mark stays as long as nothing but optional parts are added, in rising numbers and before the 1 at the end: then older wars open in newer programs.
+// Whoever changes anything else gives a new mark and takes the old ones out of ours().
+bool ours(const uint8_t* p) { return !std::memcmp(p, kMagic, 8) || !std::memcmp(p, "WW2CAMQz", 8); }        // Qz: 23 December 2026, before the books and the manoeuvres
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -455,7 +458,7 @@ bool Campaign::sound() const {
 }
 
 bool Campaign::load(const std::vector<uint8_t>& b) {
-    if (!ground || b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return false;
+    if (!ground || b.size() < 16 || !ours(b.data())) return false;
     uint64_t check;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;     // damaged on the way

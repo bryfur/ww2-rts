@@ -342,7 +342,7 @@ need war:JP-CN|open:northchina|tried:northchina, from:1937-11-15, !beaten:CN
 weight 62
 text Japan has taken Shanghai, and is on its way to Nanking. Our pilots are flying there already, in Chinese leather jackets. Marshal Chiang thanks us for the aircraft and asks a question that he has asked in three telegrams: when will the Red Army march into Manchuria?
 text He has heard from one of our own Marshals that it would be soon, if only Nanking held out. It had been said after dinner. The road by which the lorries come to him is three thousand kilometres long, and leads through a desert.
-recall war:JP-CN,from:1937-12-20 = Since the letter was written Nanking has fallen. The Japanese army is killing prisoners and townspeople there, by the thousand.
+recall war:JP-CN,from:1937-12-20 = Nanking has fallen since. The Japanese army is killing prisoners and townspeople there, by the thousand.
 source memory: Chiang's telegram of 26 November 1937 and Stalin's answer of 5 December. What the Japanese army did in Nanking stands in the record
 answer Not before he is attacked. But lorries, guns and more pilots
 stands

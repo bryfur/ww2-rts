@@ -159,4 +159,6 @@ Each file says before them what is on no paper. For Berlin that is nearly everyt
 
 **What the second reader found**, and what new letters should look for in themselves: a joke whose weeks are those of a massacre (mediation in China, December 1937); wit beside a man whose predecessor had been shot; the preparations for a guest for whom the police locked up refugees; a railing collection by the Party Secretary in the week of the race laws; "it stands in the record" where it did not. Of facts: ranks a year too low, a letter that knows what happens three weeks later, figures handed on from a diary (Ciano's 170 million tonnes), a speed record of 1939 in 1937.
 
+**What rests on memory**, 24 December 2026, of the 250 letters to these five: 29 mainly (of the 198 before the war it was 113), 190 in some part, mostly a quarrel or a number whose source names the thing but not that detail. `source` says what is memory and what is ours. Many sources were seen only as extracts of a search; the rows of sources_more.tsv say so.
+
 **One voice.** The first drafts said "one" where English says "people", "they" or nothing. It has been turned out of all five files; new letters should not bring it back.

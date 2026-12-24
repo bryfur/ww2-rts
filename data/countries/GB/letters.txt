@@ -567,7 +567,7 @@ writer An officer of the Royal Scots Greys
 title Grey horses
 place -3.19 55.95 Edinburgh
 sign tents
-need from:1937-10-15, !held:prague
+need from:1938-01-10, !held:prague
 weight 45
 text The cavalry is to give up its horses. An officer of the Scots Greys has therefore written to every Member of Parliament from Scotland, and asked how many of them would like to tell their constituents.
 text He encloses a painting of Waterloo. The horses in it are grey, he points out, and so is the paint on a tank.

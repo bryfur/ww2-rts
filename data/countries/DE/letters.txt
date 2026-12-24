@@ -395,14 +395,14 @@ sign tents
 need held:austria|from:1938-04-20, war:JP-CN|open:northchina|tried:northchina, !beaten:CN
 weight 57
 text General von Falkenhausen and thirty-seven other Germans have trained Marshal Chiang's best divisions. These have fought at Shanghai, in our helmets, against a power with which we have signed a pact. Tokyo asks how that is meant.
-text China has always paid in tungsten, without which no lathe cuts and no shell goes through armour. The Marshal writes that the advisers are guests, and that he will not send them home. The General writes that he would rather stay.
-recall war:JP-CN,from:1938-01-10 = He writes that Nanking fell in December, and that he need not tell us what the Japanese army has done to the people there. Our own countrymen in the city have reported it to Berlin.
+text China pays in tungsten, without which no shell goes through armour. The advisers are guests, the Marshal writes, and he will not send them home. The General writes that he would rather stay.
+recall war:JP-CN,from:1938-01-10 = Nanking fell in December. What the Japanese army has done to the people there our own countrymen in the city have reported to Berlin.
 source WP_FALKENHAUSEN; WP_TRAUTMANN; memory: the recall in May and June 1938, the number of advisers and their promise. What the Japanese army did in Nanking stands in the record
 answer Tell Tokyo that they are private persons
 costs Two more ships with tungsten come. In Tokyo our Ambassador is told that this will be remembered.
 gives goods steel 40 in 90d;gold 26;alarm CN -8;alarm JP 8;study antitank2 120;alarm SU -2
 told German advisers stay in China
-answer Call them home, and threaten those who will not come
+answer Call them home, and see that they come
 stands
 costs They come. They give Marshal Chiang their word that they will be silent about his plans. The tungsten becomes scarce.
 gives alarm CN 8;alarm JP -5;gold -8

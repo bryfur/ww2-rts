@@ -451,19 +451,22 @@ void Campaign::turns() {
     for (size_t h = 0; h < hqs.size(); ++h) {
         const Hq& q = hqs[h];
         if (q.nation != player || q.level != 2 || q.cell < 0 || empty(int(h)) || expected(player, q.cell, 12) <= 0) continue;
-        const Going now = going(soil(q.cell));
         auto t = std::find_if(grounds.begin(), grounds.end(), [&](const Told& k) { return k.hq == int32_t(h); });
+        // What has been said holds until it is clearly over: snow that settles by a few centimetres, or a drier day, is no news.
+        auto as = [&](const Soil& s) { return t != grounds.end() && ((t->what == Going::Snow && s.snow >= 12) || (t->what == Going::Mud && s.mud >= season->deep - 12)) ? t->what : going(s); };
+        const Going now = as(soil(q.cell));
         if (t == grounds.end()) { grounds.push_back({int32_t(h), now, hour}); if (now != Going::Mud && now != Going::Snow) continue; t = grounds.end() - 1; }        // firm ground is no news
         else if (t->what == now || hour < t->hour + 48) { if (t->what == now) t->hour = hour; continue; }
-        else if (going(ahead(q.cell, 1)) != now) continue;      // gone again tomorrow, as far as anybody can say
+        else if (as(ahead(q.cell, 1)) != now) continue;      // gone again tomorrow, as far as anybody can say
         const Going before = t->what;
         t->what = now, t->hour = hour;
         // Soft ground, or snow after frost, changes little. That mud has dried or frozen, he will want to know.
         if (now == Going::Soft || (now == Going::Frozen && before != Going::Mud && before != Going::Snow) || (now == Going::Firm && before == Going::Soft)) continue;
-        Says& s = all[now];
-        s.who.push_back(int(h));
         const Unit *slow = nullptr;
         for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && (!slow || pace(u, u.cell) < pace(*slow, slow->cell))) slow = &u;
+        if ((now == Going::Mud || now == Going::Snow) && (!slow || pace(*slow, slow->cell) >= 90)) continue;       // on skis one gets on
+        Says& s = all[now];
+        s.who.push_back(int(h));
         if (slow) { s.pace = std::max(s.pace, pace(*slow, slow->cell)); if (now == Going::Mud || now == Going::Snow) s.days = std::max(s.days, ready(slow->cell, *slow, 75)); }
     }
     for (auto& [now, s] : all) {

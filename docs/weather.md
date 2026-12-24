@@ -58,6 +58,13 @@ It is a theatre without the rest of the world, with invented second-wave divisio
 - **An attack's slip** says what the ground does to those who go ("Deep mud: infantry marches at half its pace, lorries at a quarter of their pace"), and under "More" what waiting would bring ("Firmer ground is usual from early December").
 - **The army says it once** when deep mud or snow begins, when mud has frozen and when the roads have dried, all that say the same in one sentence of the war diary.
 
+## Not in it yet
+
+- Railways in hard frost; the ice of Ladoga and of the Gulf as a road or a way round the works; rain that fills rivers; heat and dust in the desert.
+- What a scout or an observer sees in rain, snow and mist: reports are as good in December as in June, but for the aircraft that stay at home.
+- Company battles have the light of their day; their ground has no mud and no snow under the wheels.
+- How often Finland holds, or the west is attacked in autumn, in whole wars: that needs some wars from September 1939 to June 1940, which nobody has run.
+
 ## Tried
 
 `out/test_sky` (half a minute): the numbers against what is known of those years, saving and loading, a war without the table of days, and what an hour costs. `tools/dev/weather-test.txt`: pictures of October, December, March and July; its command `sky 1941-10-22` lays the sky of another day over the war as it stands.

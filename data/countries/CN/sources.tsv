@@ -49,29 +49,29 @@ CN_HANDBOOK	Chinese Ministry of Information, China Handbook 1937-1943 (Macmillan
 CN_ZHANG	Zhang Murong: how the National Government armed its army in the war against Japan (Twenty-First Century, online edition, no. 82, January 2009): tables 1 and 4, by the archives of the arsenals	cuhk.edu.hk/ics/21c/media/online/0504003.pdf; tables read as pictures	facts only	high
 CN_YEARBOOKS	The China Year Books of 1936 and 1939; keys cyb36 and cyb39 of data/world/sources.tsv	data/world/sources.tsv; where a note says memory it was not looked up	facts only	medium
 JP_USSBS36	United States Strategic Bombing Survey, Report No. 36: Coals and Metals in Japan's War Economy (1947)	data/countries/JP/sources.tsv	work of the American government	high
-CN_EMERGENCY	The emergency law of 20 February 1936, the death of Kuo Ching and the march of 31 March	history.state.gov, frus1936v04, documents 85 and 197; a chronology at cambridge.org; seen as extracts of a search	facts only	medium
+CN_EMERGENCY	The death of Kuo Ching, the march of 31 March 1936 and the arrests before it; the emergency law of 20 February 1936	history.state.gov, frus1936v04, document 85; the law and the name by a chronology at cambridge.org, seen as an extract of a search	facts only	medium
 CN_MABUFANG	Ma Pu-fang and the Ngolok	enwiki: Ma Bufang	CC BY-SA, facts only	medium
 CN_OPIUM	Opium under the National Government	enwiki: History of opium in China	CC BY-SA, facts only	medium
-JP_BAIJIA	Baijiapuzi near Tonghua, July 1936	Xinhua, July 2015 (rmzxw.com.cn, 6 July 2015); seen as an extract of a search	facts only	medium
+JP_BAIJIA	Baijiapuzi near Tonghua, July 1936	Xinhua, 6 July 2015 (rmzxw.com.cn/c/2015-07-06/528943.shtml)	facts only	medium
 JP_SETTLERS	Japanese settlers in Manchuria, and whose land they got	jawiki: 満蒙開拓移民; enwiki: Japanese settlers in Manchuria	CC BY-SA, facts only	high
 JP_HAMLETS	Guarded villages in Manchuria, by year, and in North China	zhwiki: 集团部落	CC BY-SA, facts only	medium
 CN_SEVEN	The arrest of the seven, 23 November 1936 to 31 July 1937	zhwiki: 七君子事件	CC BY-SA, facts only	high
 CN_SZECHWAN	The drought and famine of Szechwan, 1936 and 1937	disasterhistory.org, on Szechwan, with C. O Grada's number and doubts about it	facts only	medium
-CN_ADDICTS	The shootings of January 1937	Taranaki Central Press, 31 March 1937 (natlib.govt.nz); Time, China: Old Testament; The Spectator, 26 March 1937; seen as extracts of a search	facts only	medium
+CN_ADDICTS	The law and the shootings of January 1937, and how the reports differ	Time, January 1937, China: Old Testament (time.com/archive/6768065); Taranaki Central Press, 31 March 1937 (natlib.govt.nz) and The Spectator, 26 March 1937, both seen as extracts of a search	facts only	medium
 CN_WESTROUTE	The Western Route Army, 1936 to 1937	zhwiki: 西路军	CC BY-SA, facts only	medium
 CN_SINKIANG37	Sinkiang 1937: the rising, the students at Tashkent, Khotan	enwiki: Islamic rebellion in Xinjiang (1937)	CC BY-SA, facts only	medium
 JP_NANKAI	Nankai University, 29 and 30 July 1937	zhwiki: 南开大学	CC BY-SA, facts only	medium
 JP_BLOODYSAT	Shanghai South Station, 28 August 1937, and the photograph	enwiki: Bloody Saturday (photograph)	CC BY-SA, facts only	high
 JP_LEAGUE37	The resolution of the League on the bombing of open towns, 27 and 28 September 1937	history.state.gov, frus1931-41v01, documents 355 and 356; New Zealand Herald, 30 September 1937 (paperspast.natlib.govt.nz)	work of the American government	high
 JP_SCHRAVEN	Bishop Frans Schraven and eight others, Chengting, 9 October 1937	enwiki: Frans Schraven	CC BY-SA, facts only	high
-JP_MEIHUA	Meihua near Shijiazhuang, 12 to 15 October 1937	thepaper.cn, newsDetail 2732720; chinadaily.com.cn; seen as extracts of a search	facts only	medium
+JP_MEIHUA	Meihua near Shijiazhuang, 12 to 15 October 1937, with papers of the Japanese 108th Regiment	thepaper.cn, newsDetail 2732720	facts only	medium
 JP_NANJING	The massacre of Nanking, and how the counts differ	enwiki: Nanjing Massacre	CC BY-SA, facts only	high
 CN_NANKING	Nanking, December 1937: what the defenders burnt	enwiki: Battle of Nanking	CC BY-SA, facts only	high
 CN_YANG	Yang Hu-cheng	zhwiki: 杨虎城	CC BY-SA, facts only	high
 JP_CHONGQING	The bombing of Chungking	enwiki: Bombing of Chongqing	CC BY-SA, facts only	high
 JP_COMFORT	The women who were held for the troops	enwiki: Comfort women	CC BY-SA, facts only	medium
 CN_XIFENG	The camp of Hsifeng, 1938 to 1946	enwiki: Xifeng concentration camp	CC BY-SA, facts only	high
-JP_CANTON38	The raids on Canton of May and June 1938, and how the counts differ	Hansard, House of Commons, 3 June 1938; history.state.gov, frus1938v03; paperspast.natlib.govt.nz, 31 May to 13 June 1938; seen as extracts of a search	facts only	high
+JP_CANTON38	The raids on Canton of May and June 1938, and how the counts differ	Hansard, House of Commons, 3 June 1938, China and Japan; history.state.gov, frus1938v03, documents 179 and 185; the count of 1,300 from newspapers of those days, seen as an extract of a search	facts only	high
 JP_WARCRIMES	Crimes of Japan's forces: gas, prisoners, labour	enwiki: Japanese war crimes	CC BY-SA, facts only	medium
 JP_CHINAWAR	The war with China 1937 to 1945	enwiki: Second Sino-Japanese War	CC BY-SA, facts only	high
 JP_THREEALLS	The clearing of North China	enwiki: Three Alls Policy	CC BY-SA, facts only	medium
@@ -80,11 +80,11 @@ JP_HAINAN	Hainan, February 1939, and the years after	enwiki: Hainan Island Opera
 CN_TSENG	Tseng Chung-ming, shot at Hanoi on 21 March 1939	zhwiki: 曾仲鸣	CC BY-SA, facts only	high
 JP_UNIT1644	Unit 1644 at Nanking	enwiki: Unit 1644; data/world/facts.tsv	CC BY-SA, facts only	medium
 JP_CHONGQINGJA	The bombing of Chungking, with the counts of single days	jawiki: 重慶爆撃	CC BY-SA, facts only	high
-CN_PINGKIANG	Pingkiang, June 1939	zhwiki: 平江惨案	CC BY-SA, facts only	medium
+CN_PINGKIANG	Pingkiang, June 1939, and the villages round it	zhwiki: 平江惨案; 晋西事变	CC BY-SA, facts only	medium
 CN_ZHUANGDING	How men were seized for the army	zhwiki: 壮丁; Huang Daoxuan on the press-gangs, aisixiang.com 174886	CC BY-SA, facts only	medium
-JP_LOSHAN	Loshan, 19 August 1939	a newspaper of 22 August 1939 (paperspast.natlib.govt.nz); seen as an extract of a search	facts only	medium
-CN_HUXI	The hunt for Trotskyists west of the lakes, 1939	an article of ifeng.com, reprinted elsewhere; seen as an extract of a search	facts only	low
-CN_WESTSHANSI	The incident of western Shansi, December 1939	zhwiki: 晋西事变	CC BY-SA, facts only	medium
+JP_LOSHAN	Loshan, 19 August 1939	zhwiki: 乐山大轰炸; the first reports in a newspaper of 22 August 1939 (paperspast.natlib.govt.nz), seen as an extract of a search	facts only	medium
+CN_HUXI	The hunt for Trotskyists west of the lakes, August to November 1939	zhwiki: 罗荣桓; enwiki: Luo Ronghuan; for names, the night at Guoliji and the methods an article after ifeng.com and memories in party histories, reprinted at aboluowang.com, 11 February 2016, a paper hostile to the party	facts only	medium
+CN_WESTSHANSI	The incident of western Shansi, December 1939, and Xiajiashan in eastern Hupeh, September 1939	zhwiki: 晋西事变	CC BY-SA, facts only	medium
 JP_MANCHUKUO	The state of Manchukuo	enwiki: Manchukuo	CC BY-SA, facts only	high
 JP_PENHSIHU	The explosion at Penhsihu, 26 April 1942	enwiki: Benxihu Colliery	CC BY-SA, facts only	high
 JP_YANG	Yang Jingyu	enwiki: Yang Jingyu	CC BY-SA, facts only	high
@@ -94,8 +94,15 @@ CN_SHANGRAO	The camp of Shangjao, March 1941 to June 1942	zhwiki: 上饶集中�
 JP_CHUNGTIAO	The battle in the Chungtiao mountains, May 1941, with both sides' counts	zhwiki: 中条山战役	CC BY-SA, facts only	medium
 JP_TUNNEL	The great tunnel of Chungking, 5 June 1941, and how the counts differ	zhwiki: 重庆大隧道惨案	CC BY-SA, facts only	high
 CN_HONAN	The famine of Honan, 1942 to 1943, and what went before it	enwiki: Chinese famine of 1942–1943; zhwiki: 河南大饥荒	CC BY-SA, facts only	high
-JP_PINGSHAN	Pingshan in Hopei, September 1941	guancha.cn, 12 September 2025; seen as an extract of a search	facts only	medium
+JP_PINGSHAN	Pingshan in Hopei, September 1941	guancha.cn, 12 September 2025, On this day in the war of resistance	facts only	medium
 JP_CHANGTEH	Changteh, 4 November 1941, and the count of the commission	zhwiki: 常德细菌战	CC BY-SA, facts only	medium
 JP_731JA	Unit 731: the Khalkhin Gol, Ningpo, Changteh, the judgment of Tokyo of 2002	jawiki: 関東軍防疫給水部本部	CC BY-SA, facts only	high
-CN_MAYINCHU	Ma Yin-chu	zhwiki: 马寅初	CC BY-SA, facts only	high
+CN_MAYINCHU	Ma Yin-chu, arrested on 6 December 1940	rmzxw.com.cn, 21 October 2024, On Ma Yinchu's imprisonment at Xifeng, with the diaries of Chiang Kai-shek and Tang Zong; zhwiki: 马寅初 (which has the year wrong)	facts only	high
 CN_GRAINTAX	The land tax in grain, from November 1940 on	zhwiki: 田赋征实	CC BY-SA, facts only	medium
+CN_CHENGTU36	Chengtu, 24 August 1936	jawiki: 成都事件	CC BY-SA, facts only	medium
+CN_PAKHOI	Pakhoi, 3 September 1936	zhwiki: 北海事件; jawiki: 北海事件	CC BY-SA, facts only	medium
+CN_WANGICHE	Wang Yizhe, shot at Sian on 2 February 1937	zhwiki: 王以哲	CC BY-SA, facts only	high
+CN_CHUKOU	Zhugou in Queshan, 11 November 1939	cpc.people.com.cn, 23 September 2023, on the memorial at Zhugou	facts only	medium
+CN_CHENGTU40	Chengtu, March 1940: Luo Shiwen and Che Yaoxian	thepaper.cn, newsDetail 17447937; cbgc.scol.com.cn/news/1611350; both tell it from the Communist side	facts only	medium
+CN_NO76	76 Jessfield Road, 1939 to 1943	zhwiki: 极司菲尔路76号; enwiki: Li Shiqun; Time, 21 July 1941, Japanese Torture, and summer 1940, New Order in Shanghai (time.com/archive/6765166, 6763620)	facts only	high
+CN_LIFE	The Life bookshops and Zou Taofen	zhwiki: 生活书店	CC BY-SA, facts only	medium

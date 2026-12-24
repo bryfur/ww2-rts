@@ -23,11 +23,11 @@ text The best divisions are burnt in three months, and the whole world has watch
 step cn_hold3
 when losing:CN
 title Behind the gorges
-text The government goes up the river, and the universities, the lathes and the panda of the zoo with it.
+text The government goes up the river, and the universities and the lathes with it.
 step cn_hold4
 when war:JP-US
 title The others
-text On an ordinary Monday China is no longer alone.
+text China is no longer alone. For a while that only means that others lose as well.
 
 path cn_works
 title Thirty good divisions
@@ -142,7 +142,7 @@ against cn_works cn_peace
 weight 8
 more 10 sian,!unitedfront
 aim Fight the war together with the Communists, and leave the reckoning until afterwards.
-text By the agreement of 1937 both fight the same enemy, and in the lists it is so. To mean it Chungking would have to pay, arm and trust those whom it hunted for ten years; and they would have to stop pushing the government's troops out of the villages. General Stilwell will say so in 1944, and be sent home for it.
+text By the agreement of 1937 both fight the same enemy, and in the lists it is so. To mean it Chungking would have to pay, arm and trust those whom it hunted for ten years; and they would have to stop pushing the government's troops out of the villages.
 wanted Feng Yu-hsiang; Sung Ching-ling, Sun Yat-sen's widow; Chang Hsueh-liang; Edgar Snow's readers.
 source CN_SIAN; CN_FRICTION; memory
 won Behind the enemy's front there is one resistance and not two.

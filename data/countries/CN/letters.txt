@@ -1,6 +1,6 @@
 # Who writes to Nanking, and later to Chungking, from January 1936 on, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
 # need, stands, from:, since: as in data/countries/FR/letters.txt. Through it runs one question: what can one ask of somebody whom one cannot order? A governor, an ally, a creditor, a farmer.
-# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv of this folder; memory: from the general histories, waits for a second reader.
+# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv of this folder; memory: from the general histories, read for days, ranks and tone by a second person on 24 December 2026, not looked up line by line.
 # On no paper here: the dykes of Huayuankou, the fire of Changsha, how recruits are fetched and how many die of it, the camps and killings of the secret service, the New Fourth Army, the levies for the Burma road, the grain of Honan. They are told in record.tsv, and nobody can order, stop, sell or buy them. Nor does any letter ask what is to be done about what the Japanese army did to people: what could be done stands in no paper of the time.
 # Beside the dead nobody is witty.
 
@@ -39,7 +39,7 @@ writer Marshal Chang Hsueh-liang, Sian
 title Whom my men want to fight
 place 108.94 34.27 Sian
 sign tents
-need !sian
+need !sian, from:1936-04-12
 weight 72
 text The Young Marshal has 150,000 men in Shensi who come from Manchuria. He was told not to defend it, and now he is told to destroy the Communists. His men would rather go home, with rifles. In the evening they sing a song about the river Sungari that he has forbidden, and he sings it too.
 text He has talked to a Communist with a beard, he hints. He asks for an hour with you.
@@ -63,7 +63,7 @@ writer A captain of the Canton air force
 title What does an aircraft cost?
 place 113.26 23.13 Canton
 sign plane
-need from:1936-04-20
+need from:1936-06-05
 weight 66
 days 8
 text General Chen Chi-tang, who governs Kwangtung, is arming against Japan, he says, and his troops march north, towards you. He has asked a fortune-teller, who told him that the chance must not be lost. In Chinese "chance" and "aircraft" are the same word.
@@ -243,7 +243,7 @@ sign plane
 need from:1936-10-05, !war:JP-CN
 weight 54
 text For your fiftieth birthday people have given aircraft, a hundred of them, if one counts those that are paid for. Madame Chiang has looked after the air force since spring. It has 645 aircraft in the books. She has had them counted: ninety-one could fly.
-text An American is willing to come and look at it, a Captain Chennault, who has left his army because he is hard of hearing and did not agree with it. The Italians, who sold you the other five hundred, are offended.
+text An American would be willing to come and look at it, a Captain Chennault, whom his army means to retire, because he is hard of hearing and does not agree with it. The Italians, who sold you the other five hundred, are offended.
 source memory: the collections of 31 October 1936, Chennault's arrival in June 1937 and his report, in which 91 of 500 aircraft were ready; how they were counted is ours
 answer Send for him, and let the Italians go
 costs He has a leather face and says what he thinks. The Italians had taught that every pupil passes.
@@ -261,15 +261,15 @@ told China's air force learns to repair what it has
 
 letter cn_chou
 from CCP
-writer Chou En-lai, Lushan
+writer Chou En-lai, Hangchow
 title An agreement among people who know each other
-place 115.99 29.57 Lushan
+place 120.15 30.25 Hangchow
 sign crowd
-need sian, !unitedfront, !war:JP-CN
+need sian, !unitedfront, from:1937-03-20, !war:JP-CN
 weight 74
-text He was your political officer at Whampoa. You had a price on his head for ten years, and he had none on yours, he says, for lack of money. At Sian he helped to get you out alive. Now he sits on the mountain at Lushan, in a borrowed suit, and would like to know what the Red Army is to be called.
+text He was your political officer at Whampoa. You had a price on his head for ten years, and he had none on yours, he says, for lack of money. At Sian he helped to get you out alive. Now he sits by the lake at Hangchow, in a borrowed suit, and would like to know what the Red Army is to be called.
 text Three divisions, he proposes, with your badge on their caps. They would keep their officers. You propose that the officers go abroad to study.
-source CN_SIAN; CN_FRICTION; memory: Chou's talks at Lushan in June and July 1937. The price and the suit are ours
+source CN_SIAN; CN_FRICTION; memory: Chou's talks with Chiang at Hangchow in late March 1937, before those at Lushan. That the price was mentioned, and the suit, are ours
 answer Your badge, his officers
 costs The badge is delivered. What is under it nobody has asked.
 gives alarm CCP -8;alarm SU -7;alarm JP 5;favour SU 6 made peace with the Communists;will 3
@@ -305,7 +305,7 @@ costs He is well remembered in three capitals.
 gives gold 14
 told China's Minister of Finance visits Europe
 answer Arms on credit from Berlin
-costs Two submarines are laid down at Lübeck. They will wear three flags before they are finished.
+costs Two submarines are laid down at Lübeck. The first instalment is due before the keel is.
 gives pace CN 7 for 4;alarm DE -3;alarm JP 4;alarm GB 2
 told China orders arms and submarines in Germany
 
@@ -647,7 +647,7 @@ sign crowd
 need from:1938-03-01
 weight 56
 again 21
-text Governor Sheng rules a land three times as large as France. He assures you of his loyalty. Moscow has the same assurance, a garrison at Hami and, if one is to believe the consul at Kashgar, his application for membership.
+text Governor Sheng rules a land three times as large as France. He assures you of his loyalty. Moscow has the same assurance, a garrison at Hami and, if one is to believe the consul at Kashgar, his application for membership. His prisons are full, and few come out of them; the record has it.
 text He asks for nothing. He merely informs you that somebody else is now drilling for oil.
 source CN_SHENG; memory: his membership in the Soviet party of 1938 and the regiment at Hami. What he did to his own people is in the record
 answer Send a commissioner to share the office
@@ -656,7 +656,7 @@ gives alarm SIK 4;alarm SU 4;staff 101;will 1
 told Chungking sends a commissioner to Sinkiang
 answer Thank him for his loyalty
 stands
-costs He frames it. He has a wall for that.
+costs It is printed in his newspaper.
 told Sinkiang assures the government of its loyalty
 answer Ask Moscow whom he belongs to
 costs Moscow has never heard of such a thing. The next lorries come punctually.
@@ -669,7 +669,7 @@ writer General Wu Chung-hsin, Commission for Mongolian and Tibetan Affairs
 title A boy of four
 place 91.12 29.65 Lhasa
 sign crowd
-need from:1939-10-01
+need from:1939-10-01, !from:1940-02-15
 weight 58
 text In Tsinghai a boy of four has been found who is the Dalai Lama. General Ma took a large sum from the monks before he let him go home. In February he is to be put on the throne at Lhasa. Nanking always held that this needed its consent. Lhasa does not recall that.
 text General Wu is travelling there by way of India, with presents. He asks what he is to say if they put his chair next to that of the English.
@@ -750,7 +750,7 @@ writer Lu Tso-fu, Min Sheng Steamship Company
 title Forty days until low water
 place 111.29 30.69 Ichang
 sign ship
-need losing:CN
+need losing:CN, from:1938-10-10|since:kwangsifights-12
 weight 90
 days 6
 text At Ichang the river enters the gorges. On the bank lie a hundred thousand tonnes of machines, and thirty thousand people wait. Mr Lu has 24 steamers. In forty days the water falls, and the large ones cannot go up any more.
@@ -801,7 +801,7 @@ writer Governor Lung Yun, Kunming
 title Seven hundred miles to Lashio
 place 99.18 25.11 Paoshan
 sign train
-need since:shanghai-4|from:1938-03-01, !burmaroad
+need since:shanghai-12|from:1938-09-01, !burmaroad
 weight 73
 text Governor Lung has let the road to Burma be built, through country where the rivers lie a thousand metres below the passes. It is open. How it was built, and by whom, he does not go into; the record has it.
 text On it lorries now drive that belong to the government, to his army, to his son and to three aunts of ministers. Some carry shells. Others carry silk stockings and face powder. He asks who is to pay for the gravel.
@@ -902,7 +902,7 @@ writer Dr Robert Lim, Chinese Red Cross, Tuyunkuan
 title Twenty soldiers to one stretcher
 place 106.71 26.58 Kweiyang
 sign tents
-need losing:CN
+need losing:CN, from:1939-02-20|since:kwangsifights-16
 weight 62
 text Dr Lim is a physiologist from Singapore and speaks English with a Scottish accent. He has set up a school in huts near Kweiyang, in which cooks and students learn in twelve weeks how to delouse, to bandage and to dig a latrine. More soldiers die of dysentery, typhus and malaria than of the enemy.
 text There is one doctor to three divisions. Donations come from Java, from San Francisco and from miners in Malaya. The Army Medical Service asks why he is allowed to receive them.
@@ -990,7 +990,7 @@ gives gold -4;firm JP -1;will 2;alarm FR -1
 told Chungking offers Wang Ching-wei a journey to Europe
 answer Expel him from the Party, in public
 stands
-costs Nobody follows him from the armies, not one general. The rest is not reported to you in writing.
+costs Nobody follows him from the armies, not one general. What General Tai's men do at Hanoi stands in the record.
 gives will 1
 told The Kuomintang expels Wang Ching-wei
 answer Print his telegram, and answer it
@@ -1157,7 +1157,7 @@ writer The Rector of the South-West Associated University
 title Three universities on foot
 place 102.71 25.04 Kunming
 sign crowd
-need losing:CN, from:1938-02-10|since:kwangsifights-6
+need losing:CN, from:1938-05-01|since:kwangsifights-6
 weight 58
 text Three hundred students and eleven professors have walked from Changsha to Kunming, 1,670 kilometres in 68 days. On the way one professor drew flowers, and another collected songs. They had to leave the library behind, and it burned.
 text Now they sit in sheds of mud with tin roofs. When it rains nobody hears the lecture. The Minister of War would like to know why they are not at the front. Mathematics, writes the Rector, was at the front in the last war as well.
@@ -1232,7 +1232,7 @@ writer Dr Hu Shih, Ambassador in Washington
 title Four hundred speeches
 place -77.04 38.91 Washington
 sign mast
-need losing:CN, from:1938-11-05|since:kwangsifights-14
+need losing:CN, from:1938-12-10|since:kwangsifights-14
 weight 60
 again 18
 text You have sent America a philosopher. He speaks in churches, clubs and girls' colleges, in very good English, and says that China will hold out. He signs no contract, buys nothing, and is ill.
@@ -1559,7 +1559,7 @@ writer John Tee-Van, Bronx Zoo, New York
 title Two bears for the Bronx
 place 103.83 30.67 Chengtu
 sign crowd
-need losing:CN, from:1941-07-10
+need losing:CN, from:1941-10-01
 weight 53
 text Madame Chiang and her sister would like to thank the American ladies who collect for China. They have thought of two black and white bears. A gentleman of the zoo has come for them, by flying boat, with a cage and a feeding bottle.
 text It is not certain that they are a couple. The gentleman has looked it up, and the books disagree.
@@ -1613,7 +1613,7 @@ writer General Stilwell
 title Thirty divisions
 place 106.55 29.56 Chungking
 sign crowd
-need war:JP-US
+need war:JP-US, from:1942-03-06
 weight 70
 text He speaks Chinese, wears an old hat, and has a nickname that refers to vinegar. He has worked out that you have three hundred divisions and that thirty would be better, if they were full, fed and paid, and led by people who come to the front.
 text Everybody whose division would be dissolved owes you something, or you owe him something. The General says that this is not a military reason. You have to agree with him there.
@@ -1638,7 +1638,7 @@ writer Mr Gandhi, Calcutta
 title A guest who asks a favour
 place 88.36 22.57 Calcutta
 sign crowd
-need war:JP-GB
+need war:JP-GB, from:1942-02-18
 weight 58
 text You are in India, as the Viceroy's guest, and have talked with Mr Gandhi for five hours. Your wife translated. You asked him to stand by Britain against Japan. He was spinning, and asked whether they let you sit at their table when they decide about the war.
 text They do not. You could say so in public before you fly home, and also that India should be free. Mr Churchill has asked you by telegram not to.

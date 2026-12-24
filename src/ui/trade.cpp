@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <set>
 #include <sstream>
 
 namespace ui {
@@ -19,24 +20,47 @@ constexpr Good kGoods[] = {{"coal", "Coal", Coal, ""}, {"ore", "Iron ore", Ore, 
     {"petrol", "Petrol", Petrol, "oil"}, {"diesel", "Diesel oil", Diesel, "oil"}, {"avgas", "Aviation spirit", Avgas, "oil"}, {"fueloil", "Fuel oil", FuelOil, "oil"}, {"grain", "Grain", Grain, "food"}, {"arms", "Weapons", kMats, "arms"}};
 std::string tonnes(int64_t kg) { const int64_t t = kg / 1000; return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10); }
 
-// Who stands behind a route of an economy: "FR petrol" -> United States; Netherlands.
-const std::vector<std::string>& behind(const std::string& books, const std::string& route) {
-    static const std::map<std::string, std::vector<std::string>> all = [] {
-        std::map<std::string, std::vector<std::string>> m;
+// Who stands behind a route of an economy, and how it travels where its ships have no route of their own: "FR petrol" -> United States; Netherlands.
+struct Behind { std::vector<std::string> who; bool ship = false; };
+const Behind& behind(const std::string& books, const std::string& route) {
+    static const std::map<std::string, Behind> all = [] {
+        std::map<std::string, Behind> m;
         std::ifstream in(countries() + "/traders.tsv");
         for (std::string line; std::getline(in, line);) {
             if (line.empty() || line[0] == '#') continue;
             std::istringstream row(line);
-            std::string a, b, who;
+            std::string a, b, who, by;
             if (!std::getline(row, a, '\t') || !std::getline(row, b, '\t') || !std::getline(row, who, '\t')) continue;
+            std::getline(row, by, '\t');
+            Behind& q = m[a + " " + b];
+            q.ship = by.starts_with("ship");
             std::istringstream names(who);
-            for (std::string n; std::getline(names, n, ';');) m[a + " " + b].push_back(n);
+            for (std::string n; std::getline(names, n, ';');) q.who.push_back(n);
         }
         return m;
     }();
-    static const std::vector<std::string> none;
+    static const Behind none;
     const auto at = all.find(books + " " + route);
     return at == all.end() ? none : at->second;
+}
+
+// Whether goods can go overland from one to the other: through nobody who is at war with somebody, nor bears one of the two a grudge. Else they go by sea, whatever the maps of the railways say.
+bool overland(const campaign::Campaign& c, uint8_t from, uint8_t to) {
+    static struct { const void* war = nullptr; int day = -1; std::vector<std::set<int>> beside; } map;
+    if (map.war != &c || map.day != c.hour / 24) {
+        map.war = &c, map.day = c.hour / 24, map.beside.assign(size_t(campaign::kFar), {});
+        for (int q : c.ground->landCells) for (int e : {0, 2}) if (const int o = c.ground->step(q, e); o >= 0 && c.ground->land[size_t(o)]) if (const int a = c.owner[size_t(q)], b = c.owner[size_t(o)]; a != b && a && b && a < campaign::kFar && b < campaign::kFar) map.beside[size_t(a)].insert(b), map.beside[size_t(b)].insert(a);
+    }
+    if (from >= campaign::kFar || to >= campaign::kFar) return false;
+    const auto mine = campaign::ties(c, to), his = campaign::ties(c, from);
+    auto shut = [&](int n) {
+        for (auto* l : {&mine, &his}) if (size_t(n) < l->size()) if (const auto b = (*l)[size_t(n)].bond; b == states::Bond::War || b == states::Bond::Hostile) return true;
+        return c.nations[size_t(n)].foes && !c.friends(uint8_t(n), from) && !c.friends(uint8_t(n), to);
+    };
+    std::set<int> been{from};
+    std::vector<int> now{from};
+    for (size_t i = 0; i < now.size(); ++i) for (int n : map.beside[size_t(now[i])]) { if (n == to) return true; if (!been.count(n) && !shut(n)) been.insert(n), now.push_back(n); }
+    return false;
 }
 }  // namespace
 
@@ -56,7 +80,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         std::vector<Way> all;
         for (size_t i = 0; i < d.routes.size(); ++i) if (const Route& q = d.routes[i]; eco.running(int(i)) && (q.design >= 0 ? int(kMats) : int(q.mat)) == mat) {
             const int64_t n = eco.asked(i, month);
-            if (n && (n < 0) == out) all.push_back({i, std::llabs(n), q.sea.empty() ? 1000 : std::clamp(c.sea.flow(q.sea), 0, 1000)});
+            if (n && (n < 0) == out) all.push_back({i, std::llabs(n), q.sea.empty() || !eco.sailed(int(i)) ? 1000 : std::clamp(c.sea.flow(q.sea), 0, 1000)});
         }
         std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.amount > b.amount; });
         return all;
@@ -74,15 +98,16 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         const int64_t taken = last.seized[q.mat], bought = std::max<int64_t>(0, last.imported[q.mat] - taken), need = std::max(last.used[q.mat], int64_t(0));
         const bool offered = c.affairs && std::any_of(c.affairs.data->goods.begin(), c.affairs.data->goods.end(), [&](auto& v) { return v.mat == q.mat && size_t(v.from) < c.cabinets.nation.size() && c.cabinets.nation[size_t(v.from)] != g.nation; });
         if (need <= 0 && bought <= 0 && ways(q.mat, false).empty()) continue;
-        lines.push_back({&q, need, last.made[q.mat], bought, taken, offered});
+        lines.push_back({&q, need, q.mat == Grain ? harvest(eco, w.course) / 12 : last.made[q.mat], bought, taken, offered});
     }
     // The gap that is widest for what there is in store.
     int worst = -1;
-    double least = 6;
+    double least = 3;
     for (size_t i = 0; i < lines.size(); ++i) if (const Line& q = lines[i]; q.good->mat != kMats && q.need > 0) if (const int64_t gap = q.need - q.own - q.bought - q.taken; gap * 20 > q.need) if (const double months = double(eco.stock(q.good->mat)) / double(gap); months < least) least = months, worst = int(i);
     if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.good->id == w.good; })) {
-        size_t at = worst >= 0 ? size_t(worst) : 0;
-        if (worst < 0) for (size_t i = 0; i < lines.size(); ++i) if (lines[i].good->mat != kMats && lines[i].bought * 100 / std::max<int64_t>(1, lines[i].need) > lines[at].bought * 100 / std::max<int64_t>(1, lines[at].need)) at = i;
+        size_t at = worst >= 0 ? size_t(worst) : 0;            // the one that runs short, else the one that costs most
+        static constexpr double mark[kMats] = {24, 35, 150, 449, 1100, 800, 900, 130, 62, 46, 30, 95};         // a tonne, about 1938
+        if (worst < 0) for (size_t i = 0; i < lines.size(); ++i) if (lines[i].good->mat != kMats && double(lines[i].bought) * mark[lines[i].good->mat] > (lines[at].good->mat == kMats ? 0 : double(lines[at].bought) * mark[lines[at].good->mat])) at = i;
         w.good = lines[at].good->id;
     }
 
@@ -106,10 +131,16 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     y += 18 * s;
     float kx = bar0;
     const bool takes_ = std::any_of(lines.begin(), lines.end(), [](auto& q) { return q.taken > 0; });
-    for (auto [name, ink] : {std::pair{"our own", alpha(kInk, 0.6f)}, {"bought", kBlue}, {"taken from others", rgb(0x7a3b2e)}, {"missing", alpha(kRed, 0.35f)}}) if (std::string_view(name) != "taken from others" || takes_) p.t.box(kx, y - 9 * s, kx + 9 * s, y, ink), kx += p.sign(kx + 13 * s, y, name, 12, kFaint) + 28 * s;
+    // What is used and neither made nor bought comes out of the store; it is missing where the store will not give it much longer.
+    auto gap = [](const Line& q) { return q.good->mat == kMats ? int64_t(0) : std::max<int64_t>(0, q.need - q.own - q.bought - q.taken); };
+    auto missing = [&](const Line& q) { return gap(q) * 20 > q.need && eco.stock(q.good->mat) < gap(q) * 3; };
+    const bool misses = std::any_of(lines.begin(), lines.end(), missing), stores = std::any_of(lines.begin(), lines.end(), [&](auto& q) { return gap(q) * 50 > q.need && !missing(q); });
+    constexpr uint32_t kBought = rgb(0x5f80bd), kTaken = rgb(0x7a3b2e);
+    struct Key { const char* name; uint32_t ink; bool on; };
+    for (auto [name, ink, on] : {Key{"our own", alpha(kInk, 0.6f), true}, {"bought", kBought, true}, {"taken from others", kTaken, takes_}, {"out of the store", alpha(kInk, 0.2f), stores}, {"missing", alpha(kRed, 0.5f), misses}}) if (on) p.t.box(kx, y - 9 * s, kx + 9 * s, y, ink), kx += p.sign(kx + 13 * s, y, name, 12, kFaint) + 28 * s;
     p.sign(wide, y, "needed, tonnes a month", 12, kFaint, Right), y += 6 * s;
     const auto sold = [&] { std::vector<Way> all; for (int m = 0; m <= kMats; ++m) for (auto& v : ways(m, true)) all.push_back(v); return all; }();
-    const float row = std::min(37 * s, (r.y1 - y - (sold.empty() ? 0 : 58 * s)) / float(lines.size()));
+    const float row = std::min(37 * s, (r.y1 - y) / float(lines.size()));
     for (int i = 0; i < int(lines.size()); ++i, y += row) {
         const Line& q = lines[size_t(i)];
         const bool on = w.good == q.good->id, bad = i == worst;
@@ -122,25 +153,9 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         // What is made beyond the need goes into store: the bar ends at the need.
         const double whole = double(std::max<int64_t>(1, q.need));
         double a = 0;
-        p.t.box(bar0, my - 7 * s, bar1, my + 7 * s, q.own + q.bought + q.taken < q.need ? alpha(kRed, 0.35f) : alpha(kInk, 0.12f));
-        for (auto [n, ink] : {std::pair{q.own, alpha(kInk, 0.6f)}, {q.bought, kBlue}, {q.taken, rgb(0x7a3b2e)}}) { const double z = std::min(1.0, a + double(n) / whole); if (z > a) p.t.box(bar0 + (bar1 - bar0) * float(a), my - 7 * s, bar0 + (bar1 - bar0) * float(z), my + 7 * s, ink); a = z; }
+        p.t.box(bar0, my - 7 * s, bar1, my + 7 * s, missing(q) ? alpha(kRed, 0.5f) : alpha(kInk, 0.2f));
+        for (auto [n, ink] : {std::pair{q.own, alpha(kInk, 0.6f)}, {q.bought, kBought}, {q.taken, kTaken}}) { const double z = std::min(1.0, a + double(n) / whole); if (z > a) p.t.box(bar0 + (bar1 - bar0) * float(a), my - 7 * s, bar0 + (bar1 - bar0) * float(z), my + 7 * s, kPaper), p.t.box(bar0 + (bar1 - bar0) * float(a), my - 7 * s, bar0 + (bar1 - bar0) * float(z), my + 7 * s, ink); a = z; }
         p.sign(wide, my + 5 * s, tonnes(q.need), 15, bad ? kRed : kInk, Right);
-    }
-    if (!sold.empty()) {                                        // what goes out, in a line: a click shows the good
-        y += 10 * s, p.t.box(r.x0, y, wide, y + l, alpha(kRule, 0.9f)), y += 18 * s;
-        p.sign(r.x0, y, "We sell", 15), y += 0;
-        float a = r.x0 + 126 * s;
-        std::vector<std::string> said;
-        for (auto& v : sold) {
-            const Route& q = d.routes[v.route];
-            const std::string name = q.name, id = q.design >= 0 ? "arms" : std::find_if(std::begin(kGoods), std::end(kGoods), [&](auto& o) { return o.mat == q.mat; })->id;
-            const float b = p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign});
-            if (a + b > wide) { if (y > r.y1 - 18 * s) break; a = r.x0 + 126 * s, y += 18 * s; }
-            const Rect at{a - 3 * s, y - 13 * s, a + b + 3 * s, y + 5 * s};
-            p.sign(a, y, fits(p, name, 13, wide - a), 13, over(at) ? kBlue : kInk);
-            hots_.push_back({at, [this, id] { works_.good = id, sound::play(sound::Cue::Paper); }, {}, "sold:" + q.id});
-            a += b + 18 * s;
-        }
     }
     p.t.box(mid - 9 * s, r.y0 + 56 * s, mid - 9 * s + l, r.y1, alpha(kInk, 0.2f));
 
@@ -156,20 +171,19 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     }
     y += 10 * s;
     const std::string books = idOf(c, g.nation);
-    auto seller = [&](const std::vector<std::string>& who, float yy) { float a = x + 9 * s; for (size_t i = 0; i < who.size() && i < 3; ++i) p.emblem(a, yy, 8.5f * s, who[i]), a += 13 * s; return std::max(0.0f, a - x - 13 * s) + 16 * s; };
-    auto traffic = [&](bool out) {
-        const auto all = ways(good.mat, out);
+    auto seller = [&](const std::vector<std::string>& who, float yy) { float a = x + 9 * s; if (who.empty()) return 0.0f; for (size_t i = 0; i < who.size() && i < 3; ++i) p.emblem(a, yy, 8.5f * s, who[i]), a += 13 * s; return std::max(0.0f, a - x - 13 * s) + 16 * s; };
+    auto traffic = [&] {
+        const auto all = ways(good.mat, false);
         size_t shown = 0;
         for (auto& v : all) {
             if (y > r.y1 - 150 * s && shown) { p.sign(x, y + 14 * s, say("and %zu more", all.size() - shown), 12.5f, kFaint), y += 20 * s; break; }
             const Route& q = d.routes[v.route];
             const Rect at{x - 6 * s, y, e + 4 * s, y + 38 * s};
             if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.05f));
-            const auto& who = behind(books, q.id);
+            const auto& [who, ship] = behind(books, q.id);
             const float tx = who.empty() ? x : x + seller(who, y + 19 * s);
             // In whose ships, and how much of it comes through.
-            const bool ocean = std::any_of(who.begin(), who.end(), [](auto& n) { return n == "United States" || n == "Canada" || n == "Argentina" || n == "Netherlands" || n == "Chile" || n == "Australia" || n == "Iraq"; });
-            std::string way = !q.sea.empty() || ocean ? "by ship" : "overland";
+            std::string way = !q.sea.empty() || ship ? "by ship" : "overland";
             if (!q.sea.empty() && c.sea) for (auto& o : c.sea.book->routes) if (o.id == q.sea) {
                 way.clear();
                 for (size_t i = 0; i < o.flags.size() && i < 3; ++i) if (o.flags[i] < c.nations.size()) way += (way.empty() ? "in " : i + 1 == std::min<size_t>(3, o.flags.size()) ? " and " : ", ") + people(c.nations[o.flags[i]].name);
@@ -178,14 +192,14 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
             const std::string much = q.design >= 0 ? about(v.amount / 1000) + " a month" : tonnes(v.amount) + " t";
             const float right = q.dial ? e - 82 * s : e;
             p.sign(tx, y + 16 * s, fits(p, q.name, 14.5f, right - 96 * s - tx), 14.5f), p.sign(right, y + 16 * s, much, 14.5f, kInk, Right);
-            p.sign(tx, y + 31 * s, way + (q.sea.empty() ? "" : v.share >= 985 ? ", safe" : say(", %d %% comes through", v.share / 10)), 12, v.share < 700 ? kRed : kFaint);
+            p.sign(tx, y + 31 * s, way + (q.sea.empty() || !eco.sailed(int(v.route)) ? "" : v.share >= 985 ? ", safe" : say(", %d %% comes through", v.share / 10)), 12, v.share < 700 ? kRed : kFaint);
             if (q.price > 0) { const double cost = double(v.amount) * double(q.price) / (q.design >= 0 ? 1e3 : 1e6) / 1e6* d.names.rate; if (eco.trades() && cost >= 0.5) p.sign(right, y + 31 * s, about(std::llround(cost)) + " million " + d.names.money, 12, kFaint, Right); }
             if (q.dial) stepper(p, g, e - 73 * s, y + 19 * s, leverOf("trade:" + q.id, q.name, {"route." + q.id}, good.mat >= Avgas && good.mat <= FuelOil ? 17 : -1), true, "");
             y += 40 * s, ++shown;
         }
         return shown;
     };
-    const size_t buys = traffic(false);
+    const size_t buys = traffic();
     if (good.mat != kMats && c.affairs) for (auto& b : c.affairs.deals) if (b.to == g.nation && !b.over && c.affairs.data->goods[size_t(b.good)].mat == good.mat) {
         const auto& o = c.affairs.data->goods[size_t(b.good)];
         const float tx = x + seller({c.nations[b.from].name}, y + 19 * s);
@@ -197,15 +211,14 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         static const std::map<std::string, const char*> said{{"oil", "Money for oil"}, {"ore", "Money for ore"}, {"metals", "Money for copper and other metals"}, {"rubber", "Money for rubber"}, {"food", "Money for food"}};
         y += leverRow(p, g, x, y, e, leverOf(good.money, said.at(good.money), {std::string("abroad.") + good.money}, std::string_view(good.money) == "oil" ? 17 : -1)) + 6 * s;
     }
-    if (const auto out = ways(good.mat, true); !out.empty()) p.sign(x, y + 16 * s, "Sold", 12, kFaint), p.t.box(x + 34 * s, y + 12 * s, e, y + 12 * s + l, alpha(kRule, 0.9f)), y += 22 * s, traffic(true);
-
     // ---- What others offer ----
     y += 8 * s, p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 22 * s;
     p.title(x, y, "Offers", 20), y += 6 * s;
     offersTell(g, good.mat);
     size_t shown = 0;
+    const float foot = r.y1 - 40 * s - (sold.empty() ? 0 : (44 + 26 * float(std::min<size_t>(sold.size(), 3))) * s);         // what we sell keeps its place
     for (auto& o : w.offers) {
-        if (y > r.y1 - 40 * s) { p.sign(e, y + 10 * s, say("and %zu more", w.offers.size() - shown), 12.5f, kFaint, Right); break; }
+        if (y > foot) { p.sign(e, y + 10 * s, say("and %zu more", w.offers.size() - shown), 12.5f, kFaint, Right); break; }
         const Rect at{x - 6 * s, y, e + 4 * s, y + 44 * s};
         if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.05f)), hint_ = o.why;
         hots_.push_back({at, {}, {}, "offer:" + o.id});
@@ -224,7 +237,26 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
         }, kRed, "buy:" + o.id);
         y += 47 * s, ++shown;
     }
-    if (w.offers.empty()) p.sign(x, y + 15 * s, "Nobody offers us any today.", 14, kFaint);
+    if (w.offers.empty()) p.sign(x, y + 15 * s, "Nobody offers us any today.", 14, kFaint), y += 24 * s;
+
+    // ---- What we sell, and to whom ----
+    if (!sold.empty() && y < r.y1 - 58 * s) {
+        y += 10 * s, p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+        p.title(x, y, "We sell", 20), y += 5 * s;
+        size_t told = 0;
+        for (auto& v : sold) {
+            const Route& q = d.routes[v.route];
+            if (y + 26 * s > r.y1 + 2 * s) break;
+            if (y + 52 * s > r.y1 + 2 * s && sold.size() - told > 1) { p.sign(x, y + 17 * s, say("and %zu more", sold.size() - told), 13, kFaint); break; }
+            const float tx = x + seller(behind(books, q.id).who, y + 13 * s), right = q.dial ? e - 82 * s : e;
+            p.sign(tx, y + 18 * s, fits(p, q.name, 14, right - 90 * s - tx), 14), p.sign(right, y + 18 * s, q.design >= 0 ? about(v.amount / 1000) + " a month" : tonnes(v.amount) + " t", 14, kInk, Right);
+            if (q.dial) stepper(p, g, e - 73 * s, y + 13 * s, leverOf("trade:" + q.id, q.name, {"route." + q.id}, -1), true, "");
+            y += 26 * s, ++told;
+        }
+    }
+    static const std::map<std::string, const char*> shows{{"coal", "railway"}, {"petrol", "petrol"}, {"diesel", "petrol"}, {"avgas", "avgas"}, {"grain", "bread"}};
+    const auto show = shows.find(w.good);
+    portrait(p, g, {x, y + 14 * s, e, r.y1 - (w.said.empty() ? 0 : 20 * s)}, show == shows.end() ? "sea" : show->second);
     if (!w.said.empty()) p.sign(x, r.y1 - 2 * s, fits(p, w.said, 13, e - x), 13, kRed);
 }
 
@@ -243,12 +275,16 @@ void Ui::offersTell(app::Game& g, int mat) {
         o.yes = n >= 0, o.sum = n, o.word = n >= 0 ? "will say yes" : "says no";
         for (auto& t : l) if ((t.weight > 0) == o.yes) { o.why = t.text + "."; break; }
     };
-    auto travels = [](Offer& o, const campaign::Campaign::Lane& a) { if (!a.sea) o.gives.push_back("by rail"); else if (a.safe >= 985) o.gives.push_back("by ship, safe"); else o.takes.push_back(say("%d in 100 lost at sea", (1000 - a.safe) / 10)); };
+    // Before the first night nobody has reckoned yet what the seas are like.
+    bool spoken = false;
+    for (size_t i = 0; i < d.routes.size(); ++i) spoken |= !d.routes[i].sea.empty() && k->economy.sailed(int(i));
+    auto travels = [&](Offer& o, const campaign::Campaign::Lane& a) { if (!a.sea) o.gives.push_back("by rail"); else if (!spoken) o.gives.push_back("by ship"); else if (a.safe >= 985) o.gives.push_back("by ship, safe"); else o.takes.push_back(say("%d in 100 lost at sea", (1000 - a.safe) / 10)); };
     for (size_t i = 0; i < c.affairs.data->goods.size(); ++i) if (const auto& q = c.affairs.data->goods[i]; q.mat == mat) {
         const uint8_t from = c.cabinets.nation[size_t(q.from)];
         if (!from || from == g.nation || c.nations[from].fallen || c.enemies(from, g.nation) || c.embargoed(from, g.nation) || c.embargoed(g.nation, from)) continue;
         if (std::any_of(c.affairs.deals.begin(), c.affairs.deals.end(), [&](auto& b) { return b.good == int(i) && b.to == g.nation && !b.over; })) continue;
-        const auto a = c.laneTo(from, g.nation);
+        auto a = c.laneTo(from, g.nation);
+        if (a.days && !a.sea && !overland(c, from, g.nation)) a = c.laneTo(from, g.nation, true);
         if (!a.days) continue;
         Offer o;
         o.from = from, o.id = "buy:" + std::to_string(i), o.name = q.text;

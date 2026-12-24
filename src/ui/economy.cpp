@@ -9,6 +9,7 @@
 #include "words.hpp"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 
 namespace ui {
 using nation::Work;
@@ -22,6 +23,7 @@ Signs costs(const std::string& t) {
 }
 namespace {
 const char* const kPage[] = {"Production", "Recruitment", "Supply", "Trade"};
+constexpr int kYear = 366;                                      // days: twelve months end within them, whatever day it is, and one of them has the harvest
 constexpr float kTop = 60;                                      // under the buttons: they stay in sight, and lead from one menu to the next
 std::string soften(int64_t n) { return about(n); }
 
@@ -85,8 +87,8 @@ Signs balance(const nation::Data& d, const nation::Outlook& a, const nation::Out
 
 // ---- The frame ------------------------------------------------------------------------------------------------
 void Ui::worksOpen(app::Game& g, EcoPage page) {
-    if (!g.war || !g.front || !begun_ || (modal() && !works_.open)) return;
-    if (works_.open && works_.page != page) { turnTo(page); return; }
+    if (!g.war || !g.front || !begun_ || (modal() && !works_.open) || lab_.open || seaPage_ || !open_.empty()) return;          // a drawing board or the yards may lie over a menu
+    if (works_.open && works_.page != page) { turnTo(page), g.report(std::string("the page ") + kPage[page]); return; }
     if (works_.open) { works_.open = false, sound::play(sound::Cue::Slide); return; }
     works_ = {}, works_.open = true, works_.page = page, g.paused = true, sound::play(sound::Cue::Paper);
     g.report(std::string("the page ") + kPage[page]);
@@ -111,7 +113,7 @@ bool Ui::worksKey(int k) {
 void Ui::worksAnew(app::Game& g) {
     campaign::Country& k = *booksOf(g);
     auto& w = works_;
-    w.day = g.war->hour / 24, w.war = g.wars, w.as = ahead(k, k.economy, 365, &w.course), w.takes.clear(), w.trials.clear();
+    w.day = g.war->hour / 24, w.war = g.wars, w.as = ahead(k, k.economy, kYear, &w.course), w.takes.clear(), w.trials.clear();
     w.towns = g.war->depots(g.nation);
 }
 void Ui::worksReckon(app::Game& g) {
@@ -119,7 +121,7 @@ void Ui::worksReckon(app::Game& g) {
     auto& w = works_;
     for (auto& [id, t] : w.trials) if (!t.known && t.seen) {
         nation::Economy e = k.economy;
-        t.id = t.what(e), t.then = ahead(k, e, 365), t.known = true;
+        t.id = t.what(e), t.then = ahead(k, e, kYear), t.known = true;
         if (t.id >= 0) {
             t.day = t.then.day(t.id), t.takes = nation::takes(e, w.as, t.then, t.id);
             for (auto& x : e.works()) if (x.id == t.id) t.alone = nation::itself(k.economy, w.as, x);
@@ -132,7 +134,7 @@ void Ui::worksReckon(app::Game& g) {
         nation::Economy e = k.economy;
         if (r.kind == Work::Turn) { w.takes[r.id] = ""; continue; }
         e.stop(r.id);
-        w.takes[r.id] = nation::takes(k.economy, ahead(k, e, 365), w.as, r.id);
+        w.takes[r.id] = nation::takes(k.economy, ahead(k, e, kYear), w.as, r.id);
         return;
     }
 }
@@ -216,6 +218,24 @@ Rect Ui::second(Paint& p, Rect page, const char* title, float w, float h) {
     return {x0 + 28 * s, y0 + 58 * s, x0 + w - 28 * s, y0 + h - 22 * s};
 }
 
+// Our own models, taken on open ground: tools/pictures/arms. A weapon that has none is shown by another of its kind; what nobody has taken is not shown.
+bool Ui::portrait(Paint& p, const app::Game& g, Rect room, const std::string& what, int kind) {
+    static std::map<std::string, bool> there;
+    auto is = [](const std::string& name) { auto [at, fresh] = there.try_emplace(name, false); if (fresh) at->second = std::filesystem::exists(pictureFolder() + "/" + name + ".jpg"); return at->second; };
+    std::string land = idOf(*g.war, g.nation), name;
+    for (char& c : land) c = char(std::tolower(static_cast<unsigned char>(c)));
+    for (const std::string& n : {"arm-" + land + "-" + what, "arm-any-" + what, what}) if (name.empty() && is(n)) name = n;
+    if (const campaign::Country* k = booksOf(g); name.empty() && kind >= 0 && k) {
+        for (auto& d : k->files->data->designs) if (d.kind == kind && name.empty() && is("arm-" + land + "-" + d.id)) name = "arm-" + land + "-" + d.id;
+        for (int i = 0; i < 10 && name.empty(); ++i) if (of(kSorts[i], kind)) for (auto& d : k->files->data->designs) if (of(kSorts[i], d.kind) && name.empty() && is("arm-" + land + "-" + d.id)) name = "arm-" + land + "-" + d.id;
+    }
+    const float s = p.s, high = std::min({room.y1 - room.y0, 236 * s, (room.x1 - room.x0) / 1.5f});
+    if (name.empty() || high < 84 * s) return false;
+    const Rect r{std::floor(room.x1 - high * 1.5f), std::floor(room.y1 - high), room.x1, room.y1};
+    p.t.paper(r.x0, r.y0, r.x1, r.y1, rgb(0xf4eedd), 7 * s, s, 34), photograph(p, r, name, kInk, rgb(0xf4eedd), true);
+    return true;
+}
+
 // ---- More or less of something ----------------------------------------------------------------------------------
 Ui::Lever Ui::leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim) {
     Lever l;
@@ -240,7 +260,7 @@ void Ui::drawTip(Paint& p) {
     if (tip_.signs.empty()) p.sign(x + 12 * s, y + 35 * s, tip_.known ? "Nothing noticeable within a year" : "...", 12.5f, kFaint);
     else signs(p, tip_.signs, x + 12 * s, y + 25 * s, wide + 2 * s, true, 0, 0, nullptr);
 }
-// Less, five steps with the one that holds, more. small: for a line of a list. Whoever points at a way is told what it would bring and cost in a year.
+// Less, five steps with the one that holds, more. small: for a line of a list, the step as a number: 0 as planned, +1, -2. Whoever points at a way is told what it would bring and cost in a year.
 void Ui::stepper(Paint& p, app::Game& g, float x, float my, const Lever& v, bool small, const std::string& mark) {
     campaign::Country* k = booksOf(g);
     nation::Economy& eco = k->economy;
@@ -251,9 +271,11 @@ void Ui::stepper(Paint& p, app::Game& g, float x, float my, const Lever& v, bool
     const float nibs = (small ? 20 : 22) * s, one = (small ? 6.6f : 25) * s, wide = (small ? 4.6f : 23) * s, high = (small ? 5.5f : 6.5f) * s;
     for (int i = 0; i < 5; ++i) {
         const Rect r{x + nibs + float(i) * one, my - high, x + nibs + float(i) * one + wide, my + high};
-        if (i == at) p.t.box(r.x0, r.y0, r.x1, r.y1, at == 2 ? alpha(kInk, 0.6f) : kBlue); else if (small) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.14f));
-        if (!small) p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(kInk, i == 2 ? 0.8f : 0.35f));
+        if (small) break;
+        if (i == at) p.t.box(r.x0, r.y0, r.x1, r.y1, at == 2 ? alpha(kInk, 0.6f) : kBlue);
+        p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(kInk, i == 2 ? 0.8f : 0.35f));
     }
+    if (small) p.sign(x + nibs + 2.5f * one, my + 5 * s, at == 2 ? "0" : say("%+d", at - 2), at == 2 ? 13 : 15, at == 2 ? alpha(kFaint, 0.8f) : at > 2 ? kBlue : kRed, Centre);
     auto go = [this, k, put, &g, id = v.id, words = v.words](int step) { return [this, k, put, step, &g, id, words] { put(k->economy, step), changed(), g.report("economy: " + id + " " + words[size_t(step)]), sound::play(sound::Cue::Pencil); }; };
     const Rect less{x, my - 10.5f * s, x + nibs, my + 10.5f * s}, more{x + nibs + 5 * one, my - 10.5f * s, x + 2 * nibs + 5 * one, my + 10.5f * s};
     nib(p, less, 2, at > 0 ? std::function<void()>(go(at - 1)) : nullptr, mark + "less:" + v.id, "Less");
@@ -290,6 +312,13 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
     return yy - y;
 }
 
+int64_t harvest(const nation::Economy& e, const std::vector<nation::Month>& course) {
+    int64_t n = 0;
+    int months = 0;
+    for (auto& m : course) if (months < 12) n += m.made[nation::Grain], ++months;
+    for (size_t i = e.months().size(); i-- > 0 && months < 12; ++months) n += e.months()[i].made[nation::Grain];
+    return months ? n * 12 / months : 0;
+}
 // How bread will stand before the next harvest is in, thousandths of what people need: the books run on to the end of June, once a day.
 int breadAhead(const app::Game& g, const campaign::Country& k, int& year) {
     using namespace nation;

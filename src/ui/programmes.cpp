@@ -17,7 +17,6 @@ nation::Outlook Ui::ahead(const campaign::Country& k, const nation::Economy& e, 
     return nation::foresee(*k.files, e, k.following != 0, days, early_, course);
 }
 std::string Ui::townOf(const app::Game& g, const Work& w) { return w.place >= 0 && g.war->friends(g.nation, g.war->owner[size_t(w.place)]) ? g.war->townAt(w.place) : ""; }
-static std::string inWeeks(int days) { return days < 1 ? "today" : days == 1 ? "tomorrow" : days < 14 ? say("in %d days", days) : days < 100 ? say("in %d weeks", (days + 3) / 7) : say("in %d months", (days + 15) / 30); }
 static std::string soon(int days) { return days < 14 ? days == 1 ? "a day" : say("%d days", days) : days < 100 ? say("%d weeks", (days + 3) / 7) : say("%d months", (days + 15) / 30); }
 
 std::string Ui::fits(Paint& p, std::string t, float size, float room, bool typed) const {

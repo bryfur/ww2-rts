@@ -13,7 +13,7 @@ namespace {
 struct Stock { std::string id, name, amount, lasts; double share = -1; int ends = -1, way = 0; bool low = false; };
 std::string monthWords(int month) { const Date t = dateOfMonth(month); return std::string(calendar::monthName(t.month)) + " " + std::to_string(t.year); }
 std::string spell(double months) { return months >= 24 ? "for years" : months >= 2.5 ? say("%d months", int(months + 0.5)) : months >= 0.5 ? say("%d weeks", std::max(2, int(months * 4.35))) : say("%d days", std::max(1, int(months * 30))); }
-std::string tonnes(int64_t kg) { return thousands(kg / 1000000 >= 20 ? (kg + 500000) / 1000000 * 1000 : (kg + 50000) / 100000 * 100) + " t"; }
+std::string tonnes(int64_t kg) { if (kg >= 10000000000) return say("%.1f million t", double(kg) / 1e9); return thousands(kg / 1000000 >= 20 ? (kg + 500000) / 1000000 * 1000 : (kg + 50000) / 100000 * 100) + " t"; }
 }  // namespace
 
 void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
@@ -36,10 +36,11 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     int64_t shells = 0, fired = 0, wanted = 0, load = 0;
     for (int i = 0; i < kShells; ++i) shells += eco.shells(Shell(i)), fired += last.fired[i], wanted += last.shellsAsked[i];
     for (auto& u : g.war->units) if (u.nation == g.nation && !u.gone_()) load += campaign::shellLoad(g.war->types[size_t(u.type)]);
+    const int heavy = int(double(shells) * 3 / double(std::max<int64_t>(1, load)));           // days, if every division were in heavy fighting: what its columns carry lasts three (campaign.cpp)
     {
         Stock q{"shells", "Shells", tonnes(shells), "", 0, -1, 0, false};
-        const double fills = double(shells) / double(std::max<int64_t>(1, load)), months = fired > 0 ? double(shells) * last.days / 30.4 / double(fired) : 99;
-        if (!eco.peace() && fired > 0) q.share = months / 12, q.lasts = spell(months); else q.share = fills / 15, q.lasts = say("%d fillings", int(fills));
+        const double months = fired > 0 ? double(shells) * last.days / 30.4 / double(fired) : 99;
+        if (!eco.peace() && fired > 0) q.share = months / 12, q.lasts = spell(months); else q.share = heavy / 45.0, q.lasts = say("%d days of battle", heavy);
         auto all = [](const Month& m) { int64_t n = 0; for (int64_t x : m.shellStock) n += x; return n; };
         auto used = [](const Month& m) { int64_t n = 0; for (int64_t x : m.fired) n += x; return n; };
         for (auto& c : w.course) if (!eco.peace() && q.ends < 0 && used(c) > 0 && all(c) * 4 < used(c)) q.ends = c.month;
@@ -52,7 +53,8 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         const int ration = last.ration;
         int year = 0;
         const int then = d.get("grain_spread", 0) ? breadAhead(g, *k, year) : ration;
-        q.share = ration / 1000.0, q.lasts = say("%d %% ration", std::min(100, ration / 10)), q.way = then < ration - 20 ? -1 : 0, q.low = ration > 0 && ration < 930;
+        const double months = last.used[Grain] > 0 ? double(eco.stock(Grain)) * last.days / 30.4 / double(last.used[Grain]) : 99;
+        q.low = ration > 0 && ration < 930, q.share = q.low ? ration / 1000.0 : months / 12, q.lasts = q.low ? say("%d %% ration", ration / 10) : spell(months), q.way = then < ration - 20 ? -1 : 0;
         for (auto& c : w.course) if (q.ends < 0 && c.ration > 0 && c.ration < 850 && c.ration < ration - 30) q.ends = c.month;
         lines.push_back(q);
     }
@@ -71,21 +73,19 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         const double part = double(std::min(n, lorries)) / double(n);
         lines.push_back({"lorries", "Lorries", about(spare / 1000) + " in store", say("%d %% of need", int(part * 100 + 0.001)), part, -1, 0, part < 0.85});
     }
-    // The one that gives out first: by the month in which it will, else what is short today, else the shortest bar that is a worry at all.
+    // The one that gives out first: by the month in which it will, else what is short today. A short store that does not shrink is no alarm.
     int worst = -1;
     for (int i = 0; i < int(lines.size()); ++i) if (lines[size_t(i)].ends >= 0 && (worst < 0 || lines[size_t(i)].ends < lines[size_t(worst)].ends)) worst = i;
     if (worst < 0) for (int i = 0; i < int(lines.size()); ++i) if (lines[size_t(i)].low && (worst < 0 || lines[size_t(i)].share < lines[size_t(worst)].share)) worst = i;
-    if (worst < 0) for (int i = 0; i < int(lines.size()); ++i) if (lines[size_t(i)].share < 0.35 && (worst < 0 || lines[size_t(i)].share < lines[size_t(worst)].share)) worst = i;
-    if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.id == w.good; })) w.good = lines[size_t(std::max(0, worst))].id;
+    if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.id == w.good; })) w.good = worst >= 0 ? lines[size_t(worst)].id : std::min_element(lines.begin(), lines.end(), [](auto& a, auto& b) { return a.share < b.share; })->id;
 
-    p.sign(r.x0, r.y0 + 14 * s, "Runs out first", 12, kFaint);
-    p.sign(r.x0, r.y0 + 36 * s, worst < 0 ? "Nothing for now" : lines[size_t(worst)].name, 19, worst < 0 ? kInk : kRed);
+    p.sign(r.x0, r.y0 + 11 * s, "Runs out first", 12, kFaint);
+    p.sign(r.x0, r.y0 + 33 * s, worst < 0 ? "Nothing within a year" : lines[size_t(worst)].name, 19, worst < 0 ? kInk : kRed);
     if (worst >= 0) {
         const Stock& q = lines[size_t(worst)];
         const float x = r.x0 + p.t.width(q.name, {19 * s, 0, 0, 0.012f, Text::Sign}) + 16 * s;
-        p.sign(x, r.y0 + 35 * s, q.ends >= 0 ? (q.id == "bread" ? "less than people need from " : "all but gone in ") + monthWords(q.ends) : q.id == "shells" && q.low ? say("the guns get %d %% of what they ask for", int(fired * 100 / std::max<int64_t>(1, wanted))) : q.lasts, 14.5f);
+        p.sign(x, r.y0 + 32 * s, q.id == "bread" && q.low ? say("people get %d %% of what they need", last.ration / 10) + (q.ends >= 0 ? ", less from " + monthWords(q.ends) : "") : q.ends >= 0 ? (q.id == "bread" ? "less than people need from " : "all but gone in ") + monthWords(q.ends) : q.id == "shells" && q.low ? say("the guns get %d %% of what they ask for", int(fired * 100 / std::max<int64_t>(1, wanted))) : q.lasts, 14.5f);
     }
-    p.sign(wide, r.y0 + 35 * s, eco.peace() ? "full bar: a year" : "full bar: a year at this rate", 12, kFaint, Right);
     float y = r.y0 + 46 * s;
     p.t.box(r.x0, y, r.x1, y + l, alpha(kRule, 0.9f)), y += 8 * s;
     const float row = std::min(58 * s, (r.y1 - y) / float(lines.size())), bar0 = r.x0 + 136 * s, bar1 = wide - 150 * s;
@@ -144,7 +144,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && eco.from(i) <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
     const Mat m = q.id == "petrol" ? Petrol : q.id == "diesel" ? Diesel : q.id == "avgas" ? Avgas : q.id == "fueloil" ? FuelOil : q.id == "bread" ? Grain : kMats;
     if (m != kMats) {
-        std::vector<std::pair<std::string, std::string>> f{{tonnes(last.made[m]), m == Grain ? "harvested, a month" : "made, a month"}, {tonnes(std::max<int64_t>(0, last.imported[m] - last.seized[m])), "bought, a month"}, {tonnes(last.used[m]), "used, a month"}};
+        std::vector<std::pair<std::string, std::string>> f{{tonnes(m == Grain ? harvest(eco, w.course) / 12 : last.made[m]), m == Grain ? "harvested, a month of the year" : "made, a month"}, {tonnes(std::max<int64_t>(0, last.imported[m] - last.seized[m])), "bought, a month"}, {tonnes(last.used[m]), "used, a month"}};
         if (last.seized[m] > 0) f.insert(f.begin() + 2, {tonnes(last.seized[m]), "taken from others"});
         figures(f);
         course([&](const Month& c) { return c.stock[m]; }, "In store, if nothing changes");
@@ -184,7 +184,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     } else if (q.id == "shells") {
         int64_t made = 0;
         for (int i = 0; i < kShells; ++i) made += last.shells[i];
-        figures({{tonnes(made), "made, a month"}, {tonnes(fired), eco.peace() ? "used, a month" : "fired, a month"}, {say("%d times", int(double(shells) / double(std::max<int64_t>(1, load)))), "every division filled"}});
+        figures({{tonnes(made), "made, a month"}, {tonnes(fired), eco.peace() ? "used, a month" : "fired, a month"}, {say("%d days", heavy), "of battle on every front"}});
         course([&](const Month& c) { int64_t n = 0; for (int64_t v : c.shellStock) n += v; return n; }, "In store, if nothing changes");
         rule();
         order(Work::Store, 0, std::max<int64_t>(20, nice(double(made) * 1.5 / 1e6)) * 1000000, "shells");
@@ -194,7 +194,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         course([&](const Month& c) { return int64_t(c.railWant ? int64_t(c.railDone) * 1000 / c.railWant : 1000); }, "Of what waits, it carries");
         rule();
         if (const int v = design(Wagon); v >= 0) order(Work::Pieces, v, std::max<int64_t>(1000, nice(double(last.built[v] / 1000) * 5)) * 1000, "wagons");
-        lever(leverOf("steel:rail", "Steel and floor for the railway", {"steel.rail", "floor.rail"}, 8));
+        lever(leverOf("steel:rail", "Steel and factory space for the railway", {"steel.rail", "floor.rail"}, 8));
     } else if (q.id == "lorries") {
         int64_t made = 0;
         for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == Truck || d.designs[i].kind == Tractor) made += last.built[i];
@@ -203,5 +203,10 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         if (const int v = design(Truck); v >= 0) order(Work::Pieces, v, std::max<int64_t>(2000, nice(double(last.built[v] / 1000) * 5)) * 1000, "lorries");
         go("Make more lorries", "", Production, 7);
     }
+    // What it is about, as a photograph; the button at the foot keeps its place.
+    std::string shows = q.id == "diesel" ? "petrol" : q.id == "fueloil" ? "sea" : q.id;
+    int sort = -1;
+    if (q.id == "lorries") if (const int v = design(Truck); v >= 0) shows = d.designs[size_t(v)].id, sort = Truck;
+    portrait(p, g, {x + 180 * s, y + 8 * s, e, r.y1}, shows, sort);
 }
 }  // namespace ui

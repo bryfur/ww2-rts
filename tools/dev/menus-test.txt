@@ -13,7 +13,19 @@ shot menus-bar
 click @hud:production
 expect what we are building
 wait 1.5
+mousemove @row:more:steel:tanks
+wait 0.5
 shot menus-production
+click @make:9
+wait 0.8
+shot menus-fighters
+click @make:12
+wait 0.8
+meet @sea:away
+shot menus-yards
+key Escape
+wait 0.3
+meet @make:1
 click @head:steel
 wait 0.6
 shot menus-steel

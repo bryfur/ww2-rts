@@ -719,11 +719,11 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
     case SDL_EVENT_KEY_UP:
         mod_ = e.key.mod;
-        if (e.key.key == tapped_ && e.key.timestamp - tappedAt_ < 250000000ull && tapped(g)) return true;
+        if (int(e.key.key) == tapped_ && e.key.timestamp - tappedAt_ < 250000000ull && tapped(g)) return true;
         return false;
     case SDL_EVENT_KEY_DOWN:
         mod_ = e.key.mod;
-        if (!e.key.repeat) tapped_ = e.key.key, tappedAt_ = e.key.timestamp;
+        if (!e.key.repeat) tapped_ = int(e.key.key), tappedAt_ = e.key.timestamp;
         return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
     default: return false;
     }
@@ -866,7 +866,7 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (intel_.open) return intelKey(k, g);
     if (k == SDLK_F9 && g.front && g.war && !modal() && begun_) { intelOpen(g); return true; }
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
-    if (works_.open && worksKey(k)) return true;
+    if (works_.open && !seaPage_ && worksKey(k)) return true;
     if (k == SDLK_F7 && g.front && g.war && begun_ && (!modal() || works_.open)) { worksOpen(g, Trade); return true; }
     if (seaPage_ && seaTab_ == 4 && yardKey(k)) return true;
     if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }

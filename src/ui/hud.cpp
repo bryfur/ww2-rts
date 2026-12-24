@@ -191,9 +191,9 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         const bool wings = std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; });
         const int waits = armyWaits(g);
         coulds(g);
-        add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
-        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
+        add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_ && !pageLies(), [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
+        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_ && !pageLies(), [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_ && !pageLies(), [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
     }
     const std::string lit = aloft_ ? turn_.key : "";         // one of them at the most: propose.cpp
     auto point = [&](const char* key) { return std::string(lit == key ? "." : ""); };
@@ -206,7 +206,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     }
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", lit == "lab" ? n == 1 ? "Research: a team without work" : "Research: teams without work" : "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, point("lab"));
     if (aloft_) {
-        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
+        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_ && !pageLies(), [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
         if (front) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); }, point("intel"));
         add(Sign::Hall, "Government", lit == "paths" ? "Government: the next step on our path can begin" : could_.empty() ? "Government: our long aims, and decisions of state" : say("Government: our long aims, and %zu decisions you can take now", could_.size()), "hud:government", SDLK_F2, front, "your government decides in this war", pathsOpen_ || couldOpen_, [this, &g] { governmentOpen(g); }, lit == "paths" || lit == "could" ? "." : "");
     }

@@ -21,5 +21,6 @@ extern const char* const kShopId[nation::kShops];
 extern const char* const kShopName[nation::kShops];             // "Tank factories"
 inline bool of(const Sort& s, int kind) { return kind >= s.a && kind <= s.b; }
 
+int64_t harvest(const nation::Economy& e, const std::vector<nation::Month>& course);          // of a year, kilograms: it comes in within a few weeks
 int breadAhead(const app::Game& g, const campaign::Country& k, int& year);        // how bread will stand before the next harvest is in, thousandths
 }  // namespace ui

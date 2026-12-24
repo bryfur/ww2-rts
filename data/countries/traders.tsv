@@ -1,6 +1,6 @@
 # Who stands behind a trade route of an economy (id in its routes.tsv), for the page Trade: whose arms stand beside it. For the eye alone: what an embargo shuts is data/peace/sources.tsv.
-# books: whose economy. route: its id. who: countries by the names of the map, the greatest first, separated by ;. Out of the name and the note of the row in routes.tsv; where these name nobody, whoever sold most of it to that country in 1938, from memory.
-books	route	who
+# books: whose economy. route: its id. who: countries by the names of the map, the greatest first, separated by ;. Out of the name and the note of the row in routes.tsv; where these name nobody, whoever sold most of it to that country in 1938, from memory. by: ship where it goes by sea and its row in routes.tsv names no sea route; else empty
+books	route	who	by
 DE	lulea	Sweden
 DE	narvik	Sweden
 DE	oxelosund	Sweden
@@ -50,59 +50,59 @@ GB	grain	Canada;Argentina;Australia
 GB	bofors_buy	Sweden;Poland
 GB	hudsons	United States
 GB	curtiss	United States
-IT	coal_ruhr_sea	Germany
+IT	coal_ruhr_sea	Germany	ship
 IT	coal_ruhr_rail	Germany
 IT	coal_britain	United Kingdom
 IT	coal_poland	Poland;Turkey
-IT	scrap	United States;France
-IT	ore	Spain;Greece
+IT	scrap	United States;France	ship
+IT	ore	Spain;Greece	ship
 IT	steel	Germany;Belgium
 IT	steel_ruhr	Germany
-IT	petrol	United States
-IT	avgas	United States
-IT	gasoil	United States
-IT	fueloil	United States
+IT	petrol	United States	ship
+IT	avgas	United States	ship
+IT	gasoil	United States	ship
+IT	fueloil	United States	ship
 IT	oil_romania	Romania
 IT	petrol_romania	Romania
 IT	gasoil_romania	Romania
-IT	copper	United States;Chile
-IT	rubber	United Kingdom;Netherlands
+IT	copper	United States;Chile	ship
+IT	rubber	United Kingdom;Netherlands	ship
 IT	copper_ruhr	Germany
 IT	rubber_ruhr	Germany
 IT	petrol_ruhr	Germany
-IT	grain	Argentina;Hungary
+IT	grain	Argentina;Hungary	ship
 IT	stukas	Germany
-IT	spain_fighters	Spain
-IT	spain_bombers	Spain
-IT	spain_tanks	Spain
-IT	spain_guns	Spain
-IT	spain_lorries	Spain
-SU	rubber	United Kingdom
-SU	copper	United States
+IT	spain_fighters	Spain	ship
+IT	spain_bombers	Spain	ship
+IT	spain_tanks	Spain	ship
+IT	spain_guns	Spain	ship
+IT	spain_lorries	Spain	ship
+SU	rubber	United Kingdom	ship
+SU	copper	United States	ship
 SU	steel	Germany
 SU	germany_grain	Germany
 SU	germany_oil	Germany
 SU	germany_petrol	Germany
-SU	spain_tanks	Spain
-SU	spain_fighters	Spain
-SU	spain_bombers	Spain
-SU	aid_aircraft	United Kingdom;United States
-SU	aid_tanks	United Kingdom
-SU	aid_aluminium	United Kingdom;Canada
-SU	aid_copper	United States
-SU	aid_avgas	United States
-SU	aid_grain	United States
+SU	spain_tanks	Spain	ship
+SU	spain_fighters	Spain	ship
+SU	spain_bombers	Spain	ship
+SU	aid_aircraft	United Kingdom;United States	ship
+SU	aid_tanks	United Kingdom	ship
+SU	aid_aluminium	United Kingdom;Canada	ship
+SU	aid_copper	United States	ship
+SU	aid_avgas	United States	ship
+SU	aid_grain	United States	ship
 SU	china_fighters	China
 SU	china_bombers	China
-ES	oil_america	United States
-ES	avgas_america	United States
-ES	gasoil_america	United States
-ES	fueloil_america	United States
-ES	grain_plate	Argentina;Canada
+ES	oil_america	United States	ship
+ES	avgas_america	United States	ship
+ES	gasoil_america	United States	ship
+ES	fueloil_america	United States	ship
+ES	grain_plate	Argentina;Canada	ship
 ES	coal_britain	United Kingdom
-ES	scrap	United States
-ES	rubber	United Kingdom
-ES	copper	United Kingdom
-ES	trucks_in	United States;Germany
-ES	ore_britain	United Kingdom
-ES	ore_germany	Germany
+ES	scrap	United States	ship
+ES	rubber	United Kingdom	ship
+ES	copper	United Kingdom	ship
+ES	trucks_in	United States;Germany	ship
+ES	ore_britain	United Kingdom	ship
+ES	ore_germany	Germany	ship

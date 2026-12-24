@@ -586,6 +586,7 @@ private:
     std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
     float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price
     float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
+    bool portrait(Paint&, const app::Game&, Rect room, const std::string& what, int kind = -1);         // the photograph of a weapon or of what we live on, at the foot of the room; what: "arm-fr-" goes before it; kind: another of its sort will do
     void stepper(Paint&, app::Game&, float x, float my, const Lever&, bool small, const std::string& mark);           // my: its middle; mark: before the names for scripts
     static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
     const Trial& leverTrial(const Lever&, int to);

@@ -149,7 +149,9 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
 
     // ---- Forming: his own first, then the staff's, by their day ----
     y += 24 * s;
-    p.title(r.x0, y, "Forming", 20), y += 8 * s;
+    p.title(r.x0, y, "Forming", 20);
+    const float head = y;
+    y += 8 * s;
     struct Coming { int day; std::string name; float share; };
     std::vector<Coming> coming;
     for (auto& a : q.as.ready) if (!a.work && a.old) {
@@ -161,14 +163,13 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
     const float high = begunRows(p, g, r.x0, y, wide, y + 5 * 25 * s, true);
     y += high;
     int room = std::max(high > 0 ? 1 : 4, 5 - int(high / (25 * s)));
+    if (int(coming.size()) > room) p.sign(wide, head, say("and %d more after these", int(coming.size()) - room), 12, kFaint, Right);
     for (size_t i = 0; i < coming.size() && room > 0; ++i, --room, y += 25 * s) {
         const auto& v = coming[i];
         std::string name = v.name;
         for (const char* cut_ : {" is ready", " are ready"}) if (const size_t at = name.find(cut_); at != name.npos) name = name.substr(0, at);
-        const std::string rest = room == 1 && coming.size() > i + 1 ? say("and %zu more", coming.size() - i - 1) : "";
         p.sign(r.x0, y + 17 * s, fits(p, name, 14, wide - r.x0 - 250 * s), 14);
         if (v.share >= 0) p.t.box(wide - 236 * s, y + 9 * s, wide - 130 * s, y + 17 * s, alpha(kInk, 0.12f)), p.t.box(wide - 236 * s, y + 9 * s, wide - 236 * s + 106 * s * v.share, y + 17 * s, alpha(kInk, 0.55f));
-        else if (!rest.empty()) p.sign(wide - 236 * s, y + 17 * s, rest, 12.5f, kFaint);
         p.sign(wide, y + 17 * s, dayWords(v.day), 13.5f, kInk, Right);
     }
     if (coming.empty() && high <= 0) p.sign(r.x0, y + 17 * s, "No division is forming.", 14, kFaint), y += 25 * s;
@@ -179,7 +180,7 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
     for (auto& w : wants(eco)) for (auto& o : w.of) if (o.kind == Work::Raise) raise.push_back(o.what);
     for (size_t i = 0; i < c.designs.size(); ++i) if (c.designs[i].nation == g.nation && c.designs[i].what >= 0) kinds.push_back(kOwn + int(i));
     for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division && (d.types[i].id != "garrison" || !d.names.german) && (eco.divisions(int(i)) > 0 || std::find(raise.begin(), raise.end(), int(i)) != raise.end())) kinds.push_back(int(i));
-    if (std::find(kinds.begin(), kinds.end(), q.kind) == kinds.end()) q.kind = raise.empty() ? kinds.empty() ? -1 : kinds[0] : raise[0];
+    if (std::find(kinds.begin(), kinds.end(), q.kind) == kinds.end()) q.kind = [&] { for (int i : raise) if (design::typeOf(c, *k, i, eco.today()) >= 0) return i; return raise.empty() ? kinds.empty() ? -1 : kinds[0] : raise[0]; }();
     if (q.sheet == 1 && q.kind < 0) peopleSheet(p, g, r);
     if (q.kind < 0) return;
     auto patternAt = [&](int kind) -> const Pattern& { return d.patterns[size_t(kind >= kOwn ? std::max(0, c.patternOf(kind - kOwn)) : d.coming(kind, eco.today()))]; };
@@ -208,7 +209,7 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
         p.sign(wide - 172 * s, ty, field ? std::to_string(field) : "-", 15, field ? kInk : kFaint, Right);
         const bool can = i >= kOwn || std::find(raise.begin(), raise.end(), i) != raise.end();
         const std::string lack = can ? lacking(eco, patternAt(i).need) : "";
-        p.sign(wide, ty, !can ? "not raised any more" : lack.empty() ? "nothing" : fits(p, lack.substr(0, lack.find(", ")) == lack ? lack : lack.substr(0, lack.find(", ")) + " ...", 13.5f, 156 * s), 13.5f, !can ? kFaint : lack.empty() ? kBlue : kInk, Right);
+        p.sign(wide, ty, !can ? "not raised" : lack.empty() ? "nothing" : fits(p, lack.substr(0, lack.find(", ")) == lack ? lack : lack.substr(0, lack.find(", ")) + " ...", 13.5f, 156 * s), 13.5f, !can ? kFaint : lack.empty() ? kBlue : kInk, Right);
         hots_.push_back({at, [this, i] { works_.kind = i, sound::play(sound::Cue::Paper); }, {}, i >= kOwn ? say("kind:own%d", i - kOwn + 1) : "kind:" + d.types[size_t(i)].id});
         y += row;
     }
@@ -233,7 +234,17 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
         stepper(p, g, e - 73 * s, ly + 13 * s, v, true, "");
         ly += 27 * s;
     }
-    if (type < 0) { if (q.sheet == 1) peopleSheet(p, g, r); return; }
+    if (type < 0) {                                             // none of them is there yet, nor in the plan: what it takes, and the order
+        y = r.y0 + 72 * s;
+        p.sign(x, y, fits(p, noun(d, what), 21, e - x), 21), y += 24 * s;
+        const std::string lack = lacking(eco, patternAt(q.kind).need);
+        for (auto& t : p.lines("Takes " + outfit(patternAt(q.kind)) + ".", 13, e - x)) p.sign(x, y, t, 13), y += 17 * s;
+        for (auto& t : p.lines(lack.empty() ? "The depots have everything for it today." : "Not in the depots today: " + lack + ".", 13, e - x)) p.sign(x, y, t, 13, lack.empty() ? kBlue : kRed), y += 17 * s;
+        y += 2 * s, p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 5 * s;
+        if (std::find(raise.begin(), raise.end(), what) != raise.end()) { Work v; v.kind = Work::Raise, v.what = what, v.place = q.towns.empty() ? -1 : q.towns[0]; orderRow(p, g, x, y, e, "raise", v, "Raise"); }
+        if (q.sheet == 1) peopleSheet(p, g, r);
+        return;
+    }
     const campaign::Type& t = c.types[size_t(type)];
     const Pattern& w = patternAt(q.kind);
     y = r.y0 + 72 * s;
@@ -246,23 +257,27 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
         sound::play(sound::Cue::Paper);
     }, kBlue, "design:new");
     y += 12 * s;
-    // What is in it, two columns of short lines.
+    // What is in it, a short line each; beside it men and machines of its kind.
     const design::Count n = design::count(q.yard, c, type);
-    float cx = x, cy = y + 10 * s;
-    const float half = (e - x) / 2;
+    const float from = y + 2 * s;
+    y += 10 * s;
     for (int a = 0; a < design::kArms; ++a) if (const int m = n[size_t(a)]) {
-        p.sign(cx + 18 * s, cy + 4 * s, std::to_string(m), 14, kInk, Right), p.sign(cx + 25 * s, cy + 4 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13);
-        if (cx > x) cx = x, cy += 18 * s; else cx = x + half;
+        p.sign(x + 18 * s, y + 5 * s, std::to_string(m), 14, kInk, Right), p.sign(x + 26 * s, y + 5 * s, std::string(m == 1 ? kArms_[a].one : kArms_[a].many) + " of " + [&] { std::string v = kArms_[a].name; v[0] = char(std::tolower(v[0])); return v; }(), 13.5f);
+        y += 17.5f * s;
     }
-    if (cx > x) cy += 18 * s;
-    y = cy + 2 * s;
+    static const char* const sorts[] = {"infantry", "cavalry", "mountain", "motor", "panzer", "fortress"};
+    y = std::max(y, from + 122 * s);
+    const float tall = y - from - 2 * s;
+    const std::string shows = std::string("division.") + sorts[std::min<size_t>(size_t(t.kind), 5)];
+    pictured(p, g, {e - tall * 1.5f, from, e, from + tall}, shows);
+    if (clips_[shows].empty()) portrait(p, g, {x, from, e, from + tall}, shows, t.kind == campaign::Type::Panzer ? LightTank : t.kind == campaign::Type::Motor ? Truck : Rifle);
+    y += 4 * s;
     worth(p, g, x, y, e, t, nullptr, w.need);
     y += 8 * s;
     p.t.box(x, y, e, y + l, alpha(kRule, 0.9f)), y += 5 * s;
     if (own >= 0 || std::find(raise.begin(), raise.end(), what) != raise.end()) {
         Work v;
         v.kind = Work::Raise, v.what = what, v.amount = own >= 0 ? 1 + c.patternOf(own) : 0, v.place = q.towns.empty() ? -1 : q.towns[0];
-        const float line = y;
         y += orderRow(p, g, x, y, e, "raise", v, "Raise") + 2 * s;
         if (const auto o = q.orders.find("raise"); o != q.orders.end() && o->second.place >= 0 && y < laws_ - 16 * s) {
             const std::string town = "At " + c.townAt(o->second.place) + say(", %d weeks of training. Change town", d.types[size_t(what)].weeks);
@@ -271,7 +286,6 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
             hots_.push_back({at, [this] { auto& v2 = works_; int& now_ = v2.orders["raise"].place; auto i = std::find(v2.towns.begin(), v2.towns.end(), now_); now_ = i == v2.towns.end() || ++i == v2.towns.end() ? v2.towns[0] : *i, sound::play(sound::Cue::Pencil); }, {}, "raise:town"});
             y += 22 * s;
         }
-        (void)line;
     }
     // One that is there, behind the front: of several the next.
     std::vector<Work> turns;
@@ -288,9 +302,6 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
             y += 20 * s;
         }
     } else if (own >= 0 && turns.empty() && y < laws_ - 24 * s) p.sign(x, y + 14 * s, "None can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint), y += 22 * s;
-    // Men and machines of its kind, where the page has room for a photograph.
-    static const char* const sorts[] = {"infantry", "cavalry", "mountain", "motor", "panzer", "fortress"};
-    if (const float tall = std::min(laws_ - 10 * s - y, 170 * s); tall > 84 * s) pictured(p, g, {e - tall * 1.5f, laws_ - 8 * s - tall, e, laws_ - 8 * s}, std::string("division.") + sorts[std::min<size_t>(size_t(t.kind), 5)]);
     if (q.sheet == 1) peopleSheet(p, g, r);
 }
 

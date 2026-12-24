@@ -6,7 +6,10 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '2'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'R', '1'};        // after MP0 to MPz and MQ0 to MQz
+// The mark stays as long as nothing but optional parts are added, in rising numbers and before the 1 at the end: then older wars open in newer programs.
+// Whoever changes anything else gives a new mark and takes the old ones out of ours().
+bool ours(const uint8_t* p) { return !std::memcmp(p, kMagic, 8) || !std::memcmp(p, "WW2CAMQz", 8); }        // Qz: 23 December 2026, before the books and the manoeuvres
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -331,6 +334,15 @@ template <class A> void Campaign::visit(A& a) {
         });
         for (Unit& u : units) all(u.theatre);
     }
+    // Manoeuvres in peace, exercise.cpp: only if there have been any. It begins with a 20.
+    bool drills = !exercises.empty() || !drilled.empty() || exercised >= 0;
+    if constexpr (A::reading) drills = a.ok && a.p != a.end && *a.p == 20, exercises.clear(), drilled.clear(), exercised = -1;
+    if (drills) {
+        uint8_t mark = 20;
+        a.number(mark);
+        all(exercised), a.list(drilled, [&](Drilled& d) { all(d.unit, d.hour); });
+        a.list(exercises, [&](Exercise& e) { all(e.cell, e.since, e.until), a.list(e.units, [&](int32_t& i) { a.number(i); }), a.list(e.skill, [&](int16_t& i) { a.number(i); }); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -376,6 +388,8 @@ bool Campaign::sound() const {
     for (auto& h : hqs) ok &= cell(h.thin) && cell(h.chance) && h.duty < Duty::kDuties && h.wish < Hq::kWishes;
     for (size_t i = 0; i < earth.size(); ++i) ok &= on(earth[i].cell) && earth[i].nation < kNations && earth[i].made >= 0 && earth[i].made <= 1000 && (!i || earth[i - 1].cell < earth[i].cell);
     for (auto& f : forays) ok &= f.unit >= 0 && size_t(f.unit) < units.size() && on(f.cell);
+    for (auto& d : drilled) ok &= d.unit >= 0 && size_t(d.unit) < units.size();
+    for (auto& e : exercises) { ok &= on(e.cell) && !e.units.empty() && e.units.size() == e.skill.size(); for (int32_t i : e.units) ok &= i >= 0 && size_t(i) < units.size(); }
     for (auto& k : covers) ok &= k.nation > 0 && k.nation < kNations && k.size >= 0;
     for (auto& u : units) for (auto& p : u.been) ok &= p.kind <= Post::Garrison && p.facing >= 0 && p.facing < 8 && p.slots > 0 && p.slot < p.slots && p.shut < 2 && on(p.cell) && cell(p.next);
     for (size_t i = 0; i < hqs.size(); ++i) {
@@ -444,7 +458,7 @@ bool Campaign::sound() const {
 }
 
 bool Campaign::load(const std::vector<uint8_t>& b) {
-    if (!ground || b.size() < 16 || std::memcmp(b.data(), kMagic, 8)) return false;
+    if (!ground || b.size() < 16 || !ours(b.data())) return false;
     uint64_t check;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
     if (check != sum(b.data(), b.size() - 8)) return false;     // damaged on the way

@@ -593,7 +593,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     }
     y -= 14 * s;
     auto sign = [this, &g, id = q.id](int n) {
-        g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
+        did("paper"), g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
         sound::play(sound::Cue::Stamp), paperDone(g);
     };
     if (!plain) for (size_t i = 0; i < q.answers.size(); ++i) {

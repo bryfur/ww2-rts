@@ -62,7 +62,7 @@ vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1
     tiles = clamp(tiles + 0.4 * (n1 - 0.5), 0.0, 1.0);
     float share = tiles;
     vec3 slate = mix(vec3(0.34, 0.34, 0.345), vec3(0.52, 0.51, 0.49), r1), red = mix(vec3(0.46, 0.31, 0.24), vec3(0.60, 0.44, 0.335), r1), most = mix(vec3(0.430, 0.422, 0.412), vec3(0.535, 0.395, 0.310), tiles), wall_ = vec3(0.70, 0.65, 0.56);
-    if (own.w > 0u) {                                               // measured on the models themselves
+    if ((own.w & 1u) != 0u) {                                               // measured on the models themselves
         vec4 o = unpackUnorm4x8(own.x);
         vec3 plain_ = unpackUnorm4x8(own.y).rgb;
         wall_ = unpackUnorm4x8(own.z).rgb, share = o.a, most = 0.80 * mix(plain_, o.rgb, share) + 0.20 * wall_;

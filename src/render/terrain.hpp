@@ -34,6 +34,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float earth[physics::Earth::kLevels][4];
     float wind[2], night[2];
     float globe[4];
+    float sheet[4];                     // degrees: how far south the chart goes, and its western edge there
 };
 
 class Terrain {
@@ -73,6 +74,7 @@ public:
     render::Trodden trodden;                        // what has been driven or dug over close to the eye
     struct Stats { int tiles = 0, resident = 0, pending = 0, things = 0, uploads = 0; } stats;
     float tint = 0;                                 // 1: the colours of the countries lie on the land
+    bool going = false;                             // instead of them the ground as an army finds it: firm, soft, mud, frozen, snow
     // Other colours for the countries, by id as 0xAABBGGRR, and laid on thicker: a picture of something else than whose land it is. Empty: their own.
     void lands(const std::vector<uint32_t>& colours);
     // Which countries keep their lamps covered at night, by id: every one that is at war did.
@@ -165,6 +167,7 @@ private:
     uint32_t owners_seen_ = 0;          // World::ownerChanges() the picture stands at
     int pending_ = 0, fading_ = 0;
     int64_t skyHour_ = INT64_MIN;
+    const void* skyOf_ = nullptr;
     double drift_[2] = {};
     std::vector<Drawn> drawn_;
     uint32_t rim_ = 0;                              // how many of them, the last ones, reach beyond the chart or fade

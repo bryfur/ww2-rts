@@ -22,6 +22,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec2 wind;                                  // metres a second, towards the east and north
     vec2 night;                                 // how dark it is, 0 by day; how much of the light in houses and streets burns at this hour
     vec4 globe;                                 // how much of the chart's own land is still to be seen over the globe; 1: the globe is there, 2: the picture goes beyond the chart, which ends in it; the finest level its pictures have; 1: the land is a ball, not a plane
+    vec4 sheet;                                 // degrees: how far south the chart goes, and its western edge there
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;

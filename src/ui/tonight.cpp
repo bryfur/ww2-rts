@@ -50,7 +50,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     std::vector<Row> others;
     std::vector<uint8_t> beside(c.nations.size());
     for (int k : c.ground->landCells) if (c.owner[size_t(k)] == g.nation) for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(k, d); q >= 0 && c.owner[size_t(q)] < beside.size()) beside[c.owner[size_t(q)]] = 1;
-    for (size_t n = 1; n < c.nations.size(); ++n) if (int(n) != g.nation && !c.nations[n].fallen && (beside[n] || c.enemies(g.nation, uint8_t(n)) || c.nations[n].name == "United Kingdom" || c.nations[n].name == "Soviet Union" || c.nations[n].name == "Germany" || c.nations[n].name == "France")) if (const Could o = army(c, uint8_t(n)); o.all > 0) others.push_back({uint8_t(n), o});
+    for (size_t n = 1; n < c.nations.size(); ++n) if (int(n) != g.nation && !c.nations[n].fallen && !c.keeper(uint8_t(n)) && (beside[n] || c.enemies(g.nation, uint8_t(n)) || c.nations[n].name == "United Kingdom" || c.nations[n].name == "Soviet Union" || c.nations[n].name == "Germany" || c.nations[n].name == "France")) if (const Could o = army(c, uint8_t(n)); o.all > 0) others.push_back({uint8_t(n), o});
     std::stable_sort(others.begin(), others.end(), [](auto& a, auto& b) { return a.could.by[2] > b.could.by[2]; });
     if (others.size() > 8) others.resize(8);
     float most = we.all;

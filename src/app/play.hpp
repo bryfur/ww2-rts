@@ -20,6 +20,7 @@ public:
     std::function<void(const SDL_Event&)> send;
     std::function<void(const std::string& name)> shot;
     std::function<void(double x, double y, double dist, double yaw, double tilt)> look;     // be there
+    std::function<void(const std::string& day)> sky;            // sky 1941-10-22: the weather and the ground of that day over the war as it stands; sky: its own again
     std::function<bool(double x, double y, float& sx, float& sy)> project;     // where a place of the map is in the picture
     std::function<void(int&, int&, int&)> rooms;                // pieces and pages of models that the last picture wanted, and how many had no room
     std::function<void(double dist)> zoom;                      // glide
@@ -237,6 +238,7 @@ public:
                 for (auto& t : g.things) n += t.name.rfind(a.at(0), 0) == 0 && std::hypot(t.x - at_[0], t.y - at_[1]) < std::atof(a.at(2).c_str());
                 printf("%s there: %d %s%s\n", n >= std::atoi(a.at(1).c_str()) ? "ok     " : "NOBODY ", n, a[0].c_str(), g.paused ? ", the clock stands" : ""), good_ &= n >= std::atoi(a.at(1).c_str());
             } else if (what == "shot") shot(a.at(0));
+            else if (what == "sky") sky(a.empty() ? "" : a[0]), run(0.1);
             else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it
                 int pieces = 0, pages = 0, starved = 0;
                 run(1), rooms(pieces, pages, starved);

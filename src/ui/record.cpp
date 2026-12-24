@@ -77,6 +77,60 @@ static bool belongs(const Campaign& c, const std::string& id, const std::string&
 static std::string monthWords(int month) { const calendar::Date d = calendar::dateOfMonth(month); return std::string(calendar::monthName(d.month)) + " " + std::to_string(d.year); }
 
 
+// ---- A land that another state rules, or whose ground another's troops use: data/countries/lands.tsv ------------------------------------------
+static std::vector<std::string> cut(const std::string& s) { std::vector<std::string> out(1); for (char k : s) if (k == ';') out.emplace_back(); else out.back() += k; return out; }
+static std::vector<std::string> landRow(const Campaign& c, int land) {
+    std::vector<std::string> now;
+    const std::string day = iso(c.hour / 24);
+    for (auto& f : rows(countries() + "/lands.tsv", c.nations[size_t(land)].name)) if (f.size() > 7 && f[1] <= day) now = std::move(f);
+    return now;
+}
+// What the record has about it up to the end of last month, by whoever's hand it was.
+static std::vector<app::Paper::Entry> landLines(const Campaign& c, const std::vector<std::string>& row) {
+    std::vector<std::pair<std::string, app::Paper::Entry>> all;
+    const std::string month = iso(c.hour / 24).substr(0, 7);
+    for (auto& of : cut(row[7])) {
+        std::ifstream in(countries() + "/" + of + "/record.tsv");
+        for (std::string line; std::getline(in, line);) {
+            std::vector<std::string> f(1);
+            for (char k : line) if (k == '\t') f.emplace_back(); else f.back() += k;
+            std::string told;
+            if (line.empty() || line[0] == '#' || f.size() < 3 || f[0] == "month" || f[0].size() < 7) continue;
+            const auto words = cut(row[6]);
+            if (std::none_of(words.begin(), words.end(), [&](auto& w) { return f[2].find(w) != std::string::npos; }) || !belongs(c, of, f[0], f, told) || told.empty() || told >= month) continue;
+            all.push_back({told, {monthWords(calendar::monthOf(calendar::dayOf(std::atoi(told.c_str()), std::atoi(told.c_str() + 5), 1))) + ". " + (f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], of) : ""}});
+        }
+    }
+    std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first < b.first; });
+    std::vector<app::Paper::Entry> out;
+    for (auto& [m, e] : all) out.push_back(std::move(e));
+    return out;
+}
+void Ui::landDress(const Campaign& c) {
+    landShort_.clear(), landLines_ = 0;
+    const auto f = land_ ? landRow(c, land_) : std::vector<std::string>{};
+    if (f.empty()) return;
+    landShort_ = f[3];
+    std::vector<CountryPage::Part> first;
+    first.push_back({"Rule", {{f[4]}}});
+    if (!f[5].empty() && c.war(uint8_t(land_))) first.push_back({"The war", {{f[5]}}});
+    landPage_.parts.insert(landPage_.parts.begin(), first.begin(), first.end());
+    landLines_ = int(landLines(c, f).size());
+}
+void Ui::landRecord(app::Game& g) {
+    const Campaign& c = *g.war;
+    const auto f = landRow(c, land_);
+    if (f.empty()) return;
+    const std::string id = "landrecord:" + f[0];
+    std::erase_if(g.papers, [&](auto& q) { return q.id.starts_with("landrecord:"); });
+    app::Paper q;
+    q.id = id, q.kind = app::Paper::Record, q.from = "The record", q.title = f[0];
+    q.text = "What was done to its people until today, as history has it. Nothing decided at this table changes it.";
+    q.hour = c.hour, q.due = c.hour + 24, q.entries = landLines(c, f);
+    g.report(say("record of %s: %zu lines", f[0].c_str(), q.entries.size()));
+    g.papers.push_back(std::move(q)), put_[id] = 1, open_ = id, choice_ = -1, readTop_ = 0, sound::play(sound::Cue::Paper);
+}
+
 // What kind of state this is, before anything is played: opening.tsv of his country.
 static void opening(app::Game& g, std::map<std::string, int>& put) {
     const Campaign& c = *g.war;

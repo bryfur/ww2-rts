@@ -40,4 +40,15 @@ inline Dir fromChart(double x, double y) {
 // Metres over the ground.
 inline double metres(Dir a, Dir b) { const Dir d = a - b; return 2 * kR * std::asin(std::min(1.0, std::sqrt(dot(d, d)) / 2)); }
 
+// Where Europe's chart lies on the ball, degrees: the map as it was first made, and the land south of it once that is there (World::openSouth). shaders/globe.glsl,
+// chartShare(), has the same.
+inline bool southern = false;                       // set once, when the map is opened
+constexpr bool european(double lon, double lat) { return lon > -25 && lon < 60 && lat > 34 && lat < 72; }
+constexpr double kSouth = 20, kSouthWest = -17;
+inline bool charted(double lon, double lat) { return european(lon, lat) || (southern && lon > kSouthWest && lon < 60 && lat > kSouth && lat < 72); }
+// Far enough inside that nothing of the globe shows through.
+inline bool inner(double lon, double lat) {
+    return lon < 56.7 && lat < 69.95 && ((lon > -21.7 && lat > 36.05) || (southern && lon > kSouthWest + 3.3 && lat > kSouth + 2.05));
+}
+
 }  // namespace map::ball

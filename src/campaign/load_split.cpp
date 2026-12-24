@@ -57,6 +57,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism::Town w;
         if (!s || !side(t, i, w.side)) return false;
         w.name = t.at(i, "name"), w.cell = place(t, i), w.reach = float(std::atof(t.at(i, "reach").c_str())), w.with = t.at(i, "with"), w.doubt = int16_t(t.number(i, "doubt"));
+        if (w.cell < 0 && !g.south()) continue;                 // the ground of a war begun before the map had the south
         if (w.cell < 0 || w.reach <= 0) return error = t.where(i) + "off the map, or no reach", false;
         s->towns.push_back(std::move(w));
     }
@@ -92,6 +93,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         if (!s || !side(t, i, w.side)) return false;
         w.staff = t.at(i, "staff"), w.kind = t.at(i, "kind"), w.name = t.at(i, "name"), w.place = t.at(i, "place"), w.commander = t.at(i, "commander"), w.cell = place(t, i), w.men = t.number(i, "men"), w.volunteers = t.number(i, "volunteers");
         w.guns = int16_t(t.number(i, "guns")), w.tanks = int16_t(t.number(i, "tanks")), w.skill = int16_t(t.number(i, "skill")), w.holds = int16_t(t.number(i, "holds"));
+        if (w.cell < 0 && !g.south()) continue;
         if (w.cell < 0 || std::none_of(s->kinds.begin(), s->kinds.end(), [&](auto& k) { return k.side == w.side && k.id == w.kind; }) || std::none_of(s->staffs.begin(), s->staffs.end(), [&](auto& k) { return k.side == w.side && k.id == w.staff; })) return error = t.where(i) + "no such place, kind or staff", false;
         s->forces.push_back(std::move(w));
     }

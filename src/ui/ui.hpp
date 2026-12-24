@@ -870,6 +870,7 @@ private:
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
     bool modal() const { return menu_ || (!stories_.empty() && stories_[0].open) || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    void opened(app::Game&);
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

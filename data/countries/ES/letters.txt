@@ -80,7 +80,7 @@ letter es_cold
 from DE
 writer The German Ambassador
 title He has taken note
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90
+need said:es_offer-1, !said:es_cool, !said:es_warm, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90|!army:ES-13
 weight 92
 days 10
 text Hitler has received the General kindly. His staff has put three questions: for how many days the petrol lasts, what the people eat, and how many divisions can march.
@@ -104,7 +104,7 @@ letter es_cool
 from DE
 writer The German Ambassador
 title He has read our other letters
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, wary:DE-ES-14
+need said:es_offer-1, !said:es_cold, !said:es_warm, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, army:ES-13, wary:DE-ES-14
 weight 92
 days 10
 text Hitler has received the General for a quarter of an hour. Nobody has asked for how many days our petrol lasts. Berlin knows, and it knows whose petrol it is.
@@ -128,12 +128,12 @@ letter es_warm
 from DE
 writer The German Ambassador
 title He takes us at our word
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, !wary:DE-ES-14
+need said:es_offer-1, !said:es_cold, !said:es_cool, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, army:ES-13, !wary:DE-ES-14
 weight 92
 days 10
 text Hitler's staff has put three questions: for how many days the petrol lasts, what the people eat, and how many divisions can march. It has written the answers down twice.
 text An admiral in a grey suit is in Algeciras with three officers and counts the guns on the Rock through a window. Berlin offers instructors, and heavy guns for the coast. It asks for a month, and not yet for a day.
-source GARCIAPEREZ07 pp. 100-101: Canaris and his officers at the Strait at the end of July 1940. That a Spain with bread, petrol and Berlin's trust would have been taken at its word is the game's
+source GARCIAPEREZ07 pp. 100-101: Canaris and his officers at the Strait at the end of July 1940. That a Spain with bread, petrol, an army and Berlin's trust would have been taken at its word is the game's
 answer Show them the Rock from our side
 costs From now on he knows our roads as well as we do.
 gives drill 25;works GB 500;favour DE 7 opened the Strait to its staff;alarm DE -8;alarm GB 9
@@ -160,9 +160,16 @@ text He offers wheat that is at sea already and petrol for the lorries. For this
 source HOARE40; RAINBIRD22 pp. 56-62. The word about Morocco is ours, after what was said in London that summer
 answer Take both, and give him our word
 if !wary:GB-ES-22
+else He does not ask for our word. He has read what we signed elsewhere, he says, and would not know what to do with it.
 costs He believes it because we have kept the one before.
 gives goods grain 45 in 30d;goods petrol 12 in 30d;alarm GB -6;alarm DE 5;will -1
 told Spain gives London its word that it stays out, and gets wheat and petrol
+answer Show him what stands on our borders
+if army:ES-13
+else What he would most like to hear is that we could stop somebody. Our General Staff would rather not say what stands between the Bidasoa and the Rock.
+costs Whoever can shut a door is paid better than whoever promises to.
+gives goods grain 35 in 30d;goods petrol 8 in 30d;alarm GB -4;alarm DE 2;will 2
+told Spain tells London that it can hold its own border, and gets wheat for it
 answer Take the wheat, and say that nothing has been decided
 stands
 costs It is the truth.
@@ -727,3 +734,83 @@ answer Let in whoever has a pass
 costs The passes are printed in Bordeaux.
 gives alarm DE -5;alarm GB 6;will -2
 told German officers travel in Spain
+
+# ==== The winter after: the question that comes back, and two things that nobody has signed
+letter es_passage
+from DE
+writer The German Ambassador
+title Twenty days to the Rock
+need stands:DE-ES, beaten:FR, war:DE-GB, !war:ES, !losing:DE, season:11-12|season:1-3
+weight 82
+days 10
+text A German corps lies between Bordeaux and the Bidasoa and practises on a hill that has the shape of Gibraltar. An admiral has come to Madrid and names a day. On that day it would cross our border.
+text Hitler has written himself. He speaks of the two of us and of history, and says that our wheat will not come from London in the end. He does not say from where it will come.
+source AVALON_ES nos. 11, 12; WP_ESWW2
+answer Give him the reasons, one by one
+stands
+costs Bread, petrol, the railways, the Canaries. All of them are true, and he has heard them all.
+gives alarm DE 4;alarm GB -3;will 1
+told Spain tells Hitler why it cannot let his army through
+answer Name our conditions again
+costs They are the same as last time, and a little longer.
+gives alarm DE 1;alarm GB 3;favour DE 2 never quite said no
+told Spain names its conditions to Hitler once more
+answer Let him count what stands on the Pyrenees
+if army:ES-13
+else Our own General Staff has worked out how long the Pyrenees would hold. The figure lies in an envelope, and nobody has asked for it.
+costs It is not said in one word of the letter. He understands it.
+gives troops 4 -1.64 42.82 Pamplona;alarm DE 9;alarm GB -9;will 3
+told Four more Spanish divisions move to the Pyrenees, and Hitler gets a polite letter
+
+letter es_typhus
+from ES
+writer The Director of Health
+title Lice
+place -4.42 36.72 Málaga
+sign bread
+need !war:ES, bread:ES-74, season:1-5
+weight 57
+days 10
+again 10
+text In Málaga whole streets are in bed with fever, and in Seville and the suburbs of Madrid it begins. It is typhus. Lice carry it, and they live where people have one shirt, no soap and no coal to boil water.
+text He asks for soap, coal and flour, in this order. He writes that the doctors are falling ill too.
+source INE43 infectious diseases: 1,640 dead by the official count in 1941, three in 1935
+answer Give him what he asks for
+costs It is missing in Bilbao and in Barcelona, where nobody is ill yet.
+gives goods coal -25;gold -2;goods grain -5;will 2
+told Soap, coal and flour go to the towns with typhus
+answer Buy soap and medicines abroad
+costs Lisbon has both, for gold.
+gives gold -4;will 1
+told Spain buys soap and medicines in Lisbon
+answer It goes away in summer
+stands
+costs It does, and comes back.
+gives will -3
+told Nothing is sent to the towns with typhus
+
+letter es_santander
+from ES
+writer The Civil Governor of Santander
+title The wind brought it
+place -3.80 43.46 Santander
+sign bread
+need !war:ES, from:1941-02-14, season:2-3
+weight 71
+days 8
+text In the night a storm from the south has carried a fire through the old town, from the harbour to the cathedral. It burnt for two days. Hardly anybody has died, and some ten thousand people have no roof.
+text They sleep in schools and in the railway station. The Governor asks for tents, bread and window glass, and he would like to know what he may promise them.
+source WP_SANTANDER
+answer Tents and field kitchens from the army, tonight
+costs Two divisions sleep in barns until spring.
+gives goods grain -3;drill -4;will 3
+told The army puts up tents in Santander
+answer Steel, cement and glass, and build it anew
+costs They come from what was meant for railways and mines.
+gives dial steel.civil 94% for 4;gold -2;will 2
+told The old town of Santander is to be built anew
+answer The province will help
+stands
+costs The province has what it had before the fire, less Santander.
+gives will -2
+told The Governor of Santander is told to help himself

@@ -109,6 +109,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
         else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "strength") e.kind = E::Strength, ok = t.size() == 2 && value(1) && e.value >= 10 && e.value <= 100;
         else if (t[0] == "troops") {                            // "troops 2 -5.45 36.13 Algeciras"
             e.kind = E::Troops, ok = t.size() >= 5 && value(1) && e.value > 0;
             for (size_t k = 2; ok && k < t.size(); ++k) e.key += (k > 2 ? " " : "") + t[k];
@@ -351,7 +352,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             if (star) all.erase(0, 1);
             const size_t colon = all.find(": ");
             if (n < 1 || colon == std::string::npos) return bad("the answer has no price");
-            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}, false, {}, {}};
+            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}, false, {}, {}, {}};
             a.price[0] = char(std::toupper(static_cast<unsigned char>(a.price[0])));
             if (std::string why; !effects(d, int(p), act.at(i, "effects"), a.effects, why)) return bad(why);
             a.books = !a.effects.empty() && std::all_of(a.effects.begin(), a.effects.end(), [](auto& e) { return e.books(); });

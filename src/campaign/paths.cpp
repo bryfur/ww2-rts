@@ -15,7 +15,9 @@ constexpr int kSkilled = 750;                                   // experience be
 void Campaign::ordered(const states::Act& a) {
     const uint8_t me = a.by >= 0 ? cabinets.nation[size_t(a.by)] : uint8_t(0), other = a.about >= 0 ? cabinets.nation[size_t(a.about)] : uint8_t(0);
     if (!me) return;
-    if (a.text.starts_with("troops:")) {                        // the nearest divisions that can go there, as if he had sent them: station.cpp. Their neighbours see them by themselves
+    if (a.text == "strength") {                                 // who is kept with the colours, or sent home
+        if (!war(me)) for (Unit& u : units) if (u.nation == me && !u.gone_() && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && u.state != State::Mobilising) u.men = u.start * a.row / 100;
+    } else if (a.text.starts_with("troops:")) {                        // the nearest divisions that can go there, as if he had sent them: station.cpp. Their neighbours see them by themselves
         char* end = nullptr;
         const double lon = std::strtod(a.text.c_str() + 7, &end), lat = std::strtod(end, nullptr);
         double x, y;

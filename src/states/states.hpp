@@ -57,14 +57,14 @@ struct Fact {
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, kKinds } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, Strength, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
     int in = 0;                                                 // quarters until it begins; below 0: days
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
     // Drill: its divisions learn, thousandths of experience. Staff: orders take so many per cent of the time they took. Works: field works along the border with a, thousandths. Send: so many divisions more for an ally over the sea. Guard: of us at a. Stake: what question a is
     // worth to us, points more. Rest: our government comes no more to row a by itself. Urge: points on its wish for row a. Favour: counts so many points with a whenever we ask it for something; key: what it was, after "we have". Drop: our claim to question a. Anew: a new
     // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
-    // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. `quarters`, too, counts days below 0
+    // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. Strength: so many per cent of its men each of our divisions has with the colours, in peace. `quarters`, too, counts days below 0
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
     int by = -1;                                            // whose: set when it is done
     bool books() const { return kind == Dial || kind == Goods || kind == Gold; }
@@ -114,7 +114,7 @@ struct Data {
         int power = -1, from = 0;                               // the first day of its quarter
         std::string id, topic, text;
         Facts needs;
-        struct Answer { std::string word, price; std::vector<Effect> effects; bool books = false; Facts when; std::string told; };       // books: it does nothing but turn dials, and is offered only while an economy is kept for this state. when: a letter's, offered only while this holds; told: in the diary
+        struct Answer { std::string word, price; std::vector<Effect> effects; bool books = false; Facts when; std::string told, missing; };       // books: it does nothing but turn dials, and is offered only while an economy is kept for this state. when: a letter's, offered only while this holds, and what the letter says instead while it does not; told: in the diary
         std::vector<Answer> answers;
         int star = -1;                                          // what history chose, and what silence means. Never shown. -1: the text names none, and silence changes nothing
         // A letter: it has no quarter, and comes when what it needs is so (letters.txt, docs/questions.md, section 6). `star` is what silence means, whether history chose it or not.

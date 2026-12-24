@@ -827,6 +827,7 @@ void States::effect(const Effect& e, int by) {
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
     case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
+    case E::Strength: act(What::Order, by, -1, -1, e.value, "strength"); break;
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;

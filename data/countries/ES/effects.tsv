@@ -47,8 +47,8 @@ quarter	topic	choice	needs	effects	text	note
 1941Q4	Wolfram	3		alarm GB -6;alarm DE 6;favour GB 6 sold it all the ore for hard steel;dial route.oil_america 125% for 4;dial route.avgas_america 125% for 4;dial route.gasoil_america 125% for 4;dial route.fueloil_america 125% for 4;dial route.ore_germany 60% for 4		
 act	esneutral	2		alarm GB 3;alarm FR 3;alarm DE -1;wait 30		
 act	esneutral	3		alarm GB 10;alarm FR 10;alarm DE -8;favour DE 5 stood by it openly when the war began		
-act	esdemob	2		drill 15;alarm FR 1;will 1;dial callup.army 80% for 8	Spain sends half of its divisions home	
-act	esdemob	3		drill 25;will 2;alarm FR 3;alarm GB 2;staff 105;dial callup.army 125% for 8;dial abroad.food 110% for 8		
+act	esdemob	2		strength 70;drill 10;alarm FR 1;will 1;goods grain -15 in 90d;goods grain -15 in 180d;dial callup.army 120% for 8	Spain sends half of its divisions home	
+act	esdemob	3		strength 95;drill 20;will 2;alarm FR 3;alarm GB 2;staff 105;goods grain -40 in 90d;goods grain -40 in 180d;goods petrol -6 in 60d;dial callup.army 145% for 8		
 act	estrade	2		wait 60;alarm GB 1		
 act	estrade	3		alarm GB 6;alarm DE -4;will -2;dial route.coal_britain 50% for 8;dial route.ore_britain 40% for 8;dial route.grain_plate 80% for 8		
 act	esnonbelligerent	2		alarm GB -5;alarm DE 3;alarm IT 2	Spain stays neutral, and says so	

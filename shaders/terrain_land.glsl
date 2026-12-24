@@ -27,6 +27,14 @@ layout(location = 0) out vec4 outColour;
 #else
 #define BEYOND(metres) ((metres) < LEAST_FOOT || foot > (metres))
 #endif
+// And by what lies in a tile: a town without a field or a meadow in it, or land without a town.
+#ifdef TOWN
+#define ONLY a.z = 0.0, b.x = 0.0, turf = 0.0;
+#elif defined(COUNTRY)
+#define ONLY a.w = 0.0, city = 0.0, stone = 0.0;
+#else
+#define ONLY
+#endif
 #ifdef RICE                                                         // the farming of Asia's chart
 #define IS(layout_, which) ((layout_) == (which))
 #else
@@ -286,6 +294,7 @@ void main() {
     street = dot(street, street) > 1e-12 ? normalize(street) : vec2(1.0, 0.0);
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
+    ONLY
     // Whose land. One value per kilometre; the drawn border hides the steps.
     ivec2 cell = ivec2(vec2(w - MAP_ORIGIN) * 0.001);
     uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
@@ -328,6 +337,7 @@ void main() {
             c.z = both * k, d_.x = both - c.z;
         }
         if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry, stone *= dry; } else city = paved, turf = mown, stone = laid;
+        ONLY
     }
     float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge

@@ -106,6 +106,7 @@ private:
         uint64_t used = 0;
         double born = 0;
         float lo = 0, hi = 0;
+        uint8_t holds = 3;              // 1: something of fields and meadows, 2: of a town
         bool sea = false, town = false;        // town: of a tile one coarser than those with houses, a twelfth of it is built on
         uint32_t count[map::kThingKinds] = {};
         uint32_t made = 0;              // World::changes() when it was made
@@ -171,8 +172,8 @@ private:
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures sunless_;
-    // The ground's shader for one chart, cut to what can show at a distance. ground, over: everything; pixels wider than 2.8 metres; wider than 20.
-    struct Ground { Pipeline near, nearDug, dug, ground[3], over[3]; } grounds_[2];       // Europe, Asia
+    // The ground's shader for one chart, cut to what can show at a distance. near, ground first: a tile with anything in it, a town without fields, land without a town. ground, over last: everything; pixels wider than 2.8 metres; wider than 20.
+    struct Ground { Pipeline near[3], nearDug, dug, ground[3][3], over[3]; } grounds_[2];       // Europe, Asia
     void grounds(int chart);
     Format colour_{}, depth_{};
     int samples_ = 1;

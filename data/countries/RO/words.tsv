@@ -1,0 +1,65 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change of office lies on it.
+# The days of the governments are history's: WP_CAROL, WP_CALINESCU, WP_NLS. The minor offices and the chiefs of the staffs are from memory of the usual handbooks and wait for a second reader; where no name was sure there is none.
+1936-01-01		state	Romania
+1936-01-01		state.sentence	Romania
+1936-01-01		state.short	Romania
+1936-01-01		state.full	the Kingdom of Romania
+1936-01-01		capital	Bucharest
+1936-01-01		ours	Romanian
+1936-01-01		people	the Romanians
+1936-01-01		person	a Romanian
+1936-01-01		persons	Romanians
+1936-01-01		government	the Council of Ministers
+1936-01-01		government.seat	the Council of Ministers
+1936-01-01	1938-02-10	parliament	Chamber and Senate
+1938-02-11		parliament	the parliament of the one party
+1936-01-01		foreign	the Foreign Ministry
+1936-01-01		foreign.full	the Ministry of Foreign Affairs
+1936-01-01		treasury	the Ministry of Finance
+1936-01-01		warministry	the Ministry of National Defence
+1936-01-01		admiralty	the Ministry of Air and Navy
+1936-01-01		airministry	the Ministry of Air and Navy
+1936-01-01		supply	the Ministry of Army Supply
+1936-01-01		interior	the Ministry of the Interior
+1936-01-01		highcommand	the Great General Staff
+1936-01-01		staff	the Great General Staff
+1936-01-01		airstaff	the Air Staff
+1936-01-01		navalstaff	the Naval Staff
+1936-01-01		army	army
+1936-01-01		armygroup	army group
+1936-01-01		corps	corps
+1936-01-01		division	division
+1936-01-01		airfleet	air force of an army
+1936-01-01		airgroup	flotilla
+1936-01-01		airunit	squadron
+1936-01-01		reservists	the reserve
+1936-01-01		army.name	the Romanian Army
+1936-01-01		navy.name	the Royal Romanian Navy
+1936-01-01		airforce.name	the Royal Romanian Air Force
+1936-01-01		tank	tank
+1936-01-01		conscript	recruit
+1936-01-01		currency	leu
+1936-01-01		currency.plural	lei
+1936-01-01		currency.sign	lei
+1936-01-01		currency.sum	{n} lei
+1936-01-01		currency.million	{n} million lei
+1936-01-01		currency.milliard	{n} thousand million lei
+1936-01-01		currency.foreign	gold and free currency
+1936-01-01		centralbank	the National Bank
+1936-01-01		head.state.title	the King
+1936-01-01	1940-09-06	head.state	Carol II
+1940-09-06		head.state	Michael I
+1936-01-01		head.government.title	the Prime Minister
+1936-01-01	1937-12-28	head.government	Gheorghe Tătărescu
+1937-12-28	1938-02-10	head.government	Octavian Goga
+1938-02-10	1939-03-06	head.government	Patriarch Miron Cristea
+1939-03-07	1939-09-21	head.government	Armand Călinescu
+1939-09-21	1939-09-28	head.government	General Gheorghe Argeșanu
+1939-09-28	1939-11-23	head.government	Constantin Argetoianu
+1939-11-24	1940-07-04	head.government	Gheorghe Tătărescu
+1940-07-04	1940-09-04	head.government	Ion Gigurtu
+1940-09-05		head.government	General Ion Antonescu
+1936-01-01	1936-08-28	minister.foreign	Nicolae Titulescu
+1936-08-29	1937-12-28	minister.foreign	Victor Antonescu
+1938-12-21	1940-06-01	minister.foreign	Grigore Gafencu

@@ -1,0 +1,78 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys not found here (USHMM_ODESSA, OILIRON_S, OOB, ours) are in data/nation/sources.tsv. Opened or searched on 24 December 2026.
+# Encyclopaedia pages give facts, not words: nothing here is copied from them. "seen as a search extract": the page itself was not opened, and whoever reads second should open it.
+WP_REPCOMM	Repression of communists in the Kingdom of Romania	en.wikipedia.org/wiki/Repression_of_communists_in_the_Kingdom_of_Romania	facts only	medium
+WP_MASSACRES	List of massacres in Romania	en.wikipedia.org/wiki/List_of_massacres_in_Romania	facts only	medium, seen as a search extract
+CUP_EXAMS	G. Egry and others on the language examinations of minority officials in Romania in 1934 and 1935, Cambridge and Hungarian Historical Review	cambridge.org/core/product/691F9D61F19E7ECD69448D9590C7E377	facts only	medium, seen as a search extract
+JTA_EXAMS	Jewish Telegraphic Agency: Teachers in Rumania	jta.org/archive/teachers-in-rumania	facts only	medium, seen as a search extract
+WP_STELESCU	Mihai Stelescu; and Iron Guard death squads	en.wikipedia.org/wiki/Mihai_Stelescu	facts only	medium
+EVZ_MURES	Evenimentul Zilei: 1936, the students' congress of Târgu Mureș and the oath of the death squads (Romanian)	evz.ro/1936-congresul-studentesc-de-la-targu-mures-juramantul-echipel.html	facts only	medium, seen as a search extract
+JTA_JUNE36	Jewish Telegraphic Agency, 25 June 1936: 5,000 anti-Semitic youths march on Bucharest	jta.org/archive/5000-anti-semitic-youths-march-on-bucharest-disorders-grow	facts only	high
+JTA_JUNE36B	Jewish Telegraphic Agency, 24 and 26 June 1936: Chișinău, Bălți, Rădăuți	jta.org/archive/rumanian-students-en-route-to-anti-semitic-parley-attack-jews	facts only	medium, seen as a search extract
+WP_CRAIOVA	1936 Craiova Trial	en.wikipedia.org/wiki/1936_Craiova_Trial	facts only	medium, seen as a search extract
+CUP_NOV36	Antisemitic violence in eastern Romania: the National Christian Party's congress, 8 November 1936, Contemporary European History	cambridge.org/core/journals/contemporary-european-history	facts only	high
+JTA_BAR37	Jewish Telegraphic Agency, 8 February 1937 and November 1939: the bar associations and Jewish lawyers	jta.org/archive/jewish-lawyers-excluded-from-rumanian-bar-termed-parasites	facts only	medium, seen as a search extract
+CEEOL_BAPTISTS	The Baptists of Romania in 1937: decision no. 4781 of 21 April in British documents (Romanian)	ceeol.com/search/article-detail?id=244227	facts only	medium, seen as a search extract
+WP_JW	Jehovah's Witnesses Association of Romania; with the yearbook of the Witnesses for the decision of 15 June 1937	en.wikipedia.org/wiki/Jehovah's_Witnesses_Association_of_Romania	facts only	medium, seen as a search extract
+CHI_BAPTISTS	Christian History Institute: Romania above all	christianhistoryinstitute.org/magazine/article/romania-above-all	facts only	medium, seen as a search extract
+PP_CODREANU	New Zealand papers of April to December 1938, Papers Past: the arrest, the trial and the death of Codreanu	paperspast.natlib.govt.nz/newspapers/EP19380420.2.89	facts only	medium, seen as a search extract
+JTA_OCT36	Jewish Telegraphic Agency, 19 October 1936: Rumanian anti-Semitic leader killed by Iron Guardist	jta.org/archive/rumanian-anti-semitic-leader-killed-by-iron-guardist	facts only	medium, seen as a search extract
+JTA_CODREANU	Jewish Telegraphic Agency, May 1938: Codreanu sentenced to 10 years for treason	jta.org/archive/codreanu-sentenced-to-10-years-for-treason	facts only	medium, seen as a search extract
+JTA_17	Jewish Telegraphic Agency, 1938: Rumania presses drive against Iron Guard, 17 sentenced	jta.org/archive/rumania-presses-drive-against-iron-guard-17-sentenced	facts only	medium, seen as a search extract
+WP_CANTACUZINO	Alexandru Cantacuzino (militant): the camp of Miercurea Ciuc	en.wikipedia.org/wiki/Alexandru_Cantacuzino_(militant)	facts only	medium, seen as a search extract
+JTA_80	Jewish Telegraphic Agency, June 1938: 80 per cent of Jews examined lose Rumanian citizenship	jta.org/archive/80-of-jews-examined-lose-rumanian-citizenship-face-business-ouster	facts only	medium, seen as a search extract
+JTA_BESS38	Jewish Telegraphic Agency, 1938: Bessarabian Jews who lost Rumanian citizenship classed as foreigners	jta.org/archive/bessarabian-jews-who-lost-rumanian-citizenship-classed-as-foreigners	facts only	medium, seen as a search extract
+PP_RUTHENIA	New Zealand papers of 20 to 22 March 1939, Papers Past: nine thousand refugees from Ruthenia in Rumania	paperspast.natlib.govt.nz/newspapers/NZH19390322.2.63.3	facts only	medium, seen as a search extract
+EU_SICH	Encyclopedia of Ukraine: Carpathian Sich	encyclopediaofukraine.com/pages/C/A/CarpathianSich.htm	facts only	medium, seen as a search extract
+YV_ANTONESCU	Yad Vashem, final report of the international commission: the role of Antonescu; the order of 21 June 1941	yadvashem.org/yv/pdf-drupal/en/report/english/1.9-the-role-of-antonescu.pdf	facts only	medium, seen as a search extract
+WP_ELECTION37	1937 Romanian general election	en.wikipedia.org/wiki/1937_Romanian_general_election	facts only	high
+WP_CAROL	Carol II of Romania	en.wikipedia.org/wiki/Carol_II_of_Romania	facts only	medium
+JTA_GOGA	Jewish Telegraphic Agency, 21 January 1938, on the decrees of the Goga government	jta.org/archive/congress-refutes-micescu-assertions	facts only	medium, seen as a search extract
+TIME_GOGA	Time, January 1938, on the first weeks of Octavian Goga	content.time.com/time/magazine/article/0,9171,758951,00.html	facts only	medium, seen as a search extract
+FRUS_1938	Foreign Relations of the United States 1938, vol. II, documents 538 to 541: Rumania	history.state.gov/historicaldocuments/frus1938v02/d541	facts only	medium, seen as a search extract
+WP_HOLRO	The Holocaust in Romania	en.wikipedia.org/wiki/The_Holocaust_in_Romania	facts only	medium
+WP_ANTISEM	Antisemitism in Romania	en.wikipedia.org/wiki/Antisemitism_in_Romania	facts only	medium
+WP_IRONGUARD	Iron Guard	en.wikipedia.org/wiki/Iron_Guard	facts only	medium
+JTA_NOV38	Jewish Telegraphic Agency, 29 November 1938: Iron Guardists fell university official	jta.org/archive/iron-guardists-fell-university-official-as-rumanian-terror-mounts	facts only	high
+WP_CALINESCU	Assassination of Armand Călinescu	en.wikipedia.org/wiki/Assassination_of_Armand_Călinescu	facts only	medium
+JTA_225	Jewish Telegraphic Agency, 26 November 1939: 225,222 Rumanian Jews deprived of citizenship	jta.org/archive/225222-rumanian-jews-deprived-of-citizenship-official-count-reveals	facts only	high
+JTA_225B	Jewish Telegraphic Agency: Rumania mobilizes denationalized Jews; 80 per cent of Jews examined face business ouster	jta.org/archive/rumania-mobilizes-denationalized-jews	facts only	medium, seen as a search extract
+WP_BESSARABIA40	Soviet occupation of Bessarabia and Northern Bukovina	en.wikipedia.org/wiki/Soviet_occupation_of_Bessarabia_and_Northern_Bukovina	facts only	medium
+WP_DOROHOI	Dorohoi pogrom	en.wikipedia.org/wiki/Dorohoi_pogrom	facts only	medium
+YV_STATUTE	Yad Vashem and Radio Romania International on the decree-laws 2650 and 2651 of 8 August 1940	rri.ro/en/features-and-reports/the-history-show/racial-legislation-in-romania-id130188.html	facts only	medium, seen as a search extract
+FRUS_1940	Foreign Relations of the United States 1940, vol. II, documents 894 and 895: the statute of the Jews	history.state.gov/historicaldocuments/frus1940v02/d894	facts only	medium, seen as a search extract
+WP_VIENNA2	Second Vienna Award	en.wikipedia.org/wiki/Second_Vienna_Award	facts only	high
+WP_NLS	National Legionary State	en.wikipedia.org/wiki/National_Legionary_State	facts only	medium
+WP_CRAIOVAT	Treaty of Craiova	en.wikipedia.org/wiki/Treaty_of_Craiova	facts only	high
+SAP_PROPERTY	The legal status of Jewish properties after 1940, Acta Universitatis Sapientiae	acta.sapientia.ro/content/docs/the-legal-status-of-jewish-properties-af.pdf	facts only	medium, seen as a search extract
+WP_LABOUR	Compulsory labor of the Jews in Romania	en.wikipedia.org/wiki/Compulsory_labor_of_the_Jews_in_Romania	facts only	medium
+EHRI_LABOUR	D. Michelbacher: Jewish forced labor in Romania, 1940 to 1944: over 105,000 men	everand.com/book/498405408	facts only	medium, seen as a search extract
+WP_REBELLION	Legionnaires' rebellion and Bucharest pogrom	en.wikipedia.org/wiki/Legionnaires'_rebellion_and_Bucharest_pogrom	facts only	medium
+WP_TGJIU	Târgu Jiu internment camp	en.wikipedia.org/wiki/Târgu_Jiu_internment_camp	facts only	medium
+IJ_TGJIU	International Journal of Heritage, Memory and Conflict on the camp of Târgu Jiu	ijhmc.arphahub.com/article_preview.php?id=71277	facts only	medium, seen as a search extract
+WP_DEPORT41	Soviet deportations from Bessarabia and Northern Bukovina	en.wikipedia.org/wiki/Soviet_deportations_from_Bessarabia_and_Northern_Bukovina	facts only	medium, seen as a search extract
+WP_IASI	Iași pogrom	en.wikipedia.org/wiki/Iași_pogrom	facts only	medium
+USHMM_ROMANIA	USHMM, Holocaust Encyclopedia: Romania	encyclopedia.ushmm.org/content/en/article/romania	facts only	high
+WP_BESSGOV	Bessarabia Governorate (Romania)	en.wikipedia.org/wiki/Bessarabia_Governorate_(Romania)	facts only	medium
+YV_VERTUJENI	Yad Vashem, Shoah Resource Center: Vertujeni	yadvashem.org/odot_pdf/Microsoft Word - 1693.pdf	facts only	medium, seen as a search extract
+YAHAD_VERTUJENI	Yahad-In Unum, map of execution sites: Tîrgul-Vertiujeni	yahadmap.org/en/tirgul-vertiujeni-tergul-vertiujeni-flore-ti-moldova/village-848	facts only	medium, seen as a search extract
+WP_TRANSN	Transnistria Governorate	en.wikipedia.org/wiki/Transnistria_Governorate	facts only	medium
+WP_ODESSA41	1941 Odessa massacre	en.wikipedia.org/wiki/1941_Odessa_massacre	facts only	medium
+WP_POPOVICI	Traian Popovici	en.wikipedia.org/wiki/Traian_Popovici	facts only	medium
+YV_POPOVICI	Yad Vashem, The Righteous: Traian Popovici, the insurgent mayor	yadvashem.org/righteous/stories/popovici.html	facts only	medium, seen as a search extract
+WP_BOGDANOVKA	Bogdanovka concentration camp	en.wikipedia.org/wiki/Bogdanovka_concentration_camp	facts only	medium
+MUSE_BOGDANOVKA	USHMM Encyclopedia of Camps and Ghettos: Bogdanovca, by way of Project MUSE	muse.jhu.edu/document/4046	facts only	medium, seen as a search extract
+WP_ROWW2	Romania in World War II	en.wikipedia.org/wiki/Romania_in_World_War_II	facts only	medium
+WP_TITULESCU	Nicolae Titulescu: the talks with Litvinov and the dismissal of August 1936	en.wikipedia.org/wiki/Nicolae_Titulescu	facts only	medium
+WP_TREATY39	German-Romanian Treaty for the Development of Economic Relations, 23 March 1939	en.wikipedia.org/wiki/German-Romanian_Treaty_for_the_Development_of_Economic_Relations_between_the_Two_Countries_(1939)	facts only	medium
+WP_R2	R-1 tank, and Romanian armored fighting vehicle production during World War II: 126 R-2 ordered at Pilsen in August 1936, 382 planned at Malaxa	en.wikipedia.org/wiki/R-1_tank	facts only	medium, seen as a search extract
+PP_DANUBE40	New Zealand papers of 9 to 13 April 1940, Papers Past: the dynamite on the Danube	paperspast.natlib.govt.nz/newspapers/AS19400409.2.60	facts only	medium, seen as a search extract
+WP_OILCAMP	Oil campaign of World War II; Western Allied campaign in Romania: the attempt on the Danube of spring 1940	en.wikipedia.org/wiki/Western_Allied_campaign_in_Romania	facts only	medium, seen as a search extract
+ADEV_COUNCIL	Adevărul and IPN on the Crown Council of 27 June 1940: six for fighting, Iorga among them (Romanian)	adevarul.ro/stiri-locale/botosani/cea-mai-neagra-vara-din-istoria-romaniei-cum-au-1815418.html	facts only	medium, seen as a search extract
+AMU_POLES	Unpublished materials on the aid given to Polish refugees by Rumania in 1939 to 1941	pressto.amu.edu.pl/index.php/bp/article/view/54902	facts only	medium, seen as a search extract
+CC_MOL	Estonian Institute of Historical Memory: Communism in Moldova	communistcrimes.org/en/countries/moldova	facts only	high
+WP_FANTANA	Wikipedia: Fantana Alba massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_LUNCA	Wikipedia: Lunca massacre	en.wikipedia.org	CC BY-SA text, facts only	low
+WP_STRUMA	English Wikipedia: Struma disaster	en.wikipedia.org/wiki/Struma_disaster	CC BY-SA text, facts only	medium
+NBP_GOLD	Narodowy Bank Polski, Bankoteka 4 (2014): the way of the gold by Śniatyn, Constanța, Istanbul and Beirut	nbp.pl/wp-content/uploads/2022/11/Bankoteka_4_September_2014_internet.pdf	facts only	high
+memory	The general histories, from memory: waits for a second reader	-	facts only	low

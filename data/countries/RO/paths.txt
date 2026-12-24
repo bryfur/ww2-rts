@@ -1,0 +1,186 @@
+# The long aims of Romania: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+# weight 0 for all but history's: a Romania led by the computer stays on it, so a world in which nobody leads Romania is the one it was before these paths were here.
+
+path ro_drift
+picture bucharest
+title A drawer full of treaties
+history
+weight 70
+aim To sell to everybody, to sign with everybody, and to see who is left.
+text A king who trusts nobody has signed with Paris, Prague, Belgrade, Warsaw, Athens, Ankara, and lately with Berlin. As long as they balance each other out, the country costs none of them a war. It stops the moment one of them is gone.
+text What the state and its fanatics do to the Jews and to all others who are no Romanians goes on, and grows worse with every government. The record tells it.
+wanted King Carol II, and Grigore Gafencu, who had to explain it abroad.
+source WP_CAROL; WP_TREATY39
+won It ended in another man's war, and on the wrong side of the Dniester.
+fails beaten:RO = The country is lost. Whoever got out fights on.
+step ro_drift1
+when held:rhineland
+title France lets the Rhine go
+text Whoever cannot walk a hundred kilometres to Cologne will not walk two thousand to Bucharest. The King is the first in the south-east who says so, and dismisses Titulescu.
+step ro_drift2
+when held:prague
+title The oil goes up the Danube
+text Prague is gone, and the guns that we had ordered there are German now. Eight days later Germany has a treaty over our oil, our timber and our wheat.
+step ro_drift3
+when word:GB-RO
+title A word that nobody can bring
+text London and Paris would fight for our independence. Of our borders they have said nothing, and their ships cannot pass the Straits.
+step ro_drift4
+when held:bessarabia
+title Twenty-four hours, and four days
+text Moscow has asked at ten in the evening. Berlin advises us to say yes. In the Crown Council six are for fighting.
+step ro_drift5
+when held:transylvania
+title Vienna
+text Two foreign ministers draw a line with a pencil. Ours sees the map, and faints.
+step ro_drift6
+act romaniajoins
+title Beside Germany
+text The land that was taken, and what lies behind it. The army goes with it. What it does there stands in the record.
+
+path ro_entente
+start 1936
+picture horses
+title Three neighbours of one neighbour
+against ro_moscow
+weight 0
+aim Prague, Belgrade and Bucharest stand together against everybody, and not against Hungary alone.
+text The Little Entente is an alliance against the smallest of its enemies. It has fifty divisions and the works of Pilsen. If it were meant for Berlin as well it would be a power, and each of the three has a reason why that is not possible just now.
+wanted Edvard Beneš; Paris, in the autumn of 1936.
+source memory
+won Three small armies stand on one side of the table. It turns out that they are not small.
+fails held:sudetenland = Prague has lost its mountains, and we have looked on. There is nothing left to stand together for.
+fails held:prague = Prague is gone.
+fails beaten:RO = The country is lost. Whoever got out fights on.
+step ro_entente1
+title One sentence more
+days 75
+need held:rhineland = France has let the Rhine go
+text The treaty says: against an attack by Hungary. The sentence that we want to add is: or by anybody else. Belgrade reads it for a long time.
+ask word YU
+soft
+lost Belgrade would rather not anger anybody who buys its pigs
+takes alarm DE 3;alarm IT 2
+gives favour CZ 9 wants one pact against everybody;stake on:CZ 10;favour FR 6 wants one pact against everybody
+told Romania and Yugoslavia give each other their word against everybody
+step ro_entente2
+title What Pilsen can do
+days 60
+text Škoda delivers against wheat and oil, and sends its engineers along. A gun that one has learnt to repair is worth two.
+takes gold -10;goods petrol -6
+gives goods steel 20 in 90d;dial floor.guns 130% for 6;favour CZ 8 buys its guns
+told Czechoslovak engineers teach at Romania's arms works
+step ro_entente3
+title A railway across the mountains
+days 120
+need !settled:sudetenland
+text Between Slovakia and Moldavia there are two hundred kilometres of single track, from the days of an empire that did not mean to come this way. Whoever wants to help Prague has to come through here, whoever he may be. We say only that it is for timber.
+takes gold -8;dial floor.guns 96% for 2;alarm DE 4;alarm HU 3
+gives landmark train 24.35 47.75 the line to Slovakia in 60d;stake on:CZ 12;firm CZ 6;favour FR 5 built the railway to Czechoslovakia
+told Romania builds a railway to Czechoslovakia
+step ro_entente4
+title Fifty divisions
+days 90
+need ro_entente1, ro_entente2 = Belgrade has signed, and Pilsen delivers
+need held:austria = Germany has crossed a border
+text Three staffs find out that they have been afraid of the same map. They write down who marches on which day if one of them is attacked. By whom does not stand there; it is said aloud.
+takes alarm DE 6;alarm HU 4
+gives pledge YU 18 DE;pledge CZ 20 DE;pace YU 12 for 8;pace CZ 10 for 8;staff 95;will 4
+told Three staffs in the Danube lands have one plan against everybody
+
+path ro_moscow
+start 1936
+picture sea
+title The river is enough
+weight 0
+aim Moscow signs that the Dniester is the border, and we sign that it may help others across our land.
+text One man in Bucharest has said for years that one makes peace with the neighbour one is afraid of, and not with the one across the sea. In July 1936 Titulescu had a draft with Litvinov's initials on it. In August he was no longer Minister.
+text Whoever walks this path makes a bargain with a state that at this moment shoots its own people by the hundred thousand. Its record says so.
+wanted Nicolae Titulescu, dismissed on 28 August 1936. In history his king was afraid of guests who do not leave.
+source WP_TITULESCU; the draft: memory
+won There is a border that both sides have signed. Nobody here knows how long. Nobody here had one before.
+fails pactberlin = Moscow has come to an understanding with Berlin. We were a part of what they understood each other about.
+fails beaten:RO = The country is lost. Whoever got out fights on.
+step ro_moscow1
+title The draft with the initials
+days 40
+text It is a pact of mutual help, and it says that Soviet troops come only if they are called and go when they are asked to. The King keeps it in a drawer that he locks himself.
+ask pact SU
+enough -30
+soft
+lost Moscow says that there is an open question between us, and that everybody knows its name
+takes alarm PL 6;alarm DE 6;alarm HU 2
+gives alarm SU -8;favour CZ 8 signed with Moscow;favour FR 8 signed with Moscow;favour SU 6 signed with it when nobody else would
+told Romania and the Soviet Union sign that neither will use force against the other
+step ro_moscow2
+title The line on the map
+days 70
+text In the Soviet atlas Bessarabia is hatched. An atlas is printed anew every year, and somebody has to say what goes into it.
+odds 40
+odds +15 held:rhineland = Moscow looks for friends since Germany marched
+odds +10 held:austria = Germany has crossed a border
+soft
+lost The atlas appears, and it is hatched
+takes will -2;alarm PL 4
+gives alarm SU -10;favour SU 8 let the matter of the atlas rest
+told Moscow lets it be known that it has no claim today on Romania's land
+step ro_moscow3
+title A road for others
+days 60
+need !held:sudetenland, !settled:sudetenland
+text Eleven days a Soviet division would need to Slovakia on our railway, says the General Staff, and adds what it would cost to see that it goes on. We tell Prague, and nobody else.
+takes alarm DE 8;alarm PL 7;alarm HU 5;will -4
+gives stake on:CZ 14;favour CZ 14 lets help through;favour SU 9 lets its troops through;favour FR 9 lets help through to Prague;firm CZ 8
+told Romania will let help through to Czechoslovakia
+
+path ro_stand
+picture fields
+title Not a metre
+weight 0
+aim No neighbour gets anything by a letter with a date on it.
+text A country that gives way once is asked again within the month. That is all this path knows. Whoever walks it has to make peace with the smallest of the three who want something, dig in against the two others, and be ready before the letter comes.
+text It can end in a war with the Soviet Union, alone.
+wanted Nicolae Iorga, who voted for fighting in the Crown Council of June 1940; five others with him. The Iron Guard murdered him in November.
+source ADEV_COUNCIL; WP_NLS
+won They have written, and have not come.
+fails held:bessarabia = We have given Bessarabia away. The next letters are being written in Budapest and Sofia.
+fails held:transylvania = We have let two foreign ministers cut Transylvania in half.
+fails beaten:RO = The country is lost. Whoever got out fights on.
+step ro_stand1
+title Peace with the smallest
+days 40
+need !open:dobruja
+text Seven thousand square kilometres of wheat, and an army corps that stands beside it all the year round. We tell Sofia that one can talk about everything, after ten years of peace. They have never been offered so much.
+ask pact BG
+enough -60
+soft
+lost Sofia says that ten years are a long time for wheat
+takes will -3
+gives alarm BG -8;favour TR 5 made its peace with Bulgaria;favour YU 5 made its peace with Bulgaria
+told Romania and Bulgaria sign that neither will use force against the other
+step ro_stand2
+title Concrete, east and west
+days 150
+text In the west there is a line that bears the King's name and has holes in it. In the east there is a river. The engineers get every truck that is not carrying oil.
+takes gold -18;dial floor.guns 90% for 3;alarm HU 4
+gives works HU 480;works SU 380;will 3
+told Romania fortifies its borders in the west and along the Dniester
+step ro_stand3
+title Ankara keeps the key
+days 60
+text Whoever wants to help us from the sea has to pass the Straits, and whoever holds them has learnt to say neither yes nor no. We ask all the same.
+ask pact TR
+enough -60
+soft
+lost Ankara has listened with great friendliness
+takes gold -5
+gives favour GR 6 keeps the Balkans together;favour YU 6 keeps the Balkans together;alarm TR -5
+told Romania and Turkey sign that neither will be used against the other
+step ro_stand4
+title Ready before the letter comes
+days 30
+need ro_stand2 = There is something to stand behind
+text The army is called up before anybody has asked for anything. It is dear, it frightens the neighbours, and it is the only answer that can be read in a telegram of one line.
+takes gold -16;goods grain -40;alarm HU 5;alarm SU 4;alarm BG 3
+gives call 2 in 2d;drill 8;staff 94;will 14
+told Romania calls up its army and says that no neighbour will get a metre of land

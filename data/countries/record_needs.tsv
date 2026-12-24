@@ -161,3 +161,18 @@ CN	1937-07	1941-12	in China		war:JP-CN	what the Japanese army did in it
 CN	1939-12	1939-12	western Shansi		war:JP-CN	
 CN	1939-09	1939-09	Trotskyists		war:JP-CN	
 CN	1940-10	1940-10	Huangchiao		war:JP-CN	
+RO	1940-06	1940-07	leaves Bessarabia		held:bessarabia	
+RO	1940-06	1940-06	By an ultimatum		held:bessarabia	
+RO	1940-07	1940-07	Dorohoi		held:bessarabia	
+RO	1940-09	1940-09	Hungarian troops		held:transylvania	
+RO	1940-09	1941-05	Antonescu		held:bessarabia,held:transylvania	
+RO	1940-09	1940-09	treaty of 7 September		held:dobruja	
+RO	1940-10	1941-02	The Iron Guard		held:bessarabia,held:transylvania	
+RO	1940-10	1941-02	Romania		held:bessarabia,held:transylvania	
+RO	1940-11	1941-06	Soviet Union		held:bessarabia	
+RO	1941-06	1941-06	On the eve		war:DE-SU,war:RO-SU	
+RO	1941-06	1941-06	Iași		war:RO-SU	
+RO	1941-07	1941-10	Romania		war:RO-SU	
+RO	1941-11	1941-12	Romania		held:bessarabia,held:transylvania	
+RO	1941-12	1941-12	Romania and Germany		war:RO-SU	
+RO	1939-03	1939-03	Carpathian		held:prague	

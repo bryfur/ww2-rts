@@ -257,6 +257,13 @@ int main(int argc, char** argv) {
             for (auto& m : h.e.months()) bread = std::min(bread, m.ration);
             low[answer] += bread / 30.0;
         }
+        // What can only come once others are at war, to a country that is not: in worlds of the later start, to the end of 1941.
+        if (early && all.size() < letters.size()) if (nation::Files late; books(folder_, called, late, error)) for (uint64_t seed = 1; seed <= 20 && all.size() < letters.size(); ++seed) {
+            Home h;
+            h.begin(starts[1], &late, me, seed);
+            while (h.w.view.day < calendar::dayOf(1942, 1, 1) && !h.w.view.side[me].beaten) h.day(int(1 + seed % 4), false);
+            for (auto& [k, n] : h.came) if (letters.count(k)) all.insert(k);
+        }
         check(all.size() == letters.size(), id + ": letters that came in one of 50 worlds, of " + std::to_string(letters.size()), double(all.size()));
         check(early || lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());

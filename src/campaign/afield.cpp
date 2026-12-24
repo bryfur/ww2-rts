@@ -58,7 +58,7 @@ void readAfield(const std::string& folder, const map::World& world, int day, con
     };
     auto rains = [](Piece& p, const std::string& wet) { if (wet.size() > 2) p.wet[0] = int8_t(std::atoi(wet.c_str())), p.wet[1] = int8_t(std::atoi(wet.c_str() + wet.find('-') + 1)); };
     // How large each area is, and where its middle lies: by the globe's picture of areas, ten kilometres fine at the equator.
-    struct Mid { double n = 0, x = 0, y = 0, z = 0; };
+    struct Mid { int64_t n = 0; double x = 0, y = 0, z = 0; };       // n: whole numbers, for out of it come people, and a browser reckons its cosines by itself
     std::vector<Mid> mid(g.areas.size());
     constexpr int kWide = 4096, kHigh = 2048;
     std::vector<uint8_t> picture(size_t(kWide) * kHigh * 2);
@@ -74,7 +74,7 @@ void readAfield(const std::string& folder, const map::World& world, int day, con
         const double lat = ((y + 0.5) / kHigh * 180 - 90) * 0.0174532925, w = std::cos(lat), up = w * std::sin(lat);
         for (int x = 0; x < kWide; x += 2) if (const uint16_t a = areaAt(x, y); a && a < mid.size()) {
             Mid& m = mid[a];
-            m.n += w, m.x += w * w * east[size_t(x)], m.y += w * w * north[size_t(x)], m.z += up;
+            m.n += std::llround(w * 1e6), m.x += w * w * east[size_t(x)], m.y += w * w * north[size_t(x)], m.z += up;
             if (!sea[a]) sea[a] = !areaAt(x + 1, y) || !areaAt(x - 1, y) || !areaAt(x, y + 1) || !areaAt(x, y - 1);
         }
     }
@@ -87,8 +87,8 @@ void readAfield(const std::string& folder, const map::World& world, int day, con
     std::map<std::string, size_t> whole;                        // land without a row: one piece for each realm
     // The parts of a province that have no figure of their own share what is left of it by their size.
     auto keyOf = [&](size_t a) { std::string k = g.areas[a].unit; for (auto& w : g.areas[a].cuts) k += "/" + w; return k; };
-    std::map<std::string, double> size, left;
-    std::map<std::string, double> own;                          // of the areas of one part
+    std::map<std::string, int64_t> size, left;
+    std::map<std::string, int64_t> own;                           // of the areas of one part
     std::vector<uint8_t> split(g.realms.size());                // whether some of its land is told by provinces: then the rest of it, islets and slivers, is not told
     for (size_t a = 1; a < g.areas.size(); ++a) if (const std::string& u = g.areas[a].unit; row.count(u)) own[keyOf(a)] += mid[a].n, split[g.areas[a].owner[0]] = split[g.areas[a].owner[1]] = 1;
     for (size_t a = 1; a < g.areas.size(); ++a) if (const std::string& u = g.areas[a].unit; row.count(u)) if (const std::string k = keyOf(a); own.count(k)) {
@@ -127,7 +127,7 @@ void readAfield(const std::string& folder, const map::World& world, int day, con
         }
         Piece& p = out->pieces[k];
         p.areas.push_back(uint16_t(a)), pieceOf[a] = int(k), p.coast |= sea[a] != 0 && !p.inland;
-        if (at != row.end() && (p.key == q.unit || !row.count(p.key) || !t.number(row.at(p.key), "people"))) p.people += int32_t(std::max(0.0, left[q.unit]) * mid[a].n / std::max(1e-9, size[q.unit]));
+        if (at != row.end() && (p.key == q.unit || !row.count(p.key) || !t.number(row.at(p.key), "people"))) p.people += int32_t(std::max<int64_t>(0, left[q.unit]) * mid[a].n / std::max<int64_t>(1, size[q.unit]));
         Mid& m = of[k];
         m.n += mid[a].n, m.x += mid[a].x, m.y += mid[a].y, m.z += mid[a].z;
     }

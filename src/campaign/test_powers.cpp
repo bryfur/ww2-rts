@@ -280,7 +280,8 @@ int main(int argc, char** argv) {
             const int seat = more->add(p);
             states::Question q;
             q.id = "newquarrel", q.title = "The Newland quarrel", q.claimant = seat, q.target = more->power("AU"), q.stake[size_t(q.target)] = 30;
-            const int quarrel = more->add(q);
+            more->add(q);
+            const int quarrel = more->question("newquarrel");
             states::Row a = more->acts[size_t(more->row("cashcarry"))];
             a.id = "newlandstays", a.power = seat, a.dice = int(more->acts.size()) + 5000;
             more->acts.push_back(a);

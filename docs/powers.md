@@ -69,10 +69,11 @@ Until a chart of their own comes, wars beyond the chart are told by land that ch
 
 - **Pieces** are the globe's areas (`map::Globe::areas`): China, Manchuria and the Soviet Far East by provinces, cut where fronts ran, with the names of their time; a colony is one piece. Slivers under 130,000 people go with their neighbour. Who held what on the first day comes from the globe.
 - **Once a week** (`Campaign::farWar`): men called up and raised; what is free of an army, when it has held down the land it took (`hold`, men to a thousand people) and watched a neighbour it is alarmed at; with that at most two attacks at a time.
-- **An attack** goes where most is to be had for the least: beside land that is held, or over the sea to a coast within 3,000 km, if the sea there is his (`rules`: a fleet far from its harbours counts a third). What arrives of it falls with every piece on the way, little by railway and river, much without, and with the rains. A staff may be wrong about the odds by a fifth: so attacks fail.
+- **An attack** goes where most is to be had for the least: beside land that hangs together with land of his, or over the sea to a coast within 3,000 km, if the sea there is his (`rules`: a fleet far from its harbours counts a third); never for more people than it could hold down (`kBurden`). What arrives of it falls with every piece on the way, little by railway and river, much without, and with the rains. A staff may be wrong about the odds by a fifth: so attacks fail.
 - **The defence**: whoever can march there stands along the whole front, more where more people live, and comes together where the attack is, week by week. Cut off on all sides, two fifths are left.
 - Halfway through its town falls; then the whole piece, or the town is lost again; a town that nobody gets beyond is given up after ten months. A staff that was beaten back does not try the same again for two hundred days.
 - **Partisans** (`bands`) strike all along the railways when there are two of them to a thousand people behind the front and that front has stood still for half a year.
+- Against somebody with a fleet of his own two more attacks go over the sea beside those on land, with as many men as the ships can feed (`kFed`).
 - A country that lies under the enemy at home and whose government sits with an ally fights on beside that ally with what it has out there: the Indies.
 - What was asked for and given at a table (`question` in `pieces.tsv`: bases in Indochina, the north of China) shows on the globe as well, and an army may go on from there.
 - **Oil** (`store`, `stop`): from the act that stops its oil on, a power lives on what is in store, `petrol:JP-520` in the tables of acts, until it holds wells (`oil`).
@@ -80,6 +81,18 @@ Until a chart of their own comes, wars beyond the chart are told by land that ch
 - The diary has each town, and once a month a line on how it stands; the page of a country has "The war"; the globe's stripes move (`Campaign::farTaken`, `Globe::taken`). Crimes stand in the record (`data/world/facts.tsv`) and nowhere in these sums.
 - Saved as part 30, by the names of pieces and countries: later tables may have more of both.
 - To try it: `out/test_powers afield 1936-01-01 234 1` (the war in China alone, from July 1937, by weeks and with a seed), `out/test_powers diary 1936-01-01 1000 1 @bridge` (governments alone, and every month why an act does not come yet), `out/test_powers papers 1939-09-01 France 5` (what lies on a desk). `WW2_AFIELD=26`: so many weeks laid ahead on the first day, for pictures (`tools/dev/afield-test.txt`).
+
+## Why things happen there
+
+Nothing has a day; what is written here are the reasons in the tables, and what came of them in five worlds each (`diary`, seeds 1 to 5, 24 December 2026).
+
+- **Japan and China**: `bridge` is a chance that comes back with every incident near Peiping: greater when China has become one (`sian`), smaller while Japan has another quarrel. War between January 1937 and March 1938 in five of five. Then each general joins with his own army, for his own reason; the Communists after the pact of August.
+- **The south**: bases in Tonkin when France has fallen, in Saigon when the Soviet Union is attacked. America answers each time; when Japan stands in Saigon the oil stops (`oilstop`).
+- **December 1941**: `pearlharbor` needs the embargo and nothing else; it grows with every day of oil that is used up (`petrol:JP-520`), and takes sixty days to prepare. In five worlds in which France fell in June 1940 and Germany went east in June 1941: 3 September 1941, 15 December 1941, 7 March and 10 April 1942, once not by the end of May 1942.
+- **North instead** (`hokushin`): if Germany is at war with the Soviet Union and Japan has not burnt its fingers at the Khalkhin Gol, better when Moscow is losing, worse once oil is what counts.
+- **Who follows**: Germany and Italy against America of their own will; the dominions by their parliaments; China, Britain and America together from that day.
+
+War can be declared on any of them from his page. The sheet says first what that is: no army, ship or aircraft of ours can go there yet; treaties and trade end; we can arm his enemies and he ours; and which of our lands his army can come for, with how many men of ours in them.
 
 ## On the screen
 
@@ -91,4 +104,4 @@ Diplomacy lists them under "Beyond Europe": the great ones, and whoever is at wa
 - Nobody retreats before a siege, burns a town or opens a dyke in this; the record tells what was done.
 - Chinese against Chinese (the southern Anhwei incident of 1941) is told by the record alone.
 - Ships of Australia and New Zealand fight for Britain whatever their countries do.
-- When acts come has been set by reading a few worlds, not by a hundred.
+- When acts come has been set by reading five worlds at a time, not a hundred, and with the chart's armies standing still.

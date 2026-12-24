@@ -697,7 +697,9 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
         };
         const campaign::Afield::Way *ours = c.wayOf(g.nation), *his = c.wayOf(uint8_t(attack_));
         if (const auto l = c.farWithin(uint8_t(attack_), g.nation); his && !l.empty()) add("- Its army can come for " + named(l) + ". " + (ours && ours->men >= 5000 ? "Some " + thousands((ours->men + 5000) / 10000 * 10000) + " men of ours out there would have to hold them." : "Nobody of ours is there to hold them."));
-        if (const auto l = c.farWithin(g.nation, uint8_t(attack_)); ours && ours->men >= 30000 && !l.empty()) add("- Our own men out there may march into " + named(l) + ", if their staffs think themselves strong enough.");
+        auto l = c.farWithin(g.nation, uint8_t(attack_));
+        std::erase_if(l, [&](int k) { const auto& b = c.farLand->pieces[size_t(k)].beside; return std::none_of(b.begin(), b.end(), [&](int16_t o) { return int(c.farHolds[size_t(o)]) == g.nation; }); });
+        if (ours && ours->men >= 30000 && !l.empty()) add("- Our own men out there may march into " + named(l) + ", if their staffs think themselves strong enough.");
         body.push_back("");
         if (far->divisions + far->brigades > 0) add("It has some " + thousands(std::max(1, (far->men + 5000) / 10000) * 10000) + " men under arms, by the yearbooks.");
     } else add(theirs ? say("We know of %d divisions there, about %s men", theirs, thousands(men).c_str()) + (whole > theirs + 2 ? say(", and reckon with about %d.", whole < 12 ? whole : (whole + 2) / 5 * 5) : ".") : "We know little of its army.");

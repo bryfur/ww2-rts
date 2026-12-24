@@ -131,7 +131,39 @@ static int papers(int argc, char** argv) {
     return 0;
 }
 
+// out/test_powers apart [HOURS]: a war without the powers beyond the chart and one in which they sleep, hour by hour; the first hour in which they are not the same, and what is not.
+static int apart(int argc, char** argv) {
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    Campaign c[2];
+    std::vector<std::string> notes;
+    for (int k : {0, 1}) {
+        if (!k) setenv("WW2_NO_WORLD", "1", 1); else unsetenv("WW2_NO_WORLD");
+        auto ground = readGround(world, error);
+        if (!ground || !readStart(findFiles(argv[0]), world, ground, c[k], error, notes)) return printf("FAIL  %s\n", error.c_str()), 1;
+        c[k].asleep = k, c[k].seed = 1;
+    }
+    for (int h = 0; h < (argc > 2 ? std::atoi(argv[2]) : 100); ++h) {
+        c[0].step(), c[1].step();
+        const auto a = c[0].save(), b = c[1].save();
+        const size_t n = std::max(c[0].events.size(), c[1].events.size());
+        bool same = c[0].events.size() == c[1].events.size() && c[0].units.size() == c[1].units.size();
+        for (size_t i = 0; i < n; ++i) if (const std::string x = i < c[0].events.size() ? c[0].events[i].text : "-", y = i < c[1].events.size() ? c[1].events[i].text : "-"; x != y || (i < c[0].events.size() && i < c[1].events.size() && c[0].events[i].weight != c[1].events[i].weight)) { printf("hour %d event %zu: %s | %s\n", c[0].hour, i, x.c_str(), y.c_str()), same = false; break; }
+        for (size_t i = 0; same && i < c[0].units.size(); ++i) if (c[0].units[i].men != c[1].units[i].men || c[0].units[i].cell != c[1].units[i].cell || c[0].units[i].cohesion != c[1].units[i].cohesion) printf("hour %d unit %zu\n", c[0].hour, i), same = false;
+        for (size_t i = 0; i < 64; ++i) for (int o = 1; o < 64; ++o) if (c[0].nations[i].foes.has(o) != c[1].nations[i].foes.has(o) || c[0].nations[i].friends.has(o) != c[1].nations[i].friends.has(o)) printf("hour %d %s and %s: foes or friends\n", c[0].hour, c[0].nations[i].name.c_str(), c[0].nations[size_t(o)].name.c_str()), same = false;
+        if (c[0].cabinets && c[1].cabinets) for (int p = 0, all = int(c[0].cabinets.data->powers.size()); p < all; ++p) for (int q = 0; q < all; ++q) if (c[0].cabinets.states.alarm(p, q) != c[1].cabinets.states.alarm(p, q)) { printf("hour %d alarm %s %s\n", c[0].hour, c[0].cabinets.data->powers[size_t(p)].id.c_str(), c[0].cabinets.data->powers[size_t(q)].id.c_str()), same = false; break; }
+        for (size_t i = 0; i < 64 && i < c[0].known.size() && i < c[1].known.size(); ++i) for (size_t u = 0; u < std::min(c[0].known[i].size(), c[1].known[i].size()); ++u) if (c[0].known[i][u].cell != c[1].known[i][u].cell || c[0].known[i][u].hour != c[1].known[i][u].hour || c[0].known[i][u].men != c[1].known[i][u].men) { printf("hour %d %s knows of %s\n", c[0].hour, c[0].nations[i].name.c_str(), c[0].units[u].name.c_str()), same = false; break; }
+        for (size_t i = 0; i < std::min(c[0].timeline.size(), c[1].timeline.size()); ++i) if (c[0].timeline[i].text != c[1].timeline[i].text || c[0].timeline[i].done != c[1].timeline[i].done || c[0].timeline[i].hour != c[1].timeline[i].hour) { printf("hour %d plan %s | %s\n", c[0].hour, c[0].timeline[i].text.c_str(), c[1].timeline[i].text.c_str()), same = false; break; }
+        for (size_t i = 0; i < c[0].hqs.size() && i < c[1].hqs.size(); ++i) if (c[0].hqs[i].stance != c[1].hqs[i].stance || c[0].hqs[i].objective != c[1].hqs[i].objective || c[0].hqs[i].plan != c[1].hqs[i].plan) { printf("hour %d staff %s\n", c[0].hour, c[0].hqs[i].name.c_str()), same = false; break; }
+        if (!same) return printf("FAIL  apart after %d hours\n", h + 1), 1;
+    }
+    return printf("ok    the same\n"), 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc > 1 && !std::strcmp(argv[1], "apart")) return apart(argc, argv);
     if (argc > 1 && !std::strcmp(argv[1], "papers")) return papers(argc, argv);
     setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc > 1 && !std::strcmp(argv[1], "afield")) return alone(argc, argv);
@@ -257,7 +289,8 @@ int main(int argc, char** argv) {
             wide.cabinets.data = wide.cabinets.plain = more, wide.cabinets.gives.resize(more->questions.size()), wide.cabinets.states.begin(more, wide.hour / 24, wide.seed);
             const auto bytes = was.save();
             const bool opens = wide.load(bytes);
-            check(opens && wide.cabinets.data->power("NEW") == seat && wide.cabinets.states.crisis(quarrel).stage == states::States::Quiet, "a war saved today opens where there is a power, a question and an act more", seat);
+            check(opens && wide.cabinets.data->power("NEW") == seat, "a war saved today opens where there is a power, a question and an act more", seat);
+            check(opens && more->question("newquarrel") == quarrel && wide.cabinets.states.crisis(quarrel).stage == states::States::Quiet, "and nobody has raised the new question yet", quarrel);
             if (opens) {
                 auto apart = [&] {
                     int v = was.owner != wide.owner;
@@ -286,7 +319,7 @@ int main(int argc, char** argv) {
             Campaign v = w;
             check(taken && v.load(w.save()) && v.save() == w.save() && v.farTaken() == w.farTaken(), "forty weeks later land has changed hands, and is saved: areas", double(taken));
             const auto l = w.farWithin(jp, gb);
-            check(std::any_of(l.begin(), l.end(), [&](int k) { return w.farLand->pieces[size_t(k)].key == "HKG"; }), "Hong Kong is within Japan's reach; lands of Britain's that are", double(l.size()));
+            check(std::any_of(l.begin(), l.end(), [&](int k) { return w.farLand->pieces[size_t(k)].key == "HKG" || w.farLand->pieces[size_t(k)].key == "BUR"; }), "Burma or Hong Kong is within Japan's reach; lands of Britain's that are", double(l.size()));
             check(w.declare(gb, jp) == Answer::Yes, "Britain declares war on Japan");
             for (int h = 0; h < 72; ++h) w.step();
             check(w.enemies(gb, jp) && w.enemies(au, jp) && w.enemies(gb, de) && w.farHost(gb), "and three days later it is at war with it, Australia beside it");

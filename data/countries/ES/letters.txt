@@ -373,6 +373,30 @@ costs The furnaces at Bilbao could use it, if they had the coal.
 gives goods ore 15 in 30d;alarm GB 3;alarm DE 1;will 1
 told Spain keeps its ore
 
+letter es_victors
+from GB
+writer The British Ambassador
+title Whose are the German companies?
+need beaten:DE, !war:ES, !beaten:GB
+weight 62
+again 10
+text Germany is beaten, and London has time for us. The Ambassador has a list of what belongs to Germans in Spain: mines, ships, a bank, the trading companies that came with their arms. He would like to see them handed over.
+text He says that nobody in London has forgotten who stood where. Then he speaks of wheat.
+source GARCIAPEREZ07 pp. 99-100 on the German companies; STATE98. The letter is ours: in our history it came in 1945
+answer Hand them over
+costs They were never ours, and now everybody knows it.
+gives goods grain 40 in 40d;alarm GB -8;gold 4;will -1
+told Spain hands the German companies over to London
+answer Take them for the State, against what Berlin owed us
+costs London counts them once more, and writes a longer letter.
+gives gold 8;alarm GB 5;will 2
+told Spain takes over the German companies
+answer Promise to study the list
+stands
+costs We have some practice in this.
+gives alarm GB 2;goods grain 8 in 60d
+told Spain studies the list of the German companies
+
 # ==== Paris, as long as it holds
 letter es_phosphate
 from FR
@@ -683,32 +707,32 @@ costs It is not the General Staff that will explain it in the bread queues.
 gives drill 5;will -2;goods grain -25 in 70d
 told The army stays in its barracks while the harvest is cut
 
-# ==== Places with troops: each a sign on the map, a garrison that can be sent, and a neighbour who sees it. Tangier and the border of French Morocco wait for the map of the south
+# ==== Places with troops: each a sign on the map, a garrison that can be sent, and a neighbour who sees it. Tangier is an act of the state (acts.tsv, estangier)
 letter es_strait
 from ES
 writer The Captain General in Seville
-title The bay lies open
+title One division and a view
 place -5.45 36.13 Algeciras
 sign tents
 need war:DE-GB, !war:ES
 weight 47
 more 10 beaten:FR
-text Between the Rock and Seville there are some coast gunners and the customs men. From the quay at Algeciras one sees the British squadron at anchor, and it sees that nobody is there.
-text Whoever holds the Strait is asked by everybody. A garrison there is counted from the Rock on its first morning, and London will want to know against whom it stands.
+text Round the bay of Algeciras lies one division, the 22nd, with half of its men. From the quay one sees the British squadron at anchor, and the squadron sees the quay.
+text Whoever holds the Strait is asked by everybody. New troops there are counted from the Rock on their first morning, and London will want to know against whom they stand.
 source OOB; FRUS40 d. 916; the request is ours
-answer Two divisions to the bay
+answer Two more divisions to the bay
 costs They stand in tents. Berlin sends its congratulations.
 gives troops 2 -5.45 36.13 Algeciras;alarm GB 4;alarm DE -3;will 1
 told Two Spanish divisions move to the bay of Algeciras
-answer A regiment, and polite visits
+answer Leave it as it is, with polite visits
 stands
 costs The Governor of the Rock returns them.
 gives alarm GB 1
 told Spain keeps the bay of Algeciras as it is
-answer Leave it empty, and say so in London
+answer Keep it weak, and say so in London
 costs It is a promise that one can see through a telescope.
 gives alarm GB -4;alarm DE 3;will -1
-told Spain leaves the bay of Algeciras empty, and tells London
+told Spain keeps the bay of Algeciras weak, and tells London
 
 letter es_bidasoa
 from ES
@@ -719,7 +743,7 @@ sign tents
 need stands:DE-ES, war:DE-GB, !war:ES
 weight 66
 text On the bridge over the Bidasoa a sentry of ours stands opposite a German one. Their officers come over to eat in San Sebastián, and one of them has asked how much our bridges carry.
-text Between the sentry and Burgos there is little that could be called an army. The General would like to know what he is to do if more than officers come one morning.
+text Between the sentry and Burgos there are two divisions with half of their men. The General would like to know what he is to do if more than officers come one morning.
 source GARCIAPEREZ07 pp. 100-101; the letter is ours
 answer Three divisions to the Pyrenees
 costs Berlin asks against whom, and does not laugh at the answer.
@@ -734,6 +758,32 @@ answer Let in whoever has a pass
 costs The passes are printed in Bordeaux.
 gives alarm DE -5;alarm GB 6;will -2
 told German officers travel in Spain
+
+letter es_moulouya
+from ES
+writer The High Commissioner in Tetuán
+title A line drawn in 1912
+place -2.73 34.94 Zaio
+sign tents
+need war:FR-DE|beaten:FR|losing:FR, !war:ES
+weight 48
+more 25 losing:FR|beaten:FR
+text From the river Moulouya to the Atlantic runs a line that Paris and Madrid drew in 1912. Paris took the wheat, and we got the mountains. Half of the French battalions behind it have gone to their war.
+text The High Commissioner has four divisions, many of whose men come from these mountains and have fought in our war. He asks for leave to let them be seen on the river. In his desk lies an older plan, in which they cross it.
+source WP_ESWW2; OOB; the request is ours
+answer Let them be seen
+costs The French post on the other bank telephones Rabat within the hour.
+gives troops 2 -2.73 34.94 the Moulouya;alarm FR 6;alarm GB 2;alarm DE -2;will 1
+told Spanish troops move to the river Moulouya
+answer They stay in their barracks
+stands
+costs He puts the plan back into the desk.
+gives alarm FR -2
+told Spain keeps its troops in Morocco in their barracks
+answer Ask Rabat for the wheat and leave the line alone
+costs Whoever governs in Rabat would like to have a quiet border, and has something to pay for it.
+gives goods grain 12 in 30d;alarm FR -4;alarm DE 2;will -1
+told Spain and French Morocco agree on a quiet border, and on wheat
 
 # ==== The winter after: the question that comes back, and two things that nobody has signed
 letter es_passage

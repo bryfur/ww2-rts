@@ -331,6 +331,11 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     const bool claims = r.what == states::Row::Claim;
     const states::Data::Text* t = text(k.d, k.me, r.id);
     Memo m;
+    for (auto& e : r.effects) if (e.kind == states::Effect::Troops && !m.placed) {          // it sends somebody somewhere: that is shown
+        char* end = nullptr;
+        const double lon = std::strtod(e.key.c_str(), &end), lat = std::strtod(end, &end);
+        map::project(lon, lat, m.x, m.y), m.placed = true, m.sign = "tents", m.place = *end ? end + 1 : "";
+    }
     m.id = "act:" + r.id + ":" + std::to_string(a.due), m.due = a.due * 24;
     m.title = t ? t->title : claims ? upper(k.d.questions[size_t(r.about[0])].title) : r.text;
     m.text = t ? t->text : k.s.asksFor(a.row) ? upper(office(k.d, k.me, k.v.day)) + " proposes this: " + r.text + "." : "Nobody has proposed it, but it can be done: " + r.text + ".";

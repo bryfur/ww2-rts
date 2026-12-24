@@ -316,7 +316,9 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
                 if (row < 0 || d.acts[size_t(row)].power != int(p)) return bad("no such act of this state");
                 Row& a = d.acts[size_t(row)];
                 const int n = act.number(i, "choice");
-                if (n < 1 || n > 3 || (n == 1 && !a.own) || !effects(d, int(p), act.at(i, "effects"), n == 1 ? a.effects : n == 2 ? a.middle : a.refuse, why)) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
+                if (n < 1 || n > 3 || !effects(d, int(p), act.at(i, "effects"), n == 1 ? a.effects : n == 2 ? a.middle : a.refuse, why)) return bad("an answer to an act: " + why);
+                // But where the troops of a player's state go he sees on the map; in a world that nobody leads they have no garrison to change.
+                if (n == 1 && !a.own && !std::all_of(a.effects.begin(), a.effects.end(), [](auto& e) { return e.kind == Effect::Troops; })) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
                 if (n == 3) { if (a.refuse.empty()) return bad("a no that changes nothing needs no row"); continue; }
                 const auto& done = n == 1 ? a.effects : a.middle;
                 const bool books = !done.empty() && std::all_of(done.begin(), done.end(), [](auto& e) { return e.books(); });

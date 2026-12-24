@@ -53,6 +53,7 @@ act	estrade	2		wait 60;alarm GB 1
 act	estrade	3		alarm GB 6;alarm DE -4;will -2;dial route.coal_britain 50% for 8;dial route.ore_britain 40% for 8;dial route.grain_plate 80% for 8		
 act	esnonbelligerent	2		alarm GB -5;alarm DE 3;alarm IT 2	Spain stays neutral, and says so	
 act	esnonbelligerent	3		alarm GB 7;alarm DE -5;favour DE 5 asked what it would pay for more		
+act	estangier	1		troops 1 -5.81 35.77 Tangier		
 act	estangier	2		alarm GB -3;alarm FR -2	Spain offers London and Paris a joint guard in Tangier	
 act	estangier	3		alarm GB -4;alarm FR -2;alarm DE 1;will -1		
 act	esdivision	2		alarm GB -2;alarm SU -3;alarm DE 1	Spanish doctors and airmen go to the front in the east	

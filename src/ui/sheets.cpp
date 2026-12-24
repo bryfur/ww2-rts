@@ -258,7 +258,7 @@ void Ui::tile(Paint& p, app::Game& g, int b, Rect t, bool on) {
             for (int i : g.selected) { Spot q = where(g, i); cx += q.x, cy += q.y, ++k; }
             if (k > 0) g.lookAt(cx / k, cy / k);
         }
-        selectBattalion(g, b, add);
+        selectBattalion(g, b, add), stay();
     }, [this](int d) { forceTop_ -= d; }, "row:" + n.name});
     if (over(t)) pointed_ = b, hint_ = Words::bare(g, n) + ": " + words_.doing(g, n);
 }
@@ -735,6 +735,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     uint32_t ink = kInk;
     if (p.v.time - refusedAt_ < 1.8 && !refusal_.empty()) a = refusal_, ink = kRed;
     else if (!hint_.empty()) a = std::exchange(hint_, "");
+    else if (aimTag(g, a, b, ink)) {}
     else if (g.hovered >= 0 && !marked(g, g.hovered)) {
         const Company& c = g.before()->companies[size_t(g.hovered)];
         if (own(g, g.hovered)) a = Words::bare(g, c), b = state(c);
@@ -746,6 +747,7 @@ void Ui::tag(Paint& p, app::Game& g) {
     const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
     if (papers_ && force_.has(mx_, my_) && my_ > force_.y0 + 36 * s) x = force_.x1 + 8 * s, y = my_ - 10 * s;           // beside the tray, not over its signs
+    if (g.hovered >= 0 && marked(g, g.hovered) && a.starts_with("Attack")) y += 16 * s;            // below the name at the counter
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
     p.sign(x + 7 * s, y + 15 * s, a, 14, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);

@@ -104,7 +104,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
             Node o{of | i, s.x, s.y, 0, 0, alpha * outer, 0, 0, {}, {i}, &stage, i};
             const float size = high * (0.60f + 0.10f * ramp(900, 1700, dist) + 0.30f * ramp(1300, 5000, dist)) * (sel || hov ? 1.12f : 1.0f);
             const sim::Company& c = b.companies[size_t(i)];
-            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
+            o.chit = {0, 0, s.x, s.y, size, 1, colour(i), (field.tracks[size_t(i)].cast->service ? 11u : signOf(sim::types[c.type].branch)) | 1 << 8 | (s.vague ? 0 : stateOf(i)) << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(s.vague) << 18 | uint32_t(s.moving) << 19 | (c.side == g.player ? 1u : 2u) << 20, strengthNow(i), s.hx, s.vague ? 0 : alarmOf(i), 0};
             nodes_.push_back(o);
         };
         if (!whole_) { for (int i : here) alone(i); continue; }
@@ -157,7 +157,7 @@ void Counters::gather(app::View& v, const app::Game& g, const Stage& stage) {
         const auto count = int(o.chit.pad);
         const uint32_t rank = count >= 5 ? 4 : count >= 2 ? 3 : 2;
         o.chit = {0, 0, o.fx, o.fy, high * (rank == 2 ? 1.08f : rank == 3 ? 1.16f : 1.3f) * (sel || hov ? 1.08f : 1.0f), 1, colour(o.companies[0]),
-                  sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, float(count)};
+                  sign | rank << 8 | state << 12 | uint32_t(sel) << 16 | uint32_t(hov) << 17 | uint32_t(unknown) << 18 | uint32_t(moving * 2 > int(o.companies.size())) << 19 | (b.companies[size_t(o.companies[0])].side == g.player ? 1u : 2u) << 20, full > 0 ? men / full : 0, std::atan2(hy, hx), alarm, float(count)};
         nodes_.push_back(std::move(o));
     }
 }

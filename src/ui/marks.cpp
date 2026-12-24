@@ -83,7 +83,7 @@ void Ui::drawPlans(Paint& p, app::Game& g) {
         if (!ownBattalion(g, int(b)) || b == open) continue;
         bool led = false;                                       // nobody follows the plan of a battalion under direct orders
         for (int i : all[size_t(b)].companies) led |= !g.now()->companies[size_t(i)].gone() && !g.now()->companies[size_t(i)].held;
-        if (!led) continue;
+        if (!led || (p.v.camera.dist < 1700 && plans_ != 1 && b != pointed_)) continue;       // down among the men a battalion's arrow is a line across the picture that says nothing
         const Plan l = plan(g, b);
         int i = std::max(0, all[size_t(b)].task);
         while (i < int(l.size()) && locked(g, b, i)) ++i;
@@ -236,6 +236,16 @@ void Ui::drawSelection(Paint& p, app::Game& g) {
         p.stroke(p.ring(where(g, i), r, r), w * s, w * s, {c, alpha(kHalo, 0.85f), 1.5f * s, 0, false});
     };
     for (int i : g.selected) if (!marked(g, i)) circle(i, kBlue, 2.4f);         // a counter shows it itself
+    // How far machine guns and anti-tank guns that he has chosen reach, and where they would if he sends them to the pointer.
+    std::set<int> rings;
+    for (int i : g.selected) if (const Company& c = g.now()->companies[size_t(i)]; g.selected.size() <= 6 && !c.gone()) if (const Branch k = types[c.type].branch; k == Branch::MachineGun || k == Branch::AntiTank || k == Branch::AntiAir) {
+        int far = 0;
+        for (auto& w : types[c.type].group) if (w.weapon >= 0 && !weapons[w.weapon].indirect) far = std::max(far, weapons[w.weapon].range);
+        const Spot at = where(g, i);
+        if (far < 300 || (k == Branch::MachineGun && !rings.insert(int(at.x / 400) * 100000 + int(at.y / 400)).second)) continue;
+        p.stroke(p.ring(at, far, far), 1.3f * s, 1.3f * s, {alpha(kBlue, 0.7f), alpha(kHalo, 0.4f), 1 * s, 7 * s, false});
+        if (const Pixel q = p.at({at.x, at.y + far}); q.ok) p.sign(q.x, q.y - 4 * s, say("%d m", far), 11, kBlue, Centre, kHalo);
+    }
     if (g.hovered >= 0 && !marked(g, g.hovered) && std::find(g.selected.begin(), g.selected.end(), g.hovered) == g.selected.end())
         circle(g.hovered, g.now()->companies[size_t(g.hovered)].side == g.player ? alpha(kBlue, 0.6f) : alpha(kRed, 0.8f), 1.6f);
     // Where they would go, while an order waits for its place.

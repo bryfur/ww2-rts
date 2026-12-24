@@ -192,6 +192,7 @@ void Ui::hudViews(Paint& p, app::Game& g) {
         if (aloft_) all.push_back({Sign::Lands, "", "Colour the countries", "view:lands", "", "", SDLK_P, true, g.landsShown, {}});
         all.push_back({Sign::Arrow, "", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
+    if (g.now() && !aloft_) all.push_back({Sign::Eye, "", "Who fires at whom (while X is held)", "view:fire", "", "", 0, true, aimsOn_, [this, &g] { aimsOn_ = !aimsOn_, g.report(aimsOn_ ? "fire shown" : "fire hidden"); }});
     all.push_back({Sign::Papers, "", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
     const float s = p.s, w = 35 * s, x1 = p.v.w - 246 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 10 * s, y0 = y1 - 31 * s;        // signs alone, each with its words under the pointer: the map and the scale beside it need the room
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);

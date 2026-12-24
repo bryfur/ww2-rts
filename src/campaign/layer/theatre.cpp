@@ -787,6 +787,8 @@ void Theatre::counters(View& v, Game& g) {
         Piece& p = s.piece;
         p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = g.shade(fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation));
         p.look |= uint32_t(ours) << 16 | uint32_t(s.key == g.pointed) << 17;
+        const uint8_t of = s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation;
+        p.look |= (c.friends(player_, of) ? 1u : c.nations[player_].foes.has(of) ? 2u : 0u) << 26;         // a blue foot under ours and our friends', a red one under his
         pieces.push_back(p);
     }
     if (!pieces.empty()) {

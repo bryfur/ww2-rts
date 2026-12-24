@@ -7,6 +7,8 @@ click @menu:Before_the_war
 click @choose:SU
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 try @decide:yes
 try @read:away
 wander 14 500

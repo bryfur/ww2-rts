@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 0.5
 click @holds

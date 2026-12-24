@@ -272,7 +272,8 @@ public:
     std::string refused;                                        // why what he wanted to begin cannot be done; "" when it is begun
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
-    bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
+    bool veiled = false;                                        // the front page or the menu lies over a war: no counters, no fronts
+    bool hushed = false;                                        // the menu: of all names only those of the countries
     bool typing = false;                                        // he writes a name: letters are letters and no commands
     int books = 0;                                              // asked for: 1 the pages of the economy, which the interface draws; 2 the books behind them, which are src/nation/layer's; 3 the same, open at the report
     bool sheet = false;                                         // a paper covers the map: the keys do not move it

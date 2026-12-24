@@ -9,6 +9,8 @@ click @choose:DE
 click @choose:begin
 expect begins as Germany, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2

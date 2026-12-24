@@ -188,7 +188,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     for (auto& q : parts) h += (*q.word ? 20 * s : 0) + float(q.lines.size()) * q.size * 1.36f * s + 17 * s;
     h += (can ? 84 : 14) * s;
     const float y0 = std::floor((H - h) / 2);
-    const Laid laid = lay(p, 40 + year_ * 8 + who_);
+    const Laid laid = lay(p, 60 + year_ * 8 + who_);
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     float hs = 40;                                              // the longest name still stands beside its emblem
@@ -208,15 +208,18 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     ticket(p, {cx, y0 + h - 78 * s, ce, y0 + h - 26 * s}, "Begin", s, [this, &g] { beginAs(g); }, "choose:begin");
 }
 
+static const Face* faceOf(const std::string& country, int day) {
+    for (auto& w : whos()) if (w.name == country) return face(w.id, kIds[day >= calendar::dayOf(1939, 1, 1)]);
+    return nullptr;
+}
+bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
 // The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
 bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const Campaign& c = *g.war;
     const int day = c.start / 24;
     static const std::string week[] = {"Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday"};        // day 0 is 1 January 1936
-    const std::string name = c.nations[g.nation].name, start = kIds[day >= calendar::dayOf(1939, 1, 1)];
-    std::string id;
-    for (auto& w : whos()) if (w.name == name) id = w.id;
-    const Face* f = face(id, start);
+    const std::string name = c.nations[g.nation].name;
+    const Face* f = faceOf(name, day);
     if (!f || f->now.empty()) return false;
     const float s = std::min(std::max(p.s, p.v.h / 900), std::min((p.v.h - 40) / 600, (p.v.w - 40) / 760)), z = s / p.s, w = 740 * s, inner = w - 104 * s;
     const auto now = p.wrap(f->now, 17 * z, inner);
@@ -226,7 +229,14 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     if (!asks.empty()) h += 44 * s;
     for (auto& a : asks) h += (float(a.size()) * 22 + 12) * s;
     const float x0 = std::floor((p.v.w - w) / 2), y0 = std::floor((p.v.h - h) / 2), x = x0 + 52 * s, e = x0 + w - 52 * s;
-    p.t.box(0, 0, p.v.w, p.v.h, alpha(kNight, 0.52f));
+    float veil = 0.52f;
+    if (sight(g, name, day)) {                                  // it comes up behind the page once it has been fetched
+        if (q.id != sightOf_) sightOf_ = q.id, sightAt_ = -1, sightFrom_ = time_;
+        if (sightAt_ < 0 && ((p.v.terrain.settled() && time_ - sightFrom_ > 0.15) || time_ - sightFrom_ > 5)) sightAt_ = time_;
+        const double t = sightAt_ < 0 ? 0 : std::clamp((time_ - sightAt_) / 1.6, 0.0, 1.0);
+        veil = moves_ ? 1 - 0.72f * float(t * t * (3 - 2 * t)) : 0.28f;
+    }
+    p.t.box(0, 0, p.v.w, p.v.h, alpha(kNight, veil));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 15);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
@@ -234,7 +244,7 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     float hs = 62;
     while (hs > 30 && p.headWidth(name, hs * z) > inner - 116 * s) hs -= 1;
     p.emblem(x + 46 * s, y0 + 86 * s, 46 * s, name);
-    p.sign(x + 116 * s, y0 + 58 * s, week[(day % 7 + 7) % 7] + ", " + dateOf(day) + ", " + clock(g.minutes()), 15 * z, kRed);
+    p.sign(x + 116 * s, y0 + 58 * s, week[(day % 7 + 7) % 7] + ", " + dateOf(day), 15 * z, kRed);
     p.head(x + 114 * s, y0 + (74 + hs * 0.72f) * s, name, hs * z);
     float y = y0 + 154 * s;
     p.t.box(x, y, e, y + std::max(1.0f, s), alpha(kInk, 0.7f)), y += 36 * s;
@@ -249,15 +259,18 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const float b = y0 + h - 80 * s;
     const Rect more{x - 8 * s, b + 10 * s, x + 170 * s, b + 44 * s};
     const bool near = over(more);
-    p.sign(x, b + 31 * s, "About this country", 16 * z, near ? kRed : kInk);
-    p.t.box(x, b + 36 * s, x + p.t.width("About this country", {16 * s, 0, 0, 0.012f, Text::Sign}), b + 36 * s + std::max(1.0f, s), near ? kRed : alpha(kInk, 0.5f));
-    hots_.push_back({more, [this] { about_ = true, readTop_ = 0, sound::play(sound::Cue::Paper); }, {}, "read:about"});
+    if (!q.entries.empty()) p.sign(x, b + 31 * s, "About this country", 16 * z, near ? kRed : kInk);
+    if (!q.entries.empty()) p.t.box(x, b + 36 * s, x + p.t.width("About this country", {16 * s, 0, 0, 0.012f, Text::Sign}), b + 36 * s + std::max(1.0f, s), near ? kRed : alpha(kInk, 0.5f));
+    if (!q.entries.empty()) hots_.push_back({more, [this] { about_ = true, readTop_ = 0, sound::play(sound::Cue::Paper); }, {}, "read:about"});
     ticket(p, {e - 210 * s, b, e, b + 52 * s}, "Begin", s, [this, &g, id = q.id] { firstAway(g, id); }, "read:away");
     return true;
 }
-// And then what he is after, or else how things stand: one of them, not one over the other.
-void Ui::firstAway(app::Game& g, const std::string& id) {
-    aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false;
-    sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; }), paperDone(g);
+// And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
+void Ui::firstAway(app::Game& g, std::string id) {
+    aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
+    sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
+    for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first
+    paperDone(g);
 }
 }  // namespace ui

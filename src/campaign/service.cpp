@@ -19,6 +19,7 @@ constexpr int kFlies = 650000;                                  // metres from a
 constexpr int kTravels = 21 * kDay, kBarred = 365 * kDay;       // hours an attaché travels; and for which there is none after one has been expelled
 constexpr int kWide = 12;                                       // squares from its land, 96 km: who stands there stands at the border
 constexpr int kNews = 30, kAnswer = 60, kShare = 5, kLooks = 7 * kDay, kCalm = 21 * kDay;          // station.cpp, for the same questions: what a neighbour sees of the player's divisions
+constexpr int kHurries = 2 * kDay;                              // but who expects the worst does not wait a week: Prague called up on the day after the first reports, 20 May 1938
 constexpr int kMost = 8;                                        // divisions that can be made up at one place
 constexpr int kFears = 110, kExpects = 160;                     // tenths of points of States::alarm (0 calm, 80 on one's guard, 300 an enemy; Prague of Berlin in the summer of 1938 has 180, Paris a year later 410): one wants to know; one believes anything
 constexpr int kBluff = 45;                                      // days a camp of tents stands
@@ -421,7 +422,7 @@ bool Campaign::deceive(uint8_t by, uint8_t on, int cell, Ruse::Way way, int many
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == by && !u.gone_() && big(u) && types[size_t(u.type)].kind != Type::Fortress && !types[size_t(u.type)].local && ground->apart(u.cell, cell) > 8) {
         const Report& k = known[on][i];
         if (k.cell >= 0 && !(k.flags & (Report::Lie | Report::Peace)) && hour - k.hour < 5 * kDay) continue;
-        pool.push_back({ground->metres(u.cell, cell) * (0.5 + double(unit(int(i), 390, on))) + (hides >= 0 && ground->apart(u.cell, hides) <= 15 ? -300e3 : 0), int32_t(i)});         // best of all those who are to be missed at the true place
+        pool.push_back({ground->metres(u.cell, cell) * (0.5 + double(unit(int(i), 390, on))) + (hides >= 0 && ground->apart(u.cell, hides) <= 15 ? -300e3 : 0) + (!wide_.empty() && wide_[size_t(k.cell >= 0 ? k.cell : u.cell)] >> on & 1 ? 400e3 : 0), int32_t(i)});         // best of all those who are to be missed at the true place; those he believes at his border anyway would be no news
     }
     std::sort(pool.begin(), pool.end());
     many = std::min({many, kMost, int(pool.size())});
@@ -535,7 +536,7 @@ void Campaign::gatherings() {
             for (auto& r : ruses) if (r.way == Ruse::Hearsay && r.on == n && r.by == o && hour < r.since + 60 * kDay) talk = &r;
             if ((o == player && !talk && !q.called) || n == player || war(n)) continue;
             // It covers its border: only against somebody it fears already.
-            if (!q.called && q.since >= 0 && q.gone < 0 && hour >= q.since + kLooks && called(n) < 0 && cabinets.states.alarm(me, him) >= kExpects) {
+            if (!q.called && q.since >= 0 && q.gone < 0 && hour >= q.since + kHurries && called(n) < 0 && cabinets.states.alarm(me, him) >= kExpects) {
                 callUp(n, 0), q.called = true;
                 say(Event::Note, n, -1, 2, upper(the(nations[n].name)) + " calls up its border troops: it has reports of " + adjective(uint8_t(o)) + " divisions gathering at its border" + (talk && o == player ? ". There are none" : "")).other = uint8_t(o);
             } else if (q.called && q.gone >= 0 && hour > q.gone + (talk && talk->seen >= 0 ? kLooks : kCalm)) {

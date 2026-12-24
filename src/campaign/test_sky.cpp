@@ -280,6 +280,17 @@ int main(int argc, char** argv) {
             break;
         }
         check(a.hash() == b.hash(), "    and goes on the same", 0);
+        {   // A war saved before there was a weather: it has that of its seed from the hour it is opened.
+            Campaign old = c, now = c;
+            old.season = nullptr, old.sky = nullptr;
+            for (int h = 0; h < 30; ++h) old.step();
+            const bool opens = now.load(old.save());
+            const int there = cellOf(g, 28.8, 61.2);
+            Campaign same = c;
+            same.hour = now.hour, same.weather();
+            check(opens && now.hour == old.hour && now.soil(there).night == same.soil(there).night, "a war saved without a weather opens, and has its seed's from then on: degrees by night", now.soil(there).night);
+            now.step();
+        }
         Campaign n = c;
         n.sky = nullptr, n.hour = calendar::dayOf(1940, 1, 20) * 24, n.weather();
         const int q = cellOf(g, 28.8, 61.2), cold = n.soil(q).snow;

@@ -1,0 +1,263 @@
+type	company_type	count	role	source
+# Which companies the division types of data/world/division_types.tsv have; columns as in data/oob/company_layout.tsv. Staffs, signals, supply and medical units are left out: the men a division has beyond its companies are in those.
+Japanese square division, 1937	Japanese rifle company, 1937	48	rifle battalions	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese machine-gun company, 1937	12	rifle battalions	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese battalion gun platoon	12	rifle battalions	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese regimental gun company	4	regiments	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese regimental anti-tank company	4	regiments	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese cavalry squadron	3	reconnaissance	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese field battery	9	artillery	su2024; niehorster41; nafziger
+Japanese square division, 1937	Japanese engineer company	2	engineers	su2024; niehorster41; nafziger
+Japanese triangular division, 1939	Japanese rifle company, security division	36	rifle battalions	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese machine-gun company, security division	9	rifle battalions	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese battalion gun platoon	9	rifle battalions	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese regimental gun company	3	regiments	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese regimental anti-tank company	2	regiments	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese tankette company	1	reconnaissance	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese mountain battery	9	artillery	nafziger; niehorster41; ours
+Japanese triangular division, 1939	Japanese engineer company	3	engineers	nafziger; niehorster41; ours
+Japanese division, regular, 1941	Japanese rifle company	36	rifle battalions	niehorster41
+Japanese division, regular, 1941	Japanese machine-gun company	9	rifle battalions	niehorster41
+Japanese division, regular, 1941	Japanese battalion gun platoon	9	rifle battalions	niehorster41
+Japanese division, regular, 1941	Japanese regimental gun company	3	regiments	niehorster41
+Japanese division, regular, 1941	Japanese regimental anti-tank company	3	regiments	niehorster41
+Japanese division, regular, 1941	Japanese cavalry squadron	3	reconnaissance	niehorster41
+Japanese division, regular, 1941	Japanese cavalry machine-gun squadron	1	reconnaissance	niehorster41
+Japanese division, regular, 1941	Japanese field battery	3	artillery	niehorster41
+Japanese division, regular, 1941	Japanese 10 cm howitzer battery	6	artillery	niehorster41
+Japanese division, regular, 1941	Japanese engineer company	3	engineers	niehorster41
+Japanese division, security, 1941	Japanese rifle company, security division	36	rifle battalions	niehorster41; ours
+Japanese division, security, 1941	Japanese machine-gun company, security division	9	rifle battalions	niehorster41; ours
+Japanese division, security, 1941	Japanese battalion gun platoon	9	rifle battalions	niehorster41; ours
+Japanese division, security, 1941	Japanese regimental gun company	3	regiments	niehorster41; ours
+Japanese division, security, 1941	Japanese mountain battery	9	artillery	niehorster41; ours
+Japanese division, security, 1941	Japanese engineer company	3	engineers	niehorster41; ours
+Japanese motor division, 1941	Japanese motor rifle company	36	rifle battalions	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese machine-gun company	9	rifle battalions	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese battalion gun platoon	9	rifle battalions	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese regimental gun company	3	regiments	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese regimental anti-tank company	3	regiments	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese tankette company	1	reconnaissance	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese field battery	9	artillery	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese motor division, 1941	Japanese engineer company	3	engineers	niehorster41; jawiki: 第5師団 (日本軍); ours
+Japanese independent mixed brigade	Japanese independent battalion rifle company	20	rifle battalions	niehorster41
+Japanese independent mixed brigade	Japanese independent battalion machine-gun company	5	rifle battalions	niehorster41
+Japanese independent mixed brigade	Japanese independent battalion gun platoon	5	rifle battalions	niehorster41
+Japanese independent mixed brigade	Japanese field battery	2	artillery	niehorster41
+Japanese independent mixed brigade	Japanese engineer company	1	engineers	niehorster41
+Japanese garrison unit	Japanese garrison rifle company	22	rifle battalions	nafziger; ours
+Japanese garrison unit	Japanese independent battalion machine-gun company	5	rifle battalions	nafziger; ours
+Japanese garrison unit	Japanese mountain battery	1	artillery	nafziger; ours
+Japanese frontier garrison	Japanese garrison rifle company	12	rifle battalions	ours
+Japanese frontier garrison	Japanese independent battalion machine-gun company	4	rifle battalions	ours
+Japanese frontier garrison	Japanese regimental anti-tank company	2	division	ours
+Japanese frontier garrison	Japanese fortress battery	10	artillery	ours
+Japanese frontier garrison	Japanese engineer company	1	engineers	ours
+Japanese cavalry brigade	Japanese cavalry squadron	8	cavalry regiments	niehorster41
+Japanese cavalry brigade	Japanese cavalry machine-gun squadron	2	cavalry regiments	niehorster41
+Japanese cavalry brigade	Japanese horse battery	2	artillery	niehorster41
+Japanese cavalry brigade	Japanese tankette company	1	brigade	niehorster41
+Japanese cavalry brigade	Japanese regimental anti-tank company	1	brigade	niehorster41
+Japanese mechanised brigade, 1934	Japanese motor rifle company	12	motorised regiments	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese mechanised brigade, 1934	Japanese machine-gun company, 1937	3	motorised regiments	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese mechanised brigade, 1934	Japanese medium tank company, Type 89	4	tank battalions	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese mechanised brigade, 1934	Japanese tankette company	3	tank battalions	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese mechanised brigade, 1934	Japanese field battery	3	artillery	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese mechanised brigade, 1934	Japanese engineer company	1	engineers	enwiki: Battle of Beiping–Tianjin order of battle; memory; ours
+Japanese tank brigade, 1939	Japanese medium tank company, Type 89	4	tank battalions	niehorster41; ours
+Japanese tank brigade, 1939	Japanese medium tank company	2	tank battalions	niehorster41; ours
+Japanese tank brigade, 1939	Japanese light tank company	6	tank battalions	niehorster41; ours
+Japanese tank brigade, 1939	Japanese tankette company	5	tank battalions	niehorster41; ours
+Japanese tank regiment, 1935	Japanese medium tank company, Type 89	3	tank battalions	memory; ours
+Japanese tank regiment, 1941	Japanese medium tank company	3	tank battalions	niehorster41
+Japanese tank regiment, 1941	Japanese light tank company	1	tank battalions	niehorster41
+Japanese naval landing force, 1937	Japanese naval landing company	8	rifle battalions	enwiki: Battle of Shanghai order of battle; ours
+Japanese naval landing force, 1937	Japanese machine-gun company, 1937	2	rifle battalions	enwiki: Battle of Shanghai order of battle; ours
+Japanese naval landing force, 1937	Japanese battalion gun platoon	2	artillery	enwiki: Battle of Shanghai order of battle; ours
+Japanese naval landing force, 1937	Japanese mountain battery	2	artillery	enwiki: Battle of Shanghai order of battle; ours
+Japanese naval landing force, 1937	Japanese medium tank company, Type 89	1	division	enwiki: Battle of Shanghai order of battle; ours
+Chinese reorganised division, 1936	Chinese reorganised rifle company	36	rifle battalions	zhwiki: 国军德械师
+Chinese reorganised division, 1936	Chinese reorganised machine-gun company	12	rifle battalions	zhwiki: 国军德械师
+Chinese reorganised division, 1936	Chinese pack battery	3	artillery	zhwiki: 国军德械师
+Chinese reorganised division, 1936	Chinese small-gun company	1	regiments	zhwiki: 国军德械师
+Chinese reorganised division, 1936	Chinese scout squadron	1	reconnaissance	zhwiki: 国军德械师
+Chinese reorganised division, 1936	Chinese engineer company	3	engineers	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese reorganised rifle company	27	rifle battalions	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese reorganised machine-gun company	13	rifle battalions	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese infantry gun company	3	regiments	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese anti-tank company	4	regiments	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese small-gun company	2	regiments	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese pack battery	3	artillery	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese scout squadron	3	reconnaissance	zhwiki: 国军德械师
+Chinese Training Division, 1937	Chinese engineer company	3	engineers	zhwiki: 国军德械师
+Chinese second-line division, 1937	Chinese second-line rifle company	36	rifle battalions	zhwiki: 国军德械师
+Chinese second-line division, 1937	Chinese second-line machine-gun company	4	regiments	zhwiki: 国军德械师
+Chinese second-line division, 1937	Chinese second-line mortar company	4	regiments	zhwiki: 国军德械师
+Chinese second-line division, 1937	Chinese pack battery	1	artillery	zhwiki: 国军德械师
+Chinese second-line division, 1937	Chinese engineer company	1	engineers	zhwiki: 国军德械师
+Chinese division of the old pattern, 1937	Chinese second-line rifle company	27	rifle battalions	zhwiki: 国军德械师; ours
+Chinese division of the old pattern, 1937	Chinese second-line machine-gun company	3	regiments	zhwiki: 国军德械师; ours
+Chinese division of the old pattern, 1937	Chinese second-line mortar company	3	regiments	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese reorganised rifle company	18	rifle battalions	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese second-line rifle company	18	rifle battalions	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese second-line machine-gun company	8	regiments	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese second-line mortar company	6	regiments	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese pack battery	3	artillery	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese scout squadron	1	reconnaissance	zhwiki: 国军德械师; ours
+Chinese division of the North-eastern Army, 1937	Chinese engineer company	2	engineers	zhwiki: 国军德械师; ours
+Chinese division of the 17th Route Army, 1937	Chinese second-line rifle company	36	rifle battalions	ours
+Chinese division of the 17th Route Army, 1937	Chinese second-line machine-gun company	5	regiments	ours
+Chinese division of the 17th Route Army, 1937	Chinese second-line mortar company	4	regiments	ours
+Chinese division of the 17th Route Army, 1937	Chinese pack battery	1	artillery	ours
+Chinese division of the 17th Route Army, 1937	Chinese engineer company	1	engineers	ours
+Chinese division of the 29th Army	Chinese rifle company of the old North-western Army	60	rifle battalions	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Chinese division of the 29th Army	Chinese second-line machine-gun company	10	regiments	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Chinese division of the 29th Army	Chinese second-line mortar company	8	regiments	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Chinese division of the 29th Army	Chinese pack battery	3	artillery	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Chinese division of the 29th Army	Chinese scout squadron	1	reconnaissance	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Chinese division of the 29th Army	Chinese engineer company	2	engineers	jawiki: 盧溝橋事件 (four brigades of 15,000 men); ours
+Shantung division, 1937	Chinese rifle company of the old North-western Army	45	rifle battalions	ours
+Shantung division, 1937	Chinese second-line machine-gun company	10	regiments	ours
+Shantung division, 1937	Chinese second-line mortar company	10	regiments	ours
+Shantung division, 1937	Chinese pack battery	3	artillery	ours
+Shantung division, 1937	Chinese engineer company	1	engineers	ours
+Shansi division, 1937	Chinese second-line rifle company	36	rifle battalions	ours
+Shansi division, 1937	Chinese second-line machine-gun company	7	regiments	ours
+Shansi division, 1937	Chinese second-line mortar company	12	regiments	ours
+Shansi division, 1937	Chinese pack battery	4	artillery	ours
+Shansi division, 1937	Chinese engineer company	1	engineers	ours
+Kwangtung division, 1937	Chinese rifle company, 1938	36	rifle battalions	ours
+Kwangtung division, 1937	Chinese second-line machine-gun company	8	regiments	ours
+Kwangtung division, 1937	Chinese second-line mortar company	8	regiments	ours
+Kwangtung division, 1937	Chinese pack battery	1	artillery	ours
+Kwangtung division, 1937	Chinese engineer company	1	engineers	ours
+Kwangsi division, 1937	Kwangsi rifle company	36	rifle battalions	ours
+Kwangsi division, 1937	Chinese second-line machine-gun company	8	regiments	ours
+Kwangsi division, 1937	Chinese second-line mortar company	8	regiments	ours
+Kwangsi division, 1937	Chinese pack battery	1	artillery	ours
+Kwangsi division, 1937	Chinese engineer company	1	engineers	ours
+Szechwan division, 1937	Chinese second-line rifle company	36	rifle battalions	zhwiki: 国军德械师; ours
+Szechwan division, 1937	Chinese second-line machine-gun company	4	regiments	zhwiki: 国军德械师; ours
+Szechwan division, 1937	Chinese second-line mortar company	5	regiments	zhwiki: 国军德械师; ours
+Yunnan brigades, two, 1937	Yunnan rifle company	36	rifle battalions	zhwiki: 國民革命軍第六十軍; ours
+Yunnan brigades, two, 1937	Chinese second-line machine-gun company	7	regiments	zhwiki: 國民革命軍第六十軍; ours
+Yunnan brigades, two, 1937	Chinese pack battery	1	artillery	zhwiki: 國民革命軍第六十軍; ours
+Yunnan brigades, two, 1937	Chinese engineer company	1	engineers	zhwiki: 國民革命軍第六十軍; ours
+Red Army division, 1937	Red Army rifle company, 1937	60	rifle battalions	zhwiki: 八路军; ours
+Red Army division, 1937	Red Army machine-gun company, 1937	10	rifle battalions	zhwiki: 八路军; ours
+Chinese Tax Police, 1937	Chinese reorganised rifle company	54	rifle battalions	zhwiki: 国军德械师; ours
+Chinese Tax Police, 1937	Chinese reorganised machine-gun company	18	rifle battalions	zhwiki: 国军德械师; ours
+Chinese Tax Police, 1937	Chinese anti-tank company	2	regiments	zhwiki: 国军德械师; ours
+Chinese Tax Police, 1937	Chinese engineer company	2	engineers	zhwiki: 国军德械师; ours
+Chinese armoured regiment, 1937	Chinese tank company, 1937	3	tank battalions	enwiki: Tanks in China; ours
+Chinese armoured regiment, 1937	Chinese tankette company	4	tank battalions	enwiki: Tanks in China; ours
+Chinese armoured regiment, 1937	Chinese armoured car company	1	reconnaissance	enwiki: Tanks in China; ours
+Chinese armoured regiment, 1937	Chinese anti-tank company	4	anti-tank battalion	enwiki: Tanks in China; ours
+Chinese central division, 1938	Chinese rifle company, 1938	27	rifle battalions	su2024
+Chinese central division, 1938	Chinese machine-gun company, 1938	9	rifle battalions	su2024
+Chinese central division, 1938	Chinese mortar company, 1938	3	regiments	su2024
+Chinese central division, 1938	Chinese anti-tank company	1	division	su2024
+Chinese central division, 1938	Chinese engineer company	2	engineers	su2024
+Chinese central division, 1938	Chinese scout squadron	1	reconnaissance	su2024
+Chinese provincial division, 1938	Chinese provincial rifle company, 1938	27	rifle battalions	su2024; ours
+Chinese provincial division, 1938	Chinese provincial machine-gun company, 1938	9	rifle battalions	su2024; ours
+Chinese provincial division, 1938	Chinese engineer company	1	engineers	su2024; ours
+Chinese division of the old North-western Army, 1938	Chinese rifle company of the old North-western Army	27	rifle battalions	ours
+Chinese division of the old North-western Army, 1938	Chinese provincial machine-gun company, 1938	12	rifle battalions	ours
+Chinese division of the old North-western Army, 1938	Chinese pack battery	1	artillery	ours
+Chinese division of the old North-western Army, 1938	Chinese engineer company	1	engineers	ours
+Chinese division of the old North-eastern Army, 1938	Chinese provincial rifle company, 1938	27	rifle battalions	ours
+Chinese division of the old North-eastern Army, 1938	Chinese machine-gun company, 1938	6	rifle battalions	ours
+Chinese division of the old North-eastern Army, 1938	Chinese pack battery	1	artillery	ours
+Chinese division of the old North-eastern Army, 1938	Chinese engineer company	1	engineers	ours
+Chinese division of the old 17th Route Army, 1938	Chinese provincial rifle company, 1938	27	rifle battalions	ours
+Chinese division of the old 17th Route Army, 1938	Chinese provincial machine-gun company, 1938	10	rifle battalions	ours
+Chinese division of the old 17th Route Army, 1938	Chinese engineer company	1	engineers	ours
+Chinese division of Szechwan, 1938	Chinese provincial rifle company, 1938	27	rifle battalions	ours
+Chinese division of Szechwan, 1938	Chinese provincial machine-gun company, 1938	8	rifle battalions	ours
+Chinese division of Kwangtung, 1938	Chinese rifle company, 1938	27	rifle battalions	ours
+Chinese division of Kwangtung, 1938	Chinese provincial machine-gun company, 1938	12	rifle battalions	ours
+Chinese division of Kwangtung, 1938	Chinese engineer company	1	engineers	ours
+Kwangsi division, 1938	Kwangsi rifle company	27	rifle battalions	ours
+Kwangsi division, 1938	Chinese machine-gun company, 1938	8	rifle battalions	ours
+Kwangsi division, 1938	Chinese pack battery	1	artillery	ours
+Kwangsi division, 1938	Chinese engineer company	1	engineers	ours
+Yunnan division, 1938	Yunnan rifle company	27	rifle battalions	zhwiki: 國民革命軍第六十軍; ours
+Yunnan division, 1938	Chinese machine-gun company, 1938	7	rifle battalions	zhwiki: 國民革命軍第六十軍; ours
+Yunnan division, 1938	Chinese pack battery	1	artillery	zhwiki: 國民革命軍第六十軍; ours
+Yunnan division, 1938	Chinese engineer company	1	engineers	zhwiki: 國民革命軍第六十軍; ours
+Shansi division, 1938	Chinese provincial rifle company, 1938	21	rifle battalions	ours
+Shansi division, 1938	Chinese provincial machine-gun company, 1938	8	rifle battalions	ours
+Shansi division, 1938	Chinese second-line mortar company	4	regiments	ours
+Shansi division, 1938	Chinese pack battery	1	artillery	ours
+Column of the Dare-to-Die Corps, 1939	Chinese guerrilla company	36	rifle battalions	ours
+Column of the Dare-to-Die Corps, 1939	Chinese provincial machine-gun company, 1938	3	rifle battalions	ours
+Division of the Ma family, 1938	Chinese provincial rifle company, 1938	18	rifle battalions	ours
+Division of the Ma family, 1938	Cavalry company of the Ma family	12	cavalry regiments	ours
+Division of the Ma family, 1938	Chinese provincial machine-gun company, 1938	7	rifle battalions	ours
+Division of the Ma family, 1938	Chinese pack battery	1	artillery	ours
+Cavalry division of the Ma family, 1938	Cavalry company of the Ma family	24	cavalry regiments	zhwiki: 國民革命軍騎兵第五軍; ours
+Cavalry division of the Ma family, 1938	Chinese provincial machine-gun company, 1938	4	cavalry regiments	zhwiki: 國民革命軍騎兵第五軍; ours
+Chinese cavalry division, 1938	Chinese cavalry company	15	cavalry regiments	zhwiki: 國民革命軍騎兵第六軍; ours
+Chinese cavalry division, 1938	Chinese provincial machine-gun company, 1938	3	cavalry regiments	zhwiki: 國民革命軍騎兵第六軍; ours
+Chinese independent brigade, 1938	Chinese provincial rifle company, 1938	18	rifle battalions	ours
+Chinese independent brigade, 1938	Chinese provincial machine-gun company, 1938	6	rifle battalions	ours
+Chinese cavalry brigade, 1938	Chinese cavalry company	8	cavalry regiments	ours
+Chinese cavalry brigade, 1938	Chinese provincial machine-gun company, 1938	1	cavalry regiments	ours
+Chinese mechanised division, 1939	Chinese motor rifle company	27	motorised regiments	zhwiki: 國民革命軍第五軍; ours
+Chinese mechanised division, 1939	Chinese machine-gun company, 1938	9	motorised regiments	zhwiki: 國民革命軍第五軍; ours
+Chinese mechanised division, 1939	Chinese anti-tank company	3	anti-tank battalion	zhwiki: 國民革命軍第五軍; ours
+Chinese mechanised division, 1939	Chinese 122 mm howitzer battery	3	artillery	zhwiki: 國民革命軍第五軍; ours
+Chinese mechanised division, 1939	Chinese pack battery	3	artillery	zhwiki: 國民革命軍第五軍; ours
+Chinese mechanised division, 1939	Chinese engineer company	3	engineers	zhwiki: 國民革命軍第五軍; ours
+Chinese armoured regiment, 1939	Chinese T-26 company	4	tank battalions	zhwiki: 國民革命軍第五軍; ours
+Chinese armoured regiment, 1939	Chinese tankette company	3	tank battalions	zhwiki: 國民革命軍第五軍; ours
+Chinese armoured regiment, 1939	Chinese armoured car company	2	reconnaissance	zhwiki: 國民革命軍第五軍; ours
+Chinese guerrilla force	Chinese guerrilla company	40	rifle battalions	ours
+Communist guerrilla detachment	Chinese guerrilla company	36	rifle battalions	ours
+Eighth Route Army division	Red Army rifle company, 1937	80	rifle battalions	zhwiki: 八路军; ours
+Eighth Route Army division	Red Army machine-gun company, 1937	18	rifle battalions	zhwiki: 八路军; ours
+Manchukuo mixed brigades	Manchukuo rifle company	48	rifle battalions	zhwiki: 滿洲國軍; ours
+Manchukuo mixed brigades	Mongol cavalry squadron	12	cavalry regiments	zhwiki: 滿洲國軍; ours
+Manchukuo mixed brigades	Japanese independent battalion machine-gun company	12	rifle battalions	zhwiki: 滿洲國軍; ours
+Manchukuo mixed brigades	Manchukuo mountain battery	6	artillery	zhwiki: 滿洲國軍; ours
+Mongol cavalry division	Mongol cavalry squadron	16	cavalry regiments	enwiki: Mengjiang National Army; ours
+Mongol cavalry division	Japanese independent battalion machine-gun company	4	cavalry regiments	enwiki: Mengjiang National Army; ours
+Mongol cavalry division	Manchukuo mountain battery	1	artillery	enwiki: Mengjiang National Army; ours
+Mongolian cavalry division	Mongolian cavalry squadron	12	cavalry regiments	memory; ours
+Mongolian cavalry division	Soviet regimental gun battery of four guns	2	artillery	memory; ours
+Mongolian cavalry division	Soviet armoured car company	1	reconnaissance	memory; ours
+Indian infantry division, 1939	Indian rifle company	52	rifle battalions	nafziger; memory; ours
+Indian infantry division, 1939	Indian machine-gun platoon	13	rifle battalions	nafziger; memory; ours
+Indian infantry division, 1939	Indian field battery	8	artillery	nafziger; memory; ours
+Indian infantry division, 1939	British field company	2	engineers	nafziger; memory; ours
+Indian frontier brigade	Indian rifle company	24	rifle battalions	nafziger; memory; ours
+Indian frontier brigade	Indian machine-gun platoon	6	rifle battalions	nafziger; memory; ours
+Indian frontier brigade	Indian mountain battery	3	artillery	nafziger; memory; ours
+Indian frontier brigade	Indian light tank squadron	1	brigade	nafziger; memory; ours
+British colonial brigade, Asia	Indian rifle company	16	rifle battalions	nafziger; memory; ours
+British colonial brigade, Asia	Indian machine-gun platoon	6	rifle battalions	nafziger; memory; ours
+British colonial brigade, Asia	Indian mountain battery	2	artillery	nafziger; memory; ours
+French colonial division, Indochina	Tonkinese rifle company	42	rifle battalions	memory; ours
+French colonial division, Indochina	Tonkinese machine-gun company	14	rifle battalions	memory; ours
+French colonial division, Indochina	French mountain battery, Indochina	9	artillery	memory; ours
+French colonial division, Indochina	French FT-17 company	1	division	memory; ours
+French colonial division, Indochina	French engineer company	2	engineers	memory; ours
+Siamese division	Siamese rifle company	36	rifle battalions	memory; ours
+Siamese division	Siamese machine-gun company	9	rifle battalions	memory; ours
+Siamese division	Siamese mountain battery	6	artillery	memory; ours
+Siamese division	Siamese tank company	1	division	memory; ours
+Dutch colonial division	KNIL rifle company	27	rifle battalions	enwiki: Royal Netherlands East Indies Army; memory; ours
+Dutch colonial division	KNIL machine-gun company	6	rifle battalions	enwiki: Royal Netherlands East Indies Army; memory; ours
+Dutch colonial division	KNIL mortar and gun company	3	regiments	enwiki: Royal Netherlands East Indies Army; memory; ours
+Dutch colonial division	KNIL mountain battery	9	artillery	enwiki: Royal Netherlands East Indies Army; memory; ours
+Dutch colonial division	KNIL light tank squadron	1	reconnaissance	enwiki: Royal Netherlands East Indies Army; memory; ours
+Dutch colonial garrison	KNIL rifle company	18	rifle battalions	memory; ours
+Dutch colonial garrison	KNIL machine-gun company	2	rifle battalions	memory; ours
+Dutch colonial garrison	KNIL mountain battery	1	artillery	memory; ours
+Philippine Army cadres	Philippine rifle company	27	rifle battalions	memory; ours
+Philippine Army cadres	Philippine machine-gun company	9	rifle battalions	memory; ours
+Philippine Army cadres	Philippine field battery	6	artillery	memory; ours
+Philippine Army division, 1941	Philippine rifle company	27	rifle battalions	niehorster41; memory; ours
+Philippine Army division, 1941	Philippine machine-gun company	9	rifle battalions	niehorster41; memory; ours
+Philippine Army division, 1941	Philippine field battery	4	artillery	niehorster41; memory; ours

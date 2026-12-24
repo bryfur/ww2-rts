@@ -1,0 +1,77 @@
+id	name	nation	kind	design	battle_name	calibre_mm	note	source	made	made_years
+# Weapons, tanks and cars of Asia's armies by name, for company_types.tsv here; columns as in data/oob/equipment.tsv, then made: how many were built or, for what China bought, how many came; empty: we have no number. made_years: from when to when.
+jp_38	Type 38 rifle (Arisaka)	Japan	rifle		rifles	6.5	579,300 carbines beside them	enwiki: Type 38 rifle	2999200	1906-1942
+jp_44	Type 38 carbine and Type 44 cavalry rifle	Japan	rifle		rifles	6.5	Carbines of Type 38	enwiki: Type 38 rifle	579300	
+jp_99	Type 99 rifle	Japan	rifle		rifles	7.7	First in the field in 1940	enwiki: Type 99 rifle	3500000	1939-1945
+jp_11	Type 11 light machine gun	Japan	mg		light machine guns	6.5	Fed with rifle clips through a hopper, and jammed by sand	enwiki: Type 11 light machine gun	29000	1922-1941
+jp_96	Type 96 light machine gun	Japan	mg		light machine guns	6.5		enwiki: Type 96 light machine gun	41000	1936-1943
+jp_92	Type 92 heavy machine gun	Japan	mg		heavy machine guns	7.7	The older ones of Type 3 beside it	enwiki: Type 92 heavy machine gun	45000	1932-1945
+jp_89gd	Type 89 grenade discharger	Japan	mortar		50 mm grenade dischargers	50	Fired from the ground. That it was a "knee mortar" broke the legs of some who believed it	enwiki: Type 89 grenade discharger; memory (note)	89377	1932-1945
+jp_97at	Type 97 automatic anti-tank rifle	Japan	rifle		20 mm anti-tank rifles	20		enwiki: Type 97 automatic cannon	1108	1939-1943
+jp_92bg	Type 92 battalion gun	Japan	infantry_gun		70 mm battalion guns	70		enwiki: Type 92 battalion gun	2876	1932-1945
+jp_41	Type 41 mountain gun, regimental gun	Japan	infantry_gun		75 mm mountain guns	75	3,300 to 3,800 made	enwiki: Type 41 75 mm mountain gun	3300	1908-
+jp_41c	Type 41 cavalry gun	Japan	field_gun		75 mm field guns	75		memory		
+jp_94mt	Type 94 mountain gun	Japan	field_gun		75 mm mountain guns	75		enwiki: Type 94 75 mm mountain gun	1550	1935-
+jp_38f	Type 38 field gun and Type 95	Japan	field_gun		75 mm field guns	75	All kinds of Type 38	enwiki: Type 38 75 mm field gun	3059	
+jp_90f	Type 90 field gun	Japan	field_gun		75 mm field guns	75		enwiki: Type 90 75 mm field gun	786	1932-1945
+jp_91h	Type 91 10 cm howitzer	Japan	field_gun		105 mm howitzers	105	77 more bought from Schneider	enwiki: Type 91 10 cm howitzer	1249	1931-1944
+jp_4h	Type 4 15 cm howitzer	Japan	heavy_howitzer		150 mm howitzers	150		enwiki: Type 4 15 cm howitzer		
+jp_96h	Type 96 15 cm howitzer	Japan	heavy_howitzer		150 mm howitzers	150		enwiki: Type 96 15 cm howitzer	604	1936-1944
+jp_14g	Type 14 and Type 92 10 cm cannon	Japan	field_gun		105 mm guns	105		memory		
+jp_94at	Type 94 37 mm gun	Japan	at_gun		37 mm Type 94 guns	37		enwiki: Type 94 37 mm anti-tank gun	3400	1936-1941
+jp_t89	Type 89 medium tank	Japan	medium_tank		Type 89 medium tank	57		enwiki: Type 89 I-Go medium tank	404	1931-1939
+jp_t94	Type 94 tankette	Japan	light_tank		Type 94 tankette	6.5		enwiki: Type 94 tankette	823	1935-1940
+jp_t95	Type 95 light tank	Japan	light_tank		Type 95 light tank	37		enwiki: Type 95 Ha-Go light tank	2300	1936-1943
+jp_t97	Type 97 medium tank	Japan	medium_tank		Type 97 medium tank	57	930 more with the 47 mm gun from 1942 on	enwiki: Type 97 Chi-Ha medium tank	1162	1938-1943
+jp_t97k	Type 97 tankette	Japan	light_tank		Type 97 tankette	37		enwiki: Type 97 Te-Ke tankette	616	1938-1944
+cn_88	Hanyang 88 rifle	China	rifle		rifles	7.92	The German rifle of 1888, made on until 1944; many others beside it	enwiki: Hanyang 88	1083480	1895-1944
+cn_zz	Chiang Kai-shek rifle	China	rifle		rifles	7.92	Mauser of 1924; the FN and Czech ones bought abroad are counted with it here	enwiki: Chiang Kai-shek rifle	600000	1935-1949
+cn_zb	ZB vz. 26, bought and made in China	China	mg		light machine guns	7.92		enwiki: ZB vz. 26		1927-1953
+cn_24	Type 24 Maxim and Type 30 Browning	China	mg		heavy machine guns	7.92		memory		1935-
+cn_20	Type 20 82 mm mortar	China	mortar		81 mm mortars	82	After Stokes-Brandt	memory		1931-
+cn_gd	Type 27 grenade discharger and rifle grenades	China	mortar		50 mm grenade dischargers	50	After the Japanese one	memory		1938-
+cn_pak	3.7 cm Pak 36, bought in Germany	China	at_gun		37 mm Pak 36	37	Soviet guns of 37 and 45 mm beside them from 1938	zhwiki: 国军德械师; memory		
+cn_solo	Solothurn, Madsen and Breda 20 mm guns	China	flak_light		20 mm anti-aircraft guns	20		zhwiki: 国军德械师		
+cn_lig	7.5 cm light infantry gun 18, bought in Germany	China	infantry_gun		75 mm infantry guns	75		zhwiki: 国军德械师		
+cn_bof	Bofors, Krupp and older mountain guns of 75 mm	China	field_gun		75 mm mountain guns	75		zhwiki: 国军德械师; memory		
+cn_122	122 mm howitzer of 1910/30, from the Soviet Union	China	field_gun		122 mm howitzers	122		memory		
+cn_dao	Great sword	China	rifle				Every man of the 29th Army had one. No weapon of the battle	zhwiki: 國民革命軍第二集團軍		
+cn_t26	T-26, from the Soviet Union	China	light_tank		T-26	45	82 came	zhwiki: 國民革命軍第五軍	82	1938
+cn_v6	Vickers 6 ton	China	light_tank		Vickers 6-ton 47 mm	47	20 bought	enwiki: Tanks in China	20	1934-1936
+cn_vam	Vickers-Carden-Loyd amphibious tank	China	light_tank		Vickers amphibious tank	7.7	29 bought	enwiki: Tanks in China	29	1933-1936
+cn_vmk6	Carden-Loyd Mark VI tankette	China	light_tank		Carden-Loyd tankette	7.7	24 bought in 1929; 29 in the second battalion by the same page	enwiki: Tanks in China	29	1929-
+cn_pz1	Panzer I A	China	light_tank		Panzer I	7.92	15 bought	enwiki: Tanks in China	15	1936
+cn_cv	CV 35	China	light_tank		L3 tankette	7.92	20 bought by that page, more came later	enwiki: Tanks in China	20	1936-
+cn_222	Sd.Kfz. 221, 222 and 260	China	carrier		armoured car	20	15 bought	enwiki: Tanks in China	15	1936
+yn_leb	Lebel, Berthier and Belgian Mauser rifles	Yunnan	rifle		rifles	8		zhwiki: 滇军; memory		
+yn_fm	Hotchkiss, FN and ZB light machine guns	Yunnan	mg		light machine guns	7.9		memory		
+mn_mos	Mosin rifle and carbine	Mongolia	rifle		rifles	7.62		memory		
+mn_dp	DP 27	Mongolia	mg		light machine guns	7.62		memory		
+in_smle	Short Lee-Enfield	British India	rifle		rifles	7.7		memory		
+in_vb	Vickers-Berthier	British India	mg		light machine guns	7.7		memory		
+in_vmg	Vickers machine gun	British India	mg		heavy machine guns	7.7		memory		
+in_37	3.7 inch mountain howitzer	British India	field_gun		94 mm mountain howitzers	94		memory		
+in_18	18-pounder	British India	field_gun		18-pounder guns	84		memory		
+in_45	4.5 inch howitzer	British India	field_gun		114 mm howitzers	114		memory		
+in_mk2	Light tank Mark II	British India	light_tank		light tank Mk II	7.7		memory		
+nl_95	Geweer M.95 and carbines	Netherlands	rifle		rifles	6.5		memory		
+nl_mad	Madsen	Netherlands	mg		light machine guns	6.5		memory		
+nl_vic	Vickers machine gun	Netherlands	mg		heavy machine guns	6.5		memory		
+nl_37	Bofors and Rheinmetall 37 mm	Netherlands	at_gun		37 mm Bofors	37		memory		
+nl_81	Stokes-Brandt 81 mm	Netherlands	mortar		81 mm mortars	81		memory		
+nl_75b	Krupp and Bofors mountain guns of 75 mm	Netherlands	field_gun		75 mm mountain guns	75		memory		
+nl_vlt	Vickers light tank of 1936	Netherlands	light_tank		light tank Mk VI	7.7	Two dozen came of the 73 ordered	memory	24	1937-1938
+fr_0715	Berthier 07/15	France	rifle		rifles	8		memory		
+fr_fm	FM 24/29	France	mg		light machine guns	7.5		memory		
+fr_hot	Hotchkiss 1914	France	mg		heavy machine guns	8		memory		
+fr_81	Brandt 27/31	France	mortar		81 mm mortars	81		memory		
+fr_75m	75 mm mountain gun of 1928	France	field_gun		75 mm mountain guns	75		memory		
+th_46	Type 46 and Type 66 Siamese Mauser	Siam	rifle		rifles	8		memory		
+th_mad	Madsen	Siam	mg		light machine guns	8		memory		
+th_max	Vickers and Browning	Siam	mg		heavy machine guns	8		memory		
+th_bof	Bofors 75 mm	Siam	field_gun		75 mm mountain guns	75		memory		
+th_v6	Vickers 6 ton	Siam	light_tank		Vickers 6-ton 47 mm	47	Some thirty tankettes beside them	memory		
+ph_17	Enfield M1917	Philippines	rifle		rifles	7.62		memory		
+ph_bar	Browning automatic rifle	Philippines	mg		light machine guns	7.62		memory		
+ph_m17	Browning M1917	Philippines	mg		heavy machine guns	7.62		memory		
+ph_75	British 75 mm of 1917	Philippines	field_gun		75 mm field guns	75		memory		

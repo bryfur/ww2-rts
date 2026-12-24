@@ -85,16 +85,16 @@ SIKORA	M. Sikora, Institute of National Remembrance: the army and the new rules 
 BACHELIER	C. Bachelier: La SNCF sous l'Occupation allemande 1940-1944, documentary report (1996), summary	ahicf.com (Rails et histoire, online 2015)	facts only	high
 IPN_POMERANIA	Institute of National Remembrance: The Pomeranian Crime (exhibition book, Warsaw 2018); its figures by region after J. Böhler	przystanekhistoria.ipn.gov.pl/download/166/147596/Zbrodniapomorskaeng.pdf	facts only	high
 POHL	D. Pohl: Die Herrschaft der Wehrmacht, Institut für Zeitgeschichte, Munich 2008 (open access), pp. 53, 149-150, 256, 275, 328-329	open.ifz-muenchen.de/bitstreams/5c6c2db7-5499-448e-85ed-26990e3f9147	facts only	high
-IPN_EVENTS	Institute of National Remembrance: articles on Złoczew, Szczuczki and Częstochowa, the close of the inquiry into Katowice (2005), brochure on the defenders of the Polish post office; read by the armies agent, see data/oob/sources.tsv	ipn.gov.pl	facts only	high
+IPN_EVENTS	Institute of National Remembrance: articles on Złoczew, Szczuczki and Częstochowa, the close of the inquiry into Katowice (2005), brochure on the defenders of the Polish post office	ipn.gov.pl	facts only	high
 IPN_KATYN	S. Kalbarczyk, Institute of National Remembrance: The Katyn Massacre	eng.ipn.gov.pl/en/news/3996	facts only	high
 DZIEJE	Polish Museum of History and PAP: the deportations of Polish citizens into the Soviet Union (Polish), with the figures of the NKVD	dzieje.pl/node/9409	facts only	high
 MELTYUKHOV	M. Meltyukhov: The Soviet-Polish wars, part 3, from Soviet army files (Russian)	militera.lib.ru/research/meltyukhov2/03.html	facts only	high
-SCIENCESPO	Sciences Po, Mass Violence and Resistance: Babi Yar; read by the armies agent	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
-ASTASHKIN	D. Astashkin: murders in psychiatric hospitals of north-west Russia, 2022; read by the armies agent	spbiiran.ru	facts only	high
-GEDENKORTE	Gedenkorte Europa 1939-1945: Nea Kerdyllia; read by the armies agent	gedenkorte-europa.eu	facts only	high
-DLF_SCHECK	Deutschlandfunk: Massaker an schwarzen französischen Soldaten, after R. Scheck; read by the armies agent	deutschlandfunk.de	facts only	high
-USHMM_SOBIBOR	USHMM, Holocaust Encyclopedia: Sobibor uprising; read by the armies agent	encyclopedia.ushmm.org	facts only	high
-UNWCC	United Nations War Crimes Commission: History (1948); read by the armies agent	phdn.org/archives/www.ess.uwe.ac.uk/WCC/warcrimgenrls.htm	facts only	high
+SCIENCESPO	Sciences Po, Mass Violence and Resistance: Babi Yar	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
+ASTASHKIN	D. Astashkin: murders in psychiatric hospitals of north-west Russia, 2022	spbiiran.ru	facts only	high
+GEDENKORTE	Gedenkorte Europa 1939-1945: Nea Kerdyllia	gedenkorte-europa.eu	facts only	high
+DLF_SCHECK	Deutschlandfunk: Massaker an schwarzen französischen Soldaten, after R. Scheck	deutschlandfunk.de	facts only	high
+USHMM_SOBIBOR	USHMM, Holocaust Encyclopedia: Sobibor uprising	encyclopedia.ushmm.org	facts only	high
+UNWCC	United Nations War Crimes Commission: History (1948)	phdn.org/archives/www.ess.uwe.ac.uk/WCC/warcrimgenrls.htm	facts only	high
 GODDI	F. Goddi on General Francesco Zani, Istorijski zapisi 1-2/2022	istorijskizapisi.me	facts only	high
 HYYTIA	MTV Uutiset, 2 September 2008, on O. Hyytiä, Suomalainen Itä-Karjala 1941-1944 (Finnish)	mtvuutiset.fi/artikkeli/1963640	facts only	high
 BPB_REDARMY	Bundeszentrale für politische Bildung: Verhalten der Roten Armee gegenüber der Bevölkerung	bpb.de/themen/deutsche-teilung/ddr-kompakt/521066	facts only	high
@@ -164,8 +164,8 @@ USHMM_K39	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/
 DHM_CONDOR	DHM, LeMO: Die Legion Condor	dhm.de/lemo/kapitel/ns-regime/aussenpolitik/legion-condor	facts only	high
 WERTH	N. Werth, Sciences Po, Mass Violence and Resistance: The NKVD Mass Secret Operation no. 00447 (August 1937 to November 1938)	sciencespo.fr/mass-violence-war-massacre-resistance	facts only	high
 RUIZ	J. Ruiz: The Red Terror and the Spanish Civil War (Cambridge 2014), excerpt	assets.cambridge.org/97811070/54547/excerpt	facts only	high
-HUGHES	M. Hughes: The banality of brutality, English Historical Review 2009; read by the armies agent	academic.oup.com/ehr	facts only	high
-TOLEDO	City of Toledo and Asociación Manuel Azaña: report on the burials of 1936; read by the armies agent	see data/oob/sources.tsv	facts only	medium
+HUGHES	M. Hughes: The banality of brutality, English Historical Review 2009	academic.oup.com/ehr	facts only	high
+TOLEDO	City of Toledo and Asociación Manuel Azaña: report on the burials of 1936	see data/oob/sources.tsv	facts only	medium
 WP_ETHIOPIA	Wikipedia: Second Italo-Ethiopian War	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_YEKATIT	Wikipedia: Yekatit 12, with the figure of I. L. Campbell (2017)	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_BADAJOZ	Wikipedia: Badajoz massacre	en.wikipedia.org	CC BY-SA text, facts only	medium
@@ -180,7 +180,7 @@ GHDI	B. Sösemann (ed.): Propaganda, vol. 2 (2011), document 521: arms spending 
 HOMZE_S	Aircraft made 1933 to 1939: 368, 1,968, 3,183, 5,112, 5,606, 5,235, 8,295, as given after E. Homze, Arming the Luftwaffe (seen only as a search extract; MURRAY has the last two)	see note	facts only	medium
 PW_FUEL	German fuel statistics: sources of oil 1938 to 1943 (C. Ankerstjerne from the USSBS)	panzerworld.com/german-fuel-statistics	facts only	high
 WP_NKVD	Wikipedia: NKVD prisoner massacres	en.wikipedia.org	CC BY-SA text, facts only	medium
-WP_EVENTS	Wikipedia, articles on the single massacres named in the text; read by the armies agent. A better source is wanted for each	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_EVENTS	Wikipedia, articles on the single massacres named in the text.	en.wikipedia.org	CC BY-SA text, facts only	medium
 IPN_TANNENBERG	Institute of National Remembrance, Poznań: Operation Tannenberg, Einsatzgruppen in Poland 1939, five charts	eng.ipn.gov.pl/download/2/47692/INFOGRAPHICSOTEN05.pdf	facts only	high
 YV_EG	Yad Vashem, Shoah Resource Center: Einsatzgruppen	wwv.yadvashem.org/yv/pdf-drupal/Einsatzgruppen.pdf	facts only	high
 JEDYNAK	K. Jedynak: German repressions in the Częstochowa area during the Second World War, Totalitarian and 20th Century Studies (Pilecki Institute, 2019), pp. 404-420	totalitarianstudies.instytutpileckiego.pl	facts only	high

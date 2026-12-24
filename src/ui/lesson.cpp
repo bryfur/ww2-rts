@@ -147,6 +147,7 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 56 * s + under_;
     if (step_ == Attack && target_ >= 0) if (const Pixel q = p.at(spot(g, target_)); q.ok) {        // round the town as well
         const float r0 = 17 * s, done = pencilled("ring:town") * 6.7f;
+        p.type(q.x, q.y + r0 + 14 * s, english(g.war->place(target_)), 14, kBlue, Centre, kHalo);
         for (float a = 0; a < done; a += 0.25f) { const float b = std::min(done, a + 0.25f); p.t.line(q.x + r0 * std::cos(a - 2.2f), q.y + r0 * 0.85f * std::sin(a - 2.2f), q.x + r0 * 1.04f * std::cos(b - 2.2f), q.y + r0 * 0.88f * std::sin(b - 2.2f), 2.6f * s, 2.6f * s, {kBlue, kHalo, 1.2f * s, 0, true}, a * 20); }
     }
     const auto lines = p.wrap(say_, 14, w - 32 * s);

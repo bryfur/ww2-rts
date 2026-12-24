@@ -195,7 +195,7 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
     March m;
     m.hq = h;
     if (!c.war(g.nation) || pencils_.count(h)) return m;
-    if (q.orderIn >= 0) { if (q.order.stance == Stance::Attack) m.goal = q.order.objective, m.line = "the order arrives in " + hours(q.orderIn); return m; }
+    if (q.orderIn >= 0) { if (q.order.stance == Stance::Attack) m.goal = q.order.objective, m.line = "the order arrives in " + hours(q.orderIn), m.brief = "ordered"; return m; }
     int near = -1, cost = 0, since = 0;
     bool broad = false;
     if (c.striking(q)) {

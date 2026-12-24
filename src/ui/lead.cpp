@@ -140,7 +140,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour, leadRan_ = clockRan_, leadWait_ = kOften;
             l.place = place, l.who = who;
             l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
-            l.below = m->his ? "It lies on the route you drew." : "Its staff can handle it, or you can see for yourself.";
+            l.below = m->his ? "It is where you have sent that army." : "Its staff can handle it, or you can see for yourself.";
             if (onFrom_ >= 0) stopRun(g, "a battle to see");
             if (run_.on) endDays(g, "", -1, true);              // or it would be gone in a blink, and count as a no
             wire_.clear();                                      // one slip at a time; what comes later lies above it and stays

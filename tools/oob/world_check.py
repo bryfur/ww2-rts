@@ -204,6 +204,17 @@ def check_forces():
             if r["level"] == "unit" and not r["strength"].isdigit():
                 wrong(f"air {y}: {r['id']}", "strength", r["strength"])
         print(y, len(air), "rows of the air,", sum(int(r["strength"] or 0) for r in air), "aircraft")
+        afloat = table(f"ships_{DAYS[y]}.tsv")
+        if len({r["id"] for r in afloat}) != len(afloat):
+            wrong(f"ships {y}: an id twice")
+        for r in afloat:
+            if r["base"]:
+                place(f"ships {y}", r)
+            if r["nation"] not in names or r["state"] not in "ready refit reserve school building planned".split() or not r["tons"].isdigit() or not re.fullmatch(r"(19|18)\d\d(-\d\d(-\d\d)?)?", r["commissioned"]):
+                wrong(f"ships {y}: {r['id']}", r["nation"], r["state"], r["tons"], r["commissioned"])
+            if r["state"] in ("ready", "reserve", "refit", "school") and r["commissioned"] > DAYS[y] and r["id"] != "chn_s_pinghai":
+                wrong(f"ships {y}: {r['id']} is in service before it was commissioned:", r["commissioned"])
+        print(y, len(afloat), "ships")
     ports = {r["base"] for r in table("bases.tsv")}
     for r in table("bases.tsv"):
         place("bases", r)

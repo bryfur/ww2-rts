@@ -60,7 +60,7 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         if (p >= 0 && !c.nations[i].fallen && !c.nations[nation].fallen) t = s.tie(me, p);
         if (!c.enemies(nation, uint8_t(i)) && me >= 0 && p >= 0) for (auto [guest, host] : {std::pair{uint8_t(i), nation}, {nation, uint8_t(i)}}) if (const peace::Exile* e = c.exileOf(guest); e && e->host == c.cabinets.power[host]) t = {Bond::Allied, "The government of " + s.the(c.cabinets.power[guest]) + " sits in " + c.city(host)};
         if (t.bond == Bond::Allied && (c.exileOf(uint8_t(i)) || c.exileOf(nation))) continue;
-        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : c.keeper(uint8_t(i)) ? c.nations[c.keeper(uint8_t(i))].name + " fights from its land. It has declared no war itself" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
+        if (c.enemies(nation, uint8_t(i))) { t = {Bond::War, c.nations[i].fallen ? "Its army has laid down its arms" : c.keeper(uint8_t(i)) ? (c.nations[c.keeper(uint8_t(i))].name.starts_with("United ") ? "The " : "") + c.nations[c.keeper(uint8_t(i))].name + " fights from its land. It has declared no war itself" : t.bond == Bond::War ? t.why : "They are at war"}; continue; }
         if (p < 0) t.why = c.nations[i].fallen ? "Its army has laid down its arms" : "It takes no part in this";
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
         if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed || t.bond == Bond::Held) continue;

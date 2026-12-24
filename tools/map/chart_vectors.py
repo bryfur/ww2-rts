@@ -418,6 +418,9 @@ def look(a, hilda):
     unit = np.array([""] + [r[0] for r in rows])
     area = np.load(a.out + "/../areas.npy", mmap_mode="r")[1::2, 1::2]
     area = area[tuple(nd.distance_transform_edt(area == 0, return_distances=False, return_indices=True))]
+    y, x = np.mgrid[0:n, 0:n]                                 # and the edges of provinces wander, by up to 40 km
+    off = lambda s: (B.smooth(x * 2000.0, y * 2000.0, 90000, s) - 0.5) * 34 + (B.smooth(x * 2000.0, y * 2000.0, 24000, s + 1) - 0.5) * 16 + (B.smooth(x * 2000.0, y * 2000.0, 8000, s + 2) - 0.5) * 7
+    area = area[np.clip(y + off(51), 0, n - 1).astype(int), np.clip(x + off(54), 0, n - 1).astype(int)]
     of = lambda *who: np.isin(area, [i for i, u in enumerate(unit) if u.startswith(who)])
     soviet, india = of("RUS", "KAZ", "UZB", "TKM", "KGZ", "TJK") & ~of("RUS-2605"), of("IND", "PAK", "BGD", "LKA", "NPL")
     # Degrees, to and fro: long waves and short ones, so that one tint goes over into the other in patches and no straight line is seen from above.

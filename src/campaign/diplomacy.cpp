@@ -150,6 +150,13 @@ CountryPage country(const Campaign& c, uint8_t n) {
         for (auto& a : c.appeals) if (a.ally == n && !a.said.empty() && c.hour < a.again) l.push_back({"On " + shortDay(a.heard / 24) + " " + a.said, 0});
         part("Attack", l);
     }
+    // What stands where and why, by the book of its supreme command (supreme.cpp): our own, and an ally's in a war we share.
+    if (!gone && (own || (c.war(n) && c.friends(c.player, n)))) {
+        std::vector<Line> l;
+        for (auto& f : c.fronts(n)) l.push_back({f.head + ". " + f.text, f.tone});
+        if (own && !l.empty() && c.waits) l.push_back({"This is what our general staff would do. It moves nobody whom you lead.", 0});
+        part("Fronts", l);
+    }
     part("Army", {{armyOf(c, s, n, p)}});
     return page;
 }

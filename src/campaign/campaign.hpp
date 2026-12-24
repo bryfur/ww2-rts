@@ -6,6 +6,7 @@
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
 #include "calendar.hpp"
+#include "command/command.hpp"
 #include "nation/nation.hpp"
 #include "navy/navy.hpp"
 #include "states/states.hpp"
@@ -208,6 +209,7 @@ struct Unit {                                                   // a division, o
     int32_t nosed = -1;                                         // that place: where the division lay
     int32_t sent = -1;                                          // the hour its general staff last sent it to another part of the border: general.cpp
     int32_t raided = -1, foray = -1;                            // the hour somebody last raided it; the hour of its own last raid
+    int16_t theatre = -1;                                       // which one of its country's book it belongs to: Theatre::id, supreme.cpp; -1: not in the book yet
     bool gone_() const { return state >= State::Destroyed; }
     bool inField() const { return state < State::OnTrain; }     // holds ground
 };
@@ -548,6 +550,36 @@ struct Overseas {
     std::vector<uint8_t> given;                                 // and whether it goes for a promise or for the player's yes: turned back, it is owed again
 };
 const char* words(Overseas::Why w);
+
+// The supreme command of a country: its theatres, found on the map and not written, and the one task that each division has in one of them (supreme.cpp). The sum is src/command.
+struct Theatre {
+    int16_t id = 0;                                             // it keeps it as long as there is one like it; 0 is home
+    command::Kind kind = command::Kind::Home;
+    uint8_t foe = 0;                                            // who could come there; of Abroad: the ally whose land it is
+    uint64_t by = 0;                                            // whose land lies beyond the border
+    std::vector<int32_t> cells;                                 // of our side, from one end to the other, not every one
+    int32_t since = -1;                                         // the hour its present task began
+    command::Line line;                                         // the plan, and its reasons. Strength in tenths of Campaign::power()
+    int32_t now = 0;                                            // what is there or on the way there now: line.here is as it was when the plan was made
+    bool gets() const { return line.wants > line.here; }        // the plan sends somebody there
+    int32_t lacks() const { return (gets() ? line.wants : std::min(line.wants, line.needs)) - now; }           // below 0: nothing
+    int32_t middle() const { return cells.empty() ? -1 : cells[cells.size() / 2]; }
+};
+struct Book {
+    uint8_t nation = 0;
+    int32_t made = -1, due = -1;                                // hour of the plan; it is looked at again in that hour, or when something happens
+    uint64_t mark = 0;                                          // what the world was like: another one is something that has happened
+    int16_t ids = 0;                                            // the last given
+    int32_t unit = 0;                                           // strength of a whole division, on the average
+    int32_t keeps = 0;                                          // tenths of divisions that stay at home, trained or not
+    bool open = true;                                           // somebody could come: then the untrained do not count for much
+    std::vector<Theatre> theatres;                              // home first
+    std::vector<states::Can> cans;                              // what it answers its government, one for each it thinks of
+    const Theatre* at(int id) const { for (auto& t : theatres) if (t.id == id) return &t; return nullptr; }
+    Theatre* at(int id) { for (auto& t : theatres) if (t.id == id) return &t; return nullptr; }
+};
+// What a division is there for: exactly one task, and until when it is left alone with it.
+struct Errand { command::Task task = command::Task::Keep; int16_t theatre = 0; int32_t until = -1; };
 struct Assembly { int wanted = 0, there = 0, riding = 0, byThen = 0; };         // divisions: planned for it, behind that border, on the way, there by that hour as the railways carry them
 // A division that does not stand on the first day of a start in peace (growth.cpp). wave < 0: it is raised for good when `needs` hold; else it comes with that wave of the call-up.
 struct Growth {
@@ -711,6 +743,7 @@ public:
         Stretch s;
         states::Push p;
         states::Urge u;
+        std::string strips;                                     // what p.bare is about: "the border with Belgium"
         explicit operator bool() const { return s.place >= 0; }
     };
     bool big(const Unit& u) const;                              // a division, and no brigade
@@ -864,6 +897,19 @@ public:
     struct Thin { int32_t cell = -1; double holds = 0; int divisions = 0; };       // the middle of 90 km; strength against how likely the enemy is to come there; field divisions there, friends' too
     std::vector<Thin> thin(uint8_t nation) const;
     static constexpr int kSpeaks = 6 * 24;                      // hours
+    // ---- The supreme command (supreme.cpp): how much of everything goes where. Everybody who moves a division for its staff asks here.
+    std::shared_ptr<const std::vector<command::Doctrine>> doctrines;                // never changes: data/command/doctrine.tsv
+    std::vector<Book> ledger;                                   // by country, of those who have an army
+    const Book* bookOf(uint8_t nation) const { for (auto& b : ledger) if (b.nation == nation) return &b; return nullptr; }
+    Errand errand(int unit) const;
+    int theatreAt(const Book& b, int cell) const;               // the id of the one that place belongs to, 0: none
+    int theatreOf(const Unit& u) const;                         // whose book it is in, by its id; 0 home
+    struct Fronts { std::string head, text; int tone = 0; };    // for his page: one theatre each, the most important first; tone: -1 there are too few, 1 enough
+    std::vector<Fronts> fronts(uint8_t nation) const;
+    // What it knows of foreign divisions. Today that is the truth; reports take its place here, and nowhere else (PLAN-strategy.md, step 3).
+    struct Seen { int32_t cell = -1; uint8_t nation = 0; int32_t strength = 0, whole = 0; int16_t men = 0; bool fast = false; };          // tenths of power(); whole: with all its men; hundreds of men
+    std::vector<Seen> believed(uint8_t nation) const;
+    bool commanded = true;                                      // false: nobody has a book, as before 24 December 2026. Set by tests alone, to see what hangs on it
     // allies.cpp. What a government weighs, in tenths of divisions: its word to him in points, how strong the enemy is against him (per cent), what it would have there, has there and on the way, has trained at
     // home and must keep, has untrained, has only called up; what harbours and depots there can feed. more: divisions that could go; fit: the best first.
     std::vector<Overseas> overseas;
@@ -1036,6 +1082,23 @@ public:
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
 
 private:
+    // supreme.cpp
+    struct Picture { std::vector<Theatre> theatres; std::vector<command::Place> places; std::vector<int16_t> line; int32_t share = 0, unit = 0, keeps = 0; bool open = true; };       // line: [unit] of ours: its theatre
+    Picture picture(uint8_t nation, const Resolve* also = nullptr) const;
+    void supreme();                                             // daily: whose plan is due, or overtaken
+    void plan(uint8_t nation, bool event, const Resolve* also = nullptr);           // also: an attack that is being resolved, and is not in `resolves` yet
+    uint64_t worldOf(uint8_t nation, const std::vector<int>& lost) const;
+    std::vector<states::Can> answers_(uint8_t nation, const Picture& p) const;
+    uint64_t claimed(uint8_t nation) const;
+    int likely(uint8_t nation, uint8_t of) const;               // thousandths: that this neutral attacks it one day
+    const command::Doctrine& doctrine(uint8_t nation) const;
+    const std::vector<std::pair<int32_t, int32_t>>& borders() const;                // squares of land whose neighbour another country holds, as things are today
+    mutable std::vector<std::pair<int32_t, int32_t>> borders_;
+    mutable int32_t bordersAt_ = -1, bordersOf_ = -1;
+    void told(const std::vector<int>& divisions, int cell, uint8_t host = 0);        // they go to that place, or over the sea to that ally: the book has them there from now on
+    int32_t spares(const Book& b, int theatre) const;           // strength it can give, below 0: none
+    bool lets(uint8_t nation, int hq, uint64_t against, std::map<int, int32_t>& gone) const;          // may this army go against those? gone: by theatre, who has left with those asked for before
+    std::pair<int, std::string> cost(uint8_t nation, int cell, double takes) const;                  // tenths of points: what it would lay bare elsewhere to bring so much together there
     // allies.cpp
     void allies(), resolveAllies();
     void sendMore(Overseas& f, const Weighed& w), answerAlly(Overseas& f), askPlayer(Overseas& f, const Weighed& w), ashoreThere(Overseas& f), leadThere(Overseas& f), goHomeOver(Overseas& f, const std::vector<int>& mine);
@@ -1226,7 +1289,7 @@ private:
     Survey survey(uint8_t nation) const;
     double holds(const Survey& v, const Survey::Place& p, int from = -1, double less = 0) const;
     struct Move { Piece who; int32_t to = -1; bool urgent = false; };                // to -1: none
-    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut) const, relief(uint8_t nation, bool all) const;
+    Move cover(uint8_t nation, bool all, const std::vector<int32_t>& shut, const std::vector<int32_t>& net) const, relief(uint8_t nation, bool all) const;
     int carry(uint8_t nation, bool broken, bool all, std::vector<Counsel::Named>* named = nullptr);       // divisions that went; named: who, and where to
     void dispatch();                                            // of those he has said yes to, as many as the trains take today
     void counsels(bool broken);

@@ -399,6 +399,18 @@ private:
     struct Front { float x, y, turn, wide, room; Core::Kind kind; bool corner; uint32_t dice; };       // middle of a house front, the house to its left (of a corner house: its own middle); metres of street, and to the street behind
     std::vector<Core> cores_;
     void openCores(const std::string& path);
+    size_t ruled_ = 0;                                                          // the first of cores_ are round hearts by rule, not rows of the table
+    // Streets by rule for towns that have none: src/map/laid.cpp.
+    struct Laid { double x, y, ox, oy, reach, old, turn = 0; bool turned = false; uint32_t people, seed; };       // the town, its old town, how far each goes
+    std::vector<Laid> laidTowns_;
+    void openPlans(const std::string& path);
+    std::shared_ptr<const Chunk> laid(int64_t x, int64_t y) const;
+    bool later(double x, double y) const;
+    mutable std::mutex laidMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const Chunk>> laidCache_;
+    void readCores(const std::string& all, std::vector<Core>& to);
+    std::vector<Core> seenCores_;                                               // data/map/cores_seen.tsv: for the picture alone
+    std::vector<const Core*> coresSeen(double x0, double y0, double x1, double y1) const;
     void openCityHouses(const std::string& path);
     std::vector<const Core*> coresIn(double x0, double y0, double x1, double y1) const;
     static const Core* coreAt(const std::vector<const Core*>& near, double x, double y);

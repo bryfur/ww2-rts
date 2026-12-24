@@ -1,0 +1,20 @@
+# How the streets of a town run where the network has none: src/map/laid.cpp lays them by rule, for the picture alone. land: every town in the box; town: one of them, better known.
+# old: of the old town: arab (bent lanes, dead ends), none. radius: of the old town, metres; empty: by its people. turn: of the new quarters' grid, degrees anticlockwise from east; empty: along the road that comes in.
+# Places of the old towns: general knowledge, to some hundred metres. Rules and sizes are ours.
+kind	name	lon	lat	west	south	east	north	old	radius	turn
+land	North Africa and the Middle East			-17	20	60	37.6	arab		
+town	Cairo	31.2600	30.0460					arab	1050	40
+town	Alexandria	29.8880	31.2000					arab	500	22
+town	Tripoli	13.1745	32.8965					arab	350	20
+town	Benghazi	20.0620	32.1170					arab	300	45
+town	Jerusalem	35.2325	31.7775					arab	480	35
+town	Damascus	36.3075	33.5110					arab	750	10
+town	Baghdad	44.3960	33.3380					arab	1000	-45
+town	Tehran	51.4220	35.6760					arab	1100	0
+town	Aleppo	37.1580	36.1990					arab	900	0
+town	Haifa	34.9975	32.8175					arab	250	15
+town	Jaffa	34.7525	32.0540					arab	250	20
+town	Tel Aviv	34.7700	32.0700					none	0	75
+town	Beirut	35.5045	33.8985					arab	350	5
+town	Port Said	32.3019	31.2653					none	0	40
+town	Suez	32.5500	29.9680					arab	250	30

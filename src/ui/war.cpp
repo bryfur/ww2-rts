@@ -326,6 +326,11 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
     if (e.what == Event::Note && e.nation == me && starts(t, whose + ": ") && t.size() > whose.size() + 2) t = capital(t.substr(whose.size() + 2));       // his own diary: whose it is he knows
     if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
+    if (e.what == Event::Treaty) for (auto [does, we] : {std::pair{" signs an armistice with ", "We sign an armistice with "}, {" signs a peace treaty with ", "We sign a peace treaty with "}}) if (const size_t i = t.find(does); i != std::string::npos) {
+        const std::string whom = t.substr(i + std::string(does).size()), own = the(c.nations[me].name);
+        if (e.nation == me) t = we + whom;
+        else if (whom == own) t = we + the(whose);
+    }
     if (const std::string own = " is freed by " + c.nations[me].name; e.what == Event::TownFalls && t.ends_with(own)) t = "We free " + t.substr(0, t.size() - own.size());
     // Ghent fell and Liège fell, two days after Belgium had laid down its arms.
     if (e.what == Event::TownFalls && e.cell >= 0 && e.nation != c.law[size_t(e.cell)] && c.nations[c.law[size_t(e.cell)]].fallen) {

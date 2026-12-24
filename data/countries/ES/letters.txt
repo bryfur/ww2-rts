@@ -1242,7 +1242,7 @@ writer General Kindelán, Air Force
 title A regiment in a day
 place -5.35 35.89 Ceuta
 sign plane
-need from:1936-07-29, !from:1936-10-20
+need !since:rising-3
 weight 90
 days 5
 text The Army of Africa stands on the wrong side of the Strait, and the fleet has stayed with Madrid. What those of it who are across do in the villages round Seville stands in the record. Ten German transport aircraft have come. General Kindelán reckons with some hundreds of men a day, with their rifles. Guns, lorries and mules would have to go by sea.
@@ -1294,7 +1294,7 @@ writer The Texas Company, New York
 title Do not worry about payments
 place -16.25 28.47 Tenerife
 sign ship
-need from:1936-08-01, !from:1937-05-01, !beaten:US
+need since:rising-1, !from:1937-05-01, !beaten:US
 weight 74
 text Since last year the Texas Company has had a contract with the Republic, whose tanks it fills. Captain Rieber, who runs it from New York, would rather fill ours. We have cabled him that we have no money. "Do not worry about payments", he has cabled back. The Republic would get nothing more. No law in Washington speaks of a civil war so far.
 text Royal Dutch would sell as well, for cash and a little cheaper. The lorries of a whole army depend on it.

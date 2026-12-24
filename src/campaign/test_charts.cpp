@@ -17,6 +17,8 @@ using namespace campaign;
 namespace {
 int failures = 0;
 bool slow = false;
+// What the program holds in memory now, MB.
+int memory() { long all = 0, in = 0, files = 0; if (FILE* f = fopen("/proc/self/statm", "r")) { if (fscanf(f, "%ld %ld %ld", &all, &in, &files) != 3) in = files = 0; fclose(f); } return int((in - files) * 4096 / 1000000); }       // without the files it looks into
 void check(bool ok, const char* what, double got = 0) { printf("%s  %-104s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
 // Two wars from the same start and the same seed: one on Europe alone, and one with another chart `there` behind it, which sleeps for `sleeps` hours and is awake from then on.
 int beside_(char** argv, const Ground& europe, const Ground& there, const map::Globe* globe, int days, int sleeps, uint64_t seed) {
@@ -81,13 +83,19 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     const Files files = findFiles(argv[0]);
     if (!world.open(data + "/europe.map", data + "/europe.vec", error) || !readStart(files, world, std::make_shared<Ground>(europe), c, error, notes, start)) return printf("FAIL  %s\n", error.c_str()), 1;
     notes.clear();
+    const auto laid = std::chrono::steady_clock::now();
     lay(c, there, globe, c.hour / 24, files.own + "/../world", notes);
+    printf("      its squares and armies are made ready in %.0f ms\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - laid).count() * 1000);
     for (auto& n : notes) printf("      %s\n", n.c_str());
     if (!(c.farSky = map::Weather::of(std::string(argv[3]) + "/asia.sky", error))) printf("      %s\n", error.c_str());
     if (!c.arrays) return printf("FAIL  no armies\n"), 1;
     const size_t before = c.units.size(), staffs = c.hqs.size();
+    printf("      memory: %d MB, squares and armies ready\n", memory());
     Campaign alone = c;                                         // the same war with that chart asleep: what an hour costs without it
+    printf("      memory: %d MB with a second war beside it\n", memory());
+    const auto woken = std::chrono::steady_clock::now();
     c.wake();
+    printf("      memory: %d MB, awake, %.0f ms\n", memory(), std::chrono::duration<double>(std::chrono::steady_clock::now() - woken).count() * 1000);
     auto told = [&] {
         struct Sum { int n = 0, men = 0, fed = 0, fights = 0; int64_t supply = 0, cohesion = 0; };
         std::map<uint8_t, Sum> all;
@@ -127,6 +135,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     double took[2] = {};
     for (int h = 0; h < days * 24; ++h) {
         for (Campaign* w : {&alone, &c}) if (w == &c || days <= 14) { const auto t = std::chrono::steady_clock::now(); w->step(), took[w == &c] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
+        if (h == 0 || h == 23) printf("      memory: %d MB after %d hours\n", memory(), h + 1);
         if (h == days * 12) { Campaign b = c; const auto bytes = c.save(); check(b.load(bytes) && b.save() == bytes, "half way it is saved, and read again whole", double(bytes.size())); c = b; }
     }
     printf("      an hour of it: %.1f ms, and %.1f ms with that chart asleep\n", took[1] / std::max(1, days * 24) * 1000, took[0] / std::max(1, days * 24) * 1000);

@@ -49,9 +49,13 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     for (size_t i = 1; i < c.nations.size() && i < 64; ++i) size.push_back(int(i));
     auto day = [&](int n) { const auto k = came.find(n); return k == came.end() ? 1 << 20 : k->second; };
     std::stable_sort(size.begin(), size.end(), [&](int a, int b) { return day(a) != day(b) ? day(a) < day(b) : c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
+    // An armistice ends friendships in the same hour: "We fought Germany and Italy alone", said France's sheet of July 1940. So also who went to war with one of them while we did, by the events.
+    std::set<int> beside;
+    if (!foe && over) for (auto& e : c.events) if (e.what == Event::War && e.other && e.hour <= r.until) for (auto [a, b] : {std::pair{int(e.nation), int(e.other)}, {int(e.other), int(e.nation)}}) if (a != me && a < 64 && b < 64 && foes.has(b) && !foes.has(a) && c.nations[size_t(a)].start >= 5000)
+        for (auto& o : c.events) if (o.what == Event::War && ((o.nation == me && o.other == b) || (o.nation == b && o.other == me)) && e.hour >= o.hour - 10 * 24) { beside.insert(a); break; }
     for (int i : size) {
         if (i != me && foes.has(i)) theirs.push_back(the(c.nations[size_t(i)].name));
-        else if (i != me && c.friends(me, uint8_t(i)) && c.nations[size_t(i)].warSince >= 0) friends.push_back(the(c.nations[size_t(i)].name));
+        else if (i != me && ((c.friends(me, uint8_t(i)) && c.nations[size_t(i)].warSince >= 0) || beside.count(i))) friends.push_back(the(c.nations[size_t(i)].name));
     }
     switch (r.end) {
     case Account::Fell: r.what = "We have laid down our arms."; break;
@@ -106,15 +110,16 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     for (auto& e : c.events) {
         if (e.hour < r.from - 24 || e.hour > r.until + 1 || !c.hears(me, e)) continue;
         const bool his = e.nation < 64 && foes.has(e.nation), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
+        if (e.what == Event::War && (e.nation >= 64 || e.other >= 64)) continue;       // Canada and Australia lie beyond the chart: "attacks Germany" stood there, and nobody before it
         if (e.what == Event::War && e.other && about) {         // several who do the same on one day are one line
             const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && foes.has(e.other);
             const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? attack ? 5 : 2 : joins ? attack ? 6 : 3 : his ? 4 : -1;
             if (kind < 0) continue;
-            auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : int(e.other)}];
+            auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : kind == 4 ? int(e.nation) : int(e.other)}];          // 4: one who falls upon several in one night
             if (w.first.empty()) w.second = e.hour;
-            const int one = kind == 2 || kind == 5 ? e.other : e.nation;
+            const int one = kind == 2 || kind == 5 || kind == 4 ? e.other : e.nation;
             if (std::find(w.first.begin(), w.first.end(), one) == w.first.end()) w.first.push_back(one);
-        } else if (e.what == Event::Fallen && e.nation != me && about) turns.push_back({e.hour, 90, capital(the(c.nations[e.nation].name)) + " lays down its arms", his ? 1 : 2});
+        } else if (e.what == Event::Fallen && e.nation != me && about && (his || c.nations[e.nation].start >= 5000)) turns.push_back({e.hour, 90, capital(the(c.nations[e.nation].name)) + " lays down its arms", his ? 1 : 2});
         else if (e.what == Event::TownFalls && e.cell >= 0 && c.ground->city[size_t(e.cell)] >= 0) {
             const City& t = c.ground->cities[size_t(c.ground->city[size_t(e.cell)])];
             const bool ours = c.friends(me, e.nation), involved = e.nation == me || t.country == me || (t.country < 64 && foes.has(t.country)) || (t.capital && c.friends(me, t.country));
@@ -133,7 +138,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         else if (kind == 5) turns.push_back({w.second, 94, "We attack " + a, 0});
         else if (kind == 6) turns.push_back({w.second, 62, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 1});
         else if (kind == 3) turns.push_back({w.second, 62, capital(a) + be + b, 1});
-        else turns.push_back({w.second, 50, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 2});
+        else turns.push_back({w.second, 50 + 14 * (names.size() > 1), capital(b) + " attacks " + a, 2});
     }
     for (auto& [k, n] : gone) if (n >= (k.first == me ? 3 : 4)) turns.push_back({k.second * 72 + 36, 40 + std::min(30, n * 2), k.first == me ? "We lose " + counted(n, "division", "divisions") + " in three days" : capital(counted(n, "", "")).substr(0, counted(n, "", "").size()) + people(c.nations[size_t(k.first)].name) + " divisions are destroyed or lay down their arms", k.first == me ? 2 : 1});
     // Of days that say the same twice, once; of the rest the weightiest.

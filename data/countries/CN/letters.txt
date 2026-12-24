@@ -164,7 +164,7 @@ writer General Sung Che-yuan, Peiping
 title What may I sign?
 place 116.39 39.91 Peiping
 sign crowd
-need !northchina|from:1936-01-10
+need from:1936-01-10, !war:JP-CN
 weight 64
 text General Sung governs Hopei and Chahar for you, or for himself, or for whoever asks more loudly. Every Tuesday a Japanese colonel comes to tea. He wants a railway to the port, mines, an adviser in every office, and a flag with fewer colours.
 text The General has said yes for a year, slowly, and has done none of it. His officers fought with swords against machine guns at Hsifengkou three years ago. They do not take tea. He asks for one line in your hand.
@@ -309,6 +309,385 @@ costs Two submarines are laid down at Lübeck. They will wear three flags before
 gives pace CN 7 for 4;alarm DE -3;alarm JP 4;alarm GB 2
 told China orders arms and submarines in Germany
 
+letter cn_yen
+from CN
+writer Dr James Yen, Tinghsien
+title A thousand characters
+place 114.99 38.52 Tinghsien
+sign crowd
+need from:1936-05-10, !war:JP-CN
+weight 51
+text Dr Yen taught Chinese labourers to write letters home from France in 1918. For ten years now he has done the same with a whole county in Hopei: a thousand characters, clean wells, better pigs, and a theatre in which farmers play farmers. It costs less than a battalion.
+text He would like a second county, and then a province. The county magistrates ask who is going to read what they put up on the wall.
+source CN_YEN; the magistrates' question is ours
+answer A province, and the teachers for it
+costs In the first village the farmers read the tax list aloud. It takes an evening, and there are questions.
+gives gold -7;will 6;alarm US -2;staff 98
+told China starts schools for grown people in a whole province
+answer Let him go on where he is
+stands
+costs He goes on. He has been doing that for ten years.
+told Tinghsien goes on learning to read
+answer Teach the recruits instead
+costs A soldier who can read finds his name in the pay list, and next to it a sum.
+gives drill 10;gold -3;will 1
+told China's recruits learn a thousand characters
+
+letter cn_bridge
+from CN
+writer Mao Yi-sheng, engineer, Hangchow
+title Sixteen spans over moving sand
+place 120.13 30.20 Hangchow
+sign train
+need from:1937-02-25, !war:JP-CN
+weight 63
+text The river at Hangchow has a tide like a wall and a bed of forty metres of sand. Foreigners said that no bridge would stand in it. Mr Mao's stands nearly: road above, railway below, more than a thousand metres. The caissons have drifted away several times, and he has fetched them back.
+text For the summer he needs more divers and more steel. A gentleman from the General Staff was here as well. He asked only where one would have to put the powder.
+source CN_QIANTANG; memory: the caissons. The gentleman of the staff is ours; the bridge was opened in September 1937 and blown up in December
+answer More steel, and day and night
+costs It is ready before the autumn tide. The first train is a goods train, and its driver has put on a tie.
+gives gold -8;pace CN 6 for 4;will 2;landmark train 120.13 30.20 Hangchow in 120d
+told The bridge at Hangchow will be ready by summer
+answer As it is planned
+stands
+costs It goes on, tide by tide.
+told The bridge at Hangchow grows
+answer Ready, with chambers for powder in the piers
+costs Mr Mao draws them himself. Nobody has ever asked him for something so easy, he writes.
+gives gold -3;staff 98;alarm JP 1
+told China builds its bridge at Hangchow with an eye to war
+
+letter cn_pawley
+from US
+writer William Pawley, Central Aircraft Manufacturing Company
+title A works with a guarantee
+place 120.24 30.33 Hangchow
+sign factory
+need from:1937-05-05, !war:JP-CN
+weight 57
+again 26
+text At Hangchow Mr Pawley puts Curtiss fighters together out of crates from Buffalo. He sells the crates, the works and the advice, and earns on all three. Now he offers more: Chinese workers would make wings and fuselages themselves. The engines go on coming in crates.
+text The site has one fault, says your air force. From Formosa it is an hour and a half.
+source CN_CAMCO; the hour and a half is ours, by the speed of a bomber of 1937
+answer Move it inland, and make wings there
+costs Mr Pawley sells the lorries for the removal, too.
+gives gold -14;pace CN 7 for 6 in 1;landmark factory 112.60 26.90 Hengyang in 240d
+told China moves its aircraft works inland
+answer Buy the crates
+stands
+costs Forty-eight crates. In one there is a letter to a Miss Dorothy.
+gives gold -5
+told China goes on buying Curtiss fighters in crates
+answer Engines as well, or no contract
+costs He cables to Buffalo. Buffalo cables to him.
+gives study fighter2 120;gold -8;pace CN -3 for 3;alarm US 1
+told China wants to build aero engines itself
+
+letter cn_office
+from CCP
+writer Chou En-lai, Lushan
+title The second visit
+place 115.98 29.57 Lushan
+sign tents
+need sian, !unitedfront, from:1937-05-25, !war:JP-CN
+weight 71
+again 12
+text He comes by the sedan chair that is sent for guests, reads the newspaper on the way up and has a list with him. The Red Army would wear your badge. It would have three divisions, a staff of its own, and a commander whom you may choose, if you choose the right one.
+text Your side offers three divisions without a staff. Mr Chou has written "staff" on his list three times, and underlined it once each time.
+source CN_FRICTION; memory: the talks at Lushan in June 1937, which failed over the common staff. The list is ours
+answer A staff, under yours
+costs Two staffs then live in one house. Each has the door between them locked.
+gives alarm CCP -9;alarm SU -6;alarm JP 6;will 2;urge unitedfront 18
+told Nanking and the Communists agree on a common staff
+answer Go on talking in autumn
+stands
+costs He knows a good hotel for autumn.
+told Nanking and the Communists put off their talks
+answer Three divisions, and he goes abroad for a year
+costs Mr Chou asks where to. He has been to Paris already.
+gives alarm CCP 5;alarm SU 2;alarm JP -3;will -2
+told Nanking wants the Communists' leaders to go abroad
+
+# ==== A China that has no war in 1938 and after: plans of 1936 and 1937 that the war cut short, and what would have come of them by our own reckoning
+letter cn_assembly
+from CN
+writer Sun Fo, President of the Legislative Yuan
+title A date for a parliament
+place 118.78 32.06 Nanking
+sign crowd
+need from:1937-09-20, !war:JP-CN
+weight 66
+again 17
+text The Party has promised that the people will be led only for a while, and then vote. In May 1936 it published the draft of a constitution. The National Assembly was to meet in November 1937, and two thirds of its members have been elected already. Not many people noticed.
+text Sun Fo is Sun Yat-sen's son, and allowed to ask when. Several gentlemen of the Party ask why.
+source CN_ASSEMBLY; ours: that the date is asked for again, in a year without a war
+answer Next spring, and other parties may stand
+costs Within a week there are nine of them. One consists of professors.
+gives will 9;staff 104 for 3;alarm US -6;alarm GB -3;alarm CCP -3
+told China calls its National Assembly, and more than one party stands for it
+answer Next year
+stands
+costs It is in the newspaper, with a photograph of the building.
+gives will -1
+told China puts off its National Assembly by a year
+answer When the country is ready for it
+costs Students ask in what one sees that. They are asked for their names.
+gives will -5;staff 97;alarm US 3
+told China's National Assembly has no date any more
+
+letter cn_yunnan
+from YUN
+writer Governor Lung Yun, Kunming
+title A railway over three gorges
+place 102.71 25.04 Kunming
+sign train
+need from:1937-10-05, !war:JP-CN
+weight 58
+again 23
+text From Kunming one reaches the sea on French rails and with a French ticket. The Governor would like a second line, to Burma. Between here and there lie the Mekong, the Salween and malaria. British engineers have looked at it since 1894, and gone home each time.
+text He would share the cost with Nanking. The line would be under his command.
+source memory: British surveys for a railway from Burma to Yunnan from the 1890s on; CN_WARLORDS
+answer Build it, and share the command
+costs He agrees, and has the stations built first. They are very fine.
+gives gold -14;alarm YUN -7;alarm GB -3;pace CN 5 for 8 in 4
+told China builds a railway to Burma
+answer A road will do
+stands
+costs The first ox carts are quicker than the surveyors.
+gives gold -3;alarm YUN -1
+told Yunnan builds a road to Burma
+answer Not without your own troops at the stations
+costs He thanks you, and finds that ox carts have always been good enough.
+gives alarm YUN 6;alarm SZC 2;staff 99
+told Nanking and Yunnan cannot agree on a railway
+
+letter cn_steel
+from DE
+writer Otto Wolff, Cologne
+title Works for steel, on the instalment plan
+place 112.93 27.83 Siangtan
+sign factory
+need from:1938-01-15, !war:JP-CN, !war:DE-GB
+weight 60
+again 25
+text Three blast furnaces' worth of drawings for a works at Siangtan are ready. Germany would deliver it and take tungsten, antimony and time for it. China makes as much steel in a year as Germany in a day.
+text There is a line in the contract about spare parts. They come from Cologne only, for thirty years.
+source memory: the steel works planned at Siangtan with Krupp and Otto Wolff, 1936 and 1937. The line about spare parts is ours
+answer Sign
+costs The first ship brings the chimney.
+gives gold -18;pace CN 12 for 8 in 4;alarm DE -5;alarm US 1;landmark factory 112.93 27.83 Siangtan in 420d
+told Germany builds China a steel works
+answer Sign, but let the English bid for it first
+costs They bid. Cologne becomes cheaper by an eighth, and slower.
+gives gold -12;pace CN 8 for 6 in 6;alarm GB -3;alarm DE 2
+told Cologne and Sheffield bid for China's steel works
+answer Later
+stands
+costs The drawings are laid into a cupboard, rolled up.
+told China puts off its steel works
+
+letter cn_courts
+from GB
+writer The British Ambassador
+title Who judges a drunken sailor?
+place 121.49 31.24 Shanghai
+sign anchor
+need from:1938-04-10, !war:JP-CN
+weight 59
+again 22
+text For ninety-five years an Englishman in China has been judged by an Englishman. London would now talk about giving that up, city by city, Shanghai last. It would like to see your prisons first.
+text Your Foreign Minister has a list of twenty cases. The first is of a sailor, a rickshaw and three dollars.
+source memory: Britain's talks with China on its rights of judgment, broken off in 1931 and taken up in 1943. The list is ours
+answer All of it at once, Shanghai too
+costs The Shanghai Club calls a meeting. The bar is said to be the longest in the world, and is not long enough.
+gives alarm GB 5;alarm US 3;alarm FR 2;will 8
+told China wants to judge foreigners itself
+answer City by city
+costs Canton comes first. The first Englishman before a Chinese judge is fined for his dog.
+gives alarm GB -4;alarm US -3;will 4;gold -2
+told Britain gives up its courts in China one after the other
+answer Let us talk about it
+stands
+costs One has been talking about it since 1902.
+told Britain and China talk about foreign courts
+
+letter cn_mukden
+from CN
+writer Director of Posts, Nanking
+title Stamps for a country that does not exist
+place 119.75 40.00 Shanhaikwan
+sign train
+need from:1938-07-20, !war:JP-CN
+weight 55
+again 19
+text Thirty million people live in Manchuria who have relatives here. So that their letters arrive although there is no state there, both sides use stamps without a name since 1935. Trains go through as well, and at Shanhaikwan the passengers look out of the other window.
+text Now those on the other side want to print the name. The Director asks what a postman is to do with such a letter.
+source memory: the agreements on trains of July 1934 and on mail of January 1935, by which Nanking recognised nothing. The new demand is ours
+answer Send every such letter back
+costs Four sacks on the first day. The students come to help with the stamping.
+gives alarm JP 5;will 4;alarm US -1
+told China sends back letters with Manchukuo's stamps
+answer Paste something over it
+stands
+costs The post office buys paste.
+told Letters from Manchuria arrive in China with something pasted over them
+answer Let it pass
+costs Letters arrive. In the newspapers it is called something else.
+gives alarm JP -6;will -6;alarm US 2;alarm SU 1
+told China lets Manchukuo's stamps pass
+
+letter cn_europe
+from CN
+writer Wong Wen-hao, Minister of Economics
+title The price of tungsten
+place 114.94 25.85 Kanchow
+sign gold
+need war:DE-GB, !war:JP-CN
+weight 67
+again 11
+text There is war in Europe, and China is not in it. That has not happened for some time. London, Berlin and Moscow want tungsten, and each writes that the other two must not have it. The price rises while one is reading the letters.
+text The Minister is a geologist. He knows how much there is, and asks for how long.
+source memory: China's share of the world's tungsten, and Wong Wen-hao. A China without a war of its own is ours
+answer To London, at London's price
+costs London pays punctually, and asks once a week where the last ship is.
+gives alarm GB -6;alarm DE 6;gold 14;works GB 60
+told China sells its tungsten to Britain
+answer To whoever pays most
+stands
+costs In one week it is three different people.
+gives gold 8
+told China sells its tungsten to the highest bidder
+answer Against machines only
+costs Nobody has machines to spare. Then two are found.
+gives pace CN 9 for 6 in 1;alarm GB 1;alarm DE -1
+told China gives its tungsten for machine tools only
+
+letter cn_film
+from US
+writer Metro-Goldwyn-Mayer, Culver City
+title A film with real locusts
+place 121.49 31.24 Shanghai
+sign crowd
+need from:1938-10-25, !war:JP-CN
+weight 52
+text The studio has made a film about Chinese farmers. The water buffaloes are Chinese, the locusts partly, and the farmer's wife comes from Vienna. Your consul was there and had a few things taken out: beggars, a dead child, a buffalo that looked too thin.
+text It was a great success. The studio would like to make a second one, here, and with soldiers.
+source memory: The Good Earth of 1937, with Luise Rainer, and the government's say in it. The second film is ours
+answer Yes, with Chinese in the leading parts
+costs The studio finds that daring. The lady from Vienna finds it right.
+gives alarm US -5;will 3;gold 2
+told Hollywood makes a film in China, with Chinese
+answer Yes, and the consul looks on
+stands
+costs He has the soldiers' boots changed.
+gives alarm US -2
+told Hollywood makes a film about China
+answer No
+costs It is made in California then. There are hills there, too.
+gives alarm US 2;will 1
+told China will have no more films made about its farmers
+
+letter cn_gorges
+from CN
+writer The National Resources Commission
+title A dam across the gorges
+place 111.29 30.70 Ichang
+sign factory
+need from:1940-10-15, !war:JP-CN
+weight 58
+again 20
+text Two engineers rowed through the gorges in 1932 and measured. If one put a wall across the Yangtze above Ichang there would be more current than all China burns today. It would be the largest wall in the world, and the river behind it would reach as far as Szechwan.
+text The Commission asks for money for drill holes. What is to become of the towns up there it writes in a footnote.
+source memory: the survey of 1932 and its plan for a low dam near Ichang.
+answer Drill, and count the houses too
+costs There are more houses than holes. The footnote becomes a chapter.
+gives gold -4;staff 99;will 2
+told China's engineers drill in the gorges of the Yangtze
+answer A small one first, on a side river
+costs It gives light to four towns. In one of them the cinema shows the same film all week, and it is full.
+gives gold -6;pace CN 6 for 6 in 3;landmark factory 107.40 29.72 Fuling in 400d
+told China builds a power station on a side river of the Yangtze
+answer Into the drawer
+stands
+costs It is a deep drawer.
+told China's plan for a dam in the gorges is put away
+
+letter cn_characters
+from CN
+writer The Ministry of Education
+title Three hundred and twenty-four characters
+place 118.78 32.06 Nanking
+sign crowd
+need from:1941-01-10, !war:JP-CN
+weight 54
+text In 1935 the Ministry simplified 324 characters, so that a child learns them in a year less. Half a year later it took them back. Mr Tai Chi-tao had said that he would weep for the script, and he is a founder of the Party.
+text Meanwhile everybody writes them that way on market bills. The Ministry asks whether it may now allow what is being done.
+source memory: the first list of simplified characters, 21 August 1935, withdrawn on 5 February 1936, and Tai Chi-tao's part in it
+answer Allow them
+costs Mr Tai weeps. In the village schools they are a quarter through the reader by New Year.
+gives will 5;staff 99;gold -2
+told China simplifies 324 characters
+answer Not in school books
+stands
+costs The children learn both.
+told China's schools keep to the old characters
+answer For the army only
+costs The orders become shorter. Two are read for the first time.
+gives drill 8;staff 102
+told China's army writes simplified characters
+
+every from:1937-12-01
+
+letter cn_sheng
+from SIK
+writer Sheng Shih-tsai, Urumchi
+title A governor with two party cards
+place 87.60 43.80 Urumchi
+sign crowd
+need from:1938-03-01
+weight 56
+again 21
+text Governor Sheng rules a land three times as large as France. He assures you of his loyalty. Moscow has the same assurance, a garrison at Hami and, if one is to believe the consul at Kashgar, his application for membership.
+text He asks for nothing. He merely informs you that somebody else is now drilling for oil.
+source CN_SHENG; memory: his membership in the Soviet party of 1938 and the regiment at Hami. What he did to his own people is in the record
+answer Send a commissioner to share the office
+costs The commissioner gets a room with a view of the garrison.
+gives alarm SIK 4;alarm SU 4;staff 101;will 1
+told Chungking sends a commissioner to Sinkiang
+answer Thank him for his loyalty
+stands
+costs He frames it. He has a wall for that.
+told Sinkiang assures the government of its loyalty
+answer Ask Moscow whom he belongs to
+costs Moscow has never heard of such a thing. The next lorries come punctually.
+gives alarm SU -4;alarm SIK 3;gold -2;pace CN 4 for 3
+told China and Moscow talk about Sinkiang
+
+letter cn_lhasa
+from TIB
+writer General Wu Chung-hsin, Commission for Mongolian and Tibetan Affairs
+title A boy of four
+place 91.12 29.65 Lhasa
+sign crowd
+need from:1939-10-01
+weight 58
+text In Tsinghai a boy of four has been found who is the Dalai Lama. General Ma took a large sum from the monks before he let him go home. In February he is to be put on the throne at Lhasa. Nanking always held that this needed its consent. Lhasa does not recall that.
+text General Wu is travelling there by way of India, with presents. He asks what he is to say if they put his chair next to that of the English.
+source CN_LHASA; memory: Ma Pu-fang's ransom, Wu's journey by way of Calcutta and the quarrel about the seat
+answer He brings the presents, and sits where he is put
+stands
+costs There are two reports about where he sat.
+gives alarm TIB -2
+told A Chinese guest is present when the Dalai Lama is enthroned at Lhasa
+answer He brings the decree that makes it valid
+costs It is received politely, and laid with the presents.
+gives alarm TIB 6;alarm GB 3;will 3
+told China declares the Dalai Lama's enthronement valid
+answer A hospital and a radio station instead of a decree
+costs The hospital is full from the first day. The radio is listened to by three people, two of them English.
+gives alarm TIB -7;gold -4;alarm IND 1;landmark mast 91.12 29.65 Lhasa in 200d
+told China opens a hospital at Lhasa
+
 # ==== The war
 every war:JP
 post 18-30
@@ -397,7 +776,7 @@ writer The Soviet Ambassador
 title Lorries through the desert
 place 87.60 43.80 Urumchi
 sign train
-need sovietaid
+need war:JP-CN, from:1937-09-20
 weight 70
 text From the railway at Alma-Ata it is 2,900 kilometres to Lanchow, by way of Sinkiang. A lorry burns more petrol on the way than it can carry in petrol. Even so aircraft fly it, and gunners travel it with their guns. The bill comes in tea, wool, tungsten and pig bristles.
 text In Sinkiang General Sheng Shih-tsai governs, who has pictures of Stalin on his walls. The Ambassador would like a Soviet regiment at Hami, only to look after the road.
@@ -472,7 +851,7 @@ writer Colonel Chennault, Kunming
 title Farmers with telephones
 place 102.71 25.04 Kunming
 sign mast
-need from:1938-06-01|losing:CN
+need from:1938-06-01|since:kwangsifights-8|losing:CN
 weight 61
 text The Colonel has no radar and no aircraft to speak of. He has farmers. If somebody sits on every hill with a telephone, a radio or at least a gong, and says that he hears engines, one can put flags on a map and know forty minutes ahead what is coming to Chungking.
 text For the towns it would mean that people are in the caves in time. For your forty fighters it would mean that they are in the air, and not under it.
@@ -497,7 +876,7 @@ writer Arthur Young, American adviser to the Ministry of Finance
 title The price of an egg
 place 121.49 31.24 Shanghai
 sign gold
-need war:JP-CN, from:1938-03-10
+need war:JP-CN, from:1938-03-10|since:kwangsifights-7
 weight 64
 again 13
 text Three quarters of what the war costs is paid with new notes. Mr Young has a list on his desk with the price of an egg in Chungking. In Shanghai, in the foreign streets, one can still change your notes into pounds and dollars, and the Japanese do so every morning, with notes that they have taken from the peasants.
@@ -548,7 +927,7 @@ writer Rewi Alley, Chinese Industrial Cooperatives
 title Works that fit on a mule
 place 107.14 34.37 Paoki
 sign factory
-need losing:CN, from:1938-09-01
+need losing:CN, from:1938-09-01|since:kwangsifights-12
 weight 57
 text Mr Alley is a fire inspector from New Zealand. He says that one need not carry a whole works through the mountains. Twenty refugees, a shed, a water wheel, and there are blankets. He has sixty such sheds already, and would like thirty thousand.
 text They belong to those who work in them, and they vote on who is foreman. A gentleman of the Party has asked him what else they vote on.
@@ -650,7 +1029,7 @@ writer The staff of the Military Affairs Commission
 title An offensive with half of the men
 place 113.60 24.80 Chukwan
 sign tents
-need losing:CN, season:11-2, from:1938-11-20
+need losing:CN, season:1-2|season:11-12, from:1938-11-20|since:kwangsifights-15
 weight 68
 again 12
 text The enemy has stretched himself out, from the Mongolian grass to the sea. The staff would like to strike him everywhere at once, with 550,000 men, in the cold. In the lists it is a million. Of the shells one third is there, and of the commanders each has written that it would be easier in his neighbour's sector.
@@ -778,7 +1157,7 @@ writer The Rector of the South-West Associated University
 title Three universities on foot
 place 102.71 25.04 Kunming
 sign crowd
-need losing:CN, from:1938-02-10
+need losing:CN, from:1938-02-10|since:kwangsifights-6
 weight 58
 text Three hundred students and eleven professors have walked from Changsha to Kunming, 1,670 kilometres in 68 days. On the way one professor drew flowers, and another collected songs. They had to leave the library behind, and it burned.
 text Now they sit in sheds of mud with tin roofs. When it rains nobody hears the lecture. The Minister of War would like to know why they are not at the front. Mathematics, writes the Rector, was at the front in the last war as well.
@@ -821,6 +1200,383 @@ answer Tell him that Communists are Communists
 costs He nods. At home he says that China needs a road, a bank and a good deal of patience.
 gives alarm US 4;alarm CCP 5;alarm SU 3;will 1
 told Chungking warns America against the Communists
+
+letter cnw_orphans
+from CN
+writer Madame Chiang Kai-shek
+title Children on the railway stations
+place 114.30 30.59 Hankow
+sign train
+need losing:CN, from:1938-03-20|since:kwangsifights-6
+weight 64
+text On the stations along the front there are children who belong to nobody any more. Women of all parties, Communists among them, have founded a society that collects them and brings them inland. They have places for several thousand.
+text Madame Chiang writes by hand, and in English, as always when she is in earnest. She needs houses, rice, and lorries that are to go back empty anyhow.
+source memory: the Association for the Care of Children in Wartime, Hankow, 10 March 1938, and the women of several parties who led it
+answer Lorries, rice, and empty schools
+costs The children are taken up the river in four weeks. Two arsenals wait for their machines.
+gives gold -5;pace CN -4 for 2;will 5;alarm US -5;alarm GB -3
+told Lorries of the army bring children inland
+answer The boats that go up empty
+stands
+costs It takes until autumn.
+gives gold -2;alarm US -1
+told Children from the front are taken up the Yangtze
+answer Ask the foreign missions for it
+costs They take in as many as they can, and write to Ohio and Yorkshire.
+gives alarm US -3;alarm GB -2;will -2
+told Missions take in China's orphans
+
+letter cnw_hushih
+from CN
+writer Dr Hu Shih, Ambassador in Washington
+title Four hundred speeches
+place -77.04 38.91 Washington
+sign mast
+need losing:CN, from:1938-11-05|since:kwangsifights-14
+weight 60
+again 18
+text You have sent America a philosopher. He speaks in churches, clubs and girls' colleges, in very good English, and says that China will hold out. He signs no contract, buys nothing, and is ill.
+text In the same city sits your brother-in-law's friend with a list of aircraft. He says that speeches do not fly. Dr Hu replies that lists do not either.
+source CN_HUSHIH; memory: his hundreds of speeches, his heart attack of December 1938 and T. V. Soong's impatience
+answer Let him speak
+stands
+costs At Des Moines two thousand people come. One of them is a congressman's sister.
+gives alarm US -1
+told China's ambassador speaks in America's towns
+answer Give him the lists as well
+costs He takes them to a dinner and forgets them there. They are read by the right man.
+gives alarm US -4;pace CN 4 for 4 in 2;gold -2
+told China's ambassador asks America for aircraft
+answer Send somebody who knows contracts
+costs The contracts become better. The churches ask what has become of the professor.
+gives alarm US 3;pace CN 7 for 4 in 1;gold -4
+told China changes its man in Washington
+
+letter cnw_tung
+from US
+writer Mr K. P. Chen, banker, New York
+title Oil from nuts
+place 106.55 29.56 Chungking
+sign gold
+need losing:CN, from:1938-12-05|since:kwangsifights-15
+weight 69
+text America may not lend anything to a country at war. It may buy something from it, though, and pay beforehand. Mr Chen has found out what American paint is made of: oil from the nuts of a Chinese tree. That makes 25 million dollars, for 220,000 tonnes in five years.
+text For guns the money is not to be used, it says there. Lorries are not guns, says Mr Morgenthau.
+source CN_CHENKP; memory: the tung oil loan of December 1938, the 220,000 tonnes and what it might be spent on
+answer Lorries, a thousand of them
+stands
+costs They come without spare parts.
+gives gold 6;pace CN 3 for 4
+told America pays for China's tung oil in advance
+answer Lorries, and workshops for them
+costs Six hundred lorries, all of which run.
+gives gold 5;pace CN 7 for 6 in 1;study lorry 80
+told China buys lorries and workshops for its tung oil
+answer Petrol and copper
+costs The copper is in the arsenals in spring, on the backs of mules.
+gives pace CN 9 for 4 in 1;alarm US 2;gold 3
+told China buys copper for its tung oil
+
+letter cnw_arsenal
+from CN
+writer General Yu Ta-wei, Director of Ordnance
+title Rifles from rails
+place 106.45 29.53 Chungking
+sign factory
+need losing:CN, from:1938-12-10|since:kwangsifights-15
+weight 65
+again 20
+text General Yu has a doctorate in logic from Harvard and thirty arsenals in caves. The machines have come up the river, but the steel has not. Rifle barrels are now turned from railway rails, for as long as there are rails.
+text With what he has he can make 90 million cartridges in a year, or double that and no mortar bombs. He asks for it in writing.
+source CN_YUTAWEI; data/world/arms_made.tsv; memory: rails for steel, and his studies. The choice is ours
+answer Mortar bombs
+costs Each mortar gets six a day. Its crew counts aloud.
+gives drill 12;afield strikes 106 for 240d;pace CN -3 for 3
+told China's arsenals make more mortar bombs
+answer A little of everything
+stands
+costs Everything runs short together. Nobody can complain about it alone.
+told China's arsenals work in caves
+answer The rails of the line that ends before the enemy
+costs It becomes 40,000 rifles. The railwaymen lift the rails themselves, at night.
+gives pace CN 10 for 5;will 2;afield called 96 for 200d
+told China turns a railway into rifles
+
+letter cnw_drivers
+from GB
+writer Tan Kah Kee, Singapore
+title Three thousand drivers
+place 103.85 1.29 Singapore
+sign crowd
+need losing:CN, from:1939-01-20|since:kwangsifights-16, !war:JP-GB
+weight 67
+text You have lorries, and a road over the mountains, and hardly anybody who can drive. Mr Tan has rubber estates, biscuit works and an advertisement in the newspapers of Malaya. Three thousand mechanics and drivers have come, some of them Malays and Indians. At least four are women. One went as a man until she came to the doctor.
+text They earned more at home. They ask for quinine and a blanket.
+source CN_NANQIAO; memory: Mr Tan's businesses, and Li Yueh-mei, who drove as a man. On the road about a thousand of them died, by bombs, malaria and accidents
+answer Everything they ask for, and more pay
+costs The other drivers hear of it. It becomes a dear blanket, and the road carries more than ever.
+gives gold -6;pace CN 7 for 6;will 3;alarm GB -2;study malaria 80
+told Three thousand drivers from Malaya take over the road to Burma
+answer Thank them, and send them on their way
+stands
+costs They sleep in the lorries.
+gives gold -1;pace CN 2 for 4
+told Drivers from Malaya come to China
+answer Train your own at Kunming
+costs In the first month they bend forty gearboxes, and in the sixth four.
+gives gold -3;pace CN 4 for 8 in 3;drill 4;alarm GB 1
+told China trains drivers at Kunming
+
+letter cnw_yumen
+from CN
+writer Sun Chien-chu, geologist, at the Gate of Jade
+title Something black in the river
+place 97.57 39.82 Yumen
+sign pit
+need losing:CN, from:1939-04-10|since:kwangsifights-19
+weight 68
+text Mr Sun rode through the Gobi with eight men and some camels in the winter, because an old book says that lamps were filled from a river there. It is true. He has drilled by hand. At 115 metres his boots became black.
+text He needs a drilling rig. The nearest one in China stands at Yenchang and belongs to the Communists.
+source CN_YUMEN; memory: the rig from Yenchang, which the Communists handed over. The boots are ours
+answer Ask the Communists for the rig
+costs They send two, with the men who work them, and a bill for the fodder.
+gives gold -3;alarm CCP -4;pace CN 7 for 8 in 2;landmark factory 97.57 39.82 Yumen in 240d
+told China drills for oil in the desert, with a rig from Yenan
+answer Order one in America
+stands
+costs It is on its way. It has a long way.
+gives gold -5;pace CN 3 for 6 in 6
+told China orders a drilling rig for its oil in the desert
+answer Alcohol from sugar cane, that can be had now
+costs The lorries run, and smell like a wedding.
+gives gold -3;pace CN 4 for 4;alarm SZC 1
+told China's lorries run on alcohol
+
+letter cnw_loiwing
+from US
+writer William Pawley, Loiwing
+title An aircraft works in the jungle
+place 97.80 24.00 Loiwing
+sign plane
+need losing:CN, from:1939-05-05|since:kwangsifights-20
+weight 59
+text Mr Pawley has moved for the third time: Hangchow, Hankow, and now a valley at the border of Burma. There are bungalows, a golf course with three holes, and a hall in which fighters are put together. The road to it washes away in June.
+text He has crates for more aircraft than he has hands. If the government pays his mechanics in dollars, he will find some.
+source CN_CAMCO; memory: the bungalows and the golf course
+answer Dollars, then
+costs The mechanics come from everywhere, one of them from Borneo.
+gives gold -8;pace CN 7 for 5 in 1;alarm US -2
+told China's aircraft works by the border of Burma takes on mechanics
+answer He gets what the contract says
+stands
+costs It says less than he remembers.
+gives gold -3
+told An aircraft works opens in the hills of Yunnan
+answer Repair first, then build
+costs Aircraft that lay in the grass at Kunming fly again. Three of them had been given up.
+gives gold -4;pace CN 4 for 5;drill 5
+told China repairs its aircraft at the border of Burma
+
+letter cnw_salt
+from SZC
+writer The salt merchants of Tzeliutsing
+title Salt for eleven provinces
+place 104.77 29.35 Tzeliutsing
+sign pit
+need losing:CN, from:1939-06-05|since:kwangsifights-21
+weight 56
+again 24
+text The coast is lost, and the salt with it. Now it comes from here, from wells a thousand metres deep that our forefathers drilled with bamboo. We have opened up again what had been closed for sixty years. Buffaloes turn the winches.
+text In Hupeh people pay for a pound of salt with a day's work. The tax is a third of it. We say that only because you may not have been told.
+source memory: the brine wells of Tzeliutsing, whose output rose again when the salt of the coast was lost. The merchants are ours
+answer Drop the tax for the poor provinces
+costs In Hupeh one eats better. In the budget there is a hole of the shape of a salt sack.
+gives gold -9;will 6;alarm SZC -3
+told China drops the salt tax in the provinces at the front
+answer Leave the tax as it is
+stands
+costs A budget needs salt, too.
+told Szechwan's wells give salt to eleven provinces
+answer The State buys all salt and sells it itself
+costs It is cheaper for the State. The shops open at ten and have none left at eleven.
+gives gold 10;will -3;alarm SZC 4
+told China makes salt a monopoly of the State
+
+letter cnw_trade
+from CN
+writer Tai Li, Office for the Prevention of Smuggling
+title A river with two markets
+place 119.65 29.08 Kinhwa
+sign gold
+need losing:CN, from:1939-10-05|since:kwangsifights-24
+weight 62
+again 16
+text At night boats go over to the Japanese with tungsten, tung oil and tea, and come back with cotton yarn, tyres and medicine. The merchants on both banks are cousins. So are some of the officers.
+text It is forbidden. The General could stop it. He could also take it into his own hands, he writes, so that at least the right people earn on it.
+source CN_DAILI; memory: trade across the lines, and that his office lived on it
+answer Stop it, on both banks
+costs For two months the river is quiet. Then quinine runs out in three hospitals.
+gives firm JP -2;gold -6;pace CN -4 for 3;will 2;alarm CCP -1
+told China shuts the trade across the front
+answer Forbid it
+stands
+costs It is forbidden already. It is now forbidden again.
+told China forbids trade with the occupied towns
+answer Only what the army needs may come in, and no metal goes out
+costs There is a list. Silk stockings are on it, as bandages.
+gives gold 5;pace CN 5 for 4;firm JP 1;will -3
+told China buys tyres and medicine from behind the enemy's lines
+
+letter cnw_radio
+from US
+writer Dr Charles Stuart, dentist, Ventura, California
+title Teeth by day, Chungking by night
+place 106.55 29.56 Chungking
+sign mast
+need losing:CN, from:1940-02-10|since:kwangsifights-29
+weight 55
+text A dentist on the coast of California hears your short-wave station, every night, better than the navy does. He cuts what it says into wax and sends it to the newspapers in the morning. He asks for nothing. His wife types.
+text Your announcer would like to know what he should tell America. Up to now he has read out the communiques. According to these you win daily.
+source memory: XGOY at Chungking and Dr Stuart, who took down its programmes at Ventura; CN_XGOY
+answer Say what is so, lost towns too
+costs The staff counts the lost towns, and is horrified. In America one begins to believe the other reports.
+gives alarm US -6;alarm GB -3;will -1;staff 99
+told Chungking's radio reports its defeats as well
+answer Go on with the communiques
+stands
+costs Dr Stuart takes them down.
+gives alarm US -1
+told A dentist in California listens to Chungking
+answer Let foreign reporters speak
+costs They speak from a cave, during a raid. One hears it, and one hears nothing else in that minute.
+gives alarm US -7;alarm GB -4;alarm JP 2;staff 102
+told American reporters speak from Chungking
+
+letter cnw_tan
+from GB
+writer Tan Kah Kee, on his journey through China
+title Two dinners
+place 109.49 36.60 Yenan
+sign bread
+need losing:CN, from:1940-06-10, !war:JP-GB
+weight 74
+text Mr Tan has collected more money for your war than any other man, from rickshaw drivers and tin miners in Malaya. He has come to see what becomes of it. At Chungking a committee had 80,000 dollars set aside for entertaining him. He put a notice in the newspaper that he did not wish to be entertained.
+text After that he was at Yenan. There were cabbage and rice for him, and one chicken, because a neighbour had heard of the guest. He is going to speak of both dinners at Singapore.
+source CN_TAN; memory: the 80,000 dollars, the notice, and the meal at Yenan
+answer Show him the books
+costs He reads for three days. Two gentlemen take up posts in the country.
+gives will 5;gold -5;alarm GB -2;staff 103 for 2;alarm CCP 1
+told Chungking opens its books to Tan Kah Kee
+answer Give him a farewell dinner
+stands
+costs He eats the rice.
+gives alarm GB 1
+told Tan Kah Kee has been to Chungking and to Yenan
+answer Ask him not to speak of it
+costs He speaks of it. He mentions the request as well.
+gives will -4;gold -6;alarm GB 2;alarm CCP -2
+told Tan Kah Kee speaks at Singapore about what he has seen in China
+
+letter cnw_ichang
+from CN
+writer General Chen Cheng, Enshih
+title The door to Szechwan
+place 111.29 30.70 Ichang
+sign bunker
+need losing:CN, from:1940-07-05
+weight 66
+text Ichang is lost. Above it the Yangtze comes out of its gorges, and behind the gorges you sit. General Chen holds the last bend. The walls of rock stand three hundred metres high there, and a battery can be put into them once, if one lowers it on ropes.
+text He asks for naval guns. The navy has some left over, because it has no ships any more.
+source memory: Ichang, June 1940; Chen Cheng's Sixth War Area; guns of sunk ships in the works at Shihpai
+answer The navy's guns, and concrete
+costs The sailors come with them. They call the rock a ship, and scrub it.
+gives gold -7;drill 6;firm JP -1;landmark bunker 111.10 30.78 Shihpai in 180d
+told Guns of China's lost ships guard the gorges of the Yangtze
+answer Mines in the river
+stands
+costs They cost little and are numerous. Some come back down.
+gives gold -2
+told China mines the gorges of the Yangtze
+answer Take Ichang back
+costs Fifteen divisions go down the hills. The town changes hands for four days.
+gives afield strikes 135 for 120d;drill -10;will 1;alarm US -2
+told China's armies attack at Ichang
+
+letter cnw_lung
+from YUN
+writer Governor Lung Yun, Kunming
+title Guests who bring their own beds
+place 102.71 25.04 Kunming
+sign tents
+need losing:CN, beaten:FR, from:1940-09-10
+weight 65
+again 18
+text The Japanese are in Tonkin, and so Nanking's divisions have come to Yunnan, to help. The Governor welcomes them. He notices that some do not stand at the border but round his town, and that General Tai has opened an office opposite his own.
+text His own army fights in Kiangsi, he reminds you. He asks who will be going home first after the war.
+source CN_WARLORDS; CN_LONGYUN; memory: central troops in Yunnan from 1940 on
+answer Your divisions to the border, all of them
+costs He sends each of them a ham.
+gives alarm YUN -8;alarm JP 1;alarm SZC -3;staff 102
+told Chungking's troops in Yunnan move to the border
+answer Leave them where they are
+stands
+costs In the town one salutes one another, very exactly.
+gives alarm YUN 1
+told Chungking's troops are in Yunnan
+answer More of them, and the customs at Kunming
+costs The customs bring in a good deal. So do the smugglers, whom he now protects.
+gives alarm YUN 9;alarm SZC 4;alarm KWS 3;gold 8
+told Chungking takes over the customs in Yunnan
+
+letter cnw_chuikov
+from SU
+writer General Chuikov, Soviet military adviser
+title Why nobody attacks
+place 106.55 29.56 Chungking
+sign tents
+need losing:CN, from:1941-01-10, !beaten:SU
+weight 67
+text The new adviser is forty, was unlucky in Finland and speaks Chinese. He has brought 150 fighters and 250 guns' worth of papers with him. He has read your plans of operations. They are excellent, he writes, and none has been carried out.
+text Every commander tells him that his army has to be spared for later. He asks what is going to happen later.
+source CN_CHUIKOV; memory: what he brought with him, and his memoirs of the mission
+answer Give him an army to show how
+costs He takes a town with it. Next to him somebody else is holding his army back.
+gives afield strikes 118 for 180d;drill 8;alarm SU -6;alarm JP 2;firm JP -1
+told China's armies attack with a Soviet plan
+answer Take the guns, and thank him
+stands
+costs He counts them when he hands them over, and once more a month later.
+gives alarm SU 1;pace CN 3 for 3
+told Moscow sends China guns and an adviser
+answer Let him teach the staffs
+costs He teaches with a stick at the map. The colonels write it all down, for later.
+gives drill 14;alarm SU -3;staff 103 for 2
+told A Soviet general teaches China's staffs
+
+letter cnw_panda
+from US
+writer John Tee-Van, Bronx Zoo, New York
+title Two bears for the Bronx
+place 103.83 30.67 Chengtu
+sign crowd
+need losing:CN, from:1941-07-10
+weight 53
+text Madame Chiang and her sister would like to thank the American ladies who collect for China. They have thought of two black and white bears. A gentleman of the zoo has come for them, by flying boat, with a cage and a feeding bottle.
+text It is not certain that they are a couple. The gentleman has looked it up, and the books disagree.
+source CN_PANDA; memory: Tee-Van's journey of autumn 1941. Later it turned out that both were females
+answer Two bears, and a speech by Madame Chiang on the wireless
+costs She speaks for ten minutes, and about bears for one.
+gives alarm US -5;gold -1
+told Madame Chiang gives America two pandas
+answer Two bears
+stands
+costs They eat bamboo on the clipper, and the first class smells of it.
+gives alarm US -2
+told Two pandas travel to New York
+answer Aircraft would be more useful to us than letters of thanks
+costs One understands it at the ministry. The Bronx does not.
+gives alarm US 2;pace CN 2 for 3
+told China gives away no pandas
 
 # ==== The great war
 every war:JP-US
@@ -900,3 +1656,77 @@ answer Ask Washington for a chair for both
 costs The chair is promised, for later, at a table that is not standing yet.
 gives alarm US -4;alarm GB 2;alarm IND -3;favour US 3 spoke for India without breaking with Britain
 told China asks for a seat where the war is decided
+
+letter cng_bond
+from US
+writer William Bond, China National Aviation Corporation
+title Over the roof
+place 95.27 27.49 Dinjan
+sign plane
+need war:JP-GB, from:1942-01-20
+weight 74
+text If Rangoon falls, the road has no beginning any more. Mr Bond has had the other way flown already: from Assam over the mountains to Kunming, five hours, at a height at which the oil freezes. A Douglas carries two tonnes. It burns nearly as much itself.
+text The army would like guns brought in it, the Bank banknotes. He flies what is on the scales, he writes, but somebody would have to say what comes first.
+source CN_CNAC; memory: the trial flight of November 1941, and what was flown in the first months
+answer What the arsenals need, and nothing else
+costs Copper, powder, copper. The Bank of China sends a gentleman to ask whether he may sit on it.
+gives pace CN 9 for 5;gold -4;alarm US -2
+told Aircraft bring copper over the Himalaya
+answer A little of everything
+stands
+costs On one flight there are a gun barrel, a grand piano's worth of banknotes and a dentist.
+gives gold -2;pace CN 3 for 4
+told Aircraft fly over the Himalaya to China
+answer Petrol for the fighters at Kunming
+costs Four flights so that one fighter flies for a month. Over Kunming no bombers have been seen since.
+gives gold -5;drill 6;afield strikes 104 for 200d;alarm US -4
+told Aircraft bring petrol over the Himalaya
+
+letter cng_loan
+from US
+writer Henry Morgenthau, Secretary of the Treasury
+title Half a billion
+place -77.03 38.90 Washington
+sign gold
+need war:JP-US, from:1942-02-10
+weight 72
+text You have asked for 500 million dollars, without interest, security or questions. Congress has voted for it, because nobody wanted to be the one who asks what for. Mr Morgenthau asks all the same, afterwards, and in a letter.
+text The Minister of Finance would like to print bonds with it, payable in dollars. He knows already who would like to have some.
+source memory: the loan of February 1942, and the dollar bonds of which officials bought a part before the public could
+answer Goods for all of it, as soon as they can be flown
+costs It lies in Washington until there are aircraft enough. That will take years, but it lies safely.
+gives alarm US -4;pace CN 5 for 8 in 4;staff 102
+told China leaves its American loan in Washington
+answer Bonds in dollars
+stands
+costs They are sold out before the counters open.
+gives gold 16;will -3;alarm US 1
+told China sells bonds in dollars
+answer Gold, to bring down the price of rice
+costs It comes over the mountains by the bar. For four months rice costs the same as the week before.
+gives will 5;gold 8;pace CN -3 for 3;alarm US 1
+told China sells American gold against the rise of prices
+
+letter cng_tigers
+from US
+writer Colonel Chennault, Kunming
+title Teeth and uniforms
+place 102.74 25.00 Kunming
+sign plane
+need war:JP-US, from:1942-04-20
+weight 70
+text On 4 July the American volunteers are to become soldiers of the American Army. Most of them would rather go home first, for a month. The major who recruited them told them that otherwise their draft boards would find them. He is no longer received well.
+text Colonel Chennault would like to keep his warning net, his mechanics, and the teeth on the noses of his aircraft.
+source memory: the end of the American Volunteer Group on 4 July 1942, and how the pilots were talked to
+answer Your own pilots go into his squadrons
+costs They fly at the wing of men who chew gum on the radio. After a month they chew too.
+gives drill 9;alarm US -4;gold -2
+told Chinese pilots fly with the Americans
+answer Leave it to Washington
+stands
+costs Five of the pilots stay. The aircraft and the teeth do, too.
+told America's volunteers in China become soldiers
+answer A bonus for everybody who stays six months
+costs Twenty stay. They are asked in letters from home what they are doing it for, and have an answer ready.
+gives gold -5;afield strikes 104 for 180d;alarm US 1
+told China pays America's volunteers to stay

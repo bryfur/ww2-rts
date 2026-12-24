@@ -44,6 +44,17 @@ print today's streets round it with `lines DIR lon lat metres -`, run `streets.p
 `cores.tsv` says how the quarters of cities were built (`src/map/city.cpp`): from the streets it finds the blocks and sets house fronts round them without gaps, corner houses at
 crossings of about 90 degrees, and as many yards behind as there is room for. Cities of over 60,000 people without a row get a round heart sized by their people.
 
+**For the picture alone** (none of it counts into `World::sum()`, and no battle or march knows of it; `out/same` gives the same war with and without these files):
+
+| | |
+|---|---|
+| `cores_seen.tsv` | Quarters like those of `cores.tsv`. They win over rows and villas and over the round hearts by rule: London's closed rows |
+| `city_houses.tsv` | A city's own models (`Lot_Paris_1` ...) and the colours of its roofs from afar |
+| `town_plans.tsv`, `src/map/laid.cpp` | Streets by rule for towns without any, south of 37.6 N: an old town of bent lanes, a road where its wall stood, a grid beyond. All invented |
+| `src/map/banks.cpp` | Rivers over 25 m wide in a paved city get quays: the line from the network, the width from the land cover, evened out along it; the street 5.5 m above the water; the wall in pieces, `Embankment_1` and `_2` |
+
+`out/section --data DIR LON LAT LON LAT [STEP]` cuts through the land and prints it as stored and as drawn.
+
 Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
 ## Asking the map
@@ -116,8 +127,12 @@ The lines between two such names are not known to the map: each name simply stan
   fields.glsl, `tilth()` in land.hpp, `tilled()` in `src/render/cover.cpp` (the plants near by).
 - **The height of a crop** from 100 m on is worked out for each point of the ground (terrain_land.glsl, "What stands on a field"): where the eye's way down, and the
   sun's, meet a taller field, one sees its flank or its top, or lies in its shade. Nearer the plants themselves do that. No mesh has it: men stand on the ground and are drawn over it.
-- **Two shaders for the land**: `terrain_close.frag` for the finest tiles, where no pixel is wider than three metres, `terrain.frag` for all others; both are `terrain_land.glsl`.
+- **One shader for the land in several cuts**: all are `terrain_land.glsl`. `terrain_close.frag` for the finest tiles, where no pixel is wider than three metres; `terrain.frag` with everything; `terrain_mid.frag` and
+  `terrain_far.frag` for tiles in which every pixel is wider than 2.8 and 20 metres; and the same four as `asia*.frag` with rice and terraces. `Terrain::visit` picks one for each tile. The picture is the same to the last pixel; what is saved
+  is registers: a small card works on more pixels at once. Take what depends on the width of a pixel through `WITHIN()` and `BEYOND()` with plain numbers, or nothing falls away. Cuts by what a tile holds (no fields, no town) were tried and saved nothing.
   What only shows from higher up stands there under `#ifndef CLOSE` or `BEYOND(metres)`, and must be nothing at all below three metres, or one sees a seam.
+- **Towns from afar**: `blocks()` in city.glsl draws roofs, yards and rows on the ground along the true streets, from the distance to the nearest street, wherever houses are not drawn or have not come yet. Houses of a town stand out to 5 km at least
+  (`Terrain::kHouses`), others as far as `reach13`. The houses cost next to nothing there; the ground is what costs.
 - **Noise as fine as the picture** (`crisp()`): two or three octaves whose knots are always some four points of the picture apart, so that the ground is as crisp from a kilometre as at one's feet.
 - **A strip is a meadow or a field as its middle line is**, all across (the texel of the land cover there), in the shader and in cover.vert: so the borders between them are the borders of strips.
 - **Snow** is no sheet close by: baulks, stubble and clods stand out of it where it lies thin (`stick`), the wind combs it, its shade is blue, and in the sun the eye closes a little (`glare` in Terrain::light).

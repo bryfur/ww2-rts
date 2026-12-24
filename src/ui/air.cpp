@@ -236,7 +236,49 @@ void Ui::airNow(const app::Game& g) {
         airBill_.sky.push_back({{x, y}, v.first > v.second * 2 ? 1 : v.second > v.first * 2 ? 2 : 3});
         ++(v.first > v.second * 2 ? airBill_.ours : v.second > v.first * 2 ? airBill_.theirs : airBill_.open);
     }
+    airThink(g);
     for (auto& s : c.bombings) if (c.friends(g.nation, s.by)) airBill_.killed += s.dead; else if (c.friends(g.nation, s.on)) airBill_.suffered += s.dead;
+}
+// The one thing in the air most worth doing now that nobody has been told to do: an army of ours under the enemy's sky, one that attacks without bombers, our towns without fighters, railways that feed his front.
+void Ui::airThink(const app::Game& g) {
+    airIdea_ = {};
+    const Campaign& c = *g.war;
+    const int side = c.side(g.nation);
+    auto best = [&](Role a, Role b, int cell, int more) {       // the command under the highest with most of these fit to fly that reach it, and nobody's order
+        int found = -1, most = 11;
+        for (auto& r : airRows(g)) if (!r.depth && !c.airHqs[size_t(r.hq)].held) {
+            int n = 0;
+            for (auto& w : c.wings) if ((w.role == a || w.role == b) && flies(g, w, r.hq) && c.ground->metres(w.cell, cell) < (w.reach + more) * 1000.0) n += w.ready;
+            if (n > most) most = n, found = r.hq;
+        }
+        return found;
+    };
+    auto offer = [&](int hq, AirOrder o, std::string why) { if (hq < 0 || airIdea_.hq >= 0) return; if (auto it = notNow_.find(why); it != notNow_.end() && c.hour - it->second < 24 * 5) return; airIdea_ = {hq, o, std::move(why)}; };
+    if (c.war(g.nation) && side >= 0) {
+        struct Army { int hq = -1, bad = 0, help = 0, fights = 0, cell = -1; };
+        std::map<int, Army> armies;
+        for (auto& u : c.units) if (u.nation == g.nation && u.inField() && u.hq >= 0) {
+            int h = u.hq;
+            while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent;
+            if (h < 0) continue;
+            const int cell = u.assault >= 0 ? u.assault : u.cell, z = c.zoneOf(cell);
+            if (size_t(z) >= c.zones().size() || c.foesNear(g.nation, cell, 3) <= 0) continue;
+            Army& a = armies[h];
+            a.hq = h, a.cell = u.cell, a.bad += c.zones()[size_t(z)].control >= 0 && c.zones()[size_t(z)].control != side, a.fights += u.assault >= 0, a.help += c.zones()[size_t(z)].support[side] > 0;
+        }
+        const Army *under = nullptr, *alone = nullptr;
+        for (auto& [h, a] : armies) { if (a.bad >= 2 && (!under || a.bad > under->bad)) under = &a; if (a.fights >= 2 && !a.help && (!alone || a.fights > alone->fights)) alone = &a; }
+        if (under) { AirOrder o; o.what = Sortie::Superiority, o.hq = under->hq; offer(best(Role::Fighter, Role::Fighter, under->cell, 40), o, "The enemy's fighters hold the sky over " + theHq(bare(c.hqs[size_t(under->hq)].name)) + "."); }
+        if (alone) { AirOrder o; o.what = Sortie::Support, o.hq = alone->hq; offer(best(Role::Dive, Role::Bomber, alone->cell, 40), o, capital(theHq(bare(c.hqs[size_t(alone->hq)].name))) + " attacks, and no aircraft helps it."); }
+        for (size_t i = c.bombings.size(); i-- > 0 && c.hour - c.bombings[i].hour < 6 * 24;) if (const auto& s = c.bombings[i]; c.friends(g.nation, s.on)) { AirOrder o; o.what = Sortie::Home, o.cell = s.cell, o.reach = 150; offer(best(Role::Fighter, Role::Fighter, s.cell, 150), o, c.place(s.cell) + " was bombed, and no fighters are told off to guard our towns."); break; }
+        int junction = -1;
+        for (auto& q : c.ground->cities) if (q.people >= 60 && c.ground->rail[size_t(q.cell)] && c.against(g.nation, c.owner[size_t(q.cell)]) && c.track[size_t(q.cell)] >= 100 && c.foesNear(g.nation, q.cell, 20) > 0 && (junction < 0 || c.trains[size_t(q.cell)] > c.trains[size_t(junction)])) junction = q.cell;
+        if (junction >= 0 && c.trains[size_t(junction)] > 1) { AirOrder o; o.what = Sortie::Rails, o.cell = junction, o.reach = 80; offer(best(Role::Bomber, Role::Bomber, junction, 80), o, "The enemy's trains for the front run through " + c.place(junction) + "."); }
+    } else {
+        const City* town = nullptr;                             // before a war: the greatest town that a neighbour's bombers reach has no fighters over it
+        for (auto& q : c.ground->cities) if (c.owner[size_t(q.cell)] == g.nation && (!town || q.people > town->people)) town = &q;
+        if (town) { AirOrder o; o.what = Sortie::Home, o.cell = town->cell, o.reach = 150; offer(best(Role::Fighter, Role::Fighter, town->cell, 150), o, "If war comes, nobody is told off to guard the towns round " + c.place(town->cell) + "."); }
+    }
 }
 std::string Ui::airDoing(const app::Game& g, int hq) const {
     const Campaign& c = *g.war;
@@ -266,7 +308,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
                 if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = tab ? "What bombs did, and to whom" : "Aircraft and crews: lost, new and ready";
                 p.sign(x, y + 15 * s, what, 13);
                 const float gx = r - 44 * s;
-                if (share >= 0) p.gauge({gx, y + 6 * s, r, y + 14 * s}, share, bad ? kRed : kWell);
+                if (share >= 0) gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, bad ? std::min(share, 0.49f) : share);
                 p.sign(share >= 0 ? gx - 7 * s : r, y + 15 * s, value, 13.5f, bad ? kRed : kInk, Right);
                 hots_.push_back({row, [this, tab] { airPage_ = true, airTab_ = tab, airTop_ = 0, sound::play(sound::Cue::Paper); }, {}, tab ? "air:raids" : "air:bill"});
             });
@@ -281,7 +323,22 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             if (!b.weeks.empty()) fact("Lost this week, ours / theirs", say("%d / %d", b.weeks.back().ours, b.weeks.back().theirs), -1, b.weeks.back().ours > b.weeks.back().theirs * 2 && b.weeks.back().ours > 20, 0);
             if (b.killed || b.suffered) fact("Townspeople killed", say("%s by us, %s here", thousands(b.killed).c_str(), thousands(b.suffered).c_str()), -1, false, 1);
         }
-        rule();
+        if (airIdea_.hq >= 0) {
+            const auto why = p.lines(airIdea_.why, 12.5f, inner - 16 * s), what = p.lines(listed(c.airHqs[size_t(airIdea_.hq)].name) + ": " + sentence(g, airIdea_.order), 12.5f, inner - 16 * s);
+            item(float(why.size() + what.size()) * 15 + 50, [this, &p, &g, s, i = airIdea_, why, what](float x, float y, float r) {
+                const float h = (float(why.size() + what.size()) * 15 + 42) * p.s;
+                p.t.box(x, y + 5 * s, r, y + 5 * s + h, alpha(kBlue, 0.07f)), p.t.box(x, y + 5 * s, x + 2.5f * s, y + 5 * s + h, kBlue);
+                float ty = y + 20 * s;
+                for (auto& t : why) p.sign(x + 10 * s, ty, t, 12.5f), ty += 15 * s;
+                for (auto& t : what) p.sign(x + 10 * s, ty, t, 12.5f, kBlue), ty += 15 * s;
+                button(p, {x + 10 * s, ty - 6 * s, x + 104 * s, ty + 14 * s}, "Look at it", 0, false, [this, &g, i] {
+                    takeAir(g, i.hq, 0), flights_[i.hq] = i.order;
+                    const Spot at = i.order.cell >= 0 ? spot(g, i.order.cell) : base(g, i.order.hq).at;
+                    if (at.x != 0) g.lookAt(at.x, at.y, 900e3);
+                }, kBlue, "air:idea");
+                button(p, {x + 110 * s, ty - 6 * s, x + 172 * s, ty + 14 * s}, "Not now", 0, false, [this, i, h = g.war->hour] { notNow_[i.why] = h, airAt_ = -1; }, alpha(kInk, 0.6f), "air:notnow");
+            });
+        } else rule();
         const auto rows = airRows(g);
         float used = 46 * s;
         for (auto& i : seaItems_) used += i.h;
@@ -294,14 +351,14 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             const float gx = r - 36 * s, tx = x + float(w.depth) * 12 * s;
             const std::string many = say("%d", w.ready);
             p.sign(gx - 6 * s, y + 15 * s, many, 12.5f, kInk, Right);
-            p.gauge({gx, y + 6 * s, r, y + 14 * s}, float(w.ready) / float(std::max(1, w.start)), w.ready * 2 < w.start ? kRed : kWell);
+            gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, float(w.ready) / float(std::max(1, w.start)));
             p.sign(tx, y + 15 * s, trim(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
             p.sign(tx, y + 30 * s, trim(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
             hots_.push_back({row, [this, &g, h = w.hq, view = p.v.camera.dist] { takeAir(g, h, view); }, [this](int d) { airTop_ -= d; }, "air:" + q.name});
         });
     } else {
         const AirHq& q = c.airHqs[size_t(open)];
-        item(20, [this, &p, &g, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y - 2 * s, r + 7 * s, y + 18 * s}, "\u2039 The whole air force", [this] { airHq_ = -1, airPick_.clear(), giving_ = false, tool_ = Tool::None; }, "air:all"); (void)g; });
+        item(20, [this, &p, &g, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y - 2 * s, r + 7 * s, y + 18 * s}, "Back to the whole air force", [this] { airHq_ = -1, airPick_.clear(), giving_ = false, tool_ = Tool::None; }, "air:all"); (void)g; });
         item(38, [&p, s, &q, land = c.nations[q.nation].name](float x, float y, float r) {
             aircraft(p, x + 9 * s, y + 17 * s, 18 * s, kInk);
             p.sign(x + 25 * s, y + 17 * s, trim(p, bare(q.name), 16.5f, r - x - 42 * s), 16.5f), p.sign(x + 25 * s, y + 33 * s, q.commander.empty() ? land : q.commander, 12, kFaint);
@@ -367,7 +424,7 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
                 if (on) p.t.line(x + 2 * s, y + 10 * s, x + 5 * s, y + 13 * s, 1.8f * s, kBlue), p.t.line(x + 5 * s, y + 13 * s, x + 11 * s, y + 4 * s, 1.8f * s, kBlue);
                 p.sign(x + 16 * s, y + 14 * s, trim(p, w.name, 12.5f, 104 * s), 12.5f), p.sign(x + 124 * s, y + 14 * s, trim(p, w.plane, 11.5f, 66 * s), 11.5f, kFaint);
                 p.sign(r - 40 * s, y + 14 * s, say("%d of %d", int(w.ready), int(w.planes)), 12, kInk, Right);
-                p.gauge({r - 34 * s, y + 7 * s, r, y + 14 * s}, float(w.ready) / float(std::max<int>(1, w.start)), w.ready * 2 < w.start ? kRed : kWell);
+                gaugeOf(p, {r - 34 * s, y + 7 * s, r, y + 14 * s}, float(w.ready) / float(std::max<int>(1, w.start)));
                 hots_.push_back({row, [this, k] { if (!airPick_.erase(k)) airPick_.insert(k); sound::play(sound::Cue::Pencil); }, [this](int d) { airTop_ -= d; }, "wing:" + w.name});
             });
             if (list.size() > room) item(16, [&p, s, more = list.size() - room](float x, float y, float) { p.sign(x + 16 * s, y + 11 * s, say("and %zu more: scroll", more), 11.5f, kFaint); });
@@ -410,7 +467,7 @@ void Ui::giveWings(app::Game& g, int to) {
 // ---- The slip with its task -----------------------------------------------------------------------------------
 void Ui::flightSheet(Paint& p, app::Game& g) {
     const int h = openAir(g);
-    if (h < 0) return;
+    if (h < 0 || ask_ || pool_ || lull_ || slips_.his()) return;                // what asks him something comes first
     const Campaign& c = *g.war;
     const AirHq& q = c.airHqs[size_t(h)];
     const bool changed = flights_.count(h) > 0, aims = tool_ == Tool::Air, has = changed || q.held;

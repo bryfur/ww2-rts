@@ -490,6 +490,8 @@ void Navy::submarines(const Shore& s) {
                 const bool warned = !does(q.nation, Conduct::Unwarned) || !s.war(m.flag);
                 if (warned && (coast || night || wind > 10)) continue;      // nor by night, nor when no lifeboat can be put out
                 if (chance(k, 121, m.number + m.route * 7) > (under ? kCoast : kOpen)) continue;
+                // Where a whole fleet of boats lies on the lanes by order, ships are led round the place as well, once one has been reported there: half of them get clear [ours, as with convoys].
+                if (charged(q)) if (const uint8_t whose = m.flag; whose < known.size()) if (const auto& files = known[whose]; size_t(k) < files.size() && files[size_t(k)].hour >= 0 && hour - files[size_t(k)].hour < 96 && apart(files[size_t(k)].at, here) < 200000 && chance(k, 129, m.number) < 0.5f) continue;
                 Ship& a = will(boat);
                 const bool gun = !night && !coast && a.shells >= 100 && book->classes[size_t(a.type)].guns.number && (a.torpedoes == 0 || chance(k, 123, m.number) < 0.4f);
                 if (gun) { a.shells = int16_t(a.shells - 90); if (chance(k, 124, m.number * 64) < kGun) sink(m, q.nation, Cause::Guns, second, a.name, k); }

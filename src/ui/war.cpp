@@ -171,7 +171,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
 // Of the war at sea the diary has what counts: great ships, our own, troops, a new state of things. Single shots, torpedo boats of others and the daily sum of tonnes stand on the page Navy.
 static bool seaCounts(const Campaign& c, uint8_t me, const Event& e) {
     if (e.weight >= 3) return true;
-    if (e.squadron < 0) return e.weight >= 1 && e.cell >= 0;    // a voyage of troops; the daily sums have no place on the map
+    if (e.squadron < 0 && !e.other) return e.weight >= 1 && e.cell >= 0;        // a voyage of troops; the daily sums have no place on the map
     return e.weight == 2 && (e.nation == me || (e.other == me && c.enemies(me, e.nation)) || e.text.find("troops") != std::string::npos);
 }
 // A warship that is lost is told with her men first.
@@ -187,12 +187,20 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
     return t;
 }
 
+// The places in it as a reader of English knows them, but a ship named after a town keeps her name: Köln, Nürnberg.
+static std::string harbours(const Campaign& c, const std::string& t) {
+    size_t at = 0;
+    if (c.sea) for (auto& s : c.sea.ships) if (s.name.size() > at && t.size() > s.name.size()) if (const size_t k = t.find(s.name + " "); k != std::string::npos && k < 60 && (k == 0 || t[k - 1] == ' ')) at = std::max(at, k + s.name.size());
+    return t.substr(0, at) + english(t.substr(at));
+}
+
 void Ui::hear(app::Game& g, const Event& e) {
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     if (!c.hears(me, e) || !concerns(c, me, e) || (e.what == Event::Sea && !seaCounts(c, me, e))) return;
-    std::string t = english(e.text);
+    std::string t = e.text;
     if (e.what == Event::Sea && e.weight >= 2 && c.sea) t = menFirst(c, e, t);
+    t = e.what == Event::Sea ? harbours(c, t) : english(t);
     News n{e.hour, "", 0, e.weight, e.cell >= 0, {}};
     if (e.what == Event::War || e.what == Event::Note || e.what == Event::Fallen || e.what == Event::Demand) n.country = e.nation != me ? e.nation : e.other;
     if (n.placed) n.at = {c.ground->mapX(e.cell), c.ground->mapY(e.cell)};

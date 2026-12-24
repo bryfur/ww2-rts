@@ -9,7 +9,7 @@ click @air:Luftflotte_4
 wait 1.2
 shot air2
 # Pointing at troops of ours means: support them.
-click @fly:Support
+click @fly:Support_an_army
 mousemove @staff:10th_Army
 wait 0.3
 shot air3
@@ -18,7 +18,7 @@ shot air4
 click @button:Approve
 expect air Luftflotte 4: Support the 10th Army where it fights
 # Another task at the same place, then what cannot be aimed at troops.
-click @fly:Scout
+click @fly:Reconnaissance
 click @button:Approve
 expect air Luftflotte 4: Reconnoitre before the 10th Army
 click @fly:Rest
@@ -29,7 +29,7 @@ expect air Luftflotte 4: released
 # The right button alone: whatever makes sense there, for bombers over the enemy's capital his railways or his field.
 click @city:Warszawa 3
 key Return
-expect air Luftflotte 4: Strike the (railways|airfields) near Warsaw
+expect air Luftflotte 4: (Cut the enemy.s railways|Strike the enemy.s airfields) within 80 km of Warsaw
 wait 0.3
 shot air6
 key space

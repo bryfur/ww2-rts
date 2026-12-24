@@ -18,7 +18,7 @@ click @button:Approve
 expect fleet The Fleet: Seek battle .*, carefully
 # Another sea, drawn.
 click @sea:another
-drag 700 300 860 360
+drag 640 260 820 330
 wait 0.3
 click @task:Trade_war
 clear
@@ -26,6 +26,8 @@ key Return
 expect fleet The Fleet: Sink enemy merchant ships in the waters you have drawn, carefully
 shot fleet3
 # Ships into a fleet of their own.
+click @kind:Cruisers
+wait 0.3
 click @squadron:*
 wait 0.2
 click @sea:give

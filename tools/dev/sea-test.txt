@@ -3,6 +3,9 @@ wait 2
 look 19.0:54.8 260000
 wait 2
 shot sea1
+# The first click takes its fleet in hand, the second the squadron.
+click @sea:Destroyer_Flotilla_1
+wait 0.3
 click @sea:Destroyer_Flotilla_1
 meet @sea:paper
 shot sea2
@@ -21,6 +24,8 @@ key Escape
 no @sea:paper
 # The navy on the left paper: a harbour, a squadron of it, and an order by the keyboard.
 click @waters
+wait 0.3
+click @sea:harbours
 wait 0.3
 click @harbour:*
 wait 0.3

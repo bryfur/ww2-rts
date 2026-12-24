@@ -638,6 +638,21 @@ after Germany laid down its arms. With Norway as a third ally whom nobody attack
 7 and 6. The Germans break through at the Meuse, far from the stretch the British hold, and are in Paris in a week. Germany has lost 2 to 12 per cent more men by day 310 where they are there.
 Poland is the same war: Warsaw on day 24 in the mean (19 to 28), the end on day 31 (30 to 34), seed by seed the same with and without them.
 
+## Air fleets with an order (`air.cpp`; what it is for: docs/sea-and-air.md)
+
+Without an order every group chooses its place and its work each morning, as before. An order of a command (`AirOrder`) holds for all groups below it that have none of a lower one. New in it, and only looked at where somebody has set it:
+
+- `reach`: all zones within so many kilometres of `cell`. Groups that cannot reach any of them move to a field from which they can, three in ten of their aircraft a day late.
+- `night`: enemy fighters count for an eighth of what they are by day, and one bomb in four hits what it would by day (the Butt report of August 1941: one crew in five came within eight kilometres of its target). `alone`: its fighters stay at home while its bombers go. `keep`: per cent that stays on
+  its fields; none of it is lost, and the mechanics catch up.
+- `Ports`: flown with the ships, in `Navy::raids()` and `prowl()`: on most days, with all it does not keep back, only within the stretch, harbours too. `Home`: fighters over one's own towns, most where bombers come that day. `Works`: `strike()`.
+- **A raid on works** (`Campaign::bombings`, one for each town, side and day): tonnes by type and range; what falls near (four in ten by day, one in eight by night), what that puts out of action of the works of the town, and through `nation::Economy::bomb` of the country's, by its region's share.
+  Crews claim more than they did, by night three and a half times; photographs come when a scouting group reaches the town, on two days in five, and are right to a fifth.
+- **The dead of a town**: by the tonne some seven at first and one to one and a half once a country knows raids, times how large the town is and how much of it falls on houses (eight in ten by night, some half by day). Held against Rotterdam (some 900 by 97 tonnes), Coventry (568 by 500), London on
+  10 May 1941 (1,436 by 711); the figures from the usual histories, the curve ours. Whoever flew it, it is told in the same words. It moves nothing: no government gives in for it, and there is no task that asks for it.
+- An enemy or neutral that is led by the computer gets the same orders by `chargeAir()`.
+- Saved in part 17, and only if there is any of it.
+
 ## Whose order it is
 
 - **The player's order counts.** `boldness` and the other cautions of `nations.tsv` are for what a country's staffs decide themselves. `Unit::told` says that the mission a division has is the player's: set in `deliver()` when his order arrives, to the division itself (`order()`) or

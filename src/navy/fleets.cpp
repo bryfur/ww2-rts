@@ -76,7 +76,13 @@ void Navy::muster() {
     for (Squadron& q : squadrons) {
         if (q.fleet >= 0 || q.ships.empty()) continue;
         for (auto& m : book->musters) if (m.nation == q.nation && takes(m, q)) { q.fleet = int16_t(fleet(q.nation, m.name)); break; }
-        if (q.fleet >= 0 || listed[q.nation]) continue;
+        if (q.fleet >= 0) continue;
+        if (listed[q.nation]) {                                 // a harbour the table does not name: with the fleet whose base is nearest
+            double far = 1e18;
+            const int home = q.station >= 0 ? q.station : q.home;
+            for (size_t i = 0; i < fleets.size() && home >= 0; ++i) if (fleets[i].nation == q.nation && !fleets[i].own && fleets[i].base >= 0) if (const double d = apart(book->ports[size_t(fleets[i].base)].at, book->ports[size_t(home)].at); d < far) far = d, q.fleet = int16_t(i);
+            continue;
+        }
         int f = fleet(q.nation, "The Fleet");                   // a country without a table has one
         if (f < 0) { Fleet n; n.name = "The Fleet", n.nation = q.nation, f = int(fleets.size()), fleets.push_back(std::move(n)); }
         q.fleet = int16_t(f);
@@ -186,16 +192,18 @@ std::vector<Navy::Lane> Navy::lanes(const Waters& w, uint8_t nation, bool his, c
     }
     return out;
 }
-int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s) const {
+int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy) const {
     int all = 0;
+    double weight = 0;
     if (w) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
         if (r.ships <= 0 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
         bool counts = false, there = false;
         for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
         for (size_t i = 0; counts && i + 1 < r.way.size() && !there; ++i) { const int parts = std::max(1, int(apart(r.way[i], r.way[i + 1]) / 25000)); for (int j = 0; j <= parts && !there; ++j) there = w.has({int32_t(r.way[i].x + (double(r.way[i + 1].x) - r.way[i].x) * j / parts), int32_t(r.way[i].y + (double(r.way[i + 1].y) - r.way[i].y) * j / parts)}); }
-        if (there) all += 2 * r.ships * traffic[k].open / 1000; // there and back
+        if (there) all += 2 * r.ships * traffic[k].open / 1000, weight += 2.0 * r.ships * traffic[k].open / 1000 * r.tons / 4500; // there and back
     }
+    if (heavy) *heavy = int(weight);
     return all;
 }
 Point Navy::post(const Waters& w, const std::vector<Lane>& on, int who, int every) const {
@@ -381,8 +389,11 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
     }
     case Charge::Raid: {
         if (boat && ships[size_t(q.ships[0])].torpedoes <= 0) return stay(Why::Fuel);
-        const auto on = lanes(o.where, me, true, s);
-        return go(Order::Raid, post(o.where, on, k, 24 * (boat ? 5 : 2)), 40000, Why::Trade);
+        // He knows about where the lanes run, not where today's ships are: up to 90 km beside them.
+        Point at = post(o.where, lanes(o.where, me, true, s), k, 24 * (boat ? 5 : 2));
+        const double a = lot(k, 166, hour / 120) * 2 * kPi, r = lot(k, 167, hour / 120) * 90000;
+        if (const Point off{int32_t(at.x + std::cos(a) * r), int32_t(at.y + std::sin(a) * r)}; book->water.open(off)) at = off;
+        return go(Order::Raid, at, 40000, Why::Trade);
     }
     case Charge::Lay: {
         if (out) return q.task.order == Order::Lay && mined ? true : stay(Why::Home);
@@ -547,7 +558,8 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
     for (const Waters& w : book->seas) {
         Advice a;
         a.order.where = w;
-        const int ours_ = trade(w, nation, false, s);
+        int heavy = 0;                                          // counted by what they carry: a tanker is worth four colliers
+        const int ours_ = trade(w, nation, false, s, &heavy);
         int guards = 0;
         for (auto& q : squadrons) if (s.allied(nation, q.nation) && q.sea() && (q.task.order == Order::Escort || q.task.order == Order::Hunt || q.task.order == Order::Patrol) && q.kind != Kind::Submarine && w.has(along(q, q.gone))) guards += fit(q);
         for (auto& f : fleets) if (s.allied(nation, f.nation) && f.order.what != Charge::None && f.order.where && w.has(f.order.where.middle())) guards += 100;
@@ -556,8 +568,8 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         a.ships = ours_, a.guards = guards;
         auto offer = [&](Charge c, double value) { a.order.what = c, a.fleet = best(w, c); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
         if (guards < 100) {
-            if (a.boats) offer(Charge::Hunters, 10 + 9 * std::min(a.boats, 5) + ours_ / 60.0 - guards);
-            else if (ours_ > 80) offer(Charge::Convoys, ours_ / 25.0 - guards * 1.5);
+            if (a.boats) offer(Charge::Hunters, 10 + 9 * std::min(a.boats, 5) + heavy / 60.0 - guards);
+            else if (heavy > 80) offer(Charge::Convoys, heavy / 25.0 - guards * 1.5);
             if (a.fields && ours_ > 40) offer(Charge::Sweep, 12 + 6 * std::min(a.fields, 4) + ours_ / 100.0);
         }
         if (!war) continue;

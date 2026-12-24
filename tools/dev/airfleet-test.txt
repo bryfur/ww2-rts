@@ -1,0 +1,42 @@
+# An air fleet in hand: a task over a stretch of land, by night, with a part kept back; groups given to a command of their own; the bill; and back to its staff.
+wait 1
+click @skies
+wait 0.5
+shot airf1
+click @air:Luftflotte_2
+wait 0.4
+look 6:51.5 1500000
+click @fly:Factories
+wait 0.3
+click -0.1:51.5
+wait 0.4
+shot airf2
+click @air:By_day
+click @air:25_%
+clear
+click @button:Approve
+expect air Luftflotte 2: Strike the enemy's works within 120 km of .*, by night, with 25 % kept back
+click @wing:*
+wait 0.2
+click @air:give
+wait 0.3
+clear
+click @give:new
+expect air Air Group A: given
+wait 0.3
+shot airf3
+click @air:all
+click @air:Luftflotte_2
+clear
+click @air:leave
+expect air Luftflotte 2: released
+click @air:all
+click @air:bill
+wait 0.4
+shot airf4
+click @airpage:2
+wait 0.3
+shot airf5
+click @air:away
+key Escape
+no @air:Luftflotte_2

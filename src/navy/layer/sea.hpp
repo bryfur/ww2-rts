@@ -73,7 +73,7 @@ std::string freshName(const Game& g);                           // for a fleet h
 
 struct SeaLane { int route = -1; std::string name, cargo, why; int64_t tons = 0, arrives = 0; int share = 1000, ships = 0; bool ours = false, theirs = false; };      // tonnes a month; share of 1000 that arrives; why the rest does not. ours: of our own country
 std::vector<SeaLane> seaLanes(const Game& g);
-struct SeaGood { std::string name; double weeks = 0; int share = 1000; int64_t comes = 0; };     // weeks its store lasts if nothing more came by sea; tonnes a month that come
+struct SeaGood { std::string name; double weeks = 0; int share = 1000; int64_t comes = 0; bool vital = true; };     // weeks its store lasts if nothing more came by sea; tonnes a month that come; vital: what a country lives by: oil, bread, ore, rubber
 struct SeaMonth { int month = 0; int64_t sunk = 0, built = 0, theirs = 0, yards = 0; int ships = 0, seamen = 0, prey = 0; };           // tons of ours sunk and launched; of the enemy's sunk by our side, and launched by him
 struct SeaBooks {
     int64_t plan = 0, comes = 0;                                // tonnes a month for our country, as in peace and now

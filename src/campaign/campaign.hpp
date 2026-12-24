@@ -1103,6 +1103,7 @@ public:
     bool war(uint8_t n) const { return nations[n].foes != 0; }
     int zoneOf(int cell) const { return ground->y(cell) / kZone * zonesWide_ + ground->x(cell) / kZone; }
     const std::vector<Zone>& zones() const { return zones_; }
+    float foesNear(uint8_t nation, int cell, int reach) const { return expected(nation, cell, reach); }        // strength it believes stands within so many squares
     int side(uint8_t n) const { return side_.empty() ? -1 : side_[n]; }
     int harried(int cell, uint8_t nation) const;                // per cent slower for the enemy's aircraft, by day
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }

@@ -108,8 +108,8 @@ std::vector<std::string> fleetNews(const Game& g, int fleet, int most) {
 std::string fleetMeans(const Game& g, const Standing& o, const Navy::Estimate& e, bool& bad) {
     bad = !e.ok;
     if (!e.ok) return big(e.no) + ".";
-    auto time = [](int h) { return h < 48 ? std::to_string(h) + " hours" : std::to_string((h + 12) / 24) + " days"; };
-    std::string t = (e.fit == 1 ? std::string("One ship can do it") : num(e.fit) + " ships can do it") + (o.what == Charge::Threat ? "" : ", the first are there in " + time(std::max(1, e.hours))) + ".";
+    auto time = [](int h) { return h < 2 ? std::string("within the hour") : h < 48 ? "in " + std::to_string(h) + " hours" : "in " + std::to_string((h + 12) / 24) + " days"; };
+    std::string t = (e.fit == 1 ? std::string("One ship can do it") : num(e.fit) + " ships can do it") + (o.what == Charge::Threat ? "" : ", the first are there " + time(e.hours)) + ".";
     if (e.other) t += " " + big(count(e.other)) + (e.other == 1 ? " squadron stays with its staff." : " squadrons stay with their staffs.");
     if (o.what == Charge::Threat) return t + " As long as they are whole, the enemy has to keep as many against them.";
     const bool guards = o.what == Charge::Convoys || o.what == Charge::Hunters || o.what == Charge::Sweep;
@@ -121,7 +121,7 @@ std::string fleetMeans(const Game& g, const Standing& o, const Navy::Estimate& e
         else { const double k = e.ours / e.theirs; t += k > 3 ? " We are far stronger than what is known there." : k > 1.3 ? " We are stronger than what is known there." : k > 0.75 ? " The enemy is about as strong there." : " The enemy is stronger there.", bad = k < 0.75 && o.risk != Risk::Any; }
     }
     if (o.what == Charge::Landing) t += " Send the divisions from the page Army; the ships are there when they sail.";
-    if (!g.war->war(g.nation)) t += " It begins with the war.";
+    if (!g.war->war(g.nation)) t += " The order holds from the first day of war.";
     return t;
 }
 
@@ -166,7 +166,7 @@ std::vector<SeaLane> seaLanes(const Game& g) {
         const Route& r = n.book->routes[k];
         if (r.ships <= 0 || r.kind == Route::Ferry || r.id.back() == '~') continue;
         SeaLane l;
-        l.route = int(k), l.name = r.names[0] + " to " + r.names[1], l.cargo = r.cargo, l.ships = r.ships;
+        l.route = int(k), l.name = campaign::english(r.names[0]) + " to " + campaign::english(r.names[1]), l.cargo = r.cargo, l.ships = r.ships;
         int64_t year = r.year;
         for (auto& o : n.book->routes) if (o.id == r.id + "~") year += o.year, l.ships += o.ships;
         const uint8_t a = held(g, r, 0), b = held(g, r, 1);
@@ -193,7 +193,7 @@ SeaBooks seaBooks(const Game& g) {
         for (auto& r : d.routes) if (!r.sea.empty() && r.design < 0 && (r.open || r.blockade)) if (const int f = n.flow(r.sea); f >= 0) bySea[r.mat].first += r.month[month], bySea[r.mat].second += r.month[month] * std::min(f, 1000) / 1000;
         for (auto& [m, v] : bySea) if (v.first > 0) {
             SeaGood q;
-            q.name = nation::kMatName[m], q.comes = v.second / 1000, q.share = int(v.second * 1000 / v.first);
+            q.name = nation::kMatName[m], q.vital = m != nation::Copper && m != nation::Aluminium, q.comes = v.second / 1000, q.share = int(v.second * 1000 / v.first);
             // What the store has to stand in for if nothing more came over the sea: what is used less what is made at home and comes by land.
             int64_t need = v.first;
             if (last && last->used[m] > 0) need = std::max<int64_t>(v.first / 4, last->used[m] - last->made[m] - std::max<int64_t>(0, last->imported[m] - v.second));

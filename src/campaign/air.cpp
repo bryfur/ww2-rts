@@ -80,7 +80,7 @@ Answer Campaign::fly(int index, const AirOrder& o) {
     AirHq& q = airHqs[size_t(index)];
     if (player && !friends(player, q.nation)) return Answer::Foreign;
     if (o.hq >= 0 && (size_t(o.hq) >= hqs.size() || !friends(q.nation, hqs[size_t(o.hq)].nation))) return Answer::Foreign;
-    if (o.cell >= 0 && (size_t(o.cell) >= ground->size() || (ground->land[size_t(o.cell)] && o.what != Sortie::Ports && !passes(q.nation, owner[size_t(o.cell)]) && !against(q.nation, owner[size_t(o.cell)])))) return Answer::Neutral;
+    if (o.cell >= 0 && (size_t(o.cell) >= ground->size() || (ground->land[size_t(o.cell)] && o.what != Sortie::Ports && war(q.nation) && !passes(q.nation, owner[size_t(o.cell)]) && !against(q.nation, owner[size_t(o.cell)])))) return Answer::Neutral;
     if (o.hq < 0 && o.cell < 0 && o.what != Sortie::Rest) return Answer::NoWay;
     q.order = o, q.held = true;                                 // flown from the next morning on
     return Answer::Yes;

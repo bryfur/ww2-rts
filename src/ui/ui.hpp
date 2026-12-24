@@ -520,11 +520,13 @@ private:
     void seaBooksSheet(Paint&, app::Game&);                     // the page: what comes by sea, sunk and built, warships lost
     struct SeaWatch { int hour = -1, from = -1; bool open = false, asks = false, ran = false, over = false, dirty = false; double ended = -1; std::string said; app::SeaFight shows; } fight_;        // a fight of ours at sea: the slip while it goes on; ran: the clock did, before it was asked
     int seaMinute_ = -1;
+    std::set<std::pair<int, int>> seaAsked_;                    // [hour, second]: fights he has been asked about
     void seaWatch(app::Game&), seaDecide(app::Game&, bool away), seaFightSlip(Paint&, app::Game&);
     void seaBegin(Spot at), seaOn(Spot at, double least), seaEnd(app::Game&);
-    int fleet_ = -1, fleetsAt_ = -1, fleetsWar_ = -1, seaTab_ = 0;
+    int fleet_ = -1, fleetsAt_ = -1, fleetsWar_ = -1, seaTab_ = 0, seaGroup_ = -1;      // seaGroup_: the kind of ship whose squadrons are listed
+    void gaugeOf(Paint&, Rect, float share) const;                // how much of something there is: a thin grey line when all is well, colour for what is short
     std::map<int, navy::Standing> standings_;                   // [fleet]: in pencil
-    std::set<int> seaPick_;                                     // squadrons ticked, to be given away
+    std::set<int> seaPick_, shipPick_;                          // squadrons ticked, to be given away; single ships of the open one, to be taken out
     bool giving_ = false, harbours_ = false, seaPage_ = false, seaDraws_ = false, seaBad_ = false, seaWhole_ = false;
     navy::Charge seaWhat_ = navy::Charge::None;                 // what is being pointed for
     std::vector<Spot> seaStroke_, seaWay_;
@@ -563,6 +565,8 @@ private:
         int ours = 0, theirs = 0, open = 0, flown = 0;
         int64_t killed = 0, suffered = 0;                       // people of towns
     } airBill_;
+    struct AirIdea { int hq = -1; campaign::AirOrder order; std::string why; } airIdea_;            // one thing worth doing in the air
+    void airThink(const app::Game&);
     int airAt_ = -1, airWar_ = -1, airTop_ = 0, airTab_ = 0;
     bool airPage_ = false;
     std::set<int> airPick_;                                     // groups ticked, to be given away

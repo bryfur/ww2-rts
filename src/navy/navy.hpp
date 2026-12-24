@@ -425,7 +425,7 @@ public:
     int crew(const Loss& l) const;                              // dead of a merchant ship
     struct Advice { int fleet = -1; Standing order; int ships = 0, boats = 0, guards = 0, fields = 0; };
     std::vector<Advice> counsel(uint8_t nation, const Shore& s) const;          // what is worth doing, the most pressing first
-    int trade(const Waters& w, uint8_t nation, bool his, const Shore& s) const; // merchant ships a month that pass there: of that country and its friends, or of its enemies
+    int trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy = nullptr) const;      // heavy: counted by what they carry, a tramp of 4,500 tons as one; merchant ships a month that pass there: of that country and its friends, or of its enemies
     // A fight that goes on in the hour laid out: from this second on that squadron goes on, or breaks off, whatever its captain thinks. The rest of the hour is laid out anew; what has been seen stays.
     // Holds for three hours.
     bool decide(int squadron, int second, bool away, const Shore& s);

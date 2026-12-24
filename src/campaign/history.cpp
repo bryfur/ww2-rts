@@ -27,6 +27,27 @@ constexpr int kLeave = 10 * 24;                                 // hours Germany
 // Conditions are plain words. What can be judged from this war is: whether the countries named are at war (with each other,
 // when two are named) and whether one is not an enemy. The player's own choices never happen by themselves. The rest is taken
 // as history had it.
+void Campaign::bind() {
+    if (bound.empty()) return;
+    uint64_t there = 0;                                         // who holds land in the south, by himself or by one that is bound to him
+    for (int c : ground->landCells) if (ground->dry[size_t(c)]) there |= 1ull << owner[size_t(c)];
+    for (size_t n = 1; n < bound.size(); ++n) if (bound[n] & there) there |= 1ull << n;
+    for (size_t n = 1; n < bound.size(); ++n) for (size_t k = 1; bound[n] && k < bound.size(); ++k) if (bound[n] >> k & 1) {
+        Nation &power = nations[n], &land = nations[k];
+        uint64_t foes = 0;
+        for (size_t o = 1; o < bound.size(); ++o) if (power.foes >> o & 1 && !(land.friends >> o & 1)) {
+            // One without land there comes by leave of an ally who has some, and is at war with the same: Germany, once Italy fights.
+            bool near = there >> o & 1;
+            for (size_t a = 1; a < bound.size() && !near; ++a) near = nations[o].friends >> a & 1 && there >> a & 1 && power.foes >> a & 1;
+            if (near) foes |= 1ull << o;
+        }
+        for (size_t o = 1; o < bound.size(); ++o) if (foes >> o & 1 && !(land.foes >> o & 1)) {
+            for (Nation* q : {&land, &nations[o]}) if (!q->foes) q->warSince = hour;
+            for (size_t q : {k, o}) if (known[q].size() != units.size()) known[q].assign(units.size(), {});
+            land.foes |= 1ull << o, nations[o].foes |= 1ull << k, nations[o].friends &= ~(1ull << k), land.friends &= ~(1ull << o);
+        }
+    }
+}
 bool Campaign::meets(const Turn& t) const {
     std::string s = low(t.condition);
     if (t.choice) return t.choice > 0;
@@ -63,6 +84,7 @@ void Campaign::happen(size_t index) {
     }
     a.foes |= 1ull << t.against, b.foes |= 1ull << t.nation;
     a.friends &= ~(1ull << t.against), b.friends &= ~(1ull << t.nation);
+    bind();
     for (auto [me, it] : {std::pair{t.nation, t.against}, {t.against, t.nation}}) if (me != player) peacetime(me, it);
     else for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == it && known[me][i].cell >= 0) known[me][i].hour = hour;      // his files are what he has
     if (t.nation == soviet_ && pactHour < 0) {

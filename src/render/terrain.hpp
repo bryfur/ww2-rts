@@ -34,6 +34,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     float earth[physics::Earth::kLevels][4];
     float wind[2], night[2];
     float globe[4];
+    float sheet[4];                     // degrees: how far south the chart goes, and its western edge there
 };
 
 class Terrain {

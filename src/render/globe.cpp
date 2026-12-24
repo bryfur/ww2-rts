@@ -16,16 +16,18 @@ const char* const kNames[6] = {"ground", "coast", "shade", "cover", "area", "sno
 
 void Globe::start(const std::string& file, map::World& world) {
     if (std::getenv("WW2_NO_GLOBE")) return;
-    there_ = map_.open(file);
-    for (const char* n : kNames) there_ = there_ && std::any_of(map_.pictures.begin(), map_.pictures.end(), [&](auto& p) { return p.name == n; });
+    if (world.globe) shared_ = world.globe;
+    else shared_ = std::make_shared<map::Globe>(), shared_->open(file);
+    there_ = !shared_->pictures.empty();
+    for (const char* n : kNames) there_ = there_ && std::any_of(shared_->pictures.begin(), shared_->pictures.end(), [&](auto& p) { return p.name == n; });
     Camera::world = there_;
     if (!there_) return;
-    for (auto& c : world.countries) for (auto& r : map_.realms) if (c.name == r.name[0] || c.name == r.name[1]) { c.r = uint8_t(r.colour), c.g = uint8_t(r.colour >> 8), c.b = uint8_t(r.colour >> 16); break; }
+    for (auto& c : world.countries) for (auto& r : shared_->realms) if (c.name == r.name[0] || c.name == r.name[1]) { c.r = uint8_t(r.colour), c.g = uint8_t(r.colour >> 8), c.b = uint8_t(r.colour >> 16); break; }
 }
 
 void Globe::init(Gpu& gpu, const map::World& world, Format colour, Format depth, int samples, const Image& owners, const Image& noise) {
     gpu_ = &gpu, world_ = &world;
-    auto of = [&](int k) { for (auto& p : map_.pictures) if (p.name == kNames[k]) return p; return map::Globe::Picture{kNames[k], 1, 1, k == 0 || k == 3 ? 4u : k == 4 ? 2u : 1u, 1, 1}; };
+    auto of = [&](int k) { for (auto& p : shared_->pictures) if (p.name == kNames[k]) return p; return map::Globe::Picture{kNames[k], 1, 1, k == 0 || k == 3 ? 4u : k == 4 ? 2u : 1u, 1, 1}; };
     for (int k = 0; k < 6; ++k) {
         const auto p = of(k);
         if (gpu.small && k != 2 && p.levels > 2) skip_[k] = 1;          // a small card keeps the relief fine and the rest at half
@@ -56,19 +58,19 @@ void Globe::init(Gpu& gpu, const map::World& world, Format colour, Format depth,
     p.compare = Compare::Always, ball_ = gpu.pipeline(p);
     line_ = gpu.pipeline({.vert = globe_line_vert, .frag = globe_line_frag, .buffers = 2, .colour = colour, .depth = depth, .samples = samples, .write = false, .blend = true, .compare = Compare::Greater});
     colours();
-    for (auto& c : map_.chunks) for (int k = 0; k < 6; ++k) if (map_.pictures[c.picture].name == kNames[k] && c.level >= uint32_t(skip_[k])) ++wanted_;
+    for (auto& c : shared_->chunks) for (int k = 0; k < 6; ++k) if (shared_->pictures[c.picture].name == kNames[k] && c.level >= uint32_t(skip_[k])) ++wanted_;
     thread_ = std::thread([this] { work(); });
 }
 
 void Globe::work() {
-    for (uint32_t i = 0; i < map_.chunks.size() && !stop_; ++i) {
-        const auto& c = map_.chunks[i];
+    for (uint32_t i = 0; i < shared_->chunks.size() && !stop_; ++i) {
+        const auto& c = shared_->chunks[i];
         int k = 0;
-        while (k < 6 && map_.pictures[c.picture].name != kNames[k]) ++k;
+        while (k < 6 && shared_->pictures[c.picture].name != kNames[k]) ++k;
         if (k == 6 || c.level < uint32_t(skip_[k])) continue;
-        map::later = map_.pictures[c.picture].width >> c.level > 2048;       // the fine ones are for whoever has time
+        map::later = shared_->pictures[c.picture].width >> c.level > 2048;       // the fine ones are for whoever has time
         Come t{i, {}};
-        if (!map_.read(c, t.bytes)) { fprintf(stderr, "world.globe is damaged\n"), lost_ = true; return; }
+        if (!shared_->read(c, t.bytes)) { fprintf(stderr, "world.globe is damaged\n"), lost_ = true; return; }
         std::unique_lock l(mutex_);
         wake_.wait(l, [&] { return stop_ || come_.size() < 12; });
         come_.push_back(std::move(t));
@@ -90,23 +92,23 @@ void Globe::shutdown() {
 
 void Globe::setEra(int era) {
     if (era == era_ || !there_) return;
-    era_ = era, map_.era = era, seen_ = ~0u;
+    era_ = era, shared_->era = era, seen_ = ~0u;
     colours();
 }
 
 void Globe::colours() {
     std::vector<uint32_t> c(65536 * 2, 0);
-    for (size_t i = 1; i < map_.areas.size(); ++i) {
-        const auto& a = map_.areas[i];
-        c[2 * i] = map_.realms[a.owner[era_]].colour, c[2 * i + 1] = map_.realms[a.holder[era_]].colour;
+    for (size_t i = 1; i < shared_->areas.size(); ++i) {
+        const auto& a = shared_->areas[i];
+        c[2 * i] = shared_->realms[a.owner[era_]].colour, c[2 * i + 1] = shared_->realms[a.holder[era_]].colour;
         // A government its occupier has set up wears his stripes all over; so does a land without a colour of its own.
-        if (const auto& r = map_.realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_]) c[2 * i + 1] = map_.realms[r.under[era_]].colour;
+        if (const auto& r = shared_->realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_]) c[2 * i + 1] = shared_->realms[r.under[era_]].colour;
     }
     // The first byte says whom the chart calls the owner of such land: the country itself, or whoever holds it.
-    for (size_t i = 1; i < map_.areas.size(); ++i) {
-        const auto& r = map_.realms[map_.areas[i].owner[era_]];
+    for (size_t i = 1; i < shared_->areas.size(); ++i) {
+        const auto& r = shared_->realms[shared_->areas[i].owner[era_]];
         uint32_t id = 255;
-        for (const map::Realm* o : {static_cast<const map::Realm*>(&map_.realms[r.holder[era_]]), static_cast<const map::Realm*>(&r)}) for (auto& k : world_->countries) if (k.name == o->name[0] || k.name == o->name[1]) id = k.id;
+        for (const map::Realm* o : {static_cast<const map::Realm*>(&shared_->realms[r.holder[era_]]), static_cast<const map::Realm*>(&r)}) for (auto& k : world_->countries) if (k.name == o->name[0] || k.name == o->name[1]) id = k.id;
         c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | id << 24 : 0;
     }
     c[0] = c[1] = 0;
@@ -118,23 +120,23 @@ void Globe::lines() {
     namespace b = map::ball;
     struct Way { std::vector<b::Dir> at; uint32_t kind; };
     std::vector<Way> ways;
-    auto inside = [](double lon, double lat) { return lon > -25 && lon < 60 && lat > 34 && lat < 72; };
+    auto inside = [](double lon, double lat) { return b::charted(lon, lat); };
     auto walk = [&](const map::Globe::Line& l, uint32_t kind, bool all) {
         ways.push_back({{}, kind});
         for (uint32_t i = 0; i < l.count; ++i) {
-            const double lon = map_.points[2 * (l.first + i)] * 1e-6, lat = map_.points[2 * (l.first + i) + 1] * 1e-6;
+            const double lon = shared_->points[2 * (l.first + i)] * 1e-6, lat = shared_->points[2 * (l.first + i) + 1] * 1e-6;
             if (all || !inside(lon, lat)) ways.back().at.push_back(b::at(lon, lat));
             else if (!ways.back().at.empty()) ways.back().at.push_back(b::at(lon, lat)), ways.push_back({{}, kind});
         }
     };
-    const uint16_t japan = map_.realm("JP");
-    for (auto& l : map_.borders) {
-        const auto &one = map_.areas[l.one], &other = map_.areas[l.other];
+    const uint16_t japan = shared_->realm("JP");
+    for (auto& l : shared_->borders) {
+        const auto &one = shared_->areas[l.one], &other = shared_->areas[l.other];
         if (one.owner[era_] == other.owner[era_] && one.holder[era_] == other.holder[era_]) continue;
-        const bool same = one.owner[era_] && other.owner[era_] && map_.realms[one.owner[era_]].holder[era_] == map_.realms[other.owner[era_]].holder[era_] && one.holder[era_] != japan && other.holder[era_] != japan;
+        const bool same = one.owner[era_] && other.owner[era_] && shared_->realms[one.owner[era_]].holder[era_] == shared_->realms[other.owner[era_]].holder[era_] && one.holder[era_] != japan && other.holder[era_] != japan;
         walk(l, same, false);
     }
-    for (auto& l : map_.rivers) walk(l, 2u + l.one, true);
+    for (auto& l : shared_->rivers) walk(l, 2u + l.one, true);
     world_->borders([&](double x0, double y0, double x1, double y1) { ways.push_back({{b::fromChart(x0, y0), b::fromChart(x1, y1)}, 0}); });
 
     std::vector<Piece> all;
@@ -212,20 +214,20 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
     }
     wake_.notify_all();
     for (auto& t : take) {
-        const auto& c = map_.chunks[t.chunk];
-        const auto& p = map_.pictures[c.picture];
+        const auto& c = shared_->chunks[t.chunk];
+        const auto& p = shared_->pictures[c.picture];
         int k = 0;
         while (p.name != kNames[k]) ++k;
         const uint32_t wide = p.width >> c.level, high = p.height >> c.level;
         if (p.layers > 1) for (uint32_t l = 0; l < c.rows / high; ++l) gpu_->write(pictures_[k], {.layer = c.row / high + l, .width = wide, .height = high}, t.bytes.data() + size_t(l) * high * wide * p.channels, uint64_t(high) * wide * p.channels);
         else gpu_->write(pictures_[k], {.mip = c.level - uint32_t(skip_[k]), .y = c.row, .width = wide, .height = c.rows}, t.bytes.data(), t.bytes.size());
         if (k == 4) {
-            if (map_.area.empty()) map_.area.resize(size_t(p.width) * p.height * p.channels);
-            std::memcpy(map_.area.data() + size_t(c.row) * wide * p.channels, t.bytes.data(), t.bytes.size());
+            if (shared_->area.empty()) shared_->area.resize(size_t(p.width) * p.height * p.channels);
+            std::memcpy(shared_->area.data() + size_t(c.row) * wide * p.channels, t.bytes.data(), t.bytes.size());
         }
         if (k == 1 && wide == 2048) {
-            if (map_.shore.empty()) map_.shore.resize(size_t(wide) * high);
-            std::memcpy(map_.shore.data() + size_t(c.row) * wide, t.bytes.data(), t.bytes.size());
+            if (shared_->shore.empty()) shared_->shore.resize(size_t(wide) * high);
+            std::memcpy(shared_->shore.data() + size_t(c.row) * wide, t.bytes.data(), t.bytes.size());
         }
         auto& rows = rows_[size_t(k)];
         rows[c.level] += c.rows;

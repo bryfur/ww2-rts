@@ -114,6 +114,7 @@ void Campaign::supplies() {
     std::vector<uint8_t> main{0};                               // [area]: joined to its country
     std::vector<int> stores{0};                                 // [area]: division-hours in its cities
     std::vector<int> eaters{0};
+    std::vector<float> quay{0};                                 // [area]: tons a day over its harbours in the south, if it lives by them; 0: by its own towns
     for (int c : g.landCells) if (war(owner[size_t(c)])) flow[size_t(c)] = 0, haul[size_t(c)] = -1;
 
     // Areas: land of one side that hangs together.
@@ -133,7 +134,11 @@ void Campaign::supplies() {
             for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
         }
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
-        main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0);
+        main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0), quay.push_back(0);
+        // In the desert a land lives by what is unloaded, and is no pocket as long as ships come.
+        std::vector<int> open;
+        if (!main.back()) for (auto& q : g.harbours) if (area[size_t(q.cell)] == id && q.tons > 0 && !hostileNear(q.cell, owner[size_t(q.cell)])) open.push_back(q.cell), quay.back() += float(q.tons);
+        if (!open.empty()) main.back() = 1;
         // A country taking back its strength in another's land counts by its army's way home, so an area without a source but
         // touching the sea (an expeditionary force) would be cut off; nobody is in that position in 1939.
         if (!main.back()) continue;
@@ -143,6 +148,7 @@ void Campaign::supplies() {
         std::vector<int> land(queue.begin(), queue.end());
         rail.clear();
         for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && country(g.cities[size_t(k)]) == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
+        for (int c : open) if (haul[size_t(c)] < 0) haul[size_t(c)] = 0, rail.push_back(c);
         for (size_t i = 0; i < rail.size(); ++i) {
             int c = rail[i];
             for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {
@@ -172,7 +178,8 @@ void Campaign::supplies() {
             for (int d = 0; d < 8; ++d) {
                 int q = g.step(c, d);
                 if (q < 0 || area[size_t(q)] != id) continue;
-                float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(30, g.road[size_t(q)]));
+                float km = (d & 1 ? 11.3f : 8.0f) * 100 / float(std::max<int>(g.south() ? 8 : 30, g.road[size_t(q)]));
+                if (g.south() && g.dry[size_t(q)] > 40) km *= 1 + float(g.dry[size_t(q)] - 40) / 80;            // half of what goes there is water
                 Land l = Land(g.land[size_t(q)]);
                 km *= l == Land::Mountain ? 2.0f : l == Land::Marsh ? 1.6f : l == Land::Hills ? 1.2f : 1.0f;
                 if (g.great[size_t(c)] >> d & 1) km += 10;
@@ -186,6 +193,14 @@ void Campaign::supplies() {
     }
 
     for (auto& u : units) if (u.inField() && war(u.nation)) ++eaters[size_t(area[size_t(u.cell)])];
+    if (g.south()) {                                            // what is unloaded is shared by all who live on it: some 200 t a day for a division on foot, 400 to 500 for one on wheels. Ours, by the figures given for both sides in 1941
+        std::vector<float> want(main.size());
+        for (auto& u : units) if (const int a = u.inField() && war(u.nation) ? area[size_t(u.cell)] : 0; a && quay[size_t(a)] > 0) {
+            const Type& t = types[size_t(u.type)];
+            want[size_t(a)] += float(t.men) * 0.012f + float(t.trucks) * 0.12f + float(t.tanks) * 0.8f;
+        }
+        for (size_t a = 1; a < quay.size(); ++a) if (quay[a] > 0) quay[a] = std::min(1.0f, quay[a] / std::max(1.0f, want[a]));
+    }
     std::vector<int> eaten(main.size());
     std::vector<float> landed_;                                 // troops in an ally's land over the sea: allies.cpp
     std::vector<std::vector<uint8_t>> whole;                    // the land that hangs together with the ally's capital: whoever stands there with a harbour is not cut off, however small it is
@@ -202,7 +217,7 @@ void Campaign::supplies() {
         else if (a && main[size_t(a)]) {
             u.cut = 0;
             const int over = landed_.empty() ? -1 : this->guest(u);
-            feed(u, over < 0 ? road(u) : road(u) * landed_[size_t(over)]);
+            feed(u, (over < 0 ? road(u) : road(u) * landed_[size_t(over)]) * (quay[size_t(a)] > 0 ? quay[size_t(a)] : 1));
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
             u.cut = 0;
@@ -213,7 +228,9 @@ void Campaign::supplies() {
         }
         u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
-        u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 7 : 23) * std::clamp(144 - u.cut, 0, 96) / 96));
+        if (g.south() && g.dry[size_t(u.cell)] > 20) {          // the desert gives nothing, and far from a well a man lives by what is brought to him
+            if (const int thirst = g.dry[size_t(u.cell)] > 60 ? (g.dry[size_t(u.cell)] - 60) / 4 : 0) u.supply = int16_t(std::max(0, u.supply - thirst));
+        } else u.supply = int16_t(std::min(1000, u.supply + (types[size_t(u.type)].motorised ? 7 : 23) * std::clamp(144 - u.cut, 0, 96) / 96));
     }
     // What was eaten comes out of the stores of that pocket.
     for (size_t k = 0; k < g.cities.size(); ++k) {

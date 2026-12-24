@@ -38,6 +38,18 @@ struct Table {
         }
         return !column.empty();
     }
+    // Rows of another table behind these, by the names of its columns; those off the chart and those whose id is here already are left out.
+    void add(const Table& o) {
+        std::map<std::string, bool> have;
+        for (auto& q : rows) have[text(q, "id")] = true;
+        for (auto& q : o.rows) {
+            const double lon = o.number(q, "lon", 999), lat = o.number(q, "lat", 999);
+            if (have.count(o.text(q, "id")) || lon > 900 || lat > 900 || !map::ball::charted(lon, lat)) continue;
+            std::vector<std::string> v(column.size());
+            for (auto& [name, i] : column) v[i] = o.text(q, name.c_str());
+            rows.push_back(std::move(v));
+        }
+    }
     std::string text(const std::vector<std::string>& r, const char* c) const {
         auto it = column.find(c);
         return it == column.end() || it->second >= r.size() ? std::string() : r[it->second];
@@ -127,10 +139,20 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     c.nations.assign(kNations, {});
     std::map<std::string, uint8_t> byName;
     for (auto& k : world.countries) if (k.id < kNations) c.nations[k.id].name = k.name, byName[plain(k.name)] = k.id;
-    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"free city of danzig", "danzig"}})
+    for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
     auto open = [&](Table& t, const std::string& path) { if (path.empty() || t.read(path)) return true; error = "cannot read " + path; return false; };
+    // A part of a start may stand in several files: "units.tsv+../world/units_1939-09-01.tsv".
+    auto join = [&](Table& t, const std::string& names) {
+        std::istringstream all(names);
+        bool first = true;
+        for (std::string one; std::getline(all, one, '+'); first = false) {
+            if (first) { if (!t.read(f.oob + "/" + one)) return false; continue; }
+            if (Table more; g->south() && more.read(f.oob + "/" + one)) t.add(more);
+        }
+        return !names.empty();
+    };
     auto place = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g->cellAt(x, y); };
 
     // Before the war much land was another's: Austria, Bohemia, Memel. The map is that of September 1939.
@@ -149,6 +171,12 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
         for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
+    }
+
+    if (g->south()) {
+        c.bound.assign(kNations, 0);
+        for (auto [power, land] : {std::pair{"Italy", "Libya"}, {"United Kingdom", "Egypt"}, {"United Kingdom", "Palestine"}, {"United Kingdom", "Transjordan"}, {"United Kingdom", "Kuwait"}})
+            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bound[a] |= 1ull << b, c.nations[a].friends |= 1ull << b, c.nations[b].friends |= 1ull << a;
     }
 
     // Lines on the ground.
@@ -198,11 +226,15 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     {   // more than one file, with a plus between: a start in peace has divisions of a later year too, when they are raised
         std::istringstream names(at.file("types", "division_types.tsv"));
         for (std::string one; std::getline(names, one, '+');) {
+            if (one.find("/world/") != std::string::npos && !g->south()) continue;       // kinds that stand in the south only: a war without it does not know them
             Table more;
             if (!open(more, f.oob + "/" + one)) return false;
             if (d.column.empty()) { d = std::move(more); continue; }
-            if (more.column != d.column) { error = one + " has other columns than the first file of types"; return false; }
-            for (auto& r : more.rows) d.rows.push_back(std::move(r));
+            for (auto& r : more.rows) {
+                std::vector<std::string> v(d.column.size());
+                for (auto& [name, i] : d.column) v[i] = more.text(r, name.c_str());
+                d.rows.push_back(std::move(v));
+            }
         }
     }
     std::map<std::string, int> typeAt;
@@ -228,7 +260,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
 
     // Headquarters and divisions.
     Table u;
-    if (!open(u, oob("units", "units.tsv"))) return false;
+    if (!join(u, at.file("units", "units.tsv"))) { error = "cannot read " + oob("units", "units.tsv"); return false; }
     std::map<std::string, const std::vector<std::string>*> rowAt;
     for (auto& r : u.rows) rowAt[u.text(r, "id")] = &r;
     std::map<std::string, int> hqAt;
@@ -439,7 +471,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto& w : c.wings) w.ready = w.planes;
     // With the real groups and squadrons in data/oob, those replace the ones above. Quality and reach still come from air.tsv, by nation and kind.
     Table sq;
-    if (sq.read(oob("air", "air_units.tsv"))) {
+    if (join(sq, at.file("air", "air_units.tsv"))) {
         std::map<std::string, int> commands, flying;
         for (auto& r : sq.rows) if (sq.text(r, "level") == "command") {
             AirHq q;

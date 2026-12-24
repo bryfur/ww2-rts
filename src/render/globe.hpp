@@ -30,8 +30,8 @@ public:
     // Whose land it is on that of the two days (0: 1936, 1: 1939), by map::Globe's areas.
     void setEra(int era);
     int era() const { return era_; }
-    map::Globe& map() { return map_; }
-    const map::Globe& map() const { return map_; }
+    map::Globe& map() { return *shared_; }
+    const map::Globe& map() const { return *shared_; }
 
 private:
     struct Ball { float c[4], e[4], n[4], turn[4], eye[4], least[4], ink[20][4], look[4]; };        // matches shaders/ball.glsl
@@ -43,7 +43,7 @@ private:
     void lines();
     Gpu* gpu_ = nullptr;
     const map::World* world_ = nullptr;
-    map::Globe map_;
+    std::shared_ptr<map::Globe> shared_ = std::make_shared<map::Globe>();       // World::globe
     bool there_ = false, ready_ = false;
     int era_ = 1, skip_[8] = {};                // skip_: finest levels left out on a small card
     uint32_t seen_ = ~0u;                       // World::ownerChanges() the lines stand at

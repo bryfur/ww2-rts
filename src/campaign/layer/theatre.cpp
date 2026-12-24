@@ -88,6 +88,7 @@ private:
     Campaign* war_ = nullptr;                                   // of it
     battlefield::Fights* fights_ = nullptr;
     std::shared_ptr<Ground> base_;                              // as the map has it; a start puts its own owners on a copy
+    std::shared_ptr<Ground> north_;                             // the same without the land south of 34 N: for wars that were begun before the map had it
     Borders borders_;                                           // owners on the map, and the front
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
@@ -212,6 +213,12 @@ void Theatre::chancellery(Game& g) {
 bool Theatre::read(Game& g, const Opening& o, std::string& error) {
     if (!base_ || !g.world) return !o.file;                     // a map without a campaign: there is nothing to begin, and nothing a save could be opened on
     const char* seed = std::getenv("WW2_SEED");
+    if (o.file && base_->south()) {
+        if ((next_ = battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error))) return true;
+        if (std::string none; !north_) north_ = readGround(*g.world, none, false, true);
+        if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
+        return next_ != nullptr;
+    }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)
                    : battlefield::begin(*g.world, findFiles("."), *base_, {o.start, o.country, seed ? strtoull(seed, nullptr, 10) : 0, g.companies}, all_of_it_.get(), error);
     if (next_) for (auto& n : next_->notes) fprintf(stderr, "%s\n", n.c_str());

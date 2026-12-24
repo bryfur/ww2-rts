@@ -10,6 +10,7 @@
 #include <functional>
 #include <iterator>
 #include <map>
+#include <sstream>
 #include <thread>
 #include <zstd.h>
 
@@ -221,6 +222,65 @@ void layRails(const map::World& world, Ground& g, int bx, int by) {
 }
 }  // namespace
 
+// What the south asks for beyond Europe's rules: data/world/roads, wells and ports .tsv.
+static void desert(const map::World& world, Ground& g) {
+    std::vector<uint8_t> in(g.size(), 0);
+    bool any = false;
+    for (int c : g.landCells) if (world.inSouth(g.mapX(c), g.mapY(c))) in[size_t(c)] = 1, any = true;
+    if (!any) return;
+    auto rows = [](const char* file) {
+        std::ifstream f(file);
+        std::vector<std::map<std::string, std::string>> out;
+        std::vector<std::string> head;
+        for (std::string l; std::getline(f, l);) {
+            if (l.empty() || l[0] == '#') continue;
+            std::vector<std::string> c(1);
+            for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+            if (head.empty()) { head = c; continue; }
+            out.emplace_back();
+            for (size_t i = 0; i < head.size() && i < c.size(); ++i) out.back()[head[i]] = c[i];
+        }
+        return out;
+    };
+    auto at = [&](const std::string& lon, const std::string& lat) { double x, y; map::project(std::atof(lon.c_str()), std::atof(lat.c_str()), x, y); return g.cellAt(x, y); };
+    auto shore = [&](int c) {                                   // the land by it, for a point just off the coast
+        if (c < 0 || g.land[size_t(c)]) return c;
+        for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) return q;
+        return -1;
+    };
+    // Kilometres to water: from rivers, towns and wells outwards. A poor well counts as one that lies a day further off.
+    std::vector<int> far(g.size(), 9999);
+    std::vector<std::vector<int>> ring(256);
+    auto well = [&](int c, int km) { if (c >= 0 && g.land[size_t(c)] && km < far[size_t(c)]) far[size_t(c)] = km, ring[size_t(km)].push_back(c); };
+    for (int c : g.landCells) if (!in[size_t(c)] || g.river[size_t(c)]) well(c, 0);
+    for (auto& t : g.cities) well(t.cell, 0);
+    for (auto& p : world.places) if (p.people >= 1500 && world.inSouth(p.x, p.y)) well(shore(g.cellAt(p.x, p.y)), 0);
+    for (auto& w : rows("data/world/wells.tsv")) if (w["water"] != "none" && w["kind"] != "salt") well(shore(at(w["lon"], w["lat"])), w["water"] == "little" ? 25 : 0);
+    for (int k = 0; k < 256; ++k) for (size_t i = 0; i < ring[size_t(k)].size(); ++i) {
+        const int c = ring[size_t(k)][i];
+        if (far[size_t(c)] != k) continue;
+        for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d), v = k + (d & 1 ? 11 : 8); q >= 0 && v < 256 && g.land[size_t(q)] && v < far[size_t(q)]) far[size_t(q)] = v, ring[size_t(v)].push_back(q);
+    }
+    g.dry.assign(g.size(), 0);
+    // Roads, per cent as elsewhere: open desert, fields along rivers and round towns, then what is built. A metalled road that has all its traffic to itself carries further than Europe's.
+    for (int c : g.landCells) if (in[size_t(c)]) g.dry[size_t(c)] = uint8_t(std::min(255, far[size_t(c)])), g.road[size_t(c)] = far[size_t(c)] < 9 ? 45 : 14;
+    for (auto& w : rows("data/world/roads.tsv")) {
+        if (std::atoi(w["opened"].c_str()) > 1939) continue;
+        const uint8_t good = w["surface"] == "metalled" ? 180 : w["surface"] == "gravel" ? 80 : 32;
+        std::istringstream points(w["points"]);
+        int last = -1;
+        double px = 0, py = 0;
+        for (std::string one; std::getline(points, one, ';');) {
+            double lon = 0, lat = 0, x, y;
+            if (std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) != 2) continue;
+            map::project(lon, lat, x, y);
+            for (int k = last < 0 ? 64 : 1; k <= 64; ++k) if (const int c = g.cellAt(px + (x - px) * k / 64, py + (y - py) * k / 64); c >= 0 && g.land[size_t(c)] && in[size_t(c)]) g.road[size_t(c)] = std::max(g.road[size_t(c)], good);
+            px = x, py = y, last = 1;
+        }
+    }
+    for (auto& w : rows("data/world/ports.tsv")) if (const int c = shore(at(w["lon"], w["lat"])); c >= 0) g.harbours.push_back({c, std::atoi(w["tons_day_war"].c_str()), w["base"]});
+}
+
 bool writeSquares(const map::World& world, const Ground& g) {
     std::vector<uint8_t> all, z;
     for (auto* v : {&g.land, &g.wood, &g.river, &g.great}) all.insert(all.end(), v->begin(), v->end());
@@ -232,13 +292,15 @@ bool writeSquares(const map::World& world, const Ground& g) {
     return f && !std::rename((path + ".new").c_str(), path.c_str());
 }
 
-std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh) {
+std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh, bool north) {
     auto g = std::make_shared<Ground>();
+    const size_t added = north && map::ball::southern && world.globe ? world.globe->south.size() : 0;
+    auto held = [&](size_t i) { return i < added && world.globe->south[i] != 65535 ? uint8_t(255) : world.owner[i]; };        // whose a kilometre is
     // The part of the map with land on it, in whole squares counted from the map's corner.
     const int side = int(world.ownerSide), k = kCell / 1000;
     int lx = side, ly = side, hx = 0, hy = 0;
     for (int y = 0; y < side; ++y) for (int x = 0; x < side; ++x) {
-        uint8_t o = world.owner[size_t(y) * size_t(side) + size_t(x)];
+        uint8_t o = held(size_t(y) * size_t(side) + size_t(x));
         if (o && o != 255) lx = std::min(lx, x), hx = std::max(hx, x), ly = std::min(ly, y), hy = std::max(hy, y);
     }
     if (hx <= lx) { error = "the map has no countries"; return nullptr; }
@@ -252,7 +314,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     // Country: the one with the most land in the square.
     for (int y = 0; y < g->h; ++y) for (int x = 0; x < g->w; ++x) {
         int votes[256] = {}, best = 0;
-        for (int j = 0; j < k; ++j) for (int i = 0; i < k; ++i) ++votes[world.owner[size_t((y + by) * k + j) * size_t(side) + size_t((x + bx) * k + i)]];
+        for (int j = 0; j < k; ++j) for (int i = 0; i < k; ++i) ++votes[held(size_t((y + by) * k + j) * size_t(side) + size_t((x + bx) * k + i))];
         for (int c = 1; c < 255; ++c) if (votes[c] > votes[best] || !best) if (votes[c] > 0) best = c;
         g->home[size_t(y * g->w + x)] = votes[best] >= k * k / 5 && best < kNations ? uint8_t(best) : 0;
     }
@@ -304,6 +366,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->city[size_t(c)] = int16_t(g->cities.size());
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
     }
+    if (!added) desert(world, *g);
     for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});
     return g;
 }

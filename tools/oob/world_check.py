@@ -249,6 +249,7 @@ def check_forces():
     check_ways()
     check_rivers()
     check_motor_roads()
+    check_harvests()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -405,6 +406,31 @@ def check_motor_roads():
         wrong("china_road_sums: not the sums of the book")
     for r in sums:
         said("china_road_sums: " + r["province"], r, keys)
+
+
+def check_harvests():
+    """China's rice and wheat: the provinces add up to the sums the books give, the seasons of a crop to the whole, and nothing is cut before it is sown."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, years, seasons = table("china_harvests.tsv"), table("china_harvest_years.tsv"), {}
+    for crop, inland in (("rice", 39456), ("wheat", 8458)):
+        total = sum(int(r["kt"]) for r in years if r["area"] == "all without Manchuria" and r["crop"] == crop)
+        for what, have, want in (("all", sum(int(r[crop + "_kt"]) for r in rows if r["group"] != "Manchuria"), total), ("interior", sum(int(r[crop + "_kt"]) for r in rows if r["group"] == "interior"), inland)):
+            if rows and abs(have - want) > want * 0.001:
+                wrong("china_harvests:", crop, what, have, "and not", want)
+    for r in rows:
+        said("china_harvests: " + r["province"], r, keys)
+    for r in years:
+        said(f"china_harvest_years {r['line']}", r, keys)
+    for r in table("china_harvest_months.tsv"):
+        w, days = f"china_harvest_months {r['line']}: {r['province']} {r['crop']}", [r[c] for c in ("sown", "transplanted", "harvest_from", "harvest_to") if r[c]]
+        if any(not re.fullmatch(r"(0[1-9]|1[0-2])-[0-3]\d", d) for d in days) or (days[1:] if r["season"] == "winter" else days) != sorted(days[1:] if r["season"] == "winter" else days):
+            wrong(w, "days", *days)
+        seasons[r["province"], r["crop"]] = seasons.get((r["province"], r["crop"]), 0) + int(r["share"])
+        said(w, r, keys)
+    for r in rows:
+        for crop in ("rice", "wheat"):
+            if int(r[crop + "_kt"]) >= 100 and seasons.get((r["province"], crop), 0) != 100:
+                wrong("china_harvest_months:", r["province"], crop, "adds up to", seasons.get((r["province"], crop), 0))
 
 
 def said(where, r, keys):

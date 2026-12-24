@@ -1,0 +1,27 @@
+province	group	fields_kmow	rice_kt	wheat_kt	note	source	confidence
+# Rice (in the husk, with glutinous rice) and wheat by province, average of 1931 to 1937, thousand tonnes; fields: thousand mow of ploughed land (15 to the hectare).
+# What the books give: the sum for China without Manchuria (50.3 million tonnes of rice, 21.6 of wheat), the sum for the fifteen provinces of the interior (39.45 and 8.46), and Szechwan. The other provinces are shared out by us so that both sums stand: six after the harvest of 1950, the rest after their fields. A table by province of that time was printed and we have not found it.
+# The column of fields adds up to 985,938; the book prints 985,988: one digit of the scan is read wrongly, we do not know which. No program reads this yet.
+Honan	interior	104123	380	3000	The rice stands in the south by Hwangchwan and Sinyang	chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Hupeh	interior	56227	3300	850		chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Hunan	interior	42036	6700	150	China's first province for rice in 1950, and by our share before the war after Szechwan	chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Kiangsi	interior	38366	4200	60		chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Kwangtung	interior	39124	5050	25	The South buys rice every year from other provinces and from abroad (cnyb37: ch. 24, domestic trade)	chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Kwangsi	interior	29893	2570	12		chb43: ch. XV (fields); fa44 (sum of the group); cia51 (harvest of 1950, laid to the sum before the war); ours (split of the sum)	low
+Szechwan	interior	88724	7500	1813	2.7 million hectares of rice, 1.04 of wheat	chb43: ch. XV (fields); fa44 (sum of the group); dtic60 (from T. H. Shen, 1951)	medium
+Chekiang	interior	37978	3500	330		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Fukien	interior	21464	2100	40		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Yunnan	interior	24998	1900	290		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Kweichow	interior	21197	1700	220		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Shensi	interior	30870	450	1000	Wheat of the Wei valley	chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Kansu	interior	21667	40	500		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Ningsia	interior	1847	60	40		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Tsinghai	interior	7808	0	130		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Kiangsu	north and coast	84482	5900	3400	Rice in the south, wheat in the north	chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Anhwei	north and coast	49316	4750	2000	Rice in the south, wheat in the north	chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Shantung	north and coast	101986	40	4000		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Hopei	north and coast	95323	100	2100		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Shansi	north and coast	55812	20	1250		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Chahar	north and coast	15519	10	170		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Suiyuan	north and coast	17178	20	250		chb43: ch. XV (fields); fa44 (sum of the group); ours (split of the sum)	low
+Manchuria	Manchuria	0	422	985	1935, without Jehol and Hsingan. What it lives on: 3.8 million tonnes of soya beans, 3.8 of kaoliang, 2.4 of millet	jmyb38: Manchoukuo, agriculture	high

@@ -246,6 +246,7 @@ def check_forces():
     check_commanders()
     check_journeys()
     check_made()
+    check_ways()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -333,6 +334,30 @@ def check_made():
         said(w, r, keys)
     if rows:
         print(len(rows), "rows of arms made,", len(last), "series,", sum(r["confidence"] == "low" for r in rows), "of them low")
+
+
+def check_ways():
+    """The ways into China and what came over them: places on the way, months, nothing arriving over a way that is shut, no month counted twice."""
+    ways, keys, last = {r["id"]: r for r in table("china_ways.tsv")}, {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}, {}
+    for r in ways.values():
+        w = "china_ways: " + r["id"]
+        spots = [tuple(map(float, p.split())) for p in r["points"].split(";")]
+        if len(spots) < 2 or any(not (60 < x < 180 and -13 < y < 62) for x, y in spots) or r["shut"] and r["shut"] < r["opened"]:
+            wrong(w, "places or days")
+        said(w, r, keys)
+    for r in table("china_in.tsv"):
+        w, k = f"china_in {r['line']}: {r['way']}", (r["way"], r["measure"])
+        if r["way"] not in ways or r["measure"] not in ("arrived", "carried", "could", "lies") or not r["tons_month"].isdigit() or r["from"] > r["to"]:
+            wrong(w, "no such way, measure, number or months")
+            continue
+        if r["measure"] == "arrived" and (r["from"] < ways[r["way"]]["opened"][:7] or ways[r["way"]]["shut"] and r["to"] > ways[r["way"]]["shut"][:7]):
+            wrong(w, "arrives over a way that is shut")
+        if any(a <= r["to"] and r["from"] <= b for a, b in last.get(k, [])):
+            wrong(w, "a month twice")
+        last.setdefault(k, []).append((r["from"], r["to"]))
+        said(w, r, keys)
+    for r in table("china_arms_in.tsv"):
+        said(f"china_arms_in {r['line']}", r, keys)
 
 
 def said(where, r, keys):

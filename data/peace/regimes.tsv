@@ -1,0 +1,28 @@
+# What kind of government a power has, as far as the end of a war depends on it (docs/peace.md). From the top, the first row that holds counts; whoever has no row asks for terms and was not elected.
+# asks    0: it would never ask an enemy for terms, whatever becomes of the country
+# votes   1: it answers to an elected parliament
+# hunts   whom it persecutes, for the sentence on what a change means for those who live there: jews. Told, never reckoned with
+# stays   what it means for the country that this government is left in office: one plain line on the sheet of a treaty
+# while   as long as this holds (facts as in data/states/acts.tsv). A row about a fact this program does not know is left out
+power	asks	votes	hunts	while	text	stays	source
+DE	1	0		de_officers4	The officers govern in Berlin	The officers govern on. The camps are being opened, and the courts have begun to ask.	Beck and Goerdeler; a path of ours
+DE	0	0	jews		Hitler asks nobody for terms	The dictatorship stays, and its camps with it. The Report goes on.	Berlin asked for nothing before the country was taken, in May 1945; "a November 1918 will never be repeated", 1 September 1939
+IT	1	0		it_king3	The King has dismissed Mussolini	The King and his marshal govern on. The party is dissolved.	A path; 25 July 1943 in history
+IT	1	0	jews	from:1938-09-01	Mussolini governs	Fascism stays, with its police and its islands of exile. The Report goes on.	Race laws of September and November 1938
+IT	1	0			Mussolini governs	Fascism stays, with its police and its islands of exile. The Report goes on.	
+HU	1	0	jews	from:1938-05-29		The Regent stays, and so do the laws against the Jews.	First law against the Jews, 29 May 1938
+RO	1	0	jews	from:1940-08-08		The dictatorship stays. The Report goes on.	Decrees of 8 August 1940
+SK	1	0	jews	from:1939-04-18		The one party stays, and so do its laws against the Jews.	Decree of 18 April 1939
+SU	1	0				The dictatorship stays, and its camps with it. The Report goes on.	
+ES	1	0		from:1939-04-01		The dictatorship stays, and its prisons with it. The Report goes on.	
+FR	1	1					
+GB	1	1					
+CZ	1	1					
+BE	1	1					
+NL	1	1					
+LU	1	1					
+DK	1	1					
+NO	1	1					
+SE	1	1					
+FI	1	1					
+CH	1	1					

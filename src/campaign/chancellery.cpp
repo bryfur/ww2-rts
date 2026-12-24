@@ -274,6 +274,23 @@ std::vector<Memo> memos(const Campaign& c) {
     std::vector<Memo> out;
     if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
     if (Campaign::playerDecides) for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0) out.push_back(plea(c, f));
+    // A land has come under our troops: who governs there is for him to say. What each of them means is said at once; nothing else is his to order there.
+    if (Campaign::playerDecides && c.affairs) for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && c.hour / 24 - h.since >= Campaign::kAskHold) {
+        states::States s = c.cabinets.states;
+        s.player = c.cabinets.power[c.player];
+        Memo m;
+        const std::string land = s.the(h.of);
+        m.id = "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since), m.due = (h.since + Campaign::kAskHold + 14) * 24, m.title = "Who governs " + land + "?", m.standing = int(h.rule), m.calm = m.waits = true;
+        int people = 0;
+        for (size_t a = 1; a < c.affairs.land.size(); ++a) if (c.affairs.land[a] >= 0) for (int q : c.ground->landCells) if (c.ground->area[size_t(q)] == a) { if (c.law[size_t(q)] == c.cabinets.nation[size_t(h.of)]) people += c.affairs.data->lands[size_t(c.affairs.land[a])].people; break; }
+        m.text = "Our troops hold " + (h.of >= 0 ? land : std::string("the country")) + ". " + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live there. " : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
+        m.text += "\nHow many will be needed in a year depends on what is done there, on the war, and on who governs.";
+        m.answers = {{"The army", "Orders are carried out, and nobody has to be found for it. The works stand still oftener."},
+                     {"A commissioner of ours", "He answers to us alone. More comes out of the works, and more people will hate him than an army that is only there."},
+                     {"Its own offices, watched", "Its mayors and its police go on, and know everybody. Fewer resist, as long as they are not asked for what no mayor of theirs can sign."},
+                     {"A government of our choice", "Those who take office under us are traitors to the rest. It signs what we lay before it, and resistance grows."}};
+        out.push_back(std::move(m));
+    }
     const auto asks = c.asks();
     const auto choices = c.cabinets.states.choices();
     const auto before = c.cabinets.states.before();
@@ -388,7 +405,7 @@ std::vector<Memo> memos(const Campaign& c) {
             const std::string him = k.the(a.with);
             auto ending = states::Data::Ending::Title;
             bool word = false;
-            if (size_t(a.question) >= k.d.table) for (auto& e : k.d.endings) if ((e.victor < 0 || e.victor == a.with) && (e.loser < 0 || e.loser == k.me) && e.kind != states::Data::Ending::Title) { ending = e.kind, word = !e.bound.empty() && k.s.holds(e.bound); break; }
+            if (size_t(a.question) >= k.d.table) { const auto e = k.s.ending(k.me, a.with); if (e.kind != states::Data::Ending::Title) ending = e.kind, word = !e.bound.empty() && k.s.holds(e.bound); }
             const states::Data::Text* t = text(k.d, k.me, "order.sue");
             const auto& side = k.v.side[k.me];
             Memo m;
@@ -396,7 +413,7 @@ std::vector<Memo> memos(const Campaign& c) {
             m.title = t ? t->title : "Ask " + him + " for terms?";
             m.text = "We have lost " + std::to_string(side.lost / 10) + " % of the men we called up" + (side.land >= 10 ? ", and the enemy holds " + std::to_string(side.land / 10) + " % of the country" : "") + (side.capital ? "." : ". The capital has fallen.") + (word ? " We have promised not to make peace alone." : "") + (t ? " " + t->text : "");
             m.text += "\nUnless you decide otherwise, " + office(k.d, k.me, k.v.day) + " will ask for terms on " + on(a.due) + ".";
-            m.answers = {{"Ask for terms", ending == states::Data::Ending::Title ? "There is peace, and " + him + " gets what it demanded: " + low(q.title) + "." : ending == states::Data::Ending::Truce ? "The fighting stops, and the war is over for us. The enemy stays where he stands; our army goes home." : "Our army lays down its arms and goes into captivity, and the country is occupied. The war is over for us."},
+            m.answers = {{"Ask for terms", !c.affairs && ending == states::Data::Ending::Title ? "There is peace, and " + him + " gets what it demanded: " + low(q.title) + "." : c.affairs && ending != states::Data::Ending::Arms ? "The delegates sit down today, and " + him + " lays down its terms. Nothing is signed that you do not sign." : ending == states::Data::Ending::Truce ? "The fighting stops, and the war is over for us. The enemy stays where he stands; our army goes home." : "Our army lays down its arms and goes into captivity, and the country is occupied. The war is over for us."},
                          {"Fight on", "The army fights with what it has left. The question returns in two weeks."}};
             if (!Campaign::playerDecides) m.answers.clear();
             out.push_back(std::move(m));
@@ -410,7 +427,7 @@ std::vector<Memo> memos(const Campaign& c) {
         if (a.kind == States::Choice::Terms) {
             // What our staff is content with is settled by the table (data/states/terms.tsv): an armistice, or arms laid down.
             auto ending = states::Data::Ending::Title;
-            if (size_t(a.question) >= k.d.table) for (auto& e : k.d.endings) if ((e.victor < 0 || e.victor == k.me) && (e.loser < 0 || e.loser == a.with) && e.kind != states::Data::Ending::Title) { ending = e.kind; break; }
+            if (size_t(a.question) >= k.d.table) if (const auto e = k.s.ending(a.with, k.me); e.kind != states::Data::Ending::Title) ending = e.kind;
             m.title = upper(with) + " asks for terms", m.text = t ? t->text : upper(with) + " asks on what terms the fighting could end.";
             m.text += ending == states::Data::Ending::Title ? " Our staff would be content with " + low(q.title) + "." : ending == states::Data::Ending::Arms ? " Our staff wants its army to lay down its arms and the country to be occupied." : " Our staff would be content with an armistice.";
             int64_t men = 0;
@@ -418,7 +435,7 @@ std::vector<Memo> memos(const Campaign& c) {
             if (const uint8_t n = c.cabinets.nation[size_t(a.with)]) for (auto& r : c.sightings(c.player)) if (r.nation == n) ++left, men += r.men;
             if (left) m.text += "\nWe still know of " + std::to_string(left) + (left == 1 ? " of its divisions" : " of its divisions") + (men > 1000 ? ", with some " + thousands(men / 1000 * 1000) + " men." : ".");
             m.answers = {{"Refuse", "The war goes on. It may ask again after some weeks."},
-                         {"Grant terms", ending == states::Data::Ending::Title ? "There is peace in return for " + low(q.title) + ". The rest of the country is left alone."
+                         {c.affairs && ending != states::Data::Ending::Arms ? "Sit down with it" : "Grant terms", c.affairs && ending != states::Data::Ending::Arms ? "The delegates meet today, and we lay down the terms. Until something is signed the war goes on." : ending == states::Data::Ending::Title ? "There is peace in return for " + low(q.title) + ". The rest of the country is left alone."
                                         : ending == states::Data::Ending::Arms ? "Its army lays down its arms and goes into captivity, and we occupy the country. Its government may carry on abroad."
                                                                                : "There is an armistice. We stay where we stand, and its army goes home."}};
             if (!Campaign::playerDecides) m.text += "\n" + upper(office(k.d, k.me, k.v.day)) + " has decided: " + m.answers[size_t(m.standing)].word + ".", m.answers.clear();
@@ -615,6 +632,14 @@ bool sign(Campaign& c, const std::string& id, int answer) {
         c.cabinets.states.settle(b.matter, which);
         return true;
     }
+    if (id.starts_with("hold:")) {
+        for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since) == id) {
+            if (answer < 0 || answer > 3) return false;
+            if (int(h.rule) == answer) h.asked = true; else c.administer(c.cabinets.nation[size_t(h.of)], peace::Hold::Rule(answer));
+            return true;
+        }
+        return false;
+    }
     if (id.starts_with("deal:")) {
         for (auto& t : c.cabinets.states.talks()) if (!t.said && t.deal.to == c.cabinets.power[c.player] && "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due) == id) {
             const states::Deal d = t.deal;
@@ -645,6 +670,11 @@ bool sign(Campaign& c, const std::string& id, int answer) {
             int n = 0;
             for (auto [question, rung] : c.cabinets.states.steps()) if (question == a.question && ++n == answer) return c.cabinets.states.step(question, rung);
             return false;
+        }
+        // To the table at once, and not with the next morning.
+        if (c.affairs && ((a.kind == States::Choice::Sue && answer == 0) || (a.kind == States::Choice::Terms && answer == 1))) {
+            const int me = c.cabinets.power[c.player], loser = a.kind == States::Choice::Sue ? me : a.with, victor = a.kind == States::Choice::Sue ? a.with : me;
+            if (c.cabinets.states.ending(loser, victor).kind != states::Data::Ending::Arms && c.openTable(c.cabinets.nation[size_t(loser)], c.cabinets.nation[size_t(victor)])) { c.cabinets.states.seated(loser); return true; }
         }
         if (a.kind == States::Choice::Stand && answer == 1 && !c.cabinets.states.waited(a.question)) c.cabinets.states.wait(a.question);
         else c.cabinets.states.order(a.question, a.kind, answer == 0);

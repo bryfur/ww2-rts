@@ -236,7 +236,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, paths 16, manoeuvres 20, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -387,6 +387,25 @@ template <class A> void Campaign::visit(A& a) {
         a.number(mark);
         all(exercised), a.list(drilled, [&](Drilled& d) { all(d.unit, d.hour); });
         a.list(exercises, [&](Exercise& e) { all(e.cell, e.since, e.until), a.list(e.units, [&](int32_t& i) { a.number(i); }), a.list(e.skill, [&](int16_t& i) { a.number(i); }); });
+    }
+    // The table at which the player sits, what was signed, and who chooses whose government, treaty.cpp: only if there is any of it. It begins with a 21.
+    bool sat = affairs.data && (affairs.on || affairs.table.state != peace::Table::Closed || affairs.signed_ || !affairs.holds.empty() || !affairs.exiles.empty() || !affairs.freed.empty() || !affairs.help.empty() || !affairs.deals.empty() || !affairs.embargoes.empty() || cabinets.states.afterwards());
+    if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs.data) a.ok = false; if (!sat) affairs.on = false, affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), affairs.help.clear(), affairs.deals.clear(), affairs.embargoes.clear(), cabinets.states.forgetAfter(); }
+    if (sat && a.ok) {
+        uint8_t mark = 21;
+        a.number(mark), a.number(affairs.on), a.number(affairs.signed_), peace::visit(a, affairs.table), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
+        peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
+        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        peace::every(a, affairs.help, [&](Help& h) { all(h.what, h.price, h.from, h.to, h.since, h.until, h.sent, h.arrived, h.lost), peace::every(a, h.way, [&](Help::Load& l) { all(l.day, l.n); }); if (h.what >= Help::kGoods || h.price >= Help::kPrices || h.from >= kNations || h.to >= kNations) a.ok = false; });
+        peace::every(a, affairs.deals, [&](Bargain& d) { all(d.from, d.to, d.good, d.since, d.brought, d.over); if (d.from >= kNations || d.to >= kNations || d.good < 0 || size_t(d.good) >= affairs.data->goods.size()) a.ok = false; });
+        peace::every(a, affairs.embargoes, [&](Embargo& x) { all(x.by, x.on, x.since); if (x.by >= kNations || x.on >= kNations) a.ok = false; });
+        if constexpr (A::reading) {
+            affairs.table.data = affairs.data.get(), affairs.table.words = &cabinets.states;
+            const int lands_ = int(affairs.data->lands.size());
+            for (auto& k : affairs.table.view.pieces) if (k.land < 0 || k.land >= lands_) a.ok = false;
+            for (auto* d : {&affairs.table.draft}) for (auto& x : *d) if (x.land >= lands_) a.ok = false;
+            for (auto& t : affairs.treaties) for (auto& x : t.draft) if (x.land >= lands_) a.ok = false;
+        }
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

@@ -223,15 +223,20 @@ struct View {
     std::vector<Can> can[kPowers];                              // of each: what its supreme command says of the wars it thinks of. Not saved either
     const Can* answer(int by, int foe) const { for (auto& c : can[by]) if (c.foe == foe) return &c; return nullptr; }
     uint64_t held = 0;                                          // questions whose land the claimant holds, by number
+    // What decides how a war can end, src/peace: whether anybody has said so (else data/states/terms.tsv does, by name); of whom each wants the whole country and no government left there; who would never ask;
+    // whose ships and lands over the sea would go on fighting beside another. Not saved.
+    bool ruled = false;
+    Bits whole[kPowers] = {}, silent = 0, overseas = 0;
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
-enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Word, Peace, Pass, Shut, Side, Order, Step };
+enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Word, Peace, Pass, Shut, Side, Order, Step, Seek };
 // Word: something said between two governments, and no more. Peace: `by` and `about` fight no more, and each goes back behind its border. Pass, Shut: troops of `about` may cross the land of
 // `by`, or not any more. Side: the two fight the same enemy and are allies from now on.
 // Order: to whoever runs the war, text: drill, staff, works (along the border with about), send (to about); row: how much. Step: of a path, done or failed; row: which, due: 1 done, 0 not.
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
+// Seek: `by` asks `about` for terms and there are some to be had: they sit down at a table (src/peace), and what is signed there comes back by agreed().
 // LayDown: the army of `by` goes into captivity; its government has gone abroad or gives way.
 // Ask: the player's own state wants to do this row in Act::due days; answer() says yes, not yet or no, and silence is yes.
 struct Act { int32_t day = 0; int8_t by = -1, about = -1; What what = What::Told; int16_t question = -1, row = -1; int32_t due = 0; std::string text; };
@@ -270,6 +275,7 @@ public:
     int32_t player = -1;                                            // whose acts are asked for and not simply done; -1: nobody's
     int32_t leaning = 100;                                          // per cent of the leaning towards history's month. 0 in a test: the rules must carry it alone
 
+    States() { forgetAfter(); }
     void begin(std::shared_ptr<const Data> d, int day, uint64_t seed);
     std::vector<Act> morning(const View& v);
     void answer(int row, Reply r, int days = 0);                // of the player to an Ask
@@ -415,6 +421,20 @@ public:
     std::string titleOf(const Deal& d) const, costOf(const Deal& d) const;           // in words for the player, whoever proposes it
     bool warned(int by, int to, int about) const;
     int heldBy(int p) const;                                    // who has it in his hands, -1
+    // ---- after.cpp: how a war ends, and what was signed
+    bool tables = false;                                        // there is a table to sit down at: whoever runs the war says so. Not saved
+    Data::Ending ending(int loser, int victor) const;           // what the victor is content with: by the rule where the view has it, else by the row of terms.tsv
+    struct Signing { Bits first = 0, second = 0; int chair = -1; bool armistice = false; int cost[kPowers] = {}; std::vector<int> given; Bits lonely = 0, elects = 0; int8_t governs[kPowers]; Signing() { std::fill(std::begin(governs), std::end(governs), int8_t(-1)); } };      // cost: tenths of points, what it took from each; given: questions whose land goes over; lonely: who gives up his allies; elects: who gets another government by a vote; governs: who chooses the government of whom
+    void agreed(const Signing& a);
+    void governed(int p, int by) { governs_[p] = int8_t(by); }  // -1: by itself again
+    void refusedTerms(int p, int days) { pled_[p] = last_.day + days; }          // it does not ask again so soon
+    void seated(int p) { std::erase_if(pleas_, [&](const Plea& x) { return x.by == p; }), refusedTerms(p, 14); }          // they sit at the table already
+    void anger(int by, int of, int size) { if (by >= 0 && of >= 0 && by != of) alarm_[by][of] = int16_t(std::clamp(alarm_[by][of] + size, 0, 800)); }      // tenths; below 0: it trusts it more
+    int32_t warSince(int p) const { return atWar_[p]; }
+    int32_t replaced(int p) const { return replaced_[p]; }      // the day a treaty put another government in the place of its old one, -1: never. That one claims nothing and commits none of its deeds
+    bool afterwards() const { return std::any_of(std::begin(governs_), std::end(governs_), [](int8_t g) { return g >= 0; }) || std::any_of(std::begin(replaced_), std::end(replaced_), [](int32_t d) { return d >= 0; }); }
+    template <class A> void visitAfter(A& a) { for (auto& g : governs_) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } for (auto& d : replaced_) a.number(d); }
+    void forgetAfter() { std::fill(std::begin(governs_), std::end(governs_), int8_t(-1)), std::fill(std::begin(replaced_), std::end(replaced_), int32_t(-1)); }
     bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
     int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
     int hollow(int p) const { return hollow_[p]; }              // warnings it did not follow
@@ -561,6 +581,8 @@ private:
     std::vector<uint8_t> settled_;                              // [matter]: answer + 1
     std::vector<int16_t> extra_;                                // [offer]: points it has been given
     std::vector<Boost> boosts_;                                 // of the pace at which powers raise their armies
+    int32_t replaced_[kPowers];
+    int8_t governs_[kPowers];                                   // who chooses its government, -1: itself. Part 21 of the campaign's save
     Bits alone_ = 0;                                            // those whom the player's state has told to give way
     std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;

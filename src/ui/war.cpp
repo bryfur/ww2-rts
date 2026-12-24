@@ -161,7 +161,7 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     if (e.nation == me || e.other == me) return true;
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
     switch (e.what) {
-    case Event::War: case Event::Fallen: case Event::Demand: return true;
+    case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
     case Event::Sea: case Event::Raid: return e.weight >= (foe || c.friends(me, e.nation) ? 2 : 3) || (foe && !third);        // of strangers' ships only the great ones
     case Event::Note: return e.cell < 0 || foe;                 // word of a government, not of a bridge
@@ -225,6 +225,9 @@ void Ui::hear(app::Game& g, const Event& e) {
         break;
     case Event::FallsBack: case Event::Stuck: n.mark = 2; break;
     case Event::Fallen: n.mark = foe ? 1 : 2, t = whose + (c.nations[e.nation].foes ? " lays down its arms" : " signs an armistice"), great = heed(Matter::CountryFalls) == Heed::Stops && !(idOf(c, me) == "DE" && whose == "Poland"); break;        // that one has a sheet of its own
+    case Event::Treaty: n.mark = 1, n.weight = 3, great = true; break;
+    case Event::Exile: case Event::Freed: n.mark = ours ? 1 : 2, n.weight = 3, told = true; break;         // the front page, if it concerns us: moments.cpp
+    case Event::Broken: n.mark = 2, n.weight = 3, told = true; break;
     case Event::Done:                                           // an army where he sent it: always a slip, whatever he has set for the rest
         n.mark = 1, kind = OrderDone;
         if (e.hq >= 0 && e.nation == me && c.hqs[size_t(e.hq)].level > 0 && t.find(" has reached ") != std::string::npos && !warHolds_[OrderDone]) kind = -1, told = true;
@@ -644,6 +647,8 @@ void Ui::division(Paint& p, float x, float y, float h, int i, const app::Game& g
 static float share(const Unit& u) { return float(u.men) / float(std::max(1, u.start)); }
 
 void Ui::warOverlay(Paint& p, app::Game& g) {
+    seatTell(g);
+    if (seat_.open) { seatPage(p, g), modals(p, g); return; }        // the peace table: nothing else lies there while he sits at it
     const int on = inside_ && !busy() && !hot(mx_, my_) ? counterAt(g, mx_, my_) : -1;         // hot(): the papers of the last frame are gone, so this looks at none
     g.pointed = on >= 0 ? g.counters[size_t(on)].key : -1;
     if (boxing_ && moved_) {

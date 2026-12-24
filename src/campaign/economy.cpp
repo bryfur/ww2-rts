@@ -93,9 +93,10 @@ void Campaign::account(Country& home) {
     // Which regions are held, and what is taken with them. Bombing, trade and the rest follow the calendar.
     for (size_t r = 0; r < home.regions.size(); ++r) {
         int64_t ours = 0;
-        for (int c : home.regions[r]) ours += friends(home.nation, owner[size_t(c)]);
+        // In a land whose people do not work for him less comes out than history's figures have, which know a quiet occupation: occupied.cpp.
+        for (int c : home.regions[r]) if (friends(home.nation, owner[size_t(c)])) { const peace::Hold* h = affairs.holds.empty() || law[size_t(c)] == owner[size_t(c)] ? nullptr : holdOf(law[size_t(c)], owner[size_t(c)]); ours += h ? std::min(1000, h->works + 200) : 1000; }
         if (home.regions[r].empty()) continue;
-        e.hold(int(r), int(ours * 1000 / int64_t(home.regions[r].size())));
+        e.hold(int(r), int(ours / int64_t(home.regions[r].size())));
         if (home.since[r] < 0 && e.held(int(r)) >= 700) home.since[r] = e.today();
     }
     // Loot is carried off over weeks: as many days after a country falls as in history after its first row.

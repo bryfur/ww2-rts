@@ -368,3 +368,59 @@ made.penicillin	text	-	It comes from {maker}.
 made.penicillin	brief	-	With penicillin eighty of a hundred men with gas gangrene live, and not thirty.
 made.penicillin	means	-	The hospitals at the front will all have it within ten months. More of the wounded come back.
 made.penicillin	go	-	See what comes after it
+treaty.ours	picture	-	empty road fields
+treaty.ours	head	truce won	{Who} signs our armistice
+treaty.ours	head	truce	We sign an armistice
+treaty.ours	head	-	We make peace with {who}
+treaty.ours	text	-	{article1}
+treaty.ours	text	-	{article2}
+treaty.ours	text	-	{article3}
+treaty.ours	text	-	{article4}
+treaty.ours	brief	-	A treaty with {who} is signed.
+treaty.ours	means	truce won	The line runs where the treaty has it, and most of our divisions there are free. An armistice can be broken.
+treaty.ours	means	truce	The shooting stops. What is left of the army, the fleet and the empire is ours to keep, for as long as they let us.
+treaty.ours	means	won hard	{Who} has signed because it had to. It will remember this treaty, and so will its neighbours.
+treaty.ours	means	won mild	{Who} can live with this treaty. There is more in it than has been taken.
+treaty.ours	means	won	{Who} keeps what it needs to live, and will want the rest back.
+treaty.ours	means	-	The war is over for us. The army comes home behind the new border.
+treaty.ours	go	-	See the map
+treaty.others	picture	-	empty road fields
+treaty.others	head	truce	{Who} and {whom} sign an armistice
+treaty.others	head	-	{Who} and {whom} make peace
+treaty.others	text	-	{article1}
+treaty.others	text	-	{article2}
+treaty.others	text	-	{article3}
+treaty.others	brief	-	{Who} and {whom} have signed a treaty.
+treaty.others	means	foe	Its divisions there are free now.
+treaty.others	means	hard	It is a hard treaty, and everybody has read it.
+treaty.others	means	-	We did not sit at that table.
+treaty.others	go	-	See the map
+exile	picture	-	sea empty road
+exile	head	ours	Our government goes to {seat}
+exile	head	-	The {people} government goes to {seat}
+exile	text	-	The ministers have left the country. They have not signed anything, and their war goes on.
+exile	text	-	Some {men} men have followed them.
+exile	text	-	{tons} tons of its warships sail under its flag.
+exile	brief	-	The {people} government goes to {seat}.
+exile	means	ours	What is left to us is the fleet, the men who came along, and whoever listens to us at home.
+exile	means	guest	They are our guests. Their men will stand beside ours when they have been armed.
+exile	means	hostile	The land is ours to govern, and its people will listen to {seat}.
+exile	means	-	Its army is gone, and we have an ally without a country.
+exile	go	-	See the map
+freed	picture	-	empty march road
+freed	head	-	{Who} is free
+freed	text	-	Troops of {whom} had held it for {held} days.
+freed	brief	-	{Who} is free.
+freed	means	-	What was found there lies on your desk.
+freed	go	-	See the map
+broken	picture	-	march road tanks
+broken	head	march	{Who} breaks the armistice
+broken	head	-	{Who} no longer keeps the treaty
+broken	text	march	Troops of {who} march into the part of the country that had been left free.
+broken	text	!march	It raises divisions that the treaty forbids, and has stopped paying.
+broken	text	-	Everybody who has a paper from {who} reads it again today.
+broken	brief	-	{Who} has broken a treaty.
+broken	means	foe	Nobody will believe the next paper it signs.
+broken	means	-	It is ours to say what follows: look away, warn it, or march.
+broken	go	-	See the map
+

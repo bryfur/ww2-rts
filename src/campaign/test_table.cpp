@@ -127,6 +127,15 @@ int main(int argc, char** argv) {
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);
     }
+    {   // Moscow and Helsinki make peace while London fights on for Poland: nobody speaks of Poland there.
+        Campaign a = c;
+        a.player = 0, a.cabinets.states.player = -1;
+        const uint8_t su = id("Soviet Union"), fi = id("Finland");
+        a.nations[pl].fallen = true, a.goAbroad(pl, true);
+        for (auto [x, y] : {std::pair{su, fi}, {su, pl}}) a.nations[x].foes |= 1ull << y, a.nations[y].foes |= 1ull << x;
+        const auto v = a.tableView(fi, su);
+        check(v.parties.size() == 2, "a table of two about their own war: whoever fights on elsewhere is not spoken of there, parties", double(v.parties.size()));
+    }
     {   // Beaten to the last man, with nobody left beside it: the victors sit down, and it is a country again afterwards, at peace.
         Campaign a = c;
         const size_t from = a.events.size();

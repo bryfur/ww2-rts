@@ -52,10 +52,14 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     }
     who.push_back({loser, 1});
     if (!v.armistice) for (uint8_t n : small) who.push_back({n, 1});
-    // The beaten: whoever lies in the hands of the one side and was a friend of the other, or fought the same enemy.
-    if (!v.armistice) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser && nations[n].fallen && !truce(n)) {
-        if (enemies(n, loser)) who.push_back({n, 0});
-        else for (auto [o, side] : std::vector<std::pair<uint8_t, uint8_t>>(who)) if (!side && enemies(n, o)) { who.push_back({n, 1}); break; }
+    // The beaten sit with those they fought beside: but not one whose cause is fought for elsewhere by a friend who does not sit here (Poland at a table of Moscow and Helsinki, while London fights on).
+    const std::vector<std::pair<uint8_t, uint8_t>> first = who;
+    if (!v.armistice) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && n != loser && nations[n].fallen && !truce(n) && std::none_of(who.begin(), who.end(), [&](auto& x) { return x.first == n; })) {
+        bool elsewhere = false;
+        int side = -1;
+        for (size_t o = 1; o < nations.size(); ++o) if (friends(n, uint8_t(o)) && o != n && !nations[o].fallen && (nations[o].foes & nations[n].foes) && std::none_of(first.begin(), first.end(), [&](auto& x) { return x.first == o; })) elsewhere = true;
+        for (auto [o, x] : first) if (side < 0 && friends(n, o)) for (auto [e, y] : first) if (y != x && enemies(n, e)) { side = x; break; }
+        if (!elsewhere && side >= 0) who.push_back({n, uint8_t(side)});
     }
     int64_t force[2] = {}, tons[kNations] = {};
     for (auto& q : sea.ships) if (!q.gone()) tons[q.nation] += q.tons;

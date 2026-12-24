@@ -379,7 +379,7 @@ bool Table::must(int p) const {
     if (const Party* q = party(p); q && q->with >= 0) return false;
     const Party* c = party(chair);
     int best = -1, size = -1;
-    for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !(away & bit(q.power))) if (const int s = q.fallen ? 0 : 1 + q.strength; s > size) size = s, best = q.power;
+    for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !(away & bit(q.power))) if (const int s = q.before; s > size) size = s, best = q.power;        // the greatest as the war began: his small friends do not hold him up
     return p == best;
 }
 

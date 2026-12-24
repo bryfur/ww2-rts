@@ -1,11 +1,7 @@
 // Reads data/nation/*.tsv: the only part of this library that touches files. Columns are described in docs/economy.md.
-#include "nation/nation.hpp"
-#include <algorithm>
+#include "nation/table.hpp"
 #include <array>
-#include <cmath>
-#include <cstdlib>
 #include <filesystem>
-#include <fstream>
 #include <functional>
 #include <map>
 #include <sstream>
@@ -13,55 +9,6 @@
 namespace nation {
 namespace {
 
-struct Table {
-    std::string file;
-    std::vector<std::string> columns;
-    std::vector<std::vector<std::string>> rows;
-    std::vector<int> line;
-    mutable std::string wrong;                                  // the first cell that is not what it should be
-    bool read(const std::string& path, std::string& error) {
-        std::ifstream in(path);
-        if (!in) { error = "cannot read " + path; return false; }
-        file = path;
-        std::string s;
-        for (int n = 1; std::getline(in, s); ++n) {
-            if (!s.empty() && s.back() == '\r') s.pop_back();
-            if (s.empty() || s[0] == '#') continue;
-            std::vector<std::string> cells;
-            for (size_t at = 0;;) { size_t e = s.find('\t', at); cells.push_back(s.substr(at, e - at)); if (e == std::string::npos) break; at = e + 1; }
-            if (columns.empty()) columns = cells; else cells.resize(columns.size()), rows.push_back(cells), line.push_back(n);
-        }
-        return true;
-    }
-    const std::string& at(size_t row, const char* column) const {
-        static const std::string none;
-        auto c = std::find(columns.begin(), columns.end(), column);
-        return c == columns.end() ? none : rows[row][size_t(c - columns.begin())];
-    }
-    double number(size_t row, const char* column) const {       // empty is 0; anything else must be a number to its end
-        const std::string& s = at(row, column);
-        char* end = nullptr;
-        const double v = std::strtod(s.c_str(), &end);
-        if ((*end != 0 || !std::isfinite(v)) && wrong.empty()) wrong = where(row) + ": '" + s + "' in " + column + " is not a number";
-        return v;
-    }
-    int64_t scaled(size_t row, const char* column = "value") const;
-    std::string where(size_t row) const { return file + ":" + std::to_string(line[row]); }
-};
-
-// Everything in the economy is kept in kilograms, heads, thousandths of a mark and so on; the files say what they mean.
-int64_t scaled(double v, const std::string& unit, bool& known) {
-    static const std::pair<const char*, double> units[] = {{"t", 1e3}, {"kt", 1e6}, {"Mt", 1e9}, {"thousand", 1e3}, {"million", 1e6}, {"MRM", 1e3}, {"kRM", 1}};
-    for (auto& u : units) if (unit == u.first) return int64_t(std::llround(v * u.second));
-    known = unit.empty();
-    return int64_t(std::llround(v));
-}
-int64_t Table::scaled(size_t row, const char* column) const {
-    bool known = true;
-    const int64_t v = nation::scaled(number(row, column), at(row, "unit"), known);
-    if (!known && wrong.empty()) wrong = where(row) + ": unknown unit '" + at(row, "unit") + "'";
-    return v;
-}
 template <size_t N> int pick(const char* const (&names)[N], const std::string& s) {
     for (size_t i = 0; i < N; ++i) if (s == names[i]) return int(i);
     return -1;
@@ -241,11 +188,14 @@ bool planned(const std::string& folder, const std::string& own, const std::strin
 }  // namespace
 
 int kindOf(std::string_view id) { return pick(kKindId, std::string(id)); }
-bool load(const std::string& folder, Files& f, std::string& error, const std::string& start) {
+// shelf: a book made by the rule (lands.cpp): all of its tables but those that every country has in common.
+bool load(const std::string& folder, Files& f, std::string& error, const std::string& start, const Shelf* shelf) {
     Data& d = *f.data;
+    auto there = [&](const std::string& name) { return shelf ? shelf->count(name) > 0 : std::filesystem::exists(folder + "/" + name); };
+    auto dated = [&](const std::string& name) { return !shelf && std::filesystem::exists(folder + "/" + start + "/" + name); };
     d.folder = folder;
     if (!readDate(start, d.begins)) { error = "no such start: " + start; return false; }
-    auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
+    auto at = [&](const std::string& name) { const std::string own = folder + "/" + start + "/" + name; return !shelf && !start.empty() && std::filesystem::exists(own) ? own : folder + "/" + name; };
     auto fail = [&](const Table& t, size_t row, const std::string& why) { error = t.where(row) + ": " + why; return false; };
     Table t;
     // Before the next file is read, the last one must have been sound.
@@ -254,6 +204,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (!t.wrong.empty()) { error = t.wrong; return false; }
         t = Table();
         std::string file = *name ? at(name) : "";
+        if (shelf && *name && there(name)) return t.read(file, error, shelf);
         if (*name && !std::filesystem::exists(file) && std::filesystem::exists(folder + "/../../../nation/" + name)) file = folder + "/../../../nation/" + name;
         return !*name || t.read(file, error);
     };
@@ -290,7 +241,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     for (int i = 0; i < kPlants; ++i) if (d.capacity[i] <= 0) { error = folder + "/start.tsv: capacity of " + kPlantId[i] + " must be more than nothing"; return false; }
     for (int i = 0; i < kPlants; ++i) if (!d.norm[i]) d.norm[i] = d.capacity[i];
 
-    if (std::filesystem::exists(folder + "/names.tsv")) {
+    if (there("names.tsv")) {
         if (!open("names.tsv")) return false;
         d.names = {}, d.names.german = false;
         for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -305,7 +256,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         Design g;
         int kind = pick(kKindId, t.at(i, "kind")), shop = pick(kShopId, t.at(i, "shop"));
         if (kind < 0 || shop < 0) return fail(t, i, "unknown kind or shop");
-        g.id = t.at(i, "id"), g.name = t.at(i, "name"), g.kind = Kind(kind), g.shop = Shop(shop);
+        g.id = t.at(i, "id"), g.name = t.at(i, "name"), g.kind = Kind(kind), g.shop = Shop(shop), g.abroad = t.number(i, "abroad") != 0;
         if (!readDate(t.at(i, "from"), g.from)) return fail(t, i, "bad date");
         g.price = int64_t(t.number(i, "price_rm")), g.steel = int64_t(t.number(i, "steel_kg")), g.aluminium = int64_t(t.number(i, "aluminium_kg")), g.rubber = int64_t(t.number(i, "rubber_kg"));
         g.build = int(t.number(i, "build_months")), g.learn = int(t.number(i, "learn")), g.stock = int64_t(t.number(i, "stock")), g.fielded = int64_t(t.number(i, "fielded"));
@@ -337,6 +288,8 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         if (r.design >= 0 && std::any_of(std::begin(r.month), std::end(r.month), [](int64_t n) { return n > 0; })) d.designs[size_t(r.design)].abroad = true;      // what goes out is made at home
         r.pay = int(t.number(i, "pay")), r.open = t.number(i, "open") != 0, r.price = int64_t(t.number(i, "price")), r.free = int(t.number(i, "free"));
         r.sea = t.at(i, "sea"), r.blockade = t.number(i, "blockade") != 0, r.dial = t.number(i, "dial") != 0, r.late = t.number(i, "dial") == 2;
+        if (std::istringstream who(t.at(i, "who")); true) for (std::string n; std::getline(who, n, ';');) if (!n.empty()) r.who.push_back(n);
+        r.ship = t.at(i, "by") == "ship";
         d.routes.push_back(r);
     }
 
@@ -378,9 +331,9 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         for (std::string w; in >> w;) if (const int k = d.type(w); k >= 0) d.types[i].turns.push_back(k); else return fail(t, i, "turns into an unknown type " + w);
     }
 
-    if (!patterns(folder, at("establishments.tsv"), d, t, error)) return false;
+    if (!shelf && !patterns(folder, at("establishments.tsv"), d, t, error)) return false;       // the rule has them out of the kinds of division on the chart
 
-    if (std::filesystem::exists(folder + "/" + start + "/steps.tsv") && !planned(folder, at("steps.tsv"), at("causes.tsv"), d, t, error)) return false;
+    if (dated("steps.tsv") && !planned(folder, at("steps.tsv"), at("causes.tsv"), d, t, error)) return false;
     if (!open("pipeline.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         int day, p = pick(kPlantId, t.at(i, "plant"));
@@ -409,7 +362,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
 
     // The record of the war, and for a start before it that of the years between.
     if (!open("")) return false;
-    for (const std::string& file : {start.empty() ? std::string() : folder + "/" + start + "/facts.tsv", folder + "/facts.tsv"}) if (!file.empty()) {
+    for (const std::string& file : {start.empty() ? std::string() : folder + "/" + start + "/facts.tsv", folder + "/facts.tsv"}) if (!file.empty() && !shelf) {
     if (!std::filesystem::exists(file) && file != folder + "/facts.tsv") continue;
     if (t = Table(); !t.read(file, error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -445,7 +398,8 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     }
 
     // Or they stand in a file of their own, for a country whose great war comes on a day that nobody knows: the first row's date is the day it begins.
-    if (const std::string own = at("choices_war.tsv"); std::filesystem::exists(own)) {
+    if (shelf) {}
+    else if (const std::string own = at("choices_war.tsv"); std::filesystem::exists(own)) {
         if (!open("choices_war.tsv")) return false;
         for (size_t i = 0; i < t.rows.size(); ++i) {
             Change c{0, t.at(i, "key"), t.scaled(i), t.at(i, "source"), ""};
@@ -475,7 +429,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         }
     }
 
-    if (std::filesystem::exists(folder + "/targets.tsv") || std::filesystem::exists(folder + "/" + start + "/targets.tsv")) {
+    if (there("targets.tsv") || dated("targets.tsv")) {
         if (!open("targets.tsv")) return false;
         for (size_t i = 0; i < t.rows.size(); ++i) d.targets.push_back({int(t.number(i, "year")), t.at(i, "series"), t.at(i, "words"), t.at(i, "unit"), t.at(i, "source"), t.number(i, "value"), t.number(i, "scale")});
     }
@@ -514,7 +468,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         auto war = std::make_shared<Data>(d);
         for (auto& x : war->tune) if (auto w = std::find_if(d.tune.begin(), d.tune.end(), [&](auto& y) { return y.first == "war." + x.first; }); w != d.tune.end()) x.second = w->second;
         // What the balance of payments was in peace it is not in a war: a country that goes on buying has the curves of its war.
-        if (d.buys && std::filesystem::exists(folder + "/" + start)) {
+        if (d.buys && !shelf && std::filesystem::exists(folder + "/" + start)) {
             if (t = Table(); !t.read(folder + "/curves.tsv", error)) return false;
             war->exports.at.clear(), war->invisibles.at.clear(), war->invisiblesFree.at.clear();
             for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -527,6 +481,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
     }
 
     // A dry month names every figure the rules ask for, so that a missing one is an error here and not a silent zero.
+    if (shelf && !std::getenv("WW2_CHECK")) return true;         // out/test_lands tries every one of them
     Economy e;
     e.policy = f.start, e.policy.comb = 1000;
     e.begin(f.data);

@@ -364,11 +364,13 @@ private:
     void stamp(Paint&, Rect, std::string_view word, uint32_t ink);       // the same on a slip: ink not quite opaque: it cannot be done yet
     void ticket(Paint&, Rect, const char* word, float s, std::function<void()> click, const std::string& name);
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
+    void chooseYear(int year);
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
     void overOwn(app::Game&) const, overFront(app::Game&, double x, double y, double dist) const;
     bool fronts() const { return !begun_ ? menu_ == Menu || menu_ == Starts : menu_ == Starts; }        // it lies there now
     int year_ = 1, who_ = 0;
+    bool wide_ = false;                                         // the list of all the other countries instead of the six
     double choseAt_ = -10, leftX_ = 0, leftY_ = 0, leftDist_ = 1e6;        // where one looked before beginning anew
     void tonightSheet(Paint&, app::Game&);                     // tonight.cpp: what could march, F8
     bool tonight_ = false;
@@ -564,6 +566,7 @@ private:
         std::string good, said;                                 // the line of Supply or Trade he looks at; why something could not be signed
         std::vector<Offer> offers;                              // of the good he looks at: trade.cpp
         int offersDay = -1, offersFor = -1, offersWar = -1;
+        int armsSort = -1;                                      // of weapons abroad: small arms, guns, against aircraft, tanks, aircraft, lorries; -1: what the troops lack most
         std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
         std::map<std::string, Trial> trials;                    // what would come of one thing more
         std::map<std::string, nation::Work> orders;             // on the table, not begun: with the number he has set
@@ -998,6 +1001,7 @@ private:
     Spot leadPlace(const app::Game&, int& company) const;
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
     int leadHour_ = 0, leadGap_ = 0, leadSeen_ = -1, leadWar_ = -1;
+    int leadTable_ = -1;                                        // the battle he has been taken for the leader of without a slip
     bool leadOn_ = true;                                        // he wants to be asked
     // fight.cpp: the strip at the foot of a battle
     struct Moment {                                             // something that happens, or is about to
@@ -1065,6 +1069,7 @@ private:
         std::vector<Errand> errands;                                // the last one behind
         std::map<std::pair<int, int>, Shots> aims;                // who fires at whom: companies; a target below 0 is a place
         std::map<int, int> were;                                // vehicles that ran when the fire on them began
+        int reserved = -10000;                                  // when a reserve was last sent on the staff's word
         int shotAt = -1, first = -1, errandsAt = -1;              // first: the company that has just met him, for N
         Advice advice;                                          // about the worst of the lines
         std::map<int, int> shot;                                // battalions, and when one of theirs last fired at somebody or was fired at
@@ -1074,6 +1079,7 @@ private:
     int helper(const app::Game&, int foe, const std::vector<int>& but, bool against) const;       // the nearest of ours that could go in beside them; against: that has something against him
     void strikeAt(app::Game&, std::vector<int> who, int foe, bool more = false), sendTo(app::Game&, Spot), errand(app::Game&, Errand), errands(app::Game&), stay();
     Advice remedy(const app::Game&, const Moment&) const;
+    bool helps(const app::Game&, int company, int foe) const, shelled(const app::Game&, int company) const;
     void follow(app::Game&, const Advice&), drawPointing(Paint&, app::Game&);
     bool smokeOn(app::Game&, int32_t x, int32_t y), diveOn(app::Game&, int32_t x, int32_t y);
     int allowed(const app::Game&, int32_t& x, int32_t& y) const;    // moves the place away from our own men, half a kilometre at most; how far, -1: there is none

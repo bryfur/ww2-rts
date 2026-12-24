@@ -1,0 +1,70 @@
+from	until	key	text
+# How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts. {n}: the number. Keys as in the other countries' words.tsv.
+# The days of the governments are history's: Składkowski's of 15 May 1936 (WP_SLAWOJ), the one in Paris of 30 September 1939 under Raczkiewicz and Sikorski (WP_EXILE_PL). An office goes abroad only if the country is lost (docs/questions.md, section 4).
+# Ministries and commands: from memory of the usual handbooks, and waiting for a second reader, as are the days of the heads of the staffs. No title of praise is used for anybody.
+1936-01-01		state	Poland
+1936-01-01		state.sentence	Poland
+1936-01-01		state.short	Poland
+1936-01-01		state.full	the Republic of Poland
+1936-01-01		capital	Warsaw
+1936-01-01		ours	Polish
+1936-01-01		people	the Poles
+1936-01-01		person	a Pole
+1936-01-01		persons	Poles
+1936-01-01		government	the Council of Ministers
+1936-01-01	1939-09-30	government.seat	the Presidium in Warsaw
+1939-09-30		government.seat	the government in exile
+1936-01-01		parliament	the Sejm and the Senate
+1936-01-01		foreign	the Palais Brühl
+1936-01-01		foreign.full	the Ministry of Foreign Affairs
+1936-01-01		treasury	the Treasury
+1936-01-01		warministry	the Ministry of Military Affairs
+1936-01-01		admiralty	the Navy Directorate
+1936-01-01		airministry	the Air Force Department
+1936-01-01		supply	the Ministry of Military Affairs
+1936-01-01		interior	the Ministry of the Interior
+1936-01-01	1939-08-31	highcommand	the General Inspectorate of the Armed Forces
+1939-09-01		highcommand	the Supreme Command
+1936-01-01		staff	the General Staff
+1936-01-01		airstaff	the Air Staff
+1936-01-01		navalstaff	the Naval Staff
+1936-01-01		army	army
+1936-01-01		armygroup	front
+1936-01-01		corps	operational group
+1936-01-01		division	division
+1936-01-01		airfleet	air force of an army
+1936-01-01		airgroup	dywizjon
+1936-01-01		airunit	escadrille
+1936-01-01		reservists	the reserve
+1936-01-01		army.name	the Polish Army
+1936-01-01		navy.name	the Polish Navy
+1936-01-01		airforce.name	the Polish Air Force
+1936-01-01		tank	tank
+1936-01-01		conscript	recruit
+1936-01-01		currency	zloty
+1936-01-01		currency.plural	zloty
+1936-01-01		currency.sign	zł
+1936-01-01		currency.sum	{n} zloty
+1936-01-01		currency.million	{n} million zloty
+1936-01-01		currency.milliard	{n} thousand million zloty
+1936-01-01		currency.foreign	gold
+1936-01-01		centralbank	the Bank Polski
+1936-01-01		head.state.title	the President of the Republic
+1936-01-01	1939-09-30	head.state	Ignacy Mościcki
+1939-09-30		head.state	Władysław Raczkiewicz
+1936-01-01		head.government.title	the Prime Minister
+1936-01-01	1936-05-15	head.government	Marian Zyndram-Kościałkowski
+1936-05-15	1939-09-30	head.government	Felicjan Sławoj Składkowski
+1939-09-30		head.government	Władysław Sikorski
+1936-01-01	1939-09-30	minister.foreign	Józef Beck
+1939-09-30	1941-08-22	minister.foreign	August Zaleski
+1936-01-01	1939-09-30	minister.war	Tadeusz Kasprzycki
+1939-09-30		minister.war	Władysław Sikorski
+1936-01-01	1939-09-30	minister.treasury	Eugeniusz Kwiatkowski
+1936-01-01	1936-11-10	chief.general	General Edward Rydz-Śmigły
+1936-11-10	1939-11-07	chief.general	Marshal Edward Śmigły-Rydz
+1939-11-07		chief.general	General Władysław Sikorski
+1936-01-01		chief.staff	General Wacław Stachiewicz
+1936-01-01		chief.navy	Rear Admiral Jerzy Świrski
+1936-01-01	1939-03-18	chief.air	General Ludomił Rayski
+1939-03-19		chief.air	General Józef Zając

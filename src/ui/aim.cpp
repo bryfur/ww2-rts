@@ -197,9 +197,10 @@ void Ui::errands(app::Game& g) {
             // The word wears off after ten minutes, the order does not; and whoever has reached his place while the enemy has moved goes after him.
             if (Battle* now = b.tick - d.called >= kWordLasts - 1 ? g.orders() : nullptr) { d.called = b.tick; for (int i : left) if (now->companies[size_t(i)].held) now->call(i, Word::FireAt, d.foe); }
         }
-        if (e.gone()) { end("destroyed", 1, "The " + him + " is no more: " + names(g, left)); continue; }
-        if (e.state == State::Routed) { end("he runs", 1, "The " + him + " breaks before " + names(g, left)); continue; }
-        if (e.state == State::Withdrawing) { end("he falls back", 1, "The " + him + " falls back before " + names(g, left)); continue; }
+        const std::string by = b.tick - d.since < 3 ? " before the order has reached them" : " before " + names(g, left);         // what happens in the same minute is not theirs
+        if (e.gone()) { end("destroyed", 1, "The " + him + " is no more" + (b.tick - d.since < 3 ? "" : ": " + names(g, left))); continue; }
+        if (e.state == State::Routed) { end("he runs", 1, "The " + him + " breaks" + by); continue; }
+        if (e.state == State::Withdrawing) { end("he falls back", 1, "The " + him + " falls back" + by); continue; }
         if (b.tick - std::max(d.since, d.lastSeen) > 8) { end("out of sight", 0, "Nobody sees the " + him + " any more"); continue; }
         const Effect f = effect(g, d.foe);
         const bool fires = std::any_of(left.begin(), left.end(), [&](int i) { return b.companies[size_t(i)].fired && b.companies[size_t(i)].target == d.foe; });

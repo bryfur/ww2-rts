@@ -1,0 +1,963 @@
+id	name	native	also	nation	rank_1937	rank_1939	rank_1941	rank_highest	born	died	posts_1937	posts_1939	posts_1941	war_crimes	note	wikidata	source	confidence
+# Who led the armies of Asia on 7 July 1937, 1 September 1939 and 7 December 1941: everybody whom units_1937-07-07.tsv, units_1939-09-01.tsv (its Asian part) and units_1941-12-07.tsv name. Columns and rules as in data/oob/commanders.tsv and tools/oob/wip/README.md; the game does not read this file.
+# war_crimes: only what a court or an official body decided: convicted, acquitted, charged (indicted, held or listed, never judged). No mark does not mean that nothing was done: see facts.tsv for what the armies did. A verdict of a man's own side (treason, desertion) is no mark.
+# rank_*: the rank of that day in the army's own words in Latin letters. Japan: Shosho, Chujo, Taisho, Gensui (major general, lieutenant general, general, marshal). China: Shangxiao, Shaojiang, Zhongjiang, Zhongjiang with the brevet of a Shangjiang, Erji, Yiji, Teji Shangjiang (colonel to generalissimo), the higher of rank and post. After generals.dk and, where that has no page, Japanese Wikipedia; empty: not found.
+# born, died: Wikidata (CC0) where the year agrees with generals.dk, else the year of generals.dk alone. native: the name as its bearer's countrymen write it, Chinese ones as generals.dk has them, most in today's short signs.
+cdr_chn_ai_ziqian	Ai Ziqian	艾子谦		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1902	1983		shn_b2			In prison from 1965 to 1975.		generalsdk	medium
+cdr_chn_an_chunshan	An Chunshan	安春山		China				Shaojiang	1907	1979			shn_dn31				generalsdk	medium
+cdr_chn_an_enpu	An Enpu	安恩溥		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894-05-14	1965-12-25	yun_d182	yun_c60	yun_c60			Q97162405	generalsdk; wikidata	high
+cdr_chn_bai_huizhang	Bai Huizhang	柏辉章		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1901	1952	chn_d102	chn_d102	chn_d102		Executed in 1952.	Q48929621	generalsdk; wikidata	high
+cdr_chn_bai_ruqing	Bai Ruqing	白濡青		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1895	1974		shn_cc1					generalsdk	medium
+cdr_chn_bo_yibo	Bo Yibo	薄一波		China					1908-02-17	2007-01-15		shn_ccv				Q553682	wikidata	medium
+cdr_chn_cai_hongfan	Cai Hongfan	蔡洪范		China				Shaojiang	1901	1951			chn_dp26		Executed in 1951.		generalsdk	medium
+cdr_chn_cai_shao	Cai Shao	蔡邵		China								chn_d94					generalsdk	medium
+cdr_chn_cao_fulin	Cao Fulin	曹福林		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1964	chn_d29	chn_c55	chn_c55				generalsdk	medium
+cdr_chn_cao_rihui	Cao Rihui	曹日晖		China		Shaojiang	Shaojiang	Zhongjiang	1904	1955		chn_d53					generalsdk	medium
+cdr_chn_cao_zhenduo	Cao Zhenduo	曹振铎		China					1907	1973			chn_d16			Q111700706	generalsdk; wikidata	high
+cdr_chn_chai_jichuan	Chai Jichuan	柴济川		China									chn_dp56				generalsdk	medium
+cdr_chn_chang_enduo	Chang Enduo	常恩多		China		Shaojiang	Shaojiang	Shaojiang	1895	1942	chn_d111	chn_d111	chn_d111			Q109176609	generalsdk; wikidata	high
+cdr_chn_chen_anbao	Chen Anbao	陈安宝		China					1891	1939	chn_d79				Fell in 1939.	Q10565344	generalsdk; wikidata	high
+cdr_chn_chen_changjie	Chen Changjie	陈长捷		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892-06-02	1968-04-07	shn_d72	shn_6g			In prison from 1949 to 1959.	Q5090706	generalsdk; wikidata	high
+cdr_chn_chen_cheng	Chen Cheng	陈诚		China	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	Erji Shangjiang	Yiji Shangjiang	1897-01-04	1965-03-05			chn_wa6		Chiang's most trusted general and head of a clique of his own round the 18th Corps. Held the gorges as chief of the 6th War Area. On Formosa he proclaimed martial law in 1949 and carried the land reform.	Q701313	generalsdk; wikidata; enwiki	medium
+cdr_chn_chen_daqing	Chen Daqing	陈大庆	Chen Ta-ching	China		Shaojiang	Shaojiang	Erji Shangjiang	1905	1973-08-22			chn_c29			Q13631984	generalsdk; wikidata	high
+cdr_chn_chen_defa	Chen Defa	陈德法		China		Shaojiang	Shaojiang	Shaojiang	1900	1975		chn_d194	chn_d194				generalsdk	medium
+cdr_chn_chen_dingxun	Chen Dingxun	陈鼎勋		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1973	chn_d125	chn_c45	chn_c45				generalsdk	medium
+cdr_chn_chen_gongxia	Chen Gongxia	陈公侠		China		Shaojiang	Zhongjiang	Zhongjiang	1896	1958			chn_c64				generalsdk	medium
+cdr_chn_chen_guangzao	Chen Guangzao	陈光藻		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1962	chn_d136		chn_d137				generalsdk	medium
+cdr_chn_chen_guangzhong	Chen Guangzhong	陈光中		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1949	chn_d63				Executed in 1949.		generalsdk	medium
+cdr_chn_chen_hongyuan	Chen Hongyuan	陈鸿远		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				chn_d85					generalsdk	medium
+cdr_chn_chen_jiantian	Chen Jiantian	陈见田		China				Shaojiang	1894	1948			chn_d152				generalsdk	medium
+cdr_chn_chen_jide	Chen Jide	陈济德		China				Shaojiang	1907			shn_cbn1	shn_cd4				generalsdk	medium
+cdr_chn_chen_jincheng	Chen Jincheng	陈金城		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1903	1983			chn_d109				generalsdk	medium
+cdr_chn_chen_juli	Chen Juli	陈鞠旅		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1904-04-03	1952-03-02			chn_dr3		Died in prison in 1952.	Q15907954	generalsdk; wikidata	high
+cdr_chn_chen_kan	Chen Kan	陈侃		China					1901	1949			chn_d90		Executed in 1949.		generalsdk	medium
+cdr_chn_chen_kongda	Chen Kongda	陈孔达		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1897	1990			chn_c70				generalsdk	medium
+cdr_chn_chen_lanting	Chen Lanting	陈兰亭		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1887	1961	chn_d163	chn_d163	chn_d163				generalsdk	medium
+cdr_chn_chen_li	Chen Li	陈离	Li Chen	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1977-05-03		chn_d127	chn_d127			Q18753750	generalsdk; wikidata	high
+cdr_chn_chen_liangji	Chen Liangji	陈良基		China		Shaojiang	Shaojiang	Shaojiang	1892	1952		chn_dn14	chn_dn14		Died in prison in 1952.		generalsdk	medium
+cdr_chn_chen_lie	Chen Lie	陈烈		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1904	1940		chn_c54					generalsdk	medium
+cdr_chn_chen_mianwu	Chen Mianwu	陈勉吾		China		Shaojiang	Shaojiang	Shaojiang			chn_b20		chn_dp55				generalsdk	medium
+cdr_chn_chen_mingren	Chen Mingren	陈明仁		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1903	1974		chn_dr2					generalsdk	medium
+cdr_chn_chen_munong	Chen Munong	陈牧农		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900	1944			chn_d10		Executed in 1944.		generalsdk	medium
+cdr_chn_chen_pei	Chen Pei	陈沛		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1897	1987	chn_d60	chn_c37	chn_c37				generalsdk	medium
+cdr_chn_chen_qi	Chen Qi	陈琪		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1971	chn_d80	chn_c100					generalsdk	medium
+cdr_chn_chen_quzhen	Chen Quzhen	陈渠珍	Quzhen Chen	China				Zhongjiang	1883-09	1952-02		chn_cn6				Q15938482	generalsdk; wikidata	high
+cdr_chn_chen_rongji	Chen Rongji	陈荣机		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1888	1948		chn_d90					generalsdk	medium
+cdr_chn_chen_ruihe	Chen Ruihe	陈瑞河		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1904	1962		chn_36	chn_c71				generalsdk	medium
+cdr_chn_chen_shizheng	Chen Shizheng	陈式正		China								chn_d58					generalsdk	medium
+cdr_chn_chen_shuoru	Chen Shuoru	陈硕儒		China		Shaojiang	Shaojiang	Shaojiang				chn_d177	chn_d177				generalsdk	medium
+cdr_chn_chen_sunong	Chen Sunong	陈素农		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900	1983-03		chn_dr8	chn_dr8			Q125474032	generalsdk; wikidata	high
+cdr_chn_chen_tie	Chen Tie	陈铁		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898-12	1982-02-19	chn_d85	chn_c14	chn_c14			Q15944632	generalsdk; wikidata	high
+cdr_chn_chen_wanren	Chen Wanren	陈万仞		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885	1962	chn_d148	chn_c21	chn_c21			Q60991898	generalsdk; wikidata	high
+cdr_chn_chen_weihan	Chen Weihan	陈为韩		China		Shaojiang	Shaojiang	Shaojiang					chn_d15				generalsdk	medium
+cdr_chn_chen_wu	Chen Wu	陈武		China		Shaojiang	Shaojiang	Zhongjiang	1906	1983		chn_d83	chn_d83				generalsdk	medium
+cdr_chn_chen_xinqi	Chen Xinqi	陈新起		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang					chn_d119				generalsdk	medium
+cdr_chn_chen_yi	Chen Yi	陳儀		China		Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1883-05-03	1950-06-18	chn_fuk	chn_ag25			Governor of Fukien and, from 1945, of Formosa, where 18,000 to 28,000 people died after the rising of 28 February 1947 against his rule. Shot at Taipei in June 1950 because he had wanted to go over to the Communists.	Q709887	generalsdk; wikidata; enwiki	high
+cdr_chn_chen_yi_red	Chen Yi	陈毅		China								ccp_n4s	ccp_n4				enwiki,memory; zhwiki	low
+cdr_chn_chen_yiding	Chen Yiding	陈颐鼎		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1907	1995			chn_d67				generalsdk	medium
+cdr_chn_chen_yong	Chen Yong	陈永		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1959	chn_d44	chn_d44	chn_d44				generalsdk	medium
+cdr_chn_chen_zhang	Chen Zhang	陈章		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1948	chn_d152	chn_d152			Took his own life in 1948.		generalsdk	medium
+cdr_chn_chen_zhendong	Chen Zhendong	陳震東		China				Shaojiang	1902	1974			shn_dp41		In prison from 1949 to 1961.		generalsdk	medium
+cdr_chn_chen_zongjin	Chen Zongjin	陈宗进		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894	1951			chn_d123				generalsdk	medium
+cdr_chn_cheng_guangyao	Cheng Guangyao	成光耀		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1888	1949	chn_d50						generalsdk	medium
+cdr_chn_cheng_shufen	Cheng Shufen	程树芬		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1947	kws_d172	kws_d172					generalsdk	medium
+cdr_chn_chi_fengcheng	Chi Fengcheng	池峰城		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1903-12-08	1955-03-16	chn_d31	chn_c30	chn_c30		In prison from 1949 to 1955. Died in prison in 1955.	Q15914242	generalsdk; wikidata	high
+cdr_chn_chiang_kai_shek	Chiang Kai-shek	蔣中正		China					1887-10-31	1975-04-05	chn_hq	chn_hq	chn_hq		Head of the government at Nanking and Chungking and commander in chief. Had Communists and unionists killed by the thousand from April 1927 on. The dykes of the Yellow River were cut with his consent in June 1938, by which hundreds of thousands died. Tied good divisions to the watch on the Communists. Lost the mainland in 1949; on Formosa he ruled by martial law and terror.	Q16574	wikidata; enwiki; facts.tsv	medium
+cdr_chn_cun_xingqi	Cun Xingqi	寸性奇		China					1895	1941-05-13		chn_d12			Took his own life in 1941.	Q10956475	generalsdk; wikidata	high
+cdr_chn_dai_anlan	Dai Anlan	戴安澜		China		Shaojiang	Shaojiang	Shaojiang	1904-11-25	1942-05-26		chn_d200	chn_d200		Led the 200th Division, the only one with motors, at the Kunlun Pass and at Toungoo, which it held for twelve days in March 1942. Died of his wounds on the march home on 26 May 1942.	Q11075273	generalsdk; wikidata; enwiki	high
+cdr_chn_dai_jitao	Dai Jitao	戴季韬		China		Shaojiang	Shaojiang	Shaojiang	1891	1976		chn_dp5					generalsdk	medium
+cdr_chn_dai_li	Dai Li	戴笠		China				Shaojiang	1897-05-28	1946-03-17		chn_g2				Q702416	generalsdk; wikidata	high
+cdr_chn_dai_minquan	Dai Minquan	戴民权		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1940	chn_d45				Fell in 1940.	Q11075336	generalsdk; wikidata	high
+cdr_chn_demchugdongrub	Demchugdongrub	德穆楚克棟魯普		China					1902-02-08	1966-05-23	mgk_army mgk_2a				Prince of the Sunid, who wanted a Mongolia of the Mongols and took it from Japan's hand. After 1949 he was handed over by Mongolia and sat in a Chinese prison until 1963.	Q715770	wikidata; enwiki	medium
+cdr_chn_deng_baoshan	Deng Baoshan	邓宝珊		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1968	chn_cn1	chn_cn1				Q15928918	generalsdk; wikidata	high
+cdr_chn_deng_e	Deng E	邓鄂		China					1898	1974			chn_d155				generalsdk	medium
+cdr_chn_deng_longguang	Deng Longguang	邓龙光		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896-10-18	1979-02-03	chn_d156	chn_c64	chn_ag35			Q5256921	generalsdk; wikidata	high
+cdr_chn_deng_xihou	Deng Xihou	邓锡侯		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1889	1964-03-30	chn_c45	chn_sz	chn_sz			Q700241	generalsdk; wikidata	high
+cdr_chn_ding_bingquan	Ding Bingquan	丁炳权		China		Shaojiang	Shaojiang	Shaojiang	1899	1940		chn_d197				Q9377774	generalsdk; wikidata	high
+cdr_chn_ding_delong	Ding Delong	丁德隆		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1904	1996			chn_c57			Q5278118	generalsdk; wikidata	high
+cdr_chn_ding_zhipan	Ding Zhipan	丁治磐	Ting Chin-Pan	China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1894	1988-03-08		chn_d41	chn_d41			Q10864341	generalsdk; wikidata	high
+cdr_chn_dong_qiwu	Dong Qiwu	董其武		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1899-11-27	1989-03-03	shn_b218	shn_d101	shn_cp4			Q701146	generalsdk; wikidata	high
+cdr_chn_dong_yu	Dong Yu	董煜		China		Shaojiang	Shaojiang	Shaojiang	1900	1976			chn_d60			Q16906845	generalsdk; wikidata	high
+cdr_chn_dong_zhao	Dong Zhao	董钊		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1902-07-04	1977	chn_d28	chn_c16	chn_c16			Q5295794	generalsdk; wikidata	high
+cdr_chn_du_chunxin	Du Chunxin	杜春沂		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1888			shn_c83					generalsdk	medium
+cdr_chn_du_chunyi	Du Chunyi	杜春沂		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1888		shn_d66	shn_d66					generalsdk	medium
+cdr_chn_du_daozhou	Du Daozhou	杜道周		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1969		chn_d16					generalsdk	medium
+cdr_chn_du_kun	Du Kun	杜堃		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1891	1960	shn_d70						generalsdk	medium
+cdr_chn_du_yuming	Du Yuming	杜聿明		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1904-11-28	1981-05-07	chn_rtk	chn_c5	chn_c5		China's first general of armour: took the Kunlun Pass with the 5th Corps in December 1939. Led it into Burma in 1942 and lost half of it on the way back through the mountains. A prisoner from January 1949 to December 1959.	Q5310099	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第五軍	high
+cdr_chn_duan_heng	Duan Heng	段珩		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892			chn_d107					generalsdk	medium
+cdr_chn_duan_linmao	Duan Linmao	段霖茂		China									chn_d79				generalsdk	medium
+cdr_chn_duan_shuhua	Duan Shuhua	段树华		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1888	1953		shn_d72			Executed in 1953.		generalsdk	medium
+cdr_chn_fan_hanjie	Fan Hanjie	范汉杰		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896-10	1976		chn_c27	chn_c27		In prison from 1948 to 1960.	Q702773	generalsdk; wikidata	high
+cdr_chn_fan_shaozeng	Fan Shaozeng	范绍增		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1978	chn_d146	chn_c88	chn_c88				generalsdk	medium
+cdr_chn_fan_songfu	Fan Songfu	樊嵩甫		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1979	chn_c46						generalsdk	medium
+cdr_chn_fan_ziying	Fan Ziying	范子英		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885	1953		chn_d144	chn_c50				generalsdk	medium
+cdr_chn_fang_jing	Fang Jing	方靖		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900	1990		chn_d13	chn_d11		In prison from 1949 to 1966.		generalsdk	medium
+cdr_chn_fang_keyou	Fang Keyou	方克猷		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1890		shn_b2						generalsdk	medium
+cdr_chn_fang_riying	Fang Riying	方日英		China		Shaojiang	Shaojiang	Shaojiang	1901	1959		chn_d40					generalsdk	medium
+cdr_chn_fang_tian	Fang Tian	方天		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1902	1991		chn_d185	chn_c11				generalsdk	medium
+cdr_chn_fang_xianjue	Fang Xianjue	方先觉		China				Shaojiang	1903	1983			chn_dr10			Q5433805	generalsdk; wikidata	high
+cdr_chn_feng_anbang	Feng Anbang	冯安邦		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1938	chn_d27				Fell in 1938.		generalsdk	medium
+cdr_chn_feng_huang	Feng Huang	冯璜		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1994		kws_d175	kws_d175				generalsdk	medium
+cdr_chn_feng_qinzai	Feng Qinzai	冯钦哉		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890-04-11	1963-01-22	chn_c98	chn_c98			In prison from 1959 to 1961.	Q5443397	generalsdk; wikidata	high
+cdr_chn_feng_shengfa	Feng Shengfa	冯圣法		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1903	1957			chn_cp9			Q24834571	generalsdk; wikidata	high
+cdr_chn_feng_zhanhai	Feng Zhanhai	冯占海		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1899-11-06	1963-09-14	chn_d91					Q5443413	generalsdk; wikidata	high
+cdr_chn_feng_zhian	Feng Zhian	冯治安	Feng Zhi'an	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1954	hoc_37	chn_c77	chn_ag33 chn_c77			Q5443370	generalsdk; wikidata	high
+cdr_chn_fu_cunhuai	Fu Cunhuai	傅存怀		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1888	1949		shn_cp1					generalsdk	medium
+cdr_chn_fu_liping	Fu Liping	傅立平		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				chn_d142					generalsdk	medium
+cdr_chn_fu_yi	Fu Yi	傅翼		China			Shaojiang	Shaojiang	1888	1952		chn_dn15	chn_dn15		Died in prison in 1952.		generalsdk	medium
+cdr_chn_fu_zhengmo	Fu Zhengmo	傅正模		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1968		chn_dr4	chn_dr4				generalsdk	medium
+cdr_chn_fu_zhongfang	Fu Zhongfang	傅仲芳		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1963	chn_d99	chn_c99 chn_d99	chn_c99				generalsdk	medium
+cdr_chn_fu_zuoyi	Fu Zuoyi	傅作义		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1895-06-02	1974-04-19	shn_sy	shn_fu	shn_fu		Beat the Mongol prince De's troops at Pailingmiao in 1936, held western Suiyuan with little help and took Wuyuan back in March 1940. Gave Peiping over to the Communists without a fight in January 1949.	Q717501	generalsdk; wikidata; enwiki; zhwiki: 五原战役; memory	medium
+cdr_chn_gan_lichu	Gan Lichu	甘丽初		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1950	chn_d93	chn_c6	chn_c6		Fell in 1950.		generalsdk	medium
+cdr_chn_ganjuurjab	Ganjuurjab	甘珠爾扎布		China									mck_hsi				zhwiki	low
+cdr_chn_gao_guizi	Gao Guizi	高桂滋		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1959-01-09	chn_c17 chn_d84	chn_c17	chn_c17			Q15912475	generalsdk; wikidata	high
+cdr_chn_gao_jianbai	Gao Jianbai	高建白		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1895	1977		chn_d84	chn_d84				generalsdk	medium
+cdr_chn_gao_kuiyuan	Gao Kuiyuan	高魁元	Kao Kuei-yuan	China				Yiji Shangjiang	1907-03-26	2012-05-07			chn_d99			Q8273354	generalsdk; wikidata	high
+cdr_chn_gao_pengyun	Gao Pengyun	高鹏云		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1977	chn_d105						generalsdk	medium
+cdr_chn_gao_shuangcheng	Gao Shuangcheng	高双成		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1882	1945-01	chn_d86	chn_c22 chn_d86	chn_c22			Q109174847	generalsdk; wikidata	high
+cdr_chn_gao_shuxun	Gao Shuxun	高树勋		China				Zhongjiang	1897	1972		chn_dn6	chn_cn8				generalsdk	medium
+cdr_chn_gao_xibo	Gao Xibo	高玺波		China									shn_d69				generalsdk	medium
+cdr_chn_gao_yinhuai	Gao Yinhuai	高荫槐		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1889	1976		yun_cn3					generalsdk	medium
+cdr_chn_gao_zengji	Gao Zengji	高增级		China				Shaojiang	1902	1952			chn_dn2		Died in prison in 1952.		generalsdk	medium
+cdr_chn_gao_zhuodong	Gao Zhuodong	高卓东		China		Shaojiang	Shaojiang	Shaojiang	1896	1972			chn_c87				generalsdk	medium
+cdr_chn_gao_zhuozhi	Gao Zhuozhi	高倬之		China				Shaojiang	1903	1952			shn_d73		Executed in 1952.		generalsdk	medium
+cdr_chn_geng_zhijie	Geng Zhijie	耿志介		China		Shaojiang	Shaojiang	Shaojiang	1891			chn_d17	chn_d17				generalsdk	medium
+cdr_chn_gong_bingfan	Gong Bingfan	公秉藩		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1982		chn_d34			In prison from 1951 to 1961.		generalsdk	medium
+cdr_chn_gong_shunbi	Gong Shunbi	龚顺璧		China								yun_dn12					generalsdk	medium
+cdr_chn_gu_jiaqi	Gu Jiaqi	顾家齐		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1949	chn_d128						generalsdk	medium
+cdr_chn_gu_liangmin	Gu Liangmin	谷良民		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1975	chn_d22						generalsdk	medium
+cdr_chn_gu_xijiu	Gu Xijiu	顾锡九		China					1901	1989			chn_c89				generalsdk	medium
+cdr_chn_gu_zhutong	Gu Zhutong	顾祝同		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Yiji Shangjiang	1893-01-09	1987-01-17	chn_sian	chn_wa3	chn_wa3		Led the defence south of Shanghai and the 3rd War Area to the end of the war. In January 1941 his troops surrounded and destroyed the headquarters of the New Fourth Army at Maolin on Chungking's order.	Q698079	generalsdk; wikidata; enwiki: New Fourth Army; zhwiki: 新四军	high
+cdr_chn_guan_linzheng	Guan Linzheng	关麟征		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1905-03-19	1980-08-01	chn_c52	chn_ag15	chn_ag9			Q5613513	generalsdk; wikidata	high
+cdr_chn_guan_wei	Guan Wei	官褘		China									chn_d159				generalsdk	medium
+cdr_chn_guan_yansen	Guan Yansen	官焱森		China					1892	1951		chn_d161					generalsdk	medium
+cdr_chn_guan_yi	Guan Yi	官祎		China								chn_d159					zhwiki	low
+cdr_chn_gui_yongqing	Gui Yongqing	桂永清	Kwei Yung-ching	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1901-03-07	1954-08-12	chn_tr					Q8273375	generalsdk; wikidata	high
+cdr_chn_guo_chan	Guo Chan	郭忏		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894-04-18	1950-07-31		chn_rd chn_c94				Q15936205	generalsdk; wikidata	high
+cdr_chn_guo_changming	Guo Changming	郭昌明		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1878	1957	chn_d149						generalsdk	medium
+cdr_chn_guo_jianchen	Guo Jianchen	郭建臣		China				Shaojiang	1883	1952			yun_d182				generalsdk	medium
+cdr_chn_guo_jingtang	Guo Jingtang	郭景唐		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1902	1959			chn_d169		In prison from 1950 to 1959. Died in prison in 1959.		generalsdk	medium
+cdr_chn_guo_jingyun	Guo Jingyun	郭景云		China	Shangxiao	Shangxiao	Shaojiang	Zhongjiang	1898-07-20	1948-12-22			shn_d101		Took his own life in 1948.	Q15927850	generalsdk; wikidata	high
+cdr_chn_guo_jiqiao	Guo Jiqiao	郭寄峤	Kuo Chi-chiao	China	Zhongjiang	Zhongjiang	Zhongjiang	Erji Shangjiang	1902-11-14	1998-07-26		chn_c9				Q11643293	generalsdk; wikidata	high
+cdr_chn_guo_rugui	Guo Rugui	郭汝瑰		China				Shaojiang	1907-09-15	1997-10-23			chn_dp5			Q8272393	generalsdk; wikidata	high
+cdr_chn_guo_weixin	Guo Weixin	郭维新		China									shn_dp50				zhwiki	low
+cdr_chn_guo_xichun	Guo Xichun	郭熙春		China									shn_dp40				generalsdk	medium
+cdr_chn_guo_xipeng	Guo Xipeng	郭希鹏		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1969			chn_cc3			Q15939275	generalsdk; wikidata	high
+cdr_chn_guo_xunqi	Guo Xunqi	郭勋祺		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1959-12-28	chn_d144	chn_c50				Q48896512	generalsdk; wikidata	high
+cdr_chn_guo_yiheng	Guo Yiheng	郭贻珩		China					1898	1943			chn_d47				generalsdk	medium
+cdr_chn_guo_zongfen	Guo Zongfen	郭宗汾		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1969-09-18	shn_d71	shn_c33				Q110407661	generalsdk; wikidata	high
+cdr_chn_hai_jingqiang	Hai Jingqiang	海竞强		China					1906	1985			kws_d188				generalsdk	medium
+cdr_chn_han_chunsheng	Han Chunsheng	韩春生		China									shn_cd1				generalsdk	medium
+cdr_chn_han_fuju	Han Fuju	韩复榘		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1890	1938-01-24	sht_3				Ruled Shantung for seven years. Gave up the Yellow River and Tsinan in December 1937 without a fight; Chiang had him arrested at Kaifeng and shot at Hankow on 24 January 1938.	Q697331	generalsdk; wikidata; enwiki	high
+cdr_chn_han_hanying	Han Hanying	韩汉英		China				Zhongjiang	1896	1966	chn_d59						generalsdk	medium
+cdr_chn_han_jun	Han Jun	韩浚		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1893	1989			chn_d77				generalsdk	medium
+cdr_chn_han_jun_red	Han Jun	韩钧		China								shn_cc2					zhwiki	low
+cdr_chn_han_qigong	Han Qigong	韩起功		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1901	1951		mts_100	mts_100		Executed in 1951.		generalsdk	medium
+cdr_chn_han_qilu	Han Qilu	韩起祿		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1951			mts_cdp1		Executed in 1951.		generalsdk	medium
+cdr_chn_han_quanpu	Han Quanpu	韩全朴		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1891	1971		chn_c72	chn_c72				generalsdk	medium
+cdr_chn_han_wenying	Han Wenying	韩文英		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1893	1944		chn_d75	chn_d75				generalsdk	medium
+cdr_chn_han_xihou	Han Xihou	韩锡侯		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1902			chn_d97	chn_c1				generalsdk	medium
+cdr_chn_hao_mengling	Hao Mengling	郝梦龄		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892-02-18	1937-10-15	chn_c9				Fell in 1937.	Q5651489	generalsdk; wikidata	high
+cdr_chn_he_baoheng	He Baoheng	何葆恒		China				Shaojiang	1896				chn_d161				generalsdk	medium
+cdr_chn_he_chengjun	He Chengjun	何成浚		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1882-06-20	1961-05-07	chn_wh					Q8273490	generalsdk; wikidata	high
+cdr_chn_he_cuizhi	He Cuizhi	贺粹之		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1898	1985		chn_d81	chn_d81				generalsdk	medium
+cdr_chn_he_guangqian	He Guangqian	贺光谦		China					1900	1958			chn_dp51				generalsdk	medium
+cdr_chn_he_guoguang	He Guoguang	贺国光		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885-11-30	1969-04-21	chn_ck					Q11634884	generalsdk; wikidata	high
+cdr_chn_he_jian	He Jian	何键		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1887-04-10	1956-04-25	chn_hun					Q10886434	generalsdk; wikidata	high
+cdr_chn_he_jifeng	He Jifeng	何基沣		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1898	1980-01-20		chn_d179	chn_d179			Q1800269	generalsdk; wikidata	high
+cdr_chn_he_long	He Long	贺龙		China					1896-03-22	1969-06-08	ccp_2	ccp_120	ccp_120		A bandit's son who became a general and then a Communist; led the 120th Division. Died in 1969 as a prisoner of the Cultural Revolution.	Q700713	generalsdk; wikidata; enwiki	high
+cdr_chn_he_shaozhou	He Shaozhou	何绍周		China		Shaojiang	Shaojiang	Zhongjiang	1903	1980		chn_d103	chn_d103			Q10886373	generalsdk; wikidata	high
+cdr_chn_he_weizhen	He Weizhen	贺维珍		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1888	1976	kws_d173	kws_d131	kws_c31			Q15936230	generalsdk; wikidata	high
+cdr_chn_he_wending	He Wending	何文鼎		China		Shaojiang	Shaojiang	Zhongjiang	1903	1968		chn_dn26	chn_dn26		In prison from 1950 to 1961.		generalsdk	medium
+cdr_chn_he_xuan	He Xuan	何宣		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1945		kws_c46					generalsdk	medium
+cdr_chn_he_zhizhong	He Zhizhong	何知重		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1893	1976-10-04	chn_d103					Q48929622	generalsdk; wikidata	high
+cdr_chn_he_zhuguo	He Zhuguo	何柱国		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1985	nea_cav	chn_cc2	chn_ag15				generalsdk	medium
+cdr_chn_hou_jingru	Hou Jingru	侯镜如		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1902-10-17	1994-10-25		chn_d21	chn_d21			Q8296633	generalsdk; wikidata	high
+cdr_chn_hu_daxian	Hu Daxian	胡达贤		China								chn_d192					zhwiki	low
+cdr_chn_hu_jiaji	Hu Jiaji	胡家骥		China				Shaojiang	1906	1996			chn_88				generalsdk	medium
+cdr_chn_hu_xianqun	Hu Xianqun	胡献群		China					1906	1966		chn_rtk5	chn_rtk5				generalsdk	medium
+cdr_chn_hu_zongnan	Hu Zongnan	胡宗南		China	Zhongjiang	Zhongjiang	Zhongjiang	Erji Shangjiang	1896-05-16	1962-02-14	chn_c1	chn_ag34	chn_ag34		The first of the Whampoa cadets to command an army, with the best armed troops of the north-west, which watched Yenan more than the Japanese. Took the empty town in March 1947 and lost all else.	Q708903	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第一軍	medium
+cdr_chn_hua_zhenzhong	Hua Zhenzhong	华振中		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1979		chn_b9					generalsdk	medium
+cdr_chn_huang_baitao	Huang Baitao	黄百韬		China				Zhongjiang	1900	1948-11-22	chn_d41				Took his own life in 1948.	Q5925455	generalsdk; wikidata	high
+cdr_chn_huang_gu	Huang Gu	黄固		China			Shaojiang	Shaojiang	1893	1944		kws_dn19					generalsdk	medium
+cdr_chn_huang_guanghua	Huang Guanghua	黄光华		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1972	chn_d139						generalsdk	medium
+cdr_chn_huang_guoliang	Huang Guoliang	黄国梁		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1978			chn_c65				generalsdk	medium
+cdr_chn_huang_heling	Huang Heling	黄鹤龄		China					1887	1972			kws_dn19				generalsdk	medium
+cdr_chn_huang_jie	Huang Jie	黄杰		China	Zhongjiang	Zhongjiang	Zhongjiang	Yiji Shangjiang	1902	1995	chn_txp						generalsdk	medium
+cdr_chn_huang_kecheng	Huang Kecheng	黄克诚		China					1902-10-01	1986-12-28			ccp_n4d3			Q717035	generalsdk; wikidata	high
+cdr_chn_huang_qiaosong	Huang Qiaosong	黄樵松		China		Shaojiang	Shaojiang	Shaojiang	1901	1948-11-27		chn_d27	hoc_143		Executed in 1948.	Q11177726	generalsdk; wikidata	high
+cdr_chn_huang_quan	Huang Quan	黄权		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1972			chn_dp32				generalsdk	medium
+cdr_chn_huang_tao	Huang Tao	黄涛		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1900	1973	chn_d157	chn_c62	chn_c62				generalsdk	medium
+cdr_chn_huang_wei	Huang Wei	黄维		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904-02-28	1989			chn_c54			Q8007840	generalsdk; wikidata	high
+cdr_chn_huang_weigang	Huang Weigang	黄维纲		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1943		hoc_38	chn_c59				generalsdk	medium
+cdr_chn_huang_yin	Huang Yin	黄隐		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1968	chn_d126	chn_c95	chn_c95				generalsdk	medium
+cdr_chn_huang_zuxun	Huang Zuxun	黄祖埙		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1951		chn_d46	chn_d46		Executed in 1951.		generalsdk	medium
+cdr_chn_huo_kuizhang	Huo Kuizhang	霍揆彰		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1953-03-09	chn_d14		chn_ag20			Q5946016	generalsdk; wikidata	high
+cdr_chn_huo_shouyi	Huo Shouyi	霍守义		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1898	1967	chn_d112	chn_d112	chn_d112				generalsdk	medium
+cdr_chn_ji_xing	Ji Xing	吉兴		China					1879	1954	mck_kir				In prison from 1950 to 1964.	Q10917364	generalsdk; wikidata	high
+cdr_chn_ji_xingwen	Ji Xingwen	吉星文		China				Shaojiang	1908-05-13	1958-08-23		hoc_37	hoc_37		Fell in 1958.	Q10917185	generalsdk; wikidata	high
+cdr_chn_jiang_chaoxiong	Jiang Chaoxiong	蒋超雄		China					1905	1991		chn_dr10			In prison from 1950 to 1979.		generalsdk	medium
+cdr_chn_jiang_dangyi	Jiang Dangyi	蒋当翊		China				Shaojiang	1908	1990			chn_dr11				generalsdk	medium
+cdr_chn_jiang_dingwen	Jiang Dingwen	蒋鼎文		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1895	1974-01-02		chn_wa10				Q5946345	generalsdk; wikidata	high
+cdr_chn_jiang_zaizhen	Jiang Zaizhen	蒋在珍		China				Zhongjiang	1896	1952	chn_dn8	chn_dn8			His New 8th Division cut the dyke of the Yellow River at Huayuankou in June 1938 on Chiang's order. Executed in 1952.		generalsdk; zhwiki: 國民革命軍第九十三軍; facts.tsv	high
+cdr_chn_jin_deyang	Jin Deyang	金德洋		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1979		chn_d43					generalsdk	medium
+cdr_chn_jin_kuibi	Jin Kuibi	金奎璧		China		Shaojiang	Shaojiang	Shaojiang	1901		chn_d107						generalsdk	medium
+cdr_chn_jin_xianzhang	Jin Xianzhang	金宪章		China					1885	1949	shn_dn2	chn_dn2					generalsdk	medium
+cdr_chn_kang_qiang	Kang Qiang	康强		China								chn_dp4					zhwiki	low
+cdr_chn_kong_congzhou	Kong Congzhou	孔从周	Kong Congzhong	China				Zhongjiang	1906-10-02	1991-06-07		chn_b46	chn_dn35			Q8318331	generalsdk; wikidata	high
+cdr_chn_kong_fanying	Kong Fanying	孔繁瀛		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1895	1993		chn_d54					generalsdk	medium
+cdr_chn_kong_haikun	Kong Haikun	孔海鲲		China			Shaojiang	Shaojiang				chn_d56					generalsdk	medium
+cdr_chn_kong_hechong	Kong Hechong	孔荷宠		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1896	1956-08			chn_dp54		In prison from 1943 to 1945. Died in prison in 1956.	Q8335319	generalsdk; wikidata	high
+cdr_chn_kong_kequan	Kong Kequan	孔可权		China		Shaojiang	Shaojiang	Zhongjiang	1891	1950		chn_d187					generalsdk	medium
+cdr_chn_kong_lingxun	Kong Lingxun	孔令恂		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1955	chn_d97	chn_c80	chn_c80				generalsdk	medium
+cdr_chn_lai_ruxiong	Lai Ruxiong	赖汝雄		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1996		chn_d193	chn_d193			Q104783238	generalsdk; wikidata	high
+cdr_chn_lei_renmin	Lei Renmin	雷任民		China								shn_cc4					zhwiki	low
+cdr_chn_li_bifan	Li Bifan	李必蕃		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1938	chn_d23				Took his own life in 1938.	Q21449424	generalsdk; wikidata	high
+cdr_chn_li_changjiang	Li Changjiang	李长江		China									rgc_li				zhwiki	low
+cdr_chn_li_chuying	Li Chuying	李楚瀛		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1906	1950		chn_d23	chn_c85		Executed in 1950.		generalsdk	medium
+cdr_chn_li_danzhi	Li Danzhi	李禅之		China									chn_d186				zhwiki	low
+cdr_chn_li_dingzhang	Li Dingzhang	历鼎章		China			Shaojiang	Zhongjiang	1889	1972			chn_d56				generalsdk	medium
+cdr_chn_li_fuying	Li Fuying	李服膺		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1937	shn_c61 shn_d68				Executed in 1937.		generalsdk	medium
+cdr_chn_li_guiqing	Li Guiqing	李贵清		China				Shaojiang	1904		chn_bn10						generalsdk	medium
+cdr_chn_li_hanhun	Li Hanhun	李汉魂		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1895-11-23	1987-06-30	chn_d155					Q5957801	generalsdk; wikidata	high
+cdr_chn_li_hanzhang	Li Hanzhang	李汉章		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896		chn_d74	chn_d74			In prison from 1949 to 1961.		generalsdk	medium
+cdr_chn_li_jiayu	Li Jiayu	李家钰		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892-04-25	1944-05-21	chn_c47 chn_d104	chn_c47	chn_ag36 chn_c47		Fell in 1944.	Q6538869	generalsdk; wikidata	high
+cdr_chn_li_jie	Li Jie	李洁		China				Shaojiang	1902				chn_dp59				generalsdk	medium
+cdr_chn_li_jilan	Li Jilan	李及兰alias=LiChi-lan		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1904	1957		chn_d55	chn_c94				generalsdk	medium
+cdr_chn_li_jiusi	Li Jiusi	李九思		China				Shaojiang	1900	1984			hoc_38		In prison from 1949 to 1975.		generalsdk	medium
+cdr_chn_li_jiyun	Li Jiyun	李纪云		China									chn_d65				generalsdk	medium
+cdr_chn_li_jue	Li Jue	李觉		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1987	chn_d19	chn_c70					generalsdk	medium
+cdr_chn_li_jungong	Li Jungong	李俊功		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1893		shn_d101						generalsdk	medium
+cdr_chn_li_liangrong	Li Liangrong	李良荣		China				Zhongjiang	1909-01-06	1967-06-02			chn_d80			Q11522542	generalsdk; wikidata	high
+cdr_chn_li_mengbi	Li Mengbi	李梦笔		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	1950		chn_d28	chn_d28		Executed in 1950.		generalsdk	medium
+cdr_chn_li_moan	Li Moan	李默庵	Li Mo'an	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	2001	chn_d10					Q6538985	generalsdk; wikidata	high
+cdr_chn_li_pinxian	Li Pinxian	李品仙		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1890-04-22	1987-03-23		kws_ag11	kws_ag21			Q5943483	generalsdk; wikidata	high
+cdr_chn_li_qiang	Li Qiang	李强		China				Zhongjiang	1906	1952			chn_dp16		Executed in 1952.		generalsdk	medium
+cdr_chn_li_qingting	Li Qingting	李青廷		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1890				chn_d104				generalsdk	medium
+cdr_chn_li_shilong	Li Shilong	李世龙		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1881	1953		chn_d7	chn_d7				generalsdk	medium
+cdr_chn_li_shouwei	Li Shouwei	李守维		China		Shaojiang	Shaojiang	Shaojiang	1901	1940		chn_c89					generalsdk	medium
+cdr_chn_li_shouxin	Li Shouxin	李守信		China							mgk_1a	mgk_army	mgk_army		Led the Mongol prince De's army.		zhwiki: 蒙古军	medium
+cdr_chn_li_shusen	Li Shusen	李树森		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1964	chn_d67	chn_d109					generalsdk	medium
+cdr_chn_li_songshan	Li Songshan	李松山		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1888		chn_d55		chn_d55				generalsdk	medium
+cdr_chn_li_tang	Li Tang	李棠		China				Shaojiang	1899	1988		chn_d140	chn_d140				generalsdk	medium
+cdr_chn_li_tianxia	Li Tianxia	李天霞		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1907-12-23	1967-02-10		chn_d51	chn_d51		In prison from 1950 to 1951.	Q15915229	generalsdk; wikidata	high
+cdr_chn_li_tiejun	Li Tiejun	李铁军		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	2002-06-09	chn_d1	chn_c76	chn_c76			Q10339405	generalsdk; wikidata	high
+cdr_chn_li_wen	Li Wen	李文		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1905	1977	chn_d78	chn_c90	chn_c90				generalsdk	medium
+cdr_chn_li_xiannian	Li Xiannian	李先念		China									ccp_n4d5				zhwiki	low
+cdr_chn_li_xianzhou	Li Xianzhou	李仙洲		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1988-10-22	chn_d21	chn_c92	chn_c92		In prison from 1947 to 1960.	Q6539164	generalsdk; wikidata	high
+cdr_chn_li_xingshu	Li Xingshu	黎行恕		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1949		kws_d170	kws_d170				generalsdk	medium
+cdr_chn_li_xingzhong	Li Xingzhong	李兴中		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1962-07-24	chn_d177	chn_c96	chn_c96			Q6539183	generalsdk; wikidata	high
+cdr_chn_li_xiuli	Li Xiuli	李修理		China					1909	1979			shn_d68				generalsdk	medium
+cdr_chn_li_yannian	Li Yannian	李延年		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1974	chn_d9	chn_c2	chn_c2		In prison from 1949 to 1951.		generalsdk	medium
+cdr_chn_li_ying	Li Ying	李英		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1941	chn_d24	chn_d24					generalsdk	medium
+cdr_chn_li_yongzhang	Li Yongzhang	李用章		China					1902	1952			chn_d45		Executed in 1952.		generalsdk	medium
+cdr_chn_li_yunheng	Li Yunheng	李韫珩		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1878	1948	chn_d53						generalsdk	medium
+cdr_chn_li_yunting	Li Yunting	李運通		China								chn_d39					enwiki,ours	low
+cdr_chn_li_yutang	Li Yutang	李玉堂		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1951	chn_d3	chn_c8	chn_c10		Dismissed after the defeat before Changsha in September 1941, he led on because nobody came for his place, and held the town with the 10th Corps at the New Year of 1942. Shot on Formosa on 5 February 1951 for treason.		generalsdk; zhwiki: 第三次长沙会战	high
+cdr_chn_li_zengzhi	Li Zengzhi	李曾志		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				hoc_143	chn_d29				generalsdk	medium
+cdr_chn_li_zhaoying	Li Zhaoying	李兆锳		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1899			chn_d139					generalsdk	medium
+cdr_chn_li_zhen	Li Zhen	李振		China		Shaojiang	Shaojiang	Zhongjiang	1900	1988		chn_d186					generalsdk	medium
+cdr_chn_li_zhengxian	Li Zhengxian	李正先		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1983		chn_d1	chn_d1				generalsdk	medium
+cdr_chn_li_zhipeng	Li Zhipeng	李志鹏		China				Shaojiang	1908	1968			chn_36				generalsdk	medium
+cdr_chn_li_zongfang	Li Zongfang	李宗昉		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1891	1954	chn_d178	chn_d178	chn_d178				generalsdk	medium
+cdr_chn_li_zongren	Li Zongren	李宗仁	Li Tsung-jen	China	Yiji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	1890-08-13	1969-01-30	kws_ag16	chn_wa5	chn_wa5		With Bai Chongxi the head of Kwangsi, which they ruled by themselves until 1937. His troops shot Communists by the thousand in 1927. Won at Taierhchwang in April 1938. Acting president of the lost republic in 1949; came back from America to Peking in 1965.	Q20297	generalsdk; wikidata; enwiki	medium
+cdr_chn_lian_tisheng	Lian Tisheng	练惕生		China			Shaojiang	Zhongjiang	1898	1967		chn_d157				Q99630153	generalsdk; wikidata	high
+cdr_chn_liang_chunpu	Liang Chunpu	梁春溥		China				Zhongjiang	1891	1947			shn_c23				generalsdk	medium
+cdr_chn_liang_dekui	Liang Dekui	梁德奎		China				Shaojiang	1893				yun_dn11				generalsdk	medium
+cdr_chn_liang_hanming	Liang Hanming	梁汉明		China		Shaojiang	Shaojiang	Shaojiang	1900	1996	chn_d92	chn_d92	chn_d92				generalsdk	medium
+cdr_chn_liang_huasheng	Liang Huasheng	梁华盛		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1904	1999		chn_c10				Q8274386	generalsdk; wikidata	high
+cdr_chn_liang_lizhu	Liang Lizhu	梁立柱		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1946			shn_dp10				generalsdk	medium
+cdr_chn_liang_peihuang	Liang Peihuang	梁培璜		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1891	1968			shn_c61			Q15941422	generalsdk; wikidata	high
+cdr_chn_liang_shiji	Liang Shiji	梁世骥		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1897	1977		chn_d154	chn_d154				generalsdk	medium
+cdr_chn_liang_zhongjiang	Liang Zhongjiang	梁仲江		China				Shaojiang	1903	1992		chn_d60					generalsdk	medium
+cdr_chn_liao_ang	Liao Ang	廖昂		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1901	1997			chn_d24		In prison from 1947 to 1949.		generalsdk	medium
+cdr_chn_liao_lei	Liao Lei	廖磊		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1890		kws_c7	kws_ag21					generalsdk	medium
+cdr_chn_liao_yaoxiang	Liao Yaoxiang	廖耀湘		China		Shaojiang	Shaojiang	Shaojiang	1906-05-16	1968-12-02			chn_dn22			Q6540124	generalsdk; wikidata	high
+cdr_chn_liao_yunze	Liao Yunze	廖运泽		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1903	1987			chn_dp14				generalsdk	medium
+cdr_chn_liao_zhen	Liao Zhen	廖震		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1881	1949	chn_d150	chn_c44					generalsdk	medium
+cdr_chn_lin_biao	Lin Biao	林彪		China					1907-12-05	1971-09-13	ccp_1				Surprised a Japanese column at Pinghsingkwan on 25 September 1937 with the 115th Division. Wounded in 1938, in Moscow until 1942.	Q315475	generalsdk; wikidata; enwiki	medium
+cdr_chn_lin_tinghua	Lin Tinghua	林廷华		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1892	1971			chn_d158				generalsdk	medium
+cdr_chn_lin_weichou	Lin Weichou	林伟俦		China			Shaojiang	Shaojiang	1905-04-15	1998-02-12		chn_d151	chn_d151		In prison from 1949 to 1961.	Q11105494	generalsdk; wikidata	high
+cdr_chn_lin_ying	Lin Ying	林英		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1901	1972			chn_dp52				generalsdk	medium
+cdr_chn_ling_yaxi	Ling Yaxi	凌压西		China	Shangxiao	Zhongjiang	Zhongjiang	Zhongjiang	1892	1969		kws_d189					generalsdk	medium
+cdr_chn_liu_anqi	Liu Anqi	刘安祺		China	Shaojiang	Shaojiang	Shaojiang	Yiji Shangjiang	1903	1995		chn_d78					generalsdk	medium
+cdr_chn_liu_baotang	Liu Baotang	刘宝堂		China					1900	1941	chn_bn11	chn_bn11			Executed in 1941.		generalsdk	medium
+cdr_chn_liu_bingzhe	Liu Bingzhe	刘秉哲		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1906	1950			chn_d52		Executed in 1950.		generalsdk	medium
+cdr_chn_liu_bocheng	Liu Bocheng	刘伯承		China					1892-12-04	1986-10-07	ccp_4	ccp_129	ccp_129		Lost an eye as a young officer; led the 129th Division in the Taihang mountains, with Deng Xiaoping as its political head.	Q701507	generalsdk; wikidata; enwiki	medium
+cdr_chn_liu_bolong	Liu Bolong	刘伯龙		China	Shangxiao	Zhongjiang	Zhongjiang	Zhongjiang	1904	1949		chn_dn28	chn_dn28				generalsdk	medium
+cdr_chn_liu_caiting	Liu Caiting	刘采庭		China		Shaojiang	Shaojiang	Zhongjiang	1899	1968		chn_d5	chn_d5				generalsdk	medium
+cdr_chn_liu_chaohuan	Liu Chaohuan	刘超寰		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1906	1986		chn_d196	chn_d196				generalsdk	medium
+cdr_chn_liu_dongcai	Liu Dongcai	刘栋材		China				Shaojiang	1898	1978			chn_d157				generalsdk	medium
+cdr_chn_liu_duoquan	Liu Duoquan	刘多荃		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1985-07-22	chn_c49	chn_c49	chn_c49			Q8274488	generalsdk; wikidata	high
+cdr_chn_liu_fengbin	Liu Fengbin	刘奉滨		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1904	1986	shn_d73				In prison from 1949 to 1950.	Q109174798	generalsdk; wikidata	high
+cdr_chn_liu_guangji	Liu Guangji	刘广济		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1973		chn_d26	chn_c100				generalsdk	medium
+cdr_chn_liu_guiwu	Liu Guiwu	刘桂五		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1938	chn_cd6				Fell in 1938.		generalsdk	medium
+cdr_chn_liu_heding	Liu Heding	刘和鼎		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1969	chn_c39	chn_c39	chn_c39			Q116420225	generalsdk; wikidata	high
+cdr_chn_liu_jianxu	Liu Jianxu	刘建绪		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1892-10-02	1978-03-22	chn_ag10	chn_ag10	chn_ag25			Q5932045	generalsdk; wikidata	high
+cdr_chn_liu_jiaqi	Liu Jiaqi	刘家麒		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894	1937	chn_d54				Fell in 1937.	Q10897395	generalsdk; wikidata	high
+cdr_chn_liu_jiming	Liu Jiming	柳际明		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1976		chn_d77					generalsdk	medium
+cdr_chn_liu_jin	Liu Jin	刘进		China		Shaojiang	Shaojiang	Shaojiang	1906	1950		chn_d45			Executed in 1950.		generalsdk	medium
+cdr_chn_liu_kan	Liu Kan	刘戡		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1948-03-03	chn_d83	chn_c93	chn_c93		Took his own life in 1948.	Q6653601	generalsdk; wikidata	high
+cdr_chn_liu_mantian	Liu Mantian	刘漫天		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1907	1951		chn_d117	chn_d117		Took his own life in 1951.		generalsdk	medium
+cdr_chn_liu_maoen	Liu Maoen	刘茂恩	Liu Mao'en	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898-06-08	1981-04-24	chn_c15 chn_d65	chn_c15	chn_ag14			Q5930769	generalsdk; wikidata	high
+cdr_chn_liu_peixu	Liu Peixu	刘培绪		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894	1954	chn_d40				Executed in 1954.		generalsdk	medium
+cdr_chn_liu_qian	Liu Qian	刘谦		China									shn_dp43				generalsdk	medium
+cdr_chn_liu_ruming	Liu Ruming	刘汝明		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1975	hoc_143	chn_c68	chn_c68			Q700876	generalsdk; wikidata	high
+cdr_chn_liu_ruobi	Liu Ruobi	刘若弼		China			Shaojiang	Shaojiang				chn_dn13					generalsdk	medium
+cdr_chn_liu_ruzhen	Liu Ruzhen	刘汝珍		China				Shaojiang					chn_dp36				generalsdk	medium
+cdr_chn_liu_shangzhi	Liu Shangzhi	刘尚志		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1892	1971	chn_d56				In prison from 1951 to 1953.		generalsdk	medium
+cdr_chn_liu_shucheng	Liu Shucheng	刘树成		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1885	1977		chn_dn17	chn_dn17				generalsdk	medium
+cdr_chn_liu_wenhui	Liu Wenhui	刘文辉		China	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1894	1976-06-24	skg_24	chn_c24	chn_c24		Liu Xiang's uncle and enemy; ruled Sikang, on the marches of Tibet, whose opium paid his troops. Went over to the Communists in December 1949.	Q702244	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第二十四軍	medium
+cdr_chn_liu_xiang	Liu Xiang	刘湘		China	Erji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	1890-07-01	1938-01-20	szc_21				The strongest of Szechwan's warlords, who took the province in 1933 with a sorcerer for an adviser. Brought its troops to the front in 1937 and died at Hankow in January 1938.	Q549175	generalsdk; wikidata; enwiki	medium
+cdr_chn_liu_xicheng	Liu Xicheng	刘希程		China		Shaojiang	Shaojiang	Shaojiang	1906	1990	chn_d166	chn_d166	chn_c98			Q109175888	generalsdk; wikidata	high
+cdr_chn_liu_yanbiao	Liu Yanbiao	柳彦彪		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1885	1959	chn_d42	chn_d42					generalsdk	medium
+cdr_chn_liu_yuantang	Liu Yuantang	刘元瑭		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	1958	chn_d137	chn_d137			Died in prison in 1958.		generalsdk	medium
+cdr_chn_liu_yueting	Liu Yueting	刘月亭		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900	1951			chn_dp3		Executed in 1951.		generalsdk	medium
+cdr_chn_liu_yuqing	Liu Yuqing	刘雨卿	Yuqing Liu	China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1970-12-08	chn_d26	chn_c29				Q16904689	generalsdk; wikidata	high
+cdr_chn_liu_zhaotang	Liu Zhaotang	刘召棠		China								shn_d68	shn_c19				generalsdk	medium
+cdr_chn_liu_zhengfu	Liu Zhengfu	刘正富		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1892	1942		yun_dn10			Fell in 1942.		generalsdk	medium
+cdr_chn_liu_zhensan	Liu Zhensan	刘振三		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	1971		chn_d180	chn_d180				generalsdk	medium
+cdr_chn_liu_zhi	Liu Zhi	刘峙		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1892	1971	chn_ho1					Q699344	generalsdk; wikidata	high
+cdr_chn_liu_zongkuan	Liu Zongkuan	刘宗宽		China		Shaojiang	Shaojiang	Shaojiang	1905	1992			chn_dp15		In prison from 1941 to 1943.		generalsdk	medium
+cdr_chn_long_yun	Long Yun	龙云		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1884-11-27	1995-06-27	yun_1	yun_home	chn_kmg		Governor of Yunnan from 1927 to 1945, a man of the Yi people; sent the 60th and 58th Corps to the front, lived by tin and opium, let the scholars of the northern universities speak their minds at Kunming, and was put out by Chiang's troops in October 1945.	Q281514	generalsdk; wikidata; enwiki	medium
+cdr_chn_long_yunfei	Long Yunfei	龙云飞		China					1896	1951		chn_dp6			Took his own life in 1951.		generalsdk	medium
+cdr_chn_lou_fusheng	Lou Fusheng	娄福生		China									shn_dp48				zhwiki	low
+cdr_chn_lu_dachang	Lu Dachang	鲁大昌		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1962	chn_d165						generalsdk	medium
+cdr_chn_lu_daoyuan	Lu Daoyuan	鲁道源	Daoyuan Lu	China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1900	1985-03-12		yun_dn11	yun_dn10			Q11173173	generalsdk; wikidata	high
+cdr_chn_lu_guoquan	Lü Guoquan	吕国铨		China		Shaojiang	Shaojiang	Shaojiang	1903	1983		chn_d93	chn_d93			Q65046200	generalsdk; wikidata	high
+cdr_chn_lu_han	Lu Han	卢汉		China		Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1895	1974		yun_ag1	yun_ag1		Long Yun's cousin; led Yunnan's army at Taierhchwang and in Kiangsi, took the Japanese surrender at Hanoi in 1945 and gave Yunnan to the Communists in December 1949.	Q710277	generalsdk; wikidata; enwiki	medium
+cdr_chn_lu_ji	Lü Ji	吕济		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1892	1959	chn_d142						generalsdk	medium
+cdr_chn_lu_kang	Lü Kang	吕康		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1969		chn_dn5					generalsdk	medium
+cdr_chn_lu_ruiying	Lü Ruiying	吕瑞英		China		Shaojiang	Shaojiang	Shaojiang				shn_c61					generalsdk	medium
+cdr_chn_lu_xingrong	Lu Xingrong	卢兴荣		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1896	1950	chn_d52						generalsdk	medium
+cdr_chn_lu_yinglu	Lu Yinglu	鲁应禄		China									shn_dp39				generalsdk	medium
+cdr_chn_lu_zhongliang	Lu Zhongliang	卢忠良		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1902	1988-03-28			mns_dp9			Q20688163	generalsdk; wikidata	high
+cdr_chn_lu_zhonglin	Lu Zhonglin	鹿钟麟		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1884-03-12	1966-01-11		chn_hc				Q11677316	generalsdk; wikidata	high
+cdr_chn_luo_guangwen	Luo Guangwen	罗广文		China		Shaojiang	Shaojiang	Zhongjiang	1905	1956		chn_d18	chn_d18			Q15903985	generalsdk; wikidata	high
+cdr_chn_luo_juntong	Luo Juntong	罗君彤		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1969			chn_dn21				generalsdk	medium
+cdr_chn_luo_lie	Luo Lie	罗列		China				Erji Shangjiang	1907	1976		chn_d48	chn_d48				generalsdk	medium
+cdr_chn_luo_lin	Luo Lin	罗霖		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1965	chn_d77						generalsdk	medium
+cdr_chn_luo_qi	Luo Qi	罗奇		China	Zhongjiang	Zhongjiang	Zhongjiang	Erji Shangjiang	1904	1975	chn_d95	chn_d95	chn_d95				generalsdk	medium
+cdr_chn_luo_qijiang	Luo Qijiang	罗启疆		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1903	1940	chn_b34	chn_d82				Q15894632	generalsdk; wikidata	high
+cdr_chn_luo_ronghuan	Luo Ronghuan	罗荣桓		China					1902-11-26	1963-12-16		ccp_115	ccp_115			Q709545	wikidata	medium
+cdr_chn_luo_shujia	Luo Shujia	罗树甲		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1888	1944		chn_d199			Took his own life in 1944.		generalsdk	medium
+cdr_chn_luo_zhuoying	Luo Zhuoying	罗卓英		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1896	1961	chn_c18	chn_ag19	chn_ag19			Q5932181	generalsdk; wikidata	high
+cdr_chn_ma_baolin	Ma Baolin	马宝琳		China				Shaojiang	1904	1970			mns_dp31			Q20689348	generalsdk; wikidata	high
+cdr_chn_ma_biao	Ma Biao	马彪		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1885	1948		mts_cd	mts_cd8			Q6720694	generalsdk; wikidata	high
+cdr_chn_ma_bufang	Ma Bufang	马步芳		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1903	1975-07-31	mts_n2 mts_100	mts_c82	mts_c82		Governor of Tsinghai from 1938 to 1949. His family's horsemen destroyed the western column of the Red Army in the winter of 1936. In seven campaigns against the Ngoloks he had thousands of Tibetans killed and their temples destroyed.	Q649596	generalsdk; wikidata; enwiki	medium
+cdr_chn_ma_buqing	Ma Buqing	马步青		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1977-02-09	mts_5	mts_c5 mts_5	mts_c5			Q5966196	generalsdk; wikidata	high
+cdr_chn_ma_chengxiang	Ma Chengxiang	马呈祥		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1913	1991			mts_5			Q6720710	generalsdk; wikidata	high
+cdr_chn_ma_fawu	Ma Fawu	马法五		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1992-01-24		chn_d106	chn_d106			Q11667998	generalsdk; wikidata	high
+cdr_chn_ma_fenggang	Ma Fenggang	马凤岗		China				Shaojiang	1898	1983		shn_d70					generalsdk	medium
+cdr_chn_ma_guangzong	Ma Guangzong	马光宗		China				Shaojiang	1902	1987	mns_cb1						generalsdk	medium
+cdr_chn_ma_guanyi	Ma Guanyi	马贯一		China		Shaojiang	Shaojiang	Shaojiang	1900	1984			chn_d74				generalsdk	medium
+cdr_chn_ma_hongbin	Ma Hongbin	马鸿宾		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1884-09-14	1960-10-21	mns_35	mns_c81	mns_c81			Q715079	generalsdk; wikidata	high
+cdr_chn_ma_hongkui	Ma Hongkui	马鸿逵		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1892	1970	mns_15 mns_d168	mns_ag17 mns_c11 mns_d168	mns_ag17 mns_c11		Governor of Ningsia from 1931 to 1949, a hard master who taxed and conscripted without measure; turned Japan's offer of a Muslim state down.	Q715070	generalsdk; wikidata; enwiki	medium
+cdr_chn_ma_kunshan	Ma Kunshan	马昆山		China			Shaojiang	Shaojiang				chn_dn21					generalsdk	medium
+cdr_chn_ma_lu	Ma Lu	马禄		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1947		chn_cdp2	chn_cdp2				generalsdk	medium
+cdr_chn_ma_pu	Ma Pu	马朴		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1880	1950			mts_b1				generalsdk	medium
+cdr_chn_ma_quanliang	Ma Quanliang	马全良		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1901	1965			mns_d168				generalsdk	medium
+cdr_chn_ma_shuming	Ma Shuming	马叔明		China					1905				chn_dn8				generalsdk	medium
+cdr_chn_ma_tengjiao	Ma Tengjiao	马腾蛟		China				Zhongjiang				mns_35					generalsdk	medium
+cdr_chn_ma_weiji	Ma Weiji	马维骥		China								chn_dn29	chn_dn29				generalsdk	medium
+cdr_chn_ma_yanshou	Ma Yanshou	马延守		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1892		shn_b7						generalsdk	medium
+cdr_chn_ma_yuzhi	Ma Yuzhi	马毓智		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1956	chn_d127						generalsdk	medium
+cdr_chn_ma_zhanshan	Ma Zhanshan	马占山		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885-11-30	1950-11-29		chn_nea	chn_nea		The first who fought: on the Nonni bridge in November 1931. Took Manchukuo's gold and rank for forty days in 1932 to arm his men and went back to war.	Q388327	generalsdk; wikidata; enwiki	medium
+cdr_chn_ma_zhichao	Ma Zhichao	马志超		China					1903	1973-09-04			chn_dn34			Q117747616	generalsdk; wikidata	high
+cdr_chn_mao_bingwen	Mao Bingwen	毛炳文		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1970-05-17	chn_c37					Q65046453	generalsdk; wikidata	high
+cdr_chn_men_bingyue	Men Bingyue	门炳岳		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891-06-24	1944-08-12	chn_cd7	chn_cc6 chn_cd7				Q6816207	generalsdk; wikidata	high
+cdr_chn_meng_haoren	Meng Haoren	孟浩然		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1896	1950			chn_d145				generalsdk	medium
+cdr_chn_meng_qingji	Meng Qingji	孟庆吉		China							shn_b8						generalsdk	medium
+cdr_chn_meng_xianji	Meng Xianji	孟宪吉		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1892			shn_c19					generalsdk	medium
+cdr_chn_mi_wenhe	Mi Wenhe	米文和		China				Zhongjiang	1893	1970-02			chn_c69		In prison from 1948 to 1970. Died in prison in 1970.	Q117747630	generalsdk; wikidata	high
+cdr_chn_miao_chengliu	Miao Chengliu	缪澂流		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1990-12-11	nea_57	chn_c57				Q11608201	generalsdk; wikidata	high
+cdr_chn_miao_peinan	Miao Peinan	缪培南		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895-04-07	1970-05-09		chn_c65				Q6827719	generalsdk; wikidata	high
+cdr_chn_mo_dehong	Mo Dehong	莫德宏		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1972		kws_d138	kws_d138		In prison from 1949 to 1972. Died in prison in 1972.		generalsdk	medium
+cdr_chn_mo_furu	Mo Furu	莫福如		China					1906	1990			chn_d160				generalsdk	medium
+cdr_chn_mo_shujie	Mo Shujie	莫树杰		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1985	kws_d175	kws_c84	kws_c84				generalsdk	medium
+cdr_chn_mo_xide	Mo Xide	莫希德		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1950	chn_d151						generalsdk	medium
+cdr_chn_mo_yushuo	Mo Yushuo	莫与硕		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1903	1947		chn_d67	chn_c86		Executed in 1947.		generalsdk	medium
+cdr_chn_mou_tingfang	Mou Tingfang	牟廷芳		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1902	1953		chn_d121	chn_d121				generalsdk	medium
+cdr_chn_mou_zhongheng	Mou Zhongheng	牟中珩		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1889	1981-03-12	chn_d114	chn_c51	chn_c51		In prison from 1948 to 1966.	Q11570259	generalsdk; wikidata	high
+cdr_chn_mu_xinya	Mu Xinya	慕新亚		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1910	1983		chn_cdn5	chn_cdn5		In prison from 1951 to 1953.		generalsdk	medium
+cdr_chn_ni_zuyao	Ni Zuyao	倪祖耀		China					1903	1975			chn_d23				generalsdk	medium
+cdr_chn_nie_rongzhen	Nie Rongzhen	聂荣臻		China					1899-12-29	1992-05-14		ccp_jcj	ccp_jcj		Built the first base behind the Japanese lines, Shansi-Chahar-Hopei, from November 1937.	Q701453	generalsdk; wikidata; enwiki	medium
+cdr_chn_nie_zibin	Nie Zibin	乜子彬		China				Shaojiang				chn_d31	chn_d31				generalsdk	medium
+cdr_chn_ou_hong	Ou Hong	欧鸿		China				Shaojiang					chn_d153				generalsdk	medium
+cdr_chn_ou_zhen	Ou Zhen	欧震		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1969	chn_d90	chn_c4	chn_c4			Q10838756	generalsdk; wikidata	high
+cdr_chn_pan_fengming	Pan Fengming	潘峰名		China					1899	1950			chn_d113		Executed in 1950.		generalsdk	medium
+cdr_chn_pan_shuoduan	Pan Shuoduan	潘朔端		China					1901-10-19	1978-09-14			yun_d183			Q17499243	generalsdk; wikidata	high
+cdr_chn_pan_wenhua	Pan Wenhua	潘文华		China	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1886-10-16	1950-11-16	chn_c23	chn_c56	chn_c56			Q7129690	generalsdk; wikidata	high
+cdr_chn_pan_zuo	Pan Zuo	潘佐		China		Shaojiang	Shaojiang	Shaojiang	1887	1944		chn_d148	chn_d148				generalsdk	medium
+cdr_chn_pang_bingxun	Pang Bingxun	庞炳勋		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1879-10-25	1963-01-12	chn_c40 chn_d39	chn_ag24 chn_c40	chn_ag24 chn_c40		Limped from an old wound; held Linyi in March 1938 with a handful of men. Taken in the Taihang mountains in 1943, he served Wang Jingwei, and Chungking after 1945.	Q700906	generalsdk; wikidata; enwiki	medium
+cdr_chn_pei_changhui	Pei Changhui	裴昌会		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896-10-23	1992-03-23	chn_d47	chn_d47	chn_c9			Q12025073	generalsdk; wikidata	high
+cdr_chn_peng_bisheng	Peng Bisheng	彭壁生		China				Shaojiang	1907	1983		chn_d49	chn_d49				generalsdk	medium
+cdr_chn_peng_gongying	Peng Gongying	彭巩英		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1907	1952			chn_dp34		Executed in 1952.		generalsdk	medium
+cdr_chn_peng_han	Peng Han	彭韩		China					1889	1948	chn_d162						generalsdk	medium
+cdr_chn_peng_huanzhang	Peng Huanzhang	彭焕章		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1971		chn_d164	chn_d164				generalsdk	medium
+cdr_chn_peng_jieru	Peng Jieru	彭杰如		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1897	1983			chn_cn7				generalsdk	medium
+cdr_chn_peng_shan	Peng Shan	彭善		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	2000-02-14	chn_d11	chn_c11				Q11069716	generalsdk; wikidata	high
+cdr_chn_peng_songling	Peng Songling	彭松龄		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1969	chn_d16						generalsdk	medium
+cdr_chn_peng_weiren	Peng Weiren	彭位仁		China		Zhongjiang	Zhongjiang	Zhongjiang	1893	1990-11-14		chn_c73	chn_c73			Q111700615	generalsdk; wikidata	high
+cdr_chn_peng_xuefeng	Peng Xuefeng	彭雪枫		China					1907-09-09	1944-09-11			ccp_n4d4		Fell in 1944.	Q8299063	generalsdk; wikidata	high
+cdr_chn_peng_yubin	Peng Yubin	彭毓斌		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1945	shn_cd1	shn_c34			Fell in 1945.		generalsdk	medium
+cdr_chn_qi_daozheng	Qi Daozheng	漆道征		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1894	1949		kws_d171	kws_d171				generalsdk	medium
+cdr_chn_qi_xieyuan	Qi Xieyuan	齐燮元		China					1885-05-28	1946-12-18			pgc_army		A warlord of the old Peking days who took service under Japan and led the North China Pacification Army; executed for treason in 1946.	Q4505487	wikidata; enwiki; memory	medium
+cdr_chn_qian_dongliang	Qian Dongliang	钱东亮		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1905	1977		chn_dn20			In prison from 1950 to 1975.		generalsdk	medium
+cdr_chn_qin_yizhi	Qin Yizhi	覃异之		China	Shangxiao	Zhongjiang	Zhongjiang	Zhongjiang	1907-07	1995-09-17		chn_d195	chn_d195			Q24839076	generalsdk; wikidata	high
+cdr_chn_qiu_bingchang	Qiu Bingchang	邱秉常		China				Shaojiang	1902	1978			yun_dn12				generalsdk	medium
+cdr_chn_qiu_qingquan	Qiu Qingquan	邱清泉		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1902-01-27	1949-01-10		chn_dn22			Took his own life in 1949.	Q7267949	generalsdk; wikidata	high
+cdr_chn_qu_shounian	Qu Shounian	区寿年	Ou Shounian	China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1902-10-05	1957-01-15	kws_d176	kws_d176	kws_c48			Q10904315	generalsdk; wikidata	high
+cdr_chn_que_hanqian	Que Hanqian	阙汉骞		China					1901-01-19	1972-11-11		chn_d14	chn_d14			Q8275885	generalsdk; wikidata	high
+cdr_chn_rao_guohua	Rao Guohua	饶国华		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894	1937-12-01	chn_d145				Took his own life in 1937.	Q15910080	generalsdk; wikidata	high
+cdr_chn_ren_yuandao	Ren Yuandao	任援道		China					1890	1980			rgc_1			Q10884696	wikidata	medium
+cdr_chn_rong_guangxing	Rong Guangxing	荣光兴		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1898	1987		chn_d29					generalsdk	medium
+cdr_chn_rong_jiwu	Rong Jiwu	戎纪五		China				Shaojiang	1894				chn_d108				generalsdk	medium
+cdr_chn_ruan_xuanwu	Ruan Xuanwu	阮玄武		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1894	1986	hoc_b39						generalsdk	medium
+cdr_chn_ruan_zhaochang	Ruan Zhaochang	阮肇昌		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1982	chn_d57					Q16907750	generalsdk; wikidata	high
+cdr_chn_shang_degong	Shang Degong	商得功		China				Shaojiang	1892	1948			shn_d71				generalsdk	medium
+cdr_chn_shang_zhen	Shang Zhen	商震		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1888-09-21	1978-05-15	chn_c32	chn_ag20				Q6132915	generalsdk; wikidata	high
+cdr_chn_shangguan_yunxiang	Shangguan Yunxiang	上官云相		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895-02-26	1969-08-08		chn_ag32	chn_ag32		Led the 32nd Army Group in Kiangsi and, in January 1941, the seven or eight divisions that fell on the New Fourth Army in southern Anhwei.	Q7488388	generalsdk; wikidata; enwiki; zhwiki: 新四军	medium
+cdr_chn_she_nianci	She Nianci	佘念慈		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1949		chn_d162	chn_c67				generalsdk	medium
+cdr_chn_shen_chengnian	Shen Chengnian	沈澄年		China					1908	1979			chn_d6			Q11138539	generalsdk; wikidata	high
+cdr_chn_shen_ke	Shen Ke	沈克		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1961	chn_d106				In prison from 1957 to 1961.	Q16905621	generalsdk; wikidata	high
+cdr_chn_shen_rui	Shen Rui	沈瑞		China		Shangxiao	Shaojiang	Shaojiang	1909	1970			shn_cd2				generalsdk	medium
+cdr_chn_sheng_fengyao	Sheng Fengyao	盛逢尧		China		Shaojiang	Shaojiang	Shaojiang	1897	1951		chn_dn23	chn_dn23		Executed in 1951.		generalsdk	medium
+cdr_chn_sheng_shicai	Sheng Shicai	盛世才		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1895-12-03	1970-07-13	sik_army	sik_army	sik_army			Q466972	generalsdk; wikidata	high
+cdr_chn_shi_jue	Shi Jue	石觉	Jue Shi	China				Erji Shangjiang	1908-02-15	1986-09-23		chn_d4	chn_d4			Q16906372	generalsdk; wikidata	high
+cdr_chn_shi_tongran	Shi Tongran	时同然		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				chn_d22					generalsdk	medium
+cdr_chn_shi_yousan	Shi Yousan	石友三		China			Zhongjiang	Zhongjiang	1891	1940-12-01	hoc_pp	chn_c69 chn_d181			Changed sides again and again; burnt the Shaolin temple in 1928. Made ready to go over to the Japanese and was buried alive by his sworn brother and subordinate Gao Shuxun on 1 December 1940.	Q700977	generalsdk; wikidata; enwiki	high
+cdr_chn_shi_zhaoyi	Shi Zhaoyi	石照益		China									chn_d146				generalsdk	medium
+cdr_chn_shi_zhongcheng	Shi Zhongcheng	施中诚		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1898	1974		chn_d57				Q19855780	generalsdk; wikidata	high
+cdr_chn_shu_rong	Shu Rong	舒荣		China				Shaojiang	1903	1974		chn_d89	chn_d89				generalsdk	medium
+cdr_chn_song_kentang	Song Kentang	宋肯堂		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898		chn_d141	chn_c32	chn_c32				generalsdk	medium
+cdr_chn_song_ruike	Song Ruike	宋瑞珂		China	Shangxiao	Shangxiao	Shangxiao	Shaojiang	1908	1995			chn_d199		In prison from 1947 to 1960.		generalsdk	medium
+cdr_chn_song_shitai	Song Shitai	宋士台		China		Shaojiang	Shaojiang	Shaojiang	1893	1953		chn_d160			Executed in 1953.	Q109173674	generalsdk; wikidata	high
+cdr_chn_song_tiancai	Song Tiancai	宋天才		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1880	1951	chn_d75				Executed in 1951.	Q109173680	generalsdk; wikidata	high
+cdr_chn_song_xilian	Song Xilian	宋希濂		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1907	1993	chn_36	chn_c71	chn_ag11		In prison from 1949 to 1959.	Q7561062	generalsdk; wikidata	high
+cdr_chn_song_yingzhong	Song Yingzhong	宋英仲		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang					chn_d107				generalsdk	medium
+cdr_chn_song_zheyuan	Song Zheyuan	宋哲元		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1885-10-30	1940-04-05	hoc_29				His men held the wall at Hsifengkow with swords in 1933. Ruled Hopei and Chahar between Nanking and Tokyo, and fought when it came to the Marco Polo Bridge. Died of illness in April 1940.	Q711969	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第五十九軍	medium
+cdr_chn_su_tingxun	Su Tingxun	粟廷勋		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1891	1950			kws_d173		Executed in 1950.		generalsdk	medium
+cdr_chn_su_yu	Su Yu	粟裕		China					1907-08-10	1984-02-05			ccp_n4d1			Q840370	wikidata	medium
+cdr_chn_su_zuxin	Su Zuxin	苏祖馨		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1963		kws_d135					generalsdk	medium
+cdr_chn_sun_changsheng	Sun Changsheng	孙长胜		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885	1971	shn_cd2						generalsdk	medium
+cdr_chn_sun_chu	Sun Chu	孙楚		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1886	1962	shn_c33		shn_8g		In prison from 1949 to 1961.	Q7638234	generalsdk; wikidata	high
+cdr_chn_sun_dianying	Sun Dianying	孙殿英		China				Zhongjiang	1887	1948-10-01		chn_cn5 chn_dp3	chn_cn5		Robbed the tombs of the emperor Qianlong and the empress Cixi in 1928. Held the Taihang mountains, went over to the Japanese in 1943 and back in 1945. Died a prisoner of the Communists in 1947.	Q708113	generalsdk; wikidata; zhwiki: 國民革命軍新編第五軍	high
+cdr_chn_sun_dingchao	Sun Dingchao	孙定超		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1905	1977			chn_d139				generalsdk	medium
+cdr_chn_sun_du	Sun Du	孙渡		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1967		yun_c58	yun_c58		In prison from 1952 to 1963.	Q5966110	generalsdk; wikidata	high
+cdr_chn_sun_fu	Sun Fu	孙黼		China				Shaojiang	1899	1951			chn_d162		Executed in 1951.		generalsdk	medium
+cdr_chn_sun_fulin	Sun Fulin	孙福麟		China				Shaojiang	1899	1966		shn_b206	shn_c83		In prison from 1949 to 1952.		generalsdk	medium
+cdr_chn_sun_lanfeng	Sun Lanfeng	孙兰峰		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1895	1987-02-27	shn_b211	shn_dn31	shn_cp3			Q10945665	generalsdk; wikidata	high
+cdr_chn_sun_lianzhong	Sun Lianzhong	孙连仲		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1893-02	1990-08-14	chn_c30	chn_ag2	chn_ag2			Q699254	generalsdk; wikidata	high
+cdr_chn_sun_liren	Sun Liren	孙立人	Sun Li-jen	China				Erji Shangjiang	1900-12-08	1990-11-19			chn_dn38		Schooled at the Virginia Military Institute; built the Tax Police, wounded at Shanghai. Got the British out at Yenangyaung with the New 38th Division in April 1942. Kept under house arrest on Formosa from 1955.	Q711110	generalsdk; wikidata; enwiki	high
+cdr_chn_sun_qiren	Sun Qiren	孫啟人		China								chn_d33					generalsdk	medium
+cdr_chn_sun_tongxuan	Sun Tongxuan	孙桐萱		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1978	chn_d20	chn_ag3 chn_c12	chn_ag3 chn_c12				generalsdk	medium
+cdr_chn_sun_weiru	Sun Weiru	孙蔚如		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1979-07-27	chn_c4g	chn_ag4	chn_ag4			Q5928301	generalsdk; wikidata	high
+cdr_chn_sun_yuanliang	Sun Yuanliang	孙元良		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1904-03-17	2007-05-25	chn_88					Q7638647	generalsdk; wikidata	high
+cdr_chn_sun_yutian	Sun Yutian	孙玉田		China							hoc_bs				In prison from 1949 to 1964.		generalsdk	medium
+cdr_chn_sun_zhen	Sun Zhen	孙震		China	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1892	1985	chn_c41 chn_d124	chn_ag22 chn_c41	chn_ag22 chn_c41				generalsdk	medium
+cdr_chn_tan_fulie	Tan Fulie	谭辅烈		China									chn_cd10				zhwiki	low
+cdr_chn_tan_jingguo	Tan Jingguo	谈经国		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1905			chn_d63					generalsdk	medium
+cdr_chn_tan_sui	Tan Sui	谭邃		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1939	chn_d159						generalsdk	medium
+cdr_chn_tan_zhenlin	Tan Zhenlin	谭震林		China					1902-04-24	1983			ccp_n4d6			Q1858202	wikidata	medium
+cdr_chn_tan_zixin	Tan Zixin	檀自新		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1938	chn_cd10						generalsdk	medium
+cdr_chn_tang_boyin	Tang Boyin	唐伯寅		China			Shaojiang	Shaojiang	1897	1952		chn_d19	chn_d19		Executed in 1952.		generalsdk	medium
+cdr_chn_tang_enbo	Tang Enbo	汤恩伯		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1899-09-20	1954-06-29	chn_c13	chn_ag31	chn_ag31		Chungking's best army in the north: at Nankow in 1937 and Taierhchwang in 1938. It lived off Honan in the famine of 1942, and when it fled before the Japanese in 1944 peasants disarmed and shot its soldiers.	Q706433	generalsdk; wikidata; enwiki: Chinese famine of 1942–43; memory	medium
+cdr_chn_tang_huaiyuan	Tang Huaiyuan	唐淮源		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1886	1941-05-12	chn_d12	chn_c3			Held the middle of the Chungtiao mountains with the 3rd Corps; surrounded, he shot himself on 12 May 1941.	Q8276860	generalsdk; wikidata; zhwiki: 中条山战役	medium
+cdr_chn_tang_mingzhao	Tang Mingzhao	唐明昭		China									chn_d144				generalsdk	medium
+cdr_chn_tang_shizun	Tang Shizun	唐式遵		China	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1885	1950-03-27	chn_c21	chn_ag23	chn_ag23		Fell in 1950.	Q7682733	generalsdk; wikidata	high
+cdr_chn_tang_ying	Tang Ying	唐英		China		Zhongjiang	Zhongjiang	Zhongjiang	1890		chn_d138	chn_d136	chn_d136				generalsdk	medium
+cdr_chn_tang_yongliang	Tang Yongliang	唐永良		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				chn_d141	chn_d141				generalsdk	medium
+cdr_chn_tao_guang	Tao Guang	陶广		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1888	1951	chn_c28	chn_c28	chn_c28				generalsdk	medium
+cdr_chn_tao_liu	Tao Liu	陶柳		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1949-01-06	chn_d62	chn_d62				Q10565672	generalsdk; wikidata	high
+cdr_chn_tao_zhiyue	Tao Zhiyue	陶峙岳		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1892-09-18	1988-12-26	chn_d8	chn_c1				Q4451388	generalsdk; wikidata	high
+cdr_chn_tian_wenqi	Tian Wenqi	田温其		China			Shaojiang	Shaojiang	1899			chn_d119					generalsdk	medium
+cdr_chn_tian_zhongyi	Tian Zhongyi	田钟毅		China					1895	1972	chn_dn7	chn_dn7	chn_dn7				generalsdk	medium
+cdr_chn_tong_yi	Tong Yi	佟毅		China		Shaojiang	Shaojiang	Shaojiang				chn_d145					generalsdk	medium
+cdr_chn_wan_baobang	Wan Baobang	万保邦		China	Shangxiao	Zhongjiang	Zhongjiang	Zhongjiang	1900	1972		yun_d184	yun_d184			Q109174256	generalsdk; wikidata	high
+cdr_chn_wan_fulin	Wan Fulin	万福麟		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1880	1951	nea_53					Q710050	generalsdk; wikidata	high
+cdr_chn_wan_yiwu	Wan Yiwu	万倚吾		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1898	1951			chn_d197				generalsdk	medium
+cdr_chn_wang_changhai	Wang Changhai	王长海		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1897	1971		hoc_132	hoc_132				generalsdk	medium
+cdr_chn_wang_dequan	Wang Dequan	王德全		China		Shaojiang	Shaojiang	Zhongjiang	1894	1949		chn_d156	chn_d156		Fell in 1949.		generalsdk	medium
+cdr_chn_wang_diange	Wang Diange	王殿阁		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang			chn_d76						generalsdk	medium
+cdr_chn_wang_dianzhong	Wang Dianzhong	王殿忠		China							mck_mut						zhwiki	low
+cdr_chn_wang_dongyuan	Wang Dongyuan	王东原		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898-02-13	1995-04-08	chn_d15					Q8277078	generalsdk; wikidata	high
+cdr_chn_wang_fengshan	Wang Fengshan	王凤山		China					1905	1942			shn_dp45		Fell in 1942.		generalsdk	medium
+cdr_chn_wang_hongye	Wang Hongye	王宏业		China									chn_d42				generalsdk	medium
+cdr_chn_wang_jiaben	Wang Jiaben	王甲本		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1901	1944-09-07		chn_d98	chn_d98		Fell in 1944.	Q10415938	generalsdk; wikidata	high
+cdr_chn_wang_jingguo	Wang Jingguo	王靖国	Wang Ching-kuo	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1952	shn_c19		shn_13g		In prison from 1949 to 1952. Died in prison in 1952.	Q6121212	generalsdk; wikidata	high
+cdr_chn_wang_jingjiu	Wang Jingjiu	王敬久		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1903	1964	chn_87	chn_c25	chn_ag10			Q7967487	generalsdk; wikidata	high
+cdr_chn_wang_jingwei	Wang Jingwei	汪精衛		China					1883-05-04	1944-11-10			rgc_army		Sun Yat-sen's companion and Chiang's rival. Left Chungking in December 1938 to make peace and became the head of the government that Japan let him have at Nanking on 30 March 1940. Died at Nagoya in November 1944.	Q22303	wikidata; enwiki	medium
+cdr_chn_wang_jinxiu	Wang Jinxiu	王劲修		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1900-05-24	1950-05-30		chn_d10			Took his own life in 1950.	Q18118813	generalsdk; wikidata	high
+cdr_chn_wang_jinzhai	Wang Jinzhai	王劲哉		China		Shaojiang	Shaojiang	Shaojiang	1897	1968	chn_dn35	chn_d128	chn_d128		A prisoner of war from 1943 to 1945.	Q8289459	generalsdk; wikidata	high
+cdr_chn_wang_jixiang	Wang Jixiang	王继祥		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1950		chn_d80			Executed in 1950.		generalsdk	medium
+cdr_chn_wang_jizhong	Wang Jizhong	王济众		China									mck_kir				zhwiki	low
+cdr_chn_wang_kejun	Wang Kejun	王克俊		China				Shaojiang	1903	1975			chn_d26				generalsdk	medium
+cdr_chn_wang_leizhen	Wang Leizhen	王雷震		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1901	1983			shn_dp17		In prison from 1948 to 1949.		generalsdk	medium
+cdr_chn_wang_lianqing	Wang Lianqing	王连庆		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900				chn_d94				generalsdk	medium
+cdr_chn_wang_lingji	Wang Lingji	王陵基		China			Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1883	1967-03-17		chn_ag30	chn_ag30		In prison from 1949 to 1964.	Q5934799	generalsdk; wikidata	high
+cdr_chn_wang_lingyun	Wang Lingyun	王凌云		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1968		chn_d76	chn_d76		In prison from 1950 to 1961.	Q15916741	generalsdk; wikidata	high
+cdr_chn_wang_mingzhang	Wang Mingzhang	王铭章		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1893-07-04	1938-03-14	chn_d122				Fell in 1938.	Q7967561	generalsdk; wikidata	high
+cdr_chn_wang_qianyuan	Wang Qianyuan	王乾元		China									shn_c34				generalsdk	medium
+cdr_chn_wang_qifeng	Wang Qifeng	王奇峰		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1938	chn_cd4						generalsdk	medium
+cdr_chn_wang_shijun	Wang Shijun	王士俊		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1897	1954		chn_d125					generalsdk	medium
+cdr_chn_wang_tiehan	Wang Tiehan	王铁汉	Tiehan Wang	China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1905-02-03	1995-12-15		chn_d105	chn_d105			Q8277157	generalsdk; wikidata	high
+cdr_chn_wang_tingying	Wang Tingying	王廷瑛		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang					chn_dp4				generalsdk	medium
+cdr_chn_wang_wanling	Wang Wanling	王万龄		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1992	chn_d4						generalsdk	medium
+cdr_chn_wang_wenyan	Wang Wenyan	王文彦		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1955	chn_d140						generalsdk	medium
+cdr_chn_wang_xianzhang	Wang Xianzhang	王宪章		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1902	1979			shn_cdn4		In prison from 1948 to 1949.		generalsdk	medium
+cdr_chn_wang_xiushen	Wang Xiushen	王修身		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1960	chn_d32	chn_d32				Q116227179	generalsdk; wikidata	high
+cdr_chn_wang_yan	Wang Yan	王严		China		Shaojiang	Shaojiang	Zhongjiang	1904	1977		chn_d118	chn_d118				generalsdk	medium
+cdr_chn_wang_yaowu	Wang Yaowu	王耀武		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1904	1968	chn_d51	chn_c74	chn_c74		Led the 74th Corps, by many called the best, at Shangkao in 1941. A prisoner of the Communists from 1948 to 1959.	Q708390	generalsdk; wikidata; enwiki	high
+cdr_chn_wang_yu	Wang Yu	王堉		China		Shaojiang	Shaojiang	Shaojiang	1890	1952			chn_d192		Executed in 1952.		generalsdk	medium
+cdr_chn_wang_yuwen	Wang Yuwen	王毓文		China		Shaojiang	Shaojiang	Shaojiang	1902	1984		chn_d91	chn_d91				generalsdk	medium
+cdr_chn_wang_yuying	Wang Yuying	王育瑛		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1897	1964		chn_d198					generalsdk	medium
+cdr_chn_wang_zanbin	Wang Zanbin	王赞斌		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1976	kws_d174						generalsdk	medium
+cdr_chn_wang_zejun	Wang Zejun	王泽浚		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1904	1974		chn_d149	chn_c44		In prison from 1948 to 1974. Died in prison in 1974.		generalsdk	medium
+cdr_chn_wang_zhaokun	Wang Zhaokun	王照堃		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1900	1950		chn_cd6	chn_cd3			Q130467546	generalsdk; wikidata	high
+cdr_chn_wang_zhenhua	Wang Zhenhua	王振华		China								chn_b47					zhwiki	low
+cdr_chn_wang_zhibin	Wang Zhibin	汪之斌		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1891	1949		chn_d15					generalsdk	medium
+cdr_chn_wang_zhiqi	Wang Zhiqi	王治岐		China		Shaojiang	Shaojiang	Shaojiang	1901	1985-08-11		chn_d165	chn_d165			Q30610994	generalsdk; wikidata	high
+cdr_chn_wang_zhiyou	Wang Zhiyou	王之佑		China									mck_tsi				zhwiki	low
+cdr_chn_wang_zhiyu	Wang Zhiyu	王之宇		China					1906	1988			chn_d166				generalsdk	medium
+cdr_chn_wang_zhiyuan	Wang Zhiyuan	王志远		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1899	1980		chn_d122					generalsdk	medium
+cdr_chn_wang_zhonglian	Wang Zhonglian	王仲廉		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1991	chn_d89	chn_c85				Q7967777	generalsdk; wikidata	high
+cdr_chn_wang_zuanxu	Wang Zuanxu	王缵绪		China	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1885-06-02	1960	chn_c44		chn_ag29		In prison from 1957 to 1960. Died in prison in 1960.	Q5952046	generalsdk; wikidata	high
+cdr_chn_wang_zuohua	Wang Zuohua	王作华		China				Shaojiang	1902				chn_dp7				generalsdk	medium
+cdr_chn_wei_lihuang	Wei Lihuang	卫立煌		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1897-02-16	1960-01-17	chn_c14	chn_wa1 chn_ag14	chn_wa1 chn_hc		One of Chiang's five tiger generals, from Anhwei. Held northern Shansi at Sinkow in 1937, got on with Zhu De, was blamed for the loss of the Chungtiao mountains in May 1941. Opened the road through Burma in 1944. Went back to the mainland in 1955.	Q716429	generalsdk; wikidata; enwiki; zhwiki: 中条山战役	high
+cdr_chn_wei_yukun	Wei Yukun	卫玉琨		China				Shaojiang					shn_dp49				generalsdk	medium
+cdr_chn_wei_yunsong	Wei Yunsong	韦云淞	Wei Yun-sung	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1954		kws_c31				Q10566047	generalsdk; wikidata	high
+cdr_chn_wei_zhen	Wei Zhen	魏镇		China		Shaojiang	Shaojiang	Shaojiang	1895	1973		kws_d188				Q8330685	generalsdk; wikidata	high
+cdr_chn_wen_dongsheng	Wen Dongsheng	温冬生		China									shn_dp42				generalsdk	medium
+cdr_chn_wen_huaiguang	Wen Huaiguang	温怀光		China				Shaojiang	1907	1952-12-07			shn_cc1		Executed in 1953.	Q55697715	generalsdk; wikidata	high
+cdr_chn_wen_mingjian	Wen Mingjian	温鸣剑		China		Shaojiang	Shaojiang	Shaojiang					chn_dn20				generalsdk	medium
+cdr_chn_wu_dingchang	Wu Dingchang	吴鼎昌		China								chn_kc					memory,ours	low
+cdr_chn_wu_huawen	Wu Huawen	吴化文		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1904	1962		chn_dn4	chn_dn4			Q704435	generalsdk; wikidata	high
+cdr_chn_wu_jianping	Wu Jianping	吴剑平		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1895	1962	chn_d121						generalsdk	medium
+cdr_chn_wu_jianxiong	Wu Jianxiong	巫剑雄		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894		chn_d154						generalsdk	medium
+cdr_chn_wu_keren	Wu Keren	吴克仁		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1937-11-09	nea_67				Fell in 1937.	Q10919308	generalsdk; wikidata	high
+cdr_chn_wu_liangchen	Wu Liangchen	吴良琛		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1892	1979	chn_d13						generalsdk	medium
+cdr_chn_wu_qiwei	Wu Qiwei	吴奇伟		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891-01-08	1953-07-10	chn_c4		chn_rd			Q10919402	generalsdk; wikidata	high
+cdr_chn_wu_shaozhou	Wu Shaozhou	吴绍周		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1902	1966		chn_d110	chn_d110		In prison from 1948 to 1952.		generalsdk	medium
+cdr_chn_wu_shimin	Wu Shimin	武士敏		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1892	1941	chn_d169	chn_d169			Held out behind the Japanese lines in the Taiyueh mountains with the 98th Corps and fell there on 29 September 1941.	Q10367594	generalsdk; wikidata; zhwiki: 國民革命軍第九十八軍	medium
+cdr_chn_wu_shouquan	Wu Shouquan	吴守权		China				Shaojiang	1905	1951		chn_dn16	chn_dn16		Executed in 1951.		generalsdk	medium
+cdr_chn_wu_tinglin	Wu Tinglin	武庭麟		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1952	chn_d64		chn_c15		Executed in 1952.	Q109173679	generalsdk; wikidata	high
+cdr_chn_wu_yuanmin	Wu Yuanmin	吴元敏		China									mck_tun				zhwiki	low
+cdr_chn_xia_chuzhong	Xia Chuzhong	夏楚中		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1904-05-30	1988-12-28	chn_d98	chn_c79	chn_c79			Q8044058	generalsdk; wikidata	high
+cdr_chn_xia_jiong	Xia Jiong	夏炯		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1897	1950	chn_d134	chn_d133	chn_d133		Executed in 1950.		generalsdk	medium
+cdr_chn_xia_shouxun	Xia Shouxun	夏首勋		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1890	1969-01-23		chn_c78	chn_c78			Q10931848	generalsdk; wikidata	high
+cdr_chn_xia_wei	Xia Wei	夏威		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1893-03-02	1975-01-03	kws_c48	kws_ag16	kws_ag16			Q10931937	generalsdk; wikidata	high
+cdr_chn_xia_ziming	Xia Ziming	夏子明		China							hoc_b40						generalsdk	medium
+cdr_chn_xiang_fengwu	Xiang Fengwu	向凤武		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1902	1959		chn_87	chn_87		In prison from 1948 to 1959. Died in prison in 1959.		generalsdk	medium
+cdr_chn_xiao_jimian	Xiao Jimian	萧冀勉		China					1900	1987			chn_dp33				generalsdk	medium
+cdr_chn_xiao_jinguang	Xiao Jinguang	萧劲光		China					1903-01-04	1989-03-29	ccp_yan	ccp_yan	ccp_yan			Q5966145	wikidata	medium
+cdr_chn_xiao_zhaopeng	Xiao Zhaopeng	萧兆鵬		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898				kws_d131				generalsdk	medium
+cdr_chn_xiao_zhichu	Xiao Zhichu	萧之楚		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897-03-05	1958-02-23	chn_c26	chn_c26	chn_c26			Q59588826	generalsdk; wikidata	high
+cdr_chn_xie_pufu	Xie Pufu	谢溥福		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1938	chn_d5				Fell in 1938.		generalsdk	medium
+cdr_chn_xing_qingzhong	Xing Qingzhong	邢清忠		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1899	1941		chn_d65					generalsdk	medium
+cdr_chn_xing_shilian	Xing Shilian	邢士廉		China							mck_jeh		mck_fen				zhwiki	low
+cdr_chn_xiong_shihui	Xiong Shihui	熊式辉	Shihui Xiong	China		Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1893-05-19	1974-01-21	chn_kia					Q11567900	generalsdk; wikidata	high
+cdr_chn_xu_honglin	Xu Honglin	许鸿林		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang					shn_d72				generalsdk	medium
+cdr_chn_xu_jiwu	Xu Jiwu	徐继武		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892	1951-04-27	chn_d48					Q109356425	generalsdk; wikidata	high
+cdr_chn_xu_liang	Xu Liang	徐梁		China		Shaojiang	Shaojiang	Zhongjiang	1899-03-24	1977-06-20	chn_cd3	chn_cd3	chn_cc2			Q11488689	generalsdk; wikidata	high
+cdr_chn_xu_liangyu	Xu Liangyu	许良玉		China				Shaojiang	1902	1963			chn_d78				generalsdk	medium
+cdr_chn_xu_qiming	Xu Qiming	徐启明		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1989	kws_d170						generalsdk	medium
+cdr_chn_xu_rulin	Xu Rulin	续儒林		China								shn_b218					generalsdk	medium
+cdr_chn_xu_shaozong	Xu Shaozong	许绍宗		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1967	chn_d161	chn_ag29 chn_c67					generalsdk	medium
+cdr_chn_xu_wenyao	Xu Wenyao	许文耀		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang					chn_d27				generalsdk	medium
+cdr_chn_xu_yuanquan	Xu Yuanquan	徐源泉		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1886	1960-11-11	chn_c10				In prison from 1939 to 1942.	Q8045153	generalsdk; wikidata	high
+cdr_chn_xu_zhijia	Xu Zhijia	徐之佳		China									chn_d86				generalsdk	medium
+cdr_chn_xuan_tiewu	Xuan Tiewu	宣铁吾		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1896	1964-02-06		chn_c91				Q10950070	generalsdk; wikidata	high
+cdr_chn_xue_yue	Xue Yue	薛岳		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Yiji Shangjiang	1896-12-26	1998-05-03		chn_wa9	chn_wa9		Chased the Red Army on its Long March, surrounded a Japanese division at Wanjialing in 1938 and held Changsha in 1939, 1941 and the New Year of 1942 by letting the enemy in and closing the bag behind him. Lost it in June 1944.	Q715405	generalsdk; wikidata; enwiki; zhwiki: 第三次长沙会战	medium
+cdr_chn_yan_ming	Yan Ming	严明		China				Shaojiang	1905	1948		chn_dr7	chn_dr7		Fell in 1948.		generalsdk	medium
+cdr_chn_yan_xishan	Yan Xishan	阎锡山	Yen Hsi-shan	China	Yiji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	Yiji Shangjiang	1883-08-08	1960-05-23	shn_ty	chn_wa2	chn_wa2		Ruled Shansi from 1911 to 1949 almost without a break, with a railway of his own gauge, his own arsenal and his own doctrine. Fought Japan in 1937 and his own New Army in December 1939; signed a truce with the Japanese on 11 September 1941 and let it come to nothing.	Q699698	generalsdk; wikidata; enwiki; zhwiki: 晋西事变; memory	medium
+cdr_chn_yan_yinggao	Yan Yinggao	严映皋		China				Shaojiang	1901	1994			chn_dn27				generalsdk	medium
+cdr_chn_yang_aiyuan	Yang Aiyuan	杨爱源		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1887	1959			shn_6g			Q5972479	generalsdk; wikidata	high
+cdr_chn_yang_bin	Yang Bin	杨彬		China	Shangxiao	Shaojiang	Zhongjiang	Zhongjiang	1898	1966		chn_88					generalsdk	medium
+cdr_chn_yang_bufei	Yang Bufei	杨步飞		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1900	1962	chn_d61						generalsdk	medium
+cdr_chn_yang_chengyuan	Yang Chengyuan	杨澄源		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1889	1970	shn_c34 shn_d69					Q109174799	generalsdk; wikidata	high
+cdr_chn_yang_deliang	Yang Deliang	杨德亮		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1904	1975		chn_c42 chn_d191	chn_c42 chn_d191				generalsdk	medium
+cdr_chn_yang_gancai	Yang Gancai	杨干才		China		Shaojiang	Shaojiang	Zhongjiang	1900-09-01	1949-04-24		chn_d134	chn_d134		Took his own life in 1949.	Q132085789	generalsdk; wikidata	high
+cdr_chn_yang_guozhen	Yang Guozhen	杨国桢		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang			chn_d147						generalsdk	medium
+cdr_chn_yang_hanyu	Yang Hanyu	杨汉域		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1905	1973	chn_d133	chn_c20	chn_c20				generalsdk	medium
+cdr_chn_yang_hanzhong	Yang Hanzhong	杨汉忠		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang			chn_d135						generalsdk	medium
+cdr_chn_yang_hongguang	Yang Hongguang	杨宏光		China		Shaojiang	Shaojiang	Zhongjiang	1892	1950	yun_d183	yun_d183	yun_cn3				generalsdk	medium
+cdr_chn_yang_jingyu	Yang Jingyu	杨靖宇		China					1905-02-13	1940-02-23	ccp_ne	ccp_ne			Led the partisans in the forests of southern Manchuria; hunted down, he fell alone on 23 February 1940. The Japanese opened his body and found nothing but bark, cotton and grass in his stomach.	Q4537814	wikidata; enwiki	medium
+cdr_chn_yang_junchang	Yang Junchang	杨俊昌		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1885	1952	kws_d171				In prison from 1938 to 1945.		generalsdk	medium
+cdr_chn_yang_qin_an	Yang Qin'an	杨勤安		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1890	1960		chn_d150	chn_d150				generalsdk	medium
+cdr_chn_yang_sen	Yang Sen	杨森		China	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1884	1977	chn_c20	chn_ag27	chn_ag27		A warlord of Szechwan who went to the front with his 20th Corps in 1937 and stayed there.		generalsdk; enwiki; memory	medium
+cdr_chn_yang_wenquan	Yang Wenquan	杨文瑔		China									chn_d50				zhwiki	low
+cdr_chn_yang_xianming	Yang Xianming	杨显明		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1897	1952		chn_d104			In prison from 1946 to 1947.		generalsdk	medium
+cdr_chn_yao_beichen	Yao Beichen	姚北辰		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1953		chn_d64	chn_d64				generalsdk	medium
+cdr_chn_yao_chun	Yao Chun	姚纯		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1940		chn_c36			Fell in 1940.		generalsdk	medium
+cdr_chn_yao_jingchuan	Yao Jingchuan	姚景川		China							hoc_cb13						generalsdk	medium
+cdr_chn_ye_peigao	Ye Peigao	叶佩高		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang				chn_d11					generalsdk	medium
+cdr_chn_ye_ting	Ye Ting	叶挺		China					1896-09-10	1946-04-08		ccp_n4			Commanded the New Fourth Army. Went to parley in January 1941 when Chungking's troops had surrounded it and was kept in prison until 1946; died in an aeroplane a month after.	Q715844	generalsdk; wikidata; enwiki; zhwiki: 新四军	medium
+cdr_chn_ye_zhao	Ye Zhao	叶肇		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1892	1953	chn_d160	chn_c66					generalsdk	medium
+cdr_chn_yin_rukeng	Yin Rukeng	殷汝耕		China							eho_pp				Head of the East Hopei that Japan's officers set up in 1935, through which it poured drugs and smuggled goods into China. Shot for treason at Nanking in December 1947.		enwiki: East Hebei Autonomous Government; memory	medium
+cdr_chn_yu_chencheng	Yu Chencheng	于琛澂		China							mck_san						zhwiki	low
+cdr_chn_yu_chengwan	Yu Chengwan	余程万		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1902	1955			chn_d57			Q8280393	generalsdk; wikidata	high
+cdr_chn_yu_hanmou	Yu Hanmou	余汉谋		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Yiji Shangjiang	1896	1981	chn_ag12	chn_ag12	chn_wa7 chn_ag12		Left his master Chen Jitang in July 1936, by which Kwangtung fell to Nanking. Lost Canton in ten days in October 1938. Held the north of the province to 1944.	Q5956144	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第六十三軍	medium
+cdr_chn_yu_jishi	Yu Jishi	俞济时		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1904-05-01	1990-01-25	chn_d58	chn_c86				Q8059935	generalsdk; wikidata	high
+cdr_chn_yu_shao	Yu Shao	余韶		China		Shaojiang	Shaojiang	Shaojiang	1891	1962		chn_d96	chn_d96			Q10886690	generalsdk; wikidata	high
+cdr_chn_yu_xuezhong	Yu Xuezhong	于学忠		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1890	1964	nea_51	chn_slu	chn_slu			Q5950777	generalsdk; wikidata	high
+cdr_chn_yu_zhenhe	Yu Zhenhe	于镇河		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1985			shn_c33				generalsdk	medium
+cdr_chn_yu_zhigong	Yu Zhigong	于治功		China									mck_tan				zhwiki	low
+cdr_chn_yu_zhishan	Yu Zhishan	于芷山		China					1879	1951-05	mck_army mck_fen	mck_army	mck_army			Q5969970	wikidata	medium
+cdr_chn_yuan_pu	Yuan Pu	袁朴		China			Shaojiang	Erji Shangjiang	1904-10-23	1991			chn_d8			Q65052201	generalsdk; wikidata	high
+cdr_chn_yuan_qingrong	Yuan Qingrong	袁庆荣		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1908-02-20	1989		shn_dn32	shn_dn32		In prison from 1948 to 1949.	Q109174797	generalsdk; wikidata	high
+cdr_chn_zeng_jiachu	Zeng Jiachu	曾戛初		China				Shaojiang				chn_dr5					generalsdk	medium
+cdr_chn_zeng_suyuan	Zeng Suyuan	曾甦元		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1960		chn_d124	chn_d124				generalsdk	medium
+cdr_chn_zeng_wanzhong	Zeng Wanzhong	曾万钟		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1894	1968	chn_c3 chn_d7	chn_ag5					generalsdk	medium
+cdr_chn_zeng_xiandong	Zeng Xiandong	曾宪栋		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1892		chn_d123	chn_d123					generalsdk	medium
+cdr_chn_zeng_youren	Zeng Youren	曾友仁		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1892	1976	chn_d158						generalsdk	medium
+cdr_chn_zeng_yujiang	Zeng Yujiang			China								chn_d158					generalsdk	high
+cdr_chn_zhai_zifeng	Zhai Zifeng	翟紫封		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1897	1947			chn_dp53				generalsdk	medium
+cdr_chn_zhan_shutang	Zhan Shutang	展书堂		China					1899	1941	chn_d81						generalsdk	medium
+cdr_chn_zhang_anping	Zhang Anping	章安平		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang				chn_d147	chn_d147				generalsdk	medium
+cdr_chn_zhang_bangben	Zhang Bangben	张邦本		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1883		chn_d164						generalsdk	medium
+cdr_chn_zhang_cemin	Zhang Cemin	张测民		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1906				chn_d22				generalsdk	medium
+cdr_chn_zhang_chi	Zhang Chi	张弛		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1891	1967		chn_d155					generalsdk	medium
+cdr_chn_zhang_chong	Zhang Chong	张冲		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1900	1980	yun_d184						generalsdk	medium
+cdr_chn_zhang_deneng	Zhang Deneng	张德能		China		Shaojiang	Shaojiang	Shaojiang	1899	1944		chn_d59	chn_d59		Executed in 1944.		generalsdk	medium
+cdr_chn_zhang_dingcheng	Zhang Dingcheng	张鼎丞		China					1898-12	1981-12-16			ccp_n4d7			Q3377521	wikidata	medium
+cdr_chn_zhang_dongkai	Zhang Dongkai	张东凯		China		Shaojiang	Shaojiang	Shaojiang				chn_dn24					generalsdk	medium
+cdr_chn_zhang_fakui	Zhang Fakui	张发奎	Chang Fa-kwei	China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1896	1980		chn_wa4	chn_wa4		Led the old 4th Army in the Northern Expedition, a rebel against Chiang more than once. At Shanghai in 1937, then in Kwangtung and Kwangsi to the end of the war; took the surrender at Canton and pressed for the trial of Tanaka Hisakazu.	Q697372	generalsdk; wikidata; enwiki	medium
+cdr_chn_zhang_gan	Zhang Gan	张淦		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1897	1959		kws_c7	kws_c7		In prison from 1949 to 1959. Died in prison in 1959.		generalsdk	medium
+cdr_chn_zhang_gong	Zhang Gong	张珙		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892			chn_d6					generalsdk	medium
+cdr_chn_zhang_guangqiong	Zhang Guangqiong	张光琼		China				Shaojiang	1907	1975			chn_d187				generalsdk	medium
+cdr_chn_zhang_guangwei	Zhang Guangwei	张光玮		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1971		kws_d174	kws_d174				generalsdk	medium
+cdr_chn_zhang_hanchu	Zhang Hanchu	张汉初		China		Shaojiang	Shaojiang	Shaojiang	1902	1977		chn_d25	chn_d25				generalsdk	medium
+cdr_chn_zhang_hanquan	Zhang Hanquan	张汉全		China				Zhongjiang	1896	1970			chn_dp29				generalsdk	medium
+cdr_chn_zhang_huatang	Zhang Huatang	张华棠		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1901	1977	chn_b44	chn_d30	chn_d30				generalsdk	medium
+cdr_chn_zhang_jiansun	Zhang Jiansun	张简荪		China				Zhongjiang	1899	1989	chn_b9						generalsdk	medium
+cdr_chn_zhang_jingjun	Zhang Jingjun	张敬俊		China				Zhongjiang	1898			shn_b205					generalsdk	medium
+cdr_chn_zhang_jinzhao	Zhang Jinzhao	张金照		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1902	1970	chn_d30						generalsdk	medium
+cdr_chn_zhang_jipeng	Zhang Jipeng	张际鹏		China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1906	1970			chn_d85				generalsdk	medium
+cdr_chn_zhang_junsong	Zhang Junsong	张君嵩		China				Shaojiang	1896	1948			chn_dp8		Fell in 1948.		generalsdk	medium
+cdr_chn_zhang_lanfeng	Zhang Lanfeng	张岚峰		China					1902-09-13	1952			rgc_su		In prison from 1947 to 1952. Died in prison in 1950.	Q11066962	generalsdk; wikidata	high
+cdr_chn_zhang_lingfu	Zhang Lingfu	张灵甫		China				Zhongjiang	1903-08-20	1947-05-16			chn_d58		Shot his wife in 1936 out of jealousy, was sentenced to ten years and let out within one to fight. Led the 58th Division at Changsha. Died with the 74th Division on Menglianggu in May 1947.	Q701463	generalsdk; wikidata; enwiki	high
+cdr_chn_zhang_qingyu	Zhang Qingyu	张庆余		China				Zhongjiang	1895	1963	eho_1						generalsdk	medium
+cdr_chn_zhang_qiong	Zhang Qiong	张琼		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1905	1943		chn_d50					generalsdk	medium
+cdr_chn_zhang_ruigui	Zhang Ruigui	张瑞贵		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1977	chn_d153	chn_c63 chn_d153	chn_c63				generalsdk	medium
+cdr_chn_zhang_shixi	Zhang Shixi	张世希		China		Shaojiang	Shaojiang	Zhongjiang	1903	1956			chn_dn33				generalsdk	medium
+cdr_chn_zhang_shou	Zhang Shou	张寿		China								chn_b20					memory	low
+cdr_chn_zhang_wenhong	Zhang Wenhong	张文鸿		China	Shangxiao	Shaojiang	Zhongjiang	Zhongjiang	1904	1975			kws_d189		In prison from 1949 to 1961.		generalsdk	medium
+cdr_chn_zhang_wenqing	Zhang Wenqing	张文清		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1896	1951	chn_d108	chn_d108	chn_c25		Executed in 1951.		generalsdk	medium
+cdr_chn_zhang_wenzhu	Zhang Wenzhu	张文铸		China							mck_tsi						zhwiki	low
+cdr_chn_zhang_xingbai	Zhang Xingbai	张性白		China				Zhongjiang				chn_d79					generalsdk	medium
+cdr_chn_zhang_xuanwu	Zhang Xuanwu	张宣武		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1907	1984			chn_d122				generalsdk	medium
+cdr_chn_zhang_xuezhong	Zhang Xuezhong	张雪中		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1899	1995			chn_c13				generalsdk	medium
+cdr_chn_zhang_yanchuan	Zhang Yanchuan	张言传		China		Shaojiang	Shaojiang	Shaojiang				chn_dr9	chn_dr9				generalsdk	medium
+cdr_chn_zhang_yantian	Zhang Yantian	张砚田		China				Zhongjiang			eho_2						generalsdk	medium
+cdr_chn_zhang_yaoming	Zhang Yaoming	张耀明		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1905	1972	chn_d25	chn_c52	chn_c52			Q11068987	generalsdk; wikidata	high
+cdr_chn_zhang_yi	Zhang Yi	张翼		China					1906	1973		shn_b201					generalsdk	medium
+cdr_chn_zhang_yichun	Zhang Yichun	张义纯		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1982-09-10		kws_c48			In prison from 1949 to 1950.	Q11487681	generalsdk; wikidata	high
+cdr_chn_zhang_yunyi	Zhang Yunyi	张云逸		China					1892-08-10	1974-11-19		ccp_n4n	ccp_n4d2			Q5966326	generalsdk; wikidata	high
+cdr_chn_zhang_yuting	Zhang Yuting	张玉珽		China				Shaojiang	1896	1957			chn_d130		In prison from 1948 to 1953.		generalsdk	medium
+cdr_chn_zhang_zhankui	Zhang Zhankui	张占魁		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1897	1954			chn_cd9		Executed in 1954.		generalsdk	medium
+cdr_chn_zhang_zhen	Zhang Zhen	张轸		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1894-04-18	1981-07-26		chn_c13				Q11067684	generalsdk; wikidata	high
+cdr_chn_zhang_zhengyu	Zhang Zhengyu	章拯宇		China		Shaojiang	Shaojiang	Shaojiang	1891	1976	shn_b3						generalsdk	medium
+cdr_chn_zhang_zhizhong	Zhang Zhizhong	张治中		China	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Erji Shangjiang	1890-10-27	1969-04-10	chn_cap					Q197347	generalsdk; wikidata	high
+cdr_chn_zhang_ziyun	Zhang Ziyun	张子云		China					1898	1980			chn_d181				generalsdk	medium
+cdr_chn_zhang_zizhong	Zhang Zizhong	张自忠		China	Zhongjiang	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	Zhongjiang (brevet Shangjiang)	1891-08-11	1940-05-16	hoc_38	chn_ag33 chn_c59			Mayor of Tientsin and in the last days of July 1937 ruler of Peiping for the Japanese to deal with, for which he was called a traitor. Commanded at Linyi and east of the Han river and fell at Nankwatien on 16 May 1940.	Q706851	generalsdk; wikidata; enwiki; zhwiki: 國民革命軍第五十九軍	high
+cdr_chn_zhao_biguang	Zhao Biguang	赵璧光		China	Shangxiao	Shaojiang	Shaojiang	Shaojiang	1901	1975			chn_d149				generalsdk	medium
+cdr_chn_zhao_chengshou	Zhao Chengshou	赵承绶		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1966-10-01	shn_cc1		shn_7g			Q8070512	generalsdk; wikidata	high
+cdr_chn_zhao_dengyu	Zhao Dengyu	赵登禹		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1937-07-28	hoc_132				Fell in 1937.	Q4261993	generalsdk; wikidata	high
+cdr_chn_zhao_dingchang	Zhao Dingchang	赵定昌		China		Shaojiang	Shaojiang	Shaojiang	1904		chn_d33						generalsdk	medium
+cdr_chn_zhao_gong	Zhao Gong	赵恭		China				Shaojiang	1908	1949			shn_dp44		Fell in 1949.		generalsdk	medium
+cdr_chn_zhao_gongwu	Zhao Gongwu	赵公武		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900-11-12	1952-10-11		chn_d2	chn_d2			Q112966728	generalsdk; wikidata	high
+cdr_chn_zhao_jin	Zhao Jin	赵晋		China				Shaojiang	1896	1984		shn_d71					generalsdk	medium
+cdr_chn_zhao_jiping	Zhao Jiping	赵季平		China		Shaojiang	Shaojiang	Shaojiang					chn_dp6				generalsdk	medium
+cdr_chn_zhao_shaozong	Zhao Shaozong	赵绍宗		China		Shaojiang	Shaojiang	Shaojiang				chn_d116					generalsdk	medium
+cdr_chn_zhao_shiling	Zhao Shiling	赵世铃		China				Shaojiang	1902	1949			shn_c43		Executed in 1949.		generalsdk	medium
+cdr_chn_zhao_shoushan	Zhao Shoushan	赵寿山		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1894-11-12	1965-06-20	chn_d17	chn_c4g	chn_c4g			Q7929363	generalsdk; wikidata	high
+cdr_chn_zhao_xiguang	Zhao Xiguang	赵锡光		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1955	chn_d96	chn_d167	chn_c36			Q19825447	generalsdk; wikidata	high
+cdr_chn_zhao_xitian	Zhao Xitian	赵锡田		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1907			chn_d3					generalsdk	medium
+cdr_chn_zhao_yi	Zhao Yi	赵毅		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1898	1967	chn_d109						generalsdk	medium
+cdr_chn_zhao_zhenfan	Zhao Zhenfan	赵镇藩		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1967			chn_d116				generalsdk	medium
+cdr_chn_zheng_dazhang	Zheng Dazhang	郑大章		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang (brevet Shangjiang)	1891	1960	chn_cd9					Q60991440	generalsdk; wikidata	high
+cdr_chn_zheng_dongguo	Zheng Dongguo	郑洞国		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1903-01-13	1991-01-27	chn_d2	chn_dh1	chn_c8		In prison from 1948 to 1949.	Q11643927	generalsdk; wikidata	high
+cdr_chn_zheng_tingfeng	Zheng Tingfeng	郑挺锋		China				Shaojiang	1906-05-03	1961-04-19			chn_d198			Q65052208	generalsdk; wikidata	high
+cdr_chn_zheng_zuomin	Zheng Zuomin	郑作民		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1902	1940		chn_d9			Fell in 1940.		generalsdk	medium
+cdr_chn_zhong_song	Zhong Song	钟松		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1995		chn_d61	chn_d61				generalsdk	medium
+cdr_chn_zhong_yi	Zhong Yi	钟毅		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1901	1940		kws_d173			Took his own life in 1940.		generalsdk	medium
+cdr_chn_zhong_youde	Zhong Youde	钟有德		China									shn_dp38				generalsdk	medium
+cdr_chn_zhou_ai	Zhou Ai	周碞	Zhou Yan	China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895-11-11	1953-07-23		chn_c75	chn_ag26 chn_c75			Q116179570	generalsdk; wikidata	high
+cdr_chn_zhou_fucheng	Zhou Fucheng	周福成		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1898	1953	chn_d116	chn_c53	chn_c53		In prison from 1948 to 1953.	Q11416928	generalsdk; wikidata	high
+cdr_chn_zhou_guanglie	Zhou Guanglie	周光烈		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1895	1981	chn_d113						generalsdk	medium
+cdr_chn_zhou_hunyuan	Zhou Hunyuan	周浑元		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1938-01-18	chn_c36					Q25929899	generalsdk; wikidata	high
+cdr_chn_zhou_jianzhi	Zhou Jianzhi	周建祉		China									shn_dp46				generalsdk	medium
+cdr_chn_zhou_qingxiang	Zhou Qingxiang	周庆祥		China					1904	1948			chn_d3		Executed in 1948.	Q10920571	generalsdk; wikidata	high
+cdr_chn_zhou_shaoxuan	Zhou Shaoxuan	周绍轩		China	Shaojiang	Shaojiang	Shaojiang	Zhongjiang	1890	1973		chn_d146					generalsdk	medium
+cdr_chn_zhou_shimian	Zhou Shimian	周士冕		China			Shaojiang	Shaojiang	1903	1953	chn_d49		chn_d167				generalsdk	medium
+cdr_chn_zhou_tiren	Zhou Tiren	周体仁		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1895	1954			chn_c3				generalsdk	medium
+cdr_chn_zhou_xiangchu	Zhou Xiangchu	周祥初		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1900	1974-08-16	chn_d43	chn_c87				Q98765771	generalsdk; wikidata	high
+cdr_chn_zhou_yan	Zhou Yan	周碞		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1895-11-11	1953-07-23	chn_d6					Q116179570	generalsdk; wikidata	high
+cdr_chn_zhou_yuying	Zhou Yuying	周毓英		China		Shaojiang	Shaojiang	Zhongjiang	1895			chn_d113					generalsdk	medium
+cdr_chn_zhou_zuhuang	Zhou Zuhuang	周祖晃		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1893	1959			kws_c46				generalsdk	medium
+cdr_chn_zhou_zunshi	Zhou Zunshi	周遵时		China		Shaojiang	Shaojiang	Shaojiang		1971		chn_d20	chn_d20				generalsdk	medium
+cdr_chn_zhu_de	Zhu De	朱德		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang	1886-12-01	1976-07-06	ccp_8	ccp_8	ccp_8		Commander in chief of the Red Army since 1928 and of the Eighth Route Army. Head of the army that won the civil war.	Q22513	generalsdk; wikidata; enwiki	medium
+cdr_chn_zhu_dingqing	Zhu Dingqing	朱鼎卿		China	Shangxiao	Shaojiang	Shaojiang	Zhongjiang	1902	1982-05-24			chn_d13			Q11521573	generalsdk; wikidata	high
+cdr_chn_zhu_hongxun	Zhu Hongxun	朱鸿勋		China	Shaojiang	Shaojiang	Shaojiang	Shaojiang		1941	chn_d130	chn_d130			Fell in 1941.		generalsdk	medium
+cdr_chn_zhu_huaibing	Zhu Huaibing	朱怀冰		China	Shaojiang	Zhongjiang	Zhongjiang	Zhongjiang	1892-11-17	1968-11-14	chn_d94	chn_c97				Q11094055	generalsdk; wikidata	high
+cdr_chn_zhu_julin	Zhu Julin	朱钜林		China					1904	1988			chn_cd7				generalsdk	medium
+cdr_chn_zhu_shaoliang	Zhu Shaoliang	朱绍良		China	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	Erji Shangjiang	1891	1963		chn_wa8	chn_wa8			Q701196	generalsdk; wikidata	high
+cdr_chn_zhu_xianian	Zhu Xianian	祝夏年		China				Shaojiang	1902	1990			chn_dp57				generalsdk	medium
+cdr_chn_zhu_yaohua	Zhu Yaohua	朱耀华		China	Zhongjiang	Zhongjiang	Zhongjiang	Zhongjiang	1891	1951	chn_d18				Executed in 1951.		generalsdk	medium
+cdr_chn_zhu_yue	Zhu Yue	朱岳		China				Zhongjiang	1902	1978		chn_d190	chn_d190				generalsdk	medium
+cdr_chn_zou_hong	Zou Hong	邹洪	Hong Zou	China	Shaojiang	Shaojiang	Zhongjiang	Zhongjiang	1897	1945-04-16			chn_cp2			Q15949665	generalsdk; wikidata	high
+cdr_jpn_abe_norihide	Abe Norihide	阿部規秀	Norihide Abe	Japan	Taisa	Shosho	Chujo	Chujo	1887-09-08	1939-11-07		jpn_b2			Fell in 1939.	Q11657944	generalsdk; wikidata	high
+cdr_jpn_akashiba_yaezo	Akashiba Yaezo	赤柴八重蔵	Yaezō Akashiba	Japan	Taisa	Shosho	Chujo	Chujo	1892-06-18	1977-01-09			jpn_d25			Q11635736	generalsdk; wikidata	high
+cdr_jpn_akashika_tadashi	Akashika Tadashi	赤鹿理	Tadashi Akashika	Japan	Taisa	Shosho	Shosho	Chujo	1888-07-04	1958-08-15			jpn_b13			Q118697630	generalsdk; wikidata	high
+cdr_jpn_akiyama_yoshimichi	Akiyama Yoshimichi	秋山義兌	Yoshimitsu Akiyama	Japan	Shosho	Chujo	Chujo	Chujo	1886-10-03	1945-08-17		jpn_b5			Took his own life in 1945.	Q117459947	generalsdk; wikidata	high
+cdr_jpn_amakasu_jutaro	Amakasu Jutaro	甘粕重太郎	Shigetarō Amakasu	Japan	Shosho	Chujo	Chujo	Chujo	1886-01-11	1958-03-26		jpn_d33	jpn_amg			Q11574291	generalsdk; wikidata	high
+cdr_jpn_anami_korechika	Anami Korechika	阿南惟幾	Korechika Anami	Japan	Shosho	Chujo	Chujo	Taisho	1887-02-21	1945-08-15		jpn_d109	jpn_a11		Led the 109th Division in Shansi and the 11th Army twice against Changsha; the second time, in the winter of 1941, on his own will and to his cost. Minister of War in 1945; took his own life on the morning of the surrender.	Q485453	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_ando_rikichi	Ando Rikichi	安藤利吉	Rikichi Andō	Japan	Chujo	Chujo	Chujo	Taisho	1884-04-03	1946-04-19		jpn_a21	jpn_tai	charged	Led the 21st Army at Canton, whose troops marched into northern Indochina in 1940; last governor of Formosa. War crimes: held by China over fourteen American airmen who were shot on Formosa after a trial; took poison in prison at Shanghai on 19 April 1946.	Q203012	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_aoki_seiichi	Aoki Seiichi	青木成一	Seiichi Aoki	Japan	Taisa	Shosho	Chujo	Chujo	1892-01-29	1977-10-13			jpn_d40			Q117468181	generalsdk; wikidata	high
+cdr_jpn_baba_masao	Baba Masao	馬場正郎	Masao Baba	Japan	Taisa	Shosho	Chujo	Chujo	1892-01-07	1947-08-07			jpn_d53	convicted	Cavalryman; first commander of the 53rd Division, later of the 37th Army in Borneo. War crimes: death by an Australian military court at Rabaul, 2 June 1947, for the marches from Sandakan to Ranau, which he let go on although he knew the state of the prisoners; hanged on 7 August 1947.	Q797538	generalsdk; wikidata; lawreports; enwiki; jawiki	high
+cdr_jpn_doihara_kenji	Doihara Kenji	土肥原賢二	Kenji Doihara	Japan	Chujo	Chujo	Taisho	Taisho	1883-08-08	1948-12-23	jpn_d14	jpn_a5		convicted	The army's plotter in China: he brought Pu Yi to Manchuria in 1931 and worked to split off the north. Led the 14th Division and the 5th Army. War crimes: death by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war and for withholding food and medicine from prisoners of war in Malaya, Sumatra, Java and Borneo; hanged on 23 December 1948.	Q74296	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_fujii_suekichi	Fujii Suekichi	富士井末吉	Suekichi Fujii	Japan	Taisa	Shosho	Shosho	Shosho	1886-02-06	1968-01-28		jpn_b11				Q123406800	generalsdk; wikidata	high
+cdr_jpn_fujita_susumu	Fujita Susumu	藤田進		Japan	Chujo	Chujo	Chujo	Chujo	1884	1959		jpn_d3					generalsdk	medium
+cdr_jpn_hamamoto_kisaburo	Hamamoto Kisaburo	浜本喜三郎	Kisaburō Hamamoto	Japan	Shosho	Chujo	Chujo	Chujo	1885-05-22	1956-10-14		jpn_d104				Q11557702	generalsdk; wikidata	high
+cdr_jpn_harada_kumakichi	Harada Kumakichi	原田熊吉	Kumakichi Harada	Japan	Taisa	Shosho	Chujo	Chujo	1888-08-08	1947-05-28			jpn_d35	convicted	The army's man for the governments it set up in China; led the 35th Division, then ruled Java from 1942 to 1945. War crimes: hanged at Changi, Singapore, on 28 May 1947; the sources we have do not say for which deeds.	Q10911322	generalsdk; wikidata; jawiki	medium
+cdr_jpn_hasunuma_shigeru	Hasunuma Shigeru	蓮沼蕃	Shigeru Hasunuma	Japan	Chujo	Chujo	Taisho	Taisho	1883-03-26	1954-02-20	jpn_d9					Q11621692	generalsdk; wikidata	high
+cdr_jpn_hata_juichi	Hata Juichi	波田重一	Jūichi Hada	Japan	Shosho	Chujo	Chujo	Chujo	1885-10-22	1961-02-03		jpn_d19				Q11555586	generalsdk; wikidata	high
+cdr_jpn_hata_shunroku	Hata Shunroku	畑俊六	Shunroku Hata	Japan	Chujo	Taisho	Taisho	Gensui	1879-07-26	1962-05-10	jpn_tai		jpn_cc	convicted	Commanded in central China in 1938, took Hankow with it, was Minister of War, and from March 1941 to November 1944 led the whole China Expeditionary Army. War crimes: imprisonment for life by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war and because he did nothing against the atrocities that his troops in China committed on a large scale; released in 1955.	Q706485	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_hayashi_yoshitaro	Hayashi Yoshitaro	林芳太郎	Yoshitarō Hayashi	Japan	Taisa	Shosho	Shosho	Chujo	1889-10-03	1963-06-08			jpn_b7			Q11533290	generalsdk; wikidata	high
+cdr_jpn_higuchi_kiichiro	Higuchi Kiichiro	樋口季一郎	Kiichiro Higuchi	Japan	Taisa	Shosho	Chujo	Chujo	1888-08-20	1970-10-11			jpn_d9		As head of the army's agency at Harbin he let Jews who had fled Germany pass through Manchuria in 1938. Led the 9th Division, later the army in the north.	Q974210	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_hirabayashi_morito	Hirabayashi Morito	平林盛人	Morito Hirabayashi	Japan			Chujo	Chujo	1887-11-10	1969-05-21			jpn_d17			Q11483127	wikidata; jawiki	medium
+cdr_jpn_hirata_kenkichi	Hirata Kenkichi	平田健吉	Kenkichi Hirata	Japan	Shosho	Chujo	Chujo	Chujo	1885	1975-11-09		jpn_d37				Q64783786	wikidata; jawiki	medium
+cdr_jpn_hirono_takichi	Hirono Takichi	広野太吉		Japan	Shosho	Chujo	Chujo	Chujo	1887-01-04	1943-04-19		jpn_d17				Q121355784	wikidata; jawiki	medium
+cdr_jpn_honda_masaki	Honda Masaki	本多政材	Masaki Honda	Japan	Taisa	Shosho	Chujo	Chujo	1889-05-17	1964-07-17			jpn_d8			Q11093360	generalsdk; wikidata	high
+cdr_jpn_honma_masaharu	Honma Masaharu	本間雅晴	Masaharu Homma	Japan	Shosho	Chujo	Chujo	Chujo	1887-11-27	1946-04-03		jpn_d27	jpn_a14	convicted	Spoke English and knew England well. Led the 27th Division around Tientsin, then the 14th Army that took the Philippines, and was put aside for being slow. War crimes: death by an American military commission at Manila, February 1946, for the march from Bataan and the other atrocities of his troops; shot on 3 April 1946.	Q517297	generalsdk; wikidata; enwiki; jawiki; morton	high
+cdr_jpn_horii_tomitaro	Horii Tomitaro	堀井富太郎	Tomitarō Horii	Japan		Taisa	Shosho	Shosho	1890-11-07	1942-11-23			jpn_ss		Took Guam and Rabaul with the South Seas Detachment and came within sight of Port Moresby over the Owen Stanley range. Drowned in the Kumusi river in November 1942.	Q710069	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_hyakutake_haruyoshi	Hyakutake Haruyoshi	百武晴吉	Harukichi Hyakutake	Japan	Shosho	Chujo	Chujo	Chujo	1888-05-25	1947-03-10		jpn_b4				Q518209	generalsdk; wikidata	high
+cdr_jpn_ide_tetsuzo	Ide Tetsuzo	井出鉄蔵	Tetsuzō Ide	Japan	Taisa	Shosho	Chujo	Chujo	1886-08-12	1946-10-30			jpn_d32			Q123406949	generalsdk; wikidata	high
+cdr_jpn_iida_sadakata	Iida Sadakata	飯田貞固	Sadakata Iida; Sadakate Iida	Japan	Chujo	Chujo	Chujo	Chujo	1884-02-18	1977-09-15	jpn_d1g	jpn_d1g				Q11666605	generalsdk; wikidata	high
+cdr_jpn_iida_shojiro	Iida Shojiro	飯田祥二郎	Shōjirō Iida	Japan	Shosho	Chujo	Chujo	Chujo	1888-08-08	1980-01-23			jpn_a15		Led the Guards, the first 25th Army in Indochina and the 15th Army through Siam into Burma. A Soviet prisoner from 1945 to 1950.	Q710146	generalsdk; wikidata; jawiki	high
+cdr_jpn_iimura_jo	Iimura Jo	飯村穣	Jo Iimura	Japan	Shosho	Chujo	Chujo	Chujo	1888-05-20	1976-02-21			jpn_a5			Q472531	generalsdk; wikidata	high
+cdr_jpn_iinuma_mamoru	Iinuma Mamoru	飯沼守	Mamoru Iinuma	Japan	Taisa	Shosho	Chujo	Chujo	1888-11-25	1978-03-21			jpn_d110			Q11666432	generalsdk; wikidata	high
+cdr_jpn_ikenoue_kenkichi	Ikenoue Kenkichi	池ノ上賢吉	Kenkichi Ikenōe	Japan	Taisa	Shosho	Shosho	Shosho	1887	1975			jpn_b9				generalsdk	medium
+cdr_jpn_imamura_hitoshi	Imamura Hitoshi	今村均	Hitoshi Imamura	Japan	Shosho	Chujo	Chujo	Taisho	1886-06-28	1968-10-04		jpn_d5	jpn_a16	convicted	Took Nanning with the 5th Division in 1939 and Java with the 16th Army in 1942; held Rabaul to the end. Thought too mild by Tokyo for his rule of Java. War crimes: ten years by an Australian military court at Rabaul, May 1947, for not controlling his men, who committed brutal atrocities; a Dutch court at Batavia acquitted him. He asked to serve his time with his men on Manus.	Q356347	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_inaba_shiro	Inaba Shiro	稲葉四郎	Shirō Inaba	Japan	Shosho	Chujo	Chujo	Chujo	1885-12-15	1948-03-13		jpn_d6				Q11596917	generalsdk; wikidata	high
+cdr_jpn_iseki_mitsuru	Iseki Mitsuru	井関仭	Mitsuru Iseki	Japan	Taisa	Shosho	Chujo	Chujo	1888-12-12	1956-04-02			jpn_d36			Q118143311	generalsdk; wikidata	high
+cdr_jpn_iseki_takamasa	Iseki Takamasa	井関隆昌		Japan	Shosho	Chujo	Chujo	Chujo	1886-12-28	1964-08-29		jpn_d14				Q121355662	generalsdk; wikidata	high
+cdr_jpn_ishida_morihide	Ishida Morihide	石田保秀		Japan	Shosho	Chujo	Chujo	Chujo	1888-04-01	1969-07-01	jpn_c3					Q131226436	generalsdk; wikidata	high
+cdr_jpn_ishiguro_teizo	Ishiguro Teizo	石黒貞蔵	Teizō Ishiguro	Japan	Taisa	Shosho	Chujo	Chujo	1887-10-15	1950-01-08			jpn_d28			Q11587349	generalsdk; wikidata	high
+cdr_jpn_ishiwara_kanji	Ishiwara Kanji	石原莞爾	Kanji Ishiwara	Japan	Shosho	Chujo	Chujo	Chujo	1889-01-18	1949-08-15		jpn_d16			Planned the seizure of Mukden in 1931 with Itagaki; as head of operations in 1937 he was against a war with China. Put on the retired list by Tojo in March 1941. A witness, not an accused, at Tokyo.	Q715235	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_isogai_rensuke	Isogai Rensuke	磯谷廉介	Rensuke Isogai	Japan	Chujo	Chujo	Chujo	Chujo	1886-09-03	1967-06-06	jpn_d10			convicted	Led the 10th Division down to Taierhchwang, was chief of staff of the Kwantung Army during Nomonhan and governor of Hong Kong from 1942 to 1944. War crimes: imprisonment for life by the Chinese military tribunal at Nanking, 22 July 1947, for crimes under the occupation of Hong Kong; released in 1952.	Q660129	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_itagaki_seishiro	Itagaki Seishiro	板垣征四郎	Seishirō Itagaki	Japan	Chujo	Chujo	Taisho	Taisho	1885-01-21	1948-12-23	jpn_d5		jpn_kor	convicted	On the Kwantung Army's staff he helped to stage the incident of Mukden in 1931 and to set up Manchukuo. Led the 5th Division in Shansi, whose supplies Lin Biao took at Pinghsingkwan, and before Taierhchwang; Minister of War 1938 to 1939. War crimes: death by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war and for the starving of prisoners of war and internees in Java, Sumatra, Malaya and Borneo in 1945; hanged on 23 December 1948.	Q704374	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_ito_masayoshi	Ito Masayoshi	伊東政喜	Masayoshi Itō	Japan	Chujo	Chujo	Chujo	Chujo	1881-09-07	1959-12-13	jpn_d3					Q11379502	generalsdk; wikidata	high
+cdr_jpn_iwai_torajiro	Iwai Torajiro	磐井虎二郎	Torajirō Iwai	Japan		Shosho	Shosho	Chujo	1889	1981-11-16			jpn_b6			Q63131437	generalsdk; wikidata	high
+cdr_jpn_iwamatsu_yoshio	Iwamatsu Yoshio	岩松義雄	Yoshio Iwamatsu	Japan	Shosho	Chujo	Chujo	Chujo	1886-05-03	1958-04-18		jpn_d15	jpn_a1			Q11475201	generalsdk; wikidata	high
+cdr_jpn_kanda_masatane	Kanda Masatane	神田正種	Masatane Kanda	Japan	Taisa	Shosho	Chujo	Chujo	1890-04-24	1983-01-15			jpn_d6	convicted	Led the 6th Division at Changsha and on Bougainville. War crimes: fourteen years by an Australian military court for deeds under his command; released in 1952. The sources differ on the year, 1947 or 1948, and do not say what for.	Q2074937	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_kasahara_yukio	Kasahara Yukio	笠原幸雄	Yukio Kasahara	Japan	Taisa	Shosho	Chujo	Chujo	1889-11-06	1988-01-02			jpn_d12			Q2370190	generalsdk; wikidata	high
+cdr_jpn_kasai_heijuro	Kasai Heijuro	笠井平十郎		Japan	Chujo	Chujo	Chujo	Chujo	1884	1973	jpn_cg						generalsdk	medium
+cdr_jpn_katamura_shihachi	Katamura Shihachi	片村四八	Shihachi Katamura	Japan	Taisa	Shosho	Chujo	Chujo	1888-11-16	1969-08-16			jpn_d54			Q11569826	generalsdk; wikidata	high
+cdr_jpn_kataoka_tadasu	Kataoka Tadasu	片岡董	Tadasu Kataoka	Japan		Taisa	Shosho	Chujo	1894-04-12	1963-04-21			jpn_c3			Q9017302	generalsdk; wikidata	high
+cdr_jpn_kawabe_masakazu	Kawabe Masakazu	河辺正三	Masakazu Kawabe	Japan	Shosho	Chujo	Chujo	Taisho	1886-12-05	1965-03-02	jpn_cgb		jpn_a3	charged	Commanded the brigade at Fengtai whose night exercise ended at the Marco Polo Bridge on 7 July 1937, and in 1944 the army in Burma that was destroyed before Imphal. War crimes: arrested as a suspect in December 1945, let go in 1947 without a trial.	Q712520	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_kawagishi_bunzaburo	Kawagishi Bunzaburo	川岸文三郎	Bunzaburō Kawagishi	Japan	Chujo	Chujo	Chujo	Chujo	1882-01-01	1957-06-16	jpn_d20					Q4997989	generalsdk; wikidata	high
+cdr_jpn_kawamura_kyosuke	Kawamura Kyosuke	河村恭輔	Kyōsuke Kawamura	Japan	Chujo	Chujo	Chujo	Chujo	1883-07-26	1950-02-26	jpn_d1					Q11553922	generalsdk; wikidata	high
+cdr_jpn_kawanami_hisoka	Kawanami Hisoka	川並密	Hisoka Kawanami; Mitsu Kawanami	Japan	Taisa	Shosho	Chujo	Chujo	1891-03-22	1978-11-04			jpn_d14			Q11477619	generalsdk; wikidata	high
+cdr_jpn_kawata_tsuchitaro	Kawata Tsuchitaro	河田槌太郎	Tsuchitarō Kawada	Japan		Taisa	Shosho	Chujo	1889-08-20	1964-02-12			jpn_b10			Q11554037	generalsdk; wikidata	high
+cdr_jpn_kimura_heitaro	Kimura Heitaro	木村兵太郎	Heitarō Kimura	Japan	Shosho	Chujo	Chujo	Taisho	1888-09-28	1948-12-23		jpn_d32		convicted	Led the 32nd Division in Shantung, was Vice Minister of War and commanded in Burma in 1944. War crimes: death by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war, for putting prisoners of war to work on the Burma-Siam railway and for letting atrocities go on in Burma; hanged on 23 December 1948.	Q712861	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_kinoshita_isamu	Kinoshita Isamu	木下勇		Japan		Shosho	Shosho	Chujo	1893	1945		jpn_c3					generalsdk	medium
+cdr_jpn_kita_seiichi	Kita Seiichi	喜多誠一	Seiichi Kita	Japan	Shosho	Chujo	Chujo	Taisho	1886-12-20	1947-08-07			jpn_a6		Head of the army's agency in North China in 1937, later of the 6th Army. Died a prisoner of the Soviet Union, in 1947 by jawiki, in 1952 by generalsdk.	Q10923570	generalsdk; wikidata; jawiki; memory	medium
+cdr_jpn_kitano_kenzo	Kitano Kenzo	北野憲造	Kenzō Kitano	Japan	Taisa	Shosho	Chujo	Chujo	1889-08-24	1960-07-25			jpn_d4			Q10904030	generalsdk; wikidata	high
+cdr_jpn_kodama_tomoo	Kodama Tomoo	児玉友雄	Tomō Kodama	Japan	Chujo	Chujo	Chujo	Chujo	1881-10-23	1961-05-09	jpn_d16	jpn_tai				Q10891091	generalsdk; wikidata	high
+cdr_jpn_koiso_kuniaki	Koiso Kuniaki	小磯国昭	Kuniaki Koiso	Japan	Chujo	Taisho	Taisho	Taisho	1880-03-22	1950-11-03	jpn_kor			convicted	Chief of staff of the Kwantung Army when Jehol was taken, commander and later governor in Korea, Prime Minister from July 1944 to April 1945. War crimes: imprisonment for life by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war and for letting the ill-treatment of prisoners go on though he knew of it; died in prison in November 1950.	Q315549	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_koito_gyoichi	Koito Gyoichi	鯉登行一	Gyōichi Koito	Japan	Taisa	Shosho	Chujo	Chujo	1891-03-27	1972-11-16			jpn_d7			Q11674246	generalsdk; wikidata	high
+cdr_jpn_komatsubara_michitaro	Komatsubara Michitaro	小松原道太郎	Michitarō Komatsubara	Japan	Shosho	Chujo	Chujo	Chujo	1885-07-20	1940-10-06		jpn_d23			Knew Russia well and lost the 23rd Division at Nomonhan. Afterwards he and Ogisu made two of his officers who had fallen back kill themselves. Died in October 1940.	Q715780	generalsdk; wikidata; jawiki	medium
+cdr_jpn_komoda_koichi	Komoda Koichi	菰田康一	Kōichi Komoda	Japan	Taisa	Shosho	Chujo	Chujo	1888-10-08	1974-11-22			jpn_d104			Q63978680	generalsdk; wikidata	high
+cdr_jpn_kozuki_yoshio	Kozuki Yoshio	上月良夫	Yoshio Kōzuki	Japan	Taisa	Shosho	Chujo	Chujo	1886-11-07	1971-04-03			jpn_d19			Q11359115	generalsdk; wikidata	high
+cdr_jpn_kudo_ryoichi	Kudo Ryoichi	工藤良一	Ryōichi Kudō	Japan		Taisa	Taisa	Shosho	1896-10-02	1959-01-26			jpn_tg2			Q11479629	generalsdk; wikidata	high
+cdr_jpn_kunisaki_noboru	Kunisaki Noboru	国崎登	Noboru Kunisaki	Japan	Shosho	Chujo	Chujo	Chujo	1886-08-20	1960-11-27		jpn_d7				Q11420838	generalsdk; wikidata	high
+cdr_jpn_kuno_seiichi	Kuno Seiichi	久納誠一	Seiichi Kuno	Japan	Shosho	Chujo	Chujo	Chujo	1887-03-04	1962-03-13		jpn_d18				Q6139933	generalsdk; wikidata	high
+cdr_jpn_kurabayashi_kimihide	Kurabayashi Kimihide	倉林公任		Japan		Taisa	Shosho	Shosho	1886-12-30	1969-02-13			jpn_bg4			Q121355628	generalsdk; wikidata	high
+cdr_jpn_kuroda_shigenori	Kuroda Shigenori	黒田重徳	Shigenori Kuroda	Japan	Shosho	Chujo	Chujo	Chujo	1887-10-25	1954-04-30		jpn_d26		convicted	Led the 26th Division, commanded in the Philippines from 1943 until Yamashita came. War crimes: life by a Philippine military court at Manila, July 1949, for what his troops did there to nearly 3,000 people; pardoned by President Quirino in October 1951.	Q5307583	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_kusumoto_sanetaka	Kusumoto Sanetaka	楠本実隆		Japan	Taisa	Shosho	Chujo	Chujo	1890	1979-10-11			jpn_d57			Q65095779	generalsdk; wikidata	high
+cdr_jpn_kuwaki_takaaki	Kuwaki Takaaki	桑木崇明	Takaakira Kuwaki	Japan	Chujo	Chujo	Chujo	Chujo	1885-10-22	1945-12-06		jpn_d110				Q11113049	generalsdk; wikidata	high
+cdr_jpn_maeda_osamu	Maeda Osamu	前田治		Japan	Shosho	Chujo	Chujo	Chujo	1887	1940		jpn_d35			Fell in 1940.		generalsdk	medium
+cdr_jpn_mai_tsutao	Mai Tsutao	舞伝男	Deno Mai	Japan	Shosho	Chujo	Chujo	Chujo	1885	1974-10-15		jpn_d36				Q64783349	generalsdk; wikidata	high
+cdr_jpn_mano_goro	Mano Goro	真野五郎		Japan	Taisa	Shosho	Shosho	Chujo	1890-10-02	1956-12-07			jpn_b2			Q121355706	generalsdk; wikidata	high
+cdr_jpn_maruyama_masao	Maruyama Masao	丸山政男	Masao Maruyama	Japan	Taisa	Shosho	Chujo	Chujo	1889-09-13	1957-11-11			jpn_d2	acquitted	Took the 2nd Division to Java in 1942 and to Guadalcanal, where it was destroyed. War crimes: acquitted by a Dutch court at Batavia, December 1949.	Q327121	generalsdk; wikidata; jawiki	medium
+cdr_jpn_maruyama_sadamu	Maruyama Sadamu	丸山定		Japan		Shosho	Shosho	Shosho	1888	1959		jpn_b12					generalsdk	medium
+cdr_jpn_matsui_kanichi	Matsui Kanichi	松井貫一		Japan		Shosho	Shosho	Shosho	1891-04-13	1986-05-02			jpn_b19			Q123406688	wikidata; jawiki	medium
+cdr_jpn_matsui_mikoto	Matsui Mikoto	松井命	Makoto Matsui	Japan	Chujo	Chujo	Chujo	Chujo	1883-12-12	1970-09-29	jpn_d4					Q11529086	wikidata; jawiki	medium
+cdr_jpn_matsui_takuro	Matsui Takuro	松井太久郎	Takurō Matsui	Japan		Shosho	Chujo	Chujo	1887-12-03	1969-06-10			jpn_d5		Dealt with the Chinese for the army's agency at Peiping in July 1937. Led the 5th Division down Malaya. Soldiers killed Chinese in great numbers at Singapore after its fall; the British asked China for him, but he went home and was never tried.	Q1909098	wikidata; jawiki	medium
+cdr_jpn_mike_kazuo	Mike Kazuo	三毛一夫	Kazuo Mike	Japan	Chujo	Chujo	Chujo	Chujo	1883-05-20	1973-09-01	jpn_d7					Q64784067	generalsdk; wikidata	high
+cdr_jpn_mizuhara_yoshishige	Mizuhara Yoshishige	水原義重	Yoshishige Mizuhara	Japan	Taisa	Shosho	Chujo	Chujo	1887-09-03	1968-08-13		jpn_b7				Q118697590	generalsdk; wikidata	high
+cdr_jpn_mizuno_makoto	Mizuno Makoto	水野信		Japan	Taisa	Shosho	Shosho	Shosho	1885-05-12	1976-04-17		jpn_b10				Q123406747	generalsdk; wikidata	high
+cdr_jpn_mori_suehiro	Mori Suehiro	毛利末広	Suehiro Mōri	Japan		Taisa	Shosho	Chujo	1890-12-15	1953-11-29			jpn_b3			Q117289146	generalsdk; wikidata	high
+cdr_jpn_morioka_susumu	Morioka Susumu	森岡皐	Susumu Morioka	Japan	Taisa	Shosho	Chujo	Chujo	1889-04-15	1959-11-19			jpn_d16			Q64783587	generalsdk; wikidata	high
+cdr_jpn_mugikura_shunzaburo	Mugikura Shunzaburo	麦倉俊三郎	Shunzaburō Mugikura	Japan	Taisa	Shosho	Chujo	Chujo	1888-11-01	1969-07-07			jpn_d52			Q11677388	generalsdk; wikidata	high
+cdr_jpn_mutaguchi_renya	Mutaguchi Renya	牟田口廉也	Renya Mutaguchi	Japan	Taisa	Shosho	Chujo	Chujo	1888-10-07	1966-08-02			jpn_d18	charged	As a colonel he let his regiment open fire at the Marco Polo Bridge on 7 July 1937; led the 18th Division at Singapore, where its men killed patients and nurses in the Alexandra Hospital, and in 1944 drove three divisions against Imphal without food. War crimes: held as a suspect from December 1945, at Singapore from 1946, and let go in March 1948. enwiki says a court there convicted him; jawiki, with more detail, that he was never indicted.	Q1196716	generalsdk; wikidata; jawiki; enwiki	high
+cdr_jpn_nagano_yuichiro	Nagano Yuichiro	長野祐一郎	Yūichirō Nagano	Japan	Taisa	Shosho	Chujo	Chujo	1889-11-05	1950-01-17			jpn_d37		Led the 37th Division from Shansi down through China in 1944 to Siam in 1945. Held until April 1948 over the hospital ship Tachibana Maru and let go.	Q11654823	generalsdk; wikidata; jawiki	medium
+cdr_jpn_nagatsu_sahiju	Nagatsu Sahiju	永津佐比重	Sahijū Nagatsu; Sahishige Nagatsu	Japan	Taisa	Shosho	Chujo	Chujo	1889-03-01	1979-09-19			jpn_d20			Q11550169	generalsdk; wikidata	high
+cdr_jpn_nagumo_shinichiro	Nagumo Shinichiro	南雲親一郎	Shin'ichirō Nagumo	Japan	Taisa	Shosho	Shosho	Shosho	1886-09-19	1963-11-22		jpn_b15				Q118697612	generalsdk; wikidata	high
+cdr_jpn_naito_masaichi	Naito Masaichi	内藤正一	Shōichi Naitō	Japan	Shosho	Chujo	Chujo	Chujo	1887	1939		jpn_d11					generalsdk	medium
+cdr_jpn_nakai_ryotaro	Nakai Ryotaro	中井良太郎	Ryōtarō Nakai	Japan	Shosho	Chujo	Chujo	Chujo	1887-02-04	1953-12-13		jpn_d106				Q11362948	wikidata; jawiki	medium
+cdr_jpn_nakamura_kotaro	Nakamura Kotaro	中村孝太郎	Kōtarō Nakamura	Japan					1881-08-28	1947-08-29		jpn_kor				Q553852	wikidata	medium
+cdr_jpn_nakano_hidemitsu	Nakano Hidemitsu	中野英光	Hidemitsu Nakano	Japan		Shosho	Chujo	Chujo	1890-04-18	1982-03-19			jpn_d51			Q5752497	wikidata; jawiki	medium
+cdr_jpn_nakazawa_mitsuo	Nakazawa Mitsuo	中沢三夫	Mitsuo Nakazawa	Japan		Shosho	Chujo	Chujo	1891-11-23	1980-11-29			jpn_d1			Q11366352	wikidata; jawiki	medium
+cdr_jpn_nanbu_johkichi	Nanbu Johkichi	南部襄吉	Jōkichi Nanbu	Japan	Taisa	Shosho	Shosho	Chujo	1888-02-01	1975			jpn_b12			Q121355594	generalsdk; wikidata	high
+cdr_jpn_nara_akira	Nara Akira	奈良晃	Akira Nara	Japan	Taisa	Shosho	Chujo	Chujo	1888	1964-01-05			jpn_b65	convicted	Led the 65th Brigade in the Philippines. War crimes: imprisonment for life, October 1946, by jawiki; released in August 1952. The page does not say by which court and for what.	Q65095749	generalsdk; wikidata; jawiki	medium
+cdr_jpn_nemoto_hiroshi	Nemoto Hiroshi	根本博	Hiroshi Nemoto	Japan					1891-06-06	1966-05-24			jpn_d24		Led the 24th Division; in 1949 he went to Formosa in secret and advised Chiang Kai-shek's troops at Quemoy.	Q11110995	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_nishihara_kanji	Nishihara Kanji	西原貫治	Kanji Nishihara	Japan	Taisa	Shosho	Chujo	Chujo	1890-11-30	1975-09-11			jpn_d23			Q11627373	generalsdk; wikidata	high
+cdr_jpn_nishimura_takuma	Nishimura Takuma	西村琢磨	Takuma Nishimura	Japan	Taisa	Shosho	Chujo	Chujo	1889-09-01	1951-06-11			jpn_d1g	convicted	Led the troops that went into Indochina in September 1940 and the Imperial Guards in Malaya. War crimes: life by a British military court at Singapore in 1947 for the massacre of Chinese there; then death by an Australian military court on Manus for the murder of wounded Australian and Indian prisoners at Parit Sulong in January 1942; hanged on 11 June 1951. His own guilt in the second case is still argued.	Q370554	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_nozoe_masanori	Nozoe Masanori	野副昌徳	Masanori Nozoe	Japan		Shosho	Shosho	Chujo	1887	1981-11-02			jpn_b20			Q69634918	generalsdk; wikidata	high
+cdr_jpn_odaka_kamezo	Odaka Kamezo	尾高亀蔵	Suetaka Kamezou; Kamezō Suetaka	Japan	Chujo	Chujo	Chujo	Chujo	1884-09-28	1953-08-01	jpn_d19	jpn_a12				Q11042064	generalsdk; wikidata	high
+cdr_jpn_oga_shigeru	Oga Shigeru	大賀茂		Japan	Taisa	Shosho	Chujo	Chujo	1888	1963			jpn_d34				generalsdk	medium
+cdr_jpn_ogisu_rippo	Ogisu Rippo	荻洲立兵	Rippei Ogisu; Ryūhei Ogisu	Japan	Chujo	Chujo	Chujo	Chujo	1884-01-24	1949-12-22		jpn_a6			Led the 13th Division from Shanghai to Nanking and the 6th Army in the last week of Nomonhan; agreed that two officers who had fallen back should be made to kill themselves.	Q11618991	generalsdk; wikidata; jawiki	medium
+cdr_jpn_ogose_toranosuke	Ogose Toranosuke	越生虎之助	Toranosuke Koshibu	Japan	Taisa	Shosho	Chujo	Chujo	1888-12-23	1974-01-16		jpn_b9				Q118697571	generalsdk; wikidata	high
+cdr_jpn_okabe_naosaburo	Okabe Naosaburo	岡部直三郎	Naozaburō Okabe	Japan	Shosho	Chujo	Chujo	Taisho	1887-09-30	1946-11-23		jpn_d1		charged	Led the 1st Division in northern Manchuria, the Mongolia Garrison Army and in 1944 the North China Area Army. War crimes: held for trial by China; died in prison at Shanghai on 28 November 1946 before he came to court.	Q11473857	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_okamura_yasuji	Okamura Yasuji	岡村寧次	Yasuji Okamura	Japan	Chujo	Chujo	Taisho	Taisho	1884-05-15	1966-09-02	jpn_d2	jpn_a11	jpn_nc	acquitted	Commanded the 11th Army against Changsha, the North China Area Army from July 1941 and in the end all Japan's army in China. Used gas with the Emperor's leave. The burning and killing in the North China army's campaigns, which the Chinese call the Three Alls, did not wholly cease under him. War crimes: found not guilty by a Chinese military tribunal in January 1949.	Q704640	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_okochi_denshichi	Okochi Denshichi	大川内伝七	Denshichi Ōkōchi	Japan					1886-09-02	1958-02-13	jpn_snlf			charged	Held the Japanese quarter of Shanghai with the navy's landing force in August 1937; commanded the navy in the Philippines in the end. War crimes: named by the Americans for the ill-treatment of prisoners; let go for want of proof.	Q11435136	wikidata; jawiki	medium
+cdr_jpn_ota_katsumi	Ota Katsumi	太田勝海		Japan	Shosho	Chujo	Chujo	Chujo	1887-03-22	1954-08-22			jpn_d22			Q121355716	generalsdk; wikidata	high
+cdr_jpn_ozaki_yoshiharu	Ozaki Yoshiharu	尾崎義春	Yoshiharu Ozaki	Japan	Taisa	Shosho	Chujo	Chujo	1890-04-20	1973-09-19		jpn_b13				Q11465251	generalsdk; wikidata	high
+cdr_jpn_saito_yaheita	Saito Yaheita	斎藤弥平太	Yaheita Saito	Japan	Shosho	Chujo	Chujo	Chujo	1885-09-28	1953-09-28		jpn_d101				Q11500557	generalsdk; wikidata	high
+cdr_jpn_sakaguchi_shizuo	Sakaguchi Shizuo	坂口静夫	Shizuo Sakaguchi	Japan		Taisa	Shosho	Chujo	1887-01-17	1947-03-23			jpn_saka			Q2213485	generalsdk; wikidata	high
+cdr_jpn_sakai_koji	Sakai Koji	酒井鎬次	Kōji Sakai	Japan	Shosho	Chujo	Chujo	Chujo	1885-11-04	1973-03-02	jpn_bm1				Led Japan's only motorised brigade in 1937; saw his tanks parcelled out in Chahar and fell out with Tojo over it.	Q6140103	generalsdk; wikidata; jawiki	high
+cdr_jpn_sakai_naoji	Sakai Naoji	酒井直次		Japan	Taisa	Shosho	Chujo	Chujo	1891	1942			jpn_d15		Fell in 1942.		generalsdk	medium
+cdr_jpn_sakai_takashi	Sakai Takashi	酒井隆	Takashi Sakai	Japan	Shosho	Chujo	Chujo	Chujo	1887-10-18	1946-09-30			jpn_a21	convicted	As a colonel he pressed China out of Hopei in 1935. Took Hong Kong with the 23rd Army in December 1941. War crimes: death by the Chinese military tribunal at Nanking, 27 August 1946, for aggressive war and for inciting or letting his men murder prisoners, wounded, nurses and people of Kwangtung, Hainan and Hong Kong; shot in September 1946.	Q705350	generalsdk; wikidata; lawreports; enwiki; jawiki	high
+cdr_jpn_sakurai_shozo	Sakurai Shozo	桜井省三	Shōzō Sakurai	Japan	Taisa	Shosho	Chujo	Chujo	1889-06-27	1985-07-07			jpn_d33			Q7506256	generalsdk; wikidata	high
+cdr_jpn_sano_tadayoshi	Sano Tadayoshi	佐野忠義	Tadayoshi Sano	Japan	Taisa	Shosho	Chujo	Chujo	1889-03-07	1945-07-03			jpn_d38		Took Hong Kong with the 38th Division, whose men murdered prisoners, wounded and nurses there, and lost it on Guadalcanal. Died in July 1945; his subordinate Ito Takeo was tried and convicted.	Q6137749	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_sawada_shigeru	Sawada Shigeru	沢田茂	Shigeru Sawada	Japan	Shosho	Chujo	Chujo	Chujo	1887-03-29	1980-12-01		jpn_d4	jpn_a13	convicted	Led the 4th Division in Manchuria and the 13th Army on the lower Yangtze. War crimes: five years of hard labour by an American military commission at Shanghai, 15 April 1946, for the trial of eight captured airmen of the Doolittle raid, three of whom were shot; the court counted for him that he had been away and had spoken against it.	Q11553280	generalsdk; wikidata; jawiki; lawreports; enwiki	high
+cdr_jpn_segawa_shiro	Segawa Shiro	瀬川四郎		Japan	Taisa	Shosho	Shosho	Shosho	1887-09-11	1951-09-01		jpn_b8				Q121355726	generalsdk; wikidata	high
+cdr_jpn_seki_kameharu	Seki Kameharu	関亀治	Kameharu Seki	Japan	Shosho	Chujo	Chujo	Chujo	1886-11-03	1969-04-05		jpn_d34	jpn_a20			Q11655548	generalsdk; wikidata	high
+cdr_jpn_senda_sadao	Senda Sadao	千田貞雄	Sadao Senda	Japan	Taisa	Shosho	Shosho	Chujo	1887-03-17	1979-08-02			jpn_bg8			Q121355560	generalsdk; wikidata	high
+cdr_jpn_shimizu_noritsune	Shimizu Noritsune	清水規矩	Tsunenori Shimizu	Japan			Chujo	Chujo	1890-02-10	1968-01-19			jpn_d41			Q6130064	wikidata; jawiki	medium
+cdr_jpn_shimomoto_kumaya	Shimomoto Kumaya	下元熊弥	Kumaya Shimomoto	Japan	Chujo	Chujo	Chujo	Chujo	1882-06-02	1945-09-19	jpn_d8					Q11360628	wikidata; jawiki	medium
+cdr_jpn_shinohara_seiichiro	Shinohara Seiichiro	篠原誠一郎	Seiichirō Shinohara	Japan	Shosho	Chujo	Chujo	Chujo	1884-05-11	1972-07-08		jpn_d116				Q118697574	wikidata; jawiki	medium
+cdr_jpn_shinozuka_yoshio	Shinozuka Yoshio	篠塚義男	Yoshio Shinozuka	Japan				Taisho	1884-09-15	1945-09-17		jpn_d10				Q11603656	wikidata; jawiki	medium
+cdr_jpn_sogawa_jiro	Sogawa Jiro	十川次郎	Jirō Sogawa	Japan	Taisa	Shosho	Chujo	Chujo	1890-11-11	1963-06-07			jpn_d10			Q11405021	generalsdk; wikidata	high
+cdr_jpn_sonobe_waichiro	Sonobe Waichiro	園部和一郎	Waichirō Sonobe	Japan	Chujo	Chujo	Chujo	Chujo	1883-03-29	1964-08-18	jpn_ig					Q7959926	generalsdk; wikidata	high
+cdr_jpn_sugiyama_hajime	Sugiyama Hajime	杉山元	Hajime Sugiyama	Japan	Taisho	Taisho	Taisho	Gensui	1880-01-01	1945-09-12		jpn_nc jpn_amg			Minister of War when the war with China began; told the Emperor it would be over in a month. Led the North China Area Army, was Chief of the General Staff from 1940 to 1944. Shot himself on 12 September 1945, his wife died by her own hand the same day.	Q982206	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_sumita_raishiro	Sumita Raishiro	澄田𧶛四郎		Japan									jpn_d39				jawiki	low
+cdr_jpn_suzuki_shigeyasu	Suzuki Shigeyasu	鈴木重康	Shigeyasu Suzuki	Japan	Chujo	Chujo	Chujo	Chujo	1886-09-01	1957-06-11	jpn_bm11					Q6134495	generalsdk; wikidata	high
+cdr_jpn_suzuki_teiji	Suzuki Teiji	鈴木貞次	Sadaji Suzuki	Japan	Taisa	Shosho	Shosho	Chujo	1887	1959			jpn_b1				generalsdk	medium
+cdr_jpn_tada_hayao	Tada Hayao	多田駿	Hayao Tada	Japan	Chujo	Chujo	Taisho	Taisho	1882-02-24	1948-12-16	jpn_d11	jpn_a3		charged	As deputy chief of the General Staff he pleaded in the winter of 1937 for a peace with China and lost against the ministers; led the 3rd Army and the North China Area Army. War crimes: named a suspect of the first class in December 1945, but heard only as a witness; the name was struck off a week after he died in December 1948.	Q10932820	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_tagami_hachiro	Tagami Hachiro	田上八郎	Hachirō Tanoue	Japan		Taisa	Shosho	Chujo	1891-02-17	1948-10-06			jpn_b17	convicted	Led a brigade at Ningpo and the 36th Division in New Guinea. War crimes: executed at Hollandia, by the Dutch, in October 1948; the sources we have do not say for which deeds.	Q64783338	generalsdk; wikidata; jawiki	medium
+cdr_jpn_takamori_takashi	Takamori Takashi	鷹森孝	Takashi Takamori	Japan		Shosho	Chujo	Chujo	1888-01-09	1968-04-27			jpn_d11			Q11676382	wikidata; jawiki	medium
+cdr_jpn_takeuchi_shunjiro	Takeuchi Shunjiro	武内俊二郎	Toshijirō Takeuchi	Japan		Shosho	Chujo	Chujo	1888-11-20	1944-08-30			jpn_d116			Q117324181	wikidata; jawiki	medium
+cdr_jpn_takeuchi_yutaka	Takeuchi Yutaka	竹内寛	Hiroshi Takeuchi	Japan									jpn_d55				jawiki	low
+cdr_jpn_tanaka_hisakazu	Tanaka Hisakazu	田中久一	Hisakazu Tanaka	Japan	Taisa	Shosho	Chujo	Chujo	1889-03-16	1947-03-27			jpn_d21	convicted	Led the 21st Division, later the 23rd Army at Canton and was the last governor of Hong Kong. War crimes: sentenced to death by an American military commission at Shanghai in September 1946 for the sham trial and killing of a captured American major; then handed to China and sentenced to death for the deeds of the 23rd Army; shot at Canton on 27 March 1947.	Q717550	generalsdk; wikidata; lawreports; enwiki; jawiki	high
+cdr_jpn_tanaka_shizuichi	Tanaka Shizuichi	田中静壱	Shizuichi Tanaka	Japan	Shosho	Chujo	Chujo	Taisho	1887-10-01	1945-08-24		jpn_d13			Took his own life in 1945.	Q952763	generalsdk; wikidata	high
+cdr_jpn_tanaka_tsutomu	Tanaka Tsutomu	田中勤		Japan		Shosho	Shosho	Chujo	1890	1974			jpn_b15				generalsdk	medium
+cdr_jpn_tani_hisao	Tani Hisao	谷寿夫	Hisao Tani	Japan	Chujo	Chujo	Chujo	Chujo	1882-12-23	1947-04-26	jpn_d6			convicted	Led the 6th Division from Hopei to Hangchow Bay and into Nanking in December 1937. War crimes: death by the Chinese military tribunal at Nanking, 10 March 1947, for the massacre of prisoners and people, rape and burning by his division at Nanking; shot there on 26 April 1947.	Q697256	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_taniguchi_goro	Taniguchi Goro	谷口呉朗	Gorō Taniguchi	Japan	Taisa	Shosho	Shosho	Shosho	1888-09-18	1945-12-21		jpn_b1				Q123406954	generalsdk; wikidata	high
+cdr_jpn_taniguchi_motojiro	Taniguchi Motojiro	谷口元治郎		Japan	Chujo	Chujo	Chujo	Chujo	1885	1959		jpn_d108					generalsdk	medium
+cdr_jpn_tashiro_kanichiro	Tashiro Kanichiro	田代皖一郎	Kanichiro Tashiro	Japan	Chujo	Chujo	Chujo	Chujo	1881-10-01	1937-07-16	jpn_cga					Q2070266	generalsdk; wikidata	high
+cdr_jpn_terauchi_hisaichi	Terauchi Hisaichi	寺内寿一	Hisaichi Terauchi	Japan	Taisho	Taisho	Taisho	Gensui	1879-08-08	1946-06-12			jpn_sou		Led the North China Area Army in 1937 and 1938 and the Southern Army all through the war. Prisoners and pressed men died in masses on the railway from Siam to Burma that was built under him, and he ordered that prisoners should be killed if Japan were invaded. After a stroke he was never tried and died in Johore on 12 June 1946.	Q168339	generalsdk; wikidata; enwiki; jawiki	medium
+cdr_jpn_teshima_fusataro	Teshima Fusataro	豊島房太郎	Fusatarō Teshima	Japan	Taisa	Shosho	Chujo	Chujo	1889-01-05	1979-04-09			jpn_d3	convicted	Led the 3rd Division against Changsha in 1941. War crimes: three years of hard labour by an American military court at Yokohama, 13 April 1948, over the hospital ship Tachibana Maru, which carried troops; an Australian court on Manus acquitted him in July 1950 in another case.	Q11633581	generalsdk; wikidata; jawiki	medium
+cdr_jpn_todo_takahide	Todo Takahide	藤堂高英		Japan	Taisa	Shosho	Shosho	Shosho	1891	1940		jpn_b14			Fell in 1940.		generalsdk	medium
+cdr_jpn_tominaga_nobumasa	Tominaga Nobumasa	冨永信政	Nobumasa Tominaga	Japan	Taisa	Shosho	Chujo	Chujo	1888-03-23	1943-11-09			jpn_d27			Q11395126	generalsdk; wikidata	high
+cdr_jpn_tsuchihashi_ichiji	Tsuchihashi Ichiji	土橋一次	Ichiji Tsuchihashi	Japan	Shosho	Chujo	Chujo	Chujo	1886-05-06	1954-04-22		jpn_d22	jpn_a12			Q11423696	generalsdk; wikidata	high
+cdr_jpn_tsuchihashi_yuitsu	Tsuchihashi Yuitsu	土橋勇逸	Yūitsu Tsuchihashi; Yūichi Tsuchibashi	Japan	Taisa	Shosho	Chujo	Chujo	1891-01-01	1972-05-31			jpn_d48		Led the 48th Division in the Philippines, Java and Timor; as commander in Indochina he disarmed the French on 9 March 1945. Held as a suspect at Canton and Saigon, home in June 1950.	Q10394754	generalsdk; wikidata; enwiki; jawiki; memory	medium
+cdr_jpn_tsuchiya_hyoma	Tsuchiya Hyoma	土屋兵馬		Japan	Taisa	Shosho	Shosho	Shosho	1884-04-30	1955-07-15		jpn_b6				Q121355713	generalsdk; wikidata	high
+cdr_jpn_tsuda_yoshitake	Tsuda Yoshitake	津田美武	Yoshitake Tsuda	Japan		Shosho	Shosho	Chujo	1890-10-11	1976-08-28			jpn_b4			Q117211784	generalsdk; wikidata	high
+cdr_jpn_tsukada_osamu	Tsukada Osamu	塚田攻	Osamu Tsukada	Japan	Shosho	Chujo	Chujo	Chujo	1886-07-14	1942-12-18		jpn_d8				Q10895181	generalsdk; wikidata	high
+cdr_jpn_tsutsumi_fusaki	Tsutsumi Fusaki	堤不夾貴	Fusaki Tsutsumi	Japan		Shosho	Shosho	Chujo	1890-03-03	1959-07-21			jpn_b18			Q19918418	generalsdk; wikidata	high
+cdr_jpn_tsutsumi_mikio	Tsutsumi Mikio	堤三樹男	Mikio Tsutsumi	Japan		Taisa	Shosho	Chujo	1886-12-04	1975			jpn_b11			Q117271479	generalsdk; wikidata	high
+cdr_jpn_uchida_ginnosuke	Uchida Ginnosuke	内田銀之助	Ginnosuke Uchida	Japan		Taisa	Shosho	Chujo	1893-09-24	1951-06-29			jpn_b5		Led a brigade at Tsingtao. Named as a war criminal by the Allies; died in Sugamo prison on 29 June 1951. generalsdk has "executed", jawiki not.	Q99517256	generalsdk; wikidata; jawiki	medium
+cdr_jpn_uchiyama_eitaro	Uchiyama Eitaro	内山英太郎	Eitarō Uchiyama	Japan	Taisa	Shosho	Chujo	Chujo	1887-12-16	1973-12-25			jpn_d13	convicted	Held Ichang with the 13th Division in October 1941, and used gas there on a large scale. War crimes: hard labour, forty years in 1949 by jawiki and generalsdk, thirty in 1947 by enwiki, for the killing of American airmen who came down in the region of his 15th Area Army between April and August 1945; released in 1958.	Q11394004	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_ueda_kenkichi	Ueda Kenkichi	植田謙吉	Kenkichi Ueda	Japan	Taisho	Taisho	Taisho	Taisho	1875-03-08	1962-09-11	jpn_kwa	jpn_kwa				Q704387	generalsdk; wikidata	high
+cdr_jpn_uemura_seitaro	Uemura Seitaro	上村清太郎	Seitarō Uemura	Japan	Chujo	Chujo	Chujo	Chujo	1883-10-15	1947-03-11		jpn_d12			Took his own life in 1947.	Q11359313	generalsdk; wikidata	high
+cdr_jpn_uemura_toshimichi	Uemura Toshimichi	上村利道	Toshimichi Uemura	Japan	Taisa	Shosho	Chujo	Chujo	1889-02-10	1947-09-19			jpn_d29			Q17194025	generalsdk; wikidata	high
+cdr_jpn_umezu_yoshijiro	Umezu Yoshijiro	梅津美治郎	Yoshijirō Umezu	Japan	Chujo	Chujo	Taisho	Taisho	1882-01-04	1949-01-08		jpn_a1	jpn_kwa	convicted	Forced China to clear Hopei in June 1935; led the 1st Army in Shansi, then the Kwantung Army for five years, was the last Chief of the General Staff and signed the surrender for the army. War crimes: imprisonment for life by the International Military Tribunal for the Far East at Tokyo, November 1948, for aggressive war; died in prison in January 1949.	Q472566	generalsdk; wikidata; imtfe; enwiki; jawiki	high
+cdr_jpn_ushijima_mitsune	Ushijima Mitsune	牛島実常	Mitsune Ushijima	Japan	Chujo	Chujo	Chujo	Chujo	1880-02-11	1959-12-01		jpn_d20				Q11570119	generalsdk; wikidata	high
+cdr_jpn_ushiroku_jun	Ushiroku Jun	後宮淳	Jun Ushiroku	Japan	Shosho	Chujo	Chujo	Taisho	1884-09-28	1973-11-24		jpn_a4		charged	Led the 4th Army on the Amur. War crimes: his arrest was ordered by the Allies in December 1945, but he sat in Soviet captivity until 1956 and was never tried by them.	Q6311568	generalsdk; wikidata; jawiki	medium
+cdr_jpn_wakamatsu_heiji	Wakamatsu Heiji	若松平治	Heiji Wakamatsu	Japan	Taisa	Shosho	Shosho	Shosho	1888-04-08	1973-04-11			jpn_b16			Q118697572	generalsdk; wikidata	high
+cdr_jpn_washizu_kohei	Washizu Kohei	鷲津鈆平	Shohei Washizu	Japan	Shosho	Chujo	Chujo	Chujo	1885-01-20	1970-02-20		jpn_d21				Q11676275	generalsdk; wikidata	high
+cdr_jpn_watanabe_masao	Watanabe Masao	渡辺正夫	Masao Watanabe	Japan		Shosho	Chujo	Chujo	1888-10-10	1950-10-11			jpn_d56			Q6139977	wikidata; jawiki	medium
+cdr_jpn_yagishita_shigeharu	Yagishita Shigeharu	柳下重治		Japan	Shosho	Chujo	Chujo	Chujo	1886-11-03	1953		jpn_b3				Q128842268	generalsdk; wikidata	high
+cdr_jpn_yamada_otozo	Yamada Otozo	山田乙三	Otozō Yamada	Japan	Chujo	Chujo	Taisho	Taisho	1881-11-06	1965-07-18	jpn_d12	jpn_cc	jpn_home	convicted	Led the 12th Division, then the army in central China, and was the last commander of the Kwantung Army. War crimes: twenty-five years by a Soviet military tribunal at Khabarovsk, December 1949, for preparing and using germs as a weapon; he had known what Unit 731 did to its prisoners. Sent home in 1956. Moscow wanted a show, but what was told there about Unit 731 has been found true.	Q714833	wikidata; jawiki; enwiki; facts.tsv	medium
+cdr_jpn_yamashita_tomoyuki	Yamashita Tomoyuki	山下奉文	Tomoyuki Yamashita	Japan	Shosho	Chujo	Chujo	Taisho	1885-11-08	1946-02-23			jpn_a25	convicted	Took Malaya and Singapore in seventy days. After the fall of the town the police and men of his army murdered Chinese by the thousand; for that he was never tried. War crimes: death by an American military commission at Manila, 7 December 1945, for not holding back the troops that murdered in the Philippines in 1944 and 1945; the Supreme Court let it stand over two dissents; hanged on 23 February 1946. The case made the rule for what a commander answers for.	Q254004	wikidata; jawiki; lawreports; enwiki	high
+cdr_jpn_yano_otosaburo	Yano Otosaburo	矢野音三郎	Otosaburō Yano	Japan	Taisa	Shosho	Chujo	Chujo	1888-06-29	1950-11-24			jpn_d26			Q11584455	generalsdk; wikidata	high
+cdr_jpn_yasui_toji	Yasui Toji	安井藤治	Tōji Yasui	Japan	Shosho	Chujo	Chujo	Chujo	1885-10-11	1970-07-08		jpn_d2				Q11450239	generalsdk; wikidata	high
+cdr_jpn_yokoyama_isamu	Yokoyama Isamu	横山勇	Isamu Yokoyama	Japan		Chujo	Chujo	Chujo	1889-03-01	1952-04-21			jpn_a4	convicted	Led the 4th Army in Manchuria, then the 11th Army against Changteh and Hengyang. War crimes: death by an American military commission at Yokohama, August 1948, for captured airmen who were cut open alive at the university of Kyushu under his command; changed to life in 1950; died in prison in April 1952.	Q11122230	generalsdk; wikidata; enwiki; jawiki	high
+cdr_jpn_yoshida_minetaro	Yoshida Minetaro	吉田峯太郎	Minetarō Yoshida	Japan	Taisa	Taisa	Shosho	Chujo	1891-02-24	1978-07-02			jpn_b8			Q118697560	generalsdk; wikidata	high
+cdr_jpn_yoshida_shin	Yoshida Shin	吉田悳	Shin Yoshida	Japan	Shosho	Chujo	Chujo	Chujo	1887-04-15	1965-06-12		jpn_cg				Q11413810	generalsdk; wikidata	high
+cdr_jpn_yoshikawa_nobuyoshi	Yoshikawa Nobuyoshi	吉川喜芳	Nobuyoshi Yoshikawa	Japan			Shosho	Shosho	1889-02-02	1967-04-01			jpn_b14			Q121355646	wikidata; jawiki	medium
+cdr_jpn_yoshizumi_ryosuke	Yoshizumi Ryosuke	吉住良輔	Ryōsuke Yoshizumi	Japan	Shosho	Chujo	Chujo	Chujo	1884-11-27	1963-02-18		jpn_d9				Q11412630	wikidata; jawiki	medium
+cdr_sov_filipp_parusinov	Filipp Parusinov			Soviet Union					1893-11-27	1973-10-25			sov_a25			Q4346075	wikidata; enwiki	medium
+cdr_sov_georgy_zhukov	Georgy Zhukov			Soviet Union					1896-11-19	1974-06-18		sov_ag1			Surrounded and destroyed the Japanese at the Khalkhin Gol in August 1939.	Q124617	wikidata; enwiki	medium
+cdr_sov_grigory_shtern	Grigory Shtern		Grigori Shtern	Soviet Union					1900-07-24	1941-10-28		sov_oka1			Chief of staff in the Far East at Lake Khasan, stood over Zhukov at the Khalkhin Gol. Shot in the purge of 1941.	Q2391510	wikidata; enwiki	medium
+cdr_sov_iosif_apanasenko	Iosif Apanasenko			Soviet Union					1890-04-03	1943-08-05			sov_dvf		Commanded the Far Eastern Front from January 1941 and sent its divisions to the west. Fell before Belgorod in August 1943.	Q2443079	wikidata; ruwiki: Дальневосточный фронт; enwiki	medium
+cdr_sov_ivan_apanasenko	Ivan Apanasenko		Iosif Apanasenko	Soviet Union					1890-04-03	1943-08-05		sov_savo				Q2443079	wikidata; enwiki	medium
+cdr_sov_ivan_gailit	Ivan Gailit			Soviet Union							sov_sib						rkka	low
+cdr_sov_ivan_gryaznov	Ivan Gryaznov			Soviet Union					1897-01-11	1938-07-29	sov_savo				Executed in the great purge.	Q4151116	wikidata; enwiki	medium
+cdr_sov_ivan_konev	Ivan Konev			Soviet Union					1897-12-16	1973-05-21		sov_oka2				Q185024	wikidata; enwiki	medium
+cdr_sov_makar_teryokhin	Makar Teryokhin			Soviet Union					1896-03-17	1967-03-30			sov_oka2			Q23943426	wikidata; enwiki	medium
+cdr_sov_mikhail_kovalyov	Mikhail Kovalyov			Soviet Union					1897-07-07	1967-08-31			sov_zab			Q72837	wikidata; enwiki	medium
+cdr_sov_mikhail_velikanov	Mikhail Velikanov			Soviet Union					1892-12-27	1938-07-27	sov_zab				Arrested in December 1937, executed in 1938 in the purge of the army, cleared in 1956.	Q2043018	wikidata; enwiki	medium
+cdr_sov_prokofy_romanenko	Prokofy Romanenko			Soviet Union					1897-02-25	1949-03-10			sov_a17			Q4397078	wikidata; enwiki	medium
+cdr_sov_sergei_fomenko	Sergei Fomenko			Soviet Union									sov_a36				bsa41	low
+cdr_sov_stepan_kalinin	Stepan Kalinin			Soviet Union					1890-12-15	1975-09-11		sov_sib				Q4209489	wikidata; enwiki	medium
+cdr_sov_vasily_blyukher	Vasily Blyukher			Soviet Union					1889-11-19	1938-11-09	sov_okdva				Adviser of Sun Yat-sen's army as Galen; commanded in the Far East from 1929. Arrested in 1938 after Lake Khasan, tortured, and died of it.	Q48129	wikidata; enwiki	medium
+cdr_sov_vasily_vasilyev	Vasily Vasilyev			Soviet Union									sov_oka1				bsa41	low
+cdr_sov_vladimir_zaitsev	Vladimir Zaitsev			Soviet Union									sov_a35				bsa41	low
+cdr_sov_vsevolod_yakovlev	Vsevolod Yakovlev			Soviet Union								sov_zab					rkka,memory	low
+cdr_mon_gelegdorjiin_demid	Gelegdorjiin Demid			Mongolia					1900	1937-08-22	mon_army				Minister of War; died in a way never cleared up on the train to Moscow on 22 August 1937, which left Choibalsan alone.	Q11111060	wikidata; enwiki	medium
+cdr_mon_khorloogiin_choibalsan	Khorloogiin Choibalsan			Mongolia					1895-02-08	1952-01-26		mon_army	mon_army		Stalin's man in Mongolia: in the terror from 1937 on 30,000 to 35,000 people died by enwiki, many of them lamas.	Q311488	wikidata; enwiki: Gelegdorjiin Demid; facts.tsv; enwiki	medium
+cdr_ind_alan_hartley	Alan Hartley			British India					1882-10-24	1954-12-07			ind_hq			Q4706839	wikidata; enwiki	medium
+cdr_ind_archibald_paris	Archibald Paris			British India									ind_b12				niehorster41	low
+cdr_ind_arthur_barstow	Arthur Barstow			British India									ind_d9				niehorster41	low
+cdr_ind_bruce_scott	Bruce Scott		James Bruce Scott	British India					1892-12-25	1974-05-30			bur_d1			Q6130392	wikidata; enwiki	medium
+cdr_ind_david_murray_lyon	David Murray-Lyon			British India					1890-08-14	1975-02-04			ind_d11			Q5237837	wikidata; enwiki	medium
+cdr_ind_francis_tuker	Francis Tuker			British India					1894-07-04	1967-10-07			ind_d34			Q5482633	wikidata; enwiki	medium
+cdr_ind_john_jones	John Jones			British India									ind_b16				niehorster41	low
+cdr_ind_john_smyth	John Smyth			British India					1893-10-24	1983-04-26			ind_d19		Won the Victoria Cross in 1915. Led the 17th Indian Division in Burma, where the bridge over the Sittang was blown on 23 February 1942 with two of his brigades on the far side; dismissed for it.	Q7528079	wikidata; enwiki	medium
+cdr_ind_lewis_heath	Lewis Heath			British India					1885	1954			ind_c3			Q2915988	wikidata; enwiki	medium
+cdr_ind_robert_cassels	Robert Cassels			British India					1876-03-15	1959-12-23	ind_hq	ind_hq				Q14474980	wikidata; enwiki	medium
+cdr_ind_wilfrid_lloyd	Wilfrid Lloyd		Wilfrid Lewis Lloyd	British India					1896-03-01	1944-01-22			ind_d14			Q8001965	wikidata; enwiki	medium
+cdr_gbr_arthur_grasett	Arthur Grasett		Arthur Edward Grasett	United Kingdom					1888-10-20	1971-12-04		gbr_hkg				Q4798573	wikidata; enwiki	medium
+cdr_gbr_arthur_percival	Arthur Percival			United Kingdom					1887-12-26	1966-01-31			gbr_mal		Had warned in 1937 that Singapore could be taken from the north. Gave it up on 15 February 1942 with 85,000 men; a prisoner to 1945.	Q19175	wikidata; enwiki	medium
+cdr_gbr_cedric_wallis	Cedric Wallis		Brigadier Cedric Wallis	United Kingdom					1896-03-07	1982-10-20			gbr_hk1			Q18658328	wikidata; enwiki	medium
+cdr_gbr_charles_lane	Charles Lane			United Kingdom									gbr_sar				niehorster41	low
+cdr_gbr_christopher_maltby	Christopher Maltby			United Kingdom					1891-01-13	1980-09-06			gbr_hkg		Held Hong Kong for eighteen days with six battalions and the volunteers; a prisoner until 1945.	Q864115	wikidata; enwiki: Battle of Hong Kong; enwiki	medium
+cdr_gbr_donald_mcleod	Donald McLeod			United Kingdom								bur_may	bur_hq				nafziger; niehorster41	low
+cdr_gbr_frank_keith_simmons	Frank Keith Simmons			United Kingdom					1888-02-21	1952-09-22			mal_sin			Q5487655	wikidata; enwiki	medium
+cdr_gbr_lionel_bond	Lionel Bond		Lionel Vivian Bond	United Kingdom					1884-06-16	1961-10-04		gbr_mal				Q6555826	wikidata; enwiki	medium
+cdr_aus_gordon_bennett	Gordon Bennett			Australia					1887-04-16	1962-08-01			aus_d8		Led the 8th Australian Division in Johore. Left Singapore by boat on the night of the surrender; a military inquiry and a royal commission of 1945 found that he had not been justified.	Q1273653	wikidata; enwiki	medium
+cdr_can_john_lawson	John Lawson		John K. Lawson	Canada					1887-12-27	1941-12-19			gbr_hk2		Led the two Canadian battalions sent to Hong Kong three weeks before the attack; fell at the Wong Nei Chong Gap on 19 December 1941.	Q6242383	wikidata; enwiki: Battle of Hong Kong; enwiki	medium
+cdr_nei_blogg	Blogg			Netherlands									nei_pad				niehorster41	low
+cdr_nei_cornelis_van_den_hoogenband	Cornelis van den Hoogenband			Netherlands									nei_bor				niehorster41	low
+cdr_nei_dominicus_mars	Dominicus Mars			Netherlands									nei_wbo				niehorster41	low
+cdr_nei_george_gosenson	George Gosenson			Netherlands									nei_sum				niehorster41	low
+cdr_nei_gerardus_berenschot	Gerardus Berenschot		Gerardus Johannes Berenschot	Netherlands					1887-07-24	1941-10-13		nei_hq			Born on Sumatra; made ready the army of the Indies for a war that had no help to hope for. Killed when his aeroplane fell at Batavia on 13 October 1941.	Q2070104	wikidata; enwiki	medium
+cdr_nei_gustav_ilgen	Gustav Ilgen			Netherlands									nei_3				niehorster41	low
+cdr_nei_hein_ter_poorten	Hein ter Poorten			Netherlands					1887-11-21	1968-01-15			nei_hq		Born at Buitenzorg. Commander in the Indies after Berenschot's death; surrendered Java on 8 March 1942 and was a prisoner to 1945.	Q977126	wikidata; enwiki	medium
+cdr_nei_joseph_kapitz	Joseph Kapitz			Netherlands									nei_eas				niehorster41	low
+cdr_nei_marinus_vooren	Marinus Vooren			Netherlands									nei_cel				niehorster41	low
+cdr_nei_pierre_cox	Pierre Cox			Netherlands									nei_2				niehorster41	low
+cdr_nei_simon_de_waal	Simon de Waal			Netherlands									nei_tar				niehorster41	low
+cdr_nei_vogelsang	Vogelsang			Netherlands									nei_pal				niehorster41	low
+cdr_nei_willem_schilling	Willem Schilling			Netherlands									nei_1				niehorster41	low
+cdr_fra_eugene_mordant	Eugène Mordant			France					1885-07-23	1959-09-08			fra_ind		Commander in Indochina under Admiral Decoux.	Q3060042	wikidata; enwiki: French Indochina in World War II; niehorster41; enwiki	medium
+cdr_fra_maurice_martin	Maurice Martin			France					1878-07-29	1952-07-01		fra_ind				Q16750733	wikidata; enwiki	medium
+cdr_fra_turquin	Turquin			France									fra_ann				niehorster41	low
+cdr_sia_luang_senanarong	Luang Senanarong			Thailand									sia_d5				niehorster41	low
+cdr_sia_phibun_songkhram	Phibun Songkhram		Plaek Phibunsongkhram	Thailand					1897-07-14	1964-06-11		sia_1	sia_1	acquitted	Ruled Siam from December 1938, renamed it Thailand, took back land from French Indochina in 1941 and joined Japan's side on 8 December 1941. War crimes: tried at the Allies' wish by a court of his own country after the war, mainly for having worked with the Axis, and acquitted. In power again from 1948 to 1957.	Q152777	wikidata; enwiki	medium
+cdr_usa_albert_jones	Albert Jones		Albert M. Jones	United States					1890-07-20	1967-05-12			phi_d51			Q42291152	wikidata; enwiki	medium
+cdr_usa_bradford_chynoweth	Bradford Chynoweth		Bradford G. Chynoweth	United States					1890-07-20	1985-02-08			phi_d61			Q116144994	wikidata; enwiki	medium
+cdr_usa_clifford_bluemel	Clifford Bluemel			United States					1885-11-09	1973-06-27			phi_d31			Q42303995	wikidata; enwiki	medium
+cdr_usa_clinton_pierce	Clinton Pierce		Clinton A. Pierce	United States					1894-06-15	1966-08-22			usa_c26			Q42308000	wikidata; enwiki	medium
+cdr_usa_clyde_selleck	Clyde Selleck		Clyde A. Selleck	United States					1888-08-29	1973-01-09			phi_d71			Q116688752	wikidata; enwiki	medium
+cdr_usa_douglas_macarthur	Douglas MacArthur			United States					1880-01-26	1964-04-05	phi_army	phi_army	usa_ffe usa_res		Field marshal of the Philippine Army since 1936, called back to lead all American forces there in July 1941. His aircraft were caught on the ground on the first day, and food was not brought to Bataan in time. Ordered to Australia in March 1942.	Q127417	wikidata; enwiki; morton	high
+cdr_usa_george_grunert	George Grunert			United States					1881-07-21	1971-01-12		usa_phi				Q5539957	wikidata; enwiki	medium
+cdr_usa_george_moore	George Moore			United States									usa_hd				morton	low
+cdr_usa_george_parker	George Parker			United States									phi_sl				morton	low
+cdr_usa_guy_fort	Guy Fort			United States					1879-01-01	1942-11-11			phi_d81		Led the 81st Division on Mindanao; shot by the Japanese in November 1942 because he would not call the Moros to lay down their arms.	Q29034929	wikidata; enwiki; morton	high
+cdr_usa_james_weaver	James Weaver		James R. N. Weaver	United States					1888-05-20	1967-08-29			usa_tg1			Q42308599	wikidata; enwiki	medium
+cdr_usa_jonathan_wainwright	Jonathan Wainwright		Jonathan Mayhew Wainwright IV	United States					1883-08-23	1953-09-02			phi_nl		Horseman of the old army; held the north of Luzon and, after MacArthur left, Corregidor. Gave it up on 6 May 1942 and was a prisoner until August 1945.	Q1703246	wikidata; enwiki; morton	high
+cdr_usa_joseph_vachon	Joseph Vachon		Joseph P. Vachon	United States					1887-01-23	1961-12-31			phi_d101			Q116542228	wikidata; enwiki	medium
+cdr_usa_luther_stevens	Luther Stevens		Luther R. Stevens	United States					1889-07-03	1973-02-07			phi_d91			Q116759326	wikidata; enwiki	medium
+cdr_usa_maxon_lough	Maxon Lough		Maxon S. Lough	United States					1886-09-05	1964-07-13			usa_dph			Q42297065	wikidata; enwiki	medium
+cdr_usa_samuel_howard	Samuel Howard		Samuel L. Howard	United States					1891-03-08	1960-10-12			usa_mcc			Q7411945	wikidata; enwiki	medium
+cdr_usa_william_brougher	William Brougher		William E. Brougher	United States					1889-02-17	1965-03-05			phi_d11			Q42132441	wikidata; enwiki	medium
+cdr_usa_william_sharp	William Sharp		William F. Sharp	United States					1885-09-22	1947-03-30			phi_vm			Q26702726	wikidata; enwiki	medium
+cdr_phi_mateo_capinpin	Mateo Capinpin		Mateo M. Capinpin	Philippines					1887-04-27	1958-12-28			phi_d21			Q42213203	wikidata; enwiki	medium
+cdr_phi_vicente_lim	Vicente Lim			Philippines					1888-02-24	1944-12-31			phi_d41		The first Filipino through West Point; led the 41st Division on Bataan. Taken on his way to MacArthur and killed by the Japanese at the end of 1944.	Q3551646	wikidata; enwiki	medium
+cdr_kho_ma_hushan	Ma Hushan			Khotan					1910	1954	kho_36					Q4273705	wikidata; enwiki	medium

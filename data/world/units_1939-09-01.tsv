@@ -190,7 +190,7 @@ jpn_d8	jpn_a3	Japan	division	Japanese square division, 1937	8th Division	Tsukada
 jpn_d12	jpn_a3	Japan	division	Japanese square division, 1937	12th Division	Uemura Seitaro	44.060	131.120	85	1939-09-01	nafziger; jawiki: 第12師団	high	第12師団	Tungning		Dongning
 jpn_d1	jpn_a4	Japan	division	Japanese square division, 1937	1st Division	Okabe Naosaburo	48.250	126.520	85	1939-09-01	nafziger; jawiki: 第1師団	high	第1師団	Peian		Bei'an
 jpn_d11	jpn_a5	Japan	division	Japanese square division, 1937	11th Division	Naito Masaichi	45.770	132.980	85	1939-09-01	nafziger; jawiki: 第11師団	high	第11師団	Hulin		
-jpn_c3	jpn_a5	Japan	brigade	Japanese cavalry brigade	3rd Cavalry Brigade		46.330	132.200	90	1939-09-01	nafziger	high	騎兵第3旅団	Paoching		Baoqing
+jpn_c3	jpn_a5	Japan	brigade	Japanese cavalry brigade	3rd Cavalry Brigade	Kinoshita Isamu	46.330	132.200	90	1939-09-01	nafziger; generalsdk: Kinoshita	high	騎兵第3旅団	Paoching		Baoqing
 jpn_t1	jpn_kwa	Japan	brigade	Japanese tank brigade, 1939	1st Tank Brigade		43.500	124.820	80	1939-09-01	nafziger,ours	medium	第1戦車団	Kungchuling	The 3rd and 4th Regiments had lost half their tanks at the Khalkhin Gol in July	Gongzhuling
 jpn_bg1	jpn_a3	Japan	brigade	Japanese frontier garrison	1st to 3rd Frontier Garrisons		44.100	131.200	200	1939-09-01	nafziger	medium	第1、第2、第3国境守備隊	Tungning	Works of concrete facing the Maritime Province, built by Chinese forced labourers, many of whom did not come back	Dongning
 jpn_bg4	jpn_a5	Japan	brigade	Japanese frontier garrison	4th Frontier Garrison		45.980	133.670	100	1939-09-01	nafziger	high	第4国境守備隊	Hutou		Hutou, Hulin
@@ -207,27 +207,27 @@ jpn_d36	jpn_a1	Japan	division	Japanese triangular division, 1939	36th Division	M
 jpn_d37	jpn_a1	Japan	division	Japanese triangular division, 1939	37th Division	Hirata Kenkichi	36.080	111.520	90	1939-09-01	nafziger,enwiki; jawiki: 第37師団	medium	第37師団	Linfen		
 jpn_d108	jpn_a1	Japan	division	Japanese square division, 1937	108th Division	Taniguchi Motojiro	35.620	111.370	60	1939-09-01	nafziger; jawiki: 第108師団	medium	第108師団	Tungkwan railway, Houma	Reservists; disbanded from November on	Houma
 jpn_d109	jpn_a1	Japan	division	Japanese square division, 1937	109th Division	Anami Korechika	37.260	111.790	60	1939-09-01	nafziger; jawiki: 第109師団	medium	第109師団	Fenyang	Reservists; disbanded at the end of the year	Fenyang
-jpn_b3	jpn_a1	Japan	brigade	Japanese independent mixed brigade	3rd Independent Mixed Brigade		38.990	112.300	95	1939-09-01	nafziger	medium	独立混成第3旅団	Ningwu		Ningwu
-jpn_b4	jpn_a1	Japan	brigade	Japanese independent mixed brigade	4th Independent Mixed Brigade		37.860	113.570	95	1939-09-01	nafziger	medium	独立混成第4旅団	Yangchuan	The line to Shihkiachwang	Yangquan
-jpn_b9	jpn_a1	Japan	brigade	Japanese independent mixed brigade	9th Independent Mixed Brigade		37.800	112.580	95	1939-09-01	nafziger	medium	独立混成第9旅団	Yangku		Taiyuan
+jpn_b3	jpn_a1	Japan	brigade	Japanese independent mixed brigade	3rd Independent Mixed Brigade	Yagishita Shigeharu	38.990	112.300	95	1939-09-01	nafziger; generalsdk: Yagishita	medium	独立混成第3旅団	Ningwu		Ningwu
+jpn_b4	jpn_a1	Japan	brigade	Japanese independent mixed brigade	4th Independent Mixed Brigade	Hyakutake Haruyoshi	37.860	113.570	95	1939-09-01	nafziger; generalsdk: Hyakutake	medium	独立混成第4旅団	Yangchuan	The line to Shihkiachwang	Yangquan
+jpn_b9	jpn_a1	Japan	brigade	Japanese independent mixed brigade	9th Independent Mixed Brigade	Ogose Toranosuke	37.800	112.580	95	1939-09-01	nafziger; generalsdk: Ogose	medium	独立混成第9旅団	Yangku		Taiyuan
 jpn_d26	jpn_amg	Japan	division	Japanese triangular division, 1939	26th Division	Kuroda Shigenori	40.090	113.290	95	1939-09-01	nafziger; jawiki: 第26師団	high	第26師団	Tatung		Datong
 jpn_cg	jpn_amg	Japan	brigade	Japanese cavalry brigade	Cavalry Group (1st and 4th Brigades)	Yoshida Shin	40.650	109.830	200	1939-09-01	nafziger; jawiki: 騎兵集団	medium	騎兵集団	Paotow		Baotou
-jpn_b2	jpn_amg	Japan	brigade	Japanese independent mixed brigade	2nd Independent Mixed Brigade		40.800	114.900	95	1939-09-01	nafziger	high	独立混成第2旅団	Kalgan		Zhangjiakou
+jpn_b2	jpn_amg	Japan	brigade	Japanese independent mixed brigade	2nd Independent Mixed Brigade	Abe Norihide	40.800	114.900	95	1939-09-01	nafziger; generalsdk: Abe; memory (note)	high	独立混成第2旅団	Kalgan	Abe fell at Hwangtuling in the Wutai mountains on 7 November 1939 under a shell of the Eighth Route Army, the first lieutenant general whom it killed	Zhangjiakou
 jpn_d21	jpn_a12	Japan	division	Japanese triangular division, 1939	21st Division	Washizu Kohei	34.270	117.180	90	1939-09-01	nafziger,enwiki; jawiki: 第21師団	high	第21師団	Süchow		Xuzhou
 jpn_d5	jpn_a12	Japan	division	Japanese square division, 1937	5th Division	Imamura Hitoshi	36.070	120.380	80	1939-09-01	jawiki: 第5師団 (日本軍); memory; ours (place)	medium	第5師団	Tsingtao	With the 12th Army since 29 November 1938; called to Manchuria in the first days of September, then to the 21st Army for the landing in Kwangsi on 16 October	Qingdao
 jpn_d32	jpn_a12	Japan	division	Japanese triangular division, 1939	32nd Division	Kimura Heitaro	35.550	116.830	90	1939-09-01	nafziger; jawiki: 第32師団	medium	第32師団	Yenchow		Yanzhou, Jining
-jpn_b5	jpn_a12	Japan	brigade	Japanese independent mixed brigade	5th Independent Mixed Brigade		36.070	120.380	95	1939-09-01	nafziger	medium	独立混成第5旅団	Tsingtao		Qingdao
-jpn_b6	jpn_a12	Japan	brigade	Japanese independent mixed brigade	6th Independent Mixed Brigade		35.060	118.340	95	1939-09-01	nafziger	medium	独立混成第6旅団	Lini		Linyi
-jpn_b10	jpn_a12	Japan	brigade	Japanese independent mixed brigade	10th Independent Mixed Brigade		36.190	117.120	95	1939-09-01	nafziger	medium	独立混成第10旅団	Taian		Tai'an
+jpn_b5	jpn_a12	Japan	brigade	Japanese independent mixed brigade	5th Independent Mixed Brigade	Akiyama Yoshimichi	36.070	120.380	95	1939-09-01	nafziger; generalsdk: Akiyama	medium	独立混成第5旅団	Tsingtao		Qingdao
+jpn_b6	jpn_a12	Japan	brigade	Japanese independent mixed brigade	6th Independent Mixed Brigade	Tsuchiya Hyoma	35.060	118.340	95	1939-09-01	nafziger; generalsdk: Tsuchiya	medium	独立混成第6旅団	Lini		Linyi
+jpn_b10	jpn_a12	Japan	brigade	Japanese independent mixed brigade	10th Independent Mixed Brigade	Mizuno Makoto	36.190	117.120	95	1939-09-01	nafziger; generalsdk: Mizuno	medium	独立混成第10旅団	Taian		Tai'an
 jpn_d27	jpn_nc	Japan	division	Japanese triangular division, 1939	27th Division	Honma Masaharu	39.130	117.200	95	1939-09-01	nafziger,enwiki; jawiki: 第27師団	high	第27師団	Tientsin	Out of the old China Garrison Army	Tianjin
 jpn_d10	jpn_nc	Japan	division	Japanese square division, 1937	10th Division	Shinozuka Yoshio	37.070	114.500	70	1939-09-01	jawiki: 第10師団 (日本軍); ours (place)	low	第10師団	Shunteh	Went home to Himeji in October 1939	Xingtai
 jpn_d14	jpn_nc	Japan	division	Japanese square division, 1937	14th Division	Iseki Takamasa	34.800	114.310	70	1939-09-01	jawiki: 第14師団 (日本軍); memory; ours (place)	low	第14師団	Kaifeng	Called to the Khalkhin Gol with the 5th at the beginning of September, then home at the end of the year	Kaifeng
 jpn_d35	jpn_nc	Japan	division	Japanese triangular division, 1939	35th Division	Maeda Osamu	35.300	113.870	90	1939-09-01	nafziger,enwiki; jawiki: 第35師団	medium	第35師団	Sinsiang	North bank of the Yellow River	Xinxiang
 jpn_d110	jpn_nc	Japan	division	Japanese square division, 1937	110th Division	Kuwaki Takaaki	38.040	114.500	70	1939-09-01	nafziger; jawiki: 第110師団	medium	第110師団	Shihkiachwang		Shijiazhuang
 jpn_b1	jpn_nc	Japan	brigade	Japanese independent mixed brigade	1st Independent Mixed Brigade	Taniguchi Goro	36.610	114.490	95	1939-09-01	nafziger; jawiki: 独立混成第1旅団	medium	独立混成第1旅団	Hantan		Handan
-jpn_b7	jpn_nc	Japan	brigade	Japanese independent mixed brigade	7th Independent Mixed Brigade		37.450	116.310	95	1939-09-01	nafziger	medium	独立混成第7旅団	Tehhsien		Dezhou
-jpn_b8	jpn_nc	Japan	brigade	Japanese independent mixed brigade	8th Independent Mixed Brigade		38.870	115.460	95	1939-09-01	nafziger	medium	独立混成第8旅団	Paoting		Baoding
-jpn_b15	jpn_nc	Japan	brigade	Japanese independent mixed brigade	15th Independent Mixed Brigade		39.750	116.350	95	1939-09-01	nafziger	medium	独立混成第15旅団	Peiping		Beijing
+jpn_b7	jpn_nc	Japan	brigade	Japanese independent mixed brigade	7th Independent Mixed Brigade	Mizuhara Yoshishige	37.450	116.310	95	1939-09-01	nafziger; generalsdk: Mizuhara	medium	独立混成第7旅団	Tehhsien		Dezhou
+jpn_b8	jpn_nc	Japan	brigade	Japanese independent mixed brigade	8th Independent Mixed Brigade	Segawa Shiro	38.870	115.460	95	1939-09-01	nafziger; generalsdk: Segawa	medium	独立混成第8旅団	Paoting		Baoding
+jpn_b15	jpn_nc	Japan	brigade	Japanese independent mixed brigade	15th Independent Mixed Brigade	Nagumo Shinichiro	39.750	116.350	95	1939-09-01	nafziger; generalsdk: Nagumo	medium	独立混成第15旅団	Peiping		Beijing
 jpn_cc		Japan	army_group		Central China Expeditionary Army	Yamada Otozo	32.060	118.780			enwiki,memory; jawiki: 中支那派遣軍	high	中支那派遣軍	Nanking	Became the China Expeditionary Army over all Japanese troops in China on 23 September 1939, under Nishio Toshizo	Nanjing
 jpn_a13	jpn_cc	Japan	army		13th Army		31.230	121.470			nafziger	high	第13軍	Shanghai	Set up only on 23 September 1939, out of the staff at Nanking, first under Nishio Toshizo; until then its divisions stood under the Central China Expeditionary Army itself	
 jpn_a11	jpn_cc	Japan	army		11th Army	Okamura Yasuji	30.580	114.290			nafziger; jawiki: 第11軍	high	第11軍	Hankow	About to strike at Changsha	Wuhan
@@ -236,8 +236,8 @@ jpn_d17	jpn_a13	Japan	division	Japanese triangular division, 1939	17th Division	
 jpn_d22	jpn_a13	Japan	division	Japanese triangular division, 1939	22nd Division	Tsuchihashi Ichiji	30.260	120.160	90	1939-09-01	nafziger,ours; jawiki: 第22師団	medium	第22師団	Hangchow	nafziger has it with the 12th Army on 1 October: we take that for a slip	Hangzhou
 jpn_d116	jpn_a13	Japan	division	Japanese square division, 1937	116th Division	Shinohara Seiichiro	30.520	117.050	70	1939-09-01	nafziger,ours; jawiki: 第116師団	medium	第116師団	Anking		Anqing
 jpn_b11	jpn_a13	Japan	brigade	Japanese independent mixed brigade	11th Independent Mixed Brigade	Fujii Suekichi	32.940	117.360	95	1939-09-01	nafziger,ours; jawiki: 独立混成第11旅団	medium	独立混成第11旅団	Pengpu		Bengbu
-jpn_b12	jpn_a13	Japan	brigade	Japanese independent mixed brigade	12th Independent Mixed Brigade		32.390	119.430	95	1939-09-01	nafziger,ours	medium	独立混成第12旅団	Yangchow		Yangzhou
-jpn_b13	jpn_a13	Japan	brigade	Japanese independent mixed brigade	13th Independent Mixed Brigade		31.850	117.270	95	1939-09-01	nafziger,ours	medium	独立混成第13旅団	Hofei		Hefei
+jpn_b12	jpn_a13	Japan	brigade	Japanese independent mixed brigade	12th Independent Mixed Brigade	Maruyama Sadamu	32.390	119.430	95	1939-09-01	nafziger,ours; generalsdk: Maruyama	medium	独立混成第12旅団	Yangchow		Yangzhou
+jpn_b13	jpn_a13	Japan	brigade	Japanese independent mixed brigade	13th Independent Mixed Brigade	Ozaki Yoshiharu	31.850	117.270	95	1939-09-01	nafziger,ours; generalsdk: Ozaki	medium	独立混成第13旅団	Hofei		Hefei
 jpn_d3	jpn_a11	Japan	division	Japanese square division, 1937	3rd Division	Fujita Susumu	32.120	114.080	85	1939-09-01	nafziger,ours; jawiki: 第3師団	medium	第3師団	Sinyang		Xinyang
 jpn_d6	jpn_a11	Japan	division	Japanese square division, 1937	6th Division	Inaba Shiro	29.360	113.100	90	1939-09-01	nafziger,ours; jawiki: 第6師団	medium	第6師団	Yoyang	It had been at Nanking in December 1937	Yueyang
 jpn_d13	jpn_a11	Japan	division	Japanese square division, 1937	13th Division	Tanaka Shizuichi	30.940	113.570	85	1939-09-01	nafziger,ours; jawiki: 第13師団	medium	第13師団	Yingcheng		Yingcheng
@@ -247,7 +247,7 @@ jpn_d39	jpn_home	Japan	division	Japanese triangular division, 1939	39th Division
 jpn_d40	jpn_home	Japan	division	Japanese triangular division, 1939	40th Division		34.230	133.790	75	1939-10-02	nafziger,ours	medium	第40師団	Zentsuji	Being raised since 30 June 1939; ordered to the 11th Army on 2 October, for Hsienning and Wuchang	
 jpn_d101	jpn_a11	Japan	division	Japanese square division, 1937	101st Division	Saito Yaheita	28.850	115.550	60	1939-09-01	nafziger,ours; jawiki: 第101師団	medium	第101師団	Anyi, Kiangsi	Reservists; disbanded in November 1939	Anyi
 jpn_d106	jpn_a11	Japan	division	Japanese square division, 1937	106th Division	Nakai Ryotaro	28.700	115.400	65	1939-09-01	nafziger,ours; jawiki: 第106師団	medium	第106師団	Fengsin	Reservists, once beaten at Wanjialing in October 1938	Fengxin
-jpn_b14	jpn_a11	Japan	brigade	Japanese independent mixed brigade	14th Independent Mixed Brigade		29.710	116.000	95	1939-09-01	nafziger,ours	medium	独立混成第14旅団	Kiukiang		Jiujiang
+jpn_b14	jpn_a11	Japan	brigade	Japanese independent mixed brigade	14th Independent Mixed Brigade	Todo Takahide	29.710	116.000	95	1939-09-01	nafziger,ours; generalsdk: Todo	medium	独立混成第14旅団	Kiukiang		Jiujiang
 jpn_a21		Japan	army		21st Army	Ando Rikichi	23.130	113.260			nafziger; jawiki: 第21軍	high	第21軍	Canton		Guangzhou
 jpn_d18	jpn_a21	Japan	division	Japanese square division, 1937	18th Division	Kuno Seiichi	23.170	113.240	90	1939-09-01	nafziger; jawiki: 第18師団	medium	第18師団	Canton		Guangzhou
 jpn_d38	jpn_home	Japan	division	Japanese triangular division, 1939	38th Division		35.182	136.906	75	1939-10-02	nafziger,ours	medium	第38師団	Nagoya	Being raised since 30 June 1939; ordered to the 21st Army at Canton on 2 October	

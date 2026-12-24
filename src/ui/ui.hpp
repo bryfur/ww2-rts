@@ -363,14 +363,22 @@ private:
     bool about_ = false;                                        // of the first page: the long text about the country lies over it
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
     static std::vector<std::string> askedOf(const std::string& country, int day);           // the three things asked of him there
-    // nudge.cpp: what calls him, one thing at a time; and pages hold the clock while they are read
-    const std::string& nudge(app::Game&);                       // the button with the blue point: aims, books, lab, paths, could; empty: none
+    // propose.cpp: the staffs' proposals take turns in one place, and pages hold the clock while they are read
+    struct Bid { std::string key, who, text, what, id; std::function<void()> go; };       // key: sea, air, books, lab, paths, aims, could; its button has the blue point
+    Bid proposalOf(app::Game&, const std::string& key), turn_;
+    void propose(app::Game&), proposeSheet(Paint&, app::Game&);
+    std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
+    int turnHour_ = -1, turnWar_ = -1, turnSince_ = 0, turnFrom_ = 0;
+    float turnHigh_ = 0, stepsEnd_ = 0, stepsHigh_ = 0;          // what lies below the paper of the army, and how high it is: the list leaves room for it
+    std::set<std::string> couldSeen_;                           // decisions he has had before him
     bool pageLies() const;
     void holdPages(app::Game&);
-    std::map<std::string, int> nudged_;                         // the hour he last looked there
-    std::set<std::string> couldSeen_;                           // decisions he has had before him
-    std::string nudge_;
-    int nudgeHour_ = -1, nudgeWar_ = -1, nudgeRest_ = -1;
+    bool labIdea(const app::Game&, std::string& text, std::string& what, int& programme) const;        // research.cpp: what the laboratories would begin
+    // abroad.cpp: divisions over the sea, ours for an ally and an ally's for us
+    struct { uint8_t ally = 0; bool ours = true, led = false, said = false; int many = 0, most = 0, hour = -1; campaign::Campaign::Weighed weigh; std::string front; } abroad_;        // led: by their own commander; said: something was asked, reckon anew
+    uint8_t theirLead_ = 0;
+    void abroadOpen(app::Game&, uint8_t ally), abroadSheet(Paint&, app::Game&), abroadHour(app::Game&);
+    bool abroadIs(const app::Game&, uint8_t ally) const;
     int warWord_ = -1;                                          // the hour he signed that we go to war
     bool pageLay_ = false, pageRan_ = false, ranLast_ = false;
     // steps.cpp: these as a list beside the map, until they are done
@@ -412,7 +420,7 @@ private:
     double clockRan_ = 0;                                        // seconds the clock has run at this table
     std::set<int> asked_;                                       // whoever has asked since the slip came
     void seeOrders(app::Game&);                                 // the map goes to where his arrows are
-    bool toStaffs_ = false, always_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
+    bool toStaffs_ = false;                    // new divisions go where the staffs want them from now on; the tick on the slip
     void sendPencils(app::Game&), pencilSlip(Paint&, app::Game&);
     double newsAt_ = -1;                                        // the minute at which news stopped the clock that ran: a slip that comes with it may start it again
     std::set<std::pair<int, int>> calledFor_;                   // [army, the hour it asked]: he was told so where he is, at a battle or behind a page
@@ -973,7 +981,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || pathsOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seat_.open || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || pathsOpen_ || abroad_.ally || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written

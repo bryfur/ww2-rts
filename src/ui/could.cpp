@@ -72,9 +72,9 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         float ty = top;
         for (size_t i = size_t(couldRead_); i < rows.size() && ty + rows[i].high <= bottom + 1; ty += rows[i].high, ++i) if (!rows[i].text.empty()) p.sign(mid, ty + 13 * s, rows[i].text, 13, rows[i].colour);
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
-        ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
+        ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : k.id.starts_with("send:") ? "Choose how many" : k.id.starts_with("more:") ? "Look at them" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
+            if (id.starts_with("send:") || id.starts_with("more:")) { abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5))); return; }
             if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
-            if (id.starts_with("send:")) did("send");
             did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
         }, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 162 * s, y0 + h - 31 * s, g.refused, 13, kRed);

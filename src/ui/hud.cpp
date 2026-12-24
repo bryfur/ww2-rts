@@ -87,7 +87,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     big.s *= 1.32f;
     glyph(big, cx, r.y0 + (down ? 18.5f : 17.5f) * s, b.sign, ink, b.on ? kInk : kPaper);
     p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
-    if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // something new there: nudge.cpp
+    if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // its staff has a proposal: propose.cpp
     else if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
     if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
@@ -146,10 +146,10 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         const int waits = armyWaits(g);
         coulds(g);
         add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
-        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); });
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); });
+        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
     }
-    const std::string& lit = aloft_ ? nudge(g) : "";
+    const std::string lit = aloft_ ? turn_.key : "";         // one of them at the most: propose.cpp
     auto point = [&](const char* key) { return std::string(lit == key ? "." : ""); };
     if (war) add(Sign::Works, "Economy", lit == "books" ? "Economy: nothing new is being built" : "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, point("books"));
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", lit == "lab" ? n == 1 ? "Research: a team without work" : "Research: teams without work" : "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, point("lab"));

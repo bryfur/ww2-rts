@@ -147,10 +147,10 @@ void Ui::warBegin(app::Game& g) {
     skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     noAir_.clear(), noGuns_.clear(), help_.clear();
-    nudged_.clear(), couldSeen_.clear(), nudge_.clear(), nudgeHour_ = nudgeWar_ = nudgeRest_ = warWord_ = -1;
+    heardOut_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
     slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
-    wentOn_.clear(), evening_.anew(), toStaffs_ = always_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
+    wentOn_.clear(), evening_.anew(), toStaffs_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     if (crisisWas_ >= 0) g.pace.notch[2] = crisisWas_, crisisWas_ = -1;
     groundWas_ = -1, bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
@@ -682,7 +682,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g), fleetSlip(p, g), seaFightSlip(p, g);
         if (aims_ && !labLies(g)) aimsSheet(p, g);             // a slip that asks something goes before it: it comes back after the answer
-        stepsSheet(p, g);
+        stepsSheet(p, g), proposeSheet(p, g);
     }
     if (hot(mx_, my_)) g.pointed = -1;
     // What an order would do, while it waits for its place.
@@ -702,6 +702,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (day_) daySheet(p, g);
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
+    if (abroad_.ally) abroadSheet(p, g);
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
@@ -749,7 +750,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
-    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below) / step)), all_ = rows.size();
+    const size_t most = size_t(std::max(4.0f, (p.v.h * (g.formations.empty() || !land ? 0.88f : 0.55f) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? std::min(stepsHigh_ + turnHigh_, p.v.h * 0.45f) : 0)) / step)), all_ = rows.size();
     armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
     rows.erase(rows.begin(), rows.begin() + armyTop_);
     if (rows.size() > most) rows.resize(most);

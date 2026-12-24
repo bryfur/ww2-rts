@@ -77,7 +77,7 @@ void Ui::askOpen(app::Game& g, int h) {
     // Each forgets only itself: the other may lie below it. The new divisions are over when they have all been given to somebody.
     const bool ran = !run_.on && newsAt_ == g.minutes();
     if (h >= 0) slips_.lay({.which = kQuestion, .his = false, .gone = [this] { ask_ = false, askAt_ = askOver_ = -1; }, .ran = ran}, around(g)), ask_ = true, askAt_ = h, asked_.clear();
-    else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }, .ran = ran}, around(g)), pool_ = true, always_ = false, poolMany_ = 0;
+    else slips_.lay({.which = kNewDivisions, .his = false, .about = [&g] { return g.war && !g.war->pool().empty(); }, .gone = [this] { pool_ = false; }, .ran = ran}, around(g)), pool_ = true, poolMany_ = 0;
 }
 
 // Those he has answered already, and those that have nothing to ask, before anybody is laid before him.
@@ -468,16 +468,10 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         y += 24 * s;
     }
     y += 8 * s;
-    const Rect tick{x, y, r, y + 20 * s};                       // the way back is on the page "Your orders"
-    if (over(tick)) p.t.box(tick.x0 - 4 * s, tick.y0, tick.x1, tick.y1, alpha(kInk, 0.06f)), hint_ = "You can change this under Orders";
-    p.t.frame(x, y + 4 * s, x + 11 * s, y + 15 * s, l, kInk);
-    if (always_) p.cross(x + 5.5f * s, y + 9.5f * s, 5 * s, 2 * s, kBlue);
-    p.sign(x + 18 * s, y + 14.5f * s, "Always let the General Staff decide", 13, always_ ? kBlue : kInk);
-    hots_.push_back({tick, [this] { always_ = !always_, sound::play(sound::Cue::Pencil); }, {}, "pool:always"});
-    y += 24 * s;
-    button(p, {x, y, r - 64 * s, y + 24 * s}, "Let the General Staff decide", 0, always_, [this, &g] {
+    p.sign(x, y + 11 * s, "Said once, it holds. Orders has the way back.", 11.5f, kFaint), y += 20 * s;
+    button(p, {x, y, r - 64 * s, y + 24 * s}, "Let the General Staff decide", 0, false, [this, &g] {
         Campaign& c = *g.war;
-        toStaffs_ = always_;
+        toStaffs_ = true;
         const size_t n = c.pool().size();
         c.give(c.pool(), -1);
         news_.push_back({c.hour, (n == 1 ? std::string("The General Staff has assigned a new division.") : say("The General Staff has assigned %zu new divisions.", n)), 0, 1, false, {}}), sound::play(sound::Cue::Pencil), g.report(say("given: %zu to the staffs", n));

@@ -246,22 +246,24 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
 }  // namespace
 
 // Who would go to an ally over the sea, who stays, by which way, and when the first is there.
-struct Sending { std::string who, price; size_t many = 0; int days = 0; };
-static Sending sending(const Campaign& c, const Overseas& f, const Campaign::Weighed& w, int many) {
-    Sending s;
+static Dispatch sending(const Campaign& c, const Overseas& f, const Campaign::Weighed& w, int many) {
+    Dispatch s;
     std::vector<std::string> names;
     int men = 0, unit = -1;
-    for (int i : w.fit) if (int(names.size()) < many && c.types[size_t(c.units[size_t(i)].type)].men >= 9000) names.push_back((std::isdigit(static_cast<unsigned char>(c.units[size_t(i)].name[0])) ? "the " : "") + c.units[size_t(i)].name), men += c.units[size_t(i)].men, unit = unit < 0 ? i : unit;
-    const int stay = std::max(0, w.home / 10 - int(names.size()));
-    s.many = names.size();
-    s.who = "The General Staff would send " + (names.empty() ? std::string("whichever is ready first") : listed(names)) + (men ? ", " + thousands(men / 1000 * 1000) + " men" : "") + ". That leaves " + (stay ? std::to_string(stay) + (stay == 1 ? " trained division" : " trained divisions") : std::string("no trained division")) + " at home, and " + std::to_string((w.raw + w.forming) / 10) + " still in training.";
-    s.price = "They sail as soon as there are ships and depots";
+    std::vector<int> all = w.fit, ready;
+    all.insert(all.end(), w.soon.begin(), w.soon.end());
+    for (int i : all) if (int(names.size()) < many && c.types[size_t(c.units[size_t(i)].type)].men >= 9000) s.names.push_back(c.units[size_t(i)].name), ready.push_back(c.units[size_t(i)].state == State::Mobilising ? c.units[size_t(i)].ready / 24 + 1 : 0), names.push_back((std::isdigit(static_cast<unsigned char>(c.units[size_t(i)].name[0])) ? "the " : "") + c.units[size_t(i)].name), men += c.units[size_t(i)].men, unit = unit < 0 ? i : unit;
+    const int stay = std::max(0, w.home / 10 + int(w.soon.size()) - int(names.size()));
+    s.who = "The General Staff would send " + (names.empty() ? std::string("whichever is ready first") : listed(names)) + (men ? ", " + thousands(men / 1000 * 1000) + " men" : "") + ". That leaves " + (stay ? std::to_string(stay) + (stay == 1 ? " trained division" : " trained divisions") : std::string("no trained division")) + " at home, and " + std::to_string(std::max(0, (w.raw + w.forming) / 10 - int(w.soon.size()))) + " still in training.";
+    int sails = 0;
+    s.way = "They sail as soon as there are ships and depots";
     if (unit >= 0 && f.place >= 0) if (const auto r = c.considerVoyage(unit, f.quay >= 0 ? f.quay : f.place, true); r.to >= 0) {
-        s.price = "They go by way of " + c.sea.book->ports[size_t(r.to)].name;
-        if (r.lands) s.days = (r.lands + 23) / 24, s.price += ", and the first is ashore about " + std::to_string(s.days) + " days after its order";
-        s.price += ". " + (r.men ? "The admirals expect to lose " + std::to_string(r.men) + " men in a thousand on the way" : std::string("The admirals expect no losses on the way"));
+        s.way = "They go by way of " + c.sea.book->ports[size_t(r.to)].name;
+        if (r.lands) sails = (r.lands + 23) / 24, s.way += ", and the first is ashore about " + std::to_string(sails) + " days after its order";
+        s.way += ". " + (r.men ? "The admirals expect to lose " + std::to_string(r.men) + " men in a thousand on the way" : std::string("The admirals expect no losses on the way"));
     }
-    if (!f.begun()) s.price += ". The depots have to be set up first, so the first division sails in about two weeks", s.days += 12;
+    if (!f.begun()) s.way += ". The depots have to be set up first, so the first division sails in about two weeks";
+    for (size_t i = 0; i < s.names.size(); ++i) s.ashore.push_back(std::max({c.hour / 24, ready[i], c.depotDay(f, w, int(i) + 1)}) + std::max(3, sails));
     return s;
 }
 // An ally over the sea asks for divisions: allies.cpp. Nothing goes without his word.
@@ -273,11 +275,17 @@ static Memo plea(const Campaign& c, const Overseas& f) {
     m.title = him + " asks for " + (f.wants == 1 ? "a division" : std::to_string(f.wants) + " divisions");
     m.placed = f.place >= 0;
     if (m.placed) m.x = c.ground->mapX(f.place), m.y = c.ground->mapY(f.place);
-    const Sending go = sending(c, f, w, f.wants);
+    const Dispatch go = sending(c, f, w, f.wants);
     m.text = std::string(w.pressed ? "The front in " + land + " is broken, and " + him + " asks for every division we can send." : him + " asks us to send troops to fight beside its own.") + (w.there >= 10 ? " " + std::to_string(w.there / 10) + " of our divisions are there already." : " None of ours is there yet.");
     m.text += "\n" + go.who;
-    m.answers = {{go.many == 1 ? "Send it" : "Send them", go.price + ". They will hold part of the front there and stay under your command."}, {"Not now", "Nobody sails. " + him + " will ask again in two months, or when its front breaks."}};
+    m.answers = {{go.names.size() == 1 ? "Send it" : "Send them", go.way + ". They will hold part of the front there and stay under your command."}, {"Not now", "Nobody sails. " + him + " will ask again in two months, or when its front breaks."}};
     return m;
+}
+
+Dispatch dispatch(const Campaign& c, uint8_t ally, int many) {
+    Overseas to;
+    if (!c.maySend(ally, &to)) if (const Overseas* f = c.force(c.player, ally)) to = *f;
+    return sending(c, to, c.weighAlly(c.player, ally), many);
 }
 
 std::vector<Memo> memos(const Campaign& c) {
@@ -580,15 +588,13 @@ std::vector<Could> could(const Campaign& c) {
     // And ours to an ally over the sea, before he has asked: how many, and when, is for the player to say.
     for (int n = 1; n < kNations; ++n) if (Overseas to; const int most = c.maySend(uint8_t(n), &to)) {
         const auto w = c.weighAlly(c.player, uint8_t(n));
-        for (int many : {std::min(most, 2), most >= 4 ? 4 : most == 3 ? 3 : 0}) if (many) {
-            const Sending go = sending(c, to, w, many);
-            Could x;
-            x.id = "send:" + std::to_string(n) + ":" + std::to_string(many), x.days = std::max(1, go.days);
-            x.title = "Send " + (many == 1 ? std::string("a division") : std::to_string(many) + " divisions") + " to " + k.the(c.cabinets.power[n]);
-            x.text = (w.there >= 10 ? std::to_string(w.there / 10) + " of our divisions are there already. " : std::string("None of our divisions is there yet. ")) + go.who;
-            x.price = go.price + ". They will hold part of the front there and stay under your command.";
-            out.push_back(std::move(x));
-        }
+        const Dispatch go = sending(c, to, w, std::min(most, 2));
+        Could x;
+        x.id = "send:" + std::to_string(n), x.days = go.ashore.empty() ? 14 : std::max(1, go.ashore[0] - c.hour / 24);
+        x.title = "Send divisions to " + k.the(c.cabinets.power[n]);
+        x.text = (w.there >= 10 ? std::to_string(w.there / 10) + " of our divisions are there already. " : std::string("None of our divisions is there yet. ")) + std::to_string(most) + (most == 1 ? " trained division could go." : " trained divisions could go.") + " " + go.way + ".";
+        x.price = "You say how many go, and under whose command.";
+        out.push_back(std::move(x));
     }
     // Any ally who has a front with our enemy: that he attacks by a day. offensive.cpp
     for (int n = 1; n < kNations; ++n) if (const uint8_t ally = uint8_t(n); c.mayAsk(ally)) for (int days : {21, 49}) {
@@ -629,7 +635,8 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
     }
     if (what == "send") {                                       // "send:NATION:MANY"
         const size_t second = of.find(':');
-        return (second != std::string::npos && c.sendTo(uint8_t(std::atoi(of.c_str())), std::atoi(of.c_str() + second + 1))) || no("They cannot go now.");
+        const int many = second == std::string::npos ? -1 : std::atoi(of.c_str() + second + 1);
+        return (many == 0 ? c.keepHome(uint8_t(std::atoi(of.c_str()))) : c.sendTo(uint8_t(std::atoi(of.c_str())), many)) || no("They cannot go now.");
     }
     if (what == "more") return c.beg(uint8_t(std::atoi(of.c_str())), Overseas::More, -1, -1, why);
     if (what == "place") {                                      // "place:NATION:SQUARE"

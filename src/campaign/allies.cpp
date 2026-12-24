@@ -129,7 +129,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     std::vector<std::pair<int64_t, int>> list;
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == n && !u.gone_()) {
         const Type& t = types[size_t(u.type)];
-        if (u.state == State::Mobilising && u.ready < kNever && !t.local && t.kind != Type::Fortress && mine[size_t(u.cell)]) forming += size(t);
+        if (u.state == State::Mobilising && u.ready < kNever && !t.local && t.kind != Type::Fortress && mine[size_t(u.cell)]) { forming += size(t); if (u.experience >= kSchooled && u.ready < hour + 30 * 24 && size(t) >= 10) w.soon.push_back(int(i)); }
         const int at = guest(u);
         const bool told = old && std::find(old->bound.begin(), old->bound.end(), int32_t(i)) != old->bound.end();
         if (u.state == State::OnShip && expedition(u.hq) >= 0) continue;           // on the way home
@@ -505,6 +505,7 @@ int Campaign::maySend(uint8_t ally, Overseas* there) const {
     if (w.why == Overseas::Peace || w.why == Overseas::ByLand || w.why == Overseas::Lost || w.why == Overseas::Harbours) return 0;
     int n = 0, first = -1;
     for (int i : w.fit) if (size(types[size_t(units[size_t(i)].type)]) >= 10) ++n, first = first < 0 ? i : first;
+    n += int(w.soon.size()), first = first < 0 && n ? w.soon[0] : first;               // he promises them today, and they sail when they are ready
     if (!n) return 0;
     Overseas to = f ? *f : Overseas{};
     to.nation = player, to.host = ally;
@@ -519,6 +520,17 @@ bool Campaign::sendTo(uint8_t ally, int many) {
     if (!to.begun()) to.since = hour;
     for (Overseas& f : overseas) if (f.nation == player && f.host == ally) return f = to, true;
     return overseas.push_back(to), true;
+}
+
+bool Campaign::keepHome(uint8_t ally) {                          // those that have not sailed yet
+    for (Overseas& f : overseas) if (f.nation == player && f.host == ally && f.agreed > 0) return f.agreed = 0, f.wantedAt = hour, true;
+    return false;
+}
+// The day on which the depots over there can take the k-th division more.
+int Campaign::depotDay(const Overseas& f, const Weighed& w, int k) const {
+    const int from = f.begun() ? f.since : hour, need = w.there + w.coming + 10 * (k + (f.nation == player ? f.agreed : 0));
+    for (int d = (hour - from) / 24; d < 400; ++d) if (depots(d, w.pressed) >= need) return from / 24 + d;
+    return hour / 24 + 400;
 }
 
 // A word that was given and cannot be kept is not passed over.

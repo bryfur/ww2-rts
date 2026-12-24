@@ -2,7 +2,7 @@
 # key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
-# needs  facts that must be so, "!" before one that must not: attack, truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
 # paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
 # picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
 # [declares|declare]: for one country, and for several who do the same in the same hour.
@@ -14,7 +14,8 @@ key	part	needs	text
 war.on_us	picture	-	march guns road fields
 war.on_us	head	attack	{Who} [attacks|attack] us
 war.on_us	head	-	{Who} [declares|declare] war on us
-war.on_us	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_us	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_us	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -30,7 +31,8 @@ war.on_us	go	-	See the map
 war.by_us	picture	-	march tanks road fields
 war.by_us	head	attack	We attack {whom}
 war.by_us	head	-	We are at war with {whom}
-war.by_us	text	attack	Our troops crossed the border {when}.
+war.by_us	text	undeclared	Our troops crossed the border {when}, without a declaration of war.
+war.by_us	text	attack !undeclared	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of its divisions have been seen near the border.
 war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -53,7 +55,8 @@ war.with_us	go	border	See where they meet
 war.with_us	go	-	See the map
 war.on_friend	picture	-	tanks march road fields
 war.on_friend	head	-	{Who} [attacks|attack] {whom}
-war.on_friend	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_friend	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_friend	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.on_friend	text	-	{why}
 war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
@@ -65,7 +68,8 @@ war.on_friend	go	-	See the map
 war.others	picture	-	tanks march road fields
 war.others	head	attack	{Who} [attacks|attack] {whom}
 war.others	head	-	{Who} [declares|declare] war on {whom}
-war.others	text	attack	[Its|Their] troops crossed the border {when}.
+war.others	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.others	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.

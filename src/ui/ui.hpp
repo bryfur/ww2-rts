@@ -165,6 +165,7 @@ private:
     std::vector<std::string> shownLately_;                      // photographs
     std::vector<std::pair<std::string, std::pair<int, int>>> told_;      // armies lost and shut in: what, hour, square
     double storyAt_ = 0;
+    int unseen_ = 0, seenFrame_ = 0;                            // steps of the game since the interface was last drawn
     void warTag(Paint&, app::Game&);
     void division(Paint&, float x, float y, float h, int unit, const app::Game&, uint32_t c) const;          // its sign
     const campaign::Sighting* sighted(int unit) const { auto it = seen_.find(unit); return it == seen_.end() ? nullptr : &it->second; }       // all we know of a foreign division

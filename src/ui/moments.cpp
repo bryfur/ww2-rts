@@ -222,7 +222,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
         if (last.key == s.key && last.whom == s.whom && !drawn && s.key.starts_with("war.")) {
             Story joined;
             joined.key = s.key, joined.who = last.who, joined.whom = last.whom, joined.shows = last.shows, joined.also = last.also;
-            if (last.facts.count("attack") && s.facts.count("attack")) joined.facts.insert("attack");
+            for (const char* f : {"attack", "undeclared"}) if (last.facts.count(f) && s.facts.count(f)) joined.facts.insert(f);
             if (std::find(joined.who.begin(), joined.who.end(), int(who)) == joined.who.end()) joined.who.push_back(who);
             stories_.pop_back();
             return tellStory(g, std::move(joined));
@@ -269,6 +269,7 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
 
 // An event of the war that belongs on the front page. False: it is told as all others are.
 bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
+    if (unseen_ > 5) return false;                              // no interface is drawn (--bare, films and measurements): nobody could put the page away
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     const auto& books = mornings_.empty() ? c.nations : mornings_.back().nations;
@@ -283,7 +284,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
         if (s.key == "war.on_us") s.shows = me;
-        if (e.text.find("eclares war") == e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
+        if (e.text.find("eclares war") == e.text.npos) s.facts.insert("undeclared");
+        if (s.facts.count("undeclared") || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;
@@ -441,7 +443,7 @@ void Ui::storyTry(app::Game& g) {
     const int him = what == "ours" || what == "us" ? me : what == "friend" ? friend_ : what == "others" || what == "free" ? other : foe;
     int seat = -1;
     for (auto& k : c.ground->cities) if (k.capital && k.country == him) seat = k.cell, s.townName = english(k.name);
-    if (s.key.starts_with("war.")) s.who = {s.key == "war.with_us" ? friend_ : s.key == "war.others" ? other : foe}, s.whom = s.key == "war.on_us" ? me : s.key == "war.on_friend" ? friend_ : s.key == "war.others" ? friend_ : foe, s.shows = s.key == "war.by_us" || s.key == "war.on_us" ? me : s.who[0], s.facts.insert("attack");
+    if (s.key.starts_with("war.")) s.who = {s.key == "war.with_us" ? friend_ : s.key == "war.others" ? other : foe}, s.whom = s.key == "war.on_us" ? me : s.key == "war.on_friend" ? friend_ : s.key == "war.others" ? friend_ : foe, s.shows = s.key == "war.by_us" || s.key == "war.on_us" ? me : s.who[0], s.facts = {"attack", "undeclared"};
     else if (s.key.starts_with("capital.")) s.who = {what == "ours" || what == "friend" ? foe : me}, s.whom = him, s.shows = s.who[0], s.town = seat, s.known = {{"Town", s.townName}, {"town", s.townName}, {"Takers", people(c.nations[size_t(s.who[0])].name)}, {"people", people(c.nations[size_t(him)].name)}, {"whose", the(c.nations[size_t(him)].name)}};
     else {
         s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();

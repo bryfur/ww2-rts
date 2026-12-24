@@ -214,13 +214,13 @@ battle.won	picture	-	smoke guns fields
 battle.won	head	-	The battle {place} is won
 battle.won	text	-	{cost}
 battle.won	brief	-	The battle {place} is won.
-battle.won	means	-	The ground is ours.
+battle.won	means	-	Decide whether we follow them, or let our men rest.
 battle.won	go	-	See the field
 battle.lost	picture	-	smoke guns fields
 battle.lost	head	-	The battle {place} is lost
 battle.lost	text	-	{cost}
 battle.lost	brief	-	The battle {place} is lost.
-battle.lost	means	-	The enemy holds the ground.
+battle.lost	means	-	Decide whether we try again, or hold where we stand now.
 battle.lost	go	-	See the field
 paper.turn	picture	-	march tanks fields
 paper.west	picture	-	march tanks fields

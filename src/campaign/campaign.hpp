@@ -105,6 +105,9 @@ struct Aid { float guns = 0, heavy = 0, tanks = 0, antiTank = 0, engineers = 0, 
 
 constexpr int kNations = 64;
 constexpr int kDry = 30;                                        // Unit::fuel below which a division on wheels goes no further forward. Ours
+// Per cent of the enemy's strength at which divisions attack that the player has sent, by a course he has signed or by an arrow (of that: careful all of it, steady two thirds): no
+// more than this, whatever their country's staffs would ask for. France's want 230, and his first attack stood for a week before two companies of frontier guards. Ours.
+constexpr int kSigned = 130;
 constexpr int kStalled = 600;                                   // Unit::cohesion below which an attack stalls. Ours                                    // country ids on the map are below this
 struct Nation {
     std::string name;
@@ -918,6 +921,14 @@ public:
     std::vector<uint8_t> landOf(uint8_t nation, const std::vector<int32_t>& from) const;     // [square]: whoever stands there could walk to those: East Prussia is an island
     float battalions(const std::vector<int>& staffs, int upTo, const std::vector<int32_t>& line = {}, bool now = false) const;       // now: without those who have garrisons of their own; fit to fight, when all up to that wave have been called up; -1: as they are. line: only who can come there
     // Who would see so many divisions at his border: those that come from elsewhere, tenths of divisions there now and with these (unit, square) too.
+    // Manoeuvres in peace, exercise.cpp: some divisions come to a place, train together for three weeks and go home. Only the player holds any.
+    struct Exercise { int32_t cell = -1, since = 0, until = 0; std::vector<int32_t> units; std::vector<int16_t> skill; };        // until: 0 while they are still coming; skill: Unit::experience of each when it set out
+    struct Drilled { int32_t unit = -1, hour = 0; };
+    std::vector<Exercise> exercises;
+    std::vector<Drilled> drilled;                               // who has been to one, and when it set out
+    int32_t exercised = -1;                                     // the hour the last were over
+    bool mayExercise(std::string* why = nullptr) const, exercise(int cell, std::string* why = nullptr), exercising(int unit) const;
+    std::vector<int> exercisers(int cell) const;                // who would come there
     struct Witness { uint8_t nation = 0; int now = 0, then = 0; bool covers = false; };        // covers: enough for him to call up his covering troops
     std::vector<Witness> witnesses(const std::vector<std::pair<int, int32_t>>& more) const;
     struct Cover { uint8_t nation = 0; bool on = false, called = false; int32_t size = 0, since = -1, gone = -1, seen = -1, last = -1; };          // what a neighbour sees of it: tenths of divisions; since when that is enough, and since when no more; he has answered it; called: and called men up for it; seen: the hour from which he has known of it; last: the hour in which there was anything to be seen
@@ -930,6 +941,7 @@ public:
     bool nears(int hq) const { return faces(hq); }              // somebody stands before it
     static constexpr int kPool = 5 * 24;                        // hours a new division waits for him before the staffs take it. Ours
     bool idles(int hq) const;                                   // an army, or a corps under none, that has no word of his
+    bool ordered(int hq) const;                                 // one that attacks by a course he has signed: its divisions ask for no better odds than those he has seen
     int ends(int hq) const;                                     // the army this staff belongs to, itself, or -1
     int leads(int hq) const;                                    // whose word its divisions go by: the corps, where that has one of its own, else the army
     bool rests(int hq) const;                                   // the same, asked for any staff: whether its divisions stand by for him
@@ -1050,6 +1062,7 @@ private:
     float landed(const Overseas& f) const;
     int beside(const Overseas& f) const;
     int32_t nextReady(uint8_t nation) const;
+    void exercisesDay();                                        // exercise.cpp
     // station.cpp
     void stationed();                                           // hourly, if anybody is out
     // The one place that says what a division of his is in peace, and where it belongs: nobody else sets afoot, lodged, tents, district, bound, leaves or parts.

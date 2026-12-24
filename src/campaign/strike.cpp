@@ -307,7 +307,7 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
         lose += 1.5f * 1.2f * std::min(there, with * 3) * last * 0.75f, hours += last * with / std::max(1.0f, strength);
     }
     if (hard > 1) r.odds = std::clamp(int(100 * strength / hard), 1, 999);      // all of them against the strongest place on the way
-    r.needs = int(float(nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
+    r.needs = int(float(me == player ? std::min<int>(nations[me].boldness, kSigned) : nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
     r.men = std::min(int(lose), int(men / 4));                  // and up to two and a half times that: of 10th Army's attacks on Kielce it knew two to four divisions, met more, and lost one to three times this
     r.days = std::max(1, int(std::ceil(squares / (fast > strength * 0.3f ? 4.5 : 3.0) + double(hours) / 14)));
     return r;
@@ -672,11 +672,11 @@ std::vector<std::pair<int32_t, int>> Campaign::beyondGoal(int h) const {
     return out;
 }
 
-// Who could still be sent after them: the reserve, then the line, a third of those who went.
+// Who could still be sent after them: the reserve, then the line.
 std::vector<int> Campaign::more(int h) const {
     std::vector<int> out;
     if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)]) || !hqs[size_t(h)].running.against) return out;
-    const int want = std::max(1, int(goers(h).size()) / 3);
+    const int want = std::max(2, int(goers(h).size()));       // of the reserve as many again as went; the line gives up few of its own: kFurther
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(out.size()) < want && u.spare && !u.held && !u.goes && mans(h, u) && u.train == Rail::None && u.state == State::Ready && u.cohesion >= kStalled) out.push_back(i);
     auto parts = front(h).parts;
     for (int i : spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, want - int(out.size()))) out.push_back(i);

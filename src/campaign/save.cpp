@@ -322,10 +322,10 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 14;
         a.number(mark);
         a.list(ledger, [&](Book& b) {
-            all(b.nation, b.made, b.due, b.mark, b.ids, b.unit, b.keeps);
+            all(b.nation, b.made, b.due, b.mark, b.ids, b.unit, b.keeps, b.open);
             a.list(b.theatres, [&](Theatre& t) {
                 auto& l = t.line;
-                all(t.id, t.kind, t.foe, t.by, t.since, l.id, l.kind, l.task, l.here, l.wants, l.needs, l.aim, l.duty, l.threat, l.worth, l.ratio, l.with, l.next, l.turns), a.list(t.cells, [&](int32_t& c) { a.number(c); });
+                all(t.id, t.kind, t.foe, t.by, t.since, t.now, l.id, l.kind, l.task, l.here, l.wants, l.needs, l.aim, l.duty, l.threat, l.worth, l.ratio, l.with, l.flow, l.next, l.turns), a.list(t.cells, [&](int32_t& c) { a.number(c); });
             });
             a.list(b.cans, [&](states::Can& c) { all(c.foe, c.odds, c.bound, c.ready, c.gather, c.days, c.left); });
         });

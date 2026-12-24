@@ -22,7 +22,9 @@ std::string because(const Line& l, const Names& n) {
     const std::string it = n.own ? "we" : "it", its = n.own ? "our" : "its", has = n.own ? "we have" : "it has";
     std::vector<std::pair<int, std::string>> all;
     auto add = [&](int w, std::string t) { if (w > 0) all.push_back({w, std::move(t)}); };
+    if (n.claim && l.task == Task::Prepare) return (n.own ? "our" : "its") + std::string(" government has a claim there, and ") + n.foe + " may refuse it";
     if (l.task == Task::Prepare || l.task == Task::Attack) return n.own ? "the attack there has been resolved" : "its government has resolved the attack there";
+    if (l.kind == Kind::Home && n.safe && l.here <= l.needs + l.needs / 4) return "nobody can come there, and those who are not trained yet are enough for it";
     if (l.kind == Kind::Home) return l.here > l.needs + l.needs / 4 ? it + (n.own ? " need" : " needs") + " no more at the fronts, and the rest is the reserve" : "so much stays in the country whatever happens";
     const std::string there = l.kind == Kind::Abroad ? "what the front there has" : l.here > 0 ? "what holds there" : "what stands there";
     if (n.foe.empty()) {}
@@ -41,8 +43,7 @@ std::string because(const Line& l, const Names& n) {
 
 std::string turn(const Line& l, const Names& n) {
     const std::string It = n.own ? "We" : "It";
-    if (l.wants > l.here && !n.next.empty()) return "Else they would go " + n.next + ".";
-    if (l.kind == Kind::Home || !l.turns || n.foe.empty() || l.wants > l.here) return "";
+    if (l.kind == Kind::Home || !l.turns || n.foe.empty() || l.wants != l.here) return "";
     return It + " would send more if " + (l.turns <= 110 ? n.foe + " had a tenth more there" : l.turns <= 125 ? n.foe + " had a quarter more there" : l.turns <= 150 ? n.foe + " had half as many again there" : l.turns <= 200 ? n.foe + " had twice as many there" : l.turns <= 300 ? n.foe + " had three times as many there" : of(n.foe) + " army there were four times as strong") + ".";
 }
 }  // namespace command

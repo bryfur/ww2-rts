@@ -559,6 +559,9 @@ struct Theatre {
     std::vector<int32_t> cells;                                 // of our side, from one end to the other, not every one
     int32_t since = -1;                                         // the hour its present task began
     command::Line line;                                         // the plan, and its reasons. Strength in tenths of Campaign::power()
+    int32_t now = 0;                                            // what is there or on the way there now: line.here is as it was when the plan was made
+    bool gets() const { return line.wants > line.here; }        // the plan sends somebody there
+    int32_t lacks() const { return (gets() ? line.wants : std::min(line.wants, line.needs)) - now; }           // below 0: nothing
     int32_t middle() const { return cells.empty() ? -1 : cells[cells.size() / 2]; }
 };
 struct Book {
@@ -568,6 +571,7 @@ struct Book {
     int16_t ids = 0;                                            // the last given
     int32_t unit = 0;                                           // strength of a whole division, on the average
     int32_t keeps = 0;                                          // tenths of divisions that stay at home, trained or not
+    bool open = true;                                           // somebody could come: then the untrained do not count for much
     std::vector<Theatre> theatres;                              // home first
     std::vector<states::Can> cans;                              // what it answers its government, one for each it thinks of
     const Theatre* at(int id) const { for (auto& t : theatres) if (t.id == id) return &t; return nullptr; }
@@ -738,6 +742,7 @@ public:
         Stretch s;
         states::Push p;
         states::Urge u;
+        std::string strips;                                     // what p.bare is about: "the border with Belgium"
         explicit operator bool() const { return s.place >= 0; }
     };
     bool big(const Unit& u) const;                              // a division, and no brigade
@@ -1077,19 +1082,20 @@ public:
 
 private:
     // supreme.cpp
-    struct Picture { std::vector<Theatre> theatres; std::vector<command::Place> places; std::vector<int16_t> line; int32_t share = 0, unit = 0, keeps = 0; };       // line: [unit] of ours: its theatre
+    struct Picture { std::vector<Theatre> theatres; std::vector<command::Place> places; std::vector<int16_t> line; int32_t share = 0, unit = 0, keeps = 0; bool open = true; };       // line: [unit] of ours: its theatre
     Picture picture(uint8_t nation, const Resolve* also = nullptr) const;
     void supreme();                                             // daily: whose plan is due, or overtaken
     void plan(uint8_t nation, bool event, const Resolve* also = nullptr);           // also: an attack that is being resolved, and is not in `resolves` yet
     uint64_t worldOf(uint8_t nation, const std::vector<int>& lost) const;
     std::vector<states::Can> answers_(uint8_t nation, const Picture& p) const;
+    uint64_t claimed(uint8_t nation) const;
     int likely(uint8_t nation, uint8_t of) const;               // thousandths: that this neutral attacks it one day
     const command::Doctrine& doctrine(uint8_t nation) const;
     const std::vector<std::pair<int32_t, int32_t>>& borders() const;                // squares of land whose neighbour another country holds, as things are today
     mutable std::vector<std::pair<int32_t, int32_t>> borders_;
     mutable int32_t bordersAt_ = -1, bordersOf_ = -1;
-    void told(const std::vector<int>& divisions, int cell, bool sent);               // they go to that place: the book has them there from now on
-    int32_t spares(const Book& b, int theatre) const;           // strength it can give, below 0: that it lacks
+    void told(const std::vector<int>& divisions, int cell, uint8_t host = 0);        // they go to that place, or over the sea to that ally: the book has them there from now on
+    int32_t spares(const Book& b, int theatre) const;           // strength it can give, below 0: none
     bool lets(uint8_t nation, int hq, uint64_t against, std::map<int, int32_t>& gone) const;          // may this army go against those? gone: by theatre, who has left with those asked for before
     std::pair<int, std::string> cost(uint8_t nation, int cell, double takes) const;                  // tenths of points: what it would lay bare elsewhere to bring so much together there
     // allies.cpp

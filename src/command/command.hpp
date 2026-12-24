@@ -38,6 +38,7 @@ struct Place {                                                  // a theatre, as
     int32_t room = 1 << 28;                                     // more find no room there, or no bread
     int32_t here = 0, stays = 0;                                // ours there or on the way there; and those of them that cannot go: they attack, they have just come, their word is given
     int32_t takes = 0;                                          // an attack that is resolved there needs so much; 0: none is
+    int32_t wish = 0;                                           // its government has a claim there that others may refuse: so much stands ready for it, if no front needs them more
     bool begun = false;                                         // it is on
     int16_t x = 0, y = 0;                                       // where, in squares of 8 km
     bool sea = false;                                           // only ships go there
@@ -51,6 +52,7 @@ struct Line {
     int16_t aim = 0, duty = 0, threat = 0, worth = 0;           // of one more share there as the plan leaves it; worth 0: nobody else is needed
     int16_t ratio = 0;                                          // per cent: what he could bring against what holds there today, ground counted. At most 999
     int16_t with = -1;                                          // the place that most of what it gets comes from, or that most of what it gives goes to
+    int32_t flow = 0;                                           // and how much of it that is
     int16_t next = -1;                                          // and the runner-up: who would have had the last share it gets
     int16_t turns = 0;                                          // per cent of what he has there now from which on more would go there; 0: not even at four times
 };
@@ -70,13 +72,15 @@ int worth(const Doctrine& d, const Place& p, int32_t there);    // of one more s
 
 // ---- In words (words.cpp) --------------------------------------------------------------------------------------------
 struct Names {
-    std::string foe, ally, through, next;                       // "Germany"; whom it helps; whose land lies between; "the border with Italy"
+    std::string foe, ally, through;                             // "Germany"; whom it helps; whose land lies between
     bool own = false;                                           // we, and not it
     bool capital = false;                                       // it lies close behind
     bool conquered = false;                                     // the land there is another's by right
+    bool claim = false;                                         // its government asks something of whoever lives beyond
+    bool safe = false;                                          // home: nobody can come there
 };
 std::string because(const Line& l, const Names& n);            // "Germany could bring twice what holds there, and the capital lies behind it"
-std::string turn(const Line& l, const Names& n);               // "It would send more if Germany had half as many again there"
+std::string turn(const Line& l, const Names& n);               // "It would send more if Germany had half as many again there"; "" where they are moving already
 std::string times(int percent);                                 // "one and a half times"
 const char* words(Task t);
 

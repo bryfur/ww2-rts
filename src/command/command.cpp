@@ -38,6 +38,7 @@ struct Sum {
         const Place& q = p[i];
         if (there + share / 2 >= q.room) return 0;
         if (there < q.takes) return kResolved;
+        if (there + share / 2 < q.wish) return std::max(int(q.aim), worth(d, q, there));
         if (needs(d, q) - there < share / 3 && int(i) != main) return 0;           // for so few nobody sets out
         if (const int w = worth(d, q, there); w > 0) return w;
         return int(i) == main && there < std::max<int64_t>(q.takes, int64_t(needs(d, q)) * kFull / 100) ? kIdle : 0;
@@ -102,12 +103,12 @@ Plan make(const Doctrine& d, const std::vector<Place>& places, int32_t share, bo
         const Place& p = places[i];
         Line l;
         l.id = p.id, l.kind = p.kind, l.here = p.here, l.wants = x[i], l.needs = needs(d, p), l.aim = p.aim, l.duty = p.duty;
-        l.task = p.kind == Kind::Home ? Task::Keep : p.takes > 0 ? p.begun ? Task::Attack : Task::Prepare : p.kind == Kind::Abroad ? Task::Help : Task::Hold;
+        l.task = p.kind == Kind::Home ? Task::Keep : p.takes > 0 ? p.begun ? Task::Attack : Task::Prepare : p.wish > 0 ? Task::Prepare : p.kind == Kind::Abroad ? Task::Help : Task::Hold;
         const int32_t now = ours(d, p, p.here);
         l.threat = int16_t(std::clamp(log2of(opposite(p), now), -900, 900)), l.worth = int16_t(sum.good(i, x[i]));
         l.ratio = int16_t(std::min<int64_t>(999, int64_t(opposite(p)) * 100 / std::max(1, now)));
         int32_t most = 0;
-        for (size_t o = 0; o < n; ++o) for (const int32_t f : {flow[o * n + i], flow[i * n + o]}) if (f > most) most = f, l.with = places[o].id;
+        for (size_t o = 0; o < n; ++o) for (const int32_t f : {flow[o * n + i], flow[i * n + o]}) if (f > most) most = f, l.with = places[o].id, l.flow = f;
         if (next[i] >= 0) l.next = places[size_t(next[i])].id;
         // How much stronger would he have to be there before more went?
         if (p.kind != Kind::Home && p.his > 0) for (const int f : {110, 125, 150, 200, 300, 400}) {

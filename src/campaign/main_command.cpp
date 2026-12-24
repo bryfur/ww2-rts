@@ -45,7 +45,12 @@ int main(int argc, char** argv) {
             if (raw) for (auto& t : b->theatres) {
                 const auto& l = t.line;
                 auto x = [&](int32_t s) { return double(s) / b->unit; };
-                printf("    %2d %-6s %-16s %-20s %-18s here %5.1f wants %5.1f needs %5.1f  aim %3d duty %3d threat %4d worth %3d ratio %3d with %2d next %2d turns %3d since %s\n", t.id, kinds[int(t.kind)], t.foe ? c.nations[t.foe].name.c_str() : "-", c.place(t.middle()).c_str(), command::words(l.task), x(l.here), x(l.wants), x(l.needs), l.aim, l.duty, l.threat, l.worth, l.ratio, l.with, l.next, l.turns, dateOf(t.since / 24).c_str());
+                printf("    %2d %-6s %-16s %-20s %-18s now %5.1f here %5.1f wants %5.1f needs %5.1f  aim %3d duty %3d threat %4d worth %3d ratio %3d with %2d next %2d turns %3d since %s\n", t.id, kinds[int(t.kind)], t.foe ? c.nations[t.foe].name.c_str() : "-", c.place(t.middle()).c_str(), command::words(l.task), x(t.now), x(l.here), x(l.wants), x(l.needs), l.aim, l.duty, l.threat, l.worth, l.ratio, l.with, l.next, l.turns, dateOf(t.since / 24).c_str());
+            }
+            if (raw) {                                          // how free they are to go
+                int state[12] = {}, stance[8] = {}, dismissed = 0, posts = 0, corps = 0;
+                for (auto& u : c.units) if (u.nation == n && !u.gone_()) { ++state[int(u.state)], dismissed += u.dismissed > 0, posts += u.post >= 0; if (const int a = u.hq >= 0 ? c.ends(u.hq) : -1; a >= 0) ++stance[int(c.hqs[size_t(a)].stance)]; else ++corps; }
+                printf("    mobilising %d, ready %d, on trains %d; dismissed %d, with a post %d; armies stand %d, attack %d, hold %d, none %d; at war %d, called %d\n", state[0], state[1], state[int(State::OnTrain)], dismissed, posts, stance[0], stance[1], stance[2], corps, c.war(n), c.called(n));
             }
             if (raw) for (auto& k : b->cans) printf("    can we, against %-16s odds %4d bound %3d ready %4d gather %3d days, takes %3d days, left %3d\n", c.cabinets.data->powers[size_t(k.foe)].name.c_str(), k.odds, k.bound, k.ready, k.gather, k.days, k.left);
         }

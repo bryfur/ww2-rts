@@ -24,6 +24,7 @@ std::vector<Place> world() {
     for (int i = 0; i < n; ++i) {
         Place q = at(Kind(1 + roll(3)), 200 + roll(300), roll(3000), roll(1500), roll(250));
         q.likely = q.kind == Kind::Front ? 1000 : int16_t(roll(700)), q.ground = int16_t(100 + roll(150)), q.beside = roll(4) ? 0 : roll(600), q.stays = roll(3) ? 0 : roll(q.here + 1), q.room = 1000 + roll(4000);
+        if (q.kind == Kind::Watch && !roll(3)) q.wish = roll(1500);
         p.push_back(q);
     }
     if (!roll(3)) { Place q = at(Kind::Abroad, 200, roll(3000), roll(200), roll(250)); q.sea = true, q.duty = int16_t(roll(201)), q.stays = q.here, q.beside = roll(2000), q.room = roll(1000), p.push_back(q); }
@@ -86,6 +87,15 @@ int main(int argc, char** argv) {
         check(make(d, p, 25).lines[1].wants >= 1300 && make(d, p, 25).lines[1].task == Task::Prepare, "what is resolved gets what it takes", make(d, p, 25).lines[1].wants);
     }
 
+    {   // A claim gathers whom nobody needs, and strips no front.
+        std::vector<Place> p{at(Kind::Home, 200, 100, 900), at(Kind::Front, 450, 1000, 1000, 60), at(Kind::Watch, 320, 200, 0, 30)};
+        p[2].likely = 100, p[2].wish = 500;
+        const Plan a = make(d, p, 25);
+        check(a.lines[2].wants >= 480 && a.lines[2].task == Task::Prepare && a.lines[1].wants >= 1000, "a claim gathers those whom nobody needs", a.lines[2].wants);
+        p[0].here = 100;
+        check(make(d, p, 25).lines[1].wants >= 1000 && make(d, p, 25).lines[2].wants <= 100, "and strips no front for it", make(d, p, 25).lines[2].wants);
+    }
+
     // Any world: nobody is lost or made, nobody is taken who stays, no room is overfilled, a plan carried out is one that stands, and a small change turns nobody round.
     int lost = 0, taken = 0, over = 0, again = 0, stripped = 0, wrong = 0;
     int64_t went = 0, back = 0, first = 0;
@@ -99,8 +109,9 @@ int main(int argc, char** argv) {
             const Line& l = a.lines[i];
             taken += l.wants < std::min(p[i].stays, p[i].here), over += l.wants > p[i].here && l.wants > p[i].room + share;
             // Nobody has given while he was worth more there than anywhere he could have gone.
-            if (l.wants < l.here) { int best = 0; for (size_t o = 0; o < p.size(); ++o) if (a.lines[o].wants > a.lines[o].here) best = std::max(best, std::max(worth(his, p[o], a.lines[o].wants - share), 600 * (p[o].takes > 0) + 150)); stripped += l.needs - l.wants >= share / 3 && worth(his, p[i], l.wants) > best + kChange; }
-            const Names n{"Germany", p[i].kind == Kind::Abroad ? "France" : "", "", "", false, false, false};
+            if (l.wants < l.here) { int best = 0; for (size_t o = 0; o < p.size(); ++o) if (a.lines[o].wants > a.lines[o].here) best = std::max(best, std::max(worth(his, p[o], a.lines[o].wants - share), 600 * (p[o].takes > 0) + 150)); stripped += std::max(l.needs, p[i].wish) - l.wants >= share / 3 && p[i].wish == 0 && worth(his, p[i], l.wants) > best + kChange; }
+            Names n;
+            n.foe = "Germany", n.ally = p[i].kind == Kind::Abroad ? "France" : "", n.claim = p[i].wish > 0;
             const std::string t = because(l, n), u = turn(l, n);
             wrong += t.empty() || (t.find("is enough") != std::string::npos && l.ratio >= 88) || (t.find("could bring twice") != std::string::npos && (l.ratio < 170 || l.ratio > 245)) || (!u.empty() && u.back() != '.');
         }
@@ -123,13 +134,15 @@ int main(int argc, char** argv) {
     // Crimes of states are no aim, no means and no price here: the library and its data have no word for people under occupation, for what is taken from them, or for their labour.
     int bad = 0, files = 0;
     const std::filesystem::path root = std::filesystem::path(folder).parent_path().parent_path();
-    for (const auto& f : {root / "data/command", root / "src/command"}) if (std::filesystem::exists(f)) for (auto& e : std::filesystem::directory_iterator(f)) if (e.path().filename() != "test_command.cpp") {
-        std::ifstream in(e.path());
+    std::vector<std::filesystem::path> texts{root / "src/campaign/supreme.cpp"};
+    for (const auto& f : {root / "data/command", root / "src/command"}) if (std::filesystem::exists(f)) for (auto& e : std::filesystem::directory_iterator(f)) if (e.path().filename() != "test_command.cpp") texts.push_back(e.path());
+    for (auto& path : texts) if (std::filesystem::exists(path)) {
+        std::ifstream in(path);
         std::stringstream s;
         s << in.rdbuf(), ++files;
         std::string t = s.str();
         std::transform(t.begin(), t.end(), t.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-        for (const char* w : {"labour", "deport", "civilian", "population", "inhabitant", "grain", "harvest", "requisition", "hunger", "starv", "jew", "ghetto", "camp ", "camps", "reprisal", "hostage", "partisan", "occupied people", "slave", "deed"}) if (t.find(w) != std::string::npos) ++bad, printf("      %s: \"%s\"\n", e.path().c_str(), w);
+        for (const char* w : {"labour", "deport", "civilian", "population", "inhabitant", "grain", "harvest", "requisition", "hunger", "starv", "jew", "ghetto", "camp ", "camps", "reprisal", "hostage", "partisan", "occupied people", "slave", "deed"}) if (t.find(w) != std::string::npos) ++bad, printf("      %s: \"%s\"\n", path.c_str(), w);
     }
     check(files >= 4 && !bad, "words in its " + std::to_string(files) + " files that have no place in this sum", bad);
     puts(failures ? "FAILED" : "all good");

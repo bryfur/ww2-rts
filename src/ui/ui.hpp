@@ -481,10 +481,12 @@ private:
 
     // people.cpp: commanders. The plate on a card, a man's sheet, and who could take a post
     struct { bool open = false, list = false; int man = -1, hq = -1, unit = -1, top = 0; bool back = false; } person_;      // list: the page of a post; back: his sheet was opened from there
+    std::map<int, int> postSeen_;                               // [staff]: the hour he last looked for a man for it
     int plateMan(const app::Game&, int hq, int unit) const, vacancy(const app::Game&) const;
     bool plated(const app::Game&, int hq, int unit) const, personKey(int key);
     void plate(Paint&, app::Game&, Rect, int hq, int unit), personOpen(app::Game&, int man, int hq, int unit), postOpen(app::Game&, int hq), personSheet(Paint&, app::Game&), postSheet(Paint&, app::Game&);
     std::vector<std::string> deedsOf(const app::Game&, int man) const;
+    std::string spoken(const app::Game&, int hq, std::string text) const;       // what an army asks, with the name of whoever leads it
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);

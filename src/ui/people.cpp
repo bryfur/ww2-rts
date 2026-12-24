@@ -35,10 +35,10 @@ static std::string dialDoes(int d, int v) {
     static const char* const does[] = {"Prefers no kind of plan", "Prefers the drive and the pocket, where he has the tanks for it", "Prefers to bring up guns and supplies, and to attack along the whole front", "Prefers to strike back, and to step back before he has to", "Attacks in high ground where others wait"};
     return does[v];
 }
-static std::string inShort(const Man& m) {                      // "bold, quick; tanks"
+static std::string inShort(const Man& m) {                      // "bold, quick, tanks": for a list
+    static const char* const obeys[] = {"goes his own way", "self-willed", "", "obedient", "obeys to the letter"};
     std::string s;
-    for (int d = 0; d < 3; ++d) if (const int v = m.dial[d].value) s += (s.empty() ? "" : ", ") + dialWord(d, v);
-    if (const int v = m.dial[3].value) s += (s.empty() ? "" : ", ") + std::string("known for ") + dialWord(3, v);
+    for (int d = 0; d < 4; ++d) if (const int v = m.dial[d].value) s += (s.empty() ? "" : ", ") + (d == 2 ? std::string(obeys[v + 2]) : dialWord(d, v));
     return s;
 }
 
@@ -50,7 +50,7 @@ std::vector<std::string> Ui::deedsOf(const app::Game& g, int m) const {
     const Deeds& d = o.all;
     std::vector<std::string> out;
     if (!d.any()) return {"Nothing yet."};
-    if (d.won + d.beaten) out.push_back(plural(d.won + d.beaten, "battle") + ": " + (d.won && d.beaten ? say("%d won, %d lost.", d.won, d.beaten) : d.won ? d.won == 1 ? "won." : "all won." : d.beaten == 1 ? "lost." : "all lost."));
+    if (d.won + d.beaten) out.push_back(plural(d.won + d.beaten, "battle") + ", " + (d.won && d.beaten ? say("%d won, %d lost.", d.won, d.beaten) : d.won ? d.won == 1 ? "won." : "all won." : d.beaten == 1 ? "lost." : "all lost."));
     if (d.taken || d.given) out.push_back((d.taken ? area(d.taken) + " taken" : std::string()) + (d.taken && d.given ? ", " : "") + (d.given ? area(d.given) + " given up" : "") + ".");
     if (!o.towns.empty()) {
         std::vector<std::string> towns;
@@ -89,14 +89,16 @@ void Ui::plate(Paint& p, app::Game& g, Rect r, int hq, int unit) {
         hots_.push_back({face, [this, &g, m, hq, unit] { personOpen(g, m, hq, unit); }, {}, "plate"});
         if (over(face) && !person_.open) hint_ = "Who he is, what he has done, how he leads";
     } else {
-        p.sign(x, r.y0 + 13 * s, gap ? "No commander" : "Commander", 11.5f, gap ? kRed : kFaint);
-        p.sign(x, r.y0 + 28 * s, gap ? "His chief of staff leads" : "Not known to us", 13.5f, gap ? kRed : kFaint);
+        const auto who = gap ? c.candidates(hq, 1) : std::vector<int>{};
+        p.sign(x, r.y0 + 13 * s, who.empty() ? gap ? "No commander" : "Commander" : "No commander. Proposed:", 11.5f, gap ? kRed : kFaint);
+        if (who.empty()) p.sign(x, r.y0 + 28 * s, gap ? "His chief of staff leads" : "Not known to us", 13.5f, gap ? kRed : kFaint);
+        else p.type(x, r.y0 + 28 * s, fitting(p, c.roll->men[size_t(who[0])].name, 14, room), 14, kInk), hots_.push_back({face, [this, &g, hq] { postOpen(g, hq); }, {}, "plate"});
     }
     if (own) button(p, {face.x1 + 5 * s, r.y0 + 4 * s, r.x1, r.y1 - 4 * s}, m >= 0 ? "Replace" : "Appoint", 0, false, [this, &g, hq] { postOpen(g, hq); }, gap ? kRed : kBlue, "plate:post");
 }
 
 void Ui::personOpen(app::Game&, int m, int hq, int unit) { person_ = {true, false, m, hq, unit, 0}, sound::play(sound::Cue::Paper); }
-void Ui::postOpen(app::Game& g, int hq) { person_ = {true, true, -1, hq, -1, 0}, g.report("post: " + g.war->hqs[size_t(hq)].name), sound::play(sound::Cue::Paper); }
+void Ui::postOpen(app::Game& g, int hq) { postSeen_[hq] = g.war->hour, person_ = {true, true, -1, hq, -1, 0}, g.report("post: " + g.war->hqs[size_t(hq)].name), sound::play(sound::Cue::Paper); }
 bool Ui::personKey(int k) {
     if (!person_.open || (k != SDLK_ESCAPE && k != SDLK_RETURN)) return false;
     if (person_.list || !person_.back) person_ = {}; else person_.list = true, person_.back = false;
@@ -153,7 +155,7 @@ void Ui::personSheet(Paint& p, app::Game& g) {
     const Rect paper{x0, y0, x0 + w, y1};
     const Laid laid = lay(p, 61);
     p.sheet(paper, 61);
-    hots_.push_back({paper, {}, [this](int d) { person_.top = std::max(0, person_.top + d * 2); }, "person"});
+    hots_.push_back({paper, {}, [this](int d) { person_.top = std::max(0, person_.top - d * 2); }, "person"});
     const float x = x0 + 22 * s, r = x0 + w - 22 * s;
     p.emblem(x + 21 * s, y0 + 42 * s, 21 * s, c.nations[k.nation].name);
     const std::string rank = friendly ? c.rankOf(m) : c.rankOf(m);
@@ -218,7 +220,7 @@ void Ui::postSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const int hq = person_.hq;
     const Hq& q = c.hqs[size_t(hq)];
-    const auto who = c.candidates(hq, 24);
+    const auto who = c.candidates(hq, 40);
     const float s = p.s, l = std::max(1.0f, s), w = (kWide + 40) * s;
     const float x0 = std::max(unit_.x1, kEdge * s) + 10 * s, y1 = p.v.h - kEdge * s, step = 58;
     const int most = std::clamp(int((p.v.h / s - 70 - 128) / step), 1, 7), n = std::min<int>(most, int(who.size()));
@@ -227,7 +229,7 @@ void Ui::postSheet(Paint& p, app::Game& g) {
     const Laid laid = lay(p, 62);
     const Rect paper{x0, y0, x0 + w, y1};
     p.sheet(paper, 62);
-    hots_.push_back({paper, {}, [this](int d) { person_.top = std::max(0, person_.top + d); }, "post"});
+    hots_.push_back({paper, {}, [this](int d) { person_.top = std::max(0, person_.top - d); }, "post"});
     const float x = x0 + 22 * s, r = x0 + w - 22 * s;
     p.title(x, y0 + 32 * s, "Command of " + called(bare(q.name)), 22, kInk, r - x);
     const int now = c.leader(hq);
@@ -244,7 +246,7 @@ void Ui::postSheet(Paint& p, app::Game& g) {
         const Rect row{x - 8 * s, y + 2 * s, r + 8 * s, y + (step - 1) * s};
         if (i) p.t.box(x, y, r, y + l, kRule);
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kWash, 0.5f));
-        hots_.push_back({row, [this, m] { person_.man = m, person_.list = false, person_.back = true, person_.top = 0, sound::play(sound::Cue::Paper); }, [this](int d) { person_.top = std::max(0, person_.top + d); }, say("post:who:%d", i + 1)});
+        hots_.push_back({row, [this, m] { person_.man = m, person_.list = false, person_.back = true, person_.top = 0, sound::play(sound::Cue::Paper); }, [this](int d) { person_.top = std::max(0, person_.top - d); }, say("post:who:%d", i + 1)});
         const float room = r - 78 * s - x;
         const std::string rank = c.rankOf(m);
         const float a = p.type(x, y + 18 * s, k.name, 14.5f, kInk);
@@ -261,18 +263,29 @@ void Ui::postSheet(Paint& p, app::Game& g) {
         button(p, {r - 72 * s, y + 9 * s, r, y + 32 * s}, "Appoint", 0, !(i + person_.top), [this, &g, hq, m] {
             if (!g.war->appoint(hq, m)) return;
             person_ = {}, did("appoint"), sound::play(sound::Cue::Stamp), g.report("appointed: " + g.war->titled(m) + ", " + g.war->hqs[size_t(hq)].name);
-        }, kRed, say("post:appoint:%d", i + 1));
+        }, kRed, i + person_.top ? "post:appoint:" + k.name : std::string("post:appoint:1"));
     }
     y = y1 - 38 * s;
     if (int(who.size()) > n) p.sign(x, y + 16 * s, say("%d of %d; the wheel shows the others", n, int(who.size())), 12, kFaint);
     button(p, {r - 70 * s, y, r, y + 24 * s}, "Close", 0, false, [this] { person_ = {}, sound::play(sound::Cue::Slide); }, kInk, "person:close");
 }
 
+// What an army asks, out of the mouth of whoever leads it: "Reichenau: its flank is open east of Częstochowa".
+std::string Ui::spoken(const app::Game& g, int hq, std::string t) const {
+    const Campaign& c = *g.war;
+    if (!c.persons || c.leader(hq) < 0 || t.empty()) return t;
+    const std::string who = c.surname(c.leader(hq)), army = c.hqs[size_t(hq)].name;
+    for (const std::string& a : {std::string("It is waiting"), army + " is waiting"}) if (t.starts_with(a)) return who + " is waiting" + t.substr(a.size());
+    for (const char* w : {"Its ", "The ", "It "}) if (t.starts_with(w)) { t[0] = char(t[0] | 32); break; }
+    return who + ": " + t;
+}
+
 // ---- One voice among the staffs' proposals: propose.cpp -----------------------------------------------------------------------
-int Ui::vacancy(const app::Game& g) const {                     // the highest post without a man, of those with troops
+int Ui::vacancy(const app::Game& g) const {                     // the highest post without a man, of those with troops; not one he has looked at and left empty these days
     const Campaign& c = *g.war;
     int best = -1;
-    if (c.persons) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && c.vacant(int(h)) && !c.empty(int(h)) && (best < 0 || q.level > c.hqs[size_t(best)].level)) best = int(h);
+    auto seen = [&](int h) { const auto it = postSeen_.find(h); return it != postSeen_.end() && c.hour >= it->second && c.hour < it->second + (c.war(g.nation) ? 7 : 30) * 24; };
+    if (c.persons) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && c.vacant(int(h)) && !c.empty(int(h)) && !seen(int(h)) && (best < 0 || q.level > c.hqs[size_t(best)].level)) best = int(h);
     return best;
 }
 }  // namespace ui

@@ -43,3 +43,35 @@ wait 0.4
 click @plate
 wait 0.4
 shot commanders3
+click @person:close
+click @army:8th_Army
+wait 0.3
+click @army:10th_Army
+wait 0.3
+# Saved and opened again: the gap is still there; a day later the place where the staffs propose something names a man for it.
+key Escape
+wait 0.3
+key Escape
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Load
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+click @army:10th_Army
+wait 0.4
+meet @plate
+clear
+key 4
+go
+orders 60:00 wait
+expect proposal: men
+wait 0.5
+shot commanders7
+click @turn:go
+wait 0.4
+meet @post
+shot commanders8

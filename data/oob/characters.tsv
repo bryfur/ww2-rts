@@ -92,3 +92,10 @@ cdr_sov_zhukov	craft	plan	Prepared his blows in secret and with everything he co
 cdr_sov_uborevich	craft	plan	Made the manoeuvres of the Belorussian district the school of the deep operation.	memory
 cdr_sov_yakir	craft	armour	Led a thousand tanks and a parachute landing in the Kiev manoeuvres of 1935.	memory
 cdr_pol_bortnowski	risk	-1	On the Bzura he took a division back out of the attack, for fear of tanks that might come.	enwiki
+cdr_ger_stumme	risk	1	His men called him "Fireball"; he had a flair for seizing an opportunity in the field.	enwiki (Boatner)
+cdr_ger_list	risk	-1	In the Caucasus in 1942 he turned forces aside to secure his flank before he went on.	enwiki
+cdr_ger_von_witzleben	craft	plan	Broke through the Maginot Line on the Saar on 14 June 1940.	enwiki
+cdr_sov_lelyushenko	risk	1	Went to the front line himself, decided there by his own judgement, and was wounded in close combat at Borodino.	enwiki
+cdr_sov_lelyushenko	pace	1	His army was 100 km behind the enemy within days in December 1942.	enwiki
+cdr_sov_krivoshein	craft	armour	Led the first Soviet tanks in Spain in 1936, and a mechanised brigade into Brest in 1939.	enwiki
+cdr_fin_mannerheim	craft	defence	Commanded the defence of Finland in the winter of 1939 against an army many times larger.	enwiki

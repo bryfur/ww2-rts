@@ -117,6 +117,19 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
     g.lands.assign(256, rgb(0xb3ad9b));
     for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+    // The same for the whole world: what belongs to the chosen one in a pale tone of its red, everybody else's colonies as paper like the rest.
+    if (const auto& globe = p.v.terrain.globe; globe.there()) {
+        const auto& all = globe.map().realms;
+        const int e = year_ ? 1 : 0;
+        g.realms.assign(all.size(), rgb(0xb3ad9b));
+        for (size_t k = 1; k < all.size(); ++k) {
+            const std::string& kind = all[k].kind[e];
+            const bool held = kind == "colony" || kind == "protectorate" || kind == "mandate" || kind == "territory" || kind == "department" || kind == "condominium" || kind == "leased" || kind == "occupied" || kind == "company";
+            if (held && all[all[k].holder[e]].name[e] == on.name) g.realms[k] = rgb(0xcd8e79);
+            for (size_t i = 0; i < six.size(); ++i) if (all[k].name[e] == six[i]->name) g.realms[k] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+            if (const int n = idOf(all[k].name[e]); n >= 0) g.lands[size_t(n)] = g.realms[k];
+        }
+    }
     hots_.push_back({{0, 0, W, H}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
 

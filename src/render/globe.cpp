@@ -94,6 +94,12 @@ void Globe::setEra(int era) {
     colours();
 }
 
+void Globe::scheme(const std::vector<uint32_t>& byRealm) {
+    if (!there_ || byRealm == scheme_) return;
+    scheme_ = byRealm;
+    colours();
+}
+
 void Globe::colours() {
     std::vector<uint32_t> c(65536 * 2, 0);
     for (size_t i = 1; i < map_.areas.size(); ++i) {
@@ -102,6 +108,7 @@ void Globe::colours() {
         // A government its occupier has set up wears his stripes all over; so does a land without a colour of its own.
         if (const auto& r = map_.realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_]) c[2 * i + 1] = map_.realms[r.under[era_]].colour;
     }
+    if (scheme_.size() == map_.realms.size()) for (size_t i = 1; i < map_.areas.size(); ++i) c[2 * i] = c[2 * i + 1] = scheme_[map_.areas[i].owner[era_]];
     // The first byte says whom the chart calls the owner of such land: the country itself, or whoever holds it.
     for (size_t i = 1; i < map_.areas.size(); ++i) {
         const auto& r = map_.realms[map_.areas[i].owner[era_]];

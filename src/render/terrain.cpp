@@ -463,6 +463,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 1.0f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
     const double flat = cam.flat();
     frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
+    if (globe.schemed()) frame.globe[0] = 0;                            // one sheet in one scheme of colours: the chart knows countries only, not whose colony a land is
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
     if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on

@@ -290,7 +290,7 @@ Scripts about something else begin with `WW2_LED=1`. `orders H:M first|plan|wait
 
 - **A right click on an enemy means "attack him"** (`src/ui/attack.hpp`, pure, `test_orders`; `Ui::strikeAt`, aim.cpp). Riflemen go in side by side, a hundred metres apart, so that all of them meet him (before, two companies were sent to
   places 130 m left and right of him and passed him by); machine guns and anti-tank guns go where they can hit him and stay there; tanks go in at whoever cannot hurt them, and at guns that can if there are ten
-  tanks to a gun or he lies pinned within 300 m, under smoke of their own (measured at Mokra II, one fight each way: two companies that stood off at 250 to 650 m lost 5 to 12 tanks and broke, going in cost one, under smoke none until
+  tanks to a gun or he lies pinned within 300 m, under smoke of their own (measured at Mokra II, one fight each way: two companies that stood off at 250 to 650 m lost 5 to 12 tanks and one or both broke, going in cost one, under smoke none until
   the guns ran); before more guns they stop 200 to 300 m off, from his flank if there is a place, in sight of him and not under the eyes of his neighbours; batteries shell him. Everybody fires at him first (`Word::FireAt`, said again every nine minutes as long as the order holds). What they cannot do is said at once, with who
   could help: infantry beside them, smoke of their own, shells first. Before the click the pointer says who would do what.
 - **On the ground**: men take the wood or the houses within 130 m of the place. Ctrl is still "attack towards that place".

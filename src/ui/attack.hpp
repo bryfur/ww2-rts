@@ -57,8 +57,8 @@ inline Assault attackOn(const sim::Battle& b, const std::vector<int>& who, int e
     std::vector<int> in;                                        // who goes in, by the side he comes from
     auto far = [&](const Company& c) { return std::hypot(float(c.x / 10 - ex), float(c.y / 10 - ey)); };
     for (int i : who) if (const Company& c = b.companies[size_t(i)]; types[c.type].branch != Branch::Artillery) out.tanks += armoured(c), out.infantry += !armoured(c) && !crewed(c), out.bites |= armoured(c) && bites(foe, c);
-    // Before guns that go through their plate standing off is the worst of it: at Mokra II (24 December 2026, one fight each way, by the save of 08:46) two companies that fired from 250 to 650 m lost 5 to 12 tanks and
-    // broke, the same two that went straight in lost one, under their own smoke none, and the four guns ran after eight minutes. One company alone from half a kilometre was beaten off either way.
+    // Before guns that go through their plate standing off is the worst of it: at Mokra II (24 December 2026, one fight each way, by the save of 08:46) two companies that fired from 250 to 650 m lost 5 to 12 tanks, one or both
+    // broke, the same two that went straight in lost one, under their own smoke none, and the four guns ran after eight minutes. A single company 180 m before him won going in and lost standing; one from half a kilometre off was beaten back.
     if (out.bites && !out.hard) {
         int his = 0, ours = 0;
         float near = 1e9f;

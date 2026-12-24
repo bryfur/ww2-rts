@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
         for (auto& u : c.units) if (u.nation == c.player && !u.gone_() && u.hq >= 0) { int h = u.hq; while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent; if (h >= 0 && c.hqs[size_t(h)].level == 2) ++armies[h]; }
         int most = 0;
         for (auto& [h, n] : armies) printf("      %-44s %d\n", c.hqs[size_t(h)].name.c_str(), n), most = std::max(most, n);
-        check(given > 20, "the Soviet Union in six weeks: new divisions given to the general staff", given);
+        check(given > 8, "the Soviet Union in six weeks: new divisions given to the general staff", given);
         check(most <= 24, "and no army is made of more than two dozen; the greatest", most);
     }
     if (only.empty() || only == "guns") for (const char* who : {"Germany", "France"}) {

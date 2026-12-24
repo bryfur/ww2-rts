@@ -192,16 +192,16 @@ SU	penicillin	Krustozin	Yermolyeva, Moscow	1942-01	1944-01			enwiki: Zinaida Yer
 SU	welding	Welding under powder	Paton, Kyiv, then Nizhny Tagil	1939-06	1942-01			enwiki: Evgeny Paton	low	
 SU	line	Works behind the Urals	the aircraft works moved from the west	1941-07	1943-01			enwiki: Evacuation in the Soviet Union	low	
 IT	light	Tankette L 3	Ansaldo, Genoa	1929-01	1933-06		front=14;road=42	enwiki: L3/33	low	
-IT	medium	M 13/40	Ansaldo, Genoa	1937-12	1940-07		pierce=39/35/30;front=37;road=32	enwiki: Fiat M13/40	medium	
-IT	assault	Semovente 75/18	Ansaldo, Genoa	1941-01	1941-10		pierce=60/55/50;front=50;road=32	enwiki: Semovente da 75/18	medium	
-IT	longassault	Semovente 75/34	Ansaldo, Genoa	1942-06	1943-04		pierce=78/70/61;front=50	enwiki: Semovente da 75/34	low	
+IT	medium	M 13/40	Ansaldo, Genoa	1937-12	1940-07	m13	pierce=39/35/30;front=37;road=32	enwiki: Fiat M13/40	medium	
+IT	assault	Semovente 75/18	Ansaldo, Genoa	1941-01	1941-10	sem75	pierce=60/55/50;front=50;road=32	enwiki: Semovente da 75/18	medium	
+IT	longassault	Semovente 75/34	Ansaldo, Genoa	1942-06	1943-04	sem34	pierce=78/70/61;front=50	enwiki: Semovente da 75/34	low	
 IT	antitank1	47 mm gun	Breda, under licence from Böhler	1934-01	1935-10		pierce=39/35/30	enwiki: Cannone da 47/32	low	
-IT	antitank3	90 mm gun 90/53	Ansaldo, Genoa	1939-01	1941-12		pierce=130/120/105	enwiki: Cannone da 90/53	low	
+IT	antitank3	90 mm gun 90/53	Ansaldo, Genoa	1939-01	1941-12	aa90	pierce=130/120/105	enwiki: Cannone da 90/53	low	
 IT	submachine	Beretta 38	Beretta, Gardone	1935-06	1938-06			enwiki: Beretta Model 38	low	
-IT	allmetal	Macchi C.200	Macchi, Varese	1935-02	1939-10		speed=500;reach=290	enwiki: Macchi C.200	low	
-IT	fighter2	Macchi C.202	Macchi, Varese, with an engine from Daimler-Benz	1940-01	1941-07		speed=600;reach=380	enwiki: Macchi C.202	medium	
-IT	bomber2	SM.79	Savoia-Marchetti, Sesto Calende	1933-06	1936-10		speed=430;reach=900;bombs=1250	enwiki: Savoia-Marchetti SM.79	low	
-IT	bomber4	Piaggio P.108	Piaggio, Finale Ligure	1937-02	1941-06		speed=430;reach=1500;bombs=3500	enwiki: Piaggio P.108	low	
+IT	allmetal	Macchi C.200	Macchi, Varese	1935-02	1939-10	c200	speed=500;reach=290	enwiki: Macchi C.200	low	
+IT	fighter2	Macchi C.202	Macchi, Varese, with an engine from Daimler-Benz	1940-01	1941-07	c202	speed=600;reach=380	enwiki: Macchi C.202	medium	
+IT	bomber2	SM.79	Savoia-Marchetti, Sesto Calende	1933-06	1936-10	sm79	speed=430;reach=900;bombs=1250	enwiki: Savoia-Marchetti SM.79	low	
+IT	bomber4	Piaggio P.108	Piaggio, Finale Ligure	1937-02	1941-06	p108	speed=430;reach=1500;bombs=3500	enwiki: Piaggio P.108	low	
 IT	airborne	The Folgore division	the school at Tarquinia	1938-03	1941-09			enwiki: 185th Infantry Division "Folgore"	low	
 IT	oceanboat	Marcello class	the yards at Monfalcone	1933-01	1937-09			enwiki: Marcello-class submarine	low	
 IT	frogmen	Slow torpedo	Tesei and Toschi, La Spezia	1935-10	1940-08			enwiki: Human torpedo	low	

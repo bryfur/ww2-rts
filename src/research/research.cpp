@@ -282,7 +282,7 @@ int Research::best(int c, Key k, int field, bool rumours) const {
     int most = 0, p = -1;
     auto look = [&](int q) { if (field >= 0 && data->programmes[size_t(q)].field != field) return; if (const int v = does(facts(c, q), k); v > most) most = v, p = q; };
     for (auto& h : at(c).have) if (c == led || led < 0 || !rumours || knows(c, h.programme)) look(h.programme);
-    if (rumours) for (auto& r : at(c).runs) if (rumour(c, r.programme)) look(r.programme);
+    if (rumours) for (auto& r : at(c).runs) if (r.passed && rumour(c, r.programme)) look(r.programme);        // its numbers are known when it is shown to somebody: after its trials
     return p;
 }
 int Research::metres(const int (&q)[3], int front) {
@@ -317,12 +317,14 @@ std::vector<Proposal> Research::proposals() const {
         return most;
     };
     auto mine = [&](Key k, int field) { const int p = best(c, k, field); return p < 0 ? 0 : does(facts(c, p), k); };
+    // Somebody of his is at it already.
+    auto answered = [&](Key k, int least) { return std::any_of(at(c).runs.begin(), at(c).runs.end(), [&](auto& r) { return r.teams && does(facts(c, r.programme), k) >= least; }); };
     int whose = -1, by = -1;
-    if (const int front = theirs(Front, Tanks, whose, by), ours = std::max(mine(Pierces, Guns), mine(Pierces, Tanks)); front > ours)
-        if (int p = pick(Pierces, front, {Guns, Tanks}); p >= 0 || (p = pick(Pierces, ours + 5, {Guns, Tanks})) >= 0) out.push_back({p, Proposal::Pierce, front, ours, whose, by});
-    if (const int v = theirs(Pierces, -1, whose, by), ours = mine(Front, Tanks); v > ours)
+    if (const int front = theirs(Front, Tanks, whose, by), ours = std::max(mine(Pierces, Guns), mine(Pierces, Tanks)); front > ours && !answered(Pierces, ours + 5))
+        if (int p = pick(Pierces, front, {Guns, Tanks}); p >= 0 || ((p = pick(Pierces, ours + 5, {Guns, Tanks})) >= 0 && facts(c, p).pierce[0] >= front)) out.push_back({p, Proposal::Pierce, front, ours, whose, by});
+    if (const int v = theirs(Pierces, -1, whose, by), ours = mine(Front, Tanks); v > ours && !answered(Front, ours + 5))
         if (int p = pick(Front, v, {Tanks}); p >= 0 || (p = pick(Front, ours + 5, {Tanks})) >= 0) out.push_back({p, Proposal::Armour, v, ours, whose, by});
-    if (const int v = theirs(Speed, Aircraft, whose, by), ours = mine(Speed, Aircraft); v > ours)
+    if (const int v = theirs(Speed, Aircraft, whose, by), ours = mine(Speed, Aircraft); v > ours && !answered(Speed, v + 1))
         if (int p = pick(Speed, v + 1, {Aircraft}); p >= 0 || (p = pick(Speed, ours + 10, {Aircraft})) >= 0) out.push_back({p, Proposal::Speed, v, ours, whose, by});
     const int boat = data->programme("oceanboat");
     const std::string& id = data->countries[size_t(c)].id;

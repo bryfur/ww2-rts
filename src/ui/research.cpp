@@ -36,7 +36,9 @@ std::string time(int days) { const int w = (days + 3) / 7; return w <= 1 ? "a we
 std::string far(int metres) { return metres <= 0 ? "" : thousands(std::max(50, metres / 50 * 50)) + " m"; }
 std::string lower(std::string s) { if (s.size() > 1 && !(s[1] >= 'A' && s[1] <= 'Z')) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(static_cast<unsigned char>(s[0]))); return s; }
-std::string a(const std::string& w) { return (std::string("AEIOUaeiou").find(w[0]) != std::string::npos ? "an " : "a ") + w; }
+
+// ui::people() says it of those one has troops to meet from; here everybody.
+std::string from(const std::string& country) { return country == "Germany" ? "German" : country == "United States" ? "American" : country == "Japan" ? "Japanese" : country == "Italy" ? "Italian" : people(country); }
 
 // The strongest of the others in one thing, as far as we have heard of it.
 struct Theirs { int country = -1, programme = -1, value = 0; };
@@ -45,7 +47,7 @@ Theirs theirs(const Research& r, int c, Research::Key k, int field) {
     for (int o = 0; o < int(r.data->countries.size()); ++o) if (o != c && !r.friends(c, o)) if (const int p = r.best(o, k, field, true); p >= 0) if (const int v = Research::does(r.facts(o, p), k); v > t.value) t = {o, p, v};
     return t;
 }
-std::string whose(const Research& r, const Theirs& t) { return people(r.data->countries[size_t(t.country)].name) + " " + r.title(t.country, t.programme); }
+std::string whose(const Research& r, const Theirs& t) { return from(r.data->countries[size_t(t.country)].name) + " " + r.title(t.country, t.programme); }
 // What it takes the place of: the nearest thing before it that does the same; else the best we have. And the best of all, if that is another one and better still.
 int before(const Research& r, int c, int p, Research::Key k, int depth = 0) {
     if (depth < 4) for (int n : r.data->programmes[size_t(p)].needs) { if (r.has(c, n) && Research::does(r.facts(c, n), k)) return n; if (const int m = before(r, c, n, k, depth + 1); m >= 0) return m; }
@@ -129,7 +131,7 @@ std::string opens(const Research& r, int p) {
 }
 std::string reason(const Research& r, int c, const Proposal& q) {
     const auto& d = *r.data;
-    const std::string them = q.whose >= 0 ? people(d.countries[size_t(q.whose)].name) : "";
+    const std::string them = q.whose >= 0 ? from(d.countries[size_t(q.whose)].name) : "";
     const std::string what = q.whose >= 0 && q.by >= 0 ? r.title(q.whose, q.by) : "";
     switch (q.why) {
     case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + say("). Our best gun goes through %d mm at 500 m.", q.ours);
@@ -396,7 +398,9 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
     const int c = g.war->science[g.nation] - 1, today = r.today();
     const float s = p.s, l = std::max(1.0f, s), mid = std::floor(b.x0 + (b.x1 - b.x0) * 0.525f);
     std::vector<int> in;
-    for (int i = 0; i < int(D.programmes.size()); ++i) if (D.programmes[size_t(i)].field == field) in.push_back(i);
+    auto above = [&](int i) { int up = -1; for (int m : D.programmes[size_t(i)].needs) if (D.programmes[size_t(m)].field == field) up = m; return up; };        // what it grows out of, on this page
+    auto put = [&](int i, auto&& self) -> void { in.push_back(i); for (int k = 0; k < int(D.programmes.size()); ++k) if (D.programmes[size_t(k)].field == field && above(k) == i) self(k, self); };
+    for (int i = 0; i < int(D.programmes.size()); ++i) if (D.programmes[size_t(i)].field == field && above(i) < 0) put(i, put);
     if (lab_.chosen < 0 || D.programmes[size_t(lab_.chosen)].field != field) {       // the one that is proposed, else the first that can be begun
         lab_.chosen = -1;
         for (auto& q : r.proposals()) if (lab_.chosen < 0 && D.programmes[size_t(q.programme)].field == field) lab_.chosen = q.programme;
@@ -405,19 +409,21 @@ void Ui::labField(Paint& p, app::Game& g, Rect b, int field) {
     }
     const float step = std::min(27 * s, (b.y1 - b.y0) / float(in.size())), size = std::min(14.0f, step / s * 0.53f);
     float y = b.y0;
+    std::map<int, float> y0of;                                  // where each stands: what grows out of it is tied to it
     for (int i : in) {
         const Programme& P = D.programmes[size_t(i)];
         const Can k = r.can(c, i);
         const Job* q = r.run(c, i);
         const int planned = r.planned(c, i);
         int depth = 0;
-        for (int n = i; !D.programmes[size_t(n)].needs.empty() && depth < 3; ++depth) { int up = -1; for (int m : D.programmes[size_t(n)].needs) if (D.programmes[size_t(m)].field == field) up = m; if (up < 0) break; n = up; }
+        for (int n = above(i); n >= 0 && depth < 4; n = above(n)) ++depth;
         const Rect row{b.x0 - 6 * s, y, mid - 14 * s, y + step - 1.5f * s};
         const bool on = lab_.chosen == i;
         if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.08f));
         const float x = b.x0 + 8 * s + float(depth) * 16 * s, m = (row.y0 + row.y1) / 2, base = m + size * 0.35f * s;
-        if (depth) p.t.box(x - 15 * s, m - l / 2, x - 7 * s, m + l / 2, alpha(kInk, 0.35f)), p.t.box(x - 15 * s, row.y0 - 4 * s, x - 15 * s + l, m, alpha(kInk, 0.35f));
+        if (depth) p.t.box(x - 15 * s, m - l / 2, x - 7 * s, m + l / 2, alpha(kInk, 0.35f)), p.t.box(x - 15 * s, y0of[above(i)] + 5 * s, x - 15 * s + l, m, alpha(kInk, 0.22f));
         const uint32_t ink = k == Can::Has ? alpha(kInk, 0.62f) : k == Can::Needs ? alpha(kInk, 0.42f) : on ? kBlue : kInk;
+        y0of[i] = m;
         // What it is with us: there, on its way, to be begun, or not yet.
         if (k == Can::Has) p.t.line(x - 3.5f * s, m, x - 1 * s, m + 3 * s, 1.6f * s, kWell), p.t.line(x - 1 * s, m + 3 * s, x + 4 * s, m - 4 * s, 1.6f * s, kWell);
         else if (q) p.t.disc(x, m, 4 * s, q->teams ? kBlue : alpha(kInk, 0.5f), 0);
@@ -494,7 +500,7 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
     }
     std::string abroad;                                         // who else has it, as far as we have heard
     int many = 0;
-    for (auto& h : r.heard()) if (h.programme == i && D.of(h.country, i) && ++many < 4) abroad += (abroad.empty() ? "Known abroad: the " : ", the ") + people(D.countries[size_t(h.country)].name) + " " + D.of(h.country, i)->title;
+    for (auto& h : r.heard()) if (h.programme == i && D.of(h.country, i) && ++many < 4) abroad += (abroad.empty() ? "Known abroad: the " : ", the ") + from(D.countries[size_t(h.country)].name) + " " + D.of(h.country, i)->title;
     if (!abroad.empty()) small.push_back(abroad + ".");
     if (own && k != Can::Has && own->confidence == "medium" && !own->source.empty() && y < foot - 40 * s) small.push_back(say("In history: begun in %d, ready in %d.", calendar::dateOf(own->begun).year, calendar::dateOf(own->ready).year));
     // What the ministries' own work loses by it: the two that lose most of those that are soon to come.
@@ -502,7 +508,7 @@ void Ui::labDetail(Paint& p, app::Game& g, Rect b, int i) {
         std::vector<std::pair<int, int>> slow;                  // days, programme
         for (auto& o : r.runs(c)) if (o.programme != i) if (const int d = r.later(c, o.programme, 1); d >= 7 && r.span(c, o.programme).first < r.today() + 1100) slow.push_back({d, o.programme});
         std::stable_sort(slow.begin(), slow.end(), [](auto& a_, auto& b_) { return a_.first > b_.first; });
-        if (!slow.empty()) small.push_back("With one team more taken from the ministries " + the(r.title(c, slow[0].second)) + " comes " + time(slow[0].first) + " later" + (slow.size() > 1 ? ", " + r.title(c, slow[1].second) + " " + time(slow[1].first) : "") + ".");
+        if (!slow.empty()) small.push_back("The ministries pay for it: " + r.title(c, slow[0].second) + " comes " + time(slow[0].first) + " later" + (slow.size() > 1 ? "; " + r.title(c, slow[1].second) + ", " + time(slow[1].first) : "") + ".");
     }
     y += 2 * s;
     for (auto& t : small) for (auto& u : p.lines(t, 13, e - b.x0)) if (y < foot + 4 * s) p.sign(b.x0, y, u, 13, kFaint), y += 16 * s;
@@ -630,13 +636,13 @@ void Ui::labAbroad(Paint& p, app::Game& g, Rect b) {
         p.emblem(x + 9 * s, b.y0 + 11 * s, 9 * s, D.countries[size_t(o)].name);
         p.sign(x + 23 * s, b.y0 + 16 * s, fits(p, D.countries[size_t(o)].name, 14, e - x - 24 * s), 14, friendly ? kBlue : r.foes(c, o) ? kRed : kInk);
         // The newest first: what one has heard, and what is being tried out.
-        std::vector<std::pair<int, int>> known;                 // day we heard, programme
-        for (auto& h : r.heard()) if (h.country == o) known.push_back({h.day, h.programme});
+        std::vector<std::pair<int, int>> known;                 // the day they had it, programme
+        for (auto& h : r.heard()) if (h.country == o) if (const Have* q = r.has(o, h.programme)) known.push_back({q->day, h.programme});
         std::stable_sort(known.begin(), known.end(), [](auto& a_, auto& b_) { return a_.first > b_.first; });
         float y = b.y0 + 36 * s;
         int tried = 0;
         for (auto& q : r.runs(o)) if (r.rumour(o, q.programme) && tried < 3) {
-            const std::string t = "Being tried out: " + a(lower(D.programmes[size_t(q.programme)].name).substr(lower(D.programmes[size_t(q.programme)].name).starts_with("a ") ? 2 : 0));
+            const std::string t = "Being tried out: " + lower(D.programmes[size_t(q.programme)].name);
             for (auto& k : p.lines(t, 11.5f, e - x)) if (y < b.y1 - 30 * s) p.sign(x, y, k, 11.5f, kFaint), y += 13.5f * s;
             y += 4 * s, ++tried;
         }
@@ -679,8 +685,8 @@ void Ui::labTell(app::Game& g) {
             his = q.number2 != 0;
             if (q.what == Event::Ready) what = "Ready: " + title, under = P.name == title ? P.line : P.name + ".";
             if (q.what == Event::Sent) what = title + " is with the troops, with its faults", under = faulty(P, q.number);
-            if (q.what == Event::Failed) what = title + " has failed its trials", under = "It goes back to the drawing board unless you decide otherwise.";
-            if (q.what == Event::Told) what = the(D.countries[size_t(q.country)].name) + " has something new: " + title, what = upper(what), under = P.line;
+            if (q.what == Event::Failed) what = "The trials have failed: " + title, under = his ? "It goes back to the drawing board unless you decide otherwise." : "It goes back to the drawing board and comes some months later.";
+            if (q.what == Event::Told) what = the(D.countries[size_t(q.country)].name) + " has something new: " + title, what = upper(what), under = P.name + ".";
             if (q.what == Event::Lent) continue;
         }
         news_.push_back({g.war->hour, what + ". " + under, q.what == Event::Failed || q.what == Event::Sent ? 2 : 1, q.what == Event::Told ? 1 : 2, false, {}});
@@ -706,7 +712,11 @@ void Ui::labSlip(Paint& p, app::Game& g) {
         says.push_back("The prototype does not do what it should. On the drawing board again it is ready " + (k ? span(r.span(c, q.programme)) : std::string("later")) + ".");
         says.push_back("Sent to the troops as it is: " + lower(faulty(P, 450)) + " The faults would be mended within eight months.");
     } else if (q.what == Event::Sent) says.push_back(faulty(P, q.number)), says.push_back("It was hurried, and nobody stopped it. The faults will be mended by " + month(q.day + kMends) + ".");
-    else { for (auto& t : does(r, c, q.programme)) says.push_back(t); if (says.size() > 3) says.resize(3); }
+    else {
+        for (auto& t : does(r, c, q.programme)) says.push_back(t);
+        if (says.size() > 2) says.resize(2);
+        says.push_back(D.of(c, q.programme) && !D.of(c, q.programme)->designs.empty() && booksOf(g) ? "The factories can build it now. The more of them are with the troops, the more it counts." : "The troops will all have it within ten months.");
+    }
     std::vector<std::string> lines;
     for (auto& t : says) for (auto& k : p.lines(t, 13.5f, e - x - 168 * s)) lines.push_back(k);
     const float h = std::max(176 * s, (92 + 17 * float(lines.size()) + 52) * s);

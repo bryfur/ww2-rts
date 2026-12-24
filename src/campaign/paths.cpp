@@ -65,6 +65,8 @@ void Campaign::ordered(const states::Act& a) {
         g.unit.id = "founded:" + key.substr(is + 3, then - is - 3), g.unit.name = key.substr(is + 3, then - is - 3), g.unit.cell = cell, g.unit.hq = like ? like->hq : int16_t(-1), g.unit.experience = like ? like->experience : int16_t(500);
         g.unit.start = g.unit.men = t.men, g.unit.tanks = int16_t(t.tanks), g.unit.guns = int16_t(t.guns), g.from = like ? like->id : "";
         if (std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.id == g.unit.id; }) && join(g, false)) say(Event::Note, me, units.back().cell, 0, nations[me].name + " has a new division: " + units.back().name).unit = int(units.size()) - 1;
+    } else if (a.text.starts_with("study:")) {
+        if (lab && science[me]) lab.spur(science[me] - 1, lab.data->programme(a.text.substr(6)), a.row);
     } else if (a.text.starts_with("goods:") || a.text == "gold") {     // of a letter: what somebody sends, or is sent, at once
         Country* b = books(me);
         if (!b) return;

@@ -6,6 +6,7 @@
 #include "states/rough.hpp"
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <set>
 using namespace states;
@@ -181,6 +182,14 @@ int main(int argc, char** argv) {
         }
     }
     if (show) return 0;
+    {   // What a laboratory is asked for has to be a programme.
+        std::set<std::string> known;
+        std::ifstream in("data/research/programmes.tsv");
+        for (std::string l; std::getline(in, l);) known.insert(l.substr(0, l.find('\t')));
+        int strange = 0;
+        for (auto& m : starts[0]->matters) for (auto& a : m.answers) for (auto& e : a.effects) if (e.kind == Effect::Study && !known.count(e.key)) ++strange, printf("FAIL  %s: no programme %s\n", m.id.c_str(), e.key.c_str());
+        check(!strange, "programmes that a letter speaks of and nobody knows", strange);
+    }
     // Whatever anybody can sign, in every country and from both starts: saved in the same hour and opened again it is the same world, byte for byte; and on the next morning, when the orders are out.
     for (auto& d : starts) if (!only) {
         int signed_ = 0, differ = 0;

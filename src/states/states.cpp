@@ -833,6 +833,7 @@ void States::effect(const Effect& e, int by) {
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Dig: act(What::Order, by, -1, -1, e.value, "dig:" + e.key); break;
     case E::Raise: act(What::Order, by, -1, -1, 1, "raise:" + e.key); break;
+    case E::Study: act(What::Order, by, -1, -1, e.value, "study:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }

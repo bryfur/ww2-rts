@@ -68,6 +68,14 @@ int Research::slower(int c, int more) const {
     return his <= 0 ? 1000 : std::clamp(1000 * people(c, day_) / std::max(1, plans(c) + his), 300, 1000);
 }
 
+void Research::spur(int c, int p, int saved) {
+    if (p < 0 || c < 0 || c >= int(desks_.size()) || has(c, p) || dropped(c, p)) return;
+    for (auto& r : at(c).runs) if (r.programme == p) { r.need -= std::max<int64_t>(0, r.need - r.work) * std::clamp(saved, -900, 900) / 1000; return; }
+    if (saved <= 0 || lacking(c, p) >= 0) return;
+    Run n;
+    n.programme = p, n.begun = day_, n.need = need(c, p, day_, false) * (1000 - std::min(saved, 900)) / 1000, n.plan = 1, n.still = 1;
+    at(c).runs.push_back(n);
+}
 void Research::lend(int c, int p) {
     if (p < 0 || c < 0 || c >= int(desks_.size()) || has(c, p)) return;
     const Row* row = data->of(c, p);

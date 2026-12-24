@@ -125,6 +125,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
             for (size_t k = 1; k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
             ok = split(e.key, '=').size() == 3 && t.size() > 6;
         }
+        else if (t[0] == "study") { e.kind = E::Study, ok = t.size() == 3 && value(2) && std::abs(e.value) <= 900; if (ok) e.key = t[1]; }      // "study chain 200": radar along the coast needs a fifth less work
         else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
         else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
             static const char* const known[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "avgas", "petrol", "diesel", "fueloil", "grain"};

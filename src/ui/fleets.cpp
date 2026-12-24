@@ -549,7 +549,7 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
                 if (over({bx, top, bx + step, foot + 18 * s})) hint_ = say("Sunk %s, built %s", tons(lost).c_str(), tons(made).c_str()) + (ours && m.ships ? say(": %d ships, some %d seamen dead", m.ships, m.seamen) : !ours && m.prey ? say(": %d ships", m.prey) : "");
                 bx += step;
             }
-            p.t.box(a, top - 24 * s, a + 10 * s, top - 14 * s, ours ? kRed : kBlue), p.sign(a + 15 * s, top - 14 * s, "sunk", 12.5f), p.t.box(a + 58 * s, top - 24 * s, a + 68 * s, top - 14 * s, alpha(kInk, 0.45f)), p.sign(a + 73 * s, top - 14 * s, "built", 12.5f);
+            p.t.box(a, top - 24 * s, a + 10 * s, top - 14 * s, ours ? kRed : kBlue), p.sign(a + 15 * s, top - 14 * s, ours ? "sunk" : "sunk or taken", 12.5f), p.t.box(a + 108 * s, top - 24 * s, a + 118 * s, top - 14 * s, alpha(kInk, 0.45f)), p.sign(a + 123 * s, top - 14 * s, "built", 12.5f);
         };
         if (war) chart(r.x0, half - 24 * s, true), chart(half + 24 * s, r.x1, false);
         if (war) p.t.box(half, r.y0, half + l, r.y1, alpha(kInk, 0.25f));

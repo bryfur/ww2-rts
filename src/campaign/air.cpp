@@ -124,7 +124,7 @@ void Campaign::strike(int i, const AirOrder& o, float through) {
     const double near = tons * (o.night ? 0.13 : 0.4) * w.quality / 100, share = 1 - std::exp(-near / (15 + town->people * 0.1));
     Strike s;
     s.hour = hour, s.cell = town->cell, s.by = w.nation, s.on = on, s.night = o.night, s.tons = int32_t(tons + 0.5), s.planes = int16_t(up);
-    s.harm = int16_t(std::lround(1000 * share)), s.claimed = int16_t(std::min(1000.0, s.harm * (o.night ? 3.5 : 1.7) + 40 * unit(i, 41)));
+    s.harm = int16_t(std::lround(1000 * share));
     // People. Rotterdam: some 900 dead by 97 tonnes on the middle of an unwarned town; London and Coventry in 1940 and 1941 one to two by a tonne, with shelters and warning; the first raids on a country are the worst. The curve between is ours.
     double before = 0;
     for (auto& k : bombings) if (k.on == on) before += k.tons;
@@ -147,7 +147,7 @@ void Campaign::strike(int i, const AirOrder& o, float through) {
     s.dead = int16_t(killed);
     // Several groups over one town on one day are one raid.
     for (auto& k : bombings) if (k.hour == s.hour && k.cell == s.cell && k.by == s.by && k.night == s.night) {
-        k.planes = int16_t(k.planes + s.planes), k.tons += s.tons, k.dead = int16_t(std::min(30000, k.dead + s.dead)), k.harm = int16_t(1000 - (1000 - k.harm) * (1000 - s.harm) / 1000), k.claimed = std::max(k.claimed, s.claimed);
+        k.planes = int16_t(k.planes + s.planes), k.tons += s.tons, k.dead = int16_t(std::min(30000, k.dead + s.dead)), k.harm = int16_t(1000 - (1000 - k.harm) * (1000 - s.harm) / 1000);
         return;
     }
     bombings.push_back(s);
@@ -283,6 +283,8 @@ void Campaign::air() {
         }
         const AirHq* told = airOrder(w);
         const Sortie only = told ? told->order.what : Sortie::Rest;
+        // Long raids into the enemy's country cannot be flown by the same crews every day: every second day, by night every third [ours; in 1940 Bomber Command sent out a quarter of what was fit on a usual night].
+        if (told && w.role == Role::Bomber && only == Sortie::Works && (hour / 24 + int(i)) % (told->order.night ? 3 : 2)) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         const std::vector<int> at = told ? aims(told->order) : places;
         if (told && only == Sortie::Ports) {                    // that is worked out with the ships: Campaign::ashore()
@@ -397,6 +399,7 @@ void Campaign::air() {
     if (!bombings.empty()) {
         photographs();
         for (auto& s : bombings) if (s.hour == hour) {          // told in the same words, whoever did it
+            s.claimed = int16_t(std::min(1000.0, s.harm * (s.night ? 3.5 : 1.7) + 20 + 40 * unit(s.cell, 41)));
             for (auto& w : wings) if (w.sortie == Sortie::Works && w.nation == s.by && w.zone == zoneOf(s.cell)) s.lost = int16_t(s.lost + w.today.lost);
             say(Event::Raid, s.by, s.cell, s.dead >= 100 ? 2 : 1, std::to_string(s.planes) + " aircraft bomb the works of " + place(s.cell) + (s.night ? " by night" : "") + ". " + (s.dead > 1 ? std::to_string(s.dead) + " people of the town are killed" : s.dead ? "One of the townspeople is killed" : "Nobody in the town is killed")).other = s.on;
         }

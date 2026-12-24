@@ -467,7 +467,10 @@ void Navy::cruise(const Shore& s) {
                 for (auto& e : squadrons) if (e.sea() && e.task.order == Order::Escort && e.task.squadron == code({m.route, m.convoy, m.back}) && apart(along(e, e.gone), here) < 25000) guard += strength(e);
                 if (guard > mine * 0.6) continue;
             }
-            ++done, sink(m, q.nation, f->order.what == Charge::Blockade ? Cause::Taken : Cause::Guns, 300 + int(chance(k, 171, m.number) * 3000), q.name, k);
+            ++done;
+            // A blockade takes the enemy's own ships as prizes; a neutral is searched and sent into port with what she had for him, and no ship is lost.
+            if (f->order.what == Charge::Blockade && !s.enemies(q.nation, m.flag)) { gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk, ++fleets[size_t(q.fleet)].count.stopped; continue; }
+            sink(m, q.nation, f->order.what == Charge::Blockade ? Cause::Taken : Cause::Guns, 300 + int(chance(k, 171, m.number) * 3000), q.name, k);
         }
     }
 }
@@ -479,6 +482,7 @@ Navy::Men Navy::men(int i) const {
     const Ship& s = *at;
     Men m;
     m.aboard = book->classes[size_t(s.type)].men;
+    if (s.kind == Kind::Submarine) m.aboard = std::min(m.aboard, 14 + s.tons / 25);          // 34 in a boat of 500 tons, 57 in one of 1,090
     m.dead = std::min<int>(m.aboard, s.dead);
     if (s.state != State::Sunk) return m;
     // How many come away from a ship that sinks: by what sank her and how fast, whether others were beside her, and how cold the water was. Ours, from the losses of 1939 to 1941 as the usual histories
@@ -549,11 +553,16 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         int found = -1;
         double most = 0;
         for (size_t i = 0; i < fleets.size(); ++i) if (!taken[i]) {
-            double v = 0;
-            for (auto& q : squadrons) if (q.fleet == int(i) && !q.ships.empty() && q.station < 0 && q.home >= 0 && suits(q, c)) { const double d = std::max(0.0, w.off(book->ports[size_t(q.home)].at) - w.reach) / 1852; if (d < 600) v += double(fit(q)) / (1 + d / 200); }
+            double v = 0, whole = 0;
+            for (auto& q : squadrons) if (q.fleet == int(i) && !q.ships.empty() && q.station < 0 && q.home >= 0) {
+                whole += fit(q);
+                if (!suits(q, c) || (c == Charge::Convoys && q.kind <= Kind::Cruiser)) continue;          // convoys are for the small ones: whose fleet is mostly that comes first
+                if (const double d = std::max(0.0, w.off(book->ports[size_t(q.home)].at) - w.reach) / 1852; d < 600) v += double(fit(q)) / (1 + d / 120);
+            }
+            v *= v > 0 ? 0.3 + v / whole : 0;
             if (v > most) most = v, found = int(i);
         }
-        return most >= 2 ? found : -1;
+        return most >= 1.5 ? found : -1;
     };
     for (const Waters& w : book->seas) {
         Advice a;

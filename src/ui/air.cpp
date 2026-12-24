@@ -680,9 +680,10 @@ void Ui::drawAir(Paint& p, app::Game& g) {
             for (float k = std::floor((rise ? x0 + y0 : x0 - y1) / step) * step; k < (rise ? x1 + y1 : x1 - y0); k += step) {
                 // x + y = k, or x - y = k, cut at the box
                 const float u0 = std::max(x0, rise ? k - y1 : k + y0), u1 = std::min(x1, rise ? k - y0 : k + y1);
-                if (u1 > u0) p.t.line(u0, rise ? k - u0 : u0 - k, u1, rise ? k - u1 : u1 - k, 1.5f * s, alpha(ink, 0.34f));
+                if (u1 > u0) p.t.line(u0, rise ? k - u0 : u0 - k, u1, rise ? k - u1 : u1 - k, 1.5f * s, alpha(ink, 0.5f));
             }
         };
+        p.t.box(x0, y0, x1, y1, alpha(whose == 1 ? kBlue : whose == 2 ? kRed : rgb(0x5b4a6a), whose == 3 ? 0.10f : 0.17f));
         if (whose & 1) shade(true, kBlue);
         if (whose & 2) shade(false, kRed);
     }

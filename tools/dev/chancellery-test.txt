@@ -7,8 +7,7 @@ click @menu:Before_the_war
 click @choose:begin
 wait 3
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 key 4
 go
 until 2520:00

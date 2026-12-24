@@ -97,7 +97,7 @@ Laid usually(const Season& r, const Among& a, int day) {        // between the m
     };
     return {of(Season::Mean), of(Season::Night), of(Season::Mud), of(Season::Frost), of(Season::Snow), of(Season::Ice)};
 }
-Laid laid(const Weather::Whole& w, const Among& a) { return {a.of(w.mean), a.of(w.least), a.of(w.mud), a.of(w.frost), a.of(w.snow), a.of(w.ice)}; }
+Laid lieAs(const Weather::Whole& w, const Among& a) { return {a.of(w.mean), a.of(w.least), a.of(w.mud), a.of(w.frost), a.of(w.snow), a.of(w.ice)}; }
 uint32_t luck(uint64_t seed, int a, int b) {
     uint64_t h = seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(a)) << 32 | uint32_t(b)) * 0xbf58476d1ce4e5b9ull;
     h ^= h >> 30, h *= 0x94d049bb133111ebull, h ^= h >> 31;
@@ -223,7 +223,7 @@ void Campaign::weather() {
         const int v = int(luck(own, day * 4 + q, c) % 100);
         s->low[size_t(c)] |= uint8_t((v < r.usual[Season::Low][size_t(c)][size_t(half(day))]) << q | (v < r.usual[Season::Fog][size_t(c)][size_t(half(day))]) << (q + 4));
     }
-    // Row by row: what lies between two rows of the great squares first, then between two of their columns. The same sums as among() and laid().
+    // Row by row: what lies between two rows of the great squares first, then between two of their columns. The same sums as among() and lieAs().
     if (w) {
         const Weather::Whole::Row* const all[] = {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice};
         std::vector<std::array<int32_t, 2>> across(size_t(g.w));                         // which column, and how far towards the next
@@ -349,10 +349,10 @@ Soil Campaign::ahead(int cell, int days, bool* known) const {
     if (days <= 0 || !season || !season->ready()) return soil(cell);
     const int day = heaven();
     const Among a = among(*ground, cell);
-    if (days <= 3 && sky) return lay(*ground, *season, cell, laid(*sky->whole(day + days + slips(nearest(a), days)), a));
+    if (days <= 3 && sky) return lay(*ground, *season, cell, lieAs(*sky->whole(day + days + slips(nearest(a), days)), a));
     if (known) *known = false;
     // Beyond that the calendar: what is usual then, and of what is unusual today less every day.
-    const Laid now = sky ? laid(*sky->whole(day), a) : usually(*season, a, day), was = usually(*season, a, day), then = usually(*season, a, day + days);
+    const Laid now = sky ? lieAs(*sky->whole(day), a) : usually(*season, a, day), was = usually(*season, a, day), then = usually(*season, a, day + days);
     const int left = std::max(0, kLasts - days);
     auto mix = [&](int x, int y, int z) { return z + (x - y) * left / kLasts; };
     Laid l{mix(now.mean, was.mean, then.mean), mix(now.night, was.night, then.night), std::max(0, mix(now.mud, was.mud, then.mud)), std::max(0, mix(now.frost, was.frost, then.frost)), std::max(0, mix(now.snow, was.snow, then.snow)), std::max(0, mix(now.ice, was.ice, then.ice))};

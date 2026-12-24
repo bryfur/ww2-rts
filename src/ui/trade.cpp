@@ -287,7 +287,7 @@ void Ui::offersTell(app::Game& g, int mat) {
     // Before the first night nobody has reckoned yet what the seas are like.
     bool spoken = false;
     for (size_t i = 0; i < d.routes.size(); ++i) spoken |= !d.routes[i].sea.empty() && k->economy.sailed(int(i));
-    auto travels = [&](Offer& o, const campaign::Campaign::Lane& a) { if (!a.sea) o.gives.push_back("by rail"); else if (!spoken) o.gives.push_back("by ship"); else if (a.safe >= 985) o.gives.push_back("by ship, safe"); else o.takes.push_back(say("%d in 100 lost at sea", (1000 - a.safe) / 10)); };
+    auto travels = [&](Offer& o, const campaign::Campaign::Lane& a) { if (!a.sea) o.gives.push_back("by rail"); else if (!spoken) o.gives.push_back("by ship"); else if (a.safe >= 985) o.gives.push_back("by ship, safe"); else o.takes.push_back(say("%d in 100 do not arrive", (1000 - a.safe) / 10)); };
     for (size_t i = 0; i < c.affairs.data->goods.size(); ++i) if (const auto& q = c.affairs.data->goods[i]; q.mat == mat) {
         const uint8_t from = c.cabinets.nation[size_t(q.from)];
         if (!from || from == g.nation || c.nations[from].fallen || c.enemies(from, g.nation) || c.embargoed(from, g.nation) || c.embargoed(g.nation, from)) continue;

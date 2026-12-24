@@ -216,13 +216,14 @@ void Ui::hear(app::Game& g, const Event& e) {
     const std::string whose = c.nations[e.nation].name;
     if (!whose.empty() && starts(t, whose + ": ")) {            // "France: Declares war" reads better as a sentence
         const size_t verb = whose.size() + 2, end = std::min(t.find(' ', verb), t.size());
-        if (t[end - 1] == 's' && end > verb + 3) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
+        const std::string word = t.substr(verb, end - verb);
+        if (word == "Is" || word == "Has" || (t[end - 1] == 's' && end > verb + 3)) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
     bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE")); break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE" && !follows(c, e) && (c.seat(e.nation) >= 0 || c.seat(e.other) >= 0))); break;       // two from beyond the map: the diary has it       // wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -314,6 +315,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
+    if (e.what == Event::Note && e.nation == me && starts(t, whose + ": ") && t.size() > whose.size() + 2) t = capital(t.substr(whose.size() + 2));       // his own diary: whose it is he knows
     if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
     if (e.what == Event::War || e.what == Event::Note || e.what == Event::TownFalls) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");

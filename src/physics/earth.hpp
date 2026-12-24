@@ -2,6 +2,7 @@
 // quarter of a metre, one metre and four metres from value to value. Made here on the processor, so that whoever stands on the ground stands on
 // what is drawn; the graphics card gets copies (src/render/terrain.cpp). It knows no battle: what lies where is given to it, by owner.
 #pragma once
+#include <algorithm>
 #include <cstdint>
 #include <unordered_map>
 #include <utility>
@@ -39,6 +40,7 @@ public:
     bool dug(double x, double y, float reach) const;            // is there a hole deeper than a hand within so many metres? Anywhere
     // Metres from the middle of a sheet that are in order.
     float good(int level) const { return good_[level]; }
+    bool empty(int level) const { return std::all_of(blank_[level].begin(), blank_[level].end(), [](uint8_t b) { return b; }); }       // nothing is dug anywhere in that sheet
     double middle(int level, int axis) const { return double(at_[level][axis]) * double(kCell[level]) - kShift; }
 
     // For the graphics card: heights in 1/4096 m from 32768, and bare, soot, spare, spare; rows from the south, going round.

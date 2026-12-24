@@ -13,6 +13,7 @@
 #include "campaign/war.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
+#include <future>
 #include <cstdlib>
 #include <cstring>
 #include <set>
@@ -32,6 +33,7 @@ uint32_t fade(uint32_t c, float a) { return (c & 0xffffff) | uint32_t(float(c >>
 constexpr uint32_t kOurs = 0xffa85a28u, kTheirs = 0xff2a28b4u;                      // 0xAABBGGRR: blue and red, as on staff maps
 constexpr float kWide = 1.42f;
 
+constexpr double kNear = 1.5e6;                                 // metres: from so near a war on the further chart is fought on its squares. Ours
 class Theatre : public Layer {
 public:
     void init(View& v, Game& g) override;
@@ -88,6 +90,9 @@ private:
     Campaign* war_ = nullptr;                                   // of it
     battlefield::Fights* fights_ = nullptr;
     std::shared_ptr<Ground> base_;                              // as the map has it; a start puts its own owners on a copy
+    const battlefield::Far* further(Game& g, bool wait);        // Asia's squares, read in the background when somebody looks there; null: not yet, or there is no map of it
+    battlefield::Far far_;
+    std::future<battlefield::Far> farComing_;
     std::shared_ptr<Ground> north_;                             // the same without the land south of 34 N: for wars that were begun before the map had it
     Borders borders_;                                           // owners on the map, and the front
     std::vector<Corner> corners_;
@@ -140,6 +145,10 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 void Theatre::update(View& v, Game& g) {
     g.supplyShown = supply_;
     if (!war_) return;
+    if (!war_->awake() && g.worlds[1] && map::chartOf(v.camera.x) == 1 && v.camera.dist < kNear) {
+        for (size_t n = kFar; n < war_->nations.size(); ++n) for (size_t o = kFar; o < war_->nations.size() && !g.wakes; ++o) g.wakes = war_->nations[n].foes.has(int(o));
+        if (g.wakes) further(g, false);
+    }
     if (Campaign::skyShift) war_->weather();                       // a script has asked for the sky of another day
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
@@ -214,12 +223,34 @@ void Theatre::chancellery(Game& g) {
     }
 }
 
+// ---- The further chart ------------------------------------------------------------------------------------------
+const battlefield::Far* Theatre::further(Game& g, bool wait) {
+    if (far_.ground) return &far_;
+    if (!farComing_.valid()) {
+        if (!g.world || far_.globe) return nullptr;             // a globe without squares: it has been tried
+        farComing_ = std::async(std::launch::async, [folder = g.world->folder] {
+            map::openCharts(2);
+            map::World w;                                       // of its own: the one that is drawn is another object every few days
+            std::string error;
+            w.chart = 1;
+            battlefield::Far f;
+            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe;
+            if (!f.ground) fprintf(stderr, "Asia's squares: %s\n", error.c_str());
+            return f;
+        });
+    }
+    if (!wait && farComing_.wait_for(std::chrono::seconds(0)) != std::future_status::ready) return nullptr;
+    far_ = farComing_.get();
+    if (!far_.globe) far_.globe = g.world->globe;
+    return far_.ground ? &far_ : nullptr;
+}
+
 // ---- On disk ---------------------------------------------------------------------------------------------------
 bool Theatre::read(Game& g, const Opening& o, std::string& error) {
     if (!base_ || !g.world) return !o.file;                     // a map without a campaign: there is nothing to begin, and nothing a save could be opened on
     const char* seed = std::getenv("WW2_SEED");
     if (o.file && base_->south()) {
-        if ((next_ = battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error))) return true;
+        if ((next_ = battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error, [&] { return further(g, true); }))) return true;
         // Begun before the map had the south: on the ground of that day, and with the armies of that day.
         const std::string here = error;
         if (!north_) north_ = readGround(*g.world, error, false, true);
@@ -275,6 +306,13 @@ bool Theatre::hours(Game& g, int hour) {
         if (fights_->busy()) { if (!fights_->ready() && !g.patient) return false; still(g); }
         if (c.hour >= hour) return true;
         if (g.hashes) printf("hash %d %016llx\n", c.hour, static_cast<unsigned long long>(fights_->hash(c)));
+        // Somebody looks at the war there from near, or has asked for it: from this hour on it is fought on its squares.
+        if (g.wakes && !c.awake()) if (const battlefield::Far* far = further(g, g.patient)) {
+            std::vector<std::string> notes;
+            if (battlefield::ready(c, findFiles("."), *far, notes)) c.wake(), takenOn_ = seenHour_ = version_ = -1, borders_.forget(), g.report("Asia is awake: " + std::to_string(c.units.size()) + " divisions");
+            for (auto& n : notes) fprintf(stderr, "%s\n", n.c_str());
+            g.wakes = false;
+        }
         c.step(), stage_.heard(c);
         if (c.hour <= c.start) continue;                        // war is declared in the first hour
         if (eve_) {                                             // Mokra begins with the war, and is one of its battles from now on

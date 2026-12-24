@@ -1,5 +1,9 @@
 # A fleet in hand: taken from the left paper, given a sea by a click and another by a stroke, a task and a risk; signed, seen on the map, given ships, and given back to its staff.
 wait 1
+try @story:on
+wait 0.5
+key Home
+wait 4
 click @waters
 wait 0.6
 meet @fleet:*

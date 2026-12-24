@@ -129,8 +129,9 @@ void Campaign::strike(int i, const AirOrder& o, float through) {
     // People. Rotterdam: some 900 dead by 97 tonnes on the middle of an unwarned town; London and Coventry in 1940 and 1941 one to two by a tonne, with shelters and warning; the first raids on a country are the worst. The curve between is ours.
     double before = 0;
     for (auto& k : bombings) if (k.on == on) before += k.tons;
-    const double close = std::clamp(town->people / 350.0, 0.15, 1.3), warned = 1.2 + 6 * std::exp(-before / 400);
-    const double killed = std::min(30000.0, tons * (o.night ? 0.8 : 0.45) * close * warned * (0.6 + 0.8 * unit(i, 42)));
+    const double close = std::clamp(town->people / 350.0, 0.15, 1.3), warned = 1.3 + 3.5 * std::exp(-before / 300);
+    const double houses = o.night ? std::min(0.85, 0.2 + town->people / 2000.0) : 0.6;         // what of it falls on them: by night much goes into the fields, the less the larger the town
+    const double killed = std::min(30000.0, tons * houses * close * warned * (0.6 + 0.8 * unit(i, 42)));
     // What it means for that country's works: the town's part of its region, the region's part of the whole.
     if (Country* k = books(on); k && k->files) {
         int region = -1;

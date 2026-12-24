@@ -1,5 +1,5 @@
 # All .wm files into one file for the game: tools/dev/run python3 tools/assets/common/pack.py OUT [FILES...]
-# Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
+# WW2_WEB=1: the file for the browser, with the pages of men from near by at half size. Needs numpy and zstd, not Blender. The format is written down in src/render/pack.hpp; both must change together.
 import sys, os, json, re, struct, math, resource
 import numpy as np
 try:
@@ -59,6 +59,7 @@ def main(out, files):
             # A ship is baked at 2048 x 2048, 11 MB of the card's memory: half of that a side, and boats a quarter.
             near = 256 if '_wreck' in h['name'] else 512 if h['family'] != 'ships' or max(h['models'][0]['footprint'][3:5]) - min(h['models'][0]['footprint'][:2]) < 60 else 1024
             while not os.environ.get('WW2_FINE') and not h.get('shared') and h['family'] != 'men' and t['width'] >> t['drop'] > (near if i == 0 else 256): t['drop'] += 1
+            if os.environ.get('WW2_WEB') and h.get('shared') and h['name'].startswith('men_'): t['drop'] = 1       # for the browser: pages of near men at half size, four on one
             t['width'] >>= t['drop']
             squares.append((group(h), -t['width'], k, i)); less[k, i] = t['drop']
         if h.get('shared'): shared[h['atlas']] = k
@@ -105,7 +106,7 @@ def main(out, files):
             n = [len(files[k][1][f'm{j}_i{i}']) for i in range(len(m['levels']))]
             while len(n) > 1 and n[-1] > n[-2]: n.pop(); m['levels'].pop()
     # Shapes in pieces, for a reader at the end of a line: first the far levels of everything, then the near ones of what is met together.
-    pieces, piece = [[[], [], 0, 0]], {}
+    pieces, piece, twice = [[[], [], 0, 0]], {}, set()
     MOST = (100000, 200000)                                 # vertices and indices in a piece, 2.4 MB: the graphics card has places of one size and changes what is in them
     def together(h, n):                                     # within a group: what one country or one kind of land has; men by their army
         w = n.split('_')
@@ -114,6 +115,9 @@ def main(out, files):
     for _, _, k, j in order:
         m = heads[k]['models'][j]
         n = [(len(files[k][1][f'm{j}_v{i}']), len(files[k][1][f'm{j}_i{i}'])) for i in range(len(m['levels']))]
+        for i in range(1, len(n)):                          # the same shape again (whoever has no finest level of his own): stored once
+            if n[i] == n[i - 1] and all(np.array_equal(files[k][1][f'm{j}_{c}{i}'], files[k][1][f'm{j}_{c}{i - 1}']) for c in 'vi'): twice.add((k, j, i))
+        n = [(0, 0) if (k, j, i) in twice else q for i, q in enumerate(n)]
         near = [i for i in range(len(n)) if i < max(2, len(n) - 2) and i < len(n) - 1]
         if near and (len(pieces) == 1 or any(pieces[-1][2 + q] + sum(n[i][q] for i in near) > MOST[q] for q in (0, 1))): pieces.append([[], [], 0, 0])
         for i in range(len(n)): w = piece[k, j, i] = len(pieces) - 1 if i in near else 0; pieces[w][2] += n[i][0]; pieces[w][3] += n[i][1]
@@ -131,6 +135,7 @@ def main(out, files):
             rec = (name(m['name']), KINDS[m['kind']], len(m['levels']), known[m['skeleton']][0] if m['skeleton'] else 0xffff, nl, np_, len(m['parts']), npl, len(m['places']), *lo, *np.maximum(hi - lo, 1e-3), *m['footprint'], int(m.get('weight', 10)))
             models.append((m['name'], struct.pack('<IBBH5I3f3f6fI', *rec)))
             for i, l in enumerate(m['levels']):
+                if (k, j, i) in twice: levels += levels[-40:]; nl += 1; continue
                 v, idx = a[f'm{j}_v{i}'], a[f'm{j}_i{i}']
                 uv = v['uv'].astype(np.float64)
                 if h['atlas']:
@@ -143,6 +148,7 @@ def main(out, files):
                 else: page, x, y, w = spot[k, l['texture']]
                 uv = np.stack([(x + uv[:, 0] * w) / PAGE, (y + (1 - uv[:, 1]) * w) / PAGE], 1)
                 o, s = uv.min(0), np.maximum(np.ptp(uv, 0), 1e-6)
+                if h['name'].startswith('near_'): o, s = np.array([x, y]) / PAGE, np.array([w, w]) / PAGE         # the whole page: so parts that several share are the same to the last bit
                 q = np.zeros(len(v), VERTEX)
                 for f in ('p', 'b', 'n', 'c'): q[f] = v[f]
                 q['uv'] = np.round((uv - o) / s * 65535)

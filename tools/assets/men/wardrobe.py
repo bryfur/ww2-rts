@@ -404,7 +404,7 @@ class Wardrobe:
         for _ in range(6):                      # each its share, none more than it has
             want = np.minimum(want * min(1.0, room / want.sum()) if want.sum() > room else want, most)
         for (s, _, key), n in zip(parts_, want):
-            n = int(n // 10 * 10) - 6
+            n = max(int(n // 250 * 250 if n > 1000 else n // 50 * 50 if n > 200 else n // 20 * 20), 16)       # in steps, so that many men share the very same shapes: the pack is smaller for it
             if key is None:
                 t = s.thin(n)
             else:
@@ -451,13 +451,13 @@ class Wardrobe:
         charts, hats = dict(paint.C), dict(g.HATS)
         paint.C.update(self.C)
 
-        def higher(put):                        # these heads carry them a finger higher
+        def higher(put, much):                  # these heads carry them a finger higher, caps two
             def f(m, q, *tints):
                 since = len(m.p)
                 put(m, q, *tints)
-                m.p[since:] = [p + V(0, 0, 0.010) for p in m.p[since:]]
+                m.p[since:] = [p + V(0, 0, much) for p in m.p[since:]]
             return f
-        g.HATS.update({k: (higher(self.g_stahlhelm if k == 'stahlhelm' else f), c) for k, (f, c) in hats.items() if c < 2})
+        g.HATS.update({k: (higher(self.g_stahlhelm if k == 'stahlhelm' else f, 0.010 if c < 1.735 or k == 'mk1' else 0.020), c) for k, (f, c) in hats.items() if c < 2})
         for o, k, f in swap:
             setattr(o, k, f)
         try:
@@ -471,7 +471,7 @@ class Wardrobe:
 
     # ---- body.py, finer
     def b_head(self, m, q, skin, covered=1.0, hair=None):
-        now, up = self.now, covered if covered < 1.735 else 1.712 if covered < 2 else 9.0        # under a cap it ends with the cap's edge
+        now, up = self.now, covered if covered < 1.735 else 1.722 if covered < 2 else 9.0        # under a cap it ends with the cap's edge
         key = 'head', now.face, now.skin, up
         now.parts.append((self.once(key, lambda: self.bodies.skin_of(now.face, 10 ** 6, up, now.skin), WHITE), 0.15, key))
         self.now.covered = covered
@@ -552,7 +552,7 @@ class Wardrobe:
             return
         m.kind = 'cloth'
         for s in (1, -1):
-            pts = [self.over(s * y, 0.52 + 0.02 * i, 0.004) for i, y in enumerate((0.088, 0.112, 0.138, 0.164, 0.190))]
+            pts = [self.over(s * y, 0.52 + 0.02 * i, 0.004) for i, y in enumerate((0.086, 0.108, 0.131, 0.154, 0.176))]
             ribbon(m, [p for p, _ in pts][::-1], [n for _, n in pts][::-1], 0.044, self.C['straps'], tint, (CLAV + ARM[s < 0], CHEST, 0.7), 0.003, sides=False)
 
     def b_belt(self, m, q, leather, z=1.045, high=0.046, buckle='#8e8f88'):
@@ -867,11 +867,18 @@ class Wardrobe:
             out[n] = [self.five(f, n, i) for i, f in enumerate(far[n])]
         return out
 
+    SELDOM = ('Wounded', 'Wireless', 'Signaller', 'Driver', 'Airman', 'Groundman', 'Sailor', 'Railwayman', 'Fireman', 'Policeman', 'StaffOfficer', 'Landing', 'Police', 'Marine', 'Colonial', 'Alpine', 'Fortress', 'BorderGuard', 'Guard', 'Moroccan', 'Requete', 'Blackshirt', 'Bersagliere',
+              'AtRifle', 'Recruit', 'Frontier', 'Motor', 'Nurse', 'Winter', 'EngineerBare', 'African', 'Austrian', 'Hungarian', 'Romanian', 'Early')
+
+    def often(self, name):
+        """Whether one meets him so often that he gets the finest level; the others begin with the second."""
+        return not any(k in name for k in self.SELDOM)
+
     def five(self, f, name, i):
         """All five levels of a man: three from here, two of dress.py, with this page's plain corner."""
         def build(q):
             if q < 3:
-                return self.dress_(f, name, i, q)
+                return self.dress_(f, name, i, max(q, 0 if self.often(name) else 1))
             kept = paint.C['plain']
             paint.C['plain'] = self.C['plain']
             try:

@@ -285,7 +285,8 @@ def jacket(man, hem=0.735, ease=(0.019, 0.017), waist=1.045, rows=5, table=None,
     """A belted jacket to below the seat, sleeves to the wrist, open at the neck for a collar."""
     neck = lambda c: (c[:, 2] < np.where(c[:, 0] < -0.03, 1.476, 1.44)) | (by_neck(c) > 0.077) & (c[:, 2] < 1.535)
     arm = [UPPER, FORE, HAND, UPPER + 4, FORE + 4, HAND + 4]
-    c = cut(man, lambda m, w: (w[:, arm].sum(1) > 0.5) | (m[:, 2] > 1.0) & neck(m))
+    level = 1.02 if man.sex == 'female' else 1.0          # where the suit has a row of faces that runs level
+    c = cut(man, lambda m, w: (w[:, arm].sum(1) > 0.5) | (m[:, 2] > level) & neck(m))
     c = even(c)
     she = man.sex == 'female'
     c, first = hang_skirt(c, hem, rows, figure(man) if she else SKIRT if table is None else table, 1.0)
@@ -385,12 +386,10 @@ def skirt(man):
     z = p[:, 2]
     k = 1 + 0.24 * smooth(0.98, 0.45, z)
     rest = p * np.stack([k, k, np.ones(len(p))], 1)
-    side, on = (p[:, 1] < 0).astype(int), np.arange(len(p)) >= first         # it goes with the thighs, and below the knee a little with the shins
+    side, on = (p[:, 1] < 0).astype(int), np.arange(len(p)) >= first         # it goes with the thighs
     out = smooth(0.0, 0.12, np.abs(p[:, 1]))
     w, i = np.zeros((len(p), NB)), np.arange(len(p))
-    leg, shin = 0.72 * out * smooth(1.0, 0.72, z), 0.45 * out * smooth(0.62, 0.40, z)
-    w[i, THIGH + 3 * side] = leg * (1 - shin)
-    w[i, SHIN + 3 * side] = shin
+    w[i, THIGH + 3 * side] = 0.78 * out * smooth(1.0, 0.70, z)
     w[:, HIPS] = 1 - w.sum(1)
     c.w[on] = w[on]
     pin = (z > 0.985).astype(float)

@@ -435,6 +435,9 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             raws.append({key: np.concatenate([r[key] for r in rows]) for key in ('p', 'n', 'uv', 'c', 'b', 'cut')})
         lo, hi = raws[0]['p'].min(0), raws[0]['p'].max(0)
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
+        if len(raws) == 5:                                      # men and horses from near by: one box for all, so that what they share is the same to the last bit
+            wide = (np.array([-1.0, -0.9, -0.15]), np.array([1.4, 0.9, 2.1])) if q == 'man' else (np.array([-2.5, -1.0, -0.15]), np.array([2.0, 1.0, 2.5]))
+            lo, hi = np.minimum(lo, wide[0]), np.maximum(hi, wide[1])
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
              'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'net': bool(coll.get('net')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],

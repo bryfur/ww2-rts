@@ -139,23 +139,24 @@ class Page:
     def layout(self):
         """Into rows, the highest first; a row's place above lower ones is used again."""
         shelves, low, gap = [], 0, 8
+        up = lambda v: -(-v // 32) * 32         # on a raster: then the same face gives the same blocks on every page, and the pack is smaller
         for name in sorted(self.charts, key=lambda k: (-self.charts[k].h, -self.charts[k].w, k)):
             c = self.charts[name]
             for s in shelves:                   # a shelf: [y, height, [columns of (x, width, filled down to)]]
                 col = next((q for q in s[2] if q[1] == c.w and q[2] + c.h <= s[0] + s[1]), None) or next((q for q in s[2] if q[1] >= c.w and q[2] + c.h <= s[0] + s[1]), None)
                 if col:
                     c.x, c.y = col[0], col[2]
-                    col[2] += c.h + gap
+                    col[2] += up(c.h + gap)
                     break
-                x = s[2][-1][0] + s[2][-1][1] + gap if s[2] else 0
+                x = up(s[2][-1][0] + s[2][-1][1] + gap) if s[2] else 0
                 if x + c.w <= self.n and c.h <= s[1]:
                     c.x, c.y = x, s[0]
-                    s[2].append([x, c.w, s[0] + c.h + gap])
+                    s[2].append([x, c.w, s[0] + up(c.h + gap)])
                     break
             else:
-                shelves.append([low, c.h, [[0, c.w, low + c.h + gap]]])
+                shelves.append([low, c.h, [[0, c.w, low + up(c.h + gap)]]])
                 c.x, c.y = 0, low
-                low += c.h + gap
+                low += up(c.h + gap)
         self.used = low - gap
         return low - gap <= self.n
 

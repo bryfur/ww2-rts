@@ -497,10 +497,16 @@ class Herd(wardrobe.Wardrobe):
             n = -n
         return at(x, a) + n * (off + 0.006), n
 
+    def saddle(self, m, q, *a, seat=h.saddle, **k):
+        since = len(m.p)
+        seat(m, q, *a, **k)
+        if q < 2:                               # the back of this one is higher where the seat lies
+            m.p[since + 1] = m.p[since + 1] + V(0, 0, self.round_[self.now.breed](-0.05, 0.0) + 1.17 - 1.478 + 0.012)
+
     def dress_(self, f, name, i, q):
         self.now = type('Now', (), dict(breed='horse'))()
         charts = dict(paint.C)
-        swap = [(h, 'coat', self.coat), (h, 'over', self.over), (mule, 'coat', self.coat), (mule, 'over', self.over)]
+        swap = [(h, 'coat', self.coat), (h, 'over', self.over), (h, 'saddle', self.saddle), (mule, 'coat', self.coat), (mule, 'over', self.over)]
         kept = [(o, k, getattr(o, k)) for o, k, _ in swap]
         paint.C.update(self.C)
         for o, k, g in swap:

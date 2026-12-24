@@ -1474,7 +1474,7 @@ writer The Prefect of the Dordogne
 title Strasbourg on the Isle
 place 0.72 45.18 Périgueux
 sign crowd
-need war:FR-DE, !losing:FR, !war:BE-DE
+need war:FR-DE, !losing:FR, !war:BE-DE, !beaten:BE
 weight 68
 text In two weeks the Dordogne has had ninety-eight thousand guests, sixty thousand of them from Strasbourg. They had been allowed thirty kilos each. They speak differently, and pray in school. They have asked where the lavatory is, and were shown the field.
 text Now nothing is happening at the Rhine, and the older ones would like to go home. They say that they had left a cow, or a piano. The Prefect asks how long they are going to be here. It makes a difference whether one buys them beds.
@@ -1528,7 +1528,7 @@ writer General Billotte, First Army Group
 title What he has read about Poland
 place 3.23 50.17 Cambrai
 sign tents
-need war:FR-DE, beaten:PL, !losing:FR, !war:BE-DE
+need war:FR-DE, beaten:PL, !losing:FR, !war:BE-DE, !beaten:BE
 weight 73
 text General Billotte commands our best armies, up to the sea. He has written a report for which nobody had asked: how Poland was beaten in a few weeks, and what we should do before it is our turn. The Germans had some two thousand tanks, he writes, and kept them together. We have more, and have shared them out.
 text He asks for divisions like theirs, and for mines and guns against them. The Commander-in-Chief has found the report extremely interesting.
@@ -1786,7 +1786,7 @@ writer General Giraud, Seventh Army
 title An army that has dug for a year
 place 2.38 51.03 Dunkirk
 sign tents
-need war:FR-DE, !losing:FR, !war:BE-DE, since:nopeacealone-5|since:guarantee-16
+need war:FR-DE, !losing:FR, !war:BE-DE, !beaten:BE, since:nopeacealone-5|since:guarantee-16
 weight 65
 text General Giraud reports that his army is in good health. It has dug, drained, limed the walls, played football and grown potatoes. The men of one regiment have built a chapel. He asks whether he might have an enemy.
 text He would take a wood, a village and a hill beyond the frontier, with three divisions, and give them back if need be. General Gamelin thinks that somebody might be hurt.

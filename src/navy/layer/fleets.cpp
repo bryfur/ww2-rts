@@ -285,7 +285,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
         std::map<int, std::pair<int, size_t>> last;             // [ship]: second of its last line, and which
         std::map<int, int> hits;
         for (auto& b : n.blows) if (b.second >= c.from && b.second <= std::min(now, c.until + 120.0) && b.ship >= 0 && (mine.count(b.ship) || foes.count(b.ship))) {
-            if (b.what == Blow::Sunk) continue;
+            if (b.what == Blow::Sunk || std::any_of(n.losses.begin(), n.losses.end(), [&](auto& l) { return l.hour == n.hour && l.ship == b.ship && b.second > n.ending(b.ship); })) continue;        // "she is sunk" at 18:46, "is on fire" at 18:47
             const std::string what = b.what == Blow::Fire ? " is on fire" : b.what == Blow::Torpedoed ? " is struck by a torpedo" : b.what == Blow::Bombed ? " is hit by a bomb" : " is hit";
             if (auto it = last.find(b.ship); it != last.end() && b.second - it->second.first < 300 && b.what == Blow::Hit) { ++hits[b.ship], it->second.first = b.second; auto& line = f.told[it->second.second]; line = line.substr(0, 7) + name(b.ship) + " is hit " + (hits[b.ship] == 2 ? "twice" : count(hits[b.ship]) + " times"); continue; }
             hits[b.ship] = 1, f.told.push_back(stamp(b.second) + name(b.ship) + what), last[b.ship] = {b.second, f.told.size() - 1};

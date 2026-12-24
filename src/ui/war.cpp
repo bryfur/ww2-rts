@@ -326,6 +326,12 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
     if (e.what == Event::Note && e.nation == me && starts(t, whose + ": ") && t.size() > whose.size() + 2) t = capital(t.substr(whose.size() + 2));       // his own diary: whose it is he knows
     if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
+    if (const std::string own = " is freed by " + c.nations[me].name; e.what == Event::TownFalls && t.ends_with(own)) t = "We free " + t.substr(0, t.size() - own.size());
+    // Ghent fell and Liège fell, two days after Belgium had laid down its arms.
+    if (e.what == Event::TownFalls && e.cell >= 0 && e.nation != c.law[size_t(e.cell)] && c.nations[c.law[size_t(e.cell)]].fallen) {
+        if (const size_t i = t.find(" falls to "); i != std::string::npos) t = whose + " occupies " + t.substr(0, i);
+        else if (e.nation == me && t.starts_with("We take ")) t = "We occupy " + t.substr(8);
+    }
     if (e.what == Event::War || e.what == Event::Note || e.what == Event::TownFalls || e.what == Event::Fallen) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
     }

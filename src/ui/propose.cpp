@@ -108,7 +108,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
         q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
-        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill")) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
+        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill") && x.text.find("It is sending no more for now") == std::string::npos && !(x.id.starts_with("place:") && c.counsel.relief && c.hour < c.counsel.said + 14 * 24)) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
         if (!q.id.empty()) q.go = [this, id = q.id] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = id; };
     }
     return q;

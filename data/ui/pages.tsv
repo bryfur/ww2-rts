@@ -422,7 +422,7 @@ made.gun	means	order	Decide how many. The factories can build it from today, and
 made.gun	means	-	All divisions will have it within ten months.
 made.gun	go	order	Put it in production
 made.gun	go	-	See what comes after it
-made.radar	picture	-	sea harbour airfield fields
+made.radar	picture	-	airfield fields
 made.radar	head	-	Tall masts stand on the coast
 made.radar	text	-	Nobody may go near them, and this paper may not say what they are for.
 made.radar	text	-	People who live there tell of soldiers who sit in huts by day and night.

@@ -358,6 +358,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (!town) return false;
         const uint8_t home = town->country;
         s.whom = home, s.town = e.cell, s.townName = english(town->name), s.known["town"] = s.known["Town"] = s.townName, s.known["Takers"] = people(c.nations[e.nation].name);
+        // "Belgian troops have taken back the capital of Belgium", when France's had: whose they are stands in the event.
+        if (const size_t by = e.text.find(" is freed by "); by != std::string::npos) for (size_t i = 1; i < c.nations.size(); ++i) if (e.text.ends_with(" is freed by " + c.nations[i].name)) s.known["Takers"] = int(i) == me ? "Our" : people(c.nations[i].name), s.shows = int(i);
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
         if (!freed && c.nations[home].fallen) return false;     // its army has laid down its arms already: "if Belgium gives up", said the page about Brussels, ten hours after the page that told it

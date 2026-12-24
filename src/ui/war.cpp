@@ -188,7 +188,7 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
-            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
+            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : "the " + people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
     }
     return t;
 }
@@ -222,7 +222,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     int kind = -1;
     bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other) && !follows(c, e)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && !c.war(me) && idOf(c, me) != "DE"; break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE")); break;       // wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -302,6 +302,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It promised to defend " + whom + "."; }
         else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
             if (starts(t, whose + " attacks ")) t = "We attack " + t.substr(whose.size() + 9);
+            else if (starts(t, whose + " invades ")) t = "We invade " + t.substr(whose.size() + 9);
             else if (t.find(" declares war on ") != std::string::npos) {
                 t = "We declare war on " + the(c.nations[e.other].name), why.clear(), kind = WarDeclared;
                 const int him = c.cabinets ? c.cabinets.power[e.other] : -1;
@@ -1122,7 +1123,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         if ((n.placed || leads) && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         if (n.day) p.t.box(row.x0, y + l, row.x1, y + h, alpha(n.mark == 2 ? kRed : kBlue, 0.08f));
         if (n.mark) p.t.box(rule - 1 * s, y + 5 * s, rule + 3 * s, y + h - 4 * s, n.mark == 2 ? kRed : kBlue);        // whose doing it is: a stroke of the pencil at the margin
-        p.sign(x, y + 17 * s, say("%02d:00", n.hour % 24), 12.5f, kFaint);
+        p.sign(x, y + 17 * s, say("%02d:%02d", n.hour % 24, n.hour == g.war->start ? 45 : 0), 12.5f, kFaint);       // a war begins at a quarter to: Game::eve()
         for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
         if (n.placed) hots_.push_back({row, [&g, at = n.at, far = dist > 400e3 ? 250e3 : 0.0] { g.lookAt(at.x, at.y, far); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
         if (leads) hots_.push_back({row, [this, &g, who = n.country] { openLand(g, who); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});

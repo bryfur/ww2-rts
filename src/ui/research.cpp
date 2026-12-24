@@ -779,7 +779,7 @@ void Ui::labTell(app::Game& g) {
             if (q.what == Event::Ready) what = "Ready: " + title, under = P.name == title ? P.line : P.name + ".";
             if (q.what == Event::Sent) what = "With the troops, faults and all: " + title, under = faulty(P, q.number);
             if (q.what == Event::Failed) what = "The trials have failed: " + title, under = his ? "It goes back to the drawing board unless you decide otherwise." : "It goes back to the drawing board and comes some months later.";
-            if (q.what == Event::Told) what = the(D.countries[size_t(q.country)].name) + " has something new: " + title, what = upper(what), under = P.name + ".";
+            if (q.what == Event::Told) what = "New to us, from " + the(D.countries[size_t(q.country)].name) + ": " + title, under = P.name + ".";
             if (q.what == Event::Lent) continue;
         }
         news_.push_back({g.war->hour, what + ". " + under, q.what == Event::Failed || q.what == Event::Sent ? 2 : 1, q.what == Event::Told ? 1 : 2, false, {}});

@@ -283,7 +283,7 @@ static bool declared(const Event& e) {
 // A small country without an army on this map declares itself for a war that is on already: a line in the diary, no front page, and the clock goes on.
 bool Ui::follows(const Campaign& c, const Event& e) {
     const int p = c.cabinets && e.what == Event::War ? c.cabinets.power[e.nation] : -1;
-    return p >= 0 && declared(e) && c.cabinets.data->powers[size_t(p)].weight <= 100 && c.nations[e.nation].start < 250000 && c.seat(e.nation) < 0;
+    return p >= 0 && e.nation != c.player && declared(e) && c.cabinets.data->powers[size_t(p)].weight <= 100 && c.nations[e.nation].start < 250000 && c.seat(e.nation) < 0;
 }
 
 // An event of the war that belongs on the front page. False: it is told as all others are.
@@ -325,7 +325,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (s.key == "war.on_us") s.shows = me;
         if (!declared(e)) s.facts.insert("undeclared");
         if (s.facts.count("undeclared") || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
-        if ((s.key == "war.others" || s.key == "war.with_us") && follows(c, e)) return false;
+        if (follows(c, e)) return false;
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;

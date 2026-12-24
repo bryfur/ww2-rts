@@ -1,0 +1,32 @@
+province	surfaced_km	earth_km	building_km	cars	buses	lorries	others	note	source	confidence
+# Roads open to lorries and motor vehicles by province, December 1936, by the Bureau of Roads. The sums are those of the book: 24,259 km surfaced, 85,490 km of earth, 25,549 cars, 7,904 buses, 9,147 lorries. No program reads this yet.
+Kiangsu	1811	3509	2350	675	184	75	44		cnyb37: ch. 37; cyb39: ch. XX	high
+Chekiang	3308	0	352	295	358	164	16		cnyb37: ch. 37; cyb39: ch. XX	high
+Anhwei	1182	4197	163	30	99	41	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Kiangsi	4550	1660	1456	136	309	204	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Hupeh	999	3439	327	690	254	155	17		cnyb37: ch. 37; cyb39: ch. XX	high
+Hunan	2574	380	110	48	186	54	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Szechwan	1606	2931	248	427	320	79	5		cnyb37: ch. 37; cyb39: ch. XX	high
+Sikang	0	760	0	0	0	0	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Fukien	1453	2367	1016	167	287	128	13		cnyb37: ch. 37; cyb39: ch. XX	high
+Kwangtung	958	10330	144	2028	1271	511	308	With Canton. The Year Book of 1937 has 985 km of surfaced road; its own sum needs the 958 of the China Year Book 1939	cnyb37: ch. 37; cyb39: ch. XX	high
+Kwangsi	2915	1210	498	222	353	21	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Kweichow	1780	0	1310	19	84	1	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Yunnan	350	1953	1217	29	23	128	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Hopei	26	3135	191	3171	563	444	145	With Peiping and Tientsin	cnyb37: ch. 37; cyb39: ch. XX	high
+Shantung	52	6481	0	916	750	474	144	With Tsingtao	cnyb37: ch. 37; cyb39: ch. XX	high
+Shansi	0	2703	0	92	151	129	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Honan	294	5479	840	38	98	35	1		cnyb37: ch. 37; cyb39: ch. XX	high
+Shensi	396	2372	470	42	93	337	7		cnyb37: ch. 37; cyb39: ch. XX	high
+Kansu	5	3135	1609	2	2	70	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Tsinghai	0	1482	207	3	2	4	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Manchuria	0	8557	1759	2860	1320	1795	770	Liaoning, Kirin and Heilungkiang; older counts, before 1932	cnyb37: ch. 37; cyb39: ch. XX	medium
+Jehol	0	2330	257	15	0	250	25	An older count	cnyb37: ch. 37; cyb39: ch. XX	medium
+Chahar	0	2581	937	60	15	26	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Suiyuan	0	3208	704	17	18	61	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Ninghsia	0	2533	0	6	17	19	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Mongolia	0	3779	0	100	500	0	0	Outer Mongolia, an older count	cnyb37: ch. 37; cyb39: ch. XX	medium
+Sinkiang	0	3929	0	11	11	45	0		cnyb37: ch. 37; cyb39: ch. XX	high
+Tibet	0	1050	0	0	0	0	0	An older count or none: no lorry was at Lhasa	cnyb37: ch. 37; cyb39: ch. XX	medium
+Nanking	0	0	0	1568	222	385	72	The town; its roads are in Kiangsu	cnyb37: ch. 37; cyb39: ch. XX	high
+Shanghai	0	0	0	11882	414	3512	878	The town with its foreign settlements	cnyb37: ch. 37; cyb39: ch. XX	high

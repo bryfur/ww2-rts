@@ -722,10 +722,9 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (end_) endSheet(p, g);
     if (day_) daySheet(p, g);
     if (tonight_) tonightSheet(p, g);
-    if (couldOpen_) couldSheet(p, g);
+    if (pathsOpen_ || couldOpen_) governmentSheet(p, g);
     if (abroad_.ally) abroadSheet(p, g);
     if (person_.open) { personSheet(p, g); if (person_.open && !hint_.empty()) warTag(p, g); }           // what a line of it means, over the sheet and not under it
-    if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
     if (airPage_) airBillSheet(p, g);
@@ -797,14 +796,14 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     const auto& stood = stoodIdle(g);
     const size_t idle = countries_ || skies_ || waters_ ? 0 : std::min<size_t>(stood.size(), 3);
     const float below = idle ? float(idle) * step + 18 * s : 0;                                    // who stands idle, below the last army
-    const size_t most = size_t(std::max(4.0f, ((g.formations.empty() || !land ? p.v.h * 0.88f : std::min(p.v.h * 0.66f, p.v.h - (unitLeast_ > 0 ? unitLeast_ : 266 * s) - 36 * s)) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? stepsHigh_ > 0 ? stepsHigh_ : turnHigh_ : 0)) / step)), all_ = rows.size();
+    const size_t most = size_t(std::max(4.0f, ((g.formations.empty() || !land ? p.v.h * 0.88f : std::min(p.v.h * 0.66f, p.v.h - (unitLeast_ > 0 ? unitLeast_ : 266 * s) - 40 * s)) - (46 + kHud - 6) * s - line - below - (land && g.formations.empty() ? stepsHigh_ > 0 ? stepsHigh_ : turnHigh_ : 0)) / step)), all_ = rows.size();
     armyTop_ = std::clamp(armyTop_, 0, all_ > most ? int(all_ - most) : 0);                            // more than there is room for: the wheel
     rows.erase(rows.begin(), rows.begin() + armyTop_);
     if (rows.size() > most) rows.resize(most);
     float tall = float(rows.size()) * step + line + below;
     if (countries_) {                                           // as long as the list, as far as there is room
         const int n = std::max(4, landRows_);
-        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
+        tall = 46 * s + std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) {
         tall = layFleets(p, g, kWide * s, p.v.h * (g.squadron >= 0 ? 0.55f : 0.9f) - (kHud + 6) * s);
@@ -998,7 +997,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
     const bool seaward = !foe && landAway(g, one ? std::vector<int>{first} : all);         // with their back to the sea: landing.cpp
     const int whose = !one && g.formations.size() == 1 ? first - kStaff : -1;
     const float man = (one || whose >= 0) && plated(g, whose, one ? first : -1) ? 42 : 0;       // the plate of its commander: people.cpp
-    const float space = (p.v.h - army_.y1) / s - 24 - man - (seaward ? 28 : 0) - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : stands + 44)) - 20;        // under the list of armies
+    const float space = (p.v.h - army_.y1) / s - 19 - man - (seaward ? 28 : 0) - (54 + float(words.size()) * 16 + 8 + (foe ? 6 : stands + 44)) - 20;        // under the list of armies
     const size_t show = one ? 0 : std::min<size_t>(all.size(), size_t(std::clamp(space / 20, 0.0f, 8.0f))), more = all.size() - (one ? 0 : show);
     const float h = (54 + man + float(words.size()) * 16 + 8 + (foe ? 0 : stands + (battle || down ? 30 : 0) + (seaward ? 28 : 0)) + float(show + (!one && more)) * 20 + (foe ? 6 : 44)) * s;
     unitLeast_ = h - float(show) * 20 * s + kEdge * s;
@@ -1045,7 +1044,7 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
         }, [this](int d) { memberTop_ -= d; }, "member:" + u.name});
         y += 20 * s;
     }
-    if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, say("and %zu more", more), 12, kFaint);
+    if (!one && more) p.sign(x + 25 * s, y + 1.5f * s, (show ? say("and %zu more", more) : say("%zu ", more) + c.formation(g.nation) + (more == 1 ? "" : "s")), 12, kFaint);
     if (foe) return;
     if (const float up = battle || down ? 90 : 62; seaward) button(p, {x, y0 + h - up * s, r, y0 + h - (up - 22) * s}, "Take them off by sea", 0, false, [this, &g, who = one ? std::vector<int>{first} : all] { landOpen(g, who, -1, true); }, kBlue, "button:Away");
     if (down) button(p, {x, y0 + h - 62 * s, r, y0 + h - 40 * s}, "Show its companies", 0, false, [this, &g, first] {

@@ -158,7 +158,11 @@ int main() {
         for (auto& w : a.blows) if (w.company == 3) check(w.how != ui::Blow::Storm && std::hypot(w.x - 3000, w.y - 3000) <= 960 && std::hypot(w.x - 3000, w.y - 3000) >= 200, "the machine guns stop where they can hit him");
         const int tanks = b.add("light tank company", "tanks", 0, 2000, 3400, 500, 0);
         const auto t = ui::attackOn(b, {tanks}, gun);
-        check(t.bites && t.blows.size() == 1 && t.blows[0].metres >= 190 && t.blows[0].metres <= 440, "tanks stop before a gun that goes through their plate");
+        check(t.bites && !t.rush && t.blows.size() == 1 && t.blows[0].metres >= 190 && t.blows[0].metres <= 440, "tanks stop before many guns that go through their plate");
+        b.companies[size_t(gun)].suppression = 600, b.companies[size_t(tanks)].x = 28000, b.companies[size_t(tanks)].y = 30000;
+        const auto rush = ui::attackOn(b, {tanks}, gun);
+        check(rush.rush && rush.blows[0].how == ui::Blow::Close, "they go in when those lie pinned close by");
+        b.companies[size_t(tanks)].x = 20000, b.companies[size_t(tanks)].y = 34000;
         b.companies[size_t(tanks)].seen = 700;
         const auto back = ui::attackOn(b, {0}, tanks);
         check(back.hard && back.blows.size() == 1 && back.blows[0].how != ui::Blow::Storm, "riflemen do not run at tanks");

@@ -842,6 +842,7 @@ struct Affairs {
 // ---- A country at war with itself: split.cpp, levy.cpp, load_split.cpp, docs/civil-war.md -------------------------
 // What data/split says of one that may come. Never changes. Side 0 is the state that was there, side 1 the one that rises.
 struct Schism {
+    static constexpr int kDivision = 7000;                      // men of a formation: from there on it has a train of its own, and its base moves up behind it
     static constexpr int kLorries = 45;                         // km a day: a column that does more rides, on whatever lorries and buses it has found. Ours
     std::string id, act, country, other, adjective, power, like, seat, seatState, text, leader;
     int32_t likeFrom = 0;                                       // from which day on `like` has what this one wears
@@ -916,6 +917,7 @@ public:
     int speechDay(uint8_t n, int day) const;                    // the day whose words and signs fit the state as it is in this war: a republic that has held out has those of a republic
     void eras() const;                                          // the same for whoever draws: kin.hpp
     void unite(size_t k, bool won);                             // one is left; won: the one that rose
+    void stranded(const Split& s);                              // the war is lost for a half that has nothing left on the mainland
     void goesHome(const Split& s);                              // its war is over: the war army goes, week by week, until as many are left as a poor country feeds
     void turns(const Split& s, int side);                       // which of its armies attack in these weeks
     void feeds(const Split& s, int side);                       // which town each of its columns lives on
@@ -2043,6 +2045,8 @@ private:
     struct Sack { std::vector<int32_t> cells, neck, units; std::vector<int16_t> far, nearer; float inside = 0; int32_t out = -1; int deep = 0; };
     std::vector<Sack> sacks(int side, const std::vector<int32_t>& borders) const;
     bool goesOn(const Unit& u, int cell, float shut) const;     // it leads an attack on wheels, and does not turn round for that
+    bool ahead(const Hq& corps, int at, int to) const;          // or back by no more than a third of the way it has come
+    int onwards(const Hq& corps, int at, float strength, int theirs) const;     // where a group on wheels goes when the places of its plan are used up; -1: it stands
     void respond();                                             // four times a day
     Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is
     int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went
@@ -2057,7 +2061,7 @@ private:
     struct Force { std::vector<int> units; int cell = -1; float strength = 0, fast = 0, supply = 0, cohesion = 0; };      // the troops of an army and what they are worth
     Force gather(int hq) const;
     std::vector<Hq::Option> options(int hq, const Force& f) const;
-    std::vector<Task> share(int hq, const Force& f, Hq::Option& o, bool arrowsGiven) const;      // fills in the arrows
+    std::vector<Task> share(int hq, const Force& f, Hq::Option& o, bool arrowsGiven, bool drawn = false) const;      // fills in the arrows; drawn: they are only looked at
     void corps(const std::vector<int>& divisions, int objective, int lane, const Directive& d, std::vector<Task>& out) const;
     void spread(std::vector<Task>& tasks, uint8_t nation) const;
     bool within(const Directive& d, int cell) const;            // its boundaries

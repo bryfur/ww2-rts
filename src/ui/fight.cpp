@@ -590,7 +590,8 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     }
     auto resume = [this, &g, h] { if (Battle* t = tell(g)) t->headquarters[size_t(h)].calm = 0, t->headquarters[size_t(h)].look = t->tick + 1, watching_.look.quiet = -1; call(g, "The staff may attack again.", "", {}), g.report("on again"); };
     if (w.look.quiet >= 0 && !w.look.attacks) state("No attacks before " + clock(w.look.quiet), "take back", "The staff may attack again", "fight:resume", resume);
-    for (const Errand* d : mine) {
+    for (size_t k = 0; k < mine.size(); ++k) {
+        const Errand* d = mine[k];
         const Rect row{x0 + 8 * s, y, x1 - 8 * s, y + 18.5f * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash), hint_ = d->what;
         const uint32_t ink = d->mark == 1 ? kWell : d->mark == 2 ? kRed : kInk;
@@ -598,7 +599,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
         std::string t = "You: " + d->what;
         while (t.size() > 8 && p.t.width(t, {12.5f * s, 0, 0, 0, Text::Typewriter}) > x1 - 26 * s - says - x) chop(t);
         p.type(x, y + 14 * s, t, 12.5f, kBlue), p.sign(x1 - 14 * s, y + 14 * s, d->says, 12.5f, ink, Right);
-        hots_.push_back({row, [this, &g, at = d->at] { if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_; stay(), g.lookAt(at.x, at.y, std::min(lookDist_, 1500.0)); }, {}, say("fight:you:%zu", size_t(&d - &mine[0]) + 1)});
+        hots_.push_back({row, [this, &g, at = d->at] { if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_; stay(), g.lookAt(at.x, at.y, std::min(lookDist_, 1500.0)); }, {}, say("fight:you:%zu", k + 1)});
         y += 19 * s;
     }
     if (aided) {

@@ -44,7 +44,7 @@ click @menu:Save
 expect saved war
 key Escape
 wait 0.3
-click @hud:books
+click @hud:production
 wait 1
 shot otherside3
 click @build:away

@@ -49,9 +49,9 @@ public:
     // Which squares of kQuad metres in a tile of 64 x 64 of them have holes; null: none. By tile, counted from the south-west corner of the map.
     const std::vector<uint16_t>* quads(uint32_t tx, uint32_t ty) const { const auto it = quads_.find(uint64_t(ty) << 32 | tx); return it == quads_.end() ? nullptr : &it->second; }
     uint32_t changes() const { return changes_; }               // counts what quads() would answer differently
+    static constexpr double kShift = 20971520;                  // the sheets are counted from here, as `frame.eye` in the shaders: west and south of everything the camera can look at, America too, so that no place counts below 0
 
 private:
-    static constexpr double kShift = 4194304;                   // the sheets are counted from here, as `frame.eye` in the shaders
     static constexpr double kIndex = 32;
     struct Owner { std::vector<Dig> digs; double x0, y0, x1, y1; };
     void mark(const Dig& d, int by);                            // quads_

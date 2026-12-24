@@ -411,7 +411,7 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.sunlit = {1.35f, 1.22f, 1.0f}, frame.skylit = {0.32f, 0.38f, 0.46f}, frame.zenith = {0.17f, 0.33f, 0.62f}, frame.horizon = {0.62f, 0.70f, 0.78f};
     frame.tint = going ? 3.0f : palette_.empty() ? tint : 1.7f;
     frame.fog = float(32000 + cam.dist * 28), frame.snow = frame.wet = frame.cloud = frame.rain = 0, frame.season = season, frame.wind[0] = 5, frame.wind[1] = -2;
-    frame.eye[0] = float(std::fmod(camX_ + 4194304, 65536)), frame.eye[1] = float(std::fmod(camY_ + 4194304, 65536));
+    frame.eye[0] = float(std::fmod(camX_ + physics::Earth::kShift, 65536)), frame.eye[1] = float(std::fmod(camY_ + physics::Earth::kShift, 65536));
     frame.mist = mist.much * (1 - step(9000, 26000, float(cam.dist))), frame.mistZ = float(mist.floor * cam.exaggeration() - camZ_), frame.mistDeep = float(mist.deep * cam.exaggeration());
     frame.night[0] = frame.night[1] = 0, frame.margin = margin;
     if (fair) return;

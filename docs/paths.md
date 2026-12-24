@@ -1,6 +1,6 @@
 # Paths
 
-The long aims of a country: page "Paths" in the bar (key F2). Each of the six has three to five, each path four to seven steps. A step takes days to months, costs something on the day it is begun, brings something on the day it is done, and may need something that is true in this war.
+The long aims of a country: page "Government" in the bar (key F2), with the decisions of the day beside them. Each of the six has three to five, each path four to seven steps. A step takes days to months, costs something on the day it is begun, brings something on the day it is done, and may need something that is true in this war.
 
 **The rule.** A step works through what is there already: words given, alarm, stakes, treaties, firmness, the economy's dials, training, staffs, works, divisions for an ally. No bonus that nothing explains, no date, no script. Whoever has to say yes is asked like in Diplomacy and answers by his own sum (`States::weigh`); the page shows what he would say today and why. What earlier steps did for him counts in that sum (`favour`).
 

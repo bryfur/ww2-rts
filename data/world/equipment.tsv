@@ -75,3 +75,8 @@ ph_17	Enfield M1917	Philippines	rifle		rifles	7.62		memory
 ph_bar	Browning automatic rifle	Philippines	mg		light machine guns	7.62		memory		
 ph_m17	Browning M1917	Philippines	mg		heavy machine guns	7.62		memory		
 ph_75	British 75 mm of 1917	Philippines	field_gun		75 mm field guns	75		memory		
+us_m1	M1 rifle (Garand)	United States	rifle		rifles	7.62		enwiki: M1 Garand	5468772	1934-1957
+us_bar	Browning automatic rifle M1918	United States	mg		light machine guns	7.62		memory		
+us_37	37 mm gun M3	United States	at_gun		37 mm Bofors	37	884 m/s; in the battle it stands as the Bofors, a little weaker	enwiki: 37 mm gun M3	18702	1940-1943
+us_295	2.95 inch mountain gun	United States	field_gun		75 mm mountain guns	75	Vickers's, bought in 1899. Shorter in range than the battle's mountain gun	enwiki: QF 2.95-inch mountain gun		
+us_m3l	M3 light tank (Stuart)	United States	light_tank		M3 light tank	37	With the M5	enwiki: M3 Stuart	22744	1941-1944

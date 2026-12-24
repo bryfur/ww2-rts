@@ -1,5 +1,7 @@
 # The air force: its commands on the left paper, an order made by pointing and approved, changed by a word, and taken back.
 wait 1
+try @story:on
+wait 0.5
 key Home
 wait 4
 click @skies

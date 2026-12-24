@@ -1,5 +1,7 @@
 # Ships on the map: a counter is chosen, its paper read, an order given for a place and taken back; and what one sees from near.
 wait 2
+try @story:on
+wait 0.5
 look 19.0:54.8 260000
 wait 2
 shot sea1

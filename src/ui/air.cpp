@@ -167,7 +167,7 @@ bool Ui::airPoint(app::Game& g, float x, float y, Sortie what) {
     if (h < 0) return false;
     if (!aim(g, h, x, y, what, o)) { refusal_ = "No land there", refusedAt_ = -1; return true; }
     const AirOrder was = flight(g, h);                          // how it flies stays as he had it
-    if (o.cell >= 0 && what != Sortie::Rest) o.reach = what == Sortie::Support || what == Sortie::Supply ? 40 : what == Sortie::Rails || what == Sortie::Airfields || what == Sortie::Interdiction ? 80 : 120;
+    if (o.cell >= 0) o.reach = o.what == Sortie::Support || o.what == Sortie::Supply ? 40 : o.what == Sortie::Rails || o.what == Sortie::Airfields || o.what == Sortie::Interdiction ? 80 : 120;
     o.keep = was.keep, o.night = was.night, o.alone = was.alone;
     flights_[h] = o, sound::play(sound::Cue::Pencil);
     return true;
@@ -408,26 +408,42 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             item(26, [this, &p, &g, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y, r + 7 * s, y + 21 * s}, "A new air command", [this, &g] { giveWings(g, -1); }, "give:new"); });
             item(30, [this, &p, s](float x, float y, float) { button(p, {x, y + 2 * s, x + 74 * s, y + 24 * s}, "Cancel", 0, false, [this] { giving_ = false; }, alpha(kInk, 0.7f), "give:cancel"); });
         } else {
-            std::vector<int> list;
-            for (int k = 0; k < int(c.wings.size()); ++k) if (c.wings[size_t(k)].planes > 0 && flies(g, c.wings[size_t(k)], open)) list.push_back(k);
-            std::stable_sort(list.begin(), list.end(), [&](int a, int z) { const auto &u = c.wings[size_t(a)], &v = c.wings[size_t(z)]; return u.role != v.role ? u.role < v.role : u.planes > v.planes; });
+            // By kinds, each with its number and how it stands; its groups at a click.
+            struct Sum { std::vector<int> list; int ready = 0, planes = 0, start = 0; } sums[5];
+            for (int k = 0; k < int(c.wings.size()); ++k) if (const Wing& w = c.wings[size_t(k)]; w.planes > 0 && flies(g, w, open)) { auto& u = sums[int(w.role)]; u.list.push_back(k), u.ready += w.ready, u.planes += w.planes, u.start += w.start; }
+            int kinds = 0;
+            for (auto& u : sums) kinds += !u.list.empty(), std::stable_sort(u.list.begin(), u.list.end(), [&](int a, int z) { return c.wings[size_t(a)].planes > c.wings[size_t(z)].planes; });
             float used = 46 * s;
             for (auto& i : seaItems_) used += i.h;
-            const size_t room = size_t(std::max(3.0f, (most - used - 54 * s) / (20 * s)));
-            airTop_ = std::clamp(airTop_, 0, std::max(0, int(list.size()) - int(room)));
-            for (size_t i = size_t(airTop_); i < list.size() && i < size_t(airTop_) + room; ++i) item(20, [this, &p, &g, s, l, k = list[i]](float x, float y, float r) {
-                const Wing& w = g.war->wings[size_t(k)];
-                const Rect row{x - 7 * s, y, r + 7 * s, y + 20 * s};
-                const bool on = airPick_.count(k) > 0;
-                if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = std::string(kRoles[int(w.role)]) + say(", on the field at %s, reach %d km", g.war->place(w.cell).c_str(), int(w.reach));
-                p.t.frame(x, y + 5 * s, x + 10 * s, y + 15 * s, l, alpha(kInk, 0.6f));
-                if (on) p.t.line(x + 2 * s, y + 10 * s, x + 5 * s, y + 13 * s, 1.8f * s, kBlue), p.t.line(x + 5 * s, y + 13 * s, x + 11 * s, y + 4 * s, 1.8f * s, kBlue);
-                p.sign(x + 16 * s, y + 14 * s, trim(p, w.name, 12.5f, 104 * s), 12.5f), p.sign(x + 124 * s, y + 14 * s, trim(p, w.plane, 11.5f, 66 * s), 11.5f, kFaint);
-                p.sign(r - 40 * s, y + 14 * s, say("%d of %d", int(w.ready), int(w.planes)), 12, kInk, Right);
-                gaugeOf(p, {r - 34 * s, y + 7 * s, r, y + 14 * s}, float(w.ready) / float(std::max<int>(1, w.start)));
-                hots_.push_back({row, [this, k] { if (!airPick_.erase(k)) airPick_.insert(k); sound::play(sound::Cue::Pencil); }, [this](int d) { airTop_ -= d; }, "wing:" + w.name});
-            });
-            if (list.size() > room) item(16, [&p, s, more = list.size() - room](float x, float y, float) { p.sign(x + 16 * s, y + 11 * s, say("and %zu more: scroll", more), 11.5f, kFaint); });
+            const size_t room = size_t(std::max(3.0f, (most - used - (54 + 15 + float(kinds) * 24) * s) / (20 * s)));
+            item(15, [&p, s](float, float y, float r) { p.sign(r - 40 * s, y + 10 * s, "Fit to fly", 10.5f, kFaint, Right), p.sign(r - 34 * s, y + 10 * s, "Strength", 10.5f, kFaint); });
+            auto tick = [&p, s, l](float x, float y, bool on) { p.t.frame(x, y, x + 11 * s, y + 11 * s, l, alpha(kInk, 0.6f)); if (on) p.t.line(x + 2 * s, y + 5 * s, x + 5 * s, y + 9 * s, 1.8f * s, kBlue), p.t.line(x + 5 * s, y + 9 * s, x + 12 * s, y - 1 * s, 1.8f * s, kBlue); };
+            for (int k : {0, 2, 1, 3, 4}) if (const Sum& u = sums[k]; !u.list.empty()) {
+                const bool here = airKind_ == k;
+                item(24, [this, &p, s, tick, k, here, u](float x, float y, float r) {
+                    const Rect row{x - 7 * s, y, r + 7 * s, y + 23 * s}, box{x - 7 * s, y, x + 15 * s, y + 23 * s};
+                    if (here) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.06f));
+                    if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = say("%zu groups", u.list.size());
+                    const bool all = std::all_of(u.list.begin(), u.list.end(), [&](int q) { return airPick_.count(q) > 0; });
+                    tick(x, y + 6 * s, all), p.sign(x + 17 * s, y + 16 * s, kRoles[k], 13.5f), p.sign(r - 40 * s, y + 16 * s, say("%d of %d", u.ready, u.planes), 12.5f, kInk, Right);
+                    gaugeOf(p, {r - 34 * s, y + 8 * s, r, y + 16 * s}, float(u.ready) / float(std::max(1, u.start)));
+                    hots_.push_back({row, [this, k] { airKind_ = airKind_ == k ? -1 : k, airTop_ = 0, sound::play(sound::Cue::Paper); }, {}, std::string("role:") + kRoles[k]});
+                    hots_.push_back({box, [this, u, all] { for (int q : u.list) if (all) airPick_.erase(q); else airPick_.insert(q); sound::play(sound::Cue::Pencil); }, {}, std::string("pick:") + kRoles[k]});
+                });
+                if (!here) continue;
+                airTop_ = std::clamp(airTop_, 0, std::max(0, int(u.list.size()) - int(room)));
+                for (size_t i = size_t(airTop_); i < u.list.size() && i < size_t(airTop_) + room; ++i) item(20, [this, &p, &g, s, tick, k = u.list[i]](float x, float y, float r) {
+                    const Wing& w = g.war->wings[size_t(k)];
+                    const Rect row{x - 7 * s, y, r + 7 * s, y + 20 * s};
+                    const bool on = airPick_.count(k) > 0;
+                    if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = w.plane + say(", on the field at %s, reach %d km", g.war->place(w.cell).c_str(), int(w.reach));
+                    tick(x + 17 * s, y + 5 * s, on), p.sign(x + 34 * s, y + 14 * s, trim(p, w.name, 12.5f, 92 * s), 12.5f), p.sign(x + 130 * s, y + 14 * s, trim(p, w.plane, 11.5f, 60 * s), 11.5f, kFaint);
+                    p.sign(r - 40 * s, y + 14 * s, say("%d of %d", int(w.ready), int(w.planes)), 12, kInk, Right);
+                    gaugeOf(p, {r - 34 * s, y + 7 * s, r, y + 14 * s}, float(w.ready) / float(std::max<int>(1, w.start)));
+                    hots_.push_back({row, [this, k] { if (!airPick_.erase(k)) airPick_.insert(k); sound::play(sound::Cue::Pencil); }, [this](int d) { airTop_ -= d; }, "wing:" + w.name});
+                });
+                if (u.list.size() > room) item(16, [&p, s, more = u.list.size() - room](float x, float y, float) { p.sign(x + 34 * s, y + 11 * s, say("and %zu more: scroll", more), 11.5f, kFaint); });
+            }
             item(32, [this, &p, &g, s, any = !airPick_.empty(), led = q.held](float x, float y, float r) {
                 button(p, {x, y + 6 * s, x + 94 * s, y + 28 * s}, "Give away", 0, false, any ? std::function<void()>([this] { giving_ = true; }) : nullptr, kInk, "air:give");
                 button(p, {r - 118 * s, y + 6 * s, r, y + 28 * s}, "Its staff leads it", 'l', false, led ? std::function<void()>([this, &g] { letGo(g); }) : nullptr, kBlue, "air:leave");

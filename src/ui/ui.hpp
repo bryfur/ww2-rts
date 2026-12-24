@@ -567,7 +567,7 @@ private:
     } airBill_;
     struct AirIdea { int hq = -1; campaign::AirOrder order; std::string why; } airIdea_;            // one thing worth doing in the air
     void airThink(const app::Game&);
-    int airAt_ = -1, airWar_ = -1, airTop_ = 0, airTab_ = 0;
+    int airAt_ = -1, airWar_ = -1, airTop_ = 0, airTab_ = 0, airKind_ = -1;      // airKind_: the campaign::Role whose groups are listed
     bool airPage_ = false;
     std::set<int> airPick_;                                     // groups ticked, to be given away
     void flightSheet(Paint&, app::Game&);

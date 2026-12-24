@@ -20,6 +20,8 @@ click @air:25_%
 clear
 click @button:Approve
 expect air Luftflotte 1: Strike the enemy's works within 120 km of .*, by night, with 25 % kept back
+click @role:Fighters
+wait 0.2
 click @wing:*
 wait 0.2
 click @air:give

@@ -361,6 +361,7 @@ private:
     bool aimsLine(const app::Game&) const;                     // there is something to say on the paper of his armies
     void drawAimsLine(Paint&, app::Game&, Rect);
     void aimsSheet(Paint&, app::Game&), drawAims(Paint&, app::Game&), drawExercises(Paint&, app::Game&);
+    void drawLetters(Paint&, app::Game&);                       // letters.cpp: where the trouble is that somebody writes of
     std::vector<std::pair<std::string, std::string>> aimsAccount(const app::Game&) const;
     aims::Book book_;
     std::vector<aims::Offer> aimOffers_;                       // of this hour

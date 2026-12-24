@@ -10,6 +10,7 @@
 namespace ui {
 using namespace campaign;
 constexpr float kWide = 304, kEdge = 12;
+int breadAhead(const app::Game& g, const campaign::Country& k, int& year);          // economy.cpp
 static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
 
 bool Ui::pageLies() const { return works_.open || lab_.open || intel_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || person_.open || abroad_.ally; }
@@ -50,8 +51,10 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         const Country* k = booksOf(g);
         if (!k) return q;
         const int ration = k->economy.months().empty() ? k->economy.now().ration : k->economy.months().back().ration;
-        if (ration > 0 && ration < 900) {                       // bread before guns
-            q.who = "The country goes hungry", q.text = say("The bread ration is %d %% of what people need.", ration / 10), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
+        int year = 0, then = 1000;
+        if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
+        if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
+            q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
             q.go = [this, &g] { worksOpen(g), turnTo(Supplies); };
             return q;
         }

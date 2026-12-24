@@ -141,6 +141,9 @@ std::string reason(const Research& r, int c, const Proposal& q) {
     case Proposal::Blind: return upper(them) + " bombers carry " + say("%.1f tonnes", q.theirs / 1000.0) + ". Today we hear them when they are over the coast.";
     case Proposal::Wounded: return "Most of those who die of wounds die on the way, or a week later of fever.";
     case Proposal::Orders: return d.programmes[size_t(q.programme)].id == "armyradio" ? "Our tanks are led by flags. Nobody sees them once the dust rises." : "The infantry is led by runners and wire, and both are gone after the first barrage.";
+    case Proposal::Bread: return "Half of our lorries stand still for want of a part that fits no other. What does not run brings no flour.";
+    case Proposal::Lice: return "Lice come with hunger and carry typhus. The hospitals of the south ask for anything that helps.";
+    case Proposal::Petrol: return say("Our tanks hold petrol for %d days, and all of it comes by sea.", q.theirs);
     default: return "The ministries mean to begin it in " + month(q.theirs) + ". A team can begin today.";
     }
     (void)c;

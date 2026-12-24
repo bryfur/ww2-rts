@@ -3,6 +3,7 @@
 // behind one small button. Never on these pages: forced labour, plunder, persecution as a choice, a price or a gain (docs/economy.md); the books tell of them.
 #include "ui.hpp"
 #include "campaign/campaign.hpp"
+#include "nation/build.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
 #include <algorithm>
@@ -227,6 +228,19 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
     return yy - y;
 }
 
+// How bread will stand before the next harvest is in, thousandths of what people need: the books run on to the end of June, once a day.
+int breadAhead(const app::Game& g, const campaign::Country& k, int& year) {
+    using namespace nation;
+    static struct { const void* war = nullptr; int day = -1, then = 1000, year = 0; } last;
+    const Economy& e = k.economy;
+    if (last.war != g.war || last.day != e.today()) {
+        const Date t = dateOf(e.today());
+        last.war = g.war, last.day = e.today(), last.year = t.year + (t.month > 5);
+        last.then = foresee(*k.files, e, k.following != 0, dayOf({last.year, 7, 1}) - e.today(), usual(e, k.asked)).ration;
+    }
+    return year = last.year, last.then;
+}
+
 // ---- What holds us up --------------------------------------------------------------------------------------------
 void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     using namespace nation;
@@ -270,7 +284,11 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     else rows.push_back({"Shells", fills / 15, thousands(shells / 1000000 * 1000) + say(" tonnes in store: enough to fill every division %d times.", int(fills)), Supplies});
     // Where people go hungry it stands first: Spain in 1939.
     const int ration = last ? last->ration : now.ration;
-    if (ration > 0 && ration < 930) rows.insert(rows.begin(), {"Bread", ration / 1000.0, say("The ration is %d %% of what people need. More can be bought abroad, for gold or by treaty.", ration / 10), Supplies});
+    if (ration > 0 && ration < 930) {
+        int year = 0;
+        const int then = breadAhead(g, *k, year);
+        rows.insert(rows.begin(), {"Bread", ration / 1000.0, say("The ration is %d %% of what people need, and %s %d %% in June %d, before the harvest. More can be bought abroad, for gold or by treaty.", ration / 10, then < ration ? "will be about" : "about", then / 10, year), Supplies});
+    }
     int worst = 0;
     for (size_t i = 0; i < rows.size(); ++i) if (rows[i].share >= 0 && rows[i].share < rows[size_t(worst)].share) worst = int(i);
 

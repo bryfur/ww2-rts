@@ -62,6 +62,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.frame(x - 8 * s, y - 6 * s, x + 8 * s, y + 6 * s, 1.4f * s, ink), box(-7, -5, -0.6f, 5, alpha(ink, 0.45f)), box(-0.8f, -6, 0.8f, 6, ink);
         break;
     case Sign::Arrow: line(-7.5f, 5, 4, -3, 2.6f), line(5.6f, -4.2f, -0.6f, -5, 2), line(5.6f, -4.2f, 3.6f, 1.8f, 2); break;
+    case Sign::Eye:                                             // field glasses
+        p.t.disc(x - 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x - 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0);
+        box(-6.4f, -6.6f, -2.4f, 0, ink), box(2.4f, -6.6f, 6.4f, 0, ink), box(-2.6f, -3.4f, 2.6f, -1, ink);
+        break;
     case Sign::Spade: line(0, -8, 0, 1, 1.8f), line(-3, -8, 3, -8, 1.8f), box(-4, 1, 4, 5, ink), line(-3.4f, 5, 0, 8, 2), line(3.4f, 5, 0, 8, 2); break;
     case Sign::Papers: p.t.frame(x - 7 * s, y - 7 * s, x + 3 * s, y + 4 * s, 1.4f * s, ink), box(-3, -3, 7.4f, 7.4f, ground), p.t.frame(x - 3 * s, y - 3 * s, x + 7 * s, y + 7 * s, 1.4f * s, ink); break;
     }
@@ -155,6 +159,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", lit == "lab" ? n == 1 ? "Research: a team without work" : "Research: teams without work" : "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, point("lab"));
     if (aloft_) {
         add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
+        if (front) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); }, point("intel"));
         const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
         if (any) add(Sign::Stones, "Paths", lit == "paths" ? "Paths: the next step can begin" : "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, point("paths"));
         add(Sign::Ways, "Decisions", could_.empty() ? "Decisions of state: none can be taken now" : say("Decisions of state: %zu you can take now", could_.size()), "hud:could", SDLK_U, front, "your government decides in this war", couldOpen_, {}, point("could"));

@@ -34,6 +34,7 @@ void Ui::stepsBegin(app::Game& g) {
 
 void Ui::stepGo(app::Game& g, const std::string& to) {
     sound::play(sound::Cue::Paper);
+    if (to == "intelligence") { intelOpen(g); return; }
     if (to == "economy" || to == "supplies") { worksOpen(g), turnTo(to == "supplies" ? Supplies : Equipment); return; }
     if (to == "diplomacy") { countries_ = true, skies_ = waters_ = false; return; }
     if (to == "navy") { waters_ = true, countries_ = skies_ = false, g.formations.clear(); return; }

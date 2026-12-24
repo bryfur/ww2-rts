@@ -108,8 +108,6 @@ void Ui::records(app::Game& g) {
     q.text = "What was done in this month, as history has it. Nothing decided at this table changes it.";
     q.hour = c.hour, q.due = calendar::dayOf(calendar::dateOfMonth(month + 2)) * 24;
     const std::string me = idOf(c, g.nation);
-    // A treaty has put another government in the place of the one whose deeds these were: the record ends with it.
-    if (c.cabinets && c.cabinets.power[g.nation] >= 0) if (const int since = c.cabinets.states.replaced(c.cabinets.power[g.nation]); since >= 0 && calendar::monthOf(since) < month) return;
     if (me != "DE") {                                           // month, by, text, source
         const std::string of = iso(calendar::dayOf(calendar::dateOfMonth(month))).substr(0, 7);
         std::string told;
@@ -127,7 +125,10 @@ void Ui::records(app::Game& g) {
         q.text = "What was done in this month, as history has it.";        // the other sentence is not true any more
         // What was to be done in the weeks after it was not done.
         if (calendar::dateOf(over).day <= 15) q.entries = {{"Until that day everything went on as before. For part of a month there are no figures.", ""}};
-        for (auto& s : c.cabinets.data->steps) if (s.ends && c.cabinets.states.doneOn(s.row) == over) q.entries.push_back({s.record, ""});
+        bool said = false;
+        for (auto& s : c.cabinets.data->steps) if (s.ends && c.cabinets.states.doneOn(s.row) == over) q.entries.push_back({s.record, ""}), said = true;
+        // By a peace treaty and not by its own people: the same end, told once.
+        if (!said) q.entries.push_back({"By the peace treaty another government takes the place of the one that did this. Its prisons and camps are opened, its laws against people are struck out, and those who gave the orders are in custody.", ""});
     }
     if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));
 }

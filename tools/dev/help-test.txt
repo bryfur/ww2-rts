@@ -1,0 +1,41 @@
+# start: WW2_LED=1 --front
+# Help without war (docs/peace.md, section 5): France asks Britain for aircraft and offers bases, buys ore in Sweden, and stops all trade with Spain. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 150:00 later
+wait 0.5
+click @countries
+wait 0.5
+click @country:United_Kingdom
+wait 0.5
+click @land:group:Help_and_trade
+wait 0.4
+shot help1
+click @land:ask:1:2
+wait 0.3
+shot help2
+click @land:do
+wait 0.3
+shot help3
+try @country:more
+wait 0.3
+click @country:Sweden
+wait 0.4
+wait 0.2
+wait 0.5
+click @land:buy:0
+wait 0.3
+shot help4
+click @land:do
+wait 0.3
+shot help5

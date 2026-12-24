@@ -174,12 +174,12 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
     stand.assign(g.size(), 0);
     for (const Unit& u : units) if (!u.gone_() && !types[size_t(u.type)].local) {
         const bool rides = u.train != Rail::None || (u.mission == Mission::Withdraw && u.target >= 0);
-        if (u.nation && !war(u.nation)) army[u.nation] += potential(u) * double(shield(u));
         if (!friends(n, u.nation) || u.state == State::Mobilising) continue;
         Unit v = u;
         if (rides) v.cell = u.target, v.dug = 0;                           // whoever is on his way counts as there, without a trench
         stand[size_t(v.cell)] += float(potential(u) * shield(v));
     }
+    if (std::any_of(touches.begin(), touches.end(), [](uint8_t t) { return t; })) for (auto& q : believed(n)) if (touches[q.nation]) army[q.nation] += q.whole / 10.0 * bulwark(q.nation, q.cell, 0);
     auto& line = out.line;
     for (int c : g.landCells) if (owner[size_t(c)] == n) {        // what it holds, also of another's: Germany's border with the Soviet Union runs through Poland
         double add = 1e18;

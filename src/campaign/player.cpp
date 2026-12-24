@@ -96,7 +96,7 @@ Reply Campaign::consider(int i, Mission m, int cell) const {
         if (there > 0.5f) r.odds = std::clamp(int(100 * with / there), 1, 999);
         // A day of fight() against somebody half dug in, ten hours of light, this division's share of it.
         if (there > 0.5f) r.lose = int(1.5f * (0.4f + 1.6f * 0.5f) * std::min(there, with * 3) * 10 * power(u, true) / std::max(1.0f, with)) / 50 * 50;
-        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
+        for (auto& s : known[u.nation].empty() ? std::vector<Sighting>{} : sightings(u.nation)) if (s.cell >= 0 && !s.old && ground->apart(s.cell, cell) <= 1 && enemies(u.nation, s.nation)) r.foe += s.men;
         r.works = enemies(u.nation, law[size_t(cell)]) && fort(cell) > 20;
         r.lack = stores(u) < 300 ? Reason::NoSupply : u.cohesion < 700 ? Reason::Worn : u.fatigue > 650 ? Reason::Tired : Reason::None;
     }

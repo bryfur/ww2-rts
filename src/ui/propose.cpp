@@ -10,8 +10,9 @@
 namespace ui {
 using namespace campaign;
 constexpr float kWide = 304, kEdge = 12;
+static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
 
-bool Ui::pageLies() const { return works_.open || lab_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || abroad_.ally; }
+bool Ui::pageLies() const { return works_.open || lab_.open || intel_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || abroad_.ally; }
 
 void Ui::holdPages(app::Game& g) {
     const bool lies = pageLies();
@@ -33,6 +34,12 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (l.empty()) return q;
         q.who = "The navy proposes", q.text = l[0].why, q.what = l[0].what, q.id = l[0].why;
         q.go = [this, &g, i = l[0]] { takeFleet(g, i.fleet), standings_[i.fleet] = i.order; const auto m = i.order.where.middle(); g.lookAt(m.x, m.y, std::max(700e3, i.order.where.reach * 5.0)); };
+    } else if (key == "front") {                                // where nothing moves there is still the other side's wire: a thin place that patrols have found
+        if (!c.calms || !c.war(g.nation)) return q;
+        for (int h : lulls(g)) if (const Hq& k = c.hqs[size_t(h)]; q.id.empty() && k.thin >= 0 && c.enemies(g.nation, c.owner[size_t(k.thin)]) && c.considerForay(k.thin, false) && !notNow_.count("thin" + std::to_string(k.thin))) {
+            q.who = bare(k.name) + " proposes", q.text = "Patrols have found the enemy's line thin " + c.beside(k.thin) + ".", q.what = "Send a company or a battalion over by night: prisoners, and to know who lies there.", q.id = "thin" + std::to_string(k.thin);
+            q.go = [this, &g, h, cell = k.thin] { const Spot at = spot(g, cell); g.lookAt(at.x, at.y, 260e3); (void)h; raidPoint(g, at); };
+        }
     } else if (key == "air") {
         airThink(g);
         const AirIdea i = airIdea_;
@@ -50,6 +57,11 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (labFree(g) <= 0 || !labIdea(g, q.text, q.what, programme)) return q;
         q.who = "The laboratories propose", q.id = "lab:" + std::to_string(programme);
         q.go = [this, &g, programme] { labOpen(g, programme); };
+    } else if (key == "intel") {
+        const Gap k = intelGap(g);
+        if (!k.of || k.what == Gap::Nothing || k.text.empty()) return q;
+        q.who = "What we most need to know", q.text = k.text, q.word = k.answer, q.id = k.text;
+        q.go = [this, &g, k] { intelDo(g, k); };
     } else if (key == "paths") {
         const auto& k = c.cabinets;
         if (!k || k.power[g.nation] < 0 || !pathsFresh(g)) return q;
@@ -81,12 +93,12 @@ void Ui::propose(app::Game& g) {
     if (couldOpen_) for (auto& x : could_) couldSeen_.insert(x.id);
     if (turnWar_ != g.wars) turn_ = {}, turnWar_ = g.wars, turnHour_ = -1, turnFrom_ = 0;
     // He has gone there by himself: that staff has had his ear.
-    for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
+    for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
         if (open) { if (turn_.key == key) turn_ = {}, turnFrom_ = c.hour + (peace ? 72 : 24); heardOut_[key] = c.hour; }
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"sea", 0}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"sea", 0}, {"air", 1}, {"intel", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);
@@ -123,7 +135,8 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     for (auto& t : text) p.sign(x, y, t, 13.5f), y += 16.5f * s;
     if (!what.empty()) y += 3 * s;
     for (auto& t : what) p.sign(x, y, t, 13.5f, kBlue), y += 16.5f * s;
-    button(p, {x, y - 6 * s, x + 100 * s, y + 15 * s}, "Look at it", 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
-    button(p, {x + 106 * s, y - 6 * s, x + 176 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
+    const float wide = p.t.width(turn_.word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 26 * s;
+    button(p, {x, y - 6 * s, x + wide, y + 15 * s}, turn_.word.c_str(), 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
+    button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
 }
 }  // namespace ui

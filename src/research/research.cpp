@@ -3,6 +3,7 @@
 
 namespace research {
 namespace {
+constexpr int64_t kAlone = 4;                   // so many times as long takes what others had as a gift. Ours
 constexpr int64_t kDay = 1000;                  // of one team
 constexpr int kAgain = 250;                     // thousandths of the work that failed trials cost
 constexpr int kReads = 21;                      // days a team needs that joins work already going on
@@ -67,6 +68,19 @@ int Research::slower(int c, int more) const {
     return his <= 0 ? 1000 : std::clamp(1000 * people(c, day_) / std::max(1, plans(c) + his), 300, 1000);
 }
 
+void Research::lend(int c, int p) {
+    if (p < 0 || c < 0 || c >= int(desks_.size()) || has(c, p)) return;
+    const Row* row = data->of(c, p);
+    if (!row || !row->gift) return;
+    for (auto& r : at(c).runs) if (r.programme == p) {
+        if (r.need > need(c, p, day_, true)) r.need = r.work + (r.need - r.work) / kAlone;
+        return;
+    }
+    Run n;
+    n.programme = p, n.begun = day_, n.need = need(c, p, day_, true), n.plan = 1, n.faults = row->faults, n.still = 1;
+    at(c).runs.push_back(n);
+}
+
 // ---- A day -----------------------------------------------------------------------------------------------------
 void Research::step(const World& w) {
     if (w.day <= day_ && !world_.of.empty()) return;            // that day has been
@@ -93,6 +107,7 @@ void Research::step(const World& w) {
             if (Run* q = const_cast<Run*>(run(c, r.programme))) { q->plan = 1; continue; }
             Run n;
             n.programme = r.programme, n.begun = day_, n.need = need(c, r.programme, day_, true), n.plan = 1, n.faults = r.faults, n.still = 1;      // from tomorrow on
+            if (r.gift) n.need *= kAlone;                       // until somebody gives it: lend()
             k.runs.push_back(n);
         }
         // Where history has nothing more to say they choose what most of the others have or are about to have.

@@ -39,6 +39,14 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
         if (w.by < 0 || w.of < 0 || w.points < 1 || w.text.empty()) return fail(i, "by, of, points or text");
         d.deeds.push_back(w);
     }
+    if (!t.read(folder + "/unions.tsv", error)) return false;
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Union u;
+        u.a = int8_t(powers.power(t.at(i, "a"))), u.b = int8_t(powers.power(t.at(i, "b")));
+        if (u.a < 0 || u.b < 0 || u.a == u.b) return fail(i, "which two states?");
+        if (std::string why; !states::parse(powers, t.at(i, "while"), u.needs, why)) continue;
+        d.unions.push_back(std::move(u));
+    }
     if (!t.read(folder + "/goods.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         static const char* const mats[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};

@@ -198,7 +198,7 @@ std::vector<Article> Table::wants(int p) const {
         for (auto& k : view.pieces) {
             const Party* o = party(k.owner);
             if (k.was >= 0 && k.holder != k.was && std::find(free.begin(), free.end(), k.was) == free.end())
-                if (const Party* q = party(k.was); (q && (q->fallen || q->exile) && q->side == me->side) || (!q && me->votes && (view.gone & bit(k.was)))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
+                if (const Party* q = party(k.was); (q && (q->exile || (q->fallen && me->side == side(chair))) && q->side == me->side) || (!q && me->votes && (view.gone & bit(k.was)))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
             if (o && o->side == me->side && k.owner != p) continue;
             if (k.was == p && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
             else if (k.was >= 0 && k.was != k.owner && !(view.gone & bit(k.was)) && o && o->side != me->side) add({Article::Give, k.owner, k.was, k.land});
@@ -308,6 +308,7 @@ void Table::strike(Draft& d, const Article& a) { std::erase_if(d, [&](auto& x) {
 
 Answer Table::reply(int p, const Draft& d) const {
     Answer r;
+    if (const Party* q = party(p); q && q->with >= 0 && party(q->with)) { r = reply(q->with, d), r.power = int8_t(p); return r; }           // two states that are one have one voice
     r.power = int8_t(p), r.terms = weigh(p, d);
     int sum = 0;
     for (auto& c : r.terms) sum += c.weight;
@@ -375,6 +376,7 @@ Draft Table::meet(int p, const Draft& mine, const Draft& asked) const {
 
 bool Table::must(int p) const {
     if (p == chair) return true;
+    if (const Party* q = party(p); q && q->with >= 0) return false;
     const Party* c = party(chair);
     int best = -1, size = -1;
     for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !(away & bit(q.power))) if (const int s = q.fallen ? 0 : 1 + q.strength; s > size) size = s, best = q.power;

@@ -252,7 +252,7 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         return;
     }
     std::vector<const peace::Party*> rows;
-    for (int side : {mine, 1 - mine}) { std::vector<const peace::Party*> l_; for (auto& q : t.view.parties) if (q.side == side) l_.push_back(&q); std::stable_sort(l_.begin(), l_.end(), [&](auto* a, auto* b) { return (a->power == me) != (b->power == me) ? a->power == me : a->before > b->before; }); rows.insert(rows.end(), l_.begin(), l_.end()); }
+    for (int side : {mine, 1 - mine}) { std::vector<const peace::Party*> l_; for (auto& q : t.view.parties) if (q.side == side && q.with < 0) l_.push_back(&q); std::stable_sort(l_.begin(), l_.end(), [&](auto* a, auto* b) { return (a->power == me) != (b->power == me) ? a->power == me : a->before > b->before; }); rows.insert(rows.end(), l_.begin(), l_.end()); }
     seat_.top = std::clamp(seat_.top, 0, std::max(0, int(rows.size()) - 1));
     int side = -1;
     for (size_t i = size_t(seat_.top); i < rows.size(); ++i) {
@@ -260,7 +260,8 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         const Answer* a = nullptr;
         for (auto& o : seat_.answers) if (o.power == q.power) a = &o;
         const bool gone = t.away >> q.power & 1;
-        const std::string name = c.nations[c.cabinets.nation[size_t(q.power)]].name;
+        std::string name = c.nations[c.cabinets.nation[size_t(q.power)]].name, both = name;
+        for (auto& o : t.view.parties) if (o.with == q.power) both += " and " + c.nations[c.cabinets.nation[size_t(o.power)]].name;       // one state, one voice
         const std::string wants = t.most(q.power) + ".", never = t.never(q.power);
         const auto one = p.lines(q.exile && !t.view.armistice ? wants : wants + (never.empty() ? "" : " " + never + "."), 12, e - x - 28 * s);
         const auto two = p.lines(gone ? "It has left the table." : a ? t.signsIf(*a) + (a->says == Answer::Refuses || a->says == Answer::Asks ? a->why.empty() ? "." : ". " + a->why + "." : ".") : "", 13, e - x - 28 * s);
@@ -276,7 +277,7 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         p.t.box(x, y, e, y + l, kRule);
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.06f));
         hots_.push_back({row, [this, k = q.power] { seat_.who = k, sound::play(sound::Cue::Paper); }, [this](int d) { seat_.top = std::max(0, seat_.top - d); }, "table:who:" + name});
-        p.emblem(x + 9 * s, y + 14 * s, 8.5f * s, name, gone ? 0.4f : 1), p.sign(x + 24 * s, y + 19 * s, name, 15, gone ? kFaint : kInk);
+        p.emblem(x + 9 * s, y + 14 * s, 8.5f * s, name, gone ? 0.4f : 1), p.sign(x + 24 * s, y + 19 * s, both, 15, gone ? kFaint : kInk);
         if (a && !gone) {
             static const char* const says[] = {"", "signs", "asks", "refuses"};
             const uint32_t ink = a->says == Answer::Signs ? kBlue : a->says == Answer::Asks ? kAmber : kRed;

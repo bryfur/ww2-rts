@@ -57,22 +57,7 @@ const command::Doctrine& Campaign::doctrine(uint8_t n) const {
 }
 
 // ---- The picture ------------------------------------------------------------------------------------------------------------
-// Everybody who is no friend, where he stands: the truth, for now.
-std::vector<Campaign::Seen> Campaign::believed(uint8_t n) const {
-    std::vector<Seen> out;
-    out.reserve(units.size());
-    for (const Unit& u : units) if (!u.gone_() && u.state != State::OnShip && !friends(n, u.nation)) {
-        const Type& t = types[size_t(u.type)];
-        if (t.local || t.kind == Type::Fortress) continue;
-        Seen s;
-        const double whole = potential(u);
-        s.cell = u.cell, s.nation = u.nation, s.whole = int32_t(std::lround(10 * whole)), s.men = int16_t(u.men / 100), s.fast = t.motorised;
-        s.strength = u.state == State::Mobilising ? war(u.nation) && u.ready > hour + 30 * 24 ? 0 : s.whole / 2 : int32_t(std::lround(10 * double(power(u, false)) / (1 - std::min(0.9, double(u.away) / 1000))));
-        out.push_back(s);
-    }
-    return out;
-}
-
+// Who stands where is belief.cpp's to say.
 // How likely it is that this neutral attacks it one day, thousandths. Its government's alarm says it, less where they have signed something; whoever has put a claim to it is as good as come.
 int Campaign::likely(uint8_t n, uint8_t o) const {
     if (!cabinets || cabinets.power[n] < 0 || cabinets.power[o] < 0) return 50;
@@ -550,9 +535,9 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
     int64_t fit = 0, full = 0, all = 0;
     for (auto& u : units) if (const Type& t = types[size_t(u.type)]; !u.gone_() && !t.local && t.kind != Type::Fortress) {
         const auto w = int64_t(std::lround(10 * potential(u)));
-        if (!friends(n, u.nation)) strong[u.nation] += w;
         if (u.nation == n && (u.state != State::Mobilising || !war(n))) full += w, fit += war(n) ? int64_t(std::lround(10 * double(power(u, false)) / (1 - std::min(0.9, double(u.away) / 1000)))) : w;
     }
+    for (int o = 1; o < kNations; ++o) if (!friends(n, uint8_t(o))) strong[size_t(o)] = force_(n, uint8_t(o)).whole;
     // Fronts on which somebody attacks.
     std::vector<uint8_t> burns(p.theatres.size());
     for (size_t k = 1; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; t.kind == Kind::Front) for (auto& q : hqs) if (q.level == 2 && q.stance == Stance::Attack && q.cell >= 0 && !burns[k] && (q.nation == n || (enemies(n, q.nation) && !nations[q.nation].fallen))) for (int32_t c : t.cells) if (g.apart(c, q.cell) <= kReach) { burns[k] = 1; break; }
@@ -658,7 +643,7 @@ std::vector<Campaign::Fronts> Campaign::fronts(uint8_t n) const {
         std::string s = upper(divisions(here)) + (brigades ? " and " + number(brigades) + (brigades == 1 ? " brigade" : " brigades") : "") + (way ? ", " + divisions(way) + " more on the way" : "");
         if (t.kind != Kind::Home && t.kind != Kind::Abroad && player) {
             int known_ = 0;
-            for (auto& k_ : sightings(player)) if (!k_.brigade && (enemies(n, k_.nation) || (t.by >> k_.nation & 1)) && (t.kind == Kind::Watch ? k_.nation == t.foe : friends(t.foe, k_.nation))) { int d_ = 1 << 20; for (int32_t c : t.cells) d_ = std::min(d_, g.apart(c, k_.cell)); known_ += d_ <= (t.kind == Kind::Front ? kReach : kNear); }
+            for (auto& k_ : sightings(player)) if (!k_.brigade && (k_.peacetime || hour - k_.hour <= 21 * 24) && (enemies(n, k_.nation) || (t.by >> k_.nation & 1)) && (t.kind == Kind::Watch ? k_.nation == t.foe : friends(t.foe, k_.nation))) { int d_ = 1 << 20; for (int32_t c : t.cells) d_ = std::min(d_, g.apart(c, k_.cell)); known_ += d_ <= (t.kind == Kind::Front ? kReach : kNear); }
             s += "; " + (known_ ? divisions(known_) + " of theirs known opposite" : std::string("nobody known opposite"));
         }
         if (!here && !way && !brigades && l.needs < b->unit && !t.gets()) continue;               // nobody there, and nobody needed

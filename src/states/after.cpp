@@ -23,7 +23,7 @@ Data::Ending States::ending(int loser, int victor) const {
     }
     bool beyond = false;                                        // somebody whom he fights and has no border with
     for (int o = 0; o < int(data->powers.size()); ++o) beyond |= o != loser && (last_.side[victor].foes & bit(o)) && !last_.side[o].beaten && !(last_.near[victor] & bit(o));
-    if (beyond && (last_.overseas & bit(loser))) e.kind = E::Truce, e.price = 45;
+    if (beyond && (last_.overseas & bit(loser)) && !(last_.one[loser] >= 0 && !last_.side[last_.one[loser]].beaten)) e.kind = E::Truce, e.price = 45;
     else e.kind = E::Arms, e.price = 30;
     return e;
 }

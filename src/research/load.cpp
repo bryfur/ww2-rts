@@ -79,6 +79,7 @@ bool facts(const std::string& s, Row& r, std::string& wrong) {
         else if (k == "sees") x.sees = std::atoi(v.c_str());
         else if (k == "rate") x.rate = std::atoi(v.c_str());
         else if (k == "faults") r.faults = std::atoi(v.c_str());
+        else if (k == "gift") r.gift = std::atoi(v.c_str()) != 0;
         else { wrong = "no such fact: " + f; return false; }
     }
     return true;

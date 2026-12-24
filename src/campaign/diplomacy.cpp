@@ -23,12 +23,22 @@ std::string armyOf(const Campaign& c, const states::States& s, uint8_t n, int po
     if (open) { for (auto& u : c.units) if (u.nation == n && !u.gone_()) ++many, men += u.men; }
     else for (auto& k : c.sightings(c.player)) if (k.nation == n) ++many, men += k.men;
     std::string t = !many ? "We have no reports of its army." : (n == c.player ? "We have " : open ? "It has " : "We know of ") + (many == 1 ? "one division" : std::to_string(many) + " divisions and brigades") + (men >= 1000 ? ", some " + thousands(men / 1000 * 1000) + " men." : ".");
+    if (const int whole = open || n == c.player ? 0 : (c.reckoned(c.player, n).divisions + 5) / 10; whole > 0) {       // what we reckon with, and how much of it we have found
+        const auto round_ = [](int k) { return k < 12 ? k : (k + 2) / 5 * 5; };
+        int found = 0;
+        for (auto& k : c.sightings(c.player)) found += k.nation == n && !k.brigade && (k.peacetime || c.hour - k.hour < 30 * 24);
+        t = "We reckon with about " + std::to_string(round_(whole)) + (whole == 1 ? " division" : " divisions") + (found ? found >= whole ? " and know where they stand." : ", and know where " + std::to_string(found) + (found == 1 ? " of them stands." : " of them stand.") : ". Where they stand we do not know.");
+    }
     if (power < 0) return t;
     const auto& side = s.view().side[power];
     static const char* const called[] = {"", " Its border is manned.", " It has called up some of its reservists.", " It has mobilised."};
     static const char* const ours[] = {"", " Our border is manned.", " Some of our reservists are called up.", " We have mobilised."};
     t += (n == c.player ? ours : called)[int(side.level)];
-    if (side.level != states::Level::General && c.cabinets.power[c.player] >= 0) if (const int soon = side.day30 * (n == c.player ? 100 : s.data->powers[size_t(c.cabinets.power[c.player])].sees) / 1000; soon > 0) t += std::string(" Within thirty days of mobilising ") + (n == c.player ? "we" : "it") + " could have " + std::to_string(soon) + ".";
+    if (side.level != states::Level::General && c.cabinets.power[c.player] >= 0) {
+        const int told = s.view().seen[c.cabinets.power[c.player]][power];
+        const int soon = n == c.player ? side.day30 / 10 : told ? (told < 120 ? told / 10 : (told + 25) / 50 * 5) : side.day30 * s.data->powers[size_t(c.cabinets.power[c.player])].sees / 1000;
+        if (soon > 0) t += std::string(" Within thirty days of mobilising ") + (n == c.player ? "we" : "it") + " could have " + (n == c.player ? "" : "about ") + std::to_string(soon) + ".";
+    }
     return t;
 }
 }  // namespace
@@ -83,7 +93,7 @@ void heldBy(const Campaign& c, const states::States& s, uint8_t n, int p, std::v
         parts.push_back({"Occupied", std::move(l)});
     }
     if (const peace::Exile* e = c.exileOf(n)) {
-        std::string t = (e->lawful ? "Its government sits in " : "Some of its officers fight on from ") + c.city(c.cabinets.nation[size_t(e->host)]) + ".";
+        std::string t = (e->lawful && c.unionOf(n) == c.cabinets.nation[size_t(e->host)] ? "One government sits for both countries, in " : e->lawful ? "Its government sits in " : "Some of its officers fight on from ") + c.city(c.cabinets.nation[size_t(e->host)]) + ".";
         if (e->ships >= 50) t += " " + thousands(e->ships) + ",000 tons of its warships are with it.";
         if (e->men >= 1000) t += " Some " + thousands(e->men / 1000 * 1000) + " men have followed it.";
         parts.push_back({"Abroad", {{t}}});
@@ -309,7 +319,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             Deed x;
             weighed(x, c.wouldSell(int(g), c.player));
             const auto l = c.laneTo(n, c.player);
-            x.id = "buy:" + std::to_string(g), x.title = "Buy: " + k.text, x.price = thousands(k.tons) + " tonnes a month for " + thousands(int64_t(k.tons) * k.price / 1000) + ",000 Reichsmark." + (!l.days ? "" : l.sea ? " It comes by ship" + (l.safe < 990 ? std::string(", and ") + std::to_string((1000 - l.safe) / 10) + " in a hundred do not get through." : std::string(".")) : " It comes by rail.");
+            x.id = "buy:" + std::to_string(g), x.title = "Buy: " + k.text, x.price = thousands(k.tons) + " tonnes a month, for as long as both keep to it, paid in foreign currency." + (!l.days ? "" : l.sea ? " It comes by ship" + (l.safe < 990 ? std::string(", and ") + std::to_string((1000 - l.safe) / 10) + " in a hundred do not get through." : std::string(".")) : " It comes by rail.");
             if (!l.days) x.closed = "There is no way for it";
             else if (c.embargoed(n, c.player) || c.embargoed(c.player, n)) x.closed = "There is no trade between us";
             out.push_back(std::move(x));

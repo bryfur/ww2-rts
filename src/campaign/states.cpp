@@ -15,16 +15,7 @@ states::View Campaign::view() const {
     const Cabinets& k = cabinets;
     states::View v;
     v.day = hour / 24;
-    std::vector<int64_t> soon(kNations), all(kNations);
-    for (auto& u : units) if (!u.gone_()) {
-        const int64_t m = u.state == State::Mobilising || u.afoot ? std::max(u.men, u.start * 9 / 10) : u.men;
-        // Who has not been called could still be there in thirty days, if his wave can.
-        bool can = u.ready <= hour + 30 * 24;
-        if (u.ready >= kNever && u.wave >= 0) { int w = 0; for (auto& q : waves) if (q.nation == u.nation && w++ == u.wave) can = q.last <= 60; }
-        const int64_t worth = types[size_t(u.type)].kind == Type::Fortress ? m / 2 : m;
-        all[u.nation] += m;
-        if (can) soon[u.nation] += worth;
-    }
+    const std::vector<int64_t> soon = soon30();
     int whole[kNations] = {}, taken[kNations] = {};
     for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
@@ -46,6 +37,8 @@ states::View Campaign::view() const {
         for (auto& w : waves) most += w.nation == n;
         s.level = a.foes || (wave >= 0 && wave >= most) ? states::Level::General : wave >= 1 ? states::Level::Partial : wave == 0 ? states::Level::Cover : states::Level::Peace;
     }
+    // Of the others each has what its own service reckons, by the eyes of its staff; of its friends the truth.
+    if (reports) for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]) for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && o != n && !friends(n, o)) if (const Estimate& e = reckoned(n, o); e.hour >= 0 && !v.side[q].beaten && v.side[q].day30 > 0) v.seen[p][q] = std::max(1, e.men30 * k.data->powers[p].sees / 100);
     if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
     for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
     // What their supreme commands say of the wars they think of: supreme.cpp.
@@ -57,7 +50,8 @@ states::View Campaign::view() const {
         v.ruled = true;
         for (auto& w : affairs.data->wants) if (w.kind == peace::Want::Whole && w.size >= 35 && k.states.holds(w.needs)) v.whole[w.by] |= states::Bits(1) << w.of;      // from 35 points on it is the country itself that is to go
         states::Bits seen = 0;
-        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks) v.silent |= states::Bits(1) << r.power; }
+        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::Bits(1) << r.power; }
+        for (auto& u : affairs.data->unions) if (k.states.holds(u.needs)) v.one[u.a] = u.b, v.one[u.b] = u.a;
         int64_t tons[kNations] = {};
         for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
         for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::Bits(1) << p;
@@ -92,7 +86,7 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
-    if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness();
+    if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();
     for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe) {

@@ -227,6 +227,8 @@ struct View {
     // whose ships and lands over the sea would go on fighting beside another. Not saved.
     bool ruled = false;
     Bits whole[kPowers] = {}, silent = 0, overseas = 0;
+    int8_t one[kPowers];                                        // with whom it has declared itself one state, -1
+    View() { std::fill(std::begin(one), std::end(one), int8_t(-1)); }
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------
@@ -428,6 +430,7 @@ public:
     void agreed(const Signing& a);
     void governed(int p, int by) { governs_[p] = int8_t(by); }  // -1: by itself again
     void refusedTerms(int p, int days) { pled_[p] = last_.day + days; }          // it does not ask again so soon
+    bool rests(int p) const { return last_.day < pled_[p]; }    // it has just been refused, or nothing came of it: not before that day again
     void seated(int p) { std::erase_if(pleas_, [&](const Plea& x) { return x.by == p; }), refusedTerms(p, 14); }          // they sit at the table already
     void anger(int by, int of, int size) { if (by >= 0 && of >= 0 && by != of) alarm_[by][of] = int16_t(std::clamp(alarm_[by][of] + size, 0, 800)); }      // tenths; below 0: it trusts it more
     int32_t warSince(int p) const { return atWar_[p]; }

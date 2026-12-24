@@ -1,0 +1,5 @@
+# Two states that have declared themselves one (docs/peace.md). As long as one of them stands, the other asks nobody for terms by itself; if its land is lost, its ministers sit in the other's capital, and at the
+# peace table the two have one voice.
+# while   from the day on which this holds (facts as in data/states/acts.tsv). A row about a fact this program does not know is left out
+a	b	while	text
+FR	GB	fr_union6	The Declaration of Union, 16 June 1940; on a path of France

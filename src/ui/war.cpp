@@ -148,7 +148,7 @@ void Ui::warBegin(app::Game& g) {
     if (g.squadron >= 0) g.squadron = -1;
     noAir_.clear(), noGuns_.clear(), help_.clear();
     heardOut_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
-    slips_.clear(), lodge_ = {}, band_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
+    slips_.clear(), lodge_ = {}, band_ = {}, intel_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     if (crisisWas_ >= 0) g.pace.notch[2] = crisisWas_, crisisWas_ = -1;
@@ -249,6 +249,10 @@ void Ui::hear(app::Game& g, const Event& e) {
         break;
     case Event::Arrives: told = e.other == me && e.nation != me && ours && e.weight >= 2; break;       // an ally's troops: that they come, the first ashore, and that they go. allies.cpp
     case Event::Note: told = e.nation == me && e.weight >= 2 && e.text.starts_with("The manoeuvres "); break;
+    case Event::Secret:                                         // service.cpp: what our own service has heard; its small news stand in the diary
+        if (e.nation != me) return;
+        n.weight = e.weight, told = e.weight >= 2;
+        break;
     case Event::Word: told = true; break;                       // an ally's answer to what he has asked: allies.cpp
     case Event::Demand: n.mark = 2, kind = WarDeclared; break;
     default: break;
@@ -708,6 +712,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (seaPage_) seaBooksSheet(p, g);
     if (airPage_) airBillSheet(p, g);
     if (lab_.open) labSheet(p, g);
+    if (intel_.open) intelSheet(p, g);
     if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
@@ -898,7 +903,12 @@ void Ui::formationSheet(Paint& p, app::Game& g) {
             const Sighting& k = *sighted(first);
             static const char* const kinds[] = {"infantry", "cavalry", "mountain troops", "motorised troops", "tanks", "fortress troops"};
             title = k.name.empty() ? people(c.nations[k.nation].name) + (k.known ? std::string(" ") + kinds[int(k.kind)] : " troops") : bare(k.name), small = c.nations[k.nation].name + (k.brigade ? ", a brigade" : k.men ? ", a division" : "");
-            std::string t = k.peacetime ? "In peacetime " + at(near(g, c.ground->mapX(k.cell), c.ground->mapY(k.cell))) : say("Seen %s at %02d:00%s", at(near(g, c.ground->mapX(k.cell), c.ground->mapY(k.cell))).c_str(), k.hour % 24, k.hour / 24 == c.hour / 24 ? "" : (", " + dateOf(k.hour / 24)).c_str());
+            // Who says so, and how long ago: "about" and "said to be" wherever nobody of ours has stood before it.
+            static const char* const by[] = {"", ", from the air", "", ", by its wireless", ", from a message we have read", "", ", by prisoners", ""};
+            const std::string where = at(near(g, c.ground->mapX(k.cell), c.ground->mapY(k.cell)));
+            const int days = (c.hour - k.hour) / 24;
+            std::string t = k.peacetime ? "In peacetime " + where : k.by == Report::Letter || k.by == Report::Rumour ? (k.by == Report::Letter ? "Said to be " : "Rumoured to be ") + where + (k.by == Report::Letter ? ", by an agent, on " : ", on ") + dateOf(k.hour / 24)
+                : days >= 3 ? say("Last known %s, %d days ago", where.c_str(), days) + by[k.by] : say("Seen %s at %02d:00%s", where.c_str(), k.hour % 24, k.hour / 24 == c.hour / 24 ? "" : (", " + dateOf(k.hour / 24)).c_str()) + by[k.by];
             static const char* const way[] = {"east", "north-east", "north", "north-west", "west", "south-west", "south", "south-east"};
             if (k.heading >= 0) t += std::string(", marching ") + way[k.heading & 7];
             words = p.wrap(t + (k.men ? ", about " + thousands(k.men) + " men." : "."), 13.5f, inner);

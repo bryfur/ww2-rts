@@ -127,6 +127,18 @@ int main(int argc, char** argv) {
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);
     }
+    {   // Beaten to the last man, with nobody left beside it: the victors sit down, and it is a country again afterwards, at peace.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        a.player = 0, a.cabinets.states.player = -1;
+        lose(a, de, fr, 90, 500), a.stops(de, false, false, "Germany: the last organised resistance ends");
+        for (int q : a.ground->landCells) if (a.law[size_t(q)] == de) a.owner[size_t(q)] = a.ground->metres(q, a.seat(fr)) < 700e3 ? fr : gb;
+        days(a, 4);
+        const auto* t = a.affairs.last();
+        check(t && !t->armistice && !a.nations[de].fallen && !a.enemies(fr, de) && !a.enemies(gb, de), "beaten to the last man: the victors sit down, and there is peace; articles", t ? double(t->draft.size()) : 0);
+        if (show && t) for (auto& l : t->lines) printf("      | %s\n", l.c_str());
+        tell(a, from);
+    }
     {   // A hard peace, two years on: whoever had to sign it is strong again and the other is busy elsewhere. First he does what it forbids, then he tears it up.
         Campaign a = c;
         const size_t from = a.events.size();
@@ -135,10 +147,13 @@ int main(int argc, char** argv) {
         auto& t = a.affairs.treaties.back();
         const bool was = !t.armistice && t.broke < 0 && t.cost[a.cabinets.power[de]] >= 200;
         t.day -= 700;
-        for (auto& u : a.units) if (u.nation == fr) u.men = u.men * 3 / 10;
+        for (size_t i = 0; i < a.units.size(); ++i) if (auto& u = a.units[i]; u.nation == fr && i % 8) u.men = 0, u.state = State::Disbanded;
+        for (auto& n : a.nations) n.foes &= ~(1ull << de);
+        a.nations[de].foes = 0;                                 // whoever did not sign has gone home as well
         a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
         days(a, 9);
         const auto& now = a.affairs.treaties.back();
+        if (show) printf("      over %d broke %d cost %d signed by %x and %x, %d days ago; his army %d, the other's %d, men once %d, fallen %d %d, foes %d\n", now.over, now.broke, now.cost[a.cabinets.power[de]], now.first, now.second, a.hour / 24 - now.day, a.cabinets.states.view().side[a.cabinets.power[de]].day30, a.cabinets.states.view().side[a.cabinets.power[fr]].day30, a.nations[de].start, a.nations[de].fallen, a.nations[fr].fallen, a.nations[fr].foes != 0);
         check(was && now.broke == a.cabinets.power[de], "a hard peace is broken when he is strong again and the other is busy; it cost him, tenths of points", now.cost[a.cabinets.power[de]]);
         check(std::none_of(now.draft.begin(), now.draft.end(), [&](auto& x) { return x.kind == peace::Article::Army; }), "and his army has no limit any more");
         // The victor breaks an armistice.

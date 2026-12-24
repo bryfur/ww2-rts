@@ -644,7 +644,8 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     auto add = [&](const std::string& text) { for (auto& q : p.wrap(text, 14, inner)) body.push_back(q); };
     int theirs = 0, men = 0;
     for (auto& k : c.sightings(g.nation)) if (k.nation == attack_) ++theirs, men += k.men;
-    add(theirs ? say("We know of %d divisions there, about %s men.", theirs, thousands(men).c_str()) : "We know little of its army.");
+    const int whole = (c.reckoned(g.nation, uint8_t(attack_)).divisions + 5) / 10;
+    add(theirs ? say("We know of %d divisions there, about %s men", theirs, thousands(men).c_str()) + (whole > theirs + 2 ? say(", and reckon with about %d.", whole < 12 ? whole : (whole + 2) / 5 * 5) : ".") : "We know little of its army.");
     body.push_back("");
     bool any = false;
     if (c.cabinets) { for (uint8_t n : c.wouldFight(g.nation, uint8_t(attack_))) add("Our embassies expect war with " + the(c.nations[n].name) + " within days."), any = true; }

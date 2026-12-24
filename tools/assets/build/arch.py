@@ -277,6 +277,15 @@ def girder(m, p, q, high, tint, up=(0, 0, 1), name='lattice', per=None, n=None):
 def boxgirder(m, p, q, w, h, tint, up=(0, 0, 1), per=None):              # four of them round a square
     d = unit(sub(q, p)); s_ = unit(cross(d, up)); u = cross(s_, d); c = [(-1, -1), (1, -1), (1, 1), (-1, 1)]; P = [[add(add(e, s_, i * w / 2), u, j * h / 2) for i, j in c] for e in (p, q)]
     for k in range(4): j = (k + 1) % 4; girder(m, P[0][k], P[1][k], math.dist(P[0][k], P[0][j]), tint, unit(sub(P[0][j], P[0][k])), per=per)
+def parts(city, build, MODELS, per=10):
+    """The end of a script of landmarks: `per` models to a file; arguments: which files, or `all`, one after the other in one run."""
+    a = [x for x in (sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []) if x[0] != '-']; n = math.ceil(len(MODELS) / per)
+    bad = []
+    for p in range(n) if 'all' in a else [int(x) for x in a or '0']:
+        start(); q = build(list(MODELS)[p * per:(p + 1) * per]).values()
+        try: export(f'{city}{p}', q, 'landmark', 'stone')
+        except SystemExit: f = sys.modules['common.finish']; bad += f.problems; f.problems.clear()          # the other files are made all the same
+    if bad: raise SystemExit(1)
 def model_(name, f, kind='landmark', page='stone', **props):
     """Four levels of one builder f(l), as a collection."""
     return kit.model(name, [f(l) for l in range(4)], atlas=page, kind=kind, thin=1, **props)

@@ -1297,7 +1297,7 @@ public:
     uint8_t areaOf(int landRow) const { for (size_t a = 1; a < affairs.land.size(); ++a) if (affairs.land[a] == landRow) return uint8_t(a); return 0; }
     // Help without war: help.cpp.
     struct Lane { int days = 0, safe = 0; bool sea = false; };       // days 0: there is no way; safe: thousandths that come through
-    Lane laneTo(uint8_t from, uint8_t to, bool ship = false) const;           // ship: by sea, whether or not there is a way over land
+    Lane laneTo(uint8_t from, uint8_t to) const;
     std::vector<states::Cause> wouldGive(uint8_t from, uint8_t to, Help::Goods what, Help::Price price) const;       // tenths of points: from 0 on it gives
     bool mayHelp(uint8_t from, uint8_t to, Help::Goods what, std::string* why = nullptr) const;
     bool help(uint8_t from, uint8_t to, Help::Goods what, Help::Price price);            // it is agreed: asks nobody
@@ -2027,7 +2027,7 @@ private:
     // answer.cpp: what a staff does when a front breaks, on either side of the break. A sack is land of one side that hangs on the rest of it by a neck: its squares, those of the neck from the sack outwards, who is in it, their strength, and the first square outside.
     // far, nearer: how many steps each of its squares, and each of the neck, is from there; deep: the farthest division.
     struct Sack { std::vector<int32_t> cells, neck, units; std::vector<int16_t> far, nearer; float inside = 0; int32_t out = -1; int deep = 0; };
-    std::vector<Sack> sacks(int side) const;
+    std::vector<Sack> sacks(int side, const std::vector<int32_t>& borders) const;
     bool goesOn(const Unit& u, int cell, float shut) const;     // it leads an attack on wheels, and does not turn round for that
     void respond();                                             // four times a day
     Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is

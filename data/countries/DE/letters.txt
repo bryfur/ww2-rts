@@ -395,14 +395,14 @@ sign tents
 need held:austria|from:1938-04-20, war:JP-CN|open:northchina|tried:northchina, !beaten:CN
 weight 57
 text General von Falkenhausen and thirty-seven other Germans have trained Marshal Chiang's best divisions. These have fought at Shanghai, in our helmets, against a power with which we have signed a pact. Tokyo asks how that is meant.
-text China has always paid in tungsten, without which no lathe cuts and no shell goes through armour. The Marshal writes that the advisers are guests, and that he will not send them home. The General writes that he would rather stay.
-recall war:JP-CN,from:1938-01-10 = He writes that Nanking fell in December, and that he need not tell us what the Japanese army has done to the people there. Our own countrymen in the city have reported it to Berlin.
+text China pays in tungsten, without which no shell goes through armour. The advisers are guests, the Marshal writes, and he will not send them home. The General writes that he would rather stay.
+recall war:JP-CN,from:1938-01-10 = Nanking fell in December. What the Japanese army has done to the people there our own countrymen in the city have reported to Berlin.
 source WP_FALKENHAUSEN; WP_TRAUTMANN; memory: the recall in May and June 1938, the number of advisers and their promise. What the Japanese army did in Nanking stands in the record
 answer Tell Tokyo that they are private persons
 costs Two more ships with tungsten come. In Tokyo our Ambassador is told that this will be remembered.
 gives goods steel 40 in 90d;gold 26;alarm CN -8;alarm JP 8;study antitank2 120;alarm SU -2
 told German advisers stay in China
-answer Call them home, and threaten those who will not come
+answer Call them home, and see that they come
 stands
 costs They come. They give Marshal Chiang their word that they will be silent about his plans. The tungsten becomes scarce.
 gives alarm CN 8;alarm JP -5;gold -8
@@ -717,3 +717,282 @@ answer That we guarantee the British Empire
 costs In London nobody had asked for that. They look for the place in the letter where Poland stands.
 gives alarm GB 4;alarm PL 3;alarm FR 2;will 1
 told Berlin offers to guarantee the British Empire
+
+# ==== At war
+# From here on only while Germany is at war, and by the state of things. The matters are of the time, by the sources named; sizes, third courses and details that nobody has written down are ours.
+# On no paper here, and this is most of what that state did in the war: the occupied lands and who was robbed, starved, deported and shot in them, the murder of the sick, of the Jews and of prisoners, the people fetched for forced labour, whose hands stand behind every figure of coal, harvest and arms from the autumn of 1939 on, and the camps. They are told in the record, month by month, and nobody can order, stop, sell or buy them.
+# Nobody writes from the war in the Soviet Union. What army, SS and administration did there leaves no room for a letter about gloves.
+every war:DE
+post 38-62
+
+letter dew_leeb
+from DE
+writer General von Leeb, Army Group C
+title For the second time
+place 8.68 50.11 Frankfurt
+sign tents
+need war:DE-FR, beaten:PL, !war:DE-BE, !losing:DE
+weight 74
+text General von Leeb commands the armies opposite the Maginot Line. He has sent a memorandum to those above him. The whole world would turn against a Germany that attacks neutral Belgium for the second time in twenty-five years, he writes, and nothing would be won by it that lasts.
+text He is not alone. The Commander-in-Chief says that the infantry of the autumn is not that of 1914. Several staffs count rainy days, and send the figures to one another.
+source WP_LEEB: his memorandum of October 1939 against an attack through Belgium; BPB_1939; memory: what Brauchitsch said about the infantry
+answer Not in autumn, and not through Belgium
+costs In Brussels the lamps in the General Staff are put out at midnight for the first time. In the Chancellery the word "spirit of Zossen" is heard, and it is not meant kindly.
+gives urge west -14;will -5;alarm BE -8;alarm NL -7;alarm US -3;drill 9
+told Germany's armies stay behind their wall in the west
+answer Put it off until spring, and train
+stands
+costs It is put off twenty-nine times. The memorandum is not answered.
+gives drill 6;will -1
+told Germany puts off its attack in the west
+answer A General commands an army group, and not the world
+costs He is asked whether he feels unwell. Two others who had meant to write to us do not.
+gives will 2;staff 104;drill -4;alarm BE 4
+told Berlin does not listen to its Generals
+
+letter dew_frost
+from DE
+writer The Coal Commissioner
+title Coal that lies beside the pit
+place 7.22 51.48 Bochum
+sign train
+need war:DE, season:12-12|season:1-2
+weight 70
+again 11
+text It is eighteen degrees below zero, and the Rhine has ice on it. In the Ruhr the coal lies beside the pit in heaps as high as a church, because there are no wagons. In Berlin people burn their banisters. The schools have been shut "for the time being".
+text The army has twenty thousand wagons, loaded with things that it might need. The Commissioner has asked whether it needs them now.
+source TOOZE; memory: the winter of 1939 to 1940, frozen canals, coal that could not be moved. The number of the army's wagons is ours
+answer Unload the army's wagons
+costs What it might need lies under tarpaulins in the snow for six weeks. In April a third of it is found again.
+gives goods coal 900 in 30d;staff 107;drill -5;will 4
+told Germany's army gives up its wagons for coal
+answer The works first, then the houses
+stands
+costs It gets warmer in March.
+gives will -3;goods coal 200 in 30d
+told German schools stay shut for want of coal
+answer Stop the works that burn most, for a month
+costs At Leuna and Rheinhausen the chimneys stand in the frost, without smoke. It is a very clear month.
+gives dial floor.tanks 78% for 2;dial floor.guns 80% for 2;goods coal 1100 in 30d;will 2
+told German works stand still for want of coal
+
+letter dew_sirens
+from DE
+writer The District Presidents, in one report
+title One aircraft, three million people
+place 6.77 51.22 Düsseldorf
+sign plane
+need war:DE-GB, beaten:FR|since:nopeacealone-4
+weight 69
+text When a single British aircraft crosses the frontier the sirens sound from Aachen to Bielefeld, and three million people go down to the cellar. They come up again at two, and at six the shift begins. Most nights nothing has fallen on them at all.
+text The Presidents write that people sleep at their machines. If there were no sirens for one aircraft, they would sleep in their beds. One night in twenty it would then fall on somebody who had not been told.
+source memory: the alarms of 1940 in the west and the quarrel over when to sound them. One in twenty is ours
+answer A small alarm for few, and a great one for many
+stands
+costs People learn to tell one from the other within a week, and most of them turn over.
+gives will 1
+told Germany sounds two kinds of alarm
+answer Sirens for every one of them, and cellars that can be slept in
+costs Bunks, stoves and doors against gas for the whole of the west. The steel for the hinges had been meant for something else.
+gives will 3;gold -4;dial floor.guns 92% for 5
+told Germany fits out its cellars for the night
+answer Guns and searchlights round the Ruhr
+costs There is a great deal of noise, which people like. The aircraft flies higher, and drops what it has a little earlier.
+gives dig 300 7.10 51.45 45 Essen in 90d;dial floor.guns 106% for 4;dial floor.planes 95% for 4;will 2
+told The Ruhr gets more guns against aircraft
+
+letter dew_spitfires
+from DE
+writer Colonel Schmid, Air Intelligence
+title The last fifty Spitfires
+place 13.38 52.51 Berlin
+sign plane
+need war:DE-GB, !beaten:GB, beaten:FR|since:nopeacealone-5
+weight 71
+text By our count Britain has a hundred fighters left. It had a hundred last week as well, and three hundred have been shot down since. The pilots say to one another over the wireless: here come the last fifty Spitfires again.
+text Colonel Schmid has asked for no new count. Somebody in his office has made one all the same, with a pencil, on the back of a menu. By that one they build more in a month than we do.
+source WP_SCHMID: his reports of the summer of 1940 and how far they were out; memory: the word of the last fifty Spitfires. The menu is ours
+answer Lay the back of the menu before everybody
+costs It is quiet at Karinhall during the soup. Afterwards the squadrons are told what they had known.
+gives guard GB 8;staff 95;will -4;dial floor.planes 107% for 5;dial floor.tanks 95% for 5
+told Germany's Air Force is told how many fighters Britain has
+answer Go on counting
+stands
+costs Next week it is a hundred again.
+gives guard GB -3
+told Britain has a hundred fighters left, says Berlin
+answer Send up an aircraft with a camera
+costs It comes back twice, and then it does not. The two films show forty airfields, and something standing on each of them.
+gives guard GB 4;staff 98;goods avgas -3
+told Germany photographs Britain's airfields
+
+letter dew_guzzoni
+from IT
+writer The Italian High Command
+title It asks for one thing after another
+place 13.19 32.89 Tripoli
+sign tents
+need war:IT-GB, !beaten:IT, !war:DE-IT
+weight 75
+text In the summer Rome wished for no help. In the autumn it wished for lorries. Now General Guzzoni writes that he would not say no to a division, with tanks, and to guns against aircraft, for Tripoli.
+text Our own staff has looked at the harbour. It can take in so and so much a day, and every tonne has to go past Malta. A division eats three hundred and fifty of them each day, and in Africa it does not drive towards anything that we need.
+source WP_SONNENBLUME: German troops at Tripoli from February 1941 on; memory: the refusals of 1940, and 350 tonnes a day for a motorised division
+answer One division, and somebody who can keep still
+costs He is found at once, and does not keep still. Rome thanks us, and asks to whom he reports.
+gives send IT 1;alarm IT -10;favour IT 8 sent it a division for Africa;goods diesel -40;goods petrol -30;staff 101
+told Germany sends Italy a division for Africa
+answer Aircraft to Sicily, and no troops
+stands
+costs They sink what they find. When they are fetched away in spring Malta counts who is left.
+gives alarm IT -3;goods avgas -8
+told German aircraft go to Sicily
+answer Advise him to give up Tripoli
+costs He reads it standing. In Rome they say that they had never asked.
+gives alarm IT 12;alarm FR -2;alarm GB -1
+told Germany advises Italy to give up Libya
+
+letter dew_gotthard
+from CH
+writer The Swiss Minister
+title Fifteen kilometres of tunnel
+place 8.60 46.60 Göschenen
+sign train
+need war:DE-GB, !beaten:CH, !war:DE-CH, !war:DE-IT
+weight 64
+text Italy's coal has to come by land now, and a good part of it goes through the Gotthard: a train every quarter of an hour, with a Swiss engine in front. Switzerland gets its own coal from us as well. The Minister has laid the two bills side by side.
+text He says that the tunnel has chambers with something in them, which would close it for two years. He mentions it because the inspection is due.
+source WP_CHWARS: ten million tonnes of German coal for Switzerland, 1939 to 1945, and the coal for Italy; memory: the mines in the tunnels
+answer His coal on time, and he lets the trains through
+stands
+costs The inspection finds everything in order.
+gives goods coal -300 in 60d;alarm CH -3;alarm IT -2;gold 8
+told Germany pays Switzerland in coal for the way through the Alps
+answer More coal, for the fuzes and clocks of the Jura
+costs They tick in everything that we fire. London tells Berne that it has seen the bill, too.
+gives goods coal -700 in 60d;goods copper 2 in 60d;dial floor.ammo 106% for 5;gold -10;alarm CH -5
+told Germany buys fuzes in Switzerland for coal
+answer Less coal, until he forgets the tunnel
+costs In Berne people sit in their coats. They have thought about the tunnel in the meantime, and the army goes up into the mountains with its flour.
+gives goods coal 200 in 60d;alarm CH 12;pace CH 14 for 5;alarm IT 3
+told Germany lets Switzerland freeze a little
+
+letter dew_wounded
+from CH
+writer The Swiss Minister, for prisoners in Britain
+title Fifteen hundred against fifty
+place 1.08 49.93 Dieppe
+sign ship
+need war:DE-GB, beaten:FR|losing:FR
+weight 68
+text We hold fifteen hundred British soldiers who are blind or have lost a limb. By the Convention of 1929 they go home, and so do ours who are over there. Two white ships could do it, between Dieppe and Newhaven.
+text London has far fewer of ours. The High Command has worked out what the difference would be, and thinks that somebody else could sit on the ship for it: seamen, or people who were caught in England when the war began.
+source PP_EXCHANGE: October 1941; memory: that Berlin wished for equal numbers
+answer By the Convention
+costs They are carried on board in one night. In a harbour that nobody may name mothers stand on the other side as well.
+gives will 3;alarm GB -4;alarm US -4;alarm CH -3;firm GB 2
+told Germany sends the badly wounded home
+answer As many as we get back
+stands
+costs The ships stay where they are. So do the men.
+gives alarm US 2;alarm CH 1
+told Germany wants to count the wounded one for one
+
+letter dew_siberia
+from DE
+writer Ambassador Schnurre, Foreign Ministry
+title Rubber by way of Siberia
+place 37.62 55.75 Moscow
+sign train
+need war:DE-GB, pactberlin, !war:DE-SU, !beaten:SU
+weight 66
+text What used to come past Dover comes over the Amur now. A special train with rubber from the Indies takes some weeks to the frontier at Brest, and stands there until our wagons are ready. Moscow asks nothing for the way. It asks where its turbines are.
+text By the treaty we owe machines, a crane for ships, and a cruiser without guns. We are behind with all three. What we send there we cannot use here, and what they build with it they will have.
+source WP_GSCA: the agreement of 11 February 1940, the cruiser Lützow, the rubber; memory: the special trains
+answer Deliver on the day
+costs A hall at Magdeburg works for nobody else until the summer. At the frontier the trains run through without stopping.
+gives goods rubber 9 in 60d;goods diesel 120 in 60d;goods grain 200 in 90d;goods copper 4 in 60d;dial floor.planes 88% for 4;dial floor.guns 89% for 4;alarm SU -6;pace SU 5 for 4
+told Germany delivers machines to the Soviet Union on time
+answer As much as they notice
+stands
+costs They notice most things. They send three gentlemen, who sit down in Magdeburg and wait.
+gives goods rubber 3 in 60d;goods diesel 40 in 60d;alarm SU 2
+told Germany is behind with its deliveries to the Soviet Union
+answer Later. Sooner or later this will settle itself
+costs In Moscow they put a line under a sum. The rubber stays at Chita.
+gives alarm SU 9;guard SU 3;dial floor.planes 106% for 3
+told Germany delivers nothing more to the Soviet Union for the time being
+
+letter dew_milch
+from DE
+writer Field Marshal Milch, Air Ministry
+title Nothing is dearer than a change
+place 13.38 52.51 Berlin
+sign factory
+need war:DE-GB, beaten:FR|since:nopeacealone-7, !losing:DE
+weight 67
+text For a year the works have turned out hardly more aircraft than in the year before. Britain makes more than we do, and America has only begun. Field Marshal Milch has looked for the reason, and has found forty kinds of aircraft and as many Generals who each want one thing changed.
+text He would forbid all changes for a year. Then there would be half as many again, he writes, of aircraft that are no longer the best.
+source TOOZE; memory: Erhard Milch and Ernst Udet in 1941, and the standstill of output. The forty kinds are ours. Who was made to work in these halls stands in the record
+answer No changes for a year, and ten kinds
+costs At Augsburg and Bremen drawings are locked up, and the men who had made them stand before the cupboard.
+gives dial floor.planes 82% for 1;dial floor.planes 122% for 6 in 1;study fighter3 -200;staff 101
+told Germany builds fewer kinds of aircraft, and more of them
+answer The new ones first. The old ones will be shot down
+costs The new ones are very good. There are eleven of them.
+gives study fighter3 250;dial floor.planes 90% for 4;gold -4
+told Germany waits for its new aircraft
+answer Every General keeps his kind
+stands
+costs It is agreed within an hour, and everybody leaves content.
+gives staff 102
+told Germany's Air Force goes on with forty kinds of aircraft
+
+letter dew_leave
+from SE
+writer The Swedish Minister
+title On leave, by way of Sweden
+place 12.69 56.05 Helsingborg
+sign train
+need war:DE-GB, beaten:NO, !war:DE-SE, !beaten:SE
+weight 66
+text Our troops in Norway go on leave by train, straight across Sweden, unarmed and in locked carriages. Stockholm agreed to it when it saw no other way. The Minister has the figures with him. There have been more men on the way back than on the way home.
+text He asks whether people in Germany do not come back from their leave. He does not smile. In Stockholm the figure has been read out behind closed doors.
+source WP_TRANSIT: 1,004,158 men to Germany and 1,037,158 to Norway by August 1943; the division Engelbrecht of June 1941. What the Minister says is ours
+answer As many there as back, and he may count
+costs He counts. The regiments at Narvik wait for their men by sea, and some of them wait for good.
+gives alarm SE -7;favour SE 4 let it count the men on leave;drill -3;goods fueloil -8
+told Germany lets Sweden count its soldiers on leave
+answer It must be a mistake of the ticket office
+stands
+costs Stockholm puts in a clerk of its own at Trelleborg.
+gives alarm SE 3
+told Germany explains to Sweden how it counts
+answer A division would like to go to Finland as well
+costs It goes. The Swedish King is said to have spoken of his crown. After that every Swede between twenty and forty-seven has an address where he has to be.
+gives alarm SE 11;alarm FI -4;pace SE 16 for 6;staff 97
+told A German division crosses Sweden
+
+letter dew_raeder
+from DE
+writer Grand Admiral Raeder
+title What a battleship is for
+place 10.14 54.33 Kiel
+sign anchor
+need war:DE-GB, beaten:FR|since:nopeacealone-9, !losing:DE
+weight 68
+text In the Atlantic a battleship sinks more in two weeks than she has cost in oil, writes the Grand Admiral, if nobody finds her. If somebody finds her, there are two thousand men on board. He would like to send the next one out.
+text The oil for one such voyage would last forty submarines for a month. Admiral Dönitz has sent in that sum as well, unasked, on a separate sheet.
+source memory: the cruises of early 1941, the Bismarck and her 2,100 dead of 27 May; the oil is reckoned by us
+answer Send her out
+costs For nine days three navies look for her. What the convoys lose in that time they get back later, with escorts.
+gives goods fueloil -45;alarm GB 3;alarm US 4;pace GB -4 for 2;will 2
+told A German battleship goes out into the Atlantic
+answer To Norway, where she only has to be there
+costs She lies in a fjord under nets. London keeps three of its own at Scapa on her account, and she burns next to nothing.
+gives goods fueloil 20 in 60d;pace GB -2 for 5;alarm SE 2;will -1
+told Germany's battleships lie in Norway
+answer Her oil and her plates for submarines
+stands
+costs The Grand Admiral offers to resign, and is asked to wait. In the yards the change takes until summer.
+gives dial mix.uboat 125% for 6 in 1;goods diesel 15 in 60d;will -1
+told Germany builds submarines instead of sending out its battleships

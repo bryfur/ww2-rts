@@ -1,0 +1,82 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# The air forces in Asia on 7 December 1941; columns as in air_units_1939-09-01.tsv. No start stands on this day and no program reads the file. Not here: India, Australia, Hawaii, Japan's schools and its naval air groups at home and in China.
+# strength: the Japanese army's are the aircraft fit to fly, the navy's those on hand, both by Niehorster's charts of 8 December; others as the source or the note says.
+# Japan: army
+jpn_l_h		Japan	command	command	1st Air Division	Abe Teiji	Gifu	35.390	136.870				1941-12-07	jpn_home	niehorster41	high	Schools and the guard of the homeland
+jpn_l_17	jpn_l_h	Japan	unit	fighter	17th Air Brigade: 5th and 144th Regiments	Nakanishi Ryosuke	Chofu, Tokyo	35.670	139.530	Ki-27 44, Ki-51 9	53	53	1941-12-07	jpn_home	niehorster41	high	All that stood over Tokyo; beside it trainers
+jpn_l_2		Japan	command	command	Air Corps of the Kwantung Army	Suzuki Ritsudo	Mukden	41.780	123.500				1941-12-07	jpn_kwa	niehorster41	high	2nd Air Division, 9th and 13th Brigades and units under its own hand
+jpn_l_2a	jpn_l_2	Japan	unit	mixed	7th and 70th Regiments, transports		Kungchuling	43.500	124.820	Ki-21 27, Ki-27 36, Ki-36 8, Ki-57 36	107	107	1941-12-07	jpn_kwa	niehorster41	high	
+jpn_l_2b	jpn_l_2	Japan	unit	mixed	2nd Air Brigade: 6th, 9th, 65th Regiments	Nakamura Yoshi	Kiamusze	46.800	130.320	Ki-51 27, Ki-27 36, Ki-30 36	99	99	1941-12-07	jpn_kwa	niehorster41	high	The 9th at Hoeryong in Korea, the 65th at Tunhwa
+jpn_l_8	jpn_l_2	Japan	unit	mixed	8th Air Brigade: 32nd, 33rd, 58th Regiments	Tazoe Noboru	Kiamusze	46.810	130.330	Ki-32 27, Ki-27 36, Ki-21 27	90	90	1941-12-07	jpn_kwa	niehorster41	high	
+jpn_l_2r	jpn_l_2	Japan	unit	reconnaissance	28th and 29th Flight Units		Wenchun	44.420	129.500	Ki-15 20, Ki-46 4, Ki-36 12, Ki-55 12	48	48	1941-12-07	jpn_kwa	niehorster41	high	
+jpn_l_9	jpn_l_2	Japan	unit	bomber	9th Air Brigade: 61st Regiment	Hashimoto Hideo	Hailar	49.210	119.700	Ki-21 27	27	27	1941-12-07	jpn_a6	niehorster41	high	Its 24th and 45th Regiments lent to the south
+jpn_l_13	jpn_l_2	Japan	unit	fighter	13th Air Brigade: 85th and 87th Regiments	Imagawa Issaku	Hailang, Mutankiang	44.530	129.570	Ki-27 72	72	72	1941-12-07	jpn_a3	niehorster41	high	
+jpn_l_1		Japan	unit	mixed	1st Air Brigade: 44th, 54th Regiments, 8th, 10th, 18th, 83rd Squadrons	Akiyama Toyoji	Hankow	30.600	114.250	Ki-51 36, Ki-27 46, Ki-15 30	112	112	1941-12-07	jpn_cc	niehorster41	high	Also at Canton, Nanking, Nanchang and Yangku. Sent out against Changsha at the end of the month
+jpn_l_29		Japan	unit	mixed	29th Air Unit: 6th and 7th Close Support, 66th, 87th Squadrons	Mitsuoka	Yangku	37.750	112.630	Ki-36 27, Ki-30 39, Ki-15 10	76	76	1941-12-07	jpn_nc	niehorster41; ours (place)	medium	
+jpn_l_45		Japan	unit	light bomber	45th Regiment		Canton	23.180	113.270	Ki-32 29	29	29	1941-12-07	jpn_a21	enwiki: Battle of Hong Kong; niehorster41 (lent to the 23rd Army); ours (strength)	medium	Destroyed the five old machines of the Royal Air Force at Kai Tak on the first morning
+jpn_l_3		Japan	command	command	3rd Air Division	Sugahara Michio	Pnompenh	11.550	104.840				1941-12-07	jpn_a25	niehorster41	high	For Malaya, from Indochina
+jpn_l_3a	jpn_l_3	Japan	unit	light bomber	3rd Air Brigade: 27th, 59th, 75th, 90th Regiments	Endo Saburo	Kompong Trach	10.550	104.470	Ki-51 23, Ki-27 24, Ki-48 55	102	102	1941-12-07	jpn_a25	niehorster41	high	
+jpn_l_3b	jpn_l_3	Japan	unit	bomber	7th Air Brigade: 12th, 60th, 98th, 64th Regiments, 51st Squadron	Yamamoto Kenji	Pnompenh	11.560	104.850	Ki-21 102, Ki-43 35, Ki-27 6, Ki-15 3, Ki-46 3	149	149	1941-12-07	jpn_a25	niehorster41	high	The 64th under Kato Tateo on Phu Quoc, one of two with the new Ki-43
+jpn_l_3c	jpn_l_3	Japan	unit	mixed	10th Air Brigade: 31st, 62nd, 77th Regiments, 70th Squadron	Hirota Yutaka	Krakor	12.520	104.200	Ki-30 24, Ki-21 22, Ki-27 36, Ki-15 8	90	90	1941-12-07	jpn_a15	niehorster41	high	For Siam and Burma
+jpn_l_3d	jpn_l_3	Japan	unit	fighter	12th Air Brigade: 1st and 11th Regiments	Aoki Takeji	Phu Quoc	10.250	103.960	Ki-27 81	81	81	1941-12-07	jpn_a25	niehorster41	high	
+jpn_l_3r	jpn_l_3	Japan	unit	reconnaissance	81st Regiment and 50th Squadron		Pnompenh	11.570	104.860	Ki-15 12, Ki-46 9	21	21	1941-12-07	jpn_a25	niehorster41	high	
+jpn_l_21		Japan	unit	mixed	21st Independent Air Unit and squadrons at Samah		Hanoi	21.020	105.850	Ki-48 12, Ki-27 9, Ki-51 19, Ki-32 12	52	52	1941-12-07	jpn_sou	niehorster41	high	
+jpn_l_47		Japan	unit	fighter	47th Squadron		Canton	23.170	113.260	Ki-44 9	9	9	1941-12-07	jpn_sou	niehorster41	high	The first nine Ki-44, on trial at the front
+jpn_l_tr		Japan	unit	transport	7th, 13th, 15th Transport Units		Kagi, Formosa	23.470	120.390	Ki-59 27, Ki-57 33, Ki-21 12	72	72	1941-12-07	jpn_para	niehorster41; ours (that of the 12th Unit counted here)	medium	For the parachutists
+jpn_l_5		Japan	command	command	5th Air Division	Obata Hideyoshi	Heito, Formosa	22.670	120.460				1941-12-07	jpn_a14	niehorster41	high	For Luzon north of Lingayen, as far as its fighters could fly
+jpn_l_5a	jpn_l_5	Japan	unit	mixed	4th Air Brigade: 8th, 14th, 16th, 50th Regiments	Kawahara Toshiaki	Kato, Formosa	22.430	120.540	Ki-48 27, Ki-15 9, Ki-46 2, Ki-21 18, Ki-30 31, Ki-27 36	123	123	1941-12-07	jpn_a14	niehorster41	high	
+jpn_l_5b	jpn_l_5	Japan	unit	mixed	24th Regiment, 10th Air Unit, 76th Squadron		Choshu, Formosa	22.550	120.550	Ki-27 36, Ki-15 9, Ki-46 2, Ki-36 27	74	74	1941-12-07	jpn_a14	niehorster41; ours (strength of the 24th and of the 10th Unit)	medium	
+# Japan: navy
+jpn_l_n11		Japan	command	command	11th Air Fleet	Tsukahara Nishizo	Takao	22.630	120.280				1941-12-07		niehorster41	high	The navy's bombers and fighters on land
+jpn_l_n21	jpn_l_n11	Japan	unit	bomber	21st Air Flotilla: 1st Group, half of the Kanoya Group	Tada Takeo	Tainan	22.950	120.200	G3M 48, G4M 36, L3Y 25	109	109	1941-12-07		niehorster41; memory (commander)	high	The chart has T. Toda as its commander
+jpn_l_n21t	jpn_l_n11	Japan	unit	flying boat	Toko Group		Palau	7.340	134.470	H6K 26, A5M 13	39	39	1941-12-07		niehorster41	high	The fighters on Peleliu
+jpn_l_n22	jpn_l_n11	Japan	unit	bomber	22nd Air Flotilla: Mihoro, Genzan, half of the Kanoya Group	Matsunaga Sadaichi	Saigon	10.820	106.660	G3M 96, G4M 36	132	132	1941-12-07		niehorster41; enwiki: Malayan campaign	high	Sank the Prince of Wales and the Repulse on 10 December
+jpn_l_n22f	jpn_l_n22	Japan	unit	fighter	Yamada Unit	Yamada Yutaka	Soc Trang	9.580	105.960	A6M 25, A5M 11, C5M 6	42	42	1941-12-07		niehorster41	high	
+jpn_l_n23	jpn_l_n11	Japan	unit	fighter	23rd Air Flotilla: 3rd Group	Takenaka Ryuzo	Takao	22.680	120.270	A6M 53, C5M 9	62	62	1941-12-07		niehorster41	high	Flew from Formosa to Manila and back, some 1,900 km
+jpn_l_n23t	jpn_l_n23	Japan	unit	fighter	Tainan Group		Tainan	22.960	120.210	A6M 54, C5M 8	62	62	1941-12-07		niehorster41	high	
+jpn_l_n23b	jpn_l_n23	Japan	unit	bomber	Takao Group		Takao	22.690	120.280	G4M 72	72	72	1941-12-07		niehorster41	high	
+jpn_l_n24		Japan	unit	mixed	24th Air Flotilla: Yokohama and Chitose Groups	Goto Eiji	Kwajalein	9.400	167.470	H6K 32, G3M 36, G4M 1, A5M 36	105	105	1941-12-07		niehorster41	high	Wake and the Gilberts
+jpn_l_cv1		Japan	unit	mixed	1st Carrier Division: Akagi, Kaga	Nagumo Chuichi	at sea	25.000	-154.000	A6M 42, D3A 45, B5N 54	141	141	1941-12-07		niehorster41	high	230 sea miles north-east of Oahu. Written once, for whoever puts them on the ships
+jpn_l_cv2		Japan	unit	mixed	2nd Carrier Division: Hiryu, Soryu	Yamaguchi Tamon	at sea	25.000	-154.100	A6M 42, D3A 36, B5N 36	114	114	1941-12-07		niehorster41	high	As the first
+jpn_l_cv5		Japan	unit	mixed	5th Carrier Division: Shokaku, Zuikaku	Hara Chuichi	at sea	25.000	-154.200	A6M 36, D3A 54, B5N 54	144	144	1941-12-07		niehorster41	high	As the first
+jpn_l_cv4		Japan	unit	mixed	4th Carrier Division: Ryujo	Kakuta Kakuji	at sea	7.000	127.300	A5M 16, B5N 18	34	34	1941-12-07		niehorster41	high	Off Davao
+mck_l		Manchukuo	unit	mixed	Manchukuo air corps		Hsinking	43.880	125.200	Ki-27 and older	60		1941-12-07	mck_army	memory; ours	low	
+# China and those who flew for it
+chn_l		China	command	command	Chinese Air Force	Zhou Zhirou	Chungking	29.560	106.550				1941-12-07	chn_hq	enwiki: Republic of China Air Force; memory (commander)	medium	Worn out: the I-15 and I-16 had no chance against the Zero, which first met them over Chungking on 13 September 1940. The Soviet airmen had gone home in the spring and summer
+chn_l_f	chn_l	China	unit	fighter	3rd, 4th, 5th and 11th Fighter Groups		Chengtu	30.580	104.060	I-153, I-16, I-15bis, Hawk 75	80	40	1941-12-07		memory; ours	low	Kept back; waiting for P-43 and P-40 from America
+chn_l_b	chn_l	China	unit	bomber	1st, 2nd, 6th and 8th Bomber Groups		Chengtu	30.620	104.020	SB, DB-3, Hudson	50	25	1941-12-07		memory; ours	low	
+usa_l_avg	chn_l	China	unit	fighter	American Volunteer Group: 1st and 2nd Squadrons	Claire Chennault	Toungoo	19.030	96.400	P-40B	55	45	1941-12-07		zhwiki: 美籍志願大隊; enwiki: Flying Tigers; ours (strength of that day)	medium	Of a hundred machines bought from a British order. Americans who had left their service by leave of their President, hired by China at 600 dollars a month and 500 for each aircraft shot down. To Kunming on 18 December
+usa_l_avg3	chn_l	China	unit	fighter	American Volunteer Group: 3rd Squadron		Mingaladon, Rangoon	16.910	96.130	P-40B	25	21	1941-12-07		zhwiki: 美籍志願大隊; enwiki: Flying Tigers; ours (strength)	medium	Beside the British over Rangoon
+# The Soviet Far East: divisions by army on 1 December 1941; 2,124 aircraft in all by the page, parted by us by the number of divisions
+sov_l_dvf		Soviet Union	command	command	Air Force of the Far Eastern Front		Khabarovsk	48.530	135.180				1941-12-07	sov_dvf	bsa41	high	Aircraft in all: enwiki: Kantokuen
+sov_l_a1	sov_l_dvf	Soviet Union	unit	mixed	1st Army: 32nd Fighter, 33rd, 34th, 98th Mixed Divisions		Spassk-Dalny	44.610	132.880	I-16, I-153, SB, R-5	370		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_a2	sov_l_dvf	Soviet Union	unit	mixed	2nd Army: 95th Fighter, 82nd Bomber, 96th Mixed Divisions		Kuibyshevka	50.920	128.430	I-16, I-153, SB	280		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_a15	sov_l_dvf	Soviet Union	unit	mixed	15th Army: 69th, 97th Mixed Divisions		Birobidzhan	48.790	132.920	I-16, I-153, SB	185		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_a25	sov_l_dvf	Soviet Union	unit	mixed	25th Army: 70th, 83rd, 99th Mixed Divisions		Voroshilov	43.790	131.930	I-16, I-153, SB	280		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_a35	sov_l_dvf	Soviet Union	unit	fighter	35th Army: 79th Fighter Division		Iman	45.930	133.730	I-16, I-153	90		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_dvr	sov_l_dvf	Soviet Union	unit	mixed	Front: 29th Fighter, 53rd Mixed, 5th Composite Brigade, 139th, 251st Bomber, 71st Mixed Regiments		Khabarovsk	48.520	135.170	I-16, SB, DB-3, TB-3	330		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_zab		Soviet Union	command	command	Air Force of the Transbaikal Front		Chita	52.050	113.470				1941-12-07	sov_zab	bsa41	high	
+sov_l_a17	sov_l_zab	Soviet Union	unit	mixed	17th Army: 84th Mixed Division		Bayan Tumen	48.070	114.530	I-16, I-153, SB	90		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_a36	sov_l_zab	Soviet Union	unit	ground attack	36th Army: 89th Attack Division		Borzya	50.390	116.520	I-15bis, I-153	90		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+sov_l_zabr	sov_l_zab	Soviet Union	unit	mixed	Front: 85th, 88th Fighter, 86th, 87th Mixed, 30th, 37th Bomber Divisions		Domna	51.900	113.140	I-16, I-153, SB, DB-3	409		1941-12-07		bsa41; enwiki: Kantokuen; ours (strength)	medium	
+# The British, the Dutch, the French, the Siamese, the Americans
+gbr_l_fe		United Kingdom	command	command	Far East Air Force	Conway Pulford	Singapore	1.360	103.910				1941-12-07	gbr_mal	enwiki: Malaya Command	high	161 aircraft in the first line in Malaya. Not one Hurricane or Spitfire
+gbr_l_sel	gbr_l_fe	United Kingdom	unit	naval	Nos. 36 and 100 Squadrons, No. 205 with Catalinas		Seletar, Singapore	1.420	103.870	Vildebeest 24, Catalina 6	30	30	1941-12-07	gbr_mal	enwiki: Malaya Command	high	Biplanes of 1928 with torpedoes; 6 of the Vildebeests at Gong Kedah, 3 of the Catalinas Dutch
+gbr_l_ten	gbr_l_fe	United Kingdom	unit	bomber	No. 34 Squadron		Tengah, Singapore	1.390	103.710	Blenheim IV 16	16	16	1941-12-07	gbr_mal	enwiki: Malaya Command	high	
+gbr_l_buf	gbr_l_fe	United Kingdom	unit	fighter	No. 243 Squadron, No. 488 (New Zealand), No. 453 (Australia)		Kallang, Singapore	1.310	103.870	Buffalo 48	48	48	1941-12-07	gbr_mal	enwiki: Malaya Command	high	
+gbr_l_spt	gbr_l_fe	United Kingdom	unit	mixed	No. 21 (Australia) and No. 27 Squadrons		Sungei Patani	5.650	100.490	Buffalo 12, Blenheim IF 12	24	24	1941-12-07	ind_c3	enwiki: Malaya Command	high	
+gbr_l_kbh	gbr_l_fe	United Kingdom	unit	bomber	No. 1 Squadron (Australia)		Kota Bharu	6.170	102.290	Hudson 12, Buffalo 2	14	14	1941-12-07	ind_c3	enwiki: Malaya Command	high	First to strike, at the ships off the beach in the night of 7 to 8 December
+gbr_l_kua	gbr_l_fe	United Kingdom	unit	bomber	No. 8 (Australia) and No. 60 Squadrons		Kuantan	3.780	103.210	Hudson 12, Blenheim I 8	20	20	1941-12-07	ind_c3	enwiki: Malaya Command	high	
+gbr_l_alo	gbr_l_fe	United Kingdom	unit	bomber	No. 62 Squadron		Alor Star	6.190	100.400	Blenheim I 11	11	11	1941-12-07	ind_c3	enwiki: Malaya Command	high	
+gbr_l_67		United Kingdom	unit	fighter	No. 67 Squadron		Mingaladon, Rangoon	16.900	96.140	Buffalo 16	16	16	1941-12-07	bur_hq	enwiki: No. 67 Squadron RAF; ours (strength)	medium	
+gbr_l_hk		United Kingdom	unit	mixed	Royal Air Force, Kai Tak		Kai Tak, Hong Kong	22.330	114.200	Vildebeest 3, Walrus 2	5	5	1941-12-07	gbr_hkg	enwiki: Battle of Hong Kong	high	
+nei_l		Netherlands	unit	mixed	Military Aviation of the Indies	Ludolph van Oyen	Andir, Bandoeng	-6.900	107.580	Glenn Martin 139, Buffalo, Hawk 75, CW-21, Lodestar	200	150	1941-12-07	nei_hq	enwiki: Royal Netherlands East Indies Army Air Force; memory; ours (strength)	low	Some of it to Singapore and Borneo in the first days
+nei_l_n		Netherlands	unit	flying boat	Naval Air Service of the Indies		Soerabaja, Morokrembangan	-7.220	112.720	Do 24 34, Catalina 25	60	45	1941-12-07		memory; ours	low	
+fra_l_ind		France	unit	mixed	Air Force of Indochina		Bach-Mai, Hanoi	21.000	105.840	Morane 406 17, Potez 25, Farman 221, Loire 130	60	30	1941-12-07	fra_ind	enwiki: Franco-Thai War (100 in the winter of 1940); ours (strength)	low	
+sia_l		Thailand	unit	mixed	Royal Thai Air Force		Don Muang, Bangkok	13.910	100.610	Hawk III, Hawk 75N, Corsair, Martin 139, Ki-30, Ki-21	150	100	1941-12-07	sia_1	enwiki: Franco-Thai War (140 in the winter of 1940); memory; ours	low	
+usa_l_fe		United States	command	command	Far East Air Force	Lewis Brereton	Nielson Field, Manila	14.550	121.030				1941-12-07	usa_ffe	morton	high	
+usa_l_19c	usa_l_fe	United States	unit	bomber	19th Bombardment Group	Eugene Eubank	Clark Field	15.190	120.560	B-17 19, B-18	19	17	1941-12-07	usa_ffe	morton; memory (split between the fields)	medium	35 heavy bombers in all on 1 December
+usa_l_19d	usa_l_fe	United States	unit	bomber	19th Bombardment Group, two squadrons	Emmett O'Donnell	Del Monte, Mindanao	8.360	124.830	B-17 16	16	16	1941-12-07	usa_ffe	morton; memory (split between the fields)	medium	Out of reach of Formosa. All of them should have been there
+usa_l_24	usa_l_fe	United States	unit	fighter	24th Pursuit Group	Orrin Grover	Clark Field, Iba, Nichols	15.180	120.550	P-40 107, P-35 52, P-26 16	175	125	1941-12-07	usa_ffe	morton (table 3); ours (serviceable)	high	
+usa_l_ot	usa_l_fe	United States	unit	light bomber	Other bombers and observation		Nichols Field, Manila	14.510	121.020	B-18 18, B-10 12, A-27 9, O-52, O-46	60	45	1941-12-07	usa_ffe	morton (table 3); ours (observation)	medium	The crews of the 27th Group were there and waited for 52 dive bombers that never came
+usa_l_pw	usa_l_fe	United States	unit	flying boat	Patrol Wing 10		Cavite and Olongapo	14.480	120.910	PBY 28	28	26	1941-12-07		memory; ours	low	The navy's

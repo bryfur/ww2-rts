@@ -108,11 +108,11 @@ jpn_l_12	jpn_l_2	Japan	unit	fighter	12th Air Brigade: 1st, 11th, 24th Regiments	
 jpn_l_2b	jpn_kor	Japan	unit	mixed	2nd Air Brigade, Korea: 6th, 9th, 29th, 65th Regiments		Kainei (Hoeryong)	42.440	129.750	Type 97 light bomber, Type 97 fighter	80		1939-09-01	jpn_kor	nafziger,ours	medium	
 jpn_l_3		Japan	command	command	3rd Air Division, China	Kinoshita Hayashi	Nanking	31.740	118.860				1939-09-01	jpn_cc	nafziger	high	Kinoshita Hayashi
 jpn_l_3a	jpn_l_3	Japan	unit	bomber	1st Air Brigade and heavy bombers, Yuncheng		Yuncheng	35.120	111.030	Type 97 heavy bomber, Fiat BR.20	60		1939-09-01	jpn_nc	memory,ours	low	Against Lanchow and Chungking
-jpn_l_3b	jpn_l_3	Japan	unit	mixed	3rd Air Brigade, Hankow		Hankow	30.600	114.250	Type 97 light bomber, Type 97 fighter, reconnaissance	90		1939-09-01	jpn_a11	memory,ours	low	
+jpn_l_3b	jpn_l_3	Japan	unit	mixed	3rd Air Brigade, Hankow: 44th, 59th, 75th Regiments		Hankow	30.600	114.250	Type 97 light bomber, Type 97 fighter, reconnaissance	90		1939-09-01	jpn_a11	nafziger; ours	medium	
 jpn_l_21	jpn_a21	Japan	unit	mixed	21st Independent Air Unit		Canton	23.180	113.270	Type 98 reconnaissance, Type 97 fighter	30		1939-09-01	jpn_a21	nafziger,ours	medium	
-jpn_l_n1		Japan	command	command	Combined Air Force of the Navy, China		Hankow	30.600	114.240				1939-09-01		memory	medium	Bombed Chungking from Hankow from May 1939 on
-jpn_l_n1a	jpn_l_n1	Japan	unit	bomber	Land bombers of the Navy: Kisarazu, Kanoya, 13th Air Groups		Hankow	30.600	114.260	Type 96 land attacker G3M	80		1939-09-01		memory,ours	low	
-jpn_l_n1b	jpn_l_n1	Japan	unit	fighter	12th Air Group		Hankow	30.610	114.250	Type 96 fighter A5M	36		1939-09-01		memory,ours	low	
+jpn_l_n1		Japan	command	command	Combined Air Force of the Navy, China	Tsukahara Nishizo	Hankow	30.600	114.240				1939-09-01		jawiki: 木更津海軍航空隊; memory	medium	The 1st and 2nd Combined Air Groups. Bombed Chungking from Hankow from May 1939 on. Tsukahara lost an arm when Chinese and Soviet bombers struck the field on 3 October
+jpn_l_n1a	jpn_l_n1	Japan	unit	bomber	Land bombers of the Navy: Kisarazu, Kanoya, 13th Air Groups		Hankow	30.600	114.260	Type 96 land attacker G3M	80		1939-09-01		jawiki: 木更津海軍航空隊, 鹿屋海軍航空隊, 第十三航空隊; ours	medium	The Kisarazu Group came to Hankow on 5 September; from the 11th on they bombed Chengtu, Lanchow, Kweilin and Liuchow
+jpn_l_n1b	jpn_l_n1	Japan	unit	fighter	12th Air Group	Kira Shunichi	Hankow	30.610	114.250	Type 96 fighter A5M	36		1939-09-01		jawiki: 第十二航空隊; ours	medium	
 jpn_l_n1c	jpn_l_n1	Japan	unit	mixed	14th Air Group		Hoihow	20.020	110.350	A5M, D1A, B4Y	45		1939-09-01		memory,ours	low	Hainan
 jpn_l_nh		Japan	unit	mixed	Naval air groups at home and in the islands		Yokosuka	35.280	139.660	G3M, A5M, H6K, trainers	250		1939-09-01		memory,ours	low	Yokosuka, Kasumigaura, Omura, Sasebo, Saipan and others in one row
 jpn_l_cv		Japan	unit	mixed	Air groups of the carriers		at sea	33.900	132.800	A5M, B5N, D1A	220		1939-09-01		memory,ours	low	Akagi 66, Kaga 72, Soryu 57, Hiryu 57, Ryujo 36, Hosho 11 when full; written once, for whoever puts them on the ships
@@ -122,7 +122,7 @@ chn_l		China	command	command	Chinese Air Force	Zhou Zhirou	Chengtu	30.600	104.05
 chn_l_f1	chn_l	China	unit	fighter	4th Fighter Group		Liangshan and Chungking	29.500	106.450	I-15bis, I-16	35		1939-09-01		enwiki,ours	low	
 chn_l_f2	chn_l	China	unit	fighter	3rd and 5th Fighter Groups		Chengtu	30.580	104.060	I-15bis, I-16, Hawk 75, D.510	45		1939-09-01		enwiki,ours	low	
 chn_l_b	chn_l	China	unit	bomber	1st, 2nd, 6th, 8th Bomber Groups		Chengtu	30.620	104.020	SB, DB-3, Hawk III	45		1939-09-01		memory,ours	low	
-sov_l_vol	chn_l	China	unit	mixed	Soviet volunteers		Chengtu	30.570	104.080	SB, DB-3, I-16, I-15bis	60		1939-09-01		enwiki,ours	medium	Airmen of the Red Army without its badges; DB-3 under Kulishenko struck Hankow on 3 October 1939
+sov_l_vol	chn_l	China	unit	mixed	Soviet volunteers		Chengtu	30.570	104.080	SB, DB-3, I-16, I-15bis	60		1939-09-01		enwiki; zhwiki: 苏联空军志愿队; ours	medium	Airmen of the Red Army without its badges, two fighter and three bomber groups on paper; the long-range one with 24 DB-3 since June. DB-3 under Kulishenko struck Hankow on 3 October 1939
 gbr_air_ind		United Kingdom	command	command	RAF in India		New Delhi	28.610	77.210				1939-09-01	ind_hq	nafziger	high	
 gbr_l_5	gbr_air_ind	United Kingdom	unit	fighter	No. 5 Squadron		Risalpur	34.080	71.970	Wapiti IIA	12		1939-09-01	ind_nc	nafziger,ours	high	
 gbr_l_20	gbr_air_ind	United Kingdom	unit	observation	No. 20 Squadron		Miramshah	33.010	70.060	Audax I	12		1939-09-01	ind_nc	nafziger,ours	high	

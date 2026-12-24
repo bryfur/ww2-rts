@@ -1,0 +1,43 @@
+# start: --front
+# Research with its teams at work: a proposal is begun, a second team sent, the pace changed, another programme taken from its field; the bar leads on to Production and back. Germany, January 1936.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 0.7
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.4
+key y
+expect research
+wait 0.6
+click @lab:begin:antitank2
+expect research begun:
+wait 0.4
+click @lab:more:antitank2
+expect research: a second team
+click @lab:pace:2:antitank2
+expect research: pace 2
+wait 0.4
+shot teams1
+click @lab:aircraft
+wait 0.4
+click @lab:row:bomber2
+wait 0.3
+click @lab:begin:bomber2
+expect research begun:
+wait 0.4
+shot teams2
+click @hud:production
+expect the page Production
+wait 0.8
+no @lab:away
+click @hud:lab
+wait 0.5
+meet @lab:back
+shot teams3
+click @lab:away
+no @lab:away

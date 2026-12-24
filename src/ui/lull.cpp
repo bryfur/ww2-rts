@@ -127,7 +127,7 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const Hq& q = c.hqs[size_t(all[size_t(i)])];
         const auto k = calmOf(g, all[size_t(i)]);
         std::string t = q.word;
-        if (q.wish == Hq::Idle) t = "Its front is quiet. What should it do?";
+        if (q.wish == Hq::Idle) t = k.faced ? "Its front is quiet. What should it do?" : "It stands in reserve. What should it do?";
         else if (q.wish == Hq::Worn) t = k.faced ? "Its men have been in the line too long. Rest them, or morale will suffer." : "Its men are tired of the work. Rest them, or morale will suffer.";
         else if (q.wish == Hq::Finished) t = q.duty == Duty::Dig ? "There is hardly anything left to build here." : q.duty == Duty::Train ? "It has learnt all it can behind a front." : "It is rested.";
         else if (t.empty()) t = q.duty == Duty::Usual ? "It digs a little and waits, and morale slowly falls." : q.duty == Duty::Dig ? say("Field works grow by about %.0f %% each week%s.", std::max(1.0f, c.pace(all[size_t(i)], Duty::Dig).works / 10), calendar::dateOf(c.hour / 24).month <= 2 ? " while the ground is frozen" : "") : q.duty == Duty::Train ? say("Its divisions fight about %.1f %% better each week, and gain less the more they know.", c.pace(all[size_t(i)], Duty::Train).better) : q.duty == Duty::Patrol ? "In two weeks it will have identified most of the enemy opposite." : say("It will be rested in %s.", k.weary < 90 ? "a week" : say("%d weeks", (k.weary + 83) / 84).c_str());
@@ -162,11 +162,12 @@ void Ui::lullSheet(Paint& p, app::Game& g) {
         const int hq = all[size_t(top + i)];
         const Hq& q = c.hqs[size_t(hq)];
         const auto& k = are[size_t(i)];
+        const int whole = int(under(g, hq).size());             // as many as the list at the left says
         p.t.box(x, y - 4 * s, r, y - 4 * s + l, kRule);
         const Rect name{x, y, r, y + 30 * s};
         if (over(name)) p.t.box(name.x0 - 4 * s, name.y0 - 2 * s, name.x1, name.y1, alpha(kWash, 0.5f));
         p.type(x, y + 13 * s, bare(q.name), 14, q.wish != Hq::Content ? kRed : kBlue);
-        p.sign(r, y + 13 * s, say("%d division%s", k.divisions, k.divisions == 1 ? "" : "s") + (k.faced ? k.foes ? say(", %d opposite, %d identified", k.foes, k.named) : ", no enemy seen opposite" : ", behind the line"), 11.5f, kFaint, Right);
+        p.sign(r, y + 13 * s, say(whole > k.divisions ? "%d of %d divisions" : whole == 1 ? "%d division" : "%d divisions", k.divisions, whole) + (k.faced ? k.foes ? say(", %d opposite, %d identified", k.foes, k.named) : ", no enemy seen opposite" : ", behind the line"), 11.5f, kFaint, Right);
         // What it is worth, in what the war reckons with.
         const float quarter = (r - x) / 4;
         const std::pair<std::string, std::string> facts[] = {{"works ", say("%d %%", (k.made + 5) / 10)}, {"morale ", say("%d %%", (k.heart + 5) / 10)}, {"skill ", say("%d", (k.skill + 5) / 10)}, {"away ", say("%d %%", (k.away + 5) / 10)}};

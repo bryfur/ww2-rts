@@ -275,6 +275,17 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
     photos_.place(s.picture);
 }
 
+// By the words of who writes such an event: states.cpp, data/states/acts.tsv, data/world/states/acts.tsv.
+static bool declared(const Event& e) {
+    for (const char* w : {"eclares war", "oes to war with ", "nto the war with "}) if (e.text.find(w) != e.text.npos) return true;
+    return false;
+}
+// A small country without an army on this map declares itself for a war that is on already: a line in the diary, no front page, and the clock goes on.
+bool Ui::follows(const Campaign& c, const Event& e) {
+    const int p = c.cabinets && e.what == Event::War ? c.cabinets.power[e.nation] : -1;
+    return p >= 0 && e.nation != c.player && declared(e) && c.cabinets.data->powers[size_t(p)].weight <= 100 && c.nations[e.nation].start < 250000 && c.seat(e.nation) < 0;
+}
+
 // An event of the war that belongs on the front page. False: it is told as all others are.
 bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     if (unseen_ > 5) return false;                              // no interface is drawn (--bare, films and measurements): nobody could put the page away
@@ -312,8 +323,9 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
         if (s.key == "war.on_us") s.shows = me;
-        if (e.text.find("eclares war") == e.text.npos) s.facts.insert("undeclared");
+        if (!declared(e)) s.facts.insert("undeclared");
         if (s.facts.count("undeclared") || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
+        if (follows(c, e)) return false;
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;

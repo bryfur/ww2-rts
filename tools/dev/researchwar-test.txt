@@ -44,8 +44,29 @@ click @lab:away
 days 5400:00
 wait 0.5
 shot labwar4
-try @lab:good
-key y
-wait 0.6
-shot labwar5
+expect Ready: Kommandoger
+click @lab:good
+wait 0.3
 key Escape
+wait 0.3
+try @hud:menu
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Load
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+click @hud:lab
+wait 0.6
+meet @lab:run:antitank2
+key 2
+wait 0.3
+click @lab:row:medium
+wait 0.4
+shot labwar5
+click @lab:drop:medium
+expect research dropped
+click @lab:away

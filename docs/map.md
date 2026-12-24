@@ -16,6 +16,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `rail-africa.lin` | 6,841 km of railway in Morocco, Algeria and Tunisia about 1939, good to a kilometre; Libya lies south of the map's land | `rail_africa.py` | Natural Earth, public domain |
 | `rail-missing.lin` | 14,916 km of trunk railway of 1936 that the dated railways lack, most of it in France and Spain, good to a kilometre | `rail_missing.py` from `data/map/rail_missing.tsv` | Natural Earth, public domain |
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
+| `rail-tunnels.lin`, `asia-tunnels.lin` | Today's railway tunnels of 120 m and more along which a railway of ours runs. Nothing of it is drawn or dug there (`World::openTunnels`), so the Gotthard's line does not climb the mountain and Berlin has none through the Tiergarten; to the war it stays a railway, and no sum changes. A set may be without. Wrong where a line of the time went under ground later in its own place | `tunnels.py` asks Overpass, `tunnels.cpp` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
@@ -293,7 +294,8 @@ Done on 24 December 2026: rows 1 to 3 and the first half of 9.
   with 128 set means Asia's farming (`map::Look`). The shader draws plots behind dykes, on slopes over 2 degrees steps along the contour, by four calendars: ploughed under water, planted, closed, ripe, cut
   (`riceOn`, `dryOn`, `terrace` in `shaders/fields.glsl`; `asian()` in `src/map/land.hpp` has the same numbers for the plants near the eye: change both). A plot under water mirrors the sky.
   Terraces are drawn, not dug: the ground under them is the smooth slope. To an army it is all "crop" still.
-- **Woods** keep their leaves south of 24 to 31 N (`frame.sheet.w`), and grass there is brown in the dry months. Teak, bamboo, palms: not yet.
+- **Woods** keep their leaves south of 24 to 31 N (`frame.sheet.w`), and grass there is brown in the dry months. Palms, bamboo, bananas, rain forest, teak and mango by the region's way of building: `data/map/plants_asia.tsv`, models of `tools/assets/build/tropics.py`.
+- **Whose land**: `World::take` by whole areas, and `World::hold` by squares of 8 km for whoever stands on them.
 - **Houses**: `tools/assets/build/farm_asia.py`, 37 of them, by `data/map/regions_asia.tsv`. Churches of today's map are left out but in the Philippines, European mills and castles everywhere.
 
 What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
@@ -332,6 +334,7 @@ What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models ne
 | Heights | Copernicus GLO-30, with GLO-90 where it has gaps (Armenia, Azerbaijan) | Free, with a set notice |
 | Land cover | ESA WorldCover 2021 | CC BY 4.0 |
 | Roads, rivers, bridges, churches, mills | OpenStreetMap, through Geofabrik, 20 December 2026 | ODbL |
+| Railway tunnels | OpenStreetMap, through overpass-api.de, 24 December 2026 | ODbL |
 | 1939 borders, railways, motorways | OpenHistoricalMap | CC0; 287 of 4,893 border lines CC BY 4.0; railways mixed, see the files above |
 | Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
 | Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |

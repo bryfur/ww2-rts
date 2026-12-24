@@ -193,22 +193,32 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
         broad = q.chosen.plan == Hq::Broad, m.goal = q.chosen.objective, cost = q.cost, since = broad ? -1 : q.nearAt, near = q.near < 900 ? q.near : -1;
     } else return m;
     // What its divisions do, and what holds back those that do nothing.
-    int fight = 0, all = 0, why[9] = {};
-    size_t most = 0;
-    for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && c.types[size_t(u.type)].kind != Type::Fortress && !c.types[size_t(u.type)].local) ++all, fight += u.assault >= 0 || u.state == State::Away, ++why[size_t(u.reason)];
-    for (size_t k = 1; k < 9; ++k) if (why[k] > why[most] || !most) most = k;
+    int fight = 0, march = 0, raw = 0, all = 0, why[9] = {};
+    size_t most = 1;
+    for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; c.types[size_t(u.type)].kind != Type::Fortress && !c.types[size_t(u.type)].local) {
+        ++all;
+        if (u.state == State::Mobilising) ++raw;
+        else if (u.assault >= 0 || u.state == State::Away) ++fight;
+        else if (u.train != Rail::None || u.next >= 0 || !u.path.empty()) ++march;
+        else ++why[size_t(u.reason)];
+    }
+    for (size_t k = 2; k < 9; ++k) if (why[k] > why[most]) most = k;
     const int begun = std::max(q.began, q.since), still = since >= 0 ? c.hour - std::max(since, begun) : 0;
-    m.stuck = !fight && (broad ? c.hour - begun >= 24 : still >= 30 || (still >= 14 && most == size_t(Reason::TooStrong)));
-    if (broad) m.line = fight ? say("%d of its %d divisions fighting", fight, all) : c.hour - begun < 30 ? "is moving up" : "nobody is fighting";
+    auto divisions = [](int n) { return n == 1 ? std::string("one division") : say("%d divisions", n); };
+    m.stuck = !fight && !march && (broad ? c.hour - begun >= 12 : still >= 14);
+    if (broad) m.line = fight ? say("%d of its %d divisions fighting", fight, all) : march ? divisions(march) + " marching up" : c.hour - begun < 12 ? "is getting ready" : "nobody is fighting";
     else m.line = near < 0 ? "on the march" : near <= 1 ? "just outside" : say("%d km to go", near * 8);
     m.brief = m.line;
-    if (still >= 30) m.line += still < 36 ? ", no ground for a day" : say(", no ground for %d days", (still + 12) / 24);
+    if (!broad && !fight && march && still >= 14) m.line += ", " + divisions(march) + " marching up";
+    if (still >= 36) m.line += say(", no ground for %d days", (still + 12) / 24);
     if (cost >= 50) m.line += ", " + thousands(about(cost)) + " lost";
+    if (raw * 3 >= all && !fight) m.why = capital(divisions(raw)) + (raw == 1 ? " is" : " are") + " still being called up";
     if (!m.stuck) return m;
     m.brief = "held up";
-    m.why = why[most] * 3 >= std::max(1, all) ? capital(campaign::words(Reason(most))) : near > 6 ? "Its divisions are still on the way" : "Its divisions wait for one another";
+    const bool strong = m.why.empty() && why[most] && most == size_t(Reason::TooStrong);
+    if (m.why.empty()) m.why = why[most] ? capital(campaign::words(Reason(most))) : "Its divisions hold where they stand";
     // And what it would need: reckoned once an hour.
-    if (most == size_t(Reason::TooStrong) && m.goal >= 0) {
+    if (strong && m.goal >= 0) {
         auto& k = needs_[h];
         if (k.first != c.hour) {
             Directive d;
@@ -218,7 +228,7 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
             const int more = r.odds > 0 && r.odds < std::max(100, r.needs) && !who.empty() ? int(std::ceil(double(who.size()) * (double(std::max(100, r.needs)) / r.odds - 1))) : 0;
             k = {c.hour, more};
         }
-        if (k.second > 0) m.why += say(k.second == 1 ? ": it needs another division" : ": it needs about %d more divisions", k.second);
+        if (k.second > 0) m.why += k.second == 1 ? std::string(": one more division is needed") : say(": about %d more divisions are needed", k.second);
     }
     return m;
 }
@@ -250,7 +260,7 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
         p.t.box(diary_.x0 + 5 * s, y + 3 * s, diary_.x0 + 8 * s, y + tall - 3 * s, m.stuck ? kRed : kBlue);
         while (who.size() > 8 && p.t.width(who, {13.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x) chop(who);
         p.sign(x, y + 14 * s, who, 13.5f, kBlue), p.sign(x, y + 28 * s, m.line, 12.5f, m.stuck ? kRed : kInk);
-        for (size_t i = 0; i < why.size(); ++i) p.sign(x, y + (42 + 14 * float(i)) * s, why[i], 12.5f, kRed);
+        for (size_t i = 0; i < why.size(); ++i) p.sign(x, y + (42 + 14 * float(i)) * s, why[i], 12.5f, m.stuck ? kRed : kFaint);
         hots_.push_back({r, [this, &g, h = m.hq] { const Spot t = middle(g, under(g, h)); g.formations = {app::Game::kStaffKey + h}; if (t.x != 0) g.lookAt(t.x, t.y, 450e3); sound::play(sound::Cue::Paper); }, {}, say("march:%zu", k + 1)});
         y += tall + 1 * s;
     }

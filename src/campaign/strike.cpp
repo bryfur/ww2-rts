@@ -245,6 +245,14 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
         int all = back + int(s.stay.size());
         for (auto& p : f->parts) all += mine(p.unit) && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress;
         if (!under) for (int i : order.many > 0 ? spared(h, f->parts, order.objective, 1e9f, order.many - back, order.many - back) : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
+        // And if their own staff would say that these are too few, more of the line, as long as it bears it at all: what is proposed to him is an attack that somebody believes in.
+        if (!under && !order.many && price != Directive::Any && order.objective >= 0) for (int k = 0; k < 6; ++k) {
+            const Reckoning r = reckon(h, order, s.go);
+            if (s.go.empty() || !r.odds || r.odds >= std::max(100, r.needs)) break;
+            const auto one = spared(h, f->parts, order.objective, kMost[Directive::Any], 0, 1);
+            if (one.empty()) break;
+            s.go.push_back(one[0]), f->men -= fit(units[size_t(one[0])], types[size_t(units[size_t(one[0])].type)]);
+        }
         for (auto& p : f->parts) if (mine(p.unit)) s.stay.push_back(p.unit);
         if (under) for (int i : own) if (const Unit& u = units[size_t(i)]; u.spare && !u.goes && !u.held && u.train == Rail::None && u.inField() && mans(h, u)) s.stay.push_back(i);          // its reserve holds the front too
         s.after = f->km / std::max(0.5f, f->men);

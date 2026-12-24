@@ -381,6 +381,10 @@ All numbers are ours. In the save they stand before the fields of `waits`, begin
 What a division is and where it belongs is set in one place, `Campaign::live()`.
 **Open:** the computer's own countries move no garrisons; nobody protests in words. Autumn manoeuvres are begun on branch play-manoeuvre, with findings 207 to 211, 216 and 217 open.
 
+## Manoeuvres in peace (`exercise.cpp`)
+
+"Hold manoeuvres" in Decisions (`could()`, id `drill:0`): he points at a place, and the nearest divisions on their peace footing, six at most and none from farther than 480 km, get it as a garrison for a while (`station()`: by rail or on foot, `lodgings()`). When all are there, or after 14 days, they train for 21 days: `learning()` of a quiet front times 1.8, and 12 thousandths of their shells a day. Then they go home, and he is told by how much they fight better, who did best and who worst. The neighbours see them as they see any others at their border (`witnesses()`); a war that comes meanwhile finds them there. Each division goes once in ten months, and there are 45 days between two of them. Save part 20, only if there have been any. All numbers are ours. Not made: manoeuvres of the others' armies, an umpire's report on what a kind of division lacks.
+
 ## A front the player paints (`front.cpp`, branch `front`; step 3 of docs/orders.md)
 
 **State, 22 December 2026, 21:45.** The gate of the plan holds in peace (`test_front`, France on the Belgian border) and in war (`test_line`: Poland's two southern armies through ten days of September; two French armies between Moselle and Colmar with three German ones sent at them). In the window: **Z**, `src/ui/front.cpp`, `tools/dev/plays front frontwar`.

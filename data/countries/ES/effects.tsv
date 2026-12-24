@@ -2,7 +2,7 @@
 # What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
 # act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
 # Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
-# Not asked here any more, because somebody writes (letters.txt): 1939Q4 Trade with London (es_navicert), 1940Q1 Cotton (es_telephone), 1940Q2 France falls (es_offer), 1940Q3 The first embargo (es_quota).
+# Not asked here any more, because somebody writes (letters.txt): 1939Q4 Trade with London (es_navicert), 1940Q1 Cotton (es_telephone), 1940Q2 France falls (es_offer), 1940Q3 The first embargo (es_quota). 1941Q2 The Soviet Union attacked asks what the act esdivision asks.
 quarter	topic	choice	needs	effects	text	note
 1939Q3	War in Europe	1	war:DE-PL,!war:ES	alarm GB -5;alarm FR -5;alarm DE 3		
 1939Q3	War in Europe	2				
@@ -37,8 +37,6 @@ quarter	topic	choice	needs	effects	text	note
 1941Q2	London's second loan	1	war:DE-GB,!war:ES	alarm GB -4;alarm DE 2;will 1;dial route.grain_plate 115% for 4;dial route.rubber 120% for 4		
 1941Q2	London's second loan	2				
 1941Q2	London's second loan	3		alarm GB 6;alarm DE -3;will -2;dial route.grain_plate 75% for 4;dial route.coal_britain 80% for 4		
-1941Q2	The Soviet Union attacked	1	war:DE-SU,!war:ES			
-1941Q2	The Soviet Union attacked	3		alarm DE 4;alarm GB -5;alarm SU -5		War on Moscow he declares in Diplomacy
 1941Q3	The squeeze	1	war:DE-GB,!war:ES	alarm GB -5;alarm DE 3;staff 95;dial route.oil_america 130% for 4;dial route.avgas_america 130% for 4;dial route.gasoil_america 130% for 4;dial route.fueloil_america 130% for 4		
 1941Q3	The squeeze	2		alarm GB 5;staff 115;drill -10;dial route.oil_america 40% for 4;dial route.avgas_america 40% for 4;dial route.gasoil_america 40% for 4;dial route.fueloil_america 40% for 4		
 1941Q3	The squeeze	3				
@@ -47,12 +45,14 @@ quarter	topic	choice	needs	effects	text	note
 1941Q4	Wolfram	3		alarm GB -6;alarm DE 6;favour GB 6 sold it all the ore for hard steel;dial route.oil_america 125% for 4;dial route.avgas_america 125% for 4;dial route.gasoil_america 125% for 4;dial route.fueloil_america 125% for 4;dial route.ore_germany 60% for 4		
 act	esneutral	2		alarm GB 3;alarm FR 3;alarm DE -1;wait 30		
 act	esneutral	3		alarm GB 10;alarm FR 10;alarm DE -8;favour DE 5 stood by it openly when the war began		
-act	esdemob	2		drill 15;alarm FR 1;will 1;dial callup.army 80% for 8	Spain sends half of its divisions home	
-act	esdemob	3		drill 25;will 2;alarm FR 3;alarm GB 2;staff 105;dial callup.army 125% for 8;dial abroad.food 110% for 8		
+act	esdemob	1		strength 50		
+act	esdemob	2		strength 70;drill 10;alarm FR 1;will 1;goods grain -15 in 90d;goods grain -15 in 180d;dial callup.army 120% for 8	Spain sends half of its divisions home	
+act	esdemob	3		strength 95;drill 20;will 2;alarm FR 3;alarm GB 2;staff 105;goods grain -40 in 90d;goods grain -40 in 180d;goods petrol -6 in 60d;dial callup.army 145% for 8		
 act	estrade	2		wait 60;alarm GB 1		
 act	estrade	3		alarm GB 6;alarm DE -4;will -2;dial route.coal_britain 50% for 8;dial route.ore_britain 40% for 8;dial route.grain_plate 80% for 8		
 act	esnonbelligerent	2		alarm GB -5;alarm DE 3;alarm IT 2	Spain stays neutral, and says so	
 act	esnonbelligerent	3		alarm GB 7;alarm DE -5;favour DE 5 asked what it would pay for more		
+act	estangier	1		troops 1 -5.81 35.77 Tangier		
 act	estangier	2		alarm GB -3;alarm FR -2	Spain offers London and Paris a joint guard in Tangier	
 act	estangier	3		alarm GB -4;alarm FR -2;alarm DE 1;will -1		
 act	esdivision	2		alarm GB -2;alarm SU -3;alarm DE 1	Spanish doctors and airmen go to the front in the east	
@@ -69,3 +69,45 @@ act	esroads	1		staff 85;drill -5
 1941Q4	Coast guns	1	!war:ES			
 1941Q4	Coast guns	2		works GB 500;alarm GB 5;alarm DE -2		
 1941Q4	Coast guns	3		alarm GB -2;alarm DE 1;will 1		
+# ---- The Republic. within WHAT N: for a war inside the country, before it or in it (src/campaign/split.cpp, sways()): loyal: points on the doubt in which its garrisons stand; men, guns, gold (tonnes): into its depots or out of them; militia: of a thousand people of a town so many more take a rifle; hours: that orders take; skill: per cent its troops fight better. All sizes ours
+act	esgenerals	2		within loyal 6;urge rising 8	Madrid puts the generals it does not trust on half pay	
+act	esgenerals	3		within loyal -8		
+act	esarm	2		within militia -8;within hours -4;within skill 3	Madrid gives rifles only to men under officers	
+act	esarm	3		within militia -16;within men -8000;will -4		
+act	esgold	2		within gold -460;within guns 120	Madrid sends part of the gold of the Bank of Spain to Paris	
+act	esgold	3		within gold -600;will 1		
+act	esarmy	2		within hours 4	Madrid sets up six brigades and leaves the other columns as they are	
+act	esarmy	3		within hours 12;within skill -8;within men 6000		
+act	esvalencia	2		within hours 4;will 1	The ministries of Spain go to Valencia, and its government stays in Madrid	
+act	esvalencia	3		within militia 6;will 2	The government of Spain stays in Madrid	
+act	esbrigades	2		alarm GB -2;alarm IT 2	Madrid offers to send its foreign volunteers home if the Italian divisions leave too	
+act	esbrigades	3		alarm GB 1;alarm FR 1		
+act	espoints	2		alarm GB -5;alarm FR -3	Madrid asks London in secret to mediate	
+act	espoints	3		will 2		
+1936Q1	The land	1	!rising			
+1936Q1	The land	2		within loyal 2;within militia -4		
+1936Q1	The land	3		within loyal 4;within militia -8;will -2		
+1936Q2	The budget of the forces	1	!rising	within guns 40;within gold -12;within loyal -2		
+1936Q2	The budget of the forces	2		within loyal 7;within men 3000		
+1936Q2	The budget of the forces	3		within militia 3;will 1		
+1936Q2	The Army of Africa	1	!rising	within loyal 5;urge rising 10		
+1936Q2	The Army of Africa	2		within loyal 4;within guns 10		
+1936Q2	The Army of Africa	3				
+1936Q3	Arms from abroad	1	within:ES	alarm GB 3;alarm FR 1;alarm SU -2		
+1936Q3	Arms from abroad	2		within gold -45;within guns 90		
+1936Q3	Arms from abroad	3				
+1936Q4	The Basques	1	within:ES			
+1936Q4	The Basques	2		within hours 3;within men 5000		
+1936Q4	The Basques	3		alarm FR 2;within guns 12		
+1937Q1	Morocco	1	within:ES	within theirs -9000;alarm FR 5;alarm GB 2		
+1937Q1	Morocco	2				
+1937Q1	Morocco	3		alarm FR -1;within theirs 1500		
+1937Q2	Who runs the war industry	1	within:ES			
+1937Q2	Who runs the war industry	2		within guns 45;within gold -25		
+1937Q2	Who runs the war industry	3		within guns 25;within hours 2		
+1937Q3	Submarines without a flag	1	within:ES			
+1937Q3	Submarines without a flag	2		alarm IT 2;within guns 20		
+1937Q3	Submarines without a flag	3		alarm FR 2;within guns 10		
+1937Q4	Bread	1	within:ES	within gold -60;will 3		
+1937Q4	Bread	2		within men 4000;will -3		
+1937Q4	Bread	3		within men -6000;within skill -3;will 1		

@@ -1,0 +1,1124 @@
+# Who writes to London from January 1936 to the war, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
+# need, stands, from:, since: as in data/countries/FR/letters.txt. Through all of it runs one quarrel: the City and the Treasury, who hold that money is the fourth arm, against those who want to spend it on the other three.
+# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv and sources_more.tsv of this folder; memory: from the general histories, waits for a second reader.
+# On no paper here: Palestine and what army and police did there, India, Waziristan, Aden, the Gold Coast, Trinidad, Barbados, Jamaica, Kenya and Burma, refugees and visas, the pogroms of others, internment. They are told in record.tsv, and nobody can order, stop, sell or buy them. Spain itself: its own papers.
+
+every !war:GB
+post 16-27
+
+# ==== 1936
+letter gb_city
+from GB
+writer The Governor of the Bank of England
+title The fourth arm
+place -0.09 51.51 London
+sign gold
+need !held:austria
+weight 50
+more 12 !held:rhineland
+text Mr Norman has come by Underground, as always, with the ticket in his hatband. He has added up what the three Services want for the next five years. It can be paid for, he says, as long as nobody notices. If somebody notices, he sells his pounds, and then it cannot.
+text The Treasury calls money the fourth arm of defence. The First Lord of the Admiralty would like to see it fire.
+source HANCOCK; POSTAN chapter 2; the fourth arm: the Treasury's phrase of 1937 (memory). The ticket is told of Montagu Norman
+answer Trade comes first, and nobody is asked to hurry
+stands
+costs The pound is steady. In the works of Coventry they make motor cars for people who had to wait for one in 1931.
+gives gold 70;will -1
+told Britain will not let arms disturb its trade
+answer Buy machine tools, now, for gold
+costs Crates from Cincinnati stand on the quay at Southampton. The pound loses half a cent, and the Governor a night's sleep.
+gives gold -95;dial floor.planes 113% for 6;dial floor.guns 112% for 6;alarm DE 1
+told Britain buys machine tools in America
+answer Tell the country what it costs
+costs He takes off his hat for that. Some people sell their pounds, and more people read the figures than anybody had expected.
+gives will 4;gold -45
+told The British government says what defence costs
+
+letter gb_parisloan
+from FR
+writer The French Ambassador
+title Forty million pounds until autumn
+place 2.34 48.86 Paris
+sign gold
+need !from:1936-08-01, !beaten:FR
+weight 56
+text Gold leaves Paris every evening, by train. The French Treasury asks the banks of London for forty million pounds, for nine months, at three per cent. The banks would do it, and ask whether we should mind.
+text It would be the first time since Waterloo that they come to us for it with such good manners. The Governor remarks that nine months is also about as long as a French cabinet lasts.
+source HANSARD_LOAN36; the terms from memory. The two remarks are ours
+answer Lend it
+stands
+costs It is paid back in autumn, with thanks, and with other ministers.
+gives gold -490;gold 505 in 270d;alarm FR -3
+told British banks lend the French Treasury forty million pounds
+answer Twice as much, and officers at one table
+costs The Ambassador had not been told to hope for that. In Berlin somebody adds two armies together, on paper.
+gives gold -980;gold 1005 in 270d;favour FR 6 lent it gold when gold was leaving;alarm FR -6;alarm DE 2
+told Britain lends France eighty million pounds, and staffs talk
+answer We shall need it ourselves
+costs It is quite true. He finds Amsterdam cheaper than he had feared, and tells people why he had to go there.
+gives alarm FR 6;gold 10
+told London lends France nothing
+
+letter gb_bawdsey
+from GB
+writer Mr Watson-Watt, Bawdsey Manor
+title A green line
+place 1.40 51.99 Bawdsey
+sign mast
+need from:1936-02-20, !held:austria
+weight 63
+text In a manor house on the coast of Suffolk sits Mr Watson-Watt with a dozen physicists and a tube on which a green line trembles. When an aircraft comes over the North Sea, the line jumps. Yesterday it jumped for one that was seventy-five miles away, and whose pilot had not been told.
+text An Air Marshal has looked at it for an hour. He asked first what happens if the valve burns out. Then he asked for twenty such houses.
+source COLLIER chapter 2; WP_BAWDSEY; memory: seventy-five miles in March 1936. The Air Marshal's two questions are ours
+answer Twenty, from the Tyne to Southampton
+costs Masts as high as a cathedral go up behind villages whose people are told that they are for the wireless. The guns wait for their steel.
+gives gold -70;study chain 300;landmark mast 1.40 51.99 Bawdsey in 150d;landmark mast 1.34 51.14 Dover in 240d;landmark mast 0.52 51.65 Canewdon in 300d;landmark mast -1.20 50.60 Ventnor in 360d;dial floor.guns 90% for 6
+told Britain builds a chain of radar stations along its coast
+answer Five round the mouth of the Thames, to begin with
+stands
+costs Three are ready in a year, and one of them works.
+gives gold -10;landmark mast 1.40 51.99 Bawdsey in 240d;landmark mast 1.34 51.14 Dover in 420d
+told Britain builds its first radar stations round the Thames
+answer Concrete ears on the cliffs. We know what they do
+costs They are twenty feet high, and very fine. On the day of the trial they hear a milk cart.
+gives study chain -300;dial floor.guns 106% for 4;will -1
+told Britain listens for aircraft with concrete mirrors
+
+letter gb_malta
+from GB
+writer The Commander-in-Chief, Mediterranean
+title Sixty miles from Sicily
+place 14.45 35.88 Malta
+sign anchor
+need from:1936-04-20, !held:austria, !beaten:IT
+weight 58
+text When it looked like war with Italy last autumn, the Mediterranean Fleet left Malta by night and went to Alexandria. Malta has twelve guns against aircraft. A bomber from Sicily needs twenty minutes, and may choose its dockyard at leisure.
+text The Air Staff says that the island cannot be held. The Admiral asks whether anybody has told the people who live on it.
+source PLAYFAIR_1 chapter 1; the twelve guns and the move of 1935 from memory. His question is ours
+answer Guns, shelters in the rock, and fighters
+costs The limestone is soft, and everybody lends a hand. In the arsenals at home there are holes on the shelves.
+gives dig 660 14.42 35.90 16 Malta in 240d;dial floor.guns 87% for 5;alarm IT 5;will 1
+told Britain fortifies Malta
+answer Alexandria, then. Build it there
+costs Four hundred thousand Egyptians watch a harbour grow that is not theirs, under guns that are not theirs either.
+gives dig 560 29.90 31.17 22 Alexandria in 270d;dial floor.guns 91% for 4;gold -12;alarm IT 3
+told Britain builds a base for its fleet at Alexandria
+answer It is an imperial fortress, and says so on the gate
+stands
+costs He is told that the matter is in hand. It is in several hands.
+gives alarm IT -1;will -1
+told Malta stays as it is
+
+letter gb_nuffield
+from GB
+writer The Air Minister
+title Two lords and one engine
+place -1.99 52.40 Longbridge
+sign factory
+need britishprogramme|from:1936-06-15, !held:austria
+weight 57
+text Motor firms are to run halls beside their own in which they learn to make aircraft engines, before anybody needs them. Lord Austin has said yes. Lord Nuffield will make whole engines or none, says that the Ministry does not understand business, and has gone home to Oxford.
+text The Minister has bitten through a pipe. He asks whether he may build the halls with the State's money, and let whoever likes it come and work in them.
+source WP_SHADOW; POSTAN chapter 2. The pipe is ours
+answer The State builds them, and more than we need now
+costs Halls stand near Birmingham in which nobody works yet. Members ask in the House what they are for, and are told.
+gives gold -60;dial floor.planes 116% for 8 in 4;landmark factory -1.99 52.40 Longbridge in 360d;landmark factory -1.45 52.44 Coventry in 420d;will 1;alarm DE 1
+told Britain builds shadow factories in the Midlands
+answer Whoever wants to, and part by part
+stands
+costs Seven firms each make a seventh of an engine. In the end it fits.
+gives gold -12;landmark factory -1.99 52.40 Longbridge in 510d
+told Seven motor firms learn to make parts of aircraft engines
+answer Give Lord Nuffield what he wants
+costs He is delighted, and begins with the drawings, which he improves.
+gives gold -30;dial floor.planes 86% for 4;dial floor.planes 113% for 8 in 4
+told Lord Nuffield builds aircraft engines in his own way
+
+letter gb_airpact
+from DE
+writer The German Ambassador
+title Let us count aircraft
+place 13.40 52.52 Berlin
+sign plane
+need held:rhineland, from:1936-07-20, !held:austria, !beaten:DE
+weight 52
+text Herr von Ribbentrop proposes that both countries should count their aircraft and agree on a number. It would spare the taxpayer much. It worked with ships.
+text The number that he has in mind is Germany's of the year after next. He leaves a photograph of himself with it, signed.
+source memory: talks about an air pact, 1935 to 1937, and the naval agreement of 18 June 1935. The photograph is ours
+answer Agree on a number
+costs Ours is reached in the spring, and the works at Hendon have nothing to do until his is.
+gives alarm DE -7;alarm FR 6;alarm CZ 3;dial floor.planes 90% for 6;will -3
+told Britain and Germany agree on how many aircraft each may have
+answer Go on talking until Easter
+stands
+costs We learn something: he always gives a round figure, and Paris always hears of it.
+gives alarm DE -1;alarm FR 1
+told Britain talks with Berlin about counting aircraft
+answer With Paris at the table, or not at all
+costs He has to ask in Berlin. There they had hoped that we should not ask.
+gives alarm DE 3;alarm FR -4;will 1
+told Britain will count aircraft only with France at the table
+
+letter gb_jarrow
+from GB
+writer Miss Wilkinson, Member for Jarrow
+title Two hundred men and a dog
+place -1.49 54.98 Jarrow
+sign crowd
+need from:1936-10-05, !from:1937-05-01
+weight 72
+days 9
+text Two hundred men have walked from Jarrow to London, two hundred and ninety miles, with a petition in an oak box and a dog that joined them on the way. At Palmer's yard, where destroyers used to be built, nothing has been built for four years. The other yards had bought it and closed it.
+text Miss Wilkinson, who has walked part of it with them, does not ask for alms. She asks what a country that is looking for shipwrights does with eight thousand of them.
+source WP_JARROW: 5 to 31 October 1936, some 200 men; the yard closed by National Shipbuilders Security. Eight thousand from memory
+answer Open the yard. We need destroyers
+costs The other yards send a lawyer. On the first morning the men are there an hour before the gate is opened.
+gives gold -55;dial floor.ships 113% for 8;landmark factory -1.49 54.98 Jarrow in 210d;will 4
+told The yard at Jarrow builds ships again
+answer A works for steel tubes, and orders for it
+costs It takes three hundred men, and is shown to every visitor.
+gives gold -25;dial floor.guns 105% for 6 in 3;will 1
+told A steelworks opens at Jarrow
+answer Thank them for walking so quietly
+stands
+costs Each of them gets a pound for the train. At home they find that their dole has been stopped for those days: they had not been available for work.
+gives will -3
+told The men of Jarrow go home by train
+
+letter gb_king
+from CA
+writer The Prime Minister of Canada
+title Whom a King may marry
+need from:1936-11-16, !from:1937-02-01
+weight 78
+days 8
+text The King wishes to marry a lady who has two husbands living. Since five years ago every Dominion has a word in who wears the crown, and whose head is on its coins. Ottawa has been asked what it thinks, and answers that it thinks of nothing else.
+text The government can do no business. An aircraft programme, two bills and the French Ambassador are waiting in the corridor.
+source memory: the abdication crisis of November and December 1936 and the Statute of Westminster. The corridor is ours
+answer His ministers advise him, and he must choose
+stands
+costs He chooses. For one evening the whole country sits round its wireless, and the next morning the French Ambassador is let in.
+gives alarm CA -3;alarm AU -2;staff 101
+told The King abdicates, and his brother takes his place
+answer Time, until after the Coronation
+costs Everybody takes sides, for five months. In Berlin they say that England has become interesting.
+gives will -5;alarm CA 3;alarm AU 4;alarm DE -1;staff 104
+told Britain waits for its King to make up his mind
+answer Let him ask the people himself, on the wireless
+costs He speaks well. Half of them are in tears and the other half at the telephone.
+gives will -2;alarm CA 5;alarm AU 5;alarm FR 2
+told The King speaks to his people about his marriage
+
+letter gb_pictures
+from GB
+writer The Postmaster General
+title Pictures through the air
+place -0.13 51.59 Alexandra Palace
+sign mast
+need from:1936-11-05, !held:austria
+weight 46
+text From a tower in the north of London the BBC sends out moving pictures, for two hours a day, to some four hundred houses. There is a lady who sings and a man with a horse. It costs a great deal, and the Treasury asks what it is good for.
+text At Bawdsey they know. The valves and tubes that show the horse also show an aircraft, and only two firms can make them. They make them because somebody buys the sets.
+recall said:gb_bawdsey-3 = At Bawdsey they did know. The house is to be let.
+source memory: the television service from 2 November 1936; the use of its receivers in the first radar for aircraft
+answer Pay for the horse, and order the tubes
+costs In the Edgware Road a horizon can be bought for a hundred guineas. Behind the shop somebody solders it into a crate with "Air Ministry" on it.
+gives gold -10;study airradar 250;landmark mast -0.13 51.59 Alexandra Palace in 60d;will 1
+told Britain pays for television, and for its valves
+answer Two hours a day, and no more money
+stands
+costs The lady goes on singing.
+gives gold -1
+told Britain has television for two hours a day
+answer Wireless is enough for anybody
+costs The tower goes dark. The engineers of one of the two firms get letters from New Jersey.
+gives gold 5;study airradar -250;alarm US -1
+told Britain gives up television
+
+letter gb_gibraltar
+from GB
+writer The Governor of Gibraltar
+title Into the Rock
+place -5.35 36.14 Gibraltar
+sign bunker
+need rising, !beaten:ES
+weight 53
+text Since there is a war on the other side of the wire, the Governor has had a new map drawn. It shows Spanish guns on three sides of him, most of them made in Germany and all of them quite new. On the fourth side is the sea.
+text He has guns too, all of which point there. He would like to go inside: tunnels, a hospital, water and bread for a year, all within the Rock.
+source memory: the guns on the Spanish side from 1936 on, and the tunnels of Gibraltar, most of which were dug from 1940 on. The new map is ours
+answer Send him miners
+costs Cornishmen, who have never been so warm. What they bring out of the Rock is tipped into the sea and becomes a runway.
+gives dig 780 -5.35 36.14 12 Gibraltar in 300d;gold -10;dial floor.guns 93% for 4;alarm ES 2;alarm IT 1
+told Britain digs into the Rock of Gibraltar
+answer Four guns that point the other way
+stands
+costs They are placed where they are not seen. The Spanish wave to them.
+gives dig 320 -5.35 36.14 12 Gibraltar in 150d;alarm ES 1
+told Gibraltar gets some guns that point to Spain
+answer Whoever wins in Spain will need our trade
+costs It is what the City says, and it may be right. The Governor buys a second telescope.
+gives alarm ES -3;gold 4;will -1
+told Gibraltar stays as it is
+
+# ==== 1937
+letter gb_masks36
+from GB
+writer The Home Office
+title A mask for everybody
+place -2.48 53.75 Blackburn
+sign factory
+need from:1937-01-15, !held:sudetenland
+weight 49
+text In a mill at Blackburn half a million gas masks are being made every week, of rubber, tin and celluloid. The Home Office asks for how many people. It has a list: men, women, children over four, postmen with beards.
+text For infants there is nothing yet. An official has written beside it: "to be considered".
+source memory: the respirator factory at Blackburn, opened in January 1937; COLLIER; TITMUSS. The beards are ours
+answer For everybody, and for the infants first
+costs It is the largest order for rubber that there has ever been. Mothers are shown how to pump.
+gives gold -40;will 4;goods rubber -4;dial floor.guns 92% for 4
+told Britain orders a gas mask for everybody
+answer For the large towns
+stands
+costs They lie in sheds, in cartons with a string. Nobody says how many are missing.
+gives gold -12;will 1
+told Britain lays in gas masks for its large towns
+answer Guns against aircraft, so that nobody needs one
+costs The mill goes back to cotton. Two months later Birmingham asks where its guns are.
+gives dial floor.guns 110% for 4;will -2;gold -6
+told Britain spends its money for gas masks on guns
+
+letter gb_hobart
+from GB
+writer Brigadier Hobart, 1st Tank Brigade
+title A brigade that does not wait
+place -1.72 51.22 Salisbury Plain
+sign tents
+need from:1937-02-10, !held:prague
+weight 56
+text On Salisbury Plain Brigadier Hobart has led a whole brigade of tanks by wireless, sixty miles by night, into the back of an army that was still having breakfast. The umpires decided that it had been impossible, and ordered everybody back.
+text The General Staff thinks of a mobile division, led by a cavalryman, with much cavalry in it. The Brigadier has written fourteen letters about that. This is the shortest.
+source WP_HOBART; memory: and the Mobile Division of 1937 under a gunner after the quarrel over a cavalryman. The fourteen letters are ours
+answer Give him the division
+costs Three generals ask to be placed on half pay. He finds that quite sufficient.
+gives raise -1.66 51.24 Tidworth = 1st Tank Division = British armoured division in 330d;dial floor.guns 90% for 6;drill -4;alarm DE 2;will 1
+told Britain gives Brigadier Hobart a division of tanks
+answer A cavalryman gets it, and is to learn
+stands
+costs He learns. He begins with the names of the parts.
+gives drill 2
+told A cavalry general is to lead Britain's mobile division
+answer Send the Brigadier to Egypt
+costs Out of old lorries, sand and other people's sleep he makes something there that everybody has to look at.
+gives drill 7;alarm IT 3;will -1
+told Brigadier Hobart goes to Egypt
+
+letter gb_ndc
+from GB
+writer The Chairman of the Stock Exchange
+title A tax on growing
+place -0.09 51.51 London
+sign gold
+need from:1937-04-20, !from:1937-10-01
+weight 71
+days 10
+text The Chancellor wants arms to be paid for by whoever grows rich by them: a third of every profit that is higher than in other years. In the City men who have not run since school have been seen running. In one week shares have lost as much as the whole tax would bring in in five years.
+text The Chairman asks whether it was meant like that. He adds that the word "bolshevism" has been used, and not by him.
+source HC_NDC37; HANCOCK; memory: the flat five per cent of June 1937. The running is ours
+recall said:gb_city-3 = The country had been told what defence costs. The City, it seems, had thought that somebody else was meant.
+answer The tax stays as it is
+costs Some firms grow more slowly from then on, on paper and otherwise. In Coventry the men at the bench hear of it with interest.
+gives gold 95 in 150d;will 3;dial floor.planes 87% for 5
+told Britain taxes the profits of rearmament
+answer Five per cent of everybody's profit, and peace
+stands
+costs It brings in the same money. The City gives a dinner for the man who thought of it.
+gives gold 60 in 150d;will -1
+told Britain taxes all profits a little, and the City is content
+answer No tax. Borrow it
+costs Posters show a bulldog. The grandchildren are not asked.
+gives gold 40;gold -30 in 360d;alarm DE 1
+told Britain borrows for its arms
+
+letter gb_asdic
+from GB
+writer The Admiralty
+title A submarine can be heard
+place -2.43 50.57 Portland
+sign anchor
+need from:1937-03-10, !held:prague
+weight 47
+text At Portland the Admiralty listens for submarines, with a set that sends out a note and waits for it to come back. In the exercises it finds them every time. The exercises are held by day, in fine weather, and the submarines may not come up.
+text The Admiralty writes that the danger of 1917 will never return. One captain has added in pencil that he had been twenty minutes late once, and at night, and that nobody had heard him.
+source ROSKILL chapter 3; memory: the Admiralty's confidence of 1937. The captain is ours
+answer Let them come up, at night, in winter
+costs They sink the convoy four times. The report is stamped "Secret", and then read.
+gives study asdic 200;study direction 250;drill 4;gold -4;will -1
+told The Royal Navy practises against submarines at night
+answer It is proven. Build cruisers
+costs They are handsome ships, and can be heard for miles.
+gives dial floor.ships 107% for 6;gold -12;study asdic -150
+told The Admiralty believes that it has beaten the submarine
+answer More of the same exercises
+stands
+costs In fine weather, with success.
+gives gold -1
+told The Royal Navy practises against submarines
+
+letter gb_canberra
+from AU
+writer The Prime Minister of Australia
+title How many ships, and in how many days?
+need from:1937-05-12, !held:prague
+weight 60
+text The Dominions have come for the Coronation, and stay for a conference. Mr Lyons asks what happens if there should be trouble in Europe and in the East on the same day. It is a simple question, he says, and he comes from a simple country.
+text At Singapore stands the finest naval base in the world. It has a dock for the largest ships there are. There are no ships in it, and the guns are still on their way.
+source memory: the Imperial Conference of May and June 1937; the base opened on 14 February 1938; data/navy. His question is ours
+answer The main fleet, in seventy days
+stands
+costs The Admiralty has underlined "seventy", and the Treasury "main". He writes down both.
+gives alarm AU -4;alarm NZ -4;alarm JP 1
+told Britain promises Australia that a fleet would sail for Singapore
+answer Guns and aircraft for Singapore, this year
+costs They come out by way of the Cape, with sun helmets. Folkestone gets its guns a year later.
+gives gold -45;dial floor.guns 86% for 5;favour AU 7 gave Singapore its guns before our own coast had them;alarm AU -7;alarm NZ -6;alarm JP 4
+told Britain sends guns and aircraft to Singapore
+answer Europe first. Tell him so
+costs He is silent for a while. Then he asks for the address of an aircraft works in California.
+gives alarm AU 9;alarm NZ 7;alarm FR -3;alarm US -1;will 1
+told Britain tells Australia that Europe comes first
+
+letter gb_whittle
+from GB
+writer Flight Lieutenant Whittle
+title An engine without a propeller
+place -1.26 52.37 Rugby
+sign plane
+need from:1937-05-20, !held:prague
+weight 51
+text In a shed at Rugby a flight lieutenant has built an engine that sucks air in at the front and burns it. It has no propeller. On the first day it ran away with itself, howling, while everybody else ran out of the shed. He stayed, because he could not move for fright.
+text The Air Ministry has looked at his patent once already, and let it lapse, since five pounds would have been due. He is a serving officer. He is allowed to work on it six hours a week.
+source memory: the first run of 12 April 1937 and Whittle's own account of it; the patent of 1930
+answer Give him the shed, thirty men and his time
+costs An expert proves on two sheets that it cannot work. He is given an ear-plug.
+gives gold -8;study jetengine 350
+told Britain pays for an engine without a propeller
+answer Five thousand pounds, and a report every quarter
+stands
+costs He writes the reports at night. By day he looks for steel that does not melt.
+gives gold -1;study jetengine 40
+told The Air Ministry takes an interest in a strange engine
+answer Piston engines will do for this war and the next
+costs He patents it again, with his own five pounds. In Rostock somebody has the same idea, and an employer.
+gives study jetengine -350;gold 1
+told The Air Ministry has no use for an engine without a propeller
+
+letter gb_petrol
+from GB
+writer The Committee of Imperial Defence
+title Petrol out of coal
+place -1.29 54.60 Billingham
+sign factory
+need from:1937-06-20, !held:prague
+weight 47
+text At Billingham petrol is made out of Durham coal: a hundred and fifty thousand tonnes a year, four times as dear as the petrol of Texas. Durham would like ten such works. So would two Admirals.
+text Lord Falmouth has been asked to find out which is better in a war, a works that a bomber can find, or a tanker that a submarine can find. He has visited both, and would like to have tanks under the ground.
+source BGS; memory: the Falmouth Committee of 1937 and 1938. His visits are ours
+answer Two more works, in Durham and in Wales
+costs They cost almost as much as a battleship and will be ready when they are ready. In the pits men are taken on.
+gives gold -80;study coalpetrol 250;goods petrol 40 in 330d;landmark factory -3.35 51.75 Merthyr Tydfil in 360d;will 2;dial floor.planes 88% for 5
+told Britain builds more works that make petrol out of coal
+answer Tanks under the ground, and full
+stands
+costs They are dug into hillsides by people who were told that it was a reservoir. It is.
+gives gold -26;goods petrol 180 in 210d;goods fueloil 220 in 260d
+told Britain lays in oil under the ground
+answer The sea has always been ours
+costs It is the cheapest of the three. The two Admirals write to The Times.
+gives gold 12;will -1
+told Britain relies on its tankers
+
+letter gb_matruh
+from GB
+writer The General commanding in Egypt
+title The end of the railway
+place 27.24 31.35 Mersa Matruh
+sign bunker
+need axis, from:1937-07-10, !beaten:IT
+weight 51
+text By the treaty of last summer we defend Egypt, and do it from behind the Canal. The Italians have driven a road along the whole coast of Libya, up to a wire fence. The General has followed ours in the other direction. It stops at Mersa Matruh, at a railway station with one hotel.
+text From the fence to the Canal it is four hundred miles without a hill. He asks where he may stop somebody.
+source PLAYFAIR_1 chapter 1; WP_EGYPT36; the Italian coast road, opened in March 1937, from memory. The hotel is ours
+answer At Matruh: dig, and lay a second track
+costs Ditches run through the sand from the sea to the salt. Every storm fills them, and every morning they are dug again.
+gives dig 640 27.24 31.30 34 Mersa Matruh in 240d;dial floor.rail 84% for 4;gold -10;alarm IT 5
+told Britain fortifies Mersa Matruh
+answer Nowhere in particular. Give him lorries
+costs They break down more often than camels, and are mended faster.
+gives drill 6;dial route.trucks_out 80% for 4;alarm IT 2
+told Britain's troops in Egypt get lorries for the desert
+answer There is a desert in the way
+stands
+costs He knows. He has just come through it, in a Ford.
+gives alarm IT -1
+told Britain keeps its few battalions at the Canal
+
+letter gb_ankara
+from TR
+writer The Turkish Ambassador
+title Guns, or a guarantee, or both
+place 26.40 40.15 The Dardanelles
+sign bunker
+need from:1937-08-15, !beaten:TR, !held:prague
+weight 46
+text Turkey has its Straits back, and wants to put guns on them. It has asked in Essen, where they were very friendly and wanted chrome. It has asked in Pilsen. Now it asks at Barrow, where the man at the desk wanted to be paid.
+text The Ambassador would pay as well, he says, over ten years and with figs and tobacco. He mentions that whoever gives him the guns also gives him the shells.
+source memory: Montreux, July 1936; the British credits to Turkey of May 1938. The man at the desk is ours
+answer Sixteen million pounds, and no hurry about the figs
+costs Coastal guns meant for Dover are fired in at Gallipoli, by people who were there last time.
+gives gold -60;dial floor.guns 90% for 4;favour TR 10 lent it the money for its Straits;alarm TR -8;alarm IT 3;alarm DE 2;pace TR 14 for 6
+told Britain lends Turkey money for guns
+answer Six million, and a list of what we can spare
+stands
+costs The list is short. He has it framed.
+gives gold -16;alarm TR -2
+told Britain lends Turkey a little
+answer He is right about Essen
+costs Then it will be chrome for Krupp guns. He is sorry, and quite sincerely.
+gives alarm TR 5;alarm DE -1;gold 5
+told Turkey buys its guns in Germany
+
+letter gb_scapa
+from GB
+writer The Admiral commanding Orkney
+title A gap at high water
+place -3.05 58.90 Scapa Flow
+sign anchor
+need from:1937-09-20, !beaten:DE
+weight 54
+text The Home Fleet is to lie at Scapa again. The Admiral has rowed round it. Of the eastern entrances one has a wreck in it from the last war that has moved a little. At high water there are fifty feet beside it, and nobody lives there but seals.
+text He would undertake to bring a submarine through it himself, he writes. He knows of an old steamer that would fill the gap. She is for sale.
+source ROSKILL chapter 5; WP_FRENCH; memory: the bargaining, and the blockship that came a day too late in October 1939. The seals are ours
+answer The steamer, and nets, booms and guns
+costs She goes down exactly where he wants her. Then come eleven others.
+gives dig 580 -3.05 58.88 18 Scapa Flow in 210d;landmark anchor -3.05 58.90 Scapa Flow in 210d;gold -14;dial floor.guns 94% for 4
+told Britain closes the entrances of Scapa Flow
+answer Offer two thirds of her price
+stands
+costs The owner writes back, then the Treasury, then the owner. She has good lines, says the Admiral.
+gives gold -1
+told The Admiralty bargains over a steamer for Scapa Flow
+answer The fleet lies at Rosyth
+costs It is a day farther from the Atlantic, and there are dances.
+gives dig 420 -3.45 56.02 16 Rosyth in 150d;gold -6;will -1
+told The Home Fleet is to lie at Rosyth
+
+letter gb_dowding
+from GB
+writer Air Chief Marshal Dowding
+title From the mast to the pilot
+place -0.32 51.62 Bentley Priory
+sign mast
+need said:gb_bawdsey, !said:gb_bawdsey-3, from:1937-10-15
+weight 58
+text The masts see an aircraft a hundred miles out. What then? Sir Hugh Dowding has had it tried with stop-watches. A message needed eleven minutes from the green line to the pilot, by way of four telephones, two of which were engaged.
+text He wants one house under the ground with one table, on which young women push small flags about with croupiers' rakes, and a line of its own from there to every airfield. The Post Office says: in three years.
+recall said:gb_bawdsey-1 = Twenty houses will soon be asking him to come to the telephone at the same time.
+source COLLIER chapter 3; memory: Bentley Priory, the filter room and the table. The eleven minutes are ours
+answer One table, and lines before everybody else's
+costs People in Watford wait two years longer for their telephone. It is said that a bookmaker has complained.
+gives study control 300;staff 96;gold -22;landmark mast -0.32 51.62 Bentley Priory in 210d
+told Fighter Command gets a table, and lines of its own
+answer When the Post Office can
+stands
+costs Three years, then. He goes back and draws the table himself.
+gives gold -4
+told Fighter Command waits for its telephone lines
+answer Standing patrols over the sea. That is simpler
+costs They use up engines, petrol and pilots, and meet one another.
+gives study control -250;dial spares 125% for 4;goods avgas -6;drill 3
+told Fighters are to patrol over the sea
+
+letter gb_generals
+from GB
+writer The War Minister
+title Sixty-three, on the average
+place -0.13 51.50 London
+sign tents
+need from:1937-11-10, !held:prague
+weight 59
+text Mr Hore-Belisha has found out how old his generals are. The Army Council is sixty-three on the average, and was at its best at Loos. He proposes to retire all of it in one week and to put a man of fifty-one with a Victoria Cross in charge.
+text He is a man who lights road crossings with orange globes, and likes to be photographed. The generals have noticed both.
+source memory: the changes of December 1937, Lord Gort as Chief of the Imperial General Staff, the beacons. The average age is ours
+answer All of them, before Christmas
+stands
+costs It is in the newspapers before it is in their letters. Lord Gort sleeps on the floor, to keep in practice.
+gives staff 97;will 1
+told The Army Council is retired, and Lord Gort leads the General Staff
+answer Those who can still ride may stay
+costs All of them can still ride.
+gives will -2;staff 104
+told The Army Council stays
+answer Take the captains' word for who is any good
+costs Four hundred majors are asked to go into business. In the messes there are new names, and people who open windows.
+gives staff 91;drill 9;will -2
+told Britain's army promotes its young officers
+
+letter gb_greys
+from GB
+writer The Colonel of the Royal Scots Greys
+title Grey horses
+place -3.19 55.95 Edinburgh
+sign tents
+need from:1938-01-10, !held:prague
+weight 45
+text The cavalry is to give up its horses. The Colonel of the Scots Greys has therefore written to every Member of Parliament from Scotland, and asked how many of them would like to tell their constituents.
+text He encloses a painting of Waterloo. The horses in it are grey, he points out, and so is the paint on a tank.
+source memory: the Colonel's letter to the Scottish Members in 1938. The painting is ours
+answer Tanks for all of them, Greys too
+costs There is a last parade at Redford. Nobody mentions what happens to the horses, so everybody asks.
+gives drill 9;dial floor.tanks 108% for 4;gold -8;will -1
+told The last cavalry regiments of Britain give up their horses
+answer The Greys and the Royals keep theirs
+stands
+costs Two regiments go on smelling of saddle soap. The Members are relieved.
+gives will 1
+told Two British regiments keep their horses
+answer Horses do not need petrol
+costs It is the best sentence in the whole debate, and it carries the day.
+gives drill -5;goods petrol 5;will 2
+told The British cavalry keeps its horses
+
+letter gb_harbours
+from Ireland
+writer Mr de Valera
+title Three harbours
+place -8.30 51.85 Cobh
+sign anchor
+need from:1938-01-25, !beaten:GB
+weight 61
+text British gunners still sit at Cobh, Berehaven and Lough Swilly, under a treaty of 1921. Mr de Valera would like them to go home. He would then pay ten million pounds, once and for all, for land that Irish farmers have been paying for by the year since Mr Gladstone.
+text The Chiefs of Staff say that in a war they would want the harbours back. They add that they would need a division to hold them against people who did not want them there.
+source WP_TREATYPORTS; the agreement of 25 April 1938; the ten million from memory
+answer Give them back, and take the ten million
+stands
+costs The Irish gunners salute when the flag goes down. Mr Churchill makes a speech about it that hardly anybody listens to.
+gives gold 120;will -1;drill 1
+told Britain gives Ireland back its three harbours
+answer Give them back, for a promise about the next war
+costs He promises that nobody shall use Ireland against us. That we may use it he does not promise, and says so twice.
+gives gold 60;will 1
+told Ireland promises that nobody will use it against Britain
+answer Keep them
+costs The gunners stay behind their wire. A battalion comes to guard the gunners.
+gives gold -8;dig 420 -8.30 51.83 14 Cobh in 210d;drill -2;alarm US 4;alarm CA 2;will 1
+told Britain keeps its harbours in Ireland
+
+# ==== After Vienna: 1938
+letter gb_engineers
+from GB
+writer The Amalgamated Engineering Union
+title Who may stand at a lathe
+place -1.51 52.41 Coventry
+sign factory
+need held:austria|from:1938-03-25, !beaten:DE
+weight 63
+text The Prime Minister has asked the engineers for help. It is the first time since the General Strike that he has asked them for anything. More people are to be let to the machines: men who have learnt for six weeks and not for seven years, and women.
+text Mr Little of the union has been through that once, in 1915. He was promised then that everything would go back afterwards. He would like to have it in writing this time, he says, and in ink.
+source HANCOCK chapter 2; POSTAN chapter 3; memory: the Prime Minister and the unions, March 1938. The ink is ours
+answer In writing, and in ink
+costs The employers find that it will cost them something after the war. It is the first time that anybody has spoken of after.
+gives dial floor.planes 115% for 6;dial floor.guns 112% for 6;will 2;gold -12
+told Unions and government agree on who may stand at a lathe
+answer In April. First let the firms and the men talk
+stands
+costs They talk. They have known one another for a long time.
+gives dial floor.planes 107% for 4
+told Unions and firms talk about new workers
+answer They will be needed whether they like it or not
+costs Eleven thousand aircraft workers have a day off on that account, and nobody has given it to them.
+gives dial floor.planes 80% for 3;will -3;gold 8
+told Britain's engineers strike for a day
+
+letter gb_whales
+from GB
+writer The Food (Defence Plans) Department
+title Whale oil
+place -3.00 53.41 Liverpool
+sign bread
+need held:austria|from:1938-04-20, !beaten:DE
+weight 55
+text Out of three slices of bread two come by sea. A man in the Department has therefore written down what a country would buy if it were afraid: wheat, sugar and whale oil. He has also written down that nobody must notice, for then it costs double.
+text He would do it himself, over a month, through three brokers who do not know of each other. He only needs eight and a half million pounds and somebody who signs without reading the title.
+source HANCOCK; memory: the secret purchases of April 1938 of wheat, sugar and whale oil for 8.5 million pounds. The three brokers are ours
+answer Buy it, and say nothing
+stands
+costs For three weeks a rumour goes round Rotterdam that the King of Sweden has gone mad about margarine.
+gives goods grain 400 in 40d;gold -95
+told Somebody buys a great deal of wheat and whale oil in London
+answer Bread for a whole year
+costs Now everybody notices. The silos are full up to the roof, and then the cinemas.
+gives goods grain 1500 in 70d;gold -230;will 2;alarm DE 2
+told Britain lays in bread for a year
+answer We have a navy for that
+costs He goes home and buys whale oil for himself.
+gives gold 10;will -1
+told Britain buys no stores of food
+
+letter gb_bletchley
+from GB
+writer Admiral Sinclair
+title A captain's shooting party
+place -0.74 52.00 Bletchley
+sign crowd
+need held:austria|from:1938-05-30, !beaten:DE
+weight 50
+text The head of the Secret Service has bought a country house in Buckinghamshire, with a lake and a great many gables. He needed a place for the people who read other people's telegrams, and could find no ministry that would pay for it. So he paid for it himself.
+text The first of them have been there for a week, as Captain Ridley's shooting party, and brought a good cook from the Savoy. He would now like four thousand telephone wires, and professors.
+source memory: Bletchley Park, bought by Sir Hugh Sinclair in May 1938 for some 6,000 pounds; Captain Ridley's shooting party
+answer Wires, professors, and his money back
+costs At Cambridge people are asked whether they can do crosswords and keep quiet. Surprisingly many can.
+gives gold -6;study codes 300;landmark mast -0.74 52.00 Bletchley in 90d
+told Some professors go shooting in Buckinghamshire
+answer The house, yes. The professors when there is a war
+stands
+costs They get a letter that they are to keep in a drawer.
+gives gold -1;landmark mast -0.74 52.00 Bletchley in 180d
+told A country house in Buckinghamshire changes hands
+answer Gentlemen do not read each other's mail
+costs He keeps the house. It has a good lake.
+gives study codes -300;alarm DE -1;will 1
+told Britain's codebreakers stay in London
+
+letter gb_bromwich
+from GB
+writer The new Air Minister
+title A thousand Spitfires in one hall
+place -1.80 52.52 Castle Bromwich
+sign factory
+need held:austria|from:1938-05-20, !beaten:DE
+weight 62
+text Lord Nuffield is speaking to the Ministry again. He would build a hall near Birmingham, the largest in the country, and turn out sixty Spitfires a week in it, as he turns out motor cars. He says that aircraft makers make aircraft as if they were violins.
+text At Southampton, where they are made like violins, forty men have needed two years for the wings of the first.
+recall said:gb_nuffield-3 = He mentions in passing that he had already been right about the engines.
+recall said:gb_nuffield-1 = He would not set foot in the halls that the State has built for Lord Austin. He wants one of his own.
+source WP_SHADOW: Castle Bromwich, begun in July 1938, no aircraft before June 1940; the wings from memory
+answer Let him, in his own way
+stands
+costs The hall is magnificent. The drawings are changed three times a week, and Lord Nuffield does not like drawings that change.
+gives gold -40;landmark factory -1.80 52.52 Castle Bromwich in 360d;dial mix.hurricane 118% for 8 in 5
+told Lord Nuffield builds a hall for a thousand Spitfires
+answer Give the hall to those who make the violins
+costs They come from Southampton with their jigs, and look for a place to begin. By the second winter it runs.
+gives gold -48;landmark factory -1.80 52.52 Castle Bromwich in 300d;dial mix.hurricane 145% for 8 in 3
+told Supermarine builds a second works near Birmingham
+answer Forty small shops along the Solent
+costs Laundries, a bus garage and a strawberry store make ribs and rudders. No bomber will ever find all of them.
+gives dial mix.hurricane 122% for 6 in 1;gold -12;staff 101
+told Spitfires are made in laundries and bus garages
+
+letter gb_hudson
+from US
+writer Mr Lockheed's salesman
+title Two hundred, for cash
+place -118.35 34.18 Burbank
+need held:austria|from:1938-06-10, !beaten:DE
+weight 54
+text Our mission in California was shown a wooden model of an airliner. The gentlemen said politely that they would need a bomber. Five days later the same firm had one, of wood as well, with a gun in it. They would make two hundred, and more if we liked. They have hardly made two hundred of anything before.
+text The Treasury counts the dollars. Our own makers point out that they exist.
+source POSTAN; memory: the mission of April 1938, the wooden model, the order for 200 Hudsons of June. The remark of our makers is ours
+answer Two hundred
+stands
+costs They come over in crates, on time. That makes some people thoughtful.
+gives gold -70
+told Britain orders two hundred aircraft in America
+answer Four hundred, and the firm may build a new hall
+costs It is the first hall over there that we have paid for. It will not be the last thing.
+gives gold -150;dial route.hudsons 200% for 8;alarm US -4;favour US 3 paid for its first new aircraft works
+told Britain orders four hundred aircraft in America
+answer British pilots fly British aircraft
+costs The makers are touched. They promise the first ones for 1940.
+gives dial route.hudsons 15% for 8;gold 40;alarm US 2
+told Britain buys no aircraft in America
+
+letter gb_rolls
+from GB
+writer Rolls-Royce, Derby
+title A hundred and ten hours
+place -2.44 53.10 Crewe
+sign factory
+need held:austria|from:1938-07-05, !beaten:DE
+weight 52
+text Every fighter and most of the new bombers fly with one engine, and it is made in one town. Its cylinder blocks leak now and then. A foreman files the bearings by hand and hears whether they are right.
+text The firm would build a second works at Crewe, where people know about locomotives. It has asked the Ministry to say yes before the potatoes on the field are lifted.
+source POSTAN; memory: Rolls-Royce at Crewe, begun in July 1938. The foreman is ours
+answer Yes, and pay for the potatoes
+stands
+costs The first engine runs ten months after the first sod. The foreman has gone there, with his ear.
+gives gold -30;landmark factory -2.44 53.10 Crewe in 300d;dial floor.planes 107% for 8 in 3
+told Rolls-Royce builds a second works at Crewe
+answer And a third, near Glasgow
+costs It is far from every bomber and from every engine fitter. They are taught, by the hundred, in a dance hall.
+gives gold -75;landmark factory -2.44 53.10 Crewe in 300d;landmark factory -4.36 55.86 Glasgow in 480d;dial floor.planes 114% for 8 in 4;dial floor.guns 94% for 4
+told Rolls-Royce builds works at Crewe and Glasgow
+answer Let the Americans make it
+costs They read the drawings, and send them back: no engine could be made from that. They would draw it again, for money.
+gives gold -40;favour US 4 gave it the drawings of our best engine;alarm US -3;study line 200
+told American engineers draw a British engine anew
+
+letter gb_runciman
+from CZ
+writer Lord Runciman, Prague
+title A mediator
+place 14.42 50.09 Prague
+sign crowd
+need open:sudetenland, !war:CZ, !beaten:CZ
+weight 88
+days 9
+text Lord Runciman, who has built ships and served in cabinets, has been sent to Prague as a friend of both sides. He spends the week with ministers and Sunday with counts. The counts have the better cooks, and all belong to one side.
+text Prague has offered nearly everything by now. He has noticed that each offer frightens the other side, as if it had been told not to accept. He is seventeen days from his grouse, and asks what London would like to read.
+source memory: the mission of August 1938 and its week-ends; WP_MUNICH. The question is ours, and the offers are those of the fourth plan
+answer What he has seen: that nobody wants to agree
+costs It is printed, and for some days people speak of Czechoslovakia as if it could be looked up.
+gives alarm CZ -6;alarm FR -4;alarm DE 5;favour CZ 5 said in print who did not want to agree;will 2;alarm SU -2
+told Lord Runciman reports that Berlin does not want an agreement
+answer That both have a case
+stands
+costs He can write that in his sleep.
+gives alarm CZ 2
+told Lord Runciman finds that both sides have a case
+answer That the border lands had better go
+costs Berlin thanks him for the wording and uses it. It had not hoped for so good an English.
+gives alarm CZ 9;alarm FR 3;alarm DE -5;alarm SU 5;press CZ;will -4
+told Lord Runciman recommends that Prague give up its border lands
+
+letter gb_parks
+from GB
+writer The Home Secretary
+title Trenches in Hyde Park
+place -0.17 51.51 London
+sign crowd
+need open:sudetenland|open:danzig
+weight 86
+days 6
+text Men with lamps are digging in the flower beds. Thirty-eight million gas masks are handed out in church halls, and there is still none for a child under two. In the hospitals beds have been emptied for the first week. The figure on which that is based is locked in a drawer.
+text The Home Secretary asks whether he should open the drawer. It says six hundred thousand dead in two months.
+recall said:gb_masks36-1 = For the infants there is one, at least, with a pump. Mothers bring them to the church halls and are shown how it works.
+recall said:gb_masks36-3 = There are not thirty-eight million, there are two. The guns that were bought for them stand in Hyde Park, and can be counted from a bus.
+source TITMUSS chapters 1 and 2; COLLIER; the gas masks of September 1938
+answer Open it. People ask anyway
+costs A hundred and fifty thousand leave for Wales in three days. Those who stay fill sandbags as if they were paid for it.
+gives will 3;gold -25
+told The British government says what it expects from the air
+answer Say that there is no cause for alarm
+stands
+costs Everybody buys candles.
+gives will -1
+told Britain digs trenches in its parks
+answer Guns from everywhere into London
+costs Forty-four stand there on Tuesday, some without a sight. They look splendid between the ducks.
+gives dig 380 -0.12 51.50 14 London in 10d;dial floor.guns 105% for 3;will 1
+told Britain brings its guns against aircraft to London
+
+letter gb_voice
+from GB
+writer The British Broadcasting Corporation
+title Good evening, in German
+place -0.14 51.52 London
+sign mast
+need open:sudetenland|held:sudetenland|settled:sudetenland, !beaten:DE
+weight 57
+text The Foreign Office wanted a speech of the Prime Minister's read in German, the same evening. The Corporation found an artist who was drawing cartoons at the time, and pushed him before the microphone with the sheets coming in one by one. It went well. He now asks whether he should come back tomorrow.
+text The Corporation has doubts. It has never yet told foreigners anything that they had not asked for.
+source memory: the first broadcast in German of 27 September 1938, read by Walter Goetz
+answer Every evening, and what is bad for us as well
+costs When we lose a by-election he says so. That is how people in Cologne find out that he tells the truth.
+gives gold -5;alarm DE 5;alarm CZ -2;will 2
+told The BBC speaks German every evening
+answer A quarter of an hour, and nothing unfriendly
+stands
+costs It is a little like a letter from an aunt.
+gives alarm DE 1
+told The BBC reads some news in German
+answer It was only for one evening
+costs The artist goes back to his cartoons. Berlin finds that very correct of us.
+gives alarm DE -3;will -2
+told The BBC gives up its news in German
+
+letter gb_rooms
+from GB
+writer Sir John Anderson
+title Three and a half million children
+place -0.10 51.50 London
+sign train
+need tried:sudetenland|from:1938-11-20, !beaten:DE
+weight 56
+text Ladies with lists go through every village and ask how many rooms there are, and whether children are liked. Sir John Anderson adds it up. A million and a half places in the first three days, four thousand trains, a label for every child.
+text He has one question of his own, on a separate sheet. When are the parents to be told that they are not going with them?
+source TITMUSS chapters 3 and 7; memory: the survey of billets in January 1939
+answer Now, and let them see where
+costs On Sundays mothers from Stepney sit in parlours in Suffolk on the edge of the chair. Some of them still write to one another thirty years later.
+gives gold -9;will 4;staff 99
+told Parents are shown where their children would go in a war
+answer When the time comes
+stands
+costs The labels are printed. A box of them falls open at Euston, and everybody reads one.
+gives will -1
+told Britain prepares trains for its children
+answer Steel shelters for back gardens instead
+costs Two curved sheets and a spade. In good soil marrows grow on them.
+gives gold -30;will 2;dial floor.guns 92% for 4
+told Britain gives steel shelters to whoever has a garden
+
+# ==== 1939
+letter gb_blood
+from FR
+writer The French Ambassador
+title How many?
+place 2.34 48.86 Paris
+sign tents
+need tried:sudetenland|from:1939-01-10, !beaten:FR, !war:FR
+weight 70
+text Monsieur Corbin has a map on which one side is blue. A hundred French divisions, he says, and some forty Czech ones that are no longer there. He has drawn in what is to come from London as well. It is two flags, and he has had to look for a pin that small.
+text In Paris people say that England will fight to the last Frenchman. He does not say it, he only passes it on. He would like to be able to contradict.
+recall said:gb_parisloan-2 = He remembers with gratitude that London once lent more than it was asked for.
+source ELLIS chapter 1; memory: the French demand for "an effort in blood" in the winter of 1938 and 1939. The pin is ours
+answer Five now, and as many again in a year
+costs The Treasury asks to have its dissent written down. It is written down, and the paper is laid with the others.
+gives send FR 3;pace GB 18 for 6;firm FR 6;alarm FR -8;alarm DE 2;dial floor.planes 86% for 4
+told Britain promises France an army
+answer Two, and the largest fleet in the world
+stands
+costs He says that the fleet will be a great comfort at Verdun.
+gives alarm FR 2
+told Britain offers France two divisions and a fleet
+answer Aircraft instead of flags
+costs Ten squadrons are to go to Champagne on the first day. Their airfields have no telephone, but good cellars.
+gives alarm FR -3;alarm DE 1;goods avgas -5;firm FR 2;dial floor.guns 94% for 4
+told Britain promises France ten squadrons of bombers
+
+letter gb_gold39
+from GB
+writer The Governor of the Bank of England
+title Boxes for Ottawa
+place -0.09 51.51 London
+sign gold
+need from:1939-01-20, !beaten:DE
+weight 58
+text Since the summer a hundred and fifty million pounds in gold have gone to people who are afraid. Mr Norman does not blame them. What is left should be used once, he says, and in a long war, and he would like it to be on the other side of an ocean by then.
+text The Ministers want to spend it first. The Governor takes his ticket out of his hatband and looks at both sides of it.
+recall said:gb_city-1 = He had been told three years ago that nobody would be asked to hurry. He says that he is not complaining.
+recall said:gb_city-2 = Three years ago it went for machine tools. He admits that those are still there.
+source BOE_EEA; BOE_WW; memory: gold sent to Canada from spring 1939 on, some of it in the cruisers of the royal tour
+answer To Ottawa, quietly
+stands
+costs It lies in a hall under a bank there. The Canadians count it twice, and are very nice about it.
+gives gold -12;alarm CA -4;alarm US -2
+told Britain sends gold to Canada
+answer Spend it now. It can only be spent once
+costs Orders go out for three years' work. The Governor asks for his own opinion to be put on the file, and dates it.
+gives gold -260;dial floor.planes 118% for 5;dial floor.guns 118% for 5;dial floor.tanks 112% for 5;alarm DE 2
+told Britain spends its gold on arms
+answer Nobody takes gold out of the country any more
+costs The pound becomes something that needs a form. In New York it is sold for less in the street.
+gives gold 90;alarm US 3;alarm CA 2;will -1;dial freeexport 96% for 4
+told Britain stops the export of gold
+
+letter gb_flowers
+from GB
+writer Smith's Dock, South Bank
+title A whaler with a gun
+place -1.15 54.59 Middlesbrough
+sign anchor
+need from:1939-01-30, !beaten:DE
+weight 51
+text Mr Reed has built whalers all his life. A whaler turns on a sixpence, he writes, hunts something that dives, and can be put together by any yard that has ever made a trawler. He offers one with a gun, for ninety thousand pounds. A destroyer costs four hundred thousand, and takes two years.
+text The Admiralty finds that she rolls. She does, he says. She would roll on wet grass.
+source ROSKILL; memory: William Reed and the Flower class, ordered in July 1939; the price as told since. The wet grass is said by all who sailed in them
+answer Sixty of them, from every small yard
+stands
+costs The Admiralty names them after flowers. It is the first joke it has allowed itself since Jutland.
+gives gold -30;study corvette 100;dial floor.ships 104% for 4
+told Britain orders small escorts from small yards
+answer A hundred and fifty, and leave two battleships on paper
+costs There will be a great many flowers. At Barrow they roll up two very large drawings.
+gives gold -45;study corvette 350;dial floor.ships 114% for 6;alarm JP -1;will 1
+told Britain builds escorts instead of battleships
+answer The Navy does not go to sea in whalers
+costs It has destroyers, and is right about how they look.
+gives study corvette -300;gold 5
+told The Admiralty wants no whalers
+
+letter gb_czechgold
+from GB
+writer The Governor of the Bank of England
+title Twenty-three tonnes
+place 7.59 47.56 Basle
+sign gold
+need held:prague, !war:DE
+weight 79
+days 6
+text A bank in Basle asks the Bank of England to move twenty-three tonnes of gold from one account to another. Both accounts are only numbers. The first belongs to the National Bank in Prague, and the order from there was signed with a German officer in the room.
+text The Governor holds that a bank does what is written on the order. He has not asked the Treasury. He mentions it, because it has got into a newspaper.
+source WP_BIS; WP_NORMAN; memory: the order from Prague, and the questions in the House in May. The officer in the room is told by the Czech directors
+answer Stop it
+costs It stays where it is, in London, under its number. From now on three other central banks have more confidence in us, and one has less.
+gives alarm DE 4;alarm CZ -5;alarm PL -5;alarm FR -3;favour PL 3 kept the gold of Prague from Berlin;will 3
+told Britain keeps the gold of Prague from the German Reichsbank
+answer It is a matter between banks
+stands
+costs It was in Berlin on the same day. In the House a Member asks about it so often that in the end somebody finds out.
+gives will -3;alarm PL 3;alarm FR 1
+told The Bank of England passes the gold of Prague on
+answer Take it for the Treasury, until a Czech government asks
+costs The lawyers need eleven weeks to say that this is not possible. It has been done by then.
+gives gold 65;alarm DE 6;alarm CZ -2;alarm US 1;will 1
+told Britain takes the gold of Prague into its own keeping
+
+letter gb_rifles
+from GB
+writer The Colonel of a Territorial battalion
+title Eight hundred men, and eleven rifles
+place 0.52 51.27 Maidstone
+sign tents
+need held:prague|from:1939-04-05, !beaten:DE
+weight 64
+text On a Wednesday the Territorial Army was doubled, by a sentence in a speech. By Saturday eight hundred clerks and hop-pickers stood in the drill hall, and more in the street. The Colonel has eleven rifles, one Bren gun made of wood, and a gramophone.
+text He does not complain. He would only like to know whether he should tell them to come back, or teach them something with the gramophone.
+source ELLIS chapter 1; POSTAN; memory: the doubling of 29 March 1939. The gramophone is ours
+answer Teach them. The rifles come later
+stands
+costs They drill with broomsticks, and learn to march very well.
+gives pace GB 8 for 4;will 2;drill -4
+told Britain's Territorial Army is doubled
+answer Half as many, with a rifle each
+costs The others go home and grumble. The half that stays hits something by August.
+gives pace GB -6 for 4;drill 14;will -1
+told Britain trains half of its new Territorials, and arms them
+answer Rifles from Canada and America, whatever they are
+costs They come from the last war in a coat of grease, and need cartridges that nobody here makes. Every man has one.
+gives gold -34;pace GB 12 for 4;drill 5;alarm CA -3;alarm US -2
+told Britain buys old rifles for its new battalions
+
+letter gb_navigators
+from GB
+writer The Commander-in-Chief, Bomber Command
+title Where is Hamburg?
+place -0.57 53.23 Lincoln
+sign plane
+need held:prague|from:1939-04-15, !beaten:DE
+weight 50
+text In two years four hundred and seventy-eight bombers have come down in fields, on beaches and in one case in a school yard because their crews did not know where they were. That was over England, in peace, and mostly by day.
+text Sir Edgar Ludlow-Hewitt puts it as gently as he can: he could send his Command to Germany tomorrow. He would rather not say to which part of it.
+source RICHARDS; memory: the count of forced landings and Ludlow-Hewitt's warnings. The school yard is ours
+answer A year of schools, and beams to fly along
+costs Half the Command sits at desks and looks at the stars. The other half counts itself every evening.
+gives study beams 300;drill 6;dial mix.trainer 135% for 4;will -1
+told Britain's bomber crews go to school
+answer Fighters, then. They only have to find London
+costs He salutes. Two bomber works change over, and Southampton sends them drawings.
+gives dial mix.hurricane 130% for 4;dial mix.wellington 60% for 4;alarm FR 2
+told Britain builds more fighters, and fewer bombers
+answer He is too gloomy
+stands
+costs He is asked, some time later, to hand over to somebody more cheerful.
+gives will -1
+told Bomber Command is told to be of good cheer
+
+letter gb_plough
+from GB
+writer The Minister of Agriculture
+title Two pounds an acre
+place 0.70 52.63 Norfolk
+sign bread
+need held:prague|from:1939-04-25, !from:1939-12-01, !beaten:DE
+weight 53
+text Half of England is grass. It is beautiful, and it feeds cattle that eat maize from the Plate. A farmer who ploughs it up this summer is to get two pounds an acre, from the State, which last had such an idea in 1917.
+text The Minister asks how many. The farmers of Norfolk say that they have heard good things of the State before, and that it was in 1917.
+source memory: the ploughing grant of 3 May 1939; HANCOCK chapter 6. The answer of Norfolk is ours
+answer Two pounds, for whoever does it by autumn
+stands
+costs Tractors run by lamplight over grass that has been grass since the Conquest.
+gives gold -8;goods grain 350 in 330d;will 1
+told Britain pays its farmers to plough up grass
+answer Five pounds, and a tractor from Dagenham on credit
+costs It is the best business in Norfolk since the wool. The army asks where its lorries are.
+gives gold -26;goods grain 900 in 330d;will 2;dial floor.trucks 90% for 4
+told Britain puts tractors on its grassland
+answer Ships are cheaper than ploughs
+costs As long as they come.
+gives gold 6;will -1
+told Britain leaves its grass as it is
+
+letter gb_hotdogs
+from US
+writer The President of the United States
+title The King may bring the Queen
+need from:1939-05-05, !from:1939-09-15, !beaten:GB
+weight 69
+days 9
+text The King and Queen are travelling through Canada, and Mr Roosevelt has asked them to come over for some days. He thinks of a picnic at his house on the Hudson. There would be sausages in a roll.
+text It must not look as if we wanted something, writes our Ambassador. The President has written the same to the King, he adds, and says that he looks forward to talking about it.
+source WP_TOUR39. The wishes of both ambassadors are ours
+answer Sausages, and not a word about anything
+stands
+costs The King asks for a second one. That goes round America in a day.
+gives alarm US -6;alarm CA -3;will 1
+told The King eats a sausage with the President of the United States
+answer The King may ask for destroyers, after dinner
+costs They talk until half past one. Mr Roosevelt promises more than he may, and lays a hand on his knee.
+gives alarm US -3;favour US 6 let the King speak openly with its President;alarm DE 2;will 2
+told The King and Mr Roosevelt talk half the night
+answer Canada only. There is a crisis in Europe
+costs America had bought hats. It understands, it says.
+gives alarm US 5;alarm CA -4;staff 99
+told The King comes home early from Canada
+
+letter gb_beck
+from PL
+writer The Polish Ambassador
+title What a guarantee is made of
+place 21.01 52.23 Warsaw
+sign gold
+need word:GB-PL, !beaten:PL, !war:PL
+weight 73
+text We have given Poland our word. Colonel Koc has come to fetch what it is made of: sixty million pounds, half of it in gold, with which Warsaw would buy guns wherever there are any.
+text The Treasury would lend eight million, for goods, from British works. The works have written on the edge that they can deliver from the spring of 1941 on.
+recall said:gb_ankara-1 = The Colonel knows what Turkey got. He asks whether one has to have straits.
+source memory: the Polish loan talks of June and July 1939, sixty million asked and some eight granted; HC_GUARANTEE. The Colonel's question is ours
+answer The gold, and at once
+costs It goes to Gdynia in a destroyer. Trains with Swedish and Belgian guns begin to roll the week after.
+gives gold -150;pace PL 28 for 4;favour PL 12 gave it gold when it asked for guns;alarm PL -9;alarm DE 3;alarm FR -2
+told Britain gives Poland gold for its army
+answer Eight million, from British works
+stands
+costs The Colonel packs. On paper Poland has never been so well supported.
+gives gold -6;alarm PL 3
+told Britain grants Poland a loan for British goods
+answer A hundred Hurricanes and Battles from our own squadrons
+costs Eleven squadrons go back to aircraft with two wings. The crates are on the quay by August.
+gives pace PL 12 for 3;dial mix.hurricane 82% for 3;alarm PL -6;favour PL 7 gave it aircraft of our own squadrons;alarm DE 2
+told Britain sends Poland aircraft of its own squadrons
+
+letter gb_moscow
+from SU
+writer The Soviet Ambassador
+title By air or by sea?
+place 37.62 55.75 Moscow
+sign anchor
+need open:danzig, broken:DE, !pactberlin, !alliance, !moscow, !beaten:SU
+weight 76
+days 8
+text Mr Maisky asks who is coming to Moscow to talk about armies, and when. He asks it in the tone of a man who knows the answer. We have thought of an Admiral, who has four surnames and no powers.
+text He could fly, but there are many files. There is a merchant steamer of thirteen knots, which leaves on the fifth. Mr Maisky mentions that somebody else's Minister has bought a new pair of boots.
+source WP_MOLOTOVTALKS; memory: Admiral Plunkett-Ernle-Erle-Drax and the City of Exeter, 5 to 11 August 1939. The boots are ours
+answer By air, tomorrow, with power to sign
+costs The files are left behind. Warsaw asks what he is allowed to sign.
+gives offer alliance 10;alarm SU -7;alarm PL 4;alarm FR -3
+told A British mission flies to Moscow with power to sign
+answer By steamer. They can prepare on the way
+stands
+costs They have deck games, and a committee. It is a very well prepared mission.
+gives offer alliance -2;alarm SU 2
+told A British mission travels to Moscow by steamer
+answer The Foreign Secretary goes himself
+costs Lord Halifax had meant to shoot that week. In Moscow the guard of honour is doubled within an hour.
+gives offer alliance 16;alarm SU -10;alarm PL 7;alarm RO 3;alarm DE 3;will 1
+told The British Foreign Secretary flies to Moscow

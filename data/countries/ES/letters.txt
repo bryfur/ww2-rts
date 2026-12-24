@@ -3,6 +3,9 @@
 # The offers and complaints are of the time, by the sources named; the wording, the third course and all sizes are ours. Sources: keys of sources.tsv and sources_more.tsv of this folder.
 # On no paper here: prisons, shootings, the labour of prisoners, refugees, and the German submarines that take on oil in the bays at night. They are told in record.tsv and nobody can order, stop, sell or buy them here.
 
+# Of all of them: they are written to Franco's state, not to the Republic of 1936. Where a war for Spain is fought on the map they come only if he has won it (anew:ES, docs/civil-war.md; data/states/done.tsv says so for a war that begins in 1939)
+every anew:ES, from:1939-04-01
+
 # ==== The great week: France falls. What he has eaten, armed and promised until then decides who answers him and how. These go before all others
 letter es_rome_waits
 from IT
@@ -80,7 +83,7 @@ letter es_cold
 from DE
 writer The German Ambassador
 title He has taken note
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90
+need said:es_offer-1, !said:es_cool, !said:es_warm, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90|!army:ES-13
 weight 92
 days 10
 text Hitler has received the General kindly. His staff has put three questions: for how many days the petrol lasts, what the people eat, and how many divisions can march.
@@ -104,7 +107,7 @@ letter es_cool
 from DE
 writer The German Ambassador
 title He has read our other letters
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, wary:DE-ES-14
+need said:es_offer-1, !said:es_cold, !said:es_warm, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, army:ES-13, wary:DE-ES-14
 weight 92
 days 10
 text Hitler has received the General for a quarter of an hour. Nobody has asked for how many days our petrol lasts. Berlin knows, and it knows whose petrol it is.
@@ -128,12 +131,12 @@ letter es_warm
 from DE
 writer The German Ambassador
 title He takes us at our word
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, !wary:DE-ES-14
+need said:es_offer-1, !said:es_cold, !said:es_cool, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, army:ES-13, !wary:DE-ES-14
 weight 92
 days 10
 text Hitler's staff has put three questions: for how many days the petrol lasts, what the people eat, and how many divisions can march. It has written the answers down twice.
 text An admiral in a grey suit is in Algeciras with three officers and counts the guns on the Rock through a window. Berlin offers instructors, and heavy guns for the coast. It asks for a month, and not yet for a day.
-source GARCIAPEREZ07 pp. 100-101: Canaris and his officers at the Strait at the end of July 1940. That a Spain with bread, petrol and Berlin's trust would have been taken at its word is the game's
+source GARCIAPEREZ07 pp. 100-101: Canaris and his officers at the Strait at the end of July 1940. That a Spain with bread, petrol, an army and Berlin's trust would have been taken at its word is the game's
 answer Show them the Rock from our side
 costs From now on he knows our roads as well as we do.
 gives drill 25;works GB 500;favour DE 7 opened the Strait to its staff;alarm DE -8;alarm GB 9
@@ -160,9 +163,16 @@ text He offers wheat that is at sea already and petrol for the lorries. For this
 source HOARE40; RAINBIRD22 pp. 56-62. The word about Morocco is ours, after what was said in London that summer
 answer Take both, and give him our word
 if !wary:GB-ES-22
+else He does not ask for our word. He has read what we signed elsewhere, he says, and would not know what to do with it.
 costs He believes it because we have kept the one before.
 gives goods grain 45 in 30d;goods petrol 12 in 30d;alarm GB -6;alarm DE 5;will -1
 told Spain gives London its word that it stays out, and gets wheat and petrol
+answer Show him what stands on our borders
+if army:ES-13
+else What he would most like to hear is that we could stop somebody. Our General Staff would rather not say what stands between the Bidasoa and the Rock.
+costs Whoever can shut a door is paid better than whoever promises to.
+gives goods grain 35 in 30d;goods petrol 8 in 30d;alarm GB -4;alarm DE 2;will 2
+told Spain tells London that it can hold its own border, and gets wheat for it
 answer Take the wheat, and say that nothing has been decided
 stands
 costs It is the truth.
@@ -348,7 +358,7 @@ writer The British Ambassador
 title Cardiff and Bilbao
 need war:GB-DE, !war:ES, !beaten:GB, trains:ES-93|bread:ES-78
 weight 45
-again 11
+again 8
 text For seventy years ships brought coal from Cardiff to Bilbao and went home with ore: a million tonnes a year before our war, an eighth of it now. British furnaces want the ore, and our engines the coal.
 text The Ambassador can find the ships. He would like to hear that nobody else gets that ore.
 source INE43; HANSARD_ES41
@@ -365,6 +375,79 @@ answer The ore is wanted at home
 costs The furnaces at Bilbao could use it, if they had the coal.
 gives goods ore 15 in 30d;alarm GB 3;alarm DE 1;will 1
 told Spain keeps its ore
+
+letter es_victors
+from GB
+writer The British Ambassador
+title Whose are the German companies?
+need beaten:DE, !war:ES, !beaten:GB
+weight 62
+again 10
+text Germany is beaten, and London has time for us. The Ambassador has a list of what belongs to Germans in Spain: mines, ships, a bank, the trading companies that came with their arms. He would like to see them handed over.
+text He says that nobody in London has forgotten who stood where. Then he speaks of wheat.
+source GARCIAPEREZ07 pp. 99-100 on the German companies; STATE98. The letter is ours: in our history it came in 1945
+answer Hand them over
+costs They were never ours, and now everybody knows it.
+gives goods grain 40 in 40d;alarm GB -8;gold 4;will -1
+told Spain hands the German companies over to London
+answer Take them for the State, against what Berlin owed us
+costs London counts them once more, and writes a longer letter.
+gives gold 8;alarm GB 5;will 2
+told Spain takes over the German companies
+answer Promise to study the list
+stands
+costs We have some practice in this.
+gives alarm GB 2;goods grain 8 in 60d
+told Spain studies the list of the German companies
+
+letter es_press
+from GB
+writer The British Ambassador
+title What our newspapers write
+need war:GB-DE, !war:ES, !beaten:GB
+weight 43
+more 8 wary:GB-ES-20
+again 11
+text The Ambassador has laid a week of our newspapers on the desk, one on top of the other. London loses in every one of them. The press attaché of the German Embassy, he says, is the best-informed editor in Madrid.
+text He does not ask for praise. He asks whether people who eat British wheat might once read where it comes from.
+source LAZAR; HANSARD_ES41
+answer Print it, on page one
+costs It stands there for a day. The German attaché cancels his lunch.
+gives goods grain 12 in 40d;alarm GB -5;alarm DE 4
+told Spanish newspapers write where the wheat comes from
+answer Print it, on page seven
+stands
+costs Below the football. He finds it all the same.
+gives alarm GB -1
+told Spanish newspapers mention British wheat
+answer The press of Spain is free
+costs Both of them laugh. He stops first.
+gives alarm GB 4;alarm DE -3;will 1
+told Spain tells London that its newspapers write what they like
+
+letter es_riot
+from GB
+writer The British Ambassador
+title Stones at the Embassy
+need war:GB-DE, war:DE-SU, !war:ES, !beaten:GB
+weight 83
+days 6
+text Three or four hundred young men in the shirts of the Falange have broken the windows of the British Embassy. They had come from a speech about Russia. The German photographers stood ready before the first of them arrived.
+text The Ambassador has not come himself. He has sent a list of the panes, by floors, and a question: whether what is done in the street is what is meant in the ministry.
+source PAPERSPAST41
+answer Apologise, and pay for the glass
+costs The Foreign Minister goes there himself, on foot. The party calls it a disgrace.
+gives alarm GB -6;alarm DE 3;will -2
+told Spain apologises for the attack on the British Embassy
+answer Ask the German Ambassador about his photographers
+costs He has never seen them, he says. London hears that we have asked.
+gives alarm GB -4;alarm DE 5;will 1
+told Spain asks Berlin why its photographers came first
+answer Young people are like that
+stands
+costs He writes to London that they are like that when they are told to be.
+gives alarm GB 5;alarm DE -2
+told Spain regrets some broken windows
 
 # ==== Paris, as long as it holds
 letter es_phosphate
@@ -543,7 +626,7 @@ letter es_argentina
 from Argentina
 writer The Argentine Ambassador
 title Wheat for ships
-need !war:ES, bread:ES-82
+need !war:ES, bread:ES-88
 weight 46
 more 12 bread:ES-72
 again 12
@@ -676,32 +759,32 @@ costs It is not the General Staff that will explain it in the bread queues.
 gives drill 5;will -2;goods grain -25 in 70d
 told The army stays in its barracks while the harvest is cut
 
-# ==== Places with troops: each a sign on the map, a garrison that can be sent, and a neighbour who sees it. Tangier and the border of French Morocco wait for the map of the south
+# ==== Places with troops: each a sign on the map, a garrison that can be sent, and a neighbour who sees it. Tangier is an act of the state (acts.tsv, estangier)
 letter es_strait
 from ES
 writer The Captain General in Seville
-title The bay lies open
+title One division and a view
 place -5.45 36.13 Algeciras
 sign tents
 need war:DE-GB, !war:ES
 weight 47
 more 10 beaten:FR
-text Between the Rock and Seville there are some coast gunners and the customs men. From the quay at Algeciras one sees the British squadron at anchor, and it sees that nobody is there.
-text Whoever holds the Strait is asked by everybody. A garrison there is counted from the Rock on its first morning, and London will want to know against whom it stands.
+text Round the bay of Algeciras lies one division, the 22nd, with half of its men. From the quay one sees the British squadron at anchor, and the squadron sees the quay.
+text Whoever holds the Strait is asked by everybody. New troops there are counted from the Rock on their first morning, and London will want to know against whom they stand.
 source OOB; FRUS40 d. 916; the request is ours
-answer Two divisions to the bay
+answer Two more divisions to the bay
 costs They stand in tents. Berlin sends its congratulations.
 gives troops 2 -5.45 36.13 Algeciras;alarm GB 4;alarm DE -3;will 1
 told Two Spanish divisions move to the bay of Algeciras
-answer A regiment, and polite visits
+answer Leave it as it is, with polite visits
 stands
 costs The Governor of the Rock returns them.
 gives alarm GB 1
 told Spain keeps the bay of Algeciras as it is
-answer Leave it empty, and say so in London
+answer Keep it weak, and say so in London
 costs It is a promise that one can see through a telescope.
 gives alarm GB -4;alarm DE 3;will -1
-told Spain leaves the bay of Algeciras empty, and tells London
+told Spain keeps the bay of Algeciras weak, and tells London
 
 letter es_bidasoa
 from ES
@@ -712,7 +795,7 @@ sign tents
 need stands:DE-ES, war:DE-GB, !war:ES
 weight 66
 text On the bridge over the Bidasoa a sentry of ours stands opposite a German one. Their officers come over to eat in San Sebastián, and one of them has asked how much our bridges carry.
-text Between the sentry and Burgos there is little that could be called an army. The General would like to know what he is to do if more than officers come one morning.
+text Between the sentry and Burgos there are two divisions with half of their men. The General would like to know what he is to do if more than officers come one morning.
 source GARCIAPEREZ07 pp. 100-101; the letter is ours
 answer Three divisions to the Pyrenees
 costs Berlin asks against whom, and does not laugh at the answer.
@@ -727,3 +810,136 @@ answer Let in whoever has a pass
 costs The passes are printed in Bordeaux.
 gives alarm DE -5;alarm GB 6;will -2
 told German officers travel in Spain
+
+letter es_moulouya
+from ES
+writer The High Commissioner in Tetuán
+title A line drawn in 1912
+place -2.73 34.94 Zaio
+sign tents
+need war:FR-DE|beaten:FR|losing:FR, !war:ES
+weight 48
+more 25 losing:FR|beaten:FR
+text From the river Moulouya to the Atlantic runs a line that Paris and Madrid drew in 1912. Paris took the wheat, and we got the mountains. Half of the French battalions behind it have gone to their war.
+text The High Commissioner has four divisions, many of whose men come from these mountains and have fought in our war. He asks for leave to let them be seen on the river. In his desk lies an older plan, in which they cross it.
+source WP_ESWW2; OOB; the request is ours
+answer Let them be seen
+costs The French post on the other bank telephones Rabat within the hour.
+gives troops 2 -2.73 34.94 the Moulouya;alarm FR 6;alarm GB 2;alarm DE -2;will 1
+told Spanish troops move to the river Moulouya
+answer They stay in their barracks
+stands
+costs He puts the plan back into the desk.
+gives alarm FR -2
+told Spain keeps its troops in Morocco in their barracks
+answer Ask Rabat for the wheat and leave the line alone
+costs Whoever governs in Rabat would like to have a quiet border, and has something to pay for it.
+gives goods grain 12 in 30d;alarm FR -4;alarm DE 2;will -1
+told Spain and French Morocco agree on a quiet border, and on wheat
+
+letter es_steamer
+from ES
+writer The Minister of Industry and Commerce
+title A steamer with a painted flag
+place -9.30 43.20 Cape Villano
+sign ship
+need war:DE-GB, !war:ES
+weight 58
+days 10
+text Six miles off Cape Villano a Spanish steamer has broken in two and gone down. Our flag was painted on both her sides, as high as a house, and lit. Of twenty-nine men seven are alive.
+text They have seen what did it before it dived. There is only one country whose submarines hunt here, and it calls itself our friend.
+source UBOAT53: the Banderas, sunk by U 53 on 18 February 1940
+answer Complain in Berlin, and in the newspapers
+costs Berlin regrets, and asks whether the lamp was really burning.
+gives alarm DE 4;alarm GB -4;will 2
+told Spain complains aloud of a steamer that a German submarine has sunk
+answer Ask Berlin, and wait for what it says
+stands
+costs The answer takes six weeks and has no signature.
+gives alarm DE 1;will -1
+told Spain asks Berlin about a steamer that has been sunk
+answer Say that it was a mine
+costs The seven are asked to remember a mine. In Bilbao everybody knows what they had said before.
+gives alarm DE -4;alarm GB 2;will -3
+told A Spanish steamer has struck a mine, says Spain
+
+# ==== The winter after: the question that comes back, and two things that nobody has signed
+letter es_passage
+from DE
+writer The German Ambassador
+title Twenty days to the Rock
+need stands:DE-ES, beaten:FR, war:DE-GB, !war:ES, !losing:DE, season:11-12|season:1-3
+weight 82
+days 10
+again 3
+text A German corps lies between Bordeaux and the Bidasoa and practises on a hill that has the shape of Gibraltar. An admiral has come to Madrid and names a day. On that day it would cross our border.
+text Hitler has written himself. He speaks of the two of us and of history, and says that our wheat will not come from London in the end. He does not say from where it will come.
+source AVALON_ES nos. 11, 12; WP_ESWW2
+answer Give him the reasons, one by one
+stands
+costs Bread, petrol, the railways, the Canaries. All of them are true, and he has heard them all.
+gives alarm DE 4;alarm GB -3;will 1
+told Spain tells Hitler why it cannot let his army through
+answer Name our conditions again
+costs They are the same as last time, and a little longer.
+gives alarm DE 1;alarm GB 3;favour DE 2 never quite said no
+told Spain names its conditions to Hitler once more
+answer Let him count what stands on the Pyrenees
+if army:ES-13
+else Our own General Staff has worked out how long the Pyrenees would hold. The figure lies in an envelope, and nobody has asked for it.
+costs It is not said in one word of the letter. He understands it.
+gives troops 4 -1.64 42.82 Pamplona;alarm DE 9;alarm GB -9;will 3
+told Four more Spanish divisions move to the Pyrenees, and Hitler gets a polite letter
+
+letter es_typhus
+from ES
+writer The Director of Health
+title Lice
+place -4.42 36.72 Málaga
+sign bread
+need !war:ES, bread:ES-74, season:1-5
+weight 57
+days 10
+again 10
+text In Málaga whole streets are in bed with fever, and in Seville and the suburbs of Madrid it begins. It is typhus. Lice carry it, and they live where people have one shirt, no soap and no coal to boil water.
+text He asks for soap, coal and flour, in this order. He writes that the doctors are falling ill too.
+source INE43 infectious diseases: 1,640 dead by the official count in 1941, three in 1935
+answer Give him what he asks for
+costs It is missing in Bilbao and in Barcelona, where nobody is ill yet.
+gives goods coal -25;gold -2;goods grain -5;will 2
+told Soap, coal and flour go to the towns with typhus
+answer Buy soap and medicines abroad
+costs Lisbon has both, for gold.
+gives gold -4;will 1
+told Spain buys soap and medicines in Lisbon
+answer It goes away in summer
+stands
+costs It does, and comes back.
+gives will -3
+told Nothing is sent to the towns with typhus
+
+letter es_santander
+from ES
+writer The Civil Governor of Santander
+title The wind brought it
+place -3.80 43.46 Santander
+sign bread
+need !war:ES, from:1941-02-14, season:2-3
+weight 71
+days 8
+text In the night a storm from the south has carried a fire through the old town, from the harbour to the cathedral. It burnt for two days. Hardly anybody has died, and some ten thousand people have no roof.
+text They sleep in schools and in the railway station. The Governor asks for tents, bread and window glass, and he would like to know what he may promise them.
+source WP_SANTANDER
+answer Tents and field kitchens from the army, tonight
+costs Two divisions sleep in barns until spring.
+gives goods grain -3;drill -4;will 3
+told The army puts up tents in Santander
+answer Steel, cement and glass, and build it anew
+costs They come from what was meant for railways and mines.
+gives dial steel.civil 94% for 4;gold -2;will 2
+told The old town of Santander is to be built anew
+answer The province will help
+stands
+costs The province has what it had before the fire, less Santander.
+gives will -2
+told The Governor of Santander is told to help himself

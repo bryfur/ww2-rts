@@ -12,7 +12,7 @@ quarter	topic	choice	needs	effects	text	note
 1936Q2	A fleet for one ocean or two	1	!war:GB			
 1936Q2	A fleet for one ocean or two	2		alarm DE 2;alarm IT 2;pace GB -12 for 8;dial floor.ships 140% for 12;dial steel.ships 140% for 12		Small ships first is missing: the list of ships to be laid down hangs on no paper yet (navy)
 1936Q3	Arms for Spain	1	rising,!war:GB			
-1936Q3	Arms for Spain	2		alarm DE 3;alarm IT 4;alarm SU -4;alarm FR -2		
+1936Q3	Arms for Spain	2		fact gbarms;alarm DE 3;alarm IT 4;alarm SU -4;alarm FR -2		
 1936Q3	Arms for Spain	3		alarm FR 3;alarm SU 2		
 1936Q3	Before the trials are over	1	!war:GB			
 1936Q3	Before the trials are over	2		dial floor.planes 120% for 6 in 4		
@@ -112,3 +112,4 @@ act	territorialschools	1		drill 30;pace GB -10 for 4
 1941Q4	Live ammunition	1				
 1941Q4	Live ammunition	2		drill 40;will -1		
 1941Q4	Live ammunition	3		drill -8;will 1		
+act	gbarms	1		alarm DE 3;alarm IT 4;alarm SU -4;alarm FR -2		

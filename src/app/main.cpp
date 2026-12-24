@@ -268,7 +268,7 @@ void App::move(double dt) {
         e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
         event(e, quit, true);
     }
-    game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms);
+    game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.taken(game_.taken), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
     if (fly(dt)) return;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
@@ -382,6 +382,7 @@ int App::play() {                                       // sixty frames to the s
         save("shots/" + n + ".png");
     };
     p.sky = [&](const std::string& day) { int to = 0; campaign::Campaign::skyShift = calendar::read(day.c_str(), to) ? to - int(std::floor(game_.minutes() / 1440)) : 0; };
+    p.light = [&](double hour) { opt_.hour = hour < 0 ? -1 : std::floor(game_.minutes() / 1440) * 24 + hour - game_.begins / 60; };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;

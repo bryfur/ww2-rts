@@ -635,7 +635,7 @@ void Ui::watch(app::Game& g) {
 void Ui::update(app::View& v, app::Game& g) {
     photos_.update(v.text);
     unseen_ = frame_ == seenFrame_ ? unseen_ + 1 : 0, seenFrame_ = frame_;
-    if (g.books == 1) g.books = 0, worksOpen(g);
+    if (g.books == 1) g.books = 0, worksOpen(g, Production);
     g.typing = (works_.open && works_.drawing && works_.naming) || (lab_.open && draft_.open && draft_.naming) || (seaPage_ && yards_.naming);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
@@ -717,12 +717,24 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
         }
         return modal();
     // Shift and Ctrl as they were at this event; SDL_GetModState() is already past everything still in the queue.
-    case SDL_EVENT_KEY_UP: mod_ = e.key.mod; return false;
-    case SDL_EVENT_KEY_DOWN: mod_ = e.key.mod; return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
+    case SDL_EVENT_KEY_UP:
+        mod_ = e.key.mod;
+        if (int(e.key.key) == tapped_ && e.key.timestamp - tappedAt_ < 250000000ull && tapped(g)) return true;
+        return false;
+    case SDL_EVENT_KEY_DOWN:
+        mod_ = e.key.mod;
+        if (!e.key.repeat) tapped_ = int(e.key.key), tappedAt_ = e.key.timestamp;
+        return !e.key.repeat && key(int(e.key.scancode), int(e.key.key), v, g);
     default: return false;
     }
 }
 
+bool Ui::tapped(app::Game& g) {
+    if (!g.front || !g.war || !begun_ || g.typing || (modal() && !works_.open) || (mod_ & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return false;
+    if (tapped_ != SDLK_R && tapped_ != SDLK_F) return false;
+    worksOpen(g, tapped_ == SDLK_R ? Recruitment : Supplies);
+    return true;
+}
 bool Ui::down(float x, float y, int button, app::View& v, app::Game& g) {
     mx_ = x, my_ = y, inside_ = true;
     if (button != SDL_BUTTON_LEFT && button != SDL_BUTTON_RIGHT) return false;
@@ -840,8 +852,10 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     }
     if (!open_.empty() || attack_ > 0) {
         if (k == SDLK_ESCAPE) {
-            attack_ = 0;
-            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(), paperDone(g); break; }                       // the others can wait in the tray; war cannot
+            const bool slip = std::exchange(attack_, 0) > 0;
+            const auto q = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& k) { return k.id == open_; });
+            if (q != g.papers.end() && !q->state) open_.clear(), paperDone(g);       // the others can wait in the tray; war cannot, but he may save, or leave
+            else if (!slip) openMenu();
         }
         return k != SDLK_F11;
     }
@@ -854,7 +868,8 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (intel_.open) return intelKey(k, g);
     if (k == SDLK_F9 && g.front && g.war && !modal() && begun_) { intelOpen(g); return true; }
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
-    if (works_.open && worksKey(k)) return true;
+    if (works_.open && !seaPage_ && worksKey(k)) return true;
+    if (k == SDLK_F7 && g.front && g.war && begun_ && (!modal() || works_.open)) { worksOpen(g, Trade); return true; }
     if (seaPage_ && seaTab_ == 4 && yardKey(k)) return true;
     if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
@@ -986,7 +1001,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
 }
 
 void Ui::publish(app::View& v, app::Game& g) {
-    g.targets.clear();
+    g.targets.clear(), g.targets.insert(g.targets.end(), g.links.begin(), g.links.end());
     auto put = [&](std::string name, float x, float y) {
         for (char& c : name) if (c == ' ') c = '_';
         g.targets.push_back({std::move(name), x, y});

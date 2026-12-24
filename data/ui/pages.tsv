@@ -17,8 +17,9 @@ key	part	needs	text
 war.on_us	picture	-	march guns airfield road fields
 war.on_us	head	attack	{Who} [attacks|attack] us
 war.on_us	head	-	{Who} [declares|declare] war on us
-war.on_us	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.on_us	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.on_us	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_us	text	undeclared !border	There was no declaration of war.
+war.on_us	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -34,8 +35,9 @@ war.on_us	go	-	See the map
 war.by_us	picture	-	march tanks road fields
 war.by_us	head	attack	We attack {whom}
 war.by_us	head	-	We are at war with {whom}
-war.by_us	text	undeclared	Our troops crossed the border {when}, without a declaration of war.
-war.by_us	text	attack !undeclared	Our troops crossed the border {when}.
+war.by_us	text	undeclared border	Our troops crossed the border {when}, without a declaration of war.
+war.by_us	text	undeclared !border	We made no declaration of war.
+war.by_us	text	attack !undeclared border	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of its divisions have been seen near the border.
 war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -57,9 +59,11 @@ war.with_us	means	-	[It has|They have] no border with {whom}. Until [its|their] 
 war.with_us	go	border	See where they meet
 war.with_us	go	-	See the map
 war.on_friend	picture	-	tanks march road fields
-war.on_friend	head	-	{Who} [attacks|attack] {whom}
-war.on_friend	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.on_friend	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.on_friend	head	attack	{Who} [attacks|attack] {whom}
+war.on_friend	head	-	{Who} [declares|declare] war on {whom}
+war.on_friend	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_friend	text	undeclared !border	There was no declaration of war.
+war.on_friend	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.on_friend	text	-	{why}
 war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
@@ -71,8 +75,9 @@ war.on_friend	go	-	See the map
 war.others	picture	-	tanks march road fields
 war.others	head	attack	{Who} [attacks|attack] {whom}
 war.others	head	-	{Who} [declares|declare] war on {whom}
-war.others	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
-war.others	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
+war.others	text	undeclared border	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.others	text	undeclared !border	There was no declaration of war.
+war.others	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.
@@ -83,6 +88,42 @@ war.others	means	war	We are not at war with {whom}. Our own front stays as it is
 war.others	means	-	We are at peace with both. We can arm, or wait.
 war.others	go	border	See where they meet
 war.others	go	-	See the map
+war.within	picture	-	arms road fields smoke
+war.within	head	-	{Whom} is at war with itself
+war.within	text	-	{why}
+war.within	text	-	The government holds {towns1}. {Towns2} are with the rising.
+war.within	text	-	{Oversea} men of the best troops stand across the sea, with the rising. The question of the next weeks is whether they get over.
+war.within	text	columns	Each side can bring {army2} and {army} men into the field. Neither has the arms for a long war.
+war.within	brief	-	{Whom} is at war with itself.
+war.within	means	war	We have a war of our own. Both sides will ask for help all the same.
+war.within	means	-	We are at peace with both. Both will ask for help: what we send is missing at home, and the others will hear of it.
+war.within	go	-	See the map
+war.within.ours	picture	-	arms road fields smoke
+war.within.ours	head	regime	The SS and part of the army fight on for the old state
+war.within.ours	head	-	Part of our army has risen
+war.within.ours	text	-	{why}
+war.within.ours	text	-	We hold {towns1}. {Towns2} are lost.
+war.within.ours	text	-	{Oversea} men of the best troops stand across the sea, against us. As long as our fleet holds the strait they stay there.
+war.within.ours	text	columns	We have {army2} men who can fight, many of them volunteers of the last days. The others have {army}.
+war.within.ours	text	regime	{army2} men obey the new government, and {army} do not.
+war.within.ours	brief	regime	The SS and part of the army do not obey the new government. They hold {towns2}.
+war.within.ours	brief	-	Part of our army has risen.
+war.within.ours	means	regime	Whoever has a quarrel with Germany will not wait until this one is over. The police, the radio and the railways decide the first days.
+war.within.ours	means	-	Three things cannot wait: the strait, the roads to the capital, and who gets rifles.
+war.within.ours	go	-	See the map
+within.over	picture	-	fields road empty
+within.over	head	state !regime	The rising in {who} is beaten
+within.over	head	state regime	Nobody in {who} obeys the old state any more
+within.over	head	-	The war in {who} is over
+within.over	text	other	{Victor} has won, after {long}. Those who fought beside it will want to be paid.
+within.over	text	state	The government has won, after {long}.
+within.over	text	-	Its army has about {army} men under arms, more than the country can feed. The fields, the railways and the towns are worn out.
+within.over	brief	-	The war in {who} is over.
+within.over	means	other regime	The old state is back, and those who overthrew it are dead or abroad.
+within.over	means	other	Another state governs there now: it is bound by nothing that the old one signed.
+within.over	means	regime	The new government rules the whole country now. Its other wars are not over.
+within.over	means	-	The same government has to begin again with an empty treasury.
+within.over	go	-	See the map
 war.turns	picture	-	march road fields
 war.turns	head	-	{Who} changes sides
 war.turns	text	-	It has fought beside {whom}. Today it is at war with it.

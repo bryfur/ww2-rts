@@ -59,7 +59,8 @@ private:
     void soil(const Dig& d);
     void enter(uint64_t owner, const Owner& o, bool in);
     bool fill(int level, int bx, int by);                       // a block, counted from kShift; false: there was nothing to do
-    static float reach(const Dig& d) { return d.r * 2.4f + 0.3f; }
+    static constexpr float kThrown = 3.4f;                      // so many times its radius from the middle of a hole the last crumbs of earth lie
+    static float reach(const Dig& d) { return d.r * kThrown + 0.3f; }
     int side_ = 0;
     int64_t at_[kLevels][2] = {};                               // the middle, in values from kShift; whole blocks
     float good_[kLevels] = {};

@@ -23,6 +23,9 @@ const std::string& States::leader(int p) const {
     return none;
 }
 
+// One beyond the sea whose fleet, money and factories weigh more than those of the power he stands nearest to: he does not turn to it for help.
+bool States::greater(int p, int than) const { return data->far(p) && data->powers[size_t(p)].weight >= 300 && !data->far(than); }
+
 std::vector<Pledge> States::pledges(int by) const {
     std::vector<Pledge> out;
     for (int to = 0; to < int(data->powers.size()); ++to) if (to != by && !last_.side[to].beaten && !last_.side[by].foes.has(to)) {
@@ -41,9 +44,9 @@ std::vector<Pledge> States::pledges(int by) const {
 }
 
 // Whom it is on its guard against, and how strong he is beside it.
-int States::dreads(int p, int next) const {
+int States::dreads(int p, int next, bool all) const {
     std::vector<std::pair<int, int>> l;
-    for (int o = 0; o < int(data->powers.size()); ++o) if (o != p && !last_.side[o].beaten && last_.side[o].day30 > 0 && alarm_[p][o] >= kWary) l.push_back({-(alarm_[p][o] + fear(p, o, {}) / 2), o});
+    for (int o = 0; o < int(data->powers.size()); ++o) if (o != p && !last_.side[o].beaten && last_.side[o].day30 > 0 && alarm_[p][o] >= kWary && (all || counts(p, o))) l.push_back({-(alarm_[p][o] + fear(p, o, {}) / 2), o});
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.first < b.first; });
     return size_t(next) < l.size() ? l[size_t(next)].second : -1;
 }
@@ -144,7 +147,7 @@ std::vector<Cause> States::regards(int by, int of) const {
         bool bound = false;
         for (auto& p : pledges(by)) if (p.to == of && p.size < 0) add(-p.size * 5, it + (by == player ? " has" : " has") + " a pact that forbids acting against " + us(of)), bound = true;
         if (!bound && pact(by, of)) add(50, "there is a pact between " + us(by) + (me ? " and us" : " and " + the(of)) + " not to attack each other");
-        if (auto& leans = data->powers[size_t(by)].leans; std::find(leans.begin(), leans.end(), of) != leans.end()) add(100, it + " turns to " + us(of) + (leans[0] == of ? " first" : "") + " when it needs help");
+        if (auto& leans = data->powers[size_t(by)].leans; std::find(leans.begin(), leans.end(), of) != leans.end()) add(100, greater(by, of) ? "what becomes of " + us(of) + " matters to " + (by == player ? "our government" : "it") : it + " turns to " + us(of) + (leans[0] == of ? " first" : "") + " when it needs help");
         std::vector<std::string> same;
         for (int o = 0; o < n; ++o) if (!last_.side[o].beaten && (last_.side[by].foes & last_.side[of].foes & bit(o))) same.push_back(the(o));
         if (!same.empty()) add(200, it + " is fighting the same enemy, " + same[0]);
@@ -200,7 +203,7 @@ Tie States::tie(int a, int b) const {
     if (alarm >= kWary) return {Bond::Wary, (this->pact(a, b) ? both(" have signed not to attack each other. ") : "") + why()};
     if (this->pact(a, b)) return {Bond::Friendly, both(" have signed not to attack each other")};
     for (auto& g : data->grounds) if (!g.wants && g.power != g.about && g.size >= 10 && ((g.power == a && g.about == b) || (g.power == b && g.about == a)) && holds(g.needs, last_)) for (auto& c : regards(g.power, g.about)) if (c.weight == -g.size * 10) return {Bond::Wary, upper(we(g.power)) + " and " + us(g.about) + " are on bad terms. " + c.text};
-    for (auto [p, o] : {std::pair{a, b}, {b, a}}) if (auto& l = data->powers[size_t(p)].leans; std::find(l.begin(), l.end(), o) != l.end()) return {Bond::Friendly, upper(we(p)) + (p == player ? " turn to " : " turns to ") + us(o) + (p == player ? " when we need help" : " when it needs help")};
+    for (auto [p, o] : {std::pair{a, b}, {b, a}}) if (auto& l = data->powers[size_t(p)].leans; std::find(l.begin(), l.end(), o) != l.end()) return {Bond::Friendly, greater(p, o) ? "What becomes of " + us(o) + " matters to " + us(p) : upper(we(p)) + (p == player ? " turn to " : " turns to ") + us(o) + (p == player ? " when we need help" : " when it needs help")};
     return {Bond::None, "They have no treaties and no quarrels"};
 }
 
@@ -576,13 +579,13 @@ States::Mind States::mind(const Deal& d) const {
 }
 void States::minds() {
     const int n = int(data->powers.size());
-    for (int p = 0; p < n; ++p) if (p != player && (last_.day + p) % 7 == 0 && !last_.side[p].beaten && last_.side[p].day30 > 0) {
+    for (int p = 0; p < n; ++p) if (p != player && !data->far(p) && (last_.day + p) % 7 == 0 && !last_.side[p].beaten && last_.side[p].day30 > 0) {         // what those beyond the chart come to is in data/world/states/acts.tsv
         if (std::any_of(talks_.begin(), talks_.end(), [&](auto& t) { return t.deal.by == p && (!t.said || last_.day - t.day < 28); })) continue;      // one thing a month
         const int d = dreads(p);
         const bool worried = d >= 0 && alarm_[p][d] >= 150, war = atWar_[p] >= 0;
         Deal best;
         int top = 0;
-        for (int o = 0; o < n; ++o) if (o != p && !last_.side[o].beaten && last_.side[o].day30 > 0) {
+        for (int o = 0; o < n; ++o) if (o != p && !last_.side[o].beaten && last_.side[o].day30 > 0 && !data->far(o)) {
             const bool foe = last_.side[p].foes.has(o);
             // Only with whom it has to do: its neighbours, whoever it matters to, and whom it fights. A country in peace that fears nobody asks nobody.
             if (!foe && !worried && !war && alarm_[p][o] < kWary) continue;

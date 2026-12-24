@@ -32,8 +32,16 @@ void Ui::openLand(app::Game& g, int country) {
     g.report("country " + (country ? g.war->nations[size_t(country)].name : std::string("none")));
 }
 
+// The earth is turned until it lies in the middle; for a land of the chart the map comes back.
+void Ui::landShow(app::Game& g, int country) {
+    double x, y;
+    if (const Beyond* b = country && g.war ? g.war->beyondOf(uint8_t(country)) : nullptr) map::project(b->lon, b->lat, x, y), g.flyTo(x, y, 1.15e7, 1.6), landFar_ = true;
+    else if (landFar_ && country) map::project(15, 50, x, y), g.flyTo(x, y, 4.4e6, 1.2), landFar_ = false;
+}
+
 // Once in a picture: how the lands are coloured. Made anew every hour and when another country is chosen.
 void Ui::landsTell(app::Game& g) {
+    if (const int asked = std::exchange(g.askedLand, 0); asked && g.war && papers_ && aloft_) openLand(g, asked);
     const bool on = countries_ && papers_ && aloft_ && g.war && g.nation;
     if (on != (landHands_ >= 0)) {
         if (on) {                                               // all of Europe, between the two papers
@@ -47,14 +55,21 @@ void Ui::landsTell(app::Game& g) {
             landHands_ = -1, land_ = 0, landsAt_ = -1;
         }
     }
-    if (!on) { g.lands.clear(); return; }
+    if (!on) { g.lands.clear(), g.beyond.clear(); return; }
     const Campaign& c = *g.war;
     const int who = land_ ? land_ : g.nation;
     if (landsAt_ == c.hour && landsFor_ == who) return;
     landsAt_ = c.hour, landsFor_ = who, ties_ = ties(c, uint8_t(who));
-    if (land_) landPage_ = country(c, uint8_t(land_)), deeds_ = deeds(c, uint8_t(land_)), deed_ = deed_ < int(deeds_.size()) ? deed_ : -1, landDress(c);
+    if (land_) landPage_ = country(c, uint8_t(land_)), deeds_ = deeds(c, uint8_t(land_)), deed_ = deed_ < int(deeds_.size()) ? deed_ : -1, landDress(g);
     g.lands.assign(c.nations.size(), rgb(0xb9b3a2));
     for (size_t i = 0; i < ties_.size(); ++i) if (!c.nations[i].name.empty()) g.lands[i] = int(i) == who ? kSelf : kBond[int(ties_[i].bond)];
+    // The whole earth in the same colours: a colony in that of whoever holds it.
+    g.beyond.clear();
+    if (g.world && g.world->globe) {
+        const auto& m = *g.world->globe;
+        g.beyond.assign(m.realms.size(), rgb(0xb9b3a2));
+        for (size_t r = 1; r < m.realms.size(); ++r) if (const uint8_t n = campaign::landOf(c, m, uint16_t(r), m.era, true); n && n < g.lands.size()) g.beyond[r] = g.lands[n];
+    }
 }
 
 bool Ui::landTag(Paint& p, app::Game& g) {
@@ -81,8 +96,18 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     const int who = landsFor_ > 0 ? landsFor_ : g.nation;
     std::vector<std::pair<int, int>> rows;                      // order, country
     static const int order[] = {7, 3, 4, 5, 6, 1, 0, 2};           // of the bonds: war first, then who is against it, who is with it, the rest
+    // Beyond the chart: those with whom it has something, and the great ones always; the others below them when he wants to see them.
+    std::vector<std::pair<int, int>> away;
+    int silent = 0;
+    if (c.afar) for (auto& b : *c.afar) if (const int i = b.nation; i && i != who) {
+        const states::Bond bond = size_t(i) < ties_.size() ? ties_[size_t(i)].bond : states::Bond::None;
+        const bool great = b.tons >= 500000 || b.divisions >= 40;
+        if (const bool shown = great || i == land_ || bond == states::Bond::War || bond == states::Bond::Allied || bond == states::Bond::Hostile || bond == states::Bond::Guaranteed; !shown && !(landAll_)) { ++silent; continue; } else silent += !shown;
+        away.push_back({(great ? 0 : 10) + order[int(bond)], i});
+    }
+    std::stable_sort(away.begin(), away.end());
     for (size_t i = 1; i < c.nations.size(); ++i) {
-        if (int(i) == who || c.nations[i].name.empty() || (c.nations[i].start <= 0 && !c.keeper(uint8_t(i)))) continue;
+        if (int(i) == who || i >= size_t(kFar) || c.nations[i].name.empty() || (c.nations[i].start <= 0 && !c.keeper(uint8_t(i)))) continue;
         const int o = order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0];
         const peace::Treaty* t = c.truce(uint8_t(i));
         const bool ours = c.holdOf(uint8_t(i), g.nation) || (t && c.cabinets.power[g.nation] >= 0 && ((t->first | t->second).has(c.cabinets.power[g.nation])));
@@ -96,7 +121,10 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     const auto none = std::stable_partition(rows.begin(), rows.end(), [&](auto& a) { return a.first < 7 || beside.count(a.second) > 0 || a.second == g.nation || a.second == land_; });
     const int more = int(rows.end() - none);
     if (!landAll_) rows.erase(none, rows.end());
-    if (more) rows.push_back({8, 0});
+    if (!away.empty() || silent) rows.push_back({9, 0});
+    for (auto [o, i] : away) rows.push_back({o, i});
+    const int hidden = more + silent;
+    if (hidden) rows.push_back({8, 0});
     rows.insert(rows.begin(), {-1, who});
     landRows_ = int(rows.size());
     float y = r.y0 + 38 * s;
@@ -113,8 +141,13 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         if (kind == 8) {
             const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-            p.sign(x + 17 * s, y + 15.5f * s, landAll_ ? "Show fewer" : say("%d neutral countries", more), 13, kFaint);
+            p.sign(x + 17 * s, y + 15.5f * s, landAll_ ? "Show fewer" : say("%d other countries", hidden), 13, kFaint);
             hots_.push_back({row, [this] { landAll_ = !landAll_, countryTop_ = 0, sound::play(sound::Cue::Paper); }, [this](int d) { countryTop_ -= d * 3; }, "country:more"});
+            continue;
+        }
+        if (kind == 9) {
+            p.sign(x, y + 15.5f * s, "Beyond Europe", 12, kFaint), p.t.box(x, y + 22 * s - l, r.x1 - 12 * s, y + 22 * s, alpha(kInk, 0.5f));
+            y += 22 * s;
             continue;
         }
         const Nation& n = c.nations[size_t(i)];
@@ -125,7 +158,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
         p.emblem(x + 25 * s, y + 11 * s, 7.5f * s, n.name);
         p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : c.affairs && c.holdOf(uint8_t(i), g.nation) ? std::string("held, ") + peace::mood(*c.holdOf(uint8_t(i), g.nation)) : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
-        hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
+        hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i), landShow(g, land_); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
         p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));
     }
@@ -145,7 +178,7 @@ void Ui::landsHear(app::Game& g) {
 void Ui::landSheet(Paint& p, app::Game& g) {
     if (!landOf(g) || landPage_.nation != land_) return;
     const CountryPage& page = landPage_;
-    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < p.v.w / 2 + 325 * s ? 70 : 6) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
+    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < clockLeft(p) + (kClock + 6) * s ? 94 : 56) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
     const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
     struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
     std::vector<Row> rows;
@@ -162,7 +195,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!d.closed.empty()) first = true, part("Not now", d.closed, 0, first);
     } else {
         for (auto& q : page.parts) { bool first = true; for (auto& line : q.lines) part(q.head, line.text, line.tone, first); if (!rows.empty()) rows.back().high += 8 * s; }
-        if (landLines_) rows.push_back({"", say("The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -3});
+        if (landLines_) rows.push_back({"", say(g.war->beyondOf(uint8_t(land_)) ? "The record of what was done there and by it: %d entr%s" : "The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -4});
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
@@ -203,7 +236,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             continue;
         }
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
-        if (r.deed == -3) {
+        if (r.deed == -4) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
             p.sign(x, y + 14.5f * s, r.text, 13, kRed);

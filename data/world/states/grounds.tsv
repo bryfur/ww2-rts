@@ -1,7 +1,7 @@
 # What lies between two countries from before, as everybody knew it; columns and grammar as in data/states/grounds.tsv ({o}: he; {it}, {its}: whose ground it is; {s}: the end of his verb).
 kind	power	about	size	while	text	source
 ground	CN	JP			{o} took Formosa from {it} in 1895, Tsingtao in 1914 and Manchuria in 1931	Treaty of Shimonoseki; Treaty of Versailles, article 156; League of Nations, Lytton report
-wants	JP	CN			{o} want{s} the five provinces of the north out of Nanking's hands	Doihara's demands of autumn 1935
+wants	JP	CN			the five northern provinces of China	Doihara's demands of autumn 1935
 ground	JP	SU			{o} stand{s} with ten divisions within two hours' flight of Tokyo	rkka: eleven divisions in the Far East in 1936
 ground	SU	JP			{o} held {its} Far East as far as Lake Baikal from 1918 to 1922	Siberian intervention
 ground	JP	US			{o} closed {its} land to Japanese immigrants in 1924	Immigration Act of 1924
@@ -13,7 +13,7 @@ ground	MN	JP			{o} stand{s} at {its} border and has made a state of Mongols besi
 ground	MN	CN			{o} call{s} {it} a province still	memory
 ground	TIB	CN			{o} claim{s} {it}, and took Kham in 1932	memory
 ground	TH	FR			{o} took the left bank of the Mekong in 1893 with gunboats before Bangkok, and more in 1904 and 1907	Franco-Siamese War of 1893
-wants	TH	FR			{o} want{s} the lands on the Mekong back	enwiki: Franco-Thai War
+wants	TH	FR			the lands on the Mekong that Siam ceded	enwiki: Franco-Thai War
 ground	ET	IT			{o} attacked {it} on 3 October 1935 without declaring war, as in 1895	enwiki: Second Italo-Ethiopian War
 ground	EG	GB			{o} came for a while in 1882 and is still there	memory
 ground	EG	IT			{o} stand{s} in Libya and in Ethiopia, at both ends of {its} river	memory
@@ -35,6 +35,6 @@ apart	IE	IE	25		Ireland will be no base against Britain, and no ally of hers whi
 apart	TH	TH	10		Siam lives between Burma and Indochina and quarrels with neither if it can	memory
 apart	AR	AR	20		Argentina stayed out of the last war	memory
 apart	CL	CL	15		Chile stayed out of the last war	memory
-apart	US	US	30		America means never again to be drawn into Europe's wars, and has made a law of it	enwiki: Neutrality Acts of the 1930s
+apart	US	US	30	!war:US	America means never again to be drawn into Europe's wars, and has made a law of it	enwiki: Neutrality Acts of the 1930s
 apart	AF	AF	20		Afghanistan keeps both empires at the same distance	memory
 apart	TIB	TIB	20		Tibet lets no stranger in	memory

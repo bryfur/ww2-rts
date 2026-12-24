@@ -16,6 +16,7 @@ const unsigned char kPrint[] = {
 #embed "../../data/ui/print.fnt"
 };
 const unsigned char kTitle[] = {
+// 137 characters: say the number here whenever letters.py has written the file anew, for the compiler's cache does not look into what is embedded.
 #embed "../../data/ui/title.fnt"
 };
 }

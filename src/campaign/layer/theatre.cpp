@@ -98,7 +98,7 @@ private:
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
-    int seenHour_ = -1;
+    int seenHour_ = -1, takenOn_ = -1;                          // takenOn_: of what day Game::taken is
     bool all_ = false, supply_ = false;
     Stage stage_;                                               // the divisions near the camera, company by company
     bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
@@ -157,12 +157,13 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
+    if (const int day = war_->hour / 24; day != takenOn_) takenOn_ = day, g.taken = war_->farTaken();
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
 }
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:"); };        // chancellery.cpp
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:") || id.starts_with("side:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
@@ -186,6 +187,7 @@ void Theatre::chancellery(Game& g) {
         for (size_t i = 0; i < war_->cabinets.data->questions.size(); ++i) if (const auto& k = war_->cabinets.states.crisis(int(i)); k.stage) mix(int64_t(i) << 8 | k.stage), mix(k.due), mix(k.deed);
     }
     for (auto& f : war_->overseas) if (f.nation == war_->player) mix(f.host), mix(f.wants), mix(f.until);
+    if (const auto* s = war_->choice()) mix(s->since);
     if (desk_ == stamp) return;
     desk_ = stamp;
     const std::string desk = ui::office(g, "government", "The government");
@@ -245,7 +247,7 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     g.war = war_, g.nation = player_ = war_->player, g.start = all_of_it_->start, g.country = all_of_it_->country, g.begins = war_->midnight() * 60;
     g.player = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany;
     g.word.clear();
-    version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
+    takenOn_ = -1, version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
     if (!ruins_.empty() && g.world) g.world->setRuins(ruins_ = {});
 }
@@ -286,6 +288,11 @@ bool Theatre::hours(Game& g, int hour) {
 }
 bool Theatre::run(Game& g, int to) {
     if (!war_ || !fights_) return true;
+    if (player_ != war_->player && !fights_->busy()) {          // his country is in two, and he leads the other half: for everything that is drawn or kept that is another war
+        auto same = std::move(all_of_it_);
+        enter(g, std::move(same)), ++g.wars, list(g);
+        g.report("leads " + war_->nations[player_].name);
+    }
     if (!hours(g, (to - 1) / 3600)) return false;
     if (eve_) if (auto b = g.laid()) while (b->seconds() < to) { *g.laid(true) = *b; if (!b->beat && to - b->seconds() >= 60) b->step(); else b->pulse(); }
     fights_->reach(to, hands_);
@@ -499,7 +506,7 @@ void Theatre::counters(View& v, Game& g) {
     const float dist = float(v.camera.dist), S = v.scale;
     const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
-    if (g.veiled) { g.counters.clear(); return; }
+    if (g.veiled || dist > 8.6e6) { g.counters.clear(); return; }                // from there on the earth is a ball, and armies would crowd on its rim
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
     sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };
@@ -854,7 +861,7 @@ void Theatre::overlay(View& v, Game& g) {
     const float a = ramp(12e3f, 40e3f, dist);
     if (a > 0.01f) for (const Borders::Line& l : borders_.lines) {
         std::vector<std::pair<float, float>> p;
-        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.third ? 0xff24247au : kOurs, a), fade(kTheirs, a), 1); p.clear(); };
+        auto end = [&] { if (p.size() > 1) ribbon(p, (dist > 1.6e6f ? 6.5f : 9.0f) * S, fade(l.left ? app::clothOf(war_->nations[l.left].name) : l.third ? 0xff24247au : kOurs, a), fade(l.right ? app::clothOf(war_->nations[l.right].name) : kTheirs, a), 1); p.clear(); };
         for (size_t i = 0; i + 1 < l.xy.size(); i += 2) {
             float x, y;
             if (!project(v, l.xy[i], l.xy[i + 1], x, y) || x < -300 || y < -300 || x > v.w + 300 || y > v.h + 300) { end(); continue; }

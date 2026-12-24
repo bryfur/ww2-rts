@@ -477,9 +477,10 @@ void Figures::draw(app::View& v, Field& field, const Moment& m, Track& t, uint32
                 auto less = [&](int by) { return uint32_t(float(cloth_ >> by & 255) * (1 - 0.3f * afar * std::max(0.0f, o.dark))) << by; };
                 f.tint = less(0) | less(8) | less(16) | (cloth_ & 0xff000000u);
             }
-            marks.push_back({f.x, f.y, f.z, (foot ? 0.95f : 1.5f) * f.scale, -0.42f * afar * std::clamp((1400 - dist) / 500, 0.0f, 1.0f), cast.nation});
             f.scale *= 1 + 0.25f * afar;
         }
+        if (const float under = 0.62f * std::clamp((dist - 90) / 110, 0.0f, 1.0f) * std::clamp((1700 - dist) / 700, 0.0f, 1.0f), wide = foot ? 1.05f : horse(it.model) ? 1.5f : it.role == Item::Fighting || it.role == Item::Transport ? 3.1f : it.role == Item::Weapon && !it.inside ? 1.8f : 0; (under > 0 || (chosen_ && dist < 2600)) && wide > 0 && !rail && !(o.hide0 && o.hide1))
+            marks.push_back({f.x, f.y, ground_, wide * f.scale, under * (foot ? 1.0f : 0.7f), ours_, chosen_ && (foot || it.role == Item::Fighting || it.role == Item::Weapon)});
         if (dist < 900 && it.role == Item::Rifleman && foot) members.push_back({m.ox + double(x), m.oy + double(y), o.z, size, &t, it.index});
         f.z -= cut ? 0.0f : sink * f.scale, show(model, dist, f, p), f.z = ground_;
         // The holes themselves. Their models have the enemy at -y; they face the front, a gun's pit goes with the gun.
@@ -608,7 +609,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         // Whoever is seen for the first time has to be drawn up first, a third of a millisecond each: the nearest first, and the others in the next pictures.
         static thread_local std::vector<std::pair<float, size_t>> fresh;
         fresh.clear();
-        auto one = [&](size_t i) { draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i))); };
+        auto one = [&](size_t i) { ours_ = stage.now->companies[i].side == g.player, chosen_ = stage.open && !g.veiled && std::find(g.selected.begin(), g.selected.end(), int(i)) != g.selected.end(), draw(v, field, m, field.tracks[i], field.tracks[i].seed, known(stage, g.player, int(i))); };
         for (size_t i = 0; i < field.tracks.size(); ++i) if (!stage.before->companies[i].gone()) {
             const auto& c = stage.now->companies[i];
             if (field.tracks[i].cached >= 0) one(i);
@@ -619,6 +620,7 @@ void Figures::add(app::View& v, const app::Game& g, Stage& stage) {
         for (Party& p : field.parties) {                        // of the enemy's, those who pass near somebody of ours
             const Spot at = Field::middle(p.t, m.f);
             const auto near = [&](const sim::Company& c) { return c.side == g.player && !c.gone() && hypotf(float(c.x) / 10 - at.x, float(c.y) / 10 - at.y) < 700; };
+            ours_ = p.side == g.player, chosen_ = false;
             if (p.side == g.player || seeAll() || std::any_of(stage.now->companies.begin(), stage.now->companies.end(), near)) draw(v, field, m, p.t, p.id, 1);
         }
 

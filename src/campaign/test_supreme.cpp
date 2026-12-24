@@ -98,6 +98,7 @@ int main(int argc, char** argv) {
         auto on = [&](int y, int m, int d) { Campaign k = w; k.hour = calendar::dayOf(y, m, d) * 24 + 1; for (auto& u : k.units) if (u.state != State::Mobilising) u.ready = std::min(u.ready, k.hour); for (int h = 0; h < 32; ++h) k.step(); return k; };
         Campaign july = on(1940, 7, 1), may = on(1941, 5, 5);
         const auto late = urge(july, "soviet"), early = urge(may, "soviet");
+        for (const Campaign* k : {&july, &may}) { const auto m = k->marchDays(k->seat(de), k->seat(su)), b = k->marchDays(k->seat(su)); printf("      %s: the way to Moscow thaws on day %d, is dry on day %d and sticks from day %d; Moscow %d, %d, %d; it is day %d\n", dateOf(k->hour / 24).c_str(), m.thaw, m.dry, m.mud, b.thaw, b.dry, b.mud, calendar::dayOfYear(k->hour / 24)); }
         say("Germany against the Soviet Union, on 1 July 1940", late), say("on 5 May 1941", early);
         if (const auto* a = july.cabinets.states.view().answer(july.cabinets.power[de], july.cabinets.power[su])) printf("      its answer in July: odds %d, bound %d, ready %d, gathers in %d days, takes %d of %d days left\n", a->odds, a->bound, a->ready, a->gather, a->days, a->left);
         check(late.ground <= -120 && early.ground >= -20, "what is missing of the summer speaks against a war begun in August, and not in June: points", late.ground / 10.0);

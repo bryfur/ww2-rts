@@ -1,0 +1,108 @@
+# Who stands behind a trade route of an economy (id in its routes.tsv), for the page Trade: whose arms stand beside it. For the eye alone: what an embargo shuts is data/peace/sources.tsv.
+# books: whose economy. route: its id. who: countries by the names of the map, the greatest first, separated by ;. Out of the name and the note of the row in routes.tsv; where these name nobody, whoever sold most of it to that country in 1938, from memory. by: ship where it goes by sea and its row in routes.tsv names no sea route; else empty
+books	route	who	by
+DE	lulea	Sweden
+DE	narvik	Sweden
+DE	oxelosund	Sweden
+DE	norway_ore	Norway
+DE	spain	Spain
+DE	romania_petrol	Romania
+DE	romania_diesel	Romania
+DE	romania_fuel	Romania
+DE	avgas_abroad	Romania
+DE	hungary	Hungary
+DE	soviet_oil	Soviet Union
+DE	soviet_diesel	Soviet Union
+DE	soviet_fuel	Soviet Union
+DE	soviet_grain	Soviet Union
+DE	soviet_copper	Soviet Union
+DE	transsib	Soviet Union
+DE	danube	Romania;Hungary
+DE	balkans	Yugoslavia
+DE	bauxite	Hungary;Yugoslavia
+DE	overseas_oil	United States;Romania
+DE	overseas_diesel	United States
+DE	overseas_copper	United States;Chile
+DE	overseas_rubber	United Kingdom;Netherlands
+DE	africa_ore	Spain;Norway
+DE	minette	France
+FR	coal_britain	United Kingdom;Poland;Belgium
+FR	coal_ruhr	Germany
+FR	petrol	United States
+FR	oil_iraq	Iraq
+FR	gasoil	United States
+FR	avgas	United States
+FR	copper	United States;Chile
+FR	rubber	France
+FR	grain	France
+FR	curtiss	United States
+FR	martin	United States
+GB	ore	Sweden;Norway;Spain
+GB	steel	United States;Belgium
+GB	petrol	United States;Netherlands
+GB	avgas	United States;Netherlands
+GB	heavy	United States;Netherlands
+GB	gasoil	United States;Netherlands
+GB	copper	Canada;Chile
+GB	rubber	United Kingdom
+GB	aluminium	Canada
+GB	grain	Canada;Argentina;Australia
+GB	bofors_buy	Sweden;Poland
+GB	hudsons	United States
+GB	curtiss	United States
+IT	coal_ruhr_sea	Germany	ship
+IT	coal_ruhr_rail	Germany
+IT	coal_britain	United Kingdom
+IT	coal_poland	Poland;Turkey
+IT	scrap	United States;France	ship
+IT	ore	Spain;Greece	ship
+IT	steel	Germany;Belgium
+IT	steel_ruhr	Germany
+IT	petrol	United States	ship
+IT	avgas	United States	ship
+IT	gasoil	United States	ship
+IT	fueloil	United States	ship
+IT	oil_romania	Romania
+IT	petrol_romania	Romania
+IT	gasoil_romania	Romania
+IT	copper	United States;Chile	ship
+IT	rubber	United Kingdom;Netherlands	ship
+IT	copper_ruhr	Germany
+IT	rubber_ruhr	Germany
+IT	petrol_ruhr	Germany
+IT	grain	Argentina;Hungary	ship
+IT	stukas	Germany
+IT	spain_fighters	Spain	ship
+IT	spain_bombers	Spain	ship
+IT	spain_tanks	Spain	ship
+IT	spain_guns	Spain	ship
+IT	spain_lorries	Spain	ship
+SU	rubber	United Kingdom	ship
+SU	copper	United States	ship
+SU	steel	Germany
+SU	germany_grain	Germany
+SU	germany_oil	Germany
+SU	germany_petrol	Germany
+SU	spain_tanks	Spain	ship
+SU	spain_fighters	Spain	ship
+SU	spain_bombers	Spain	ship
+SU	aid_aircraft	United Kingdom;United States	ship
+SU	aid_tanks	United Kingdom	ship
+SU	aid_aluminium	United Kingdom;Canada	ship
+SU	aid_copper	United States	ship
+SU	aid_avgas	United States	ship
+SU	aid_grain	United States	ship
+SU	china_fighters	China
+SU	china_bombers	China
+ES	oil_america	United States	ship
+ES	avgas_america	United States	ship
+ES	gasoil_america	United States	ship
+ES	fueloil_america	United States	ship
+ES	grain_plate	Argentina;Canada	ship
+ES	coal_britain	United Kingdom
+ES	scrap	United States	ship
+ES	rubber	United Kingdom	ship
+ES	copper	United Kingdom	ship
+ES	trucks_in	United States;Germany	ship
+ES	ore_britain	United Kingdom	ship
+ES	ore_germany	Germany	ship

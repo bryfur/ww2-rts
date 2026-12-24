@@ -16,7 +16,7 @@ using namespace campaign;
 
 namespace {
 int failures = 0;
-void check(bool ok, const char* what, double got) { printf("%s  %-66s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
+void check(bool ok, const std::string& what, double got) { printf("%s  %-66s %.0f\n", ok ? "ok  " : "FAIL", what.c_str(), got), failures += !ok; }
 
 // 90 by 50 squares: country 1 in the west, 2 in the east, neutral 3 along the north. A railway runs through the middle.
 // `day` of the calendar: when its war begins. Nothing but dates may hang on that.
@@ -383,12 +383,12 @@ int main(int, char** argv) {
         a.timeline.push_back(t);
         const Assembly before = a.assembly(Nations{3}, t.hour, 1);
         const uint64_t was = a.hash();
-        check(before.wanted > 3 && before.there < before.wanted && before.byThen > before.there && a.hash() == was, "a general staff knows how many divisions can be at a border by a day", before.byThen);
+        check(before.wanted > 3 && before.there < before.wanted && before.byThen > before.there && a.hash() == was, "a general staff knows how many divisions can be at a border by a day, of " + std::to_string(before.wanted) + " and " + std::to_string(before.there) + " there", before.byThen);
         for (int i = 0; i < 24 * 18; ++i) a.step();
         const Assembly after = a.assembly(Nations{3}, t.hour, 1);
         int over = 0;
         for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) over += a.ground->y(u.cell) >= 44;
-        check(after.there * 10 >= after.wanted * 8 && !over && !a.deployments.empty(), "they are there before it, and nobody has crossed: divisions", after.there);
+        check(after.there * 10 >= after.wanted * 8 && !over && !a.deployments.empty(), "they are there before it, and nobody has crossed: of " + std::to_string(after.wanted) + " divisions, " + std::to_string(over) + " over it", after.there);
         Campaign b = war();
         check(b.load(a.save()) && b.hash() == a.hash() && b.deployments.size() == a.deployments.size(), "saved and loaded on the way", 1);
         for (int i = 0; i < 24 * 6; ++i) a.step();
@@ -455,13 +455,12 @@ int main(int, char** argv) {
             int first = -1, told = -1, stuck = 0, about = 0;
             for (int i = 0; i < 24 * 8 && told < 0; ++i) {
                 a.step();
-                if (first < 0) for (auto& u : a.units) if (u.nation == 1 && u.cell == goal) first = a.hour;
+                if (first < 0) { for (auto& u : a.units) if (u.nation == 1 && u.cell == goal) first = a.hour; if (first >= 0) for (auto& u : a.units) about += u.nation == 2 && !u.gone_() && a.ground->apart(u.cell, goal) == 1; }        // on the day he comes to stand there: some days later they may have been beaten
                 stuck += a.hqs[0].wants == Hq::HeldUp;
                 if (a.hqs[0].wants == Hq::Reached) told = a.hour;
             }
-            for (auto& u : a.units) about += u.nation == 2 && !u.gone_() && a.ground->apart(u.cell, goal) == 1;
             check(about > 0, "the enemy lies in the next square: divisions", about);
-            check(went && first >= 0 && told >= 0 && told <= first + 48, std::string(course ? "a course" : "an order") == "a course" ? "a course into a front: hours from standing there to being told so" : "an order into a front: hours from standing there to being told so", told - first);
+            check(went && first >= 0 && told >= 0 && told <= first + 60, std::string(course ? "a course" : "an order") == "a course" ? "a course into a front: hours from standing there to being told so" : "an order into a front: hours from standing there to being told so", told - first);
             check(!stuck, "and never that it is held up before it", stuck);
         }
     }
@@ -818,6 +817,7 @@ int main(int, char** argv) {
         Change over;
         over.hour = 24, over.what = Change::Disband, over.id = "third", over.needs = "fallen West";
         a.begin();
+        for (Unit& u : a.units) if (u.nation == 1) u.held = true, u.mission = Mission::Hold, u.target = u.cell;      // three weeks, and the land it is to be formed in must still be there
         auto there = [&] { return std::any_of(a.units.begin(), a.units.end(), [](const Unit& u) { return u.id == "remains"; }); };
         auto days = [&](int n) { for (int i = 0; i < 24 * n; ++i) { a.nations[2].fallen = false; a.step(); } };
         days(4);

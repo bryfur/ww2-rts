@@ -1,0 +1,10 @@
+# What comes month by month from others once the act named has come true: so many days after it, for so many months. guns: pieces into the depots of that side; unless: once this act has come true nothing more comes from there, and its units go home; gold: tonnes a month that it costs that side, without which nothing comes; aircraft: replaced in the groups that came from there, and given to its own
+# Spread evenly by us over what data/oob/spain_aid.tsv has in all: Germany 600 to 740 aircraft and 250 to 450 guns, Italy 763 and 1,801, the Soviet Union 634 to 806 and 1,034 to 1,895
+split	act	side	giver	after	months	guns	aircraft	gold	unless	source
+spain	legion	other	Germany	60	29	12	16	0	legionhome	spain_aid.tsv; ours
+spain	romehelps	other	Italy	30	30	55	18	0	itleaves	spain_aid.tsv; ours
+spain	fropen	state	France	6	30	40	12	14		ours: about what the Soviet Union sent, by a shorter way
+spain	frquiet	state	France	6	24	4	4	4	fropen	spain_aid.tsv: 100 to 250 aircraft in all; ours
+spain	gbarms	state	United Kingdom	20	28	25	8	11		ours
+spain	moscowhelps	state	International Brigades	0	0	0	0	0	esbrigades	spain_contingents.tsv: the units alone; what they lose is made good out of the depots
+spain	moscowhelps	state	Soviet Union	10	26	50	24	20		spain_aid.tsv; gold: enwiki, Moscow gold, 510 tonnes in all; ours

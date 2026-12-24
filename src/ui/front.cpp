@@ -182,7 +182,8 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     if (c.earth.empty() || p.v.camera.dist > 1.8e6 || p.v.camera.dist < 25e3) return;
     if (worksDay_ != c.hour / 24 || worksOf_ != &c) {
-        worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear();
+        worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear(), strongholds_.clear();
+        std::set<int> drawn;
         Nations others;
         for (int n = 1; n < c.here(); ++n) if (!c.friends(g.nation, uint8_t(n))) others.add(n);
         for (auto& piece : c.border(g.nation, others).pieces) {
@@ -191,14 +192,53 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
                 size_t k = i;
                 int sum = 0;
                 for (int m; k < line.size() && (m = c.made(piece[k], g.nation)) >= 150; ++k) sum += m;
-                if (k - i >= 3) dugIn_.push_back({smooth(std::vector<Spot>(line.begin() + long(i), line.begin() + long(k)), 1), (sum / int(k - i) + 5) / 10});
+                if (k - i >= 3) for (size_t j = i; j < k; ++j) drawn.insert(piece[j]);
+                if (k - i >= 3) dugIn_.push_back({smooth(std::vector<Spot>(line.begin() + long(i), line.begin() + long(k)), 1), (sum / int(k - i) + 5) / 10, {}});
                 i = std::max(k, i + 1);
             }
         }
-        if (!dugIn_.empty()) g.report(say("war held: works on the map, %zu", dugIn_.size()));
+        // The others lie together round a place. What touches a line that is drawn belongs to it.
+        std::set<int> left;
+        for (auto& e : c.earth) if (e.made >= 150 && c.friends(g.nation, e.nation)) left.insert(e.cell);
+        while (!left.empty()) {
+            std::vector<int> heap{*left.begin()};
+            left.erase(left.begin());
+            double x = 0, y = 0;
+            int64_t sum = 0;
+            bool known = false;
+            for (size_t i = 0; i < heap.size(); ++i) {
+                x += c.ground->mapX(heap[i]), y += c.ground->mapY(heap[i]), sum += c.made(heap[i], g.nation), known |= drawn.count(heap[i]) != 0;
+                for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(heap[i], d); q >= 0 && left.erase(q)) heap.push_back(q);
+            }
+            const double n = double(heap.size());
+            if (known || heap.size() < 3) continue;
+            const Spot at{x / n, y / n};
+            int middle = heap[0];
+            for (int q : heap) if (std::hypot(c.ground->mapX(q) - at.x, c.ground->mapY(q) - at.y) < std::hypot(c.ground->mapX(middle) - at.x, c.ground->mapY(middle) - at.y)) middle = q;
+            Stronghold w{at, int((double(sum) / n + 5) / 10), c.place(middle), false};
+            for (auto& m : c.landmarks) if (std::hypot(m.x - at.x, m.y - at.y) < 20e3) w.name = m.name, w.marked |= m.sign != "works";         // what a letter has built there has a name, and most of it a sign
+            strongholds_.push_back(std::move(w));
+        }
+        for (auto& w : dugIn_) {                                // called after the place whose works they are
+            const Spot m = along(w.line, length(w.line) / 2);
+            double near_ = 45e3;
+            for (auto& k : c.landmarks) if (const double d = std::hypot(k.x - m.x, k.y - m.y); k.sign == "works" && d < near_) near_ = d, w.name = k.name;
+        }
+        if (!dugIn_.empty() || !strongholds_.empty()) g.report(say("war held: works on the map, %zu", dugIn_.size() + strongholds_.size()));
     }
     const float s = p.s;
     const double mpp = p.metresPerPixel();
+    for (auto& w : strongholds_) {
+        const Pixel q = p.at(w.at);
+        if (!q.ok) continue;
+        const float r = 5.2f * s;
+        if (!w.marked) for (float more : {1.4f * s, 0.0f}) {                   // a halo, and the sign over it: a low roof of concrete with its slit
+            const uint32_t ink = more > 0 ? alpha(kHalo, 0.75f) : alpha(kInk, 0.85f);
+            p.t.disc(q.x, q.y, r + more, ink, 0), p.t.box(q.x - 1.5f * r - more, q.y - more, q.x + 1.5f * r + more, q.y + r + more, ink);
+        }
+        if (!w.marked) p.t.box(q.x - 0.9f * r, q.y + 0.6f * s, q.x + 0.9f * r, q.y + 2.2f * s, kHalo);
+        if (p.v.camera.dist < 900e3) label(p, {{q.x, q.y + (w.marked ? 26 : 20) * s, true}, {q.x, q.y - 14 * s, true}}, (std::islower(uint8_t(w.name[0])) ? say("Works %s, %d %%", w.name.c_str(), w.made) : say("Works at %s, %d %%", w.name.c_str(), w.made)), kInk, false);
+    }
     const DugIn* longest = nullptr;
     for (auto& w : dugIn_) {
         const double all = length(w.line), step = std::max(8 * s * mpp, all / 600);
@@ -213,14 +253,16 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
         p.stroke(p.path(wall), 1.5f * s, 1.5f * s, {alpha(kInk, 0.8f), alpha(kHalo, 0.7f), 1.2f * s, 0, true});
     }
     if (!longest || p.v.camera.dist > 900e3) return;
-    // Its name behind it, clear of it whichever way it runs.
-    const double all = length(longest->line);
-    const Spot m = along(longest->line, all / 2), a = along(longest->line, all * 0.45), b = along(longest->line, all * 0.55);
-    const double l = std::hypot(b.x - a.x, b.y - a.y) + 1, far = 20 * s * mpp;
-    const Pixel q = p.at(m), o = p.at({m.x + (b.y - a.y) / l * far, m.y - (b.x - a.x) / l * far});
-    if (!q.ok || !o.ok) return;
-    const float nx = (o.x - q.x) / (20 * s), ny = (o.y - q.y) / (20 * s);
-    label(p, {{q.x + nx * (24 + 62 * std::abs(nx)) * s, q.y + ny * (24 + 62 * std::abs(nx)) * s + 4 * s, true}}, say("Field works, %d %%", longest->made), kInk, false);
+    // Its name behind it, clear of it whichever way it runs: of the longest, and of each that has one of its own.
+    for (auto& w : dugIn_) if (&w == longest || (!w.name.empty() && length(w.line) > 60 * s * mpp)) {
+        const double all = length(w.line);
+        const Spot m = along(w.line, all / 2), a = along(w.line, all * 0.45), b = along(w.line, all * 0.55);
+        const double l = std::hypot(b.x - a.x, b.y - a.y) + 1, far = 20 * s * mpp;
+        const Pixel q = p.at(m), o = p.at({m.x + (b.y - a.y) / l * far, m.y - (b.x - a.x) / l * far});
+        if (!q.ok || !o.ok) continue;
+        const float nx = (o.x - q.x) / (20 * s), ny = (o.y - q.y) / (20 * s), clear = 24 + (w.name.empty() ? 62.0f : 34.0f + 4 * float(w.name.size())) * std::abs(nx);
+        label(p, {{q.x + nx * clear * s, q.y + ny * clear * s + 4 * s, true}}, w.name.empty() ? say("Field works, %d %%", w.made) : say("Works at %s, %d %%", w.name.c_str(), w.made), kInk, false);
+    }
 }
 
 // All of them, each once: those who hold the same one have one line together. And what is in pencil.

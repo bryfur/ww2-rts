@@ -1,0 +1,99 @@
+# start: WW2_LED=1 WW2_SEED=7 --front
+# Britain from January 1936 on: who writes to London by himself. Every paper that comes is looked at and answered. Under two minutes. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:GB
+click @choose:begin
+expect begins as United Kingdom, 1936
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 2300:00
+wait 0.8
+shot london-1
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-2
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-3
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-4
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-5
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-6
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2
+go
+until 2300:00
+wait 0.8
+shot london-7
+try @answer:1
+wait 0.2
+try @decide:yes
+wait 0.3
+try @story:on
+wait 0.2
+try @read:away
+wait 0.2

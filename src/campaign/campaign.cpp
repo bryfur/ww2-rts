@@ -1,5 +1,6 @@
 // The hour: history, ownership, rest, and the small tools everything else uses.
 #include "campaign.hpp"
+#include "kin.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -51,6 +52,7 @@ const std::string& adjectiveOf(const std::string& country) {
         {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
         {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Lithuania", "Lithuanian"}, {"Albania", "Albanian"}, {"Ireland", "Irish"}};
     const auto it = all.find(country);
+    if (it == all.end()) if (const kin::Of* o = kin::find(country); o && !o->adjective.empty()) return o->adjective;
     return it == all.end() ? country : it->second;
 }
 
@@ -161,6 +163,7 @@ void Campaign::step() {
     if (reports) watchBorders(), service();
     if (player && hour % 24 == 5) noticed();
     history();
+    if (schisms || !splits.empty()) rifts();
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (lab && hour % 24 == 2) study();
     if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
@@ -179,6 +182,7 @@ void Campaign::step() {
     if (hour % 24 == 4) allot();
     allies();
     begins();
+    respond();
     command();
     fight();
     patrols();
@@ -235,6 +239,7 @@ void Campaign::take(int c, uint8_t n) {
 
 // Great towns raise a garrison from depots, police and volunteers when the enemy comes within a day or two.
 void Campaign::garrisons() {
+    if (!splits.empty()) militias();
     for (auto& c : ground->cities) {
         const uint8_t ours = country(c);
         if (!c.garrison || !war(ours) || owner[size_t(c.cell)] != ours) continue;
@@ -325,13 +330,16 @@ void Campaign::hold() {
         if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !offensive.has(o);                // its own land, given up again
         if (!offensive.has(who) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
-        bool army = n >= 5 || nations[o].fallen || back;
-        for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
+        // In a country at war with itself every village has people of its own side with rifles: it changes hands when a column comes by, not because the next one has.
+        const bool own = !splits.empty() && !over && otherHalf(o) == who;
+        bool army = own ? n >= 7 : n >= 5 || nations[o].fallen || back;
+        const int near_ = own ? 3 : 6;
+        for (int y = -near_; y <= near_ && !army; ++y) for (int x = -near_; x <= near_ && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
             for (int j : at(qy * ground->w + qx)) army |= enemies(o, units[size_t(j)].nation) && units[size_t(j)].mission == Mission::Attack;
         }
-        if (!army && n >= 3) {                                  // nobody at all for 80 km: the border guard walks in
+        if (!army && n >= 3 && !own) {                          // nobody at all for 80 km: the border guard walks in
             army = true;
             for (int y = -10; y <= 10 && army; ++y) for (int x = -10; x <= 10 && army; ++x) {
                 int qx = ground->x(c) + x, qy = ground->y(c) + y;
@@ -361,6 +369,7 @@ int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation
 constexpr int kSpends = 6;                                      // thousandths an hour of battle leaves behind: half of it is off the most cohesion a division can have
 constexpr int kSpent = 900;                                     // and no more than this
 constexpr int kMends = 1;                                       // an hour out of the line gives back, from the second day on; twice that where its army rests
+constexpr int kVillages = 200;                                  // of Unit::supply, what the country about it gives a small column: a day and a half. Ours
 constexpr int kLay = 72;                                        // hours out of the line until men from the depots join it
 constexpr int kGreen = 350;                                     // what those know, as in economy.cpp
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
@@ -408,6 +417,8 @@ void Campaign::rest() {
             if (u.cut > 24) back *= 0.5f;
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
+        // A column of two or three thousand in its own country eats in the villages, shut in or not: Huesca, Oviedo and Teruel held out for months. It has no shells from there.
+        if (!splits.empty() && u.supply < kVillages && !big(u) && splitOf(u.nation) && splitOf(law[size_t(u.cell)]) == splitOf(u.nation)) u.supply = kVillages;
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (skies_ ? draw(float(touched ? 10 : 6) * digs(u.cell), int(i), 93) : touched ? 10 : 6)));
         else if (moving) u.dug = 0;
@@ -420,6 +431,7 @@ void Campaign::rest() {
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
+            else if (Split::Chest* q = splits.empty() ? nullptr : chestOf(u.nation)) n = std::max(0, std::min(n, q->men)), q->men -= n;
             if (n > 0) u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(u.experience, kGreen)) * n) / (u.men + n));
             u.men += n;
         }
@@ -487,11 +499,14 @@ void Campaign::leave(Unit& u, State end, int percent) {
     if (end != State::Interned) shareLoss(int(&u - units.data()), float(percent) / 100, true);
     rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);
     int taken = u.men * percent / 100;
+    Split::Chest* chest = splits.empty() || end == State::Interned ? nullptr : chestOf(u.nation);
+    if (chest) taken = taken * 2 / 5;                           // in their own country, among people who speak as they do, most of those who are cut off get away. Ours
     if (end == State::Interned) n.interned += u.men;
     else {
         const int dead = (u.men - taken) / 5, away = u.men - taken - dead;
         const int on = rally(u, away);                          // some find their way to a town that still holds; the others throw away their uniforms and go home
-        n.prisoners += taken, n.dead += dead, n.scattered += away - on;
+        n.prisoners += taken, n.dead += dead, n.scattered += chest ? (away - on) / 4 : away - on;
+        if (chest) chest->men += (away - on) * 3 / 4;           // and come back to a depot
     }
     n.tanksLost += u.tanks + u.broken;
     say(end == State::Interned ? Event::Interned : Event::Lost, u.nation, u.cell, types[size_t(u.type)].men >= 9000 ? 1 : 0, u.name + (end == State::Interned ? " crosses the border and is interned" : end == State::Captured ? " lays down its arms" : " is destroyed")).unit = int(&u - units.data());

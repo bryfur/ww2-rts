@@ -154,6 +154,7 @@ bool Campaign::openTable(uint8_t loser, uint8_t victor) {
 bool Campaign::talks(uint8_t a, uint8_t b, std::string* why, bool open_) {
     auto no = [&](std::string w) { if (why) *why = std::move(w); return false; };
     if (!affairs || !enemies(a, b) || nations[a].fallen || nations[b].fallen) return no("There is no war to end");
+    if (!splits.empty() && otherHalf(a) == b) return no("Both want the whole country, and neither speaks with the other");
     if (affairs.table.state == peace::Table::Open) return no("The delegates sit at one table already");
     peace::View v = tableView(a, b);
     const peace::Party* first = nullptr;

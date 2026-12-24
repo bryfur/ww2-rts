@@ -99,7 +99,7 @@ void Ui::weeksTell(app::Game& g) {
         finished_[-code] = 1;
         const std::string what = nation::echoTitle(code);
         news_.push_back({g.war->hour, what + " " + came, 0, 2, false, {}});
-        call(g, what, came, {}, BuildingPage), sound::play(sound::Cue::Telegram), g.report("came of it: " + what + " " + came);
+        call(g, what, came, {}, BuildingPage), wirePage_ = Production, sound::play(sound::Cue::Telegram), g.report("came of it: " + what + " " + came);
     }
     if (!finished_.count(0)) {                                  // of a file that has just been opened he knows what is old
         finished_[0] = 0;
@@ -118,7 +118,7 @@ void Ui::weeksTell(app::Game& g) {
         Spot at{};
         if (unit) at = {g.war->ground->mapX(unit->cell), g.war->ground->mapY(unit->cell)};
         news_.push_back({g.war->hour, what, 1, 2, at.x != 0, at});
-        call(g, what, under, at, at.x != 0 ? Nothing : BuildingPage), sound::play(sound::Cue::Telegram);
+        call(g, what, under, at, at.x != 0 ? Nothing : BuildingPage), wirePage_ = w.kind == Work::Store ? Supplies : w.kind <= Work::Turn ? Recruitment : Production, sound::play(sound::Cue::Telegram);
         g.report("finished: " + what + ". " + under);
         weeksAt_ = -1, works_.day = -1;
     }
@@ -132,7 +132,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     for (size_t i = 0; i < g.war->hqs.size(); ++i) if (auto& q = g.war->hqs[i]; q.nation == g.nation && q.orderIn > 0) seen = (seen ^ (i * 512 + size_t(q.orderIn))) * 1099511628211ull;
     for (auto& f : g.war->overseas) if (f.host == g.nation || f.nation == g.nation) seen = (seen ^ (f.bound.size() * 64 + size_t(f.plea) * 8 + size_t(std::max<int>(0, f.promised)))) * 1099511628211ull;       // campaign/allies.cpp
     if (weeksAt_ != g.war->hour / 24 || weeksWar_ != g.wars || seen != weeksSeen_) weeks(g), weeksSeen_ = seen;
-    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = 45 * s, h = 43 * s;
+    const float s = p.s, w = kClock * s, x = clockLeft(p), y = 45 * s, h = 43 * s;
     const Rect r{x, y, x + w, y + h};
     under_ = h - 2 * s;
     const Laid laid = lay(p, 42);
@@ -171,7 +171,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     if (say_ < 0 && !weeks_.empty() && weeks_[0].day - today <= 7) say_ = 0;
     for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great) say_ = int(i);
     if (say_ < 0 && !weeks_.empty()) say_ = 0;
-    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing is due yet. Start something: Economy." : "Nothing is due in the next weeks.", 13, kFaint);
+    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing is due yet. Start something: Production." : "Nothing is due in the next weeks.", 13, kFaint);
     else {
         const Date_& d = weeks_[size_t(say_)];
         const auto t = calendar::dateOf(d.day);
@@ -190,7 +190,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
         g.report("goes to: " + d.text);
         if (!d.paper.empty()) open_ = d.paper, choice_ = -1, sound::play(sound::Cue::Paper);
         else if (d.at.x != 0) g.lookAt(d.at.x, d.at.y, 400e3);
-        else if (d.works) worksOpen(g);
+        else if (d.works) worksOpen(g, d.sign == Sign::Troops ? Recruitment : Production);
     };
     if (say_ >= 0) hots_.push_back({{x, y, x + w - 120 * s, y + 20 * s}, [go, i = size_t(say_)] { go(i); }, {}, "weeks:first"});
     else if (booksOf(g)) hots_.push_back({{x, y, x + w - 120 * s, y + 20 * s}, [this, &g] { worksOpen(g); }, {}, "weeks:first"});

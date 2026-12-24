@@ -96,9 +96,17 @@ void Globe::setEra(int era) {
     colours();
 }
 
-void Globe::scheme(const std::vector<uint32_t>& byRealm) {
+void Globe::scheme(const std::vector<uint32_t>& byRealm, bool alone) {
+    alone_ = alone;
     if (!there_ || byRealm == scheme_) return;
     scheme_ = byRealm;
+    colours();
+}
+
+void Globe::taken(const std::vector<std::pair<uint16_t, uint16_t>>& now) {
+    if (!there_ || now == taken_) return;
+    taken_ = now, holds_.assign(now.empty() ? 0 : shared_->areas.size(), 0), seen_ = ~0u;
+    for (auto [a, r] : now) if (a < holds_.size() && r < shared_->realms.size()) holds_[a] = r;
     colours();
 }
 
@@ -106,17 +114,17 @@ void Globe::colours() {
     std::vector<uint32_t> c(65536 * 2, 0);
     for (size_t i = 1; i < shared_->areas.size(); ++i) {
         const auto& a = shared_->areas[i];
-        c[2 * i] = shared_->realms[a.owner[era_]].colour, c[2 * i + 1] = shared_->realms[a.holder[era_]].colour;
+        c[2 * i] = shared_->realms[a.owner[era_]].colour, c[2 * i + 1] = shared_->realms[holder(uint16_t(i))].colour;
         // A government its occupier has set up wears his stripes all over; so does a land without a colour of its own.
-        if (const auto& r = shared_->realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_]) c[2 * i + 1] = shared_->realms[r.under[era_]].colour;
+        if (const auto& r = shared_->realms[a.owner[era_]]; r.kind[era_] == "puppet" && r.under[era_] && !changed(uint16_t(i))) c[2 * i + 1] = shared_->realms[r.under[era_]].colour;
     }
-    if (scheme_.size() == shared_->realms.size()) for (size_t i = 1; i < shared_->areas.size(); ++i) c[2 * i] = c[2 * i + 1] = scheme_[shared_->areas[i].owner[era_]];
+    if (scheme_.size() == shared_->realms.size()) for (size_t i = 1; i < shared_->areas.size(); ++i) c[2 * i] = scheme_[shared_->areas[i].owner[era_]], c[2 * i + 1] = scheme_[holder(uint16_t(i))];
     // The first byte says whom the chart calls the owner of such land: the country itself, or whoever holds it.
     for (size_t i = 1; i < shared_->areas.size(); ++i) {
         const auto& r = shared_->realms[shared_->areas[i].owner[era_]];
         uint32_t id = 255;
         for (const map::Realm* o : {static_cast<const map::Realm*>(&shared_->realms[r.holder[era_]]), static_cast<const map::Realm*>(&r)}) for (auto& k : world_->countries) if (k.name == o->name[0] || k.name == o->name[1]) id = k.id;
-        c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | id << 24 : 0;
+        c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | uint32_t(holder(uint16_t(i)) != shared_->areas[i].owner[era_]) << 24 : 0;       // the second whether somebody else stands there
     }
     c[0] = c[1] = 0;
     gpu_->write(areas_, 0, c.data(), c.size() * 4);
@@ -139,8 +147,9 @@ void Globe::lines() {
     const uint16_t japan = shared_->realm("JP");
     for (auto& l : shared_->borders) {
         const auto &one = shared_->areas[l.one], &other = shared_->areas[l.other];
-        if (one.owner[era_] == other.owner[era_] && one.holder[era_] == other.holder[era_]) continue;
-        const bool same = one.owner[era_] && other.owner[era_] && shared_->realms[one.owner[era_]].holder[era_] == shared_->realms[other.owner[era_]].holder[era_] && one.holder[era_] != japan && other.holder[era_] != japan;
+        const uint16_t here = holder(l.one), there = holder(l.other);
+        if (one.owner[era_] == other.owner[era_] && here == there) continue;
+        const bool same = one.owner[era_] && other.owner[era_] && shared_->realms[one.owner[era_]].holder[era_] == shared_->realms[other.owner[era_]].holder[era_] && here != japan && there != japan;
         walk(l, same, false);
     }
     for (auto& l : shared_->rivers) walk(l, 2u + l.one, true);

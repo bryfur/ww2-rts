@@ -1,0 +1,1411 @@
+# Who writes to Paris from January 1936 to the war, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, section 6.
+# need: what has to be so; no dates where there is a reason. `from:` alone stands for what was in a calendar (an election, an exhibition, a jubilee); `since:frenchprogramme-5|from:1937-01-01`: so many months after that, or by then in a world in which it has not come. stands: what silence means, which is what the cabinet did, or nearest to it.
+# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down (what somebody says at a door). Sources: keys of sources.tsv and sources_more.tsv of this folder; memory: from the general histories, waits for a second reader.
+# On no paper here: Syria, Tunisia, Morocco and what French troops and police did there, the native code and drafted labour, Alexandretta, the camps, the expulsions, the refugees from Spain, Germany and Austria, shots at Clichy. They are told in record.tsv, and nobody can order, stop, sell or buy them. Spain itself: its own papers (branch civil-war).
+
+every !war:FR
+# Days between two of them: peace is slower than a war at the border.
+post 17-28
+
+# ==== The first weeks of 1936
+letter fr_colonel
+from FR
+writer Paul Reynaud, deputy for Paris
+title A colonel who writes books
+place 4.36 49.13 Mourmelon
+sign tents
+need !held:austria
+weight 48
+more 14 !held:rhineland
+text Monsieur Reynaud has sent a book, with pencil marks. In it a Lieutenant-Colonel de Gaulle asks for six divisions of tanks, manned by a hundred thousand professional soldiers, that could strike before others have finished calling up. Last March the deputy put it to the Chamber. The Chamber preferred the wall.
+text The colonel no longer asks for six. He asks for one, on the training ground at Mourmelon, to find out who is right.
+source WP_REYNAUD; WP_METIER. That he would be content with one, and the ground at Mourmelon, are ours; the first armoured division was raised there in January 1940 (memory)
+answer One division, on trial
+costs It takes its tanks from nine battalions that were to walk beside the infantry. A general of cavalry gets it, and the colonel a desk in his staff.
+gives raise 4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division in 270d;dial floor.guns 90% for 6;drill -8;alarm DE 2
+told France raises an armoured division, on trial, at Mourmelon
+answer Put the book on the shelf
+stands
+costs The Minister has asked the Chamber who would be so mad as to go out beyond our own wall. He can ask it again.
+gives will -1
+told The General Staff puts a book about tanks on the shelf
+answer Give him a regiment, and ask for a report
+costs The report has three hundred pages. Two of them are about the infantry, and the infantry has found them.
+gives drill 8;staff 98
+told A colonel who writes books gets a regiment of tanks
+
+letter fr_marshal
+from SU
+writer The Soviet Ambassador
+title A Marshal with a shopping list
+need !held:austria, !purge
+weight 46
+more 14 !held:rhineland
+text Marshal Tukhachevsky is in Paris for a few days. He knows our officers from the last war, when he was a prisoner in Ingolstadt together with some of them. He wants to see a works that makes tanks and one that makes engines, and he has left a list: guns for ships, armour plate, optical instruments, machines.
+text Moscow would pay in gold. Our own staff has read the list, too. It is waiting for half of what is on it.
+source WP_TUKHA for Ingolstadt; memory for his days in Paris in February 1936; the list is ours, after what Moscow tried to buy in the West in those years
+answer Sell him what is on the list
+costs The first crates go to Leningrad. Our gunners have counted what is in them.
+gives gold 35;dial floor.guns 88% for 4;favour SU 8 sold it guns when others would not;alarm SU -5;alarm PL 3;alarm GB 2
+told France sells the Soviet Union guns, armour plate and machines
+answer Show him a parade, and the catalogue of the machine works
+stands
+costs He thanks us for the parade.
+gives gold 4;alarm SU 1
+told A Soviet Marshal sees a parade in Paris, and buys machines
+answer Officers first, and then guns
+costs General Gamelin talks with him for an hour, and has nothing written down.
+gives offer alliance 5;alarm SU -4;alarm PL 4;alarm GB 2
+told A Soviet Marshal and the French General Staff talk behind a closed door
+
+letter fr_bank
+from FR
+writer The Governor of the Bank of France
+title Gold takes the evening train
+place 2.34 48.86 Paris
+sign gold
+need !from:1936-08-01
+weight 60
+text Some twenty tonnes of gold leave the cellars of the Bank every week. They travel to London and New York in small boxes, and the people they belong to read in the train that there will be elections.
+text A group of banks in London would lend the Treasury forty million pounds for nine months. That would be gold again, for nine months. It would also be the first time that we have to ask.
+source BMS41: from 66 to 50 thousand million francs between the end of 1935 and September 1936, over twenty tonnes a week; HANSARD_LOAN36; the nine months from memory
+answer Take the pounds
+stands
+costs They come within a week, and in four months they have taken the same train. They have to be paid back all the same.
+gives gold 490;gold -500 in 270d;alarm GB -2;will -1
+told British banks lend the French Treasury forty million pounds
+answer Six per cent for whoever leaves his money here
+costs Whoever has money abroad thinks about bringing it home. Whoever has a workshop thinks about closing it.
+gives gold 180;dial floor.tanks 91% for 3;will -1
+told The Bank of France raises its rate to six per cent
+answer Print the names of those who send it away
+costs It is the best-read page of the year. Then they send the rest.
+gives gold -70;will 3
+told French newspapers print who has sent his gold abroad
+
+# ==== After the Rhineland
+letter fr_ore
+from FR
+writer The Ironmasters of Lorraine
+title Our ore, their coke
+place 5.94 49.25 Briey
+sign pit
+need held:rhineland, !held:prague
+weight 50
+text German sentries stand on the Rhine again. The trains with our ore pass them by day and by night on the way to the Ruhr, and come back with the coke without which half of the furnaces of Lorraine would go out. It has been so for seventy years, with one interruption.
+text The gunners say what is made of the ore over there. The ironmasters ask what is to be made of it here, without coke.
+source STJB57; BGS: 18.6 million tonnes of coal and 2.6 of coke came in 1936 from all; ore for coke between Lorraine and the Ruhr: IBRD49. The letter is ours
+answer Not one more wagon of ore
+costs It lies in heaps at Briey, where everybody can see it. The Ruhr buys in Sweden, and the coke comes late.
+gives dial route.coal_ruhr 45% for 4;goods ore 700 in 60d;will 3;alarm DE 3;alarm GB -1
+told France sends no more ore to the Ruhr
+answer Tonne for tonne, as before
+stands
+costs The ironmasters call it trade. They are looking for another word for what the gunners call it.
+gives gold 3;will -1
+told Ore from Lorraine still goes to the Ruhr, and coke comes back
+answer Half the ore, and coke from Durham and Limburg
+costs It is dearer, and it has a longer way. For the first time we could do without the other.
+gives dial route.coal_ruhr 70% for 6;goods coal 500 in 60d;goods coal 500 in 150d;gold -16;alarm GB -2;alarm DE 1
+told France looks for coke in Britain and the Netherlands
+
+letter fr_prefect
+from FR
+writer The Prefect of the Lower Seine
+title They sleep beside their aircraft
+place 0.17 49.51 Le Havre
+sign factory
+need from:1936-05-04, !frenchprogramme
+weight 74
+days 7
+text At Breguet's in Le Havre two men have been dismissed because they stayed away on the First of May. The others have laid down their tools and have not gone home. They sleep in the hall beside the flying boats, and have put a guard on the paint, so that nobody smokes there.
+text Nobody here has seen a strike of this kind before. The firm would like to see policemen. The Prefect reports that the wives bring soup to the gate, and that what is settled in Le Havre will be read out in every works in France.
+source LMS200: Le Havre, 11 May 1936, two men dismissed for the First of May, the works held; MONATTE36: the arbiter's ruling. The guard on the paint is ours
+answer The State is its only customer: take the two back
+costs By Wednesday they are at work again. By Friday forty other works have understood how it is done.
+gives dial floor.planes 112% for 2;dial floor.tanks 90% for 1;will 1
+told The government makes an aircraft firm take back two men, and the strikes spread
+answer Let the mayor find an arbiter
+stands
+costs The arbiter needs a day. He finds for the two men, and has the strike paid as well.
+gives dial floor.planes 90% for 1;will 1
+told An arbiter ends the strike at Le Havre: both men are taken back
+answer It is between a firm and its men
+costs It lasts for three weeks. In the second nobody brings soup any more, and in the third nobody would go back for less than everything.
+gives dial floor.planes 72% for 1;gold 12;will -2
+told The aircraft works at Le Havre stand still for three weeks
+
+letter fr_sea
+from FR
+writer The Under-Secretary for Sport and Leisure
+title People who have never seen the sea
+place 0.07 49.36 Deauville
+sign train
+need from:1936-06-20, season:6-8, !open:danzig
+weight 68
+days 9
+text Since June whoever works in France has two weeks of leave, and is paid for them. Most of these people have never slept away from home. Monsieur Lagrange would like a ticket at forty per cent off, once a year, for a man with his family. He expects half a million travellers before September.
+text The railway companies ask who pays. The General Staff asks where the carriages will be if it should need them in August.
+source WP_LAGRANGE; WP_FRONTPOP. The two questions are ours
+answer The ticket, and the companies bear the loss
+stands
+costs They are bankrupt already, and say so. In the first week of August people stand on the beach in their Sunday shoes.
+gives will 3;dial floor.rail 84% for 3
+told Hundreds of thousands travel to the sea on Monsieur Lagrange's ticket
+answer The State pays, and lays on more trains
+costs Four hundred extra trains. The man who draws up their timetable would be the one who draws up that of a call-up, and he learns a great deal.
+gives will 4;gold -14;staff 97
+told The State lays on trains to the sea
+answer Next year. The carriages stay where the staff wants them
+costs The posters with the beach are taken down again.
+gives will -4;dial floor.rail 106% for 3
+told There are no cheap tickets to the sea this year
+
+letter fr_wheat
+from FR
+writer The Minister of Agriculture
+title What a sack of wheat is worth
+place 1.49 48.45 Chartres
+sign bread
+need from:1936-07-01, season:7-10, !held:austria
+weight 64
+text Last summer farmers of the Beauce sold their wheat for less than it had cost them, because the merchants could wait and they could not. The law named a price, and nobody paid it. Now an Office of Wheat is to buy the harvest, store it, and pay the same price in every village: a hundred and forty francs.
+text In the Senate somebody has called it the finest monument to Karl Marx that he knows. The bakers ask who will tell their customers.
+source WP_BLE for the Office and the words of Senator Desjardins, 15 August 1936; the price from memory; PROUST36 on what was paid before
+answer The Office, and a hundred and forty francs
+stands
+costs Bread costs a little more. For the first time in five years the farmers buy something.
+gives will 2;gold -3
+told An Office of Wheat buys the French harvest at one price
+answer The Office, and silos for a year of war
+costs Towers of concrete go up beside the stations of the Beauce, as high as the churches. The engineers had meant that concrete for something else.
+gives goods grain 600 in 120d;gold -12;dial floor.guns 92% for 4;will 2
+told France builds silos and lays in grain for a year of war
+answer The market knows best
+costs It does. It is always worst informed in August, when farmers have to sell.
+gives gold 6;will -3
+told France leaves the price of wheat to the merchants
+
+letter fr_london
+from GB
+writer The British Military Attaché
+title What London could send
+place 0.11 49.48 Le Havre
+sign anchor
+need held:rhineland, !guarantee, !held:austria, !beaten:GB
+weight 60
+text The staffs have talked in London for two days. Two divisions could be in France within two weeks, their generals say, without a good part of what a division needs. Who would decide it, and when, they could not say. They asked us not to write down that anything had been promised.
+text The Attaché has come with one question of his own: where they would land, if they landed.
+source WP_RHINELAND; the talks of 15 and 16 April 1936 and the two divisions from memory. His question is ours
+answer Keep two ports and a railway for them
+costs Sheds with English signs stand empty at Le Havre and Nantes. Everybody who passes them asks when.
+gives dial floor.guns 93% for 4;gold -6;favour GB 6 kept two ports ready for its army;firm GB 3;alarm GB -4
+told France keeps two ports ready for a British army
+answer Thank him, and write it down all the same
+stands
+costs The paper goes into the file with the others that promise nothing.
+gives alarm GB -1
+told French and British officers exchange figures
+answer Ask what two divisions are for
+costs He answers honestly: for a beginning.
+gives will 2;alarm GB 3
+told Paris asks London whether two divisions are all
+
+# ==== The armaments programme, and the neighbours. Autumn of 1936 to the end of 1937
+letter fr_maubeuge
+from FR
+writer General Gamelin
+title Forty kilometres of concrete
+place 3.97 50.28 Maubeuge
+sign bunker
+need frenchprogramme, !held:prague
+weight 62
+text The Line ends where Belgium begins. Out of the new credits there is concrete for one more stretch, and General Gamelin has sent two maps.
+text At Montmédy it would close the valley that leads round the end of the Line. At Maubeuge the forts of 1914 still stand on the road from Brussels to Paris. They fell in twelve days then, but their cellars are good.
+recall said:fr_colonel-1 = In the margin, in another hand: the division at Mourmelon could be anywhere in two days, and concrete could not.
+recall held:austria = He asks for an answer this month. Since Vienna he counts in months.
+source SENAT_SECRET; WP_MAGINOT; Maubeuge held from 27 August to 7 September 1914 (memory). That only one of the two can be paid for is ours
+answer Maubeuge
+costs The new works look out of the old forts like a new tooth.
+gives dig 620 3.97 50.28 27 Maubeuge in 240d;dial floor.tanks 89% for 4;alarm BE 2
+told France pours concrete around Maubeuge
+answer Montmédy
+costs The valley is closed. To the west of it, on both maps, the paper stays white.
+gives dig 620 5.37 49.52 27 Montmédy in 240d;dial floor.tanks 89% for 4;alarm BE 1
+told France pours concrete around Montmédy
+answer Neither. Anti-tank guns for the regiments
+stands
+costs The Line ends where it ends. Whoever walks round it will at least be shot at.
+gives dial floor.guns 108% for 3
+told The money for more concrete goes into anti-tank guns
+
+letter fr_brussels
+from BE
+writer The Belgian Ambassador
+title A neighbour closes the door politely
+place 4.35 50.85 Brussels
+sign bunker
+need neutrality, !beaten:BE, !war:BE, !held:prague
+weight 64
+text The King has told his ministers that Belgium's policy will be Belgian, and nothing else. The Ambassador brings the speech, and a list of what ends with it: talks between the staffs, maps with both armies on them, and visits in uniform.
+text He has a request. We should not build along his frontier. It would look as if we had written Belgium off, and Berlin would see it first.
+recall said:fr_maubeuge-1 = He has heard the concrete mixers at Maubeuge, he says. In Mons they can be heard with the window open.
+source WP_LEOPOLD: the speech of 14 October 1936; SENAT_SECRET on the quarrel over works in the north. His request is ours
+answer Dig from Montmédy to the sea all the same
+costs It is a ditch with wire before it, and in places a wall. Brussels looks at it from the other side.
+gives works BE 420;dial floor.tanks 86% for 4;alarm BE 6;stake on:BE -4
+told France digs in along the Belgian border
+answer Respect it, and keep an army ready to come
+stands
+costs Everything hangs on being called in time, by somebody who has just explained that he will not call.
+gives alarm BE -3
+told France respects Belgium's neutrality and builds nothing at its border
+answer Let two officers keep in touch, in plain clothes
+costs They meet in a café at Lille and speak of holidays. One of them draws roads on the bill.
+gives favour BE 6 kept in touch with its staff when nobody was to know;alarm BE -1;alarm DE 1;staff 97
+told Two officers in plain clothes meet in a café at Lille
+
+letter fr_belgrade
+from YU
+writer The Yugoslav Minister
+title Who buys the plums
+place 20.46 44.81 Belgrade
+sign bread
+need since:neutrality-1|from:1936-11-10, !held:prague, !beaten:YU
+weight 46
+text Dr Schacht has been to Belgrade. Germany now buys whatever a Serbian farmer has to sell: wheat, pigs, plums and plum brandy. It has no money, and sends cameras and aspirin.
+text Belgrade would rather sell to us, says the Minister. Last year we took about two parts in a hundred of its exports. An ally who eats out of somebody else's hand, he says, still likes his ally. He only has less time for him.
+source memory: Schacht in the Balkan capitals in June 1936, and the shares of Yugoslav trade; TREATIES for the pact of 1927. His sentence is ours
+answer Buy a hundred thousand tonnes of its grain
+costs We have grain enough. The deputies of the Beauce rise in the Chamber, one after the other.
+gives goods grain 100 in 70d;gold -9;alarm YU -5;favour YU 8 bought its harvest when Germany wanted all of it;alarm DE 1;will -2
+told France buys Yugoslav wheat
+answer Assure him of our friendship
+stands
+costs He has a drawer for that.
+gives alarm YU 2
+told France assures Belgrade of its friendship
+answer Guns on credit, and leave the plums to Berlin
+costs Its gunners learn French terms. The bill for the credit is paid in plums as well.
+gives dial floor.guns 88% for 4;pace YU 12 for 6;favour YU 6 armed it on credit;alarm YU -3;alarm IT 3
+told France sends Yugoslavia guns on credit
+
+letter fr_bucharest
+from RO
+writer The Romanian Minister
+title Oil from Ploiești
+place 26.02 44.95 Ploiești
+sign factory
+need since:frenchprogramme-8|from:1937-05-01, !held:prague, !beaten:RO, !broken:RO
+weight 45
+text Monsieur Titulescu, who knew half of Paris by its first name, is no longer minister. The King has shown him the door while he was at a conference. The new people are friendly, and count.
+text Romania has an agreement with us from February: guns against oil. The oil has come. The guns, writes the Minister, have been announced to him four times. A salesman from Essen has taken rooms in the best hotel of Bucharest.
+source WP_TITULESCU: dismissed on 29 August 1936; ZAOERV39 for the agreement of 7 February 1936, whose content is from memory. The salesman is ours
+answer Send guns out of our own depots
+costs They are not new, and they are there. Our reservists will train with one battery fewer in each regiment.
+gives goods petrol 70 in 60d;goods fueloil 50 in 90d;dial floor.guns 82% for 4;drill -4;pace RO 14 for 6;favour RO 8 sent it guns out of our own depots;alarm RO -5
+told France sends Romania guns from its own depots, and gets oil
+answer They come when they are made
+stands
+costs It is the fifth announcement.
+gives goods petrol 15 in 90d;alarm RO 2
+told Romania waits for guns from France
+answer Buy the oil for money, and keep the guns
+costs The wells belong to companies in Paris in any case. The money comes home, and the friendship cools a little.
+gives goods petrol 90 in 50d;goods diesel 30 in 80d;gold -8;alarm RO 3
+told France buys Romanian oil for money
+
+letter fr_warsaw
+from PL
+writer The Polish Ambassador
+title Where are the guns?
+place 21.01 52.23 Warsaw
+sign bunker
+need since:frenchprogramme-5|from:1937-01-10, !held:prague, !beaten:PL, !war:PL
+weight 50
+text When Marshal Śmigły-Rydz was in France he was shown the Line, and he signed for two thousand million francs, part of it in weapons. The Ambassador has read the paper again. He has also counted what has arrived.
+text He is too polite to name the figure. In Warsaw, he says, people begin to think that the French have invented a gun that can only be promised.
+source IPN_LOAN; the visit of September 1936 from memory; that deliveries lagged: IPN_LOAN. The last sentence is ours
+answer Twelve batteries that stand ready for ourselves
+costs A corps in Lorraine gets its new guns a year later. Warsaw gives a dinner at which nobody says anything clever.
+gives pace PL 16 for 6;dial floor.guns 82% for 4;favour PL 8 gave it guns that were meant for our own men;alarm PL -5;alarm DE 2
+told France gives Poland batteries that were meant for its own army
+answer Next year, without fail
+stands
+costs He writes down the date of our answer, and not the answer.
+gives alarm PL 3
+told Poland waits for guns from France
+answer Guns for whoever is on speaking terms with Prague
+costs He asks whether that stands in the paper. It does not.
+gives alarm PL 6;favour CZ 5 spoke up for it in Warsaw;alarm CZ -4
+told France tells Warsaw to come to terms with Prague first
+
+letter fr_mers
+from FR
+writer Admiral Darlan
+title The road to Africa
+place -0.72 35.73 Mers el-Kébir
+sign anchor
+need since:axis-5, !held:prague
+weight 57
+text Every plan of the General Staff begins with trains from Marseille: they carry the divisions from Africa to Lorraine in the first two weeks. How these divisions come to Marseille, the Admiral writes, he has found in no plan. It says "by sea".
+text Since Rome and Berlin speak of an axis, the sea has two sides. Beside Oran there is a bay that is deep enough for battleships. It needs a mole, a hill full of oil and guns above it, and it needs them years before they are used.
+source WP_MERSKEBIR: the base took shape from 1936 on and was unfinished in 1940; KIRKLAND; memory. The letter is ours
+answer Build it: the mole, the oil and the guns
+costs Five thousand men blast a hill. The yards at Brest and Lorient lay down one destroyer fewer.
+gives dig 600 -0.72 35.73 26 Mers el-Kébir in 300d;goods fueloil 60 in 210d;dial floor.ships 92% for 6;gold -10;alarm IT 4;alarm GB -2
+told France builds a harbour for battleships beside Oran
+answer Destroyers, and no harbour
+costs They can be seen from everywhere, and need somewhere to sleep.
+gives dial floor.ships 114% for 4;dial floor.tanks 92% for 4;alarm IT 2
+told France lays down more destroyers for the road to Africa
+answer Bizerte and Toulon will have to do
+stands
+costs The Admiral underlines "by sea" and sends the plan back.
+gives alarm IT -1
+told The French navy stays in the harbours it has
+
+letter fr_exhibition
+from FR
+writer The Commissioner of the World Exhibition
+title Open on the First of May
+place 2.29 48.86 Paris
+sign crowd
+need from:1937-02-01, !from:1937-07-01
+weight 72
+text The World Exhibition opens on the First of May. So it says on the posters, in eleven languages. The German house has its tower and an eagle on it, and the Soviet one, straight across, has two figures who seem about to walk through it. Ours has scaffolding.
+text Whoever finishes a hall is out of work, and the men on the scaffolding know that. Monsieur Blum has spoken to them. They cheered, and went on as before.
+source WP_EXPO37: opened on 25 May instead of 1 May; bonuses for evening and Sunday work; the German and Soviet pavilions were finished. The posters are ours
+answer Double pay at night, by floodlight
+costs The joiners and electricians come from the aircraft works. It opens with wet paint, and it opens.
+gives gold -8;gold 60 in 120d;dial floor.planes 86% for 2;will 3
+told The World Exhibition opens in Paris on time, with wet paint
+answer Open whatever is ready
+stands
+costs It is the end of May. The President walks over planks, and is steered past three doors.
+gives gold 45 in 150d;will -1
+told The World Exhibition opens in Paris, three weeks late
+answer Send the steel and the men to the frontier
+costs The foreign houses open without us, and are photographed so. At Thionville they do not know what to do with two hundred plasterers.
+gives dig 450 6.17 49.50 22 Thionville in 150d;gold 10 in 150d;will -4;alarm GB 1
+told Builders leave the World Exhibition for the frontier
+
+letter fr_pits
+from FR
+writer The Prefect of the Pas-de-Calais
+title Forty hours, and less coal
+place 2.83 50.43 Lens
+sign pit
+need from:1936-12-01, !held:austria
+weight 54
+again 15
+text At Lens a man brings up less coal than a year ago. He goes down for thirty-eight hours and forty minutes a week instead of forty-eight, and the best hewers are no longer as young as they were. The owners count tonnes. The union counts the eleven hundred dead of Courrières, who had been counted in tonnes as well.
+text The railways count days: so long will their coal last. Everybody in the room has asked the Prefect to agree with him.
+source NBER_COAL; CHAPMAN on the hours; the hours of the mines and Courrières, 10 March 1906, from memory. The room is ours
+answer Saturdays, at time and a half
+costs The union signs after eleven nights. It wants showers at every pithead for it, and gets them.
+gives goods coal 450 in 60d;goods coal 450 in 150d;gold -5;will 1
+told Miners of the north work on Saturdays, and get showers at the pithead
+answer Buy in Cardiff and in Katowice
+stands
+costs Coal comes by sea and by train, and our money goes the other way.
+gives goods coal 500 in 50d;gold -14;alarm GB -1;alarm PL -1
+told France buys more coal in Britain and Poland
+answer The furnaces can burn less
+costs Two are blown out at Denain. The men there had just got their forty hours.
+gives goods coal 300 in 60d;dial floor.tanks 92% for 2;will -1
+told Steelworks in the north burn less coal
+
+letter fr_railways
+from FR
+writer The Directors of the five railway companies
+title Thirty thousand million, lost
+place 4.36 48.96 Châlons-sur-Marne
+sign train
+need from:1937-07-01, !held:prague
+weight 58
+text Five companies run our railways, and all five are bankrupt. Together they have lost thirty thousand million francs. They would like the State to take the rails off their hands, with the half a million men who work on them.
+text The General Staff has sent a map with this. Every great line on it leads to Paris. Whoever wants to bring an army from Metz to Lille has to go by way of the capital, or along one line behind the front, with one track in places.
+source WP_SNCF: the convention of 31 August 1937, 51 per cent, 30 thousand million, some 515,000 men. The staff's map is ours
+answer Take them all, and build the line behind the front first
+costs From Châlons to Hirson a second track is laid by men who had been told that they would build stations.
+gives gold -14;dial floor.tanks 90% for 4;dial floor.rail 130% for 4;staff 92
+told France takes over its railways and builds a line behind its front
+answer Take over half and a little more
+stands
+costs From New Year on fifty-one per cent of it is ours, and all of the losses.
+gives gold -6;dial floor.rail 106% for 4
+told The French railways become one company, and the State has the larger half
+answer Dearer tickets, and they carry on
+costs People travel less. So do coal and ore.
+gives gold 8;will -2;dial floor.rail 88% for 4
+told French railways raise their fares
+
+letter fr_attache
+from FR
+writer The Military Attaché in Moscow
+title Names that are missing
+place 37.62 55.75 Moscow
+sign crowd
+need purge, chamber, !pactberlin, !alliance, !beaten:SU
+weight 70
+text On 12 June the Soviet newspapers reported that Marshal Tukhachevsky and seven other commanders have been shot as traitors. The trial had lasted a day, behind closed doors. The attaché knew four of them, and believes none of it.
+text It has not ended there. Every week somebody does not come to the telephone, and his neighbour does not know the name. If we are to talk with this army about a war, he writes, he asks with whom.
+recall said:fr_marshal-1 = The Marshal's list is still with our gunmakers. Moscow has paid, and has not said who will sign for the crates.
+recall said:fr_marshal-3 = General Gamelin had talked with the Marshal for an hour. He has had the note of it brought to him, and has locked it away.
+source WP_TUKHA: tried on 11 June 1937, shot that night, cleared by a Soviet court in 1957. That the attaché knew four of them is ours
+answer Have no more to do with it
+costs Warsaw thinks that we have come to our senses. In Moscow somebody notes who was the first to turn away.
+gives offer alliance -8;alarm SU 7;alarm PL -4;alarm GB -2
+told France lets its pact with Moscow go cold
+answer The treaty stands, and nobody asks what for
+stands
+costs It has never been so easy to have no plan.
+gives alarm SU 1
+told France keeps its pact with Moscow, and does nothing with it
+answer Talk to whoever answers
+costs It is a different officer every time. Each of them listens as if somebody stood behind him.
+gives offer alliance 5;alarm SU -4;alarm GB 2;alarm PL 3
+told French officers go on talking with Moscow
+
+letter fr_cellars
+from FR
+writer The Minister of the Interior
+title Arms in the cellar
+place 2.32 48.87 Paris
+sign crowd
+need from:1937-10-25, !held:sudetenland
+weight 66
+text In a cellar in Paris the police have found machine-guns, grenades and a plan of the sewers under the Chamber. The arms are Italian and German. They belong to a secret society that wants to overthrow the Republic. The newspapers call it the Cagoule, the hood, and it has murdered for hire already.
+text There are officers on its lists, some of them on active service. The Minister has the lists. He asks whether the Minister of War would like to read them before the examining magistrate does.
+source WP_CAGOULE: the arms stores of November 1937, the murder of Carlo and Nello Rosselli in June. The question at the end is ours
+answer Every name goes to the magistrate
+costs Some were good officers, their generals say. The generals are asked how they know the others.
+gives will 3;drill -6;staff 103;alarm IT 1
+told Officers of a secret society are brought before a magistrate
+answer Let the generals settle it among themselves
+stands
+costs Two are sent to Algeria. A third gets a farewell dinner.
+gives will -2;staff 102
+told The army settles quietly who belonged to the Cagoule
+answer Say aloud who sent the arms
+costs Rome is indignant for a week. London would rather not have heard it.
+gives will 2;alarm IT 6;alarm DE 2;alarm GB 2
+told France says in public that arms for a rising came from Italy and Germany
+
+letter fr_debt
+from US
+writer The American Ambassador
+title What we owe since the last war
+need since:frenchprogramme-10|from:1937-06-10, !held:prague
+weight 47
+text Mr Bullitt likes France, and says so at every dinner. He also has to say that we have paid nothing of our war debt since December 1932, and that by the law of a Senator Johnson nobody who does not pay may borrow in America again.
+text The instalment that we left lying then was nineteen million dollars. If a war comes, he says, we shall want aircraft from people whose memory for figures is excellent.
+source memory: the instalment of 15 December 1932 and the Johnson Act of 13 April 1934; FRUS_DALADIER38 for Mr Bullitt. The dinner is ours
+answer Pay that one instalment
+costs It is remembered in Washington for a year, and in the Chamber for longer.
+gives gold -48;dial route.curtiss 160% for 10;dial route.martin 130% for 10;alarm US -6;favour US 5 paid what it had given up asking for;will -2
+told France pays Washington one instalment of its war debt
+answer Germany stopped paying us first
+stands
+costs He knows the sentence by heart, and says it along with us.
+gives will 1;alarm US 1
+told France explains to Washington why it does not pay
+answer Buy for cash, through a man whom nobody knows
+costs He is a brandy merchant from Cognac. He has never owed anybody anything.
+gives gold -22;dial route.curtiss 140% for 10;alarm DE 1
+told France buys in America for cash
+
+letter fr_wireless
+from FR
+writer The Inspector General of Tanks
+title Who speaks to a tank?
+place 6.18 49.12 Metz
+sign tents
+need since:frenchprogramme-13|from:1937-10-10, !held:prague
+weight 55
+text A company of tanks has a wireless set for its captain. The others are told by flags what to do, and see the flags if they open the hatch, look round and nobody shoots. In the exercises nobody shoots.
+text The Inspector would like a set in every tank. They cost as much as an engine, and the infantry, beside which these tanks are to walk, says that it can knock on the armour.
+source memory: flags and the want of wireless sets in French tanks; SENAT_SECRET on tanks. The knock is ours
+answer A set in every tank
+costs It takes two years and a school for operators. The engineers find that the sets are too large for the turret, and make the sets smaller.
+gives gold -8;dial floor.tanks 88% for 4;study armyradio 300;staff 94;drill 8
+told Every French tank is to have a wireless set
+answer Flags will do
+stands
+costs They are new flags, with the colours of the company.
+gives will -1
+told French tanks go on talking to each other with flags
+answer Send teachers from Mourmelon to all the others
+if said:fr_colonel-1
+else He has nobody who could teach it. There was to be a division of tanks at Mourmelon once, on trial; it came to nothing.
+costs They come back after a winter with forty officers' names, and say that the rest should be given bicycles.
+gives drill 18;staff 96;dial floor.tanks 95% for 2
+told Officers from Mourmelon teach the other tank battalions
+
+letter fr_david
+from FR
+writer Professor David, National Radio Laboratory
+title The aircraft in the loudspeaker
+place 2.20 48.80 Meudon
+sign mast
+need from:1937-08-25, !held:prague
+weight 50
+text Professor David has set up two aerials, some kilometres apart, and a loudspeaker. When an aircraft flies between them, it hums. He has invited the Air Staff to listen. It came, it listened, and it asked how many aircraft that had been. He does not know. It hums for one as for twenty.
+text On the liner Normandie a firm in Paris has something else, that looks for icebergs by night and has found a buoy. The Staff would like to give money to one of the two.
+source WP_RADARFR: David's barrier and the detector on the Normandie; data/research/history.tsv. That one of the two had to be chosen is ours
+answer The one that finds buoys
+costs It takes longer, and it can tell one from twenty. The sailors are sorry: they had grown fond of it.
+gives gold -14;study chain 300;landmark mast 0.07 49.51 Le Havre in 210d;dial floor.guns 94% for 4
+told France pays for a device that sees ships and aircraft in the dark
+answer The one that hums, along the whole frontier
+costs It tells that somebody is coming. Who, how many and how high is left to conversation.
+gives gold -6;study chain 80;landmark mast 6.18 49.12 Metz in 150d;landmark mast 2.20 48.80 Meudon in 150d
+told France puts up aerials that hum when an aircraft passes
+answer Let both of them go on trying
+stands
+costs They do, on alternate days, in the same building.
+gives study chain -60
+told French laboratories go on with their experiments
+
+letter fr_creusot
+from FR
+writer The Controller General of Armaments
+title Machines older than their masters
+place 4.43 46.80 Le Creusot
+sign factory
+need since:frenchprogramme-7|from:1937-04-01, !held:sudetenland
+weight 53
+text Fourteen thousand million francs have been voted, and they arrive in halls where the machines are twenty years old. The Controller has been to Le Creusot, to Bourges and to the tank shops around Paris. In one of them a lathe has a plate with the year 1887. It is the best one, says its master.
+text With new machines there would be more guns in two years, and fewer until then. The good ones are made in Cincinnati and in Berlin.
+source SENAT_SECRET; CHAPMAN on the age of the machines. The lathe of 1887 is ours
+answer Buy them in Cincinnati
+costs They come in crates as high as a house. For half a year the instructions are the only thing that anybody reads at Le Creusot.
+gives gold -34;dial floor.tanks 86% for 2;dial floor.guns 125% for 8 in 2;dial floor.tanks 125% for 8 in 2
+told France buys machine tools in America
+answer Buy them in Berlin: they are cheaper and come at once
+costs They do. The men who set them up wear good suits and ask how many shifts we work.
+gives gold -14;dial floor.guns 116% for 8 in 1;dial floor.tanks 116% for 8 in 1;alarm DE 2;alarm GB 2;will -1
+told France buys machine tools in Germany
+answer Work the old ones day and night
+stands
+costs The one of 1887 holds out. Two others do not.
+gives dial floor.guns 106% for 2
+told Old machines at Le Creusot run day and night
+
+letter fr_mareth
+from FR
+writer The General commanding in Tunisia
+title A wadi between two hills
+place 10.30 33.63 Mareth
+sign bunker
+need since:axis-6, !held:prague, !beaten:IT
+weight 52
+text From the frontier of Libya a road leads to Gabès and on to Tunis. Italy has laid tarmac on its own part of it. At Mareth hills and sea come within thirty-five kilometres of each other, with a steep, dry river bed between them, and an army coming from the desert would have to go through.
+text The General asks for concrete, and for water to mix it with. In Paris somebody has written on his letter: "Where?"
+source memory: the Mareth line was built from 1936 to 1940. The note on his letter is ours
+answer Build it, down to the sea
+costs The water comes by camel at first. Later there is a pump.
+gives dig 640 10.30 33.63 36 Mareth in 240d;dial floor.guns 91% for 4;alarm IT 5
+told France builds a line at Mareth, facing Libya
+answer A few posts, and a battalion that knows them
+stands
+costs They look well on the map, and at night there are jackals in them.
+gives dig 260 10.30 33.63 22 Mareth in 150d;alarm IT 1
+told France builds some posts at Mareth
+answer The desert is wall enough
+costs That was said of Italy's Alps as well.
+gives alarm IT -3;alarm GB 1
+told France builds nothing at the Libyan frontier
+
+letter fr_belisha
+from GB
+writer The British War Minister
+title A Minister in a lift
+place 6.36 49.34 Le Hackenberg
+sign bunker
+need from:1937-08-20, !guarantee, !held:prague, !beaten:GB
+weight 56
+text Mr Hore-Belisha has come to see the manoeuvres, and has asked to see the Line. He would go down ninety metres in a lift and ride in a small electric train past kitchens, power plants and a dentist. Few guests have been shown that.
+text In London he has to choose between an army for the continent and none at all. What he sees under the hill will be at the table when he does.
+recall said:fr_maubeuge-1 = He has asked for Maubeuge as well. It has been said in London that one can walk past it.
+source memory: his visit in September 1937; WP_MAGINOT on the great works. The dentist is ours
+answer Show him where it ends, too
+costs He stands in a field of beet and looks at Belgium. He asks for how long it goes on like this.
+gives firm GB 5;pace GB 10 for 6;alarm GB -4;will -1
+told The British War Minister sees where the Maginot Line ends
+answer Show him the best of it
+stands
+costs He is deeply impressed. Behind such a wall, he writes home, France hardly needs an army from us.
+gives alarm GB -3;will 1
+told The British War Minister visits the Maginot Line
+answer Nobody sees the Line
+costs He is given lunch instead. It is an excellent lunch, and he says so in the House.
+gives alarm GB 3
+told The Maginot Line is shown to nobody
+
+letter fr_dark
+from FR
+writer The Prefect of the Seine
+title Paris without light
+place 2.35 48.86 Paris
+sign crowd
+need from:1937-12-01, season:12-12|season:1-2, !held:austria
+weight 57
+days 7
+text This morning no Métro ran, no bus and no dustcart. The people who keep Paris going earn what was a good wage two years ago. Since then the franc has fallen twice, and bread, coal and rent have not.
+text By four it was dark, and candles were sold at the price of cigars. They want a hundred francs more a month. So do the postmen, who have not said anything yet.
+source memory: the strike of the public services of Paris on 29 December 1937; WP_DEVALUATIONS; WP_FRONTPOP. The candles are ours
+answer Give it to them, and to the postmen
+costs Prices follow within the year. They always know the way.
+gives gold -20;will 3
+told The people who keep Paris going get more pay
+answer Half of it, and light by evening
+stands
+costs Both sides call it a defeat, so it must have been fair.
+gives will 1;gold -5
+told Paris has light again by evening
+answer Soldiers drive the Métro
+costs They drive it well. The engineers of the 5th Regiment miss their exercises, and the strikers take off their hats to them, not in greeting.
+gives will -3;drill -4;gold 3
+told Soldiers run the Paris Métro for three days
+
+letter fr_mast
+from DE
+writer The German Ambassador
+title Voices across the Rhine
+place 7.71 48.72 Brumath
+sign mast
+need from:1938-01-10, held:rhineland, !held:prague, !beaten:DE
+weight 44
+text The mast at Brumath near Strasbourg sends news in German every evening. It can be heard as far as Berlin, and people there turn it down before they listen. The Ambassador calls that an unfriendly act.
+text He proposes that each country should be spared the other's voice. Stuttgart would stop its broadcasts in French, about which nobody here had complained yet.
+source memory: the transmitter of Strasbourg at Brumath, 1930, and its news in German; French broadcasts from Stuttgart. The proposal is ours, after what Berlin agreed with others over the press
+answer More hours, and a stronger current
+costs The news is read by a man who used to read it in Frankfurt. In some houses beyond the river it can be heard through the wall.
+gives gold -2;alarm DE 5;alarm AT -3;alarm CZ -2;will 2
+told Strasbourg broadcasts more news in German
+answer News and music, as before
+stands
+costs The Ambassador will come again. He has a list of the programmes.
+gives alarm DE 1
+told Strasbourg goes on broadcasting in German
+answer Agree with him: music only
+costs It is good music. In Berlin it is written that France has nothing to say.
+gives alarm DE -5;alarm CZ 3;alarm GB 1;will -2
+told Strasbourg broadcasts music, and no more news in German
+
+letter fr_morane
+from FR
+writer The Air Ministry
+title Everybody wants the Morane
+place 0.69 47.39 Tours
+sign plane
+need held:austria, from:1938-06-01, !beaten:PL
+weight 61
+text At last there is a French fighter that others want. Switzerland has asked for two and the drawings. Ankara asks for thirty, and Warsaw for a hundred and sixty. They would pay at once, some of them even in gold.
+text Ours leave the works at Puteaux with an engine and often without a propeller. Of the squadrons that were to have them, half fly what they flew at the time of the World Exhibition.
+source memory: Morane 406s for Switzerland, Turkey (30) and Poland (160 ordered, none arrived in time); CHAPMAN and KIRKLAND on missing propellers
+answer Warsaw first
+costs The crates stand at Le Havre with "Gdynia" on them. The pilots at Reims had chosen their numbers already.
+gives gold 14;pace PL 12 for 4;favour PL 8 sent it fighters before our own squadrons had them;alarm PL -6;dial floor.planes 84% for 3;alarm DE 2
+told France sends fighters to Poland
+answer Ankara first
+costs Turkey has the Straits, and two offers from Berlin on the table. Thirty Moranes look well over the Bosphorus.
+gives gold 8;favour TR 9 sold it fighters when it asked for them;alarm TR -7;dial floor.planes 93% for 2;alarm IT 3
+told France sends fighters to Turkey
+answer Nobody gets one before our squadrons have theirs
+stands
+costs The Swiss get two and the drawings. The Swiss will have them flying first.
+gives gold 1;alarm PL 2;alarm CH -3
+told France keeps its new fighters for itself
+
+letter fr_swiss
+from CH
+writer The Swiss Minister
+title What if they come through the Jura?
+place 7.59 47.56 Basle
+sign bunker
+need since:axis-9|from:1937-08-10, !held:prague, !beaten:CH
+weight 43
+text The Swiss Minister asks about the weather, and then about the road from Pontarlier to Neuchâtel. His country will defend itself against whoever comes, and has told everybody so. It would be useful, he says, to know in which hour whoever is on the other side of the Jura would come to help.
+text He has not said this. If we should answer, he will not have heard it.
+source memory: the secret talks of French and Swiss officers from 1936 on and over the winter of 1939. The weather is ours
+answer Two officers go skiing at Pontarlier
+costs Guns are measured in for the heights south of Basle, on both sides. Nobody has seen anybody.
+gives favour CH 9 worked out in secret how we would come to help;alarm CH -7;word CH 14 DE;staff 98
+told Swiss and French officers go skiing at Pontarlier
+answer France respects Swiss neutrality
+stands
+costs He thanks us. It was the wrong answer, and a correct one.
+gives alarm CH 1
+told France assures Switzerland that it respects its neutrality
+answer Close the Jura with works of our own
+costs Whoever has come through Switzerland would then meet us. The Minister had thought of it the other way round.
+gives works CH 380;dial floor.guns 92% for 4;alarm CH 3
+told France builds field works in the Jura
+
+letter fr_second
+from FR
+writer The General commanding at Mourmelon
+title One division is a sample
+place 4.36 49.13 Mourmelon
+sign tents
+need said:fr_colonel-1, since:frenchprogramme-15|from:1938-01-20, !beaten:DE
+weight 64
+text For a year now there has been a division of tanks at Mourmelon. In two manoeuvres it has gone round everything that was put in its way, and twice it has stood still in open country by evening, because its petrol was still on the road. The General has written down both.
+text One division, he says, is a sample. It proves something, and it holds nothing. For a second he would need the tanks of nine more battalions, and generals of infantry have begun to greet him less warmly.
+source ours: it follows from the answer to Monsieur Reynaud's letter. The first two divisions of history were raised in January 1940 (memory)
+answer Raise the second
+costs It gets its tanks, its lorries for petrol, and more enemies in the War Ministry than in Berlin.
+gives raise 4.03 49.25 Reims = 2nd Armoured Division = French armoured division in 300d;dial floor.guns 86% for 6;drill -8;gold -10;alarm DE 3
+told France raises a second armoured division
+answer Lorries for its petrol first
+costs It never stands still again. The infantry asks when its petrol comes.
+gives dial floor.trucks 114% for 4;drill 8;staff 97;dial floor.guns 86% for 5
+told France gives its armoured division lorries for petrol
+answer It stays a sample
+stands
+costs He has it stuffed and mounted, he says, and goes back to his tanks.
+gives will -1
+told France keeps to one armoured division
+
+letter fr_richelieu
+from FR
+writer The Naval Dockyard at Brest
+title A ship without a nose
+place -4.49 48.39 Brest
+sign anchor
+need from:1938-02-10, !beaten:IT
+weight 50
+text The battleship Richelieu grows in a dock that is too short for her. Her bow is being built elsewhere and will be sewn on when she floats. Behind her the Jean Bart waits at Saint-Nazaire, and behind both of them wait eleven destroyers, for the same plates and the same welders.
+text Italy has two ships of this kind in hand, and Germany two. The dockyard would like to know which it is to finish: the ships that are seen in a harbour, or the ships that bring convoys home.
+source memory: Richelieu built in the Salou dock at Brest without her bow and floated in January 1939, Jean Bart at Saint-Nazaire; data/oob/ships.tsv. The number of destroyers is ours
+answer The battleships, by day and by night
+costs The whole of Brest hears the riveters, and sleeps badly, and is proud.
+gives dial floor.ships 116% for 5;gold -12;dial floor.planes 92% for 4;alarm IT 3;alarm GB -1
+told France hurries on its battleships
+answer Submarines and escorts. The bow can wait
+costs She floats in the end, without a nose, and is towed past the whole fleet.
+gives dial mix.sousmarin 160% for 6;alarm GB -4;firm GB 1;alarm IT 1
+told France builds submarines and escorts before its battleships
+answer One plate for each in turn
+stands
+costs Everybody gets something, and everybody waits.
+gives dial floor.ships 103% for 4
+told The dockyards share out their steel
+
+letter fr_lorries
+from FR
+writer The Inspector General of Transport
+title The greengrocer's lorry
+place 2.24 48.83 Boulogne-Billancourt
+sign factory
+need from:1938-04-10, !beaten:DE
+weight 49
+text In a war the army will have two hundred thousand lorries. It owns a tenth of them. The others belong to brewers, greengrocers and removal men, and are fetched on the third day, with whatever tyres are on them that morning.
+text The Inspector has gone to look. He has found forty makes of lorry in one battalion, and spare parts for eleven.
+source memory: the requisition of civilian vehicles in the French mobilisation; LON_SY39 on lorries made. The forty makes are ours
+answer Pay whoever buys the right one
+costs Renault and Citroën learn what the army calls a lorry. The greengrocers find it too large, and buy it, for the money.
+gives gold -12;dial floor.trucks 118% for 6;staff 97
+told France pays its tradesmen to buy army lorries
+answer Buy ten thousand for the army itself
+costs They stand under tarpaulins in a row two kilometres long, and look like an army.
+gives dial floor.trucks 128% for 4;dial floor.tanks 90% for 4;gold -10
+told The French army buys lorries of its own
+answer The greengrocers will do
+stands
+costs They have been asked to keep them clean.
+gives staff 102
+told The army counts on its tradesmen's lorries
+
+letter fr_sirens
+from FR
+writer The mayors of forty cities
+title Thursday, at noon
+place 2.35 48.85 Paris
+sign crowd
+need from:1938-05-15|held:austria, !held:prague
+weight 47
+text Every Thursday at noon the sirens are tried. Dogs howl, children laugh and people look at their watches. The mayors ask where people should go when it is not Thursday.
+text A law of three years ago says that every city protects itself. It does not say with what. Lyon has cellars for one in nine, writes its mayor, and Monsieur Herriot adds that he is no small man himself.
+source memory: the law on passive defence of 8 April 1935, and Édouard Herriot, mayor of Lyon; the cellars are ours
+answer The State pays for shelters
+costs The Métro gets steel doors. In the schools people learn to go down stairs in the dark without talking.
+gives gold -16;will 4;dial floor.tanks 90% for 3
+told France builds shelters in its cities
+answer Guns against aircraft, round the works
+costs They are what is seen. The mayors ask who protects the people that live between the works.
+gives dial floor.guns 112% for 4;gold -6;dial floor.tanks 94% for 4;will 1
+told France puts guns against aircraft round its arms works
+answer Every city protects itself
+stands
+costs It is the law.
+gives will -2
+told French cities are to protect themselves against air raids
+
+# ==== After Vienna: 1938
+letter fr_faucher
+from FR
+writer General Faucher, our mission in Prague
+title What shall I tell them?
+place 16.61 49.19 Brno
+sign bunker
+need held:austria, !held:sudetenland, !settled:sudetenland, !beaten:CZ, !war:CZ
+weight 74
+text For twelve years General Faucher has helped to build an army there that is modelled on ours. He writes that its wall was planned against Germany, and that Germany now stands on three sides. South of Brno, where Austria used to be, there is a road, a customs house and an inn.
+text His hosts have begun to ask him on which day France marches. They ask politely, always at the end of the evening. He would like to know what he may say.
+source WP_FAUCHER: head of the mission from 1926 to 1938; that the south lay open: memory. The inn is ours
+answer Send him engineers and guns for the south
+costs Forty officers travel by way of Basle and Zürich, as tourists. Two battalions of ours will wait for their guns.
+gives pace CZ 16 for 4;dial floor.guns 90% for 3;favour CZ 9 helped it to close its open south;alarm CZ -6;alarm DE 3
+told France helps Czechoslovakia to fortify its border with what was Austria
+answer A treaty is a treaty
+stands
+costs He has said that already. They have thanked him for it, more briefly each time.
+gives alarm CZ 1
+told France tells Prague that a treaty is a treaty
+answer It depends on London
+costs He asks to have that in writing. It is the first time that he has asked for such a thing.
+gives alarm CZ 8;alarm GB -3;will -2
+told France lets Prague know that it will not march without London
+
+letter fr_sedan
+from FR
+writer General Prételat
+title Sixty hours to Sedan
+place 4.94 49.70 Sedan
+sign bunker
+need held:austria, !beaten:BE, !war:BE
+weight 71
+text General Prételat has fought a war on a map, and he played the enemy. He sent his tanks through the Ardennes, where our regulations say that nobody can come with tanks. After sixty hours they stood on the Meuse. By evening they were over it.
+text What he found on our bank he has drawn in as well. It did not take him long. General Gamelin has written beside it that one should not play such games too loudly.
+recall said:fr_colonel-1 = He did not have to guess how fast tanks are. For two days the division at Mourmelon had driven through the woods for him.
+recall said:fr_colonel-2 = On his desk lay a book that the General Staff had put on a shelf two years ago. He had to have it brought from a shop.
+recall said:fr_maubeuge-2 = At Montmédy he met concrete, and went round it.
+recall said:fr_maubeuge-1 = The concrete at Maubeuge was eighty kilometres to his right. He never saw it.
+source WP_PRETELAT: exercises of 1938 which found that the Ardennes could not be held as they were; the sixty hours and General Gamelin's remark from memory. The book on his desk is ours
+answer Concrete at Sedan, before next spring
+costs It comes out of the money for tanks. Three mayors write that it is being poured on their best meadows.
+gives dig 680 4.94 49.70 28 Sedan in 210d;dial floor.tanks 87% for 4;alarm BE 2
+told France pours concrete on the Meuse at Sedan
+answer Two divisions behind the Meuse
+costs They are missed where they come from. In Sedan the cafés are full, and the officers walk down to the river in the evening and look at the other bank.
+gives troops 2 4.94 49.70 Sedan;alarm BE 2;will 1
+told Two French divisions get their garrison at Sedan
+answer The Ardennes are impassable
+stands
+costs It has the great advantage that it has always been said.
+gives will -1
+told The General Staff finds that the Ardennes are impassable
+
+letter fr_strasbourg
+from FR
+writer The Mayor of Strasbourg
+title Where Strasbourg would go
+place 7.75 48.58 Strasbourg
+sign train
+need held:austria, !beaten:DE
+weight 55
+text From his cathedral German sentries can be seen walking up and down. On the first day of a war his city would lie in the front line, and there is a plan that empties it before the first shot: with the villages along the Rhine more than three hundred thousand people, each with thirty kilos and food for four days.
+text They would go to the Dordogne, on the other side of France. The plan is secret. The Mayor has it from a railway clerk, who wanted to know whether he should buy a coat.
+source ALSACE39: the secret instruction of 1 July 1938 and a first plan of 1935; 374,000 people of Alsace in September 1939, 30 kilos, four days. The clerk is ours
+answer Tell them, and get the beds ready
+costs The Mayor of Périgueux asks what Alsatians eat. Letters go to and fro, and after some months people know one another's names.
+gives will 3;gold -4;staff 98;alarm DE 1
+told Strasbourg is told where it would go in a war, and the Dordogne gets beds ready
+answer The plan is secret, and stays so
+stands
+costs By Sunday everybody has bought a coat.
+gives will -1
+told Nobody has a plan for Strasbourg, says Paris
+answer The city is not given up: dig
+costs Trenches run through the gardens along the Rhine. On the other side somebody takes photographs.
+gives dig 560 7.75 48.58 20 Strasbourg in 180d;dial floor.guns 90% for 4;will 2;alarm DE 2
+told Strasbourg is to be defended
+
+letter fr_king
+from GB
+writer The British Ambassador
+title A King comes to Paris
+place 2.30 48.87 Paris
+sign crowd
+need held:austria, season:5-7, !guarantee, !beaten:GB, !held:prague
+weight 70
+days 8
+text King George and Queen Elizabeth come for four days in July. It is their first visit to another country. London would like dinners, a ballet and a review, and as little as possible that could be read as a treaty.
+text The Ambassador has been asked in confidence what we mean to show at the review. Berlin, too, will send somebody who can count.
+source WP_KING38: the state visit of 19 to 22 July 1938, with a review at Versailles. The question about the count is ours
+answer Everything that has tracks
+costs Fifty thousand men and every new tank, some of them twice round the same corner. For two weeks nobody trains anybody.
+gives will 4;firm GB 4;alarm GB -4;drill -4;goods petrol -3;alarm DE 2
+told Fifty thousand men march past the King of England at Versailles
+answer A review, a ballet, and a good dinner
+stands
+costs The Queen wears white, and Paris forgives England a great deal.
+gives will 2;alarm GB -2
+told The King and Queen of England visit Paris
+answer Use the dinner: ask him for divisions
+costs He refers us to his ministers. They had been afraid of exactly this.
+gives alarm GB 3;pace GB 6 for 4;will 1
+told Paris asks its royal guest for divisions
+
+letter fr_vuillemin
+from FR
+writer General Vuillemin
+title What he was shown in Germany
+place 2.44 48.97 Le Bourget
+sign plane
+need held:austria, !held:prague
+weight 73
+text For five days the chief of our air force has been the guest of Hermann Göring. He was shown a works in which aircraft stand behind one another like loaves, bombers that hit what they are meant to hit, and a fighter that passed him before he had turned his head.
+text If it came to war this autumn, he writes, our air force would be gone in two weeks. The Embassy in Berlin believes that he saw what he was meant to see. It does not say that he saw it wrongly.
+source WP_VUILLEMIN: his visit of 16 to 21 August 1938; the two weeks from memory. The loaves are ours
+answer Fighters, and nothing but fighters
+costs The bombers wait, and the tanks wait behind the bombers.
+gives dial floor.planes 118% for 4;dial mix.ms406 160% for 4;dial floor.tanks 88% for 4
+told France builds fighters before everything else
+answer Lock the report away
+stands
+costs Four ministers have read it by then, and each has told one friend.
+gives will -3
+told The French air chief comes back from Germany, and says little
+answer Let him say it aloud, and buy in America
+costs The country is frightened for a month, and then it pays.
+gives gold -26;dial route.curtiss 200% for 6;dial route.martin 150% for 6;will -2;alarm GB -1
+told The French air chief says how things stand, and France buys aircraft abroad
+
+# ==== In a crisis
+letter fr_trenches
+from FR
+writer The Prefect of Police
+title Sand
+place 2.31 48.86 Paris
+sign crowd
+need open:sudetenland|open:danzig
+weight 86
+days 6
+text On the Esplanade of the Invalides men are digging trenches, for whoever is in the street when the sirens go. At the Gare de Lyon people sleep on their suitcases. Those who have a car have gone.
+text For the others there is sand, a heap before every house, against fire bombs. There are no gas masks for Paris. The Prefect asks whether he may say so.
+source WP_MUNICH; memory: trenches, sand and the want of gas masks in September 1938
+answer Say so, and send the children to the country
+costs For three days the stations belong to children with labels round their necks. The aircraft works wait for mothers who are at the stations.
+gives will 3;dial floor.planes 84% for 1;gold -3
+told Paris sends its children to the country
+answer Go on digging, and say that the masks are coming
+stands
+costs They are. They are being paid for.
+gives will -1
+told Paris digs trenches in its parks
+answer Buy masks wherever there are any
+costs There are some in Prague. Prague needs them.
+gives gold -9;will 1
+told France looks for gas masks all over Europe
+
+letter fr_louvre
+from FR
+writer The Deputy Director of the National Museums
+title The lady travels by lorry
+place 1.52 47.62 Chambord
+sign train
+need open:sudetenland|open:danzig
+weight 70
+days 6
+text Monsieur Jaujard has had crates made for the Louvre, and told nobody but the carpenters. Three red points on a crate mean that what is in it cannot be replaced. One crate with three points is for a lady who smiles.
+text They would go to the castle of Chambord, by night, in lorries that usually carry scenery for the theatre. He needs petrol, twenty drivers who can hold their tongues, and a word from us.
+source WP_LOUVRE: Chambord named as the main store in May 1938, a first convoy on 27 September 1938; the lorries of the theatre and the points on the crates from memory
+answer All of it, tonight
+costs In the morning there are pale squares on the walls, and Paris draws its conclusions.
+gives goods petrol -2;staff 101;will -2
+told The Louvre is emptied overnight
+answer The best of it, by night
+stands
+costs The drivers were told that it was porcelain. One of them asked why porcelain smiles.
+gives goods petrol -1;will 1
+told The Louvre sends a few crates to the Loire
+answer They stay on the walls. People are looking at us
+costs More people come to the Louvre that week than in all of August. They stand there longer, too.
+gives will 3;alarm GB -1
+told The Louvre stays open
+
+# ==== After Munich, or whatever came in its place
+letter fr_home
+from FR
+writer The Inspector General of the Infantry
+title One blanket for two
+place 6.18 49.12 Metz
+sign tents
+need tried:sudetenland, !fought:sudetenland, !held:prague
+weight 72
+text The men who were called up in September are home again. They have seen what there was: one blanket for two, boots from the last war, and in some regiments machine-guns without a belt. The generals' lists of what was missing fill two hundred pages.
+text The prefects have sent lists as well, of what is said in the cafés. Some say that we have been saved. Others say that we have been bought. All of them say the thing about the blanket.
+source SENAT_SECRET on what was missing; WP_MUNICH; the blanket from memory
+answer Blankets, boots and belts before any more tanks
+costs It is the dullest order of the year, and it is carried out.
+gives drill 14;will 2;dial floor.trucks 112% for 4;dial floor.tanks 86% for 4
+told France fills the stores of its reserve divisions
+answer Call them again in spring, for four weeks
+costs Farms and offices complain. In May a company knows for the first time who its captain is.
+gives drill 26 in 150d;dial floor.tanks 90% for 3;will -1;alarm DE 1
+told France trains its reservists again
+answer Thank them, and file the lists
+stands
+costs They fill two shelves.
+gives will -2
+told The lists of what the army lacked are filed
+
+letter fr_faucher2
+from FR
+writer General Faucher
+title A General hands in his passport
+place 14.42 50.09 Prague
+sign crowd
+need settled:sudetenland|held:sudetenland, said:fr_faucher, !held:prague, !war:CZ
+weight 80
+days 8
+text General Faucher has written to Paris, four lines. He resigns, he remains in Prague, and he is at the service of the Czechoslovak army. On the evening before he had been asked for the last time on which day France would march.
+recall said:fr_faucher-1 = The guns that we sent him for the south stood behind Brno. They are German now, with their sights and their French instructions.
+recall said:fr_faucher-2 = He had told them that a treaty is a treaty. He writes that he would like to have those words back.
+recall said:fr_faucher-3 = He still has it in writing that it depended on London. He has enclosed it.
+source WP_FAUCHER: 23 September 1938. That he encloses anything is ours
+answer Bring him home, and let him write everything down
+costs It takes him six weeks: how thirty-five divisions were given away, and what we could have done in each of them. Eleven officers read it.
+gives staff 95;drill 8;will -1;alarm CZ -2
+told General Faucher comes home from Prague and writes a report
+answer Accept it without a word
+stands
+costs It is the shortest letter that the War Ministry sends that year.
+gives will -2;alarm CZ 2
+told The head of the French mission in Prague resigns
+answer Print his four lines
+costs Every newspaper has them. In Warsaw they are read twice, as a question.
+gives will 3;alarm DE 2;alarm PL 2;alarm GB 1
+told French newspapers print why a General has resigned in Prague
+
+letter fr_neighbours
+from DE
+writer The German Ambassador
+title Good neighbours
+need settled:sudetenland, !held:prague, !broken:DE, !beaten:DE
+weight 76
+text Herr von Ribbentrop would like to come to Paris and sign something. It is short: the frontier between us is final, we are good neighbours, and we talk to each other when there is trouble. London has had a paper like it since the last morning in Munich.
+text About our friends in the east it says nothing. The Ambassador points that out himself, with a finger on the place where nothing stands.
+source WP_RIBBENTROP: the declaration of 6 December 1938, and the quarrel afterwards over what had been said about the east. The finger is ours
+answer Sign, and say nothing of the east either
+costs He will tell everybody that we have understood each other. He is right.
+gives alarm DE -7;alarm PL 7;alarm SU 6;alarm RO 4;offer alliance -4;will -2
+told France and Germany declare that they are good neighbours. The east is not mentioned
+answer Sign, and add that our treaties stand
+stands
+costs He listens to that as people listen to an aria, and afterwards tells it otherwise.
+gives alarm DE -3;alarm PL 2;alarm SU 3
+told France and Germany declare that their frontier is final
+answer Not this winter
+costs He has bought a new uniform for it. In Warsaw our answer is read twice, and with pleasure.
+gives alarm DE 4;alarm PL -4;alarm RO -2;alarm SU -3;will 2
+told France signs nothing with Berlin this winter
+
+letter fr_rome
+from IT
+writer Our Ambassador in Rome
+title Tunis! Corsica! Nice!
+place 6.64 44.90 Briançon
+sign bunker
+need axis, tried:sudetenland, !beaten:IT, !war:IT
+weight 78
+text Monsieur François-Poncet sat in the gallery when Count Ciano spoke of what is natural to Italy. The deputies leapt to their feet and shouted: Tunis! Corsica! Nice! Savoy! Count Ciano looked up at the ceiling until they were quite finished.
+text It had been rehearsed, the Ambassador writes. That somebody rehearses it is what he finds worth reporting.
+source WP_CIANO38: the scene of 30 November 1938 and Monsieur Daladier's journey to Corsica and Tunisia in January. That it was rehearsed is what was said at the time (memory)
+answer The Prime Minister goes there, on a cruiser
+stands
+costs Ajaccio and Bastia carry him on their shoulders. In Tunis those cheer who came to be seen cheering.
+gives will 4;alarm IT 3;goods fueloil -2
+told The French Prime Minister travels to Corsica and Tunis
+answer Two divisions to the Alps
+costs They come to Briançon in the snow, with mules. The Italians on the other side of the pass wave, and count.
+gives troops 2 6.64 44.90 Briançon;dig 380 6.64 44.90 26 Briançon in 60d;will 2;alarm IT 6
+told Two French divisions move to the Alps
+answer Ask him quietly what it would cost
+costs A free harbour at Djibouti and a seat on the Suez Canal, for a start. He is glad that we have asked, and tells Berlin.
+gives alarm IT -7;will -4;alarm GB 2;alarm DE 2
+told Paris asks Rome in private what it wants
+
+letter fr_glut
+from FR
+writer The Office of Wheat
+title Too much bread
+place 1.49 48.45 Chartres
+sign bread
+need from:1938-08-01, season:8-11
+weight 62
+text It is the best harvest in thirty years: nearly ten million tonnes, and we eat a little over seven. The Office has bought it, as the law says. It has filled the silos, then the barns, then two dance halls and a chapel, and now it asks what else we have.
+recall said:fr_wheat-2 = Without the towers of the Beauce, it adds, it would have been four chapels.
+recall said:fr_wheat-3 = Without an Office, it was said two years ago, the market would see to that. The market has gone home.
+source ASF51: 9,801 thousand tonnes in 1938, 7,255 eaten the year before. The chapel is ours
+answer Keep it. A war would eat it
+costs It has to be turned over every six weeks, or it sprouts. The chapel smells of bread until Easter.
+gives goods grain 1300 in 45d;gold -8
+told France stores its great harvest
+answer Sell it to London, below what it cost
+stands
+costs The British eat cheaper bread than we do, and thank us for it.
+gives gold 16;goods grain 300 in 45d;alarm GB -1
+told France sells its wheat abroad
+answer Make fuel of it
+costs It burns a little blue. Drivers say that people can smell where they come from.
+gives goods petrol 80 in 90d;goods grain 200 in 45d;will -1
+told France turns wheat into motor fuel
+
+# ==== 1939
+letter fr_home_gold
+from FR
+writer The Minister of Finance
+title The gold comes home
+place 2.34 48.86 Paris
+sign gold
+need from:1939-01-10, !beaten:GB
+weight 54
+text For the first time in four years the small boxes travel the other way. Whoever took his money to Amsterdam in 1936 is bringing it back, and complains about the porters. The Bank counts a tonne of gold on a quiet day.
+text The Minister asks what it is for. The Bank would like to have it in the cellar, in case of a war. The works would like to have it before the war.
+recall said:fr_bank-3 = Some of the names had been printed in the newspapers then. They have not forgotten it, and they are coming back all the same.
+source BMS41; PEYRET: 97 thousand million francs in September 1939; the return of capital from the end of 1938 on: CHAPMAN. The porters are ours
+answer Into the works, all of it
+costs Halls that were lit until six are lit until ten. The Bank says that a war lasts longer than one summer.
+gives gold -40;dial floor.tanks 114% for 4;dial floor.planes 112% for 4;dial floor.guns 112% for 4;alarm DE 2
+told The French government spends its returning gold on arms
+answer Into the cellar
+stands
+costs It is a very fine cellar, eight floors under the street, with a drawbridge.
+gives gold 45;will -1
+told Gold comes back to the Bank of France
+answer Into the pockets of whoever pays taxes
+costs People buy bicycles and radios. For some months it is hard to be afraid.
+gives gold 12;will 4;dial steel.civil 108% for 4;dial floor.tanks 94% for 4
+told France lowers its taxes
+
+letter fr_brussels2
+from BE
+writer The Belgian Ambassador
+title The door, a hand's breadth
+place 5.52 50.60 Liège
+sign bunker
+need said:fr_brussels, since:neutrality-20|from:1939-01-20, !beaten:BE, !war:BE, !beaten:DE
+weight 57
+text The Ambassador has come without a list. Belgium is neutral, he says, and remains so. If all the same somebody should come over the Meuse one morning, Brussels would like to know how many hours we should need to Namur. He asks out of an interest in geography.
+recall said:fr_brussels-1 = He looks out of the window when he speaks of the wire along the frontier. His own soldiers have to go through it when they go home on leave.
+recall said:fr_brussels-2 = In all these years, he adds, nobody of ours has built or said anything at the border. That has been noticed.
+recall said:fr_brussels-3 = There is a bill from a café in Lille in his pocket, with roads on it. It has become quite a good map.
+source SENAT_SECRET; WP_DYLE: talks under the counter between the staffs before 1940. The question about Namur is ours
+answer Give him the hours, and ask for his roads
+costs He finds both quite interesting. The bridges that he tells us about can carry eleven tonnes.
+gives favour BE 7 told it how many hours we need to Namur;alarm BE -4;staff 97;alarm DE 2
+told French and Belgian officers take an interest in geography
+answer Only if he says aloud that he will call us
+costs He cannot. He takes his hat, and leaves the door open behind him.
+gives alarm BE 4;will 1
+told France wants to hear aloud that Belgium would call it
+answer Tell him that we have thought about it
+stands
+costs That is what he will report. It is not a number.
+gives alarm BE 1
+told France assures Belgium that it has thought about it
+
+letter fr_hill
+from FR
+writer The Commander of the Fortress Troops
+title Men under a hill
+place 6.36 49.34 Le Hackenberg
+sign bunker
+need from:1939-02-15, !beaten:DE
+weight 48
+text Half a million tonnes of concrete are in good health, he writes. The men in them are less so. They live by electric light, breathe air that has gone through three filters, and after some weeks they can no longer say whether it is raining. The doctors have a word for it, and he will not have it used.
+text He asks for sun lamps, roses for the entrances, and a day in the open for every four below.
+source memory: sun lamps, roses and "bétonite" in the works of the Maginot Line; WP_MAGINOT
+answer Lamps, roses, and a day in the open
+costs On that day they learn to dig, and to shoot at something that moves. They come back brown.
+gives gold -3;drill 9;will 2
+told The men of the Maginot Line get sun lamps, roses and exercises in the open
+answer Roses
+stands
+costs They grow well. It is good soil, deep down.
+gives will 1
+told Roses are planted on the Maginot Line
+answer Change them with the divisions behind them
+costs For the first time those behind the Line know what is in it, and those within it know who stands behind them.
+gives drill 14;staff 102
+told The men of the Maginot Line change places with the divisions behind it
+
+letter fr_sixty
+from FR
+writer The union men of Argenteuil
+title Sixty hours
+place 2.25 48.95 Argenteuil
+sign factory
+need from:1939-03-10, !beaten:DE
+weight 55
+text In the aircraft works at Argenteuil men now work sixty hours, and nobody holds a meeting about it. They have asked for something else. In the wing shop drawings change every second day, and on some Mondays there is no aluminium. Then sixty hours are spent sweeping.
+text They have written down what is missing in which hall, for eleven weeks. It is the best report that the Ministry has. It has no letterhead, and nobody knows into which file it goes.
+source CHAPMAN on hours, shortages and changed drawings in the aircraft works in 1939. The report is ours
+answer Do what it says
+costs Two directors ask since when workmen write reports. Since eleven weeks, says the Minister.
+gives dial floor.planes 116% for 4;will 2;gold -5
+told The aircraft works are run by a report from the wing shop
+answer More hours for all the others too
+costs The other works now sweep for sixty hours as well.
+gives dial week =48 for 3;will -2
+told French arms works go over to longer hours
+answer Thank them, and look for the right file
+stands
+costs It is still being looked for.
+gives will -1
+told The Air Ministry thanks the workers of Argenteuil
+
+letter fr_joliot
+from FR
+writer Professor Joliot, Collège de France
+title Something very small
+place 2.35 48.85 Paris
+sign crowd
+need from:1939-04-01, !beaten:DE
+weight 46
+text Professor Joliot has split an atom of uranium and counted what flies out of it: between two and four pieces, he writes, and each of them could split the next. With some tonnes of the ore in one place, something would happen. He is not sure how large it would be.
+text The ore belongs to a company in Brussels. A colleague in New York has asked him to publish nothing more. He has been first, and would like to say so.
+source memory: the paper of Halban, Joliot and Kowarski, spring 1939, Leó Szilárd's request, and the agreement with the Union Minière in May. The game reckons with no such weapon, and the paper says so by its price
+answer Buy the ore, and be silent
+costs Eight tonnes of yellow powder go into a shed at Ivry. It is entered in the books as "various".
+gives gold -4;alarm BE -1
+told The French State buys eight tonnes of ore from Brussels, and does not say what for
+answer Let him publish
+stands
+costs It is read in Berlin, in Birmingham and in Kharkov by people who are not usually read about.
+gives alarm GB 1
+told Professor Joliot publishes what he has found
+answer Tell London
+costs Two men with briefcases come over for a day. They understand him at once, and turn pale one after the other.
+gives alarm GB -3;favour GB 3 told it what Professor Joliot has found
+told France tells Britain what Professor Joliot has found
+
+letter fr_horses
+from FR
+writer The Remount Service
+title Half a million horses
+place 0.82 48.32 Nogent-le-Rotrou
+sign tents
+need from:1939-05-05, !beaten:DE
+weight 44
+text On the first Tuesday of the month the farmers of the Perche bring their horses to the market square, for the army to look at. It would need half a million of them. An officer writes down height, colour and temper. The farmers write down nothing, and hide the best mare.
+text The infantry goes to war on foot and its guns go behind horses. It has always been so. The officer writes that he has seen a man of eighty who had stood on the same square in 1870.
+source memory: horses in the mobilisation of 1939; OOB for the horses of an infantry division. The mare is ours
+answer Tractors for ten divisions
+costs The horses go home. The gunners learn to drive, and miss somebody to talk to.
+gives dial floor.trucks 122% for 4;dial floor.tanks 88% for 4;staff 96
+told Ten French divisions get tractors for their guns
+answer Pay well, and call them up for a month
+costs Horses and gunners learn to know one another, and the farmers bring the mare.
+gives gold -7;drill 8;will 1
+told French gunners train with the horses that they would have in a war
+answer Write them down, and send them home
+stands
+costs Bay, sixteen hands, bites.
+gives staff 101
+told The French army counts its horses
+
+letter fr_danzig
+from FR
+writer The Prefects, in one report
+title To die for Danzig?
+place 4.84 45.76 Lyon
+sign crowd
+need open:danzig, !beaten:PL
+weight 76
+text Monsieur Déat has asked in a newspaper whether French farmers should die for Danzig, and has answered no. The Prefects report that everybody has read it.
+text They have also asked. Three people out of four say that Germany must be kept from taking Danzig, by force if there is no other way. Hardly anybody says it gladly, writes the Prefect of the Rhône. One woman asked whether he had sons.
+source WP_DEAT: L'Œuvre, 4 May 1939; the poll of 1939, 76 in a hundred. The woman is ours
+answer Answer him in the Chamber, and name the day on which we march
+costs It is the shortest speech of the year. There is nothing in it that could be taken back.
+gives word PL 28 DE;alarm PL -5;alarm DE 3;will 3
+told The French Prime Minister tells the Chamber on which day France marches for Poland
+answer Let him write
+stands
+costs It is a free country, for him too.
+gives alarm PL 1
+told France argues about dying for Danzig
+answer Ask Warsaw to be reasonable
+costs Warsaw asks which part of Poland we find unreasonable.
+gives alarm PL 8;alarm GB 2;will -4;press PL
+told Paris advises Warsaw to talk about Danzig
+
+letter fr_july
+from GB
+writer The British Ambassador
+title Guards on the Champs-Élysées
+place 2.31 48.87 Paris
+sign tents
+need word:GB-FR, held:prague, season:5-7, from:1939-05-01, !beaten:GB
+weight 77
+days 9
+text On 14 July it is a hundred and fifty years since the Bastille. London offers us something for the parade that it has never sent here in peace: the Guards, in red coats and bearskins, and fifty bombers over the Arc de Triomphe.
+text They would march between the Foreign Legion and our tanks. The German military attaché has already asked for a good seat.
+source WP_JULY39: 30,000 men with some hundreds of British Guards and aircraft of both countries, 14 July 1939. The attaché's seat is ours
+answer Take them, and show whatever we have
+costs It takes three hours, and Paris is hoarse for two days. The divisions at the frontier train without their tanks for that long.
+gives will 5;firm GB 4;alarm GB -4;alarm DE 3;drill -3;goods petrol -4
+told British Guards march down the Champs-Élysées beside French tanks
+answer Take them, and keep it short
+stands
+costs People stand on ladders and on one another. Somebody sells paper Union Jacks that were printed for a coronation.
+gives will 3;alarm GB -3
+told British Guards march in the parade of 14 July
+answer No parade. The men stay where they are
+costs The Guards parade at home. In the towns of the east people dance in the street that evening as always, a little earlier.
+gives drill 6;will -3;alarm GB 2;alarm DE 1
+told There is no parade on 14 July this year
+
+letter fr_giraudoux
+from FR
+writer Jean Giraudoux
+title A playwright for the war of words
+need held:prague, !beaten:DE
+weight 58
+text Berlin has a Minister for what is thought. We have eleven offices that forbid things to newspapers, each something else. Monsieur Giraudoux, who writes plays, has been asked whether he would lead one that says something.
+text He accepts, on one condition. He would like to be told what we are for.
+source memory: Jean Giraudoux became Commissioner General for Information on 29 July 1939. His condition is ours
+answer Tell him, and tell everybody
+costs It takes the cabinet three evenings. It is read out in the schools, and farmers cut it out.
+gives will 4;alarm PL -2;alarm GB -1;alarm DE 2
+told The French government says what France is for
+answer Give him an office and a budget
+stands
+costs His evening talks are beautiful French. In the villages people turn to Stuttgart, where they are told jokes.
+gives will 1;gold -2
+told A playwright leads France's war of words
+answer Better an old policeman
+costs He forbids eleven things at once, and the crossword puzzles.
+gives will -2;staff 99
+told A Prefect of Police takes charge of France's newspapers
+
+letter fr_harvest
+from FR
+writer The Minister of Agriculture
+title The wheat is standing
+place 1.49 48.45 Chartres
+sign bread
+need open:danzig|level:FR-2, season:7-8
+weight 70
+days 8
+text The reservists who were called up in spring for the frontier have been there since. The Minister asks who is to bring in the harvest. In the Beauce he has seen women, old men and a priest on the binder. The wheat stands well, he writes, and it does not wait for Danzig.
+source memory: reservists held on through the summer of 1939; ASF51 on the harvest. The priest is ours
+answer Three weeks at home for whoever has a farm
+costs In half of the companies at the frontier there are more rifles than men. Berlin has it by Tuesday.
+gives drill -8;goods grain 300 in 40d;will 3;alarm DE -2;alarm PL 3
+told French farmers go home from the frontier for the harvest
+answer The divisions behind the front bring it in
+costs A battalion of tanks draws binders for two weeks. Its commander says that he has learnt more about his engines than at any exercise.
+gives goods grain 200 in 40d;goods petrol -4;drill -4;will 2
+told French soldiers bring in the harvest
+answer Nobody leaves the frontier
+stands
+costs The priest manages thirty hectares.
+gives will -2
+told The reservists stay at the frontier over the harvest

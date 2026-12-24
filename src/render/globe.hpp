@@ -31,8 +31,12 @@ public:
     void setEra(int era);
     int era() const { return era_; }
     // One colour for each of map::Globe::realms in place of its own, 0xAABBGGRR, without stripes; empty: their own. With it the chart is not drawn: Terrain::prepare.
-    void scheme(const std::vector<uint32_t>& byRealm);
-    bool schemed() const { return ready_ && !scheme_.empty(); }
+    void scheme(const std::vector<uint32_t>& byRealm, bool alone = true);
+    // Areas that have changed hands since that day, in order, and the realm that holds them now.
+    void taken(const std::vector<std::pair<uint16_t, uint16_t>>& now);
+    uint16_t holder(uint16_t area) const { return area < holds_.size() && holds_[area] ? holds_[area] : shared_->areas[area].holder[era_]; }
+    bool changed(uint16_t area) const { return area < holds_.size() && holds_[area]; }
+    bool schemed() const { return ready_ && alone_ && !scheme_.empty(); }
     map::Globe& map() { return *shared_; }
     const map::Globe& map() const { return *shared_; }
 
@@ -43,6 +47,9 @@ private:
     void work();
     void colours();
     std::vector<uint32_t> scheme_;
+    std::vector<std::pair<uint16_t, uint16_t>> taken_;
+    std::vector<uint16_t> holds_;                               // [area]: who holds it now, where that is somebody else; empty: nowhere
+    bool alone_ = true;                                         // the chart is not drawn then
     void inks(float month);
     void lines();
     Gpu* gpu_ = nullptr;

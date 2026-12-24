@@ -41,10 +41,11 @@ std::string cut(Paint& p, std::string t, float size, float room);           // n
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye, Cloud };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones, Eye, Cloud, Recruit, Barrel, Swap, Hall };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
+constexpr float kClock = 446;                                   // width of the paper with the clock
 
 class Ui : public app::Layer {
 public:
@@ -120,7 +121,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; int afar = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely. afar: of the powers beyond the chart, for whoever looks from high above; 2: how a war there stands, a line a month for everybody
     struct Morning { int hour; std::vector<campaign::Nation> nations; std::vector<int32_t> frozen; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -151,6 +152,7 @@ private:
     struct Story { std::string key; std::vector<int> who; int whom = 0; int hour = 0, rank = 0, town = -1, shows = 0; std::string townName, picture, caption, head, brief, means, go; std::vector<std::string> text, also; std::map<std::string, std::string> known;
         std::set<std::string> facts; Spot at{}; double far = 0; bool many = false, open = false, drawn = false, ran = false, review = false; int lab = -1; };       // whom: a country, 0 nobody; shows: whose troops the photograph may show; ran: the clock did, before it came
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
+    static bool follows(const campaign::Campaign&, const campaign::Event&);
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
     void storyPaths(app::Game&);
@@ -259,8 +261,10 @@ private:
     std::map<int, std::pair<int, Directive>> joins_;           // whose front an army in hand is to share, and as it was then
     const campaign::FrontView& frontOf(const app::Game&, int hq);
     void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&), drawWorks(Paint&, app::Game&);
-    struct DugIn { std::vector<Spot> line; int made = 0; };     // a stretch of field works of ours, per cent
+    struct DugIn { std::vector<Spot> line; int made = 0; std::string name; };     // a stretch of field works of ours, per cent
     std::vector<DugIn> dugIn_;
+    struct Stronghold { Spot at; int made = 0; std::string name; bool marked = false; };          // works round a place that is not at a border: a harbour, a town, a pass behind one
+    std::vector<Stronghold> strongholds_;
     int worksDay_ = -1;
     const campaign::Campaign* worksOf_ = nullptr;
     std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
@@ -381,7 +385,7 @@ private:
     bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
     static std::vector<std::string> askedOf(const std::string& country, int day);           // the three things asked of him there
     // propose.cpp: the staffs' proposals take turns in one place, and pages hold the clock while they are read
-    struct Bid { std::string key, who, text, what, id; std::function<void()> go; std::string word = "Look at it"; };       // key: sea, front, air, books, lab, intel, paths, aims, could; its button has the blue point
+    struct Bid { std::string key, who, text, what, id; std::function<void()> go; std::string word = "Look at it"; int page = -1; };       // key: sea, front, air, books, lab, intel, paths, aims, could; its button has the blue point
     Bid proposalOf(app::Game&, const std::string& key), turn_;
     void propose(app::Game&), proposeSheet(Paint&, app::Game&);
     std::map<std::string, int> heardOut_;                       // [staff]: the hour he has looked at what it said, or put it off
@@ -530,27 +534,34 @@ private:
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 
-    // economy.cpp: the economy in plain pages, E. What it lays before him is reckoned by the economy itself, a year run on with and without (nation::foresee), one matter in a
-    // picture. programmes.cpp: what he has begun, and what can be. The thirteen books lie behind it (src/nation/layer)
-    enum EcoPage : int { Overview, Equipment, Manpower, Divisions, Supplies, Works, kDesks };
+    // economy.cpp: the economy in four menus: Production E, Recruitment R, Supply F, Trade F7. What they lay before him is reckoned by the economy itself, a year run on with and
+    // without (nation::foresee), one matter in a picture. programmes.cpp: what he has begun, and what can be. The thirteen books lie behind it (src/nation/layer)
+    enum EcoPage : int { Production, Recruitment, Supplies, Trade, kDesks };
     struct Trial { std::function<int(nation::Economy&)> what; bool known = false, seen = false; int id = -1, day = -1, alone = -1; std::string takes; nation::Outlook then; };       // what: does it to a copy, and gives the id of a Work or -1
     struct Lever {                                              // something he can have more or less of, in five steps; the middle one is what would hold without him
-        std::string id, title, note, idle = "Within a year nothing changes that one could see.";       // idle: said when neither way changes anything within a year
+        std::string id, title, note, idle = "Nothing noticeable within a year";       // idle: said when neither way changes anything within a year
         struct Key { std::string key; std::array<int, 5> per; std::array<int64_t, 5> value; };         // per: in a hundred of the plan; 0: `value` holds
         std::vector<Key> keys;
         std::array<const char*, 5> words = {"half as much", "a quarter less", "as planned", "a third more", "three quarters more"};
         int aim = -1;                                           // the line of kGains he is after: said first
     };
+    struct Offer { uint8_t from = 0; std::string id, name, word, why; std::vector<std::string> gives, takes; bool yes = false; int sum = 0; };         // what another country would sell us; id: campaign::undertake()
+    struct Held { std::string what, text; double share = 1; };          // share: how much there is of what holds us back; above 1: nothing does
     struct Programmes {
         bool open = false;
-        EcoPage page = Overview;
+        EcoPage page = Production;
         int day = -1, war = -1;                                 // what the rest was reckoned for
         nation::Outlook as;                                     // a year ahead as things stand
+        std::vector<nation::Month> course;                      // its months
+        int sheet = 0;                                          // a second one over the page
+        std::string good, said;                                 // the line of Supply or Trade he looks at; why something could not be signed
+        std::vector<Offer> offers;                              // of the good he looks at: trade.cpp
+        int offersDay = -1, offersFor = -1, offersWar = -1;
         std::map<int, std::string> takes;                       // [Work::id]: what it takes from everything else
         std::map<std::string, Trial> trials;                    // what would come of one thing more
         std::map<std::string, nation::Work> orders;             // on the table, not begun: with the number he has set
         std::vector<int> towns;
-        int group = 6, kind = -1, shop = 2, top = 0;            // what is looked at on a page
+        int group = 6, kind = -1, shop = 2, top = 0;            // what is looked at on a page: a sort, a kind of division, a shop
         std::map<int, int> model;                               // [group]: the design
         design::Yard yard;                                      // what a division can be built of
         bool drawing = false, naming = false;                   // a kind of division lies on the drawing board; he writes its name
@@ -559,22 +570,34 @@ private:
         std::string name;
     } works_;
     campaign::Country* booksOf(const app::Game&) const;         // his country's; null while nobody keeps them
-    nation::Outlook ahead(const campaign::Country&, const nation::Economy&, int days) const;
-    void worksOpen(app::Game&), worksSheet(Paint&, app::Game&), worksAnew(app::Game&), worksReckon(app::Game&);
+    nation::Outlook ahead(const campaign::Country&, const nation::Economy&, int days, std::vector<nation::Month>* course = nullptr) const;
+    void worksOpen(app::Game&, EcoPage page = Production), worksSheet(Paint&, app::Game&), worksAnew(app::Game&), worksReckon(app::Game&), withoutBooks(Paint&, app::Game&, Rect);          // worksOpen: again on the same page: closes it
+    const nation::Month& monthShown(const nation::Economy&) const;
+    Rect second(Paint&, Rect page, const char* title, float w, float h);
     bool worksKey(int key);
     void turnTo(EcoPage page);
     void changed() { works_.day = -1, weeksAt_ = -1, did("economy"); }          // something was ordered: all is reckoned anew
     const Trial& trial(const std::string& id, std::function<int(nation::Economy&)> what);
-    float begunList(Paint&, app::Game&, Rect r);
-    void worksMake(Paint&, app::Game&, Rect r);                 // economy_pages.cpp: what leaves the works in a month, as it was and as it will be
+    float begunRows(Paint&, app::Game&, float x, float y, float e, float foot, bool divisions);        // what he has begun: his divisions, or everything else
+    struct Tip { Rect at{}; std::string head; std::vector<app::Paper::Sign> signs; bool known = true, on = false; } tip_;       // what a click would do, at the pointer
+    void tip(Rect at, const std::string& head, const std::vector<app::Paper::Sign>&, bool known = true), drawTip(Paint&);
     void drawingBoard(Paint&, app::Game&, Rect r);
     void worth(Paint&, app::Game&, float x, float& y, float e, const campaign::Type& t, const campaign::Type* beside, const int* need);          // what a division of that type can do, as bars
     void nib(Paint&, Rect r, int way, std::function<void()> click, const std::string& name, const char* hint);        // a small sign to press: -1 up, 1 down, 0 stop, 2 less, 3 more, 4 before, 5 next
     std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
     float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price
     float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
+    bool portrait(Paint&, const app::Game&, Rect room, const std::string& what, int kind = -1);         // the photograph of a weapon or of what we live on, at the foot of the room; what: "arm-fr-" goes before it; kind: another of its sort will do
+    void stepper(Paint&, app::Game&, float x, float my, const Lever&, bool small, const std::string& mark);           // my: its middle; mark: before the names for scripts
     static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
-    void overviewPage(Paint&, app::Game&, Rect), equipmentPage(Paint&, app::Game&, Rect), manpowerPage(Paint&, app::Game&, Rect), divisionsPage(Paint&, app::Game&, Rect), suppliesPage(Paint&, app::Game&, Rect), shopsPage(Paint&, app::Game&, Rect);
+    const Trial& leverTrial(const Lever&, int to);
+    std::vector<app::Paper::Sign> leverSigns(const nation::Data&, const Trial&, int aim) const;
+    void productionPage(Paint&, app::Game&, Rect), productionDetail(Paint&, app::Game&, Rect, int64_t need, int64_t have, int64_t store, int64_t made), steelSheet(Paint&, app::Game&, Rect page), factorySheet(Paint&, app::Game&, Rect page);
+    Held heldBack(const nation::Economy&) const;
+    Lever leverFor(const app::Game&, int sort) const;
+    void recruitmentPage(Paint&, app::Game&, Rect), peopleSheet(Paint&, app::Game&, Rect page);
+    std::vector<Lever> laws(const app::Game&) const;
+    void supplyPage(Paint&, app::Game&, Rect), tradePage(Paint&, app::Game&, Rect), offersTell(app::Game&, int mat);
     // research.cpp: what our laboratories develop and how the army learns to fight (src/research); sketch.cpp: the drawing of a programme
     struct { bool open = false; int tab = 0, chosen = -1, arm = 0; } lab_;
     int labFree(const app::Game&) const;                       // teams without work; -1: his country develops nothing
@@ -662,6 +685,15 @@ private:
     float under_ = 0;                                           // height of that strip: what else hangs under the clock hangs below it
 
     // sea.cpp: the navy: its harbours and squadrons, and their orders
+    int tapped_ = 0;                                           // the key that went down last, and when: R and F tilt the view while they are held, and a tap opens a menu
+    uint64_t tappedAt_ = 0;
+    bool tapped(app::Game&);
+    EcoPage wirePage_ = Production;                             // where the slip under the clock leads, if to one of the four menus
+    float barEnd_ = 0;                                         // where the buttons end: the clock stands in the middle, or right of them where there is no room for that
+    float clockLeft(const Paint&) const;
+    Rect skyStrip(const Paint&) const;                          // at top right, over the diary: the weather, and the papers that wait
+    void governmentOpen(app::Game&);                            // what the government does: Paths, and Decisions beside them
+    void governmentHead(Paint&, app::Game&, float x, float y, bool paths);
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
     int seaAt(const app::Game&, float x, float y, bool pick = false) const;       // pick: the next of several on one counter
     void chooseSea(app::Game&, int squadron);
@@ -933,6 +965,10 @@ private:
         double since = 0, from = 0, high = 0;                   // seconds of the program; the minute he came
         int table = -1, men = 0, tanks = 0, prisoners = 0, company = -1;        // company: the one the map goes with
         Flight flight;
+        int tour = 0;                                           // the first half minute there: 1 the ground, 2 his men, 3 the enemy; 0 over, or he has taken the map
+        double next = 0;                                        // when it goes on
+        Spot him{};                                             // where of the enemy somebody is known, and who
+        std::string foe;
         Spot eye{};
         int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
         std::shared_ptr<sim::Battle> fought;                    // the battle as it was last seen: what decided it is read from it when it is over
@@ -947,7 +983,7 @@ private:
         bool open = false;                                      // the slip says how it stands, and the battle goes on
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
-    void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);
+    void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&), leadShow(app::View&, app::Game&, Spot ours), leadTour(app::View&, app::Game&);
     bool leadYes(app::View&, app::Game&), leadTo(app::Game&, int unit, int foe, int cell, bool attacked);
     Spot leadPlace(const app::Game&, int& company) const;
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
@@ -1102,6 +1138,8 @@ private:
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);
+    void landShow(app::Game&, int country);                     // turns the earth to it, if it lies beyond the chart
+    bool landFar_ = false;                                      // it has been
     void openLand(app::Game&, int country);                     // his own: 0
     bool landAt(app::View&, app::Game&, float x, float y, int& country) const;
     bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why
@@ -1111,7 +1149,7 @@ private:
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
     std::string landShort_;                                     // of a land under another: whose it is, in two words
     int landLines_ = 0;                                         // of the record that are about it
-    void landDress(const campaign::Campaign& c);                // record.cpp
+    void landDress(const app::Game& g);                // record.cpp
     void landRecord(app::Game& g);
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it

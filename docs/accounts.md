@@ -86,7 +86,7 @@ After June 1941 the Soviet books are a sketch: guns and shells of the summer a t
 | Row | What it does |
 |---|---|
 | a month below nothing in `routes.tsv` | goods or weapons go out of the stores, sold (`price`) or given (0): grain and oil for Germany, tanks for Spain, lorries for farms and towns. Of goods no more than half of what is in store; weapons go from the works before the army gets its share, as much as was finished that day, or out of the stores |
-| `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000. The page Supplies has a line for each kind of goods and each way |
+| `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000. Trade has a line for each such way |
 | `trains_usual`, `war.trains_usual` | wagon loads a day the campaign asks for the garrisons of the whole country, beside `loads_army`; 1,500 without the row, which is Germany's |
 | `planned` | the plan divides the steel from the first day; there never is a market for it |
 | `targets.tsv` | what the state's plan asked for in a year; the report sets what was made beside it. No rule reads it |

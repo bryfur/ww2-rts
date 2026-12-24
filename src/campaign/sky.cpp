@@ -408,8 +408,8 @@ states::Months Campaign::marchDays(int cell) const {
     const int year = calendar::dayOf(1939, 1, 1);
     auto sticks = [&](int d) { return tenths(*season, Season::Stuck, a, year + d); };
     int dry = -1, mud = -1;
-    for (int d = 45; d < 200 && dry < 0; ++d) if (sticks(d) <= 30 && tenths(*season, Season::Mud, a, year + d) <= 30 && sticks(d + 14) <= 30) dry = d;
-    for (int d = 200; d < 365 && mud < 0; ++d) if (sticks(d) >= 50) mud = d;
+    for (int d = 45; d < 200 && dry < 0; ++d) if (sticks(d) < 50 && tenths(*season, Season::Mud, a, year + d) < 50 && sticks(d + 14) < 50) dry = d;      // by the same measure as in autumn: more days that carry than days that do not
+    for (int d = 200; d < 365 && mud < 0; ++d) if (sticks(d) >= 50 && (d >= 274 || sticks(d + 21) >= 50)) mud = d;       // before October only what lasts: one wet August among seven, at Vitebsk, is no autumn
     m.dry = int16_t(dry < 0 ? 180 : dry), m.mud = int16_t(mud < 0 ? 365 : mud), m.thaw = int16_t(std::max(0, m.dry - 70));
     return m;
 }

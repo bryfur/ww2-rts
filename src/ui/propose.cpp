@@ -55,13 +55,13 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
         if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
             q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
-            q.go = [this, &g] { worksOpen(g), turnTo(Supplies); };
+            q.page = Trade, q.go = [this, &g] { worksOpen(g, Trade), works_.good = "grain"; };
             return q;
         }
         if (k->economy.running()) return q;
         const int64_t men = k->economy.trained();
         q.who = "The factories have room", q.text = men >= 20000 ? thousands(men / 10000 * 10000) + " trained men are waiting for a division, and nothing new is being built." : "Nothing new is being built.", q.id = "idle";
-        q.go = [this, &g] { worksOpen(g); };
+        q.page = men >= 20000 ? Recruitment : Production, q.go = [this, &g, page = EcoPage(q.page)] { worksOpen(g, page); };
     } else if (key == "lab") {
         int programme = -1;
         if (labFree(g) <= 0 || !labIdea(g, q.text, q.what, programme)) return q;
@@ -142,7 +142,10 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     turnHigh_ = 0;
     if (turn_.key.empty() || !g.war || !g.formations.empty() || skies_ || waters_ || countries_ || aims_ || step_ >= 0) return;
     const float s = p.s, w = kWide * s, x0 = kEdge * s, inner = w - 30 * s;
-    const auto text = p.lines(turn_.text, 13.5f, inner), what = p.lines(turn_.what, 13.5f, inner);
+    // What does not fit on a button beside "Not now" stands above it, and the button says yes to it.
+    const bool full = p.t.width(turn_.word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 108 * s > w - 14 * s;
+    const std::string word = full ? "Do this" : turn_.word;
+    const auto text = p.lines(turn_.text, 13.5f, inner), what = p.lines(full && turn_.what.empty() ? turn_.word + "." : turn_.what, 13.5f, inner);
     const float h = (52 + float(text.size() + what.size()) * 16.5f + (what.empty() ? 0 : 3)) * s;
     turnHigh_ = h + 8 * s;
     const float y0 = std::max(army_.y1, stepsEnd_) + 8 * s;
@@ -156,8 +159,8 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     for (auto& t : text) p.sign(x, y, t, 13.5f), y += 16.5f * s;
     if (!what.empty()) y += 3 * s;
     for (auto& t : what) p.sign(x, y, t, 13.5f, kBlue), y += 16.5f * s;
-    const float wide = p.t.width(turn_.word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 26 * s;
-    button(p, {x, y - 6 * s, x + wide, y + 15 * s}, turn_.word.c_str(), 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
+    const float wide = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 26 * s;
+    button(p, {x, y - 6 * s, x + wide, y + 15 * s}, word.c_str(), 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
     button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
 }
 }  // namespace ui

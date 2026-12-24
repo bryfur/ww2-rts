@@ -77,6 +77,7 @@ public:
     bool going = false;                             // instead of them the ground as an army finds it: firm, soft, mud, frozen, snow
     // Other colours for the countries, by id as 0xAABBGGRR, and laid on thicker: a picture of something else than whose land it is. Empty: their own.
     void lands(const std::vector<uint32_t>& colours);
+    void repaint();                                             // the list of countries has changed
     // Which countries keep their lamps covered at night, by id: every one that is at war did.
     void blackout(const std::vector<uint8_t>& dark);
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.
@@ -155,7 +156,7 @@ private:
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures land_, sunless_;
-    Pipeline ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
+    Pipeline near_, nearDug_, ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;
@@ -169,6 +170,7 @@ private:
     int64_t skyHour_ = INT64_MIN;
     const void* skyOf_ = nullptr;
     double drift_[2] = {};
+    float hollow_ = -500;                           // metres above the sea: where a morning's mist lies
     std::vector<Drawn> drawn_;
     uint32_t rim_ = 0;                              // how many of them, the last ones, reach beyond the chart or fade
     static constexpr int kBlocks = 8;               // a side: the squares of a tile's mesh lie in the index by blocks

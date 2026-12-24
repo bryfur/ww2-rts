@@ -28,3 +28,45 @@ start	by	to	against	size	while	source	confidence
 1936-01-01,1939-09-01	GB	CN		3		The same [enwiki: Nine-Power Treaty]	high
 1936-01-01	KWS	KTG	CN	12		League of the two provinces of the south-west since 1931 [memory]	medium
 1936-01-01	KTG	KWS	CN	12		The same [memory]	medium
+1936-01-01,1939-09-01	CCP	CN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	CCP	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	KWS	CN	JP	14	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	KWS	JP	14	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	SHN	CN	JP	14	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	SHN	JP	14	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	SZC	CN	JP	16	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	SZC	JP	16	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	YUN	CN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	YUN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	MTS	CN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	MTS	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	MNS	CN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	MNS	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	NEA	CN	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+1936-01-01,1939-09-01	CN	NEA	JP	12	unitedfront	Against Japan they fight as one China, each with his own army	medium
+# From the winter of 1941 on: who fights the same enemy fights together
+1936-01-01,1939-09-01	US	GB	DE,JP	18	war:JP-US	The staffs met at Washington from 22 December 1941 and chose one command for each theatre [enwiki: Arcadia Conference]	high
+1936-01-01,1939-09-01	GB	US	DE,JP	18	war:JP-US	The staffs met at Washington from 22 December 1941 and chose one command for each theatre [enwiki: Arcadia Conference]	high
+1936-01-01,1939-09-01	US	CN	JP	15	war:JP-US	Declaration by United Nations, 1 January 1942 [enwiki: Declaration by United Nations]	high
+1936-01-01,1939-09-01	CN	US	JP	15	war:JP-US	Declaration by United Nations, 1 January 1942 [enwiki: Declaration by United Nations]	high
+1936-01-01,1939-09-01	GB	CN	JP	14	war:JP-GB	The same; Chinese armies entered Burma in February 1942 [enwiki: Declaration by United Nations; memory]	medium
+1936-01-01,1939-09-01	CN	GB	JP	14	war:JP-GB	The same; Chinese armies entered Burma in February 1942 [enwiki: Declaration by United Nations; memory]	medium
+1936-01-01,1939-09-01	US	AU	JP	15	war:JP-US	The same; MacArthur reached Australia on 17 March 1942 [enwiki: Declaration by United Nations; memory]	medium
+1936-01-01,1939-09-01	AU	US	JP	15	war:JP-US	The same; MacArthur reached Australia on 17 March 1942 [enwiki: Declaration by United Nations; memory]	medium
+1936-01-01,1939-09-01	US	NZ	JP	14	war:JP-US	The same [memory]	medium
+1936-01-01,1939-09-01	NZ	US	JP	14	war:JP-US	The same [memory]	medium
+1936-01-01,1939-09-01	US	CA	DE,JP	15	war:JP-US	The same; the Permanent Joint Board on Defence since 17 August 1940 [enwiki: Permanent Joint Board on Defense]	medium
+1936-01-01,1939-09-01	CA	US	DE,JP	15	war:JP-US	The same; the Permanent Joint Board on Defence since 17 August 1940 [enwiki: Permanent Joint Board on Defense]	medium
+1936-01-01,1939-09-01	US	NL	JP	14	war:JP-US	One command for the Indies, Malaya and the Philippines from 15 January 1942 [enwiki: American-British-Dutch-Australian Command]	high
+1936-01-01,1939-09-01	NL	US	JP	14	war:JP-US	One command for the Indies, Malaya and the Philippines from 15 January 1942 [enwiki: American-British-Dutch-Australian Command]	high
+1936-01-01,1939-09-01	GB	NL	JP	16	war:JP-GB	The same [enwiki: American-British-Dutch-Australian Command]	high
+1936-01-01,1939-09-01	NL	GB	JP	16	war:JP-GB	The same [enwiki: American-British-Dutch-Australian Command]	high
+1936-01-01,1939-09-01	US	SU	DE	12	war:DE-US	Declaration by United Nations [enwiki: Declaration by United Nations]	high
+1936-01-01,1939-09-01	SU	US	DE	12	war:DE-US	Declaration by United Nations [enwiki: Declaration by United Nations]	high
+1936-01-01,1939-09-01	IND	GB		20		The Viceroy, without asking [enwiki: India in World War II]	medium
+1936-01-01,1939-09-01	GB	IND		20		The Viceroy, without asking [enwiki: India in World War II]	medium
+1936-01-01,1939-09-01	PHI	US		20		A commonwealth under the American flag [enwiki: Tydings–McDuffie Act]	high
+1936-01-01,1939-09-01	TH	JP	GB,US	14	war:JP-GB	Alliance signed before the Emerald Buddha at Bangkok on 21 December 1941 [enwiki: Thailand in World War II; memory]	medium
+1936-01-01,1939-09-01	JP	TH	GB,US	14	war:JP-GB	Alliance signed before the Emerald Buddha at Bangkok on 21 December 1941 [enwiki: Thailand in World War II; memory]	medium
+1936-01-01,1939-09-01	DE	JP	US	15	war:DE-US	Pact of 11 December 1941: no peace without each other [enwiki: Tripartite Pact; memory]	medium
+1936-01-01,1939-09-01	JP	DE	US	15	war:DE-US	Pact of 11 December 1941: no peace without each other [enwiki: Tripartite Pact; memory]	medium

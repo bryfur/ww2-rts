@@ -279,12 +279,12 @@ void Campaign::learn() {
         k.kinds.resize(types.size());
         const auto old = k.files;
         if (k.plain) k.files = k.plain;
-        if (std::any_of(designs.begin(), designs.end(), [&](auto& d) { return d.nation == k.nation; }) || std::any_of(arms.begin(), arms.end(), [&](auto& a) { return a.nation == k.nation; })) {
+        if (std::any_of(designs.begin(), designs.end(), [&](auto& d) { return d.nation == k.nation && d.what >= 0; }) || std::any_of(arms.begin(), arms.end(), [&](auto& a) { return a.nation == k.nation; })) {
             if (!k.plain) k.plain = k.files;
             auto f = std::make_shared<nation::Files>(*k.plain);
             auto with = [&](const nation::Data& d) {
                 auto out = std::make_shared<nation::Data>(d);
-                for (size_t i = 0; i < designs.size(); ++i) if (const Design& q = designs[i]; q.nation == k.nation) {
+                for (size_t i = 0; i < designs.size(); ++i) if (const Design& q = designs[i]; q.nation == k.nation && q.what >= 0) {
                     nation::Pattern p;
                     p.type = q.what, p.from = 1 << 28, p.name = "own:" + std::to_string(i + 1), p.title = q.name, p.men = q.men, p.horses = q.horses, std::copy(q.need, q.need + nation::kKinds, p.need);
                     for (auto& r : q.rows) p.companies.push_back({r.company, r.count});
@@ -307,7 +307,7 @@ void Campaign::learn() {
         t.name = q.name, t.id = "own:" + std::to_string(i + 1), t.own = int16_t(i), t.base = q.base, t.nation = q.nation, t.men = q.men, t.horses = q.horses, t.trucks = q.trucks, t.tanks = q.tanks, t.guns = q.guns, t.antiTank = q.antiTank, t.battalions = q.battalions, t.speed = q.speed;
         t.motorised = q.motorised, t.armoured = q.armoured, t.kind = Type::Kind(q.kind);
         types.push_back(t);
-        for (Country* k : [&] { std::vector<Country*> all{&home}; for (auto& l : lands) all.push_back(&l); return all; }()) if (*k) k->kinds.push_back(k->nation == q.nation ? std::vector<int16_t>{q.what} : std::vector<int16_t>());
+        for (Country* k : [&] { std::vector<Country*> all{&home}; for (auto& l : lands) all.push_back(&l); return all; }()) if (*k) k->kinds.push_back(k->nation == q.nation && q.what >= 0 ? std::vector<int16_t>{q.what} : std::vector<int16_t>());
     }
     invent();
 }
@@ -328,7 +328,8 @@ int Campaign::patternOf(int design) const {
 bool Campaign::designsFit() const {
     for (auto& d : designs) {
         const Country* k = books(d.nation);
-        if (!k || d.what < 0 || size_t(d.what) >= k->files->data->types.size() || d.men <= 0 || d.men > 40000 || d.horses < 0 || d.trucks < 0 || d.tanks < 0 || d.guns < 0 || d.antiTank < 0 || d.speed <= 0 || d.kind > Type::Fortress || d.name.empty() || d.rows.empty()) return false;
+        if (d.what >= 0 && (!k || size_t(d.what) >= k->files->data->types.size())) return false;        // -1: of a country at war with itself, which has no books
+        if (d.men <= 0 || d.men > 40000 || d.horses < 0 || d.trucks < 0 || d.tanks < 0 || d.guns < 0 || d.antiTank < 0 || d.speed <= 0 || d.kind > Type::Fortress || d.name.empty() || d.rows.empty()) return false;
         for (auto& r : d.rows) if (r.count <= 0 || r.count > 200) return false;
         for (int n : d.need) if (n < 0) return false;
     }

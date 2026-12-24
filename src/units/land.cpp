@@ -246,7 +246,7 @@ bool Land::pale(float x, float y, float month) const {
     const map::Field f = map::fieldAt(ox + x, oy + y, t->look.layout());
     const map::Tilth w = map::tilth(f.id, t->look.style());
     const float m = month + w.shift;
-    return f.edge > 0.6f && w.crop <= map::Crop_::SummerCorn && m >= w.cut && m < w.plough;
+    return f.edge > 0.6f && w.crop <= map::Crop_::SummerCorn && m >= w.cut && m < std::min(w.plough, w.skimmed);
 }
 int Land::cover(float x, float y) const {
     const double wx = ox + x, wy = oy + y;

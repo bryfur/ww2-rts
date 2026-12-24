@@ -22,7 +22,8 @@ bool lettersNamed(const std::string& folder, Data& d, std::string& error) {
         for (auto& x : l) if (x.word == "letter") {
             if (x.rest.empty() || d.letter(x.rest) >= 0 || d.row(x.rest) >= 0) return error = file + ":" + std::to_string(x.number) + ": a letter without a name, or one that is there twice", false;
             Data::Matter m;
-            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1;
+            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1, m.dice = 931;
+            for (char c : m.id) m.dice = (m.dice * 33 + uint8_t(c)) & 0xfffffff;
             d.matters.push_back(m);
         }
     }
@@ -36,16 +37,24 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
         if (!lines(file, l)) continue;
         Data::Matter* m = nullptr;
         Data::Matter::Answer* a = nullptr;
+        Facts every;                                            // what has to be so for all of them: this government, and not the one before it
         for (auto& x : l) {
             std::string why;
             auto bad = [&](const std::string& what) { error = file + ":" + std::to_string(x.number) + ": " + what; return false; };
             auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
-            if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr; continue; }
+            if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr, m->needs = every; continue; }
+            if (x.word == "every" && !m) { if (!facts(x.rest, every)) return bad(why); continue; }
+            if (x.word == "post" && !m) {                       // "post 14-26": days between two letters
+                auto& q = d.post[p];
+                if (std::sscanf(x.rest.c_str(), "%d-%d", &q.least, &q.most) != 2 || q.least < 3 || q.most < q.least || q.most > 90) return bad("how many days between two letters? 14-26");
+                continue;
+            }
             if (!m) return bad("what stands before the first letter?");
-            if (x.word == "answer") { m->answers.push_back({x.rest, "", {}, false, {}, {}}), a = &m->answers.back(); continue; }
+            if (x.word == "answer") { m->answers.push_back({x.rest, "", {}, false, {}, {}, {}}), a = &m->answers.back(); continue; }
             if (a) {
                 if (x.word == "stands") { if (m->star >= 0) return bad("two answers that stand"); m->star = int(m->answers.size()) - 1; }
                 else if (x.word == "if") { if (!facts(x.rest, a->when)) return bad(why); }
+                else if (x.word == "else") a->missing = x.rest;     // what the letter says while that does not hold: "He does not ask for our word."
                 else if (x.word == "costs") a->price = x.rest;
                 else if (x.word == "told") a->told = x.rest;
                 else if (x.word == "gives") { if (!effects(d, int(p), x.rest, a->effects, why)) return bad(why); a->books = !a->effects.empty() && std::all_of(a->effects.begin(), a->effects.end(), [](auto& e) { return e.books(); }) && a->price.empty(); }
@@ -56,7 +65,12 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
             else if (x.word == "writer") m->writer = x.rest;
             else if (x.word == "title") m->topic = x.rest;
             else if (x.word == "text") m->text += (m->text.empty() ? "" : "\n") + x.rest;
-            else if (x.word == "source") m->source = x.rest;
+            else if (x.word == "recall") {                      // "recall said:fr_colonel-1 = The division at Mourmelon played the enemy."
+                const size_t is = x.rest.find(" = ");
+                Facts f;
+                if (is == std::string::npos || !facts(x.rest.substr(0, is), f)) return bad(why + ": what has to be so = what it says then");
+                m->recalls.push_back({f, x.rest.substr(is + 3)});
+            } else if (x.word == "source") m->source = x.rest;
             else if (x.word == "need") { Facts f; if (!facts(x.rest, f)) return bad(why); m->needs.insert(m->needs.end(), f.begin(), f.end()); }
             else if (x.word == "weight") m->weight = std::atoi(x.rest.c_str());
             else if (x.word == "days") m->days = std::atoi(x.rest.c_str());
@@ -73,7 +87,7 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
                 while (*end == ' ') ++end;
                 m->place = end;
                 if (m->place.empty() || (m->lon == 0 && m->lat == 0)) return bad("where is that: degrees east, degrees north, the name");
-            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, bread, pit
+            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, pit, bread, tents, ship (sinking), anchor, factory, bunker, plane, gold, crowd, mast (src/ui/letters.cpp)
             else return bad("a letter has no '" + x.word + "'");
         }
     }
@@ -83,7 +97,7 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
         if (m.answers.size() < 2 || m.answers.size() > 4 || m.star < 0) return bad("has no answers, or none that stands when nobody answers");
         if (!m.answers[size_t(m.star)].when.empty()) return bad("has a standing answer that is not always there");
         int real = 0;
-        for (auto& q : m.answers) { real += !q.effects.empty(); if (q.price.empty()) return bad("has an answer without a price: " + q.word); }
+        for (auto& q : m.answers) { real += !q.effects.empty(); if (q.price.empty()) return bad("has an answer without a price: " + q.word); if (q.when.empty() != q.missing.empty()) return bad("has an answer that can be missing, and does not say why: " + q.word); }
         if (real + 1 < int(m.answers.size())) return bad("has answers that change nothing");
         if (m.days < 3 || m.days > 60) return bad("lies there for how long?");
     }

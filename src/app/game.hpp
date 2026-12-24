@@ -172,6 +172,9 @@ public:
     bool supplyShown = false, landsShown = true, groundShown = false;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     std::vector<uint32_t> realms;                               // the same for all lands of the world, by map::Globe::realms; then the globe's sheet alone is drawn, from edge to edge, and no chart. Empty: their own
+    std::vector<std::pair<uint16_t, uint16_t>> taken;           // Campaign::farTaken: land beyond the chart that another holds than on the first day
+    std::vector<uint32_t> beyond;                               // colours for the lands beyond the chart alone, by map::Globe::realms: the chart keeps its own. Empty: their own
+    int askedLand = 0;                                          // the page of this country is wanted: whoever draws the globe asks, the interface opens it and empties this
     int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
     void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist, look.fly = 0; }
@@ -188,7 +191,7 @@ public:
     void report(const std::string& line);
     std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
-    std::vector<Target> targets;
+    std::vector<Target> targets, links;                         // links: those of other layers, which the interface hands on with its own
     std::vector<Target> said;                                   // every word on the papers of this picture, for scripts (`say`, `sit`)
     bool quit = false;                                          // the player wants to leave
 

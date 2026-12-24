@@ -126,6 +126,7 @@ void Campaign::arrivals() {
 
     for (size_t k = 0; k < later.size(); ++k) {
         if (joined[k] || raised(later[k])) continue;            // its country's economy forms it, when it can
+        if (const uint8_t w = raisedBy(later[k]); w && !(nations[w].foes & nations[later[k].nation].foes)) continue;          // a dominion sends nobody to a war it is not in
         Unit u = later[k];
         if (auto q = std::find_if(rebuilt.begin(), rebuilt.end(), [&](const Rebuilt& r) { return r.id == u.id; }); q != rebuilt.end()) {
             // Put together from what is left of others: two weeks after they were lost [ours], whatever the day. No loss, no such division.

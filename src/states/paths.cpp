@@ -34,6 +34,7 @@ bool States::soundPaths() const {
 }
 int States::ended(int p) const {
     int day = -1;
+    for (auto& r : data->rifts) if (r.regime && r.over && r.won && r.of == p) return -1;                   // it has come back, and what it did goes on
     for (auto& s : data->steps) if (s.ends && data->acts[size_t(s.row)].power == p && done_[size_t(s.row)] >= 0) day = std::max(day, int(done_[size_t(s.row)]));
     if (replaced_[p] >= 0) day = day < 0 ? replaced_[p] : std::min(day, int(replaced_[p]));           // or by a treaty, after.cpp: whichever came first, and once
     return day;
@@ -311,6 +312,9 @@ std::string States::said(const Fact& f, int p, bool no) const {
     case Fact::Level: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "not " : "") + (f.b >= 3 ? "mobilised" : f.b == 2 ? "called up reservists" : "manned the border");
     case Fact::Short: return upper(who(f.a)) + is(f.a) + (no ? "not " : "") + "short of foreign currency";
     case Fact::Season: return "The season is right";
+    case Fact::Inside: return no ? "Not while the country is at war with itself" : "While the country is at war with itself";
+    case Fact::Anew: return no ? "Not under another government" : "Under another government than the old one";
+    case Fact::Siege: return std::string(no ? "While no enemy stands before " : "With the enemy before ") + (f.a == p ? std::string("our capital") : "the capital of " + the(f.a));
     case Fact::From: return (no ? "Before " : "From ") + calendar::words(f.a);
     case Fact::Bread: return upper(who(f.a)) + (f.a == p ? " have " : " has ") + (no ? "at least " : "less than ") + std::to_string(f.b) + " % of the bread " + (f.a == p ? "we need" : "it needs");
     case Fact::Trains: return std::string(no ? "The trains move " : "The trains move less than ") + std::to_string(f.b) + " % of what waits";
@@ -318,6 +322,7 @@ std::string States::said(const Fact& f, int p, bool no) const {
     case Fact::Army: return upper(who(f.a)) + (f.a == p ? " could have " : " could have ") + (no ? "fewer than " : "") + std::to_string(f.b) + " divisions in the field within a month";
     case Fact::Wary: return upper(who(f.a)) + (no ? (f.a == p ? " do not mistrust " : " does not mistrust ") : (f.a == p ? " mistrust " : " mistrusts ")) + (f.b % kPowers == p ? "us" : the(f.b % kPowers));
     case Fact::Stands: return upper(who(f.a)) + (no ? (f.a == p ? " are not at the border of " : " is not at the border of ") : (f.a == p ? " stand at the border of " : " stands at the border of ")) + (f.b == p ? "ours" : the(f.b));
+    case Fact::Since: return std::to_string(f.b) + " months after this" + (no ? " at the most: " : ": ") + told(data->acts[size_t(f.a)].text);
     case Fact::Said: return (no ? "Not answered so: " : "Answered so: ") + low(data->matters[size_t(f.a)].topic);
     }
     return t;

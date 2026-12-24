@@ -1,0 +1,31 @@
+# start: --front
+# A war saved on the evening after an answer that costs gold and grain opens again. As Spain in September 1939: a letter that costs gold is laid on his desk and signed, the war saved at once and opened. For ww2 --front --play with WW2_SAVES
+# naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:ES
+click @choose:begin
+expect begins as Spain, 1939
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+letter es_navicert
+meet @answer:1
+wait 0.4
+shot saved1
+click @answer:1
+click @decide:yes
+key Escape
+wait 0.5
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Load
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+shot saved2

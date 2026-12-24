@@ -62,8 +62,10 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
             else return bad();
         } else if (auto c = crises.find(word); c != crises.end()) {
-            if ((f.a = int16_t(d.question(of))) < 0) return bad();
             f.kind = c->second;
+            if ((f.a = int16_t(d.question(of))) < 0) { if (d.world) return bad(); f.kind = Fact::Season, f.a = f.b = 13; }         // a question of the powers beyond the chart, in a war without them: never so
+        } else if (auto absent = [&](const std::string& p) { return !d.world && p.size() > 1 && std::all_of(p.begin(), p.end(), [](char c) { return c >= 'A' && c <= 'Z'; }) && d.power(p) < 0; }; sides.count(word) && (absent(a) || (!b.empty() && absent(b.substr(0, b.find('-')))))) {
+            f.kind = Fact::Season, f.a = f.b = 13;              // of a power beyond the chart, in a war that is read without them: never so
         } else if (auto s = sides.find(word); s != sides.end()) {
             f.kind = s->second;
             if ((f.a = int16_t(d.power(a))) < 0) return bad();

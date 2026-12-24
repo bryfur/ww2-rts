@@ -126,7 +126,7 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 
 **Never in a letter:** prisons, shootings, the labour of prisoners, refugees, the submarines in the bays. The record tells them.
 
-## 7. Who writes to Paris, and who to London
+## 7. Who writes to Paris, London, Rome and Moscow
 
 **Paris.** `data/countries/FR/letters.txt`, 55 letters from January 1936 to August 1939. Fifty-one of them have a place on the map; nine answers dig, four move or raise divisions.
 Whoever never answers met something to sign at least every 35 days in three worlds, about fifty papers in all with questions, acts and crises (section 2b: 17 to 22 before, with 186 to 256 days of silence). Of the months of all 46 worlds, those of players who answer everything and wars that went otherwise among them, one in twelve is empty.
@@ -142,3 +142,8 @@ Through all of it runs one quarrel, the City and the Treasury against whoever wa
 Six letters push on or hold back a laboratory: radar along the coast, fighters led from the ground, radar in the aircraft, the engine without a propeller, asdic, small escorts, ciphers, beams.
 **Not asked, only told by the record:** Palestine, India, Waziristan, Aden, the West Indies, Kenya, Burma, refugees and visas. Nobody is asked for troops for Palestine: that would be a choice about what they did there.
 **Left out because nothing in the game would change:** Singapore's guns stand in no place one can see, since the chart ends before it; what is asked is how much is sent.
+
+**Rome.** `data/countries/IT/letters.txt`, 38 letters. Felice Guarneri, who guards the gold and says no, begins it, and the queues for coffee remember him in 1939; the divisions below the Brenner (1936) are met by the Germans there in 1938; the white city for 1942 is evidence in General Cavallero's bag.
+**Moscow.** `data/countries/SU/letters.txt`, 33 letters. Every neighbour asks what would come through the door if one opened it: Prague's empty airfields, Romania that does not look higher than three thousand metres, Kaunas in its forty-eight hours, Helsinki, Åland, Warsaw after Munich.
+In both the bounds weigh most. Rome: gas and killings in Ethiopia, Libya's camps, the race laws, exile and murder of opponents are in the record alone; the speech of Trieste of September 1938, which announced the race laws, is named nowhere in a letter. Moscow: terror, camps, deportation, hunger and the labour of prisoners are in the record alone.
+Where somebody writes whose predecessor was arrested or shot, the letter says so in one plain sentence, asks nothing about it and makes no joke beside it. No answer builds anything with prisoners.

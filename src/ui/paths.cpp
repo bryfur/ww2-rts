@@ -56,7 +56,7 @@ void Ui::pathsTell(app::Game& g) {
             if (b.done && on < 0 && t.act >= 0) { const auto& act = d.acts[size_t(t.act)]; on = act.what == states::Row::Claim ? s.crisis(act.about[0]).moved : s.doneOn(t.act); }
             b.word = b.done ? (on >= 0 ? shortDay(on, pathsDay_) : "done") : b.lost ? "failed" : b.asked ? "waiting for an answer" : b.due >= 0 ? "until " + shortDay(b.due, pathsDay_) : t.act >= 0 ? "decision" : t.days ? std::to_string(t.days) + " days" : "";
             for (auto& x : campaign::effectsSaid(c, t.gives)) b.gives.push_back({x.text, x.good});
-            for (auto& x : campaign::effectsSaid(c, t.takes)) b.takes.push_back({x.text, x.good});
+            for (auto& x : campaign::effectsSaid(c, t.takes)) b.takes.push_back({x.text, false});          // a price is a price, also where a number grows
             if (t.act >= 0) if (const auto& a_ = d.acts[size_t(t.act)]; a_.what == states::Row::Claim) for (int x : a_.about) b.gives.push_back({"We claim it: " + d.questions[size_t(x)].title + ".", true});
             for (auto& [f, words] : t.needs) b.needs.push_back({words.empty() ? s.said(f[0], me, f[0].no) : words, s.holds(f)});
             if (!b.done) for (auto& x : s.asked(i)) {

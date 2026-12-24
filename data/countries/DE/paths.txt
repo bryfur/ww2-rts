@@ -230,7 +230,7 @@ title Rome and Madrid
 days 45
 need war:DE-GB = We are at war with Britain
 text Rome wants petrol for its ships, Madrid wants grain, guns and Morocco. Each is told what the other has been promised, and by whom it will be paid.
-takes dial abroad.oil 80% for 4;dial abroad.food 90% for 4
+takes dial steel.export 160% for 4
 gives alarm IT -5;alarm ES -10;favour ES 10 sent it grain when it asked;favour IT 8 sent oil for its ships;firm IT 8;urge soviet -40
 told Germany, Italy and the Soviet Union speak with one voice to Madrid
 step de_bloc5
